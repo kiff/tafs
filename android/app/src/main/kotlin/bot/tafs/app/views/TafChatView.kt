@@ -196,6 +196,18 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
   // Read again when the thread changes.
   LaunchedEffect(items.size, showKnocks) { if (showKnocks) actions.doors.load(tafId) }
   val atBottom by remember { derivedStateOf { !listState.canScrollForward } }
+  // The rows that wait for the owner's answer, with buttons the way to the end mustn't cover: held calls and cards.
+  val cardKeys = remember(items, rows) {
+    rows.mapNotNull { row -> (row as? Chat.Row.Item)?.takeIf { items.getOrNull(it.index) is ChatItem.Held || items.getOrNull(it.index) is ChatItem.Card }?.key }.toSet()
+  }
+  // The way to the end and the space under it: 8dp under the 38dp circle, and 10dp over it.
+  val arrowZone = with(LocalDensity.current) { 56.dp.roundToPx() }
+  val arrowOverCard by remember(cardKeys, arrowZone) {
+    derivedStateOf {
+      val info = listState.layoutInfo
+      Chat.overCard(info.visibleItemsInfo.filter { it.key in cardKeys }.map { it.offset to it.size }, info.viewportEndOffset, arrowZone)
+    }
+  }
   // Something new arrived below what's on screen while the thread wasn't following it: the way to the end says so, with a dot.
   var newBelow by remember(tafId) { mutableStateOf(false) }
   val scope = rememberCoroutineScope()
@@ -489,7 +501,8 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
           newBelow = Chat.newBelow(newBelow, atBottom, following, arrived = true)
         }
         LaunchedEffect(atBottom) { newBelow = Chat.newBelow(newBelow, atBottom, following, arrived = false) }
-        if (!atBottom && !following) {
+        // Never over a card that waits for the owner: the way down comes back once the card has scrolled out from under it.
+        if (!atBottom && !following && !arrowOverCard) {
           Box(
             Modifier
               .size(38.dp)

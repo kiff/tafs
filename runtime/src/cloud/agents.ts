@@ -462,6 +462,11 @@ export interface PayView {
   asked: boolean;
   /** A done pay's money: captured, only authorized, or not the payment approved (differs); absent for none of these. */
   money?: "captured" | "authorized" | "differs";
+  /**
+   * For a pay its case ended not bought, the step planque's pay task ended it at (a step's name from PAY_ENDED, never a
+   * page's words); absent for none. payViewOf keeps it only on a refused pay and only from the list.
+   */
+  ended?: string;
 }
 
 /** What a dedup key named in kiff/agents (runByKey). */

@@ -5,6 +5,7 @@ import { checkMisfitSeen } from "./checkseen.js";
 import { anotherConnectionsTool, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
@@ -47,15 +48,18 @@ import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAp
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./calendar.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
-import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, connectionAgents, connectionLines, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, accountConnectionsAndChromes, browserLine, chromeLine, qontoLine, tafPageSites } from "./connections.js";
+import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, accountConnectionsAndChromes, grantTools, browserLine, chromeLine, qontoLine, tafPageSites } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
+import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
 import { COACH_CARDS, COACH_LINES, coachCardsDraft, coachConnect, coachToolsPlan, coachToolsStep, type CoachCall, type CoachStore, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
+import { decide, decideUntold, GrantError, grantFor, grantOf, keepGrant, liveGrant, logStep, REFUSAL_WORDS as GRANT_REFUSAL_WORDS, stepsOf, stopGrant, TOOL_REACH } from "./grant.js";
+import { keepSettings, SettingsError, settingsFor, settingsOf, settingsView } from "./coach-settings.js";
 import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_WAIT_GRANT, driveWait, driveKeys, driveWaitKey, DriveError, drivePaused, type DriveRecap, driveRecaps, DriveRefusal, driveSteps, driveStream, type DriveTool, endDrive, endSaid, endWhyOf, END_WORDS, pauseDrive, putResult, resumeDrive, startDrive } from "./drive.js";
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { libraryAnswer } from "./doors/library.js";
-import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent } from "./consent.js";
+import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent } from "./consent.js";
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { attachWhys, coachGuard, CONNECTION_TOOL, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
@@ -114,6 +118,10 @@ import { chromeBegan, chromeMayCall, chromeOf, chromeRunChats, chromeRunsOf, mar
  *   GET  /v1/usage/credits/tafs/{id}    one taf's runs in the period and their credits, a page at a time
  *   POST /v1/account/delete             erase what tafs cloud and kiff/agents keep for the account (kiff/tafs#185)
  *   GET | POST | DELETE /v1/halt        the whole account's halt: read, halt, resume once KIFF runs again
+ *   POST /v1/coach/grant                what the person lets Coach do in one chat {session, mode, hands, tafs?, minutes}, signed with the approval key (docs/coach-grant.md)
+ *   GET  /v1/coach/grant?session=       that chat's grant, as it stands
+ *   POST /v1/coach/grant/stop {session} Stop: the chat's grant ends now, on the server, and its drive with it
+ *   GET  /v1/coach/grant/steps?taf=     a taf's step log: what Coach called on it and how each went (whoever manages it)
  *   POST /v1/coach/drive                start the person's drive for one request, signed with the approval key (kiff/tafs#544, docs/drive.md)
  *   GET  /v1/coach/drive                their drive as it stands, and its steps
  *   POST /v1/watch/asks                 a request from the watch, signed by the phone's device key: a Coach conversation of the watch's own (docs/watch-ask.md)
@@ -166,6 +174,9 @@ import { chromeBegan, chromeMayCall, chromeOf, chromeRunChats, chromeRunsOf, mar
  *   DELETE /v1/me/page-consent          they withdraw it
  *   PUT  /v1/me/suggestions             {show}: a manager turns suggestions off for good, or on again
  *   GET  /v1/me/business                what tafs know about the business, read-only: Coach changes it on the person's confirmed draft (docs/labels.md)
+ *   GET  /v1/me/buying                  the buying profile: who orders are for, where they go, what invoices say, where the shop's documents go; billing.manage (docs/buying.md)
+ *   PUT  /v1/me/buying {profile, version}  change it, checked whole; 409 when it changed since it was read
+ *   GET  /v1/me/buying/places           what Settings → Buying offers: the tafs the PUT takes, the app connections by grant, and whether the account is a company; billing.manage
  *   GET  /v1/missions/{id}/log          ?before=: a mission's log, newest first, a page at a time, read-only (docs/missions.md)
  *   PUT  /v1/tafs/{id}/knob             {wakes, when, results?}: the dial changed, as the taf's next version; live, its triggers are scheduled
  *   GET  /v1/tafs/{id}/requests/{run}   one request from the rim: where it came from, what it did step by step, what comes next
@@ -349,6 +360,11 @@ export interface Deps {
   kiffBase?: string;
   /** planque, where Connect apps' catalog is (docs/api.md). Missing: Connect apps answers 503. */
   planqueBase?: string;
+  /**
+   * planque's keys for reading an account's picture yes (planque-pictures.ts, tafs cloud's secret part
+   * `planque_pictures`). Missing, or holding none, the read answers 503, and planque reads no: no screenshots.
+   */
+  planquePicturesKeys?: () => Promise<string[]>;
   /** KIFF's gateway, where the account's tool connections are (default mcp.kiff.dev). */
   kiffGateway?: string;
   /**
@@ -726,7 +742,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 const ROUTE_WORDS = new Set(("v1 account ai alerts answer apps archive archived attachments calls chats coach components connect continue conversation drive " +
   "activity api delete deletions deliveries doors door email whatsapp ended estimate events follow-ups halt holds home improve install jobs keys kiff knob knocks live mcp " +
   "logos gallery recipes memory messages time-zones pause push requests results resume run runs send setup steer stop stream switch switching tafs trial trials try " +
-  "unarchive usage versions work webhooks record cases receipts brief decisions later files download ready").split(" "));
+  "unarchive usage versions work webhooks record cases receipts brief decisions later files download ready planque pictures").split(" "));
 
 /**
  * One line per request, so a check can be confirmed from tafs cloud's own logs: the method, the route
@@ -778,6 +794,11 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   if (method === "POST" && parts.length === 3 && parts[1] === "runs" && parts[2] === "ended") {
     return runEnded(event, deps);
   }
+  // planque's read of an account's picture yes: its own key, never a person's or a taf's.
+  if (parts[1] === "planque" && parts[2] === "pictures") {
+    if (method !== "GET" || parts.length !== 4) throw new HTTPError(404, "not found");
+    return planquePictures(event, parts[3], deps);
+  }
   if (parts[1] === "push") return push(event, method, parts, deps);
   if (parts[1] === "alerts" && parts.length === 2) return alerts(event, method, await person(event, deps), deps);
   if (parts[1] === "home" && parts.length === 2 && method === "GET") return home(event, await person(event, deps), deps);
@@ -809,6 +830,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   if (parts[1] === "record" && parts.length === 4 && parts[3] === "report" && method === "POST") return paymentReportRoute(event, parts[2]!, await person(event, deps), deps);
   if (parts[1] === "halt" && parts.length === 2) return haltRoute(event, method, await person(event, deps), undefined, deps);
   if (parts[1] === "coach" && parts[2] === "drive") return driveRoute(event, method, parts, await person(event, deps), deps);
+  if (parts[1] === "coach" && parts[2] === "grant") return grantRoute(event, method, parts, await person(event, deps), deps);
+  if (parts[1] === "coach" && parts[2] === "settings" && parts.length === 3) return settingsRoute(event, method, await person(event, deps), deps);
   // A request from the watch, through the paired phone (docs/watch-ask.md).
   if (parts[1] === "watch" && parts[2] === "asks") return watchRoute(event, method, parts, deps);
   if (parts[1] === "watch" && parts[2] === "days") return watchDaysRoute(event, method, parts, deps);
@@ -874,6 +897,54 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     }
     return { suggestions: await suggestionsOf(me, deps, langOf(event)) };
   }
+  if (parts.length === 3 && parts[1] === "me" && parts[2] === "buying" && (method === "GET" || method === "PUT")) {
+    // The buying profile (buying.ts, docs/buying.md): personal data for the account's orders, so only who manages
+    // billing reads or changes it. It gives no taf anything: each buying taf's Card is drafted from it and signed.
+    const me = await person(event, deps);
+    if (!me.capabilities.includes("billing.manage")) throw new HTTPError(403, "the buying profile is for whoever manages the account's billing");
+    if (!deps.coach) throw new HTTPError(503, "the buying profile can't be kept here");
+    if (method === "PUT") {
+      const body = parseBody(event);
+      if (typeof body.version !== "number" || !Number.isInteger(body.version) || body.version < 0) throw new HTTPError(400, "send {profile, version}: the version it was changed from");
+      const tafs = new Set(buyingTafs(await deps.tafs.list(me.tenantID)).map((t) => t.id));
+      let profile;
+      try {
+        profile = profileOf(body.profile, me.accountKind === "company", tafs);
+      } catch (err) {
+        if (err instanceof BuyingRefusal) throw new HTTPError(400, err.message, { code: err.code });
+        throw err;
+      }
+      const kept = await keepProfile(deps.coach, me.tenantID, body.version, profile, me.subject, deps.now?.() ?? new Date());
+      if (!kept) throw new HTTPError(409, "the buying profile changed since it was read: read it again", { code: "stale", buying: await readProfile(deps.coach, me.tenantID) });
+      return { buying: kept };
+    }
+    return { buying: await readProfile(deps.coach, me.tenantID) };
+  }
+  if (parts.length === 4 && parts[1] === "me" && parts[2] === "buying" && parts[3] === "places" && method === "GET") {
+    // What Settings → Buying offers to choose from (docs/buying.md): the tafs "another taf" may name, exactly the set
+    // the PUT takes, and the app connections a drive or an accounting app may name, by their grant id. Read only, with
+    // no side work: no sweep, no device sync.
+    const me = await person(event, deps);
+    if (!me.capabilities.includes("billing.manage")) throw new HTTPError(403, "the buying profile's places are for whoever manages the account's billing");
+    const live = buyingTafs(await deps.tafs.list(me.tenantID));
+    const byAgent = new Map(live.filter((t) => t.kiffAgent).map((t) => [t.kiffAgent, t.id]));
+    // A list planque couldn't give is left out, never answered as an account with no connections.
+    let connections: Array<{ grant: string; name: string; taf: string }> | undefined;
+    if (deps.planqueBase) {
+      const token = bearer(event);
+      connections = await documentConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, token, (agent) => byAgent.has(agent)).then(
+        (cs) => cs.map((c) => ({ grant: c.grant, name: c.name, taf: byAgent.get(c.agent)! })),
+        () => undefined,
+      );
+    }
+    return {
+      places: {
+        company: me.accountKind === "company",
+        tafs: live.map((t) => ({ id: t.id, name: t.name })),
+        ...(connections ? { connections } : {}),
+      },
+    };
+  }
   if (parts.length === 3 && parts[1] === "me" && parts[2] === "business" && method === "GET") {
     // What tafs know about the business (business.ts), for Account: read-only here, as only Coach changes it.
     const me = await person(event, deps);
@@ -892,7 +963,11 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
         const given = await giveAIConsent(deps.coach, me.tenantID, me.subject, parseBody(event).version, deps.now?.() ?? new Date());
         if (given === "stale") throw new HTTPError(409, "the consent's words changed: read them again", { consent: await consentView(undefined, lang, me.tenantID, deps) });
         // The account's first yes from someone who manages its tafs is what its tafs from before take.
-        if (me.capabilities.includes("cards.manage")) await recordFirstYes(deps.coach, me.tenantID, me.subject, deps.now?.() ?? new Date());
+        if (me.capabilities.includes("cards.manage")) {
+          await recordFirstYes(deps.coach, me.tenantID, me.subject, deps.now?.() ?? new Date());
+          // A yes at version 3 from a manager is the account's picture yes, unless one that still counts is kept.
+          await recordPicturesYes(deps.coach, me.tenantID, me.subject, deps.now?.() ?? new Date());
+        }
       }
       // Their tafs follow at once: paused on a withdrawal, resumed (and what waited started) on a yes.
       if (deps.aiConsent) await settleConsent(deps, me.tenantID).catch((err) => console.error(`consent: settle: ${(err as Error).message}`));
@@ -3308,7 +3383,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     // A run's line before its tool calls (one short line, which its calls follow) is shown on the live line
     // while the run goes, never as a message: the run's work, on its next message, holds it (docs/chat.md).
     const lines = preToolLines(r.events);
-    for (const id of wordsOnRefusedCards(r.events)) lines.add(id);
+    for (const id of wordsOverAnsweredCards(r.events)) lines.add(id);
     // Each run's work, shown once, on its first message (the 845 test): when the run started,
     // the tools it called, in order, and when it last wrote. The app's live block sits there too,
     // under the owner's message, so it folds in place when the run ends. A run that paused on a
@@ -4885,6 +4960,8 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     // The key and its Card under one fingerprint, once KIFF and the connection server take kiff.requests.v1.
     keyAndCards: process.env.TAFS_KEY_AND_CARDS === "on",
     toolsAndCards: process.env.TAFS_TOOLS_AND_CARDS === "on",
+    // A browser connection that takes pictures is approved only under the account's picture yes (consent version 3).
+    pictures: async () => (await accountPicturesYes(deps.coach, me.tenantID)) !== undefined,
     // The prompt names the taf being set up, by its name: the card is Coach's, so not `taf`'s.
     tafName: async (agent) => (agent ? (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent)?.name : undefined),
     // A removed taf's agent is never approved over (connections.ts removedAgent), read with the person's session.
@@ -6449,7 +6526,10 @@ async function refuseCheckWithoutTool(me: KIFFIdentity, taf: Taf, n: number, dep
 async function refusedBeforeLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Promise<HTTPError | undefined> {
   try {
     const dial = taf.knobs?.[String(n)];
-    await refuseMoneyPlaces(dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults ?? [], event, taf, deps);
+    const places = dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults ?? [];
+    const cardsRead = cardsReadOnce(event, deps);
+    await refuseMoneyPlaces(places, event, taf, deps, cardsRead);
+    await refuseUnsignedDocumentsPlace(places, me, taf, deps, cardsRead, event);
     await refuseCheckWithoutTool(me, taf, n, deps, langOf(event));
     return undefined;
   } catch (err) {
@@ -6462,7 +6542,10 @@ async function refusedBeforeLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n
 async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps, shownCheck?: { tool: string; grant: string }): Promise<{ notMoved?: { tool: string; grant: string } }> {
   // The version's places, drafted by Coach with no session to check them under: checked now, under the owner's.
   const dial = taf.knobs?.[String(n)];
-  await refuseMoneyPlaces(dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults ?? [], event, taf, deps);
+  const places = dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults ?? [];
+  const cardsRead = cardsReadOnce(event, deps);
+  await refuseMoneyPlaces(places, event, taf, deps, cardsRead);
+  await refuseUnsignedDocumentsPlace(places, me, taf, deps, cardsRead, event);
   // Install installs (28 Nov): a check still on a removed connection's read moves to the same read the version's Cards,
   // confirmed by now, name (planCheckMove's conditions, Try's), but only to the read the owner was shown and signed with:
   // the install carries it back (`check`), and any other read refuses. An install that carries none moves nothing, and
@@ -6847,11 +6930,71 @@ async function vendorPlaces(raw: unknown[], me: KIFFIdentity, taf: Taf, deps: De
  * version going live, which is where Coach's draft (made with no session) reaches. Cards that can't be
  * read refuse the change: a place is never let through unchecked.
  */
-async function refuseMoneyPlaces(places: VendorPlace[], event: HTTPEvent, taf: Taf, deps: Deps): Promise<void> {
+async function refuseMoneyPlaces(places: VendorPlace[], event: HTTPEvent, taf: Taf, deps: Deps, cards: CardsRead = cardsReadOnce(event, deps)): Promise<void> {
   if (!places.some((p) => p.place === "action")) return;
   let mandates: Mandate[];
-  try { ({ mandates } = await readKIFF(bearer(event), deps.fetch, deps.kiffBase)); } catch { throw new HTTPError(503, "the taf's Cards couldn't be read, so its places can't be checked; try again"); }
+  try { mandates = await cards(); } catch { throw new HTTPError(503, "the taf's Cards couldn't be read, so its places can't be checked; try again"); }
   try { checkNoMoneyPlace(places, mandates, taf.kiffAgent); } catch (err) { throw new HTTPError(400, (err as Error).message); }
+}
+
+const UNSIGNED_PLACE: Record<string, string> = {
+  files: "a company's documents never go to Files alone: choose a drive folder, an accounting app or another taf in Settings → Buying",
+  drive: "the buying profile files the shop's documents in a drive folder, and this version has no place at that drive its Card grants: add the folder as one of its places, or choose another place in Settings → Buying",
+  accounting: "the buying profile files the shop's documents in an accounting app, and this version has no place at that app its Card grants: add the app's upload as one of its places, or choose another place in Settings → Buying",
+  taf: "the buying profile hands the shop's documents to another taf, and this version doesn't hand its results to that taf: add it as one of its places, or choose another place in Settings → Buying",
+};
+
+/** The taf's Cards, read from KIFF with the person's own session once, however many checks of one change ask. */
+type CardsRead = () => Promise<Mandate[]>;
+function cardsReadOnce(event: HTTPEvent, deps: Deps): CardsRead {
+  let read: Promise<Mandate[]> | undefined;
+  return () => (read ??= readKIFF(bearer(event), deps.fetch, deps.kiffBase).then((r) => r.mandates));
+}
+
+/**
+ * A buying taf's version goes live only if the buying profile's documents place is one it may file to (buying.ts,
+ * documentsPlaceUnsigned), read with the person's own session. The Cards come first: a taf whose Cards grant no
+ * checkout pay doesn't buy, so its profile isn't read and nothing here can refuse it. 409 `receipt_place_unsigned`
+ * before anything changes; for a buying taf, a profile or Cards that can't be read refuse it (503), never let it
+ * through unchecked.
+ */
+async function refuseUnsignedDocumentsPlace(places: VendorPlace[], me: KIFFIdentity, taf: Taf, deps: Deps, cards: CardsRead, event: HTTPEvent): Promise<void> {
+  if (!taf.kiffAgent) return;
+  let mandates: Mandate[];
+  try { mandates = await cards(); } catch { throw new HTTPError(503, "the taf's Cards couldn't be read, so where the shop's documents go can't be checked; try again"); }
+  const own = mandates.filter((m) => m.subject === taf.kiffAgent && !m.revoked_at);
+  // A paused Card's pay still makes the taf one that buys: resumed later, it would buy with no new go-live, so it's checked
+  // now. Only a Card in force lets it file somewhere; a pay is never a place, so the pays join what's granted harmlessly.
+  const pays = own.flatMap((m) => (m.grants ?? []).map((g) => g.action)).filter((a) => isCheckoutPay({ tool: a }));
+  if (!pays.length) return;
+  const actions = [...own.filter((m) => m.active).flatMap((m) => (m.grants ?? []).map((g) => g.action)), ...pays];
+  // A buying taf is never let through unchecked: with no store to read the profile from, it's refused as a store that
+  // can't be read is.
+  const store = deps.coach;
+  if (!store) throw new HTTPError(503, "the buying profile couldn't be read, so where the shop's documents go can't be checked; try again");
+  let profile: Awaited<ReturnType<typeof readProfile>>["profile"];
+  try { ({ profile } = await readProfile(store, me.tenantID)); } catch { throw new HTTPError(503, "the buying profile couldn't be read, so where the shop's documents go can't be checked; try again"); }
+  if (!profile) return;
+  // Whose a place's action is, from planque's list of the profile connection's tools: by name alone, a plain name can't
+  // be told from another connection's (planque suffixes a name only once it's taken), so it's never guessed.
+  const d = profile.documents_to;
+  let tools: string[] = [];
+  if (d.kind === "drive" || d.kind === "accounting") {
+    const unread = new HTTPError(503, "the connection the shop's documents go to couldn't be read, so where they go can't be checked; try again");
+    if (!deps.planqueBase) throw unread;
+    try { tools = await grantTools(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, d.connection, bearer(event)); } catch { throw unread; }
+  }
+  const why = documentsPlaceUnsigned(profile, me.accountKind === "company", places, actions, tools);
+  if (why) throw new HTTPError(409, `version isn't installed: ${UNSIGNED_PLACE[why]}`, { code: "receipt_place_unsigned", place: why });
+}
+
+/**
+ * The tafs a buying profile may hand the shop's documents to (`documents_to: {kind: "taf"}`): every taf of the account
+ * but one being removed and the account's Coach. The PUT checks against it and Settings → Buying lists it, from this one
+ * rule, so the list never offers a taf the check refuses.
+ */
+export function buyingTafs<T extends { removing?: boolean; job: string }>(tafs: readonly T[]): T[] {
+  return tafs.filter((t) => !t.removing && t.job !== SETUP_JOB);
 }
 
 /**
@@ -8873,27 +9016,36 @@ export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; k
 }
 
 /**
- * What Coach wrote, by `<run>.<seq>`, while an approval card waited that tafs cloud's check then answered "failed: …":
- * the run's words after the card and before that answer. Written while Coach took the card to stand ("I'm waiting for
- * your approval"), they are false once the draft is refused, most often before the card was ever drawn (precheck); Coach
- * hears the refusal and drafts again (a phone test, 25 Nov: "I'm waiting for you to approve" over a card refused at
- * once, and no Approve anywhere). Words after any other answer, or after a card that's still open, stay.
+ * What Coach wrote, by `<run>.<seq>`, over a card the person then answered: the run's words after the card and before its
+ * answer, once that answer came, whatever it was. Coach says nothing after showing any card (`draft-the-card@49`), so a
+ * line written there restates the card, and once the card is answered it is false: "I'm waiting for you to approve" over
+ * a draft tafs cloud's check refused before the card was ever drawn (a phone test, 25 Nov: that line and no Approve
+ * anywhere), or "I'm waiting for One-line summary to be set up." under the set-up card the owner had just approved (an
+ * Android test, 4 Dec). Every card the person answers counts (`ANSWERABLE`: confirm, questions, approval, sign-in). Words
+ * over a card still open stay, and so do words before the card or after its answer. Structural, so in every language.
  */
-export function wordsOnRefusedCards(events: ReadonlyArray<{ run: string; seq: number; kind: string; body?: unknown }>): Set<string> {
+export function wordsOverAnsweredCards(events: ReadonlyArray<{ run: string; seq: number; kind: string; body?: unknown }>): Set<string> {
   const out = new Set<string>();
-  const open = new Map<string, { card: string; said: string[] }>(); // run → the approval card it waits on, and its words since
+  // run → the cards it shows that wait for an answer, and its words since the first of them
+  const open = new Map<string, { cards: Set<string>; said: string[] }>();
   for (const e of events) {
-    const b = (e.body ?? {}) as { type?: unknown; id?: unknown; answer?: unknown; text?: unknown };
-    if (e.kind === "component" && b.type === "approval" && typeof b.id === "string") {
-      open.set(e.run, { card: b.id, said: [] });
+    const b = (e.body ?? {}) as { type?: unknown; id?: unknown; text?: unknown };
+    if (e.kind === "component" && typeof b.type === "string" && ANSWERABLE.includes(b.type) && typeof b.id === "string") {
+      const waiting = open.get(e.run) ?? { cards: new Set<string>(), said: [] };
+      waiting.cards.add(b.id);
+      open.set(e.run, waiting);
       continue;
     }
     const waiting = open.get(e.run);
     if (!waiting) continue;
     if (e.kind === "agent_message" && typeof b.text === "string" && b.text.trim()) waiting.said.push(`${e.run}.${e.seq}`);
-    else if (e.kind === "answered" && b.id === waiting.card) {
-      if (typeof b.answer === "string" && b.answer.startsWith("failed:")) for (const id of waiting.said) out.add(id);
-      open.delete(e.run);
+    else if (e.kind === "answered" && typeof b.id === "string" && waiting.cards.has(b.id)) {
+      // Answered: every line said over it is out, and so is each line over another card of the run still open, which it
+      // also came after. What the run says after the answer is its own.
+      for (const id of waiting.said) out.add(id);
+      waiting.said = [];
+      waiting.cards.delete(b.id);
+      if (!waiting.cards.size) open.delete(e.run);
     }
   }
   return out;
@@ -11274,6 +11426,170 @@ async function coachRun(call: CoachCall, deps: Deps): Promise<string | undefined
   return runs.find((r) => r.status === "RUNNING" && r.requester?.kind === "member" && r.requester.id === call.person?.subject)?.id;
 }
 
+/**
+ * One of Coach's tool calls, held to the chat's grant (grant.ts, docs/coach-grant.md) before the tool runs: refused in words
+ * Coach reads when the grant doesn't reach it, and a line in the step log of the taf it reached either way. A chat with no
+ * grant works as before until `TAFS_COACH_GRANT=on`; a grant that's there is always held to. The taf a call names is
+ * resolved as the tool resolves it, so a Go job's taf is the same by name or by id.
+ */
+export async function grantedTool(name: string, args: Record<string, unknown>, call: CoachCall, deps: Deps): Promise<ToolAnswer | Rich> {
+  const store = deps.coach;
+  if (!store) return coachTool(name, args, call, deps);
+  const now = deps.now?.() ?? new Date();
+  const enforce = process.env.TAFS_COACH_GRANT === "on";
+  const person = call.person?.subject;
+  // A tool told its chat is held to that chat's grant. One that isn't never borrows another chat's: while the person
+  // holds any live grant (or grants are on), it only reads.
+  const grant = person && call.session ? await grantFor(store, call.tenant, person, call.session) : undefined;
+  const live = !call.session && person ? await liveGrant(store, call.tenant, person, now) : false;
+  if (!grant && !enforce && !live) return coachTool(name, args, call, deps);
+  const taf = args.taf === undefined ? undefined : await coachTaf(call.tenant, args.taf, deps).then((t) => t.id, () => undefined);
+  const decision = call.session || !person ? decide(grant, name, taf, now, enforce) : decideUntold(name, now, enforce, live);
+  const step = { at: now.toISOString(), tool: name, hand: TOOL_REACH[name]?.hand ?? ("unknown" as const), mode: grant?.mode ?? ("none" as const) };
+  const log = (line: Parameters<typeof logStep>[3]) => logStep(store, call.tenant, taf, line, now).catch((err) => console.error("coach step not logged:", err));
+  if (!decision.allowed) {
+    await log({ ...step, decision: decision.why });
+    throw new ToolRefusal(`Refused by tafs: ${GRANT_REFUSAL_WORDS[decision.why]}. Nothing was done.`);
+  }
+  try {
+    const out = await coachTool(name, args, call, deps);
+    await log({ ...step, decision: "allowed", outcome: "done" });
+    return out;
+  } catch (err) {
+    await log({ ...step, decision: "allowed", outcome: err instanceof ToolRefusal ? "refused_by_tool" : "failed" });
+    throw err;
+  }
+}
+
+/**
+ * The person's Coach settings (docs/coach-grant.md#settings), for the settings page on app.kiff.dev and the apps:
+ *
+ *   GET /v1/coach/settings                         {settings: {mode, hands, minutes}, changed, modes, hands, stamps}
+ *   PUT /v1/coach/settings {mode, hands, minutes}  the same answer, with the new settings
+ *
+ * Settings give Coach nothing: they are what the app's grant sheet starts from, and each chat's grant is still signed
+ * with the approval key. So the person's session is enough to change them, and they never say more than a grant could.
+ */
+async function settingsRoute(event: HTTPEvent, method: string, me: KIFFIdentity, deps: Deps): Promise<unknown> {
+  if (!deps.coach) throw new HTTPError(503, "Coach's settings aren't set up here");
+  const store = deps.coach;
+  // Who may give Admin may make it their default: the grant's own rule (reachOf), so a setting never says more.
+  const { admin: mayAdmin } = await reachOf(event, me, await deps.tafs.list(me.tenantID), deps);
+  if (method === "GET") {
+    const { settings, changed } = await settingsFor(store, me.tenantID, me.subject, mayAdmin);
+    return settingsView(settings, changed, mayAdmin);
+  }
+  if (method === "PUT") {
+    let s;
+    try {
+      s = settingsOf(parseBody(event), mayAdmin);
+    } catch (err) {
+      if (err instanceof SettingsError) throw new HTTPError(err.status, err.message);
+      throw err;
+    }
+    await keepSettings(store, me.tenantID, me.subject, s, deps.now?.() ?? new Date());
+    return settingsView(s, true, mayAdmin);
+  }
+  throw new HTTPError(405, "GET or PUT");
+}
+
+/**
+ * What the person may reach, as KIFF answers it (GET /v1/me/access): the live tafs they manage, and whether they're the
+ * account's owner or an admin, an account role (`members.manage`) who manages every live taf. An editor manages only the
+ * tafs they made and holds no account role, so never Admin. KIFF not answering is no reach.
+ */
+async function reachOf(event: HTTPEvent, me: KIFFIdentity, all: Taf[], deps: Deps): Promise<{ managed: Set<string>; admin: boolean }> {
+  const live = all.filter((t) => !t.removing && t.job !== SETUP_JOB);
+  const access = await readAccess(bearer(event), deps.fetch, deps.kiffBase).catch(() => undefined);
+  if (!access) return { managed: new Set(), admin: false };
+  const managed = new Set(live.filter((t) => t.kiffAgent && access.get(t.kiffAgent)?.manage === true).map((t) => t.id));
+  return { managed, admin: me.capabilities.includes("members.manage") && managed.size === live.length };
+}
+
+/**
+ * The person's grants to Coach, from their phone or computer (docs/coach-grant.md):
+ *
+ *   POST /v1/coach/grant {session, mode, hands, tafs?, minutes}  signed with the approval key (KIFF-Device-Signature, or a
+ *        computer's passkey assertion): the chat's grant, in place of any before it. Only the person's own chat with Coach;
+ *        Admin only for the owner or an admin (reachOf); Go names tafs the person manages.
+ *   GET  /v1/coach/grant?session=                                 that chat's grant as it stands, or null
+ *   POST /v1/coach/grant/stop {session}                           Stop, never refused: the grant ends now, and the chat's
+ *        drive with it
+ *   GET  /v1/coach/grant/steps?taf=                               a taf's step log, newest last, for whoever manages it
+ */
+async function grantRoute(event: HTTPEvent, method: string, parts: string[], me: KIFFIdentity, deps: Deps): Promise<unknown> {
+  if (!deps.coach) throw new HTTPError(503, "Coach's grants aren't set up here");
+  const store = deps.coach;
+  const now = deps.now?.() ?? new Date();
+  const query = new URLSearchParams(event.rawQueryString ?? "");
+  const shown = (g: Awaited<ReturnType<typeof grantFor>>) => (g ? { ...g, person: undefined, ended: !!g.stopped || now.getTime() >= Date.parse(g.ends_at) } : null);
+  if (parts.length === 3 && method === "GET") {
+    const session = (query.get("session") ?? "").trim();
+    if (!session) throw new HTTPError(400, "say which chat: ?session=");
+    return { grant: shown(await grantFor(store, me.tenantID, me.subject, session)) };
+  }
+  if (parts.length === 3 && method === "POST") {
+    // A grant lets Coach act on what's on the person's account through their chat: as a drive, it needs their AI consent.
+    await requireAIConsent(event, me, deps);
+    const body = parseBody(event);
+    const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
+    const signed = { method: "POST", uri, body: rawBody(event), ...signedBy(event) };
+    // Only the approval key, behind the fingerprint, gives a grant: never the device key, never a window's tap.
+    await checkSigned({ tenant: me.tenantID, taf: "", component: "", token: bearer(event), proof: "", store, planqueBase: deps.planqueBase ?? "", kiffBase: deps.kiffBase,
+      fetch: deps.fetch ?? fetch, now, newID: () => "", signed, lang: langOf(event) }, "approval").catch(approvalFailure);
+    const all = await deps.tafs.list(me.tenantID);
+    const setup = all.find((t) => t.job === SETUP_JOB && !t.removing);
+    if (!setup) throw new HTTPError(404, "no Coach on this account");
+    // The chat must be one of the person's own with Coach: a grant is never given to someone else's chat.
+    await ownChat(me, setup, str(body.session).trim(), deps);
+    // The person's own reach, as KIFF answers it: Coach calls as its own agent, so the grant carries this limit. KIFF not
+    // answering is no reach at all.
+    const { managed, admin } = await reachOf(event, me, all, deps);
+    let g;
+    try {
+      g = grantOf(body, { person: me.subject, admin, tafs: managed, now });
+    } catch (err) {
+      if (err instanceof GrantError) throw new HTTPError(err.status, err.message);
+      throw err;
+    }
+    await keepGrant(store, me.tenantID, g);
+    return { grant: shown(g) };
+  }
+  if (parts.length === 4 && parts[3] === "stop" && method === "POST") {
+    const session = str(parseBody(event).session).trim();
+    if (!session) throw new HTTPError(400, "say which chat: {session}");
+    const g = await stopGrant(store, me.tenantID, me.subject, session, now);
+    // Stop ends the chat's drive too, on the server, not only in the app.
+    const d = await currentDrive(store, me.tenantID, me.subject, now);
+    if (d && !d.ended && d.session === session) {
+      await endDrive(store, me.tenantID, me.subject, "stopped", now, d.id);
+      await releaseDrive(me.tenantID, d.id, { drive: "ended", why: "stopped", words: END_WORDS.stopped }, deps);
+    }
+    return { grant: shown(g) };
+  }
+  if (parts.length === 4 && parts[3] === "steps" && method === "GET") {
+    const want = (query.get("taf") ?? "").trim();
+    const all = await deps.tafs.list(me.tenantID);
+    const taf = want === "account" ? "account" : all.find((t) => t.id === want && !t.removing && t.job !== SETUP_JOB)?.id;
+    if (!taf) throw new HTTPError(404, "no such taf");
+    // A taf's log for whoever manages it; the account's for the owner or an admin.
+    const { managed, admin } = await reachOf(event, me, all, deps);
+    if (taf === "account" ? !admin : !managed.has(taf)) throw new HTTPError(403, "a taf's step log is for whoever manages it; the account's for the owner or an admin");
+    return { taf, steps: await stepsOf(store, me.tenantID, taf, now) };
+  }
+  throw new HTTPError(404, "not found");
+}
+
+/**
+ * Whether the account keeps a buying profile, as Coach reads it in tafs_state: `{kept}` and what to do when it isn't,
+ * never a field of the profile, which Coach neither reads nor writes. Unread is `kept: false`, so Coach asks rather than
+ * drafting a taf that buys on a guess.
+ */
+async function buyingKept(deps: Deps, tenant: string): Promise<{ kept: boolean; ask?: string }> {
+  const kept = deps.coach ? await readProfile(deps.coach, tenant).then((k) => k.profile !== undefined, () => false) : false;
+  return kept ? { kept } : { kept, ask: "Before drafting a taf that buys, ask for the buying profile: who orders are in the name of, the email shops write to, where they're delivered, what invoices say and where the shop's documents go. Whoever manages billing sets it in Settings → Buying; you never type it." };
+}
+
 export async function coachTool(name: string, args: Record<string, unknown>, call: CoachCall, deps: Deps): Promise<ToolAnswer | Rich> {
   await loadToolSkills(name, call, deps);
   if ((DRIVE_TOOLS as readonly string[]).includes(name)) return driveTool(name as DriveTool, args, call, deps);
@@ -11411,6 +11727,9 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       // As the home says it: a taf whose schedule is on is working, with its next run, though
       // nothing runs this minute; open_runs is only what runs now.
       reading: "A taf with schedule.on true is working on its schedule: say its next run. open_runs lists only what runs this minute.",
+      // Whether the account keeps a buying profile (docs/buying.md), never a field of it: Coach asks for it before the
+      // first taf that buys, and only whoever manages billing sets it, in Settings → Buying.
+      buying: await buyingKept(deps, call.tenant),
     };
   }
   // A new taf's estimate has no taf yet: it's read from the draft.
@@ -11680,7 +11999,7 @@ async function mcpRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
   const r = await serveMCP(rawBody(event), headers, {
     audience: `${self}/v1/mcp`, issuer, keys: deps.permitKeys ?? kiffPermitKeys, store: deps.coach,
     coachOf: (tenant) => coachOf(tenant, deps), notifyURL: `${self}/v1/runs/ended`,
-    run: (name, args, call) => coachTool(name, args, call, deps),
+    run: (name, args, call) => grantedTool(name, args, call, deps),
     now: deps.now ?? (() => new Date()), log: (msg, err) => console.error(`${msg}:`, err),
     called: (line) => console.log(JSON.stringify({ event: "coach_tool", ...line })),
   });
@@ -11748,6 +12067,25 @@ async function doorMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
     now: deps.now ?? (() => new Date()), log: (msg, err) => console.error(`${msg}:`, err),
   });
   return r.body === undefined ? { statusCode: r.status, headers: { "cache-control": "no-store" }, body: "" } : json(r.status, r.body);
+}
+
+/**
+ * GET /v1/planque/pictures/{tenant}: whether the account's picture yes holds (accountPicturesYes), for planque, which
+ * reads it before it words a grant in the owner's Chrome and before each step that would picture (docs/accounts.md).
+ * Only planque's key opens it (`Authorization: Bearer`). No key set is 503 and a wrong or missing one is 401, and
+ * planque reads both as no. A store that can't be read answers `false`. The answer is `{pictures}` and nothing else,
+ * never kept by a cache (json's `no-store`).
+ */
+async function planquePictures(event: HTTPEvent, part: string | undefined, deps: Deps): Promise<{ pictures: boolean }> {
+  const keys = deps.planquePicturesKeys ? await deps.planquePicturesKeys().catch(() => [] as string[]) : [];
+  if (keys.length === 0) throw new HTTPError(503, "planque's picture read isn't set up on this tafs cloud");
+  const auth = header(event, "authorization");
+  const given = /^Bearer (\S+)$/i.exec(auth)?.[1];
+  if (!isPicturesKey(given, keys)) throw new HTTPError(401, "not planque's key");
+  const tenant = picturesTenant(part);
+  if (!tenant) throw new HTTPError(400, "name the account");
+  const pictures = (await accountPicturesYes(deps.coach, tenant).catch(() => undefined)) !== undefined;
+  return { pictures };
 }
 
 /**
@@ -13561,7 +13899,7 @@ export function appRow(app: { entry: string; vendor: string; title: string; how:
   // Who uses it, on its own ("Used by Rae", "Not used by any taf"): only for the account's own, and only when it's known.
   // Known but nothing to say to this person (only a taf they can't see uses it) is "", so an app draws no usage, never the
   // status twice; unknown is left out.
-  const usedByWords = used?.length ? w.apps_used_by(used.map((u) => u.name).join(", ")) : unused ? w.apps_used_by_none
+  const usedByWords = used?.length ? w.apps_used_by(used.map((u) => u.name).join(", "), used.length) : unused ? w.apps_used_by_none
     : own && uses !== undefined ? "" : undefined;
   // The whole line as before, for builds that draw it: how it connects, its status and who uses it.
   const line = [app.how === "key" ? w.apps_method_key : w.apps_method_sign_in, ...(status ? [status] : []),

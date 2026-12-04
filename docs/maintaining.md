@@ -33,6 +33,12 @@ workflow changes for changes in permissions or secret access. Keep unrelated
 work out of the PR. A change to what a feature does, a route or a limit carries
 its update to that feature's page in `docs/`.
 
+A workflow step that pipes into `tee` runs with pipefail: its own `shell: bash`, its job's or
+the workflow's `defaults.run.shell: bash`, or a `set -o pipefail` in its script. Without one, a
+Linux step runs `bash -e`, the pipeline's status is `tee`'s, and a failed read, check or store
+write shows green. `scripts/workflow_pipes.py` finds a step that does neither, and its test,
+`scripts/test_workflow_pipes.py`, runs over every workflow with the scripts' own tests.
+
 For approval, account/session, Card, or Record changes, verify what the owner
 sees against what the server accepts and what the vendor actually did. For
 agent instructions, preserve the existing eval/ref/rollout gate in kiff/agents;

@@ -577,6 +577,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   var haltOpen by rememberSaveable { mutableStateOf(false) }
   var haltTaf by rememberSaveable { mutableStateOf<String?>(null) }
   var usageOpen by rememberSaveable { mutableStateOf(false) }
+  // Plan & usage opened on the plans themselves: a "Choose a plan" from Coach, a chat or Get tafs ready.
+  var usageOnPlans by rememberSaveable { mutableStateOf(false) }
   // The alerts screen before Android's prompt (app 1.2), from "Get tafs ready".
   var alertsIntroOpen by rememberSaveable { mutableStateOf(false) }
   // A recipe's sheet, opened from Home with no taf.
@@ -768,7 +770,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       setDraft = model::setDraft,
       sendAgain = model::sendAgain,
       askCoachAbout = model::askCoachAbout,
-      openPlan = { usageOpen = true },
+      openPlan = { usageOnPlans = true; usageOpen = true },
       dismissPlanPrompt = model::dismissPlanPrompt,
       setPromise = model::setPromise,
       openRequest = model::openRequest,
@@ -801,7 +803,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         approveDrive = model::approveDrive,
         turnOnAlerts = { scope.launch { model.turnOnAlertsFromOffer() } },
         notNowAlerts = model::notNowAlertsOffer,
-        openPlan = { coachOpen = false; usageOpen = true },
+        openPlan = { coachOpen = false; usageOnPlans = true; usageOpen = true },
         doorDraft = model::doorDraft,
         approveDoorDraft = model::approveDoorDraft,
         endpoint = model::apiEndpoint,
@@ -941,7 +943,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
     else -> Beside.Overview
   }
   // What the sidebar opened beside it, closed when it opens something else: one screen beside it at a time, as the iPad's.
-  fun closeBeside() { showingSettings = false; usageOpen = false; showingConnectApps = false; if (haltTaf == null) haltOpen = false; files.close() }
+  fun closeBeside() { showingSettings = false; usageOpen = false; usageOnPlans = false; showingConnectApps = false; if (haltTaf == null) haltOpen = false; files.close() }
   // From a file to the chat it came from: its taf, by tafs cloud's id, on its page.
   val filesSeeInChat: (bot.tafs.app.files.KeptFile) -> Unit = { f ->
     state.tafs.firstOrNull { it.cloudId != null && it.cloudId == f.tafId }?.let { taf ->
@@ -1019,7 +1021,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
               ready = planAndReady.readySteps?.takeIf { bot.tafs.app.views.showsReady(it, planAndReady.readyHidden) },
               onReadyStep = { step ->
                 when (step) {
-                  "plan" -> usageOpen = true
+                  "plan" -> { usageOnPlans = true; usageOpen = true }
                   // Android asks once; the alerts screen says why first, unless notifications are already allowed.
                   "alerts" -> if (model.alertsEnabledNow()) scope.launch { model.turnOnAlerts() } else alertsIntroOpen = true
                   "app" -> showingConnectApps = true
@@ -1330,7 +1332,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       }
     }
     androidx.compose.runtime.CompositionLocalProvider(bot.tafs.app.drive.LocalSheetBeside provides wide) {
-      if (usageOpen) UsageSheet(state, account, onClose = { usageOpen = false; model.closeTafCredits() }, planAndReady = planAndReady)
+      if (usageOpen) UsageSheet(state, account, planAndReady = planAndReady, startOnPlans = usageOnPlans, onClose = { usageOpen = false; usageOnPlans = false; model.closeTafCredits() })
     }
     // A taf's runs: over Plan & usage from its Credits row, or over its page from its Usage row.
     state.tafCredits?.let { CreditsRunsSheet(it, state, account, onClose = model::closeTafCredits) }

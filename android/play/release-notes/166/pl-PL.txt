@@ -1,0 +1,3 @@
+• Wybierz plan: każdy plan jako karta, z tym, co zawiera, i ceną w Google Play, a jego własny przycisk go kupuje.
+• Przygotuj tafs, na ekranie głównym: kroki, które zostały do skonfigurowania tafs, każdy z jednym przyciskiem, aż wszystkie będą gotowe.
+• Zanim Android zapyta, ekran mówi, co dają alerty, żeby można je było włączyć albo zostawić na później.

@@ -175,6 +175,11 @@ test("a link keeps its address but not its credentials", () => {
   assert.equal(maskURL("https://u:p@shop.example/"), "https://shop.example/");
   assert.equal(maskURL("https://shop.example/cb#access_token=abc"), "https://shop.example/cb");
   assert.equal(maskURL("http://shop.example/"), "");
+  // A credential word inside a parameter's name, as planque masks it.
+  for (const name of ["reset_token", "jwt", "x_api_key", "client_secret", "session_id"]) {
+    assert.ok(!maskURL(`https://shop.example/r?${name}=SECRET&page=2`).includes("SECRET"), name);
+  }
+  assert.equal(maskURL("https://shop.example/r?page=2&lang=en"), "https://shop.example/r?page=2&lang=en", "an ordinary parameter stays");
   assert.equal(maskURL("javascript:alert(1)"), "");
 });
 
@@ -553,3 +558,41 @@ test("page.js's shared suffixes hold sites.js's public suffixes, so 'the page's 
   assert.ok(page.has("myshopify.com"), "a shop platform");
 });
 
+
+// The extension and planque mask an address the same way, case for case (vectors/url-mask.json; planque keeps a copy).
+test("maskURL answers every case of the vector planque's MaskURL answers", () => {
+  const v = JSON.parse(readFileSync(new URL("../../vectors/url-mask.json", import.meta.url), "utf8"));
+  assert.ok(v.cases.length > 0);
+  for (const c of v.cases) assert.equal(maskURL(c.in), c.out, c.name);
+});
+
+// A name of capitals only, as long as a hostile link can make it, is split in linear time: the split never backtracks.
+test("maskURL reads a long name of capitals in linear time", () => {
+  const name = "A".repeat(200_000) + "Key";
+  const started = performance.now();
+  assert.equal(maskURL(`https://shop.example/p?${name}=x`), `https://shop.example/p?${name}=%5Bmasked%5D`);
+  assert.ok(performance.now() - started < 1000, "a 200,000-character name took " + Math.round(performance.now() - started) + " ms");
+});
+
+// A password field, by the rule the page read, a look and planque's hosted browser share (vectors/page-look.json): every
+// field row is a password exactly when the vector says so.
+test("a password field is one by the shared rule, every vector row, a show-password toggle and other languages included", () => {
+  const V = JSON.parse(readFileSync(new URL("../../vectors/page-look.json", import.meta.url), "utf8"));
+  const { passwordField } = globalThis.TafsMask;
+  assert.ok(V.fields.length > 0);
+  for (const c of V.fields) assert.equal(passwordField(c.attrs), c.expect.kind === "password", c.name);
+  // The lists themselves are the vector's, entry for entry: a phrase or a word added to one and not the other fails here.
+  const L = globalThis.TafsMask.PASSWORD_LISTS;
+  for (const k of ["password_autocomplete", "password_names"]) assert.equal(L[k], V.kinds[k], k);
+  for (const k of ["password_words", "password_phrases"]) assert.deepEqual([...L[k]], V.kinds[k], k);
+  assert.deepEqual({ ...globalThis.TafsMask.LABELS }, V.labels, "the label bound");
+  // The bound on a field's label elements: the first 8 read, each cut at 256 code points (an emoji is one, not two).
+  const { labelsText } = globalThis.TafsMask;
+  const label = (t) => ({ textContent: t });
+  assert.equal(labelsText(Array.from({ length: 9 }, (_, i) => label("l" + i))).split(" ").length, 8);
+  assert.equal(passwordField({ type: "text", labels: [...Array.from({ length: 8 }, () => label("Name")), label("Password")] }), false, "a ninth label isn't read");
+  assert.equal(passwordField({ type: "text", labels: [label("Name"), label("Password")] }), true);
+  assert.equal(Array.from(labelsText([label("😀".repeat(300))])).length, 256);
+  // The words themselves, as the vector splits them.
+  for (const w of V.words) assert.equal(globalThis.TafsMask.wordsOf(w.name), w.words, w.name);
+});

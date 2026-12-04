@@ -1,6 +1,7 @@
 package bot.tafs.app
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -13,6 +14,7 @@ import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.kiff.Usage
 import bot.tafs.app.model.UsageWords
 import bot.tafs.app.views.AccountActions
+import bot.tafs.app.views.USAGE_PLAN_ROW
 import bot.tafs.app.views.UsageSheet
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -20,8 +22,9 @@ import org.junit.Test
 
 /**
  * Plan & usage's Add credits, buying through Google Play (docs/android-app.md): where the balance offers them (`buy`) and KIFF's
- * usage names the Play products, Solo with its terms and each pack of credits show at Play's prices; with none named, nothing is
- * offered. Run with `-e hold 8` for a screenshot.
+ * usage names the Play products, each pack of credits shows at Play's price; with none named, nothing is offered. Solo, offered,
+ * is the Choose a plan row to the plans screen, as on the iPhone, never a Start Solo button here. Run with `-e hold 8` for a
+ * screenshot.
  */
 class PlayOffersTest {
   @get:Rule(order = 0) val awake = AwakeDevice()
@@ -67,24 +70,23 @@ class PlayOffersTest {
 
   @Test fun soloAndThePacksShowAtPlaysPricesOnceKiffNamesThem() {
     show(google = true)
-    rule.onNodeWithText("Start Solo").performScrollTo().assertIsDisplayed()
-    rule.onNodeWithText(UsageWords.soloTerms("€4.99", "month", "1 week")).assertIsDisplayed()
+    rule.onNodeWithTag(USAGE_PLAN_ROW).performScrollTo().assertIsDisplayed()
+    assertEquals(0, rule.onAllNodesWithTextCount("Start Solo"))
     rule.onNodeWithText("Pack · 500 credits").performScrollTo().assertIsDisplayed()
     rule.onNodeWithText(UsageWords.PACKS_KEEP).assertIsDisplayed()
     rule.onNodeWithText("€9.99").assertIsDisplayed().performClick()
     rule.waitUntil(5_000) { bought.isNotEmpty() }
     assertEquals(listOf("pack_rayo"), bought)
-    // Solo offered: the panel is about choosing a plan. Nothing bought yet: no Restore.
-    rule.onNodeWithText("CHOOSE A PLAN").assertExists()
-    assertEquals(0, rule.onAllNodesWithTextCount("ADD CREDITS"))
+    // Solo is chosen from the plans screen, so this panel adds credits. Nothing bought yet: no Restore.
+    rule.onNodeWithText("ADD CREDITS").assertExists()
     assertEquals(0, rule.onAllNodesWithTextCount("Restore purchases"))
   }
 
-  @Test fun whatCoachIncludesShowsUnderTheSoloOffer() {
+  /** Solo offered: the Choose a plan row, with no Solo terms or Coach line here; the plans screen says them, in KIFF's cards. */
+  @Test fun theSoloOfferIsTheChooseAPlanRow() {
     show(google = true, solo = true, packs = false)
-    val terms = rule.onNodeWithText(UsageWords.soloTerms("€4.99", "month", "1 week")).performScrollTo().fetchSemanticsNode().boundsInRoot
-    val coach = rule.onNodeWithText(coachIncluded).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-    assertEquals(true, coach.top > terms.top)
+    rule.onNodeWithTag(USAGE_PLAN_ROW).performScrollTo().assertIsDisplayed()
+    assertEquals(0, rule.onAllNodesWithTextCount(UsageWords.soloTerms("€4.99", "month", "1 week")) + rule.onAllNodesWithTextCount("Start Solo"))
   }
 
   @Test fun withNoSoloOfferThereIsNoLineAboutCoach() {
@@ -105,7 +107,7 @@ class PlayOffersTest {
 
   @Test fun aNewAccountWithNoPlanAndNoRunGetsNoCreditsPanel() {
     show(google = true, creditsPanel = false)
-    rule.onNodeWithText("Start Solo").performScrollTo().assertIsDisplayed()
+    rule.onNodeWithTag(USAGE_PLAN_ROW).performScrollTo().assertIsDisplayed()
     assertEquals(0, rule.onAllNodesWithTextCount(noCredits.words))
   }
 
@@ -135,13 +137,13 @@ class PlayOffersTest {
 
   @Test fun onlyWhatTheBalanceOffersIsShown() {
     show(google = true, solo = true, packs = false)
-    rule.onNodeWithText("Start Solo").performScrollTo().assertIsDisplayed()
+    rule.onNodeWithTag(USAGE_PLAN_ROW).performScrollTo().assertIsDisplayed()
     assertEquals("no pack offered", 0, rule.onAllNodesWithTextCount("Pack · 500 credits"))
   }
 
   @Test fun aFirstMonthPackThatCantBeBoughtYetIsNeverShownGreyed() {
     show(google = true, solo = true, packs = false, firstMonth = """{"ready":false,"words":"Add it once Solo starts."}""")
-    rule.onNodeWithText("Start Solo").performScrollTo().assertIsDisplayed()
+    rule.onNodeWithTag(USAGE_PLAN_ROW).performScrollTo().assertIsDisplayed()
     assertEquals(0, rule.onAllNodesWithTextCount("First month pack · 7,000 credits"))
     assertEquals(0, rule.onAllNodesWithTextCount("Add it once Solo starts."))
   }

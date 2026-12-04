@@ -1,0 +1,1 @@
+- **Prices on Play as exact amounts** (`play-prices.yml`, by hand from main): a plan of every band's new prices read from Play, a dry run, and an apply that reads each price back and stops on any that Play changed (a .99 charm), for new subscribers and buyers only ([android-app.md](docs/android-app.md), "Prices on Play").

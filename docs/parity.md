@@ -207,6 +207,7 @@ What one phone has and the other doesn't, beyond the screens above. Each was che
 | 23 | A run that failed part-way: each call that went through before it, **with the amount KIFF recorded for it** (its Record line, read by the call's key) | done (`AppModel.failedWords`, `recordEntry(forCall:)`) | partial: the calls that went through are listed (`failedWords`), without KIFF's amount; `recordEntry` is there and unused | chat.md, a failed run's `done` |
 | 24 | The sample's taf page: its connected apps (`ConnectionsPanel`). Signed in, both phones draw tafs cloud's `ConnectedToolsRing` instead | done (`TafDetailView`, sample only) | not yet: `ConnectedApps`/`ConnectionsPanel` are built and nothing draws them | ios-app.md, "Connected apps (`ConnectionsPanel`" |
 | 25 | A sign-in card or Connect apps on a connection already connected with no Card left to sign: nothing is approved, and it's said (`coach.nothing_to_approve`), never "signed in" | tafs#2608 (open) | done (`Connected.Failed(nothingToApprove)`) | coach.md, "answered" |
+| 26 | A chat's round arrow back to the newest never covers a card that waits for an answer (a held call, or a card with its buttons): it waits while such a card reaches into its place, and comes back once the card has scrolled out from under it | not yet: `SetupChatView` and `TafChatView` draw the same arrow at the bottom, over any card; the iPhone follows | done (tafs#2737: `Chat.overCard`, `ArrowOverCardTest` at 360 × 800 dp) | android-app.md, "The way back to the newest" |
 
 ## Your Chrome
 

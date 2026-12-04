@@ -1,0 +1,3 @@
+• Tarif wählen: jeder Tarif als Karte, mit dem, was er enthält, und dem Preis bei Google Play, und mit seinem eigenen Button kaufst du ihn.
+• tafs startklar machen, auf der Startseite: die Schritte, die noch fehlen, jeder mit einem Button, bis alle erledigt sind.
+• Bevor Android fragt, zeigt ein Bildschirm, was Benachrichtigungen bringen, damit du sie einschalten oder für später lassen kannst.

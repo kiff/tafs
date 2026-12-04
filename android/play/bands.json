@@ -1,0 +1,20 @@
+{
+  "note": "Price bands: each band's countries, and each product's price per band. Each country's price is its price on Play today times (the band's new price / the band's base country's price on Play today), so a country keeps its place in its band. play_prices.py --plan reads this; it writes nothing.",
+  "bands": {
+    "A-EU": {"currency": "EUR", "countries": ["FR", "AT", "BE", "CY", "CZ", "DK", "FI", "DE", "IS", "IE", "IT", "LI", "LT", "LU", "MT", "NL", "NO", "PL", "PT", "SI", "ES", "SE"]},
+    "A-EU2": {"currency": "EUR", "countries": ["EE", "BG", "HR", "GR", "HU", "LV", "RO", "SK"]},
+    "A": {"currency": "USD", "countries": ["US", "AI", "AG", "AW", "AU", "BS", "BH", "BB", "BM", "VG", "BN", "CA", "KY", "CL", "GI", "GY", "IL", "JP", "KW", "MS", "NZ", "OM", "PA", "QA", "KN", "SM", "SC", "SG", "KR", "CH", "TW", "TT", "TC", "AE", "GB", "PW"]},
+    "B": {"currency": "USD", "countries": ["AR", "BZ", "BA", "BR", "CO", "DM", "DO", "SV", "FJ", "GD", "GT", "IQ", "JO", "MY", "MV", "MU", "MX", "FM", "MN", "PY", "PE", "LC", "VC", "WS", "ZA", "LK", "SR", "TO"]},
+    "C": {"currency": "USD", "countries": ["BT", "BO", "KH", "CM", "KM", "CG", "DJ", "SZ", "GM", "GN", "GW", "HN", "IN", "LA", "LR", "MG", "MZ", "NA", "NP", "NI", "PK", "PG", "SL", "SB", "ST", "TJ", "VU"]}
+  },
+  "products": {
+    "bot.tafs.solo.monthly": {"kind": "subscription", "prices": {"A-EU": "12.45", "A-EU2": "9.95", "A": "9.95", "B": "7.45", "C": "4.95"}},
+    "bot.tafs.soloplus.monthly": {"kind": "subscription", "prices": {"A-EU": "48.90", "A-EU2": "44.85", "A": "45", "B": "38.25", "C": "31.50"}},
+    "bot.tafs.solomax.monthly": {"kind": "subscription", "prices": {"A-EU": "148.80", "A-EU2": "134.40", "A": "129", "B": "109.20", "C": "90"}},
+    "bot.tafs.credits.500": {"kind": "one_time", "prices": {"A-EU": "11.70", "A-EU2": "11.70", "A": "9.95", "B": "8.45", "C": "6.95"}},
+    "bot.tafs.credits.1000": {"kind": "one_time", "prices": {"A-EU": "21.80", "A-EU2": "21.80", "A": "18.90", "B": "16.05", "C": "13.20"}},
+    "bot.tafs.credits.1500": {"kind": "one_time", "prices": {"A-EU": "29.84", "A-EU2": "29.84", "A": "25.95", "B": "22.05", "C": "18.15"}},
+    "bot.tafs.credits.3000": {"kind": "one_time", "prices": {"A-EU": "51", "A-EU2": "51", "A": "46.80", "B": "39.75", "C": "32.70"}},
+    "bot.tafs.credits.12000": {"kind": "one_time", "prices": {"A-EU": "204", "A-EU2": "204", "A": "187.20", "B": "159", "C": "130.80"}}
+  }
+}

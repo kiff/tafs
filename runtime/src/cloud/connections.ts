@@ -5,6 +5,7 @@
  * connection the account already uses for a vendor (`connect-an-app@2`) without having to think of reading
  * them. Data from tafs, never the owner's words; tafs cloud keeps nothing.
  */
+import { HIDDEN } from "./brand.js";
 import type { Fetch } from "./kiff.js";
 
 /** Opens the lines about the account's connections, before the owner's words. */
@@ -72,6 +73,79 @@ export const MAX_CHROMES = 10;
 /** The account's connections, as planque lists them; what it can't read counts as none. */
 export async function accountConnections(fetchFn: Fetch, base: string, tenant: string, bearer: string): Promise<AccountConnection[]> {
   return (await accountConnectionsAndChromes(fetchFn, base, tenant, bearer)).connections;
+}
+
+/**
+ * A connection's tools by name, as planque registered them in KIFF for it (`GET …/grants/{id}`, its `tools`): what says
+ * whose a tool is, since planque keeps a tool's plain name until another connection holds it, and a name alone can't
+ * tell a connection's suffix from a word (`drive_upload_file`). None when it has none. Throws when planque can't say.
+ */
+export async function grantTools(fetchFn: Fetch, base: string, tenant: string, grant: string, bearer: string): Promise<string[]> {
+  const res = await fetchFn(`${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/grants/${encodeURIComponent(grant)}`, {
+    headers: { authorization: `Bearer ${bearer}`, accept: "application/json" },
+  });
+  if (!res.ok) throw new Error(`planque answered ${res.status}`);
+  const got = await res.json() as { id?: unknown; tools?: unknown };
+  if (got.id !== grant || (got.tools !== undefined && !Array.isArray(got.tools))) throw new Error("planque's answer isn't this connection's");
+  return ((got.tools ?? []) as unknown[]).filter((t): t is string => typeof t === "string");
+}
+
+/**
+ * An app connection the account's buying profile can send the shop's documents to (Settings → Buying, docs/buying.md):
+ * planque's grant id, the app's name, and the taf agent it was made for. Only what planque states: an entry with no
+ * grant id is left out, never guessed, and so is a browser or a site's sign-in, which can't take a document.
+ */
+export interface DocumentConnection { grant: string; name: string; agent: string }
+
+/** At most this many: a settings list, not a catalog. */
+export const MAX_DOCUMENT_CONNECTIONS = 50;
+
+/** planque's answer is waited for this long; past it the list is unread, and Settings → Buying still opens. */
+export const DOCUMENT_CONNECTIONS_TIMEOUT_MS = 3000;
+
+/** planque's id for a grant: one token, no spaces or control characters. */
+const GRANT_ID = /^[\x21-\x7e]{1,128}$/;
+
+/** Every hidden or format character (brand.ts' HIDDEN), so a name reads as it shows. */
+const HIDDEN_ALL = new RegExp(HIDDEN.source, "gu");
+
+/**
+ * The account's app connections (`provider` or `key`) that hold a sign-in, as planque lists them
+ * (`GET /v1/accounts/{tenant}/connections`, read with the person's own session), each with its grant id, for the agents
+ * `keep` takes: the cap counts only those. planque lists only connections that hold a sign-in. A connection is named by
+ * planque's title, else its vendor, with no hidden or format character; one with neither is left out, as the answer
+ * carries no words of tafs's own. Throws when planque can't say, so a list that couldn't be read is never shown as an
+ * account with none: that includes an answer whose connections carry no grant id at all, which is planque's answer to
+ * a session it shows no grant ids to (a device session it names no platform for, kiff/planque#647), not an account
+ * with no connected app.
+ */
+export async function documentConnections(fetchFn: Fetch, base: string, tenant: string, bearer: string, keep: (agent: string) => boolean = () => true): Promise<DocumentConnection[]> {
+  const res = await fetchFn(`${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/connections`, {
+    headers: { authorization: `Bearer ${bearer}`, accept: "application/json" },
+    signal: AbortSignal.timeout(DOCUMENT_CONNECTIONS_TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`planque answered ${res.status}`);
+  const got = await res.json() as { connections?: unknown };
+  if (!Array.isArray(got.connections)) throw new Error("planque's answer has no connections list");
+  const out: DocumentConnection[] = [];
+  const seen = new Set<string>();
+  let signIns = 0, withGrant = 0;
+  for (const c of got.connections as Record<string, unknown>[]) {
+    if (!c || typeof c !== "object" || (c.kind !== "provider" && c.kind !== "key")) continue;
+    signIns++;
+    if (Object.hasOwn(c, "grant")) withGrant++;
+    if (typeof c.grant !== "string" || !GRANT_ID.test(c.grant) || seen.has(c.grant)) continue;
+    if (typeof c.agent !== "string" || !c.agent || !keep(c.agent)) continue;
+    // Spaces first, so a line break still parts two words; then what's hidden goes.
+    const named = (v: unknown) => line(line(v, 200).replace(HIDDEN_ALL, ""), 60);
+    const name = named(c.title) || named(c.vendor);
+    if (!name) continue;
+    seen.add(c.grant);
+    out.push({ grant: c.grant, name, agent: c.agent });
+    if (out.length === MAX_DOCUMENT_CONNECTIONS) break;
+  }
+  if (signIns > 0 && withGrant === 0) throw new Error("planque showed this session no grant ids");
+  return out;
 }
 
 /**

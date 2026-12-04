@@ -52,6 +52,7 @@
   "billing.pending_credits": "De aankoop wacht op goedkeuring. Je credits worden toegevoegd zodra die rond is.",
   "billing.plan_could_not_read_kiff": "Het abonnement kon niet worden gelezen bij KIFF: {why}",
   "billing.plan_subscription_one_charged_your": "{plan} is een abonnement van één {period} voor {price}, in rekening gebracht bij je Apple-account. Het wordt elke {period_2} verlengd tot je opzegt.",
+  "billing.plans_could_not_read": "De abonnementen konden niet worden gelezen: {why}",
   "billing.play_cant_sell": "Google Play kan op deze telefoon niet verkopen, dus hier kan niets worden gekocht.",
   "billing.play_couldnt_open": "Google Play kon de aankoop niet openen.",
   "billing.play_couldnt_read": "Google Play kon niet worden gelezen.",

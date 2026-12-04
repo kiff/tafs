@@ -114,7 +114,7 @@ jobs:
           # What the iPad's list and sidebar are drawn from: the split view,
           # the bar (a rail on the iPad), the list, the root, the tests
           # themselves. And this workflow.
-          ipad='^(ios/Tafs/Views/(HomeSplitView|HomeView|TafsBar)\.swift$|ios/Tafs/App/TafsApp\.swift$|ios/TafsUITests/ListTapUITests\.swift$|\.github/workflows/ios\.yml$)'
+          ipad='^(ios/Tafs/Views/(HomeSplitView|HomeView|TafsBar|UsageView|PlanViews|PlanCards)\.swift$|ios/Tafs/App/TafsApp\.swift$|ios/TafsUITests/(ListTapUITests|PlanScreenUITests)\.swift$|\.github/workflows/ios\.yml$)'
           # What draws the screens: the views, the design system, the assets,
           # the root (TafsApp.swift), the mascot. And this workflow.
           ui='^(ios/Tafs/(Views|Design|Assets\.xcassets)/|ios/Tafs/App/TafsApp\.swift$|ios/Shared/Mascot\.xcassets/|\.github/workflows/ios\.yml$)'
@@ -176,7 +176,7 @@ jobs:
         run: |
           app='^(ios/|app/strings/|app/routes\.json$|app/map/|contracts/|vectors/|\.github/workflows/ios\.yml$)'
           uitests='^(ios/Tafs/(Views|Design|Assets\.xcassets)/|ios/Tafs/App/TafsApp\.swift$|ios/Shared/Mascot\.xcassets/|ios/TafsUITests/|\.github/workflows/ios\.yml$)'
-          ipad='^(ios/Tafs/Views/(HomeSplitView|HomeView|TafsBar)\.swift$|ios/Tafs/App/TafsApp\.swift$|ios/TafsUITests/ListTapUITests\.swift$|\.github/workflows/ios\.yml$)'
+          ipad='^(ios/Tafs/Views/(HomeSplitView|HomeView|TafsBar|UsageView|PlanViews|PlanCards)\.swift$|ios/Tafs/App/TafsApp\.swift$|ios/TafsUITests/(ListTapUITests|PlanScreenUITests)\.swift$|\.github/workflows/ios\.yml$)'
           tested=false; ui_tested=false; ipad_tested=false
           runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ios.yml/runs?branch=main&status=success&per_page=40" \
             --jq ".workflow_runs[] | select(.id != $RUN) | \"\(.id) \(.head_sha)\"") || runs=""
@@ -229,7 +229,10 @@ jobs:
   test:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && (needs.changes.outputs.tested != 'true' || needs.changes.outputs.ui == 'true')
-    runs-on: macos-26
+    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
+    # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
+    # "The cloud Mac"). Only pull_request, never pull_request_target.
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
     # The unit and UI tests take 20 to 29 minutes on GitHub's macOS runners, so 30 cancelled a
     # slow runner's whole release dispatch with nothing failing. 45 leaves room without hiding a hang for long.
     timeout-minutes: 45
@@ -251,7 +254,13 @@ jobs:
 
       - name: Generate the Xcode project
         run: |
-          brew install xcodegen
+          if [ "$RUNNER_ENVIRONMENT" = "self-hosted" ]; then
+            # The cloud Mac's CI user can't run brew: its admin installs a pinned xcodegen before the job.
+            command -v xcodegen >/dev/null || { echo "::error::No xcodegen on this Mac: its admin installs a pinned one"; exit 1; }
+            xcodegen --version
+          else
+            brew install xcodegen
+          fi
           cd ios && xcodegen generate
 
       - name: Build for testing
@@ -335,7 +344,10 @@ jobs:
   watch:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.watch == 'true'
-    runs-on: macos-26
+    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
+    # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
+    # "The cloud Mac"). Only pull_request, never pull_request_target.
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -344,7 +356,13 @@ jobs:
 
       - name: Generate the Xcode project
         run: |
-          brew install xcodegen
+          if [ "$RUNNER_ENVIRONMENT" = "self-hosted" ]; then
+            # The cloud Mac's CI user can't run brew: its admin installs a pinned xcodegen before the job.
+            command -v xcodegen >/dev/null || { echo "::error::No xcodegen on this Mac: its admin installs a pinned one"; exit 1; }
+            xcodegen --version
+          else
+            brew install xcodegen
+          fi
           cd ios && xcodegen generate
 
       # The unit tests, then the simulator checks as UI tests on the demo phone (TafsWatchUITests).
@@ -419,7 +437,10 @@ jobs:
   ipad:
     needs: changes
     if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.ipad == 'true' && needs.changes.outputs.ipad_tested != 'true'
-    runs-on: macos-26
+    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
+    # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
+    # "The cloud Mac"). Only pull_request, never pull_request_target.
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -428,7 +449,13 @@ jobs:
 
       - name: Generate the Xcode project
         run: |
-          brew install xcodegen
+          if [ "$RUNNER_ENVIRONMENT" = "self-hosted" ]; then
+            # The cloud Mac's CI user can't run brew: its admin installs a pinned xcodegen before the job.
+            command -v xcodegen >/dev/null || { echo "::error::No xcodegen on this Mac: its admin installs a pinned one"; exit 1; }
+            xcodegen --version
+          else
+            brew install xcodegen
+          fi
           cd ios && xcodegen generate
 
       - name: Test the tafs list on an iPad
@@ -450,6 +477,7 @@ jobs:
               -project Tafs.xcodeproj -scheme Tafs \
               -destination "id=$DEVICE_ID" \
               -only-testing:TafsUITests/ListTapUITests \
+              -only-testing:TafsUITests/PlanScreenUITests \
               -resultBundlePath "$RUNNER_TEMP/ipad-list-$1.xcresult" \
               CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/ipad-list-$1.log"
           }
@@ -478,7 +506,10 @@ jobs:
   screenshots:
     needs: changes
     if: needs.changes.outputs.shots != 'none' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
-    runs-on: macos-26
+    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
+    # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
+    # "The cloud Mac"). Only pull_request, never pull_request_target.
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -487,7 +518,13 @@ jobs:
 
       - name: Generate the Xcode project
         run: |
-          brew install xcodegen
+          if [ "$RUNNER_ENVIRONMENT" = "self-hosted" ]; then
+            # The cloud Mac's CI user can't run brew: its admin installs a pinned xcodegen before the job.
+            command -v xcodegen >/dev/null || { echo "::error::No xcodegen on this Mac: its admin installs a pinned one"; exit 1; }
+            xcodegen --version
+          else
+            brew install xcodegen
+          fi
           cd ios && xcodegen generate
 
       # The preview set: the catalog for this run only, with a language that isn't shipped yet in it, so its lines are
@@ -687,7 +724,7 @@ jobs:
               shoot "$lang-8-setup" -screenshots YES -tab tafs -screen setup "${loc[@]}"
               shoot "$lang-9-account" -screenshots YES -tab account "${loc[@]}"
               shoot "$lang-9b-alerts" -screenshots YES -tab account -screen alerts "${loc[@]}"
-              shoot "$lang-iap-pack" -screenshots YES -screen buy-credits -pack vonk "${loc[@]}"
+              shoot "$lang-iap-pack" -screenshots YES -screen buy-credits -pack 3000 "${loc[@]}"
             done
             # Then the 13-inch iPad, as the ipad job picks it, in French, Portuguese, Korean and Japanese: the
             # Overview beside the whole-app sidebar (no calendar button of its own), Calendar on
@@ -733,7 +770,7 @@ jobs:
             shoot rtl-8-setup -screenshots YES -tab tafs -screen setup "${rtl[@]}"
             shoot rtl-9-account -screenshots YES -tab account "${rtl[@]}"
             shoot rtl-9b-alerts -screenshots YES -tab account -screen alerts "${rtl[@]}"
-            shoot rtl-iap-pack -screenshots YES -screen buy-credits -pack vonk "${rtl[@]}"
+            shoot rtl-iap-pack -screenshots YES -screen buy-credits -pack 3000 "${rtl[@]}"
             xcrun simctl ui "$DEVICE_ID" appearance dark
             shoot rtl-5-taf-dark -screenshots YES -tab tafs -screen taf "${rtl[@]}"
             shoot rtl-5b-cards-dark -screenshots YES -tab tafs -screen card "${rtl[@]}"
@@ -771,7 +808,7 @@ jobs:
             shoot "$PREVIEW-8-setup" -screenshots YES -tab tafs -screen setup "${loc[@]}"
             shoot "$PREVIEW-9-account" -screenshots YES -tab account "${loc[@]}"
             shoot "$PREVIEW-9b-alerts" -screenshots YES -tab account -screen alerts "${loc[@]}"
-            shoot "$PREVIEW-iap-pack" -screenshots YES -screen buy-credits -pack vonk "${loc[@]}"
+            shoot "$PREVIEW-iap-pack" -screenshots YES -screen buy-credits -pack 3000 "${loc[@]}"
             xcrun simctl shutdown "$DEVICE_ID" || true
             DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
@@ -838,6 +875,34 @@ jobs:
           shoot 8c-results-go-to -screenshots YES -tab tafs -screen results
           shoot 9-account -screenshots YES -tab account
           shoot 9b-alerts -screenshots YES -tab account -screen alerts
+          # Connect apps, the store's "works in the apps you already use" shot, over the sample's apps list.
+          shoot 9c-connect-apps -screenshots YES -tab account -screen connect-apps
+          # Coach's chat, the store's "say the job" shot, as the iPad and the Mac take it: the thread, no keyboard.
+          shoot 9d-coach-chat -screenshots YES -tab tafs -screen coach-chat
+          # The two store captures are read back before the run can pass: the text on each, read on the runner (Vision),
+          # so a keyboard tip over Coach's thread, or Account where Connect apps should be, fails the step.
+          cat > "$RUNNER_TEMP/ocr.swift" <<'SWIFT'
+          import AppKit
+          import Vision
+          let url = URL(fileURLWithPath: CommandLine.arguments[1])
+          guard let image = NSImage(contentsOf: url), let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { exit(2) }
+          let request = VNRecognizeTextRequest()
+          request.recognitionLevel = .accurate
+          try VNImageRequestHandler(cgImage: cg).perform([request])
+          for line in request.results ?? [] { if let text = line.topCandidates(1).first?.string { print(text) } }
+          SWIFT
+          swiftc -O -o "$RUNNER_TEMP/ocr" "$RUNNER_TEMP/ocr.swift"
+          coach=$("$RUNNER_TEMP/ocr" "$RUNNER_TEMP/shots/9d-coach-chat.png")
+          if grep -qi -e "sliding your finger" -e "Speed up your typing" <<<"$coach"; then
+            echo "::error::9d-coach-chat: the keyboard's tip is over the thread"; exit 1
+          fi
+          grep -q "Coach" <<<"$coach" || { echo "::error::9d-coach-chat: no Coach title read"; exit 1; }
+          apps=$("$RUNNER_TEMP/ocr" "$RUNNER_TEMP/shots/9c-connect-apps.png")
+          # Account has a "Connect apps" row too, so the screen is told by its own lines: its Discover tab or the sample's
+          # apps (Gmail), and none of Account's own (Your account, Theme).
+          if ! grep -qx "Connect apps" <<<"$apps" || ! grep -q -e "^Discover$" -e "Gmail" <<<"$apps" || grep -q -x -e "Your account" -e "Theme" <<<"$apps"; then
+            echo "::error::9c-connect-apps: not the Connect apps screen (read: $(head -4 <<<"$apps" | tr '\n' '/'))"; exit 1
+          fi
           # Missions (draft): Your brief, filtered to Money, a mission's log and the labelled tafs list, over the sample's brief.
           shoot 10-brief -screenshots YES -tab needs-you -brief YES
           shoot 10b-brief-money -screenshots YES -tab needs-you -brief YES -briefLabel money
@@ -847,7 +912,7 @@ jobs:
           # Each product's purchase screen, for its review screenshot in App Store Connect:
           # Solo, and the Add credits screen with one pack at a time.
           shoot iap-solo -screenshots YES -screen solo
-          for pack in pico vonk rayo forte maxi; do
+          for pack in 1000 3000 12000; do
             shoot "iap-pack-$pack" -screenshots YES -screen buy-credits -pack "$pack"
           done
           # The largest text size (kiff/tafs#210): text wraps, nothing cut off or overlapped.
@@ -926,7 +991,10 @@ jobs:
   # to App Store Connect, and no secret is read.
   watch-store-shots:
     if: github.event_name == 'workflow_dispatch' && inputs.watch_shots
-    runs-on: macos-26
+    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
+    # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
+    # "The cloud Mac"). Only pull_request, never pull_request_target.
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -935,7 +1003,13 @@ jobs:
 
       - name: Generate the Xcode project
         run: |
-          brew install xcodegen
+          if [ "$RUNNER_ENVIRONMENT" = "self-hosted" ]; then
+            # The cloud Mac's CI user can't run brew: its admin installs a pinned xcodegen before the job.
+            command -v xcodegen >/dev/null || { echo "::error::No xcodegen on this Mac: its admin installs a pinned one"; exit 1; }
+            xcodegen --version
+          else
+            brew install xcodegen
+          fi
           cd ios && xcodegen generate
 
       - name: The watch's screenshots

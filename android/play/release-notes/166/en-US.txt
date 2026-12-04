@@ -1,0 +1,3 @@
+• Choose a plan: each plan as a card, with what it includes and Google Play's price, and its own Choose button to buy it.
+• Get tafs ready, on Home: the steps left to set tafs up, each with one button, until they're all done.
+• Before Android asks, a screen says what alerts bring, so you can turn them on or leave them for now.
