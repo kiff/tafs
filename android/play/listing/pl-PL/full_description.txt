@@ -23,7 +23,7 @@ CO WIDZISZ
 • Na zegarku z Wear OS kafelek tafs pokazuje, ile oczekujących wywołań czeka na Ciebie, gdy zegarek jest odblokowany, i otwiera tafs na zegarku.
 
 TWOJE DANE
-Taf nigdy nie widzi Twoich haseł ani tokenów. Zatwierdzenia są podpisywane kluczem przechowywanym w bezpiecznym sprzęcie Twojego telefonu. Zablokuj zatrzymuje jednego tafa albo wszystkie jednym dotknięciem. Bez reklam, bez trackerów. Usuń konto w aplikacji, w sekcji Konto, albo zobacz kiff.dev/pl/tafs/privacy#rights.
+Taf nigdy nie widzi Twoich haseł. Zatwierdzenia są podpisywane kluczem przechowywanym w bezpiecznym sprzęcie Twojego telefonu. Zablokuj zatrzymuje jednego tafa albo wszystkie jednym dotknięciem. Bez reklam, bez trackerów. Usuń konto w aplikacji, w sekcji Konto, albo zobacz kiff.dev/pl/tafs/privacy#rights.
 
 PLANY
 Solo z 500 kredytami miesięcznie, Solo Plus i Solo Max z 3000 i 12 000 kredytów miesięcznie oraz pakiety 500 i 1500 kredytów, które nigdy nie wygasają, wszystko kupowane w aplikacji przez Google Play. Każde uruchomienie tafa zużywa kredyty za AI, której użyło. Spokojne sprawdzenie, gdy nie ma nic nowego, nic nie kosztuje. Coach jest w cenie: wystarczy, by skonfigurować około 4 nowych zadań miesięcznie. Powyżej tego pomoc Coacha używa Twoich kredytów. Nie ma bezpłatnego okresu próbnego. Plany i ceny: kiff.dev/pl/tafs

@@ -23,7 +23,7 @@ LO QUE VES
 • En un reloj Wear OS, la tarjeta de tafs muestra cuántas llamadas retenidas te necesitan mientras el reloj está desbloqueado y abre tafs en el reloj.
 
 TUS DATOS
-El taf nunca ve tus contraseñas ni tus tokens. Las aprobaciones se firman con una clave guardada en el hardware seguro de tu teléfono. Bloquear detiene un taf, o todos, con un toque. Sin anuncios, sin rastreadores. Borra tu cuenta en la app, en Cuenta, o consulta kiff.dev/es/tafs/privacy#rights.
+El taf nunca ve tus contraseñas. Las aprobaciones se firman con una clave guardada en el hardware seguro de tu teléfono. Bloquear detiene un taf, o todos, con un toque. Sin anuncios, sin rastreadores. Borra tu cuenta en la app, en Cuenta, o consulta kiff.dev/es/tafs/privacy#rights.
 
 PLANES
 Solo, con 500 créditos al mes, Solo Plus y Solo Max, con 3000 y 12 000 créditos al mes, y paquetes de 500 y 1500 créditos que no caducan nunca, todos comprados en la app a través de Google Play. Cada ejecución de un taf usa créditos por la IA que utilizó. Una comprobación tranquila, cuando no hay nada nuevo, no cuesta nada. Coach está incluido: lo suficiente para configurar unos 4 trabajos nuevos al mes. Pasado eso, la ayuda de Coach usa tus créditos. No hay prueba gratuita. Planes y precios: kiff.dev/es/tafs

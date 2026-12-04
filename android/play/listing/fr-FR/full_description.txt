@@ -23,7 +23,7 @@ CE QUE VOUS VOYEZ
 • Sur une montre Wear OS, la vignette tafs indique combien d'appels retenus vous attendent quand la montre est déverrouillée, et ouvre tafs sur la montre.
 
 VOS DONNÉES
-Le taf ne voit jamais vos mots de passe ni vos jetons. Les approbations sont signées avec une clé conservée dans le matériel sécurisé de votre téléphone. Bloquer arrête un taf, ou tous, d'un geste. Pas de publicité, pas de traceurs. Supprimez votre compte dans l'app, depuis Compte, ou voir kiff.dev/fr/tafs/privacy#rights.
+Le taf ne voit jamais vos mots de passe. Les approbations sont signées avec une clé conservée dans le matériel sécurisé de votre téléphone. Bloquer arrête un taf, ou tous, d'un geste. Pas de publicité, pas de traceurs. Supprimez votre compte dans l'app, depuis Compte, ou voir kiff.dev/fr/tafs/privacy#rights.
 
 FORFAITS
 Solo, avec 500 crédits par mois, Solo Plus et Solo Max, avec 3 000 et 12 000 crédits par mois, et des packs de 500 et 1 500 crédits qui n'expirent jamais, tous achetés dans l'app via Google Play. Chaque exécution d'un taf utilise des crédits pour l'IA qu'elle a utilisée. Une vérification quand rien n'est nouveau ne coûte rien. Coach est inclus : de quoi mettre en place environ 4 nouvelles tâches par mois. Au-delà, l'aide de Coach utilise vos crédits. Il n'y a pas d'essai gratuit. Forfaits et prix : kiff.dev/fr/tafs

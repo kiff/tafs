@@ -23,7 +23,7 @@ WAT JE ZIET
 • Op een Wear OS-horloge toont de tafs-tegel hoeveel vastgehouden aanroepen op jou wachten zolang het horloge ontgrendeld is, en opent tafs op het horloge.
 
 JE GEGEVENS
-Het taf ziet nooit je wachtwoorden of tokens. Goedkeuringen worden ondertekend met een sleutel in de beveiligde hardware van je telefoon. Stilzetten zet één taf, of allemaal, stil met één tik. Geen advertenties, geen trackers. Verwijder je account in de app, onder Account, of zie kiff.dev/nl/tafs/privacy#rights.
+Het taf ziet nooit je wachtwoorden. Goedkeuringen worden ondertekend met een sleutel in de beveiligde hardware van je telefoon. Stilzetten zet één taf, of allemaal, stil met één tik. Geen advertenties, geen trackers. Verwijder je account in de app, onder Account, of zie kiff.dev/nl/tafs/privacy#rights.
 
 ABONNEMENTEN
 Solo, met 500 credits per maand, Solo Plus en Solo Max, met 3.000 en 12.000 credits per maand, en creditpakketten van 500 en 1.500 credits die nooit verlopen, alle in de app gekocht via Google Play. Elke run van een taf gebruikt credits voor de AI die het gebruikte. Een rustige controle, als er niets nieuws is, kost niets. Coach is inbegrepen: genoeg om zo'n 4 nieuwe taken per maand in te stellen. Daarboven gebruikt de hulp van Coach je credits. Er is geen gratis proefperiode. Abonnementen en prijzen: kiff.dev/nl/tafs

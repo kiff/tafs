@@ -23,7 +23,7 @@ WHAT YOU SEE
 • On a Wear OS watch, the tafs tile shows how many held calls need you while the watch is unlocked, and opens tafs on the watch.
 
 YOUR DATA
-The taf never sees your passwords or tokens. Approvals are signed with a key kept in your phone's secure hardware. Halt stops one taf, or all of them, with one tap. No ads, no trackers. Delete your account in the app, under Account, or see kiff.dev/tafs/privacy#rights.
+The taf never sees your passwords. Approvals are signed with a key kept in your phone's secure hardware. Halt stops one taf, or all of them, with one tap. No ads, no trackers. Delete your account in the app, under Account, or see kiff.dev/tafs/privacy#rights.
 
 PLANS
 Solo, with 500 credits a month, Solo Plus and Solo Max, with 3,000 and 12,000 credits a month, and packs of 500 and 1,500 credits that never expire, all bought in the app through Google Play. Each run of a taf uses credits for the AI it used. A quiet check, when nothing is new, costs nothing. Coach is included: enough to set up about 4 new jobs a month. Past that, Coach's help uses your credits. There's no free trial. Plans and prices: kiff.dev/tafs
