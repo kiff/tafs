@@ -526,14 +526,19 @@ tarjeta, scheda, mosaico, tegel, karta).
 - **Before `WEAR_UPLOAD` goes on:** Play takes a watch bundle only once the listing has the Wear OS form factor (Play
   Console › Test and release › Advanced settings › Form factors), which is a store-listing change and the owner's.
 
-**The store screenshots** (`WearStoreScreenshots`): the watch's real screen, drawn on the JVM (Robolectric and Roborazzi,
-test-only) in each of the 8 languages, round, 384 × 384 px, the smallest size Play takes for Wear OS. They're filled with the
-phone app's own sample tafs and words (`app/strings/<lang>/sample.json`, `taf.json`) and the watch's own strings, with
-nothing drawn over them, and written as opaque RGB PNGs, since Play takes no alpha (`opaqueForPlay`). The amount is written as the phone sends it (`Money.formatted`: a whole amount has no cents). Four per language, into `android/play/wear-screenshots/<locale>/`:
-- `1-ask-tafs`: the microphone, with an ask at work, one ready and Needs you's count under it;
-- `2-result`: a result, with Hear and Reply (its line is one of the phone's sample lines);
-- `3-needs-you`: a held refund, with Refuse and Approve on your phone;
-- `4-all-clear`: nothing needs you, with the all-clear above the words.
+**The store screenshots** (`WearStoreScreenshots`): the watch's real screens, drawn on the JVM (Robolectric and Roborazzi,
+test-only) in each of the 8 languages, round, 450 × 450 px (Play's Wear OS rules: square, at least 384 px, the app's own UI with
+no frame or caption). They're filled with the phone app's own sample tafs and words (`app/strings/<lang>/sample.json`,
+`taf.json`) and the watch's own strings, with nothing drawn over them, and written as opaque RGB PNGs, since Play takes no alpha
+(`opaqueForPlay`). The amount is written as the phone sends it (`Money.formatted`: a whole amount has no cents). The day's line,
+its events and the voice ask have no key in app/strings (tafs cloud and the person say them), so they're the test's own
+per-language fixture, written for the listing in each language. Five per language, telling the listing's story in what the watch does, into
+`android/play/wear-screenshots/<locale>/`:
+- `1-held-call`: a held reship on the wrist, its taf, what it wants and its amount;
+- `2-check-your-phone`: after Approve on your phone. The watch never approves: the phone's key signs the yes;
+- `3-today`: the day's list, each taf's next step at its time;
+- `4-voice-ask`: an ask as it's heard;
+- `5-sent`: sent, with its taf at work.
 
 They're redrawn only when asked:
 

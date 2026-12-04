@@ -2335,6 +2335,7 @@ since Play refuses a phone screenshot whose long side is more than twice its sho
    for tafs cloud's words (`sample.coach.*`).
 5. **Sign in with KIFF**, the phone's one way: KIFF's code and Open KIFF to approve, while KIFF waits.
 6. **You're connected.**
+7. **The Record** (`7-record`): what each taf did and what was held, in the sample's words.
 
 The sample runs on the phone's own clock, so its held calls are waiting rather than expired, and the phone's fingerprint is set
 up for approvals and named in its language (`LocalBiometry`, as `MainActivity` provides it). The first-run card's picture of Needs you names it through `Biometry.approvingWith`: never the screen lock, which never approves, so a phone with no strong biometric reads "Approve once with your fingerprint" there. The sample's templates (`TafTemplates`) read their words each time, so each language draws its own. Its five jobs are
@@ -2353,8 +2354,26 @@ images are written only when asked:
 cd android && ./gradlew :app:testDebugUnitTest --tests bot.tafs.app.PhoneStoreScreenshots -PphoneScreenshots
 ```
 
-Otherwise the test still draws every screen, so one that no longer draws fails CI. Uploading them to Play's listing is a
-store change, made by hand on the owner's yes.
+Otherwise the test still draws every screen, so one that no longer draws fails CI.
+
+### The listing's images
+
+Uploading them to Play's listing is a store change, made only on the owner's yes. `android/play/play_images.py` does it,
+from the **Play images** workflow (`play-images.yml`, by hand, on main only), for three kinds per listing language:
+`phone-frames/<locale>/` (2 to 8: the captures above inside the listing's frames and words, from the frames generator),
+`wear-screenshots/<locale>/` (1 to 8, square, the watch's own screen with no frame or caption, as Play's Wear rules want) and `feature-graphic/<locale>.png` (exactly 1024 × 500). A language with no folder
+is left as Play has it. It never touches the listing's text, a track or a release.
+
+- **Check** (`--check`, also in `test`): each image against Play's rules, read locally: PNG or JPEG with no alpha channel,
+  a phone screenshot 320 to 3,840 px a side with its long side at most twice the short, a Wear one square and at least
+  384 px. It prints a digest of exactly these files in this order.
+- **Plan** (`mode: plan`): opens an edit, reads Play's images for each language and kind beside these, says which would be
+  replaced, and deletes the edit unsaved. It steps aside while an Android upload may run, as Play status does.
+- **Apply** (`mode: apply`, with the plan's digest): refused before any call unless the files' digest is that one. Then one
+  edit replaces Play's images with these, in order, reads them back by their SHA-256, and drops the edit unsaved if any
+  differ. It commits as the release does (`play_internal.commit`): under managed publishing a listing change goes for review,
+  so the run commits only with `console_clear` ticked after Play Console was checked to hold nothing else. It waits in the
+  releases' own group (`play-edits`), so it never cuts an upload.
 
 ## Tests
 
