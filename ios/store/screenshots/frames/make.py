@@ -163,7 +163,8 @@ WORDS = {
     },
 }
 # How each shot looks: background, text, giant colour, sticker kind and colour,
-# and the capture on each device (None: no capture yet, so no frame).
+# and the capture on each device (None: no capture yet, so no frame; Play's 05 waits for Android's sample
+# mode to show connected apps).
 LOOK = {
     1: dict(bg="var(--red)", fg="var(--white)", g="#fff", st=("pill", "var(--lemon)", "var(--ink)"),
             iphone="2-tafs.png", ipad="ref-overview.png", mac="overview.png", play="2-tafs.png"),
@@ -174,7 +175,7 @@ LOOK = {
     4: dict(bg="var(--blue)", fg="var(--white)", g="#fff", st=("pill", "var(--lemon)", "var(--ink)"),
             iphone="4-record.png", ipad="ref-record.png", mac="record.png", play="7-record.png"),
     5: dict(bg="var(--straw)", fg="var(--ink)", g="var(--ink)", st=("tag", "var(--lemon)", "var(--ink)"),
-            iphone="9c-connect-apps.png", ipad="ref-connect-apps.png", mac="connect-apps.png", play="6-connected.png"),
+            iphone="9c-connect-apps.png", ipad="ref-connect-apps.png", mac="connect-apps.png", play=None),
 }
 
 def badge(ring, mid, fill, ink, size, style):
@@ -309,6 +310,8 @@ def main():
             look = LOOK[n]
             for kind in SIZES:
                 if not roots[kind] or (pairs is not None and (kind, n) not in pairs) or (kind == "feature" and n != 1):
+                    continue
+                if look.get("play" if kind == "feature" else kind) is None:
                     continue
                 if kind not in ("play", "feature") and lang not in APP_STORE:
                     continue
