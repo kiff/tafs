@@ -565,3 +565,11 @@ test("maskURL answers every case of the vector planque's MaskURL answers", () =>
   assert.ok(v.cases.length > 0);
   for (const c of v.cases) assert.equal(maskURL(c.in), c.out, c.name);
 });
+
+// A name of capitals only, as long as a hostile link can make it, is split in linear time: the split never backtracks.
+test("maskURL reads a long name of capitals in linear time", () => {
+  const name = "A".repeat(200_000) + "Key";
+  const started = performance.now();
+  assert.equal(maskURL(`https://shop.example/p?${name}=x`), `https://shop.example/p?${name}=%5Bmasked%5D`);
+  assert.ok(performance.now() - started < 1000, "a 200,000-character name took " + Math.round(performance.now() - started) + " ms");
+});

@@ -183,7 +183,7 @@
     if (CREDENTIAL_PARAMS.test(name) || CREDENTIAL_IN_NAME.test(name)) return true;
     // Words where a small letter or digit meets a capital (accessKey), an acronym meets a word (SSHKey), a letter meets a
     // digit (key2), and on anything but a letter or digit.
-    const spaced = name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").replace(/([A-Za-z])([0-9])/g, "$1 $2");
+    const spaced = name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z])(?=[A-Z][a-z])/g, "$1 ").replace(/([A-Za-z])([0-9])/g, "$1 $2");
     return spaced.split(/[^A-Za-z0-9]+/).some((w) => w && CREDENTIAL_PARAMS.test(w));
   }
 
