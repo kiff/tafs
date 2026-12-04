@@ -1,0 +1,10 @@
+{
+  "watch_run.again": "Újra megtekintés",
+  "watch_run.covered": "A jelszó-, kártya- és kódmezők, valamint más webhelyek keretei le vannak takarva. Itt semmi sem marad meg.",
+  "watch_run.ended": "Ez a nézet véget ért.",
+  "watch_run.held": "Ezt az oldalt nem sikerült a privát mezők letakarásával megjeleníteni.",
+  "watch_run.idle": "Most nem fut semmi. A következő lépés itt jelenik meg, amikor elindul.",
+  "watch_run.open": "Futás megtekintése",
+  "watch_run.payment": "Fizetést fogadó oldal soha nem jelenik meg.",
+  "watch_run.title": "A futás, ahogy halad"
+}

@@ -227,6 +227,7 @@ struct ConnectionBrowsingSection: View {
     @EnvironmentObject private var model: AppModel
     let tafID: UUID
     let app: TafsCloud.ConnectedApp
+    @State private var watching = false
 
     var body: some View {
         if app.wayWords != nil || !app.siteHealth.isEmpty || app.siteSignIn != nil {
@@ -238,6 +239,13 @@ struct ConnectionBrowsingSection: View {
                     }
                 }
                 ForEach(app.siteHealth) { site in SiteHealthRow(site: site) }
+                // Coach step 4b: the run in planque's hosted browser, as it goes, for the connection's owner (planque
+                // refuses anyone else). The owner's own Chrome isn't watched here: its tab is in their own window.
+                if RunWatch.offered(way: app.way, mode: model.mode, manages: model.manages(tafID)) {
+                    Button(Words.WatchRun.open) { watching = true }
+                        .accessibilityIdentifier("taf.site.watch")
+                        .sheet(isPresented: $watching) { RunWatchView(grant: app.id).environmentObject(model) }
+                }
                 if let signIn = app.siteSignIn, model.manages(tafID) {
                     VStack(alignment: .leading, spacing: 4) {
                         if let words = signIn.words {

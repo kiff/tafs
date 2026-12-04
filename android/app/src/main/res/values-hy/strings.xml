@@ -3080,6 +3080,14 @@
         <item quantity="one">%1$s աշխատում է</item>
         <item quantity="other">%1$s աշխատում է</item>
     </plurals>
+    <string name="watch_run_again">Դիտել կրկին</string>
+    <string name="watch_run_covered">Գաղտնաբառի, քարտի և կոդի դաշտերը, ինչպես նաև այլ կայքերի շրջանակները, ծածկված են։ Այստեղ ոչինչ չի պահվում։</string>
+    <string name="watch_run_ended">Այս դիտումն ավարտվեց։</string>
+    <string name="watch_run_held">Այս էջը չհաջողվեց ցուցադրել՝ մասնավոր դաշտերը ծածկած։</string>
+    <string name="watch_run_idle">Այս պահին ոչինչ չի աշխատում։ Հաջորդ քայլը կերևա այստեղ, երբ սկսվի։</string>
+    <string name="watch_run_open">Դիտել գործարկումը</string>
+    <string name="watch_run_payment">Վճարում ընդունող էջը երբեք չի ցուցադրվում։</string>
+    <string name="watch_run_title">Գործարկումը՝ ընթացքում</string>
     <string name="work_answer_within">Պատասխանեք մինչև</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s օր</item>

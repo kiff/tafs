@@ -1,0 +1,10 @@
+{
+  "watch_run.again": "Tonton lagi",
+  "watch_run.covered": "Kolom kata sandi, kartu, dan kode, serta bingkai situs lain, ditutup. Tidak ada yang disimpan di sini.",
+  "watch_run.ended": "Tampilan ini telah berakhir.",
+  "watch_run.held": "Halaman ini tidak dapat ditampilkan dengan kolom pribadinya tertutup.",
+  "watch_run.idle": "Tidak ada yang berjalan saat ini. Langkah berikutnya muncul di sini saat dimulai.",
+  "watch_run.open": "Tonton eksekusi",
+  "watch_run.payment": "Halaman yang menerima pembayaran tidak pernah ditampilkan.",
+  "watch_run.title": "Eksekusi, saat berjalan"
+}

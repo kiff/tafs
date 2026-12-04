@@ -1,0 +1,10 @@
+{
+  "watch_run.again": "Obserwuj ponownie",
+  "watch_run.covered": "Pola haseł, kart i kodów oraz ramki innych witryn są zakryte. Nic tutaj nie jest zachowywane.",
+  "watch_run.ended": "Ten widok się zakończył.",
+  "watch_run.held": "Nie udało się pokazać tej strony z zakrytymi polami prywatnymi.",
+  "watch_run.idle": "Teraz nic nie działa. Następny krok pojawi się tutaj, gdy się zacznie.",
+  "watch_run.open": "Obserwuj uruchomienie",
+  "watch_run.payment": "Strona, która przyjmuje płatność, nigdy nie jest pokazywana.",
+  "watch_run.title": "Uruchomienie na bieżąco"
+}

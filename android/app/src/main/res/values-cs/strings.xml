@@ -3244,6 +3244,14 @@
         <item quantity="many">%1$s pracuje</item>
         <item quantity="other">%1$s pracuje</item>
     </plurals>
+    <string name="watch_run_again">Sledovat znovu</string>
+    <string name="watch_run_covered">Pole pro hesla, karty a kódy i rámce jiných webů jsou zakrytá. Nic se tu neuchovává.</string>
+    <string name="watch_run_ended">Toto zobrazení skončilo.</string>
+    <string name="watch_run_held">Tuto stránku se nepodařilo zobrazit se zakrytými soukromými poli.</string>
+    <string name="watch_run_idle">Teď nic neběží. Další krok se tu zobrazí, až začne.</string>
+    <string name="watch_run_open">Sledovat běh</string>
+    <string name="watch_run_payment">Stránka, která přijímá platbu, se nikdy nezobrazí.</string>
+    <string name="watch_run_title">Běh, jak probíhá</string>
     <string name="work_answer_within">Odpovědět do</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s dne</item>

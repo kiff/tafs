@@ -1,0 +1,10 @@
+{
+  "watch_run.again": "Xem lại",
+  "watch_run.covered": "Các ô mật khẩu, thẻ và mã, cùng khung của các trang khác, được che. Không có gì ở đây được lưu lại.",
+  "watch_run.ended": "Chế độ xem này đã kết thúc.",
+  "watch_run.held": "Không thể hiển thị trang này với các ô riêng tư được che.",
+  "watch_run.idle": "Hiện không có gì đang chạy. Bước tiếp theo sẽ hiện ở đây khi bắt đầu.",
+  "watch_run.open": "Xem lượt chạy",
+  "watch_run.payment": "Trang nhận thanh toán không bao giờ được hiển thị.",
+  "watch_run.title": "Lượt chạy, khi đang diễn ra"
+}

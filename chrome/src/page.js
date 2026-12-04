@@ -194,10 +194,10 @@
       } else if (kind === "checkbox" || kind === "radio") {
         field.value = el.checked ? "checked" : "";
       } else if (kind === "select") {
-        field.value = clean(el.selectedOptions[0] ? el.selectedOptions[0].text : "");
-        field.options = Array.from(el.options).slice(0, MAX_OPTIONS).map((o) => clean(o.text, 100));
+        field.value = M.maskText(clean(el.selectedOptions[0] ? el.selectedOptions[0].text : ""), field.label);
+        field.options = Array.from(el.options).slice(0, MAX_OPTIONS).map((o) => M.maskText(clean(o.text, 100), field.label));
       } else {
-        field.value = M.maskText(clean(el.value, 500));
+        field.value = M.maskText(clean(el.value, 500), field.label);
       }
       if (unusable(el)) field.disabled = true;
       out.push(field);
@@ -849,7 +849,14 @@
         break;
       case "select": {
         if (el.tagName !== "SELECT") return { ok: false, code: "bad_step" };
-        const option = Array.from(el.options).find((o) => clean(o.text, 100) === a.value || o.value === a.value);
+        const all = Array.from(el.options);
+        let option = all.find((o) => clean(o.text, 100) === a.value || o.value === a.value);
+        if (!option) {
+          // An option as a read showed it, masked: chosen only when exactly one option reads that way.
+          const label = labelOf(el);
+          const shown = all.filter((o) => M.maskText(clean(o.text, 100), label) === a.value);
+          if (shown.length === 1) option = shown[0];
+        }
         if (!option) return { ok: false, code: "option_unknown" };
         // A choice the page disabled (or one in a disabled group) is never chosen, and no change is told (0.2.20).
         if (option.matches(":disabled")) return { ok: false, code: "disabled" };

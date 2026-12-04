@@ -1,0 +1,1 @@
+- **Brazilian Portuguese, Connect apps:** the section header, each app's "used by" line and its status agree with "o app", as the rest of pt-BR already says ("Seus", "Usado por …", "Conectado"), on iPhone, iPad, Android and in tafs cloud's answers; before, they mixed in pt-PT's feminine forms ([connect-apps.md](../docs/connect-apps.md)).
