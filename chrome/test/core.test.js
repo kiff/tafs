@@ -566,6 +566,30 @@ test("maskURL answers every case of the vector planque's MaskURL answers", () =>
   for (const c of v.cases) assert.equal(maskURL(c.in), c.out, c.name);
 });
 
+// Random keys, as a file share writes them: 1,500 of 16 bytes and 1,500 of 32, each in standard base64 (padded), base64url
+// and percent-encoded standard base64, alone in a fragment and before &x=1. None is kept. Seeded, so a failure repeats.
+test("maskURL masks every random key in a fragment, in standard base64, base64url and percent-encoded", () => {
+  let a = 0x9e3779b9;
+  const rnd = () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return (t ^ (t >>> 14)) >>> 0;
+  };
+  const kept = [];
+  for (const n of [16, 32]) {
+    for (let i = 0; i < 1500; i++) {
+      const b = Buffer.from(Array.from({ length: n }, () => rnd() & 255));
+      for (const key of [b.toString("base64"), b.toString("base64url"), encodeURIComponent(b.toString("base64"))]) {
+        for (const tail of ["", "&x=1"]) {
+          if (maskURL(`https://files.example/s#${key}${tail}`) !== `https://files.example/s#%5Bmasked%5D${tail}`) kept.push(key + tail);
+        }
+      }
+    }
+  }
+  assert.deepEqual(kept.slice(0, 5), [], `${kept.length} of 18,000 kept`);
+});
+
 // A name of capitals only, as long as a hostile link can make it, is split in linear time: the split never backtracks.
 test("maskURL reads a long name of capitals in linear time", () => {
   const name = "A".repeat(200_000) + "Key";

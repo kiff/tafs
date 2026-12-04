@@ -313,8 +313,10 @@
    *  &), every other pair kept as written, and a name that doesn't decode masked too. */
   function maskQuery(raw) {
     return raw.replace(/[^&;]+/g, (pair) => {
+      // A pair that is one key, padded or not, with no value of its own (?<key>==&lang=en, #<key>&x=1), is masked whole.
+      if (fragmentWholeKey(pair)) return encodeURIComponent(MASK);
       const eq = pair.indexOf("=");
-      if (eq < 0) return pair;
+      if (eq < 0) return fragmentKey(pair) ? encodeURIComponent(MASK) : pair;
       const name = pair.slice(0, eq);
       let plain;
       try {
@@ -361,19 +363,24 @@
   // both cases that is neither a slug nor a run of whole words (#ProductDetails). planque's `fragmentKey` matches.
   const FRAGMENT_KEY = /^[A-Za-z0-9_-]{16,}$/;
   // A whole fragment that is one key in base64 or base64url, padded or not (#<key>==, #ab+c/d…): read before it could pass
-  // as a route or as parameters; with a /, only when none of its parts is a word. planque's `fragmentWholeKey` matches.
+  // as a route or as parameters; with a /, unless every part of it is a word. planque's `fragmentWholeKey` matches.
   const FRAGMENT_WHOLE_KEY = /^[A-Za-z0-9+/_-]{16,}={0,2}$/;
   function fragmentWholeKey(route) {
-    if (route.startsWith("/") || route.startsWith("!")) return false;
+    if (route.startsWith("!")) return false;
     let plain;
     try {
       plain = decodeURIComponent(route);
     } catch {
       return false;
     }
-    if (!(FRAGMENT_WHOLE_KEY.test(plain) && /[A-Z]/.test(plain) && /[a-z]/.test(plain) && /[0-9+/]/.test(plain))) return false;
-    // With a /, it's a key only when no part of it is a word: #reset/<key> stays a route (its key masked as a path's).
-    return !plain.includes("/") || !plain.replace(/=+$/, "").split("/").some((part) => part === "" || slug(part));
+    // = padding or a + is base64's own mark: a route never has one. Without either, it needs a digit or a /, and a
+    // leading / is a route's (#/reset/<key>).
+    const marked = /=$|\+/.test(plain);
+    if (!marked && (plain.startsWith("/") || !/[0-9/]/.test(plain))) return false;
+    if (!(FRAGMENT_WHOLE_KEY.test(plain) && /[A-Z]/.test(plain) && /[a-z]/.test(plain))) return false;
+    if (marked) return true;
+    // With a /, it's a route, not a key, only when every part of it is a word (#docs/getting-started).
+    return !plain.includes("/") || !plain.replace(/=+$/, "").split("/").filter(Boolean).every((part) => slug(part));
   }
   const FRAGMENT_WORDS = /^[a-z]*(?:[A-Z][a-z]{2,})+$/;
   function fragmentKey(piece) {
