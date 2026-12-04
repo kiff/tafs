@@ -80,6 +80,12 @@ scrolls (the last two drawn by `TafPageScreenTest`, from synthetic data):
   <img src="screenshots/android/taf-page-folded.png" width="180" alt="The page folded: the Card's line gone, the header and tabs kept">
 </p>
 
+**The way back to the newest** (the round arrow at the bottom of a chat) shows once you've read back up and the chat no longer
+follows what arrives. It never sits over a card that waits for your answer, such as a held call or one of Coach's cards with
+Approve: while such a card reaches into the arrow's place at the bottom of the chat, the arrow waits, and it comes back once
+the card has scrolled out from under it (`Chat.overCard`, `ArrowOverCardTest`, drawn at 360 × 800 dp). On 166 it covered
+"Approve with your fingerprint" on a 360 dp-wide phone. iOS draws the same arrow and follows.
+
 ## Home with no taf
 
 An account with no taf sees the jobs a taf can take on Home, where tafs cloud says so
