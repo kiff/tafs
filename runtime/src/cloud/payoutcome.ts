@@ -30,10 +30,10 @@ export const PAY_LAST_MS = 24 * 3600_000;
 export const PAY_SEEN_KEPT_MS = 2 * 24 * 3600_000;
 
 /** Which of §4.7's lines a pay's outcome is. */
-export type PayLine = "captured" | "authorized" | "differs" | "bought" | "not_bought" | "asked" | "look" | "settled";
+export type PayLine = "captured" | "authorized" | "differs" | "bought" | "not_bought" | "not_bought_changed" | "asked" | "look" | "settled";
 
 /** The lines every language has, in order. */
-export const PAY_LINE_KINDS: readonly PayLine[] = ["captured", "authorized", "differs", "bought", "not_bought", "asked", "look", "settled"];
+export const PAY_LINE_KINDS: readonly PayLine[] = ["captured", "authorized", "differs", "bought", "not_bought", "not_bought_changed", "asked", "look", "settled"];
 
 /** Which of a pay's three claims a line takes: each is said once at most. */
 export type PaySlot = "interim" | "bought" | "final";
@@ -44,11 +44,32 @@ export type PayStep = { act: false } | { act: true; line: PayLine; push: boolean
 const PAY_STATUSES = new Set(["sending", "done", "refused_by_tool", "unknown"]);
 const PAY_MONEY = new Set(["captured", "authorized", "differs"]);
 
-/** KIFF's word as kiff/agents answered it, or no word when a status or money word isn't one of KIFF's. */
+/**
+ * Every step a pay that bought nothing may name as where it ended (KIFF's contract.PayEndedStep, planque's payjob.Ended,
+ * kiff/agents' kiff.PayEnded): the pay task's own two, before the browser worker runs, and the worker's steps before
+ * anything is clicked. A step's name only, never a page's words.
+ */
+export const PAY_ENDED: ReadonlySet<string> = new Set([
+  "card_unread", "card_not_this_case",
+  "busy", "case_not_fillable", "no_pay_guard", "not_approved", "egress", "off_site", "chrome_missing", "profile_dir",
+  "profile_sweep", "proxy", "core_dumps", "chrome_start", "attach", "open", "redirected", "checkout_differs", "address",
+  "pay_control", "payment_frame", "fill", "read_again", "checkout_changed", "address_after_fill", "pay_control_changed", "arm",
+]);
+
+/** The steps that say the checkout wasn't the one approved by the time of the pay: the not_bought_changed line. */
+export const PAY_ENDED_CHANGED: ReadonlySet<string> = new Set(["checkout_differs", "checkout_changed"]);
+
+/**
+ * KIFF's word as kiff/agents answered it, or no word when a status or money word isn't one of KIFF's. Why a pay bought
+ * nothing (ended) is kept only on a refused pay and only as a step on PAY_ENDED: anything else is dropped, and the rest of
+ * the word stands.
+ */
 export function payViewOf(view: PayView | undefined): PayView | undefined {
   if (!view || typeof view !== "object" || !PAY_STATUSES.has(view.status)) return undefined;
   if (view.money !== undefined && view.money !== null && !PAY_MONEY.has(view.money)) return undefined;
-  return { ...view, asked: view.asked === true, money: view.money ?? undefined };
+  const { ended, ...rest } = view;
+  const step = view.status === "refused_by_tool" && typeof ended === "string" && PAY_ENDED.has(ended) ? ended : undefined;
+  return { ...rest, asked: view.asked === true, money: view.money ?? undefined, ...(step ? { ended: step } : {}) };
 }
 
 /** Whether this sweep reads a pay whose run ended ageMs ago: every sweep from +4 minutes, for a day. */
@@ -60,6 +81,7 @@ export function readsNow(ageMs: number): boolean {
  * The step for KIFF's word on a pay, read ageMs after its run ended, when a bought line was said already (boughtSaid)
  * or not:
  * - captured, differs and not bought are final, said with a push; captured after a bought line is "settled", with none;
+ *   not bought is not_bought_changed when the step it ended at says the checkout changed before the pay, else not_bought;
  * - authorized, or done with no money word, is the bought line, said with a push, and the reads go on;
  * - KIFF's question to the owner is said without one (KIFF's own reached the phones);
  * - with no settled word (sending, unknown with no question, or no word at all: a failed read, or KIFF has none),
@@ -73,7 +95,10 @@ export function payStep(raw: PayView | undefined, ageMs: number, boughtSaid = fa
     if (view.money === "differs") return { act: true, line: "differs", push: true, slot: "final" };
     return boughtSaid ? { act: false } : { act: true, line: view.money === "authorized" ? "authorized" : "bought", push: true, slot: "bought" };
   }
-  if (view?.status === "refused_by_tool") return { act: true, line: "not_bought", push: true, slot: "final" };
+  if (view?.status === "refused_by_tool") {
+    const changed = view.ended !== undefined && PAY_ENDED_CHANGED.has(view.ended);
+    return { act: true, line: changed ? "not_bought_changed" : "not_bought", push: true, slot: "final" };
+  }
   if (boughtSaid) return { act: false };
   if (view?.status === "unknown" && view.asked) return { act: true, line: "asked", push: false, slot: "interim" };
   return ageMs >= PAY_LOOK_MS ? { act: true, line: "look", push: false, slot: "interim" } : { act: false };
@@ -113,16 +138,21 @@ const EN: Record<PayLine, (shop: string) => string> = {
   authorized: (shop) => `Bought: ${shop} took the order, and the payment is authorized on the card. Its amount is in the Record.`,
   differs: (shop) => `Check this payment: ${shop} took a payment that doesn't match what was authorized on the card. Its amount is in the Record. If it's wrong, your card's bank can help.`,
   bought: (shop) => `Bought: ${shop} took the order. Look in the Record for its payment.`,
-  not_bought: (shop) => `Not bought: ${shop} didn't take the order.`,
+  // Whatever the step, nothing was paid: never "didn't take the order", since the shop may never have been asked.
+  not_bought: (shop) => `Not bought: nothing was paid to ${shop}.`,
+  not_bought_changed: (shop) => `Not bought: the checkout at ${shop} changed before the pay, so nothing was paid.`,
   asked: (shop) => `I can't tell yet whether ${shop} took the order. Your phone asks you to confirm.`,
   look: (shop) => `I can't tell yet whether ${shop} took the order. Look in the Record for its outcome.`,
   settled: (shop) => `The payment went through: ${shop} received it. Its amount is in the Record.`,
 };
 
-/** One language's eight lines, from a template per line where {s} is the shop. */
-function lines(t: Record<PayLine, string>): Record<PayLine, (shop: string) => string> {
-  const out = {} as Record<PayLine, (shop: string) => string>;
-  for (const k of Object.keys(t) as PayLine[]) out[k] = (shop) => t[k].replace("{s}", () => shop);
+/**
+ * One language's lines, from a template per line where {s} is the shop. A line the language doesn't have yet reads
+ * English's, as a language without its own does; the test holds every full language to its own.
+ */
+function lines(t: Partial<Record<PayLine, string>>): Record<PayLine, (shop: string) => string> {
+  const out = { ...EN };
+  for (const k of Object.keys(t) as PayLine[]) out[k] = (shop) => t[k]!.replace("{s}", () => shop);
   return out;
 }
 
