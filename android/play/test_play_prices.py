@@ -99,11 +99,15 @@ class PlayPrices(unittest.TestCase):
         self.assertEqual(lines, ["bot.tafs.solo.monthly · monthly · FR · 12.49 EUR → 12.45 EUR"])
 
     def test_apply_sets_the_one_cell_exactly_and_reads_it_back(self):
-        lines, right = p.run("tok", self.table([self.FR]), apply=True)
+        old, p.SUBSCRIPTION_REGIONS = p.SUBSCRIPTION_REGIONS, "2026/01"
+        try:
+            lines, right = p.run("tok", self.table([self.FR]), apply=True)
+        finally:
+            p.SUBSCRIPTION_REGIONS = old
         self.assertTrue(right, lines)
         self.assertEqual([c[0] for c in self.calls], ["GET", "PATCH", "GET"])
         _, _, query, body = self.calls[1]
-        self.assertEqual(query, {"updateMask": ["basePlans"], "regionsVersion.version": ["2022/02"]})
+        self.assertEqual(query, {"updateMask": ["basePlans"], "regionsVersion.version": ["2026/01"]})
         want = solo()
         want["basePlans"][0]["regionalConfigs"][0]["price"] = money("EUR", 12, 450_000_000)
         # Only France's price moved: every other country, its availability and the base plan are as Play gave them.
@@ -123,6 +127,28 @@ class PlayPrices(unittest.TestCase):
         self.assertIn("MISMATCH", lines[0])
         patched = [c[1] for c in self.calls if c[0] == "PATCH"]
         self.assertEqual(patched, ["/subscriptions/bot.tafs.solo.monthly"], "the pack was written after a charm")
+
+    def test_a_subscription_is_written_under_the_regions_version_its_one_time_products_carry(self):
+        # A subscription's read names no regions version; Play refused one written under a fixed 2022/02 once its prices followed
+        # a newer list (4 Dec: "Expected USD but got ARS" for Argentina). It takes the version the run's packs carry.
+        rows = [self.FR, {"product": "bot.tafs.credits.500", "region": "US", "currency": "USD", "price": "9.95"}]
+        lines, right = p.run("tok", self.table(rows), apply=True)
+        self.assertTrue(right, lines)
+        sub = next(c for c in self.calls if c[0] == "PATCH" and c[1].startswith("/subscriptions/"))
+        self.assertEqual(sub[2]["regionsVersion.version"], ["2025/03"])
+
+    def test_a_subscription_only_table_needs_a_named_regions_version_and_writes_nothing_without_one(self):
+        old, p.SUBSCRIPTION_REGIONS = p.SUBSCRIPTION_REGIONS, ""
+        try:
+            with self.assertRaises(ValueError) as e:
+                p.run("tok", self.table([self.FR]), apply=True)
+            self.assertIn("PLAY_REGIONS_VERSION", str(e.exception))
+            self.assertEqual({c[0] for c in self.calls}, {"GET"}, "something was written")
+            # A dry run only reads, so it needs none.
+            lines, right = p.run("tok", self.table([self.FR]), apply=False)
+            self.assertTrue(right)
+        finally:
+            p.SUBSCRIPTION_REGIONS = old
 
     def test_a_one_time_product_is_written_under_its_own_regions_version(self):
         row = {"product": "bot.tafs.credits.500", "region": "US", "currency": "USD", "price": "9.95"}
