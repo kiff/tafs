@@ -1,0 +1,28 @@
+Každý deň sa hromadí rovnaká práca. Tiket, ktorý zostane do rána, sa zmení na nahnevaného zákazníka. Záujemca, ktorý čaká deň, nakúpi inde. Oneskorená zásielka, o ktorej nikto nič nepovie, sa zmení na žiadosť o vrátenie peňazí.
+
+S tafs túto prácu odovzdáte. Opíšte úlohu vlastnými slovami v Coach, alebo vyberte hotovú. Coach, AI asistent v tafs, prepojí vaše aplikácie a zostaví taf: AI agenta alebo AI kolegu, ktorý tú prácu robí každý deň, takže svoj čas venujete práci, ktorá vás naozaj baví.
+
+PREČO TO MÔŽETE ZVERIŤ
+Každý taf pracuje v medziach Card s vaším podpisom: čo robí sám, na čo sa vás najprv opýta a čo nerobí nikdy. Každú akciu KIFF overí voči Card tafu, mimo AI, ešte predtým, než sa dostane k vašim aplikáciám. Žiadny e-mailový trik ani šikovný prompt ho nedostane cez vaše limity. Čokoľvek veľké čaká na vaše áno, potvrdené cez Face ID alebo Touch ID. Žiadna odpoveď znamená nie.
+
+PRÁCA, KTORÚ MÔŽETE ODOVZDAŤ UŽ DNES
+• Žiadny tiket nečaká: potvrdí každý tiket podpory ešte v ten deň a všetko, čo sľubuje peniaze, odovzdá vám.
+• Žiadny záujemca vám neujde pre pomalú odpoveď: z každého nového záznamu vo formulári vytvorí obchod a do hodiny pošle prvú odpoveď.
+• Povedzte zákazníkom skôr, než sa opýtajú: upozorní ich, keď sa zásielka oneskorí. Opätovné odoslanie čaká na vaše áno.
+• Udržte zákazníkov, ktorí rušia: ponúkne, čo vaša Card dovoľuje, a čokoľvek navyše čaká na vás.
+Ďalšie sa pripravujú: odpovede na otázky k objednávkam z vášho obchodu, prideľovanie aplikácií novým kolegom a odoberanie odchádzajúcim, rezervácie a účtenky. Každý limit môžete zmeniť.
+
+ČO VIDÍTE
+• Čaká na vás: čo čaká na vaše áno.
+• Záznam: všetko, čo vaše tafy urobili, od najnovšieho, s potvrdením ku každej akcii, ktorá prešla.
+• Chat: opýtajte sa tafu, čo urobil, alebo mu povedzte, čo má robiť inak, a sledujte jeho prácu priebežne.
+• O tom, čo sa naozaj stalo, rozhodujete vy: keď aplikácia nevie potvrdiť, že akcia prešla, tafs sa vás opýta „Stalo sa to?“ Nič sa nepočíta ako hotové na základe odhadu.
+
+NOVÉ VO VERZII 1.1
+• Solo Plus a Solo Max: viac kreditov každý mesiac (3 000 alebo 12 000), kúpené v aplikácii. Prechod na vyšší tarif platí hneď, na nižší pri ďalšom obnovení.
+• Tarif a využitie ukazuje, ktorý obchod váš tarif účtuje a kde ho spravovať alebo zrušiť.
+• Účet › Značka: nastavte vzhľad e-mailov, ktoré posielajú vaše tafy, s logom, farbami a údajmi firmy, pozrite si náhľad a podpíšte súpravu značky cez Face ID alebo Touch ID.
+• Teraz môžete schváliť aj taf, ktorý nepoužíva žiadnu aplikáciu.
+• Pozdržaný nákup uvádza, kto predáva, pod ktorú Card patrí a čo sa objaví na výpise. Pozdržaná odpoveď uvádza, prečo čaká.
+• Spárujte Chrome pomocou kódu, ktorý zobrazí.
+• Arabčina, hebrejčina a urdčina sa čítajú sprava doľava.

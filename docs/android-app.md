@@ -577,6 +577,17 @@ recorded or cancelled keep their own words (`PurchasesTest`, `PlanBuyPanelTest`)
   after one KIFF didn't record (`AppState.restoreShown`, read with Play's offers). Launch and sign-in
   already send what's unfinished, so an account that bought nothing has no Restore. A restore that
   finds nothing says "Nothing to restore.", never "Purchases restored." (`PurchaseOutcome.NothingToRestore`).
+  A Play read that fails (either kind, subscriptions or packs) is said as Play couldn't be read, never as nothing to
+  restore (`PlayBillingStore.held`). Each purchase's kind comes from the query that found it, so a cold Restore never
+  treats a subscription as a pack.
+- **A purchase made for another tafs account** on this Google account (KIFF answers `403 not_this_account`) says so
+  ("This purchase belongs to another tafs account…") and is **never finished here**: a pack isn't consumed on a phone
+  signed in to another account. A pack is acknowledged only (`StorePurchase.keep`), so Play doesn't refund it after three days
+  unacknowledged, and stays owned, where that account's Restore and KIFF can still find it (a failed acknowledgement is
+  tried again on the next Restore). A subscription is never acknowledged here (`PlayBillingStore.acknowledgesWhenKept`):
+  KIFF acknowledges one when it grants it, and one it can't grant is left for Play to refund rather than renew,
+  so a lost Play notice can't leave it paid and uncredited (`PurchasesTest.anotherAccountsPurchaseIsNeverFinishedHere`).
+  While it's held, this Google account can't buy that same pack again (Play says it's already owned).
 - **The First month pack** (`bot.tafs.credits.firstmonth`, KIFF's pack with `"once": true`) shows
   first among the packs, where the balance's `buy.first_month` is set and `ready`, its price its
   button (`UsageStore.firstMonthPack`, `repeatPacks`). Not ready, it isn't shown: never alone or
@@ -1409,6 +1420,20 @@ and the line under them. **What alerts you** is read only, at the levels `push/A
 taf needs you and every taf halted, with sound, always; a taf answered someone, silent, for the
 tafs whose results include our phones (`Taf.results` has `app`; "N tafs ›" lists them); a reply
 wasn't sent, silent. Whatever the kind, a locked phone or watch shows only **A taf needs you** until it's unlocked; the examples here are what it shows unlocked.
+
+**A credits warning's button** (tafs#2793): the warning at 80% and 100% of a period's credits opens Plan & usage as before,
+and, when tafs cloud sends `action_open` (`packs` on Solo, `limit` on Company) with `action_label` in the person's language, it
+gets that one button: **Add a pack** opens Plan & usage with its packs brought into view, **Raise the limit** opens it at the
+top, where Raise the limit is. Nothing is bought or raised from the notification; buying and raising ask as they always do. No
+label, a place the app doesn't know, or an alert that doesn't open Plan & usage: no button (`Alert.Action`,
+`AlertPayload.usageAt`; `CreditsActionExportTest`).
+
+**Plan & usage's export** (tafs#2793): under Credits, tafs cloud's `export` from `GET /v1/usage/credits` draws its heading and a
+row per period (this one, the one before), in its words. tafs cloud sends it only to whoever manages billing, so no one else sees
+a row it would refuse. A tap asks `GET /v1/usage/credits.csv?period=…` with the person's session and offers the file through the
+share sheet (FileProvider, the app's cache, replaced each time). The file keeps tafs cloud's name only when it reads as
+`tafs-credits-<day>.csv`, never as a path; a body that isn't `text/csv` is never shared, and a refusal is said under the rows in
+tafs cloud's words (`AppModel.exportCredits`; `CreditsActionExportTest`, `CreditsExportRowsTest`). iPhone and iPad follow.
 
 **Turning alerts on** (`AppModel.turnOnAlerts`) asks for the phone's notification permission, then points the account's KIFF
 alert target at tafs cloud: a setup call signed with this phone's device key, never the approval key, so there's no

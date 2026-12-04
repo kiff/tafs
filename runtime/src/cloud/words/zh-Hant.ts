@@ -20,6 +20,10 @@ export const zhHant: Words = {
   hold_run_ended: "該次執行已經結束，所以沒有執行任何動作。",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "安裝此版本時，停止了正在等待您回覆的項目：被保留的呼叫已撤回，訊息也沒有執行。您可以再傳送一次。",
+  push_installed_unattended: (taf: string, n: number) => `${taf} 已是第 ${n} 版`,
+  push_installed_unattended_body: "由 Coach 安裝：只有指示改變，Card 維持不變。24 小時內可以退回，除非在那之前它或它的 Card 有變更。",
+  go_back_label: "退回",
+  go_back_refused: (n: number) => `沒有退回任何內容。請改從「版本」安裝版本 ${n}。`,
   your_step_title: "您的步驟",
   your_step_done: "完成",
   your_step_skip: "略過",

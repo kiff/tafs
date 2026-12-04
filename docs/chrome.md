@@ -952,15 +952,47 @@ What a read sends never carries:
   the extension and in planque, so a newer or older Chrome reads the same. `vectors/card-mask.json` holds the cases and the
   tables both read;
 - a secret by its shape: private keys, JWTs, Stripe, model-provider, GitHub, Slack, AWS, Google and GitLab keys;
-- a labelled secret (`password: …`, `api_key=…`, `Bearer …`);
+- a labelled secret (`password: …`, `api_key=…`, `client_secret=…`), also at the end of an env-style name
+  (`AWS_SECRET_ACCESS_KEY=…`, `DATABASE_PASSWORD=…`, `DB_PASS=…`, `STRIPE_SECRET=…`); "pass" alone is a label only as such a
+  name's end, so "Boarding pass: AF1234" stays. An address after the label isn't the secret, and stays with its credential
+  masked;
+- the value after `Bearer` or `Basic`, after any space, when it's shaped as a token (a digit, a trailing `=`, or both cases); after
+  `Bearer`, also any value of 16 or more characters, and any value after an `Authorization:` header. So "Basic
+  subscription" and "Bearer authentication" stay;
+- a select's chosen text and its options, read beside its label like a field's value. An act chooses an option by its
+  text as written, its value, or the text a read showed when exactly one option reads that way;
+- what `vectors/text-secret-mask.json` names, read the same as planque's, in the text folded one character for one (format
+  characters and marks dropped, fullwidth letters and any decimal digit as ASCII, any space separator as a space), so a
+  zero-width character or a fullwidth letter inside a key doesn't hide it, and masking the text's own stretch: a private
+  key's PEM block or PGP's (to its END line, or to the end of a cut text), an address with a credential, the password in
+  any scheme's address (`postgres://user:…@`, `redis://:…@`), up to the last `@`, so a password with `/ + # ? @` in it goes
+  whole, a known key or token prefix (Anthropic, OpenAI, npm, PyPI,
+  Hugging Face, Slack, Shopify among them), the token-shaped value after `Token`, an IBAN that passes its check (to its
+  last four), and a bare key-shaped run (32 or more letters, digits, `_` or `-`, mixing letters and digits, not a UUID)
+  when a credential word is in its line, in the last line before it with anything on it, or in its field's label, in
+  every language the apps ship in. The words are written out in `mask.js` (a content script reads no file), and the tests
+  hold them, and every case, to the vector. A picture hides the same spans;
+- a password stated in prose, as a welcome or reset mail writes it, in every language the apps ship in: after a word for
+  password (`password_words`), joined by `:`, `=`, a dash, the language's own "is" (`password_is`: "est", "lautet", "是",
+  "は", and a reset mail's "has been reset to", "set to", "wurde auf", "réinitialisé à", "已重置为", longest first), up to three words before that
+  ("mot de passe à usage unique est", "password for Acme is"), spaces alone (a value before its verb: "आपका पासवर्ड … है"),
+  or a line break (LF, CR LF, CR or Unicode's line and paragraph separators) with the value alone on a later line, after
+  the word or after its joiner ("Your temporary password is:", a blank line, then the value). Only a password-shaped value goes: 6 or more ASCII characters with a digit, or 8 or
+  more with two capitals after the first. So "Password is required", "Mot de passe est obligatoire", "Your password has
+  been reset" and "Password" then "Forgot it?" stay, and so does a password of small letters only. A PIN is read the same
+  way after a PIN word (`pin_words`: "PIN", "code PIN", "PIN码", "暗証番号"), with its language's `pin_is` too, and goes
+  only when it is 4 to 8 digits: "Your PIN is 4821" and "Ihre PIN lautet 4821" are masked, "Spin 1234" stays. One pass,
+  however many password words a page holds;
 - a one-time code written in the text, named as one in English, French, Spanish or German ("Your verification code is
   482913", "123456 is your login code", "votre code est 4821"): its 4 to 8 digits go, its words stay. A postal, order or
   promo code stays. tafs cloud masks the same in a page Coach reads, and `runtime/test/fixtures/one-time-codes.json` holds
   both to the same cases;
-- a link's user info or credential parameters (`token`, `code`, `signature`, …);
+- a link's user info or credential parameters (`token`, `code`, `signature`, …), and a parameter whose value holds one,
+  as written or percent-encoded up to three times (`next=%2Freset%3Ftoken%3D…`), masked whole;
 - the page URL's query and fragment.
 
-planque masks again whatever the extension sends.
+planque masks again whatever the extension sends, by the same vector. A bare token with no label, no credential word
+near it and no known shape still gets through both.
 
 ## The approval card
 

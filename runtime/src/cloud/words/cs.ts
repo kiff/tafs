@@ -20,6 +20,10 @@ export const cs: Words = {
   hold_run_ended: "Ten běh už skončil, takže se nic neprovedlo.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Instalace této verze zastavila to, co čekalo na vaši odpověď: zadržené volání bylo staženo a zpráva se neprovedla. Můžete ji poslat znovu.",
+  push_installed_unattended: (taf: string, n: number) => `${taf} je teď ve verzi ${n}`,
+  push_installed_unattended_body: "Nainstaloval ji Coach: změnily se jen pokyny, Card zůstávají stejné. Do 24 hodin se můžete vrátit, pokud se mezitím nezmění ona nebo její Card.",
+  go_back_label: "Vrátit zpět",
+  go_back_refused: (n: number) => `Nic se nevrátilo. Místo toho nainstalujte verzi ${n} v části Verze.`,
   your_step_title: "Váš krok",
   your_step_done: "Hotovo",
   your_step_skip: "Přeskočit",

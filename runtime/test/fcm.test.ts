@@ -65,6 +65,18 @@ describe("the message an Android phone gets", () => {
     expect(m.data).toEqual({ kind: "alert", title: "Refunds", body: "A new email at the door.", open: "taf", taf_id: "taf_9", level: "quiet" });
   });
 
+  it("carries a version Coach installed itself, with its Go back and the button's words", () => {
+    const tok = "a".repeat(64);
+    const installed: Notification = { kind: "alert", payload: { aps: { alert: { title: "Refunds is on version 2", body: "Coach installed it." } }, open: "taf", taf_id: "taf_9", event: "installed_unattended", taf: "taf_9", from: 1, to: 2, go_back: tok, go_back_until: "2026-10-16T09:00:00.000Z", go_back_label: "Go back" }, collapseID: "installed-taf_9" };
+    expect(fcmMessage(installed, NOW).data).toEqual({ kind: "alert", title: "Refunds is on version 2", body: "Coach installed it.", open: "taf", taf_id: "taf_9", event: "installed_unattended", from: "1", to: "2", go_back: tok, go_back_until: "2026-10-16T09:00:00.000Z", go_back_label: "Go back", level: "quiet" });
+    // Another event's alert never carries them, and a version that isn't a whole number is left out.
+    const other: Notification = { kind: "alert", payload: { ...installed.payload, event: "other" } };
+    expect(Object.keys(fcmMessage(other, NOW).data)).not.toContain("go_back");
+    const odd: Notification = { kind: "alert", payload: { ...installed.payload, from: "1", to: 2.5 } };
+    expect(fcmMessage(odd, NOW).data).not.toHaveProperty("from");
+    expect(fcmMessage(odd, NOW).data).not.toHaveProperty("to");
+  });
+
   it("carries the hand-off of a step handed to the owner, so Android tags its alert by the step", () => {
     const step: Notification = { kind: "alert", payload: { aps: { alert: { title: "Rae", body: "Your step: Approve 3 supplier payments" } }, open: "taf", taf_id: "taf_9", handoff: "ho_1" }, collapseID: "step-ho_1" };
     const m = fcmMessage(step, NOW);

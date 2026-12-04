@@ -1,0 +1,1 @@
+- Android 168 (1.68.0): a Play purchase made for another tafs account on this Google account says so and stays that account's (a pack is acknowledged, never used up here; a subscription is left for Play), and the watch keeps amounts off in more ways of writing them (multipliers, any spacing, a sign, "84,- €", codes in any case). Release notes from the 168 list.

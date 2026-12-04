@@ -20,6 +20,10 @@ export const lv: Words = {
   hold_run_ended: "Šī palaišana jau bija beigusies, tāpēc nekas netika izdarīts.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Šīs versijas instalēšana apturēja to, kas gaidīja tavu atbildi: aizturētais zvans tika atsaukts, un ziņa netika izpildīta. Vari to nosūtīt vēlreiz.",
+  push_installed_unattended: (taf: string, n: number) => `${taf} tagad ir ${n}. versijā`,
+  push_installed_unattended_body: "To instalēja Coach: mainījās tikai norādījumi, Card palika tās pašas. 24 stundu laikā vari atgriezties, ja vien pa to laiku nemainās tā vai tās Card.",
+  go_back_label: "Atgriezties",
+  go_back_refused: (n: number) => `Nekas netika atgriezts. Tā vietā instalē versiju ${n} sadaļā Versijas.`,
   your_step_title: "Tavs solis",
   your_step_done: "Gatavs",
   your_step_skip: "Izlaist",

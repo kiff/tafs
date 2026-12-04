@@ -1310,7 +1310,23 @@ class TafsCloud(
     return response
   }
 
-  internal suspend fun send(method: String, path: String, body: ByteArray? = null, extra: Map<String, String> = emptyMap()): ByteArray {
+  internal suspend fun send(method: String, path: String, body: ByteArray? = null, extra: Map<String, String> = emptyMap()): ByteArray =
+    exchange(method, path, body, extra).body
+
+  /**
+   * `GET /v1/usage/credits.csv?period=` (tafs#2793): the period's credits as tafs cloud's file, for whoever manages billing. The
+   * file's name is the one tafs cloud gives (`Content-Disposition`) only when it reads as one (`tafs-credits-<day>.csv`), never a
+   * path; otherwise `tafs-credits.csv`. A body that isn't text is refused, never shared.
+   */
+  suspend fun creditsCsv(period: String): CreditsFileResult.File {
+    require(period in CreditsExport.PERIODS)
+    val response = exchange("GET", "/v1/usage/credits.csv?period=$period", extra = mapOf("Accept" to "text/csv"))
+    val type = response.headers["content-type"].orEmpty().substringBefore(';').trim().lowercase()
+    if (type != "text/csv") throw CloudError(502, Words.Error.cloudAnswered(status = response.status.toString()))
+    return CreditsFileResult.File(csvName(response.headers["content-disposition"]), response.body)
+  }
+
+  internal suspend fun exchange(method: String, path: String, body: ByteArray? = null, extra: Map<String, String> = emptyMap()): HttpResponse {
     val bearer = token ?: throw CloudError(401, Words.Error.signInFirst)
     // The lines tafs cloud words for people come in the app's language (docs/api.md, The person's language).
     val headers = linkedMapOf("Accept" to "application/json", "Authorization" to "Bearer $bearer", "Accept-Language" to KiffClient.screenLanguage())
@@ -1326,7 +1342,7 @@ class TafsCloud(
         field(response.body, "code"), field(response.body, "halted"), namedCards(response.body), response.body,
       )
     }
-    return response.body
+    return response
   }
 
   /** The Card ids a refusal names (`cards`), when it names any. */
@@ -1501,3 +1517,7 @@ fun newApiKeyBody(name: String): ByteArray =
 
 /** Opening an `api` door again: the body, exactly as signed and sent. */
 val REOPEN_BODY: ByteArray = """{"open":true}""".toByteArray()
+
+/** The credits file's name, from tafs cloud's `Content-Disposition`, only when it's `tafs-credits-YYYY-MM-DD.csv`. */
+internal fun csvName(disposition: String?): String =
+  disposition?.let { Regex("filename=\"?(tafs-credits-\\d{4}-\\d{2}-\\d{2}\\.csv)\"?(;|$)").find(it)?.groupValues?.get(1) } ?: "tafs-credits.csv"

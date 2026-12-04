@@ -339,6 +339,12 @@ export interface CardRevision {
   revision: number;
 }
 
+/** What an agent runs under, as kiff/agents reads it with the agent's own KIFF key. */
+export interface CardsInForce {
+  cards: Array<CardRevision & { grants?: unknown; aggregates?: unknown; limits?: unknown; on_exceed?: unknown }>;
+  tools: Array<{ name: string; read_only?: unknown; vendor_tool?: unknown }>;
+}
+
 /** A switch to version n under way (kiff/agents#137): nothing of the agent runs until it ends. */
 export interface Switching {
   n: number;
@@ -732,6 +738,15 @@ export class Agents {
   }
 
   /** Makes version n live, forward or back, recording the KIFF Cards it runs under, if given. */
+  /**
+   * What the agent runs under (kiff/agents GET /agents/{id}/cards), read as the service with the agent's own KIFF key:
+   * its Cards in force at their revisions, and the tools KIFF's gateway lists to it, with the vendor names KIFF's record
+   * keeps. A failed read throws: no Card read is never no Card.
+   */
+  async cardsInForce(tenant: string, id: string): Promise<CardsInForce> {
+    return this.call("GET", tenant, ["agents", id, "cards"], undefined, { ...AS_SERVICE });
+  }
+
   async switchVersion(tenant: string, id: string, n: number, cards?: CardRevision[]): Promise<void> {
     await this.call("POST", tenant, ["agents", id, "versions", String(n), "live"], cards?.length ? { cards } : {});
   }

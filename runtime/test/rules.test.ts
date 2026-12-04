@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countOnAmountWrite, type ApprovalGrant } from "../src/cloud/approval.js";
-import { type AgreedRule, cardsFromRules, isCheckoutPay, LIMITS_MAX, payRulesOff, RULES_MAX, grantSuffix, readsCountDropped, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff } from "../src/cloud/rules.js";
+import { type AgreedRule, cardsFromRules, isCheckoutPay, LIMITS_MAX, payRulesOff, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff } from "../src/cloud/rules.js";
 
 /** A conversation's events, as kiff/agents records them, in order. */
 const notice = (id: string, rules: unknown, run = "r1") => ({ kind: "component", run, body: { type: "notice", id, tone: "info", text: "The rules", rules } });
@@ -617,5 +617,33 @@ describe("payShapeOff", () => {
     // Another tool's Card keeps its own totals; a Card that doesn't cover a pay says nothing, nor does a malformed one.
     expect(payShapeOff([{ grants: [{ action: "send_email_a1" }], aggregates: [{ quantity: "count", limit: 6, window: "calendar_day" }] }, null, { grants: "x" }])).toBeUndefined();
     expect(payShapeOff([{ grants: [{ action: "browse_payment_vqdf" }], aggregates: [{ quantity: "count", limit: 6, window: "calendar_day" }] }])).toBeUndefined();
+  });
+});
+
+// Row 24: two connections whose grant ids share four letters or digits end their tools in the same suffix, and planque
+// numbers the second's (`numberedKey`), so by name alone neither can be told from the other.
+describe("a tool name two connections share (twinnedName)", () => {
+  const a = "grt_drivA1", b = "grt_drivB2";
+  it("is a numbered name, or a plain one whose numbered twin the taf has", () => {
+    expect(twinnedName("list_files_driv2", b, [])).toBe(true);
+    expect(twinnedName("list_files_driv2", a, [])).toBe(true);
+    expect(twinnedName("list_files_driv", a, ["list_files_driv", "list_files_driv2"])).toBe(true);
+    expect(twinnedName("list_files_driv", b, ["list_files_driv2"])).toBe(true);
+  });
+  it("isn't a name only one connection can have", () => {
+    expect(twinnedName("list_files_driv", a, ["list_files_driv", "send_mail_driv2"])).toBe(false);
+    expect(twinnedName("list_files_driv", a, [])).toBe(false);
+    expect(twinnedName("list_files_3ojw", "grt_3ojwQx", ["list_files_3ojw", "list_files_iyjq"])).toBe(false);
+    // A name that doesn't end in the grant's four is anotherConnectionsTool's to judge, not this.
+    expect(twinnedName("list_files_iyjq", a, ["list_files_iyjq2"])).toBe(false);
+    expect(twinnedName("read_email", a, [])).toBe(false);
+    // A job with characters a pattern would read is matched as written.
+    expect(twinnedName("files.list_driv", a, ["filesXlist_driv2"])).toBe(false);
+  });
+  it("accepts a plain name whose numbered twin the taf doesn't hold, though it may be another connection's", () => {
+    // The accepted case (twinnedName's doc): A holds list_files_driv and B, sharing A's four, list_files_driv2. A taf
+    // that kept only A's name and names B can't be told apart from the taf's tools; the app's dial reads planque's list.
+    expect(twinnedName("list_files_driv", b, ["list_files_driv"])).toBe(false);
+    expect(anotherConnectionsTool("list_files_driv", b, ["list_files_driv"])).toBeUndefined();
   });
 });

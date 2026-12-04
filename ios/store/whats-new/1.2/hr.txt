@@ -1,0 +1,28 @@
+Svaki dan gomilaju se isti poslovi. Upit podrške ostavljen preko noći postaje ljut kupac. Potencijalni kupac koji čeka dan kupuje drugdje. Paket koji kasni, a nitko ga ne spomene, postaje zahtjev za povrat novca.
+
+S tafs te poslove predajete. Opišite posao svojim riječima u Coach ili odaberite gotov. Coach, AI asistent u tafs, povezuje vaše aplikacije i izrađuje tafa: AI agenta, odnosno AI suradnika, koji taj posao obavlja svaki dan, pa svoje vrijeme posvećujete poslu koji vas zaista veseli.
+
+ZAŠTO MU MOŽETE PREPUSTITI POSAO
+Svaki taf radi unutar Carda koji potpisujete: što radi sam, što vas prvo pita i što nikad ne radi. KIFF svaku radnju provjerava prema njegovu Cardu, izvan AI-ja, prije nego što stigne do vaših aplikacija. Nijedan trik u e-poruci ni lukav prompt ne može ga izgurati preko vaših ograničenja. Sve veliko čeka vaše da, uz Face ID ili Touch ID. Ako ne odgovorite, odgovor je ne.
+
+POSLOVI KOJE MOŽETE PREDATI VEĆ DANAS
+• Nijedan upit ne čeka: potvrđuje svaki upit podrške isti dan i vama prosljeđuje sve što obećava novac.
+• Ne izgubite potencijalnog kupca zbog sporog odgovora: svaki novi unos u obrascu pretvara u prodajnu priliku i šalje prvi odgovor u roku od sat vremena.
+• Obavijestite kupce prije nego što pitaju: upozorava ih kad paket kasni. Ponovna slanja čekaju vaše da.
+• Zadržite kupce koji otkazuju: nudi ono što vaš Card dopušta, a sve više čeka vas.
+Uskoro stiže još: odgovaranje na pitanja o narudžbama iz vaše trgovine, davanje aplikacija novim zaposlenicima i uklanjanje onih koji odlaze, rezervacije i potvrde o plaćanju. Svako ograničenje možete promijeniti.
+
+ŠTO VIDITE
+• Čeka vas: što čeka vaše da.
+• Zapisnik: sve što su vaši tafovi napravili, najnovije prvo, s potvrdom za svaku radnju koja je prošla.
+• Razgovor: pitajte tafa što je napravio ili mu recite što da radi drukčije i pratite njegov rad dok traje.
+• Vi odlučujete što se zaista dogodilo: kad aplikacija ne može potvrditi da je radnja prošla, tafs vas pita „Je li se ovo dogodilo?” Ništa se ne računa kao obavljeno na temelju nagađanja.
+
+NOVO U VERZIJI 1.1
+• Solo Plus i Solo Max: više kredita svaki mjesec (3.000 ili 12.000), kupljeni u aplikaciji. Prelazak na viši plan vrijedi odmah, na niži pri sljedećoj obnovi.
+• Plan i potrošnja pokazuje koja trgovina naplaćuje vaš plan i gdje njime upravljati ili ga otkazati.
+• Račun › Brend: odredite izgled pošte koju šalju vaši tafovi, s logotipom, bojama i podacima tvrtke, pogledajte kako će izgledati i potpišite komplet brenda s Face ID ili Touch ID.
+• Sada možete odobriti taf koji ne koristi nijednu aplikaciju.
+• Zadržana kupnja kaže tko prodaje, pod kojim je Cardom i što će se pojaviti na vašem izvatku. Zadržani odgovor kaže zašto čeka.
+• Uparite Chrome s kodom koji prikazuje.
+• Arapski, hebrejski i urdu čitaju se zdesna nalijevo.

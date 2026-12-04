@@ -144,6 +144,30 @@ test("the page script has no way to type a saved value: the extension keeps none
   await page.close();
 });
 
+test("a select's chosen text and options are masked, and an option is chosen by the text a read showed", { skip: !playwright }, async () => {
+  const page = await open();
+  await page.evaluate(() => {
+    const s = document.createElement("select");
+    s.id = "keys";
+    s.setAttribute("aria-label", "API key");
+    for (const [v, t] of [["a", "AbCdEf0123456789AbCdEf0123456789xy"], ["b", "Paris"], ["c", "IBAN FR76 3000 6000 0112 3456 7890 189"]]) s.add(new Option(t, v));
+    document.body.append(s);
+  });
+  let read = await page.evaluate(() => TafsPage.read());
+  const field = read.fields.find((f) => f.label === "API key");
+  assert.equal(field.value, "[masked]", "the chosen option, a key, near its field's label");
+  assert.deepEqual(field.options, ["[masked]", "Paris", "IBAN \u2022\u2022\u2022\u2022 0189"]);
+  // The field never carries it. The page's text lists the options too, and there a key with no credential word near it
+  // stays, as the vector's residual case says (an aria-label is not in the text).
+  assert.ok(!JSON.stringify(field).includes("AbCdEf0123456789"), "the key is in no part of the field");
+  assert.deepEqual(await page.evaluate(([r, id]) => TafsPage.act({ kind: "select", ref: r, value: "IBAN \u2022\u2022\u2022\u2022 0189" }, id), [field.ref, read.read_id]), { ok: true });
+  assert.equal(await page.inputValue("#keys"), "c");
+  read = await page.evaluate(() => TafsPage.read());
+  assert.deepEqual(await page.evaluate(([r, id]) => TafsPage.act({ kind: "select", ref: r, value: "[masked]" }, id), [field.ref, read.read_id]), { ok: true }, "one option reads [masked]: it can be chosen");
+  assert.equal(await page.inputValue("#keys"), "a");
+  await page.close();
+});
+
 test("an act fills, selects and ticks; it refuses secret fields, stale reads and unknown refs", { skip: !playwright }, async () => {
   const page = await open();
   let read = await page.evaluate(() => TafsPage.read());

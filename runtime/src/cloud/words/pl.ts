@@ -17,6 +17,10 @@ export const pl: Words = {
   hold_run_ended: "To uruchomienie już się zakończyło, więc nic nie zostało wykonane.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Instalacja tej wersji zatrzymała to, co czekało na Twoją odpowiedź: oczekujące wywołanie wycofano, a wiadomość nie została wykonana. Możesz ją wysłać ponownie.",
+  push_installed_unattended: (taf: string, n: number) => `${taf} działa teraz w wersji ${n}`,
+  push_installed_unattended_body: "Zainstalował ją Coach: zmieniły się tylko instrukcje, a Card są te same. Możesz wrócić w ciągu 24 godzin, chyba że wcześniej zmieni się ona lub jej Card.",
+  go_back_label: "Wróć",
+  go_back_refused: (n: number) => `Nic nie zostało cofnięte. Zainstaluj zamiast tego wersję ${n} w Wersjach.`,
   your_step_title: "Twój krok",
   your_step_done: "Gotowe",
   your_step_skip: "Pomiń",

@@ -79,6 +79,31 @@ class PublicText(unittest.TestCase):
         finally:
             public_text.NAMES.discard(hashlib.sha256(name.encode()).hexdigest()[:16])
 
+    def test_a_name_in_a_files_path_is_found(self):
+        lane = "-".join(["qa", "kiff"])  # built here so this file never spells it out
+        for path in [f"changes/{lane}-handoff.md", f"changes/claude-{lane}-x.md", f"docs/{lane}/a.md", f"changes/a_{lane.replace('-', '_')}.md"]:
+            self.assertEqual(public_text.path_named(path), lane, path)
+        for path in ["changes/plan-words.md", "chrome/src/mask.js", "changes/claude-busy-heisenberg-98c522-allow.md"]:
+            self.assertIsNone(public_text.path_named(path), path)
+
+    def test_ci_fails_on_a_file_named_for_a_name_even_under_changes(self):
+        script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public_text.py")
+        name = "-".join(["integrations", "prover"])
+        with tempfile.TemporaryDirectory() as repo:
+            run = lambda *a: subprocess.run(a, cwd=repo, capture_output=True, text=True)
+            run("git", "init", "-q")
+            os.makedirs(os.path.join(repo, "changes"))
+            path = os.path.join(repo, "changes", f"{name}-home-newest.md")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("- **Home.** The newest first.\n")
+            run("git", "add", "-A")
+            failed = run(sys.executable, script)
+            self.assertEqual(failed.returncode, 1)
+            self.assertIn(f"changes/{name}-home-newest.md: its name says '{name}'", failed.stdout)
+            run("git", "mv", f"changes/{name}-home-newest.md", "changes/home-newest.md")
+            passed = run(sys.executable, script)
+            self.assertEqual((passed.returncode, passed.stdout.strip()), (0, "clean"))
+
     def test_ci_fails_on_a_planted_line_and_passes_once_it_is_gone(self):
         """The script as CI runs it, in a repository of its own: a planted line fails it, the cleaned file passes."""
         script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public_text.py")

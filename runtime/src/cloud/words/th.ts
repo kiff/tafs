@@ -20,6 +20,10 @@ export const th: Words = {
   hold_run_ended: "การทำงานรอบนั้นสิ้นสุดไปแล้ว จึงไม่มีอะไรถูกดำเนินการ",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "การติดตั้งเวอร์ชันนี้หยุดสิ่งที่รอคำตอบของคุณไว้: การเรียกที่ถูกพักไว้ถูกถอนแล้ว และข้อความไม่ได้ถูกดำเนินการ คุณสามารถส่งอีกครั้งได้",
+  push_installed_unattended: (taf: string, n: number) => `${taf} เป็นเวอร์ชัน ${n} แล้ว`,
+  push_installed_unattended_body: "Coach ติดตั้งให้: เปลี่ยนแค่คำสั่ง ส่วน Card ยังเหมือนเดิม คุณย้อนกลับได้ภายใน 24 ชั่วโมง เว้นแต่เวอร์ชันนี้หรือ Card ของเวอร์ชันนี้จะเปลี่ยนก่อนหน้านั้น",
+  go_back_label: "ย้อนกลับ",
+  go_back_refused: (n: number) => `ไม่มีอะไรย้อนกลับ ให้ติดตั้งเวอร์ชัน ${n} จากหน้าเวอร์ชันแทน`,
   your_step_title: "ขั้นตอนของคุณ",
   your_step_done: "เสร็จแล้ว",
   your_step_skip: "ข้าม",

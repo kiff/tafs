@@ -17,6 +17,10 @@ export const it: Words = {
   hold_run_ended: "Quell'esecuzione era già terminata, quindi non è stato fatto nulla.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "L'installazione di questa versione ha fermato ciò che aspettava la tua risposta: la chiamata trattenuta è stata ritirata e il messaggio non è stato eseguito. Puoi inviarlo di nuovo.",
+  push_installed_unattended: (taf: string, n: number) => `${taf} è alla versione ${n}`,
+  push_installed_unattended_body: "L'ha installata Coach: sono cambiate solo le istruzioni, con le stesse Card. Puoi tornare indietro per 24 ore, a meno che prima non cambino la versione o le sue Card.",
+  go_back_label: "Torna indietro",
+  go_back_refused: (n: number) => `Non è tornato indietro nulla. Installa invece la versione ${n} da Versioni.`,
   your_step_title: "Il tuo passaggio",
   your_step_done: "Fatto",
   your_step_skip: "Salta",

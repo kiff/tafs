@@ -20,6 +20,10 @@ export const hr: Words = {
   hold_run_ended: "To je izvođenje već završilo, pa se ništa nije izvršilo.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Instalacija ove verzije zaustavila je ono što je čekalo vaš odgovor: zadržani poziv je povučen, a poruka nije izvršena. Možete je ponovno poslati.",
+  push_installed_unattended: (taf: string, n: number) => `${taf} je sada na verziji ${n}`,
+  push_installed_unattended_body: "Instalirao ju je Coach: promijenile su se samo upute, a Card su iste. Možete se vratiti u roku od 24 sata, osim ako se prije toga promijene ona ili njezine Card.",
+  go_back_label: "Vrati natrag",
+  go_back_refused: (n: number) => `Ništa nije vraćeno. Umjesto toga instalirajte verziju ${n} u odjeljku Verzije.`,
   your_step_title: "Vaš korak",
   your_step_done: "Gotovo",
   your_step_skip: "Preskočite",

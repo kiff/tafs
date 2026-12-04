@@ -292,7 +292,7 @@ function depsOf(w: World): Deps {
     apns: { send: async (d, n) => { w.pushed.push({ token: d.token, n }); return "sent" as const; } },
     forward: async () => undefined,
     sleep: async () => undefined,
-    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_device: { ...ME, device_session: true }, ana_view: { ...ME, device_session: true, approval_mode: "view", device_id: "dev_ipad", device_platform: "ios" }, ana_nomode: { ...ME, approval_mode: undefined }, ana_passkey: { ...ME, device_session: true, approval_mode: "passkey" }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
+    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_device: { ...ME, device_session: true }, ana_view: { ...ME, device_session: true, approval_mode: "view", device_id: "dev_ipad", device_platform: "ios" }, ana_nomode: { ...ME, approval_mode: undefined }, ana_passkey: { ...ME, device_session: true, approval_mode: "passkey" }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, ana_odd: { ...ME, account_kind: "partnership" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
       () => [...[...w.tafs.held.values()].map((t) => t.kiffAgent), ...w.account.mandates.map((m) => m.subject), ...w.account.held.map((h) => h.subject)]),
     newID: () => w.newIDs.shift() ?? "taf-ffffffffffffffffffff",
     events: {
@@ -2702,6 +2702,7 @@ describe("Connect apps' contracts", () => {
     fr: ["Réponses au support", "Relance des prospects"], es: ["Respuestas de soporte", "Seguimiento de contactos"],
     it: ["Risposte al supporto", "Ricontatto dei contatti"], pt: ["Respostas de suporte", "Seguimento de contactos"],
     nl: ["Supportantwoorden", "Leads opvolgen"], pl: ["Odpowiedzi wsparcia", "Kontakt z leadami"],
+    "pt-BR": ["Respostas de suporte", "Acompanhamento de contatos"], ko: ["고객 지원 답장", "리드 후속 관리"],
   };
 
   it("writes the Play sample's Connect apps in each Play language, in tafs cloud's own words", async () => {
@@ -5317,6 +5318,41 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect((await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "times_a_day", times: ["09:00", "15:00"] }, { kind: "door" }] } })).status).toBe(200);
   });
 
+  // Row 24: from the app, with the person's session, whose a read is comes from planque's list of the connection's
+  // tools, not from its name: planque keeps a plain name (`drive_upload_file`) until another connection holds it, and
+  // two connections can share four letters. A check sent back as the version has it isn't read again.
+  it("checks a dial's read against planque's list of the connection's tools, from the app", async () => {
+    const w = twoVersions();
+    w.agents.versions.set(`t_acme|${RAE}`, []);
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, tools: ["drive_upload_file", "list_files_d1aa", "list_files_bbb2"] });
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "drive_upload_file" }, { action: "list_files_d1aa" }, { action: "list_files_bbb2" }], aggregates: [] } as unknown as Mandate];
+    let tools: string[] | "down" = ["drive_upload_file", "list_files_d1aa"];
+    const asked: string[] = [];
+    const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
+      asked.push(`${url} as ${(init?.headers as Record<string, string>).authorization}`);
+      if (url !== "https://planque.test/v1/accounts/t_acme/grants/grt_d1aaQ7" || tools === "down") return new Response("{}", { status: 503 });
+      return new Response(JSON.stringify({ id: "grt_d1aaQ7", status: "connected", tools }), { status: 200 });
+    }) as Deps["fetch"] };
+    const put = async (tool: string) => {
+      const r = await handle({ rawPath: `/v1/tafs/${RAE}/knob`, requestContext: { http: { method: "PUT" } }, headers: { Authorization: "Bearer ana" },
+        body: JSON.stringify({ wakes: [{ kind: "schedule", form: "daily", at: "09:00" }], check: { tool, grant: "grt_d1aaQ7", arguments: {}, items: "files", cursor: "created" } }) }, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body || "{}") };
+    };
+    // A plain name on the connection's list is its read, though its ending looks like another connection's four.
+    const plain = await put("drive_upload_file");
+    expect(plain.status).toBe(200);
+    expect(asked).toEqual(["https://planque.test/v1/accounts/t_acme/grants/grt_d1aaQ7 as Bearer ana"]);
+    // Another connection's read is refused, naming the connection's own tools.
+    const other = await put("list_files_bbb2");
+    expect(other.status).toBe(400);
+    expect(other.body.error).toContain("list_files_bbb2, which isn't a tool of the connection grt_d1aaQ7: its tools are drive_upload_file, list_files_d1aa");
+    // planque away: a new read is refused, never guessed; the read the version already has goes through.
+    tools = "down";
+    expect((await put("list_files_d1aa")).status).toBe(503);
+    expect((await put("drive_upload_file")).status).toBe(200);
+  });
+
   it("leaves a scheduled taf from before as it is: no check, every timetable it had, until Coach names a read", async () => {
     const w = twoVersions();
     w.agents.versions.set(`t_acme|${RAE}`, []);
@@ -5372,6 +5408,46 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(knob.body.results.find((r: { place: string }) => r.place === "action")).toMatchObject({ grant: "grt_n1", action: "notion_add_page_k3f9", tap: "Turn to stop: each result goes to Notion · Support log" });
   });
 
+  it("refuses a buying taf's go-live when KIFF doesn't say whose the account is, before anything switches", async () => {
+    const w = world();
+    w.agents.versions.set(`t_acme|${RAE}`, []);
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    // "ana" is the same person with no account_kind in KIFF's answer: a company's account must never pass as a person's.
+    const go = async (method: string, path: string, token: string, body?: unknown) => {
+      const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}` }, body: body === undefined ? undefined : JSON.stringify(body) }, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body || "{}") };
+    };
+    const put = await go("PUT", `/v1/tafs/${RAE}/knob`, "ana_co", { wakes: [{ kind: "door" }], results: ["app"] });
+    expect(put.status).toBe(200);
+    const version = put.body.version as number;
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }] } as Mandate];
+    const before = JSON.stringify([w.tafs.held.get(`t_acme#${RAE}`), w.agents.schedules.get(`t_acme|${RAE}`)]);
+    // No profile kept: refused, never let through under a person's rules. The owner hasn't chosen the kind, which only
+    // app.kiff.dev does, so it's a 409 saying so, not a 503 that trying again never fixes.
+    const none = await go("POST", `/v1/tafs/${RAE}/versions/${version}/live`, "ana");
+    expect(none.status).toBe(409);
+    expect(none.body.code).toBe("account_kind_unset");
+    expect(none.body.error).toContain("choose that on app.kiff.dev");
+    // A Files-only profile, a person's kind of profile: the same.
+    await coach.putAt(buyingKey("t_acme"), { profile: { buyer: { name: "Ana Lind", email: "orders@example.com" },
+      deliver_to: [{ line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" }],
+      documents_to: { kind: "files" } }, version: 1 }, new Date(w.now.getTime() + 864e5), 0);
+    const files = await go("POST", `/v1/tafs/${RAE}/versions/${version}/live`, "ana");
+    expect(files.status).toBe(409);
+    expect(files.body.code).toBe("account_kind_unset");
+    // A kind KIFF names that tafs cloud doesn't know: refused as unreadable (503), no code.
+    const odd = await go("POST", `/v1/tafs/${RAE}/versions/${version}/live`, "ana_odd");
+    expect(odd.status).toBe(503);
+    expect(odd.body.code).toBeUndefined();
+    expect(odd.body.error).toContain("the account's kind couldn't be read");
+    // Nothing switched.
+    expect(JSON.stringify([w.tafs.held.get(`t_acme#${RAE}`), w.agents.schedules.get(`t_acme|${RAE}`)])).toBe(before);
+    // A taf that doesn't buy never reads the kind: it goes live as before.
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [] } as unknown as Mandate];
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${version}/live`, "ana")).status).toBe(200);
+  });
+
   it("installs a buying taf's version only where its Cards let it file the shop's documents (receipt_place_unsigned)", async () => {
     const w = world();
     w.agents.versions.set(`t_acme|${RAE}`, []);
@@ -5399,8 +5475,16 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const placed = await version(["app", upload]);
     // A taf that buys: its Card grants the checkout's pay, and its upload.
     w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }, { action: "drive_upload_file_d1aa" }] } as Mandate];
-    // No profile kept names no place: nothing is refused.
-    expect((await go("POST", `/v1/tafs/${RAE}/versions/${bare}/live`)).status).toBe(200);
+    // No profile kept: a company's buying taf is refused, since its documents would go to Files alone, and says where
+    // to set them; a person's goes live, its runs keeping what they file in Files.
+    const none = await go("POST", `/v1/tafs/${RAE}/versions/${bare}/live`);
+    expect(none.status).toBe(409);
+    expect(none.body).toMatchObject({ code: "receipt_place_unsigned", place: "files" });
+    expect(none.body.error).toContain("needs a buying profile first");
+    expect(none.body.error).toContain("Settings → Buying");
+    expect(none.body.error).toContain("app.kiff.dev");
+    const personal = await handle({ rawPath: `/v1/tafs/${RAE}/versions/${bare}/live`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_me" } }, deps);
+    expect(personal.statusCode).toBe(200);
     await coach.putAt(buyingKey("t_acme"), { profile: { buyer: { name: "Ana Lind", email: "orders@example.com" },
       deliver_to: [{ line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" }],
       invoice: { name: "Acme SAS", address: { line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" }, vat_number: "FR12345678901" },
