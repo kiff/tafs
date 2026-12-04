@@ -35,7 +35,7 @@ on:
         type: string
         required: false
       products:
-        description: "submit only: the new subscriptions that go in with the version, by product id, comma-separated (bot.tafs.soloplus.monthly,bot.tafs.solomax.monthly). Any subscription ready to submit and not named stops the run."
+        description: "submit only: the new subscriptions and credit packs that go in with the version, by product id, comma-separated (bot.tafs.soloplus.monthly,bot.tafs.credits.1000). Any subscription or pack ready to submit and not named stops the run."
         type: string
         required: false
 

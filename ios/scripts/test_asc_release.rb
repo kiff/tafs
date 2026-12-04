@@ -10,10 +10,11 @@ class AscReleaseTest < Minitest::Test
   VERSION = "/v1/apps/SECRET-APP/appStoreVersions?filter[platform]=IOS&filter[versionString]=1.1"
 
   # A fake App Store Connect: answers by "method path", records every call, and lets a test change a version's state.
-  def fake(state:, release_type: "AFTER_APPROVAL", build: true, open_submission: false, open_items: [], keeps_type: true, subs: {}, hidden: 0, sub_after: "WAITING_FOR_REVIEW")
+  def fake(state:, release_type: "AFTER_APPROVAL", build: true, open_submission: false, open_items: [], keeps_type: true, subs: {}, hidden: 0, sub_after: "WAITING_FOR_REVIEW", iaps: {}, iap_more: false)
     calls = []
     v = { "release" => release_type, "state" => state }
     subs = subs.dup
+    iaps = iaps.dup
     api = lambda do |method, path, _label = nil, body = nil, _ok = []|
       calls << [method, path, body]
       case "#{method} #{path}"
@@ -36,6 +37,11 @@ class AscReleaseTest < Minitest::Test
           "data" => subs.keys.map { |pid| { "type" => "subscriptions", "id" => "SECRET-#{pid}" } },
           "meta" => { "paging" => { "total" => subs.size + hidden } } } } }
         [200, { "data" => [group], "included" => subs.map { |pid, st| { "type" => "subscriptions", "id" => "SECRET-#{pid}", "attributes" => { "productId" => pid, "state" => st } } } }]
+      when "get /v1/apps/SECRET-APP/inAppPurchasesV2?limit=200"
+        [200, { "data" => iaps.map { |pid, st| { "type" => "inAppPurchases", "id" => "SECRET-#{pid}", "attributes" => { "productId" => pid, "state" => st } } },
+                "links" => iap_more ? { "next" => "https://api.example/next" } : {} }]
+      when "post /v1/inAppPurchaseSubmissions"
+        pid = body[:data][:relationships][:inAppPurchaseV2][:data][:id].sub("SECRET-", ""); iaps[pid] = sub_after; [201, {}]
       when "post /v1/subscriptionSubmissions"
         pid = body[:data][:relationships][:subscription][:data][:id].sub("SECRET-", ""); subs[pid] = sub_after; [201, {}]
       when "post /v1/reviewSubmissions" then [201, { "data" => { "id" => "SECRET-S" } }]
@@ -178,6 +184,42 @@ class AscReleaseTest < Minitest::Test
   def test_a_refusal_names_the_step_and_codes_never_the_path
     err = assert_raises(AscRelease::Failure) { AscRelease.check(409, { "errors" => [{ "code" => "STATE_ERROR", "detail" => "SECRET-V" }] }, "submitting") }
     assert_equal "App Store Connect answered 409 at submitting (STATE_ERROR)", err.message
+  end
+
+  def test_submit_sends_the_named_credit_packs_with_the_subscriptions_and_reads_them_back
+    subs = { "bot.tafs.soloplus.monthly" => "READY_TO_SUBMIT" }
+    packs = { "bot.tafs.credits.1000" => "READY_TO_SUBMIT", "bot.tafs.credits.3000" => "READY_TO_SUBMIT", "bot.tafs.credits.500" => "APPROVED" }
+    api, calls = fake(state: "PREPARE_FOR_SUBMISSION", subs: subs, iaps: packs)
+    text = run_with(api, %w[bot.tafs.soloplus.monthly bot.tafs.credits.1000 bot.tafs.credits.3000])
+    order = calls.map { |m, p, _| "#{m} #{p}" }
+    sent = order.each_index.select { |i| order[i] == "post /v1/inAppPurchaseSubmissions" }
+    assert_equal 2, sent.size
+    assert_operator sent.max, :<, order.index("patch /v1/reviewSubmissions/SECRET-S")
+    assert_includes text, "bot.tafs.credits.1000: WAITING_FOR_REVIEW"
+    assert_includes text, "bot.tafs.credits.3000: WAITING_FOR_REVIEW"
+    assert_includes text, "bot.tafs.soloplus.monthly: WAITING_FOR_REVIEW"
+    refute_match(/SECRET/, text)
+  end
+
+  def test_submit_stops_when_a_ready_credit_pack_isnt_named_and_writes_nothing
+    api, calls = fake(state: "PREPARE_FOR_SUBMISSION", iaps: { "bot.tafs.credits.1000" => "READY_TO_SUBMIT", "bot.tafs.credits.12000" => "READY_TO_SUBMIT" })
+    err = assert_raises(AscRelease::Failure) { run_with(api, %w[bot.tafs.credits.1000]) }
+    assert_match(/bot.tafs.credits.12000 is ready to submit but not named/, err.message)
+    assert_equal ["get"], calls.map(&:first).uniq
+  end
+
+  def test_submit_stops_when_a_named_credit_pack_isnt_ready_and_writes_nothing
+    api, calls = fake(state: "PREPARE_FOR_SUBMISSION", iaps: { "bot.tafs.credits.1000" => "MISSING_METADATA" })
+    err = assert_raises(AscRelease::Failure) { run_with(api, %w[bot.tafs.credits.1000]) }
+    assert_match(/bot.tafs.credits.1000 is MISSING_METADATA, not READY_TO_SUBMIT/, err.message)
+    assert_equal ["get"], calls.map(&:first).uniq
+  end
+
+  def test_submit_stops_when_the_in_app_purchases_dont_fit_one_page
+    api, calls = fake(state: "PREPARE_FOR_SUBMISSION", iaps: { "bot.tafs.credits.1000" => "READY_TO_SUBMIT" }, iap_more: true)
+    err = assert_raises(AscRelease::Failure) { run_with(api, %w[bot.tafs.credits.1000]) }
+    assert_match(/more in-app purchases than one page/, err.message)
+    assert_equal ["get"], calls.map(&:first).uniq
   end
 end
 
