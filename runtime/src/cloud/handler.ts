@@ -5385,8 +5385,8 @@ async function driving(me: KIFFIdentity, deps: Deps): Promise<boolean> {
  * app, no card is answered, by its button or its old form in a message, whatever the app marks. The person's touch pauses
  * the drive, and their answer then goes through; one that came before the pause landed is refused, and they tap again.
  */
-function answerIsYours(): HTTPError {
-  return new HTTPError(409, "a card is answered with your own tap, never while Coach drives the app: pause or stop the drive, then answer", { code: "drive_on" });
+function answerIsYours(what = "a card"): HTTPError {
+  return new HTTPError(409, `${what} is answered with your own tap, never while Coach drives the app: pause or stop the drive, then answer`, { code: "drive_on" });
 }
 
 /**
@@ -14013,7 +14013,12 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
     throw new HTTPError(404, "not found");
   }
   if (parts.length === 4 && method === "POST") return addDoor(ctx, owner, taf, body);
-  if (parts.length === 6 && method === "POST" && a === "knocks") return answerKnock(ctx, owner, taf, b ?? "", body);
+  if (parts.length === 6 && method === "POST" && a === "knocks") {
+    // Pairing a stranger, or starting the taf's run on their message, is the person's own tap, as a card's answer is
+    // (docs/drive.md, "Coach never confirms"): never while Coach drives the app. Ignoring one does nothing, so it stays.
+    if (body.action !== "ignore" && await driving(me, deps)) throw answerIsYours("a knock");
+    return answerKnock(ctx, owner, taf, b ?? "", body);
+  }
   // A held reply: sending it writes to someone outside, so it takes the phone's signature, as an approval does;
   // discarding it sends nothing.
   if (parts.length === 6 && method === "POST" && a === "replies") {
@@ -14032,7 +14037,11 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
     return setOpen(ctx, owner, taf, a, body.open);
   }
   if (parts.length === 5 && method === "DELETE" && a) return removeDoor(ctx, owner, taf, a);
-  if (parts.length === 6 && method === "POST" && a && b === "keys") return pair(ctx, owner, taf, a, body);
+  if (parts.length === 6 && method === "POST" && a && b === "keys") {
+    // Pairing a sender is the person's own tap, as pairing one from a knock is.
+    if (await driving(me, deps)) throw answerIsYours("a pairing");
+    return pair(ctx, owner, taf, a, body);
+  }
   if (parts.length === 7 && method === "DELETE" && a && b === "keys" && c) return unpair(ctx, owner, taf, a, decodeURIComponent(c));
   throw new HTTPError(404, "not found");
 }
