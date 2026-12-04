@@ -4854,6 +4854,9 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
   if (!personAnswersApproval(body.answer) && await shownCard(me, taf, component, "approval", card.session, deps)) {
     throw new HTTPError(400, "an approval is approved with your fingerprint, through Approve: answer it only declined, or failed: <why>");
   }
+  const drive = await driving(me, deps);
+  logCardAnswer(card, "button", drive);
+  if (drive) throw answerIsYours();
   try {
     const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, body.answer, member(me));
     return { session: card.session, run: run.id, status: run.status };
@@ -5368,27 +5371,58 @@ function approvalFailure(err: unknown): never {
 }
 
 /**
+ * Whether the person's drive is driving now (docs/drive.md): started, not ended, and not paused. A pause is the person's
+ * own touch on the app (POST /v1/coach/drive/pause), and Coach sends nothing until Continue.
+ */
+async function driving(me: KIFFIdentity, deps: Deps): Promise<boolean> {
+  if (!deps.coach) return false;
+  const d = await currentDrive(deps.coach, me.tenantID, me.subject, deps.now?.() ?? new Date());
+  return Boolean(d && !d.ended && !await drivePaused(deps.coach, me.tenantID, d.id));
+}
+
+/**
+ * A card's answer is the person's own tap, never a drive's (docs/drive.md, "Coach never confirms"): while Coach drives the
+ * app, no card is answered, by its button or its old form in a message, whatever the app marks. The person's touch pauses
+ * the drive, and their answer then goes through; one that came before the pause landed is refused, and they tap again.
+ */
+function answerIsYours(): HTTPError {
+  return new HTTPError(409, "a card is answered with your own tap, never while Coach drives the app: pause or stop the drive, then answer", { code: "drive_on" });
+}
+
+/**
+ * One line per answer to a card, so who answered can be read from tafs cloud's own logs: the card's type, whether it
+ * agrees to rules, how it came (the card's button, or its old form in a message), and whether a drive was driving, which
+ * refuses it. Never an
+ * id, an answer, words or a name.
+ */
+function logCardAnswer(card: { type?: string; agrees?: string }, via: "button" | "message", drive: boolean): void {
+  console.log(JSON.stringify({ event: "card_answer", type: card.type ?? "", rules: Boolean(card.agrees), via, drive, refused: drive }));
+}
+
+/**
  * The card a person's chat showed with this id (and type, when given): the latest, in the
  * chat named, else in the chats the thread shows. Only their own chats are read.
  */
-async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; draft?: string; grant?: string } | undefined> {
+async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; type?: string; agrees?: string; draft?: string; grant?: string } | undefined> {
   if (!id) return undefined;
   const picked = session ? [await ownChat(me, taf, session, deps)] :
     (await agentsCall(() => deps.agents.sessions(me.tenantID, taf.id, CHAT.sessionsScanned, ownerKey(me))))
       .filter((s) => phoneChat(s) && !s.archived).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, CHAT.chatsInThread);
-  let found: { session: string; run: string; time: string; draft?: string; grant?: string } | undefined;
+  let found: { session: string; run: string; time: string; type?: string; agrees?: string; draft?: string; grant?: string } | undefined;
   for (const s of picked) {
     const read = await deps.agents.session(me.tenantID, s.id, ownerKey(me)).catch(() => undefined);
     for (const e of read?.events ?? []) {
-      const c = (e.kind === "component" ? e.body : undefined) as { id?: unknown; type?: unknown; draft?: unknown; grant?: unknown } | undefined;
+      const c = (e.kind === "component" ? e.body : undefined) as { id?: unknown; type?: unknown; agrees?: unknown; draft?: unknown; grant?: unknown } | undefined;
       if (c?.id !== id || (type && c.type !== type)) continue;
       if (!found || e.time >= found.time) {
-        found = { session: s.id, run: e.run, time: e.time,
+        found = { session: s.id, run: e.run, time: e.time, ...(typeof c.type === "string" ? { type: c.type } : {}),
+          ...(typeof c.agrees === "string" && c.agrees ? { agrees: c.agrees } : {}),
           ...(typeof c.draft === "string" ? { draft: c.draft } : {}), ...(typeof c.grant === "string" && c.grant ? { grant: c.grant } : {}) };
       }
     }
   }
-  return found && { session: found.session, run: found.run, ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}) };
+  return found && { session: found.session, run: found.run, ...(found.type ? { type: found.type } : {}), ...(found.agrees ? { agrees: found.agrees } : {}),
+    ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}) };
 }
 
 /**
@@ -5443,6 +5477,9 @@ async function oldFormAnswer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text:
   if (!card) return undefined;
   const shown = await shownCard(me, taf, card.id, card.type, str(body.session).trim(), deps);
   if (!shown) return undefined;
+  const drive = await driving(me, deps);
+  logCardAnswer(shown, "message", drive);
+  if (drive) throw answerIsYours();
   try {
     return await deps.agents.answerCard(me.tenantID, taf.id, shown.run, card.id, card.answer, member(me));
   } catch (err) {
