@@ -194,6 +194,60 @@ class Packs(unittest.TestCase):
         kinds = [c[0] for c in self.calls]
         self.assertLess(max(i for i, m in enumerate(kinds) if m == "PATCH"), kinds.index("POST"))
 
+    def test_create_refuses_a_table_whose_digest_isn_t_the_go_ahead_s(self):
+        t = self.table()
+        d = tempfile.mkdtemp()
+        table = os.path.join(d, "new_packs_table.json")
+        with open(table, "w", encoding="utf-8") as f:
+            json.dump(t, f)
+        old = (k.TABLE, sys.argv, os.environ.get("PLAY_ACCESS_TOKEN"))
+        k.TABLE, os.environ["PLAY_ACCESS_TOKEN"] = table, "tok"
+        try:
+            self.calls.clear()
+            sys.argv = ["play_packs.py", "--create", "0" * 16]
+            with self.assertRaises(SystemExit) as e:
+                k.main()
+            self.assertIn(f"digest is {k.digest(t)}, not {'0' * 16}", str(e.exception))
+            self.assertEqual(self.calls, [], "Play was called before the digest matched")
+            # With the table's own digest, the same run goes ahead.
+            sys.argv = ["play_packs.py", "--create", k.digest(t)]
+            k.main()
+            self.assertEqual(self.store["bot.tafs.credits.1000"]["purchaseOptions"][0]["state"], "ACTIVE")
+        finally:
+            k.TABLE, sys.argv = old[0], old[1]
+            if old[2] is None:
+                os.environ.pop("PLAY_ACCESS_TOKEN", None)
+            else:
+                os.environ["PLAY_ACCESS_TOKEN"] = old[2]
+
+    def test_a_pack_that_doesn_t_read_back_active_fails_the_run(self):
+        t = self.table()
+        # Play takes the activation, but the option then reads INACTIVE.
+        orig = k.urllib.request.urlopen
+
+        def urlopen(req, timeout=0):
+            out = orig(req, timeout)
+            if req.get_method() == "POST":
+                for o in self.store["bot.tafs.credits.1000"]["purchaseOptions"]:
+                    o["state"] = "INACTIVE"
+            return out
+        k.urllib.request.urlopen = urlopen
+        with self.assertRaises(SystemExit) as e:
+            k.create("tok", t)
+        self.assertIn("activated, but Play reads it as INACTIVE", str(e.exception))
+
+    def test_play_holding_more_countries_than_the_table_is_a_mismatch(self):
+        t = self.table()
+
+        def extra(made):
+            made["purchaseOptions"][0]["regionalPricingAndAvailabilityConfigs"].append(
+                {"regionCode": "ZZ", "availability": "AVAILABLE", "price": money("USD", 5, 0)})
+        self.charm = extra
+        with self.assertRaises(SystemExit) as e:
+            k.create("tok", t)
+        self.assertIn("Play holds 7 countries, the table 6", str(e.exception))
+        self.assertNotIn("POST", [c[0] for c in self.calls])
+
     def test_the_digest_follows_every_cell(self):
         t = self.table()
         d = k.digest(t)
