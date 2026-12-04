@@ -23,6 +23,7 @@ export const sk: Words = {
   push_installed_unattended: (taf: string, n: number) => `${taf} je teraz vo verzii ${n}`,
   push_installed_unattended_body: "Nainštaloval ju Coach: zmenili sa len pokyny, Card zostávajú rovnaké. Do 24 hodín sa môžete vrátiť, ak sa medzitým nezmení ona alebo jej Card.",
   go_back_label: "Vrátiť späť",
+  go_back_refused: (n: number) => `Nič sa nevrátilo. Namiesto toho nainštalujte verziu ${n} v časti Verzie.`,
   your_step_title: "Váš krok",
   your_step_done: "Hotovo",
   your_step_skip: "Preskočiť",

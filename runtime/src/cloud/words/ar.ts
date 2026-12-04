@@ -195,6 +195,7 @@ export const ar: Partial<Words> = {
   push_installed_unattended: (taf: string, n: number) => `${taf} على الإصدار ${n} الآن`,
   push_installed_unattended_body: "ثبّته Coach: تغيّرت تعليماته فقط، وبقيت Card كما هي. يمكنك الرجوع خلال 24 ساعة، ما لم يتغيّر هو أو Card الخاصة به قبل ذلك.",
   go_back_label: "رجوع",
+  go_back_refused: (n: number) => `لم يُرجَع أي شيء. ثبّت النسخة ${n} من «النسخ» بدلًا من ذلك.`,
   your_step_title: "خطوتك",
   your_step_done: "تم",
   your_step_skip: "تخطّيها",

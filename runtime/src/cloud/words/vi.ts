@@ -23,6 +23,7 @@ export const vi: Words = {
   push_installed_unattended: (taf: string, n: number) => `${taf} đang ở phiên bản ${n}`,
   push_installed_unattended_body: "Coach đã cài đặt: chỉ hướng dẫn thay đổi, Card vẫn giữ nguyên. Bạn có thể quay lại trong 24 giờ, trừ khi nó hoặc Card của nó thay đổi trước đó.",
   go_back_label: "Quay lại",
+  go_back_refused: (n: number) => `Không có gì được quay lại. Thay vào đó, hãy cài đặt phiên bản ${n} từ Phiên bản.`,
   your_step_title: "Bước của bạn",
   your_step_done: "Xong",
   your_step_skip: "Bỏ qua",

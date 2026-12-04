@@ -193,6 +193,7 @@ export const he: Partial<Words> = {
   push_installed_unattended: (taf: string, n: number) => `${taf} בגרסה ${n} עכשיו`,
   push_installed_unattended_body: "Coach התקין אותה: רק ההוראות השתנו, וה-Cards נשארו כפי שהיו. אפשר לחזור אחורה במשך 24 שעות, אלא אם היא או ה-Cards שלה ישתנו לפני כן.",
   go_back_label: "חזרה אחורה",
+  go_back_refused: (n: number) => `שום דבר לא חזר אחורה. במקום זאת, התקינו את גרסה ${n} מתוך גרסאות.`,
   your_step_title: "הצעד שלך",
   your_step_done: "בוצע",
   your_step_skip: "דילוג",
