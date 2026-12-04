@@ -1,4 +1,5 @@
 {
+  "push.add_pack": "パックを追加",
   "push.channel.briefs": "ブリーフィング",
   "push.channel.briefs_description": "設定した時刻に届くブリーフィング。",
   "push.channel.holds_description": "呼び出しがあなたの回答を待って保留されています。承認するまで何も送信されません。",

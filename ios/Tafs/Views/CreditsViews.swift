@@ -9,6 +9,10 @@ struct CreditsPanel: View {
     @State private var previous = false
     /// The period before was asked for and its read is over, whatever it gave.
     @State private var previousRead = false
+    /// The credits export: the period being exported, the file to share, and why it didn't export.
+    @State private var exporting: String?
+    @State private var exported: SharedFiles?
+    @State private var exportWhy: String?
 
     var body: some View {
         if let shown = previous ? model.previousCredits : model.credits {
@@ -34,6 +38,14 @@ struct CreditsPanel: View {
         } else {
             EmptyView()
         }
+    }
+
+    private func exportCredits(_ period: String) async {
+        exporting = period
+        exportWhy = nil
+        let result = await model.exportCredits(period: period)
+        exporting = nil
+        if let file = result.file { exported = SharedFiles(urls: [file]) } else { exportWhy = result.why }
     }
 
     private var picker: some View {
@@ -70,6 +82,26 @@ struct CreditsPanel: View {
             } else {
                 Panel { Text(t.words).scaledFont(15).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true) }
             }
+        }
+        // The export, only where tafs cloud sends it (whoever manages billing): a row per period, in its words.
+        if let export = c.export, model.mode == .kiff {
+            Panel {
+                Eyebrow(text: export.label)
+                ForEach(export.periods, id: \.period) { p in
+                    Button {
+                        Task { await exportCredits(p.period) }
+                    } label: {
+                        Label(exporting == p.period ? Words.Common.sending : p.label, systemImage: "square.and.arrow.up")
+                            .scaledFont(15, weight: .medium).foregroundColor(Theme.ink)
+                    }
+                    .buttonStyle(.drivablePlain)
+                    .disabled(exporting != nil)
+                }
+                if let why = exportWhy {
+                    Text(why).scaledFont(13).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .sheet(item: $exported) { ShareSheet(items: $0.urls).ignoresSafeArea() }
         }
         // Coach past its fair use: its own row, which doesn't open.
         if let coach = c.coach {

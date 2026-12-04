@@ -1,4 +1,5 @@
 {
+  "push.add_pack": "Paket hinzufügen",
   "push.channel.briefs": "Briefings",
   "push.channel.briefs_description": "Dein Briefing zu den festen Zeiten.",
   "push.channel.holds_description": "Ein Aufruf wird für deine Antwort zurückgehalten. Nichts wird gesendet, bevor du ihn genehmigst.",

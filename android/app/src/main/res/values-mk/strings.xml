@@ -1894,6 +1894,7 @@
     <string name="plans_per_thousand">%1$s за %2$s кредити</string>
     <string name="plans_what_you_get">Што добиваш</string>
     <string name="purchase_unreadable">Ова купување не може да се прочита, па не може да се одобри.</string>
+    <string name="push_add_pack">Додај пакет</string>
     <string name="push_channel_briefs">Прегледи</string>
     <string name="push_channel_briefs_description">Твојот преглед во зададените часови.</string>
     <string name="push_channel_holds_description">Едно барање е задржано за твојот одговор. Ништо не се испраќа додека не го одобриш.</string>
