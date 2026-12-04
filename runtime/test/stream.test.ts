@@ -2,7 +2,7 @@ import { ownerWords } from "../src/cloud/improve.js";
 import { withReplyLanguage, wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentsError, readEvents } from "../src/cloud/agents.js";
-import { handle, handleStream, heldLine, type HTTPEvent, MAX_NOTE, noteWords, preToolLines, SETUP_JOB, type Taf, waitsOf, withLine, wordsOnRefusedCards } from "../src/cloud/handler.js";
+import { handle, handleStream, heldLine, type HTTPEvent, MAX_NOTE, noteWords, preToolLines, SETUP_JOB, type Taf, waitsOf, withLine, wordsOverAnsweredCards } from "../src/cloud/handler.js";
 import { stepWhyKey, type StepWhys } from "../src/cloud/steps.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -1057,25 +1057,42 @@ describe("Coach's runs announce their pauses", () => {
 
 // A phone test, 25 Nov (seqs 203 to 209): Coach showed an approval, wrote "I'm waiting for you to approve…", and
 // tafs cloud's check refused the draft before the card was drawn. The person saw the line and no Approve anywhere.
-describe("Coach's words on an approval card tafs cloud refused leave the thread", () => {
+// An Android test, 4 Dec: "I'm waiting for One-line summary to be set up." stayed under the set-up card the owner had
+// approved. Coach says nothing after showing any card (draft-the-card@49): what it wrote there leaves once it's answered.
+describe("Coach's words over a card the person answered leave the thread", () => {
   const ev = (seq: number, kind: string, body?: unknown, run = "r1") => ({ run, seq, kind, ...(body === undefined ? {} : { body }) });
-  const card = (seq: number, id = "ap8", run = "r1") => ev(seq, "component", { type: "approval", id, grant: "grt_1", draft: "drf_1" }, run);
+  const card = (seq: number, id = "ap8", run = "r1", type = "approval") => ev(seq, "component", { type, id, grant: "grt_1", draft: "drf_1" }, run);
   const say = (seq: number, text: string, run = "r1") => ev(seq, "agent_message", { text }, run);
   const answer = (seq: number, answer: string, id = "ap8", run = "r1") => ev(seq, "answered", { id, type: "approval", answer }, run);
+  const out = (events: Parameters<typeof wordsOverAnsweredCards>[0]) => [...wordsOverAnsweredCards(events)];
 
   it("the run's words between the card and a \"failed:\" answer go; before the card, and after the answer, they stay", () => {
-    const got = wordsOnRefusedCards([say(201, "Here are the rules."), ev(203, "tool_call"), card(205),
+    expect(out([say(201, "Here are the rules."), ev(203, "tool_call"), card(205),
       say(207, "I'm waiting for you to approve the Refund requests taf's tools and rules."), ev(208, "tool_result"),
-      answer(209, "failed: the rules the owner agreed say \"Refund a charge in EUR\" refuses past its limit…"), say(215, "I drafted it again.")]);
-    expect([...got]).toEqual(["r1.207"]);
+      answer(209, "failed: the rules the owner agreed say \"Refund a charge in EUR\" refuses past its limit…"), say(215, "I drafted it again.")])).toEqual(["r1.207"]);
   });
 
-  it("an approval answered otherwise, or still open, keeps them; another run's words are its own", () => {
-    expect([...wordsOnRefusedCards([card(1), say(2, "Approve it when you're ready."), answer(3, "approved")])]).toEqual([]);
-    expect([...wordsOnRefusedCards([card(1), say(2, "Waiting for your approval.")])]).toEqual([]);
-    expect([...wordsOnRefusedCards([card(1), say(2, "Other run.", "r2"), say(3, "This one."), answer(4, "failed: no")])]).toEqual(["r1.3"]);
-    // Another card's answer isn't this one's; a confirm isn't an approval.
-    expect([...wordsOnRefusedCards([card(1), say(2, "Waiting."), answer(3, "failed: no", "other")])]).toEqual([]);
-    expect([...wordsOnRefusedCards([ev(1, "component", { type: "confirm", id: "c1" }), say(2, "Pick one."), answer(3, "failed: no", "c1")])]).toEqual([]);
+  it("goes over a card the owner approved: the set-up card's \"waiting\" line under a done card", () => {
+    expect(out([say(1, "Here's One-line summary."), card(2, "setup1"), say(3, "I'm waiting for One-line summary to be set up."),
+      answer(4, "approved", "setup1"), say(5, "It's set up.")])).toEqual(["r1.3"]);
+  });
+
+  it("goes over every card the person answers: a sign-in, a confirm and a questions card, whatever the answer", () => {
+    for (const type of ["sign_in", "confirm", "questions"]) {
+      expect(out([card(1, "c1", "r1", type), say(2, "I'm waiting for you."), answer(3, "declined", "c1")]), type).toEqual(["r1.2"]);
+    }
+  });
+
+  it("stays over a card still open, another run's card, another card's answer, or a card nobody answers", () => {
+    expect(out([card(1), say(2, "Waiting for your approval.")])).toEqual([]);
+    expect(out([card(1), say(2, "Other run.", "r2"), say(3, "This one."), answer(4, "approved")])).toEqual(["r1.3"]);
+    expect(out([card(1), say(2, "Waiting."), answer(3, "approved", "other")])).toEqual([]);
+    // A drive card isn't one the person answers.
+    expect(out([card(1, "d1", "r1", "drive"), say(2, "Looking at the app."), answer(3, "done", "d1")])).toEqual([]);
+  });
+
+  it("with two cards open in a run, each answer takes the words said so far; words after the last answer stay", () => {
+    expect(out([card(1, "a"), say(2, "One."), card(3, "b"), say(4, "Two."), answer(5, "approved", "a"), say(6, "Three."),
+      answer(7, "approved", "b"), say(8, "After both.")])).toEqual(["r1.2", "r1.4", "r1.6"]);
   });
 });
