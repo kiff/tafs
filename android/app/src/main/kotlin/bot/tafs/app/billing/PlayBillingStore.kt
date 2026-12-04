@@ -161,17 +161,26 @@ class PlayBillingStore(context: Context) : PlayStore {
 
   override suspend fun unfinished(): List<StorePurchase> {
     connected()
-    val subs = client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build()).purchasesList
-    val packs = client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build()).purchasesList
-    // A pack still held is one KIFF hasn't recorded (it's consumed once it has); Solo, until KIFF has acknowledged it.
-    return (subs.filter { !it.isAcknowledged } + packs)
-      .filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }
-      .map { it.asStorePurchase() }
+    val subs = held(BillingClient.ProductType.SUBS)
+    val packs = held(BillingClient.ProductType.INAPP)
+    // A pack still held is one KIFF hasn't recorded (it's consumed once it has); Solo, until KIFF has acknowledged it. Each
+    // one's kind is the query that found it, not the product details read for the Buy screen (none on a cold Restore).
+    return subs.filter { !it.isAcknowledged && it.purchaseState == Purchase.PurchaseState.PURCHASED }.map { it.asStorePurchase(subscription = true) } +
+      packs.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED }.map { it.asStorePurchase(subscription = false) }
   }
 
-  private fun Purchase.asStorePurchase(): StorePurchase {
+  /**
+   * This Google account's purchases of one kind. A read Play didn't answer is an error, never an empty list: Restore says Play
+   * couldn't be read rather than "nothing to restore", and one kind's failure doesn't hide behind the other's answer.
+   */
+  private suspend fun held(type: String): List<Purchase> {
+    val answer = client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(type).build())
+    if (answer.billingResult.responseCode != BillingClient.BillingResponseCode.OK) throw IllegalStateException(unreachableOr(answer.billingResult))
+    return answer.purchasesList
+  }
+
+  private fun Purchase.asStorePurchase(subscription: Boolean = details[products.first()]?.productType == BillingClient.ProductType.SUBS): StorePurchase {
     val product = products.first()
-    val subscription = details[product]?.productType == BillingClient.ProductType.SUBS
     return StorePurchase(product, purchaseToken) {
       if (!subscription) {
         connected()

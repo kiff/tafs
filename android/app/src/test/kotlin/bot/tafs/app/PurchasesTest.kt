@@ -131,12 +131,21 @@ class PurchasesTest {
     assertTrue(play.finished.isEmpty())
   }
 
-  @Test fun aTestPurchaseOrAnotherAccountsIsFinishedWithNothingAdded() = runTest {
+  @Test fun aTestPurchaseIsFinishedWithNothingAdded() = runTest {
     recording(fail = KiffError.Server(403, "test_purchase"))
     assertEquals(PurchaseOutcome.NotAdded(Purchases.TEST_PURCHASE), purchases.buy("pack_rayo", "acct_1"))
+    assertEquals(listOf("tok_pack_rayo"), play.finished)
+  }
+
+  @Test fun anotherAccountsPurchaseIsNeverFinishedHere() = runTest {
+    // Bought for another tafs account on this Google account: KIFF says so before it records anything. Consuming it here would
+    // leave that account paid and uncredited if Play's notice were ever lost, so it stays unfinished, for Restore and KIFF.
     recording(fail = KiffError.Server(403, "not_this_account"))
     assertEquals(PurchaseOutcome.NotAdded(Purchases.ANOTHER_ACCOUNT), purchases.buy("pack_vonk", "acct_1"))
-    assertEquals(listOf("tok_pack_rayo", "tok_pack_vonk"), play.finished)
+    assertTrue("never consumed on another account's phone", play.finished.isEmpty())
+    // The same on Restore: it's sent, said, and kept.
+    assertEquals(PurchaseOutcome.NotAdded(Purchases.ANOTHER_ACCOUNT), purchases.deliver(StorePurchase("pack_vonk", "tok_pack_vonk") { play.finished += "tok_pack_vonk" }, null))
+    assertTrue(play.finished.isEmpty())
   }
 
   @Test fun onePaidForThatKiffCantAddIsKeptForSupport() = runTest {

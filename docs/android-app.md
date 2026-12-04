@@ -575,6 +575,14 @@ recorded or cancelled keep their own words (`PurchasesTest`, `PlanBuyPanelTest`)
   after one KIFF didn't record (`AppState.restoreShown`, read with Play's offers). Launch and sign-in
   already send what's unfinished, so an account that bought nothing has no Restore. A restore that
   finds nothing says "Nothing to restore.", never "Purchases restored." (`PurchaseOutcome.NothingToRestore`).
+  A Play read that fails (either kind, subscriptions or packs) is said as Play couldn't be read, never as nothing to
+  restore (`PlayBillingStore.held`). Each purchase's kind comes from the query that found it, so a cold Restore never
+  treats a subscription as a pack.
+- **A purchase made for another tafs account** on this Google account (KIFF answers `403 not_this_account`) says so
+  ("This purchase belongs to another tafs account…") and is **never finished here**: a pack isn't consumed on a phone
+  signed in to another account. It stays with Play, unfinished, where that account's Restore and KIFF can still find it,
+  so a lost Play notice can't leave it paid and uncredited (`PurchasesTest.anotherAccountsPurchaseIsNeverFinishedHere`).
+  While it's held, this Google account can't buy that same pack again (Play says it's already owned).
 - **The First month pack** (`bot.tafs.credits.firstmonth`, KIFF's pack with `"once": true`) shows
   first among the packs, where the balance's `buy.first_month` is set and `ready`, its price its
   button (`UsageStore.firstMonthPack`, `repeatPacks`). Not ready, it isn't shown: never alone or

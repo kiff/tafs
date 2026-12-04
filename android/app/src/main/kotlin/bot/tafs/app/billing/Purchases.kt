@@ -216,8 +216,10 @@ class Purchases(private val store: PlayStore) {
         // A test purchase (license testers) on an account that takes only real ones: KIFF adds nothing, now or on a retry,
         // so it's finished.
         e.status == 403 && code == "test_purchase" -> { p.finish(); PurchaseOutcome.NotAdded(TEST_PURCHASE) }
-        // Another tafs account's purchase on this Google account: that account gets it from Play's own notice.
-        e.status == 403 && code == "not_this_account" -> { p.finish(); PurchaseOutcome.NotAdded(ANOTHER_ACCOUNT) }
+        // Another tafs account's purchase on this Google account: that account gets it from Play's own notice, and KIFF
+        // reconciles it if the notice never comes. It's never finished here, so a pack isn't consumed on a phone signed in to
+        // another account: it stays with Play, unfinished, where Restore and KIFF can still find it.
+        e.status == 403 && code == "not_this_account" -> PurchaseOutcome.NotAdded(ANOTHER_ACCOUNT)
         // Paid for, but KIFF can't add it, and a retry won't change that: kept for support.
         (e.status == 409 && code == "billed_elsewhere") || (e.status == 422 && code == "unknown_product") -> PurchaseOutcome.NeedsSupport(CONTACT_SUPPORT)
         else -> PurchaseOutcome.NotRecorded(e.message ?: Words.Error.kiffAnswered(status = e.status.toString()))
