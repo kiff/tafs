@@ -174,7 +174,7 @@ LOOK = {
     4: dict(bg="var(--blue)", fg="var(--white)", g="#fff", st=("pill", "var(--lemon)", "var(--ink)"),
             iphone="4-record.png", ipad="ref-record.png", mac="record.png", play="7-record.png"),
     5: dict(bg="var(--straw)", fg="var(--ink)", g="var(--ink)", st=("tag", "var(--lemon)", "var(--ink)"),
-            iphone="9c-connect-apps.png", ipad="ref-connect-apps.png", mac="connect-apps.png", play="8-connect-apps.png"),
+            iphone="9c-connect-apps.png", ipad="ref-connect-apps.png", mac="connect-apps.png", play="6-connected.png"),
 }
 
 def badge(ring, mid, fill, ink, size, style):
