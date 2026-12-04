@@ -33,15 +33,14 @@ store workflow's `screenshots` mode, which replaces that version's sets (docs/io
 
 The same generator draws Play's images, from the Android app's own captures in `android/play/phone-screenshots/<locale>/`:
 
-    python3 ios/store/screenshots/frames/make.py --play android/play/phone-screenshots --play-out android/play
+    python3 ios/store/screenshots/frames/make.py --play android/play/phone-screenshots --play-out android/play --after-chrome
 
 | Written to | What | Size |
 |---|---|---|
-| `android/play/phone-frames/<locale>/0N.png` | phone frames 01 to 04 | 1080 × 1920 |
+| `android/play/phone-frames/<locale>/0N.png` | phone frames 01 to 05 | 1080 × 1920 |
 | `android/play/feature-graphic/<locale>.png` | the feature graphic, from shot 1 | 1024 × 500 |
 
 - **Eight locales:** en-US, fr-FR, de-DE, es-ES, it-IT, nl-NL, pl-PL and pt-PT. Unlike the iOS runs, Android's captures are in
   each locale's own words.
-- **Frames 01 to 04** are drawn over `2-tafs`, `4-coach`, `3-needs-you` and `7-record`.
-- **Frame 05 is left out on Play:** Android's sample mode shows no connected apps yet, so there is no screen its words
-  describe. It comes back when the sample shows them.
+- **Frames 01 to 05** are drawn over `2-tafs`, `4-coach`, `3-needs-you`, `7-record` and `8-connect-apps`.
+- **05 carries the "it never sees your passwords" sticker** in every locale: Play's images are rendered with `--after-chrome`.

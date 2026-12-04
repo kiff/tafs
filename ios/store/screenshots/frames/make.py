@@ -163,8 +163,7 @@ WORDS = {
     },
 }
 # How each shot looks: background, text, giant colour, sticker kind and colour,
-# and the capture on each device (None: no capture yet, so no frame; Play's 05 waits for Android's sample
-# mode to show connected apps).
+# and the capture on each device (None: no capture yet, so no frame).
 LOOK = {
     1: dict(bg="var(--red)", fg="var(--white)", g="#fff", st=("pill", "var(--lemon)", "var(--ink)"),
             iphone="2-tafs.png", ipad="ref-overview.png", mac="overview.png", play="2-tafs.png"),
@@ -175,7 +174,7 @@ LOOK = {
     4: dict(bg="var(--blue)", fg="var(--white)", g="#fff", st=("pill", "var(--lemon)", "var(--ink)"),
             iphone="4-record.png", ipad="ref-record.png", mac="record.png", play="7-record.png"),
     5: dict(bg="var(--straw)", fg="var(--ink)", g="var(--ink)", st=("tag", "var(--lemon)", "var(--ink)"),
-            iphone="9c-connect-apps.png", ipad="ref-connect-apps.png", mac="connect-apps.png", play=None),
+            iphone="9c-connect-apps.png", ipad="ref-connect-apps.png", mac="connect-apps.png", play="8-connect-apps.png"),
 }
 
 def badge(ring, mid, fill, ink, size, style):
