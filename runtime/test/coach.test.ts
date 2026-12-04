@@ -779,6 +779,28 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect((await w.tool("taf_dial", { taf: RAE, wakes, check: { ...check, grant: g2, tool: "read_email" } })).isError).toBeFalsy();
   });
 
+  // Row 24: two connections whose ids share four characters end their tools in the same suffix, and planque numbers
+  // the second's. Coach's call has no session planque takes, so whose such a name is can't be read: it's refused, and
+  // the person sets it on the dial in the app, which reads the connection's own list.
+  it("taf_dial refuses a read or a place whose name two connections share, and keeps a name only one can have", async () => {
+    const w = world();
+    w.agents.versions.set(`${T}|${RAE}`, []);
+    const ga = "grt_drivA1Lm2", gb = "grt_drivB2Np8";
+    w.tafs.held.set(`${T}#${RAE}`, { ...w.tafs.held.get(`${T}#${RAE}`)!, tools: ["list_files_driv", "list_files_driv2", "upload_file_driv", "upload_file_driv2", "send_mail_driv"] });
+    const wakes = [{ kind: "schedule", form: "weekdays", at: "09:00" }];
+    const check = { arguments: {}, items: "files", cursor: "created", first: "new" };
+    for (const [grant, tool] of [[ga, "list_files_driv"], [gb, "list_files_driv2"], [ga, "list_files_driv2"]]) {
+      const r = await w.tool("taf_dial", { taf: RAE, wakes, check: { ...check, grant, tool } });
+      expect(r, `${grant} ${tool}`).toMatchObject({ isError: true, text: expect.stringContaining("a name two of the account's connections share") });
+      expect(r.text).toContain("on the taf's dial in the tafs app");
+    }
+    const place = { place: "action", grant: gb, action: "upload_file_driv2", args: {}, name: "Drive · Invoices" };
+    expect(await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "door" }], results: ["app", place] })).toMatchObject({ isError: true, text: expect.stringContaining("Drive · Invoices names upload_file_driv2, a name two") });
+    expect(Object.keys(w.tafs.held.get(`${T}#${RAE}`)!.knobs ?? {})).toEqual([]);
+    // A job only one connection has a tool for keeps its plain name, and that's still the connection's.
+    expect((await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "door" }], results: ["app", { ...place, grant: ga, action: "send_mail_driv" }] })).isError).toBeFalsy();
+  });
+
   it("run_stop and taf_pause act through kiff/agents; an unknown taf is refused", async () => {
     const w = world();
     const run = await w.agents.api.startRun(T, RAE, "go");

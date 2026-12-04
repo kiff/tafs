@@ -5317,6 +5317,41 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect((await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "times_a_day", times: ["09:00", "15:00"] }, { kind: "door" }] } })).status).toBe(200);
   });
 
+  // Row 24: from the app, with the person's session, whose a read is comes from planque's list of the connection's
+  // tools, not from its name: planque keeps a plain name (`drive_upload_file`) until another connection holds it, and
+  // two connections can share four letters. A check sent back as the version has it isn't read again.
+  it("checks a dial's read against planque's list of the connection's tools, from the app", async () => {
+    const w = twoVersions();
+    w.agents.versions.set(`t_acme|${RAE}`, []);
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, tools: ["drive_upload_file", "list_files_d1aa", "list_files_bbb2"] });
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "drive_upload_file" }, { action: "list_files_d1aa" }, { action: "list_files_bbb2" }], aggregates: [] } as unknown as Mandate];
+    let tools: string[] | "down" = ["drive_upload_file", "list_files_d1aa"];
+    const asked: string[] = [];
+    const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
+      asked.push(`${url} as ${(init?.headers as Record<string, string>).authorization}`);
+      if (url !== "https://planque.test/v1/accounts/t_acme/grants/grt_d1aaQ7" || tools === "down") return new Response("{}", { status: 503 });
+      return new Response(JSON.stringify({ id: "grt_d1aaQ7", status: "connected", tools }), { status: 200 });
+    }) as Deps["fetch"] };
+    const put = async (tool: string) => {
+      const r = await handle({ rawPath: `/v1/tafs/${RAE}/knob`, requestContext: { http: { method: "PUT" } }, headers: { Authorization: "Bearer ana" },
+        body: JSON.stringify({ wakes: [{ kind: "schedule", form: "daily", at: "09:00" }], check: { tool, grant: "grt_d1aaQ7", arguments: {}, items: "files", cursor: "created" } }) }, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body || "{}") };
+    };
+    // A plain name on the connection's list is its read, though its ending looks like another connection's four.
+    const plain = await put("drive_upload_file");
+    expect(plain.status).toBe(200);
+    expect(asked).toEqual(["https://planque.test/v1/accounts/t_acme/grants/grt_d1aaQ7 as Bearer ana"]);
+    // Another connection's read is refused, naming the connection's own tools.
+    const other = await put("list_files_bbb2");
+    expect(other.status).toBe(400);
+    expect(other.body.error).toContain("list_files_bbb2, which isn't a tool of the connection grt_d1aaQ7: its tools are drive_upload_file, list_files_d1aa");
+    // planque away: a new read is refused, never guessed; the read the version already has goes through.
+    tools = "down";
+    expect((await put("list_files_d1aa")).status).toBe(503);
+    expect((await put("drive_upload_file")).status).toBe(200);
+  });
+
   it("leaves a scheduled taf from before as it is: no check, every timetable it had, until Coach names a read", async () => {
     const w = twoVersions();
     w.agents.versions.set(`t_acme|${RAE}`, []);

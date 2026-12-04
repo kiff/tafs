@@ -902,6 +902,22 @@ export function anotherConnectionsTool(tool: string, grant: string, tools: reado
   return own.some((t) => tailOf(t)?.job === tool) ? own : undefined;
 }
 
+/**
+ * Whether `tool`, named as `grant`'s, can't be told by its name from another connection's that shares `grant`'s four
+ * letters or digits. planque numbers a tool (`numberedKey`, `…_driv2`) only when another connection already holds that
+ * job with the same four, so two connections then end in the same suffix: a numbered name is one of them, and so is a
+ * name whose numbered twin is among `tools`. Only planque's list for the connection says whose it is (`grantTools`).
+ */
+export function twinnedName(tool: string, grant: string, tools: readonly string[]): boolean {
+  const suffix = grantSuffix(grant);
+  if (!suffix) return false;
+  const m = new RegExp(`^(.+)${suffix}(\\d{0,2})$`).exec(tool);
+  if (!m) return false;
+  if (m[2]) return true;
+  const twin = new RegExp(`^${m[1]!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${suffix}(\\d{1,2})$`);
+  return tools.some((t) => { const n = twin.exec(t); return !!n && Number(n[1]) >= 2; });
+}
+
 /** The suffix a tool's name ends in when planque named it for a connection (`_` and four letters or digits), else undefined. */
 export function connectionTail(tool: string): string | undefined {
   const t = tailOf(tool);
