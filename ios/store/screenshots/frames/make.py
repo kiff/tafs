@@ -83,7 +83,9 @@ document.fonts.ready.then(() => {
       const acc = kind === 'play' && /[\u00c0-\u00cf\u00d1-\u00d6\u00d9-\u00dd]/.test(g.textContent) ? 0.2 : 0;
       g.dataset.acc = acc;
       const room = dev.offsetTop + +g.dataset.under - headBottom - 30;
-      size = Math.min(size, room / (0.82 * lines + acc));
+      // a script beyond Latin inks a whole em, not a capital's height, so it's measured as one
+      const ink = +(g.dataset.ink || 0.82);
+      size = Math.min(size, room / (ink * lines + acc));
     }
     g.style.fontSize = size + 'px';
     g.style.top = (headBottom + 30 + (+g.dataset.acc || 0) * size) + 'px';
@@ -171,7 +173,17 @@ WORDS = {
         4: ("Cada ação, <em>no Registro.</em>", "RECIBOS", "nada escondido"),
         5: ("Funciona nos apps que você já usa.", "SEUS APPS", "seus próprios logins"),
     },
+    # Korean: the ko listing's own register and nouns; Coach keeps its name.
+    "ko-KR": {
+        1: ("제시간에 퇴근하세요. <em>에이전트가 남아서 일합니다.</em>", "퇴근!", "결정은 여전히 내 몫"),
+        2: ("업무를 말하세요. <em>Coach가 에이전트를 만듭니다.</em>", "말만 하세요", "코드 없이"),
+        3: ("중요한 일은 내 승인 없이 일어나지 않습니다.", "예/아니오", ("내가 서명", "예/아니오")),
+        4: ("모든 작업이 <em>기록에 남습니다.</em>", "영수증", "숨기는 것 없음"),
+        5: ("이미 쓰는 앱에서 일합니다.", "내 앱", "내 로그인 그대로"),
+    },
 }
+# Latin American Spanish: es-ES's lines as they are (tú, Registro, apps), over the es app's own captures.
+WORDS["es-419"] = WORDS["es"]
 # How each shot looks: background, text, giant colour, sticker kind and colour,
 # and the capture on each device (None: no capture yet, so no frame).
 LOOK = {
@@ -214,7 +226,7 @@ def giant_html(word, two_lines):
         w = "<br>".join(html.escape(p) for p in word.split(" ", 1))
     return w
 
-def tall(kind, n, look, head, giant, st):
+def tall(kind, n, look, head, giant, st, script=False):
     """iPhone and iPad: headline, giant word, the device, its sticker."""
     if kind == "iphone":
         W, H, pad, hs, dw, dtop, pr, pp = 1320, 2868, 90, 128, 900, 1150, 120, 26
@@ -230,13 +242,14 @@ def tall(kind, n, look, head, giant, st):
         bsize = 500
     src = f"PLAY/{look[kind]}" if kind == "play" else f"FULL/{look[kind]}"
     two = kind in ("iphone", "play") and len(giant) > 7 and " " in giant
-    # how far the giant word tucks under the device; on Play a word on two lines ends above the
-    # sticker instead, or the sticker and the phone hide most of its second line
+    # how far the giant word tucks under the device; on Play a word on two lines, or one in a script beyond
+    # Latin (as large as a short Hangul word gets), ends above the sticker instead, or the sticker and the
+    # phone hide much of it
     under = int(dw * (.07 if kind == "ipad" else .18))
-    if kind == "play" and two and "badge" not in look and st:
+    if kind == "play" and (two or script) and "badge" not in look and st:
         under = -int(sts * 1.4)
     body = f"""<div class="big" style="left:{pad}px;top:{int(pad * 1.6)}px;width:{W - 2 * pad}px;font-size:{hs}px">{head}</div>
-<div class="giant" data-w="{int(W * 1.01)}" data-max="{int(H * .25)}" data-under="{under}" style="left:-{int(pad * .3)}px">{giant_html(giant, two)}</div>
+<div class="giant" data-w="{int(W * 1.01)}" data-max="{int(H * .25)}" data-under="{under}"{' data-ink="1"' if script else ''} style="left:-{int(pad * .3)}px">{giant_html(giant, two)}</div>
 <div class="dev" style="--pr:{pr}px;--pp:{pp}px;width:{dw}px;left:{(W - dw) // 2}px;top:{dtop}px"><img src="{src}" alt=""></div>"""
     if "badge" in look:
         ring, mid = st
@@ -269,7 +282,7 @@ def feature(look, head, giant, st):
 
 # The script each language needs beyond Schibsted Grotesk's Latin, drawn by fonts/<script>-<weight>.woff2 (Noto Sans, cut
 # down to the frames' words by fonts/subset.py): a face stands for the weights up to its own.
-SCRIPT = {}
+SCRIPT = {"ko-KR": "kr"}
 FACES = {"700": "400 700", "900": "800 900"}
 
 
@@ -332,9 +345,11 @@ AFTER_CHROME = {"en": "it never sees your passwords", "fr": "ne voit jamais vos 
                 "de": "sieht nie deine Passw\u00f6rter", "es": "nunca ve tus contrase\u00f1as",
                 "it": "non vede mai le tue password", "nl": "ziet nooit je wachtwoorden",
                 "pl": "nigdy nie widzi Twoich hase\u0142", "pt": "nunca v\u00ea as suas palavras-passe",
-                "pt-BR": "nunca v\u00ea suas senhas"}
+                "pt-BR": "nunca v\u00ea suas senhas", "ko-KR": "비밀번호를 절대 보지 않음"}
+AFTER_CHROME["es-419"] = AFTER_CHROME["es"]
 LOCALES = {"en": "en-US", "fr": "fr-FR", "de": "de-DE", "es": "es-ES", "it": "it-IT", "nl": "nl-NL", "pl": "pl-PL",
-           "pt": "pt-PT", "pt-BR": "pt-BR"}
+           "pt": "pt-PT", "pt-BR": "pt-BR",
+           "es-419": "es-419", "ko-KR": "ko-KR"}
 APP_STORE = ("en", "fr", "de")
 SIZES = {"iphone": (1320, 2868), "ipad": (2064, 2752), "mac": (1440, 900), "play": (1080, 1920), "feature": (1024, 500)}
 
@@ -404,7 +419,7 @@ def main():
                 if not os.path.exists(src):
                     sys.exit(f"{lang} {n} {kind}: no capture at {src}")
                 W, H, body = (mac(n, look, head, giant, st) if kind == "mac" else feature(look, head, giant, st)
-                              if kind == "feature" else tall(kind, n, look, head, giant, st))
+                              if kind == "feature" else tall(kind, n, look, head, giant, st, lang in SCRIPT))
                 text = page(kind, W, H, look, body, lang)
                 for k, v in {**swap, "FULL/": url(root) + "/", "MAC/": url(root) + "/", "PLAY/": url(root) + "/"}.items():
                     text = text.replace(k, v)

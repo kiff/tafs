@@ -49,7 +49,7 @@ The same generator draws Play's images, from the Android app's own captures in `
 ## Languages beyond Latin
 
 - **Schibsted Grotesk draws Latin only.** For another script (Korean first), the frames use Noto Sans under the SIL Open
-  Font License, cut down to the characters the frames' words use: `frames/fonts/<script>-<weight>.woff2`.
+  Font License (`frames/fonts/OFL-Noto.txt`), cut down to the characters the frames' words use: `frames/fonts/<script>-<weight>.woff2`.
 - **`frames/fonts/subset.py` writes them** from the pinned typeface (checked by its sha256). Run it again after the words
   of a language in `SCRIPT` change.
 - **`make.py` refuses to draw a character no vendored typeface has,** so a store image never takes whatever typeface the
