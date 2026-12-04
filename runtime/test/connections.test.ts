@@ -277,6 +277,22 @@ describe("the account's app connections, for Settings → Buying", () => {
     ] })).toEqual([{ grant: "g_ok", name: "v", agent: "a" }]);
   });
 
+  it("reads connections with no grant id at all as unread, never as an account with none", async () => {
+    // planque's answer to a session it shows no grant ids to: the same list, without `grant`.
+    await expect(read({ connections: [
+      { agent: "a", vendor: "drive.example", title: "Example Drive", kind: "provider", status: "connected" },
+      { agent: "b", vendor: "books.example", kind: "key", status: "connected" },
+    ] })).rejects.toThrow("no grant ids");
+    // An account with no sign-in to list, or only a browser, still reads as none.
+    expect(await read({ connections: [] })).toEqual([]);
+    expect(await read({ connections: [{ agent: "a", vendor: "v", kind: "browser" }] })).toEqual([]);
+    // One entry with a grant id (even one dropped as odd) says ids are shown: the rest are left out one by one.
+    expect(await read({ connections: [
+      { agent: "a", vendor: "v", kind: "provider" },
+      { agent: "a", vendor: "w", kind: "provider", grant: "g two" },
+    ] })).toEqual([]);
+  });
+
   it("lists at most MAX_DOCUMENT_CONNECTIONS of the agents it keeps, counting only those", async () => {
     const many = Array.from({ length: MAX_DOCUMENT_CONNECTIONS + 5 }, (_, i) => ({ agent: "a", vendor: "v", kind: "key", grant: `g_${i}` }));
     expect(await read({ connections: many })).toHaveLength(MAX_DOCUMENT_CONNECTIONS);

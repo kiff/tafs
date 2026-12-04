@@ -115,7 +115,9 @@ const HIDDEN_ALL = new RegExp(HIDDEN.source, "gu");
  * `keep` takes: the cap counts only those. planque lists only connections that hold a sign-in. A connection is named by
  * planque's title, else its vendor, with no hidden or format character; one with neither is left out, as the answer
  * carries no words of tafs's own. Throws when planque can't say, so a list that couldn't be read is never shown as an
- * account with none.
+ * account with none: that includes an answer whose connections carry no grant id at all, which is planque's answer to
+ * a session it shows no grant ids to (a device session it names no platform for, kiff/planque#647), not an account
+ * with no connected app.
  */
 export async function documentConnections(fetchFn: Fetch, base: string, tenant: string, bearer: string, keep: (agent: string) => boolean = () => true): Promise<DocumentConnection[]> {
   const res = await fetchFn(`${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/connections`, {
@@ -127,8 +129,11 @@ export async function documentConnections(fetchFn: Fetch, base: string, tenant: 
   if (!Array.isArray(got.connections)) throw new Error("planque's answer has no connections list");
   const out: DocumentConnection[] = [];
   const seen = new Set<string>();
+  let signIns = 0, withGrant = 0;
   for (const c of got.connections as Record<string, unknown>[]) {
     if (!c || typeof c !== "object" || (c.kind !== "provider" && c.kind !== "key")) continue;
+    signIns++;
+    if (Object.hasOwn(c, "grant")) withGrant++;
     if (typeof c.grant !== "string" || !GRANT_ID.test(c.grant) || seen.has(c.grant)) continue;
     if (typeof c.agent !== "string" || !c.agent || !keep(c.agent)) continue;
     // Spaces first, so a line break still parts two words; then what's hidden goes.
@@ -139,6 +144,7 @@ export async function documentConnections(fetchFn: Fetch, base: string, tenant: 
     out.push({ grant: c.grant, name, agent: c.agent });
     if (out.length === MAX_DOCUMENT_CONNECTIONS) break;
   }
+  if (signIns > 0 && withGrant === 0) throw new Error("planque showed this session no grant ids");
   return out;
 }
 
