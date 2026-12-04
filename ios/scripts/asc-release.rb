@@ -27,13 +27,17 @@
 #          localization for is left unset and named in the log (adding a language to the listing is `listing`, a step of its
 #          own); a version with none of the files' locales stops it before any What's New is set.
 # submit   new products go in with the version, subscriptions and in-app purchases (the credit packs) alike: each product id
-#          named must be READY_TO_SUBMIT, and any subscription or in-app purchase of any type that's READY_TO_SUBMIT but not
-#          named stops the run
-#          (a version never goes without a product it sells).
+#          named must have its latest version PREPARE_FOR_SUBMISSION (Apple's version model: the product's own state field
+#          is the deprecated one and neither passes nor fails it), with what review needs: a localization with a name and a
+#          description on that version, a review screenshot COMPLETE, a price, availability in a territory, and for a subscription its
+#          group's localizations. Any read that fails, or a product with any other version state ready but not named, stops
+#          the run before anything is written (a version never goes without a product it sells). Each named product's
+#          version goes in as a review submission item with the app version, in the one submission.
 #          The version must be PREPARE_FOR_SUBMISSION with a build; it sets releaseType MANUAL,
 #          reads it back (and stops unless it's MANUAL), then submits the version for review (in a new submission, or an open one holding nothing else) and reads the state back.
-#          It fails unless every named product reads back WAITING_FOR_REVIEW or IN_REVIEW. If one POST failed partway,
-#          a re-run naming the same products stops (the first is no longer ready): name only the ones left.
+#          It fails unless every named product's version reads back WAITING_FOR_REVIEW or IN_REVIEW. If a run stopped after
+#          adding items and before submitting, a re-run naming the same products takes the open submission as it is (its
+#          versions read READY_FOR_REVIEW) and adds only what's missing.
 # screenshots  replaces the version's screenshots, for each locale named, from <folder>/<locale>/<device>/NN.png in file
 #          order: iphone (APP_IPHONE_67, 6.9") and ipad (APP_IPAD_PRO_3GEN_129, 13") for IOS, mac (APP_DESKTOP) for MAC_OS.
 #          Only the platform's own device folders are read; another platform's beside them are left alone. With devices
@@ -114,11 +118,16 @@ module AscRelease
       open = api.("get", "/v1/reviewSubmissions?filter[app]=#{app_id}&filter[platform]=#{platform}&filter[state]=READY_FOR_REVIEW", "an open submission")[1]["data"] || []
       sub = open.first
       has_this = false
+      held = nil
       if sub
-        items = api.("get", "/v1/reviewSubmissions/#{sub["id"]}/items?include=appStoreVersion", "the open submission's items")[1]["data"] || []
-        others = items.reject { |i| i.dig("relationships", "appStoreVersion", "data", "id") == v["id"] }
+        # App Store Connect sends an item's target only for what include names (all three are in its list for this call).
+        items = api.("get", "/v1/reviewSubmissions/#{sub["id"]}/items?include=#{ITEM_TARGETS.join(",")}", "the open submission's items")[1]["data"] || []
+        # This version, or a named product's version a run before this one added: anything else stops it.
+        ours = [v["id"]] + subs.values.map { |p| p[:version] }
+        others = items.reject { |i| ours.include?(item_target(i)) }
         raise Failure, "an open #{PLATFORMS[platform]} submission already holds #{others.size} other item(s): nothing was submitted" unless others.empty?
-        has_this = !items.empty?
+        held = items.map { |i| item_target(i) }
+        has_this = held.include?(v["id"])
       else
         sub = api.("post", "/v1/reviewSubmissions", "a new submission",
                    { data: { type: "reviewSubmissions", attributes: { platform: platform },
@@ -129,22 +138,22 @@ module AscRelease
              { data: { type: "reviewSubmissionItems", relationships: { reviewSubmission: { data: { type: "reviewSubmissions", id: sub["id"] } },
                                                                       appStoreVersion: { data: { type: "appStoreVersions", id: v["id"] } } } } })
       end
-      subs.each do |product, (kind, sid)|
-        if kind == :subscription
-          api.("post", "/v1/subscriptionSubmissions", "submitting #{product}",
-               { data: { type: "subscriptionSubmissions", relationships: { subscription: { data: { type: "subscriptions", id: sid } } } } })
-        else
-          api.("post", "/v1/inAppPurchaseSubmissions", "submitting #{product}",
-               { data: { type: "inAppPurchaseSubmissions", relationships: { inAppPurchaseV2: { data: { type: "inAppPurchases", id: sid } } } } })
-        end
+      # Each named product goes in as its version, in this one submission (Apple's version model: the deprecated
+      # inAppPurchaseSubmissions and subscriptionSubmissions are never called).
+      subs.each do |product, p|
+        next if held&.include?(p[:version])
+        rel, type = VERSION_ITEM.fetch(p[:kind])
+        api.("post", "/v1/reviewSubmissionItems", "adding #{product}",
+             { data: { type: "reviewSubmissionItems", relationships: { reviewSubmission: { data: { type: "reviewSubmissions", id: sub["id"] } },
+                                                                      rel.to_sym => { data: { type: type, id: p[:version] } } } } })
       end
       api.("patch", "/v1/reviewSubmissions/#{sub["id"]}", "submitting",
            { data: { type: "reviewSubmissions", id: sub["id"], attributes: { submitted: true } } })
       out.puts "#{label}: submitted for review"
       unless subs.empty?
-        states = subscription_states(api, app_id).merge(in_app_purchase_states(api, app_id))
-        subs.each_key { |product| out.puts "#{product}: #{states.dig(product, :state) || "unknown"}" }
-        missed = subs.keys.reject { |product| IN_REVIEW.include?(states.dig(product, :state)) }
+        states = subs.to_h { |product, p| [product, latest_version(api, p[:kind], p[:id], product)[:state]] }
+        states.each { |product, st| out.puts "#{product}: #{st || "unknown"}" }
+        missed = states.reject { |_, st| IN_REVIEW.include?(st) }.keys
         raise Failure, "#{label} was submitted, but #{missed.join(", ")} #{missed.size == 1 ? "isn't" : "aren't"} in review (#{IN_REVIEW.join(" or ")}): look at them in App Store Connect" unless missed.empty?
       end
     end
@@ -235,45 +244,131 @@ module AscRelease
     out.puts "#{label}: #{version_only ? "version texts" : "listing"} written for #{fields.size} locale(s), read back; nothing submitted"
   end
 
-  # The app's subscriptions by product id: {product => {id:, state:}}.
+  # A review submission item's relationship and type for a product's version, by kind (Apple's ReviewSubmissionItemCreateRequest).
+  VERSION_ITEM = { subscription: ["subscriptionVersion", "subscriptionVersions"],
+                   in_app_purchase: ["inAppPurchaseVersion", "inAppPurchaseVersions"] }.freeze
+  # A version that holds a product's metadata and has never been to review: the state a new product is ready in.
+  READY_VERSION = "PREPARE_FOR_SUBMISSION"
+  # Also taken for a named product: its version already in the open submission, from a run that stopped before the submit
+  # (the open submission may then hold nothing but this app version and the named products' versions).
+  ADDED_VERSION = "READY_FOR_REVIEW"
+
+  # What an open submission's item can point at that a run takes as its own.
+  ITEM_TARGETS = %w[appStoreVersion inAppPurchaseVersion subscriptionVersion].freeze
+
+  # The id an open submission's item points at: an app version or a product's version; nil for anything else, or an item
+  # whose target didn't come back, which then counts as another item and stops the run.
+  def item_target(item)
+    rels = item["relationships"] || {}
+    ITEM_TARGETS.each do |r|
+      id = rels.dig(r, "data", "id")
+      return id if id
+    end
+    nil
+  end
+
+  # The app's subscriptions by product id: {product => {id:, group:}}.
   # It fails closed: if App Store Connect says there are more groups, or more subscriptions in a group, than came back, a
   # ready one could be missed, so the run stops instead.
-  def subscription_states(api, app_id)
+  def subscriptions(api, app_id)
     groups = api.("get", "/v1/apps/#{app_id}/subscriptionGroups?include=subscriptions&limit=50&limit[subscriptions]=50", "the subscriptions")[1]
     raise Failure, "more subscription groups than one page: nothing was submitted" if groups.dig("links", "next")
     included = (groups["included"] || []).select { |i| i["type"] == "subscriptions" }
+    group_of = {}
     (groups["data"] || []).each do |g|
       rel = g.dig("relationships", "subscriptions") || {}
       total = rel.dig("meta", "paging", "total")
       listed = (rel["data"] || []).size
       raise Failure, "a subscription group lists more subscriptions than came back: nothing was submitted" if rel.dig("links", "next") || (total && total > listed)
+      (rel["data"] || []).each { |s| group_of[s["id"]] = g["id"] }
     end
-    included.to_h { |i| [i.dig("attributes", "productId"), { id: i["id"], state: i.dig("attributes", "state") }] }
+    included.to_h { |i| [i.dig("attributes", "productId"), { id: i["id"], group: group_of[i["id"]] }] }
   end
 
-  # The products named, each {product => [:subscription or :in_app_purchase, id]}: every one READY_TO_SUBMIT, and no
-  # subscription or in-app purchase READY_TO_SUBMIT left unnamed. Fails closed, writing nothing.
-  def new_products(api, app_id, products)
-    subscriptions = subscription_states(api, app_id)
-    consumables = in_app_purchase_states(api, app_id)
-    states = subscriptions.transform_values { |v| v.merge(kind: :subscription) }
-                          .merge(consumables.transform_values { |v| v.merge(kind: :in_app_purchase) })
-    unknown = products.reject { |p| states.key?(p) }
-    raise Failure, "no subscription or in-app purchase #{unknown.join(", ")}: nothing was submitted" unless unknown.empty?
-    not_ready = products.reject { |p| states[p][:state] == "READY_TO_SUBMIT" }
-    raise Failure, "#{not_ready.map { |p| "#{p} is #{states[p][:state]}" }.join(", ")}, not READY_TO_SUBMIT: nothing was submitted" unless not_ready.empty?
-    unnamed = states.select { |p, v| v[:state] == "READY_TO_SUBMIT" && !products.include?(p) }.keys
-    raise Failure, "#{unnamed.join(", ")} #{unnamed.size == 1 ? "is" : "are"} ready to submit but not named: name it or nothing goes (nothing was submitted)" unless unnamed.empty?
-    products.to_h { |p| [p, [states[p][:kind], states[p][:id]]] }
-  end
-
-  # The app's in-app purchases of every type (the credit packs are consumables) by product id: {product => {id:, state:}}.
-  # It fails closed:
-  # more than one page means some weren't read, and then nothing is submitted.
-  def in_app_purchase_states(api, app_id)
+  # The app's in-app purchases of every type (the credit packs are consumables) by product id: {product => {id:}}. More
+  # than one page means some weren't read, and then nothing is submitted.
+  def in_app_purchases(api, app_id)
     page = api.("get", "/v1/apps/#{app_id}/inAppPurchasesV2?limit=200", "the in-app purchases")[1]
     raise Failure, "more in-app purchases than one page: nothing was submitted" if page.dig("links", "next")
-    (page["data"] || []).to_h { |i| [i.dig("attributes", "productId"), { id: i["id"], state: i.dig("attributes", "state") }] }
+    (page["data"] || []).to_h { |i| [i.dig("attributes", "productId"), { id: i["id"] }] }
+  end
+
+  # A product's latest version: {id:, state:}, the one with the highest version number. A product with no version, more
+  # versions than one page, or a version number that doesn't read stops the run: it's never taken as ready.
+  def latest_version(api, kind, id, product)
+    path = kind == :subscription ? "/v1/subscriptions/#{id}/versions?limit=200" : "/v2/inAppPurchases/#{id}/versions?limit=200"
+    page = api.("get", path, "#{product}'s versions")[1]
+    raise Failure, "#{product} has more versions than one page: nothing was submitted" if page.dig("links", "next")
+    versions = page["data"] || []
+    raise Failure, "#{product} has no version: nothing was submitted" if versions.empty?
+    numbered = versions.map do |ver|
+      n = ver.dig("attributes", "version").to_s
+      raise Failure, "#{product} has a version that doesn't read as a number: nothing was submitted" unless n.match?(/\A\d{1,6}\z/)
+      [n.to_i, ver]
+    end
+    top = numbered.max_by(&:first)[1]
+    { id: top["id"], state: top.dig("attributes", "state") }
+  end
+
+  # What a named product needs before it goes to review, read field by field; the names of what's missing, or none. Any
+  # read that fails, or answers something unexpected, counts as missing.
+  def missing_fields(api, kind, id, version_id, group, product)
+    missing = []
+    locs_path = kind == :subscription ? "/v1/subscriptionVersions/#{version_id}/localizations?limit=200" : "/v1/inAppPurchaseVersions/#{version_id}/localizations?limit=200"
+    locs = api.("get", locs_path, "#{product}'s localizations")[1]
+    rows = locs["data"] || []
+    blank = ->(v) { v.to_s.strip.empty? }
+    if locs.dig("links", "next") || rows.empty? || rows.any? { |l| blank.(l.dig("attributes", "name")) || blank.(l.dig("attributes", "description")) }
+      missing << "a localization with a name and a description"
+    end
+    shot_path = kind == :subscription ? "/v1/subscriptions/#{id}/appStoreReviewScreenshot" : "/v2/inAppPurchases/#{id}/appStoreReviewScreenshot"
+    shot = api.("get", shot_path, "#{product}'s review screenshot", nil, [404])[1]["data"]
+    missing << "a review screenshot that's COMPLETE" unless shot.is_a?(Hash) && shot.dig("attributes", "assetDeliveryState", "state") == "COMPLETE"
+    if kind == :subscription
+      prices = api.("get", "/v1/subscriptions/#{id}/prices?limit=1", "#{product}'s prices")[1]["data"] || []
+      missing << "a price" if prices.empty?
+      avail = api.("get", "/v1/subscriptions/#{id}/subscriptionAvailability?include=availableTerritories&limit[availableTerritories]=1", "#{product}'s availability", nil, [404])[1]
+      missing << "its availability in a territory" unless territories?(avail)
+      if group
+        names = api.("get", "/v1/subscriptionGroups/#{group}/subscriptionGroupLocalizations?limit=200", "#{product}'s group localizations")[1]["data"] || []
+        missing << "a localization of its subscription group" if names.empty?
+      else
+        missing << "its subscription group"
+      end
+    else
+      # A schedule counts only when it holds a price: one it sets by hand or one Apple works out from it.
+      schedule = api.("get", "/v2/inAppPurchases/#{id}/iapPriceSchedule?include=manualPrices,automaticPrices&limit[manualPrices]=1&limit[automaticPrices]=1",
+                      "#{product}'s price schedule", nil, [404])[1]
+      priced = schedule["data"].is_a?(Hash) && (schedule["included"] || []).any? { |i| i["type"] == "inAppPurchasePrices" }
+      missing << "a price schedule with a price" unless priced
+      avail = api.("get", "/v2/inAppPurchases/#{id}/inAppPurchaseAvailability?include=availableTerritories&limit[availableTerritories]=1", "#{product}'s availability", nil, [404])[1]
+      missing << "its availability in a territory" unless territories?(avail)
+    end
+    missing
+  end
+
+  # Whether an availability read names at least one territory: its object came back and it includes one.
+  def territories?(answer)
+    answer["data"].is_a?(Hash) && (answer["included"] || []).any? { |i| i["type"] == "territories" }
+  end
+
+  # The products named, each {product => {kind:, id:, version:}}. A product is ready when its latest version is
+  # PREPARE_FOR_SUBMISSION and nothing it needs is missing (the product's own state field is Apple's older one and neither
+  # passes nor fails it). Every named product must be ready, and no other product's latest version may be
+  # PREPARE_FOR_SUBMISSION unnamed. Fails closed, writing nothing.
+  def new_products(api, app_id, products)
+    known = subscriptions(api, app_id).transform_values { |v| v.merge(kind: :subscription) }
+                                      .merge(in_app_purchases(api, app_id).transform_values { |v| v.merge(kind: :in_app_purchase) })
+    unknown = products.reject { |p| known.key?(p) }
+    raise Failure, "no subscription or in-app purchase #{unknown.join(", ")}: nothing was submitted" unless unknown.empty?
+    latest = known.to_h { |p, v| [p, latest_version(api, v[:kind], v[:id], p)] }
+    not_ready = products.reject { |p| [READY_VERSION, ADDED_VERSION].include?(latest[p][:state]) }
+    raise Failure, "#{not_ready.map { |p| "#{p}'s latest version is #{latest[p][:state]}" }.join(", ")}, not #{READY_VERSION}: nothing was submitted" unless not_ready.empty?
+    unnamed = latest.select { |p, v| [READY_VERSION, ADDED_VERSION].include?(v[:state]) && !products.include?(p) }.keys
+    raise Failure, "#{unnamed.join(", ")} #{unnamed.size == 1 ? "has" : "have"} a version ready to submit but #{unnamed.size == 1 ? "isn't" : "aren't"} named: name it or nothing goes (nothing was submitted)" unless unnamed.empty?
+    gaps = products.to_h { |p| [p, missing_fields(api, known[p][:kind], known[p][:id], latest[p][:id], known[p][:group], p)] }.reject { |_, m| m.empty? }
+    raise Failure, "#{gaps.map { |p, m| "#{p} lacks #{m.join(", ")}" }.join("; ")}: nothing was submitted" unless gaps.empty?
+    products.to_h { |p| [p, { kind: known[p][:kind], id: known[p][:id], version: latest[p][:id] }] }
   end
 
   # Makes or takes the version, attaches the build, sets What's New, and reads all three back. Prints no id.
