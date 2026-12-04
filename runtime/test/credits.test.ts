@@ -219,6 +219,21 @@ describe("GET /v1/usage/credits", () => {
     expect(JSON.stringify(r.body)).not.toContain("Payroll");
   });
 
+  it("offers the export, in words, only to whoever manages billing, who the export route answers", async () => {
+    const r = await get(world(kiff({ me: BILLING })), "/v1/usage/credits");
+    expect(r.status).toBe(200);
+    expect(r.body.export).toEqual({ label: "Export", periods: [{ period: "current", label: "This period" }, { period: "previous", label: "Last period" }] });
+    // Each period it offers is one the route answers.
+    for (const p of r.body.export.periods as Array<{ period: string }>) {
+      expect((await handle(event("/v1/usage/credits.csv", `period=${p.period}`), world(kiff({ me: BILLING })))).statusCode).toBe(200);
+    }
+    // Anyone else: no export, and the route refuses them.
+    const other = await get(world(kiff()), "/v1/usage/credits");
+    expect(other.status).toBe(200);
+    expect(other.body).not.toHaveProperty("export");
+    expect((await handle(event("/v1/usage/credits.csv"), world(kiff()))).statusCode).toBe(403);
+  });
+
   it("asks KIFF for the period before with ?period=previous", async () => {
     const asked: string[] = [];
     await get(world(kiff({ asked })), "/v1/usage/credits", "period=previous");

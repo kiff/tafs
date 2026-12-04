@@ -376,8 +376,10 @@ Company of the spend limit.
   (`reasons: [pct, why, kind]`, why being `""` at 80%):
   - on Solo, "Add a pack" (category `credits_pack`, `action_open: "packs"`);
   - on Company, "Raise the limit" (category `credits_limit`, `action_open: "limit"`).
-- **What the phone does:** it registers each category with its action, in its own words. Android
-  reads `action_open` from the data message.
+- **What the phone does:** iPhone registers each category with its action, in its own words.
+  Android reads `action_open` from the data message, and draws the button with `action_label`, the
+  action's words in the person's language (`push_action_pack`, `push_action_limit`). No label, no
+  button.
 - **It only opens the screen:** nothing is bought or raised from the alert, and it carries no amount
   or price. That happens on the screen, as above.
 - **A kind KIFF doesn't send, or one tafs doesn't know,** offers the tap only.
@@ -393,6 +395,9 @@ manages billing:
 - **Nothing more:** no run's content, inputs or customers, and nobody who started a run. KIFF keeps members' emails, not
   names, so there's no member column.
 - **Periods:** this one or the one before, as on the screen.
+- **Who sees it:** `GET /v1/usage/credits` carries `export: {label, periods: [{period: "current" | "previous", label}]}`
+  only for someone the export answers (`billing.manage`), in their language. The apps draw a row per period from it,
+  so nobody else sees a button the route would refuse.
 - **Safe to open:** a name that a spreadsheet would read as a formula is written as text.
 
 **Raising the spend limit** (Company): KIFF's `PUT /v1/me/usage/limit` with

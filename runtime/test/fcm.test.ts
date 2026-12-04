@@ -53,9 +53,10 @@ describe("the message an Android phone gets", () => {
 
   it("carries what a credits warning offers beside the tap, so Android adds its one action, and nothing for any other alert", () => {
     const credits: Notification = { kind: "alert", payload: { aps: { alert: { title: "Credits", body: "80%" }, "thread-id": "credits", category: "credits_pack", ...apsFor("quiet") },
-      open: "usage", action_open: "packs" }, collapseID: "credits-80-2026-11-01T00:00:00Z" };
-    expect(fcmMessage(credits, NOW).data).toMatchObject({ open: "usage", action_open: "packs" });
+      open: "usage", action_open: "packs", action_label: "Add a pack" }, collapseID: "credits-80-2026-11-01T00:00:00Z" };
+    expect(fcmMessage(credits, NOW).data).toMatchObject({ open: "usage", action_open: "packs", action_label: "Add a pack" });
     expect(fcmMessage(hold, NOW).data).not.toHaveProperty("action_open");
+    expect(fcmMessage(hold, NOW).data).not.toHaveProperty("action_label");
   });
 
   it("carries the taf a door's alert opens, so Android opens the taf", () => {

@@ -256,6 +256,18 @@ export interface CreditsView {
   coach: { credits: number; runs: number; words: string } | null;
   not_counted: { runs: number; words: string; lines: Array<{ why: string; runs: number; words: string }> };
   note: string;
+  /**
+   * Plan & usage's export (GET /v1/usage/credits.csv), only for someone it would answer (`billing.manage`): its
+   * heading, and a row per period it exports, in the person's language. Absent for anyone else, so no app draws a
+   * button that would be refused.
+   */
+  export?: { label: string; periods: Array<{ period: "current" | "previous"; label: string }> };
+}
+
+/** The export block of Plan & usage (CreditsView.export), in lang's words. */
+export function creditsExportOffer(lang: Lang = "en"): NonNullable<CreditsView["export"]> {
+  const w = wordsIn(lang);
+  return { label: w.cr_export, periods: [{ period: "current", label: w.cr_export_current }, { period: "previous", label: w.cr_export_previous }] };
 }
 
 /**

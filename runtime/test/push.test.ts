@@ -512,13 +512,14 @@ describe("KIFF's alerts", () => {
     const solo = await sent(["80", "", "solo"], "evt_s80");
     expect(solo).toMatchObject({ aps: { category: "credits_pack", alert: { body: "Your tafs have used 80% of what this period has. Open Plan & usage to see more." } },
       open: "usage", action_open: "packs" });
-    expect(await sent(["100", "credits_used_up", "solo"], "evt_s100")).toMatchObject({ aps: { category: "credits_pack" }, open: "usage", action_open: "packs" });
-    expect(await sent(["100", "limit_reached", "company"], "evt_c100")).toMatchObject({ aps: { category: "credits_limit" }, open: "usage", action_open: "limit" });
+    expect(await sent(["100", "credits_used_up", "solo"], "evt_s100")).toMatchObject({ aps: { category: "credits_pack" }, open: "usage", action_open: "packs", action_label: "Add a pack" });
+    expect(await sent(["100", "limit_reached", "company"], "evt_c100")).toMatchObject({ aps: { category: "credits_limit" }, open: "usage", action_open: "limit", action_label: "Raise the limit" });
     // No kind (a KIFF from before), or one tafs doesn't know: only the tap, which opens Plan & usage.
     for (const [reasons, event] of [[["80"], "evt_n80"], [["80", "", "team"], "evt_t80"], [["80", "", "__proto__"], "evt_p80"], [["80", "", "toString"], "evt_ts80"]] as const) {
       const p = await sent([...reasons], event);
       expect(p.aps, event).not.toHaveProperty("category");
       expect(p, event).not.toHaveProperty("action_open");
+      expect(p, event).not.toHaveProperty("action_label");
       expect(p.open).toBe("usage");
     }
     // Only the screen opens: no amount, price or link is in the alert.

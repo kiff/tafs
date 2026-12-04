@@ -529,9 +529,9 @@ function requestNotification(requestID: string, kind?: unknown, lang: Lang = "en
  * usage's packs, or its spend limit). Only the screen opens: nothing is bought or raised from the
  * alert. A kind KIFF doesn't name, or one tafs doesn't know, offers nothing beyond the tap.
  */
-export const CREDITS_ACTIONS: Readonly<Record<string, { category: string; open: string }>> = {
-  solo: { category: "credits_pack", open: "packs" },
-  company: { category: "credits_limit", open: "limit" },
+export const CREDITS_ACTIONS: Readonly<Record<string, { category: string; open: string; label: "push_action_pack" | "push_action_limit" }>> = {
+  solo: { category: "credits_pack", open: "packs", label: "push_action_pack" },
+  company: { category: "credits_limit", open: "limit", label: "push_action_limit" },
 };
 
 /**
@@ -556,7 +556,8 @@ function creditsNotification(pct: string | undefined, why: string | undefined, k
         ...(offer ? { category: offer.category } : {}),
       },
       open: "usage",
-      ...(offer ? { action_open: offer.open } : {}),
+      // Android draws the action's button with these words, in the person's language; iOS has its category's own.
+      ...(offer ? { action_open: offer.open, action_label: w[offer.label] } : {}),
     },
     collapseID: `credits-${pct}-${period}`.slice(0, 64),
   };
