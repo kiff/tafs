@@ -261,7 +261,9 @@ def page(kind, W, H, look, body, lang):
 
 # Shot 5's sticker once the Chrome fix is published.
 AFTER_CHROME = {"en": "it never sees your passwords", "fr": "ne voit jamais vos mots de passe",
-                "de": "sieht nie deine Passw\u00f6rter"}
+                "de": "sieht nie deine Passw\u00f6rter", "es": "nunca ve tus contrase\u00f1as",
+                "it": "non vede mai le tue password", "nl": "ziet nooit je wachtwoorden",
+                "pl": "nigdy nie widzi Twoich hase\u0142", "pt": "nunca v\u00ea as suas palavras-passe"}
 LOCALES = {"en": "en-US", "fr": "fr-FR", "de": "de-DE", "es": "es-ES", "it": "it-IT", "nl": "nl-NL", "pl": "pl-PL",
            "pt": "pt-PT"}
 APP_STORE = ("en", "fr", "de")
