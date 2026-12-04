@@ -370,6 +370,9 @@ test("a long page of password words stays one pass", () => {
     "mot de passe temporaire est ".repeat(n / 28),
     "パスワードは".repeat(n / 6) + "Xy7kq2Lm",
     "password " + "Xy7kq2Lm.".repeat(n / 9),
+    // Labelled values, then credential addresses: each address looks for a label it runs out of.
+    "password=abcd1234 ".repeat(18_500) + "https://x.test/a?token=AbC123def456 ".repeat(18_500),
+    "api_key: hunter2!https://x.test/a?token=AbC123def456 ".repeat(19_000),
   ];
   for (const page of pages) {
     const t0 = performance.now();

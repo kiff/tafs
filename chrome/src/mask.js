@@ -897,6 +897,7 @@
     for (const m of s.matchAll(PEM)) add(m.index, m.index + m[0].length, MASK);
     // Labelled values, read once; an address after the label isn't the secret.
     const labels = labelled(s).filter((l) => !addressValue(l.value));
+    let li = 0; // labels and addresses both come in text order, so one pointer finds the label an address runs out of
     for (const m of s.matchAll(ADDRESS)) {
       let raw = m[0].replace(/[.,;:!?)\]}]+$/, "");
       const end = m.index + raw.length;
@@ -911,7 +912,8 @@
       if (w === null) continue;
       // A labelled value that runs into this address (api_key: hunter2!https://…?token=…) goes whole, through the
       // address's end: the address's own masking would leave the value before it showing.
-      const into = labels.find((l) => l.valueFrom < m.index && m.index < l.to);
+      while (li < labels.length && labels[li].to <= m.index) li++;
+      const into = li < labels.length && labels[li].valueFrom < m.index ? labels[li] : null;
       if (into) add(into.valueFrom, Math.max(into.to, end), MASK);
       else add(m.index, end, w);
     }

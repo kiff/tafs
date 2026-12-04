@@ -277,6 +277,7 @@ function maskSecrets(s: string, label: string, mask: string): string {
   const labels = [...v.matchAll(LABELLED)]
     .map((m) => ({ value: m[2], from: m.index + m[0].length - m[2].length, to: m.index + m[0].length }))
     .filter((l) => !/^https?:\/\//i.test(l.value));
+  let li = 0; // both in text order: one pointer finds the label an address runs out of
   for (const m of v.matchAll(URL_IN_TEXT)) {
     let u = m[0].replace(/[.,;:!?)\]}]+$/, "");
     const end = m.index + u.length;
@@ -289,7 +290,8 @@ function maskSecrets(s: string, label: string, mask: string): string {
     }
     const w = credentialAddress(u, mask) ?? (cut ? u : null);
     if (w !== null) {
-      const into = labels.find((l) => l.from < m.index && m.index < l.to);
+      while (li < labels.length && labels[li].to <= m.index) li++;
+      const into = li < labels.length && labels[li].from < m.index ? labels[li] : null;
       if (into) add(into.from, Math.max(into.to, end), mask);
       else add(m.index, end, w);
       continue;
