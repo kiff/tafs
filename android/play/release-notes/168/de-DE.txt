@@ -1,0 +1,7 @@
+Was tafs macht:
+• Coach baut einen taf, einen KI-Agenten, für eine Aufgabe, die du beschreibst.
+• Jeder taf arbeitet mit einer Card, die du unterschreibst. Alles Große wartet auf dein Ja, mit deinem Fingerabdruck oder Gesicht.
+• Anhalten stoppt einen taf oder alle.
+Neu:
+• Ein Kauf für ein anderes tafs-Konto bleibt diesem Konto erhalten, und die App sagt es dir.
+• Wear OS: Die tafs-App auf der Uhr lässt mehr Schreibweisen von Beträgen weg, etwa 10k € oder 1,2 Millionen Euro.
