@@ -174,18 +174,19 @@ test("the label and user-info scanners agree with the vector's regexes", () => {
   // The vector's reference (runtime/test/text-secret-mask.test.ts) reads both rules as these regexes; the scanners do the
   // same in one pass. Each random line is short, so the regexes stay quick here.
   const words = "password|passwd|pwd|passcode|pin|secret[_ -]?access[_ -]?key|secret|client[_ -]?secret|secret[_ -]?key|private[_ -]?key|api[_ -]?key|access[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth[_ -]?token|token|cookie|session[_ -]?id";
-  const anyCase = (w) => w.replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}]`);
+  // As planque's (?i) folds: s is also ſ (U+017F) and k the Kelvin sign (U+212A), in the words and the env-style parts.
+  const anyCase = (w) => w.replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}${c === "s" ? "\u017f" : c === "k" ? "\u212a" : ""}]`);
   const camelOf = (ws) => ws.map((w) => w[0].toUpperCase() + anyCase(w.slice(1))).join("|");
   const camel = camelOf(words.split("|").filter((w) => w !== "pin" && w !== "pwd"));
   const short = camelOf(["pin", "pwd"]);
   const LABELLED = new RegExp(
-    `(^|[^A-Za-z0-9_])(?:(?:[A-Za-z0-9]*_)*(?:${anyCase(words)}|[A-Za-z0-9]+(?:${camel})|[A-Za-z0-9]*[a-z][A-Z0-9]*(?:${short}))|(?:[A-Za-z0-9]*_)+${anyCase("pass")})` +
+    `(^|[^A-Za-z0-9_\u017f\u212a])(?:(?:[A-Za-z0-9\u017f\u212a]*_)*(?:${anyCase(words)}|[A-Za-z0-9]+(?:${camel})|[A-Za-z0-9]*[a-z][A-Z0-9]*(?:${short}))|(?:[A-Za-z0-9\u017f\u212a]*_)+${anyCase("pass")})` +
       `\\s*[:=]\\s*("[^"\\n]{4,}"[^\\s"',;<>]*|'[^'\\n]{4,}'[^\\s"',;<>]*|[^\\s"',;<>]{4,})`,
     "g",
   );
   const SCHEME_USER_INFO = /\b[a-z][a-z0-9+.-]*:\/\/([^\s/?#@"'<>:]*:[^\s"'<>]*)@/gi;
   const alphabets = [
-    ["pass", "PASS", "Pass", "pin", "Pin", "PIN", "password", "Password", "token", "Token", "access_", "Access", "secret", "Secret", "_key", "Key", "Pwd", "PWD", "ID", "_", "__", "a", "B", "9", "abcd", "xyz9", "dB", "=", ":", " ", '"', "'", "/", "://", "@", ".", "-", "\n", ";", "http", "é"],
+    ["pass", "PASS", "Pass", "pin", "Pin", "PIN", "password", "Password", "token", "Token", "access_", "Access", "secret", "Secret", "_key", "Key", "Pwd", "PWD", "ID", "_", "__", "a", "B", "9", "abcd", "xyz9", "dB", "=", ":", " ", '"', "'", "/", "://", "@", ".", "-", "\n", ";", "http", "é", "\u017f", "\u212a", "Pa\u017fs", "\u017fecret", "_\u212aey", "\u017fPin"],
     ["a", "B", "9", "://", "@", ":", "/", "?", "#", " ", '"', "<", "s+", "x.", "-", "1", "_", "\n", "pass", "=", "é"],
   ];
   let seed = 12345;
