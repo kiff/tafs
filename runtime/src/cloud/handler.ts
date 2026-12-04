@@ -906,9 +906,9 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     if (method === "PUT") {
       const body = parseBody(event);
       if (typeof body.version !== "number" || !Number.isInteger(body.version) || body.version < 0) throw new HTTPError(400, "send {profile, version}: the version it was changed from");
-      // A company's profile is held to a company's rules, so a kind that can't be read keeps nothing rather than keep
-      // it under a person's.
-      if (me.accountKind !== "company" && me.accountKind !== "personal") throw new HTTPError(503, UNREAD_KIND);
+      // A company's profile is held to a company's rules, so a kind that isn't known keeps nothing rather than keep it
+      // under a person's.
+      refuseUnknownKind(me);
       const tafs = new Set(buyingTafs(await deps.tafs.list(me.tenantID)).map((t) => t.id));
       let profile;
       try {
@@ -6956,8 +6956,24 @@ function cardsReadOnce(event: HTTPEvent, deps: Deps): CardsRead {
   return () => (read ??= readKIFF(bearer(event), deps.fetch, deps.kiffBase).then((r) => r.mandates));
 }
 
-/** Whose the account is (a company's or a person's) wasn't in KIFF's answer, so the buying rules that hang on it can't be applied. */
+/** KIFF named a kind tafs cloud doesn't know, so the buying rules that hang on it can't be applied. */
 const UNREAD_KIND = "the account's kind couldn't be read, so where the shop's documents go can't be checked; try again";
+
+/** The account's owner hasn't chosen whose it is yet: only app.kiff.dev sets it, so trying again never helps. */
+const UNSET_KIND = "the account hasn't said yet whether it's a company's or yours, so where the shop's documents go can't be checked: " +
+  "choose that on app.kiff.dev, then set where the shop's documents go";
+
+/**
+ * Whose the account is decides the buying rules (a company's documents never go to Files alone), so a kind that isn't
+ * known refuses, never passes under a person's: 409 `account_kind_unset` while the owner hasn't chosen it, which only
+ * app.kiff.dev changes, and 503 for a kind KIFF named that tafs cloud doesn't know. A `/v1/me` that failed never gets
+ * here (`person`). `prefix` leads the words, as each refusal at its place does.
+ */
+function refuseUnknownKind(me: KIFFIdentity, prefix = ""): void {
+  if (me.accountKind === "company" || me.accountKind === "personal") return;
+  if (me.accountKindUnset) throw new HTTPError(409, prefix + UNSET_KIND, { code: "account_kind_unset" });
+  throw new HTTPError(503, prefix + UNREAD_KIND);
+}
 
 /**
  * A buying taf's version goes live only if the buying profile's documents place is one it may file to (buying.ts,
@@ -6976,9 +6992,9 @@ async function refuseUnsignedDocumentsPlace(places: VendorPlace[], me: KIFFIdent
   const pays = own.flatMap((m) => (m.grants ?? []).map((g) => g.action)).filter((a) => isCheckoutPay({ tool: a }));
   if (!pays.length) return;
   const actions = [...own.filter((m) => m.active).flatMap((m) => (m.grants ?? []).map((g) => g.action)), ...pays];
-  // Whose the account is decides the rules (a company's documents never go to Files alone), so a kind that can't be
-  // read refuses a buying taf, as any other input that can't be read does, never lets it through under a person's.
-  if (me.accountKind !== "company" && me.accountKind !== "personal") throw new HTTPError(503, UNREAD_KIND);
+  // Whose the account is decides the rules (a company's documents never go to Files alone), so a kind that isn't known
+  // refuses a buying taf, never lets it through under a person's.
+  refuseUnknownKind(me, "version isn't installed: ");
   // A buying taf is never let through unchecked: with no store to read the profile from, it's refused as a store that
   // can't be read is.
   const store = deps.coach;

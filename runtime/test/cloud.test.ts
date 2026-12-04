@@ -292,7 +292,7 @@ function depsOf(w: World): Deps {
     apns: { send: async (d, n) => { w.pushed.push({ token: d.token, n }); return "sent" as const; } },
     forward: async () => undefined,
     sleep: async () => undefined,
-    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_device: { ...ME, device_session: true }, ana_view: { ...ME, device_session: true, approval_mode: "view", device_id: "dev_ipad", device_platform: "ios" }, ana_nomode: { ...ME, approval_mode: undefined }, ana_passkey: { ...ME, device_session: true, approval_mode: "passkey" }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
+    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_device: { ...ME, device_session: true }, ana_view: { ...ME, device_session: true, approval_mode: "view", device_id: "dev_ipad", device_platform: "ios" }, ana_nomode: { ...ME, approval_mode: undefined }, ana_passkey: { ...ME, device_session: true, approval_mode: "passkey" }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, ana_odd: { ...ME, account_kind: "partnership" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
       () => [...[...w.tafs.held.values()].map((t) => t.kiffAgent), ...w.account.mandates.map((m) => m.subject), ...w.account.held.map((h) => h.subject)]),
     newID: () => w.newIDs.shift() ?? "taf-ffffffffffffffffffff",
     events: {
@@ -5387,17 +5387,24 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const version = put.body.version as number;
     w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }] } as Mandate];
     const before = JSON.stringify([w.tafs.held.get(`t_acme#${RAE}`), w.agents.schedules.get(`t_acme|${RAE}`)]);
-    // No profile kept: refused as an input that can't be read is, never let through under a person's rules.
+    // No profile kept: refused, never let through under a person's rules. The owner hasn't chosen the kind, which only
+    // app.kiff.dev does, so it's a 409 saying so, not a 503 that trying again never fixes.
     const none = await go("POST", `/v1/tafs/${RAE}/versions/${version}/live`, "ana");
-    expect(none.status).toBe(503);
-    expect(none.body.error).toContain("the account's kind couldn't be read");
+    expect(none.status).toBe(409);
+    expect(none.body.code).toBe("account_kind_unset");
+    expect(none.body.error).toContain("choose that on app.kiff.dev");
     // A Files-only profile, a person's kind of profile: the same.
     await coach.putAt(buyingKey("t_acme"), { profile: { buyer: { name: "Ana Lind", email: "orders@example.com" },
       deliver_to: [{ line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" }],
       documents_to: { kind: "files" } }, version: 1 }, new Date(w.now.getTime() + 864e5), 0);
     const files = await go("POST", `/v1/tafs/${RAE}/versions/${version}/live`, "ana");
-    expect(files.status).toBe(503);
-    expect(files.body.error).toContain("the account's kind couldn't be read");
+    expect(files.status).toBe(409);
+    expect(files.body.code).toBe("account_kind_unset");
+    // A kind KIFF names that tafs cloud doesn't know: refused as unreadable (503), no code.
+    const odd = await go("POST", `/v1/tafs/${RAE}/versions/${version}/live`, "ana_odd");
+    expect(odd.status).toBe(503);
+    expect(odd.body.code).toBeUndefined();
+    expect(odd.body.error).toContain("the account's kind couldn't be read");
     // Nothing switched.
     expect(JSON.stringify([w.tafs.held.get(`t_acme#${RAE}`), w.agents.schedules.get(`t_acme|${RAE}`)])).toBe(before);
     // A taf that doesn't buy never reads the kind: it goes live as before.

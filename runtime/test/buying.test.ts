@@ -178,14 +178,32 @@ describe("GET and PUT /v1/me/buying", () => {
 
   it("keeps nothing when KIFF doesn't say whose the account is, rather than keep it under a person's rules", async () => {
     const personal = V.profiles.find((p) => p.ok && !p.company && (p.body as { documents_to: { kind: string } }).documents_to.kind === "files")!.body;
-    // No kind in KIFF's answer, and a kind tafs doesn't know yet: a company's could pass as a person's Files-only profile.
-    for (const kind of [null, "partnership"]) {
+    // No kind in KIFF's answer: the owner hasn't chosen it, which only app.kiff.dev does, so trying again never helps.
+    // A company's could pass as a person's Files-only profile, so it's refused with what to do (409).
+    for (const kind of [null, ""]) {
       const { call } = world(BILLING, kind);
       const r = await call("PUT", { profile: personal, version: 0 });
-      expect(r.status, String(kind)).toBe(503);
-      expect(r.body.error).toContain("the account's kind couldn't be read");
+      expect(r.status, String(kind)).toBe(409);
+      expect(r.body.code).toBe("account_kind_unset");
+      expect(r.body.error).toContain("choose that on app.kiff.dev");
       expect((await call("GET")).body.buying).toEqual({ version: 0 });
     }
+    // A kind tafs doesn't know yet: refused as unreadable (503), and nothing kept either.
+    const { call } = world(BILLING, "partnership");
+    const r = await call("PUT", { profile: personal, version: 0 });
+    expect(r.status).toBe(503);
+    expect(r.body.code).toBeUndefined();
+    expect(r.body.error).toContain("the account's kind couldn't be read");
+    expect((await call("GET")).body.buying).toEqual({ version: 0 });
+  });
+
+  it("answers 503, not account_kind_unset, when KIFF's /v1/me itself fails", async () => {
+    const { deps } = world(BILLING, null);
+    const down = { ...deps, fetch: (async () => new Response("{}", { status: 503 })) as typeof fetch };
+    const r = await handle({ rawPath: "/v1/me/buying", requestContext: { http: { method: "PUT" } }, headers: { authorization: "Bearer ana" },
+      body: JSON.stringify({ profile: COMPANY_PROFILE, version: 0 }) }, down);
+    expect(r.statusCode).toBeGreaterThanOrEqual(502);
+    expect(JSON.parse(r.body).code).not.toBe("account_kind_unset");
   });
 });
 
