@@ -566,6 +566,10 @@ test("a password field is one by the shared rule, every vector row, a show-passw
   const { passwordField } = globalThis.TafsMask;
   assert.ok(V.fields.length > 0);
   for (const c of V.fields) assert.equal(passwordField(c.attrs), c.expect.kind === "password", c.name);
+  // The lists themselves are the vector's, entry for entry: a phrase or a word added to one and not the other fails here.
+  const L = globalThis.TafsMask.PASSWORD_LISTS;
+  for (const k of ["password_autocomplete", "password_names"]) assert.equal(L[k], V.kinds[k], k);
+  for (const k of ["password_words", "password_phrases"]) assert.deepEqual([...L[k]], V.kinds[k], k);
   // The words themselves, as the vector splits them.
   for (const w of V.words) assert.equal(globalThis.TafsMask.wordsOf(w.name), w.words, w.name);
 });

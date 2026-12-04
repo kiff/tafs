@@ -115,14 +115,31 @@
   // remembered, from the moment this script is first injected (each password field then, and each `type` change after,
   // with its old value), for as long as the page lives. Its words decide the rest (TafsMask.passwordField).
   const SEEN_PASSWORD = new WeakSet();
+  // The document and every open shadow root are watched: each one's password fields at once, then every `type` change and
+  // every element added (a new open shadow root is watched in its turn). A closed shadow root can't be reached from here.
+  const watchedRoots = new WeakSet();
+  let passwordWatch = null;
+  function watchPasswords(scope) {
+    if (!scope || watchedRoots.has(scope)) return;
+    watchedRoots.add(scope);
+    for (const el of scope.querySelectorAll("input[type=password i]")) SEEN_PASSWORD.add(el);
+    passwordWatch.observe(scope, { subtree: true, childList: true, attributes: true, attributeFilter: ["type"], attributeOldValue: true });
+    for (const el of scope.querySelectorAll("*")) if (el.shadowRoot) watchPasswords(el.shadowRoot);
+  }
   if (!root.__tafsPasswordWatch && typeof MutationObserver === "function" && typeof document !== "undefined") {
     root.__tafsPasswordWatch = true;
-    for (const el of document.querySelectorAll("input[type=password i]")) SEEN_PASSWORD.add(el);
-    new MutationObserver((records) => {
+    passwordWatch = new MutationObserver((records) => {
       for (const r of records) {
-        if (r.attributeName === "type" && String(r.oldValue || "").toLowerCase() === "password") SEEN_PASSWORD.add(r.target);
+        if (r.type === "attributes" && r.attributeName === "type" && String(r.oldValue || "").toLowerCase() === "password") SEEN_PASSWORD.add(r.target);
+        for (const n of r.addedNodes || []) {
+          if (n.nodeType !== 1) continue;
+          if (n.matches && n.matches("input[type=password i]")) SEEN_PASSWORD.add(n);
+          if (n.shadowRoot) watchPasswords(n.shadowRoot);
+          if (n.querySelectorAll) for (const el of n.querySelectorAll("*")) if (el.shadowRoot) watchPasswords(el.shadowRoot);
+        }
       }
-    }).observe(document, { subtree: true, attributes: true, attributeFilter: ["type"], attributeOldValue: true });
+    });
+    watchPasswords(document);
   }
   function labelText(el) {
     return el.labels ? Array.from(el.labels).map((l) => l.textContent || "").join(" ") : "";

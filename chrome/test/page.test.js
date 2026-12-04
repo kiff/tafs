@@ -1247,3 +1247,14 @@ test("after a hand-over, what the person typed stays out of the read inside open
   assert.ok(again.includes("SHADOW-TYPED-BY-PERSON") && again.includes("NESTED-TYPED-BY-PERSON"));
 });
 
+
+test("a password field inside an open shadow root, shown as text after the page read it, stays a password", { skip: !playwright }, async () => {
+  const page = await openHTML(`<div id="host"></div><script>
+    const root = document.getElementById("host").attachShadow({ mode: "open" });
+    root.innerHTML = '<label for="sp">Key</label><input id="sp" type="password" value="hunter66">';
+  </script>`);
+  await page.evaluate(() => document.getElementById("host").shadowRoot.getElementById("sp").setAttribute("type", "text"));
+  const read = await page.evaluate(() => TafsPage.read());
+  assert.ok(!JSON.stringify(read).includes("hunter66"), "a password toggled inside a shadow root is never read");
+  await page.close();
+});
