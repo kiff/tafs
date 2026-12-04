@@ -191,6 +191,9 @@ a drive with `ended` is over.
 
 ## Coach never confirms
 
+While a drive is on and not paused, tafs cloud answers no card, by its button or its old form in a
+message: 409 `drive_on`. The person's own touch pauses the drive, and their answer then goes through.
+
 Enforced in the app, with no prompt:
 
 1. **The confirm mark.** Every control that confirms carries it, and a driven touch on
