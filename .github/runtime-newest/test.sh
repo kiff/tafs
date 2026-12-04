@@ -62,7 +62,7 @@ if [ -n "$check" ] && [ -n "$creds" ] && [ -n "$depth" ] && [ "$depth" -lt "$che
 else
   echo "FAIL the deploy job must check out full history, run runtime-newest.sh, then take AWS credentials"; fail=1
 fi
-check_name="Only main's newest runtime commit deploys"
+check_name="- name: Only main's newest runtime commit deploys"
 # Every step after the check carries its gate: a step without it would still run when the check skips the deploy.
 gates=$(awk -v mark="$check_name" '
   function flush(  a) {
