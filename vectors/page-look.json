@@ -79,6 +79,7 @@
     "лозинка",
     "нууц үг",
     "парола",
+    "пароль",
     "գաղտնաբառ",
     "סיסמא",
     "סיסמה",
@@ -97,7 +98,7 @@
     "비밀번호",
     "암호"
   ],
-  "password_phrases_about": "The word for a password in each language the apps ship (the apps' own `chrome.release_password`, lower case), plus the other word sites commonly use for it, written as a field's names read as words: lower case, split at anything but a letter, a mark or a digit (\"mot de passe\", \"palavra passe\"). A field whose label, name, id, aria-label or placeholder holds one of them is a password. Japanese, Chinese, Thai, Khmer and Lao don't put spaces between words, so there a phrase is found anywhere in a word, not only as a whole word.",
+  "password_phrases_about": "The word for a password in each language the apps ship (the apps' own `chrome.release_password`, lower case), plus the other word sites commonly use for it (and Russian's, which many sites in these languages' countries use), written as a field's names read as words: lower case, split at anything but a letter, a mark or a digit (\"mot de passe\", \"palavra passe\"). A field whose label, name, id, aria-label or placeholder holds one of them is a password. Japanese, Chinese, Thai, Khmer and Lao don't put spaces between words, so there a phrase is found anywhere in a word, not only as a whole word.",
   "payment_frames": "stripe|paypal|adyen|braintree|checkout\\.com|klarna|mollie|squareup|worldpay|payment|card|pay\\.google\\.com|apple\\.com/apple-pay",
   "words": [
     {
