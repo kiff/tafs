@@ -952,8 +952,11 @@ What a read sends never carries:
 - a secret by its shape: private keys, JWTs, Stripe, model-provider, GitHub, Slack, AWS, Google and GitLab keys;
 - a labelled secret (`password: …`, `api_key=…`); an address after the label isn't the secret, and stays with its
   credential masked;
-- the value after `Bearer` or `Basic` when it's shaped as a token (a digit, a trailing `=`, or both cases), and any value
-  after an `Authorization:` header, so "Basic subscription" and "Bearer authentication" stay;
+- the value after `Bearer` or `Basic` when it's shaped as a token (a digit, a trailing `=`, or both cases); after
+  `Bearer`, also any value of 16 or more characters, and any value after an `Authorization:` header. So "Basic
+  subscription" and "Bearer authentication" stay;
+- a select's chosen text and its options, read beside its label like a field's value. An act chooses an option by its
+  text as written, its value, or the text a read showed when exactly one option reads that way;
 - what `vectors/text-secret-mask.json` names, read the same as planque's: a private key's PEM block (to its END line, or to
   the end of a cut text), an address with a credential, a known key or token prefix, an IBAN that passes its check (to its
   last four), and a bare key-shaped run (32 or more letters, digits, `_` or `-`, mixing letters and digits, not a UUID)

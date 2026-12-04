@@ -206,6 +206,7 @@
   const LABELLED = /\b(password|passwd|pwd|passcode|pin|secret|client[_ -]?secret|api[_ -]?key|access[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth[_ -]?token|token|cookie|session[_ -]?id)(\s*[:=]\s*)("[^"\n]{4,}"|'[^'\n]{4,}'|[^\s"',;<>]{4,})/gi;
   const BEARER = /\b(Bearer\s+)([A-Za-z0-9._~+/-]{10,}=*)/g;
   const AUTH_HEADER = /authorization\s*:\s*$/i;
+  const BEARER_LONG = 16;
 
   // A one-time code written in the page's text ("Your verification code is 482913", "123456 is your login code", "votre
   // code est 4821", "tu código es 4821", "Ihr Code lautet 4821"): the digits go, the words stay. A code is 4 to 8 digits, or
@@ -443,10 +444,10 @@
     for (const shape of SHAPES) out = out.replace(shape, MASK);
     // An address after a label ("Reset your password: https://…") is not the secret: its credential is masked above.
     out = out.replace(LABELLED, (all, name, sep, value) => (value === MASK || /^https?:\/\//i.test(value) ? all : name + sep + MASK));
-    // A token-shaped value goes ("Bearer authentication" stays), as the vector and planque read it; after an
-    // Authorization header, any value goes ("Authorization: Bearer abcdefghijklmnop").
+    // A token-shaped value goes, as the vector and planque read it, and so does any value of 16 or more characters or
+    // after an Authorization header, as Chrome always masked them. Only a short word stays ("Bearer authentication").
     out = out.replace(BEARER, (all, lead, value, at, whole) =>
-      (tokenShaped(value) || AUTH_HEADER.test(whole.slice(Math.max(0, at - 40), at)) ? lead + MASK : all));
+      (tokenShaped(value) || value.length >= BEARER_LONG || AUTH_HEADER.test(whole.slice(Math.max(0, at - 40), at)) ? lead + MASK : all));
     return maskCodes(out);
   }
 

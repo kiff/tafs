@@ -44,6 +44,8 @@ test("a picture hides what the text masks: each masked case has a span over its 
 test("Chrome keeps masking more than the vector where it already did", () => {
   // A value after an Authorization header, token-shaped or not; a labelled password the vector's shapes don't reach.
   assert.equal(maskText("Authorization: Bearer abcdefghijklmnop"), "Authorization: Bearer [masked]");
+  assert.equal(maskText("use Bearer abcdefghijklmnop for it"), "use Bearer [masked] for it", "16 letters, no header");
+  assert.equal(maskText("Bearer authentication"), "Bearer authentication", "a short word stays");
   assert.equal(maskText("password: hunter2"), "password: [masked]");
   // An address after a label isn't the secret: only its credential is masked.
   assert.equal(maskText("password: https://shop.example/help"), "password: https://shop.example/help");
