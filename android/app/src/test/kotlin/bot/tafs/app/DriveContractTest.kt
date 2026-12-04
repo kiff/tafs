@@ -141,6 +141,14 @@ class DriveContractTest {
       "views/YourStepViews.kt" to "SwipeToDismissBox(swipe, modifier = Modifier.confirms(),",
       "views/NeedsYouView.kt" to ".confirms().tapping(enabled = state.settingAside.isEmpty()) {",
       "views/NeedsYouView.kt" to "onSetAside?.invoke(null) }, modifier = Modifier.confirms())",
+      // Coach's cards: every answer to a confirm (Agree above all, the rules a person agrees to) and the questions' Send.
+      "views/CoachViews.kt" to "OutlineButton(option.label, { onAnswer(\"confirm\", c.id, option.value) }, Modifier.fillMaxWidth().confirms())",
+      "views/CoachViews.kt" to "OutlineButton(option.label, { onAnswer(\"confirm\", c.id, option.value) }, Modifier.fillMaxWidth().confirms().testTag(",
+      "views/CoachViews.kt" to "Modifier.confirms(), enabled = selection.complete(questions))",
+      // A door knock's Pair, its Do it, and Do it's send: each pairs a stranger or starts a run in the person's name.
+      "views/DoorViews.kt" to ".background(Theme.amberText).confirms().tapping(enabled = !busy) { asking = true }",
+      "views/DoorViews.kt" to "CircleShape).confirms().tapping(enabled = !busy) { onAnswer(\"pair\", null) }",
+      "views/DoorViews.kt" to "TextButton({ onSend(say.trim()) }, modifier = Modifier.confirms(),",
     ).filter { (file, marked) -> marked !in File(sources, file).text() }
     assertTrue("Delete account, a pack's row, signing out another device and a connection's fix confirm: $onModifiers", onModifiers.isEmpty())
     // And everything ApprovalGate holds is inside it: the approvals, extra room, "Did this happen?", install, resume.
@@ -149,13 +157,30 @@ class DriveContractTest {
   }
 
   /**
+   * Every control that sends an answer to one of Coach's cards or a door's knock carries the mark, whatever its words: they come
+   * from Coach, a sender or the Words catalogue, so the literal scan below never sees them. Ignoring a knock agrees to nothing.
+   */
+  @Test fun everyAnswerToACardOrAKnockCarriesTheMark() {
+    val answer = Regex("""onAnswer\("(\w+)"""")
+    val unmarked = listOf("views/CoachViews.kt", "views/DoorViews.kt").flatMap { file ->
+      File(sources, file).text().lines().mapIndexedNotNull { i, line ->
+        val kind = answer.find(line)?.groupValues?.get(1) ?: return@mapIndexedNotNull null
+        // Do it's answer goes from its dialog, whose send is pinned by itself above.
+        if (kind == "ignore" || line.trimStart().startsWith("if (asking) DoItDialog(")) null
+        else if ("confirms()" in line) null else "$file:${i + 1} ($kind)"
+      }
+    }
+    assertTrue("These answer a card or a knock, so they carry .confirms() (docs/drive.md): $unmarked", unmarked.isEmpty())
+  }
+
+  /**
    * A control a person touches whose words take something away or grant it (Delete, Remove, Disconnect, Halt, Revoke, Sign out,
-   * Buy, Resume, Approve, Install, Refuse, Pair, Unpair, Forget, Go back) carries the confirm mark, or sits behind ApprovalGate. So a
+   * Buy, Resume, Approve, Install, Refuse, Pair, Unpair, Forget, Go back, Agree) carries the confirm mark, or sits behind ApprovalGate. So a
    * new one can't be forgotten. Words that only name a screen or a title are listed here, each with why.
    */
   @Test
   fun everyControlWhoseWordsConfirmCarriesTheMark() {
-    val label = Regex(""""[^"]*\b(Delete|Remove|Disconnect|Halt|Revoke|Sign out|Buy|Resume|Approve|Install|Refuse|Pair|Unpair|Forget|Go back)\b[^"]*"""")
+    val label = Regex(""""[^"]*\b(Delete|Remove|Disconnect|Halt|Revoke|Sign out|Buy|Resume|Approve|Install|Refuse|Pair|Unpair|Forget|Go back|Agree)\b[^"]*"""")
     val touch = Regex("""TextButton|DropdownMenuItem|OutlineButton|PrimaryButton|\bButton\(|clickable|tapping""")
     val notConfirming = setOf(
       "Modifier.tapping(onClickLabel = \"Open Halt\"", // the halt chip opens the halt screen, whose buttons carry the mark
