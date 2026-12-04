@@ -4601,6 +4601,64 @@ interface Steering {
 }
 
 /**
+ * Whether a send says it was spoken (voice mode: what the person said became text on the device): `spoken: true`. Absent
+ * is typed. Anything but true or false is refused (400), so a client's marker never reads as typed by mistake.
+ */
+function spokenOf(body: Record<string, unknown>): boolean {
+  if (!("spoken" in body) || body.spoken === false) return false;
+  if (body.spoken !== true) throw new HTTPError(400, "spoken is true or false");
+  return true;
+}
+
+/** How many of the taf's active runs a spoken send reads to find what it would answer. */
+export const SPOKEN_RUNS_READ = 100;
+
+/**
+ * Whether a run waits on its person for something that gates an action, so a message into its chat would answer it:
+ * a call KIFF holds (no kind), or a card that isn't plain `questions` (a confirm, an approval, a sign-in, a drive, a
+ * type tafs doesn't know). A run that waits for a vendor's event asks nothing. Answered or expired, nothing waits.
+ */
+export function waitsOnAGate(r: Run, now: Date): boolean {
+  if (r.status !== "PAUSED") return false;
+  return (r.requirements ?? []).some((q) => {
+    if (q.answered) return false;
+    const expires = Date.parse(q.expires);
+    if (!Number.isNaN(expires) && expires <= now.getTime()) return false;
+    if (q.kind === "event") return false;
+    if (q.kind === "card") return ((q.input ?? {}) as { type?: unknown }).type !== "questions";
+    return true;
+  });
+}
+
+/** A spoken answer refused: the person answers it on their phone. Nothing was sent. */
+function needsYourPhone(what: "message" | "card"): HTTPError {
+  console.log(JSON.stringify({ event: "spoken_gate_refused", what }));
+  return new HTTPError(409, "this answers a question that gates an action: answer it on the phone, not by voice. Nothing was sent", { code: "needs_your_phone" });
+}
+
+/**
+ * The voice brief's security decision 3: a question that gates an action (a held call, a spend, a step outside the Card,
+ * anything irreversible) is never answered by voice. A send marked spoken that would answer one is refused here, so no
+ * client can drift: 409 `needs_your_phone`, before anything is sent or kept. It would answer one when a run of the
+ * person's own waits on one in the chat it goes to: the chosen chat, or, for their live chat (which kiff/agents picks),
+ * any of their chats with this taf. A new chat answers nothing. An old-form card answer ("[confirm …] …") that isn't
+ * plain questions is one. Failing closed: runs that can't be read, or more than are read, refuse it.
+ */
+async function refuseSpokenGatingAnswer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: string, deps: Deps): Promise<void> {
+  const body = parseBody(event);
+  if (!spokenOf(body)) return;
+  const old = oldFormCard(text);
+  if (old && old.type !== "questions") throw needsYourPhone("message");
+  if (body.new_chat === true) return;
+  const chosen = str(body.session).trim();
+  const runs = await deps.agents.runs(me.tenantID, taf.id, true, SPOKEN_RUNS_READ).catch(() => undefined);
+  if (!runs || runs.length >= SPOKEN_RUNS_READ) throw needsYourPhone("message");
+  const now = deps.now?.() ?? new Date();
+  const mine = (r: Run) => r.requester?.kind === "member" && r.requester.id === me.subject;
+  if (runs.some((r) => mine(r) && (!chosen || r.session === chosen) && waitsOnAGate(r, now))) throw needsYourPhone("message");
+}
+
+/**
  * The owner writes to the taf. The message is a run in the taf's latest chat
  * when that chat was active in the last 30 minutes, so the taf answers with
  * the conversation in mind; otherwise it starts a new chat. Either way the
@@ -4610,6 +4668,8 @@ async function message(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps,
   // Before a message answers a card the old way, too.
   await requireAIConsent(event, me, deps);
   const owner = chatText(event, files(event).length > 0);
+  // A spoken send never answers a question that gates an action: before anything is sent or kept.
+  await refuseSpokenGatingAnswer(event, me, taf, owner, deps);
   // Refused before anything else: a page that can't go never leaves a message that went without it.
   await pageFor(event, me, taf, deps);
   // The app's id for this message: sent again (its fallback after a stream that failed), it's answered from
@@ -4775,8 +4835,11 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
   if (!("answer" in body)) throw new HTTPError(400, "send the card's answer");
   // Only tafs cloud answers in its own name (a result's hand-over), never a person's request.
   if ("answered_by" in body) throw new HTTPError(400, "a person's answer is their own: answered_by is tafs cloud's alone");
+  const spoken = spokenOf(body);
   const card = await shownCard(me, taf, component, undefined, str(body.session).trim(), deps);
   if (!card) throw new HTTPError(404, "no card of yours by that id");
+  // Spoken, only plain questions are answered: any other card gates an action, and needs the phone.
+  if (spoken && !await shownCard(me, taf, component, "questions", card.session, deps)) throw needsYourPhone("card");
   // A drive card is approved only with the approval key (POST /v1/coach/drive); declining is an answer.
   if (body.answer !== "declined" && await shownCard(me, taf, component, "drive", card.session, deps)) {
     throw new HTTPError(400, "a drive is approved with your fingerprint: POST /v1/coach/drive, signed with the approval key");
@@ -8723,6 +8786,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
     await requireAIConsent(event, me, deps);
     const attached = files(event);
     const owner = chatText(event, attached.length > 0);
+    await refuseSpokenGatingAnswer(event, me, taf, owner, deps);
     const page = await pageFor(event, me, taf, deps);
     // The app's id for this message: sent again, it gets what the first send did, never a second run.
     const key = clientMessageKey(event, me);
