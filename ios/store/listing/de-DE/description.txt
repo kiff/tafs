@@ -22,7 +22,7 @@ WAS DU SIEHST
 • Du entscheidest, was wirklich passiert ist: Wenn eine App nicht bestätigen kann, dass eine Aktion durchging, fragt dich tafs „Ist das passiert?“ Nichts zählt auf Verdacht als erledigt.
 
 DEINE DATEN
-Der taf sieht nie deine Passwörter oder Tokens. Genehmigungen werden mit einem Schlüssel signiert, der in der Sicherheitshardware deines Geräts liegt. Mit Anhalten stoppst du einen taf oder alle sofort. Keine Werbung, keine Tracker. Lösch dein Konto in der App unter „Konto“, oder siehe kiff.dev/de/privacy#delete-account.
+Der taf sieht nie deine Passwörter. Genehmigungen werden mit einem Schlüssel signiert, der in der Sicherheitshardware deines Geräts liegt. Mit Anhalten stoppst du einen taf oder alle sofort. Keine Werbung, keine Tracker. Lösch dein Konto in der App unter „Konto“, oder siehe kiff.dev/de/privacy#delete-account.
 
 TARIFE
 Solo mit 500 Credits im Monat, Solo Plus und Solo Max mit 3.000 und 12.000 Credits im Monat und Credit-Pakete, die nie verfallen, alles in der App über den App Store gekauft. Jeder Lauf eines tafs verbraucht Credits für die KI, die er genutzt hat. Eine ruhige Prüfung, wenn nichts neu ist, kostet nichts. Coach ist inklusive: genug, um etwa 4 neue Aufgaben im Monat einzurichten. Darüber hinaus nutzt die Hilfe von Coach deine Credits. Es gibt keine kostenlose Testphase.

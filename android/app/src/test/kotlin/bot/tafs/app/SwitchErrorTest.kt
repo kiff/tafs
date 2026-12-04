@@ -1,5 +1,7 @@
 package bot.tafs.app
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -80,6 +82,36 @@ class SwitchErrorTest {
     compose.onNodeWithText("Move the check").performClick()
     compose.waitForIdle()
     assertEquals(listOf("taf_1"), asked)
+  }
+
+  /**
+   * A version Coach installed itself whose alert's Go back was tapped (install line B): the alert's words and its button at the
+   * top of Versions, which asks the model to go back; ended, or for another taf, nothing is drawn.
+   */
+  @Test fun aWayBackFromCoachsInstallShowsItsWordsAndButton() {
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    val asked = mutableListOf<String>()
+    val going = VersionActions(
+      load = {}, prepare = { _, _, _, _ -> null }, card = { _, _ -> null }, use = { _, _, _ -> false }, cancel = {},
+      loadTrial = {}, trialCard = { _, _ -> null }, startTrying = { _, _, _ -> null }, installTrial = { false }, goBack = { false },
+      goBackFromCoach = { asked += it; true },
+    )
+    val taf = bot.tafs.app.model.Taf(id = "refunds-1", name = "Refunds", job = "Refund", tools = emptyList(), colorIndex = 1, card = bot.tafs.app.model.Card(emptyList(), "You"), cloudId = "taf_1")
+    val versions = (1..2).map { Version(n = it, created = Instant.parse("2026-11-2${it}T09:00:00Z")) }
+    val state = AppState(mode = Mode.kiff, tafs = listOf(taf), versions = mapOf("refunds-1" to versions))
+    val back = bot.tafs.app.push.Alert.GoBack("taf_1", 1, "gb_token_1", Instant.now().plusSeconds(3600), "Go back", "Coach installed it: only its instructions changed.")
+    var goBacks by androidx.compose.runtime.mutableStateOf(mapOf("taf_1" to back))
+    compose.setContent { TafsTheme { VersionsSheet("refunds-1", state, going, onOpenTrial = {}, onClose = {}, goBacks = goBacks) } }
+    compose.onNodeWithText(back.words).assertExists()
+    compose.onNodeWithTag(bot.tafs.app.views.VERSIONS_GO_BACK).performClick()
+    compose.waitForIdle()
+    assertEquals(listOf("refunds-1"), asked)
+    goBacks = mapOf("taf_1" to back.copy(until = Instant.now().minusSeconds(1)))
+    compose.waitForIdle()
+    compose.onNodeWithTag(bot.tafs.app.views.VERSIONS_GO_BACK).assertDoesNotExist()
+    goBacks = mapOf("taf_2" to back.copy(tafCloudId = "taf_2"))
+    compose.waitForIdle()
+    compose.onNodeWithTag(bot.tafs.app.views.VERSIONS_GO_BACK).assertDoesNotExist()
   }
 
   /** After a Cancel there's no switch: tafs cloud's words for what it kept sit at the top of the sheet, above every version. */

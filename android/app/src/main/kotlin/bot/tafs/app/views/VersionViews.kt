@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import bot.tafs.app.app.AppState
 import bot.tafs.app.design.Eyebrow
 import bot.tafs.app.design.OutlineButton
+import bot.tafs.app.design.PrimaryButton
 import bot.tafs.app.design.Panel
 import bot.tafs.app.design.Theme
 import bot.tafs.app.design.scaled
@@ -62,6 +63,10 @@ import kotlinx.coroutines.launch
 /** Test tag for the line a view-only session reads in place of Install. */
 internal const val VERSIONS_VIEW_ONLY = "versions-view-only"
 
+/** A version Coach installed itself: its way back's button and what its alert said (install line B). */
+internal const val VERSIONS_GO_BACK = "versions-go-back"
+internal const val VERSIONS_GO_BACK_WORDS = "versions-go-back-words"
+
 /** What the Versions screens ask of the model. */
 class VersionActions(
   val load: suspend (String) -> Unit,
@@ -78,6 +83,8 @@ class VersionActions(
   val goBack: suspend (String) -> Boolean,
   /** Move the check: the read `check_not_moved` named, sent back to the live version. */
   val moveCheck: suspend (String) -> Boolean = { false },
+  /** Go back from a version Coach installed itself (install line B): signed, with the way back its alert carried. */
+  val goBackFromCoach: suspend (String) -> Boolean = { false },
 )
 
 /**
@@ -86,7 +93,7 @@ class VersionActions(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun VersionsSheet(tafId: String, state: AppState, actions: VersionActions, onOpenTrial: () -> Unit, onClose: () -> Unit) {
+fun VersionsSheet(tafId: String, state: AppState, actions: VersionActions, onOpenTrial: () -> Unit, onClose: () -> Unit, goBacks: Map<String, bot.tafs.app.push.Alert.GoBack> = emptyMap()) {
   val scope = rememberCoroutineScope()
   /** The version whose Card the owner reads before confirming. */
   var reading by remember { mutableStateOf<Version?>(null) }
@@ -130,6 +137,13 @@ fun VersionsSheet(tafId: String, state: AppState, actions: VersionActions, onOpe
       // With a switch under way it sits under its Finish (SwitchUnderWay) instead.
       if (error != null && under == null) Text(error, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("versions-error"))
       state.trialErrors[tafId]?.let { Text(it, style = scaled(13, color = Theme.no)) }
+      // A version Coach installed itself, whose alert's Go back was tapped (install line B): what the alert said, and tafs cloud's
+      // button, which asks for the fingerprint and goes back. Gone once used, refused or ended; never offered from view-only.
+      if (!viewOnly) state.goBack(tafId, goBacks, java.time.Instant.now())?.let { back ->
+        var going by remember(back.token) { mutableStateOf(false) }
+        if (back.words.isNotBlank()) Text(back.words, style = scaled(13, color = Theme.soft), modifier = Modifier.testTag(VERSIONS_GO_BACK_WORDS))
+        PrimaryButton(back.label, { if (!going) scope.launch { going = true; try { actions.goBackFromCoach(tafId) } finally { going = false } } }, Modifier.fillMaxWidth().testTag(VERSIONS_GO_BACK))
+      }
       // A version live whose check couldn't move after its switch: tafs cloud's words and its button, which moves only the check.
       state.checkNotMoved(tafId)?.let { (_, notMoved) ->
         var moving by remember(notMoved) { mutableStateOf(false) }

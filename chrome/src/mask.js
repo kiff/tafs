@@ -757,7 +757,7 @@
   );
   const JWT = /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*/g;
   const PEM = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----[\s\S]*?(?:-----END [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----|$(?![\s\S]))/g;
-  const AUTH = /\b(?:bearer|basic|token)[\p{Zs}\t]+([A-Za-z0-9._~+/-]{8,}=*)/giu;
+  const AUTH = /\b(?:bearer|basic|token)\s+([A-Za-z0-9._~+/-]{8,}=*)/giu;
   // The password runs to the last @ before whitespace, a quote or <>: a generated one carries / + # ? @ unencoded
   // (postgres://admin:ab/cd+ef==@db, mysql://root:p#ss?word9@db). Masking a form that only looks like it is the safe side.
   // Read in one pass from each "://" (as a regex, a hostile line of "a://b:" repeated took seconds on 240 KB), with no bound

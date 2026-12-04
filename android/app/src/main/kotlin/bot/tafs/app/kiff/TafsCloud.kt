@@ -1138,6 +1138,20 @@ class TafsCloud(
     return runCatching { KiffClient.json.decodeFromString<LiveResponse>(String(sent)).answer }.getOrDefault(LiveAnswer())
   }
 
+  /**
+   * Goes back from a version Coach installed itself (install line B): version [from] live again, with the single-use [token]
+   * the alert carried, signed as `…/live` is (`kiff.request.v1` over this `POST …/versions/{from}/go-back` and its exact body,
+   * in `KIFF-Device-Signature`). [sign] asks for the screen lock and builds the message only then; backed out, it throws and
+   * nothing is sent. 409 (`go_back_expired`, `go_back_used`…): nothing switched, and version [from] can still be installed
+   * from Versions.
+   */
+  suspend fun goBackSigned(id: String, from: Int, token: String, tenant: String, sign: suspend (() -> ByteArray) -> String) {
+    val body = kotlinx.serialization.json.buildJsonObject { put("token", token) }
+    val path = "/v1/tafs/${escaped(id)}/versions/$from/go-back"
+    val bytes = KiffClient.json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), body).toByteArray()
+    send("POST", path, bytes, signedRequest(tenant, "POST", path, bytes, sign))
+  }
+
   // MARK: Trying a version (kiff/tafs#173)
 
   /**

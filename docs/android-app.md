@@ -1205,6 +1205,25 @@ KIFF, and opens the trial with `PUT …/trial {n}` and no draft. On a trial that
 The install and go-back dialogs, and the trial chat's empty hint, say no Card (`version.install_body_cardless`, `version.go_back_body_cardless`, `chat.empty_cardless`). A Try
 answer with no draft that isn't `cardless` reads as one the app can't read, and nothing opens (the next Android release;
 iPhone and iPad, and the Mac, follow).
+**Going back from a version Coach installed itself** (install line B, behind tafs cloud's `TAFS_INSTALL_LINE_B`): tafs
+cloud's alert for it (`event: installed_unattended`, with `from`, `to`, `go_back`, `go_back_until` and `go_back_label`) gets a
+button named by `go_back_label` (`AlertPayload.parse`, `Alert.GoBack`). It's there only when every part is there and well formed,
+and the time hasn't passed; otherwise the alert shows with no button, and the app never makes up a way back. The button sends
+nothing from the notification. The way back stays in the app's private storage, kept out of backups (`GoBackKeep`), and the
+button's intent carries only the random key it's kept under. The launcher can be started by any app, so a way back built from an
+intent's extras is never taken; an unknown key, one already taken, or one for another taf gives nothing (`GoBackIntentTest`). It opens the taf's Versions (`AlertPayload.goBack`), where the alert's words and the same button
+wait at the top (`versions-go-back`), while the way back hasn't ended. It's kept beside the model's state (`AppModel.goBacks`),
+dropped at sign-out, and never offered to a view-only session. Tapping it sends `POST …/versions/{from}/go-back {token}`, signed
+as `…/live` is (the approval key behind the fingerprint, `KIFF-Device-Signature`; `AppModel.goBackFromCoach`).
+Backed out of the prompt, nothing is sent and the button stays. The app reads tafs cloud's
+answer by its `code`:
+- any other `go_back_*` (expired, used, for Cards that changed, …): nothing went back and the way back is spent, so the button goes,
+  and tafs cloud's `words` show, or the app's own line that version `from` didn't go live, until tafs cloud sends some;
+- `go_back_live_already`, or a 409 with no code from a tafs cloud before it: that version is live already, so it's done and
+  the versions are read again, with nothing said;
+- any other refusal (the check's `no_tool`, a 503 `cards_unread`): nothing was spent, so its words show and the button stays.
+
+As iPhone and iPad will (they follow); `CoachGoBackTest`, `GoBackIntentTest`.
 **A check that couldn't move:** if the version went live but the schedule's write failed, `…/live` or `/trial/install`
 answers `check_not_moved: {words, retry: {label, check: {tool, grant}}}`. Versions then shows tafs cloud's `words` at the
 top of the sheet (`check-not-moved`), with a button named by its `label` (`move-check`, "Move the check")
