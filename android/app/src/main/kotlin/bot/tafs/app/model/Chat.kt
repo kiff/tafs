@@ -380,6 +380,15 @@ object Chat {
   }
 
   /**
+   * Whether the way to the end would sit over a card that waits for the owner's answer (a held call, or Coach's or a taf's card
+   * with its buttons): any of [cards], each as the top and height of its row on screen, that reaches into the [zone] at the
+   * bottom of the list, which ends at [viewportEnd]. The way down then waits until the card is out of the way, so it never covers
+   * Approve (the OPPO on 166: the arrow over "Approve with your fingerprint").
+   */
+  fun overCard(cards: List<Pair<Int, Int>>, viewportEnd: Int, zone: Int): Boolean =
+    cards.any { (top, height) -> top < viewportEnd && top + height > viewportEnd - zone }
+
+  /**
    * The live answer's key: the key its words will have once they're in the thread, the run's next message; [fallback] until the
    * stream names the run.
    */

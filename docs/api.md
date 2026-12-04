@@ -620,23 +620,34 @@ KIFF's word on each such pay and says it once in the chat the pay was made in.
 | done, authorized (bought) | "Bought: {shop} took the order, and the payment is authorized on the card. Its amount is in the Record." | yes |
 | done, differs (final) | "Check this payment: {shop} took a payment that doesn't match what was authorized on the card. Its amount is in the Record. If it's wrong, your card's bank can help." | "Check a payment." |
 | done, no money word (bought) | "Bought: {shop} took the order. Look in the Record for its payment." | yes |
-| refused by the tool (final) | "Not bought: {shop} didn't take the order." | yes |
+| refused by the tool, ended at `checkout_changed` or `checkout_differs` (final) | "Not bought: the checkout at {shop} changed before the pay, so nothing was paid." | yes |
+| refused by the tool, any other step or none (final) | "Not bought: nothing was paid to {shop}." | yes |
 | unknown, KIFF asked (interim) | "I can't tell yet whether {shop} took the order. Your phone asks you to confirm." | no: KIFF's question already reached the phones |
 | no settled word from +16 (interim): sending, unknown not asked, or no answer | "I can't tell yet whether {shop} took the order. Look in the Record for its outcome." | no |
 
+- **Why a pay bought nothing:** KIFF's word on a refused pay may carry `ended`, the step planque's pay task ended it at, a
+  step's name from a fixed list of 27 (`PAY_ENDED`, the same list KIFF, planque and kiff/agents hold). It's kept only on
+  `refused_by_tool` and only from the list: anything else is dropped, and the word stands. The line comes from the code:
+  the checkout-changed line for `checkout_changed` and `checkout_differs`, the general one for every other step or none.
+  No not-bought line says the shop refused, since a pay can end before the shop is asked.
 - **{shop}** is the checkout address's host, without `www.`, or "the shop". No line names an amount: the Record carries
   KIFF's figure.
-- **The language** is the account's: each of the 26 full languages has its own eight lines and its words for "the shop"
+- **The language** is the account's: each of the 26 full languages has its own nine lines and its words for "the shop"
   (`PAY_LINES` in `payoutcome.ts`), and a partial language reads English's. Where a past tense would take the shop's
   gender (Polish, Czech, Slovak, Slovenian, Croatian), the line names the shop after a preposition instead.
 - **The push** is "{taf}: A payment's outcome is in.", or "{taf}: Check a payment." for a payment that differs, with no
   amount and no shop. It opens the taf.
 - **The chat** shows the line alone, word for word, in place of the turn's first words, and nothing more of that turn:
   the pay's chat holds the shop's pages, so the turn's own words could carry a page's. It never shows the turn's input.
-  A turn counts as a pay's only when its run carries the pay's source (`pay:{proposal}`), which only the sweep sets. An
+  A turn counts as a pay's only when its run carries the pay's source (`pay.` and 32 hex of the proposal's sha256), which only the sweep sets. An
   input that only opens like one, from a person or Coach, shows as itself.
-- **That turn delivers nothing:** its run carries `source: "pay:{proposal}"`, which the deliveries sweep leaves alone. Its
-  `dedup_key` is `pay:{proposal}:{interim|bought|final}`, one per line.
+- **That turn delivers nothing:** its run carries that source, which the deliveries sweep leaves alone. Its `dedup_key` is
+  the source and `:{interim|bought|final}`, one per line.
+- **A run's source, as kiff/agents takes it:** 1 to 64 of `a-z`, `0-9`, `.`, `_` and `-`, and only with a `dedup_key`, or
+  the run start is refused (`vectors/agents-run-source.json`, `runtime/src/cloud/runsource.ts`). So a source tafs cloud
+  builds from an id never holds the id itself: a pay's is `pay.` and a hash; a hand-off's is `handoff.{taf}.` and a hash
+  of its dedup key, with the run that handed it kept in tafs cloud's store; a delivery retry's is `delivery.` and a hash
+  of the run and place it retries, likewise kept, with a `dedup_key` per try.
 
 ## Keeping this page right
 

@@ -10928,8 +10928,16 @@ class AppModel(
           if (generation != accountGeneration) return
           _state.update { it.copy(usage = read, usageError = null) }
           // What KIFF sells here, with Play's billing country for KIFF's words only; a KIFF without it leaves Plan & usage as today.
-          if (_state.value.offersPurchases) attempt { kiff.offering(purchases.country()) }?.let { offering ->
-            if (generation == accountGeneration) _planAndReady.update { it.copy(offering = offering) }
+          if (_state.value.offersPurchases) {
+            try {
+              val offering = kiff.offering(purchases.country())
+              if (generation == accountGeneration) _planAndReady.update { it.copy(offering = offering, offeringError = null) }
+            } catch (e: CancellationException) {
+              throw e
+            } catch (e: Exception) {
+              // A read that failed keeps the plans already read; the plans screen says why, with Read again (as iOS).
+              if (generation == accountGeneration) _planAndReady.update { it.copy(offeringError = Words.Billing.plansCouldNotRead(why = ErrorWords.of(e))) }
+            }
           }
           loadStore()
         } catch (e: CancellationException) {
@@ -11435,6 +11443,8 @@ data class KeyForCard(val card: SetupComponent, val draft: String?)
 data class PlanAndReady(
   /** What KIFF sells this account on Google Play (`GET /v1/offering`), once read; null before, or from a KIFF without it. */
   val offering: bot.tafs.app.kiff.Offering? = null,
+  /** Why the last read of KIFF's offering failed, or null: the plans screen says it, with Read again. */
+  val offeringError: String? = null,
   /** tafs cloud's "Get tafs ready" steps (`GET /v1/ready`), once read; null before, or from a tafs cloud without them. */
   val readySteps: bot.tafs.app.kiff.Ready? = null,
   /** This phone hid "Get tafs ready" for this account. True until the session says otherwise, so it never flashes. */
