@@ -31,7 +31,7 @@ on:
         type: string
         required: false
       locales:
-        description: "listing and version-listing only: the App Store Connect locales to write, comma-separated (fr-FR,ja); empty writes every folder under ios/store/listing/"
+        description: "listing and version-listing: the App Store Connect locales to write, comma-separated (fr-FR,ja); empty writes every folder under ios/store/listing/. prepare: the locales to set What's New in (each needs its file; the others are said, not set); empty sets every file, and any the version lacks stops the run."
         type: string
         required: false
       products:

@@ -256,9 +256,9 @@ class AscPrepareTest < Minitest::Test
     [api, calls]
   end
 
-  def prep(api, build: "4792", news: NEWS)
+  def prep(api, build: "4792", news: NEWS, only: [])
     out = StringIO.new
-    AscRelease.run(api, "prepare", "IOS", "1.1", "1.1", build: build, whats_new: news, out: out)
+    AscRelease.run(api, "prepare", "IOS", "1.1", "1.1", build: build, whats_new: news, only: only, out: out)
     out.string
   end
 
@@ -301,6 +301,29 @@ class AscPrepareTest < Minitest::Test
     api, calls = fake(locales: %w[en-US])
     err = assert_raises(AscRelease::Failure) { prep(api) }
     assert_match(/no fr-FR localization: no What's New was set/, err.message)
+    refute(writes(calls).any? { |w| w.include?("Localizations") })
+  end
+
+  def test_prepare_sets_whats_new_only_in_the_locales_named_and_says_which_it_left
+    api, calls = fake(locales: %w[en-US])
+    text = prep(api, only: %w[en-US])
+    assert_includes text, "What's New left unset in fr-FR (not named)"
+    assert_includes text, "What's New in en-US"
+    assert_includes writes(calls), "patch /v1/appStoreVersionLocalizations/SECRET-L-en-US"
+    refute(writes(calls).any? { |w| w.include?("fr-FR") })
+  end
+
+  def test_prepare_stops_before_any_write_when_a_named_locale_has_no_file
+    api, calls = fake
+    err = assert_raises(AscRelease::Failure) { prep(api, only: %w[en-US ja]) }
+    assert_match(/no What's New file for ja: nothing was prepared/, err.message)
+    assert_empty writes(calls)
+  end
+
+  def test_prepare_still_stops_when_a_named_locale_isnt_on_the_version
+    api, calls = fake(locales: %w[en-US])
+    err = assert_raises(AscRelease::Failure) { prep(api, only: %w[en-US fr-FR]) }
+    assert_match(/no fr-FR localization/, err.message)
     refute(writes(calls).any? { |w| w.include?("Localizations") })
   end
 

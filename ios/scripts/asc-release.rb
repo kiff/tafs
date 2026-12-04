@@ -23,6 +23,9 @@
 # prepare  makes the version (releaseType MANUAL from the start), or takes it if it's still PREPARE_FOR_SUBMISSION, attaches
 #          the TestFlight build named by its number (VALID only), sets What's New in each locale from <folder>/<locale>.txt,
 #          then reads all three back; a locale the version has no localization for stops it before any What's New is set.
+#          With `locales` named, What's New is set in those alone (each must have its file), and the run says which files
+#          it left unset: a version whose store listing has fewer languages than the app goes out in the ones it has,
+#          without a listing write. Empty, every file is set, as before.
 # submit   new products go in with the version, subscriptions and in-app purchases (the credit packs) alike: each product id
 #          named must be READY_TO_SUBMIT, and any subscription or in-app purchase of any type that's READY_TO_SUBMIT but not
 #          named stops the run
@@ -54,7 +57,7 @@ module AscRelease
 
   # api.(method, path, label, body = nil, ok = []) → [status, data]. `label` names the step in words, because a failure is
   # printed to a public log and a path holds ids.
-  def run(api, action, platform, version, confirm, build: nil, whats_new: {}, products: [], listing: {}, out: $stdout)
+  def run(api, action, platform, version, confirm, build: nil, whats_new: {}, products: [], listing: {}, only: [], out: $stdout)
     raise Failure, "the action is release, submit, prepare, listing or version-listing" unless %w[release submit prepare listing version-listing].include?(action)
     raise Failure, "the platform is IOS or MAC_OS" unless PLATFORMS.key?(platform)
     raise Failure, "the version reads like 1.0.1" unless version.to_s.match?(/\A\d+(\.\d+){1,2}\z/)
@@ -63,7 +66,7 @@ module AscRelease
     app = api.("get", "/v1/apps?filter[bundleId]=#{BUNDLE_ID}", "the app")[1]["data"]&.first or raise Failure, "no app #{BUNDLE_ID}"
     app_id = app["id"]
     versions = api.("get", "/v1/apps/#{app_id}/appStoreVersions?filter[platform]=#{platform}&filter[versionString]=#{version}", "the version")[1]["data"] || []
-    return prepare(api, app_id, platform, version, build, whats_new, versions.first, out) if action == "prepare"
+    return prepare(api, app_id, platform, version, build, whats_new, versions.first, out, only: only) if action == "prepare"
     return write_listing(api, app_id, platform, version, listing, whats_new, versions.first, out) if action == "listing"
     return write_listing(api, app_id, platform, version, listing, whats_new, versions.first, out, version_only: true) if action == "version-listing"
     v = versions.first or raise Failure, "no #{PLATFORMS[platform]} version #{version} in App Store Connect"
@@ -253,10 +256,18 @@ module AscRelease
   end
 
   # Makes or takes the version, attaches the build, sets What's New, and reads all three back. Prints no id.
-  def prepare(api, app_id, platform, version, build, whats_new, existing, out)
+  def prepare(api, app_id, platform, version, build, whats_new, existing, out, only: [])
     label = "#{PLATFORMS[platform]} #{version}"
     raise Failure, "the build is its number, like 4792" unless build.to_s.match?(/\A\d{1,9}\z/)
     raise Failure, "no What's New for #{version}: nothing was prepared" if whats_new.empty?
+    unless only.empty?
+      # The locales named, each with its What's New file; the other files are said, never set.
+      no_file = only - whats_new.keys
+      raise Failure, "no What's New file for #{no_file.sort.join(", ")}: nothing was prepared" unless no_file.empty?
+      left = whats_new.keys - only
+      whats_new = whats_new.slice(*only)
+      out.puts "#{label}: What's New left unset in #{left.sort.join(", ")} (not named)" unless left.empty?
+    end
     if existing
       state = existing.dig("attributes", "appStoreState").to_s
       raise Failure, "#{label} is #{state}, not PREPARE_FOR_SUBMISSION: nothing was changed" unless SUBMITTABLE.include?(state)
@@ -364,7 +375,8 @@ if $PROGRAM_NAME == __FILE__
         end
       end
     end
-    AscRelease.run(api, action, platform, version, confirm, build: build, whats_new: whats_new, products: products, listing: listing)
+    only = action == "prepare" ? locale_list.to_s.split(",").map(&:strip).reject(&:empty?) : []
+    AscRelease.run(api, action, platform, version, confirm, build: build, whats_new: whats_new, products: products, listing: listing, only: only)
   rescue AscRelease::Failure => e
     abort e.message
   rescue StandardError => e
