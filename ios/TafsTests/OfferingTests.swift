@@ -109,8 +109,10 @@ final class OfferingTests: XCTestCase {
         XCTAssertEqual(o.opening?.id, "solo")
     }
 
-    /// An item that doesn't read is left out, never the list: an unknown kind, no name, a blank line, no credits, an id
-    /// that isn't KIFF's shape, or one already listed. A field that doesn't read is as if absent; a flag is only `true`.
+    /// An item that doesn't read is left out, never the list: an unknown kind, no name, no line (a pack with a blank one
+    /// too), no credits, an id that isn't KIFF's shape, or one already listed. A plan whose line is blank is kept, its line
+    /// "" (vectors/plan-cards.json): it just can't be built on. A field that doesn't read is as if absent; a flag is only
+    /// `true`.
     func testAnItemThatDoesntReadIsLeftOutAndOddFieldsAreAbsent() throws {
         let o = try offering(#"""
         {"channel":"apple","billed_by":null,"manage_url":"http://play.google.com/x","items":[
@@ -118,13 +120,17 @@ final class OfferingTests: XCTestCase {
           {"id":"gift","kind":"gift","name":"Gift","line":"x","credits":5},
           {"id":"nameless","kind":"plan","line":"x","credits":5},
           {"id":"blank","kind":"plan","name":"Blank","line":"  ","credits":5},
+          {"id":"lineless","kind":"plan","name":"Lineless","credits":5},
+          {"id":"numberline","kind":"plan","name":"Number","line":5,"credits":5},
+          {"id":"blankpack","kind":"pack","name":"Blank pack","line":"  ","credits":5},
           {"id":"free","kind":"pack","name":"Free","line":"x","credits":0},
           {"id":"Bad Id","kind":"pack","name":"Bad","line":"x","credits":5},
           {"id":"solo","kind":"plan","name":"Solo again","line":"x","credits":5},
           "not an item"
         ],"words":{"renews":null,"none":"\u202eNothing"}}
         """#)
-        XCTAssertEqual(o.items.map(\.id), ["solo"])
+        XCTAssertEqual(o.items.map(\.id), ["solo", "blank"])
+        XCTAssertEqual(o.items.last?.line, "", "a plan's blank line is kept as none")
         let solo = try XCTUnwrap(o.items.first)
         XCTAssertNil(solo.badge)
         XCTAssertEqual(solo.barPercent, 100, "clamped to 100")
