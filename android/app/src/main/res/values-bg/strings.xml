@@ -3080,6 +3080,14 @@
         <item quantity="one">%1$s работи</item>
         <item quantity="other">%1$s работят</item>
     </plurals>
+    <string name="watch_run_again">Гледане отново</string>
+    <string name="watch_run_covered">Полетата за пароли, карти и кодове, както и рамките на други сайтове, са покрити. Тук нищо не се пази.</string>
+    <string name="watch_run_ended">Този изглед приключи.</string>
+    <string name="watch_run_held">Тази страница не можа да се покаже с покрити лични полета.</string>
+    <string name="watch_run_idle">В момента нищо не се изпълнява. Следващата стъпка ще се покаже тук, когато започне.</string>
+    <string name="watch_run_open">Гледане на изпълнението</string>
+    <string name="watch_run_payment">Страница, която приема плащане, никога не се показва.</string>
+    <string name="watch_run_title">Изпълнението, докато тече</string>
     <string name="work_answer_within">Отговор в рамките на</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s ден</item>

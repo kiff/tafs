@@ -51,7 +51,10 @@ person.
 ## The routes
 
 - `GET /v1/me/buying`: `{buying: {profile?, version, by?, at?}}`. Version 0 and no profile until the first change.
-- `PUT /v1/me/buying {profile, version}`: the same answer, with the change kept. 400 with a `code`, 403, or 409 `stale`.
+- `PUT /v1/me/buying {profile, version}`: the same answer, with the change kept. 400 with a `code`, 403, 409 `stale`, or 409 `account_kind_unset`
+  when the account's owner hasn't chosen yet whether it's a company's or a person's (KIFF's `account_kind`, which only app.kiff.dev
+  sets; the words say to choose it there): a company's profile is never kept under a person's rules. A kind KIFF names that tafs
+  doesn't know is 503.
 - `GET /v1/me/buying/places`: what Settings → Buying offers to choose from, for `billing.manage` only, read with no side
   work. `{places: {company, tafs: [{id, name}], connections?: [{grant, name, taf}]}}` (`contracts/buying-places.json`).
   - `tafs` is exactly the set the PUT takes for `documents_to: {kind: "taf"}`: one rule (`buyingTafs`) gives both, every
@@ -100,10 +103,12 @@ profile's `documents_to` must be one of the version's places, signed with it. In
 | `accounting {connection}` | The same, for the app's upload. |
 | `taf {taf}` | A taf place for that taf, which files under its own Card. |
 
-An account with no profile kept names no place, so nothing is refused, and a run keeps what it files in Files and says
-so. The Cards are read first, once for every check of the install: a taf whose Cards grant no checkout pay doesn't buy,
-so its profile isn't read and it's never refused here. For a buying taf, a profile, Cards or a connection's tools (planque) that can't be read
-refuse the install (503), never let it through.
+With no profile kept, a person's buying taf goes live, and a run keeps what it files in Files and says so. A company's is
+refused (409 `receipt_place_unsigned`, `place: files`): its documents would go to Files alone, so the profile comes
+first, in Settings → Buying; the refusal names app.kiff.dev's, live while the apps' own reach their published builds. The Cards are read first, once for every check of the install: a taf whose Cards grant no checkout pay doesn't buy,
+so its profile isn't read and it's never refused here. For a buying taf, a profile, Cards or a connection's tools (planque) that can't be read refuse the
+install (503), never let it through. So does the account's kind (KIFF's `account_kind`: a company's or a person's) when it isn't known: not chosen yet
+is 409 `account_kind_unset`, whose words say to choose it on app.kiff.dev (trying again never helps), and a kind tafs doesn't know is 503.
 
 ## What Coach reads
 

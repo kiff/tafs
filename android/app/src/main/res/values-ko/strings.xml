@@ -2998,6 +2998,14 @@
     <plurals name="watch_working_count">
         <item quantity="other">%1$s개 작동 중</item>
     </plurals>
+    <string name="watch_run_again">다시 보기</string>
+    <string name="watch_run_covered">비밀번호, 카드, 코드 입력란과 다른 사이트의 프레임은 가려집니다. 여기 있는 것은 저장되지 않습니다.</string>
+    <string name="watch_run_ended">이 보기는 종료되었습니다.</string>
+    <string name="watch_run_held">개인 입력란을 가린 채로 이 페이지를 표시할 수 없었습니다.</string>
+    <string name="watch_run_idle">지금은 실행 중인 것이 없습니다. 다음 단계가 시작되면 여기에 표시됩니다.</string>
+    <string name="watch_run_open">실행 보기</string>
+    <string name="watch_run_payment">결제를 받는 페이지는 표시되지 않습니다.</string>
+    <string name="watch_run_title">진행 중인 실행</string>
     <string name="work_answer_within">응답 기한</string>
     <plurals name="work_answer_within_days">
         <item quantity="other">%1$s일</item>

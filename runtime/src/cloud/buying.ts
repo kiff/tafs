@@ -263,11 +263,13 @@ export function keptInFilesLine(place: string): string {
  *   until another connection holds it, so a name alone can't say whose it is (`drive_upload_file` could end in a
  *   connection's four letters, and two connections can share them).
  * - Another taf: a taf place for that taf, which files under its own Card.
- * No profile kept names no place, so nothing is refused: the run keeps what it files in Files and says so.
+ * No profile kept names no place: a person's taf goes live, and the run keeps what it files in Files and says so; a
+ * company's is refused (`files`), since its documents would go to Files alone.
  */
 export function documentsPlaceUnsigned(profile: BuyingProfile | undefined, company: boolean, places: readonly VendorPlace[], cardActions: readonly string[], connectionTools: readonly string[] = []): DocumentsPlace["kind"] | undefined {
   const fold = (a: string) => a.trim().toLowerCase();
-  if (!profile || !cardActions.some((a) => isCheckoutPay({ tool: a }))) return undefined;
+  if (!cardActions.some((a) => isCheckoutPay({ tool: a }))) return undefined;
+  if (!profile) return company ? "files" : undefined;
   const d = profile.documents_to;
   if (d.kind === "files") return company ? "files" : undefined;
   if (d.kind === "taf") return places.some((p) => p.place === "taf" && p.taf === d.taf) ? undefined : "taf";

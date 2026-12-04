@@ -3080,6 +3080,14 @@
         <item quantity="one">%1$s treballant</item>
         <item quantity="other">%1$s treballant</item>
     </plurals>
+    <string name="watch_run_again">Torna a mirar</string>
+    <string name="watch_run_covered">Els camps de contrasenya, targeta i codi, i els marcs d\'altres llocs, estan tapats. Aquí no es guarda res.</string>
+    <string name="watch_run_ended">Aquesta vista ha acabat.</string>
+    <string name="watch_run_held">No s\'ha pogut mostrar aquesta pàgina amb els camps privats tapats.</string>
+    <string name="watch_run_idle">Ara no s\'està executant res. El pas següent apareixerà aquí quan comenci.</string>
+    <string name="watch_run_open">Mira l\'execució</string>
+    <string name="watch_run_payment">Una pàgina que rep un pagament no es mostra mai.</string>
+    <string name="watch_run_title">L\'execució, en directe</string>
     <string name="work_answer_within">Respon en</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s dia</item>

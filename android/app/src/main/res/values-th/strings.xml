@@ -2998,6 +2998,14 @@
     <plurals name="watch_working_count">
         <item quantity="other">%1$s กำลังทำงาน</item>
     </plurals>
+    <string name="watch_run_again">ดูอีกครั้ง</string>
+    <string name="watch_run_covered">ช่องรหัสผ่าน บัตร และรหัส รวมถึงเฟรมของเว็บไซต์อื่น ถูกปิดไว้ ไม่มีสิ่งใดที่นี่ถูกเก็บไว้</string>
+    <string name="watch_run_ended">การดูนี้สิ้นสุดแล้ว</string>
+    <string name="watch_run_held">ไม่สามารถแสดงหน้านี้โดยปิดช่องข้อมูลส่วนตัวไว้ได้</string>
+    <string name="watch_run_idle">ตอนนี้ไม่มีอะไรทำงานอยู่ ขั้นตอนถัดไปจะแสดงที่นี่เมื่อเริ่ม</string>
+    <string name="watch_run_open">ดูการทำงาน</string>
+    <string name="watch_run_payment">หน้าที่รับชำระเงินจะไม่ถูกแสดงเลย</string>
+    <string name="watch_run_title">การทำงาน ขณะดำเนินอยู่</string>
     <string name="work_answer_within">ตอบภายใน</string>
     <plurals name="work_answer_within_days">
         <item quantity="other">%1$s วัน</item>

@@ -725,7 +725,9 @@ and never to tafs cloud directly.
 - **Whose it is (the account mark, as Wear OS's):** everything above that stays on disk is one account's. The iPhone
   makes a random mark at each sign-in (`PhoneWatchMark`; 32 hex digits from nothing about the account, kept in the
   Keychain beside the session, gone at sign-out) and puts it on every reply (`WatchReply.mark`) and every push
-  (`WatchPush.mark`). A push read under a session that has since ended is never handed on. At sign-in and at sign-out the
+  (`WatchPush.mark`). A reply takes the mark before and after its read: a sign-in that changed while it was read sends
+  none of it, only Open on phone with no mark (`WatchRelay.answer`, as Wear OS's `answerMarked`), so one account's calls
+  never go out under another's mark. A push read under a session that has since ended is never handed on. At sign-in and at sign-out the
   phone cancels every push still waiting, tells the watch at once and as the application context (which a watch out of
   reach gets as soon as it's back), and takes its own alerts away, delivered and waiting. The watch keeps the last mark it
   heard (`WatchAccountMark`), and checks each reply, push and context before using it:

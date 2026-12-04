@@ -23,6 +23,11 @@ export interface KIFFIdentity {
   companyName?: string;
   /** The account's kind, as KIFF gives it: a company's, shared by its people, or one person's own. */
   accountKind?: "company" | "personal";
+  /**
+   * KIFF's answer has no kind: the account's owner hasn't chosen it yet (kiff/cloud `AccountKindFor`, "" until the
+   * dashboard asks). A lasting state, not a read that failed; only app.kiff.dev sets it.
+   */
+  accountKindUnset?: boolean;
   /** A device's session (KIFF's `device_session`): a phone's or a computer's, bound to its key. */
   deviceSession?: boolean;
   /** How that device's session approves, as KIFF shows it (`approval_mode`): view, key, passkey or device_key. */
@@ -92,6 +97,7 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     ...(typeof me.time_zone === "string" && me.time_zone ? { timeZone: me.time_zone } : {}),
     ...(companyNameOf(me.account_kind, me.tenant_display_name) ? { companyName: companyNameOf(me.account_kind, me.tenant_display_name) } : {}),
     ...(me.account_kind === "company" || me.account_kind === "personal" ? { accountKind: me.account_kind } : {}),
+    ...(me.account_kind === undefined || me.account_kind === null || me.account_kind === "" ? { accountKindUnset: true } : {}),
     ...(me.device_session === true ? { deviceSession: true } : {}),
     ...(typeof me.approval_mode === "string" && me.approval_mode ? { approvalMode: me.approval_mode } : {}),
     ...(typeof me.device_id === "string" && me.device_id ? { deviceID: me.device_id } : {}),

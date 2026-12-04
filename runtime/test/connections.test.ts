@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type AccountConnection, accountConnections, accountConnectionsAndChromes, browserLine, chatLeftAgents, chromeLine, requestedAgents, connectionLines, documentConnections, DOCUMENT_CONNECTIONS_TIMEOUT_MS, MAX_CHROMES, MAX_DOCUMENT_CONNECTIONS, GUIDES_LINES, heldGuides, MAX_CONNECTIONS, MAX_GUIDES, withConnections } from "../src/cloud/connections.js";
+import { type AccountConnection, accountConnections, accountConnectionsAndChromes, browserLine, chatLeftAgents, chromeLine, requestedAgents, connectionLines, documentConnections, DOCUMENT_CONNECTIONS_TIMEOUT_MS, grantTools, GRANT_TOOLS_TIMEOUT_MS, MAX_CHROMES, MAX_DOCUMENT_CONNECTIONS, GUIDES_LINES, heldGuides, MAX_CONNECTIONS, MAX_GUIDES, withConnections } from "../src/cloud/connections.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { entryOf } from "../src/cloud/coach-skills.js";
 
@@ -314,6 +314,18 @@ describe("the account's app connections, for Settings → Buying", () => {
     expect(DOCUMENT_CONNECTIONS_TIMEOUT_MS).toBeLessThanOrEqual(3000);
     await expect(pending).rejects.toThrow();
   }, DOCUMENT_CONNECTIONS_TIMEOUT_MS + 2000);
+
+  it("waits for a connection's tools a bounded time: a read past it is unread, so the dial refuses (503), never guesses", async () => {
+    let signal: AbortSignal | undefined;
+    const slow = (async (_url: string, init?: RequestInit) => {
+      signal = init?.signal ?? undefined;
+      return new Promise<Response>((_, reject) => signal?.addEventListener("abort", () => reject(signal!.reason)));
+    }) as never;
+    const pending = grantTools(slow, "https://planque.test", "t_acme", "grt_d1aa", "ana");
+    expect(signal).toBeInstanceOf(AbortSignal);
+    expect(GRANT_TOOLS_TIMEOUT_MS).toBeLessThanOrEqual(5000);
+    await expect(pending).rejects.toThrow();
+  }, GRANT_TOOLS_TIMEOUT_MS + 2000);
 
   it("throws when planque can't say, so an unread list is never an account with none", async () => {
     await expect(read({}, 503)).rejects.toThrow();

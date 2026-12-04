@@ -330,7 +330,9 @@ step = {id: "op_…", nonce, exp: <unix ms, at most 30 s ahead>, chrome_id, run,
 
 **The extension runs nothing that isn't planque's, for this Chrome, unexpired and new** (`protocol.checkStep`). A nonce
 is remembered for 10 minutes, in `chrome.storage.session`, so a step replayed after MV3 stops the service worker is still
-refused.
+refused. A nonce is taken once even when the same step arrives twice at once on a worker that just started: the kept
+nonces are loaded once, through one shared load every step waits for, and after it the check and the taking are one
+synchronous step (`Nonces.take`). A load that fails refuses the step, and the next step loads again.
 - **A run's sites are the phone's, never planque's word alone.** When the owner approves a grant, the phone signs its
   sites (`tafs-chrome/sites/v1` over `{chrome_id, grant, sites}`). A run's first step carries that as `sites_signed`, and
   its `sites` must lie within the signed list (`protocol.checkSites`, with the paired `phone_key`). Later steps can never
