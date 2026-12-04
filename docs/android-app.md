@@ -1217,9 +1217,10 @@ dropped at sign-out, and never offered to a view-only session. Tapping it sends 
 as `…/live` is (the approval key behind the fingerprint, `KIFF-Device-Signature`; `AppModel.goBackFromCoach`).
 Backed out of the prompt, nothing is sent and the button stays. The app reads tafs cloud's
 answer by its `code`:
-- `go_back_*` (expired, used, for Cards that changed, …): nothing went back and the way back is spent, so the button goes,
+- any other `go_back_*` (expired, used, for Cards that changed, …): nothing went back and the way back is spent, so the button goes,
   and tafs cloud's `words` show, or the app's own line that version `from` didn't go live, until tafs cloud sends some;
-- 409 with no code: that version is live already, so it's done;
+- `go_back_live_already`, or a 409 with no code from a tafs cloud before it: that version is live already, so it's done and
+  the versions are read again, with nothing said;
 - any other refusal (the check's `no_tool`, a 503 `cards_unread`): nothing was spent, so its words show and the button stays.
 
 As iPhone and iPad will (they follow); `CoachGoBackTest`, `GoBackIntentTest`.

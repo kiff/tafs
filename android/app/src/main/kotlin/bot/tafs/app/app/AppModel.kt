@@ -8657,6 +8657,62 @@ class AppModel(
     }
   }
 
+  /** A Go back button was tapped (install line B): its way back is kept for the taf's versions, where it's confirmed and signed. */
+  fun offerGoBack(goBack: bot.tafs.app.push.Alert.GoBack) {
+    _goBacks.update { it + (goBack.tafCloudId to goBack) }
+  }
+
+  /**
+   * Goes back from the version Coach installed itself (install line B, `POST …/versions/{from}/go-back`): the person's own signed
+   * act, the fingerprint over the request as `…/live` is, never sent unsigned or from a view-only session. Backed out, nothing is
+   * sent and the way back stays. Refused (409 `go_back_*`), nothing switched: the way back is dropped, and tafs cloud's words,
+   * or the app's own until it sends some, say version [from] is still in Versions. Any other refusal (the check's `no_tool`,
+   * a 503 `cards_unread`) spends nothing, so the way back stays under its words. 409 with no code is tafs cloud saying that
+   * version is live already, as is `go_back_live_already`: done. True when version [from] is live.
+   */
+  suspend fun goBackFromCoach(tafId: String): Boolean {
+    val s = _state.value
+    val tenant = kiffTenant
+    val taf = s.taf(tafId)
+    val cloudId = taf?.cloudId
+    if (s.mode != Mode.kiff || tenant == null || taf == null || cloudId == null) return false
+    val back = goBack(tafId, clock()) ?: return false
+    if (s.approvalViewOnly) {
+      versionError(tafId, Words.Approval.viewOnly)
+      return false
+    }
+    val generation = accountGeneration
+    versionError(tafId, null)
+    try {
+      cloud.goBackSigned(cloudId, back.from, back.token, tenant) { built ->
+        signer.signCritical(Words.Version.Prompt.use(n = back.from.toString(), taf = taf.name)) { built() }
+      }
+    } catch (e: SignerException) {
+      return false
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: CloudError) {
+      if (generation != accountGeneration) return false
+      // A Go back refused (`go_back_*`) is spent; any other refusal comes before the token is taken (the check's, `no_tool`),
+      // so the way back stays. Version [from] live already (`go_back_live_already`, or a 409 with no code from a tafs cloud
+      // before it) is done: the versions are read again and nothing is said.
+      if (e.status == 409 && (e.code == null || e.code.startsWith("go_back_"))) _goBacks.update { it - cloudId }
+      if (e.status == 409 && (e.code == null || e.code == GO_BACK_LIVE_ALREADY)) {
+        loadVersions(tafId)
+        return generation == accountGeneration
+      }
+      versionError(tafId, e.words ?: Words.Version.notLive(n = back.from.toString(), why = ErrorWords.of(e)))
+      return false
+    } catch (e: Exception) {
+      if (generation == accountGeneration) versionError(tafId, Words.Version.notLive(n = back.from.toString(), why = ErrorWords.of(e)))
+      return false
+    }
+    if (generation != accountGeneration) return false
+    _goBacks.update { it - cloudId }
+    loadVersions(tafId)
+    return generation == accountGeneration
+  }
+
   /**
    * Begins the switch to a version: tafs cloud prepares the Card draft it waits for, which the owner then reads, and
    * from here nothing of the taf runs. With [redraft], its Cards are drafted again. Null, with the reason in
@@ -8717,61 +8773,6 @@ class AppModel(
    * with no Card draft is (a second one: the approval key signs one message per fingerprint); the answer is sent after. What's in the
    * way of the switch is stopped first.
    */
-  /** A Go back button was tapped (install line B): its way back is kept for the taf's versions, where it's confirmed and signed. */
-  fun offerGoBack(goBack: bot.tafs.app.push.Alert.GoBack) {
-    _goBacks.update { it + (goBack.tafCloudId to goBack) }
-  }
-
-  /**
-   * Goes back from the version Coach installed itself (install line B, `POST …/versions/{from}/go-back`): the person's own signed
-   * act, the fingerprint over the request as `…/live` is, never sent unsigned or from a view-only session. Backed out, nothing is
-   * sent and the way back stays. Refused (409 `go_back_*`), nothing switched: the way back is dropped, and tafs cloud's words,
-   * or the app's own until it sends some, say version [from] is still in Versions. Any other refusal (the check's `no_tool`,
-   * a 503 `cards_unread`) spends nothing, so the way back stays under its words. 409 with no code is tafs cloud saying that
-   * version is live already: done. True when version [from] is live.
-   */
-  suspend fun goBackFromCoach(tafId: String): Boolean {
-    val s = _state.value
-    val tenant = kiffTenant
-    val taf = s.taf(tafId)
-    val cloudId = taf?.cloudId
-    if (s.mode != Mode.kiff || tenant == null || taf == null || cloudId == null) return false
-    val back = goBack(tafId, clock()) ?: return false
-    if (s.approvalViewOnly) {
-      versionError(tafId, Words.Approval.viewOnly)
-      return false
-    }
-    val generation = accountGeneration
-    versionError(tafId, null)
-    try {
-      cloud.goBackSigned(cloudId, back.from, back.token, tenant) { built ->
-        signer.signCritical(Words.Version.Prompt.use(n = back.from.toString(), taf = taf.name)) { built() }
-      }
-    } catch (e: SignerException) {
-      return false
-    } catch (e: CancellationException) {
-      throw e
-    } catch (e: CloudError) {
-      if (generation != accountGeneration) return false
-      // A Go back refused (`go_back_*`) is spent; any other refusal comes before the token is taken (the check's, `no_tool`),
-      // so the way back stays. 409 with no code at all is tafs cloud saying the version is live already.
-      if (e.status == 409 && (e.code == null || e.code.startsWith("go_back_"))) _goBacks.update { it - cloudId }
-      if (e.status == 409 && e.code == null) {
-        loadVersions(tafId)
-        return generation == accountGeneration
-      }
-      versionError(tafId, e.words ?: Words.Version.notLive(n = back.from.toString(), why = ErrorWords.of(e)))
-      return false
-    } catch (e: Exception) {
-      if (generation == accountGeneration) versionError(tafId, Words.Version.notLive(n = back.from.toString(), why = ErrorWords.of(e)))
-      return false
-    }
-    if (generation != accountGeneration) return false
-    _goBacks.update { it - cloudId }
-    loadVersions(tafId)
-    return generation == accountGeneration
-  }
-
   suspend fun useVersion(version: Version, tafId: String, shownDraft: String? = null, approving: HeldCall? = null): Boolean {
     val s = _state.value
     val tenant = kiffTenant
@@ -11571,3 +11572,6 @@ private val PLAIN_PATH = Regex("^/[A-Za-z0-9/_.~-]*$")
 
 /** A taf with no app's approval, in tafs cloud's checked words ([AppModel.noAppWords]): what its one fingerprint approves. */
 data class NoAppWords(val title: String, val text: String, val draftVersion: String)
+
+/** tafs cloud's code for a Go back whose version is live already (install line B). */
+private const val GO_BACK_LIVE_ALREADY = "go_back_live_already"

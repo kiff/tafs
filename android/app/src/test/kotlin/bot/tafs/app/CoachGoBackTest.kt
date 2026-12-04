@@ -166,6 +166,19 @@ class CoachGoBackTest {
     assertNull(m.state.value.versionErrors["refunds-1"])
   }
 
+  /** tafs cloud's own code for the same (tafs#2808): done, the versions read again, and no "didn't go live" said over it. */
+  @Test fun liveAlreadyByItsCodeIsDone() = runTest {
+    reads()
+    transport.answer(goBack1, 409, """{"error":"that version is live already","code":"go_back_live_already"}""")
+    val m = model()
+    m.offerGoBack(back)
+    val readsBefore = transport.requestsTo("GET /v1/tafs/taf_1/versions").size
+    assertTrue(m.goBackFromCoach("refunds-1"))
+    assertNull(m.goBack("refunds-1", t0))
+    assertNull(m.state.value.versionErrors["refunds-1"])
+    assertTrue("the versions are read again", transport.requestsTo("GET /v1/tafs/taf_1/versions").size > readsBefore)
+  }
+
   /** Cards that couldn't be read (503): nothing spent, so the way back stays to try again. */
   @Test fun cardsUnreadKeepTheWayBack() = runTest {
     reads()
