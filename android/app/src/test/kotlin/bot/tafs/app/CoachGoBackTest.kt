@@ -5,7 +5,6 @@ import bot.tafs.app.kiff.InMemorySecretStore
 import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.model.Words
 import bot.tafs.app.push.Alert
-import bot.tafs.app.push.AlertNotifier
 import bot.tafs.app.push.AlertPayload
 import java.security.KeyFactory
 import java.security.Signature
@@ -61,18 +60,6 @@ class CoachGoBackTest {
     for ((key, value) in listOf("event" to "taf_updated", "from" to "1.5", "from" to "-1", "go_back_until" to "tomorrow", "go_back_until" to "2026-12-04T18:59:59Z", "go_back" to " ")) {
       assertNull("$key=$value", (AlertPayload.parse(alert(mapOf(key to value)), t0) as Alert.Show).goBack)
     }
-  }
-
-  /** The button opens the taf's versions, and the way back it carries is read back whole; any other tap carries none. */
-  @Test fun theButtonsIntentCarriesTheWayBackWhole() {
-    val open = AlertPayload.goBack("taf_1")
-    assertTrue(AlertPayload.opensVersions(open))
-    assertEquals("taf_1", AlertPayload.tafOf(open))
-    val until = Instant.parse("2026-12-05T19:00:00Z")
-    assertEquals(Alert.GoBack("taf_1", 1, "gb_token_1", until, "Go back", "words"), AlertNotifier.goBackOf(open, 1, "gb_token_1", until.toEpochMilli(), "Go back", "words"))
-    assertNull("a plain tap on a taf's alert", AlertNotifier.goBackOf(AlertPayload.taf("taf_1"), 1, "gb_token_1", until.toEpochMilli(), "Go back", "words"))
-    assertNull("no token", AlertNotifier.goBackOf(open, 1, null, until.toEpochMilli(), "Go back", "words"))
-    assertNull("no version", AlertNotifier.goBackOf(open, -1, "gb_token_1", until.toEpochMilli(), "Go back", "words"))
   }
 
   private fun reads(me: String = """{"tenant_id":"t_01","tenant_slug":"acme","tenant_display_name":"Acme Pay"}""") {

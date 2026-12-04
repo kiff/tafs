@@ -319,14 +319,7 @@ class MainActivity : FragmentActivity() {
   /** A Go back button was tapped (install line B): its way back is kept for the taf's versions, where it's confirmed and signed. */
   private fun takeGoBack(intent: Intent?) {
     if (intent == null) return
-    AlertNotifier.goBackOf(
-      intent.getStringExtra(AlertNotifier.EXTRA_OPEN),
-      intent.getIntExtra(AlertNotifier.EXTRA_GO_BACK_FROM, -1),
-      intent.getStringExtra(AlertNotifier.EXTRA_GO_BACK_TOKEN),
-      intent.getLongExtra(AlertNotifier.EXTRA_GO_BACK_UNTIL, 0L),
-      intent.getStringExtra(AlertNotifier.EXTRA_GO_BACK_LABEL),
-      intent.getStringExtra(AlertNotifier.EXTRA_GO_BACK_WORDS),
-    )?.let { goBackFromAlert = it }
+    AlertNotifier.goBackOf(intent, bot.tafs.app.push.GoBackKeep.of(this))?.let { goBackFromAlert = it }
   }
 
   /**
