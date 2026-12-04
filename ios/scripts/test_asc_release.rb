@@ -524,6 +524,28 @@ class AscPrepareTest < Minitest::Test
   end
 end
 
+# The listing's URLs as the repository holds them: each language's privacy policy URL is the privacy page its own
+# description links, and its support URL is its own language's support page where kiff.dev serves one, else English's.
+class StoreListingUrlsTest < Minitest::Test
+  ROOT = File.expand_path("../store/listing", __dir__)
+  # kiff.dev's support pages that answer: every other language takes English's.
+  SUPPORT_PAGES = %w[de es fr it nl pl pt].freeze
+
+  def test_each_language_links_the_privacy_page_its_description_links_and_a_support_page_kiff_dev_serves
+    locales = Dir.children(ROOT).select { |l| File.directory?(File.join(ROOT, l)) }.sort
+    assert_operator locales.size, :>=, 30
+    locales.each do |l|
+      privacy = File.read(File.join(ROOT, l, "privacy_policy_url.txt")).strip
+      support = File.read(File.join(ROOT, l, "support_url.txt")).strip
+      linked = File.read(File.join(ROOT, l, "description.txt")).scan(%r{https://kiff\.dev/(?:[a-z]{2}/)?privacy}).uniq
+      assert_equal [privacy], linked, "#{l}: the privacy policy URL is the page the description links"
+      code = privacy[%r{\Ahttps://kiff\.dev/([a-z]{2})/privacy\z}, 1]
+      want = SUPPORT_PAGES.include?(code) ? "https://kiff.dev/#{code}/support" : "https://kiff.dev/support"
+      assert_equal want, support, "#{l}: the support URL"
+    end
+  end
+end
+
 class AscListingTest < Minitest::Test
   APP = "/v1/apps?filter[bundleId]=bot.tafs.app"
   VERSION = "/v1/apps/SECRET-APP/appStoreVersions?filter[platform]=IOS&filter[versionString]=1.1"
