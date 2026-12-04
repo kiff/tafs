@@ -219,8 +219,14 @@ def tall(kind, n, look, head, giant, st):
         sts, sbw, spad = 80, 9, "40px 62px"
         bsize = 500
     src = f"PLAY/{look[kind]}" if kind == "play" else f"FULL/{look[kind]}"
+    two = kind in ("iphone", "play") and len(giant) > 7 and " " in giant
+    # how far the giant word tucks under the device; on Play a word on two lines ends above the
+    # sticker instead, or the sticker and the phone hide most of its second line
+    under = int(dw * (.07 if kind == "ipad" else .18))
+    if kind == "play" and two and "badge" not in look and st:
+        under = -int(sts * 1.4)
     body = f"""<div class="big" style="left:{pad}px;top:{int(pad * 1.6)}px;width:{W - 2 * pad}px;font-size:{hs}px">{head}</div>
-<div class="giant" data-w="{int(W * 1.01)}" data-max="{int(H * .25)}" data-under="{int(dw * (.07 if kind == 'ipad' else .18))}" style="left:-{int(pad * .3)}px">{giant_html(giant, kind in ("iphone", "play") and len(giant) > 7)}</div>
+<div class="giant" data-w="{int(W * 1.01)}" data-max="{int(H * .25)}" data-under="{under}" style="left:-{int(pad * .3)}px">{giant_html(giant, two)}</div>
 <div class="dev" style="--pr:{pr}px;--pp:{pp}px;width:{dw}px;left:{(W - dw) // 2}px;top:{dtop}px"><img src="{src}" alt=""></div>"""
     if "badge" in look:
         ring, mid = st

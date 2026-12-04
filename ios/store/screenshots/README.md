@@ -44,3 +44,4 @@ The same generator draws Play's images, from the Android app's own captures in `
   each locale's own words.
 - **Frames 01 to 05** are drawn over `2-tafs`, `4-coach`, `3-needs-you`, `7-record` and `8-connect-apps`.
 - **05 carries the "it never sees your passwords" sticker** in every locale: Play's images are rendered with `--after-chrome`.
+- **A giant word on two lines ends above the sticker** on Play (05's "your apps"), so the sticker and the phone don't hide its second line.
