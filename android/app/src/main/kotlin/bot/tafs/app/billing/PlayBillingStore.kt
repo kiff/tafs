@@ -194,9 +194,9 @@ class PlayBillingStore(context: Context) : PlayStore {
         }
       },
       keep = {
-        // Acknowledged, never consumed: Play keeps it owned and doesn't refund it after three days. Play's refusal is an error,
-        // so the caller can try again on the next Restore.
-        if (!acknowledged) {
+        // A pack: acknowledged, never consumed, so Play keeps it owned and doesn't refund it after three days. Play's refusal is
+        // an error, so the caller can try again on the next Restore. Never a subscription (acknowledgesWhenKept).
+        if (acknowledgesWhenKept(subscription, acknowledged)) {
           connected()
           val r = client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(purchaseToken).build())
           if (r.responseCode != BillingClient.BillingResponseCode.OK) throw IllegalStateException(unreachableOr(r))
@@ -238,6 +238,13 @@ class PlayBillingStore(context: Context) : PlayStore {
   }
 
   companion object {
+    /**
+     * Whether keeping another account's purchase acknowledges it here: a pack not yet acknowledged, never a subscription. KIFF
+     * acknowledges a subscription when it grants it; one it can't grant (its account deleted, say) stays unacknowledged, so
+     * Play refunds it rather than renewing a plan nobody has.
+     */
+    fun acknowledgesWhenKept(subscription: Boolean, acknowledged: Boolean): Boolean = !subscription && !acknowledged
+
     /** Play's codes for not being reached now (no network, its service down, timed out or gone): worth trying again, unlike not selling. Billing 9 says a timeout as SERVICE_UNAVAILABLE. */
     fun unreachable(code: Int): Boolean = code in setOf(
       BillingClient.BillingResponseCode.NETWORK_ERROR,

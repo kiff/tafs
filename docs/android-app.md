@@ -580,9 +580,10 @@ recorded or cancelled keep their own words (`PurchasesTest`, `PlanBuyPanelTest`)
   treats a subscription as a pack.
 - **A purchase made for another tafs account** on this Google account (KIFF answers `403 not_this_account`) says so
   ("This purchase belongs to another tafs account…") and is **never finished here**: a pack isn't consumed on a phone
-  signed in to another account. It's acknowledged only (`StorePurchase.keep`), so Play doesn't refund it after three days
+  signed in to another account. A pack is acknowledged only (`StorePurchase.keep`), so Play doesn't refund it after three days
   unacknowledged, and stays owned, where that account's Restore and KIFF can still find it (a failed acknowledgement is
-  tried again on the next Restore),
+  tried again on the next Restore). A subscription is never acknowledged here (`PlayBillingStore.acknowledgesWhenKept`):
+  KIFF acknowledges one when it grants it, and one it can't grant is left for Play to refund rather than renew,
   so a lost Play notice can't leave it paid and uncredited (`PurchasesTest.anotherAccountsPurchaseIsNeverFinishedHere`).
   While it's held, this Google account can't buy that same pack again (Play says it's already owned).
 - **The First month pack** (`bot.tafs.credits.firstmonth`, KIFF's pack with `"once": true`) shows

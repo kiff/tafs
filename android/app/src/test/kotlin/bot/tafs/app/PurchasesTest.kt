@@ -299,6 +299,14 @@ class PurchasesTest {
     assertFalse(PlayBillingStore.unreachable(com.android.billingclient.api.BillingClient.BillingResponseCode.ITEM_UNAVAILABLE))
   }
 
+  /** Keeping another account's purchase acknowledges a pack, never a subscription: one KIFF can't grant must be left for Play to refund. */
+  @Test fun keepingAcknowledgesAPackNeverASubscription() {
+    assertTrue(PlayBillingStore.acknowledgesWhenKept(subscription = false, acknowledged = false))
+    assertFalse("already acknowledged", PlayBillingStore.acknowledgesWhenKept(subscription = false, acknowledged = true))
+    assertFalse("a subscription", PlayBillingStore.acknowledgesWhenKept(subscription = true, acknowledged = false))
+    assertFalse(PlayBillingStore.acknowledgesWhenKept(subscription = true, acknowledged = true))
+  }
+
   @Test fun aRestoreSaysHowItWentUnderRestore() = runTest {
     val m = model(playBilling = true)
     play.held = mutableListOf(play.made("pack_rayo", token = "tok_back"))
