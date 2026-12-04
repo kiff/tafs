@@ -1,0 +1,227 @@
+import copy
+import json
+import os
+import sys
+import tempfile
+import unittest
+import urllib.error
+import urllib.parse
+from decimal import Decimal
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import play_packs as k  # noqa: E402
+import play_prices as pp  # noqa: E402
+
+
+def money(cur, units, nanos=0):
+    return {"currencyCode": cur, "units": str(units), "nanos": nanos}
+
+
+def template():
+    """The 1,500 as Play gives it: one purchase option, sold in five countries, one of them not available."""
+    return {"packageName": pp.PACKAGE, "productId": "bot.tafs.credits.1500", "regionsVersion": {"version": "2026/01"},
+            "listings": [{"languageCode": "en-US", "title": "1,500 credits", "description": "text"}],
+            "purchaseOptions": [{"purchaseOptionId": "buy", "state": "ACTIVE", "buyOption": {"legacyCompatible": True},
+                                 "taxAndComplianceSettings": {"withdrawalRightType": "WITHDRAWAL_RIGHT_DIGITAL_CONTENT"},
+                                 "regionalPricingAndAvailabilityConfigs": [
+                                     {"regionCode": "FR", "availability": "AVAILABLE", "price": money("EUR", 29, 990_000_000)},
+                                     {"regionCode": "DE", "availability": "AVAILABLE", "price": money("EUR", 29, 990_000_000)},
+                                     {"regionCode": "US", "availability": "AVAILABLE", "price": money("USD", 31, 990_000_000)},
+                                     {"regionCode": "JP", "availability": "AVAILABLE", "price": money("JPY", 4900)},
+                                     {"regionCode": "GB", "availability": "AVAILABLE", "price": money("GBP", 25, 990_000_000)},
+                                     {"regionCode": "RU", "availability": "NO_LONGER_AVAILABLE"}]}]}
+
+
+BANDS = {"bands": {"A-EU": {"currency": "EUR", "countries": ["FR", "DE"]}, "A": {"currency": "USD", "countries": ["US", "JP"]}},
+         "products": {"bot.tafs.credits.1500": {"kind": "one_time", "prices": {"A-EU": "29.84", "A": "25.95"}},
+                      "bot.tafs.credits.1000": {"kind": "one_time", "prices": {"A-EU": "21.80", "A": "18.90"}}}}
+SPEC = {"like": "bot.tafs.credits.1500", "packs": [{"product": "bot.tafs.credits.1000", "listings": [
+    {"languageCode": "en-US", "title": "1,000 credits", "description": "1,000 credits for your tafs. Credits from a pack never expire."}]}]}
+
+
+class Packs(unittest.TestCase):
+    def setUp(self):
+        self.calls = []
+        # Play: read at oneTimeProducts/{id}, written at onetimeproducts/{id}; a new product starts inactive.
+        self.store = {"bot.tafs.credits.1500": template()}
+        self.charm = None
+        self.real = k.urllib.request.urlopen
+
+        def urlopen(req, timeout=0):
+            path = req.full_url.replace(pp.API, "")
+            base, _, query = path.partition("?")
+            method = req.get_method()
+            sent = json.loads(req.data) if req.data else None
+            self.calls.append((method, base, urllib.parse.parse_qs(query), sent))
+            pid = base.split("/")[2].split(":")[0] if base.count("/") >= 2 else ""
+            if method == "GET" and base.startswith("/oneTimeProducts/") and pid in self.store:
+                return Answer(copy.deepcopy(self.store[pid]))
+            if method == "PATCH" and base.startswith("/onetimeproducts/"):
+                made = copy.deepcopy(sent)
+                made["regionsVersion"] = {"version": urllib.parse.parse_qs(query)["regionsVersion.version"][0]}
+                for o in made["purchaseOptions"]:
+                    o["state"] = "DRAFT"
+                if self.charm:
+                    self.charm(made)
+                self.store[pid] = made
+                return Answer(copy.deepcopy(made))
+            if method == "POST" and base.endswith("/purchaseOptions:batchUpdateStates") and pid in self.store:
+                for r in sent["requests"]:
+                    for o in self.store[pid]["purchaseOptions"]:
+                        if o["purchaseOptionId"] == r["activatePurchaseOptionRequest"]["purchaseOptionId"]:
+                            o["state"] = "ACTIVE"
+                return Answer({})
+            raise urllib.error.HTTPError(req.full_url, 404, "not found", {}, None)
+
+        k.urllib.request.urlopen = urlopen
+
+    def tearDown(self):
+        k.urllib.request.urlopen = self.real
+
+    def table(self):
+        return k.plan("tok", SPEC, BANDS)
+
+    def test_the_plan_copies_the_template_and_prices_each_country_by_its_band(self):
+        t = self.table()
+        self.assertEqual({c[0] for c in self.calls}, {"GET"})
+        self.assertEqual(len(t), 1)
+        p = t[0]
+        self.assertEqual((p["product"], p["purchase_option"], p["regions_version"]), ("bot.tafs.credits.1000", "buy", "2026/01"))
+        self.assertEqual(p["buy_option"], {"legacyCompatible": True})
+        self.assertEqual(p["tax"], {"withdrawalRightType": "WITHDRAWAL_RIGHT_DIGITAL_CONTENT"})
+        got = {c["region"]: (c.get("price"), c.get("currency"), c["availability"]) for c in p["configs"]}
+        # The bands' base countries get the band price exactly.
+        self.assertEqual(got["FR"], ("21.80", "EUR", "AVAILABLE"))
+        self.assertEqual(got["US"], ("18.90", "USD", "AVAILABLE"))
+        # Germany keeps its place in A-EU: €29.99 × 21.80 / 29.99.
+        self.assertEqual(got["DE"], ("21.80", "EUR", "AVAILABLE"))
+        # Japan, in A: ¥4,900 × 18.90 / 31.99 = 2,894.9…, whole yen, rounded down.
+        self.assertEqual(got["JP"], ("2894", "JPY", "AVAILABLE"))
+        # The United Kingdom is in no band: A's ratio, £25.99 × 18.90 / 31.99 = 15.355…, to the cent, down.
+        self.assertEqual(got["GB"], ("15.35", "GBP", "AVAILABLE"))
+        # A country the template isn't sold in stays that way, with no price.
+        self.assertEqual(got["RU"], (None, None, "NO_LONGER_AVAILABLE"))
+        k.check_table(t)
+
+    def test_no_price_ends_in_99(self):
+        self.store["bot.tafs.credits.1500"]["purchaseOptions"][0]["regionalPricingAndAvailabilityConfigs"][3]["price"] = money("USD", 10, 0)
+        bands = copy.deepcopy(BANDS)
+        bands["bands"]["A"]["countries"].append("PA")
+        self.store["bot.tafs.credits.1500"]["purchaseOptions"][0]["regionalPricingAndAvailabilityConfigs"].append(
+            {"regionCode": "PA", "availability": "AVAILABLE", "price": money("USD", 31, 999_000_000)})
+        t = k.plan("tok", SPEC, bands)
+        for c in t[0]["configs"]:
+            if "price" in c:
+                self.assertFalse(c["price"].endswith(".99"), c)
+        k.check_table(t)
+        t[0]["configs"][0]["price"] = "21.99"
+        with self.assertRaises(ValueError):
+            k.check_table(t)
+
+    def test_a_pack_already_on_play_is_refused_by_the_plan_and_by_create(self):
+        self.store["bot.tafs.credits.1000"] = template()
+        with self.assertRaises(ValueError):
+            self.table()
+        del self.store["bot.tafs.credits.1000"]
+        t = self.table()
+        self.store["bot.tafs.credits.1000"] = template()
+        self.calls.clear()
+        with self.assertRaises(SystemExit):
+            k.create("tok", t)
+        self.assertEqual({c[0] for c in self.calls}, {"GET"}, "something was written over a pack Play has")
+
+    def test_create_writes_each_pack_reads_it_back_then_activates(self):
+        t = self.table()
+        self.calls.clear()
+        lines = k.create("tok", t)
+        methods = [(c[0], c[1]) for c in self.calls]
+        self.assertEqual(methods, [
+            ("GET", "/oneTimeProducts/bot.tafs.credits.1000"),
+            ("PATCH", "/onetimeproducts/bot.tafs.credits.1000"),
+            ("GET", "/oneTimeProducts/bot.tafs.credits.1000"),
+            ("POST", "/oneTimeProducts/bot.tafs.credits.1000/purchaseOptions:batchUpdateStates"),
+            ("GET", "/oneTimeProducts/bot.tafs.credits.1000")])
+        _, _, query, sent = self.calls[1]
+        self.assertEqual(query["allowMissing"], ["true"])
+        self.assertEqual(query["regionsVersion.version"], ["2026/01"])
+        self.assertEqual(sent["productId"], "bot.tafs.credits.1000")
+        self.assertEqual(sent["listings"], SPEC["packs"][0]["listings"])
+        prices = {c["regionCode"]: c.get("price") for c in sent["purchaseOptions"][0]["regionalPricingAndAvailabilityConfigs"]}
+        self.assertEqual(prices["US"], money("USD", 18, 900_000_000))
+        self.assertIsNone(prices["RU"])
+        self.assertEqual(lines[-1], "bot.tafs.credits.1000: ACTIVE")
+        self.assertEqual(self.store["bot.tafs.credits.1000"]["purchaseOptions"][0]["state"], "ACTIVE")
+
+    def test_a_pack_that_reads_back_wrong_is_never_put_on_sale(self):
+        t = self.table()
+
+        def charm(made):
+            for c in made["purchaseOptions"][0]["regionalPricingAndAvailabilityConfigs"]:
+                if c["regionCode"] == "US":
+                    c["price"] = money("USD", 18, 990_000_000)
+        self.charm = charm
+        with self.assertRaises(SystemExit) as e:
+            k.create("tok", t)
+        self.assertIn("US: 18.99 USD, not 18.90 USD", str(e.exception))
+        self.assertNotIn("POST", [c[0] for c in self.calls])
+        self.assertEqual(self.store["bot.tafs.credits.1000"]["purchaseOptions"][0]["state"], "DRAFT")
+
+    def test_every_pack_reads_back_before_any_is_activated(self):
+        spec = copy.deepcopy(SPEC)
+        spec["packs"].append({"product": "bot.tafs.credits.3000", "listings": SPEC["packs"][0]["listings"]})
+        bands = copy.deepcopy(BANDS)
+        bands["products"]["bot.tafs.credits.3000"] = {"kind": "one_time", "prices": {"A-EU": "51", "A": "46.80"}}
+        t = k.plan("tok", spec, bands)
+        self.calls.clear()
+        k.create("tok", t)
+        kinds = [c[0] for c in self.calls]
+        self.assertLess(max(i for i, m in enumerate(kinds) if m == "PATCH"), kinds.index("POST"))
+
+    def test_the_digest_follows_every_cell(self):
+        t = self.table()
+        d = k.digest(t)
+        self.assertRegex(d, r"^[0-9a-f]{16}$")
+        t2 = copy.deepcopy(t)
+        t2[0]["configs"][0]["price"] = "21.70"
+        self.assertNotEqual(k.digest(t2), d)
+
+    def test_only_its_three_calls(self):
+        for method, path in (("GET", "/onetimeproducts/bot.tafs.credits.1000"), ("PATCH", "/onetimeproducts/bot.tafs.credits.1000?updateMask=x"),
+                             ("PATCH", "/subscriptions/bot.tafs.solo.monthly?allowMissing=true&x=1"), ("DELETE", "/oneTimeProducts/bot.tafs.credits.1000"),
+                             ("POST", "/oneTimeProducts/bot.tafs.credits.1000/purchaseOptions:batchDelete")):
+            with self.assertRaises(SystemExit):
+                k.call(method, path, "tok")
+
+    def test_the_packs_file_is_checked(self):
+        f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "new_packs.json")
+        spec = k.load_packs(f)
+        self.assertEqual(spec["like"], "bot.tafs.credits.1500")
+        self.assertEqual([p["product"] for p in spec["packs"]], ["bot.tafs.credits.1000", "bot.tafs.credits.3000", "bot.tafs.credits.12000"])
+        with open(pp.BANDS, encoding="utf-8") as b:
+            bands = json.load(b)
+        for p in spec["packs"]:
+            self.assertEqual(bands["products"][p["product"]]["kind"], "one_time")
+        bad = copy.deepcopy(spec)
+        bad["packs"][0]["listings"][0]["title"] = "x" * 56
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as tf:
+            json.dump(bad, tf)
+        with self.assertRaises(ValueError):
+            k.load_packs(tf.name)
+
+
+class Answer:
+    def __init__(self, body):
+        self.body = body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def read(self):
+        return json.dumps(self.body).encode()
+
+
+if __name__ == "__main__":
+    unittest.main()

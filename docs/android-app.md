@@ -478,6 +478,27 @@ than the build's commits nothing.
   only those calls (a read at the lower-case path answered 404 for packs Play has). Prices on Play are public, so the
   cells are printed. The table in the repository is the first run's one cell: Solo (`bot.tafs.solo.monthly`) in France at
   €12.45; the full table follows from a plan run, in its own pull request.
+- **New packs on Play** (`android/play/play_packs.py`, the same workflow's `packs-plan` and `packs-create` modes, from main
+  only): it creates the credit packs Play doesn't have yet, listed in `android/play/new_packs.json`, each made like the
+  pack named in its `like` (today the 1,500).
+  - **What a new pack copies:** that pack's purchase option id, buy option, tax and compliance settings, and the countries
+    it's sold in, with their availability.
+  - **What it has of its own:** its listing (`new_packs.json`, title ≤55 and description ≤200 characters) and its prices.
+    A country's price is the template's price there today × (the new pack's price in `bands.json` ÷ the template's price
+    in the band's base country today). The base country gets the band price exactly, and a country in no band takes band
+    A's ratio. It's rounded down as the price plan rounds, and never ends in .99.
+  - **packs-plan** reads the template and checks each new pack isn't on Play. It writes the table that would create them
+    as the run's `packs-plan` artifact and prints its digest. Nothing is written to Play. The table is reviewed as
+    `android/play/new_packs_table.json` in its own pull request.
+  - **packs-create** takes that digest and runs in `play-prices`.
+    1. It checks the table: prices are plain amounts above zero and none ends in .99.
+    2. It refuses the whole run if any pack is already on Play. It creates only and never changes an existing product.
+    3. It creates each pack, inactive (`PATCH …/onetimeproducts/{id}?allowMissing=true`), and reads it back. Any cell that
+       isn't exactly the table's price, currency or availability stops the run, with nothing on sale.
+    4. Only once every pack reads back right does it activate them (`purchaseOptions:batchUpdateStates`) and read each
+       state back as `ACTIVE`.
+  - Its only calls are those three, by their exact shape. KIFF lists a new pack on Google only once its sold switch is on,
+    after Play's read-back shows it active.
 - **The Wear OS watch** has its own release job (`wear-release`), track (`wear:internal`) and variable (`WEAR_UPLOAD`),
   signed with the same upload key (docs/watch-wear.md, Versions). A run by hand builds the phone's bundle unless its
   `form` is `wear`.
