@@ -22,7 +22,7 @@ CO VIDÍTE
 • O tom, co se opravdu stalo, rozhodujete vy: když aplikace nemůže potvrdit, že akce proběhla, tafs se vás zeptá „Stalo se to?“ Nic se nepočítá jako hotové na základě odhadu.
 
 VAŠE DATA
-Žádný taf nikdy nevidí vaše hesla ani tokeny. Schválení se podepisují klíčem uloženým v zabezpečeném hardwaru vašeho zařízení. Tlačítko Zastavit okamžitě zastaví jeden taf, nebo všechny. Žádné reklamy, žádné trackery. Účet smažete v aplikaci v části Účet, nebo navštivte kiff.dev/cs/privacy#delete-account.
+Žádný taf nikdy nevidí vaše hesla. Schválení se podepisují klíčem uloženým v zabezpečeném hardwaru vašeho zařízení. Tlačítko Zastavit okamžitě zastaví jeden taf, nebo všechny. Žádné reklamy, žádné trackery. Účet smažete v aplikaci v části Účet, nebo navštivte kiff.dev/cs/privacy#delete-account.
 
 TARIFY
 Solo s 500 kredity měsíčně, Solo Plus a Solo Max s 3 000 a 12 000 kredity měsíčně a balíčky kreditů, které nikdy nevyprší, to vše koupíte v aplikaci přes App Store. Každý běh tafu spotřebuje kredity za AI, kterou použil. Tichá kontrola, když není nic nového, nestojí nic. Coach je v ceně: stačí na nastavení zhruba 4 nových úkolů měsíčně. Nad tento rámec čerpá Coach za svou pomoc vaše kredity. Bezplatná zkušební verze neexistuje.
