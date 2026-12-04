@@ -56,6 +56,7 @@ final class VoiceMode: NSObject, ObservableObject {
         self.remind = remind
         super.init()
         voice.delegate = self
+        if let demo = Screenshots.voiceDemo { shown = demo }
     }
 
     /// The headphones button: starts voice mode, or ends it.

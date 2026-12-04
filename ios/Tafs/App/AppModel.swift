@@ -11645,6 +11645,24 @@ extension AppModel {
 
 enum Screenshots {
     static var enabled: Bool { UserDefaults.standard.bool(forKey: "screenshots") }
+    /// `-voiceDemo listening|confirming|thinking|speaking|off`, with `-screenshots YES`, in a Debug build only: a chat shows the
+    /// voice button, already in that state, so the screens can be seen while voice mode's switch is off. Nothing listens or
+    /// speaks: the state is drawn, not run.
+    static var voiceDemo: VoiceMode.Shown? {
+        #if DEBUG
+        guard enabled else { return nil }
+        switch UserDefaults.standard.string(forKey: "voiceDemo") {
+        case "off": return .off
+        case "listening": return .listening
+        case "confirming": return .confirming
+        case "thinking": return .thinking
+        case "speaking": return .speaking
+        default: return nil
+        }
+        #else
+        return nil
+        #endif
+    }
     /// `-reduceMotion YES`, with `-screenshots YES`: the app moves as with Reduce Motion on (`Motion.reduced`), and
     /// UIKit's own animations are off. The UI tests pass it: an endless animation (a door's rim, the dial's
     /// breathing) kept the app from ever going idle, and XCTest waited a minute before each step.

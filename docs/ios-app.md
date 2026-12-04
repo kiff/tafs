@@ -1682,6 +1682,8 @@ and what's left out; `Views/BrowserWaysViews.swift` the screens; `App/AppModel+B
 `Views/VoiceButton.swift`): behind `VoiceMode.on`, **off in every build** until iOS 1.3. In a taf's chat, the headphones
 button talks to that taf hands-free and speaks its reply. Voice works with tafs only, never Coach, and never approves
 anything:
+- **Screenshots while it's off:** a Debug build with `-screenshots YES -voiceDemo <state>` shows the button in a chat over
+  the sample, drawn in that state with nothing listening or speaking; ios.yml's `voice` screenshot set takes each state.
 - **Offered only in the languages its command words cover** (`VoiceWords.hears`: English, Spanish, French, German,
   Portuguese, Italian).
 - **Device speech only.** The device's recognizer (`DeviceSpeech`, `requiresOnDeviceRecognition`) and the device's voice.

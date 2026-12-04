@@ -41,9 +41,9 @@ on:
         type: boolean
         default: false
       screenshots:
-        description: "Which screenshots: none, full (every screen, light, dark, largest text, iPad, landscape), key (a few screens, light and dark) languages (the main screens in each language the app ships, pt-BR included, then the iPad's Overview, Calendar and Week in French, Portuguese, Korean and Japanese) or reference (the iPad reference alone, light and dark, no keyboard focus: docs/screenshots/ipad/) or rtl (the main screens laid out right to left, with English words, and the iPad's Overview and Calendar) or preview (the main screens in a language not shipped yet, from the preview input: its missing lines read in English) or browser (browser batch 2's screens over the sample, light and dark: Connect apps' ways and saved sign-ins, Needs you's sign-in cards, a taf's setup and its browser connection). A screenshot run waits for an empty queue: it stops if another manual or tag run is queued or running."
+        description: "Which screenshots: none, full (every screen, light, dark, largest text, iPad, landscape), key (a few screens, light and dark) languages (the main screens in each language the app ships, pt-BR included, then the iPad's Overview, Calendar and Week in French, Portuguese, Korean and Japanese) or reference (the iPad reference alone, light and dark, no keyboard focus: docs/screenshots/ipad/) or rtl (the main screens laid out right to left, with English words, and the iPad's Overview and Calendar) or preview (the main screens in a language not shipped yet, from the preview input: its missing lines read in English) or voice (a taf's chat with the voice button in each state, drawn by the Debug -voiceDemo flag while voice mode's switch is off, light and dark) or browser (browser batch 2's screens over the sample, light and dark: Connect apps' ways and saved sign-ins, Needs you's sign-in cards, a taf's setup and its browser connection). A screenshot run waits for an empty queue: it stops if another manual or tag run is queued or running."
         type: choice
-        options: [none, full, key, languages, reference, rtl, preview, browser]
+        options: [none, full, key, languages, reference, rtl, preview, browser, voice]
         default: none
       preview:
         description: "For screenshots: preview, the language to show before it ships (in app/strings/languages.json's all, not shipped). ar (Arabic, right to left, with its own words) until it ships; ko and ja ship, and the languages set shows them."
@@ -823,6 +823,18 @@ jobs:
             xcrun simctl install "$DEVICE_ID" build/Build/Products/Debug-iphonesimulator/Tafs.app
             shoot "$PREVIEW-ipad-overview" -screenshots YES -tab tafs -signedIn YES "${loc[@]}"
             shoot "$PREVIEW-ipad-calendar" -screenshots YES -tab tafs -screen calendar -signedIn YES "${loc[@]}"
+            ls -la "$RUNNER_TEMP/shots"
+            exit 0
+          fi
+          # The voice set: a taf's chat with the voice button in each state (-voiceDemo, Debug only), light then dark.
+          if [ "$SET" = voice ]; then
+            for theme in light dark; do
+              xcrun simctl ui "$DEVICE_ID" appearance "$theme"
+              for state in off listening confirming thinking speaking; do
+                shoot "voice-$state-$theme" -screenshots YES -tab tafs -screen chat -voiceDemo "$state"
+              done
+            done
+            xcrun simctl ui "$DEVICE_ID" appearance light
             ls -la "$RUNNER_TEMP/shots"
             exit 0
           fi
