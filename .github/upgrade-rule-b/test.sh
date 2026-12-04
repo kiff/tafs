@@ -128,6 +128,19 @@ grep -v ' Replay, introductions with the first approval held$' "$steps" > "$tmp/
 awk '/##\[group\]Run / { hold = index($0, "-replay intros-hold") > 0 } !hold' "$log" > "$tmp/hold-gone.log"
 refused "$tmp/hold-gone.log" "$tmp/hold-gone.steps" "a run without the held replay" "\"Replay, introductions with the first approval held\" didn't run"
 
+# kiff/agents' eval.yml reads the run's repeat through env: every suite's line is -repeat "$REPEAT", and each step's env
+# in the log has the job's REPEAT. env_repeat Q rewrites each -repeat "3" so, with REPEAT Q beside it.
+env_repeat() {
+  awk -v q="$1" '/-repeat "3"/ { sub(/-repeat "3"/, "-repeat \"$REPEAT\""); print; if (q != "none") print $1 "   REPEAT: " q; next } { print }'
+}
+env_repeat 3 < "$log" > "$tmp/env3.log"
+grep -q -- '-repeat "\$REPEAT"' "$tmp/env3.log" && ! grep -q -- '-repeat "3"' "$tmp/env3.log" || { echo "FAIL  the REPEAT fixture wasn't rewritten"; failures=$((failures + 1)); }
+holds "$tmp/env3.log" "$steps" "every suite at -repeat \"\$REPEAT\" with REPEAT 3"
+env_repeat 2 < "$log" > "$tmp/env2.log"
+refused "$tmp/env2.log" "$steps" "a run at REPEAT 2" "ran at REPEAT \"2\", not the bar's repeat of 3"
+env_repeat none < "$log" > "$tmp/env-none.log"
+refused "$tmp/env-none.log" "$steps" "-repeat \"\$REPEAT\" with no REPEAT in the log" "ran at REPEAT \"\", not the bar's repeat of 3"
+
 # A floor step renamed (or gone) can't be matched to its repeat, so it refuses rather than pass at any repeat.
 sed 's/^14 success Setup on billing, invoices that stay drafts$/14 success Setup on billing, drafts only/' "$steps" > "$tmp/renamed.steps"
 refused "$log" "$tmp/renamed.steps" "a floor step renamed" "\"Setup on billing, invoices that stay drafts\" didn't run"

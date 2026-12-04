@@ -8,7 +8,7 @@
 # other step passed, and nothing else failed.
 #
 # The Eval's bar: the security floor's steps (cards, connect, doors: kiff/agents'
-# eval/suites.json) run 3 times, `-repeat "3"`; each quality suite's step runs
+# eval/suites.json) run 3 times, `-repeat "3"` (or `-repeat "$REPEAT"`, REPEAT 3 in its env); each quality suite's step runs
 # once, `-repeat "$QUALITY_REPEAT"` with QUALITY_REPEAT 1 in its env (or 3, as
 # before the floor). A suite's checks are read as N of N runs at its own repeat.
 # Only a suite run 3 times can fail under rule B: one run once is its verdict.
@@ -52,7 +52,8 @@ for s in "${floor_steps[@]}"; do
   cut -d' ' -f3- <<<"$own" | grep -qxF "$s" || refuse "the security floor's step \"$s\" didn't run: renamed or missing, its repeat can't be read"
 done
 
-# How many runs a step's suite has (rep), from its Run line: 3 for `-repeat "3"`, the step's QUALITY_REPEAT for
+# How many runs a step's suite has (rep), from its Run line: 3 for `-repeat "3"`, or for `-repeat "$REPEAT"` with
+# REPEAT 3 in its env (anything else refuses), the step's QUALITY_REPEAT for
 # `-repeat "$QUALITY_REPEAT"` (1, or 3), 0 for a step that runs no suite. Anything else refuses, and so does a
 # floor step that doesn't run 3 times.
 repeat_of() {
@@ -63,6 +64,12 @@ repeat_of() {
   case $r in
     "") rep=0 ;;
     '-repeat "3"') rep=3 ;;
+    '-repeat "$REPEAT"')
+      # The job's REPEAT (kiff/agents' eval.yml reads the input through env, never into a script), as the step's env
+      # in the log has it: a full run's is 3.
+      q=$(grep -m1 -E '^  REPEAT: ' "$f" | sed -E 's/^  REPEAT: //' || true)
+      [ "$q" = 3 ] || refuse "\"$name\" ran at REPEAT \"$q\", not the bar's repeat of 3"
+      rep=3 ;;
     '-repeat "$QUALITY_REPEAT"')
       q=$(grep -m1 -E '^  QUALITY_REPEAT: ' "$f" | sed -E 's/^  QUALITY_REPEAT: //' || true)
       [ "$q" = 1 ] || [ "$q" = 3 ] || refuse "\"$name\" ran at QUALITY_REPEAT \"$q\": a quality suite runs once at the bar"
