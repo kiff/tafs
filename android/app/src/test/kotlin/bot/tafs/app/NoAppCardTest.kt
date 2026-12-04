@@ -106,6 +106,42 @@ class NoAppCardTest {
     compose.onAllNodesWithTag("no-app-approve-ap1").assertCountEquals(0)
   }
 
+  /**
+   * The card the OPPO met on 168 (Shop price check's Card): a draft and no grant, which tafs cloud read and marked as nothing to
+   * sign (`signs.card` false, `takes` none, no words). Said at once, with Try again, never "Reading…", and still no Approve.
+   */
+  @Test fun aCardTafsCloudMarkedUnsignableSaysSoAtOnce() {
+    val unsignable = KiffClient.json.decodeFromString(SetupComponent.serializer(),
+      """{"type":"approval","id":"ap1","draft":"dr_1","signs":{"card":false,"takes":"none"}}""")
+    draw(unsignable)
+    compose.onAllNodesWithText(Words.Connect.readingAsks).assertCountEquals(0)
+    compose.onNodeWithTag(bot.tafs.app.views.NO_APP_UNSIGNABLE).assertExists()
+    compose.onNodeWithText(Words.Connect.approveNotRead(why = Words.Error.onOurSide)).assertExists()
+    compose.onNodeWithText(Words.Common.tryAgain).assertExists()
+    compose.onAllNodesWithTag("no-app-approve-ap1").assertCountEquals(0)
+    compose.onNodeWithText(Words.Coach.Approval.decline).assertExists()
+  }
+
+  /** tafs cloud's own words for it, when it sends some, are what's said. */
+  @Test fun anUnsignableCardSaysTafsCloudsWords() {
+    val words = "This Card approval doesn't name its connection yet. Coach will ask again."
+    draw(KiffClient.json.decodeFromString(SetupComponent.serializer(),
+      """{"type":"approval","id":"ap1","draft":"dr_1","signs":{"card":false,"takes":"none","words":"$words"}}"""))
+    compose.onNodeWithText(words).assertExists()
+  }
+
+  /** Why a card isn't drawn, for the diagnostics line: the case, never an id. */
+  @Test fun theDiagnosticsLineNamesTheCaseNeverAnId() {
+    val unsignable = KiffClient.json.decodeFromString(SetupComponent.serializer(),
+      """{"type":"approval","id":"ap1","draft":"dr_secret","signs":{"card":false,"takes":"none"}}""")
+    val unlisted = KiffClient.json.decodeFromString(SetupComponent.serializer(), """{"type":"approval","id":"ap2","grant":"grt_secret"}""")
+    val first = bot.tafs.app.app.AppModel.notDrawnWhy(unsignable, emptyList())
+    val second = bot.tafs.app.app.AppModel.notDrawnWhy(unlisted, emptyList())
+    assertEquals("no-app card marked unsignable (draft, no grant, signs.card false)", first)
+    assertEquals("card's grant not in planque's list (0 listed)", second)
+    for (line in listOf(first, second)) for (id in listOf("ap1", "ap2", "dr_secret", "grt_secret")) assertEquals(false, id in line)
+  }
+
   /** Still without its words a minute on: said, with Try again, and still no Approve. */
   @Test fun aCardStillWithoutItsWordsSaysItCouldntBeRead() {
     draw(card(""), state(notRead = setOf("ap1")))
