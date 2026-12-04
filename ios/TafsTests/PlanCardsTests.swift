@@ -219,7 +219,7 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertTrue(model.contains("guard offering?.plans.first(where: \\.current)?.id == item.id else {"))
         // The card draws and the tap buys by the rules the buy vector pins (`OfferingBuyVectorTests`), never its own.
         let view = try String(contentsOf: views.appendingPathComponent("Views/PlanCards.swift"), encoding: .utf8)
-        XCTAssertTrue(view.contains("let drawn = offering.draw(plan)"))
+        XCTAssertTrue(view.contains("switch offering.draw(plan) {"))
         XCTAssertTrue(model.contains("switch shown.tap(item, owns: owns) {"))
     }
 }
