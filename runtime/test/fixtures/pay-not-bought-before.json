@@ -1,0 +1,30 @@
+{
+  "about": "Each language's not_bought line before it was reworded: it said the shop didn't take the order, which isn't true when the pay ended before the shop was asked (the step it ended at, PAY_ENDED). payoutcome.test.ts holds every language's line to differ from this one. {s} is the shop.",
+  "not_bought": {
+    "de": "Nicht gekauft: {s} hat die Bestellung nicht angenommen.",
+    "fr": "Non acheté : {s} n'a pas accepté la commande.",
+    "es": "No comprado: {s} no aceptó el pedido.",
+    "it": "Non acquistato: {s} non ha accettato l'ordine.",
+    "pt": "Não comprado: {s} não aceitou a encomenda.",
+    "pt-BR": "Não comprado: {s} não aceitou o pedido.",
+    "nl": "Niet gekocht: {s} heeft de bestelling niet aangenomen.",
+    "pl": "Nie kupiono: zamówienie nie zostało przyjęte przez {s}.",
+    "ko": "구매되지 않음: {s}에서 주문을 받지 않았습니다.",
+    "ja": "未購入：{s}は注文を受け付けませんでした。",
+    "et": "Ostmata: {s} ei võtnud tellimust vastu.",
+    "lt": "Nenupirkta: {s} nepriėmė užsakymo.",
+    "lv": "Nav nopirkts: {s} nepieņēma pasūtījumu.",
+    "cs": "Nekoupeno: objednávka u {s} nebyla přijata.",
+    "sk": "Nekúpené: objednávka u {s} nebola prijatá.",
+    "sl": "Ni kupljeno: naročilo pri {s} ni bilo sprejeto.",
+    "hu": "Nincs megvéve: {s} nem fogadta el a rendelést.",
+    "ro": "Necumpărat: {s} nu a acceptat comanda.",
+    "bg": "Не е купено: {s} не прие поръчката.",
+    "hr": "Nije kupljeno: narudžba u {s} nije prihvaćena.",
+    "tr": "Satın alınmadı: {s} siparişi kabul etmedi.",
+    "id": "Tidak dibeli: {s} tidak menerima pesanan.",
+    "vi": "Chưa mua: {s} không nhận đơn hàng.",
+    "th": "ไม่ได้ซื้อ: {s} ไม่รับคำสั่งซื้อ",
+    "zh-Hant": "未購買：{s}未接受訂單。"
+  }
+}

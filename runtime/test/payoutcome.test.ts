@@ -1,10 +1,11 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { PayView, Run } from "../src/cloud/agents.js";
+import { AgentsError, type PayView, type Run } from "../src/cloud/agents.js";
 import { type Deps, sweepPays, type Taf } from "../src/cloud/handler.js";
 import { ownerWords } from "../src/cloud/improve.js";
-import { PAY_FIRST_MS, PAY_LAST_MS, PAY_LINE_KINDS, PAY_LINES, PAY_LOOK_MS, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, payStep, payViewOf, readsNow, shopOf } from "../src/cloud/payoutcome.js";
+import { PAY_ENDED, PAY_ENDED_CHANGED, PAY_FIRST_MS, PAY_LAST_MS, PAY_LINE_KINDS, PAY_LINES, PAY_LOOK_MS, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, payViewOf, readsNow, shopOf } from "../src/cloud/payoutcome.js";
 import { FULL_LANGUAGES } from "../src/cloud/words/index.js";
-import { memoryCoach } from "./fakes.js";
+import { memoryCoach, runSourceOK } from "./fakes.js";
 
 const MIN = 60_000;
 const view = (v: Partial<PayView>): PayView => ({ proposal: "inv_1", status: "sending", asked: false, ...v });
@@ -48,6 +49,36 @@ describe("a pay's outcome: when it's read, and what's said", () => {
     }
   });
 
+  it("says why a pay bought nothing only from a step on the list, on a refused pay, and words it from the code", () => {
+    const final = (line: string) => ({ act: true, line, push: true, slot: "final" });
+    // The checkout wasn't the one approved by the time of the pay: its own line.
+    for (const ended of ["checkout_changed", "checkout_differs"]) {
+      expect(payViewOf(view({ status: "refused_by_tool", ended }))?.ended).toBe(ended);
+      expect(payStep(view({ status: "refused_by_tool", ended }), 5 * MIN)).toEqual(final("not_bought_changed"));
+    }
+    // Any other step, none, or anything that isn't a step: the line that's true for every reason.
+    for (const ended of [undefined, "card_unread", "fill", "address", "issuer_check", "not_used_in_time", "Declined: 4242 4242 4242 4242",
+      "checkout_changed\n", " checkout_changed", "CHECKOUT_CHANGED", "x".repeat(10_000), 7]) {
+      const v = payViewOf(view({ status: "refused_by_tool", ended: ended as string }));
+      expect(v?.status).toBe("refused_by_tool");
+      if (typeof ended === "string" && ["card_unread", "fill", "address"].includes(ended)) expect(v?.ended).toBe(ended);
+      else expect(v).not.toHaveProperty("ended");
+      expect(payStep(view({ status: "refused_by_tool", ended: ended as string }), 5 * MIN)).toEqual(final("not_bought"));
+    }
+    // A step on any other status is dropped, and the word stands as KIFF gave it.
+    for (const v of [view({ status: "done", money: "captured", ended: "checkout_changed" }), view({ status: "unknown", asked: true, ended: "fill" }),
+      view({ status: "sending", ended: "checkout_changed" })]) {
+      expect(payViewOf(v)).toBeDefined();
+      expect(payViewOf(v)).not.toHaveProperty("ended");
+    }
+    expect(payStep(view({ status: "done", money: "captured", ended: "checkout_changed" }), 5 * MIN)).toEqual(final("captured"));
+    // The list is KIFF's and planque's, 27 steps; the changed line takes two of them.
+    expect(PAY_ENDED.size).toBe(27);
+    expect([...PAY_ENDED_CHANGED].every((s) => PAY_ENDED.has(s))).toBe(true);
+    // No line says the shop refused: it may never have been asked.
+    for (const k of ["not_bought", "not_bought_changed"] as const) expect(payLine(k, "shop.example", "en")).not.toMatch(/take|took|refus/);
+  });
+
   it("takes a run's checkout pays by their invocation, and no other call", () => {
     const run = { done: [
       { tool: "browse_pay", invocation: "inv_1", input: { url: "https://www.shop.example/checkout" } },
@@ -59,11 +90,12 @@ describe("a pay's outcome: when it's read, and what's said", () => {
     expect(shopOf({ url: "https://www.Shop.example/checkout?x=1" })).toBe("shop.example");
     expect(shopOf({ url: "not a url" })).toBeUndefined();
     expect(shopOf(undefined)).toBeUndefined();
-    expect(payLine("not_bought", undefined, "en")).toBe("Not bought: the shop didn't take the order.");
+    expect(payLine("not_bought", undefined, "en")).toBe("Not bought: nothing was paid to the shop.");
+    expect(payLine("not_bought_changed", "shop.example", "en")).toBe("Not bought: the checkout at shop.example changed before the pay, so nothing was paid.");
     expect(payLine("captured", "shop.example", "en")).toContain("Bought: shop.example took the order");
   });
 
-  it("has its own eight lines in every full language, each naming the shop once, and the words for an unnamed one", () => {
+  it("has its own nine lines in every full language, each naming the shop once, and the words for an unnamed one", () => {
     const kinds = PAY_LINE_KINDS;
     for (const lang of FULL_LANGUAGES) {
       const own = PAY_LINES[lang];
@@ -79,6 +111,16 @@ describe("a pay's outcome: when it's read, and what's said", () => {
       }
       // A shop's name is put in as it is, never read as a pattern.
       expect(payLine("bought", "$&.example", lang)).toContain("$&.example");
+    }
+  });
+
+  it("says in no language that the shop didn't take the order: every not_bought line is reworded", () => {
+    const before = JSON.parse(readFileSync(new URL("./fixtures/pay-not-bought-before.json", import.meta.url), "utf8")) as { not_bought: Record<string, string> };
+    for (const lang of FULL_LANGUAGES) {
+      if (lang === "en") continue;
+      const was = before.not_bought[lang];
+      expect(was, lang).toBeDefined();
+      expect(payLine("not_bought", "shop.example", lang), lang).not.toBe(was!.replace("{s}", "shop.example"));
     }
   });
 
@@ -134,6 +176,9 @@ function sweepWorld(o: { ended?: number; status?: string; taf?: Partial<Taf>; ha
       startRun: async (_t: string, _a: string, input: string, at: unknown) => {
         const err = startFails.shift();
         if (err) throw err;
+        // As kiff/agents takes a run start: a source outside its rule is 400, and nothing starts.
+        const { source, dedupKey } = at as { source?: string; dedupKey?: string };
+        if (source !== undefined && (!dedupKey || !runSourceOK(source))) throw new AgentsError(400, "the source is 1 to 64 of a-z, 0-9, '.', '_' and '-'");
         started.push({ input, at });
         return { id: "run_2" };
       },
@@ -152,7 +197,7 @@ describe("the pays sweep", () => {
     expect(await sweepPays(w.deps)).toEqual([{ tenant: T, taf: RAE, proposal: "inv_1", line: "captured", push: true, said: true }]);
     expect(w.read).toEqual(["inv_1"]);
     expect(w.started).toHaveLength(1);
-    expect(w.started[0]!.at).toEqual({ session: "ses_1", noTools: true, dedupKey: "pay:inv_1:final", source: "pay:inv_1" });
+    expect(w.started[0]!.at).toEqual({ session: "ses_1", noTools: true, dedupKey: `${paySource("inv_1")}:final`, source: paySource("inv_1") });
     expect(payLineIn(w.started[0]!.input)).toBe(payLine("captured", "shop.example", "en"));
     expect(w.pushed).toHaveLength(1);
     const body = JSON.stringify(w.pushed[0]);
@@ -344,7 +389,7 @@ describe("the pays sweep", () => {
     w.pays.set("inv_1", view({ status: "done", money: "differs" }));
     w.at(40);
     expect((await sweepPays(w.deps)).map((s) => [s.line, s.push])).toEqual([["differs", true]]);
-    expect(w.started.map((s) => (s.at as { dedupKey: string }).dedupKey)).toEqual(["pay:inv_1:bought", "pay:inv_1:final"]);
+    expect(w.started.map((s) => (s.at as { dedupKey: string }).dedupKey)).toEqual([`${paySource("inv_1")}:bought`, `${paySource("inv_1")}:final`]);
     expect(w.pushed).toHaveLength(2);
     expect(JSON.stringify(w.pushed[1])).toContain("Check a payment.");
     const reads = w.read.length;

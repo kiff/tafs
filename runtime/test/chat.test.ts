@@ -6,7 +6,7 @@ import { stepWhyKey } from "../src/cloud/steps.js";
 import { keys as coachKeys } from "../src/cloud/coach.js";
 import { driveKeys } from "../src/cloud/drive.js";
 import { ownerWords } from "../src/cloud/improve.js";
-import { payInput, payLine } from "../src/cloud/payoutcome.js";
+import { payInput, payLine, paySource } from "../src/cloud/payoutcome.js";
 import { withReplyLanguage, wordsIn } from "../src/cloud/words/index.js";
 import { contract } from "./contract.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -1649,7 +1649,7 @@ describe("a pay's outcome turn in the chat (payoutcome.ts)", () => {
   const payTurn = async (w: World, said: string[], bySweep = true) => {
     const chat = await w.agents.api.startRun("t_acme", RAE, "Buy the blue mug", ANA);
     const run = await w.agents.api.startRun("t_acme", RAE, payInput("inv_1", line),
-      bySweep ? { session: chat.session, noTools: true, dedupKey: "pay:inv_1", source: "pay:inv_1" } : { session: chat.session, ...ANA });
+      bySweep ? { session: chat.session, noTools: true, dedupKey: `${paySource("inv_1")}:final`, source: paySource("inv_1") } : { session: chat.session, ...ANA });
     const list = w.agents.events.get(chat.session)!;
     for (const text of said) list.push({ session: chat.session, run: run.id, seq: list.length + 1, time: new Date(NOW.getTime() + 60_000).toISOString(), kind: "agent_message", body: { text } });
     const r = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" });

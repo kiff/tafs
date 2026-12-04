@@ -1,0 +1,1 @@
+- **CI:** while our own cloud Mac is on, the iPhone, iPad and Watch test jobs (and the manual K5 run) run on it instead of waiting for GitHub's macOS runners; a fork's pull request stays on GitHub's ([docs/mac-app.md](../docs/mac-app.md), "The cloud Mac").

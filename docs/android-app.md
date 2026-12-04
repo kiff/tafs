@@ -80,6 +80,12 @@ scrolls (the last two drawn by `TafPageScreenTest`, from synthetic data):
   <img src="screenshots/android/taf-page-folded.png" width="180" alt="The page folded: the Card's line gone, the header and tabs kept">
 </p>
 
+**The way back to the newest** (the round arrow at the bottom of a chat) shows once you've read back up and the chat no longer
+follows what arrives. It never sits over a card that waits for your answer, such as a held call or one of Coach's cards with
+Approve: while such a card reaches into the arrow's place at the bottom of the chat, the arrow waits, and it comes back once
+the card has scrolled out from under it (`Chat.overCard`, `ArrowOverCardTest`, drawn at 360 × 800 dp). On 166 it covered
+"Approve with your fingerprint" on a 360 dp-wide phone. iOS draws the same arrow and follows.
+
 ## Home with no taf
 
 An account with no taf sees the jobs a taf can take on Home, where tafs cloud says so
@@ -242,22 +248,42 @@ decision, nothing done and no next move is no brief (`AppModel.loadBrief`, read 
 
 The owner's approved 1.2 screens, drawn from KIFF's and tafs cloud's reads; the app decides no plan, price, step or tax.
 
-**Choose a plan** (`PlanCards`), in Plan & usage where KIFF's offering (`GET /v1/offering?channel=google`,
-`contracts/kiff-offering-*.json`, `KiffClient.offering`) lists plans; otherwise the plan rows as before (`PlansPanel`).
-- One card at a time: a switch names each plan KIFF lists, a swipe changes it too, and dots say which is open. It opens
-  on the plan KIFF features (`featured`), else the first listed (`Offering.opening`), as the contract and iOS do.
-- A card draws KIFF's name, badge, who-line, credits line and bar (`bar_pct`, KIFF's share against the largest plan),
-  and what's included; Play's price for this person with KIFF's `words.per_month` beside it ("a month", or "a month,
-  VAT included" only where KIFF says so for the country); and the price per 1,000 credits (`PlanPrice.perThousand`):
-  Play's paid amount (`priceAmountMicros`) over KIFF's credits, rounded half up at the currency's ISO 4217 minor digits
-  (none for JPY and KRW), with 1,000 in the locale's digits. No amount or an unknown currency: no per-1,000 line.
-- **Choose {plan} · {price} a month** shows only where tapping it would buy (`Offering.buyable`): KIFF marks the item
-  `buy`, Play lists its product with a price, the person manages billing, and, where the item replaces a plan, KIFF
-  lists the current plan's product and a replacement mode this app knows. Beside every Choose, the subscription's terms
-  in Solo's own words (`UsageWords.soloTerms`): the renewal and where to cancel, led by "Free for {trial}, then …"
-  where Play lists a free trial for this person, as the plan rows always said them. The plan the account is on says **Current plan**. Where another store bills the
-  account's plan (KIFF's `billed_by` isn't `google`, decided on that alone, with or without KIFF's line), no plan has
-  Choose and KIFF's `words.billed_elsewhere` is drawn when sent; packs keep theirs. Nothing on sale shows `words.none`. KIFF's renewal line is under the cards.
+**Choose a plan** (`PlanCards`), on its own screen (`PlansScreen`), where KIFF's offering (`GET /v1/offering?channel=google`,
+`contracts/kiff-offering-*.json`, `KiffClient.offering`) lists plans and the person manages billing; otherwise the plan
+rows as before (`PlansPanel`), and anyone else reads Plan & usage's own lines (who bills, Ask an admin) and no card.
+  Only whoever manages billing gets the buy panel too (packs, and Solo where KIFF lists no plans): KIFF credits a Google
+  purchase only for them, so anyone else's would be charged by Google and refused by KIFF. Where KIFF lists plans, Solo
+  is chosen from the cards, never from the old Start Solo button (`PlanScreenTest`).
+- **Plan & usage keeps one job:** the balance, one **Change plan** row (on one of KIFF's plans) or **Choose a plan** row
+  (on none, or before the offering is read: `planRowLabel`), the packs, who bills and the credits used. The row shows from
+  the usage answer, as on iOS (`plansRow`): KIFF's balance offers a plan (`solo`) or a change of plan (`tiers`), the store
+  is read, and the person manages billing. It opens the plans screen, titled **Choose a plan**, and its back returns to
+  Plan & usage. A "Choose a plan" from Coach, a taf's chat or Get tafs ready opens the plans screen straight away
+  (`UsageSheet`'s `startOnPlans`).
+- **With no cards to draw** (`PlansUnread`, as iOS's): KIFF's `words.none` where its offering lists no plan; why the read
+  failed, with **Read again** (`PlanAndReady.offeringError`); or a spinner before the first read ends. A refresh that
+  failed over plans already read says so above them and keeps them, with Choose waiting for Read again, as on iOS
+  (the kept plans may be stale). Never an older plan page.
+- **One column of full-width cards**, a single list, as on the iPhone and iPad: each card shows its name and who it's
+  for, then Play's price for this person with its period, then its slot, then its lines. There's no bar, no badge, no
+  outline, no price per credits and no "Cancel anytime".
+  - **The price** is drawn only with a period: KIFF's `words.per_month` where it's sent, else Play's own period for the
+    product (`cardPrice`).
+  - **The slot** is one per card, never empty (`cardSlot`, `CardSlot`):
+    - **Current plan** on the account's plan;
+    - **Choose** where a tap would buy (`Offering.buyable`) and Play priced it with its period, else the app's
+      not-priced line;
+    - on any other card, KIFF's `words.billed_elsewhere` where another store bills the plan and KIFF sent it, else "Not
+      available here right now".
+  - **The lines:** a card says "Everything in {plan before}, plus:" and lists only what that plan lacks, when the plan
+    before has lines and a `line` and only its credits line is missing here (`builds`). Otherwise it lists all of them.
+- **Under the cards, once:** each plan a Choose would buy with Play's price, period, renewal and how to cancel
+  (`UsageWords.soloTerms`, led by "Free for {trial}, then …" where Play lists a trial), and KIFF's renewal line. Then each
+  purchase's note, KIFF's no-rollover line, Restore purchases where there's something to send again, and the Terms of
+  Use and Privacy Policy.
+- **Every Google Play case of the shared plan cards vector** (`vectors/plan-cards.json`) runs in `PlanCardsVectorTest`:
+  each card's slot, its price and period, and its "Everything in" heading.
+- Nothing on sale shows `words.none`.
 - Choose buys through Play (`AppModel.buyOffered`). An item replaces a plan (`Offering.replaces`) when it names a
   `change`, when Play bills the account's plan (`billed_by: google`), or when a plan is current. It then replaces Play's
   own subscription in KIFF's `google_replacement` mode, using Play's token for the current plan's product on this
@@ -283,7 +309,7 @@ this app's notifications yet: why alerts matter, three things they bring, no mar
 steps as Settings' switch) or **Not now**. With notifications already allowed, the step turns alerts on at once.
 
 KIFF's offering and tafs cloud's steps live in their own state flow (`AppModel.planAndReady`), beside `AppState`, which
-is at the JVM's 255 constructor slots. Tests: `OfferingReadyTest`, `PlanPriceTest`, `PlanCardsTest`,
+is at the JVM's 255 constructor slots. Tests: `OfferingReadyTest`, `PlanCardsTest`, `PlanCardsVectorTest`, `PlanScreenTest`,
 `ReadyChecklistTest`, `AlertsIntroTest`.
 
 ## Building and testing
@@ -312,6 +338,33 @@ snapshot (`avd-34-google_apis-x86_64-v1`), made once on a miss. The UI
 tests run in a debug-only `TestHostActivity` (`createStableComposeRule`), which takes configuration
 changes in place: on a just-booted emulator the system settles after the first test starts, and an
 ordinary activity recreated then would drop the test's screen ("No compose hierarchies found").
+
+**The PC runner (`pc-ci`).** With the repository variable `PC_CI` set to `on`, the `test` job and the two UI shards run on
+a self-hosted runner, labelled `pc-ci`, only for a pull request from a branch of this repository that a person opened. A
+push to main never runs there: main's caches (Gradle's, and the emulator's image), which `release` and `release-start`
+restore, are written only on GitHub's runners. A fork's pull request, Dependabot's (a new library nobody has read yet), a
+run by hand, every release job and every other workflow stay on GitHub's own runners too. `PC_CI` off, or unset, puts every job back
+on GitHub's runners with nothing else changed. The runner takes one job at a time and never keeps anything between jobs:
+- **Registered on this repository only**, never on the organisation, with updates off (it's updated by hand).
+- **A second lock:** its job-started hook fails the job before its first step unless it's this repository's `android.yml`,
+  job `test` or `ui-shard`, on a pull request whose head is in this repository, never a push, and never one Dependabot
+  opened or triggered.
+- **A fresh home per job:** a copy-on-write layer over a read-only Android SDK (platform 37.0, build-tools 37.0.0, the
+  emulator and the API 34 `google_apis` x86_64 image). The layer is deleted after the job, with every process the job
+  started. The next job doesn't start while one of them is alive or the old home is still mounted.
+- **Its own network:** the job reaches the internet and nothing on the machine or its network, through a namespace of
+  its own whose private, link-local and loopback ranges are dropped.
+- **No privileges:** its own user, no sudo, no cron, `/dev/kvm` only among devices. The runner's files, its settings and
+  the hook are read-only to the job. That's why the UI shards' "Enable KVM" step runs on GitHub's runners only.
+- **What a job there can read:** the `test` job's one secret, `GOOGLE_SERVICES_JSON` (Firebase's client settings,
+  the same values every APK carries in its resources), and the runner's own credentials. So the job could keep a rogue
+  listener for `pc-ci` jobs. If anything about it looks wrong, delete the runner in the repository's settings and set
+  `PC_CI` off: both take effect at once.
+- **What that means for its results:** the boundary is who can push a branch to this repository. A pull request from one
+  can change what `test` runs and keep the job's name (the hook checks the job, not its steps), and a listener it left
+  could take another pull request's jobs and report them green. So a `pc-ci` result is only as trusted as the least
+  trusted person with write access, and nothing it writes reaches main: its caches stay in its pull request's scope, and
+  the emulator's cache is keyed per runner kind (`avd-34-…-${{ runner.environment }}`).
 
 The application id is `dev.kiff.tafs`; the Kotlin packages are `bot.tafs.app`.
 
