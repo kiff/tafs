@@ -206,7 +206,7 @@
   // The label is a word, or the end of an env-style name with its parts joined by _ (AWS_SECRET_ACCESS_KEY,
   // DATABASE_PASSWORD, DB_PASS, STRIPE_SECRET), read case-insensitively; a bare "pass" only as such a name's end.
   const LABEL_WORDS = "password|passwd|pwd|passcode|pin|secret[_ -]?access[_ -]?key|secret[_ -]?key|private[_ -]?key|secret|client[_ -]?secret|api[_ -]?key|access[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth[_ -]?token|token|cookie|session[_ -]?id";
-  const LABELLED = new RegExp(`\\b((?:[A-Za-z0-9]+_)+(?:${LABEL_WORDS}|pass)|(?:${LABEL_WORDS}))(\\s*[:=]\\s*)("[^"\\n]{4,}"|'[^'\\n]{4,}'|[^\\s"',;<>]{4,})`, "gi");
+  const LABELLED = new RegExp(`\\b((?:[A-Za-z0-9]{1,32}_){1,8}(?:${LABEL_WORDS}|pass)|(?:${LABEL_WORDS}))(\\s*[:=]\\s*)("[^"\\n]{4,}"|'[^'\\n]{4,}'|[^\\s"',;<>]{4,})`, "gi");
   const BEARER = /\b(Bearer\s+)([A-Za-z0-9._~+/-]{10,}=*)/g;
   const AUTH_HEADER = /authorization\s*:\s*$/i;
   const BEARER_LONG = 16;
@@ -356,7 +356,9 @@
   const AUTH = /\b(?:bearer|basic|token)[\p{Zs}\t]+([A-Za-z0-9._~+/-]{8,}=*)/giu;
   // The password runs to the last @ before whitespace, a quote or <>: a generated one carries / + # ? @ unencoded
   // (postgres://admin:ab/cd+ef==@db, mysql://root:p#ss?word9@db). Masking a form that only looks like it is the safe side.
-  const SCHEME_USER_INFO = /\b[a-z][a-z0-9+.-]*:\/\/([^\s/?#@:"'<>]*:[^\s"'<>]*)@/gi;
+  // Each part is bounded (a user and a password of up to 256 characters), so a hostile line of "a://b:" repeated stays
+  // one pass: unbounded, it took seconds on 240 KB.
+  const SCHEME_USER_INFO = /\b[a-z][a-z0-9+.-]{0,31}:\/\/([^\s/?#@:"'<>]{0,256}:[^\s"'<>]{0,256})@/gi;
   const IBAN = /\b[A-Z]{2}[0-9]{2}(?:[ .-]?[A-Z0-9]){11,30}\b/gi;
   const KEY_RUN = /[A-Za-z0-9_-]{32,}/g;
   const ADDRESS = /\bhttps?:\/\/[^\s"'<>]+/gi;

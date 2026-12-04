@@ -98,3 +98,20 @@ test("round 2: labelled values, env-style names, and a password with / # ? @ in 
     if (want !== text) assert.ok(secretSpans(text).length > 0, `${text}: a picture hides it too`);
   }
 });
+
+test("hostile lines for the address and label rules stay one pass", () => {
+  // Each took seconds when a rule's run was unbounded: "a://b:" repeated is 4.8 s at 240 KB with an unbounded password.
+  const pages = [
+    "a://b:".repeat(40_000),
+    "a://b:".repeat(40_000) + "@x",
+    "x://" + "a:".repeat(100_000),
+    "A1_".repeat(80_000) + "=x",
+    "password password ".repeat(20_000),
+  ];
+  for (const [i, page] of pages.entries()) {
+    const started = performance.now();
+    maskText(page);
+    const took = performance.now() - started;
+    assert.ok(took < 1500, `page ${i} took ${Math.round(took)} ms`);
+  }
+});
