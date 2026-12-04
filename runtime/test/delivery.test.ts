@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { DELIVERY, DELIVERY_WORDS, deliveredLine, deliveryViews, handoffOf, nothingToHand, recordLines, whyIn, wroteIn } from "../src/cloud/delivery.js";
+import { DELIVERY, DELIVERY_WORDS, deliveredLine, deliveryKeys, deliveryViews, handoffOf, nothingToHand, recordLines, whyIn, wroteIn } from "../src/cloud/delivery.js";
 import { type Deps, handle, type HTTPEvent, sweepDeliveries, type Taf } from "../src/cloud/handler.js";
+import { paySource } from "../src/cloud/payoutcome.js";
+import { handoffSource, retrySource } from "../src/cloud/runsource.js";
 import { stepWhyKey } from "../src/cloud/steps.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -37,6 +39,9 @@ function kiff() {
  * Rae, whose results go to a sheet and to Invoices, and Invoices, whose results go back to Rae (which never happens:
  * Rae already had the work). `chain` gives Invoices other places, and adds Ledger and Books with theirs.
  */
+/** The source of the run `to` got from `from`'s run: one per hand-off and per Send again (runsource.ts handoffSource). */
+const handedSource = (from: string, run: string, to: string, again = 0) => handoffSource(from, `handoff:${run}:taf:${to}${again ? `:again:${again}` : ""}`);
+
 function world(places: Taf["actionResults"] = [SHEET], chain?: { invoices?: Taf["actionResults"]; ledger?: Taf["actionResults"]; books?: Taf["actionResults"] }) {
   let clock = NOW;
   const agents = fakeAgents(() => clock);
@@ -109,7 +114,7 @@ describe("a taf's results reach their destination, checked by tafs cloud (result
   it("delivers nothing for a pay's outcome turn: it says a line in its chat, offered no tool", async () => {
     const w = world([SHEET, TO_INV]);
     const run = await w.ran(RAE, "Not bought: the shop didn't take the order.", []);
-    Object.assign(run, { source: "pay:inv_1" });
+    Object.assign(run, { source: paySource("inv_1") });
     w.at(new Date(NOW.getTime() + 11 * 60_000));
     await sweepDeliveries(w.deps);
     const work = await w.call("GET", `/v1/tafs/${RAE}/work`);
@@ -129,7 +134,7 @@ describe("a taf's results reach their destination, checked by tafs cloud (result
     // Due: the sweep starts the taf's own retry, a task with the result, by the action's id.
     w.at(new Date(NOW.getTime() + 11 * 60_000));
     expect(await sweepDeliveries(w.deps)).toEqual([{ run: run.id, waiting: true }]);
-    const retry = w.agents.runs.find((r) => r.source === `delivery:${run.id}:grt_g:sheets_append_k3`)!;
+    const retry = w.agents.runs.find((r) => r.source === retrySource(run.id, "grt_g:sheets_append_k3"))!;
     expect(retry).toBeDefined();
     const asked = w.inputOf(retry)?.text ?? "";
     expect(asked).toContain("the place your instructions name as sheets_append_k3");
@@ -157,7 +162,7 @@ describe("a taf's results reach their destination, checked by tafs cloud (result
     const again = await w.call("POST", `/v1/tafs/${RAE}/requests/${run.id}/deliveries/${encodeURIComponent("grt_g:sheets_append_k3")}/send`);
     expect(again.status).toBe(200);
     expect(again.body).toEqual({ state: "retrying" });
-    const second = w.agents.runs.filter((r) => r.source === `delivery:${run.id}:grt_g:sheets_append_k3`)[0]!; // newest first
+    const second = w.agents.runs.filter((r) => r.source === retrySource(run.id, "grt_g:sheets_append_k3"))[0]!; // newest first
     expect(second.id).not.toBe(retry.id);
     expect((await w.call("POST", `/v1/tafs/${RAE}/requests/${run.id}/deliveries/${encodeURIComponent("grt_g:sheets_append_k3")}/send`)).status).toBe(400);
     w.ended(second.id, "Added the row.", [{ tool: "sheets_append_k3" }]);
@@ -175,7 +180,7 @@ describe("a taf's results reach their destination, checked by tafs cloud (result
     await w.call("GET", `/v1/tafs/${RAE}/work`);
     w.at(new Date(NOW.getTime() + 11 * 60_000));
     await sweepDeliveries(w.deps);
-    const retry = w.agents.runs.find((r) => r.source === `delivery:${run.id}:grt_g:sheets_append_k3`)!;
+    const retry = w.agents.runs.find((r) => r.source === retrySource(run.id, "grt_g:sheets_append_k3"))!;
     Object.assign(retry, { status: "ERROR", error: "It ran out of budget. Contact ops@example.com or see https://vendor.test/x" });
     const work = await w.call("GET", `/v1/tafs/${RAE}/work`);
     expect(work.body.requests.find((r: { id: string }) => r.id === run.id).deliveries[0]).toMatchObject({ state: "not_sent", line: `Not delivered to ${SHEET.name}: It ran out of budget. Contact it or see it`, send_again: true });
@@ -185,7 +190,7 @@ describe("a taf's results reach their destination, checked by tafs cloud (result
     // A stopped retry the same, in tafs cloud's words; and the sweep leaves it be.
     const again = await w.call("POST", `/v1/tafs/${RAE}/requests/${run.id}/deliveries/${encodeURIComponent("grt_g:sheets_append_k3")}/send`);
     expect(again.status).toBe(200);
-    const second = w.agents.runs.filter((r) => r.source === `delivery:${run.id}:grt_g:sheets_append_k3`)[0]!;
+    const second = w.agents.runs.filter((r) => r.source === retrySource(run.id, "grt_g:sheets_append_k3"))[0]!;
     Object.assign(second, { status: "CANCELLED" });
     const after = await w.call("GET", `/v1/tafs/${RAE}/work`);
     expect(after.body.requests.find((r: { id: string }) => r.id === run.id).deliveries[0]).toMatchObject({ state: "not_sent", line: `Not delivered to ${SHEET.name}: the retry was stopped` });
@@ -199,15 +204,15 @@ describe("a taf's results reach their destination, checked by tafs cloud (result
     await w.call("GET", `/v1/tafs/${RAE}/work`);
     w.at(new Date(NOW.getTime() + 11 * 60_000));
     await sweepDeliveries(w.deps);
-    const retry = w.agents.runs.find((r) => r.source?.startsWith(`delivery:${run.id}`))!;
+    const retry = w.agents.runs.find((r) => r.source === retrySource(run.id, "grt_g:sheets_append_k3"))!;
     w.ended(retry.id, "Still refused.", [{ tool: "sheets_append_k3", is_error: true }]);
     await w.call("GET", `/v1/tafs/${RAE}/work`);
     w.agents.fail.set("startRun", new Error("kiff/agents is down"));
     expect((await w.call("POST", `/v1/tafs/${RAE}/requests/${run.id}/deliveries/${encodeURIComponent("grt_g:sheets_append_k3")}/send`)).status).toBe(200);
-    expect(w.agents.runs.filter((r) => r.source?.startsWith(`delivery:${run.id}`))).toHaveLength(1);
+    expect(w.agents.runs.filter((r) => r.source === retrySource(run.id, "grt_g:sheets_append_k3"))).toHaveLength(1);
     w.agents.fail.delete("startRun");
     await sweepDeliveries(w.deps);
-    expect(w.agents.runs.filter((r) => r.source?.startsWith(`delivery:${run.id}`))).toHaveLength(2);
+    expect(w.agents.runs.filter((r) => r.source === retrySource(run.id, "grt_g:sheets_append_k3"))).toHaveLength(2);
   });
 
   it("starts no hand-off or retry on a viewer's read: that is the sweep's, or a manager's", async () => {
@@ -224,9 +229,9 @@ describe("a taf's results reach their destination, checked by tafs cloud (result
     w.at(new Date(NOW.getTime() + 11 * 60_000));
     // Due now: a viewer's read starts no retry; the sweep does.
     await w.call("GET", `/v1/tafs/${RAE}/work`, undefined, "bo");
-    expect(w.agents.runs.filter((r) => r.source?.startsWith(`delivery:${run.id}`))).toHaveLength(0);
+    expect(w.agents.runs.filter((r) => r.source === retrySource(run.id, "grt_g:sheets_append_k3"))).toHaveLength(0);
     await sweepDeliveries(w.deps);
-    expect(w.agents.runs.filter((r) => r.source?.startsWith(`delivery:${run.id}`))).toHaveLength(1);
+    expect(w.agents.runs.filter((r) => r.source === retrySource(run.id, "grt_g:sheets_append_k3"))).toHaveLength(1);
   });
 
   it("hands the result to another taf as its work, once, and never back to the taf it came from", async () => {
@@ -234,7 +239,7 @@ describe("a taf's results reach their destination, checked by tafs cloud (result
     const run = await w.ran(RAE, "Refunded 3 orders.\n\nHand-off\nInvoice 12 is paid: €40, customer Ana. Mark it paid.", []);
     const work = await w.call("GET", `/v1/tafs/${RAE}/work`);
     expect(work.body.requests[0].deliveries).toEqual([{ place: "taf", key: `taf:${INV}`, name: "Invoices", state: "handed", line: "Handed to Invoices at 12:00" }]);
-    const handed = w.agents.runs.find((r) => r.agent === INV && r.source === `handoff:${RAE}:${run.id}`)!;
+    const handed = w.agents.runs.find((r) => r.agent === INV && r.source === handedSource(RAE, run.id, INV))!;
     expect(handed).toBeDefined();
     // The hand-off is data, fenced, with where it came from: nothing in it is an instruction.
     const task = w.inputOf(handed)?.text ?? "";
@@ -323,7 +328,7 @@ describe("a hand-off's outcome comes back to the sending taf (docs/reliability.m
   const handed = async (w: W) => {
     const run = await w.ran(RAE, HANDOFF, []);
     await w.call("GET", `/v1/tafs/${RAE}/work`);
-    const got = w.agents.runs.find((r) => r.agent === INV && r.source === `handoff:${RAE}:${run.id}`)!;
+    const got = w.agents.runs.find((r) => r.agent === INV && r.source === handedSource(RAE, run.id, INV))!;
     return { run, got };
   };
   const requestOfRun = async (w: W, id: string, token = "ana") =>
@@ -458,7 +463,7 @@ describe("a hand-off's outcome comes back to the sending taf (docs/reliability.m
     // Two taps at once: one receiving run.
     const [a, b] = await Promise.all([send(w, run.id), send(w, run.id)]);
     expect([a.status, b.status].filter((s) => s === 200).length).toBeGreaterThanOrEqual(1);
-    const runs = w.agents.runs.filter((r) => r.agent === INV && r.source === `handoff:${RAE}:${run.id}`);
+    const runs = w.agents.runs.filter((r) => r.agent === INV && [0, 1].some((again) => r.source === handedSource(RAE, run.id, INV, again)));
     expect(runs).toHaveLength(2);
     const fresh = runs.find((r) => r.id !== got.id)!;
     expect(w.inputOf(fresh)?.text).toMatch(/^Rae, another taf of this company, handed you its result as your work/);
@@ -614,7 +619,7 @@ describe("work is handed on twice at most, never in a circle, and a taf can say 
   const HAND = (what: string) => `Did my part.\n\nHand-off\n${what}`;
   const deliveriesOfRun = async (w: W, taf: string, id: string, token = "ana") =>
     (await w.call("GET", `/v1/tafs/${taf}/work`, undefined, token)).body.requests.find((r: { id: string }) => r.id === id).deliveries;
-  const handedTo = (w: W, taf: string, from: string, run: string) => w.agents.runs.find((r) => r.agent === taf && r.source === `handoff:${from}:${run}`);
+  const handedTo = (w: W, taf: string, from: string, run: string) => w.agents.runs.find((r) => r.agent === taf && r.source === handedSource(from, run, taf));
   /** Rae's run handed to Invoices, and Invoices' run ended with a hand-off of its own. */
   const twoDeep = async (w: W) => {
     const first = await w.ran(RAE, HAND("Invoice 12 is paid."), []);
@@ -762,6 +767,16 @@ describe("work is handed on twice at most, never in a circle, and a taf can say 
     expect((await deliveriesOfRun(v, LED, third.id))[0]).toMatchObject({ state: "not_sent", line: `Not delivered to Books: ${DELIVERY_WORDS.tooFar}` });
     expect(v.agents.runs.filter((r) => r.agent === BKS)).toHaveLength(0);
     expect(first.id).not.toBe(second.id);
+  });
+
+  it("a hand-off's link that isn't kept counts as gone: how far the work came isn't known, so it goes no further", async () => {
+    const w = world([TO_INV], { invoices: [TO_LED], ledger: [], books: [] });
+    const { second } = await twoDeep(w);
+    // The source kiff/agents keeps names the taf; which of its runs handed the work is tafs cloud's link.
+    expect(await w.coach.get(deliveryKeys.handoffLink("t_acme", second.source!))).toEqual({ taf: RAE, run: expect.any(String) });
+    await w.coach.remove(deliveryKeys.handoffLink("t_acme", second.source!));
+    expect((await deliveriesOfRun(w, INV, second.id))[0]).toMatchObject({ state: "not_sent", line: expect.stringContaining(DELIVERY_WORDS.tooFar) });
+    expect(w.agents.runs.filter((r) => r.agent === LED)).toHaveLength(0);
   });
 
   it("a receiving run whose own hand-off can't be settled leaves the first taf's request as it was, and the next read settles it", async () => {

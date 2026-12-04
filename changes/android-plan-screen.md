@@ -1,0 +1,1 @@
+- **Android: the plans as one column of cards, on their own screen** (Plan & usage's Change plan or Choose a plan row), each card's slot, price and heading as the shared plan cards vector says, for whoever manages billing ([android-app.md](docs/android-app.md), "Choose a plan").

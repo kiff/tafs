@@ -1,0 +1,1 @@
+- **Android: the chat's arrow back to the newest never covers a card that waits for your answer.** While a held call or one of Coach's cards with Approve is under it, the arrow waits; it comes back once the card has scrolled out from under it. See [docs/android-app.md](../docs/android-app.md).
