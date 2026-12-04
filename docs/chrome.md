@@ -961,11 +961,13 @@ What a read sends never carries:
 planque masks again whatever the extension sends, and more: in a page's title, text, field values and labels it also
 masks an IBAN that passes its check (to its last four), an address with a credential, the password in any scheme's
 address (`postgres://user:…@`, `redis://:…@`), npm, PyPI, Hugging Face, Slack app, Shopify and more model-provider keys,
-a PGP private key block, the value after `Basic` or `Token`, and a bare key-shaped run (32 or more letters, digits, `_`
-or `-`, mixing letters and digits, not a UUID) when a credential word is in its line, in the line before it or in its
-field's label, in every language the apps ship in. It reads the text folded one character for one (format characters
-and marks dropped, fullwidth letters and any decimal digit as ASCII, any space separator as a space), so a zero-width
-character or a fullwidth letter inside a key doesn't hide it, and masks the text's own stretch.
+a PGP private key block, the value after `Basic` or `Token`, a labelled value as the extension masks it (`password=…`,
+`client_secret=…`, and an env-style name ending in a credential word, `DB_PASS=…`), the password in an address's user
+info read to the last `@`, and a bare key-shaped run (32 or more letters, digits, `_` or `-`, mixing letters and digits,
+not a UUID) when a credential word is in its line, in the line before it or in its field's label, in every language the
+apps ship in. It reads the text folded one character for one (format characters and marks dropped, fullwidth letters and
+any decimal digit as ASCII, any space separator as a space), so a zero-width character or a fullwidth letter inside a
+key doesn't hide it, and masks the text's own stretch.
 `vectors/text-secret-mask.json` holds those rules, the words and the cases, for the extension to read as it adopts them.
 
 ## The approval card
