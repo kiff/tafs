@@ -528,8 +528,35 @@ module AscRelease
   # path (it holds ids) or Apple's detail (it can echo an id, or the key's issuer).
   def check(status, data, label, ok = [])
     return if status < 400 || ok.include?(status)
-    codes = (data["errors"] || []).map { |e| e["code"] }.compact.map { |c| c.to_s[/\A[A-Z_.a-z0-9]{1,64}\z/] || "?" }.uniq
-    raise Failure, "App Store Connect answered #{status} at #{label}#{codes.empty? ? "" : " (#{codes.join(", ")})"}"
+    errors = (data["errors"] || []).select { |e| e.is_a?(Hash) }
+    codes = errors.map { |e| e["code"] }.compact.map { |c| c.to_s[/\A[A-Z_.a-z0-9]{1,64}\z/] || "?" }.uniq
+    # What Apple says it wants, from at most 3 errors: each one's detail and the field it points at, and the code and detail
+    # of the reasons it lists under meta.associatedErrors (where a refused submission item names what's missing; never the
+    # keys, which are paths with ids, and nothing else of meta, title or links). Each masked (masked_detail), each at most
+    # 300 characters.
+    said = errors.first(3).flat_map do |e|
+      own = [e["detail"], e.dig("source", "pointer")].map { |x| x.is_a?(String) ? x : nil }.compact.reject(&:empty?).join(" at ")
+      assoc = e.dig("meta", "associatedErrors")
+      nested = (assoc.is_a?(Hash) ? assoc.values.flatten : []).select { |x| x.is_a?(Hash) }.first(3)
+                 .map { |x| [x["code"], x["detail"]].select { |v| v.is_a?(String) }.join(": ") }
+      [own, *nested]
+    end.reject(&:empty?).map { |d| masked_detail(d) }.reject(&:empty?).uniq
+    raise Failure, "App Store Connect answered #{status} at #{label}#{codes.empty? ? "" : " (#{codes.join(", ")})"}#{said.empty? ? "" : ": #{said.join("; ")}"}"
+  end
+
+  # Apple's words with anything that could be an id, a key, an address or an account taken out, as … (the log is public):
+  # control characters and line breaks first, then in this order an email address, a URL, a run of 20 or more letters,
+  # digits, _ and - that holds a digit (an id, a UUID, a token; a field's name like contentRightsDeclaration stays, so the
+  # refusal says what's missing), a number of 6 or more digits (the app's id, a build's, a
+  # product's), and 8 or more capitals and digits mixed (a key's id). Cut at 300 characters, never inside a masked part.
+  def masked_detail(text)
+    out = text.to_s.gsub(/[[:cntrl:]]+/, " ").gsub(/\s+/, " ").strip
+              .gsub(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/, "…")
+              .gsub(%r{https?://\S+}i, "…")
+              .gsub(/[A-Za-z0-9_-]{20,}/) { |run| run.match?(/\d/) ? "…" : run }
+              .gsub(/\d{6,}/, "…")
+              .gsub(/\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{8,}\b/, "…")
+    out.length > 300 ? out[0, 299] + "…" : out
   end
 end
 
