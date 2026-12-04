@@ -2332,7 +2332,8 @@ since Play refuses a phone screenshot whose long side is more than twice its sho
 2. **The tafs list**, with the held call that needs you on top.
 3. **Needs you**, each held call with its Card's reason.
 4. **Coach at work** (`CoachScreen`): its plan, a connection approved and the rules to agree to, in the sample's stand-ins
-   for tafs cloud's words (`sample.coach.*`).
+   for tafs cloud's words (`sample.coach.*`). The thread is scrolled to its first line before the capture, so the person's
+   ask shows whole under the step header in every language.
 5. **Sign in with KIFF**, the phone's one way: KIFF's code and Open KIFF to approve, while KIFF waits.
 6. **You're connected.**
 7. **The Record** (`7-record`): what each taf did and what was held, in the sample's words.
