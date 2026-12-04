@@ -11695,8 +11695,10 @@ enum Screenshots {
     /// language's own digits ("3 000"), which `usage.pack_named` follows with "a pack of credits" in that language.
     /// `-pack 3000` shows one.
     static var packs: [(id: String, name: String, product: String, price: String)] {
-        [(1000, 21.49 as Decimal), (3000, 50), (12000, 200)].map { credits, euros in
-            ("\(credits)", credits.formatted(.number.locale(Words.locale)), "bot.tafs.credits.\(credits)", Self.euros(euros))
+        let onSale: [(credits: Int, euros: Decimal)] = [(1000, 21.49), (3000, 50), (12000, 200)]
+        return onSale.map { pack in
+            (id: "\(pack.credits)", name: pack.credits.formatted(.number.locale(Words.locale)),
+             product: "bot.tafs.credits.\(pack.credits)", price: Self.euros(pack.euros))
         }
     }
     static func euros(_ amount: Decimal) -> String {
