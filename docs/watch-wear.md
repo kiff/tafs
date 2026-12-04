@@ -847,7 +847,12 @@ watch doesn't know is shown as Open on phone, never guessed at.
   (`RtlWordsTest`). A count is written in the language's own digits, as on the phone.
 - **What the watch keeps:** in v1, on disk, only Needs you's count and its time, for the tile (encrypted from 0.4.10, `watch-tile.bin`), cleared on
   sign-out and when the watch comes off the wrist; the lists, Your tafs and the asks and their results stay in memory. v2 (behind
-  `WATCH_V2`) keeps more, all in the app's private storage:
+  `WATCH_V2`) keeps more, all in the app's private storage. **No amount is kept:** words go through watchlink's `Amounts.strip`
+  first, which takes out any figure with a currency beside it as the shared vector lists them (`vectors/watch-amounts.json`,
+  the iPhone's and Apple Watch's too, every case run on both): every currency sign, ISO 4217's codes in capitals, marks such
+  as R$, Kč or лв., and currency names in the apps' languages, with those that are also everyday words ("real", "lei") and
+  those written against the figure (円, 원, 元, บาท) only after it; in any script's digits, lakhs and the Swiss apostrophe
+  included (`AmountsVectorTest`). A currency the vector doesn't list, or a figure with none, isn't taken out.
   - `tafs.draft`: one message kept for later, its text, ask id and the ask it continues; gone on Delete, once it's sent and
     taken, on either sign-out, and on a watch with no screen lock; not on a lock or put-away of a watch with one, since the
     person asked for it to be sent.
