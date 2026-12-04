@@ -3,8 +3,9 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 // vectors/text-secret-mask.json: a secret in a page's text, masked the same by planque (internal/browser MaskShown) and
-// the owner's Chrome. This is the reference walk the two are held to. It reads an address's credential only as far as
-// the vector's cases need (user info, and a query parameter by its exact name); url-mask.json is that rule in full.
+// the owner's Chrome. This is the reference walk the two are held to. Every rule reads the text folded one character
+// for one (view), and what's masked is the text's own stretch. It reads an http address's credential only as far as the
+// vector's cases need (user info, and a query parameter by its exact name); url-mask.json is that rule in full.
 interface Case { name: string; text: string; label?: string; masked: string }
 interface Vector { note: string; mask: string; credential_words: Record<string, string[]>; joined_languages: string[]; cases: Case[] }
 
@@ -45,12 +46,18 @@ function ibanValid(s: string): boolean {
   return r === 1;
 }
 
-const KEY_PREFIX = /\b(?:sk_live_|sk_test_|rk_live_|rk_test_|whsec_|AKIA|ASIA|ghp_|gho_|ghs_|ghu_|github_pat_|glpat-|xox[abposr]-|AIza|ya29\.|SG\.|eyJ[A-Za-z0-9_-]{8,}\.)[A-Za-z0-9_.-]{8,}/g;
+const KEY_PREFIX = new RegExp(
+  String.raw`\b(?:(?:sk_live_|sk_test_|rk_live_|rk_test_|whsec_|AKIA|ASIA|ghp_|gho_|ghs_|ghu_|github_pat_|glpat-|xox[abposr]-|AIza|ya29\.|SG\.|eyJ[A-Za-z0-9_-]{8,}\.)[A-Za-z0-9_.-]{8,}` +
+    String.raw`|sk-ant-[A-Za-z0-9_-]{20,}|sk-proj-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{40,}|npm_[A-Za-z0-9]{36,}|pypi-[A-Za-z0-9_-]{50,}` +
+    String.raw`|hf_[A-Za-z0-9]{30,}|xapp-[0-9]-[A-Za-z0-9-]{20,}|shp(?:at|ss|ca|pa)_[A-Fa-f0-9]{32})`,
+  "g",
+);
 const JWT = /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*/g;
-const PEM = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z0-9 ]*PRIVATE KEY-----|$(?![\s\S]))/g;
-const AUTH = /\b(?:bearer|basic)[ \t]+([A-Za-z0-9._~+/-]{8,}=*)/gi;
+const PEM = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----[\s\S]*?(?:-----END [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----|$(?![\s\S]))/g;
+const AUTH = /\b(?:bearer|basic|token)[\p{Zs}\t]+([A-Za-z0-9._~+/-]{8,}=*)/giu;
+const SCHEME_USER_INFO = /\b[a-z][a-z0-9+.-]*:\/\/([^\s/?#@"'<>]*:[^\s/?#@"'<>]*)@/gi;
 const IBAN = /\b[A-Z]{2}[0-9]{2}(?:[ .-]?[A-Z0-9]){11,30}\b/gi;
-const RUN = /[A-Za-z0-9_-](?:\p{Cf}*[A-Za-z0-9_-]){31,}/gu;
+const RUN = /[A-Za-z0-9_-]{32,}/g;
 const URL_IN_TEXT = /\bhttps?:\/\/[^\s"'<>]+/gi;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CREDENTIAL_PARAM = /^(token|access_token|id_token|refresh_token|auth|authorization|code|state|signature|sig|key|api_key|apikey|password|pass|passcode|pwd|pw|pin|secret|session|sessionid|sid|otp)$/i;
@@ -74,28 +81,67 @@ function credentialAddress(raw: string, mask: string): string | null {
   return `${u.protocol}//${u.host}${u.pathname}${u.search ? "?" + query.join("&") : ""}${u.hash}`;
 }
 
+/** Unicode's decimal digit runs: a digit's value is its distance from its run's first, mod ten. */
+function digitValue(c: string): number {
+  if (!/\p{Nd}/u.test(c)) return -1;
+  let cp = c.codePointAt(0)!;
+  let zero = cp;
+  while (zero > cp - 100 && /\p{Nd}/u.test(String.fromCodePoint(zero - 1))) zero--;
+  return (cp - zero) % 10;
+}
+
+/** The text as every rule reads it, and for each of its UTF-16 units the index in the text of the character it came
+ *  from: a format character or a mark dropped, a fullwidth letter and any decimal digit as ASCII, any space separator a
+ *  space, line breaks kept. */
+function view(s: string): { v: string; back: number[] } {
+  let v = "";
+  const back: number[] = [];
+  for (let i = 0; i < s.length; ) {
+    const cp = s.codePointAt(i)!;
+    const c = String.fromCodePoint(cp);
+    const n = c.length;
+    let out = c;
+    if (cp >= 0x80) {
+      if (/[\p{Cf}\p{M}]/u.test(c)) out = "";
+      else if (cp >= 0xff21 && cp <= 0xff3a) out = String.fromCharCode(65 + cp - 0xff21);
+      else if (cp >= 0xff41 && cp <= 0xff5a) out = String.fromCharCode(97 + cp - 0xff41);
+      else if (/\p{Zs}/u.test(c)) out = " ";
+      else if (digitValue(c) >= 0) out = String(digitValue(c));
+    }
+    for (let k = 0; k < out.length; k++) back.push(i);
+    v += out;
+    i += n;
+  }
+  return { v, back };
+}
+
 /** The reference rule: each shape masked wherever it is, then a bare run only near a credential word. */
 function maskSecrets(s: string, label: string, mask: string): string {
+  const { v, back } = view(s);
   const spans: { from: number; to: number; with: string }[] = [];
   const add = (from: number, to: number, w: string) => {
     if (!spans.some((sp) => from < sp.to && sp.from < to)) spans.push({ from, to, with: w });
   };
-  for (const m of s.matchAll(PEM)) add(m.index, m.index + m[0].length, mask);
-  for (const m of s.matchAll(URL_IN_TEXT)) {
+  for (const m of v.matchAll(PEM)) add(m.index, m.index + m[0].length, mask);
+  for (const m of v.matchAll(URL_IN_TEXT)) {
     const u = m[0].replace(/[.,;:!?)\]}]+$/, "");
     const w = credentialAddress(u, mask);
     if (w !== null) add(m.index, m.index + u.length, w);
   }
-  for (const re of [KEY_PREFIX, JWT]) for (const m of s.matchAll(re)) add(m.index, m.index + m[0].length, mask);
-  for (const m of s.matchAll(AUTH)) {
+  for (const m of v.matchAll(SCHEME_USER_INFO)) {
+    const from = m.index + m[0].length - 1 - m[1].length;
+    add(from, from + m[1].length, mask);
+  }
+  for (const re of [KEY_PREFIX, JWT]) for (const m of v.matchAll(re)) add(m.index, m.index + m[0].length, mask);
+  for (const m of v.matchAll(AUTH)) {
     const from = m.index + m[0].length - m[1].length;
     if (tokenShaped(m[1])) add(from, from + m[1].length, mask);
   }
-  for (const m of s.matchAll(IBAN)) {
+  for (const m of v.matchAll(IBAN)) {
     const chars = [...m[0]].map((c, i) => ({ c: c.toUpperCase(), end: m.index + i + 1 })).filter(({ c }) => /[A-Z0-9]/.test(c));
     for (let n = Math.min(chars.length, 34); n >= 15; n--) {
       const end = chars[n - 1].end;
-      if (end < s.length && /[A-Za-z0-9]/.test(s[end])) continue;
+      if (end < v.length && /[A-Za-z0-9]/.test(v[end])) continue;
       const id = chars.slice(0, n).map(({ c }) => c).join("");
       if (ibanValid(id)) {
         add(m.index, end, "•••• " + id.slice(-4));
@@ -103,17 +149,20 @@ function maskSecrets(s: string, label: string, mask: string): string {
       }
     }
   }
-  for (const m of s.matchAll(RUN)) {
-    const plain = m[0].replace(/\p{Cf}/gu, "");
-    if (plain.length < 32 || UUID.test(plain) || !/[0-9]/.test(plain) || !/[A-Za-z]/.test(plain)) continue;
-    if (credentialWordIn(label + "\n" + linesAround(s, m.index, m.index + m[0].length))) add(m.index, m.index + m[0].length, mask);
+  for (const m of v.matchAll(RUN)) {
+    const run = m[0];
+    if (UUID.test(run) || !/[0-9]/.test(run) || !/[A-Za-z]/.test(run)) continue;
+    if (credentialWordIn(label + "\n" + linesAround(v, m.index, m.index + run.length))) add(m.index, m.index + run.length, mask);
   }
   spans.sort((a, b) => a.from - b.from);
   let out = "";
   let at = 0;
   for (const sp of spans) {
-    out += s.slice(at, sp.from) + sp.with;
-    at = sp.to;
+    // The text's own stretch: from the first unit's character to the end of the last one's, dropped characters inside.
+    const from = back[sp.from];
+    const last = back[sp.to - 1];
+    out += s.slice(at, from) + sp.with;
+    at = last + String.fromCodePoint(s.codePointAt(last)!).length;
   }
   return out + s.slice(at);
 }
