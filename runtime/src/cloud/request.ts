@@ -9,6 +9,7 @@ import type { DeliveryView } from "./delivery.js";
 import type { Sent } from "./doors/model.js";
 import { foldRetried, stepWords, type ToolTitles } from "./steps.js";
 import { failedLine, requestOf, type RequestView, timeIn, whenIn } from "./work.js";
+import { handoffTaf, isHandoffSource } from "./runsource.js";
 
 /** One step of a request: what happened, and a line under it with its time, written in the account's zone. */
 export interface RequestStep {
@@ -31,13 +32,13 @@ const DOOR: Record<string, string> = { email: "email", whatsapp: "WhatsApp", sla
 /** Where a run came from, in words. */
 export function fromOf(r: Run, lang: Lang = "en", handedBy?: string): string {
   // A hand-off from another taf (delivery.ts): by that taf's name, when it's still on the account.
-  if (r.source?.startsWith("handoff:")) return wordsIn(lang).from_handoff(handedBy);
+  if (isHandoffSource(r.source)) return wordsIn(lang).from_handoff(handedBy);
   return fromWords(r.trigger, r.source, r.requester?.kind, lang);
 }
 
-/** The taf that handed a run its work, from the run's source ("handoff:<taf>:<run>"), or none. */
+/** The taf that handed a run its work, from the run's source (runsource.ts handoffSource), or none. */
 export function handedByOf(r: Run): string | undefined {
-  return /^handoff:([^:]+):/.exec(r.source ?? "")?.[1];
+  return handoffTaf(r.source);
 }
 
 /** Where a run came from, in words, from what started it: its trigger, its source and who asked. */

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { PayView, Run } from "../src/cloud/agents.js";
+import { AgentsError, type PayView, type Run } from "../src/cloud/agents.js";
 import { type Deps, sweepPays, type Taf } from "../src/cloud/handler.js";
 import { ownerWords } from "../src/cloud/improve.js";
-import { PAY_FIRST_MS, PAY_LAST_MS, PAY_LINE_KINDS, PAY_LINES, PAY_LOOK_MS, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, payStep, payViewOf, readsNow, shopOf } from "../src/cloud/payoutcome.js";
+import { PAY_FIRST_MS, PAY_LAST_MS, PAY_LINE_KINDS, PAY_LINES, PAY_LOOK_MS, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, payViewOf, readsNow, shopOf } from "../src/cloud/payoutcome.js";
 import { FULL_LANGUAGES } from "../src/cloud/words/index.js";
-import { memoryCoach } from "./fakes.js";
+import { memoryCoach, runSourceOK } from "./fakes.js";
 
 const MIN = 60_000;
 const view = (v: Partial<PayView>): PayView => ({ proposal: "inv_1", status: "sending", asked: false, ...v });
@@ -134,6 +134,9 @@ function sweepWorld(o: { ended?: number; status?: string; taf?: Partial<Taf>; ha
       startRun: async (_t: string, _a: string, input: string, at: unknown) => {
         const err = startFails.shift();
         if (err) throw err;
+        // As kiff/agents takes a run start: a source outside its rule is 400, and nothing starts.
+        const { source, dedupKey } = at as { source?: string; dedupKey?: string };
+        if (source !== undefined && (!dedupKey || !runSourceOK(source))) throw new AgentsError(400, "the source is 1 to 64 of a-z, 0-9, '.', '_' and '-'");
         started.push({ input, at });
         return { id: "run_2" };
       },
@@ -152,7 +155,7 @@ describe("the pays sweep", () => {
     expect(await sweepPays(w.deps)).toEqual([{ tenant: T, taf: RAE, proposal: "inv_1", line: "captured", push: true, said: true }]);
     expect(w.read).toEqual(["inv_1"]);
     expect(w.started).toHaveLength(1);
-    expect(w.started[0]!.at).toEqual({ session: "ses_1", noTools: true, dedupKey: "pay:inv_1:final", source: "pay:inv_1" });
+    expect(w.started[0]!.at).toEqual({ session: "ses_1", noTools: true, dedupKey: `${paySource("inv_1")}:final`, source: paySource("inv_1") });
     expect(payLineIn(w.started[0]!.input)).toBe(payLine("captured", "shop.example", "en"));
     expect(w.pushed).toHaveLength(1);
     const body = JSON.stringify(w.pushed[0]);
@@ -344,7 +347,7 @@ describe("the pays sweep", () => {
     w.pays.set("inv_1", view({ status: "done", money: "differs" }));
     w.at(40);
     expect((await sweepPays(w.deps)).map((s) => [s.line, s.push])).toEqual([["differs", true]]);
-    expect(w.started.map((s) => (s.at as { dedupKey: string }).dedupKey)).toEqual(["pay:inv_1:bought", "pay:inv_1:final"]);
+    expect(w.started.map((s) => (s.at as { dedupKey: string }).dedupKey)).toEqual([`${paySource("inv_1")}:bought`, `${paySource("inv_1")}:final`]);
     expect(w.pushed).toHaveLength(2);
     expect(JSON.stringify(w.pushed[1])).toContain("Check a payment.");
     const reads = w.read.length;
