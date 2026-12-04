@@ -876,10 +876,30 @@ jobs:
           shoot 9-account -screenshots YES -tab account
           shoot 9b-alerts -screenshots YES -tab account -screen alerts
           # Connect apps, the store's "works in the apps you already use" shot, over the sample.
-          # Connect apps opens on the iPhone only with -browser (SignInView.openConnectApps).
-          shoot 9c-connect-apps -screenshots YES -browser YES -tab account -screen connect-apps
+          # Connect apps, the store's "works in the apps you already use" shot, over the sample's apps list.
+          shoot 9c-connect-apps -screenshots YES -tab account -screen connect-apps
           # Coach's chat, the store's "say the job" shot, as the iPad and the Mac take it: the thread, no keyboard.
           shoot 9d-coach-chat -screenshots YES -tab tafs -screen coach-chat
+          # The two store captures are read back before the run can pass: the text on each, read on the runner (Vision),
+          # so a keyboard tip over Coach's thread, or Account where Connect apps should be, fails the step.
+          cat > "$RUNNER_TEMP/ocr.swift" <<'SWIFT'
+          import AppKit
+          import Vision
+          let url = URL(fileURLWithPath: CommandLine.arguments[1])
+          guard let image = NSImage(contentsOf: url), let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { exit(2) }
+          let request = VNRecognizeTextRequest()
+          request.recognitionLevel = .accurate
+          try VNImageRequestHandler(cgImage: cg).perform([request])
+          for line in request.results ?? [] { if let text = line.topCandidates(1).first?.string { print(text) } }
+          SWIFT
+          swiftc -O -o "$RUNNER_TEMP/ocr" "$RUNNER_TEMP/ocr.swift"
+          coach=$("$RUNNER_TEMP/ocr" "$RUNNER_TEMP/shots/9d-coach-chat.png")
+          if grep -qi -e "sliding your finger" -e "Speed up your typing" <<<"$coach"; then
+            echo "::error::9d-coach-chat: the keyboard's tip is over the thread"; exit 1
+          fi
+          grep -q "Coach" <<<"$coach" || { echo "::error::9d-coach-chat: no Coach title read"; exit 1; }
+          apps=$("$RUNNER_TEMP/ocr" "$RUNNER_TEMP/shots/9c-connect-apps.png")
+          grep -qx "Connect apps" <<<"$apps" || { echo "::error::9c-connect-apps: not titled Connect apps (read: $(head -3 <<<"$apps" | tr '\n' '/'))"; exit 1; }
           # Missions (draft): Your brief, filtered to Money, a mission's log and the labelled tafs list, over the sample's brief.
           shoot 10-brief -screenshots YES -tab needs-you -brief YES
           shoot 10b-brief-money -screenshots YES -tab needs-you -brief YES -briefLabel money
