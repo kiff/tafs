@@ -746,9 +746,10 @@ private fun ConfirmCard(c: SetupComponent, answered: String?, error: String?, on
         Text(Words.Common.tryAgain, style = scaled(15, FontWeight.SemiBold, Theme.amberText),
           modifier = Modifier.heightIn(min = 44.dp).confirms().tapping { retry() }.testTag(CONFIRM_RULES_TRY_AGAIN).padding(top = 10.dp))
       }
-      options.filter { it.value != "agree" }.forEach { option -> OutlineButton(option.label, { onAnswer("confirm", c.id, option.value) }, Modifier.fillMaxWidth()) }
+      options.filter { it.value != "agree" }.forEach { option -> OutlineButton(option.label, { onAnswer("confirm", c.id, option.value) }, Modifier.fillMaxWidth().confirms()) }
     } else {
-      options.forEach { option -> OutlineButton(option.label, { onAnswer("confirm", c.id, option.value) }, Modifier.fillMaxWidth()) }
+      // Every answer is the person's own (docs/drive.md, "Coach never confirms"): Agree above all, and a choice Coach acts on.
+      options.forEach { option -> OutlineButton(option.label, { onAnswer("confirm", c.id, option.value) }, Modifier.fillMaxWidth().confirms().testTag(confirmOptionTag(option.value))) }
     }
   }
 }
@@ -790,7 +791,7 @@ private fun QuestionsCard(c: SetupComponent, answered: String?, error: String?, 
         if (q.id in selection.ownOpen) OwnAnswer(selection.own[q.id].orEmpty()) { selection = selection.write(q, it) }
       }
     }
-    PrimaryButton(Words.Coach.Questions.send, { onAnswer("questions", c.id, selection.message(questions)) }, enabled = selection.complete(questions))
+    PrimaryButton(Words.Coach.Questions.send, { onAnswer("questions", c.id, selection.message(questions)) }, Modifier.confirms(), enabled = selection.complete(questions))
     Text(
       Words.Coach.Questions.chatAbout,
       style = scaled(15, FontWeight.SemiBold, Theme.amberText),
@@ -1222,3 +1223,6 @@ private fun WiderLine(words: String) {
 
 /** Board 7's moment (as iOS's `SetupChatView.starts`): Coach isn't improving a taf, and there's at most one taf yet. */
 internal fun coachFirst(state: AppState): Boolean = state.coachImproving == null && state.tafs.size <= 1
+
+/** A Coach confirm card's answer button, by its value (`confirm-option-agree`). */
+internal fun confirmOptionTag(value: String) = "confirm-option-$value"

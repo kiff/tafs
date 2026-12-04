@@ -141,6 +141,10 @@ class DriveContractTest {
       "views/YourStepViews.kt" to "SwipeToDismissBox(swipe, modifier = Modifier.confirms(),",
       "views/NeedsYouView.kt" to ".confirms().tapping(enabled = state.settingAside.isEmpty()) {",
       "views/NeedsYouView.kt" to "onSetAside?.invoke(null) }, modifier = Modifier.confirms())",
+      // Coach's cards: every answer to a confirm (Agree above all, the rules a person agrees to) and the questions' Send.
+      "views/CoachViews.kt" to "OutlineButton(option.label, { onAnswer(\"confirm\", c.id, option.value) }, Modifier.fillMaxWidth().confirms())",
+      "views/CoachViews.kt" to "OutlineButton(option.label, { onAnswer(\"confirm\", c.id, option.value) }, Modifier.fillMaxWidth().confirms().testTag(",
+      "views/CoachViews.kt" to "Modifier.confirms(), enabled = selection.complete(questions))",
     ).filter { (file, marked) -> marked !in File(sources, file).text() }
     assertTrue("Delete account, a pack's row, signing out another device and a connection's fix confirm: $onModifiers", onModifiers.isEmpty())
     // And everything ApprovalGate holds is inside it: the approvals, extra room, "Did this happen?", install, resume.
@@ -150,12 +154,12 @@ class DriveContractTest {
 
   /**
    * A control a person touches whose words take something away or grant it (Delete, Remove, Disconnect, Halt, Revoke, Sign out,
-   * Buy, Resume, Approve, Install, Refuse, Pair, Unpair, Forget, Go back) carries the confirm mark, or sits behind ApprovalGate. So a
+   * Buy, Resume, Approve, Install, Refuse, Pair, Unpair, Forget, Go back, Agree) carries the confirm mark, or sits behind ApprovalGate. So a
    * new one can't be forgotten. Words that only name a screen or a title are listed here, each with why.
    */
   @Test
   fun everyControlWhoseWordsConfirmCarriesTheMark() {
-    val label = Regex(""""[^"]*\b(Delete|Remove|Disconnect|Halt|Revoke|Sign out|Buy|Resume|Approve|Install|Refuse|Pair|Unpair|Forget|Go back)\b[^"]*"""")
+    val label = Regex(""""[^"]*\b(Delete|Remove|Disconnect|Halt|Revoke|Sign out|Buy|Resume|Approve|Install|Refuse|Pair|Unpair|Forget|Go back|Agree)\b[^"]*"""")
     val touch = Regex("""TextButton|DropdownMenuItem|OutlineButton|PrimaryButton|\bButton\(|clickable|tapping""")
     val notConfirming = setOf(
       "Modifier.tapping(onClickLabel = \"Open Halt\"", // the halt chip opens the halt screen, whose buttons carry the mark
