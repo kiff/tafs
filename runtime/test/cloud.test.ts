@@ -2469,7 +2469,7 @@ describe("Connect apps' rows", () => {
     expect(by("Qonto")).not.toHaveProperty("used_by");
     // A personal account's connections are the person's own, in their language.
     const mine = await read(w, "ana_me", "fr-FR");
-    expect(mine.body.apps.find((a) => a.title === "Stripe")).toMatchObject({ whose: "À vous", line: expect.stringMatching(/^Connexion · Connecté · Utilisée par /) });
+    expect(mine.body.apps.find((a) => a.title === "Stripe")).toMatchObject({ whose: "À vous", line: expect.stringMatching(/^Connexion · Connectée · Utilisée par /) });
     // The same words as the apps' own keys (tafs#899), so the phone's row and the iPad's table read alike (#900).
     const pl = await read(w, "ana_co", "pl-PL");
     expect(pl.body.apps.find((a) => a.title === "Stripe")!.line).toMatch(/^Logowanie · Połączono · Używa jej /);
@@ -2692,6 +2692,82 @@ describe("Connect apps' contracts", () => {
       { grant: "g-old-sheets", used_by: [] },
     ] }]);
     contract("connect-apps-removed", "GET /v1/connect/apps with the phone's signed grants read: a removed taf's connections, one still used by a live taf's Card (kept) and one used by none (Clear ends it).", removed);
+  });
+
+  // The Play listing's Connect apps frame, one answer per Play language, so the phone's capture draws tafs cloud's own
+  // words in each. The tafs' names are the Android sample's (sample_support_name, sample_leads_name), as
+  // the other frames show them; the apps are named alone, with no catalog subtitle, which planque writes in English.
+  const SAMPLE_TAFS: Record<string, readonly [string, string]> = {
+    en: ["Support replies", "Lead follow-up"], de: ["Support-Antworten", "Lead-Nachfassen"],
+    fr: ["Réponses au support", "Relance des prospects"], es: ["Respuestas de soporte", "Seguimiento de contactos"],
+    it: ["Risposte al supporto", "Ricontatto dei contatti"], pt: ["Respostas de suporte", "Seguimento de contactos"],
+    nl: ["Supportantwoorden", "Leads opvolgen"], pl: ["Odpowiedzi wsparcia", "Kontakt z leadami"],
+  };
+
+  it("writes the Play sample's Connect apps in each Play language, in tafs cloud's own words", async () => {
+    const SUPPORT = "taf-ssss0000000000000000", LEADS = "taf-llll0000000000000000";
+    const ok = (v: unknown) => new Response(JSON.stringify(v), { status: 200 });
+    const entries = [
+      { entry: "connector:p:gmail", vendor: "gmail", title: "Gmail", how: "oauth", state: "connected", grant: "g-gmail" },
+      { entry: "zendesk@1", vendor: "Zendesk", title: "Zendesk", how: "key", state: "connected", grant: "g-zendesk" },
+      { entry: "connector:p:sheets", vendor: "sheets", title: "Google Sheets", how: "oauth", state: "available" },
+      { entry: "connector:p:slack", vendor: "slack", title: "Slack", how: "oauth", state: "available" },
+      { entry: "pipedrive@1", vendor: "Pipedrive", title: "Pipedrive", how: "key", state: "available" },
+      { entry: "connector:p:hubspot", vendor: "hubspot", title: "HubSpot", how: "oauth", state: "available" },
+    ];
+    const english = await sampleIn("en");
+    for (const lang of Object.keys(SAMPLE_TAFS)) {
+      const [support, leads] = SAMPLE_TAFS[lang]!;
+      const page = await sampleIn(lang);
+      expect(page.apps.map((a) => a.name), lang).toEqual(["Gmail", "Zendesk", "Slack", "HubSpot", "Google Sheets", "Pipedrive"]);
+      expect(page.apps.every((a) => a.subtitle === undefined), lang).toBe(true);
+      const gmail = page.apps[0]!, zendesk = page.apps[1]!;
+      expect(gmail, lang).toMatchObject({ connected: true, method: "sign_in", used_by: [{ taf: SUPPORT, name: support }, { taf: LEADS, name: leads }] });
+      expect(zendesk, lang).toMatchObject({ connected: true, method: "key", used_by: [{ taf: SUPPORT, name: support }] });
+      for (const a of [gmail, zendesk]) {
+        expect(a.used_by_words, lang).toContain(support);
+        expect(String(a.line), lang).toContain(String(a.used_by_words));
+      }
+      expect(String(gmail.used_by_words), lang).toContain(leads);
+      // A verb that agrees with its tafs says so: one taf, then two.
+      const plural: Record<string, readonly [string, string]> = { es: ["La usa ", "La usan "], it: ["La usa ", "La usano "], pl: ["Używa jej ", "Używają jej "] };
+      if (plural[lang]) {
+        expect(String(zendesk.used_by_words).startsWith(plural[lang]![0]), lang).toBe(true);
+        expect(String(gmail.used_by_words).startsWith(plural[lang]![1]), lang).toBe(true);
+      }
+      // Every line is in the language asked for: none falls back to English's.
+      if (lang !== "en") {
+        for (const [i, a] of page.apps.entries()) {
+          expect(a.line, `${lang} ${a.name}`).not.toBe(english.apps[i]!.line);
+          if (a.used_by_words) expect(a.used_by_words, `${lang} ${a.name}`).not.toBe(english.apps[i]!.used_by_words);
+        }
+      }
+      contract(`connect-apps-sample/${lang}`, `GET /v1/connect/apps in ${lang} (Accept-Language), the Play listing's Connect apps sample: Gmail and Zendesk connected and used by the account's two tafs, and four apps to connect. The phone's store capture serves it to the real Connect apps screen.`, page);
+    }
+
+    async function sampleIn(lang: string) {
+      const w = world();
+      const [support, leads] = SAMPLE_TAFS[lang]!;
+      w.tafs.held.set(`t_acme#${SUPPORT}`, { id: SUPPORT, name: support, job: "custom", kiffAgent: "support", nameClaim: "c1", created: "2026-10-14T09:00:00Z" });
+      w.tafs.held.set(`t_acme#${LEADS}`, { id: LEADS, name: leads, job: "custom", kiffAgent: "leads", nameClaim: "c2", created: "2026-10-14T09:05:00Z" });
+      const r = await handle({ rawPath: "/v1/connect/apps", rawQueryString: "", requestContext: { http: { method: "GET" } },
+        headers: { Authorization: "Bearer ana_co", "accept-language": lang } },
+        { ...depsOf(w), coach: memoryCoach(() => w.now), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+          if (url.startsWith("https://planque.test/v1/accounts/t_acme/catalog")) return ok({ entries, by_key: true });
+          if (url === "https://planque.test/v1/accounts/t_acme/connections") return ok({ connections: [
+            { agent: "support", vendor: "gmail", kind: "provider", entry: "connector:p:gmail", status: "connected" },
+            { agent: "leads", vendor: "gmail", kind: "provider", entry: "connector:p:gmail", status: "connected" },
+            { agent: "support", vendor: "Zendesk", kind: "key", entry: "zendesk@1", status: "connected" },
+          ] });
+          if (url === "https://planque.test/v1/accounts/t_acme/grants") return ok({ grants: [] });
+          if (url.startsWith("https://planque.test/")) return new Response("{}", { status: 500 });
+          if (url.endsWith("/v1/me/agents")) return ok({ agents: [] });
+          if (url.endsWith("/v1/me/mandates")) return ok({ mandates: [] });
+          return depsOf(w).fetch!(url, init);
+        }) as Deps["fetch"] });
+      expect(r.statusCode, lang).toBe(200);
+      return JSON.parse(r.body) as { apps: Array<Record<string, unknown> & { name: string; line?: string; used_by_words?: string; subtitle?: string }> };
+    }
   });
 });
 
@@ -8484,7 +8560,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete(`t_acme#${RAE}`);
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@41,draft-the-card@66,name-the-tools@23,set-up-a-taf@18,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@41,draft-the-card@67,name-the-tools@23,set-up-a-taf@18,usage-and-plans@9`);
     // The same chat goes on with what the session holds: nothing is sent again.
     const again = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "and remind them twice", session: free.body.session } });
     expect(again.status).toBe(200);
@@ -8492,23 +8568,23 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account's state joins the start: a call held for the owner brings the holds, a halt brings halting.
     w.account.held = [{ id: "x1", subject: "rae", status: "held", action_name: "refund", created_at: w.now.toISOString() } as unknown as Held];
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "why is it stuck?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@66,name-the-tools@23,set-up-a-taf@18,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@67,name-the-tools@23,set-up-a-taf@18,usage-and-plans@9`);
     w.account.held = [];
     await w.agents.api.halt("t_acme", undefined, "ana");
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "is everything stopped?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@41,draft-the-card@66,halting@1,name-the-tools@23,set-up-a-taf@18,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@41,draft-the-card@67,halting@1,name-the-tools@23,set-up-a-taf@18,usage-and-plans@9`);
     await w.agents.api.resume("t_acme");
     // An account with a taf of its own: every Coach start has the holds and the halting, whatever its state.
     // "Refunds hasn't done anything" and "stop everything" never name a skill, and the model left to read
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@66,halting@1,name-the-tools@23,set-up-a-taf@18,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@67,halting@1,name-the-tools@23,set-up-a-taf@18,usage-and-plans@9`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@66,halting@1,improve-a-taf@11,name-the-tools@23`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@67,halting@1,improve-a-taf@11,name-the-tools@23`);
     // A taf's own chat loads nothing: the skills are Coach's.
     await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "refund ch_1", new_chat: true } });
     expect(w.agents.calls.at(-1)).toBe(`startRun ${RAE} new`);
@@ -8526,7 +8602,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await w.agents.api.putAgent("t_acme", COACH, { ...live, skills: live.skills!.flatMap(before) });
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@66,halting@1,name-the-tools@23,set-up-a-taf@2,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@67,halting@1,name-the-tools@23,set-up-a-taf@2,usage-and-plans@9`);
     // A tool's add: the live version of its skill, and none for a skill the definition doesn't name yet.
     w.agents.access.set("u_ana", { cards_manage: true });
     const run = await w.agents.api.startRun("t_acme", COACH, "Set up refunds", { requester: { kind: "member", id: "u_ana" } });

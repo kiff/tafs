@@ -258,7 +258,7 @@ export const fr: Words = {
   approval_not_approvable: (vendor: string) => `Cette connexion à ${vendor} ne peut plus être approuvée : rien n'a été signé.`,
   apps_method_sign_in: "Connexion",
   apps_method_key: "Avec une clé",
-  apps_connected: "Connecté",
+  apps_connected: "Connectée",
   apps_reconnect: "Se reconnecter",
   apps_not_connected: "Non connectée",
   apps_needs_setup: "À configurer d'abord",

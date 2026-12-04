@@ -175,6 +175,11 @@ test("a link keeps its address but not its credentials", () => {
   assert.equal(maskURL("https://u:p@shop.example/"), "https://shop.example/");
   assert.equal(maskURL("https://shop.example/cb#access_token=abc"), "https://shop.example/cb");
   assert.equal(maskURL("http://shop.example/"), "");
+  // A credential word inside a parameter's name, as planque masks it.
+  for (const name of ["reset_token", "jwt", "x_api_key", "client_secret", "session_id"]) {
+    assert.ok(!maskURL(`https://shop.example/r?${name}=SECRET&page=2`).includes("SECRET"), name);
+  }
+  assert.equal(maskURL("https://shop.example/r?page=2&lang=en"), "https://shop.example/r?page=2&lang=en", "an ordinary parameter stays");
   assert.equal(maskURL("javascript:alert(1)"), "");
 });
 
@@ -553,6 +558,45 @@ test("page.js's shared suffixes hold sites.js's public suffixes, so 'the page's 
   assert.ok(page.has("myshopify.com"), "a shop platform");
 });
 
+
+// The extension and planque mask an address the same way, case for case (vectors/url-mask.json; planque keeps a copy).
+test("maskURL answers every case of the vector planque's MaskURL answers", () => {
+  const v = JSON.parse(readFileSync(new URL("../../vectors/url-mask.json", import.meta.url), "utf8"));
+  assert.ok(v.cases.length > 0);
+  for (const c of v.cases) assert.equal(maskURL(c.in), c.out, c.name);
+});
+
+// Random keys, as a file share writes them: 1,500 of 16 bytes and 1,500 of 32, each in standard base64 (padded), base64url
+// and percent-encoded standard base64, alone in a fragment and before &x=1. None is kept. Seeded, so a failure repeats.
+test("maskURL masks every random key in a fragment, in standard base64, base64url and percent-encoded", () => {
+  let a = 0x9e3779b9;
+  const rnd = () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return (t ^ (t >>> 14)) >>> 0;
+  };
+  const kept = [];
+  for (const n of [16, 32]) {
+    for (let i = 0; i < 1500; i++) {
+      const b = Buffer.from(Array.from({ length: n }, () => rnd() & 255));
+      for (const key of [b.toString("base64"), b.toString("base64url"), encodeURIComponent(b.toString("base64"))]) {
+        for (const tail of ["", "&x=1"]) {
+          if (maskURL(`https://files.example/s#${key}${tail}`) !== `https://files.example/s#%5Bmasked%5D${tail}`) kept.push(key + tail);
+        }
+      }
+    }
+  }
+  assert.deepEqual(kept.slice(0, 5), [], `${kept.length} of 18,000 kept`);
+});
+
+// A name of capitals only, as long as a hostile link can make it, is split in linear time: the split never backtracks.
+test("maskURL reads a long name of capitals in linear time", () => {
+  const name = "A".repeat(200_000) + "Key";
+  const started = performance.now();
+  assert.equal(maskURL(`https://shop.example/p?${name}=x`), `https://shop.example/p?${name}=%5Bmasked%5D`);
+  assert.ok(performance.now() - started < 1000, "a 200,000-character name took " + Math.round(performance.now() - started) + " ms");
+});
 
 // A password field, by the rule the page read, a look and planque's hosted browser share (vectors/page-look.json): every
 // field row is a password exactly when the vector says so.

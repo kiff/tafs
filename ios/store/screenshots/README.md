@@ -28,3 +28,20 @@ store workflow's `screenshots` mode, which replaces that version's sets (docs/io
   way. `--only iphone:2,5` renders just those frames; `--after-chrome` gives 05 its "it never sees your passwords"
   sticker, for once the Chrome fix is published. The typeface is vendored in `frames/fonts/` under the SIL Open Font
   License (`frames/fonts/OFL.txt`).
+
+## Google Play
+
+The same generator draws Play's images, from the Android app's own captures in `android/play/phone-screenshots/<locale>/`:
+
+    python3 ios/store/screenshots/frames/make.py --play android/play/phone-screenshots --play-out android/play --after-chrome
+
+| Written to | What | Size |
+|---|---|---|
+| `android/play/phone-frames/<locale>/0N.png` | phone frames 01 to 05 | 1080 × 1920 |
+| `android/play/feature-graphic/<locale>.png` | the feature graphic, from shot 1 | 1024 × 500 |
+
+- **Eight locales:** en-US, fr-FR, de-DE, es-ES, it-IT, nl-NL, pl-PL and pt-PT. Unlike the iOS runs, Android's captures are in
+  each locale's own words.
+- **Frames 01 to 05** are drawn over `2-tafs`, `4-coach`, `3-needs-you`, `7-record` and `8-connect-apps`.
+- **05 carries the "it never sees your passwords" sticker** in every locale: Play's images are rendered with `--after-chrome`.
+- **A giant word on two lines ends above the sticker** on Play (05's "your apps"), so the sticker and the phone don't hide its second line.

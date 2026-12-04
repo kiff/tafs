@@ -18,7 +18,7 @@ const path = require('path');
       const big = document.querySelector('.big').getBoundingClientRect();
       const dev = document.querySelector('.dev, .win').getBoundingClientRect();
       const kind = document.body.dataset.kind;
-      return big.left >= 0 && big.right <= innerWidth && (kind === 'mac' ? big.right <= dev.left + 4 : big.bottom <= dev.top);
+      return big.left >= 0 && big.right <= innerWidth && (kind === 'mac' || kind === 'feature' ? big.right <= dev.left + 4 : big.bottom <= dev.top);
     });
     if (!font || !ok) { bad++; console.log('CHECK', name, 'font', font, 'layout', ok); }
     await page.screenshot({ path: path.join(dir, `${name}.png`) });
