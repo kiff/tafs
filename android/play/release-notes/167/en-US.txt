@@ -1,0 +1,6 @@
+What tafs does:
+• Coach builds a taf, an AI agent, for a job you describe.
+• Each taf works within a Card you sign. Anything big waits for your yes, with your fingerprint or face.
+• Needs you, Record and Chat show what your tafs do and why.
+• Did this happen? Nothing is counted as done on a guess.
+• Halt stops one taf, or all of them.
