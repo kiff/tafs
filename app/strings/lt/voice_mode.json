@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "Balso režimas baigtas.",
+  "voice_mode.kept_for_screen": "Palieku tai jūsų ekranui.",
+  "voice_mode.listening": "Klausomasi",
+  "voice_mode.not_sent": "Neišsiųsta.",
+  "voice_mode.read_back": "Siųsti {taf}: {words}?",
+  "voice_mode.send_failed": "Nepavyko išsiųsti. Tekstas yra žinutės laukelyje.",
+  "voice_mode.speaking": "Kalbama",
+  "voice_mode.start": "Kalbėtis: {taf}",
+  "voice_mode.stop": "Baigti balso režimą",
+  "voice_mode.thinking": "Galvojama"
+}

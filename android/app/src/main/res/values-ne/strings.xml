@@ -2954,6 +2954,16 @@
     <string name="voice_title">बोलेर लेख्ने</string>
     <string name="voice_voice_becomes_text_device_not">तपाईंको आवाज यस उपकरणमा पाठ बन्छ। तपाईंले पठाउनुअघि यो पठाइँदैन।</string>
     <string name="voice_what_you_said_stays_message">तपाईंले भनेको कुरा नपठाइएको अवस्थामा सन्देश बाकसमै रहन्छ।</string>
+    <string name="voice_mode_ended">भ्वाइस मोड सकियो।</string>
+    <string name="voice_mode_kept_for_screen">यो तपाईंको स्क्रिनका लागि राखिदिन्छु।</string>
+    <string name="voice_mode_listening">सुन्दैछ</string>
+    <string name="voice_mode_not_sent">पठाइएन।</string>
+    <string name="voice_mode_read_back">%1$s लाई पठाउने? %2$s</string>
+    <string name="voice_mode_send_failed">पठाउन सकिएन। यो सन्देश बाकसमा छ।</string>
+    <string name="voice_mode_speaking">बोल्दैछ</string>
+    <string name="voice_mode_start">%1$s सँग कुरा गर्नुहोस्</string>
+    <string name="voice_mode_stop">भ्वाइस मोड बन्द गर्नुहोस्</string>
+    <string name="voice_mode_thinking">सोच्दैछ</string>
     <string name="watch_all_chats">सबै च्याट</string>
     <string name="watch_all_your_tafs">तपाईंका सबै taf</string>
     <string name="watch_already_answered">पहिल्यै जवाफ दिइसकिएको छ, वा सकिएको छ।</string>

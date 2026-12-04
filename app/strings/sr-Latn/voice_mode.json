@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "Glasovni režim je završen.",
+  "voice_mode.kept_for_screen": "To ću vam ostaviti za ekran.",
+  "voice_mode.listening": "Slušanje",
+  "voice_mode.not_sent": "Nije poslato.",
+  "voice_mode.read_back": "Poslati tafu {taf}: {words}?",
+  "voice_mode.send_failed": "Slanje nije uspelo. Nalazi se u okviru za poruku.",
+  "voice_mode.speaking": "Govor",
+  "voice_mode.start": "Razgovor sa tafom {taf}",
+  "voice_mode.stop": "Završi glasovni režim",
+  "voice_mode.thinking": "Razmišljanje"
+}

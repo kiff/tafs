@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "ໂໝດສຽງສິ້ນສຸດແລ້ວ.",
+  "voice_mode.kept_for_screen": "ຂ້ອຍຈະເກັບໄວ້ໃຫ້ທ່ານເບິ່ງໃນໜ້າຈໍ.",
+  "voice_mode.listening": "ກຳລັງຟັງ",
+  "voice_mode.not_sent": "ບໍ່ໄດ້ສົ່ງ.",
+  "voice_mode.read_back": "ສົ່ງຫາ {taf}: {words} ບໍ?",
+  "voice_mode.send_failed": "ສົ່ງບໍ່ໄດ້. ມັນຢູ່ໃນກ່ອງຂໍ້ຄວາມ.",
+  "voice_mode.speaking": "ກຳລັງເວົ້າ",
+  "voice_mode.start": "ລົມກັບ {taf}",
+  "voice_mode.stop": "ອອກຈາກໂໝດສຽງ",
+  "voice_mode.thinking": "ກຳລັງຄິດ"
+}

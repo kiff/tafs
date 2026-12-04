@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "S'ha acabat el mode de veu.",
+  "voice_mode.kept_for_screen": "Ho guardo per a la teva pantalla.",
+  "voice_mode.listening": "Escoltant",
+  "voice_mode.not_sent": "No enviat.",
+  "voice_mode.read_back": "Vols enviar a {taf}: {words}?",
+  "voice_mode.send_failed": "No s'ha pogut enviar. És al quadre de missatge.",
+  "voice_mode.speaking": "Parlant",
+  "voice_mode.start": "Parla amb {taf}",
+  "voice_mode.stop": "Surt del mode de veu",
+  "voice_mode.thinking": "Pensant"
+}

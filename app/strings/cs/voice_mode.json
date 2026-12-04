@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "Hlasový režim ukončen.",
+  "voice_mode.kept_for_screen": "Nechám vám to na obrazovku.",
+  "voice_mode.listening": "Poslouchám",
+  "voice_mode.not_sent": "Neodesláno.",
+  "voice_mode.read_back": "Poslat {taf}: {words}?",
+  "voice_mode.send_failed": "Odeslání se nepovedlo. Je to v poli zprávy.",
+  "voice_mode.speaking": "Mluvím",
+  "voice_mode.start": "Mluvit s: {taf}",
+  "voice_mode.stop": "Ukončit hlasový režim",
+  "voice_mode.thinking": "Přemýšlím"
+}

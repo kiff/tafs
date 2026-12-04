@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "Mode suara selesai.",
+  "voice_mode.kept_for_screen": "Itu saya simpan untuk layar Anda.",
+  "voice_mode.listening": "Mendengarkan",
+  "voice_mode.not_sent": "Tidak terkirim.",
+  "voice_mode.read_back": "Kirim ke {taf}: {words}?",
+  "voice_mode.send_failed": "Tidak dapat mengirim. Pesannya ada di kotak pesan.",
+  "voice_mode.speaking": "Berbicara",
+  "voice_mode.start": "Bicara dengan {taf}",
+  "voice_mode.stop": "Akhiri mode suara",
+  "voice_mode.thinking": "Berpikir"
+}

@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "Гласовниот режим заврши.",
+  "voice_mode.kept_for_screen": "Ова ќе ти го чувам за екранот.",
+  "voice_mode.listening": "Слушам",
+  "voice_mode.not_sent": "Не е испратено.",
+  "voice_mode.read_back": "Да испратам на {taf}: {words}?",
+  "voice_mode.send_failed": "Не можеше да се испрати. Во полето за порака е.",
+  "voice_mode.speaking": "Зборувам",
+  "voice_mode.start": "Разговор со {taf}",
+  "voice_mode.stop": "Излези од гласовниот режим",
+  "voice_mode.thinking": "Размислувам"
+}

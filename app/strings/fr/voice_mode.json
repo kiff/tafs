@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "Mode vocal terminé.",
+  "voice_mode.kept_for_screen": "Je garde ça pour votre écran.",
+  "voice_mode.listening": "Écoute",
+  "voice_mode.not_sent": "Non envoyé.",
+  "voice_mode.read_back": "Envoyer à {taf} : {words} ?",
+  "voice_mode.send_failed": "Envoi impossible. C'est dans le champ de message.",
+  "voice_mode.speaking": "Parle",
+  "voice_mode.start": "Parler avec {taf}",
+  "voice_mode.stop": "Quitter le mode vocal",
+  "voice_mode.thinking": "Réfléchit"
+}

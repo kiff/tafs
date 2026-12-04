@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "ხმოვანი რეჟიმი დასრულდა.",
+  "voice_mode.kept_for_screen": "ამას ეკრანისთვის შევინახავ.",
+  "voice_mode.listening": "მოსმენა",
+  "voice_mode.not_sent": "არ გაიგზავნა.",
+  "voice_mode.read_back": "გავუგზავნო {taf}-ს: {words}?",
+  "voice_mode.send_failed": "ვერ გაიგზავნა. ის შეტყობინების ველშია.",
+  "voice_mode.speaking": "ლაპარაკი",
+  "voice_mode.start": "საუბარი {taf}-თან",
+  "voice_mode.stop": "ხმოვანი რეჟიმიდან გასვლა",
+  "voice_mode.thinking": "ფიქრი"
+}

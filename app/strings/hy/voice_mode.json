@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "Ձայնային ռեժիմն ավարտվեց։",
+  "voice_mode.kept_for_screen": "Սա կպահեմ էկրանի համար։",
+  "voice_mode.listening": "Լսում է",
+  "voice_mode.not_sent": "Չի ուղարկվել։",
+  "voice_mode.read_back": "Ուղարկե՞լ {taf}-ին՝ {words}",
+  "voice_mode.send_failed": "Չհաջողվեց ուղարկել։ Այն հաղորդագրության դաշտում է։",
+  "voice_mode.speaking": "Խոսում է",
+  "voice_mode.start": "Խոսել {taf}-ի հետ",
+  "voice_mode.stop": "Դուրս գալ ձայնային ռեժիմից",
+  "voice_mode.thinking": "Մտածում է"
+}

@@ -3106,6 +3106,16 @@
     <string name="voice_title">Diktavimas</string>
     <string name="voice_voice_becomes_text_device_not">Jūsų balsas paverčiamas tekstu šiame įrenginyje. Niekas nesiunčiama, kol neišsiųsite.</string>
     <string name="voice_what_you_said_stays_message">Tai, ką pasakėte, lieka žinutės laukelyje, neišsiųsta.</string>
+    <string name="voice_mode_ended">Balso režimas baigtas.</string>
+    <string name="voice_mode_kept_for_screen">Palieku tai jūsų ekranui.</string>
+    <string name="voice_mode_listening">Klausomasi</string>
+    <string name="voice_mode_not_sent">Neišsiųsta.</string>
+    <string name="voice_mode_read_back">Siųsti %1$s: %2$s?</string>
+    <string name="voice_mode_send_failed">Nepavyko išsiųsti. Tekstas yra žinutės laukelyje.</string>
+    <string name="voice_mode_speaking">Kalbama</string>
+    <string name="voice_mode_start">Kalbėtis: %1$s</string>
+    <string name="voice_mode_stop">Baigti balso režimą</string>
+    <string name="voice_mode_thinking">Galvojama</string>
     <string name="watch_all_chats">Visi pokalbiai</string>
     <string name="watch_all_your_tafs">Visi jūsų taf</string>
     <string name="watch_already_answered">Jau atsakyta arba baigėsi.</string>

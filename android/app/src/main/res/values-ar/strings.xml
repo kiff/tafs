@@ -3258,6 +3258,16 @@
     <string name="voice_title">الإملاء</string>
     <string name="voice_voice_becomes_text_device_not">يتحوّل صوتك إلى نص على هذا الجهاز. ولا يُرسل حتى ترسله أنت.</string>
     <string name="voice_what_you_said_stays_message">ما قلته يبقى في مربع الرسالة، غير مُرسل.</string>
+    <string name="voice_mode_ended">انتهى وضع الصوت.</string>
+    <string name="voice_mode_kept_for_screen">سأحتفظ بهذا لتراه على الشاشة.</string>
+    <string name="voice_mode_listening">جارٍ الاستماع</string>
+    <string name="voice_mode_not_sent">لم يُرسل.</string>
+    <string name="voice_mode_read_back">هل أرسل إلى %1$s: %2$s؟</string>
+    <string name="voice_mode_send_failed">تعذّر الإرسال. النص في مربع الرسالة.</string>
+    <string name="voice_mode_speaking">جارٍ التحدث</string>
+    <string name="voice_mode_start">التحدث مع %1$s</string>
+    <string name="voice_mode_stop">إنهاء وضع الصوت</string>
+    <string name="voice_mode_thinking">جارٍ التفكير</string>
     <string name="watch_all_chats">كل المحادثات</string>
     <string name="watch_all_your_tafs">جميع tafs لديك</string>
     <string name="watch_already_answered">سبق الرد عليه، أو انتهى.</string>

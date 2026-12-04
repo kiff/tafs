@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "Spraakmodus beëindigd.",
+  "voice_mode.kept_for_screen": "Dat bewaar ik voor je scherm.",
+  "voice_mode.listening": "Luistert",
+  "voice_mode.not_sent": "Niet verstuurd.",
+  "voice_mode.read_back": "Naar {taf} sturen: {words}?",
+  "voice_mode.send_failed": "Versturen lukte niet. Het staat in het berichtvak.",
+  "voice_mode.speaking": "Spreekt",
+  "voice_mode.start": "Praat met {taf}",
+  "voice_mode.stop": "Spraakmodus stoppen",
+  "voice_mode.thinking": "Denkt na"
+}

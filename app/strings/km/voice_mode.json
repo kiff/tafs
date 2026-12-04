@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "របៀបសំឡេងបានបញ្ចប់។",
+  "voice_mode.kept_for_screen": "ខ្ញុំនឹងទុកវាសម្រាប់អេក្រង់របស់អ្នក។",
+  "voice_mode.listening": "កំពុងស្តាប់",
+  "voice_mode.not_sent": "មិនបានផ្ញើទេ។",
+  "voice_mode.read_back": "ផ្ញើទៅ {taf}៖ {words}?",
+  "voice_mode.send_failed": "មិនអាចផ្ញើបានទេ។ វានៅក្នុងប្រអប់សារ។",
+  "voice_mode.speaking": "កំពុងនិយាយ",
+  "voice_mode.start": "និយាយជាមួយ {taf}",
+  "voice_mode.stop": "បញ្ចប់របៀបសំឡេង",
+  "voice_mode.thinking": "កំពុងគិត"
+}

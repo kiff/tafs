@@ -2954,6 +2954,16 @@
     <string name="voice_title">Dikteerimine</string>
     <string name="voice_voice_becomes_text_device_not">Sinu hääl muutub selles seadmes tekstiks. Seda ei saadeta enne, kui sa selle saadad.</string>
     <string name="voice_what_you_said_stays_message">See, mida ütlesid, jääb sõnumikasti saatmata.</string>
+    <string name="voice_mode_ended">Häälrežiim lõpetatud.</string>
+    <string name="voice_mode_kept_for_screen">Jätan selle sulle ekraanile.</string>
+    <string name="voice_mode_listening">Kuulan</string>
+    <string name="voice_mode_not_sent">Ei saadetud.</string>
+    <string name="voice_mode_read_back">Kas saata tafile %1$s: %2$s?</string>
+    <string name="voice_mode_send_failed">Saata ei õnnestunud. See on sõnumikastis.</string>
+    <string name="voice_mode_speaking">Räägin</string>
+    <string name="voice_mode_start">Räägi tafiga %1$s</string>
+    <string name="voice_mode_stop">Lõpeta häälrežiim</string>
+    <string name="voice_mode_thinking">Mõtlen</string>
     <string name="watch_all_chats">Kõik vestlused</string>
     <string name="watch_all_your_tafs">Kõik sinu tafid</string>
     <string name="watch_already_answered">Juba vastatud või lõppenud.</string>

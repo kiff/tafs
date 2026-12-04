@@ -3106,6 +3106,16 @@
     <string name="voice_title">Dyktowanie</string>
     <string name="voice_voice_becomes_text_device_not">Twój głos zamienia się w tekst na tym urządzeniu. Nie zostanie wysłany, dopóki go nie wyślesz.</string>
     <string name="voice_what_you_said_stays_message">Podyktowany tekst zostaje w polu wiadomości, niewysłany.</string>
+    <string name="voice_mode_ended">Tryb głosowy zakończony.</string>
+    <string name="voice_mode_kept_for_screen">Zachowam to na ekran.</string>
+    <string name="voice_mode_listening">Słucha</string>
+    <string name="voice_mode_not_sent">Nie wysłano.</string>
+    <string name="voice_mode_read_back">Wysłać do %1$s: %2$s?</string>
+    <string name="voice_mode_send_failed">Nie udało się wysłać. Tekst jest w polu wiadomości.</string>
+    <string name="voice_mode_speaking">Mówi</string>
+    <string name="voice_mode_start">Rozmowa z %1$s</string>
+    <string name="voice_mode_stop">Zakończ tryb głosowy</string>
+    <string name="voice_mode_thinking">Myśli</string>
     <string name="watch_all_chats">Wszystkie czaty</string>
     <string name="watch_all_your_tafs">Wszystkie Twoje tafs</string>
     <string name="watch_already_answered">Już odpowiedziano albo zakończono.</string>

@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "음성 모드를 종료했습니다.",
+  "voice_mode.kept_for_screen": "화면에서 보실 수 있게 남겨 두겠습니다.",
+  "voice_mode.listening": "듣는 중",
+  "voice_mode.not_sent": "보내지 않았습니다.",
+  "voice_mode.read_back": "{taf}에게 보낼까요? {words}",
+  "voice_mode.send_failed": "보내지 못했습니다. 메시지 입력란에 있습니다.",
+  "voice_mode.speaking": "말하는 중",
+  "voice_mode.start": "{taf}와(과) 대화",
+  "voice_mode.stop": "음성 모드 종료",
+  "voice_mode.thinking": "생각하는 중"
+}

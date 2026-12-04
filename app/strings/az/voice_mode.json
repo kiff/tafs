@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "Səs rejimi bitdi.",
+  "voice_mode.kept_for_screen": "Bunu ekranınız üçün saxlayıram.",
+  "voice_mode.listening": "Dinlənilir",
+  "voice_mode.not_sent": "Göndərilmədi.",
+  "voice_mode.read_back": "{taf} adlı tafa göndərilsin? {words}",
+  "voice_mode.send_failed": "Göndərmək alınmadı. Mesaj qutusundadır.",
+  "voice_mode.speaking": "Danışır",
+  "voice_mode.start": "{taf} ilə danış",
+  "voice_mode.stop": "Səs rejimindən çıx",
+  "voice_mode.thinking": "Düşünür"
+}
