@@ -270,6 +270,19 @@ class Packs(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 k.call(method, path, "tok")
 
+    def test_the_reviewed_table_in_the_repository_checks_out(self):
+        # new_packs_table.json is a packs-plan run's table, as it came out: every cell passes the table check (plain amounts
+        # above zero, none ending in 98 or 99), each pack is one new_packs.json names, and none is the pack they're made like.
+        with open(k.TABLE, encoding="utf-8") as f:
+            table = json.load(f)
+        k.check_table(table)
+        spec = k.load_packs()
+        self.assertEqual([t["product"] for t in table], [p["product"] for p in spec["packs"]])
+        for t in table:
+            self.assertEqual(t["like"], spec["like"])
+            self.assertEqual(t["listings"], next(p["listings"] for p in spec["packs"] if p["product"] == t["product"]))
+            self.assertTrue(all("price" in c for c in t["configs"] if c.get("availability") == "AVAILABLE"), t["product"])
+
     def test_the_packs_file_is_checked(self):
         f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "new_packs.json")
         spec = k.load_packs(f)

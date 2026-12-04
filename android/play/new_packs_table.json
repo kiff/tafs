@@ -1,0 +1,3389 @@
+[
+ {
+  "product": "bot.tafs.credits.1000",
+  "like": "bot.tafs.credits.1500",
+  "regions_version": "2026/01",
+  "purchase_option": "buy",
+  "buy_option": {
+   "legacyCompatible": true
+  },
+  "tax": {
+   "withdrawalRightType": "WITHDRAWAL_RIGHT_DIGITAL_CONTENT"
+  },
+  "listings": [
+   {
+    "languageCode": "en-US",
+    "title": "1,000 credits",
+    "description": "1,000 credits for your tafs. Credits from a pack never expire."
+   }
+  ],
+  "configs": [
+   {
+    "region": "AE",
+    "availability": "AVAILABLE",
+    "currency": "AED",
+    "price": "62.02"
+   },
+   {
+    "region": "AG",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "18.90"
+   },
+   {
+    "region": "AL",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "24.02"
+   },
+   {
+    "region": "AM",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   },
+   {
+    "region": "AO",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   },
+   {
+    "region": "AR",
+    "availability": "AVAILABLE",
+    "currency": "ARS",
+    "price": "25587"
+   },
+   {
+    "region": "AT",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "AU",
+    "availability": "AVAILABLE",
+    "currency": "AUD",
+    "price": "28.94"
+   },
+   {
+    "region": "AW",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "18.90"
+   },
+   {
+    "region": "AZ",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "AZN",
+    "price": "33.49"
+   },
+   {
+    "region": "BA",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "13.54"
+   },
+   {
+    "region": "BD",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "BDT",
+    "price": "2840"
+   },
+   {
+    "region": "BE",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "BF",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "21.84"
+   },
+   {
+    "region": "BG",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "BH",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "17.71"
+   },
+   {
+    "region": "BJ",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "21.84"
+   },
+   {
+    "region": "BM",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "18.90"
+   },
+   {
+    "region": "BO",
+    "availability": "AVAILABLE",
+    "currency": "BOB",
+    "price": "188.77"
+   },
+   {
+    "region": "BR",
+    "availability": "AVAILABLE",
+    "currency": "BRL",
+    "price": "97.32"
+   },
+   {
+    "region": "BS",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "18.90"
+   },
+   {
+    "region": "BW",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   },
+   {
+    "region": "BY",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "24.02"
+   },
+   {
+    "region": "BZ",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "16.05"
+   },
+   {
+    "region": "CA",
+    "availability": "AVAILABLE",
+    "currency": "CAD",
+    "price": "27.76"
+   },
+   {
+    "region": "CD",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   },
+   {
+    "region": "CF",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "21.84"
+   },
+   {
+    "region": "CG",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "15.64"
+   },
+   {
+    "region": "CH",
+    "availability": "AVAILABLE",
+    "currency": "CHF",
+    "price": "17.72"
+   },
+   {
+    "region": "CI",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "XOF",
+    "price": "13619"
+   },
+   {
+    "region": "CL",
+    "availability": "AVAILABLE",
+    "currency": "CLP",
+    "price": "19614"
+   },
+   {
+    "region": "CM",
+    "availability": "AVAILABLE",
+    "currency": "XAF",
+    "price": "9243"
+   },
+   {
+    "region": "CO",
+    "availability": "AVAILABLE",
+    "currency": "COP",
+    "price": "55138"
+   },
+   {
+    "region": "CR",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "CRC",
+    "price": "8885"
+   },
+   {
+    "region": "CV",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   },
+   {
+    "region": "CY",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "CZ",
+    "availability": "AVAILABLE",
+    "currency": "CZK",
+    "price": "508.82"
+   },
+   {
+    "region": "DE",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "DJ",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "15.64"
+   },
+   {
+    "region": "DK",
+    "availability": "AVAILABLE",
+    "currency": "DKK",
+    "price": "163"
+   },
+   {
+    "region": "DM",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "16.05"
+   },
+   {
+    "region": "DO",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "16.05"
+   },
+   {
+    "region": "DZ",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "DZD",
+    "price": "2694"
+   },
+   {
+    "region": "EC",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   },
+   {
+    "region": "EE",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "EG",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EGP",
+    "price": "1201.72"
+   },
+   {
+    "region": "ER",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   },
+   {
+    "region": "ES",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "ET",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "ETB",
+    "price": "3168"
+   },
+   {
+    "region": "FI",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "FJ",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "16.05"
+   },
+   {
+    "region": "FM",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "16.05"
+   },
+   {
+    "region": "FR",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "GA",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "21.84"
+   },
+   {
+    "region": "GB",
+    "availability": "AVAILABLE",
+    "currency": "GBP",
+    "price": "14.46"
+   },
+   {
+    "region": "GD",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "16.05"
+   },
+   {
+    "region": "GE",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "GEL",
+    "price": "57.53"
+   },
+   {
+    "region": "GH",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "GHS",
+    "price": "276"
+   },
+   {
+    "region": "GI",
+    "availability": "AVAILABLE",
+    "currency": "GBP",
+    "price": "14.76"
+   },
+   {
+    "region": "GM",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "15.64"
+   },
+   {
+    "region": "GN",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "15.64"
+   },
+   {
+    "region": "GR",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "GT",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "16.05"
+   },
+   {
+    "region": "GW",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "14.66"
+   },
+   {
+    "region": "HK",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "HKD",
+    "price": "152"
+   },
+   {
+    "region": "HN",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "15.64"
+   },
+   {
+    "region": "HR",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "HT",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   },
+   {
+    "region": "HU",
+    "availability": "AVAILABLE",
+    "currency": "HUF",
+    "price": "7995"
+   },
+   {
+    "region": "ID",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "IDR",
+    "price": "356150"
+   },
+   {
+    "region": "IE",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "IL",
+    "availability": "AVAILABLE",
+    "currency": "ILS",
+    "price": "50.75"
+   },
+   {
+    "region": "IN",
+    "availability": "AVAILABLE",
+    "currency": "INR",
+    "price": "1501"
+   },
+   {
+    "region": "IQ",
+    "availability": "AVAILABLE",
+    "currency": "IQD",
+    "price": "20545"
+   },
+   {
+    "region": "IS",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "IT",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "JM",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   },
+   {
+    "region": "JO",
+    "availability": "AVAILABLE",
+    "currency": "JOD",
+    "price": "9.65"
+   },
+   {
+    "region": "JP",
+    "availability": "AVAILABLE",
+    "currency": "JPY",
+    "price": "2788"
+   },
+   {
+    "region": "KE",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "KES",
+    "price": "2986"
+   },
+   {
+    "region": "KG",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   },
+   {
+    "region": "KH",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "13.20"
+   },
+   {
+    "region": "KM",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "15.64"
+   },
+   {
+    "region": "KN",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "18.90"
+   },
+   {
+    "region": "KR",
+    "availability": "AVAILABLE",
+    "currency": "KRW",
+    "price": "23632"
+   },
+   {
+    "region": "KW",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "15.94"
+   },
+   {
+    "region": "KY",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "18.90"
+   },
+   {
+    "region": "KZ",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "KZT",
+    "price": "10189"
+   },
+   {
+    "region": "LA",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "13.20"
+   },
+   {
+    "region": "LB",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   },
+   {
+    "region": "LC",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "16.05"
+   },
+   {
+    "region": "LI",
+    "availability": "AVAILABLE",
+    "currency": "CHF",
+    "price": "17.44"
+   },
+   {
+    "region": "LK",
+    "availability": "AVAILABLE",
+    "currency": "LKR",
+    "price": "4528"
+   },
+   {
+    "region": "LR",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "15.64"
+   },
+   {
+    "region": "LT",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "LU",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "LV",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "LY",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   },
+   {
+    "region": "MA",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "MAD",
+    "price": "229.41"
+   },
+   {
+    "region": "MC",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "21.84"
+   },
+   {
+    "region": "MD",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "24.02"
+   },
+   {
+    "region": "MK",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "23.29"
+   },
+   {
+    "region": "ML",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "21.84"
+   },
+   {
+    "region": "MM",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "MMK",
+    "price": "41514"
+   },
+   {
+    "region": "MN",
+    "availability": "AVAILABLE",
+    "currency": "MNT",
+    "price": "49017"
+   },
+   {
+    "region": "MO",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "MOP",
+    "price": "159"
+   },
+   {
+    "region": "MT",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "MU",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "16.05"
+   },
+   {
+    "region": "MV",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "13.54"
+   },
+   {
+    "region": "MX",
+    "availability": "AVAILABLE",
+    "currency": "MXN",
+    "price": "314.57"
+   },
+   {
+    "region": "MY",
+    "availability": "AVAILABLE",
+    "currency": "MYR",
+    "price": "67.72"
+   },
+   {
+    "region": "MZ",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "15.64"
+   },
+   {
+    "region": "NA",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "15.64"
+   },
+   {
+    "region": "NE",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "21.84"
+   },
+   {
+    "region": "NG",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "NGN",
+    "price": "28768"
+   },
+   {
+    "region": "NI",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "13.20"
+   },
+   {
+    "region": "NL",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "NO",
+    "availability": "AVAILABLE",
+    "currency": "NOK",
+    "price": "231"
+   },
+   {
+    "region": "NP",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "15.15"
+   },
+   {
+    "region": "NZ",
+    "availability": "AVAILABLE",
+    "currency": "NZD",
+    "price": "35.44"
+   },
+   {
+    "region": "OM",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "16.53"
+   },
+   {
+    "region": "PA",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "18.90"
+   },
+   {
+    "region": "PE",
+    "availability": "AVAILABLE",
+    "currency": "PEN",
+    "price": "56.68"
+   },
+   {
+    "region": "PG",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "15.64"
+   },
+   {
+    "region": "PH",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "PHP",
+    "price": "1383"
+   },
+   {
+    "region": "PK",
+    "availability": "AVAILABLE",
+    "currency": "PKR",
+    "price": "4426"
+   },
+   {
+    "region": "PL",
+    "availability": "AVAILABLE",
+    "currency": "PLN",
+    "price": "94.49"
+   },
+   {
+    "region": "PT",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "PY",
+    "availability": "AVAILABLE",
+    "currency": "PYG",
+    "price": "103354"
+   },
+   {
+    "region": "QA",
+    "availability": "AVAILABLE",
+    "currency": "QAR",
+    "price": "58.49"
+   },
+   {
+    "region": "RO",
+    "availability": "AVAILABLE",
+    "currency": "RON",
+    "price": "112.66"
+   },
+   {
+    "region": "RS",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "RSD",
+    "price": "2475"
+   },
+   {
+    "region": "RU",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "RUB",
+    "price": "1667"
+   },
+   {
+    "region": "RW",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   },
+   {
+    "region": "SA",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "SAR",
+    "price": "83.74"
+   },
+   {
+    "region": "SB",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "15.64"
+   },
+   {
+    "region": "SC",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "18.90"
+   },
+   {
+    "region": "SE",
+    "availability": "AVAILABLE",
+    "currency": "SEK",
+    "price": "243"
+   },
+   {
+    "region": "SG",
+    "availability": "AVAILABLE",
+    "currency": "SGD",
+    "price": "25.39"
+   },
+   {
+    "region": "SI",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "SK",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "21.80"
+   },
+   {
+    "region": "SL",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "15.64"
+   },
+   {
+    "region": "SM",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "17.71"
+   },
+   {
+    "region": "SN",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "XOF",
+    "price": "13619"
+   },
+   {
+    "region": "SO",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   },
+   {
+    "region": "SR",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "16.05"
+   },
+   {
+    "region": "SV",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "13.54"
+   },
+   {
+    "region": "TC",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "18.90"
+   },
+   {
+    "region": "TD",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   },
+   {
+    "region": "TG",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "21.84"
+   },
+   {
+    "region": "TH",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "THB",
+    "price": "710"
+   },
+   {
+    "region": "TJ",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "13.20"
+   },
+   {
+    "region": "TM",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   },
+   {
+    "region": "TN",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   },
+   {
+    "region": "TO",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "16.05"
+   },
+   {
+    "region": "TR",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "TRY",
+    "price": "1194.44"
+   },
+   {
+    "region": "TT",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "18.90"
+   },
+   {
+    "region": "TW",
+    "availability": "AVAILABLE",
+    "currency": "TWD",
+    "price": "555"
+   },
+   {
+    "region": "TZ",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "TZS",
+    "price": "51710"
+   },
+   {
+    "region": "UA",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "UAH",
+    "price": "1092.47"
+   },
+   {
+    "region": "UG",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "23.29"
+   },
+   {
+    "region": "US",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "18.90"
+   },
+   {
+    "region": "UY",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   },
+   {
+    "region": "UZ",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "UZS",
+    "price": "264964"
+   },
+   {
+    "region": "VA",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "21.84"
+   },
+   {
+    "region": "VE",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   },
+   {
+    "region": "VG",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "18.90"
+   },
+   {
+    "region": "VN",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "VND",
+    "price": "505456"
+   },
+   {
+    "region": "VU",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "15.64"
+   },
+   {
+    "region": "WS",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "16.05"
+   },
+   {
+    "region": "YE",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   },
+   {
+    "region": "ZA",
+    "availability": "AVAILABLE",
+    "currency": "ZAR",
+    "price": "287.48"
+   },
+   {
+    "region": "ZM",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   },
+   {
+    "region": "ZW",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "19.65"
+   }
+  ]
+ },
+ {
+  "product": "bot.tafs.credits.3000",
+  "like": "bot.tafs.credits.1500",
+  "regions_version": "2026/01",
+  "purchase_option": "buy",
+  "buy_option": {
+   "legacyCompatible": true
+  },
+  "tax": {
+   "withdrawalRightType": "WITHDRAWAL_RIGHT_DIGITAL_CONTENT"
+  },
+  "listings": [
+   {
+    "languageCode": "en-US",
+    "title": "3,000 credits",
+    "description": "3,000 credits for your tafs. Credits from a pack never expire."
+   }
+  ],
+  "configs": [
+   {
+    "region": "AE",
+    "availability": "AVAILABLE",
+    "currency": "AED",
+    "price": "153.59"
+   },
+   {
+    "region": "AG",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "46.80"
+   },
+   {
+    "region": "AL",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "59.49"
+   },
+   {
+    "region": "AM",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   },
+   {
+    "region": "AO",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   },
+   {
+    "region": "AR",
+    "availability": "AVAILABLE",
+    "currency": "ARS",
+    "price": "63371"
+   },
+   {
+    "region": "AT",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51.00"
+   },
+   {
+    "region": "AU",
+    "availability": "AVAILABLE",
+    "currency": "AUD",
+    "price": "71.67"
+   },
+   {
+    "region": "AW",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "46.80"
+   },
+   {
+    "region": "AZ",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "AZN",
+    "price": "82.94"
+   },
+   {
+    "region": "BA",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "33.53"
+   },
+   {
+    "region": "BD",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "BDT",
+    "price": "7033"
+   },
+   {
+    "region": "BE",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51.00"
+   },
+   {
+    "region": "BF",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "54.08"
+   },
+   {
+    "region": "BG",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51.00"
+   },
+   {
+    "region": "BH",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "43.87"
+   },
+   {
+    "region": "BJ",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "54.08"
+   },
+   {
+    "region": "BM",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "46.80"
+   },
+   {
+    "region": "BO",
+    "availability": "AVAILABLE",
+    "currency": "BOB",
+    "price": "467.64"
+   },
+   {
+    "region": "BR",
+    "availability": "AVAILABLE",
+    "currency": "BRL",
+    "price": "241.04"
+   },
+   {
+    "region": "BS",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "46.80"
+   },
+   {
+    "region": "BW",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   },
+   {
+    "region": "BY",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "59.49"
+   },
+   {
+    "region": "BZ",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "39.75"
+   },
+   {
+    "region": "CA",
+    "availability": "AVAILABLE",
+    "currency": "CAD",
+    "price": "68.74"
+   },
+   {
+    "region": "CD",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   },
+   {
+    "region": "CF",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "54.08"
+   },
+   {
+    "region": "CG",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "38.75"
+   },
+   {
+    "region": "CH",
+    "availability": "AVAILABLE",
+    "currency": "CHF",
+    "price": "43.88"
+   },
+   {
+    "region": "CI",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "XOF",
+    "price": "33724"
+   },
+   {
+    "region": "CL",
+    "availability": "AVAILABLE",
+    "currency": "CLP",
+    "price": "48570"
+   },
+   {
+    "region": "CM",
+    "availability": "AVAILABLE",
+    "currency": "XAF",
+    "price": "22895"
+   },
+   {
+    "region": "CO",
+    "availability": "AVAILABLE",
+    "currency": "COP",
+    "price": "136559"
+   },
+   {
+    "region": "CR",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "CRC",
+    "price": "22002"
+   },
+   {
+    "region": "CV",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   },
+   {
+    "region": "CY",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51.00"
+   },
+   {
+    "region": "CZ",
+    "availability": "AVAILABLE",
+    "currency": "CZK",
+    "price": "1190.37"
+   },
+   {
+    "region": "DE",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51.00"
+   },
+   {
+    "region": "DJ",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "38.75"
+   },
+   {
+    "region": "DK",
+    "availability": "AVAILABLE",
+    "currency": "DKK",
+    "price": "382"
+   },
+   {
+    "region": "DM",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "39.75"
+   },
+   {
+    "region": "DO",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "39.75"
+   },
+   {
+    "region": "DZ",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "DZD",
+    "price": "6672"
+   },
+   {
+    "region": "EC",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   },
+   {
+    "region": "EE",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51"
+   },
+   {
+    "region": "EG",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EGP",
+    "price": "2975.70"
+   },
+   {
+    "region": "ER",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   },
+   {
+    "region": "ES",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51.00"
+   },
+   {
+    "region": "ET",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "ETB",
+    "price": "7845"
+   },
+   {
+    "region": "FI",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51.00"
+   },
+   {
+    "region": "FJ",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "39.75"
+   },
+   {
+    "region": "FM",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "39.75"
+   },
+   {
+    "region": "FR",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51"
+   },
+   {
+    "region": "GA",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "54.08"
+   },
+   {
+    "region": "GB",
+    "availability": "AVAILABLE",
+    "currency": "GBP",
+    "price": "35.82"
+   },
+   {
+    "region": "GD",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "39.75"
+   },
+   {
+    "region": "GE",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "GEL",
+    "price": "142.47"
+   },
+   {
+    "region": "GH",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "GHS",
+    "price": "685"
+   },
+   {
+    "region": "GI",
+    "availability": "AVAILABLE",
+    "currency": "GBP",
+    "price": "36.55"
+   },
+   {
+    "region": "GM",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "38.75"
+   },
+   {
+    "region": "GN",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "38.75"
+   },
+   {
+    "region": "GR",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51.00"
+   },
+   {
+    "region": "GT",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "39.75"
+   },
+   {
+    "region": "GW",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "36.33"
+   },
+   {
+    "region": "HK",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "HKD",
+    "price": "376"
+   },
+   {
+    "region": "HN",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "38.75"
+   },
+   {
+    "region": "HR",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51.00"
+   },
+   {
+    "region": "HT",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   },
+   {
+    "region": "HU",
+    "availability": "AVAILABLE",
+    "currency": "HUF",
+    "price": "18704"
+   },
+   {
+    "region": "ID",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "IDR",
+    "price": "881895"
+   },
+   {
+    "region": "IE",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51.00"
+   },
+   {
+    "region": "IL",
+    "availability": "AVAILABLE",
+    "currency": "ILS",
+    "price": "125.66"
+   },
+   {
+    "region": "IN",
+    "availability": "AVAILABLE",
+    "currency": "INR",
+    "price": "3719"
+   },
+   {
+    "region": "IQ",
+    "availability": "AVAILABLE",
+    "currency": "IQD",
+    "price": "50883"
+   },
+   {
+    "region": "IS",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51.00"
+   },
+   {
+    "region": "IT",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51.00"
+   },
+   {
+    "region": "JM",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   },
+   {
+    "region": "JO",
+    "availability": "AVAILABLE",
+    "currency": "JOD",
+    "price": "23.91"
+   },
+   {
+    "region": "JP",
+    "availability": "AVAILABLE",
+    "currency": "JPY",
+    "price": "6905"
+   },
+   {
+    "region": "KE",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "KES",
+    "price": "7394"
+   },
+   {
+    "region": "KG",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   },
+   {
+    "region": "KH",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "32.70"
+   },
+   {
+    "region": "KM",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "38.75"
+   },
+   {
+    "region": "KN",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "46.80"
+   },
+   {
+    "region": "KR",
+    "availability": "AVAILABLE",
+    "currency": "KRW",
+    "price": "58518"
+   },
+   {
+    "region": "KW",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "39.48"
+   },
+   {
+    "region": "KY",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "46.80"
+   },
+   {
+    "region": "KZ",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "KZT",
+    "price": "25230"
+   },
+   {
+    "region": "LA",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "32.70"
+   },
+   {
+    "region": "LB",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   },
+   {
+    "region": "LC",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "39.75"
+   },
+   {
+    "region": "LI",
+    "availability": "AVAILABLE",
+    "currency": "CHF",
+    "price": "40.81"
+   },
+   {
+    "region": "LK",
+    "availability": "AVAILABLE",
+    "currency": "LKR",
+    "price": "11214"
+   },
+   {
+    "region": "LR",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "38.75"
+   },
+   {
+    "region": "LT",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51.00"
+   },
+   {
+    "region": "LU",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51.00"
+   },
+   {
+    "region": "LV",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51.00"
+   },
+   {
+    "region": "LY",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   },
+   {
+    "region": "MA",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "MAD",
+    "price": "568.07"
+   },
+   {
+    "region": "MC",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "54.08"
+   },
+   {
+    "region": "MD",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "59.49"
+   },
+   {
+    "region": "MK",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "57.69"
+   },
+   {
+    "region": "ML",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "54.08"
+   },
+   {
+    "region": "MM",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "MMK",
+    "price": "102797"
+   },
+   {
+    "region": "MN",
+    "availability": "AVAILABLE",
+    "currency": "MNT",
+    "price": "121395"
+   },
+   {
+    "region": "MO",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "MOP",
+    "price": "394"
+   },
+   {
+    "region": "MT",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51.00"
+   },
+   {
+    "region": "MU",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "39.75"
+   },
+   {
+    "region": "MV",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "33.53"
+   },
+   {
+    "region": "MX",
+    "availability": "AVAILABLE",
+    "currency": "MXN",
+    "price": "779.08"
+   },
+   {
+    "region": "MY",
+    "availability": "AVAILABLE",
+    "currency": "MYR",
+    "price": "167.73"
+   },
+   {
+    "region": "MZ",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "38.75"
+   },
+   {
+    "region": "NA",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "38.75"
+   },
+   {
+    "region": "NE",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "54.08"
+   },
+   {
+    "region": "NG",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "NGN",
+    "price": "71236"
+   },
+   {
+    "region": "NI",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "32.70"
+   },
+   {
+    "region": "NL",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51.00"
+   },
+   {
+    "region": "NO",
+    "availability": "AVAILABLE",
+    "currency": "NOK",
+    "price": "542"
+   },
+   {
+    "region": "NP",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "37.54"
+   },
+   {
+    "region": "NZ",
+    "availability": "AVAILABLE",
+    "currency": "NZD",
+    "price": "87.76"
+   },
+   {
+    "region": "OM",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "40.94"
+   },
+   {
+    "region": "PA",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "46.80"
+   },
+   {
+    "region": "PE",
+    "availability": "AVAILABLE",
+    "currency": "PEN",
+    "price": "140.39"
+   },
+   {
+    "region": "PG",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "38.75"
+   },
+   {
+    "region": "PH",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "PHP",
+    "price": "3426"
+   },
+   {
+    "region": "PK",
+    "availability": "AVAILABLE",
+    "currency": "PKR",
+    "price": "10964"
+   },
+   {
+    "region": "PL",
+    "availability": "AVAILABLE",
+    "currency": "PLN",
+    "price": "221.05"
+   },
+   {
+    "region": "PT",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51.00"
+   },
+   {
+    "region": "PY",
+    "availability": "AVAILABLE",
+    "currency": "PYG",
+    "price": "255970"
+   },
+   {
+    "region": "QA",
+    "availability": "AVAILABLE",
+    "currency": "QAR",
+    "price": "144.83"
+   },
+   {
+    "region": "RO",
+    "availability": "AVAILABLE",
+    "currency": "RON",
+    "price": "263.57"
+   },
+   {
+    "region": "RS",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "RSD",
+    "price": "6129"
+   },
+   {
+    "region": "RU",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "RUB",
+    "price": "4129"
+   },
+   {
+    "region": "RW",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   },
+   {
+    "region": "SA",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "SAR",
+    "price": "207.38"
+   },
+   {
+    "region": "SB",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "38.75"
+   },
+   {
+    "region": "SC",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "46.80"
+   },
+   {
+    "region": "SE",
+    "availability": "AVAILABLE",
+    "currency": "SEK",
+    "price": "569"
+   },
+   {
+    "region": "SG",
+    "availability": "AVAILABLE",
+    "currency": "SGD",
+    "price": "62.89"
+   },
+   {
+    "region": "SI",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51.00"
+   },
+   {
+    "region": "SK",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "51.00"
+   },
+   {
+    "region": "SL",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "38.75"
+   },
+   {
+    "region": "SM",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "43.87"
+   },
+   {
+    "region": "SN",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "XOF",
+    "price": "33724"
+   },
+   {
+    "region": "SO",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   },
+   {
+    "region": "SR",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "39.75"
+   },
+   {
+    "region": "SV",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "33.53"
+   },
+   {
+    "region": "TC",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "46.80"
+   },
+   {
+    "region": "TD",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   },
+   {
+    "region": "TG",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "54.08"
+   },
+   {
+    "region": "TH",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "THB",
+    "price": "1758"
+   },
+   {
+    "region": "TJ",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "32.70"
+   },
+   {
+    "region": "TM",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   },
+   {
+    "region": "TN",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   },
+   {
+    "region": "TO",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "39.75"
+   },
+   {
+    "region": "TR",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "TRY",
+    "price": "2957.66"
+   },
+   {
+    "region": "TT",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "46.80"
+   },
+   {
+    "region": "TW",
+    "availability": "AVAILABLE",
+    "currency": "TWD",
+    "price": "1375"
+   },
+   {
+    "region": "TZ",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "TZS",
+    "price": "128046"
+   },
+   {
+    "region": "UA",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "UAH",
+    "price": "2705.18"
+   },
+   {
+    "region": "UG",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "57.69"
+   },
+   {
+    "region": "US",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "46.80"
+   },
+   {
+    "region": "UY",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   },
+   {
+    "region": "UZ",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "UZS",
+    "price": "656101"
+   },
+   {
+    "region": "VA",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "54.08"
+   },
+   {
+    "region": "VE",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   },
+   {
+    "region": "VG",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "46.80"
+   },
+   {
+    "region": "VN",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "VND",
+    "price": "1251606"
+   },
+   {
+    "region": "VU",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "38.75"
+   },
+   {
+    "region": "WS",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "39.75"
+   },
+   {
+    "region": "YE",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   },
+   {
+    "region": "ZA",
+    "availability": "AVAILABLE",
+    "currency": "ZAR",
+    "price": "711.95"
+   },
+   {
+    "region": "ZM",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   },
+   {
+    "region": "ZW",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "48.67"
+   }
+  ]
+ },
+ {
+  "product": "bot.tafs.credits.12000",
+  "like": "bot.tafs.credits.1500",
+  "regions_version": "2026/01",
+  "purchase_option": "buy",
+  "buy_option": {
+   "legacyCompatible": true
+  },
+  "tax": {
+   "withdrawalRightType": "WITHDRAWAL_RIGHT_DIGITAL_CONTENT"
+  },
+  "listings": [
+   {
+    "languageCode": "en-US",
+    "title": "12,000 credits",
+    "description": "12,000 credits for your tafs. Credits from a pack never expire."
+   }
+  ],
+  "configs": [
+   {
+    "region": "AE",
+    "availability": "AVAILABLE",
+    "currency": "AED",
+    "price": "614.38"
+   },
+   {
+    "region": "AG",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "187.20"
+   },
+   {
+    "region": "AL",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "237.95"
+   },
+   {
+    "region": "AM",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   },
+   {
+    "region": "AO",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   },
+   {
+    "region": "AR",
+    "availability": "AVAILABLE",
+    "currency": "ARS",
+    "price": "253485"
+   },
+   {
+    "region": "AT",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204.00"
+   },
+   {
+    "region": "AU",
+    "availability": "AVAILABLE",
+    "currency": "AUD",
+    "price": "286.68"
+   },
+   {
+    "region": "AW",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "187.20"
+   },
+   {
+    "region": "AZ",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "AZN",
+    "price": "331.76"
+   },
+   {
+    "region": "BA",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "134.14"
+   },
+   {
+    "region": "BD",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "BDT",
+    "price": "28134"
+   },
+   {
+    "region": "BE",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204.00"
+   },
+   {
+    "region": "BF",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "216.34"
+   },
+   {
+    "region": "BG",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204.00"
+   },
+   {
+    "region": "BH",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "175.49"
+   },
+   {
+    "region": "BJ",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "216.34"
+   },
+   {
+    "region": "BM",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "187.20"
+   },
+   {
+    "region": "BO",
+    "availability": "AVAILABLE",
+    "currency": "BOB",
+    "price": "1870.59"
+   },
+   {
+    "region": "BR",
+    "availability": "AVAILABLE",
+    "currency": "BRL",
+    "price": "964.18"
+   },
+   {
+    "region": "BS",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "187.20"
+   },
+   {
+    "region": "BW",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   },
+   {
+    "region": "BY",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "237.95"
+   },
+   {
+    "region": "BZ",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "159"
+   },
+   {
+    "region": "CA",
+    "availability": "AVAILABLE",
+    "currency": "CAD",
+    "price": "274.97"
+   },
+   {
+    "region": "CD",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   },
+   {
+    "region": "CF",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "216.34"
+   },
+   {
+    "region": "CG",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "155.03"
+   },
+   {
+    "region": "CH",
+    "availability": "AVAILABLE",
+    "currency": "CHF",
+    "price": "175.55"
+   },
+   {
+    "region": "CI",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "XOF",
+    "price": "134895"
+   },
+   {
+    "region": "CL",
+    "availability": "AVAILABLE",
+    "currency": "CLP",
+    "price": "194280"
+   },
+   {
+    "region": "CM",
+    "availability": "AVAILABLE",
+    "currency": "XAF",
+    "price": "91593"
+   },
+   {
+    "region": "CO",
+    "availability": "AVAILABLE",
+    "currency": "COP",
+    "price": "546236"
+   },
+   {
+    "region": "CR",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "CRC",
+    "price": "88009"
+   },
+   {
+    "region": "CV",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   },
+   {
+    "region": "CY",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204.00"
+   },
+   {
+    "region": "CZ",
+    "availability": "AVAILABLE",
+    "currency": "CZK",
+    "price": "4761.51"
+   },
+   {
+    "region": "DE",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204.00"
+   },
+   {
+    "region": "DJ",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "155.03"
+   },
+   {
+    "region": "DK",
+    "availability": "AVAILABLE",
+    "currency": "DKK",
+    "price": "1530"
+   },
+   {
+    "region": "DM",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "159.00"
+   },
+   {
+    "region": "DO",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "159.00"
+   },
+   {
+    "region": "DZ",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "DZD",
+    "price": "26691"
+   },
+   {
+    "region": "EC",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   },
+   {
+    "region": "EE",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204"
+   },
+   {
+    "region": "EG",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EGP",
+    "price": "11902.81"
+   },
+   {
+    "region": "ER",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   },
+   {
+    "region": "ES",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204.00"
+   },
+   {
+    "region": "ET",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "ETB",
+    "price": "31380"
+   },
+   {
+    "region": "FI",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204.00"
+   },
+   {
+    "region": "FJ",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "159.00"
+   },
+   {
+    "region": "FM",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "159.00"
+   },
+   {
+    "region": "FR",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204"
+   },
+   {
+    "region": "GA",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "216.34"
+   },
+   {
+    "region": "GB",
+    "availability": "AVAILABLE",
+    "currency": "GBP",
+    "price": "143.31"
+   },
+   {
+    "region": "GD",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "159.00"
+   },
+   {
+    "region": "GE",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "GEL",
+    "price": "569.89"
+   },
+   {
+    "region": "GH",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "GHS",
+    "price": "2741"
+   },
+   {
+    "region": "GI",
+    "availability": "AVAILABLE",
+    "currency": "GBP",
+    "price": "146.23"
+   },
+   {
+    "region": "GM",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "155.03"
+   },
+   {
+    "region": "GN",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "155.03"
+   },
+   {
+    "region": "GR",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204.00"
+   },
+   {
+    "region": "GT",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "159.00"
+   },
+   {
+    "region": "GW",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "145.33"
+   },
+   {
+    "region": "HK",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "HKD",
+    "price": "1507"
+   },
+   {
+    "region": "HN",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "155.03"
+   },
+   {
+    "region": "HR",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204.00"
+   },
+   {
+    "region": "HT",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   },
+   {
+    "region": "HU",
+    "availability": "AVAILABLE",
+    "currency": "HUF",
+    "price": "74818"
+   },
+   {
+    "region": "ID",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "IDR",
+    "price": "3527583"
+   },
+   {
+    "region": "IE",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204.00"
+   },
+   {
+    "region": "IL",
+    "availability": "AVAILABLE",
+    "currency": "ILS",
+    "price": "502.67"
+   },
+   {
+    "region": "IN",
+    "availability": "AVAILABLE",
+    "currency": "INR",
+    "price": "14877"
+   },
+   {
+    "region": "IQ",
+    "availability": "AVAILABLE",
+    "currency": "IQD",
+    "price": "203533"
+   },
+   {
+    "region": "IS",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204.00"
+   },
+   {
+    "region": "IT",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204.00"
+   },
+   {
+    "region": "JM",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   },
+   {
+    "region": "JO",
+    "availability": "AVAILABLE",
+    "currency": "JOD",
+    "price": "95.67"
+   },
+   {
+    "region": "JP",
+    "availability": "AVAILABLE",
+    "currency": "JPY",
+    "price": "27620"
+   },
+   {
+    "region": "KE",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "KES",
+    "price": "29576"
+   },
+   {
+    "region": "KG",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   },
+   {
+    "region": "KH",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "130.80"
+   },
+   {
+    "region": "KM",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "155.03"
+   },
+   {
+    "region": "KN",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "187.20"
+   },
+   {
+    "region": "KR",
+    "availability": "AVAILABLE",
+    "currency": "KRW",
+    "price": "234073"
+   },
+   {
+    "region": "KW",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "157.94"
+   },
+   {
+    "region": "KY",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "187.20"
+   },
+   {
+    "region": "KZ",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "KZT",
+    "price": "100922"
+   },
+   {
+    "region": "LA",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "130.80"
+   },
+   {
+    "region": "LB",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   },
+   {
+    "region": "LC",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "159.00"
+   },
+   {
+    "region": "LI",
+    "availability": "AVAILABLE",
+    "currency": "CHF",
+    "price": "163.25"
+   },
+   {
+    "region": "LK",
+    "availability": "AVAILABLE",
+    "currency": "LKR",
+    "price": "44856"
+   },
+   {
+    "region": "LR",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "155.03"
+   },
+   {
+    "region": "LT",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204.00"
+   },
+   {
+    "region": "LU",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204.00"
+   },
+   {
+    "region": "LV",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204.00"
+   },
+   {
+    "region": "LY",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   },
+   {
+    "region": "MA",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "MAD",
+    "price": "2272.29"
+   },
+   {
+    "region": "MC",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "216.34"
+   },
+   {
+    "region": "MD",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "237.95"
+   },
+   {
+    "region": "MK",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "230.77"
+   },
+   {
+    "region": "ML",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "216.34"
+   },
+   {
+    "region": "MM",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "MMK",
+    "price": "411190"
+   },
+   {
+    "region": "MN",
+    "availability": "AVAILABLE",
+    "currency": "MNT",
+    "price": "485595"
+   },
+   {
+    "region": "MO",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "MOP",
+    "price": "1579"
+   },
+   {
+    "region": "MT",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204.00"
+   },
+   {
+    "region": "MU",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "159.00"
+   },
+   {
+    "region": "MV",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "134.14"
+   },
+   {
+    "region": "MX",
+    "availability": "AVAILABLE",
+    "currency": "MXN",
+    "price": "3116.33"
+   },
+   {
+    "region": "MY",
+    "availability": "AVAILABLE",
+    "currency": "MYR",
+    "price": "670.94"
+   },
+   {
+    "region": "MZ",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "155.03"
+   },
+   {
+    "region": "NA",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "155.03"
+   },
+   {
+    "region": "NE",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "216.34"
+   },
+   {
+    "region": "NG",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "NGN",
+    "price": "284947"
+   },
+   {
+    "region": "NI",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "130.80"
+   },
+   {
+    "region": "NL",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204.00"
+   },
+   {
+    "region": "NO",
+    "availability": "AVAILABLE",
+    "currency": "NOK",
+    "price": "2169"
+   },
+   {
+    "region": "NP",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "150.18"
+   },
+   {
+    "region": "NZ",
+    "availability": "AVAILABLE",
+    "currency": "NZD",
+    "price": "351.05"
+   },
+   {
+    "region": "OM",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "163.79"
+   },
+   {
+    "region": "PA",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "187.20"
+   },
+   {
+    "region": "PE",
+    "availability": "AVAILABLE",
+    "currency": "PEN",
+    "price": "561.59"
+   },
+   {
+    "region": "PG",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "155.03"
+   },
+   {
+    "region": "PH",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "PHP",
+    "price": "13706"
+   },
+   {
+    "region": "PK",
+    "availability": "AVAILABLE",
+    "currency": "PKR",
+    "price": "43858"
+   },
+   {
+    "region": "PL",
+    "availability": "AVAILABLE",
+    "currency": "PLN",
+    "price": "884.22"
+   },
+   {
+    "region": "PT",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204.00"
+   },
+   {
+    "region": "PY",
+    "availability": "AVAILABLE",
+    "currency": "PYG",
+    "price": "1023882"
+   },
+   {
+    "region": "QA",
+    "availability": "AVAILABLE",
+    "currency": "QAR",
+    "price": "579.33"
+   },
+   {
+    "region": "RO",
+    "availability": "AVAILABLE",
+    "currency": "RON",
+    "price": "1054.28"
+   },
+   {
+    "region": "RS",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "RSD",
+    "price": "24519"
+   },
+   {
+    "region": "RU",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "RUB",
+    "price": "16519"
+   },
+   {
+    "region": "RW",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   },
+   {
+    "region": "SA",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "SAR",
+    "price": "829.52"
+   },
+   {
+    "region": "SB",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "155.03"
+   },
+   {
+    "region": "SC",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "187.20"
+   },
+   {
+    "region": "SE",
+    "availability": "AVAILABLE",
+    "currency": "SEK",
+    "price": "2278"
+   },
+   {
+    "region": "SG",
+    "availability": "AVAILABLE",
+    "currency": "SGD",
+    "price": "251.57"
+   },
+   {
+    "region": "SI",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204.00"
+   },
+   {
+    "region": "SK",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "204.00"
+   },
+   {
+    "region": "SL",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "155.03"
+   },
+   {
+    "region": "SM",
+    "availability": "AVAILABLE",
+    "currency": "EUR",
+    "price": "175.49"
+   },
+   {
+    "region": "SN",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "XOF",
+    "price": "134895"
+   },
+   {
+    "region": "SO",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   },
+   {
+    "region": "SR",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "159.00"
+   },
+   {
+    "region": "SV",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "134.14"
+   },
+   {
+    "region": "TC",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "187.20"
+   },
+   {
+    "region": "TD",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   },
+   {
+    "region": "TG",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "216.34"
+   },
+   {
+    "region": "TH",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "THB",
+    "price": "7033"
+   },
+   {
+    "region": "TJ",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "130.80"
+   },
+   {
+    "region": "TM",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   },
+   {
+    "region": "TN",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   },
+   {
+    "region": "TO",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "159.00"
+   },
+   {
+    "region": "TR",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "TRY",
+    "price": "11830.67"
+   },
+   {
+    "region": "TT",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "187.20"
+   },
+   {
+    "region": "TW",
+    "availability": "AVAILABLE",
+    "currency": "TWD",
+    "price": "5500"
+   },
+   {
+    "region": "TZ",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "TZS",
+    "price": "512184"
+   },
+   {
+    "region": "UA",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "UAH",
+    "price": "10820.73"
+   },
+   {
+    "region": "UG",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "230.77"
+   },
+   {
+    "region": "US",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "187.20"
+   },
+   {
+    "region": "UY",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   },
+   {
+    "region": "UZ",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "UZS",
+    "price": "2624406"
+   },
+   {
+    "region": "VA",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "EUR",
+    "price": "216.34"
+   },
+   {
+    "region": "VE",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   },
+   {
+    "region": "VG",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "187.20"
+   },
+   {
+    "region": "VN",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "VND",
+    "price": "5006427"
+   },
+   {
+    "region": "VU",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "155.03"
+   },
+   {
+    "region": "WS",
+    "availability": "AVAILABLE",
+    "currency": "USD",
+    "price": "159.00"
+   },
+   {
+    "region": "YE",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   },
+   {
+    "region": "ZA",
+    "availability": "AVAILABLE",
+    "currency": "ZAR",
+    "price": "2847.93"
+   },
+   {
+    "region": "ZM",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   },
+   {
+    "region": "ZW",
+    "availability": "AVAILABLE",
+    "no_band": true,
+    "currency": "USD",
+    "price": "194.70"
+   }
+  ]
+ }
+]
