@@ -820,6 +820,32 @@ enum Words {
         /// Yesterday · {date}
         static func yesterdayDate(date: String) -> String { Words.line("calendar.yesterday_date", date) }
     }
+    enum Car {
+        /// Ask a taf
+        static var askATaf: String { Words.line("car.ask_a_taf") }
+        /// access
+        static var kindAccess: String { Words.line("car.kind_access") }
+        /// a cancellation
+        static var kindCancellation: String { Words.line("car.kind_cancellation") }
+        /// a change
+        static var kindChange: String { Words.line("car.kind_change") }
+        /// a payment
+        static var kindPayment: String { Words.line("car.kind_payment") }
+        /// a refund
+        static var kindRefund: String { Words.line("car.kind_refund") }
+        /// a reply
+        static var kindReply: String { Words.line("car.kind_reply") }
+        /// a request
+        static var kindRequest: String { Words.line("car.kind_request") }
+        /// a shipment
+        static var kindShipment: String { Words.line("car.kind_shipment") }
+        /// Needs you
+        static var needsYou: String { Words.line("car.needs_you") }
+        /// Nothing needs you
+        static var nothingWaits: String { Words.line("car.nothing_waits") }
+        /// Your tafs
+        static var yourTafs: String { Words.line("car.your_tafs") }
+    }
     enum Card {
         /// All of the Cards
         static func allOf(count: Int) -> String { Words.count("card.all_of", count) }

@@ -103552,6 +103552,138 @@
         }
       }
     },
+    "car.ask_a_taf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask a taf"
+          }
+        }
+      }
+    },
+    "car.kind_access": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "access"
+          }
+        }
+      }
+    },
+    "car.kind_cancellation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a cancellation"
+          }
+        }
+      }
+    },
+    "car.kind_change": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a change"
+          }
+        }
+      }
+    },
+    "car.kind_payment": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a payment"
+          }
+        }
+      }
+    },
+    "car.kind_refund": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a refund"
+          }
+        }
+      }
+    },
+    "car.kind_reply": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a reply"
+          }
+        }
+      }
+    },
+    "car.kind_request": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a request"
+          }
+        }
+      }
+    },
+    "car.kind_shipment": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a shipment"
+          }
+        }
+      }
+    },
+    "car.needs_you": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needs you"
+          }
+        }
+      }
+    },
+    "car.nothing_waits": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing needs you"
+          }
+        }
+      }
+    },
+    "car.your_tafs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your tafs"
+          }
+        }
+      }
+    },
     "card.all_of|few": {
       "extractionState": "manual",
       "localizations": {

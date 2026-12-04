@@ -73,6 +73,12 @@ final class VoiceMode: NSObject, ObservableObject {
         run(.tap)
     }
 
+    /// Reads these held calls aloud, as "What needs me?" does: in the car, a tap on one in Needs you.
+    func read(_ calls: [VoiceTurn.Call]) {
+        if turn.state == .off { run(.tap) }
+        run(.needsYou(calls))
+    }
+
     /// The taf's reply so far, as the chat holds it, and whether it has ended.
     func reply(_ text: String, ended: Bool) {
         run(.reply(text, ended: ended))

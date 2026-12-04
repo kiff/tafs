@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "Ask a taf",
+  "car.kind_access": "access",
+  "car.kind_cancellation": "a cancellation",
+  "car.kind_change": "a change",
+  "car.kind_payment": "a payment",
+  "car.kind_refund": "a refund",
+  "car.kind_reply": "a reply",
+  "car.kind_request": "a request",
+  "car.kind_shipment": "a shipment",
+  "car.needs_you": "Needs you",
+  "car.nothing_waits": "Nothing needs you",
+  "car.your_tafs": "Your tafs"
+}

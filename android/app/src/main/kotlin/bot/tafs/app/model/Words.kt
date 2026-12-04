@@ -446,6 +446,20 @@ object Words {
     }
     fun yesterdayDate(date: String): String = Res.s(R.string.calendar_yesterday_date, date)
   }
+  object Car {
+    val askATaf: String get() = Res.s(R.string.car_ask_a_taf)
+    val kindAccess: String get() = Res.s(R.string.car_kind_access)
+    val kindCancellation: String get() = Res.s(R.string.car_kind_cancellation)
+    val kindChange: String get() = Res.s(R.string.car_kind_change)
+    val kindPayment: String get() = Res.s(R.string.car_kind_payment)
+    val kindRefund: String get() = Res.s(R.string.car_kind_refund)
+    val kindReply: String get() = Res.s(R.string.car_kind_reply)
+    val kindRequest: String get() = Res.s(R.string.car_kind_request)
+    val kindShipment: String get() = Res.s(R.string.car_kind_shipment)
+    val needsYou: String get() = Res.s(R.string.car_needs_you)
+    val nothingWaits: String get() = Res.s(R.string.car_nothing_waits)
+    val yourTafs: String get() = Res.s(R.string.car_your_tafs)
+  }
   object Card {
     fun allOf(count: Int): String = Res.p(R.plurals.card_all_of, count, Res.number(count))
     fun amountWindow(amount: String, window: String): String = Res.s(R.string.card_amount_window, amount, window)

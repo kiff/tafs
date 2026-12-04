@@ -60,6 +60,8 @@ struct TafsApp: App {
                     push.onHeldChanged = { [weak model] in await model?.refresh() }
                     push.onHoldAlert = { [weak model] hold in await model?.refreshUntilHeld(hold) }
                     push.onBrief = { [weak model] in await model?.loadBrief() }
+                    // The car's scene reads the same model (docs/ios-app.md › CarPlay).
+                    CarScene.model = model
                     push.onChange = { [weak model] change, taf in await model?.liveChange(change, cloudTafID: taf) }
                     push.onOpen = { [weak model] destination in model?.open(destination) }
                     Routes.shared.onOpen = { [weak model] destination in model?.open(destination) }
