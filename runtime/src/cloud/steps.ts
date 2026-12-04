@@ -3,6 +3,7 @@
  * what it asked of it: "Checking your Stripe connection…", "Drafting the Card…".
  * Only these words reach the phone, never the call's arguments. Each is in the person's language.
  */
+import { LONG_LINK_RUNS } from "./linkruns.js";
 import { type Lang, wordsIn } from "./words/index.js";
 
 /** Vendors' names for the hosts of their MCP servers, where the host alone doesn't say it well. */
@@ -258,6 +259,8 @@ export function whyOf(text: unknown): string | undefined {
   // The connection's own "Refused by planque:": the step already reads as refused, and the relay's name never shows.
   line = line.replace(/^refused by planque:\s*/i, "");
   line = line
+    // A run too long to read in time (linkruns.ts) is left out whole: no word is that long.
+    .replace(LONG_LINK_RUNS, "it")
     // A person's email, a URL (with whatever it carries), a credential and what follows it.
     .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "it")
     .replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, "it")
