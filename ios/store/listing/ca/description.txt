@@ -6,7 +6,7 @@ Cada dia s'acumulen les mateixes feines. Un tiquet que espera a l'endemà es con
 Amb tafs, delegues aquestes feines. Explica-li la feina a Coach amb les teves paraules, o tria'n una de ja feta. Coach, l'assistent d'IA de tafs, connecta les teves apps i crea un taf: un agent d'IA, o company d'equip d'IA, que fa aquesta feina cada dia, perquè dediquis el teu temps a la feina que de debò t'agrada.
 
 PER QUÈ EL POTS DEIXAR FER
-Cada taf treballa dins d'un Card que signes tu: què fa pel seu compte, què et pregunta abans i què no fa mai. KIFF comprova cada acció amb el seu Card, fora de la IA, abans que arribi a les teves apps. Cap truc per correu ni cap prompt enginyós no el pot empènyer més enllà dels teus límits. Tot el que és gran espera el teu sí al mòbil, amb Face ID o Touch ID. Sense resposta, és un no.
+Cada taf treballa dins d'un Card que signes tu: què fa pel seu compte, què et pregunta abans i què no fa mai. KIFF comprova cada acció amb el seu Card, fora de la IA, abans que arribi a les teves apps. Cap truc per correu ni cap prompt enginyós no el pot empènyer més enllà dels teus límits. Tot el que és gran espera el teu sí, amb Face ID o Touch ID. Sense resposta, és un no.
 
 FEINES QUE POTS DELEGAR AVUI
 • Cap tiquet no espera: respon cada tiquet d'assistència el mateix dia i et passa tot el que promet diners.
@@ -22,7 +22,7 @@ QUÈ VEUS
 • Tu decideixes què ha passat de debò: quan una app no pot confirmar que una acció s'ha fet, tafs et pregunta «Ha passat això?». Res no es dona per fet per suposició.
 
 LES TEVES DADES
-El taf no veu mai les teves contrasenyes ni els teus tokens. Les aprovacions se signen amb una clau guardada al maquinari segur del teu mòbil. «Bloqueja» atura un taf, o tots, amb un sol toc. Sense anuncis ni rastrejadors. Elimina el teu compte a l'app, a Compte, o consulta kiff.dev/ca/privacy#delete-account.
+El taf no veu mai les teves contrasenyes ni els teus tokens. Les aprovacions se signen amb una clau guardada al maquinari segur del teu dispositiu. «Bloqueja» atura un taf, o tots, amb un sol toc. Sense anuncis ni rastrejadors. Elimina el teu compte a l'app, a Compte, o consulta kiff.dev/ca/privacy#delete-account.
 
 PLANS
 Solo, amb 500 crèdits al mes, Solo Plus i Solo Max, amb 3.000 i 12.000 crèdits al mes, i paquets de crèdits que no caduquen mai, tots comprats a l'app a través de l'App Store. Cada execució d'un taf fa servir crèdits per la IA que ha utilitzat. Una comprovació silenciosa, quan no hi ha res de nou, no costa res. Coach està inclòs: prou per configurar unes 4 feines noves al mes. A partir d'aquí, l'ajuda de Coach fa servir els teus crèdits. No hi ha prova gratuïta.

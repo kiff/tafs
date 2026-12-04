@@ -6,7 +6,7 @@ Automatizați-vă afacerea fără să renunțați la control.
 Cu tafs, predați aceste sarcini. Descrieți-i lui Coach sarcina în cuvintele dumneavoastră sau alegeți una gata făcută. Coach, asistentul AI din tafs, vă conectează aplicațiile și construiește un taf: un agent AI, sau coleg AI, care face acea sarcină în fiecare zi, ca să vă petreceți timpul cu munca ce vă place cu adevărat.
 
 DE CE ÎL PUTEȚI LĂSA
-Fiecare taf lucrează în limitele unui Card pe care îl semnați: ce face singur, ce vă întreabă mai întâi și ce nu face niciodată. Fiecare acțiune este verificată de KIFF în raport cu Cardul său, în afara AI-ului, înainte să ajungă la aplicațiile dumneavoastră. Niciun truc prin e-mail și niciun prompt ingenios nu îl pot împinge dincolo de limitele dumneavoastră. Orice acțiune mare așteaptă „da”-ul dumneavoastră pe telefon, cu Face ID sau Touch ID. Lipsa unui răspuns înseamnă nu.
+Fiecare taf lucrează în limitele unui Card pe care îl semnați: ce face singur, ce vă întreabă mai întâi și ce nu face niciodată. Fiecare acțiune este verificată de KIFF în raport cu Cardul său, în afara AI-ului, înainte să ajungă la aplicațiile dumneavoastră. Niciun truc prin e-mail și niciun prompt ingenios nu îl pot împinge dincolo de limitele dumneavoastră. Orice acțiune mare așteaptă „da”-ul dumneavoastră, cu Face ID sau Touch ID. Lipsa unui răspuns înseamnă nu.
 
 SARCINI PE CARE LE PUTEȚI PREDA DE AZI
 • Niciun tichet nu așteaptă: confirmă fiecare tichet de asistență în aceeași zi și vă transmite tot ce promite bani.
@@ -22,7 +22,7 @@ CE VEDEȚI
 • Dumneavoastră decideți ce s-a întâmplat cu adevărat: când o aplicație nu poate confirma că o acțiune a trecut, tafs vă întreabă „S-a întâmplat asta?” Nimic nu este considerat făcut pe baza unei presupuneri.
 
 DATELE DUMNEAVOASTRĂ
-Taful nu vă vede niciodată parolele sau tokenurile. Aprobările sunt semnate cu o cheie păstrată în hardware-ul securizat al telefonului. „Opriți” oprește un taf, sau pe toate, cu o singură atingere. Fără reclame, fără trackere. Ștergeți-vă contul în aplicație, la Cont, sau consultați kiff.dev/ro/privacy#delete-account.
+Taful nu vă vede niciodată parolele sau tokenurile. Aprobările sunt semnate cu o cheie păstrată în hardware-ul securizat al dispozitivului. „Opriți” oprește un taf, sau pe toate, cu o singură atingere. Fără reclame, fără trackere. Ștergeți-vă contul în aplicație, la Cont, sau consultați kiff.dev/ro/privacy#delete-account.
 
 PLANURI
 Solo, cu 500 de credite pe lună, Solo Plus și Solo Max, cu 3.000 și 12.000 de credite pe lună, și pachete de credite care nu expiră niciodată, toate cumpărate în aplicație prin App Store. Fiecare rulare a unui taf folosește credite pentru AI-ul pe care l-a folosit. O verificare discretă, când nu e nimic nou, nu costă nimic. Coach este inclus: suficient pentru a configura aproximativ 4 sarcini noi pe lună. Peste atât, ajutorul lui Coach vă folosește creditele. Nu există perioadă de probă gratuită.

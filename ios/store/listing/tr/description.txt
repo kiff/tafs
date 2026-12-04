@@ -6,7 +6,7 @@ Her gün aynı işler birikir. Gece boyunca bekletilen bir destek talebi kızgı
 tafs ile bu işleri devredersiniz. İşi Coach'a kendi sözlerinizle anlatın ya da hazır bir iş seçin. tafs'taki yapay zekâ asistanı Coach, uygulamalarınızı bağlar ve bir taf oluşturur: o işi her gün yapan bir yapay zekâ ajanı ya da yapay zekâ ekip arkadaşı. Böylece zamanınızı gerçekten keyif aldığınız işe ayırırsınız.
 
 NEDEN ONA İZİN VEREBİLİRSİNİZ
-Her taf, imzaladığınız bir Card içinde çalışır: kendi başına ne yaptığı, önce size ne sorduğu ve asla ne yapmadığı. Her eylem, uygulamalarınıza ulaşmadan önce yapay zekânın dışında KIFF tarafından Card'ına göre kontrol edilir. Hiçbir e-posta hilesi ya da zekice bir istem onu sınırlarınızın ötesine itemez. Büyük her şey telefonunuzda, Face ID ya da Touch ID ile vereceğiniz “evet”i bekler. Yanıt yoksa cevap hayırdır.
+Her taf, imzaladığınız bir Card içinde çalışır: kendi başına ne yaptığı, önce size ne sorduğu ve asla ne yapmadığı. Her eylem, uygulamalarınıza ulaşmadan önce yapay zekânın dışında KIFF tarafından Card'ına göre kontrol edilir. Hiçbir e-posta hilesi ya da zekice bir istem onu sınırlarınızın ötesine itemez. Büyük her şey, Face ID ya da Touch ID ile vereceğiniz “evet”i bekler. Yanıt yoksa cevap hayırdır.
 
 BUGÜN DEVREDEBİLECEĞİNİZ İŞLER
 • Hiçbir talep beklemez: her destek talebini aynı gün yanıtlar ve para vaat eden her şeyi size iletir.
@@ -22,7 +22,7 @@ NELER GÖRÜRSÜNÜZ
 • Gerçekte ne olduğuna siz karar verirsiniz: bir uygulama işlemin gerçekleştiğini doğrulayamadığında tafs size “Bu oldu mu?” diye sorar. Hiçbir şey tahmine dayanarak yapılmış sayılmaz.
 
 VERİLERİNİZ
-taf, şifrelerinizi veya token'larınızı asla görmez. Onaylar, telefonunuzun güvenli donanımında tutulan bir anahtarla imzalanır. “Dondur” tek dokunuşla bir taf'ı ya da hepsini durdurur. Reklam yok, izleyici yok. Hesabınızı uygulamada Hesap bölümünden silin veya kiff.dev/tr/privacy#delete-account adresine bakın.
+taf, şifrelerinizi veya token'larınızı asla görmez. Onaylar, cihazınızın güvenli donanımında tutulan bir anahtarla imzalanır. “Dondur” tek dokunuşla bir taf'ı ya da hepsini durdurur. Reklam yok, izleyici yok. Hesabınızı uygulamada Hesap bölümünden silin veya kiff.dev/tr/privacy#delete-account adresine bakın.
 
 PLANLAR
 Ayda 500 krediyle Solo, ayda 3.000 ve 12.000 krediyle Solo Plus ve Solo Max ve süresi hiç dolmayan kredi paketleri; hepsi uygulama içinden App Store üzerinden satın alınır. Bir taf'ın her çalıştırması, kullandığı yapay zekâ için kredi harcar. Yeni bir şey olmadığında yapılan sessiz kontrolün hiçbir maliyeti yoktur. Coach dahildir: ayda yaklaşık 4 yeni iş kurmaya yeter. Bunun ötesinde Coach'un yardımı kredilerinizi kullanır. Ücretsiz deneme yoktur.
