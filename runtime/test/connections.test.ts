@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type AccountConnection, accountConnections, accountConnectionsAndChromes, browserLine, chatLeftAgents, chromeLine, requestedAgents, connectionLines, documentConnections, MAX_CHROMES, MAX_DOCUMENT_CONNECTIONS, GUIDES_LINES, heldGuides, MAX_CONNECTIONS, MAX_GUIDES, withConnections } from "../src/cloud/connections.js";
+import { type AccountConnection, accountConnections, accountConnectionsAndChromes, browserLine, chatLeftAgents, chromeLine, requestedAgents, connectionLines, documentConnections, DOCUMENT_CONNECTIONS_TIMEOUT_MS, MAX_CHROMES, MAX_DOCUMENT_CONNECTIONS, GUIDES_LINES, heldGuides, MAX_CONNECTIONS, MAX_GUIDES, withConnections } from "../src/cloud/connections.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { entryOf } from "../src/cloud/coach-skills.js";
 
@@ -286,6 +286,18 @@ describe("the account's app connections, for Settings → Buying", () => {
       "https://planque.test", "t_acme", "ana", (agent) => agent === "a");
     expect(kept.map((c) => c.grant)).toEqual(["g_0", "g_1", "g_2"]);
   });
+
+  it("waits for planque a bounded time: a read past it is unread", async () => {
+    let signal: AbortSignal | undefined;
+    const slow = (async (_url: string, init?: RequestInit) => {
+      signal = init?.signal ?? undefined;
+      return new Promise<Response>((_, reject) => signal?.addEventListener("abort", () => reject(signal!.reason)));
+    }) as never;
+    const pending = documentConnections(slow, "https://planque.test", "t_acme", "ana");
+    expect(signal).toBeInstanceOf(AbortSignal);
+    expect(DOCUMENT_CONNECTIONS_TIMEOUT_MS).toBeLessThanOrEqual(3000);
+    await expect(pending).rejects.toThrow();
+  }, DOCUMENT_CONNECTIONS_TIMEOUT_MS + 2000);
 
   it("throws when planque can't say, so an unread list is never an account with none", async () => {
     await expect(read({}, 503)).rejects.toThrow();

@@ -100,6 +100,9 @@ export interface DocumentConnection { grant: string; name: string; agent: string
 /** At most this many: a settings list, not a catalog. */
 export const MAX_DOCUMENT_CONNECTIONS = 50;
 
+/** planque's answer is waited for this long; past it the list is unread, and Settings → Buying still opens. */
+export const DOCUMENT_CONNECTIONS_TIMEOUT_MS = 3000;
+
 /** planque's id for a grant: one token, no spaces or control characters. */
 const GRANT_ID = /^[\x21-\x7e]{1,128}$/;
 
@@ -117,6 +120,7 @@ const HIDDEN_ALL = new RegExp(HIDDEN.source, "gu");
 export async function documentConnections(fetchFn: Fetch, base: string, tenant: string, bearer: string, keep: (agent: string) => boolean = () => true): Promise<DocumentConnection[]> {
   const res = await fetchFn(`${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/connections`, {
     headers: { authorization: `Bearer ${bearer}`, accept: "application/json" },
+    signal: AbortSignal.timeout(DOCUMENT_CONNECTIONS_TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`planque answered ${res.status}`);
   const got = await res.json() as { connections?: unknown };
