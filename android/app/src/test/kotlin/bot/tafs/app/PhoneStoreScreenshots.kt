@@ -23,10 +23,12 @@ import bot.tafs.app.views.DoorActions
 import bot.tafs.app.views.LocalApprovalReadiness
 import bot.tafs.app.views.TafActions
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
 import bot.tafs.app.app.AppModel
 import bot.tafs.app.design.Theme
@@ -145,7 +147,8 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
   /**
    * Connect apps: the account's own apps, each with the tafs that use it, then apps to connect, as tafs cloud answers them in
    * [language] (contracts/connect-apps-sample/<language>.json, written by tafs cloud's tests, never by hand). Its words are tafs
-   * cloud's in that language: a language it has no file for fails here, rather than drawing another language's words.
+   * cloud's in that language: a language it has no file for fails here, rather than drawing another language's words. The
+   * contract is never edited: the ways to connect it also sends are scrolled off screen, as the sheet scrolls.
    */
   @Test fun connectApps() {
     phone()
@@ -176,6 +179,15 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
         org.junit.Assert.assertTrue("${it["name"]} is listed", shown)
       }
     }
+    // The account's own apps lead: the sheet is scrolled, as the person would, until "Yours" is at the top of its list. The ways
+    // to connect (cloud browser, Chrome) sit above it and fall off screen, so the shot speaks of your own apps only.
+    val yours = hasText(Words.Connect.Apps.yours, ignoreCase = true)
+    val list = compose.onAllNodes(androidx.compose.ui.test.hasScrollAction() and androidx.compose.ui.test.hasAnyDescendant(yours))
+      .fetchSemanticsNodes().minBy { it.boundsInRoot.height }
+    val dy = compose.onNode(yours).fetchSemanticsNode().boundsInRoot.top - list.boundsInRoot.top
+    compose.onNode(androidx.compose.ui.test.SemanticsMatcher("the list holding Yours") { it.id == list.id })
+      .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(0f, dy) }
+    compose.waitForIdle()
     shot("8-connect-apps")
   }
 
@@ -237,6 +249,15 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
     }
     // The rules card offers Agree: never the app's "didn't come through" line in a store image.
     compose.onNode(hasText(Lines.agree) and hasClickAction()).assertExists()
+    // The thread from its first line: the person's ask whole under the step header, as scrolling back up shows it (the
+    // thread opens at its latest, where a long ask's first lines sit under the header in most languages).
+    val ask = hasText(Lines.ask)
+    val thread = compose.onAllNodes(androidx.compose.ui.test.hasScrollAction() and androidx.compose.ui.test.hasAnyDescendant(ask))
+      .fetchSemanticsNodes().minBy { it.boundsInRoot.height }
+    compose.onNode(androidx.compose.ui.test.SemanticsMatcher("Coach's thread") { it.id == thread.id })
+      .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(0f, -100_000f) }
+    compose.waitForIdle()
+    compose.onNode(ask).assertIsDisplayed()
     shot("4-coach")
   }
 
