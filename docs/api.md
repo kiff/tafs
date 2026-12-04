@@ -620,13 +620,19 @@ KIFF's word on each such pay and says it once in the chat the pay was made in.
 | done, authorized (bought) | "Bought: {shop} took the order, and the payment is authorized on the card. Its amount is in the Record." | yes |
 | done, differs (final) | "Check this payment: {shop} took a payment that doesn't match what was authorized on the card. Its amount is in the Record. If it's wrong, your card's bank can help." | "Check a payment." |
 | done, no money word (bought) | "Bought: {shop} took the order. Look in the Record for its payment." | yes |
-| refused by the tool (final) | "Not bought: {shop} didn't take the order." | yes |
+| refused by the tool, ended at `checkout_changed` or `checkout_differs` (final) | "Not bought: the checkout at {shop} changed before the pay, so nothing was paid." | yes |
+| refused by the tool, any other step or none (final) | "Not bought: nothing was paid to {shop}." | yes |
 | unknown, KIFF asked (interim) | "I can't tell yet whether {shop} took the order. Your phone asks you to confirm." | no: KIFF's question already reached the phones |
 | no settled word from +16 (interim): sending, unknown not asked, or no answer | "I can't tell yet whether {shop} took the order. Look in the Record for its outcome." | no |
 
+- **Why a pay bought nothing:** KIFF's word on a refused pay may carry `ended`, the step planque's pay task ended it at, a
+  step's name from a fixed list of 27 (`PAY_ENDED`, the same list KIFF, planque and kiff/agents hold). It's kept only on
+  `refused_by_tool` and only from the list: anything else is dropped, and the word stands. The line comes from the code:
+  the checkout-changed line for `checkout_changed` and `checkout_differs`, the general one for every other step or none.
+  No not-bought line says the shop refused, since a pay can end before the shop is asked.
 - **{shop}** is the checkout address's host, without `www.`, or "the shop". No line names an amount: the Record carries
   KIFF's figure.
-- **The language** is the account's: each of the 26 full languages has its own eight lines and its words for "the shop"
+- **The language** is the account's: each of the 26 full languages has its own nine lines and its words for "the shop"
   (`PAY_LINES` in `payoutcome.ts`), and a partial language reads English's. Where a past tense would take the shop's
   gender (Polish, Czech, Slovak, Slovenian, Croatian), the line names the shop after a preposition instead.
 - **The push** is "{taf}: A payment's outcome is in.", or "{taf}: Check a payment." for a payment that differs, with no
