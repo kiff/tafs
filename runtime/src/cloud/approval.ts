@@ -35,6 +35,15 @@ export interface ApprovalGrant {
   id: string;
   status: string;
   digest: string;
+  /**
+   * What `digest` covers, as planque says: absent for the request alone; 2 for `{lang, request, text}`, the
+   * words the phone shows (`text`) in their language (`lang`) with the request (grantDigest).
+   */
+  digest_v?: number;
+  /** The language of `text`: the one the app asked in when planque has the grant's words in it, else `en`. */
+  lang?: string;
+  /** planque's words for the grant, in `lang`: what the phone shows, and with digest_v 2 what it signs. */
+  text?: string;
   vendor?: string;
   /** The name of the taf it was made for, as planque keeps it: named before the taf exists, during its setup. */
   agent_name?: string;
@@ -956,6 +965,23 @@ export async function refreshConnected(store: CoachStore, tenant: string, grants
   await Promise.all(grants.filter((g) => g.status === "connected").map((g) => noteConnected(store, tenant, g, now).catch(() => undefined)));
 }
 
+/**
+ * A grant's digest as tafs cloud recomputes it from planque's view, the phone's own check (Android
+ * `PlanqueClient.digestCovers`, iOS the same): with no `digest_v`, the canonical JSON of the request alone; with
+ * `digest_v` 2, of `{lang, request, text}` (planque's `digestV2`), which needs a language and the words as strings.
+ * Undefined for any other `digest_v` (null and 1 among them: planque leaves it out for v1), or a v2 view without its
+ * words: nothing matches it, and nothing falls back to v1.
+ */
+export function grantDigest(grant: Pick<ApprovalGrant, "digest_v" | "lang" | "text" | "request">): string | undefined {
+  try {
+    if (grant.digest_v === undefined) return sha256(grant.request);
+    if (grant.digest_v !== 2 || typeof grant.lang !== "string" || grant.lang === "" || typeof grant.text !== "string") return undefined;
+    return sha256({ lang: grant.lang, request: grant.request, text: grant.text });
+  } catch {
+    return undefined; // an unreadable request never matches
+  }
+}
+
 /** The grants planque shows this phone, read with the proof the phone signed and tafs cloud forwards unchanged. */
 export async function readGrants(base: string, tenant: string, proof: string, net: Fetch): Promise<ApprovalGrant[]> {
   if (!proof || proof.length > 4096) throw new ApprovalError(503, "Connect this device to read its connected apps");
@@ -1593,10 +1619,9 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
     const why = `This connection is ${grant.status.replace(/_/g, " ")}${grant.reason ? `: ${grant.reason}` : "."}`;
     return { outcome: "answered", answer: `failed: ${why}`, note: W.notApprovable(vendor, grant.status), code: "not_approvable" };
   }
-  // The digest planque signs is the request's: the phone shows Approve only when it matches, and so does tafs cloud.
-  let digest = "";
-  try { digest = sha256(grant.request); } catch { /* an unreadable request never matches */ }
-  if (digest !== grant.digest) return { outcome: "answered", answer: `failed: ${W.digestMismatch}`, note: W.digestMismatch, code: "digest_mismatch" };
+  // The digest is recomputed from what planque sent, never taken from it: the phone shows Approve only when it matches,
+  // and so does tafs cloud. A version it doesn't know, or v2 without its words, matches nothing.
+  if (grantDigest(grant) !== grant.digest) return { outcome: "answered", answer: `failed: ${W.digestMismatch}`, note: W.digestMismatch, code: "digest_mismatch" };
   if (grant.digest !== ask.shown_digest) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
   // A connection with a profile is approved only with KIFF's words for exactly that profile, as the owner read them.
   let kiffProfile: KiffProfile | undefined;

@@ -34,6 +34,13 @@ function grant(over: Record<string, unknown> = {}, request: Record<string, unkno
   return { id: "g_1", status: "pending", vendor: "Stripe", digest: sha256(req), request: req, events: [], ...over };
 }
 
+/** grant() as planque sends it with digest_v 2: its French words, and the digest over them, the language and the request. */
+function grantV2(over: Record<string, unknown> = {}) {
+  const g = grant();
+  const lang = "fr", text = "Refunds pourra rembourser vos clients sur Stripe";
+  return { ...g, digest_v: 2 as number | null, lang: lang as string | undefined, text: text as string | undefined, digest: sha256({ lang, request: g.request, text }), ...over };
+}
+
 interface Services {
   grants: unknown[];
   drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string }>;
@@ -47,6 +54,8 @@ interface Services {
   /** Every signature check KIFF was asked, as sent. */
   checks: Array<Record<string, unknown>>;
   proofs: string[];
+  /** The Accept-Language of each read of planque's grant list, "" for none. */
+  grantLangs?: string[];
   /** The account's Cards, as KIFF lists them (GET /v1/me/mandates); a status when the list fails. */
   mandates: unknown[] | number;
   /** The account's agents, as KIFF lists them (GET /v1/me/agents); none, as a test that doesn't say. */
@@ -70,6 +79,7 @@ function net(s: Services) {
     const headers = (init?.headers ?? {}) as Record<string, string>;
     if (url.startsWith("https://planque.test/")) {
       s.proofs.push(headers["Planque-Device-Signature"] ?? "");
+      (s.grantLangs ??= []).push(headers["accept-language"] ?? "");
       if (!headers["Planque-Device-Signature"]) return new Response("{}", { status: 401 });
       const grants = s.grants;
       if (s.grantsDelayMs) await new Promise((resolve) => setTimeout(resolve, s.grantsDelayMs));
@@ -305,6 +315,55 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: "forged" });
     expect(r.body).toMatchObject({ outcome: "answered", answer: `failed: ${WORDS.digestMismatch}`, note: WORDS.digestMismatch });
     expect(w.told()).toEqual({ answer: `failed: ${WORDS.digestMismatch}`, words: `failed: ${WORDS.digestMismatch}` });
+  });
+
+  it("a digest_v 2 grant is recomputed over its words and language, and signed with the digest the phone showed", async () => {
+    const s = services();
+    s.grants = [grantV2()];
+    const w = await world(s);
+    const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: grantV2().digest }, { "accept-language": "fr-FR,fr;q=0.9" });
+    expect(r.body).toMatchObject({ outcome: "sign", ask: { step: "connect", planque: { grant: "g_1", body: { digest: grantV2().digest } } } });
+    // planque's list was read in the phone's language, so tafs cloud checks the view the phone showed.
+    expect(s.grantLangs?.length).toBeGreaterThan(0);
+    expect(new Set(s.grantLangs)).toEqual(new Set(["fr-FR,fr;q=0.9"]));
+  });
+
+  it("a digest_v 2 grant whose digest isn't over its words, its language, or a version tafs cloud knows is never signed", async () => {
+    const g = grant();
+    const views = {
+      "the request's digest alone": grantV2({ digest: sha256(g.request) }),
+      "words changed": { ...grantV2(), text: "Refunds pourra tout faire sur Stripe" },
+      "language changed": { ...grantV2(), lang: "en" },
+      "no words": { ...grantV2(), text: undefined },
+      "no language": { ...grantV2(), lang: undefined },
+      "version 3": { ...grantV2(), digest_v: 3 },
+      "version 1": { ...grantV2({ digest: sha256(g.request) }), digest_v: 1 },
+      "version null": { ...grantV2({ digest: sha256(g.request) }), digest_v: null },
+    };
+    for (const [why, view] of Object.entries(views)) {
+      const s = services();
+      s.grants = [view];
+      const w = await world(s);
+      const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: view.digest });
+      expect(r.body, why).toMatchObject({ outcome: "answered", answer: `failed: ${WORDS.digestMismatch}`, note: WORDS.digestMismatch });
+      expect(r.body.ask, why).toBeUndefined();
+    }
+  });
+
+  it("a phone that signed a v2 grant's request alone is asked to read it again, never signed", async () => {
+    const s = services();
+    s.grants = [grantV2()];
+    const w = await world(s);
+    const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
+    expect(r.body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+  });
+
+  it("a header that isn't a language list is never forwarded to planque", async () => {
+    const s = services();
+    const w = await world(s);
+    await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) }, { "accept-language": "fr\r\nx-evil: 1" });
+    await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
+    expect(new Set(s.grantLangs)).toEqual(new Set([""]));
   });
 
   it("a connection planque failed, or none by that id, is told to Coach as failed with why", async () => {
