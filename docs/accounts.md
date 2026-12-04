@@ -97,8 +97,27 @@ to 30 days ([data.md](data.md)). The screen asks for **Allow**, or **Not now**.
   continue, and a Coach drive's start, results and resume. A drive's pause and stop are never refused.
   `runtime/test/consent_triggers.test.ts` checks each against a fake that records every turn.
 - **Asked again when it changes.** `AI_CONSENT_VERSION` goes up when what's sent, or to whom, changes in
-  substance; a yes to an older version no longer counts, and a yes from an old screen is refused (409). A
-  translation fix keeps the version.
+  substance; a yes from an old screen is refused (409). A translation fix keeps the version.
+- **Version 3, pictures of websites.** Version 3 adds pictures of websites a taf or Coach opens, and says what's
+  never pictured. A yes at 2 still counts, so no taf pauses: the answer's `given_version` is "2", `words` are the
+  lines that yes agreed to, and `upgrade {whats_new, lines}` shows what's new once, with Allow (moves the yes to 3)
+  and Not now (keeps it at 2). Only a yes at 3 allows pictures (`allowsPictures`).
+- **The account's picture yes.** The first yes at 3 from someone who manages its tafs is kept beside the account's
+  first yes (`accountPicturesYes`). It counts while that person's yes is at 3 and they're on the account; otherwise
+  the next yes at 3 a manager gives takes its place. A browser connection that sends pictures (`look` on its grant in
+  planque's hosted browser, `shots` in the owner's Chrome, whose screenshots the AI may also see) is approved only
+  while it holds. Otherwise Approve answers `failed: …` with `look_not_consented`, and nothing is signed. planque
+  pictures only under a signed grant that carries one, behind its own switch.
+- **planque reads it too** (`GET /v1/planque/pictures/{tenant}`, [api.md](api.md)), because consent's "Not now"
+  must leave the owner's Chrome working without screenshots. planque reads it before it words a grant in the owner's
+  Chrome, and sets `shots` only when it holds, so a Not-now account gets the no-screenshots words and a connection that
+  works. It reads it again before each step that would picture, so a Withdraw stops the next one on a grant already
+  approved. The answer is `{pictures}` alone. It opens only with planque's own key (tafs cloud's secret part
+  `planque_pictures`, one key or two while planque moves to a new one), which no other route takes. No key set is 503
+  and a wrong one 401, and planque reads both, and anything it can't read, as no.
+  **Moving to a new key:** tafs cloud reads its secret once per container, so a key added to the part counts only once
+  tafs cloud has restarted (a deploy, or its containers recycling). Add the new key beside the old one, restart tafs cloud,
+  move planque to it, and only then drop the old one from the part.
 - **Withdraw** in Account: from then on, nothing they write reaches the model until they allow it again. A run
   already going finishes its current turn.
 - **Kept, never deleted.** A withdrawal marks the record (`withdrawn_at`) and keeps it. A new yes keeps each

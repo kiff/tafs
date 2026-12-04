@@ -104,6 +104,7 @@ export const ko: Words = {
   approval_nothing_new: (vendor: string) => `${vendor}은(는) 이미 연결되어 있습니다. 새로 승인할 것이 없어 승인된 것은 없습니다.`,
   approval_digest_mismatch: "이 요청은 요청 내용과 일치하지 않습니다. 승인된 것은 없습니다.",
   approval_no_grant: "그 ID의 연결이 없습니다.",
+  approval_look_not_consented: "이 연결은 AI에 웹사이트 이미지를 보내는데, 계정에서 이를 허용하지 않았습니다. 계정 › 내 데이터와 AI에서 허용한 다음 다시 승인하세요.",
   approval_removed_tafs_connection: (app: string) => `이 ${app} 연결은 삭제된 taf의 것이므로 이 taf에는 사용하지 않습니다. 대신 Coach가 이 taf를 위해 ${app}을(를) 연결합니다.`,
   approval_other_tafs_connection: (app: string) => `이 Card는 이 ${app} 연결과 다른 taf를 위한 것입니다. Coach가 이 taf 자체의 연결로 승인을 다시 보여 줍니다.`,
   approval_earlier_connection: (app: string) => `이 ${app} 연결은 이전 채팅에서 시작되었으므로 여기서 이어 가지 않습니다. Coach가 이 taf를 위해 ${app}을(를) 다시 요청합니다.`,
@@ -1093,7 +1094,11 @@ export const ko: Words = {
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor}이(가) 연결되었습니다 (읽기 전용)` : `${vendor}이(가) 연결되었습니다`),
   // The AI-data consent (docs/accounts.md, "Your data and the AI"): legal consent text, line for line with the English.
   ai_consent_title: "내 데이터와 AI",
-  ai_consent_lines: ["tafs는 Coach와 내 tafs에 Anthropic의 Claude AI를 사용합니다.","Claude는 Anthropic 또는 저희 하위 처리자 페이지에 있는 클라우드 제공업체 중 하나가 저희를 위해 실행합니다. 어느 곳이 어디서 실행하는지는 그 페이지에 나와 있습니다.","Coach와 내 tafs는 AI 에이전트입니다. 이들이 쓰는 내용은 AI가 생성하며 틀릴 수 있습니다. taf가 내 회사 밖으로 보내는 메시지에는 AI 에이전트가 작성했다고 밝힙니다.","AI에 보내는 것: 내가 Coach와 내 tafs에 쓰는 내용, 내가 첨부하는 파일, taf가 작업하는 동안 연결된 앱이 taf에 돌려주는 내용, Coach가 앱에서 나를 돕는 동안 내 화면에 있는 내용.","절대 보내지 않는 것: 연결된 앱이 사용하는 비밀번호와 키, 내 지문.","Claude를 실행하는 회사는 이를 답변하는 데 사용하고 30일 이내에 삭제합니다. 다만 그 회사의 이용 규칙 위반으로 표시되었거나 법률상 보관해야 하는 경우는 예외입니다.","내가 허용하기 전에는 아무것도 보내지 않습니다. 계정에서 철회할 수 있습니다."],
+  ai_consent_lines: ["tafs는 Coach와 내 tafs에 Anthropic의 Claude AI를 사용합니다.", "Claude는 Anthropic 또는 저희 하위 처리자 페이지에 있는 클라우드 제공업체 중 하나가 저희를 위해 실행합니다. 어느 곳이 어디서 실행하는지는 그 페이지에 나와 있습니다.", "Coach와 내 tafs는 AI 에이전트입니다. 이들이 쓰는 내용은 AI가 생성하며 틀릴 수 있습니다. taf가 내 회사 밖으로 보내는 메시지에는 AI 에이전트가 작성했다고 밝힙니다.", "AI에 보내는 것: 내가 Coach와 내 tafs에 쓰는 내용, 내가 첨부하는 파일, taf가 작업하는 동안 연결된 앱이 taf에 돌려주는 내용, Coach가 앱에서 나를 돕는 동안 내 화면에 있는 내용, 그리고 taf나 Coach가 나를 위해 여는 웹사이트의 이미지.", "절대 보내지 않는 것: 연결된 앱과 웹사이트가 사용하는 비밀번호, 코드, 키, 웹사이트에 입력한 카드 번호와 보안 코드, 내 지문. 이미지에서는 그 칸들이 가려지며, 가릴 수 없으면 찍지 않고, 결제를 받는 페이지는 절대 찍지 않습니다.", "Claude를 실행하는 회사는 이를 답변하는 데 사용하고 30일 이내에 삭제합니다. 다만 그 회사의 이용 규칙 위반으로 표시되었거나 법률상 보관해야 하는 경우는 예외입니다.", "내가 허용하기 전에는 아무것도 보내지 않습니다. 계정에서 철회할 수 있습니다."],
+  // The lines a yes at version 2 agreed to, shown to whoever gave it until they answer version 3.
+  ai_consent_lines_v2: ["tafs는 Coach와 내 tafs에 Anthropic의 Claude AI를 사용합니다.","Claude는 Anthropic 또는 저희 하위 처리자 페이지에 있는 클라우드 제공업체 중 하나가 저희를 위해 실행합니다. 어느 곳이 어디서 실행하는지는 그 페이지에 나와 있습니다.","Coach와 내 tafs는 AI 에이전트입니다. 이들이 쓰는 내용은 AI가 생성하며 틀릴 수 있습니다. taf가 내 회사 밖으로 보내는 메시지에는 AI 에이전트가 작성했다고 밝힙니다.","AI에 보내는 것: 내가 Coach와 내 tafs에 쓰는 내용, 내가 첨부하는 파일, taf가 작업하는 동안 연결된 앱이 taf에 돌려주는 내용, Coach가 앱에서 나를 돕는 동안 내 화면에 있는 내용.","절대 보내지 않는 것: 연결된 앱이 사용하는 비밀번호와 키, 내 지문.","Claude를 실행하는 회사는 이를 답변하는 데 사용하고 30일 이내에 삭제합니다. 다만 그 회사의 이용 규칙 위반으로 표시되었거나 법률상 보관해야 하는 경우는 예외입니다.","내가 허용하기 전에는 아무것도 보내지 않습니다. 계정에서 철회할 수 있습니다."],
+  // Shown once to whoever gave a yes at version 2, with Allow and Not now: Not now keeps their yes at 2.
+  ai_consent_whats_new: "새 기능: tafs가 웹사이트 이미지를 AI에 보내 AI가 나처럼 페이지를 볼 수 있습니다. '지금은 안 함'을 선택하면 내 tafs는 이미지 없이 계속 작동합니다.",
   ai_consent_now_anthropic: "현재: Anthropic 직접(미국 및 기타 국가).",
   ai_consent_now_bedrock: "현재: Amazon Web Services(EU 내).",
   ai_consent_now_vertex: "현재: Google Cloud(EU 내, 악용 확인을 위해 Anthropic과 공유될 수 있음).",

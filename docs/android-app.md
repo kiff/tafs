@@ -339,6 +339,33 @@ tests run in a debug-only `TestHostActivity` (`createStableComposeRule`), which 
 changes in place: on a just-booted emulator the system settles after the first test starts, and an
 ordinary activity recreated then would drop the test's screen ("No compose hierarchies found").
 
+**The PC runner (`pc-ci`).** With the repository variable `PC_CI` set to `on`, the `test` job and the two UI shards run on
+a self-hosted runner, labelled `pc-ci`, only for a pull request from a branch of this repository that a person opened. A
+push to main never runs there: main's caches (Gradle's, and the emulator's image), which `release` and `release-start`
+restore, are written only on GitHub's runners. A fork's pull request, Dependabot's (a new library nobody has read yet), a
+run by hand, every release job and every other workflow stay on GitHub's own runners too. `PC_CI` off, or unset, puts every job back
+on GitHub's runners with nothing else changed. The runner takes one job at a time and never keeps anything between jobs:
+- **Registered on this repository only**, never on the organisation, with updates off (it's updated by hand).
+- **A second lock:** its job-started hook fails the job before its first step unless it's this repository's `android.yml`,
+  job `test` or `ui-shard`, on a pull request whose head is in this repository, never a push, and never one Dependabot
+  opened or triggered.
+- **A fresh home per job:** a copy-on-write layer over a read-only Android SDK (platform 37.0, build-tools 37.0.0, the
+  emulator and the API 34 `google_apis` x86_64 image). The layer is deleted after the job, with every process the job
+  started. The next job doesn't start while one of them is alive or the old home is still mounted.
+- **Its own network:** the job reaches the internet and nothing on the machine or its network, through a namespace of
+  its own whose private, link-local and loopback ranges are dropped.
+- **No privileges:** its own user, no sudo, no cron, `/dev/kvm` only among devices. The runner's files, its settings and
+  the hook are read-only to the job. That's why the UI shards' "Enable KVM" step runs on GitHub's runners only.
+- **What a job there can read:** the `test` job's one secret, `GOOGLE_SERVICES_JSON` (Firebase's client settings,
+  the same values every APK carries in its resources), and the runner's own credentials. So the job could keep a rogue
+  listener for `pc-ci` jobs. If anything about it looks wrong, delete the runner in the repository's settings and set
+  `PC_CI` off: both take effect at once.
+- **What that means for its results:** the boundary is who can push a branch to this repository. A pull request from one
+  can change what `test` runs and keep the job's name (the hook checks the job, not its steps), and a listener it left
+  could take another pull request's jobs and report them green. So a `pc-ci` result is only as trusted as the least
+  trusted person with write access, and nothing it writes reaches main: its caches stay in its pull request's scope, and
+  the emulator's cache is keyed per runner kind (`avd-34-…-${{ runner.environment }}`).
+
 The application id is `dev.kiff.tafs`; the Kotlin packages are `bot.tafs.app`.
 
 **Alerts** need Firebase's settings, `android/app/google-services.json`, which is never

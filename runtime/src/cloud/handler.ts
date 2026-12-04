@@ -5,6 +5,7 @@ import { checkMisfitSeen } from "./checkseen.js";
 import { anotherConnectionsTool, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
@@ -47,7 +48,7 @@ import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAp
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./calendar.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
-import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, connectionAgents, connectionLines, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, accountConnectionsAndChromes, grantTools, browserLine, chromeLine, qontoLine, tafPageSites } from "./connections.js";
+import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, accountConnectionsAndChromes, grantTools, browserLine, chromeLine, qontoLine, tafPageSites } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
 import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
@@ -58,7 +59,7 @@ import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { libraryAnswer } from "./doors/library.js";
-import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent } from "./consent.js";
+import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent } from "./consent.js";
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { attachWhys, coachGuard, CONNECTION_TOOL, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
@@ -175,6 +176,7 @@ import { chromeBegan, chromeMayCall, chromeOf, chromeRunChats, chromeRunsOf, mar
  *   GET  /v1/me/business                what tafs know about the business, read-only: Coach changes it on the person's confirmed draft (docs/labels.md)
  *   GET  /v1/me/buying                  the buying profile: who orders are for, where they go, what invoices say, where the shop's documents go; billing.manage (docs/buying.md)
  *   PUT  /v1/me/buying {profile, version}  change it, checked whole; 409 when it changed since it was read
+ *   GET  /v1/me/buying/places           what Settings → Buying offers: the tafs the PUT takes, the app connections by grant, and whether the account is a company; billing.manage
  *   GET  /v1/missions/{id}/log          ?before=: a mission's log, newest first, a page at a time, read-only (docs/missions.md)
  *   PUT  /v1/tafs/{id}/knob             {wakes, when, results?}: the dial changed, as the taf's next version; live, its triggers are scheduled
  *   GET  /v1/tafs/{id}/requests/{run}   one request from the rim: where it came from, what it did step by step, what comes next
@@ -358,6 +360,11 @@ export interface Deps {
   kiffBase?: string;
   /** planque, where Connect apps' catalog is (docs/api.md). Missing: Connect apps answers 503. */
   planqueBase?: string;
+  /**
+   * planque's keys for reading an account's picture yes (planque-pictures.ts, tafs cloud's secret part
+   * `planque_pictures`). Missing, or holding none, the read answers 503, and planque reads no: no screenshots.
+   */
+  planquePicturesKeys?: () => Promise<string[]>;
   /** KIFF's gateway, where the account's tool connections are (default mcp.kiff.dev). */
   kiffGateway?: string;
   /**
@@ -735,7 +742,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 const ROUTE_WORDS = new Set(("v1 account ai alerts answer apps archive archived attachments calls chats coach components connect continue conversation drive " +
   "activity api delete deletions deliveries doors door email whatsapp ended estimate events follow-ups halt holds home improve install jobs keys kiff knob knocks live mcp " +
   "logos gallery recipes memory messages time-zones pause push requests results resume run runs send setup steer stop stream switch switching tafs trial trials try " +
-  "unarchive usage versions work webhooks record cases receipts brief decisions later files download ready").split(" "));
+  "unarchive usage versions work webhooks record cases receipts brief decisions later files download ready planque pictures").split(" "));
 
 /**
  * One line per request, so a check can be confirmed from tafs cloud's own logs: the method, the route
@@ -786,6 +793,11 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   }
   if (method === "POST" && parts.length === 3 && parts[1] === "runs" && parts[2] === "ended") {
     return runEnded(event, deps);
+  }
+  // planque's read of an account's picture yes: its own key, never a person's or a taf's.
+  if (parts[1] === "planque" && parts[2] === "pictures") {
+    if (method !== "GET" || parts.length !== 4) throw new HTTPError(404, "not found");
+    return planquePictures(event, parts[3], deps);
   }
   if (parts[1] === "push") return push(event, method, parts, deps);
   if (parts[1] === "alerts" && parts.length === 2) return alerts(event, method, await person(event, deps), deps);
@@ -894,7 +906,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     if (method === "PUT") {
       const body = parseBody(event);
       if (typeof body.version !== "number" || !Number.isInteger(body.version) || body.version < 0) throw new HTTPError(400, "send {profile, version}: the version it was changed from");
-      const tafs = new Set((await deps.tafs.list(me.tenantID)).filter((t) => !t.removing && t.job !== SETUP_JOB).map((t) => t.id));
+      const tafs = new Set(buyingTafs(await deps.tafs.list(me.tenantID)).map((t) => t.id));
       let profile;
       try {
         profile = profileOf(body.profile, me.accountKind === "company", tafs);
@@ -907,6 +919,31 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       return { buying: kept };
     }
     return { buying: await readProfile(deps.coach, me.tenantID) };
+  }
+  if (parts.length === 4 && parts[1] === "me" && parts[2] === "buying" && parts[3] === "places" && method === "GET") {
+    // What Settings → Buying offers to choose from (docs/buying.md): the tafs "another taf" may name, exactly the set
+    // the PUT takes, and the app connections a drive or an accounting app may name, by their grant id. Read only, with
+    // no side work: no sweep, no device sync.
+    const me = await person(event, deps);
+    if (!me.capabilities.includes("billing.manage")) throw new HTTPError(403, "the buying profile's places are for whoever manages the account's billing");
+    const live = buyingTafs(await deps.tafs.list(me.tenantID));
+    const byAgent = new Map(live.filter((t) => t.kiffAgent).map((t) => [t.kiffAgent, t.id]));
+    // A list planque couldn't give is left out, never answered as an account with no connections.
+    let connections: Array<{ grant: string; name: string; taf: string }> | undefined;
+    if (deps.planqueBase) {
+      const token = bearer(event);
+      connections = await documentConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, token, (agent) => byAgent.has(agent)).then(
+        (cs) => cs.map((c) => ({ grant: c.grant, name: c.name, taf: byAgent.get(c.agent)! })),
+        () => undefined,
+      );
+    }
+    return {
+      places: {
+        company: me.accountKind === "company",
+        tafs: live.map((t) => ({ id: t.id, name: t.name })),
+        ...(connections ? { connections } : {}),
+      },
+    };
   }
   if (parts.length === 3 && parts[1] === "me" && parts[2] === "business" && method === "GET") {
     // What tafs know about the business (business.ts), for Account: read-only here, as only Coach changes it.
@@ -926,7 +963,11 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
         const given = await giveAIConsent(deps.coach, me.tenantID, me.subject, parseBody(event).version, deps.now?.() ?? new Date());
         if (given === "stale") throw new HTTPError(409, "the consent's words changed: read them again", { consent: await consentView(undefined, lang, me.tenantID, deps) });
         // The account's first yes from someone who manages its tafs is what its tafs from before take.
-        if (me.capabilities.includes("cards.manage")) await recordFirstYes(deps.coach, me.tenantID, me.subject, deps.now?.() ?? new Date());
+        if (me.capabilities.includes("cards.manage")) {
+          await recordFirstYes(deps.coach, me.tenantID, me.subject, deps.now?.() ?? new Date());
+          // A yes at version 3 from a manager is the account's picture yes, unless one that still counts is kept.
+          await recordPicturesYes(deps.coach, me.tenantID, me.subject, deps.now?.() ?? new Date());
+        }
       }
       // Their tafs follow at once: paused on a withdrawal, resumed (and what waited started) on a yes.
       if (deps.aiConsent) await settleConsent(deps, me.tenantID).catch((err) => console.error(`consent: settle: ${(err as Error).message}`));
@@ -4919,6 +4960,8 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     // The key and its Card under one fingerprint, once KIFF and the connection server take kiff.requests.v1.
     keyAndCards: process.env.TAFS_KEY_AND_CARDS === "on",
     toolsAndCards: process.env.TAFS_TOOLS_AND_CARDS === "on",
+    // A browser connection that takes pictures is approved only under the account's picture yes (consent version 3).
+    pictures: async () => (await accountPicturesYes(deps.coach, me.tenantID)) !== undefined,
     // The prompt names the taf being set up, by its name: the card is Coach's, so not `taf`'s.
     tafName: async (agent) => (agent ? (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent)?.name : undefined),
     // A removed taf's agent is never approved over (connections.ts removedAgent), read with the person's session.
@@ -6943,6 +6986,15 @@ async function refuseUnsignedDocumentsPlace(places: VendorPlace[], me: KIFFIdent
   }
   const why = documentsPlaceUnsigned(profile, me.accountKind === "company", places, actions, tools);
   if (why) throw new HTTPError(409, `version isn't installed: ${UNSIGNED_PLACE[why]}`, { code: "receipt_place_unsigned", place: why });
+}
+
+/**
+ * The tafs a buying profile may hand the shop's documents to (`documents_to: {kind: "taf"}`): every taf of the account
+ * but one being removed and the account's Coach. The PUT checks against it and Settings → Buying lists it, from this one
+ * rule, so the list never offers a taf the check refuses.
+ */
+export function buyingTafs<T extends { removing?: boolean; job: string }>(tafs: readonly T[]): T[] {
+  return tafs.filter((t) => !t.removing && t.job !== SETUP_JOB);
 }
 
 /**
@@ -12015,6 +12067,25 @@ async function doorMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
     now: deps.now ?? (() => new Date()), log: (msg, err) => console.error(`${msg}:`, err),
   });
   return r.body === undefined ? { statusCode: r.status, headers: { "cache-control": "no-store" }, body: "" } : json(r.status, r.body);
+}
+
+/**
+ * GET /v1/planque/pictures/{tenant}: whether the account's picture yes holds (accountPicturesYes), for planque, which
+ * reads it before it words a grant in the owner's Chrome and before each step that would picture (docs/accounts.md).
+ * Only planque's key opens it (`Authorization: Bearer`). No key set is 503 and a wrong or missing one is 401, and
+ * planque reads both as no. A store that can't be read answers `false`. The answer is `{pictures}` and nothing else,
+ * never kept by a cache (json's `no-store`).
+ */
+async function planquePictures(event: HTTPEvent, part: string | undefined, deps: Deps): Promise<{ pictures: boolean }> {
+  const keys = deps.planquePicturesKeys ? await deps.planquePicturesKeys().catch(() => [] as string[]) : [];
+  if (keys.length === 0) throw new HTTPError(503, "planque's picture read isn't set up on this tafs cloud");
+  const auth = header(event, "authorization");
+  const given = /^Bearer (\S+)$/i.exec(auth)?.[1];
+  if (!isPicturesKey(given, keys)) throw new HTTPError(401, "not planque's key");
+  const tenant = picturesTenant(part);
+  if (!tenant) throw new HTTPError(400, "name the account");
+  const pictures = (await accountPicturesYes(deps.coach, tenant).catch(() => undefined)) !== undefined;
+  return { pictures };
 }
 
 /**

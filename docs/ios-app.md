@@ -1788,11 +1788,13 @@ canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
   New). Name and subtitle are left as they are, and so is any locale the app isn't named in yet, since App Store Connect
   takes a version's text only in a locale the app has a name in. The log says each one held. Run `listing` once the app
   info is open again.
-- **New subscriptions go in with their version:** `submit` takes `products`, the subscriptions' product ids. Each one named
-  must be `READY_TO_SUBMIT` and is submitted (`subscriptionSubmissions`) before the version, then read back. Any subscription
-  `READY_TO_SUBMIT` that isn't named stops the run before anything is written, so a version never goes to review without a
-  product it sells. After the submit, the run fails unless each named one reads back `WAITING_FOR_REVIEW` or `IN_REVIEW`.
-  If a run stopped partway (one subscription submitted, the next refused), the first is no longer ready, so a re-run
+- **New products go in with their version:** `submit` takes `products`, the product ids of new subscriptions and new
+  credit packs (consumables). Each one named must be `READY_TO_SUBMIT` and is submitted (`subscriptionSubmissions`, or
+  `inAppPurchaseSubmissions` for a pack) before the version, then read back. Any subscription or pack `READY_TO_SUBMIT`
+  that isn't named stops the run before anything is written, so a version never goes to review without a product it
+  sells. The app's in-app purchases are read in one page of 200; more stops the run. After the submit, the run fails
+  unless each named one reads back `WAITING_FOR_REVIEW` or `IN_REVIEW`.
+  If a run stopped partway (one product submitted, the next refused), the first is no longer ready, so a re-run
   naming both stops: name only the ones left.
 - **`submit`:** a staged version (`PREPARE_FOR_SUBMISSION`, with a build) gets `releaseType: MANUAL`, read back before anything
   else (a version that doesn't read MANUAL is never submitted), then goes into a new review submission, or the open one

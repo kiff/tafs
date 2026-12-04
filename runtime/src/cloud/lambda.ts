@@ -4,6 +4,7 @@ import { deviceItem, deviceOf } from "./push-store.js";
 import { type AttributeValue, ConditionalCheckFailedException, DeleteItemCommand, DynamoDBClient, GetItemCommand, PutItemCommand, ScanCommand, UpdateItemCommand } from "@aws-sdk/client-dynamodb";
 import { CreateSecretCommand, DeleteSecretCommand, GetSecretValueCommand, PutSecretValueCommand, ResourceExistsException, ResourceNotFoundException, SecretsManagerClient } from "@aws-sdk/client-secrets-manager";
 import { appSecret } from "./appsecret.js";
+import { picturesKeys } from "./planque-pictures.js";
 import { accountIndex } from "./accountindex.js";
 import { GROUPS, SWEEPS, sweepsFor, tick } from "./tick.js";
 import { accountItems, accountPrefixes, isAccountItem } from "./account.js";
@@ -57,6 +58,13 @@ const ownKeys = appSecret(
   // The push keys were read in DATA_REGION, else the function's own region, as the SDK picks it.
   { agents: AGENTS_REGION, data: process.env.DATA_REGION || process.env.AWS_REGION || AGENTS_REGION },
 );
+
+/**
+ * planque's keys for reading an account's picture yes (`ownKeys`, part `planque_pictures`). With none set, the read
+ * answers 503 and planque takes no screenshots: the part is added only on the owner's line, beside planque's own.
+ */
+const planquePicturesKeys = async (): Promise<string[]> =>
+  ownKeys.configured("planque_pictures") ? picturesKeys(await ownKeys.text("planque_pictures")) : [];
 
 /** Makes the secret, or gives it a new value when it exists. */
 async function putSecret(name: string, value: string, description: string): Promise<void> {
@@ -749,7 +757,7 @@ function deps(): Deps {
   // aiConsent: always on here; nothing a person writes reaches the model before they allow it (consent.ts).
   // Requests from the watch stay off until kiff/agents holds a session to its `only` (docs/watch-ask.md).
   // offerUnused: on, now that the "used" rule counts a re-point's waiting Card (Deps.offerUnused).
-  return { agents: agents(), aiConsent: true, offerUnused: true, watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), keys, accounts, tafs, forward, names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, coach, events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, ...(doors ? { doors } : {}), ...(publicURL ? { publicURL } : {}) };
+  return { agents: agents(), aiConsent: true, offerUnused: true, watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), keys, accounts, tafs, forward, names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, coach, events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, ...(doors ? { doors } : {}), ...(publicURL ? { publicURL } : {}) };
 }
 
 /**
