@@ -35,9 +35,10 @@ const sensitive = JSON.parse(readFileSync(join(dir, vector.sensitive), "utf8")) 
 const re = (p: string) => new RegExp(p, "i");
 
 /** A field's names as words: split at anything but a letter or a decimal digit, between a letter and a digit, before an
- * upper-case letter after one that isn't, and before the last capital of an acronym a lower-case letter follows. */
+ * upper-case letter after one that isn't, and before the last capital of an acronym a lower-case letter follows. A mark
+ * belongs to the letter before it. */
 function nameWords(s: string): string {
-  const cls = (c: string) => (/\p{L}/u.test(c) ? 1 : /\p{Nd}/u.test(c) ? 2 : 0);
+  const cls = (c: string) => (/[\p{L}\p{M}]/u.test(c) ? 1 : /\p{Nd}/u.test(c) ? 2 : 0);
   const up = (c: string) => /\p{Lu}/u.test(c);
   const cs = Array.from(s);
   const out: string[] = [];
@@ -62,9 +63,9 @@ function nameWords(s: string): string {
   return out.join(" ");
 }
 
-/** Text as a phrase is looked for in it: lower-cased, with every run of space separators and of tab, line feed, vertical
- * tab, form feed and carriage return one space. */
-const spaced = (s: string) => s.replace(/[\p{Z}\t\n\v\f\r]+/gu, " ").toLowerCase();
+/** A password phrase in Latin, Cyrillic or Greek letters holds where a word starts; any other anywhere in the words. */
+const phraseHeld = (words: string, p: string) =>
+  /^[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}]/u.test(p) ? ` ${words}`.includes(` ${p}`) : words.includes(p);
 
 function kindOf(a: Attrs): string {
   const ac = a.autocomplete ?? "";
@@ -76,7 +77,8 @@ function kindOf(a: Attrs): string {
   const k = vector.kinds;
   // A password's text adds the field's <label>s to its names.
   const pw = `${names} ${a.label ?? ""}`;
-  const passwordNamed = re(k.password_names).test(pw) || held(k.password_words, nameWords(pw)) || k.password_phrases.some((p) => spaced(pw).includes(p));
+  const pwWords = nameWords(pw);
+  const passwordNamed = re(k.password_names).test(pw) || held(k.password_words, pwWords) || k.password_phrases.some((p) => phraseHeld(pwWords, p));
   const typable = !["checkbox", "radio", "hidden", "submit", "button", "image", "reset", "file", "range", "color"].includes(type);
   if (type === "password" || re(k.password_autocomplete).test(ac) || (typable && (a.was_password === "true" || passwordNamed))) return "password";
   if (re(k.card_autocomplete).test(ac) || re(k.card_names).test(named) || held(k.card_words)) return "card";
@@ -119,8 +121,8 @@ describe("page look (vectors/page-look.json)", () => {
     for (const w of [...vector.kinds.password_words, ...vector.kinds.card_words, ...vector.kinds.code_words]) expect(w).toBe(nameWords(w));
   });
 
-  it("lists each password phrase as it's looked for: lower-cased, single-spaced, and not already a whole word", () => {
-    for (const p of vector.kinds.password_phrases) expect(p).toBe(spaced(p).trim());
+  it("lists each password phrase as words, once, and none that's already a whole word", () => {
+    for (const p of vector.kinds.password_phrases) expect(p).toBe(nameWords(p));
     expect(new Set(vector.kinds.password_phrases).size).toBe(vector.kinds.password_phrases.length);
     for (const w of vector.kinds.password_words) expect(vector.kinds.password_phrases).not.toContain(w);
   });
