@@ -6,7 +6,7 @@ Setiap hari pekerjaan yang sama menumpuk. Tiket yang dibiarkan semalaman berubah
 Dengan tafs, Anda menyerahkan pekerjaan itu. Ceritakan pekerjaannya kepada Coach dengan kata-kata Anda sendiri, atau pilih yang sudah siap. Coach, asisten AI di tafs, menghubungkan aplikasi Anda dan membangun sebuah taf: agen AI, atau rekan tim AI, yang mengerjakan pekerjaan itu setiap hari, sehingga Anda bisa menghabiskan waktu untuk pekerjaan yang benar-benar Anda sukai.
 
 MENGAPA ANDA BISA MEMPERCAYAKANNYA
-Setiap taf bekerja dalam batas Card yang Anda tanda tangani: apa yang dilakukannya sendiri, apa yang ditanyakannya kepada Anda terlebih dahulu, dan apa yang tidak pernah dilakukannya. Setiap tindakan diperiksa terhadap Card-nya oleh KIFF, di luar AI, sebelum mencapai aplikasi Anda. Tidak ada trik email atau prompt cerdik yang dapat mendorongnya melewati batas Anda. Apa pun yang besar menunggu persetujuan Anda di ponsel, dengan Face ID atau Touch ID. Tidak ada jawaban berarti tidak.
+Setiap taf bekerja dalam batas Card yang Anda tanda tangani: apa yang dilakukannya sendiri, apa yang ditanyakannya kepada Anda terlebih dahulu, dan apa yang tidak pernah dilakukannya. Setiap tindakan diperiksa terhadap Card-nya oleh KIFF, di luar AI, sebelum mencapai aplikasi Anda. Tidak ada trik email atau prompt cerdik yang dapat mendorongnya melewati batas Anda. Apa pun yang besar menunggu persetujuan Anda, dengan Face ID atau Touch ID. Tidak ada jawaban berarti tidak.
 
 PEKERJAAN YANG BISA ANDA SERAHKAN HARI INI
 • Tak ada tiket yang menunggu: mengonfirmasi setiap tiket dukungan pada hari yang sama, dan meneruskan kepada Anda apa pun yang menjanjikan uang.
@@ -22,7 +22,7 @@ YANG ANDA LIHAT
 • Anda yang memutuskan apa yang benar-benar terjadi: saat aplikasi tidak dapat mengonfirmasi bahwa tindakan berhasil, tafs bertanya kepada Anda “Apakah ini terjadi?” Tidak ada yang dihitung selesai berdasarkan tebakan.
 
 DATA ANDA
-taf tidak pernah melihat kata sandi atau token Anda. Persetujuan ditandatangani dengan kunci yang disimpan di perangkat keras aman ponsel Anda. “Bekukan” menghentikan satu taf, atau semuanya, dengan sekali ketuk. Tanpa iklan, tanpa pelacak. Hapus akun Anda di aplikasi, di bagian “Akun”, atau lihat kiff.dev/id/privacy#delete-account.
+taf tidak pernah melihat kata sandi atau token Anda. Persetujuan ditandatangani dengan kunci yang disimpan di perangkat keras aman pada perangkat Anda. “Bekukan” menghentikan satu taf, atau semuanya, seketika. Tanpa iklan, tanpa pelacak. Hapus akun Anda di aplikasi, di bagian “Akun”, atau lihat kiff.dev/id/privacy#delete-account.
 
 PAKET LANGGANAN
 Solo, dengan 500 kredit per bulan, Solo Plus dan Solo Max, dengan 3.000 dan 12.000 kredit per bulan, serta paket kredit yang tidak pernah kedaluwarsa, semuanya dibeli di aplikasi melalui App Store. Setiap kali taf berjalan, ia memakai kredit untuk AI yang digunakannya. Pemeriksaan senyap, saat tidak ada yang baru, tidak dikenai biaya. Coach sudah termasuk: cukup untuk menyiapkan sekitar 4 pekerjaan baru per bulan. Setelah itu, bantuan Coach memakai kredit Anda. Tidak ada uji coba gratis.

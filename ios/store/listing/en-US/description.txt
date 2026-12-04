@@ -6,7 +6,7 @@ Every day the same jobs pile up. A ticket left overnight becomes an angry custom
 With tafs, you hand those jobs off. Tell Coach the job in your own words, or pick a ready-made one. Coach, the AI assistant in tafs, connects your apps and builds a taf: an AI agent, or AI teammate, that does that job every day, so you spend your time on the work you actually enjoy.
 
 WHY YOU CAN LET IT
-Every taf works within a Card you sign: what it does on its own, what it asks you first, and what it never does. Every action is checked against its Card by KIFF, outside the AI, before it reaches your apps. No email trick or clever prompt can push it past your limits. Anything big waits for your yes on your phone, with Face ID or Touch ID. No answer means no.
+Every taf works within a Card you sign: what it does on its own, what it asks you first, and what it never does. Every action is checked against its Card by KIFF, outside the AI, before it reaches your apps. No email trick or clever prompt can push it past your limits. Anything big waits for your yes with Face ID or Touch ID. No answer means no.
 
 JOBS YOU CAN HAND OFF TODAY
 • No ticket waits: acknowledges every support ticket the same day, and passes anything that promises money to you.
@@ -22,7 +22,7 @@ WHAT YOU SEE
 • You decide what really happened: when an app can't confirm an action went through, tafs asks you "Did this happen?" Nothing is counted as done on a guess.
 
 YOUR DATA
-The taf never sees your passwords or tokens. Approvals are signed with a key kept in your phone's secure hardware. Halt stops one taf, or all of them, with one tap. No ads, no trackers. Delete your account in the app, under Account, or see kiff.dev/privacy#delete-account.
+The taf never sees your passwords or tokens. Approvals are signed with a key kept in your device's secure hardware. Halt stops one taf, or all of them, at once. No ads, no trackers. Delete your account in the app, under Account, or see kiff.dev/privacy#delete-account.
 
 PLANS
 Solo, with 500 credits a month, Solo Plus and Solo Max, with 3,000 and 12,000 credits a month, and packs of credits that never expire, all bought in the app through the App Store. Each run of a taf uses credits for the AI it used. A quiet check, when nothing is new, costs nothing. Coach is included: enough to set up about 4 new jobs a month. Past that, Coach's help uses your credits. There's no free trial.
