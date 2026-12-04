@@ -571,6 +571,25 @@ taf wrote before it, never by clock alone (`chatItems`, `placed`, `heldAfterItsW
   of a version's Card): tafs cloud's answer then names it (`stopped: [{run, session}]`, with `words`), and the app says so in the same
   line, with Retry on the owner's last message of that session, never silence. A switch that stopped nothing waiting says nothing.
 
+## Spoken sends
+
+In voice mode the app sends what the person said as an ordinary message, marked `spoken: true`, on
+`POST /v1/tafs/{id}/messages`, its stream, and `POST …/components/{id}/answer`. A question that gates an action (a held
+call, a spend, a step outside the Card, anything irreversible) is never answered by voice. So tafs cloud refuses a
+spoken send that would answer one, with 409 `needs_your_phone` and nothing sent. The app says "Needs your phone", in its
+own words. The check is on the server, so no client can drift from it.
+
+- **What gates:** a call KIFF holds, or a card that waits and isn't plain `questions`: a confirm (the loop card too), an
+  approval, a sign-in, a drive, or a type tafs doesn't know. Waiting for a vendor's event asks nothing. An answered or
+  expired one waits no more.
+- **Which runs count:** the person's own paused runs on that taf. With a chosen chat (`session`), only that chat's; for
+  their live chat, which kiff/agents picks, any of their chats with the taf. A new chat answers nothing. An old-form card
+  answer (`[confirm …] …`) counts as a gating answer, unless its card is plain `questions`.
+- **A card's answer** marked spoken is taken only for a `questions` card.
+- **Failing closed:** if the runs can't be read, or there are more than tafs cloud reads at once (100), the send is
+  refused.
+- `spoken` is `true` or `false`; anything else is 400. Typed words go as before.
+
 ## Cards that wait for an answer
 
 A `confirm`, `questions`, `approval` or `sign_in` card waits for the person's answer: the
