@@ -37,6 +37,9 @@ import bot.tafs.app.views.OnboardingView
 import bot.tafs.app.views.SignInSheet
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.io.File
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -137,6 +140,43 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
     app(sample())
     tap(Words.Record.title)
     shot("7-record")
+  }
+
+  /**
+   * Connect apps: the account's own apps, each with the tafs that use it, then apps to connect, as tafs cloud answers them in
+   * [language] (contracts/connect-apps-sample/<language>.json, written by tafs cloud's tests, never by hand). Its words are tafs
+   * cloud's in that language: a language it has no file for fails here, rather than drawing another language's words.
+   */
+  @Test fun connectApps() {
+    phone()
+    val file = File(repo, "contracts/connect-apps-sample/$language.json")
+    val answer = KiffClient.json.parseToJsonElement(file.readText()).jsonObject["answer"]!!.jsonObject
+    val access = """{"agents":{"sample-1":{"use":true,"oversee":true,"manage":true}}}"""
+    transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"sample","tenant_display_name":"Sample"}""")
+    transport.answer("GET /v1/home", 200, """{"tafs":[{"id":"taf-aaaa0000000000000000","name":"Sample","kiff_agent":"sample-1","color":1,"state":"idle","card":{"ids":["c1"],"active":true}}],"others":[],"removing":[]}""")
+    transport.answer("GET /v1/me/access", 200, access)
+    transport.answer("GET /v1/me/card-exceptions", 200, """{"exceptions":[]}""")
+    transport.answer("GET /v1/me/activity", 200, """{"calls":[]}""")
+    transport.answer("GET /v1/connect/apps", 200, answer.toString())
+    val secrets = bot.tafs.app.kiff.InMemorySecretStore().apply {
+      save("at_1", AppModel.TOKEN); save("t_01", AppModel.TENANT); save("1", AppModel.KEYED)
+    }
+    val model = testModel(transport = transport, secrets = secrets, clock = { java.time.Instant.now() }, start = false)
+    kotlinx.coroutines.runBlocking { model.restore(); model.refresh(); model.loadConnectApps() }
+    compose.setContent {
+      phoneTheme {
+        Box(Modifier.fillMaxSize().background(Theme.background)) {
+          bot.tafs.app.views.ConnectAppsSheet(model.state.value, load = {}, onConnect = { _, _, _ -> }, onAskCoach = {}, onClose = {}, onDisconnect = {})
+        }
+      }
+    }
+    // Every app the answer lists as the account's own is on screen, by its own name.
+    answer["apps"]!!.jsonArray.map { it.jsonObject }.filter { it["connected"]?.jsonPrimitive?.content == "true" }.forEach {
+      compose.onAllNodes(hasText(it["name"]!!.jsonPrimitive.content)).fetchSemanticsNodes().isNotEmpty().let { shown ->
+        org.junit.Assert.assertTrue("${it["name"]} is listed", shown)
+      }
+    }
+    shot("8-connect-apps")
   }
 
   /**

@@ -1,0 +1,1 @@
+- Android's Play screenshots gain Connect apps, in each of the 8 languages, drawn from tafs cloud's own answer in that language.
