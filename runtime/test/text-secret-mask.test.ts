@@ -179,7 +179,7 @@ const CAMEL_SHORT = camelOf(SHORT_WORDS);
 const NAME_PART = "[A-Za-z0-9]*_";
 const LABELLED = new RegExp(
   `(^|[^A-Za-z0-9_])(?:(?:${NAME_PART})*(?:${anyCase(LABEL_WORDS)}|[A-Za-z0-9]+(?:${CAMEL_WORDS})|[A-Za-z0-9]*[a-z][A-Z0-9]*(?:${CAMEL_SHORT}))|(?:${NAME_PART})+${anyCase("pass")})` +
-    `\\s*[:=]\\s*("[^"\\n]{4,}"|'[^'\\n]{4,}'|[^\\s"',;<>]{4,})`,
+    `\\s*[:=]\\s*("[^"\\n]{4,}"[^\\s"',;<>]*|'[^'\\n]{4,}'[^\\s"',;<>]*|[^\\s"',;<>]{4,})`,
   "g",
 );
 const IBAN = /\b[A-Z]{2}[0-9]{2}(?:[ .-]?[A-Z0-9]){11,30}\b/gi;
@@ -273,6 +273,10 @@ function maskSecrets(s: string, label: string, mask: string): string {
     if (!spans.some((sp) => from < sp.to && sp.from < to)) spans.push({ from, to, with: w });
   };
   for (const m of v.matchAll(PEM)) add(m.index, m.index + m[0].length, mask);
+  // Labelled values that aren't an address: one that runs into a credential address goes whole, through its end.
+  const labels = [...v.matchAll(LABELLED)]
+    .map((m) => ({ value: m[2], from: m.index + m[0].length - m[2].length, to: m.index + m[0].length }))
+    .filter((l) => !/^https?:\/\//i.test(l.value));
   for (const m of v.matchAll(URL_IN_TEXT)) {
     let u = m[0].replace(/[.,;:!?)\]}]+$/, "");
     const end = m.index + u.length;
@@ -285,7 +289,9 @@ function maskSecrets(s: string, label: string, mask: string): string {
     }
     const w = credentialAddress(u, mask) ?? (cut ? u : null);
     if (w !== null) {
-      add(m.index, end, w);
+      const into = labels.find((l) => l.from < m.index && m.index < l.to);
+      if (into) add(into.from, Math.max(into.to, end), mask);
+      else add(m.index, end, w);
       continue;
     }
   }
@@ -298,11 +304,7 @@ function maskSecrets(s: string, label: string, mask: string): string {
     const from = m.index + m[0].length - m[1].length;
     if (tokenShaped(m[1])) add(from, from + m[1].length, mask);
   }
-  for (const m of v.matchAll(LABELLED)) {
-    const value = m[2];
-    const from = m.index + m[0].length - value.length;
-    if (!/^https?:\/\//i.test(value)) add(from, from + value.length, mask);
-  }
+  for (const l of labels) add(l.from, l.to, mask);
   for (const m of v.matchAll(IBAN)) {
     const chars = [...m[0]].map((c, i) => ({ c: c.toUpperCase(), end: m.index + i + 1 })).filter(({ c }) => /[A-Z0-9]/.test(c));
     for (let n = Math.min(chars.length, 34); n >= 15; n--) {

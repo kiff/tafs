@@ -180,7 +180,7 @@ test("the label and user-info scanners agree with the vector's regexes", () => {
   const short = camelOf(["pin", "pwd"]);
   const LABELLED = new RegExp(
     `(^|[^A-Za-z0-9_])(?:(?:[A-Za-z0-9]*_)*(?:${anyCase(words)}|[A-Za-z0-9]+(?:${camel})|[A-Za-z0-9]*[a-z][A-Z0-9]*(?:${short}))|(?:[A-Za-z0-9]*_)+${anyCase("pass")})` +
-      `\\s*[:=]\\s*("[^"\\n]{4,}"|'[^'\\n]{4,}'|[^\\s"',;<>]{4,})`,
+      `\\s*[:=]\\s*("[^"\\n]{4,}"[^\\s"',;<>]*|'[^'\\n]{4,}'[^\\s"',;<>]*|[^\\s"',;<>]{4,})`,
     "g",
   );
   const SCHEME_USER_INFO = /\b[a-z][a-z0-9+.-]*:\/\/([^\s/?#@"'<>:]*:[^\s"'<>]*)@/gi;

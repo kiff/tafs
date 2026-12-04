@@ -234,7 +234,11 @@
           closing[q] = j;
         }
         const j = closing[q];
-        return s[j] === q && j - i - 1 >= 4 ? j + 1 : -1;
+        if (!(s[j] === q && j - i - 1 >= 4)) return -1;
+        // Characters glued to the closing quote ("Xy7kq2Lm"48219375) are the value's too, to the next stop.
+        let k = j + 1;
+        while (k < s.length && !VALUE_STOP.test(s[k])) k++;
+        return k;
       }
       let j = i;
       while (j < s.length && !VALUE_STOP.test(s[j])) j++;
@@ -891,6 +895,8 @@
       spans.splice(lo, 0, { from, to, with: w });
     };
     for (const m of s.matchAll(PEM)) add(m.index, m.index + m[0].length, MASK);
+    // Labelled values, read once; an address after the label isn't the secret.
+    const labels = labelled(s).filter((l) => !addressValue(l.value));
     for (const m of s.matchAll(ADDRESS)) {
       let raw = m[0].replace(/[.,;:!?)\]}]+$/, "");
       const end = m.index + raw.length;
@@ -902,13 +908,18 @@
         cut = true;
       }
       const w = addressMasked(raw) ?? (cut ? raw : null);
-      if (w !== null) add(m.index, end, w);
+      if (w === null) continue;
+      // A labelled value that runs into this address (api_key: hunter2!https://…?token=…) goes whole, through the
+      // address's end: the address's own masking would leave the value before it showing.
+      const into = labels.find((l) => l.valueFrom < m.index && m.index < l.to);
+      if (into) add(into.valueFrom, Math.max(into.to, end), MASK);
+      else add(m.index, end, w);
     }
     // The password in any scheme's address (postgres://user:pass@, redis://:pass@): the user info goes.
     for (const [from, to] of userInfos(s)) add(from, to, MASK);
     for (const re of [KEY_PREFIX, JWT]) for (const m of s.matchAll(re)) add(m.index, m.index + m[0].length, MASK);
     // A labelled value, read on the folded text as the vector reads it; an address after the label isn't the secret.
-    for (const l of labelled(s)) if (!addressValue(l.value)) add(l.valueFrom, l.to, MASK);
+    for (const l of labels) add(l.valueFrom, l.to, MASK);
     for (const m of s.matchAll(AUTH)) {
       const from = m.index + m[0].length - m[1].length;
       if (tokenShaped(m[1])) add(from, from + m[1].length, MASK);
