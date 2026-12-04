@@ -2,7 +2,7 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { anotherConnectionsTool, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
+import { anotherConnectionsTool, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
@@ -34,7 +34,7 @@ import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChan
 import { dayIn, DOES, knobOf, type KnobSetting, recipeOf, settingWords } from "./knob.js";
 import { handedByOf, requestDetail } from "./request.js";
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
-import { type DeadHandoff, deadHandoffs, deliveredLine, deliveriesOf, type DeliveryContext, deliveryViews, sendDeliveryAgain, settleEveryTaf, settleRuns, sweepDeliveries as sweepRunDeliveries } from "./delivery.js";
+import { type DeadHandoff, deadHandoffs, deliveredLine, placeKey, deliveriesOf, type DeliveryContext, deliveryViews, sendDeliveryAgain, settleEveryTaf, settleRuns, sweepDeliveries as sweepRunDeliveries } from "./delivery.js";
 import { allowOffer } from "./allow.js";
 import { type CatalogApp, ConnectError, listApps, type Proof, qontoOffered, startApp, validLogin } from "./connect.js";
 import { sheetOf, takesKey } from "./sheet.js";
@@ -7040,6 +7040,13 @@ async function cardTools(event: HTTPEvent, taf: Taf, deps: Deps): Promise<string
   return [...new Set([...onCards, ...(taf.tools ?? [])])];
 }
 
+/**
+ * Coach's refusal for a tool whose name two of the account's connections share (rules.ts twinnedName): whose it is
+ * can't be told from the name, and the app's dial reads the connection's own list.
+ */
+const TWINNED = (what: string): string => `${what}, a name two of the account's connections share, so whose it is can't be told from the name: ` +
+  "ask the person to set it on the taf's dial in the tafs app, which reads the connection's own tools";
+
 async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf: Taf, deps: Deps, event?: HTTPEvent): Promise<{ version: number; words: string[] }> {
   const wakes = Array.isArray(body.wakes) ? body.wakes as Trigger[] : [];
   // A check is the dial's own, beside its wakes: one written inside a wake was dropped without a word, so the version
@@ -7068,11 +7075,30 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
     // Its read is the named connection's: a taf switched to a new connection of the same app has both connections'
     // tools, and the old one's read would go on reading the old connection. Coach names the connection when the app
     // has two; the dial from the app sends back the check it was given, so it isn't asked to.
-    if (check.grant) {
-      const own = anotherConnectionsTool(check.tool, check.grant, known ?? []);
-      if (own) throw new HTTPError(400, `check.tool names ${check.tool}, which isn't a tool of the connection ${check.grant} (its tools end ${grantSuffix(check.grant)}): ` +
-        (own.length ? `its tools among the taf's are ${own.join(", ")}. Name its read` : `the taf has none of its tools yet: add its read with tools {grant, tools}, then name it`));
-    } else if (!event) {
+    // A check sent back as the version has it was checked when it was set: it isn't judged again, so planque being
+    // away, or a plain name, never blocks a change to the times.
+    const stored = latest?.check ?? taf.check;
+    const changed = !stored || stored.tool !== check.tool || stored.grant !== check.grant;
+    if (check.grant && changed) {
+      // From the app, with the person's session, the connection's own tools are read from planque (grantTools): a
+      // name alone can't say whose a tool is when two connections share its four letters, or when planque kept a
+      // plain name (`drive_upload_file`).
+      if (event && deps.planqueBase) {
+        let theirs: string[];
+        try { theirs = await grantTools(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, check.grant, bearer(event)); } catch {
+          throw new HTTPError(503, "the connection the check reads on couldn't be read, so its read can't be checked; try again");
+        }
+        if (!theirs.includes(check.tool)) throw new HTTPError(400, `check.tool names ${check.tool}, which isn't a tool of the connection ${check.grant}: ` +
+          (theirs.length ? `its tools are ${theirs.join(", ")}. Name its read` : "it has no tools yet. Add its read first"));
+      } else {
+        const own = anotherConnectionsTool(check.tool, check.grant, known ?? []);
+        if (own) throw new HTTPError(400, `check.tool names ${check.tool}, which isn't a tool of the connection ${check.grant} (its tools end ${grantSuffix(check.grant)}): ` +
+          (own.length ? `its tools among the taf's are ${own.join(", ")}. Name its read` : `the taf has none of its tools yet: add its read with tools {grant, tools}, then name it`));
+        // Coach's call has no session planque takes, so a name shared by two connections is refused, never guessed.
+        // A plain name whose numbered twin the taf doesn't hold is accepted as the named connection's: see twinnedName.
+        if (!event && twinnedName(check.tool, check.grant, known ?? [])) throw new HTTPError(400, TWINNED(`check.tool names ${check.tool}`));
+      }
+    } else if (!check.grant && !event) {
       const two = connectionsOfJob(check.tool, known ?? []);
       if (two.size > 1) {
         const each = [...two].map(([four, tools]) => `the connection whose tools end _${four} (${tools.join(", ")})`).join("; ");
@@ -7095,12 +7121,17 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
     const all = Array.isArray(body.results) ? body.results : [];
     const vendor = await vendorPlaces(all.filter((p) => typeof p !== "string"), me, taf, deps, event);
     // Coach's place writes with its own connection's tool, as a check reads with its own (above). The dial from the
-    // app sends back the places it was given.
+    // app sends back the places it was given. Coach sends the whole list to change any place, so one the version
+    // already has, on the same connection and tool, isn't judged again, as a check sent back isn't: a place set from
+    // the app on a numbered tool would otherwise stop Coach changing the taf's places at all. Whose a tool is hangs on
+    // its connection and name only, so a place whose arguments changed is the same place here.
+    const had = new Set((latest?.results ?? taf.actionResults ?? []).filter((p): p is VendorPlace => typeof p !== "string").map(placeKey));
     for (const p of event ? [] : vendor) {
-      if (p.place !== "action") continue;
+      if (p.place !== "action" || had.has(placeKey(p))) continue;
       const own = anotherConnectionsTool(p.action, p.grant, taf.tools ?? []);
       if (own) throw new HTTPError(400, `${p.name} names ${p.action}, which isn't a tool of the connection ${p.grant} (its tools end ${grantSuffix(p.grant)}): ` +
         (own.length ? `its tools among the taf's are ${own.join(", ")}. Name its write` : `the taf has none of its tools yet: add the write with tools {grant, tools}, then name it`));
+      if (twinnedName(p.action, p.grant, taf.tools ?? [])) throw new HTTPError(400, TWINNED(`${p.name} names ${p.action}`));
     }
     results = [...resultPlaces(all.filter((p) => typeof p === "string")), ...vendor];
   }
