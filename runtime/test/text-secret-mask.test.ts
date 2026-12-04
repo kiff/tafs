@@ -58,7 +58,18 @@ const AUTH = /\b(?:bearer|basic|token)[\p{Zs}\t]+([A-Za-z0-9._~+/-]{8,}=*)/giu;
 const SCHEME_USER_INFO = /\b[a-z][a-z0-9+.-]*:\/\/([^\s/?#@"'<>:]*:[^\s"'<>]*)@/gi;
 const LABEL_WORDS =
   "password|passwd|pwd|passcode|pin|secret[_ -]?access[_ -]?key|secret|client[_ -]?secret|secret[_ -]?key|private[_ -]?key|api[_ -]?key|access[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth[_ -]?token|token|cookie|session[_ -]?id";
-const LABELLED = new RegExp(`(^|[^a-z0-9_])(?:(?:[a-z0-9]+_)*(?:${LABEL_WORDS})|(?:[a-z0-9]+_)+pass)\\s*[:=]\\s*("[^"\\n]{4,}"|'[^'\\n]{4,}'|[^\\s"',;<>]{4,})`, "gi");
+// The name is a word alone, or ends an env-style name (its parts letters and digits, any empty, each followed by _), or
+// ends a camelCase name (the word's first letter upper case after a start with a lower case letter in it). JS has no
+// inline flags, so the word is matched case-insensitively letter by letter, and the camelCase start case-sensitively.
+const anyCase = (w: string) => w.replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}]`);
+const WORDS = LABEL_WORDS.split("|");
+const CAMEL_WORDS = WORDS.map((w) => w[0].toUpperCase() + anyCase(w.slice(1))).join("|");
+const NAME_PART = "[A-Za-z0-9]*_";
+const LABELLED = new RegExp(
+  `(^|[^A-Za-z0-9_])(?:(?:${NAME_PART})*(?:${anyCase(LABEL_WORDS)}|[A-Za-z0-9]*[a-z][A-Z0-9]*(?:${CAMEL_WORDS}))|(?:${NAME_PART})+${anyCase("pass")})` +
+    `\\s*[:=]\\s*("[^"\\n]{4,}"|'[^'\\n]{4,}'|[^\\s"',;<>]{4,})`,
+  "g",
+);
 const IBAN = /\b[A-Z]{2}[0-9]{2}(?:[ .-]?[A-Z0-9]){11,30}\b/gi;
 const RUN = /[A-Za-z0-9_-]{32,}/g;
 const URL_IN_TEXT = /\bhttps?:\/\/[^\s"'<>]+/gi;
