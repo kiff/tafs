@@ -2957,6 +2957,7 @@
     <string name="voice_mode_ended">A hangmód véget ért.</string>
     <string name="voice_mode_kept_for_screen">Ezt a képernyőre teszem neked.</string>
     <string name="voice_mode_listening">Hallgatás</string>
+    <string name="voice_mode_needs_your_phone">Ehhez a telefonod kell.</string>
     <string name="voice_mode_not_sent">Nincs elküldve.</string>
     <string name="voice_mode_read_back">Elküldöd neki: %1$s? %2$s</string>
     <string name="voice_mode_send_failed">Nem sikerült elküldeni. Az üzenetmezőben van.</string>

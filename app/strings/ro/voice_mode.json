@@ -2,6 +2,7 @@
   "voice_mode.ended": "Modul vocal s-a încheiat.",
   "voice_mode.kept_for_screen": "Păstrez asta pentru ecranul dvs.",
   "voice_mode.listening": "Se ascultă",
+  "voice_mode.needs_your_phone": "Pentru asta aveți nevoie de telefon.",
   "voice_mode.not_sent": "Netrimis.",
   "voice_mode.read_back": "Trimiteți către {taf}: {words}?",
   "voice_mode.send_failed": "Nu s-a putut trimite. E în caseta de mesaj.",

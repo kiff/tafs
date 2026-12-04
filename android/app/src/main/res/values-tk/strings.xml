@@ -2957,6 +2957,7 @@
     <string name="voice_mode_ended">Ses tertibi tamamlandy.</string>
     <string name="voice_mode_kept_for_screen">Muny ekranyňyz üçin saklaýaryn.</string>
     <string name="voice_mode_listening">Diňlenýär</string>
+    <string name="voice_mode_needs_your_phone">Munuň üçin telefonyňyz gerek.</string>
     <string name="voice_mode_not_sent">Iberilmedi.</string>
     <string name="voice_mode_read_back">%1$s atly tafa iberilsinmi? %2$s</string>
     <string name="voice_mode_send_failed">Iberip bolmady. Ol habar gutusynda.</string>

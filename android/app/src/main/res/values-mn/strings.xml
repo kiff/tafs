@@ -2957,6 +2957,7 @@
     <string name="voice_mode_ended">Дуут горим дууслаа.</string>
     <string name="voice_mode_kept_for_screen">Үүнийг дэлгэцэнд тань хадгалж үлдээе.</string>
     <string name="voice_mode_listening">Сонсож байна</string>
+    <string name="voice_mode_needs_your_phone">Үүнд утас тань хэрэгтэй.</string>
     <string name="voice_mode_not_sent">Илгээгдээгүй.</string>
     <string name="voice_mode_read_back">%1$s руу илгээх үү? %2$s</string>
     <string name="voice_mode_send_failed">Илгээж чадсангүй. Мессежийн талбарт байна.</string>

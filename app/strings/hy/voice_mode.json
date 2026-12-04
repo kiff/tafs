@@ -2,6 +2,7 @@
   "voice_mode.ended": "Ձայնային ռեժիմն ավարտվեց։",
   "voice_mode.kept_for_screen": "Սա կպահեմ էկրանի համար։",
   "voice_mode.listening": "Լսում է",
+  "voice_mode.needs_your_phone": "Սրա համար հեռախոսն է պետք։",
   "voice_mode.not_sent": "Չի ուղարկվել։",
   "voice_mode.read_back": "Ուղարկե՞լ {taf}-ին՝ {words}",
   "voice_mode.send_failed": "Չհաջողվեց ուղարկել։ Այն հաղորդագրության դաշտում է։",

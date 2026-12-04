@@ -2957,6 +2957,7 @@
     <string name="voice_mode_ended">وائس موڈ ختم ہو گیا۔</string>
     <string name="voice_mode_kept_for_screen">اسے آپ کی اسکرین کے لیے رکھ رہا ہوں۔</string>
     <string name="voice_mode_listening">سن رہا ہے</string>
+    <string name="voice_mode_needs_your_phone">اس کے لیے آپ کا فون چاہیے۔</string>
     <string name="voice_mode_not_sent">نہیں بھیجا گیا۔</string>
     <string name="voice_mode_read_back">%1$s کو بھیجیں؟ %2$s</string>
     <string name="voice_mode_send_failed">بھیجا نہیں جا سکا۔ یہ پیغام کے خانے میں ہے۔</string>

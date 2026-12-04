@@ -2,6 +2,7 @@
   "voice_mode.ended": "Sprachmodus beendet.",
   "voice_mode.kept_for_screen": "Das hebe ich dir für den Bildschirm auf.",
   "voice_mode.listening": "Hört zu",
+  "voice_mode.needs_your_phone": "Dafür brauchst du dein Handy.",
   "voice_mode.not_sent": "Nicht gesendet.",
   "voice_mode.read_back": "An {taf} senden: {words}?",
   "voice_mode.send_failed": "Senden fehlgeschlagen. Es steht im Nachrichtenfeld.",

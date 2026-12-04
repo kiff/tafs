@@ -2,6 +2,7 @@
   "voice_mode.ended": "ভয়েস মোড শেষ হয়েছে।",
   "voice_mode.kept_for_screen": "এটা আপনার স্ক্রিনের জন্য রেখে দিচ্ছি।",
   "voice_mode.listening": "শোনা হচ্ছে",
+  "voice_mode.needs_your_phone": "এর জন্য আপনার ফোন লাগবে।",
   "voice_mode.not_sent": "পাঠানো হয়নি।",
   "voice_mode.read_back": "{taf}-কে পাঠাব? {words}",
   "voice_mode.send_failed": "পাঠানো যায়নি। এটি বার্তার বাক্সে আছে।",

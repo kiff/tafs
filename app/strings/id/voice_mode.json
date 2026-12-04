@@ -2,6 +2,7 @@
   "voice_mode.ended": "Mode suara selesai.",
   "voice_mode.kept_for_screen": "Itu saya simpan untuk layar Anda.",
   "voice_mode.listening": "Mendengarkan",
+  "voice_mode.needs_your_phone": "Ini perlu ponsel Anda.",
   "voice_mode.not_sent": "Tidak terkirim.",
   "voice_mode.read_back": "Kirim ke {taf}: {words}?",
   "voice_mode.send_failed": "Tidak dapat mengirim. Pesannya ada di kotak pesan.",

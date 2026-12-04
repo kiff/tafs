@@ -2,6 +2,7 @@
   "voice_mode.ended": "भ्वाइस मोड सकियो।",
   "voice_mode.kept_for_screen": "यो तपाईंको स्क्रिनका लागि राखिदिन्छु।",
   "voice_mode.listening": "सुन्दैछ",
+  "voice_mode.needs_your_phone": "यसका लागि तपाईंको फोन चाहिन्छ।",
   "voice_mode.not_sent": "पठाइएन।",
   "voice_mode.read_back": "{taf} लाई पठाउने? {words}",
   "voice_mode.send_failed": "पठाउन सकिएन। यो सन्देश बाकसमा छ।",

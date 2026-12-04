@@ -3033,6 +3033,7 @@
     <string name="voice_mode_ended">מצב קולי הסתיים.</string>
     <string name="voice_mode_kept_for_screen">אשמור את זה בשבילך למסך.</string>
     <string name="voice_mode_listening">מאזין</string>
+    <string name="voice_mode_needs_your_phone">בשביל זה צריך את הטלפון.</string>
     <string name="voice_mode_not_sent">לא נשלח.</string>
     <string name="voice_mode_read_back">לשלוח ל-%1$s: %2$s?</string>
     <string name="voice_mode_send_failed">השליחה נכשלה. זה בתיבת ההודעה.</string>

@@ -2,6 +2,7 @@
   "voice_mode.ended": "Modo de voz terminado.",
   "voice_mode.kept_for_screen": "Guardo isto para o ecrã.",
   "voice_mode.listening": "A ouvir",
+  "voice_mode.needs_your_phone": "Para isto, precisa do telemóvel.",
   "voice_mode.not_sent": "Não enviado.",
   "voice_mode.read_back": "Enviar a {taf}: {words}?",
   "voice_mode.send_failed": "Não foi possível enviar. Está na caixa de mensagem.",

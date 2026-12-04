@@ -2,6 +2,7 @@
   "voice_mode.ended": "Hlasový režim ukončen.",
   "voice_mode.kept_for_screen": "Nechám vám to na obrazovku.",
   "voice_mode.listening": "Poslouchám",
+  "voice_mode.needs_your_phone": "K tomu potřebujete telefon.",
   "voice_mode.not_sent": "Neodesláno.",
   "voice_mode.read_back": "Poslat {taf}: {words}?",
   "voice_mode.send_failed": "Odeslání se nepovedlo. Je to v poli zprávy.",

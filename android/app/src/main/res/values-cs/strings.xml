@@ -3109,6 +3109,7 @@
     <string name="voice_mode_ended">Hlasový režim ukončen.</string>
     <string name="voice_mode_kept_for_screen">Nechám vám to na obrazovku.</string>
     <string name="voice_mode_listening">Poslouchám</string>
+    <string name="voice_mode_needs_your_phone">K tomu potřebujete telefon.</string>
     <string name="voice_mode_not_sent">Neodesláno.</string>
     <string name="voice_mode_read_back">Poslat %1$s: %2$s?</string>
     <string name="voice_mode_send_failed">Odeslání se nepovedlo. Je to v poli zprávy.</string>

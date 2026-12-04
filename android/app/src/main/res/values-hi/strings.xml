@@ -2957,6 +2957,7 @@
     <string name="voice_mode_ended">वॉइस मोड खत्म हुआ।</string>
     <string name="voice_mode_kept_for_screen">इसे आपकी स्क्रीन के लिए रख रहा हूँ।</string>
     <string name="voice_mode_listening">सुन रहा है</string>
+    <string name="voice_mode_needs_your_phone">इसके लिए आपका फ़ोन चाहिए।</string>
     <string name="voice_mode_not_sent">नहीं भेजा गया।</string>
     <string name="voice_mode_read_back">%1$s को भेजें? %2$s</string>
     <string name="voice_mode_send_failed">भेजा नहीं जा सका। यह संदेश बॉक्स में है।</string>

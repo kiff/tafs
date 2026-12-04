@@ -2957,6 +2957,7 @@
     <string name="voice_mode_ended">Гласовниот режим заврши.</string>
     <string name="voice_mode_kept_for_screen">Ова ќе ти го чувам за екранот.</string>
     <string name="voice_mode_listening">Слушам</string>
+    <string name="voice_mode_needs_your_phone">За ова ти треба телефонот.</string>
     <string name="voice_mode_not_sent">Не е испратено.</string>
     <string name="voice_mode_read_back">Да испратам на %1$s: %2$s?</string>
     <string name="voice_mode_send_failed">Не можеше да се испрати. Во полето за порака е.</string>

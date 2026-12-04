@@ -2957,6 +2957,7 @@
     <string name="voice_mode_ended">Ձայնային ռեժիմն ավարտվեց։</string>
     <string name="voice_mode_kept_for_screen">Սա կպահեմ էկրանի համար։</string>
     <string name="voice_mode_listening">Լսում է</string>
+    <string name="voice_mode_needs_your_phone">Սրա համար հեռախոսն է պետք։</string>
     <string name="voice_mode_not_sent">Չի ուղարկվել։</string>
     <string name="voice_mode_read_back">Ուղարկե՞լ %1$s-ին՝ %2$s</string>
     <string name="voice_mode_send_failed">Չհաջողվեց ուղարկել։ Այն հաղորդագրության դաշտում է։</string>

@@ -3033,6 +3033,7 @@
     <string name="voice_mode_ended">Balss režīms beidzies.</string>
     <string name="voice_mode_kept_for_screen">Saglabāšu to tavam ekrānam.</string>
     <string name="voice_mode_listening">Klausās</string>
+    <string name="voice_mode_needs_your_phone">Tam vajadzīgs tālrunis.</string>
     <string name="voice_mode_not_sent">Nav nosūtīts.</string>
     <string name="voice_mode_read_back">Sūtīt uz %1$s: %2$s?</string>
     <string name="voice_mode_send_failed">Neizdevās nosūtīt. Tas ir ziņas laukā.</string>

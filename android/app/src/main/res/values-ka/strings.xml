@@ -2957,6 +2957,7 @@
     <string name="voice_mode_ended">ხმოვანი რეჟიმი დასრულდა.</string>
     <string name="voice_mode_kept_for_screen">ამას ეკრანისთვის შევინახავ.</string>
     <string name="voice_mode_listening">მოსმენა</string>
+    <string name="voice_mode_needs_your_phone">ამისთვის ტელეფონი გჭირდებათ.</string>
     <string name="voice_mode_not_sent">არ გაიგზავნა.</string>
     <string name="voice_mode_read_back">გავუგზავნო %1$s-ს: %2$s?</string>
     <string name="voice_mode_send_failed">ვერ გაიგზავნა. ის შეტყობინების ველშია.</string>

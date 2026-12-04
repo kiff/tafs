@@ -2881,6 +2881,7 @@
     <string name="voice_mode_ended">របៀបសំឡេងបានបញ្ចប់។</string>
     <string name="voice_mode_kept_for_screen">ខ្ញុំនឹងទុកវាសម្រាប់អេក្រង់របស់អ្នក។</string>
     <string name="voice_mode_listening">កំពុងស្តាប់</string>
+    <string name="voice_mode_needs_your_phone">ការនេះត្រូវការទូរសព្ទរបស់អ្នក។</string>
     <string name="voice_mode_not_sent">មិនបានផ្ញើទេ។</string>
     <string name="voice_mode_read_back">ផ្ញើទៅ %1$s៖ %2$s?</string>
     <string name="voice_mode_send_failed">មិនអាចផ្ញើបានទេ។ វានៅក្នុងប្រអប់សារ។</string>

@@ -2,6 +2,7 @@
   "voice_mode.ended": "انتهى وضع الصوت.",
   "voice_mode.kept_for_screen": "سأحتفظ بهذا لتراه على الشاشة.",
   "voice_mode.listening": "جارٍ الاستماع",
+  "voice_mode.needs_your_phone": "يحتاج هذا إلى هاتفك.",
   "voice_mode.not_sent": "لم يُرسل.",
   "voice_mode.read_back": "هل أرسل إلى {taf}: {words}؟",
   "voice_mode.send_failed": "تعذّر الإرسال. النص في مربع الرسالة.",

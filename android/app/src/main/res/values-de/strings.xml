@@ -2957,6 +2957,7 @@
     <string name="voice_mode_ended">Sprachmodus beendet.</string>
     <string name="voice_mode_kept_for_screen">Das hebe ich dir für den Bildschirm auf.</string>
     <string name="voice_mode_listening">Hört zu</string>
+    <string name="voice_mode_needs_your_phone">Dafür brauchst du dein Handy.</string>
     <string name="voice_mode_not_sent">Nicht gesendet.</string>
     <string name="voice_mode_read_back">An %1$s senden: %2$s?</string>
     <string name="voice_mode_send_failed">Senden fehlgeschlagen. Es steht im Nachrichtenfeld.</string>

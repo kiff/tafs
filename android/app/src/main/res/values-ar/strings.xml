@@ -3261,6 +3261,7 @@
     <string name="voice_mode_ended">انتهى وضع الصوت.</string>
     <string name="voice_mode_kept_for_screen">سأحتفظ بهذا لتراه على الشاشة.</string>
     <string name="voice_mode_listening">جارٍ الاستماع</string>
+    <string name="voice_mode_needs_your_phone">يحتاج هذا إلى هاتفك.</string>
     <string name="voice_mode_not_sent">لم يُرسل.</string>
     <string name="voice_mode_read_back">هل أرسل إلى %1$s: %2$s؟</string>
     <string name="voice_mode_send_failed">تعذّر الإرسال. النص في مربع الرسالة.</string>

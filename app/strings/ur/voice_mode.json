@@ -2,6 +2,7 @@
   "voice_mode.ended": "وائس موڈ ختم ہو گیا۔",
   "voice_mode.kept_for_screen": "اسے آپ کی اسکرین کے لیے رکھ رہا ہوں۔",
   "voice_mode.listening": "سن رہا ہے",
+  "voice_mode.needs_your_phone": "اس کے لیے آپ کا فون چاہیے۔",
   "voice_mode.not_sent": "نہیں بھیجا گیا۔",
   "voice_mode.read_back": "{taf} کو بھیجیں؟ {words}",
   "voice_mode.send_failed": "بھیجا نہیں جا سکا۔ یہ پیغام کے خانے میں ہے۔",

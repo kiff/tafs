@@ -2957,6 +2957,7 @@
     <string name="voice_mode_ended">Spraakmodus beëindigd.</string>
     <string name="voice_mode_kept_for_screen">Dat bewaar ik voor je scherm.</string>
     <string name="voice_mode_listening">Luistert</string>
+    <string name="voice_mode_needs_your_phone">Hiervoor heb je je telefoon nodig.</string>
     <string name="voice_mode_not_sent">Niet verstuurd.</string>
     <string name="voice_mode_read_back">Naar %1$s sturen: %2$s?</string>
     <string name="voice_mode_send_failed">Versturen lukte niet. Het staat in het berichtvak.</string>

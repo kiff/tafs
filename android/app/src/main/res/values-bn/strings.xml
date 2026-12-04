@@ -2957,6 +2957,7 @@
     <string name="voice_mode_ended">ভয়েস মোড শেষ হয়েছে।</string>
     <string name="voice_mode_kept_for_screen">এটা আপনার স্ক্রিনের জন্য রেখে দিচ্ছি।</string>
     <string name="voice_mode_listening">শোনা হচ্ছে</string>
+    <string name="voice_mode_needs_your_phone">এর জন্য আপনার ফোন লাগবে।</string>
     <string name="voice_mode_not_sent">পাঠানো হয়নি।</string>
     <string name="voice_mode_read_back">%1$s-কে পাঠাব? %2$s</string>
     <string name="voice_mode_send_failed">পাঠানো যায়নি। এটি বার্তার বাক্সে আছে।</string>

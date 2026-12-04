@@ -2,6 +2,7 @@
   "voice_mode.ended": "Balss režīms beidzies.",
   "voice_mode.kept_for_screen": "Saglabāšu to tavam ekrānam.",
   "voice_mode.listening": "Klausās",
+  "voice_mode.needs_your_phone": "Tam vajadzīgs tālrunis.",
   "voice_mode.not_sent": "Nav nosūtīts.",
   "voice_mode.read_back": "Sūtīt uz {taf}: {words}?",
   "voice_mode.send_failed": "Neizdevās nosūtīt. Tas ir ziņas laukā.",

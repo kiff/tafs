@@ -2,6 +2,7 @@
   "voice_mode.ended": "Spraakmodus beëindigd.",
   "voice_mode.kept_for_screen": "Dat bewaar ik voor je scherm.",
   "voice_mode.listening": "Luistert",
+  "voice_mode.needs_your_phone": "Hiervoor heb je je telefoon nodig.",
   "voice_mode.not_sent": "Niet verstuurd.",
   "voice_mode.read_back": "Naar {taf} sturen: {words}?",
   "voice_mode.send_failed": "Versturen lukte niet. Het staat in het berichtvak.",

@@ -3033,6 +3033,7 @@
     <string name="voice_mode_ended">Modul vocal s-a încheiat.</string>
     <string name="voice_mode_kept_for_screen">Păstrez asta pentru ecranul dvs.</string>
     <string name="voice_mode_listening">Se ascultă</string>
+    <string name="voice_mode_needs_your_phone">Pentru asta aveți nevoie de telefon.</string>
     <string name="voice_mode_not_sent">Netrimis.</string>
     <string name="voice_mode_read_back">Trimiteți către %1$s: %2$s?</string>
     <string name="voice_mode_send_failed">Nu s-a putut trimite. E în caseta de mesaj.</string>

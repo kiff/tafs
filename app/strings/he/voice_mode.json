@@ -2,6 +2,7 @@
   "voice_mode.ended": "מצב קולי הסתיים.",
   "voice_mode.kept_for_screen": "אשמור את זה בשבילך למסך.",
   "voice_mode.listening": "מאזין",
+  "voice_mode.needs_your_phone": "בשביל זה צריך את הטלפון.",
   "voice_mode.not_sent": "לא נשלח.",
   "voice_mode.read_back": "לשלוח ל-{taf}: {words}?",
   "voice_mode.send_failed": "השליחה נכשלה. זה בתיבת ההודעה.",

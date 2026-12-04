@@ -2,6 +2,7 @@
   "voice_mode.ended": "Tryb głosowy zakończony.",
   "voice_mode.kept_for_screen": "Zachowam to na ekran.",
   "voice_mode.listening": "Słucha",
+  "voice_mode.needs_your_phone": "Do tego potrzebny jest telefon.",
   "voice_mode.not_sent": "Nie wysłano.",
   "voice_mode.read_back": "Wysłać do {taf}: {words}?",
   "voice_mode.send_failed": "Nie udało się wysłać. Tekst jest w polu wiadomości.",

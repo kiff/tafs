@@ -2,6 +2,7 @@
   "voice_mode.ended": "Đã kết thúc chế độ giọng nói.",
   "voice_mode.kept_for_screen": "Tôi sẽ giữ lại để bạn xem trên màn hình.",
   "voice_mode.listening": "Đang nghe",
+  "voice_mode.needs_your_phone": "Việc này cần điện thoại của bạn.",
   "voice_mode.not_sent": "Chưa gửi.",
   "voice_mode.read_back": "Gửi cho {taf}: {words}?",
   "voice_mode.send_failed": "Không gửi được. Nội dung vẫn ở trong hộp tin nhắn.",

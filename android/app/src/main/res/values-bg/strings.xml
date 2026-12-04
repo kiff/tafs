@@ -2957,6 +2957,7 @@
     <string name="voice_mode_ended">Гласовият режим приключи.</string>
     <string name="voice_mode_kept_for_screen">Ще го запазя за екрана ви.</string>
     <string name="voice_mode_listening">Слуша</string>
+    <string name="voice_mode_needs_your_phone">За това ви трябва телефонът.</string>
     <string name="voice_mode_not_sent">Не е изпратено.</string>
     <string name="voice_mode_read_back">Да изпратя ли до %1$s: %2$s?</string>
     <string name="voice_mode_send_failed">Не можа да се изпрати. В полето за съобщение е.</string>

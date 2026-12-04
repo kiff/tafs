@@ -2881,6 +2881,7 @@
     <string name="voice_mode_ended">Đã kết thúc chế độ giọng nói.</string>
     <string name="voice_mode_kept_for_screen">Tôi sẽ giữ lại để bạn xem trên màn hình.</string>
     <string name="voice_mode_listening">Đang nghe</string>
+    <string name="voice_mode_needs_your_phone">Việc này cần điện thoại của bạn.</string>
     <string name="voice_mode_not_sent">Chưa gửi.</string>
     <string name="voice_mode_read_back">Gửi cho %1$s: %2$s?</string>
     <string name="voice_mode_send_failed">Không gửi được. Nội dung vẫn ở trong hộp tin nhắn.</string>

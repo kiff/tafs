@@ -2957,6 +2957,7 @@
     <string name="voice_mode_ended">Modo de voz terminado.</string>
     <string name="voice_mode_kept_for_screen">Vou guardar isso para a sua tela.</string>
     <string name="voice_mode_listening">Ouvindo</string>
+    <string name="voice_mode_needs_your_phone">Para isso, você precisa do celular.</string>
     <string name="voice_mode_not_sent">Não enviado.</string>
     <string name="voice_mode_read_back">Enviar para %1$s: %2$s?</string>
     <string name="voice_mode_send_failed">Não foi possível enviar. Está na caixa de mensagem.</string>

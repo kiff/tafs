@@ -2957,6 +2957,7 @@
     <string name="voice_mode_ended">Modaliteti zanor përfundoi.</string>
     <string name="voice_mode_kept_for_screen">Do ta mbaj këtë për ekranin tuaj.</string>
     <string name="voice_mode_listening">Po dëgjon</string>
+    <string name="voice_mode_needs_your_phone">Për këtë ju duhet telefoni.</string>
     <string name="voice_mode_not_sent">Nuk u dërgua.</string>
     <string name="voice_mode_read_back">T\'i dërgohet %1$s: %2$s?</string>
     <string name="voice_mode_send_failed">Dërgimi dështoi. Është në kutinë e mesazhit.</string>

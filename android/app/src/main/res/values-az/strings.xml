@@ -2957,6 +2957,7 @@
     <string name="voice_mode_ended">Səs rejimi bitdi.</string>
     <string name="voice_mode_kept_for_screen">Bunu ekranınız üçün saxlayıram.</string>
     <string name="voice_mode_listening">Dinlənilir</string>
+    <string name="voice_mode_needs_your_phone">Bunun üçün telefonunuz lazımdır.</string>
     <string name="voice_mode_not_sent">Göndərilmədi.</string>
     <string name="voice_mode_read_back">%1$s adlı tafa göndərilsin? %2$s</string>
     <string name="voice_mode_send_failed">Göndərmək alınmadı. Mesaj qutusundadır.</string>

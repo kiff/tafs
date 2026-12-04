@@ -3033,6 +3033,7 @@
     <string name="voice_mode_ended">Glasovni režim je završen.</string>
     <string name="voice_mode_kept_for_screen">To ću vam ostaviti za ekran.</string>
     <string name="voice_mode_listening">Slušanje</string>
+    <string name="voice_mode_needs_your_phone">Za to vam treba telefon.</string>
     <string name="voice_mode_not_sent">Nije poslato.</string>
     <string name="voice_mode_read_back">Poslati tafu %1$s: %2$s?</string>
     <string name="voice_mode_send_failed">Slanje nije uspelo. Nalazi se u okviru za poruku.</string>

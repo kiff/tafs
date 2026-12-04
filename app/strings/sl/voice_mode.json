@@ -2,6 +2,7 @@
   "voice_mode.ended": "Glasovni način je končan.",
   "voice_mode.kept_for_screen": "To vam pustim za zaslon.",
   "voice_mode.listening": "Poslušam",
+  "voice_mode.needs_your_phone": "Za to potrebujete telefon.",
   "voice_mode.not_sent": "Ni poslano.",
   "voice_mode.read_back": "Pošljem {taf}: {words}?",
   "voice_mode.send_failed": "Pošiljanje ni uspelo. Je v polju za sporočilo.",

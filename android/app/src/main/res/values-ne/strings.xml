@@ -2957,6 +2957,7 @@
     <string name="voice_mode_ended">भ्वाइस मोड सकियो।</string>
     <string name="voice_mode_kept_for_screen">यो तपाईंको स्क्रिनका लागि राखिदिन्छु।</string>
     <string name="voice_mode_listening">सुन्दैछ</string>
+    <string name="voice_mode_needs_your_phone">यसका लागि तपाईंको फोन चाहिन्छ।</string>
     <string name="voice_mode_not_sent">पठाइएन।</string>
     <string name="voice_mode_read_back">%1$s लाई पठाउने? %2$s</string>
     <string name="voice_mode_send_failed">पठाउन सकिएन। यो सन्देश बाकसमा छ।</string>

@@ -2,6 +2,7 @@
   "voice_mode.ended": "Гласовият режим приключи.",
   "voice_mode.kept_for_screen": "Ще го запазя за екрана ви.",
   "voice_mode.listening": "Слуша",
+  "voice_mode.needs_your_phone": "За това ви трябва телефонът.",
   "voice_mode.not_sent": "Не е изпратено.",
   "voice_mode.read_back": "Да изпратя ли до {taf}: {words}?",
   "voice_mode.send_failed": "Не можа да се изпрати. В полето за съобщение е.",

@@ -2,6 +2,7 @@
   "voice_mode.ended": "Glasovni režim je završen.",
   "voice_mode.kept_for_screen": "To ću vam ostaviti za ekran.",
   "voice_mode.listening": "Slušanje",
+  "voice_mode.needs_your_phone": "Za to vam treba telefon.",
   "voice_mode.not_sent": "Nije poslato.",
   "voice_mode.read_back": "Poslati tafu {taf}: {words}?",
   "voice_mode.send_failed": "Slanje nije uspelo. Nalazi se u okviru za poruku.",

@@ -2957,6 +2957,7 @@
     <string name="voice_mode_ended">Häälrežiim lõpetatud.</string>
     <string name="voice_mode_kept_for_screen">Jätan selle sulle ekraanile.</string>
     <string name="voice_mode_listening">Kuulan</string>
+    <string name="voice_mode_needs_your_phone">Selleks on vaja telefoni.</string>
     <string name="voice_mode_not_sent">Ei saadetud.</string>
     <string name="voice_mode_read_back">Kas saata tafile %1$s: %2$s?</string>
     <string name="voice_mode_send_failed">Saata ei õnnestunud. See on sõnumikastis.</string>
