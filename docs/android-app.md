@@ -1421,6 +1421,20 @@ taf needs you and every taf halted, with sound, always; a taf answered someone, 
 tafs whose results include our phones (`Taf.results` has `app`; "N tafs ›" lists them); a reply
 wasn't sent, silent. Whatever the kind, a locked phone or watch shows only **A taf needs you** until it's unlocked; the examples here are what it shows unlocked.
 
+**A credits warning's button** (tafs#2793): the warning at 80% and 100% of a period's credits opens Plan & usage as before,
+and, when tafs cloud sends `action_open` (`packs` on Solo, `limit` on Company) with `action_label` in the person's language, it
+gets that one button: **Add a pack** opens Plan & usage with its packs brought into view, **Raise the limit** opens it at the
+top, where Raise the limit is. Nothing is bought or raised from the notification; buying and raising ask as they always do. No
+label, a place the app doesn't know, or an alert that doesn't open Plan & usage: no button (`Alert.Action`,
+`AlertPayload.usageAt`; `CreditsActionExportTest`).
+
+**Plan & usage's export** (tafs#2793): under Credits, tafs cloud's `export` from `GET /v1/usage/credits` draws its heading and a
+row per period (this one, the one before), in its words. tafs cloud sends it only to whoever manages billing, so no one else sees
+a row it would refuse. A tap asks `GET /v1/usage/credits.csv?period=…` with the person's session and offers the file through the
+share sheet (FileProvider, the app's cache, replaced each time). The file keeps tafs cloud's name only when it reads as
+`tafs-credits-<day>.csv`, never as a path; a body that isn't `text/csv` is never shared, and a refusal is said under the rows in
+tafs cloud's words (`AppModel.exportCredits`; `CreditsActionExportTest`, `CreditsExportRowsTest`). iPhone and iPad follow.
+
 **Turning alerts on** (`AppModel.turnOnAlerts`) asks for the phone's notification permission, then points the account's KIFF
 alert target at tafs cloud: a setup call signed with this phone's device key, never the approval key, so there's no
 fingerprint (Android 1.27.2; before, one signed a message nothing sent or checked). As on iPhone and iPad.

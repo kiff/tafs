@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -86,11 +87,15 @@ fun UsageSheet(
   actions: AccountActions,
   planAndReady: bot.tafs.app.app.PlanAndReady = bot.tafs.app.app.PlanAndReady(),
   startOnPlans: Boolean = false,
+  /** Where a credits warning's button opened it: `packs` brings the packs into view; `limit`'s Raise the limit is at the top. */
+  at: String? = null,
   onClose: () -> Unit,
 ) {
   // Read on this screen: an earlier read isn't shown as now.
   var read by remember { mutableStateOf(false) }
   LaunchedEffect(Unit) { actions.refreshUsage(); read = true }
+  val packsInView = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+  LaunchedEffect(read, at) { if (read && at == "packs") runCatching { packsInView.bringIntoView() } }
   // KIFF's offering (app 1.2), for whoever manages billing: the plan list is theirs on every app, and anyone else reads Plan &
   // usage's own lines (who bills, Ask an admin) and never a card. A KIFF without it, or with no plan listed, keeps the plan rows.
   val kiffPlans = planAndReady.offering?.takeIf { state.mode == Mode.kiff && it.plans.isNotEmpty() }
@@ -120,7 +125,11 @@ fun UsageSheet(
     // Only whoever manages billing buys here: KIFF credits a Google purchase only for them (anyone else's would be charged by
     // Google and refused by KIFF), so the app doesn't rest on the balance's offer alone. Where KIFF lists plans, Solo is bought
     // from the cards and never from the old Start Solo button.
-    if (usage != null && state.offersPurchases && state.managesBilling) BuyPanel(usage, state, actions, soloInCards = row || kiffPlans != null)
+    if (usage != null && state.offersPurchases && state.managesBilling) {
+      Column(Modifier.bringIntoViewRequester(packsInView).testTag(USAGE_PACKS)) {
+        BuyPanel(usage, state, actions, soloInCards = row || kiffPlans != null)
+      }
+    }
     if (state.mode == Mode.kiff) usage?.let { UsageWords.billingLine(it) }?.let { line ->
       Panel {
         Text(line, style = scaled(15, color = Theme.ink))
@@ -420,6 +429,8 @@ private fun CreditsPanel(state: AppState, actions: AccountActions) {
       c.note?.let { Text(it, style = scaled(13, color = Theme.soft)) }
     }
     why?.let { Text(it, style = scaled(14, color = Theme.no)) }
+    // The export, for whoever tafs cloud offers it to (billing.manage), in its words: a row per period, each shared as a file.
+    if (state.mode == Mode.kiff) credits?.export?.let { ExportRows(it, actions) }
     // The other period: the one before, or back to this one.
     val previous = state.creditsPrevious
     Text(
@@ -574,4 +585,61 @@ private fun Loading(whose: String) {
     Eyebrow(whose)
     CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = Theme.dim)
   }
+}
+
+/** Plan & usage's packs, which a credits warning's Add a pack brings into view. */
+internal const val USAGE_PACKS = "usage-packs"
+
+/** An export row: tagged by its period (`usage-export-current`, `usage-export-previous`). */
+internal fun usageExportTag(period: String) = "usage-export-$period"
+
+/**
+ * Plan & usage's export (tafs#2793, `GET /v1/usage/credits.csv`): tafs cloud's heading and a row per period, only as it sends
+ * them, so a person it wouldn't answer never sees a button. A tap asks tafs cloud for the file and offers it through the
+ * share sheet; why it didn't come shows under the rows, in tafs cloud's words when it sends some.
+ */
+@Composable
+private fun ExportRows(export: bot.tafs.app.kiff.CreditsExport, actions: AccountActions) {
+  val scope = rememberCoroutineScope()
+  val context = androidx.compose.ui.platform.LocalContext.current
+  var working by remember { mutableStateOf<String?>(null) }
+  var why by remember { mutableStateOf<String?>(null) }
+  Text(export.label, style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.padding(top = 8.dp))
+  export.periods.forEach { p ->
+    Text(
+      p.label,
+      style = scaled(15, FontWeight.SemiBold, if (working != null) Theme.dim else Theme.amberText),
+      modifier = Modifier.heightIn(min = 44.dp).testTag(usageExportTag(p.period)).tapping(enabled = working == null) {
+        scope.launch {
+          working = p.period; why = null
+          try {
+            when (val got = actions.exportCredits(p.period)) {
+              is bot.tafs.app.kiff.CreditsFileResult.File -> actions.shareCreditsFile(context, got)
+              is bot.tafs.app.kiff.CreditsFileResult.Refused -> why = got.words
+            }
+          } finally { working = null }
+        }
+      }.padding(vertical = 10.dp),
+    )
+  }
+  why?.let { Text(it, style = scaled(14, color = Theme.no), modifier = Modifier.testTag(USAGE_EXPORT_ERROR)) }
+}
+
+/** Why the export didn't come, under its rows. */
+internal const val USAGE_EXPORT_ERROR = "usage-export-error"
+
+/**
+ * Writes tafs cloud's file to the app's own cache, under the name it was checked to have, and offers it through the share
+ * sheet. It's replaced at each export and never leaves the cache any other way.
+ */
+fun shareCreditsFile(context: android.content.Context, file: bot.tafs.app.kiff.CreditsFileResult.File) {
+  val dir = java.io.File(context.cacheDir, "exports").apply { mkdirs() }
+  val out = java.io.File(dir, file.name).apply { writeBytes(file.bytes) }
+  val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.files", out)
+  val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+    .setType("text/csv")
+    .putExtra(android.content.Intent.EXTRA_STREAM, uri)
+    .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+  send.clipData = android.content.ClipData.newRawUri(file.name, uri)
+  context.startActivity(android.content.Intent.createChooser(send, file.name).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
 }

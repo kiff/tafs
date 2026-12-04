@@ -10974,6 +10974,24 @@ class AppModel(
     }
   }
 
+  /**
+   * Plan & usage's export (tafs#2793, `GET /v1/usage/credits.csv`): the period's file, asked for with this person's session.
+   * tafs cloud decides who gets it (`billing.manage`) and offers the rows only to them; any refusal comes back in its words.
+   * Nothing is kept: the file goes to the share sheet. A file for an account signed out of meanwhile is dropped.
+   */
+  suspend fun exportCredits(period: String): bot.tafs.app.kiff.CreditsFileResult {
+    if (_state.value.mode != Mode.kiff || period !in bot.tafs.app.kiff.CreditsExport.PERIODS) return bot.tafs.app.kiff.CreditsFileResult.Refused(Words.Error.signInFirst)
+    val generation = accountGeneration
+    return try {
+      val file = cloud.creditsCsv(period)
+      if (generation == accountGeneration) file else bot.tafs.app.kiff.CreditsFileResult.Refused(Words.Error.signInFirst)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      bot.tafs.app.kiff.CreditsFileResult.Refused(ErrorWords.of(e))
+    }
+  }
+
   private suspend fun readCredits(previous: Boolean) {
     val generation = accountGeneration
     _state.update { it.copy(readingCredits = true) }
