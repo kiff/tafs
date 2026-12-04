@@ -1,0 +1,1 @@
+- The Play and App Store status reads now fail their run when the read fails, instead of showing green behind the `tee` that writes their summary. A check over every workflow keeps a step that pipes into `tee` from running without pipefail.
