@@ -68,7 +68,7 @@ test("anything that isn't WebP is dropped", async () => {
 });
 
 /** A paired Chrome with a front tab at `url`, and the page's mask answering `maskOk`. */
-async function rig({ url = "https://shop.example/orders", active = true, windowOf = 9, after = null, maskOk = true, capture = async () => "data:image/png;base64,AAAA", deps, fetchOk = true } = {}) {
+async function rig({ url = "https://shop.example/orders", active = true, windowOf = 9, after = null, maskOk = true, capture = async () => "data:image/png;base64,AAAA", deps, fetchOk = true, lookPage = null } = {}) {
   const key = await newKeyPair();
   const calls = [];
   const chrome = {
@@ -78,6 +78,7 @@ async function rig({ url = "https://shop.example/orders", active = true, windowO
     const src = String(func);
     if (src.includes("maskForShot")) return calls.push(["mask"]) && { ok: maskOk, masked: 1 };
     if (src.includes("unmaskShot")) return calls.push(["unmask"]) && true;
+    if (src.includes("lookPage")) return lookPage || { host: new URL(url).hostname, hidden: false, loaded: true, fields: [], frames: [], text: "", incomplete: false };
     return undefined;
   };
   const fetched = [];
@@ -189,4 +190,22 @@ test("a look is refused, with nothing covered or taken, on a checkout, a payment
   const failed = await rig({ fetchOk: false });
   assert.deepEqual(await failed.shots.look({ tabId: 7, windowId: 9, page: {}, stepId: "s" }), { why: "look_failed" });
   assert.equal(LOOK_WHY.mask, "look_uncovered");
+});
+
+test("a look is decided on the page as it is, by the shared rule, before anything is covered or taken", async () => {
+  const cases = [
+    [{ fields: [{ ref: "f1", attrs: { autocomplete: "cc-number" } }] }, "look_payment"],
+    [{ fields: [{ ref: "f1", attrs: { autocomplete: "one-time-code" } }] }, "look_code"],
+    [{ text: "IBAN FR76 3000 6000 0112 3456 7890 189" }, "look_secret_text"],
+    [{ loaded: false }, "look_uncovered"],
+    [{ hidden: true }, "look_hidden"],
+    [{ frames: [{ ref: "x1", src: "https://js.stripe.com/v3/elements-inner-card.html", same_origin: false }] }, "look_payment"],
+  ];
+  for (const [shape, why] of cases) {
+    const r = await rig({ lookPage: { host: "shop.example", hidden: false, loaded: true, fields: [], frames: [], text: "", incomplete: false, ...shape } });
+    assert.deepEqual(await r.shots.look({ tabId: 7, windowId: 9, page: {}, stepId: "s" }), { why }, why);
+    assert.ok(!r.calls.some((c) => c[0] === "mask" || c[0] === "capture"), why + ": nothing covered or taken");
+  }
+  const order = await rig();
+  assert.deepEqual(await order.shots.look({ tabId: 7, windowId: 9, page: { controls: [{ ref: "c1", places_order: true }] }, stepId: "s" }), { why: "look_payment" });
 });

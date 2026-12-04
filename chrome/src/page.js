@@ -983,6 +983,64 @@
     return { ok, masked: rects.length };
   }
 
+  /** How much shown text a look reads for its secret-text check. */
+  const MAX_LOOK_TEXT = 200000;
+
+  /**
+   * The page as a look decides on it (look.js `lookOf`, vectors/page-look.json): the host, whether the tab is shown and the
+   * page loaded, every drawn field's attributes and every frame, in the page's order, open shadow roots included, and the
+   * shown text with shown fields' values, for the secret-text check. A field is drawn when it has a client rect (so
+   * `visibility: hidden` counts and `display: none` doesn't), and isn't of a type that holds nothing typed.
+   */
+  function lookPage() {
+    const fields = [];
+    const frames = [];
+    let n = 0;
+    const texts = [];
+    let textLen = 0;
+    const addText = (t) => {
+      if (!t || textLen >= MAX_LOOK_TEXT) return;
+      texts.push(t);
+      textLen += t.length;
+    };
+    for (const r of roots()) {
+      for (const el of r.querySelectorAll("input, textarea, select, iframe, frame")) {
+        const tag = el.tagName;
+        if (tag === "IFRAME" || tag === "FRAME") {
+          if (el.getClientRects().length === 0) continue;
+          let same = false;
+          try {
+            same = new URL(el.src || "about:blank", location.href).origin === location.origin;
+          } catch {
+            same = false;
+          }
+          frames.push({ ref: "x" + ++n, src: el.getAttribute("src") || "", name: el.getAttribute("name") || "", title: el.getAttribute("title") || "", same_origin: same });
+          continue;
+        }
+        if (tag === "INPUT" && (FIELD_SKIP.has((el.getAttribute("type") || "").toLowerCase()) || (el.getAttribute("type") || "").toLowerCase() === "hidden")) continue;
+        if (el.getClientRects().length === 0) continue;
+        const attrs = {};
+        for (const a of ["type", "autocomplete", "name", "id", "aria-label", "data-elements"]) {
+          const v = el.getAttribute(a);
+          if (v != null) attrs[a] = v;
+        }
+        fields.push({ ref: "f" + ++n, attrs });
+        if (tag !== "SELECT" && visible(el)) addText(String(el.value || ""));
+      }
+      const body = r === document ? document.body || document.documentElement : r;
+      if (body) addText(r === document ? body.innerText : body.textContent);
+    }
+    return {
+      host: location.hostname,
+      hidden: document.visibilityState !== "visible",
+      loaded: document.readyState === "complete",
+      fields,
+      frames,
+      text: texts.join(" "),
+      incomplete: shotIncomplete,
+    };
+  }
+
   /** Takes the boxes away again. Safe to call twice. */
   function unmaskShot() {
     if (root.TafsSigns) root.TafsSigns.forShot(false);
@@ -1614,6 +1672,6 @@
     return { ok: true };
   }
 
-  root.TafsPage = { read, act, kindOf, listen, maskForShot, unmaskShot, outline, aim, unoutline, offFence, readPage, find, viewAct,
+  root.TafsPage = { read, act, kindOf, listen, maskForShot, unmaskShot, lookPage, outline, aim, unoutline, offFence, readPage, find, viewAct,
     viewWords: { refused: REFUSED_WORDS, sortFilter: SORT_FILTER_WORDS } };
 })(globalThis);

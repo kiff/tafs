@@ -5,6 +5,7 @@
 
 import { sign, LABEL, b64u } from "./crypto.js";
 import { hostOf, sensitive } from "./sites.js";
+import { lookOf, secretInText } from "./look.js";
 
 export const MAX_WIDTH = 1280;
 export const MAX_HEIGHT = 8000; // planque keeps none taller
@@ -151,6 +152,27 @@ export class Shots {
    */
   async look({ tabId, windowId, page, stepId }) {
     if (page && (page.checkout || page.payment_frame)) return { why: "look_payment" };
+    // The page as it is now, decided by the rule both browsers share (look.js, vectors/page-look.json), before anything is
+    // covered or taken. The read's checkout and order-placing flags join what the page itself shows.
+    let seen;
+    try {
+      seen = await this.inTab(tabId, () => globalThis.TafsPage.lookPage(), []);
+    } catch {
+      seen = null;
+    }
+    if (!seen || typeof seen !== "object") return { why: "look_uncovered" };
+    const decided = lookOf({
+      host: seen.host,
+      hidden: seen.hidden,
+      loaded: seen.loaded,
+      checkout: !!(page && page.checkout),
+      places_order: !!(page && Array.isArray(page.controls) && page.controls.some((c) => c && c.places_order)),
+      fields: seen.fields,
+      frames: seen.frames,
+      text_secret: secretInText(seen.text),
+      measured: !seen.incomplete,
+    });
+    if (decided.look) return { why: decided.look };
     const got = await this.capture({ tabId, windowId, page });
     if (!got.png) return { why: LOOK_WHY[got.why] || "look_failed" };
     try {
