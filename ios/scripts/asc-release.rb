@@ -23,8 +23,9 @@
 # prepare  makes the version (releaseType MANUAL from the start), or takes it if it's still PREPARE_FOR_SUBMISSION, attaches
 #          the TestFlight build named by its number (VALID only), sets What's New in each locale from <folder>/<locale>.txt,
 #          then reads all three back; a locale the version has no localization for stops it before any What's New is set.
-# submit   new products go in with the version, subscriptions and consumables (credit packs) alike: each product id named
-#          must be READY_TO_SUBMIT, and any subscription or consumable that's READY_TO_SUBMIT but not named stops the run
+# submit   new products go in with the version, subscriptions and in-app purchases (the credit packs) alike: each product id
+#          named must be READY_TO_SUBMIT, and any subscription or in-app purchase of any type that's READY_TO_SUBMIT but not
+#          named stops the run
 #          (a version never goes without a product it sells).
 #          The version must be PREPARE_FOR_SUBMISSION with a build; it sets releaseType MANUAL,
 #          reads it back (and stops unless it's MANUAL), then submits the version for review (in a new submission, or an open one holding nothing else) and reads the state back.
@@ -227,7 +228,7 @@ module AscRelease
   end
 
   # The products named, each {product => [:subscription or :in_app_purchase, id]}: every one READY_TO_SUBMIT, and no
-  # subscription or consumable READY_TO_SUBMIT left unnamed. Fails closed, writing nothing.
+  # subscription or in-app purchase READY_TO_SUBMIT left unnamed. Fails closed, writing nothing.
   def new_products(api, app_id, products)
     subscriptions = subscription_states(api, app_id)
     consumables = in_app_purchase_states(api, app_id)
@@ -242,7 +243,8 @@ module AscRelease
     products.to_h { |p| [p, [states[p][:kind], states[p][:id]]] }
   end
 
-  # The app's in-app purchases (consumables: the credit packs) by product id: {product => {id:, state:}}. It fails closed:
+  # The app's in-app purchases of every type (the credit packs are consumables) by product id: {product => {id:, state:}}.
+  # It fails closed:
   # more than one page means some weren't read, and then nothing is submitted.
   def in_app_purchase_states(api, app_id)
     page = api.("get", "/v1/apps/#{app_id}/inAppPurchasesV2?limit=200", "the in-app purchases")[1]
