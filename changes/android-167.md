@@ -1,0 +1,1 @@
+- Android 167 (1.67.0): the plans as one column of cards on their own screen, behind tafs cloud's switch; the chat's arrow back to the newest never covers a card waiting for an answer; Settings → Buying in the apps' words; and the watch's "Approve the call there, in Needs you." in every language. The release notes are 166's, unchanged.
