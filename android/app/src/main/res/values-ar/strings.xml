@@ -272,6 +272,7 @@
     <string name="billing_pending_credits">عملية الشراء بانتظار الموافقة. تُضاف أرصدتك بمجرد اكتمالها.</string>
     <string name="billing_plan_could_not_read_kiff">تعذّرت قراءة الخطة من KIFF: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s اشتراك بسعر %3$s / %2$s، يُخصم من حساب Apple الخاص بك. يتجدد في نهاية كل فترة (%4$s) حتى تلغيه.</string>
+    <string name="billing_plans_could_not_read">تعذّرت قراءة الخطط: %1$s</string>
     <string name="billing_play_cant_sell">لا يستطيع Google Play البيع على هذا الهاتف، لذا لا يمكن شراء شيء هنا.</string>
     <string name="billing_play_couldnt_open">تعذّر على Google Play فتح عملية الشراء.</string>
     <string name="billing_play_couldnt_read">تعذّرت قراءة Google Play.</string>
@@ -2075,9 +2076,13 @@
     <string name="people_uses">يستخدم %1$s</string>
     <string name="people_uses_none">لا يستخدم أي taf بعد</string>
     <string name="plans_buy_web">اشترِ على kiff.dev</string>
+    <string name="plans_choose">اختر %1$s</string>
     <string name="plans_choose_price">اختر %1$s · %2$s شهريًا</string>
     <string name="plans_compare">قارن الخطط</string>
     <string name="plans_current">الخطة الحالية</string>
+    <string name="plans_everything_in">كل ما في %1$s، بالإضافة إلى:</string>
+    <string name="plans_not_available">غير متاح هنا الآن.</string>
+    <string name="plans_not_available_app_store">%1$s غير متاح من App Store الآن.</string>
     <string name="plans_per_thousand">%1$s لكل %2$s رصيد</string>
     <string name="plans_what_you_get">ما تحصل عليه</string>
     <string name="purchase_unreadable">لا يمكن قراءة عملية الشراء هذه، لذا لا يمكن الموافقة عليها.</string>
@@ -2974,6 +2979,7 @@
     <string name="usage_buy">إضافة أرصدة</string>
     <string name="usage_buying">جارٍ الشراء…</string>
     <string name="usage_cancel_solo">إلغاء Solo</string>
+    <string name="usage_change_plan">تغيير الخطة</string>
     <string name="usage_choose_plan">اختر خطة</string>
     <string name="usage_company_billed_kiff_solo_bought">أصبحت Company تُفوتَر عبر KIFF الآن. يتجدد Solo المشترى من App Store في %1$s ما لم يُلغَ، من حساب Apple الذي اشتراه.</string>
     <string name="usage_credits">الأرصدة</string>

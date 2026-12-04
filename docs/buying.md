@@ -75,10 +75,34 @@ Built from what happened, never from the model's words (the after-Pay design's s
 
 English for now: each other language follows its words review.
 
+## Where the shop's documents go
+
+A buying taf (its Cards grant a checkout pay) goes live only where its Card lets it file the shop's documents: the
+profile's `documents_to` must be one of the version's places, signed with it. Install answers 409
+`receipt_place_unsigned` with the `place` before anything switches.
+
+| `documents_to` | What the version needs |
+|---|---|
+| `files` | Nothing: the taf's own Files. Never a company's alone. |
+| `drive {connection, folder}` | An action place of that connection whose action is one of that connection's own tools and is granted on the taf's Cards, other than the pay. A Card grants an action by name only, so whose the tool is comes from planque's list of the connection's tools, never from its name: planque keeps a tool's plain name until another connection holds it (`drive_upload_file`), and suffixes it with the connection's four letters or digits only then, which two connections can share. The folder is that place's own arguments. |
+| `accounting {connection}` | The same, for the app's upload. |
+| `taf {taf}` | A taf place for that taf, which files under its own Card. |
+
+An account with no profile kept names no place, so nothing is refused, and a run keeps what it files in Files and says
+so. The Cards are read first, once for every check of the install: a taf whose Cards grant no checkout pay doesn't buy,
+so its profile isn't read and it's never refused here. For a buying taf, a profile, Cards or a connection's tools (planque) that can't be read
+refuse the install (503), never let it through.
+
+## What Coach reads
+
+Only whether one is kept: `tafs_state` answers `buying: {kept}`, and when it isn't, `ask`, what to ask for before
+drafting a taf that buys and that whoever manages billing sets it in Settings → Buying. Never a field of the profile:
+Coach neither reads nor writes it. A read that fails is `kept: false`, so Coach asks rather than guesses.
+
 ## Not yet
 
-- Coach's five questions before the first buying taf, and drafting each buying taf's Card from the profile (the Card's
-  buyer, invoice and documents place need KIFF's Card fields beside `deliver_to`).
-- Approve refusing a buying taf whose documents place has no grant on its Card (`receipt_place_unsigned`).
+- Coach's line in its set-up skill to ask the five questions before drafting the first taf that buys (it reads `buying`,
+  above; a skill change waits for an Eval), and drafting each buying taf's Card from the profile (the Card's buyer,
+  invoice and documents place need KIFF's Card fields beside `deliver_to`).
 - Who types these on the shop's page (planque from the signed Card, so the model names a field and never its value), and
   whether shops write to the owner's email or a tafs address for orders: both are the owner's to answer.

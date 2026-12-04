@@ -1,8 +1,12 @@
 {
   "plans.buy_web": "kiff.dev에서 구매",
+  "plans.choose": "{plan} 선택",
   "plans.choose_price": "{plan} 선택 · 월 {price}",
   "plans.compare": "요금제 비교",
   "plans.current": "현재 요금제",
+  "plans.everything_in": "{plan}의 모든 내용에 더해:",
+  "plans.not_available": "지금은 여기에서 이용할 수 없음.",
+  "plans.not_available_app_store": "지금은 App Store에서 {plan}을(를) 이용할 수 없습니다.",
   "plans.per_thousand": "크레딧 {thousand}개당 {price}",
   "plans.what_you_get": "포함 내용"
 }

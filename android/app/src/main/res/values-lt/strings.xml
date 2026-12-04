@@ -258,6 +258,7 @@
     <string name="billing_pending_credits">Pirkinys laukia patvirtinimo. Kreditai bus pridėti, kai jis bus užbaigtas.</string>
     <string name="billing_plan_could_not_read_kiff">Nepavyko nuskaityti plano iš KIFF: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s – %3$s per %2$s prenumerata, mokama iš jūsų Apple paskyros. Ji atnaujinama kas %4$s, kol jos neatšauksite.</string>
+    <string name="billing_plans_could_not_read">Nepavyko nuskaityti planų: %1$s</string>
     <string name="billing_play_cant_sell">Google Play šiame telefone negali parduoti, todėl čia nieko nusipirkti negalima.</string>
     <string name="billing_play_couldnt_open">Google Play nepavyko atidaryti pirkinio.</string>
     <string name="billing_play_couldnt_read">Nepavyko nuskaityti Google Play.</string>
@@ -1951,9 +1952,13 @@
     <string name="people_uses">Naudoja: %1$s</string>
     <string name="people_uses_none">Dar nenaudoja jokio taf</string>
     <string name="plans_buy_web">Pirkti kiff.dev</string>
+    <string name="plans_choose">Pasirinkti %1$s</string>
     <string name="plans_choose_price">Pasirinkti %1$s · %2$s per mėnesį</string>
     <string name="plans_compare">Palyginti planus</string>
     <string name="plans_current">Dabartinis planas</string>
+    <string name="plans_everything_in">Viskas, kas yra plane %1$s, ir dar:</string>
+    <string name="plans_not_available">Šiuo metu čia neprieinamas.</string>
+    <string name="plans_not_available_app_store">Planas %1$s šiuo metu App Store neprieinamas.</string>
     <string name="plans_per_thousand">%1$s už %2$s kreditų</string>
     <string name="plans_what_you_get">Ką gaunate</string>
     <string name="purchase_unreadable">Šio pirkimo neįmanoma perskaityti, todėl jo patvirtinti negalima.</string>
@@ -2832,6 +2837,7 @@
     <string name="usage_buy">Pridėti kreditų</string>
     <string name="usage_buying">Perkama…</string>
     <string name="usage_cancel_solo">Atšaukti Solo</string>
+    <string name="usage_change_plan">Keisti planą</string>
     <string name="usage_choose_plan">Pasirinkite planą</string>
     <string name="usage_company_billed_kiff_solo_bought">Company planą dabar apmokestina KIFF. App Store įsigytas Solo bus atnaujintas %1$s, nebent jį atšauksite iš jį įsigijusios Apple paskyros.</string>
     <string name="usage_credits">Kreditai</string>

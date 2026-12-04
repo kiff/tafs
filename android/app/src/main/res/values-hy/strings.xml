@@ -244,6 +244,7 @@
     <string name="billing_pending_credits">Գնումը սպասում է հաստատման։ Ձեր կրեդիտները կավելանան, հենց ավարտվի։</string>
     <string name="billing_plan_could_not_read_kiff">Պլանը չկարողացավ կարդացվել KIFF-ից՝ %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s-ն բաժանորդագրություն է մեկ ժամանակահատվածով (%2$s) %3$s-ով, որը գանձվում է ձեր Apple հաշվից։ Նորացվում է յուրաքանչյուր ժամանակահատվածում (%4$s), մինչև չեղարկեք։</string>
+    <string name="billing_plans_could_not_read">Պլանները չկարողացան կարդացվել՝ %1$s</string>
     <string name="billing_play_cant_sell">Google Play-ը չի կարող վաճառել այս հեռախոսում, ուստի այստեղ ոչինչ չի կարելի գնել։</string>
     <string name="billing_play_couldnt_open">Google Play-ը չկարողացավ բացել գնումը։</string>
     <string name="billing_play_couldnt_read">Google Play-ը չկարողացավ կարդացվել։</string>
@@ -1827,9 +1828,13 @@
     <string name="people_uses">Օգտագործում է՝ %1$s</string>
     <string name="people_uses_none">Դեռ ոչ մի taf չի օգտագործում</string>
     <string name="plans_buy_web">Գնել kiff.dev-ում</string>
+    <string name="plans_choose">Ընտրել %1$s</string>
     <string name="plans_choose_price">Ընտրել %1$s · %2$s ամսական</string>
     <string name="plans_compare">Համեմատել պլանները</string>
     <string name="plans_current">Ընթացիկ պլան</string>
+    <string name="plans_everything_in">Ամեն ինչ %1$s-ից, գումարած՝</string>
+    <string name="plans_not_available">Այստեղ հիմա հասանելի չէ։</string>
+    <string name="plans_not_available_app_store">%1$s-ը հիմա հասանելի չէ App Store-ից։</string>
     <string name="plans_per_thousand">%1$s՝ յուրաքանչյուր %2$s կրեդիտի համար</string>
     <string name="plans_what_you_get">Ինչ եք ստանում</string>
     <string name="purchase_unreadable">Այս գնումը հնարավոր չէ կարդալ, ուստի այն հնարավոր չէ հաստատել։</string>
@@ -2690,6 +2695,7 @@
     <string name="usage_buy">Ավելացրեք կրեդիտներ</string>
     <string name="usage_buying">Գնվում է…</string>
     <string name="usage_cancel_solo">Չեղարկեք Solo-ն</string>
+    <string name="usage_change_plan">Փոխել պլանը</string>
     <string name="usage_choose_plan">Ընտրեք պլան</string>
     <string name="usage_company_billed_kiff_solo_bought">Company-ի հաշիվը հիմա դուրս է գրում KIFF-ը։ App Store-ում գնված Solo-ն նորացվում է %1$s, եթե չեղարկվի այն Apple հաշվից, որով գնվել է։</string>
     <string name="usage_credits">Կրեդիտներ</string>

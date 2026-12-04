@@ -5,6 +5,7 @@
   "usage.buy": "Додај кредити",
   "usage.buying": "Се купува…",
   "usage.cancel_solo": "Откажи го Solo",
+  "usage.change_plan": "Промени план",
   "usage.choose_plan": "Избери план",
   "usage.company_billed_kiff_solo_bought": "Company сега го наплатува KIFF. Solo купен во App Store се обновува на {time} освен ако не се откаже, од Apple сметката што го купила.",
   "usage.credits": "Кредити",

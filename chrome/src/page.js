@@ -111,8 +111,22 @@
   }
 
   const SECRET_NAMES = /(otp|one.?time|2fa|mfa|totp|verification.?code|security.?code|auth.?code|passcode|pin\b)/i;
-  // A password shown as text (a "show password" toggle turns its type to text): its name, id or label says so.
-  const PASSWORD_NAMES = /(passw(or)?d|\bpwd\b)/i;
+  // A password shown as text, by a "show password" toggle, is still a password: every element ever drawn as one is
+  // remembered, from the moment this script is first injected (each password field then, and each `type` change after,
+  // with its old value), for as long as the page lives. Its words decide the rest (TafsMask.passwordField).
+  const SEEN_PASSWORD = new WeakSet();
+  if (!root.__tafsPasswordWatch && typeof MutationObserver === "function" && typeof document !== "undefined") {
+    root.__tafsPasswordWatch = true;
+    for (const el of document.querySelectorAll("input[type=password i]")) SEEN_PASSWORD.add(el);
+    new MutationObserver((records) => {
+      for (const r of records) {
+        if (r.attributeName === "type" && String(r.oldValue || "").toLowerCase() === "password") SEEN_PASSWORD.add(r.target);
+      }
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ["type"], attributeOldValue: true });
+  }
+  function labelText(el) {
+    return el.labels ? Array.from(el.labels).map((l) => l.textContent || "").join(" ") : "";
+  }
   const CARD_NAMES = /(card.?number|cardnum|cc.?num|cc-?number|cvc|cvv|csc|card.?code|expir|exp.?date|cc-?exp)/i;
 
   /** A field's kind, as the extension tells fields apart: planque's set (`wireKind`), plus `username` and `radio`. */
@@ -123,7 +137,13 @@
     const named = (el.name || "") + " " + (el.id || "") + " " + (el.getAttribute("aria-label") || "");
     if (tag === "select") return "select";
     if (tag === "textarea") return "textarea";
-    if (type === "password" || /current-password|new-password/.test(auto) || (type === "text" && PASSWORD_NAMES.test(named))) return "password";
+    if (type === "password") SEEN_PASSWORD.add(el);
+    if (tag === "input" && M.passwordField({
+      type, autocomplete: auto, name: el.getAttribute("name"), id: el.getAttribute("id"), "aria-label": el.getAttribute("aria-label"),
+      placeholder: el.getAttribute("placeholder"), "data-elements": el.getAttribute("data-elements"), label: labelText(el),
+      was_password: SEEN_PASSWORD.has(el),
+    })) return "password";
+    if (type === "password" || /current-password|new-password/.test(auto)) return "password";
     if (/cc-number|cc-csc|cc-exp/.test(auto) || CARD_NAMES.test(named)) return "card";
     if (auto.includes("one-time-code") || SECRET_NAMES.test(named)) return "code";
     if (auto.includes("username")) return "username";

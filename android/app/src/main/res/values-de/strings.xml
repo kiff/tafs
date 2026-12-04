@@ -244,6 +244,7 @@
     <string name="billing_pending_credits">Der Kauf wartet auf Genehmigung. Deine Credits werden hinzugefügt, sobald er abgeschlossen ist.</string>
     <string name="billing_plan_could_not_read_kiff">Der Tarif konnte nicht von KIFF gelesen werden: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s ist ein Abonnement für %3$s pro %2$s, abgerechnet über deinen Apple-Account. Es verlängert sich nach jedem Abrechnungszeitraum (%4$s), bis du kündigst.</string>
+    <string name="billing_plans_could_not_read">Die Tarife konnten nicht gelesen werden: %1$s</string>
     <string name="billing_play_cant_sell">Google Play kann auf diesem Telefon nichts verkaufen, daher kann hier nichts gekauft werden.</string>
     <string name="billing_play_couldnt_open">Google Play konnte den Kauf nicht öffnen.</string>
     <string name="billing_play_couldnt_read">Google Play konnte nicht gelesen werden.</string>
@@ -1827,9 +1828,13 @@
     <string name="people_uses">Nutzt %1$s</string>
     <string name="people_uses_none">Nutzt noch keinen taf</string>
     <string name="plans_buy_web">Auf kiff.dev kaufen</string>
+    <string name="plans_choose">%1$s wählen</string>
     <string name="plans_choose_price">%1$s wählen · %2$s im Monat</string>
     <string name="plans_compare">Tarife vergleichen</string>
     <string name="plans_current">Aktueller Tarif</string>
+    <string name="plans_everything_in">Alles aus %1$s, dazu:</string>
+    <string name="plans_not_available">Hier gerade nicht verfügbar.</string>
+    <string name="plans_not_available_app_store">%1$s ist im App Store gerade nicht verfügbar.</string>
     <string name="plans_per_thousand">%1$s je %2$s Credits</string>
     <string name="plans_what_you_get">Das bekommst du</string>
     <string name="purchase_unreadable">Dieser Kauf ist nicht lesbar und kann daher nicht genehmigt werden.</string>
@@ -2690,6 +2695,7 @@
     <string name="usage_buy">Credits hinzufügen</string>
     <string name="usage_buying">Wird gekauft…</string>
     <string name="usage_cancel_solo">Solo kündigen</string>
+    <string name="usage_change_plan">Tarif ändern</string>
     <string name="usage_choose_plan">Tarif wählen</string>
     <string name="usage_company_billed_kiff_solo_bought">Company wird jetzt über KIFF abgerechnet. Das im App Store gekaufte Solo verlängert sich am %1$s, sofern es nicht über den Apple-Account gekündigt wird, mit dem es gekauft wurde.</string>
     <string name="usage_credits">Credits</string>

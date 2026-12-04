@@ -1,8 +1,12 @@
 {
   "plans.buy_web": "Pirkt vietnē kiff.dev",
+  "plans.choose": "Izvēlēties {plan}",
   "plans.choose_price": "Izvēlēties {plan} · {price} mēnesī",
   "plans.compare": "Salīdzināt plānus",
   "plans.current": "Pašreizējais plāns",
+  "plans.everything_in": "Viss, kas ir plānā {plan}, un vēl:",
+  "plans.not_available": "Šeit pašlaik nav pieejams.",
+  "plans.not_available_app_store": "Plāns {plan} pašlaik nav pieejams App Store.",
   "plans.per_thousand": "{price} par {thousand} kredītiem",
   "plans.what_you_get": "Ko tu saņem"
 }

@@ -1,8 +1,12 @@
 {
   "plans.buy_web": "Kupite na kiff.dev",
+  "plans.choose": "Izaberite {plan}",
   "plans.choose_price": "Izaberite {plan} · {price} mesečno",
   "plans.compare": "Uporedite planove",
   "plans.current": "Trenutni plan",
+  "plans.everything_in": "Sve iz plana {plan}, i još:",
+  "plans.not_available": "Ovde trenutno nije dostupno.",
+  "plans.not_available_app_store": "Plan {plan} trenutno nije dostupan iz App Store-a.",
   "plans.per_thousand": "{price} za {thousand} kredita",
   "plans.what_you_get": "Šta dobijate"
 }

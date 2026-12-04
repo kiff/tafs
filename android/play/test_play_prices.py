@@ -165,6 +165,12 @@ class PlayPrices(unittest.TestCase):
                 p.call(method, p.API + path, "tok", body={})
         self.assertEqual(self.calls, [])
 
+    def test_the_workflows_guard_finds_none_of_its_names_in_the_script(self):
+        # .github/workflows/play-prices.yml greps the script for these before any token exists: a mention fails the run too.
+        import re as _re
+        with open(p.__file__, encoding="utf-8") as f:
+            self.assertIsNone(_re.search("convertRegionPrices|migratePrices|batchMigratePrices", f.read()))
+
     def test_money_is_exact(self):
         self.assertEqual(p.money("EUR", Decimal("12.45")), money("EUR", 12, 450_000_000))
         self.assertEqual(p.money("JPY", Decimal("1490")), money("JPY", 1490))

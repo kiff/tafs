@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { HIDDEN } from "../src/cloud/brand.js";
-import { BuyingRefusal, buyingKey, closeLine, type Closing, keptInFilesLine, moneyOf, profileOf, sentLine } from "../src/cloud/buying.js";
-import { type Deps, handle, type HTTPEvent } from "../src/cloud/handler.js";
+import { type BuyingProfile, BuyingRefusal, buyingKey, closeLine, type Closing, documentsPlaceUnsigned, keptInFilesLine, moneyOf, profileOf, sentLine } from "../src/cloud/buying.js";
+import type { VendorPlace } from "../src/cloud/places.js";
+import { coachTool, type Deps, handle, type HTTPEvent } from "../src/cloud/handler.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 // The buying profile (docs/buying.md) and the lines built after a purchase, read from vectors/buying-profile.json.
@@ -84,11 +85,32 @@ function world(capabilities: string[], accountKind: "company" | "personal" = "co
     const r = await handle(event, deps);
     return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, unknown> };
   };
-  return { call, coach };
+  return { call, coach, deps };
 }
 
 const BILLING = ["read", "cards.manage", "members.manage", "billing.manage"];
 const COMPANY_PROFILE = V.profiles.find((p) => p.ok && p.company && (p.body as { documents_to: { kind: string } }).documents_to.kind === "drive")!.body;
+
+describe("Coach reads only whether a buying profile is kept", () => {
+  it("says kept or not in tafs_state, with what to ask, and never a field of the profile", async () => {
+    const { call, deps } = world(BILLING);
+    const coachCall = { tenant: T, coach: "setup-acme", notify: () => ({ url: "https://tafs.test/v1/runs/ended", ref: "r" }) };
+    const state = async () => (await coachTool("tafs_state", {}, coachCall, deps)) as { buying: { kept: boolean; ask?: string } };
+    const before = await state();
+    expect(before.buying.kept).toBe(false);
+    expect(before.buying.ask).toMatch(/^Before drafting a taf that buys, ask for the buying profile/);
+    expect(before.buying.ask).toContain("Settings → Buying");
+    expect((await call("PUT", { profile: COMPANY_PROFILE, version: 0 })).status).toBe(200);
+    const after = await state();
+    expect(after.buying).toEqual({ kept: true });
+    // Nothing of the profile reaches Coach: no name, email, address, VAT number or place.
+    const said = JSON.stringify(after);
+    for (const v of JSON.stringify(COMPANY_PROFILE).match(/"[^"]{4,}"/g)!.map((x) => JSON.parse(x) as string)) {
+      if (["buyer", "name", "email", "deliver_to", "line1", "postal_code", "city", "country", "invoice", "address", "vat_number", "documents_to", "kind", "drive", "connection", "folder"].includes(v)) continue;
+      expect(said, v).not.toContain(v);
+    }
+  });
+});
 
 describe("GET and PUT /v1/me/buying", () => {
   it("starts empty, at version 0", async () => {
@@ -157,5 +179,55 @@ describe("The characters no field may hold", () => {
       if (HIDDEN.test(String.fromCodePoint(cp)) !== listed(cp)) differ.push(cp.toString(16));
     }
     expect(differ).toEqual([]);
+  });
+});
+
+describe("Where a buying taf may file the shop's documents (receipt_place_unsigned)", () => {
+  const profile = (documents_to: BuyingProfile["documents_to"]) => ({ ...(COMPANY_PROFILE as BuyingProfile), documents_to });
+  const PAY = "browse_pay_h1";
+  const upload: VendorPlace = { place: "action", grant: "grt_drive1", action: "drive_upload_file_driv", args: { folder_id: "f1" }, name: "Drive · Invoices 2026" };
+  const books: VendorPlace = { place: "action", grant: "grt_books", action: "books_attach_receipt_book", args: {}, name: "Books" };
+  const filer: VendorPlace = { place: "taf", taf: "taf_books", name: "Books" };
+  const drive = profile({ kind: "drive", connection: "grt_drive1", folder: "Invoices 2026" });
+
+  it("checks nothing for a taf that doesn't buy, or an account with no profile kept", () => {
+    expect(documentsPlaceUnsigned(profile({ kind: "files" }), true, [], ["drive_upload_file_driv"])).toBeUndefined();
+    expect(documentsPlaceUnsigned(undefined, true, [], [PAY])).toBeUndefined();
+  });
+
+  it("files in the taf's own Files only on a personal account", () => {
+    expect(documentsPlaceUnsigned(profile({ kind: "files" }), false, [], [PAY])).toBeUndefined();
+    expect(documentsPlaceUnsigned(profile({ kind: "files" }), true, [], [PAY])).toBe("files");
+  });
+
+  it("files in a drive or an accounting app only through a place of that connection whose action its Cards grant", () => {
+    const DRIVE = ["drive_upload_file_driv", "drive_list_files_driv"];
+    expect(documentsPlaceUnsigned(drive, true, [upload], [PAY, "DRIVE_UPLOAD_FILE_DRIV"], DRIVE)).toBeUndefined();
+    // No place, the action not on its Cards, another connection's place, or the pay itself as the place.
+    expect(documentsPlaceUnsigned(drive, true, [], [PAY, "drive_upload_file_driv"], DRIVE)).toBe("drive");
+    expect(documentsPlaceUnsigned(drive, true, [upload], [PAY], DRIVE)).toBe("drive");
+    expect(documentsPlaceUnsigned(drive, true, [{ ...upload, grant: "grt_drive2" }], [PAY, "drive_upload_file_driv"], DRIVE)).toBe("drive");
+    // A Card grants an action by name only: the place's action must be one of this connection's tools as planque
+    // lists them, whatever its name looks like.
+    expect(documentsPlaceUnsigned(drive, true, [{ ...upload, action: "drive_upload_file_othr" }], [PAY, "drive_upload_file_othr"], DRIVE)).toBe("drive");
+    expect(documentsPlaceUnsigned(drive, true, [{ ...upload, action: "drive_upload_file_driv2" }], [PAY, "drive_upload_file_driv2"], DRIVE)).toBe("drive");
+    expect(documentsPlaceUnsigned(drive, true, [upload], [PAY, "drive_upload_file_driv"])).toBe("drive");
+    // planque keeps a tool's plain name until another connection holds it: one Drive connection's upload is
+    // drive_upload_file, its own, though "_file" reads like a connection's four letters.
+    expect(documentsPlaceUnsigned(drive, true, [{ ...upload, action: "drive_upload_file" }], [PAY, "drive_upload_file"], ["drive_upload_file"])).toBeUndefined();
+    expect(documentsPlaceUnsigned(drive, true, [{ ...upload, action: "drive_upload_file" }], [PAY, "drive_upload_file"], DRIVE)).toBe("drive");
+    // Two connections whose ids share four letters: each one's numbered tools are its own, by planque's list.
+    expect(documentsPlaceUnsigned(drive, true, [{ ...upload, action: "drive_upload_file_driv2" }], [PAY, "drive_upload_file_driv2"], ["drive_upload_file_driv2"])).toBeUndefined();
+    expect(documentsPlaceUnsigned(profile({ kind: "drive", connection: "grt_h1", folder: "x" }), true, [{ ...upload, grant: "grt_h1", action: PAY }], [PAY], [PAY])).toBe("drive");
+    const app = profile({ kind: "accounting", connection: "grt_books" });
+    expect(documentsPlaceUnsigned(app, true, [books], [PAY, "books_attach_receipt_book"], ["books_attach_receipt_book"])).toBeUndefined();
+    expect(documentsPlaceUnsigned(app, true, [upload], [PAY, "drive_upload_file_driv"], ["books_attach_receipt_book"])).toBe("accounting");
+  });
+
+  it("hands them to another taf only when that taf is one of the version's places", () => {
+    const handed = profile({ kind: "taf", taf: "taf_books" });
+    expect(documentsPlaceUnsigned(handed, true, [filer], [PAY])).toBeUndefined();
+    expect(documentsPlaceUnsigned(handed, true, [{ ...filer, taf: "taf_other" }], [PAY])).toBe("taf");
+    expect(documentsPlaceUnsigned(handed, true, [], [PAY])).toBe("taf");
   });
 });

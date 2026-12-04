@@ -5,6 +5,7 @@
   "usage.buy": "Ավելացրեք կրեդիտներ",
   "usage.buying": "Գնվում է…",
   "usage.cancel_solo": "Չեղարկեք Solo-ն",
+  "usage.change_plan": "Փոխել պլանը",
   "usage.choose_plan": "Ընտրեք պլան",
   "usage.company_billed_kiff_solo_bought": "Company-ի հաշիվը հիմա դուրս է գրում KIFF-ը։ App Store-ում գնված Solo-ն նորացվում է {time}, եթե չեղարկվի այն Apple հաշվից, որով գնվել է։",
   "usage.credits": "Կրեդիտներ",

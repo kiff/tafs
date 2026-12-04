@@ -6,24 +6,30 @@ import "./mask.js";
 import { sensitive } from "./sites.js";
 
 const flags = "i";
+// The shared field kinds (vectors/page-look.json `kinds`): a password by TafsMask.passwordField, the page read's own rule;
+// a card or a code by its autocomplete, its names (name, id, aria-label, data-elements) or a whole word of its names
+// (placeholder too).
 export const KINDS = Object.freeze({
-  passwordAutocomplete: new RegExp("current-password|new-password", flags),
   cardAutocomplete: new RegExp("cc-number|cc-csc|cc-exp", flags),
-  cardNames: new RegExp("card.?number|cardnumber|cardnum|cc.?num|cc-?number|cc[-_]?num|\\bcvc\\b|\\bcvv\\b|\\bcsc\\b|cvc|cvv|csc|card.?code|security.?code|expir|exp.?date|cc-?exp|pan\\b", flags),
+  cardNames: new RegExp("card.?number|cardnum|cc.?num|cvc|cvv|csc|card.?code|security.?code|expir|exp.?date|cc-?exp|pan\\b", flags),
+  cardWords: ["card no", "cardno", "credit card", "creditcard", "ccn"],
   codeAutocomplete: new RegExp("one-time-code", flags),
-  codeNames: new RegExp("\\botp\\b|otp|one.?time|verification.?code|\\btotp\\b|totp|\\b2fa\\b|2fa|\\bmfa\\b|mfa|sms.?code|auth.?code|passcode|pin\\b", flags),
+  codeNames: new RegExp("otp|one.?time|verification.?code|2fa|mfa|sms.?code|auth.?code|passcode|pin\\b", flags),
+  codeWords: ["otp", "totp", "pin", "pincode", "passcode", "token", "2 fa", "tfa", "mfa", "one time", "two factor", "verification code", "confirmation code", "auth code", "login code", "access code", "sms code"],
 });
 export const PAYMENT_FRAMES = new RegExp("stripe|paypal|adyen|braintree|checkout\\.com|klarna|mollie|squareup|worldpay|payment|card|pay\\.google\\.com|apple\\.com/apple-pay", flags);
 
 const str = (v) => (typeof v === "string" ? v : "");
 
-/** A field's kind for sight: "password", "card", "code" or "" (both browsers' page-read rules joined). */
+/** A field's kind for sight: "password", "card", "code" or "" (vectors/page-look.json's rule, the same as the page read). */
 export function fieldKind(attrs = {}) {
+  if (globalThis.TafsMask.passwordField(attrs)) return "password";
   const auto = str(attrs.autocomplete);
-  if (str(attrs.type).toLowerCase() === "password" || KINDS.passwordAutocomplete.test(auto)) return "password";
-  const names = [attrs.name, attrs.id, attrs["aria-label"], attrs["data-elements"]].map(str).join(" ");
-  if (KINDS.cardAutocomplete.test(auto) || KINDS.cardNames.test(names)) return "card";
-  if (KINDS.codeAutocomplete.test(auto) || KINDS.codeNames.test(names)) return "code";
+  const named = [attrs.name, attrs.id, attrs["aria-label"], attrs["data-elements"]].map(str).join(" ");
+  const words = " " + globalThis.TafsMask.wordsOf([attrs.name, attrs.id, attrs["aria-label"], attrs.placeholder, attrs["data-elements"]].map(str).join(" ")) + " ";
+  const held = (list) => list.some((w) => words.includes(" " + w + " "));
+  if (KINDS.cardAutocomplete.test(auto) || KINDS.cardNames.test(named) || held(KINDS.cardWords)) return "card";
+  if (KINDS.codeAutocomplete.test(auto) || KINDS.codeNames.test(named) || held(KINDS.codeWords)) return "code";
   return "";
 }
 

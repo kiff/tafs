@@ -52,6 +52,7 @@
   "billing.pending_credits": "কেনাকাটা অনুমোদনের অপেক্ষায় আছে। সম্পন্ন হলে আপনার ক্রেডিট যোগ হবে।",
   "billing.plan_could_not_read_kiff": "KIFF থেকে পরিকল্পনা পড়া যায়নি: {why}",
   "billing.plan_subscription_one_charged_your": "{plan} হলো এক {period}-এর {price} দামের সাবস্ক্রিপশন, আপনার Apple অ্যাকাউন্ট থেকে কাটা হয়। আপনি বাতিল না করা পর্যন্ত প্রতি {period_2} নবায়ন হয়।",
+  "billing.plans_could_not_read": "পরিকল্পনাগুলো পড়া যায়নি: {why}",
   "billing.play_cant_sell": "এই ফোনে Google Play বিক্রি করতে পারে না, তাই এখানে কিছু কেনা যায় না।",
   "billing.play_couldnt_open": "Google Play কেনাকাটা খুলতে পারেনি।",
   "billing.play_couldnt_read": "Google Play পড়া যায়নি।",

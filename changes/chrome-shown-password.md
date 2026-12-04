@@ -1,0 +1,1 @@
+- **Chrome:** a password a "show password" toggle turns into plain text is still a password, so its value is never read out to the taf. That holds for one the extension saw as a password, and for one whose name, id, label or placeholder says password.

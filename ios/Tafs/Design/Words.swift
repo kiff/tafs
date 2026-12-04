@@ -485,6 +485,8 @@ enum Words {
         static func planCouldNotReadKiff(why: String) -> String { Words.line("billing.plan_could_not_read_kiff", why) }
         /// {plan} is a subscription of one {period} at {price}, charged to your Apple account. It renews every {period_2} until you cancel.
         static func planSubscriptionOneChargedYour(plan: String, period: String, price: String, period2: String) -> String { Words.line("billing.plan_subscription_one_charged_your", plan, period, price, period2) }
+        /// The plans couldn't be read: {why}
+        static func plansCouldNotRead(why: String) -> String { Words.line("billing.plans_could_not_read", why) }
         /// Google Play can't sell on this phone, so nothing can be bought here.
         static var playCantSell: String { Words.line("billing.play_cant_sell") }
         /// Google Play couldn't open the purchase.
@@ -3531,12 +3533,20 @@ enum Words {
     enum Plans {
         /// Buy on kiff.dev
         static var buyWeb: String { Words.line("plans.buy_web") }
+        /// Choose {plan}
+        static func choose(plan: String) -> String { Words.line("plans.choose", plan) }
         /// Choose {plan} · {price} a month
         static func choosePrice(plan: String, price: String) -> String { Words.line("plans.choose_price", plan, price) }
         /// Compare plans
         static var compare: String { Words.line("plans.compare") }
         /// Current plan
         static var current: String { Words.line("plans.current") }
+        /// Everything in {plan}, plus:
+        static func everythingIn(plan: String) -> String { Words.line("plans.everything_in", plan) }
+        /// Not available here right now.
+        static var notAvailable: String { Words.line("plans.not_available") }
+        /// {plan} isn't available from the App Store right now.
+        static func notAvailableAppStore(plan: String) -> String { Words.line("plans.not_available_app_store", plan) }
         /// {price} per {thousand} credits
         static func perThousand(price: String, thousand: String) -> String { Words.line("plans.per_thousand", price, thousand) }
         /// What you get
@@ -5375,6 +5385,8 @@ enum Words {
         static var buying: String { Words.line("usage.buying") }
         /// Cancel Solo
         static var cancelSolo: String { Words.line("usage.cancel_solo") }
+        /// Change plan
+        static var changePlan: String { Words.line("usage.change_plan") }
         /// Choose a plan
         static var choosePlan: String { Words.line("usage.choose_plan") }
         /// Company is billed by KIFF now. The Solo bought in the App Store renews on {time} unless it's cancelled, from the Apple account that bought it.
