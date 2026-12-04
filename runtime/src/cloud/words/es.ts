@@ -258,7 +258,7 @@ export const es: Words = {
   approval_not_approvable: (vendor: string) => `Esta conexión con ${vendor} ya no se puede aprobar, así que no se firmó nada.`,
   apps_method_sign_in: "Inicio de sesión",
   apps_method_key: "Con una clave",
-  apps_connected: "Conectado",
+  apps_connected: "Conectada",
   apps_reconnect: "Volver a iniciar sesión",
   apps_not_connected: "Sin conectar",
   apps_needs_setup: "Hay que configurarla",

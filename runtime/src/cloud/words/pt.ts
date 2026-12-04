@@ -258,7 +258,7 @@ export const pt: Words = {
   approval_not_approvable: (vendor: string) => `Esta ligação a ${vendor} já não pode ser aprovada, por isso nada foi assinado.`,
   apps_method_sign_in: "Início de sessão",
   apps_method_key: "Com uma chave",
-  apps_connected: "Ligado",
+  apps_connected: "Ligada",
   apps_reconnect: "Iniciar sessão novamente",
   apps_not_connected: "Não ligada",
   apps_needs_setup: "Tem de ser configurada primeiro",
