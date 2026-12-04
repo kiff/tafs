@@ -407,5 +407,91 @@
     return out;
   }
 
-  root.TafsMask = { maskText, maskCodes, maskURL, secretSpans, luhn, MASK, digitOf, DIGIT_ZEROS, SEPARATOR_RANGES };
+  // A field a password is typed into, by the shared rule (vectors/page-look.json `kinds`, the same for the page read, a
+  // look, and planque's hosted browser): its type or autocomplete; or, for a field a password can be typed into, that it was
+  // ever drawn as a password (a page's show-password toggle), or its words say so: its name, id, aria-label, placeholder,
+  // data-elements and label text match the password names, hold a password word, or hold the word for password in any of
+  // the apps' languages, anywhere, on a lower-cased copy with every run of spaces as one.
+  const PASSWORD_AUTOCOMPLETE = new RegExp("current-password|new-password", "i");
+  const PASSWORD_NAMES = new RegExp("passw(or)?d|passwd|pwd|passphrase", "i");
+  const PASSWORD_WORDS = ["pass", "pw", "mdp", "motdepasse"];
+  const PASSWORD_PHRASES = ["contrasenya", "contraseña", "fjalëkalim", "fjalëkalimi", "geslo", "hasło", "heslo", "jelszó", "kata sandi", "kennwort", "lozinka", "mot de passe", "mật khẩu", "palavra passe", "parol", "parola", "parola d accesso", "parole", "parolă", "parool", "passphrase", "password", "passwort", "salasõna", "senha", "slaptažodis", "wachtwoord", "zaporka", "şifre", "şifrə", "κωδικός πρόσβασης", "συνθηματικό", "лозинка", "нууц үг", "парола", "пароль", "գաղտնաբառ", "סיסמא", "סיסמה", "كلمة السر", "كلمة المرور", "پاس ورڈ", "पासवर्ड", "পাসওয়ার্ড", "รหัสผ่าน", "ລະຫັດຜ່ານ", "პაროლი", "ពាក្យសម្ងាត់", "パスワード", "密码", "密碼", "비밀번호", "암호", "contrasena", "haslo", "sifre"];
+  const NO_TYPING = new Set(["checkbox", "radio", "hidden", "submit", "button", "image", "reset", "file", "range", "color"]);
+
+  /** A field's names as words, lower-cased and joined by spaces: split at anything but a letter or a decimal digit, between
+   *  a letter and a digit, before a capital after a letter that isn't one, and before the last capital of an acronym a
+   *  lower-case letter follows. A mark belongs to the letter before it (the vector's `nameWords`). */
+  function wordsOf(text) {
+    const cls = (c) => (/[\p{L}\p{M}]/u.test(c) ? 1 : /\p{Nd}/u.test(c) ? 2 : 0);
+    const up = (c) => /\p{Lu}/u.test(c);
+    const cs = Array.from(String(text || ""));
+    const out = [];
+    let cur = "";
+    let prev = "";
+    cs.forEach((c, i) => {
+      const k = cls(c);
+      if (!k) {
+        if (cur) out.push(cur.toLowerCase());
+        cur = "";
+        return;
+      }
+      const next = cs[i + 1] ?? "";
+      if (cur && (cls(prev) !== k || (k === 1 && up(c) && (!up(prev) || (cls(next) === 1 && !up(next)))))) {
+        out.push(cur.toLowerCase());
+        cur = "";
+      }
+      cur += c;
+      prev = c;
+    });
+    if (cur) out.push(cur.toLowerCase());
+    return out.join(" ");
+  }
+
+  /** A password phrase in Latin, Cyrillic or Greek letters holds where a word starts; any other anywhere in the words. */
+  function phraseHeld(words, p) {
+    return /^[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}]/u.test(p) ? (" " + words).includes(" " + p) : words.includes(p);
+  }
+
+  /** How much label text a field is read by (the vector's `labels`): its first `most` labels in tree order, each its first
+   *  `chars` code points, so a page of nested labels costs a bounded read. */
+  const LABELS = Object.freeze({ most: 8, chars: 256 });
+
+  /** One label's text, cut to the bound: never more than `LABELS.chars` code points, read without splitting a whole long
+   *  string into characters. */
+  function labelCut(text) {
+    return Array.from(String(text || "").slice(0, 2 * LABELS.chars)).slice(0, LABELS.chars).join("");
+  }
+
+  /** The label text of a field's labels (`el.labels`, or any list of label elements): the first `LABELS.most`, each cut. */
+  function labelsText(labels) {
+    const out = [];
+    if (labels) for (let i = 0; i < labels.length && i < LABELS.most; i++) out.push(labelCut(labels[i].textContent));
+    return out.join(" ");
+  }
+
+  /** Whether a field is a password field, by the shared rule (vectors/page-look.json): `a` is its attributes (type,
+   *  autocomplete, name, id, aria-label, placeholder, data-elements), its label elements (`labels`, as `el.labels` gives
+   *  them) or one label's text (`label`), each read within the bound (`LABELS`), and whether it was ever drawn
+   *  as a password (`was_password`). The page read, a look and planque's hosted browser all read a field this way. */
+  function passwordField(a) {
+    const type = String(a.type || "text").toLowerCase();
+    if (type === "password" || PASSWORD_AUTOCOMPLETE.test(String(a.autocomplete || ""))) return true;
+    if (NO_TYPING.has(type)) return false;
+    if (a.was_password === true || a.was_password === "true") return true;
+    const pw = ["name", "id", "aria-label", "placeholder", "data-elements"].map((k) => String(a[k] || "")).join(" ") + " " + (a.labels ? labelsText(a.labels) : labelCut(a.label));
+    const words = wordsOf(pw);
+    return PASSWORD_NAMES.test(pw) || PASSWORD_WORDS.some((w) => (" " + words + " ").includes(" " + w + " ")) ||
+      PASSWORD_PHRASES.some((p) => phraseHeld(words, p));
+  }
+
+  /** The password lists as written here, for the test that holds them to the vector. */
+  const PASSWORD_LISTS = Object.freeze({
+    password_autocomplete: PASSWORD_AUTOCOMPLETE.source, password_names: PASSWORD_NAMES.source,
+    password_words: PASSWORD_WORDS, password_phrases: PASSWORD_PHRASES,
+  });
+
+  root.TafsMask = {
+    maskText, maskCodes, maskURL, secretSpans, luhn, MASK, digitOf, DIGIT_ZEROS, SEPARATOR_RANGES,
+    passwordField, wordsOf, PASSWORD_LISTS, LABELS, labelsText,
+  };
 })(globalThis);

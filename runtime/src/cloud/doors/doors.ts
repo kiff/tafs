@@ -7,6 +7,7 @@ import type { AgentsAPI, ResultPlace, Taf, Tafs } from "../handler.js";
 import { APPS, type DoorApp } from "./apps.js";
 import { type EmailProvider, replySubject } from "./email.js";
 import type { Kit } from "../brand.js";
+import { hasLongLinkRun } from "../linkruns.js";
 import { type Drawn, ownerMail, replyMail } from "../mail.js";
 import { API_DOOR, type APIDraft, type APIField, type APIKey, type Arrival, DOOR, type Door, doorKeys, type HeldReply, type DoorSecrets, type DoorStore, type Key, type Knock, NEEDS, type Need, type Reply, type Sent, whatsappSecretName } from "./model.js";
 import { cut } from "./text.js";
@@ -841,6 +842,9 @@ export function oneLine(s: string, max: number): string {
  * http(s), its host is plain (no userinfo, no backslash) and every host in it is allowed; anything else is inactive.
  */
 export function defang(text: string, live: { hosts?: readonly string[]; writer?: string } = {}): string {
+  // A run too long to read in time (linkruns.ts): nothing stays live, every "://" loses its colon and every dot between
+  // a host's characters becomes [.], in one linear pass.
+  if (hasLongLinkRun(text)) return text.replace(/:\/\//g, "[:]//").replace(/(?<=[a-z0-9-])\.(?=[a-z0-9-])/gi, "[.]");
   const hosts = (live.hosts ?? []).map((h) => h.toLowerCase());
   const writer = (live.writer ?? "").toLowerCase();
   const allowed = (h: string) => hosts.some((a) => h === a || h.endsWith(`.${a}`));

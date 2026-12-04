@@ -1,3 +1,3 @@
-• Scegli un piano: ogni piano come una scheda, con ciò che include e il prezzo di Google Play, e Scegli per acquistarlo.
+• Scegli un piano: ogni piano come una scheda, con ciò che include e il prezzo di Google Play, e il suo pulsante per acquistarlo.
 • Prepara tafs, nella Home: i passaggi che mancano per configurare tafs, ognuno con un pulsante, finché non sono tutti fatti.
 • Prima che Android lo chieda, una schermata dice cosa portano gli avvisi, così puoi attivarli o lasciarli per dopo.

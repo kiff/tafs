@@ -1,0 +1,1 @@
+- **iPhone, App Store 1.1: the iPhone set is whole.** Frames 02 (Coach builds the agent) and 05 (the apps you already use) join 01, 03 and 04 in English, French and German, over the iPhone's own Coach chat and Connect apps captures. The frame generator is now in the repo (`ios/store/screenshots/frames/`), so the next version's frames are made the same way.

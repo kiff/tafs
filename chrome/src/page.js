@@ -104,13 +104,45 @@
       const text = by.split(/\s+/).map((id) => document.getElementById(id)).filter(Boolean).map((n) => n.innerText).join(" ");
       if (clean(text)) return clean(text);
     }
-    if (el.labels && el.labels.length) return clean(Array.from(el.labels).map((l) => l.innerText).join(" "));
+    if (el.labels && el.labels.length) return clean(Array.from(el.labels).slice(0, M.LABELS.most).map((l) => l.innerText).join(" "));
     if (el.placeholder) return clean(el.placeholder);
     if (el.title) return clean(el.title);
     return clean(el.name || el.id || "");
   }
 
   const SECRET_NAMES = /(otp|one.?time|2fa|mfa|totp|verification.?code|security.?code|auth.?code|passcode|pin\b)/i;
+  // A password shown as text, by a "show password" toggle, is still a password: every element ever drawn as one is
+  // remembered, from the moment this script is first injected (each password field then, and each `type` change after,
+  // with its old value), for as long as the page lives. Its words decide the rest (TafsMask.passwordField).
+  const SEEN_PASSWORD = new WeakSet();
+  // The document and every open shadow root are watched: each one's password fields at once, then every `type` change and
+  // every element added (a new open shadow root is watched in its turn). A closed shadow root can't be reached from here.
+  const watchedRoots = new WeakSet();
+  let passwordWatch = null;
+  // Also called on every open root a read walks (roots, deepAll, composedText): a custom element upgraded after the page
+  // loaded attaches its root with no mutation to see, so the read is where it's first met.
+  function watchPasswords(scope) {
+    if (!scope || !passwordWatch || watchedRoots.has(scope)) return;
+    watchedRoots.add(scope);
+    for (const el of scope.querySelectorAll("input[type=password i]")) SEEN_PASSWORD.add(el);
+    passwordWatch.observe(scope, { subtree: true, childList: true, attributes: true, attributeFilter: ["type"], attributeOldValue: true });
+    for (const el of scope.querySelectorAll("*")) if (el.shadowRoot) watchPasswords(el.shadowRoot);
+  }
+  if (!root.__tafsPasswordWatch && typeof MutationObserver === "function" && typeof document !== "undefined") {
+    root.__tafsPasswordWatch = true;
+    passwordWatch = new MutationObserver((records) => {
+      for (const r of records) {
+        if (r.type === "attributes" && r.attributeName === "type" && String(r.oldValue || "").toLowerCase() === "password") SEEN_PASSWORD.add(r.target);
+        for (const n of r.addedNodes || []) {
+          if (n.nodeType !== 1) continue;
+          if (n.matches && n.matches("input[type=password i]")) SEEN_PASSWORD.add(n);
+          if (n.shadowRoot) watchPasswords(n.shadowRoot);
+          if (n.querySelectorAll) for (const el of n.querySelectorAll("*")) if (el.shadowRoot) watchPasswords(el.shadowRoot);
+        }
+      }
+    });
+    watchPasswords(document);
+  }
   const CARD_NAMES = /(card.?number|cardnum|cc.?num|cc-?number|cvc|cvv|csc|card.?code|expir|exp.?date|cc-?exp)/i;
 
   /** A field's kind, as the extension tells fields apart: planque's set (`wireKind`), plus `username` and `radio`. */
@@ -121,6 +153,12 @@
     const named = (el.name || "") + " " + (el.id || "") + " " + (el.getAttribute("aria-label") || "");
     if (tag === "select") return "select";
     if (tag === "textarea") return "textarea";
+    if (type === "password") SEEN_PASSWORD.add(el);
+    if (tag === "input" && M.passwordField({
+      type, autocomplete: auto, name: el.getAttribute("name"), id: el.getAttribute("id"), "aria-label": el.getAttribute("aria-label"),
+      placeholder: el.getAttribute("placeholder"), "data-elements": el.getAttribute("data-elements"), labels: el.labels,
+      was_password: SEEN_PASSWORD.has(el),
+    })) return "password";
     if (type === "password" || /current-password|new-password/.test(auto)) return "password";
     if (/cc-number|cc-csc|cc-exp/.test(auto) || CARD_NAMES.test(named)) return "card";
     if (auto.includes("one-time-code") || SECRET_NAMES.test(named)) return "code";
@@ -497,7 +535,10 @@
    */
   function composedText(root) {
     const hosts = [];
-    for (const el of root.querySelectorAll("*")) if (el.shadowRoot) hosts.push(el);
+    for (const el of root.querySelectorAll("*")) if (el.shadowRoot) {
+      hosts.push(el);
+      watchPasswords(el.shadowRoot);
+    }
     if (!hosts.length) return root.innerText;
     // Every element with a host at or under it: those are walked; any other subtree is one innerText.
     const holding = new Set();
@@ -519,6 +560,7 @@
         if (node.localName === "slot") {
           walk(node.assignedNodes({ flatten: true }), depth + 1);
         } else if (node.shadowRoot) {
+          watchPasswords(node.shadowRoot);
           walk(node.shadowRoot.childNodes, depth + 1);
         } else if (holding.has(node)) {
           walk(node.childNodes, depth + 1);
@@ -534,7 +576,10 @@
   /** Every element matching `selector` in `root` and in each open shadow root under it, nested roots included. */
   function deepAll(root, selector) {
     const out = Array.from(root.querySelectorAll(selector));
-    for (const el of root.querySelectorAll("*")) if (el.shadowRoot) out.push(...deepAll(el.shadowRoot, selector));
+    for (const el of root.querySelectorAll("*")) if (el.shadowRoot) {
+      watchPasswords(el.shadowRoot);
+      out.push(...deepAll(el.shadowRoot, selector));
+    }
     return out;
   }
 
@@ -879,6 +924,7 @@
           shotIncomplete = true;
           return out;
         }
+        watchPasswords(el.shadowRoot);
         out.push(el.shadowRoot);
       }
     }
@@ -1152,7 +1198,7 @@
   }
 
   function labelsText(el) {
-    return el.labels && el.labels.length ? Array.from(el.labels).map((l) => textForName(l)).join(" ") : "";
+    return el.labels && el.labels.length ? Array.from(el.labels).slice(0, M.LABELS.most).map((l) => textForName(l)).join(" ") : "";
   }
 
   /** The accessible name, never holding a field's value, masked and at most 300 characters. */

@@ -1771,8 +1771,21 @@ canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
 
 - **`prepare`:** makes the version with `releaseType: MANUAL` from the start (or takes one still `PREPARE_FOR_SUBMISSION`),
   attaches the TestFlight build named by its number (`VALID` only), and sets What's New in each locale from
-  `ios/store/whats-new/<version>/<locale>.txt` (App Store Connect's locale codes), then reads all three back. A locale the version
-  has no localization for stops it before any What's New is set. Screenshots stay in App Store Connect.
+  `ios/store/whats-new/<version>/<locale>.txt` (App Store Connect's locale codes), then reads all three back. It writes no new
+  localization: a What's New file for a locale the version has no localization for is left unset, and the log and the run's
+  summary name it (adding a language to the listing is `listing`, a step of its own). A version with none of the files'
+  locales stops it before any What's New is set. Screenshots are `screenshots`, a step of its own.
+- **`screenshots`:** replaces the version's screenshots in each locale named in `locales` (required), from
+  `ios/store/screenshots/<version>/<locale>/<device>/NN.png` in file order: `iphone` (6.9", `APP_IPHONE_67`) and `ipad`
+  (13", `APP_IPAD_PRO_3GEN_129`) for `IOS`, `mac` (`APP_DESKTOP`) for `MAC_OS`. Only the platform's own folders are read, so a
+  Mac run leaves `iphone/` and `ipad/` beside it alone. `devices` (`iphone,ipad` or `mac`) replaces only those; each must have
+  its folder in every locale. The version must be `PREPARE_FOR_SUBMISSION`.
+  Every file is checked first: a PNG of a size its display type takes (portrait or landscape), one to ten a set, and every
+  locale on the version. Anything wrong stops the run before any write. Then each set's old screenshots are deleted, and each
+  file is reserved, uploaded to the address App Store Connect gives (no API token goes there) and committed with its MD5. The
+  set is put in file order. Once every set is uploaded, they're read back together, so a slow App Store Connect never leaves
+  one half replaced: each one's count, every screenshot `COMPLETE`, in file order (a `FAILED` one stops the run). It writes
+  nothing else.
 - **`release`:** a version Apple approved and manual release held (`PENDING_DEVELOPER_RELEASE`) goes live. Any other state stops
   with the state, and nothing is sent.
 - **`listing`:** writes the store listing for every locale folder under `ios/store/listing/<locale>/` (`name.txt` and
@@ -1788,11 +1801,13 @@ canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
   New). Name and subtitle are left as they are, and so is any locale the app isn't named in yet, since App Store Connect
   takes a version's text only in a locale the app has a name in. The log says each one held. Run `listing` once the app
   info is open again.
-- **New subscriptions go in with their version:** `submit` takes `products`, the subscriptions' product ids. Each one named
-  must be `READY_TO_SUBMIT` and is submitted (`subscriptionSubmissions`) before the version, then read back. Any subscription
-  `READY_TO_SUBMIT` that isn't named stops the run before anything is written, so a version never goes to review without a
-  product it sells. After the submit, the run fails unless each named one reads back `WAITING_FOR_REVIEW` or `IN_REVIEW`.
-  If a run stopped partway (one subscription submitted, the next refused), the first is no longer ready, so a re-run
+- **New products go in with their version:** `submit` takes `products`, the product ids of new subscriptions and new
+  credit packs (consumables). Each one named must be `READY_TO_SUBMIT` and is submitted (`subscriptionSubmissions`, or
+  `inAppPurchaseSubmissions` for a pack) before the version, then read back. Any subscription or pack `READY_TO_SUBMIT`
+  that isn't named stops the run before anything is written, so a version never goes to review without a product it
+  sells. The app's in-app purchases are read in one page of 200; more stops the run. After the submit, the run fails
+  unless each named one reads back `WAITING_FOR_REVIEW` or `IN_REVIEW`.
+  If a run stopped partway (one product submitted, the next refused), the first is no longer ready, so a re-run
   naming both stops: name only the ones left.
 - **`submit`:** a staged version (`PREPARE_FOR_SUBMISSION`, with a build) gets `releaseType: MANUAL`, read back before anything
   else (a version that doesn't read MANUAL is never submitted), then goes into a new review submission, or the open one

@@ -339,15 +339,14 @@ tests run in a debug-only `TestHostActivity` (`createStableComposeRule`), which 
 changes in place: on a just-booted emulator the system settles after the first test starts, and an
 ordinary activity recreated then would drop the test's screen ("No compose hierarchies found").
 
-**The PC runner (`pc-ci`).** With the repository variable `PC_CI` set to `on`, the `test` job and the two UI shards run on
-a self-hosted runner, labelled `pc-ci`, only for a pull request from a branch of this repository that a person opened. A
+**The PC runner (`pc-ci`).** With the repository variable `PC_CI` set to `on`, the `test` job runs on a self-hosted runner, labelled `pc-ci`, only for a pull request from a branch of this repository that a person opened. A
 push to main never runs there: main's caches (Gradle's, and the emulator's image), which `release` and `release-start`
 restore, are written only on GitHub's runners. A fork's pull request, Dependabot's (a new library nobody has read yet), a
 run by hand, every release job and every other workflow stay on GitHub's own runners too. `PC_CI` off, or unset, puts every job back
 on GitHub's runners with nothing else changed. The runner takes one job at a time and never keeps anything between jobs:
 - **Registered on this repository only**, never on the organisation, with updates off (it's updated by hand).
 - **A second lock:** its job-started hook fails the job before its first step unless it's this repository's `android.yml`,
-  job `test` or `ui-shard`, on a pull request whose head is in this repository, never a push, and never one Dependabot
+  job `test`, on a pull request whose head is in this repository, never a push, and never one Dependabot
   opened or triggered.
 - **A fresh home per job:** a copy-on-write layer over a read-only Android SDK (platform 37.0, build-tools 37.0.0, the
   emulator and the API 34 `google_apis` x86_64 image). The layer is deleted after the job, with every process the job
@@ -355,7 +354,16 @@ on GitHub's runners with nothing else changed. The runner takes one job at a tim
 - **Its own network:** the job reaches the internet and nothing on the machine or its network, through a namespace of
   its own whose private, link-local and loopback ranges are dropped.
 - **No privileges:** its own user, no sudo, no cron, `/dev/kvm` only among devices. The runner's files, its settings and
-  the hook are read-only to the job. That's why the UI shards' "Enable KVM" step runs on GitHub's runners only.
+  the hook are read-only to the job. That's why the "Enable KVM" step runs on GitHub's runners only.
+- **Why the UI shards stay on GitHub's runners:** the emulator doesn't start there. On the PC, with the same emulator
+  (37.3.10), image and flags as the shards, QEMU exits with code 1 as soon as it starts when it runs as the runner's user
+  with KVM. It runs as that user without KVM (`-accel off`), and as root with KVM. It fails the same inside or outside the
+  job's network namespace, and with 1,024 or 65,536 open files. That user is in the `kvm` group and can read and write
+  `/dev/kvm`, so the cause isn't found yet. The emulator wrapper hides QEMU's own error, which is where to look next.
+  Until then `ui-shard` runs on `ubuntu-latest` whatever `PC_CI` says, and the hook takes `test` only.
+- **Its Gradle cache starts cold:** a pull request's jobs there restored no Gradle home ("no match found"), so `test`
+  builds from nothing (about 8 minutes for the unit tests and debug builds, against 0.5–5 on GitHub's runners). Why the
+  key doesn't match main's entry is the other open question.
 - **What a job there can read:** the `test` job's one secret, `GOOGLE_SERVICES_JSON` (Firebase's client settings,
   the same values every APK carries in its resources), and the runner's own credentials. So the job could keep a rogue
   listener for `pc-ci` jobs. If anything about it looks wrong, delete the runner in the repository's settings and set
@@ -2327,6 +2335,7 @@ since Play refuses a phone screenshot whose long side is more than twice its sho
    for tafs cloud's words (`sample.coach.*`).
 5. **Sign in with KIFF**, the phone's one way: KIFF's code and Open KIFF to approve, while KIFF waits.
 6. **You're connected.**
+7. **The Record** (`7-record`): what each taf did and what was held, in the sample's words.
 
 The sample runs on the phone's own clock, so its held calls are waiting rather than expired, and the phone's fingerprint is set
 up for approvals and named in its language (`LocalBiometry`, as `MainActivity` provides it). The first-run card's picture of Needs you names it through `Biometry.approvingWith`: never the screen lock, which never approves, so a phone with no strong biometric reads "Approve once with your fingerprint" there. The sample's templates (`TafTemplates`) read their words each time, so each language draws its own. Its five jobs are
@@ -2345,8 +2354,26 @@ images are written only when asked:
 cd android && ./gradlew :app:testDebugUnitTest --tests bot.tafs.app.PhoneStoreScreenshots -PphoneScreenshots
 ```
 
-Otherwise the test still draws every screen, so one that no longer draws fails CI. Uploading them to Play's listing is a
-store change, made by hand on the owner's yes.
+Otherwise the test still draws every screen, so one that no longer draws fails CI.
+
+### The listing's images
+
+Uploading them to Play's listing is a store change, made only on the owner's yes. `android/play/play_images.py` does it,
+from the **Play images** workflow (`play-images.yml`, by hand, on main only), for three kinds per listing language:
+`phone-frames/<locale>/` (2 to 8: the captures above inside the listing's frames and words, from the frames generator),
+`wear-screenshots/<locale>/` (1 to 8, square, the watch's own screen with no frame or caption, as Play's Wear rules want) and `feature-graphic/<locale>.png` (exactly 1024 × 500). A language with no folder
+is left as Play has it. It never touches the listing's text, a track or a release.
+
+- **Check** (`--check`, also in `test`): each image against Play's rules, read locally: PNG or JPEG with no alpha channel,
+  a phone screenshot 320 to 3,840 px a side with its long side at most twice the short, a Wear one square and at least
+  384 px. It prints a digest of exactly these files in this order.
+- **Plan** (`mode: plan`): opens an edit, reads Play's images for each language and kind beside these, says which would be
+  replaced, and deletes the edit unsaved. It steps aside while an Android upload may run, as Play status does.
+- **Apply** (`mode: apply`, with the plan's digest): refused before any call unless the files' digest is that one. Then one
+  edit replaces Play's images with these, in order, reads them back by their SHA-256, and drops the edit unsaved if any
+  differ. It commits as the release does (`play_internal.commit`): under managed publishing a listing change goes for review,
+  so the run commits only with `console_clear` ticked after Play Console was checked to hold nothing else. It waits in the
+  releases' own group (`play-edits`), so it never cuts an upload.
 
 ## Tests
 

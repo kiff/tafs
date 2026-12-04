@@ -1,3 +1,3 @@
-• Choisir une offre : chaque offre sous forme de carte, avec ce qu'elle comprend et le prix Google Play, et Choisir pour l'acheter.
+• Choisir un forfait : chaque forfait sous forme de carte, avec ce qu'il comprend et le prix Google Play, et son propre bouton pour l'acheter.
 • Préparer tafs, sur l'accueil : les étapes qui restent pour configurer tafs, chacune avec un bouton, jusqu'à ce qu'elles soient toutes faites.
 • Avant qu'Android vous le demande, un écran dit ce qu'apportent les alertes, pour les activer ou les laisser pour plus tard.

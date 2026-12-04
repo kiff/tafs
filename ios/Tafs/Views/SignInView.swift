@@ -314,8 +314,9 @@ struct SettingsView: View {
     @State private var openAlerts = Screenshots.enabled && Screenshots.screen == "alerts"
     /// `-tab account -screen devices`: Devices pushed in Account, over the sample, for the reference set.
     @State private var openDevices = Screenshots.enabled && Screenshots.screen == "devices"
-    /// `-tab account -screen connect-apps -browser YES`: Connect apps pushed in Account, for browser batch 2's screenshots.
-    @State private var openConnectApps = Screenshots.browser && Screenshots.screen == "connect-apps"
+    /// `-tab account -screen connect-apps`: Connect apps pushed in Account, over the sample's apps list (the store shot,
+    /// as the iPad's and the Mac's), or over browser batch 2's with `-browser YES`.
+    @State private var openConnectApps = Screenshots.enabled && Screenshots.screen == "connect-apps"
     /// A screen of Settings asked for by name (`AppModel.requestedAccountPage`), and deleting
     /// the account, which is its own sheet.
     @State private var opened: AppModel.AccountPage?

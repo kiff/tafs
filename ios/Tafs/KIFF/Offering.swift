@@ -51,11 +51,13 @@ struct Offering: Decodable, Equatable {
 
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
-            // An item with no id, a kind this app doesn't know, nothing visible to name it or say what it gives, or no
-            // credits, is no card: left out.
+            // An item with no id, a kind this app doesn't know, nothing visible to name it, or no credits, is no card: left
+            // out. A plan KIFF sends with an empty `line` is still listed, with "" (vectors/plan-cards.json): it just can't be
+            // built on. A pack's line is its only name in Add credits, so a pack without one is still left out.
             guard let id = Offering.text(c, .id), id.range(of: #"\A[a-z0-9][a-z0-9_-]{0,63}\z"#, options: .regularExpression) != nil,
                   let kind = Offering.text(c, .kind).flatMap(Kind.init(rawValue:)),
-                  let name = Offering.text(c, .name), let line = Offering.text(c, .line),
+                  let name = Offering.text(c, .name),
+                  let line = Offering.text(c, .line) ?? (kind == .plan ? ((try? c.decodeIfPresent(String.self, forKey: .line)) ?? nil).map({ _ in "" }) : nil),
                   let credits = (try? c.decodeIfPresent(Int.self, forKey: .credits)) ?? nil, credits > 0 else {
                 throw DecodingError.dataCorrupted(.init(codingPath: c.codingPath, debugDescription: "an offering item that doesn't read"))
             }

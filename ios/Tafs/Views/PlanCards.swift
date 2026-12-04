@@ -33,7 +33,27 @@ struct PlanCards: View {
     /// The App Store's product for a plan, once it has priced it with a period, KIFF's or the App Store's: a price is
     /// drawn only with its period (App Review 3.1.2), so without one the plan is as unpriced, on its card and in the terms.
     private func priced(_ plan: Offering.Item) -> StoreProduct? {
-        plan.product.flatMap { purchases.products[$0] }.flatMap { offering.words.perMonth != nil || $0.subscription?.period != nil ? $0 : nil }
+        Self.priced(plan, in: offering, products: purchases.products)
+    }
+
+    static func priced(_ plan: Offering.Item, in offering: Offering, products: [String: StoreProduct]) -> StoreProduct? {
+        plan.product.flatMap { products[$0] }.flatMap { offering.words.perMonth != nil || $0.subscription?.period != nil ? $0 : nil }
+    }
+
+    /// What's in a card's button's place, as vectors/plan-cards.json names it, never empty: Choose; Current plan; KIFF's
+    /// billed-elsewhere line where another store bills the plan and KIFF sent it; the App Store hasn't priced it (with a
+    /// period) for this account; or, for any other card `Offering.draw` draws none for, not available here.
+    enum Slot: String {
+        case choose, current
+        case billedElsewhere = "billed_elsewhere", notPriced = "not_priced", notAvailable = "not_available"
+    }
+
+    static func slot(_ plan: Offering.Item, in offering: Offering, priced: StoreProduct?) -> Slot {
+        switch offering.draw(plan) {
+        case .current: return .current
+        case .none: return offering.billedByAnother && offering.billedElsewhere != nil ? .billedElsewhere : .notAvailable
+        case .choose: return priced == nil ? .notPriced : .choose
+        }
     }
 
     /// One plan, full width: its name and who it's for; the App Store's price on one line and KIFF's period line; its button
@@ -102,16 +122,17 @@ struct PlanCards: View {
     }
 
     @ViewBuilder private func button(_ plan: Offering.Item, product: StoreProduct?) -> some View {
-        // What's drawn is `Offering.draw`, the rule vectors/offering-buy.json pins: Current plan, no button, or Choose.
-        let drawn = offering.draw(plan)
-        if drawn == .current {
+        // What's drawn is `Slot`, from `Offering.draw` (the rule vectors/offering-buy.json pins) and the App Store's price,
+        // as vectors/plan-cards.json pins it.
+        let slot = Self.slot(plan, in: offering, priced: product)
+        if slot == .current {
             Text(Words.Plans.current).scaledFont(15, weight: .semibold).foregroundColor(Theme.ok)
                 .accessibilityIdentifier("plans.current.\(plan.id)")
-        } else if drawn == .none {
+        } else if slot == .billedElsewhere || slot == .notAvailable {
             // KIFF's own line in the button's place where it sent one (another store bills the plan); else the app's own,
             // so a card is never blank.
             Group {
-                if offering.billedByAnother, let elsewhere = offering.billedElsewhere {
+                if slot == .billedElsewhere, let elsewhere = offering.billedElsewhere {
                     Text(verbatim: elsewhere)
                 } else {
                     Text(Words.Plans.notAvailable)
@@ -119,7 +140,7 @@ struct PlanCards: View {
             }
             .scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("plans.none.\(plan.id)")
-        } else if product == nil {
+        } else if slot == .notPriced {
             // KIFF sells it here, but the App Store hasn't priced it for this account: said in the button's place, never a
             // blank card or a price from anywhere else.
             Text(Words.Plans.notAvailableAppStore(plan: plan.name)).scaledFont(13).foregroundColor(Theme.soft)

@@ -3,6 +3,8 @@
 require "minitest/autorun"
 require "stringio"
 require "yaml"
+require "tmpdir"
+require "fileutils"
 require_relative "asc-release"
 
 class AscReleaseTest < Minitest::Test
@@ -10,10 +12,11 @@ class AscReleaseTest < Minitest::Test
   VERSION = "/v1/apps/SECRET-APP/appStoreVersions?filter[platform]=IOS&filter[versionString]=1.1"
 
   # A fake App Store Connect: answers by "method path", records every call, and lets a test change a version's state.
-  def fake(state:, release_type: "AFTER_APPROVAL", build: true, open_submission: false, open_items: [], keeps_type: true, subs: {}, hidden: 0, sub_after: "WAITING_FOR_REVIEW")
+  def fake(state:, release_type: "AFTER_APPROVAL", build: true, open_submission: false, open_items: [], keeps_type: true, subs: {}, hidden: 0, sub_after: "WAITING_FOR_REVIEW", iaps: {}, iap_more: false)
     calls = []
     v = { "release" => release_type, "state" => state }
     subs = subs.dup
+    iaps = iaps.dup
     api = lambda do |method, path, _label = nil, body = nil, _ok = []|
       calls << [method, path, body]
       case "#{method} #{path}"
@@ -36,6 +39,11 @@ class AscReleaseTest < Minitest::Test
           "data" => subs.keys.map { |pid| { "type" => "subscriptions", "id" => "SECRET-#{pid}" } },
           "meta" => { "paging" => { "total" => subs.size + hidden } } } } }
         [200, { "data" => [group], "included" => subs.map { |pid, st| { "type" => "subscriptions", "id" => "SECRET-#{pid}", "attributes" => { "productId" => pid, "state" => st } } } }]
+      when "get /v1/apps/SECRET-APP/inAppPurchasesV2?limit=200"
+        [200, { "data" => iaps.map { |pid, st| { "type" => "inAppPurchases", "id" => "SECRET-#{pid}", "attributes" => { "productId" => pid, "state" => st } } },
+                "links" => iap_more ? { "next" => "https://api.example/next" } : {} }]
+      when "post /v1/inAppPurchaseSubmissions"
+        pid = body[:data][:relationships][:inAppPurchaseV2][:data][:id].sub("SECRET-", ""); iaps[pid] = sub_after; [201, {}]
       when "post /v1/subscriptionSubmissions"
         pid = body[:data][:relationships][:subscription][:data][:id].sub("SECRET-", ""); subs[pid] = sub_after; [201, {}]
       when "post /v1/reviewSubmissions" then [201, { "data" => { "id" => "SECRET-S" } }]
@@ -179,6 +187,42 @@ class AscReleaseTest < Minitest::Test
     err = assert_raises(AscRelease::Failure) { AscRelease.check(409, { "errors" => [{ "code" => "STATE_ERROR", "detail" => "SECRET-V" }] }, "submitting") }
     assert_equal "App Store Connect answered 409 at submitting (STATE_ERROR)", err.message
   end
+
+  def test_submit_sends_the_named_credit_packs_with_the_subscriptions_and_reads_them_back
+    subs = { "bot.tafs.soloplus.monthly" => "READY_TO_SUBMIT" }
+    packs = { "bot.tafs.credits.1000" => "READY_TO_SUBMIT", "bot.tafs.credits.3000" => "READY_TO_SUBMIT", "bot.tafs.credits.500" => "APPROVED" }
+    api, calls = fake(state: "PREPARE_FOR_SUBMISSION", subs: subs, iaps: packs)
+    text = run_with(api, %w[bot.tafs.soloplus.monthly bot.tafs.credits.1000 bot.tafs.credits.3000])
+    order = calls.map { |m, p, _| "#{m} #{p}" }
+    sent = order.each_index.select { |i| order[i] == "post /v1/inAppPurchaseSubmissions" }
+    assert_equal 2, sent.size
+    assert_operator sent.max, :<, order.index("patch /v1/reviewSubmissions/SECRET-S")
+    assert_includes text, "bot.tafs.credits.1000: WAITING_FOR_REVIEW"
+    assert_includes text, "bot.tafs.credits.3000: WAITING_FOR_REVIEW"
+    assert_includes text, "bot.tafs.soloplus.monthly: WAITING_FOR_REVIEW"
+    refute_match(/SECRET/, text)
+  end
+
+  def test_submit_stops_when_a_ready_credit_pack_isnt_named_and_writes_nothing
+    api, calls = fake(state: "PREPARE_FOR_SUBMISSION", iaps: { "bot.tafs.credits.1000" => "READY_TO_SUBMIT", "bot.tafs.credits.12000" => "READY_TO_SUBMIT" })
+    err = assert_raises(AscRelease::Failure) { run_with(api, %w[bot.tafs.credits.1000]) }
+    assert_match(/bot.tafs.credits.12000 is ready to submit but not named/, err.message)
+    assert_equal ["get"], calls.map(&:first).uniq
+  end
+
+  def test_submit_stops_when_a_named_credit_pack_isnt_ready_and_writes_nothing
+    api, calls = fake(state: "PREPARE_FOR_SUBMISSION", iaps: { "bot.tafs.credits.1000" => "MISSING_METADATA" })
+    err = assert_raises(AscRelease::Failure) { run_with(api, %w[bot.tafs.credits.1000]) }
+    assert_match(/bot.tafs.credits.1000 is MISSING_METADATA, not READY_TO_SUBMIT/, err.message)
+    assert_equal ["get"], calls.map(&:first).uniq
+  end
+
+  def test_submit_stops_when_the_in_app_purchases_dont_fit_one_page
+    api, calls = fake(state: "PREPARE_FOR_SUBMISSION", iaps: { "bot.tafs.credits.1000" => "READY_TO_SUBMIT" }, iap_more: true)
+    err = assert_raises(AscRelease::Failure) { run_with(api, %w[bot.tafs.credits.1000]) }
+    assert_match(/more in-app purchases than one page/, err.message)
+    assert_equal ["get"], calls.map(&:first).uniq
+  end
 end
 
 class AscPrepareTest < Minitest::Test
@@ -255,10 +299,19 @@ class AscPrepareTest < Minitest::Test
     end
   end
 
-  def test_prepare_stops_before_any_whats_new_when_a_locale_is_missing
+  def test_prepare_sets_whats_new_where_the_version_has_the_locale_and_names_the_rest
     api, calls = fake(locales: %w[en-US])
+    text = prep(api)
+    assert_includes text, "What's New left unset in fr-FR (no localization on the version; adding one is a listing write)"
+    assert_includes text, "What's New in en-US"
+    assert_includes writes(calls), "patch /v1/appStoreVersionLocalizations/SECRET-L-en-US"
+    refute(writes(calls).any? { |w| w.include?("fr-FR") || w.start_with?("post /v1/appStoreVersionLocalizations") })
+  end
+
+  def test_prepare_stops_before_any_whats_new_when_the_version_has_none_of_the_locales
+    api, calls = fake(locales: %w[ja])
     err = assert_raises(AscRelease::Failure) { prep(api) }
-    assert_match(/no fr-FR localization: no What's New was set/, err.message)
+    assert_match(/has none of the What's New locales as a localization: no What's New was set/, err.message)
     refute(writes(calls).any? { |w| w.include?("Localizations") })
   end
 
@@ -410,5 +463,238 @@ class StoreReleaseWorkflowTest < Minitest::Test
         assert_includes run, "set -o pipefail", "#{name} / #{step["name"]}: says pipefail itself too"
       end
     end
+  end
+end
+
+class AscScreenshotsTest < Minitest::Test
+  APP = "/v1/apps?filter[bundleId]=bot.tafs.app"
+
+  def self.png(w, h)
+    "\x89PNG\r\n\x1A\n".b + [13].pack("N") + "IHDR".b + [w, h].pack("NN") + "\x08\x06\x00\x00\x00".b + "rest".b
+  end
+  IPHONE = png(1320, 2868)
+  IPAD = png(2064, 2752)
+  MAC = png(1440, 900)
+
+  # A fake App Store Connect for screenshots: sets per locale, screenshots per set, each COMPLETE after `polls` reads.
+  def fake(platform: "IOS", state: "PREPARE_FOR_SUBMISSION", locales: %w[en-US fr-FR], sets: {}, polls: 1, fail_state: nil)
+    calls = []
+    puts_ = []
+    shots = Hash.new { |h, k| h[k] = [] }
+    sets = sets.dup
+    reads = Hash.new(0)
+    n = 0
+    vpath = "/v1/apps/SECRET-APP/appStoreVersions?filter[platform]=#{platform}&filter[versionString]=1.1"
+    api = lambda do |method, path, _label, body = nil, _ok = []|
+      calls << [method, path, body]
+      case "#{method} #{path}"
+      when "get #{APP}" then [200, { "data" => [{ "id" => "SECRET-APP" }] }]
+      when "get #{vpath}" then [200, { "data" => [{ "id" => "SECRET-V", "attributes" => { "appStoreState" => state } }] }]
+      when "get /v1/appStoreVersions/SECRET-V/appStoreVersionLocalizations?limit=50"
+        [200, { "data" => locales.map { |l| { "id" => "SECRET-L-#{l}", "attributes" => { "locale" => l } } } }]
+      when %r{\Aget /v1/appStoreVersionLocalizations/SECRET-L-(.+)/appScreenshotSets}
+        loc = Regexp.last_match(1)
+        [200, { "data" => sets.select { |k, _| k[0] == loc }.map { |(l, t), id| { "id" => id, "attributes" => { "screenshotDisplayType" => t } } } }]
+      when "post /v1/appScreenshotSets"
+        loc = body[:data][:relationships][:appStoreVersionLocalization][:data][:id].sub("SECRET-L-", "")
+        id = "SECRET-SET-#{loc}-#{body[:data][:attributes][:screenshotDisplayType]}"
+        sets[[loc, body[:data][:attributes][:screenshotDisplayType]]] = id
+        [201, { "data" => { "id" => id } }]
+      when %r{\Aget /v1/appScreenshotSets/(.+)/appScreenshots}
+        sid = Regexp.last_match(1)
+        reads[sid] += 1
+        done = reads[sid] > polls
+        [200, { "data" => shots[sid].map { |i| { "id" => i, "attributes" => { "assetDeliveryState" => { "state" => fail_state || (done ? "COMPLETE" : "UPLOAD_COMPLETE") } } } } }]
+      when %r{\Adelete /v1/appScreenshots/(.+)}
+        gone = Regexp.last_match(1)
+        shots.each_value { |l| l.delete(gone) }
+        [204, {}]
+      when "post /v1/appScreenshots"
+        sid = body[:data][:relationships][:appScreenshotSet][:data][:id]
+        id = "SECRET-SHOT-#{n += 1}"
+        shots[sid] << id
+        reads[sid] = 0
+        [201, { "data" => { "id" => id, "attributes" => { "uploadOperations" => [
+          { "method" => "PUT", "url" => "https://upload.example/SECRET-#{id}", "offset" => 0, "length" => 8,
+            "requestHeaders" => [{ "name" => "Content-Type", "value" => "image/png" }] },
+          { "method" => "PUT", "url" => "https://upload.example/SECRET-#{id}-2", "offset" => 8, "length" => body[:data][:attributes][:fileSize] - 8,
+            "requestHeaders" => [] },
+        ] } } }]
+      when %r{\Apatch /v1/appScreenshots/}, %r{\Apatch /v1/appScreenshotSets/.+/relationships/appScreenshots}
+        [200, {}]
+      else
+        raise "unexpected #{method} #{path}"
+      end
+    end
+    put = ->(m, url, h, bytes) { puts_ << [m, url, h, bytes] }
+    [api, put, calls, puts_, shots]
+  end
+
+  def shoot(api, put, shots, platform: "IOS")
+    out = StringIO.new
+    AscRelease.run(api, "screenshots", platform, "1.1", "1.1", shots: shots, put: put, out: out)
+    out.string
+  end
+
+  def writes(calls)
+    calls.reject { |m, _, _| m == "get" }.map { |m, p, _| "#{m} #{p}" }
+  end
+
+  def files(bytes, n = 2)
+    (1..n).map { |i| [format("%02d.png", i), bytes] }
+  end
+
+  def test_screenshots_replace_each_set_in_file_order_and_read_back_complete
+    api, put, calls, puts_, shots = fake(sets: { ["en-US", "APP_IPHONE_67"] => "SECRET-OLDSET" }, polls: 2)
+    # The old iPhone set holds one screenshot, which goes.
+    api.("post", "/v1/appScreenshots", "seed", { data: { attributes: { fileSize: 30 }, relationships: { appScreenshotSet: { data: { id: "SECRET-OLDSET" } } } } })
+    calls.clear
+    text = shoot(api, put, { "en-US" => { "iphone" => files(IPHONE), "ipad" => files(IPAD, 1) }, "fr-FR" => { "iphone" => files(IPHONE, 3) } })
+    assert_includes writes(calls), "delete /v1/appScreenshots/SECRET-SHOT-1"
+    assert_equal 2, writes(calls).count("post /v1/appScreenshotSets"), "en-US's iPad and fr-FR's iPhone sets are made; en-US's iPhone set is kept"
+    assert_equal 6, writes(calls).count("post /v1/appScreenshots")
+    assert_equal 12, puts_.size
+    assert_equal IPHONE.byteslice(0, 8), puts_.first[3]
+    assert_equal({ "Content-Type" => "image/png" }, puts_.first[2])
+    committed = calls.select { |m, p, _| m == "patch" && p.start_with?("/v1/appScreenshots/") }
+    assert_equal OpenSSL::Digest::MD5.hexdigest(IPHONE), committed.first[2][:data][:attributes][:sourceFileChecksum]
+    assert(committed.all? { |_, _, b| b[:data][:attributes][:uploaded] == true })
+    order = calls.find { |m, p, _| m == "patch" && p == "/v1/appScreenshotSets/SECRET-OLDSET/relationships/appScreenshots" }
+    assert_equal %w[SECRET-SHOT-2 SECRET-SHOT-3], order[2][:data].map { |d| d[:id] }
+    assert_equal ["SECRET-SHOT-2", "SECRET-SHOT-3"], shots["SECRET-OLDSET"]
+    assert_includes text, "iPhone and iPad 1.1 en-US iphone: 2 screenshots, COMPLETE"
+    assert_includes text, "iPhone and iPad 1.1 fr-FR iphone: 3 screenshots, COMPLETE"
+    refute_match(/SECRET|upload\.example/, text)
+  end
+
+  def test_the_mac_takes_its_own_folder_and_sizes
+    api, put, calls, = fake(platform: "MAC_OS", locales: %w[en-US])
+    text = shoot(api, put, { "en-US" => { "mac" => files(MAC) } }, platform: "MAC_OS")
+    assert_includes text, "macOS 1.1 en-US mac: 2 screenshots, COMPLETE"
+    made = calls.find { |m, p, _| m == "post" && p == "/v1/appScreenshotSets" }
+    assert_equal "APP_DESKTOP", made[2][:data][:attributes][:screenshotDisplayType]
+    api, put, calls, = fake(platform: "MAC_OS", locales: %w[en-US])
+    err = assert_raises(AscRelease::Failure) { shoot(api, put, { "en-US" => { "iphone" => files(IPHONE) } }, platform: "MAC_OS") }
+    assert_match(/isn't a macOS 1.1 device/, err.message)
+    assert_empty writes(calls)
+  end
+
+  def test_a_wrong_size_or_a_non_png_stops_before_any_write
+    [[files(IPAD), /01.png is 2064x2752, not a size APP_IPHONE_67 takes/], [[["01.png", "not a png"]], /isn't a PNG/]].each do |list, message|
+      api, put, calls, puts_ = fake
+      err = assert_raises(AscRelease::Failure) { shoot(api, put, { "en-US" => { "ipad" => files(IPAD, 1), "iphone" => list } }) }
+      assert_match(message, err.message)
+      assert_empty writes(calls)
+      assert_empty puts_
+    end
+  end
+
+  def test_a_landscape_screenshot_of_a_size_it_takes_passes
+    api, put, = fake
+    assert_includes shoot(api, put, { "en-US" => { "ipad" => [["01.png", self.class.png(2752, 2064)]] } }), "en-US ipad: 1 screenshots, COMPLETE"
+  end
+
+  def test_more_than_ten_or_none_stops_before_any_write
+    [files(IPHONE, 11), []].each do |list|
+      api, put, calls, = fake
+      err = assert_raises(AscRelease::Failure) { shoot(api, put, { "en-US" => { "iphone" => list } }) }
+      assert_match(/not 1 to 10: nothing was uploaded/, err.message)
+      assert_empty writes(calls)
+    end
+  end
+
+  def test_a_locale_the_version_lacks_stops_before_any_write
+    api, put, calls, = fake(locales: %w[en-US])
+    err = assert_raises(AscRelease::Failure) { shoot(api, put, { "en-US" => { "iphone" => files(IPHONE) }, "de-DE" => { "iphone" => files(IPHONE) } }) }
+    assert_match(/has no de-DE localization: nothing was uploaded/, err.message)
+    assert_empty writes(calls)
+  end
+
+  def test_a_version_past_preparation_is_never_touched
+    api, put, calls, = fake(state: "WAITING_FOR_REVIEW")
+    err = assert_raises(AscRelease::Failure) { shoot(api, put, { "en-US" => { "iphone" => files(IPHONE) } }) }
+    assert_match(/is WAITING_FOR_REVIEW, not PREPARE_FOR_SUBMISSION/, err.message)
+    assert_empty writes(calls)
+  end
+
+  def test_every_set_is_uploaded_before_any_is_waited_on
+    api, put, calls, = fake(polls: 3)
+    shoot(api, put, { "en-US" => { "iphone" => files(IPHONE), "ipad" => files(IPAD, 1) } })
+    order = calls.map { |m, p, _| "#{m} #{p}" }
+    ordered = order.each_index.select { |i| order[i].match?(%r{\Apatch /v1/appScreenshotSets/.+/relationships/appScreenshots}) }
+    assert_equal 2, ordered.size
+    iphone = "get /v1/appScreenshotSets/SECRET-SET-en-US-APP_IPHONE_67/appScreenshots?limit=50"
+    # The iPhone set, once uploaded, isn't read again until the iPad set is uploaded too.
+    refute(order[ordered[0]..ordered[1]].include?(iphone), "the first set was waited on before the second was uploaded")
+    assert_operator order[ordered[1]..].count(iphone), :>=, 2
+  end
+
+  def test_a_set_read_back_in_another_order_stops_the_run
+    api, put, _calls, _puts, shots = fake
+    reorder = lambda do |method, path, label, body = nil, ok = []|
+      r = api.(method, path, label, body, ok)
+      r[1]["data"] = r[1]["data"].reverse if method == "get" && path.match?(%r{/appScreenshotSets/.+/appScreenshots}) && r[1]["data"].is_a?(Array)
+      r
+    end
+    err = assert_raises(AscRelease::Failure) { shoot(reorder, put, { "en-US" => { "iphone" => files(IPHONE) } }) }
+    assert_match(/in another order than the files'/, err.message)
+  end
+
+  def tree(layout)
+    root = Dir.mktmpdir
+    layout.each do |locale, devices|
+      devices.each do |device, (bytes, n)|
+        FileUtils.mkdir_p(File.join(root, locale, device))
+        n.times { |i| File.binwrite(File.join(root, locale, device, format("%02d.png", i + 1)), bytes) }
+      end
+    end
+    root
+  end
+
+  def test_a_mac_run_reads_only_the_mac_folder_beside_the_ios_ones
+    root = tree("en-US" => { "iphone" => [IPHONE, 3], "ipad" => [IPAD, 5], "mac" => [MAC, 5] })
+    shots = AscRelease.load_shots(root, "MAC_OS", "en-US", "")
+    assert_equal ["mac"], shots["en-US"].keys
+    assert_equal %w[01.png 02.png 03.png 04.png 05.png], shots["en-US"]["mac"].map(&:first)
+    api, put, = fake(platform: "MAC_OS", locales: %w[en-US])
+    assert_includes shoot(api, put, shots, platform: "MAC_OS"), "macOS 1.1 en-US mac: 5 screenshots, COMPLETE"
+  ensure
+    FileUtils.rm_rf(root) if root
+  end
+
+  def test_an_ios_run_can_replace_the_ipad_alone
+    root = tree("en-US" => { "iphone" => [IPHONE, 3], "ipad" => [IPAD, 5], "mac" => [MAC, 5] },
+                "fr-FR" => { "iphone" => [IPHONE, 3], "ipad" => [IPAD, 5] })
+    shots = AscRelease.load_shots(root, "IOS", "en-US,fr-FR", "ipad")
+    assert_equal [["ipad"], ["ipad"]], shots.values.map(&:keys)
+    api, put, calls, = fake
+    shoot(api, put, shots)
+    made = calls.select { |m, p, _| m == "post" && p == "/v1/appScreenshotSets" }.map { |_, _, b| b[:data][:attributes][:screenshotDisplayType] }
+    assert_equal %w[APP_IPAD_PRO_3GEN_129 APP_IPAD_PRO_3GEN_129], made
+    # Empty: both of the platform's own folders, never the Mac's.
+    assert_equal %w[iphone ipad], AscRelease.load_shots(root, "IOS", "en-US", "").fetch("en-US").keys
+  ensure
+    FileUtils.rm_rf(root) if root
+  end
+
+  def test_a_device_named_that_isnt_the_platforms_or_has_no_folder_stops
+    root = tree("en-US" => { "ipad" => [IPAD, 1] })
+    err = assert_raises(AscRelease::Failure) { AscRelease.load_shots(root, "IOS", "en-US", "mac") }
+    assert_match(/mac isn't a iPhone and iPad device/, err.message)
+    err = assert_raises(AscRelease::Failure) { AscRelease.load_shots(root, "IOS", "en-US", "iphone") }
+    assert_match(/no en-US\/iphone folder: nothing was uploaded/, err.message)
+    err = assert_raises(AscRelease::Failure) { AscRelease.load_shots(root, "IOS", "", "") }
+    assert_match(/needs the locales/, err.message)
+  ensure
+    FileUtils.rm_rf(root) if root
+  end
+
+  def test_a_set_that_never_completes_or_fails_stops_the_run
+    api, put, = fake(polls: 99)
+    err = assert_raises(AscRelease::Failure) { shoot(api, put, { "en-US" => { "iphone" => files(IPHONE) } }) }
+    assert_match(/en-US iphone: not all COMPLETE after the wait/, err.message)
+    api, put, = fake(fail_state: "FAILED")
+    err = assert_raises(AscRelease::Failure) { shoot(api, put, { "en-US" => { "iphone" => files(IPHONE) } }) }
+    assert_match(/a screenshot reads FAILED/, err.message)
   end
 end
