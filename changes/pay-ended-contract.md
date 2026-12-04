@@ -1,0 +1,1 @@
+- **tafs cloud: one list of the steps a pay that bought nothing may end at.** `contracts/pay-ended.json` is KIFF's list, copied byte for byte, with the values every hop drops. The runtime's list is held equal to it by a test, so a step added in one place and not another fails in CI rather than being dropped as unknown on the way to the owner.
