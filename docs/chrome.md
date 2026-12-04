@@ -958,7 +958,11 @@ What a read sends never carries:
 - a link's user info or credential parameters (`token`, `code`, `signature`, …);
 - the page URL's query and fragment.
 
-planque masks again whatever the extension sends.
+planque masks again whatever the extension sends, and more: in a page's title, text, field values and labels it also
+masks an IBAN that passes its check (to its last four), an address with a credential, the value after `Basic`, and a bare
+key-shaped run (32 or more letters, digits, `_` or `-`, mixing letters and digits, not a UUID) when a credential word is
+in its line, in the line before it or in its field's label, in every language the apps ship in.
+`vectors/text-secret-mask.json` holds those rules, the words and the cases, for the extension to read as it adopts them.
 
 ## The approval card
 
