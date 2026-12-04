@@ -161,6 +161,14 @@ WORDS = {
         4: ("Cada ação, <em>no Registo.</em>", "RECIBOS", "nada escondido"),
         5: ("Funciona nas apps que já usa.", "AS SUAS APPS", "as suas próprias contas"),
     },
+    # Brazilian Portuguese, by its own tag: você, and the listing's own nouns.
+    "pt-BR": {
+        1: ("Saia no horário. <em>Os agentes ficam até mais tarde.</em>", "TCHAU!", "seu sim continua decidindo"),
+        2: ("Diga a tarefa. <em>O Coach cria o agente.</em>", "DIGA", "sem código"),
+        3: ("Nada importante sem o seu sim.", "SIM/NÃO", ("assinado por você", "sim/não")),
+        4: ("Cada ação, <em>no Registro.</em>", "RECIBOS", "nada escondido"),
+        5: ("Funciona nos apps que você já usa.", "SEUS APPS", "seus próprios logins"),
+    },
 }
 # How each shot looks: background, text, giant colour, sticker kind and colour,
 # and the capture on each device (None: no capture yet, so no frame).
@@ -268,9 +276,10 @@ def page(kind, W, H, look, body, lang):
 AFTER_CHROME = {"en": "it never sees your passwords", "fr": "ne voit jamais vos mots de passe",
                 "de": "sieht nie deine Passw\u00f6rter", "es": "nunca ve tus contrase\u00f1as",
                 "it": "non vede mai le tue password", "nl": "ziet nooit je wachtwoorden",
-                "pl": "nigdy nie widzi Twoich hase\u0142", "pt": "nunca v\u00ea as suas palavras-passe"}
+                "pl": "nigdy nie widzi Twoich hase\u0142", "pt": "nunca v\u00ea as suas palavras-passe",
+                "pt-BR": "nunca v\u00ea suas senhas"}
 LOCALES = {"en": "en-US", "fr": "fr-FR", "de": "de-DE", "es": "es-ES", "it": "it-IT", "nl": "nl-NL", "pl": "pl-PL",
-           "pt": "pt-PT"}
+           "pt": "pt-PT", "pt-BR": "pt-BR"}
 APP_STORE = ("en", "fr", "de")
 SIZES = {"iphone": (1320, 2868), "ipad": (2064, 2752), "mac": (1440, 900), "play": (1080, 1920), "feature": (1024, 500)}
 
