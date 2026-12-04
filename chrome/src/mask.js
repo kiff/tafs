@@ -181,7 +181,10 @@
    *  resetCode), is one of the exact names, or a credential word is anywhere in it. planque's `credentialName` matches. */
   function credentialName(name) {
     if (CREDENTIAL_PARAMS.test(name) || CREDENTIAL_IN_NAME.test(name)) return true;
-    return name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").split(/[^A-Za-z0-9]+/).some((w) => w && CREDENTIAL_PARAMS.test(w));
+    // Words where a small letter or digit meets a capital (accessKey), an acronym meets a word (SSHKey), a letter meets a
+    // digit (key2), and on anything but a letter or digit.
+    const spaced = name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").replace(/([A-Za-z])([0-9])/g, "$1 $2");
+    return spaced.split(/[^A-Za-z0-9]+/).some((w) => w && CREDENTIAL_PARAMS.test(w));
   }
 
   /** A raw query with each credential parameter's value masked: pairs split on & and on ; (which some servers read as
