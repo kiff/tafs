@@ -89,8 +89,8 @@ class PlayPrices(unittest.TestCase):
 
     FR = {"product": "bot.tafs.solo.monthly", "base_plan": "monthly", "region": "FR", "currency": "EUR", "price": "12.45"}
 
-    def test_the_table_in_the_repository_is_the_first_run_solo_in_france_alone(self):
-        self.assertEqual(p.load(), [self.FR])
+    def test_the_table_in_the_repository_starts_with_solo_in_france(self):
+        self.assertEqual(p.load()[0], self.FR)
 
     def test_a_dry_run_only_reads(self):
         lines, right = p.run("tok", self.table([self.FR]), apply=False)
@@ -240,6 +240,28 @@ class Plan(PlayPrices):
             self.assertEqual(set(spec["prices"]), set(bands["bands"]), product)
             for price in spec["prices"].values():
                 p.amount(price)
+
+    def test_the_reviewed_table_follows_the_bands_and_never_ends_in_99(self):
+        # load() refuses a price ending in .99 (amount), a field it doesn't know and a cell set twice.
+        rows = p.load()
+        self.assertFalse([r for r in rows if r["price"].endswith(".99")])
+        with open(p.BANDS, encoding="utf-8") as f:
+            bands = json.load(f)
+        band_of = {c: name for name, b in bands["bands"].items() for c in b["countries"]}
+        for r in rows:
+            self.assertIn(r["product"], bands["products"], r)
+            self.assertIn(r["region"], band_of, f"{r['region']} is in no band, so the plan never prices it")
+        # Each band's base country (its first country priced in the band's currency) is at the band price exactly.
+        # A product not on Play yet (a new pack) has no rows: play_packs.py prices it as it creates it.
+        for product, spec in bands["products"].items():
+            if not any(r["product"] == product for r in rows):
+                continue
+            for band, price in spec["prices"].items():
+                b = bands["bands"][band]
+                mine = {r["region"]: r for r in rows if r["product"] == product and band_of[r["region"]] == band}
+                base = next((c for c in b["countries"] if c in mine and mine[c]["currency"] == b["currency"]), None)
+                self.assertIsNotNone(base, f"{product} · {band}: no base country in the table")
+                self.assertEqual(p.amount(mine[base]["price"]), p.amount(price), mine[base])
 
 
 
