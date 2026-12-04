@@ -208,7 +208,6 @@ Enforced in the app, with no prompt:
    - extra room;
    - buying a pack or a plan;
    - dismissing a card that signs;
-   - answering Coach's cards: a confirm's options (Agree on a rules notice among them) and the questions' Send;
    - deleting the account, a group or a door, pairing someone to a door (from a knock too) and unpairing them, and a knock's Do it;
    - signing out another device, adding a device (Add a device and its Yes), and removing someone from a group;
    - revoking a Card, forgetting a memory note, installing a version or going back to one;
