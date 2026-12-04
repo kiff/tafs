@@ -52,6 +52,7 @@ class WearStoreScreenshots(private val language: String, private val playLocale:
 
   private fun shot(name: String, content: @androidx.compose.runtime.Composable () -> Unit) {
     RuntimeEnvironment.setQualifiers("$language-w225dp-h225dp-round-watch-xhdpi")
+    Locale.setDefault(Locale.forLanguageTag(playLocale))
     Res.install(ApplicationProvider.getApplicationContext())
     // The watch's window is black (Theme.DeviceDefault on Wear OS); the JVM has no window, so it's drawn here as the watch shows it.
     compose.setContent { WatchTheme { Box(Modifier.fillMaxSize().background(Color.Black)) { content() } } }
@@ -64,11 +65,15 @@ class WearStoreScreenshots(private val language: String, private val playLocale:
 
   private val actions = Actions.none
 
+  private val defaultLocale = Locale.getDefault()
+
+  @org.junit.After fun restoreLocale() = Locale.setDefault(defaultLocale)
+
   /**
    * A whole amount in euros, written as the watch shows it: the phone sends `Money.formatted`, which writes a whole amount with no
    * cents in the app's language ("€12", "12 €"), and the watch draws that string as it comes.
    */
-  private fun euros(amount: Int): String = NumberFormat.getCurrencyInstance(Locale.forLanguageTag(language)).apply {
+  private fun euros(amount: Int): String = NumberFormat.getCurrencyInstance(Locale.forLanguageTag(playLocale)).apply {
     currency = Currency.getInstance("EUR")
     minimumFractionDigits = 0
     maximumFractionDigits = 0
@@ -77,7 +82,7 @@ class WearStoreScreenshots(private val language: String, private val playLocale:
   private fun s(key: String) = sample.getString(key)
 
   private fun read(): WatchModel.Shown.Read {
-    val reship = HeldLine("h1", s("sample.parcels.name"), s("sample.parcels.reship_5098"), euros(12), s("sample.parcels.rule.reships"), refusable = true)
+    val reship = HeldLine("h1", s("sample.parcels.name"), s("sample.parcels.reship_5098"), euros(12), reason = null, refusable = true)
     val tafs = listOf(
       TafLine("t1", s("sample.parcels.name"), taf.getString("taf.state.waiting"), halted = false),
       TafLine("t2", s("sample.leads.name"), taf.getString("taf.state.working"), halted = false),
@@ -97,19 +102,19 @@ class WearStoreScreenshots(private val language: String, private val playLocale:
    */
   private val day: List<String> get() = when (language) {
     "de" -> listOf("3 Dinge heute", "Nord Atelier zurückrufen", "Neue Tickets beantworten", "Die Scans des Versanddiensts prüfen",
-      "Verschieb mein Gespräch mit Nord Atelier auf Donnerstag um zehn")
+      "Verschieb Nord Atelier auf Donnerstag 10 Uhr")
     "fr" -> listOf("3 choses aujourd'hui", "Rappeler Nord Atelier", "Répondre aux nouveaux tickets", "Vérifier les scans du transporteur",
-      "Décale mon appel avec Nord Atelier à jeudi dix heures")
+      "Décale Nord Atelier à jeudi 10 h")
     "es" -> listOf("3 cosas hoy", "Devolver la llamada a Nord Atelier", "Responder los tickets nuevos", "Revisar los escaneos del transportista",
-      "Mueve mi llamada con Nord Atelier al jueves a las diez")
+      "Mueve a Nord Atelier al jueves a las 10")
     "it" -> listOf("3 cose oggi", "Richiamare Nord Atelier", "Rispondere ai nuovi ticket", "Controllare le scansioni del corriere",
-      "Sposta la mia chiamata con Nord Atelier a giovedì alle dieci")
+      "Sposta Nord Atelier a giovedì alle 10")
     "nl" -> listOf("3 dingen vandaag", "Nord Atelier terugbellen", "Nieuwe tickets beantwoorden", "De scans van de vervoerder controleren",
-      "Verzet mijn gesprek met Nord Atelier naar donderdag om tien uur")
+      "Verzet Nord Atelier naar donderdag 10 uur")
     "pl" -> listOf("3 rzeczy na dziś", "Oddzwoń do Nord Atelier", "Odpowiedz na nowe zgłoszenia", "Sprawdź skany przewoźnika",
-      "Przełóż moją rozmowę z Nord Atelier na czwartek na dziesiątą")
+      "Przełóż Nord Atelier na czwartek na 10")
     "pt" -> listOf("3 coisas hoje", "Ligar de volta à Nord Atelier", "Responder aos novos pedidos", "Verificar as leituras da transportadora",
-      "Passa a minha chamada com a Nord Atelier para quinta às dez")
+      "Passa a Nord Atelier para quinta às 10")
     else -> listOf("3 things today", "Call Nord Atelier back", "Answer new tickets", "Check the carrier's scans",
       "Move my call with Nord Atelier to Thursday at ten")
   }
@@ -133,8 +138,10 @@ class WearStoreScreenshots(private val language: String, private val playLocale:
       "2026-11-19", day[0],
       listOf(
         EventLine("09:00", s("sample.leads.name"), day[1]),
-        EventLine("14:00", s("sample.support.name"), day[2], count = 3),
-        EventLine("17:30", s("sample.parcels.name"), day[3]),
+        // Late parcels at 14:00: the row under 09:00 shows on the face, and its name wraps between words in every language
+        // (Support replies' one word would break mid-word in de and nl).
+        EventLine("14:00", s("sample.parcels.name"), day[3]),
+        EventLine("17:30", s("sample.support.name"), day[2], count = 3),
       ),
     )
     OverScreen(Over.Calendar, read(), WatchModel.Reading.Read(WatchModel.DayRead(day, today = true)), actions, go = {}, close = {})

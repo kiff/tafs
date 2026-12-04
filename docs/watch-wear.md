@@ -534,7 +534,7 @@ no frame or caption). They're filled with the phone app's own sample tafs and wo
 its events and the voice ask have no key in app/strings (tafs cloud and the person say them), so they're the test's own
 per-language fixture, written for the listing in each language. Five per language, telling the listing's story in what the watch does, into
 `android/play/wear-screenshots/<locale>/`:
-- `1-held-call`: a held reship on the wrist, with its Card's rule;
+- `1-held-call`: a held reship on the wrist, its taf, what it wants and its amount;
 - `2-check-your-phone`: after Approve on your phone. The watch never approves: the phone's key signs the yes;
 - `3-today`: the day's list, each taf's next step at its time;
 - `4-voice-ask`: an ask as it's heard;

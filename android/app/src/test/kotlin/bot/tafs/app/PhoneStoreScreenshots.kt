@@ -64,10 +64,16 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
   /** The phone in [language], its words installed as the app installs them at start (TafsApplication). */
   private fun phone() {
     RuntimeEnvironment.setQualifiers("$language-w384dp-h682dp-port-450dpi")
+    // The JVM's default locale too, as a phone in that language has it: dates and times (`AccountTime`) are written in it.
+    java.util.Locale.setDefault(java.util.Locale.forLanguageTag(playLocale))
     Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
     // Drawn in the app's own words: the screen's language is the one asked for.
     assertEquals(language, Res.language)
   }
+
+  private val defaultLocale = java.util.Locale.getDefault()
+
+  @org.junit.After fun restoreLocale() = java.util.Locale.setDefault(defaultLocale)
 
   private fun shot(name: String) {
     compose.waitForIdle()
