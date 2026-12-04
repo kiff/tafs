@@ -13,7 +13,7 @@ interface Page {
   fields: { ref: string; attrs: Attrs }[]; frames: Frame[]; text_secret: boolean; measured: boolean;
 }
 interface Vector {
-  about: string; why: string[]; sensitive: string;
+  about: string; why: string[]; sensitive: string; labels: { most: number; chars: number };
   kinds: Record<"password_autocomplete" | "password_names" | "card_autocomplete" | "card_names" | "code_autocomplete" | "code_names", string> & {
     password_words: string[];
     password_phrases: string[];
@@ -76,7 +76,8 @@ function kindOf(a: Attrs): string {
   const held = (list: string[], w = words) => list.some((e) => ` ${w} `.includes(` ${e} `));
   const k = vector.kinds;
   // A password's text adds the field's <label>s to its names.
-  const pw = `${names} ${a.label ?? ""}`;
+  // A row's label is one <label>'s text, cut to the vector's bound (code points).
+  const pw = `${names} ${Array.from(a.label ?? "").slice(0, vector.labels.chars).join("")}`;
   const pwWords = nameWords(pw);
   const passwordNamed = re(k.password_names).test(pw) || held(k.password_words, pwWords) || k.password_phrases.some((p) => phraseHeld(pwWords, p));
   const typable = !["checkbox", "radio", "hidden", "submit", "button", "image", "reset", "file", "range", "color"].includes(type);
@@ -119,6 +120,10 @@ describe("page look (vectors/page-look.json)", () => {
     const patterns = [...Object.entries(vector.kinds).filter(([, v]) => typeof v === "string").map(([, v]) => v as string), vector.payment_frames];
     for (const p of patterns) expect(p).not.toMatch(/\(\?[=!<]|\\[1-9]/);
     for (const w of [...vector.kinds.password_words, ...vector.kinds.card_words, ...vector.kinds.code_words]) expect(w).toBe(nameWords(w));
+  });
+
+  it("bounds the label text it reads: at most 8 labels, each its first 256 code points", () => {
+    expect(vector.labels).toEqual({ most: 8, chars: 256 });
   });
 
   it("lists each password phrase as words, once, and none that's already a whole word", () => {
