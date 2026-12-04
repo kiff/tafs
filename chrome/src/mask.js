@@ -210,22 +210,50 @@
   const LABEL_WORDS = "password|passwd|pwd|passcode|pin|secret[_ -]?access[_ -]?key|secret[_ -]?key|private[_ -]?key|secret|client[_ -]?secret|api[_ -]?key|access[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth[_ -]?token|token|cookie|session[_ -]?id";
   // Found at the label word, then the name is read back to its start: one pass, with no bound on the name's parts or their
   // length (a bound that ended the match would leave the value showing).
-  const LABEL_AT = new RegExp(`(?<![A-Za-z0-9])(${LABEL_WORDS}|pass)(\\s*[:=]\\s*)("[^"\\n]{4,}"|'[^'\\n]{4,}'|[^\\s"',;<>]{4,})`, "gi");
+  const LABEL_AT = new RegExp(`(?<![A-Za-z0-9])(${LABEL_WORDS}|pass)(\\s*[:=]\\s*)`, "gi");
   const NAME_CHAR = /[A-Za-z0-9_]/;
+  const VALUE_STOP = /[\s"',;<>]/;
 
-  /** Each labelled value in `s`: { from, name, sep, value, valueFrom, to }. */
+  /** Each labelled value in `s`: { from, name, sep, value, valueFrom, to }. The value is "quoted" or 'quoted' (4 or more
+   *  characters, on one line) or a run of 4 or more up to whitespace, a quote , ; or <>. It is read only once the label is
+   *  taken, so a label that isn't one (a bare "pass", a name with __) leaves what follows it to be read again. */
   function labelled(s) {
     const found = [];
-    for (const m of s.matchAll(LABEL_AT)) {
+    const closing = { '"': -1, "'": -1 }; // the last closing quote (or newline) found for each quote, so each is looked for once
+    const valueEnd = (i) => {
+      const q = s[i];
+      if (q === '"' || q === "'") {
+        if (closing[q] <= i) {
+          let j = i + 1;
+          while (j < s.length && s[j] !== q && s[j] !== "\n") j++;
+          closing[q] = j;
+        }
+        const j = closing[q];
+        return s[j] === q && j - i - 1 >= 4 ? j + 1 : -1;
+      }
+      let j = i;
+      while (j < s.length && !VALUE_STOP.test(s[j])) j++;
+      return j - i >= 4 ? j : -1;
+    };
+    const re = new RegExp(LABEL_AT.source, LABEL_AT.flags);
+    let m;
+    while ((m = re.exec(s))) {
       let from = m.index;
+      let taken = true;
       if (from > 0 && s[from - 1] === "_") {
         // The end of an env-style name: its parts are letters and digits, each followed by one _.
         while (from > 0 && NAME_CHAR.test(s[from - 1])) from--;
         const parts = s.slice(from, m.index);
-        if (parts[0] === "_" || parts.includes("__")) continue;
-      } else if (m[1].toLowerCase() === "pass") continue;
-      const to = m.index + m[0].length;
-      found.push({ from, name: s.slice(from, m.index + m[1].length), sep: m[2], value: m[3], valueFrom: to - m[3].length, to });
+        taken = parts[0] !== "_" && !parts.includes("__");
+      } else taken = m[1].toLowerCase() !== "pass";
+      const valueFrom = m.index + m[0].length;
+      const to = taken ? valueEnd(valueFrom) : -1;
+      if (to < 0) {
+        re.lastIndex = m.index + 1;
+        continue;
+      }
+      found.push({ from, name: s.slice(from, m.index + m[1].length), sep: m[2], value: s.slice(valueFrom, to), valueFrom, to });
+      re.lastIndex = to;
     }
     return found;
   }
@@ -876,6 +904,6 @@
 
   root.TafsMask = {
     maskText, maskSecrets, maskCodes, maskURL, secretSpans, CREDENTIAL_WORDS, JOINED_LANGUAGES, luhn, MASK, digitOf, DIGIT_ZEROS, SEPARATOR_RANGES,
-    passwordField, wordsOf, PASSWORD_LISTS, LABELS, labelsText,
+    passwordField, wordsOf, PASSWORD_LISTS, LABELS, labelsText, labelled, userInfos,
   };
 })(globalThis);

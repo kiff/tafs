@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import "../src/mask.js";
 
-const { maskText, maskSecrets, secretSpans, CREDENTIAL_WORDS, JOINED_LANGUAGES } = globalThis.TafsMask;
+const { maskText, maskSecrets, secretSpans, CREDENTIAL_WORDS, JOINED_LANGUAGES, labelled, userInfos } = globalThis.TafsMask;
 const v = JSON.parse(readFileSync(new URL("../../vectors/text-secret-mask.json", import.meta.url), "utf8"));
 const RUN = "AbCdEf0123456789AbCdEf0123456789xy";
 
@@ -113,6 +113,10 @@ test("hostile lines for the address and label rules stay one pass", () => {
     "s://" + "u".repeat(100_000) + ":" + "p".repeat(100_000),
     "x://u:p@".repeat(30_000),
     "ab_pass=".repeat(30_000),
+    "pass=".repeat(50_000),
+    'pass:"'.repeat(50_000),
+    "__x_pass=".repeat(25_000),
+    'pin:"ab '.repeat(30_000),
   ];
   for (const [i, page] of pages.entries()) {
     const started = performance.now();
@@ -142,4 +146,52 @@ test("a name or an address past any length still has its secret masked", () => {
     assert.equal(maskText(text, ""), text, text);
   }
   assert.equal(maskText("xaccess_token=hunter22zz", ""), "xaccess_token=[masked]");
+});
+
+test("a label that isn't one leaves the label after it to be read", () => {
+  // A bare "pass" or a name with __ is dropped; what follows it is read again, as the vector's regex reads it.
+  const cases = [
+    ["pass://PASSWORD=hunter22zz", "pass://PASSWORD=[masked]"],
+    ["pass=pin:/hunter2pass", "pass=pin:[masked]"],
+    ["pass=pin:/PASSWORD=hunter22zz", "pass=pin:[masked]"],
+    ["__x_pass=api_key=hunter22zz", "__x_pass=api_key=[masked]"],
+    ['token="abc"def password=hunter22zz', 'token="abc"def password=[masked]'],
+    ['pin:"ab password=hunter22zz', 'pin:"ab password=[masked]'],
+  ];
+  for (const [text, masked] of cases) {
+    assert.equal(maskSecrets(text, ""), masked, text);
+    assert.equal(maskText(text, ""), masked, text);
+  }
+});
+
+test("the label and user-info scanners agree with the vector's regexes", () => {
+  // The vector's reference (runtime/test/text-secret-mask.test.ts) reads both rules as these regexes; the scanners do the
+  // same in one pass. Each random line is short, so the regexes stay quick here.
+  const words = "password|passwd|pwd|passcode|pin|secret[_ -]?access[_ -]?key|secret|client[_ -]?secret|secret[_ -]?key|private[_ -]?key|api[_ -]?key|access[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth[_ -]?token|token|cookie|session[_ -]?id";
+  const LABELLED = new RegExp(`(^|[^a-z0-9_])(?:(?:[a-z0-9]+_)*(?:${words})|(?:[a-z0-9]+_)+pass)\\s*[:=]\\s*("[^"\\n]{4,}"|'[^'\\n]{4,}'|[^\\s"',;<>]{4,})`, "gi");
+  const SCHEME_USER_INFO = /\b[a-z][a-z0-9+.-]*:\/\/([^\s/?#@"'<>:]*:[^\s"'<>]*)@/gi;
+  const alphabets = [
+    ["pass", "PASS", "pin", "password", "token", "access_", "secret", "_key", "_", "__", "a", "B", "9", "abcd", "xyz9", "=", ":", " ", '"', "'", "/", "://", "@", ".", "-", "\n", ";", "http", "é"],
+    ["a", "B", "9", "://", "@", ":", "/", "?", "#", " ", '"', "<", "s+", "x.", "-", "1", "_", "\n", "pass", "=", "é"],
+  ];
+  let seed = 12345;
+  const pick = (n) => {
+    seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
+    return (seed >>> 8) % n;
+  };
+  let labels = 0;
+  let infos = 0;
+  for (const bits of alphabets) {
+    for (let t = 0; t < 40_000; t++) {
+      let s = "";
+      for (let n = 1 + pick(18); n > 0; n--) s += bits[pick(bits.length)];
+      const ref = [...s.matchAll(LABELLED)].map((m) => [m.index + m[0].length - m[2].length, m.index + m[0].length]);
+      labels += ref.length;
+      assert.deepEqual(labelled(s).map((l) => [l.valueFrom, l.to]), ref, JSON.stringify(s));
+      const refInfo = [...s.matchAll(SCHEME_USER_INFO)].map((m) => [m.index + m[0].length - 1 - m[1].length, m.index + m[0].length - 1]);
+      infos += refInfo.length;
+      assert.deepEqual(userInfos(s), refInfo, JSON.stringify(s));
+    }
+  }
+  assert.ok(labels > 1000 && infos > 100, `${labels} labels and ${infos} user infos read`);
 });
