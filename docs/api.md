@@ -266,9 +266,9 @@ See [doors.md](doors.md). Reading and changing both need managing the taf: someo
 | `POST /v1/tafs/{id}/doors` | `{app, code?, phone_number_id?, waba_id?}`: turn a door on |
 | `PATCH /v1/tafs/{id}/doors/{door}` | `{open}` |
 | `DELETE /v1/tafs/{id}/doors/{door}` | Remove it |
-| `POST /v1/tafs/{id}/doors/{door}/keys` | `{id, name?}`: pair a sender |
+| `POST /v1/tafs/{id}/doors/{door}/keys` | `{id, name?}`: pair a sender; 409 `drive_on` while Coach drives the app ([drive.md](drive.md#coach-never-confirms)) |
 | `DELETE /v1/tafs/{id}/doors/{door}/keys/{key}` | Unpair one |
-| `POST /v1/tafs/{id}/doors/knocks/{knock}` | `{action: do \| pair \| ignore, say?}` |
+| `POST /v1/tafs/{id}/doors/knocks/{knock}` | `{action: do \| pair \| ignore, say?}`; `do` and `pair` are 409 `drive_on` while Coach drives the app ([drive.md](drive.md#coach-never-confirms)) |
 
 ### Called by other services
 
