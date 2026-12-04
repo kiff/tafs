@@ -334,7 +334,7 @@
     <string name="buying_save">Salvesta</string>
     <string name="buying_saved">Salvestatud. Iga ostva tafi Card koostatakse uuesti, et sa selle allkirjastaksid.</string>
     <string name="buying_title">Ostmine</string>
-    <string name="buying_unavailable">Ostmist ei saa praegu lugeda. Proovige hetke pärast uuesti.</string>
+    <string name="buying_unavailable">Ostmist ei saa praegu lugeda. Proovi hetke pärast uuesti.</string>
     <string name="buying_who">Seda saavad näha või muuta ainult need, kes haldavad arveldust.</string>
     <string name="calendar_agenda">Päevakava</string>
     <string name="calendar_choose_date">Vali kuupäev</string>

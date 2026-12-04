@@ -334,7 +334,7 @@
     <string name="buying_save">Enregistrer</string>
     <string name="buying_saved">Enregistré. La Card de chaque taf qui achète est rédigée à nouveau, pour que vous la signiez.</string>
     <string name="buying_title">Achats</string>
-    <string name="buying_unavailable">Les achats ne peuvent pas être lus pour le moment. Réessayez dans un instant.</string>
+    <string name="buying_unavailable">Impossible de lire Achats pour le moment. Réessayez dans un instant.</string>
     <string name="buying_who">Seules les personnes qui gèrent la facturation peuvent voir ou modifier ceci.</string>
     <string name="calendar_agenda">Agenda</string>
     <string name="calendar_choose_date">Choisir une date</string>

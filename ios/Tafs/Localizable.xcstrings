@@ -80384,7 +80384,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "To pole zawiera niewidoczny znak. Wpisz je jeszcze raz."
+            "value": "To pole zawiera niewidoczny znak. Wpisz go jeszcze raz."
           }
         },
         "pt": {
@@ -85231,7 +85231,7 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ara mateix no es poden llegir les compres. Torneu-ho a provar d'aquí a un moment."
+            "value": "Ara mateix no es poden llegir les compres. Torna-ho a provar d'aquí a un moment."
           }
         },
         "cs": {
@@ -85261,19 +85261,19 @@
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ostmist ei saa praegu lugeda. Proovige hetke pärast uuesti."
+            "value": "Ostmist ei saa praegu lugeda. Proovi hetke pärast uuesti."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les achats ne peuvent pas être lus pour le moment. Réessayez dans un instant."
+            "value": "Impossible de lire Achats pour le moment. Réessayez dans un instant."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "לא ניתן לקרוא את הרכישות כרגע. נסו שוב בעוד רגע."
+            "value": "לא ניתן לקרוא את הרכישות כרגע. יש לנסות שוב בעוד רגע."
           }
         },
         "hi": {
@@ -85291,7 +85291,7 @@
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A vásárlás most nem olvasható be. Próbálja újra egy pillanat múlva."
+            "value": "A vásárlás most nem olvasható be. Próbáld újra egy pillanat múlva."
           }
         },
         "hy": {
@@ -85309,7 +85309,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acquisti non si può leggere in questo momento. Riprova tra poco."
+            "value": "Impossibile leggere Acquisti in questo momento. Riprova tra poco."
           }
         },
         "ja": {
@@ -85351,13 +85351,13 @@
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pirkumus pašlaik nevar nolasīt. Pēc brīža mēģiniet vēlreiz."
+            "value": "Pirkumus pašlaik nevar nolasīt. Pēc brīža mēģini vēlreiz."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Купувањето сега не може да се прочита. Обидете се повторно за момент."
+            "value": "Купувањето сега не може да се прочита. Обиди се повторно за момент."
           }
         },
         "mn": {
@@ -85411,7 +85411,7 @@
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nakupov trenutno ni mogoče prebrati. Poskusite znova čez trenutek."
+            "value": "Nakupovanja trenutno ni mogoče prebrati. Poskusite znova čez trenutek."
           }
         },
         "sq": {

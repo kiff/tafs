@@ -334,7 +334,7 @@
     <string name="buying_save">Mentés</string>
     <string name="buying_saved">Mentve. Minden vásárló taf Cardja újra elkészül, hogy aláírd.</string>
     <string name="buying_title">Vásárlás</string>
-    <string name="buying_unavailable">A vásárlás most nem olvasható be. Próbálja újra egy pillanat múlva.</string>
+    <string name="buying_unavailable">A vásárlás most nem olvasható be. Próbáld újra egy pillanat múlva.</string>
     <string name="buying_who">Ezt csak a számlázást kezelők láthatják vagy módosíthatják.</string>
     <string name="calendar_agenda">Napirend</string>
     <string name="calendar_choose_date">Dátum kiválasztása</string>

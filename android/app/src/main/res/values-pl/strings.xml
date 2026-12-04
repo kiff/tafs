@@ -329,7 +329,7 @@
     <string name="buying_error_documents_taf">Ten taf nie jest już aktywny. Wybierz inne miejsce.</string>
     <string name="buying_error_documents_to">Wybierz, dokąd trafiają dokumenty.</string>
     <string name="buying_error_forbidden">Tylko osoby zarządzające rozliczeniami mogą to zmienić.</string>
-    <string name="buying_error_hidden">To pole zawiera niewidoczny znak. Wpisz je jeszcze raz.</string>
+    <string name="buying_error_hidden">To pole zawiera niewidoczny znak. Wpisz go jeszcze raz.</string>
     <string name="buying_error_invoice">Faktura wymaga nabywcy i adresu.</string>
     <string name="buying_error_invoice_needed">Faktury firmy wymagają nazwy, adresu i numeru VAT.</string>
     <string name="buying_error_not_a_profile">Nie udało się zapisać. Sprawdź każde pole i spróbuj ponownie.</string>

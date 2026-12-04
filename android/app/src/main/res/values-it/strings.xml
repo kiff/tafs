@@ -334,7 +334,7 @@
     <string name="buying_save">Salva</string>
     <string name="buying_saved">Salvato. La Card di ogni taf che acquista viene riscritta, perché tu la firmi.</string>
     <string name="buying_title">Acquisti</string>
-    <string name="buying_unavailable">Acquisti non si può leggere in questo momento. Riprova tra poco.</string>
+    <string name="buying_unavailable">Impossibile leggere Acquisti in questo momento. Riprova tra poco.</string>
     <string name="buying_who">Solo chi gestisce la fatturazione può vederlo o cambiarlo.</string>
     <string name="calendar_agenda">Agenda</string>
     <string name="calendar_choose_date">Scegli una data</string>

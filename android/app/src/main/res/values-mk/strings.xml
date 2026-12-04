@@ -334,7 +334,7 @@
     <string name="buying_save">Зачувај</string>
     <string name="buying_saved">Зачувано. Card на секој taf што купува се подготвува повторно, за да го потпишеш.</string>
     <string name="buying_title">Купување</string>
-    <string name="buying_unavailable">Купувањето сега не може да се прочита. Обидете се повторно за момент.</string>
+    <string name="buying_unavailable">Купувањето сега не може да се прочита. Обиди се повторно за момент.</string>
     <string name="buying_who">Само луѓето што управуваат со наплатата можат да го видат или сменат ова.</string>
     <string name="calendar_agenda">Агенда</string>
     <string name="calendar_choose_date">Избери датум</string>

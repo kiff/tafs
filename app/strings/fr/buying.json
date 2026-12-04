@@ -51,6 +51,6 @@
   "buying.save": "Enregistrer",
   "buying.saved": "Enregistré. La Card de chaque taf qui achète est rédigée à nouveau, pour que vous la signiez.",
   "buying.title": "Achats",
-  "buying.unavailable": "Les achats ne peuvent pas être lus pour le moment. Réessayez dans un instant.",
+  "buying.unavailable": "Impossible de lire Achats pour le moment. Réessayez dans un instant.",
   "buying.who": "Seules les personnes qui gèrent la facturation peuvent voir ou modifier ceci."
 }
