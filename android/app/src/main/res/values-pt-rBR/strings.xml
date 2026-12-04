@@ -1033,9 +1033,9 @@
     <string name="connect_apps_not_listed_why">O Coach pode conectar um app que não esteja aqui, a partir da documentação dele.</string>
     <string name="connect_apps_search">Pesquisar apps</string>
     <string name="connect_apps_title">Conectar apps</string>
-    <string name="connect_apps_used_by">Usada por %1$s</string>
-    <string name="connect_apps_your_connections">As suas conexões com %1$s</string>
-    <string name="connect_apps_yours">As suas</string>
+    <string name="connect_apps_used_by">Usado por %1$s</string>
+    <string name="connect_apps_your_connections">Suas conexões com %1$s</string>
+    <string name="connect_apps_yours">Seus</string>
     <string name="connect_apps_connect_taf_make_one">Os apps se conectam para um taf. Crie primeiro um e depois conecte aqui os seus apps.</string>
     <string name="connect_apps_not_read">Não foi possível ler os apps. %1$s</string>
     <string name="connect_cancel_request_button">Cancelar o pedido</string>
