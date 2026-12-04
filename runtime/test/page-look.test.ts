@@ -3,7 +3,9 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 // vectors/page-look.json: when a taf may see a picture of its page, the same in the hosted browser (planque's worker)
-// and the owner's Chrome (tafs' extension), and what a picture covers. This is the reference the two are held to.
+// and the owner's Chrome (tafs' extension), and what a picture covers. This is the reference the two are held to for
+// field kinds, payment frames and pages; the texts are each browser's own to run (planque's SecretInText, the
+// extension's look), and here only their shape is checked.
 type Attrs = Record<string, string>;
 interface Frame { ref: string; src: string; name?: string; title?: string; same_origin: boolean }
 interface Page {
@@ -12,7 +14,11 @@ interface Page {
 }
 interface Vector {
   about: string; why: string[]; sensitive: string;
-  kinds: Record<"password_autocomplete" | "card_autocomplete" | "card_names" | "code_autocomplete" | "code_names", string>;
+  kinds: Record<"password_autocomplete" | "password_names" | "card_autocomplete" | "card_names" | "code_autocomplete" | "code_names", string> & {
+    card_words: string[];
+    code_words: string[];
+  };
+  words: { name: string; words: string }[];
   payment_frames: string;
   fields: { name: string; attrs: Attrs; expect: { kind: string } }[];
   frames: { name: string; frame: Omit<Frame, "ref" | "same_origin">; expect: { payment: boolean } }[];
@@ -26,12 +32,46 @@ const vector = JSON.parse(readFileSync(join(dir, "page-look.json"), "utf8")) as 
 const sensitive = JSON.parse(readFileSync(join(dir, vector.sensitive), "utf8")) as Sensitive;
 const re = (p: string) => new RegExp(p, "i");
 
+/** A field's names as words: split at anything but a letter or a decimal digit, between a letter and a digit, before an
+ * upper-case letter after one that isn't, and before the last capital of an acronym a lower-case letter follows. */
+function nameWords(s: string): string {
+  const cls = (c: string) => (/\p{L}/u.test(c) ? 1 : /\p{Nd}/u.test(c) ? 2 : 0);
+  const up = (c: string) => /\p{Lu}/u.test(c);
+  const cs = Array.from(s);
+  const out: string[] = [];
+  let cur = "";
+  let prev = "";
+  cs.forEach((c, i) => {
+    const k = cls(c);
+    if (!k) {
+      if (cur) out.push(cur.toLowerCase());
+      cur = "";
+      return;
+    }
+    const next = cs[i + 1] ?? "";
+    if (cur && (cls(prev) !== k || (k === 1 && up(c) && (!up(prev) || (cls(next) === 1 && !up(next)))))) {
+      out.push(cur.toLowerCase());
+      cur = "";
+    }
+    cur += c;
+    prev = c;
+  });
+  if (cur) out.push(cur.toLowerCase());
+  return out.join(" ");
+}
+
 function kindOf(a: Attrs): string {
   const ac = a.autocomplete ?? "";
+  const type = (a.type ?? "text").toLowerCase();
   const named = [a.name, a.id, a["aria-label"], a["data-elements"]].map((s) => s ?? "").join(" ");
-  if ((a.type ?? "").toLowerCase() === "password" || re(vector.kinds.password_autocomplete).test(ac)) return "password";
-  if (re(vector.kinds.card_autocomplete).test(ac) || re(vector.kinds.card_names).test(named)) return "card";
-  if (re(vector.kinds.code_autocomplete).test(ac) || re(vector.kinds.code_names).test(named)) return "code";
+  const names = [a.name, a.id, a["aria-label"], a.placeholder, a["data-elements"]].map((s) => s ?? "").join(" ");
+  const words = nameWords(names);
+  const held = (list: string[]) => list.some((w) => ` ${words} `.includes(` ${w} `));
+  const k = vector.kinds;
+  const typable = !["checkbox", "radio", "hidden", "submit", "button", "image", "reset", "file", "range", "color"].includes(type);
+  if (type === "password" || re(k.password_autocomplete).test(ac) || (typable && (a.was_password === "true" || re(k.password_names).test(names)))) return "password";
+  if (re(k.card_autocomplete).test(ac) || re(k.card_names).test(named) || held(k.card_words)) return "card";
+  if (re(k.code_autocomplete).test(ac) || re(k.code_names).test(named) || held(k.code_words)) return "code";
   return "";
 }
 
@@ -64,12 +104,19 @@ describe("page look (vectors/page-look.json)", () => {
     for (const c of vector.pages) expect(c.expect.look === "" ? Array.isArray(c.expect.covers) : c.expect.covers === undefined).toBe(true);
   });
 
+  it("uses no pattern RE2 can't run (no lookaround, no backreference), and lists only words as the split gives them", () => {
+    const patterns = [...Object.entries(vector.kinds).filter(([, v]) => typeof v === "string").map(([, v]) => v as string), vector.payment_frames];
+    for (const p of patterns) expect(p).not.toMatch(/\(\?[=!<]|\\[1-9]/);
+    for (const w of [...vector.kinds.card_words, ...vector.kinds.code_words]) expect(w).toBe(nameWords(w));
+  });
+
   it("holds every field kind, a payment frame and not, and a secret text and not", () => {
     expect(new Set(vector.fields.map((f) => f.expect.kind))).toEqual(new Set(["", "password", "card", "code"]));
     expect(new Set(vector.frames.map((f) => f.expect.payment))).toEqual(new Set([true, false]));
     expect(new Set(vector.texts.map((t) => t.expect.secret))).toEqual(new Set([true, false]));
   });
 
+  for (const w of vector.words) it(`words: ${JSON.stringify(w.name)}`, () => expect(nameWords(w.name)).toBe(w.words));
   for (const f of vector.fields) it(`field: ${f.name}`, () => expect(kindOf(f.attrs)).toBe(f.expect.kind));
   for (const f of vector.frames) it(`frame: ${f.name}`, () => expect(paymentFrame(f.frame)).toBe(f.expect.payment));
   for (const c of vector.pages) it(c.name, () => expect(look(c.page)).toEqual(c.expect));
