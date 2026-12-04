@@ -54,11 +54,21 @@ ID = r"[a-z0-9][a-z0-9._-]{0,62}"
 REGION = re.compile(r"^[A-Z]{2}$")
 CURRENCY = re.compile(r"^[A-Z]{3}$")
 # The only calls this script makes, by their exact shape: read a subscription or a one-time product, and write one back.
+# Play's paths for a one-time product differ by case: it's read at oneTimeProducts/{id} and written at onetimeproducts/{id}
+# (Play's API discovery document). A read at the lower-case path answered 404 for packs Play has, so the plan said "not on
+# Play yet" for them.
 ALLOWED = (("GET", re.compile(rf"^/subscriptions/{ID}$")), ("PATCH", re.compile(rf"^/subscriptions/{ID}\?")),
-           ("GET", re.compile(rf"^/onetimeproducts/{ID}$")), ("PATCH", re.compile(rf"^/onetimeproducts/{ID}\?")))
+           ("GET", re.compile(rf"^/oneTimeProducts/{ID}$")), ("PATCH", re.compile(rf"^/onetimeproducts/{ID}\?")))
 # The version of Play's list of countries a subscription is written under (Play's "regionsVersion"). A one-time product
 # carries its own and is written back under it.
 SUBSCRIPTION_REGIONS = os.environ.get("PLAY_REGIONS_VERSION", "2022/02")
+
+
+def product_url(kind_subscription: bool, product: str, write: bool = False) -> str:
+    """Where Play reads or writes a product: a one-time product's read and write paths differ by case (ALLOWED)."""
+    if kind_subscription:
+        return f"{API}/subscriptions/{product}"
+    return f"{API}/{'onetimeproducts' if write else 'oneTimeProducts'}/{product}"
 
 
 class NotOnPlay(Exception):
@@ -236,7 +246,7 @@ def run(token: str, rows: list, apply: bool) -> tuple:
         subscription = all("base_plan" in r for r in rs)
         if not subscription and any("base_plan" in r for r in rs):
             raise ValueError(f"{product}: rows mix base plans and purchase options")
-        url = f"{API}/{'subscriptions' if subscription else 'onetimeproducts'}/{product}"
+        url = product_url(subscription, product)
         got = call("GET", url, token)
         pick = subscription_cells if subscription else one_time_cells
         cells = pick(got, rs)
@@ -248,15 +258,15 @@ def run(token: str, rows: list, apply: bool) -> tuple:
             if not version:
                 raise ValueError(f"{product}: Play gave no regions version to write it back under")
             query = {"updateMask": "purchaseOptions", "regionsVersion.version": version}
-        planned.append((url, got, rs, pick, cells, prices(cells), query))
+        planned.append((url, product_url(subscription, product, write=True), got, rs, pick, cells, prices(cells), query))
     lines = []
     if not apply:
-        for _, _, _, _, cells, before, _ in planned:
+        for _, _, _, _, _, cells, before, _ in planned:
             lines += report(cells, before)
         return lines, True
-    for url, got, rs, pick, cells, before, query in planned:
+    for url, write, got, rs, pick, cells, before, query in planned:
         set_cells(cells)
-        call("PATCH", f"{url}?{urllib.parse.urlencode(query)}", token, body=got)
+        call("PATCH", f"{write}?{urllib.parse.urlencode(query)}", token, body=got)
         out = report(cells, before, prices(pick(call("GET", url, token), rs)))
         lines += out
         if not all(line.endswith("· ok") for line in out):
@@ -288,13 +298,32 @@ def cells_of(kind: str, got: dict) -> tuple:
     return where, {c.get("regionCode"): read_money(c.get("price")) for c in configs if isinstance(c, dict)}
 
 
+def states(kind: str, product: str, got: dict) -> list:
+    """A one-time product's purchase options as Play holds them: each one's state and how many countries it's priced in."""
+    if kind == "subscription":
+        return []
+    # The product's shape, for a pack made in its likeness: field names and language codes only, never a listing's text.
+    listings = sorted(l.get("languageCode", "?") for l in got.get("listings") or [] if isinstance(l, dict))
+    out = [f"{product}: regions version {(got.get('regionsVersion') or {}).get('version')}, listings in {', '.join(listings) or 'none'}, "
+           f"fields {', '.join(sorted(k for k in got if k not in ('listings', 'purchaseOptions')))}"]
+    options = [o for o in got.get("purchaseOptions") or [] if isinstance(o, dict)]
+    for o in options:
+        priced = sum(1 for c in o.get("regionalPricingAndAvailabilityConfigs") or [] if isinstance(c, dict) and c.get("price"))
+        kind_of = ", ".join(f"{k} {sorted(v) if isinstance(v, dict) else v}" for k, v in sorted(o.items())
+                            if k not in ("purchaseOptionId", "state", "regionalPricingAndAvailabilityConfigs"))
+        out.append(f"{product}: purchase option {o.get('purchaseOptionId')} {o.get('state') or 'STATE_UNSPECIFIED'}, "
+                   f"priced in {priced} countries; {kind_of or 'no other fields'}")
+    return out if options else out + [f"{product}: no purchase option on Play"]
+
+
 def plan(token: str, bands: dict) -> tuple:
     """(the table's rows, notes): every band's countries moved to the band's new price, from Play's prices today."""
     rows, notes = [], []
     for product, spec in bands["products"].items():
         kind = spec["kind"]
         try:
-            got = call("GET", f"{API}/{'subscriptions' if kind == 'subscription' else 'onetimeproducts'}/{product}", token, missing_ok=True)
+            got = call("GET", product_url(kind == "subscription", product), token, missing_ok=True)
+            notes += states(kind, product, got)
             where, cells = cells_of(kind, got)
         except NotOnPlay:
             notes.append(f"{product}: not on Play yet, nothing planned")

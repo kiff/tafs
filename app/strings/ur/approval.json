@@ -30,7 +30,7 @@
   "approval.has_no_face_id_touch": "اس {device} میں Face ID یا Touch ID نہیں ہے، اس لیے یہ منظور نہیں کر سکتا۔ اپنے اکاؤنٹ میں سائن اِن کسی اور iPhone، iPad یا Android فون پر منظور کریں۔",
   "approval.has_no_passcode_needs_one": "اس {device} میں پاس کوڈ نہیں ہے، اور {either} کو اس کی ضرورت ہے۔ {kind} میں پاس کوڈ سیٹ کریں، پھر {either_2} شامل کریں، پھر لوٹ آئیں۔",
   "approval.hello.before": "منظور ہو رہا ہے: {act}۔ Windows Hello آپ کا PIN، چہرہ یا فنگر پرنٹ مانگتا ہے۔",
-  "approval.kept": "یہ آپ کا انتظار میں رکھا ہے۔",
+  "approval.kept": "یہ «آپ کی ضرورت» میں رکھا ہے۔",
   "approval.key_could_not_sign": "کلید دستخط نہیں کر سکی",
   "approval.key_gone_approve_again": "آپ کے فنگر پرنٹ بدل گئے، یا کوئی پہچانا نہیں گیا، اس لیے یہ فون تب تک منظور نہیں کر سکتا جب تک آپ اسے اپنے براؤزر میں دوبارہ منظور نہ کریں۔",
   "approval.key_gone_biometry": "آپ کا {biometry} بدل گیا یا پہچانا نہیں گیا، اس لیے یہ آلہ تب تک منظور نہیں کر سکتا جب تک آپ اسے اپنے براؤزر میں دوبارہ منظور نہ کریں۔",

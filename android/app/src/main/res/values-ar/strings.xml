@@ -3271,7 +3271,7 @@
     <string name="watch_asking_phone">جارٍ سؤال هاتفك…</string>
     <string name="watch_calendar_today">تقويم اليوم</string>
     <string name="watch_check_phone">تحقق من اتصال هاتفك</string>
-    <string name="watch_check_phone_sub">«بانتظارك» مفتوحة هناك. وافق على الاستدعاء هناك.</string>
+    <string name="watch_check_phone_sub">وافق على الاستدعاء هناك، في «بانتظارك».</string>
     <string name="watch_check_phone_title">تحقق من هاتفك</string>
     <string name="watch_clear_read">مسح المقروء</string>
     <string name="watch_coach_needs_consent">قبل أن تتحدث إلى Coach، اسمح باستخدام الذكاء الاصطناعي في tafs على هاتفك.</string>

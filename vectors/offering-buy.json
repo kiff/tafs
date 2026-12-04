@@ -24,8 +24,7 @@
           "solo_plus": "choose",
           "solo_max": "choose",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-firstmonth": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "replace",
@@ -49,8 +48,7 @@
           "solo_plus": "choose",
           "solo_max": "choose",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-firstmonth": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "replace",
@@ -74,8 +72,7 @@
           "solo_plus": "choose",
           "solo_max": "choose",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-firstmonth": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -97,8 +94,7 @@
           "solo_plus": "choose",
           "solo_max": "choose",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-firstmonth": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -120,8 +116,7 @@
           "solo_plus": "choose",
           "solo_max": "choose",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-firstmonth": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -149,8 +144,7 @@
           "solo_plus": "none",
           "solo_max": "none",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-firstmonth": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -178,8 +172,7 @@
           "solo_plus": "none",
           "solo_max": "none",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-firstmonth": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -203,8 +196,7 @@
           "solo_plus": "none",
           "solo_max": "none",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-firstmonth": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -216,7 +208,6 @@
       "name": "Google Play: every other item switched off, the current plan alone is listed",
       "contract": "contracts/kiff-offering-google.json",
       "remove": [
-        "/items/5",
         "/items/4",
         "/items/3",
         "/items/2",
@@ -254,8 +245,7 @@
           "solo_plus": "none",
           "solo_max": "none",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-firstmonth": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -280,8 +270,7 @@
           "solo_plus": "none",
           "solo_max": "choose",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-firstmonth": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -306,8 +295,7 @@
           "solo_plus": "choose",
           "solo_max": "none",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-firstmonth": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -332,8 +320,7 @@
           "solo_plus": "choose",
           "solo_max": "none",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-firstmonth": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -358,8 +345,7 @@
           "solo_plus": "none",
           "solo_max": "choose",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-firstmonth": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -394,8 +380,7 @@
           "solo_plus": "none",
           "solo_max": "current",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-firstmonth": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "replace",
@@ -419,8 +404,7 @@
           "solo_plus": "choose",
           "solo_max": "choose",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-firstmonth": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "purchase",

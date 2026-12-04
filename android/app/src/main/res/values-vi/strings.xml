@@ -2891,7 +2891,7 @@
     <string name="watch_asking_phone">Đang hỏi điện thoại của bạn…</string>
     <string name="watch_calendar_today">Lịch hôm nay</string>
     <string name="watch_check_phone">Kiểm tra kết nối của điện thoại</string>
-    <string name="watch_check_phone_sub">Đang chờ bạn đang mở ở đó. Hãy phê duyệt lượt gọi ở đó.</string>
+    <string name="watch_check_phone_sub">Hãy phê duyệt lượt gọi ở đó, trong Đang chờ bạn.</string>
     <string name="watch_check_phone_title">Kiểm tra điện thoại của bạn</string>
     <string name="watch_clear_read">Xóa đã đọc</string>
     <string name="watch_coach_needs_consent">Trước khi trò chuyện với Coach, hãy cho phép dùng AI trong tafs trên điện thoại của bạn.</string>

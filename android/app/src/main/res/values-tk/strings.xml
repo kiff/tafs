@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">Telefonyňyzdan soralýar…</string>
     <string name="watch_calendar_today">Şu günüň senenamasy</string>
     <string name="watch_check_phone">Telefonyňyzyň birikmesini barlaň</string>
-    <string name="watch_check_phone_sub">Size garaşýar şol ýerde açyk. Çagyryşy şol ýerde tassyklaň.</string>
+    <string name="watch_check_phone_sub">Çagyryşy şol ýerde, Size garaşýar bölüminde tassyklaň.</string>
     <string name="watch_check_phone_title">Telefonyňyzy barlaň</string>
     <string name="watch_clear_read">Okalanlary arassalaň</string>
     <string name="watch_coach_needs_consent">Coach bilen gürleşmezden öň, telefonyňyzdaky tafs-da AI ulanmaga rugsat beriň.</string>
