@@ -1,0 +1,1 @@
+- **KIFF's offering no longer lists the 5,000-credit pack** for new buyers, in any store or on kiff.dev. The pinned offering answers in `contracts/` and the shared buying vector (`vectors/offering-buy.json`) follow KIFF's. A 5,000 already bought keeps its credits.

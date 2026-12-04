@@ -29,6 +29,7 @@
 import { EVERY_CALL_AMOUNTS, EVERY_CALL_AMOUNTS_AFTER, EVERY_CALL_CONDITIONS, EVERY_CALL_JOINS } from "./every-call-thresholds.js";
 import { EVERY_CALL_CLAUSE_STARTS, EVERY_CALL_SPACED, EVERY_CALL_UNSPACED } from "./every-call-words.js";
 import type { ApprovalGrant } from "./approval.js";
+import { HIDDEN } from "./brand.js";
 
 export interface AgreedLimit { quantity: string; window: string; limit: number; over?: "ask" | "refuse"; per?: string }
 export interface AgreedRule { tool: string; over: "ask" | "refuse"; limits?: AgreedLimit[]; deliver_to?: CardAddress }
@@ -52,7 +53,9 @@ const ADDRESS_OPTIONAL = ["name", "line2", "region"] as const;
 export function addressOf(v: unknown): CardAddress | undefined {
   if (!v || typeof v !== "object" || Array.isArray(v)) return undefined;
   const a = v as Record<string, unknown>;
-  const ok = (x: unknown) => typeof x === "string" && x.trim() !== "" && [...x].length <= ADDRESS_FIELD_MAX && !/[\r\n]/.test(x);
+  // One plain line: no control or invisible character (a bidi override, a zero-width space, a line separator), which
+  // could make the address the owner reads differ from the one a shop is held to.
+  const ok = (x: unknown) => typeof x === "string" && x.trim() !== "" && [...x].length <= ADDRESS_FIELD_MAX && !HIDDEN.test(x);
   if (Object.keys(a).some((k) => !(ADDRESS_REQUIRED as readonly string[]).includes(k) && !(ADDRESS_OPTIONAL as readonly string[]).includes(k))) return undefined;
   if (!ADDRESS_REQUIRED.every((k) => ok(a[k])) || !/^[A-Z]{2}$/.test(a.country as string)) return undefined;
   if (ADDRESS_OPTIONAL.some((k) => a[k] !== undefined && !ok(a[k]))) return undefined;

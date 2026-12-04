@@ -20,6 +20,7 @@ import type { Device, Notification } from "../src/cloud/push.js";
 import { firings } from "../src/cloud/calendar.js";
 import { type ActivityCall, AGENTS_MAX_INPUT, heldCards, improveContext, ownerWords, recentCalls } from "../src/cloud/improve.js";
 import { DISCLOSURE_LINE, disclosureLines, jobById, OLD_DISCLOSURE_LINE, sourceLines } from "../src/jobs.js";
+import { buyingKey } from "../src/cloud/buying.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 import type { AccountEvent } from "../src/cloud/events.js";
 import { RECIPES } from "../src/recipes.js";
@@ -5295,6 +5296,92 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(knob.body.results.find((r: { place: string }) => r.place === "action")).toMatchObject({ grant: "grt_n1", action: "notion_add_page_k3f9", tap: "Turn to stop: each result goes to Notion · Support log" });
   });
 
+  it("installs a buying taf's version only where its Cards let it file the shop's documents (receipt_place_unsigned)", async () => {
+    const w = world();
+    w.agents.versions.set(`t_acme|${RAE}`, []);
+    const coach = memoryCoach(() => w.now);
+    // planque's list of the profile connection's tools: what says whose a place's action is.
+    let driveTools: string[] | "down" = ["drive_upload_file_d1aa", "drive_list_files_d1aa"];
+    const asked: string[] = [];
+    const deps = { ...depsOf(w), coach, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
+      asked.push(`${url} as ${(init?.headers as Record<string, string>).authorization}`);
+      if (url !== "https://planque.test/v1/accounts/t_acme/grants/grt_d1aa" || driveTools === "down") return new Response("{}", { status: 503 });
+      return new Response(JSON.stringify({ id: "grt_d1aa", status: "connected", tools: driveTools }), { status: 200 });
+    }) as Deps["fetch"] };
+    const go = async (method: string, path: string, body?: unknown) => {
+      const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: "Bearer ana_co" }, body: body === undefined ? undefined : JSON.stringify(body) }, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body || "{}") };
+    };
+    const upload = { place: "action", grant: "grt_d1aa", action: "drive_upload_file_d1aa", args: { folder_id: "f1" }, name: "Drive · Invoices 2026" };
+    const version = async (results: unknown[]) => {
+      const put = await go("PUT", `/v1/tafs/${RAE}/knob`, { wakes: [{ kind: "door" }], results });
+      expect(put.status).toBe(200);
+      return put.body.version as number;
+    };
+    const bare = await version(["app"]);
+    const placed = await version(["app", upload]);
+    // A taf that buys: its Card grants the checkout's pay, and its upload.
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }, { action: "drive_upload_file_d1aa" }] } as Mandate];
+    // No profile kept names no place: nothing is refused.
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${bare}/live`)).status).toBe(200);
+    await coach.putAt(buyingKey("t_acme"), { profile: { buyer: { name: "Ana Lind", email: "orders@example.com" },
+      deliver_to: [{ line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" }],
+      invoice: { name: "Acme SAS", address: { line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" }, vat_number: "FR12345678901" },
+      documents_to: { kind: "drive", connection: "grt_d1aa", folder: "Invoices 2026" } }, version: 1 }, new Date(w.now.getTime() + 864e5), 0);
+    // The profile files in that drive: a version with no place there doesn't go live, and says why before anything changes.
+    const refused = await go("POST", `/v1/tafs/${RAE}/versions/${bare}/live`);
+    expect(refused.status).toBe(409);
+    expect(refused.body).toMatchObject({ code: "receipt_place_unsigned", place: "drive" });
+    expect(refused.body.error).toContain("Settings → Buying");
+    // The version that files there, granted on its Card, does.
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${placed}/live`)).status).toBe(200);
+    expect(w.tafs.held.get(`t_acme#${RAE}`)!.actionResults).toEqual([upload]);
+    // Its upload no longer on its Cards: refused again.
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }] } as Mandate];
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${placed}/live`)).body.code).toBe("receipt_place_unsigned");
+    // The connection's only Drive: planque kept its upload's plain name, which is its own by planque's list.
+    const plain = await version(["app", { ...upload, action: "drive_upload_file" }]);
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }, { action: "drive_upload_file" }] } as Mandate];
+    driveTools = ["drive_upload_file"];
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${plain}/live`)).status).toBe(200);
+    expect(asked.at(-1)).toBe("https://planque.test/v1/accounts/t_acme/grants/grt_d1aa as Bearer ana_co");
+    // The same name when it's another connection's (this one's upload is suffixed): refused.
+    driveTools = ["drive_upload_file_d1aa"];
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${plain}/live`)).body).toMatchObject({ code: "receipt_place_unsigned", place: "drive" });
+    // planque that can't say whose it is refuses it rather than guess.
+    driveTools = "down";
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${plain}/live`)).status).toBe(503);
+    driveTools = ["drive_upload_file_d1aa"];
+    // A paused pay Card: go-live refuses before anything switches (its Cards need restoring), and the place check
+    // counts a paused pay as buying too, so neither lets it through.
+    w.account.mandates = [{ id: "card_pay", subject: "rae", active: false, grants: [{ action: "browse_pay_h1" }] } as Mandate,
+      { id: "card_up", subject: "rae", active: false, grants: [{ action: "drive_upload_file_d1aa" }] } as Mandate];
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${placed}/live`)).status).toBe(409);
+    // A taf whose Cards grant no checkout pay doesn't buy: its profile isn't read, so a store that's down refuses nothing.
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "drive_upload_file_d1aa" }] } as Mandate];
+    const get = coach.get;
+    coach.get = async () => { throw new Error("store down"); };
+    const askedBefore = asked.length;
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${bare}/live`)).status).toBe(200);
+    // Nor is planque asked whose its places' tools are.
+    expect(asked.length).toBe(askedBefore);
+    // A buying taf's profile that can't be read refuses it.
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }, { action: "drive_upload_file_d1aa" }] } as Mandate];
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${placed}/live`)).status).toBe(503);
+    coach.get = get;
+    // With no store to read the profile from, a buying taf is refused (never let through unchecked), and one that
+    // doesn't buy goes live.
+    const noStore = async (path: string) => (await handle({ rawPath: path, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_co" } }, { ...deps, coach: undefined })).statusCode;
+    expect(await noStore(`/v1/tafs/${RAE}/versions/${placed}/live`)).toBe(503);
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "drive_upload_file_d1aa" }] } as Mandate];
+    expect(await noStore(`/v1/tafs/${RAE}/versions/${placed}/live`)).toBe(200);
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }, { action: "drive_upload_file_d1aa" }] } as Mandate];
+    // Cards KIFF can't read refuse it rather than let it through.
+    w.account.status = 503;
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${placed}/live`)).status).toBe(503);
+  });
+
   it("refuses a money tool as a place, from the taf's Cards: at the dial from the app, and at go-live for Coach's draft (#516)", async () => {
     const w = world();
     w.agents.versions.set(`t_acme|${RAE}`, []);
@@ -8397,7 +8484,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete(`t_acme#${RAE}`);
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@41,draft-the-card@65,name-the-tools@23,set-up-a-taf@18,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@41,draft-the-card@66,name-the-tools@23,set-up-a-taf@18,usage-and-plans@9`);
     // The same chat goes on with what the session holds: nothing is sent again.
     const again = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "and remind them twice", session: free.body.session } });
     expect(again.status).toBe(200);
@@ -8405,23 +8492,23 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account's state joins the start: a call held for the owner brings the holds, a halt brings halting.
     w.account.held = [{ id: "x1", subject: "rae", status: "held", action_name: "refund", created_at: w.now.toISOString() } as unknown as Held];
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "why is it stuck?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@65,name-the-tools@23,set-up-a-taf@18,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@66,name-the-tools@23,set-up-a-taf@18,usage-and-plans@9`);
     w.account.held = [];
     await w.agents.api.halt("t_acme", undefined, "ana");
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "is everything stopped?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@41,draft-the-card@65,halting@1,name-the-tools@23,set-up-a-taf@18,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@41,draft-the-card@66,halting@1,name-the-tools@23,set-up-a-taf@18,usage-and-plans@9`);
     await w.agents.api.resume("t_acme");
     // An account with a taf of its own: every Coach start has the holds and the halting, whatever its state.
     // "Refunds hasn't done anything" and "stop everything" never name a skill, and the model left to read
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@65,halting@1,name-the-tools@23,set-up-a-taf@18,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@66,halting@1,name-the-tools@23,set-up-a-taf@18,usage-and-plans@9`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@65,halting@1,improve-a-taf@11,name-the-tools@23`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@66,halting@1,improve-a-taf@11,name-the-tools@23`);
     // A taf's own chat loads nothing: the skills are Coach's.
     await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "refund ch_1", new_chat: true } });
     expect(w.agents.calls.at(-1)).toBe(`startRun ${RAE} new`);
@@ -8439,7 +8526,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await w.agents.api.putAgent("t_acme", COACH, { ...live, skills: live.skills!.flatMap(before) });
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@65,halting@1,name-the-tools@23,set-up-a-taf@2,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@66,halting@1,name-the-tools@23,set-up-a-taf@2,usage-and-plans@9`);
     // A tool's add: the live version of its skill, and none for a skill the definition doesn't name yet.
     w.agents.access.set("u_ana", { cards_manage: true });
     const run = await w.agents.api.startRun("t_acme", COACH, "Set up refunds", { requester: { kind: "member", id: "u_ana" } });

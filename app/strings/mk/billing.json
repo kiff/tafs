@@ -52,6 +52,7 @@
   "billing.pending_credits": "Купувањето чека одобрување. Твоите кредити се додаваат штом ќе заврши.",
   "billing.plan_could_not_read_kiff": "Планот не можеше да се прочита од KIFF: {why}",
   "billing.plan_subscription_one_charged_your": "{plan} е претплата од еден {period} по {price}, наплатена од твојата Apple сметка. Се обновува секој {period_2} додека не откажеш.",
+  "billing.plans_could_not_read": "Плановите не можеа да се прочитаат: {why}",
   "billing.play_cant_sell": "Google Play не може да продава на овој телефон, па тука ништо не може да се купи.",
   "billing.play_couldnt_open": "Google Play не можеше да го отвори купувањето.",
   "billing.play_couldnt_read": "Google Play не можеше да се прочита.",

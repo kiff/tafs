@@ -2277,9 +2277,9 @@ describe("an api door's keys and signed steps", () => {
       expect(new URL(address, endpoint.base).href).toBe(`${endpoint.base}${address}`);
     }));
 
-    it("keeps no draft with a character the card can't show, and keeps the joiners emoji and Persian need", () => withFlag(async () => {
+    it("keeps no draft with a character the card can't show, and keeps the joiners emoji and Persian need, Hangul and flags", () => withFlag(async () => {
       const w = world();
-      const hidden = ["\u202e", "\u2066", "\u200b", "\ufeff", "\u00ad", "\n", "\u001b", "\u0000", "\u2028", "\u2029", "\ud800", "\udfff", "\ue000", "\u{F0000}"];
+      const hidden = ["\u202e", "\u2066", "\u200b", "\ufeff", "\u00ad", "\n", "\u001b", "\u0000", "\u2028", "\u2029", "\ud800", "\udfff", "\ue000", "\u{F0000}", "\u0378", "\uffff", "\u3164", "\u115f", "\u1160", "\uffa0", "\u2800", "\u034f", "\u{E0067}"];
       for (const h of hidden) {
         for (const draft of [{ ...DRAFT, name: `Order${h}system` }, { ...DRAFT, job: `Check the return${h}` },
           { ...DRAFT, fields: [DRAFT.fields[0], { ...DRAFT.fields[1], values: [`damaged${h}`, "late"] }] }]) {
@@ -2287,6 +2287,7 @@ describe("an api door's keys and signed steps", () => {
         }
       }
       expect(await draftOf(w, { ...DRAFT, name: "Order system \u{1F469}\u200D\u{1F4BB}", job: "\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645" })).toMatchObject({ draft_id: expect.any(String) });
+      expect(await draftOf(w, { ...DRAFT, name: "\uc8fc\ubb38 \uc2dc\uc2a4\ud15c \u{1F1EB}\u{1F1F7}" })).toMatchObject({ draft_id: expect.any(String) });
     }));
 
     it("refuses a draft past its 7 days", () => withFlag(async () => {

@@ -244,6 +244,7 @@
     <string name="billing_pending_credits">Blerja pret miratimin. Kreditet tuaja shtohen sapo të përfundojë.</string>
     <string name="billing_plan_could_not_read_kiff">Plani nuk u lexua dot nga KIFF: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s është një abonim për një periudhë (%2$s) me %3$s, i ngarkuar në llogarinë tuaj Apple. Rinovohet çdo periudhë (%4$s) derisa ta anuloni.</string>
+    <string name="billing_plans_could_not_read">Planet nuk u lexuan dot: %1$s</string>
     <string name="billing_play_cant_sell">Google Play nuk mund të shesë në këtë telefon, ndaj këtu nuk mund të blihet asgjë.</string>
     <string name="billing_play_couldnt_open">Google Play nuk mundi ta hapë blerjen.</string>
     <string name="billing_play_couldnt_read">Google Play nuk u lexua dot.</string>
@@ -1827,9 +1828,13 @@
     <string name="people_uses">Përdor %1$s</string>
     <string name="people_uses_none">Ende nuk përdor asnjë taf</string>
     <string name="plans_buy_web">Blini në kiff.dev</string>
+    <string name="plans_choose">Zgjidhni %1$s</string>
     <string name="plans_choose_price">Zgjidhni %1$s · %2$s në muaj</string>
     <string name="plans_compare">Krahasoni planet</string>
     <string name="plans_current">Plani aktual</string>
+    <string name="plans_everything_in">Gjithçka nga %1$s, plus:</string>
+    <string name="plans_not_available">Nuk ofrohet këtu tani.</string>
+    <string name="plans_not_available_app_store">%1$s nuk ofrohet tani nga App Store.</string>
     <string name="plans_per_thousand">%1$s për %2$s kredite</string>
     <string name="plans_what_you_get">Çfarë merrni</string>
     <string name="purchase_unreadable">Kjo blerje nuk mund të lexohet, ndaj nuk mund të miratohet.</string>
@@ -2690,6 +2695,7 @@
     <string name="usage_buy">Shtoni kredite</string>
     <string name="usage_buying">Po blihet…</string>
     <string name="usage_cancel_solo">Anuloni Solo</string>
+    <string name="usage_change_plan">Ndryshoni planin</string>
     <string name="usage_choose_plan">Zgjidhni një plan</string>
     <string name="usage_company_billed_kiff_solo_bought">Company faturohet tani nga KIFF. Solo i blerë në App Store rinovohet më %1$s përveç nëse anulohet, nga llogaria Apple që e bleu.</string>
     <string name="usage_credits">Kreditet</string>

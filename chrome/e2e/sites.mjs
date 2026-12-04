@@ -157,6 +157,13 @@ const SINK = page("Sink", `<p>sink</p><script>addEventListener("message", (e) =>
  * frame. A click that lands writes "ordered" in #out.
  */
 const DID = `onclick="document.getElementById('out').textContent = 'ordered'; return false"`;
+
+/** A checkout handed to the person: its lines and total, and the card field they type in. */
+const HAND_CHECKOUT = page("Checkout", `<h1>Checkout</h1>
+<table><tr><td>Desk lamp</td><td>12,50 €</td></tr><tr><td>Total</td><td>12,50 €</td></tr></table>
+<form method="post" action="/thank-you"><label for="cc">Card number</label><input id="cc" name="cc" autocomplete="cc-number"><button type="submit" id="pay">Pay</button></form>`);
+/** The shop's page after the person paid: a thank-you and an order number. */
+const HAND_THANKS = page("Thank you", `<h1>Thank you for your order</h1><p>Your order number is 4471.</p>`);
 const ORDERS = {
   schema: page("Your order", `<h1>Your order</h1><div itemscope itemtype="https://schema.org/Order"><form onsubmit="return false"><button type="submit" ${DID}>Continue</button></form></div><p id="out">not yet</p>`),
   provider: page("Your order", `<h1>Your order</h1><button type="button" class="paypal-button" ${DID}>Continue</button><p id="out">not yet</p>`),
@@ -287,6 +294,7 @@ export class FixtureSites {
     execFileSync("openssl", ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes", "-keyout", key, "-out", cert, "-days", "1", "-subj", "/CN=shop.test", "-addext", "subjectAltName=DNS:shop.test,DNS:news.test,DNS:other.test,DNS:bank.test,DNS:bank.shop.test,DNS:google.com,DNS:www.google.com,DNS:accounts.google.com,DNS:me.github.io,IP:127.0.0.1"], { stdio: "ignore" });
     this.hits = []; // every request, as "host path?query"
     this.posts = []; // every POST, as "host path?query"
+    this.agents = []; // every request's User-Agent, as { hit: "host path?query", ua }
     this.hosts = new Map(); // a host answered by a test's own handler (serve)
     this.server = createServer({ key: readFileSync(key), cert: readFileSync(cert) }, (req, res) => this.answer(req, res));
     // A WebSocket's opening request is logged as any request is, then refused: what it asked for is all a test needs.
@@ -314,6 +322,7 @@ export class FixtureSites {
     if (this.hosts.has(host)) return this.hosts.get(host)(req, res);
     const path = new URL(req.url, "https://x").pathname;
     this.hits.push(host + " " + req.url);
+    this.agents.push({ hit: host + " " + req.url, ua: String(req.headers["user-agent"] || "") });
     if (req.method === "POST") this.posts.push(host + " " + req.url);
     // A redirect off the run's sites: the page answers 302 to other.test.
     // On any host: a link to `to`, a 302 to `to`, and a page that only says where it is (the fence's targets: bank.shop.test,
@@ -360,6 +369,7 @@ export class FixtureSites {
         ...Object.fromEntries(Object.entries(ORDERS).map(([name, body]) => ["/order-" + name, body])),
         "/view": VIEW(this.port, Number(new URL(req.url, "https://x").searchParams.get("page") || 1)),
         "/track": OTHER,
+        "/hand-checkout": HAND_CHECKOUT, "/thank-you": HAND_THANKS,
         "/form": FORM, "/confirm": CONFIRM, "/account": ACCOUNT, "/links": LINKS(this.port), "/frames": FRAMES(this.port), "/inner": INNER(FRAME_PASSWORD),
         ...Object.fromEntries(Object.entries(LEAVE).map(([name, make]) => ["/leave-" + name, make(this.port)])),
         ...Object.fromEntries(LEAK_VIAS.map((via) => ["/leak-" + via, LEAK(this.port, via)])),

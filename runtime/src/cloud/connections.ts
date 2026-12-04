@@ -75,6 +75,21 @@ export async function accountConnections(fetchFn: Fetch, base: string, tenant: s
 }
 
 /**
+ * A connection's tools by name, as planque registered them in KIFF for it (`GET …/grants/{id}`, its `tools`): what says
+ * whose a tool is, since planque keeps a tool's plain name until another connection holds it, and a name alone can't
+ * tell a connection's suffix from a word (`drive_upload_file`). None when it has none. Throws when planque can't say.
+ */
+export async function grantTools(fetchFn: Fetch, base: string, tenant: string, grant: string, bearer: string): Promise<string[]> {
+  const res = await fetchFn(`${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/grants/${encodeURIComponent(grant)}`, {
+    headers: { authorization: `Bearer ${bearer}`, accept: "application/json" },
+  });
+  if (!res.ok) throw new Error(`planque answered ${res.status}`);
+  const got = await res.json() as { id?: unknown; tools?: unknown };
+  if (got.id !== grant || (got.tools !== undefined && !Array.isArray(got.tools))) throw new Error("planque's answer isn't this connection's");
+  return ((got.tools ?? []) as unknown[]).filter((t): t is string => typeof t === "string");
+}
+
+/**
  * planque's hosted browser, while it is offered to the account: whether it pays (kiff/tafs#2238). With `pay` false it
  * offers no browse_pay and refuses any click that would pay, so a browser taf's rules carry no payment line. The line
  * says only what planque states.

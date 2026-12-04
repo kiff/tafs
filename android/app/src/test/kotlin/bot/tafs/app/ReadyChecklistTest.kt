@@ -78,6 +78,18 @@ class ReadyChecklistTest {
     assertTrue(hidden)
   }
 
+  /** A step tafs cloud lists twice is drawn and counted once, the first listed: "N of 5" never counts a repeat. */
+  @Test fun aRepeatedStepIsDrawnAndCountedOnceTheFirstListed() {
+    val r = ready("tafs-ready")
+    val plan = r.steps.first { it.id == "plan" }
+    val twice = Ready(listOf(plan.copy(state = "done")) + r.steps + listOf(plan.copy(state = "todo")))
+    assertEquals(r.shown.map { it.id }, twice.shown.map { it.id })
+    assertEquals(1, twice.shown.count { it.id == "plan" })
+    assertTrue("the first listed wins", twice.shown.first { it.id == "plan" }.done)
+    assertEquals(r.required.size, twice.required.size)
+    assertEquals(r.done + if (plan.done) 0 else 1, twice.done)
+  }
+
   @Test fun itLeavesHomeOnceDoneOrHidden() {
     val r = ready("tafs-ready")
     assertTrue(showsReady(r, hidden = false))

@@ -146,12 +146,36 @@ test("a frame from another site in a page of the run's sites is never loaded, an
   assert.equal((await runTab(run)).url, h.sites.url("shop.test", "/leave-frame"));
 });
 
+test("the run's tab sends KIFF-User after Chrome's own User-Agent, the owner's own tab doesn't, and a fenced-off host is still never asked", { skip }, async () => {
+  const run = newRun("kiff-user");
+  const r = await h.planque.sendStep({ op: "open", run, url: h.sites.url("shop.test", "/controls?case=kiff-user") });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  const sent = h.sites.agents.filter((x) => x.hit === "shop.test /controls?case=kiff-user");
+  assert.ok(sent.length >= 1, "the run's page was asked for");
+  for (const x of sent) assert.match(x.ua, /\S KIFF-User\/1 \(\+https:\/\/agent\.kiff\.dev\)$/, "Chrome's own, then KIFF-User once");
+  // The same site in a tab of the owner's own: Chrome's User-Agent, unchanged.
+  const own = await h.context.newPage();
+  await own.goto(h.sites.url("shop.test", "/controls?case=owner-tab")).catch(() => {});
+  const mine = h.sites.agents.filter((x) => x.hit === "shop.test /controls?case=owner-tab");
+  assert.ok(mine.length >= 1 && mine.every((x) => !x.ua.includes("KIFF-User")), "the owner's tab says nothing new");
+  await own.close();
+  // With the header rule there, the fence still stops a move off the run's sites before it's asked for.
+  const off = await open(newRun("kiff-user-redirect"), "/redirect");
+  assert.equal(off.ok, false);
+  assert.deepEqual(otherHits(), [], "other.test was never asked");
+});
+
 /** The rules a run's tab gets as it opens, before it loads anything (runner.js `fence`): RULES_PER_TAB of them, by priority. */
 function assertFenced(rules, tabId) {
   assert.equal(rules.length, RULES_PER_TAB, JSON.stringify(rules));
   const frames = ["main_frame", "sub_frame"];
-  for (const r of rules) assert.deepEqual([r.condition.tabIds, r.condition.resourceTypes], [[tabId], frames]);
+  for (const r of rules.filter((x) => x.action.type !== "modifyHeaders")) {
+    assert.deepEqual([r.condition.tabIds, r.condition.resourceTypes], [[tabId], frames]);
+  }
   const at = (p) => rules.filter((r) => r.priority === p);
+  // The tab says it's an agent: every type of its requests, above every allow, blocking and allowing nothing.
+  assert.deepEqual(at(6).map((r) => [r.action.type, r.condition.tabIds]), [["modifyHeaders", [tabId]]]);
+  assert.ok(at(6)[0].condition.resourceTypes.includes("main_frame"), "the page itself says it, not only what it loads");
   assert.deepEqual(at(1).map((r) => [r.action.type, r.condition.requestDomains || r.condition.regexFilter || null]), [["block", null]]);
   assert.deepEqual(at(2).map((r) => [r.action.type, r.condition.requestDomains]), [["allow", SITES]]);
   assert.ok(at(3).length >= 2 && at(3).every((r) => r.action.type === "block"), "the sensitive sites, by name and by label");

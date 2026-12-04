@@ -1,8 +1,12 @@
 {
   "plans.buy_web": "Beli di kiff.dev",
+  "plans.choose": "Pilih {plan}",
   "plans.choose_price": "Pilih {plan} · {price} per bulan",
   "plans.compare": "Bandingkan paket",
   "plans.current": "Paket saat ini",
+  "plans.everything_in": "Semua yang ada di {plan}, plus:",
+  "plans.not_available": "Tidak tersedia di sini saat ini.",
+  "plans.not_available_app_store": "{plan} tidak tersedia dari App Store saat ini.",
   "plans.per_thousand": "{price} per {thousand} kredit",
   "plans.what_you_get": "Yang Anda dapatkan"
 }
