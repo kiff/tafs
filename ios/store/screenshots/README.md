@@ -45,3 +45,15 @@ The same generator draws Play's images, from the Android app's own captures in `
 - **Frames 01 to 05** are drawn over `2-tafs`, `4-coach`, `3-needs-you`, `7-record` and `8-connect-apps`.
 - **05 carries the "it never sees your passwords" sticker** in every locale: Play's images are rendered with `--after-chrome`.
 - **A giant word on two lines ends above the sticker** on Play (05's "your apps"), so the sticker and the phone don't hide its second line.
+
+## Languages beyond Latin
+
+- **Schibsted Grotesk draws Latin only.** For another script (Korean first), the frames use Noto Sans under the SIL Open
+  Font License, cut down to the characters the frames' words use: `frames/fonts/<script>-<weight>.woff2`.
+- **`frames/fonts/subset.py` writes them** from the pinned typeface (checked by its sha256). Run it again after the words
+  of a language in `SCRIPT` change.
+- **`make.py` refuses to draw a character no vendored typeface has,** so a store image never takes whatever typeface the
+  computer happens to have. This check needs `pip install fonttools brotli`.
+- **Korean wraps between words,** never inside one.
+- **`--locales pt-BR ko-KR`** renders one batch's languages only. A language's key can be its own tag (`pt-BR` next to
+  `pt`).

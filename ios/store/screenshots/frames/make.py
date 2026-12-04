@@ -28,12 +28,14 @@ D = os.path.dirname(os.path.abspath(__file__))
 CSS = """
 :root { --ink:#141318; --paper:#fff6ea; --white:#fff;
   --straw:#ff4f7b; --lemon:#ffd23f; --mint:#2fd8a0; --blue:#3f6bff; --grape:#9b4dff; --orange:#ff8a2a; --red:#ff4d3d;
-  --tf-font:"Schibsted Grotesk", system-ui, sans-serif; }
+  --tf-font:"Schibsted Grotesk", "Tafs kr", system-ui, sans-serif; }
 @font-face { font-family:'Schibsted Grotesk'; font-weight:400 900; src:url(FONTS/schibsted-grotesk-latin-wght.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family:'Schibsted Grotesk'; font-weight:400 900; src:url(FONTS/schibsted-grotesk-latin-ext-wght.woff2) format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 * { box-sizing:border-box; margin:0; padding:0; }
+/* Korean wraps between words, never inside one */
+:lang(ko) body { word-break:keep-all; }
 html, body { width:var(--W); height:var(--H); overflow:hidden; }
 body { background:var(--bg); color:var(--fg); font-family:var(--tf-font); position:relative; }
 .giant { position:absolute; z-index:1; font-weight:900; text-transform:uppercase; letter-spacing:-.055em; line-height:.82;
@@ -265,9 +267,62 @@ def feature(look, head, giant, st):
     return W, H, body
 
 
+# The script each language needs beyond Schibsted Grotesk's Latin, drawn by fonts/<script>-<weight>.woff2 (Noto Sans, cut
+# down to the frames' words by fonts/subset.py): a face stands for the weights up to its own.
+SCRIPT = {}
+FACES = {"700": "400 700", "900": "800 900"}
+
+
+def script_css():
+    css = ""
+    for name in sorted(os.listdir(os.path.join(D, "fonts"))):
+        script, _, rest = name.partition("-")
+        weight = rest.removesuffix(".woff2")
+        if name.endswith(".woff2") and weight in FACES and script in set(SCRIPT.values()):
+            css += f"@font-face {{ font-family:'Tafs {script}'; font-weight:{FACES[weight]}; src:url(FONTS/{name}) format('woff2'); }}\n"
+    return css
+
+
+def words_text(lang):
+    """Every character a language's frames draw: its lines, giant words and stickers, as written and in capitals."""
+    import re
+    parts = []
+    for head, giant, st in WORDS[lang].values():
+        parts += [re.sub(r"<[^>]+>", "", head), giant, *(st if isinstance(st, tuple) else (st,))]
+    parts.append(AFTER_CHROME.get(lang, ""))
+    text = html.unescape("".join(parts))
+    return text + text.upper()
+
+
+def uncovered(langs):
+    """The characters each language draws that no vendored typeface has, so the browser would pick another."""
+    try:
+        from fontTools.ttLib import TTFont
+    except ImportError:
+        sys.exit("checking the frames' characters needs fontTools and brotli: pip install fonttools brotli")
+    cmaps = {}
+    def cmap(name):
+        if name not in cmaps:
+            path = os.path.join(D, "fonts", name)
+            cmaps[name] = set(TTFont(path).getBestCmap()) if os.path.exists(path) else set()
+        return cmaps[name]
+    latin = cmap("schibsted-grotesk-latin-wght.woff2") | cmap("schibsted-grotesk-latin-ext-wght.woff2")
+    missing = {}
+    for lang in langs:
+        have = set(latin)
+        if lang in SCRIPT:
+            # every weight's face has to draw it, not only one
+            have = latin | set.intersection(*(cmap(f"{SCRIPT[lang]}-{w}.woff2") for w in FACES))
+        # a space the typeface lacks only changes its width, never what reads
+        gone = sorted({c for c in words_text(lang) if not c.isspace() and ord(c) not in have})
+        if gone:
+            missing[lang] = gone
+    return missing
+
+
 def page(kind, W, H, look, body, lang):
     tag = LOCALES[lang]
-    return f"""<!doctype html><html lang="{tag}"><head><meta charset="utf-8"><style>{CSS}
+    return f"""<!doctype html><html lang="{tag}"><head><meta charset="utf-8"><style>{CSS}{script_css()}
 :root {{ --W:{W}px; --H:{H}px; --bg:{look['bg']}; --fg:{look['fg']}; --g:{look['g']}; --hl:{look.get('hl', 'var(--lemon)')}; --hlt:{look.get('hlt', 'var(--ink)')}; }}</style></head>
 <body data-kind="{kind}">{body}{FIT}</body></html>"""
 
@@ -324,6 +379,11 @@ def main():
         unknown = [l for l in args.locales if l not in WORDS and l not in LOCALES.values()]
         if unknown:
             sys.exit(f"--locales: no words for {', '.join(unknown)}")
+    langs = [l for l in WORDS if not args.locales or l in args.locales or LOCALES[l] in args.locales]
+    missing = uncovered(langs)
+    if missing:
+        sys.exit("no vendored typeface draws " + "; ".join(f"{l}: {''.join(c)}" for l, c in missing.items())
+                 + " (fonts/subset.py cuts a script's typeface to the words; add the language to SCRIPT)")
     for lang, shots in WORDS.items():
         if args.locales and lang not in args.locales and LOCALES[lang] not in args.locales:
             continue
