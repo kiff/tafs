@@ -20,6 +20,9 @@ export const id: Words = {
   hold_run_ended: "Proses itu sudah berakhir, jadi tidak ada yang dijalankan.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Menginstal versi ini menghentikan hal yang menunggu jawaban Anda: panggilan yang ditahan ditarik kembali dan pesannya tidak dijalankan. Anda dapat mengirimnya lagi.",
+  push_installed_unattended: (taf: string, n: number) => `${taf} kini di versi ${n}`,
+  push_installed_unattended_body: "Coach yang menginstalnya: hanya instruksinya yang berubah, dengan Card yang sama. Anda dapat kembali dalam 24 jam, kecuali versinya atau Card-nya berubah sebelum itu.",
+  go_back_label: "Kembali",
   your_step_title: "Langkah Anda",
   your_step_done: "Selesai",
   your_step_skip: "Lewati",

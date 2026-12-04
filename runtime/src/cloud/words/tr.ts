@@ -20,6 +20,9 @@ export const tr: Words = {
   hold_run_ended: "O çalıştırma zaten bitmişti, bu yüzden hiçbir şey yapılmadı.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Bu sürümü yüklemek, yanıtınızı bekleyen şeyi durdurdu: bekletilen çağrı geri çekildi ve mesaj çalıştırılmadı. Yeniden gönderebilirsiniz.",
+  push_installed_unattended: (taf: string, n: number) => `${taf} artık ${n}. sürümde`,
+  push_installed_unattended_body: "Coach yükledi: yalnızca talimatlar değişti, Card'lar aynı. Bu sürüm veya Card'ları daha önce değişmezse 24 saat içinde geri dönebilirsiniz.",
+  go_back_label: "Geri dön",
   your_step_title: "Sizin adımınız",
   your_step_done: "Bitti",
   your_step_skip: "Atla",
