@@ -496,6 +496,7 @@ final class DriveTests: XCTestCase {
     /// that signs. Approvals and those answers go through ApprovalGate, which marks them.
     static let confirming: [(String, String)] = [
         ("Views/TafSetupViews.swift", #"Button("Approve") { approving = item }"#),
+        ("Views/QuestionsCard.swift", #"Button { send() } label: { Text("Send answers") }"#),
         ("Views/TafSetupViews.swift", #"Button("Remove") {"#),
         ("Views/TafSetupViews.swift", #"Button(cloud.paused ? "Resume every start""#),
         ("Views/TafDetailView.swift", #"Button(taf.state == .paused ? "Resume" : "Pause")"#),
@@ -545,6 +546,13 @@ final class DriveTests: XCTestCase {
             XCTAssertTrue(before.contains("ApprovalGate {"), "\(words) isn't in an ApprovalGate")
         }
         XCTAssertTrue(try source("Views/TafKnobRemote.swift").contains(#".environment(\.driveConfirm, power)"#))
+        // A Coach card's options (Agree on a rules notice among them) are registered with the mark, since their words
+        // are the card's own, not a literal the list above can name.
+        let setup = try source("Views/SetupChatView.swift")
+        let options = try XCTUnwrap(setup.range(of: "Button(option.label) {"), "the confirm card's options moved: list where")
+        let after = setup[options.upperBound...]
+        let next = after.range(of: "Button(")?.lowerBound ?? after.endIndex
+        XCTAssertTrue(after[..<next].contains(".drivable(option.label, confirm: true)"), "a Coach card's options have no confirm mark")
     }
 
     /// The words of a control that confirms, as both apps' contract tests read them.
