@@ -64,10 +64,25 @@ class AlertNotifier(private val context: Context) {
       // merchant or a person, so they wait for the unlock. Every channel, as iOS's hidden previews.
       .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
       .setPublicVersion(lockedVersion(alert.locked()))
+      .apply { alert.goBack?.let { addAction(0, it.label, goBackIntent(alert.tag, it)) } }
       .apply { alert.action?.let { addAction(0, it.label, actionIntent(alert.tag, it)) } }
       .build()
     // A later alert for the same call replaces this one.
     manager.notify(alert.tag, 0, notification)
+  }
+
+  /**
+   * The Go back button's intent (install line B): the taf's versions, where the way back is confirmed with the fingerprint and
+   * sent signed; the notification itself sends nothing. The way back stays in this app ([GoBackKeep]); the intent carries only
+   * the random key it's kept under. Its own request code, so it never replaces the alert's own tap.
+   */
+  private fun goBackIntent(tag: String, goBack: Alert.GoBack): PendingIntent {
+    val open = Intent(context, MainActivity::class.java).apply {
+      flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+      putExtra(EXTRA_OPEN, AlertPayload.goBack(goBack.tafCloudId))
+      putExtra(EXTRA_GO_BACK, GoBackKeep.of(context).keep(goBack))
+    }
+    return PendingIntent.getActivity(context, "$tag:go-back".hashCode(), open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
   }
 
   /** What a locked phone or watch shows instead of [show]'s notification: [Alert.Show.locked]'s words, and nothing to open. */
@@ -119,6 +134,20 @@ class AlertNotifier(private val context: Context) {
 
     /** Where a tapped alert goes: the intent's extra. */
     const val EXTRA_OPEN = "bot.tafs.app.open"
+
+    /** A Go back button's key (install line B): where [GoBackKeep] keeps its way back, read with [EXTRA_OPEN] when tapped. */
+    const val EXTRA_GO_BACK = "bot.tafs.app.go_back"
+
+    /**
+     * The way back a tapped Go back button stands for, or null for any other intent: only one this app kept ([GoBackKeep.take],
+     * by the key [goBackIntent] put), for the taf the intent opens. Nothing else in an intent is read, since any app can send one.
+     */
+    fun goBackOf(intent: Intent, keep: GoBackKeep): Alert.GoBack? {
+      val open = intent.getStringExtra(EXTRA_OPEN)
+      if (!AlertPayload.opensVersions(open)) return null
+      val taf = AlertPayload.tafOf(open) ?: return null
+      return keep.take(intent.getStringExtra(EXTRA_GO_BACK))?.takeIf { it.tafCloudId == taf }
+    }
   }
 }
 
@@ -132,6 +161,8 @@ class FirebasePush(private val context: Context) : PushPlatform {
 
   override fun clearShown() {
     NotificationManagerCompat.from(context).cancelAll()
+    // The ways back their Go back buttons stood for go with them.
+    GoBackKeep.of(context).clear()
   }
 
   override fun enabledNow(): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled() &&

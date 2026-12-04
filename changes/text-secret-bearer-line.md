@@ -1,0 +1,1 @@
+- **A page's text:** a token after `Bearer`, `Basic` or `Token` on the next line (`Authorization: Bearer` then the token alone below it) is now masked by the shared vector, as it is on the same line ([vectors/text-secret-mask.json](../vectors/text-secret-mask.json)).
