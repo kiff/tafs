@@ -119,8 +119,10 @@
   // every element added (a new open shadow root is watched in its turn). A closed shadow root can't be reached from here.
   const watchedRoots = new WeakSet();
   let passwordWatch = null;
+  // Also called on every open root a read walks (roots, deepAll, composedText): a custom element upgraded after the page
+  // loaded attaches its root with no mutation to see, so the read is where it's first met.
   function watchPasswords(scope) {
-    if (!scope || watchedRoots.has(scope)) return;
+    if (!scope || !passwordWatch || watchedRoots.has(scope)) return;
     watchedRoots.add(scope);
     for (const el of scope.querySelectorAll("input[type=password i]")) SEEN_PASSWORD.add(el);
     passwordWatch.observe(scope, { subtree: true, childList: true, attributes: true, attributeFilter: ["type"], attributeOldValue: true });
@@ -536,7 +538,10 @@
    */
   function composedText(root) {
     const hosts = [];
-    for (const el of root.querySelectorAll("*")) if (el.shadowRoot) hosts.push(el);
+    for (const el of root.querySelectorAll("*")) if (el.shadowRoot) {
+      hosts.push(el);
+      watchPasswords(el.shadowRoot);
+    }
     if (!hosts.length) return root.innerText;
     // Every element with a host at or under it: those are walked; any other subtree is one innerText.
     const holding = new Set();
@@ -558,6 +563,7 @@
         if (node.localName === "slot") {
           walk(node.assignedNodes({ flatten: true }), depth + 1);
         } else if (node.shadowRoot) {
+          watchPasswords(node.shadowRoot);
           walk(node.shadowRoot.childNodes, depth + 1);
         } else if (holding.has(node)) {
           walk(node.childNodes, depth + 1);
@@ -573,7 +579,10 @@
   /** Every element matching `selector` in `root` and in each open shadow root under it, nested roots included. */
   function deepAll(root, selector) {
     const out = Array.from(root.querySelectorAll(selector));
-    for (const el of root.querySelectorAll("*")) if (el.shadowRoot) out.push(...deepAll(el.shadowRoot, selector));
+    for (const el of root.querySelectorAll("*")) if (el.shadowRoot) {
+      watchPasswords(el.shadowRoot);
+      out.push(...deepAll(el.shadowRoot, selector));
+    }
     return out;
   }
 
@@ -918,6 +927,7 @@
           shotIncomplete = true;
           return out;
         }
+        watchPasswords(el.shadowRoot);
         out.push(el.shadowRoot);
       }
     }

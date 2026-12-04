@@ -1258,3 +1258,28 @@ test("a password field inside an open shadow root, shown as text after the page 
   assert.ok(!JSON.stringify(read).includes("hunter66"), "a password toggled inside a shadow root is never read");
   await page.close();
 });
+
+test("a password inside a custom element upgraded after injection, then shown as text, stays a password", { skip: !playwright }, async () => {
+  const page = await openHTML(`<login-box id="box"></login-box>`);
+  // The definition comes after the extension's script, as a component library loads it: the root is attached with no
+  // mutation the watch could see, so the read that meets it starts watching it.
+  await page.evaluate(() => {
+    customElements.define("login-box", class extends HTMLElement {
+      connectedCallback() {
+        if (this.shadowRoot) return;
+        this.attachShadow({ mode: "open" }).innerHTML = '<p>Sign in</p>';
+      }
+    });
+  });
+  await page.evaluate(() => TafsPage.read());
+  // Between two reads, the element draws a password field in its root and a toggle shows it as text: no word says
+  // password, so only the watch the first read started on that root keeps it one.
+  await page.evaluate(() => {
+    const root = document.getElementById("box").shadowRoot;
+    root.insertAdjacentHTML("beforeend", '<label for="up">Key</label><input id="up" type="password" value="hunter77">');
+  });
+  await page.evaluate(() => document.getElementById("box").shadowRoot.getElementById("up").setAttribute("type", "text"));
+  const after = await page.evaluate(() => TafsPage.read());
+  assert.ok(!JSON.stringify(after).includes("hunter77"), "a password drawn and toggled inside an upgraded element is never read");
+  await page.close();
+});
