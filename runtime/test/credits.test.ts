@@ -325,6 +325,24 @@ describe("GET /v1/usage/credits.csv", () => {
     expect(r.body).not.toMatch(/u_ana|@|subject/);
   });
 
+  it("puts every credit KIFF counted in exactly one row, a taf the person doesn't see and Coach's included", async () => {
+    const base = kiffDays();
+    const days = kiffDays({ days: [...base.days,
+      { day: "2026-11-04", agent: "agt-hidden", runtime_agent: HIDDEN, name: "Payroll", setup: false, credits: 9, runs: 1 },
+      { day: "2026-11-04", agent: "agt-refunds", runtime_agent: REFUNDS, name: "Refunds", setup: false, credits: 6, runs: 2 },
+      { day: "2026-11-04", agent: "agt-gone-2", runtime_agent: "taf-gone-2", name: "Older", setup: false, credits: 4, runs: 1 },
+    ] });
+    const r = await csv(world(kiff({ me: BILLING, days })));
+    expect(r.status).toBe(200);
+    const rows = r.body.trim().split("\r\n").slice(1).map((l) => l.split(","));
+    const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+    // The file's credits and runs are KIFF's, all of them: none dropped, none counted twice.
+    expect(sum(rows.map((c) => Number(c[3])))).toBe(sum(days.days.map((d) => d.credits)));
+    expect(sum(rows.map((c) => Number(c[4])))).toBe(sum(days.days.map((d) => d.runs)));
+    // The hidden taf is on its day's "Other tafs" row, never named.
+    expect(r.body).not.toContain("Payroll");
+  });
+
   it("guards a taf's name a spreadsheet would read as a formula", async () => {
     const deps = world(kiff({ me: BILLING }));
     const t = deps.tafs.held.get(`t_acme#${REFUNDS}`)!;
