@@ -921,8 +921,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     let connections: Array<{ grant: string; name: string; taf: string }> | undefined;
     if (deps.planqueBase) {
       const token = bearer(event);
-      connections = await documentConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, token).then(
-        (cs) => cs.flatMap((c) => (byAgent.has(c.agent) ? [{ grant: c.grant, name: c.name, taf: byAgent.get(c.agent)! }] : [])),
+      connections = await documentConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, token, (agent) => byAgent.has(agent)).then(
+        (cs) => cs.map((c) => ({ grant: c.grant, name: c.name, taf: byAgent.get(c.agent)! })),
         () => undefined,
       );
     }

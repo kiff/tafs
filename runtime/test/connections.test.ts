@@ -249,11 +249,15 @@ describe("the account's app connections, for Settings → Buying", () => {
     expect(await read({ connections: [
       { agent: "a", vendor: "drive.example", title: "Example\nDrive", kind: "provider", status: "connected", grant: "g_1" },
       { agent: "a", vendor: "books.example", kind: "key", status: "connected", grant: "g_2" },
-      { agent: "a", vendor: "", kind: "key", status: "connected", grant: "g_3" },
+      // Hidden and format characters go: a direction override and a zero-width space.
+      { agent: "a", vendor: "v", title: "Pay\u202eroll\u200b Books", kind: "key", status: "connected", grant: "g_3" },
+      // No name at all: left out, as the answer carries no words of its own.
+      { agent: "a", vendor: "", kind: "key", status: "connected", grant: "g_4" },
+      { agent: "a", vendor: "\u200b\u2066", kind: "key", status: "connected", grant: "g_5" },
     ] })).toEqual([
       { grant: "g_1", name: "Example Drive", agent: "a" },
       { grant: "g_2", name: "books.example", agent: "a" },
-      { grant: "g_3", name: "an app", agent: "a" },
+      { grant: "g_3", name: "Payroll Books", agent: "a" },
     ]);
   });
 
@@ -273,9 +277,14 @@ describe("the account's app connections, for Settings → Buying", () => {
     ] })).toEqual([{ grant: "g_ok", name: "v", agent: "a" }]);
   });
 
-  it("lists at most MAX_DOCUMENT_CONNECTIONS", async () => {
+  it("lists at most MAX_DOCUMENT_CONNECTIONS of the agents it keeps, counting only those", async () => {
     const many = Array.from({ length: MAX_DOCUMENT_CONNECTIONS + 5 }, (_, i) => ({ agent: "a", vendor: "v", kind: "key", grant: `g_${i}` }));
     expect(await read({ connections: many })).toHaveLength(MAX_DOCUMENT_CONNECTIONS);
+    // Another taf's connections listed first don't use up the cap.
+    const others = Array.from({ length: MAX_DOCUMENT_CONNECTIONS }, (_, i) => ({ agent: "gone", vendor: "v", kind: "key", grant: `g_gone_${i}` }));
+    const kept = await documentConnections((async () => new Response(JSON.stringify({ connections: [...others, ...many.slice(0, 3)] }))) as never,
+      "https://planque.test", "t_acme", "ana", (agent) => agent === "a");
+    expect(kept.map((c) => c.grant)).toEqual(["g_0", "g_1", "g_2"]);
   });
 
   it("throws when planque can't say, so an unread list is never an account with none", async () => {

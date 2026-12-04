@@ -5,6 +5,7 @@
  * connection the account already uses for a vendor (`connect-an-app@2`) without having to think of reading
  * them. Data from tafs, never the owner's words; tafs cloud keeps nothing.
  */
+import { HIDDEN } from "./brand.js";
 import type { Fetch } from "./kiff.js";
 
 /** Opens the lines about the account's connections, before the owner's words. */
@@ -102,13 +103,18 @@ export const MAX_DOCUMENT_CONNECTIONS = 50;
 /** planque's id for a grant: one token, no spaces or control characters. */
 const GRANT_ID = /^[\x21-\x7e]{1,128}$/;
 
+/** Every hidden or format character (brand.ts' HIDDEN), so a name reads as it shows. */
+const HIDDEN_ALL = new RegExp(HIDDEN.source, "gu");
+
 /**
  * The account's app connections (`provider` or `key`) that hold a sign-in, as planque lists them
- * (`GET /v1/accounts/{tenant}/connections`, read with the person's own session), each with its grant id. planque lists
- * only connections that hold a sign-in. Throws when planque can't say, so a list that couldn't be read is never shown
- * as an account with none.
+ * (`GET /v1/accounts/{tenant}/connections`, read with the person's own session), each with its grant id, for the agents
+ * `keep` takes: the cap counts only those. planque lists only connections that hold a sign-in. A connection is named by
+ * planque's title, else its vendor, with no hidden or format character; one with neither is left out, as the answer
+ * carries no words of tafs's own. Throws when planque can't say, so a list that couldn't be read is never shown as an
+ * account with none.
  */
-export async function documentConnections(fetchFn: Fetch, base: string, tenant: string, bearer: string): Promise<DocumentConnection[]> {
+export async function documentConnections(fetchFn: Fetch, base: string, tenant: string, bearer: string, keep: (agent: string) => boolean = () => true): Promise<DocumentConnection[]> {
   const res = await fetchFn(`${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/connections`, {
     headers: { authorization: `Bearer ${bearer}`, accept: "application/json" },
   });
@@ -120,9 +126,13 @@ export async function documentConnections(fetchFn: Fetch, base: string, tenant: 
   for (const c of got.connections as Record<string, unknown>[]) {
     if (!c || typeof c !== "object" || (c.kind !== "provider" && c.kind !== "key")) continue;
     if (typeof c.grant !== "string" || !GRANT_ID.test(c.grant) || seen.has(c.grant)) continue;
-    if (typeof c.agent !== "string" || !c.agent) continue;
+    if (typeof c.agent !== "string" || !c.agent || !keep(c.agent)) continue;
+    // Spaces first, so a line break still parts two words; then what's hidden goes.
+    const named = (v: unknown) => line(line(v, 200).replace(HIDDEN_ALL, ""), 60);
+    const name = named(c.title) || named(c.vendor);
+    if (!name) continue;
     seen.add(c.grant);
-    out.push({ grant: c.grant, name: line(c.title, 60) || line(c.vendor, 60) || "an app", agent: c.agent });
+    out.push({ grant: c.grant, name, agent: c.agent });
     if (out.length === MAX_DOCUMENT_CONNECTIONS) break;
   }
   return out;
