@@ -1,0 +1,1 @@
+- **CI: the PC runner.** With the repository variable `PC_CI` on, the Android `test` job and the UI shards run on a self-hosted runner (`pc-ci`) for a push to main or a same-repository pull request, one job at a time on a fresh home; off, everything stays on GitHub's runners. See [docs/android-app.md](../docs/android-app.md) "The PC runner".
