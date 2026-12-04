@@ -1,0 +1,1 @@
+- **Google Play: framed phone images and a feature graphic in eight languages.** The store frame generator now draws Play's phone images (shots 1 to 4, 1080 × 1920) and its feature graphic (1024 × 500) over the Android app's own captures, in English, French, German, Spanish, Italian, Dutch, Polish and Portuguese.
