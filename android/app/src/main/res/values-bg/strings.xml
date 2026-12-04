@@ -304,6 +304,8 @@
     <string name="buying_documents_files">Файлове (пазят се 30 дни)</string>
     <string name="buying_documents_folder">Папка</string>
     <string name="buying_documents_help">Тук се съхранява фактурата на всяка поръчка, а ако няма такава, потвърждението ѝ.</string>
+    <string name="buying_documents_no_connection">Все още няма свързано приложение, което да приема документи. Свържете хранилище или счетоводно приложение за taf и след това изберете тук.</string>
+    <string name="buying_documents_no_taf">Все още няма taf, към който да се изпращат документи. Първо създайте такъв, после го изберете тук.</string>
     <string name="buying_documents_taf">Друг taf</string>
     <string name="buying_documents_title">Къде отиват документите</string>
     <string name="buying_documents_which_taf">Кой taf</string>

@@ -21,6 +21,8 @@
   "buying.documents_files": "ឯកសារ (រក្សាទុក 30 ថ្ងៃ)",
   "buying.documents_folder": "ថត",
   "buying.documents_help": "វិក្កយបត្ររបស់ការបញ្ជាទិញនីមួយៗ ឬបើគ្មាន ការបញ្ជាក់ការបញ្ជាទិញ ត្រូវបានរក្សាទុកនៅទីនេះ។",
+  "buying.documents_no_connection": "មិនទាន់មានកម្មវិធីដែលបានភ្ជាប់ណាអាចទទួលឯកសារបានទេ។ ភ្ជាប់កន្លែងផ្ទុក ឬកម្មវិធីគណនេយ្យសម្រាប់ taf បន្ទាប់មកជ្រើសរើសនៅទីនេះ។",
+  "buying.documents_no_taf": "មិនទាន់មាន taf សម្រាប់ផ្ញើឯកសារទៅទេ។ បង្កើតមួយជាមុន បន្ទាប់មកជ្រើសរើសវានៅទីនេះ។",
   "buying.documents_taf": "taf ផ្សេងទៀត",
   "buying.documents_title": "ឯកសារទៅណា",
   "buying.documents_which_taf": "taf មួយណា",

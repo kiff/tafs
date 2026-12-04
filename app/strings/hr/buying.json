@@ -21,6 +21,8 @@
   "buying.documents_files": "Datoteke (čuvaju se 30 dana)",
   "buying.documents_folder": "Mapa",
   "buying.documents_help": "Ovdje se sprema račun svake narudžbe, a ako ga nema, njezina potvrda.",
+  "buying.documents_no_connection": "Još nijedna povezana aplikacija ne može primati dokumente. Povežite pohranu ili računovodstvenu aplikaciju za taf, a zatim odaberite ovdje.",
+  "buying.documents_no_taf": "Još nema tafa kojem bi se slali dokumenti. Najprije ga izradite, a zatim ga odaberite ovdje.",
   "buying.documents_taf": "Drugi taf",
   "buying.documents_title": "Kamo idu dokumenti",
   "buying.documents_which_taf": "Koji taf",

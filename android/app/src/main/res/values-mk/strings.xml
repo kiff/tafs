@@ -304,6 +304,8 @@
     <string name="buying_documents_files">Датотеки (се чуваат 30 дена)</string>
     <string name="buying_documents_folder">Папка</string>
     <string name="buying_documents_help">Тука се чува фактурата од секоја нарачка, а ако ја нема, потврдата за нарачката.</string>
+    <string name="buying_documents_no_connection">Сè уште ниедна поврзана апликација не може да прима документи. Поврзи простор за складирање или сметководствена апликација за еден taf, па избери тука.</string>
+    <string name="buying_documents_no_taf">Сè уште нема taf до кој да одат документите. Прво направи еден, па избери го тука.</string>
     <string name="buying_documents_taf">Друг taf</string>
     <string name="buying_documents_title">Каде одат документите</string>
     <string name="buying_documents_which_taf">Кој taf</string>

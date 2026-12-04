@@ -318,6 +318,8 @@
     <string name="buying_documents_files">Súbory (uchovávané 30 dní)</string>
     <string name="buying_documents_folder">Priečinok</string>
     <string name="buying_documents_help">Sem sa ukladá faktúra každej objednávky, inak jej potvrdenie.</string>
+    <string name="buying_documents_no_connection">Zatiaľ žiadna pripojená aplikácia nemôže prijímať doklady. Pripojte pre taf úložisko alebo účtovnú aplikáciu a potom vyberte tu.</string>
+    <string name="buying_documents_no_taf">Zatiaľ nie je žiadny taf, kam posielať doklady. Najprv jeden vytvorte a potom ho vyberte tu.</string>
     <string name="buying_documents_taf">Iný taf</string>
     <string name="buying_documents_title">Kam idú doklady</string>
     <string name="buying_documents_which_taf">Ktorý taf</string>

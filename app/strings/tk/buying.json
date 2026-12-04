@@ -21,6 +21,8 @@
   "buying.documents_files": "Faýllar (30 gün saklanýar)",
   "buying.documents_folder": "Bukja",
   "buying.documents_help": "Her sargydyň fakturasy, ýok bolsa sargyt tassyklamasy, şu ýerde saklanýar.",
+  "buying.documents_no_connection": "Entek resminamalary kabul edip bilýän birikdirilen programma ýok. Bir taf üçin ammar ýa-da buhgalteriýa programmasyny birikdiriň, soňra şu ýerde saýlaň.",
+  "buying.documents_no_taf": "Entek resminamalaryň iberiljek tafy ýok. Ilki birini dörediň, soňra şu ýerde saýlaň.",
   "buying.documents_taf": "Başga taf",
   "buying.documents_title": "Resminamalar nirä gidýär",
   "buying.documents_which_taf": "Haýsy taf",

@@ -332,6 +332,8 @@
     <string name="buying_documents_files">الملفات (تُحفظ 30 يومًا)</string>
     <string name="buying_documents_folder">المجلد</string>
     <string name="buying_documents_help">تُحفظ هنا فاتورة كل طلب، وإلا فتأكيد الطلب.</string>
+    <string name="buying_documents_no_connection">لا يوجد بعد تطبيق متصل يمكنه استلام المستندات. اربط مساحة تخزين أو تطبيق محاسبة من أجل taf، ثم اختر هنا.</string>
+    <string name="buying_documents_no_taf">لا يوجد بعد taf تُرسل إليه المستندات. أنشئ واحدًا أولًا، ثم اختره هنا.</string>
     <string name="buying_documents_taf">taf آخر</string>
     <string name="buying_documents_title">أين تذهب المستندات</string>
     <string name="buying_documents_which_taf">أي taf</string>

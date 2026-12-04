@@ -21,6 +21,8 @@
   "buying.documents_files": "Fitxers (es guarden 30 dies)",
   "buying.documents_folder": "Carpeta",
   "buying.documents_help": "La factura de cada comanda, o si no, la seva confirmació, s'arxiva aquí.",
+  "buying.documents_no_connection": "Encara cap app connectada no pot rebre documents. Connecta un emmagatzematge o una app de comptabilitat per a un taf i després tria aquí.",
+  "buying.documents_no_taf": "Encara no hi ha cap taf on enviar els documents. Crea'n un primer i després tria'l aquí.",
   "buying.documents_taf": "Un altre taf",
   "buying.documents_title": "On van els documents",
   "buying.documents_which_taf": "Quin taf",

@@ -21,6 +21,8 @@
   "buying.documents_files": "Bestanden (30 dagen bewaard)",
   "buying.documents_folder": "Map",
   "buying.documents_help": "De factuur van elke bestelling, anders de orderbevestiging, wordt hier bewaard.",
+  "buying.documents_no_connection": "Nog geen enkele gekoppelde app kan documenten ontvangen. Koppel een opslag of een boekhoudapp voor een taf en kies die dan hier.",
+  "buying.documents_no_taf": "Er is nog geen taf om documenten naar te sturen. Maak er eerst een en kies die dan hier.",
   "buying.documents_taf": "Een andere taf",
   "buying.documents_title": "Waar documenten heen gaan",
   "buying.documents_which_taf": "Welke taf",

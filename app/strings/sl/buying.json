@@ -21,6 +21,8 @@
   "buying.documents_files": "Datoteke (hranjene 30 dni)",
   "buying.documents_folder": "Mapa",
   "buying.documents_help": "Sem se shrani račun vsakega naročila, sicer njegova potrditev.",
+  "buying.documents_no_connection": "Nobena povezana aplikacija še ne more sprejemati dokumentov. Za taf povežite shrambo ali računovodsko aplikacijo, nato izberite tukaj.",
+  "buying.documents_no_taf": "Še ni nobenega tafa, kamor bi šli dokumenti. Najprej ga ustvarite, nato ga izberite tukaj.",
   "buying.documents_taf": "Drug taf",
   "buying.documents_title": "Kam gredo dokumenti",
   "buying.documents_which_taf": "Kateri taf",

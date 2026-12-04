@@ -304,6 +304,8 @@
     <string name="buying_documents_files">Fájlok (30 napig megőrizve)</string>
     <string name="buying_documents_folder">Mappa</string>
     <string name="buying_documents_help">Minden rendelés számlája, ha az nincs, a rendelés visszaigazolása ide kerül.</string>
+    <string name="buying_documents_no_connection">Még egyik csatlakoztatott alkalmazás sem tud dokumentumokat fogadni. Csatlakoztass egy tárhelyet vagy könyvelőprogramot egy tafhoz, aztán itt válaszd ki.</string>
+    <string name="buying_documents_no_taf">Még nincs taf, ahová dokumentumokat lehetne küldeni. Előbb hozz létre egyet, aztán itt válaszd ki.</string>
     <string name="buying_documents_taf">Egy másik taf</string>
     <string name="buying_documents_title">Hová kerülnek a dokumentumok</string>
     <string name="buying_documents_which_taf">Melyik taf</string>

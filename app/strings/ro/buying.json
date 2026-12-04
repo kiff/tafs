@@ -21,6 +21,8 @@
   "buying.documents_files": "Fișiere (păstrate 30 de zile)",
   "buying.documents_folder": "Dosar",
   "buying.documents_help": "Factura fiecărei comenzi, iar dacă nu există, confirmarea comenzii, se păstrează aici.",
+  "buying.documents_no_connection": "Nicio aplicație conectată nu poate primi încă documente. Conectați un spațiu de stocare sau o aplicație de contabilitate pentru un taf, apoi alegeți aici.",
+  "buying.documents_no_taf": "Încă nu există niciun taf căruia să-i trimiteți documentele. Creați mai întâi unul, apoi alegeți-l aici.",
   "buying.documents_taf": "Alt taf",
   "buying.documents_title": "Unde ajung documentele",
   "buying.documents_which_taf": "Care taf",

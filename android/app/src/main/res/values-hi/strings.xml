@@ -304,6 +304,8 @@
     <string name="buying_documents_files">फ़ाइलें (30 दिन रखी जाती हैं)</string>
     <string name="buying_documents_folder">फ़ोल्डर</string>
     <string name="buying_documents_help">हर ऑर्डर का इनवॉइस, वरना उसकी पुष्टि, यहाँ रखा जाता है।</string>
+    <string name="buying_documents_no_connection">दस्तावेज़ ले सकने वाला कोई कनेक्ट किया गया ऐप अभी नहीं है। किसी taf के लिए स्टोरेज या अकाउंटिंग ऐप जोड़ें, फिर यहाँ चुनें।</string>
+    <string name="buying_documents_no_taf">दस्तावेज़ भेजने के लिए अभी कोई taf नहीं है। पहले एक बनाएँ, फिर उसे यहाँ चुनें।</string>
     <string name="buying_documents_taf">कोई दूसरा taf</string>
     <string name="buying_documents_title">दस्तावेज़ कहाँ जाते हैं</string>
     <string name="buying_documents_which_taf">कौन-सा taf</string>

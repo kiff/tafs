@@ -304,6 +304,8 @@
     <string name="buying_documents_files">Failid (hoitakse 30 päeva)</string>
     <string name="buying_documents_folder">Kaust</string>
     <string name="buying_documents_help">Iga tellimuse arve, selle puudumisel tellimuse kinnitus, salvestatakse siia.</string>
+    <string name="buying_documents_no_connection">Ükski ühendatud rakendus ei saa veel dokumente vastu võtta. Ühenda tafi jaoks salvestusruum või raamatupidamisrakendus ja vali see siis siin.</string>
+    <string name="buying_documents_no_taf">Veel pole tafi, kuhu dokumente saata. Loo kõigepealt taf ja vali see siis siin.</string>
     <string name="buying_documents_taf">Teine taf</string>
     <string name="buying_documents_title">Kuhu dokumendid lähevad</string>
     <string name="buying_documents_which_taf">Milline taf</string>

@@ -613,6 +613,10 @@ enum Words {
         static var documentsFolder: String { Words.line("buying.documents_folder") }
         /// Each order's invoice, or else its order confirmation, is filed here.
         static var documentsHelp: String { Words.line("buying.documents_help") }
+        /// No connected app can take documents yet. Connect a drive or an accounting app for a taf, then choose it here.
+        static var documentsNoConnection: String { Words.line("buying.documents_no_connection") }
+        /// There's no taf to send documents to yet. Make one first, then choose it here.
+        static var documentsNoTaf: String { Words.line("buying.documents_no_taf") }
         /// Another taf
         static var documentsTaf: String { Words.line("buying.documents_taf") }
         /// Where documents go

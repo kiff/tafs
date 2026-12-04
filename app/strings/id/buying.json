@@ -21,6 +21,8 @@
   "buying.documents_files": "Berkas (disimpan 30 hari)",
   "buying.documents_folder": "Folder",
   "buying.documents_help": "Faktur setiap pesanan, atau jika tidak ada, konfirmasi pesanannya, disimpan di sini.",
+  "buying.documents_no_connection": "Belum ada aplikasi terhubung yang bisa menerima dokumen. Hubungkan penyimpanan atau aplikasi akuntansi untuk sebuah taf, lalu pilih di sini.",
+  "buying.documents_no_taf": "Belum ada taf untuk tujuan dokumen. Buat satu dulu, lalu pilih di sini.",
   "buying.documents_taf": "Taf lain",
   "buying.documents_title": "Tempat dokumen disimpan",
   "buying.documents_which_taf": "taf yang mana",

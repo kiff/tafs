@@ -21,6 +21,8 @@
   "buying.documents_files": "Pliki (przechowywane 30 dni)",
   "buying.documents_folder": "Folder",
   "buying.documents_help": "Tu trafia faktura każdego zamówienia, a jeśli jej nie ma, potwierdzenie zamówienia.",
+  "buying.documents_no_connection": "Żadna połączona aplikacja nie może jeszcze przyjmować dokumentów. Połącz dysk lub aplikację księgową dla tafa, a potem wybierz tutaj.",
+  "buying.documents_no_taf": "Nie ma jeszcze tafa, do którego można wysyłać dokumenty. Najpierw go utwórz, a potem wybierz go tutaj.",
   "buying.documents_taf": "Inny taf",
   "buying.documents_title": "Dokąd trafiają dokumenty",
   "buying.documents_which_taf": "Który taf",

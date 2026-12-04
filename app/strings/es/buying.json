@@ -21,6 +21,8 @@
   "buying.documents_files": "Archivos (se guardan 30 días)",
   "buying.documents_folder": "Carpeta",
   "buying.documents_help": "La factura de cada pedido, o si no su confirmación, se archiva aquí.",
+  "buying.documents_no_connection": "Ninguna app conectada puede recibir documentos todavía. Conecta un almacenamiento o una app de contabilidad para un taf y luego elige aquí.",
+  "buying.documents_no_taf": "Todavía no hay ningún taf al que enviar los documentos. Crea uno primero y luego elígelo aquí.",
   "buying.documents_taf": "Otro taf",
   "buying.documents_title": "Adónde van los documentos",
   "buying.documents_which_taf": "Qué taf",

@@ -21,6 +21,8 @@
   "buying.documents_files": "Dosyalar (30 gün saklanır)",
   "buying.documents_folder": "Klasör",
   "buying.documents_help": "Her siparişin faturası, yoksa sipariş onayı buraya kaydedilir.",
+  "buying.documents_no_connection": "Henüz belge alabilen bağlı bir uygulama yok. Bir taf için bir depolama ya da muhasebe uygulaması bağlayın, sonra burada seçin.",
+  "buying.documents_no_taf": "Henüz belgelerin gönderileceği bir taf yok. Önce bir tane oluşturun, sonra burada seçin.",
   "buying.documents_taf": "Başka bir taf",
   "buying.documents_title": "Belgelerin gideceği yer",
   "buying.documents_which_taf": "Hangi taf",

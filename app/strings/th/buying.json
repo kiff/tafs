@@ -21,6 +21,8 @@
   "buying.documents_files": "ไฟล์ (เก็บ 30 วัน)",
   "buying.documents_folder": "โฟลเดอร์",
   "buying.documents_help": "ใบแจ้งหนี้ของแต่ละคำสั่งซื้อ หรือหากไม่มีก็เป็นการยืนยันคำสั่งซื้อ จะถูกเก็บไว้ที่นี่",
+  "buying.documents_no_connection": "ยังไม่มีแอปที่เชื่อมต่อที่รับเอกสารได้ เชื่อมต่อพื้นที่จัดเก็บหรือแอปบัญชีให้ taf แล้วเลือกที่นี่",
+  "buying.documents_no_taf": "ยังไม่มี taf ที่จะส่งเอกสารไปให้ สร้าง taf ก่อน แล้วเลือกที่นี่",
   "buying.documents_taf": "taf ตัวอื่น",
   "buying.documents_title": "ที่เก็บเอกสาร",
   "buying.documents_which_taf": "taf ตัวไหน",

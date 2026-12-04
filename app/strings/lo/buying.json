@@ -21,6 +21,8 @@
   "buying.documents_files": "ໄຟລ໌ (ເກັບໄວ້ 30 ມື້)",
   "buying.documents_folder": "ໂຟນເດີ",
   "buying.documents_help": "ໃບແຈ້ງໜີ້ຂອງແຕ່ລະການສັ່ງຊື້ ຫຼື ຖ້າບໍ່ມີ ການຢືນຢັນການສັ່ງຊື້ ຈະຖືກເກັບໄວ້ທີ່ນີ້.",
+  "buying.documents_no_connection": "ຍັງບໍ່ມີແອັບທີ່ເຊື່ອມຕໍ່ທີ່ຮັບເອກະສານໄດ້. ເຊື່ອມຕໍ່ບ່ອນເກັບຂໍ້ມູນ ຫຼື ແອັບບັນຊີເພື່ອ taf ແລ້ວເລືອກຢູ່ນີ້.",
+  "buying.documents_no_taf": "ຍັງບໍ່ມີ taf ທີ່ຈະສົ່ງເອກະສານໄປໃຫ້. ສ້າງອັນໜຶ່ງກ່ອນ ແລ້ວເລືອກມັນຢູ່ນີ້.",
   "buying.documents_taf": "taf ອື່ນ",
   "buying.documents_title": "ເອກະສານໄປໃສ",
   "buying.documents_which_taf": "taf ໃດ",

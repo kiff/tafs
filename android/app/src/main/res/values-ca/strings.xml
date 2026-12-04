@@ -304,6 +304,8 @@
     <string name="buying_documents_files">Fitxers (es guarden 30 dies)</string>
     <string name="buying_documents_folder">Carpeta</string>
     <string name="buying_documents_help">La factura de cada comanda, o si no, la seva confirmació, s\'arxiva aquí.</string>
+    <string name="buying_documents_no_connection">Encara cap app connectada no pot rebre documents. Connecta un emmagatzematge o una app de comptabilitat per a un taf i després tria aquí.</string>
+    <string name="buying_documents_no_taf">Encara no hi ha cap taf on enviar els documents. Crea\'n un primer i després tria\'l aquí.</string>
     <string name="buying_documents_taf">Un altre taf</string>
     <string name="buying_documents_title">On van els documents</string>
     <string name="buying_documents_which_taf">Quin taf</string>

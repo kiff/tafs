@@ -318,6 +318,8 @@
     <string name="buying_documents_files">Failai (saugomi 30 dienų)</string>
     <string name="buying_documents_folder">Aplankas</string>
     <string name="buying_documents_help">Kiekvieno užsakymo sąskaita faktūra, o jei jos nėra, užsakymo patvirtinimas, išsaugoma čia.</string>
+    <string name="buying_documents_no_connection">Kol kas nė viena prijungta programa negali priimti dokumentų. Prijunkite saugyklą arba apskaitos programą taf, tada pasirinkite čia.</string>
+    <string name="buying_documents_no_taf">Kol kas nėra taf, kuriam būtų galima siųsti dokumentus. Pirmiausia sukurkite jį, tada pasirinkite čia.</string>
     <string name="buying_documents_taf">Kitas tafas</string>
     <string name="buying_documents_title">Kur keliauja dokumentai</string>
     <string name="buying_documents_which_taf">Kuris taf</string>

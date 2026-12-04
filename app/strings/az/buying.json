@@ -21,6 +21,8 @@
   "buying.documents_files": "Fayllar (30 gün saxlanılır)",
   "buying.documents_folder": "Qovluq",
   "buying.documents_help": "Hər sifarişin fakturası, yoxdursa sifariş təsdiqi, burada saxlanılır.",
+  "buying.documents_no_connection": "Hələ sənəd qəbul edə bilən qoşulmuş tətbiq yoxdur. Bir taf üçün yaddaş və ya mühasibat tətbiqi qoşun, sonra burada seçin.",
+  "buying.documents_no_taf": "Hələ sənədlərin göndəriləcəyi taf yoxdur. Əvvəlcə birini yaradın, sonra burada seçin.",
   "buying.documents_taf": "Başqa taf",
   "buying.documents_title": "Sənədlər hara gedir",
   "buying.documents_which_taf": "Hansı taf",

@@ -304,6 +304,8 @@
     <string name="buying_documents_files">فائلز (30 دن رکھی جاتی ہیں)</string>
     <string name="buying_documents_folder">فولڈر</string>
     <string name="buying_documents_help">ہر آرڈر کی انوائس، ورنہ اس کی تصدیق، یہاں محفوظ ہوتی ہے۔</string>
+    <string name="buying_documents_no_connection">دستاویزات لے سکنے والی کوئی منسلک ایپ ابھی نہیں ہے۔ کسی taf کے لیے اسٹوریج یا اکاؤنٹنگ ایپ جوڑیں، پھر یہاں چنیں۔</string>
+    <string name="buying_documents_no_taf">دستاویزات بھیجنے کے لیے ابھی کوئی taf نہیں ہے۔ پہلے ایک بنائیں، پھر اسے یہاں چنیں۔</string>
     <string name="buying_documents_taf">کوئی اور taf</string>
     <string name="buying_documents_title">دستاویزات کہاں جاتی ہیں</string>
     <string name="buying_documents_which_taf">کون سا taf</string>

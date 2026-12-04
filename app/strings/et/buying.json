@@ -21,6 +21,8 @@
   "buying.documents_files": "Failid (hoitakse 30 päeva)",
   "buying.documents_folder": "Kaust",
   "buying.documents_help": "Iga tellimuse arve, selle puudumisel tellimuse kinnitus, salvestatakse siia.",
+  "buying.documents_no_connection": "Ükski ühendatud rakendus ei saa veel dokumente vastu võtta. Ühenda tafi jaoks salvestusruum või raamatupidamisrakendus ja vali see siis siin.",
+  "buying.documents_no_taf": "Veel pole tafi, kuhu dokumente saata. Loo kõigepealt taf ja vali see siis siin.",
   "buying.documents_taf": "Teine taf",
   "buying.documents_title": "Kuhu dokumendid lähevad",
   "buying.documents_which_taf": "Milline taf",

@@ -21,6 +21,8 @@
   "buying.documents_files": "الملفات (تُحفظ 30 يومًا)",
   "buying.documents_folder": "المجلد",
   "buying.documents_help": "تُحفظ هنا فاتورة كل طلب، وإلا فتأكيد الطلب.",
+  "buying.documents_no_connection": "لا يوجد بعد تطبيق متصل يمكنه استلام المستندات. اربط مساحة تخزين أو تطبيق محاسبة من أجل taf، ثم اختر هنا.",
+  "buying.documents_no_taf": "لا يوجد بعد taf تُرسل إليه المستندات. أنشئ واحدًا أولًا، ثم اختره هنا.",
   "buying.documents_taf": "taf آخر",
   "buying.documents_title": "أين تذهب المستندات",
   "buying.documents_which_taf": "أي taf",

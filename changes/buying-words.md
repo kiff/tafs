@@ -1,1 +1,1 @@
-- **The apps' words for Settings → Buying** (`app/strings/<lang>/buying.json`), in every language the apps ship: the buying profile's fields, where the shop's documents go, and each refusal's words, so every app's screen and app.kiff.dev's say the same.
+- **The apps' words for Settings → Buying** (`app/strings/<lang>/buying.json`), in every language the apps ship: the buying profile's fields, where the shop's documents go (with a line under each choice that has nothing to choose yet), and each refusal's words, so every app's screen and app.kiff.dev's say the same.

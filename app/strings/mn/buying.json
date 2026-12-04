@@ -21,6 +21,8 @@
   "buying.documents_files": "Файлууд (30 хоног хадгална)",
   "buying.documents_folder": "Хавтас",
   "buying.documents_help": "Захиалга бүрийн нэхэмжлэх, байхгүй бол захиалгын баталгаа энд хадгалагдана.",
+  "buying.documents_no_connection": "Баримт бичиг хүлээн авах холбогдсон апп одоогоор алга. taf-д зориулж хадгалах сан эсвэл нягтлан бодох апп холбоод, дараа нь энд сонгоно уу.",
+  "buying.documents_no_taf": "Баримт бичиг илгээх taf одоогоор алга. Эхлээд нэгийг үүсгээд, дараа нь энд сонгоно уу.",
   "buying.documents_taf": "Өөр taf",
   "buying.documents_title": "Баримт бичиг хаашаа очих",
   "buying.documents_which_taf": "Аль taf",

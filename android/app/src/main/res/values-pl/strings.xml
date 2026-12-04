@@ -318,6 +318,8 @@
     <string name="buying_documents_files">Pliki (przechowywane 30 dni)</string>
     <string name="buying_documents_folder">Folder</string>
     <string name="buying_documents_help">Tu trafia faktura każdego zamówienia, a jeśli jej nie ma, potwierdzenie zamówienia.</string>
+    <string name="buying_documents_no_connection">Żadna połączona aplikacja nie może jeszcze przyjmować dokumentów. Połącz dysk lub aplikację księgową dla tafa, a potem wybierz tutaj.</string>
+    <string name="buying_documents_no_taf">Nie ma jeszcze tafa, do którego można wysyłać dokumenty. Najpierw go utwórz, a potem wybierz go tutaj.</string>
     <string name="buying_documents_taf">Inny taf</string>
     <string name="buying_documents_title">Dokąd trafiają dokumenty</string>
     <string name="buying_documents_which_taf">Który taf</string>

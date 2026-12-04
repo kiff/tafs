@@ -21,6 +21,8 @@
   "buying.documents_files": "Файлове (пазят се 30 дни)",
   "buying.documents_folder": "Папка",
   "buying.documents_help": "Тук се съхранява фактурата на всяка поръчка, а ако няма такава, потвърждението ѝ.",
+  "buying.documents_no_connection": "Все още няма свързано приложение, което да приема документи. Свържете хранилище или счетоводно приложение за taf и след това изберете тук.",
+  "buying.documents_no_taf": "Все още няма taf, към който да се изпращат документи. Първо създайте такъв, после го изберете тук.",
   "buying.documents_taf": "Друг taf",
   "buying.documents_title": "Къде отиват документите",
   "buying.documents_which_taf": "Кой taf",

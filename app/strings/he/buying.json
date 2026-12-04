@@ -21,6 +21,8 @@
   "buying.documents_files": "קבצים (נשמרים 30 יום)",
   "buying.documents_folder": "תיקייה",
   "buying.documents_help": "החשבונית של כל הזמנה, ואם אין, אישור ההזמנה, נשמרים כאן.",
+  "buying.documents_no_connection": "עדיין אין אפליקציה מחוברת שיכולה לקבל מסמכים. יש לחבר אחסון או אפליקציית הנהלת חשבונות עבור taf, ואז לבחור כאן.",
+  "buying.documents_no_taf": "עדיין אין taf שאליו אפשר לשלוח מסמכים. קודם יוצרים אחד, ואז בוחרים אותו כאן.",
   "buying.documents_taf": "taf אחר",
   "buying.documents_title": "לאן המסמכים הולכים",
   "buying.documents_which_taf": "איזה taf",

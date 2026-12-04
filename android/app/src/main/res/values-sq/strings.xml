@@ -304,6 +304,8 @@
     <string name="buying_documents_files">Skedarët (ruhen 30 ditë)</string>
     <string name="buying_documents_folder">Dosja</string>
     <string name="buying_documents_help">Fatura e çdo porosie, përndryshe konfirmimi i porosisë, ruhet këtu.</string>
+    <string name="buying_documents_no_connection">Ende asnjë aplikacion i lidhur nuk mund të marrë dokumente. Lidhni një hapësirë ruajtjeje ose një aplikacion kontabiliteti për një taf, pastaj zgjidhni këtu.</string>
+    <string name="buying_documents_no_taf">Ende nuk ka asnjë taf ku të shkojnë dokumentet. Krijoni një më parë, pastaj zgjidheni këtu.</string>
     <string name="buying_documents_taf">Një taf tjetër</string>
     <string name="buying_documents_title">Ku shkojnë dokumentet</string>
     <string name="buying_documents_which_taf">Cili taf</string>

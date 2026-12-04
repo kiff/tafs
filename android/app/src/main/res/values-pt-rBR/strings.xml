@@ -304,6 +304,8 @@
     <string name="buying_documents_files">Arquivos (guardados por 30 dias)</string>
     <string name="buying_documents_folder">Pasta</string>
     <string name="buying_documents_help">A nota fiscal de cada pedido, ou então a confirmação dele, é arquivada aqui.</string>
+    <string name="buying_documents_no_connection">Nenhum app conectado pode receber documentos ainda. Conecte um armazenamento ou um app de contabilidade para um taf e depois escolha aqui.</string>
+    <string name="buying_documents_no_taf">Ainda não há nenhum taf para onde enviar os documentos. Crie um primeiro e depois escolha-o aqui.</string>
     <string name="buying_documents_taf">Outro taf</string>
     <string name="buying_documents_title">Para onde vão os documentos</string>
     <string name="buying_documents_which_taf">Qual taf</string>

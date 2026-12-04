@@ -297,6 +297,8 @@
     <string name="buying_documents_files">Tệp (giữ 30 ngày)</string>
     <string name="buying_documents_folder">Thư mục</string>
     <string name="buying_documents_help">Hóa đơn của mỗi đơn hàng, nếu không có thì xác nhận đơn hàng, được lưu ở đây.</string>
+    <string name="buying_documents_no_connection">Chưa có ứng dụng đã kết nối nào nhận được tài liệu. Hãy kết nối một bộ nhớ hoặc ứng dụng kế toán cho một taf, rồi chọn ở đây.</string>
+    <string name="buying_documents_no_taf">Chưa có taf nào để gửi tài liệu đến. Hãy tạo một taf trước, rồi chọn ở đây.</string>
     <string name="buying_documents_taf">Một taf khác</string>
     <string name="buying_documents_title">Nơi lưu tài liệu</string>
     <string name="buying_documents_which_taf">taf nào</string>

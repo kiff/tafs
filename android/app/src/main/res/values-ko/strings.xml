@@ -297,6 +297,8 @@
     <string name="buying_documents_files">파일(30일 보관)</string>
     <string name="buying_documents_folder">폴더</string>
     <string name="buying_documents_help">각 주문의 세금계산서, 없으면 주문 확인서가 이곳에 보관됩니다.</string>
+    <string name="buying_documents_no_connection">아직 문서를 받을 수 있는 연결된 앱이 없습니다. taf를 위해 저장소나 회계 앱을 연결한 뒤 여기서 선택하세요.</string>
+    <string name="buying_documents_no_taf">아직 문서를 보낼 taf가 없습니다. 먼저 taf를 만든 뒤 여기서 선택하세요.</string>
     <string name="buying_documents_taf">다른 taf</string>
     <string name="buying_documents_title">문서 보관 위치</string>
     <string name="buying_documents_which_taf">어느 taf</string>

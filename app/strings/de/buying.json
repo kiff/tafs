@@ -21,6 +21,8 @@
   "buying.documents_files": "Dateien (30 Tage aufbewahrt)",
   "buying.documents_folder": "Ordner",
   "buying.documents_help": "Die Rechnung jeder Bestellung, sonst ihre Bestellbestätigung, wird hier abgelegt.",
+  "buying.documents_no_connection": "Noch kann keine verbundene App Dokumente annehmen. Verbinde einen Speicher oder eine Buchhaltungs-App für einen taf und triff dann hier deine Wahl.",
+  "buying.documents_no_taf": "Noch gibt es keinen taf, an den Dokumente gehen können. Erstelle zuerst einen und wähle ihn dann hier aus.",
   "buying.documents_taf": "Ein anderer taf",
   "buying.documents_title": "Wohin Dokumente gehen",
   "buying.documents_which_taf": "Welcher taf",

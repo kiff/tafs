@@ -297,6 +297,8 @@
     <string name="buying_documents_files">ファイル（30日間保管）</string>
     <string name="buying_documents_folder">フォルダ</string>
     <string name="buying_documents_help">各注文の請求書、なければ注文確認がここに保存されます。</string>
+    <string name="buying_documents_no_connection">書類を受け取れる接続したアプリはまだありません。tafのためにストレージか会計アプリを接続してから、ここで選んでください。</string>
+    <string name="buying_documents_no_taf">書類を送れるtafはまだありません。先にtafを作ってから、ここで選んでください。</string>
     <string name="buying_documents_taf">別のtaf</string>
     <string name="buying_documents_title">書類の保存先</string>
     <string name="buying_documents_which_taf">どの taf</string>

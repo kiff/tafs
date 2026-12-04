@@ -304,6 +304,8 @@
     <string name="buying_documents_files">फाइलहरू (३० दिन राखिन्छ)</string>
     <string name="buying_documents_folder">फोल्डर</string>
     <string name="buying_documents_help">हरेक अर्डरको इनभ्वाइस, नभए अर्डरको पुष्टि, यहाँ राखिन्छ।</string>
+    <string name="buying_documents_no_connection">कागजात लिन सक्ने कुनै जोडिएको एप अहिलेसम्म छैन। taf का लागि भण्डारण वा लेखा एप जडान गर्नुहोस्, त्यसपछि यहाँ छान्नुहोस्।</string>
+    <string name="buying_documents_no_taf">कागजात पठाउने कुनै taf अहिलेसम्म छैन। पहिले एउटा बनाउनुहोस्, त्यसपछि यहाँ छान्नुहोस्।</string>
     <string name="buying_documents_taf">अर्को taf</string>
     <string name="buying_documents_title">कागजातहरू कहाँ जान्छन्</string>
     <string name="buying_documents_which_taf">कुन taf</string>

@@ -311,6 +311,8 @@
     <string name="buying_documents_files">Datoteke (čuvaju se 30 dana)</string>
     <string name="buying_documents_folder">Fascikla</string>
     <string name="buying_documents_help">Ovde se čuva račun svake porudžbine, a ako ga nema, njena potvrda.</string>
+    <string name="buying_documents_no_connection">Još nijedna povezana aplikacija ne može da prima dokumente. Povežite skladište ili knjigovodstvenu aplikaciju za taf, pa izaberite ovde.</string>
+    <string name="buying_documents_no_taf">Još nema tafa kome bi se slali dokumenti. Prvo ga izradite, pa ga izaberite ovde.</string>
     <string name="buying_documents_taf">Drugi taf</string>
     <string name="buying_documents_title">Gde idu dokumenti</string>
     <string name="buying_documents_which_taf">Koji taf</string>

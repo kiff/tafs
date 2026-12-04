@@ -335,6 +335,8 @@ object Words {
     val documentsFiles: String get() = Res.s(R.string.buying_documents_files)
     val documentsFolder: String get() = Res.s(R.string.buying_documents_folder)
     val documentsHelp: String get() = Res.s(R.string.buying_documents_help)
+    val documentsNoConnection: String get() = Res.s(R.string.buying_documents_no_connection)
+    val documentsNoTaf: String get() = Res.s(R.string.buying_documents_no_taf)
     val documentsTaf: String get() = Res.s(R.string.buying_documents_taf)
     val documentsTitle: String get() = Res.s(R.string.buying_documents_title)
     val documentsWhichTaf: String get() = Res.s(R.string.buying_documents_which_taf)

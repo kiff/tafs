@@ -311,6 +311,8 @@
     <string name="buying_documents_files">Faili (glabā 30 dienas)</string>
     <string name="buying_documents_folder">Mape</string>
     <string name="buying_documents_help">Katra pasūtījuma rēķins, ja tāda nav, pasūtījuma apstiprinājums, tiek saglabāts šeit.</string>
+    <string name="buying_documents_no_connection">Neviena pievienotā lietotne vēl nevar saņemt dokumentus. Pievieno taf krātuvi vai grāmatvedības lietotni un tad izvēlies to šeit.</string>
+    <string name="buying_documents_no_taf">Vēl nav neviena taf, uz kuru sūtīt dokumentus. Vispirms izveido taf un tad izvēlies to šeit.</string>
     <string name="buying_documents_taf">Cits tafs</string>
     <string name="buying_documents_title">Kur nonāk dokumenti</string>
     <string name="buying_documents_which_taf">Kurš taf</string>

@@ -77311,6 +77311,532 @@
         }
       }
     },
+    "buying.documents_no_connection": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد بعد تطبيق متصل يمكنه استلام المستندات. اربط مساحة تخزين أو تطبيق محاسبة من أجل taf، ثم اختر هنا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hələ sənəd qəbul edə bilən qoşulmuş tətbiq yoxdur. Bir taf üçün yaddaş və ya mühasibat tətbiqi qoşun, sonra burada seçin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Все още няма свързано приложение, което да приема документи. Свържете хранилище или счетоводно приложение за taf и след това изберете тук."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "নথি নিতে পারে এমন কোনো সংযুক্ত অ্যাপ এখনও নেই। একটি taf-এর জন্য স্টোরেজ বা অ্যাকাউন্টিং অ্যাপ সংযুক্ত করুন, তারপর এখানে বেছে নিন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encara cap app connectada no pot rebre documents. Connecta un emmagatzematge o una app de comptabilitat per a un taf i després tria aquí."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatím žádná připojená aplikace nemůže přijímat doklady. Připojte pro taf úložiště nebo účetní aplikaci a pak vyberte tady."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch kann keine verbundene App Dokumente annehmen. Verbinde einen Speicher oder eine Buchhaltungs-App für einen taf und triff dann hier deine Wahl."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No connected app can take documents yet. Connect a drive or an accounting app for a taf, then choose it here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna app conectada puede recibir documentos todavía. Conecta un almacenamiento o una app de contabilidad para un taf y luego elige aquí."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ükski ühendatud rakendus ei saa veel dokumente vastu võtta. Ühenda tafi jaoks salvestusruum või raamatupidamisrakendus ja vali see siis siin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune app connectée ne peut encore recevoir de documents. Connectez un stockage ou une app de comptabilité pour un taf, puis faites votre choix ici."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עדיין אין אפליקציה מחוברת שיכולה לקבל מסמכים. יש לחבר אחסון או אפליקציית הנהלת חשבונות עבור taf, ואז לבחור כאן."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दस्तावेज़ ले सकने वाला कोई कनेक्ट किया गया ऐप अभी नहीं है। किसी taf के लिए स्टोरेज या अकाउंटिंग ऐप जोड़ें, फिर यहाँ चुनें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Još nijedna povezana aplikacija ne može primati dokumente. Povežite pohranu ili računovodstvenu aplikaciju za taf, a zatim odaberite ovdje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Még egyik csatlakoztatott alkalmazás sem tud dokumentumokat fogadni. Csatlakoztass egy tárhelyet vagy könyvelőprogramot egy tafhoz, aztán itt válaszd ki."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Դեռ չկա միացված հավելված, որը կարող է փաստաթղթեր ընդունել։ Միացրեք պահոց կամ հաշվապահական հավելված taf-ի համար, ապա ընտրեք այստեղ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum ada aplikasi terhubung yang bisa menerima dokumen. Hubungkan penyimpanan atau aplikasi akuntansi untuk sebuah taf, lalu pilih di sini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna app collegata può ancora ricevere documenti. Collega uno spazio di archiviazione o un'app di contabilità per un taf, poi scegli qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "書類を受け取れる接続したアプリはまだありません。tafのためにストレージか会計アプリを接続してから、ここで選んでください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაკავშირებული აპი, რომელიც დოკუმენტებს მიიღებს, ჯერ არ არის. დააკავშირეთ საცავი ან ბუღალტრული აპი taf-ისთვის და შემდეგ აირჩიეთ აქ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មិនទាន់មានកម្មវិធីដែលបានភ្ជាប់ណាអាចទទួលឯកសារបានទេ។ ភ្ជាប់កន្លែងផ្ទុក ឬកម្មវិធីគណនេយ្យសម្រាប់ taf បន្ទាប់មកជ្រើសរើសនៅទីនេះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 문서를 받을 수 있는 연결된 앱이 없습니다. taf를 위해 저장소나 회계 앱을 연결한 뒤 여기서 선택하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຍັງບໍ່ມີແອັບທີ່ເຊື່ອມຕໍ່ທີ່ຮັບເອກະສານໄດ້. ເຊື່ອມຕໍ່ບ່ອນເກັບຂໍ້ມູນ ຫຼື ແອັບບັນຊີເພື່ອ taf ແລ້ວເລືອກຢູ່ນີ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kol kas nė viena prijungta programa negali priimti dokumentų. Prijunkite saugyklą arba apskaitos programą taf, tada pasirinkite čia."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neviena pievienotā lietotne vēl nevar saņemt dokumentus. Pievieno taf krātuvi vai grāmatvedības lietotni un tad izvēlies to šeit."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сè уште ниедна поврзана апликација не може да прима документи. Поврзи простор за складирање или сметководствена апликација за еден taf, па избери тука."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Баримт бичиг хүлээн авах холбогдсон апп одоогоор алга. taf-д зориулж хадгалах сан эсвэл нягтлан бодох апп холбоод, дараа нь энд сонгоно уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कागजात लिन सक्ने कुनै जोडिएको एप अहिलेसम्म छैन। taf का लागि भण्डारण वा लेखा एप जडान गर्नुहोस्, त्यसपछि यहाँ छान्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog geen enkele gekoppelde app kan documenten ontvangen. Koppel een opslag of een boekhoudapp voor een taf en kies die dan hier."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Żadna połączona aplikacja nie może jeszcze przyjmować dokumentów. Połącz dysk lub aplikację księgową dla tafa, a potem wybierz tutaj."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhuma app ligada pode receber documentos ainda. Ligue um armazenamento ou uma app de contabilidade para um taf e depois escolha aqui."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum app conectado pode receber documentos ainda. Conecte um armazenamento ou um app de contabilidade para um taf e depois escolha aqui."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicio aplicație conectată nu poate primi încă documente. Conectați un spațiu de stocare sau o aplicație de contabilitate pentru un taf, apoi alegeți aici."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatiaľ žiadna pripojená aplikácia nemôže prijímať doklady. Pripojte pre taf úložisko alebo účtovnú aplikáciu a potom vyberte tu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nobena povezana aplikacija še ne more sprejemati dokumentov. Za taf povežite shrambo ali računovodsko aplikacijo, nato izberite tukaj."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ende asnjë aplikacion i lidhur nuk mund të marrë dokumente. Lidhni një hapësirë ruajtjeje ose një aplikacion kontabiliteti për një taf, pastaj zgjidhni këtu."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Još nijedna povezana aplikacija ne može da prima dokumente. Povežite skladište ili knjigovodstvenu aplikaciju za taf, pa izaberite ovde."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่มีแอปที่เชื่อมต่อที่รับเอกสารได้ เชื่อมต่อพื้นที่จัดเก็บหรือแอปบัญชีให้ taf แล้วเลือกที่นี่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entek resminamalary kabul edip bilýän birikdirilen programma ýok. Bir taf üçin ammar ýa-da buhgalteriýa programmasyny birikdiriň, soňra şu ýerde saýlaň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz belge alabilen bağlı bir uygulama yok. Bir taf için bir depolama ya da muhasebe uygulaması bağlayın, sonra burada seçin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دستاویزات لے سکنے والی کوئی منسلک ایپ ابھی نہیں ہے۔ کسی taf کے لیے اسٹوریج یا اکاؤنٹنگ ایپ جوڑیں، پھر یہاں چنیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có ứng dụng đã kết nối nào nhận được tài liệu. Hãy kết nối một bộ nhớ hoặc ứng dụng kế toán cho một taf, rồi chọn ở đây."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前還沒有能接收文件的已連結應用程式。請為 taf 連接儲存空間或會計 App，然後在這裡選擇。"
+          }
+        }
+      }
+    },
+    "buying.documents_no_taf": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد بعد taf تُرسل إليه المستندات. أنشئ واحدًا أولًا، ثم اختره هنا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hələ sənədlərin göndəriləcəyi taf yoxdur. Əvvəlcə birini yaradın, sonra burada seçin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Все още няма taf, към който да се изпращат документи. Първо създайте такъв, после го изберете тук."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "নথি পাঠানোর মতো কোনো taf এখনও নেই। আগে একটি তৈরি করুন, তারপর এখানে বেছে নিন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encara no hi ha cap taf on enviar els documents. Crea'n un primer i després tria'l aquí."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatím není žádný taf, kam posílat doklady. Nejdřív jeden vytvořte a pak ho vyberte tady."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch gibt es keinen taf, an den Dokumente gehen können. Erstelle zuerst einen und wähle ihn dann hier aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There's no taf to send documents to yet. Make one first, then choose it here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no hay ningún taf al que enviar los documentos. Crea uno primero y luego elígelo aquí."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veel pole tafi, kuhu dokumente saata. Loo kõigepealt taf ja vali see siis siin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n'y a pas encore de taf auquel envoyer les documents. Créez-en un d'abord, puis choisissez-le ici."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עדיין אין taf שאליו אפשר לשלוח מסמכים. קודם יוצרים אחד, ואז בוחרים אותו כאן."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दस्तावेज़ भेजने के लिए अभी कोई taf नहीं है। पहले एक बनाएँ, फिर उसे यहाँ चुनें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Još nema tafa kojem bi se slali dokumenti. Najprije ga izradite, a zatim ga odaberite ovdje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Még nincs taf, ahová dokumentumokat lehetne küldeni. Előbb hozz létre egyet, aztán itt válaszd ki."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Դեռ չկա taf, որին կարելի է ուղարկել փաստաթղթերը։ Նախ ստեղծեք մեկը, ապա ընտրեք այն այստեղ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum ada taf untuk tujuan dokumen. Buat satu dulu, lalu pilih di sini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non c'è ancora nessun taf a cui inviare i documenti. Creane prima uno, poi sceglilo qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "書類を送れるtafはまだありません。先にtafを作ってから、ここで選んでください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "taf, სადაც დოკუმენტები წავა, ჯერ არ არის. ჯერ შექმენით ერთი და შემდეგ აირჩიეთ აქ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មិនទាន់មាន taf សម្រាប់ផ្ញើឯកសារទៅទេ។ បង្កើតមួយជាមុន បន្ទាប់មកជ្រើសរើសវានៅទីនេះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 문서를 보낼 taf가 없습니다. 먼저 taf를 만든 뒤 여기서 선택하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຍັງບໍ່ມີ taf ທີ່ຈະສົ່ງເອກະສານໄປໃຫ້. ສ້າງອັນໜຶ່ງກ່ອນ ແລ້ວເລືອກມັນຢູ່ນີ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kol kas nėra taf, kuriam būtų galima siųsti dokumentus. Pirmiausia sukurkite jį, tada pasirinkite čia."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vēl nav neviena taf, uz kuru sūtīt dokumentus. Vispirms izveido taf un tad izvēlies to šeit."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сè уште нема taf до кој да одат документите. Прво направи еден, па избери го тука."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Баримт бичиг илгээх taf одоогоор алга. Эхлээд нэгийг үүсгээд, дараа нь энд сонгоно уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कागजात पठाउने कुनै taf अहिलेसम्म छैन। पहिले एउटा बनाउनुहोस्, त्यसपछि यहाँ छान्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er is nog geen taf om documenten naar te sturen. Maak er eerst een en kies die dan hier."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie ma jeszcze tafa, do którego można wysyłać dokumenty. Najpierw go utwórz, a potem wybierz go tutaj."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não há nenhum taf para onde enviar os documentos. Crie primeiro um e depois escolha-o aqui."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não há nenhum taf para onde enviar os documentos. Crie um primeiro e depois escolha-o aqui."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Încă nu există niciun taf căruia să-i trimiteți documentele. Creați mai întâi unul, apoi alegeți-l aici."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatiaľ nie je žiadny taf, kam posielať doklady. Najprv jeden vytvorte a potom ho vyberte tu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Še ni nobenega tafa, kamor bi šli dokumenti. Najprej ga ustvarite, nato ga izberite tukaj."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ende nuk ka asnjë taf ku të shkojnë dokumentet. Krijoni një më parë, pastaj zgjidheni këtu."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Još nema tafa kome bi se slali dokumenti. Prvo ga izradite, pa ga izaberite ovde."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่มี taf ที่จะส่งเอกสารไปให้ สร้าง taf ก่อน แล้วเลือกที่นี่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entek resminamalaryň iberiljek tafy ýok. Ilki birini dörediň, soňra şu ýerde saýlaň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Henüz belgelerin gönderileceği bir taf yok. Önce bir tane oluşturun, sonra burada seçin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دستاویزات بھیجنے کے لیے ابھی کوئی taf نہیں ہے۔ پہلے ایک بنائیں، پھر اسے یہاں چنیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có taf nào để gửi tài liệu đến. Hãy tạo một taf trước, rồi chọn ở đây."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前還沒有可以接收文件的 taf。請先建立一個，再在這裡選擇。"
+          }
+        }
+      }
+    },
     "buying.documents_taf": {
       "extractionState": "manual",
       "localizations": {

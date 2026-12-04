@@ -21,6 +21,8 @@
   "buying.documents_files": "檔案（保留 30 天）",
   "buying.documents_folder": "資料夾",
   "buying.documents_help": "每筆訂單的發票，若無則訂單確認，會存放在這裡。",
+  "buying.documents_no_connection": "目前還沒有能接收文件的已連結應用程式。請為 taf 連接儲存空間或會計 App，然後在這裡選擇。",
+  "buying.documents_no_taf": "目前還沒有可以接收文件的 taf。請先建立一個，再在這裡選擇。",
   "buying.documents_taf": "另一個 taf",
   "buying.documents_title": "文件存放位置",
   "buying.documents_which_taf": "哪個 taf",

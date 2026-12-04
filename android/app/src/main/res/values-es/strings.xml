@@ -304,6 +304,8 @@
     <string name="buying_documents_files">Archivos (se guardan 30 días)</string>
     <string name="buying_documents_folder">Carpeta</string>
     <string name="buying_documents_help">La factura de cada pedido, o si no su confirmación, se archiva aquí.</string>
+    <string name="buying_documents_no_connection">Ninguna app conectada puede recibir documentos todavía. Conecta un almacenamiento o una app de contabilidad para un taf y luego elige aquí.</string>
+    <string name="buying_documents_no_taf">Todavía no hay ningún taf al que enviar los documentos. Crea uno primero y luego elígelo aquí.</string>
     <string name="buying_documents_taf">Otro taf</string>
     <string name="buying_documents_title">Adónde van los documentos</string>
     <string name="buying_documents_which_taf">Qué taf</string>

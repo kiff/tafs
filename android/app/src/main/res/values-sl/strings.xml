@@ -318,6 +318,8 @@
     <string name="buying_documents_files">Datoteke (hranjene 30 dni)</string>
     <string name="buying_documents_folder">Mapa</string>
     <string name="buying_documents_help">Sem se shrani račun vsakega naročila, sicer njegova potrditev.</string>
+    <string name="buying_documents_no_connection">Nobena povezana aplikacija še ne more sprejemati dokumentov. Za taf povežite shrambo ali računovodsko aplikacijo, nato izberite tukaj.</string>
+    <string name="buying_documents_no_taf">Še ni nobenega tafa, kamor bi šli dokumenti. Najprej ga ustvarite, nato ga izberite tukaj.</string>
     <string name="buying_documents_taf">Drug taf</string>
     <string name="buying_documents_title">Kam gredo dokumenti</string>
     <string name="buying_documents_which_taf">Kateri taf</string>

@@ -304,6 +304,8 @@
     <string name="buying_documents_files">Dateien (30 Tage aufbewahrt)</string>
     <string name="buying_documents_folder">Ordner</string>
     <string name="buying_documents_help">Die Rechnung jeder Bestellung, sonst ihre Bestellbestätigung, wird hier abgelegt.</string>
+    <string name="buying_documents_no_connection">Noch kann keine verbundene App Dokumente annehmen. Verbinde einen Speicher oder eine Buchhaltungs-App für einen taf und triff dann hier deine Wahl.</string>
+    <string name="buying_documents_no_taf">Noch gibt es keinen taf, an den Dokumente gehen können. Erstelle zuerst einen und wähle ihn dann hier aus.</string>
     <string name="buying_documents_taf">Ein anderer taf</string>
     <string name="buying_documents_title">Wohin Dokumente gehen</string>
     <string name="buying_documents_which_taf">Welcher taf</string>

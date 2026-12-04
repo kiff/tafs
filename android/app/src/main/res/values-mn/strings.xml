@@ -304,6 +304,8 @@
     <string name="buying_documents_files">Файлууд (30 хоног хадгална)</string>
     <string name="buying_documents_folder">Хавтас</string>
     <string name="buying_documents_help">Захиалга бүрийн нэхэмжлэх, байхгүй бол захиалгын баталгаа энд хадгалагдана.</string>
+    <string name="buying_documents_no_connection">Баримт бичиг хүлээн авах холбогдсон апп одоогоор алга. taf-д зориулж хадгалах сан эсвэл нягтлан бодох апп холбоод, дараа нь энд сонгоно уу.</string>
+    <string name="buying_documents_no_taf">Баримт бичиг илгээх taf одоогоор алга. Эхлээд нэгийг үүсгээд, дараа нь энд сонгоно уу.</string>
     <string name="buying_documents_taf">Өөр taf</string>
     <string name="buying_documents_title">Баримт бичиг хаашаа очих</string>
     <string name="buying_documents_which_taf">Аль taf</string>

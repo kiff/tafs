@@ -21,6 +21,8 @@
   "buying.documents_files": "Ֆայլեր (պահվում են 30 օր)",
   "buying.documents_folder": "Թղթապանակ",
   "buying.documents_help": "Յուրաքանչյուր պատվերի հաշիվ-ապրանքագիրը, իսկ եթե այն չկա՝ պատվերի հաստատումը, պահվում է այստեղ։",
+  "buying.documents_no_connection": "Դեռ չկա միացված հավելված, որը կարող է փաստաթղթեր ընդունել։ Միացրեք պահոց կամ հաշվապահական հավելված taf-ի համար, ապա ընտրեք այստեղ։",
+  "buying.documents_no_taf": "Դեռ չկա taf, որին կարելի է ուղարկել փաստաթղթերը։ Նախ ստեղծեք մեկը, ապա ընտրեք այն այստեղ։",
   "buying.documents_taf": "Այլ taf",
   "buying.documents_title": "Ուր են գնում փաստաթղթերը",
   "buying.documents_which_taf": "Որ taf-ը",

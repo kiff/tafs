@@ -21,6 +21,8 @@
   "buying.documents_files": "Soubory (uchovávané 30 dní)",
   "buying.documents_folder": "Složka",
   "buying.documents_help": "Sem se ukládá faktura každé objednávky, jinak její potvrzení.",
+  "buying.documents_no_connection": "Zatím žádná připojená aplikace nemůže přijímat doklady. Připojte pro taf úložiště nebo účetní aplikaci a pak vyberte tady.",
+  "buying.documents_no_taf": "Zatím není žádný taf, kam posílat doklady. Nejdřív jeden vytvořte a pak ho vyberte tady.",
   "buying.documents_taf": "Jiný taf",
   "buying.documents_title": "Kam jdou doklady",
   "buying.documents_which_taf": "Který taf",

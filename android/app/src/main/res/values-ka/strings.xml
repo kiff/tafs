@@ -304,6 +304,8 @@
     <string name="buying_documents_files">ფაილები (ინახება 30 დღე)</string>
     <string name="buying_documents_folder">საქაღალდე</string>
     <string name="buying_documents_help">თითოეული შეკვეთის ინვოისი, ან თუ არ არის, შეკვეთის დადასტურება, აქ ინახება.</string>
+    <string name="buying_documents_no_connection">დაკავშირებული აპი, რომელიც დოკუმენტებს მიიღებს, ჯერ არ არის. დააკავშირეთ საცავი ან ბუღალტრული აპი taf-ისთვის და შემდეგ აირჩიეთ აქ.</string>
+    <string name="buying_documents_no_taf">taf, სადაც დოკუმენტები წავა, ჯერ არ არის. ჯერ შექმენით ერთი და შემდეგ აირჩიეთ აქ.</string>
     <string name="buying_documents_taf">სხვა taf</string>
     <string name="buying_documents_title">სად მიდის დოკუმენტები</string>
     <string name="buying_documents_which_taf">რომელი taf</string>

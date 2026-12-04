@@ -21,6 +21,8 @@
   "buying.documents_files": "Datoteke (čuvaju se 30 dana)",
   "buying.documents_folder": "Fascikla",
   "buying.documents_help": "Ovde se čuva račun svake porudžbine, a ako ga nema, njena potvrda.",
+  "buying.documents_no_connection": "Još nijedna povezana aplikacija ne može da prima dokumente. Povežite skladište ili knjigovodstvenu aplikaciju za taf, pa izaberite ovde.",
+  "buying.documents_no_taf": "Još nema tafa kome bi se slali dokumenti. Prvo ga izradite, pa ga izaberite ovde.",
   "buying.documents_taf": "Drugi taf",
   "buying.documents_title": "Gde idu dokumenti",
   "buying.documents_which_taf": "Koji taf",

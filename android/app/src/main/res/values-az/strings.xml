@@ -304,6 +304,8 @@
     <string name="buying_documents_files">Fayllar (30 gün saxlanılır)</string>
     <string name="buying_documents_folder">Qovluq</string>
     <string name="buying_documents_help">Hər sifarişin fakturası, yoxdursa sifariş təsdiqi, burada saxlanılır.</string>
+    <string name="buying_documents_no_connection">Hələ sənəd qəbul edə bilən qoşulmuş tətbiq yoxdur. Bir taf üçün yaddaş və ya mühasibat tətbiqi qoşun, sonra burada seçin.</string>
+    <string name="buying_documents_no_taf">Hələ sənədlərin göndəriləcəyi taf yoxdur. Əvvəlcə birini yaradın, sonra burada seçin.</string>
     <string name="buying_documents_taf">Başqa taf</string>
     <string name="buying_documents_title">Sənədlər hara gedir</string>
     <string name="buying_documents_which_taf">Hansı taf</string>

@@ -297,6 +297,8 @@
     <string name="buying_documents_files">Berkas (disimpan 30 hari)</string>
     <string name="buying_documents_folder">Folder</string>
     <string name="buying_documents_help">Faktur setiap pesanan, atau jika tidak ada, konfirmasi pesanannya, disimpan di sini.</string>
+    <string name="buying_documents_no_connection">Belum ada aplikasi terhubung yang bisa menerima dokumen. Hubungkan penyimpanan atau aplikasi akuntansi untuk sebuah taf, lalu pilih di sini.</string>
+    <string name="buying_documents_no_taf">Belum ada taf untuk tujuan dokumen. Buat satu dulu, lalu pilih di sini.</string>
     <string name="buying_documents_taf">Taf lain</string>
     <string name="buying_documents_title">Tempat dokumen disimpan</string>
     <string name="buying_documents_which_taf">taf yang mana</string>

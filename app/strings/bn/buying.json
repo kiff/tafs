@@ -21,6 +21,8 @@
   "buying.documents_files": "ফাইল (৩০ দিন রাখা হয়)",
   "buying.documents_folder": "ফোল্ডার",
   "buying.documents_help": "প্রতিটি অর্ডারের ইনভয়েস, না থাকলে অর্ডারের নিশ্চিতকরণ, এখানে রাখা হয়।",
+  "buying.documents_no_connection": "নথি নিতে পারে এমন কোনো সংযুক্ত অ্যাপ এখনও নেই। একটি taf-এর জন্য স্টোরেজ বা অ্যাকাউন্টিং অ্যাপ সংযুক্ত করুন, তারপর এখানে বেছে নিন।",
+  "buying.documents_no_taf": "নথি পাঠানোর মতো কোনো taf এখনও নেই। আগে একটি তৈরি করুন, তারপর এখানে বেছে নিন।",
   "buying.documents_taf": "অন্য একটি taf",
   "buying.documents_title": "নথি কোথায় যায়",
   "buying.documents_which_taf": "কোন taf",

@@ -21,6 +21,8 @@
   "buying.documents_files": "Tệp (giữ 30 ngày)",
   "buying.documents_folder": "Thư mục",
   "buying.documents_help": "Hóa đơn của mỗi đơn hàng, nếu không có thì xác nhận đơn hàng, được lưu ở đây.",
+  "buying.documents_no_connection": "Chưa có ứng dụng đã kết nối nào nhận được tài liệu. Hãy kết nối một bộ nhớ hoặc ứng dụng kế toán cho một taf, rồi chọn ở đây.",
+  "buying.documents_no_taf": "Chưa có taf nào để gửi tài liệu đến. Hãy tạo một taf trước, rồi chọn ở đây.",
   "buying.documents_taf": "Một taf khác",
   "buying.documents_title": "Nơi lưu tài liệu",
   "buying.documents_which_taf": "taf nào",

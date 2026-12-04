@@ -304,6 +304,8 @@
     <string name="buying_documents_files">Fichiers (conservés 30 jours)</string>
     <string name="buying_documents_folder">Dossier</string>
     <string name="buying_documents_help">La facture de chaque commande, à défaut sa confirmation de commande, est classée ici.</string>
+    <string name="buying_documents_no_connection">Aucune app connectée ne peut encore recevoir de documents. Connectez un stockage ou une app de comptabilité pour un taf, puis faites votre choix ici.</string>
+    <string name="buying_documents_no_taf">Il n\'y a pas encore de taf auquel envoyer les documents. Créez-en un d\'abord, puis choisissez-le ici.</string>
     <string name="buying_documents_taf">Un autre taf</string>
     <string name="buying_documents_title">Où vont les documents</string>
     <string name="buying_documents_which_taf">Quel taf</string>
