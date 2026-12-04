@@ -297,10 +297,19 @@ class AscPrepareTest < Minitest::Test
     end
   end
 
-  def test_prepare_stops_before_any_whats_new_when_a_locale_is_missing
+  def test_prepare_sets_whats_new_where_the_version_has_the_locale_and_names_the_rest
     api, calls = fake(locales: %w[en-US])
+    text = prep(api)
+    assert_includes text, "What's New left unset in fr-FR (no localization on the version; adding one is a listing write)"
+    assert_includes text, "What's New in en-US"
+    assert_includes writes(calls), "patch /v1/appStoreVersionLocalizations/SECRET-L-en-US"
+    refute(writes(calls).any? { |w| w.include?("fr-FR") || w.start_with?("post /v1/appStoreVersionLocalizations") })
+  end
+
+  def test_prepare_stops_before_any_whats_new_when_the_version_has_none_of_the_locales
+    api, calls = fake(locales: %w[ja])
     err = assert_raises(AscRelease::Failure) { prep(api) }
-    assert_match(/no fr-FR localization: no What's New was set/, err.message)
+    assert_match(/has none of the What's New locales as a localization: no What's New was set/, err.message)
     refute(writes(calls).any? { |w| w.include?("Localizations") })
   end
 

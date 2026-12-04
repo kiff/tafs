@@ -22,7 +22,9 @@
 #          in). Each is said in the log as held. Checked, written and read back as `listing` is; it never submits.
 # prepare  makes the version (releaseType MANUAL from the start), or takes it if it's still PREPARE_FOR_SUBMISSION, attaches
 #          the TestFlight build named by its number (VALID only), sets What's New in each locale from <folder>/<locale>.txt,
-#          then reads all three back; a locale the version has no localization for stops it before any What's New is set.
+#          then reads all three back. It writes no new localization: a locale with a What's New file that the version has no
+#          localization for is left unset and named in the log (adding a language to the listing is `listing`, a step of its
+#          own); a version with none of the files' locales stops it before any What's New is set.
 # submit   new products go in with the version, subscriptions and in-app purchases (the credit packs) alike: each product id
 #          named must be READY_TO_SUBMIT, and any subscription or in-app purchase of any type that's READY_TO_SUBMIT but not
 #          named stops the run
@@ -278,7 +280,9 @@ module AscRelease
     locs = (api.("get", "/v1/appStoreVersions/#{vid}/appStoreVersionLocalizations?limit=50", "the version's languages")[1]["data"] || [])
              .to_h { |l| [l.dig("attributes", "locale"), l["id"]] }
     missing = whats_new.keys - locs.keys
-    raise Failure, "#{label} has no #{missing.sort.join(", ")} localization: no What's New was set" unless missing.empty?
+    whats_new = whats_new.slice(*locs.keys)
+    raise Failure, "#{label} has none of the What's New locales as a localization: no What's New was set" if whats_new.empty?
+    out.puts "#{label}: What's New left unset in #{missing.sort.join(", ")} (no localization on the version; adding one is a listing write)" unless missing.empty?
     whats_new.each do |locale, text|
       api.("patch", "/v1/appStoreVersionLocalizations/#{locs[locale]}", "What's New (#{locale})",
            { data: { type: "appStoreVersionLocalizations", id: locs[locale], attributes: { whatsNew: text } } })
