@@ -62,6 +62,24 @@ if [ -n "$check" ] && [ -n "$creds" ] && [ -n "$depth" ] && [ "$depth" -lt "$che
 else
   echo "FAIL the deploy job must check out full history, run runtime-newest.sh, then take AWS credentials"; fail=1
 fi
+check_name="Only main's newest runtime commit deploys"
+# Every step after the check carries its gate: a step without it would still run when the check skips the deploy.
+gates=$(awk -v mark="$check_name" '
+  function flush(  a) {
+    if (blk == "") return
+    if (after) { n++; if (blk !~ /\n        if: steps[.]newest[.]outputs[.]deploy == .true.(\n|$)/) { split(blk, a, "\n"); print "ungated: " a[1] } }
+    if (index(blk, mark)) after = 1
+    blk = ""
+  }
+  /^      - / { flush(); blk = $0; next }
+  blk != "" { blk = blk "\n" $0 }
+  END { flush(); print "after: " n + 0 }' <<<"$job")
+after=$(sed -n 's/^after: //p' <<<"$gates")
+if ! grep -q '^ungated: ' <<<"$gates" && [ "$after" -ge 2 ]; then
+  echo "ok   all $after steps after the check carry its gate"
+else
+  echo "FAIL every step after the check needs its gate:"; grep '^ungated: ' <<<"$gates" | sed 's/^/       /'; fail=1
+fi
 if grep -qE '^      queue: max$' <<<"$job"; then
   echo "ok   waiting deploys keep their place (queue: max)"
 else
