@@ -1,0 +1,10 @@
+{
+  "watch_run.again": "Torna a mirar",
+  "watch_run.covered": "Els camps de contrasenya, targeta i codi, i els marcs d'altres llocs, estan tapats. Aquí no es guarda res.",
+  "watch_run.ended": "Aquesta vista ha acabat.",
+  "watch_run.held": "No s'ha pogut mostrar aquesta pàgina amb els camps privats tapats.",
+  "watch_run.idle": "Ara no s'està executant res. El pas següent apareixerà aquí quan comenci.",
+  "watch_run.open": "Mira l'execució",
+  "watch_run.payment": "Una pàgina que rep un pagament no es mostra mai.",
+  "watch_run.title": "L'execució, en directe"
+}

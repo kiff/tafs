@@ -2998,6 +2998,14 @@
     <plurals name="watch_working_count">
         <item quantity="other">%1$s bekerja</item>
     </plurals>
+    <string name="watch_run_again">Tonton lagi</string>
+    <string name="watch_run_covered">Kolom kata sandi, kartu, dan kode, serta bingkai situs lain, ditutup. Tidak ada yang disimpan di sini.</string>
+    <string name="watch_run_ended">Tampilan ini telah berakhir.</string>
+    <string name="watch_run_held">Halaman ini tidak dapat ditampilkan dengan kolom pribadinya tertutup.</string>
+    <string name="watch_run_idle">Tidak ada yang berjalan saat ini. Langkah berikutnya muncul di sini saat dimulai.</string>
+    <string name="watch_run_open">Tonton eksekusi</string>
+    <string name="watch_run_payment">Halaman yang menerima pembayaran tidak pernah ditampilkan.</string>
+    <string name="watch_run_title">Eksekusi, saat berjalan</string>
     <string name="work_answer_within">Jawab dalam</string>
     <plurals name="work_answer_within_days">
         <item quantity="other">%1$s hari</item>

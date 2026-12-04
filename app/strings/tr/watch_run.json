@@ -1,0 +1,10 @@
+{
+  "watch_run.again": "Yeniden izle",
+  "watch_run.covered": "Parola, kart ve kod alanları ile diğer sitelerin çerçeveleri örtülüdür. Burada hiçbir şey saklanmaz.",
+  "watch_run.ended": "Bu görünüm sona erdi.",
+  "watch_run.held": "Bu sayfa özel alanları örtülü olarak gösterilemedi.",
+  "watch_run.idle": "Şu anda hiçbir şey çalışmıyor. Sonraki adım başladığında burada görünür.",
+  "watch_run.open": "Çalıştırmayı izle",
+  "watch_run.payment": "Ödeme alan bir sayfa asla gösterilmez.",
+  "watch_run.title": "Çalıştırma, ilerlerken"
+}

@@ -3162,6 +3162,14 @@
         <item quantity="one">Strādā: %1$s</item>
         <item quantity="other">Strādā: %1$s</item>
     </plurals>
+    <string name="watch_run_again">Skatīties vēlreiz</string>
+    <string name="watch_run_covered">Paroļu, karšu un kodu lauki, kā arī citu vietņu rāmji ir aizsegti. Šeit nekas netiek glabāts.</string>
+    <string name="watch_run_ended">Šis skats ir beidzies.</string>
+    <string name="watch_run_held">Šo lapu neizdevās parādīt ar aizsegtiem privātajiem laukiem.</string>
+    <string name="watch_run_idle">Pašlaik nekas nedarbojas. Nākamais solis parādīsies šeit, kad tas sāksies.</string>
+    <string name="watch_run_open">Skatīties palaišanu</string>
+    <string name="watch_run_payment">Lapa, kas pieņem maksājumu, nekad netiek rādīta.</string>
+    <string name="watch_run_title">Palaišana, kamēr tā notiek</string>
     <string name="work_answer_within">Atbildēt laikā</string>
     <plurals name="work_answer_within_days">
         <item quantity="zero">%1$s dienas</item>

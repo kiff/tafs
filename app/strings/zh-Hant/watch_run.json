@@ -1,0 +1,10 @@
+{
+  "watch_run.again": "再次觀看",
+  "watch_run.covered": "密碼、卡號與驗證碼欄位，以及其他網站的框架，都會被遮蓋。這裡的內容不會被保存。",
+  "watch_run.ended": "此檢視已結束。",
+  "watch_run.held": "無法在遮蓋私人欄位的情況下顯示此網頁。",
+  "watch_run.idle": "目前沒有任何執行。下一個步驟開始時會顯示在這裡。",
+  "watch_run.open": "觀看執行",
+  "watch_run.payment": "收款網頁一律不會顯示。",
+  "watch_run.title": "執行進行中"
+}

@@ -2998,6 +2998,14 @@
     <plurals name="watch_working_count">
         <item quantity="other">%1$s件作業中</item>
     </plurals>
+    <string name="watch_run_again">もう一度見る</string>
+    <string name="watch_run_covered">パスワード、カード、コードの欄と、ほかのサイトのフレームは隠されます。ここに表示されるものは保存されません。</string>
+    <string name="watch_run_ended">この表示は終了しました。</string>
+    <string name="watch_run_held">このページは、個人情報の欄を隠した状態で表示できませんでした。</string>
+    <string name="watch_run_idle">今は何も実行されていません。次のステップが始まると、ここに表示されます。</string>
+    <string name="watch_run_open">実行を見る</string>
+    <string name="watch_run_payment">支払いを受け付けるページは表示されません。</string>
+    <string name="watch_run_title">進行中の実行</string>
     <string name="work_answer_within">回答期限</string>
     <plurals name="work_answer_within_days">
         <item quantity="other">%1$s日</item>
