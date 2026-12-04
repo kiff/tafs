@@ -2878,6 +2878,16 @@
     <string name="voice_title">音声入力</string>
     <string name="voice_voice_becomes_text_device_not">声はこのデバイス上でテキストになります。あなたが送信するまで送られません。</string>
     <string name="voice_what_you_said_stays_message">話した内容は、未送信のままメッセージ欄に残ります。</string>
+    <string name="voice_mode_ended">音声モードを終了しました。</string>
+    <string name="voice_mode_kept_for_screen">画面で見られるように残しておきます。</string>
+    <string name="voice_mode_listening">聞き取り中</string>
+    <string name="voice_mode_not_sent">送信しませんでした。</string>
+    <string name="voice_mode_read_back">%1$sに送信しますか？%2$s</string>
+    <string name="voice_mode_send_failed">送信できませんでした。メッセージ欄に残っています。</string>
+    <string name="voice_mode_speaking">話し中</string>
+    <string name="voice_mode_start">%1$sと話す</string>
+    <string name="voice_mode_stop">音声モードを終了</string>
+    <string name="voice_mode_thinking">考え中</string>
     <string name="watch_all_chats">すべてのチャット</string>
     <string name="watch_all_your_tafs">すべてのtaf</string>
     <string name="watch_already_answered">回答済みか、終了しています。</string>

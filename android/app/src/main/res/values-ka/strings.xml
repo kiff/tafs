@@ -2954,6 +2954,16 @@
     <string name="voice_title">კარნახი</string>
     <string name="voice_voice_becomes_text_device_not">თქვენი ხმა ტექსტად იქცევა ამ მოწყობილობაზე. ის არ იგზავნება, სანამ თქვენ არ გააგზავნით.</string>
     <string name="voice_what_you_said_stays_message">რაც თქვით, რჩება შეტყობინების ველში, გაუგზავნელი.</string>
+    <string name="voice_mode_ended">ხმოვანი რეჟიმი დასრულდა.</string>
+    <string name="voice_mode_kept_for_screen">ამას ეკრანისთვის შევინახავ.</string>
+    <string name="voice_mode_listening">მოსმენა</string>
+    <string name="voice_mode_not_sent">არ გაიგზავნა.</string>
+    <string name="voice_mode_read_back">გავუგზავნო %1$s-ს: %2$s?</string>
+    <string name="voice_mode_send_failed">ვერ გაიგზავნა. ის შეტყობინების ველშია.</string>
+    <string name="voice_mode_speaking">ლაპარაკი</string>
+    <string name="voice_mode_start">საუბარი %1$s-თან</string>
+    <string name="voice_mode_stop">ხმოვანი რეჟიმიდან გასვლა</string>
+    <string name="voice_mode_thinking">ფიქრი</string>
     <string name="watch_all_chats">ყველა ჩატი</string>
     <string name="watch_all_your_tafs">თქვენი ყველა taf</string>
     <string name="watch_already_answered">უკვე უპასუხეს, ან დასრულდა.</string>

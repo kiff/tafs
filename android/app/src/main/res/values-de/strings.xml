@@ -2954,6 +2954,16 @@
     <string name="voice_title">Diktieren</string>
     <string name="voice_voice_becomes_text_device_not">Deine Stimme wird auf diesem Gerät zu Text. Sie wird erst gesendet, wenn du sendest.</string>
     <string name="voice_what_you_said_stays_message">Was du gesagt hast, bleibt ungesendet im Nachrichtenfeld.</string>
+    <string name="voice_mode_ended">Sprachmodus beendet.</string>
+    <string name="voice_mode_kept_for_screen">Das hebe ich dir für den Bildschirm auf.</string>
+    <string name="voice_mode_listening">Hört zu</string>
+    <string name="voice_mode_not_sent">Nicht gesendet.</string>
+    <string name="voice_mode_read_back">An %1$s senden: %2$s?</string>
+    <string name="voice_mode_send_failed">Senden fehlgeschlagen. Es steht im Nachrichtenfeld.</string>
+    <string name="voice_mode_speaking">Spricht</string>
+    <string name="voice_mode_start">Mit %1$s sprechen</string>
+    <string name="voice_mode_stop">Sprachmodus beenden</string>
+    <string name="voice_mode_thinking">Denkt nach</string>
     <string name="watch_all_chats">Alle Chats</string>
     <string name="watch_all_your_tafs">Alle deine tafs</string>
     <string name="watch_already_answered">Schon beantwortet oder beendet.</string>

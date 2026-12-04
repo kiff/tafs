@@ -2878,6 +2878,16 @@
     <string name="voice_title">받아쓰기</string>
     <string name="voice_voice_becomes_text_device_not">음성은 이 기기에서 텍스트로 바뀝니다. 직접 보내기 전까지는 보내지 않습니다.</string>
     <string name="voice_what_you_said_stays_message">말한 내용은 보내지 않은 채 메시지 입력란에 남아 있습니다.</string>
+    <string name="voice_mode_ended">음성 모드를 종료했습니다.</string>
+    <string name="voice_mode_kept_for_screen">화면에서 보실 수 있게 남겨 두겠습니다.</string>
+    <string name="voice_mode_listening">듣는 중</string>
+    <string name="voice_mode_not_sent">보내지 않았습니다.</string>
+    <string name="voice_mode_read_back">%1$s에게 보낼까요? %2$s</string>
+    <string name="voice_mode_send_failed">보내지 못했습니다. 메시지 입력란에 있습니다.</string>
+    <string name="voice_mode_speaking">말하는 중</string>
+    <string name="voice_mode_start">%1$s와(과) 대화</string>
+    <string name="voice_mode_stop">음성 모드 종료</string>
+    <string name="voice_mode_thinking">생각하는 중</string>
     <string name="watch_all_chats">모든 채팅</string>
     <string name="watch_all_your_tafs">모든 taf</string>
     <string name="watch_already_answered">이미 응답했거나 종료되었습니다.</string>

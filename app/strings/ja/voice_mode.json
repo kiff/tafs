@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "音声モードを終了しました。",
+  "voice_mode.kept_for_screen": "画面で見られるように残しておきます。",
+  "voice_mode.listening": "聞き取り中",
+  "voice_mode.not_sent": "送信しませんでした。",
+  "voice_mode.read_back": "{taf}に送信しますか？{words}",
+  "voice_mode.send_failed": "送信できませんでした。メッセージ欄に残っています。",
+  "voice_mode.speaking": "話し中",
+  "voice_mode.start": "{taf}と話す",
+  "voice_mode.stop": "音声モードを終了",
+  "voice_mode.thinking": "考え中"
+}

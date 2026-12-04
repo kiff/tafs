@@ -3030,6 +3030,16 @@
     <string name="voice_title">Diktiranje</string>
     <string name="voice_voice_becomes_text_device_not">Vaš glas postaje tekst na ovom uređaju. Ne šalje se dok ga vi ne pošaljete.</string>
     <string name="voice_what_you_said_stays_message">Ono šta ste rekli ostaje u okviru za poruku, neposlano.</string>
+    <string name="voice_mode_ended">Glasovni režim je završen.</string>
+    <string name="voice_mode_kept_for_screen">To ću vam ostaviti za ekran.</string>
+    <string name="voice_mode_listening">Slušanje</string>
+    <string name="voice_mode_not_sent">Nije poslato.</string>
+    <string name="voice_mode_read_back">Poslati tafu %1$s: %2$s?</string>
+    <string name="voice_mode_send_failed">Slanje nije uspelo. Nalazi se u okviru za poruku.</string>
+    <string name="voice_mode_speaking">Govor</string>
+    <string name="voice_mode_start">Razgovor sa tafom %1$s</string>
+    <string name="voice_mode_stop">Završi glasovni režim</string>
+    <string name="voice_mode_thinking">Razmišljanje</string>
     <string name="watch_all_chats">Svi razgovori</string>
     <string name="watch_all_your_tafs">Svi vaši tafovi</string>
     <string name="watch_already_answered">Već je odgovoreno ili je završilo.</string>

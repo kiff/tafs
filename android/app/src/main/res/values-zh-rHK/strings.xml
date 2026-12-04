@@ -2878,6 +2878,16 @@
     <string name="voice_title">聽寫</string>
     <string name="voice_voice_becomes_text_device_not">您的語音會在這部裝置上轉成文字。在您傳送之前不會送出。</string>
     <string name="voice_what_you_said_stays_message">您說的內容會留在訊息框中，尚未傳送。</string>
+    <string name="voice_mode_ended">語音模式已結束。</string>
+    <string name="voice_mode_kept_for_screen">這個我會留在畫面上給您看。</string>
+    <string name="voice_mode_listening">正在聆聽</string>
+    <string name="voice_mode_not_sent">未傳送。</string>
+    <string name="voice_mode_read_back">要傳送給%1$s嗎？%2$s</string>
+    <string name="voice_mode_send_failed">無法傳送，內容仍在訊息框中。</string>
+    <string name="voice_mode_speaking">正在說話</string>
+    <string name="voice_mode_start">與%1$s對話</string>
+    <string name="voice_mode_stop">結束語音模式</string>
+    <string name="voice_mode_thinking">正在思考</string>
     <string name="watch_all_chats">所有對話</string>
     <string name="watch_all_your_tafs">您的所有 taf</string>
     <string name="watch_already_answered">已經回覆過，或已結束。</string>

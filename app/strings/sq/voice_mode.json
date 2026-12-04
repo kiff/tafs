@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "Modaliteti zanor përfundoi.",
+  "voice_mode.kept_for_screen": "Do ta mbaj këtë për ekranin tuaj.",
+  "voice_mode.listening": "Po dëgjon",
+  "voice_mode.not_sent": "Nuk u dërgua.",
+  "voice_mode.read_back": "T'i dërgohet {taf}: {words}?",
+  "voice_mode.send_failed": "Dërgimi dështoi. Është në kutinë e mesazhit.",
+  "voice_mode.speaking": "Po flet",
+  "voice_mode.start": "Fol me {taf}",
+  "voice_mode.stop": "Dil nga modaliteti zanor",
+  "voice_mode.thinking": "Po mendon"
+}

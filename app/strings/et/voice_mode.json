@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "Häälrežiim lõpetatud.",
+  "voice_mode.kept_for_screen": "Jätan selle sulle ekraanile.",
+  "voice_mode.listening": "Kuulan",
+  "voice_mode.not_sent": "Ei saadetud.",
+  "voice_mode.read_back": "Kas saata tafile {taf}: {words}?",
+  "voice_mode.send_failed": "Saata ei õnnestunud. See on sõnumikastis.",
+  "voice_mode.speaking": "Räägin",
+  "voice_mode.start": "Räägi tafiga {taf}",
+  "voice_mode.stop": "Lõpeta häälrežiim",
+  "voice_mode.thinking": "Mõtlen"
+}

@@ -2954,6 +2954,16 @@
     <string name="voice_title">Diktowka</string>
     <string name="voice_voice_becomes_text_device_not">Sesiňiz bu enjamda tekste öwrülýär. Siz ibermeýänçäňiz ol iberilmeýär.</string>
     <string name="voice_what_you_said_stays_message">Aýdanyňyz habar gutusynda, iberilmän galýar.</string>
+    <string name="voice_mode_ended">Ses tertibi tamamlandy.</string>
+    <string name="voice_mode_kept_for_screen">Muny ekranyňyz üçin saklaýaryn.</string>
+    <string name="voice_mode_listening">Diňlenýär</string>
+    <string name="voice_mode_not_sent">Iberilmedi.</string>
+    <string name="voice_mode_read_back">%1$s atly tafa iberilsinmi? %2$s</string>
+    <string name="voice_mode_send_failed">Iberip bolmady. Ol habar gutusynda.</string>
+    <string name="voice_mode_speaking">Gürleýär</string>
+    <string name="voice_mode_start">%1$s bilen gürleş</string>
+    <string name="voice_mode_stop">Ses tertibinden çyk</string>
+    <string name="voice_mode_thinking">Pikirlenýär</string>
     <string name="watch_all_chats">Ähli söhbetdeşlikler</string>
     <string name="watch_all_your_tafs">Ähli tafs-laryňyz</string>
     <string name="watch_already_answered">Eýýäm jogap berildi, ýa-da ol gutardy.</string>

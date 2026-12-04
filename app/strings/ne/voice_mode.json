@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "भ्वाइस मोड सकियो।",
+  "voice_mode.kept_for_screen": "यो तपाईंको स्क्रिनका लागि राखिदिन्छु।",
+  "voice_mode.listening": "सुन्दैछ",
+  "voice_mode.not_sent": "पठाइएन।",
+  "voice_mode.read_back": "{taf} लाई पठाउने? {words}",
+  "voice_mode.send_failed": "पठाउन सकिएन। यो सन्देश बाकसमा छ।",
+  "voice_mode.speaking": "बोल्दैछ",
+  "voice_mode.start": "{taf} सँग कुरा गर्नुहोस्",
+  "voice_mode.stop": "भ्वाइस मोड बन्द गर्नुहोस्",
+  "voice_mode.thinking": "सोच्दैछ"
+}

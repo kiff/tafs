@@ -2954,6 +2954,16 @@
     <string name="voice_title">Ditado</string>
     <string name="voice_voice_becomes_text_device_not">A sua voz torna-se texto neste dispositivo. Não é enviada até a enviar.</string>
     <string name="voice_what_you_said_stays_message">O que disse fica na caixa de mensagem, por enviar.</string>
+    <string name="voice_mode_ended">Modo de voz terminado.</string>
+    <string name="voice_mode_kept_for_screen">Guardo isto para o ecrã.</string>
+    <string name="voice_mode_listening">A ouvir</string>
+    <string name="voice_mode_not_sent">Não enviado.</string>
+    <string name="voice_mode_read_back">Enviar a %1$s: %2$s?</string>
+    <string name="voice_mode_send_failed">Não foi possível enviar. Está na caixa de mensagem.</string>
+    <string name="voice_mode_speaking">A falar</string>
+    <string name="voice_mode_start">Falar com %1$s</string>
+    <string name="voice_mode_stop">Sair do modo de voz</string>
+    <string name="voice_mode_thinking">A pensar</string>
     <string name="watch_all_chats">Todos os chats</string>
     <string name="watch_all_your_tafs">Todos os seus tafs</string>
     <string name="watch_already_answered">Já respondido, ou terminado.</string>

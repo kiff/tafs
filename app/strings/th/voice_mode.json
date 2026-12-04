@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "จบโหมดเสียงแล้ว",
+  "voice_mode.kept_for_screen": "จะเก็บไว้ให้ดูบนหน้าจอ",
+  "voice_mode.listening": "กำลังฟัง",
+  "voice_mode.not_sent": "ไม่ได้ส่ง",
+  "voice_mode.read_back": "ส่งถึง {taf}: {words} ไหม",
+  "voice_mode.send_failed": "ส่งไม่สำเร็จ ข้อความยังอยู่ในช่องข้อความ",
+  "voice_mode.speaking": "กำลังพูด",
+  "voice_mode.start": "คุยกับ {taf}",
+  "voice_mode.stop": "ออกจากโหมดเสียง",
+  "voice_mode.thinking": "กำลังคิด"
+}

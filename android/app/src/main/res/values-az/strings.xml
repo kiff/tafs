@@ -2954,6 +2954,16 @@
     <string name="voice_title">Səsli yazma</string>
     <string name="voice_voice_becomes_text_device_not">Səsiniz bu cihazda mətnə çevrilir. Siz göndərməyincə göndərilmir.</string>
     <string name="voice_what_you_said_stays_message">Dediyiniz mesaj qutusunda, göndərilməmiş qalır.</string>
+    <string name="voice_mode_ended">Səs rejimi bitdi.</string>
+    <string name="voice_mode_kept_for_screen">Bunu ekranınız üçün saxlayıram.</string>
+    <string name="voice_mode_listening">Dinlənilir</string>
+    <string name="voice_mode_not_sent">Göndərilmədi.</string>
+    <string name="voice_mode_read_back">%1$s adlı tafa göndərilsin? %2$s</string>
+    <string name="voice_mode_send_failed">Göndərmək alınmadı. Mesaj qutusundadır.</string>
+    <string name="voice_mode_speaking">Danışır</string>
+    <string name="voice_mode_start">%1$s ilə danış</string>
+    <string name="voice_mode_stop">Səs rejimindən çıx</string>
+    <string name="voice_mode_thinking">Düşünür</string>
     <string name="watch_all_chats">Bütün söhbətlər</string>
     <string name="watch_all_your_tafs">Bütün taf-larınız</string>
     <string name="watch_already_answered">Artıq cavablandırılıb və ya bitib.</string>

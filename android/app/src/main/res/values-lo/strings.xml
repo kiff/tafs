@@ -2878,6 +2878,16 @@
     <string name="voice_title">ການເວົ້າໃຫ້ພິມ</string>
     <string name="voice_voice_becomes_text_device_not">ສຽງຂອງທ່ານກາຍເປັນຂໍ້ຄວາມໃນອຸປະກອນນີ້. ມັນບໍ່ຖືກສົ່ງຈົນກວ່າທ່ານຈະສົ່ງ.</string>
     <string name="voice_what_you_said_stays_message">ສິ່ງທີ່ທ່ານເວົ້າຢູ່ໃນກ່ອງຂໍ້ຄວາມ, ຍັງບໍ່ໄດ້ສົ່ງ.</string>
+    <string name="voice_mode_ended">ໂໝດສຽງສິ້ນສຸດແລ້ວ.</string>
+    <string name="voice_mode_kept_for_screen">ຂ້ອຍຈະເກັບໄວ້ໃຫ້ທ່ານເບິ່ງໃນໜ້າຈໍ.</string>
+    <string name="voice_mode_listening">ກຳລັງຟັງ</string>
+    <string name="voice_mode_not_sent">ບໍ່ໄດ້ສົ່ງ.</string>
+    <string name="voice_mode_read_back">ສົ່ງຫາ %1$s: %2$s ບໍ?</string>
+    <string name="voice_mode_send_failed">ສົ່ງບໍ່ໄດ້. ມັນຢູ່ໃນກ່ອງຂໍ້ຄວາມ.</string>
+    <string name="voice_mode_speaking">ກຳລັງເວົ້າ</string>
+    <string name="voice_mode_start">ລົມກັບ %1$s</string>
+    <string name="voice_mode_stop">ອອກຈາກໂໝດສຽງ</string>
+    <string name="voice_mode_thinking">ກຳລັງຄິດ</string>
     <string name="watch_all_chats">ການສົນທະນາທັງໝົດ</string>
     <string name="watch_all_your_tafs">ທຸກ taf ຂອງທ່ານ</string>
     <string name="watch_already_answered">ຕອບແລ້ວ ຫຼື ສິ້ນສຸດແລ້ວ.</string>

@@ -3030,6 +3030,16 @@
     <string name="voice_title">Dictare</string>
     <string name="voice_voice_becomes_text_device_not">Vocea dvs. devine text pe acest dispozitiv. Nu este trimisă până nu o trimiteți dvs.</string>
     <string name="voice_what_you_said_stays_message">Ce ați spus rămâne în caseta de mesaj, netrimis.</string>
+    <string name="voice_mode_ended">Modul vocal s-a încheiat.</string>
+    <string name="voice_mode_kept_for_screen">Păstrez asta pentru ecranul dvs.</string>
+    <string name="voice_mode_listening">Se ascultă</string>
+    <string name="voice_mode_not_sent">Netrimis.</string>
+    <string name="voice_mode_read_back">Trimiteți către %1$s: %2$s?</string>
+    <string name="voice_mode_send_failed">Nu s-a putut trimite. E în caseta de mesaj.</string>
+    <string name="voice_mode_speaking">Se vorbește</string>
+    <string name="voice_mode_start">Vorbiți cu %1$s</string>
+    <string name="voice_mode_stop">Ieșiți din modul vocal</string>
+    <string name="voice_mode_thinking">Se gândește</string>
     <string name="watch_all_chats">Toate conversațiile</string>
     <string name="watch_all_your_tafs">Toate tafurile dvs.</string>
     <string name="watch_already_answered">S-a răspuns deja sau s-a încheiat.</string>

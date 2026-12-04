@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "Дуут горим дууслаа.",
+  "voice_mode.kept_for_screen": "Үүнийг дэлгэцэнд тань хадгалж үлдээе.",
+  "voice_mode.listening": "Сонсож байна",
+  "voice_mode.not_sent": "Илгээгдээгүй.",
+  "voice_mode.read_back": "{taf} руу илгээх үү? {words}",
+  "voice_mode.send_failed": "Илгээж чадсангүй. Мессежийн талбарт байна.",
+  "voice_mode.speaking": "Ярьж байна",
+  "voice_mode.start": "{taf}-тай ярих",
+  "voice_mode.stop": "Дуут горимоос гарах",
+  "voice_mode.thinking": "Бодож байна"
+}

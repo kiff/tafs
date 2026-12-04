@@ -3030,6 +3030,16 @@
     <string name="voice_title">Diktēšana</string>
     <string name="voice_voice_becomes_text_device_not">Tava balss šajā ierīcē kļūst par tekstu. Tas netiek sūtīts, kamēr tu to nenosūti.</string>
     <string name="voice_what_you_said_stays_message">Tas, ko teici, paliek ziņas laukā, nenosūtīts.</string>
+    <string name="voice_mode_ended">Balss režīms beidzies.</string>
+    <string name="voice_mode_kept_for_screen">Saglabāšu to tavam ekrānam.</string>
+    <string name="voice_mode_listening">Klausās</string>
+    <string name="voice_mode_not_sent">Nav nosūtīts.</string>
+    <string name="voice_mode_read_back">Sūtīt uz %1$s: %2$s?</string>
+    <string name="voice_mode_send_failed">Neizdevās nosūtīt. Tas ir ziņas laukā.</string>
+    <string name="voice_mode_speaking">Runā</string>
+    <string name="voice_mode_start">Runāt ar %1$s</string>
+    <string name="voice_mode_stop">Beigt balss režīmu</string>
+    <string name="voice_mode_thinking">Domā</string>
     <string name="watch_all_chats">Visas sarunas</string>
     <string name="watch_all_your_tafs">Visi tavi taf</string>
     <string name="watch_already_answered">Jau atbildēts vai beidzies.</string>

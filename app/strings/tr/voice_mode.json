@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "Sesli mod sona erdi.",
+  "voice_mode.kept_for_screen": "Bunu ekranınız için saklıyorum.",
+  "voice_mode.listening": "Dinleniyor",
+  "voice_mode.not_sent": "Gönderilmedi.",
+  "voice_mode.read_back": "{taf} adlı tafa gönderilsin mi? {words}",
+  "voice_mode.send_failed": "Gönderilemedi. Mesaj kutusunda duruyor.",
+  "voice_mode.speaking": "Konuşuyor",
+  "voice_mode.start": "{taf} ile konuş",
+  "voice_mode.stop": "Sesli moddan çık",
+  "voice_mode.thinking": "Düşünüyor"
+}

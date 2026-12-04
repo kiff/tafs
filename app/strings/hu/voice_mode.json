@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "A hangmód véget ért.",
+  "voice_mode.kept_for_screen": "Ezt a képernyőre teszem neked.",
+  "voice_mode.listening": "Hallgatás",
+  "voice_mode.not_sent": "Nincs elküldve.",
+  "voice_mode.read_back": "Elküldöd neki: {taf}? {words}",
+  "voice_mode.send_failed": "Nem sikerült elküldeni. Az üzenetmezőben van.",
+  "voice_mode.speaking": "Beszéd",
+  "voice_mode.start": "Beszélgetés: {taf}",
+  "voice_mode.stop": "Hangmód befejezése",
+  "voice_mode.thinking": "Gondolkodás"
+}
