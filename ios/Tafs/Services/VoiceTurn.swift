@@ -28,6 +28,15 @@ struct VoiceTurn {
         case waiting
         /// The reply is being spoken.
         case speaking
+        /// Needs you, read aloud: the call at `index` of `calls` was read, and the mic waits for what to do with it.
+        case readingCalls([Call], index: Int)
+    }
+
+    /// A held call as voice reads it: its taf and what it asks, the amount already taken out (`WatchRelay.withoutAmount`).
+    struct Call: Equatable {
+        let id: String
+        let taf: String
+        let asks: String
     }
 
     /// How a send ended: it went, it didn't, or tafs cloud refused spoken words that would answer a question gating an
@@ -51,6 +60,10 @@ struct VoiceTurn {
         case reply(String, ended: Bool)
         /// Everything handed to the voice has been said.
         case spokenAll
+        /// Needs you's held calls, as the app holds them, after `.readNeedsYou`.
+        case needsYou([Call])
+        /// The call being read has been said: the mic opens for what to do with it, never while it's being read.
+        case callRead
         /// The app went to the background; `carPlay` when a car is connected.
         case background(carPlay: Bool)
     }
@@ -66,6 +79,18 @@ struct VoiceTurn {
         case sendFailed
         /// "Needs your phone." A held call's approving word, or an answer tafs cloud refused because it gates an action.
         case needsPhone
+        /// "Nothing needs you."
+        case nothingWaits
+        /// "{count} calls need you." before the first.
+        case callsWaiting(Int)
+        /// "{taf}: {asks}. Hold it, or remind me later?"
+        case call(Call)
+        /// "Left waiting."
+        case leftWaiting
+        /// "I'll remind you in an hour."
+        case reminderSet
+        /// "That's all."
+        case thatsAll
     }
 
     enum Action: Equatable {
@@ -77,6 +102,10 @@ struct VoiceTurn {
         case send(String)
         /// Kept unsent in Coach's box on the screen; it never sends itself.
         case keepForCoach(String)
+        /// Ask the app for Needs you's held calls; it answers with `.needsYou`.
+        case readNeedsYou
+        /// A local reminder about this held call, in an hour. Nothing is sent and nothing is answered.
+        case remind(Call)
     }
 
     static let idleLimit: TimeInterval = 30
@@ -115,6 +144,9 @@ struct VoiceTurn {
             if VoiceWords.normalized(words) == "stop" { return end() }
             if VoiceWords.onlyCoach(words, language: language) {
                 return [.keepForCoach(words), .say(.keptForScreen)]
+            }
+            if VoiceWords.asksNeedsYou(words, language: language) {
+                return [.closeMic, .readNeedsYou]
             }
             state = .readingBack(words)
             return [.closeMic, .say(.readBack(words))]
@@ -167,6 +199,28 @@ struct VoiceTurn {
             if replyEnded { return listenAgain() }
             return [.workingSound(true)]
 
+        case (.needsYou(let calls), .listening):
+            guard let first = calls.first else { return [.say(.nothingWaits), .openMic] }
+            state = .readingCalls(calls, index: 0)
+            return [.closeMic, .say(.callsWaiting(calls.count)), .say(.call(first))]
+        case (.callRead, .readingCalls):
+            return [.openMic]
+
+        case (.heard(let words), .readingCalls(let calls, let index)):
+            // On a held call, voice only leaves it waiting or sets a reminder. Approving or refusing it needs the phone.
+            let call = calls[index]
+            switch VoiceWords.command(words, in: .heldCall, language: language) {
+            case .holdIt?: return [.closeMic, .say(.leftWaiting)] + nextCall(calls, after: index)
+            case .remindLater?: return [.closeMic, .remind(call), .say(.reminderSet)] + nextCall(calls, after: index)
+            case .needsPhone?: return [.closeMic, .say(.needsPhone)]
+            default:
+                switch VoiceWords.command(words, in: .speaking, language: language) {
+                case .stop?: return [.stopSpeaking] + end()
+                case .skip?: return [.closeMic] + nextCall(calls, after: index)
+                default: return []
+                }
+            }
+
         case (.heard(let words), .speaking):
             switch place {
             case .car:
@@ -192,6 +246,17 @@ struct VoiceTurn {
         default:
             return []
         }
+    }
+
+    private mutating func nextCall(_ calls: [Call], after index: Int) -> [Action] {
+        let next = index + 1
+        guard next < calls.count else {
+            state = .listening
+            return [.say(.thatsAll), .openMic]
+        }
+        // The next call is read with the mic closed; `.callRead` opens it.
+        state = .readingCalls(calls, index: next)
+        return [.say(.call(calls[next]))]
     }
 
     private mutating func listenAgain() -> [Action] {

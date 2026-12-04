@@ -2,6 +2,7 @@ import AVFoundation
 import AudioToolbox
 import Foundation
 import UIKit
+import UserNotifications
 
 /// Voice mode in a taf's chat (docs/ios-app.md › Voice mode): talk to a taf hands-free and hear its reply. It runs
 /// `VoiceTurn` with the device's own recognizer (`DeviceSpeech`, on the device only, no server fallback) and the device's
@@ -25,6 +26,8 @@ final class VoiceMode: NSObject, ObservableObject {
     private let tafName: String
     private let send: (String) async -> VoiceTurn.Sent
     private let keepForCoach: (String) -> Void
+    private let needsYou: () -> [VoiceTurn.Call]
+    private let remind: (VoiceTurn.Call) -> Void
     private let voice = AVSpeechSynthesizer()
     private var queued = 0
     private var readingBack = false
@@ -36,13 +39,16 @@ final class VoiceMode: NSObject, ObservableObject {
     /// `send` puts the words in the taf's chat as its normal message, marked spoken, and says how it ended. `keepForCoach` leaves
     /// words only Coach can act on in Coach's box, unsent.
     init(tafName: String, language: Dictation.Language, engine: SpeechEngine = DeviceSpeech(voiceChat: true),
-         send: @escaping (String) async -> VoiceTurn.Sent, keepForCoach: @escaping (String) -> Void) {
+         send: @escaping (String) async -> VoiceTurn.Sent, keepForCoach: @escaping (String) -> Void,
+         needsYou: @escaping () -> [VoiceTurn.Call] = { [] }, remind: @escaping (VoiceTurn.Call) -> Void = { _ in }) {
         self.turn = VoiceTurn(place: .phone, language: language.id)
         self.engine = engine
         self.language = language
         self.tafName = tafName
         self.send = send
         self.keepForCoach = keepForCoach
+        self.needsYou = needsYou
+        self.remind = remind
         super.init()
         voice.delegate = self
     }
@@ -74,7 +80,7 @@ final class VoiceMode: NSObject, ObservableObject {
         case .listening: .listening
         case .readingBack, .confirming: .confirming
         case .waiting: .thinking
-        case .speaking: .speaking
+        case .speaking, .readingCalls: .speaking
         }
         if turn.state == .off, let background {
             NotificationCenter.default.removeObserver(background)
@@ -98,6 +104,8 @@ final class VoiceMode: NSObject, ObservableObject {
                 run(.sent(went))
             }
         case .keepForCoach(let words): keepForCoach(words)
+        case .readNeedsYou: run(.needsYou(needsYou()))
+        case .remind(let call): remind(call)
         }
     }
 
@@ -159,6 +167,12 @@ final class VoiceMode: NSObject, ObservableObject {
         case .keptForScreen: speak(Words.VoiceMode.keptForScreen)
         case .sendFailed: speak(Words.VoiceMode.sendFailed)
         case .needsPhone: speak(Words.VoiceMode.needsYourPhone)
+        case .nothingWaits: speak(Words.VoiceMode.nothingWaits)
+        case .callsWaiting(let count): speak(Words.VoiceMode.callsWaiting(count: count))
+        case .call(let call): speak(Words.VoiceMode.call(taf: call.taf, asks: call.asks))
+        case .leftWaiting: speak(Words.VoiceMode.leftWaiting)
+        case .reminderSet: speak(Words.VoiceMode.reminderSet)
+        case .thatsAll: speak(Words.VoiceMode.thatsAll)
         }
     }
 
@@ -177,6 +191,8 @@ final class VoiceMode: NSObject, ObservableObject {
             run(.readBackDone)
         } else if turn.state == .speaking {
             run(.spokenAll)
+        } else if case .readingCalls = turn.state {
+            run(.callRead)
         }
     }
 
@@ -188,6 +204,18 @@ final class VoiceMode: NSObject, ObservableObject {
         tick = Timer.scheduledTimer(withTimeInterval: 1.6, repeats: true) { _ in
             AudioServicesPlaySystemSound(Self.tickSound)
         }
+    }
+
+    /// "Remind me later" on a held call: a local alert in an hour, with the taf's name and no amount, which opens Needs
+    /// you. Nothing is sent and the call isn't answered.
+    static func remindLater(_ call: VoiceTurn.Call, after: TimeInterval = 3600) {
+        let content = UNMutableNotificationContent()
+        content.title = call.taf
+        content.body = Words.VoiceMode.reminder
+        content.sound = .default
+        content.userInfo = ["open": "needs-you"]
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: after, repeats: false)
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "voice-remind-" + call.id, content: content, trigger: trigger))
     }
 
     private static let readBackSound: SystemSoundID = 1113

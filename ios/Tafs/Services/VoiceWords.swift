@@ -43,11 +43,17 @@ enum VoiceWords {
         }
     }
 
+    /// Whether an utterance asks what needs the person: Needs you is then read aloud, call by call.
+    static func asksNeedsYou(_ heard: String, language: String) -> Bool {
+        let said = normalized(heard)
+        return (needsYou[code(language)] ?? needsYou["en"]!).map(normalized).contains { said == $0 || said.hasPrefix($0 + " ") }
+    }
+
     /// Whether an utterance asks for something only Coach does: a new taf, a change to a Card, or connecting an app. Voice
     /// never reaches Coach, so such words are kept, unsent, for the screen.
     static func onlyCoach(_ heard: String, language: String) -> Bool {
         let said = normalized(heard)
-        return (coachOnly[code(language)] ?? coachOnly["en"]!).contains { said.contains($0) }
+        return (coachOnly[code(language)] ?? coachOnly["en"]!).map(normalized).contains { said.contains($0) }
     }
 
     /// The languages the matcher has words for. Any other falls back to English.
@@ -92,6 +98,15 @@ enum VoiceWords {
         "it": [.stop: ["stop", "fermati", "basta"], .skip: ["salta", "avanti"], .send: ["invia", "manda", "si"],
                .holdIt: ["tienilo in attesa", "aspetta", "in attesa"], .remindLater: ["ricordamelo dopo", "dopo", "piu tardi"],
                .needsPhone: ["approva", "approvare", "fallo", "vai", "ok", "conferma", "rifiuta", "rifiutare", "annulla"]],
+    ]
+
+    private static let needsYou: [String: [String]] = [
+        "en": ["what needs me", "what needs me today", "what's waiting", "whats waiting", "what is waiting", "needs you"],
+        "es": ["que me necesita", "que esta esperando", "que espera"],
+        "fr": ["qu est ce qui m attend", "qui a besoin de moi", "qu est ce qui attend"],
+        "de": ["was wartet", "was braucht mich", "was wartet auf mich"],
+        "pt": ["o que precisa de mim", "o que esta esperando", "o que espera"],
+        "it": ["cosa mi aspetta", "cosa aspetta", "cosa ha bisogno di me"],
     ]
 
     private static let coachOnly: [String: [String]] = [

@@ -1698,8 +1698,11 @@ anything:
   background.
 - **Speaking.** A reply is spoken a sentence at a time as it streams, with a quiet tick while there's nothing to say.
   Talking over it stops it.
-- **On a held call** (for the car and Needs you, next), only "hold it" and "remind me later" act; "approve", "yes",
-  "refuse" and the like, in each language the matcher has, get "Needs your phone" and do nothing (`VoiceWords`).
+- **Needs you, read aloud.** "What needs me?" reads each held call, soonest to lapse first, as its taf and what it asks,
+  with the amount taken out as the watch does (`WatchRelay.withoutAmount`). The mic opens only once a call has been read.
+  On a held call only "hold it" (it stays waiting) and "remind me later" (a local alert in an hour, the taf's name and no
+  amount, opening Needs you) act, with "skip" and "stop"; "approve", "yes", "refuse" and the like, in each language the
+  matcher has, get "Needs your phone" and do nothing (`VoiceWords`). Nothing is sent and no call is answered by voice.
 
 **Watching a run** (`Views/RunWatchView.swift`, `App/AppModel+RunWatch.swift`): behind `RunWatch.on`, **off in every
 build** until the page masking is live for customers (hosted browser and the owner's Chrome), so 1.2 doesn't offer it.

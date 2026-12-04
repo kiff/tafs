@@ -742659,6 +742659,39 @@
         }
       }
     },
+    "voice_mode.call": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@. Hold it, or remind me later?"
+          }
+        }
+      }
+    },
+    "voice_mode.calls_waiting|one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One call needs you."
+          }
+        }
+      }
+    },
+    "voice_mode.calls_waiting|other": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ calls need you."
+          }
+        }
+      }
+    },
     "voice_mode.ended": {
       "extractionState": "manual",
       "localizations": {
@@ -743181,6 +743214,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "這個我會留在畫面上給您看。"
+          }
+        }
+      }
+    },
+    "voice_mode.left_waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left waiting."
           }
         }
       }
@@ -743974,6 +744018,17 @@
         }
       }
     },
+    "voice_mode.nothing_waits": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing needs you."
+          }
+        }
+      }
+    },
     "voice_mode.read_back": {
       "extractionState": "manual",
       "localizations": {
@@ -744233,6 +744288,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "要傳送給%1$@嗎？%2$@"
+          }
+        }
+      }
+    },
+    "voice_mode.reminder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A held call waits for you in Needs you."
+          }
+        }
+      }
+    },
+    "voice_mode.reminder_set": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I'll remind you in an hour."
           }
         }
       }
@@ -745285,6 +745362,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "結束語音模式"
+          }
+        }
+      }
+    },
+    "voice_mode.thats_all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's all."
           }
         }
       }

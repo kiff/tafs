@@ -16,7 +16,17 @@ struct VoiceButton: View {
             tafName: name, language: model.dictation.language,
             send: { [weak model] words in await model?.submitSpoken(words, to: tafID) ?? .failed },
             // Words only Coach can act on wait in Coach's box, unsent: they never send themselves.
-            keepForCoach: { [weak model] words in model?.setupDraft = words }))
+            keepForCoach: { [weak model] words in model?.setupDraft = words },
+            // Needs you, read aloud: each held call's taf and what it asks, the amount taken out as the watch does it,
+            // soonest to lapse first.
+            needsYou: { [weak model] in
+                guard let model else { return [] }
+                return model.held.sorted { $0.expiresAt < $1.expiresAt }.map {
+                    VoiceTurn.Call(id: $0.id.uuidString, taf: model.taf($0.tafID)?.name ?? Words.Chat.yourTaf,
+                                   asks: WatchRelay.withoutAmount($0.proposed.summary, amount: $0.proposed.amount))
+                }
+            },
+            remind: { VoiceMode.remindLater($0) }))
     }
 
     var body: some View {

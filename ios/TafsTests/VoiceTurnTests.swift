@@ -54,7 +54,7 @@ final class VoiceTurnTests: XCTestCase {
     }
 
     func testATafsReplySayingYesCannotSend() {
-        var t = confirming("What's waiting?")
+        var t = confirming("How did today go?")
         _ = t.handle(.heard("yes"))
         XCTAssertEqual(t.handle(.reply("Say yes to send it. ", ended: false)), [.workingSound(false), .openMic, .speak(["Say yes to send it."])])
         // The phone hearing its own voice, and a "yes" after a reply, send nothing.
@@ -72,6 +72,56 @@ final class VoiceTurnTests: XCTestCase {
         XCTAssertEqual(t.handle(.heard("change the card to 50 euros")),
                        [.keepForCoach("change the card to 50 euros"), .say(.keptForScreen)])
         XCTAssertEqual(t.state, .listening)
+    }
+
+    // MARK: Needs you, read aloud
+
+    private let rae = VoiceTurn.Call(id: "h1", taf: "Rae", asks: "Refund order 1042")
+    private let ivo = VoiceTurn.Call(id: "h2", taf: "Ivo", asks: "Reship order 77")
+
+    func testWhatNeedsMeReadsEachCallWithTheMicClosedWhileItReads() {
+        var t = started()
+        XCTAssertEqual(t.handle(.heard("What needs me?")), [.closeMic, .readNeedsYou])
+        XCTAssertEqual(t.handle(.needsYou([rae, ivo])), [.closeMic, .say(.callsWaiting(2)), .say(.call(rae))])
+        XCTAssertEqual(t.handle(.callRead), [.openMic])
+        XCTAssertEqual(t.handle(.heard("hold it")), [.closeMic, .say(.leftWaiting), .say(.call(ivo))])
+        XCTAssertEqual(t.handle(.callRead), [.openMic])
+        XCTAssertEqual(t.handle(.heard("remind me later")), [.closeMic, .remind(ivo), .say(.reminderSet), .say(.thatsAll), .openMic])
+        XCTAssertEqual(t.state, .listening)
+    }
+
+    /// A held call is never approved, refused or sent anything by voice: those words need the phone, and the same call
+    /// stays read.
+    func testAHeldCallIsNeverActedOnByVoice() {
+        var t = started()
+        _ = t.handle(.heard("what's waiting"))
+        _ = t.handle(.needsYou([rae]))
+        _ = t.handle(.callRead)
+        for word in ["approve", "yes", "do it", "refuse", "cancel"] {
+            let actions = t.handle(.heard(word))
+            XCTAssertEqual(actions, [.closeMic, .say(.needsPhone)], word)
+            XCTAssertFalse(actions.contains { if case .send = $0 { return true } else { return false } }, word)
+            XCTAssertEqual(t.state, .readingCalls([rae], index: 0), word)
+            _ = t.handle(.callRead)
+        }
+    }
+
+    func testNothingWaitingSaysSo() {
+        var t = started()
+        _ = t.handle(.heard("what needs me"))
+        XCTAssertEqual(t.handle(.needsYou([])), [.say(.nothingWaits), .openMic])
+        XCTAssertEqual(t.state, .listening)
+    }
+
+    func testStopEndsAndSkipMovesOn() {
+        var t = started()
+        _ = t.handle(.heard("what needs me"))
+        _ = t.handle(.needsYou([rae, ivo]))
+        _ = t.handle(.callRead)
+        XCTAssertEqual(t.handle(.heard("skip")), [.closeMic, .say(.call(ivo))])
+        _ = t.handle(.callRead)
+        XCTAssertEqual(t.handle(.heard("stop")), [.stopSpeaking, .closeMic])
+        XCTAssertEqual(t.state, .off)
     }
 
     // MARK: The microphone
@@ -101,7 +151,7 @@ final class VoiceTurnTests: XCTestCase {
     // MARK: Speaking
 
     func testAReplyIsSpokenASentenceAtATimeThenTheMicReopens() {
-        var t = confirming("What's waiting?", .car)
+        var t = confirming("How did today go?", .car)
         _ = t.handle(.heard("yes"))
         XCTAssertEqual(t.handle(.reply("Two calls wait", ended: false)), [])
         XCTAssertEqual(t.handle(.reply("Two calls wait. A refund", ended: false)), [.workingSound(false), .speak(["Two calls wait."])])
@@ -111,7 +161,7 @@ final class VoiceTurnTests: XCTestCase {
     }
 
     func testInTheCarOnlyStopAndSkipInterrupt() {
-        var t = confirming("What's waiting?", .car)
+        var t = confirming("How did today go?", .car)
         _ = t.handle(.heard("yes"))
         _ = t.handle(.reply("Two calls wait. ", ended: false))
         XCTAssertEqual(t.handle(.heard("what about Ana")), [])
@@ -121,7 +171,7 @@ final class VoiceTurnTests: XCTestCase {
     }
 
     func testOnThePhoneTalkingOverAReplyStopsIt() {
-        var t = confirming("What's waiting?")
+        var t = confirming("How did today go?")
         _ = t.handle(.heard("yes"))
         _ = t.handle(.reply("Two calls wait. ", ended: false))
         XCTAssertEqual(t.handle(.heard("pause Rae")), [.stopSpeaking, .closeMic, .say(.readBack("pause Rae"))])
