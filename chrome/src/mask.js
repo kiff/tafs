@@ -250,5 +250,11 @@
       PASSWORD_PHRASES.some((p) => phraseHeld(words, p));
   }
 
-  root.TafsMask = { maskText, maskCodes, maskURL, secretSpans, luhn, MASK, passwordField, wordsOf };
+  /** The password lists as written here, for the test that holds them to the vector. */
+  const PASSWORD_LISTS = Object.freeze({
+    password_autocomplete: PASSWORD_AUTOCOMPLETE.source, password_names: PASSWORD_NAMES.source,
+    password_words: PASSWORD_WORDS, password_phrases: PASSWORD_PHRASES,
+  });
+
+  root.TafsMask = { maskText, maskCodes, maskURL, secretSpans, luhn, MASK, passwordField, wordsOf, PASSWORD_LISTS };
 })(globalThis);
