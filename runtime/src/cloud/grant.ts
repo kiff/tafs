@@ -283,3 +283,52 @@ export async function liveGrant(store: CoachStore, tenant: string, person: strin
   }
   return false;
 }
+
+/**
+ * Install line B (the owner's pick): when Coach may install a version without the owner, under its chat's grant. Every
+ * condition must hold, each read fresh on the server and failing closed; otherwise the install waits for the owner, as
+ * today. A Card is a stamp in every mode, so a version that carries any Card draft waits, `window` included.
+ */
+export interface UnattendedInstall {
+  /** The chat's grant reaches this taf's changes: Go with it in the job, or Admin, on the `app` hand. */
+  granted: boolean;
+  /** The version's change, as versionChange works it out now: `words` (only its instructions) and `tap`. */
+  change: { kind: "words" | "narrow" | "widen"; confirm: "tap" | "fingerprint" } | undefined;
+  /** Whether the version carries a Card draft of its own. */
+  draft: boolean;
+  /**
+   * A trial of this very version (its own sources and settings), as KIFF counts it: ended, how many calls it ran, and how
+   * many it refused, KIFF's and planque's alike. Undefined: none, or unread.
+   */
+  trial: { n: number; ended: boolean; calls: number; refused: number } | undefined;
+  /** The version's number. */
+  n: number;
+  /** Whether a Card in force pays or buys (a money quantity, a payment or purchase action). Undefined: unread. */
+  money: boolean | undefined;
+  /** A switch under way, or the account halted. */
+  busy: boolean;
+}
+
+/** Why an install waits for the owner. */
+export const INSTALL_WAITS = ["not_granted", "change_unread", "widens", "card_draft", "no_clean_trial", "money", "money_unread", "busy"] as const;
+export type InstallWait = typeof INSTALL_WAITS[number];
+
+/** Whether Coach may install the version itself, or why it waits for the owner, in that order. */
+export function unattendedInstall(i: UnattendedInstall): { unattended: true } | { unattended: false; why: InstallWait } {
+  // Each field is compared to its one passing value, never read as truthy or falsy: a field missing, null or of another
+  // kind (a string "yes", NaN) waits for the owner, so the rule fails closed whatever reaches it.
+  const wait = (why: InstallWait) => ({ unattended: false as const, why });
+  const x = i as unknown as Record<string, unknown> | null | undefined;
+  if (!x || typeof x !== "object" || x.granted !== true) return wait("not_granted");
+  if (x.busy !== false) return wait("busy");
+  const change = x.change as Record<string, unknown> | null | undefined;
+  if (!change || typeof change !== "object") return wait("change_unread");
+  if (x.draft !== false) return wait("card_draft");
+  if (change.kind !== "words" || change.confirm !== "tap") return wait("widens");
+  const trial = x.trial as Record<string, unknown> | null | undefined;
+  if (!trial || typeof trial !== "object" || trial.n !== x.n || !Number.isInteger(x.n) || trial.ended !== true
+    || !Number.isInteger(trial.calls) || (trial.calls as number) < 1 || trial.refused !== 0) return wait("no_clean_trial");
+  if (x.money !== true && x.money !== false) return wait("money_unread");
+  if (x.money) return wait("money");
+  return { unattended: true };
+}
