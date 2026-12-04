@@ -59,9 +59,10 @@ jobs:
   # debug build of the app and of its UI tests.
   test:
     # On the PC runner (pc-ci, docs/android-app.md "The PC runner") when PC_CI is on, for a push to main or a pull request
-    # from a branch of this repository; GitHub's own runner otherwise, and always for a fork's pull request. pc-ci takes
+    # from a branch of this repository that a person opened; GitHub's own runner otherwise, and always for a fork's or
+    # Dependabot's pull request, whose new libraries nobody has read yet. pc-ci takes
     # only this job and the UI shards: its job-started hook refuses any other job, workflow, event or repository.
-    runs-on: ${{ vars.PC_CI == 'on' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == 'kiff/tafs') && fromJSON('["self-hosted","pc-ci"]') || 'ubuntu-latest' }}
+    runs-on: ${{ vars.PC_CI == 'on' && (github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == 'kiff/tafs' && github.event.pull_request.user.login != 'dependabot[bot]')) && fromJSON('["self-hosted","pc-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -195,8 +196,8 @@ jobs:
     # The emulator's tests wait for a pull request to be ready for review;
     # a draft gets the build and the unit tests only.
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    # As the test job: pc-ci when PC_CI is on, for a push to main or a same-repository pull request.
-    runs-on: ${{ vars.PC_CI == 'on' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == 'kiff/tafs') && fromJSON('["self-hosted","pc-ci"]') || 'ubuntu-latest' }}
+    # As the test job: pc-ci when PC_CI is on, for a push to main or a same-repository pull request a person opened.
+    runs-on: ${{ vars.PC_CI == 'on' && (github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == 'kiff/tafs' && github.event.pull_request.user.login != 'dependabot[bot]')) && fromJSON('["self-hosted","pc-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
