@@ -487,9 +487,10 @@ than the build's commits nothing.
     it's sold in, with their availability.
   - **What it has of its own:** its listing (`new_packs.json`, title ≤55 and description ≤200 characters) and its prices.
     A country's price is the template's price there today × (the new pack's price in `bands.json` ÷ the template's price
-    in the band's base country today). The base country gets the band price exactly. A country in no band keeps the
-    template's own local price there, with only its ending fixed (`fix_ending`: .99 goes to .95, and …99 goes to …90 in a
-    currency without cents), and is marked `no_band` and printed apart. It's rounded down as the price plan rounds, and
+    in the band's base country today). The base country gets the band price exactly. A country in no band takes the
+    template's own local price there × (the new pack's band A price ÷ the template's band A price, both in `bands.json`:
+    the ladder's own step), rounded down, with its ending fixed (`fix_ending`: .99 goes to .95, and …99 goes to …90 in a
+    currency without cents). It's marked `no_band` and printed apart. It's rounded down as the price plan rounds, and
     never ends in .99.
   - **packs-plan** reads the template and checks each new pack isn't on Play. It writes the table that would create them
     as the run's `packs-plan` artifact and prints its digest. Nothing is written to Play. The table is reviewed as

@@ -16,8 +16,9 @@ its tax and compliance settings, and the countries it's sold in with their avail
 listing (new_packs.json's own title and description) and the prices. A country's price is the template's price there today
 times (the new pack's band price / the template's price in the band's base country today), the plan's rule in
 play_prices.py, so each country keeps its place in its band; the base country gets the band price exactly. A country in no
-band keeps the template's own local price, with only its ending fixed (play_prices.fix_ending: .99 to .95, …99 to …90 in a
-currency without cents), and the plan lists those rows apart. Prices are rounded down as play_prices.py rounds them, and
+band takes the template's own local price there × (the new pack's band A price ÷ the template's band A price, both from
+bands.json: the ladder's own step), rounded down, with its ending fixed (play_prices.fix_ending: .99 to .95, …99 to …90 in
+a currency without cents); the plan lists those rows apart. Prices are rounded down as play_prices.py rounds them, and
 never end in .99.
 
 It creates only: a pack already on Play is refused before anything is written, and nothing here changes an existing
@@ -154,8 +155,10 @@ def plan(token: str, spec: dict, bands: dict) -> list:
             if currency is not None and today is not None:
                 band = in_band.get(region)
                 if band is None:
-                    # A country in no band: the template's own local price there, with only its ending fixed.
-                    target = pp.fix_ending(currency, today)
+                    # A country in no band: the template's own local price there, scaled by the pack's step from the
+                    # template in band A of bands.json (the ladder's own ratio), then only its ending fixed.
+                    step = pp.amount(own["prices"]["A"]) / pp.amount(tprices["prices"]["A"])
+                    target = pp.fix_ending(currency, pp.round_down(today * step, currency, today))
                     row["no_band"] = True
                 else:
                     base = bases[band]
@@ -290,7 +293,7 @@ def main() -> None:
             print(f"{t['product']}: {len(t['configs'])} countries, {len(priced)} priced; "
                   + ", ".join(f"{c['region']} {c['price']} {c['currency']}" for c in priced if c["region"] in ("US", "FR", "EE", "BZ", "KH")))
             apart = [c for c in priced if c.get("no_band")]
-            print(f"{t['product']}: {len(apart)} countries in no band, at the 1,500's local price with the ending fixed: "
+            print(f"{t['product']}: {len(apart)} countries in no band, the 1,500's local price × the band A step, ending fixed: "
                   + ", ".join(f"{c['region']} {c['price']} {c['currency']}" for c in apart))
         print(f"digest {digest(table)}")
         return

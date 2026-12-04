@@ -97,13 +97,28 @@ class Packs(unittest.TestCase):
         self.assertEqual(got["DE"], ("21.80", "EUR", "AVAILABLE"))
         # Japan, in A: ¥4,900 × 18.90 / 31.99 = 2,894.9…, whole yen, rounded down.
         self.assertEqual(got["JP"], ("2894", "JPY", "AVAILABLE"))
-        # The United Kingdom is in no band: the 1,500's own local price, £25.99, with only the ending fixed.
-        self.assertEqual(got["GB"], ("25.95", "GBP", "AVAILABLE"))
+        # The United Kingdom is in no band: the 1,500's own local price × the 1,000's band A step from the 1,500 in
+        # bands.json, £25.99 × 18.90 / 25.95 = 18.929…, to the cent, down, ending fixed.
+        self.assertEqual(got["GB"], ("18.92", "GBP", "AVAILABLE"))
         self.assertTrue(next(c for c in p["configs"] if c["region"] == "GB")["no_band"])
         self.assertNotIn("no_band", next(c for c in p["configs"] if c["region"] == "US"))
         # A country the template isn't sold in stays that way, with no price.
         self.assertEqual(got["RU"], (None, None, "NO_LONGER_AVAILABLE"))
         k.check_table(t)
+
+    def test_a_no_band_country_keeps_the_ladder_s_steps(self):
+        # A no-band price of 9.99 for the 1,500: the 1,000, 3,000 and 12,000 step from it as their band A prices do.
+        tmpl = self.store["bot.tafs.credits.1500"]["purchaseOptions"][0]["regionalPricingAndAvailabilityConfigs"]
+        tmpl.append({"regionCode": "NG", "availability": "AVAILABLE", "price": money("USD", 9, 990_000_000)})
+        spec = copy.deepcopy(SPEC)
+        bands = copy.deepcopy(BANDS)
+        for pid, a, eu in (("bot.tafs.credits.3000", "46.80", "51"), ("bot.tafs.credits.12000", "187.20", "204")):
+            spec["packs"].append({"product": pid, "listings": SPEC["packs"][0]["listings"]})
+            bands["products"][pid] = {"kind": "one_time", "prices": {"A-EU": eu, "A": a}}
+        t = k.plan("tok", spec, bands)
+        ng = {p["product"]: next(c["price"] for c in p["configs"] if c["region"] == "NG") for p in t}
+        # 9.99 × 18.90 / 25.95 = 7.276; × 46.80 / 25.95 = 18.016; × 187.20 / 25.95 = 72.066.
+        self.assertEqual(ng, {"bot.tafs.credits.1000": "7.27", "bot.tafs.credits.3000": "18.01", "bot.tafs.credits.12000": "72.06"})
 
     def test_no_price_ends_in_99(self):
         self.store["bot.tafs.credits.1500"]["purchaseOptions"][0]["regionalPricingAndAvailabilityConfigs"][3]["price"] = money("USD", 10, 0)
