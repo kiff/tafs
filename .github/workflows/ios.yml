@@ -875,7 +875,6 @@ jobs:
           shoot 8c-results-go-to -screenshots YES -tab tafs -screen results
           shoot 9-account -screenshots YES -tab account
           shoot 9b-alerts -screenshots YES -tab account -screen alerts
-          # Connect apps, the store's "works in the apps you already use" shot, over the sample.
           # Connect apps, the store's "works in the apps you already use" shot, over the sample's apps list.
           shoot 9c-connect-apps -screenshots YES -tab account -screen connect-apps
           # Coach's chat, the store's "say the job" shot, as the iPad and the Mac take it: the thread, no keyboard.
@@ -899,7 +898,11 @@ jobs:
           fi
           grep -q "Coach" <<<"$coach" || { echo "::error::9d-coach-chat: no Coach title read"; exit 1; }
           apps=$("$RUNNER_TEMP/ocr" "$RUNNER_TEMP/shots/9c-connect-apps.png")
-          grep -qx "Connect apps" <<<"$apps" || { echo "::error::9c-connect-apps: not titled Connect apps (read: $(head -3 <<<"$apps" | tr '\n' '/'))"; exit 1; }
+          # Account has a "Connect apps" row too, so the screen is told by its own lines: its Discover tab or the sample's
+          # apps (Gmail), and none of Account's own (Your account, Theme).
+          if ! grep -qx "Connect apps" <<<"$apps" || ! grep -q -e "^Discover$" -e "Gmail" <<<"$apps" || grep -q -x -e "Your account" -e "Theme" <<<"$apps"; then
+            echo "::error::9c-connect-apps: not the Connect apps screen (read: $(head -4 <<<"$apps" | tr '\n' '/'))"; exit 1
+          fi
           # Missions (draft): Your brief, filtered to Money, a mission's log and the labelled tafs list, over the sample's brief.
           shoot 10-brief -screenshots YES -tab needs-you -brief YES
           shoot 10b-brief-money -screenshots YES -tab needs-you -brief YES -briefLabel money
