@@ -568,6 +568,118 @@ enum Words {
         /// Urgent
         static var urgent: String { Words.line("brief.urgent") }
     }
+    enum Buying {
+        /// Add an address
+        static var addAddress: String { Words.line("buying.add_address") }
+        /// City
+        static var addressCity: String { Words.line("buying.address_city") }
+        /// Country
+        static var addressCountry: String { Words.line("buying.address_country") }
+        /// Address
+        static var addressLine1: String { Words.line("buying.address_line1") }
+        /// Address line 2 (optional)
+        static var addressLine2: String { Words.line("buying.address_line2") }
+        /// Name (optional)
+        static var addressName: String { Words.line("buying.address_name") }
+        /// Postal code
+        static var addressPostalCode: String { Words.line("buying.address_postal_code") }
+        /// Region (optional)
+        static var addressRegion: String { Words.line("buying.address_region") }
+        /// Email for orders
+        static var buyerEmail: String { Words.line("buying.buyer_email") }
+        /// Shops send the order, shipping and return emails here.
+        static var buyerEmailHelp: String { Words.line("buying.buyer_email_help") }
+        /// Name on orders
+        static var buyerName: String { Words.line("buying.buyer_name") }
+        /// Phone (optional)
+        static var buyerPhone: String { Words.line("buying.buyer_phone") }
+        /// Only for a shop or carrier that needs one.
+        static var buyerPhoneHelp: String { Words.line("buying.buyer_phone_help") }
+        /// Orders
+        static var buyerTitle: String { Words.line("buying.buyer_title") }
+        /// Up to 5. A taf delivers only to an address on its Card.
+        static var deliverHelp: String { Words.line("buying.deliver_help") }
+        /// Delivery addresses
+        static var deliverTitle: String { Words.line("buying.deliver_title") }
+        /// A connected accounting app
+        static var documentsAccounting: String { Words.line("buying.documents_accounting") }
+        /// Connected app
+        static var documentsConnection: String { Words.line("buying.documents_connection") }
+        /// A folder in a connected drive
+        static var documentsDrive: String { Words.line("buying.documents_drive") }
+        /// Files (kept 30 days)
+        static var documentsFiles: String { Words.line("buying.documents_files") }
+        /// Folder
+        static var documentsFolder: String { Words.line("buying.documents_folder") }
+        /// Each order's invoice, or else its order confirmation, is filed here.
+        static var documentsHelp: String { Words.line("buying.documents_help") }
+        /// Another taf
+        static var documentsTaf: String { Words.line("buying.documents_taf") }
+        /// Where documents go
+        static var documentsTitle: String { Words.line("buying.documents_title") }
+        /// Which taf
+        static var documentsWhichTaf: String { Words.line("buying.documents_which_taf") }
+        enum Error {
+            /// Enter one email address.
+            static var buyerEmail: String { Words.line("buying.error.buyer_email") }
+            /// Enter the name for orders, on one line.
+            static var buyerName: String { Words.line("buying.error.buyer_name") }
+            /// Enter the phone number with + and the country code: 8 to 15 digits.
+            static var buyerPhone: String { Words.line("buying.error.buyer_phone") }
+            /// Each address needs a street, a postal code, a city and a country. Add each address once, up to 5.
+            static var deliverTo: String { Words.line("buying.error.deliver_to") }
+            /// A company's invoices are kept for years by law, and Files keeps them 30 days. Choose a drive, an accounting app or a taf.
+            static var documentsFilesOnly: String { Words.line("buying.error.documents_files_only") }
+            /// That taf isn't live any more. Choose another place.
+            static var documentsTaf: String { Words.line("buying.error.documents_taf") }
+            /// Choose where documents go.
+            static var documentsTo: String { Words.line("buying.error.documents_to") }
+            /// Only people who manage billing can change this.
+            static var forbidden: String { Words.line("buying.error.forbidden") }
+            /// This field has a character that doesn't show. Type it again.
+            static var hidden: String { Words.line("buying.error.hidden") }
+            /// An invoice needs a name and an address.
+            static var invoice: String { Words.line("buying.error.invoice") }
+            /// A company's invoices need a name, an address and the VAT number.
+            static var invoiceNeeded: String { Words.line("buying.error.invoice_needed") }
+            /// That couldn't be saved. Check each field and try again.
+            static var notAProfile: String { Words.line("buying.error.not_a_profile") }
+            /// Someone changed this while you were editing. Here it is as it stands now: make your change again.
+            static var stale: String { Words.line("buying.error.stale") }
+            /// Enter the VAT number with its country's two letters first.
+            static var vatNumber: String { Words.line("buying.error.vat_number") }
+        }
+        /// What a taf's orders need besides the payment. Coach drafts each buying taf's Card from this, and you sign it. A taf can't change it.
+        static var intro: String { Words.line("buying.intro") }
+        /// Invoice address
+        static var invoiceAddress: String { Words.line("buying.invoice_address") }
+        /// Required for a company, so the shop's invoice lets it deduct VAT.
+        static var invoiceHelpCompany: String { Words.line("buying.invoice_help_company") }
+        /// Optional. Without it, the shop's own receipt is kept.
+        static var invoiceHelpPerson: String { Words.line("buying.invoice_help_person") }
+        /// Name on invoices
+        static var invoiceName: String { Words.line("buying.invoice_name") }
+        /// Same as the first delivery address
+        static var invoiceSameAddress: String { Words.line("buying.invoice_same_address") }
+        /// Invoices
+        static var invoiceTitle: String { Words.line("buying.invoice_title") }
+        /// VAT number
+        static var invoiceVat: String { Words.line("buying.invoice_vat") }
+        /// tafs never asks for a date of birth, an ID document or a shop's password. When a shop needs one, the taf hands the checkout to you.
+        static var neverAsked: String { Words.line("buying.never_asked") }
+        /// Remove this address
+        static var removeAddress: String { Words.line("buying.remove_address") }
+        /// Save
+        static var save: String { Words.line("buying.save") }
+        /// Saved. Each buying taf's Card is drafted again, for you to sign.
+        static var saved: String { Words.line("buying.saved") }
+        /// Buying
+        static var title: String { Words.line("buying.title") }
+        /// Buying can't be read just now. Try again in a moment.
+        static var unavailable: String { Words.line("buying.unavailable") }
+        /// Only people who manage billing can see or change this.
+        static var who: String { Words.line("buying.who") }
+    }
     enum Calendar {
         /// Agenda
         static var agenda: String { Words.line("calendar.agenda") }
