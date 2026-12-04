@@ -1,7 +1,18 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { AgentsError, type AIBound, type AttachmentRef, type DeliveredFile, type Notify, type AgentDefinition, type AgentVersion, type Fired, type Note, type Requester, type Run, type RunAt, type Schedule, type Session, type SessionEvent, type Switching, type Trial, type TrialSummary, type TrialWrite } from "../src/cloud/agents.js";
 import type { CoachStore } from "../src/cloud/coach.js";
 import type { Accounts, AgentsAPI, Archived, Claim, Claims, Keys, Names, Removal, Removals, Slots, Taf, Tafs } from "../src/cloud/handler.js";
+
+/** kiff/agents' rules for a run start's source and dedup_key, as the shared vector says them. */
+export const RUN_START = JSON.parse(readFileSync(new URL("../../vectors/agents-run-source.json", import.meta.url), "utf8")) as {
+  max_source: number; source_chars: string; max_dedup_key: number; sources: { valid: string[]; invalid: string[] };
+};
+
+/** Whether kiff/agents takes this as a run's source (its sourceName). */
+export function runSourceOK(source: string): boolean {
+  return source.length >= 1 && source.length <= RUN_START.max_source && [...source].every((c) => RUN_START.source_chars.includes(c));
+}
 
 /**
  * kiff/agents in memory, per tenant, as its server behaves where tafs cloud
@@ -81,6 +92,16 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   const failing = (method: string) => {
     const err = fail.get(method);
     if (err) { fail.delete(method); throw err; }
+  };
+  /** A run start's source and dedup_key as kiff/agents takes them (vectors/agents-run-source.json): anything else is 400. */
+  const startRules = (at: RunAt) => {
+    if (at.dedupKey !== undefined && (at.dedupKey === "" || Buffer.byteLength(at.dedupKey) > RUN_START.max_dedup_key)) {
+      throw new AgentsError(400, `dedup_key is 1 to ${RUN_START.max_dedup_key} bytes`);
+    }
+    // tafs cloud's client sends a source only with a dedup_key (agents.ts runAt), so a source alone never reaches kiff/agents.
+    if (at.dedupKey && at.source !== undefined && !runSourceOK(at.source)) {
+      throw new AgentsError(400, `the source is 1 to ${RUN_START.max_source} of a-z, 0-9, '.', '_' and '-'`);
+    }
   };
   /** As kiff/agents decides it: a session is its owner's; one with no owner is the taf's only when it's a job's or a trial's, never otherwise. */
   const ownedBy = (s: Session, owner: string) => s.owner === owner || (!s.owner && (s.kind === "run" || s.kind === "trial"));
@@ -445,6 +466,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     async startRun(tenant, agent, input, at = {}, ai, notify) {
       calls.push(`startRun ${agent} ${at.session ?? (at.live ? "live" : "new")}${at.skills?.length ? ` skills=${at.skills.join(",")}` : ""}${at.only ? ` only=${JSON.stringify(at.only)}` : ""}`);
       failing("startRun");
+      startRules(at);
       const waiting = credits.get(tenant);
       if (waiting) throw new AgentsError(409, `${waiting}: the account's tafs wait for credits`, undefined, waiting);
       if (!agents.has(k(tenant, agent))) throw gone();
@@ -465,7 +487,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       const run = newRun(tenant, agent, session, "owner", input, undefined, attached);
       if (follows) run.follows = follows;
       if (at.requester) run.requester = { ...at.requester };
-      if (at.source) run.source = at.source;
+      // As the client sends it (agents.ts runAt): a source only with a dedup key.
+      if (at.source && at.dedupKey) run.source = at.source;
       if (at.outcomes?.length) (run as { outcomes?: string[] }).outcomes = [...at.outcomes];
       if (at.aside) asides.set(run.id, { aside: at.aside, tools: [...(at.asideTools ?? [])] });
       if (at.dedupKey) requests.set(`${tenant}#${agent}#${at.dedupKey}`, run);
@@ -481,6 +504,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     async *streamRun(tenant, agent, input, at = {}, ai, notify) {
       calls.push(`streamRun ${agent} ${at.session ?? (at.live ? "live" : "new")}`);
       failing("streamRun");
+      startRules(at);
       if (!agents.has(k(tenant, agent))) throw gone();
       // Streamed and sent before with the same key: the first run's stream, never a second run; another input is 409.
       const first = at.dedupKey ? byKey.get(`${tenant}#${agent}#${at.dedupKey}`) : undefined;
