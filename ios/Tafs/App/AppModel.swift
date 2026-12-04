@@ -11691,12 +11691,14 @@ enum Screenshots {
 
     /// The packs on sale, as KIFF lists them and the App Store prices them in France (each one's base price in App Store
     /// Connect), for the purchase screens' screenshots, among them each pack's review screenshot. The App Store writes a
-    /// price the way the phone's language does ("21,49 €"), so the sample does too. `-pack 3000` shows one.
-    static let packs: [(id: String, name: String, product: String, price: String)] = [
-        ("1000", "1,000 credits", "bot.tafs.credits.1000", euros(21.49)),
-        ("3000", "3,000 credits", "bot.tafs.credits.3000", euros(50)),
-        ("12000", "12,000 credits", "bot.tafs.credits.12000", euros(200)),
-    ]
+    /// price the way the phone's language does ("21,49 €"), so the sample does too; and a pack's name is its count in the
+    /// language's own digits ("3 000"), which `usage.pack_named` follows with "a pack of credits" in that language.
+    /// `-pack 3000` shows one.
+    static var packs: [(id: String, name: String, product: String, price: String)] {
+        [(1000, 21.49 as Decimal), (3000, 50), (12000, 200)].map { credits, euros in
+            ("\(credits)", credits.formatted(.number.locale(Words.locale)), "bot.tafs.credits.\(credits)", Self.euros(euros))
+        }
+    }
     static func euros(_ amount: Decimal) -> String {
         amount.formatted(.currency(code: "EUR").locale(Words.locale))
     }
