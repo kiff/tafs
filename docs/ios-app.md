@@ -1773,6 +1773,14 @@ canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
   attaches the TestFlight build named by its number (`VALID` only), and sets What's New in each locale from
   `ios/store/whats-new/<version>/<locale>.txt` (App Store Connect's locale codes), then reads all three back. A locale the version
   has no localization for stops it before any What's New is set. Screenshots stay in App Store Connect.
+- **`screenshots`:** replaces the version's screenshots in each locale named in `locales` (required), from
+  `ios/store/screenshots/<version>/<locale>/<device>/NN.png` in file order: `iphone` (6.9", `APP_IPHONE_67`) and `ipad`
+  (13", `APP_IPAD_PRO_3GEN_129`) for `IOS`, `mac` (`APP_DESKTOP`) for `MAC_OS`. The version must be `PREPARE_FOR_SUBMISSION`.
+  Every file is checked first: a PNG of a size its display type takes (portrait or landscape), one to ten a set, and every
+  locale on the version. Anything wrong stops the run before any write. Then each set's old screenshots are deleted, and each
+  file is reserved, uploaded to the address App Store Connect gives (no API token goes there) and committed with its MD5. The
+  set is put in file order and read back: its count, and every screenshot `COMPLETE` (a `FAILED` one stops the run). It writes
+  nothing else.
 - **`release`:** a version Apple approved and manual release held (`PENDING_DEVELOPER_RELEASE`) goes live. Any other state stops
   with the state, and nothing is sent.
 - **`listing`:** writes the store listing for every locale folder under `ios/store/listing/<locale>/` (`name.txt` and
