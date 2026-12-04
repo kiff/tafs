@@ -1254,6 +1254,8 @@ test("a password field inside an open shadow root, shown as text after the page 
     root.innerHTML = '<label for="sp">Key</label><input id="sp" type="password" value="hunter66">';
   </script>`);
   await page.evaluate(() => document.getElementById("host").shadowRoot.getElementById("sp").setAttribute("type", "text"));
+  assert.equal(await page.evaluate(() => TafsPage.kindOf(document.getElementById("host").shadowRoot.getElementById("sp"))), "password",
+    "the field's own kind: a read never lists a shadow root's inputs, so only this shows the watch");
   const read = await page.evaluate(() => TafsPage.read());
   assert.ok(!JSON.stringify(read).includes("hunter66"), "a password toggled inside a shadow root is never read");
   await page.close();
@@ -1276,9 +1278,15 @@ test("a password inside a custom element upgraded after injection, then shown as
   // password, so only the watch the first read started on that root keeps it one.
   await page.evaluate(() => {
     const root = document.getElementById("box").shadowRoot;
-    root.insertAdjacentHTML("beforeend", '<label for="up">Key</label><input id="up" type="password" value="hunter77">');
+    const drawn = document.createElement("template");
+    drawn.innerHTML = '<label for="up">Key</label><input id="up" type="password" value="hunter77"><label for="zip">Key</label><input id="zip" type="text">';
+    root.append(drawn.content);
   });
   await page.evaluate(() => document.getElementById("box").shadowRoot.getElementById("up").setAttribute("type", "text"));
+  // The field's own kind, as a picture and a read take it: a read of the page never lists a shadow root's inputs, so its
+  // text alone can't show the watch. The twin field, never drawn as a password, is no password: the label says nothing.
+  const kinds = await page.evaluate(() => ["up", "zip"].map((id) => TafsPage.kindOf(document.getElementById("box").shadowRoot.getElementById(id))));
+  assert.deepEqual(kinds, ["password", "text"], "the field drawn and toggled inside an upgraded element stays a password; its twin isn't one");
   const after = await page.evaluate(() => TafsPage.read());
   assert.ok(!JSON.stringify(after).includes("hunter77"), "a password drawn and toggled inside an upgraded element is never read");
   await page.close();

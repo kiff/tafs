@@ -237,14 +237,32 @@
   }
 
   /** Whether a field is a password field, by the shared rule (vectors/page-look.json): `a` is its attributes (type,
-   *  autocomplete, name, id, aria-label, placeholder, data-elements), its label text (`label`) and whether it was ever drawn
+   *  autocomplete, name, id, aria-label, placeholder, data-elements), its label elements (`labels`, as `el.labels` gives
+   *  them) or one label's text (`label`), each read within the bound (`LABELS`), and whether it was ever drawn
    *  as a password (`was_password`). The page read, a look and planque's hosted browser all read a field this way. */
+  /** How much label text a field is read by (the vector's `labels`): its first `most` labels in tree order, each its first
+   *  `chars` code points, so a page of nested labels costs a bounded read. */
+  const LABELS = Object.freeze({ most: 8, chars: 256 });
+
+  /** One label's text, cut to the bound: never more than `LABELS.chars` code points, read without splitting a whole long
+   *  string into characters. */
+  function labelCut(text) {
+    return Array.from(String(text || "").slice(0, 2 * LABELS.chars)).slice(0, LABELS.chars).join("");
+  }
+
+  /** The label text of a field's labels (`el.labels`, or any list of label elements): the first `LABELS.most`, each cut. */
+  function labelsText(labels) {
+    const out = [];
+    if (labels) for (let i = 0; i < labels.length && i < LABELS.most; i++) out.push(labelCut(labels[i].textContent));
+    return out.join(" ");
+  }
+
   function passwordField(a) {
     const type = String(a.type || "text").toLowerCase();
     if (type === "password" || PASSWORD_AUTOCOMPLETE.test(String(a.autocomplete || ""))) return true;
     if (NO_TYPING.has(type)) return false;
     if (a.was_password === true || a.was_password === "true") return true;
-    const pw = ["name", "id", "aria-label", "placeholder", "data-elements"].map((k) => String(a[k] || "")).join(" ") + " " + String(a.label || "");
+    const pw = ["name", "id", "aria-label", "placeholder", "data-elements"].map((k) => String(a[k] || "")).join(" ") + " " + (a.labels ? labelsText(a.labels) : labelCut(a.label));
     const words = wordsOf(pw);
     return PASSWORD_NAMES.test(pw) || PASSWORD_WORDS.some((w) => (" " + words + " ").includes(" " + w + " ")) ||
       PASSWORD_PHRASES.some((p) => phraseHeld(words, p));
@@ -256,5 +274,5 @@
     password_words: PASSWORD_WORDS, password_phrases: PASSWORD_PHRASES,
   });
 
-  root.TafsMask = { maskText, maskCodes, maskURL, secretSpans, luhn, MASK, passwordField, wordsOf, PASSWORD_LISTS };
+  root.TafsMask = { maskText, maskCodes, maskURL, secretSpans, luhn, MASK, passwordField, wordsOf, PASSWORD_LISTS, LABELS, labelsText };
 })(globalThis);
