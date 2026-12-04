@@ -3043,7 +3043,7 @@
     <string name="watch_asking_phone">שואל את הטלפון שלך…</string>
     <string name="watch_calendar_today">לוח השנה של היום</string>
     <string name="watch_check_phone">יש לבדוק את החיבור של הטלפון</string>
-    <string name="watch_check_phone_sub">«זקוק לך» פתוח שם. יש לאשר שם את הקריאה.</string>
+    <string name="watch_check_phone_sub">יש לאשר שם את הקריאה, ב«זקוק לך».</string>
     <string name="watch_check_phone_title">יש לבדוק את הטלפון</string>
     <string name="watch_clear_read">ניקוי הנקראים</string>
     <string name="watch_coach_needs_consent">לפני שמדברים עם Coach, יש לאפשר בטלפון שימוש ב-AI ב-tafs.</string>
@@ -3162,6 +3162,14 @@
         <item quantity="two">שניים עובדים</item>
         <item quantity="other">%1$s עובדים</item>
     </plurals>
+    <string name="watch_run_again">צפייה שוב</string>
+    <string name="watch_run_covered">שדות של סיסמה, כרטיס וקוד, ומסגרות של אתרים אחרים, מכוסים. שום דבר כאן לא נשמר.</string>
+    <string name="watch_run_ended">התצוגה הזו הסתיימה.</string>
+    <string name="watch_run_held">לא ניתן היה להציג את הדף הזה כשהשדות הפרטיים שלו מכוסים.</string>
+    <string name="watch_run_idle">שום דבר לא רץ כרגע. השלב הבא יופיע כאן כשיתחיל.</string>
+    <string name="watch_run_open">צפייה בריצה</string>
+    <string name="watch_run_payment">דף שמקבל תשלום אף פעם לא מוצג.</string>
+    <string name="watch_run_title">הריצה, תוך כדי</string>
     <string name="work_answer_within">מענה בתוך</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">יום אחד</item>

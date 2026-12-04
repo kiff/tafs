@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">तपाईंको फोनलाई सोधिँदैछ…</string>
     <string name="watch_calendar_today">आजको पात्रो</string>
     <string name="watch_check_phone">आफ्नो फोनको जडान जाँच्नुहोस्</string>
-    <string name="watch_check_phone_sub">तपाईंको प्रतीक्षामा त्यहाँ खुला छ। कल त्यहीँ स्वीकृत गर्नुहोस्।</string>
+    <string name="watch_check_phone_sub">कल त्यहीँ, «तपाईंको प्रतीक्षामा» मा स्वीकृत गर्नुहोस्।</string>
     <string name="watch_check_phone_title">आफ्नो फोन जाँच्नुहोस्</string>
     <string name="watch_clear_read">पढिसकेका हटाउनुहोस्</string>
     <string name="watch_coach_needs_consent">Coach सँग कुरा गर्नुअघि आफ्नो फोनमा tafs मा AI प्रयोगलाई अनुमति दिनुहोस्।</string>
@@ -3080,6 +3080,14 @@
         <item quantity="one">%1$s काम गर्दैछ</item>
         <item quantity="other">%1$s काम गर्दैछन्</item>
     </plurals>
+    <string name="watch_run_again">फेरि हेर्नुहोस्</string>
+    <string name="watch_run_covered">पासवर्ड, कार्ड र कोडका फिल्डहरू, र अन्य साइटका फ्रेमहरू ढाकिएका छन्। यहाँ केही पनि राखिँदैन।</string>
+    <string name="watch_run_ended">यो दृश्य सकियो।</string>
+    <string name="watch_run_held">निजी फिल्डहरू ढाकेर यो पृष्ठ देखाउन सकिएन।</string>
+    <string name="watch_run_idle">अहिले केही चलिरहेको छैन। अर्को चरण सुरु हुँदा यहाँ देखिन्छ।</string>
+    <string name="watch_run_open">चलाइ हेर्नुहोस्</string>
+    <string name="watch_run_payment">भुक्तानी लिने पृष्ठ कहिल्यै देखाइँदैन।</string>
+    <string name="watch_run_title">चलाइ, चलिरहँदा</string>
     <string name="work_answer_within">यति समयभित्र जवाफ दिनुहोस्</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s दिन</item>

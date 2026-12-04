@@ -1,0 +1,10 @@
+{
+  "watch_run.again": "Sledovat znovu",
+  "watch_run.covered": "Pole pro hesla, karty a kódy i rámce jiných webů jsou zakrytá. Nic se tu neuchovává.",
+  "watch_run.ended": "Toto zobrazení skončilo.",
+  "watch_run.held": "Tuto stránku se nepodařilo zobrazit se zakrytými soukromými poli.",
+  "watch_run.idle": "Teď nic neběží. Další krok se tu zobrazí, až začne.",
+  "watch_run.open": "Sledovat běh",
+  "watch_run.payment": "Stránka, která přijímá platbu, se nikdy nezobrazí.",
+  "watch_run.title": "Běh, jak probíhá"
+}

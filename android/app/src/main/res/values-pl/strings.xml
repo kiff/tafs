@@ -3119,7 +3119,7 @@
     <string name="watch_asking_phone">Pytam telefon…</string>
     <string name="watch_calendar_today">Dzisiejszy kalendarz</string>
     <string name="watch_check_phone">Sprawdź połączenie telefonu</string>
-    <string name="watch_check_phone_sub">Czeka na Ciebie jest tam otwarte. Zatwierdź wywołanie tam.</string>
+    <string name="watch_check_phone_sub">Zatwierdź wywołanie tam, w sekcji Czeka na Ciebie.</string>
     <string name="watch_check_phone_title">Sprawdź telefon</string>
     <string name="watch_clear_read">Usuń przeczytane</string>
     <string name="watch_coach_needs_consent">Zanim porozmawiasz z Coachem, zezwól na użycie AI w tafs na telefonie.</string>
@@ -3244,6 +3244,14 @@
         <item quantity="many">%1$s pracuje</item>
         <item quantity="other">%1$s pracuje</item>
     </plurals>
+    <string name="watch_run_again">Obserwuj ponownie</string>
+    <string name="watch_run_covered">Pola haseł, kart i kodów oraz ramki innych witryn są zakryte. Nic tutaj nie jest zachowywane.</string>
+    <string name="watch_run_ended">Ten widok się zakończył.</string>
+    <string name="watch_run_held">Nie udało się pokazać tej strony z zakrytymi polami prywatnymi.</string>
+    <string name="watch_run_idle">Teraz nic nie działa. Następny krok pojawi się tutaj, gdy się zacznie.</string>
+    <string name="watch_run_open">Obserwuj uruchomienie</string>
+    <string name="watch_run_payment">Strona, która przyjmuje płatność, nigdy nie jest pokazywana.</string>
+    <string name="watch_run_title">Uruchomienie na bieżąco</string>
     <string name="work_answer_within">Odpowiedź w ciągu</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s dzień</item>

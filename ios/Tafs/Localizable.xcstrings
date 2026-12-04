@@ -26653,7 +26653,7 @@
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "یہ آپ کا انتظار میں رکھا ہے۔"
+            "value": "یہ «آپ کی ضرورت» میں رکھا ہے۔"
           }
         },
         "vi": {
@@ -746084,259 +746084,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "«بانتظارك» مفتوحة هناك. وافق على الاستدعاء هناك."
+            "value": "وافق على الاستدعاء هناك، في «بانتظارك»."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Sizi gözləyir» orada açıqdır. Çağırışı orada təsdiq edin."
+            "value": "Çağırışı orada, «Sizi gözləyir» bölməsində təsdiq edin."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "„Чака ви“ е отворено там. Одобрете заявката там."
+            "value": "Одобрете заявката там, в „Чака ви“."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "«আপনার অপেক্ষায়» সেখানে খোলা আছে। কলটি সেখানে অনুমোদন করুন।"
+            "value": "কলটি সেখানে, «আপনার অপেক্ষায়» বিভাগে অনুমোদন করুন।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Et necessita» hi és obert. Aprova la crida allà."
+            "value": "Aprova la crida allà, a «Et necessita»."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čeká na vás je tam otevřené. Schvalte volání tam."
+            "value": "Schvalte volání tam, v Čeká na vás."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Braucht dich ist dort offen. Genehmige den Aufruf dort."
+            "value": "Genehmige den Aufruf dort, unter „Braucht dich“."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Needs you is open there. Approve the call there."
+            "value": "Approve the call there, in Needs you."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Te necesita está abierto allí. Aprueba la llamada allí."
+            "value": "Aprueba la llamada allí, en Te necesita."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seal on avatud Vajab sind. Kinnita päring seal."
+            "value": "Kinnita päring seal, vaates Vajab sind."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous attend y est ouvert. Approuvez l'appel là-bas."
+            "value": "Approuvez l'appel là-bas, dans Vous attend."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "«זקוק לך» פתוח שם. יש לאשר שם את הקריאה."
+            "value": "יש לאשר שם את הקריאה, ב«זקוק לך»."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आपका इंतज़ार वहाँ खुला है। कॉल को वहाँ मंज़ूर करें।"
+            "value": "कॉल को वहाँ, «आपका इंतज़ार» में मंज़ूर करें।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čeka vas je tamo otvoreno. Odobrite poziv tamo."
+            "value": "Odobrite poziv tamo, u Čeka vas."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Rád vár ott meg van nyitva. Ott hagyd jóvá a hívást."
+            "value": "Ott hagyd jóvá a hívást, a Rád vár részben."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Սպասում է ձեզ»-ը այնտեղ բաց է։ Հաստատեք զանգը այնտեղ։"
+            "value": "Հաստատեք զանգը այնտեղ՝ «Սպասում է ձեզ» բաժնում։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Menunggu Anda terbuka di sana. Setujui panggilan di sana."
+            "value": "Setujui panggilan di sana, di Menunggu Anda."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ti aspetta è aperto lì. Approva la chiamata lì."
+            "value": "Approva la chiamata lì, in Ti aspetta."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スマートフォンで要確認が開いています。そこで呼び出しを承認してください。"
+            "value": "スマートフォンの要確認で呼び出しを承認してください。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "„გელოდებათ“ იქ ღიაა. დაამტკიცეთ ზარი იქ."
+            "value": "დაამტკიცეთ ზარი იქ, განყოფილებაში „გელოდებათ“."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "«ត្រូវការអ្នក» បើកនៅទីនោះ។ អនុម័តការហៅនៅទីនោះ។"
+            "value": "អនុម័តការហៅនៅទីនោះ ក្នុង «ត្រូវការអ្នក»។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "휴대폰에서 확인 필요가 열려 있습니다. 거기에서 호출을 승인하세요."
+            "value": "휴대폰의 확인 필요에서 호출을 승인하세요."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "«ຕ້ອງການທ່ານ» ເປີດຢູ່ບ່ອນນັ້ນ. ອະນຸມັດການໂທຢູ່ບ່ອນນັ້ນ."
+            "value": "ອະນຸມັດການໂທຢູ່ບ່ອນນັ້ນ, ໃນ «ຕ້ອງການທ່ານ»."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ten atidaryta „Laukia jūsų“. Patvirtinkite užklausą ten."
+            "value": "Patvirtinkite užklausą ten, skiltyje „Laukia jūsų“."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tur ir atvērts “Gaida tevi”. Apstiprini izsaukumu tur."
+            "value": "Apstiprini izsaukumu tur, sadaļā “Gaida tevi”."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Те чека е отворено таму. Одобри го барањето таму."
+            "value": "Одобри го барањето таму, во Те чека."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Таныг хүлээж байна хэсэг тэнд нээлттэй байна. Дуудлагыг тэнд зөвшөөрнө үү."
+            "value": "Дуудлагыг тэнд, Таныг хүлээж байна хэсэгт зөвшөөрнө үү."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "तपाईंको प्रतीक्षामा त्यहाँ खुला छ। कल त्यहीँ स्वीकृत गर्नुहोस्।"
+            "value": "कल त्यहीँ, «तपाईंको प्रतीक्षामा» मा स्वीकृत गर्नुहोस्।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wacht op jou staat daar open. Keur de aanroep daar goed."
+            "value": "Keur de aanroep daar goed, in Wacht op jou."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Czeka na Ciebie jest tam otwarte. Zatwierdź wywołanie tam."
+            "value": "Zatwierdź wywołanie tam, w sekcji Czeka na Ciebie."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Precisa de si está aberto lá. Aprove a chamada lá."
+            "value": "Aprove a chamada lá, em Precisa de si."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Precisa de você está aberto lá. Aprove a chamada lá."
+            "value": "Aprove a chamada lá, em Precisa de você."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vă așteaptă este deschis acolo. Aprobați apelul acolo."
+            "value": "Aprobați apelul acolo, în Vă așteaptă."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čaká na vás je tam otvorené. Schváľte volanie tam."
+            "value": "Schváľte volanie tam, v Čaká na vás."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tam je odprto Čaka na vas. Tam odobrite klic."
+            "value": "Tam odobrite klic, v Čaka na vas."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ju pret është i hapur atje. Miratoni thirrjen atje."
+            "value": "Miratoni thirrjen atje, te Ju pret."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čeka vas je tamo otvoreno. Odobrite poziv tamo."
+            "value": "Odobrite poziv tamo, u odeljku Čeka vas."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "รอคุณอยู่เปิดอยู่ที่นั่น อนุมัติการเรียกที่นั่น"
+            "value": "อนุมัติการเรียกที่นั่น ในรอคุณอยู่"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Size garaşýar şol ýerde açyk. Çagyryşy şol ýerde tassyklaň."
+            "value": "Çagyryşy şol ýerde, Size garaşýar bölüminde tassyklaň."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sizi bekliyor orada açık. Çağrıyı orada onaylayın."
+            "value": "Çağrıyı orada, Sizi bekliyor'da onaylayın."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "آپ کی ضرورت وہاں کھلی ہے۔ کال وہیں منظور کریں۔"
+            "value": "کال وہیں، «آپ کی ضرورت» میں منظور کریں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang chờ bạn đang mở ở đó. Hãy phê duyệt lượt gọi ở đó."
+            "value": "Hãy phê duyệt lượt gọi ở đó, trong Đang chờ bạn."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "「等您處理」已在那裡開啟。請在那裡核准呼叫。"
+            "value": "請在那裡的「等您處理」中核准呼叫。"
           }
         }
       }
@@ -773045,6 +773045,2110 @@
           "stringUnit": {
             "state": "translated",
             "value": "Strādā: %1$@"
+          }
+        }
+      }
+    },
+    "watch_run.again": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المشاهدة مرة أخرى"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yenidən baxın"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гледане отново"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আবার দেখুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torna a mirar"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sledovat znovu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut ansehen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver de nuevo"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaata uuesti"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivre à nouveau"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "צפייה שוב"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फिर से देखें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gledajte ponovno"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Újra megtekintés"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Դիտել կրկին"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tonton lagi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda di nuovo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度見る"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ხელახლა ყურება"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មើលម្តងទៀត"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 보기"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເບິ່ງອີກຄັ້ງ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stebėti dar kartą"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skatīties vēlreiz"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гледај повторно"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дахин харах"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फेरि हेर्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opnieuw bekijken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obserwuj ponownie"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver novamente"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver de novo"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urmăriți din nou"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sledovať znova"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spremljaj znova"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shikoni përsëri"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gledajte ponovo"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ดูอีกครั้ง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Täzeden serediň"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden izle"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دوبارہ دیکھیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem lại"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再次觀看"
+          }
+        }
+      }
+    },
+    "watch_run.covered": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حقول كلمات المرور والبطاقات والرموز، وإطارات المواقع الأخرى، مغطاة. لا يُحفظ شيء هنا."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parol, kart və kod sahələri, həmçinin digər saytların çərçivələri örtülüdür. Burada heç nə saxlanılmır."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Полетата за пароли, карти и кодове, както и рамките на други сайтове, са покрити. Тук нищо не се пази."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পাসওয়ার্ড, কার্ড ও কোডের ঘর এবং অন্য সাইটের ফ্রেম ঢাকা থাকে। এখানে কিছুই রাখা হয় না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Els camps de contrasenya, targeta i codi, i els marcs d'altres llocs, estan tapats. Aquí no es guarda res."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pole pro hesla, karty a kódy i rámce jiných webů jsou zakrytá. Nic se tu neuchovává."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Felder für Passwörter, Karten und Codes sowie Frames anderer Websites sind abgedeckt. Hier wird nichts behalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password, card and code fields, and other sites' frames, are covered. Nothing here is kept."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los campos de contraseña, tarjeta y código, y los marcos de otros sitios, están tapados. Aquí no se guarda nada."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parooli-, kaardi- ja koodiväljad ning teiste saitide raamid on kaetud. Siin ei hoita midagi alles."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les champs de mot de passe, de carte et de code, ainsi que les cadres d'autres sites, sont masqués. Rien ici n'est conservé."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שדות של סיסמה, כרטיס וקוד, ומסגרות של אתרים אחרים, מכוסים. שום דבר כאן לא נשמר."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पासवर्ड, कार्ड और कोड के फ़ील्ड, और दूसरी साइटों के फ़्रेम ढके रहते हैं। यहाँ कुछ भी रखा नहीं जाता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polja za lozinke, kartice i kodove te okviri drugih web-mjesta prekriveni su. Ovdje se ništa ne čuva."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A jelszó-, kártya- és kódmezők, valamint más webhelyek keretei le vannak takarva. Itt semmi sem marad meg."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Գաղտնաբառի, քարտի և կոդի դաշտերը, ինչպես նաև այլ կայքերի շրջանակները, ծածկված են։ Այստեղ ոչինչ չի պահվում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kolom kata sandi, kartu, dan kode, serta bingkai situs lain, ditutup. Tidak ada yang disimpan di sini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I campi di password, carta e codice, e i riquadri di altri siti, sono coperti. Qui non si conserva nulla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスワード、カード、コードの欄と、ほかのサイトのフレームは隠されます。ここに表示されるものは保存されません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "პაროლის, ბარათისა და კოდის ველები და სხვა საიტების ჩარჩოები დაფარულია. აქ არაფერი ინახება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "វាលពាក្យសម្ងាត់ កាត និងកូដ ព្រមទាំងស៊ុមរបស់គេហទំព័រផ្សេង ត្រូវបានបិទបាំង។ គ្មានអ្វីនៅទីនេះត្រូវបានរក្សាទុកទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비밀번호, 카드, 코드 입력란과 다른 사이트의 프레임은 가려집니다. 여기 있는 것은 저장되지 않습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຊ່ອງລະຫັດຜ່ານ, ບັດ ແລະ ລະຫັດ ພ້ອມທັງເຟຣມຂອງເວັບໄຊອື່ນ ຖືກປິດໄວ້. ບໍ່ມີຫຍັງຢູ່ນີ້ຖືກເກັບໄວ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slaptažodžių, kortelių ir kodų laukai bei kitų svetainių rėmeliai uždengti. Čia niekas nesaugoma."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paroļu, karšu un kodu lauki, kā arī citu vietņu rāmji ir aizsegti. Šeit nekas netiek glabāts."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Полињата за лозинки, картички и кодови, како и рамките на други сајтови, се покриени. Тука ништо не се чува."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нууц үг, карт, кодын талбарууд болон бусад сайтын хүрээнүүд далдлагдсан. Энд юу ч хадгалагдахгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पासवर्ड, कार्ड र कोडका फिल्डहरू, र अन्य साइटका फ्रेमहरू ढाकिएका छन्। यहाँ केही पनि राखिँदैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velden voor wachtwoorden, kaarten en codes, en frames van andere sites, zijn afgedekt. Hier wordt niets bewaard."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pola haseł, kart i kodów oraz ramki innych witryn są zakryte. Nic tutaj nie jest zachowywane."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os campos de palavra-passe, cartão e código, e as molduras de outros sites, estão tapados. Nada aqui é guardado."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os campos de senha, cartão e código, e os quadros de outros sites, ficam cobertos. Nada aqui é guardado."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Câmpurile de parolă, card și cod, precum și cadrele altor site-uri, sunt acoperite. Nimic de aici nu se păstrează."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polia pre heslá, karty a kódy aj rámce iných webov sú zakryté. Nič sa tu neuchováva."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polja za gesla, kartice in kode ter okvirji drugih spletnih mest so prekriti. Tu se nič ne hrani."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fushat e fjalëkalimit, kartës dhe kodit, si dhe kornizat e faqeve të tjera, janë të mbuluara. Asgjë këtu nuk ruhet."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polja za lozinke, kartice i kodove, kao i okviri drugih sajtova, prekriveni su. Ovde se ništa ne čuva."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ช่องรหัสผ่าน บัตร และรหัส รวมถึงเฟรมของเว็บไซต์อื่น ถูกปิดไว้ ไม่มีสิ่งใดที่นี่ถูกเก็บไว้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parol, kart we kod meýdanlary, şeýle hem beýleki saýtlaryň çarçuwalary ýapylan. Bu ýerde hiç zat saklanmaýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parola, kart ve kod alanları ile diğer sitelerin çerçeveleri örtülüdür. Burada hiçbir şey saklanmaz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پاس ورڈ، کارڈ اور کوڈ کے خانے، اور دوسری سائٹس کے فریم ڈھکے ہوتے ہیں۔ یہاں کچھ بھی رکھا نہیں جاتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các ô mật khẩu, thẻ và mã, cùng khung của các trang khác, được che. Không có gì ở đây được lưu lại."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密碼、卡號與驗證碼欄位，以及其他網站的框架，都會被遮蓋。這裡的內容不會被保存。"
+          }
+        }
+      }
+    },
+    "watch_run.ended": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهى هذا العرض."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu baxış başa çatdı."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Този изглед приключи."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই দৃশ্য শেষ হয়েছে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquesta vista ha acabat."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto zobrazení skončilo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Ansicht ist beendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This view has ended."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta vista ha terminado."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See vaade on lõppenud."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet affichage est terminé."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "התצוגה הזו הסתיימה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह व्यू खत्म हो गया है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj je prikaz završio."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a nézet véget ért."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս դիտումն ավարտվեց։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampilan ini telah berakhir."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa visualizzazione è terminata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この表示は終了しました。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს ხედი დასრულდა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការមើលនេះបានបញ្ចប់ហើយ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 보기는 종료되었습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການເບິ່ງນີ້ສິ້ນສຸດແລ້ວ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis rodinys baigėsi."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis skats ir beidzies."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Овој приказ заврши."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ харагдац дууссан."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो दृश्य सकियो।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze weergave is beëindigd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten widok się zakończył."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta visualização terminou."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta visualização terminou."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această vizualizare s-a încheiat."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto zobrazenie sa skončilo."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta prikaz se je končal."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjo pamje ka përfunduar."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj prikaz je završen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การดูนี้สิ้นสุดแล้ว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu görnüş tamamlandy."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu görünüm sona erdi."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ منظر ختم ہو گیا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chế độ xem này đã kết thúc."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此檢視已結束。"
+          }
+        }
+      }
+    },
+    "watch_run.held": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر عرض هذه الصفحة مع تغطية حقولها الخاصة."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu səhifəni şəxsi sahələri örtülü halda göstərmək mümkün olmadı."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тази страница не можа да се покаже с покрити лични полета."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ব্যক্তিগত ঘরগুলো ঢেকে এই পৃষ্ঠা দেখানো যায়নি।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No s'ha pogut mostrar aquesta pàgina amb els camps privats tapats."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuto stránku se nepodařilo zobrazit se zakrytými soukromými poli."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Seite konnte nicht mit abgedeckten privaten Feldern gezeigt werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This page couldn't be shown with its private fields covered."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta página no se pudo mostrar con sus campos privados tapados."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seda lehte ei saanud näidata nii, et privaatväljad oleksid kaetud."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette page n'a pas pu être affichée avec ses champs privés masqués."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה להציג את הדף הזה כשהשדות הפרטיים שלו מכוסים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह पेज उसके निजी फ़ील्ड ढककर नहीं दिखाया जा सका।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ova se stranica nije mogla prikazati s prekrivenim privatnim poljima."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ezt az oldalt nem sikerült a privát mezők letakarásával megjeleníteni."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս էջը չհաջողվեց ցուցադրել՝ մասնավոր դաշտերը ծածկած։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halaman ini tidak dapat ditampilkan dengan kolom pribadinya tertutup."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile mostrare questa pagina con i suoi campi privati coperti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このページは、個人情報の欄を隠した状態で表示できませんでした。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს გვერდი პირადი ველების დაფარვით ვერ გამოჩნდა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មិនអាចបង្ហាញទំព័រនេះដោយបិទបាំងវាលឯកជនរបស់វាបានទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개인 입력란을 가린 채로 이 페이지를 표시할 수 없었습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບໍ່ສາມາດສະແດງໜ້ານີ້ໂດຍປິດຊ່ອງສ່ວນຕົວໄວ້ໄດ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šio puslapio nepavyko parodyti uždengus privačius laukus."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šo lapu neizdevās parādīt ar aizsegtiem privātajiem laukiem."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оваа страница не можеше да се прикаже со покриени приватни полиња."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хувийн талбаруудыг далдалсан байдлаар энэ хуудсыг харуулж чадсангүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "निजी फिल्डहरू ढाकेर यो पृष्ठ देखाउन सकिएन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze pagina kon niet worden getoond met de privévelden afgedekt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się pokazać tej strony z zakrytymi polami prywatnymi."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível mostrar esta página com os campos privados tapados."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível mostrar esta página com os campos privados cobertos."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această pagină nu a putut fi afișată cu câmpurile private acoperite."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Túto stránku sa nepodarilo zobraziť so zakrytými súkromnými poľami."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te strani ni bilo mogoče prikazati s prekritimi zasebnimi polji."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjo faqe nuk mund të shfaqej me fushat private të mbuluara."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ova stranica nije mogla da se prikaže sa prekrivenim privatnim poljima."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่สามารถแสดงหน้านี้โดยปิดช่องข้อมูลส่วนตัวไว้ได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu sahypany şahsy meýdanlary ýapylan görnüşde görkezip bolmady."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu sayfa özel alanları örtülü olarak gösterilemedi."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ صفحہ اس کے نجی خانے ڈھک کر نہیں دکھایا جا سکا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể hiển thị trang này với các ô riêng tư được che."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法在遮蓋私人欄位的情況下顯示此網頁。"
+          }
+        }
+      }
+    },
+    "watch_run.idle": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا شيء يعمل الآن. تظهر الخطوة التالية هنا عندما تبدأ."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hazırda heç nə işləmir. Növbəti addım başlayanda burada görünəcək."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В момента нищо не се изпълнява. Следващата стъпка ще се покаже тук, когато започне."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এখন কিছু চলছে না। পরের ধাপ শুরু হলে এখানে দেখা যাবে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ara no s'està executant res. El pas següent apareixerà aquí quan comenci."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teď nic neběží. Další krok se tu zobrazí, až začne."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerade läuft nichts. Der nächste Schritt erscheint hier, sobald er beginnt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing is running right now. The next step shows here when it starts."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora no se está ejecutando nada. El siguiente paso aparecerá aquí cuando empiece."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Praegu ei käi midagi. Järgmine samm ilmub siia, kui see algab."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien ne s'exécute pour le moment. L'étape suivante s'affichera ici dès qu'elle commencera."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שום דבר לא רץ כרגע. השלב הבא יופיע כאן כשיתחיל."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अभी कुछ नहीं चल रहा। अगला कदम शुरू होने पर यहाँ दिखेगा।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trenutačno se ništa ne izvodi. Sljedeći korak prikazat će se ovdje kad počne."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most nem fut semmi. A következő lépés itt jelenik meg, amikor elindul."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս պահին ոչինչ չի աշխատում։ Հաջորդ քայլը կերևա այստեղ, երբ սկսվի։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada yang berjalan saat ini. Langkah berikutnya muncul di sini saat dimulai."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al momento non c'è nulla in esecuzione. Il passaggio successivo compare qui quando inizia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今は何も実行されていません。次のステップが始まると、ここに表示されます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ახლა არაფერი მუშაობს. შემდეგი ნაბიჯი აქ გამოჩნდება, როცა დაიწყება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ឥឡូវនេះគ្មានអ្វីកំពុងដំណើរការទេ។ ជំហានបន្ទាប់នឹងបង្ហាញនៅទីនេះ ពេលវាចាប់ផ្តើម។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금은 실행 중인 것이 없습니다. 다음 단계가 시작되면 여기에 표시됩니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຕອນນີ້ບໍ່ມີຫຍັງເຮັດວຽກຢູ່. ຂັ້ນຕອນຕໍ່ໄປຈະສະແດງຢູ່ນີ້ເມື່ອມັນເລີ່ມ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šiuo metu niekas nevyksta. Kitas žingsnis bus rodomas čia, kai prasidės."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pašlaik nekas nedarbojas. Nākamais solis parādīsies šeit, kad tas sāksies."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Во моментов ништо не се извршува. Следниот чекор ќе се појави тука кога ќе започне."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одоогоор юу ч ажиллахгүй байна. Дараагийн алхам эхлэхэд энд харагдана."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अहिले केही चलिरहेको छैन। अर्को चरण सुरु हुँदा यहाँ देखिन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er loopt nu niets. De volgende stap verschijnt hier zodra hij begint."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teraz nic nie działa. Następny krok pojawi się tutaj, gdy się zacznie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada está em execução agora. O próximo passo aparece aqui quando começar."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada está em execução agora. O próximo passo aparece aqui quando começar."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu rulează nimic acum. Pasul următor apare aici când începe."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teraz nič nebeží. Ďalší krok sa tu zobrazí, keď začne."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trenutno nič ne teče. Naslednji korak se prikaže tukaj, ko se začne."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asgjë nuk po ekzekutohet tani. Hapi tjetër shfaqet këtu kur të fillojë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trenutno se ništa ne izvršava. Sledeći korak će se prikazati ovde kada počne."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตอนนี้ไม่มีอะไรทำงานอยู่ ขั้นตอนถัดไปจะแสดงที่นี่เมื่อเริ่ม"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Häzir hiç zat işlemeýär. Indiki ädim başlanda şu ýerde görüner."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şu anda hiçbir şey çalışmıyor. Sonraki adım başladığında burada görünür."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابھی کچھ نہیں چل رہا۔ اگلا قدم شروع ہونے پر یہاں دکھائی دے گا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện không có gì đang chạy. Bước tiếp theo sẽ hiện ở đây khi bắt đầu."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前沒有任何執行。下一個步驟開始時會顯示在這裡。"
+          }
+        }
+      }
+    },
+    "watch_run.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشاهدة التشغيل"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İşə baxın"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гледане на изпълнението"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "রান দেখুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mira l'execució"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sledovat běh"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lauf ansehen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch the run"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver la ejecución"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaata käivitust"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivre l'exécution"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "צפייה בריצה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रन देखें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gledajte izvođenje"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Futás megtekintése"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Դիտել գործարկումը"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tonton eksekusi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda l'esecuzione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行を見る"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გაშვების ყურება"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មើលការដំណើរការ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실행 보기"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເບິ່ງການເຮັດວຽກ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stebėti paleidimą"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skatīties palaišanu"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гледај го извршувањето"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ажиллалтыг харах"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चलाइ हेर्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De run bekijken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obserwuj uruchomienie"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver a execução"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver a execução"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urmăriți rularea"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sledovať beh"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spremljaj zagon"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shikoni ekzekutimin"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gledajte izvršavanje"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ดูการทำงาน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Işleýşe serediň"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çalıştırmayı izle"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رن دیکھیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem lượt chạy"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "觀看執行"
+          }
+        }
+      }
+    },
+    "watch_run.payment": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تُعرض أبدًا صفحة تتلقى دفعة."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödəniş qəbul edən səhifə heç vaxt göstərilmir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Страница, която приема плащане, никога не се показва."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পেমেন্ট নেয় এমন পৃষ্ঠা কখনও দেখানো হয় না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una pàgina que rep un pagament no es mostra mai."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stránka, která přijímá platbu, se nikdy nezobrazí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Seite, die eine Zahlung entgegennimmt, wird nie gezeigt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A page that takes a payment is never shown."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una página que recibe un pago nunca se muestra."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lehte, mis võtab vastu makse, ei näidata kunagi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une page qui prend un paiement n'est jamais affichée."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "דף שמקבל תשלום אף פעם לא מוצג."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "भुगतान लेने वाला पेज कभी नहीं दिखाया जाता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stranica koja prima plaćanje nikad se ne prikazuje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fizetést fogadó oldal soha nem jelenik meg."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Վճարում ընդունող էջը երբեք չի ցուցադրվում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halaman yang menerima pembayaran tidak pernah ditampilkan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una pagina che riceve un pagamento non viene mai mostrata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支払いを受け付けるページは表示されません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გადახდის მიმღები გვერდი არასოდეს ჩანს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ទំព័រដែលទទួលការទូទាត់មិនដែលត្រូវបានបង្ហាញទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "결제를 받는 페이지는 표시되지 않습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ໜ້າທີ່ຮັບການຊຳລະເງິນຈະບໍ່ຖືກສະແດງເລີຍ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puslapis, kuris priima mokėjimą, niekada nerodomas."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lapa, kas pieņem maksājumu, nekad netiek rādīta."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Страница што прима плаќање никогаш не се прикажува."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Төлбөр хүлээн авдаг хуудсыг хэзээ ч харуулахгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "भुक्तानी लिने पृष्ठ कहिल्यै देखाइँदैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een pagina die een betaling aanneemt, wordt nooit getoond."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strona, która przyjmuje płatność, nigdy nie jest pokazywana."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma página que recebe um pagamento nunca é mostrada."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma página que recebe um pagamento nunca é mostrada."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O pagină care primește o plată nu este afișată niciodată."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stránka, ktorá prijíma platbu, sa nikdy nezobrazí."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stran, ki sprejema plačilo, se nikoli ne prikaže."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Një faqe që merr një pagesë nuk shfaqet kurrë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stranica koja prima plaćanje nikada se ne prikazuje."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หน้าที่รับชำระเงินจะไม่ถูกแสดงเลย"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Töleg kabul edýän sahypa hiç haçan görkezilmeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödeme alan bir sayfa asla gösterilmez."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ادائیگی لینے والا صفحہ کبھی نہیں دکھایا جاتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trang nhận thanh toán không bao giờ được hiển thị."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收款網頁一律不會顯示。"
+          }
+        }
+      }
+    },
+    "watch_run.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التشغيل أثناء سيره"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İş, gedişatında"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изпълнението, докато тече"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "রানটি, চলার সময়"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'execució, en directe"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Běh, jak probíhá"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Lauf, während er läuft"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The run, as it goes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ejecución, en directo"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Käivitus, nagu see kulgeb"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'exécution, en direct"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הריצה, תוך כדי"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रन, चलते हुए"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izvođenje, dok traje"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A futás, ahogy halad"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Գործարկումը՝ ընթացքում"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eksekusi, saat berjalan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'esecuzione, in diretta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進行中の実行"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გაშვება, მიმდინარეობისას"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការដំណើរការ ពេលកំពុងដំណើរការ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "진행 중인 실행"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການເຮັດວຽກ ໃນຂະນະທີ່ດຳເນີນຢູ່"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paleidimas, kol vyksta"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palaišana, kamēr tā notiek"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Извршувањето, додека трае"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ажиллалт, явцын дунд"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चलाइ, चलिरहँदा"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De run, terwijl hij loopt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uruchomienie na bieżąco"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A execução, em direto"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A execução, ao vivo"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rularea, pe măsură ce are loc"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beh, ako prebieha"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zagon, medtem ko teče"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekzekutimi, ndërsa zhvillohet"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izvršavanje, dok traje"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การทำงาน ขณะดำเนินอยู่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Işleýiş, dowam edýärkä"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çalıştırma, ilerlerken"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رن، چلتے ہوئے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lượt chạy, khi đang diễn ra"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "執行進行中"
           }
         }
       }

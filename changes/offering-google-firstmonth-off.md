@@ -1,0 +1,1 @@
+- **The pinned Google Play offering no longer lists the First month pack.** KIFF doesn't sell it on Google Play, as its switch there is off, so `contracts/kiff-offering-google.json` and the shared buying vector follow KIFF's live answer.

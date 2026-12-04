@@ -2891,7 +2891,7 @@
     <string name="watch_asking_phone">ກຳລັງຖາມໂທລະສັບຂອງທ່ານ…</string>
     <string name="watch_calendar_today">ປະຕິທິນມື້ນີ້</string>
     <string name="watch_check_phone">ກວດການເຊື່ອມຕໍ່ຂອງໂທລະສັບທ່ານ</string>
-    <string name="watch_check_phone_sub">«ຕ້ອງການທ່ານ» ເປີດຢູ່ບ່ອນນັ້ນ. ອະນຸມັດການໂທຢູ່ບ່ອນນັ້ນ.</string>
+    <string name="watch_check_phone_sub">ອະນຸມັດການໂທຢູ່ບ່ອນນັ້ນ, ໃນ «ຕ້ອງການທ່ານ».</string>
     <string name="watch_check_phone_title">ກວດໂທລະສັບຂອງທ່ານ</string>
     <string name="watch_clear_read">ລ້າງທີ່ອ່ານແລ້ວ</string>
     <string name="watch_coach_needs_consent">ກ່ອນເວົ້າກັບ Coach ໃຫ້ອະນຸຍາດການໃຊ້ AI ໃນ tafs ໃນໂທລະສັບຂອງທ່ານ.</string>
@@ -2998,6 +2998,14 @@
     <plurals name="watch_working_count">
         <item quantity="other">%1$s ກຳລັງເຮັດວຽກ</item>
     </plurals>
+    <string name="watch_run_again">ເບິ່ງອີກຄັ້ງ</string>
+    <string name="watch_run_covered">ຊ່ອງລະຫັດຜ່ານ, ບັດ ແລະ ລະຫັດ ພ້ອມທັງເຟຣມຂອງເວັບໄຊອື່ນ ຖືກປິດໄວ້. ບໍ່ມີຫຍັງຢູ່ນີ້ຖືກເກັບໄວ້.</string>
+    <string name="watch_run_ended">ການເບິ່ງນີ້ສິ້ນສຸດແລ້ວ.</string>
+    <string name="watch_run_held">ບໍ່ສາມາດສະແດງໜ້ານີ້ໂດຍປິດຊ່ອງສ່ວນຕົວໄວ້ໄດ້.</string>
+    <string name="watch_run_idle">ຕອນນີ້ບໍ່ມີຫຍັງເຮັດວຽກຢູ່. ຂັ້ນຕອນຕໍ່ໄປຈະສະແດງຢູ່ນີ້ເມື່ອມັນເລີ່ມ.</string>
+    <string name="watch_run_open">ເບິ່ງການເຮັດວຽກ</string>
+    <string name="watch_run_payment">ໜ້າທີ່ຮັບການຊຳລະເງິນຈະບໍ່ຖືກສະແດງເລີຍ.</string>
+    <string name="watch_run_title">ການເຮັດວຽກ ໃນຂະນະທີ່ດຳເນີນຢູ່</string>
     <string name="work_answer_within">ຕອບພາຍໃນ</string>
     <plurals name="work_answer_within_days">
         <item quantity="other">%1$s ມື້</item>

@@ -3119,7 +3119,7 @@
     <string name="watch_asking_phone">Klausiama telefono…</string>
     <string name="watch_calendar_today">Šiandienos kalendorius</string>
     <string name="watch_check_phone">Patikrinkite telefono ryšį</string>
-    <string name="watch_check_phone_sub">Ten atidaryta „Laukia jūsų“. Patvirtinkite užklausą ten.</string>
+    <string name="watch_check_phone_sub">Patvirtinkite užklausą ten, skiltyje „Laukia jūsų“.</string>
     <string name="watch_check_phone_title">Patikrinkite telefoną</string>
     <string name="watch_clear_read">Išvalyti skaitytus</string>
     <string name="watch_coach_needs_consent">Prieš kalbėdami su Coach, telefone leiskite tafs naudoti AI.</string>
@@ -3244,6 +3244,14 @@
         <item quantity="many">Dirba: %1$s</item>
         <item quantity="other">Dirba: %1$s</item>
     </plurals>
+    <string name="watch_run_again">Stebėti dar kartą</string>
+    <string name="watch_run_covered">Slaptažodžių, kortelių ir kodų laukai bei kitų svetainių rėmeliai uždengti. Čia niekas nesaugoma.</string>
+    <string name="watch_run_ended">Šis rodinys baigėsi.</string>
+    <string name="watch_run_held">Šio puslapio nepavyko parodyti uždengus privačius laukus.</string>
+    <string name="watch_run_idle">Šiuo metu niekas nevyksta. Kitas žingsnis bus rodomas čia, kai prasidės.</string>
+    <string name="watch_run_open">Stebėti paleidimą</string>
+    <string name="watch_run_payment">Puslapis, kuris priima mokėjimą, niekada nerodomas.</string>
+    <string name="watch_run_title">Paleidimas, kol vyksta</string>
     <string name="work_answer_within">Atsakyti per</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s dieną</item>

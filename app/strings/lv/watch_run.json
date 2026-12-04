@@ -1,0 +1,10 @@
+{
+  "watch_run.again": "Skatīties vēlreiz",
+  "watch_run.covered": "Paroļu, karšu un kodu lauki, kā arī citu vietņu rāmji ir aizsegti. Šeit nekas netiek glabāts.",
+  "watch_run.ended": "Šis skats ir beidzies.",
+  "watch_run.held": "Šo lapu neizdevās parādīt ar aizsegtiem privātajiem laukiem.",
+  "watch_run.idle": "Pašlaik nekas nedarbojas. Nākamais solis parādīsies šeit, kad tas sāksies.",
+  "watch_run.open": "Skatīties palaišanu",
+  "watch_run.payment": "Lapa, kas pieņem maksājumu, nekad netiek rādīta.",
+  "watch_run.title": "Palaišana, kamēr tā notiek"
+}

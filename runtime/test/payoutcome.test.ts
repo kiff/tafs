@@ -79,6 +79,20 @@ describe("a pay's outcome: when it's read, and what's said", () => {
     for (const k of ["not_bought", "not_bought_changed"] as const) expect(payLine(k, "shop.example", "en")).not.toMatch(/take|took|refus/);
   });
 
+  it("keeps the steps of the shared list, contracts/pay-ended.json, and drops each value it lists as dropped", () => {
+    // KIFF's list, copied byte for byte: planque, KIFF, kiff/agents and tafs cloud each hold theirs equal to it.
+    const shared = JSON.parse(readFileSync(new URL("../../contracts/pay-ended.json", import.meta.url), "utf8")) as { steps: string[]; dropped: string[] };
+    expect([...PAY_ENDED].sort()).toEqual([...shared.steps].sort());
+    expect(new Set(shared.steps).size).toBe(shared.steps.length);
+    expect([...PAY_ENDED_CHANGED].every((s) => shared.steps.includes(s))).toBe(true);
+    for (const step of shared.steps) expect(payViewOf(view({ status: "refused_by_tool", ended: step }))?.ended).toBe(step);
+    for (const ended of shared.dropped) {
+      const v = payViewOf(view({ status: "refused_by_tool", ended }));
+      expect(v?.status, JSON.stringify(ended)).toBe("refused_by_tool");
+      expect(v, JSON.stringify(ended)).not.toHaveProperty("ended");
+    }
+  });
+
   it("takes a run's checkout pays by their invocation, and no other call", () => {
     const run = { done: [
       { tool: "browse_pay", invocation: "inv_1", input: { url: "https://www.shop.example/checkout" } },

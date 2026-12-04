@@ -62,7 +62,7 @@
     <string name="watch_asking_phone">Demande à votre téléphone…</string>
     <string name="watch_calendar_today">Agenda du jour</string>
     <string name="watch_check_phone">Vérifiez la connexion du téléphone</string>
-    <string name="watch_check_phone_sub">Vous attend y est ouvert. Approuvez l\'appel là-bas.</string>
+    <string name="watch_check_phone_sub">Approuvez l\'appel là-bas, dans Vous attend.</string>
     <string name="watch_check_phone_title">Regardez votre téléphone</string>
     <string name="watch_clear_read">Effacer les lus</string>
     <string name="watch_coach_needs_consent">Avant de parler à Coach, autorisez l\'utilisation de l\'IA dans tafs sur votre téléphone.</string>

@@ -457,7 +457,12 @@ than the build's commits nothing.
     is its price on Play today × (the band's new price ÷ the band's base country's price on Play today); the base country is
     the band's first country Play prices in the band's currency (France for A-EU, the United States for A). It's rounded
     down, to whole units for a currency without cents or a whole price of 100 or more, else to the cent, and a price that
-    would end in .99 goes one cent lower. A product Play doesn't have yet is listed and skipped. Nothing is written to Play.
+    would end in 98 or 99 ends in 95 instead. A country in no band keeps its own price on Play, with only its ending fixed
+    (`fix_ending`: a 98 or 99 ending becomes 95). Those rows are in the table too,
+    printed apart as "no band". A product Play doesn't have yet is listed and skipped. For each one-time product
+    Play has, it also prints the product's shape (its regions version, its listings' language codes and its field names,
+    never a listing's text) and each purchase option's state (`DRAFT`, `ACTIVE`, `INACTIVE`), the number of countries it's
+    priced in and its other fields. Nothing is written to Play.
   - **dry-run** reads each product in `android/play/prices.json` (the reviewed table) and prints each cell's price today
     and the table's.
   - **apply** writes the table's cells, then reads each product back. A cell that doesn't read back exactly as the table
@@ -465,14 +470,44 @@ than the build's commits nothing.
     `play-prices`, which its reviewer approves only with a written go-ahead for that run; plan and dry-run read in
     `android-release`, as the Play status read does. `play-prices` needs the same Play variables and a workload identity
     binding that admits it.
-  The table is checked before any call: a price that isn't a plain amount above zero, ends in .99, sets a cell twice, or
+  The table is checked before any call: a price that isn't a plain amount above zero, ends in 98 or 99, sets a cell twice, or
   names a field it doesn't know is refused. Then every product is read before anything is written, and a cell the product
   doesn't already have (a country it isn't offered in), a currency other than the one Play holds there, or a base plan or
   purchase option it doesn't have refuses the whole run, so nothing is written. Only the table's cells change; every other
   country, base plan and purchase option goes back as Play gave it. A subscription is written under Play's regions version
-  `2022/02` (`PLAY_REGIONS_VERSION` overrides it), a one-time product under its own. Prices on Play are public, so the
-  cells are printed. The table in the repository is the first run's one cell: Solo (`bot.tafs.solo.monthly`) in France at
-  €12.45; the full table follows from a plan run, in its own pull request.
+  `2022/02` (`PLAY_REGIONS_VERSION` overrides it), a one-time product under its own. Play's two paths for a one-time
+  product differ by case: it's read at `oneTimeProducts/{id}` and written at `onetimeproducts/{id}`, and the script makes
+  only those calls (a read at the lower-case path answered 404 for packs Play has). Prices on Play are public, so the
+  cells are printed. The table in the repository (`prices.json`) is the plan of 4 Dec from main: 547 cells, every banded
+  country Play prices for Solo, Solo Plus, Solo Max and the 500 and 1,500 packs, at `bands.json`'s prices. A country in
+  no band isn't in it, so it keeps its price on Play. Its check (`test_play_prices.py`) loads it as an apply does, so
+  no price ends in 98 or 99 (`bad_ending`), and holds each band's base country at the band price.
+- **New packs on Play** (`android/play/play_packs.py`, the same workflow's `packs-plan` and `packs-create` modes, from main
+  only): it creates the credit packs Play doesn't have yet, listed in `android/play/new_packs.json`, each made like the
+  pack named in its `like` (today the 1,500).
+  - **What a new pack copies:** that pack's purchase option id, buy option, tax and compliance settings, and the countries
+    it's sold in, with their availability.
+  - **What it has of its own:** its listing (`new_packs.json`, title ≤55 and description ≤200 characters) and its prices.
+    A country's price is the template's price there today × (the new pack's price in `bands.json` ÷ the template's price
+    in the band's base country today). The base country gets the band price exactly. A country in no band takes the
+    template's own local price there × (the new pack's band A price ÷ the template's band A price, both in `bands.json`:
+    the ladder's own step), rounded down, with its ending fixed (`fix_ending`). It's marked `no_band` and printed apart.
+    **No price ends in 98 or 99** (`bad_ending`: the last two digits, cents or whole, any size): such an ending becomes 95
+    (29.99 → 29.95, 3,699 → 3,695, 99.00 → 95), and both tables' checks refuse one.
+  - **packs-plan** reads the template and checks each new pack isn't on Play. It writes the table that would create them
+    as the run's `packs-plan` artifact and prints its digest. Nothing is written to Play. The table is reviewed as
+    `android/play/new_packs_table.json` in its own pull request. The table in the repository is the packs-plan of 4 Dec from
+    main (digest `5582c5cc76091784`): the 1,000, 3,000 and 12,000, each in 174 countries. `test_play_packs.py` checks it as
+    `--create` does and holds its listings to `new_packs.json`.
+  - **packs-create** takes that digest and runs in `play-prices`.
+    1. It checks the table: prices are plain amounts above zero and none ends in 98 or 99.
+    2. It refuses the whole run if any pack is already on Play. It creates only and never changes an existing product.
+    3. It creates each pack, inactive (`PATCH …/onetimeproducts/{id}?allowMissing=true`), and reads it back. Any cell that
+       isn't exactly the table's price, currency or availability stops the run, with nothing on sale.
+    4. Only once every pack reads back right does it activate them (`purchaseOptions:batchUpdateStates`) and read each
+       state back as `ACTIVE`.
+  - Its only calls are those three, by their exact shape. KIFF lists a new pack on Google only once its sold switch is on,
+    after Play's read-back shows it active.
 - **The Wear OS watch** has its own release job (`wear-release`), track (`wear:internal`) and variable (`WEAR_UPLOAD`),
   signed with the same upload key (docs/watch-wear.md, Versions). A run by hand builds the phone's bundle unless its
   `form` is `wear`.
@@ -2361,15 +2396,25 @@ cd android && ./gradlew :app:testDebugUnitTest --tests bot.tafs.app.PhoneStoreSc
 
 Otherwise the test still draws every screen, so one that no longer draws fails CI.
 
-### The listing's images
+### The listing's images and text
 
 Uploading them to Play's listing is a store change, made only on the owner's yes. `android/play/play_images.py` does it,
-from the **Play images** workflow (`play-images.yml`, by hand, on main only), for three kinds per listing language:
+from the **Play images** workflow (`play-images.yml`, by hand, on main only), for three image kinds per listing language:
 `phone-frames/<locale>/` (2 to 8: the captures above inside the listing's frames and words, from the frames generator),
 `wear-screenshots/<locale>/` (1 to 8, square, the watch's own screen with no frame or caption, as Play's Wear rules want) and `feature-graphic/<locale>.png` (exactly 1024 × 500). A language with no folder
-is left as Play has it. It never touches the listing's text, a track or a release.
+is left as Play has it. It never touches a track or a release.
 
-- **Check** (`--check`, also in `test`): each image against Play's rules, read locally: PNG or JPEG with no alpha channel,
+**The listing's text**, for a language that has it here: `listing/<locale>/title.txt` (at most 30 characters),
+`short_description.txt` (80) and `full_description.txt` (4,000), UTF-8, one final newline not counted. It's how a listing
+language Play doesn't have yet is added, so its images can follow in the same edit:
+- **A language Play doesn't have** needs all three, and is created whole (one `PUT` of the listing, before its images).
+  Its code must be one Play takes for a listing (`PLAY_LANGUAGES`: `ja-JP`, `zh-TW`, `iw-IL`…); images go only to a
+  language in `LOCALES` or one created this way.
+- **A language Play has** gets only the fields whose files are here (one `PATCH`), so its video and anything else stay.
+- **Check** adds each text to the digest. **Plan** says per language whether Play has it, and per field whether it would
+  change. **Apply** reads each text back and drops the edit unsaved if one differs, as for the images.
+
+- **Check** (`--check`, also in `test`): each image (and each text, above) against Play's rules, read locally: PNG or JPEG with no alpha channel,
   a phone screenshot 320 to 3,840 px a side with its long side at most twice the short, a Wear one square and at least
   384 px. It prints a digest of exactly these files in this order.
 - **Plan** (`mode: plan`): opens an edit, reads Play's images for each language and kind beside these, says which would be

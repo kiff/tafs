@@ -1,0 +1,10 @@
+{
+  "watch_run.again": "Spremljaj znova",
+  "watch_run.covered": "Polja za gesla, kartice in kode ter okvirji drugih spletnih mest so prekriti. Tu se nič ne hrani.",
+  "watch_run.ended": "Ta prikaz se je končal.",
+  "watch_run.held": "Te strani ni bilo mogoče prikazati s prekritimi zasebnimi polji.",
+  "watch_run.idle": "Trenutno nič ne teče. Naslednji korak se prikaže tukaj, ko se začne.",
+  "watch_run.open": "Spremljaj zagon",
+  "watch_run.payment": "Stran, ki sprejema plačilo, se nikoli ne prikaže.",
+  "watch_run.title": "Zagon, medtem ko teče"
+}

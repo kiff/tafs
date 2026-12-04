@@ -1,0 +1,1 @@
+- **Play: the new packs' table.** `android/play/new_packs_table.json` holds the packs-plan run's table for the 1,000, 3,000 and 12,000 credit packs, each in 174 countries (digest `5582c5cc76091784`). Nothing reaches Play until a create runs on a go-ahead naming that digest.

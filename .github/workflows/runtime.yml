@@ -15,9 +15,9 @@ name: Runtime
 on:
   push:
     branches: [main]
-    paths: ["runtime/**", "infra/**", "contracts/**", "recipes/**", "docs/languages.md", "docs/glossary.sha256", "docs/drive.md", ".github/workflows/runtime.yml"]
+    paths: ["runtime/**", "infra/**", "contracts/**", "recipes/**", "docs/languages.md", "docs/glossary.sha256", "docs/drive.md", ".github/workflows/runtime.yml", ".github/runtime-newest.sh", ".github/runtime-newest/**"]
   pull_request:
-    paths: ["runtime/**", "infra/**", "contracts/**", "recipes/**", "docs/languages.md", "docs/glossary.sha256", "docs/drive.md", ".github/workflows/runtime.yml"]
+    paths: ["runtime/**", "infra/**", "contracts/**", "recipes/**", "docs/languages.md", "docs/glossary.sha256", "docs/drive.md", ".github/workflows/runtime.yml", ".github/runtime-newest.sh", ".github/runtime-newest/**"]
   workflow_dispatch:
 
 defaults:
@@ -53,6 +53,9 @@ jobs:
       # The tests run the TypeScript; Lambda runs the bundle. A bundle that can't load answers 502 to
       # every route, so it fails here, before main deploys it.
       - run: npm run bundle-loads
+      # The deploy's check that only main's newest runtime commit goes live.
+      - run: bash .github/runtime-newest/test.sh
+        working-directory: ${{ github.workspace }}
 
   deploy:
     needs: test
@@ -61,6 +64,9 @@ jobs:
     concurrency:
       group: tafs-cloud-deploy
       cancel-in-progress: false
+      # Every waiting deploy keeps its place, in order. Without it the group keeps one pending run, and a newly queued
+      # one cancels it: an older run queueing after the newest would cancel the newest, then skip itself below.
+      queue: max
     # On once infra/aws.sh has run: set the repository variable TAFS_CLOUD=on.
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.TAFS_CLOUD == 'on'
     runs-on: ubuntu-latest
@@ -72,22 +78,47 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The history, without file contents, so the next step can see what main has after this commit.
+          fetch-depth: 0
+          filter: blob:none
+      # Only main's newest commit for this workflow's paths deploys. Deploys run one at a time, but not in the order
+      # their tests finish: an older run reaching this queue last would put older code back live and still pass its
+      # read-back, which checks only that the function names the commit it was given. A newer commit for these paths
+      # has its own run, which deploys this one's changes too. This runs inside the queue, just before deploying.
+      - name: Only main's newest runtime commit deploys
+        id: newest
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          git fetch --quiet --filter=blob:none origin main
+          verdict=$(bash .github/runtime-newest.sh "$GITHUB_SHA" FETCH_HEAD)
+          if [ "$verdict" = deploy ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::not deployed: $verdict"
+            echo "- not deployed: $verdict" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.newest.outputs.deploy == 'true'
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: runtime/package-lock.json
       - run: npm ci && npm run bundle
+        if: steps.newest.outputs.deploy == 'true'
       # The commit beside the bundle, which every answer then names (`tafs-commit`, src/cloud/commit.ts), so a deploy
       # reads back by header.
       - name: Mark the bundle with its commit
+        if: steps.newest.outputs.deploy == 'true'
         run: printf '%s' "$GITHUB_SHA" > dist-lambda/commit && cd dist-lambda && zip -q ../lambda.zip commit
       - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        if: steps.newest.outputs.deploy == 'true'
         with:
           # The account id stays out of this public repository.
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE }}
           aws-region: us-east-1
       - name: Deploy tafs cloud, check it live, and put the old code back on a 5xx
+        if: steps.newest.outputs.deploy == 'true'
         run: |
           set -euo pipefail
           # Both functions run the same code: tafs-cloud, and tafs-cloud-stream (#60),

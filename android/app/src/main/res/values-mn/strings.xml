@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">Утаснаасаа асууж байна…</string>
     <string name="watch_calendar_today">Өнөөдрийн хуанли</string>
     <string name="watch_check_phone">Утасныхаа холболтыг шалгана уу</string>
-    <string name="watch_check_phone_sub">Таныг хүлээж байна хэсэг тэнд нээлттэй байна. Дуудлагыг тэнд зөвшөөрнө үү.</string>
+    <string name="watch_check_phone_sub">Дуудлагыг тэнд, Таныг хүлээж байна хэсэгт зөвшөөрнө үү.</string>
     <string name="watch_check_phone_title">Утсаа шалгана уу</string>
     <string name="watch_clear_read">Уншсаныг арилгах</string>
     <string name="watch_coach_needs_consent">Coach-тай ярихаасаа өмнө утсан дээрээ tafs-д хиймэл оюун ашиглахыг зөвшөөрнө үү.</string>
@@ -3080,6 +3080,14 @@
         <item quantity="one">%1$s ажиллаж байна</item>
         <item quantity="other">%1$s ажиллаж байна</item>
     </plurals>
+    <string name="watch_run_again">Дахин харах</string>
+    <string name="watch_run_covered">Нууц үг, карт, кодын талбарууд болон бусад сайтын хүрээнүүд далдлагдсан. Энд юу ч хадгалагдахгүй.</string>
+    <string name="watch_run_ended">Энэ харагдац дууссан.</string>
+    <string name="watch_run_held">Хувийн талбаруудыг далдалсан байдлаар энэ хуудсыг харуулж чадсангүй.</string>
+    <string name="watch_run_idle">Одоогоор юу ч ажиллахгүй байна. Дараагийн алхам эхлэхэд энд харагдана.</string>
+    <string name="watch_run_open">Ажиллалтыг харах</string>
+    <string name="watch_run_payment">Төлбөр хүлээн авдаг хуудсыг хэзээ ч харуулахгүй.</string>
+    <string name="watch_run_title">Ажиллалт, явцын дунд</string>
     <string name="work_answer_within">Хариулах хугацаа</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s өдөр</item>

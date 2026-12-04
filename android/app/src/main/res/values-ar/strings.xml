@@ -3271,7 +3271,7 @@
     <string name="watch_asking_phone">جارٍ سؤال هاتفك…</string>
     <string name="watch_calendar_today">تقويم اليوم</string>
     <string name="watch_check_phone">تحقق من اتصال هاتفك</string>
-    <string name="watch_check_phone_sub">«بانتظارك» مفتوحة هناك. وافق على الاستدعاء هناك.</string>
+    <string name="watch_check_phone_sub">وافق على الاستدعاء هناك، في «بانتظارك».</string>
     <string name="watch_check_phone_title">تحقق من هاتفك</string>
     <string name="watch_clear_read">مسح المقروء</string>
     <string name="watch_coach_needs_consent">قبل أن تتحدث إلى Coach، اسمح باستخدام الذكاء الاصطناعي في tafs على هاتفك.</string>
@@ -3408,6 +3408,14 @@
         <item quantity="many">%1$s يعمل</item>
         <item quantity="other">%1$s يعمل</item>
     </plurals>
+    <string name="watch_run_again">المشاهدة مرة أخرى</string>
+    <string name="watch_run_covered">حقول كلمات المرور والبطاقات والرموز، وإطارات المواقع الأخرى، مغطاة. لا يُحفظ شيء هنا.</string>
+    <string name="watch_run_ended">انتهى هذا العرض.</string>
+    <string name="watch_run_held">تعذّر عرض هذه الصفحة مع تغطية حقولها الخاصة.</string>
+    <string name="watch_run_idle">لا شيء يعمل الآن. تظهر الخطوة التالية هنا عندما تبدأ.</string>
+    <string name="watch_run_open">مشاهدة التشغيل</string>
+    <string name="watch_run_payment">لا تُعرض أبدًا صفحة تتلقى دفعة.</string>
+    <string name="watch_run_title">التشغيل أثناء سيره</string>
     <string name="work_answer_within">الرد خلال</string>
     <plurals name="work_answer_within_days">
         <item quantity="zero">لا أيام</item>

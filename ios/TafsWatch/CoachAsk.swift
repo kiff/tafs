@@ -146,6 +146,8 @@ struct CoachAsk: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            // The watch's own side margins: without them the asked words and "Sent" ran under the screen's edge.
+            .scenePadding(.horizontal)
         }
         .navigationTitle(answerer)
     }

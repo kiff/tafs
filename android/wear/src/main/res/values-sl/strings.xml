@@ -64,7 +64,7 @@
     <string name="watch_asking_phone">Sprašujem telefon…</string>
     <string name="watch_calendar_today">Današnji koledar</string>
     <string name="watch_check_phone">Preverite povezavo telefona</string>
-    <string name="watch_check_phone_sub">Tam je odprto Čaka na vas. Tam odobrite klic.</string>
+    <string name="watch_check_phone_sub">Tam odobrite klic, v Čaka na vas.</string>
     <string name="watch_check_phone_title">Preverite telefon</string>
     <string name="watch_clear_read">Počisti prebrano</string>
     <string name="watch_coach_needs_consent">Preden se pogovarjate s Coachem, v tafs v telefonu dovolite uporabo umetne inteligence.</string>

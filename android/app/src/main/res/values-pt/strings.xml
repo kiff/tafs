@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">A perguntar ao telemóvel…</string>
     <string name="watch_calendar_today">Calendário de hoje</string>
     <string name="watch_check_phone">Verifique a ligação do telemóvel</string>
-    <string name="watch_check_phone_sub">Precisa de si está aberto lá. Aprove a chamada lá.</string>
+    <string name="watch_check_phone_sub">Aprove a chamada lá, em Precisa de si.</string>
     <string name="watch_check_phone_title">Veja o telemóvel</string>
     <string name="watch_clear_read">Limpar lidos</string>
     <string name="watch_coach_needs_consent">Antes de falar com o Coach, permita a utilização de IA no tafs no telemóvel.</string>
@@ -3080,6 +3080,14 @@
         <item quantity="one">%1$s a trabalhar</item>
         <item quantity="other">%1$s a trabalhar</item>
     </plurals>
+    <string name="watch_run_again">Ver novamente</string>
+    <string name="watch_run_covered">Os campos de palavra-passe, cartão e código, e as molduras de outros sites, estão tapados. Nada aqui é guardado.</string>
+    <string name="watch_run_ended">Esta visualização terminou.</string>
+    <string name="watch_run_held">Não foi possível mostrar esta página com os campos privados tapados.</string>
+    <string name="watch_run_idle">Nada está em execução agora. O próximo passo aparece aqui quando começar.</string>
+    <string name="watch_run_open">Ver a execução</string>
+    <string name="watch_run_payment">Uma página que recebe um pagamento nunca é mostrada.</string>
+    <string name="watch_run_title">A execução, em direto</string>
     <string name="work_answer_within">Responder em</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s dia</item>

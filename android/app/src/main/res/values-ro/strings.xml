@@ -3043,7 +3043,7 @@
     <string name="watch_asking_phone">Se întreabă telefonul…</string>
     <string name="watch_calendar_today">Calendarul de azi</string>
     <string name="watch_check_phone">Verificați conexiunea telefonului</string>
-    <string name="watch_check_phone_sub">Vă așteaptă este deschis acolo. Aprobați apelul acolo.</string>
+    <string name="watch_check_phone_sub">Aprobați apelul acolo, în Vă așteaptă.</string>
     <string name="watch_check_phone_title">Verificați telefonul</string>
     <string name="watch_clear_read">Ștergeți citite</string>
     <string name="watch_coach_needs_consent">Înainte să vorbiți cu Coach, permiteți utilizarea AI în tafs pe telefon.</string>
@@ -3162,6 +3162,14 @@
         <item quantity="few">%1$s lucrează</item>
         <item quantity="other">%1$s lucrează</item>
     </plurals>
+    <string name="watch_run_again">Urmăriți din nou</string>
+    <string name="watch_run_covered">Câmpurile de parolă, card și cod, precum și cadrele altor site-uri, sunt acoperite. Nimic de aici nu se păstrează.</string>
+    <string name="watch_run_ended">Această vizualizare s-a încheiat.</string>
+    <string name="watch_run_held">Această pagină nu a putut fi afișată cu câmpurile private acoperite.</string>
+    <string name="watch_run_idle">Nu rulează nimic acum. Pasul următor apare aici când începe.</string>
+    <string name="watch_run_open">Urmăriți rularea</string>
+    <string name="watch_run_payment">O pagină care primește o plată nu este afișată niciodată.</string>
+    <string name="watch_run_title">Rularea, pe măsură ce are loc</string>
     <string name="work_answer_within">Răspuns în</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s zi</item>

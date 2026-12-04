@@ -1,0 +1,10 @@
+{
+  "watch_run.again": "Stebėti dar kartą",
+  "watch_run.covered": "Slaptažodžių, kortelių ir kodų laukai bei kitų svetainių rėmeliai uždengti. Čia niekas nesaugoma.",
+  "watch_run.ended": "Šis rodinys baigėsi.",
+  "watch_run.held": "Šio puslapio nepavyko parodyti uždengus privačius laukus.",
+  "watch_run.idle": "Šiuo metu niekas nevyksta. Kitas žingsnis bus rodomas čia, kai prasidės.",
+  "watch_run.open": "Stebėti paleidimą",
+  "watch_run.payment": "Puslapis, kuris priima mokėjimą, niekada nerodomas.",
+  "watch_run.title": "Paleidimas, kol vyksta"
+}

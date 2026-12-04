@@ -2891,7 +2891,7 @@
     <string name="watch_asking_phone">Đang hỏi điện thoại của bạn…</string>
     <string name="watch_calendar_today">Lịch hôm nay</string>
     <string name="watch_check_phone">Kiểm tra kết nối của điện thoại</string>
-    <string name="watch_check_phone_sub">Đang chờ bạn đang mở ở đó. Hãy phê duyệt lượt gọi ở đó.</string>
+    <string name="watch_check_phone_sub">Hãy phê duyệt lượt gọi ở đó, trong Đang chờ bạn.</string>
     <string name="watch_check_phone_title">Kiểm tra điện thoại của bạn</string>
     <string name="watch_clear_read">Xóa đã đọc</string>
     <string name="watch_coach_needs_consent">Trước khi trò chuyện với Coach, hãy cho phép dùng AI trong tafs trên điện thoại của bạn.</string>
@@ -2998,6 +2998,14 @@
     <plurals name="watch_working_count">
         <item quantity="other">%1$s đang làm việc</item>
     </plurals>
+    <string name="watch_run_again">Xem lại</string>
+    <string name="watch_run_covered">Các ô mật khẩu, thẻ và mã, cùng khung của các trang khác, được che. Không có gì ở đây được lưu lại.</string>
+    <string name="watch_run_ended">Chế độ xem này đã kết thúc.</string>
+    <string name="watch_run_held">Không thể hiển thị trang này với các ô riêng tư được che.</string>
+    <string name="watch_run_idle">Hiện không có gì đang chạy. Bước tiếp theo sẽ hiện ở đây khi bắt đầu.</string>
+    <string name="watch_run_open">Xem lượt chạy</string>
+    <string name="watch_run_payment">Trang nhận thanh toán không bao giờ được hiển thị.</string>
+    <string name="watch_run_title">Lượt chạy, khi đang diễn ra</string>
     <string name="work_answer_within">Trả lời trong vòng</string>
     <plurals name="work_answer_within_days">
         <item quantity="other">%1$s ngày</item>

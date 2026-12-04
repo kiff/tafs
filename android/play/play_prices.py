@@ -54,11 +54,21 @@ ID = r"[a-z0-9][a-z0-9._-]{0,62}"
 REGION = re.compile(r"^[A-Z]{2}$")
 CURRENCY = re.compile(r"^[A-Z]{3}$")
 # The only calls this script makes, by their exact shape: read a subscription or a one-time product, and write one back.
+# Play's paths for a one-time product differ by case: it's read at oneTimeProducts/{id} and written at onetimeproducts/{id}
+# (Play's API discovery document). A read at the lower-case path answered 404 for packs Play has, so the plan said "not on
+# Play yet" for them.
 ALLOWED = (("GET", re.compile(rf"^/subscriptions/{ID}$")), ("PATCH", re.compile(rf"^/subscriptions/{ID}\?")),
-           ("GET", re.compile(rf"^/onetimeproducts/{ID}$")), ("PATCH", re.compile(rf"^/onetimeproducts/{ID}\?")))
+           ("GET", re.compile(rf"^/oneTimeProducts/{ID}$")), ("PATCH", re.compile(rf"^/onetimeproducts/{ID}\?")))
 # The version of Play's list of countries a subscription is written under (Play's "regionsVersion"). A one-time product
 # carries its own and is written back under it.
 SUBSCRIPTION_REGIONS = os.environ.get("PLAY_REGIONS_VERSION", "2022/02")
+
+
+def product_url(kind_subscription: bool, product: str, write: bool = False) -> str:
+    """Where Play reads or writes a product: a one-time product's read and write paths differ by case (ALLOWED)."""
+    if kind_subscription:
+        return f"{API}/subscriptions/{product}"
+    return f"{API}/{'onetimeproducts' if write else 'oneTimeProducts'}/{product}"
 
 
 class NotOnPlay(Exception):
@@ -141,9 +151,11 @@ def load(path: str = TABLE) -> list:
         if not REGION.match(str(r.get("region", ""))) or not CURRENCY.match(str(r.get("currency", ""))):
             raise ValueError(f"{where}: region {r.get('region')!r} or currency {r.get('currency')!r}")
         try:
-            amount(r.get("price"))
+            d = amount(r.get("price"))
         except ValueError as e:
             raise ValueError(f"{where}: {e}") from None
+        if bad_ending(r["currency"], d):
+            raise ValueError(f"{where}: {r['price']} {r['currency']} ends in 98 or 99, and no tafs price does")
         key = (r["product"], r.get("base_plan") or r.get("purchase_option") or "", r["region"])
         if key in seen:
             raise ValueError(f"{where} sets {'/'.join(key)} a second time")
@@ -236,7 +248,7 @@ def run(token: str, rows: list, apply: bool) -> tuple:
         subscription = all("base_plan" in r for r in rs)
         if not subscription and any("base_plan" in r for r in rs):
             raise ValueError(f"{product}: rows mix base plans and purchase options")
-        url = f"{API}/{'subscriptions' if subscription else 'onetimeproducts'}/{product}"
+        url = product_url(subscription, product)
         got = call("GET", url, token)
         pick = subscription_cells if subscription else one_time_cells
         cells = pick(got, rs)
@@ -248,15 +260,15 @@ def run(token: str, rows: list, apply: bool) -> tuple:
             if not version:
                 raise ValueError(f"{product}: Play gave no regions version to write it back under")
             query = {"updateMask": "purchaseOptions", "regionsVersion.version": version}
-        planned.append((url, got, rs, pick, cells, prices(cells), query))
+        planned.append((url, product_url(subscription, product, write=True), got, rs, pick, cells, prices(cells), query))
     lines = []
     if not apply:
-        for _, _, _, _, cells, before, _ in planned:
+        for _, _, _, _, _, cells, before, _ in planned:
             lines += report(cells, before)
         return lines, True
-    for url, got, rs, pick, cells, before, query in planned:
+    for url, write, got, rs, pick, cells, before, query in planned:
         set_cells(cells)
-        call("PATCH", f"{url}?{urllib.parse.urlencode(query)}", token, body=got)
+        call("PATCH", f"{write}?{urllib.parse.urlencode(query)}", token, body=got)
         out = report(cells, before, prices(pick(call("GET", url, token), rs)))
         lines += out
         if not all(line.endswith("· ok") for line in out):
@@ -265,12 +277,11 @@ def run(token: str, rows: list, apply: bool) -> tuple:
 
 
 def round_down(x: Decimal, currency: str, today: Decimal) -> Decimal:
-    """x rounded down: whole for a currency without cents or a whole price today of 100 or more, else to the cent; never .99."""
+    """x rounded down: whole for a currency without cents or a whole price today of 100 or more, else to the cent; a 98 or
+    99 ending becomes 95 (bad_ending, to_95)."""
     whole = currency in WHOLE or (today == today.to_integral_value() and today >= 100)
     q = x.quantize(Decimal(1) if whole else Decimal("0.01"), rounding=ROUND_FLOOR)
-    if not whole and q % 1 == Decimal("0.99"):
-        q -= Decimal("0.01")
-    return q
+    return to_95(q) if bad_ending(currency, q) else q
 
 
 def cells_of(kind: str, got: dict) -> tuple:
@@ -288,13 +299,32 @@ def cells_of(kind: str, got: dict) -> tuple:
     return where, {c.get("regionCode"): read_money(c.get("price")) for c in configs if isinstance(c, dict)}
 
 
+def states(kind: str, product: str, got: dict) -> list:
+    """A one-time product's purchase options as Play holds them: each one's state and how many countries it's priced in."""
+    if kind == "subscription":
+        return []
+    # The product's shape, for a pack made in its likeness: field names and language codes only, never a listing's text.
+    listings = sorted(l.get("languageCode", "?") for l in got.get("listings") or [] if isinstance(l, dict))
+    out = [f"{product}: regions version {(got.get('regionsVersion') or {}).get('version')}, listings in {', '.join(listings) or 'none'}, "
+           f"fields {', '.join(sorted(k for k in got if k not in ('listings', 'purchaseOptions')))}"]
+    options = [o for o in got.get("purchaseOptions") or [] if isinstance(o, dict)]
+    for o in options:
+        priced = sum(1 for c in o.get("regionalPricingAndAvailabilityConfigs") or [] if isinstance(c, dict) and c.get("price"))
+        kind_of = ", ".join(f"{k} {sorted(v) if isinstance(v, dict) else v}" for k, v in sorted(o.items())
+                            if k not in ("purchaseOptionId", "state", "regionalPricingAndAvailabilityConfigs"))
+        out.append(f"{product}: purchase option {o.get('purchaseOptionId')} {o.get('state') or 'STATE_UNSPECIFIED'}, "
+                   f"priced in {priced} countries; {kind_of or 'no other fields'}")
+    return out if options else out + [f"{product}: no purchase option on Play"]
+
+
 def plan(token: str, bands: dict) -> tuple:
     """(the table's rows, notes): every band's countries moved to the band's new price, from Play's prices today."""
     rows, notes = [], []
     for product, spec in bands["products"].items():
         kind = spec["kind"]
         try:
-            got = call("GET", f"{API}/{'subscriptions' if kind == 'subscription' else 'onetimeproducts'}/{product}", token, missing_ok=True)
+            got = call("GET", product_url(kind == "subscription", product), token, missing_ok=True)
+            notes += states(kind, product, got)
             where, cells = cells_of(kind, got)
         except NotOnPlay:
             notes.append(f"{product}: not on Play yet, nothing planned")
@@ -322,7 +352,45 @@ def plan(token: str, bands: dict) -> tuple:
                     continue
                 rows.append({"product": product, ("base_plan" if kind == "subscription" else "purchase_option"): where,
                              "region": c, "currency": currency, "price": f"{target:f}"})
+        # A country in no band keeps Play's own local price, with only its ending fixed (fix_ending); listed apart, so a
+        # go-ahead covers those rows knowingly.
+        in_band = {c for b in bands["bands"].values() for c in b["countries"]}
+        for c in sorted(set(cells) - in_band):
+            currency, today = cells[c]
+            if currency is None or today is None:
+                continue
+            fixed = fix_ending(currency, today)
+            if fixed != today:
+                notes.append(f"{product} · no band · {c}: {today} {currency} → {fixed}")
+                rows.append({"product": product, ("base_plan" if kind == "subscription" else "purchase_option"): where,
+                             "region": c, "currency": currency, "price": f"{fixed:f}"})
     return rows, notes
+
+
+def last_two(d: Decimal) -> int:
+    """A price's last two digits: its cents, or for a whole amount (any currency, any size) its whole part's last two."""
+    if d == d.to_integral_value():
+        return int(d) % 100
+    return int(d.quantize(Decimal("0.01")) * 100) % 100
+
+
+def bad_ending(currency: str, d: Decimal) -> bool:
+    """
+    Whether a price breaks the ending rule: its last two digits are 98 or 99, cents or whole, any size (29.99, 7.98,
+    3,699, 298, 99.00). The one place the rule is read, for round_down, fix_ending and every table check.
+    """
+    return last_two(d) in (98, 99)
+
+
+def to_95(d: Decimal) -> Decimal:
+    """A price whose last two digits are 98 or 99, ending in 95 instead (29.99 → 29.95, 3,699 → 3,695, 99.00 → 95)."""
+    unit = Decimal(1) if d == d.to_integral_value() else Decimal("0.01")
+    return d - (last_two(d) - 95) * unit
+
+
+def fix_ending(currency: str, today: Decimal) -> Decimal:
+    """A price kept as Play has it, with only its ending fixed: a 98 or 99 ending becomes 95 (to_95). Else unchanged."""
+    return to_95(today) if bad_ending(currency, today) else today
 
 
 def main() -> None:
