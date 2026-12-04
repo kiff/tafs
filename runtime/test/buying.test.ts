@@ -304,7 +304,9 @@ describe("GET /v1/me/buying/places", () => {
   });
 
   it("leaves the connections out when planque can't say, never answering none", async () => {
-    for (const p of [{ status: 503, calls: [] }, { body: { connections: "no" }, calls: [] }, { body: {}, calls: [] }] as PlanqueWorld[]) {
+    // planque's answer to a session it shows no grant ids to is the same list without `grant`: unread, not none.
+    const noIds = { connections: accounts().connections.map(({ grant: _, ...c }) => c) };
+    for (const p of [{ status: 503, calls: [] }, { body: { connections: "no" }, calls: [] }, { body: {}, calls: [] }, { body: noIds, calls: [] }] as PlanqueWorld[]) {
       const r = await (await seeded(p)).call("GET", undefined, PLACES);
       expect(r.status).toBe(200);
       expect(r.body.places).toEqual({ company: true, tafs: [{ id: "invoices", name: "Invoices" }, { id: "orders", name: "Orders" }] });

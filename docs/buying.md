@@ -59,8 +59,9 @@ person.
   - `connections` are the account's app connections that hold a sign-in (planque's `provider` and `key`, never a browser
     or a site's sign-in), each by its grant id, its name and the taf it was made for, for `drive` and `accounting`. Only
     an entry planque gives a grant id is listed. Nothing says whether an app is a drive or an accounting app, so the
-    same list serves both; the go-live check above stays the gate. Absent when planque couldn't be read, `[]` when
-    there are none.
+    same list serves both; the go-live check above stays the gate. Absent when planque couldn't be read, or listed the
+    account's connections with no grant id at all (its answer to a session it shows no grant ids to, such as a phone
+    signed in before KIFF kept a device record), `[]` when there are none.
   - `company` is whether the account is a company, whose documents must leave Files and whose invoices carry a VAT
     number.
 
