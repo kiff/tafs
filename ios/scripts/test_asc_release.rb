@@ -68,8 +68,16 @@ class AscReleaseTest < Minitest::Test
         end }]
       when "get /v1/appInfos/SECRET-I/ageRatingDeclaration"
         next [404, { "errors" => [{ "code" => "NOT_FOUND" }] }] if pre[:no_rating]
-        answers = AscRelease::AGE_RATING_ANSWERS.to_h { |q| [q, q.match?(/gambling\z|unrestrictedWebAccess/) ? false : "NONE"] }
-        answers.merge!("contests" => "INFREQUENT_OR_MILD", "kidsAgeBand" => nil, "ageRatingOverride" => nil)
+        # 1.1's own declaration as App Store Connect answered it on 4 Dec (the newer questions included).
+        answers = { "advertising" => false, "alcoholTobaccoOrDrugUseOrReferences" => "NONE", "contests" => "NONE", "datingAndRelationships" => false,
+                    "gambling" => false, "gamblingSimulated" => "NONE", "gunsOrOtherWeapons" => "NONE", "healthOrWellnessTopics" => false,
+                    "kidsAgeBand" => nil, "lootBox" => false, "medicalOrTreatmentInformation" => "NONE", "messagingAndChat" => false,
+                    "parentalControls" => false, "profanityOrCrudeHumor" => "NONE", "ageAssurance" => false, "sexualContentGraphicAndNudity" => "NONE",
+                    "sexualContentOrNudity" => "NONE", "sharedLocation" => false, "socialMedia" => false, "socialMediaAgeRestricted" => false,
+                    "horrorOrFearThemes" => "NONE", "matureOrSuggestiveThemes" => "NONE", "unrestrictedWebAccess" => false,
+                    "userGeneratedContent" => false, "violenceCartoonOrFantasy" => "NONE", "violenceRealisticProlongedGraphicOrSadistic" => "NONE",
+                    "violenceRealistic" => "NONE", "ageRatingOverride" => "SIXTEEN_PLUS", "ageRatingOverrideV2" => "SIXTEEN_PLUS",
+                    "koreaAgeRatingOverride" => "NONE", "gracRatingClassificationNumber" => nil, "developerAgeRatingInfoUrl" => nil }
         (pre[:unanswered] || []).each { |q| answers[q] = nil }
         [200, { "data" => { "type" => "ageRatingDeclarations", "id" => "SECRET-AR", "attributes" => answers } }]
       when "get /v1/appStoreVersionLocalizations/SECRET-VL-en-US/appScreenshotSets?include=appScreenshots&limit=50&limit[appScreenshots]=50"
