@@ -61,7 +61,7 @@
     <string name="watch_asking_phone">កំពុងសួរទូរសព្ទរបស់អ្នក…</string>
     <string name="watch_calendar_today">ប្រតិទិនថ្ងៃនេះ</string>
     <string name="watch_check_phone">ពិនិត្យការតភ្ជាប់ទូរសព្ទរបស់អ្នក</string>
-    <string name="watch_check_phone_sub">«ត្រូវការអ្នក» បើកនៅទីនោះ។ អនុម័តការហៅនៅទីនោះ។</string>
+    <string name="watch_check_phone_sub">អនុម័តការហៅនៅទីនោះ ក្នុង «ត្រូវការអ្នក»។</string>
     <string name="watch_check_phone_title">ពិនិត្យទូរសព្ទរបស់អ្នក</string>
     <string name="watch_clear_read">សម្អាតអ្វីដែលបានអាន</string>
     <string name="watch_coach_needs_consent">មុនពេលនិយាយជាមួយ Coach សូមអនុញ្ញាតការប្រើ AI ក្នុង tafs នៅលើទូរសព្ទរបស់អ្នក។</string>

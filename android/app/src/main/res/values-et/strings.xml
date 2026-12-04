@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">Küsin telefonilt…</string>
     <string name="watch_calendar_today">Tänane kalender</string>
     <string name="watch_check_phone">Kontrolli telefoni ühendust</string>
-    <string name="watch_check_phone_sub">Seal on avatud Vajab sind. Kinnita päring seal.</string>
+    <string name="watch_check_phone_sub">Kinnita päring seal, vaates Vajab sind.</string>
     <string name="watch_check_phone_title">Vaata telefoni</string>
     <string name="watch_clear_read">Eemalda loetud</string>
     <string name="watch_coach_needs_consent">Enne Coachiga rääkimist luba telefonis tafsis tehisintellekti (AI) kasutamine.</string>

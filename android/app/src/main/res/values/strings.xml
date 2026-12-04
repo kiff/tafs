@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">Asking your phone…</string>
     <string name="watch_calendar_today">Today\'s calendar</string>
     <string name="watch_check_phone">Check your phone\'s connection</string>
-    <string name="watch_check_phone_sub">Needs you is open there. Approve the call there.</string>
+    <string name="watch_check_phone_sub">Approve the call there, in Needs you.</string>
     <string name="watch_check_phone_title">Check your phone</string>
     <string name="watch_clear_read">Clear read</string>
     <string name="watch_coach_needs_consent">Before you talk to Coach, allow AI use in tafs on your phone.</string>

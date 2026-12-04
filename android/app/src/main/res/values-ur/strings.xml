@@ -100,7 +100,7 @@
     <string name="approval_has_no_face_id_touch">اس %1$s میں Face ID یا Touch ID نہیں ہے، اس لیے یہ منظور نہیں کر سکتا۔ اپنے اکاؤنٹ میں سائن اِن کسی اور iPhone، iPad یا Android فون پر منظور کریں۔</string>
     <string name="approval_has_no_passcode_needs_one">اس %1$s میں پاس کوڈ نہیں ہے، اور %2$s کو اس کی ضرورت ہے۔ %3$s میں پاس کوڈ سیٹ کریں، پھر %4$s شامل کریں، پھر لوٹ آئیں۔</string>
     <string name="approval_hello_before">منظور ہو رہا ہے: %1$s۔ Windows Hello آپ کا PIN، چہرہ یا فنگر پرنٹ مانگتا ہے۔</string>
-    <string name="approval_kept">یہ آپ کا انتظار میں رکھا ہے۔</string>
+    <string name="approval_kept">یہ «آپ کی ضرورت» میں رکھا ہے۔</string>
     <string name="approval_key_could_not_sign">کلید دستخط نہیں کر سکی</string>
     <string name="approval_key_gone_approve_again">آپ کے فنگر پرنٹ بدل گئے، یا کوئی پہچانا نہیں گیا، اس لیے یہ فون تب تک منظور نہیں کر سکتا جب تک آپ اسے اپنے براؤزر میں دوبارہ منظور نہ کریں۔</string>
     <string name="approval_key_gone_biometry">آپ کا %1$s بدل گیا یا پہچانا نہیں گیا، اس لیے یہ آلہ تب تک منظور نہیں کر سکتا جب تک آپ اسے اپنے براؤزر میں دوبارہ منظور نہ کریں۔</string>
@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">آپ کے فون سے پوچھا جا رہا ہے…</string>
     <string name="watch_calendar_today">آج کا کیلنڈر</string>
     <string name="watch_check_phone">اپنے فون کا کنکشن جانچیں</string>
-    <string name="watch_check_phone_sub">آپ کی ضرورت وہاں کھلی ہے۔ کال وہیں منظور کریں۔</string>
+    <string name="watch_check_phone_sub">کال وہیں، «آپ کی ضرورت» میں منظور کریں۔</string>
     <string name="watch_check_phone_title">اپنا فون دیکھیں</string>
     <string name="watch_clear_read">پڑھے ہوئے صاف کریں</string>
     <string name="watch_coach_needs_consent">Coach سے بات کرنے سے پہلے اپنے فون پر tafs میں AI کے استعمال کی اجازت دیں۔</string>

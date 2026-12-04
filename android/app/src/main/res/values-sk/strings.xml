@@ -3119,7 +3119,7 @@
     <string name="watch_asking_phone">Pýtam sa telefónu…</string>
     <string name="watch_calendar_today">Dnešný kalendár</string>
     <string name="watch_check_phone">Skontrolujte pripojenie telefónu</string>
-    <string name="watch_check_phone_sub">Čaká na vás je tam otvorené. Schváľte volanie tam.</string>
+    <string name="watch_check_phone_sub">Schváľte volanie tam, v Čaká na vás.</string>
     <string name="watch_check_phone_title">Skontrolujte telefón</string>
     <string name="watch_clear_read">Vymazať prečítané</string>
     <string name="watch_coach_needs_consent">Kým budete hovoriť s Coachom, povoľte v tafs v telefóne používanie AI.</string>

@@ -5927,7 +5927,7 @@ enum Words {
         static var calendarToday: String { Words.line("watch.calendar_today") }
         /// Check your phone's connection
         static var checkPhone: String { Words.line("watch.check_phone") }
-        /// Needs you is open there. Approve the call there.
+        /// Approve the call there, in Needs you.
         static var checkPhoneSub: String { Words.line("watch.check_phone_sub") }
         /// Check your phone
         static var checkPhoneTitle: String { Words.line("watch.check_phone_title") }

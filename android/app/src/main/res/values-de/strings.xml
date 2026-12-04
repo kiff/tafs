@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">Fragt dein Handy…</string>
     <string name="watch_calendar_today">Heutiger Kalender</string>
     <string name="watch_check_phone">Prüf die Verbindung deines Handys</string>
-    <string name="watch_check_phone_sub">Braucht dich ist dort offen. Genehmige den Aufruf dort.</string>
+    <string name="watch_check_phone_sub">Genehmige den Aufruf dort, unter „Braucht dich“.</string>
     <string name="watch_check_phone_title">Schau auf dein Handy</string>
     <string name="watch_clear_read">Gelesene entfernen</string>
     <string name="watch_coach_needs_consent">Bevor du mit Coach sprichst, erlaube die KI-Nutzung in tafs auf deinem Handy.</string>

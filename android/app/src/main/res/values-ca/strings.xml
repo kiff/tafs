@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">Preguntant al telèfon…</string>
     <string name="watch_calendar_today">El calendari d\'avui</string>
     <string name="watch_check_phone">Comprova la connexió del telèfon</string>
-    <string name="watch_check_phone_sub">«Et necessita» hi és obert. Aprova la crida allà.</string>
+    <string name="watch_check_phone_sub">Aprova la crida allà, a «Et necessita».</string>
     <string name="watch_check_phone_title">Comprova el telèfon</string>
     <string name="watch_clear_read">Esborra els llegits</string>
     <string name="watch_coach_needs_consent">Abans de parlar amb Coach, permet l\'ús de la IA a tafs al telèfon.</string>

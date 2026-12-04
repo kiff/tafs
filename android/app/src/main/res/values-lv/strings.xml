@@ -3043,7 +3043,7 @@
     <string name="watch_asking_phone">Jautā tālrunim…</string>
     <string name="watch_calendar_today">Šodienas kalendārs</string>
     <string name="watch_check_phone">Pārbaudi tālruņa savienojumu</string>
-    <string name="watch_check_phone_sub">Tur ir atvērts “Gaida tevi”. Apstiprini izsaukumu tur.</string>
+    <string name="watch_check_phone_sub">Apstiprini izsaukumu tur, sadaļā “Gaida tevi”.</string>
     <string name="watch_check_phone_title">Paskaties tālrunī</string>
     <string name="watch_clear_read">Notīrīt lasītos</string>
     <string name="watch_coach_needs_consent">Pirms runā ar Coach, atļauj AI lietošanu tafs savā tālrunī.</string>

@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">আপনার ফোনকে জিজ্ঞেস করা হচ্ছে…</string>
     <string name="watch_calendar_today">আজকের ক্যালেন্ডার</string>
     <string name="watch_check_phone">আপনার ফোনের সংযোগ দেখুন</string>
-    <string name="watch_check_phone_sub">«আপনার অপেক্ষায়» সেখানে খোলা আছে। কলটি সেখানে অনুমোদন করুন।</string>
+    <string name="watch_check_phone_sub">কলটি সেখানে, «আপনার অপেক্ষায়» বিভাগে অনুমোদন করুন।</string>
     <string name="watch_check_phone_title">আপনার ফোন দেখুন</string>
     <string name="watch_clear_read">পড়া মুছুন</string>
     <string name="watch_coach_needs_consent">Coach-এর সঙ্গে কথা বলার আগে আপনার ফোনে tafs-এ AI ব্যবহারের অনুমতি দিন।</string>

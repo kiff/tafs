@@ -361,7 +361,9 @@ to them:
   wrist may (`refusable`), through v1's path: from an unlocked watch with a screen lock, signed by the phone. **Approve on your
   phone** opens Needs you there (`tafs://open/needs-you`) and shows "Check your phone" with OK, which goes back to the Inbox and
   reads it again. Approving is never on the watch. The phone opens Needs you's list, not the one call (`AlertPayload.openedFromWatch`
-  knows only `needs-you`), so the line says "Needs you is open there. Approve the call there." and not "on this call".
+  knows only `needs-you`), so the line says "Approve the call there, in Needs you." and not "on this call". Needs you is
+  named as a place, never the sentence's subject: in German and Portuguese the tab's names ("Braucht dich", "Precisa de si") read as
+  sentences of their own.
 - **A calendar day:** "Today's calendar", at the foot of the Tafs page (and of Brief, where the brief is on), reads the
   `calendar` read for today in the account's zone: tafs cloud's line for the day (in red when the account is halted), then each
   event in tafs cloud's order with its time, its taf, its words and "×3" when it happens more than once. **Previous day** and

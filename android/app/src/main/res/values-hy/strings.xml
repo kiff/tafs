@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">Հարցնում ենք ձեր հեռախոսին…</string>
     <string name="watch_calendar_today">Այսօրվա օրացույցը</string>
     <string name="watch_check_phone">Ստուգեք ձեր հեռախոսի կապը</string>
-    <string name="watch_check_phone_sub">«Սպասում է ձեզ»-ը այնտեղ բաց է։ Հաստատեք զանգը այնտեղ։</string>
+    <string name="watch_check_phone_sub">Հաստատեք զանգը այնտեղ՝ «Սպասում է ձեզ» բաժնում։</string>
     <string name="watch_check_phone_title">Ստուգեք ձեր հեռախոսը</string>
     <string name="watch_clear_read">Մաքրեք կարդացվածները</string>
     <string name="watch_coach_needs_consent">Նախքան Coach-ի հետ խոսելը, ձեր հեռախոսում tafs-ում թույլատրեք AI-ի օգտագործումը։</string>

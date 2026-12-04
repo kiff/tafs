@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">A telefonod kérdezése…</string>
     <string name="watch_calendar_today">A mai naptár</string>
     <string name="watch_check_phone">Ellenőrizd a telefonod kapcsolatát</string>
-    <string name="watch_check_phone_sub">A Rád vár ott meg van nyitva. Ott hagyd jóvá a hívást.</string>
+    <string name="watch_check_phone_sub">Ott hagyd jóvá a hívást, a Rád vár részben.</string>
     <string name="watch_check_phone_title">Nézd meg a telefonodat</string>
     <string name="watch_clear_read">Olvasottak törlése</string>
     <string name="watch_coach_needs_consent">Mielőtt a Coach-csal beszélsz, engedélyezd az MI használatát a tafsben a telefonodon.</string>

@@ -28,8 +28,10 @@ def solo():
 
 
 def pack():
-    return {"productId": "bot.tafs.credits.500", "regionsVersion": {"version": "2025/03"}, "purchaseOptions": [
-        {"purchaseOptionId": "buy", "regionalPricingAndAvailabilityConfigs": [
+    return {"productId": "bot.tafs.credits.500", "regionsVersion": {"version": "2025/03"},
+            "listings": [{"languageCode": "en-US", "title": "500 credits"}, {"languageCode": "fr-FR", "title": "500 crédits"}],
+            "taxAndComplianceSettings": {"isTokenizedDigitalAsset": False}, "purchaseOptions": [
+        {"purchaseOptionId": "buy", "state": "ACTIVE", "buyOption": {"legacyCompatible": True}, "regionalPricingAndAvailabilityConfigs": [
             {"regionCode": "FR", "availability": "AVAILABLE", "price": money("EUR", 11, 490_000_000)},
             {"regionCode": "US", "availability": "AVAILABLE", "price": money("USD", 11, 990_000_000)}]}]}
 
@@ -51,7 +53,9 @@ class Answer:
 class PlayPrices(unittest.TestCase):
     def setUp(self):
         self.calls = []
-        self.store = {"/subscriptions/bot.tafs.solo.monthly": solo(), "/onetimeproducts/bot.tafs.credits.500": pack()}
+        # Play reads a one-time product at oneTimeProducts/{id} and writes it at onetimeproducts/{id}: a read at the
+        # lower-case path answers 404, as Play did on 4 Dec.
+        self.store = {"/subscriptions/bot.tafs.solo.monthly": solo(), "/oneTimeProducts/bot.tafs.credits.500": pack()}
         # What Play does to a price it saves: as given, unless a test makes it charm.
         self.charm = None
         self.real = p.urllib.request.urlopen
@@ -60,6 +64,8 @@ class PlayPrices(unittest.TestCase):
             path = req.full_url.replace(p.API, "")
             base, _, query = path.partition("?")
             self.calls.append((req.get_method(), base, urllib.parse.parse_qs(query), json.loads(req.data) if req.data else None))
+            if req.get_method() == "PATCH" and base.startswith("/onetimeproducts/"):
+                base = "/oneTimeProducts/" + base.split("/", 2)[2]
             if base not in self.store:
                 raise urllib.error.HTTPError(req.full_url, 404, "not found", {}, None)
             if req.get_method() == "PATCH":
@@ -122,8 +128,10 @@ class PlayPrices(unittest.TestCase):
         row = {"product": "bot.tafs.credits.500", "region": "US", "currency": "USD", "price": "9.95"}
         lines, right = p.run("tok", self.table([row]), apply=True)
         self.assertTrue(right, lines)
-        _, base, query, body = self.calls[1]
-        self.assertEqual(base, "/onetimeproducts/bot.tafs.credits.500")
+        self.assertEqual(self.calls[0][:2], ("GET", "/oneTimeProducts/bot.tafs.credits.500"))
+        method, base, query, body = self.calls[1]
+        self.assertEqual((method, base), ("PATCH", "/onetimeproducts/bot.tafs.credits.500"))
+        self.assertEqual(self.calls[2][:2], ("GET", "/oneTimeProducts/bot.tafs.credits.500"))
         self.assertEqual(query, {"updateMask": ["purchaseOptions"], "regionsVersion.version": ["2025/03"]})
         prices = {c["regionCode"]: c["price"] for c in body["purchaseOptions"][0]["regionalPricingAndAvailabilityConfigs"]}
         self.assertEqual(prices, {"FR": money("EUR", 11, 490_000_000), "US": money("USD", 9, 950_000_000)})
@@ -199,6 +207,11 @@ class Plan(PlayPrices):
         self.assertEqual(got[("bot.tafs.credits.500", "FR")], ("11.70", "EUR"))
         self.assertEqual(got[("bot.tafs.credits.500", "US")], ("9.95", "USD"))
         self.assertIn("bot.tafs.credits.1000: not on Play yet, nothing planned", notes)
+        # A pack Play has is read, with its purchase option's state and shape (field names and languages, no text).
+        self.assertIn("bot.tafs.credits.500: purchase option buy ACTIVE, priced in 2 countries; buyOption ['legacyCompatible']", notes)
+        self.assertIn("bot.tafs.credits.500: regions version 2025/03, listings in en-US, fr-FR, fields productId, regionsVersion, "
+                      "taxAndComplianceSettings", notes)
+        self.assertFalse(any("500 crédits" in n for n in notes), "a listing's text was printed")
         self.assertIn("bot.tafs.solo.monthly · A-EU: not priced on Play in IT, left as they are", notes)
         self.assertIn("bot.tafs.solo.monthly · A-EU: base FR 12.49 EUR → 12.45", notes)
         # Every row it writes is a row the table takes.
@@ -228,6 +241,17 @@ class Plan(PlayPrices):
             for price in spec["prices"].values():
                 p.amount(price)
 
+
+
+class Paths(unittest.TestCase):
+    def test_a_one_time_product_is_read_and_written_only_at_play_s_own_paths(self):
+        self.assertEqual(p.product_url(False, "bot.tafs.credits.500"), p.API + "/oneTimeProducts/bot.tafs.credits.500")
+        self.assertEqual(p.product_url(False, "bot.tafs.credits.500", write=True), p.API + "/onetimeproducts/bot.tafs.credits.500")
+        self.assertEqual(p.product_url(True, "bot.tafs.solo.monthly", write=True), p.API + "/subscriptions/bot.tafs.solo.monthly")
+        # The lower-case read and a camel-case write are refused before any request.
+        for method, path in (("GET", "/onetimeproducts/bot.tafs.credits.500"), ("PATCH", "/oneTimeProducts/bot.tafs.credits.500?x=1")):
+            with self.assertRaises(SystemExit):
+                p.call(method, p.API + path, "tok")
 
 if __name__ == "__main__":
     unittest.main()
