@@ -125,6 +125,14 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
     shot("3-needs-you")
   }
 
+  /** The Record: what each taf did and what was held, as it happened, in the sample's words. */
+  @Test fun record() {
+    phone()
+    app(sample())
+    tap(Words.Record.title)
+    shot("7-record")
+  }
+
   /**
    * Coach setting up a taf from the person's own words: its plan, a connection approved, and the rules to agree to. Coach's
    * words are tafs cloud's; the sample's stand-ins (`sample.coach.*`) are in each language, as the sample brief's are.

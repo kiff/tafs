@@ -63,22 +63,22 @@ class PlayImages(unittest.TestCase):
 
     def phone(self, locale="en-US", n=2, **kw):
         for i in range(n):
-            png(os.path.join(self.root, "phone-screenshots", locale, f"{i + 1}.png"), 1080, 1920, **kw)
+            png(os.path.join(self.root, "phone-frames", locale, f"{i + 1}.png"), 1080, 1920, **kw)
 
     def test_the_rules_are_plays(self):
         png(os.path.join(self.root, "wear-screenshots", "en-US", "1.png"), 450, 450, colour=6)
         png(os.path.join(self.root, "wear-screenshots", "de-DE", "1.png"), 450, 400)
         png(os.path.join(self.root, "feature-graphic", "en-US.png"), 1024, 512)
         self.phone("fr-FR", n=1)
-        png(os.path.join(self.root, "phone-screenshots", "it-IT", "1.png"), 1000, 2100)
-        png(os.path.join(self.root, "phone-screenshots", "it-IT", "2.png"), 1080, 1920)
+        png(os.path.join(self.root, "phone-frames", "it-IT", "1.png"), 1000, 2100)
+        png(os.path.join(self.root, "phone-frames", "it-IT", "2.png"), 1080, 1920)
         self.phone("xx-XX")
         _, problems = p.local(self.root)
         said = "; ".join(problems)
         self.assertIn("alpha channel", said)
         self.assertIn("square", said)
         self.assertIn("exactly 1024 x 500", said)
-        self.assertIn("phone-screenshots/fr-FR: 1 images, Play takes 2 to 8", said)
+        self.assertIn("phone-frames/fr-FR: 1 images, Play takes 2 to 8", said)
         self.assertIn("long side at most twice", said)
         self.assertIn("xx-XX: not one of the listing's languages", said)
         with self.assertRaises(SystemExit):
@@ -96,7 +96,7 @@ class PlayImages(unittest.TestCase):
         self.phone("en-US", n=3)
         first = p.digest(p.checked(self.root))
         self.assertEqual(first, p.digest(p.checked(self.root)))
-        os.rename(os.path.join(self.root, "phone-screenshots", "en-US", "1.png"), os.path.join(self.root, "phone-screenshots", "en-US", "9.png"))
+        os.rename(os.path.join(self.root, "phone-frames", "en-US", "1.png"), os.path.join(self.root, "phone-frames", "en-US", "9.png"))
         self.assertNotEqual(first, p.digest(p.checked(self.root)), "a new order is a new digest")
 
     def test_plan_reads_and_deletes_its_edit_unsaved(self):

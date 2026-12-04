@@ -11,7 +11,8 @@ language (docs/android-app.md, "The listing's images"). Never the listing's text
                                    be the one --check printed for these very files, so what's applied is what was read and agreed
 
 The images, each kind in its own folder, one folder per language (only LOCALES; a language with no folder is left as it is):
-  phone-screenshots/<locale>/*.png     2 to 8, in file-name order
+  phone-frames/<locale>/*.png          2 to 8, in file-name order: the framed screenshots (the app's own captures, from
+                                       phone-screenshots/, inside the listing's frames and words)
   wear-screenshots/<locale>/*.png      1 to 8, in file-name order: square, the app's own screen with no frame or caption
   feature-graphic/<locale>.png         exactly 1024 x 500
 
@@ -28,7 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # Play's own names for the kinds, each with this folder's layout for it.
 KINDS = {
-    "phoneScreenshots": "phone-screenshots",
+    "phoneScreenshots": "phone-frames",
     "wearScreenshots": "wear-screenshots",
     "featureGraphic": "feature-graphic",
 }

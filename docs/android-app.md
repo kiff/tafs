@@ -2335,6 +2335,7 @@ since Play refuses a phone screenshot whose long side is more than twice its sho
    for tafs cloud's words (`sample.coach.*`).
 5. **Sign in with KIFF**, the phone's one way: KIFF's code and Open KIFF to approve, while KIFF waits.
 6. **You're connected.**
+7. **The Record** (`7-record`): what each taf did and what was held, in the sample's words.
 
 The sample runs on the phone's own clock, so its held calls are waiting rather than expired, and the phone's fingerprint is set
 up for approvals and named in its language (`LocalBiometry`, as `MainActivity` provides it). The first-run card's picture of Needs you names it through `Biometry.approvingWith`: never the screen lock, which never approves, so a phone with no strong biometric reads "Approve once with your fingerprint" there. The sample's templates (`TafTemplates`) read their words each time, so each language draws its own. Its five jobs are
@@ -2359,8 +2360,8 @@ Otherwise the test still draws every screen, so one that no longer draws fails C
 
 Uploading them to Play's listing is a store change, made only on the owner's yes. `android/play/play_images.py` does it,
 from the **Play images** workflow (`play-images.yml`, by hand, on main only), for three kinds per listing language:
-`phone-screenshots/<locale>/` (2 to 8), `wear-screenshots/<locale>/` (1 to 8, square, the watch's own screen with no frame
-or caption, as Play's Wear rules want) and `feature-graphic/<locale>.png` (exactly 1024 × 500). A language with no folder
+`phone-frames/<locale>/` (2 to 8: the captures above inside the listing's frames and words, from the frames generator),
+`wear-screenshots/<locale>/` (1 to 8, square, the watch's own screen with no frame or caption, as Play's Wear rules want) and `feature-graphic/<locale>.png` (exactly 1024 × 500). A language with no folder
 is left as Play has it. It never touches the listing's text, a track or a release.
 
 - **Check** (`--check`, also in `test`): each image against Play's rules, read locally: PNG or JPEG with no alpha channel,
