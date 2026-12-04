@@ -387,14 +387,14 @@ def ends_in_99(currency: str, d: Decimal) -> bool:
 
 def fix_ending(currency: str, today: Decimal) -> Decimal:
     """
-    A price kept as Play has it, with only its ending fixed: one ending in .99 goes down to .95; a whole price ending in
-    99 goes down to the nearest whole price that doesn't (3,699 → 3,698). Any other price is left as it is.
+    A price kept as Play has it, with only its ending fixed: it goes down to the nearest price that doesn't end in 99, one
+    cent for a .99 (29.99 → 29.98) and one unit for a whole price (3,699 → 3,698). Any other price is left as it is.
     """
     if not ends_in_99(currency, today):
         return today
     if is_whole(currency, today):
         return today - 1
-    return today.quantize(Decimal("0.01")) - Decimal("0.04")
+    return today.quantize(Decimal("0.01")) - Decimal("0.01")
 
 
 def main() -> None:

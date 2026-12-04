@@ -458,7 +458,7 @@ than the build's commits nothing.
     the band's first country Play prices in the band's currency (France for A-EU, the United States for A). It's rounded
     down, to whole units for a currency without cents or a whole price of 100 or more, else to the cent, and a price that
     would end in .99 goes one cent lower. A country in no band keeps its own price on Play, with only its ending fixed
-    (`fix_ending`: .99 goes to .95, and a whole price ending in 99 goes one unit lower). Those rows are in the table too,
+    (`fix_ending`: a .99 goes one cent lower, and a whole price ending in 99 one unit lower). Those rows are in the table too,
     printed apart as "no band". A product Play doesn't have yet is listed and skipped. For each one-time product
     Play has, it also prints the product's shape (its regions version, its listings' language codes and its field names,
     never a listing's text) and each purchase option's state (`DRAFT`, `ACTIVE`, `INACTIVE`), the number of countries it's
@@ -489,7 +489,7 @@ than the build's commits nothing.
     A country's price is the template's price there today × (the new pack's price in `bands.json` ÷ the template's price
     in the band's base country today). The base country gets the band price exactly. A country in no band takes the
     template's own local price there × (the new pack's band A price ÷ the template's band A price, both in `bands.json`:
-    the ladder's own step), rounded down, with its ending fixed (`fix_ending`: .99 goes to .95, and a whole price ending
+    the ladder's own step), rounded down, with its ending fixed (`fix_ending`: a .99 goes one cent lower, and a whole price ending
     in 99 goes one unit lower). It's marked `no_band` and printed apart. No price ends in 99 (`ends_in_99`: cents of 99,
     or a whole price, in a currency without cents or of 100 or more, ending in 99), and both tables' checks refuse one.
   - **packs-plan** reads the template and checks each new pack isn't on Play. It writes the table that would create them

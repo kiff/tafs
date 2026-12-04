@@ -219,7 +219,8 @@ class Plan(PlayPrices):
         self.table(rows)
 
     def test_a_price_in_no_band_keeps_its_amount_with_only_the_ending_fixed(self):
-        self.assertEqual(p.fix_ending("GBP", Decimal("25.99")), Decimal("25.95"))
+        self.assertEqual(p.fix_ending("GBP", Decimal("25.99")), Decimal("25.98"))
+        self.assertEqual(p.fix_ending("EUR", Decimal("29.99")), Decimal("29.98"))
         self.assertEqual(p.fix_ending("USD", Decimal("11.49")), Decimal("11.49"))
         self.assertEqual(p.fix_ending("JPY", Decimal("1499")), Decimal("1498"))
         self.assertEqual(p.fix_ending("KRW", Decimal("19900")), Decimal("19900"))
@@ -243,9 +244,9 @@ class Plan(PlayPrices):
             {"regionCode": "CH", "newSubscriberAvailability": True, "price": money("CHF", 10, 0)})
         rows, notes = p.plan("tok", self.BANDS)
         got = {(r["product"], r["region"]): r["price"] for r in rows}
-        self.assertEqual(got[("bot.tafs.solo.monthly", "GB")], "9.95")
+        self.assertEqual(got[("bot.tafs.solo.monthly", "GB")], "9.98")
         self.assertNotIn(("bot.tafs.solo.monthly", "CH"), got, "a no-band price not ending in .99 was changed")
-        self.assertIn("bot.tafs.solo.monthly · no band · GB: 9.99 GBP → 9.95", notes)
+        self.assertIn("bot.tafs.solo.monthly · no band · GB: 9.99 GBP → 9.98", notes)
         self.table(rows)
 
     def test_the_table_refuses_a_whole_price_ending_in_99(self):
