@@ -16,7 +16,25 @@ import { type Lang, wordsIn } from "./words/index.js";
  * it. Moving between providers already on that list
  * is a configuration change, not a new consent; adding a provider to the list, or changing these words, raises it.
  */
-export const AI_CONSENT_VERSION = "2";
+export const AI_CONSENT_VERSION = "3";
+
+/**
+ * The versions a yes still lets through: "3" names pictures of websites a taf or Coach opens, and what's never pictured.
+ * A yes at "2" keeps every taf working as it did: the person is shown what's new once, and Not now keeps their yes at
+ * "2" (its words: "tafs keep working without them"). Only "3" lets a browser connection take pictures.
+ */
+const STILL_GIVEN: ReadonlySet<string> = new Set(["2", AI_CONSENT_VERSION]);
+
+/**
+ * The versions whose yes named pictures of websites: 3, the first to. A later version that still names them joins it, so
+ * a yes at 3 keeps allowing pictures after the next version ships.
+ */
+const PICTURES_GIVEN: ReadonlySet<string> = new Set(["3"]);
+
+/** Whether a yes lets a browser connection send the AI pictures of websites (planque's `look`). */
+export function allowsPictures(consent: AIConsent | undefined): boolean {
+  return consent !== undefined && PICTURES_GIVEN.has(consent.version);
+}
 
 /** Kept for the account's life (the store's records expire; this one far off). */
 const CONSENT_KEPT_MS = 10 * 365 * 24 * 3600_000;
@@ -40,15 +58,24 @@ const EARLIER_KEPT = 50;
 export interface AIConsentView {
   given: boolean;
   at?: string;
+  /** The version an Allow answers: always the current one. */
   version: string;
+  /** The version the yes was given to, when it's an earlier one that still lets tafs work. */
+  given_version?: string;
+  /** The lines the yes agreed to, or, with none given, the current ones. */
   words: { title: string; lines: string[]; allow: string; not_now: string; withdraw: string; given: string };
+  /**
+   * For a yes at an earlier version: what's new, shown once with Allow (answering `version`) and Not now (keeping the
+   * yes as it is), and the current version's lines. Apps that don't draw it show the yes as given, as before.
+   */
+  upgrade?: { whats_new: string; lines: string[] };
 }
 
 /** The person's consent for the current version, or undefined: none, withdrawn, or given to an older version. */
 export async function aiConsentOf(store: CoachStore | undefined, tenant: string, subject: string): Promise<AIConsent | undefined> {
   if (!store) return undefined;
   const kept = await store.get(aiConsentKey(tenant, subject)).catch(() => undefined) as Kept | undefined;
-  return kept && !kept.withdrawn_at && kept.version === AI_CONSENT_VERSION && typeof kept.at === "string" ? { at: kept.at, version: kept.version } : undefined;
+  return kept && !kept.withdrawn_at && typeof kept.version === "string" && STILL_GIVEN.has(kept.version) && typeof kept.at === "string" ? { at: kept.at, version: kept.version } : undefined;
 }
 
 /**
@@ -67,14 +94,20 @@ export function aiSourceLine(src: AISource | undefined, lang: Lang): string | un
 /** What the apps draw. `now`, the "Right now" line (aiSourceLine), goes under the second line, which names who runs it. */
 export function aiConsentView(consent: AIConsent | undefined, lang: Lang, now?: string): AIConsentView {
   const w = wordsIn(lang);
-  const lines = [...w.ai_consent_lines];
-  if (now) lines.splice(2, 0, now);
+  const withNow = (l: readonly string[]) => {
+    const lines = [...l];
+    if (now) lines.splice(2, 0, now);
+    return lines;
+  };
+  const earlier = consent && consent.version !== AI_CONSENT_VERSION;
   return {
     given: consent !== undefined,
     ...(consent ? { at: consent.at } : {}),
     version: AI_CONSENT_VERSION,
-    words: { title: w.ai_consent_title, lines, allow: w.ai_consent_allow, not_now: w.ai_consent_not_now,
-      withdraw: w.ai_consent_withdraw, given: w.ai_consent_given },
+    ...(earlier ? { given_version: consent.version } : {}),
+    words: { title: w.ai_consent_title, lines: withNow(earlier ? w.ai_consent_lines_v2 : w.ai_consent_lines), allow: w.ai_consent_allow,
+      not_now: w.ai_consent_not_now, withdraw: w.ai_consent_withdraw, given: w.ai_consent_given },
+    ...(earlier ? { upgrade: { whats_new: w.ai_consent_whats_new, lines: withNow(w.ai_consent_lines) } } : {}),
   };
 }
 
@@ -200,6 +233,33 @@ export async function takeOver(store: CoachStore, tenant: string, taf: string, s
   const t: TafConsent = { subject, at: now.toISOString(), by: "took_over" };
   await store.put(tafConsentKey(tenant, taf), t, new Date(now.getTime() + CONSENT_KEPT_MS));
   return t;
+}
+
+/**
+ * The account's picture yes (consent version 3, allowsPictures): the first yes at 3 from someone who manages its tafs,
+ * kept beside the first yes. Only it lets a browser connection that takes pictures (planque's `look`) be approved. It
+ * counts while that person's own yes still allows pictures and they're on the account; once it doesn't, the next yes at 3
+ * a manager gives takes its place.
+ */
+export const picturesYesKey = (tenant: string) => `${tenant}#ai-consent-pictures`;
+
+/** Keeps a manager's yes at 3 as the account's picture yes, unless one that still counts is kept. */
+export async function recordPicturesYes(store: CoachStore, tenant: string, subject: string, now: Date): Promise<void> {
+  if (!allowsPictures(await aiConsentOf(store, tenant, subject))) return;
+  if (await accountPicturesYes(store, tenant)) return;
+  await store.put(picturesYesKey(tenant), { subject, at: now.toISOString(), by: "first_yes" } satisfies TafConsent, new Date(now.getTime() + CONSENT_KEPT_MS));
+}
+
+/**
+ * Whose yes lets the account's browser connections take pictures, or undefined: none kept, that person's yes no longer
+ * allows pictures (withdrawn), or they've left the account. A read that fails reads as none, so pictures are refused.
+ */
+export async function accountPicturesYes(store: CoachStore | undefined, tenant: string): Promise<{ subject: string } | undefined> {
+  if (!store) return undefined;
+  const kept = await store.get(picturesYesKey(tenant)).catch(() => undefined) as TafConsent | undefined;
+  if (typeof kept?.subject !== "string") return undefined;
+  if (await store.get(consentGoneKey(tenant, kept.subject)).catch(() => undefined)) return undefined;
+  return allowsPictures(await aiConsentOf(store, tenant, kept.subject)) ? { subject: kept.subject } : undefined;
 }
 
 /** Keeps the account's first yes from someone who manages its tafs; a later one changes nothing. */

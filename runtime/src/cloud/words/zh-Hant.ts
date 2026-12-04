@@ -100,6 +100,7 @@ export const zhHant: Words = {
   approval_nothing_new: (vendor: string) => `${vendor} 已連接。沒有新的內容需要核准，因此未核准任何內容。`,
   approval_digest_mismatch: "此請求與它所要求的內容不符。未核准任何內容。",
   approval_no_grant: "沒有該識別碼的連線。",
+  approval_look_not_consented: "這個連線會把網站的圖片傳送給 AI，而您的帳號尚未允許。請在「帳號 › 您的資料與 AI」中允許，然後再核准一次。",
   approval_removed_tafs_connection: (app: string) => `此 ${app} 連線屬於已移除的 taf，因此這裡不會使用。Coach 會改為為此 taf 連接 ${app}。`,
   approval_other_tafs_connection: (app: string) => `此 Card 是給另一個 taf 的，不是給此 ${app} 連線的。Coach 會以此 taf 自己的連線再次顯示核准。`,
   approval_earlier_connection: (app: string) => `此 ${app} 連線是在較早的對話中開始的，因此不會在這裡繼續。Coach 會為此 taf 再次要求 ${app}。`,
@@ -1088,7 +1089,11 @@ export const zhHant: Words = {
   sheet_disconnect: "中斷連線",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} 已連接（唯讀）` : `${vendor} 已連接`),
   ai_consent_title: "您的資料與 AI",
-  ai_consent_lines: ["tafs 為 Coach 與您的 taf 使用 Anthropic 的 Claude AI。","Claude 由 Anthropic 或我們子處理者頁面上列出的其中一家雲端供應商為我們運行。該頁面說明是哪一家，以及在哪裡。","Coach 與您的 taf 是 AI 代理：它們寫的內容由 AI 產生，可能有誤。taf 傳送到貴公司外部的訊息，會註明是由 AI 代理撰寫。","傳送給它的內容：您寫給 Coach 與您的 taf 的內容、您附加的檔案、您已連接的應用程式在 taf 工作時回傳給它的內容，以及 Coach 在應用程式中協助您時您螢幕上的內容。","絕不會傳送的內容：您已連接的應用程式所使用的密碼與金鑰，或您的指紋。","運行它的公司用它來回答，並在 30 天內刪除，除非被標示為違反該公司的使用規則，或法律要求保留。","在您允許之前不會傳送任何東西。您可以在「帳號」中撤回。"],
+  ai_consent_lines: ["tafs 為 Coach 與您的 taf 使用 Anthropic 的 Claude AI。", "Claude 由 Anthropic 或我們子處理者頁面上列出的其中一家雲端供應商為我們運行。該頁面說明是哪一家，以及在哪裡。", "Coach 與您的 taf 是 AI 代理：它們寫的內容由 AI 產生，可能有誤。taf 傳送到貴公司外部的訊息，會註明是由 AI 代理撰寫。", "傳送給它的內容：您寫給 Coach 與您的 taf 的內容、您附加的檔案、您已連接的應用程式在 taf 工作時回傳給它的內容，以及 Coach 在應用程式中協助您時您螢幕上的內容，以及 taf 或 Coach 為您開啟的網站畫面。", "絕不會傳送的內容：您已連接的應用程式與網站所使用的密碼、代碼與金鑰、在網站上輸入的卡號與安全碼，或您的指紋。畫面中這些欄位會被遮蓋，否則不會擷取；接受付款的頁面絕不擷取畫面。", "運行它的公司用它來回答，並在 30 天內刪除，除非被標示為違反該公司的使用規則，或法律要求保留。", "在您允許之前不會傳送任何東西。您可以在「帳號」中撤回。"],
+  // The lines a yes at version 2 agreed to, shown to whoever gave it until they answer version 3.
+  ai_consent_lines_v2: ["tafs 為 Coach 與您的 taf 使用 Anthropic 的 Claude AI。","Claude 由 Anthropic 或我們子處理者頁面上列出的其中一家雲端供應商為我們運行。該頁面說明是哪一家，以及在哪裡。","Coach 與您的 taf 是 AI 代理：它們寫的內容由 AI 產生，可能有誤。taf 傳送到貴公司外部的訊息，會註明是由 AI 代理撰寫。","傳送給它的內容：您寫給 Coach 與您的 taf 的內容、您附加的檔案、您已連接的應用程式在 taf 工作時回傳給它的內容，以及 Coach 在應用程式中協助您時您螢幕上的內容。","絕不會傳送的內容：您已連接的應用程式所使用的密碼與金鑰，或您的指紋。","運行它的公司用它來回答，並在 30 天內刪除，除非被標示為違反該公司的使用規則，或法律要求保留。","在您允許之前不會傳送任何東西。您可以在「帳號」中撤回。"],
+  // Shown once to whoever gave a yes at version 2, with Allow and Not now: Not now keeps their yes at 2.
+  ai_consent_whats_new: "新功能：tafs 可將網站畫面傳送給 AI，讓它像您一樣看到頁面。若您選擇「現在不要」，您的 taf 會在沒有畫面的情況下繼續運作。",
   ai_consent_now_anthropic: "目前：由 Anthropic 直接執行，位於美國及其他國家。",
   ai_consent_now_bedrock: "目前：Amazon Web Services，位於歐盟。",
   ai_consent_now_vertex: "目前：Google Cloud，位於歐盟，可能為了濫用檢查而與 Anthropic 分享。",
