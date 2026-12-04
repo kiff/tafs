@@ -111,6 +111,8 @@
   }
 
   const SECRET_NAMES = /(otp|one.?time|2fa|mfa|totp|verification.?code|security.?code|auth.?code|passcode|pin\b)/i;
+  // A password shown as text (a "show password" toggle turns its type to text): its name, id or label says so.
+  const PASSWORD_NAMES = /(passw(or)?d|\bpwd\b)/i;
   const CARD_NAMES = /(card.?number|cardnum|cc.?num|cc-?number|cvc|cvv|csc|card.?code|expir|exp.?date|cc-?exp)/i;
 
   /** A field's kind, as the extension tells fields apart: planque's set (`wireKind`), plus `username` and `radio`. */
@@ -121,7 +123,7 @@
     const named = (el.name || "") + " " + (el.id || "") + " " + (el.getAttribute("aria-label") || "");
     if (tag === "select") return "select";
     if (tag === "textarea") return "textarea";
-    if (type === "password" || /current-password|new-password/.test(auto)) return "password";
+    if (type === "password" || /current-password|new-password/.test(auto) || (type === "text" && PASSWORD_NAMES.test(named))) return "password";
     if (/cc-number|cc-csc|cc-exp/.test(auto) || CARD_NAMES.test(named)) return "card";
     if (auto.includes("one-time-code") || SECRET_NAMES.test(named)) return "code";
     if (auto.includes("username")) return "username";

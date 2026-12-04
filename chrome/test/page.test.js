@@ -42,6 +42,7 @@ const SHOP = `<!doctype html><html><head><title>Shop · checkout key sk_live_${"
   <input type="hidden" name="csrf" value="secret-token">
   <select id="size" aria-label="Size"><option>S</option><option>M</option></select>
   <input id="news" type="checkbox" aria-label="Newsletter">
+  <label for="pw2">Show password</label><input id="pw2" type="text" name="password" value="hunter33">
   <button type="submit" id="save">Save</button>
 </form>
 <a href="https://shop.example/reset?token=abc123&page=2">Reset</a>
@@ -100,6 +101,9 @@ test("a read names fields, controls and links by ref, and masks every secret", {
   assert.equal(byLabel.Code.kind, "code");
   assert.equal(byLabel.Code.value, undefined, "a one-time code is never read");
   assert.ok(!JSON.stringify(read).includes("hunter22"));
+  // A password shown as text (a "show password" toggle) is still a password, by its name.
+  assert.equal(byLabel["Show password"].kind, "password");
+  assert.ok(!JSON.stringify(read).includes("hunter33"), "a shown password is never read");
   assert.ok(!JSON.stringify(read).includes("987654"));
   assert.ok(!JSON.stringify(read).includes("secret-token"), "hidden inputs aren't read");
   assert.deepEqual(byLabel.Size.options, ["S", "M"]);
