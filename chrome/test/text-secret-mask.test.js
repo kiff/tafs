@@ -209,3 +209,136 @@ test("the label and user-info scanners agree with the vector's regexes", () => {
   }
   assert.ok(labels > 1000 && infos > 100, `${labels} labels and ${infos} user infos read`);
 });
+
+// Round 4: a password stated in prose (a welcome or reset mail), read after each language's password words.
+const { STATED_WORDS, STATED_IS, statedPasswords } = globalThis.TafsMask;
+
+test("the password words and is words are the vector's", () => {
+  assert.deepEqual(STATED_WORDS, v.password_words, "STATED_WORDS: write it again from the vector's password_words");
+  assert.deepEqual(STATED_IS, v.password_is, "STATED_IS: write it again from the vector's password_is");
+});
+
+test("a password stated after every password word, by each joiner, is masked, and prose stays", () => {
+  const pw = "Xy7kq2Lm";
+  for (const [lang, ws] of Object.entries(v.password_words)) {
+    const joined = v.joined_languages.includes(lang);
+    for (const w of ws) {
+      const texts = [`${w}: ${pw}`, `${w} - ${pw}`, `${w}\n${pw}`, `${w} ${pw}`, ...v.password_is[lang].map((is) => `${w} ${is} ${pw}`)];
+      if (joined) texts.push(...v.password_is[lang].map((is) => `${w}${is}${pw}`));
+      for (const t of texts) assert.equal(maskText(t, ""), t.replace(pw, "[masked]"), `${lang}: ${JSON.stringify(t)}`);
+      for (const prose of ["incorrect", "Required", "8 characters", "required."]) {
+        for (const t of [`${w} ${prose}`, ...v.password_is[lang].map((is) => `${w} ${is} ${prose}`)]) {
+          assert.equal(maskText(t, ""), t, `${lang}: ${JSON.stringify(t)}`);
+        }
+      }
+    }
+  }
+});
+
+/** The vector's reference for the stated password (runtime/test/text-secret-mask.test.ts): a regex per joiner, tried in order. */
+function statedReference(view) {
+  const fold = (s) => s.toLowerCase().replace(/[\p{Cf}\p{M}]/gu, "");
+  let lv = "";
+  for (const c of view) {
+    const l = fold(c);
+    lv += l.length === c.length ? l : c;
+  }
+  const words = [...new Set(Object.values(v.password_words).flat().map(fold))].map((word) => {
+    const langs = Object.entries(v.password_words).filter(([, ws]) => ws.some((w) => fold(w) === word)).map(([l]) => l);
+    return { word, joined: langs.some((l) => v.joined_languages.includes(l)), is: [...new Set(langs.flatMap((l) => v.password_is[l].map(fold)))] };
+  });
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const SP = "[ \\t]";
+  const COLON = "[:\uff1a\u17d6\u055d]";
+  const PUNCT = "[:\uff1a\u17d6\u055d=\\-\u2013\u2014]";
+  const LINE_PUNCT = "[:\uff1a\u17d6\u055d\\-\u2013\u2014]";
+  const extra = (k) => (k ? `(?:${SP}+\\p{L}+){${k}}` : "");
+  const QUOTES = "\"'`\u201c\u201d\u2018\u2019\u00ab\u00bb\u201e\u300c\u300d";
+  const shaped = (p) => (p.length >= 6 && /[0-9]/.test(p)) || (p.length >= 8 && (p.slice(1).match(/[A-Z]/g) ?? []).length >= 2 && /[a-z]/.test(p));
+  const valueAt = (q, line) => {
+    if (q < view.length && QUOTES.includes(view[q])) q++;
+    const m = /[!#-&(-;=?-_a-~]+/y;
+    m.lastIndex = q;
+    const r = m.exec(view);
+    if (!r) return null;
+    const end = q + r[0].length;
+    const p = r[0].replace(/[.,;:!?)\]}]+$/, "");
+    if (!shaped(p) || /^(?:https?:)?\/\//i.test(p)) return null;
+    if (line && !new RegExp(`^[${QUOTES}]?[ \\t]*(?:\\n|$)`).test(view.slice(end))) return null;
+    return [q, q + p.length];
+  };
+  const found = [];
+  for (const { word, joined, is } of words) {
+    const I = is.map(esc).join("|");
+    const after = `${SP}*(?:${COLON}${SP}*)?`;
+    const ahead = joined ? "" : `(?=[ \\t]|${COLON})`;
+    const ks = [0, 1, 2, 3];
+    const list = [
+      ...ks.map((k) => `${extra(k)}${SP}*${PUNCT}${SP}*`),
+      ...(I ? ks.map((k) => `${extra(k)}${k || !joined ? `${SP}+` : `${SP}*`}(?:${I})${ahead}${after}`) : []),
+      joined ? `${SP}*` : `${SP}+`,
+    ];
+    const alts = [...list.map((src) => [new RegExp(src, "uy"), false]), [new RegExp(`${SP}*(?:${LINE_PUNCT}${SP}*)?\\n(?:${SP}*\\n)*${SP}*`, "uy"), true]];
+    for (let at = lv.indexOf(word); at >= 0; at = lv.indexOf(word, at + 1)) {
+      const p = at + word.length;
+      if (!joined && at > 0 && /\p{L}/u.test([...lv.slice(Math.max(0, at - 2), at)].pop() ?? "")) continue;
+      if (!joined && p < lv.length && /\p{L}/u.test(String.fromCodePoint(lv.codePointAt(p)))) continue;
+      for (const [re, line] of alts) {
+        re.lastIndex = p;
+        const m = re.exec(lv);
+        if (!m) continue;
+        const span = valueAt(p + m[0].length, line);
+        if (span) {
+          found.push(span);
+          break;
+        }
+      }
+    }
+  }
+  return found.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
+
+test("the stated-password scanner agrees with the vector's regexes", () => {
+  const alphabets = [
+    ["password", "Password", "PASSWORD", "passcode", "mot de passe", "est", "is", "es", "e", "è", "temporaire", "lautet", "passwort", ":", "\uff1a", "=", "-", "\u2013", " ", " ", "\t", "\n", "\n\n", '"', "'", "\u00ab", ".", ",", ")", "Xy7kq2Lm", "XyKqLmPz", "abc", "12", "9", "A", "x", "//", "https://", "é", "\u0130", "for", "Acme", "will be", "\u17d6", "\u055d", "jelszava", "şifreniz", "'dir"],
+    ["パスワード", "は", "密码", "是", "为", "비밀번호", "는", "입니다", "รหัสผ่าน", "คือ", "：", " ", "\n", "Xy7kq2Lm", "AbCdEfGh", "1", "x", "。", "「", "」", "-"],
+    ["şifre", "ŞİFRE", "hasło", "to", "jest", "senha", "é", "contraseña", "es", "पासवर्ड", "है", "كلمة المرور", "هي", "Xy7kq2Lm", "123456", " ", "\n", ":", "a", "Z", "\u200b"],
+  ];
+  let seed = 4242;
+  const pick = (n) => {
+    seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
+    return (seed >>> 8) % n;
+  };
+  let read = 0;
+  for (const bits of alphabets) {
+    for (let t = 0; t < 30_000; t++) {
+      let s = "";
+      for (let n = 1 + pick(14); n > 0; n--) s += bits[pick(bits.length)];
+      const ref = statedReference(s);
+      read += ref.length;
+      assert.deepEqual(statedPasswords(s), ref, JSON.stringify(s));
+    }
+  }
+  assert.ok(read > 3000, `${read} stated passwords read`);
+});
+
+test("a long page of password words stays one pass", () => {
+  const n = 400_000;
+  const pages = [
+    "password=".repeat(n / 9),
+    "password ".repeat(n / 9) + "Xy7kq2Lm",
+    "password:\n\n".repeat(n / 11),
+    "Password\n" + "\n".repeat(n) + "Xy7kq2Lm",
+    "password " + "a".repeat(n) + "1",
+    "password is ".repeat(n / 12) + "Xy7kq2Lm",
+    "mot de passe temporaire est ".repeat(n / 28),
+    "パスワードは".repeat(n / 6) + "Xy7kq2Lm",
+    "password " + "Xy7kq2Lm.".repeat(n / 9),
+  ];
+  for (const page of pages) {
+    const t0 = performance.now();
+    maskText(page, "");
+    const ms = performance.now() - t0;
+    assert.ok(ms < 3000, `${ms.toFixed(0)} ms for ${JSON.stringify(page.slice(0, 30))}…`);
+  }
+});

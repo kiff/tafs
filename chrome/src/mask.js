@@ -304,7 +304,7 @@
   const CREDENTIAL_WORDS = Object.freeze({
     "en": ["key", "apikey", "accesskey", "privatekey", "secretkey", "authkey", "token", "accesstoken", "authtoken", "secret", "password", "passphrase", "passcode", "credential", "bearer"],
     "ar": ["مفتاح", "رمز مميز", "رمز الوصول", "سر", "كلمة المرور", "كلمة السر"],
-    "az": ["açar", "acar", "token", "gizli", "şifrə", "sifre", "parol"],
+    "az": ["açar", "acar", "token", "gizli", "şifrə", "sifre", "parol", "şifrəniz", "parolunuz"],
     "bg": ["ключ", "токен", "тайна", "парола"],
     "bn": ["চাবি", "টোকেন", "গোপন", "পাসওয়ার্ড"],
     "ca": ["clau", "testimoni", "secret", "contrasenya"],
@@ -316,19 +316,19 @@
     "he": ["מפתח", "טוקן", "אסימון", "סוד", "סיסמה", "סיסמא"],
     "hi": ["कुंजी", "टोकन", "गुप्त", "पासवर्ड"],
     "hr": ["ključ", "kljuc", "token", "tajna", "lozinka"],
-    "hu": ["kulcs", "token", "titok", "jelszó", "jelszo"],
-    "hy": ["բանալի", "տոկեն", "գաղտնի", "գաղտնաբառ"],
+    "hu": ["kulcs", "token", "titok", "jelszó", "jelszo", "jelszava", "jelszavad", "jelszavát"],
+    "hy": ["բանալի", "տոկեն", "գաղտնի", "գաղտնաբառ", "գաղտնաբառը", "գաղտնաբառն"],
     "id": ["kunci", "token", "rahasia", "kata sandi"],
     "it": ["chiave", "token", "segreto", "password", "credenziali"],
     "ja": ["キー", "鍵", "トークン", "シークレット", "秘密", "パスワード"],
-    "ka": ["გასაღები", "ტოკენი", "საიდუმლო", "პაროლი"],
+    "ka": ["გასაღები", "ტოკენი", "საიდუმლო", "პაროლი", "პაროლია"],
     "km": ["សោ", "ថូខឹន", "សម្ងាត់", "ពាក្យសម្ងាត់"],
     "ko": ["키", "토큰", "시크릿", "비밀", "비밀번호", "암호"],
     "lo": ["ກະແຈ", "ໂທເຄັນ", "ຄວາມລັບ", "ລະຫັດຜ່ານ"],
-    "lt": ["raktas", "raktą", "rakta", "žetonas", "zetonas", "paslaptis", "slaptažodis", "slaptazodis"],
+    "lt": ["raktas", "raktą", "rakta", "žetonas", "zetonas", "paslaptis", "slaptažodis", "slaptazodis", "slaptažodį"],
     "lv": ["atslēga", "atslega", "marķieris", "markieris", "žetons", "zetons", "noslēpums", "noslepums", "parole"],
     "mk": ["клуч", "токен", "тајна", "лозинка"],
-    "mn": ["түлхүүр", "токен", "нууц"],
+    "mn": ["түлхүүр", "токен", "нууц", "нууц үг"],
     "ne": ["कुञ्जी", "साँचो", "टोकन", "गोप्य", "पासवर्ड"],
     "nl": ["sleutel", "token", "geheim", "wachtwoord"],
     "pl": ["klucz", "token", "sekret", "hasło", "haslo"],
@@ -340,8 +340,8 @@
     "sq": ["çelës", "çelësi", "celes", "celesi", "token", "sekret", "fjalëkalim", "fjalekalim"],
     "sr-Latn": ["ključ", "kljuc", "token", "tajna", "lozinka"],
     "th": ["คีย์", "กุญแจ", "โทเค็น", "ความลับ", "รหัสผ่าน"],
-    "tk": ["açar", "acar", "token", "gizlin", "parol", "açar söz"],
-    "tr": ["anahtar", "token", "belirteç", "belirtec", "gizli", "şifre", "sifre", "parola"],
+    "tk": ["açar", "acar", "token", "gizlin", "parol", "açar söz", "parolyňyz"],
+    "tr": ["anahtar", "token", "belirteç", "belirtec", "gizli", "şifre", "sifre", "parola", "şifreniz", "şifren", "parolanız"],
     "ur": ["کلید", "ٹوکن", "خفیہ", "پاس ورڈ"],
     "vi": ["khóa", "khoá", "khoa", "mã thông báo", "ma thong bao", "bí mật", "bi mat", "mật khẩu", "mat khau"],
     "zh-Hans": ["密钥", "秘钥", "令牌", "密码", "机密"],
@@ -349,6 +349,100 @@
   });
   // Languages written without spaces between words: their words may be found anywhere, every other one after a non-letter.
   const JOINED_LANGUAGES = Object.freeze(["ar", "he", "ja", "km", "ko", "lo", "th", "ur", "zh-Hans", "zh-Hant"]);
+  // A password stated in prose: each language's words for password, and the words that say "is" between one and its
+  // value. The vector's password_words and password_is, written out as the credential words are.
+  const STATED_WORDS = Object.freeze({
+    "en": ["password", "passphrase", "passcode"],
+    "ar": ["كلمة المرور", "كلمة السر"],
+    "az": ["şifrə", "sifre", "parol", "şifrəniz", "parolunuz"],
+    "bg": ["парола"],
+    "bn": ["পাসওয়ার্ড"],
+    "ca": ["contrasenya"],
+    "cs": ["heslo"],
+    "de": ["passwort", "kennwort"],
+    "es": ["contraseña", "contrasena"],
+    "et": ["parool", "salasõna", "salasona"],
+    "fr": ["mot de passe"],
+    "he": ["סיסמה", "סיסמא"],
+    "hi": ["पासवर्ड"],
+    "hr": ["lozinka"],
+    "hu": ["jelszó", "jelszo", "jelszava", "jelszavad", "jelszavát"],
+    "hy": ["գաղտնաբառ", "գաղտնաբառը", "գաղտնաբառն"],
+    "id": ["kata sandi"],
+    "it": ["password"],
+    "ja": ["パスワード"],
+    "ka": ["პაროლი", "პაროლია"],
+    "km": ["ពាក្យសម្ងាត់"],
+    "ko": ["비밀번호", "암호"],
+    "lo": ["ລະຫັດຜ່ານ"],
+    "lt": ["slaptažodis", "slaptazodis", "slaptažodį"],
+    "lv": ["parole"],
+    "mk": ["лозинка"],
+    "mn": ["нууц үг"],
+    "ne": ["पासवर्ड"],
+    "nl": ["wachtwoord"],
+    "pl": ["hasło", "haslo"],
+    "pt": ["senha", "palavra-passe"],
+    "pt-BR": ["senha"],
+    "ro": ["parolă", "parola"],
+    "sk": ["heslo"],
+    "sl": ["geslo"],
+    "sq": ["fjalëkalim", "fjalekalim"],
+    "sr-Latn": ["lozinka"],
+    "th": ["รหัสผ่าน"],
+    "tk": ["parol", "parolyňyz"],
+    "tr": ["şifre", "sifre", "parola", "şifreniz", "şifren", "parolanız"],
+    "ur": ["پاس ورڈ"],
+    "vi": ["mật khẩu", "mat khau"],
+    "zh-Hans": ["密码"],
+    "zh-Hant": ["密碼"],
+  });
+  const STATED_IS = Object.freeze({
+    "en": ["is", "was", "will be"],
+    "ar": ["هي", "هو", "ستكون"],
+    "az": [],
+    "bg": ["е", "гласи"],
+    "bn": ["হল", "হলো"],
+    "ca": ["és", "es", "serà"],
+    "cs": ["je", "zní", "zni"],
+    "de": ["ist", "lautet"],
+    "es": ["es", "será"],
+    "et": ["on"],
+    "fr": ["est", "sera"],
+    "he": ["היא", "הוא", "הינה"],
+    "hi": [],
+    "hr": ["je", "glasi"],
+    "hu": [],
+    "hy": ["է"],
+    "id": ["adalah", "ialah"],
+    "it": ["è", "e", "sarà"],
+    "ja": ["は", "が"],
+    "ka": ["არის"],
+    "km": ["គឺ"],
+    "ko": ["는", "은", "가", "이"],
+    "lo": ["ແມ່ນ", "ຄື"],
+    "lt": ["yra"],
+    "lv": ["ir"],
+    "mk": ["е", "гласи"],
+    "mn": ["бол"],
+    "ne": [],
+    "nl": ["is", "luidt"],
+    "pl": ["to", "jest", "brzmi"],
+    "pt": ["é", "e", "será"],
+    "pt-BR": ["é", "e", "será"],
+    "ro": ["este", "e", "va fi"],
+    "sk": ["je", "znie"],
+    "sl": ["je", "se glasi", "glasi"],
+    "sq": ["është", "eshte", "do të jetë", "do te jete"],
+    "sr-Latn": ["je", "glasi"],
+    "th": ["คือ"],
+    "tk": [],
+    "tr": [],
+    "ur": [],
+    "vi": ["là", "la"],
+    "zh-Hans": ["是", "为"],
+    "zh-Hant": ["是", "為"],
+  });
 
   const fold = (s) => String(s).toLowerCase().replace(/[\p{Cf}\p{M}]/gu, "");
   const FOLDED_WORDS = Object.entries(CREDENTIAL_WORDS).flatMap(([lang, ws]) =>
@@ -390,6 +484,142 @@
       }
       return lineHas(start, next) || (prev !== null && lineHas(prev[0], prev[1]));
     };
+  }
+
+  // Each password word, folded, with the is words of every language that lists it, and whether a joined language's.
+  const STATED = [...new Set(Object.values(STATED_WORDS).flat().map(fold))].map((word) => {
+    const langs = Object.keys(STATED_WORDS).filter((l) => STATED_WORDS[l].some((w) => fold(w) === word));
+    return { word, joined: langs.some((l) => JOINED_LANGUAGES.includes(l)), is: [...new Set(langs.flatMap((l) => STATED_IS[l].map(fold)))] };
+  });
+  const STATED_PUNCT = ":\uff1a\u17d6\u055d=-\u2013\u2014";
+  const LINE_PUNCT = ":\uff1a\u17d6\u055d-\u2013\u2014";
+  const COLONS = ":\uff1a\u17d6\u055d";
+  const STATED_QUOTES = "\"'`\u201c\u201d\u2018\u2019\u00ab\u00bb\u201e\u300c\u300d";
+  const STATED_TRAIL = ".,;:!?)]}";
+  const valueChar = (c) => c >= "!" && c <= "~" && c !== '"' && c !== "'" && c !== "`" && c !== "<" && c !== ">";
+
+  /** The view lower-cased one character for one: a character whose lower case is longer (İ) stays as it is, unless
+   *  dropping its marks makes it one again (İ as i). */
+  function lowered(v) {
+    if (!/[^\x00-\x7f]/.test(v)) return v.toLowerCase();
+    let out = "";
+    for (const c of v) {
+      const l = fold(c);
+      out += l.length === c.length ? l : c;
+    }
+    return out;
+  }
+
+  /** Each password stated in prose in the view `v` ("Your temporary password is Xy7kq2Lm", "Mot de passe : …", "パスワードは
+   *  … です", or "Password" with the value alone on the next line), as [from, to) pairs in order. After each password word,
+   *  its joiners are tried in the vector's order and the first whose value is password-shaped is read. One pass: each run
+   *  of value characters is read once, however many words point into it. */
+  function statedPasswords(v) {
+    const lv = lowered(v);
+    const n = v.length;
+    const spaces = (i) => {
+      while (i < n && (lv[i] === " " || lv[i] === "\t")) i++;
+      return i;
+    };
+    const letterAt = (i) => i < n && LETTER.test(String.fromCodePoint(lv.codePointAt(i)));
+    // k words of letters, each after one or more spaces: where the last ends, or -1.
+    const extraWords = (p, k) => {
+      let i = p;
+      for (let w = 0; w < k; w++) {
+        const j = spaces(i);
+        if (j === i || !letterAt(j)) return -1;
+        i = j;
+        while (letterAt(i)) i += lv.codePointAt(i) > 0xffff ? 2 : 1;
+      }
+      return i;
+    };
+    // The run of value characters being read, and counts along it so a value from anywhere in it is judged at once.
+    let runFrom = -1;
+    let runTo = -1;
+    let runCut = -1;
+    let digits = null;
+    let uppers = null;
+    let lowers = null;
+    const value = (q, line) => {
+      if (q < n && STATED_QUOTES.includes(v[q])) q++;
+      if (!(q >= runFrom && q < runTo)) {
+        if (q >= n || !valueChar(v[q])) return null;
+        runFrom = runTo = q;
+        while (runTo < n && valueChar(v[runTo])) runTo++;
+        runCut = runTo;
+        while (runCut > runFrom && STATED_TRAIL.includes(v[runCut - 1])) runCut--;
+        const len = runTo - runFrom;
+        digits = new Int32Array(len + 1);
+        uppers = new Int32Array(len + 1);
+        lowers = new Int32Array(len + 1);
+        for (let k = 0; k < len; k++) {
+          const c = v[runFrom + k];
+          digits[k + 1] = digits[k] + (c >= "0" && c <= "9" ? 1 : 0);
+          uppers[k + 1] = uppers[k] + (c >= "A" && c <= "Z" ? 1 : 0);
+          lowers[k + 1] = lowers[k] + (c >= "a" && c <= "z" ? 1 : 0);
+        }
+      }
+      const to = Math.max(q, runCut);
+      const a = q - runFrom;
+      const b = to - runFrom;
+      const shaped = (b - a >= 6 && digits[b] > digits[a]) || (b - a >= 8 && lowers[b] > lowers[a] && uppers[b] - uppers[a + 1] >= 2);
+      if (!shaped || lv.startsWith("//", q) || lv.startsWith("http://", q) || lv.startsWith("https://", q)) return null;
+      if (line) {
+        let k = runTo;
+        if (k < n && STATED_QUOTES.includes(v[k])) k++;
+        while (k < n && (v[k] === " " || v[k] === "\t")) k++;
+        if (k < n && v[k] !== "\n") return null;
+      }
+      return [q, to];
+    };
+    // After a punctuation joiner at q (any spaces before it already read): the value, or null.
+    const punct = (q) => (q < n && STATED_PUNCT.includes(lv[q]) ? value(spaces(q + 1), false) : null);
+    // An is word at q: the value after it, or null; the first is word that fits is the one read.
+    const isWord = (q, is, joined) => {
+      for (const w of is) {
+        if (!lv.startsWith(w, q)) continue;
+        let r = q + w.length;
+        if (!joined && !(r < n && (lv[r] === " " || lv[r] === "\t" || COLONS.includes(lv[r])))) continue;
+        r = spaces(r);
+        if (r < n && COLONS.includes(lv[r])) r = spaces(r + 1);
+        return value(r, false);
+      }
+      return null;
+    };
+    const found = [];
+    for (const { word, joined, is } of STATED) {
+      for (let at = lv.indexOf(word); at >= 0; at = lv.indexOf(word, at + 1)) {
+        const p = at + word.length;
+        if (!joined && at > 0 && LETTER.test(Array.from(lv.slice(Math.max(0, at - 2), at)).pop())) continue;
+        if (!joined && letterAt(p)) continue;
+        const s0 = spaces(p);
+        let got = null;
+        // A punctuation joiner, with no word before it, then one, two or three.
+        for (let k = 0; k < 4 && !got; k++) {
+          const e = extraWords(p, k);
+          if (e >= 0) got = punct(spaces(e));
+        }
+        // An is word, the same way; after a word it needs a space before it, and a joined language's needs none after it.
+        for (let k = 0; k < 4 && !got && is.length; k++) {
+          const e = extraWords(p, k);
+          if (e < 0) continue;
+          const q = spaces(e);
+          if (q > e || (k === 0 && joined)) got = isWord(q, is, joined);
+        }
+        if (!got && (joined || s0 > p)) got = value(s0, false);
+        if (!got) {
+          let q = s0;
+          if (q < n && LINE_PUNCT.includes(lv[q])) q = spaces(q + 1);
+          if (q < n && lv[q] === "\n") {
+            let r = spaces(q + 1);
+            while (r < n && lv[r] === "\n") r = spaces(r + 1);
+            got = value(r, true);
+          }
+        }
+        if (got) found.push(got);
+      }
+    }
+    return found.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
   }
 
   /** Whether an IBAN, in capitals with nothing between, passes its mod-97 check. */
@@ -583,6 +813,8 @@
         }
       }
     }
+    // A password stated in prose, after a password word in any of the apps' languages.
+    for (const [from, to] of statedPasswords(s)) add(from, to, MASK);
     let near = null; // the label is read once, and only when a run needs it
     const wordNear = wordsNear(s);
     for (const m of s.matchAll(KEY_RUN)) {
@@ -683,6 +915,28 @@
     return spaced.split(/[^A-Za-z0-9]+/).some((w) => w && CREDENTIAL_PARAMS.test(w));
   }
 
+  /** Whether a parameter's value, as written or percent-decoded up to three times, holds a credential parameter: a piece
+   *  at its start or after ? # & or ; whose name, before its =, is a credential's (next=%2Freset%3Ftoken%3D…, a return
+   *  address carrying a code). planque's `holdsCredential` matches. */
+  function holdsCredential(value) {
+    let d = value;
+    for (let k = 0; k < 4; k++) {
+      for (const piece of d.split(/[?#&;]/)) {
+        const eq = piece.indexOf("=");
+        if (eq > 0 && credentialName(piece.slice(0, eq))) return true;
+      }
+      let next;
+      try {
+        next = decodeURIComponent(d);
+      } catch {
+        return false;
+      }
+      if (next === d) return false;
+      d = next;
+    }
+    return false;
+  }
+
   /** A raw query with each credential parameter's value masked: pairs split on & and on ; (which some servers read as
    *  &), every other pair kept as written, and a name that doesn't decode masked too. */
   function maskQuery(raw) {
@@ -698,7 +952,7 @@
       } catch {
         plain = null;
       }
-      if (plain === null || credentialName(plain)) return `${name}=${encodeURIComponent(MASK)}`;
+      if (plain === null || credentialName(plain) || holdsCredential(pair.slice(eq + 1))) return `${name}=${encodeURIComponent(MASK)}`;
       return pair;
     });
   }
@@ -912,7 +1166,7 @@
   });
 
   root.TafsMask = {
-    maskText, maskSecrets, maskCodes, maskURL, secretSpans, CREDENTIAL_WORDS, JOINED_LANGUAGES, luhn, MASK, digitOf, DIGIT_ZEROS, SEPARATOR_RANGES,
+    maskText, maskSecrets, maskCodes, maskURL, secretSpans, CREDENTIAL_WORDS, JOINED_LANGUAGES, STATED_WORDS, STATED_IS, statedPasswords, luhn, MASK, digitOf, DIGIT_ZEROS, SEPARATOR_RANGES,
     passwordField, wordsOf, PASSWORD_LISTS, LABELS, labelsText, labelled, userInfos,
   };
 })(globalThis);

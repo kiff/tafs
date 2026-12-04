@@ -7,7 +7,15 @@ import { describe, expect, it } from "vitest";
 // for one (view), and what's masked is the text's own stretch. It reads an http address's credential only as far as the
 // vector's cases need (user info, and a query parameter by its exact name); url-mask.json is that rule in full.
 interface Case { name: string; text: string; label?: string; masked: string }
-interface Vector { note: string; mask: string; credential_words: Record<string, string[]>; joined_languages: string[]; cases: Case[] }
+interface Vector {
+  note: string;
+  mask: string;
+  credential_words: Record<string, string[]>;
+  joined_languages: string[];
+  password_words: Record<string, string[]>;
+  password_is: Record<string, string[]>;
+  cases: Case[];
+}
 
 const root = join(__dirname, "..", "..");
 const vector = JSON.parse(readFileSync(join(root, "vectors", "text-secret-mask.json"), "utf8")) as Vector;
@@ -27,6 +35,93 @@ function credentialWordIn(s: string): boolean {
     }
     return false;
   });
+}
+
+/** The text lower-cased one character for one: a character whose lower case is longer (İ) is kept as it is, unless
+ *  dropping its marks makes it one again (İ as i). */
+function lowered(v: string): string {
+  let out = "";
+  for (const c of v) {
+    const l = fold(c);
+    out += l.length === c.length ? l : c;
+  }
+  return out;
+}
+
+// A password stated in prose ("Your temporary password is Xy7kq2Lm", "Mot de passe : Xy7kq2Lm", "パスワードは Xy7kq2Lm
+// です", "Password" and the value alone on the next line). Each password word is read with the "is" words of every
+// language that lists it.
+const passwordWords = [...new Set(Object.values(vector.password_words).flat().map(fold))].map((word) => {
+  const langs = Object.entries(vector.password_words).filter(([, ws]) => ws.some((w) => fold(w) === word)).map(([l]) => l);
+  const is = [...new Set(langs.flatMap((l) => vector.password_is[l].map(fold)))];
+  return { word, joined: langs.some((l) => vector.joined_languages.includes(l)), is };
+});
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const SP = "[ \\t]";
+const COLON = "[:\uff1a\u17d6\u055d]";
+const PUNCT = "[:\uff1a\u17d6\u055d=\\-\u2013\u2014]";
+const LINE_PUNCT = "[:\uff1a\u17d6\u055d\\-\u2013\u2014]";
+/** k words of letters, each after one or more spaces. */
+const extra = (k: number) => (k ? `(?:${SP}+\\p{L}+){${k}}` : "");
+/** The joiners after a password word, in the order they're tried; `line` asks for the value alone on its line. */
+function joiners(joined: boolean, is: string[]): { re: RegExp; line: boolean }[] {
+  const I = is.map(esc).join("|");
+  const after = `${SP}*(?:${COLON}${SP}*)?`;
+  const ahead = joined ? "" : `(?=[ \\t]|${COLON})`;
+  const ks = [0, 1, 2, 3];
+  const list = [
+    ...ks.map((k) => `${extra(k)}${SP}*${PUNCT}${SP}*`),
+    ...(I ? ks.map((k) => `${extra(k)}${k || !joined ? `${SP}+` : `${SP}*`}(?:${I})${ahead}${after}`) : []),
+    joined ? `${SP}*` : `${SP}+`,
+  ];
+  return [
+    ...list.map((src) => ({ re: new RegExp(src, "uy"), line: false })),
+    { re: new RegExp(`${SP}*(?:${LINE_PUNCT}${SP}*)?\\n(?:${SP}*\\n)*${SP}*`, "uy"), line: true },
+  ];
+}
+const QUOTES = "\"'`\u201c\u201d\u2018\u2019\u00ab\u00bb\u201e\u300c\u300d";
+const VALUE = /[!#-&(-;=?-_a-~]+/y;
+const passwordShaped = (p: string) =>
+  (p.length >= 6 && /[0-9]/.test(p)) || (p.length >= 8 && (p.slice(1).match(/[A-Z]/g) ?? []).length >= 2 && /[a-z]/.test(p));
+
+/** The value at q in the view, or null: an optional opening quote, then a run of ASCII (no quotes or <>), less trailing
+ *  sentence marks, password-shaped and neither an address nor starting with //; with `line`, nothing but a closing quote and spaces after it. */
+function statedValue(v: string, q: number, line: boolean): [number, number] | null {
+  if (q < v.length && QUOTES.includes(v[q])) q++;
+  VALUE.lastIndex = q;
+  const m = VALUE.exec(v);
+  if (!m) return null;
+  const end = q + m[0].length;
+  const value = m[0].replace(/[.,;:!?)\]}]+$/, "");
+  // An address, or the rest of one after its scheme (https: read as a word and a colon), is not a password.
+  if (!passwordShaped(value) || /^(?:https?:)?\/\//i.test(value)) return null;
+  if (line && !new RegExp(`^[${QUOTES}]?[ \\t]*(?:\\n|$)`).test(v.slice(end))) return null;
+  return [q, q + value.length];
+}
+
+/** Each password stated in prose, as [from, to) in the view, in order. */
+function statedPasswords(v: string): [number, number][] {
+  const lv = lowered(v);
+  const found: [number, number][] = [];
+  for (const { word, joined, is } of passwordWords) {
+    const alts = joiners(joined, is);
+    for (let at = lv.indexOf(word); at >= 0; at = lv.indexOf(word, at + 1)) {
+      const p = at + word.length;
+      if (!joined && at > 0 && /\p{L}/u.test([...lv.slice(Math.max(0, at - 2), at)].pop() ?? "")) continue;
+      if (!joined && p < lv.length && /\p{L}/u.test(String.fromCodePoint(lv.codePointAt(p)!))) continue;
+      for (const { re, line } of alts) {
+        re.lastIndex = p;
+        const m = re.exec(lv);
+        if (!m) continue;
+        const span = statedValue(v, p + m[0].length, line);
+        if (span) {
+          found.push(span);
+          break;
+        }
+      }
+    }
+  }
+  return found.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 }
 
 /** The line [from, to) is in, and the last line before it with anything on it. */
@@ -83,6 +178,24 @@ const CREDENTIAL_PARAM = /^(token|access_token|id_token|refresh_token|auth|autho
 
 const tokenShaped = (v: string) => /[0-9]/.test(v) || v.endsWith("=") || (/[A-Z]/.test(v.slice(1)) && /[a-z]/.test(v.slice(1)));
 
+/** Whether a parameter's value, as written or percent-decoded up to three times, holds a credential parameter: a piece
+ *  at its start or after ? # & or ; whose name, before its =, is a credential's (next=%2Freset%3Ftoken%3D…). */
+function holdsCredential(value: string): boolean {
+  let d = value;
+  for (let k = 0; k < 4; k++) {
+    if (d.split(/[?#&;]/).some((piece) => piece.indexOf("=") > 0 && CREDENTIAL_PARAM.test(piece.slice(0, piece.indexOf("="))))) return true;
+    let next: string;
+    try {
+      next = decodeURIComponent(d);
+    } catch {
+      return false;
+    }
+    if (next === d) return false;
+    d = next;
+  }
+  return false;
+}
+
 /** An address with its user info removed, each credential parameter's value masked and a fragment carrying a token
  *  dropped (url-mask.json's rule), or null when it has none of them. */
 function credentialAddress(raw: string, mask: string): string | null {
@@ -95,7 +208,7 @@ function credentialAddress(raw: string, mask: string): string | null {
   }
   const query = u.search.slice(1).split("&").map((pair) => {
     const [name] = pair.split("=");
-    if (pair.includes("=") && CREDENTIAL_PARAM.test(decodeURIComponent(name))) {
+    if (pair.includes("=") && (CREDENTIAL_PARAM.test(decodeURIComponent(name)) || holdsCredential(pair.slice(pair.indexOf("=") + 1)))) {
       changed = true;
       return `${name}=${encodeURIComponent(mask)}`;
     }
@@ -189,6 +302,7 @@ function maskSecrets(s: string, label: string, mask: string): string {
       }
     }
   }
+  for (const [from, to] of statedPasswords(v)) add(from, to, mask);
   for (const m of v.matchAll(RUN)) {
     const run = m[0];
     if (UUID.test(run) || !/[0-9]/.test(run) || !/[A-Za-z]/.test(run)) continue;
@@ -232,6 +346,32 @@ describe("text-secret-mask.json", () => {
       expect(vector.credential_words[lang].length, lang).toBeGreaterThan(0);
     }
     for (const lang of vector.joined_languages) expect(byWords.has(lang), lang).toBe(true);
+  });
+
+  it("has a password word, and its own is words, in every language, each a credential word", () => {
+    expect(Object.keys(vector.password_words)).toEqual(Object.keys(vector.credential_words));
+    expect(Object.keys(vector.password_is)).toEqual(Object.keys(vector.credential_words));
+    for (const [lang, ws] of Object.entries(vector.password_words)) {
+      expect(ws.length, lang).toBeGreaterThan(0);
+      for (const w of ws) expect(vector.credential_words[lang], `${lang} ${w}`).toContain(w);
+    }
+  });
+
+  it("reads a password stated after every password word, by each joiner, and leaves prose", () => {
+    const pw = "Xy7kq2Lm";
+    for (const [lang, ws] of Object.entries(vector.password_words)) {
+      const joined = vector.joined_languages.includes(lang);
+      for (const w of ws) {
+        const texts = [`${w}: ${pw}`, `${w} - ${pw}`, `${w}\n${pw}`, `${w} ${pw}`, ...vector.password_is[lang].map((is) => `${w} ${is} ${pw}`)];
+        if (joined) texts.push(...vector.password_is[lang].map((is) => `${w}${is}${pw}`));
+        for (const t of texts) expect(maskSecrets(t, "", vector.mask), `${lang}: ${JSON.stringify(t)}`).toBe(t.replace(pw, vector.mask));
+        for (const prose of ["incorrect", "Required", "8 characters", "required."]) {
+          for (const t of [`${w} ${prose}`, ...vector.password_is[lang].map((is) => `${w} ${is} ${prose}`)]) {
+            expect(maskSecrets(t, "", vector.mask), `${lang}: ${JSON.stringify(t)}`).toBe(t);
+          }
+        }
+      }
+    }
   });
 
   it("finds every credential word beside a key-shaped run, alone and as a field's label", () => {
