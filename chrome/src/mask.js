@@ -207,15 +207,16 @@
   // A label needs ":" or "=" after it, so prose ("password incorrect") stays as it is.
   // The label is a word, read case-insensitively, alone or ending an env-style name whose parts (letters and digits, any
   // of them empty) are each followed by _ (AWS_SECRET_ACCESS_KEY, DB_PASS, Authentication__Google__ClientSecret,
-  // _PASSWORD), or ending a camelCase name: the word's first letter upper case, after letters and digits with a lower case
-  // letter among them (dbPassword, myDBPassword, apiToken; not Spin or SPINPassword). A bare "pass" only ends an
-  // env-style name.
+  // _PASSWORD), or ending a camelCase name: the word's first letter upper case, after letters and digits (dbPassword,
+  // DBPassword, JWTSecret, IDToken); before pin and pwd, ones with a lower case letter among them (MaxPin, dbPwd), so
+  // SPIN= isn't S and PIN. A bare "pass" only ends an env-style name.
   const LABEL_WORDS = "password|passwd|pwd|passcode|pin|secret[_ -]?access[_ -]?key|secret[_ -]?key|private[_ -]?key|secret|client[_ -]?secret|api[_ -]?key|access[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth[_ -]?token|token|cookie|session[_ -]?id";
   // Found at the label word, then the name is read back to its start: one pass, with no bound on the name's parts or their
   // length (a bound that ended the match would leave the value showing).
   const LABEL_AT = new RegExp(`(${LABEL_WORDS}|pass)(\\s*[:=]\\s*)`, "gi");
   const NAME_CHAR = /[A-Za-z0-9_]/;
   const CAMEL_CHAR = /[A-Za-z0-9]/;
+  const SHORT_WORDS = new Set(["pin", "pwd"]);
   const VALUE_STOP = /[\s"',;<>]/;
 
   /** Each labelled value in `s`: { from, name, sep, value, valueFrom, to }. The value is "quoted" or 'quoted' (4 or more
@@ -247,7 +248,8 @@
       if (from > 0 && CAMEL_CHAR.test(s[from - 1])) {
         // The end of a camelCase name: the word's first letter upper case, after a start with a lower case letter.
         while (from > 0 && CAMEL_CHAR.test(s[from - 1])) from--;
-        taken = m[1].toLowerCase() !== "pass" && /[A-Z]/.test(m[1][0]) && /[a-z]/.test(s.slice(from, m.index));
+        const word = m[1].toLowerCase();
+        taken = word !== "pass" && /[A-Z]/.test(m[1][0]) && (!SHORT_WORDS.has(word) || /[a-z]/.test(s.slice(from, m.index)));
       } else if (from === 0 || s[from - 1] !== "_") taken = m[1].toLowerCase() !== "pass";
       // An env-style name's parts before it, each followed by _, any of them empty.
       if (taken) while (from > 0 && NAME_CHAR.test(s[from - 1])) from--;
@@ -464,7 +466,9 @@
     }
     const plain = u.protocol === "http:";
     const masked = maskURL(plain ? "https" + raw.slice(4) : raw);
-    if (!masked || (!u.username && !u.password && !masked.includes(encodeURIComponent(MASK)))) return null;
+    // It carries a credential when maskURL masks a piece of it, or drops a fragment carrying a token.
+    const dropped = CREDENTIAL_FRAGMENT.test(u.hash.slice(1));
+    if (!masked || (!u.username && !u.password && !dropped && !masked.includes(encodeURIComponent(MASK)))) return null;
     return plain ? "http" + masked.slice(5) : masked;
   }
 
