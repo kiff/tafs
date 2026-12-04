@@ -1,0 +1,127 @@
+{
+  "about": "GET /v1/connect/apps in nl (Accept-Language), the Play listing's Connect apps sample: Gmail and Zendesk connected and used by the account's two tafs, and four apps to connect. The phone's store capture serves it to the real Connect apps screen. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "apps": [
+      {
+        "entry": "connector:p:gmail",
+        "vendor": "gmail",
+        "title": "Gmail",
+        "name": "Gmail",
+        "how": "oauth",
+        "state": "connected",
+        "grant": "g-gmail",
+        "connected": true,
+        "method": "sign_in",
+        "whose": "Bedrijf",
+        "used_by": [
+          {
+            "taf": "taf-ssss0000000000000000",
+            "name": "Supportantwoorden"
+          },
+          {
+            "taf": "taf-llll0000000000000000",
+            "name": "Leads opvolgen"
+          }
+        ],
+        "used_by_words": "Gebruikt door Supportantwoorden, Leads opvolgen",
+        "line": "Inloggen · Gekoppeld · Gebruikt door Supportantwoorden, Leads opvolgen",
+        "needed_by": []
+      },
+      {
+        "entry": "zendesk@1",
+        "vendor": "Zendesk",
+        "title": "Zendesk",
+        "name": "Zendesk",
+        "how": "key",
+        "state": "connected",
+        "grant": "g-zendesk",
+        "connected": true,
+        "method": "key",
+        "whose": "Bedrijf",
+        "used_by": [
+          {
+            "taf": "taf-ssss0000000000000000",
+            "name": "Supportantwoorden"
+          }
+        ],
+        "used_by_words": "Gebruikt door Supportantwoorden",
+        "line": "Met een sleutel · Gekoppeld · Gebruikt door Supportantwoorden",
+        "needed_by": []
+      },
+      {
+        "entry": "connector:p:slack",
+        "vendor": "slack",
+        "title": "Slack",
+        "name": "Slack",
+        "how": "oauth",
+        "state": "available",
+        "connected": false,
+        "method": "sign_in",
+        "line": "Inloggen",
+        "needed_by": []
+      },
+      {
+        "entry": "connector:p:hubspot",
+        "vendor": "hubspot",
+        "title": "HubSpot",
+        "name": "HubSpot",
+        "how": "oauth",
+        "state": "available",
+        "connected": false,
+        "method": "sign_in",
+        "line": "Inloggen",
+        "needed_by": []
+      },
+      {
+        "entry": "connector:p:sheets",
+        "vendor": "sheets",
+        "title": "Google Sheets",
+        "name": "Google Sheets",
+        "how": "oauth",
+        "state": "available",
+        "connected": false,
+        "method": "sign_in",
+        "line": "Inloggen",
+        "needed_by": []
+      },
+      {
+        "entry": "pipedrive@1",
+        "vendor": "Pipedrive",
+        "title": "Pipedrive",
+        "name": "Pipedrive",
+        "how": "key",
+        "state": "available",
+        "connected": false,
+        "method": "key",
+        "line": "Met een sleutel",
+        "needed_by": []
+      }
+    ],
+    "by_key": true,
+    "ways": [
+      {
+        "way": "cloud",
+        "words": {
+          "title": "Cloudbrowser",
+          "line": "Werkt terwijl je computer uit staat.",
+          "facts": [
+            "Een nieuwe browser voor elke run, alleen op de sites die je toestaat.",
+            "Je logt één keer in, in een live weergave. Je wachtwoord wordt nooit bewaard."
+          ]
+        }
+      },
+      {
+        "way": "chrome",
+        "words": {
+          "title": "Chrome-extensie",
+          "line": "Werkt in je Chrome, waar je bent ingelogd.",
+          "facts": [
+            "Gebruikt de logins die al in je Chrome staan. Je wachtwoorden blijven daar.",
+            "Banken en wachtwoordmanagers blijven geblokkeerd, tenzij je telefoon ze een voor een toestaat."
+          ]
+        }
+      }
+    ],
+    "removed_tafs": []
+  }
+}

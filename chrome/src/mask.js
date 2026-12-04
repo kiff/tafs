@@ -292,25 +292,119 @@
   }
 
   // Query parameters that carry a credential, by name, compared after percent-decoding.
-  const CREDENTIAL_PARAMS = /^(token|access_token|id_token|refresh_token|auth|authorization|code|state|signature|sig|key|api_key|apikey|password|pass|pwd|secret|session|sessionid|sid|otp|x-amz-signature|x-amz-credential|x-goog-signature)$/i;
+  const CREDENTIAL_PARAMS = /^(token|access_token|id_token|refresh_token|auth|authorization|code|state|signature|sig|key|api_key|apikey|password|pass|passcode|pwd|pw|pin|secret|session|sessionid|sid|otp|x-amz-signature|x-amz-credential|x-goog-signature)$/i;
+  // And one whose name carries a credential word anywhere in it (reset_token, jwt, x_api_key, client_secret,
+  // code_verifier, SAMLResponse): planque's `credentialInName` (internal/browser) matches the same.
+  const CREDENTIAL_IN_NAME = /((?:^|[_-])key(?:$|[_-])|magic|bearer|refresh|hmac|hash|token|secret|passw(or)?d|jwt|api[_-]?key|auth[_-]?(key|code)|private[_-]?key|verifier|ticket|saml|credential|nonce|login[_-]?hash|signature|session|otp)/i;
+  // A fragment that carries a token is dropped whole.
+  const CREDENTIAL_FRAGMENT = /(access_token|id_token|token|code)=/i;
 
-  /** A link's URL with the values of credential parameters and any user info removed. "" when it isn't https. */
+  /** Whether a parameter's name is a credential's: the whole name, or any one of its words (client.key, data[key], accessKey,
+   *  resetCode), is one of the exact names, or a credential word is anywhere in it. planque's `credentialName` matches. */
+  function credentialName(name) {
+    if (CREDENTIAL_PARAMS.test(name) || CREDENTIAL_IN_NAME.test(name)) return true;
+    // Words where a small letter or digit meets a capital (accessKey), an acronym meets a word (SSHKey), a letter meets a
+    // digit (key2), and on anything but a letter or digit.
+    const spaced = name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z])(?=[A-Z][a-z])/g, "$1 ").replace(/([A-Za-z])([0-9])/g, "$1 $2");
+    return spaced.split(/[^A-Za-z0-9]+/).some((w) => w && CREDENTIAL_PARAMS.test(w));
+  }
+
+  /** A raw query with each credential parameter's value masked: pairs split on & and on ; (which some servers read as
+   *  &), every other pair kept as written, and a name that doesn't decode masked too. */
+  function maskQuery(raw) {
+    return raw.replace(/[^&;]+/g, (pair) => {
+      const eq = pair.indexOf("=");
+      if (eq < 0) return pair;
+      const name = pair.slice(0, eq);
+      let plain;
+      try {
+        plain = decodeURIComponent(name.replace(/\+/g, " "));
+      } catch {
+        plain = null;
+      }
+      if (plain === null || credentialName(plain)) return `${name}=${encodeURIComponent(MASK)}`;
+      return pair;
+    });
+  }
+
+  // A path segment that reads as a key is masked whole: 32+ hex; 32+ base64url with a digit, a capital and a small letter
+  // (a product's slug, in small letters, stays); a JSON web token; or 16+ base64url with a digit after a segment that
+  // names a one-time link (/reset/, /magic/, /verify/…). A UUID is an id, never masked. planque's `maskPath` matches.
+  const PATH_HEX = /^[A-Fa-f0-9]{32,}$/;
+  const PATH_BASE64 = /^[A-Za-z0-9_-]{32,}={0,2}$/;
+  const PATH_SHORT_KEY = /^[A-Za-z0-9_-]{16,}$/;
+  const PATH_JWT = /^eyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]*$/;
+  const PATH_ONE_TIME = /(?:reset|magic|verify|verification|confirm|activate|activation|invite|token|login|signin|password|unsubscribe|auth|sso|callback|share|download)/i;
+  const PATH_JOINED = /^(?:reset|magic|verify|verification|confirm|activate|activation|invite|token|login|signin|password|unsubscribe|auth|sso|callback|share|download|email|account|forgot|new|set|change|user|link)+$/i;
+  const PATH_WORD = /^(?:[A-Z]?[a-z]*|[0-9]+|[A-Z]+|[0-9]+[A-Za-z]{1,3}|[A-Z]{1,4}[0-9]{1,4})$/;
+  // A slug: every part between - and _ shaped as a word (Blue, 12, QLED, 4K, PS5). A random key's parts mix cases and digits.
+  const slug = (seg) => seg.split(/[-_]/).filter(Boolean).every((p) => PATH_WORD.test(p));
+  const PATH_EXT = /^(.+?)(?:\.[A-Za-z0-9]{1,5}){1,2}$/;
+
+  function pathKey(seg, prev) {
+    if (PATH_JWT.test(seg)) return true;
+    // A key with a file's extension (<key>.pdf) is still a key.
+    const ext = PATH_EXT.exec(seg);
+    if (ext) seg = ext[1];
+    // The segment before, split into its words: on -, _ and ., and where a small letter meets a capital (ResetPassword).
+    const oneTime = prev.replace(/([a-z])([A-Z])/g, "$1-$2").split(/[-_.]/).some((part) => PATH_JOINED.test(part) && PATH_ONE_TIME.test(part));
+    if (PATH_HEX.test(seg)) return true;
+    // A UUID is an id, but after a one-time word (/reset/<uuid>) it's the link's key.
+    if (UUID.test(seg)) return oneTime;
+    if (!/[0-9]/.test(seg)) return false;
+    // Long base64url with both cases, unless it's a slug.
+    if (PATH_BASE64.test(seg) && /[A-Z]/.test(seg) && /[a-z]/.test(seg) && !slug(seg)) return true;
+    return oneTime && PATH_SHORT_KEY.test(seg);
+  }
+
+  /** A raw path with each segment that reads as a key masked whole, and each credential matrix parameter's value masked
+   *  (/p;jsessionid=…), as a query's is. A segment that doesn't decode is masked too. */
+  function maskPath(raw) {
+    let prev = "";
+    return raw
+      .split("/")
+      .map((seg) => {
+        const semi = seg.indexOf(";");
+        let name = semi < 0 ? seg : seg.slice(0, semi);
+        let plain;
+        try {
+          plain = decodeURIComponent(name);
+        } catch {
+          plain = null;
+        }
+        if (plain === null || pathKey(plain, prev)) name = encodeURIComponent(MASK);
+        prev = plain ?? "";
+        return semi < 0 ? name : name + ";" + maskQuery(seg.slice(semi + 1));
+      })
+      .join("/");
+  }
+
+  /** A link's URL with any user info removed and each credential parameter's value masked, in the query and in a
+   *  fragment that holds parameters (`#/reset?key=…`, `#state=…`); a fragment carrying a token is dropped. "" when it
+   *  isn't https. planque's `MaskURL` answers the same, case for case (vectors/url-mask.json). */
   function maskURL(raw) {
+    const cut = String(raw).indexOf("#");
+    const base = cut < 0 ? String(raw) : String(raw).slice(0, cut);
+    const frag = cut < 0 ? null : String(raw).slice(cut + 1);
     let u;
     try {
-      u = new URL(raw);
+      u = new URL(base);
     } catch {
       return "";
     }
     if (u.protocol !== "https:") return "";
-    u.username = "";
-    u.password = "";
-    const params = [...u.searchParams.keys()];
-    for (const name of params) {
-      if (CREDENTIAL_PARAMS.test(name)) u.searchParams.set(name, MASK);
+    let out = `${u.protocol}//${u.host}${maskPath(u.pathname)}${u.search ? "?" + maskQuery(u.search.slice(1)) : ""}`;
+    if (frag && !CREDENTIAL_FRAGMENT.test(frag)) {
+      // A fragment route (#/reset/<key>, #!/reset/<key>, #reset/<key>?x=…) is masked as a path, and its query as a query.
+      const q = frag.indexOf("?");
+      let route = q < 0 ? frag : frag.slice(0, q);
+      const isRoute = route.includes("/") && !route.includes("=");
+      if (isRoute) route = route.startsWith("!") ? "!" + maskPath(route.slice(1)) : maskPath(route);
+      if (q >= 0) out += "#" + route + "?" + maskQuery(frag.slice(q + 1));
+      else if (frag.includes("=") && !isRoute) out += "#" + maskQuery(frag);
+      else out += "#" + route;
     }
-    if (u.hash && /(access_token|id_token|token|code)=/i.test(u.hash)) u.hash = "";
-    return u.href;
+    return out;
   }
 
   // A field a password is typed into, by the shared rule (vectors/page-look.json `kinds`, the same for the page read, a

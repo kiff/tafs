@@ -28,10 +28,13 @@ line, in CloudWatch Logs Insights on tafs cloud's function log group:
 
 ```
 filter event = "ready"
-| stats latest(plan) as plan, latest(alerts) as alerts, latest(app) as app, latest(job) as job, latest(card) as card,
-        latest(chrome) as chrome, latest(computer) as computer, latest(watch) as watch by tenant
-| stats count(*) as accounts by plan, alerts, app, job, card, chrome, computer, watch
+| stats latest(plan) as p_plan, latest(alerts) as p_alerts, latest(app) as p_app, latest(job) as p_job,
+        latest(card) as p_card, latest(chrome) as p_chrome, latest(computer) as p_computer, latest(watch) as p_watch by tenant
+| stats count(*) as accounts by p_plan, p_alerts, p_app, p_job, p_card, p_chrome, p_computer, p_watch
 ```
+
+An alias can't take its own field's name: Logs Insights refuses `latest(plan) as plan` ("Cycle found in operation
+dependency graph"), so each state is `p_` and its step.
 
 Each row is how many accounts stand at one combination of states; a step's count is the sum of the rows where it's
 `done`. It answers counts alone. An account that never opened the checklist isn't counted, and one whose step was `unknown`
