@@ -639,10 +639,15 @@ KIFF's word on each such pay and says it once in the chat the pay was made in.
   amount and no shop. It opens the taf.
 - **The chat** shows the line alone, word for word, in place of the turn's first words, and nothing more of that turn:
   the pay's chat holds the shop's pages, so the turn's own words could carry a page's. It never shows the turn's input.
-  A turn counts as a pay's only when its run carries the pay's source (`pay:{proposal}`), which only the sweep sets. An
+  A turn counts as a pay's only when its run carries the pay's source (`pay.` and 32 hex of the proposal's sha256), which only the sweep sets. An
   input that only opens like one, from a person or Coach, shows as itself.
-- **That turn delivers nothing:** its run carries `source: "pay:{proposal}"`, which the deliveries sweep leaves alone. Its
-  `dedup_key` is `pay:{proposal}:{interim|bought|final}`, one per line.
+- **That turn delivers nothing:** its run carries that source, which the deliveries sweep leaves alone. Its `dedup_key` is
+  the source and `:{interim|bought|final}`, one per line.
+- **A run's source, as kiff/agents takes it:** 1 to 64 of `a-z`, `0-9`, `.`, `_` and `-`, and only with a `dedup_key`, or
+  the run start is refused (`vectors/agents-run-source.json`, `runtime/src/cloud/runsource.ts`). So a source tafs cloud
+  builds from an id never holds the id itself: a pay's is `pay.` and a hash; a hand-off's is `handoff.{taf}.` and a hash
+  of its dedup key, with the run that handed it kept in tafs cloud's store; a delivery retry's is `delivery.` and a hash
+  of the run and place it retries, likewise kept, with a `dedup_key` per try.
 
 ## Keeping this page right
 
