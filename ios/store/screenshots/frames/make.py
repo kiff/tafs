@@ -299,6 +299,7 @@ def main():
                    "feature-graphic/<locale>.png")
     a.add_argument("--only", nargs="*", help="device:shots to render, as iphone:2,5")
     a.add_argument("--after-chrome", action="store_true", help="shot 5's after-Chrome sticker")
+    a.add_argument("--locales", nargs="*", help="only these languages, by key or tag, as pt-BR or ja (a batch's own)")
     args = a.parse_args()
     pairs = wanted(args.only)
     url = lambda p: pathlib.Path(p).resolve().as_uri()
@@ -310,7 +311,13 @@ def main():
     swap = {"FONTS/": url(os.path.join(D, "fonts")) + "/"}
     build = tempfile.mkdtemp(prefix="frames-")
     made = []
+    if args.locales:
+        unknown = [l for l in args.locales if l not in WORDS and l not in LOCALES.values()]
+        if unknown:
+            sys.exit(f"--locales: no words for {', '.join(unknown)}")
     for lang, shots in WORDS.items():
+        if args.locales and lang not in args.locales and LOCALES[lang] not in args.locales:
+            continue
         for n, (head, giant, st) in shots.items():
             if n == 5 and args.after_chrome:
                 st = AFTER_CHROME[lang]
@@ -339,7 +346,7 @@ def main():
     subprocess.run(["node", os.path.join(D, "shoot.js"), build], check=True)
     from PIL import Image
     for name, W, H in made:
-        lang, n, kind = name.split("-")
+        lang, n, kind = name.rsplit("-", 2)  # a language's own tag can hold a hyphen (pt-BR)
         im = Image.open(os.path.join(build, name + ".png")).convert("RGB")
         assert im.size == SIZES[kind], (name, im.size)
         if kind == "play":
