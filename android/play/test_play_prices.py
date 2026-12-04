@@ -221,11 +221,15 @@ class Plan(PlayPrices):
     def test_a_price_in_no_band_keeps_its_amount_with_only_the_ending_fixed(self):
         self.assertEqual(p.fix_ending("GBP", Decimal("25.99")), Decimal("25.95"))
         self.assertEqual(p.fix_ending("USD", Decimal("11.49")), Decimal("11.49"))
-        self.assertEqual(p.fix_ending("JPY", Decimal("1499")), Decimal("1490"))
+        self.assertEqual(p.fix_ending("JPY", Decimal("1499")), Decimal("1498"))
         self.assertEqual(p.fix_ending("KRW", Decimal("19900")), Decimal("19900"))
-        self.assertEqual(p.fix_ending("INR", Decimal("499")), Decimal("499"))
-        # HUF has cents in ISO 4217, so 3,699 doesn't end in .99 and stays.
-        self.assertEqual(p.fix_ending("HUF", Decimal("3699")), Decimal("3699"))
+        # A whole price of 100 or more counts as whole in any currency: its 99 ending is fixed too.
+        self.assertEqual(p.fix_ending("HUF", Decimal("3699")), Decimal("3698"))
+        self.assertEqual(p.fix_ending("IDR", Decimal("149999")), Decimal("149998"))
+        self.assertEqual(p.fix_ending("ILS", Decimal("199.00")), Decimal("198"))
+        self.assertEqual(p.fix_ending("INR", Decimal("499")), Decimal("498"))
+        # Under 100 in a currency with cents, a whole 99.00 has cents of 00: it stays.
+        self.assertEqual(p.fix_ending("USD", Decimal("99")), Decimal("99"))
         for cur, x in (("EUR", "9.99"), ("USD", "0.99"), ("JPY", "3699"), ("VND", "99")):
             fixed = p.fix_ending(cur, Decimal(x))
             self.assertGreater(fixed, 0)
@@ -244,10 +248,19 @@ class Plan(PlayPrices):
         self.assertIn("bot.tafs.solo.monthly · no band · GB: 9.99 GBP → 9.95", notes)
         self.table(rows)
 
+    def test_the_table_refuses_a_whole_price_ending_in_99(self):
+        for cur, price in (("HUF", "3699"), ("IDR", "149999"), ("ILS", "199"), ("JPY", "1999")):
+            with self.assertRaises(ValueError) as e:
+                self.table([{"product": "bot.tafs.solo.monthly", "base_plan": "monthly", "region": "FR", "currency": cur, "price": price}])
+            self.assertIn("ends in 99", str(e.exception))
+        self.assertEqual(p.round_down(Decimal("3699.7"), "HUF", Decimal("3800")), Decimal("3698"))
+        self.assertEqual(p.round_down(Decimal("199.5"), "INR", Decimal("200")), Decimal("198"))
+
     def test_rounding_never_lands_on_99(self):
         self.assertEqual(p.round_down(Decimal("10.996"), "USD", Decimal("11.49")), Decimal("10.98"))
         self.assertEqual(p.round_down(Decimal("10.954"), "USD", Decimal("11.49")), Decimal("10.95"))
-        self.assertEqual(p.round_down(Decimal("2499.7"), "EGP", Decimal("2500")), Decimal("2499"))
+        # A whole price ending in 99 goes one unit lower, as a .99 goes one cent lower.
+        self.assertEqual(p.round_down(Decimal("2499.7"), "EGP", Decimal("2500")), Decimal("2498"))
         self.assertEqual(p.round_down(Decimal("1593.6"), "JPY", Decimal("1600")), Decimal("1593"))
 
     def test_an_unchanged_cell_is_left_out(self):
@@ -255,7 +268,9 @@ class Plan(PlayPrices):
         bands = {"bands": {"A": {"currency": "USD", "countries": ["US"]}},
                  "products": {"bot.tafs.solo.monthly": {"kind": "subscription", "prices": {"A": "9.95"}}}}
         rows, _ = p.plan("tok", bands)
-        self.assertEqual(rows, [])
+        # The United States is already at its band price, so it's left out. India (₹499, in no band here) is the only
+        # row: a whole price ending in 99, its ending fixed.
+        self.assertEqual([(r["region"], r["price"]) for r in rows], [("IN", "498")])
 
     def test_the_bands_in_the_repository_hold_together(self):
         with open(p.BANDS, encoding="utf-8") as f:
