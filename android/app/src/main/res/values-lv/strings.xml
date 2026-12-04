@@ -419,6 +419,18 @@
     <string name="calendar_weekday_tue">Ot</string>
     <string name="calendar_weekday_wed">Tr</string>
     <string name="calendar_yesterday_date">Vakar · %1$s</string>
+    <string name="car_ask_a_taf">Jautāt tafam</string>
+    <string name="car_kind_access">piekļuves izmaiņa</string>
+    <string name="car_kind_cancellation">atcelšana</string>
+    <string name="car_kind_change">izmaiņa</string>
+    <string name="car_kind_payment">maksājums</string>
+    <string name="car_kind_refund">naudas atmaksa</string>
+    <string name="car_kind_reply">atbilde</string>
+    <string name="car_kind_request">pieprasījums</string>
+    <string name="car_kind_shipment">sūtījums</string>
+    <string name="car_needs_you">Gaida tevi</string>
+    <string name="car_nothing_waits">Nekas tevi negaida</string>
+    <string name="car_your_tafs">Tavi taf</string>
     <plurals name="card_all_of">
         <item quantity="zero">Visas Card</item>
         <item quantity="one">Visa Card</item>
@@ -3044,6 +3056,7 @@
     <string name="voice_mode_not_sent">Nav nosūtīts.</string>
     <string name="voice_mode_nothing_waits">Nekas tevi negaida.</string>
     <string name="voice_mode_read_back">Sūtīt uz %1$s: %2$s?</string>
+    <string name="voice_mode_read_back_car">Sūtīt tavu ziņu uz %1$s?</string>
     <string name="voice_mode_reminder">Tu lūdzi atgādināt par aizturētu izsaukumu. Atver “Gaida tevi”, lai redzētu, kas gaida.</string>
     <string name="voice_mode_reminder_before_lapse">Atgādināšu, pirms tas beidzas.</string>
     <string name="voice_mode_reminder_off">tafs paziņojumi ir izslēgti, tāpēc nevaru atgādināt. Atstāts gaidīt.</string>
@@ -3054,6 +3067,7 @@
     <string name="voice_mode_stop">Beigt balss režīmu</string>
     <string name="voice_mode_thats_all">Tas ir viss.</string>
     <string name="voice_mode_thinking">Domā</string>
+    <string name="voice_mode_unlock_to_send">Lai nosūtītu, atbloķē tālruni.</string>
     <string name="watch_all_chats">Visas sarunas</string>
     <string name="watch_all_your_tafs">Visi tavi taf</string>
     <string name="watch_already_answered">Jau atbildēts vai beidzies.</string>

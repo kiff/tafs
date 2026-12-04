@@ -11,6 +11,7 @@
   "voice_mode.not_sent": "Tidak terkirim.",
   "voice_mode.nothing_waits": "Tidak ada yang menunggu Anda.",
   "voice_mode.read_back": "Kirim ke {taf}: {words}?",
+  "voice_mode.read_back_car": "Kirim pesan Anda ke {taf}?",
   "voice_mode.reminder": "Anda meminta pengingat untuk panggilan yang ditahan. Buka Menunggu Anda untuk melihat apa yang menunggu.",
   "voice_mode.reminder_before_lapse": "Saya akan mengingatkan Anda sebelum kedaluwarsa.",
   "voice_mode.reminder_off": "Notifikasi tafs nonaktif, jadi saya tidak bisa mengingatkan Anda. Dibiarkan menunggu.",
@@ -20,5 +21,6 @@
   "voice_mode.start": "Bicara dengan {taf}",
   "voice_mode.stop": "Akhiri mode suara",
   "voice_mode.thats_all": "Itu saja.",
-  "voice_mode.thinking": "Berpikir"
+  "voice_mode.thinking": "Berpikir",
+  "voice_mode.unlock_to_send": "Buka kunci ponsel Anda untuk mengirim."
 }

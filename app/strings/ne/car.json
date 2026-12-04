@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "कुनै taf लाई सोध्नुहोस्",
+  "car.kind_access": "एउटा पहुँच परिवर्तन",
+  "car.kind_cancellation": "एउटा रद्द",
+  "car.kind_change": "एउटा परिवर्तन",
+  "car.kind_payment": "एउटा भुक्तानी",
+  "car.kind_refund": "एउटा फिर्ता",
+  "car.kind_reply": "एउटा जवाफ",
+  "car.kind_request": "एउटा अनुरोध",
+  "car.kind_shipment": "एउटा ढुवानी",
+  "car.needs_you": "तपाईंको प्रतीक्षामा",
+  "car.nothing_waits": "तपाईंलाई कुनै कुराले पर्खिरहेको छैन",
+  "car.your_tafs": "तपाईंका taf"
+}

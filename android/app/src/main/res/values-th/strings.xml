@@ -399,6 +399,18 @@
     <string name="calendar_weekday_tue">อ.</string>
     <string name="calendar_weekday_wed">พ.</string>
     <string name="calendar_yesterday_date">เมื่อวาน · %1$s</string>
+    <string name="car_ask_a_taf">ถาม taf</string>
+    <string name="car_kind_access">การเปลี่ยนแปลงสิทธิ์เข้าถึง</string>
+    <string name="car_kind_cancellation">การยกเลิก</string>
+    <string name="car_kind_change">การเปลี่ยนแปลง</string>
+    <string name="car_kind_payment">การชำระเงิน</string>
+    <string name="car_kind_refund">การคืนเงิน</string>
+    <string name="car_kind_reply">การตอบกลับ</string>
+    <string name="car_kind_request">คำขอ</string>
+    <string name="car_kind_shipment">การจัดส่ง</string>
+    <string name="car_needs_you">รอคุณอยู่</string>
+    <string name="car_nothing_waits">ไม่มีอะไรรอคุณอยู่</string>
+    <string name="car_your_tafs">taf ของคุณ</string>
     <plurals name="card_all_of">
         <item quantity="other">Card ทั้งหมด</item>
     </plurals>
@@ -2890,6 +2902,7 @@
     <string name="voice_mode_not_sent">ไม่ได้ส่ง</string>
     <string name="voice_mode_nothing_waits">ไม่มีอะไรรอคุณอยู่</string>
     <string name="voice_mode_read_back">ส่งถึง %1$s: %2$s ไหม</string>
+    <string name="voice_mode_read_back_car">ส่งข้อความของคุณถึง %1$s ไหม</string>
     <string name="voice_mode_reminder">คุณขอให้เตือนเรื่องการเรียกที่พักไว้ เปิด \"รอคุณอยู่\" เพื่อดูว่ามีอะไรรออยู่</string>
     <string name="voice_mode_reminder_before_lapse">จะเตือนก่อนหมดอายุ</string>
     <string name="voice_mode_reminder_off">การแจ้งเตือนของ tafs ปิดอยู่ จึงเตือนไม่ได้ พักไว้แล้ว</string>
@@ -2900,6 +2913,7 @@
     <string name="voice_mode_stop">ออกจากโหมดเสียง</string>
     <string name="voice_mode_thats_all">มีเท่านี้</string>
     <string name="voice_mode_thinking">กำลังคิด</string>
+    <string name="voice_mode_unlock_to_send">ปลดล็อกโทรศัพท์เพื่อส่ง</string>
     <string name="watch_all_chats">แชตทั้งหมด</string>
     <string name="watch_all_your_tafs">taf ทั้งหมดของคุณ</string>
     <string name="watch_already_answered">ตอบไปแล้ว หรือสิ้นสุดแล้ว</string>

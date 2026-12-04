@@ -429,6 +429,18 @@
     <string name="calendar_weekday_tue">An</string>
     <string name="calendar_weekday_wed">Tr</string>
     <string name="calendar_yesterday_date">Vakar · %1$s</string>
+    <string name="car_ask_a_taf">Klausti tafo</string>
+    <string name="car_kind_access">prieigos pakeitimas</string>
+    <string name="car_kind_cancellation">atšaukimas</string>
+    <string name="car_kind_change">pakeitimas</string>
+    <string name="car_kind_payment">mokėjimas</string>
+    <string name="car_kind_refund">pinigų grąžinimas</string>
+    <string name="car_kind_reply">atsakymas</string>
+    <string name="car_kind_request">prašymas</string>
+    <string name="car_kind_shipment">siunta</string>
+    <string name="car_needs_you">Laukia jūsų</string>
+    <string name="car_nothing_waits">Niekas jūsų nelaukia</string>
+    <string name="car_your_tafs">Jūsų taf</string>
     <plurals name="card_all_of">
         <item quantity="one">Visos Card</item>
         <item quantity="few">Visos Card</item>
@@ -3121,6 +3133,7 @@
     <string name="voice_mode_not_sent">Neišsiųsta.</string>
     <string name="voice_mode_nothing_waits">Niekas jūsų nelaukia.</string>
     <string name="voice_mode_read_back">Siųsti %1$s: %2$s?</string>
+    <string name="voice_mode_read_back_car">Siųsti jūsų žinutę: %1$s?</string>
     <string name="voice_mode_reminder">Prašėte priminti apie sulaikytą užklausą. Atidarykite „Laukia jūsų“ ir pamatysite, kas laukia.</string>
     <string name="voice_mode_reminder_before_lapse">Priminsiu, kol ji dar galioja.</string>
     <string name="voice_mode_reminder_off">tafs pranešimai išjungti, todėl negaliu priminti. Palikta laukti.</string>
@@ -3131,6 +3144,7 @@
     <string name="voice_mode_stop">Baigti balso režimą</string>
     <string name="voice_mode_thats_all">Tai viskas.</string>
     <string name="voice_mode_thinking">Galvojama</string>
+    <string name="voice_mode_unlock_to_send">Kad išsiųstumėte, atrakinkite telefoną.</string>
     <string name="watch_all_chats">Visi pokalbiai</string>
     <string name="watch_all_your_tafs">Visi jūsų taf</string>
     <string name="watch_already_answered">Jau atsakyta arba baigėsi.</string>

@@ -399,6 +399,18 @@
     <string name="calendar_weekday_tue">週二</string>
     <string name="calendar_weekday_wed">週三</string>
     <string name="calendar_yesterday_date">昨天 · %1$s</string>
+    <string name="car_ask_a_taf">詢問 taf</string>
+    <string name="car_kind_access">存取權變更</string>
+    <string name="car_kind_cancellation">取消</string>
+    <string name="car_kind_change">變更</string>
+    <string name="car_kind_payment">付款</string>
+    <string name="car_kind_refund">退款</string>
+    <string name="car_kind_reply">回覆</string>
+    <string name="car_kind_request">請求</string>
+    <string name="car_kind_shipment">出貨</string>
+    <string name="car_needs_you">等您處理</string>
+    <string name="car_nothing_waits">沒有需要您處理的項目</string>
+    <string name="car_your_tafs">您的 taf</string>
     <plurals name="card_all_of">
         <item quantity="other">所有 Card</item>
     </plurals>
@@ -2890,6 +2902,7 @@
     <string name="voice_mode_not_sent">未傳送。</string>
     <string name="voice_mode_nothing_waits">目前沒有需要您處理的事項。</string>
     <string name="voice_mode_read_back">要傳送給%1$s嗎？%2$s</string>
+    <string name="voice_mode_read_back_car">要將您的訊息傳送給%1$s嗎？</string>
     <string name="voice_mode_reminder">您要求提醒一個已保留的呼叫。請開啟「等您處理」查看待處理的項目。</string>
     <string name="voice_mode_reminder_before_lapse">我會在到期前提醒您。</string>
     <string name="voice_mode_reminder_off">tafs 的通知已關閉，因此無法提醒您。已繼續保留。</string>
@@ -2900,6 +2913,7 @@
     <string name="voice_mode_stop">結束語音模式</string>
     <string name="voice_mode_thats_all">就這些。</string>
     <string name="voice_mode_thinking">正在思考</string>
+    <string name="voice_mode_unlock_to_send">請解鎖手機以傳送。</string>
     <string name="watch_all_chats">所有對話</string>
     <string name="watch_all_your_tafs">您的所有 taf</string>
     <string name="watch_already_answered">已經回覆過，或已結束。</string>

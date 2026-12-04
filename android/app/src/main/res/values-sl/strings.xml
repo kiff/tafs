@@ -429,6 +429,18 @@
     <string name="calendar_weekday_tue">tor.</string>
     <string name="calendar_weekday_wed">sre.</string>
     <string name="calendar_yesterday_date">Včeraj · %1$s</string>
+    <string name="car_ask_a_taf">Vprašaj taf</string>
+    <string name="car_kind_access">sprememba dostopa</string>
+    <string name="car_kind_cancellation">preklic</string>
+    <string name="car_kind_change">sprememba</string>
+    <string name="car_kind_payment">plačilo</string>
+    <string name="car_kind_refund">vračilo denarja</string>
+    <string name="car_kind_reply">odgovor</string>
+    <string name="car_kind_request">zahteva</string>
+    <string name="car_kind_shipment">pošiljka</string>
+    <string name="car_needs_you">Čaka na vas</string>
+    <string name="car_nothing_waits">Nič ne čaka na vas</string>
+    <string name="car_your_tafs">Vaši tafi</string>
     <plurals name="card_all_of">
         <item quantity="one">Vsa Card</item>
         <item quantity="two">Vse Card</item>
@@ -3121,6 +3133,7 @@
     <string name="voice_mode_not_sent">Ni poslano.</string>
     <string name="voice_mode_nothing_waits">Nič ne čaka na vas.</string>
     <string name="voice_mode_read_back">Pošljem %1$s: %2$s?</string>
+    <string name="voice_mode_read_back_car">Pošljem vaše sporočilo: %1$s?</string>
     <string name="voice_mode_reminder">Prosili ste za opomnik o zadržanem klicu. Odprite Čaka na vas, da vidite, kaj čaka.</string>
     <string name="voice_mode_reminder_before_lapse">Opomnik dobite, preden poteče.</string>
     <string name="voice_mode_reminder_off">Obvestila za tafs so izklopljena, zato vas ne morem opomniti. Ostane na čakanju.</string>
@@ -3131,6 +3144,7 @@
     <string name="voice_mode_stop">Končaj glasovni način</string>
     <string name="voice_mode_thats_all">To je vse.</string>
     <string name="voice_mode_thinking">Razmišljam</string>
+    <string name="voice_mode_unlock_to_send">Za pošiljanje odklenite telefon.</string>
     <string name="watch_all_chats">Vsi klepeti</string>
     <string name="watch_all_your_tafs">Vsi vaši tafi</string>
     <string name="watch_already_answered">Že odgovorjeno ali končano.</string>

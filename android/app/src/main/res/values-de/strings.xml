@@ -409,6 +409,18 @@
     <string name="calendar_weekday_tue">Di.</string>
     <string name="calendar_weekday_wed">Mi.</string>
     <string name="calendar_yesterday_date">Gestern · %1$s</string>
+    <string name="car_ask_a_taf">Einen taf fragen</string>
+    <string name="car_kind_access">eine Zugriffsänderung</string>
+    <string name="car_kind_cancellation">eine Kündigung</string>
+    <string name="car_kind_change">eine Änderung</string>
+    <string name="car_kind_payment">eine Zahlung</string>
+    <string name="car_kind_refund">eine Erstattung</string>
+    <string name="car_kind_reply">eine Antwort</string>
+    <string name="car_kind_request">eine Anfrage</string>
+    <string name="car_kind_shipment">eine Sendung</string>
+    <string name="car_needs_you">Braucht dich</string>
+    <string name="car_nothing_waits">Nichts braucht dich</string>
+    <string name="car_your_tafs">Deine tafs</string>
     <plurals name="card_all_of">
         <item quantity="one">Die ganze Card</item>
         <item quantity="other">Alle Cards</item>
@@ -2967,6 +2979,7 @@
     <string name="voice_mode_not_sent">Nicht gesendet.</string>
     <string name="voice_mode_nothing_waits">Nichts braucht dich.</string>
     <string name="voice_mode_read_back">An %1$s senden: %2$s?</string>
+    <string name="voice_mode_read_back_car">Deine Nachricht an %1$s senden?</string>
     <string name="voice_mode_reminder">Du wolltest an einen zurückgehaltenen Aufruf erinnert werden. Öffne „Braucht dich“, um zu sehen, was wartet.</string>
     <string name="voice_mode_reminder_before_lapse">Ich erinnere dich, bevor er abläuft.</string>
     <string name="voice_mode_reminder_off">Mitteilungen für tafs sind aus, deshalb kann ich dich nicht erinnern. Wartet weiter.</string>
@@ -2977,6 +2990,7 @@
     <string name="voice_mode_stop">Sprachmodus beenden</string>
     <string name="voice_mode_thats_all">Das war alles.</string>
     <string name="voice_mode_thinking">Denkt nach</string>
+    <string name="voice_mode_unlock_to_send">Entsperre dein Telefon, um zu senden.</string>
     <string name="watch_all_chats">Alle Chats</string>
     <string name="watch_all_your_tafs">Alle deine tafs</string>
     <string name="watch_already_answered">Schon beantwortet oder beendet.</string>

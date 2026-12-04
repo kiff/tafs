@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "tafに聞く",
+  "car.kind_access": "アクセス権の変更",
+  "car.kind_cancellation": "解約",
+  "car.kind_change": "変更",
+  "car.kind_payment": "支払い",
+  "car.kind_refund": "返金",
+  "car.kind_reply": "返信",
+  "car.kind_request": "リクエスト",
+  "car.kind_shipment": "配送",
+  "car.needs_you": "要確認",
+  "car.nothing_waits": "要確認の項目はありません",
+  "car.your_tafs": "あなたのtafs"
+}

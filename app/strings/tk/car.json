@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "Tafdan sora",
+  "car.kind_access": "giriş üýtgeşmesi",
+  "car.kind_cancellation": "ýatyrmak",
+  "car.kind_change": "üýtgeşme",
+  "car.kind_payment": "töleg",
+  "car.kind_refund": "puly yzyna gaýtarmak",
+  "car.kind_reply": "jogap",
+  "car.kind_request": "haýyş",
+  "car.kind_shipment": "iberiş",
+  "car.needs_you": "Size garaşýar",
+  "car.nothing_waits": "Size hiç zat garaşmaýar",
+  "car.your_tafs": "Siziň tafs-laryňyz"
+}

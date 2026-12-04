@@ -409,6 +409,18 @@
     <string name="calendar_weekday_tue">вт</string>
     <string name="calendar_weekday_wed">ср</string>
     <string name="calendar_yesterday_date">Вчера · %1$s</string>
+    <string name="car_ask_a_taf">Попитай taf</string>
+    <string name="car_kind_access">промяна на достъпа</string>
+    <string name="car_kind_cancellation">анулиране</string>
+    <string name="car_kind_change">промяна</string>
+    <string name="car_kind_payment">плащане</string>
+    <string name="car_kind_refund">възстановяване на сума</string>
+    <string name="car_kind_reply">отговор</string>
+    <string name="car_kind_request">заявка</string>
+    <string name="car_kind_shipment">пратка</string>
+    <string name="car_needs_you">Чака ви</string>
+    <string name="car_nothing_waits">Нищо не ви чака</string>
+    <string name="car_your_tafs">Вашите tafs</string>
     <plurals name="card_all_of">
         <item quantity="one">Цялата Card</item>
         <item quantity="other">Всички Cards</item>
@@ -2967,6 +2979,7 @@
     <string name="voice_mode_not_sent">Не е изпратено.</string>
     <string name="voice_mode_nothing_waits">Нищо не ви чака.</string>
     <string name="voice_mode_read_back">Да изпратя ли до %1$s: %2$s?</string>
+    <string name="voice_mode_read_back_car">Да изпратя ли съобщението ви до %1$s?</string>
     <string name="voice_mode_reminder">Поискахте напомняне за задържана заявка. Отворете „Чака ви“, за да видите какво чака.</string>
     <string name="voice_mode_reminder_before_lapse">Ще ви напомня, преди да изтече.</string>
     <string name="voice_mode_reminder_off">Известията за tafs са изключени, затова не мога да ви напомня. Остава да чака.</string>
@@ -2977,6 +2990,7 @@
     <string name="voice_mode_stop">Изход от гласовия режим</string>
     <string name="voice_mode_thats_all">Това е всичко.</string>
     <string name="voice_mode_thinking">Мисли</string>
+    <string name="voice_mode_unlock_to_send">Отключете телефона си, за да изпратите.</string>
     <string name="watch_all_chats">Всички чатове</string>
     <string name="watch_all_your_tafs">Всички ваши tafs</string>
     <string name="watch_already_answered">Вече е отговорено или е приключило.</string>

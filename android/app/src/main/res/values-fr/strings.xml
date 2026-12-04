@@ -409,6 +409,18 @@
     <string name="calendar_weekday_tue">mar.</string>
     <string name="calendar_weekday_wed">mer.</string>
     <string name="calendar_yesterday_date">Hier · %1$s</string>
+    <string name="car_ask_a_taf">Demander à un taf</string>
+    <string name="car_kind_access">un changement d\'accès</string>
+    <string name="car_kind_cancellation">une résiliation</string>
+    <string name="car_kind_change">un changement</string>
+    <string name="car_kind_payment">un paiement</string>
+    <string name="car_kind_refund">un remboursement</string>
+    <string name="car_kind_reply">une réponse</string>
+    <string name="car_kind_request">une demande</string>
+    <string name="car_kind_shipment">un envoi</string>
+    <string name="car_needs_you">Vous attend</string>
+    <string name="car_nothing_waits">Rien ne vous attend</string>
+    <string name="car_your_tafs">Vos tafs</string>
     <plurals name="card_all_of">
         <item quantity="one">Toute la Card</item>
         <item quantity="other">Toutes les Cards</item>
@@ -2967,6 +2979,7 @@
     <string name="voice_mode_not_sent">Non envoyé.</string>
     <string name="voice_mode_nothing_waits">Rien ne vous attend.</string>
     <string name="voice_mode_read_back">Envoyer à %1$s : %2$s ?</string>
+    <string name="voice_mode_read_back_car">Envoyer votre message à %1$s ?</string>
     <string name="voice_mode_reminder">Vous avez demandé un rappel pour un appel retenu. Ouvrez Vous attend pour voir ce qui attend.</string>
     <string name="voice_mode_reminder_before_lapse">Je vous le rappellerai avant qu\'il expire.</string>
     <string name="voice_mode_reminder_off">Les alertes de tafs sont désactivées, je ne peux donc pas vous le rappeler. Laissé en attente.</string>
@@ -2977,6 +2990,7 @@
     <string name="voice_mode_stop">Quitter le mode vocal</string>
     <string name="voice_mode_thats_all">C\'est tout.</string>
     <string name="voice_mode_thinking">Réfléchit</string>
+    <string name="voice_mode_unlock_to_send">Déverrouillez votre téléphone pour envoyer.</string>
     <string name="watch_all_chats">Tous les chats</string>
     <string name="watch_all_your_tafs">Tous vos tafs</string>
     <string name="watch_already_answered">Déjà répondu, ou terminé.</string>

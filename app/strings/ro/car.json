@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "Întreabă un taf",
+  "car.kind_access": "o modificare a accesului",
+  "car.kind_cancellation": "o anulare",
+  "car.kind_change": "o modificare",
+  "car.kind_payment": "o plată",
+  "car.kind_refund": "o rambursare",
+  "car.kind_reply": "un răspuns",
+  "car.kind_request": "o cerere",
+  "car.kind_shipment": "o expediere",
+  "car.needs_you": "Vă așteaptă",
+  "car.nothing_waits": "Nimic nu vă așteaptă",
+  "car.your_tafs": "Tafurile dvs."
+}

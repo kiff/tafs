@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "taf에게 묻기",
+  "car.kind_access": "접근 권한 변경",
+  "car.kind_cancellation": "해지",
+  "car.kind_change": "변경",
+  "car.kind_payment": "결제",
+  "car.kind_refund": "환불",
+  "car.kind_reply": "답장",
+  "car.kind_request": "요청",
+  "car.kind_shipment": "배송",
+  "car.needs_you": "확인 필요",
+  "car.nothing_waits": "확인할 것이 없습니다",
+  "car.your_tafs": "내 tafs"
+}

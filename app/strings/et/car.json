@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "Küsi tafilt",
+  "car.kind_access": "juurdepääsu muudatus",
+  "car.kind_cancellation": "tühistamine",
+  "car.kind_change": "muudatus",
+  "car.kind_payment": "makse",
+  "car.kind_refund": "raha tagastamine",
+  "car.kind_reply": "vastus",
+  "car.kind_request": "taotlus",
+  "car.kind_shipment": "saadetis",
+  "car.needs_you": "Vajab sind",
+  "car.nothing_waits": "Miski ei vaja sind",
+  "car.your_tafs": "Sinu tafid"
+}

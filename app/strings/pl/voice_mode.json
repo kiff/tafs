@@ -14,6 +14,7 @@
   "voice_mode.not_sent": "Nie wysłano.",
   "voice_mode.nothing_waits": "Nic na Ciebie nie czeka.",
   "voice_mode.read_back": "Wysłać do {taf}: {words}?",
+  "voice_mode.read_back_car": "Wysłać Twoją wiadomość do {taf}?",
   "voice_mode.reminder": "Poproszono o przypomnienie o oczekującym wywołaniu. Otwórz Czeka na Ciebie, aby zobaczyć, co czeka.",
   "voice_mode.reminder_before_lapse": "Przypomnę, zanim wygaśnie.",
   "voice_mode.reminder_off": "Powiadomienia tafs są wyłączone, więc nie mogę przypomnieć. Zostawione w oczekiwaniu.",
@@ -23,5 +24,6 @@
   "voice_mode.start": "Rozmowa z {taf}",
   "voice_mode.stop": "Zakończ tryb głosowy",
   "voice_mode.thats_all": "To wszystko.",
-  "voice_mode.thinking": "Myśli"
+  "voice_mode.thinking": "Myśli",
+  "voice_mode.unlock_to_send": "Odblokuj telefon, aby wysłać."
 }

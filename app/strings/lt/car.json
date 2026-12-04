@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "Klausti tafo",
+  "car.kind_access": "prieigos pakeitimas",
+  "car.kind_cancellation": "atšaukimas",
+  "car.kind_change": "pakeitimas",
+  "car.kind_payment": "mokėjimas",
+  "car.kind_refund": "pinigų grąžinimas",
+  "car.kind_reply": "atsakymas",
+  "car.kind_request": "prašymas",
+  "car.kind_shipment": "siunta",
+  "car.needs_you": "Laukia jūsų",
+  "car.nothing_waits": "Niekas jūsų nelaukia",
+  "car.your_tafs": "Jūsų taf"
+}

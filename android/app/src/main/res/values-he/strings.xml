@@ -419,6 +419,18 @@
     <string name="calendar_weekday_tue">ג׳</string>
     <string name="calendar_weekday_wed">ד׳</string>
     <string name="calendar_yesterday_date">אתמול · %1$s</string>
+    <string name="car_ask_a_taf">לשאול taf</string>
+    <string name="car_kind_access">שינוי בהרשאות גישה</string>
+    <string name="car_kind_cancellation">ביטול</string>
+    <string name="car_kind_change">שינוי</string>
+    <string name="car_kind_payment">תשלום</string>
+    <string name="car_kind_refund">החזר כספי</string>
+    <string name="car_kind_reply">תשובה</string>
+    <string name="car_kind_request">בקשה</string>
+    <string name="car_kind_shipment">משלוח</string>
+    <string name="car_needs_you">זקוק לך</string>
+    <string name="car_nothing_waits">אף אחד לא זקוק לך</string>
+    <string name="car_your_tafs">ה-taf שלך</string>
     <plurals name="card_all_of">
         <item quantity="one">כל ה-Card</item>
         <item quantity="two">כל ה-Card</item>
@@ -3044,6 +3056,7 @@
     <string name="voice_mode_not_sent">לא נשלח.</string>
     <string name="voice_mode_nothing_waits">אין שום דבר שזקוק לך.</string>
     <string name="voice_mode_read_back">לשלוח ל-%1$s: %2$s?</string>
+    <string name="voice_mode_read_back_car">לשלוח את ההודעה שלך ל-%1$s?</string>
     <string name="voice_mode_reminder">ביקשת תזכורת על קריאה מוחזקת. אפשר לפתוח את \"זקוק לך\" כדי לראות מה ממתין.</string>
     <string name="voice_mode_reminder_before_lapse">אזכיר לך לפני שתוקפה יפוג.</string>
     <string name="voice_mode_reminder_off">ההתראות של tafs כבויות, ולכן אין לי אפשרות להזכיר לך. נשאר בהמתנה.</string>
@@ -3054,6 +3067,7 @@
     <string name="voice_mode_stop">יציאה ממצב קולי</string>
     <string name="voice_mode_thats_all">זה הכול.</string>
     <string name="voice_mode_thinking">חושב</string>
+    <string name="voice_mode_unlock_to_send">כדי לשלוח, יש לבטל את נעילת הטלפון.</string>
     <string name="watch_all_chats">כל השיחות</string>
     <string name="watch_all_your_tafs">כל ה-taf שלך</string>
     <string name="watch_already_answered">כבר נענה, או שהסתיים.</string>

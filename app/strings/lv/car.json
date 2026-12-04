@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "Jautāt tafam",
+  "car.kind_access": "piekļuves izmaiņa",
+  "car.kind_cancellation": "atcelšana",
+  "car.kind_change": "izmaiņa",
+  "car.kind_payment": "maksājums",
+  "car.kind_refund": "naudas atmaksa",
+  "car.kind_reply": "atbilde",
+  "car.kind_request": "pieprasījums",
+  "car.kind_shipment": "sūtījums",
+  "car.needs_you": "Gaida tevi",
+  "car.nothing_waits": "Nekas tevi negaida",
+  "car.your_tafs": "Tavi taf"
+}

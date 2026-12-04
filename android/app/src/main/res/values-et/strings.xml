@@ -409,6 +409,18 @@
     <string name="calendar_weekday_tue">T</string>
     <string name="calendar_weekday_wed">K</string>
     <string name="calendar_yesterday_date">Eile · %1$s</string>
+    <string name="car_ask_a_taf">Küsi tafilt</string>
+    <string name="car_kind_access">juurdepääsu muudatus</string>
+    <string name="car_kind_cancellation">tühistamine</string>
+    <string name="car_kind_change">muudatus</string>
+    <string name="car_kind_payment">makse</string>
+    <string name="car_kind_refund">raha tagastamine</string>
+    <string name="car_kind_reply">vastus</string>
+    <string name="car_kind_request">taotlus</string>
+    <string name="car_kind_shipment">saadetis</string>
+    <string name="car_needs_you">Vajab sind</string>
+    <string name="car_nothing_waits">Miski ei vaja sind</string>
+    <string name="car_your_tafs">Sinu tafid</string>
     <plurals name="card_all_of">
         <item quantity="one">Kogu Card</item>
         <item quantity="other">Kõik Cardid</item>
@@ -2967,6 +2979,7 @@
     <string name="voice_mode_not_sent">Ei saadetud.</string>
     <string name="voice_mode_nothing_waits">Miski ei vaja sind.</string>
     <string name="voice_mode_read_back">Kas saata tafile %1$s: %2$s?</string>
+    <string name="voice_mode_read_back_car">Kas saata sinu sõnum tafile %1$s?</string>
     <string name="voice_mode_reminder">Palusid meeldetuletust kinni peetud päringu kohta. Ava „Vajab sind“, et näha, mis ootab.</string>
     <string name="voice_mode_reminder_before_lapse">Tuletan meelde enne, kui see aegub.</string>
     <string name="voice_mode_reminder_off">tafsi teavitused on välja lülitatud, nii et ma ei saa meelde tuletada. Jäi ootama.</string>
@@ -2977,6 +2990,7 @@
     <string name="voice_mode_stop">Lõpeta häälrežiim</string>
     <string name="voice_mode_thats_all">See on kõik.</string>
     <string name="voice_mode_thinking">Mõtlen</string>
+    <string name="voice_mode_unlock_to_send">Saatmiseks ava telefoni lukk.</string>
     <string name="watch_all_chats">Kõik vestlused</string>
     <string name="watch_all_your_tafs">Kõik sinu tafid</string>
     <string name="watch_already_answered">Juba vastatud või lõppenud.</string>

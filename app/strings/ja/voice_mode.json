@@ -11,6 +11,7 @@
   "voice_mode.not_sent": "送信しませんでした。",
   "voice_mode.nothing_waits": "確認が必要なものはありません。",
   "voice_mode.read_back": "{taf}に送信しますか？{words}",
+  "voice_mode.read_back_car": "メッセージを{taf}に送信しますか？",
   "voice_mode.reminder": "保留中の呼び出しのリマインダーを依頼されていました。「要確認」を開いて、待っている内容を確認してください。",
   "voice_mode.reminder_before_lapse": "期限が切れる前にお知らせします。",
   "voice_mode.reminder_off": "tafsの通知がオフのため、お知らせできません。保留のままにしました。",
@@ -20,5 +21,6 @@
   "voice_mode.start": "{taf}と話す",
   "voice_mode.stop": "音声モードを終了",
   "voice_mode.thats_all": "以上です。",
-  "voice_mode.thinking": "考え中"
+  "voice_mode.thinking": "考え中",
+  "voice_mode.unlock_to_send": "送信するには、スマートフォンのロックを解除してください。"
 }

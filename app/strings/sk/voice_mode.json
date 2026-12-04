@@ -13,6 +13,7 @@
   "voice_mode.not_sent": "Neodoslané.",
   "voice_mode.nothing_waits": "Nič na vás nečaká.",
   "voice_mode.read_back": "Poslať {taf}: {words}?",
+  "voice_mode.read_back_car": "Poslať vašu správu: {taf}?",
   "voice_mode.reminder": "Požiadali ste o pripomenutie pozdržaného volania. Otvorte „Čaká na vás“ a uvidíte, čo čaká.",
   "voice_mode.reminder_before_lapse": "Pripomeniem vám to, kým nevyprší.",
   "voice_mode.reminder_off": "Upozornenia pre tafs sú vypnuté, takže vám to nemôžem pripomenúť. Nechávam čakať.",
@@ -22,5 +23,6 @@
   "voice_mode.start": "Hovoriť s: {taf}",
   "voice_mode.stop": "Ukončiť hlasový režim",
   "voice_mode.thats_all": "To je všetko.",
-  "voice_mode.thinking": "Premýšľam"
+  "voice_mode.thinking": "Premýšľam",
+  "voice_mode.unlock_to_send": "Na odoslanie odomknite telefón."
 }

@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "Bir tafa sor",
+  "car.kind_access": "bir erişim değişikliği",
+  "car.kind_cancellation": "bir iptal",
+  "car.kind_change": "bir değişiklik",
+  "car.kind_payment": "bir ödeme",
+  "car.kind_refund": "bir para iadesi",
+  "car.kind_reply": "bir yanıt",
+  "car.kind_request": "bir talep",
+  "car.kind_shipment": "bir gönderi",
+  "car.needs_you": "Sizi bekliyor",
+  "car.nothing_waits": "Sizi bekleyen bir şey yok",
+  "car.your_tafs": "tafs'larınız"
+}

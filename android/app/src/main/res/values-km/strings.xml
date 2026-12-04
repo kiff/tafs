@@ -399,6 +399,18 @@
     <string name="calendar_weekday_tue">អង្គារ</string>
     <string name="calendar_weekday_wed">ពុធ</string>
     <string name="calendar_yesterday_date">ម្សិលមិញ · %1$s</string>
+    <string name="car_ask_a_taf">សួរ taf</string>
+    <string name="car_kind_access">ការផ្លាស់ប្តូរសិទ្ធិចូលប្រើ</string>
+    <string name="car_kind_cancellation">ការលុបចោល</string>
+    <string name="car_kind_change">ការផ្លាស់ប្តូរ</string>
+    <string name="car_kind_payment">ការទូទាត់</string>
+    <string name="car_kind_refund">ការសងប្រាក់វិញ</string>
+    <string name="car_kind_reply">ការឆ្លើយតប</string>
+    <string name="car_kind_request">សំណើ</string>
+    <string name="car_kind_shipment">ការដឹកជញ្ជូន</string>
+    <string name="car_needs_you">ត្រូវការអ្នក</string>
+    <string name="car_nothing_waits">គ្មានអ្វីត្រូវការអ្នកទេ។</string>
+    <string name="car_your_tafs">taf របស់អ្នក</string>
     <plurals name="card_all_of">
         <item quantity="other">ទាំងអស់នៃ Card</item>
     </plurals>
@@ -2890,6 +2902,7 @@
     <string name="voice_mode_not_sent">មិនបានផ្ញើទេ។</string>
     <string name="voice_mode_nothing_waits">គ្មានអ្វីត្រូវការអ្នកទេ។</string>
     <string name="voice_mode_read_back">ផ្ញើទៅ %1$s៖ %2$s?</string>
+    <string name="voice_mode_read_back_car">ផ្ញើសាររបស់អ្នកទៅ %1$s?</string>
     <string name="voice_mode_reminder">អ្នកបានស្នើឱ្យរំលឹកអំពីការហៅដែលផ្អាកទុក។ បើក «ត្រូវការអ្នក» ដើម្បីមើលអ្វីដែលកំពុងរង់ចាំ។</string>
     <string name="voice_mode_reminder_before_lapse">នឹងរំលឹកអ្នកមុនពេលវាផុតកំណត់។</string>
     <string name="voice_mode_reminder_off">ការជូនដំណឹងរបស់ tafs ត្រូវបានបិទ ដូច្នេះមិនអាចរំលឹកអ្នកបានទេ។ បានទុកឱ្យរង់ចាំ។</string>
@@ -2900,6 +2913,7 @@
     <string name="voice_mode_stop">បញ្ចប់របៀបសំឡេង</string>
     <string name="voice_mode_thats_all">ត្រឹមប៉ុណ្ណេះ។</string>
     <string name="voice_mode_thinking">កំពុងគិត</string>
+    <string name="voice_mode_unlock_to_send">ដោះសោទូរសព្ទរបស់អ្នកដើម្បីផ្ញើ។</string>
     <string name="watch_all_chats">ការសន្ទនាទាំងអស់</string>
     <string name="watch_all_your_tafs">taf ទាំងអស់របស់អ្នក</string>
     <string name="watch_already_answered">បានឆ្លើយរួចហើយ ឬវាបានបញ្ចប់។</string>

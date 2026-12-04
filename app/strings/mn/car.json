@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "Taf-аас асуух",
+  "car.kind_access": "хандалтын өөрчлөлт",
+  "car.kind_cancellation": "цуцлалт",
+  "car.kind_change": "өөрчлөлт",
+  "car.kind_payment": "төлбөр",
+  "car.kind_refund": "буцаан олголт",
+  "car.kind_reply": "хариу",
+  "car.kind_request": "хүсэлт",
+  "car.kind_shipment": "илгээмж",
+  "car.needs_you": "Таныг хүлээж байна",
+  "car.nothing_waits": "Таныг юу ч хүлээхгүй байна",
+  "car.your_tafs": "Таны taf-ууд"
+}

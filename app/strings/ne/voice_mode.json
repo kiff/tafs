@@ -12,6 +12,7 @@
   "voice_mode.not_sent": "पठाइएन।",
   "voice_mode.nothing_waits": "कुनै कुराले तपाईंलाई पर्खिरहेको छैन।",
   "voice_mode.read_back": "{taf} लाई पठाउने? {words}",
+  "voice_mode.read_back_car": "तपाईंको सन्देश {taf} लाई पठाउने?",
   "voice_mode.reminder": "तपाईंले रोकिएको कलबारे सम्झाउन भन्नुभएको थियो। के पर्खिरहेको छ हेर्न \"तपाईंको प्रतीक्षामा\" खोल्नुहोस्।",
   "voice_mode.reminder_before_lapse": "यसको म्याद सकिनुअघि सम्झाइनेछ।",
   "voice_mode.reminder_off": "tafs का सूचनाहरू बन्द छन्, त्यसैले सम्झाउन सकिँदैन। पर्खाइमा राखियो।",
@@ -21,5 +22,6 @@
   "voice_mode.start": "{taf} सँग कुरा गर्नुहोस्",
   "voice_mode.stop": "भ्वाइस मोड बन्द गर्नुहोस्",
   "voice_mode.thats_all": "यत्ति हो।",
-  "voice_mode.thinking": "सोच्दैछ"
+  "voice_mode.thinking": "सोच्दैछ",
+  "voice_mode.unlock_to_send": "पठाउन आफ्नो फोन अनलक गर्नुहोस्।"
 }

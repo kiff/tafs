@@ -12,6 +12,7 @@
   "voice_mode.not_sent": "Не е испратено.",
   "voice_mode.nothing_waits": "Ништо не те чека.",
   "voice_mode.read_back": "Да испратам на {taf}: {words}?",
+  "voice_mode.read_back_car": "Да ја испратам твојата порака на {taf}?",
   "voice_mode.reminder": "Побара потсетник за задржано барање. Отвори „Те чека“ за да видиш што чека.",
   "voice_mode.reminder_before_lapse": "Ќе те потсетам пред да истече.",
   "voice_mode.reminder_off": "Известувањата за tafs се исклучени, па не можам да те потсетам. Оставено да чека.",
@@ -21,5 +22,6 @@
   "voice_mode.start": "Разговор со {taf}",
   "voice_mode.stop": "Излези од гласовниот режим",
   "voice_mode.thats_all": "Тоа е сè.",
-  "voice_mode.thinking": "Размислувам"
+  "voice_mode.thinking": "Размислувам",
+  "voice_mode.unlock_to_send": "Отклучи го телефонот за да испратиш."
 }

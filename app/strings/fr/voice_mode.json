@@ -12,6 +12,7 @@
   "voice_mode.not_sent": "Non envoyé.",
   "voice_mode.nothing_waits": "Rien ne vous attend.",
   "voice_mode.read_back": "Envoyer à {taf} : {words} ?",
+  "voice_mode.read_back_car": "Envoyer votre message à {taf} ?",
   "voice_mode.reminder": "Vous avez demandé un rappel pour un appel retenu. Ouvrez Vous attend pour voir ce qui attend.",
   "voice_mode.reminder_before_lapse": "Je vous le rappellerai avant qu'il expire.",
   "voice_mode.reminder_off": "Les alertes de tafs sont désactivées, je ne peux donc pas vous le rappeler. Laissé en attente.",
@@ -21,5 +22,6 @@
   "voice_mode.start": "Parler avec {taf}",
   "voice_mode.stop": "Quitter le mode vocal",
   "voice_mode.thats_all": "C'est tout.",
-  "voice_mode.thinking": "Réfléchit"
+  "voice_mode.thinking": "Réfléchit",
+  "voice_mode.unlock_to_send": "Déverrouillez votre téléphone pour envoyer."
 }

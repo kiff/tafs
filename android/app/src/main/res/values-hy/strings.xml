@@ -409,6 +409,18 @@
     <string name="calendar_weekday_tue">Երք</string>
     <string name="calendar_weekday_wed">Չրք</string>
     <string name="calendar_yesterday_date">Երեկ · %1$s</string>
+    <string name="car_ask_a_taf">Հարցնել taf-ին</string>
+    <string name="car_kind_access">մուտքի փոփոխություն</string>
+    <string name="car_kind_cancellation">չեղարկում</string>
+    <string name="car_kind_change">փոփոխություն</string>
+    <string name="car_kind_payment">վճարում</string>
+    <string name="car_kind_refund">գումարի վերադարձ</string>
+    <string name="car_kind_reply">պատասխան</string>
+    <string name="car_kind_request">հարցում</string>
+    <string name="car_kind_shipment">առաքում</string>
+    <string name="car_needs_you">Սպասում է ձեզ</string>
+    <string name="car_nothing_waits">Ոչինչ չի սպասում ձեզ</string>
+    <string name="car_your_tafs">Ձեր taf-երը</string>
     <plurals name="card_all_of">
         <item quantity="one">Ամբողջ Card-ը</item>
         <item quantity="other">Բոլոր Card-երը</item>
@@ -2967,6 +2979,7 @@
     <string name="voice_mode_not_sent">Չի ուղարկվել։</string>
     <string name="voice_mode_nothing_waits">Ոչինչ ձեզ չի սպասում։</string>
     <string name="voice_mode_read_back">Ուղարկե՞լ %1$s-ին՝ %2$s</string>
+    <string name="voice_mode_read_back_car">Ուղարկե՞լ ձեր հաղորդագրությունը %1$s-ին</string>
     <string name="voice_mode_reminder">Դուք խնդրել եք հիշեցնել պահված զանգի մասին։ Բացեք «Սպասում է ձեզ»՝ տեսնելու համար, թե ինչ է սպասում։</string>
     <string name="voice_mode_reminder_before_lapse">Կհիշեցնեմ, մինչև դրա ժամկետը լրանա։</string>
     <string name="voice_mode_reminder_off">tafs-ի ծանուցումներն անջատված են, ուստի չեմ կարող հիշեցնել։ Մնաց սպասման մեջ։</string>
@@ -2977,6 +2990,7 @@
     <string name="voice_mode_stop">Դուրս գալ ձայնային ռեժիմից</string>
     <string name="voice_mode_thats_all">Այսքանը։</string>
     <string name="voice_mode_thinking">Մտածում է</string>
+    <string name="voice_mode_unlock_to_send">Ուղարկելու համար ապակողպեք հեռախոսը։</string>
     <string name="watch_all_chats">Բոլոր զրույցները</string>
     <string name="watch_all_your_tafs">Ձեր բոլոր taf-երը</string>
     <string name="watch_already_answered">Արդեն պատասխանել են, կամ ավարտվել է։</string>

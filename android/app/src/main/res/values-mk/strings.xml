@@ -409,6 +409,18 @@
     <string name="calendar_weekday_tue">вто</string>
     <string name="calendar_weekday_wed">сре</string>
     <string name="calendar_yesterday_date">Вчера · %1$s</string>
+    <string name="car_ask_a_taf">Прашај taf</string>
+    <string name="car_kind_access">промена на пристапот</string>
+    <string name="car_kind_cancellation">откажување</string>
+    <string name="car_kind_change">промена</string>
+    <string name="car_kind_payment">плаќање</string>
+    <string name="car_kind_refund">враќање пари</string>
+    <string name="car_kind_reply">одговор</string>
+    <string name="car_kind_request">барање</string>
+    <string name="car_kind_shipment">пратка</string>
+    <string name="car_needs_you">Те чека</string>
+    <string name="car_nothing_waits">Ништо не те чека</string>
+    <string name="car_your_tafs">Твоите tafови</string>
     <plurals name="card_all_of">
         <item quantity="one">Сè од Card</item>
         <item quantity="other">Сè од Card</item>
@@ -2967,6 +2979,7 @@
     <string name="voice_mode_not_sent">Не е испратено.</string>
     <string name="voice_mode_nothing_waits">Ништо не те чека.</string>
     <string name="voice_mode_read_back">Да испратам на %1$s: %2$s?</string>
+    <string name="voice_mode_read_back_car">Да ја испратам твојата порака на %1$s?</string>
     <string name="voice_mode_reminder">Побара потсетник за задржано барање. Отвори „Те чека“ за да видиш што чека.</string>
     <string name="voice_mode_reminder_before_lapse">Ќе те потсетам пред да истече.</string>
     <string name="voice_mode_reminder_off">Известувањата за tafs се исклучени, па не можам да те потсетам. Оставено да чека.</string>
@@ -2977,6 +2990,7 @@
     <string name="voice_mode_stop">Излези од гласовниот режим</string>
     <string name="voice_mode_thats_all">Тоа е сè.</string>
     <string name="voice_mode_thinking">Размислувам</string>
+    <string name="voice_mode_unlock_to_send">Отклучи го телефонот за да испратиш.</string>
     <string name="watch_all_chats">Сите разговори</string>
     <string name="watch_all_your_tafs">Сите твои tafови</string>
     <string name="watch_already_answered">Веќе е одговорено, или заврши.</string>

@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "Pyet një taf",
+  "car.kind_access": "një ndryshim aksesi",
+  "car.kind_cancellation": "një anulim",
+  "car.kind_change": "një ndryshim",
+  "car.kind_payment": "një pagesë",
+  "car.kind_refund": "një rimbursim",
+  "car.kind_reply": "një përgjigje",
+  "car.kind_request": "një kërkesë",
+  "car.kind_shipment": "një dërgesë",
+  "car.needs_you": "Ju pret",
+  "car.nothing_waits": "Asgjë nuk ju pret",
+  "car.your_tafs": "Tafs-et tuaj"
+}

@@ -409,6 +409,18 @@
     <string name="calendar_weekday_tue">Mar</string>
     <string name="calendar_weekday_wed">Mër</string>
     <string name="calendar_yesterday_date">Dje · %1$s</string>
+    <string name="car_ask_a_taf">Pyet një taf</string>
+    <string name="car_kind_access">një ndryshim aksesi</string>
+    <string name="car_kind_cancellation">një anulim</string>
+    <string name="car_kind_change">një ndryshim</string>
+    <string name="car_kind_payment">një pagesë</string>
+    <string name="car_kind_refund">një rimbursim</string>
+    <string name="car_kind_reply">një përgjigje</string>
+    <string name="car_kind_request">një kërkesë</string>
+    <string name="car_kind_shipment">një dërgesë</string>
+    <string name="car_needs_you">Ju pret</string>
+    <string name="car_nothing_waits">Asgjë nuk ju pret</string>
+    <string name="car_your_tafs">Tafs-et tuaj</string>
     <plurals name="card_all_of">
         <item quantity="one">I gjithë Card-i</item>
         <item quantity="other">Të gjithë Card-et</item>
@@ -2967,6 +2979,7 @@
     <string name="voice_mode_not_sent">Nuk u dërgua.</string>
     <string name="voice_mode_nothing_waits">Asgjë nuk ju pret.</string>
     <string name="voice_mode_read_back">T\'i dërgohet %1$s: %2$s?</string>
+    <string name="voice_mode_read_back_car">T\'i dërgohet mesazhi juaj %1$s?</string>
     <string name="voice_mode_reminder">Kërkuat një kujtesë për një thirrje të mbajtur. Hapni \"Ju pret\" për të parë se çfarë pret.</string>
     <string name="voice_mode_reminder_before_lapse">Do t\'jua kujtoj para se të skadojë.</string>
     <string name="voice_mode_reminder_off">Njoftimet e tafs janë të çaktivizuara, ndaj nuk mund t\'jua kujtoj. Mbetet në pritje.</string>
@@ -2977,6 +2990,7 @@
     <string name="voice_mode_stop">Dil nga modaliteti zanor</string>
     <string name="voice_mode_thats_all">Kaq ishte.</string>
     <string name="voice_mode_thinking">Po mendon</string>
+    <string name="voice_mode_unlock_to_send">Shkyçni telefonin për ta dërguar.</string>
     <string name="watch_all_chats">Të gjitha bisedat</string>
     <string name="watch_all_your_tafs">Të gjithë tafs-et tuaj</string>
     <string name="watch_already_answered">Tashmë i është përgjigjur, ose ka mbaruar.</string>

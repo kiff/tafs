@@ -12,6 +12,7 @@
   "voice_mode.not_sent": "Gönderilmedi.",
   "voice_mode.nothing_waits": "Sizi bekleyen bir şey yok.",
   "voice_mode.read_back": "{taf} adlı tafa gönderilsin mi? {words}",
+  "voice_mode.read_back_car": "Mesajınız {taf} adlı tafa gönderilsin mi?",
   "voice_mode.reminder": "Tutulan bir çağrı için hatırlatma istediniz. Neyin beklediğini görmek için Sizi bekliyor'u açın.",
   "voice_mode.reminder_before_lapse": "Süresi dolmadan önce hatırlatacağım.",
   "voice_mode.reminder_off": "tafs bildirimleri kapalı, bu yüzden hatırlatamıyorum. Beklemede bırakıldı.",
@@ -21,5 +22,6 @@
   "voice_mode.start": "{taf} ile konuş",
   "voice_mode.stop": "Sesli moddan çık",
   "voice_mode.thats_all": "Hepsi bu.",
-  "voice_mode.thinking": "Düşünüyor"
+  "voice_mode.thinking": "Düşünüyor",
+  "voice_mode.unlock_to_send": "Göndermek için telefonunuzun kilidini açın."
 }

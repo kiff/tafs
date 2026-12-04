@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "Vraag het een taf",
+  "car.kind_access": "een toegangswijziging",
+  "car.kind_cancellation": "een opzegging",
+  "car.kind_change": "een wijziging",
+  "car.kind_payment": "een betaling",
+  "car.kind_refund": "een terugbetaling",
+  "car.kind_reply": "een antwoord",
+  "car.kind_request": "een verzoek",
+  "car.kind_shipment": "een zending",
+  "car.needs_you": "Wacht op jou",
+  "car.nothing_waits": "Niets wacht op jou",
+  "car.your_tafs": "Je tafs"
+}

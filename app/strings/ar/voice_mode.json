@@ -16,6 +16,7 @@
   "voice_mode.not_sent": "لم يُرسل.",
   "voice_mode.nothing_waits": "لا شيء بانتظارك.",
   "voice_mode.read_back": "هل أرسل إلى {taf}: {words}؟",
+  "voice_mode.read_back_car": "هل أرسل رسالتك إلى {taf}؟",
   "voice_mode.reminder": "طلبت تذكيرًا باستدعاء معلّق. افتح «بانتظارك» لترى ما ينتظر.",
   "voice_mode.reminder_before_lapse": "سأذكّرك قبل أن ينتهي.",
   "voice_mode.reminder_off": "التنبيهات متوقفة لتطبيق tafs، لذا لا يمكنني تذكيرك. بقي بانتظارك.",
@@ -25,5 +26,6 @@
   "voice_mode.start": "التحدث مع {taf}",
   "voice_mode.stop": "إنهاء وضع الصوت",
   "voice_mode.thats_all": "هذا كل شيء.",
-  "voice_mode.thinking": "جارٍ التفكير"
+  "voice_mode.thinking": "جارٍ التفكير",
+  "voice_mode.unlock_to_send": "افتح قفل هاتفك للإرسال."
 }

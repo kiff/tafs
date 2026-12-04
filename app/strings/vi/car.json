@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "Hỏi một taf",
+  "car.kind_access": "một thay đổi quyền truy cập",
+  "car.kind_cancellation": "một lần hủy",
+  "car.kind_change": "một thay đổi",
+  "car.kind_payment": "một khoản thanh toán",
+  "car.kind_refund": "một khoản hoàn tiền",
+  "car.kind_reply": "một câu trả lời",
+  "car.kind_request": "một yêu cầu",
+  "car.kind_shipment": "một lô hàng",
+  "car.needs_you": "Đang chờ bạn",
+  "car.nothing_waits": "Không có gì đang chờ bạn",
+  "car.your_tafs": "Các tafs của bạn"
+}

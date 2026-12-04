@@ -12,6 +12,7 @@
   "voice_mode.not_sent": "Göndərilmədi.",
   "voice_mode.nothing_waits": "Sizi gözləyən heç nə yoxdur.",
   "voice_mode.read_back": "{taf} adlı tafa göndərilsin? {words}",
+  "voice_mode.read_back_car": "Mesajınız {taf} adlı tafa göndərilsin?",
   "voice_mode.reminder": "Saxlanılan çağırış barədə xatırlatma istədiniz. Nəyin gözlədiyini görmək üçün «Sizi gözləyir» bölməsini açın.",
   "voice_mode.reminder_before_lapse": "Vaxtı bitməzdən əvvəl xatırladacağam.",
   "voice_mode.reminder_off": "tafs üçün bildirişlər söndürülüb, ona görə xatırlada bilmirəm. Gözləməyə saxlanıldı.",
@@ -21,5 +22,6 @@
   "voice_mode.start": "{taf} ilə danış",
   "voice_mode.stop": "Səs rejimindən çıx",
   "voice_mode.thats_all": "Bu qədər.",
-  "voice_mode.thinking": "Düşünür"
+  "voice_mode.thinking": "Düşünür",
+  "voice_mode.unlock_to_send": "Göndərmək üçün telefonunuzun kilidini açın."
 }

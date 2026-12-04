@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "Попитай taf",
+  "car.kind_access": "промяна на достъпа",
+  "car.kind_cancellation": "анулиране",
+  "car.kind_change": "промяна",
+  "car.kind_payment": "плащане",
+  "car.kind_refund": "възстановяване на сума",
+  "car.kind_reply": "отговор",
+  "car.kind_request": "заявка",
+  "car.kind_shipment": "пратка",
+  "car.needs_you": "Чака ви",
+  "car.nothing_waits": "Нищо не ви чака",
+  "car.your_tafs": "Вашите tafs"
+}

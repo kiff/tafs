@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "Tanya taf",
+  "car.kind_access": "perubahan akses",
+  "car.kind_cancellation": "pembatalan",
+  "car.kind_change": "perubahan",
+  "car.kind_payment": "pembayaran",
+  "car.kind_refund": "pengembalian dana",
+  "car.kind_reply": "balasan",
+  "car.kind_request": "permintaan",
+  "car.kind_shipment": "pengiriman",
+  "car.needs_you": "Menunggu Anda",
+  "car.nothing_waits": "Tidak ada yang menunggu Anda",
+  "car.your_tafs": "tafs Anda"
+}

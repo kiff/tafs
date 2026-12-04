@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "ຖາມ taf",
+  "car.kind_access": "ການປ່ຽນແປງສິດເຂົ້າເຖິງ",
+  "car.kind_cancellation": "ການຍົກເລີກ",
+  "car.kind_change": "ການປ່ຽນແປງ",
+  "car.kind_payment": "ການຈ່າຍເງິນ",
+  "car.kind_refund": "ການຄືນເງິນ",
+  "car.kind_reply": "ການຕອບກັບ",
+  "car.kind_request": "ຄຳຂໍ",
+  "car.kind_shipment": "ການຈັດສົ່ງ",
+  "car.needs_you": "ຕ້ອງການທ່ານ",
+  "car.nothing_waits": "ບໍ່ມີຫຍັງຕ້ອງການທ່ານ",
+  "car.your_tafs": "taf ຂອງທ່ານ"
+}

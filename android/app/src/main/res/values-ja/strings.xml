@@ -399,6 +399,18 @@
     <string name="calendar_weekday_tue">火</string>
     <string name="calendar_weekday_wed">水</string>
     <string name="calendar_yesterday_date">昨日・%1$s</string>
+    <string name="car_ask_a_taf">tafに聞く</string>
+    <string name="car_kind_access">アクセス権の変更</string>
+    <string name="car_kind_cancellation">解約</string>
+    <string name="car_kind_change">変更</string>
+    <string name="car_kind_payment">支払い</string>
+    <string name="car_kind_refund">返金</string>
+    <string name="car_kind_reply">返信</string>
+    <string name="car_kind_request">リクエスト</string>
+    <string name="car_kind_shipment">配送</string>
+    <string name="car_needs_you">要確認</string>
+    <string name="car_nothing_waits">要確認の項目はありません</string>
+    <string name="car_your_tafs">あなたのtafs</string>
     <plurals name="card_all_of">
         <item quantity="other">すべてのCard</item>
     </plurals>
@@ -2890,6 +2902,7 @@
     <string name="voice_mode_not_sent">送信しませんでした。</string>
     <string name="voice_mode_nothing_waits">確認が必要なものはありません。</string>
     <string name="voice_mode_read_back">%1$sに送信しますか？%2$s</string>
+    <string name="voice_mode_read_back_car">メッセージを%1$sに送信しますか？</string>
     <string name="voice_mode_reminder">保留中の呼び出しのリマインダーを依頼されていました。「要確認」を開いて、待っている内容を確認してください。</string>
     <string name="voice_mode_reminder_before_lapse">期限が切れる前にお知らせします。</string>
     <string name="voice_mode_reminder_off">tafsの通知がオフのため、お知らせできません。保留のままにしました。</string>
@@ -2900,6 +2913,7 @@
     <string name="voice_mode_stop">音声モードを終了</string>
     <string name="voice_mode_thats_all">以上です。</string>
     <string name="voice_mode_thinking">考え中</string>
+    <string name="voice_mode_unlock_to_send">送信するには、スマートフォンのロックを解除してください。</string>
     <string name="watch_all_chats">すべてのチャット</string>
     <string name="watch_all_your_tafs">すべてのtaf</string>
     <string name="watch_already_answered">回答済みか、終了しています。</string>

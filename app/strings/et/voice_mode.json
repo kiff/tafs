@@ -12,6 +12,7 @@
   "voice_mode.not_sent": "Ei saadetud.",
   "voice_mode.nothing_waits": "Miski ei vaja sind.",
   "voice_mode.read_back": "Kas saata tafile {taf}: {words}?",
+  "voice_mode.read_back_car": "Kas saata sinu sõnum tafile {taf}?",
   "voice_mode.reminder": "Palusid meeldetuletust kinni peetud päringu kohta. Ava „Vajab sind“, et näha, mis ootab.",
   "voice_mode.reminder_before_lapse": "Tuletan meelde enne, kui see aegub.",
   "voice_mode.reminder_off": "tafsi teavitused on välja lülitatud, nii et ma ei saa meelde tuletada. Jäi ootama.",
@@ -21,5 +22,6 @@
   "voice_mode.start": "Räägi tafiga {taf}",
   "voice_mode.stop": "Lõpeta häälrežiim",
   "voice_mode.thats_all": "See on kõik.",
-  "voice_mode.thinking": "Mõtlen"
+  "voice_mode.thinking": "Mõtlen",
+  "voice_mode.unlock_to_send": "Saatmiseks ava telefoni lukk."
 }

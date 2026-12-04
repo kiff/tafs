@@ -13,6 +13,7 @@
   "voice_mode.not_sent": "Nav nosūtīts.",
   "voice_mode.nothing_waits": "Nekas tevi negaida.",
   "voice_mode.read_back": "Sūtīt uz {taf}: {words}?",
+  "voice_mode.read_back_car": "Sūtīt tavu ziņu uz {taf}?",
   "voice_mode.reminder": "Tu lūdzi atgādināt par aizturētu izsaukumu. Atver “Gaida tevi”, lai redzētu, kas gaida.",
   "voice_mode.reminder_before_lapse": "Atgādināšu, pirms tas beidzas.",
   "voice_mode.reminder_off": "tafs paziņojumi ir izslēgti, tāpēc nevaru atgādināt. Atstāts gaidīt.",
@@ -22,5 +23,6 @@
   "voice_mode.start": "Runāt ar {taf}",
   "voice_mode.stop": "Beigt balss režīmu",
   "voice_mode.thats_all": "Tas ir viss.",
-  "voice_mode.thinking": "Domā"
+  "voice_mode.thinking": "Domā",
+  "voice_mode.unlock_to_send": "Lai nosūtītu, atbloķē tālruni."
 }

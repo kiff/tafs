@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "একটি taf-কে জিজ্ঞাসা করুন",
+  "car.kind_access": "একটি অ্যাক্সেস পরিবর্তন",
+  "car.kind_cancellation": "একটি বাতিল",
+  "car.kind_change": "একটি পরিবর্তন",
+  "car.kind_payment": "একটি পেমেন্ট",
+  "car.kind_refund": "একটি রিফান্ড",
+  "car.kind_reply": "একটি উত্তর",
+  "car.kind_request": "একটি অনুরোধ",
+  "car.kind_shipment": "একটি চালান",
+  "car.needs_you": "আপনার অপেক্ষায়",
+  "car.nothing_waits": "আপনার অপেক্ষায় কিছু নেই",
+  "car.your_tafs": "আপনার taf"
+}

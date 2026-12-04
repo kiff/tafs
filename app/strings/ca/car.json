@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "Pregunta a un taf",
+  "car.kind_access": "un canvi d'accés",
+  "car.kind_cancellation": "una cancel·lació",
+  "car.kind_change": "un canvi",
+  "car.kind_payment": "un pagament",
+  "car.kind_refund": "un reemborsament",
+  "car.kind_reply": "una resposta",
+  "car.kind_request": "una sol·licitud",
+  "car.kind_shipment": "un enviament",
+  "car.needs_you": "Et necessita",
+  "car.nothing_waits": "Res no et necessita",
+  "car.your_tafs": "Els teus taf"
+}

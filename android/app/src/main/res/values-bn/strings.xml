@@ -409,6 +409,18 @@
     <string name="calendar_weekday_tue">মঙ্গল</string>
     <string name="calendar_weekday_wed">বুধ</string>
     <string name="calendar_yesterday_date">গতকাল · %1$s</string>
+    <string name="car_ask_a_taf">একটি taf-কে জিজ্ঞাসা করুন</string>
+    <string name="car_kind_access">একটি অ্যাক্সেস পরিবর্তন</string>
+    <string name="car_kind_cancellation">একটি বাতিল</string>
+    <string name="car_kind_change">একটি পরিবর্তন</string>
+    <string name="car_kind_payment">একটি পেমেন্ট</string>
+    <string name="car_kind_refund">একটি রিফান্ড</string>
+    <string name="car_kind_reply">একটি উত্তর</string>
+    <string name="car_kind_request">একটি অনুরোধ</string>
+    <string name="car_kind_shipment">একটি চালান</string>
+    <string name="car_needs_you">আপনার অপেক্ষায়</string>
+    <string name="car_nothing_waits">আপনার অপেক্ষায় কিছু নেই</string>
+    <string name="car_your_tafs">আপনার taf</string>
     <plurals name="card_all_of">
         <item quantity="one">পুরো Card</item>
         <item quantity="other">সব Card</item>
@@ -2967,6 +2979,7 @@
     <string name="voice_mode_not_sent">পাঠানো হয়নি।</string>
     <string name="voice_mode_nothing_waits">কিছুই আপনার অপেক্ষায় নেই।</string>
     <string name="voice_mode_read_back">%1$s-কে পাঠাব? %2$s</string>
+    <string name="voice_mode_read_back_car">আপনার বার্তা %1$s-কে পাঠাব?</string>
     <string name="voice_mode_reminder">আপনি একটি ধরে রাখা কলের কথা মনে করিয়ে দিতে বলেছিলেন। কী অপেক্ষা করছে দেখতে \"আপনার অপেক্ষায়\" খুলুন।</string>
     <string name="voice_mode_reminder_before_lapse">মেয়াদ শেষ হওয়ার আগে মনে করিয়ে দেব।</string>
     <string name="voice_mode_reminder_off">tafs-এর সতর্কবার্তা বন্ধ, তাই মনে করিয়ে দিতে পারব না। অপেক্ষায় রাখা হলো।</string>
@@ -2977,6 +2990,7 @@
     <string name="voice_mode_stop">ভয়েস মোড শেষ করুন</string>
     <string name="voice_mode_thats_all">এই পর্যন্তই।</string>
     <string name="voice_mode_thinking">ভাবা হচ্ছে</string>
+    <string name="voice_mode_unlock_to_send">পাঠাতে আপনার ফোন আনলক করুন।</string>
     <string name="watch_all_chats">সব চ্যাট</string>
     <string name="watch_all_your_tafs">আপনার সব taf</string>
     <string name="watch_already_answered">ইতিমধ্যে উত্তর দেওয়া হয়েছে, অথবা এটি শেষ হয়েছে।</string>

@@ -409,6 +409,18 @@
     <string name="calendar_weekday_tue">मङ्गल</string>
     <string name="calendar_weekday_wed">बुध</string>
     <string name="calendar_yesterday_date">हिजो · %1$s</string>
+    <string name="car_ask_a_taf">कुनै taf लाई सोध्नुहोस्</string>
+    <string name="car_kind_access">एउटा पहुँच परिवर्तन</string>
+    <string name="car_kind_cancellation">एउटा रद्द</string>
+    <string name="car_kind_change">एउटा परिवर्तन</string>
+    <string name="car_kind_payment">एउटा भुक्तानी</string>
+    <string name="car_kind_refund">एउटा फिर्ता</string>
+    <string name="car_kind_reply">एउटा जवाफ</string>
+    <string name="car_kind_request">एउटा अनुरोध</string>
+    <string name="car_kind_shipment">एउटा ढुवानी</string>
+    <string name="car_needs_you">तपाईंको प्रतीक्षामा</string>
+    <string name="car_nothing_waits">तपाईंलाई कुनै कुराले पर्खिरहेको छैन</string>
+    <string name="car_your_tafs">तपाईंका taf</string>
     <plurals name="card_all_of">
         <item quantity="one">Card को सबै</item>
         <item quantity="other">Card हरूका सबै</item>
@@ -2967,6 +2979,7 @@
     <string name="voice_mode_not_sent">पठाइएन।</string>
     <string name="voice_mode_nothing_waits">कुनै कुराले तपाईंलाई पर्खिरहेको छैन।</string>
     <string name="voice_mode_read_back">%1$s लाई पठाउने? %2$s</string>
+    <string name="voice_mode_read_back_car">तपाईंको सन्देश %1$s लाई पठाउने?</string>
     <string name="voice_mode_reminder">तपाईंले रोकिएको कलबारे सम्झाउन भन्नुभएको थियो। के पर्खिरहेको छ हेर्न \"तपाईंको प्रतीक्षामा\" खोल्नुहोस्।</string>
     <string name="voice_mode_reminder_before_lapse">यसको म्याद सकिनुअघि सम्झाइनेछ।</string>
     <string name="voice_mode_reminder_off">tafs का सूचनाहरू बन्द छन्, त्यसैले सम्झाउन सकिँदैन। पर्खाइमा राखियो।</string>
@@ -2977,6 +2990,7 @@
     <string name="voice_mode_stop">भ्वाइस मोड बन्द गर्नुहोस्</string>
     <string name="voice_mode_thats_all">यत्ति हो।</string>
     <string name="voice_mode_thinking">सोच्दैछ</string>
+    <string name="voice_mode_unlock_to_send">पठाउन आफ्नो फोन अनलक गर्नुहोस्।</string>
     <string name="watch_all_chats">सबै च्याट</string>
     <string name="watch_all_your_tafs">तपाईंका सबै taf</string>
     <string name="watch_already_answered">पहिल्यै जवाफ दिइसकिएको छ, वा सकिएको छ।</string>
