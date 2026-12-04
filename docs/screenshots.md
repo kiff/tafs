@@ -99,9 +99,11 @@ size (2064 × 2752). They're in [screenshots/ipad/](screenshots/ipad/) as `<scre
 For the App Store listing, which needs at least one Apple Watch screenshot while the iPhone app carries the watch app.
 On a Mac with Xcode, `ios/scripts/watch-store-shots.sh [folder]` makes a watch simulator of an App Store size (an Ultra
 where the newest watchOS runtime has one, else a 46 or 45 mm), runs `WatchChecksUITests/testStoreScreenshots` against the
-demo phone (`-watch-demo`, Debug builds only), and writes five screens: `watch-1-coach` (Coach's home with its unread
-line), `watch-2-inbox`, `watch-3-held-call` (Approve on your phone, and Refuse), `watch-4-tafs` and `watch-5-taf` (a
-taf's page). It prints each one's size and warns if it isn't one App Store Connect takes. The test is skipped in the
+demo phone (`-watch-demo`, Debug builds only), and writes five screens, in the order the watch's story goes (Wear OS's
+five steps, as this watch draws them; no caption or frame, since a watch's screenshots are its screen): `watch-1-held-call`
+(Approve on your phone, and Refuse), `watch-2-opened-on-phone` (the approval goes to the phone), `watch-3-today` (today's
+calendar), `watch-4-ask` (Coach's home, the microphone under the conversation) and `watch-5-sent` (an ask sent, from
+`-watch-demo-asked`, since a test can't drive watchOS's own input). It prints each one's size and warns if it isn't one App Store Connect takes. The test is skipped in the
 `watch` job. Nothing is uploaded: they go into the listing by hand, in the Apple Watch tab of the iOS version.
 Without a Mac, a manual run of the iOS workflow with `watch_shots` on (and `upload` off) makes them on a runner, as the
 `watch-store-shots` artifact.

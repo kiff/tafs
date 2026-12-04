@@ -152,10 +152,16 @@ enum WatchRelay {
 
     /// The answer to the watch's request, with whose it is (`WatchMark`): every reply carries the session's mark while the
     /// phone is signed in, so the watch can tell an answer for another account from one for its own, and none once it's
-    /// signed out.
+    /// signed out. The mark is read before and after: a sign-in that changed while it was read (account A's calls, read
+    /// with A's session, would go out under B's mark) sends none of it, only Open on phone with no mark, which wipes what
+    /// the watch kept, as Wear OS's `WatchRelay.answerMarked`.
     static func answer(_ data: Data, now: Date, reading: WatchReading) async -> WatchReply {
+        let before = reading.mark
         var reply = await answered(data, now: now, reading: reading)
-        reply.mark = reply.outcome == .signedOut ? nil : reading.mark
+        if reply.outcome == .signedOut { return reply }
+        let after = reading.mark
+        guard before == after else { return WatchReply(.failed, line: Words.Watch.openOnPhone) }
+        reply.mark = after
         return reply
     }
 

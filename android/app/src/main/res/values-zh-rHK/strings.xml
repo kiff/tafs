@@ -2998,6 +2998,14 @@
     <plurals name="watch_working_count">
         <item quantity="other">%1$s 項處理中</item>
     </plurals>
+    <string name="watch_run_again">再次觀看</string>
+    <string name="watch_run_covered">密碼、卡號與驗證碼欄位，以及其他網站的框架，都會被遮蓋。這裡的內容不會被保存。</string>
+    <string name="watch_run_ended">此檢視已結束。</string>
+    <string name="watch_run_held">無法在遮蓋私人欄位的情況下顯示此網頁。</string>
+    <string name="watch_run_idle">目前沒有任何執行。下一個步驟開始時會顯示在這裡。</string>
+    <string name="watch_run_open">觀看執行</string>
+    <string name="watch_run_payment">收款網頁一律不會顯示。</string>
+    <string name="watch_run_title">執行進行中</string>
     <string name="work_answer_within">回覆期限</string>
     <plurals name="work_answer_within_days">
         <item quantity="other">%1$s 天</item>

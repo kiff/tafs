@@ -3244,6 +3244,14 @@
         <item quantity="few">%1$s delajo</item>
         <item quantity="other">%1$s dela</item>
     </plurals>
+    <string name="watch_run_again">Spremljaj znova</string>
+    <string name="watch_run_covered">Polja za gesla, kartice in kode ter okvirji drugih spletnih mest so prekriti. Tu se nič ne hrani.</string>
+    <string name="watch_run_ended">Ta prikaz se je končal.</string>
+    <string name="watch_run_held">Te strani ni bilo mogoče prikazati s prekritimi zasebnimi polji.</string>
+    <string name="watch_run_idle">Trenutno nič ne teče. Naslednji korak se prikaže tukaj, ko se začne.</string>
+    <string name="watch_run_open">Spremljaj zagon</string>
+    <string name="watch_run_payment">Stran, ki sprejema plačilo, se nikoli ne prikaže.</string>
+    <string name="watch_run_title">Zagon, medtem ko teče</string>
     <string name="work_answer_within">Odgovorite v</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s dnevu</item>

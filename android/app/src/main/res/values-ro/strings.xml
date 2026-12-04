@@ -3162,6 +3162,14 @@
         <item quantity="few">%1$s lucrează</item>
         <item quantity="other">%1$s lucrează</item>
     </plurals>
+    <string name="watch_run_again">Urmăriți din nou</string>
+    <string name="watch_run_covered">Câmpurile de parolă, card și cod, precum și cadrele altor site-uri, sunt acoperite. Nimic de aici nu se păstrează.</string>
+    <string name="watch_run_ended">Această vizualizare s-a încheiat.</string>
+    <string name="watch_run_held">Această pagină nu a putut fi afișată cu câmpurile private acoperite.</string>
+    <string name="watch_run_idle">Nu rulează nimic acum. Pasul următor apare aici când începe.</string>
+    <string name="watch_run_open">Urmăriți rularea</string>
+    <string name="watch_run_payment">O pagină care primește o plată nu este afișată niciodată.</string>
+    <string name="watch_run_title">Rularea, pe măsură ce are loc</string>
     <string name="work_answer_within">Răspuns în</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s zi</item>

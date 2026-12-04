@@ -1,0 +1,6 @@
+Co robi tafs:
+• Coach tworzy tafa, agenta AI, do zadania, które opisujesz.
+• Każdy taf działa według Card, którą podpisujesz. Wszystko, co ważne, czeka na Twoje tak, odciskiem palca lub twarzą.
+• Czeka na Ciebie, Rejestr i Czat pokazują, co robią Twoje tafs i dlaczego.
+• Czy to się wydarzyło? Nic nie jest uznawane za wykonane na podstawie domysłów.
+• Blokada zatrzymuje jednego tafa albo wszystkie.
