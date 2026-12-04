@@ -73,3 +73,28 @@ test("a picture's span covers the text's own stretch, a hidden character inside 
   assert.deepEqual(spans, [[5, text.length - 1]]);
   assert.equal(maskText(text), "key: [masked].");
 });
+
+test("round 2: labelled values, env-style names, and a password with / # ? @ in an address", () => {
+  const cases = [
+    ["password=hunter2pass", "password=[masked]"],
+    ["Password: hunter2pass", "Password: [masked]"],
+    ["client_secret=Xk9mQ2vL7pR4tN8wZ3yB", "client_secret=[masked]"],
+    ["host=db user=admin password=hunter2pass dbname=app", "host=db user=admin password=[masked] dbname=app"],
+    ["AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY", "AWS_SECRET_ACCESS_KEY=[masked]"],
+    ["STRIPE_SECRET=Xk9mQ2vL7pR4tN8wZ3yB", "STRIPE_SECRET=[masked]"],
+    ["DATABASE_PASSWORD=hunter2pass", "DATABASE_PASSWORD=[masked]"],
+    ["DB_PASS=hunter2pass", "DB_PASS=[masked]"],
+    ["github_token: ghx9mQ2vL7pR4", "github_token: [masked]"],
+    ["postgres://admin:ab/cd+ef==@db/app", "postgres://[masked]@db/app"],
+    ["mysql://root:p#ss?word9@db/app", "mysql://[masked]@db/app"],
+    ["postgres://admin:hunt@r2pass@db/app", "postgres://[masked]@db/app"],
+    // Stays as written: "pass" alone is a label only as an env name's end, and an address with no user info.
+    ["Boarding pass: AF1234 at gate", "Boarding pass: AF1234 at gate"],
+    ["COMPASS_X: 1234 ok", "COMPASS_X: 1234 ok"],
+    ["mail ana@shop.example or see https://shop.example/a?x=1", "mail ana@shop.example or see https://shop.example/a?x=1"],
+  ];
+  for (const [text, want] of cases) {
+    assert.equal(maskText(text), want, text);
+    if (want !== text) assert.ok(secretSpans(text).length > 0, `${text}: a picture hides it too`);
+  }
+});

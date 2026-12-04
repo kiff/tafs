@@ -950,8 +950,10 @@ What a read sends never carries:
   the extension and in planque, so a newer or older Chrome reads the same. `vectors/card-mask.json` holds the cases and the
   tables both read;
 - a secret by its shape: private keys, JWTs, Stripe, model-provider, GitHub, Slack, AWS, Google and GitLab keys;
-- a labelled secret (`password: …`, `api_key=…`); an address after the label isn't the secret, and stays with its
-  credential masked;
+- a labelled secret (`password: …`, `api_key=…`, `client_secret=…`), also at the end of an env-style name
+  (`AWS_SECRET_ACCESS_KEY=…`, `DATABASE_PASSWORD=…`, `DB_PASS=…`, `STRIPE_SECRET=…`); "pass" alone is a label only as such a
+  name's end, so "Boarding pass: AF1234" stays. An address after the label isn't the secret, and stays with its credential
+  masked;
 - the value after `Bearer` or `Basic`, after any space, when it's shaped as a token (a digit, a trailing `=`, or both cases); after
   `Bearer`, also any value of 16 or more characters, and any value after an `Authorization:` header. So "Basic
   subscription" and "Bearer authentication" stay;
@@ -961,7 +963,8 @@ What a read sends never carries:
   characters and marks dropped, fullwidth letters and any decimal digit as ASCII, any space separator as a space), so a
   zero-width character or a fullwidth letter inside a key doesn't hide it, and masking the text's own stretch: a private
   key's PEM block or PGP's (to its END line, or to the end of a cut text), an address with a credential, the password in
-  any scheme's address (`postgres://user:…@`, `redis://:…@`), a known key or token prefix (Anthropic, OpenAI, npm, PyPI,
+  any scheme's address (`postgres://user:…@`, `redis://:…@`), up to the last `@`, so a password with `/ + # ? @` in it goes
+  whole, a known key or token prefix (Anthropic, OpenAI, npm, PyPI,
   Hugging Face, Slack, Shopify among them), the token-shaped value after `Token`, an IBAN that passes its check (to its
   last four), and a bare key-shaped run (32 or more letters, digits, `_` or `-`, mixing letters and digits, not a UUID)
   when a credential word is in its line, in the last line before it with anything on it, or in its field's label, in
