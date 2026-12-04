@@ -1,0 +1,1 @@
+- The Play listing tool can now add a listing language Google Play doesn't have yet, with its title and descriptions from the repository, in the same reviewed and digest-checked step as its images.

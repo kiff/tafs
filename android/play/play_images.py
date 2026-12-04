@@ -1,20 +1,30 @@
 #!/usr/bin/env python3
 """
-The listing's images on Google Play: the phone screenshots, the Wear OS screenshots and the feature graphic, per listing
-language (docs/android-app.md, "The listing's images"). Never the listing's text, a track or a release.
+The listing on Google Play, per listing language (docs/android-app.md, "The listing's images and text"): its images (the
+phone screenshots, the Wear OS screenshots and the feature graphic) and, for a language that has its files here, its text
+(the title, the short description and the full description), including a listing language Play doesn't have yet. Never a
+track or a release.
 
-  play_images.py --check           the images in this folder against Play's rules, read locally; prints the plan's digest
-  play_images.py --plan            Play's images now beside these, per language and kind; opens an edit, reads, and deletes
+  play_images.py --check           these files against Play's rules, read locally; prints the plan's digest
+  play_images.py --plan            Play's listing now beside these, per language and kind; opens an edit, reads, and deletes
                                    it unsaved, so nothing changes
-  play_images.py --apply DIGEST    one edit: for each language and kind that has images here, Play's are replaced by these,
-                                   in order, read back by their SHA-256, and committed as play_internal.py commits. DIGEST must
-                                   be the one --check printed for these very files, so what's applied is what was read and agreed
+  play_images.py --apply DIGEST    one edit: each language's text first (a language Play doesn't have is created with all
+                                   three fields; one it has gets only the fields whose files are here, so nothing else on
+                                   it is cleared), then for each language and kind that has images here, Play's are replaced
+                                   by these, in order; every text and image is read back, and the edit is committed as
+                                   play_internal.py commits. DIGEST must be the one --check printed for these very files, so
+                                   what's applied is what was read and agreed
 
-The images, each kind in its own folder, one folder per language (only LOCALES; a language with no folder is left as it is):
+The files, each kind in its own folder, one folder per language (a language with no folder is left as it is):
+  listing/<locale>/title.txt               the title, at most 30 characters
+  listing/<locale>/short_description.txt   at most 80 characters
+  listing/<locale>/full_description.txt    at most 4,000 characters (UTF-8; one final newline isn't part of a text). A
+                                           language Play doesn't list yet needs all three
   phone-frames/<locale>/*.png          2 to 8, in file-name order: the framed screenshots (the app's own captures, from
                                        phone-screenshots/, inside the listing's frames and words)
   wear-screenshots/<locale>/*.png      1 to 8, in file-name order: square, the app's own screen with no frame or caption
   feature-graphic/<locale>.png         exactly 1024 x 500
+Images go only to a language in LOCALES (the listing's languages) or one whose text creates it in the same edit.
 
 Standard library only, like play_internal.py, whose token, call and commit this uses.
 """
@@ -23,7 +33,7 @@ import os
 import struct
 import sys
 
-from play_internal import API, LOCALES, UPLOAD, call, commit
+from play_internal import API, LOCALES, UPLOAD, PlayError, call, commit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -33,6 +43,24 @@ KINDS = {
     "wearScreenshots": "wear-screenshots",
     "featureGraphic": "feature-graphic",
 }
+
+# A listing's text: Play's field, its file here, and Play's limit in characters.
+TEXT = "listing"
+TEXT_FOLDER = "listing"
+TEXT_FIELDS = {
+    "title": ("title.txt", 30),
+    "shortDescription": ("short_description.txt", 80),
+    "fullDescription": ("full_description.txt", 4000),
+}
+
+# The language codes Play Console takes for a store listing (its "Manage translations" list). A language outside it is
+# refused here, before any call; one Play refuses anyway answers 400 at the apply, which then commits nothing.
+PLAY_LANGUAGES = frozenset("""
+af am ar hy-AM az-AZ eu-ES be bn-BD bg my-MM ca zh-HK zh-CN zh-TW hr cs-CZ da-DK nl-NL en-AU en-CA en-IN en-SG en-ZA en-GB
+en-US et fil fi-FI fr-CA fr-FR gl-ES ka-GE de-DE el-GR gu iw-IL hi-IN hu-HU is-IS id it-IT ja-JP kn-IN kk km-KH ko-KR
+ky-KG lo-LA lv lt mk-MK ms ms-MY ml-IN mr-IN mn-MN ne-NP no-NO fa pl-PL pt-BR pt-PT pa ro rm ru-RU sr si-LK sk sl
+es-419 es-ES es-US sw sv-SE ta-IN te-IN th tr-TR uk ur vi zu
+""".split())
 
 
 def size(path: str):
@@ -76,9 +104,54 @@ def problems_of(kind: str, path: str):
     return out
 
 
+def text_of(path: str) -> str:
+    """A listing text as its file holds it: UTF-8, without the one final newline an editor adds."""
+    with open(path, "rb") as f:
+        text = f.read().decode("utf-8")
+    return text[:-1] if text.endswith("\n") else text
+
+
+def texts(root: str):
+    """{locale: {Play field: path}} for each language with listing text here, and every problem found."""
+    found, problems = {}, []
+    base = os.path.join(root, TEXT_FOLDER)
+    if not os.path.isdir(base):
+        return found, problems
+    for locale in sorted(os.listdir(base)):
+        d = os.path.join(base, locale)
+        if not os.path.isdir(d):
+            continue
+        if locale not in PLAY_LANGUAGES:
+            problems.append(f"{TEXT_FOLDER}/{locale}: not a language Play takes for a listing")
+            continue
+        fields = {f: os.path.join(d, name) for f, (name, _) in TEXT_FIELDS.items() if os.path.isfile(os.path.join(d, name))}
+        if not fields:
+            problems.append(f"{TEXT_FOLDER}/{locale}: no {', '.join(n for n, _ in TEXT_FIELDS.values())}")
+            continue
+        if locale not in LOCALES and len(fields) < len(TEXT_FIELDS):
+            missing = [TEXT_FIELDS[f][0] for f in TEXT_FIELDS if f not in fields]
+            problems.append(f"{TEXT_FOLDER}/{locale}: a new listing language needs all three texts; missing {', '.join(missing)}")
+        for field, path in fields.items():
+            name, limit = TEXT_FIELDS[field]
+            try:
+                text = text_of(path)
+            except UnicodeDecodeError:
+                problems.append(f"{os.path.relpath(path, root)}: not UTF-8")
+                continue
+            if not text.strip():
+                problems.append(f"{os.path.relpath(path, root)}: empty")
+            elif len(text) > limit:
+                problems.append(f"{os.path.relpath(path, root)}: {len(text)} characters, Play takes at most {limit}")
+        found[locale] = fields
+    return found, problems
+
+
 def local(root: str = HERE):
-    """[(locale, kind, [paths in order])] for each language and kind with images here, and every problem found."""
-    sets, problems = [], []
+    """[(locale, kind, [paths in order])] for each language's listing text, then each language and kind with images here,
+    and every problem found. Text comes first, so a language it creates exists before its images go up."""
+    found, problems = texts(root)
+    sets = [(locale, TEXT, [fields[f] for f in TEXT_FIELDS if f in fields]) for locale, fields in sorted(found.items())]
+    listed = set(LOCALES) | set(found)
     for kind, folder in KINDS.items():
         base = os.path.join(root, folder)
         if not os.path.isdir(base):
@@ -93,8 +166,8 @@ def local(root: str = HERE):
                 if os.path.isdir(d):
                     found[locale] = [os.path.join(d, n) for n in sorted(os.listdir(d)) if n.lower().endswith((".png", ".jpg", ".jpeg"))]
         for locale, paths in sorted(found.items()):
-            if locale not in LOCALES:
-                problems.append(f"{folder}/{locale}: not one of the listing's languages")
+            if locale not in listed:
+                problems.append(f"{folder}/{locale}: not one of the listing's languages, and no listing text here creates it")
                 continue
             low, high = {"phoneScreenshots": (2, 8), "wearScreenshots": (1, 8), "featureGraphic": (1, 1)}[kind]
             if not low <= len(paths) <= high:
@@ -121,9 +194,9 @@ def digest(sets) -> str:
 def checked(root: str = HERE):
     sets, problems = local(root)
     if problems:
-        sys.exit("the listing's images don't pass Play's rules: " + "; ".join(problems))
+        sys.exit("the listing's files don't pass Play's rules: " + "; ".join(problems))
     if not sets:
-        sys.exit("no listing images here: nothing to check")
+        sys.exit("no listing images or text here: nothing to check")
     return sets
 
 
@@ -139,12 +212,37 @@ def on_play(edit: str, locale: str, kind: str, tok: str) -> list:
     return [i.get("sha256", "") for i in call("GET", f"{API}/edits/{edit}/listings/{locale}/{kind}", tok).get("images", [])]
 
 
+def listing_on_play(edit: str, locale: str, tok: str):
+    """Play's listing for one language in the open edit, or None when Play has no listing in that language."""
+    try:
+        return call("GET", f"{API}/edits/{edit}/listings/{locale}", tok, raising=True)
+    except PlayError as e:
+        if e.code == 404:
+            return None
+        sys.exit(str(e))
+
+
+def text_fields(paths: list) -> dict:
+    """{Play field: text} for one language's text files here."""
+    by_name = {name: f for f, (name, _) in TEXT_FIELDS.items()}
+    return {by_name[os.path.basename(p)]: text_of(p) for p in paths}
+
+
 def plan(root: str = HERE) -> None:
     sets = checked(root)
     tok = token()
     edit = call("POST", f"{API}/edits", tok, body={})["id"]
     try:
         for locale, kind, paths in sets:
+            if kind == TEXT:
+                now, here = listing_on_play(edit, locale, tok), text_fields(paths)
+                if now is None:
+                    print(f"{locale} listing: Play has no {locale} listing; would be created ({', '.join(here)})")
+                    continue
+                for field, text in here.items():
+                    old = now.get(field, "")
+                    print(f"{locale} {field}: Play has {len(old)} characters, here {len(text)}: {'the same' if old == text else 'would change'}")
+                continue
             now = on_play(edit, locale, kind, tok)
             same = now == [sha256(p) for p in paths]
             print(f"{locale} {kind}: Play has {len(now)}, here {len(paths)}: {'the same, in order' if same else 'would be replaced'}")
@@ -163,6 +261,18 @@ def apply(agreed: str, root: str = HERE) -> None:
     committed = False
     try:
         for locale, kind, paths in sets:
+            if kind == TEXT:
+                here = text_fields(paths)
+                if listing_on_play(edit, locale, tok) is None:
+                    # A language Play doesn't have: created whole (checked() made sure all three texts are here).
+                    call("PUT", f"{API}/edits/{edit}/listings/{locale}", tok, body={"language": locale, **here})
+                else:
+                    # A language Play has: only these fields change, so its video and any other field stay as they are.
+                    call("PATCH", f"{API}/edits/{edit}/listings/{locale}", tok, body=here)
+                back = listing_on_play(edit, locale, tok) or {}
+                if any(back.get(f, "") != t for f, t in here.items()):
+                    sys.exit(f"{locale} listing: Play's text after the change isn't these files'. The edit was deleted unsaved")
+                continue
             call("DELETE", f"{API}/edits/{edit}/listings/{locale}/{kind}", tok)
             for p in paths:
                 with open(p, "rb") as f:
@@ -181,7 +291,7 @@ def apply(agreed: str, root: str = HERE) -> None:
                 call("DELETE", f"{API}/edits/{edit}", tok)
             except BaseException:
                 pass
-    print(f"the listing's images ({', '.join(f'{l} {k} {len(p)}' for l, k, p in sets)}) are committed, {how}. digest {agreed}")
+    print(f"the listing ({', '.join(f'{l} {k} {len(p)}' for l, k, p in sets)}) is committed, {how}. digest {agreed}")
 
 
 def main(argv: list) -> None:

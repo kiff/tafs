@@ -2368,15 +2368,25 @@ cd android && ./gradlew :app:testDebugUnitTest --tests bot.tafs.app.PhoneStoreSc
 
 Otherwise the test still draws every screen, so one that no longer draws fails CI.
 
-### The listing's images
+### The listing's images and text
 
 Uploading them to Play's listing is a store change, made only on the owner's yes. `android/play/play_images.py` does it,
-from the **Play images** workflow (`play-images.yml`, by hand, on main only), for three kinds per listing language:
+from the **Play images** workflow (`play-images.yml`, by hand, on main only), for three image kinds per listing language:
 `phone-frames/<locale>/` (2 to 8: the captures above inside the listing's frames and words, from the frames generator),
 `wear-screenshots/<locale>/` (1 to 8, square, the watch's own screen with no frame or caption, as Play's Wear rules want) and `feature-graphic/<locale>.png` (exactly 1024 × 500). A language with no folder
-is left as Play has it. It never touches the listing's text, a track or a release.
+is left as Play has it. It never touches a track or a release.
 
-- **Check** (`--check`, also in `test`): each image against Play's rules, read locally: PNG or JPEG with no alpha channel,
+**The listing's text**, for a language that has it here: `listing/<locale>/title.txt` (at most 30 characters),
+`short_description.txt` (80) and `full_description.txt` (4,000), UTF-8, one final newline not counted. It's how a listing
+language Play doesn't have yet is added, so its images can follow in the same edit:
+- **A language Play doesn't have** needs all three, and is created whole (one `PUT` of the listing, before its images).
+  Its code must be one Play takes for a listing (`PLAY_LANGUAGES`: `ja-JP`, `zh-TW`, `iw-IL`…); images go only to a
+  language in `LOCALES` or one created this way.
+- **A language Play has** gets only the fields whose files are here (one `PATCH`), so its video and anything else stay.
+- **Check** adds each text to the digest. **Plan** says per language whether Play has it, and per field whether it would
+  change. **Apply** reads each text back and drops the edit unsaved if one differs, as for the images.
+
+- **Check** (`--check`, also in `test`): each image (and each text, above) against Play's rules, read locally: PNG or JPEG with no alpha channel,
   a phone screenshot 320 to 3,840 px a side with its long side at most twice the short, a Wear one square and at least
   384 px. It prints a digest of exactly these files in this order.
 - **Plan** (`mode: plan`): opens an edit, reads Play's images for each language and kind beside these, says which would be
