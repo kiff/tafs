@@ -26,6 +26,7 @@ class AmountsVectorTest {
     assertEquals(list("words"), Amounts.WORDS)
     assertEquals(list("words_after"), Amounts.WORDS_AFTER)
     assertEquals(list("joined_after"), Amounts.JOINED_AFTER)
+    assertEquals(list("multipliers"), Amounts.MULTIPLIERS)
     for (left in vector.getValue("codes_left_out").jsonObject.keys) assertFalse(left, left in Amounts.CODES)
   }
 

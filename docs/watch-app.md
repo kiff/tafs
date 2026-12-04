@@ -254,8 +254,9 @@ Nothing leaves the watch before Send:
   written (a bare amount with no unit too), then any figure with a currency beside it, as the shared vector lists them
   (`vectors/watch-amounts.json`, Wear OS's too): every currency sign, ISO 4217's codes in capitals, marks such as R$, Kč
   or лв., and currency names in the apps' languages, those that are also everyday words ("real", "lei") and those written
-  against the figure (円, 원, 元, บาท) only after it; in any script's digits, lakhs and the Swiss apostrophe included. A
-  currency the vector doesn't list, or a figure with none, isn't taken out. Needs
+  against the figure (円, 원, 元, บาท) only after it; in any script's digits, lakhs and the Swiss apostrophe included, with
+  a sign, the whole-amount form ("84,-"), a multiplier ("10k€", "1.2 million euros"), any run of spaces or an unseen
+  format character between them. A currency the vector doesn't list, or a figure with none, isn't taken out. Needs
   you's title from a phone from before it): the amount
   shows only while Needs you holds the call, in memory, and is never kept on the watch. Coach's answer comes in read, since
   the person saw it arrive, and is kept with its amounts taken out the same way (`WatchAmount.strip`, which the phone's

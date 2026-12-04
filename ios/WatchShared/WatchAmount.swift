@@ -58,6 +58,16 @@ enum WatchAmount {
         "บาท", "ดอลลาร์", "ยูโร", "ກີບ", "ໂດລາ", "រៀល", "ដុល្លារ",
     ]
 
+    /// A multiplier between a figure and its currency, any case: "10k€", "5K USD", "1,5 Mio. €", "1.2 million euros".
+    static let multipliers: [String] = [
+        "k", "m", "mn", "bn", "mil", "mio", "mio.", "mrd", "mrd.", "md", "mds", "mln", "mln.", "mld", "mld.",
+        "tys.", "thousand", "million", "millions", "billion", "billions", "mille", "milliard", "milliards",
+        "millón", "millones", "milhão", "milhões", "milione", "milioni", "miliardo", "miliardi", "millionen",
+        "milliarde", "milliarden", "milion", "miliony", "milionów", "miliard", "miliardy", "miljoen", "miljard",
+        "miljon", "miljoner", "milyon", "milyar", "juta", "miliar", "ribu", "lakh", "lakhs", "crore", "crores",
+        "тыс.", "млн", "млн.", "млрд", "млрд.", "лакх", "लाख", "करोड़",
+    ]
+
     /// The alternatives of a list, longest first so "лв." is tried before "лв", each matched as written.
     private static func any(_ list: [String]) -> String {
         list.sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
@@ -72,24 +82,33 @@ enum WatchAmount {
     static let after = #"(?:\p{Sc}|(?<!\p{L})(?:"# + any(codes + marks) + #")(?!\p{L})|(?<!\p{L})(?i:"#
         + any(words + wordsAfter) + #")(?!\p{L})|(?:"# + any(joinedAfter) + "))"
 
+    /// What may stand between a figure and its currency: any run of spaces, and the joiners scripts need.
+    static let gap = #"[\s\x{200C}\x{200D}]*"#
+    /// A multiplier after its figure, alone or after spaces: "10k", "1.2 million".
+    static let multiplier = #"(?:"# + gap + #"(?i:"# + any(multipliers) + #")(?!\p{L}))?"#
+    /// A sign before a figure, or before a currency that's before it.
+    static let sign = #"(?:[-−+]"# + gap + ")?"
+    /// The whole-amount form after a figure: "84,-", "84.–".
+    static let whole = #"(?:[.,][-–])?"#
+
     /// Any currency, on either side, as the phone's relay puts it beside a held call's own amount.
     static let currency = after
 
     /// A figure in lakhs: "1,00,000", "12,34,567.50".
-    static let lakhFigure = #"(?<![\p{Nd}.,'’٬٫])\p{Nd}{1,2}(?:,\p{Nd}{2})+,\p{Nd}{3}(?:\.\p{Nd}+)?(?!\p{Nd})"#
+    static let lakhFigure = #"(?<![\p{Nd}.,'’٬٫])[-−+]?\p{Nd}{1,2}(?:,\p{Nd}{2})+,\p{Nd}{3}(?:\.\p{Nd}+)?(?!\p{Nd})"#
     /// A figure grouped by spaces (plain, no-break or narrow) in threes: "1 250,50".
-    static let spacedFigure = #"(?<![\p{Nd}.,'’٬٫])\p{Nd}{1,3}(?:[ \x{00A0}\x{202F}]\p{Nd}{3})+(?:[.,٫]\p{Nd}+)?(?!\p{Nd})"#
+    static let spacedFigure = #"(?<![\p{Nd}.,'’٬٫])[-−+]?\p{Nd}{1,3}(?:[ \x{00A0}\x{202F}]\p{Nd}{3})+(?:[.,٫]\p{Nd}+)?(?!\p{Nd})"#
     /// A figure with commas, points, the Swiss apostrophe or the Arabic separator, in any script's digits: "150",
     /// "1,234.56", "1.234,56", "1'234.50", "٥٠٠".
-    static let plainFigure = #"(?<![\p{Nd}.,'’٬٫])\p{Nd}+(?:[.,'’٬]\p{Nd}{3})*(?:[.,٫]\p{Nd}+)?(?!\p{Nd})"#
+    static let plainFigure = #"(?<![\p{Nd}.,'’٬٫])[-−+]?\p{Nd}+(?:[.,'’٬]\p{Nd}{3})*(?:[.,٫]\p{Nd}+)?(?!\p{Nd})"#
 
     /// The words with every figure beside a currency taken out, and tidied of the commas and dashes left around it. A
     /// currency before its figure goes first, then after it: one pattern with both would take "1042 EUR" from "order 1042
     /// EUR 150.00", leaving the amount and cutting the order's number.
     static func strip(_ text: String) -> String {
-        var words = text
+        var words = withoutFormat(text)
         for figure in [lakhFigure, spacedFigure, plainFigure] {
-            for money in [before + #"\s?"# + figure, figure + #"\s?"# + after] {
+            for money in [sign + before + gap + figure + whole + multiplier, figure + whole + multiplier + gap + after] {
                 words = words.replacingOccurrences(of: money, with: " ", options: .regularExpression)
             }
         }
@@ -98,10 +117,16 @@ enum WatchAmount {
 
     /// The words with their spacing tidied and stray marks off the edges, as `strip` leaves them, with nothing taken out.
     static func tidy(_ text: String) -> String {
-        var words = text.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+        var words = withoutFormat(text).replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
         words = words.replacingOccurrences(of: #"\s+([,.;:])"#, with: "$1", options: .regularExpression)
         let edges = CharacterSet.whitespaces.union(CharacterSet(charactersIn: ",;:-–—·"))
         return words.trimmingCharacters(in: edges)
+    }
+
+    /// The words without format characters (Unicode's Cf: zero-width spaces, word joiners, direction marks), which could
+    /// stand unseen between a figure and its currency; ZWJ and ZWNJ stay, since emoji and scripts need them.
+    static func withoutFormat(_ text: String) -> String {
+        text.replacingOccurrences(of: #"[\p{Cf}&&[^\x{200C}\x{200D}]]"#, with: "", options: .regularExpression)
     }
 
     /// Whether `strip` takes any amount out of the words: spacing and edges aside, they differ (as watchlink's

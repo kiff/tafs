@@ -14,7 +14,7 @@ package bot.tafs.watchlink
  */
 object Amounts {
   fun strip(words: String): String {
-    var text = words
+    var text = withoutFormat(words)
     for (money in MONEY) text = text.replace(money, " ")
     return tidy(text)
   }
@@ -24,9 +24,15 @@ object Amounts {
 
   /** The words with their spacing tidied and stray marks off the edges, as [strip] leaves them, with nothing taken out. */
   fun tidy(words: String): String =
-    words.replace(SPACES, " ")
+    withoutFormat(words).replace(SPACES, " ")
       .replace(SPACE_BEFORE_MARK, "$1")
       .trim { it.isWhitespace() || it in ",;:-–—·" }
+
+  /**
+   * The words without format characters (Unicode's Cf: zero-width spaces, word joiners, direction marks), which could stand
+   * unseen between a figure and its currency; ZWJ and ZWNJ stay, since emoji and scripts need them.
+   */
+  fun withoutFormat(words: String): String = words.replace(FORMAT, "")
 
   /** How thousands are grouped: none, a comma, a point, a space (plain, no-break or narrow) or an apostrophe. */
   val GROUPS = listOf("", ",", ".", " ", " ", " ", "'", "’")
@@ -83,6 +89,15 @@ object Amounts {
     "新台幣", "원", "만원", "달러", "유로", "บาท", "ดอลลาร์", "ยูโร", "ກີບ", "ໂດລາ", "រៀល", "ដុល្លារ",
   )
 
+  /** A multiplier between a figure and its currency, any case: "10k€", "5K USD", "1,5 Mio. €", "1.2 million euros". */
+  val MULTIPLIERS: List<String> = listOf(
+    "k", "m", "mn", "bn", "mil", "mio", "mio.", "mrd", "mrd.", "md", "mds", "mln", "mln.", "mld", "mld.", "tys.",
+    "thousand", "million", "millions", "billion", "billions", "mille", "milliard", "milliards", "millón", "millones",
+    "milhão", "milhões", "milione", "milioni", "miliardo", "miliardi", "millionen", "milliarde", "milliarden", "milion",
+    "miliony", "milionów", "miliard", "miliardy", "miljoen", "miljard", "miljon", "miljoner", "milyon", "milyar", "juta",
+    "miliar", "ribu", "lakh", "lakhs", "crore", "crores", "тыс.", "млн", "млн.", "млрд", "млрд.", "лакх", "लाख", "करोड़",
+  )
+
   /** The alternatives of a list, longest first so "лв." is tried before "лв", each matched as written. */
   private fun any(list: List<String>): String =
     list.sortedWith(compareByDescending<String> { it.length }.thenBy { it }).joinToString("|") { Regex.escape(it) }
@@ -95,17 +110,29 @@ object Amounts {
   private val AFTER: String =
     """(?:\p{Sc}|(?<!\p{L})(?:${any(CODES + MARKS)})(?!\p{L})|(?<!\p{L})(?i:${any(WORDS + WORDS_AFTER)})(?!\p{L})|(?:${any(JOINED_AFTER)}))"""
 
+  /** What may stand between a figure and its currency: any run of spaces, and the joiners scripts need. */
+  private const val GAP = """[\s\x{200C}\x{200D}]*"""
+
+  /** A multiplier after its figure, alone or after spaces: "10k", "1.2 million". */
+  private val MULTIPLIER: String = """(?:$GAP(?i:${any(MULTIPLIERS)})(?!\p{L}))?"""
+
+  /** A sign before a figure, or before a currency that's before it. */
+  private const val SIGN = """(?:[-−+]$GAP)?"""
+
+  /** The whole-amount form after a figure: "84,-", "84.–". */
+  private const val WHOLE = """(?:[.,][-–])?"""
+
   /** Any currency, on either side, as the phone's relay puts it beside a held call's own amount. */
   val CURRENCY: String = AFTER
 
   /** A figure in lakhs: "1,00,000", "12,34,567.50". */
-  private const val LAKH_FIGURE = """(?<![\p{Nd}.,'’٬٫])\p{Nd}{1,2}(?:,\p{Nd}{2})+,\p{Nd}{3}(?:\.\p{Nd}+)?(?!\p{Nd})"""
+  private const val LAKH_FIGURE = """(?<![\p{Nd}.,'’٬٫])[-−+]?\p{Nd}{1,2}(?:,\p{Nd}{2})+,\p{Nd}{3}(?:\.\p{Nd}+)?(?!\p{Nd})"""
 
   /** A figure grouped by spaces (plain, no-break or narrow) in threes: "1 250,50". */
-  private const val SPACED_FIGURE = """(?<![\p{Nd}.,'’٬٫])\p{Nd}{1,3}(?:[ \x{00A0}\x{202F}]\p{Nd}{3})+(?:[.,٫]\p{Nd}+)?(?!\p{Nd})"""
+  private const val SPACED_FIGURE = """(?<![\p{Nd}.,'’٬٫])[-−+]?\p{Nd}{1,3}(?:[ \x{00A0}\x{202F}]\p{Nd}{3})+(?:[.,٫]\p{Nd}+)?(?!\p{Nd})"""
 
   /** A figure with commas, points, the Swiss apostrophe or the Arabic separator, in any script's digits: "1,234.56", "٥٠٠". */
-  private const val PLAIN_FIGURE = """(?<![\p{Nd}.,'’٬٫])\p{Nd}+(?:[.,'’٬]\p{Nd}{3})*(?:[.,٫]\p{Nd}+)?(?!\p{Nd})"""
+  private const val PLAIN_FIGURE = """(?<![\p{Nd}.,'’٬٫])[-−+]?\p{Nd}+(?:[.,'’٬]\p{Nd}{3})*(?:[.,٫]\p{Nd}+)?(?!\p{Nd})"""
 
   /**
    * Each figure's shape, the currency before it then after it, in this order (as the iPhone's `WatchAmount.strip`): one pattern
@@ -113,8 +140,9 @@ object Amounts {
    * classes and case (`(?U)`), so a name's case and `\s` follow Unicode as on the iPhone.
    */
   private val MONEY: List<Regex> = listOf(LAKH_FIGURE, SPACED_FIGURE, PLAIN_FIGURE).flatMap { figure ->
-    listOf(Regex("""(?U)$BEFORE\s?$figure"""), Regex("""(?U)$figure\s?$AFTER"""))
+    listOf(Regex("""(?U)$SIGN$BEFORE$GAP$figure$WHOLE$MULTIPLIER"""), Regex("""(?U)$figure$WHOLE$MULTIPLIER$GAP$AFTER"""))
   }
+  private val FORMAT = Regex("""[\p{Cf}&&[^\x{200C}\x{200D}]]""")
   private val SPACES = Regex("""(?U)\s+""")
   private val SPACE_BEFORE_MARK = Regex("""(?U)\s+([,.;:])""")
 }

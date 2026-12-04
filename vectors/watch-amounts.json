@@ -8,8 +8,11 @@
     "words_after": "a currency's name that is also an everyday word: money only right after its figure",
     "joined_after": "a currency written against its figure in scripts without spaces: right after its figure, with no word boundary",
     "figure": "decimal digits of any script (Unicode's Nd); grouped by threes with a comma, point, apostrophe or Arabic separator (٬), by threes with a space (plain, no-break or narrow) only after 1 to 3 digits, or in lakhs (1,00,000); a fraction after a point, comma or ٫; never starting inside a longer number",
+    "multipliers": "a multiplier (any case, not followed by a letter) right after the figure or after spaces, before a currency after it; after a figure that has its currency before it, it goes too",
+    "between": "any run of spaces, ZWJ or ZWNJ between a currency and its figure; a sign (- − +) before the figure, or before a currency that's before it; the whole-amount form ,- or .- (or – ) right after the figure",
+    "format": "format characters (Unicode's Cf) other than ZWJ and ZWNJ, which scripts and emoji need, are dropped before anything is matched, and from what's kept",
     "order": "a currency before its figure is taken out first, then after it, so in \"order 1042 EUR 150.00\" the order's number stays",
-    "tidy": "spaces folded to one, none before , . ; :, and spaces, commas, semicolons, colons, dashes and · trimmed off the ends"
+    "tidy": "format characters dropped as above, spaces folded to one, none before , . ; :, and spaces, commas, semicolons, colons, dashes and · trimmed off the ends"
   },
   "codes": [
     "AED",
@@ -395,7 +398,158 @@
     "រៀល",
     "ដុល្លារ"
   ],
+  "multipliers": [
+    "k",
+    "m",
+    "mn",
+    "bn",
+    "mil",
+    "mio",
+    "mio.",
+    "mrd",
+    "mrd.",
+    "md",
+    "mds",
+    "mln",
+    "mln.",
+    "mld",
+    "mld.",
+    "tys.",
+    "thousand",
+    "million",
+    "millions",
+    "billion",
+    "billions",
+    "mille",
+    "milliard",
+    "milliards",
+    "millón",
+    "millones",
+    "milhão",
+    "milhões",
+    "milione",
+    "milioni",
+    "miliardo",
+    "miliardi",
+    "millionen",
+    "milliarde",
+    "milliarden",
+    "milion",
+    "miliony",
+    "milionów",
+    "miliard",
+    "miliardy",
+    "miljoen",
+    "miljard",
+    "miljon",
+    "miljoner",
+    "milyon",
+    "milyar",
+    "juta",
+    "miliar",
+    "ribu",
+    "lakh",
+    "lakhs",
+    "crore",
+    "crores",
+    "тыс.",
+    "млн",
+    "млн.",
+    "млрд",
+    "млрд.",
+    "лакх",
+    "लाख",
+    "करोड़"
+  ],
   "cases": [
+    {
+      "in": "Deal worth 1.2 million euros",
+      "out": "Deal worth"
+    },
+    {
+      "in": "Invoice 10k€ due",
+      "out": "Invoice due"
+    },
+    {
+      "in": "Budget 5K USD",
+      "out": "Budget"
+    },
+    {
+      "in": "Raised 1,5 Mio. €",
+      "out": "Raised"
+    },
+    {
+      "in": "1.2M$",
+      "out": ""
+    },
+    {
+      "in": "Raised EUR 1.5bn",
+      "out": "Raised"
+    },
+    {
+      "in": "A $1.2M deal",
+      "out": "A deal"
+    },
+    {
+      "in": "Zbiórka 2 mln zł",
+      "out": "Zbiórka"
+    },
+    {
+      "in": "रिफंड 5 लाख रुपये",
+      "out": "रिफंड"
+    },
+    {
+      "in": "paid 150  EUR",
+      "out": "paid"
+    },
+    {
+      "in": "Refund €-84 now",
+      "out": "Refund now"
+    },
+    {
+      "in": "Refund -84 € now",
+      "out": "Refund now"
+    },
+    {
+      "in": "Refund −€84 now",
+      "out": "Refund now"
+    },
+    {
+      "in": "Rechnung 84,- € offen",
+      "out": "Rechnung offen"
+    },
+    {
+      "in": "Rechnung 84.– CHF offen",
+      "out": "Rechnung offen"
+    },
+    {
+      "in": "Refund €\u200b84",
+      "out": "Refund"
+    },
+    {
+      "in": "Refund 84\u2060€",
+      "out": "Refund"
+    },
+    {
+      "in": "Refund \u200e€84\u200f to Ana",
+      "out": "Refund to Ana"
+    },
+    {
+      "in": "usd 150 owed",
+      "out": "usd 150 owed"
+    },
+    {
+      "in": "costs 150 (EUR)",
+      "out": "costs 150 (EUR)"
+    },
+    {
+      "in": "Walk 5 km to the shop",
+      "out": "Walk 5 km to the shop"
+    },
+    {
+      "in": "For 👩\u200d👧 order 1042",
+      "out": "For 👩\u200d👧 order 1042"
+    },
     {
       "in": "Refunded €84 for order A-1039",
       "out": "Refunded for order A-1039"
