@@ -241,7 +241,7 @@ struct ConnectionBrowsingSection: View {
                 ForEach(app.siteHealth) { site in SiteHealthRow(site: site) }
                 // Coach step 4b: the run in planque's hosted browser, as it goes, for the connection's owner (planque
                 // refuses anyone else). The owner's own Chrome isn't watched here: its tab is in their own window.
-                if app.way == "cloud", model.mode == .kiff, model.manages(tafID) {
+                if RunWatch.offered(way: app.way, mode: model.mode, manages: model.manages(tafID)) {
                     Button(Words.WatchRun.open) { watching = true }
                         .accessibilityIdentifier("taf.site.watch")
                         .sheet(isPresented: $watching) { RunWatchView(grant: app.id).environmentObject(model) }

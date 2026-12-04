@@ -9,6 +9,17 @@ final class RunWatchTests: XCTestCase {
         PlanqueClient.RunWatchFrame.read(status: status, contentType: type, step: step, at: at, body: body)
     }
 
+    /// Watch the run stays hidden while `RunWatch.on` is off, even for the one case that would offer it: a cloud
+    /// connection on KIFF, to whoever manages the taf. Turned on, that case alone offers it.
+    func testWatchTheRunIsHiddenWhileItsSwitchIsOff() {
+        XCTAssertFalse(RunWatch.on, "off until the page masking is live for customers")
+        XCTAssertFalse(RunWatch.offered(way: "cloud", mode: .kiff, manages: true))
+        XCTAssertTrue(RunWatch.offered(way: "cloud", mode: .kiff, manages: true, on: true))
+        XCTAssertFalse(RunWatch.offered(way: "chrome", mode: .kiff, manages: true, on: true))
+        XCTAssertFalse(RunWatch.offered(way: "cloud", mode: .sample, manages: true, on: true))
+        XCTAssertFalse(RunWatch.offered(way: "cloud", mode: .kiff, manages: false, on: true))
+    }
+
     func testAPictureComesWithItsStep() throws {
         let step = Data("step 1 of 2: https://shop.example/cart".utf8).base64EncodedString()
         let frame = read(200, "image/jpeg", step: step, at: "2026-12-03T21:30:00Z", jpeg)
