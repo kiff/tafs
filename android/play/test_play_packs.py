@@ -97,8 +97,10 @@ class Packs(unittest.TestCase):
         self.assertEqual(got["DE"], ("21.80", "EUR", "AVAILABLE"))
         # Japan, in A: ¥4,900 × 18.90 / 31.99 = 2,894.9…, whole yen, rounded down.
         self.assertEqual(got["JP"], ("2894", "JPY", "AVAILABLE"))
-        # The United Kingdom is in no band: A's ratio, £25.99 × 18.90 / 31.99 = 15.355…, to the cent, down.
-        self.assertEqual(got["GB"], ("15.35", "GBP", "AVAILABLE"))
+        # The United Kingdom is in no band: the 1,500's own local price, £25.99, with only the ending fixed.
+        self.assertEqual(got["GB"], ("25.95", "GBP", "AVAILABLE"))
+        self.assertTrue(next(c for c in p["configs"] if c["region"] == "GB")["no_band"])
+        self.assertNotIn("no_band", next(c for c in p["configs"] if c["region"] == "US"))
         # A country the template isn't sold in stays that way, with no price.
         self.assertEqual(got["RU"], (None, None, "NO_LONGER_AVAILABLE"))
         k.check_table(t)

@@ -16,7 +16,9 @@ its tax and compliance settings, and the countries it's sold in with their avail
 listing (new_packs.json's own title and description) and the prices. A country's price is the template's price there today
 times (the new pack's band price / the template's price in the band's base country today), the plan's rule in
 play_prices.py, so each country keeps its place in its band; the base country gets the band price exactly. A country in no
-band takes band A's ratio. Prices are rounded down as play_prices.py rounds them, and never end in .99.
+band keeps the template's own local price, with only its ending fixed (play_prices.fix_ending: .99 to .95, …99 to …90 in a
+currency without cents), and the plan lists those rows apart. Prices are rounded down as play_prices.py rounds them, and
+never end in .99.
 
 It creates only: a pack already on Play is refused before anything is written, and nothing here changes an existing
 product. Prices on Play are public, so the table and the cells are printed. Never a token. Standard library only; every
@@ -150,10 +152,15 @@ def plan(token: str, spec: dict, bands: dict) -> list:
             availability, currency, today = cells[region]
             row = {"region": region, "availability": availability}
             if currency is not None and today is not None:
-                band = in_band.get(region, "A")
-                base = bases[band]
-                new = pp.amount(own["prices"][band])
-                target = new if region == base else pp.round_down(today * new / cells[base][2], currency, today)
+                band = in_band.get(region)
+                if band is None:
+                    # A country in no band: the template's own local price there, with only its ending fixed.
+                    target = pp.fix_ending(currency, today)
+                    row["no_band"] = True
+                else:
+                    base = bases[band]
+                    new = pp.amount(own["prices"][band])
+                    target = new if region == base else pp.round_down(today * new / cells[base][2], currency, today)
                 if target <= 0:
                     raise ValueError(f"{pid} · {region}: rounds to nothing")
                 row.update(currency=currency, price=f"{target:f}")
@@ -282,6 +289,9 @@ def main() -> None:
             priced = [c for c in t["configs"] if "price" in c]
             print(f"{t['product']}: {len(t['configs'])} countries, {len(priced)} priced; "
                   + ", ".join(f"{c['region']} {c['price']} {c['currency']}" for c in priced if c["region"] in ("US", "FR", "EE", "BZ", "KH")))
+            apart = [c for c in priced if c.get("no_band")]
+            print(f"{t['product']}: {len(apart)} countries in no band, at the 1,500's local price with the ending fixed: "
+                  + ", ".join(f"{c['region']} {c['price']} {c['currency']}" for c in apart))
         print(f"digest {digest(table)}")
         return
     if args[:1] == ["--create"] and len(args) == 2:

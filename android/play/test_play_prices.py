@@ -217,6 +217,32 @@ class Plan(PlayPrices):
         # Every row it writes is a row the table takes.
         self.table(rows)
 
+    def test_a_price_in_no_band_keeps_its_amount_with_only_the_ending_fixed(self):
+        self.assertEqual(p.fix_ending("GBP", Decimal("25.99")), Decimal("25.95"))
+        self.assertEqual(p.fix_ending("USD", Decimal("11.49")), Decimal("11.49"))
+        self.assertEqual(p.fix_ending("JPY", Decimal("1499")), Decimal("1490"))
+        self.assertEqual(p.fix_ending("KRW", Decimal("19900")), Decimal("19900"))
+        self.assertEqual(p.fix_ending("INR", Decimal("499")), Decimal("499"))
+        # HUF has cents in ISO 4217, so 3,699 doesn't end in .99 and stays.
+        self.assertEqual(p.fix_ending("HUF", Decimal("3699")), Decimal("3699"))
+        for cur, x in (("EUR", "9.99"), ("USD", "0.99"), ("JPY", "3699"), ("VND", "99")):
+            fixed = p.fix_ending(cur, Decimal(x))
+            self.assertGreater(fixed, 0)
+            self.assertLess(fixed, Decimal(x))
+            self.assertFalse(str(fixed).endswith("99"), (cur, x, fixed))
+
+    def test_the_plan_fixes_only_the_ending_in_countries_in_no_band_and_lists_them_apart(self):
+        self.store["/subscriptions/bot.tafs.solo.monthly"]["basePlans"][0]["regionalConfigs"].append(
+            {"regionCode": "GB", "newSubscriberAvailability": True, "price": money("GBP", 9, 990_000_000)})
+        self.store["/subscriptions/bot.tafs.solo.monthly"]["basePlans"][0]["regionalConfigs"].append(
+            {"regionCode": "CH", "newSubscriberAvailability": True, "price": money("CHF", 10, 0)})
+        rows, notes = p.plan("tok", self.BANDS)
+        got = {(r["product"], r["region"]): r["price"] for r in rows}
+        self.assertEqual(got[("bot.tafs.solo.monthly", "GB")], "9.95")
+        self.assertNotIn(("bot.tafs.solo.monthly", "CH"), got, "a no-band price not ending in .99 was changed")
+        self.assertIn("bot.tafs.solo.monthly · no band · GB: 9.99 GBP → 9.95", notes)
+        self.table(rows)
+
     def test_rounding_never_lands_on_99(self):
         self.assertEqual(p.round_down(Decimal("10.996"), "USD", Decimal("11.49")), Decimal("10.98"))
         self.assertEqual(p.round_down(Decimal("10.954"), "USD", Decimal("11.49")), Decimal("10.95"))

@@ -351,7 +351,32 @@ def plan(token: str, bands: dict) -> tuple:
                     continue
                 rows.append({"product": product, ("base_plan" if kind == "subscription" else "purchase_option"): where,
                              "region": c, "currency": currency, "price": f"{target:f}"})
+        # A country in no band keeps Play's own local price, with only its ending fixed (fix_ending); listed apart, so a
+        # go-ahead covers those rows knowingly.
+        in_band = {c for b in bands["bands"].values() for c in b["countries"]}
+        for c in sorted(set(cells) - in_band):
+            currency, today = cells[c]
+            if currency is None or today is None:
+                continue
+            fixed = fix_ending(currency, today)
+            if fixed != today:
+                notes.append(f"{product} · no band · {c}: {today} {currency} → {fixed}")
+                rows.append({"product": product, ("base_plan" if kind == "subscription" else "purchase_option"): where,
+                             "region": c, "currency": currency, "price": f"{fixed:f}"})
     return rows, notes
+
+
+def fix_ending(currency: str, today: Decimal) -> Decimal:
+    """
+    A price kept as Play has it, with only its ending fixed: one ending in .99 goes down to .95; in a currency without
+    cents, one ending in 99 goes down to the round number below it (…99 → …90). Any other price is left as it is.
+    """
+    if currency in WHOLE:
+        whole = today.to_integral_value(rounding=ROUND_FLOOR)
+        return whole - 9 if whole % 100 == 99 else today
+    if today.quantize(Decimal("0.01")) % 1 == Decimal("0.99"):
+        return today.quantize(Decimal("0.01")) - Decimal("0.04")
+    return today
 
 
 def main() -> None:
