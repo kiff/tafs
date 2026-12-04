@@ -14,6 +14,8 @@ interface Vector {
   joined_languages: string[];
   password_words: Record<string, string[]>;
   password_is: Record<string, string[]>;
+  pin_words: Record<string, string[]>;
+  pin_is: Record<string, string[]>;
   cases: Case[];
 }
 
@@ -49,13 +51,17 @@ function lowered(v: string): string {
 }
 
 // A password stated in prose ("Your temporary password is Xy7kq2Lm", "Mot de passe : Xy7kq2Lm", "パスワードは Xy7kq2Lm
-// です", "Password" and the value alone on the next line). Each password word is read with the "is" words of every
-// language that lists it.
-const passwordWords = [...new Set(Object.values(vector.password_words).flat().map(fold))].map((word) => {
-  const langs = Object.entries(vector.password_words).filter(([, ws]) => ws.some((w) => fold(w) === word)).map(([l]) => l);
-  const is = [...new Set(langs.flatMap((l) => vector.password_is[l].map(fold)))];
-  return { word, joined: langs.some((l) => vector.joined_languages.includes(l)), is };
-});
+// です", "Your password has been reset to Xy7kq2Lm", "Password" or "is:" and the value alone on a later line), and a PIN
+// ("Your PIN is 4821"). Each word is read with the "is" words of every language that lists it (for a PIN word, its
+// language's PIN "is" words too), longest first.
+function statedEntries(table: Record<string, string[]>, pinIs: Record<string, string[]> | null) {
+  return [...new Set(Object.values(table).flat().map(fold))].map((word) => {
+    const langs = Object.entries(table).filter(([, ws]) => ws.some((w) => fold(w) === word)).map(([l]) => l);
+    const is = [...new Set(langs.flatMap((l) => [...vector.password_is[l], ...(pinIs ? pinIs[l] : [])].map(fold)))];
+    return { word, joined: langs.some((l) => vector.joined_languages.includes(l)), is: is.sort((a, b) => b.length - a.length), pin: !!pinIs };
+  });
+}
+const passwordWords = [...statedEntries(vector.password_words, null), ...statedEntries(vector.pin_words, vector.pin_is)];
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const SP = "[ \\t]";
 const COLON = "[:\uff1a\u17d6\u055d]";
@@ -63,21 +69,22 @@ const PUNCT = "[:\uff1a\u17d6\u055d=\\-\u2013\u2014]";
 const LINE_PUNCT = "[:\uff1a\u17d6\u055d\\-\u2013\u2014]";
 /** k words of letters, each after one or more spaces. */
 const extra = (k: number) => (k ? `(?:${SP}+\\p{L}+){${k}}` : "");
-/** The joiners after a password word, in the order they're tried; `line` asks for the value alone on its line. */
+/** The joiners after a password word, in the order they're tried; `line` asks for the value alone on its line. Each
+ *  punctuation or "is" joiner is tried with its value on the same line, then alone on a later one. */
 function joiners(joined: boolean, is: string[]): { re: RegExp; line: boolean }[] {
   const I = is.map(esc).join("|");
   const after = `${SP}*(?:${COLON}${SP}*)?`;
-  const ahead = joined ? "" : `(?=[ \\t]|${COLON})`;
+  const ahead = joined ? "" : `(?=[ \\t\\n]|${COLON})`;
+  const NL = `\\n(?:${SP}*\\n)*${SP}*`;
   const ks = [0, 1, 2, 3];
-  const list = [
-    ...ks.map((k) => `${extra(k)}${SP}*${PUNCT}${SP}*`),
-    ...(I ? ks.map((k) => `${extra(k)}${k || !joined ? `${SP}+` : `${SP}*`}(?:${I})${ahead}${after}`) : []),
-    joined ? `${SP}*` : `${SP}+`,
+  const both = (src: string): [string, boolean][] => [[src, false], [src + NL, true]];
+  const list: [string, boolean][] = [
+    ...ks.flatMap((k) => both(`${extra(k)}${SP}*${PUNCT}${SP}*`)),
+    ...(I ? ks.flatMap((k) => both(`${extra(k)}${k || !joined ? `${SP}+` : `${SP}*`}(?:${I})${ahead}${after}`)) : []),
+    [joined ? `${SP}*` : `${SP}+`, false],
+    [`${SP}*(?:${LINE_PUNCT}${SP}*)?${NL}`, true],
   ];
-  return [
-    ...list.map((src) => ({ re: new RegExp(src, "uy"), line: false })),
-    { re: new RegExp(`${SP}*(?:${LINE_PUNCT}${SP}*)?\\n(?:${SP}*\\n)*${SP}*`, "uy"), line: true },
-  ];
+  return list.map(([src, line]) => ({ re: new RegExp(src, "uy"), line }));
 }
 const QUOTES = "\"'`\u201c\u201d\u2018\u2019\u00ab\u00bb\u201e\u300c\u300d";
 const VALUE = /[!#-&(-;=?-_a-~]+/y;
@@ -86,7 +93,7 @@ const passwordShaped = (p: string) =>
 
 /** The value at q in the view, or null: an optional opening quote, then a run of ASCII (no quotes or <>), less trailing
  *  sentence marks, password-shaped and neither an address nor starting with //; with `line`, nothing but a closing quote and spaces after it. */
-function statedValue(v: string, q: number, line: boolean): [number, number] | null {
+function statedValue(v: string, q: number, line: boolean, pin = false): [number, number] | null {
   if (q < v.length && QUOTES.includes(v[q])) q++;
   VALUE.lastIndex = q;
   const m = VALUE.exec(v);
@@ -94,7 +101,7 @@ function statedValue(v: string, q: number, line: boolean): [number, number] | nu
   const end = q + m[0].length;
   const value = m[0].replace(/[.,;:!?)\]}]+$/, "");
   // An address, or the rest of one after its scheme (https: read as a word and a colon), is not a password.
-  if (!passwordShaped(value) || /^(?:https?:)?\/\//i.test(value)) return null;
+  if (!(pin ? /^[0-9]{4,8}$/.test(value) : passwordShaped(value)) || /^(?:https?:)?\/\//i.test(value)) return null;
   if (line && !new RegExp(`^[${QUOTES}]?[ \\t]*(?:\\n|$)`).test(v.slice(end))) return null;
   return [q, q + value.length];
 }
@@ -103,7 +110,7 @@ function statedValue(v: string, q: number, line: boolean): [number, number] | nu
 function statedPasswords(v: string): [number, number][] {
   const lv = lowered(v);
   const found: [number, number][] = [];
-  for (const { word, joined, is } of passwordWords) {
+  for (const { word, joined, is, pin } of passwordWords) {
     const alts = joiners(joined, is);
     for (let at = lv.indexOf(word); at >= 0; at = lv.indexOf(word, at + 1)) {
       const p = at + word.length;
@@ -113,7 +120,7 @@ function statedPasswords(v: string): [number, number][] {
         re.lastIndex = p;
         const m = re.exec(lv);
         if (!m) continue;
-        const span = statedValue(v, p + m[0].length, line);
+        const span = statedValue(v, p + m[0].length, line, pin);
         if (span) {
           found.push(span);
           break;
@@ -373,6 +380,28 @@ describe("text-secret-mask.json", () => {
       }
     }
   });
+
+  it("reads a PIN of 4 to 8 digits after every PIN word, by each joiner, and nothing else", () => {
+    expect(Object.keys(vector.pin_words)).toEqual(Object.keys(vector.credential_words));
+    expect(Object.keys(vector.pin_is)).toEqual(Object.keys(vector.credential_words));
+    for (const lang of vector.joined_languages) expect(vector.pin_words[lang], lang).not.toContain("PIN");
+    for (const [lang, ws] of Object.entries(vector.pin_words)) {
+      const joined = vector.joined_languages.includes(lang);
+      const is = [...vector.password_is[lang], ...vector.pin_is[lang]];
+      for (const w of ws) {
+        for (const pin of ["4821", "48213579"]) {
+          const texts = [`${w}: ${pin}`, `${w} - ${pin}`, `${w}\n${pin}`, `${w} ${pin}.`, ...is.map((i) => `${w} ${i} ${pin}`)];
+          if (joined) texts.push(...is.map((i) => `${w}${i}${pin}`));
+          for (const t of texts) expect(maskSecrets(t, "", vector.mask), `${lang}: ${JSON.stringify(t)}`).toBe(t.replace(pin, vector.mask));
+        }
+        for (const kept of ["482", "482135790", "48a1", "Xy7kq2Lm"]) {
+          for (const t of [`${w} ${kept}`, ...is.map((i) => `${w} ${i} ${kept}`)]) {
+            expect(maskSecrets(t, "", vector.mask), `${lang}: ${JSON.stringify(t)}`).toBe(t);
+          }
+        }
+      }
+    }
+  }, 120_000);
 
   it("finds every credential word beside a key-shaped run, alone and as a field's label", () => {
     const run = "AbCdEf0123456789AbCdEf0123456789xy";

@@ -398,24 +398,117 @@
     "zh-Hant": ["密碼"],
   });
   const STATED_IS = Object.freeze({
-    "en": ["is", "was", "will be"],
-    "ar": ["هي", "هو", "ستكون"],
+    "en": ["is", "was", "will be", "has been reset to", "was reset to", "has been changed to", "was changed to", "has been set to", "was set to", "has been updated to", "is now"],
+    "ar": ["هي", "هو", "ستكون", "تمت إعادة تعيينها إلى", "تم تغييرها إلى", "أصبحت", "هي الآن", "الآن هي"],
+    "az": ["artıq"],
+    "bg": ["е", "гласи", "е нулирана на", "е сменена на", "е променена на", "вече е", "сега е"],
+    "bn": ["হল", "হলো", "এখন", "রিসেট করে", "পরিবর্তন করে"],
+    "ca": ["és", "es", "serà", "s'ha restablert a", "s'ha canviat a", "ara és", "és ara"],
+    "cs": ["je", "zní", "zni", "bylo obnoveno na", "bylo resetováno na", "bylo změněno na", "je nyní", "je teď", "nyní zní"],
+    "de": ["ist", "lautet", "wurde auf", "wurde zurückgesetzt auf", "wurde geändert in", "wurde geändert auf", "lautet jetzt", "lautet nun", "ist jetzt", "ist nun"],
+    "es": ["es", "será", "se ha restablecido a", "ha sido restablecida a", "se cambió a", "ha cambiado a", "ahora es", "es ahora"],
+    "et": ["on", "on nüüd", "on nüüdsest"],
+    "fr": ["est", "sera", "a été réinitialisé à", "a été changé en", "a été modifié en", "est désormais", "est maintenant", "est à présent"],
+    "he": ["היא", "הוא", "הינה", "אופסה ל-", "אופסה ל", "שונתה ל-", "שונתה ל", "היא עכשיו", "עכשיו היא", "כעת היא"],
+    "hi": ["अब", "बदलकर", "रीसेट करके"],
+    "hr": ["je", "glasi", "je resetirana na", "je promijenjena u", "je sada", "sada glasi"],
+    "hu": ["mostantól", "ezentúl"],
+    "hy": ["է", "այժմ", "այժմ է"],
+    "id": ["adalah", "ialah", "telah diatur ulang menjadi", "telah direset menjadi", "telah diubah menjadi", "diubah menjadi", "sekarang adalah", "sekarang", "menjadi"],
+    "it": ["è", "e", "sarà", "è stata reimpostata su", "è stata reimpostata a", "è stata cambiata in", "è stata modificata in", "ora è", "è ora", "adesso è"],
+    "ja": ["は", "が"],
+    "ka": ["არის", "ახლა", "ახლა არის"],
+    "km": ["គឺ", "ត្រូវបានកំណត់ឡើងវិញទៅ", "ត្រូវបានប្តូរទៅ", "ឥឡូវនេះគឺ"],
+    "ko": ["는", "은", "가", "이", "는 이제", "은 이제", "가 이제"],
+    "lo": ["ແມ່ນ", "ຄື", "ຖືກຣີເຊັດເປັນ", "ຖືກປ່ຽນເປັນ", "ຕອນນີ້ແມ່ນ"],
+    "lt": ["yra", "buvo pakeistas į", "pakeistas į", "atkurtas į", "dabar yra"],
+    "lv": ["ir", "ir atiestatīta uz", "ir nomainīta uz", "tagad ir"],
+    "mk": ["е", "гласи", "е ресетирана на", "е променета во", "сега е", "сега гласи"],
+    "mn": ["бол", "одоо", "одоо бол"],
+    "ne": ["अब"],
+    "nl": ["is", "luidt", "is gewijzigd in", "is gewijzigd naar", "is gereset naar", "is nu", "luidt nu"],
+    "pl": ["to", "jest", "brzmi", "zostało zresetowane na", "zostało zmienione na", "to teraz", "jest teraz", "brzmi teraz"],
+    "pt": ["é", "e", "será", "foi redefinida para", "foi alterada para", "foi reposta para", "é agora", "agora é", "passa a ser"],
+    "pt-BR": ["é", "e", "será", "foi redefinida para", "foi alterada para", "agora é", "é agora", "passou a ser"],
+    "ro": ["este", "e", "va fi", "a fost resetată la", "a fost schimbată în", "a fost modificată în", "este acum", "e acum", "acum este"],
+    "sk": ["je", "znie", "bolo obnovené na", "bolo resetované na", "bolo zmenené na", "je teraz", "teraz znie"],
+    "sl": ["je", "se glasi", "glasi", "je bilo ponastavljeno na", "je bilo spremenjeno v", "je zdaj", "se zdaj glasi"],
+    "sq": ["është", "eshte", "do të jetë", "do te jete", "u rivendos në", "u ndryshua në", "tani është", "është tani"],
+    "sr-Latn": ["je", "glasi", "je resetovana na", "je promenjena u", "je sada", "sada glasi"],
+    "th": ["คือ", "ถูกรีเซ็ตเป็น", "ถูกเปลี่ยนเป็น", "เปลี่ยนเป็น", "ตอนนี้คือ", "ใหม่คือ"],
+    "tk": ["indi"],
+    "tr": ["artık"],
+    "ur": ["اب"],
+    "vi": ["là", "la", "đã được đặt lại thành", "đã được đổi thành", "đã được thay đổi thành", "bây giờ là", "hiện là", "giờ là"],
+    "zh-Hans": ["是", "为", "已重置为", "已更改为", "已改为", "重置为", "现在是"],
+    "zh-Hant": ["是", "為", "已重設為", "已變更為", "已改為", "現在是"],
+  });
+  // A PIN's words, and the is words their language adds to its password_is; a PIN's value is 4 to 8 digits.
+  const PIN_WORDS = Object.freeze({
+    "en": ["PIN", "PIN code"],
+    "ar": ["رمز PIN", "الرقم السري"],
+    "az": ["PIN", "PIN kod", "PIN kodunuz"],
+    "bg": ["ПИН", "PIN", "ПИН код"],
+    "bn": ["PIN", "পিন", "পিন কোড"],
+    "ca": ["PIN", "codi PIN"],
+    "cs": ["PIN", "PIN kód"],
+    "de": ["PIN", "PIN-Code", "Geheimzahl"],
+    "es": ["PIN", "código PIN", "NIP"],
+    "et": ["PIN", "PIN-kood"],
+    "fr": ["PIN", "code PIN", "code confidentiel"],
+    "he": ["קוד PIN"],
+    "hi": ["PIN", "पिन", "पिन कोड"],
+    "hr": ["PIN"],
+    "hu": ["PIN", "PIN-kód", "PIN-kódja", "PIN-kódod"],
+    "hy": ["PIN", "PIN կոդ", "PIN կոդը"],
+    "id": ["PIN", "kode PIN"],
+    "it": ["PIN", "codice PIN"],
+    "ja": ["PINコード", "暗証番号"],
+    "ka": ["PIN", "PIN კოდი", "პინ კოდი"],
+    "km": ["លេខកូដ PIN"],
+    "ko": ["PIN 번호", "핀 번호"],
+    "lo": ["ລະຫັດ PIN"],
+    "lt": ["PIN", "PIN kodas"],
+    "lv": ["PIN", "PIN kods"],
+    "mk": ["PIN", "ПИН"],
+    "mn": ["PIN", "ПИН", "ПИН код"],
+    "ne": ["PIN", "पिन", "पिन कोड"],
+    "nl": ["pincode", "PIN"],
+    "pl": ["PIN", "kod PIN"],
+    "pt": ["PIN", "código PIN"],
+    "pt-BR": ["PIN", "código PIN"],
+    "ro": ["PIN", "cod PIN", "codul PIN"],
+    "sk": ["PIN", "PIN kód"],
+    "sl": ["PIN", "koda PIN"],
+    "sq": ["PIN", "kodi PIN"],
+    "sr-Latn": ["PIN"],
+    "th": ["รหัส PIN"],
+    "tk": ["PIN", "PIN kody"],
+    "tr": ["PIN", "PIN kodu", "PIN kodunuz"],
+    "ur": ["پن کوڈ"],
+    "vi": ["mã PIN", "PIN"],
+    "zh-Hans": ["PIN码"],
+    "zh-Hant": ["PIN碼"],
+  });
+  const PIN_IS = Object.freeze({
+    "en": ["is", "was"],
+    "ar": ["هو", "هي"],
     "az": [],
-    "bg": ["е", "гласи"],
+    "bg": ["е"],
     "bn": ["হল", "হলো"],
-    "ca": ["és", "es", "serà"],
-    "cs": ["je", "zní", "zni"],
+    "ca": ["és"],
+    "cs": ["je", "zní"],
     "de": ["ist", "lautet"],
-    "es": ["es", "será"],
+    "es": ["es"],
     "et": ["on"],
-    "fr": ["est", "sera"],
-    "he": ["היא", "הוא", "הינה"],
+    "fr": ["est"],
+    "he": ["הוא", "היא"],
     "hi": [],
     "hr": ["je", "glasi"],
     "hu": [],
     "hy": ["է"],
-    "id": ["adalah", "ialah"],
-    "it": ["è", "e", "sarà"],
+    "id": ["adalah"],
+    "it": ["è"],
     "ja": ["は", "が"],
     "ka": ["არის"],
     "km": ["គឺ"],
@@ -428,18 +521,18 @@
     "ne": [],
     "nl": ["is", "luidt"],
     "pl": ["to", "jest", "brzmi"],
-    "pt": ["é", "e", "será"],
-    "pt-BR": ["é", "e", "será"],
-    "ro": ["este", "e", "va fi"],
+    "pt": ["é"],
+    "pt-BR": ["é"],
+    "ro": ["este", "e"],
     "sk": ["je", "znie"],
-    "sl": ["je", "se glasi", "glasi"],
-    "sq": ["është", "eshte", "do të jetë", "do te jete"],
+    "sl": ["je", "se glasi"],
+    "sq": ["është"],
     "sr-Latn": ["je", "glasi"],
     "th": ["คือ"],
     "tk": [],
     "tr": [],
     "ur": [],
-    "vi": ["là", "la"],
+    "vi": ["là"],
     "zh-Hans": ["是", "为"],
     "zh-Hant": ["是", "為"],
   });
@@ -486,11 +579,14 @@
     };
   }
 
-  // Each password word, folded, with the is words of every language that lists it, and whether a joined language's.
-  const STATED = [...new Set(Object.values(STATED_WORDS).flat().map(fold))].map((word) => {
-    const langs = Object.keys(STATED_WORDS).filter((l) => STATED_WORDS[l].some((w) => fold(w) === word));
-    return { word, joined: langs.some((l) => JOINED_LANGUAGES.includes(l)), is: [...new Set(langs.flatMap((l) => STATED_IS[l].map(fold)))] };
+  // Each password word, then each PIN word, folded, with the is words of every language that lists it (a PIN word's
+  // language adds its PIN is words), longest first so "is now" is tried before "is", and whether a joined language's.
+  const statedEntries = (words, pinIs) => [...new Set(Object.values(words).flat().map(fold))].map((word) => {
+    const langs = Object.keys(words).filter((l) => words[l].some((w) => fold(w) === word));
+    const is = [...new Set(langs.flatMap((l) => [...STATED_IS[l], ...(pinIs ? pinIs[l] : [])].map(fold)))];
+    return { word, joined: langs.some((l) => JOINED_LANGUAGES.includes(l)), is: is.sort((a, b) => b.length - a.length), pin: !!pinIs };
   });
+  const STATED = [...statedEntries(STATED_WORDS, null), ...statedEntries(PIN_WORDS, PIN_IS)];
   const STATED_PUNCT = ":\uff1a\u17d6\u055d=-\u2013\u2014";
   const LINE_PUNCT = ":\uff1a\u17d6\u055d-\u2013\u2014";
   const COLONS = ":\uff1a\u17d6\u055d";
@@ -511,9 +607,10 @@
   }
 
   /** Each password stated in prose in the view `v` ("Your temporary password is Xy7kq2Lm", "Mot de passe : …", "パスワードは
-   *  … です", or "Password" with the value alone on the next line), as [from, to) pairs in order. After each password word,
-   *  its joiners are tried in the vector's order and the first whose value is password-shaped is read. One pass: each run
-   *  of value characters is read once, however many words point into it. */
+   *  … です", "Your password has been reset to …", or "Password" or "is:" with the value alone on a later line), and each
+   *  PIN ("Your PIN is 4821"), as [from, to) pairs in order. After each word, its joiners are tried in the vector's order
+   *  and the first whose value is shaped is read: password-shaped, or for a PIN 4 to 8 digits. One pass: each run of
+   *  value characters is read once, however many words point into it. */
   function statedPasswords(v) {
     const lv = lowered(v);
     const n = v.length;
@@ -540,6 +637,7 @@
     let digits = null;
     let uppers = null;
     let lowers = null;
+    let pin = false;
     const value = (q, line) => {
       if (q < n && STATED_QUOTES.includes(v[q])) q++;
       if (!(q >= runFrom && q < runTo)) {
@@ -562,7 +660,9 @@
       const to = Math.max(q, runCut);
       const a = q - runFrom;
       const b = to - runFrom;
-      const shaped = (b - a >= 6 && digits[b] > digits[a]) || (b - a >= 8 && lowers[b] > lowers[a] && uppers[b] - uppers[a + 1] >= 2);
+      const shaped = pin
+        ? b - a >= 4 && b - a <= 8 && digits[b] - digits[a] === b - a
+        : (b - a >= 6 && digits[b] > digits[a]) || (b - a >= 8 && lowers[b] > lowers[a] && uppers[b] - uppers[a + 1] >= 2);
       if (!shaped || lv.startsWith("//", q) || lv.startsWith("http://", q) || lv.startsWith("https://", q)) return null;
       if (line) {
         let k = runTo;
@@ -572,22 +672,31 @@
       }
       return [q, to];
     };
-    // After a punctuation joiner at q (any spaces before it already read): the value, or null.
-    const punct = (q) => (q < n && STATED_PUNCT.includes(lv[q]) ? value(spaces(q + 1), false) : null);
+    // The value at q, or, when a line ends at q, the value alone on the next line that isn't blank.
+    const lineValue = (q) => {
+      if (!(q < n && lv[q] === "\n")) return null;
+      let r = spaces(q + 1);
+      while (r < n && lv[r] === "\n") r = spaces(r + 1);
+      return value(r, true);
+    };
+    const valueOrLine = (q) => value(q, false) ?? lineValue(q);
+    // After a punctuation joiner at q (any spaces before it already read): the value, on its line or the next, or null.
+    const punct = (q) => (q < n && STATED_PUNCT.includes(lv[q]) ? valueOrLine(spaces(q + 1)) : null);
     // An is word at q: the value after it, or null; the first is word that fits is the one read.
     const isWord = (q, is, joined) => {
       for (const w of is) {
         if (!lv.startsWith(w, q)) continue;
         let r = q + w.length;
-        if (!joined && !(r < n && (lv[r] === " " || lv[r] === "\t" || COLONS.includes(lv[r])))) continue;
+        if (!joined && !(r < n && (lv[r] === " " || lv[r] === "\t" || lv[r] === "\n" || COLONS.includes(lv[r])))) continue;
         r = spaces(r);
         if (r < n && COLONS.includes(lv[r])) r = spaces(r + 1);
-        return value(r, false);
+        return valueOrLine(r);
       }
       return null;
     };
     const found = [];
-    for (const { word, joined, is } of STATED) {
+    for (const { word, joined, is, pin: pinWord } of STATED) {
+      pin = pinWord;
       for (let at = lv.indexOf(word); at >= 0; at = lv.indexOf(word, at + 1)) {
         const p = at + word.length;
         if (!joined && at > 0 && LETTER.test(Array.from(lv.slice(Math.max(0, at - 2), at)).pop())) continue;
@@ -610,11 +719,7 @@
         if (!got) {
           let q = s0;
           if (q < n && LINE_PUNCT.includes(lv[q])) q = spaces(q + 1);
-          if (q < n && lv[q] === "\n") {
-            let r = spaces(q + 1);
-            while (r < n && lv[r] === "\n") r = spaces(r + 1);
-            got = value(r, true);
-          }
+          got = lineValue(q);
         }
         if (got) found.push(got);
       }
@@ -1166,7 +1271,7 @@
   });
 
   root.TafsMask = {
-    maskText, maskSecrets, maskCodes, maskURL, secretSpans, CREDENTIAL_WORDS, JOINED_LANGUAGES, STATED_WORDS, STATED_IS, statedPasswords, luhn, MASK, digitOf, DIGIT_ZEROS, SEPARATOR_RANGES,
+    maskText, maskSecrets, maskCodes, maskURL, secretSpans, CREDENTIAL_WORDS, JOINED_LANGUAGES, STATED_WORDS, STATED_IS, PIN_WORDS, PIN_IS, statedPasswords, luhn, MASK, digitOf, DIGIT_ZEROS, SEPARATOR_RANGES,
     passwordField, wordsOf, PASSWORD_LISTS, LABELS, labelsText, labelled, userInfos,
   };
 })(globalThis);
