@@ -74,8 +74,10 @@ const extra = (k: number) => (k ? `(?:${SP}+\\p{L}+){${k}}` : "");
 function joiners(joined: boolean, is: string[]): { re: RegExp; line: boolean }[] {
   const I = is.map(esc).join("|");
   const after = `${SP}*(?:${COLON}${SP}*)?`;
-  const ahead = joined ? "" : `(?=[ \\t\\n]|${COLON})`;
-  const NL = `\\n(?:${SP}*\\n)*${SP}*`;
+  const ahead = joined ? "" : `(?=[ \\t\\r\\n\u2028\u2029]|${COLON})`;
+  // A line break is LF, CR, U+2028 or U+2029, each one; CR LF reads as a break and a blank line.
+  const BR = "[\\r\\n\u2028\u2029]";
+  const NL = `${BR}(?:${SP}*${BR})*${SP}*`;
   const ks = [0, 1, 2, 3];
   const both = (src: string): [string, boolean][] => [[src, false], [src + NL, true]];
   const list: [string, boolean][] = [
@@ -102,7 +104,7 @@ function statedValue(v: string, q: number, line: boolean, pin = false): [number,
   const value = m[0].replace(/[.,;:!?)\]}]+$/, "");
   // An address, or the rest of one after its scheme (https: read as a word and a colon), is not a password.
   if (!(pin ? /^[0-9]{4,8}$/.test(value) : passwordShaped(value)) || /^(?:https?:)?\/\//i.test(value)) return null;
-  if (line && !new RegExp(`^[${QUOTES}]?[ \\t]*(?:\\n|$)`).test(v.slice(end))) return null;
+  if (line && !new RegExp(`^[${QUOTES}]?[ \\t]*(?:[\\r\\n\u2028\u2029]|$)`).test(v.slice(end))) return null;
   return [q, q + value.length];
 }
 
@@ -133,10 +135,14 @@ function statedPasswords(v: string): [number, number][] {
 
 /** The line [from, to) is in, and the last line before it with anything on it. */
 function linesAround(s: string, from: number, to: number): string {
-  const start = s.lastIndexOf("\n", from - 1) + 1;
-  const nl = s.indexOf("\n", to);
-  const line = s.slice(start, nl < 0 ? s.length : nl);
-  const prev = s.slice(0, Math.max(start - 1, 0)).split("\n").reverse().find((l) => l.trim() !== "");
+  // A line break is LF, CR, U+2028 or U+2029.
+  const isBreak = (c: string) => /[\r\n\u2028\u2029]/.test(c);
+  let start = from;
+  while (start > 0 && !isBreak(s[start - 1])) start--;
+  let end = to;
+  while (end < s.length && !isBreak(s[end])) end++;
+  const line = s.slice(start, end);
+  const prev = s.slice(0, Math.max(start - 1, 0)).split(/[\r\n\u2028\u2029]/).reverse().find((l) => l.trim() !== "");
   return prev === undefined ? line : prev + "\n" + line;
 }
 
@@ -379,7 +385,7 @@ describe("text-secret-mask.json", () => {
         }
       }
     }
-  });
+  }, 120_000);
 
   it("reads a PIN of 4 to 8 digits after every PIN word, by each joiner, and nothing else", () => {
     expect(Object.keys(vector.pin_words)).toEqual(Object.keys(vector.credential_words));

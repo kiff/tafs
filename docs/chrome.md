@@ -974,10 +974,10 @@ What a read sends never carries:
   hold them, and every case, to the vector. A picture hides the same spans;
 - a password stated in prose, as a welcome or reset mail writes it, in every language the apps ship in: after a word for
   password (`password_words`), joined by `:`, `=`, a dash, the language's own "is" (`password_is`: "est", "lautet", "是",
-  "は", and a reset mail's "has been reset to", "wurde auf", "已重置为", longest first), up to three words before that
+  "は", and a reset mail's "has been reset to", "set to", "wurde auf", "réinitialisé à", "已重置为", longest first), up to three words before that
   ("mot de passe à usage unique est", "password for Acme is"), spaces alone (a value before its verb: "आपका पासवर्ड … है"),
-  or a line break with the value alone on a later line, after the word or after its joiner ("Your temporary password
-  is:", a blank line, then the value). Only a password-shaped value goes: 6 or more ASCII characters with a digit, or 8 or
+  or a line break (LF, CR LF, CR or Unicode's line and paragraph separators) with the value alone on a later line, after
+  the word or after its joiner ("Your temporary password is:", a blank line, then the value). Only a password-shaped value goes: 6 or more ASCII characters with a digit, or 8 or
   more with two capitals after the first. So "Password is required", "Mot de passe est obligatoire", "Your password has
   been reset" and "Password" then "Forgot it?" stay, and so does a password of small letters only. A PIN is read the same
   way after a PIN word (`pin_words`: "PIN", "code PIN", "PIN码", "暗証番号"), with its language's `pin_is` too, and goes

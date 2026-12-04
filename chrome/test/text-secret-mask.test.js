@@ -289,14 +289,16 @@ function statedReference(view) {
     const end = q + r[0].length;
     const p = r[0].replace(/[.,;:!?)\]}]+$/, "");
     if (!(pin ? /^[0-9]{4,8}$/.test(p) : shaped(p)) || /^(?:https?:)?\/\//i.test(p)) return null;
-    if (line && !new RegExp(`^[${QUOTES}]?[ \\t]*(?:\\n|$)`).test(view.slice(end))) return null;
+    if (line && !new RegExp(`^[${QUOTES}]?[ \\t]*(?:[\\r\\n\u2028\u2029]|$)`).test(view.slice(end))) return null;
     return [q, q + p.length];
   };
   const build = ({ word, joined, is, pin }) => {
     const I = is.map(esc).join("|");
     const after = `${SP}*(?:${COLON}${SP}*)?`;
-    const ahead = joined ? "" : `(?=[ \\t\\n]|${COLON})`;
-    const NL = `\\n(?:${SP}*\\n)*${SP}*`;
+    const ahead = joined ? "" : `(?=[ \\t\\r\\n\u2028\u2029]|${COLON})`;
+    // A line break is LF, CR, U+2028 or U+2029, each one; CR LF reads as a break and a blank line.
+    const BR = "[\\r\\n\u2028\u2029]";
+    const NL = `${BR}(?:${SP}*${BR})*${SP}*`;
     const ks = [0, 1, 2, 3];
     // Each punctuation or is joiner with its value on the same line, then alone on a later one.
     const both = (src) => [[src, false], [src + NL, true]];
@@ -336,7 +338,7 @@ test("the stated-password scanner agrees with the vector's regexes", () => {
     ["パスワード", "は", "密码", "是", "为", "비밀번호", "는", "입니다", "รหัสผ่าน", "คือ", "：", " ", "\n", "Xy7kq2Lm", "AbCdEfGh", "1", "x", "。", "「", "」", "-"],
     ["şifre", "ŞİFRE", "hasło", "to", "jest", "senha", "é", "contraseña", "es", "पासवर्ड", "है", "كلمة المرور", "هي", "Xy7kq2Lm", "123456", " ", "\n", ":", "a", "Z", "\u200b"],
 
-    ["PIN", "pin", "Spin", "PIN码", "暗証番号", "code PIN", "is", "is now", "has been reset to", "was", "lautet", "wurde auf", "Passwort", "password", "已重置为", "密码", "는 이제", "비밀번호", "אופסה ל-", "סיסמה", "4821", "48213579", "123456789", "482", "Xy7kq2Lm", "a", " ", " ", "\n", "\n\n", ":", ".", "-"],
+    ["PIN", "pin", "Spin", "PIN码", "暗証番号", "code PIN", "is", "is now", "has been reset to", "was", "lautet", "wurde auf", "Passwort", "password", "已重置为", "密码", "는 이제", "비밀번호", "אופסה ל-", "סיסמה", "4821", "48213579", "123456789", "482", "Xy7kq2Lm", "a", " ", " ", "\n", "\n\n", "\r\n", "\r", "\u2028", "\u2029", ":", ".", "-", "set to", "is set to", "changed to"],
   ];
   let seed = 4242;
   const pick = (n) => {

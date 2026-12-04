@@ -398,50 +398,50 @@
     "zh-Hant": ["密碼"],
   });
   const STATED_IS = Object.freeze({
-    "en": ["is", "was", "will be", "has been reset to", "was reset to", "has been changed to", "was changed to", "has been set to", "was set to", "has been updated to", "is now"],
-    "ar": ["هي", "هو", "ستكون", "تمت إعادة تعيينها إلى", "تم تغييرها إلى", "أصبحت", "هي الآن", "الآن هي"],
+    "en": ["is", "was", "will be", "has been reset to", "was reset to", "has been changed to", "was changed to", "has been set to", "was set to", "has been updated to", "is now", "is now set to", "is set to", "is reset to", "is changed to", "is updated to", "set to", "reset to", "changed to", "updated to"],
+    "ar": ["هي", "هو", "ستكون", "تمت إعادة تعيينها إلى", "تم تغييرها إلى", "أصبحت", "هي الآن", "الآن هي", "إعادة تعيينها إلى", "تغييرها إلى", "تعيينها إلى"],
     "az": ["artıq"],
-    "bg": ["е", "гласи", "е нулирана на", "е сменена на", "е променена на", "вече е", "сега е"],
+    "bg": ["е", "гласи", "е нулирана на", "е сменена на", "е променена на", "вече е", "сега е", "нулирана на", "сменена на", "променена на", "зададена на"],
     "bn": ["হল", "হলো", "এখন", "রিসেট করে", "পরিবর্তন করে"],
-    "ca": ["és", "es", "serà", "s'ha restablert a", "s'ha canviat a", "ara és", "és ara"],
-    "cs": ["je", "zní", "zni", "bylo obnoveno na", "bylo resetováno na", "bylo změněno na", "je nyní", "je teď", "nyní zní"],
-    "de": ["ist", "lautet", "wurde auf", "wurde zurückgesetzt auf", "wurde geändert in", "wurde geändert auf", "lautet jetzt", "lautet nun", "ist jetzt", "ist nun"],
-    "es": ["es", "será", "se ha restablecido a", "ha sido restablecida a", "se cambió a", "ha cambiado a", "ahora es", "es ahora"],
+    "ca": ["és", "es", "serà", "s'ha restablert a", "s'ha canviat a", "ara és", "és ara", "restablerta a", "canviada a", "definida com"],
+    "cs": ["je", "zní", "zni", "bylo obnoveno na", "bylo resetováno na", "bylo změněno na", "je nyní", "je teď", "nyní zní", "obnoveno na", "resetováno na", "změněno na", "nastaveno na"],
+    "de": ["ist", "lautet", "wurde auf", "wurde zurückgesetzt auf", "wurde geändert in", "wurde geändert auf", "lautet jetzt", "lautet nun", "ist jetzt", "ist nun", "zurückgesetzt auf", "geändert in", "geändert auf", "gesetzt auf", "festgelegt auf"],
+    "es": ["es", "será", "se ha restablecido a", "ha sido restablecida a", "se cambió a", "ha cambiado a", "ahora es", "es ahora", "restablecida a", "restablecido a", "cambiada a", "cambiado a", "establecida en", "establecido en"],
     "et": ["on", "on nüüd", "on nüüdsest"],
-    "fr": ["est", "sera", "a été réinitialisé à", "a été changé en", "a été modifié en", "est désormais", "est maintenant", "est à présent"],
-    "he": ["היא", "הוא", "הינה", "אופסה ל-", "אופסה ל", "שונתה ל-", "שונתה ל", "היא עכשיו", "עכשיו היא", "כעת היא"],
+    "fr": ["est", "sera", "a été réinitialisé à", "a été changé en", "a été modifié en", "est désormais", "est maintenant", "est à présent", "réinitialisé à", "changé en", "modifié en", "défini sur", "défini à"],
+    "he": ["היא", "הוא", "הינה", "אופסה ל-", "אופסה ל", "שונתה ל-", "שונתה ל", "היא עכשיו", "עכשיו היא", "כעת היא", "הוגדרה ל-", "הוגדרה ל"],
     "hi": ["अब", "बदलकर", "रीसेट करके"],
-    "hr": ["je", "glasi", "je resetirana na", "je promijenjena u", "je sada", "sada glasi"],
+    "hr": ["je", "glasi", "je resetirana na", "je promijenjena u", "je sada", "sada glasi", "resetirana na", "promijenjena u", "postavljena na"],
     "hu": ["mostantól", "ezentúl"],
     "hy": ["է", "այժմ", "այժմ է"],
-    "id": ["adalah", "ialah", "telah diatur ulang menjadi", "telah direset menjadi", "telah diubah menjadi", "diubah menjadi", "sekarang adalah", "sekarang", "menjadi"],
-    "it": ["è", "e", "sarà", "è stata reimpostata su", "è stata reimpostata a", "è stata cambiata in", "è stata modificata in", "ora è", "è ora", "adesso è"],
+    "id": ["adalah", "ialah", "telah diatur ulang menjadi", "telah direset menjadi", "telah diubah menjadi", "diubah menjadi", "sekarang adalah", "sekarang", "menjadi", "diatur ulang menjadi", "direset menjadi", "diatur menjadi", "disetel ke"],
+    "it": ["è", "e", "sarà", "è stata reimpostata su", "è stata reimpostata a", "è stata cambiata in", "è stata modificata in", "ora è", "è ora", "adesso è", "reimpostata su", "reimpostata a", "cambiata in", "modificata in", "impostata su", "impostata a"],
     "ja": ["は", "が"],
     "ka": ["არის", "ახლა", "ახლა არის"],
-    "km": ["គឺ", "ត្រូវបានកំណត់ឡើងវិញទៅ", "ត្រូវបានប្តូរទៅ", "ឥឡូវនេះគឺ"],
+    "km": ["គឺ", "ត្រូវបានកំណត់ឡើងវិញទៅ", "ត្រូវបានប្តូរទៅ", "ឥឡូវនេះគឺ", "កំណត់ឡើងវិញទៅ", "ប្តូរទៅ", "កំណត់ទៅ"],
     "ko": ["는", "은", "가", "이", "는 이제", "은 이제", "가 이제"],
-    "lo": ["ແມ່ນ", "ຄື", "ຖືກຣີເຊັດເປັນ", "ຖືກປ່ຽນເປັນ", "ຕອນນີ້ແມ່ນ"],
+    "lo": ["ແມ່ນ", "ຄື", "ຖືກຣີເຊັດເປັນ", "ຖືກປ່ຽນເປັນ", "ຕອນນີ້ແມ່ນ", "ຣີເຊັດເປັນ", "ປ່ຽນເປັນ", "ຕັ້ງເປັນ"],
     "lt": ["yra", "buvo pakeistas į", "pakeistas į", "atkurtas į", "dabar yra"],
-    "lv": ["ir", "ir atiestatīta uz", "ir nomainīta uz", "tagad ir"],
-    "mk": ["е", "гласи", "е ресетирана на", "е променета во", "сега е", "сега гласи"],
+    "lv": ["ir", "ir atiestatīta uz", "ir nomainīta uz", "tagad ir", "atiestatīta uz", "nomainīta uz", "iestatīta uz"],
+    "mk": ["е", "гласи", "е ресетирана на", "е променета во", "сега е", "сега гласи", "ресетирана на", "променета во", "поставена на"],
     "mn": ["бол", "одоо", "одоо бол"],
     "ne": ["अब"],
-    "nl": ["is", "luidt", "is gewijzigd in", "is gewijzigd naar", "is gereset naar", "is nu", "luidt nu"],
-    "pl": ["to", "jest", "brzmi", "zostało zresetowane na", "zostało zmienione na", "to teraz", "jest teraz", "brzmi teraz"],
-    "pt": ["é", "e", "será", "foi redefinida para", "foi alterada para", "foi reposta para", "é agora", "agora é", "passa a ser"],
-    "pt-BR": ["é", "e", "será", "foi redefinida para", "foi alterada para", "agora é", "é agora", "passou a ser"],
-    "ro": ["este", "e", "va fi", "a fost resetată la", "a fost schimbată în", "a fost modificată în", "este acum", "e acum", "acum este"],
-    "sk": ["je", "znie", "bolo obnovené na", "bolo resetované na", "bolo zmenené na", "je teraz", "teraz znie"],
-    "sl": ["je", "se glasi", "glasi", "je bilo ponastavljeno na", "je bilo spremenjeno v", "je zdaj", "se zdaj glasi"],
-    "sq": ["është", "eshte", "do të jetë", "do te jete", "u rivendos në", "u ndryshua në", "tani është", "është tani"],
-    "sr-Latn": ["je", "glasi", "je resetovana na", "je promenjena u", "je sada", "sada glasi"],
-    "th": ["คือ", "ถูกรีเซ็ตเป็น", "ถูกเปลี่ยนเป็น", "เปลี่ยนเป็น", "ตอนนี้คือ", "ใหม่คือ"],
+    "nl": ["is", "luidt", "is gewijzigd in", "is gewijzigd naar", "is gereset naar", "is nu", "luidt nu", "gewijzigd in", "gewijzigd naar", "gereset naar", "ingesteld op"],
+    "pl": ["to", "jest", "brzmi", "zostało zresetowane na", "zostało zmienione na", "to teraz", "jest teraz", "brzmi teraz", "zresetowane na", "zmienione na", "ustawione na"],
+    "pt": ["é", "e", "será", "foi redefinida para", "foi alterada para", "foi reposta para", "é agora", "agora é", "passa a ser", "redefinida para", "alterada para", "definida para", "reposta para", "mudada para"],
+    "pt-BR": ["é", "e", "será", "foi redefinida para", "foi alterada para", "agora é", "é agora", "passou a ser", "redefinida para", "alterada para", "definida para", "reposta para", "mudada para"],
+    "ro": ["este", "e", "va fi", "a fost resetată la", "a fost schimbată în", "a fost modificată în", "este acum", "e acum", "acum este", "resetată la", "schimbată în", "modificată în", "setată la"],
+    "sk": ["je", "znie", "bolo obnovené na", "bolo resetované na", "bolo zmenené na", "je teraz", "teraz znie", "obnovené na", "resetované na", "zmenené na", "nastavené na"],
+    "sl": ["je", "se glasi", "glasi", "je bilo ponastavljeno na", "je bilo spremenjeno v", "je zdaj", "se zdaj glasi", "ponastavljeno na", "spremenjeno v", "nastavljeno na"],
+    "sq": ["është", "eshte", "do të jetë", "do te jete", "u rivendos në", "u ndryshua në", "tani është", "është tani", "rivendos në", "ndryshua në", "caktua në"],
+    "sr-Latn": ["je", "glasi", "je resetovana na", "je promenjena u", "je sada", "sada glasi", "resetovana na", "promenjena u", "postavljena na"],
+    "th": ["คือ", "ถูกรีเซ็ตเป็น", "ถูกเปลี่ยนเป็น", "เปลี่ยนเป็น", "ตอนนี้คือ", "ใหม่คือ", "รีเซ็ตเป็น", "ตั้งเป็น"],
     "tk": ["indi"],
     "tr": ["artık"],
     "ur": ["اب"],
-    "vi": ["là", "la", "đã được đặt lại thành", "đã được đổi thành", "đã được thay đổi thành", "bây giờ là", "hiện là", "giờ là"],
-    "zh-Hans": ["是", "为", "已重置为", "已更改为", "已改为", "重置为", "现在是"],
-    "zh-Hant": ["是", "為", "已重設為", "已變更為", "已改為", "現在是"],
+    "vi": ["là", "la", "đã được đặt lại thành", "đã được đổi thành", "đã được thay đổi thành", "bây giờ là", "hiện là", "giờ là", "đặt lại thành", "đổi thành", "thay đổi thành", "đặt thành"],
+    "zh-Hans": ["是", "为", "已重置为", "已更改为", "已改为", "重置为", "现在是", "更改为", "改为", "设为", "设置为"],
+    "zh-Hant": ["是", "為", "已重設為", "已變更為", "已改為", "現在是", "重設為", "變更為", "改為", "設為", "設定為"],
   });
   // A PIN's words, and the is words their language adds to its password_is; a PIN's value is 4 to 8 digits.
   const PIN_WORDS = Object.freeze({
@@ -555,6 +555,15 @@
     });
   }
 
+  /** A line break: LF, CR (alone or before LF, which then reads as a blank line), or Unicode's line and paragraph
+   *  separators, as mail and pasted text write them. */
+  const isLineBreak = (c) => c === "\n" || c === "\r" || c === "\u2028" || c === "\u2029";
+  /** Where the first line break at or after `from` in `s` is, or the end of `s`. */
+  function lineBreakFrom(s, from) {
+    for (let i = from; i < s.length; i++) if (isLineBreak(s[i])) return i;
+    return s.length;
+  }
+
   /** A reader of `s`'s lines for runs met in order: `near(at)` says whether a credential word is in the line `at` is in,
    *  or in the last line before it with anything on it. Lines are walked forward and each is read once, so a page of
    *  many runs, on one long line or many, stays one pass. A word never spans a line break, so the lines are read apart. */
@@ -565,15 +574,13 @@
       return has.get(begin);
     };
     let start = 0; // the line being read: [start, next)
-    let next = s.indexOf("\n");
-    if (next < 0) next = s.length;
+    let next = lineBreakFrom(s, 0);
     let prev = null; // the last line before it with anything on it: [from, to)
     return (at) => {
       while (at > next) {
         if (s.slice(start, next).trim() !== "") prev = [start, next];
         start = next + 1;
-        next = s.indexOf("\n", start);
-        if (next < 0) next = s.length;
+        next = lineBreakFrom(s, start);
       }
       return lineHas(start, next) || (prev !== null && lineHas(prev[0], prev[1]));
     };
@@ -668,15 +675,15 @@
         let k = runTo;
         if (k < n && STATED_QUOTES.includes(v[k])) k++;
         while (k < n && (v[k] === " " || v[k] === "\t")) k++;
-        if (k < n && v[k] !== "\n") return null;
+        if (k < n && !isLineBreak(v[k])) return null;
       }
       return [q, to];
     };
     // The value at q, or, when a line ends at q, the value alone on the next line that isn't blank.
     const lineValue = (q) => {
-      if (!(q < n && lv[q] === "\n")) return null;
+      if (!(q < n && isLineBreak(lv[q]))) return null;
       let r = spaces(q + 1);
-      while (r < n && lv[r] === "\n") r = spaces(r + 1);
+      while (r < n && isLineBreak(lv[r])) r = spaces(r + 1);
       return value(r, true);
     };
     const valueOrLine = (q) => value(q, false) ?? lineValue(q);
@@ -687,7 +694,7 @@
       for (const w of is) {
         if (!lv.startsWith(w, q)) continue;
         let r = q + w.length;
-        if (!joined && !(r < n && (lv[r] === " " || lv[r] === "\t" || lv[r] === "\n" || COLONS.includes(lv[r])))) continue;
+        if (!joined && !(r < n && (lv[r] === " " || lv[r] === "\t" || isLineBreak(lv[r]) || COLONS.includes(lv[r])))) continue;
         r = spaces(r);
         if (r < n && COLONS.includes(lv[r])) r = spaces(r + 1);
         return valueOrLine(r);
