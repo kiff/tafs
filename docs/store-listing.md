@@ -30,6 +30,9 @@ release.
   listing says fingerprint or face.
 - **The store's name, per store.** Where a sentence names the store (the Plans paragraph), the App
   Store listing says App Store and the Play listing says Google Play.
+- **Plans names what that store sells.** On Play: Solo, Solo Plus and Solo Max, and the 500 and 1,500
+  credit packs, the only packs with an active option on Play (read in Play Console on 4 Dec). A pack or
+  plan is added to the Play text only once it's active on Play.
 - **No price page on the App Store.** The Play description ends its Plans paragraph with the link to
   kiff.dev's plans and prices; the App Store description doesn't, since App Review flags a link to
   web prices from an app that sells in the app.
@@ -40,8 +43,9 @@ release.
   App Store English on 18 Nov. The Play description ends with the two tafs lines, without Apple's. The labels are the app's own words for
   terms of use and privacy. Each language links its own translated pages, which kiff.dev serves in German, French,
   Spanish, Italian, Portuguese, Dutch and Polish (`kiff.dev/es/terms`, `kiff.dev/es/tafs/privacy`; es-MX and es-419 read
-  the Spanish pages, pt-BR the Portuguese ones), with no "in English" mark. Korean, which has no translated pages yet,
-  keeps the English pages marked as in English. Deleting an account points to the language's
+  the Spanish pages, pt-BR the Portuguese ones), with no "in English" mark. Korean, Japanese and Traditional Chinese link their own
+  `kiff.dev/ko/…`, `kiff.dev/ja/…` and `kiff.dev/zh/…` pages; the plans page isn't translated into them, so their Play plans link
+  is `kiff.dev/tafs`, marked as in English. Deleting an account points to the language's
   `kiff.dev/xx/privacy#delete-account` on the App Store and `kiff.dev/xx/tafs/privacy#rights` on Play (English:
   `kiff.dev/privacy#delete-account` and `kiff.dev/tafs/privacy#rights`). Every one of these pages and anchors answered on
   21 Nov.
@@ -127,46 +131,7 @@ Privacy: https://kiff.dev/privacy
 
 ### Google Play
 
-**Title** (28/30): tafs: AI Agents for Business
-
-**Short description** (68/80): Hand off refunds, invoices and leads to AI agents. You keep control.
-
-**Full description** (2811/4000):
-
-```
-They taf. You kiff.
-Automate your business without giving up control.
-
-Every day the same jobs pile up. A refund left overnight can turn into a chargeback, with a fee you may pay even if you win. Late payers stay late. A lead that waits a day buys elsewhere.
-
-With tafs, you hand those jobs off. Tell Coach the job in your own words, or pick a ready-made one. Coach, the AI assistant in tafs, connects your apps and builds a taf: an AI agent, or AI teammate, that does that job every day, so you spend your time on the work you actually enjoy.
-
-WHY YOU CAN LET IT
-Every taf works within a Card you sign: what it does on its own, what it asks you first, and what it never does. Every action is checked against its Card by KIFF, outside the AI, before it reaches your apps. No email trick or clever prompt can push it past your limits. Anything big waits for your yes on your phone, with your fingerprint or face. No answer means no.
-
-JOBS YOU CAN HAND OFF TODAY
-• No refund waits overnight: answers refund requests from the support queue and refunds within the Card, for example up to €150 each and €2,000 a day.
-• Get paid without chasing: reminds customers of overdue invoices on a schedule and moves no money.
-• Never lose a lead to a slow reply: turns each new form entry into a deal and sends a first reply within the hour.
-• Tell customers before they ask: warns them when a parcel runs late. Reships wait for your yes.
-More come ready: bookings, receipts and keeping customers who cancel. Every limit is yours to change.
-
-WHAT YOU SEE
-• Needs you: what's waiting for your yes.
-• Record: everything your tafs did, newest first, with a receipt for each action that went through.
-• Chat: ask a taf what it did, or tell it what to do differently, and watch its work as it goes.
-• You decide what really happened: when an app can't confirm a payment went through, tafs asks you "Did this happen?" Nothing is counted as done on a guess.
-• On a Wear OS watch, the tafs tile shows how many held calls need you while the watch is unlocked, and opens tafs on the watch.
-
-YOUR DATA
-The taf never sees your passwords or tokens. Approvals are signed with a key kept in your phone's secure hardware. Halt stops one taf, or all of them, with one tap. No ads, no trackers. Delete your account in the app, under Account, or see kiff.dev/tafs/privacy#rights.
-
-PLANS
-Solo, with 500 credits a month, and packs of credits that never expire, both bought in the app through Google Play. Each run of a taf uses credits for the AI it used. A quiet check, when nothing is new, costs nothing. Coach is included: enough to set up about 4 new jobs a month. Past that, Coach's help uses your credits. There's no free trial. Plans and prices: kiff.dev/tafs
-
-tafs terms: https://kiff.dev/tafs/terms
-Privacy: https://kiff.dev/tafs/privacy
-```
+From 1.1, this language's Play text is in `android/play/listing/` ([`en-US`](../android/play/listing/en-US/), [`en-GB`](../android/play/listing/en-GB/), [`en-AU`](../android/play/listing/en-AU/), [`en-CA`](../android/play/listing/en-CA/)): `title.txt`, `short_description.txt` and `full_description.txt`, which the Play listing tool writes and reads back. It follows the rules above.
 
 ## German (de)
 
@@ -227,46 +192,7 @@ Datenschutz: https://kiff.dev/de/privacy
 
 ### Google Play
 
-**Title** (27/30): tafs: KI-Agenten für Firmen
-
-**Short description** (73/80): KI-Agenten für Erstattungen, Rechnungen und Leads. Du hast die Kontrolle.
-
-**Full description** (3320/4000):
-
-```
-They taf. You kiff.
-Automatisiere dein Unternehmen, ohne die Kontrolle abzugeben.
-
-Jeden Tag stapeln sich dieselben Aufgaben. Eine Erstattung, die über Nacht liegen bleibt, kann zur Rückbuchung werden, mit einer Gebühr, die du womöglich sogar zahlst, wenn du gewinnst. Wer spät zahlt, zahlt weiter spät. Ein Lead, der einen Tag wartet, kauft woanders.
-
-Mit tafs gibst du diese Aufgaben ab. Sag Coach die Aufgabe in deinen eigenen Worten oder wähle eine fertige. Coach, der KI-Assistent in tafs, verbindet deine Apps und baut einen taf: einen KI-Agenten oder KI-Kollegen, der diese Aufgabe jeden Tag erledigt. So bleibt dir Zeit für die Arbeit, die dir wirklich Freude macht.
-
-WARUM DU IHN MACHEN LASSEN KANNST
-Jeder taf arbeitet mit einer Card, die du unterschreibst: was er selbst macht, was er dich zuerst fragt und was er nie macht. KIFF prüft jede Aktion gegen seine Card, außerhalb der KI, bevor sie deine Apps erreicht. Kein Prompt ändert ein Limit, auch kein Trick in einer E-Mail. Alles Große wartet auf deinem Handy auf dein Ja, mit Fingerabdruck oder Gesicht. Keine Antwort heißt Nein.
-
-AUFGABEN, DIE DU HEUTE ABGEBEN KANNST
-• Keine Erstattung wartet über Nacht: beantwortet Erstattungsanfragen aus dem Support und erstattet innerhalb der Card, zum Beispiel bis 150 € pro Fall und 2.000 € am Tag.
-• Werde bezahlt, ohne hinterherzulaufen: erinnert Kunden nach Plan an überfällige Rechnungen und bewegt kein Geld.
-• Verlier keinen Lead mehr an eine langsame Antwort: macht aus jedem neuen Formulareintrag einen Deal und schickt innerhalb einer Stunde eine erste Antwort.
-• Sag es Kunden, bevor sie fragen: warnt sie, wenn sich ein Paket verspätet. Ein Neuversand wartet auf dein Ja.
-Weitere gibt es auch fertig: Termine, Belege und Kunden halten, die kündigen. Jedes Limit kannst du ändern.
-
-WAS DU SIEHST
-• Braucht dich: was auf dein Ja wartet.
-• Protokoll: alles, was deine tafs getan haben, das Neueste zuerst, mit einem Beleg für jede Aktion, die durchging.
-• Chat: Frag einen taf, was er getan hat, oder sag ihm, was er anders machen soll, und verfolge seine Arbeit live.
-• Du entscheidest, was wirklich passiert ist: Wenn eine App nicht bestätigen kann, dass eine Zahlung durchging, fragt dich tafs „Ist das passiert?“ Nichts zählt auf Verdacht als erledigt.
-• Auf einer Wear-OS-Uhr zeigt die tafs-Kachel, solange die Uhr entsperrt ist, wie viele zurückgehaltene Aufrufe dich brauchen, und öffnet tafs auf der Uhr.
-
-DEINE DATEN
-Der taf sieht nie deine Passwörter oder Tokens. Genehmigungen werden mit einem Schlüssel signiert, der in der Sicherheitshardware deines Handys liegt. Mit Anhalten stoppst du einen taf oder alle mit einem Tippen. Keine Werbung, keine Tracker. Lösch dein Konto in der App unter „Konto“, oder siehe kiff.dev/de/tafs/privacy#rights.
-
-TARIFE
-Solo mit 500 Credits im Monat und Credit-Pakete, die nie verfallen, beides in der App über Google Play gekauft. Jeder Lauf eines tafs verbraucht Credits für die KI, die er genutzt hat. Eine ruhige Prüfung, wenn nichts neu ist, kostet nichts. Coach ist inklusive: genug, um etwa 4 neue Aufgaben im Monat einzurichten. Darüber hinaus nutzt die Hilfe von Coach deine Credits. Es gibt keine kostenlose Testphase. Tarife und Preise: kiff.dev/de/tafs
-
-tafs-Bedingungen: https://kiff.dev/de/tafs/terms
-Datenschutz: https://kiff.dev/de/tafs/privacy
-```
+From 1.1, this language's Play text is in `android/play/listing/` ([`de-DE`](../android/play/listing/de-DE/)): `title.txt`, `short_description.txt` and `full_description.txt`, which the Play listing tool writes and reads back. It follows the rules above.
 
 ## French (fr)
 
@@ -327,46 +253,7 @@ Confidentialité: https://kiff.dev/fr/privacy
 
 ### Google Play
 
-**Title** (29/30): tafs : agents IA d'entreprise
-
-**Short description** (78/80): Confiez remboursements, factures et prospects à des agents IA. Gardez la main.
-
-**Full description** (3451/4000):
-
-```
-They taf. You kiff.
-Automatisez votre entreprise sans perdre le contrôle.
-
-Chaque jour, les mêmes tâches s'accumulent. Un remboursement laissé jusqu'au lendemain peut devenir une rétrofacturation, avec des frais que vous payez parfois même si vous gagnez. Les mauvais payeurs restent en retard. Un prospect qui attend un jour achète ailleurs.
-
-Avec tafs, vous confiez ces tâches. Décrivez la tâche à Coach avec vos mots, ou choisissez-en une toute prête. Coach, l'assistant IA de tafs, connecte vos apps et construit un taf : un agent IA, ou coéquipier IA, qui fait cette tâche chaque jour. Vous gardez votre temps pour le travail qui vous plaît vraiment.
-
-POURQUOI VOUS POUVEZ LUI FAIRE CONFIANCE
-Chaque taf travaille avec une Card que vous signez : ce qu'il fait seul, ce qu'il vous demande d'abord, et ce qu'il ne fait jamais. Chaque action est vérifiée par KIFF au regard de sa Card, en dehors de l'IA, avant d'atteindre vos apps. Aucun prompt ne change une limite, pas même une ruse dans un e-mail. Tout ce qui est important attend votre oui sur votre téléphone, avec votre empreinte ou votre visage. Pas de réponse veut dire non.
-
-DES TÂCHES À CONFIER DÈS AUJOURD'HUI
-• Aucun remboursement n'attend jusqu'au lendemain : répond aux demandes de remboursement du support et rembourse dans les limites de la Card, par exemple jusqu'à 150 € chacun et 2 000 € par jour.
-• Soyez payé sans relancer : relance les clients pour les factures en retard selon un calendrier et ne déplace aucun argent.
-• Ne perdez plus un prospect à cause d'une réponse lente : transforme chaque nouvelle entrée de formulaire en affaire et envoie une première réponse dans l'heure.
-• Prévenez les clients avant qu'ils ne demandent : les avertit quand un colis est en retard. Un renvoi attend votre oui.
-D'autres sont prêtes aussi : rendez-vous, justificatifs et clients à retenir quand ils résilient. Vous pouvez changer chaque limite.
-
-CE QUE VOUS VOYEZ
-• Vous attend : ce qui attend votre oui.
-• Registre : tout ce que vos tafs ont fait, du plus récent au plus ancien, avec un reçu pour chaque action passée.
-• Chat : demandez à un taf ce qu'il a fait, ou dites-lui quoi faire autrement, et suivez son travail en direct.
-• Vous décidez de ce qui s'est vraiment passé : quand une app ne peut pas confirmer qu'un paiement est passé, tafs vous demande « Est-ce arrivé ? » Rien n'est compté comme fait sur une supposition.
-• Sur une montre Wear OS, la vignette tafs indique combien d'appels retenus vous attendent quand la montre est déverrouillée, et ouvre tafs sur la montre.
-
-VOS DONNÉES
-Le taf ne voit jamais vos mots de passe ni vos jetons. Les approbations sont signées avec une clé conservée dans le matériel sécurisé de votre téléphone. Bloquer arrête un taf, ou tous, d'un geste. Pas de publicité, pas de traceurs. Supprimez votre compte dans l'app, depuis Compte, ou voir kiff.dev/fr/tafs/privacy#rights.
-
-FORFAITS
-Solo, avec 500 crédits par mois, et des packs de crédits qui n'expirent jamais, tous deux achetés dans l'app via Google Play. Chaque exécution d'un taf utilise des crédits pour l'IA qu'elle a utilisée. Une vérification quand rien n'est nouveau ne coûte rien. Coach est inclus : de quoi mettre en place environ 4 nouvelles tâches par mois. Au-delà, l'aide de Coach utilise vos crédits. Il n'y a pas d'essai gratuit. Forfaits et prix : kiff.dev/fr/tafs
-
-Conditions de tafs: https://kiff.dev/fr/tafs/terms
-Confidentialité: https://kiff.dev/fr/tafs/privacy
-```
+From 1.1, this language's Play text is in `android/play/listing/` ([`fr-FR`](../android/play/listing/fr-FR/)): `title.txt`, `short_description.txt` and `full_description.txt`, which the Play listing tool writes and reads back. It follows the rules above.
 
 ## Spanish (es)
 
@@ -427,46 +314,7 @@ Privacidad: https://kiff.dev/es/privacy
 
 ### Google Play
 
-**Title** (30/30): tafs: agentes IA para empresas
-
-**Short description** (79/80): Delega reembolsos, facturas y contactos en agentes de IA. Tú tienes el control.
-
-**Full description** (3157/4000):
-
-```
-They taf. You kiff.
-Automatiza tu negocio sin perder el control.
-
-Cada día se acumulan las mismas tareas. Un reembolso que espera hasta mañana puede acabar en un contracargo, con una comisión que quizá pagues aunque ganes. Quien paga tarde sigue pagando tarde. Un lead que espera un día compra en otra parte.
-
-Con tafs, delegas esas tareas. Cuéntale a Coach la tarea con tus palabras o elige una ya hecha. Coach, el asistente de IA de tafs, conecta tus apps y crea un taf: un agente de IA, o compañero de IA, que hace esa tarea cada día. Así dedicas tu tiempo al trabajo que de verdad te gusta.
-
-POR QUÉ PUEDES DEJARLO HACER
-Cada taf trabaja con una Card que tú firmas: lo que hace por su cuenta, lo que te pregunta primero y lo que nunca hace. KIFF comprueba cada acción contra su Card, fuera de la IA, antes de que llegue a tus apps. Ningún prompt cambia un límite, ni siquiera un truco en un correo. Todo lo importante espera tu sí en tu teléfono, con tu huella o tu cara. Sin respuesta, es un no.
-
-TAREAS QUE PUEDES DELEGAR HOY
-• Ningún reembolso espera hasta mañana: responde las solicitudes de reembolso del servicio de atención y reembolsa dentro de la Card, por ejemplo hasta 150 € cada uno y 2.000 € al día.
-• Cobra sin perseguir a nadie: recuerda a los clientes sus facturas vencidas según un calendario y no mueve dinero.
-• No pierdas ni un contacto por responder tarde: convierte cada nueva entrada del formulario en una oportunidad y envía una primera respuesta en menos de una hora.
-• Avisa a los clientes antes de que pregunten: les avisa cuando un paquete va con retraso. Un reenvío espera tu sí.
-Vienen más ya listas: reservas, recibos y retener a clientes que cancelan. Cada límite lo puedes cambiar tú.
-
-LO QUE VES
-• Te necesita: lo que espera tu sí.
-• Registro: todo lo que hicieron tus tafs, lo más reciente primero, con un recibo por cada acción que salió adelante.
-• Chat: pregunta a un taf qué hizo, o dile qué hacer de otra forma, y sigue su trabajo mientras avanza.
-• Tú decides qué pasó de verdad: cuando una app no puede confirmar que un pago se hizo, tafs te pregunta «¿Ocurrió esto?». Nada se da por hecho a ciegas.
-• En un reloj Wear OS, la tarjeta de tafs muestra cuántas llamadas retenidas te necesitan mientras el reloj está desbloqueado y abre tafs en el reloj.
-
-TUS DATOS
-El taf nunca ve tus contraseñas ni tus tokens. Las aprobaciones se firman con una clave guardada en el hardware seguro de tu teléfono. Bloquear detiene un taf, o todos, con un toque. Sin anuncios, sin rastreadores. Borra tu cuenta en la app, en Cuenta, o consulta kiff.dev/es/tafs/privacy#rights.
-
-PLANES
-Solo, con 500 créditos al mes, y paquetes de créditos que no caducan nunca, ambos comprados en la app a través de Google Play. Cada ejecución de un taf usa créditos por la IA que utilizó. Una comprobación tranquila, cuando no hay nada nuevo, no cuesta nada. Coach está incluido: lo suficiente para configurar unos 4 trabajos nuevos al mes. Pasado eso, la ayuda de Coach usa tus créditos. No hay prueba gratuita. Planes y precios: kiff.dev/es/tafs
-
-Condiciones de tafs: https://kiff.dev/es/tafs/terms
-Privacidad: https://kiff.dev/es/tafs/privacy
-```
+From 1.1, this language's Play text is in `android/play/listing/` ([`es-ES`](../android/play/listing/es-ES/)): `title.txt`, `short_description.txt` and `full_description.txt`, which the Play listing tool writes and reads back. It follows the rules above.
 
 ## Italian (it)
 
@@ -527,46 +375,7 @@ Privacy: https://kiff.dev/it/privacy
 
 ### Google Play
 
-**Title** (27/30): tafs: agenti IA per aziende
-
-**Short description** (74/80): Affida rimborsi, fatture e contatti ad agenti IA. Il controllo resta a te.
-
-**Full description** (3266/4000):
-
-```
-They taf. You kiff.
-Automatizza la tua attività senza rinunciare al controllo.
-
-Ogni giorno si accumulano le stesse attività. Un rimborso lasciato fino a domani può diventare un chargeback, con una commissione che potresti pagare anche se vinci. Chi paga in ritardo continua a farlo. Un lead che aspetta un giorno compra altrove.
-
-Con tafs, affidi queste attività. Descrivi l'attività a Coach con parole tue, o scegline una pronta. Coach, l'assistente IA di tafs, collega le tue app e crea un taf: un agente IA, o collega IA, che fa quell'attività ogni giorno. Così dedichi il tuo tempo al lavoro che ti piace davvero.
-
-PERCHÉ PUOI LASCIARLO FARE
-Ogni taf lavora con una Card che firmi tu: cosa fa da solo, cosa ti chiede prima e cosa non fa mai. Ogni azione viene verificata da KIFF rispetto alla sua Card, fuori dall'IA, prima che raggiunga le tue app. Nessun prompt cambia un limite, nemmeno un trucco in un'email. Tutto ciò che conta aspetta il tuo sì sul telefono, con l'impronta o il volto. Nessuna risposta vuol dire no.
-
-ATTIVITÀ DA AFFIDARE GIÀ OGGI
-• Nessun rimborso aspetta fino a domani: risponde alle richieste di rimborso dall'assistenza e rimborsa nei limiti della Card, per esempio fino a 150 € ciascuno e 2.000 € al giorno.
-• Fatti pagare senza rincorrere nessuno: ricorda ai clienti le fatture scadute secondo un calendario e non muove denaro.
-• Non perdere più un contatto per una risposta lenta: trasforma ogni nuova compilazione del modulo in un'opportunità e invia una prima risposta entro un'ora.
-• Avvisa i clienti prima che chiedano: li avverte quando un pacco è in ritardo. Una nuova spedizione aspetta il tuo sì.
-Altre sono già pronte: prenotazioni, ricevute e trattenere i clienti che disdicono. Ogni limite lo puoi cambiare tu.
-
-COSA VEDI
-• Ti aspetta: ciò che aspetta il tuo sì.
-• Registro: tutto ciò che hanno fatto i tuoi tafs, dal più recente, con una ricevuta per ogni azione andata a buon fine.
-• Chat: chiedi a un taf cosa ha fatto, o digli cosa fare in modo diverso, e segui il suo lavoro mentre procede.
-• Decidi tu cosa è successo davvero: quando un'app non riesce a confermare che un pagamento è andato a buon fine, tafs ti chiede «È successo?». Niente viene considerato fatto per supposizione.
-• Su un orologio Wear OS, il riquadro di tafs mostra quante chiamate trattenute ti aspettano mentre l'orologio è sbloccato e apre tafs sull'orologio.
-
-I TUOI DATI
-Il taf non vede mai le tue password né i tuoi token. Le approvazioni sono firmate con una chiave custodita nell'hardware sicuro del tuo telefono. Blocca ferma un taf, o tutti, con un tocco. Niente pubblicità, niente tracker. Elimina il tuo account nell'app, da Account, oppure vedi kiff.dev/it/tafs/privacy#rights.
-
-PIANI
-Solo, con 500 crediti al mese, e pacchetti di crediti che non scadono mai, entrambi acquistati nell'app tramite Google Play. Ogni esecuzione di un taf usa crediti per l'IA che ha usato. Un controllo tranquillo, quando non c'è niente di nuovo, non costa nulla. Coach è incluso: abbastanza per configurare circa 4 nuovi lavori al mese. Oltre questa soglia, l'aiuto di Coach usa i tuoi crediti. Non c'è una prova gratuita. Piani e prezzi: kiff.dev/it/tafs
-
-Condizioni di tafs: https://kiff.dev/it/tafs/terms
-Privacy: https://kiff.dev/it/tafs/privacy
-```
+From 1.1, this language's Play text is in `android/play/listing/` ([`it-IT`](../android/play/listing/it-IT/)): `title.txt`, `short_description.txt` and `full_description.txt`, which the Play listing tool writes and reads back. It follows the rules above.
 
 ## Portuguese (pt)
 
@@ -627,46 +436,7 @@ Privacidade: https://kiff.dev/pt/privacy
 
 ### Google Play
 
-**Title** (30/30): tafs: agentes IA para empresas
-
-**Short description** (75/80): Entregue reembolsos, faturas e contactos a agentes de IA. O controlo é seu.
-
-**Full description** (3233/4000):
-
-```
-They taf. You kiff.
-Automatize o seu negócio sem perder o controlo.
-
-Todos os dias acumulam-se as mesmas tarefas. Um reembolso que fica para o dia seguinte pode acabar num estorno, com uma taxa que pode pagar mesmo que ganhe. Quem paga tarde continua a pagar tarde. Um contacto que espera um dia compra noutro lado.
-
-Com tafs, entrega essas tarefas. Diga ao Coach a tarefa por palavras suas, ou escolha uma já pronta. O Coach, o assistente de IA do tafs, liga as suas apps e cria um taf: um agente de IA, ou colega de IA, que faz essa tarefa todos os dias. Assim dedica o seu tempo ao trabalho de que realmente gosta.
-
-PORQUE PODE DEIXÁ-LO TRABALHAR
-Cada taf trabalha com um Card que assina: o que faz sozinho, o que lhe pergunta primeiro e o que nunca faz. O KIFF verifica cada ação face ao seu Card, fora da IA, antes de chegar às suas apps. Nenhum prompt muda um limite, nem sequer um truque num email. Tudo o que é importante aguarda o seu sim no seu telemóvel, com a sua impressão digital ou o seu rosto. Sem resposta, é não.
-
-TAREFAS QUE PODE ENTREGAR HOJE
-• Nenhum reembolso fica para amanhã: responde aos pedidos de reembolso do apoio ao cliente e reembolsa dentro do Card, por exemplo até 150 € cada e 2000 € por dia.
-• Receba sem andar atrás de ninguém: lembra os clientes das faturas em atraso segundo um calendário e não movimenta dinheiro.
-• Nunca perca um contacto por responder tarde: transforma cada novo preenchimento do formulário numa oportunidade e envia uma primeira resposta em menos de uma hora.
-• Avise os clientes antes de perguntarem: avisa-os quando uma encomenda se atrasa. Um reenvio aguarda o seu sim.
-Há mais prontas: marcações, recibos e manter clientes que cancelam. Cada limite pode ser alterado por si.
-
-O QUE VÊ
-• Precisa de si: o que espera pelo seu sim.
-• Registo: tudo o que os seus tafs fizeram, do mais recente para o mais antigo, com um recibo por cada ação que avançou.
-• Chat: pergunte a um taf o que fez, ou diga-lhe o que fazer de outra forma, e acompanhe o trabalho enquanto decorre.
-• Decide o que aconteceu mesmo: quando uma app não consegue confirmar que um pagamento foi feito, o tafs pergunta-lhe «Isto aconteceu?». Nada é dado como feito por palpite.
-• Num relógio Wear OS, o mosaico do tafs mostra quantas chamadas retidas precisam de si enquanto o relógio está desbloqueado e abre o tafs no relógio.
-
-OS SEUS DADOS
-O taf nunca vê as suas palavras-passe nem os seus tokens. As aprovações são assinadas com uma chave guardada no hardware seguro do seu telemóvel. Bloquear para um taf, ou todos, com um toque. Sem anúncios, sem rastreadores. Elimine a sua conta na app, em Conta, ou consulte kiff.dev/pt/tafs/privacy#rights.
-
-PLANOS
-Solo, com 500 créditos por mês, e pacotes de créditos que nunca expiram, ambos comprados na app através do Google Play. Cada execução de um taf usa créditos pela IA que utilizou. Uma verificação calma, quando não há nada de novo, não custa nada. O Coach está incluído: o suficiente para configurar cerca de 4 novos trabalhos por mês. Depois disso, a ajuda do Coach usa os seus créditos. Não há período de teste gratuito. Planos e preços: kiff.dev/pt/tafs
-
-Termos do tafs: https://kiff.dev/pt/tafs/terms
-Privacidade: https://kiff.dev/pt/tafs/privacy
-```
+From 1.1, this language's Play text is in `android/play/listing/` ([`pt-PT`](../android/play/listing/pt-PT/)): `title.txt`, `short_description.txt` and `full_description.txt`, which the Play listing tool writes and reads back. It follows the rules above.
 
 ## Spanish, Latin America (es-MX)
 
@@ -854,46 +624,7 @@ Privacy: https://kiff.dev/nl/privacy
 
 ### Google Play
 
-**Title** (30/30): tafs: AI-agents voor bedrijven
-
-**Short description** (74/80): Geef terugbetalingen, facturen en leads aan AI-agents. Jij houdt controle.
-
-**Full description** (3264/4000):
-
-```
-They taf. You kiff.
-Automatiseer je bedrijf zonder de controle uit handen te geven.
-
-Elke dag stapelen dezelfde taken zich op. Een terugbetaling die een nacht blijft liggen, kan een terugboeking worden, met kosten die je soms ook betaalt als je wint. Wie laat betaalt, blijft laat betalen. Een lead die een dag wacht, koopt ergens anders.
-
-Met tafs geef je die taken uit handen. Vertel Coach de taak in je eigen woorden, of kies een kant-en-klare. Coach, de AI-assistent in tafs, koppelt je apps en bouwt een taf: een AI-agent, of AI-collega, die die taak elke dag doet. Zo houd je tijd over voor het werk dat je echt leuk vindt.
-
-WAAROM JE HET KUNT LATEN DOEN
-Elk taf werkt met een Card die jij ondertekent: wat het zelf doet, wat het je eerst vraagt en wat het nooit doet. KIFF toetst elke actie aan zijn Card, buiten de AI, voordat die je apps bereikt. Geen prompt verandert een limiet, ook geen truc in een e-mail. Alles wat groot is, wacht op je telefoon op jouw ja, met je vingerafdruk of gezicht. Geen antwoord betekent nee.
-
-TAKEN DIE JE VANDAAG UIT HANDEN KUNT GEVEN
-• Geen terugbetaling wacht tot morgen: beantwoordt terugbetalingsverzoeken uit de helpdesk en betaalt terug binnen de Card, bijvoorbeeld tot € 150 per stuk en € 2.000 per dag.
-• Krijg betaald zonder achter mensen aan te gaan: herinnert klanten volgens een schema aan achterstallige facturen en verplaatst geen geld.
-• Verlies nooit meer een lead door een trage reactie: maakt van elke nieuwe formulierinzending een deal en stuurt binnen een uur een eerste antwoord.
-• Vertel het klanten voordat ze het vragen: waarschuwt ze als een pakket te laat is. Opnieuw verzenden wacht op jouw ja.
-Er zijn er meer kant-en-klaar: afspraken, bonnetjes en klanten behouden die opzeggen. Elke limiet kun je zelf aanpassen.
-
-WAT JE ZIET
-• Wacht op jou: wat op jouw ja wacht.
-• Logboek: alles wat je tafs gedaan hebben, het nieuwste eerst, met een bewijs voor elke actie die doorging.
-• Chat: vraag een taf wat het gedaan heeft, of zeg het wat het anders moet doen, en volg zijn werk terwijl het gebeurt.
-• Jij bepaalt wat er echt gebeurd is: als een app niet kan bevestigen dat een betaling is gelukt, vraagt tafs je „Is dit gebeurd?” Niets telt op goed geluk als gedaan.
-• Op een Wear OS-horloge toont de tafs-tegel hoeveel vastgehouden aanroepen op jou wachten zolang het horloge ontgrendeld is, en opent tafs op het horloge.
-
-JE GEGEVENS
-Het taf ziet nooit je wachtwoorden of tokens. Goedkeuringen worden ondertekend met een sleutel in de beveiligde hardware van je telefoon. Stilzetten zet één taf, of allemaal, stil met één tik. Geen advertenties, geen trackers. Verwijder je account in de app, onder Account, of zie kiff.dev/nl/tafs/privacy#rights.
-
-ABONNEMENTEN
-Solo, met 500 credits per maand, en creditpakketten die nooit verlopen, allebei in de app gekocht via Google Play. Elke run van een taf gebruikt credits voor de AI die het gebruikte. Een rustige controle, als er niets nieuws is, kost niets. Coach is inbegrepen: genoeg om zo'n 4 nieuwe taken per maand in te stellen. Daarboven gebruikt de hulp van Coach je credits. Er is geen gratis proefperiode. Abonnementen en prijzen: kiff.dev/nl/tafs
-
-Voorwaarden van tafs: https://kiff.dev/nl/tafs/terms
-Privacy: https://kiff.dev/nl/tafs/privacy
-```
+From 1.1, this language's Play text is in `android/play/listing/` ([`nl-NL`](../android/play/listing/nl-NL/)): `title.txt`, `short_description.txt` and `full_description.txt`, which the Play listing tool writes and reads back. It follows the rules above.
 
 ## Polish (pl)
 
@@ -954,53 +685,14 @@ Prywatność: https://kiff.dev/pl/privacy
 
 ### Google Play
 
-**Title** (24/30): tafs: agenci AI dla firm
-
-**Short description** (70/80): Oddaj zwroty, faktury i leady agentom AI. Kontrola zostaje przy Tobie.
-
-**Full description** (3178/4000):
-
-```
-They taf. You kiff.
-Automatyzuj firmę, nie oddając kontroli.
-
-Codziennie piętrzą się te same zadania. Zwrot, który czeka do jutra, może skończyć się obciążeniem zwrotnym, z opłatą, którą możesz zapłacić nawet po wygranej. Kto płaci z opóźnieniem, dalej płaci z opóźnieniem. Lead, który czeka dzień, kupuje gdzie indziej.
-
-Z tafs oddajesz te zadania. Opisz Coachowi zadanie własnymi słowami albo wybierz gotowe. Coach, asystent AI w tafs, łączy Twoje aplikacje i tworzy tafa: agenta AI, czyli współpracownika AI, który codziennie wykonuje to zadanie. Ty poświęcasz czas pracy, którą naprawdę lubisz.
-
-DLACZEGO MOŻESZ MU ZAUFAĆ
-Każdy taf działa według Card, którą podpisujesz: co robi sam, o co najpierw pyta Ciebie i czego nigdy nie robi. KIFF sprawdza każdą akcję względem jego Card, poza AI, zanim dotrze ona do Twoich aplikacji. Żaden prompt nie zmienia limitu, nawet podstęp w e-mailu. Wszystko, co ważne, czeka na Twoje tak na telefonie, odciskiem palca lub twarzą. Brak odpowiedzi oznacza nie.
-
-ZADANIA, KTÓRE ODDASZ JUŻ DZIŚ
-• Żaden zwrot nie czeka do jutra: odpowiada na prośby o zwrot z helpdesku i zwraca pieniądze w ramach Card, na przykład do 150 € każdy i 2000 € dziennie.
-• Dostawaj pieniądze bez ganiania za nikim: przypomina klientom o zaległych fakturach według harmonogramu i nie przelewa pieniędzy.
-• Nie trać leadów przez wolną odpowiedź: z każdego nowego zgłoszenia z formularza tworzy szansę sprzedaży i wysyła pierwszą odpowiedź w ciągu godziny.
-• Uprzedź klientów, zanim zapytają: ostrzega ich, gdy paczka się spóźnia. Ponowna wysyłka czeka na Twoje tak.
-Kolejne są gotowe: rezerwacje, paragony i zatrzymywanie klientów, którzy rezygnują. Każdy limit możesz zmienić.
-
-CO WIDZISZ
-• Czeka na Ciebie: to, co czeka na Twoje tak.
-• Rejestr: wszystko, co zrobiły Twoje tafs, od najnowszych, z potwierdzeniem dla każdej akcji, która przeszła.
-• Czat: zapytaj tafa, co zrobił, albo powiedz mu, co ma robić inaczej, i śledź jego pracę na bieżąco.
-• To Ty decydujesz, co naprawdę się stało: gdy aplikacja nie może potwierdzić, że płatność przeszła, tafs pyta Cię „Czy to się wydarzyło?”. Nic nie jest uznawane za wykonane na podstawie domysłów.
-• Na zegarku z Wear OS kafelek tafs pokazuje, ile oczekujących wywołań czeka na Ciebie, gdy zegarek jest odblokowany, i otwiera tafs na zegarku.
-
-TWOJE DANE
-Taf nigdy nie widzi Twoich haseł ani tokenów. Zatwierdzenia są podpisywane kluczem przechowywanym w bezpiecznym sprzęcie Twojego telefonu. Zablokuj zatrzymuje jednego tafa albo wszystkie jednym dotknięciem. Bez reklam, bez trackerów. Usuń konto w aplikacji, w sekcji Konto, albo zobacz kiff.dev/pl/tafs/privacy#rights.
-
-PLANY
-Solo z 500 kredytami miesięcznie oraz pakiety kredytów, które nigdy nie wygasają, oba kupowane w aplikacji przez Google Play. Każde uruchomienie tafa zużywa kredyty za AI, której użyło. Spokojne sprawdzenie, gdy nie ma nic nowego, nic nie kosztuje. Coach jest w cenie: wystarczy, by skonfigurować około 4 nowych zadań miesięcznie. Powyżej tego pomoc Coacha używa Twoich kredytów. Nie ma bezpłatnego okresu próbnego. Plany i ceny: kiff.dev/pl/tafs
-
-Warunki tafs: https://kiff.dev/pl/tafs/terms
-Prywatność: https://kiff.dev/pl/tafs/privacy
-```
+From 1.1, this language's Play text is in `android/play/listing/` ([`pl-PL`](../android/play/listing/pl-PL/)): `title.txt`, `short_description.txt` and `full_description.txt`, which the Play listing tool writes and reads back. It follows the rules above.
 
 ## Korean (ko)
 
 **App Store (new):** a new localization, Korean, for Korea's store-ready launch. Its legal lines link
 kiff.dev's Korean pages, so it's pasted only once those pages are served (the ko/ja legal pages PR in kiff/cloud).
-Availability in South Korea stays the owner's call. **Google Play:** for Korean testers; its legal lines stay marked
-as in English until the Korean pages are served, then move to `kiff.dev/ko/tafs/terms` and `kiff.dev/ko/tafs/privacy`.
+Availability in South Korea stays the owner's call. **Google Play:** for Korean testers; its legal lines link
+`kiff.dev/ko/tafs/terms` and `kiff.dev/ko/tafs/privacy`, which kiff.dev serves.
 
 ### App Store
 
@@ -1059,46 +751,7 @@ tafs 서비스 약관: https://kiff.dev/ko/terms
 
 ### Google Play
 
-**Title** (22/30): tafs: 비즈니스를 위한 AI 에이전트
-
-**Short description** (49/80): 환불, 청구서, 잠재 고객 업무를 AI 에이전트에게 맡기세요. 통제는 계속 내가 합니다.
-
-**Full description** (1743/4000):
-
-```
-They taf. You kiff.
-통제권을 내려놓지 않고 비즈니스를 자동화하세요.
-
-매일 같은 업무가 쌓입니다. 하룻밤 방치된 환불 요청은 지불 거절(차지백)로 이어질 수 있고, 이기더라도 수수료를 내야 할 수 있습니다. 늦게 내는 고객은 계속 늦게 냅니다. 하루를 기다린 잠재 고객은 다른 곳에서 구매합니다.
-
-tafs로 이런 업무를 맡기세요. Coach에게 업무를 내 말로 설명하거나, 준비된 업무를 고르세요. tafs의 AI 어시스턴트인 Coach가 내 앱을 연결하고 taf를 만듭니다. taf는 그 업무를 매일 처리하는 AI 에이전트, 곧 AI 팀원입니다. 덕분에 나는 정말 좋아하는 일에 시간을 쓸 수 있습니다.
-
-믿고 맡길 수 있는 이유
-모든 taf는 내가 서명한 Card 안에서 일합니다. Card에는 스스로 하는 일, 먼저 나에게 묻는 일, 절대 하지 않는 일이 적혀 있습니다. 모든 작업은 내 앱에 닿기 전에 AI 밖에서 KIFF가 Card와 대조해 확인합니다. 이메일 속 속임수나 교묘한 프롬프트로도 내가 정한 한도를 넘길 수 없습니다. 중요한 일은 휴대폰에서 지문이나 얼굴로 내가 승인할 때까지 기다립니다. 답이 없으면 거절입니다.
-
-지금 맡길 수 있는 업무
-• 환불을 하룻밤 묵히지 않기: 고객 지원 대기열의 환불 요청에 답하고 Card 범위 안에서 환불합니다(예: 건당 최대 150유로, 하루 최대 2,000유로).
-• 독촉 없이 대금 받기: 연체된 청구서를 일정에 따라 고객에게 알리며, 돈은 옮기지 않습니다.
-• 느린 답장으로 잠재 고객을 놓치지 않기: 새 양식 제출을 거래로 등록하고 한 시간 안에 첫 답장을 보냅니다.
-• 고객이 묻기 전에 알리기: 택배가 늦어지면 고객에게 알립니다. 재발송은 내 승인을 기다립니다.
-예약, 영수증, 해지하려는 고객 붙잡기 등 더 많은 업무가 준비되어 있습니다. 모든 한도는 내가 바꿀 수 있습니다.
-
-내가 보는 것
-• 확인 필요: 내 승인을 기다리는 일.
-• 기록: 내 taf가 한 모든 일을 최신순으로, 처리된 작업마다 영수증과 함께.
-• 채팅: taf에게 무엇을 했는지 묻거나 다르게 할 일을 알려 주고, 일하는 과정을 지켜보세요.
-• 실제로 일어난 일은 내가 정합니다: 앱이 결제 완료를 확인하지 못하면 tafs가 "이 일이 일어났나요?"라고 묻습니다. 추측으로 완료 처리되는 일은 없습니다.
-• Wear OS 워치에서는 워치 잠금이 해제된 동안 tafs 타일이 확인을 기다리는 보류된 호출 수를 보여 주고, 워치에서 tafs를 엽니다.
-
-내 데이터
-taf는 내 비밀번호나 토큰을 절대 보지 않습니다. 승인은 휴대폰의 보안 하드웨어에 보관된 키로 서명됩니다. 차단을 한 번 탭하면 taf 하나 또는 전체가 멈춥니다. 광고도 추적기도 없습니다. 계정은 앱의 계정 화면에서 삭제하거나 kiff.dev/tafs/privacy#rights를 참고하세요.
-
-요금제
-매월 500 크레딧이 포함된 Solo와, 만료되지 않는 크레딧 팩이 있으며, 둘 다 앱에서 Google Play로 구매합니다. taf는 실행할 때마다 사용한 AI만큼 크레딧을 씁니다. 새로운 것이 없는 조용한 확인은 무료입니다. Coach가 포함되어 있어 한 달에 새 업무를 약 4개 설정할 수 있습니다. 그 이상은 Coach의 도움에 내 크레딧이 사용됩니다. 무료 체험은 없습니다. 요금제 및 가격: kiff.dev/tafs
-
-tafs 서비스 약관(영어): https://kiff.dev/tafs/terms
-개인정보처리방침(영어): https://kiff.dev/tafs/privacy
-```
+From 1.1, this language's Play text is in `android/play/listing/` ([`ko-KR`](../android/play/listing/ko-KR/)): `title.txt`, `short_description.txt` and `full_description.txt`, which the Play listing tool writes and reads back. It follows the rules above.
 
 ## Japanese (ja)
 
@@ -1164,46 +817,7 @@ tafs利用規約: https://kiff.dev/ja/terms
 
 ### Google Play
 
-**Title** (20/30): tafs: ビジネス向けAIエージェント
-
-**Short description** (37/80): 返金、請求書、見込み客の仕事をAIエージェントにまかせて、主導権は自分に。
-
-**Full description** (1617/4000):
-
-```
-They taf. You kiff.
-コントロールを手放さずに、ビジネスを自動化。
-
-毎日、同じ仕事がたまっていきます。一晩放置した返金依頼はチャージバックにつながることがあり、勝っても手数料を払うことになるかもしれません。支払いの遅いお客様は遅いままです。1日待たされた見込み客は、ほかで購入します。
-
-tafsなら、こうした仕事をまかせられます。Coachに仕事を自分の言葉で伝えるか、用意された仕事を選ぶだけ。tafsのAIアシスタントであるCoachがアプリを接続し、tafを作ります。tafはその仕事を毎日こなすAIエージェント、つまりAIのチームメイトです。本当に好きな仕事に時間を使えるようになります。
-
-安心してまかせられる理由
-どのtafも、自分で署名したCardの範囲で動きます。Cardには、tafが自分でやること、先に確認すること、決してしないことが書かれています。すべての操作は、アプリに届く前に、AIの外でKIFFがCardと照らし合わせて確認します。メールに仕込まれたトリックや巧妙なプロンプトでも、決めた上限を超えさせることはできません。大事なことは、スマートフォンで指紋または顔で承認するまで待ちます。返事がなければ、答えはノーです。
-
-今日からまかせられる仕事
-• 返金を一晩待たせない：サポートの受付から返金依頼に答え、Cardの範囲内で返金します（例：1件あたり最大150ユーロ、1日最大2,000ユーロ）。
-• 催促せずに支払いを受ける：期限を過ぎた請求書を予定に沿ってお客様に知らせます。お金は動かしません。
-• 返信の遅れで見込み客を逃さない：新しいフォーム送信を商談として登録し、1時間以内に最初の返信を送ります。
-• 聞かれる前にお客様へ伝える：荷物が遅れているとき、お客様に知らせます。再発送は承認を待ちます。
-予約、領収書、解約しようとするお客様の引き留めなども用意されています。上限はすべて自分で変えられます。
-
-見られること
-• 要確認：承認を待っているもの。
-• 記録：tafがしたことすべてを新しい順に。実行された操作にはそれぞれレシートが付きます。
-• チャット：tafに何をしたかを聞いたり、やり方を変えるよう伝えたりして、作業の様子を見守れます。
-• 実際に起きたことは自分で決めます：アプリが支払いの完了を確認できないとき、tafsは「これは実行されましたか？」と尋ねます。推測で完了扱いにすることはありません。
-• Wear OS のウォッチでは、ロックが解除されている間、tafs のタイルが確認を待っている保留中の呼び出しの件数を表示し、ウォッチで tafs を開きます。
-
-データについて
-tafがパスワードやトークンを見ることはありません。承認は、スマートフォンのセキュアなハードウェアに保管された鍵で署名されます。遮断をワンタップすれば、tafを1つ、またはすべて止められます。広告もトラッカーもありません。アカウントはアプリの「アカウント」で削除できます。kiff.dev/ja/tafs/privacy#rights もご覧ください。
-
-プラン
-毎月500クレジット付きのSoloと、期限のないクレジットパックがあり、どちらもアプリ内でGoogle Playから購入します。tafは実行するたびに、使ったAIの分だけクレジットを使います。新しいことがない静かなチェックは無料です。Coachは含まれていて、月に約4件の新しい仕事を設定できます。それを超えると、Coachの手助けにクレジットを使います。無料トライアルはありません。プランと料金: kiff.dev/tafs
-
-tafs利用規約: https://kiff.dev/ja/tafs/terms
-プライバシーポリシー: https://kiff.dev/ja/tafs/privacy
-```
+From 1.1, this language's Play text is in `android/play/listing/` ([`ja-JP`](../android/play/listing/ja-JP/)): `title.txt`, `short_description.txt` and `full_description.txt`, which the Play listing tool writes and reads back. It follows the rules above.
 
 ## Spanish, Latin America (es-419)
 
@@ -1216,46 +830,7 @@ local price. It goes into Play Console when this market opens. The App Store's e
 
 ### Google Play
 
-**Title** (30/30): tafs: agentes IA para empresas
-
-**Short description** (79/80): Delega reembolsos, facturas y contactos en agentes de IA. Tú tienes el control.
-
-**Full description** (3173/4000):
-
-```
-They taf. You kiff.
-Automatiza tu negocio sin perder el control.
-
-Cada día se acumulan las mismas tareas. Un reembolso que espera hasta mañana puede terminar en un contracargo, con una comisión que quizá pagues aunque ganes. Quien paga tarde sigue pagando tarde. Un lead que espera un día compra en otro lado.
-
-Con tafs, delegas esas tareas. Cuéntale a Coach la tarea con tus palabras o elige una ya lista. Coach, el asistente de IA de tafs, conecta tus apps y crea un taf: un agente de IA, o compañero de IA, que hace esa tarea todos los días. Así dedicas tu tiempo al trabajo que de verdad te gusta.
-
-POR QUÉ PUEDES DEJARLO TRABAJAR
-Cada taf trabaja con una Card que tú firmas: lo que hace por su cuenta, lo que te pregunta primero y lo que nunca hace. KIFF verifica cada acción contra su Card, fuera de la IA, antes de que llegue a tus apps. Ningún prompt cambia un límite, ni siquiera un truco en un correo. Todo lo importante espera tu sí en tu teléfono, con tu huella digital o tu rostro. Sin respuesta, es un no.
-
-TAREAS QUE PUEDES DELEGAR HOY
-• Ningún reembolso espera hasta mañana: responde las solicitudes de reembolso de atención al cliente y reembolsa dentro de la Card, por ejemplo hasta 150 euros cada uno y 2000 euros al día.
-• Cobra sin perseguir a nadie: recuerda a los clientes sus facturas vencidas según un calendario y no mueve dinero.
-• No pierdas ni un contacto por responder tarde: convierte cada nuevo envío del formulario en una oportunidad y manda una primera respuesta en menos de una hora.
-• Avisa a los clientes antes de que pregunten: les avisa cuando un envío se retrasa. Un reenvío espera tu sí.
-Vienen más ya listas: reservas, recibos y retener a clientes que cancelan. Cada límite lo puedes cambiar tú.
-
-LO QUE VES
-• Te necesita: lo que espera tu sí.
-• Registro: todo lo que hicieron tus tafs, lo más reciente primero, con un recibo por cada acción que salió adelante.
-• Chat: pregúntale a un taf qué hizo, o dile qué hacer de otra forma, y sigue su trabajo mientras avanza.
-• Tú decides qué pasó de verdad: cuando una app no puede confirmar que un pago se hizo, tafs te pregunta “¿Ocurrió esto?”. Nada se da por hecho a ciegas.
-• En un reloj Wear OS, la tarjeta de tafs muestra cuántas llamadas retenidas te necesitan mientras el reloj está desbloqueado y abre tafs en el reloj.
-
-TUS DATOS
-El taf nunca ve tus contraseñas ni tus tokens. Las aprobaciones se firman con una clave guardada en el hardware seguro de tu teléfono. Bloquear detiene un taf, o todos, con un toque. Sin anuncios, sin rastreadores. Elimina tu cuenta en la app, en Cuenta, o consulta kiff.dev/es/tafs/privacy#rights.
-
-PLANES
-Solo, con 500 créditos al mes, y paquetes de créditos que nunca vencen, ambos comprados en la app a través de Google Play. Cada ejecución de un taf usa créditos por la IA que utilizó. Una revisión tranquila, cuando no hay nada nuevo, no cuesta nada. Coach está incluido: lo suficiente para configurar unos 4 trabajos nuevos al mes. Después de eso, la ayuda de Coach usa tus créditos. No hay prueba gratuita. Planes y precios: kiff.dev/es/tafs
-
-Condiciones de tafs: https://kiff.dev/es/tafs/terms
-Privacidad: https://kiff.dev/es/tafs/privacy
-```
+From 1.1, this language's Play text is in `android/play/listing/` ([`es-419`](../android/play/listing/es-419/)): `title.txt`, `short_description.txt` and `full_description.txt`, which the Play listing tool writes and reads back. It follows the rules above.
 
 ## Portuguese, Brazil (pt-BR)
 
@@ -1268,46 +843,7 @@ charges the local price. It goes into Play Console when this market opens. The A
 
 ### Google Play
 
-**Title** (30/30): tafs: agentes IA para empresas
-
-**Short description** (73/80): Delegue reembolsos, faturas e contatos a agentes de IA. O controle é seu.
-
-**Full description** (3242/4000):
-
-```
-They taf. You kiff.
-Automatize seu negócio sem perder o controle.
-
-Todo dia as mesmas tarefas se acumulam. Um reembolso que fica para o dia seguinte pode virar um chargeback, com uma taxa que você talvez pague mesmo ganhando. Quem paga atrasado continua pagando atrasado. Um contato que espera um dia compra em outro lugar.
-
-Com o tafs, você delega essas tarefas. Conte ao Coach a tarefa com suas palavras ou escolha uma já pronta. O Coach, o assistente de IA do tafs, conecta seus apps e cria um taf: um agente de IA, ou colega de IA, que faz essa tarefa todos os dias. Assim você dedica seu tempo ao trabalho de que realmente gosta.
-
-POR QUE VOCÊ PODE DEIXÁ-LO TRABALHAR
-Cada taf trabalha com um Card que você assina: o que ele faz sozinho, o que pergunta antes e o que nunca faz. O KIFF verifica cada ação em relação ao Card, fora da IA, antes que ela chegue aos seus apps. Nenhum prompt muda um limite, nem mesmo um truque em um e-mail. Tudo o que é importante espera o seu sim no seu celular, com sua impressão digital ou seu rosto. Sem resposta, é não.
-
-TAREFAS QUE VOCÊ PODE DELEGAR HOJE
-• Nenhum reembolso fica para amanhã: responde aos pedidos de reembolso do atendimento ao cliente e reembolsa dentro do Card, por exemplo até 150 euros cada e 2.000 euros por dia.
-• Receba sem correr atrás de ninguém: lembra os clientes das faturas em atraso seguindo um cronograma e não movimenta dinheiro.
-• Nunca perca um contato por responder tarde: transforma cada novo envio do formulário em uma oportunidade e manda uma primeira resposta em menos de uma hora.
-• Avise os clientes antes que perguntem: avisa quando uma entrega atrasa. Um reenvio espera seu sim.
-Há mais prontas: agendamentos, recibos e reter clientes que cancelam. Você pode alterar cada limite.
-
-O QUE VOCÊ VÊ
-• Precisa de você: o que espera o seu sim.
-• Registro: tudo o que seus tafs fizeram, do mais recente para o mais antigo, com um recibo para cada ação que foi adiante.
-• Chat: pergunte a um taf o que ele fez, ou diga como fazer de outro jeito, e acompanhe o trabalho enquanto ele acontece.
-• Você decide o que aconteceu de verdade: quando um app não consegue confirmar que um pagamento foi feito, o tafs pergunta “Isto aconteceu?”. Nada é dado como feito às cegas.
-• Em um relógio Wear OS, o bloco do tafs mostra quantas chamadas retidas precisam de você enquanto o relógio está desbloqueado e abre o tafs no relógio.
-
-SEUS DADOS
-O taf nunca vê suas senhas nem seus tokens. As aprovações são assinadas com uma chave guardada no hardware seguro do seu celular. Bloquear interrompe um taf, ou todos, com um toque. Sem anúncios, sem rastreadores. Exclua sua conta no app, em Conta, ou veja kiff.dev/pt/tafs/privacy#rights.
-
-PLANOS
-Solo, com 500 créditos por mês, e pacotes de créditos que nunca expiram, ambos comprados no app pelo Google Play. Cada execução de um taf usa créditos pela IA que usou. Uma verificação tranquila, quando não há nada de novo, não custa nada. O Coach está incluído: o suficiente para configurar cerca de 4 novas tarefas por mês. Depois disso, a ajuda do Coach usa seus créditos. Não há período de teste gratuito. Planos e preços: kiff.dev/pt/tafs
-
-Termos do tafs: https://kiff.dev/pt/tafs/terms
-Privacidade: https://kiff.dev/pt/tafs/privacy
-```
+From 1.1, this language's Play text is in `android/play/listing/` ([`pt-BR`](../android/play/listing/pt-BR/)): `title.txt`, `short_description.txt` and `full_description.txt`, which the Play listing tool writes and reads back. It follows the rules above.
 
 ## The app's other languages, on Google Play only
 
@@ -2652,43 +2188,4 @@ Quyền riêng tư: https://kiff.dev/vi/tafs/privacy
 
 ### Traditional Chinese (zh-Hant) · Google Play `zh-TW` and `zh-HK`
 
-**Title** (13/30): tafs：企業 AI 代理
-
-**Short description** (31/80): 把退款、發票和潛在客戶交給 AI 代理處理。掌控權仍在您手中。
-
-**Full description** (1286/4000):
-
-```
-它們 taf，您 kiff。
-自動化您的業務，同時不失掌控。
-
-每天都有同樣的工作堆積起來。退款拖過一夜，可能演變成爭議退款（chargeback），即使您勝訴，也可能要支付一筆手續費。拖欠付款的人依然拖欠。等了一天的潛在客戶，會向別家購買。
-
-有了 tafs，您就能把這些工作交出去。用您自己的話告訴 Coach 要做什麼，或挑選一個現成的工作。Coach 是 tafs 中的 AI 助理，它會連接您的應用程式並建立一個 taf：一個 AI 代理，也就是 AI 隊友，每天執行這項工作，讓您把時間花在真正喜歡的工作上。
-
-為什麼您可以放心交給它
-每個 taf 都在您簽署的 Card 範圍內工作：哪些事它自行處理，哪些事先問您，哪些事它絕不做。每個動作在送達您的應用程式之前，都會由 KIFF 在 AI 之外依照其 Card 檢查。任何電子郵件詭計或巧妙的提示詞，都無法讓它越過您的限制。任何重大事項都會等您在手機上以指紋或臉孔同意。沒有回應就表示不同意。
-
-今天就能交出去的工作
-• 退款不再拖過夜：回覆客服佇列中的退款請求，並在 Card 範圍內退款，例如每筆最多 €150、每天最多 €2,000。
-• 不必追討就能收款：依排程提醒客戶逾期發票，且不會移動任何款項。
-• 不再因回覆太慢而失去潛在客戶：將每筆新的表單填寫轉為一筆商機，並在一小時內寄出第一封回覆。
-• 在客戶詢問之前告訴他們：包裹延誤時通知他們。重新寄送需等您同意。
-更多工作已準備就緒：預約、收據，以及挽留要取消的客戶。每個限制都可以由您更改。
-
-您會看到什麼
-• 等您處理：等待您同意的事項。
-• 紀錄：您的 taf 做過的每件事，最新的排在最前面，每個已完成的動作都附有收據。
-• 對話：問 taf 它做了什麼，或告訴它哪些事要換個方式做，並在進行中查看它的工作。
-• 由您決定實際發生了什麼：當應用程式無法確認付款是否成功時，tafs 會問您「這件事發生了嗎？」任何事都不會憑猜測算作完成。
-• 在 Wear OS 手錶上，tafs 資訊方塊會在手錶解鎖時顯示有多少已保留的呼叫需要您處理，並在手錶上開啟 tafs。
-
-您的資料
-taf 永遠看不到您的密碼或權杖。核准會以存放在您手機安全硬體中的金鑰簽署。「凍結」只需輕觸一下，就能停止一個 taf 或全部 taf。沒有廣告，沒有追蹤器。您可以在應用程式的「帳號」中刪除帳號，或前往 kiff.dev/zh/tafs/privacy#rights。
-
-方案
-Solo 每月含 500 點數，另有永不過期的點數包，兩者都在應用程式內透過 Google Play 購買。taf 每次執行都會依所用的 AI 消耗點數。沒有新狀況時的安靜檢查不收費。內含 Coach：足以每月設定約 4 項新工作。超過之後，Coach 的協助會使用您的點數。沒有免費試用。方案與價格：kiff.dev/tafs
-
-tafs 條款：https://kiff.dev/zh/tafs/terms
-隱私權：https://kiff.dev/zh/tafs/privacy
-```
+From 1.1, this language's Play text is in `android/play/listing/` ([`zh-TW`](../android/play/listing/zh-TW/)): `title.txt`, `short_description.txt` and `full_description.txt`, which the Play listing tool writes and reads back. It follows the rules above.
