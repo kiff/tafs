@@ -1,0 +1,1 @@
+- **Play: the listing's images from the repository.** `play_images.py` and the **Play images** workflow check the phone and Wear OS screenshots and the feature graphic against Play's rules, show Play's beside them (`plan`, read only), and replace them only with the digest the plan printed (`apply`, on the owner's yes). `test` now checks every image a pull request adds.

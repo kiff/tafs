@@ -1,0 +1,158 @@
+"""play_images.py without a network: the rules on the files, and Play's calls recorded with what each would send."""
+import hashlib
+import os
+import shutil
+import struct
+import sys
+import tempfile
+import unittest
+import zlib
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import play_images as p  # noqa: E402
+
+
+def png(path, w, h, colour=2):
+    """A real PNG header, enough for the rules: width, height and colour type (2 is RGB, 6 has alpha)."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    ihdr = struct.pack(">IIBBBBB", w, h, 8, colour, 0, 0, 0)
+    chunk = b"IHDR" + ihdr
+    with open(path, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + chunk + struct.pack(">I", zlib.crc32(chunk)) + path.encode())
+
+
+def sha(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+class PlayImages(unittest.TestCase):
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        self.calls = []
+        self.play = {}  # (locale, kind) -> [sha256], as Play holds them in the open edit
+        self.real = p.call
+        self.committed = []
+
+        def call(method, url, token, body=None, raw=None, kind="application/json", raising=False):
+            path = url.replace(p.API, "").replace(p.UPLOAD, "U").split("?")[0]
+            self.calls.append((method, path))
+            parts = path.split("/")
+            if method == "POST" and path == "/edits":
+                return {"id": "e1"}
+            if "listings" in parts:
+                locale, kind_ = parts[parts.index("listings") + 1], parts[parts.index("listings") + 2]
+                key = (locale, kind_)
+                if method == "GET":
+                    return {"images": [{"id": str(i), "sha256": s} for i, s in enumerate(self.play.get(key, []))]}
+                if method == "DELETE":
+                    self.play[key] = []
+                if method == "POST":
+                    self.play.setdefault(key, []).append(self.upload_sha(raw))
+            return {}
+
+        self.upload_sha = lambda raw: hashlib.sha256(raw).hexdigest()
+        p.call = call
+        self.real_commit = p.commit
+        p.commit = lambda edit, token: self.committed.append(edit) or "sending nothing for review"
+        os.environ["PLAY_ACCESS_TOKEN"] = "t"
+
+    def tearDown(self):
+        p.call, p.commit = self.real, self.real_commit
+        shutil.rmtree(self.root)
+
+    def phone(self, locale="en-US", n=2, **kw):
+        for i in range(n):
+            png(os.path.join(self.root, "phone-screenshots", locale, f"{i + 1}.png"), 1080, 1920, **kw)
+
+    def test_the_rules_are_plays(self):
+        png(os.path.join(self.root, "wear-screenshots", "en-US", "1.png"), 450, 450, colour=6)
+        png(os.path.join(self.root, "wear-screenshots", "de-DE", "1.png"), 450, 400)
+        png(os.path.join(self.root, "feature-graphic", "en-US.png"), 1024, 512)
+        self.phone("fr-FR", n=1)
+        png(os.path.join(self.root, "phone-screenshots", "it-IT", "1.png"), 1000, 2100)
+        png(os.path.join(self.root, "phone-screenshots", "it-IT", "2.png"), 1080, 1920)
+        self.phone("xx-XX")
+        _, problems = p.local(self.root)
+        said = "; ".join(problems)
+        self.assertIn("alpha channel", said)
+        self.assertIn("square", said)
+        self.assertIn("exactly 1024 x 500", said)
+        self.assertIn("phone-screenshots/fr-FR: 1 images, Play takes 2 to 8", said)
+        self.assertIn("long side at most twice", said)
+        self.assertIn("xx-XX: not one of the listing's languages", said)
+        with self.assertRaises(SystemExit):
+            p.checked(self.root)
+
+    def test_good_images_pass_and_a_language_without_a_folder_is_left_alone(self):
+        self.phone("en-US")
+        png(os.path.join(self.root, "wear-screenshots", "en-US", "1.png"), 384, 384)
+        png(os.path.join(self.root, "feature-graphic", "en-US.png"), 1024, 500)
+        sets = p.checked(self.root)
+        self.assertEqual([(l, k, len(ps)) for l, k, ps in sets],
+                         [("en-US", "phoneScreenshots", 2), ("en-US", "wearScreenshots", 1), ("en-US", "featureGraphic", 1)])
+
+    def test_the_digest_follows_the_files_and_their_order(self):
+        self.phone("en-US", n=3)
+        first = p.digest(p.checked(self.root))
+        self.assertEqual(first, p.digest(p.checked(self.root)))
+        os.rename(os.path.join(self.root, "phone-screenshots", "en-US", "1.png"), os.path.join(self.root, "phone-screenshots", "en-US", "9.png"))
+        self.assertNotEqual(first, p.digest(p.checked(self.root)), "a new order is a new digest")
+
+    def test_plan_reads_and_deletes_its_edit_unsaved(self):
+        self.phone("en-US")
+        p.plan(self.root)
+        self.assertEqual(self.calls[0], ("POST", "/edits"))
+        self.assertEqual(self.calls[-1], ("DELETE", "/edits/e1"))
+        self.assertFalse(any(m in ("POST",) and "U/" in path for m, path in self.calls), "nothing uploaded")
+        self.assertFalse(self.committed)
+
+    def test_apply_refuses_another_digest_before_any_call(self):
+        self.phone("en-US")
+        with self.assertRaises(SystemExit) as e:
+            p.apply("0000000000000000", self.root)
+        self.assertIn("they changed since the plan was read", str(e.exception))
+        self.assertEqual(self.calls, [])
+
+    def test_apply_replaces_in_order_reads_back_and_commits(self):
+        self.phone("en-US", n=3)
+        self.play[("en-US", "phoneScreenshots")] = ["old1", "old2"]
+        sets = p.checked(self.root)
+        p.apply(p.digest(sets), self.root)
+        want = [sha(x) for x in sets[0][2]]
+        self.assertEqual(self.play[("en-US", "phoneScreenshots")], want)
+        self.assertEqual(self.committed, ["e1"])
+        methods = [m for m, _ in self.calls]
+        self.assertEqual(methods[:2], ["POST", "DELETE"], "the edit, then Play's old images out")
+        self.assertNotIn(("DELETE", "/edits/e1"), self.calls)
+
+    def test_a_read_back_that_differs_drops_the_edit_and_commits_nothing(self):
+        self.phone("en-US")
+        self.upload_sha = lambda raw: "something else"
+        sets = p.checked(self.root)
+        with self.assertRaises(SystemExit) as e:
+            p.apply(p.digest(sets), self.root)
+        self.assertIn("deleted unsaved", str(e.exception))
+        self.assertEqual(self.calls[-1], ("DELETE", "/edits/e1"))
+        self.assertFalse(self.committed)
+
+    def test_no_token_no_call(self):
+        self.phone("en-US")
+        os.environ["PLAY_ACCESS_TOKEN"] = ""
+        with self.assertRaises(SystemExit):
+            p.plan(self.root)
+        self.assertEqual(self.calls, [])
+
+    def test_the_script_never_touches_text_tracks_or_releases(self):
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "play_images.py"), encoding="utf-8") as f:
+            src = f.read()
+        for word in ("/tracks", "/bundles", "releaseNotes", "PUT", "PATCH"):
+            self.assertNotIn(word, src, word)
+
+    def test_the_images_in_this_folder_pass(self):
+        # The captures checked in today: a PR that adds one Play would refuse fails here, not at the upload.
+        p.checked()
+
+
+if __name__ == "__main__":
+    unittest.main()
