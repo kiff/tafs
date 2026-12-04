@@ -360,6 +360,21 @@
   // A plain fragment's piece that reads as a key: a path segment's key with no segment before it, or 16+ base64url with
   // both cases that is neither a slug nor a run of whole words (#ProductDetails). planque's `fragmentKey` matches.
   const FRAGMENT_KEY = /^[A-Za-z0-9_-]{16,}$/;
+  // A whole fragment that is one key in base64 or base64url, padded or not (#<key>==, #ab+c/d…): read before it could pass
+  // as a route or as parameters; with a /, only when none of its parts is a word. planque's `fragmentWholeKey` matches.
+  const FRAGMENT_WHOLE_KEY = /^[A-Za-z0-9+/_-]{16,}={0,2}$/;
+  function fragmentWholeKey(route) {
+    if (route.startsWith("/") || route.startsWith("!")) return false;
+    let plain;
+    try {
+      plain = decodeURIComponent(route);
+    } catch {
+      return false;
+    }
+    if (!(FRAGMENT_WHOLE_KEY.test(plain) && /[A-Z]/.test(plain) && /[a-z]/.test(plain) && /[0-9+/]/.test(plain))) return false;
+    // With a /, it's a key only when no part of it is a word: #reset/<key> stays a route (its key masked as a path's).
+    return !plain.includes("/") || !plain.replace(/=+$/, "").split("/").some((part) => part === "" || slug(part));
+  }
   const FRAGMENT_WORDS = /^[a-z]*(?:[A-Z][a-z]{2,})+$/;
   function fragmentKey(piece) {
     if (!piece) return false;
@@ -415,11 +430,16 @@
       // A fragment route (#/reset/<key>, #!/reset/<key>, #reset/<key>?x=…) is masked as a path, and its query as a query.
       const q = frag.indexOf("?");
       let route = q < 0 ? frag : frag.slice(0, q);
+      // A whole key comes first: its = padding or a / in it would otherwise send it down the parameter or route path.
+      if (fragmentWholeKey(route)) {
+        out += "#" + encodeURIComponent(MASK) + (q < 0 ? "" : "?" + maskQuery(frag.slice(q + 1)));
+        return out;
+      }
       const isRoute = route.includes("/") && !route.includes("=");
       if (isRoute) route = route.startsWith("!") ? "!" + maskPath(route.slice(1)) : maskPath(route);
-      // A plain fragment (no route, no parameters): each piece between ! that reads as a key is masked whole, so a file
+      // A plain fragment (no route, no parameters): each piece between ! or & that reads as a key is masked whole, so a file
       // share's #<key> or #!<id>!<key> never reaches the taf, and #reviews stays.
-      else if (!route.includes("=")) route = route.split("!").map((p) => (fragmentKey(p) ? encodeURIComponent(MASK) : p)).join("!");
+      else if (!route.includes("=")) route = route.split(/([!&])/).map((p, i) => (i % 2 === 0 && fragmentKey(p) ? encodeURIComponent(MASK) : p)).join("");
       if (q >= 0) out += "#" + route + "?" + maskQuery(frag.slice(q + 1));
       else if (frag.includes("=") && !isRoute) out += "#" + maskQuery(frag);
       else out += "#" + route;
