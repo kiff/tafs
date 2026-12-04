@@ -62,7 +62,7 @@
     <string name="watch_asking_phone">ვეკითხებით თქვენს ტელეფონს…</string>
     <string name="watch_calendar_today">დღევანდელი კალენდარი</string>
     <string name="watch_check_phone">შეამოწმეთ თქვენი ტელეფონის კავშირი</string>
-    <string name="watch_check_phone_sub">„გელოდებათ“ იქ ღიაა. დაამტკიცეთ ზარი იქ.</string>
+    <string name="watch_check_phone_sub">დაამტკიცეთ ზარი იქ, განყოფილებაში „გელოდებათ“.</string>
     <string name="watch_check_phone_title">შეამოწმეთ თქვენი ტელეფონი</string>
     <string name="watch_clear_read">გაასუფთავეთ წაკითხულები</string>
     <string name="watch_coach_needs_consent">სანამ Coach-ს ესაუბრებით, თქვენს ტელეფონზე tafs-ში ჩართეთ AI-ის გამოყენება.</string>

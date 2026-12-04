@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">Chiedo al telefono…</string>
     <string name="watch_calendar_today">Calendario di oggi</string>
     <string name="watch_check_phone">Controlla la connessione del telefono</string>
-    <string name="watch_check_phone_sub">Ti aspetta è aperto lì. Approva la chiamata lì.</string>
+    <string name="watch_check_phone_sub">Approva la chiamata lì, in Ti aspetta.</string>
     <string name="watch_check_phone_title">Guarda il telefono</string>
     <string name="watch_clear_read">Togli i letti</string>
     <string name="watch_coach_needs_consent">Prima di parlare con Coach, consenti l\'uso dell\'IA in tafs sul telefono.</string>

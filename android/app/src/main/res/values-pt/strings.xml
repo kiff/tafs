@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">A perguntar ao telemóvel…</string>
     <string name="watch_calendar_today">Calendário de hoje</string>
     <string name="watch_check_phone">Verifique a ligação do telemóvel</string>
-    <string name="watch_check_phone_sub">Precisa de si está aberto lá. Aprove a chamada lá.</string>
+    <string name="watch_check_phone_sub">Aprove a chamada lá, em Precisa de si.</string>
     <string name="watch_check_phone_title">Veja o telemóvel</string>
     <string name="watch_clear_read">Limpar lidos</string>
     <string name="watch_coach_needs_consent">Antes de falar com o Coach, permita a utilização de IA no tafs no telemóvel.</string>

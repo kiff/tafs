@@ -126,7 +126,7 @@ private fun HeldCallScreen(call: HeldLine, act: Actions, handoff: () -> Unit, cl
 }
 
 /**
- * Approve on your phone, tapped: "Check your phone", and that Needs you is open there. The phone opens Needs you's list
+ * Approve on your phone, tapped: "Check your phone", and to approve the call there, in Needs you. The phone opens Needs you's list
  * (`tafs://open/needs-you`), not the one call, so the line doesn't say it does.
  */
 @Composable
