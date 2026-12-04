@@ -1,3 +1,3 @@
-• Elige un plan: cada plan como una tarjeta, con lo que incluye y el precio de Google Play, y Elegir para comprarlo.
+• Elegir un plan: cada plan como una tarjeta, con lo que incluye y el precio de Google Play, y su propio botón para comprarlo.
 • Prepara tafs, en Inicio: los pasos que faltan para configurar tafs, cada uno con un botón, hasta que estén todos listos.
 • Antes de que Android pregunte, una pantalla dice lo que traen las alertas, para que las actives o lo dejes para después.
