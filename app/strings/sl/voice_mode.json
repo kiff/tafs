@@ -1,13 +1,27 @@
 {
+  "voice_mode.call": "{taf}: {asks}. Naj počaka ali vas spomnim pozneje?",
+  "voice_mode.calls_waiting": {
+    "one": "{count} klic čaka na vas.",
+    "two": "{count} klica čakata na vas.",
+    "few": "{count} klici čakajo na vas.",
+    "other": "{count} klicev čaka na vas."
+  },
   "voice_mode.ended": "Glasovni način je končan.",
   "voice_mode.kept_for_screen": "To vam pustim za zaslon.",
+  "voice_mode.left_waiting": "Ostane na čakanju.",
   "voice_mode.listening": "Poslušam",
   "voice_mode.needs_your_phone": "Za to potrebujete telefon.",
   "voice_mode.not_sent": "Ni poslano.",
+  "voice_mode.nothing_waits": "Nič ne čaka na vas.",
   "voice_mode.read_back": "Pošljem {taf}: {words}?",
+  "voice_mode.reminder": "Prosili ste za opomnik o zadržanem klicu. Odprite Čaka na vas, da vidite, kaj čaka.",
+  "voice_mode.reminder_before_lapse": "Opomnik dobite, preden poteče.",
+  "voice_mode.reminder_off": "Obvestila za tafs so izklopljena, zato vas ne morem opomniti. Ostane na čakanju.",
+  "voice_mode.reminder_set": "Opomnik dobite čez eno uro.",
   "voice_mode.send_failed": "Pošiljanje ni uspelo. Je v polju za sporočilo.",
   "voice_mode.speaking": "Govorim",
   "voice_mode.start": "Pogovor s: {taf}",
   "voice_mode.stop": "Končaj glasovni način",
+  "voice_mode.thats_all": "To je vse.",
   "voice_mode.thinking": "Razmišljam"
 }

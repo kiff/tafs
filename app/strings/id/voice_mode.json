@@ -1,13 +1,24 @@
 {
+  "voice_mode.call": "{taf}: {asks}. Biarkan menunggu, atau ingatkan nanti?",
+  "voice_mode.calls_waiting": {
+    "other": "{count} panggilan menunggu Anda."
+  },
   "voice_mode.ended": "Mode suara selesai.",
   "voice_mode.kept_for_screen": "Itu saya simpan untuk layar Anda.",
+  "voice_mode.left_waiting": "Dibiarkan menunggu.",
   "voice_mode.listening": "Mendengarkan",
   "voice_mode.needs_your_phone": "Ini perlu ponsel Anda.",
   "voice_mode.not_sent": "Tidak terkirim.",
+  "voice_mode.nothing_waits": "Tidak ada yang menunggu Anda.",
   "voice_mode.read_back": "Kirim ke {taf}: {words}?",
+  "voice_mode.reminder": "Anda meminta pengingat untuk panggilan yang ditahan. Buka Menunggu Anda untuk melihat apa yang menunggu.",
+  "voice_mode.reminder_before_lapse": "Saya akan mengingatkan Anda sebelum kedaluwarsa.",
+  "voice_mode.reminder_off": "Notifikasi tafs nonaktif, jadi saya tidak bisa mengingatkan Anda. Dibiarkan menunggu.",
+  "voice_mode.reminder_set": "Saya akan mengingatkan Anda dalam satu jam.",
   "voice_mode.send_failed": "Tidak dapat mengirim. Pesannya ada di kotak pesan.",
   "voice_mode.speaking": "Berbicara",
   "voice_mode.start": "Bicara dengan {taf}",
   "voice_mode.stop": "Akhiri mode suara",
+  "voice_mode.thats_all": "Itu saja.",
   "voice_mode.thinking": "Berpikir"
 }

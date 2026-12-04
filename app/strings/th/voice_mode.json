@@ -1,13 +1,24 @@
 {
+  "voice_mode.call": "{taf}: {asks} พักไว้ก่อน หรือให้เตือนทีหลัง",
+  "voice_mode.calls_waiting": {
+    "other": "มีการเรียก {count} รายการรอคุณอยู่"
+  },
   "voice_mode.ended": "จบโหมดเสียงแล้ว",
   "voice_mode.kept_for_screen": "จะเก็บไว้ให้ดูบนหน้าจอ",
+  "voice_mode.left_waiting": "พักไว้แล้ว",
   "voice_mode.listening": "กำลังฟัง",
   "voice_mode.needs_your_phone": "ต้องใช้โทรศัพท์ของคุณ",
   "voice_mode.not_sent": "ไม่ได้ส่ง",
+  "voice_mode.nothing_waits": "ไม่มีอะไรรอคุณอยู่",
   "voice_mode.read_back": "ส่งถึง {taf}: {words} ไหม",
+  "voice_mode.reminder": "คุณขอให้เตือนเรื่องการเรียกที่พักไว้ เปิด \"รอคุณอยู่\" เพื่อดูว่ามีอะไรรออยู่",
+  "voice_mode.reminder_before_lapse": "จะเตือนก่อนหมดอายุ",
+  "voice_mode.reminder_off": "การแจ้งเตือนของ tafs ปิดอยู่ จึงเตือนไม่ได้ พักไว้แล้ว",
+  "voice_mode.reminder_set": "จะเตือนในอีกหนึ่งชั่วโมง",
   "voice_mode.send_failed": "ส่งไม่สำเร็จ ข้อความยังอยู่ในช่องข้อความ",
   "voice_mode.speaking": "กำลังพูด",
   "voice_mode.start": "คุยกับ {taf}",
   "voice_mode.stop": "ออกจากโหมดเสียง",
+  "voice_mode.thats_all": "มีเท่านี้",
   "voice_mode.thinking": "กำลังคิด"
 }

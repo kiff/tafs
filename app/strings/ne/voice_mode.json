@@ -1,13 +1,25 @@
 {
+  "voice_mode.call": "{taf}: {asks}। यसलाई पर्खाइमा राख्ने, कि पछि सम्झाउने?",
+  "voice_mode.calls_waiting": {
+    "one": "एउटा कलले तपाईंलाई पर्खिरहेको छ।",
+    "other": "{count} कलले तपाईंलाई पर्खिरहेका छन्।"
+  },
   "voice_mode.ended": "भ्वाइस मोड सकियो।",
   "voice_mode.kept_for_screen": "यो तपाईंको स्क्रिनका लागि राखिदिन्छु।",
+  "voice_mode.left_waiting": "पर्खाइमा राखियो।",
   "voice_mode.listening": "सुन्दैछ",
   "voice_mode.needs_your_phone": "यसका लागि तपाईंको फोन चाहिन्छ।",
   "voice_mode.not_sent": "पठाइएन।",
+  "voice_mode.nothing_waits": "कुनै कुराले तपाईंलाई पर्खिरहेको छैन।",
   "voice_mode.read_back": "{taf} लाई पठाउने? {words}",
+  "voice_mode.reminder": "तपाईंले रोकिएको कलबारे सम्झाउन भन्नुभएको थियो। के पर्खिरहेको छ हेर्न \"तपाईंको प्रतीक्षामा\" खोल्नुहोस्।",
+  "voice_mode.reminder_before_lapse": "यसको म्याद सकिनुअघि सम्झाइनेछ।",
+  "voice_mode.reminder_off": "tafs का सूचनाहरू बन्द छन्, त्यसैले सम्झाउन सकिँदैन। पर्खाइमा राखियो।",
+  "voice_mode.reminder_set": "एक घण्टामा सम्झाइनेछ।",
   "voice_mode.send_failed": "पठाउन सकिएन। यो सन्देश बाकसमा छ।",
   "voice_mode.speaking": "बोल्दैछ",
   "voice_mode.start": "{taf} सँग कुरा गर्नुहोस्",
   "voice_mode.stop": "भ्वाइस मोड बन्द गर्नुहोस्",
+  "voice_mode.thats_all": "यत्ति हो।",
   "voice_mode.thinking": "सोच्दैछ"
 }

@@ -2878,16 +2878,27 @@
     <string name="voice_title">Dikte</string>
     <string name="voice_voice_becomes_text_device_not">Suara Anda menjadi teks di perangkat ini. Teks tidak dikirim sampai Anda mengirimnya.</string>
     <string name="voice_what_you_said_stays_message">Yang Anda ucapkan tetap di kotak pesan, belum terkirim.</string>
+    <string name="voice_mode_call">%1$s: %2$s. Biarkan menunggu, atau ingatkan nanti?</string>
+    <plurals name="voice_mode_calls_waiting">
+        <item quantity="other">%1$s panggilan menunggu Anda.</item>
+    </plurals>
     <string name="voice_mode_ended">Mode suara selesai.</string>
     <string name="voice_mode_kept_for_screen">Itu saya simpan untuk layar Anda.</string>
+    <string name="voice_mode_left_waiting">Dibiarkan menunggu.</string>
     <string name="voice_mode_listening">Mendengarkan</string>
     <string name="voice_mode_needs_your_phone">Ini perlu ponsel Anda.</string>
     <string name="voice_mode_not_sent">Tidak terkirim.</string>
+    <string name="voice_mode_nothing_waits">Tidak ada yang menunggu Anda.</string>
     <string name="voice_mode_read_back">Kirim ke %1$s: %2$s?</string>
+    <string name="voice_mode_reminder">Anda meminta pengingat untuk panggilan yang ditahan. Buka Menunggu Anda untuk melihat apa yang menunggu.</string>
+    <string name="voice_mode_reminder_before_lapse">Saya akan mengingatkan Anda sebelum kedaluwarsa.</string>
+    <string name="voice_mode_reminder_off">Notifikasi tafs nonaktif, jadi saya tidak bisa mengingatkan Anda. Dibiarkan menunggu.</string>
+    <string name="voice_mode_reminder_set">Saya akan mengingatkan Anda dalam satu jam.</string>
     <string name="voice_mode_send_failed">Tidak dapat mengirim. Pesannya ada di kotak pesan.</string>
     <string name="voice_mode_speaking">Berbicara</string>
     <string name="voice_mode_start">Bicara dengan %1$s</string>
     <string name="voice_mode_stop">Akhiri mode suara</string>
+    <string name="voice_mode_thats_all">Itu saja.</string>
     <string name="voice_mode_thinking">Berpikir</string>
     <string name="watch_all_chats">Semua obrolan</string>
     <string name="watch_all_your_tafs">Semua tafs Anda</string>

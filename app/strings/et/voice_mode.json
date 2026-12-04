@@ -1,13 +1,25 @@
 {
+  "voice_mode.call": "{taf}: {asks}. Kas jätan ootama või tuletan hiljem meelde?",
+  "voice_mode.calls_waiting": {
+    "one": "Üks päring vajab sind.",
+    "other": "{count} päringut vajab sind."
+  },
   "voice_mode.ended": "Häälrežiim lõpetatud.",
   "voice_mode.kept_for_screen": "Jätan selle sulle ekraanile.",
+  "voice_mode.left_waiting": "Jäi ootama.",
   "voice_mode.listening": "Kuulan",
   "voice_mode.needs_your_phone": "Selleks on vaja telefoni.",
   "voice_mode.not_sent": "Ei saadetud.",
+  "voice_mode.nothing_waits": "Miski ei vaja sind.",
   "voice_mode.read_back": "Kas saata tafile {taf}: {words}?",
+  "voice_mode.reminder": "Palusid meeldetuletust kinni peetud päringu kohta. Ava „Vajab sind“, et näha, mis ootab.",
+  "voice_mode.reminder_before_lapse": "Tuletan meelde enne, kui see aegub.",
+  "voice_mode.reminder_off": "tafsi teavitused on välja lülitatud, nii et ma ei saa meelde tuletada. Jäi ootama.",
+  "voice_mode.reminder_set": "Tuletan meelde tunni aja pärast.",
   "voice_mode.send_failed": "Saata ei õnnestunud. See on sõnumikastis.",
   "voice_mode.speaking": "Räägin",
   "voice_mode.start": "Räägi tafiga {taf}",
   "voice_mode.stop": "Lõpeta häälrežiim",
+  "voice_mode.thats_all": "See on kõik.",
   "voice_mode.thinking": "Mõtlen"
 }

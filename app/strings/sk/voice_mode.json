@@ -1,13 +1,26 @@
 {
+  "voice_mode.call": "{taf}: {asks}. Nechať čakať, alebo vám to pripomenúť neskôr?",
+  "voice_mode.calls_waiting": {
+    "one": "Jedno volanie na vás čaká.",
+    "few": "{count} volania na vás čakajú.",
+    "other": "{count} volaní na vás čaká."
+  },
   "voice_mode.ended": "Hlasový režim ukončený.",
   "voice_mode.kept_for_screen": "Nechám vám to na obrazovku.",
+  "voice_mode.left_waiting": "Nechávam čakať.",
   "voice_mode.listening": "Počúvam",
   "voice_mode.needs_your_phone": "Na to potrebujete telefón.",
   "voice_mode.not_sent": "Neodoslané.",
+  "voice_mode.nothing_waits": "Nič na vás nečaká.",
   "voice_mode.read_back": "Poslať {taf}: {words}?",
+  "voice_mode.reminder": "Požiadali ste o pripomenutie pozdržaného volania. Otvorte „Čaká na vás“ a uvidíte, čo čaká.",
+  "voice_mode.reminder_before_lapse": "Pripomeniem vám to, kým nevyprší.",
+  "voice_mode.reminder_off": "Upozornenia pre tafs sú vypnuté, takže vám to nemôžem pripomenúť. Nechávam čakať.",
+  "voice_mode.reminder_set": "Pripomeniem vám to o hodinu.",
   "voice_mode.send_failed": "Odoslanie sa nepodarilo. Je to v poli správy.",
   "voice_mode.speaking": "Hovorím",
   "voice_mode.start": "Hovoriť s: {taf}",
   "voice_mode.stop": "Ukončiť hlasový režim",
+  "voice_mode.thats_all": "To je všetko.",
   "voice_mode.thinking": "Premýšľam"
 }

@@ -1,13 +1,25 @@
 {
+  "voice_mode.call": "{taf}: {asks}. ¿La dejo en espera o te la recuerdo más tarde?",
+  "voice_mode.calls_waiting": {
+    "one": "Una llamada te necesita.",
+    "other": "{count} llamadas te necesitan."
+  },
   "voice_mode.ended": "Modo de voz terminado.",
   "voice_mode.kept_for_screen": "Lo guardo para tu pantalla.",
+  "voice_mode.left_waiting": "Sigue en espera.",
   "voice_mode.listening": "Escuchando",
   "voice_mode.needs_your_phone": "Para esto necesitas tu teléfono.",
   "voice_mode.not_sent": "No enviado.",
+  "voice_mode.nothing_waits": "Nada te necesita.",
   "voice_mode.read_back": "¿Enviar a {taf}: {words}?",
+  "voice_mode.reminder": "Pediste que te recordara una llamada retenida. Abre Te necesita para ver qué espera.",
+  "voice_mode.reminder_before_lapse": "Te la recordaré antes de que caduque.",
+  "voice_mode.reminder_off": "Los avisos de tafs están desactivados, así que no puedo recordártela. Sigue en espera.",
+  "voice_mode.reminder_set": "Te la recordaré dentro de una hora.",
   "voice_mode.send_failed": "No se pudo enviar. Está en el cuadro de mensaje.",
   "voice_mode.speaking": "Hablando",
   "voice_mode.start": "Hablar con {taf}",
   "voice_mode.stop": "Salir del modo de voz",
+  "voice_mode.thats_all": "Eso es todo.",
   "voice_mode.thinking": "Pensando"
 }

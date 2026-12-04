@@ -1,13 +1,25 @@
 {
+  "voice_mode.call": "{taf}: {asks}। इसे इंतज़ार में रखें, या बाद में याद दिलाया जाए?",
+  "voice_mode.calls_waiting": {
+    "one": "एक कॉल को आपकी ज़रूरत है।",
+    "other": "{count} कॉल को आपकी ज़रूरत है।"
+  },
   "voice_mode.ended": "वॉइस मोड खत्म हुआ।",
   "voice_mode.kept_for_screen": "इसे आपकी स्क्रीन के लिए रख रहा हूँ।",
+  "voice_mode.left_waiting": "इंतज़ार में रखा गया।",
   "voice_mode.listening": "सुन रहा है",
   "voice_mode.needs_your_phone": "इसके लिए आपका फ़ोन चाहिए।",
   "voice_mode.not_sent": "नहीं भेजा गया।",
+  "voice_mode.nothing_waits": "किसी चीज़ को आपकी ज़रूरत नहीं है।",
   "voice_mode.read_back": "{taf} को भेजें? {words}",
+  "voice_mode.reminder": "आपने एक रोकी गई कॉल की याद दिलाने को कहा था। क्या इंतज़ार कर रहा है, यह देखने के लिए \"आपका इंतज़ार\" खोलें।",
+  "voice_mode.reminder_before_lapse": "इसकी अवधि खत्म होने से पहले याद दिलाया जाएगा।",
+  "voice_mode.reminder_off": "tafs के अलर्ट बंद हैं, इसलिए याद नहीं दिलाया जा सकता। इंतज़ार में रखा गया।",
+  "voice_mode.reminder_set": "एक घंटे में याद दिलाया जाएगा।",
   "voice_mode.send_failed": "भेजा नहीं जा सका। यह संदेश बॉक्स में है।",
   "voice_mode.speaking": "बोल रहा है",
   "voice_mode.start": "{taf} से बात करें",
   "voice_mode.stop": "वॉइस मोड बंद करें",
+  "voice_mode.thats_all": "बस इतना ही।",
   "voice_mode.thinking": "सोच रहा है"
 }

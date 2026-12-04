@@ -2878,16 +2878,27 @@
     <string name="voice_title">ការនិយាយឱ្យវាយ</string>
     <string name="voice_voice_becomes_text_device_not">សំឡេងរបស់អ្នកក្លាយជាអត្ថបទនៅលើឧបករណ៍នេះ។ វាមិនត្រូវបានផ្ញើទេ រហូតដល់អ្នកផ្ញើ។</string>
     <string name="voice_what_you_said_stays_message">អ្វីដែលអ្នកបាននិយាយនៅក្នុងប្រអប់សារ ដោយមិនទាន់ផ្ញើ។</string>
+    <string name="voice_mode_call">%1$s៖ %2$s។ ទុកឱ្យរង់ចាំ ឬរំលឹកអ្នកពេលក្រោយ?</string>
+    <plurals name="voice_mode_calls_waiting">
+        <item quantity="other">ការហៅ %1$s ត្រូវការអ្នក។</item>
+    </plurals>
     <string name="voice_mode_ended">របៀបសំឡេងបានបញ្ចប់។</string>
     <string name="voice_mode_kept_for_screen">ខ្ញុំនឹងទុកវាសម្រាប់អេក្រង់របស់អ្នក។</string>
+    <string name="voice_mode_left_waiting">បានទុកឱ្យរង់ចាំ។</string>
     <string name="voice_mode_listening">កំពុងស្តាប់</string>
     <string name="voice_mode_needs_your_phone">ការនេះត្រូវការទូរសព្ទរបស់អ្នក។</string>
     <string name="voice_mode_not_sent">មិនបានផ្ញើទេ។</string>
+    <string name="voice_mode_nothing_waits">គ្មានអ្វីត្រូវការអ្នកទេ។</string>
     <string name="voice_mode_read_back">ផ្ញើទៅ %1$s៖ %2$s?</string>
+    <string name="voice_mode_reminder">អ្នកបានស្នើឱ្យរំលឹកអំពីការហៅដែលផ្អាកទុក។ បើក «ត្រូវការអ្នក» ដើម្បីមើលអ្វីដែលកំពុងរង់ចាំ។</string>
+    <string name="voice_mode_reminder_before_lapse">នឹងរំលឹកអ្នកមុនពេលវាផុតកំណត់។</string>
+    <string name="voice_mode_reminder_off">ការជូនដំណឹងរបស់ tafs ត្រូវបានបិទ ដូច្នេះមិនអាចរំលឹកអ្នកបានទេ។ បានទុកឱ្យរង់ចាំ។</string>
+    <string name="voice_mode_reminder_set">នឹងរំលឹកអ្នកក្នុងរយៈពេលមួយម៉ោង។</string>
     <string name="voice_mode_send_failed">មិនអាចផ្ញើបានទេ។ វានៅក្នុងប្រអប់សារ។</string>
     <string name="voice_mode_speaking">កំពុងនិយាយ</string>
     <string name="voice_mode_start">និយាយជាមួយ %1$s</string>
     <string name="voice_mode_stop">បញ្ចប់របៀបសំឡេង</string>
+    <string name="voice_mode_thats_all">ត្រឹមប៉ុណ្ណេះ។</string>
     <string name="voice_mode_thinking">កំពុងគិត</string>
     <string name="watch_all_chats">ការសន្ទនាទាំងអស់</string>
     <string name="watch_all_your_tafs">taf ទាំងអស់របស់អ្នក</string>

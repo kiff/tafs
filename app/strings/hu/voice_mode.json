@@ -1,13 +1,25 @@
 {
+  "voice_mode.call": "{taf}: {asks}. Hagyjam várni, vagy emlékeztesselek később?",
+  "voice_mode.calls_waiting": {
+    "one": "Egy hívás vár rád.",
+    "other": "{count} hívás vár rád."
+  },
   "voice_mode.ended": "A hangmód véget ért.",
   "voice_mode.kept_for_screen": "Ezt a képernyőre teszem neked.",
+  "voice_mode.left_waiting": "Várakozik tovább.",
   "voice_mode.listening": "Hallgatás",
   "voice_mode.needs_your_phone": "Ehhez a telefonod kell.",
   "voice_mode.not_sent": "Nincs elküldve.",
+  "voice_mode.nothing_waits": "Semmi sem vár rád.",
   "voice_mode.read_back": "Elküldöd neki: {taf}? {words}",
+  "voice_mode.reminder": "Emlékeztetőt kértél egy visszatartott hívásról. Nyisd meg a Rád vár részt, és nézd meg, mi vár.",
+  "voice_mode.reminder_before_lapse": "Emlékeztetlek, mielőtt lejár.",
+  "voice_mode.reminder_off": "A tafs értesítései ki vannak kapcsolva, ezért nem tudlak emlékeztetni. Várakozik tovább.",
+  "voice_mode.reminder_set": "Egy óra múlva emlékeztetlek.",
   "voice_mode.send_failed": "Nem sikerült elküldeni. Az üzenetmezőben van.",
   "voice_mode.speaking": "Beszéd",
   "voice_mode.start": "Beszélgetés: {taf}",
   "voice_mode.stop": "Hangmód befejezése",
+  "voice_mode.thats_all": "Ennyi volt.",
   "voice_mode.thinking": "Gondolkodás"
 }

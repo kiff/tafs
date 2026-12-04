@@ -1,13 +1,24 @@
 {
+  "voice_mode.call": "{taf}: {asks}. Để chờ tiếp, hay nhắc bạn sau?",
+  "voice_mode.calls_waiting": {
+    "other": "{count} lượt gọi đang cần bạn."
+  },
   "voice_mode.ended": "Đã kết thúc chế độ giọng nói.",
   "voice_mode.kept_for_screen": "Tôi sẽ giữ lại để bạn xem trên màn hình.",
+  "voice_mode.left_waiting": "Đã để chờ.",
   "voice_mode.listening": "Đang nghe",
   "voice_mode.needs_your_phone": "Việc này cần điện thoại của bạn.",
   "voice_mode.not_sent": "Chưa gửi.",
+  "voice_mode.nothing_waits": "Không có gì cần bạn.",
   "voice_mode.read_back": "Gửi cho {taf}: {words}?",
+  "voice_mode.reminder": "Bạn đã yêu cầu nhắc về một lượt gọi đang giữ. Mở Đang chờ bạn để xem những gì đang chờ.",
+  "voice_mode.reminder_before_lapse": "Tôi sẽ nhắc bạn trước khi hết hạn.",
+  "voice_mode.reminder_off": "Thông báo của tafs đang tắt nên tôi không thể nhắc bạn. Đã để chờ.",
+  "voice_mode.reminder_set": "Tôi sẽ nhắc bạn sau một giờ.",
   "voice_mode.send_failed": "Không gửi được. Nội dung vẫn ở trong hộp tin nhắn.",
   "voice_mode.speaking": "Đang nói",
   "voice_mode.start": "Nói chuyện với {taf}",
   "voice_mode.stop": "Thoát chế độ giọng nói",
+  "voice_mode.thats_all": "Vậy thôi.",
   "voice_mode.thinking": "Đang suy nghĩ"
 }

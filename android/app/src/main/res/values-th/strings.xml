@@ -2878,16 +2878,27 @@
     <string name="voice_title">การเขียนตามคำบอก</string>
     <string name="voice_voice_becomes_text_device_not">เสียงของคุณกลายเป็นข้อความบนอุปกรณ์นี้ ข้อความจะไม่ถูกส่งจนกว่าคุณจะกดส่ง</string>
     <string name="voice_what_you_said_stays_message">สิ่งที่คุณพูดจะอยู่ในช่องข้อความ โดยยังไม่ได้ส่ง</string>
+    <string name="voice_mode_call">%1$s: %2$s พักไว้ก่อน หรือให้เตือนทีหลัง</string>
+    <plurals name="voice_mode_calls_waiting">
+        <item quantity="other">มีการเรียก %1$s รายการรอคุณอยู่</item>
+    </plurals>
     <string name="voice_mode_ended">จบโหมดเสียงแล้ว</string>
     <string name="voice_mode_kept_for_screen">จะเก็บไว้ให้ดูบนหน้าจอ</string>
+    <string name="voice_mode_left_waiting">พักไว้แล้ว</string>
     <string name="voice_mode_listening">กำลังฟัง</string>
     <string name="voice_mode_needs_your_phone">ต้องใช้โทรศัพท์ของคุณ</string>
     <string name="voice_mode_not_sent">ไม่ได้ส่ง</string>
+    <string name="voice_mode_nothing_waits">ไม่มีอะไรรอคุณอยู่</string>
     <string name="voice_mode_read_back">ส่งถึง %1$s: %2$s ไหม</string>
+    <string name="voice_mode_reminder">คุณขอให้เตือนเรื่องการเรียกที่พักไว้ เปิด \"รอคุณอยู่\" เพื่อดูว่ามีอะไรรออยู่</string>
+    <string name="voice_mode_reminder_before_lapse">จะเตือนก่อนหมดอายุ</string>
+    <string name="voice_mode_reminder_off">การแจ้งเตือนของ tafs ปิดอยู่ จึงเตือนไม่ได้ พักไว้แล้ว</string>
+    <string name="voice_mode_reminder_set">จะเตือนในอีกหนึ่งชั่วโมง</string>
     <string name="voice_mode_send_failed">ส่งไม่สำเร็จ ข้อความยังอยู่ในช่องข้อความ</string>
     <string name="voice_mode_speaking">กำลังพูด</string>
     <string name="voice_mode_start">คุยกับ %1$s</string>
     <string name="voice_mode_stop">ออกจากโหมดเสียง</string>
+    <string name="voice_mode_thats_all">มีเท่านี้</string>
     <string name="voice_mode_thinking">กำลังคิด</string>
     <string name="watch_all_chats">แชตทั้งหมด</string>
     <string name="watch_all_your_tafs">taf ทั้งหมดของคุณ</string>

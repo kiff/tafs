@@ -2878,16 +2878,27 @@
     <string name="voice_title">Đọc chính tả</string>
     <string name="voice_voice_becomes_text_device_not">Giọng nói của bạn được chuyển thành văn bản trên thiết bị này. Văn bản không được gửi cho đến khi bạn gửi.</string>
     <string name="voice_what_you_said_stays_message">Điều bạn đã nói vẫn ở trong hộp tin nhắn, chưa gửi.</string>
+    <string name="voice_mode_call">%1$s: %2$s. Để chờ tiếp, hay nhắc bạn sau?</string>
+    <plurals name="voice_mode_calls_waiting">
+        <item quantity="other">%1$s lượt gọi đang cần bạn.</item>
+    </plurals>
     <string name="voice_mode_ended">Đã kết thúc chế độ giọng nói.</string>
     <string name="voice_mode_kept_for_screen">Tôi sẽ giữ lại để bạn xem trên màn hình.</string>
+    <string name="voice_mode_left_waiting">Đã để chờ.</string>
     <string name="voice_mode_listening">Đang nghe</string>
     <string name="voice_mode_needs_your_phone">Việc này cần điện thoại của bạn.</string>
     <string name="voice_mode_not_sent">Chưa gửi.</string>
+    <string name="voice_mode_nothing_waits">Không có gì cần bạn.</string>
     <string name="voice_mode_read_back">Gửi cho %1$s: %2$s?</string>
+    <string name="voice_mode_reminder">Bạn đã yêu cầu nhắc về một lượt gọi đang giữ. Mở Đang chờ bạn để xem những gì đang chờ.</string>
+    <string name="voice_mode_reminder_before_lapse">Tôi sẽ nhắc bạn trước khi hết hạn.</string>
+    <string name="voice_mode_reminder_off">Thông báo của tafs đang tắt nên tôi không thể nhắc bạn. Đã để chờ.</string>
+    <string name="voice_mode_reminder_set">Tôi sẽ nhắc bạn sau một giờ.</string>
     <string name="voice_mode_send_failed">Không gửi được. Nội dung vẫn ở trong hộp tin nhắn.</string>
     <string name="voice_mode_speaking">Đang nói</string>
     <string name="voice_mode_start">Nói chuyện với %1$s</string>
     <string name="voice_mode_stop">Thoát chế độ giọng nói</string>
+    <string name="voice_mode_thats_all">Vậy thôi.</string>
     <string name="voice_mode_thinking">Đang suy nghĩ</string>
     <string name="watch_all_chats">Mọi cuộc trò chuyện</string>
     <string name="watch_all_your_tafs">Mọi taf của bạn</string>

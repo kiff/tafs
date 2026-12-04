@@ -1,13 +1,26 @@
 {
+  "voice_mode.call": "{taf}: {asks}. Atstāt gaidīt vai atgādināt vēlāk?",
+  "voice_mode.calls_waiting": {
+    "zero": "{count} izsaukumi gaida tevi.",
+    "one": "{count} izsaukums gaida tevi.",
+    "other": "{count} izsaukumi gaida tevi."
+  },
   "voice_mode.ended": "Balss režīms beidzies.",
   "voice_mode.kept_for_screen": "Saglabāšu to tavam ekrānam.",
+  "voice_mode.left_waiting": "Atstāts gaidīt.",
   "voice_mode.listening": "Klausās",
   "voice_mode.needs_your_phone": "Tam vajadzīgs tālrunis.",
   "voice_mode.not_sent": "Nav nosūtīts.",
+  "voice_mode.nothing_waits": "Nekas tevi negaida.",
   "voice_mode.read_back": "Sūtīt uz {taf}: {words}?",
+  "voice_mode.reminder": "Tu lūdzi atgādināt par aizturētu izsaukumu. Atver “Gaida tevi”, lai redzētu, kas gaida.",
+  "voice_mode.reminder_before_lapse": "Atgādināšu, pirms tas beidzas.",
+  "voice_mode.reminder_off": "tafs paziņojumi ir izslēgti, tāpēc nevaru atgādināt. Atstāts gaidīt.",
+  "voice_mode.reminder_set": "Atgādināšu pēc stundas.",
   "voice_mode.send_failed": "Neizdevās nosūtīt. Tas ir ziņas laukā.",
   "voice_mode.speaking": "Runā",
   "voice_mode.start": "Runāt ar {taf}",
   "voice_mode.stop": "Beigt balss režīmu",
+  "voice_mode.thats_all": "Tas ir viss.",
   "voice_mode.thinking": "Domā"
 }

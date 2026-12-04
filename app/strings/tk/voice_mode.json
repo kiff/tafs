@@ -1,13 +1,25 @@
 {
+  "voice_mode.call": "{taf}: {asks}. Garaşdyryp goýaýynmy ýa-da soňra ýatladaýynmy?",
+  "voice_mode.calls_waiting": {
+    "one": "Bir çagyryş size garaşýar.",
+    "other": "{count} çagyryş size garaşýar."
+  },
   "voice_mode.ended": "Ses tertibi tamamlandy.",
   "voice_mode.kept_for_screen": "Muny ekranyňyz üçin saklaýaryn.",
+  "voice_mode.left_waiting": "Garaşdyrylyp goýuldy.",
   "voice_mode.listening": "Diňlenýär",
   "voice_mode.needs_your_phone": "Munuň üçin telefonyňyz gerek.",
   "voice_mode.not_sent": "Iberilmedi.",
+  "voice_mode.nothing_waits": "Size garaşýan zat ýok.",
   "voice_mode.read_back": "{taf} atly tafa iberilsinmi? {words}",
+  "voice_mode.reminder": "Saklanan çagyryş barada ýatlatmagy haýyş etdiňiz. Näme garaşýandygyny görmek üçin «Size garaşýar» bölümini açyň.",
+  "voice_mode.reminder_before_lapse": "Möhleti gutarmazdan öň ýatladaryn.",
+  "voice_mode.reminder_off": "tafs üçin duýduryşlar öçürilen, şonuň üçin ýatladyp bilmeýärin. Garaşdyrylyp goýuldy.",
+  "voice_mode.reminder_set": "Bir sagatdan ýatladaryn.",
   "voice_mode.send_failed": "Iberip bolmady. Ol habar gutusynda.",
   "voice_mode.speaking": "Gürleýär",
   "voice_mode.start": "{taf} bilen gürleş",
   "voice_mode.stop": "Ses tertibinden çyk",
+  "voice_mode.thats_all": "Şu boldy.",
   "voice_mode.thinking": "Pikirlenýär"
 }

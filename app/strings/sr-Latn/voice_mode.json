@@ -1,13 +1,26 @@
 {
+  "voice_mode.call": "{taf}: {asks}. Da ga ostavim da čeka ili da vas podsetim kasnije?",
+  "voice_mode.calls_waiting": {
+    "one": "{count} poziv vas čeka.",
+    "few": "{count} poziva vas čekaju.",
+    "other": "{count} poziva vas čeka."
+  },
   "voice_mode.ended": "Glasovni režim je završen.",
   "voice_mode.kept_for_screen": "To ću vam ostaviti za ekran.",
+  "voice_mode.left_waiting": "Ostavljeno da čeka.",
   "voice_mode.listening": "Slušanje",
   "voice_mode.needs_your_phone": "Za to vam treba telefon.",
   "voice_mode.not_sent": "Nije poslato.",
+  "voice_mode.nothing_waits": "Ništa vas ne čeka.",
   "voice_mode.read_back": "Poslati tafu {taf}: {words}?",
+  "voice_mode.reminder": "Tražili ste podsetnik za zadržani poziv. Otvorite „Čeka vas“ da vidite šta čeka.",
+  "voice_mode.reminder_before_lapse": "Podsetiću vas pre nego što istekne.",
+  "voice_mode.reminder_off": "Obaveštenja za tafs su isključena, pa ne mogu da vas podsetim. Ostavljeno da čeka.",
+  "voice_mode.reminder_set": "Podsetiću vas za sat vremena.",
   "voice_mode.send_failed": "Slanje nije uspelo. Nalazi se u okviru za poruku.",
   "voice_mode.speaking": "Govor",
   "voice_mode.start": "Razgovor sa tafom {taf}",
   "voice_mode.stop": "Završi glasovni režim",
+  "voice_mode.thats_all": "To je sve.",
   "voice_mode.thinking": "Razmišljanje"
 }

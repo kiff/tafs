@@ -2878,16 +2878,27 @@
     <string name="voice_title">받아쓰기</string>
     <string name="voice_voice_becomes_text_device_not">음성은 이 기기에서 텍스트로 바뀝니다. 직접 보내기 전까지는 보내지 않습니다.</string>
     <string name="voice_what_you_said_stays_message">말한 내용은 보내지 않은 채 메시지 입력란에 남아 있습니다.</string>
+    <string name="voice_mode_call">%1$s: %2$s. 보류해 둘까요, 나중에 알려 드릴까요?</string>
+    <plurals name="voice_mode_calls_waiting">
+        <item quantity="other">확인이 필요한 호출이 %1$s개 있습니다.</item>
+    </plurals>
     <string name="voice_mode_ended">음성 모드를 종료했습니다.</string>
     <string name="voice_mode_kept_for_screen">화면에서 보실 수 있게 남겨 두겠습니다.</string>
+    <string name="voice_mode_left_waiting">보류해 두었습니다.</string>
     <string name="voice_mode_listening">듣는 중</string>
     <string name="voice_mode_needs_your_phone">휴대폰이 필요합니다.</string>
     <string name="voice_mode_not_sent">보내지 않았습니다.</string>
+    <string name="voice_mode_nothing_waits">확인이 필요한 항목이 없습니다.</string>
     <string name="voice_mode_read_back">%1$s에게 보낼까요? %2$s</string>
+    <string name="voice_mode_reminder">보류된 호출을 알려 달라고 하셨습니다. 확인 필요를 열어 기다리는 항목을 확인하세요.</string>
+    <string name="voice_mode_reminder_before_lapse">만료되기 전에 알려 드리겠습니다.</string>
+    <string name="voice_mode_reminder_off">tafs 알림이 꺼져 있어 알려 드릴 수 없습니다. 보류해 두었습니다.</string>
+    <string name="voice_mode_reminder_set">한 시간 후에 알려 드리겠습니다.</string>
     <string name="voice_mode_send_failed">보내지 못했습니다. 메시지 입력란에 있습니다.</string>
     <string name="voice_mode_speaking">말하는 중</string>
     <string name="voice_mode_start">%1$s와(과) 대화</string>
     <string name="voice_mode_stop">음성 모드 종료</string>
+    <string name="voice_mode_thats_all">이상입니다.</string>
     <string name="voice_mode_thinking">생각하는 중</string>
     <string name="watch_all_chats">모든 채팅</string>
     <string name="watch_all_your_tafs">모든 taf</string>
