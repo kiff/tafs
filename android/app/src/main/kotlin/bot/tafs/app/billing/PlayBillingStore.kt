@@ -3,6 +3,7 @@ package bot.tafs.app.billing
 import bot.tafs.app.model.Words
 import android.app.Activity
 import android.content.Context
+import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
@@ -15,6 +16,7 @@ import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
+import com.android.billingclient.api.acknowledgePurchase
 import com.android.billingclient.api.consumePurchase
 import com.android.billingclient.api.queryProductDetails
 import com.android.billingclient.api.queryPurchasesAsync
@@ -181,12 +183,26 @@ class PlayBillingStore(context: Context) : PlayStore {
 
   private fun Purchase.asStorePurchase(subscription: Boolean = details[products.first()]?.productType == BillingClient.ProductType.SUBS): StorePurchase {
     val product = products.first()
-    return StorePurchase(product, purchaseToken) {
-      if (!subscription) {
-        connected()
-        client.consumePurchase(ConsumeParams.newBuilder().setPurchaseToken(purchaseToken).build())
-      }
-    }
+    val acknowledged = isAcknowledged
+    return StorePurchase(
+      product,
+      purchaseToken,
+      finish = {
+        if (!subscription) {
+          connected()
+          client.consumePurchase(ConsumeParams.newBuilder().setPurchaseToken(purchaseToken).build())
+        }
+      },
+      keep = {
+        // Acknowledged, never consumed: Play keeps it owned and doesn't refund it after three days. Play's refusal is an error,
+        // so the caller can try again on the next Restore.
+        if (!acknowledged) {
+          connected()
+          val r = client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(purchaseToken).build())
+          if (r.responseCode != BillingClient.BillingResponseCode.OK) throw IllegalStateException(unreachableOr(r))
+        }
+      },
+    )
   }
 
   private fun ProductDetails.asStoreProduct(): StoreProduct {

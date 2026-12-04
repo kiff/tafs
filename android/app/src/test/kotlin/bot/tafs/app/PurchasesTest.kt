@@ -23,12 +23,13 @@ import org.junit.Test
 /** Google Play stands in as a fake: what it sells, what it reports, and which purchases were finished. */
 class FakePlayStore : PlayStore {
   val finished = mutableListOf<String>()
+  val kept = mutableListOf<String>()
   var bought: (String) -> PlayStore.Bought = { id -> PlayStore.Bought(made(id)) }
   var held = mutableListOf<StorePurchase>()
   val asked = mutableListOf<Pair<String, String>>()
   override val updates = MutableSharedFlow<StorePurchase>()
 
-  fun made(id: String, token: String = "tok_$id") = StorePurchase(id, token) { finished += token }
+  fun made(id: String, token: String = "tok_$id") = StorePurchase(id, token, finish = { finished += token }, keep = { kept += token })
 
   /** What Play lists, read by read: each read counts in [reads]. */
   var listed: (List<String>) -> List<StoreProduct> = { ids -> ids.map { StoreProduct(it, it, "€4.99", period = if (it.startsWith("solo")) "month" else null) } }
@@ -143,8 +144,12 @@ class PurchasesTest {
     recording(fail = KiffError.Server(403, "not_this_account"))
     assertEquals(PurchaseOutcome.NotAdded(Purchases.ANOTHER_ACCOUNT), purchases.buy("pack_vonk", "acct_1"))
     assertTrue("never consumed on another account's phone", play.finished.isEmpty())
-    // The same on Restore: it's sent, said, and kept.
-    assertEquals(PurchaseOutcome.NotAdded(Purchases.ANOTHER_ACCOUNT), purchases.deliver(StorePurchase("pack_vonk", "tok_pack_vonk") { play.finished += "tok_pack_vonk" }, null))
+    // Acknowledged instead, so Play doesn't refund it after three days unacknowledged.
+    assertEquals(listOf("tok_pack_vonk"), play.kept)
+    // The same on Restore: sent, said, kept; an acknowledgement Play refuses doesn't change what's said, and the next Restore
+    // tries again.
+    val refused = StorePurchase("pack_vonk", "tok_2", finish = { play.finished += "tok_2" }, keep = { throw IllegalStateException("Play is unreachable") })
+    assertEquals(PurchaseOutcome.NotAdded(Purchases.ANOTHER_ACCOUNT), purchases.deliver(refused, null))
     assertTrue(play.finished.isEmpty())
   }
 

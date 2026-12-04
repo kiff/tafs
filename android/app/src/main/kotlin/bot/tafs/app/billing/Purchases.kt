@@ -29,6 +29,11 @@ class StorePurchase(
   val token: String,
   /** Done once KIFF has it: a pack is consumed, so it can be bought again; Solo needs nothing more. */
   val finish: suspend () -> Unit,
+  /**
+   * Kept for the account it was bought for, not consumed: Play's acknowledgement only, so Play doesn't refund it after three days
+   * unacknowledged, and it stays owned, where that account's Restore and KIFF can still find it.
+   */
+  val keep: suspend () -> Unit = {},
 )
 
 /** How a purchase ended. */
@@ -218,8 +223,18 @@ class Purchases(private val store: PlayStore) {
         e.status == 403 && code == "test_purchase" -> { p.finish(); PurchaseOutcome.NotAdded(TEST_PURCHASE) }
         // Another tafs account's purchase on this Google account: that account gets it from Play's own notice, and KIFF
         // reconciles it if the notice never comes. It's never finished here, so a pack isn't consumed on a phone signed in to
-        // another account: it stays with Play, unfinished, where Restore and KIFF can still find it.
-        e.status == 403 && code == "not_this_account" -> PurchaseOutcome.NotAdded(ANOTHER_ACCOUNT)
+        // another account: it stays with Play, owned, where Restore and KIFF can still find it.
+        // Acknowledged (kept), so Play doesn't refund it after three days; a failed acknowledgement is tried again on the next
+        // Restore or launch, which find it still unfinished.
+        e.status == 403 && code == "not_this_account" -> {
+          try {
+            p.keep()
+          } catch (c: CancellationException) {
+            throw c
+          } catch (_: Exception) {
+          }
+          PurchaseOutcome.NotAdded(ANOTHER_ACCOUNT)
+        }
         // Paid for, but KIFF can't add it, and a retry won't change that: kept for support.
         (e.status == 409 && code == "billed_elsewhere") || (e.status == 422 && code == "unknown_product") -> PurchaseOutcome.NeedsSupport(CONTACT_SUPPORT)
         else -> PurchaseOutcome.NotRecorded(e.message ?: Words.Error.kiffAnswered(status = e.status.toString()))
