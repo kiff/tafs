@@ -64,9 +64,27 @@ class AlertNotifier(private val context: Context) {
       // merchant or a person, so they wait for the unlock. Every channel, as iOS's hidden previews.
       .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
       .setPublicVersion(lockedVersion(alert.locked()))
+      .apply { alert.goBack?.let { addAction(0, it.label, goBackIntent(alert.tag, it)) } }
       .build()
     // A later alert for the same call replaces this one.
     manager.notify(alert.tag, 0, notification)
+  }
+
+  /**
+   * The Go back button's intent (install line B): the taf's versions, where the way back is confirmed with the fingerprint and
+   * sent signed; the notification itself sends nothing. Its own request code, so it never replaces the alert's own tap.
+   */
+  private fun goBackIntent(tag: String, goBack: Alert.GoBack): PendingIntent {
+    val open = Intent(context, MainActivity::class.java).apply {
+      flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+      putExtra(EXTRA_OPEN, AlertPayload.goBack(goBack.tafCloudId))
+      putExtra(EXTRA_GO_BACK_FROM, goBack.from)
+      putExtra(EXTRA_GO_BACK_TOKEN, goBack.token)
+      putExtra(EXTRA_GO_BACK_UNTIL, goBack.until.toEpochMilli())
+      putExtra(EXTRA_GO_BACK_LABEL, goBack.label)
+      putExtra(EXTRA_GO_BACK_WORDS, goBack.words)
+    }
+    return PendingIntent.getActivity(context, "$tag:go-back".hashCode(), open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
   }
 
   /** What a locked phone or watch shows instead of [show]'s notification: [Alert.Show.locked]'s words, and nothing to open. */
@@ -106,6 +124,21 @@ class AlertNotifier(private val context: Context) {
 
     /** Where a tapped alert goes: the intent's extra. */
     const val EXTRA_OPEN = "bot.tafs.app.open"
+
+    /** A Go back button's way back (install line B), read with [EXTRA_OPEN] when it was tapped: [goBackOf]. */
+    const val EXTRA_GO_BACK_FROM = "bot.tafs.app.go_back.from"
+    const val EXTRA_GO_BACK_TOKEN = "bot.tafs.app.go_back.token"
+    const val EXTRA_GO_BACK_UNTIL = "bot.tafs.app.go_back.until"
+    const val EXTRA_GO_BACK_LABEL = "bot.tafs.app.go_back.label"
+    const val EXTRA_GO_BACK_WORDS = "bot.tafs.app.go_back.words"
+
+    /** The way back a tapped Go back button carries, or null for any other tap: whole, as [goBackIntent] put it. */
+    fun goBackOf(open: String?, from: Int, token: String?, until: Long, label: String?, words: String?): Alert.GoBack? {
+      if (!AlertPayload.opensVersions(open)) return null
+      val taf = AlertPayload.tafOf(open) ?: return null
+      if (from < 0 || token.isNullOrBlank() || until <= 0 || label.isNullOrBlank()) return null
+      return Alert.GoBack(taf, from, token, java.time.Instant.ofEpochMilli(until), label, words.orEmpty())
+    }
   }
 }
 

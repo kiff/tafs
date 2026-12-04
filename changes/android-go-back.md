@@ -1,0 +1,1 @@
+- Android: the alert for a version Coach installed itself has a **Go back** button. It opens the taf's Versions, and going back there asks for your fingerprint, for 24 hours after the install. Only with tafs cloud's install line B on.

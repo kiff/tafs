@@ -137,6 +137,9 @@ class MainActivity : FragmentActivity() {
   /** Where a tapped alert asked to go, until the model has it. */
   private var openFromAlert by mutableStateOf<String?>(null)
 
+  /** A tapped Go back button's way back (install line B), handed to the model with [openFromAlert]. */
+  private var goBackFromAlert by mutableStateOf<bot.tafs.app.push.Alert.GoBack?>(null)
+
   /** Play's flexible in-app update; null where Play isn't there to ask. */
   private val updates: bot.tafs.app.push.PlayUpdates? by lazy { runCatching { bot.tafs.app.push.PlayUpdates(this) }.getOrNull() }
 
@@ -178,6 +181,7 @@ class MainActivity : FragmentActivity() {
       answer.await()
     }
     openFromAlert = intent?.getStringExtra(AlertNotifier.EXTRA_OPEN) ?: bot.tafs.app.push.AlertPayload.openedFromWatch(intent?.dataString)
+    takeGoBack(intent)
     deliverSignIn(intent)
     // While Coach drives, the person's input on this window is caught before any view has it (docs/drive.md), and Coach's back
     // is the activity's own: never past the first screen, which would leave the app.
@@ -256,6 +260,8 @@ class MainActivity : FragmentActivity() {
         // pause this activity, and a translucent one never stops it. Its own dialogs and sheets don't pause it.
         androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_PAUSE) { model.stopDrive("left_app") }
         LaunchedEffect(openFromAlert, model) {
+          goBackFromAlert?.let(model::offerGoBack)
+          goBackFromAlert = null
           model.requestOpen(openFromAlert)
           openFromAlert = null
         }
@@ -306,7 +312,21 @@ class MainActivity : FragmentActivity() {
   override fun onNewIntent(intent: Intent) {
     super.onNewIntent(intent)
     openFromAlert = intent.getStringExtra(AlertNotifier.EXTRA_OPEN) ?: bot.tafs.app.push.AlertPayload.openedFromWatch(intent.dataString)
+    takeGoBack(intent)
     deliverSignIn(intent)
+  }
+
+  /** A Go back button was tapped (install line B): its way back is kept for the taf's versions, where it's confirmed and signed. */
+  private fun takeGoBack(intent: Intent?) {
+    if (intent == null) return
+    AlertNotifier.goBackOf(
+      intent.getStringExtra(AlertNotifier.EXTRA_OPEN),
+      intent.getIntExtra(AlertNotifier.EXTRA_GO_BACK_FROM, -1),
+      intent.getStringExtra(AlertNotifier.EXTRA_GO_BACK_TOKEN),
+      intent.getLongExtra(AlertNotifier.EXTRA_GO_BACK_UNTIL, 0L),
+      intent.getStringExtra(AlertNotifier.EXTRA_GO_BACK_LABEL),
+      intent.getStringExtra(AlertNotifier.EXTRA_GO_BACK_WORDS),
+    )?.let { goBackFromAlert = it }
   }
 
   /**
@@ -550,6 +570,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val state by model.state.collectAsState()
   // App 1.2's reads (KIFF's offering, "Get tafs ready"), a flow beside the state's.
   val planAndReady by model.planAndReady.collectAsState()
+  val goBacks by model.goBacks.collectAsState()
   val scope = rememberCoroutineScope()
   var tab by rememberSaveable { mutableStateOf(Tab.Tafs) }
   // The taf open on the Tafs tab: the screens inside a tab keep its bar, as a navigation stack does.
@@ -601,6 +622,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       installTrial = model::installTrial,
       goBack = model::goBackFromTrial,
       moveCheck = model::moveCheck,
+      goBackFromCoach = model::goBackFromCoach,
     )
   }
   // The taf whose open trial is on screen: its chat, in place of the taf's page.
@@ -840,6 +862,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         if (taf == null && state.tafs.isEmpty()) return@LaunchedEffect
         tab = Tab.Tafs; showingSettings = false; coachOpen = false; openTaf = taf?.id
         if (AlertPayload.opensActivity(open)) openOnActivity = taf?.id
+        // A Go back button (install line B): the taf's versions, where its way back is confirmed and signed.
+        if (AlertPayload.opensVersions(open)) versionsTaf = taf?.id
       }
     }
     model.openRequestTaken()
@@ -1303,7 +1327,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       if (haltOpen) HaltSheet(haltTaf, state, account, onClose = { haltOpen = false })
     }
     versionsTaf?.let { taf ->
-      VersionsSheet(taf, state, versionActions, onOpenTrial = { versionsTaf = null; trialTaf = taf; tab = Tab.Tafs; openTaf = taf }, onClose = { versionsTaf = null })
+      VersionsSheet(taf, state, versionActions, onOpenTrial = { versionsTaf = null; trialTaf = taf; tab = Tab.Tafs; openTaf = taf }, onClose = { versionsTaf = null }, goBacks = goBacks)
     }
     if (galleryOpen) state.gallery?.let { gallery ->
       bot.tafs.app.views.GallerySheet(

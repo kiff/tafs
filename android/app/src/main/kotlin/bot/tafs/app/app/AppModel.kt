@@ -991,6 +991,10 @@ data class AppState(
 
   fun taf(id: String): Taf? = tafs.firstOrNull { it.id == id } ?: otherAgents.firstOrNull { it.id == id } ?: trialTaf(id) ?: coachTaf(id)
 
+  /** Of [goBacks] (AppModel.goBacks), the way back kept for a taf from a version Coach installed itself, while it hasn't ended at [now]. */
+  fun goBack(tafId: String, goBacks: Map<String, bot.tafs.app.push.Alert.GoBack>, now: java.time.Instant): bot.tafs.app.push.Alert.GoBack? =
+    taf(tafId)?.cloudId?.let { goBacks[it] }?.takeIf { it.until.isAfter(now) }
+
   /**
    * Whether this person may use Coach: KIFF's answer for the account's Setup agent, else by default an account admin
    * (the one who manages members).
@@ -1235,6 +1239,17 @@ class AppModel(
 ) : ViewModel() {
   private val _state = MutableStateFlow(AppState())
   val state: StateFlow<AppState> = _state
+
+  /**
+   * The way back from a version Coach installed itself (install line B), by the taf's id in tafs cloud: kept when its alert's Go
+   * back was tapped, until it's used, refused or ends, and dropped with the session. Kept beside [state], not in it: AppState's
+   * constructor is at the JVM's limit on arguments.
+   */
+  private val _goBacks = MutableStateFlow<Map<String, bot.tafs.app.push.Alert.GoBack>>(emptyMap())
+  val goBacks: StateFlow<Map<String, bot.tafs.app.push.Alert.GoBack>> = _goBacks
+
+  /** The way back kept for [tafId], while it hasn't ended at [now]. */
+  fun goBack(tafId: String, now: java.time.Instant): bot.tafs.app.push.Alert.GoBack? = _state.value.goBack(tafId, _goBacks.value, now)
 
   /**
    * App 1.2's reads: KIFF's offering and tafs cloud's "Get tafs ready". A flow of their own, beside [state]: AppState is at the
@@ -2182,6 +2197,7 @@ class AppModel(
     store?.clear()
     AccountTime.use(null)
     _state.value = AppState(mode = Mode.signedOut, ready = true)
+    _goBacks.value = emptyMap()
     _planAndReady.value = PlanAndReady()
     // Nothing the person attached and opened stays on the phone after them, nor their export of their chats, nor a copy of a
     // delivered file they shared from Files (beside it, `kept-files`: Files' "no copy kept" holds for the phone too).
@@ -8701,6 +8717,61 @@ class AppModel(
    * with no Card draft is (a second one: the approval key signs one message per fingerprint); the answer is sent after. What's in the
    * way of the switch is stopped first.
    */
+  /** A Go back button was tapped (install line B): its way back is kept for the taf's versions, where it's confirmed and signed. */
+  fun offerGoBack(goBack: bot.tafs.app.push.Alert.GoBack) {
+    _goBacks.update { it + (goBack.tafCloudId to goBack) }
+  }
+
+  /**
+   * Goes back from the version Coach installed itself (install line B, `POST …/versions/{from}/go-back`): the person's own signed
+   * act, the fingerprint over the request as `…/live` is, never sent unsigned or from a view-only session. Backed out, nothing is
+   * sent and the way back stays. Refused (409 `go_back_*`), nothing switched: the way back is dropped, and tafs cloud's words,
+   * or the app's own until it sends some, say version [from] is still in Versions. Any other refusal (the check's `no_tool`,
+   * a 503 `cards_unread`) spends nothing, so the way back stays under its words. 409 with no code is tafs cloud saying that
+   * version is live already: done. True when version [from] is live.
+   */
+  suspend fun goBackFromCoach(tafId: String): Boolean {
+    val s = _state.value
+    val tenant = kiffTenant
+    val taf = s.taf(tafId)
+    val cloudId = taf?.cloudId
+    if (s.mode != Mode.kiff || tenant == null || taf == null || cloudId == null) return false
+    val back = goBack(tafId, clock()) ?: return false
+    if (s.approvalViewOnly) {
+      versionError(tafId, Words.Approval.viewOnly)
+      return false
+    }
+    val generation = accountGeneration
+    versionError(tafId, null)
+    try {
+      cloud.goBackSigned(cloudId, back.from, back.token, tenant) { built ->
+        signer.signCritical(Words.Version.Prompt.use(n = back.from.toString(), taf = taf.name)) { built() }
+      }
+    } catch (e: SignerException) {
+      return false
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: CloudError) {
+      if (generation != accountGeneration) return false
+      // A Go back refused (`go_back_*`) is spent; any other refusal comes before the token is taken (the check's, `no_tool`),
+      // so the way back stays. 409 with no code at all is tafs cloud saying the version is live already.
+      if (e.status == 409 && (e.code == null || e.code.startsWith("go_back_"))) _goBacks.update { it - cloudId }
+      if (e.status == 409 && e.code == null) {
+        loadVersions(tafId)
+        return generation == accountGeneration
+      }
+      versionError(tafId, e.words ?: Words.Version.notLive(n = back.from.toString(), why = ErrorWords.of(e)))
+      return false
+    } catch (e: Exception) {
+      if (generation == accountGeneration) versionError(tafId, Words.Version.notLive(n = back.from.toString(), why = ErrorWords.of(e)))
+      return false
+    }
+    if (generation != accountGeneration) return false
+    _goBacks.update { it - cloudId }
+    loadVersions(tafId)
+    return generation == accountGeneration
+  }
+
   suspend fun useVersion(version: Version, tafId: String, shownDraft: String? = null, approving: HeldCall? = null): Boolean {
     val s = _state.value
     val tenant = kiffTenant
