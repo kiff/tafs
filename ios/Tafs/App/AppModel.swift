@@ -11689,12 +11689,13 @@ enum Screenshots {
     /// meanwhile: for a UI test that a pick stays open when the list settles (the 901 test).
     static var listSettlesOnReturn: Bool { enabled && UserDefaults.standard.bool(forKey: "listSettlesOnReturn") }
 
-    /// The store as KIFF lists it and the App Store prices it (Tafs.storekit's), for the
-    /// purchase screens' screenshots. The App Store writes a price the way the phone's
-    /// language does ("4,99 €"), so the sample does too.
-    static let packs: [(id: String, name: String, price: String)] = [
-        ("pico", "Pico", euros(4.99)), ("vonk", "Vonk", euros(9.99)), ("rayo", "Rayo", euros(19.99)),
-        ("forte", "Forte", euros(49.99)), ("maxi", "Maxi", euros(99.99)),
+    /// The packs on sale, as KIFF lists them and the App Store prices them in France (each one's base price in App Store
+    /// Connect), for the purchase screens' screenshots, among them each pack's review screenshot. The App Store writes a
+    /// price the way the phone's language does ("21,49 €"), so the sample does too. `-pack 3000` shows one.
+    static let packs: [(id: String, name: String, product: String, price: String)] = [
+        ("1000", "1,000 credits", "bot.tafs.credits.1000", euros(21.49)),
+        ("3000", "3,000 credits", "bot.tafs.credits.3000", euros(50)),
+        ("12000", "12,000 credits", "bot.tafs.credits.12000", euros(200)),
     ]
     static func euros(_ amount: Decimal) -> String {
         amount.formatted(.currency(code: "EUR").locale(Words.locale))
@@ -11751,11 +11752,11 @@ enum Screenshots {
     static var store: KIFFClient.Usage.Store {
         let shown = packs.filter { pack == nil || $0.id == pack }
         return .init(appAccountToken: UUID(), soloProduct: soloProduct, packs: shown.map {
-            .init(id: $0.id, name: $0.name, line: Words.Usage.packNamed(name: $0.name), appleProduct: "bot.tafs.pack.\($0.id)")
+            .init(id: $0.id, name: $0.name, line: Words.Usage.packNamed(name: $0.name), appleProduct: $0.product)
         })
     }
     static var products: [StoreProduct] {
-        packs.map { StoreProduct(id: "bot.tafs.pack.\($0.id)", displayName: $0.name, displayPrice: $0.price) } +
+        packs.map { StoreProduct(id: $0.product, displayName: $0.name, displayPrice: $0.price) } +
             [StoreProduct(id: soloProduct, displayName: Words.Usage.solo, displayPrice: euros(10.99), subscription: .init(period: Words.Usage.month))]
     }
     static var tab: Tab {
