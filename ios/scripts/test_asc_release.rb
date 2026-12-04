@@ -14,7 +14,7 @@ class AscReleaseTest < Minitest::Test
   # A fake App Store Connect: answers by "method path", records every call, and lets a test change a version's state.
   # subs and iaps: {product id => its latest version's state}; the product's own state reads MISSING_METADATA throughout, as
   # Apple's does for a complete new product (the deprecated field). gaps: {product id => [what its reads leave out]}.
-  def fake(state:, release_type: "AFTER_APPROVAL", build: true, open_submission: false, open_items: [], keeps_type: true, subs: {}, hidden: 0, sub_after: "WAITING_FOR_REVIEW", iaps: {}, iap_more: false, gaps: {}, versions: {})
+  def fake(state:, release_type: "AFTER_APPROVAL", build: true, open_submission: false, open_items: [], keeps_type: true, subs: {}, hidden: 0, sub_after: "WAITING_FOR_REVIEW", iaps: {}, iap_more: false, gaps: {}, versions: {}, url_gaps: {})
     calls = []
     v = { "release" => release_type, "state" => state }
     vstate = subs.merge(iaps)
@@ -51,6 +51,12 @@ class AscReleaseTest < Minitest::Test
       case "#{method} #{path}"
       when "get #{APP}" then [200, { "data" => [{ "id" => "SECRET-APP" }] }]
       when "get #{VERSION}" then [200, { "data" => [{ "id" => "SECRET-V", "attributes" => { "appStoreState" => v["state"] } }] }]
+      when "get /v1/appStoreVersions/SECRET-V/appStoreVersionLocalizations?limit=50"
+        [200, { "data" => %w[en-US de-DE fr-FR].map { |l| { "id" => "SECRET-VL-#{l}", "attributes" => { "locale" => l, "supportUrl" => url_gaps.fetch(:support, []).include?(l) ? nil : "https://kiff.dev/tafs/support" } } } }]
+      when "get /v1/apps/SECRET-APP/appInfos"
+        [200, { "data" => [{ "id" => "SECRET-I0", "attributes" => { "state" => "READY_FOR_DISTRIBUTION" } }, { "id" => "SECRET-I", "attributes" => { "state" => "PREPARE_FOR_SUBMISSION" } }] }]
+      when "get /v1/appInfos/SECRET-I/appInfoLocalizations?limit=50"
+        [200, { "data" => %w[en-US de-DE fr-FR].map { |l| { "id" => "SECRET-IL-#{l}", "attributes" => { "locale" => l, "privacyPolicyUrl" => url_gaps.fetch(:privacy, []).include?(l) ? "" : "https://kiff.dev/tafs/privacy" } } } }]
       when "get /v1/appStoreVersions/SECRET-V/build"
         build ? [200, { "data" => { "id" => "SECRET-B", "attributes" => { "version" => "4792" } } }] : [200, { "data" => nil }]
       when "patch /v1/appStoreVersions/SECRET-V"
@@ -141,6 +147,13 @@ class AscReleaseTest < Minitest::Test
     api, calls = fake(state: "PENDING_DEVELOPER_RELEASE")
     assert_raises(AscRelease::Failure) { run_it(api, "release", confirm: "1.0.1") }
     assert_empty calls
+  end
+
+  def test_submit_names_each_language_missing_a_url_before_any_write
+    api, calls = fake(state: "PREPARE_FOR_SUBMISSION", url_gaps: { support: %w[fr-FR de-DE], privacy: %w[de-DE] })
+    err = assert_raises(AscRelease::Failure) { run_it(api, "submit") }
+    assert_equal "iPhone and iPad 1.1 would be refused for no support URL in de-DE, fr-FR; no privacy policy URL in de-DE (run listing to copy en-US's): nothing was submitted", err.message
+    assert_equal ["get"], calls.map(&:first).uniq
   end
 
   def test_submit_sets_manual_reads_it_back_then_submits
@@ -346,8 +359,59 @@ class AscReleaseTest < Minitest::Test
   end
 
   def test_a_refusal_names_the_step_and_codes_never_the_path
-    err = assert_raises(AscRelease::Failure) { AscRelease.check(409, { "errors" => [{ "code" => "STATE_ERROR", "detail" => "SECRET-V" }] }, "submitting") }
+    err = assert_raises(AscRelease::Failure) { AscRelease.check(409, { "errors" => [{ "code" => "STATE_ERROR" }] }, "submitting") }
     assert_equal "App Store Connect answered 409 at submitting (STATE_ERROR)", err.message
+  end
+
+  # Apple's detail, the field it points at, and the reasons it lists under meta.associatedErrors are said, so a refusal
+  # names what's missing, with every id, number, address, URL and key taken out, in the shape Apple answers a 409 in.
+  def test_a_refusal_says_apples_detail_with_ids_masked
+    data = { "errors" => [{ "id" => "0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0", "status" => "409", "code" => "STATE_ERROR.ENTITY_STATE_INVALID",
+                            "title" => "The request entity is not in a valid state.",
+                            "detail" => "appStoreVersions with id '6a1f0c2e-9b7d-4c1a-8e2f-3d4b5c6a7e8f' of app 6822760338 is not in valid state.",
+                            "source" => { "pointer" => "/data/relationships/appStoreVersion" },
+                            "links" => { "see" => "https://appstoreconnect.apple.com/apps/6822760338/appstore" },
+                            "meta" => { "associatedErrors" => { "/v1/appStoreVersions/6a1f0c2e-9b7d-4c1a-8e2f-3d4b5c6a7e8f" => [
+                              { "code" => "ENTITY_ERROR.ATTRIBUTE.REQUIRED", "detail" => "contentRightsDeclaration is required" },
+                              { "code" => "ENTITY_ERROR.RELATIONSHIP.INVALID", "detail" => "Contact dev@example.com, see https://example.com/x?id=1 (key 2X9R4T6Y8U)" },
+                            ] }, "secret" => "hidden-meta" } }] }
+    err = assert_raises(AscRelease::Failure) { AscRelease.check(409, data, "adding the version") }
+    m = err.message
+    assert_match(/\AApp Store Connect answered 409 at adding the version \(STATE_ERROR.ENTITY_STATE_INVALID\): /, m)
+    assert_includes m, "appStoreVersions with id '…' of app … is not in valid state. at /data/relationships/appStoreVersion"
+    assert_includes m, "ENTITY_ERROR.ATTRIBUTE.REQUIRED: contentRightsDeclaration is required"
+    assert_includes m, "ENTITY_ERROR.RELATIONSHIP.INVALID: Contact …, see … (key …)"
+    refute_match(/6a1f0c2e|6822760338|0f1e2d3c|2X9R4T6Y8U|dev@example|https?:|hidden-meta|valid state\.\z.*title|request entity/, m)
+  end
+
+  def test_a_pointer_is_kept_and_line_breaks_go
+    data = { "errors" => [{ "code" => "ENTITY_ERROR.ATTRIBUTE.INVALID", "detail" => "releaseType\ncan't be\tset\u0007 now", "source" => { "pointer" => "/data/attributes/releaseType" } }] }
+    err = assert_raises(AscRelease::Failure) { AscRelease.check(409, data, "setting manual release") }
+    assert_equal "App Store Connect answered 409 at setting manual release (ENTITY_ERROR.ATTRIBUTE.INVALID): releaseType can't be set now at /data/attributes/releaseType", err.message
+  end
+
+  def test_a_phone_number_is_masked_and_a_version_or_build_is_kept
+    assert_equal "Contact phone … is invalid", AscRelease.masked_detail("Contact phone +33 6 12 34 56 78 is invalid")
+    assert_equal "phone … for review", AscRelease.masked_detail("phone (415) 555-0132 for review")
+    assert_equal "version 1.1 (build 5178) is not valid", AscRelease.masked_detail("version 1.1 (build 5178) is not valid")
+  end
+
+  def test_format_characters_go_so_a_detail_cant_reorder_the_line
+    out = AscRelease.masked_detail("evil \u202Etxet\u202C and \u200Bzero")
+    refute_match(/[\u202E\u202C\u200B]/, out)
+    assert_equal "evil txet and zero", out
+  end
+
+  def test_a_long_detail_is_cut_at_300_characters_quickly_and_only_three_errors_are_read
+    long = ("word " * 300) + ("x" * 1000)
+    data = { "errors" => Array.new(5) { |n| { "code" => "X#{n}", "detail" => "#{n} #{long}" } } }
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    err = assert_raises(AscRelease::Failure) { AscRelease.check(400, data, "a step") }
+    assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :<, 0.5
+    parts = err.message.split(": ", 2)[1].split("; ")
+    assert_equal 3, parts.size
+    parts.each { |p| assert_operator p.length, :<=, 300 }
+    assert(parts.all? { |p| p.end_with?("…") })
   end
 
 end
@@ -460,15 +524,41 @@ class AscPrepareTest < Minitest::Test
   end
 end
 
+# The listing's URLs as the repository holds them: each language's privacy policy URL is the privacy page its own
+# description links, and its support URL is its own language's support page where kiff.dev serves one, else English's.
+class StoreListingUrlsTest < Minitest::Test
+  ROOT = File.expand_path("../store/listing", __dir__)
+  # kiff.dev's support pages that answer: every other language takes English's.
+  SUPPORT_PAGES = %w[de es fr it nl pl pt].freeze
+
+  def test_each_language_links_the_privacy_page_its_description_links_and_a_support_page_kiff_dev_serves
+    locales = Dir.children(ROOT).select { |l| File.directory?(File.join(ROOT, l)) }.sort
+    assert_operator locales.size, :>=, 30
+    locales.each do |l|
+      privacy = File.read(File.join(ROOT, l, "privacy_policy_url.txt")).strip
+      support = File.read(File.join(ROOT, l, "support_url.txt")).strip
+      linked = File.read(File.join(ROOT, l, "description.txt")).scan(%r{https://kiff\.dev/(?:[a-z]{2}/)?privacy}).uniq
+      assert_equal [privacy], linked, "#{l}: the privacy policy URL is the page the description links"
+      code = privacy[%r{\Ahttps://kiff\.dev/([a-z]{2})/privacy\z}, 1]
+      want = SUPPORT_PAGES.include?(code) ? "https://kiff.dev/#{code}/support" : "https://kiff.dev/support"
+      assert_equal want, support, "#{l}: the support URL"
+    end
+  end
+end
+
 class AscListingTest < Minitest::Test
   APP = "/v1/apps?filter[bundleId]=bot.tafs.app"
   VERSION = "/v1/apps/SECRET-APP/appStoreVersions?filter[platform]=IOS&filter[versionString]=1.1"
 
   # A fake App Store Connect that keeps each localization's fields: en-US exists on both sides; any other locale is new.
-  def fake(state: "PREPARE_FOR_SUBMISSION", info_state: "PREPARE_FOR_SUBMISSION", keeps: true, named: ["en-US"])
+  URLS = { support: "https://kiff.dev/tafs/support", privacy: "https://kiff.dev/tafs/privacy" }.freeze
+
+  def fake(state: "PREPARE_FOR_SUBMISSION", info_state: "PREPARE_FOR_SUBMISSION", keeps: true, named: ["en-US"], urls: URLS)
     calls = []
     info = named.to_h { |l| [l, { "name" => "tafs", "subtitle" => "old" }] }
     vers = { "en-US" => { "description" => "old" } }
+    info["en-US"]["privacyPolicyUrl"] = urls[:privacy] if info["en-US"] && urls[:privacy]
+    vers["en-US"]["supportUrl"] = urls[:support] if urls[:support]
     loc = ->(h, kind) { h.map { |l, a| { "id" => "SECRET-#{kind}-#{l}", "attributes" => a.merge("locale" => l) } } }
     api = lambda do |method, path, _label = nil, body = nil, _ok = []|
       calls << [method, path, body]
@@ -505,13 +595,61 @@ class AscListingTest < Minitest::Test
     api, calls, info, vers = fake
     text = listing(api, { "en-US" => { "subtitle" => "Your work, your rules" }, "fr-FR" => FR }, { "fr-FR" => "Nouveau : Plus et Max" })
     assert_equal "Your work, your rules", info["en-US"]["subtitle"]
-    assert_equal({ "name" => "tafs", "subtitle" => "Vos tâches, vos règles" }, info["fr-FR"])
+    assert_equal({ "name" => "tafs", "subtitle" => "Vos tâches, vos règles", "privacyPolicyUrl" => URLS[:privacy] }, info["fr-FR"])
     assert_equal "Des tafs qui travaillent pour vous.", vers["fr-FR"]["description"]
     assert_equal "Plus et Max arrivent.", vers["fr-FR"]["promotionalText"]
     assert_equal "Nouveau : Plus et Max", vers["fr-FR"]["whatsNew"]
     refute(calls.any? { |m, p, _| p.include?("reviewSubmission") }, "never submits")
     assert_includes text, "listing written for 2 locale(s), read back; nothing submitted"
     refute_match(/SECRET/, text)
+  end
+
+  # App Review needs a support URL on every version localization and a privacy policy URL on every app info localization:
+  # each language takes en-US's, those the run writes and those App Store Connect already holds alike.
+  def test_listing_gives_every_language_en_uss_support_and_privacy_urls_and_reads_them_back
+    api, _calls, info, vers = fake(named: %w[en-US de-DE])
+    info["de-DE"]["privacyPolicyUrl"] = "https://old.example/privacy"
+    vers["de-DE"] = { "description" => "alt" }
+    listing(api, { "fr-FR" => FR })
+    %w[en-US de-DE fr-FR].each do |l|
+      assert_equal URLS[:privacy], info[l]["privacyPolicyUrl"], "#{l}'s privacy policy URL"
+      assert_equal URLS[:support], vers[l]["supportUrl"], "#{l}'s support URL"
+    end
+    assert_equal "alt", vers["de-DE"]["description"], "a language not in the run keeps its text"
+  end
+
+  def test_version_listing_gives_the_support_url_and_leaves_the_app_info_alone
+    api, calls, info, vers = fake(named: %w[en-US fr-FR])
+    listing(api, { "fr-FR" => FR }, action: "version-listing")
+    assert_equal URLS[:support], vers["fr-FR"]["supportUrl"]
+    refute(calls.any? { |m, p, _| m != "get" && p.include?("appInfoLocalizations") }, "no app info write")
+    assert_nil info["fr-FR"]["privacyPolicyUrl"]
+  end
+
+  def test_with_no_https_url_in_en_us_nothing_is_written
+    [{ support: nil, privacy: URLS[:privacy] }, { support: URLS[:support], privacy: "" }, { support: "http://kiff.dev/s", privacy: URLS[:privacy] }].each do |u|
+      api, calls, = fake(urls: u)
+      err = assert_raises(AscRelease::Failure) { listing(api, { "fr-FR" => FR }) }
+      assert_match(/en-US has no (support|privacy policy) URL \(https\)/, err.message)
+      assert_equal ["get"], calls.map(&:first).uniq, u.inspect
+    end
+  end
+
+  def test_a_languages_own_url_file_wins_and_must_be_https
+    api, _calls, info, vers = fake(named: %w[en-US de-DE])
+    listing(api, { "fr-FR" => FR.merge("privacy_policy_url" => "https://kiff.dev/fr/tafs/privacy\n", "support_url" => "https://kiff.dev/fr/aide") })
+    assert_equal "https://kiff.dev/fr/tafs/privacy", info["fr-FR"]["privacyPolicyUrl"]
+    assert_equal "https://kiff.dev/fr/aide", vers["fr-FR"]["supportUrl"]
+    assert_equal URLS[:privacy], info["de-DE"]["privacyPolicyUrl"], "the others still take en-US's"
+    api, calls, = fake
+    err = assert_raises(AscRelease::Failure) { listing(api, { "fr-FR" => FR.merge("support_url" => "kiff.dev/aide") }) }
+    assert_match(%r{fr-FR/support_url isn't an https address}, err.message)
+    assert_equal ["get"], calls.map(&:first).uniq
+  end
+
+  def test_a_url_that_doesnt_read_back_fails_the_run
+    api, = fake(keeps: false)
+    assert_raises(AscRelease::Failure) { listing(api, { "fr-FR" => FR }) }
   end
 
   def test_a_field_over_its_limit_empty_or_unknown_stops_everything_before_any_write

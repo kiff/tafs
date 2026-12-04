@@ -254554,7 +254554,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conectado ✓"
+            "value": "Conectada ✓"
           }
         },
         "et": {
@@ -254566,7 +254566,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connecté ✓"
+            "value": "Connectée ✓"
           }
         },
         "he": {
@@ -254686,7 +254686,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ligado ✓"
+            "value": "Ligada ✓"
           }
         },
         "pt-BR": {

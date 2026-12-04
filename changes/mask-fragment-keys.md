@@ -1,0 +1,1 @@
+- **tafs in Chrome:** a link whose fragment is a key on its own (a file share's `#<key>`, `#!<id>!<key>`, a JSON web token) is masked before the taf reads it, as planque's hosted browser masks it; `#reviews` and other anchors stay ([chrome.md](../docs/chrome.md)).

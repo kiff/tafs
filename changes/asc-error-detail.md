@@ -1,0 +1,1 @@
+- **iPhone, iPad and Mac, App Store releases:** when App Store Connect refuses a step, the release run's log now says what it wants (its detail, the field, and the reasons it lists), with every id, number, address, URL, phone number and key masked ([ios-app.md](../docs/ios-app.md)).

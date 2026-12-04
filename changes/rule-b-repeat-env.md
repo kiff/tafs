@@ -1,0 +1,1 @@
+- The Upgrade's rule B also reads a suite run at `-repeat "$REPEAT"`, the job's repeat as kiff/agents' Eval now passes it through env rather than into a script: it counts only with REPEAT 3 in the step's env, and `-repeat "3"` still reads as before.

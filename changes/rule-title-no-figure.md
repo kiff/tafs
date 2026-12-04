@@ -1,0 +1,1 @@
+- **Coach's rules notice no longer fails on a rule's title.** Coach now names the tool or what's counted in each rule's title and keeps figures to the limits, so the notice and its confirm are shown the first time. It also keeps the line that marks AI-written mail on the taf, never on a card (draft-the-card@67).

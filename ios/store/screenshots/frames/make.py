@@ -163,8 +163,7 @@ WORDS = {
     },
 }
 # How each shot looks: background, text, giant colour, sticker kind and colour,
-# and the capture on each device (None: no capture yet, so no frame; Play's 05 waits for Android's sample
-# mode to show connected apps).
+# and the capture on each device (None: no capture yet, so no frame).
 LOOK = {
     1: dict(bg="var(--red)", fg="var(--white)", g="#fff", st=("pill", "var(--lemon)", "var(--ink)"),
             iphone="2-tafs.png", ipad="ref-overview.png", mac="overview.png", play="2-tafs.png"),
@@ -175,7 +174,7 @@ LOOK = {
     4: dict(bg="var(--blue)", fg="var(--white)", g="#fff", st=("pill", "var(--lemon)", "var(--ink)"),
             iphone="4-record.png", ipad="ref-record.png", mac="record.png", play="7-record.png"),
     5: dict(bg="var(--straw)", fg="var(--ink)", g="var(--ink)", st=("tag", "var(--lemon)", "var(--ink)"),
-            iphone="9c-connect-apps.png", ipad="ref-connect-apps.png", mac="connect-apps.png", play=None),
+            iphone="9c-connect-apps.png", ipad="ref-connect-apps.png", mac="connect-apps.png", play="8-connect-apps.png"),
 }
 
 def badge(ring, mid, fill, ink, size, style):
@@ -220,8 +219,14 @@ def tall(kind, n, look, head, giant, st):
         sts, sbw, spad = 80, 9, "40px 62px"
         bsize = 500
     src = f"PLAY/{look[kind]}" if kind == "play" else f"FULL/{look[kind]}"
+    two = kind in ("iphone", "play") and len(giant) > 7 and " " in giant
+    # how far the giant word tucks under the device; on Play a word on two lines ends above the
+    # sticker instead, or the sticker and the phone hide most of its second line
+    under = int(dw * (.07 if kind == "ipad" else .18))
+    if kind == "play" and two and "badge" not in look and st:
+        under = -int(sts * 1.4)
     body = f"""<div class="big" style="left:{pad}px;top:{int(pad * 1.6)}px;width:{W - 2 * pad}px;font-size:{hs}px">{head}</div>
-<div class="giant" data-w="{int(W * 1.01)}" data-max="{int(H * .25)}" data-under="{int(dw * (.07 if kind == 'ipad' else .18))}" style="left:-{int(pad * .3)}px">{giant_html(giant, kind in ("iphone", "play") and len(giant) > 7)}</div>
+<div class="giant" data-w="{int(W * 1.01)}" data-max="{int(H * .25)}" data-under="{under}" style="left:-{int(pad * .3)}px">{giant_html(giant, two)}</div>
 <div class="dev" style="--pr:{pr}px;--pp:{pp}px;width:{dw}px;left:{(W - dw) // 2}px;top:{dtop}px"><img src="{src}" alt=""></div>"""
     if "badge" in look:
         ring, mid = st
@@ -261,7 +266,9 @@ def page(kind, W, H, look, body, lang):
 
 # Shot 5's sticker once the Chrome fix is published.
 AFTER_CHROME = {"en": "it never sees your passwords", "fr": "ne voit jamais vos mots de passe",
-                "de": "sieht nie deine Passw\u00f6rter"}
+                "de": "sieht nie deine Passw\u00f6rter", "es": "nunca ve tus contrase\u00f1as",
+                "it": "non vede mai le tue password", "nl": "ziet nooit je wachtwoorden",
+                "pl": "nigdy nie widzi Twoich hase\u0142", "pt": "nunca v\u00ea as suas palavras-passe"}
 LOCALES = {"en": "en-US", "fr": "fr-FR", "de": "de-DE", "es": "es-ES", "it": "it-IT", "nl": "nl-NL", "pl": "pl-PL",
            "pt": "pt-PT"}
 APP_STORE = ("en", "fr", "de")

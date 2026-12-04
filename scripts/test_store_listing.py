@@ -8,7 +8,8 @@ import unittest
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ios", "store")
 LISTING = os.path.join(ROOT, "listing")
 WHATS_NEW = os.path.join(ROOT, "whats-new")
-LIMITS = {"name.txt": 30, "subtitle.txt": 30, "promotional_text.txt": 170, "description.txt": 4000}
+LIMITS = {"name.txt": 30, "subtitle.txt": 30, "promotional_text.txt": 170, "description.txt": 4000,
+          "support_url.txt": 255, "privacy_policy_url.txt": 255}
 KEYWORD_BYTES = 100
 FIELDS = set(LIMITS) | {"keywords.txt"}
 
