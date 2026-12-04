@@ -14,7 +14,7 @@ class AscReleaseTest < Minitest::Test
   # A fake App Store Connect: answers by "method path", records every call, and lets a test change a version's state.
   # subs and iaps: {product id => its latest version's state}; the product's own state reads MISSING_METADATA throughout, as
   # Apple's does for a complete new product (the deprecated field). gaps: {product id => [what its reads leave out]}.
-  def fake(state:, release_type: "AFTER_APPROVAL", build: true, open_submission: false, open_items: [], keeps_type: true, subs: {}, hidden: 0, sub_after: "WAITING_FOR_REVIEW", iaps: {}, iap_more: false, gaps: {}, versions: {})
+  def fake(state:, release_type: "AFTER_APPROVAL", build: true, open_submission: false, open_items: [], keeps_type: true, subs: {}, hidden: 0, sub_after: "WAITING_FOR_REVIEW", iaps: {}, iap_more: false, gaps: {}, versions: {}, url_gaps: {})
     calls = []
     v = { "release" => release_type, "state" => state }
     vstate = subs.merge(iaps)
@@ -51,6 +51,12 @@ class AscReleaseTest < Minitest::Test
       case "#{method} #{path}"
       when "get #{APP}" then [200, { "data" => [{ "id" => "SECRET-APP" }] }]
       when "get #{VERSION}" then [200, { "data" => [{ "id" => "SECRET-V", "attributes" => { "appStoreState" => v["state"] } }] }]
+      when "get /v1/appStoreVersions/SECRET-V/appStoreVersionLocalizations?limit=50"
+        [200, { "data" => %w[en-US de-DE fr-FR].map { |l| { "id" => "SECRET-VL-#{l}", "attributes" => { "locale" => l, "supportUrl" => url_gaps.fetch(:support, []).include?(l) ? nil : "https://kiff.dev/tafs/support" } } } }]
+      when "get /v1/apps/SECRET-APP/appInfos"
+        [200, { "data" => [{ "id" => "SECRET-I0", "attributes" => { "state" => "READY_FOR_DISTRIBUTION" } }, { "id" => "SECRET-I", "attributes" => { "state" => "PREPARE_FOR_SUBMISSION" } }] }]
+      when "get /v1/appInfos/SECRET-I/appInfoLocalizations?limit=50"
+        [200, { "data" => %w[en-US de-DE fr-FR].map { |l| { "id" => "SECRET-IL-#{l}", "attributes" => { "locale" => l, "privacyPolicyUrl" => url_gaps.fetch(:privacy, []).include?(l) ? "" : "https://kiff.dev/tafs/privacy" } } } }]
       when "get /v1/appStoreVersions/SECRET-V/build"
         build ? [200, { "data" => { "id" => "SECRET-B", "attributes" => { "version" => "4792" } } }] : [200, { "data" => nil }]
       when "patch /v1/appStoreVersions/SECRET-V"
@@ -141,6 +147,13 @@ class AscReleaseTest < Minitest::Test
     api, calls = fake(state: "PENDING_DEVELOPER_RELEASE")
     assert_raises(AscRelease::Failure) { run_it(api, "release", confirm: "1.0.1") }
     assert_empty calls
+  end
+
+  def test_submit_names_each_language_missing_a_url_before_any_write
+    api, calls = fake(state: "PREPARE_FOR_SUBMISSION", url_gaps: { support: %w[fr-FR de-DE], privacy: %w[de-DE] })
+    err = assert_raises(AscRelease::Failure) { run_it(api, "submit") }
+    assert_equal "iPhone and iPad 1.1 would be refused for no support URL in de-DE, fr-FR; no privacy policy URL in de-DE (run listing to copy en-US's): nothing was submitted", err.message
+    assert_equal ["get"], calls.map(&:first).uniq
   end
 
   def test_submit_sets_manual_reads_it_back_then_submits
@@ -516,10 +529,14 @@ class AscListingTest < Minitest::Test
   VERSION = "/v1/apps/SECRET-APP/appStoreVersions?filter[platform]=IOS&filter[versionString]=1.1"
 
   # A fake App Store Connect that keeps each localization's fields: en-US exists on both sides; any other locale is new.
-  def fake(state: "PREPARE_FOR_SUBMISSION", info_state: "PREPARE_FOR_SUBMISSION", keeps: true, named: ["en-US"])
+  URLS = { support: "https://kiff.dev/tafs/support", privacy: "https://kiff.dev/tafs/privacy" }.freeze
+
+  def fake(state: "PREPARE_FOR_SUBMISSION", info_state: "PREPARE_FOR_SUBMISSION", keeps: true, named: ["en-US"], urls: URLS)
     calls = []
     info = named.to_h { |l| [l, { "name" => "tafs", "subtitle" => "old" }] }
     vers = { "en-US" => { "description" => "old" } }
+    info["en-US"]["privacyPolicyUrl"] = urls[:privacy] if info["en-US"] && urls[:privacy]
+    vers["en-US"]["supportUrl"] = urls[:support] if urls[:support]
     loc = ->(h, kind) { h.map { |l, a| { "id" => "SECRET-#{kind}-#{l}", "attributes" => a.merge("locale" => l) } } }
     api = lambda do |method, path, _label = nil, body = nil, _ok = []|
       calls << [method, path, body]
@@ -556,13 +573,61 @@ class AscListingTest < Minitest::Test
     api, calls, info, vers = fake
     text = listing(api, { "en-US" => { "subtitle" => "Your work, your rules" }, "fr-FR" => FR }, { "fr-FR" => "Nouveau : Plus et Max" })
     assert_equal "Your work, your rules", info["en-US"]["subtitle"]
-    assert_equal({ "name" => "tafs", "subtitle" => "Vos tâches, vos règles" }, info["fr-FR"])
+    assert_equal({ "name" => "tafs", "subtitle" => "Vos tâches, vos règles", "privacyPolicyUrl" => URLS[:privacy] }, info["fr-FR"])
     assert_equal "Des tafs qui travaillent pour vous.", vers["fr-FR"]["description"]
     assert_equal "Plus et Max arrivent.", vers["fr-FR"]["promotionalText"]
     assert_equal "Nouveau : Plus et Max", vers["fr-FR"]["whatsNew"]
     refute(calls.any? { |m, p, _| p.include?("reviewSubmission") }, "never submits")
     assert_includes text, "listing written for 2 locale(s), read back; nothing submitted"
     refute_match(/SECRET/, text)
+  end
+
+  # App Review needs a support URL on every version localization and a privacy policy URL on every app info localization:
+  # each language takes en-US's, those the run writes and those App Store Connect already holds alike.
+  def test_listing_gives_every_language_en_uss_support_and_privacy_urls_and_reads_them_back
+    api, _calls, info, vers = fake(named: %w[en-US de-DE])
+    info["de-DE"]["privacyPolicyUrl"] = "https://old.example/privacy"
+    vers["de-DE"] = { "description" => "alt" }
+    listing(api, { "fr-FR" => FR })
+    %w[en-US de-DE fr-FR].each do |l|
+      assert_equal URLS[:privacy], info[l]["privacyPolicyUrl"], "#{l}'s privacy policy URL"
+      assert_equal URLS[:support], vers[l]["supportUrl"], "#{l}'s support URL"
+    end
+    assert_equal "alt", vers["de-DE"]["description"], "a language not in the run keeps its text"
+  end
+
+  def test_version_listing_gives_the_support_url_and_leaves_the_app_info_alone
+    api, calls, info, vers = fake(named: %w[en-US fr-FR])
+    listing(api, { "fr-FR" => FR }, action: "version-listing")
+    assert_equal URLS[:support], vers["fr-FR"]["supportUrl"]
+    refute(calls.any? { |m, p, _| m != "get" && p.include?("appInfoLocalizations") }, "no app info write")
+    assert_nil info["fr-FR"]["privacyPolicyUrl"]
+  end
+
+  def test_with_no_https_url_in_en_us_nothing_is_written
+    [{ support: nil, privacy: URLS[:privacy] }, { support: URLS[:support], privacy: "" }, { support: "http://kiff.dev/s", privacy: URLS[:privacy] }].each do |u|
+      api, calls, = fake(urls: u)
+      err = assert_raises(AscRelease::Failure) { listing(api, { "fr-FR" => FR }) }
+      assert_match(/en-US has no (support|privacy policy) URL \(https\)/, err.message)
+      assert_equal ["get"], calls.map(&:first).uniq, u.inspect
+    end
+  end
+
+  def test_a_languages_own_url_file_wins_and_must_be_https
+    api, _calls, info, vers = fake(named: %w[en-US de-DE])
+    listing(api, { "fr-FR" => FR.merge("privacy_policy_url" => "https://kiff.dev/fr/tafs/privacy\n", "support_url" => "https://kiff.dev/fr/aide") })
+    assert_equal "https://kiff.dev/fr/tafs/privacy", info["fr-FR"]["privacyPolicyUrl"]
+    assert_equal "https://kiff.dev/fr/aide", vers["fr-FR"]["supportUrl"]
+    assert_equal URLS[:privacy], info["de-DE"]["privacyPolicyUrl"], "the others still take en-US's"
+    api, calls, = fake
+    err = assert_raises(AscRelease::Failure) { listing(api, { "fr-FR" => FR.merge("support_url" => "kiff.dev/aide") }) }
+    assert_match(%r{fr-FR/support_url isn't an https address}, err.message)
+    assert_equal ["get"], calls.map(&:first).uniq
+  end
+
+  def test_a_url_that_doesnt_read_back_fails_the_run
+    api, = fake(keeps: false)
+    assert_raises(AscRelease::Failure) { listing(api, { "fr-FR" => FR }) }
   end
 
   def test_a_field_over_its_limit_empty_or_unknown_stops_everything_before_any_write

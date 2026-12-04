@@ -1797,6 +1797,12 @@ canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
   read back, and nothing is submitted. The app info is one for the whole app (iPhone, iPad and the Mac App Store build), so
   while another version is in review it isn't open to edit: `listing` then stops before writing anything and names the app
   infos' states.
+- **The support and privacy policy URLs:** App Review refuses a version whose any language lacks a support URL (on the
+  version's localization) or a privacy policy URL (on the app info's). `listing` gives every language, those it writes and
+  those App Store Connect already has, its own `support_url.txt` / `privacy_policy_url.txt` from
+  `ios/store/listing/<locale>/` when there's one, else en-US's, read from App Store Connect, and reads them all back.
+  `version-listing` gives the support URL only, since the app info is locked. Each must be `https`, and with no `https`
+  value in en-US nothing is written. `submit` reads both before any write and names every language still missing one.
 - **`version-listing`:** the same, for that case: only the version's fields (description, keywords, promotional text, What's
   New). Name and subtitle are left as they are, and so is any locale the app isn't named in yet, since App Store Connect
   takes a version's text only in a locale the app has a name in. The log says each one held. Run `listing` once the app
