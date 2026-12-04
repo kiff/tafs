@@ -21,7 +21,7 @@ export const bg: Words = {
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Инсталирането на тази версия спря това, което чакаше вашия отговор: задържаното извикване беше оттеглено, а съобщението не беше изпълнено. Можете да го изпратите отново.",
   push_installed_unattended: (taf: string, n: number) => `${taf} вече е на версия ${n}`,
-  push_installed_unattended_body: "Coach я инсталира: промениха се само инструкциите, а Card са същите. Можете да се върнете в рамките на 24 часа, освен ако междувременно не се промени отново.",
+  push_installed_unattended_body: "Coach я инсталира: промениха се само инструкциите, а Card са същите. Можете да се върнете в рамките на 24 часа, освен ако междувременно не се промени тя или нейните Card.",
   go_back_label: "Върни назад",
   your_step_title: "Вашата стъпка",
   your_step_done: "Готово",

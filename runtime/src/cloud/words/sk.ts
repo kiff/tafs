@@ -21,7 +21,7 @@ export const sk: Words = {
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Inštalácia tejto verzie zastavila to, čo čakalo na vašu odpoveď: zadržané volanie bolo stiahnuté a správa sa nevykonala. Môžete ju poslať znova.",
   push_installed_unattended: (taf: string, n: number) => `${taf} je teraz vo verzii ${n}`,
-  push_installed_unattended_body: "Nainštaloval ju Coach: zmenili sa len pokyny, Card zostávajú rovnaké. Do 24 hodín sa môžete vrátiť, ak sa medzitým znova nezmení.",
+  push_installed_unattended_body: "Nainštaloval ju Coach: zmenili sa len pokyny, Card zostávajú rovnaké. Do 24 hodín sa môžete vrátiť, ak sa medzitým nezmení ona alebo jej Card.",
   go_back_label: "Vrátiť späť",
   your_step_title: "Váš krok",
   your_step_done: "Hotovo",

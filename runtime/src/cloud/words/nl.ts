@@ -18,7 +18,7 @@ export const nl: Words = {
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Door deze versie te installeren is gestopt wat op je antwoord wachtte: de vastgehouden oproep is ingetrokken en het bericht is niet uitgevoerd. Je kunt het opnieuw sturen.",
   push_installed_unattended: (taf: string, n: number) => `${taf} staat nu op versie ${n}`,
-  push_installed_unattended_body: "Coach heeft die geïnstalleerd: alleen de instructies zijn veranderd, de Cards zijn dezelfde. Je kunt 24 uur lang teruggaan, tenzij er eerder weer iets verandert.",
+  push_installed_unattended_body: "Coach heeft die geïnstalleerd: alleen de instructies zijn veranderd, de Cards zijn dezelfde. Je kunt 24 uur lang teruggaan, tenzij de versie of de Cards eerder veranderen.",
   go_back_label: "Teruggaan",
   your_step_title: "Jouw stap",
   your_step_done: "Klaar",

@@ -21,7 +21,7 @@ export const ja: Words = {
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "このバージョンをインストールしたため、あなたの回答を待っていたものが停止しました。保留中の呼び出しは取り下げられ、メッセージは実行されませんでした。もう一度送信できます。",
   push_installed_unattended: (taf: string, n: number) => `${taf}はバージョン${n}になりました`,
-  push_installed_unattended_body: "Coachがインストールしました。変わったのは指示だけで、Cardは同じです。24時間以内なら元に戻せます。ただし、その前に再び変わった場合は戻せません。",
+  push_installed_unattended_body: "Coachがインストールしました。変わったのは指示だけで、Cardは同じです。24時間以内なら元に戻せます。ただし、その前にこのバージョンかそのCardが変わった場合は戻せません。",
   go_back_label: "元に戻す",
   your_step_title: "あなたの手順",
   your_step_done: "完了",

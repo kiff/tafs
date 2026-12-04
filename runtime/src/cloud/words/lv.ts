@@ -21,7 +21,7 @@ export const lv: Words = {
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Šīs versijas instalēšana apturēja to, kas gaidīja tavu atbildi: aizturētais zvans tika atsaukts, un ziņa netika izpildīta. Vari to nosūtīt vēlreiz.",
   push_installed_unattended: (taf: string, n: number) => `${taf} tagad ir ${n}. versijā`,
-  push_installed_unattended_body: "To instalēja Coach: mainījās tikai norādījumi, Card palika tās pašas. 24 stundu laikā vari atgriezties, ja vien tā pa to laiku atkal nemainās.",
+  push_installed_unattended_body: "To instalēja Coach: mainījās tikai norādījumi, Card palika tās pašas. 24 stundu laikā vari atgriezties, ja vien pa to laiku nemainās tā vai tās Card.",
   go_back_label: "Atgriezties",
   your_step_title: "Tavs solis",
   your_step_done: "Gatavs",
