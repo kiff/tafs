@@ -1,0 +1,10 @@
+{
+  "watch_run.again": "Opnieuw bekijken",
+  "watch_run.covered": "Velden voor wachtwoorden, kaarten en codes, en frames van andere sites, zijn afgedekt. Hier wordt niets bewaard.",
+  "watch_run.ended": "Deze weergave is beëindigd.",
+  "watch_run.held": "Deze pagina kon niet worden getoond met de privévelden afgedekt.",
+  "watch_run.idle": "Er loopt nu niets. De volgende stap verschijnt hier zodra hij begint.",
+  "watch_run.open": "De run bekijken",
+  "watch_run.payment": "Een pagina die een betaling aanneemt, wordt nooit getoond.",
+  "watch_run.title": "De run, terwijl hij loopt"
+}

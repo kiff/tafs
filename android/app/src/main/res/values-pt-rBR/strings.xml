@@ -3080,6 +3080,14 @@
         <item quantity="one">%1$s a trabalhar</item>
         <item quantity="other">%1$s a trabalhar</item>
     </plurals>
+    <string name="watch_run_again">Ver de novo</string>
+    <string name="watch_run_covered">Os campos de senha, cartão e código, e os quadros de outros sites, ficam cobertos. Nada aqui é guardado.</string>
+    <string name="watch_run_ended">Esta visualização terminou.</string>
+    <string name="watch_run_held">Não foi possível mostrar esta página com os campos privados cobertos.</string>
+    <string name="watch_run_idle">Nada está em execução agora. O próximo passo aparece aqui quando começar.</string>
+    <string name="watch_run_open">Ver a execução</string>
+    <string name="watch_run_payment">Uma página que recebe um pagamento nunca é mostrada.</string>
+    <string name="watch_run_title">A execução, ao vivo</string>
     <string name="work_answer_within">Responder em</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s dia</item>

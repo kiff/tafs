@@ -59,9 +59,12 @@ CURRENCY = re.compile(r"^[A-Z]{3}$")
 # Play yet" for them.
 ALLOWED = (("GET", re.compile(rf"^/subscriptions/{ID}$")), ("PATCH", re.compile(rf"^/subscriptions/{ID}\?")),
            ("GET", re.compile(rf"^/oneTimeProducts/{ID}$")), ("PATCH", re.compile(rf"^/onetimeproducts/{ID}\?")))
-# The version of Play's list of countries a subscription is written under (Play's "regionsVersion"). A one-time product
-# carries its own and is written back under it.
-SUBSCRIPTION_REGIONS = os.environ.get("PLAY_REGIONS_VERSION", "2022/02")
+# The version of Play's list of countries a subscription is written under (Play's "regionsVersion"). A subscription's read
+# names none, so it's written under the version the run's one-time products carry (the app's current one: Play read
+# "2026/01" for the packs on 4 Dec), or PLAY_REGIONS_VERSION when set. A fixed "2022/02" made Play refuse the write, since
+# its prices today follow the newer list (Argentina in ARS, where 2022/02 expects USD). A one-time product is written back
+# under its own version.
+SUBSCRIPTION_REGIONS = os.environ.get("PLAY_REGIONS_VERSION", "")
 
 
 def product_url(kind_subscription: bool, product: str, write: bool = False) -> str:
@@ -151,9 +154,11 @@ def load(path: str = TABLE) -> list:
         if not REGION.match(str(r.get("region", ""))) or not CURRENCY.match(str(r.get("currency", ""))):
             raise ValueError(f"{where}: region {r.get('region')!r} or currency {r.get('currency')!r}")
         try:
-            amount(r.get("price"))
+            d = amount(r.get("price"))
         except ValueError as e:
             raise ValueError(f"{where}: {e}") from None
+        if bad_ending(r["currency"], d):
+            raise ValueError(f"{where}: {r['price']} {r['currency']} ends in 98 or 99, and no tafs price does")
         key = (r["product"], r.get("base_plan") or r.get("purchase_option") or "", r["region"])
         if key in seen:
             raise ValueError(f"{where} sets {'/'.join(key)} a second time")
@@ -252,13 +257,23 @@ def run(token: str, rows: list, apply: bool) -> tuple:
         cells = pick(got, rs)
         check_currency(cells)
         if subscription:
-            query = {"updateMask": "basePlans", "regionsVersion.version": SUBSCRIPTION_REGIONS}
+            query = {"updateMask": "basePlans", "regionsVersion.version": None}
         else:
             version = (got.get("regionsVersion") or {}).get("version")
             if not version:
                 raise ValueError(f"{product}: Play gave no regions version to write it back under")
             query = {"updateMask": "purchaseOptions", "regionsVersion.version": version}
         planned.append((url, product_url(subscription, product, write=True), got, rs, pick, cells, prices(cells), query))
+    # A subscription is written under the newest version the run's one-time products carry, or PLAY_REGIONS_VERSION; with
+    # neither, nothing is written (a subscription-only table names the version to use).
+    versions = sorted({q["regionsVersion.version"] for *_, q in planned if q["updateMask"] == "purchaseOptions"})
+    sub_version = SUBSCRIPTION_REGIONS or (versions[-1] if versions else "")
+    for *_, q in planned:
+        if apply and q["updateMask"] == "basePlans":
+            if not sub_version:
+                raise ValueError("no regions version to write a subscription under: no one-time product in the table names one, "
+                                 "and PLAY_REGIONS_VERSION isn't set")
+            q["regionsVersion.version"] = sub_version
     lines = []
     if not apply:
         for _, _, _, _, _, cells, before, _ in planned:
@@ -275,12 +290,11 @@ def run(token: str, rows: list, apply: bool) -> tuple:
 
 
 def round_down(x: Decimal, currency: str, today: Decimal) -> Decimal:
-    """x rounded down: whole for a currency without cents or a whole price today of 100 or more, else to the cent; never .99."""
+    """x rounded down: whole for a currency without cents or a whole price today of 100 or more, else to the cent; a 98 or
+    99 ending becomes 95 (bad_ending, to_95)."""
     whole = currency in WHOLE or (today == today.to_integral_value() and today >= 100)
     q = x.quantize(Decimal(1) if whole else Decimal("0.01"), rounding=ROUND_FLOOR)
-    if not whole and q % 1 == Decimal("0.99"):
-        q -= Decimal("0.01")
-    return q
+    return to_95(q) if bad_ending(currency, q) else q
 
 
 def cells_of(kind: str, got: dict) -> tuple:
@@ -351,7 +365,45 @@ def plan(token: str, bands: dict) -> tuple:
                     continue
                 rows.append({"product": product, ("base_plan" if kind == "subscription" else "purchase_option"): where,
                              "region": c, "currency": currency, "price": f"{target:f}"})
+        # A country in no band keeps Play's own local price, with only its ending fixed (fix_ending); listed apart, so a
+        # go-ahead covers those rows knowingly.
+        in_band = {c for b in bands["bands"].values() for c in b["countries"]}
+        for c in sorted(set(cells) - in_band):
+            currency, today = cells[c]
+            if currency is None or today is None:
+                continue
+            fixed = fix_ending(currency, today)
+            if fixed != today:
+                notes.append(f"{product} · no band · {c}: {today} {currency} → {fixed}")
+                rows.append({"product": product, ("base_plan" if kind == "subscription" else "purchase_option"): where,
+                             "region": c, "currency": currency, "price": f"{fixed:f}"})
     return rows, notes
+
+
+def last_two(d: Decimal) -> int:
+    """A price's last two digits: its cents, or for a whole amount (any currency, any size) its whole part's last two."""
+    if d == d.to_integral_value():
+        return int(d) % 100
+    return int(d.quantize(Decimal("0.01")) * 100) % 100
+
+
+def bad_ending(currency: str, d: Decimal) -> bool:
+    """
+    Whether a price breaks the ending rule: its last two digits are 98 or 99, cents or whole, any size (29.99, 7.98,
+    3,699, 298, 99.00). The one place the rule is read, for round_down, fix_ending and every table check.
+    """
+    return last_two(d) in (98, 99)
+
+
+def to_95(d: Decimal) -> Decimal:
+    """A price whose last two digits are 98 or 99, ending in 95 instead (29.99 → 29.95, 3,699 → 3,695, 99.00 → 95)."""
+    unit = Decimal(1) if d == d.to_integral_value() else Decimal("0.01")
+    return d - (last_two(d) - 95) * unit
+
+
+def fix_ending(currency: str, today: Decimal) -> Decimal:
+    """A price kept as Play has it, with only its ending fixed: a 98 or 99 ending becomes 95 (to_95). Else unchanged."""
+    return to_95(today) if bad_ending(currency, today) else today
 
 
 def main() -> None:

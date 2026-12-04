@@ -3080,6 +3080,14 @@
         <item quantity="one">%1$sটি কাজ করছে</item>
         <item quantity="other">%1$sটি কাজ করছে</item>
     </plurals>
+    <string name="watch_run_again">আবার দেখুন</string>
+    <string name="watch_run_covered">পাসওয়ার্ড, কার্ড ও কোডের ঘর এবং অন্য সাইটের ফ্রেম ঢাকা থাকে। এখানে কিছুই রাখা হয় না।</string>
+    <string name="watch_run_ended">এই দৃশ্য শেষ হয়েছে।</string>
+    <string name="watch_run_held">ব্যক্তিগত ঘরগুলো ঢেকে এই পৃষ্ঠা দেখানো যায়নি।</string>
+    <string name="watch_run_idle">এখন কিছু চলছে না। পরের ধাপ শুরু হলে এখানে দেখা যাবে।</string>
+    <string name="watch_run_open">রান দেখুন</string>
+    <string name="watch_run_payment">পেমেন্ট নেয় এমন পৃষ্ঠা কখনও দেখানো হয় না।</string>
+    <string name="watch_run_title">রানটি, চলার সময়</string>
     <string name="work_answer_within">এর মধ্যে উত্তর দিন</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s দিন</item>

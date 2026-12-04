@@ -1,0 +1,28 @@
+Cada día se acumulan las mismas tareas. Un ticket que se queda sin respuesta de un día para otro acaba en un cliente enfadado. Un contacto que espera un día compra en otro sitio. Un paquete con retraso del que nadie avisa acaba en una solicitud de reembolso.
+
+Con tafs, delegas esas tareas. Cuéntale a Coach la tarea con tus palabras o elige una ya hecha. Coach, el asistente de IA de tafs, conecta tus apps y crea un taf: un agente de IA, o compañero de IA, que hace esa tarea cada día. Así dedicas tu tiempo al trabajo que de verdad te gusta.
+
+POR QUÉ PUEDES DEJARLO HACER
+Cada taf trabaja con una Card que tú firmas: lo que hace por su cuenta, lo que te pregunta primero y lo que nunca hace. KIFF comprueba cada acción contra su Card, fuera de la IA, antes de que llegue a tus apps. Ningún prompt cambia un límite, ni siquiera un truco en un correo. Todo lo importante espera tu sí, con Face ID o Touch ID. Sin respuesta, es un no.
+
+TAREAS QUE PUEDES DELEGAR HOY
+• Ningún ticket espera: acusa recibo de cada ticket de soporte el mismo día y te pasa todo lo que prometa dinero.
+• No pierdas ni un contacto por responder tarde: convierte cada nueva entrada del formulario en una oportunidad y envía una primera respuesta en menos de una hora.
+• Avisa a los clientes antes de que pregunten: les avisa cuando un paquete va con retraso. Un reenvío espera tu sí.
+• Conserva a los clientes que cancelan: ofrece lo que tu Card permite, y todo lo demás te espera.
+Vienen más: responder preguntas sobre pedidos de tu tienda, dar sus apps a quien entra y quitárselas a quien se va, reservas y recibos. Cada límite lo cambias tú.
+
+LO QUE VES
+• Te necesita: lo que espera tu sí.
+• Registro: todo lo que hicieron tus tafs, lo más reciente primero, con un recibo por cada acción que salió adelante.
+• Chat: pregunta a un taf qué hizo, o dile qué hacer de otra forma, y sigue su trabajo mientras avanza.
+• Tú decides qué pasó de verdad: cuando una app no puede confirmar que una acción se hizo, tafs te pregunta «¿Ocurrió esto?». Nada se da por hecho a ciegas.
+
+NOVEDADES DE LA 1.1
+• Solo Plus y Solo Max: más créditos cada mes (3000 o 12 000), comprados en la app. Subir de plan surte efecto al momento; bajar, en la próxima renovación.
+• Plan y uso muestra qué tienda factura tu plan y dónde gestionarlo o cancelarlo.
+• Cuenta › Marca: define el aspecto del correo de tus tafs, con tu logotipo, tus colores y los datos de tu empresa, mira cómo se verá y firma el kit de marca con Face ID o Touch ID.
+• Ahora puedes aprobar un taf que no usa ninguna app.
+• Una compra retenida indica quién vende, bajo qué Card está y qué aparecerá en tu extracto. Una respuesta retenida indica por qué espera.
+• Vincula un Chrome con el código que muestra.
+• El árabe, el hebreo y el urdu se leen de derecha a izquierda.

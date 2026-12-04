@@ -1,0 +1,1 @@
+- **Apple Watch: Coach's answer keeps to the screen.** After you ask Coach from the watch, your words and their "Sent" mark ran under the screen's right edge, and Coach's answer went from edge to edge. They now keep the watch's own side margins (docs/watch-app.md).

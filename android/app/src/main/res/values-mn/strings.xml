@@ -3080,6 +3080,14 @@
         <item quantity="one">%1$s ажиллаж байна</item>
         <item quantity="other">%1$s ажиллаж байна</item>
     </plurals>
+    <string name="watch_run_again">Дахин харах</string>
+    <string name="watch_run_covered">Нууц үг, карт, кодын талбарууд болон бусад сайтын хүрээнүүд далдлагдсан. Энд юу ч хадгалагдахгүй.</string>
+    <string name="watch_run_ended">Энэ харагдац дууссан.</string>
+    <string name="watch_run_held">Хувийн талбаруудыг далдалсан байдлаар энэ хуудсыг харуулж чадсангүй.</string>
+    <string name="watch_run_idle">Одоогоор юу ч ажиллахгүй байна. Дараагийн алхам эхлэхэд энд харагдана.</string>
+    <string name="watch_run_open">Ажиллалтыг харах</string>
+    <string name="watch_run_payment">Төлбөр хүлээн авдаг хуудсыг хэзээ ч харуулахгүй.</string>
+    <string name="watch_run_title">Ажиллалт, явцын дунд</string>
     <string name="work_answer_within">Хариулах хугацаа</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s өдөр</item>

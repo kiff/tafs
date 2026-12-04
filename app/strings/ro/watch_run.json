@@ -1,0 +1,10 @@
+{
+  "watch_run.again": "Urmăriți din nou",
+  "watch_run.covered": "Câmpurile de parolă, card și cod, precum și cadrele altor site-uri, sunt acoperite. Nimic de aici nu se păstrează.",
+  "watch_run.ended": "Această vizualizare s-a încheiat.",
+  "watch_run.held": "Această pagină nu a putut fi afișată cu câmpurile private acoperite.",
+  "watch_run.idle": "Nu rulează nimic acum. Pasul următor apare aici când începe.",
+  "watch_run.open": "Urmăriți rularea",
+  "watch_run.payment": "O pagină care primește o plată nu este afișată niciodată.",
+  "watch_run.title": "Rularea, pe măsură ce are loc"
+}

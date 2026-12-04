@@ -49,10 +49,26 @@ export class Nonces {
     this.now = now;
     this.kept = kept;
     this.seen = null;
+    this.loading = null;
   }
-  /** Takes `nonce` once: false when it was taken before. */
+  /**
+   * Takes `nonce` once: false when it was taken before. The kept nonces are loaded once, through one shared promise, so
+   * steps that arrive together on a cold worker all wait for the same load and none starts from an older copy; after it,
+   * the check and the taking are one synchronous step, so of two takes of one nonce exactly one is true. A load that fails
+   * refuses the step (it throws) and is tried again for the next one.
+   */
   async take(nonce) {
-    if (!this.seen) this.seen = new Map(this.kept ? (await this.kept.get()) || [] : []);
+    if (!this.seen) {
+      this.loading ??= (async () => new Map(this.kept ? (await this.kept.get()) || [] : []))();
+      let loaded;
+      try {
+        loaded = await this.loading;
+      } catch (e) {
+        this.loading = null;
+        throw e;
+      }
+      this.seen ??= loaded;
+    }
     const t = this.now();
     for (const [n, until] of this.seen) if (until < t) this.seen.delete(n);
     if (this.seen.has(nonce)) return false;

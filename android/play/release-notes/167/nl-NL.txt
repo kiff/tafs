@@ -1,0 +1,6 @@
+Wat tafs doet:
+• Coach bouwt een taf, een AI-agent, voor een taak die jij beschrijft.
+• Elk taf werkt met een Card die jij ondertekent. Alles wat groot is, wacht op jouw ja, met je vingerafdruk of gezicht.
+• Wacht op jou, Logboek en Chat laten zien wat je tafs doen en waarom.
+• Is dit gebeurd? Niets telt op goed geluk als gedaan.
+• Stilzetten stopt één taf, of allemaal.
