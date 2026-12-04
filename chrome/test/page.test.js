@@ -44,6 +44,7 @@ const SHOP = `<!doctype html><html><head><title>Shop · checkout key sk_live_${"
   <input id="news" type="checkbox" aria-label="Newsletter">
   <label for="pw2">Show password</label><input id="pw2" type="text" name="userPassword" value="hunter33">
   <label for="pw3">Your secret</label><input id="pw3" type="password" value="hunter44">
+  <label for="pw4">Mot de passe</label><input id="pw4" type="text" value="hunter55">
   <button type="submit" id="save">Save</button>
 </form>
 <a href="https://shop.example/reset?token=abc123&page=2">Reset</a>
@@ -111,6 +112,9 @@ test("a read names fields, controls and links by ref, and masks every secret", {
   const toggled = after.fields.find((f) => f.label === "Your secret");
   assert.equal(toggled.kind, "password", "a password toggled to text stays one");
   assert.ok(!JSON.stringify(after).includes("hunter44"), "a toggled password is never read");
+  // By its label, in another language.
+  assert.equal(after.fields.find((f) => f.label === "Mot de passe").kind, "password");
+  assert.ok(!JSON.stringify(after).includes("hunter55"), "a password labelled in French is never read");
   assert.ok(!JSON.stringify(read).includes("987654"));
   assert.ok(!JSON.stringify(read).includes("secret-token"), "hidden inputs aren't read");
   assert.deepEqual(byLabel.Size.options, ["S", "M"]);

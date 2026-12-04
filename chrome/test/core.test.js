@@ -553,3 +553,12 @@ test("page.js's shared suffixes hold sites.js's public suffixes, so 'the page's 
   assert.ok(page.has("myshopify.com"), "a shop platform");
 });
 
+
+// A password field, by the rule the page read, a look and planque's hosted browser share (vectors/page-look.json): every
+// field row is a password exactly when the vector says so.
+test("a password field is one by the shared rule, every vector row, a show-password toggle and other languages included", () => {
+  const V = JSON.parse(readFileSync(new URL("../../vectors/page-look.json", import.meta.url), "utf8"));
+  const { passwordField } = globalThis.TafsMask;
+  assert.ok(V.fields.length > 0);
+  for (const c of V.fields) assert.equal(passwordField(c.attrs), c.expect.kind === "password", c.name);
+});
