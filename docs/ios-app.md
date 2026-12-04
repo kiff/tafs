@@ -1802,13 +1802,23 @@ canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
   takes a version's text only in a locale the app has a name in. The log says each one held. Run `listing` once the app
   info is open again.
 - **New products go in with their version:** `submit` takes `products`, the product ids of new subscriptions and new
-  credit packs (consumables). Each one named must be `READY_TO_SUBMIT` and is submitted (`subscriptionSubmissions`, or
-  `inAppPurchaseSubmissions` for a pack) before the version, then read back. Any subscription or pack `READY_TO_SUBMIT`
-  that isn't named stops the run before anything is written, so a version never goes to review without a product it
-  sells. The app's in-app purchases are read in one page of 200; more stops the run. After the submit, the run fails
-  unless each named one reads back `WAITING_FOR_REVIEW` or `IN_REVIEW`.
-  If a run stopped partway (one product submitted, the next refused), the first is no longer ready, so a re-run
-  naming both stops: name only the ones left.
+  credit packs. App Store Connect keeps a product's metadata on a **version** of it, and a new product's version reads
+  `PREPARE_FOR_SUBMISSION` until it's added to a review submission (Apple's "Managing In-App Purchases"). The product's own
+  `state` field is the deprecated one: it reads `MISSING_METADATA` for a complete new product, so it neither passes nor fails
+  one. Each product named must have:
+  - its latest version `PREPARE_FOR_SUBMISSION`;
+  - on that version, localizations, each with a name and a description;
+  - a review screenshot `COMPLETE` (on the product, not the version);
+  - a price (a price schedule for a pack);
+  - availability;
+  - for a subscription, its group's localizations.
+
+  Any read that fails or answers something else stops the run before anything is written. So does a product whose latest
+  version is ready but isn't named. Each named version then goes in as a review submission item (`inAppPurchaseVersion`,
+  `subscriptionVersion`) in the one submission with the app version. The deprecated `inAppPurchaseSubmissions` and
+  `subscriptionSubmissions` are never called. After the submit, the run fails unless each named version reads back
+  `WAITING_FOR_REVIEW` or `IN_REVIEW`. If a run stopped after adding items and before submitting, a re-run naming the
+  same products takes the open submission as it is (those versions read `READY_FOR_REVIEW`) and adds only what's missing.
 - **`submit`:** a staged version (`PREPARE_FOR_SUBMISSION`, with a build) gets `releaseType: MANUAL`, read back before anything
   else (a version that doesn't read MANUAL is never submitted), then goes into a new review submission, or the open one
   if it holds nothing, or this version alone; an open one holding anything else stops the run, since it would go to review too.
