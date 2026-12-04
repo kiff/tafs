@@ -409,6 +409,18 @@
     <string name="calendar_weekday_tue">Tue</string>
     <string name="calendar_weekday_wed">Wed</string>
     <string name="calendar_yesterday_date">Yesterday · %1$s</string>
+    <string name="car_ask_a_taf">Ask a taf</string>
+    <string name="car_kind_access">an access change</string>
+    <string name="car_kind_cancellation">a cancellation</string>
+    <string name="car_kind_change">a change</string>
+    <string name="car_kind_payment">a payment</string>
+    <string name="car_kind_refund">a refund</string>
+    <string name="car_kind_reply">a reply</string>
+    <string name="car_kind_request">a request</string>
+    <string name="car_kind_shipment">a shipment</string>
+    <string name="car_needs_you">Needs you</string>
+    <string name="car_nothing_waits">Nothing needs you</string>
+    <string name="car_your_tafs">Your tafs</string>
     <plurals name="card_all_of">
         <item quantity="one">All of the Card</item>
         <item quantity="other">All of the Cards</item>
@@ -2967,6 +2979,7 @@
     <string name="voice_mode_not_sent">Not sent.</string>
     <string name="voice_mode_nothing_waits">Nothing needs you.</string>
     <string name="voice_mode_read_back">Send to %1$s: %2$s?</string>
+    <string name="voice_mode_read_back_car">Send your message to %1$s?</string>
     <string name="voice_mode_reminder">You asked to be reminded of a held call. Open Needs you to see what\'s waiting.</string>
     <string name="voice_mode_reminder_before_lapse">I\'ll remind you before it lapses.</string>
     <string name="voice_mode_reminder_off">Alerts are off for tafs, so I can\'t remind you. Left waiting.</string>
@@ -2977,6 +2990,7 @@
     <string name="voice_mode_stop">End voice mode</string>
     <string name="voice_mode_thats_all">That\'s all.</string>
     <string name="voice_mode_thinking">Thinking</string>
+    <string name="voice_mode_unlock_to_send">Unlock your phone to send.</string>
     <string name="watch_all_chats">All chats</string>
     <string name="watch_all_your_tafs">All your tafs</string>
     <string name="watch_already_answered">Already answered, or it ended.</string>

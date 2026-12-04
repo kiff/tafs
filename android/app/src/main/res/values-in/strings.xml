@@ -399,6 +399,18 @@
     <string name="calendar_weekday_tue">Sel</string>
     <string name="calendar_weekday_wed">Rab</string>
     <string name="calendar_yesterday_date">Kemarin · %1$s</string>
+    <string name="car_ask_a_taf">Tanya taf</string>
+    <string name="car_kind_access">perubahan akses</string>
+    <string name="car_kind_cancellation">pembatalan</string>
+    <string name="car_kind_change">perubahan</string>
+    <string name="car_kind_payment">pembayaran</string>
+    <string name="car_kind_refund">pengembalian dana</string>
+    <string name="car_kind_reply">balasan</string>
+    <string name="car_kind_request">permintaan</string>
+    <string name="car_kind_shipment">pengiriman</string>
+    <string name="car_needs_you">Menunggu Anda</string>
+    <string name="car_nothing_waits">Tidak ada yang menunggu Anda</string>
+    <string name="car_your_tafs">tafs Anda</string>
     <plurals name="card_all_of">
         <item quantity="other">Seluruh Card</item>
     </plurals>
@@ -2890,6 +2902,7 @@
     <string name="voice_mode_not_sent">Tidak terkirim.</string>
     <string name="voice_mode_nothing_waits">Tidak ada yang menunggu Anda.</string>
     <string name="voice_mode_read_back">Kirim ke %1$s: %2$s?</string>
+    <string name="voice_mode_read_back_car">Kirim pesan Anda ke %1$s?</string>
     <string name="voice_mode_reminder">Anda meminta pengingat untuk panggilan yang ditahan. Buka Menunggu Anda untuk melihat apa yang menunggu.</string>
     <string name="voice_mode_reminder_before_lapse">Saya akan mengingatkan Anda sebelum kedaluwarsa.</string>
     <string name="voice_mode_reminder_off">Notifikasi tafs nonaktif, jadi saya tidak bisa mengingatkan Anda. Dibiarkan menunggu.</string>
@@ -2900,6 +2913,7 @@
     <string name="voice_mode_stop">Akhiri mode suara</string>
     <string name="voice_mode_thats_all">Itu saja.</string>
     <string name="voice_mode_thinking">Berpikir</string>
+    <string name="voice_mode_unlock_to_send">Buka kunci ponsel Anda untuk mengirim.</string>
     <string name="watch_all_chats">Semua obrolan</string>
     <string name="watch_all_your_tafs">Semua tafs Anda</string>
     <string name="watch_already_answered">Sudah dijawab, atau sudah berakhir.</string>

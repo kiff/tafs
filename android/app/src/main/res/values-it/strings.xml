@@ -409,6 +409,18 @@
     <string name="calendar_weekday_tue">mar</string>
     <string name="calendar_weekday_wed">mer</string>
     <string name="calendar_yesterday_date">Ieri · %1$s</string>
+    <string name="car_ask_a_taf">Chiedi a un taf</string>
+    <string name="car_kind_access">una modifica degli accessi</string>
+    <string name="car_kind_cancellation">una disdetta</string>
+    <string name="car_kind_change">una modifica</string>
+    <string name="car_kind_payment">un pagamento</string>
+    <string name="car_kind_refund">un rimborso</string>
+    <string name="car_kind_reply">una risposta</string>
+    <string name="car_kind_request">una richiesta</string>
+    <string name="car_kind_shipment">una spedizione</string>
+    <string name="car_needs_you">Ti aspetta</string>
+    <string name="car_nothing_waits">Niente ti aspetta</string>
+    <string name="car_your_tafs">I tuoi tafs</string>
     <plurals name="card_all_of">
         <item quantity="one">Tutta la Card</item>
         <item quantity="other">Tutte le Card</item>
@@ -2967,6 +2979,7 @@
     <string name="voice_mode_not_sent">Non inviato.</string>
     <string name="voice_mode_nothing_waits">Niente ti aspetta.</string>
     <string name="voice_mode_read_back">Inviare a %1$s: %2$s?</string>
+    <string name="voice_mode_read_back_car">Inviare il tuo messaggio a %1$s?</string>
     <string name="voice_mode_reminder">Hai chiesto un promemoria per una chiamata trattenuta. Apri Ti aspetta per vedere cosa aspetta.</string>
     <string name="voice_mode_reminder_before_lapse">Te la ricorderò prima che scada.</string>
     <string name="voice_mode_reminder_off">Gli avvisi di tafs sono disattivati, quindi non posso ricordartela. Resta in attesa.</string>
@@ -2977,6 +2990,7 @@
     <string name="voice_mode_stop">Esci dalla modalità vocale</string>
     <string name="voice_mode_thats_all">È tutto.</string>
     <string name="voice_mode_thinking">Sta pensando</string>
+    <string name="voice_mode_unlock_to_send">Sblocca il telefono per inviare.</string>
     <string name="watch_all_chats">Tutte le chat</string>
     <string name="watch_all_your_tafs">Tutti i tuoi tafs</string>
     <string name="watch_already_answered">Ha già una risposta, o è terminata.</string>

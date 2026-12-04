@@ -1708,6 +1708,19 @@ anything:
   taken away when its call leaves Needs you, and its words stay true if it has by then. These act, with "skip" and "stop"; "approve", "yes", "refuse" and the like, in each language the
   matcher has, get "Needs your phone" and do nothing (`VoiceWords`). Nothing is sent and no call is answered by voice.
 
+**CarPlay** (`CarPlay/CarScene.swift`, `Services/CarLines.swift`): behind `VoiceMode.on`, off until iOS 1.3, and listed by
+the car only once the CarPlay voice-conversation entitlement is in the app's profile. Three lists and Apple's voice screen,
+tafs only, never Coach, never a Card approval:
+- **Needs you:** each held call as its taf and the kind of what it asks, from its action alone ("a refund", "a payment",
+  else "a request"), never the taf's words, an amount, a reason or a customer's name: passengers see the screen and hear
+  the voice. A tap reads it aloud, and only "hold it" or "remind me later" act on it.
+- **Your tafs:** each taf and its state.
+- **Ask a taf:** pick a taf, then Apple's voice screen (listening, thinking, speaking) runs voice mode for it. The car's
+  read-back says only that there's a message to send, a reply is spoken without its amounts, and only "stop" and "skip"
+  interrupt.
+- **Sending needs an unlock:** a message goes only once the phone has been unlocked since it connected to this car;
+  otherwise "Unlock your phone to send", and nothing is sent.
+
 **Watching a run** (`Views/RunWatchView.swift`, `App/AppModel+RunWatch.swift`): behind `RunWatch.on`, **off in every
 build** until the page masking is live for customers (hosted browser and the owner's Chrome), so 1.2 doesn't offer it.
 Once on, on a taf that uses the cloud browser, the connection on the taf's setup offers **Watch the run** to whoever

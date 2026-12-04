@@ -409,6 +409,18 @@
     <string name="calendar_weekday_tue">Siş</string>
     <string name="calendar_weekday_wed">Çar</string>
     <string name="calendar_yesterday_date">Düýn · %1$s</string>
+    <string name="car_ask_a_taf">Tafdan sora</string>
+    <string name="car_kind_access">giriş üýtgeşmesi</string>
+    <string name="car_kind_cancellation">ýatyrmak</string>
+    <string name="car_kind_change">üýtgeşme</string>
+    <string name="car_kind_payment">töleg</string>
+    <string name="car_kind_refund">puly yzyna gaýtarmak</string>
+    <string name="car_kind_reply">jogap</string>
+    <string name="car_kind_request">haýyş</string>
+    <string name="car_kind_shipment">iberiş</string>
+    <string name="car_needs_you">Size garaşýar</string>
+    <string name="car_nothing_waits">Size hiç zat garaşmaýar</string>
+    <string name="car_your_tafs">Siziň tafs-laryňyz</string>
     <plurals name="card_all_of">
         <item quantity="one">Card-yň hemmesi</item>
         <item quantity="other">Card-yň hemmesi</item>
@@ -2967,6 +2979,7 @@
     <string name="voice_mode_not_sent">Iberilmedi.</string>
     <string name="voice_mode_nothing_waits">Size garaşýan zat ýok.</string>
     <string name="voice_mode_read_back">%1$s atly tafa iberilsinmi? %2$s</string>
+    <string name="voice_mode_read_back_car">Hatyňyz %1$s atly tafa iberilsinmi?</string>
     <string name="voice_mode_reminder">Saklanan çagyryş barada ýatlatmagy haýyş etdiňiz. Näme garaşýandygyny görmek üçin «Size garaşýar» bölümini açyň.</string>
     <string name="voice_mode_reminder_before_lapse">Möhleti gutarmazdan öň ýatladaryn.</string>
     <string name="voice_mode_reminder_off">tafs üçin duýduryşlar öçürilen, şonuň üçin ýatladyp bilmeýärin. Garaşdyrylyp goýuldy.</string>
@@ -2977,6 +2990,7 @@
     <string name="voice_mode_stop">Ses tertibinden çyk</string>
     <string name="voice_mode_thats_all">Şu boldy.</string>
     <string name="voice_mode_thinking">Pikirlenýär</string>
+    <string name="voice_mode_unlock_to_send">Ibermek üçin telefonyňyzyň gulpuny açyň.</string>
     <string name="watch_all_chats">Ähli söhbetdeşlikler</string>
     <string name="watch_all_your_tafs">Ähli tafs-laryňyz</string>
     <string name="watch_already_answered">Eýýäm jogap berildi, ýa-da ol gutardy.</string>

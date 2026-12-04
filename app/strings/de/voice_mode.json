@@ -12,6 +12,7 @@
   "voice_mode.not_sent": "Nicht gesendet.",
   "voice_mode.nothing_waits": "Nichts braucht dich.",
   "voice_mode.read_back": "An {taf} senden: {words}?",
+  "voice_mode.read_back_car": "Deine Nachricht an {taf} senden?",
   "voice_mode.reminder": "Du wolltest an einen zurückgehaltenen Aufruf erinnert werden. Öffne „Braucht dich“, um zu sehen, was wartet.",
   "voice_mode.reminder_before_lapse": "Ich erinnere dich, bevor er abläuft.",
   "voice_mode.reminder_off": "Mitteilungen für tafs sind aus, deshalb kann ich dich nicht erinnern. Wartet weiter.",
@@ -21,5 +22,6 @@
   "voice_mode.start": "Mit {taf} sprechen",
   "voice_mode.stop": "Sprachmodus beenden",
   "voice_mode.thats_all": "Das war alles.",
-  "voice_mode.thinking": "Denkt nach"
+  "voice_mode.thinking": "Denkt nach",
+  "voice_mode.unlock_to_send": "Entsperre dein Telefon, um zu senden."
 }

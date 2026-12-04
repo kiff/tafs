@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "詢問 taf",
+  "car.kind_access": "存取權變更",
+  "car.kind_cancellation": "取消",
+  "car.kind_change": "變更",
+  "car.kind_payment": "付款",
+  "car.kind_refund": "退款",
+  "car.kind_reply": "回覆",
+  "car.kind_request": "請求",
+  "car.kind_shipment": "出貨",
+  "car.needs_you": "等您處理",
+  "car.nothing_waits": "沒有需要您處理的項目",
+  "car.your_tafs": "您的 taf"
+}

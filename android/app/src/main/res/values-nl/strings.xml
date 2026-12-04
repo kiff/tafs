@@ -409,6 +409,18 @@
     <string name="calendar_weekday_tue">di</string>
     <string name="calendar_weekday_wed">wo</string>
     <string name="calendar_yesterday_date">Gisteren · %1$s</string>
+    <string name="car_ask_a_taf">Vraag het een taf</string>
+    <string name="car_kind_access">een toegangswijziging</string>
+    <string name="car_kind_cancellation">een opzegging</string>
+    <string name="car_kind_change">een wijziging</string>
+    <string name="car_kind_payment">een betaling</string>
+    <string name="car_kind_refund">een terugbetaling</string>
+    <string name="car_kind_reply">een antwoord</string>
+    <string name="car_kind_request">een verzoek</string>
+    <string name="car_kind_shipment">een zending</string>
+    <string name="car_needs_you">Wacht op jou</string>
+    <string name="car_nothing_waits">Niets wacht op jou</string>
+    <string name="car_your_tafs">Je tafs</string>
     <plurals name="card_all_of">
         <item quantity="one">De hele Card</item>
         <item quantity="other">Alle Cards</item>
@@ -2967,6 +2979,7 @@
     <string name="voice_mode_not_sent">Niet verstuurd.</string>
     <string name="voice_mode_nothing_waits">Er wacht niets op je.</string>
     <string name="voice_mode_read_back">Naar %1$s sturen: %2$s?</string>
+    <string name="voice_mode_read_back_car">Je bericht naar %1$s sturen?</string>
     <string name="voice_mode_reminder">Je vroeg om een herinnering aan een vastgehouden aanroep. Open Wacht op jou om te zien wat er wacht.</string>
     <string name="voice_mode_reminder_before_lapse">Ik herinner je eraan voordat hij vervalt.</string>
     <string name="voice_mode_reminder_off">Meldingen voor tafs staan uit, dus ik kan je er niet aan herinneren. Blijft wachten.</string>
@@ -2977,6 +2990,7 @@
     <string name="voice_mode_stop">Spraakmodus stoppen</string>
     <string name="voice_mode_thats_all">Dat was alles.</string>
     <string name="voice_mode_thinking">Denkt na</string>
+    <string name="voice_mode_unlock_to_send">Ontgrendel je telefoon om te versturen.</string>
     <string name="watch_all_chats">Alle chats</string>
     <string name="watch_all_your_tafs">Al je tafs</string>
     <string name="watch_already_answered">Al beantwoord, of beëindigd.</string>

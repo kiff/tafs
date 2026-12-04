@@ -429,6 +429,18 @@
     <string name="calendar_weekday_tue">Út</string>
     <string name="calendar_weekday_wed">St</string>
     <string name="calendar_yesterday_date">Včera · %1$s</string>
+    <string name="car_ask_a_taf">Zeptat se tafu</string>
+    <string name="car_kind_access">změna přístupu</string>
+    <string name="car_kind_cancellation">zrušení</string>
+    <string name="car_kind_change">změna</string>
+    <string name="car_kind_payment">platba</string>
+    <string name="car_kind_refund">vrácení peněz</string>
+    <string name="car_kind_reply">odpověď</string>
+    <string name="car_kind_request">žádost</string>
+    <string name="car_kind_shipment">zásilka</string>
+    <string name="car_needs_you">Čeká na vás</string>
+    <string name="car_nothing_waits">Nic na vás nečeká</string>
+    <string name="car_your_tafs">Vaše tafy</string>
     <plurals name="card_all_of">
         <item quantity="one">Celá Card</item>
         <item quantity="few">Všechny Card</item>
@@ -3121,6 +3133,7 @@
     <string name="voice_mode_not_sent">Neodesláno.</string>
     <string name="voice_mode_nothing_waits">Nic na vás nečeká.</string>
     <string name="voice_mode_read_back">Poslat %1$s: %2$s?</string>
+    <string name="voice_mode_read_back_car">Poslat vaši zprávu: %1$s?</string>
     <string name="voice_mode_reminder">Požádali jste o připomenutí zadrženého volání. Otevřete „Čeká na vás“ a uvidíte, co čeká.</string>
     <string name="voice_mode_reminder_before_lapse">Připomenu vám to, než vyprší.</string>
     <string name="voice_mode_reminder_off">Upozornění pro tafs jsou vypnutá, takže vám to připomenout nemůžu. Nechávám čekat.</string>
@@ -3131,6 +3144,7 @@
     <string name="voice_mode_stop">Ukončit hlasový režim</string>
     <string name="voice_mode_thats_all">To je vše.</string>
     <string name="voice_mode_thinking">Přemýšlím</string>
+    <string name="voice_mode_unlock_to_send">Pro odeslání odemkněte telefon.</string>
     <string name="watch_all_chats">Všechny chaty</string>
     <string name="watch_all_your_tafs">Všechny vaše tafy</string>
     <string name="watch_already_answered">Už zodpovězeno, nebo to skončilo.</string>

@@ -47,7 +47,11 @@ struct VoiceTurn {
 
     /// How a send ended: it went, it didn't, or tafs cloud refused spoken words that would answer a question gating an
     /// action (409 `needs_your_phone`), so nothing was sent.
-    enum Sent: Equatable { case sent, failed, needsPhone }
+    enum Sent: Equatable {
+        case sent, failed, needsPhone
+        /// In the car, the phone hasn't been unlocked since it connected: nothing was sent.
+        case locked
+    }
 
     enum Event: Equatable {
         /// The headphones button.
@@ -87,6 +91,8 @@ struct VoiceTurn {
         case sendFailed
         /// "Needs your phone." A held call's approving word, or an answer tafs cloud refused because it gates an action.
         case needsPhone
+        /// "Unlock your phone to send." In the car, until the phone is unlocked since it connected.
+        case unlockToSend
         /// "Nothing needs you."
         case nothingWaits
         /// "{count} calls need you." before the first.
@@ -187,6 +193,9 @@ struct VoiceTurn {
         case (.sent(.needsPhone), .waiting):
             state = .listening
             return [.workingSound(false), .say(.needsPhone), .openMic]
+        case (.sent(.locked), .waiting):
+            state = .listening
+            return [.workingSound(false), .say(.unlockToSend), .openMic]
         case (.sent(.sent), _):
             return []
 

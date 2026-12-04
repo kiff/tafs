@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "اسأل taf",
+  "car.kind_access": "تغيير في الوصول",
+  "car.kind_cancellation": "إلغاء",
+  "car.kind_change": "تغيير",
+  "car.kind_payment": "دفعة",
+  "car.kind_refund": "استرداد",
+  "car.kind_reply": "رد",
+  "car.kind_request": "طلب",
+  "car.kind_shipment": "شحنة",
+  "car.needs_you": "بانتظارك",
+  "car.nothing_waits": "لا شيء بانتظارك",
+  "car.your_tafs": "tafs لديك"
+}

@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "Demander à un taf",
+  "car.kind_access": "un changement d'accès",
+  "car.kind_cancellation": "une résiliation",
+  "car.kind_change": "un changement",
+  "car.kind_payment": "un paiement",
+  "car.kind_refund": "un remboursement",
+  "car.kind_reply": "une réponse",
+  "car.kind_request": "une demande",
+  "car.kind_shipment": "un envoi",
+  "car.needs_you": "Vous attend",
+  "car.nothing_waits": "Rien ne vous attend",
+  "car.your_tafs": "Vos tafs"
+}

@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "ถาม taf",
+  "car.kind_access": "การเปลี่ยนแปลงสิทธิ์เข้าถึง",
+  "car.kind_cancellation": "การยกเลิก",
+  "car.kind_change": "การเปลี่ยนแปลง",
+  "car.kind_payment": "การชำระเงิน",
+  "car.kind_refund": "การคืนเงิน",
+  "car.kind_reply": "การตอบกลับ",
+  "car.kind_request": "คำขอ",
+  "car.kind_shipment": "การจัดส่ง",
+  "car.needs_you": "รอคุณอยู่",
+  "car.nothing_waits": "ไม่มีอะไรรอคุณอยู่",
+  "car.your_tafs": "taf ของคุณ"
+}

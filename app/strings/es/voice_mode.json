@@ -12,6 +12,7 @@
   "voice_mode.not_sent": "No enviado.",
   "voice_mode.nothing_waits": "Nada te necesita.",
   "voice_mode.read_back": "¿Enviar a {taf}: {words}?",
+  "voice_mode.read_back_car": "¿Enviar tu mensaje a {taf}?",
   "voice_mode.reminder": "Pediste que te recordara una llamada retenida. Abre Te necesita para ver qué espera.",
   "voice_mode.reminder_before_lapse": "Te la recordaré antes de que caduque.",
   "voice_mode.reminder_off": "Los avisos de tafs están desactivados, así que no puedo recordártela. Sigue en espera.",
@@ -21,5 +22,6 @@
   "voice_mode.start": "Hablar con {taf}",
   "voice_mode.stop": "Salir del modo de voz",
   "voice_mode.thats_all": "Eso es todo.",
-  "voice_mode.thinking": "Pensando"
+  "voice_mode.thinking": "Pensando",
+  "voice_mode.unlock_to_send": "Desbloquea el teléfono para enviar."
 }

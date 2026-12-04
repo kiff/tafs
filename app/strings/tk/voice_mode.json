@@ -12,6 +12,7 @@
   "voice_mode.not_sent": "Iberilmedi.",
   "voice_mode.nothing_waits": "Size garaşýan zat ýok.",
   "voice_mode.read_back": "{taf} atly tafa iberilsinmi? {words}",
+  "voice_mode.read_back_car": "Hatyňyz {taf} atly tafa iberilsinmi?",
   "voice_mode.reminder": "Saklanan çagyryş barada ýatlatmagy haýyş etdiňiz. Näme garaşýandygyny görmek üçin «Size garaşýar» bölümini açyň.",
   "voice_mode.reminder_before_lapse": "Möhleti gutarmazdan öň ýatladaryn.",
   "voice_mode.reminder_off": "tafs üçin duýduryşlar öçürilen, şonuň üçin ýatladyp bilmeýärin. Garaşdyrylyp goýuldy.",
@@ -21,5 +22,6 @@
   "voice_mode.start": "{taf} bilen gürleş",
   "voice_mode.stop": "Ses tertibinden çyk",
   "voice_mode.thats_all": "Şu boldy.",
-  "voice_mode.thinking": "Pikirlenýär"
+  "voice_mode.thinking": "Pikirlenýär",
+  "voice_mode.unlock_to_send": "Ibermek üçin telefonyňyzyň gulpuny açyň."
 }

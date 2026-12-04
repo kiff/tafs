@@ -446,6 +446,20 @@ object Words {
     }
     fun yesterdayDate(date: String): String = Res.s(R.string.calendar_yesterday_date, date)
   }
+  object Car {
+    val askATaf: String get() = Res.s(R.string.car_ask_a_taf)
+    val kindAccess: String get() = Res.s(R.string.car_kind_access)
+    val kindCancellation: String get() = Res.s(R.string.car_kind_cancellation)
+    val kindChange: String get() = Res.s(R.string.car_kind_change)
+    val kindPayment: String get() = Res.s(R.string.car_kind_payment)
+    val kindRefund: String get() = Res.s(R.string.car_kind_refund)
+    val kindReply: String get() = Res.s(R.string.car_kind_reply)
+    val kindRequest: String get() = Res.s(R.string.car_kind_request)
+    val kindShipment: String get() = Res.s(R.string.car_kind_shipment)
+    val needsYou: String get() = Res.s(R.string.car_needs_you)
+    val nothingWaits: String get() = Res.s(R.string.car_nothing_waits)
+    val yourTafs: String get() = Res.s(R.string.car_your_tafs)
+  }
   object Card {
     fun allOf(count: Int): String = Res.p(R.plurals.card_all_of, count, Res.number(count))
     fun amountWindow(amount: String, window: String): String = Res.s(R.string.card_amount_window, amount, window)
@@ -3190,6 +3204,7 @@ object Words {
     val notSent: String get() = Res.s(R.string.voice_mode_not_sent)
     val nothingWaits: String get() = Res.s(R.string.voice_mode_nothing_waits)
     fun readBack(taf: String, words: String): String = Res.s(R.string.voice_mode_read_back, taf, words)
+    fun readBackCar(taf: String): String = Res.s(R.string.voice_mode_read_back_car, taf)
     val reminder: String get() = Res.s(R.string.voice_mode_reminder)
     val reminderBeforeLapse: String get() = Res.s(R.string.voice_mode_reminder_before_lapse)
     val reminderOff: String get() = Res.s(R.string.voice_mode_reminder_off)
@@ -3200,6 +3215,7 @@ object Words {
     val stop: String get() = Res.s(R.string.voice_mode_stop)
     val thatsAll: String get() = Res.s(R.string.voice_mode_thats_all)
     val thinking: String get() = Res.s(R.string.voice_mode_thinking)
+    val unlockToSend: String get() = Res.s(R.string.voice_mode_unlock_to_send)
   }
   object Watch {
     val allChats: String get() = Res.s(R.string.watch_all_chats)

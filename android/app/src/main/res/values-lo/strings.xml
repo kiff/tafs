@@ -399,6 +399,18 @@
     <string name="calendar_weekday_tue">ອັງຄານ</string>
     <string name="calendar_weekday_wed">ພຸດ</string>
     <string name="calendar_yesterday_date">ມື້ວານ · %1$s</string>
+    <string name="car_ask_a_taf">ຖາມ taf</string>
+    <string name="car_kind_access">ການປ່ຽນແປງສິດເຂົ້າເຖິງ</string>
+    <string name="car_kind_cancellation">ການຍົກເລີກ</string>
+    <string name="car_kind_change">ການປ່ຽນແປງ</string>
+    <string name="car_kind_payment">ການຈ່າຍເງິນ</string>
+    <string name="car_kind_refund">ການຄືນເງິນ</string>
+    <string name="car_kind_reply">ການຕອບກັບ</string>
+    <string name="car_kind_request">ຄຳຂໍ</string>
+    <string name="car_kind_shipment">ການຈັດສົ່ງ</string>
+    <string name="car_needs_you">ຕ້ອງການທ່ານ</string>
+    <string name="car_nothing_waits">ບໍ່ມີຫຍັງຕ້ອງການທ່ານ</string>
+    <string name="car_your_tafs">taf ຂອງທ່ານ</string>
     <plurals name="card_all_of">
         <item quantity="other">ທັງໝົດຂອງ Card</item>
     </plurals>
@@ -2890,6 +2902,7 @@
     <string name="voice_mode_not_sent">ບໍ່ໄດ້ສົ່ງ.</string>
     <string name="voice_mode_nothing_waits">ບໍ່ມີຫຍັງຕ້ອງການທ່ານ.</string>
     <string name="voice_mode_read_back">ສົ່ງຫາ %1$s: %2$s ບໍ?</string>
+    <string name="voice_mode_read_back_car">ສົ່ງຂໍ້ຄວາມຂອງທ່ານຫາ %1$s ບໍ?</string>
     <string name="voice_mode_reminder">ທ່ານໄດ້ຂໍໃຫ້ເຕືອນກ່ຽວກັບການໂທທີ່ພັກໄວ້. ເປີດ \"ຕ້ອງການທ່ານ\" ເພື່ອເບິ່ງວ່າມີຫຍັງລໍຖ້າຢູ່.</string>
     <string name="voice_mode_reminder_before_lapse">ຈະເຕືອນທ່ານກ່ອນມັນໝົດອາຍຸ.</string>
     <string name="voice_mode_reminder_off">ການແຈ້ງເຕືອນຂອງ tafs ປິດຢູ່, ສະນັ້ນຈຶ່ງເຕືອນທ່ານບໍ່ໄດ້. ປ່ອຍໃຫ້ລໍຖ້າແລ້ວ.</string>
@@ -2900,6 +2913,7 @@
     <string name="voice_mode_stop">ອອກຈາກໂໝດສຽງ</string>
     <string name="voice_mode_thats_all">ມີເທົ່ານີ້.</string>
     <string name="voice_mode_thinking">ກຳລັງຄິດ</string>
+    <string name="voice_mode_unlock_to_send">ປົດລັອກໂທລະສັບຂອງທ່ານເພື່ອສົ່ງ.</string>
     <string name="watch_all_chats">ການສົນທະນາທັງໝົດ</string>
     <string name="watch_all_your_tafs">ທຸກ taf ຂອງທ່ານ</string>
     <string name="watch_already_answered">ຕອບແລ້ວ ຫຼື ສິ້ນສຸດແລ້ວ.</string>

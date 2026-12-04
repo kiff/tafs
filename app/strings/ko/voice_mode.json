@@ -11,6 +11,7 @@
   "voice_mode.not_sent": "보내지 않았습니다.",
   "voice_mode.nothing_waits": "확인이 필요한 항목이 없습니다.",
   "voice_mode.read_back": "{taf}에게 보낼까요? {words}",
+  "voice_mode.read_back_car": "메시지를 {taf}에게 보낼까요?",
   "voice_mode.reminder": "보류된 호출을 알려 달라고 하셨습니다. 확인 필요를 열어 기다리는 항목을 확인하세요.",
   "voice_mode.reminder_before_lapse": "만료되기 전에 알려 드리겠습니다.",
   "voice_mode.reminder_off": "tafs 알림이 꺼져 있어 알려 드릴 수 없습니다. 보류해 두었습니다.",
@@ -20,5 +21,6 @@
   "voice_mode.start": "{taf}와(과) 대화",
   "voice_mode.stop": "음성 모드 종료",
   "voice_mode.thats_all": "이상입니다.",
-  "voice_mode.thinking": "생각하는 중"
+  "voice_mode.thinking": "생각하는 중",
+  "voice_mode.unlock_to_send": "보내려면 휴대폰 잠금을 해제하세요."
 }

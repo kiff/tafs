@@ -12,6 +12,7 @@
   "voice_mode.not_sent": "Илгээгдээгүй.",
   "voice_mode.nothing_waits": "Таныг хүлээж буй зүйл алга.",
   "voice_mode.read_back": "{taf} руу илгээх үү? {words}",
+  "voice_mode.read_back_car": "Таны мессежийг {taf} руу илгээх үү?",
   "voice_mode.reminder": "Та түр барьсан дуудлагын талаар сануулахыг хүссэн. Юу хүлээж байгааг харахын тулд «Таныг хүлээж байна»-г нээнэ үү.",
   "voice_mode.reminder_before_lapse": "Хугацаа нь дуусахаас өмнө сануулна.",
   "voice_mode.reminder_off": "tafs-ийн мэдэгдэл унтраастай тул сануулж чадахгүй. Хүлээлгэж үлдээлээ.",
@@ -21,5 +22,6 @@
   "voice_mode.start": "{taf}-тай ярих",
   "voice_mode.stop": "Дуут горимоос гарах",
   "voice_mode.thats_all": "Ингээд боллоо.",
-  "voice_mode.thinking": "Бодож байна"
+  "voice_mode.thinking": "Бодож байна",
+  "voice_mode.unlock_to_send": "Илгээхийн тулд утасныхаа түгжээг тайлна уу."
 }

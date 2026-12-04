@@ -11,6 +11,7 @@
   "voice_mode.not_sent": "Chưa gửi.",
   "voice_mode.nothing_waits": "Không có gì cần bạn.",
   "voice_mode.read_back": "Gửi cho {taf}: {words}?",
+  "voice_mode.read_back_car": "Gửi tin nhắn của bạn cho {taf}?",
   "voice_mode.reminder": "Bạn đã yêu cầu nhắc về một lượt gọi đang giữ. Mở Đang chờ bạn để xem những gì đang chờ.",
   "voice_mode.reminder_before_lapse": "Tôi sẽ nhắc bạn trước khi hết hạn.",
   "voice_mode.reminder_off": "Thông báo của tafs đang tắt nên tôi không thể nhắc bạn. Đã để chờ.",
@@ -20,5 +21,6 @@
   "voice_mode.start": "Nói chuyện với {taf}",
   "voice_mode.stop": "Thoát chế độ giọng nói",
   "voice_mode.thats_all": "Vậy thôi.",
-  "voice_mode.thinking": "Đang suy nghĩ"
+  "voice_mode.thinking": "Đang suy nghĩ",
+  "voice_mode.unlock_to_send": "Mở khóa điện thoại để gửi."
 }

@@ -12,6 +12,7 @@
   "voice_mode.not_sent": "Nuk u dërgua.",
   "voice_mode.nothing_waits": "Asgjë nuk ju pret.",
   "voice_mode.read_back": "T'i dërgohet {taf}: {words}?",
+  "voice_mode.read_back_car": "T'i dërgohet mesazhi juaj {taf}?",
   "voice_mode.reminder": "Kërkuat një kujtesë për një thirrje të mbajtur. Hapni \"Ju pret\" për të parë se çfarë pret.",
   "voice_mode.reminder_before_lapse": "Do t'jua kujtoj para se të skadojë.",
   "voice_mode.reminder_off": "Njoftimet e tafs janë të çaktivizuara, ndaj nuk mund t'jua kujtoj. Mbetet në pritje.",
@@ -21,5 +22,6 @@
   "voice_mode.start": "Fol me {taf}",
   "voice_mode.stop": "Dil nga modaliteti zanor",
   "voice_mode.thats_all": "Kaq ishte.",
-  "voice_mode.thinking": "Po mendon"
+  "voice_mode.thinking": "Po mendon",
+  "voice_mode.unlock_to_send": "Shkyçni telefonin për ta dërguar."
 }

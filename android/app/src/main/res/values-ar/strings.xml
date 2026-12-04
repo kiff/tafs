@@ -449,6 +449,18 @@
     <string name="calendar_weekday_tue">ثلاثاء</string>
     <string name="calendar_weekday_wed">أربعاء</string>
     <string name="calendar_yesterday_date">أمس · %1$s</string>
+    <string name="car_ask_a_taf">اسأل taf</string>
+    <string name="car_kind_access">تغيير في الوصول</string>
+    <string name="car_kind_cancellation">إلغاء</string>
+    <string name="car_kind_change">تغيير</string>
+    <string name="car_kind_payment">دفعة</string>
+    <string name="car_kind_refund">استرداد</string>
+    <string name="car_kind_reply">رد</string>
+    <string name="car_kind_request">طلب</string>
+    <string name="car_kind_shipment">شحنة</string>
+    <string name="car_needs_you">بانتظارك</string>
+    <string name="car_nothing_waits">لا شيء بانتظارك</string>
+    <string name="car_your_tafs">tafs لديك</string>
     <plurals name="card_all_of">
         <item quantity="zero">لا Cards</item>
         <item quantity="one">كل الـ Card</item>
@@ -3275,6 +3287,7 @@
     <string name="voice_mode_not_sent">لم يُرسل.</string>
     <string name="voice_mode_nothing_waits">لا شيء بانتظارك.</string>
     <string name="voice_mode_read_back">هل أرسل إلى %1$s: %2$s؟</string>
+    <string name="voice_mode_read_back_car">هل أرسل رسالتك إلى %1$s؟</string>
     <string name="voice_mode_reminder">طلبت تذكيرًا باستدعاء معلّق. افتح «بانتظارك» لترى ما ينتظر.</string>
     <string name="voice_mode_reminder_before_lapse">سأذكّرك قبل أن ينتهي.</string>
     <string name="voice_mode_reminder_off">التنبيهات متوقفة لتطبيق tafs، لذا لا يمكنني تذكيرك. بقي بانتظارك.</string>
@@ -3285,6 +3298,7 @@
     <string name="voice_mode_stop">إنهاء وضع الصوت</string>
     <string name="voice_mode_thats_all">هذا كل شيء.</string>
     <string name="voice_mode_thinking">جارٍ التفكير</string>
+    <string name="voice_mode_unlock_to_send">افتح قفل هاتفك للإرسال.</string>
     <string name="watch_all_chats">كل المحادثات</string>
     <string name="watch_all_your_tafs">جميع tafs لديك</string>
     <string name="watch_already_answered">سبق الرد عليه، أو انتهى.</string>

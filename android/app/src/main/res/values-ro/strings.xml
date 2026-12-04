@@ -419,6 +419,18 @@
     <string name="calendar_weekday_tue">Mar</string>
     <string name="calendar_weekday_wed">Mie</string>
     <string name="calendar_yesterday_date">Ieri · %1$s</string>
+    <string name="car_ask_a_taf">Întreabă un taf</string>
+    <string name="car_kind_access">o modificare a accesului</string>
+    <string name="car_kind_cancellation">o anulare</string>
+    <string name="car_kind_change">o modificare</string>
+    <string name="car_kind_payment">o plată</string>
+    <string name="car_kind_refund">o rambursare</string>
+    <string name="car_kind_reply">un răspuns</string>
+    <string name="car_kind_request">o cerere</string>
+    <string name="car_kind_shipment">o expediere</string>
+    <string name="car_needs_you">Vă așteaptă</string>
+    <string name="car_nothing_waits">Nimic nu vă așteaptă</string>
+    <string name="car_your_tafs">Tafurile dvs.</string>
     <plurals name="card_all_of">
         <item quantity="one">Tot Cardul</item>
         <item quantity="few">Toate Cardurile</item>
@@ -3044,6 +3056,7 @@
     <string name="voice_mode_not_sent">Netrimis.</string>
     <string name="voice_mode_nothing_waits">Nimic nu vă așteaptă.</string>
     <string name="voice_mode_read_back">Trimiteți către %1$s: %2$s?</string>
+    <string name="voice_mode_read_back_car">Trimiteți mesajul dvs. către %1$s?</string>
     <string name="voice_mode_reminder">Ați cerut un memento pentru un apel reținut. Deschideți Vă așteaptă ca să vedeți ce așteaptă.</string>
     <string name="voice_mode_reminder_before_lapse">Vă reamintesc înainte să expire.</string>
     <string name="voice_mode_reminder_off">Alertele tafs sunt dezactivate, așa că nu vă pot reaminti. Rămâne în așteptare.</string>
@@ -3054,6 +3067,7 @@
     <string name="voice_mode_stop">Ieșiți din modul vocal</string>
     <string name="voice_mode_thats_all">Asta e tot.</string>
     <string name="voice_mode_thinking">Se gândește</string>
+    <string name="voice_mode_unlock_to_send">Deblocați telefonul pentru a trimite.</string>
     <string name="watch_all_chats">Toate conversațiile</string>
     <string name="watch_all_your_tafs">Toate tafurile dvs.</string>
     <string name="watch_already_answered">S-a răspuns deja sau s-a încheiat.</string>

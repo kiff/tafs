@@ -409,6 +409,18 @@
     <string name="calendar_weekday_tue">Ç.a.</string>
     <string name="calendar_weekday_wed">Çər</string>
     <string name="calendar_yesterday_date">Dünən · %1$s</string>
+    <string name="car_ask_a_taf">Tafdan soruş</string>
+    <string name="car_kind_access">giriş dəyişikliyi</string>
+    <string name="car_kind_cancellation">ləğvetmə</string>
+    <string name="car_kind_change">dəyişiklik</string>
+    <string name="car_kind_payment">ödəniş</string>
+    <string name="car_kind_refund">geri qaytarma</string>
+    <string name="car_kind_reply">cavab</string>
+    <string name="car_kind_request">sorğu</string>
+    <string name="car_kind_shipment">göndəriş</string>
+    <string name="car_needs_you">Sizi gözləyir</string>
+    <string name="car_nothing_waits">Sizi gözləyən heç nə yoxdur</string>
+    <string name="car_your_tafs">Taf-larınız</string>
     <plurals name="card_all_of">
         <item quantity="one">Card-ın hamısı</item>
         <item quantity="other">Card-ların hamısı</item>
@@ -2967,6 +2979,7 @@
     <string name="voice_mode_not_sent">Göndərilmədi.</string>
     <string name="voice_mode_nothing_waits">Sizi gözləyən heç nə yoxdur.</string>
     <string name="voice_mode_read_back">%1$s adlı tafa göndərilsin? %2$s</string>
+    <string name="voice_mode_read_back_car">Mesajınız %1$s adlı tafa göndərilsin?</string>
     <string name="voice_mode_reminder">Saxlanılan çağırış barədə xatırlatma istədiniz. Nəyin gözlədiyini görmək üçün «Sizi gözləyir» bölməsini açın.</string>
     <string name="voice_mode_reminder_before_lapse">Vaxtı bitməzdən əvvəl xatırladacağam.</string>
     <string name="voice_mode_reminder_off">tafs üçün bildirişlər söndürülüb, ona görə xatırlada bilmirəm. Gözləməyə saxlanıldı.</string>
@@ -2977,6 +2990,7 @@
     <string name="voice_mode_stop">Səs rejimindən çıx</string>
     <string name="voice_mode_thats_all">Bu qədər.</string>
     <string name="voice_mode_thinking">Düşünür</string>
+    <string name="voice_mode_unlock_to_send">Göndərmək üçün telefonunuzun kilidini açın.</string>
     <string name="watch_all_chats">Bütün söhbətlər</string>
     <string name="watch_all_your_tafs">Bütün taf-larınız</string>
     <string name="watch_already_answered">Artıq cavablandırılıb və ya bitib.</string>

@@ -820,6 +820,32 @@ enum Words {
         /// Yesterday · {date}
         static func yesterdayDate(date: String) -> String { Words.line("calendar.yesterday_date", date) }
     }
+    enum Car {
+        /// Ask a taf
+        static var askATaf: String { Words.line("car.ask_a_taf") }
+        /// an access change
+        static var kindAccess: String { Words.line("car.kind_access") }
+        /// a cancellation
+        static var kindCancellation: String { Words.line("car.kind_cancellation") }
+        /// a change
+        static var kindChange: String { Words.line("car.kind_change") }
+        /// a payment
+        static var kindPayment: String { Words.line("car.kind_payment") }
+        /// a refund
+        static var kindRefund: String { Words.line("car.kind_refund") }
+        /// a reply
+        static var kindReply: String { Words.line("car.kind_reply") }
+        /// a request
+        static var kindRequest: String { Words.line("car.kind_request") }
+        /// a shipment
+        static var kindShipment: String { Words.line("car.kind_shipment") }
+        /// Needs you
+        static var needsYou: String { Words.line("car.needs_you") }
+        /// Nothing needs you
+        static var nothingWaits: String { Words.line("car.nothing_waits") }
+        /// Your tafs
+        static var yourTafs: String { Words.line("car.your_tafs") }
+    }
     enum Card {
         /// All of the Cards
         static func allOf(count: Int) -> String { Words.count("card.all_of", count) }
@@ -5921,6 +5947,8 @@ enum Words {
         static var nothingWaits: String { Words.line("voice_mode.nothing_waits") }
         /// Send to {taf}: {words}?
         static func readBack(taf: String, words: String) -> String { Words.line("voice_mode.read_back", taf, words) }
+        /// Send your message to {taf}?
+        static func readBackCar(taf: String) -> String { Words.line("voice_mode.read_back_car", taf) }
         /// You asked to be reminded of a held call. Open Needs you to see what's waiting.
         static var reminder: String { Words.line("voice_mode.reminder") }
         /// I'll remind you before it lapses.
@@ -5941,6 +5969,8 @@ enum Words {
         static var thatsAll: String { Words.line("voice_mode.thats_all") }
         /// Thinking
         static var thinking: String { Words.line("voice_mode.thinking") }
+        /// Unlock your phone to send.
+        static var unlockToSend: String { Words.line("voice_mode.unlock_to_send") }
     }
     enum Watch {
         /// All chats

@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "לשאול taf",
+  "car.kind_access": "שינוי בהרשאות גישה",
+  "car.kind_cancellation": "ביטול",
+  "car.kind_change": "שינוי",
+  "car.kind_payment": "תשלום",
+  "car.kind_refund": "החזר כספי",
+  "car.kind_reply": "תשובה",
+  "car.kind_request": "בקשה",
+  "car.kind_shipment": "משלוח",
+  "car.needs_you": "זקוק לך",
+  "car.nothing_waits": "אף אחד לא זקוק לך",
+  "car.your_tafs": "ה-taf שלך"
+}

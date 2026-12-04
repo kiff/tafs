@@ -78,6 +78,15 @@ targets:
         NSSupportsLiveActivities: true
         # A silent push says a held call was answered elsewhere, so its alert goes.
         UIBackgroundModes: [remote-notification]
+        # CarPlay (docs/ios-app.md › CarPlay): the car's scene, beside SwiftUI's own window scene. It shows nothing but
+        # an empty list until VoiceMode.on, and the car lists the app only once the entitlement is in the profile.
+        UIApplicationSceneManifest:
+          # One window, as before: the car's scene isn't a second window of the app.
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            CPTemplateApplicationSceneSessionRoleApplication:
+              - UISceneConfigurationName: CarPlay
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).CarScene
         CFBundleURLTypes:
           - CFBundleURLName: bot.tafs.app
             CFBundleURLSchemes: [tafs]

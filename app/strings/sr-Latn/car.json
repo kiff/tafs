@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "Pitaj taf",
+  "car.kind_access": "promena pristupa",
+  "car.kind_cancellation": "otkazivanje",
+  "car.kind_change": "promena",
+  "car.kind_payment": "plaćanje",
+  "car.kind_refund": "povraćaj novca",
+  "car.kind_reply": "odgovor",
+  "car.kind_request": "zahtev",
+  "car.kind_shipment": "pošiljka",
+  "car.needs_you": "Čeka vas",
+  "car.nothing_waits": "Ništa ne čeka vas",
+  "car.your_tafs": "Vaši tafovi"
+}

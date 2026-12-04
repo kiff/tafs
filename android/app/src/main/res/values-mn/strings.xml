@@ -409,6 +409,18 @@
     <string name="calendar_weekday_tue">Мя</string>
     <string name="calendar_weekday_wed">Лх</string>
     <string name="calendar_yesterday_date">Өчигдөр · %1$s</string>
+    <string name="car_ask_a_taf">Taf-аас асуух</string>
+    <string name="car_kind_access">хандалтын өөрчлөлт</string>
+    <string name="car_kind_cancellation">цуцлалт</string>
+    <string name="car_kind_change">өөрчлөлт</string>
+    <string name="car_kind_payment">төлбөр</string>
+    <string name="car_kind_refund">буцаан олголт</string>
+    <string name="car_kind_reply">хариу</string>
+    <string name="car_kind_request">хүсэлт</string>
+    <string name="car_kind_shipment">илгээмж</string>
+    <string name="car_needs_you">Таныг хүлээж байна</string>
+    <string name="car_nothing_waits">Таныг юу ч хүлээхгүй байна</string>
+    <string name="car_your_tafs">Таны taf-ууд</string>
     <plurals name="card_all_of">
         <item quantity="one">Card-ын бүгд</item>
         <item quantity="other">Card-уудын бүгд</item>
@@ -2967,6 +2979,7 @@
     <string name="voice_mode_not_sent">Илгээгдээгүй.</string>
     <string name="voice_mode_nothing_waits">Таныг хүлээж буй зүйл алга.</string>
     <string name="voice_mode_read_back">%1$s руу илгээх үү? %2$s</string>
+    <string name="voice_mode_read_back_car">Таны мессежийг %1$s руу илгээх үү?</string>
     <string name="voice_mode_reminder">Та түр барьсан дуудлагын талаар сануулахыг хүссэн. Юу хүлээж байгааг харахын тулд «Таныг хүлээж байна»-г нээнэ үү.</string>
     <string name="voice_mode_reminder_before_lapse">Хугацаа нь дуусахаас өмнө сануулна.</string>
     <string name="voice_mode_reminder_off">tafs-ийн мэдэгдэл унтраастай тул сануулж чадахгүй. Хүлээлгэж үлдээлээ.</string>
@@ -2977,6 +2990,7 @@
     <string name="voice_mode_stop">Дуут горимоос гарах</string>
     <string name="voice_mode_thats_all">Ингээд боллоо.</string>
     <string name="voice_mode_thinking">Бодож байна</string>
+    <string name="voice_mode_unlock_to_send">Илгээхийн тулд утасныхаа түгжээг тайлна уу.</string>
     <string name="watch_all_chats">Бүх чат</string>
     <string name="watch_all_your_tafs">Таны бүх taf</string>
     <string name="watch_already_answered">Аль хэдийн хариулсан, эсвэл дууссан.</string>

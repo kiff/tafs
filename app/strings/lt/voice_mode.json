@@ -13,6 +13,7 @@
   "voice_mode.not_sent": "Neišsiųsta.",
   "voice_mode.nothing_waits": "Niekas jūsų nelaukia.",
   "voice_mode.read_back": "Siųsti {taf}: {words}?",
+  "voice_mode.read_back_car": "Siųsti jūsų žinutę: {taf}?",
   "voice_mode.reminder": "Prašėte priminti apie sulaikytą užklausą. Atidarykite „Laukia jūsų“ ir pamatysite, kas laukia.",
   "voice_mode.reminder_before_lapse": "Priminsiu, kol ji dar galioja.",
   "voice_mode.reminder_off": "tafs pranešimai išjungti, todėl negaliu priminti. Palikta laukti.",
@@ -22,5 +23,6 @@
   "voice_mode.start": "Kalbėtis: {taf}",
   "voice_mode.stop": "Baigti balso režimą",
   "voice_mode.thats_all": "Tai viskas.",
-  "voice_mode.thinking": "Galvojama"
+  "voice_mode.thinking": "Galvojama",
+  "voice_mode.unlock_to_send": "Kad išsiųstumėte, atrakinkite telefoną."
 }

@@ -12,6 +12,7 @@
   "voice_mode.not_sent": "Non inviato.",
   "voice_mode.nothing_waits": "Niente ti aspetta.",
   "voice_mode.read_back": "Inviare a {taf}: {words}?",
+  "voice_mode.read_back_car": "Inviare il tuo messaggio a {taf}?",
   "voice_mode.reminder": "Hai chiesto un promemoria per una chiamata trattenuta. Apri Ti aspetta per vedere cosa aspetta.",
   "voice_mode.reminder_before_lapse": "Te la ricorderò prima che scada.",
   "voice_mode.reminder_off": "Gli avvisi di tafs sono disattivati, quindi non posso ricordartela. Resta in attesa.",
@@ -21,5 +22,6 @@
   "voice_mode.start": "Parla con {taf}",
   "voice_mode.stop": "Esci dalla modalità vocale",
   "voice_mode.thats_all": "È tutto.",
-  "voice_mode.thinking": "Sta pensando"
+  "voice_mode.thinking": "Sta pensando",
+  "voice_mode.unlock_to_send": "Sblocca il telefono per inviare."
 }

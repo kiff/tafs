@@ -12,6 +12,7 @@
   "voice_mode.not_sent": "No enviat.",
   "voice_mode.nothing_waits": "No hi ha res que et necessiti.",
   "voice_mode.read_back": "Vols enviar a {taf}: {words}?",
+  "voice_mode.read_back_car": "Vols enviar el teu missatge a {taf}?",
   "voice_mode.reminder": "Has demanat un recordatori d'una crida retinguda. Obre «Et necessita» per veure què espera.",
   "voice_mode.reminder_before_lapse": "T'ho recordaré abans que caduqui.",
   "voice_mode.reminder_off": "Les alertes de tafs estan desactivades, així que no t'ho puc recordar. Queda en espera.",
@@ -21,5 +22,6 @@
   "voice_mode.start": "Parla amb {taf}",
   "voice_mode.stop": "Surt del mode de veu",
   "voice_mode.thats_all": "Això és tot.",
-  "voice_mode.thinking": "Pensant"
+  "voice_mode.thinking": "Pensant",
+  "voice_mode.unlock_to_send": "Desbloqueja el telèfon per enviar-lo."
 }

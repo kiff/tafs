@@ -13,6 +13,7 @@
   "voice_mode.not_sent": "לא נשלח.",
   "voice_mode.nothing_waits": "אין שום דבר שזקוק לך.",
   "voice_mode.read_back": "לשלוח ל-{taf}: {words}?",
+  "voice_mode.read_back_car": "לשלוח את ההודעה שלך ל-{taf}?",
   "voice_mode.reminder": "ביקשת תזכורת על קריאה מוחזקת. אפשר לפתוח את \"זקוק לך\" כדי לראות מה ממתין.",
   "voice_mode.reminder_before_lapse": "אזכיר לך לפני שתוקפה יפוג.",
   "voice_mode.reminder_off": "ההתראות של tafs כבויות, ולכן אין לי אפשרות להזכיר לך. נשאר בהמתנה.",
@@ -22,5 +23,6 @@
   "voice_mode.start": "שיחה עם {taf}",
   "voice_mode.stop": "יציאה ממצב קולי",
   "voice_mode.thats_all": "זה הכול.",
-  "voice_mode.thinking": "חושב"
+  "voice_mode.thinking": "חושב",
+  "voice_mode.unlock_to_send": "כדי לשלוח, יש לבטל את נעילת הטלפון."
 }

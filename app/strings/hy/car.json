@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "Հարցնել taf-ին",
+  "car.kind_access": "մուտքի փոփոխություն",
+  "car.kind_cancellation": "չեղարկում",
+  "car.kind_change": "փոփոխություն",
+  "car.kind_payment": "վճարում",
+  "car.kind_refund": "գումարի վերադարձ",
+  "car.kind_reply": "պատասխան",
+  "car.kind_request": "հարցում",
+  "car.kind_shipment": "առաքում",
+  "car.needs_you": "Սպասում է ձեզ",
+  "car.nothing_waits": "Ոչինչ չի սպասում ձեզ",
+  "car.your_tafs": "Ձեր taf-երը"
+}

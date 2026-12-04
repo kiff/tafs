@@ -12,6 +12,7 @@
   "voice_mode.not_sent": "नहीं भेजा गया।",
   "voice_mode.nothing_waits": "किसी चीज़ को आपकी ज़रूरत नहीं है।",
   "voice_mode.read_back": "{taf} को भेजें? {words}",
+  "voice_mode.read_back_car": "आपका संदेश {taf} को भेजें?",
   "voice_mode.reminder": "आपने एक रोकी गई कॉल की याद दिलाने को कहा था। क्या इंतज़ार कर रहा है, यह देखने के लिए \"आपका इंतज़ार\" खोलें।",
   "voice_mode.reminder_before_lapse": "इसकी अवधि खत्म होने से पहले याद दिलाया जाएगा।",
   "voice_mode.reminder_off": "tafs के अलर्ट बंद हैं, इसलिए याद नहीं दिलाया जा सकता। इंतज़ार में रखा गया।",
@@ -21,5 +22,6 @@
   "voice_mode.start": "{taf} से बात करें",
   "voice_mode.stop": "वॉइस मोड बंद करें",
   "voice_mode.thats_all": "बस इतना ही।",
-  "voice_mode.thinking": "सोच रहा है"
+  "voice_mode.thinking": "सोच रहा है",
+  "voice_mode.unlock_to_send": "भेजने के लिए अपना फ़ोन अनलॉक करें।"
 }

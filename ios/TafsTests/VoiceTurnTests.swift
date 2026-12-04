@@ -198,6 +198,14 @@ final class VoiceTurnTests: XCTestCase {
         XCTAssertEqual(t.state, .listening)
     }
 
+    /// In the car, nothing is sent until the phone has been unlocked since it connected: voice says so and listens again.
+    func testInTheCarAMessageWaitsForTheUnlock() {
+        var t = confirming("Pause refunds", .car)
+        _ = t.handle(.heard("yes"))
+        XCTAssertEqual(t.handle(.sent(.locked)), [.workingSound(false), .say(.unlockToSend), .openMic])
+        XCTAssertEqual(t.state, .listening)
+    }
+
     /// tafs cloud refused the spoken words (409 `needs_your_phone`: they'd answer a question that gates an action):
     /// nothing was sent, and voice says the phone is needed.
     func testARefusedSpokenAnswerNeedsThePhone() {

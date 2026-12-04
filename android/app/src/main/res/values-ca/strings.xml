@@ -409,6 +409,18 @@
     <string name="calendar_weekday_tue">dt.</string>
     <string name="calendar_weekday_wed">dc.</string>
     <string name="calendar_yesterday_date">Ahir · %1$s</string>
+    <string name="car_ask_a_taf">Pregunta a un taf</string>
+    <string name="car_kind_access">un canvi d\'accés</string>
+    <string name="car_kind_cancellation">una cancel·lació</string>
+    <string name="car_kind_change">un canvi</string>
+    <string name="car_kind_payment">un pagament</string>
+    <string name="car_kind_refund">un reemborsament</string>
+    <string name="car_kind_reply">una resposta</string>
+    <string name="car_kind_request">una sol·licitud</string>
+    <string name="car_kind_shipment">un enviament</string>
+    <string name="car_needs_you">Et necessita</string>
+    <string name="car_nothing_waits">Res no et necessita</string>
+    <string name="car_your_tafs">Els teus taf</string>
     <plurals name="card_all_of">
         <item quantity="one">Tot el Card</item>
         <item quantity="other">Tots els Card</item>
@@ -2967,6 +2979,7 @@
     <string name="voice_mode_not_sent">No enviat.</string>
     <string name="voice_mode_nothing_waits">No hi ha res que et necessiti.</string>
     <string name="voice_mode_read_back">Vols enviar a %1$s: %2$s?</string>
+    <string name="voice_mode_read_back_car">Vols enviar el teu missatge a %1$s?</string>
     <string name="voice_mode_reminder">Has demanat un recordatori d\'una crida retinguda. Obre «Et necessita» per veure què espera.</string>
     <string name="voice_mode_reminder_before_lapse">T\'ho recordaré abans que caduqui.</string>
     <string name="voice_mode_reminder_off">Les alertes de tafs estan desactivades, així que no t\'ho puc recordar. Queda en espera.</string>
@@ -2977,6 +2990,7 @@
     <string name="voice_mode_stop">Surt del mode de veu</string>
     <string name="voice_mode_thats_all">Això és tot.</string>
     <string name="voice_mode_thinking">Pensant</string>
+    <string name="voice_mode_unlock_to_send">Desbloqueja el telèfon per enviar-lo.</string>
     <string name="watch_all_chats">Tots els xats</string>
     <string name="watch_all_your_tafs">Tots els teus taf</string>
     <string name="watch_already_answered">Ja s\'ha respost, o ha acabat.</string>

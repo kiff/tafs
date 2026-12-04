@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "Kérdezz egy tafot",
+  "car.kind_access": "hozzáférés-módosítás",
+  "car.kind_cancellation": "lemondás",
+  "car.kind_change": "módosítás",
+  "car.kind_payment": "fizetés",
+  "car.kind_refund": "visszatérítés",
+  "car.kind_reply": "válasz",
+  "car.kind_request": "kérés",
+  "car.kind_shipment": "szállítmány",
+  "car.needs_you": "Rád vár",
+  "car.nothing_waits": "Semmi sem vár rád",
+  "car.your_tafs": "Tafjaid"
+}

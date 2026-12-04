@@ -409,6 +409,18 @@
     <string name="calendar_weekday_tue">სამ</string>
     <string name="calendar_weekday_wed">ოთხ</string>
     <string name="calendar_yesterday_date">გუშინ · %1$s</string>
+    <string name="car_ask_a_taf">ჰკითხეთ taf-ს</string>
+    <string name="car_kind_access">წვდომის ცვლილება</string>
+    <string name="car_kind_cancellation">გაუქმება</string>
+    <string name="car_kind_change">ცვლილება</string>
+    <string name="car_kind_payment">გადახდა</string>
+    <string name="car_kind_refund">თანხის დაბრუნება</string>
+    <string name="car_kind_reply">პასუხი</string>
+    <string name="car_kind_request">მოთხოვნა</string>
+    <string name="car_kind_shipment">გზავნილი</string>
+    <string name="car_needs_you">გელოდებათ</string>
+    <string name="car_nothing_waits">არაფერი გელოდებათ</string>
+    <string name="car_your_tafs">თქვენი taf-ები</string>
     <plurals name="card_all_of">
         <item quantity="one">მთელი Card</item>
         <item quantity="other">ყველა Card</item>
@@ -2967,6 +2979,7 @@
     <string name="voice_mode_not_sent">არ გაიგზავნა.</string>
     <string name="voice_mode_nothing_waits">არაფერი გელოდებათ.</string>
     <string name="voice_mode_read_back">გავუგზავნო %1$s-ს: %2$s?</string>
+    <string name="voice_mode_read_back_car">გავუგზავნო თქვენი შეტყობინება %1$s-ს?</string>
     <string name="voice_mode_reminder">თქვენ ითხოვეთ შეხსენება დაკავებულ ზარზე. გახსენით „გელოდებათ“, რომ ნახოთ, რა ელოდება.</string>
     <string name="voice_mode_reminder_before_lapse">შეგახსენებთ, სანამ ვადა გაუვა.</string>
     <string name="voice_mode_reminder_off">tafs-ის შეტყობინებები გამორთულია, ამიტომ ვერ შეგახსენებთ. მოლოდინში დარჩა.</string>
@@ -2977,6 +2990,7 @@
     <string name="voice_mode_stop">ხმოვანი რეჟიმიდან გასვლა</string>
     <string name="voice_mode_thats_all">სულ ეს არის.</string>
     <string name="voice_mode_thinking">ფიქრი</string>
+    <string name="voice_mode_unlock_to_send">გასაგზავნად განბლოკეთ ტელეფონი.</string>
     <string name="watch_all_chats">ყველა ჩატი</string>
     <string name="watch_all_your_tafs">თქვენი ყველა taf</string>
     <string name="watch_already_answered">უკვე უპასუხეს, ან დასრულდა.</string>

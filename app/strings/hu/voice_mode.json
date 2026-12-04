@@ -12,6 +12,7 @@
   "voice_mode.not_sent": "Nincs elküldve.",
   "voice_mode.nothing_waits": "Semmi sem vár rád.",
   "voice_mode.read_back": "Elküldöd neki: {taf}? {words}",
+  "voice_mode.read_back_car": "Elküldöd az üzeneted neki: {taf}?",
   "voice_mode.reminder": "Emlékeztetőt kértél egy visszatartott hívásról. Nyisd meg a Rád vár részt, és nézd meg, mi vár.",
   "voice_mode.reminder_before_lapse": "Emlékeztetlek, mielőtt lejár.",
   "voice_mode.reminder_off": "A tafs értesítései ki vannak kapcsolva, ezért nem tudlak emlékeztetni. Várakozik tovább.",
@@ -21,5 +22,6 @@
   "voice_mode.start": "Beszélgetés: {taf}",
   "voice_mode.stop": "Hangmód befejezése",
   "voice_mode.thats_all": "Ennyi volt.",
-  "voice_mode.thinking": "Gondolkodás"
+  "voice_mode.thinking": "Gondolkodás",
+  "voice_mode.unlock_to_send": "A küldéshez oldd fel a telefonod."
 }

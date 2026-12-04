@@ -12,6 +12,7 @@
   "voice_mode.not_sent": "পাঠানো হয়নি।",
   "voice_mode.nothing_waits": "কিছুই আপনার অপেক্ষায় নেই।",
   "voice_mode.read_back": "{taf}-কে পাঠাব? {words}",
+  "voice_mode.read_back_car": "আপনার বার্তা {taf}-কে পাঠাব?",
   "voice_mode.reminder": "আপনি একটি ধরে রাখা কলের কথা মনে করিয়ে দিতে বলেছিলেন। কী অপেক্ষা করছে দেখতে \"আপনার অপেক্ষায়\" খুলুন।",
   "voice_mode.reminder_before_lapse": "মেয়াদ শেষ হওয়ার আগে মনে করিয়ে দেব।",
   "voice_mode.reminder_off": "tafs-এর সতর্কবার্তা বন্ধ, তাই মনে করিয়ে দিতে পারব না। অপেক্ষায় রাখা হলো।",
@@ -21,5 +22,6 @@
   "voice_mode.start": "{taf}-এর সঙ্গে কথা বলুন",
   "voice_mode.stop": "ভয়েস মোড শেষ করুন",
   "voice_mode.thats_all": "এই পর্যন্তই।",
-  "voice_mode.thinking": "ভাবা হচ্ছে"
+  "voice_mode.thinking": "ভাবা হচ্ছে",
+  "voice_mode.unlock_to_send": "পাঠাতে আপনার ফোন আনলক করুন।"
 }

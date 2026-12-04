@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "សួរ taf",
+  "car.kind_access": "ការផ្លាស់ប្តូរសិទ្ធិចូលប្រើ",
+  "car.kind_cancellation": "ការលុបចោល",
+  "car.kind_change": "ការផ្លាស់ប្តូរ",
+  "car.kind_payment": "ការទូទាត់",
+  "car.kind_refund": "ការសងប្រាក់វិញ",
+  "car.kind_reply": "ការឆ្លើយតប",
+  "car.kind_request": "សំណើ",
+  "car.kind_shipment": "ការដឹកជញ្ជូន",
+  "car.needs_you": "ត្រូវការអ្នក",
+  "car.nothing_waits": "គ្មានអ្វីត្រូវការអ្នកទេ។",
+  "car.your_tafs": "taf របស់អ្នក"
+}

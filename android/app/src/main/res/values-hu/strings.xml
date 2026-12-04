@@ -409,6 +409,18 @@
     <string name="calendar_weekday_tue">K</string>
     <string name="calendar_weekday_wed">Sze</string>
     <string name="calendar_yesterday_date">Tegnap · %1$s</string>
+    <string name="car_ask_a_taf">Kérdezz egy tafot</string>
+    <string name="car_kind_access">hozzáférés-módosítás</string>
+    <string name="car_kind_cancellation">lemondás</string>
+    <string name="car_kind_change">módosítás</string>
+    <string name="car_kind_payment">fizetés</string>
+    <string name="car_kind_refund">visszatérítés</string>
+    <string name="car_kind_reply">válasz</string>
+    <string name="car_kind_request">kérés</string>
+    <string name="car_kind_shipment">szállítmány</string>
+    <string name="car_needs_you">Rád vár</string>
+    <string name="car_nothing_waits">Semmi sem vár rád</string>
+    <string name="car_your_tafs">Tafjaid</string>
     <plurals name="card_all_of">
         <item quantity="one">A teljes Card</item>
         <item quantity="other">Az összes Card</item>
@@ -2967,6 +2979,7 @@
     <string name="voice_mode_not_sent">Nincs elküldve.</string>
     <string name="voice_mode_nothing_waits">Semmi sem vár rád.</string>
     <string name="voice_mode_read_back">Elküldöd neki: %1$s? %2$s</string>
+    <string name="voice_mode_read_back_car">Elküldöd az üzeneted neki: %1$s?</string>
     <string name="voice_mode_reminder">Emlékeztetőt kértél egy visszatartott hívásról. Nyisd meg a Rád vár részt, és nézd meg, mi vár.</string>
     <string name="voice_mode_reminder_before_lapse">Emlékeztetlek, mielőtt lejár.</string>
     <string name="voice_mode_reminder_off">A tafs értesítései ki vannak kapcsolva, ezért nem tudlak emlékeztetni. Várakozik tovább.</string>
@@ -2977,6 +2990,7 @@
     <string name="voice_mode_stop">Hangmód befejezése</string>
     <string name="voice_mode_thats_all">Ennyi volt.</string>
     <string name="voice_mode_thinking">Gondolkodás</string>
+    <string name="voice_mode_unlock_to_send">A küldéshez oldd fel a telefonod.</string>
     <string name="watch_all_chats">Összes csevegés</string>
     <string name="watch_all_your_tafs">Összes tafod</string>
     <string name="watch_already_answered">Már megválaszolva, vagy véget ért.</string>

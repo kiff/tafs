@@ -11,6 +11,7 @@
   "voice_mode.not_sent": "未傳送。",
   "voice_mode.nothing_waits": "目前沒有需要您處理的事項。",
   "voice_mode.read_back": "要傳送給{taf}嗎？{words}",
+  "voice_mode.read_back_car": "要將您的訊息傳送給{taf}嗎？",
   "voice_mode.reminder": "您要求提醒一個已保留的呼叫。請開啟「等您處理」查看待處理的項目。",
   "voice_mode.reminder_before_lapse": "我會在到期前提醒您。",
   "voice_mode.reminder_off": "tafs 的通知已關閉，因此無法提醒您。已繼續保留。",
@@ -20,5 +21,6 @@
   "voice_mode.start": "與{taf}對話",
   "voice_mode.stop": "結束語音模式",
   "voice_mode.thats_all": "就這些。",
-  "voice_mode.thinking": "正在思考"
+  "voice_mode.thinking": "正在思考",
+  "voice_mode.unlock_to_send": "請解鎖手機以傳送。"
 }

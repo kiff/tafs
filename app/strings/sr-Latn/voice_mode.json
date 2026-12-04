@@ -13,6 +13,7 @@
   "voice_mode.not_sent": "Nije poslato.",
   "voice_mode.nothing_waits": "Ništa vas ne čeka.",
   "voice_mode.read_back": "Poslati tafu {taf}: {words}?",
+  "voice_mode.read_back_car": "Poslati vašu poruku tafu {taf}?",
   "voice_mode.reminder": "Tražili ste podsetnik za zadržani poziv. Otvorite „Čeka vas“ da vidite šta čeka.",
   "voice_mode.reminder_before_lapse": "Podsetiću vas pre nego što istekne.",
   "voice_mode.reminder_off": "Obaveštenja za tafs su isključena, pa ne mogu da vas podsetim. Ostavljeno da čeka.",
@@ -22,5 +23,6 @@
   "voice_mode.start": "Razgovor sa tafom {taf}",
   "voice_mode.stop": "Završi glasovni režim",
   "voice_mode.thats_all": "To je sve.",
-  "voice_mode.thinking": "Razmišljanje"
+  "voice_mode.thinking": "Razmišljanje",
+  "voice_mode.unlock_to_send": "Otključajte telefon da biste poslali."
 }

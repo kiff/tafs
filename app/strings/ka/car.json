@@ -1,0 +1,14 @@
+{
+  "car.ask_a_taf": "ჰკითხეთ taf-ს",
+  "car.kind_access": "წვდომის ცვლილება",
+  "car.kind_cancellation": "გაუქმება",
+  "car.kind_change": "ცვლილება",
+  "car.kind_payment": "გადახდა",
+  "car.kind_refund": "თანხის დაბრუნება",
+  "car.kind_reply": "პასუხი",
+  "car.kind_request": "მოთხოვნა",
+  "car.kind_shipment": "გზავნილი",
+  "car.needs_you": "გელოდებათ",
+  "car.nothing_waits": "არაფერი გელოდებათ",
+  "car.your_tafs": "თქვენი taf-ები"
+}

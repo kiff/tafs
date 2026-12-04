@@ -399,6 +399,18 @@
     <string name="calendar_weekday_tue">T3</string>
     <string name="calendar_weekday_wed">T4</string>
     <string name="calendar_yesterday_date">Hôm qua · %1$s</string>
+    <string name="car_ask_a_taf">Hỏi một taf</string>
+    <string name="car_kind_access">một thay đổi quyền truy cập</string>
+    <string name="car_kind_cancellation">một lần hủy</string>
+    <string name="car_kind_change">một thay đổi</string>
+    <string name="car_kind_payment">một khoản thanh toán</string>
+    <string name="car_kind_refund">một khoản hoàn tiền</string>
+    <string name="car_kind_reply">một câu trả lời</string>
+    <string name="car_kind_request">một yêu cầu</string>
+    <string name="car_kind_shipment">một lô hàng</string>
+    <string name="car_needs_you">Đang chờ bạn</string>
+    <string name="car_nothing_waits">Không có gì đang chờ bạn</string>
+    <string name="car_your_tafs">Các tafs của bạn</string>
     <plurals name="card_all_of">
         <item quantity="other">Toàn bộ các Card</item>
     </plurals>
@@ -2890,6 +2902,7 @@
     <string name="voice_mode_not_sent">Chưa gửi.</string>
     <string name="voice_mode_nothing_waits">Không có gì cần bạn.</string>
     <string name="voice_mode_read_back">Gửi cho %1$s: %2$s?</string>
+    <string name="voice_mode_read_back_car">Gửi tin nhắn của bạn cho %1$s?</string>
     <string name="voice_mode_reminder">Bạn đã yêu cầu nhắc về một lượt gọi đang giữ. Mở Đang chờ bạn để xem những gì đang chờ.</string>
     <string name="voice_mode_reminder_before_lapse">Tôi sẽ nhắc bạn trước khi hết hạn.</string>
     <string name="voice_mode_reminder_off">Thông báo của tafs đang tắt nên tôi không thể nhắc bạn. Đã để chờ.</string>
@@ -2900,6 +2913,7 @@
     <string name="voice_mode_stop">Thoát chế độ giọng nói</string>
     <string name="voice_mode_thats_all">Vậy thôi.</string>
     <string name="voice_mode_thinking">Đang suy nghĩ</string>
+    <string name="voice_mode_unlock_to_send">Mở khóa điện thoại để gửi.</string>
     <string name="watch_all_chats">Mọi cuộc trò chuyện</string>
     <string name="watch_all_your_tafs">Mọi taf của bạn</string>
     <string name="watch_already_answered">Đã được trả lời, hoặc đã kết thúc.</string>

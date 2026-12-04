@@ -13,6 +13,7 @@
   "voice_mode.not_sent": "Netrimis.",
   "voice_mode.nothing_waits": "Nimic nu vă așteaptă.",
   "voice_mode.read_back": "Trimiteți către {taf}: {words}?",
+  "voice_mode.read_back_car": "Trimiteți mesajul dvs. către {taf}?",
   "voice_mode.reminder": "Ați cerut un memento pentru un apel reținut. Deschideți Vă așteaptă ca să vedeți ce așteaptă.",
   "voice_mode.reminder_before_lapse": "Vă reamintesc înainte să expire.",
   "voice_mode.reminder_off": "Alertele tafs sunt dezactivate, așa că nu vă pot reaminti. Rămâne în așteptare.",
@@ -22,5 +23,6 @@
   "voice_mode.start": "Vorbiți cu {taf}",
   "voice_mode.stop": "Ieșiți din modul vocal",
   "voice_mode.thats_all": "Asta e tot.",
-  "voice_mode.thinking": "Se gândește"
+  "voice_mode.thinking": "Se gândește",
+  "voice_mode.unlock_to_send": "Deblocați telefonul pentru a trimite."
 }
