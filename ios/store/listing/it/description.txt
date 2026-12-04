@@ -22,7 +22,7 @@ COSA VEDI
 • Decidi tu cosa è successo davvero: quando un'app non riesce a confermare che un'azione è andata a buon fine, tafs ti chiede «È successo?». Niente viene considerato fatto per supposizione.
 
 I TUOI DATI
-Il taf non vede mai le tue password né i tuoi token. Le approvazioni sono firmate con una chiave custodita nell'hardware sicuro del tuo dispositivo. Blocca ferma un taf, o tutti, all'istante. Niente pubblicità, niente tracker. Elimina il tuo account nell'app, da Account, oppure vedi kiff.dev/it/privacy#delete-account.
+Il taf non vede mai le tue password. Le approvazioni sono firmate con una chiave custodita nell'hardware sicuro del tuo dispositivo. Blocca ferma un taf, o tutti, all'istante. Niente pubblicità, niente tracker. Elimina il tuo account nell'app, da Account, oppure vedi kiff.dev/it/privacy#delete-account.
 
 PIANI
 Solo, con 500 crediti al mese, Solo Plus e Solo Max, con 3.000 e 12.000 crediti al mese, e pacchetti di crediti che non scadono mai, tutti acquistati nell'app tramite l'App Store. Ogni esecuzione di un taf usa crediti per l'IA che ha usato. Un controllo tranquillo, quando non c'è niente di nuovo, non costa nulla. Coach è incluso: abbastanza per configurare circa 4 nuovi lavori al mese. Oltre questa soglia, l'aiuto di Coach usa i tuoi crediti. Non c'è una prova gratuita.
