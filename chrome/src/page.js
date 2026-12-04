@@ -111,6 +111,19 @@
   }
 
   const SECRET_NAMES = /(otp|one.?time|2fa|mfa|totp|verification.?code|security.?code|auth.?code|passcode|pin\b)/i;
+  // A password shown as text, by a "show password" toggle, is still a password: the element was seen as one (it stays one for
+  // as long as this page does), or a word of its name, id, label or placeholder says so.
+  const SEEN_PASSWORD = new WeakSet();
+  const PASSWORD_WORD = /^(password|passwort|passwd|pwd|passphrase)$/i;
+  /** A name's words: where a small letter or digit meets a capital, an acronym meets a word, a letter meets a digit, and on
+   *  anything but a letter or digit (the same split as the address mask's). */
+  function wordsOf(text) {
+    return String(text || "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z])(?=[A-Z][a-z])/g, "$1 ")
+      .replace(/([A-Za-z])([0-9])/g, "$1 $2").split(/[^A-Za-z0-9]+/).filter(Boolean);
+  }
+  function passwordNamed(el) {
+    return ["name", "id", "aria-label", "placeholder"].some((a) => wordsOf(el.getAttribute(a)).some((w) => PASSWORD_WORD.test(w)));
+  }
   const CARD_NAMES = /(card.?number|cardnum|cc.?num|cc-?number|cvc|cvv|csc|card.?code|expir|exp.?date|cc-?exp)/i;
 
   /** A field's kind, as the extension tells fields apart: planque's set (`wireKind`), plus `username` and `radio`. */
@@ -121,7 +134,9 @@
     const named = (el.name || "") + " " + (el.id || "") + " " + (el.getAttribute("aria-label") || "");
     if (tag === "select") return "select";
     if (tag === "textarea") return "textarea";
+    if (type === "password") SEEN_PASSWORD.add(el);
     if (type === "password" || /current-password|new-password/.test(auto)) return "password";
+    if (tag === "input" && (SEEN_PASSWORD.has(el) || passwordNamed(el))) return "password";
     if (/cc-number|cc-csc|cc-exp/.test(auto) || CARD_NAMES.test(named)) return "card";
     if (auto.includes("one-time-code") || SECRET_NAMES.test(named)) return "code";
     if (auto.includes("username")) return "username";
