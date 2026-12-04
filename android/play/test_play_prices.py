@@ -151,6 +151,8 @@ class PlayPrices(unittest.TestCase):
     def test_the_table_refuses_a_bad_row_before_any_call(self):
         for row, why in [
             (dict(self.FR, price="12.99"), ".99"),
+            ({"product": "bot.tafs.solo.monthly", "base_plan": "monthly", "region": "JP", "currency": "JPY", "price": "1599"}, "ends in 98 or 99"),
+            (dict(self.FR, price="12.98"), "ends in 98 or 99"),
             (dict(self.FR, price="12.459"), "plain amount"),
             (dict(self.FR, price="0"), "above zero"),
             (dict(self.FR, price=12.45), "plain amount"),
@@ -217,10 +219,44 @@ class Plan(PlayPrices):
         # Every row it writes is a row the table takes.
         self.table(rows)
 
+    def test_a_98_or_99_ending_becomes_95_whole_or_cents_any_size(self):
+        for cur, x, want in (("EUR", "29.99", "29.95"), ("GBP", "25.99", "25.95"), ("EUR", "7.98", "7.95"),
+                             ("HUF", "3699", "3695"), ("IDR", "149999", "149995"), ("USD", "99.00", "95"),
+                             ("TWD", "298", "295"), ("JPY", "1499", "1495"), ("ILS", "199", "195"), ("INR", "499", "495")):
+            self.assertEqual(p.fix_ending(cur, Decimal(x)), Decimal(want), (cur, x))
+            self.assertTrue(p.bad_ending(cur, Decimal(x)), (cur, x))
+            self.assertFalse(p.bad_ending(cur, p.fix_ending(cur, Decimal(x))), (cur, x))
+        # Any other ending is left as it is.
+        for cur, x in (("USD", "11.49"), ("KRW", "19900"), ("EUR", "12.45"), ("USD", "97"), ("JPY", "1593")):
+            self.assertEqual(p.fix_ending(cur, Decimal(x)), Decimal(x), (cur, x))
+            self.assertFalse(p.bad_ending(cur, Decimal(x)), (cur, x))
+
+    def test_the_plan_fixes_only_the_ending_in_countries_in_no_band_and_lists_them_apart(self):
+        self.store["/subscriptions/bot.tafs.solo.monthly"]["basePlans"][0]["regionalConfigs"].append(
+            {"regionCode": "GB", "newSubscriberAvailability": True, "price": money("GBP", 9, 990_000_000)})
+        self.store["/subscriptions/bot.tafs.solo.monthly"]["basePlans"][0]["regionalConfigs"].append(
+            {"regionCode": "CH", "newSubscriberAvailability": True, "price": money("CHF", 10, 0)})
+        rows, notes = p.plan("tok", self.BANDS)
+        got = {(r["product"], r["region"]): r["price"] for r in rows}
+        self.assertEqual(got[("bot.tafs.solo.monthly", "GB")], "9.95")
+        self.assertNotIn(("bot.tafs.solo.monthly", "CH"), got, "a no-band price not ending in .99 was changed")
+        self.assertIn("bot.tafs.solo.monthly · no band · GB: 9.99 GBP → 9.95", notes)
+        self.table(rows)
+
+    def test_the_table_refuses_a_whole_price_ending_in_98_or_99(self):
+        for cur, price in (("HUF", "3699"), ("IDR", "149999"), ("ILS", "199"), ("JPY", "1999"), ("TWD", "298"), ("USD", "99")):
+            with self.assertRaises(ValueError) as e:
+                self.table([{"product": "bot.tafs.solo.monthly", "base_plan": "monthly", "region": "FR", "currency": cur, "price": price}])
+            self.assertIn("ends in 98 or 99", str(e.exception))
+        self.assertEqual(p.round_down(Decimal("3699.7"), "HUF", Decimal("3800")), Decimal("3695"))
+        self.assertEqual(p.round_down(Decimal("199.5"), "INR", Decimal("200")), Decimal("195"))
+
     def test_rounding_never_lands_on_99(self):
-        self.assertEqual(p.round_down(Decimal("10.996"), "USD", Decimal("11.49")), Decimal("10.98"))
+        self.assertEqual(p.round_down(Decimal("10.996"), "USD", Decimal("11.49")), Decimal("10.95"))
+        self.assertEqual(p.round_down(Decimal("7.985"), "EUR", Decimal("8.49")), Decimal("7.95"))
         self.assertEqual(p.round_down(Decimal("10.954"), "USD", Decimal("11.49")), Decimal("10.95"))
-        self.assertEqual(p.round_down(Decimal("2499.7"), "EGP", Decimal("2500")), Decimal("2499"))
+        # A whole price ending in 98 or 99 ends in 95 instead, as a cents price does.
+        self.assertEqual(p.round_down(Decimal("2499.7"), "EGP", Decimal("2500")), Decimal("2495"))
         self.assertEqual(p.round_down(Decimal("1593.6"), "JPY", Decimal("1600")), Decimal("1593"))
 
     def test_an_unchanged_cell_is_left_out(self):
@@ -228,7 +264,9 @@ class Plan(PlayPrices):
         bands = {"bands": {"A": {"currency": "USD", "countries": ["US"]}},
                  "products": {"bot.tafs.solo.monthly": {"kind": "subscription", "prices": {"A": "9.95"}}}}
         rows, _ = p.plan("tok", bands)
-        self.assertEqual(rows, [])
+        # The United States is already at its band price, so it's left out. India (₹499, in no band here) is the only
+        # row: a whole price ending in 99, its ending fixed.
+        self.assertEqual([(r["region"], r["price"]) for r in rows], [("IN", "495")])
 
     def test_the_bands_in_the_repository_hold_together(self):
         with open(p.BANDS, encoding="utf-8") as f:
