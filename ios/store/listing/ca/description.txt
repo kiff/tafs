@@ -22,7 +22,7 @@ QUÈ VEUS
 • Tu decideixes què ha passat de debò: quan una app no pot confirmar que una acció s'ha fet, tafs et pregunta «Ha passat això?». Res no es dona per fet per suposició.
 
 LES TEVES DADES
-El taf no veu mai les teves contrasenyes ni els teus tokens. Les aprovacions se signen amb una clau guardada al maquinari segur del teu dispositiu. «Bloqueja» atura un taf, o tots, a l'instant. Sense anuncis ni rastrejadors. Elimina el teu compte a l'app, a Compte, o consulta kiff.dev/ca/privacy#delete-account.
+El taf no veu mai les contrasenyes ni els tokens de les aplicacions que connectes. Les aprovacions se signen amb una clau guardada al maquinari segur del teu dispositiu. «Bloqueja» atura un taf, o tots, a l'instant. Sense anuncis ni rastrejadors. Elimina el teu compte a l'app, a Compte, o consulta kiff.dev/ca/privacy#delete-account.
 
 PLANS
 Solo, amb 500 crèdits al mes, Solo Plus i Solo Max, amb 3.000 i 12.000 crèdits al mes, i paquets de crèdits que no caduquen mai, tots comprats a l'app a través de l'App Store. Cada execució d'un taf fa servir crèdits per la IA que ha utilitzat. Una comprovació silenciosa, quan no hi ha res de nou, no costa res. Coach està inclòs: prou per configurar unes 4 feines noves al mes. A partir d'aquí, l'ajuda de Coach fa servir els teus crèdits. No hi ha prova gratuïta.

@@ -22,7 +22,7 @@ WAT JE ZIET
 • Jij bepaalt wat er echt gebeurd is: als een app niet kan bevestigen dat een actie is gelukt, vraagt tafs je „Is dit gebeurd?” Niets telt op goed geluk als gedaan.
 
 JE GEGEVENS
-Het taf ziet nooit je wachtwoorden of tokens. Goedkeuringen worden ondertekend met een sleutel in de beveiligde hardware van je apparaat. Stilzetten zet één taf, of allemaal, meteen stil. Geen advertenties, geen trackers. Verwijder je account in de app, onder Account, of zie kiff.dev/nl/privacy#delete-account.
+Het taf ziet nooit de wachtwoorden of tokens van de apps die je koppelt. Goedkeuringen worden ondertekend met een sleutel in de beveiligde hardware van je apparaat. Stilzetten zet één taf, of allemaal, meteen stil. Geen advertenties, geen trackers. Verwijder je account in de app, onder Account, of zie kiff.dev/nl/privacy#delete-account.
 
 ABONNEMENTEN
 Solo, met 500 credits per maand, Solo Plus en Solo Max, met 3.000 en 12.000 credits per maand, en creditpakketten die nooit verlopen, alle in de app gekocht via de App Store. Elke run van een taf gebruikt credits voor de AI die het gebruikte. Een rustige controle, als er niets nieuws is, kost niets. Coach is inbegrepen: genoeg om zo'n 4 nieuwe taken per maand in te stellen. Daarboven gebruikt de hulp van Coach je credits. Er is geen gratis proefperiode.

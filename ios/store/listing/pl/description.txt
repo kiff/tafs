@@ -22,7 +22,7 @@ CO WIDZISZ
 • To Ty decydujesz, co naprawdę się stało: gdy aplikacja nie może potwierdzić, że akcja przeszła, tafs pyta Cię „Czy to się wydarzyło?”. Nic nie jest uznawane za wykonane na podstawie domysłów.
 
 TWOJE DANE
-Taf nigdy nie widzi Twoich haseł ani tokenów. Zatwierdzenia są podpisywane kluczem przechowywanym w bezpiecznym sprzęcie Twojego urządzenia. Zablokuj zatrzymuje jednego tafa albo wszystkie od razu. Bez reklam, bez trackerów. Usuń konto w aplikacji, w sekcji Konto, albo zobacz kiff.dev/pl/privacy#delete-account.
+Taf nigdy nie widzi haseł ani tokenów połączonych przez Ciebie aplikacji. Zatwierdzenia są podpisywane kluczem przechowywanym w bezpiecznym sprzęcie Twojego urządzenia. Zablokuj zatrzymuje jednego tafa albo wszystkie od razu. Bez reklam, bez trackerów. Usuń konto w aplikacji, w sekcji Konto, albo zobacz kiff.dev/pl/privacy#delete-account.
 
 PLANY
 Solo z 500 kredytami miesięcznie, Solo Plus i Solo Max z 3000 i 12 000 kredytów miesięcznie oraz pakiety kredytów, które nigdy nie wygasają, wszystko kupowane w aplikacji przez App Store. Każde uruchomienie tafa zużywa kredyty za AI, której użyło. Spokojne sprawdzenie, gdy nie ma nic nowego, nic nie kosztuje. Coach jest w cenie: wystarczy, by skonfigurować około 4 nowych zadań miesięcznie. Powyżej tego pomoc Coacha używa Twoich kredytów. Nie ma bezpłatnego okresu próbnego.

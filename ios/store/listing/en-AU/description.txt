@@ -22,7 +22,7 @@ WHAT YOU SEE
 • You decide what really happened: when an app can't confirm an action went through, tafs asks you "Did this happen?" Nothing is counted as done on a guess.
 
 YOUR DATA
-The taf never sees your passwords or tokens. Approvals are signed with a key kept in your device's secure hardware. Halt stops one taf, or all of them, at once. No ads, no trackers. Delete your account in the app, under Account, or see kiff.dev/privacy#delete-account.
+The taf never sees the passwords or tokens of the apps you connect. Approvals are signed with a key kept in your device's secure hardware. Halt stops one taf, or all of them, at once. No ads, no trackers. Delete your account in the app, under Account, or see kiff.dev/privacy#delete-account.
 
 PLANS
 Solo, with 500 credits a month, Solo Plus and Solo Max, with 3,000 and 12,000 credits a month, and packs of credits that never expire, all bought in the app through the App Store. Each run of a taf uses credits for the AI it used. A quiet check, when nothing is new, costs nothing. Coach is included: enough to set up about 4 new jobs a month. Past that, Coach's help uses your credits. There's no free trial.

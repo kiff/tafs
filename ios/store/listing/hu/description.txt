@@ -22,7 +22,7 @@ AMIT LÁTSZ
 • Te döntöd el, mi történt valójában: ha egy alkalmazás nem tudja megerősíteni, hogy egy művelet teljesült, a tafs megkérdezi: „Megtörtént ez?” Semmi sem számít késznek találgatás alapján.
 
 AZ ADATAID
-Egy taf sem látja soha a jelszavaidat vagy tokenjeidet. A jóváhagyások aláírása az eszközöd biztonsági hardverében tárolt kulccsal történik. A Leállítás gomb azonnal leállít egy tafot vagy az összeset. Nincsenek hirdetések, nincsenek nyomkövetők. A fiókodat az alkalmazásban, a Fiók alatt törölheted, vagy lásd: kiff.dev/hu/privacy#delete-account.
+Egy taf sem látja soha az általad csatlakoztatott alkalmazások jelszavait vagy tokenjeit. A jóváhagyások aláírása az eszközöd biztonsági hardverében tárolt kulccsal történik. A Leállítás gomb azonnal leállít egy tafot vagy az összeset. Nincsenek hirdetések, nincsenek nyomkövetők. A fiókodat az alkalmazásban, a Fiók alatt törölheted, vagy lásd: kiff.dev/hu/privacy#delete-account.
 
 CSOMAGOK
 Solo, havi 500 kredittel, Solo Plus és Solo Max, havi 3000 és 12 000 kredittel, valamint soha le nem járó kreditcsomagok, mind az alkalmazásban vásárolhatók meg az App Store útján. Egy taf minden futása kreditet használ a felhasznált AI-ért. Egy csendes ellenőrzés, amikor nincs semmi új, nem kerül semmibe. A Coach benne van: nagyjából havi 4 új feladat beállításához elég. Ezen túl a Coach a segítségéért a kreditjeidet használja. Ingyenes próbaidőszak nincs.

@@ -45,6 +45,7 @@ release.
   `kiff.dev/xx/privacy#delete-account` on the App Store and `kiff.dev/xx/tafs/privacy#rights` on Play (English:
   `kiff.dev/privacy#delete-account` and `kiff.dev/tafs/privacy#rights`). Every one of these pages and anchors answered on
   21 Nov.
+- **Passwords: what a taf never sees.** Until the Chrome extension's fix for a password shown as text is published, the App Store description says "The taf never sees the passwords or tokens of the apps you connect.", in every locale under `ios/store/listing/`. The wider "The taf never sees your passwords or tokens." comes back in the first version after that fix is live, in the Chrome extension and the cloud browser, as the screenshots' `--after-chrome` sticker does. The Play description below still carries the wider sentence: it changes in Play Console to the same words, in every language, until then.
 - **App Store lengths:** name up to 30 characters, subtitle up to 30, promotional text up to 170,
   keywords up to 100, description up to 4,000.
 - **Play lengths:** title up to 30 characters, short description up to 80, full description up to
