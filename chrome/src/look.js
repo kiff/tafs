@@ -32,10 +32,10 @@ export function paymentFrame(frame = {}) {
   return PAYMENT_FRAMES.test([frame.src, frame.name, frame.title].map(str).join(" "));
 }
 
-/** An IBAN that passes its mod-97 check, written with or without spaces. */
+/** An IBAN that passes its mod-97 check, written with or without spaces or dashes, in either case. */
 function iban(text) {
-  for (const m of text.matchAll(/\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?\b/g)) {
-    const raw = m[0].replace(/ /g, "");
+  for (const m of text.toUpperCase().matchAll(/\b[A-Z]{2}\d{2}(?:[ -]?[A-Z0-9]{4}){2,7}(?:[ -]?[A-Z0-9]{1,4})?\b/g)) {
+    const raw = m[0].replace(/[ -]/g, "");
     if (raw.length < 15 || raw.length > 34) continue;
     const moved = (raw.slice(4) + raw.slice(0, 4)).replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55));
     let rest = 0;
@@ -50,9 +50,23 @@ const KEY_PREFIX = /\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{8,}|\bgh[pousr]_[A-
 /** A credential in an address: user info with a password. */
 const URL_CREDENTIAL = /\b[a-z][a-z0-9+.-]*:\/\/[^\s/@:]+:[^\s/@]+@/i;
 
-/** Whether shown text holds a secret: a full card number, an IBAN, a key, or a credential in an address. */
+/**
+ * Text as a secret check reads it: NFKC (fullwidth digits and letters become plain ones), every character that draws
+ * nothing taken out (zero-width spaces and joiners, the word joiner, a soft hyphen, the byte-order mark), and every run of
+ * spaces, no-break and narrow ones included, one space. So a secret written to slip past a check is read as written plain.
+ */
+export function plainText(text) {
+  return str(text).normalize("NFKC").replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, "").replace(/[\s\u00A0\u2007\u202F]+/g, " ");
+}
+
+/** Whether shown text holds a secret: a full card number, an IBAN, a key, or a credential in an address, read as written
+ *  and read plain (plainText), either one. */
 export function secretInText(text) {
-  const t = str(text);
+  const raw = str(text);
+  return !!raw && (secretIn(raw) || secretIn(plainText(raw)));
+}
+
+function secretIn(t) {
   if (!t) return false;
   const mask = globalThis.TafsMask;
   if (mask.maskText(t) !== t) return true; // a card number (13 to 19 digits passing Luhn), as the read masks it
