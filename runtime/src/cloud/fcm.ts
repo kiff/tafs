@@ -92,6 +92,15 @@ export function fcmMessage(n: Notification, now: Date): { data: Record<string, s
     set("brief_kind", str(p.brief_kind));
     set("decision", str(p.decision));
     set("at", str(p.at));
+    // Coach installed a version itself (install line B): the versions, and the Go back with its button's words.
+    set("event", str(p.event));
+    if (p.event === "installed_unattended") {
+      set("from", Number.isInteger(p.from) ? String(p.from) : undefined);
+      set("to", Number.isInteger(p.to) ? String(p.to) : undefined);
+      set("go_back", str(p.go_back));
+      set("go_back_until", str(p.go_back_until));
+      set("go_back_label", str(p.go_back_label));
+    }
     data.level = levelOf(aps);
   }
   const android: Record<string, unknown> = {

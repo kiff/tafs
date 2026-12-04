@@ -127,8 +127,12 @@ service, and each fails closed (`unattendedInstall`, `install-line-b.ts`):
   read counts as one that does.
 
 When they all hold, the version goes live under the Cards in force at their revisions, and no Card changes. The version
-it replaces is recorded under the same Cards first, if it had none recorded. Then the owner's phones get a background
-push of codes and facts: `{event: "installed_unattended", taf, from, to, go_back, go_back_until}`. Coach's notes say it
+it replaces is recorded under the same Cards first, if it had none recorded. Then each of the owner's phones gets a
+quiet alert in its own language ("Refunds is on version 2", that only its instructions changed under the same Cards, and
+that it can go back for 24 hours unless it or its Cards change first), opening the taf, with
+`{event: "installed_unattended", taf, from, to, go_back, go_back_until, go_back_label}`; Android gets the same as data
+(`from` and `to` as text). With no Go back kept, there's no alert promising one: a background push of
+`{event, taf, from, to}` only. Coach's notes say it
 installed it, and the step log says `installed_unattended`. Otherwise nothing changes, and Coach is answered
 `waits_for_owner` with the first condition that failed (`not_granted`, `busy`, `change_unread`, `card_draft`, `widens`,
 `cards_moved`, `no_clean_trial`, `money`, `money_unread`) and the usual "Open the taf in tafs to finish".
@@ -140,7 +144,7 @@ install's, at the same revisions, and once. It makes that version live under tho
 `go_back_<why>` (`not_found`, `expired`, `other_taf`, `other_version`, `moved_on`, `cards_changed`, `used`), nothing
 switches, and only `used` means the token was spent. Cards that can't be read answer as for `…/live` (`cards_unread`).
 
-**Not yet:** the push's words for people (a background push until they're written), and the apps' Go back button.
+**Not yet:** the apps' Go back button (the alert opens the taf until then).
 Coach's own Card still holds every `version_install` for the owner (`coach-version-install`, a count of 0, asks), so
 line B acts only once that Card lets one through.
 

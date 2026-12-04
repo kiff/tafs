@@ -41,12 +41,14 @@ async function world() {
   const me = { tenant_id: T, subject: ANA, api_key: false, capabilities: ["read", "cards.manage", "members.manage"], approval_mode: "key" };
   const coach = memoryCoach(() => clock);
   const pushed: unknown[] = [];
+  // The owner's phones, in the languages they registered with.
+  const devices: Array<{ token: string; answers: boolean; platform: string; lang?: string }> = [{ token: "tok", answers: true, platform: "ios" }];
   // The Card in force at KIFF, as the owner's session reads it, at the revision a test may move on.
   const kiffCard = { revision: 3 };
   const deps: Deps = {
     agents: agents.api, keys: memoryKeys(), accounts: memoryAccounts(), tafs, names: memoryNames(), slots: memorySlots(), claims: memoryClaims(),
     removals: memoryRemovals(), archived: memoryArchived(),
-    push: { get: async () => ({ devices: [{ token: "tok", answers: true, platform: "ios" } as never], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
+    push: { get: async () => ({ devices: devices as never, secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
     apns: { send: async (_d: unknown, n: unknown) => { pushed.push(n); return "sent" as const; } } as never, forward: async () => undefined,
     fetch: (async (url: string, init?: RequestInit) => {
       // What the person in Coach's chat may do, by the permit KIFF signed for the call: they manage the taf.
@@ -76,7 +78,7 @@ async function world() {
   const go = (mode: "go" | "ask" = "go", tafs = [JOB]) => keepGrant(coach, T, { id: `grant_${session}`, person: ANA, session, mode, hands: ["app"], tafs, granted_at: clock.toISOString(), ends_at: new Date(clock.getTime() + 3600_000).toISOString() });
   const live = () => agents.versions.get(`${T}|${JOB}`)!.find((v) => v.live)?.n;
   const second = () => agents.versions.get(`${T}|${JOB}`)!.find((v) => v.n === 2)!;
-  return { agents, coach, deps, call, install, go, live, v2: second, pushed, kiffCard, later: (ms: number) => { clock = new Date(clock.getTime() + ms); }, now: () => clock };
+  return { agents, coach, deps, call, install, go, live, v2: second, pushed, devices, kiffCard, later: (ms: number) => { clock = new Date(clock.getTime() + ms); }, now: () => clock };
 }
 
 describe("Install line B", () => {
@@ -92,10 +94,13 @@ describe("Install line B", () => {
     // No Card changed: both versions record the Cards in force at their revisions.
     expect(w.agents.versions.get(`${T}|${JOB}`)!.map((v) => v.cards)).toEqual([[{ id: "m_read", revision: 3 }], [{ id: "m_read", revision: 3 }]]);
     expect(w.agents.calls.some((c) => c.startsWith("beginSwitch"))).toBe(false);
-    // The owner's phone: codes and facts, with the Go back.
-    const push = w.pushed.at(-1) as { kind: string; payload: Record<string, unknown> };
-    expect(push.kind).toBe("background");
-    expect(push.payload).toMatchObject({ event: "installed_unattended", taf: JOB, from: 1, to: 2, go_back: expect.stringMatching(/^[0-9a-f]{64}$/) });
+    // The owner's phone: told in words, quietly, with the Go back and its button's words.
+    const push = w.pushed.at(-1) as { kind: string; payload: Record<string, unknown> & { aps: Record<string, unknown> } };
+    expect(push.kind).toBe("alert");
+    expect(push.payload.aps.alert).toEqual({ title: "Refunds is on version 2", body: "Coach installed it: only its instructions changed, under the same Cards. You can go back for 24 hours, unless it or its Cards change first." });
+    expect(push.payload.aps["interruption-level"]).not.toBe("time-sensitive");
+    expect(push.payload).toMatchObject({ open: "taf", taf_id: JOB, event: "installed_unattended", taf: JOB, from: 1, to: 2, go_back: expect.stringMatching(/^[0-9a-f]{64}$/), go_back_label: "Go back" });
+    expect(Date.parse(push.payload.go_back_until as string) - w.now().getTime()).toBe(24 * 3600_000);
     expect((await stepsOf(w.coach, T, JOB, w.now())).at(-1)).toMatchObject({ tool: "version_install", decision: "allowed", outcome: "installed_unattended" });
   });
 
@@ -129,6 +134,27 @@ describe("Install line B", () => {
       // Its record is left as it was.
       if (why === "cards_moved") expect(w.v2().cards?.length, what).toBeGreaterThan(0);
     }
+  });
+
+  it("tells each phone in its own language", async () => {
+    const w = await world();
+    w.devices.splice(0, 1, { token: "fr", answers: true, platform: "ios", lang: "fr" }, { token: "de", answers: true, platform: "android", lang: "de" });
+    await w.go();
+    await w.install();
+    const said = (w.pushed as Array<{ payload: { aps: { alert: { title: string } }; go_back_label: string } }>).map((p) => [p.payload.aps.alert.title, p.payload.go_back_label]);
+    expect(said).toEqual(expect.arrayContaining([["Refunds est en version 2", "Revenir en arrière"], ["Refunds ist jetzt auf Version 2", "Zurückgehen"]]));
+  });
+
+  it("promises no Go back it couldn't keep: without a store, only codes and facts", async () => {
+    const w = await world();
+    await w.go();
+    const store = w.deps.coach!;
+    // The grant is read from the store; the Go back can't be kept in it.
+    store.put = async () => { throw new Error("store down"); };
+    expect(await w.install()).toMatchObject({ installed: true, installed_by: "coach" });
+    const push = w.pushed.at(-1) as { kind: string; payload: Record<string, unknown> };
+    expect(push.kind).toBe("background");
+    expect(push.payload).toEqual({ aps: { "content-available": 1 }, event: "installed_unattended", taf: JOB, from: 1, to: 2 });
   });
 
   it("installs a version that last ran under the Cards in force, at the same revisions", async () => {

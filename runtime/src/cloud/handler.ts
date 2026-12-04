@@ -12163,13 +12163,31 @@ async function installUnattended(call: CoachCall, taf: Taf, n: number, version: 
     return undefined;
   }) : undefined;
   console.log(JSON.stringify({ event: "version_install", unattended: true, taf: taf.id, from: live.n, n, go_back: back !== undefined }));
-  // Codes and facts: the apps word it (installed_unattended), and the Go back is the owner's to approve in tafs.
-  await tellPhones(deps, tenant, {
-    kind: "background",
-    payload: { aps: { "content-available": 1 }, event: "installed_unattended", taf: taf.id, from: live.n, to: n, ...(back ? { go_back: back.token, go_back_until: back.until.toISOString() } : {}) },
-  });
+  // Each phone in its language, with the Go back the owner approves in tafs. Without one kept, the words would promise
+  // a Go back there isn't: codes and facts only, for the apps to read again.
+  await tellPhones(deps, tenant, back
+    ? (lang) => installedNotification(taf, live.n, n, back, lang)
+    : { kind: "background", payload: { aps: { "content-available": 1 }, event: "installed_unattended", taf: taf.id, from: live.n, to: n } });
   return { installed: { taf: taf.name, version: n, installed: true, installed_by: "coach", was: live.n,
     say: `Version ${n} of ${taf.name} is live. The owner was told, and can go back to version ${live.n} in tafs for 24 hours.` } };
+}
+
+/**
+ * Coach installed a version itself (install line B), as the phones show it: "{taf} is on version {n}", that only its
+ * instructions changed under the same Cards, and the Go back for 24 hours, with its button's words. Quiet: nothing needs
+ * the owner. It opens the taf; the Go back is approved in tafs, as any install is.
+ */
+function installedNotification(taf: Taf, from: number, to: number, back: { token: string; until: Date }, lang: Lang = "en"): Notification {
+  const w = wordsIn(lang);
+  return {
+    kind: "alert",
+    payload: {
+      aps: { alert: { title: w.push_installed_unattended(taf.name, to), body: w.push_installed_unattended_body }, "thread-id": `installed-${taf.id}`, ...apsFor("quiet") },
+      open: "taf", taf_id: taf.id, event: "installed_unattended", taf: taf.id, from, to,
+      go_back: back.token, go_back_until: back.until.toISOString(), go_back_label: w.go_back_label,
+    },
+    collapseID: `installed-${taf.id}`.slice(0, 64),
+  };
 }
 
 /** What KIFF says a person may do with an agent; with use, their run grant for it. */
