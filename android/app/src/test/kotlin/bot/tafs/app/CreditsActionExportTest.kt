@@ -57,7 +57,7 @@ class CreditsActionExportTest {
   }
 
   @Test fun theButtonsWordsCarryNoDirectionCharacters() {
-    val shown = AlertPayload.parse(warning(mapOf("action_open" to "packs", "action_label" to "Add‮ a pack")), t0) as Alert.Show
+    val shown = AlertPayload.parse(warning(mapOf("action_open" to "packs", "action_label" to "Add\u202E a pack")), t0) as Alert.Show
     assertEquals("Add a pack", shown.action!!.label)
   }
 
