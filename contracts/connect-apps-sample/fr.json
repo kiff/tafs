@@ -1,0 +1,127 @@
+{
+  "about": "GET /v1/connect/apps in fr (Accept-Language), the Play listing's Connect apps sample: Gmail and Zendesk connected and used by the account's two tafs, and four apps to connect. The phone's store capture serves it to the real Connect apps screen. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "apps": [
+      {
+        "entry": "connector:p:gmail",
+        "vendor": "gmail",
+        "title": "Gmail",
+        "name": "Gmail",
+        "how": "oauth",
+        "state": "connected",
+        "grant": "g-gmail",
+        "connected": true,
+        "method": "sign_in",
+        "whose": "Entreprise",
+        "used_by": [
+          {
+            "taf": "taf-ssss0000000000000000",
+            "name": "Réponses au support"
+          },
+          {
+            "taf": "taf-llll0000000000000000",
+            "name": "Relance des prospects"
+          }
+        ],
+        "used_by_words": "Utilisée par Réponses au support, Relance des prospects",
+        "line": "Connexion · Connectée · Utilisée par Réponses au support, Relance des prospects",
+        "needed_by": []
+      },
+      {
+        "entry": "zendesk@1",
+        "vendor": "Zendesk",
+        "title": "Zendesk",
+        "name": "Zendesk",
+        "how": "key",
+        "state": "connected",
+        "grant": "g-zendesk",
+        "connected": true,
+        "method": "key",
+        "whose": "Entreprise",
+        "used_by": [
+          {
+            "taf": "taf-ssss0000000000000000",
+            "name": "Réponses au support"
+          }
+        ],
+        "used_by_words": "Utilisée par Réponses au support",
+        "line": "Avec une clé · Connectée · Utilisée par Réponses au support",
+        "needed_by": []
+      },
+      {
+        "entry": "connector:p:slack",
+        "vendor": "slack",
+        "title": "Slack",
+        "name": "Slack",
+        "how": "oauth",
+        "state": "available",
+        "connected": false,
+        "method": "sign_in",
+        "line": "Connexion",
+        "needed_by": []
+      },
+      {
+        "entry": "connector:p:hubspot",
+        "vendor": "hubspot",
+        "title": "HubSpot",
+        "name": "HubSpot",
+        "how": "oauth",
+        "state": "available",
+        "connected": false,
+        "method": "sign_in",
+        "line": "Connexion",
+        "needed_by": []
+      },
+      {
+        "entry": "connector:p:sheets",
+        "vendor": "sheets",
+        "title": "Google Sheets",
+        "name": "Google Sheets",
+        "how": "oauth",
+        "state": "available",
+        "connected": false,
+        "method": "sign_in",
+        "line": "Connexion",
+        "needed_by": []
+      },
+      {
+        "entry": "pipedrive@1",
+        "vendor": "Pipedrive",
+        "title": "Pipedrive",
+        "name": "Pipedrive",
+        "how": "key",
+        "state": "available",
+        "connected": false,
+        "method": "key",
+        "line": "Avec une clé",
+        "needed_by": []
+      }
+    ],
+    "by_key": true,
+    "ways": [
+      {
+        "way": "cloud",
+        "words": {
+          "title": "Navigateur cloud",
+          "line": "Fonctionne quand votre ordinateur est éteint.",
+          "facts": [
+            "Un nouveau navigateur à chaque exécution, uniquement sur les sites que vous autorisez.",
+            "Vous vous connectez une fois, dans une vue en direct. Votre mot de passe n'est jamais conservé."
+          ]
+        }
+      },
+      {
+        "way": "chrome",
+        "words": {
+          "title": "Extension Chrome",
+          "line": "Fonctionne dans votre Chrome, là où vous êtes connecté.",
+          "facts": [
+            "Utilise les connexions déjà présentes dans votre Chrome. Vos mots de passe y restent.",
+            "Les banques et les gestionnaires de mots de passe restent bloqués, sauf si votre téléphone autorise chacun d'eux."
+          ]
+        }
+      }
+    ],
+    "removed_tafs": []
+  }
+}

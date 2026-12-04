@@ -280,7 +280,8 @@ export const en = {
   apps_reconnect: "Sign in again",
   apps_not_connected: "Not connected",
   apps_needs_setup: "Needs setting up",
-  apps_used_by: (names: string) => `Used by ${names}`,
+  // n is how many tafs it names, for a language whose verb agrees with them ("La usa" one, "La usan" more).
+  apps_used_by: (names: string, _n = 1) => `Used by ${names}`,
   /** An app of the account's that no taf uses: a sign-in Coach made whose actions are still to choose, or one left behind. */
   apps_used_by_none: "Not used by any taf",
   apps_whose_yours: "Yours",
