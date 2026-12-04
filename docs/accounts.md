@@ -387,7 +387,8 @@ Company of the spend limit.
 Plan & usage's "Export" downloads the period's credits as a spreadsheet file (`GET /v1/usage/credits.csv`), for whoever
 manages billing:
 - **Rows:** one per day and taf, in the account's time zone: the date, the taf's name and id, its credits and runs.
-  Coach's runs are a row of their own, and tafs removed since are "Removed tafs".
+  Coach's runs are a row of their own. As on the screen, a taf is named only to someone who uses or oversees it: a
+  day's runs on any other taf are one "Other tafs" row with no id, and those on tafs removed since are "Removed tafs".
 - **The same figures the screen shows:** counted runs only.
 - **Nothing more:** no run's content, inputs or customers, and nobody who started a run. KIFF keeps members' emails, not
   names, so there's no member column.

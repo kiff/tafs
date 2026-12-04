@@ -639,18 +639,32 @@ export const CREDITS_CSV_HEADER = ["date", "taf", "taf_id", "credits", "runs"] a
 
 /**
  * The period's credits as CSV: a row per day (in the account's zone) and taf, as KIFF counted them, the same figures
- * Plan & usage shows. A taf is named by tafs cloud's own name for it, its `taf_id` the one `GET /v1/tafs` gives; one
- * removed since is "Removed tafs", with no id; Coach's runs are "Coach". Nothing about a run but its count and
- * credits, and nobody who started one. Lines end in CRLF, as RFC 4180 has it.
+ * and the same rows Plan & usage shows (creditsView). A taf the person may see (`opens`) is named by tafs cloud's own
+ * name for it, its `taf_id` the one `GET /v1/tafs` gives, KIFF's lines for it on a day added up; the rest of a day's
+ * runs go on one row with no id: "Other tafs" when any is a taf the person doesn't use or oversee, else "Removed tafs".
+ * Coach's runs are "Coach". Nothing about a run but its count and credits, and nobody who started one. Lines end in
+ * CRLF, as RFC 4180 has it.
  */
-export function creditsCSV(k: KIFFCreditDays, tafs: readonly { id: string; name: string; kiffAgent?: string }[], lang: Lang = "en"): string {
+export function creditsCSV(k: KIFFCreditDays, tafs: readonly CreditsTaf[], lang: Lang = "en"): string {
   const w = wordsIn(lang);
-  const byAgent = new Map(tafs.filter((t) => t.kiffAgent).map((t) => [t.kiffAgent!, t]));
-  const lines = [CREDITS_CSV_HEADER.join(",")];
+  type Row = { day: string; kind: "taf" | "coach" | "rest"; name: string; id: string; credits: number; runs: number; unseen?: boolean };
+  const rows: Row[] = [];
+  const at = new Map<string, Row>();
+  const add = (key: string, row: Row) => {
+    const was = at.get(key);
+    if (!was) { at.set(key, row); rows.push(row); return; }
+    was.credits += row.credits; was.runs += row.runs; was.unseen = was.unseen || row.unseen;
+  };
   for (const d of k.days) {
-    const taf = d.setup ? undefined : byAgent.get(d.agent);
-    const name = d.setup ? "Coach" : taf ? taf.name : w.cr_removed_tafs;
-    lines.push([d.day, name, taf?.id ?? "", d.credits, d.runs].map(csvCell).join(","));
+    if (d.setup) { add(`${d.day}\u0000coach`, { day: d.day, kind: "coach", name: "Coach", id: "", credits: d.credits, runs: d.runs }); continue; }
+    const t = tafs.find((x) => x.id === d.runtime_agent) ?? tafs.find((x) => x.kiffAgent === d.agent);
+    if (t?.opens) add(`${d.day}\u0000taf\u0000${t.id}`, { day: d.day, kind: "taf", name: t.name, id: t.id, credits: d.credits, runs: d.runs });
+    else add(`${d.day}\u0000rest`, { day: d.day, kind: "rest", name: "", id: "", credits: d.credits, runs: d.runs, unseen: t !== undefined });
+  }
+  const lines = [CREDITS_CSV_HEADER.join(",")];
+  for (const r of rows) {
+    const name = r.kind !== "rest" ? r.name : r.unseen ? w.cr_other_tafs : w.cr_removed_tafs;
+    lines.push([r.day, name, r.id, r.credits, r.runs].map(csvCell).join(","));
   }
   return lines.join("\r\n") + "\r\n";
 }

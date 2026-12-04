@@ -345,6 +345,34 @@ describe("GET /v1/usage/credits.csv", () => {
     expect((await csv(world(kiff({ me: BILLING, days: kiffDays({ days: [{ day: "3 Nov" } as never] }) })))).status).toBe(503);
   });
 
+  it("names only the tafs the person may see, as the screen does, and adds up a taf's lines on a day", async () => {
+    const asked: string[] = [];
+    const days = kiffDays({ days: [
+      { day: "2026-11-05", agent: "agt-refunds", runtime_agent: REFUNDS, setup: false, credits: 10, runs: 1 },
+      // The same taf counted under its KIFF agent alone: one row with the line above.
+      { day: "2026-11-05", agent: "agt-refunds", runtime_agent: "", setup: false, credits: 6, runs: 2 },
+      // Payroll is held here, but /v1/me/access gives neither use nor oversee: never named, never its id.
+      { day: "2026-11-05", agent: "agt-hidden", runtime_agent: HIDDEN, name: "Payroll", setup: false, credits: 9, runs: 1 },
+      { day: "2026-11-05", agent: "agt-gone", runtime_agent: "taf-gone", setup: false, credits: 1, runs: 1 },
+      { day: "2026-11-06", agent: "agt-gone", runtime_agent: "taf-gone", setup: false, credits: 2, runs: 1 },
+    ] });
+    const r = await csv(world(kiff({ me: BILLING, asked, days })));
+    expect(r.status).toBe(200);
+    expect(r.body).toBe([
+      "date,taf,taf_id,credits,runs",
+      `2026-11-05,Refunds,${REFUNDS},16,3`,
+      "2026-11-05,Other tafs,,10,2",
+      "2026-11-06,Removed tafs,,2,1",
+    ].join("\r\n") + "\r\n");
+    expect(r.body).not.toContain("Payroll");
+    expect(r.body).not.toContain(HIDDEN);
+    expect(asked).toContain("/v1/me/access");
+  });
+
+  it("is unreadable when what the person may see can't be read", async () => {
+    expect((await csv(world(kiff({ me: BILLING, accessStatus: 502 })))).status).toBe(503);
+  });
+
   it("builds the same file from KIFF's days without the route", () => {
     expect(creditsCSV(kiffDays({ days: [] }), [])).toBe("date,taf,taf_id,credits,runs\r\n");
   });

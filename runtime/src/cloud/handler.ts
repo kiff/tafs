@@ -10589,11 +10589,15 @@ async function creditsExport(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Pr
   const period = new URLSearchParams(event.rawQueryString ?? "").get("period") ?? "";
   if (period !== "" && period !== "current" && period !== "previous") throw new HTTPError(400, "period is current or previous");
   const previous = period === "previous";
-  const [k, records] = await Promise.all([
-    creditsRead(() => readCreditDays(bearer(event), previous, deps.fetch, deps.kiffBase), langOf(event)),
+  const token = bearer(event);
+  const [k, records, access] = await Promise.all([
+    creditsRead(() => readCreditDays(token, previous, deps.fetch, deps.kiffBase), langOf(event)),
     deps.tafs.list(me.tenantID),
+    creditsRead(() => readAccess(token, deps.fetch, deps.kiffBase), langOf(event)),
   ]);
-  const tafs = records.filter((t) => t.job !== SETUP_JOB).map((t) => ({ id: t.id, name: t.name, kiffAgent: t.kiffAgent }));
+  // Named as the screen names them (usageCredits): a taf the person doesn't use or oversee goes under "Other tafs".
+  const tafs = records.filter((t) => t.job !== SETUP_JOB)
+    .map((t) => ({ id: t.id, name: t.name, kiffAgent: t.kiffAgent, opens: !t.removing && listable(access, t.kiffAgent) }));
   // The file's name says its period by its first day, in the account's zone as KIFF counted it.
   let first = k.period.start.slice(0, 10);
   try { first = new Intl.DateTimeFormat("en-CA", { timeZone: k.time_zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(k.period.start)); } catch { /* a zone Intl doesn't know: UTC's day */ }
