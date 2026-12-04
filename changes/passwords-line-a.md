@@ -1,0 +1,1 @@
+- **App Store text: "The taf never sees your passwords."**, in all 30 locales. "Or tokens" is gone: a key or token in a page's text is masked only where it can be recognized, so the listing no longer says "never" about tokens.
