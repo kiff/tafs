@@ -6942,7 +6942,8 @@ async function refuseMoneyPlaces(places: VendorPlace[], event: HTTPEvent, taf: T
 
 const UNSIGNED_PLACE: Record<string, string> = {
   files: "a company's documents never go to Files alone: choose a drive folder, an accounting app or another taf in Settings → Buying",
-  none: "a company's taf that buys needs a buying profile first, so the shop's documents never go to Files alone: set where they go in Settings → Buying",
+  // named with where it is: the apps' own Settings → Buying isn't in each published build yet, app.kiff.dev's is live
+  none: "a company's taf that buys needs a buying profile first, so the shop's documents never go to Files alone: set where they go in Settings → Buying on app.kiff.dev",
   drive: "the buying profile files the shop's documents in a drive folder, and this version has no place at that drive its Card grants: add the folder as one of its places, or choose another place in Settings → Buying",
   accounting: "the buying profile files the shop's documents in an accounting app, and this version has no place at that app its Card grants: add the app's upload as one of its places, or choose another place in Settings → Buying",
   taf: "the buying profile hands the shop's documents to another taf, and this version doesn't hand its results to that taf: add it as one of its places, or choose another place in Settings → Buying",

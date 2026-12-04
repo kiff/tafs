@@ -5439,6 +5439,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(none.body).toMatchObject({ code: "receipt_place_unsigned", place: "files" });
     expect(none.body.error).toContain("needs a buying profile first");
     expect(none.body.error).toContain("Settings → Buying");
+    expect(none.body.error).toContain("app.kiff.dev");
     const personal = await handle({ rawPath: `/v1/tafs/${RAE}/versions/${bare}/live`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_me" } }, deps);
     expect(personal.statusCode).toBe(200);
     await coach.putAt(buyingKey("t_acme"), { profile: { buyer: { name: "Ana Lind", email: "orders@example.com" },
