@@ -37,8 +37,8 @@
 #          The version must be PREPARE_FOR_SUBMISSION. Every file's PNG size is checked against its display type, at most
 #          ten a set, and every locale named must be on the version and have a folder: anything wrong stops it before any
 #          write. Then, set by set, the old screenshots are deleted, each file is reserved, uploaded and committed with its
-#          MD5, the set is put in file order, and each set is read back: its count, and every one COMPLETE. It writes
-#          nothing else.
+#          MD5, and the set is put in file order. Once every set is uploaded, they're read back together: each one's
+#          count, every screenshot COMPLETE, in file order. It writes nothing else.
 #
 # The steps are in AscRelease.run, which takes the API as a function, so test_asc_release.rb runs them against canned
 # answers.
@@ -349,6 +349,7 @@ module AscRelease
     missing = shots.keys - locs.keys
     raise Failure, "#{label} has no #{missing.sort.join(", ")} localization: nothing was uploaded" unless missing.empty?
 
+    uploaded = []
     shots.each do |locale, devices|
       sets = (api.("get", "/v1/appStoreVersionLocalizations/#{locs[locale]}/appScreenshotSets?limit=50", "#{locale}'s screenshot sets")[1]["data"] || [])
                .to_h { |s| [s.dig("attributes", "screenshotDisplayType"), s["id"]] }
@@ -374,19 +375,28 @@ module AscRelease
         end
         api.("patch", "/v1/appScreenshotSets/#{sid}/relationships/appScreenshots", "ordering #{where}",
              { data: ids.map { |i| { type: "appScreenshots", id: i } } })
-        back = []
-        1.upto(36) do |n|
-          wait.(n)
-          back = api.("get", "/v1/appScreenshotSets/#{sid}/appScreenshots?limit=50", "#{where} after")[1]["data"] || []
-          states = back.map { |s| s.dig("attributes", "assetDeliveryState", "state") }
-          raise Failure, "#{where}: a screenshot reads FAILED in App Store Connect" if states.include?("FAILED")
-          break if back.size == files.size && states.all?("COMPLETE")
-        end
-        done = back.map { |s| s.dig("attributes", "assetDeliveryState", "state") }
-        raise Failure, "#{where} reads #{back.size} screenshots (#{done.group_by(&:itself).map { |k, c| "#{c.size} #{k || "unknown"}" }.join(", ")}), not #{files.size} COMPLETE" unless back.size == files.size && done.all?("COMPLETE")
-        out.puts "#{label} #{where}: #{files.size} screenshots, COMPLETE"
+        uploaded << [where, sid, ids]
       end
     end
+
+    # Every set is uploaded before any is waited on, so a slow App Store Connect never leaves a set half replaced while
+    # the job runs out of time: the sets are then read back together, until each is all COMPLETE, in file order.
+    left = uploaded.dup
+    1.upto(36) do |n|
+      break if left.empty?
+      wait.(n)
+      left = left.reject do |where, sid, ids|
+        back = api.("get", "/v1/appScreenshotSets/#{sid}/appScreenshots?limit=50", "#{where} after")[1]["data"] || []
+        states = back.map { |s| s.dig("attributes", "assetDeliveryState", "state") }
+        raise Failure, "#{where}: a screenshot reads FAILED in App Store Connect" if states.include?("FAILED")
+        next false unless back.size == ids.size && states.all?("COMPLETE")
+        raise Failure, "#{where} reads its screenshots in another order than the files'" unless back.map { |s| s["id"] } == ids
+        out.puts "#{label} #{where}: #{ids.size} screenshots, COMPLETE"
+        true
+      end
+    end
+    return if left.empty?
+    raise Failure, "#{left.map(&:first).join(", ")}: not all COMPLETE after the wait; the files are uploaded, so look at them in App Store Connect"
   end
 
   # Raises for a refusal whose status isn't in `ok`. The message names the step and Apple's error *codes* only: never the

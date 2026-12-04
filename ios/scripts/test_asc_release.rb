@@ -606,10 +606,33 @@ class AscScreenshotsTest < Minitest::Test
     assert_empty writes(calls)
   end
 
+  def test_every_set_is_uploaded_before_any_is_waited_on
+    api, put, calls, = fake(polls: 3)
+    shoot(api, put, { "en-US" => { "iphone" => files(IPHONE), "ipad" => files(IPAD, 1) } })
+    order = calls.map { |m, p, _| "#{m} #{p}" }
+    ordered = order.each_index.select { |i| order[i].match?(%r{\Apatch /v1/appScreenshotSets/.+/relationships/appScreenshots}) }
+    assert_equal 2, ordered.size
+    iphone = "get /v1/appScreenshotSets/SECRET-SET-en-US-APP_IPHONE_67/appScreenshots?limit=50"
+    # The iPhone set, once uploaded, isn't read again until the iPad set is uploaded too.
+    refute(order[ordered[0]..ordered[1]].include?(iphone), "the first set was waited on before the second was uploaded")
+    assert_operator order[ordered[1]..].count(iphone), :>=, 2
+  end
+
+  def test_a_set_read_back_in_another_order_stops_the_run
+    api, put, _calls, _puts, shots = fake
+    reorder = lambda do |method, path, label, body = nil, ok = []|
+      r = api.(method, path, label, body, ok)
+      r[1]["data"] = r[1]["data"].reverse if method == "get" && path.match?(%r{/appScreenshotSets/.+/appScreenshots}) && r[1]["data"].is_a?(Array)
+      r
+    end
+    err = assert_raises(AscRelease::Failure) { shoot(reorder, put, { "en-US" => { "iphone" => files(IPHONE) } }) }
+    assert_match(/in another order than the files'/, err.message)
+  end
+
   def test_a_set_that_never_completes_or_fails_stops_the_run
     api, put, = fake(polls: 99)
     err = assert_raises(AscRelease::Failure) { shoot(api, put, { "en-US" => { "iphone" => files(IPHONE) } }) }
-    assert_match(/en-US iphone reads 2 screenshots \(2 UPLOAD_COMPLETE\), not 2 COMPLETE/, err.message)
+    assert_match(/en-US iphone: not all COMPLETE after the wait/, err.message)
     api, put, = fake(fail_state: "FAILED")
     err = assert_raises(AscRelease::Failure) { shoot(api, put, { "en-US" => { "iphone" => files(IPHONE) } }) }
     assert_match(/a screenshot reads FAILED/, err.message)

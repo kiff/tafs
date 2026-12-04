@@ -1779,7 +1779,8 @@ canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
   Every file is checked first: a PNG of a size its display type takes (portrait or landscape), one to ten a set, and every
   locale on the version. Anything wrong stops the run before any write. Then each set's old screenshots are deleted, and each
   file is reserved, uploaded to the address App Store Connect gives (no API token goes there) and committed with its MD5. The
-  set is put in file order and read back: its count, and every screenshot `COMPLETE` (a `FAILED` one stops the run). It writes
+  set is put in file order. Once every set is uploaded, they're read back together, so a slow App Store Connect never leaves
+  one half replaced: each one's count, every screenshot `COMPLETE`, in file order (a `FAILED` one stops the run). It writes
   nothing else.
 - **`release`:** a version Apple approved and manual release held (`PENDING_DEVELOPER_RELEASE`) goes live. Any other state stops
   with the state, and nothing is sent.
