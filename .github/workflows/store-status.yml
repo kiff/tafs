@@ -38,9 +38,14 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_PATH: ${{ runner.temp }}/AuthKey.p8
+        # bash with pipefail: the reader pipes into tee, and without it a failed read would show green. Its status is kept
+        # until what it printed is in the summary, then it's the step's.
+        shell: bash
         run: |
-          ruby ios/scripts/asc-status.rb | tee "$RUNNER_TEMP/status.txt"
+          status=0
+          ruby ios/scripts/asc-status.rb | tee "$RUNNER_TEMP/status.txt" || status=$?
           { echo '```'; cat "$RUNNER_TEMP/status.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
 
       - name: Remove the key
         if: always()

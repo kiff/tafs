@@ -33,6 +33,8 @@ jobs:
       id-token: write
     defaults:
       run:
+        # bash with pipefail: the reader pipes into tee, and without it a failed read would show green.
+        shell: bash
         working-directory: android
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
