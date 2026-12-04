@@ -132,9 +132,10 @@ installed it, and the step log says `installed_unattended`. Otherwise nothing ch
 
 **Go back,** for 24 hours: `POST /v1/tafs/{id}/versions/{from}/go-back {token}`, with the push's `go_back` token. It's an
 install like any other: an approving session, and signed unless a tap may install it. It works only for this taf, back
-to the version this install replaced, while that install is still the latest, and once. It makes that version live
-under the Cards in force at the install. Anything else is 409 `go_back_<why>` (`not_found`, `expired`, `other_taf`,
-`other_version`, `moved_on`, `used`), and nothing switches.
+to the version this install replaced, while that install is still the latest and the Cards in force are still the
+install's, at the same revisions, and once. It makes that version live under those Cards. Anything else is 409
+`go_back_<why>` (`not_found`, `expired`, `other_taf`, `other_version`, `moved_on`, `cards_changed`, `used`), nothing
+switches, and only `used` means the token was spent. Cards that can't be read answer as for `…/live` (`cards_unread`).
 
 **Not yet:** the push's words for people (a background push until they're written), and the apps' Go back button.
 Coach's own Card still holds every `version_install` for the owner (`coach-version-install`, a count of 0, asks), so

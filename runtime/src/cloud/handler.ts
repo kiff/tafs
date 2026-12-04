@@ -5893,10 +5893,12 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
     await versionSigned(event, me, taf, n, await versionChangeOf(event, me, taf, n, undefined, deps), deps);
     await refuseCheckWithoutTool(me, taf, n, deps, langOf(event));
+    // The Cards in force now, as the owner's session reads them: a failed read is said as one, and spends nothing.
+    const cardsNow = await readLiveCards(event, taf, deps).catch((err: unknown) => { throw cardsUnread(wordsIn(langOf(event)), taf, n, err); });
     const taken = await takeGoBack(deps.coach, me.tenantID, token, taf.id, n,
-      { live: state.versions.find((v) => v.live)?.n, switching: state.switching !== undefined, at: deps.now?.() ?? new Date() });
+      { live: state.versions.find((v) => v.live)?.n, switching: state.switching !== undefined, cards: cardsNow, at: deps.now?.() ?? new Date() });
     if (!taken.ok) {
-      throw new HTTPError(409, `nothing went back: this Go back is ${taken.why === "used" ? "used" : taken.why === "expired" || taken.why === "not_found" ? "past its 24 hours, or not one" : taken.why === "moved_on" ? "for an install that isn't the latest" : "not this version's"}; install version ${n} from Versions instead`,
+      throw new HTTPError(409, `nothing went back: this Go back is ${taken.why === "used" ? "used" : taken.why === "expired" || taken.why === "not_found" ? "past its 24 hours, or not one" : taken.why === "moved_on" ? "for an install that isn't the latest" : taken.why === "cards_changed" ? "for Cards that have changed since" : "not this version's"}; install version ${n} from Versions instead`,
         { code: `go_back_${taken.why}` });
     }
     await agentsCall(() => deps.agents.switchVersion(me.tenantID, taf.id, n, taken.back.cards));

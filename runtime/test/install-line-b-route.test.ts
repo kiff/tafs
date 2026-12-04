@@ -41,6 +41,8 @@ async function world() {
   const me = { tenant_id: T, subject: ANA, api_key: false, capabilities: ["read", "cards.manage", "members.manage"], approval_mode: "key" };
   const coach = memoryCoach(() => clock);
   const pushed: unknown[] = [];
+  // The Card in force at KIFF, as the owner's session reads it, at the revision a test may move on.
+  const kiffCard = { revision: 3 };
   const deps: Deps = {
     agents: agents.api, keys: memoryKeys(), accounts: memoryAccounts(), tafs, names: memoryNames(), slots: memorySlots(), claims: memoryClaims(),
     removals: memoryRemovals(), archived: memoryArchived(),
@@ -52,6 +54,8 @@ async function world() {
       if (String(((init?.headers ?? {}) as Record<string, string>).authorization ?? "") !== "Bearer ana") return new Response("{}", { status: 401 });
       if (url.endsWith("/v1/me")) return new Response(JSON.stringify(me), { status: 200 });
       if (url.endsWith("/v1/me/device-signature")) return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+      if (url.endsWith("/v1/me/mandates")) return new Response(JSON.stringify({ mandates: [{ id: "m_read", subject: "refunds-acme", active: true, grants: [{ action: "gmail_read_ab12" }] }] }), { status: 200 });
+      if (url.endsWith("/v1/me/mandates/m_read/statement")) return new Response(JSON.stringify({ revisions: [{ revision: kiffCard.revision }] }), { status: 200 });
       if (url.endsWith("/v1/me/access")) {
         const a = Object.fromEntries([...tafs.held.values()].map((t) => [t.kiffAgent, { use: true, oversee: true, manage: true }]));
         return new Response(JSON.stringify({ agents: a }), { status: 200 });
@@ -72,7 +76,7 @@ async function world() {
   const go = (mode: "go" | "ask" = "go", tafs = [JOB]) => keepGrant(coach, T, { id: `grant_${session}`, person: ANA, session, mode, hands: ["app"], tafs, granted_at: clock.toISOString(), ends_at: new Date(clock.getTime() + 3600_000).toISOString() });
   const live = () => agents.versions.get(`${T}|${JOB}`)!.find((v) => v.live)?.n;
   const second = () => agents.versions.get(`${T}|${JOB}`)!.find((v) => v.n === 2)!;
-  return { agents, coach, deps, call, install, go, live, v2: second, pushed, later: (ms: number) => { clock = new Date(clock.getTime() + ms); }, now: () => clock };
+  return { agents, coach, deps, call, install, go, live, v2: second, pushed, kiffCard, later: (ms: number) => { clock = new Date(clock.getTime() + ms); }, now: () => clock };
 }
 
 describe("Install line B", () => {
@@ -165,6 +169,19 @@ describe("Install line B", () => {
     // Once.
     await w.agents.api.switchVersion(T, JOB, 2, [{ id: "m_read", revision: 3 }]);
     expect((await w.call("POST", `/v1/tafs/${JOB}/versions/1/go-back`, { token }, SIGNED)).body).toMatchObject({ code: "go_back_used" });
+  });
+
+  it("does nothing once the Cards changed since the install, and the token stays unspent", async () => {
+    const w = await world();
+    await w.go();
+    await w.install();
+    const token = ((w.pushed.at(-1) as { payload: { go_back: string } }).payload).go_back;
+    w.kiffCard.revision = 4;
+    expect((await w.call("POST", `/v1/tafs/${JOB}/versions/1/go-back`, { token }, SIGNED)).body).toMatchObject({ code: "go_back_cards_changed" });
+    expect(w.live()).toBe(2);
+    // Back at the install's revisions: it goes back, once.
+    w.kiffCard.revision = 3;
+    expect((await w.call("POST", `/v1/tafs/${JOB}/versions/1/go-back`, { token }, SIGNED)).body).toMatchObject({ live: 1, went_back: true });
   });
 
   it("does nothing after 24 hours, or after a later install", async () => {

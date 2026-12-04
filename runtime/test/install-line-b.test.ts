@@ -92,25 +92,29 @@ describe("the 24-hour Go back", () => {
     expect(until.getTime() - NOW.getTime()).toBe(GO_BACK_MS);
     const at = new Date(NOW.getTime() + 3600_000);
     // Another taf's, a later install, a switch under way: nothing, and the token isn't spent.
-    expect(await takeGoBack(store, T, token, "taf-b", 4, { live: 5, switching: false, at })).toEqual({ ok: false, why: "other_taf" });
-    expect(await takeGoBack(store, T, token, "taf-a", 4, { live: 6, switching: false, at })).toEqual({ ok: false, why: "moved_on" });
-    expect(await takeGoBack(store, T, token, "taf-a", 4, { live: 5, switching: true, at })).toEqual({ ok: false, why: "moved_on" });
+    expect(await takeGoBack(store, T, token, "taf-b", 4, { live: 5, switching: false, cards, at })).toEqual({ ok: false, why: "other_taf" });
+    expect(await takeGoBack(store, T, token, "taf-a", 4, { live: 6, switching: false, cards, at })).toEqual({ ok: false, why: "moved_on" });
+    expect(await takeGoBack(store, T, token, "taf-a", 4, { live: 5, switching: true, cards, at })).toEqual({ ok: false, why: "moved_on" });
+    // Under Cards that changed since the install (another revision, one more, none): nothing.
+    for (const now of [[{ id: "m1", revision: 4 }], [...cards, { id: "m2", revision: 1 }], []]) {
+      expect(await takeGoBack(store, T, token, "taf-a", 4, { live: 5, switching: false, cards: now, at })).toEqual({ ok: false, why: "cards_changed" });
+    }
     // Back to a version it didn't leave: nothing.
-    expect(await takeGoBack(store, T, token, "taf-a", 3, { live: 5, switching: false, at })).toEqual({ ok: false, why: "other_version" });
+    expect(await takeGoBack(store, T, token, "taf-a", 3, { live: 5, switching: false, cards, at })).toEqual({ ok: false, why: "other_version" });
     // Another account's token: none.
-    expect(await takeGoBack(store, "t_other", token, "taf-a", 4, { live: 5, switching: false, at })).toEqual({ ok: false, why: "not_found" });
+    expect(await takeGoBack(store, "t_other", token, "taf-a", 4, { live: 5, switching: false, cards, at })).toEqual({ ok: false, why: "not_found" });
     // The first tap: back to 4 under the Cards in force at the install.
-    expect(await takeGoBack(store, T, token, "taf-a", 4, { live: 5, switching: false, at })).toEqual({ ok: true, back: { taf: "taf-a", from: 4, to: 5, cards, until: until.toISOString() } });
+    expect(await takeGoBack(store, T, token, "taf-a", 4, { live: 5, switching: false, cards, at })).toEqual({ ok: true, back: { taf: "taf-a", from: 4, to: 5, cards, until: until.toISOString() } });
     // A second: nothing.
-    expect(await takeGoBack(store, T, token, "taf-a", 4, { live: 5, switching: false, at })).toEqual({ ok: false, why: "used" });
+    expect(await takeGoBack(store, T, token, "taf-a", 4, { live: 5, switching: false, cards, at })).toEqual({ ok: false, why: "used" });
   });
 
   it("does nothing after 24 hours, or with a token that isn't one", async () => {
     const store = memoryCoach();
     const { token } = await keepGoBack(store, T, { taf: "taf-a", from: 4, to: 5, cards }, NOW);
-    expect(await takeGoBack(store, T, token, "taf-a", 4, { live: 5, switching: false, at: new Date(NOW.getTime() + GO_BACK_MS) })).toEqual({ ok: false, why: "expired" });
+    expect(await takeGoBack(store, T, token, "taf-a", 4, { live: 5, switching: false, cards, at: new Date(NOW.getTime() + GO_BACK_MS) })).toEqual({ ok: false, why: "expired" });
     for (const t of ["", "abc", token.toUpperCase(), `${token}0`, "../x"]) {
-      expect((await takeGoBack(store, T, t, "taf-a", 4, { live: 5, switching: false, at: NOW })).ok).toBe(false);
+      expect((await takeGoBack(store, T, t, "taf-a", 4, { live: 5, switching: false, cards, at: NOW })).ok).toBe(false);
     }
   });
 });

@@ -88,15 +88,17 @@ export async function keepGoBack(store: CoachStore, tenant: string, b: Omit<GoBa
 }
 
 /** Why a Go back does nothing. */
-export type GoBackRefusal = "not_found" | "expired" | "other_taf" | "other_version" | "moved_on" | "used";
+export type GoBackRefusal = "not_found" | "expired" | "other_taf" | "other_version" | "moved_on" | "cards_changed" | "used";
 
 /**
  * Takes a Go back, once: it must be this taf's, back to version `from` as asked, within its 24 hours, and the install it
- * undoes must still be the latest (version `to` live, no switch under way). The token is spent only then: a second tap,
- * or one after a later install, does nothing. The caller makes `from` live under `cards` on "ok".
+ * undoes must still be the latest (version `to` live, no switch under way), under the same Cards: the Cards in force now
+ * (`cards`, read by the caller) are the ones at the install, at the same revisions, so going back never records a
+ * version under Cards that aren't in force. The token is spent only then: a second tap, or one after a later install or
+ * a Card change, does nothing. The caller makes `from` live under `cards` on "ok".
  */
 export async function takeGoBack(store: CoachStore, tenant: string, token: string, taf: string, from: number,
-  now: { live: number | undefined; switching: boolean; at: Date }): Promise<{ ok: true; back: GoBack } | { ok: false; why: GoBackRefusal }> {
+  now: { live: number | undefined; switching: boolean; cards: readonly CardRevision[]; at: Date }): Promise<{ ok: true; back: GoBack } | { ok: false; why: GoBackRefusal }> {
   if (typeof token !== "string" || !/^[0-9a-f]{64}$/.test(token)) return { ok: false, why: "not_found" };
   const kept = await store.get(goBackKey(tenant, token)) as GoBack | undefined;
   if (!kept || typeof kept !== "object" || !Number.isInteger(kept.from) || !Number.isInteger(kept.to) || !Array.isArray(kept.cards)) return { ok: false, why: "not_found" };
@@ -105,6 +107,13 @@ export async function takeGoBack(store: CoachStore, tenant: string, token: strin
   const until = Date.parse(kept.until);
   if (!(now.at.getTime() < until)) return { ok: false, why: "expired" };
   if (now.switching || now.live !== kept.to) return { ok: false, why: "moved_on" };
+  if (!sameRevisions(now.cards, kept.cards)) return { ok: false, why: "cards_changed" };
   if (!(await store.once(goBackUsedKey(tenant, token), new Date(until)))) return { ok: false, why: "used" };
   return { ok: true, back: kept };
+}
+
+/** Whether two lists name the same Cards at the same revisions, in any order. */
+function sameRevisions(a: readonly CardRevision[], b: readonly CardRevision[]): boolean {
+  const key = (cs: readonly CardRevision[]) => cs.map((c) => `${c?.id}@${c?.revision}`).sort().join(",");
+  return Array.isArray(a) && Array.isArray(b) && a.length > 0 && key(a) === key(b);
 }
