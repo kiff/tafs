@@ -186,6 +186,8 @@
   }
 
   const MASK = "[masked]";
+  // The mask as an address carries it, in a query or a fragment: already masked, never masked again.
+  const MASK_IN_ADDRESS = encodeURIComponent(MASK);
 
   // Secrets by their shape: keys and tokens services write in a known form.
   const SHAPES = [
@@ -359,6 +361,7 @@
   // Each part is bounded (a user and a password of up to 256 characters), so a hostile line of "a://b:" repeated stays
   // one pass: unbounded, it took seconds on 240 KB.
   const SCHEME_USER_INFO = /\b[a-z][a-z0-9+.-]{0,31}:\/\/([^\s/?#@:"'<>]{0,256}:[^\s"'<>]{0,256})@/gi;
+  const USER_INFO_AT_START = new RegExp("^" + SCHEME_USER_INFO.source.slice(2), "i");
   const IBAN = /\b[A-Z]{2}[0-9]{2}(?:[ .-]?[A-Z0-9]){11,30}\b/gi;
   const KEY_RUN = /[A-Za-z0-9_-]{32,}/g;
   const ADDRESS = /\bhttps?:\/\/[^\s"'<>]+/gi;
@@ -456,9 +459,17 @@
     };
     for (const m of s.matchAll(PEM)) add(m.index, m.index + m[0].length, MASK);
     for (const m of s.matchAll(ADDRESS)) {
-      const raw = m[0].replace(/[.,;:!?)\]}]+$/, "");
-      const w = addressMasked(raw);
-      if (w !== null) add(m.index, m.index + raw.length, w);
+      let raw = m[0].replace(/[.,;:!?)\]}]+$/, "");
+      const end = m.index + raw.length;
+      // A password with / ? # or @ in it reads to the last @: the user info is cut first, then the rest is read as an address.
+      const info = USER_INFO_AT_START.exec(raw);
+      let cut = false;
+      if (info && /[/?#@]/.test(info[1])) {
+        raw = raw.slice(0, info[0].length - 1 - info[1].length) + raw.slice(info[0].length);
+        cut = true;
+      }
+      const w = addressMasked(raw) ?? (cut ? raw : null);
+      if (w !== null) add(m.index, end, w);
     }
     // The password in any scheme's address (postgres://user:pass@, redis://:pass@): the user info goes.
     for (const m of s.matchAll(SCHEME_USER_INFO)) {
@@ -466,6 +477,13 @@
       add(from, from + m[1].length, MASK);
     }
     for (const re of [KEY_PREFIX, JWT]) for (const m of s.matchAll(re)) add(m.index, m.index + m[0].length, MASK);
+    // A labelled value, read on the folded text as the vector reads it; an address after the label isn't the secret.
+    for (const m of s.matchAll(LABELLED)) {
+      const value = m[3];
+      if (/^https?:\/\//i.test(value) || value === MASK || value.startsWith(MASK_IN_ADDRESS)) continue;
+      const from = m.index + m[0].length - value.length;
+      add(from, from + value.length, MASK);
+    }
     for (const m of s.matchAll(AUTH)) {
       const from = m.index + m[0].length - m[1].length;
       if (tokenShaped(m[1])) add(from, from + m[1].length, MASK);
@@ -508,7 +526,7 @@
     });
     for (const shape of SHAPES) out = out.replace(shape, MASK);
     // An address after a label ("Reset your password: https://…") is not the secret: its credential is masked above.
-    out = out.replace(LABELLED, (all, name, sep, value) => (value === MASK || /^https?:\/\//i.test(value) ? all : name + sep + MASK));
+    out = out.replace(LABELLED, (all, name, sep, value) => (value === MASK || value.startsWith(MASK_IN_ADDRESS) || /^https?:\/\//i.test(value) ? all : name + sep + MASK));
     // A token-shaped value goes, as the vector and planque read it, and so does any value of 16 or more characters or
     // after an Authorization header, as Chrome always masked them. Only a short word stays ("Bearer authentication").
     out = out.replace(BEARER, (all, lead, value, at, whole) =>

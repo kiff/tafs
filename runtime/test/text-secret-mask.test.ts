@@ -55,7 +55,10 @@ const KEY_PREFIX = new RegExp(
 const JWT = /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*/g;
 const PEM = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----[\s\S]*?(?:-----END [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----|$(?![\s\S]))/g;
 const AUTH = /\b(?:bearer|basic|token)[\p{Zs}\t]+([A-Za-z0-9._~+/-]{8,}=*)/giu;
-const SCHEME_USER_INFO = /\b[a-z][a-z0-9+.-]*:\/\/([^\s/?#@"'<>]*:[^\s/?#@"'<>]*)@/gi;
+const SCHEME_USER_INFO = /\b[a-z][a-z0-9+.-]*:\/\/([^\s/?#@"'<>:]*:[^\s"'<>]*)@/gi;
+const LABEL_WORDS =
+  "password|passwd|pwd|passcode|pin|secret[_ -]?access[_ -]?key|secret|client[_ -]?secret|secret[_ -]?key|private[_ -]?key|api[_ -]?key|access[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth[_ -]?token|token|cookie|session[_ -]?id";
+const LABELLED = new RegExp(`(^|[^a-z0-9_])(?:(?:[a-z0-9]+_)*(?:${LABEL_WORDS})|(?:[a-z0-9]+_)+pass)\\s*[:=]\\s*("[^"\\n]{4,}"|'[^'\\n]{4,}'|[^\\s"',;<>]{4,})`, "gi");
 const IBAN = /\b[A-Z]{2}[0-9]{2}(?:[ .-]?[A-Z0-9]){11,30}\b/gi;
 const RUN = /[A-Za-z0-9_-]{32,}/g;
 const URL_IN_TEXT = /\bhttps?:\/\/[^\s"'<>]+/gi;
@@ -124,9 +127,20 @@ function maskSecrets(s: string, label: string, mask: string): string {
   };
   for (const m of v.matchAll(PEM)) add(m.index, m.index + m[0].length, mask);
   for (const m of v.matchAll(URL_IN_TEXT)) {
-    const u = m[0].replace(/[.,;:!?)\]}]+$/, "");
-    const w = credentialAddress(u, mask);
-    if (w !== null) add(m.index, m.index + u.length, w);
+    let u = m[0].replace(/[.,;:!?)\]}]+$/, "");
+    const end = m.index + u.length;
+    // A password with / ? # or @ in it reads to the last @: cut the user info first, then read the rest.
+    const info = new RegExp(SCHEME_USER_INFO.source, "i").exec(u);
+    let cut = false;
+    if (info && info.index === 0 && /[/?#@]/.test(info[1])) {
+      u = u.slice(0, info[0].length - 1 - info[1].length) + u.slice(info[0].length);
+      cut = true;
+    }
+    const w = credentialAddress(u, mask) ?? (cut ? u : null);
+    if (w !== null) {
+      add(m.index, end, w);
+      continue;
+    }
   }
   for (const m of v.matchAll(SCHEME_USER_INFO)) {
     const from = m.index + m[0].length - 1 - m[1].length;
@@ -136,6 +150,11 @@ function maskSecrets(s: string, label: string, mask: string): string {
   for (const m of v.matchAll(AUTH)) {
     const from = m.index + m[0].length - m[1].length;
     if (tokenShaped(m[1])) add(from, from + m[1].length, mask);
+  }
+  for (const m of v.matchAll(LABELLED)) {
+    const value = m[2];
+    const from = m.index + m[0].length - value.length;
+    if (!/^https?:\/\//i.test(value)) add(from, from + value.length, mask);
   }
   for (const m of v.matchAll(IBAN)) {
     const chars = [...m[0]].map((c, i) => ({ c: c.toUpperCase(), end: m.index + i + 1 })).filter(({ c }) => /[A-Z0-9]/.test(c));
