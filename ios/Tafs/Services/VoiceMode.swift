@@ -21,6 +21,7 @@ final class VoiceMode: NSObject, ObservableObject {
     @Published private(set) var blocked: String?
 
     private var turn: VoiceTurn
+    private let place: VoiceTurn.Place
     private let engine: SpeechEngine
     private let language: Dictation.Language
     private let tafName: String
@@ -38,11 +39,13 @@ final class VoiceMode: NSObject, ObservableObject {
 
     /// `send` puts the words in the taf's chat as its normal message, marked spoken, and says how it ended. `keepForCoach` leaves
     /// words only Coach can act on in Coach's box, unsent.
-    init(tafName: String, language: Dictation.Language, engine: SpeechEngine = DeviceSpeech(voiceChat: true),
+    init(tafName: String, language: Dictation.Language, place: VoiceTurn.Place = .phone,
+         engine: SpeechEngine = DeviceSpeech(voiceChat: true),
          send: @escaping (String) async -> VoiceTurn.Sent, keepForCoach: @escaping (String) -> Void,
          needsYou: @escaping () -> [VoiceTurn.Call] = { [] },
          remind: @escaping (VoiceTurn.Call) async -> VoiceTurn.Reminder = { _ in .notSet }) {
-        self.turn = VoiceTurn(place: .phone, language: language.id)
+        self.turn = VoiceTurn(place: place, language: language.id)
+        self.place = place
         self.engine = engine
         self.language = language
         self.tafName = tafName
@@ -94,7 +97,9 @@ final class VoiceMode: NSObject, ObservableObject {
         case .openMic: openMic()
         case .closeMic: closeMic()
         case .say(let line): say(line)
-        case .speak(let sentences): sentences.forEach(speak)
+        case .speak(let sentences):
+            // In the car, passengers hear it: the taf's words go without their amounts, as the watch keeps them.
+            sentences.map { place == .car ? WatchAmount.strip($0) : $0 }.filter { !$0.isEmpty }.forEach(speak)
         case .stopSpeaking:
             voice.stopSpeaking(at: .immediate)
             queued = 0
@@ -165,13 +170,15 @@ final class VoiceMode: NSObject, ObservableObject {
         switch line {
         case .readBack(let words):
             // The app's own read-back: a distinct sound, then its fixed words. Only a "send" or "yes" after it sends.
+            // In the car the words aren't read back aloud to passengers: only that there's a message to send.
             AudioServicesPlaySystemSound(Self.readBackSound)
             readingBack = true
-            speak(Words.VoiceMode.readBack(taf: tafName, words: words))
+            speak(place == .car ? Words.VoiceMode.readBackCar(taf: tafName) : Words.VoiceMode.readBack(taf: tafName, words: words))
         case .notSent: speak(Words.VoiceMode.notSent)
         case .keptForScreen: speak(Words.VoiceMode.keptForScreen)
         case .sendFailed: speak(Words.VoiceMode.sendFailed)
         case .needsPhone: speak(Words.VoiceMode.needsYourPhone)
+        case .unlockToSend: speak(Words.VoiceMode.unlockToSend)
         case .nothingWaits: speak(Words.VoiceMode.nothingWaits)
         case .callsWaiting(let count): speak(Words.VoiceMode.callsWaiting(count: count))
         case .call(let call): speak(Words.VoiceMode.call(taf: call.taf, asks: call.asks))

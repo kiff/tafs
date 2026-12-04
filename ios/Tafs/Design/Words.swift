@@ -5921,6 +5921,8 @@ enum Words {
         static var nothingWaits: String { Words.line("voice_mode.nothing_waits") }
         /// Send to {taf}: {words}?
         static func readBack(taf: String, words: String) -> String { Words.line("voice_mode.read_back", taf, words) }
+        /// Send your message to {taf}?
+        static func readBackCar(taf: String) -> String { Words.line("voice_mode.read_back_car", taf) }
         /// You asked to be reminded of a held call. Open Needs you to see what's waiting.
         static var reminder: String { Words.line("voice_mode.reminder") }
         /// I'll remind you before it lapses.
@@ -5941,6 +5943,8 @@ enum Words {
         static var thatsAll: String { Words.line("voice_mode.thats_all") }
         /// Thinking
         static var thinking: String { Words.line("voice_mode.thinking") }
+        /// Unlock your phone to send.
+        static var unlockToSend: String { Words.line("voice_mode.unlock_to_send") }
     }
     enum Watch {
         /// All chats

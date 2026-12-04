@@ -3190,6 +3190,7 @@ object Words {
     val notSent: String get() = Res.s(R.string.voice_mode_not_sent)
     val nothingWaits: String get() = Res.s(R.string.voice_mode_nothing_waits)
     fun readBack(taf: String, words: String): String = Res.s(R.string.voice_mode_read_back, taf, words)
+    fun readBackCar(taf: String): String = Res.s(R.string.voice_mode_read_back_car, taf)
     val reminder: String get() = Res.s(R.string.voice_mode_reminder)
     val reminderBeforeLapse: String get() = Res.s(R.string.voice_mode_reminder_before_lapse)
     val reminderOff: String get() = Res.s(R.string.voice_mode_reminder_off)
@@ -3200,6 +3201,7 @@ object Words {
     val stop: String get() = Res.s(R.string.voice_mode_stop)
     val thatsAll: String get() = Res.s(R.string.voice_mode_thats_all)
     val thinking: String get() = Res.s(R.string.voice_mode_thinking)
+    val unlockToSend: String get() = Res.s(R.string.voice_mode_unlock_to_send)
   }
   object Watch {
     val allChats: String get() = Res.s(R.string.watch_all_chats)

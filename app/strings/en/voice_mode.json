@@ -12,6 +12,7 @@
   "voice_mode.not_sent": "Not sent.",
   "voice_mode.nothing_waits": "Nothing needs you.",
   "voice_mode.read_back": "Send to {taf}: {words}?",
+  "voice_mode.read_back_car": "Send your message to {taf}?",
   "voice_mode.reminder": "You asked to be reminded of a held call. Open Needs you to see what's waiting.",
   "voice_mode.reminder_before_lapse": "I'll remind you before it lapses.",
   "voice_mode.reminder_off": "Alerts are off for tafs, so I can't remind you. Left waiting.",
@@ -21,5 +22,6 @@
   "voice_mode.start": "Talk with {taf}",
   "voice_mode.stop": "End voice mode",
   "voice_mode.thats_all": "That's all.",
-  "voice_mode.thinking": "Thinking"
+  "voice_mode.thinking": "Thinking",
+  "voice_mode.unlock_to_send": "Unlock your phone to send."
 }

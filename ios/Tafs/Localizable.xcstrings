@@ -745620,6 +745620,17 @@
         }
       }
     },
+    "voice_mode.read_back_car": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send your message to %1$@?"
+          }
+        }
+      }
+    },
     "voice_mode.reminder": {
       "extractionState": "manual",
       "localizations": {
@@ -748246,6 +748257,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在思考"
+          }
+        }
+      }
+    },
+    "voice_mode.unlock_to_send": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock your phone to send."
           }
         }
       }
