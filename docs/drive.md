@@ -207,6 +207,7 @@ Enforced in the app, with no prompt:
    - signing out another device, adding a device (Add a device and its Yes), and removing someone from a group;
    - revoking a Card, forgetting a memory note, installing a version or going back to one;
    - every answer on Coach's own cards: a confirm's options (Agree to the rules above all) and the questions card's Send;
+   - a door knock's Pair and Do it, and Do it's send (Ignore agrees to nothing);
    - setting a waiting Coach chat aside, one or all, in Needs you: on iPhone and iPad, Set aside, Set all aside and its ask's yes, and the row that carries the swipe and its accessibility action, though neither is registered; on Android, Set aside, its swipe, Set all aside and its ask's yes;
    - anything else whose words take something away or grant it: on Android a contract
      test reads every control's words (Delete, Remove, Disconnect, Halt, Revoke, Sign

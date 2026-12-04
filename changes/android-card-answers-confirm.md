@@ -1,1 +1,1 @@
-- Android: every answer on Coach's cards is the person's own, as docs/drive.md lists: a confirm's options (Agree among them) and the questions card's Send carry the confirm mark.
+- Android: every answer on Coach's cards and a door knock's Pair and Do it are the person's own, as docs/drive.md lists: they carry the confirm mark.

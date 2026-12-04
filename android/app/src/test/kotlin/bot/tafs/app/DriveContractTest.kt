@@ -145,11 +145,32 @@ class DriveContractTest {
       "views/CoachViews.kt" to "OutlineButton(option.label, { onAnswer(\"confirm\", c.id, option.value) }, Modifier.fillMaxWidth().confirms())",
       "views/CoachViews.kt" to "OutlineButton(option.label, { onAnswer(\"confirm\", c.id, option.value) }, Modifier.fillMaxWidth().confirms().testTag(",
       "views/CoachViews.kt" to "Modifier.confirms(), enabled = selection.complete(questions))",
+      // A door knock's Pair, its Do it, and Do it's send: each pairs a stranger or starts a run in the person's name.
+      "views/DoorViews.kt" to ".background(Theme.amberText).confirms().tapping(enabled = !busy) { asking = true }",
+      "views/DoorViews.kt" to "CircleShape).confirms().tapping(enabled = !busy) { onAnswer(\"pair\", null) }",
+      "views/DoorViews.kt" to "TextButton({ onSend(say.trim()) }, modifier = Modifier.confirms(),",
     ).filter { (file, marked) -> marked !in File(sources, file).text() }
     assertTrue("Delete account, a pack's row, signing out another device and a connection's fix confirm: $onModifiers", onModifiers.isEmpty())
     // And everything ApprovalGate holds is inside it: the approvals, extra room, "Did this happen?", install, resume.
     val gated = files().sumOf { Regex("""ApprovalGate \{""").findAll(it.text()).count() }
     assertTrue("the approval gate is in use", gated >= 10)
+  }
+
+  /**
+   * Every control that sends an answer to one of Coach's cards or a door's knock carries the mark, whatever its words: they come
+   * from Coach, a sender or the Words catalogue, so the literal scan below never sees them. Ignoring a knock agrees to nothing.
+   */
+  @Test fun everyAnswerToACardOrAKnockCarriesTheMark() {
+    val answer = Regex("""onAnswer\("(\w+)"""")
+    val unmarked = listOf("views/CoachViews.kt", "views/DoorViews.kt").flatMap { file ->
+      File(sources, file).text().lines().mapIndexedNotNull { i, line ->
+        val kind = answer.find(line)?.groupValues?.get(1) ?: return@mapIndexedNotNull null
+        // Do it's answer goes from its dialog, whose send is pinned by itself above.
+        if (kind == "ignore" || line.trimStart().startsWith("if (asking) DoItDialog(")) null
+        else if ("confirms()" in line) null else "$file:${i + 1} ($kind)"
+      }
+    }
+    assertTrue("These answer a card or a knock, so they carry .confirms() (docs/drive.md): $unmarked", unmarked.isEmpty())
   }
 
   /**
