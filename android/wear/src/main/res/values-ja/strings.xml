@@ -61,7 +61,7 @@
     <string name="watch_asking_phone">スマートフォンに問い合わせています…</string>
     <string name="watch_calendar_today">今日のカレンダー</string>
     <string name="watch_check_phone">スマートフォンの接続を確認してください</string>
-    <string name="watch_check_phone_sub">スマートフォンで要確認が開いています。そこで呼び出しを承認してください。</string>
+    <string name="watch_check_phone_sub">スマートフォンの要確認で呼び出しを承認してください。</string>
     <string name="watch_check_phone_title">スマートフォンを確認してください</string>
     <string name="watch_clear_read">既読を消去</string>
     <string name="watch_coach_needs_consent">Coachと話す前に、スマートフォンのtafsでAIの使用を許可してください。</string>

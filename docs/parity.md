@@ -14,12 +14,12 @@ One row per feature, one column per device: **done**, **partial** (what's missin
 
 | Device | Totals | Counted over |
 | :- | :- | :- |
-| iPhone/iPad | done 58 | the 58 iPad view files |
-| Mac 13+ | done 56, partial 2 | the 58 iPad view files |
-| macOS 12 | done 50, not for it 8 | the 58 iPad view files |
-| Windows | done 50, not for it 8 | the 58 iPad view files |
-| Linux | done 34, partial 19, not for it 5 | the 58 iPad view files (and 7 new at `f72a945`, not started) |
-| Android | done 55, not for it 3 | the 58 iPad view files |
+| iPhone/iPad | done 59 | the 59 iPad view files |
+| Mac 13+ | done 57, partial 2 | the 59 iPad view files |
+| macOS 12 | done 50, not started 1, not for it 8 | the 59 iPad view files |
+| Windows | done 50, not started 1, not for it 8 | the 59 iPad view files |
+| Linux | done 34, partial 19, not for it 5 | the 59 iPad view files (and 8 new since `f72a945`, not started) |
+| Android | done 55, not started 1, not for it 3 | the 59 iPad view files |
 | Wear OS | built 27, partial 3, not for it 4 | the [Watches](#watches) table |
 | Apple Watch | built 25, partial 4, not started 1, not for it 4 | the [Watches](#watches) table |
 | Chrome extension | done 11, partial 2, not for it 2 | the [Chrome extension](#chrome-extension) table |
@@ -76,6 +76,7 @@ Each cell is the device's state; "Missing" lines below the table name what a par
 | RecordView | The Record, its rows, filters and receipts | done | done | done | done | partial | done |
 | ReportAnswerSheet | Report an answer | done | done | done | done | done | done |
 | ReportPaymentSheet | "Report this payment" from a receipt: KIFF marks it and the taf is halted | done | done | done | done | done | done |
+| RunWatchView | Watching a cloud-browser run as it goes, from the taf's setup: the covered picture of the latest step, payment pages never shown, nothing kept | done | done | not started | not started | not started | not started (follows after row 35) |
 | SetupChatView | Coach's conversation | done | done | done | done | partial | done |
 | SetupShapePanel | What Coach has made so far | done | done | done | done | done | done |
 | ShareViews | Sharing a taf (`ShareLine`, `ShareTafSheet`), and the Overview (`OverviewView`) | done | done | done | done | partial | done |

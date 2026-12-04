@@ -1,0 +1,10 @@
+{
+  "watch_run.again": "Suivre à nouveau",
+  "watch_run.covered": "Les champs de mot de passe, de carte et de code, ainsi que les cadres d'autres sites, sont masqués. Rien ici n'est conservé.",
+  "watch_run.ended": "Cet affichage est terminé.",
+  "watch_run.held": "Cette page n'a pas pu être affichée avec ses champs privés masqués.",
+  "watch_run.idle": "Rien ne s'exécute pour le moment. L'étape suivante s'affichera ici dès qu'elle commencera.",
+  "watch_run.open": "Suivre l'exécution",
+  "watch_run.payment": "Une page qui prend un paiement n'est jamais affichée.",
+  "watch_run.title": "L'exécution, en direct"
+}

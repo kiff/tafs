@@ -1,9 +1,10 @@
 name: Play images
 
-# The listing's images on Google Play (android/play/play_images.py): the phone and Wear OS screenshots and the feature graphic,
-# per listing language. By hand only. `plan` reads Play's images beside the ones on main and deletes its edit unsaved;
-# `apply` replaces them, and only with the digest the plan printed, so what's applied is what was read. A listing change is a
-# store write: run `apply` only on the owner's own line, naming that digest (docs/android-app.md, "The listing's images").
+# The listing on Google Play (android/play/play_images.py): the phone and Wear OS screenshots and the feature graphic, per
+# listing language, and a language's title and descriptions where they're in android/play/listing/ (how a new listing
+# language is added). By hand only. `plan` reads Play's listing beside main's files and deletes its edit unsaved; `apply`
+# writes them, and only with the digest the plan printed, so what's applied is what was read. A listing change is a store
+# write: run `apply` only on the owner's own line, naming that digest (docs/android-app.md, "The listing's images and text").
 on:
   workflow_dispatch:
     inputs:

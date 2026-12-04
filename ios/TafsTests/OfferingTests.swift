@@ -53,12 +53,14 @@ final class OfferingTests: XCTestCase {
         XCTAssertNil(o.manageURL)
     }
 
-    /// The channel that bills the plan: its upgrades with KIFF's change, its subscriptions page, and a pack bought once.
-    func testTheBillingChannelsUpgradesManagePageAndOncePack() throws {
+    /// The channel that bills the plan: its upgrades with KIFF's change and its subscriptions page. KIFF doesn't sell the
+    /// First month pack on Google Play (its google switch is off), so its packs are the 500 and the 1,500, none bought once.
+    func testTheBillingChannelsUpgradesManagePageAndPacks() throws {
         let o = try contract("google")
         XCTAssertEqual(o.manageURL?.absoluteString, "https://play.google.com/store/account/subscriptions")
         XCTAssertEqual(o.plans.filter { $0.change == "upgrade" }.map(\.id), ["solo_plus", "solo_max"])
-        XCTAssertEqual(o.packs.filter(\.once).map(\.id), ["credits-firstmonth"])
+        XCTAssertEqual(o.packs.map(\.id), ["credits-500", "credits-1500"])
+        XCTAssertFalse(o.packs.contains(where: \.once))
     }
 
     /// Nothing on sale: no item, and KIFF's line drawn instead of any Buy.

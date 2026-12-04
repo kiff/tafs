@@ -62,7 +62,7 @@
     <string name="watch_asking_phone">Го прашувам телефонот…</string>
     <string name="watch_calendar_today">Календарот за денес</string>
     <string name="watch_check_phone">Провери ја врската на телефонот</string>
-    <string name="watch_check_phone_sub">Те чека е отворено таму. Одобри го барањето таму.</string>
+    <string name="watch_check_phone_sub">Одобри го барањето таму, во Те чека.</string>
     <string name="watch_check_phone_title">Провери го телефонот</string>
     <string name="watch_clear_read">Исчисти прочитано</string>
     <string name="watch_coach_needs_consent">Пред да разговараш со Coach, дозволи користење на вештачка интелигенција во tafs на твојот телефон.</string>

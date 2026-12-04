@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">Je telefoon vragen…</string>
     <string name="watch_calendar_today">Agenda van vandaag</string>
     <string name="watch_check_phone">Controleer de verbinding van je telefoon</string>
-    <string name="watch_check_phone_sub">Wacht op jou staat daar open. Keur de aanroep daar goed.</string>
+    <string name="watch_check_phone_sub">Keur de aanroep daar goed, in Wacht op jou.</string>
     <string name="watch_check_phone_title">Kijk op je telefoon</string>
     <string name="watch_clear_read">Gelezen wissen</string>
     <string name="watch_coach_needs_consent">Sta eerst AI-gebruik toe in tafs op je telefoon voordat je met Coach praat.</string>
@@ -3080,6 +3080,14 @@
         <item quantity="one">%1$s bezig</item>
         <item quantity="other">%1$s bezig</item>
     </plurals>
+    <string name="watch_run_again">Opnieuw bekijken</string>
+    <string name="watch_run_covered">Velden voor wachtwoorden, kaarten en codes, en frames van andere sites, zijn afgedekt. Hier wordt niets bewaard.</string>
+    <string name="watch_run_ended">Deze weergave is beëindigd.</string>
+    <string name="watch_run_held">Deze pagina kon niet worden getoond met de privévelden afgedekt.</string>
+    <string name="watch_run_idle">Er loopt nu niets. De volgende stap verschijnt hier zodra hij begint.</string>
+    <string name="watch_run_open">De run bekijken</string>
+    <string name="watch_run_payment">Een pagina die een betaling aanneemt, wordt nooit getoond.</string>
+    <string name="watch_run_title">De run, terwijl hij loopt</string>
     <string name="work_answer_within">Antwoord binnen</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s dag</item>

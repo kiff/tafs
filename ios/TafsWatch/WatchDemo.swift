@@ -20,9 +20,13 @@ enum WatchDemo {
     /// A taf in Your tafs opens on its page, as it does with taf chat off, rather than on its chat with the page one
     /// vertical page below: a UI test can't turn that page reliably, so it reaches What it does and Halt this way.
     static let tafPage = on && ProcessInfo.processInfo.arguments.contains("-watch-demo-taf-page")
+    /// Words Coach's home opens Check before sending with, as if just dictated (`-watch-demo-asked "<words>"`): a UI test
+    /// can't drive watchOS's own input, so the store screenshots reach Send and Sent this way.
+    static let asked: String? = on ? UserDefaults.standard.string(forKey: "watch-demo-asked") : nil
     #else
     static let on = false
     static let tafPage = false
+    static let asked: String? = nil
     #endif
 
     /// The phone the app asks: the demo's, or the real one.

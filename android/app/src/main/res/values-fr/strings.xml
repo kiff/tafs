@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">Demande à votre téléphone…</string>
     <string name="watch_calendar_today">Agenda du jour</string>
     <string name="watch_check_phone">Vérifiez la connexion du téléphone</string>
-    <string name="watch_check_phone_sub">Vous attend y est ouvert. Approuvez l\'appel là-bas.</string>
+    <string name="watch_check_phone_sub">Approuvez l\'appel là-bas, dans Vous attend.</string>
     <string name="watch_check_phone_title">Regardez votre téléphone</string>
     <string name="watch_clear_read">Effacer les lus</string>
     <string name="watch_coach_needs_consent">Avant de parler à Coach, autorisez l\'utilisation de l\'IA dans tafs sur votre téléphone.</string>
@@ -3080,6 +3080,14 @@
         <item quantity="one">%1$s en cours</item>
         <item quantity="other">%1$s en cours</item>
     </plurals>
+    <string name="watch_run_again">Suivre à nouveau</string>
+    <string name="watch_run_covered">Les champs de mot de passe, de carte et de code, ainsi que les cadres d\'autres sites, sont masqués. Rien ici n\'est conservé.</string>
+    <string name="watch_run_ended">Cet affichage est terminé.</string>
+    <string name="watch_run_held">Cette page n\'a pas pu être affichée avec ses champs privés masqués.</string>
+    <string name="watch_run_idle">Rien ne s\'exécute pour le moment. L\'étape suivante s\'affichera ici dès qu\'elle commencera.</string>
+    <string name="watch_run_open">Suivre l\'exécution</string>
+    <string name="watch_run_payment">Une page qui prend un paiement n\'est jamais affichée.</string>
+    <string name="watch_run_title">L\'exécution, en direct</string>
     <string name="work_answer_within">Répondre sous</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s jour</item>

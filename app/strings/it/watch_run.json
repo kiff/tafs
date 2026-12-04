@@ -1,0 +1,10 @@
+{
+  "watch_run.again": "Guarda di nuovo",
+  "watch_run.covered": "I campi di password, carta e codice, e i riquadri di altri siti, sono coperti. Qui non si conserva nulla.",
+  "watch_run.ended": "Questa visualizzazione è terminata.",
+  "watch_run.held": "Non è stato possibile mostrare questa pagina con i suoi campi privati coperti.",
+  "watch_run.idle": "Al momento non c'è nulla in esecuzione. Il passaggio successivo compare qui quando inizia.",
+  "watch_run.open": "Guarda l'esecuzione",
+  "watch_run.payment": "Una pagina che riceve un pagamento non viene mai mostrata.",
+  "watch_run.title": "L'esecuzione, in diretta"
+}

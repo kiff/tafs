@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">Telefonunuzdan soruşulur…</string>
     <string name="watch_calendar_today">Bu günün təqvimi</string>
     <string name="watch_check_phone">Telefonunuzun bağlantısını yoxlayın</string>
-    <string name="watch_check_phone_sub">«Sizi gözləyir» orada açıqdır. Çağırışı orada təsdiq edin.</string>
+    <string name="watch_check_phone_sub">Çağırışı orada, «Sizi gözləyir» bölməsində təsdiq edin.</string>
     <string name="watch_check_phone_title">Telefonunuzu yoxlayın</string>
     <string name="watch_clear_read">Oxunmuşları təmizləyin</string>
     <string name="watch_coach_needs_consent">Coach ilə danışmazdan əvvəl telefonunuzda tafs-da süni intellektin istifadəsinə icazə verin.</string>
@@ -3080,6 +3080,14 @@
         <item quantity="one">%1$s işləyir</item>
         <item quantity="other">%1$s işləyir</item>
     </plurals>
+    <string name="watch_run_again">Yenidən baxın</string>
+    <string name="watch_run_covered">Parol, kart və kod sahələri, həmçinin digər saytların çərçivələri örtülüdür. Burada heç nə saxlanılmır.</string>
+    <string name="watch_run_ended">Bu baxış başa çatdı.</string>
+    <string name="watch_run_held">Bu səhifəni şəxsi sahələri örtülü halda göstərmək mümkün olmadı.</string>
+    <string name="watch_run_idle">Hazırda heç nə işləmir. Növbəti addım başlayanda burada görünəcək.</string>
+    <string name="watch_run_open">İşə baxın</string>
+    <string name="watch_run_payment">Ödəniş qəbul edən səhifə heç vaxt göstərilmir.</string>
+    <string name="watch_run_title">İş, gedişatında</string>
     <string name="work_answer_within">Cavab müddəti</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s gün</item>

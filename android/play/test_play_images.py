@@ -31,6 +31,9 @@ class PlayImages(unittest.TestCase):
         self.root = tempfile.mkdtemp()
         self.calls = []
         self.play = {}  # (locale, kind) -> [sha256], as Play holds them in the open edit
+        self.listings = {"en-US": {"language": "en-US", "title": "tafs", "shortDescription": "s", "fullDescription": "f",
+                                   "video": "https://example.test/v"}}  # Play's listings in the open edit, by language
+        self.bodies = []  # (method, path, body) of every PUT and PATCH
         self.real = p.call
         self.committed = []
 
@@ -40,6 +43,19 @@ class PlayImages(unittest.TestCase):
             parts = path.split("/")
             if method == "POST" and path == "/edits":
                 return {"id": "e1"}
+            # A listing language itself (no image kind after it): its text.
+            if "listings" in parts and len(parts) == parts.index("listings") + 2:
+                locale = parts[-1]
+                if method in ("PUT", "PATCH"):
+                    self.bodies.append((method, path, dict(body)))
+                    if method == "PUT":
+                        self.listings[locale] = dict(body)
+                    else:
+                        self.listings.setdefault(locale, {}).update(body)
+                    return self.listings[locale]
+                if locale not in self.listings:
+                    raise p.PlayError(404, "not found", f"Play answered 404 to GET {path}")
+                return self.listings[locale]
             if "listings" in parts:
                 locale, kind_ = parts[parts.index("listings") + 1], parts[parts.index("listings") + 2]
                 key = (locale, kind_)
@@ -64,6 +80,14 @@ class PlayImages(unittest.TestCase):
     def phone(self, locale="en-US", n=2, **kw):
         for i in range(n):
             png(os.path.join(self.root, "phone-frames", locale, f"{i + 1}.png"), 1080, 1920, **kw)
+
+    def text(self, locale, **fields):
+        """Listing text files: title=, short_description=, full_description=, each written with an editor's final newline."""
+        d = os.path.join(self.root, "listing", locale)
+        os.makedirs(d, exist_ok=True)
+        for name, value in fields.items():
+            with open(os.path.join(d, f"{name}.txt"), "w", encoding="utf-8", newline="\n") as f:
+                f.write(value + "\n")
 
     def test_the_rules_are_plays(self):
         png(os.path.join(self.root, "wear-screenshots", "en-US", "1.png"), 450, 450, colour=6)
@@ -168,11 +192,86 @@ class PlayImages(unittest.TestCase):
             p.plan(self.root)
         self.assertEqual(self.calls, [])
 
-    def test_the_script_never_touches_text_tracks_or_releases(self):
+    def test_the_script_never_touches_tracks_or_releases_and_writes_text_only_on_a_listing(self):
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "play_images.py"), encoding="utf-8") as f:
             src = f.read()
-        for word in ("/tracks", "/bundles", "releaseNotes", "PUT", "PATCH"):
+        for word in ("/tracks", "/bundles", "releaseNotes"):
             self.assertNotIn(word, src, word)
+        # One PUT (a new language) and one PATCH (a language Play has), both on a listing language and nothing else.
+        self.assertEqual(src.count('call("PUT"'), 1)
+        self.assertEqual(src.count('call("PATCH"'), 1)
+        self.text("ja-JP", title="T", short_description="S", full_description="F")
+        self.text("en-US", title="tafs 2")
+        sets = p.checked(self.root)
+        p.apply(p.digest(sets), self.root)
+        for method, path, body in self.bodies:
+            self.assertRegex(path, r"^/edits/e1/listings/[A-Za-z-]+$", (method, path))
+            self.assertTrue(set(body) <= {"language", "title", "shortDescription", "fullDescription"}, (method, body))
+
+    def test_a_new_listing_language_is_created_whole_before_its_images(self):
+        self.text("ja-JP", title="タフス", short_description="短い説明", full_description="長い説明")
+        self.phone("ja-JP")
+        sets = p.checked(self.root)
+        self.assertEqual([k for _, k, _ in sets], ["listing", "phoneScreenshots"], "text first, then its images")
+        p.apply(p.digest(sets), self.root)
+        self.assertEqual(self.bodies[0][:2], ("PUT", "/edits/e1/listings/ja-JP"))
+        self.assertEqual(self.listings["ja-JP"], {"language": "ja-JP", "title": "タフス", "shortDescription": "短い説明",
+                                                  "fullDescription": "長い説明"}, "the final newline isn't part of a text")
+        first_upload = next(i for i, (m, path) in enumerate(self.calls) if m == "POST" and path.startswith("U/"))
+        put = self.calls.index(("PUT", "/edits/e1/listings/ja-JP"))
+        self.assertLess(put, first_upload)
+        self.assertEqual(self.committed, ["e1"])
+
+    def test_a_language_play_has_gets_only_its_fields_and_keeps_its_video(self):
+        self.text("en-US", full_description="A new full description")
+        sets = p.checked(self.root)
+        p.apply(p.digest(sets), self.root)
+        self.assertEqual(self.bodies, [("PATCH", "/edits/e1/listings/en-US", {"fullDescription": "A new full description"})])
+        self.assertEqual(self.listings["en-US"]["title"], "tafs")
+        self.assertEqual(self.listings["en-US"]["video"], "https://example.test/v")
+
+    def test_a_text_read_back_that_differs_drops_the_edit(self):
+        self.text("en-US", title="tafs 2")
+        real = p.call
+
+        def lossy(method, url, token, body=None, **kw):
+            out = real(method, url, token, body=body, **kw)
+            if method == "GET" and url.endswith("/listings/en-US"):
+                return {**out, "title": "something else"}
+            return out
+        p.call = lossy
+        sets = p.checked(self.root)
+        with self.assertRaises(SystemExit) as e:
+            p.apply(p.digest(sets), self.root)
+        self.assertIn("isn't these files'", str(e.exception))
+        self.assertEqual(self.calls[-1], ("DELETE", "/edits/e1"))
+        self.assertFalse(self.committed)
+
+    def test_the_text_rules(self):
+        self.text("xx-YY", title="T", short_description="S", full_description="F")
+        self.text("ja-JP", title="T")
+        self.text("en-US", short_description="s" * 81)
+        self.phone("zh-TW")
+        _, problems = p.local(self.root)
+        said = "; ".join(problems)
+        self.assertIn("listing/xx-YY: not a language Play takes for a listing", said)
+        self.assertIn("listing/ja-JP: a new listing language needs all three texts", said)
+        self.assertIn("81 characters, Play takes at most 80", said)
+        self.assertIn("phone-frames/zh-TW: not one of the listing's languages, and no listing text here creates it", said)
+
+    def test_plan_says_what_a_text_would_do_and_writes_nothing(self):
+        self.text("ja-JP", title="T", short_description="S", full_description="F")
+        self.text("en-US", title="tafs", full_description="f2")
+        p.plan(self.root)
+        self.assertEqual(self.bodies, [], "plan never writes")
+        self.assertEqual(self.calls[-1], ("DELETE", "/edits/e1"))
+        self.assertFalse(self.committed)
+
+    def test_the_digest_follows_the_text(self):
+        self.text("ja-JP", title="T", short_description="S", full_description="F")
+        first = p.digest(p.checked(self.root))
+        self.text("ja-JP", title="T2")
+        self.assertNotEqual(first, p.digest(p.checked(self.root)))
 
     def test_the_images_in_this_folder_pass(self):
         # The captures checked in today: a PR that adds one Play would refuse fails here, not at the upload.

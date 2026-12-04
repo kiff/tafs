@@ -1,0 +1,1 @@
+- **Play prices: subscriptions written under the app's current regions version.** `play_prices.py --apply` wrote subscriptions under a fixed regions version, 2022/02, and Play refused it (Argentina is priced in ARS now, where 2022/02 expects USD), writing nothing. It now writes them under the version the run's one-time products carry, or `PLAY_REGIONS_VERSION` when set.

@@ -3119,7 +3119,7 @@
     <string name="watch_asking_phone">Pýtam sa telefónu…</string>
     <string name="watch_calendar_today">Dnešný kalendár</string>
     <string name="watch_check_phone">Skontrolujte pripojenie telefónu</string>
-    <string name="watch_check_phone_sub">Čaká na vás je tam otvorené. Schváľte volanie tam.</string>
+    <string name="watch_check_phone_sub">Schváľte volanie tam, v Čaká na vás.</string>
     <string name="watch_check_phone_title">Skontrolujte telefón</string>
     <string name="watch_clear_read">Vymazať prečítané</string>
     <string name="watch_coach_needs_consent">Kým budete hovoriť s Coachom, povoľte v tafs v telefóne používanie AI.</string>
@@ -3244,6 +3244,14 @@
         <item quantity="many">%1$s pracuje</item>
         <item quantity="other">%1$s pracuje</item>
     </plurals>
+    <string name="watch_run_again">Sledovať znova</string>
+    <string name="watch_run_covered">Polia pre heslá, karty a kódy aj rámce iných webov sú zakryté. Nič sa tu neuchováva.</string>
+    <string name="watch_run_ended">Toto zobrazenie sa skončilo.</string>
+    <string name="watch_run_held">Túto stránku sa nepodarilo zobraziť so zakrytými súkromnými poľami.</string>
+    <string name="watch_run_idle">Teraz nič nebeží. Ďalší krok sa tu zobrazí, keď začne.</string>
+    <string name="watch_run_open">Sledovať beh</string>
+    <string name="watch_run_payment">Stránka, ktorá prijíma platbu, sa nikdy nezobrazí.</string>
+    <string name="watch_run_title">Beh, ako prebieha</string>
     <string name="work_answer_within">Odpovedať do</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s dňa</item>

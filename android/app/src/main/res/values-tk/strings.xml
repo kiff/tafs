@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">Telefonyňyzdan soralýar…</string>
     <string name="watch_calendar_today">Şu günüň senenamasy</string>
     <string name="watch_check_phone">Telefonyňyzyň birikmesini barlaň</string>
-    <string name="watch_check_phone_sub">Size garaşýar şol ýerde açyk. Çagyryşy şol ýerde tassyklaň.</string>
+    <string name="watch_check_phone_sub">Çagyryşy şol ýerde, Size garaşýar bölüminde tassyklaň.</string>
     <string name="watch_check_phone_title">Telefonyňyzy barlaň</string>
     <string name="watch_clear_read">Okalanlary arassalaň</string>
     <string name="watch_coach_needs_consent">Coach bilen gürleşmezden öň, telefonyňyzdaky tafs-da AI ulanmaga rugsat beriň.</string>
@@ -3080,6 +3080,14 @@
         <item quantity="one">%1$s işleýär</item>
         <item quantity="other">%1$s işleýär</item>
     </plurals>
+    <string name="watch_run_again">Täzeden serediň</string>
+    <string name="watch_run_covered">Parol, kart we kod meýdanlary, şeýle hem beýleki saýtlaryň çarçuwalary ýapylan. Bu ýerde hiç zat saklanmaýar.</string>
+    <string name="watch_run_ended">Bu görnüş tamamlandy.</string>
+    <string name="watch_run_held">Bu sahypany şahsy meýdanlary ýapylan görnüşde görkezip bolmady.</string>
+    <string name="watch_run_idle">Häzir hiç zat işlemeýär. Indiki ädim başlanda şu ýerde görüner.</string>
+    <string name="watch_run_open">Işleýşe serediň</string>
+    <string name="watch_run_payment">Töleg kabul edýän sahypa hiç haçan görkezilmeýär.</string>
+    <string name="watch_run_title">Işleýiş, dowam edýärkä</string>
     <string name="work_answer_within">Içinde jogap beriň</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s gün</item>

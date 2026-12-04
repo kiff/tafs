@@ -26,8 +26,11 @@ final class WatchRelayTests: XCTestCase {
             page = WatchNeedsYou(count: 2, calls: [.init(id: "ce_1", taf: "Rae", what: "Refund order 4502, €480.00",
                                                           reason: "Over €150.00 each", answerBy: "10:51")], at: at)
         }
+        /// A sign-in that changes while the read is out: the mark the phone keeps once it's back.
+        var markAfterRead: String?
         func needsYou(now: Date) async throws -> WatchNeedsYou {
             reads += 1
+            if let after = markAfterRead { mark = after }
             if fails { throw URLError(.notConnectedToInternet) }
             return page
         }
@@ -176,6 +179,26 @@ final class WatchRelayTests: XCTestCase {
         let out = await send(WatchRequest(.needsYou, made: now), reading: reading)
         XCTAssertEqual(out.outcome, .signedOut)
         XCTAssertNil(out.mark)
+    }
+
+    /// A sign-in that changed while Needs you was read (account A's calls, read with A's session, under B's mark once
+    /// back): none of it goes, only Open on phone with no mark, so the watch wipes what it kept rather than show A's calls
+    /// as B's, as Wear OS's `answerMarked`. A read the sign-in didn't change goes as before.
+    func testAReadThatCrossesASignInChangeSendsNothingOfIt() async {
+        let reading = Reading(at: now)
+        let a = WatchMark.make()
+        reading.mark = a
+        reading.markAfterRead = WatchMark.make()
+        let crossed = await send(WatchRequest(.needsYou, made: now), reading: reading)
+        XCTAssertEqual(reading.reads, 1)
+        XCTAssertEqual(crossed, WatchReply(.failed, line: Words.Watch.openOnPhone))
+        XCTAssertNil(crossed.needsYou, "none of A's calls")
+        XCTAssertNil(crossed.mark, "under no account's mark")
+        reading.markAfterRead = nil
+        let same = await send(WatchRequest(.needsYou, made: now), reading: reading)
+        XCTAssertEqual(same.outcome, .ok)
+        XCTAssertNotNil(same.needsYou)
+        XCTAssertEqual(same.mark, reading.mark)
     }
 
     /// The person's acts carry the watch's mark: one sent under another sign-in's does nothing and answers signed out, so

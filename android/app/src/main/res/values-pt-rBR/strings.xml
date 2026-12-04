@@ -1033,9 +1033,9 @@
     <string name="connect_apps_not_listed_why">O Coach pode conectar um app que não esteja aqui, a partir da documentação dele.</string>
     <string name="connect_apps_search">Pesquisar apps</string>
     <string name="connect_apps_title">Conectar apps</string>
-    <string name="connect_apps_used_by">Usada por %1$s</string>
-    <string name="connect_apps_your_connections">As suas conexões com %1$s</string>
-    <string name="connect_apps_yours">As suas</string>
+    <string name="connect_apps_used_by">Usado por %1$s</string>
+    <string name="connect_apps_your_connections">Suas conexões com %1$s</string>
+    <string name="connect_apps_yours">Seus</string>
     <string name="connect_apps_connect_taf_make_one">Os apps se conectam para um taf. Crie primeiro um e depois conecte aqui os seus apps.</string>
     <string name="connect_apps_not_read">Não foi possível ler os apps. %1$s</string>
     <string name="connect_cancel_request_button">Cancelar o pedido</string>
@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">Perguntando ao celular…</string>
     <string name="watch_calendar_today">Calendário de hoje</string>
     <string name="watch_check_phone">Verifique a conexão do celular</string>
-    <string name="watch_check_phone_sub">Precisa de você está aberto lá. Aprove a chamada lá.</string>
+    <string name="watch_check_phone_sub">Aprove a chamada lá, em Precisa de você.</string>
     <string name="watch_check_phone_title">Veja o celular</string>
     <string name="watch_clear_read">Limpar lidos</string>
     <string name="watch_coach_needs_consent">Antes de falar com o Coach, permita o uso de IA no tafs no celular.</string>
@@ -3080,6 +3080,14 @@
         <item quantity="one">%1$s a trabalhar</item>
         <item quantity="other">%1$s a trabalhar</item>
     </plurals>
+    <string name="watch_run_again">Ver de novo</string>
+    <string name="watch_run_covered">Os campos de senha, cartão e código, e os quadros de outros sites, ficam cobertos. Nada aqui é guardado.</string>
+    <string name="watch_run_ended">Esta visualização terminou.</string>
+    <string name="watch_run_held">Não foi possível mostrar esta página com os campos privados cobertos.</string>
+    <string name="watch_run_idle">Nada está em execução agora. O próximo passo aparece aqui quando começar.</string>
+    <string name="watch_run_open">Ver a execução</string>
+    <string name="watch_run_payment">Uma página que recebe um pagamento nunca é mostrada.</string>
+    <string name="watch_run_title">A execução, ao vivo</string>
     <string name="work_answer_within">Responder em</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s dia</item>

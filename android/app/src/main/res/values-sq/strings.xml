@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">Po pyetet telefoni juaj…</string>
     <string name="watch_calendar_today">Kalendari i sotëm</string>
     <string name="watch_check_phone">Kontrolloni lidhjen e telefonit tuaj</string>
-    <string name="watch_check_phone_sub">Ju pret është i hapur atje. Miratoni thirrjen atje.</string>
+    <string name="watch_check_phone_sub">Miratoni thirrjen atje, te Ju pret.</string>
     <string name="watch_check_phone_title">Kontrolloni telefonin tuaj</string>
     <string name="watch_clear_read">Pastroni të lexuarat</string>
     <string name="watch_coach_needs_consent">Para se të flisni me Coach, lejoni përdorimin e AI në tafs në telefonin tuaj.</string>
@@ -3080,6 +3080,14 @@
         <item quantity="one">%1$s po punon</item>
         <item quantity="other">%1$s po punojnë</item>
     </plurals>
+    <string name="watch_run_again">Shikoni përsëri</string>
+    <string name="watch_run_covered">Fushat e fjalëkalimit, kartës dhe kodit, si dhe kornizat e faqeve të tjera, janë të mbuluara. Asgjë këtu nuk ruhet.</string>
+    <string name="watch_run_ended">Kjo pamje ka përfunduar.</string>
+    <string name="watch_run_held">Kjo faqe nuk mund të shfaqej me fushat private të mbuluara.</string>
+    <string name="watch_run_idle">Asgjë nuk po ekzekutohet tani. Hapi tjetër shfaqet këtu kur të fillojë.</string>
+    <string name="watch_run_open">Shikoni ekzekutimin</string>
+    <string name="watch_run_payment">Një faqe që merr një pagesë nuk shfaqet kurrë.</string>
+    <string name="watch_run_title">Ekzekutimi, ndërsa zhvillohet</string>
     <string name="work_answer_within">Përgjigju brenda</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s ditë</item>

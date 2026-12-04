@@ -3043,7 +3043,7 @@
     <string name="watch_asking_phone">Pitanje vašem telefonu…</string>
     <string name="watch_calendar_today">Današnji kalendar</string>
     <string name="watch_check_phone">Proverite vezu telefona</string>
-    <string name="watch_check_phone_sub">Čeka vas je tamo otvoreno. Odobrite poziv tamo.</string>
+    <string name="watch_check_phone_sub">Odobrite poziv tamo, u odeljku Čeka vas.</string>
     <string name="watch_check_phone_title">Proverite telefon</string>
     <string name="watch_clear_read">Obrišite pročitano</string>
     <string name="watch_coach_needs_consent">Pre nego šta razgovarate s Coachom, dozvolite upotrebu AI-ja u tafsu na telefonu.</string>
@@ -3162,6 +3162,14 @@
         <item quantity="few">Radi: %1$s</item>
         <item quantity="other">Radi: %1$s</item>
     </plurals>
+    <string name="watch_run_again">Gledajte ponovo</string>
+    <string name="watch_run_covered">Polja za lozinke, kartice i kodove, kao i okviri drugih sajtova, prekriveni su. Ovde se ništa ne čuva.</string>
+    <string name="watch_run_ended">Ovaj prikaz je završen.</string>
+    <string name="watch_run_held">Ova stranica nije mogla da se prikaže sa prekrivenim privatnim poljima.</string>
+    <string name="watch_run_idle">Trenutno se ništa ne izvršava. Sledeći korak će se prikazati ovde kada počne.</string>
+    <string name="watch_run_open">Gledajte izvršavanje</string>
+    <string name="watch_run_payment">Stranica koja prima plaćanje nikada se ne prikazuje.</string>
+    <string name="watch_run_title">Izvršavanje, dok traje</string>
     <string name="work_answer_within">Odgovorite u roku od</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s dan</item>

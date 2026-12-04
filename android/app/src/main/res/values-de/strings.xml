@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">Fragt dein Handy…</string>
     <string name="watch_calendar_today">Heutiger Kalender</string>
     <string name="watch_check_phone">Prüf die Verbindung deines Handys</string>
-    <string name="watch_check_phone_sub">Braucht dich ist dort offen. Genehmige den Aufruf dort.</string>
+    <string name="watch_check_phone_sub">Genehmige den Aufruf dort, unter „Braucht dich“.</string>
     <string name="watch_check_phone_title">Schau auf dein Handy</string>
     <string name="watch_clear_read">Gelesene entfernen</string>
     <string name="watch_coach_needs_consent">Bevor du mit Coach sprichst, erlaube die KI-Nutzung in tafs auf deinem Handy.</string>
@@ -3080,6 +3080,14 @@
         <item quantity="one">%1$s arbeitet</item>
         <item quantity="other">%1$s arbeiten</item>
     </plurals>
+    <string name="watch_run_again">Erneut ansehen</string>
+    <string name="watch_run_covered">Felder für Passwörter, Karten und Codes sowie Frames anderer Websites sind abgedeckt. Hier wird nichts behalten.</string>
+    <string name="watch_run_ended">Diese Ansicht ist beendet.</string>
+    <string name="watch_run_held">Diese Seite konnte nicht mit abgedeckten privaten Feldern gezeigt werden.</string>
+    <string name="watch_run_idle">Gerade läuft nichts. Der nächste Schritt erscheint hier, sobald er beginnt.</string>
+    <string name="watch_run_open">Lauf ansehen</string>
+    <string name="watch_run_payment">Eine Seite, die eine Zahlung entgegennimmt, wird nie gezeigt.</string>
+    <string name="watch_run_title">Der Lauf, während er läuft</string>
     <string name="work_answer_within">Antwort innerhalb</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s Tag</item>

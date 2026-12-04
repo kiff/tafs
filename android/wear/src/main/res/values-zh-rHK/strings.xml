@@ -61,7 +61,7 @@
     <string name="watch_asking_phone">正在詢問您的手機…</string>
     <string name="watch_calendar_today">今天的行事曆</string>
     <string name="watch_check_phone">請檢查手機的連線</string>
-    <string name="watch_check_phone_sub">「等您處理」已在那裡開啟。請在那裡核准呼叫。</string>
+    <string name="watch_check_phone_sub">請在那裡的「等您處理」中核准呼叫。</string>
     <string name="watch_check_phone_title">請查看您的手機</string>
     <string name="watch_clear_read">清除已讀</string>
     <string name="watch_coach_needs_consent">與 Coach 交談之前，請先在手機上的 tafs 中允許使用 AI。</string>

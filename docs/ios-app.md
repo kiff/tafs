@@ -1678,6 +1678,21 @@ and what's left out; `Views/BrowserWaysViews.swift` the screens; `App/AppModel+B
 - Every list is read item by item: one item that doesn't read is left out, never the rest, and a way this app doesn't know
   is never guessed. A tafs cloud without these fields draws as before.
 
+**Watching a run** (`Views/RunWatchView.swift`, `App/AppModel+RunWatch.swift`): on a taf that uses the cloud browser, the
+connection on the taf's setup offers **Watch the run** to whoever manages the taf. It opens a view-only sheet with the
+covered picture of the page the run's latest step ended on, refreshed every 1.5 s while it's open, and the step's words.
+- **planque decides what's shown** (kiff/planque `internal/planque/watch.go`): only with the account's AI consent covering
+  pictures, asked at every poll; only while a watch link is open; never a page that takes a payment; every password, card
+  and code field and every other site's frame covered by the worker; nothing kept, the worker holds the latest picture in
+  memory for the call. It's off unless planque runs with `PLANQUE_WATCH=on`.
+- **The link:** `POST …/grants/{id}/watch`, signed with this phone's key, answers a one-time link good for 15 minutes; asking
+  again ends the one before. Only planque's own `/browser/watch/{token}` is read.
+- **The poll:** `GET {link}/frame` is a JPEG of at most 300 KB with the step in `Watch-Step`, or `{held}` (with why:
+  a payment page, no consent for pictures, the worker's reason), `{idle}` or `{ended}`; three failed polls in a row say so,
+  with Try again. Any other answer is never shown (`RunWatchTests`).
+- **Android follows** (the same screen from `watch_run.*`, whose words every language already has), after the store
+  images. The desktop ports haven't started ([parity.md](parity.md)).
+
 ## The app map's walk
 
 `RouteWalkUITests` opens every route of the app map (`app/routes.json`) in the sample on an
@@ -1797,6 +1812,14 @@ canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
   read back, and nothing is submitted. The app info is one for the whole app (iPhone, iPad and the Mac App Store build), so
   while another version is in review it isn't open to edit: `listing` then stops before writing anything and names the app
   infos' states.
+- **Every mode checks before its first write (the preflight), reads only, and names every gap at once:**
+  - `submit`: each version language's description, keywords and support URL, and What's New on any version after 1.0;
+    each app info language's name and privacy policy URL; the primary language's screenshots for each device the
+    platform needs (iPhone 6.9" and iPad 13", or the Mac), all `COMPLETE`; the age rating answered; App Review's contact,
+    and the demo account when one is needed; the build's export compliance; then each new product's version
+    (`new_products`). The run stops with "would be refused, preflight: …" and calls Apple for nothing.
+  - `listing` / `version-listing`: every field's limit and https, and en-US's URLs to copy. `screenshots`: each file's
+    size and count, and each language on the version. `prepare`: a valid build and What's New. `release`: the held state.
 - **The support and privacy policy URLs:** App Review refuses a version whose any language lacks a support URL (on the
   version's localization) or a privacy policy URL (on the app info's). `listing` gives every language, those it writes and
   those App Store Connect already has, its own `support_url.txt` / `privacy_policy_url.txt` from
