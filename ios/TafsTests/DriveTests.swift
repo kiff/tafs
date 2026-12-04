@@ -515,6 +515,8 @@ final class DriveTests: XCTestCase {
         ("Views/TafPresentationViews.swift", #"Button(ask.dismiss_title"#),
         ("Views/TafPresentationViews.swift", #"Button("Remove access", role: .destructive) { disconnect = true }"#),
         ("Views/DoorsView.swift", #"Button("Remove door""#),
+        ("Views/DoorsView.swift", #"Button("Do it") { asking = true }"#),
+        ("Views/DoorsView.swift", #"Button(doors.busy ? "Sending…" : "Send to {taf}"(taf: taf?.name ?? "your taf")) {"#),
         ("Views/DeleteAccountView.swift", #"Button(role: .destructive) {"#),
         ("Views/DevicesView.swift", #"Button("Sign out") { removing = device }"#),
         // Set aside and Set all aside: ending a waiting Coach chat is the person's to confirm.

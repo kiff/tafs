@@ -705,7 +705,7 @@ export async function handle(event: HTTPEvent, deps: Deps): Promise<HTTPResult> 
   const began = Date.now();
   // The Chrome extension's side panel, from its own origin: Chrome's preflight is answered before anything is read, and
   // its answers carry its origin (extension-cors.ts).
-  const r = extensionPreflight(event) ?? await answer(event, withKIFFLanguage(event, deps));
+  const r = extensionPreflight(event) ?? await answer(event, withPlanqueLanguage(event, withKIFFLanguage(event, deps)));
   logRequest(event, r.statusCode, Date.now() - began, r.statusCode >= 500 ? errorOf(r) : undefined);
   return secured(withExtensionCORS(event, r));
 }
@@ -8866,7 +8866,7 @@ export async function handleStream(event: HTTPEvent, given: Deps): Promise<Strea
 }
 
 async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult> {
-  const deps = withKIFFLanguage(event, given);
+  const deps = withPlanqueLanguage(event, withKIFFLanguage(event, given));
   try {
     const method = event.requestContext.http.method.toUpperCase();
     const parts = event.rawPath.split("/").filter(Boolean);
@@ -11408,6 +11408,34 @@ export function withKIFFLanguage(event: HTTPEvent, deps: Deps): Deps {
     // A Request carries its own headers (Authorization among them): init's would replace them, so start from them.
     if (given instanceof Headers || (input instanceof Request && given === undefined)) {
       const headers = new Headers(given ?? (input as Request).headers);
+      if (!headers.has("accept-language")) headers.set("accept-language", lang);
+      return inner(input, { ...init, headers });
+    }
+    const pairs = Array.isArray(given) ? Object.fromEntries(given) : { ...(given as Record<string, string> | undefined) };
+    if (!Object.keys(pairs).some((k) => k.toLowerCase() === "accept-language")) pairs["accept-language"] = lang;
+    return inner(input, { ...init, headers: pairs });
+  };
+  return { ...deps, fetch: withLang };
+}
+
+/**
+ * The app's own Accept-Language on tafs cloud's reads of planque's grant list, as the app sent it, so tafs cloud reads
+ * the same view the phone did: with `digest_v` 2 the digest covers the words in the language planque picked from that
+ * header (and English where it has none), and a view read in another language never matches what the phone signed.
+ * Only a header of a language list's characters, at most 256: anything else, or none, is left out, as before.
+ */
+export function withPlanqueLanguage(event: HTTPEvent, deps: Deps): Deps {
+  const lang = header(event, "accept-language");
+  if (!deps.planqueBase || !/^[A-Za-z0-9 ,;=.*-]{1,256}$/.test(lang)) return deps;
+  const accounts = `${deps.planqueBase.replace(/\/$/, "")}/v1/accounts/`;
+  const isGrantList = (url: string) => url.startsWith(accounts) && /^[^/?#]+\/grants$/.test(url.slice(accounts.length));
+  const inner = deps.fetch ?? fetch;
+  const withLang: Fetch = (input, init) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    if (!isGrantList(url) || input instanceof Request) return inner(input, init);
+    const given = init?.headers;
+    if (given instanceof Headers) {
+      const headers = new Headers(given);
       if (!headers.has("accept-language")) headers.set("accept-language", lang);
       return inner(input, { ...init, headers });
     }

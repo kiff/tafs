@@ -706,7 +706,7 @@ struct KnockCard: View {
                 HStack(spacing: 8) {
                     if knock.proof != "fail" {
                         Button(Words.Door.doItButton) { asking = true }
-                            .buttonStyle(.drivablePlain)
+                            .buttonStyle(.drivablePlain).confirming()
                             .scaledFont(14, weight: .semibold).foregroundColor(.white)
                             .padding(.horizontal, 14).padding(.vertical, 8)
                             .background(Theme.amber).clipShape(Capsule())
@@ -776,6 +776,8 @@ struct DoItSheet: View {
                 }
             }
             .buttonStyle(PrimaryButtonStyle())
+            // Starting the taf's run on a stranger's message is the person's own touch (docs/drive.md).
+            .confirming()
             .disabled(say.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || doors.busy)
             Button(Words.Common.cancel) { dismiss() }.frame(maxWidth: .infinity)
             Spacer()

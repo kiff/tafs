@@ -1,0 +1,1 @@
+- Android: an approval card tafs cloud marked as nothing to sign says so at once, not "Reading what it asks for…", and why a card couldn't be drawn is logged once, with no ids.
