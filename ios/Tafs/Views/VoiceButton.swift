@@ -31,23 +31,56 @@ struct VoiceButton: View {
     }
 
     var body: some View {
-        Button { Task { await voice.toggle() } } label: {
-            Image(systemName: voice.shown == .off ? "headphones" : "headphones.circle.fill")
-                .scaledFont(18, weight: .semibold)
-                .foregroundColor(voice.shown == .off ? Theme.soft : Theme.brand)
-                .frame(width: 40, height: 40)
-        }
-        .accessibilityIdentifier("chat-voice")
-        .accessibilityLabel(voice.shown == .off ? Words.VoiceMode.start(taf: name) : Words.VoiceMode.stop)
-        .accessibilityValue(status)
-        .onChange(of: model.chatState(tafID).live?.text) { text in
-            if let text { voice.reply(text, ended: false) }
-        }
-        .onChange(of: model.chatState(tafID).live == nil) { ended in
-            guard ended, let last = model.chats[tafID]?.last(where: { $0.from == .taf }) else { return }
-            voice.reply(last.text, ended: true)
-        }
-        .onDisappear { if voice.shown != .off { Task { await voice.toggle() } } }
+        Button(action: toggle) { icon }
+            .accessibilityIdentifier("chat-voice")
+            .accessibilityLabel(label)
+            .accessibilityValue(status)
+            .onChange(of: liveText, perform: replyGrew)
+            .onChange(of: replyDone, perform: replyEnded)
+            .onDisappear(perform: leave)
+    }
+
+    // Each part on its own, so the body stays one plain chain (the compiler timed out type-checking it whole).
+
+    private var off: Bool { voice.shown == .off }
+
+    private var icon: some View {
+        Image(systemName: off ? "headphones" : "headphones.circle.fill")
+            .scaledFont(18, weight: .semibold)
+            .foregroundColor(off ? Theme.soft : Theme.brand)
+            .frame(width: 40, height: 40)
+    }
+
+    private var label: String { off ? Words.VoiceMode.start(taf: name) : Words.VoiceMode.stop }
+
+    /// The taf's reply as it streams, while there is one.
+    private var liveText: String? {
+        model.chatState(tafID).live?.text
+    }
+
+    /// No reply is streaming: the last one has ended.
+    private var replyDone: Bool { liveText == nil }
+
+    /// The taf's last message in the thread: the reply that just ended.
+    private var lastTafText: String? {
+        let messages: [TafsCloud.ChatMessage] = model.chats[tafID] ?? []
+        let last: TafsCloud.ChatMessage? = messages.last { (m: TafsCloud.ChatMessage) -> Bool in m.from == .taf }
+        return last?.text
+    }
+
+    private func toggle() { Task { await voice.toggle() } }
+
+    private func replyGrew(_ text: String?) {
+        if let text { voice.reply(text, ended: false) }
+    }
+
+    private func replyEnded(_ ended: Bool) {
+        guard ended, let text = lastTafText else { return }
+        voice.reply(text, ended: true)
+    }
+
+    private func leave() {
+        if !off { toggle() }
     }
 
     private var status: String {
