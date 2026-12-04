@@ -77,11 +77,14 @@ document.fonts.ready.then(() => {
       dev.style.top = Math.max(dev.offsetTop, headBottom + 30 + 0.82 * size * lines - +g.dataset.under) + 'px';
       for (const el of document.querySelectorAll('.st:not(.badge)')) el.style.top = (dev.offsetTop - el.offsetHeight * 0.9) + 'px';
     } else {
+      // on Play, an accent over a capital (S\u00cd, \u00a1ADI\u00d3S) gets its own room above the word
+      const acc = kind === 'play' && /[\u00c0-\u00cf\u00d1-\u00d6\u00d9-\u00dd]/.test(g.textContent) ? 0.2 : 0;
+      g.dataset.acc = acc;
       const room = dev.offsetTop + +g.dataset.under - headBottom - 30;
-      size = Math.min(size, room / (0.82 * lines));
+      size = Math.min(size, room / (0.82 * lines + acc));
     }
     g.style.fontSize = size + 'px';
-    g.style.top = (headBottom + 30) + 'px';
+    g.style.top = (headBottom + 30 + (+g.dataset.acc || 0) * size) + 'px';
   } else {
     g.style.fontSize = size + 'px';
     for (const el of document.querySelectorAll('[data-below]')) el.style.top = (headBottom + +el.dataset.below) + 'px';
@@ -98,7 +101,7 @@ document.fonts.ready.then(() => {
 });
 </script>"""
 
-# The words: the approved English, French and German lines. Captions only: the app in each
+# The words: the approved lines; the App Store takes English, French and German, Play all eight. Captions only: the app in each
 # capture speaks for itself.
 WORDS = {
     "en": {
@@ -122,6 +125,42 @@ WORDS = {
         4: ("Jeder Schritt <em>im Protokoll.</em>", "BELEGE", "nichts versteckt"),
         5: ("Arbeitet in den Apps, die du schon nutzt.", "DEINE APPS", "deine eigenen Logins"),
     },
+    # Play only: the Android app and its listing speak these too.
+    "es": {
+        1: ("Vete a casa a tu hora. <em>Los agentes se quedan hasta tarde.</em>", "¡ADIÓS!", "tu sí sigue decidiendo"),
+        2: ("Di la tarea. <em>Coach crea el agente.</em>", "DILO", "sin código"),
+        3: ("Nada importante sin tu sí.", "SÍ/NO", ("firmada por ti", "sí/no")),
+        4: ("Cada acción, <em>en el Registro.</em>", "RECIBOS", "nada oculto"),
+        5: ("Funciona en las apps que ya usas.", "TUS APPS", "tus propias cuentas"),
+    },
+    "it": {
+        1: ("Esci in orario. <em>Gli agenti restano fino a tardi.</em>", "CIAO!", "decide sempre il tuo sì"),
+        2: ("Descrivi l'attività. <em>Coach crea l'agente.</em>", "DILLO", "senza codice"),
+        3: ("Niente di importante senza il tuo sì.", "SÌ/NO", ("firmata da te", "sì/no")),
+        4: ("Ogni azione, <em>nel Registro.</em>", "RICEVUTE", "niente di nascosto"),
+        5: ("Funziona nelle app che usi già.", "LE TUE APP", "i tuoi accessi"),
+    },
+    "nl": {
+        1: ("Op tijd naar huis. <em>De agents blijven langer.</em>", "DOEI!", "jouw ja beslist nog steeds"),
+        2: ("Noem de taak. <em>Coach bouwt de agent.</em>", "ZEG HET", "zonder code"),
+        3: ("Niets groots zonder jouw ja.", "JA/NEE", ("door jou ondertekend", "ja/nee")),
+        4: ("Elke stap <em>in het Logboek.</em>", "BEWIJS", "niets verborgen"),
+        5: ("Werkt in de apps die je al gebruikt.", "JOUW APPS", "je eigen logins"),
+    },
+    "pl": {
+        1: ("Wyjdź z pracy o czasie. <em>Agenci zostają dłużej.</em>", "PA!", "Twoje tak nadal decyduje"),
+        2: ("Powiedz, co zrobić. <em>Coach zbuduje agenta.</em>", "POWIEDZ", "bez kodu"),
+        3: ("Nic ważnego bez Twojego tak.", "TAK/NIE", ("podpisana przez Ciebie", "tak/nie")),
+        4: ("Każdy krok <em>w Rejestrze.</em>", "PARAGONY", "nic ukrytego"),
+        5: ("Działa w aplikacjach, których już używasz.", "TWOJE APLIKACJE", "Twoje własne logowania"),
+    },
+    "pt": {
+        1: ("Saia a horas. <em>Os agentes ficam até tarde.</em>", "ADEUS!", "o seu sim continua a decidir"),
+        2: ("Diga a tarefa. <em>O Coach cria o agente.</em>", "DIGA", "sem código"),
+        3: ("Nada importante sem o seu sim.", "SIM/NÃO", ("assinado por si", "sim/não")),
+        4: ("Cada ação, <em>no Registo.</em>", "RECIBOS", "nada escondido"),
+        5: ("Funciona nas apps que já usa.", "AS SUAS APPS", "as suas próprias contas"),
+    },
 }
 # How each shot looks: background, text, giant colour, sticker kind and colour,
 # and the capture on each device (None: no capture yet, so no frame).
@@ -133,9 +172,9 @@ LOOK = {
     3: dict(bg="var(--red)", fg="var(--white)", g="#fff", badge=("var(--white)", "var(--red)"),
             iphone="3-needs-you.png", ipad="ref-needs-you.png", mac="needs-you.png", play="3-needs-you.png"),
     4: dict(bg="var(--blue)", fg="var(--white)", g="#fff", st=("pill", "var(--lemon)", "var(--ink)"),
-            iphone="4-record.png", ipad="ref-record.png", mac="record.png", play="4-record.png"),
+            iphone="4-record.png", ipad="ref-record.png", mac="record.png", play="7-record.png"),
     5: dict(bg="var(--straw)", fg="var(--ink)", g="var(--ink)", st=("tag", "var(--lemon)", "var(--ink)"),
-            iphone="9c-connect-apps.png", ipad="ref-connect-apps.png", mac="connect-apps.png", play="5-connect-apps.png"),
+            iphone="9c-connect-apps.png", ipad="ref-connect-apps.png", mac="connect-apps.png", play="8-connect-apps.png"),
 }
 
 def badge(ring, mid, fill, ink, size, style):
@@ -213,7 +252,7 @@ def feature(look, head, giant, st):
 
 
 def page(kind, W, H, look, body, lang):
-    tag = {"en": "en-US", "fr": "fr-FR", "de": "de-DE"}[lang]
+    tag = LOCALES[lang]
     return f"""<!doctype html><html lang="{tag}"><head><meta charset="utf-8"><style>{CSS}
 :root {{ --W:{W}px; --H:{H}px; --bg:{look['bg']}; --fg:{look['fg']}; --g:{look['g']}; --hl:{look.get('hl', 'var(--lemon)')}; --hlt:{look.get('hlt', 'var(--ink)')}; }}</style></head>
 <body data-kind="{kind}">{body}{FIT}</body></html>"""
@@ -222,7 +261,9 @@ def page(kind, W, H, look, body, lang):
 # Shot 5's sticker once the Chrome fix is published.
 AFTER_CHROME = {"en": "it never sees your passwords", "fr": "ne voit jamais vos mots de passe",
                 "de": "sieht nie deine Passw\u00f6rter"}
-LOCALES = {"en": "en-US", "fr": "fr-FR", "de": "de-DE"}
+LOCALES = {"en": "en-US", "fr": "fr-FR", "de": "de-DE", "es": "es-ES", "it": "it-IT", "nl": "nl-NL", "pl": "pl-PL",
+           "pt": "pt-PT"}
+APP_STORE = ("en", "fr", "de")
 SIZES = {"iphone": (1320, 2868), "ipad": (2064, 2752), "mac": (1440, 900), "play": (1080, 1920), "feature": (1024, 500)}
 
 
@@ -245,7 +286,9 @@ def main():
     a.add_argument("--full", help="the iOS screenshots: full artifact's folder (iPhone and iPad frames)")
     a.add_argument("--mac", help="the Mac screenshots artifact's folder (Mac frames)")
     a.add_argument("--play", help="the Android phone captures, one folder per locale (Play frames)")
-    a.add_argument("--out", required=True, help="the set's folder, as ios/store/screenshots/1.1")
+    a.add_argument("--out", help="the App Store set's folder, as ios/store/screenshots/1.1")
+    a.add_argument("--play-out", help="Play's folder, android/play: writes phone-frames/<locale>/0N.png and "
+                   "feature-graphic/<locale>.png")
     a.add_argument("--only", nargs="*", help="device:shots to render, as iphone:2,5")
     a.add_argument("--after-chrome", action="store_true", help="shot 5's after-Chrome sticker")
     args = a.parse_args()
@@ -254,6 +297,8 @@ def main():
     roots = {"iphone": args.full, "ipad": args.full, "mac": args.mac, "play": args.play, "feature": args.play}
     if not any(roots.values()):
         sys.exit("give --full, --mac or --play: the frames are drawn over captures")
+    if (args.full or args.mac) and not args.out or args.play and not args.play_out:
+        sys.exit("--full and --mac write to --out; --play writes to --play-out")
     swap = {"FONTS/": url(os.path.join(D, "fonts")) + "/"}
     build = tempfile.mkdtemp(prefix="frames-")
     made = []
@@ -264,6 +309,8 @@ def main():
             look = LOOK[n]
             for kind in SIZES:
                 if not roots[kind] or (pairs is not None and (kind, n) not in pairs) or (kind == "feature" and n != 1):
+                    continue
+                if kind not in ("play", "feature") and lang not in APP_STORE:
                     continue
                 # Android's captures are in each locale's words; the iOS runs take English only
                 root = os.path.join(args.play, LOCALES[lang]) if kind in ("play", "feature") else roots[kind]
@@ -285,11 +332,16 @@ def main():
         lang, n, kind = name.split("-")
         im = Image.open(os.path.join(build, name + ".png")).convert("RGB")
         assert im.size == SIZES[kind], (name, im.size)
-        to = os.path.join(args.out, LOCALES[lang], kind, f"0{n}.png")
+        if kind == "play":
+            to = os.path.join(args.play_out, "phone-frames", LOCALES[lang], f"0{n}.png")
+        elif kind == "feature":
+            to = os.path.join(args.play_out, "feature-graphic", f"{LOCALES[lang]}.png")
+        else:
+            to = os.path.join(args.out, LOCALES[lang], kind, f"0{n}.png")
         os.makedirs(os.path.dirname(to), exist_ok=True)
         im.save(to)
     shutil.rmtree(build)
-    print(len(made), "frames written to", args.out)
+    print(len(made), "frames written to", " and ".join(p for p in (args.out, args.play_out) if p))
 
 
 if __name__ == "__main__":
