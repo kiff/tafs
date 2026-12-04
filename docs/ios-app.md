@@ -1717,7 +1717,7 @@ tafs only, never Coach, never a Card approval:
 - **Your tafs:** each taf and its state.
 - **Ask a taf:** pick a taf, then Apple's voice screen (listening, thinking, speaking) runs voice mode for it. The car's
   read-back says only that there's a message to send, a reply is spoken without its amounts, and only "stop" and "skip"
-  interrupt.
+  interrupt. Words for Coach join what's already in Coach's box on the phone, never replace it.
 - **Sending needs an unlock:** a message goes only once the phone has been unlocked since it connected to this car;
   otherwise "Unlock your phone to send", and nothing is sent.
 

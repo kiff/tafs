@@ -9053,6 +9053,15 @@ final class AppModel: ObservableObject {
         coachOpen = true
     }
 
+    /// Words said for Coach in voice mode or in the car: added under whatever is already in
+    /// Coach's box, never in place of it. Nothing is sent.
+    func keepForCoach(_ words: String) {
+        let words = words.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !words.isEmpty else { return }
+        let draft = setupDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+        setupDraft = draft.isEmpty ? words : draft + "\n" + words
+    }
+
     /// What a not-done call's next step does on this taf's Activity row (kiff/tafs#476, gap 10).
     func nextStep(_ next: TafsCloud.NextStep, tafID: UUID, fallback: String) -> NextStepWords.Action {
         NextStepWords.action(next, agent: cloudTaf(for: tafID)?.kiffAgent, grants: grants, fallback: fallback)

@@ -135,7 +135,7 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate {
                 return await model.submitSpoken(words, to: tafID)
             },
             // Coach is never reached by voice: its words wait in Coach's box on the phone, unsent.
-            keepForCoach: { [weak model] words in model?.setupDraft = words },
+            keepForCoach: { [weak model] words in model?.keepForCoach(words) },
             needsYou: { [weak self] in self?.carCalls() ?? [] },
             remind: { await VoiceMode.remindLater($0) })
         self.voice = voice

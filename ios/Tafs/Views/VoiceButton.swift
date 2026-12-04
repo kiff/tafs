@@ -16,7 +16,7 @@ struct VoiceButton: View {
             tafName: name, language: model.dictation.language,
             send: { [weak model] words in await model?.submitSpoken(words, to: tafID) ?? .failed },
             // Words only Coach can act on wait in Coach's box, unsent: they never send themselves.
-            keepForCoach: { [weak model] words in model?.setupDraft = words },
+            keepForCoach: { [weak model] words in model?.keepForCoach(words) },
             // Needs you, read aloud: each held call's taf and what it asks, the amount taken out as the watch does it,
             // soonest to lapse first.
             needsYou: { [weak model] in
