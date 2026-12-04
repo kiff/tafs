@@ -12,7 +12,8 @@ import UserNotifications
 /// Behind `on`, off in every build until iOS 1.3. Voice works with tafs only, never Coach, and never approves anything.
 @MainActor
 final class VoiceMode: NSObject, ObservableObject {
-    static let on = false
+    /// A constant, so any test or view may read it, on or off the main actor.
+    nonisolated static let on = false
 
     enum Shown: Equatable { case off, listening, confirming, thinking, speaking }
 
