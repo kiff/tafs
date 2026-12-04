@@ -1,0 +1,1 @@
+- **iPhone, iPad and Mac, App Store releases:** a store listing run gives every language its support and privacy policy URLs (en-US's unless the language has its own), and a submit names any language still missing one before it sends anything ([ios-app.md](../docs/ios-app.md)).
