@@ -342,12 +342,18 @@
     return r === 1;
   }
 
-  const KEY_PREFIX = /\b(?:sk_live_|sk_test_|rk_live_|rk_test_|whsec_|AKIA|ASIA|ghp_|gho_|ghs_|ghu_|github_pat_|glpat-|xox[abposr]-|AIza|ya29\.|SG\.|eyJ[A-Za-z0-9_-]{8,}\.)[A-Za-z0-9_.-]{8,}/g;
+  const KEY_PREFIX = new RegExp(
+    String.raw`\b(?:(?:sk_live_|sk_test_|rk_live_|rk_test_|whsec_|AKIA|ASIA|ghp_|gho_|ghs_|ghu_|github_pat_|glpat-|xox[abposr]-|AIza|ya29\.|SG\.|eyJ[A-Za-z0-9_-]{8,}\.)[A-Za-z0-9_.-]{8,}` +
+      String.raw`|sk-ant-[A-Za-z0-9_-]{20,}|sk-proj-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{40,}|npm_[A-Za-z0-9]{36,}|pypi-[A-Za-z0-9_-]{50,}` +
+      String.raw`|hf_[A-Za-z0-9]{30,}|xapp-[0-9]-[A-Za-z0-9-]{20,}|shp(?:at|ss|ca|pa)_[A-Fa-f0-9]{32})`,
+    "g",
+  );
   const JWT = /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*/g;
-  const PEM = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z0-9 ]*PRIVATE KEY-----|$(?![\s\S]))/g;
-  const AUTH = /\b(?:bearer|basic)[ \t]+([A-Za-z0-9._~+/-]{8,}=*)/gi;
+  const PEM = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----[\s\S]*?(?:-----END [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----|$(?![\s\S]))/g;
+  const AUTH = /\b(?:bearer|basic|token)[\p{Zs}\t]+([A-Za-z0-9._~+/-]{8,}=*)/giu;
+  const SCHEME_USER_INFO = /\b[a-z][a-z0-9+.-]*:\/\/([^\s/?#@"'<>]*:[^\s/?#@"'<>]*)@/gi;
   const IBAN = /\b[A-Z]{2}[0-9]{2}(?:[ .-]?[A-Z0-9]){11,30}\b/gi;
-  const KEY_RUN = /[A-Za-z0-9_-](?:\p{Cf}*[A-Za-z0-9_-]){31,}/gu;
+  const KEY_RUN = /[A-Za-z0-9_-]{32,}/g;
   const ADDRESS = /\bhttps?:\/\/[^\s"'<>]+/gi;
   const tokenShaped = (v) => /[0-9]/.test(v) || v.endsWith("=") || (/[A-Z]/.test(v.slice(1)) && /[a-z]/.test(v.slice(1)));
 
@@ -380,8 +386,55 @@
     return out + s.slice(at);
   }
 
-  /** Where `maskSecrets` replaces: `{from, to, with}` spans, in order, none overlapping. */
+  const FOLD_DROP = /^[\p{Cf}\p{M}]$/u;
+  const FOLD_SPACE = /^\p{Zs}$/u;
+
+  /** The text as every rule reads it, folded one character for one: a format character or a mark dropped, a fullwidth
+   *  letter and any decimal digit (the card tables' digits) as ASCII, any space separator a space, line breaks kept.
+   *  `back[i]` is the index in the text of the character the view's unit i came from. Plain ASCII is read as it is. */
+  function view(s) {
+    if (!/[^\x00-\x7f]/.test(s)) return { v: s, back: null };
+    let v = "";
+    const back = [];
+    for (let i = 0; i < s.length; ) {
+      const cp = s.codePointAt(i);
+      const n = cp > 0xffff ? 2 : 1;
+      let out = n === 1 ? s[i] : s.slice(i, i + 2);
+      if (cp >= 0x80) {
+        const c = out;
+        if (FOLD_DROP.test(c)) out = "";
+        else if (cp >= 0xff21 && cp <= 0xff3a) out = String.fromCharCode(65 + cp - 0xff21);
+        else if (cp >= 0xff41 && cp <= 0xff5a) out = String.fromCharCode(97 + cp - 0xff41);
+        else if (FOLD_SPACE.test(c)) out = " ";
+        else {
+          const d = digitOf(cp);
+          if (d >= 0) out = String(d);
+        }
+      }
+      for (let k = 0; k < out.length; k++) back.push(i);
+      v += out;
+      i += n;
+    }
+    return { v, back };
+  }
+
+  /** Where `maskSecrets` replaces, in the text itself: `{from, to, with}` spans, in order, none overlapping. Every rule
+   *  reads the folded view; a span covers the text's own stretch, the dropped characters inside it included. */
   function secretsFound(s, label) {
+    const { v, back } = view(s);
+    const spans = [];
+    for (const sp of viewSpans(v, label)) {
+      if (!back) spans.push(sp);
+      else {
+        const last = back[sp.to - 1];
+        spans.push({ from: back[sp.from], to: last + (s.codePointAt(last) > 0xffff ? 2 : 1), with: sp.with });
+      }
+    }
+    return spans;
+  }
+
+  /** The spans in the folded view `s`. */
+  function viewSpans(s, label) {
     const spans = []; // in order, none overlapping: the first found keeps its place
     const add = (from, to, w) => {
       let lo = 0;
@@ -400,6 +453,11 @@
       const w = addressMasked(raw);
       if (w !== null) add(m.index, m.index + raw.length, w);
     }
+    // The password in any scheme's address (postgres://user:pass@, redis://:pass@): the user info goes.
+    for (const m of s.matchAll(SCHEME_USER_INFO)) {
+      const from = m.index + m[0].length - 1 - m[1].length;
+      add(from, from + m[1].length, MASK);
+    }
     for (const re of [KEY_PREFIX, JWT]) for (const m of s.matchAll(re)) add(m.index, m.index + m[0].length, MASK);
     for (const m of s.matchAll(AUTH)) {
       const from = m.index + m[0].length - m[1].length;
@@ -412,7 +470,7 @@
         if (end < s.length && /[A-Za-z0-9]/.test(s[end])) continue;
         const id = chars.slice(0, n).map(({ c }) => c).join("");
         if (ibanValid(id)) {
-          add(m.index, end, "\u2022\u2022\u2022\u2022 " + id.slice(-4));
+          add(m.index, end, "•••• " + id.slice(-4));
           break;
         }
       }
@@ -420,10 +478,10 @@
     let near = null; // the label is read once, and only when a run needs it
     const wordNear = wordsNear(s);
     for (const m of s.matchAll(KEY_RUN)) {
-      const plain = m[0].replace(/\p{Cf}/gu, "");
-      if (plain.length < 32 || UUID.test(plain) || !/[0-9]/.test(plain) || !/[A-Za-z]/.test(plain)) continue;
+      const run = m[0];
+      if (UUID.test(run) || !/[0-9]/.test(run) || !/[A-Za-z]/.test(run)) continue;
       if (near === null) near = !!label && credentialWordIn(label);
-      if (near || wordNear(m.index)) add(m.index, m.index + m[0].length, MASK);
+      if (near || wordNear(m.index)) add(m.index, m.index + run.length, MASK);
     }
     return spans;
   }

@@ -56,12 +56,20 @@ test("a long page full of runs stays one pass, on many lines or one", () => {
     `Reference ${RUN}\n\n\n`.repeat(Math.ceil(1_000_000 / (RUN.length + 13))),
     `${RUN} `.repeat(Math.ceil(1_000_000 / (RUN.length + 1))),
     "token " + `${RUN} `.repeat(Math.ceil(1_000_000 / (RUN.length + 1))),
+    "x " + `Ab\u200b${RUN.slice(2)} `.repeat(Math.ceil(1_000_000 / (RUN.length + 2))), // folded, one line
   ];
   for (const [i, page] of pages.entries()) {
     const started = performance.now();
     const out = maskSecrets(page, "");
     const took = performance.now() - started;
-    assert.equal(out.includes(RUN), i < 2, `page ${i}`);
+    assert.equal(out === page, i !== 2, `page ${i}`);
     assert.ok(took < 3000, `page ${i} took ${Math.round(took)} ms`);
   }
+});
+
+test("a picture's span covers the text's own stretch, a hidden character inside a key included", () => {
+  const text = "key: Ab\u200bCdEf0123456789AbCdEf0123456789xy.";
+  const spans = secretSpans(text);
+  assert.deepEqual(spans, [[5, text.length - 1]]);
+  assert.equal(maskText(text), "key: [masked].");
 });
