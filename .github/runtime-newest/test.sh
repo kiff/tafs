@@ -62,6 +62,11 @@ if [ -n "$check" ] && [ -n "$creds" ] && [ -n "$depth" ] && [ "$depth" -lt "$che
 else
   echo "FAIL the deploy job must check out full history, run runtime-newest.sh, then take AWS credentials"; fail=1
 fi
+if grep -qE '^      queue: max$' <<<"$job"; then
+  echo "ok   waiting deploys keep their place (queue: max)"
+else
+  echo "FAIL the deploy job's concurrency needs queue: max, or a later older run cancels the newest one waiting"; fail=1
+fi
 for p in '.github/runtime-newest.sh' '.github/runtime-newest/**'; do
   n=$(grep -cF "\"$p\"" "$wf" || true)
   expect "the push and pull request paths both list $p" 2 "$n"
