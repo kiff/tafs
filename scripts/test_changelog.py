@@ -80,6 +80,40 @@ class Check(unittest.TestCase):
         self.assertEqual(changelog.check([("M", "android/build.gradle.kts")], "dependabot/gradle/x"), [])
 
 
+class Renamed(unittest.TestCase):
+    def test_a_fragment_renamed_whole_is_the_same_entry(self):
+        # Fragments named for a branch carried its words; renamed whole, beside this pull request's own fragment.
+        changed = [("D", "changes/old-name.md"), ("A", "changes/new-name.md"), ("D", "changes/old-empty.md"),
+                   ("A", "changes/new-empty.md"), ("A", "changes/public-names.md")]
+        renamed = [("changes/old-name.md", "changes/new-name.md"), ("changes/old-empty.md", "changes/new-empty.md")]
+        self.assertEqual(changelog.check(changed, "a/b", renamed=renamed), [])
+        # Without the pairs, the same changes remove other fragments and add three: refused.
+        self.assertEqual(len(changelog.check(changed, "a/b")), 2)
+
+    def test_a_rename_that_changes_the_text_or_keeps_a_name_is_refused(self):
+        changed = [("D", "changes/old-name.md"), ("A", "changes/new-name.md"), ("A", "changes/public-names.md")]
+        # Its text changed: git's blobs differ, so it isn't a pair, and the old entry would be rewritten.
+        self.assertIn("another pull request's fragment", changelog.check(changed, "a/b")[0])
+        with unittest.mock.patch("public_text.named", side_effect=lambda w: w if w == "inner-name" else None):
+            errors = changelog.check([("D", "changes/old.md"), ("A", "changes/x-inner-name.md"), ("A", "changes/c.md")], "a/b",
+                                     renamed=[("changes/old.md", "changes/x-inner-name.md")])
+        self.assertTrue(any("renamed from changes/old.md" in e for e in errors), errors)
+
+    def test_pairs_are_read_from_the_raw_diff_by_blob_empty_files_included(self):
+        empty, entry, other = "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391", "1" * 40, "2" * 40
+        zero = "0" * 40
+        raw = "\n".join([
+            f":100644 000000 {entry} {zero} D\tchanges/old-name.md",
+            f":100644 000000 {empty} {zero} D\tchanges/old-empty.md",
+            f":000000 100644 {zero} {empty} A\tchanges/new-empty.md",
+            f":000000 100644 {zero} {entry} A\tchanges/new-name.md",
+            f":000000 100644 {zero} {other} A\tchanges/public-names.md",
+            f":100644 100644 {other} {entry} M\tx.go",
+        ])
+        self.assertEqual(sorted(changelog.renamed_whole(raw)),
+                         [("changes/old-empty.md", "changes/new-empty.md"), ("changes/old-name.md", "changes/new-name.md")])
+
+
 class Fold(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()
@@ -113,6 +147,13 @@ class Fold(unittest.TestCase):
         self.assertEqual(log, "# Changelog\n\nIntro.\n\n## Unreleased\n\n- **Second.** Added second.\n"
                               "- **First.** Added first.\n- **Old.** Already here.\n")
         self.assertEqual(sorted(os.listdir(os.path.join(self.dir, "changes"))), ["README.md"])
+
+    def test_a_renamed_fragment_keeps_its_place(self):
+        self.write("changes/a.md", "- **First.** Added first.\n"); self.commit("a", 1_700_000_100)
+        self.write("changes/b.md", "- **Second.** Added second.\n"); self.commit("b", 1_700_000_200)
+        self.run_git("mv", "changes/a.md", "changes/first.md"); self.commit("renamed", 1_700_000_300)
+        changelog.fold(self.dir)
+        self.assertIn("## Unreleased\n\n- **Second.** Added second.\n- **First.** Added first.\n", self.read("CHANGELOG.md"))
 
     def test_only_an_empty_fragment_on_the_base_counts_as_the_names_own(self):
         self.write("changes/a-b.md", ""); self.write("changes/c-d.md", "- **C.** It.\n"); self.commit("merged", 1_700_000_100)

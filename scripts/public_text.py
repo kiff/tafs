@@ -5,6 +5,8 @@ Those names are matched by the first 16 hex digits of their SHA-256, so this fil
 one: printf %s NAME | sha256sum | cut -c1-16. GitHub logins stay only where they do something: the files in KEEP, with this check and its test.
 
 Run from the repository's root: `python3 scripts/public_text.py`. It prints each line it finds and exits 1, else "clean".
+It reads every file's path too, changes/ and KEEP's included: a file named for a branch carries the branch's words, and a
+branch can carry a name (`changes/<branch>.md`), so a name in a path is found as a run of the path's words.
 `--text` checks what's on stdin instead: a pull request's title, body or review (.github/workflows/public-text-pr.yml, and each review in public-text-review.yml).
 `--text FILE` checks that file's text. Anything more after `--text` is refused, so a text is never passed over by being
 taken for a path.
@@ -57,6 +59,19 @@ def named(line, in_text=False):
     return None
 
 
+def path_named(path):
+    """What in a file's path names a thread, a lane or a login: any run of a part's words (letters and digits), joined by
+    "-" as a branch's are when it names a file; None when nothing does."""
+    for part in path.lower().split("/"):
+        words = re.findall(r"[a-z0-9]+", part)
+        for i in range(len(words)):
+            for j in range(i + 1, len(words) + 1):
+                run = "-".join(words[i:j])
+                if hashlib.sha256(run.encode()).hexdigest()[:16] in NAMES:
+                    return run
+    return None
+
+
 def in_text(lines):
     """What a pull request's title, body or review says (read from stdin by --text): each line that names us, numbered."""
     return [f"line {n}: {line.strip()[:160]}" for n, line in enumerate(lines, 1) if named(line, in_text=True)]
@@ -81,6 +96,9 @@ def main():
         return 0
     files = subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=True).stdout.decode().split("\0")
     found = []
+    for path in files:
+        if path and (said := path_named(path)):
+            found.append(f"{path}: its name says '{said}'")
     for path in files:
         if not path or path in KEEP or path.startswith(SKIP_DIRS):
             continue
