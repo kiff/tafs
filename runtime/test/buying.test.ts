@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { HIDDEN } from "../src/cloud/brand.js";
 import { type BuyingProfile, BuyingRefusal, buyingKey, closeLine, type Closing, documentsPlaceUnsigned, keptInFilesLine, moneyOf, profileOf, sentLine } from "../src/cloud/buying.js";
 import type { VendorPlace } from "../src/cloud/places.js";
-import { coachTool, type Deps, handle, type HTTPEvent } from "../src/cloud/handler.js";
+import { buyingTafs, coachTool, type Deps, handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { contract } from "./contract.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 // The buying profile (docs/buying.md) and the lines built after a purchase, read from vectors/buying-profile.json.
@@ -58,7 +59,9 @@ describe("The lines tafs cloud builds after a purchase, never the model", () => 
 const T = "t_acme";
 const NOW = new Date("2026-12-03T20:00:00Z");
 
-function world(capabilities: string[], accountKind: "company" | "personal" = "company") {
+interface PlanqueWorld { status?: number; body?: unknown; calls: string[] }
+
+function world(capabilities: string[], accountKind: "company" | "personal" = "company", planque?: PlanqueWorld) {
   const clock = NOW;
   const agents = fakeAgents(() => clock);
   const coach = memoryCoach(() => clock);
@@ -72,20 +75,25 @@ function world(capabilities: string[], accountKind: "company" | "personal" = "co
     fetch: (async (url: string, init?: RequestInit) => {
       if (String(((init?.headers ?? {}) as Record<string, string>).authorization ?? "") !== "Bearer ana") return new Response("{}", { status: 401 });
       if (url.endsWith("/v1/me")) return new Response(JSON.stringify(me), { status: 200 });
+      if (planque && url.startsWith("https://planque.test/")) {
+        planque.calls.push(url);
+        return new Response(JSON.stringify(planque.body ?? {}), { status: planque.status ?? 200 });
+      }
       return new Response("{}", { status: 404 });
     }) as typeof fetch,
     now: () => clock, coach, kiffBase: "https://api.test",
+    ...(planque ? { planqueBase: "https://planque.test" } : {}),
     events: { add: async () => undefined, list: async () => [] },
   };
-  const call = async (method: string, body?: unknown) => {
+  const call = async (method: string, body?: unknown, path = "/v1/me/buying") => {
     const event: HTTPEvent = {
-      rawPath: "/v1/me/buying", requestContext: { http: { method } },
+      rawPath: path, requestContext: { http: { method } },
       headers: { authorization: "Bearer ana" }, body: body === undefined ? undefined : JSON.stringify(body),
     };
     const r = await handle(event, deps);
     return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, unknown> };
   };
-  return { call, coach, deps };
+  return { call, coach, deps, tafs };
 }
 
 const BILLING = ["read", "cards.manage", "members.manage", "billing.manage"];
@@ -229,5 +237,92 @@ describe("Where a buying taf may file the shop's documents (receipt_place_unsign
     expect(documentsPlaceUnsigned(handed, true, [filer], [PAY])).toBeUndefined();
     expect(documentsPlaceUnsigned(handed, true, [{ ...filer, taf: "taf_other" }], [PAY])).toBe("taf");
     expect(documentsPlaceUnsigned(handed, true, [], [PAY])).toBe("taf");
+  });
+});
+
+function taf(id: string, name: string, extra: Partial<Taf> = {}): Taf {
+  return { id, name, job: "custom", kiffAgent: `agent_${id}`, nameClaim: `claim_${id}`, created: NOW.toISOString(), ...extra };
+}
+
+describe("GET /v1/me/buying/places", () => {
+  const PLACES = "/v1/me/buying/places";
+  const accounts = () => ({
+    connections: [
+      // An app made for a live taf, by its grant: listed with the app's title and the taf.
+      { agent: "agent_invoices", vendor: "drive.example", title: "Example Drive", kind: "provider", status: "connected", grant: "g_drive1" },
+      { agent: "agent_invoices", vendor: "books.example", kind: "key", status: "connected", grant: "g_books1" },
+      // Not apps: a browser and a site's sign-in can't take a document.
+      { agent: "agent_invoices", vendor: "shop.example", kind: "browser", status: "connected", grant: "g_browser" },
+      { agent: "agent_invoices", vendor: "shop.example", kind: "vendor_sign_in", status: "connected", grant: "g_site" },
+      // No grant id, or one that isn't a token: left out, never guessed.
+      { agent: "agent_invoices", vendor: "old.example", kind: "provider", status: "connected" },
+      { agent: "agent_invoices", vendor: "odd.example", kind: "provider", status: "connected", grant: "g with space" },
+      // The same grant twice is listed once.
+      { agent: "agent_invoices", vendor: "drive.example", title: "Example Drive", kind: "provider", status: "connected", grant: "g_drive1" },
+      // A taf being removed, the account's Coach, or an agent tafs cloud doesn't hold: none is a place.
+      { agent: "agent_gone", vendor: "drive.example", kind: "provider", status: "connected", grant: "g_gone" },
+      { agent: "agent_coach", vendor: "drive.example", kind: "provider", status: "connected", grant: "g_coach" },
+      { agent: "agent_elsewhere", vendor: "drive.example", kind: "provider", status: "connected", grant: "g_elsewhere" },
+    ],
+  });
+  async function seeded(p: PlanqueWorld, capabilities = BILLING, kind: "company" | "personal" = "company") {
+    const w = world(capabilities, kind, p);
+    await w.tafs.put(T, taf("invoices", "Invoices"));
+    await w.tafs.put(T, taf("orders", "Orders"));
+    await w.tafs.put(T, taf("gone", "Gone", { removing: true }));
+    await w.tafs.put(T, taf("coach", "Coach", { job: "setup" }));
+    return w;
+  }
+
+  it("lists the tafs the PUT takes, the app connections by grant, and whether the account is a company", async () => {
+    const p: PlanqueWorld = { body: accounts(), calls: [] };
+    const { call } = await seeded(p);
+    const r = await call("GET", undefined, PLACES);
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({
+      places: {
+        company: true,
+        tafs: [{ id: "invoices", name: "Invoices" }, { id: "orders", name: "Orders" }],
+        connections: [{ grant: "g_drive1", name: "Example Drive", taf: "invoices" }, { grant: "g_books1", name: "books.example", taf: "invoices" }],
+      },
+    });
+    // One read of planque, with the person's own session, and nothing else: no sweep, no device sync.
+    expect(p.calls).toEqual(["https://planque.test/v1/accounts/t_acme/connections"]);
+    contract("buying-places", "GET /v1/me/buying/places for whoever manages billing: what Settings → Buying offers to choose from. `tafs` is exactly the set PUT /v1/me/buying takes for `documents_to: {kind: \"taf\"}`; `connections` are the account's app connections by grant id, for `drive` and `accounting`, each with the taf it was made for; absent when planque couldn't be read, `[]` when there are none; `company` is whether the account's documents must leave Files.", r.body);
+  });
+
+  it("offers every taf the PUT takes, and only those", async () => {
+    const { call, tafs, deps } = await seeded({ body: accounts(), calls: [] });
+    const listed = ((await call("GET", undefined, PLACES)).body.places as { tafs: Array<{ id: string }> }).tafs.map((t) => t.id);
+    expect(listed).toEqual(buyingTafs(await tafs.list(T)).map((t) => t.id));
+    const company = COMPANY_PROFILE as { documents_to: unknown };
+    for (const t of ["invoices", "orders", "gone", "coach", "nobody"]) {
+      const put = await call("PUT", { profile: { ...company, documents_to: { kind: "taf", taf: t } }, version: 0 });
+      expect(put.status === 200, t).toBe(listed.includes(t));
+      if (put.status === 200) await deps.coach!.remove(buyingKey(T));
+    }
+  });
+
+  it("leaves the connections out when planque can't say, never answering none", async () => {
+    for (const p of [{ status: 503, calls: [] }, { body: { connections: "no" }, calls: [] }, { body: {}, calls: [] }] as PlanqueWorld[]) {
+      const r = await (await seeded(p)).call("GET", undefined, PLACES);
+      expect(r.status).toBe(200);
+      expect(r.body.places).toEqual({ company: true, tafs: [{ id: "invoices", name: "Invoices" }, { id: "orders", name: "Orders" }] });
+    }
+    const none = await (await seeded({ body: { connections: [] }, calls: [] })).call("GET", undefined, PLACES);
+    expect((none.body.places as { connections: unknown[] }).connections).toEqual([]);
+  });
+
+  it("says a personal account isn't a company", async () => {
+    const r = await (await seeded({ body: { connections: [] }, calls: [] }, BILLING, "personal")).call("GET", undefined, PLACES);
+    expect((r.body.places as { company: boolean }).company).toBe(false);
+  });
+
+  it("is for whoever manages billing only, and reads nothing from planque for anyone else", async () => {
+    const p: PlanqueWorld = { body: accounts(), calls: [] };
+    const { call } = await seeded(p, ["read", "cards.manage"]);
+    expect((await call("GET", undefined, PLACES)).status).toBe(403);
+    expect(p.calls).toEqual([]);
+    expect((await (await seeded({ body: accounts(), calls: [] })).call("PUT", {}, PLACES)).status).not.toBe(200);
   });
 });
