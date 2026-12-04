@@ -1,7 +1,7 @@
 import { wordsIn } from "../src/cloud/words/index.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AGREE_FIRST, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
+import { AGREE_FIRST, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
 import { unpinnedConnection } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
@@ -4077,5 +4077,30 @@ describe("an approval for a taf with a Card names its grant", () => {
     const two = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
     expect(two.body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
     expect(s.checks).toEqual([]);
+  });
+
+  it("holds Approve to a draft with a Card: the agent's one live grant sent for a draft with none signs nothing", async () => {
+    const s = services();
+    s.grants = [connected()];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [] };
+    const w = await world(s, CARD);
+    const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
+    expect(r.body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    expect(r.body.ask).toBeUndefined();
+    expect(s.checks).toEqual([]);
+  });
+
+  it("counts only planque's live statuses: a status it adds later names nothing", async () => {
+    const s = services();
+    s.grants = [connected({ status: "archiving" })];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    const w = await world(s, CARD);
+    expect(a1(await w.call("GET", CHAT, undefined))?.component.grant).toBeUndefined();
+    for (const status of ["pending", "approved", "signed_in", "connected", "connecting", "listed", "needs_reconnect"]) {
+      expect(cardGrantOf("refunds-x", [connected({ status }) as never]), status).toBe("g_1");
+    }
+    for (const status of ["failed", "disconnected", "ending", "revoked"]) {
+      expect(cardGrantOf("refunds-x", [connected({ status }) as never]), status).toBeUndefined();
+    }
   });
 });

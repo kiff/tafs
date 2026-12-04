@@ -957,6 +957,12 @@ export async function refreshConnected(store: CoachStore, tenant: string, grants
 }
 
 /**
+ * planque's grant statuses that are a live connection, asked or held (planque's records.go): any other, one planque adds
+ * later among them, is never live here, so nothing is named over it.
+ */
+const LIVE_GRANT = new Set(["pending", "approved", "signed_in", "connected", "connecting", "listed", "needs_reconnect"]);
+
+/**
  * The grant an approval card that names a draft and no grant is for, when it's a taf with an app: the one live grant
  * planque holds for the draft's agent (`agent`, KIFF's, never Coach's word). Coach shows a Card's approval with its grant
  * and its draft; one shown with the draft alone reads, to the apps, as a taf with no app, and a taf with a Card and an app
@@ -965,7 +971,7 @@ export async function refreshConnected(store: CoachStore, tenant: string, grants
  */
 export function cardGrantOf(agent: string | undefined, grants: ApprovalGrant[]): string | undefined {
   if (!agent) return undefined;
-  const live = grants.filter((g) => g.request?.agent === agent && !["failed", "disconnected", "revoked"].includes(g.status));
+  const live = grants.filter((g) => g.request?.agent === agent && LIVE_GRANT.has(g.status));
   return live.length === 1 ? live[0]!.id : undefined;
 }
 
