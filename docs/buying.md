@@ -51,7 +51,8 @@ person.
 ## The routes
 
 - `GET /v1/me/buying`: `{buying: {profile?, version, by?, at?}}`. Version 0 and no profile until the first change.
-- `PUT /v1/me/buying {profile, version}`: the same answer, with the change kept. 400 with a `code`, 403, or 409 `stale`.
+- `PUT /v1/me/buying {profile, version}`: the same answer, with the change kept. 400 with a `code`, 403, 409 `stale`, or 503 when KIFF's answer doesn't say whether
+  the account is a company's or a person's: a company's profile is never kept under a person's rules.
 - `GET /v1/me/buying/places`: what Settings → Buying offers to choose from, for `billing.manage` only, read with no side
   work. `{places: {company, tafs: [{id, name}], connections?: [{grant, name, taf}]}}` (`contracts/buying-places.json`).
   - `tafs` is exactly the set the PUT takes for `documents_to: {kind: "taf"}`: one rule (`buyingTafs`) gives both, every
@@ -103,8 +104,8 @@ profile's `documents_to` must be one of the version's places, signed with it. In
 With no profile kept, a person's buying taf goes live, and a run keeps what it files in Files and says so. A company's is
 refused (409 `receipt_place_unsigned`, `place: files`): its documents would go to Files alone, so the profile comes
 first, in Settings → Buying. The Cards are read first, once for every check of the install: a taf whose Cards grant no checkout pay doesn't buy,
-so its profile isn't read and it's never refused here. For a buying taf, a profile, Cards or a connection's tools (planque) that can't be read
-refuse the install (503), never let it through.
+so its profile isn't read and it's never refused here. For a buying taf, a profile, Cards, a connection's tools (planque) or the account's kind (KIFF's `account_kind`: a
+company's or a person's) that can't be read refuse the install (503), never let it through.
 
 ## What Coach reads
 

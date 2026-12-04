@@ -61,12 +61,12 @@ const NOW = new Date("2026-12-03T20:00:00Z");
 
 interface PlanqueWorld { status?: number; body?: unknown; calls: string[] }
 
-function world(capabilities: string[], accountKind: "company" | "personal" = "company", planque?: PlanqueWorld) {
+function world(capabilities: string[], accountKind: "company" | "personal" | null | string = "company", planque?: PlanqueWorld) {
   const clock = NOW;
   const agents = fakeAgents(() => clock);
   const coach = memoryCoach(() => clock);
   const tafs = memoryTafs();
-  const me = { tenant_id: T, subject: "u_ana", api_key: false, capabilities, account_kind: accountKind };
+  const me = { tenant_id: T, subject: "u_ana", api_key: false, capabilities, ...(accountKind === null ? {} : { account_kind: accountKind }) };
   const deps: Deps = {
     agents: agents.api, keys: memoryKeys(), accounts: memoryAccounts(), tafs, names: memoryNames(), slots: memorySlots(), claims: memoryClaims(),
     removals: memoryRemovals(), archived: memoryArchived(),
@@ -174,6 +174,18 @@ describe("GET and PUT /v1/me/buying", () => {
     const { call } = world(BILLING, "personal");
     const personal = V.profiles.find((p) => p.ok && !p.company && (p.body as { documents_to: { kind: string } }).documents_to.kind === "files")!.body;
     expect((await call("PUT", { profile: personal, version: 0 })).status).toBe(200);
+  });
+
+  it("keeps nothing when KIFF doesn't say whose the account is, rather than keep it under a person's rules", async () => {
+    const personal = V.profiles.find((p) => p.ok && !p.company && (p.body as { documents_to: { kind: string } }).documents_to.kind === "files")!.body;
+    // No kind in KIFF's answer, and a kind tafs doesn't know yet: a company's could pass as a person's Files-only profile.
+    for (const kind of [null, "partnership"]) {
+      const { call } = world(BILLING, kind);
+      const r = await call("PUT", { profile: personal, version: 0 });
+      expect(r.status, String(kind)).toBe(503);
+      expect(r.body.error).toContain("the account's kind couldn't be read");
+      expect((await call("GET")).body.buying).toEqual({ version: 0 });
+    }
   });
 });
 

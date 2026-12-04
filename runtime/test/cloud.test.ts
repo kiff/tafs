@@ -5372,6 +5372,39 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(knob.body.results.find((r: { place: string }) => r.place === "action")).toMatchObject({ grant: "grt_n1", action: "notion_add_page_k3f9", tap: "Turn to stop: each result goes to Notion · Support log" });
   });
 
+  it("refuses a buying taf's go-live when KIFF doesn't say whose the account is, before anything switches", async () => {
+    const w = world();
+    w.agents.versions.set(`t_acme|${RAE}`, []);
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    // "ana" is the same person with no account_kind in KIFF's answer: a company's account must never pass as a person's.
+    const go = async (method: string, path: string, token: string, body?: unknown) => {
+      const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}` }, body: body === undefined ? undefined : JSON.stringify(body) }, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body || "{}") };
+    };
+    const put = await go("PUT", `/v1/tafs/${RAE}/knob`, "ana_co", { wakes: [{ kind: "door" }], results: ["app"] });
+    expect(put.status).toBe(200);
+    const version = put.body.version as number;
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }] } as Mandate];
+    const before = JSON.stringify([w.tafs.held.get(`t_acme#${RAE}`), w.agents.schedules.get(`t_acme|${RAE}`)]);
+    // No profile kept: refused as an input that can't be read is, never let through under a person's rules.
+    const none = await go("POST", `/v1/tafs/${RAE}/versions/${version}/live`, "ana");
+    expect(none.status).toBe(503);
+    expect(none.body.error).toContain("the account's kind couldn't be read");
+    // A Files-only profile, a person's kind of profile: the same.
+    await coach.putAt(buyingKey("t_acme"), { profile: { buyer: { name: "Ana Lind", email: "orders@example.com" },
+      deliver_to: [{ line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" }],
+      documents_to: { kind: "files" } }, version: 1 }, new Date(w.now.getTime() + 864e5), 0);
+    const files = await go("POST", `/v1/tafs/${RAE}/versions/${version}/live`, "ana");
+    expect(files.status).toBe(503);
+    expect(files.body.error).toContain("the account's kind couldn't be read");
+    // Nothing switched.
+    expect(JSON.stringify([w.tafs.held.get(`t_acme#${RAE}`), w.agents.schedules.get(`t_acme|${RAE}`)])).toBe(before);
+    // A taf that doesn't buy never reads the kind: it goes live as before.
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [] } as unknown as Mandate];
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${version}/live`, "ana")).status).toBe(200);
+  });
+
   it("installs a buying taf's version only where its Cards let it file the shop's documents (receipt_place_unsigned)", async () => {
     const w = world();
     w.agents.versions.set(`t_acme|${RAE}`, []);
