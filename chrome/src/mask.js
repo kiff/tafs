@@ -170,12 +170,19 @@
   }
 
   // Query parameters that carry a credential, by name, compared after percent-decoding.
-  const CREDENTIAL_PARAMS = /^(token|access_token|id_token|refresh_token|auth|authorization|code|state|signature|sig|key|api_key|apikey|password|pass|pwd|pw|pin|secret|session|sessionid|sid|otp|x-amz-signature|x-amz-credential|x-goog-signature)$/i;
+  const CREDENTIAL_PARAMS = /^(token|access_token|id_token|refresh_token|auth|authorization|code|state|signature|sig|key|api_key|apikey|password|pass|passcode|pwd|pw|pin|secret|session|sessionid|sid|otp|x-amz-signature|x-amz-credential|x-goog-signature)$/i;
   // And one whose name carries a credential word anywhere in it (reset_token, jwt, x_api_key, client_secret,
   // code_verifier, SAMLResponse): planque's `credentialInName` (internal/browser) matches the same.
   const CREDENTIAL_IN_NAME = /((?:^|[_-])key(?:$|[_-])|magic|bearer|refresh|hmac|hash|token|secret|passw(or)?d|jwt|api[_-]?key|auth[_-]?(key|code)|private[_-]?key|verifier|ticket|saml|credential|nonce|login[_-]?hash|signature|session|otp)/i;
   // A fragment that carries a token is dropped whole.
   const CREDENTIAL_FRAGMENT = /(access_token|id_token|token|code)=/i;
+
+  /** Whether a parameter's name is a credential's: the whole name, or any one of its words (client.key, data[key], accessKey,
+   *  resetCode), is one of the exact names, or a credential word is anywhere in it. planque's `credentialName` matches. */
+  function credentialName(name) {
+    if (CREDENTIAL_PARAMS.test(name) || CREDENTIAL_IN_NAME.test(name)) return true;
+    return name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").split(/[^A-Za-z0-9]+/).some((w) => w && CREDENTIAL_PARAMS.test(w));
+  }
 
   /** A raw query with each credential parameter's value masked: pairs split on & and on ; (which some servers read as
    *  &), every other pair kept as written, and a name that doesn't decode masked too. */
@@ -190,7 +197,7 @@
       } catch {
         plain = null;
       }
-      if (plain === null || CREDENTIAL_PARAMS.test(plain) || CREDENTIAL_IN_NAME.test(plain)) return `${name}=${encodeURIComponent(MASK)}`;
+      if (plain === null || credentialName(plain)) return `${name}=${encodeURIComponent(MASK)}`;
       return pair;
     });
   }
