@@ -262,7 +262,7 @@ export const it: Words = {
   apps_reconnect: "Accedi di nuovo",
   apps_not_connected: "Non collegata",
   apps_needs_setup: "Da configurare prima",
-  apps_used_by: (names: string) => `La usa ${names}`,
+  apps_used_by: (names: string, n = 1) => `${n > 1 ? "La usano" : "La usa"} ${names}`,
   apps_used_by_none: "Non la usa nessun taf",
   apps_whose_yours: "Tua",
   apps_whose_company: "Azienda",

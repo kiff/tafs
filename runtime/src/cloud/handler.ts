@@ -13899,7 +13899,7 @@ export function appRow(app: { entry: string; vendor: string; title: string; how:
   // Who uses it, on its own ("Used by Rae", "Not used by any taf"): only for the account's own, and only when it's known.
   // Known but nothing to say to this person (only a taf they can't see uses it) is "", so an app draws no usage, never the
   // status twice; unknown is left out.
-  const usedByWords = used?.length ? w.apps_used_by(used.map((u) => u.name).join(", ")) : unused ? w.apps_used_by_none
+  const usedByWords = used?.length ? w.apps_used_by(used.map((u) => u.name).join(", "), used.length) : unused ? w.apps_used_by_none
     : own && uses !== undefined ? "" : undefined;
   // The whole line as before, for builds that draw it: how it connects, its status and who uses it.
   const line = [app.how === "key" ? w.apps_method_key : w.apps_method_sign_in, ...(status ? [status] : []),
