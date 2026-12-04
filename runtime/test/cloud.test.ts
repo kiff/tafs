@@ -2702,6 +2702,7 @@ describe("Connect apps' contracts", () => {
     fr: ["Réponses au support", "Relance des prospects"], es: ["Respuestas de soporte", "Seguimiento de contactos"],
     it: ["Risposte al supporto", "Ricontatto dei contatti"], pt: ["Respostas de suporte", "Seguimento de contactos"],
     nl: ["Supportantwoorden", "Leads opvolgen"], pl: ["Odpowiedzi wsparcia", "Kontakt z leadami"],
+    "pt-BR": ["Respostas de suporte", "Acompanhamento de contatos"],
   };
 
   it("writes the Play sample's Connect apps in each Play language, in tafs cloud's own words", async () => {
