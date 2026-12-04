@@ -1,1 +1,0 @@
-- **Chrome:** a link's address is masked in its path too, the same way planque masks it: a segment that reads as a key (a long random token, a JSON web token, or a token after `/reset/`, `/magic/` and the like) and a credential matrix parameter (`;jsessionid=…`). Product slugs and order ids stay as they are.
