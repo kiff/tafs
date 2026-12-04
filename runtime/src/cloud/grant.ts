@@ -242,8 +242,8 @@ export interface Step {
   /** The grant's mode, or `none` for a chat with no grant. */
   mode: GrantMode | "none";
   decision: "allowed" | Refusal;
-  /** How an allowed call ended: done, refused by the tool, or failed. */
-  outcome?: "done" | "refused_by_tool" | "failed";
+  /** How an allowed call ended: done, refused by the tool, failed, or a version Coach installed without the owner (line B). */
+  outcome?: "done" | "refused_by_tool" | "failed" | "installed_unattended";
 }
 
 /** Adds a line to the step log of the taf the call reached, or the account's. */
