@@ -474,8 +474,10 @@ than the build's commits nothing.
   names a field it doesn't know is refused. Then every product is read before anything is written, and a cell the product
   doesn't already have (a country it isn't offered in), a currency other than the one Play holds there, or a base plan or
   purchase option it doesn't have refuses the whole run, so nothing is written. Only the table's cells change; every other
-  country, base plan and purchase option goes back as Play gave it. A subscription is written under Play's regions version
-  `2022/02` (`PLAY_REGIONS_VERSION` overrides it), a one-time product under its own. Play's two paths for a one-time
+  country, base plan and purchase option goes back as Play gave it. A subscription's read names no regions version, so an
+  apply writes it under the newest version the run's one-time products carry (`2026/01` on 4 Dec; `PLAY_REGIONS_VERSION`
+  overrides it, and a table of subscriptions only needs it set, else nothing is written). A fixed `2022/02` made Play refuse
+  the write once its prices followed the newer list (Argentina in ARS). A one-time product is written under its own. Play's two paths for a one-time
   product differ by case: it's read at `oneTimeProducts/{id}` and written at `onetimeproducts/{id}`, and the script makes
   only those calls (a read at the lower-case path answered 404 for packs Play has). Prices on Play are public, so the
   cells are printed. The table in the repository (`prices.json`) is the plan of 4 Dec from main: 547 cells, every banded

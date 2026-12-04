@@ -59,9 +59,12 @@ CURRENCY = re.compile(r"^[A-Z]{3}$")
 # Play yet" for them.
 ALLOWED = (("GET", re.compile(rf"^/subscriptions/{ID}$")), ("PATCH", re.compile(rf"^/subscriptions/{ID}\?")),
            ("GET", re.compile(rf"^/oneTimeProducts/{ID}$")), ("PATCH", re.compile(rf"^/onetimeproducts/{ID}\?")))
-# The version of Play's list of countries a subscription is written under (Play's "regionsVersion"). A one-time product
-# carries its own and is written back under it.
-SUBSCRIPTION_REGIONS = os.environ.get("PLAY_REGIONS_VERSION", "2022/02")
+# The version of Play's list of countries a subscription is written under (Play's "regionsVersion"). A subscription's read
+# names none, so it's written under the version the run's one-time products carry (the app's current one: Play read
+# "2026/01" for the packs on 4 Dec), or PLAY_REGIONS_VERSION when set. A fixed "2022/02" made Play refuse the write, since
+# its prices today follow the newer list (Argentina in ARS, where 2022/02 expects USD). A one-time product is written back
+# under its own version.
+SUBSCRIPTION_REGIONS = os.environ.get("PLAY_REGIONS_VERSION", "")
 
 
 def product_url(kind_subscription: bool, product: str, write: bool = False) -> str:
@@ -254,13 +257,23 @@ def run(token: str, rows: list, apply: bool) -> tuple:
         cells = pick(got, rs)
         check_currency(cells)
         if subscription:
-            query = {"updateMask": "basePlans", "regionsVersion.version": SUBSCRIPTION_REGIONS}
+            query = {"updateMask": "basePlans", "regionsVersion.version": None}
         else:
             version = (got.get("regionsVersion") or {}).get("version")
             if not version:
                 raise ValueError(f"{product}: Play gave no regions version to write it back under")
             query = {"updateMask": "purchaseOptions", "regionsVersion.version": version}
         planned.append((url, product_url(subscription, product, write=True), got, rs, pick, cells, prices(cells), query))
+    # A subscription is written under the newest version the run's one-time products carry, or PLAY_REGIONS_VERSION; with
+    # neither, nothing is written (a subscription-only table names the version to use).
+    versions = sorted({q["regionsVersion.version"] for *_, q in planned if q["updateMask"] == "purchaseOptions"})
+    sub_version = SUBSCRIPTION_REGIONS or (versions[-1] if versions else "")
+    for *_, q in planned:
+        if apply and q["updateMask"] == "basePlans":
+            if not sub_version:
+                raise ValueError("no regions version to write a subscription under: no one-time product in the table names one, "
+                                 "and PLAY_REGIONS_VERSION isn't set")
+            q["regionsVersion.version"] = sub_version
     lines = []
     if not apply:
         for _, _, _, _, _, cells, before, _ in planned:
