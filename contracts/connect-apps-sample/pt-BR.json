@@ -23,8 +23,8 @@
             "name": "Acompanhamento de contatos"
           }
         ],
-        "used_by_words": "Usada por Respostas de suporte, Acompanhamento de contatos",
-        "line": "Login · Conectado · Usada por Respostas de suporte, Acompanhamento de contatos",
+        "used_by_words": "Usado por Respostas de suporte, Acompanhamento de contatos",
+        "line": "Login · Conectado · Usado por Respostas de suporte, Acompanhamento de contatos",
         "needed_by": []
       },
       {
@@ -44,8 +44,8 @@
             "name": "Respostas de suporte"
           }
         ],
-        "used_by_words": "Usada por Respostas de suporte",
-        "line": "Com uma chave · Conectado · Usada por Respostas de suporte",
+        "used_by_words": "Usado por Respostas de suporte",
+        "line": "Com uma chave · Conectado · Usado por Respostas de suporte",
         "needed_by": []
       },
       {
