@@ -1,0 +1,127 @@
+{
+  "about": "GET /v1/connect/apps in ko-KR (Accept-Language), the Play listing's Connect apps sample: Gmail and Zendesk connected and used by the account's two tafs, and four apps to connect. The phone's store capture serves it to the real Connect apps screen. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "apps": [
+      {
+        "entry": "connector:p:gmail",
+        "vendor": "gmail",
+        "title": "Gmail",
+        "name": "Gmail",
+        "how": "oauth",
+        "state": "connected",
+        "grant": "g-gmail",
+        "connected": true,
+        "method": "sign_in",
+        "whose": "회사",
+        "used_by": [
+          {
+            "taf": "taf-ssss0000000000000000",
+            "name": "지원 답변"
+          },
+          {
+            "taf": "taf-llll0000000000000000",
+            "name": "리드 후속 연락"
+          }
+        ],
+        "used_by_words": "사용 중: 지원 답변, 리드 후속 연락",
+        "line": "로그인 · 연결됨 · 사용 중: 지원 답변, 리드 후속 연락",
+        "needed_by": []
+      },
+      {
+        "entry": "zendesk@1",
+        "vendor": "Zendesk",
+        "title": "Zendesk",
+        "name": "Zendesk",
+        "how": "key",
+        "state": "connected",
+        "grant": "g-zendesk",
+        "connected": true,
+        "method": "key",
+        "whose": "회사",
+        "used_by": [
+          {
+            "taf": "taf-ssss0000000000000000",
+            "name": "지원 답변"
+          }
+        ],
+        "used_by_words": "사용 중: 지원 답변",
+        "line": "키로 · 연결됨 · 사용 중: 지원 답변",
+        "needed_by": []
+      },
+      {
+        "entry": "connector:p:slack",
+        "vendor": "slack",
+        "title": "Slack",
+        "name": "Slack",
+        "how": "oauth",
+        "state": "available",
+        "connected": false,
+        "method": "sign_in",
+        "line": "로그인",
+        "needed_by": []
+      },
+      {
+        "entry": "connector:p:hubspot",
+        "vendor": "hubspot",
+        "title": "HubSpot",
+        "name": "HubSpot",
+        "how": "oauth",
+        "state": "available",
+        "connected": false,
+        "method": "sign_in",
+        "line": "로그인",
+        "needed_by": []
+      },
+      {
+        "entry": "connector:p:sheets",
+        "vendor": "sheets",
+        "title": "Google Sheets",
+        "name": "Google Sheets",
+        "how": "oauth",
+        "state": "available",
+        "connected": false,
+        "method": "sign_in",
+        "line": "로그인",
+        "needed_by": []
+      },
+      {
+        "entry": "pipedrive@1",
+        "vendor": "Pipedrive",
+        "title": "Pipedrive",
+        "name": "Pipedrive",
+        "how": "key",
+        "state": "available",
+        "connected": false,
+        "method": "key",
+        "line": "키로",
+        "needed_by": []
+      }
+    ],
+    "by_key": true,
+    "ways": [
+      {
+        "way": "cloud",
+        "words": {
+          "title": "클라우드 브라우저",
+          "line": "컴퓨터가 꺼져 있어도 작동합니다.",
+          "facts": [
+            "실행할 때마다 새 브라우저를 쓰며, 허용한 사이트에서만 작동합니다.",
+            "실시간 화면에서 한 번만 로그인합니다. 비밀번호는 절대 보관되지 않습니다."
+          ]
+        }
+      },
+      {
+        "way": "chrome",
+        "words": {
+          "title": "Chrome 확장 프로그램",
+          "line": "로그인되어 있는 내 Chrome에서 작동합니다.",
+          "facts": [
+            "Chrome에 이미 있는 로그인을 사용합니다. 비밀번호는 Chrome에 그대로 남습니다.",
+            "은행과 비밀번호 관리자는 휴대폰에서 각각 허용하지 않는 한 계속 차단됩니다."
+          ]
+        }
+      }
+    ],
+    "removed_tafs": []
+  }
+}
