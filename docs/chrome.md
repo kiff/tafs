@@ -950,7 +950,16 @@ What a read sends never carries:
   the extension and in planque, so a newer or older Chrome reads the same. `vectors/card-mask.json` holds the cases and the
   tables both read;
 - a secret by its shape: private keys, JWTs, Stripe, model-provider, GitHub, Slack, AWS, Google and GitLab keys;
-- a labelled secret (`password: …`, `api_key=…`, `Bearer …`);
+- a labelled secret (`password: …`, `api_key=…`); an address after the label isn't the secret, and stays with its
+  credential masked;
+- the value after `Bearer` or `Basic` when it's shaped as a token (a digit, a trailing `=`, or both cases), and any value
+  after an `Authorization:` header, so "Basic subscription" and "Bearer authentication" stay;
+- what `vectors/text-secret-mask.json` names, read the same as planque's: a private key's PEM block (to its END line, or to
+  the end of a cut text), an address with a credential, a known key or token prefix, an IBAN that passes its check (to its
+  last four), and a bare key-shaped run (32 or more letters, digits, `_` or `-`, mixing letters and digits, not a UUID)
+  when a credential word is in its line, in the last line before it with anything on it, or in its field's label, in
+  every language the apps ship in. The words are written out in `mask.js` (a content script reads no file), and the tests
+  hold them, and every case, to the vector. A picture hides the same spans;
 - a one-time code written in the text, named as one in English, French, Spanish or German ("Your verification code is
   482913", "123456 is your login code", "votre code est 4821"): its 4 to 8 digits go, its words stay. A postal, order or
   promo code stays. tafs cloud masks the same in a page Coach reads, and `runtime/test/fixtures/one-time-codes.json` holds
@@ -958,11 +967,8 @@ What a read sends never carries:
 - a link's user info or credential parameters (`token`, `code`, `signature`, …);
 - the page URL's query and fragment.
 
-planque masks again whatever the extension sends, and more: in a page's title, text, field values and labels it also
-masks an IBAN that passes its check (to its last four), an address with a credential, the value after `Basic`, and a bare
-key-shaped run (32 or more letters, digits, `_` or `-`, mixing letters and digits, not a UUID) when a credential word is
-in its line, in the line before it or in its field's label, in every language the apps ship in.
-`vectors/text-secret-mask.json` holds those rules, the words and the cases, for the extension to read as it adopts them.
+planque masks again whatever the extension sends, by the same vector. A bare token with no label, no credential word
+near it and no known shape still gets through both.
 
 ## The approval card
 

@@ -204,7 +204,8 @@
   // A labelled value: "password: hunter2", "api_key=…", "Bearer …". The label stays; the value goes.
   // A label needs ":" or "=" after it, so prose ("password incorrect") stays as it is.
   const LABELLED = /\b(password|passwd|pwd|passcode|pin|secret|client[_ -]?secret|api[_ -]?key|access[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth[_ -]?token|token|cookie|session[_ -]?id)(\s*[:=]\s*)("[^"\n]{4,}"|'[^'\n]{4,}'|[^\s"',;<>]{4,})/gi;
-  const BEARER = /\b(Bearer\s+)[A-Za-z0-9._~+/-]{10,}=*/g;
+  const BEARER = /\b(Bearer\s+)([A-Za-z0-9._~+/-]{10,}=*)/g;
+  const AUTH_HEADER = /authorization\s*:\s*$/i;
 
   // A one-time code written in the page's text ("Your verification code is 482913", "123456 is your login code", "votre
   // code est 4821", "tu código es 4821", "Ihr Code lautet 4821"): the digits go, the words stay. A code is 4 to 8 digits, or
@@ -233,10 +234,204 @@
     return out.replace(CODE_FIRST, MASK);
   }
 
-  /** Text with card numbers cut to their last four digits and secrets by shape or label replaced. */
-  function maskText(text) {
+  // A secret written in a page's text, read the same by planque (internal/browser MaskShown) and held to
+  // vectors/text-secret-mask.json: a private key's PEM block, an address carrying a credential, a known key or token prefix,
+  // a JWT, the token-shaped value after Bearer or Basic, an IBAN that passes its check (to its last four), and a bare run
+  // of 32 or more key characters only when a credential word is near it. The words are the vector's, written out here
+  // because the content script reads no file; the tests keep them the same.
+  const CREDENTIAL_WORDS = Object.freeze({
+    "en": ["key", "apikey", "accesskey", "privatekey", "secretkey", "authkey", "token", "accesstoken", "authtoken", "secret", "password", "passphrase", "passcode", "credential", "bearer"],
+    "ar": ["مفتاح", "رمز مميز", "رمز الوصول", "سر", "كلمة المرور", "كلمة السر"],
+    "az": ["açar", "acar", "token", "gizli", "şifrə", "sifre", "parol"],
+    "bg": ["ключ", "токен", "тайна", "парола"],
+    "bn": ["চাবি", "টোকেন", "গোপন", "পাসওয়ার্ড"],
+    "ca": ["clau", "testimoni", "secret", "contrasenya"],
+    "cs": ["klíč", "klic", "token", "tajný", "tajny", "heslo"],
+    "de": ["schlüssel", "schlussel", "token", "geheimnis", "passwort", "kennwort", "zugangsdaten"],
+    "es": ["clave", "token", "secreto", "contraseña", "contrasena", "credencial"],
+    "et": ["võti", "voti", "token", "saladus", "parool", "salasõna", "salasona"],
+    "fr": ["clé", "cle", "jeton", "secret", "mot de passe", "identifiants"],
+    "he": ["מפתח", "טוקן", "אסימון", "סוד", "סיסמה", "סיסמא"],
+    "hi": ["कुंजी", "टोकन", "गुप्त", "पासवर्ड"],
+    "hr": ["ključ", "kljuc", "token", "tajna", "lozinka"],
+    "hu": ["kulcs", "token", "titok", "jelszó", "jelszo"],
+    "hy": ["բանալի", "տոկեն", "գաղտնի", "գաղտնաբառ"],
+    "id": ["kunci", "token", "rahasia", "kata sandi"],
+    "it": ["chiave", "token", "segreto", "password", "credenziali"],
+    "ja": ["キー", "鍵", "トークン", "シークレット", "秘密", "パスワード"],
+    "ka": ["გასაღები", "ტოკენი", "საიდუმლო", "პაროლი"],
+    "km": ["សោ", "ថូខឹន", "សម្ងាត់", "ពាក្យសម្ងាត់"],
+    "ko": ["키", "토큰", "시크릿", "비밀", "비밀번호", "암호"],
+    "lo": ["ກະແຈ", "ໂທເຄັນ", "ຄວາມລັບ", "ລະຫັດຜ່ານ"],
+    "lt": ["raktas", "raktą", "rakta", "žetonas", "zetonas", "paslaptis", "slaptažodis", "slaptazodis"],
+    "lv": ["atslēga", "atslega", "marķieris", "markieris", "žetons", "zetons", "noslēpums", "noslepums", "parole"],
+    "mk": ["клуч", "токен", "тајна", "лозинка"],
+    "mn": ["түлхүүр", "токен", "нууц"],
+    "ne": ["कुञ्जी", "साँचो", "टोकन", "गोप्य", "पासवर्ड"],
+    "nl": ["sleutel", "token", "geheim", "wachtwoord"],
+    "pl": ["klucz", "token", "sekret", "hasło", "haslo"],
+    "pt": ["chave", "token", "segredo", "senha", "palavra-passe", "credencial"],
+    "pt-BR": ["chave", "token", "segredo", "senha", "credencial"],
+    "ro": ["cheie", "cheia", "token", "secret", "parolă", "parola"],
+    "sk": ["kľúč", "kluc", "token", "tajný", "tajny", "heslo"],
+    "sl": ["ključ", "kljuc", "žeton", "zeton", "skrivnost", "geslo"],
+    "sq": ["çelës", "çelësi", "celes", "celesi", "token", "sekret", "fjalëkalim", "fjalekalim"],
+    "sr-Latn": ["ključ", "kljuc", "token", "tajna", "lozinka"],
+    "th": ["คีย์", "กุญแจ", "โทเค็น", "ความลับ", "รหัสผ่าน"],
+    "tk": ["açar", "acar", "token", "gizlin", "parol", "açar söz"],
+    "tr": ["anahtar", "token", "belirteç", "belirtec", "gizli", "şifre", "sifre", "parola"],
+    "ur": ["کلید", "ٹوکن", "خفیہ", "پاس ورڈ"],
+    "vi": ["khóa", "khoá", "khoa", "mã thông báo", "ma thong bao", "bí mật", "bi mat", "mật khẩu", "mat khau"],
+    "zh-Hans": ["密钥", "秘钥", "令牌", "密码", "机密"],
+    "zh-Hant": ["金鑰", "密鑰", "權杖", "令牌", "密碼", "機密"],
+  });
+  // Languages written without spaces between words: their words may be found anywhere, every other one after a non-letter.
+  const JOINED_LANGUAGES = Object.freeze(["ar", "he", "ja", "km", "ko", "lo", "th", "ur", "zh-Hans", "zh-Hant"]);
+
+  const fold = (s) => String(s).toLowerCase().replace(/[\p{Cf}\p{M}]/gu, "");
+  const FOLDED_WORDS = Object.entries(CREDENTIAL_WORDS).flatMap(([lang, ws]) =>
+    ws.map((w) => ({ word: fold(w), joined: JOINED_LANGUAGES.includes(lang) })));
+  const LETTER = /\p{L}/u;
+
+  /** Whether a credential word is in `s`, read folded: a joined language's word anywhere, any other after a non-letter. */
+  function credentialWordIn(s) {
+    const f = fold(s);
+    return FOLDED_WORDS.some(({ word, joined }) => {
+      for (let at = f.indexOf(word); at >= 0; at = f.indexOf(word, at + 1)) {
+        if (joined || at === 0) return true;
+        const before = Array.from(f.slice(Math.max(0, at - 2), at)).pop();
+        if (!LETTER.test(before)) return true;
+      }
+      return false;
+    });
+  }
+
+  /** A reader of `s`'s lines for runs met in order: `near(at)` says whether a credential word is in the line `at` is in,
+   *  or in the last line before it with anything on it. Lines are walked forward and each is read once, so a page of
+   *  many runs, on one long line or many, stays one pass. A word never spans a line break, so the lines are read apart. */
+  function wordsNear(s) {
+    const has = new Map(); // by where a line starts
+    const lineHas = (begin, end) => {
+      if (!has.has(begin)) has.set(begin, credentialWordIn(s.slice(begin, end)));
+      return has.get(begin);
+    };
+    let start = 0; // the line being read: [start, next)
+    let next = s.indexOf("\n");
+    if (next < 0) next = s.length;
+    let prev = null; // the last line before it with anything on it: [from, to)
+    return (at) => {
+      while (at > next) {
+        if (s.slice(start, next).trim() !== "") prev = [start, next];
+        start = next + 1;
+        next = s.indexOf("\n", start);
+        if (next < 0) next = s.length;
+      }
+      return lineHas(start, next) || (prev !== null && lineHas(prev[0], prev[1]));
+    };
+  }
+
+  /** Whether an IBAN, in capitals with nothing between, passes its mod-97 check. */
+  function ibanValid(id) {
+    if (id.length < 15 || id.length > 34) return false;
+    let r = 0;
+    for (const c of id.slice(4) + id.slice(0, 4)) {
+      const d = /[0-9]/.test(c) ? c : String(c.charCodeAt(0) - 55);
+      for (const x of d) r = (r * 10 + Number(x)) % 97;
+    }
+    return r === 1;
+  }
+
+  const KEY_PREFIX = /\b(?:sk_live_|sk_test_|rk_live_|rk_test_|whsec_|AKIA|ASIA|ghp_|gho_|ghs_|ghu_|github_pat_|glpat-|xox[abposr]-|AIza|ya29\.|SG\.|eyJ[A-Za-z0-9_-]{8,}\.)[A-Za-z0-9_.-]{8,}/g;
+  const JWT = /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*/g;
+  const PEM = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z0-9 ]*PRIVATE KEY-----|$(?![\s\S]))/g;
+  const AUTH = /\b(?:bearer|basic)[ \t]+([A-Za-z0-9._~+/-]{8,}=*)/gi;
+  const IBAN = /\b[A-Z]{2}[0-9]{2}(?:[ .-]?[A-Z0-9]){11,30}\b/gi;
+  const KEY_RUN = /[A-Za-z0-9_-](?:\p{Cf}*[A-Za-z0-9_-]){31,}/gu;
+  const ADDRESS = /\bhttps?:\/\/[^\s"'<>]+/gi;
+  const tokenShaped = (v) => /[0-9]/.test(v) || v.endsWith("=") || (/[A-Z]/.test(v.slice(1)) && /[a-z]/.test(v.slice(1)));
+
+  /** An address in the text with its credential masked (maskURL's rule), or null when it carries none. */
+  function addressMasked(raw) {
+    let u;
+    try {
+      u = new URL(raw);
+    } catch {
+      return null;
+    }
+    const plain = u.protocol === "http:";
+    const masked = maskURL(plain ? "https" + raw.slice(4) : raw);
+    if (!masked || (!u.username && !u.password && !masked.includes(encodeURIComponent(MASK)))) return null;
+    return plain ? "http" + masked.slice(5) : masked;
+  }
+
+  /** Text with each secret the vector names replaced: by its shape wherever it is, a bare key-shaped run only near a
+   *  credential word (in its line, the last line before it with anything on it, or `label`, its field's label). */
+  function maskSecrets(text, label) {
+    const s = String(text || "");
+    const spans = secretsFound(s, label);
+    if (!spans.length) return s;
+    let out = "";
+    let at = 0;
+    for (const sp of spans) {
+      out += s.slice(at, sp.from) + sp.with;
+      at = sp.to;
+    }
+    return out + s.slice(at);
+  }
+
+  /** Where `maskSecrets` replaces: `{from, to, with}` spans, in order, none overlapping. */
+  function secretsFound(s, label) {
+    const spans = []; // in order, none overlapping: the first found keeps its place
+    const add = (from, to, w) => {
+      let lo = 0;
+      let hi = spans.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (spans[mid].to <= from) lo = mid + 1;
+        else hi = mid;
+      }
+      if (lo < spans.length && spans[lo].from < to) return;
+      spans.splice(lo, 0, { from, to, with: w });
+    };
+    for (const m of s.matchAll(PEM)) add(m.index, m.index + m[0].length, MASK);
+    for (const m of s.matchAll(ADDRESS)) {
+      const raw = m[0].replace(/[.,;:!?)\]}]+$/, "");
+      const w = addressMasked(raw);
+      if (w !== null) add(m.index, m.index + raw.length, w);
+    }
+    for (const re of [KEY_PREFIX, JWT]) for (const m of s.matchAll(re)) add(m.index, m.index + m[0].length, MASK);
+    for (const m of s.matchAll(AUTH)) {
+      const from = m.index + m[0].length - m[1].length;
+      if (tokenShaped(m[1])) add(from, from + m[1].length, MASK);
+    }
+    for (const m of s.matchAll(IBAN)) {
+      const chars = Array.from(m[0], (c, i) => ({ c: c.toUpperCase(), end: m.index + i + 1 })).filter(({ c }) => /[A-Z0-9]/.test(c));
+      for (let n = Math.min(chars.length, 34); n >= 15; n--) {
+        const end = chars[n - 1].end;
+        if (end < s.length && /[A-Za-z0-9]/.test(s[end])) continue;
+        const id = chars.slice(0, n).map(({ c }) => c).join("");
+        if (ibanValid(id)) {
+          add(m.index, end, "\u2022\u2022\u2022\u2022 " + id.slice(-4));
+          break;
+        }
+      }
+    }
+    let near = null; // the label is read once, and only when a run needs it
+    const wordNear = wordsNear(s);
+    for (const m of s.matchAll(KEY_RUN)) {
+      const plain = m[0].replace(/\p{Cf}/gu, "");
+      if (plain.length < 32 || UUID.test(plain) || !/[0-9]/.test(plain) || !/[A-Za-z]/.test(plain)) continue;
+      if (near === null) near = !!label && credentialWordIn(label);
+      if (near || wordNear(m.index)) add(m.index, m.index + m[0].length, MASK);
+    }
+    return spans;
+  }
+
+  /** Text with secrets the shared vector names replaced (`maskSecrets`, near `label` when it is a field's value), card
+   *  numbers cut to their last four digits, and secrets by shape or label replaced. */
+  function maskText(text, label) {
     if (!text) return text || "";
-    let out = String(text).replace(DIGIT_RUN, (run) => {
+    let out = maskSecrets(text, label).replace(DIGIT_RUN, (run) => {
       let masked = "";
       let at = 0;
       for (const [start, end, digits] of cardSpans(run)) {
@@ -246,8 +441,12 @@
       return masked + run.slice(at);
     });
     for (const shape of SHAPES) out = out.replace(shape, MASK);
-    out = out.replace(LABELLED, (all, label, sep, value) => (value === MASK ? all : label + sep + MASK));
-    out = out.replace(BEARER, (all, lead) => lead + MASK);
+    // An address after a label ("Reset your password: https://…") is not the secret: its credential is masked above.
+    out = out.replace(LABELLED, (all, name, sep, value) => (value === MASK || /^https?:\/\//i.test(value) ? all : name + sep + MASK));
+    // A token-shaped value goes ("Bearer authentication" stays), as the vector and planque read it; after an
+    // Authorization header, any value goes ("Authorization: Bearer abcdefghijklmnop").
+    out = out.replace(BEARER, (all, lead, value, at, whole) =>
+      (tokenShaped(value) || AUTH_HEADER.test(whole.slice(Math.max(0, at - 40), at)) ? lead + MASK : all));
     return maskCodes(out);
   }
 
@@ -274,6 +473,7 @@
     for (const m of s.matchAll(DIGIT_RUN)) {
       for (const [start, end] of cardSpans(m[0])) found.push([m.index + start, m.index + end]);
     }
+    for (const sp of secretsFound(s, "")) found.push([sp.from, sp.to]);
     for (const shape of SHAPES) add(shape, null);
     add(LABELLED, (m) => [m.index + m[1].length + m[2].length, m.index + m[0].length]);
     add(BEARER, (m) => [m.index + m[1].length, m.index + m[0].length]);
@@ -538,7 +738,7 @@
   });
 
   root.TafsMask = {
-    maskText, maskCodes, maskURL, secretSpans, luhn, MASK, digitOf, DIGIT_ZEROS, SEPARATOR_RANGES,
+    maskText, maskSecrets, maskCodes, maskURL, secretSpans, CREDENTIAL_WORDS, JOINED_LANGUAGES, luhn, MASK, digitOf, DIGIT_ZEROS, SEPARATOR_RANGES,
     passwordField, wordsOf, PASSWORD_LISTS, LABELS, labelsText,
   };
 })(globalThis);

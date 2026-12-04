@@ -197,7 +197,7 @@
         field.value = clean(el.selectedOptions[0] ? el.selectedOptions[0].text : "");
         field.options = Array.from(el.options).slice(0, MAX_OPTIONS).map((o) => clean(o.text, 100));
       } else {
-        field.value = M.maskText(clean(el.value, 500));
+        field.value = M.maskText(clean(el.value, 500), field.label);
       }
       if (unusable(el)) field.disabled = true;
       out.push(field);
