@@ -77455,13 +77455,13 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kol kas nė viena prijungta programa negali priimti dokumentų. Prijunkite saugyklą arba apskaitos programą taf, tada pasirinkite čia."
+            "value": "Kol kas nė viena prijungta programa negali priimti dokumentų. Prijunkite saugyklą arba apskaitos programą tafui, tada pasirinkite čia."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neviena pievienotā lietotne vēl nevar saņemt dokumentus. Pievieno taf krātuvi vai grāmatvedības lietotni un tad izvēlies to šeit."
+            "value": "Neviena pievienotā lietotne vēl nevar saņemt dokumentus. Pievieno tafam krātuvi vai grāmatvedības lietotni un tad izvēlies to šeit."
           }
         },
         "mk": {
@@ -77718,13 +77718,13 @@
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kol kas nėra taf, kuriam būtų galima siųsti dokumentus. Pirmiausia sukurkite jį, tada pasirinkite čia."
+            "value": "Kol kas nėra tafo, kuriam būtų galima siųsti dokumentus. Pirmiausia sukurkite jį, tada pasirinkite čia."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vēl nav neviena taf, uz kuru sūtīt dokumentus. Vispirms izveido taf un tad izvēlies to šeit."
+            "value": "Vēl nav neviena tafa, uz kuru sūtīt dokumentus. Vispirms izveido tafu un tad izvēlies to šeit."
           }
         },
         "mk": {
