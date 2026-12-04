@@ -24,4 +24,7 @@ store workflow's `screenshots` mode, which replaces that version's sets (docs/io
   kiff.dev's own.
 - **The Mac frames are 1440 × 900** because the Mac's captures are taken at 1×, so they draw at their own size.
 - **The French and German frames show the English app.** The screenshot runs take English only.
-- **iPhone 02 and 05** come once the iPhone run takes a Coach chat and Connect apps.
+- **The frames are made by `frames/make.py`,** from the two runs' artifacts, so the next version's set is made the same
+  way. `--only iphone:2,5` renders just those frames; `--after-chrome` gives 05 its "it never sees your passwords"
+  sticker, for once the Chrome fix is published. The typeface is vendored in `frames/fonts/` under the SIL Open Font
+  License (`frames/fonts/OFL.txt`).
