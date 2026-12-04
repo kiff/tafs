@@ -1,1 +1,1 @@
-automation,assistant,support,tickets,leads,parcels,customers,approvals,workflow,routine,teammate
+agent,bot,automation,assistant,tickets,helpdesk,crm,parcels,customers,approvals,workflow,teammate

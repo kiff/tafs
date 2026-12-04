@@ -914,10 +914,11 @@ struct SetupChatView: View {
         .onDisappear { model.dictation.stop() }
         // Ready to type (#82): the keyboard shows when the chat opens. Just after the
         // push, since a field focused while the view still slides in isn't. Not over a
-        // card that waits for the owner: that card is what they came back to answer.
+        // card that waits for the owner: that card is what they came back to answer. Not in
+        // Coach's chat for the screenshots (`-screen coach-chat`), which show the thread.
         .task {
             try? await Task.sleep(nanoseconds: 350_000_000)
-            if model.setupWaiting == nil { typing = true }
+            if model.setupWaiting == nil && !Screenshots.coachChat { typing = true }
         }
         // A card that comes to wait once the thread loads takes the keyboard down,
         // unless the owner has started writing.

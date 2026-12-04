@@ -68,7 +68,7 @@ How to try it
 
 Wear OS: the watch app needs this app signed in on the paired phone; it has no sign-in of its own. It shows Ask tafs, Needs you (approved on the phone) and Your tafs.
 
-In-app products: the plans Solo, Solo Plus and Solo Max (monthly subscriptions, each with its credits included each month) and credit packs of 500 and 1,500 credits (consumable, never expire). With the demo account: Account > Plan > Plan & usage, then Choose a plan for the plans, or Add credits for the packs. A run of a taf uses credits for the AI it used.
+In-app products: the plans Solo, Solo Plus and Solo Max (monthly subscriptions, each with its credits included each month) and credit packs of 500 and 1,500 credits (consumable, never expire). With the demo account: Account > Plan & usage, then Choose a plan for the plans, or Add credits for the packs. A run of a taf uses credits for the AI it used.
 
 AI and data: Coach and a taf's work use the Claude AI model, made by Anthropic and run for us by Anthropic or one of the cloud providers listed at kiff.dev/subprocessors, which marks the one in use (now Amazon Web Services, in the EU). Nothing is sent before the person signs in, and nothing goes to the AI until they allow it on the AI consent screen. Whichever company runs it uses what it gets to answer and deletes it within 30 days, unless it's flagged as breaking that company's usage rules or the law requires keeping it; what tafs itself keeps, and for how long, is on the Privacy page. The Terms and the Privacy Policy are linked on the sign-in screen and in Settings. Speech for the microphone is recognized on the device. Sample mode sends nothing.
 

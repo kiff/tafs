@@ -6,7 +6,7 @@ Svaki dan gomilaju se isti poslovi. Upit podrške ostavljen preko noći postaje 
 S tafs te poslove predajete. Opišite posao svojim riječima u Coach ili odaberite gotov. Coach, AI asistent u tafs, povezuje vaše aplikacije i izrađuje tafa: AI agenta, odnosno AI suradnika, koji taj posao obavlja svaki dan, pa svoje vrijeme posvećujete poslu koji vas zaista veseli.
 
 ZAŠTO MU MOŽETE PREPUSTITI POSAO
-Svaki taf radi unutar Carda koji potpisujete: što radi sam, što vas prvo pita i što nikad ne radi. KIFF svaku radnju provjerava prema njegovu Cardu, izvan AI-ja, prije nego što stigne do vaših aplikacija. Nijedan trik u e-poruci ni lukav prompt ne može ga izgurati preko vaših ograničenja. Sve veliko čeka vaše da na telefonu, uz Face ID ili Touch ID. Ako ne odgovorite, odgovor je ne.
+Svaki taf radi unutar Carda koji potpisujete: što radi sam, što vas prvo pita i što nikad ne radi. KIFF svaku radnju provjerava prema njegovu Cardu, izvan AI-ja, prije nego što stigne do vaših aplikacija. Nijedan trik u e-poruci ni lukav prompt ne može ga izgurati preko vaših ograničenja. Sve veliko čeka vaše da, uz Face ID ili Touch ID. Ako ne odgovorite, odgovor je ne.
 
 POSLOVI KOJE MOŽETE PREDATI VEĆ DANAS
 • Nijedan upit ne čeka: potvrđuje svaki upit podrške isti dan i vama prosljeđuje sve što obećava novac.
@@ -22,7 +22,7 @@ Uskoro stiže još: odgovaranje na pitanja o narudžbama iz vaše trgovine, dava
 • Vi odlučujete što se zaista dogodilo: kad aplikacija ne može potvrditi da je radnja prošla, tafs vas pita „Je li se ovo dogodilo?” Ništa se ne računa kao obavljeno na temelju nagađanja.
 
 VAŠI PODACI
-Nijedan taf nikad ne vidi vaše lozinke ni tokene. Odobrenja se potpisuju ključem pohranjenim u sigurnom hardveru vašeg telefona. Gumb Blokirajte jednim dodirom blokira jednog tafa ili sve njih. Bez oglasa, bez alata za praćenje. Izbrišite svoj račun u aplikaciji, u odjeljku Račun, ili posjetite kiff.dev/hr/privacy#delete-account.
+Nijedan taf nikad ne vidi vaše lozinke ni tokene. Odobrenja se potpisuju ključem pohranjenim u sigurnom hardveru vašeg uređaja. Gumb Blokirajte odmah blokira jednog tafa ili sve njih. Bez oglasa, bez alata za praćenje. Izbrišite svoj račun u aplikaciji, u odjeljku Račun, ili posjetite kiff.dev/hr/privacy#delete-account.
 
 PLANOVI
 Solo, s 500 kredita mjesečno, Solo Plus i Solo Max, s 3.000 i 12.000 kredita mjesečno, i paketi kredita koji nikad ne istječu, sve se kupuje u aplikaciji putem trgovine App Store. Svako pokretanje tafa troši kredite za AI koji je koristio. Tiha provjera, kad nema ničeg novog, ne košta ništa. Coach je uključen: dovoljno za postavljanje oko 4 nova posla mjesečno. Iznad toga Coach za svoju pomoć troši vaše kredite. Besplatnog probnog razdoblja nema.
