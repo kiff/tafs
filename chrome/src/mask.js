@@ -205,18 +205,23 @@
 
   // A labelled value: "password: hunter2", "api_key=…", "Bearer …". The label stays; the value goes.
   // A label needs ":" or "=" after it, so prose ("password incorrect") stays as it is.
-  // The label is a word, or the end of an env-style name with its parts joined by _ (AWS_SECRET_ACCESS_KEY,
-  // DATABASE_PASSWORD, DB_PASS, STRIPE_SECRET), read case-insensitively; a bare "pass" only as such a name's end.
+  // The label is a word, read case-insensitively, alone or ending an env-style name whose parts (letters and digits, any
+  // of them empty) are each followed by _ (AWS_SECRET_ACCESS_KEY, DB_PASS, Authentication__Google__ClientSecret,
+  // _PASSWORD), or ending a camelCase name: the word's first letter upper case, after letters and digits (dbPassword,
+  // DBPassword, JWTSecret, IDToken); before pin and pwd, ones with a lower case letter among them (MaxPin, dbPwd), so
+  // SPIN= isn't S and PIN. A bare "pass" only ends an env-style name.
   const LABEL_WORDS = "password|passwd|pwd|passcode|pin|secret[_ -]?access[_ -]?key|secret[_ -]?key|private[_ -]?key|secret|client[_ -]?secret|api[_ -]?key|access[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth[_ -]?token|token|cookie|session[_ -]?id";
   // Found at the label word, then the name is read back to its start: one pass, with no bound on the name's parts or their
   // length (a bound that ended the match would leave the value showing).
-  const LABEL_AT = new RegExp(`(?<![A-Za-z0-9])(${LABEL_WORDS}|pass)(\\s*[:=]\\s*)`, "gi");
+  const LABEL_AT = new RegExp(`(${LABEL_WORDS}|pass)(\\s*[:=]\\s*)`, "gi");
   const NAME_CHAR = /[A-Za-z0-9_]/;
+  const CAMEL_CHAR = /[A-Za-z0-9]/;
+  const SHORT_WORDS = new Set(["pin", "pwd"]);
   const VALUE_STOP = /[\s"',;<>]/;
 
   /** Each labelled value in `s`: { from, name, sep, value, valueFrom, to }. The value is "quoted" or 'quoted' (4 or more
    *  characters, on one line) or a run of 4 or more up to whitespace, a quote , ; or <>. It is read only once the label is
-   *  taken, so a label that isn't one (a bare "pass", a name with __) leaves what follows it to be read again. */
+   *  taken, so a label that isn't one (a bare "pass", a word inside a word) leaves what follows it to be read again. */
   function labelled(s) {
     const found = [];
     const closing = { '"': -1, "'": -1 }; // the last closing quote (or newline) found for each quote, so each is looked for once
@@ -240,12 +245,14 @@
     while ((m = re.exec(s))) {
       let from = m.index;
       let taken = true;
-      if (from > 0 && s[from - 1] === "_") {
-        // The end of an env-style name: its parts are letters and digits, each followed by one _.
-        while (from > 0 && NAME_CHAR.test(s[from - 1])) from--;
-        const parts = s.slice(from, m.index);
-        taken = parts[0] !== "_" && !parts.includes("__");
-      } else taken = m[1].toLowerCase() !== "pass";
+      if (from > 0 && CAMEL_CHAR.test(s[from - 1])) {
+        // The end of a camelCase name: the word's first letter upper case, after a start with a lower case letter.
+        while (from > 0 && CAMEL_CHAR.test(s[from - 1])) from--;
+        const word = m[1].toLowerCase();
+        taken = word !== "pass" && /[A-Z]/.test(m[1][0]) && (!SHORT_WORDS.has(word) || /[a-z]/.test(s.slice(from, m.index)));
+      } else if (from === 0 || s[from - 1] !== "_") taken = m[1].toLowerCase() !== "pass";
+      // An env-style name's parts before it, each followed by _, any of them empty.
+      if (taken) while (from > 0 && NAME_CHAR.test(s[from - 1])) from--;
       const valueFrom = m.index + m[0].length;
       const to = taken ? valueEnd(valueFrom) : -1;
       if (to < 0) {
@@ -459,7 +466,9 @@
     }
     const plain = u.protocol === "http:";
     const masked = maskURL(plain ? "https" + raw.slice(4) : raw);
-    if (!masked || (!u.username && !u.password && !masked.includes(encodeURIComponent(MASK)))) return null;
+    // It carries a credential when maskURL masks a piece of it, or drops a fragment carrying a token.
+    const dropped = CREDENTIAL_FRAGMENT.test(u.hash.slice(1));
+    if (!masked || (!u.username && !u.password && !dropped && !masked.includes(encodeURIComponent(MASK)))) return null;
     return plain ? "http" + masked.slice(5) : masked;
   }
 

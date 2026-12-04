@@ -58,20 +58,41 @@ const AUTH = /\b(?:bearer|basic|token)[\p{Zs}\t]+([A-Za-z0-9._~+/-]{8,}=*)/giu;
 const SCHEME_USER_INFO = /\b[a-z][a-z0-9+.-]*:\/\/([^\s/?#@"'<>:]*:[^\s"'<>]*)@/gi;
 const LABEL_WORDS =
   "password|passwd|pwd|passcode|pin|secret[_ -]?access[_ -]?key|secret|client[_ -]?secret|secret[_ -]?key|private[_ -]?key|api[_ -]?key|access[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth[_ -]?token|token|cookie|session[_ -]?id";
-const LABELLED = new RegExp(`(^|[^a-z0-9_])(?:(?:[a-z0-9]+_)*(?:${LABEL_WORDS})|(?:[a-z0-9]+_)+pass)\\s*[:=]\\s*("[^"\\n]{4,}"|'[^'\\n]{4,}'|[^\\s"',;<>]{4,})`, "gi");
+// The name is a word alone, or ends an env-style name (its parts letters and digits, any empty, each followed by _), or
+// ends a camelCase name (the word's first letter upper case after letters and digits; before pin and pwd, ones with a
+// lower case letter among them, so SPIN= isn't S and PIN). JS has no inline flags, so the word is matched
+// case-insensitively letter by letter, and the camelCase start case-sensitively.
+const anyCase = (w: string) => w.replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}]`);
+const WORDS = LABEL_WORDS.split("|");
+const SHORT_WORDS = ["pin", "pwd"];
+const camelOf = (ws: string[]) => ws.map((w) => w[0].toUpperCase() + anyCase(w.slice(1))).join("|");
+const CAMEL_WORDS = camelOf(WORDS.filter((w) => !SHORT_WORDS.includes(w)));
+const CAMEL_SHORT = camelOf(SHORT_WORDS);
+const NAME_PART = "[A-Za-z0-9]*_";
+const LABELLED = new RegExp(
+  `(^|[^A-Za-z0-9_])(?:(?:${NAME_PART})*(?:${anyCase(LABEL_WORDS)}|[A-Za-z0-9]+(?:${CAMEL_WORDS})|[A-Za-z0-9]*[a-z][A-Z0-9]*(?:${CAMEL_SHORT}))|(?:${NAME_PART})+${anyCase("pass")})` +
+    `\\s*[:=]\\s*("[^"\\n]{4,}"|'[^'\\n]{4,}'|[^\\s"',;<>]{4,})`,
+  "g",
+);
 const IBAN = /\b[A-Z]{2}[0-9]{2}(?:[ .-]?[A-Z0-9]){11,30}\b/gi;
 const RUN = /[A-Za-z0-9_-]{32,}/g;
 const URL_IN_TEXT = /\bhttps?:\/\/[^\s"'<>]+/gi;
+const CREDENTIAL_FRAGMENT = /(access_token|id_token|token|code)=/i;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CREDENTIAL_PARAM = /^(token|access_token|id_token|refresh_token|auth|authorization|code|state|signature|sig|key|api_key|apikey|password|pass|passcode|pwd|pw|pin|secret|session|sessionid|sid|otp)$/i;
 
 const tokenShaped = (v: string) => /[0-9]/.test(v) || v.endsWith("=") || (/[A-Z]/.test(v.slice(1)) && /[a-z]/.test(v.slice(1)));
 
-/** An address with its user info removed and each credential parameter's value masked, or null when it has neither. */
+/** An address with its user info removed, each credential parameter's value masked and a fragment carrying a token
+ *  dropped (url-mask.json's rule), or null when it has none of them. */
 function credentialAddress(raw: string, mask: string): string | null {
   const u = new URL(raw);
   let changed = u.username !== "" || u.password !== "";
   u.username = u.password = "";
+  if (CREDENTIAL_FRAGMENT.test(u.hash.slice(1))) {
+    changed = true;
+    u.hash = "";
+  }
   const query = u.search.slice(1).split("&").map((pair) => {
     const [name] = pair.split("=");
     if (pair.includes("=") && CREDENTIAL_PARAM.test(decodeURIComponent(name))) {

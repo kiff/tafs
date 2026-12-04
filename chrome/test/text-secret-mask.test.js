@@ -141,20 +141,26 @@ test("a name or an address past any length still has its secret masked", () => {
     assert.equal(maskSecrets(text, ""), masked, text.slice(0, 40));
     assert.equal(maskText(text, ""), masked, text.slice(0, 40));
   }
-  // What the rules still leave: a name that isn't one (two _ in a row, or a bare "pass"), and a word inside another.
-  for (const text of ["__x_password=hunter22zz", "a__b_pass=hunter22zz", "pass=hunter22zz", "bypass=hunter22zz", "xpassword=hunter22zz"]) {
+  // An env-style name's parts may be empty, and a camelCase name ends at its word.
+  for (const name of ["__x_password", "a__b_pass", "_PASSWORD", "dbPassword", "myDBPassword", "x_db2Password", "apiToken", "DBPassword", "IDToken", "SPINPassword", "MaxPin", "dbPwd"]) {
+    assert.equal(maskText(name + "=hunter22zz", ""), name + "=[masked]", name);
+  }
+  // What the rules still leave: a bare "pass", and a word inside another (in lower case, or pin and pwd after a start
+  // with no lower case letter).
+  for (const text of ["pass=hunter22zz", "bypass=hunter22zz", "xpassword=hunter22zz", "SPIN=12345", "MAXPIN=12345", "SPWD=hunter22zz", "Spin: 12345", "dbPass=hunter22zz"]) {
     assert.equal(maskText(text, ""), text, text);
   }
   assert.equal(maskText("xaccess_token=hunter22zz", ""), "xaccess_token=[masked]");
 });
 
 test("a label that isn't one leaves the label after it to be read", () => {
-  // A bare "pass" or a name with __ is dropped; what follows it is read again, as the vector's regex reads it.
+  // A bare "pass" or a word inside a word is dropped; what follows it is read again, as the vector's regex reads it.
   const cases = [
     ["pass://PASSWORD=hunter22zz", "pass://PASSWORD=[masked]"],
     ["pass=pin:/hunter2pass", "pass=pin:[masked]"],
     ["pass=pin:/PASSWORD=hunter22zz", "pass=pin:[masked]"],
-    ["__x_pass=api_key=hunter22zz", "__x_pass=api_key=[masked]"],
+    ["xpass=api_key=hunter22zz", "xpass=api_key=[masked]"],
+    ["SPIN=api_key=hunter22zz", "SPIN=api_key=[masked]"],
     ['token="abc"def password=hunter22zz', 'token="abc"def password=[masked]'],
     ['pin:"ab password=hunter22zz', 'pin:"ab password=[masked]'],
   ];
@@ -168,10 +174,18 @@ test("the label and user-info scanners agree with the vector's regexes", () => {
   // The vector's reference (runtime/test/text-secret-mask.test.ts) reads both rules as these regexes; the scanners do the
   // same in one pass. Each random line is short, so the regexes stay quick here.
   const words = "password|passwd|pwd|passcode|pin|secret[_ -]?access[_ -]?key|secret|client[_ -]?secret|secret[_ -]?key|private[_ -]?key|api[_ -]?key|access[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth[_ -]?token|token|cookie|session[_ -]?id";
-  const LABELLED = new RegExp(`(^|[^a-z0-9_])(?:(?:[a-z0-9]+_)*(?:${words})|(?:[a-z0-9]+_)+pass)\\s*[:=]\\s*("[^"\\n]{4,}"|'[^'\\n]{4,}'|[^\\s"',;<>]{4,})`, "gi");
+  const anyCase = (w) => w.replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}]`);
+  const camelOf = (ws) => ws.map((w) => w[0].toUpperCase() + anyCase(w.slice(1))).join("|");
+  const camel = camelOf(words.split("|").filter((w) => w !== "pin" && w !== "pwd"));
+  const short = camelOf(["pin", "pwd"]);
+  const LABELLED = new RegExp(
+    `(^|[^A-Za-z0-9_])(?:(?:[A-Za-z0-9]*_)*(?:${anyCase(words)}|[A-Za-z0-9]+(?:${camel})|[A-Za-z0-9]*[a-z][A-Z0-9]*(?:${short}))|(?:[A-Za-z0-9]*_)+${anyCase("pass")})` +
+      `\\s*[:=]\\s*("[^"\\n]{4,}"|'[^'\\n]{4,}'|[^\\s"',;<>]{4,})`,
+    "g",
+  );
   const SCHEME_USER_INFO = /\b[a-z][a-z0-9+.-]*:\/\/([^\s/?#@"'<>:]*:[^\s"'<>]*)@/gi;
   const alphabets = [
-    ["pass", "PASS", "pin", "password", "token", "access_", "secret", "_key", "_", "__", "a", "B", "9", "abcd", "xyz9", "=", ":", " ", '"', "'", "/", "://", "@", ".", "-", "\n", ";", "http", "é"],
+    ["pass", "PASS", "Pass", "pin", "Pin", "PIN", "password", "Password", "token", "Token", "access_", "Access", "secret", "Secret", "_key", "Key", "Pwd", "PWD", "ID", "_", "__", "a", "B", "9", "abcd", "xyz9", "dB", "=", ":", " ", '"', "'", "/", "://", "@", ".", "-", "\n", ";", "http", "é"],
     ["a", "B", "9", "://", "@", ":", "/", "?", "#", " ", '"', "<", "s+", "x.", "-", "1", "_", "\n", "pass", "=", "é"],
   ];
   let seed = 12345;
