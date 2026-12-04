@@ -1,0 +1,9 @@
+{
+ "note": "The credit packs play_packs.py creates on Google Play, each made like the pack in \"like\" (its purchase option, buy option, tax settings and countries), with its own listing. Prices come from bands.json. A pack already on Play is refused, never changed.",
+ "like": "bot.tafs.credits.1500",
+ "packs": [
+  {"product": "bot.tafs.credits.1000", "listings": [{"languageCode": "en-US", "title": "1,000 credits", "description": "1,000 credits for your tafs. Credits from a pack never expire."}]},
+  {"product": "bot.tafs.credits.3000", "listings": [{"languageCode": "en-US", "title": "3,000 credits", "description": "3,000 credits for your tafs. Credits from a pack never expire."}]},
+  {"product": "bot.tafs.credits.12000", "listings": [{"languageCode": "en-US", "title": "12,000 credits", "description": "12,000 credits for your tafs. Credits from a pack never expire."}]}
+ ]
+}

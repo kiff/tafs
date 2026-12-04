@@ -48,7 +48,8 @@ const PAY_MONEY = new Set(["captured", "authorized", "differs"]);
 /**
  * Every step a pay that bought nothing may name as where it ended (KIFF's contract.PayEndedStep, planque's payjob.Ended,
  * kiff/agents' kiff.PayEnded): the pay task's own two, before the browser worker runs, and the worker's steps before
- * anything is clicked. A step's name only, never a page's words.
+ * anything is clicked. A step's name only, never a page's words. contracts/pay-ended.json is KIFF's list, copied byte
+ * for byte, and payoutcome.test.ts holds this one equal to it.
  */
 export const PAY_ENDED: ReadonlySet<string> = new Set([
   "card_unread", "card_not_this_case",
