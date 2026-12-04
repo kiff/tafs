@@ -1269,6 +1269,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         onUseAnotherChrome = if (state.canManageCards) ({ g, c -> model.switchChrome(g, c) }) else null,
         onConnectedNow = { grant -> model.dismissConnectedNow(); showingConnectApps = false; model.improveInCoach(grant.request.agent) },
         dismissConnectedNow = model::dismissConnectedNow,
+        // No Chrome paired: Account › Chrome, to pair one.
+        onPairChrome = { showingConnectApps = false; showingChromes = true },
       )
     }
     }
