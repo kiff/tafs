@@ -151,9 +151,11 @@ def load(path: str = TABLE) -> list:
         if not REGION.match(str(r.get("region", ""))) or not CURRENCY.match(str(r.get("currency", ""))):
             raise ValueError(f"{where}: region {r.get('region')!r} or currency {r.get('currency')!r}")
         try:
-            amount(r.get("price"))
+            d = amount(r.get("price"))
         except ValueError as e:
             raise ValueError(f"{where}: {e}") from None
+        if ends_in_99(r["currency"], d):
+            raise ValueError(f"{where}: {r['price']} {r['currency']} ends in 99, and no tafs price does")
         key = (r["product"], r.get("base_plan") or r.get("purchase_option") or "", r["region"])
         if key in seen:
             raise ValueError(f"{where} sets {'/'.join(key)} a second time")
@@ -366,17 +368,26 @@ def plan(token: str, bands: dict) -> tuple:
     return rows, notes
 
 
+def ends_in_99(currency: str, d: Decimal) -> bool:
+    """
+    Whether a price breaks the no-.99 rule: it ends in .99, or, in a currency without cents (WHOLE), in 99. The one place
+    the rule is read, for fix_ending and for every table check.
+    """
+    if currency in WHOLE:
+        return d == d.to_integral_value() and d % 100 == 99
+    return d.quantize(Decimal("0.01")) % 1 == Decimal("0.99")
+
+
 def fix_ending(currency: str, today: Decimal) -> Decimal:
     """
     A price kept as Play has it, with only its ending fixed: one ending in .99 goes down to .95; in a currency without
     cents, one ending in 99 goes down to the round number below it (…99 → …90). Any other price is left as it is.
     """
+    if not ends_in_99(currency, today):
+        return today
     if currency in WHOLE:
-        whole = today.to_integral_value(rounding=ROUND_FLOOR)
-        return whole - 9 if whole % 100 == 99 else today
-    if today.quantize(Decimal("0.01")) % 1 == Decimal("0.99"):
-        return today.quantize(Decimal("0.01")) - Decimal("0.04")
-    return today
+        return today - 9
+    return today.quantize(Decimal("0.01")) - Decimal("0.04")
 
 
 def main() -> None:

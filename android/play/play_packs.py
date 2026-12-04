@@ -200,7 +200,9 @@ def check_table(table: list) -> None:
             if "price" in c:
                 if not pp.CURRENCY.match(str(c.get("currency", ""))):
                     raise ValueError(f"{pid} · {r}: currency {c.get('currency')!r}")
-                pp.amount(c["price"])  # a plain amount above zero, never .99
+                d = pp.amount(c["price"])  # a plain amount above zero, never .99
+                if pp.ends_in_99(c["currency"], d):
+                    raise ValueError(f"{pid} · {r}: {c['price']} {c['currency']} ends in 99")
         if not regions:
             raise ValueError(f"{pid}: no country")
 

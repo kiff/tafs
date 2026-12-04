@@ -134,6 +134,13 @@ class Packs(unittest.TestCase):
         t[0]["configs"][0]["price"] = "21.99"
         with self.assertRaises(ValueError):
             k.check_table(t)
+        # A whole …99 in a currency without cents is refused too, before any call.
+        t = k.plan("tok", SPEC, bands)
+        jp = next(c for c in t[0]["configs"] if c["region"] == "JP")
+        jp["price"], jp["currency"] = "2899", "JPY"
+        with self.assertRaises(ValueError) as e:
+            k.check_table(t)
+        self.assertIn("2899 JPY ends in 99", str(e.exception))
 
     def test_a_pack_already_on_play_is_refused_by_the_plan_and_by_create(self):
         self.store["bot.tafs.credits.1000"] = template()

@@ -151,6 +151,7 @@ class PlayPrices(unittest.TestCase):
     def test_the_table_refuses_a_bad_row_before_any_call(self):
         for row, why in [
             (dict(self.FR, price="12.99"), ".99"),
+            ({"product": "bot.tafs.solo.monthly", "base_plan": "monthly", "region": "JP", "currency": "JPY", "price": "1599"}, "ends in 99"),
             (dict(self.FR, price="12.459"), "plain amount"),
             (dict(self.FR, price="0"), "above zero"),
             (dict(self.FR, price=12.45), "plain amount"),
