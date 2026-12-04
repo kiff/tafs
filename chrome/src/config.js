@@ -6,9 +6,9 @@ export const ENVIRONMENTS = Object.freeze({
   production: {
     api: "https://planque.kiff.dev",
     relay: "wss://relay.planque.kiff.dev", // the WebSocket API's own domain, mapped onto its stage: no path
-    // The picture kept of each act (docs/chrome.md, "Screenshots of a run's acts"): off until planque stores them and the
-    // Privacy page says so. A build with it on is a new build.
-    screenshots: false,
+    // The picture kept of each act (docs/chrome.md, "Screenshots of a run's acts"): on, now planque stores them
+    // (PLANQUE_CHROME_SCREENSHOTS) and the Privacy page says so. A build with it on is a new build.
+    screenshots: true,
     // The agent's own picture of a page, on a look step (docs/chrome.md, "A look"): off until planque takes it, the
     // Privacy page says so, and the vector of what a look refuses (vectors/page-look.json) is in.
     look: false,
