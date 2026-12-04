@@ -1,0 +1,1 @@
+- **tafs cloud: Coach knows whether the buying profile is kept.** `tafs_state` answers `buying: {kept}`, and when it isn't, what to ask for before drafting a taf that buys and that it's set in Settings → Buying. Coach never reads or writes the profile itself. See [docs/buying.md](../docs/buying.md).

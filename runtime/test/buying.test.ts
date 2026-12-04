@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { HIDDEN } from "../src/cloud/brand.js";
 import { type BuyingProfile, BuyingRefusal, buyingKey, closeLine, type Closing, documentsPlaceUnsigned, keptInFilesLine, moneyOf, profileOf, sentLine } from "../src/cloud/buying.js";
 import type { VendorPlace } from "../src/cloud/places.js";
-import { type Deps, handle, type HTTPEvent } from "../src/cloud/handler.js";
+import { coachTool, type Deps, handle, type HTTPEvent } from "../src/cloud/handler.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 // The buying profile (docs/buying.md) and the lines built after a purchase, read from vectors/buying-profile.json.
@@ -85,11 +85,32 @@ function world(capabilities: string[], accountKind: "company" | "personal" = "co
     const r = await handle(event, deps);
     return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, unknown> };
   };
-  return { call, coach };
+  return { call, coach, deps };
 }
 
 const BILLING = ["read", "cards.manage", "members.manage", "billing.manage"];
 const COMPANY_PROFILE = V.profiles.find((p) => p.ok && p.company && (p.body as { documents_to: { kind: string } }).documents_to.kind === "drive")!.body;
+
+describe("Coach reads only whether a buying profile is kept", () => {
+  it("says kept or not in tafs_state, with what to ask, and never a field of the profile", async () => {
+    const { call, deps } = world(BILLING);
+    const coachCall = { tenant: T, coach: "setup-acme", notify: () => ({ url: "https://tafs.test/v1/runs/ended", ref: "r" }) };
+    const state = async () => (await coachTool("tafs_state", {}, coachCall, deps)) as { buying: { kept: boolean; ask?: string } };
+    const before = await state();
+    expect(before.buying.kept).toBe(false);
+    expect(before.buying.ask).toMatch(/^Before drafting a taf that buys, ask for the buying profile/);
+    expect(before.buying.ask).toContain("Settings → Buying");
+    expect((await call("PUT", { profile: COMPANY_PROFILE, version: 0 })).status).toBe(200);
+    const after = await state();
+    expect(after.buying).toEqual({ kept: true });
+    // Nothing of the profile reaches Coach: no name, email, address, VAT number or place.
+    const said = JSON.stringify(after);
+    for (const v of JSON.stringify(COMPANY_PROFILE).match(/"[^"]{4,}"/g)!.map((x) => JSON.parse(x) as string)) {
+      if (["buyer", "name", "email", "deliver_to", "line1", "postal_code", "city", "country", "invoice", "address", "vat_number", "documents_to", "kind", "drive", "connection", "folder"].includes(v)) continue;
+      expect(said, v).not.toContain(v);
+    }
+  });
+});
 
 describe("GET and PUT /v1/me/buying", () => {
   it("starts empty, at version 0", async () => {
