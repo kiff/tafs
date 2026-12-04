@@ -956,6 +956,19 @@ export async function refreshConnected(store: CoachStore, tenant: string, grants
   await Promise.all(grants.filter((g) => g.status === "connected").map((g) => noteConnected(store, tenant, g, now).catch(() => undefined)));
 }
 
+/**
+ * The grant an approval card that names a draft and no grant is for, when it's a taf with an app: the one live grant
+ * planque holds for the draft's agent (`agent`, KIFF's, never Coach's word). Coach shows a Card's approval with its grant
+ * and its draft; one shown with the draft alone reads, to the apps, as a taf with no app, and a taf with a Card and an app
+ * can never be signed that way, so the card stayed unreadable. Undefined with no agent, or none or more than one live
+ * grant for it: nothing is named, and the card stays as it was.
+ */
+export function cardGrantOf(agent: string | undefined, grants: ApprovalGrant[]): string | undefined {
+  if (!agent) return undefined;
+  const live = grants.filter((g) => g.request?.agent === agent && !["failed", "disconnected", "revoked"].includes(g.status));
+  return live.length === 1 ? live[0]!.id : undefined;
+}
+
 /** The grants planque shows this phone, read with the proof the phone signed and tafs cloud forwards unchanged. */
 export async function readGrants(base: string, tenant: string, proof: string, net: Fetch): Promise<ApprovalGrant[]> {
   if (!proof || proof.length > 4096) throw new ApprovalError(503, "Connect this device to read its connected apps");
@@ -1537,6 +1550,22 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
   const grants = await readGrants(ctx.planqueBase, ctx.tenant, ctx.proof, ctx.fetch);
   const grant = grants.find((g) => g.id === ask.grant);
   if (!grant) return { outcome: "answered", answer: `failed: ${W.noGrant}`, note: W.noGrant, code: "no_grant" };
+  // A card that names its draft alone, whose grant tafs cloud named on the chat's read (cardGrantOf): the tap is held to
+  // that naming, from this same read of planque and KIFF's draft, never to the phone's word.
+  if (ask.card && !ask.card.grant) {
+    if (!ask.draft || ask.card.draft !== ask.draft) {
+      return { outcome: "answered", answer: "failed: this approval names a draft that isn't its card's own: show an approval with the taf's own grant and draft", note: W.outOfDate, code: "other_draft" };
+    }
+    let draft: Awaited<ReturnType<typeof draftInfo>>;
+    try {
+      draft = await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
+    } catch {
+      return { outcome: "read_again", note: W.cardsUnread, code: "draft_unread" };
+    }
+    if (!draft || !Array.isArray(draft.cards) || draft.cards.length === 0 || cardGrantOf(draft.agent, grants) !== grant.id) {
+      return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+    }
+  }
   const vendor = vendorOf(grant);
   // A half-made connection from an earlier conversation first: its refusals ask for the app again, never another taf's.
   const resumed = await resumedRefusal(ask, grant, vendor, ctx);
