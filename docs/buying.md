@@ -52,6 +52,17 @@ person.
 
 - `GET /v1/me/buying`: `{buying: {profile?, version, by?, at?}}`. Version 0 and no profile until the first change.
 - `PUT /v1/me/buying {profile, version}`: the same answer, with the change kept. 400 with a `code`, 403, or 409 `stale`.
+- `GET /v1/me/buying/places`: what Settings → Buying offers to choose from, for `billing.manage` only, read with no side
+  work. `{places: {company, tafs: [{id, name}], connections?: [{grant, name, taf}]}}` (`contracts/buying-places.json`).
+  - `tafs` is exactly the set the PUT takes for `documents_to: {kind: "taf"}`: one rule (`buyingTafs`) gives both, every
+    taf but one being removed and the account's Coach.
+  - `connections` are the account's app connections that hold a sign-in (planque's `provider` and `key`, never a browser
+    or a site's sign-in), each by its grant id, its name and the taf it was made for, for `drive` and `accounting`. Only
+    an entry planque gives a grant id is listed. Nothing says whether an app is a drive or an accounting app, so the
+    same list serves both; the go-live check above stays the gate. Absent when planque couldn't be read, `[]` when
+    there are none.
+  - `company` is whether the account is a company, whose documents must leave Files and whose invoices carry a VAT
+    number.
 
 ## After a purchase: the lines tafs cloud builds
 

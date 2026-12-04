@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type AccountConnection, accountConnections, accountConnectionsAndChromes, browserLine, chatLeftAgents, chromeLine, requestedAgents, connectionLines, MAX_CHROMES, GUIDES_LINES, heldGuides, MAX_CONNECTIONS, MAX_GUIDES, withConnections } from "../src/cloud/connections.js";
+import { type AccountConnection, accountConnections, accountConnectionsAndChromes, browserLine, chatLeftAgents, chromeLine, requestedAgents, connectionLines, documentConnections, MAX_CHROMES, MAX_DOCUMENT_CONNECTIONS, GUIDES_LINES, heldGuides, MAX_CONNECTIONS, MAX_GUIDES, withConnections } from "../src/cloud/connections.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { entryOf } from "../src/cloud/coach-skills.js";
 
@@ -20,6 +20,16 @@ describe("the account's connections, as Coach starts with them", () => {
       { agent: "y", vendor: "Plain", kind: "vendor_sign_in", status: "connected" },
     ]);
     await expect(accountConnections((async () => new Response("", { status: 403 })) as never, "https://planque.test", "t_acme", "ana")).rejects.toThrow();
+  });
+
+  // planque lists each connection's grant id for Settings → Buying (GET /v1/me/buying/places). Coach's lines are built
+  // from accountConnections, which keeps only the fields it names, so a grant id never reaches Coach.
+  it("never carries a grant id into Coach's lines", async () => {
+    const got = await accountConnections((async () => new Response(JSON.stringify({ connections: [
+      { agent: "cb", vendor: "Stripe", kind: "vendor_sign_in", server: "https://mcp.stripe.com", status: "connected", grant: "g_secret_id" },
+    ] }))) as never, "https://planque.test", "t_acme", "ana");
+    expect(got).toEqual([stripe]);
+    expect(JSON.stringify(got) + connectionLines(got, new Map([["cb", "Chargebacks"]])).join("\n")).not.toContain("g_secret_id");
   });
 
   it("names each connection's taf, only for the tafs given, and says a status other than connected", () => {
@@ -229,5 +239,49 @@ describe("a browser connection's way", () => {
     expect(lines[0]).toContain("in the owner's Chrome (browse way chrome)");
     expect(lines[1]).not.toContain("Chrome");
     expect(lines[1]).not.toContain("way");
+  });
+});
+
+describe("the account's app connections, for Settings → Buying", () => {
+  const read = (body: unknown, status = 200) => documentConnections((async () => new Response(JSON.stringify(body), { status })) as never, "https://planque.test", "t_acme", "ana");
+
+  it("keeps apps with a grant id, by planque's title, else its vendor, one line each", async () => {
+    expect(await read({ connections: [
+      { agent: "a", vendor: "drive.example", title: "Example\nDrive", kind: "provider", status: "connected", grant: "g_1" },
+      { agent: "a", vendor: "books.example", kind: "key", status: "connected", grant: "g_2" },
+      { agent: "a", vendor: "", kind: "key", status: "connected", grant: "g_3" },
+    ] })).toEqual([
+      { grant: "g_1", name: "Example Drive", agent: "a" },
+      { grant: "g_2", name: "books.example", agent: "a" },
+      { grant: "g_3", name: "an app", agent: "a" },
+    ]);
+  });
+
+  it("drops a browser, a site's sign-in, a missing or odd grant id, a repeat and an entry with no agent", async () => {
+    expect(await read({ connections: [
+      { agent: "a", vendor: "v", kind: "browser", grant: "g_b" },
+      { agent: "a", vendor: "v", kind: "vendor_sign_in", grant: "g_s" },
+      { agent: "a", vendor: "v", kind: "provider" },
+      { agent: "a", vendor: "v", kind: "provider", grant: 7 },
+      { agent: "a", vendor: "v", kind: "provider", grant: "g two" },
+      { agent: "a", vendor: "v", kind: "provider", grant: "g_\u0000" },
+      { agent: "a", vendor: "v", kind: "provider", grant: "x".repeat(129) },
+      { agent: "", vendor: "v", kind: "provider", grant: "g_noagent" },
+      { agent: "a", vendor: "v", kind: "provider", grant: "g_ok" },
+      { agent: "b", vendor: "w", kind: "provider", grant: "g_ok" },
+      null, "text",
+    ] })).toEqual([{ grant: "g_ok", name: "v", agent: "a" }]);
+  });
+
+  it("lists at most MAX_DOCUMENT_CONNECTIONS", async () => {
+    const many = Array.from({ length: MAX_DOCUMENT_CONNECTIONS + 5 }, (_, i) => ({ agent: "a", vendor: "v", kind: "key", grant: `g_${i}` }));
+    expect(await read({ connections: many })).toHaveLength(MAX_DOCUMENT_CONNECTIONS);
+  });
+
+  it("throws when planque can't say, so an unread list is never an account with none", async () => {
+    await expect(read({}, 503)).rejects.toThrow();
+    await expect(read({})).rejects.toThrow();
+    await expect(read({ connections: {} })).rejects.toThrow();
+    expect(await read({ connections: [] })).toEqual([]);
   });
 });

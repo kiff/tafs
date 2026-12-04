@@ -90,6 +90,45 @@ export async function grantTools(fetchFn: Fetch, base: string, tenant: string, g
 }
 
 /**
+ * An app connection the account's buying profile can send the shop's documents to (Settings → Buying, docs/buying.md):
+ * planque's grant id, the app's name, and the taf agent it was made for. Only what planque states: an entry with no
+ * grant id is left out, never guessed, and so is a browser or a site's sign-in, which can't take a document.
+ */
+export interface DocumentConnection { grant: string; name: string; agent: string }
+
+/** At most this many: a settings list, not a catalog. */
+export const MAX_DOCUMENT_CONNECTIONS = 50;
+
+/** planque's id for a grant: one token, no spaces or control characters. */
+const GRANT_ID = /^[\x21-\x7e]{1,128}$/;
+
+/**
+ * The account's app connections (`provider` or `key`) that hold a sign-in, as planque lists them
+ * (`GET /v1/accounts/{tenant}/connections`, read with the person's own session), each with its grant id. planque lists
+ * only connections that hold a sign-in. Throws when planque can't say, so a list that couldn't be read is never shown
+ * as an account with none.
+ */
+export async function documentConnections(fetchFn: Fetch, base: string, tenant: string, bearer: string): Promise<DocumentConnection[]> {
+  const res = await fetchFn(`${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/connections`, {
+    headers: { authorization: `Bearer ${bearer}`, accept: "application/json" },
+  });
+  if (!res.ok) throw new Error(`planque answered ${res.status}`);
+  const got = await res.json() as { connections?: unknown };
+  if (!Array.isArray(got.connections)) throw new Error("planque's answer has no connections list");
+  const out: DocumentConnection[] = [];
+  const seen = new Set<string>();
+  for (const c of got.connections as Record<string, unknown>[]) {
+    if (!c || typeof c !== "object" || (c.kind !== "provider" && c.kind !== "key")) continue;
+    if (typeof c.grant !== "string" || !GRANT_ID.test(c.grant) || seen.has(c.grant)) continue;
+    if (typeof c.agent !== "string" || !c.agent) continue;
+    seen.add(c.grant);
+    out.push({ grant: c.grant, name: line(c.title, 60) || line(c.vendor, 60) || "an app", agent: c.agent });
+    if (out.length === MAX_DOCUMENT_CONNECTIONS) break;
+  }
+  return out;
+}
+
+/**
  * planque's hosted browser, while it is offered to the account: whether it pays (kiff/tafs#2238). With `pay` false it
  * offers no browse_pay and refuses any click that would pay, so a browser taf's rules carry no payment line. The line
  * says only what planque states.

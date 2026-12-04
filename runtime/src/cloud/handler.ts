@@ -47,7 +47,7 @@ import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAp
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./calendar.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
-import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, connectionAgents, connectionLines, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, accountConnectionsAndChromes, grantTools, browserLine, chromeLine, qontoLine, tafPageSites } from "./connections.js";
+import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, accountConnectionsAndChromes, grantTools, browserLine, chromeLine, qontoLine, tafPageSites } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
 import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
@@ -175,6 +175,7 @@ import { chromeBegan, chromeMayCall, chromeOf, chromeRunChats, chromeRunsOf, mar
  *   GET  /v1/me/business                what tafs know about the business, read-only: Coach changes it on the person's confirmed draft (docs/labels.md)
  *   GET  /v1/me/buying                  the buying profile: who orders are for, where they go, what invoices say, where the shop's documents go; billing.manage (docs/buying.md)
  *   PUT  /v1/me/buying {profile, version}  change it, checked whole; 409 when it changed since it was read
+ *   GET  /v1/me/buying/places           what Settings → Buying offers: the tafs the PUT takes, the app connections by grant, and whether the account is a company; billing.manage
  *   GET  /v1/missions/{id}/log          ?before=: a mission's log, newest first, a page at a time, read-only (docs/missions.md)
  *   PUT  /v1/tafs/{id}/knob             {wakes, when, results?}: the dial changed, as the taf's next version; live, its triggers are scheduled
  *   GET  /v1/tafs/{id}/requests/{run}   one request from the rim: where it came from, what it did step by step, what comes next
@@ -894,7 +895,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     if (method === "PUT") {
       const body = parseBody(event);
       if (typeof body.version !== "number" || !Number.isInteger(body.version) || body.version < 0) throw new HTTPError(400, "send {profile, version}: the version it was changed from");
-      const tafs = new Set((await deps.tafs.list(me.tenantID)).filter((t) => !t.removing && t.job !== SETUP_JOB).map((t) => t.id));
+      const tafs = new Set(buyingTafs(await deps.tafs.list(me.tenantID)).map((t) => t.id));
       let profile;
       try {
         profile = profileOf(body.profile, me.accountKind === "company", tafs);
@@ -907,6 +908,31 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       return { buying: kept };
     }
     return { buying: await readProfile(deps.coach, me.tenantID) };
+  }
+  if (parts.length === 4 && parts[1] === "me" && parts[2] === "buying" && parts[3] === "places" && method === "GET") {
+    // What Settings → Buying offers to choose from (docs/buying.md): the tafs "another taf" may name, exactly the set
+    // the PUT takes, and the app connections a drive or an accounting app may name, by their grant id. Read only, with
+    // no side work: no sweep, no device sync.
+    const me = await person(event, deps);
+    if (!me.capabilities.includes("billing.manage")) throw new HTTPError(403, "the buying profile's places are for whoever manages the account's billing");
+    const live = buyingTafs(await deps.tafs.list(me.tenantID));
+    const byAgent = new Map(live.filter((t) => t.kiffAgent).map((t) => [t.kiffAgent, t.id]));
+    // A list planque couldn't give is left out, never answered as an account with no connections.
+    let connections: Array<{ grant: string; name: string; taf: string }> | undefined;
+    if (deps.planqueBase) {
+      const token = bearer(event);
+      connections = await documentConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, token).then(
+        (cs) => cs.flatMap((c) => (byAgent.has(c.agent) ? [{ grant: c.grant, name: c.name, taf: byAgent.get(c.agent)! }] : [])),
+        () => undefined,
+      );
+    }
+    return {
+      places: {
+        company: me.accountKind === "company",
+        tafs: live.map((t) => ({ id: t.id, name: t.name })),
+        ...(connections ? { connections } : {}),
+      },
+    };
   }
   if (parts.length === 3 && parts[1] === "me" && parts[2] === "business" && method === "GET") {
     // What tafs know about the business (business.ts), for Account: read-only here, as only Coach changes it.
@@ -6943,6 +6969,15 @@ async function refuseUnsignedDocumentsPlace(places: VendorPlace[], me: KIFFIdent
   }
   const why = documentsPlaceUnsigned(profile, me.accountKind === "company", places, actions, tools);
   if (why) throw new HTTPError(409, `version isn't installed: ${UNSIGNED_PLACE[why]}`, { code: "receipt_place_unsigned", place: why });
+}
+
+/**
+ * The tafs a buying profile may hand the shop's documents to (`documents_to: {kind: "taf"}`): every taf of the account
+ * but one being removed and the account's Coach. The PUT checks against it and Settings → Buying lists it, from this one
+ * rule, so the list never offers a taf the check refuses.
+ */
+export function buyingTafs<T extends { removing?: boolean; job: string }>(tafs: readonly T[]): T[] {
+  return tafs.filter((t) => !t.removing && t.job !== SETUP_JOB);
 }
 
 /**
