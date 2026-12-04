@@ -1,1 +1,0 @@
-- **iPhone, iPad and Mac, App Store releases:** a store `prepare` can set What's New in the languages it's given (`locales`) and say which it left, so a version whose listing has fewer languages than the app goes out in the ones it has without a listing write ([ios-app.md](../docs/ios-app.md)).

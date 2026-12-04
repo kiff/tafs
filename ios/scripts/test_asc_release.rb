@@ -256,9 +256,9 @@ class AscPrepareTest < Minitest::Test
     [api, calls]
   end
 
-  def prep(api, build: "4792", news: NEWS, only: [])
+  def prep(api, build: "4792", news: NEWS)
     out = StringIO.new
-    AscRelease.run(api, "prepare", "IOS", "1.1", "1.1", build: build, whats_new: news, only: only, out: out)
+    AscRelease.run(api, "prepare", "IOS", "1.1", "1.1", build: build, whats_new: news, out: out)
     out.string
   end
 
@@ -297,33 +297,19 @@ class AscPrepareTest < Minitest::Test
     end
   end
 
-  def test_prepare_stops_before_any_whats_new_when_a_locale_is_missing
+  def test_prepare_sets_whats_new_where_the_version_has_the_locale_and_names_the_rest
     api, calls = fake(locales: %w[en-US])
-    err = assert_raises(AscRelease::Failure) { prep(api) }
-    assert_match(/no fr-FR localization: no What's New was set/, err.message)
-    refute(writes(calls).any? { |w| w.include?("Localizations") })
-  end
-
-  def test_prepare_sets_whats_new_only_in_the_locales_named_and_says_which_it_left
-    api, calls = fake(locales: %w[en-US])
-    text = prep(api, only: %w[en-US])
-    assert_includes text, "What's New left unset in fr-FR (not named)"
+    text = prep(api)
+    assert_includes text, "What's New left unset in fr-FR (no localization on the version; adding one is a listing write)"
     assert_includes text, "What's New in en-US"
     assert_includes writes(calls), "patch /v1/appStoreVersionLocalizations/SECRET-L-en-US"
-    refute(writes(calls).any? { |w| w.include?("fr-FR") })
+    refute(writes(calls).any? { |w| w.include?("fr-FR") || w.start_with?("post /v1/appStoreVersionLocalizations") })
   end
 
-  def test_prepare_stops_before_any_write_when_a_named_locale_has_no_file
-    api, calls = fake
-    err = assert_raises(AscRelease::Failure) { prep(api, only: %w[en-US ja]) }
-    assert_match(/no What's New file for ja: nothing was prepared/, err.message)
-    assert_empty writes(calls)
-  end
-
-  def test_prepare_still_stops_when_a_named_locale_isnt_on_the_version
-    api, calls = fake(locales: %w[en-US])
-    err = assert_raises(AscRelease::Failure) { prep(api, only: %w[en-US fr-FR]) }
-    assert_match(/no fr-FR localization/, err.message)
+  def test_prepare_stops_before_any_whats_new_when_the_version_has_none_of_the_locales
+    api, calls = fake(locales: %w[ja])
+    err = assert_raises(AscRelease::Failure) { prep(api) }
+    assert_match(/has none of the What's New locales as a localization: no What's New was set/, err.message)
     refute(writes(calls).any? { |w| w.include?("Localizations") })
   end
 
