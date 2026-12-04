@@ -155,8 +155,11 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
         {"label":${q(Lines.Step.card)},"status":"pending"},{"label":${q(Words.Version.tryIt)},"status":"pending"},{"label":${q(Lines.Step.start)},"status":"pending"}]}""",
     )
     val connect = component("""{"type":"approval","id":"connect","title":${q(Lines.Step.connect)},"grant":"g1","draft":"dr_1"}""")
+    // The rules as Coach sends them: a notice that lists them, and the question that agrees to that notice (`agrees`). The app
+    // offers Agree only under a notice it drew (`agreedNoticeShown`), so nothing is agreed to unseen.
+    val notice = component("""{"type":"notice","id":"rules_list","text":${q(Lines.rules)}}""")
     val rules = component(
-      """{"type":"confirm","id":"rules","title":${q(Lines.rulesTitle)},"text":${q(Lines.rules)},"options":[{"label":${q(Lines.agree)},"value":"agree"},{"label":${q(Lines.change)},"value":"change"}]}""",
+      """{"type":"confirm","id":"rules","title":${q(Lines.rulesTitle)},"agrees":"rules_list","options":[{"label":${q(Lines.agree)},"value":"agree"},{"label":${q(Lines.change)},"value":"change"}]}""",
     )
     val grant = KiffClient.json.decodeFromString<bot.tafs.app.kiff.Grant>(
       """{"id":"g1","status":"connected","text":${q(Lines.grant)},"request":{"server":"https://payments.example"}}""",
@@ -167,6 +170,7 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
       coachComponents = listOf(
         ShownComponent(t0, "s1", "r1", plan),
         ShownComponent(t0.plusSeconds(10), "s1", "r1", connect, CardAnswer(words = Words.Coach.Answer.approvedShort)),
+        ShownComponent(t0.plusSeconds(59), "s1", "r1", notice),
         ShownComponent(t0.plusSeconds(60), "s1", "r1", rules),
       ),
       chats = mapOf(
@@ -191,6 +195,8 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
         }
       }
     }
+    // The rules card offers Agree: never the app's "didn't come through" line in a store image.
+    compose.onNode(hasText(Lines.agree) and hasClickAction()).assertExists()
     shot("4-coach")
   }
 
