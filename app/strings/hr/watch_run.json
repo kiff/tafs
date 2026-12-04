@@ -1,0 +1,10 @@
+{
+  "watch_run.again": "Gledajte ponovno",
+  "watch_run.covered": "Polja za lozinke, kartice i kodove te okviri drugih web-mjesta prekriveni su. Ovdje se ništa ne čuva.",
+  "watch_run.ended": "Ovaj je prikaz završio.",
+  "watch_run.held": "Ova se stranica nije mogla prikazati s prekrivenim privatnim poljima.",
+  "watch_run.idle": "Trenutačno se ništa ne izvodi. Sljedeći korak prikazat će se ovdje kad počne.",
+  "watch_run.open": "Gledajte izvođenje",
+  "watch_run.payment": "Stranica koja prima plaćanje nikad se ne prikazuje.",
+  "watch_run.title": "Izvođenje, dok traje"
+}

@@ -413,7 +413,7 @@ class FakeSocket {
   }
 }
 
-async function relayWith(p, { runner, onReady, onRunStateMessage } = {}) {
+async function relayWith(p, { runner, onReady, onRunStateMessage, nonceStore } = {}) {
   const ext = await newKeyPair();
   const handled = [];
   let wiped = false;
@@ -426,6 +426,7 @@ async function relayWith(p, { runner, onReady, onRunStateMessage } = {}) {
     ...(onRunStateMessage ? { onRunStateMessage } : {}),
     WebSocket: FakeSocket,
     now: () => NOW,
+    ...(nonceStore ? { nonceStore } : {}),
   });
   relay.connect();
   return { relay, ext, handled, ws: FakeSocket.last, wiped: () => wiped };
@@ -763,6 +764,65 @@ test("a step's nonce is still refused after the service worker restarts", async 
   assert.equal((await checkStep(msg, { planqueKey: p.key, chromeId: "chr_1", nonces: first, now: NOW })).why, null);
   const afterRestart = new Nonces(() => NOW, kept);
   assert.equal((await checkStep(msg, { planqueKey: p.key, chromeId: "chr_1", nonces: afterRestart, now: NOW })).why, "seen before");
+});
+
+// chrome.storage.session answers a read with the entries as they were when it was read, and only later: a store that
+// snapshots at read time and answers after the given wait.
+function slowStore(wait = 20, entries = []) {
+  const box = { entries, reads: 0 };
+  return {
+    box,
+    get: async () => {
+      box.reads += 1;
+      const snapshot = [...box.entries];
+      await new Promise((r) => setTimeout(r, wait));
+      return snapshot;
+    },
+    set: async (e) => void (box.entries = e),
+  };
+}
+
+test("on a cold worker, two takes of one nonce at once: exactly one is true, and the store is read once", async () => {
+  for (let n = 2; n <= 5; n++) {
+    const store = slowStore();
+    const nonces = new Nonces(() => NOW, store);
+    const taken = await Promise.all(Array.from({ length: n }, () => nonces.take("N1")));
+    assert.equal(taken.filter(Boolean).length, 1, `${n} at once: ${JSON.stringify(taken)}`);
+    assert.equal(store.box.reads, 1, "one load, shared");
+    assert.deepEqual(store.box.entries.map(([k]) => k), ["N1"]);
+    // Another nonce at the same time as a replay of a kept one.
+    const again = await Promise.all([nonces.take("N1"), nonces.take("N2")]);
+    assert.deepEqual(again, [false, true]);
+  }
+  // A nonce kept before the worker stopped, taken twice at once after it starts again: refused both times.
+  const kept = slowStore(20, [["N0", NOW + 60_000]]);
+  const restarted = new Nonces(() => NOW, kept);
+  assert.deepEqual(await Promise.all([restarted.take("N0"), restarted.take("N0")]), [false, false]);
+});
+
+test("a load of the kept nonces that fails refuses the step, and the next step loads again", async () => {
+  let fail = true;
+  const box = { entries: [["N0", NOW + 60_000]] };
+  const kept = { get: async () => { if (fail) throw new Error("storage"); return box.entries; }, set: async (e) => void (box.entries = e) };
+  const nonces = new Nonces(() => NOW, kept);
+  await assert.rejects(nonces.take("N1"));
+  fail = false;
+  assert.equal(await nonces.take("N0"), false, "the kept nonce is still refused");
+  assert.equal(await nonces.take("N1"), true);
+});
+
+test("the relay admits a signed step delivered twice at once on a cold worker exactly once", async () => {
+  const p = await planque();
+  const store = slowStore();
+  const { relay, handled, ws } = await relayWith(p, { nonceStore: store });
+  await handshake(p, ws);
+  const s = step({ nonce: "twice" });
+  const msg = { type: "step", step: s, sig: await sign(p.keys.privateKey, LABEL.step, s) };
+  await Promise.all([ws.deliver(msg), ws.deliver(msg)]);
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(handled.length, 1, "the runner took it once");
+  assert.equal(store.box.reads, 1);
+  relay.close();
 });
 
 test("a release reaches at most two minutes ahead", async () => {

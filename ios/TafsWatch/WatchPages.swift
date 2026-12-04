@@ -168,6 +168,13 @@ struct CoachHome: View {
         .sheet(isPresented: $asking) {
             CoachAsk(model: coach)
         }
+        // The demo's words, as if just dictated (`WatchDemo.asked`): Check before sending opens with them.
+        .task {
+            if let words = WatchDemo.asked, coach.turns.isEmpty, !coach.reviewing {
+                coach.review(words)
+                if coach.reviewing { asking = true }
+            }
+        }
         .sheet(isPresented: $recording, onDismiss: { if coach.reviewing { asking = true } }) {
             VoiceRecordScreen(model: VoiceModel { words in coach.review(words) })
         }

@@ -1,0 +1,10 @@
+{
+  "watch_run.again": "Erneut ansehen",
+  "watch_run.covered": "Felder für Passwörter, Karten und Codes sowie Frames anderer Websites sind abgedeckt. Hier wird nichts behalten.",
+  "watch_run.ended": "Diese Ansicht ist beendet.",
+  "watch_run.held": "Diese Seite konnte nicht mit abgedeckten privaten Feldern gezeigt werden.",
+  "watch_run.idle": "Gerade läuft nichts. Der nächste Schritt erscheint hier, sobald er beginnt.",
+  "watch_run.open": "Lauf ansehen",
+  "watch_run.payment": "Eine Seite, die eine Zahlung entgegennimmt, wird nie gezeigt.",
+  "watch_run.title": "Der Lauf, während er läuft"
+}

@@ -3080,6 +3080,14 @@
         <item quantity="one">%1$s working</item>
         <item quantity="other">%1$s working</item>
     </plurals>
+    <string name="watch_run_again">Watch again</string>
+    <string name="watch_run_covered">Password, card and code fields, and other sites\' frames, are covered. Nothing here is kept.</string>
+    <string name="watch_run_ended">This view has ended.</string>
+    <string name="watch_run_held">This page couldn\'t be shown with its private fields covered.</string>
+    <string name="watch_run_idle">Nothing is running right now. The next step shows here when it starts.</string>
+    <string name="watch_run_open">Watch the run</string>
+    <string name="watch_run_payment">A page that takes a payment is never shown.</string>
+    <string name="watch_run_title">The run, as it goes</string>
     <string name="work_answer_within">Answer within</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s day</item>
