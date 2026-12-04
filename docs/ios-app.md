@@ -1682,6 +1682,8 @@ and what's left out; `Views/BrowserWaysViews.swift` the screens; `App/AppModel+B
 `Views/VoiceButton.swift`): behind `VoiceMode.on`, **off in every build** until iOS 1.3. In a taf's chat, the headphones
 button talks to that taf hands-free and speaks its reply. Voice works with tafs only, never Coach, and never approves
 anything:
+- **Offered only in the languages its command words cover** (`VoiceWords.hears`: English, Spanish, French, German,
+  Portuguese, Italian).
 - **Device speech only.** The device's recognizer (`DeviceSpeech`, `requiresOnDeviceRecognition`) and the device's voice.
   A language the phone can't recognise itself doesn't start voice mode, with no server fallback. Only the words leave the
   phone, as the chat's normal message; no audio is sent or kept, and no transcript beyond what the chat shows. The mic and
@@ -1700,8 +1702,10 @@ anything:
   Talking over it stops it.
 - **Needs you, read aloud.** "What needs me?" reads each held call, soonest to lapse first, as its taf and what it asks,
   with the amount taken out as the watch does (`WatchRelay.withoutAmount`). The mic opens only once a call has been read.
-  On a held call only "hold it" (it stays waiting) and "remind me later" (a local alert in an hour, the taf's name and no
-  amount, opening Needs you) act, with "skip" and "stop"; "approve", "yes", "refuse" and the like, in each language the
+  On a held call only "hold it" (it stays waiting) and "remind me later" act. The reminder is a local alert, set only when
+  tafs's alerts can show ("Alerts are off for tafs, so I can't remind you" otherwise), in an hour or 5 minutes before the
+  call lapses when that's sooner (none within 10 minutes of it), with the taf's name and no amount, opening Needs you; it's
+  taken away when its call leaves Needs you, and its words stay true if it has by then. These act, with "skip" and "stop"; "approve", "yes", "refuse" and the like, in each language the
   matcher has, get "Needs your phone" and do nothing (`VoiceWords`). Nothing is sent and no call is answered by voice.
 
 **Watching a run** (`Views/RunWatchView.swift`, `App/AppModel+RunWatch.swift`): behind `RunWatch.on`, **off in every

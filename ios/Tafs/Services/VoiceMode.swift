@@ -27,7 +27,7 @@ final class VoiceMode: NSObject, ObservableObject {
     private let send: (String) async -> VoiceTurn.Sent
     private let keepForCoach: (String) -> Void
     private let needsYou: () -> [VoiceTurn.Call]
-    private let remind: (VoiceTurn.Call) -> Void
+    private let remind: (VoiceTurn.Call) async -> VoiceTurn.Reminder
     private let voice = AVSpeechSynthesizer()
     private var queued = 0
     private var readingBack = false
@@ -40,7 +40,8 @@ final class VoiceMode: NSObject, ObservableObject {
     /// words only Coach can act on in Coach's box, unsent.
     init(tafName: String, language: Dictation.Language, engine: SpeechEngine = DeviceSpeech(voiceChat: true),
          send: @escaping (String) async -> VoiceTurn.Sent, keepForCoach: @escaping (String) -> Void,
-         needsYou: @escaping () -> [VoiceTurn.Call] = { [] }, remind: @escaping (VoiceTurn.Call) -> Void = { _ in }) {
+         needsYou: @escaping () -> [VoiceTurn.Call] = { [] },
+         remind: @escaping (VoiceTurn.Call) async -> VoiceTurn.Reminder = { _ in .notSet }) {
         self.turn = VoiceTurn(place: .phone, language: language.id)
         self.engine = engine
         self.language = language
@@ -105,7 +106,11 @@ final class VoiceMode: NSObject, ObservableObject {
             }
         case .keepForCoach(let words): keepForCoach(words)
         case .readNeedsYou: run(.needsYou(needsYou()))
-        case .remind(let call): remind(call)
+        case .remind(let call):
+            Task {
+                let how = await remind(call)
+                run(.reminded(how))
+            }
         }
     }
 
@@ -172,6 +177,8 @@ final class VoiceMode: NSObject, ObservableObject {
         case .call(let call): speak(Words.VoiceMode.call(taf: call.taf, asks: call.asks))
         case .leftWaiting: speak(Words.VoiceMode.leftWaiting)
         case .reminderSet: speak(Words.VoiceMode.reminderSet)
+        case .reminderBeforeLapse: speak(Words.VoiceMode.reminderBeforeLapse)
+        case .reminderOff: speak(Words.VoiceMode.reminderOff)
         case .thatsAll: speak(Words.VoiceMode.thatsAll)
         }
     }
@@ -206,17 +213,51 @@ final class VoiceMode: NSObject, ObservableObject {
         }
     }
 
-    /// "Remind me later" on a held call: a local alert in an hour, with the taf's name and no amount, which opens Needs
-    /// you. Nothing is sent and the call isn't answered.
-    static func remindLater(_ call: VoiceTurn.Call, after: TimeInterval = 3600) {
+    /// "Remind me later" on a held call: a local alert, only when tafs's alerts can show, in an hour or a few minutes before
+    /// the call lapses, whichever is first, with the taf's name and no amount, opening Needs you. Nothing is sent and the
+    /// call isn't answered. Its words stay true if the call has left Needs you by then; `dropReminders` also takes it away
+    /// when it does.
+    static func remindLater(_ call: VoiceTurn.Call, now: Date = Date()) async -> VoiceTurn.Reminder {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return .notSet }
+        let (after, how) = reminderDelay(lapses: call.lapses, now: now)
+        guard let after else { return .notSet }
         let content = UNMutableNotificationContent()
         content.title = call.taf
         content.body = Words.VoiceMode.reminder
         content.sound = .default
         content.userInfo = ["open": "needs-you"]
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: after, repeats: false)
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "voice-remind-" + call.id, content: content, trigger: trigger))
+        do {
+            try await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: reminderPrefix + call.id, content: content, trigger: trigger))
+        } catch {
+            return .notSet
+        }
+        return how
     }
+
+    /// When to remind: in an hour, or 5 minutes before the call lapses when that's sooner; none when it lapses within 10
+    /// minutes, too soon for a reminder to help.
+    nonisolated static func reminderDelay(lapses: Date, now: Date) -> (TimeInterval?, VoiceTurn.Reminder) {
+        let left = lapses.timeIntervalSince(now)
+        if left >= 3600 + 300 { return (3600, .inAnHour) }
+        if left >= 600 { return (left - 300, .beforeItLapses) }
+        return (nil, .notSet)
+    }
+
+    /// Takes away the reminders of calls no longer in Needs you (answered, refused or lapsed), so none arrives for a call
+    /// that's gone while the app has run since.
+    /// Nonisolated: the notification centre answers on its own thread, and a closure made on the main actor would stop the
+    /// app there (Swift 6).
+    nonisolated static func dropReminders(keeping held: Set<String>) {
+        let center = UNUserNotificationCenter.current()
+        center.getPendingNotificationRequests { requests in
+            let gone = requests.map(\.identifier).filter { $0.hasPrefix(reminderPrefix) && !held.contains(String($0.dropFirst(reminderPrefix.count))) }
+            if !gone.isEmpty { center.removePendingNotificationRequests(withIdentifiers: gone) }
+        }
+    }
+
+    nonisolated static let reminderPrefix = "voice-remind-"
 
     private static let readBackSound: SystemSoundID = 1113
     private static let tickSound: SystemSoundID = 1104

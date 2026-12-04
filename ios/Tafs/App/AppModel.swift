@@ -243,7 +243,10 @@ final class AppModel: ObservableObject {
     /// `cards_in_force`), by agent: the next Discard revokes them too, so it never fails the
     /// same way twice.
     private var discardCardsLeft: [String: [String]] = [:]
-    @Published private(set) var held: [HeldCall] = []
+    @Published private(set) var held: [HeldCall] = [] {
+        // Voice mode's reminders go with their calls: one that left Needs you reminds no one.
+        didSet { VoiceMode.dropReminders(keeping: Set(held.map(\.id.uuidString))) }
+    }
     @Published private(set) var record: [RecordEntry] = []
     @Published private(set) var refreshing = false
     /// The tafs tafs cloud runs for this account, by the KIFF agent they act as.

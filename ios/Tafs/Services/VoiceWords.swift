@@ -56,6 +56,9 @@ enum VoiceWords {
         return (coachOnly[code(language)] ?? coachOnly["en"]!).map(normalized).contains { said.contains($0) }
     }
 
+    /// Whether voice mode understands this language's command words: it's offered only where it does.
+    static func hears(_ language: String) -> Bool { phrases[code(language)] != nil }
+
     /// The languages the matcher has words for. Any other falls back to English.
     static var languages: [String] { Array(phrases.keys).sorted() }
 

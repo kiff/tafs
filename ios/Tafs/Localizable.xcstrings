@@ -744298,7 +744298,29 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A held call waits for you in Needs you."
+            "value": "You asked to be reminded of a held call. Open Needs you to see what's waiting."
+          }
+        }
+      }
+    },
+    "voice_mode.reminder_before_lapse": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I'll remind you before it lapses."
+          }
+        }
+      }
+    },
+    "voice_mode.reminder_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerts are off for tafs, so I can't remind you. Left waiting."
           }
         }
       }

@@ -3191,6 +3191,8 @@ object Words {
     val nothingWaits: String get() = Res.s(R.string.voice_mode_nothing_waits)
     fun readBack(taf: String, words: String): String = Res.s(R.string.voice_mode_read_back, taf, words)
     val reminder: String get() = Res.s(R.string.voice_mode_reminder)
+    val reminderBeforeLapse: String get() = Res.s(R.string.voice_mode_reminder_before_lapse)
+    val reminderOff: String get() = Res.s(R.string.voice_mode_reminder_off)
     val reminderSet: String get() = Res.s(R.string.voice_mode_reminder_set)
     val sendFailed: String get() = Res.s(R.string.voice_mode_send_failed)
     val speaking: String get() = Res.s(R.string.voice_mode_speaking)

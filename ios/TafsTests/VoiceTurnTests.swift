@@ -86,8 +86,22 @@ final class VoiceTurnTests: XCTestCase {
         XCTAssertEqual(t.handle(.callRead), [.openMic])
         XCTAssertEqual(t.handle(.heard("hold it")), [.closeMic, .say(.leftWaiting), .say(.call(ivo))])
         XCTAssertEqual(t.handle(.callRead), [.openMic])
-        XCTAssertEqual(t.handle(.heard("remind me later")), [.closeMic, .remind(ivo), .say(.reminderSet), .say(.thatsAll), .openMic])
+        XCTAssertEqual(t.handle(.heard("remind me later")), [.closeMic, .remind(ivo)])
+        XCTAssertEqual(t.handle(.reminded(.inAnHour)), [.say(.reminderSet), .say(.thatsAll), .openMic])
         XCTAssertEqual(t.state, .listening)
+    }
+
+    /// A reminder is promised only once it's set: with tafs's alerts off, voice says so and the call stays waiting.
+    func testAReminderThatCantShowIsNeverPromised() {
+        var t = started()
+        _ = t.handle(.heard("what needs me"))
+        _ = t.handle(.needsYou([rae, ivo]))
+        _ = t.handle(.callRead)
+        XCTAssertEqual(t.handle(.heard("remind me later")), [.closeMic, .remind(rae)])
+        XCTAssertEqual(t.handle(.reminded(.notSet)), [.say(.reminderOff), .say(.call(ivo))])
+        _ = t.handle(.callRead)
+        _ = t.handle(.heard("remind me later"))
+        XCTAssertEqual(t.handle(.reminded(.beforeItLapses)), [.say(.reminderBeforeLapse), .say(.thatsAll), .openMic])
     }
 
     /// A held call is never approved, refused or sent anything by voice: those words need the phone, and the same call
@@ -280,6 +294,23 @@ final class VoiceSentencesTests: XCTestCase {
 final class VoiceModeTests: XCTestCase {
     private func voice(_ engine: FakeSpeech) -> VoiceMode {
         VoiceMode(tafName: "Rae", language: .english, engine: engine, send: { _ in .sent }, keepForCoach: { _ in })
+    }
+
+    /// In an hour, or 5 minutes before the call lapses when that's sooner; none when it lapses within 10 minutes.
+    func testAReminderNeverOutlivesItsCall() {
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        XCTAssertEqual(VoiceMode.reminderDelay(lapses: now.addingTimeInterval(7200), now: now).0, 3600)
+        XCTAssertEqual(VoiceMode.reminderDelay(lapses: now.addingTimeInterval(7200), now: now).1, .inAnHour)
+        XCTAssertEqual(VoiceMode.reminderDelay(lapses: now.addingTimeInterval(1800), now: now).0, 1500)
+        XCTAssertEqual(VoiceMode.reminderDelay(lapses: now.addingTimeInterval(1800), now: now).1, .beforeItLapses)
+        XCTAssertNil(VoiceMode.reminderDelay(lapses: now.addingTimeInterval(300), now: now).0)
+        XCTAssertEqual(VoiceMode.reminderDelay(lapses: now.addingTimeInterval(300), now: now).1, .notSet)
+    }
+
+    /// Offered only where its command words are understood.
+    func testVoiceModeIsOfferedOnlyInLanguagesItHears() {
+        for language in ["en-US", "es-ES", "fr-FR", "de-DE", "pt-BR", "it-IT"] { XCTAssertTrue(VoiceWords.hears(language), language) }
+        for language in ["ja-JP", "ko-KR", "ar-SA", "pl-PL"] { XCTAssertFalse(VoiceWords.hears(language), language) }
     }
 
     func testRecognitionIsAlwaysOnTheDevice() {

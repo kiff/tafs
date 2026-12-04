@@ -2967,7 +2967,9 @@
     <string name="voice_mode_not_sent">Not sent.</string>
     <string name="voice_mode_nothing_waits">Nothing needs you.</string>
     <string name="voice_mode_read_back">Send to %1$s: %2$s?</string>
-    <string name="voice_mode_reminder">A held call waits for you in Needs you.</string>
+    <string name="voice_mode_reminder">You asked to be reminded of a held call. Open Needs you to see what\'s waiting.</string>
+    <string name="voice_mode_reminder_before_lapse">I\'ll remind you before it lapses.</string>
+    <string name="voice_mode_reminder_off">Alerts are off for tafs, so I can\'t remind you. Left waiting.</string>
     <string name="voice_mode_reminder_set">I\'ll remind you in an hour.</string>
     <string name="voice_mode_send_failed">Couldn\'t send. It\'s in the box.</string>
     <string name="voice_mode_speaking">Speaking</string>

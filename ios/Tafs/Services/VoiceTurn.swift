@@ -37,7 +37,13 @@ struct VoiceTurn {
         let id: String
         let taf: String
         let asks: String
+        /// When the hold lapses: a reminder is set no later than this.
+        var lapses: Date = .distantFuture
     }
+
+    /// How setting a reminder went: set for an hour, set for just before the call lapses, or not set (tafs's alerts are
+    /// off, or the call lapses too soon to remind).
+    enum Reminder: Equatable { case inAnHour, beforeItLapses, notSet }
 
     /// How a send ended: it went, it didn't, or tafs cloud refused spoken words that would answer a question gating an
     /// action (409 `needs_your_phone`), so nothing was sent.
@@ -64,6 +70,8 @@ struct VoiceTurn {
         case needsYou([Call])
         /// The call being read has been said: the mic opens for what to do with it, never while it's being read.
         case callRead
+        /// How the reminder asked for went.
+        case reminded(Reminder)
         /// The app went to the background; `carPlay` when a car is connected.
         case background(carPlay: Bool)
     }
@@ -89,6 +97,10 @@ struct VoiceTurn {
         case leftWaiting
         /// "I'll remind you in an hour."
         case reminderSet
+        /// "I'll remind you before it lapses."
+        case reminderBeforeLapse
+        /// "Alerts are off for tafs, so I can't remind you. Left waiting."
+        case reminderOff
         /// "That's all."
         case thatsAll
     }
@@ -205,13 +217,22 @@ struct VoiceTurn {
             return [.closeMic, .say(.callsWaiting(calls.count)), .say(.call(first))]
         case (.callRead, .readingCalls):
             return [.openMic]
+        case (.reminded(let how), .readingCalls(let calls, let index)):
+            // Said only once it's known: a reminder that can't show is never promised.
+            let line: Line
+            switch how {
+            case .inAnHour: line = .reminderSet
+            case .beforeItLapses: line = .reminderBeforeLapse
+            case .notSet: line = .reminderOff
+            }
+            return [.say(line)] + nextCall(calls, after: index)
 
         case (.heard(let words), .readingCalls(let calls, let index)):
             // On a held call, voice only leaves it waiting or sets a reminder. Approving or refusing it needs the phone.
             let call = calls[index]
             switch VoiceWords.command(words, in: .heldCall, language: language) {
             case .holdIt?: return [.closeMic, .say(.leftWaiting)] + nextCall(calls, after: index)
-            case .remindLater?: return [.closeMic, .remind(call), .say(.reminderSet)] + nextCall(calls, after: index)
+            case .remindLater?: return [.closeMic, .remind(call)]
             case .needsPhone?: return [.closeMic, .say(.needsPhone)]
             default:
                 switch VoiceWords.command(words, in: .speaking, language: language) {

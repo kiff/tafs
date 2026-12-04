@@ -5921,8 +5921,12 @@ enum Words {
         static var nothingWaits: String { Words.line("voice_mode.nothing_waits") }
         /// Send to {taf}: {words}?
         static func readBack(taf: String, words: String) -> String { Words.line("voice_mode.read_back", taf, words) }
-        /// A held call waits for you in Needs you.
+        /// You asked to be reminded of a held call. Open Needs you to see what's waiting.
         static var reminder: String { Words.line("voice_mode.reminder") }
+        /// I'll remind you before it lapses.
+        static var reminderBeforeLapse: String { Words.line("voice_mode.reminder_before_lapse") }
+        /// Alerts are off for tafs, so I can't remind you. Left waiting.
+        static var reminderOff: String { Words.line("voice_mode.reminder_off") }
         /// I'll remind you in an hour.
         static var reminderSet: String { Words.line("voice_mode.reminder_set") }
         /// Couldn't send. It's in the box.

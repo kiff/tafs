@@ -23,10 +23,11 @@ struct VoiceButton: View {
                 guard let model else { return [] }
                 return model.held.sorted { $0.expiresAt < $1.expiresAt }.map {
                     VoiceTurn.Call(id: $0.id.uuidString, taf: model.taf($0.tafID)?.name ?? Words.Chat.yourTaf,
-                                   asks: WatchRelay.withoutAmount($0.proposed.summary, amount: $0.proposed.amount))
+                                   asks: WatchRelay.withoutAmount($0.proposed.summary, amount: $0.proposed.amount),
+                                   lapses: $0.expiresAt)
                 }
             },
-            remind: { VoiceMode.remindLater($0) }))
+            remind: { await VoiceMode.remindLater($0) }))
     }
 
     var body: some View {
