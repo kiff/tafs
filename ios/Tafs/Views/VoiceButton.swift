@@ -47,7 +47,8 @@ struct VoiceButton: View {
     private var icon: some View {
         Image(systemName: off ? "headphones" : "headphones.circle.fill")
             .scaledFont(18, weight: .semibold)
-            .foregroundColor(off ? Theme.soft : Theme.brand)
+            // The brand is a gradient, not a colour: both sides as a shape style.
+            .foregroundStyle(off ? AnyShapeStyle(Theme.soft) : AnyShapeStyle(Theme.brand))
             .frame(width: 40, height: 40)
     }
 
