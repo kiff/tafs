@@ -192,7 +192,9 @@ a drive with `ended` is over.
 ## Coach never confirms
 
 While a drive is on and not paused, tafs cloud answers no card, by its button or its old form in a
-message: 409 `drive_on`. The person's own touch pauses the drive, and their answer then goes through.
+message: 409 `drive_on`. Nor does it pair a sender to a door, from a knock or directly, or start a taf's run
+from a knock (Do it): 409 `drive_on` too. Ignoring a knock does nothing, so it goes through. The person's own
+touch pauses the drive, and their answer then goes through.
 
 Enforced in the app, with no prompt:
 
@@ -206,7 +208,7 @@ Enforced in the app, with no prompt:
    - extra room;
    - buying a pack or a plan;
    - dismissing a card that signs;
-   - deleting the account, a group or a door, and unpairing someone from a door;
+   - deleting the account, a group or a door, pairing someone to a door (from a knock too) and unpairing them, and a knock's Do it;
    - signing out another device, adding a device (Add a device and its Yes), and removing someone from a group;
    - revoking a Card, forgetting a memory note, installing a version or going back to one;
    - setting a waiting Coach chat aside, one or all, in Needs you: on iPhone and iPad, Set aside, Set all aside and its ask's yes, and the row that carries the swipe and its accessibility action, though neither is registered; on Android, Set aside, its swipe, Set all aside and its ask's yes;
