@@ -86,7 +86,7 @@ import { tafPurpose } from "./taf-purpose.js";
 import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
-import { CARD_NEXT, ApprovalError, earlierConnectionAnswer, earlierConnectionOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
+import { CARD_NEXT, ApprovalError, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -4035,6 +4035,11 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   if (!waiting.length && !signIns.length && !noApp.length) return;
   const grants = await grantsForMarks(me, proof, deps);
   if (!grants) return;
+  // A Card's approval Coach showed with its draft alone, for a taf with an app: named its grant here, and then marked as
+  // any Card's approval is. The rest are a taf with no app's.
+  const named = await nameCardGrants(event, noApp, grants, deps);
+  waiting.push(...named);
+  noApp.splice(0, noApp.length, ...noApp.filter((c) => !named.includes(c)));
   // Each connected grant's note takes its words now (planque's, as the cards name the app), so a stale one heals.
   if (deps.coach) await refreshConnected(deps.coach, me.tenantID, grants.filter((g) => [...waiting, ...signIns].some((c) => (c.component as { grant: string }).grant === g.id)), deps.now?.() ?? new Date());
   await markNoApp(event, noApp, grants, deps);
@@ -4144,6 +4149,29 @@ async function markNoApp(event: HTTPEvent, cards: ThreadComponent[], grants: App
       : {};
     c.component = { ...card, ...words, signs: { card: signs, takes } } as ThreadComponent["component"];
   }
+}
+
+/**
+ * Approval cards that name a draft and no grant, but are for a taf with an app: the draft, as KIFF gives it to this person,
+ * holds a Card, and planque, read with this phone's proof, holds exactly one live grant for the draft's agent
+ * (cardGrantOf). Each gets that grant on its read, as if Coach had named it, and Approve holds the tap to the same naming
+ * (decideCoded). A card that already names a grant is never touched; with none or two live grants, or a draft that can't be
+ * read in time, nothing is named. Returns the cards named.
+ */
+async function nameCardGrants(event: HTTPEvent, cards: ThreadComponent[], grants: ApprovalGrant[], deps: Deps): Promise<ThreadComponent[]> {
+  const named: ThreadComponent[] = [];
+  for (const c of cards) {
+    const card = c.component as { grant?: unknown; draft: string };
+    if (card.grant) continue;
+    const info = await within(draftInfo(bearer(event), card.draft, deps.fetch, deps.kiffBase), SIGNS_READ_MS).catch(() => undefined);
+    if (!info || !Array.isArray(info.cards) || info.cards.length === 0) continue;
+    const grant = cardGrantOf(info.agent, grants);
+    if (!grant) continue;
+    c.component = { ...card, grant } as ThreadComponent["component"];
+    named.push(c);
+  }
+  if (named.length) console.log(JSON.stringify({ event: "card_grant_named", cards: named.length }));
+  return named;
 }
 
 /** A draft's label as a card shows it: one line, no control or direction character, at most 60 characters; "" for none. */
@@ -5385,8 +5413,8 @@ async function driving(me: KIFFIdentity, deps: Deps): Promise<boolean> {
  * app, no card is answered, by its button or its old form in a message, whatever the app marks. The person's touch pauses
  * the drive, and their answer then goes through; one that came before the pause landed is refused, and they tap again.
  */
-function answerIsYours(): HTTPError {
-  return new HTTPError(409, "a card is answered with your own tap, never while Coach drives the app: pause or stop the drive, then answer", { code: "drive_on" });
+function answerIsYours(what = "a card"): HTTPError {
+  return new HTTPError(409, `${what} is answered with your own tap, never while Coach drives the app: pause or stop the drive, then answer`, { code: "drive_on" });
 }
 
 /**
@@ -13985,7 +14013,12 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
     throw new HTTPError(404, "not found");
   }
   if (parts.length === 4 && method === "POST") return addDoor(ctx, owner, taf, body);
-  if (parts.length === 6 && method === "POST" && a === "knocks") return answerKnock(ctx, owner, taf, b ?? "", body);
+  if (parts.length === 6 && method === "POST" && a === "knocks") {
+    // Pairing a stranger, or starting the taf's run on their message, is the person's own tap, as a card's answer is
+    // (docs/drive.md, "Coach never confirms"): never while Coach drives the app. Ignoring one does nothing, so it stays.
+    if (body.action !== "ignore" && await driving(me, deps)) throw answerIsYours("a knock");
+    return answerKnock(ctx, owner, taf, b ?? "", body);
+  }
   // A held reply: sending it writes to someone outside, so it takes the phone's signature, as an approval does;
   // discarding it sends nothing.
   if (parts.length === 6 && method === "POST" && a === "replies") {
@@ -14004,7 +14037,11 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
     return setOpen(ctx, owner, taf, a, body.open);
   }
   if (parts.length === 5 && method === "DELETE" && a) return removeDoor(ctx, owner, taf, a);
-  if (parts.length === 6 && method === "POST" && a && b === "keys") return pair(ctx, owner, taf, a, body);
+  if (parts.length === 6 && method === "POST" && a && b === "keys") {
+    // Pairing a sender is the person's own tap, as pairing one from a knock is.
+    if (await driving(me, deps)) throw answerIsYours("a pairing");
+    return pair(ctx, owner, taf, a, body);
+  }
   if (parts.length === 7 && method === "DELETE" && a && b === "keys" && c) return unpair(ctx, owner, taf, a, decodeURIComponent(c));
   throw new HTTPError(404, "not found");
 }
