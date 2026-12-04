@@ -1678,8 +1678,10 @@ and what's left out; `Views/BrowserWaysViews.swift` the screens; `App/AppModel+B
 - Every list is read item by item: one item that doesn't read is left out, never the rest, and a way this app doesn't know
   is never guessed. A tafs cloud without these fields draws as before.
 
-**Watching a run** (`Views/RunWatchView.swift`, `App/AppModel+RunWatch.swift`): on a taf that uses the cloud browser, the
-connection on the taf's setup offers **Watch the run** to whoever manages the taf. It opens a view-only sheet with the
+**Watching a run** (`Views/RunWatchView.swift`, `App/AppModel+RunWatch.swift`): behind `RunWatch.on`, **off in every
+build** until the page masking is live for customers (hosted browser and the owner's Chrome), so 1.2 doesn't offer it.
+Once on, on a taf that uses the cloud browser, the connection on the taf's setup offers **Watch the run** to whoever
+manages the taf. It opens a view-only sheet with the
 covered picture of the page the run's latest step ended on, refreshed every 1.5 s while it's open, and the step's words.
 - **planque decides what's shown** (kiff/planque `internal/planque/watch.go`): only with the account's AI consent covering
   pictures, asked at every poll; only while a watch link is open; never a page that takes a payment; every password, card

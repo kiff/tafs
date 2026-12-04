@@ -1,0 +1,1 @@
+- **iPhone and iPad: Watch the run stays hidden for now.** A taf's setup no longer offers Watch the run: it's behind a switch (`RunWatch.on`), off in every build until the page masking it relies on is live in the hosted browser and the owner's Chrome (docs/ios-app.md › Watching a run).
