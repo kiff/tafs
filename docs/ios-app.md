@@ -1678,6 +1678,21 @@ and what's left out; `Views/BrowserWaysViews.swift` the screens; `App/AppModel+B
 - Every list is read item by item: one item that doesn't read is left out, never the rest, and a way this app doesn't know
   is never guessed. A tafs cloud without these fields draws as before.
 
+**Watching a run** (`Views/RunWatchView.swift`, `App/AppModel+RunWatch.swift`): on a taf that uses the cloud browser, the
+connection on the taf's setup offers **Watch the run** to whoever manages the taf. It opens a view-only sheet with the
+covered picture of the page the run's latest step ended on, refreshed every 1.5 s while it's open, and the step's words.
+- **planque decides what's shown** (kiff/planque `internal/planque/watch.go`): only with the account's AI consent covering
+  pictures, asked at every poll; only while a watch link is open; never a page that takes a payment; every password, card
+  and code field and every other site's frame covered by the worker; nothing kept, the worker holds the latest picture in
+  memory for the call. It's off unless planque runs with `PLANQUE_WATCH=on`.
+- **The link:** `POST …/grants/{id}/watch`, signed with this phone's key, answers a one-time link good for 15 minutes; asking
+  again ends the one before. Only planque's own `/browser/watch/{token}` is read.
+- **The poll:** `GET {link}/frame` is a JPEG of at most 300 KB with the step in `Watch-Step`, or `{held}` (with why:
+  a payment page, no consent for pictures, the worker's reason), `{idle}` or `{ended}`; three failed polls in a row say so,
+  with Try again. Any other answer is never shown (`RunWatchTests`).
+- **Android follows** (the same screen from `watch_run.*`, whose words every language already has), after the store
+  images. The desktop ports haven't started ([parity.md](parity.md)).
+
 ## The app map's walk
 
 `RouteWalkUITests` opens every route of the app map (`app/routes.json`) in the sample on an
