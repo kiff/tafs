@@ -1,0 +1,270 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSMicrophoneUsageDescription": {
+      "comment": "Asked before the watch first records what you say to Coach.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs records what you say to Coach and sends it to your iPhone, which turns it into text on the phone itself and then deletes it."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يسجّل tafs ما تقوله لـ Coach ويرسله إلى iPhone، الذي يحوّله إلى نص على الهاتف نفسه ثم يحذفه."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs Coach-a dediklərinizi yazır və iPhone-unuza göndərir; iPhone onu telefonun özündə mətnə çevirir və sonra silir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs записва това, което казвате на Coach, и го изпраща на вашия iPhone, който го превръща в текст на самия телефон и после го изтрива."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি Coach-কে যা বলেন tafs তা রেকর্ড করে আপনার iPhone-এ পাঠায়, যা ফোনেই সেটিকে লেখায় রূপান্তর করে এবং তারপর মুছে ফেলে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs enregistra el que dius a Coach i ho envia al teu iPhone, que ho converteix en text al propi telèfon i després ho esborra."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs nahraje, co říkáte Coachovi, a pošle to do vašeho iPhonu, který to přímo v telefonu převede na text a pak nahrávku smaže."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs nimmt auf, was du Coach sagst, und sendet es an dein iPhone, das es direkt auf dem Telefon in Text umwandelt und dann löscht."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs graba lo que le dices a Coach y lo envía a tu iPhone, que lo convierte en texto en el propio teléfono y después lo borra."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs salvestab, mida sa Coachile ütled, ja saadab selle sinu iPhone'i, mis teeb sellest telefonis endas teksti ja kustutab siis salvestuse."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs enregistre ce que vous dites à Coach et l'envoie à votre iPhone, qui le transforme en texte sur le téléphone même, puis l'efface."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs מקליט את מה שנאמר ל-Coach ושולח את זה ל-iPhone שלך, שהופך את זה לטקסט בטלפון עצמו ואז מוחק את ההקלטה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप Coach से जो कहते हैं, tafs उसे रिकॉर्ड करके आपके iPhone पर भेजता है, जो उसे फ़ोन पर ही टेक्स्ट में बदलता है और फिर मिटा देता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs snima ono što kažete Coachu i šalje to na vaš iPhone, koji to pretvara u tekst na samom telefonu i zatim briše."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tafs felveszi, amit Coachnak mondasz, és elküldi az iPhone-odra, amely magán a telefonon szöveggé alakítja, majd törli."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs-ը ձայնագրում է այն, ինչ ասում եք Coach-ին, և ուղարկում ձեր iPhone-ին, որը հենց հեռախոսում այն վերածում է տեքստի, ապա ջնջում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs merekam apa yang Anda katakan kepada Coach dan mengirimkannya ke iPhone Anda, yang mengubahnya menjadi teks di ponsel itu sendiri lalu menghapusnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs registra ciò che dici a Coach e lo invia al tuo iPhone, che lo trasforma in testo sul telefono stesso e poi lo cancella."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafsはあなたがCoachに話した内容を録音してiPhoneに送ります。iPhoneはそれを本体上でテキストに変換し、その後削除します。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs იწერს იმას, რასაც Coach-ს ეუბნებით, და აგზავნის თქვენს iPhone-ზე, რომელიც მას თავად ტელეფონზე ტექსტად აქცევს და შემდეგ შლის."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ថតអ្វីដែលអ្នកនិយាយទៅ Coach ហើយផ្ញើវាទៅ iPhone របស់អ្នក ដែលបំប្លែងវាទៅជាអត្ថបទនៅលើទូរសព្ទផ្ទាល់ រួចលុបវាចោល។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs는 Coach에게 하는 말을 녹음해 iPhone으로 보내고, iPhone은 이를 기기 안에서 텍스트로 바꾼 뒤 삭제합니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ບັນທຶກສິ່ງທີ່ທ່ານເວົ້າກັບ Coach ແລະ ສົ່ງໄປຫາ iPhone ຂອງທ່ານ, ເຊິ່ງປ່ຽນມັນເປັນຂໍ້ຄວາມຢູ່ໃນໂທລະສັບເອງ ແລ້ວລຶບມັນຖິ້ມ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs įrašo, ką sakote Coach, ir siunčia į jūsų iPhone, kuris pačiame telefone paverčia tai tekstu ir tada ištrina."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ieraksta, ko tu saki Coach, un nosūta to uz tavu iPhone, kas pašā tālrunī to pārvērš tekstā un pēc tam izdzēš."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs го снима она што му го кажувате на Coach и го испраќа на вашиот iPhone, кој го претвора во текст на самиот телефон и потоа го брише."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs таны Coach-д хэлсэн зүйлийг бичиж аваад iPhone руу тань илгээнэ. iPhone үүнийг утсан дээрээ текст болгоод дараа нь устгана."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंले Coach लाई भनेको कुरा tafs ले रेकर्ड गरेर तपाईंको iPhone मा पठाउँछ, जसले त्यसलाई फोनमै पाठमा बदल्छ र त्यसपछि मेटाउँछ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs neemt op wat je tegen Coach zegt en stuurt het naar je iPhone, die het op de telefoon zelf omzet in tekst en het daarna verwijdert."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs nagrywa to, co mówisz do Coacha, i wysyła to do Twojego iPhone'a, który zamienia to na tekst na samym telefonie, a potem usuwa."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tafs grava o que diz ao Coach e envia-o para o seu iPhone, que o converte em texto no próprio telefone e depois o apaga."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tafs grava o que você diz ao Coach e envia para o seu iPhone, que transforma isso em texto no próprio celular e depois apaga."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs înregistrează ce îi spuneți lui Coach și trimite pe iPhone-ul dvs., care transformă înregistrarea în text chiar pe telefon și apoi o șterge."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs nahrá, čo hovoríte Coachovi, a pošle to do vášho iPhonu, ktorý to priamo v telefóne prevedie na text a potom nahrávku vymaže."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs posname, kar rečete Coachu, in to pošlje na vaš iPhone, ki to na samem telefonu pretvori v besedilo in nato izbriše."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs regjistron atë që i thoni Coach dhe ia dërgon iPhone-it tuaj, i cili e kthen në tekst në vetë telefonin dhe më pas e fshin."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs snima ono što kažete Coachu i šalje to na vaš iPhone, koji to pretvara u tekst na samom telefonu i zatim briše."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs บันทึกสิ่งที่คุณพูดกับ Coach แล้วส่งไปยัง iPhone ของคุณ ซึ่งแปลงเป็นข้อความบนโทรศัพท์เครื่องนั้นเอง แล้วลบทิ้ง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs Coach-a aýdýanlaryňyzy ýazga alýar we iPhone-yňyza iberýär, ol muny telefonyň özünde tekste öwürýär we soňra pozýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs, Coach'a söylediklerinizi kaydeder ve iPhone'unuza gönderir; iPhone bunu telefonun kendisinde metne dönüştürür ve ardından siler."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ Coach سے جو کہتے ہیں tafs اسے ریکارڈ کر کے آپ کے iPhone پر بھیجتا ہے، جو اسے فون پر ہی متن میں بدلتا ہے اور پھر مٹا دیتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ghi âm những gì bạn nói với Coach và gửi đến iPhone của bạn, iPhone chuyển nó thành văn bản ngay trên điện thoại rồi xóa đi."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs 會錄下您對 Coach 說的話並傳到您的 iPhone，由 iPhone 在手機本身轉成文字，然後刪除錄音。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

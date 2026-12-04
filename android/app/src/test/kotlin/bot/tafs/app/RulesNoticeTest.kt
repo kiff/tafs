@@ -1,5 +1,6 @@
 package bot.tafs.app
 
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -73,6 +74,17 @@ class RulesNoticeTest {
     compose.onNodeWithText(rulesText).assertIsDisplayed()
     // Its lines are data, never drawn on their own (they lack the endings the text carries).
     assertEquals(0, compose.onAllNodesWithText("At most 3 purchases a day").fetchSemanticsNodes().size)
+  }
+
+  /**
+   * Agree is the person's own (docs/drive.md, "Coach never confirms"): every answer on the card carries the confirm mark, so a
+   * driven touch on it is refused before it's dispatched, and Coach never agrees to its own rules.
+   */
+  @Test fun everyAnswerOnTheRulesCardIsThePersonsOwn() {
+    val cards = listOf(shown(notice), shown(confirm, at = "03:25"))
+    compose.setContent { TafsTheme { CoachCard(cards[1], AppState(coachComponents = cards), actions) } }
+    val confirms = androidx.compose.ui.test.SemanticsMatcher.expectValue(bot.tafs.app.drive.DriveConfirms, true)
+    for (value in listOf("agree", "change")) compose.onNodeWithTag(bot.tafs.app.views.confirmOptionTag(value)).assert(confirms)
   }
 
   @Test fun theConfirmOffersAgreeOnlyOnceItsNoticeShowsTheRules() {

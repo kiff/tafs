@@ -643,14 +643,14 @@ fun KnockCard(knock: Knock, tafName: String?, busy: Boolean, compact: Boolean = 
           Text(
             Words.Door.doItButton,
             style = scaled(14, FontWeight.SemiBold, Theme.panel),
-            modifier = Modifier.heightIn(min = 44.dp).clip(CircleShape).background(Theme.amberText).tapping(enabled = !busy) { asking = true }.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.heightIn(min = 44.dp).clip(CircleShape).background(Theme.amberText).confirms().tapping(enabled = !busy) { asking = true }.padding(horizontal = 12.dp, vertical = 8.dp),
           )
         }
         DoorWords.pairLabel(knock)?.let { label ->
           Text(
             label,
             style = scaled(14, FontWeight.Medium, Theme.ink),
-            modifier = Modifier.heightIn(min = 44.dp).clip(CircleShape).border(BorderStroke(1.dp, Theme.ink.copy(alpha = 0.2f)), CircleShape).tapping(enabled = !busy) { onAnswer("pair", null) }.padding(horizontal = 10.dp, vertical = 8.dp),
+            modifier = Modifier.heightIn(min = 44.dp).clip(CircleShape).border(BorderStroke(1.dp, Theme.ink.copy(alpha = 0.2f)), CircleShape).confirms().tapping(enabled = !busy) { onAnswer("pair", null) }.padding(horizontal = 10.dp, vertical = 8.dp),
           )
         }
         Text(
@@ -678,7 +678,7 @@ private fun DoItDialog(knock: Knock, tafName: String?, busy: Boolean, onClose: (
       }
     },
     confirmButton = {
-      TextButton({ onSend(say.trim()) }, enabled = say.isNotBlank() && !busy) { Text(if (busy) Words.Common.sending else tafName?.let { Words.Door.sendTo(it) } ?: Words.Door.sendToYourTaf, color = Theme.amber) }
+      TextButton({ onSend(say.trim()) }, modifier = Modifier.confirms(), enabled = say.isNotBlank() && !busy) { Text(if (busy) Words.Common.sending else tafName?.let { Words.Door.sendTo(it) } ?: Words.Door.sendToYourTaf, color = Theme.amber) }
     },
     dismissButton = { TextButton(onClose) { Text(Words.Common.cancel, color = Theme.soft) } },
     containerColor = Theme.panel,
