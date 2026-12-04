@@ -1,0 +1,923 @@
+{
+  "about": "What a watch may keep (docs/watch-app.md, docs/watch-wear.md): any figure with a currency beside it is taken out, a figure with no currency never is. Both watches build their pattern from these lists, and both run every case.",
+  "rules": {
+    "signs": "every character of Unicode's Sc category (€ $ £ ¥ ₹ ₩ ₺ ₽ ₪ ₫ ₼ ₱ ₦ ₴ ₸ ₾ ֏ ৳ ₮ ₭ ៛ ฿ …), before or after its figure, apart or against it",
+    "codes": "ISO 4217's current codes in any case (an amount beside \"usd\" is still an amount), not inside a longer word, before or after; codes_left_out never, codes_capitals_only only in capitals",
+    "marks": "a currency as written with letters or points, case as written, not inside a longer word; before or after",
+    "words": "a currency's name in the apps' languages, any case (Unicode), not inside a longer word; before or after",
+    "words_after": "a currency's name that is also an everyday word: money only right after its figure",
+    "joined_after": "a currency written against its figure in scripts without spaces: right after its figure, with no word boundary",
+    "figure": "decimal digits of any script (Unicode's Nd); grouped by threes with a comma, point, apostrophe or Arabic separator (٬), by threes with a space (plain, no-break or narrow) only after 1 to 3 digits, or in lakhs (1,00,000); a fraction after a point, comma or ٫; never starting inside a longer number",
+    "multipliers": "a multiplier (any case, not followed by a letter) right after the figure or after spaces, before a currency after it; after a figure that has its currency before it, it goes too",
+    "between": "any run of spaces, ZWJ or ZWNJ between a currency and its figure; a sign (- − +) before the figure, or before a currency that's before it; the whole-amount form ,- or .- (or – ) right after the figure",
+    "format": "format characters (Unicode's Cf) other than ZWJ and ZWNJ, which scripts and emoji need, are dropped before anything is matched, and from what's kept",
+    "order": "a currency before its figure is taken out first, then after it, so in \"order 1042 EUR 150.00\" the order's number stays",
+    "tidy": "format characters dropped as above, spaces folded to one, none before , . ; :, and spaces, commas, semicolons, colons, dashes and · trimmed off the ends"
+  },
+  "codes": [
+    "AED",
+    "AFN",
+    "AMD",
+    "ANG",
+    "AOA",
+    "ARS",
+    "AUD",
+    "AWG",
+    "AZN",
+    "BAM",
+    "BBD",
+    "BDT",
+    "BGN",
+    "BHD",
+    "BIF",
+    "BMD",
+    "BND",
+    "BRL",
+    "BSD",
+    "BTN",
+    "BWP",
+    "BYN",
+    "BZD",
+    "CAD",
+    "CDF",
+    "CHF",
+    "CLP",
+    "CNY",
+    "COP",
+    "CRC",
+    "CVE",
+    "CZK",
+    "DJF",
+    "DKK",
+    "DOP",
+    "DZD",
+    "EGP",
+    "ERN",
+    "ETB",
+    "EUR",
+    "FJD",
+    "FKP",
+    "GBP",
+    "GEL",
+    "GHS",
+    "GIP",
+    "GMD",
+    "GNF",
+    "GTQ",
+    "GYD",
+    "HKD",
+    "HNL",
+    "HRK",
+    "HTG",
+    "HUF",
+    "IDR",
+    "ILS",
+    "INR",
+    "IQD",
+    "IRR",
+    "ISK",
+    "JMD",
+    "JOD",
+    "JPY",
+    "KES",
+    "KGS",
+    "KHR",
+    "KMF",
+    "KPW",
+    "KRW",
+    "KWD",
+    "KYD",
+    "KZT",
+    "LAK",
+    "LBP",
+    "LKR",
+    "LRD",
+    "LSL",
+    "LYD",
+    "MDL",
+    "MGA",
+    "MKD",
+    "MMK",
+    "MNT",
+    "MRU",
+    "MUR",
+    "MVR",
+    "MWK",
+    "MXN",
+    "MYR",
+    "MZN",
+    "NAD",
+    "NGN",
+    "NIO",
+    "NOK",
+    "NPR",
+    "NZD",
+    "OMR",
+    "PAB",
+    "PGK",
+    "PHP",
+    "PKR",
+    "PLN",
+    "PYG",
+    "QAR",
+    "RON",
+    "RSD",
+    "RUB",
+    "RWF",
+    "SAR",
+    "SBD",
+    "SCR",
+    "SDG",
+    "SEK",
+    "SGD",
+    "SHP",
+    "SLE",
+    "SRD",
+    "SSP",
+    "STN",
+    "SVC",
+    "SYP",
+    "SZL",
+    "THB",
+    "TJS",
+    "TMT",
+    "TND",
+    "TRY",
+    "TTD",
+    "TWD",
+    "TZS",
+    "UAH",
+    "UGX",
+    "USD",
+    "UYU",
+    "UZS",
+    "VED",
+    "VES",
+    "VND",
+    "VUV",
+    "WST",
+    "XAF",
+    "XCD",
+    "XCG",
+    "XOF",
+    "XPF",
+    "YER",
+    "ZAR",
+    "ZMW",
+    "ZWG"
+  ],
+  "codes_left_out": {
+    "ALL": "English \"all\" in a title written in capitals (\"SEND ALL 3\")",
+    "BOB": "a name",
+    "CUP": "English \"cup\"",
+    "MAD": "English \"mad\"",
+    "MOP": "English \"mop\"",
+    "PEN": "English \"pen\"",
+    "SOS": "\"SOS\"",
+    "TOP": "\"TOP 5\""
+  },
+  "codes_capitals_only": {
+    "TRY": "English \"try\" (\"Try 3 times\")"
+  },
+  "marks": [
+    "R$",
+    "US$",
+    "C$",
+    "CA$",
+    "A$",
+    "AU$",
+    "NZ$",
+    "HK$",
+    "NT$",
+    "S$",
+    "MX$",
+    "RD$",
+    "S/",
+    "Rp",
+    "RM",
+    "Rs",
+    "Rs.",
+    "Kč",
+    "Ft",
+    "TL",
+    "VNĐ",
+    "đ",
+    "лв",
+    "лв.",
+    "ден",
+    "дин.",
+    "din.",
+    "रु",
+    "रु.",
+    "د.إ",
+    "ر.س",
+    "ر.ق",
+    "د.ك",
+    "ج.م",
+    "د.ب",
+    "ر.ع",
+    "ש\"ח",
+    "ש״ח"
+  ],
+  "words": [
+    "euro",
+    "euros",
+    "eur",
+    "dollar",
+    "dollars",
+    "pound",
+    "pounds",
+    "franc",
+    "francs",
+    "franken",
+    "yen",
+    "yuan",
+    "rupee",
+    "rupees",
+    "peso",
+    "pesos",
+    "zloty",
+    "zlotys",
+    "zł",
+    "złoty",
+    "złote",
+    "złotych",
+    "kr",
+    "kr.",
+    "Fr.",
+    "krona",
+    "kronor",
+    "krone",
+    "kroner",
+    "forint",
+    "forints",
+    "koruna",
+    "koruny",
+    "korun",
+    "ruble",
+    "rubles",
+    "rouble",
+    "roubles",
+    "shekel",
+    "shekels",
+    "dirham",
+    "dirhams",
+    "riyal",
+    "riyals",
+    "dinar",
+    "dinars",
+    "baht",
+    "rupiah",
+    "ringgit",
+    "lira",
+    "liras",
+    "lire",
+    "hryvnia",
+    "tenge",
+    "manat",
+    "manats",
+    "lari",
+    "taka",
+    "dólar",
+    "dólares",
+    "dòlar",
+    "dòlars",
+    "dollari",
+    "dollaro",
+    "dolar",
+    "dolary",
+    "dolarów",
+    "dolarů",
+    "dolár",
+    "dolárov",
+    "evro",
+    "evra",
+    "evrov",
+    "evri",
+    "dolarjev",
+    "eura",
+    "kuna",
+    "kune",
+    "dinara",
+    "dinari",
+    "lekë",
+    "dollarë",
+    "dolari",
+    "евро",
+    "лева",
+    "долар",
+    "долара",
+    "долари",
+    "денар",
+    "денари",
+    "евра",
+    "eurot",
+    "dollarit",
+    "eurų",
+    "eurai",
+    "dolerių",
+    "doleriai",
+    "eiro",
+    "dolāri",
+    "euró",
+    "dollár",
+    "avro",
+    "đồng",
+    "դրամ",
+    "եվրո",
+    "դոլար",
+    "ლარი",
+    "ევრო",
+    "დოლარი",
+    "төгрөг",
+    "دولار",
+    "دولارات",
+    "يورو",
+    "ريال",
+    "ريالات",
+    "درهم",
+    "دراهم",
+    "دينار",
+    "دنانير",
+    "جنيه",
+    "جنيهات",
+    "ليرة",
+    "ليرات",
+    "שקל",
+    "שקלים",
+    "דולר",
+    "דולרים",
+    "יורו",
+    "روپے",
+    "روپیہ",
+    "ڈالر",
+    "یورو",
+    "रुपये",
+    "रुपया",
+    "रुपए",
+    "डॉलर",
+    "यूरो",
+    "रुपैयाँ",
+    "डलर",
+    "টাকা",
+    "ডলার",
+    "ইউরো",
+    "রুপি"
+  ],
+  "words_after": [
+    "real",
+    "reais",
+    "lei",
+    "leu",
+    "lek",
+    "lev",
+    "won",
+    "rand",
+    "dram"
+  ],
+  "joined_after": [
+    "円",
+    "万円",
+    "ドル",
+    "ユーロ",
+    "元",
+    "圓",
+    "萬元",
+    "美元",
+    "歐元",
+    "港元",
+    "日圓",
+    "人民幣",
+    "新台幣",
+    "원",
+    "만원",
+    "달러",
+    "유로",
+    "บาท",
+    "ดอลลาร์",
+    "ยูโร",
+    "ກີບ",
+    "ໂດລາ",
+    "រៀល",
+    "ដុល្លារ"
+  ],
+  "multipliers": [
+    "k",
+    "m",
+    "mn",
+    "bn",
+    "mil",
+    "mio",
+    "mio.",
+    "mrd",
+    "mrd.",
+    "md",
+    "mds",
+    "mln",
+    "mln.",
+    "mld",
+    "mld.",
+    "tys.",
+    "thousand",
+    "million",
+    "millions",
+    "billion",
+    "billions",
+    "mille",
+    "milliard",
+    "milliards",
+    "millón",
+    "millones",
+    "milhão",
+    "milhões",
+    "milione",
+    "milioni",
+    "miliardo",
+    "miliardi",
+    "millionen",
+    "milliarde",
+    "milliarden",
+    "milion",
+    "miliony",
+    "milionów",
+    "miliard",
+    "miliardy",
+    "miljoen",
+    "miljard",
+    "miljon",
+    "miljoner",
+    "milyon",
+    "milyar",
+    "juta",
+    "miliar",
+    "ribu",
+    "lakh",
+    "lakhs",
+    "crore",
+    "crores",
+    "тыс.",
+    "млн",
+    "млн.",
+    "млрд",
+    "млрд.",
+    "лакх",
+    "लाख",
+    "करोड़"
+  ],
+  "cases": [
+    {
+      "in": "Deal worth 1.2 million euros",
+      "out": "Deal worth"
+    },
+    {
+      "in": "Invoice 10k€ due",
+      "out": "Invoice due"
+    },
+    {
+      "in": "Budget 5K USD",
+      "out": "Budget"
+    },
+    {
+      "in": "Raised 1,5 Mio. €",
+      "out": "Raised"
+    },
+    {
+      "in": "1.2M$",
+      "out": ""
+    },
+    {
+      "in": "Raised EUR 1.5bn",
+      "out": "Raised"
+    },
+    {
+      "in": "A $1.2M deal",
+      "out": "A deal"
+    },
+    {
+      "in": "Zbiórka 2 mln zł",
+      "out": "Zbiórka"
+    },
+    {
+      "in": "रिफंड 5 लाख रुपये",
+      "out": "रिफंड"
+    },
+    {
+      "in": "paid 150  EUR",
+      "out": "paid"
+    },
+    {
+      "in": "Refund €-84 now",
+      "out": "Refund now"
+    },
+    {
+      "in": "Refund -84 € now",
+      "out": "Refund now"
+    },
+    {
+      "in": "Refund −€84 now",
+      "out": "Refund now"
+    },
+    {
+      "in": "Rechnung 84,- € offen",
+      "out": "Rechnung offen"
+    },
+    {
+      "in": "Rechnung 84.– CHF offen",
+      "out": "Rechnung offen"
+    },
+    {
+      "in": "Refund €\u200b84",
+      "out": "Refund"
+    },
+    {
+      "in": "Refund 84\u2060€",
+      "out": "Refund"
+    },
+    {
+      "in": "Refund \u200e€84\u200f to Ana",
+      "out": "Refund to Ana"
+    },
+    {
+      "in": "usd 150 owed",
+      "out": "owed"
+    },
+    {
+      "in": "Pay 99 usd – invoice 7781",
+      "out": "Pay – invoice 7781"
+    },
+    {
+      "in": "Refund 150 gbp",
+      "out": "Refund"
+    },
+    {
+      "in": "Refund 150 Usd",
+      "out": "Refund"
+    },
+    {
+      "in": "Refund 150 chf",
+      "out": "Refund"
+    },
+    {
+      "in": "Refund 300 ron",
+      "out": "Refund"
+    },
+    {
+      "in": "Try 3 times",
+      "out": "Try 3 times"
+    },
+    {
+      "in": "Refund 500 TRY",
+      "out": "Refund"
+    },
+    {
+      "in": "costs 150 (EUR)",
+      "out": "costs 150 (EUR)"
+    },
+    {
+      "in": "Walk 5 km to the shop",
+      "out": "Walk 5 km to the shop"
+    },
+    {
+      "in": "For 👩\u200d👧 order 1042",
+      "out": "For 👩\u200d👧 order 1042"
+    },
+    {
+      "in": "Refunded €84 for order A-1039",
+      "out": "Refunded for order A-1039"
+    },
+    {
+      "in": "Two calls wait: a refund of €84 for order A-1039",
+      "out": "Two calls wait: a refund of for order A-1039"
+    },
+    {
+      "in": "Refund order 1042 EUR 150.00",
+      "out": "Refund order 1042"
+    },
+    {
+      "in": "Refund order 4502 150 €",
+      "out": "Refund order 4502"
+    },
+    {
+      "in": "Zwrot 150zł",
+      "out": "Zwrot"
+    },
+    {
+      "in": "Zwrot zamówienia 1042, 150 zł",
+      "out": "Zwrot zamówienia 1042"
+    },
+    {
+      "in": "Zwrot 150 PLN",
+      "out": "Zwrot"
+    },
+    {
+      "in": "Zwrot 50 dolarów",
+      "out": "Zwrot"
+    },
+    {
+      "in": "Zwrot 150 złotych",
+      "out": "Zwrot"
+    },
+    {
+      "in": "Rückerstattung CHF 1'234.50 an Ana",
+      "out": "Rückerstattung an Ana"
+    },
+    {
+      "in": "Rückerstattung 80 Franken",
+      "out": "Rückerstattung"
+    },
+    {
+      "in": "Remboursement de 1 250,50 € à Ana",
+      "out": "Remboursement de à Ana"
+    },
+    {
+      "in": "Rembourser 150 euros",
+      "out": "Rembourser"
+    },
+    {
+      "in": "Refund 50 euros to Ana",
+      "out": "Refund to Ana"
+    },
+    {
+      "in": "Refund 20 dollars",
+      "out": "Refund"
+    },
+    {
+      "in": "Refund 150EUR",
+      "out": "Refund"
+    },
+    {
+      "in": "Återbetala 200 kr",
+      "out": "Återbetala"
+    },
+    {
+      "in": "Ship 3 crates to EUROPE",
+      "out": "Ship 3 crates to EUROPE"
+    },
+    {
+      "in": "Ship 3 items to Lyon",
+      "out": "Ship 3 items to Lyon"
+    },
+    {
+      "in": "Zamów 4 krzesła",
+      "out": "Zamów 4 krzesła"
+    },
+    {
+      "in": "Krakow order 77",
+      "out": "Krakow order 77"
+    },
+    {
+      "in": "Paused until Monday 08:00",
+      "out": "Paused until Monday 08:00"
+    },
+    {
+      "in": "Refund ₩1,200 to Ana",
+      "out": "Refund to Ana"
+    },
+    {
+      "in": "İade ₺500",
+      "out": "İade"
+    },
+    {
+      "in": "Возврат 1 500 ₽",
+      "out": "Возврат"
+    },
+    {
+      "in": "Hoàn tiền 50.000 ₫",
+      "out": "Hoàn tiền"
+    },
+    {
+      "in": "החזר 150 ₪",
+      "out": "החזר"
+    },
+    {
+      "in": "Iade 1.250,00 ₼",
+      "out": "Iade"
+    },
+    {
+      "in": "Refund ₱500 and ₦2,000",
+      "out": "Refund and"
+    },
+    {
+      "in": "Refund 1200 KRW",
+      "out": "Refund"
+    },
+    {
+      "in": "Refund BRL 90.00",
+      "out": "Refund"
+    },
+    {
+      "in": "Refund 75 SAR to Ana",
+      "out": "Refund to Ana"
+    },
+    {
+      "in": "Refund 1,500 INR",
+      "out": "Refund"
+    },
+    {
+      "in": "Refund 300 RON",
+      "out": "Refund"
+    },
+    {
+      "in": "SEND ALL 3 ORDERS",
+      "out": "SEND ALL 3 ORDERS"
+    },
+    {
+      "in": "TOP 5 customers",
+      "out": "TOP 5 customers"
+    },
+    {
+      "in": "usd 5 is how the API names it",
+      "out": "is how the API names it"
+    },
+    {
+      "in": "Reembolso R$ 90",
+      "out": "Reembolso"
+    },
+    {
+      "in": "Refund US$ 50",
+      "out": "Refund"
+    },
+    {
+      "in": "Pengembalian Rp 50.000",
+      "out": "Pengembalian"
+    },
+    {
+      "in": "Refund Rs. 500",
+      "out": "Refund"
+    },
+    {
+      "in": "Vrátit 150 Kč",
+      "out": "Vrátit"
+    },
+    {
+      "in": "Visszatérítés 5 000 Ft",
+      "out": "Visszatérítés"
+    },
+    {
+      "in": "Walk 5 ft to the door",
+      "out": "Walk 5 ft to the door"
+    },
+    {
+      "in": "İade 500 TL",
+      "out": "İade"
+    },
+    {
+      "in": "Hoàn tiền 50.000 đ",
+      "out": "Hoàn tiền"
+    },
+    {
+      "in": "Hoàn tiền 50.000 VNĐ",
+      "out": "Hoàn tiền"
+    },
+    {
+      "in": "Връщане 150 лв.",
+      "out": "Връщане"
+    },
+    {
+      "in": "Povraćaj 1.500 din.",
+      "out": "Povraćaj"
+    },
+    {
+      "in": "החזר 150 ש״ח",
+      "out": "החזר"
+    },
+    {
+      "in": "استرداد 150 ر.س",
+      "out": "استرداد"
+    },
+    {
+      "in": "Reembolso de 90 reais",
+      "out": "Reembolso de"
+    },
+    {
+      "in": "Rambursare 150 lei",
+      "out": "Rambursare"
+    },
+    {
+      "in": "Vrácení 150 korun",
+      "out": "Vrácení"
+    },
+    {
+      "in": "Visszatérítés 5000 forint",
+      "out": "Visszatérítés"
+    },
+    {
+      "in": "Kthim 1.500 lekë",
+      "out": "Kthim"
+    },
+    {
+      "in": "Hoàn tiền 50.000 đồng",
+      "out": "Hoàn tiền"
+    },
+    {
+      "in": "Iade 500 lira",
+      "out": "Iade"
+    },
+    {
+      "in": "استرداد 150 ريال",
+      "out": "استرداد"
+    },
+    {
+      "in": "استرداد ٥٠٠ درهم",
+      "out": "استرداد"
+    },
+    {
+      "in": "החזר 150 שקל",
+      "out": "החזר"
+    },
+    {
+      "in": "रिफंड 500 रुपये",
+      "out": "रिफंड"
+    },
+    {
+      "in": "ফেরত 500 টাকা",
+      "out": "ফেরত"
+    },
+    {
+      "in": "Возврат 150 евро",
+      "out": "Возврат"
+    },
+    {
+      "in": "ანაზღაურება 50 ლარი",
+      "out": "ანაზღაურება"
+    },
+    {
+      "in": "Real 2024 numbers",
+      "out": "Real 2024 numbers"
+    },
+    {
+      "in": "Won 3 deals today",
+      "out": "Won 3 deals today"
+    },
+    {
+      "in": "Parla con lei 2 volte",
+      "out": "Parla con lei 2 volte"
+    },
+    {
+      "in": "返金 1,200円",
+      "out": "返金"
+    },
+    {
+      "in": "返金 5万円 注文 1042",
+      "out": "返金 注文 1042"
+    },
+    {
+      "in": "退款 500元",
+      "out": "退款"
+    },
+    {
+      "in": "退款 NT$500",
+      "out": "退款"
+    },
+    {
+      "in": "환불 1,200원",
+      "out": "환불"
+    },
+    {
+      "in": "환불 5만원 주문 1042",
+      "out": "환불 주문 1042"
+    },
+    {
+      "in": "회원 3명",
+      "out": "회원 3명"
+    },
+    {
+      "in": "คืนเงิน 500 บาท",
+      "out": "คืนเงิน"
+    },
+    {
+      "in": "ສົ່ງຄືນ 50000 ກີບ",
+      "out": "ສົ່ງຄືນ"
+    },
+    {
+      "in": "रिफंड ₹1,00,000",
+      "out": "रिफंड"
+    },
+    {
+      "in": "Refund ₹12,34,567.50 to Ana",
+      "out": "Refund to Ana"
+    },
+    {
+      "in": "Order 4502 is late",
+      "out": "Order 4502 is late"
+    },
+    {
+      "in": "الطلب ٤٥٠٢ متأخر",
+      "out": "الطلب ٤٥٠٢ متأخر"
+    }
+  ],
+  "has_amount": {
+    "yes": [
+      "Refunded €84 for order A-1039",
+      "환불 1,200원",
+      "İade ₺500"
+    ],
+    "no": [
+      "Paused  until Monday",
+      "Here's what I found:",
+      " Ivo is paused, ",
+      "Order 4502 is late",
+      "회원 3명"
+    ]
+  }
+}
