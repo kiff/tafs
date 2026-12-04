@@ -273,6 +273,14 @@ struct RootView: View {
             }
             .environmentObject(model)
         }
+        // The plans to choose, on their own screen: the only one that draws the plan cards.
+        .sheet(isPresented: Binding(get: { model.signedIn && model.plansRequested }, set: { model.plansRequested = $0 })) {
+            NavigationStack {
+                SoloView()
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button(Words.Common.done) { model.plansRequested = false }.keyboardShortcut(.cancelAction) } }
+            }
+            .environmentObject(model)
+        }
         // Halt all, from a halt alert or from Siri when it needed the app (kiff/tafs#210).
         .sheet(isPresented: Binding(get: { model.signedIn && model.haltRequested }, set: { model.haltRequested = $0 })) {
             NavigationStack {

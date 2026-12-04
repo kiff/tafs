@@ -5,6 +5,7 @@
   "usage.buy": "Кредит нэмэх",
   "usage.buying": "Худалдаж авч байна…",
   "usage.cancel_solo": "Solo-г цуцлах",
+  "usage.change_plan": "Багц солих",
   "usage.choose_plan": "Багц сонгох",
   "usage.company_billed_kiff_solo_bought": "Company-ийн төлбөрийг одоо KIFF нэхэмжилнэ. App Store-оос худалдаж авсан Solo нь цуцлаагүй бол үүнийг худалдаж авсан Apple бүртгэлээс {time}-д сунгагдана.",
   "usage.credits": "Кредит",

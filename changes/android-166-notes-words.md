@@ -1,0 +1,1 @@
+- **Android 166's Play notes name the screens as the app does** ("Choose a plan", "Get tafs ready", "Account > Plan & usage") in all 11 listing languages, and each says every plan has its own button.

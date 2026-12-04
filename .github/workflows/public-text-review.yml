@@ -1,0 +1,40 @@
+name: Public text (review)
+
+# Each review on a pull request says what it found, never who decided it or where (scripts/public_text.py, --text), as the
+# pull request's own text does (public-text-pr.yml). A workflow of its own, so a review reports only `review-text`, never
+# the pull request's `text`: a review can't clear a failed title or body check. The text reaches the check only as the API
+# returns it, piped in, and the script is the base branch's copy.
+
+on:
+  pull_request_review:
+    types: [submitted, edited]
+
+permissions:
+  contents: read
+  # To read the review as it reads now, never write.
+  pull-requests: read
+
+# One run per review: an edit replaces a check of the same review still waiting or running, never another review's.
+concurrency:
+  group: public-text-review-${{ github.event.review.id }}
+  cancel-in-progress: true
+
+jobs:
+  review-text:
+    # A review with no words (an approval alone) has nothing to check.
+    if: github.event.review.body != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.base.sha }}
+      - name: The review's body, as it reads now
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          REVIEW: ${{ github.event.review.id }}
+        run: gh api "repos/$REPO/pulls/$PR/reviews/$REVIEW" --jq '.body // ""' | python3 scripts/public_text.py --text

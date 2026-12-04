@@ -1,0 +1,1 @@
+- **CI: the PC runner takes the Android `test` job only.** The UI shards run on GitHub's runners whatever `PC_CI` says, since the emulator doesn't start on the PC runner yet. `docs/android-app.md` says why, and where to look next.

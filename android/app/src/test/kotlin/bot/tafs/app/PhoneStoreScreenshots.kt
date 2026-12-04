@@ -64,10 +64,16 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
   /** The phone in [language], its words installed as the app installs them at start (TafsApplication). */
   private fun phone() {
     RuntimeEnvironment.setQualifiers("$language-w384dp-h682dp-port-450dpi")
+    // The JVM's default locale too, as a phone in that language has it: dates and times (`AccountTime`) are written in it.
+    java.util.Locale.setDefault(java.util.Locale.forLanguageTag(playLocale))
     Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
     // Drawn in the app's own words: the screen's language is the one asked for.
     assertEquals(language, Res.language)
   }
+
+  private val defaultLocale = java.util.Locale.getDefault()
+
+  @org.junit.After fun restoreLocale() = java.util.Locale.setDefault(defaultLocale)
 
   private fun shot(name: String) {
     compose.waitForIdle()
@@ -125,6 +131,14 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
     shot("3-needs-you")
   }
 
+  /** The Record: what each taf did and what was held, as it happened, in the sample's words. */
+  @Test fun record() {
+    phone()
+    app(sample())
+    tap(Words.Record.title)
+    shot("7-record")
+  }
+
   /**
    * Coach setting up a taf from the person's own words: its plan, a connection approved, and the rules to agree to. Coach's
    * words are tafs cloud's; the sample's stand-ins (`sample.coach.*`) are in each language, as the sample brief's are.
@@ -141,8 +155,11 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
         {"label":${q(Lines.Step.card)},"status":"pending"},{"label":${q(Words.Version.tryIt)},"status":"pending"},{"label":${q(Lines.Step.start)},"status":"pending"}]}""",
     )
     val connect = component("""{"type":"approval","id":"connect","title":${q(Lines.Step.connect)},"grant":"g1","draft":"dr_1"}""")
+    // The rules as Coach sends them: a notice that lists them, and the question that agrees to that notice (`agrees`). The app
+    // offers Agree only under a notice it drew (`agreedNoticeShown`), so nothing is agreed to unseen.
+    val notice = component("""{"type":"notice","id":"rules_list","text":${q(Lines.rules)}}""")
     val rules = component(
-      """{"type":"confirm","id":"rules","title":${q(Lines.rulesTitle)},"text":${q(Lines.rules)},"options":[{"label":${q(Lines.agree)},"value":"agree"},{"label":${q(Lines.change)},"value":"change"}]}""",
+      """{"type":"confirm","id":"rules","title":${q(Lines.rulesTitle)},"agrees":"rules_list","options":[{"label":${q(Lines.agree)},"value":"agree"},{"label":${q(Lines.change)},"value":"change"}]}""",
     )
     val grant = KiffClient.json.decodeFromString<bot.tafs.app.kiff.Grant>(
       """{"id":"g1","status":"connected","text":${q(Lines.grant)},"request":{"server":"https://payments.example"}}""",
@@ -153,6 +170,7 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
       coachComponents = listOf(
         ShownComponent(t0, "s1", "r1", plan),
         ShownComponent(t0.plusSeconds(10), "s1", "r1", connect, CardAnswer(words = Words.Coach.Answer.approvedShort)),
+        ShownComponent(t0.plusSeconds(59), "s1", "r1", notice),
         ShownComponent(t0.plusSeconds(60), "s1", "r1", rules),
       ),
       chats = mapOf(
@@ -177,6 +195,8 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
         }
       }
     }
+    // The rules card offers Agree: never the app's "didn't come through" line in a store image.
+    compose.onNode(hasText(Lines.agree) and hasClickAction()).assertExists()
     shot("4-coach")
   }
 

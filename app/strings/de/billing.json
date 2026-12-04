@@ -52,6 +52,7 @@
   "billing.pending_credits": "Der Kauf wartet auf Genehmigung. Deine Credits werden hinzugefügt, sobald er abgeschlossen ist.",
   "billing.plan_could_not_read_kiff": "Der Tarif konnte nicht von KIFF gelesen werden: {why}",
   "billing.plan_subscription_one_charged_your": "{plan} ist ein Abonnement für {price} pro {period}, abgerechnet über deinen Apple-Account. Es verlängert sich nach jedem Abrechnungszeitraum ({period_2}), bis du kündigst.",
+  "billing.plans_could_not_read": "Die Tarife konnten nicht gelesen werden: {why}",
   "billing.play_cant_sell": "Google Play kann auf diesem Telefon nichts verkaufen, daher kann hier nichts gekauft werden.",
   "billing.play_couldnt_open": "Google Play konnte den Kauf nicht öffnen.",
   "billing.play_couldnt_read": "Google Play konnte nicht gelesen werden.",

@@ -107,6 +107,7 @@ export const ja: Words = {
   approval_nothing_new: (vendor: string) => `${vendor}はすでに接続されています。新たに承認するものがないため、何も承認されていません。`,
   approval_digest_mismatch: "このリクエストは、求めている内容と一致しません。何も承認されていません。",
   approval_no_grant: "そのIDの接続はありません。",
+  approval_look_not_consented: "この接続はAIにウェブサイトの画像を送りますが、あなたのアカウントではそれが許可されていません。「アカウント › あなたのデータとAI」で許可してから、もう一度承認してください。",
   approval_removed_tafs_connection: (app: string) => `この${app}の接続は削除されたtafのものなので、このtafには使用しません。代わりに、Coachがこのtaf用に${app}を接続します。`,
   approval_other_tafs_connection: (app: string) => `このCardは、この${app}の接続とは別のtaf用です。Coachがこのtaf自身の接続で承認をもう一度表示します。`,
   approval_earlier_connection: (app: string) => `この${app}の接続は以前のチャットで始められたため、ここでは再開しません。Coachがこのtaf用に${app}をもう一度依頼します。`,
@@ -1096,7 +1097,11 @@ export const ja: Words = {
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor}を接続しました（読み取り専用）` : `${vendor}を接続しました`),
   // The AI-data consent (docs/accounts.md, "Your data and the AI"): legal consent text, line for line with the English.
   ai_consent_title: "あなたのデータとAI",
-  ai_consent_lines: ["tafsは、CoachとあなたのtafsにAnthropicのClaude AIを使用しています。","Claudeは、Anthropicまたは当社のサブプロセッサーのページに記載されたクラウド事業者のいずれかが当社のために動かしています。どの事業者か、どこで動かすかはそのページに記載しています。","CoachとあなたのtafsはAIエージェントです：書く内容はAIによって生成され、誤っている場合があります。tafが会社の外に送るメッセージには、AIエージェントが書いたことが記載されます。","送信されるもの：Coachとあなたのtafsに書いた内容、添付したファイル、tafの作業中に接続済みのアプリがtafに返す内容、Coachがアプリ内であなたを手伝っている間に画面に表示されている内容。","送信されないもの：接続済みのアプリが使用するパスワードとキー、および指紋。","Claudeを動かす会社はこれを回答のために使用し、30日以内に削除します。ただし、その会社の利用規則に違反するとして検知された場合や、法律で保管が求められる場合を除きます。","許可するまで何も送信されません。「アカウント」で撤回できます。"],
+  ai_consent_lines: ["tafsは、CoachとあなたのtafsにAnthropicのClaude AIを使用しています。", "Claudeは、Anthropicまたは当社のサブプロセッサーのページに記載されたクラウド事業者のいずれかが当社のために動かしています。どの事業者か、どこで動かすかはそのページに記載しています。", "CoachとあなたのtafsはAIエージェントです：書く内容はAIによって生成され、誤っている場合があります。tafが会社の外に送るメッセージには、AIエージェントが書いたことが記載されます。", "送信されるもの：Coachとあなたのtafsに書いた内容、添付したファイル、tafの作業中に接続済みのアプリがtafに返す内容、Coachがアプリ内であなたを手伝っている間に画面に表示されている内容、そしてtafやCoachがあなたのために開いたウェブサイトの画像。", "送信されないもの：接続済みのアプリやウェブサイトが使用するパスワード、コード、キー、ウェブサイトに入力したカード番号とセキュリティコード、および指紋。画像ではそれらの欄は隠され、隠せない場合は撮影されません。支払いを受け付けるページは撮影されません。", "Claudeを動かす会社はこれを回答のために使用し、30日以内に削除します。ただし、その会社の利用規則に違反するとして検知された場合や、法律で保管が求められる場合を除きます。", "許可するまで何も送信されません。「アカウント」で撤回できます。"],
+  // The lines a yes at version 2 agreed to, shown to whoever gave it until they answer version 3.
+  ai_consent_lines_v2: ["tafsは、CoachとあなたのtafsにAnthropicのClaude AIを使用しています。","Claudeは、Anthropicまたは当社のサブプロセッサーのページに記載されたクラウド事業者のいずれかが当社のために動かしています。どの事業者か、どこで動かすかはそのページに記載しています。","CoachとあなたのtafsはAIエージェントです：書く内容はAIによって生成され、誤っている場合があります。tafが会社の外に送るメッセージには、AIエージェントが書いたことが記載されます。","送信されるもの：Coachとあなたのtafsに書いた内容、添付したファイル、tafの作業中に接続済みのアプリがtafに返す内容、Coachがアプリ内であなたを手伝っている間に画面に表示されている内容。","送信されないもの：接続済みのアプリが使用するパスワードとキー、および指紋。","Claudeを動かす会社はこれを回答のために使用し、30日以内に削除します。ただし、その会社の利用規則に違反するとして検知された場合や、法律で保管が求められる場合を除きます。","許可するまで何も送信されません。「アカウント」で撤回できます。"],
+  // Shown once to whoever gave a yes at version 2, with Allow and Not now: Not now keeps their yes at 2.
+  ai_consent_whats_new: "新機能：tafsはウェブサイトの画像をAIに送れるようになり、AIはあなたと同じようにページを見られます。「今はしない」を選んでも、tafsは画像なしで動き続けます。",
   ai_consent_now_anthropic: "現在：Anthropic自身（米国およびその他の国）。",
   ai_consent_now_bedrock: "現在：Amazon Web Services（EU内）。",
   ai_consent_now_vertex: "現在：Google Cloud（EU内、不正利用の確認のためAnthropicと共有されることがあります）。",

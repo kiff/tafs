@@ -5,6 +5,7 @@
   "usage.buy": "Kreditek hozzáadása",
   "usage.buying": "Vásárlás…",
   "usage.cancel_solo": "Solo lemondása",
+  "usage.change_plan": "Csomag módosítása",
   "usage.choose_plan": "Csomag kiválasztása",
   "usage.company_billed_kiff_solo_bought": "A Company számlázója most a KIFF. Az App Store-ban vásárolt Solo ekkor megújul: {time}, hacsak le nem mondják az azt megvásárló Apple-fiókból.",
   "usage.credits": "Kreditek",

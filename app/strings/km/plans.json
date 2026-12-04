@@ -1,8 +1,12 @@
 {
   "plans.buy_web": "ទិញនៅលើ kiff.dev",
+  "plans.choose": "ជ្រើស {plan}",
   "plans.choose_price": "ជ្រើស {plan} · {price} ក្នុងមួយខែ",
   "plans.compare": "ប្រៀបធៀបគម្រោង",
   "plans.current": "គម្រោងបច្ចុប្បន្ន",
+  "plans.everything_in": "អ្វីៗទាំងអស់ក្នុង {plan} បូកនឹង៖",
+  "plans.not_available": "មិនមាននៅទីនេះឥឡូវនេះទេ។",
+  "plans.not_available_app_store": "{plan} មិនមានពី App Store ឥឡូវនេះទេ។",
   "plans.per_thousand": "{price} ក្នុងមួយ {thousand} ក្រេឌីត",
   "plans.what_you_get": "អ្វីដែលអ្នកទទួលបាន"
 }

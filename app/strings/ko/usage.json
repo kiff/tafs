@@ -5,6 +5,7 @@
   "usage.buy": "크레딧 추가",
   "usage.buying": "구매하는 중…",
   "usage.cancel_solo": "Solo 취소",
+  "usage.change_plan": "요금제 변경",
   "usage.choose_plan": "요금제 선택",
   "usage.company_billed_kiff_solo_bought": "이제 Company는 KIFF가 청구합니다. App Store에서 구매한 Solo는 취소하지 않으면 {time}에 갱신됩니다. 구매한 Apple 계정에서 취소하세요.",
   "usage.credits": "크레딧",

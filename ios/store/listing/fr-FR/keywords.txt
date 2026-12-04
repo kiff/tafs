@@ -1,1 +1,1 @@
-automatisation,assistant,support,tickets,prospects,colis,clients,validation,workflow,routine
+agent,bot,automatisation,assistant,support,tickets,prospects,crm,colis,clients,validation,workflow

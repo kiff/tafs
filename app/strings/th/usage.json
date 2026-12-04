@@ -5,6 +5,7 @@
   "usage.buy": "เพิ่มเครดิต",
   "usage.buying": "กำลังซื้อ…",
   "usage.cancel_solo": "ยกเลิก Solo",
+  "usage.change_plan": "เปลี่ยนแพ็กเกจ",
   "usage.choose_plan": "เลือกแพ็กเกจ",
   "usage.company_billed_kiff_solo_bought": "ขณะนี้ Company เรียกเก็บโดย KIFF Solo ที่ซื้อบน App Store จะต่ออายุเมื่อ {time} เว้นแต่ถูกยกเลิก จากบัญชี Apple ที่ซื้อ",
   "usage.credits": "เครดิต",

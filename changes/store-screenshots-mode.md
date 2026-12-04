@@ -1,0 +1,1 @@
+- **iPhone, iPad and Mac, App Store releases:** a store `screenshots` run replaces a version's screenshots from `ios/store/screenshots/<version>/`, each locale and device checked for its sizes before anything is uploaded, and each set read back once App Store Connect has processed it ([ios-app.md](../docs/ios-app.md)).

@@ -52,6 +52,18 @@ person.
 
 - `GET /v1/me/buying`: `{buying: {profile?, version, by?, at?}}`. Version 0 and no profile until the first change.
 - `PUT /v1/me/buying {profile, version}`: the same answer, with the change kept. 400 with a `code`, 403, or 409 `stale`.
+- `GET /v1/me/buying/places`: what Settings → Buying offers to choose from, for `billing.manage` only, read with no side
+  work. `{places: {company, tafs: [{id, name}], connections?: [{grant, name, taf}]}}` (`contracts/buying-places.json`).
+  - `tafs` is exactly the set the PUT takes for `documents_to: {kind: "taf"}`: one rule (`buyingTafs`) gives both, every
+    taf but one being removed and the account's Coach.
+  - `connections` are the account's app connections that hold a sign-in (planque's `provider` and `key`, never a browser
+    or a site's sign-in), each by its grant id, its name and the taf it was made for, for `drive` and `accounting`. Only
+    an entry planque gives a grant id is listed. Nothing says whether an app is a drive or an accounting app, so the
+    same list serves both; the go-live check above stays the gate. Absent when planque couldn't be read, or listed the
+    account's connections with no grant id at all (its answer to a session it shows no grant ids to, such as a phone
+    signed in before KIFF kept a device record), `[]` when there are none.
+  - `company` is whether the account is a company, whose documents must leave Files and whose invoices carry a VAT
+    number.
 
 ## After a purchase: the lines tafs cloud builds
 
@@ -94,9 +106,16 @@ first, in Settings → Buying. The Cards are read first, once for every check of
 so its profile isn't read and it's never refused here. For a buying taf, a profile, Cards or a connection's tools (planque) that can't be read
 refuse the install (503), never let it through.
 
+## What Coach reads
+
+Only whether one is kept: `tafs_state` answers `buying: {kept}`, and when it isn't, `ask`, what to ask for before
+drafting a taf that buys and that whoever manages billing sets it in Settings → Buying. Never a field of the profile:
+Coach neither reads nor writes it. A read that fails is `kept: false`, so Coach asks rather than guesses.
+
 ## Not yet
 
-- Coach's five questions before the first buying taf, and drafting each buying taf's Card from the profile (the Card's
-  buyer, invoice and documents place need KIFF's Card fields beside `deliver_to`).
+- Coach's line in its set-up skill to ask the five questions before drafting the first taf that buys (it reads `buying`,
+  above; a skill change waits for an Eval), and drafting each buying taf's Card from the profile (the Card's buyer,
+  invoice and documents place need KIFF's Card fields beside `deliver_to`).
 - Who types these on the shop's page (planque from the signed Card, so the model names a field and never its value), and
   whether shops write to the owner's email or a tafs address for orders: both are the owner's to answer.

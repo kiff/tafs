@@ -5,6 +5,7 @@
   "usage.buy": "إضافة أرصدة",
   "usage.buying": "جارٍ الشراء…",
   "usage.cancel_solo": "إلغاء Solo",
+  "usage.change_plan": "تغيير الخطة",
   "usage.choose_plan": "اختر خطة",
   "usage.company_billed_kiff_solo_bought": "أصبحت Company تُفوتَر عبر KIFF الآن. يتجدد Solo المشترى من App Store في {time} ما لم يُلغَ، من حساب Apple الذي اشتراه.",
   "usage.credits": "الأرصدة",

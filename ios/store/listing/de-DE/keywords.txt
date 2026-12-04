@@ -1,1 +1,1 @@
-Automatisierung,Assistent,Support,Tickets,Leads,Pakete,Kunden,Freigabe,Workflow,Routine
+Agent,Bot,Automatisierung,Assistent,Tickets,Helpdesk,CRM,Pakete,Kunden,Freigabe,Workflow,Routine

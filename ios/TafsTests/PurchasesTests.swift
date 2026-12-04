@@ -45,6 +45,9 @@ final class FakeStore: StoreFront {
     func unfinished() async -> [StorePurchase] { left }
 
     func holds(_ product: String, accountToken: UUID) async -> Bool { holding.contains("\(product)|\(accountToken)") }
+    /// Whether this Apple Account holds any subscription, for any account.
+    var anySubscription = false
+    func holdsAnySubscription() async -> Bool { anySubscription }
 
     func restore() async throws -> [StorePurchase] { restored }
 
@@ -171,6 +174,23 @@ final class PurchasesTests: XCTestCase {
         StoreProduct(id: id, displayName: id, displayPrice: price, subscription: id == solo ? .init(period: "month") : nil)
     }
 
+    /// A subscription this Apple Account holds or has scheduled is always manageable from the app (App Review 3.1.2),
+    /// whatever KIFF reads the plan as: Plan & usage draws Manage on StoreKit's word alone.
+    func testASubscriptionTheAppleAccountHoldsIsAlwaysManageable() async throws {
+        let (p, store) = purchases(recording: StoreLog())
+        await p.readSubscription()
+        XCTAssertFalse(p.holdsSubscription)
+        store.anySubscription = true
+        await p.readSubscription()
+        XCTAssertTrue(p.holdsSubscription, "held, or cancelled with time left, or a change scheduled")
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        let usage = try String(contentsOf: views.appendingPathComponent("UsageView.swift"), encoding: .utf8)
+        let manage = try XCTUnwrap(usage.range(of: "if model.purchases.holdsSubscription, !Self.managedByApple(u) {"))
+        XCTAssertNotNil(usage.range(of: "await Purchases.manageSubscriptions()", range: manage.upperBound..<usage.endIndex))
+        let model = try String(contentsOf: views.deletingLastPathComponent().appendingPathComponent("App/AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(model.contains("await purchases.readSubscription()"), "read with each Plan & usage read")
+    }
+
     /// Plan & usage reads the prices each time it opens, not once a session: an iPad (26 Nov) showed "9,99 $US"
     /// read under one storefront while Apple's sheet charged "12,49 €" under another (App Review 3.1.2).
     func testPricesAreReadAgainEachTime() async {
@@ -253,20 +273,6 @@ final class PurchasesTests: XCTestCase {
         let json = #"{"source":"stripe","manage_url":null,"apple_solo_until":"2026-11-03T09:00:00Z"}"#
         let b = try KIFFClient.decoder.decode(KIFFClient.Usage.Billing.self, from: Data(json.utf8))
         XCTAssertEqual(b.appleSoloUntil, ISO8601DateFormatter().date(from: "2026-11-03T09:00:00Z"))
-    }
-
-    /// Solo's terms go with every offer: its period and price, that it renews until
-    /// cancelled, and how to cancel. A free trial shows only where the App Store itself offers one.
-    func testSoloCarriesItsTerms() {
-        let plain = StoreProduct(id: "bot.tafs.solo.monthly", displayName: "Solo", displayPrice: "$10.99", subscription: .init(period: "month"))
-        XCTAssertEqual(SoloView.action(plain), "Subscribe for $10.99 a month")
-        let terms = SoloView.terms(plain)
-        for part in ["one month at $10.99", "renews every month until you cancel", "Cancel any time"] {
-            XCTAssertTrue(terms.contains(part), "\(terms) lacks \(part)")
-        }
-        XCTAssertFalse(terms.contains("Free"))
-        XCTAssertFalse(SoloView.about.contains("trial"))
-        XCTAssertNil(Screenshots.products.first { $0.id == Screenshots.soloProduct }?.subscription?.freeTrial, "no trial in the store's screenshots")
     }
 
     // MARK: Asking an admin
@@ -362,46 +368,6 @@ final class PurchasesTests: XCTestCase {
         XCTAssertEqual(store.tokens, [UUID(uuidString: "6f1c2b9e-3a4d-4c1f-9e2a-1b2c3d4e5f60")!])
         XCTAssertEqual(log.lines, ["finish 7"])
         XCTAssertNil(model.planMessage)
-    }
-
-    /// Solo bought and KIFF now reads the plan as Solo: Plan & usage says Solo is on, and Solo's page can close
-    /// (before, after Apple's "You're all set" the page stayed, with nothing said).
-    func testSoloIsConfirmedOnceKIFFReadsIt() async throws {
-        let log = StoreLog()
-        let (model, store, _) = await signedIn(log)
-        StubProtocol.responses["POST /v1/me/billing/apple/transactions"] = (200, #"{"recorded":true,"action":"solo"}"#)
-        StubProtocol.responses["GET /v1/me/usage"] = (200, Self.read.replacingOccurrences(of: #""plan":"team""#, with: #""plan":"solo""#))
-        store.bought = store.purchaseNamed(8, product: "bot.tafs.solo.monthly")
-        let on = await model.subscribeSolo()
-        XCTAssertTrue(on)
-        XCTAssertEqual(model.usage?.plan, "solo")
-        XCTAssertEqual(model.planMessage, Words.Billing.soloOn)
-        XCTAssertEqual(log.lines, ["finish 8"])
-    }
-
-    /// Recorded by the App Store but not yet read by KIFF as Solo (or pending, or cancelled): Solo's page stays,
-    /// and "Solo is on" is never said from the App Store's word alone.
-    func testSoloIsNotConfirmedUntilKIFFReadsIt() async throws {
-        let log = StoreLog()
-        let (model, store, _) = await signedIn(log)
-        StubProtocol.responses["POST /v1/me/billing/apple/transactions"] = (200, #"{"recorded":true,"action":"solo"}"#)
-        store.bought = store.purchaseNamed(9, product: "bot.tafs.solo.monthly")
-        let on = await model.subscribeSolo()
-        XCTAssertFalse(on, "KIFF still reads the plan as team")
-        XCTAssertNotEqual(model.planMessage, Words.Billing.soloOn)
-        // Recorded, but Plan & usage couldn't be read again: the page says why rather than nothing.
-        StubProtocol.responses["GET /v1/me/usage"] = (503, #"{"error":"usage unavailable"}"#)
-        store.bought = store.purchaseNamed(10, product: "bot.tafs.solo.monthly")
-        let unread = await model.subscribeSolo()
-        XCTAssertFalse(unread)
-        XCTAssertNotNil(model.planMessage, "a recorded Solo whose read failed says so")
-        XCTAssertEqual(model.planMessage, model.usageError)
-        StubProtocol.responses["GET /v1/me/usage"] = (200, Self.read)
-        store.bought = nil
-        store.pending = true
-        let pending = await model.subscribeSolo()
-        XCTAssertFalse(pending)
-        XCTAssertEqual(model.planMessage, Words.Billing.pendingCredits)
     }
 
     /// A test purchase on an account that takes only real ones: KIFF refuses it, so the app

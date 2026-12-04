@@ -10,6 +10,7 @@
 import { RUN_STATES } from "./runstate.js";
 import { refuseURL, bareURL, joinRefusal, joinedRefusal, fenceDomains, SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES } from "./sites.js";
 import { HAND_MAX_MS, checkoutCard, checkoutOnly, pageSays, takesPayment, validWords, withoutValues } from "./hand.js";
+import { emptyRead, newLoads, noteLoad, pageLoads, refusedOfLoads } from "./refused.js";
 
 /**
  * The run's own blank page: where its tab opens and where a refused move is sent. It loads nothing, so the guard lets
@@ -50,15 +51,21 @@ function doneKey(run) {
 }
 
 /** How many fence rules a tab takes (`Runner.fence`), and their ids from a tab's first. */
-export const FENCE_RULES = 10 + SENSITIVE_LABELS_URLS.length;
+export const FENCE_RULES = 11 + SENSITIVE_LABELS_URLS.length;
 
 /**
  * Every request type a tab makes, named, for a rule that must match them all. Named, never `excludedResourceTypes: []`:
  * Chrome reads an empty exclusion as no types given and applies its default, which leaves out `main_frame`, so a form a page's
- * script submits went out. Each is in Chrome 116, the extension's minimum.
+ * script submits went out, and the page itself went without KIFF-User. Each is in Chrome 116, the extension's minimum.
  */
 export const REQUEST_TYPES = ["main_frame", "sub_frame", "stylesheet", "script", "image", "font", "object", "xmlhttprequest",
   "ping", "csp_report", "media", "websocket", "webtransport", "webbundle", "other"];
+
+/**
+ * What a run's tab says it is, after Chrome's own User-Agent: a taf never hides being an agent (work item 12, gap 2). Set
+ * on every request of the run's tab only, so the owner's own tabs say nothing new.
+ */
+export const KIFF_USER = "KIFF-User/1 (+https://agent.kiff.dev)";
 /** The ids, from a tab's first, of the rules a view act adds while it runs (`Runner.view`): the tab's sends, its site's service
  * worker's sends, and new WebSockets. A shared worker's sockets Chrome shows to no extension (docs/chrome.md). */
 const VIEW_RULES = [7, 8, 9];
@@ -83,6 +90,11 @@ function fenceOf(run) {
   const { granted, allowed } = fenceDomains(run.sites, run.allowed);
   return { granted, allowed, sensitive: [...SENSITIVE.sites], labels: SENSITIVE.labels.source, never: [...NEVER_OPENED], local: [...LOCAL_SUFFIXES] };
 }
+/** Chrome's own User-Agent, then `KIFF_USER`, once. */
+export const agentUA = (ua) => {
+  const own = String(ua || "").replace(/\s*KIFF-User\/\S+(?: \([^)]*\))?/g, "").trim();
+  return own ? `${own} ${KIFF_USER}` : KIFF_USER;
+};
 const fenceRange = (base) => Array.from({ length: FENCE_RULES }, (_, i) => base + i);
 
 /** How many addresses a tab's trail keeps for `back`. */
@@ -145,12 +157,63 @@ function stillPaying(handed, page) {
   return bare(page.url) === bare(handed.url) || takesPayment(page);
 }
 
+/** The most documents of a tab whose records are kept for a back/forward-cache restore. */
+const KEPT_DOCUMENTS = 20;
+
+/**
+ * A run's tab's records of what its documents loaded (refused.js newLoads): `pending`, the one its next document's request began
+ * (no load of the page still shown is noted in it); `current`, the record of the document it shows, or null when the run saw
+ * no commit of it (a page from before the tab joined) or it isn't a site's (a blank page); `origin`, that document's; and
+ * `docs`, the records of its last documents by Chrome's documentId, for a page Chrome restores from its back/forward cache.
+ */
+function tabLoads(run, tabId) {
+  let t = run.loads.get(tabId);
+  if (!t) run.loads.set(tabId, (t = { pending: null, current: null, origin: "", docs: new Map() }));
+  return t;
+}
+
+/** A page's origin, as webRequest's `initiator` writes it, or "". */
+function originOf(raw) {
+  try {
+    const u = new URL(raw);
+    return u.protocol === "https:" ? u.origin : "";
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * A run's tab committed a document (webNavigation.onCommitted, frame 0): the one its last request began; or, with none, a page
+ * Chrome restored from its back/forward cache, by the documentId it names, as it was recorded when it first loaded; or else a
+ * document no request of the tab's brought (a site's service worker answered it), whose record begins empty. Its origin is
+ * kept, for what that worker fetches.
+ */
+function committedLoads(run, d) {
+  const t = tabLoads(run, d.tabId);
+  const kept = d.documentId && t.docs.get(d.documentId);
+  if (t.pending) {
+    t.current = t.pending;
+    t.pending = null;
+  } else if (kept) {
+    t.current = kept;
+  } else {
+    t.current = originOf(d.url) ? newLoads() : null;
+  }
+  t.origin = originOf(d.url);
+  if (t.current && d.documentId && !kept) {
+    t.docs.set(d.documentId, t.current);
+    if (t.docs.size > KEPT_DOCUMENTS) t.docs.delete(t.docs.keys().next().value);
+  }
+}
+
 export class Runner {
   /**
    * `chrome` is the extension API (a fake in tests); `onChange(state)` hears every change the side panel shows.
    * `sleep` waits, so tests can run without real time.
    */
-  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, onHandAnswer = () => {}, onRunState = () => {}, doneStore = null, panel = null, drawnStore = null }) {
+  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, onHandAnswer = () => {}, onRunState = () => {}, doneStore = null, panel = null, drawnStore = null, userAgent = globalThis.navigator && globalThis.navigator.userAgent }) {
+    /** Chrome's own User-Agent, for the KIFF-User rule (`agentUA`). */
+    this.userAgent = userAgent;
     this.chrome = chrome;
     // The side panels (panels.js), from the service worker: `front({agentRun})` the tab a run started from a panel may join
     // ({windowId, tabId, off} or null, the page consent checked first), `isOpen(windowId)`, and `off()` the hosts the person
@@ -184,10 +247,47 @@ export class Runner {
 
   listen() {
     const c = this.chrome;
+    // A site's refusal (refused.js) is read from what a run's tab loaded as Chrome's network layer saw it: every frame's loads,
+    // however many, whatever the page does to its own timeline. Observing only: no extraInfoSpec (no body, no headers), a request
+    // in a tab that isn't a run's is passed over at once, and nothing is kept but the first challenge by host and by path and the
+    // document's status. A document's record is its own (tabLoads): begun with its request, its own once it commits, and its
+    // own again when Chrome restores it from the back/forward cache with no request. What a site's service worker fetches has no
+    // tab (-1): it's noted for the run's tab whose document is of the origin that asked for it (`initiator`), and the page's own
+    // timeline is read beside the record (read).
+    const wr = c.webRequest;
+    if (wr && wr.onBeforeRequest && wr.onHeadersReceived) {
+      const urls = ["https://*/*", "wss://*/*"];
+      wr.onBeforeRequest.addListener((d) => {
+        if (d.tabId === -1) {
+          if (typeof d.initiator !== "string" || !d.initiator) return;
+          for (const run of this.runs.values()) {
+            for (const t of run.loads.values()) if (t.current && t.origin === d.initiator) noteLoad(t.current, d.url);
+          }
+          return;
+        }
+        const run = this.runOfTab(d.tabId);
+        if (!run) return;
+        const t = tabLoads(run, d.tabId);
+        if (d.type === "main_frame") {
+          t.pending = newLoads();
+          noteLoad(t.pending, d.url);
+        } else if (t.current) {
+          noteLoad(t.current, d.url);
+        }
+      }, { urls });
+      wr.onHeadersReceived.addListener((d) => {
+        const run = d.type === "main_frame" ? this.runOfTab(d.tabId) : null;
+        const t = run && run.loads.get(d.tabId);
+        if (t && t.pending) t.pending.status = Number.isInteger(d.statusCode) ? d.statusCode : 0;
+      }, { urls, types: ["main_frame"] });
+    }
     // A navigation in a run's tab that leaves its sites is stopped before it loads.
     c.webNavigation.onBeforeNavigate.addListener((d) => {
       if (d.frameId !== 0) return;
       const run = this.runOfTab(d.tabId);
+      // A navigation starts: a record an earlier request began and no document took (a download, a 204) isn't the next one's.
+      const loads = run && run.loads.get(d.tabId);
+      if (loads) loads.pending = null;
       if (!run || isBlank(d.url)) return;
       if (refuseURL(d.url, run.sites, run.allowed)) {
         // A tab of the person's that joined the run is never sent anywhere: Chrome's fence blocks the request, and the page they
@@ -212,6 +312,7 @@ export class Runner {
       if (d.frameId !== 0) return;
       const run = this.runOfTab(d.tabId);
       if (!run) return;
+      committedLoads(run, d);
       const off = !isBlank(d.url) && refuseURL(d.url, run.sites, run.allowed);
       if (run.joined.has(d.tabId)) {
         // A tab of the person's that joined the run is never moved by the extension. Only the run's own act, while it waits for its
@@ -314,6 +415,7 @@ export class Runner {
       run.tabs.delete(tabId);
       run.joined.delete(tabId);
       run.trail.delete(tabId);
+      run.loads.delete(tabId);
       this.tabRun.delete(tabId);
       if (run.tab === tabId) run.tab = [...run.tabs][0] ?? null;
       // The person closed the run's last tab: that's their Stop. The run ends now (a hand-over open answers not now), rather than
@@ -350,8 +452,13 @@ export class Runner {
    *   4. allow the sensitive sites the phone allowed by name, only within the grant's;
    *   5. block Chrome's own pages and the Web Store, which no grant opens, plain http, and any address with user info
    *      (`x@` before the host), which `refuseURL` refuses outright.
+   *   6. every request of the tab, of any type, says it's an agent: Chrome's own User-Agent with `KIFF_USER` after it. It's the
+   *      highest, since Chrome drops a header rule below a matching allow; it blocks nothing and allows nothing. Only that
+   *      header says it: the page's `navigator.userAgent` and Chrome's client hints stay Chrome's own, and a site's service
+   *      worker, which sends with no tab, sends without it (marking those would mark the owner's own visits to that site).
    * Their ids, from the tab's first (`fenceRange`): 0 block all, 1 the grant, 2 the sensitive sites, 3 the allowance, 4 Chrome's
-   * own pages, 5 http, 6 user info, 7 to 9 kept for a view act's send blocks (`view`), then one for each of the label patterns.
+   * own pages, 5 http, 6 user info, 7 to 9 kept for a view act's send blocks (`view`), then one for each of the label patterns,
+   * then the KIFF-User rule.
    * A domain matches a site and its subdomains, as `within` does, so a grant of example.com never lets bank.example.com through,
    * nor google.com accounts.google.com. A pattern Chrome can't hold fails the fence, so the tab is never left unfenced
    * (`fenceFailed`). onBeforeNavigate stays as the record of a refused move and a backstop, not the guard.
@@ -376,6 +483,11 @@ export class Runner {
     rules.push({ id: ids[5], priority: 5, action: { type: "block" }, condition: { ...on, regexFilter: "^http://" } });
     rules.push({ id: ids[6], priority: 5, action: { type: "block" }, condition: { ...on, regexFilter: USER_INFO } });
     SENSITIVE_LABELS_URLS.forEach((regexFilter, i) => rules.push({ id: ids[10 + i], priority: 3, action: { type: "block" }, condition: { ...on, regexFilter } }));
+    rules.push({
+      id: ids[10 + SENSITIVE_LABELS_URLS.length], priority: 6,
+      action: { type: "modifyHeaders", requestHeaders: [{ header: "user-agent", operation: "set", value: agentUA(this.userAgent) }] },
+      condition: { tabIds: [tabId], resourceTypes: REQUEST_TYPES },
+    });
     await dnr.updateSessionRules({ removeRuleIds: ids, addRules: rules });
   }
 
@@ -955,6 +1067,7 @@ export class Runner {
         follow: null, // the panel's window, for a run started there: Chrome follows the run's tab while that panel is open
         tab: null,
         trail: new Map(), // tab id → the addresses the run's work took it to (noteAddress), for `back`
+        loads: new Map(), // tab id → what its documents loaded, as far as a site's refusal goes (tabLoads)
         stepping: null, // the tab an open or act of the run's is working in, until its page has loaded: a commit there then is the run's
         stepError: null, // why that act failed in a joined tab, said by the navigation listeners (site_not_listed)
         taken: new Set(), // tabs the person moved while the run was on them (joined, or its own): its next read, act or hand-over is given_back
@@ -1389,6 +1502,7 @@ export class Runner {
       run.tabs.delete(t);
       run.joined.delete(t);
       run.trail.delete(t);
+      run.loads.delete(t);
       run.landing.delete(t);
       await this.inTab(t, () => globalThis.TafsBar && globalThis.TafsBar.hide()).catch(() => {});
       await this.signsOff(t);
@@ -1527,6 +1641,27 @@ export class Runner {
     }
     const page = await this.inTab(run.tab, (o, p) => globalThis.TafsPage.read(o, p), [offset, opts]);
     if (!page) return { error: { code: "page_unresponsive" } };
+    // A read of the page from its start says whether the site refused the run (refused.js, vectors/page-refused.json): a captcha
+    // or a bot check it loaded, in any frame, a 401, 403 or 429 to the page itself, or a 2xx page with nothing on it. Then only
+    // the reason leaves: never the page, nor what it loaded. Without Chrome's network events it can't be told, so nothing is
+    // read. A tab whose document the run never saw asked for (the person's page, loaded before the tab joined) isn't the run's
+    // page to be refused.
+    if (!offset) {
+      const wr = this.chrome.webRequest;
+      if (!wr || !wr.onBeforeRequest || !wr.onHeadersReceived) return { error: { code: "browser_unavailable" } };
+      const t = run.loads.get(run.tab);
+      if (t && t.current) {
+        // The page's own timeline beside the record: what a service worker fetched for it. A timeline that can't be read is no
+        // answer, never a page that wasn't refused. Without headers, the status is the timeline's.
+        const seen = await this.inTab(run.tab, pageLoads, []).catch(() => null);
+        if (!seen || !Array.isArray(seen.loads) || !Number.isInteger(seen.status)) return { error: { code: "browser_unavailable" } };
+        const rec = { ...t.current };
+        for (const l of seen.loads) noteLoad(rec, l);
+        if (!rec.status) rec.status = seen.status;
+        const why = refusedOfLoads(rec, emptyRead(page));
+        if (why) return { error: { code: "site_refused", why } };
+      }
+    }
     run.pages.set(page.read_id, page);
     if (run.pages.size > 20) run.pages.delete(run.pages.keys().next().value);
     return { page };

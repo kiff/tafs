@@ -1,0 +1,1 @@
+- **tafs cloud:** a pay that bought nothing now says so truly in the chat: "Not bought: nothing was paid to {shop}.", or, when the checkout changed before the pay, "Not bought: the checkout at {shop} changed before the pay, so nothing was paid." No line says the shop refused the order any more ([api](../docs/api.md)).

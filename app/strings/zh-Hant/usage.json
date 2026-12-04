@@ -5,6 +5,7 @@
   "usage.buy": "增加點數",
   "usage.buying": "購買中…",
   "usage.cancel_solo": "取消 Solo",
+  "usage.change_plan": "變更方案",
   "usage.choose_plan": "選擇方案",
   "usage.company_billed_kiff_solo_bought": "Company 目前由 KIFF 計費。在 App Store 購買的 Solo 會在 {time} 續訂，除非取消，並從購買它的 Apple 帳號扣款。",
   "usage.credits": "點數",

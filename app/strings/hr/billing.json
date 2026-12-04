@@ -56,6 +56,7 @@
   "billing.pending_credits": "Kupnja čeka odobrenje. Vaši krediti bit će dodani čim bude gotova.",
   "billing.plan_could_not_read_kiff": "Plan nije bilo moguće pročitati iz KIFF-a: {why}",
   "billing.plan_subscription_one_charged_your": "{plan} je pretplata po cijeni {price} / {period}, naplaćena na vaš Apple račun. Obnavlja se na kraju svakog razdoblja ({period_2}) dok je ne otkažete.",
+  "billing.plans_could_not_read": "Planove nije bilo moguće pročitati: {why}",
   "billing.play_cant_sell": "Google Play ne može prodavati na ovom telefonu pa se ovdje ništa ne može kupiti.",
   "billing.play_couldnt_open": "Google Play nije mogao otvoriti kupnju.",
   "billing.play_couldnt_read": "Google Play nije bilo moguće pročitati.",

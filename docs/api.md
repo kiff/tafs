@@ -60,6 +60,7 @@ details go only to tafs cloud's own log.
 | `POST /v1/brief/decisions/{id}/later` | a person | Puts a decision off to the next brief, in this person's brief alone: answers `{id, until}` (`next_at`); it leaves their brief until then, unless it turns urgent. Anyone else on the account still sees it. 409 with `code: urgent` or `cant_wait` for one the brief offers no Later for; 404 for one that isn't in this person's brief; 503 where Later can't be kept. |
 | `GET /v1/me/business` | a person | What tafs know about the business, read-only: `{business: {text, version, words: {title, empty, change}}}`, the words in their language. `text` is `""` until Coach saves one; only Coach changes it, with `business_context`, on the person's confirmed draft ([labels.md](labels.md#the-business-description)) |
 | `GET /v1/me/buying`, `PUT /v1/me/buying` | `billing.manage` | The buying profile ([buying.md](buying.md)): who orders are in the name of, the email shops write to, the delivery addresses, what invoices say and where the shop's documents go. `{buying: {profile?, version, by?, at?}}`. A PUT `{profile, version}` is checked whole, as `vectors/buying-profile.json` gives it: 400 with a `code`, 409 `stale` when it changed since the version read. It gives no taf anything: each buying taf's Card is drafted from it and signed |
+| `GET /v1/me/buying/places` | `billing.manage` | What Settings → Buying offers to choose from ([buying.md](buying.md#the-routes)): `{places: {company, tafs: [{id, name}], connections?: [{grant, name, taf}]}}`. `tafs` is the set the PUT takes for another taf; `connections` are the app connections by grant id for a drive or an accounting app, absent when planque couldn't be read or showed the session no grant ids. One read of planque and nothing else |
 | `GET /v1/me/ai-consent`, `POST /v1/me/ai-consent`, `DELETE /v1/me/ai-consent` | a person | Their own AI-data consent ([accounts.md](accounts.md#your-data-and-the-ai)): `{consent: {given, at?, version, words: {title, lines, allow, not_now, withdraw, given}}}`, the words in their language. `POST {version}` allows it for the version they read (409 with the current words when it isn't the current one); `DELETE` withdraws it. Not a signed call: it grants no authority. `DELETE` keeps the record, marked withdrawn. Until it's given, every route by which they start a model turn or let one go on (a chat message, streamed or not, a card's answer, a steer, Run now, a trial and its messages, Improve, "Not sure, help me check", an approval card's ask and report, a held call's continue, a drive's start, results and resume) answers 403 `{error, code: "ai_consent_required", consent}`, and nothing reaches the model. A manager's yes is also the account's first yes, which its tafs from before take for their runs with no person in the moment; a yes or a withdrawal pauses or resumes the tafs that take it at once |
 | `GET /v1/me/page-consent`, `POST /v1/me/page-consent`, `DELETE /v1/me/page-consent` | a person | Their own consent to Coach reading the page in front with a message ([chrome.md](chrome.md)): `{consent: {given, at?, version}}`. The words are the extension's own. `POST {version}` allows it for the version shown (409 when it isn't the current one); `DELETE` withdraws it and keeps the record, marked withdrawn. Without it, a `page` sent with a message to Coach is dropped, never checked, read, kept or logged, and the message goes alone. Nothing else waits on it |
 | `POST /v1/tafs/{id}/ai-consent` | someone who manages the taf | They take its runs with no person in the moment over with their own consent ([accounts.md](accounts.md#your-data-and-the-ai)), which they've given (403 `ai_consent_required` otherwise). A taf paused for consent goes on, and what waited starts. Answers `{taf}`. A taf paused for consent shows `consent_paused {why: "no_one" \| "not_given", words}` wherever it's read |
@@ -102,6 +103,7 @@ details go only to tafs cloud's own log.
 | `POST /v1/coach/drive/stop` | a person | `{drive, why}`: end their drive; `why` is `owner_took_over`, `left_app`, `stopped`, `locked` or `signed_out`. Ending one already over changes nothing ([drive.md](drive.md)) |
 | `POST /v1/coach/drive/{drive}/results/{request}` | a person | The app's answer to one request of their drive: `{outcome, line, image?, tree?, diagnostics?, touched?, waited?}` (image at most 200,000 bytes, else 413); 404 for another drive, 409 once it's over ([drive.md](drive.md)) |
 | `GET /v1/coach/drive/{drive}/stream` | a person | On the streaming function: the drive's requests as server-sent events, `drive`, `request {id, tool, args, at}`, `ended {why, words}` or `reopen`, until it ends ([drive.md](drive.md)) |
+| `GET /v1/coach/settings`, `PUT /v1/coach/settings` | a person | Their Coach settings: how their chats with Coach start (`{mode, hands, minutes}`), which the app's grant sheet starts from. They give Coach nothing, so the session alone changes them; each chat's grant is still signed. `{settings, changed, modes: [{id, max_minutes, allowed}], hands: [{id, tools}], stamps}`. A PUT is checked as a grant's request is (400), and Admin is for whoever may give it (403) ([coach-grant.md](coach-grant.md#settings)) |
 
 ### Connect apps
 
@@ -272,6 +274,7 @@ See [doors.md](doors.md). Reading and changing both need managing the taf: someo
 |---|---|---|
 | `POST /v1/mcp` | Coach, through KIFF's gateway | Coach's tools. Each call's KIFF permit is checked: signature, issuer, audience, tool, the exact arguments' hash and lifetime ([coach.md](coach.md#coachs-own-tools)) |
 | `POST /v1/runs/ended` | kiff/agents | A run Coach handed a taf paused or ended. Unsigned: an unknown ref is dropped, and the run is read back from kiff/agents. Acted on at most once per run state: the same note again, once told, answers `taken: true` and does nothing more; while another delivery of it is being told, 409 `{taken: false, being_told: true}`, so kiff/agents sends it again later; a pause on another call is told again. A pause note's `waits` (the vendor events the run waits on, by grant, event and key) are matched against events kept by `POST /v1/events/planque` that came before the pause, and answered |
+| `GET /v1/planque/pictures/{tenant}` | planque, with its own key | Whether the account's picture yes holds, as `{pictures}` and nothing else ([accounts.md](accounts.md)): read before planque words a grant in the owner's Chrome and before each step that would picture. `Authorization: Bearer` with planque's key, compared in constant time, and no other route takes it. 503 when no key is set, 401 for any other bearer, `false` when the store can't be read. Never cached (`no-store`) |
 | `POST /v1/doors/email`, `POST /v1/doors/whatsapp` | the providers | The doors' webhooks, each checked by the provider's signature |
 | `GET /doors/whatsapp/connect` | the owner's browser | The page WhatsApp's signup runs in |
 
@@ -619,23 +622,34 @@ KIFF's word on each such pay and says it once in the chat the pay was made in.
 | done, authorized (bought) | "Bought: {shop} took the order, and the payment is authorized on the card. Its amount is in the Record." | yes |
 | done, differs (final) | "Check this payment: {shop} took a payment that doesn't match what was authorized on the card. Its amount is in the Record. If it's wrong, your card's bank can help." | "Check a payment." |
 | done, no money word (bought) | "Bought: {shop} took the order. Look in the Record for its payment." | yes |
-| refused by the tool (final) | "Not bought: {shop} didn't take the order." | yes |
+| refused by the tool, ended at `checkout_changed` or `checkout_differs` (final) | "Not bought: the checkout at {shop} changed before the pay, so nothing was paid." | yes |
+| refused by the tool, any other step or none (final) | "Not bought: nothing was paid to {shop}." | yes |
 | unknown, KIFF asked (interim) | "I can't tell yet whether {shop} took the order. Your phone asks you to confirm." | no: KIFF's question already reached the phones |
 | no settled word from +16 (interim): sending, unknown not asked, or no answer | "I can't tell yet whether {shop} took the order. Look in the Record for its outcome." | no |
 
+- **Why a pay bought nothing:** KIFF's word on a refused pay may carry `ended`, the step planque's pay task ended it at, a
+  step's name from a fixed list of 27 (`PAY_ENDED`, the same list KIFF, planque and kiff/agents hold). It's kept only on
+  `refused_by_tool` and only from the list: anything else is dropped, and the word stands. The line comes from the code:
+  the checkout-changed line for `checkout_changed` and `checkout_differs`, the general one for every other step or none.
+  No not-bought line says the shop refused, since a pay can end before the shop is asked.
 - **{shop}** is the checkout address's host, without `www.`, or "the shop". No line names an amount: the Record carries
   KIFF's figure.
-- **The language** is the account's: each of the 26 full languages has its own eight lines and its words for "the shop"
+- **The language** is the account's: each of the 26 full languages has its own nine lines and its words for "the shop"
   (`PAY_LINES` in `payoutcome.ts`), and a partial language reads English's. Where a past tense would take the shop's
   gender (Polish, Czech, Slovak, Slovenian, Croatian), the line names the shop after a preposition instead.
 - **The push** is "{taf}: A payment's outcome is in.", or "{taf}: Check a payment." for a payment that differs, with no
   amount and no shop. It opens the taf.
 - **The chat** shows the line alone, word for word, in place of the turn's first words, and nothing more of that turn:
   the pay's chat holds the shop's pages, so the turn's own words could carry a page's. It never shows the turn's input.
-  A turn counts as a pay's only when its run carries the pay's source (`pay:{proposal}`), which only the sweep sets. An
+  A turn counts as a pay's only when its run carries the pay's source (`pay.` and 32 hex of the proposal's sha256), which only the sweep sets. An
   input that only opens like one, from a person or Coach, shows as itself.
-- **That turn delivers nothing:** its run carries `source: "pay:{proposal}"`, which the deliveries sweep leaves alone. Its
-  `dedup_key` is `pay:{proposal}:{interim|bought|final}`, one per line.
+- **That turn delivers nothing:** its run carries that source, which the deliveries sweep leaves alone. Its `dedup_key` is
+  the source and `:{interim|bought|final}`, one per line.
+- **A run's source, as kiff/agents takes it:** 1 to 64 of `a-z`, `0-9`, `.`, `_` and `-`, and only with a `dedup_key`, or
+  the run start is refused (`vectors/agents-run-source.json`, `runtime/src/cloud/runsource.ts`). So a source tafs cloud
+  builds from an id never holds the id itself: a pay's is `pay.` and a hash; a hand-off's is `handoff.{taf}.` and a hash
+  of its dedup key, with the run that handed it kept in tafs cloud's store; a delivery retry's is `delivery.` and a hash
+  of the run and place it retries, likewise kept, with a `dedup_key` per try.
 
 ## Keeping this page right
 
