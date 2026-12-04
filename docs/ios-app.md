@@ -1678,6 +1678,27 @@ and what's left out; `Views/BrowserWaysViews.swift` the screens; `App/AppModel+B
 - Every list is read item by item: one item that doesn't read is left out, never the rest, and a way this app doesn't know
   is never guessed. A tafs cloud without these fields draws as before.
 
+**Voice mode** (`Services/VoiceMode.swift`, `VoiceTurn.swift`, `VoiceWords.swift`, `VoiceSentences.swift`,
+`Views/VoiceButton.swift`): behind `VoiceMode.on`, **off in every build** until iOS 1.3. In a taf's chat, the headphones
+button talks to that taf hands-free and speaks its reply. Voice works with tafs only, never Coach, and never approves
+anything:
+- **Device speech only.** The device's recognizer (`DeviceSpeech`, `requiresOnDeviceRecognition`) and the device's voice.
+  A language the phone can't recognise itself doesn't start voice mode, with no server fallback. Only the words leave the
+  phone, as the chat's normal message; no audio is sent or kept, and no transcript beyond what the chat shows. The mic and
+  the voice share one session in voice-chat mode, whose echo cancelling keeps the phone from hearing itself; an utterance
+  inside what the phone is saying is ignored too.
+- **Read-back before any send.** What's heard is read back with a distinct sound and the app's own words ("Send to {taf}:
+  {words}?"). Only "send" or "yes", said while that read-back waits (8 s), sends it; silence or anything else discards it.
+  A taf's reply that says "say yes" sends nothing, since a reply is never a read-back.
+- **Coach is never reached.** Words only Coach can act on (a new taf, a Card, connecting an app) are kept, unsent, in
+  Coach's box, with "I'll keep that for your screen".
+- **The microphone** opens only on the button, closes after 30 s with nothing said, and closes when the app goes to the
+  background.
+- **Speaking.** A reply is spoken a sentence at a time as it streams, with a quiet tick while there's nothing to say.
+  Talking over it stops it.
+- **On a held call** (for the car and Needs you, next), only "hold it" and "remind me later" act; "approve", "yes",
+  "refuse" and the like, in each language the matcher has, get "Needs your phone" and do nothing (`VoiceWords`).
+
 **Watching a run** (`Views/RunWatchView.swift`, `App/AppModel+RunWatch.swift`): behind `RunWatch.on`, **off in every
 build** until the page masking is live for customers (hosted browser and the owner's Chrome), so 1.2 doesn't offer it.
 Once on, on a taf that uses the cloud browser, the connection on the taf's setup offers **Watch the run** to whoever

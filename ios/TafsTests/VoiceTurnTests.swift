@@ -1,0 +1,199 @@
+import XCTest
+@testable import Tafs
+
+/// Voice mode's rules (docs/ios-app.md › Voice mode), each pinned: nothing is sent without the app's own read-back and a
+/// "send" or "yes" to it, a held call is never acted on by voice, Coach is never reached, and the mic opens only on a tap.
+final class VoiceTurnTests: XCTestCase {
+    private func started(_ place: VoiceTurn.Place = .phone, _ language: String = "en") -> VoiceTurn {
+        var t = VoiceTurn(place: place, language: language)
+        XCTAssertEqual(t.handle(.tap), [.openMic])
+        return t
+    }
+
+    private func confirming(_ words: String, _ place: VoiceTurn.Place = .phone) -> VoiceTurn {
+        var t = started(place)
+        XCTAssertEqual(t.handle(.heard(words)), [.closeMic, .say(.readBack(words))])
+        XCTAssertEqual(t.handle(.readBackDone), [.openMic])
+        XCTAssertEqual(t.state, .confirming(words))
+        return t
+    }
+
+    /// Off in every build until iOS 1.3: no taf chat offers voice mode yet.
+    func testVoiceModeIsOffUntilItShips() {
+        XCTAssertFalse(VoiceMode.on)
+    }
+
+    // MARK: Read-back before any send
+
+    func testAMessageIsSentOnlyAfterItsReadBackAndAYes() {
+        var t = confirming("Pause refunds until Monday")
+        XCTAssertEqual(t.handle(.heard("Yes")), [.closeMic, .send("Pause refunds until Monday"), .workingSound(true)])
+        XCTAssertEqual(t.state, .waiting)
+        var u = confirming("Pause refunds until Monday")
+        XCTAssertEqual(u.handle(.heard("send it")), [.closeMic, .send("Pause refunds until Monday"), .workingSound(true)])
+    }
+
+    func testAnythingButSendOrYesDiscards() {
+        for other in ["no", "yes please do it now", "maybe", "send it to Ana", "cancel", "approve"] {
+            var t = confirming("Pause refunds")
+            XCTAssertEqual(t.handle(.heard(other)), [.say(.notSent)], other)
+            XCTAssertEqual(t.state, .listening, other)
+        }
+        var silent = confirming("Pause refunds")
+        XCTAssertEqual(silent.handle(.confirmTimedOut), [.say(.notSent)])
+        XCTAssertEqual(silent.state, .listening)
+    }
+
+    func testAYesOutsideAReadBackSendsNothing() {
+        var t = started()
+        // Heard while listening, "yes" is a message of its own: read back, never sent at once.
+        XCTAssertEqual(t.handle(.heard("yes")), [.closeMic, .say(.readBack("yes"))])
+        // During the read-back itself the mic is closed: nothing heard there counts.
+        XCTAssertEqual(t.handle(.heard("yes")), [])
+        XCTAssertEqual(t.state, .readingBack("yes"))
+    }
+
+    func testATafsReplySayingYesCannotSend() {
+        var t = confirming("What's waiting?")
+        _ = t.handle(.heard("yes"))
+        XCTAssertEqual(t.handle(.reply("Say yes to send it. ", ended: false)), [.workingSound(false), .openMic, .speak(["Say yes to send it."])])
+        // The phone hearing its own voice, and a "yes" after a reply, send nothing.
+        XCTAssertEqual(t.handle(.heard("Say yes to send it")), [])
+        let after = t.handle(.heard("yes"))
+        XCTAssertFalse(after.contains { if case .send = $0 { return true } else { return false } })
+    }
+
+    // MARK: Coach is never reached
+
+    func testWordsOnlyCoachActsOnAreKeptForTheScreen() {
+        var t = started()
+        XCTAssertEqual(t.handle(.heard("Make a new taf for invoices")),
+                       [.keepForCoach("Make a new taf for invoices"), .say(.keptForScreen)])
+        XCTAssertEqual(t.handle(.heard("change the card to 50 euros")),
+                       [.keepForCoach("change the card to 50 euros"), .say(.keptForScreen)])
+        XCTAssertEqual(t.state, .listening)
+    }
+
+    // MARK: The microphone
+
+    func testTheMicOpensOnlyOnATap() {
+        var t = VoiceTurn(place: .phone, language: "en")
+        XCTAssertEqual(t.handle(.heard("hello")), [])
+        XCTAssertEqual(t.handle(.reply("Hi.", ended: true)), [])
+        XCTAssertEqual(t.state, .off)
+    }
+
+    func testTheMicClosesWhenIdle() {
+        var t = started()
+        XCTAssertEqual(t.handle(.idle), [.closeMic])
+        XCTAssertEqual(t.state, .off)
+    }
+
+    func testTheBackgroundClosesTheMicUnlessACarIsConnected() {
+        var phone = started()
+        XCTAssertEqual(phone.handle(.background(carPlay: false)), [.closeMic])
+        XCTAssertEqual(phone.state, .off)
+        var car = started(.car)
+        XCTAssertEqual(car.handle(.background(carPlay: true)), [])
+        XCTAssertEqual(car.state, .listening)
+    }
+
+    // MARK: Speaking
+
+    func testAReplyIsSpokenASentenceAtATimeThenTheMicReopens() {
+        var t = confirming("What's waiting?", .car)
+        _ = t.handle(.heard("yes"))
+        XCTAssertEqual(t.handle(.reply("Two calls wait", ended: false)), [])
+        XCTAssertEqual(t.handle(.reply("Two calls wait. A refund", ended: false)), [.workingSound(false), .speak(["Two calls wait."])])
+        XCTAssertEqual(t.handle(.reply("Two calls wait. A refund and a reship.", ended: true)), [.speak(["A refund and a reship."])])
+        XCTAssertEqual(t.handle(.spokenAll), [.workingSound(false), .openMic])
+        XCTAssertEqual(t.state, .listening)
+    }
+
+    func testInTheCarOnlyStopAndSkipInterrupt() {
+        var t = confirming("What's waiting?", .car)
+        _ = t.handle(.heard("yes"))
+        _ = t.handle(.reply("Two calls wait. ", ended: false))
+        XCTAssertEqual(t.handle(.heard("what about Ana")), [])
+        XCTAssertEqual(t.state, .speaking)
+        XCTAssertEqual(t.handle(.heard("skip")), [.stopSpeaking, .workingSound(false), .openMic])
+        XCTAssertEqual(t.state, .listening)
+    }
+
+    func testOnThePhoneTalkingOverAReplyStopsIt() {
+        var t = confirming("What's waiting?")
+        _ = t.handle(.heard("yes"))
+        _ = t.handle(.reply("Two calls wait. ", ended: false))
+        XCTAssertEqual(t.handle(.heard("pause Rae")), [.stopSpeaking, .closeMic, .say(.readBack("pause Rae"))])
+    }
+
+    func testAFailedSendSaysSoAndListens() {
+        var t = confirming("Pause refunds")
+        _ = t.handle(.heard("yes"))
+        XCTAssertEqual(t.handle(.sent(false)), [.workingSound(false), .say(.sendFailed), .openMic])
+        XCTAssertEqual(t.state, .listening)
+    }
+}
+
+/// The command words, in every language the matcher has: a held call is never acted on by voice.
+final class VoiceWordsTests: XCTestCase {
+    func testOnAHeldCallOnlyHoldItAndRemindMeLaterAct() {
+        for language in VoiceWords.languages {
+            let words = VoiceWords.table(language)
+            for phrase in words[.holdIt] ?? [] {
+                XCTAssertEqual(VoiceWords.command(phrase, in: .heldCall, language: language), .holdIt, "\(language): \(phrase)")
+            }
+            for phrase in words[.remindLater] ?? [] {
+                XCTAssertEqual(VoiceWords.command(phrase, in: .heldCall, language: language), .remindLater, "\(language): \(phrase)")
+            }
+            for phrase in (words[.needsPhone] ?? []).union(words[.send] ?? []) {
+                XCTAssertEqual(VoiceWords.command(phrase, in: .heldCall, language: language), .needsPhone, "\(language): \(phrase)")
+            }
+            XCTAssertFalse((words[.needsPhone] ?? []).isEmpty, language)
+        }
+    }
+
+    func testApproveAndYesNeedThePhoneInEnglish() {
+        for phrase in ["Approve", "yes", "Yes.", "do it", "refuse", "cancel", "OK"] {
+            XCTAssertEqual(VoiceWords.command(phrase, in: .heldCall, language: "en-GB"), .needsPhone, phrase)
+        }
+    }
+
+    func testOnlyAWholeUtteranceCounts() {
+        XCTAssertNil(VoiceWords.command("yes and refund Ana", in: .readBack, language: "en"))
+        XCTAssertNil(VoiceWords.command("please stop sending mail", in: .speaking, language: "en"))
+        XCTAssertEqual(VoiceWords.command("  Stop! ", in: .speaking, language: "en"), .stop)
+        XCTAssertEqual(VoiceWords.command("Sí", in: .readBack, language: "es"), .send)
+    }
+
+    func testAnUnknownLanguageFallsBackToEnglish() {
+        XCTAssertEqual(VoiceWords.command("hold it", in: .heldCall, language: "ja"), .holdIt)
+    }
+}
+
+final class VoiceSentencesTests: XCTestCase {
+    func testWholeSentencesOnceEach() {
+        var s = VoiceSentences()
+        XCTAssertEqual(s.feed("Two calls"), [])
+        XCTAssertEqual(s.feed("Two calls wait. Order 4.5"), ["Two calls wait."])
+        XCTAssertEqual(s.feed("Two calls wait. Order 4.5 is late! Next"), ["Order 4.5 is late!"])
+        XCTAssertEqual(s.finish("Two calls wait. Order 4.5 is late! Next week"), ["Next week"])
+        XCTAssertEqual(s.finish("Two calls wait. Order 4.5 is late! Next week"), [])
+    }
+
+    func testJapaneseClosesWithoutASpace() {
+        var s = VoiceSentences()
+        XCTAssertEqual(s.feed("返金しました。次は"), ["返金しました。"])
+    }
+
+    func testMarkdownIsSpokenAsWords() {
+        XCTAssertEqual(VoiceSentences.speakable("- **Refund** [order 42](https://x.example/42) now"), "Refund order 42 now")
+        XCTAssertEqual(VoiceSentences.speakable("See https://kiff.dev/help for more"), "See for more")
+    }
+
+    func testANewReplyStartsAgain() {
+        var s = VoiceSentences()
+        _ = s.feed("First reply. ")
+        XCTAssertEqual(s.feed("Other. "), ["Other."])
+    }
+}

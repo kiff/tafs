@@ -5900,6 +5900,28 @@ enum Words {
         /// What you said stays in the message box, unsent.
         static var whatYouSaidStaysMessage: String { Words.line("voice.what_you_said_stays_message") }
     }
+    enum VoiceMode {
+        /// Voice mode ended.
+        static var ended: String { Words.line("voice_mode.ended") }
+        /// I'll keep that for your screen.
+        static var keptForScreen: String { Words.line("voice_mode.kept_for_screen") }
+        /// Listening
+        static var listening: String { Words.line("voice_mode.listening") }
+        /// Not sent.
+        static var notSent: String { Words.line("voice_mode.not_sent") }
+        /// Send to {taf}: {words}?
+        static func readBack(taf: String, words: String) -> String { Words.line("voice_mode.read_back", taf, words) }
+        /// Couldn't send. It's in the box.
+        static var sendFailed: String { Words.line("voice_mode.send_failed") }
+        /// Speaking
+        static var speaking: String { Words.line("voice_mode.speaking") }
+        /// Talk with {taf}
+        static func start(taf: String) -> String { Words.line("voice_mode.start", taf) }
+        /// End voice mode
+        static var stop: String { Words.line("voice_mode.stop") }
+        /// Thinking
+        static var thinking: String { Words.line("voice_mode.thinking") }
+    }
     enum Watch {
         /// All chats
         static var allChats: String { Words.line("watch.all_chats") }

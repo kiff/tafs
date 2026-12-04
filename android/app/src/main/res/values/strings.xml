@@ -2954,6 +2954,16 @@
     <string name="voice_title">Dictation</string>
     <string name="voice_voice_becomes_text_device_not">Your voice becomes text on this device. It isn\'t sent until you send it.</string>
     <string name="voice_what_you_said_stays_message">What you said stays in the message box, unsent.</string>
+    <string name="voice_mode_ended">Voice mode ended.</string>
+    <string name="voice_mode_kept_for_screen">I\'ll keep that for your screen.</string>
+    <string name="voice_mode_listening">Listening</string>
+    <string name="voice_mode_not_sent">Not sent.</string>
+    <string name="voice_mode_read_back">Send to %1$s: %2$s?</string>
+    <string name="voice_mode_send_failed">Couldn\'t send. It\'s in the box.</string>
+    <string name="voice_mode_speaking">Speaking</string>
+    <string name="voice_mode_start">Talk with %1$s</string>
+    <string name="voice_mode_stop">End voice mode</string>
+    <string name="voice_mode_thinking">Thinking</string>
     <string name="watch_all_chats">All chats</string>
     <string name="watch_all_your_tafs">All your tafs</string>
     <string name="watch_already_answered">Already answered, or it ended.</string>

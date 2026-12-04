@@ -1,0 +1,12 @@
+{
+  "voice_mode.ended": "Voice mode ended.",
+  "voice_mode.kept_for_screen": "I'll keep that for your screen.",
+  "voice_mode.listening": "Listening",
+  "voice_mode.not_sent": "Not sent.",
+  "voice_mode.read_back": "Send to {taf}: {words}?",
+  "voice_mode.send_failed": "Couldn't send. It's in the box.",
+  "voice_mode.speaking": "Speaking",
+  "voice_mode.start": "Talk with {taf}",
+  "voice_mode.stop": "End voice mode",
+  "voice_mode.thinking": "Thinking"
+}

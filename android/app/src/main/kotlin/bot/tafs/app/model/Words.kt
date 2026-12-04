@@ -3179,6 +3179,18 @@ object Words {
     val voiceBecomesTextDeviceNot: String get() = Res.s(R.string.voice_voice_becomes_text_device_not)
     val whatYouSaidStaysMessage: String get() = Res.s(R.string.voice_what_you_said_stays_message)
   }
+  object VoiceMode {
+    val ended: String get() = Res.s(R.string.voice_mode_ended)
+    val keptForScreen: String get() = Res.s(R.string.voice_mode_kept_for_screen)
+    val listening: String get() = Res.s(R.string.voice_mode_listening)
+    val notSent: String get() = Res.s(R.string.voice_mode_not_sent)
+    fun readBack(taf: String, words: String): String = Res.s(R.string.voice_mode_read_back, taf, words)
+    val sendFailed: String get() = Res.s(R.string.voice_mode_send_failed)
+    val speaking: String get() = Res.s(R.string.voice_mode_speaking)
+    fun start(taf: String): String = Res.s(R.string.voice_mode_start, taf)
+    val stop: String get() = Res.s(R.string.voice_mode_stop)
+    val thinking: String get() = Res.s(R.string.voice_mode_thinking)
+  }
   object Watch {
     val allChats: String get() = Res.s(R.string.watch_all_chats)
     val allYourTafs: String get() = Res.s(R.string.watch_all_your_tafs)

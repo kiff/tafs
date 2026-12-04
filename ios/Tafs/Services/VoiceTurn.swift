@@ -1,0 +1,201 @@
+import Foundation
+
+/// Voice mode's turns in a taf's chat (docs/ios-app.md › Voice mode), as a state machine with no device in it: events in,
+/// what to do out. `VoiceMode` runs it with the device's recognizer and voice, and its tests run it alone.
+///
+/// Voice is never a way to approve anything. What it can send is a message to a taf, and only after the app has read it
+/// back and heard "send" or "yes":
+/// - The mic opens only on a tap, closes after `idleLimit` with nothing said, and closes when the app goes to the
+///   background, unless CarPlay is connected.
+/// - What's heard is read back in the app's own words; only "send" or "yes", while that read-back is waiting, sends it.
+///   Silence, a timeout or anything else discards it. A taf's reply that says "say yes" can't send anything, since a reply
+///   is never a read-back.
+/// - Words only Coach can act on (a new taf, a Card, connecting an app) are kept, unsent, for Coach's box on the screen.
+/// - A reply is spoken a sentence at a time as it streams, with a quiet working sound while there's nothing to say.
+/// - On the phone, any speech over a reply stops it; in the car, only "stop" and "skip" do.
+struct VoiceTurn {
+    enum Place: Equatable { case phone, car }
+
+    enum State: Equatable {
+        case off
+        /// The mic is open for the person's words.
+        case listening
+        /// The app is reading `words` back; the mic is closed until it's done.
+        case readingBack(String)
+        /// The read-back is done and the mic waits for "send" or "yes" about `words`.
+        case confirming(String)
+        /// Sent; the taf's reply hasn't started.
+        case waiting
+        /// The reply is being spoken.
+        case speaking
+    }
+
+    enum Event: Equatable {
+        /// The headphones button.
+        case tap
+        /// A whole utterance, at a pause.
+        case heard(String)
+        /// The read-back's words and sound are done.
+        case readBackDone
+        /// `confirmLimit` passed with nothing said after the read-back.
+        case confirmTimedOut
+        /// `idleLimit` passed with nothing said while listening.
+        case idle
+        /// The message reached the chat, or didn't.
+        case sent(Bool)
+        /// The reply so far, and whether it has ended.
+        case reply(String, ended: Bool)
+        /// Everything handed to the voice has been said.
+        case spokenAll
+        /// The app went to the background; `carPlay` when a car is connected.
+        case background(carPlay: Bool)
+    }
+
+    enum Line: Equatable {
+        /// "Send to {taf}: {words}?"
+        case readBack(String)
+        /// "Not sent."
+        case notSent
+        /// "I'll keep that for your screen."
+        case keptForScreen
+        /// "Couldn't send. It's in the box."
+        case sendFailed
+    }
+
+    enum Action: Equatable {
+        case openMic, closeMic
+        case say(Line)
+        case speak([String])
+        case stopSpeaking
+        case workingSound(Bool)
+        case send(String)
+        /// Kept unsent in Coach's box on the screen; it never sends itself.
+        case keepForCoach(String)
+    }
+
+    static let idleLimit: TimeInterval = 30
+    static let confirmLimit: TimeInterval = 8
+
+    let place: Place
+    let language: String
+    private(set) var state: State = .off
+    private var sentences = VoiceSentences()
+    private var replyEnded = false
+    /// What the voice has been given to say in this reply, folded: an utterance inside it is the phone hearing itself.
+    private var saying = ""
+
+    init(place: Place, language: String) {
+        self.place = place
+        self.language = language
+    }
+
+    mutating func handle(_ event: Event) -> [Action] {
+        switch (event, state) {
+        case (.tap, .off):
+            state = .listening
+            return [.openMic]
+        case (.tap, _):
+            return end()
+
+        case (.background(let carPlay), _) where state != .off:
+            return carPlay ? [] : end()
+
+        case (.idle, .listening):
+            return end()
+
+        case (.heard(let words), .listening):
+            let words = words.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !words.isEmpty else { return [] }
+            if VoiceWords.normalized(words) == "stop" { return end() }
+            if VoiceWords.onlyCoach(words, language: language) {
+                return [.keepForCoach(words), .say(.keptForScreen)]
+            }
+            state = .readingBack(words)
+            return [.closeMic, .say(.readBack(words))]
+
+        case (.readBackDone, .readingBack(let words)):
+            state = .confirming(words)
+            return [.openMic]
+
+        case (.heard(let reply), .confirming(let words)):
+            if VoiceWords.command(reply, in: .readBack, language: language) == .send {
+                state = .waiting
+                sentences = VoiceSentences()
+                replyEnded = false
+                saying = ""
+                return [.closeMic, .send(words), .workingSound(true)]
+            }
+            state = .listening
+            return [.say(.notSent)]
+        case (.confirmTimedOut, .confirming):
+            state = .listening
+            return [.say(.notSent)]
+
+        case (.sent(false), .waiting):
+            state = .listening
+            return [.workingSound(false), .say(.sendFailed), .openMic]
+        case (.sent(true), _):
+            return []
+
+        case (.reply(let text, let ended), .waiting), (.reply(let text, let ended), .speaking):
+            replyEnded = ended
+            let now = ended ? sentences.finish(text) : sentences.feed(text)
+            guard !now.isEmpty else {
+                if ended, state == .waiting { return listenAgain() }
+                return []
+            }
+            var out: [Action] = []
+            if state == .waiting {
+                out.append(.workingSound(false))
+                if place == .phone { out.append(.openMic) }
+            }
+            state = .speaking
+            saying += " " + now.map(VoiceWords.normalized).joined(separator: " ")
+            out.append(.speak(now))
+            return out
+
+        case (.spokenAll, .speaking):
+            if replyEnded { return listenAgain() }
+            return [.workingSound(true)]
+
+        case (.heard(let words), .speaking):
+            switch place {
+            case .car:
+                switch VoiceWords.command(words, in: .speaking, language: language) {
+                case .stop?: return [.stopSpeaking] + end()
+                case .skip?: return [.stopSpeaking] + listenAgain()
+                default: return []
+                }
+            case .phone:
+                // The phone hearing its own voice is never the person: ignored.
+                let said = VoiceWords.normalized(words)
+                if said.isEmpty || saying.contains(said) { return [] }
+                // Talking over a reply stops it; the words are then a new turn of their own.
+                state = .listening
+                var out: [Action] = [.stopSpeaking]
+                if let c = VoiceWords.command(words, in: .speaking, language: language), c == .stop || c == .skip {
+                    return out
+                }
+                out += handle(.heard(words))
+                return out
+            }
+
+        default:
+            return []
+        }
+    }
+
+    private mutating func listenAgain() -> [Action] {
+        state = .listening
+        return [.workingSound(false), .openMic]
+    }
+
+    private mutating func end() -> [Action] {
+        let was = state
+        state = .off
+        var out: [Action] = [.closeMic]
+        if was == .speaking { out.append(.stopSpeaking) }
+        if was == .waiting || was == .speaking { out.append(.workingSound(false)) }
+        return out
+    }
+}
