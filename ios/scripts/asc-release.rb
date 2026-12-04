@@ -545,14 +545,16 @@ module AscRelease
   end
 
   # Apple's words with anything that could be an id, a key, an address or an account taken out, as … (the log is public):
-  # control characters and line breaks first, then in this order an email address, a URL, a run of 20 or more letters,
+  # control and format characters (bidi overrides) and line breaks first, then in this order an email address, a URL, a
+  # phone number (7 or more digits joined by spaces, ., -, ( or ), with a + or ( before), a run of 20 or more letters,
   # digits, _ and - that holds a digit (an id, a UUID, a token; a field's name like contentRightsDeclaration stays, so the
   # refusal says what's missing), a number of 6 or more digits (the app's id, a build's, a
   # product's), and 8 or more capitals and digits mixed (a key's id). Cut at 300 characters, never inside a masked part.
   def masked_detail(text)
-    out = text.to_s.gsub(/[[:cntrl:]]+/, " ").gsub(/\s+/, " ").strip
+    out = text.to_s.gsub(/[[:cntrl:]\p{Cf}]+/, " ").gsub(/\s+/, " ").strip
               .gsub(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/, "…")
               .gsub(%r{https?://\S+}i, "…")
+              .gsub(/[+(]?\d[\d .()-]*\d/) { |run| run.count("0-9") >= 7 ? "…" : run }
               .gsub(/[A-Za-z0-9_-]{20,}/) { |run| run.match?(/\d/) ? "…" : run }
               .gsub(/\d{6,}/, "…")
               .gsub(/\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{8,}\b/, "…")

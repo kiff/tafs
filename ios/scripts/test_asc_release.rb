@@ -377,6 +377,18 @@ class AscReleaseTest < Minitest::Test
     assert_equal "App Store Connect answered 409 at setting manual release (ENTITY_ERROR.ATTRIBUTE.INVALID): releaseType can't be set now at /data/attributes/releaseType", err.message
   end
 
+  def test_a_phone_number_is_masked_and_a_version_or_build_is_kept
+    assert_equal "Contact phone … is invalid", AscRelease.masked_detail("Contact phone +33 6 12 34 56 78 is invalid")
+    assert_equal "phone … for review", AscRelease.masked_detail("phone (415) 555-0132 for review")
+    assert_equal "version 1.1 (build 5178) is not valid", AscRelease.masked_detail("version 1.1 (build 5178) is not valid")
+  end
+
+  def test_format_characters_go_so_a_detail_cant_reorder_the_line
+    out = AscRelease.masked_detail("evil \u202Etxet\u202C and \u200Bzero")
+    refute_match(/[\u202E\u202C\u200B]/, out)
+    assert_equal "evil txet and zero", out
+  end
+
   def test_a_long_detail_is_cut_at_300_characters_quickly_and_only_three_errors_are_read
     long = ("word " * 300) + ("x" * 1000)
     data = { "errors" => Array.new(5) { |n| { "code" => "X#{n}", "detail" => "#{n} #{long}" } } }
