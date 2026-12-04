@@ -23,11 +23,12 @@
 # prepare  makes the version (releaseType MANUAL from the start), or takes it if it's still PREPARE_FOR_SUBMISSION, attaches
 #          the TestFlight build named by its number (VALID only), sets What's New in each locale from <folder>/<locale>.txt,
 #          then reads all three back; a locale the version has no localization for stops it before any What's New is set.
-# submit   new subscriptions go in with the version: each product id named must be READY_TO_SUBMIT, and any subscription
-#          that's READY_TO_SUBMIT but not named stops the run (a version never goes without a product it sells).
+# submit   new products go in with the version, subscriptions and consumables (credit packs) alike: each product id named
+#          must be READY_TO_SUBMIT, and any subscription or consumable that's READY_TO_SUBMIT but not named stops the run
+#          (a version never goes without a product it sells).
 #          The version must be PREPARE_FOR_SUBMISSION with a build; it sets releaseType MANUAL,
 #          reads it back (and stops unless it's MANUAL), then submits the version for review (in a new submission, or an open one holding nothing else) and reads the state back.
-#          It fails unless every named subscription reads back WAITING_FOR_REVIEW or IN_REVIEW. If one POST failed partway,
+#          It fails unless every named product reads back WAITING_FOR_REVIEW or IN_REVIEW. If one POST failed partway,
 #          a re-run naming the same products stops (the first is no longer ready): name only the ones left.
 #
 # The steps are in AscRelease.run, which takes the API as a function, so test_asc_release.rb runs them against canned
@@ -77,7 +78,7 @@ module AscRelease
       raise Failure, "#{label} is #{state}, not ready to submit (#{SUBMITTABLE.join(" or ")}): nothing was submitted" unless SUBMITTABLE.include?(state)
       build = api.("get", "/v1/appStoreVersions/#{v["id"]}/build", "the version's build", nil, [404])[1]["data"]
       raise Failure, "#{label} has no build attached: nothing was submitted" unless build.is_a?(Hash)
-      subs = new_subscriptions(api, app_id, products)
+      subs = new_products(api, app_id, products)
       api.("patch", "/v1/appStoreVersions/#{v["id"]}", "setting manual release",
            { data: { type: "appStoreVersions", id: v["id"], attributes: { releaseType: "MANUAL" } } })
       back = api.("get", "/v1/appStoreVersions/#{v["id"]}", "the release type")[1].dig("data", "attributes", "releaseType")
@@ -103,15 +104,20 @@ module AscRelease
              { data: { type: "reviewSubmissionItems", relationships: { reviewSubmission: { data: { type: "reviewSubmissions", id: sub["id"] } },
                                                                       appStoreVersion: { data: { type: "appStoreVersions", id: v["id"] } } } } })
       end
-      subs.each do |product, sid|
-        api.("post", "/v1/subscriptionSubmissions", "submitting #{product}",
-             { data: { type: "subscriptionSubmissions", relationships: { subscription: { data: { type: "subscriptions", id: sid } } } } })
+      subs.each do |product, (kind, sid)|
+        if kind == :subscription
+          api.("post", "/v1/subscriptionSubmissions", "submitting #{product}",
+               { data: { type: "subscriptionSubmissions", relationships: { subscription: { data: { type: "subscriptions", id: sid } } } } })
+        else
+          api.("post", "/v1/inAppPurchaseSubmissions", "submitting #{product}",
+               { data: { type: "inAppPurchaseSubmissions", relationships: { inAppPurchaseV2: { data: { type: "inAppPurchases", id: sid } } } } })
+        end
       end
       api.("patch", "/v1/reviewSubmissions/#{sub["id"]}", "submitting",
            { data: { type: "reviewSubmissions", id: sub["id"], attributes: { submitted: true } } })
       out.puts "#{label}: submitted for review"
       unless subs.empty?
-        states = subscription_states(api, app_id)
+        states = subscription_states(api, app_id).merge(in_app_purchase_states(api, app_id))
         subs.each_key { |product| out.puts "#{product}: #{states.dig(product, :state) || "unknown"}" }
         missed = subs.keys.reject { |product| IN_REVIEW.include?(states.dig(product, :state)) }
         raise Failure, "#{label} was submitted, but #{missed.join(", ")} #{missed.size == 1 ? "isn't" : "aren't"} in review (#{IN_REVIEW.join(" or ")}): look at them in App Store Connect" unless missed.empty?
@@ -220,17 +226,28 @@ module AscRelease
     included.to_h { |i| [i.dig("attributes", "productId"), { id: i["id"], state: i.dig("attributes", "state") }] }
   end
 
-  # The new subscriptions to send with the version, by product id: each one named must be READY_TO_SUBMIT, and every
-  # READY_TO_SUBMIT one must be named. Checked before anything is written; answers {product => subscription id}.
-  def new_subscriptions(api, app_id, products)
-    states = subscription_states(api, app_id)
+  # The products named, each {product => [:subscription or :in_app_purchase, id]}: every one READY_TO_SUBMIT, and no
+  # subscription or consumable READY_TO_SUBMIT left unnamed. Fails closed, writing nothing.
+  def new_products(api, app_id, products)
+    subscriptions = subscription_states(api, app_id)
+    consumables = in_app_purchase_states(api, app_id)
+    states = subscriptions.transform_values { |v| v.merge(kind: :subscription) }
+                          .merge(consumables.transform_values { |v| v.merge(kind: :in_app_purchase) })
     unknown = products.reject { |p| states.key?(p) }
-    raise Failure, "no subscription #{unknown.join(", ")}: nothing was submitted" unless unknown.empty?
+    raise Failure, "no subscription or in-app purchase #{unknown.join(", ")}: nothing was submitted" unless unknown.empty?
     not_ready = products.reject { |p| states[p][:state] == "READY_TO_SUBMIT" }
     raise Failure, "#{not_ready.map { |p| "#{p} is #{states[p][:state]}" }.join(", ")}, not READY_TO_SUBMIT: nothing was submitted" unless not_ready.empty?
     unnamed = states.select { |p, v| v[:state] == "READY_TO_SUBMIT" && !products.include?(p) }.keys
     raise Failure, "#{unnamed.join(", ")} #{unnamed.size == 1 ? "is" : "are"} ready to submit but not named: name it or nothing goes (nothing was submitted)" unless unnamed.empty?
-    products.to_h { |p| [p, states[p][:id]] }
+    products.to_h { |p| [p, [states[p][:kind], states[p][:id]]] }
+  end
+
+  # The app's in-app purchases (consumables: the credit packs) by product id: {product => {id:, state:}}. It fails closed:
+  # more than one page means some weren't read, and then nothing is submitted.
+  def in_app_purchase_states(api, app_id)
+    page = api.("get", "/v1/apps/#{app_id}/inAppPurchasesV2?limit=200", "the in-app purchases")[1]
+    raise Failure, "more in-app purchases than one page: nothing was submitted" if page.dig("links", "next")
+    (page["data"] || []).to_h { |i| [i.dig("attributes", "productId"), { id: i["id"], state: i.dig("attributes", "state") }] }
   end
 
   # Makes or takes the version, attaches the build, sets What's New, and reads all three back. Prints no id.
