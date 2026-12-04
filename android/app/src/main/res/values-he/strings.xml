@@ -251,6 +251,7 @@
     <string name="billing_pending_credits">הרכישה ממתינה לאישור. הקרדיטים שלך יתווספו כשהיא תושלם.</string>
     <string name="billing_plan_could_not_read_kiff">לא ניתן היה לקרוא את התוכנית מ-KIFF: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s הוא מנוי של %2$s אחד ב-%3$s, המחויב בחשבון Apple שלך. הוא מתחדש כל %4$s עד שתבטל.</string>
+    <string name="billing_plans_could_not_read">לא ניתן היה לקרוא את התוכניות: %1$s</string>
     <string name="billing_play_cant_sell">Google Play לא יכול למכור בטלפון הזה, ולכן אי אפשר לקנות כאן כלום.</string>
     <string name="billing_play_couldnt_open">Google Play לא הצליח לפתוח את הרכישה.</string>
     <string name="billing_play_couldnt_read">לא ניתן היה לקרוא את Google Play.</string>
@@ -1889,9 +1890,13 @@
     <string name="people_uses">משתמש ב-%1$s</string>
     <string name="people_uses_none">עדיין לא משתמש באף taf</string>
     <string name="plans_buy_web">קנייה ב-kiff.dev</string>
+    <string name="plans_choose">בחירה ב-%1$s</string>
     <string name="plans_choose_price">בחירה ב-%1$s · %2$s לחודש</string>
     <string name="plans_compare">השוואת תוכניות</string>
     <string name="plans_current">התוכנית הנוכחית</string>
+    <string name="plans_everything_in">כל מה שיש ב-%1$s, ובנוסף:</string>
+    <string name="plans_not_available">לא זמין כאן כרגע.</string>
+    <string name="plans_not_available_app_store">%1$s לא זמין כרגע ב-App Store.</string>
     <string name="plans_per_thousand">%1$s לכל %2$s קרדיטים</string>
     <string name="plans_what_you_get">מה מקבלים</string>
     <string name="purchase_unreadable">אי אפשר לקרוא את הרכישה הזו, ולכן אי אפשר לאשר אותה.</string>
@@ -2761,6 +2766,7 @@
     <string name="usage_buy">הוספת קרדיטים</string>
     <string name="usage_buying">קונה…</string>
     <string name="usage_cancel_solo">ביטול Solo</string>
+    <string name="usage_change_plan">שינוי תוכנית</string>
     <string name="usage_choose_plan">בחירת תוכנית</string>
     <string name="usage_company_billed_kiff_solo_bought">Company מחויב כעת על ידי KIFF. ה-Solo שנרכש ב-App Store מתחדש ב-%1$s אלא אם הוא יבוטל, מחשבון Apple שרכש אותו.</string>
     <string name="usage_credits">קרדיטים</string>

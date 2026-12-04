@@ -267,6 +267,7 @@ object Words {
     val pendingCredits: String get() = Res.s(R.string.billing_pending_credits)
     fun planCouldNotReadKiff(why: String): String = Res.s(R.string.billing_plan_could_not_read_kiff, why)
     fun planSubscriptionOneChargedYour(plan: String, period: String, price: String, period2: String): String = Res.s(R.string.billing_plan_subscription_one_charged_your, plan, period, price, period2)
+    fun plansCouldNotRead(why: String): String = Res.s(R.string.billing_plans_could_not_read, why)
     val playCantSell: String get() = Res.s(R.string.billing_play_cant_sell)
     val playCouldntOpen: String get() = Res.s(R.string.billing_play_couldnt_open)
     val playCouldntRead: String get() = Res.s(R.string.billing_play_couldnt_read)
@@ -1895,9 +1896,13 @@ object Words {
   }
   object Plans {
     val buyWeb: String get() = Res.s(R.string.plans_buy_web)
+    fun choose(plan: String): String = Res.s(R.string.plans_choose, plan)
     fun choosePrice(plan: String, price: String): String = Res.s(R.string.plans_choose_price, plan, price)
     val compare: String get() = Res.s(R.string.plans_compare)
     val current: String get() = Res.s(R.string.plans_current)
+    fun everythingIn(plan: String): String = Res.s(R.string.plans_everything_in, plan)
+    val notAvailable: String get() = Res.s(R.string.plans_not_available)
+    fun notAvailableAppStore(plan: String): String = Res.s(R.string.plans_not_available_app_store, plan)
     fun perThousand(price: String, thousand: String): String = Res.s(R.string.plans_per_thousand, price, thousand)
     val whatYouGet: String get() = Res.s(R.string.plans_what_you_get)
   }
@@ -2903,6 +2908,7 @@ object Words {
     val buy: String get() = Res.s(R.string.usage_buy)
     val buying: String get() = Res.s(R.string.usage_buying)
     val cancelSolo: String get() = Res.s(R.string.usage_cancel_solo)
+    val changePlan: String get() = Res.s(R.string.usage_change_plan)
     val choosePlan: String get() = Res.s(R.string.usage_choose_plan)
     fun companyBilledKiffSoloBought(time: String): String = Res.s(R.string.usage_company_billed_kiff_solo_bought, time)
     val credits: String get() = Res.s(R.string.usage_credits)

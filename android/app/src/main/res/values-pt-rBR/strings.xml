@@ -244,6 +244,7 @@
     <string name="billing_pending_credits">A compra está aguardando aprovação. Os seus créditos são adicionados quando ela for concluída.</string>
     <string name="billing_plan_could_not_read_kiff">Não foi possível ler o plano a partir do KIFF: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">O %1$s é uma assinatura por %2$s, a %3$s, cobrada na sua conta Apple. É renovada a cada %4$s até você cancelar.</string>
+    <string name="billing_plans_could_not_read">Não foi possível ler os planos: %1$s</string>
     <string name="billing_play_cant_sell">O Google Play não pode vender neste telefone, por isso não é possível comprar nada aqui.</string>
     <string name="billing_play_couldnt_open">O Google Play não conseguiu abrir a compra.</string>
     <string name="billing_play_couldnt_read">Não foi possível ler o Google Play.</string>
@@ -1827,9 +1828,13 @@
     <string name="people_uses">Usa %1$s</string>
     <string name="people_uses_none">Ainda não usa nenhum taf</string>
     <string name="plans_buy_web">Comprar em kiff.dev</string>
+    <string name="plans_choose">Escolher %1$s</string>
     <string name="plans_choose_price">Escolher %1$s · %2$s por mês</string>
     <string name="plans_compare">Comparar planos</string>
     <string name="plans_current">Plano atual</string>
+    <string name="plans_everything_in">Tudo o que o %1$s inclui e ainda:</string>
+    <string name="plans_not_available">Indisponível aqui no momento.</string>
+    <string name="plans_not_available_app_store">O %1$s não está disponível na App Store no momento.</string>
     <string name="plans_per_thousand">%1$s por %2$s créditos</string>
     <string name="plans_what_you_get">O que você recebe</string>
     <string name="purchase_unreadable">Esta compra não pode ser lida, por isso não pode ser aprovada.</string>
@@ -2690,6 +2695,7 @@
     <string name="usage_buy">Adicionar créditos</string>
     <string name="usage_buying">Comprando…</string>
     <string name="usage_cancel_solo">Cancelar o Solo</string>
+    <string name="usage_change_plan">Mudar de plano</string>
     <string name="usage_choose_plan">Escolher um plano</string>
     <string name="usage_company_billed_kiff_solo_bought">O Company é agora faturado pelo KIFF. O Solo comprado na App Store renova-se a %1$s a menos que seja cancelado, a partir da conta Apple que o comprou.</string>
     <string name="usage_credits">Créditos</string>

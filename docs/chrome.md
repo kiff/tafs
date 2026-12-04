@@ -25,6 +25,7 @@ it changes all three.
 | `chrome/src/runner.js` | Runs checked steps in the run's own tabs. |
 | `chrome/src/sites.js` | Where a run may go, enforced in the extension. |
 | `chrome/src/guard.js` | The act rules, mirroring planque's `browser.Refuse`. |
+| `chrome/src/refused.js` | Whether a site refused the run (`site_refused`), as planque's hosted browser reads it. |
 | `chrome/src/page.js`, `mask.js` | The content script: reads a page as the taf sees it, masks, does one act. |
 | `chrome/src/dialogs.js` | In a run's tabs only: the page's dialogs stop blocking, and a confirm is never accepted. |
 | `chrome/src/store.js` | What's kept in IndexedDB: the key pair, the pairing, the KIFF session and the begun Coach chats; and this profile's random id in `chrome.storage.local` ("What's kept"). |
@@ -474,6 +475,7 @@ error = {code, detail?}      // detail never carries page text
 | `dialog_open` | the page raised a dialog since the read |
 | `paused_by_owner`, `paused_failures`, `paused_no_progress`, `stopped` | the run is paused or stopped |
 | `page_unresponsive`, `browser_unavailable` | the page didn't answer in 20 s, or Chrome failed |
+| `site_refused` | the site refused the run (`refused.js`, as [vectors/page-refused.json](../vectors/page-refused.json) says and planque's hosted browser reads it): on an `open`, or a `read` from the page's start, the page loaded a captcha or a bot check (by its host, or by its path on a shared host), answered 401, 403 or 429, or answered 2xx with nothing on it. The answer is `{code: "site_refused", why}`, `why` being `captcha`, `bot_check`, `denied` or `empty`; the page and what it loaded never leave. The loads and the status are what Chrome's network layer saw the run's tab's document ask for (`webRequest`: every frame's, however many, whatever the page does to its own timeline), each document's its own: begun with its request, its own once it commits (`webNavigation.onCommitted`), and its own again when Chrome restores it from the back/forward cache with no request (by its `documentId`, for the tab's last 20). What a site's service worker fetches has no tab in Chrome's events: it counts for the run's tab whose document is of the origin that asked for it (`initiator`), a document no request of the tab's brought begins its own record, and the page's own timeline (`performance`, every entry) is read beside the record, its status standing in when no headers came; a timeline that can't be read answers `browser_unavailable`, and only the first challenge by host and by path and the document's status are kept, never an address; the listeners have no extraInfoSpec, and pass over any tab that isn't a run's. A status Chrome doesn't give is 0, and is never read as denied or empty. Without Chrome's network events the read answers `browser_unavailable`; a tab whose page loaded before it joined the run isn't the run's page to be refused. planque says it as it says the hosted browser's, and the taf stops there |
 | `page_too_large` | an `open` or a `read` whose answer is over 120 KB even with its page cut (its fields and controls alone are over), the relay's limit with room to spare; a step that ran answers `page_dropped` instead |
 
 planque uses the same codes. It adds `chrome_offline` for a step that found no connection within 60 s, and then nothing
@@ -514,7 +516,14 @@ was done.
   4. allow the sensitive sites the phone allowed by name, only within a granted site, and exactly that site and its subdomains;
   5. block Chrome's own pages and the Web Store (which no grant opens, even allowed), plain `http`, and any address with user
      info before its host (`https://x@bank.example/`), which `refuseURL` refuses outright and the label patterns couldn't see
-     past.
+     past;
+  6. **say it's an agent:** every request of the run's tab, of any type (the page's own `fetch`es included), carries Chrome's own
+     User-Agent with `KIFF-User/1 (+https://agent.kiff.dev)` after it (`KIFF_USER`, `agentUA`), so a taf never hides being one.
+     It's the highest, since Chrome drops a header rule below a matching allow; it blocks and allows nothing. The owner's own tabs
+     send Chrome's User-Agent unchanged. It goes with the run's other rules. **Only that request header says it:** the page's
+     `navigator.userAgent`, `userAgentData` and Chrome's `Sec-CH-UA` client hints stay Chrome's own. A site's service worker
+     sends with no tab, so its fetches go without it: marking requests with no tab would mark the owner's own visits to that
+     site too. The person's own steps in that tab (a sign-in, a handed-over payment, a card frame) carry it like the run's.
 
   So a link, a redirect, a form submit or a page's own script to another host, or to a sensitive one under a granted site
   (`bank.example.com` under `example.com`, `accounts.google.com` under `google.com`), is refused by Chrome before the request

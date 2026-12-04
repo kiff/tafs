@@ -5,6 +5,7 @@
   "usage.buy": "ক্রেডিট যোগ করুন",
   "usage.buying": "কেনা হচ্ছে…",
   "usage.cancel_solo": "Solo বাতিল করুন",
+  "usage.change_plan": "পরিকল্পনা বদলান",
   "usage.choose_plan": "একটি পরিকল্পনা বেছে নিন",
   "usage.company_billed_kiff_solo_bought": "Company এখন KIFF বিল করে। App Store-এ কেনা Solo, যে Apple অ্যাকাউন্ট কিনেছে সেখান থেকে বাতিল না করলে, {time}-এ নবায়ন হয়।",
   "usage.credits": "ক্রেডিট",

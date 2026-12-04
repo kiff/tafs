@@ -237,6 +237,7 @@
     <string name="billing_pending_credits">ការទិញកំពុងរង់ចាំការអនុម័ត។ ក្រេឌីតរបស់អ្នកត្រូវបានបន្ថែមនៅពេលវារួចរាល់។</string>
     <string name="billing_plan_could_not_read_kiff">មិនអាចអានគម្រោងពី KIFF បានទេ៖ %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s គឺជាការជាវរយៈពេលមួយ%2$s តម្លៃ %3$s គិតលើគណនី Apple របស់អ្នក។ វាបន្តរាល់%4$s រហូតដល់អ្នកបោះបង់។</string>
+    <string name="billing_plans_could_not_read">មិនអាចអានគម្រោងបានទេ៖ %1$s</string>
     <string name="billing_play_cant_sell">Google Play មិនអាចលក់នៅលើទូរសព្ទនេះទេ ដូច្នេះគ្មានអ្វីអាចទិញនៅទីនេះបានទេ។</string>
     <string name="billing_play_couldnt_open">Google Play មិនអាចបើកការទិញបានទេ។</string>
     <string name="billing_play_couldnt_read">មិនអាចអាន Google Play បានទេ។</string>
@@ -1765,9 +1766,13 @@
     <string name="people_uses">ប្រើ %1$s</string>
     <string name="people_uses_none">មិនទាន់ប្រើ taf ណាទេ</string>
     <string name="plans_buy_web">ទិញនៅលើ kiff.dev</string>
+    <string name="plans_choose">ជ្រើស %1$s</string>
     <string name="plans_choose_price">ជ្រើស %1$s · %2$s ក្នុងមួយខែ</string>
     <string name="plans_compare">ប្រៀបធៀបគម្រោង</string>
     <string name="plans_current">គម្រោងបច្ចុប្បន្ន</string>
+    <string name="plans_everything_in">អ្វីៗទាំងអស់ក្នុង %1$s បូកនឹង៖</string>
+    <string name="plans_not_available">មិនមាននៅទីនេះឥឡូវនេះទេ។</string>
+    <string name="plans_not_available_app_store">%1$s មិនមានពី App Store ឥឡូវនេះទេ។</string>
     <string name="plans_per_thousand">%1$s ក្នុងមួយ %2$s ក្រេឌីត</string>
     <string name="plans_what_you_get">អ្វីដែលអ្នកទទួលបាន</string>
     <string name="purchase_unreadable">មិនអាចអានការទិញនេះបានទេ ដូច្នេះមិនអាចអនុម័តបានទេ។</string>
@@ -2619,6 +2624,7 @@
     <string name="usage_buy">បន្ថែមក្រេឌីត</string>
     <string name="usage_buying">កំពុងទិញ…</string>
     <string name="usage_cancel_solo">បោះបង់ Solo</string>
+    <string name="usage_change_plan">ប្ដូរគម្រោង</string>
     <string name="usage_choose_plan">ជ្រើសរើសគម្រោង</string>
     <string name="usage_company_billed_kiff_solo_bought">ឥឡូវនេះ KIFF គិតប្រាក់ Company។ Solo ដែលបានទិញក្នុង App Store នឹងបន្តនៅ %1$s លុះត្រាតែបោះបង់ ពីគណនី Apple ដែលបានទិញវា។</string>
     <string name="usage_credits">ក្រេឌីត</string>

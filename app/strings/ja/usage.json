@@ -5,6 +5,7 @@
   "usage.buy": "クレジットを追加",
   "usage.buying": "購入しています…",
   "usage.cancel_solo": "Soloを解約",
+  "usage.change_plan": "プランを変更",
   "usage.choose_plan": "プランを選択",
   "usage.company_billed_kiff_solo_bought": "CompanyはKIFFから請求されるようになりました。App Storeで購入したSoloは、解約しない限り{time}に更新されます。購入したApple IDから解約してください。",
   "usage.credits": "クレジット",

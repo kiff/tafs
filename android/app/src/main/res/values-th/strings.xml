@@ -237,6 +237,7 @@
     <string name="billing_pending_credits">การซื้อรอการอนุมัติ เครดิตของคุณจะถูกเพิ่มเมื่อเสร็จสิ้น</string>
     <string name="billing_plan_could_not_read_kiff">อ่านแพ็กเกจจาก KIFF ไม่ได้: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s เป็นการสมัครใช้งาน %3$s / %2$s เรียกเก็บจากบัญชี Apple ของคุณ ต่ออายุอัตโนมัติเมื่อสิ้นสุดแต่ละรอบ (%4$s) จนกว่าคุณจะยกเลิก</string>
+    <string name="billing_plans_could_not_read">อ่านแพ็กเกจไม่ได้: %1$s</string>
     <string name="billing_play_cant_sell">Google Play ขายบนโทรศัพท์เครื่องนี้ไม่ได้ จึงซื้ออะไรที่นี่ไม่ได้</string>
     <string name="billing_play_couldnt_open">Google Play เปิดการซื้อไม่ได้</string>
     <string name="billing_play_couldnt_read">อ่าน Google Play ไม่ได้</string>
@@ -1765,9 +1766,13 @@
     <string name="people_uses">ใช้ %1$s</string>
     <string name="people_uses_none">ยังไม่ได้ใช้ taf ใด</string>
     <string name="plans_buy_web">ซื้อบน kiff.dev</string>
+    <string name="plans_choose">เลือก %1$s</string>
     <string name="plans_choose_price">เลือก %1$s · %2$s ต่อเดือน</string>
     <string name="plans_compare">เปรียบเทียบแพ็กเกจ</string>
     <string name="plans_current">แพ็กเกจปัจจุบัน</string>
+    <string name="plans_everything_in">ทุกอย่างใน %1$s และเพิ่ม:</string>
+    <string name="plans_not_available">ขณะนี้ไม่มีให้เลือกที่นี่</string>
+    <string name="plans_not_available_app_store">ขณะนี้ %1$s ยังไม่มีใน App Store</string>
     <string name="plans_per_thousand">%1$s ต่อ %2$s เครดิต</string>
     <string name="plans_what_you_get">สิ่งที่คุณได้รับ</string>
     <string name="purchase_unreadable">อ่านการซื้อนี้ไม่ได้ จึงอนุมัติไม่ได้</string>
@@ -2619,6 +2624,7 @@
     <string name="usage_buy">เพิ่มเครดิต</string>
     <string name="usage_buying">กำลังซื้อ…</string>
     <string name="usage_cancel_solo">ยกเลิก Solo</string>
+    <string name="usage_change_plan">เปลี่ยนแพ็กเกจ</string>
     <string name="usage_choose_plan">เลือกแพ็กเกจ</string>
     <string name="usage_company_billed_kiff_solo_bought">ขณะนี้ Company เรียกเก็บโดย KIFF Solo ที่ซื้อบน App Store จะต่ออายุเมื่อ %1$s เว้นแต่ถูกยกเลิก จากบัญชี Apple ที่ซื้อ</string>
     <string name="usage_credits">เครดิต</string>
