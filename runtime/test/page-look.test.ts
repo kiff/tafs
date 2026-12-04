@@ -15,6 +15,8 @@ interface Page {
 interface Vector {
   about: string; why: string[]; sensitive: string;
   kinds: Record<"password_autocomplete" | "password_names" | "card_autocomplete" | "card_names" | "code_autocomplete" | "code_names", string> & {
+    password_words: string[];
+    password_phrases: string[];
     card_words: string[];
     code_words: string[];
   };
@@ -60,16 +62,23 @@ function nameWords(s: string): string {
   return out.join(" ");
 }
 
+/** Text as a phrase is looked for in it: lower-cased, with every run of space separators and of tab, line feed, vertical
+ * tab, form feed and carriage return one space. */
+const spaced = (s: string) => s.replace(/[\p{Z}\t\n\v\f\r]+/gu, " ").toLowerCase();
+
 function kindOf(a: Attrs): string {
   const ac = a.autocomplete ?? "";
   const type = (a.type ?? "text").toLowerCase();
   const named = [a.name, a.id, a["aria-label"], a["data-elements"]].map((s) => s ?? "").join(" ");
   const names = [a.name, a.id, a["aria-label"], a.placeholder, a["data-elements"]].map((s) => s ?? "").join(" ");
   const words = nameWords(names);
-  const held = (list: string[]) => list.some((w) => ` ${words} `.includes(` ${w} `));
+  const held = (list: string[], w = words) => list.some((e) => ` ${w} `.includes(` ${e} `));
   const k = vector.kinds;
+  // A password's text adds the field's <label>s to its names.
+  const pw = `${names} ${a.label ?? ""}`;
+  const passwordNamed = re(k.password_names).test(pw) || held(k.password_words, nameWords(pw)) || k.password_phrases.some((p) => spaced(pw).includes(p));
   const typable = !["checkbox", "radio", "hidden", "submit", "button", "image", "reset", "file", "range", "color"].includes(type);
-  if (type === "password" || re(k.password_autocomplete).test(ac) || (typable && (a.was_password === "true" || re(k.password_names).test(names)))) return "password";
+  if (type === "password" || re(k.password_autocomplete).test(ac) || (typable && (a.was_password === "true" || passwordNamed))) return "password";
   if (re(k.card_autocomplete).test(ac) || re(k.card_names).test(named) || held(k.card_words)) return "card";
   if (re(k.code_autocomplete).test(ac) || re(k.code_names).test(named) || held(k.code_words)) return "code";
   return "";
@@ -107,7 +116,13 @@ describe("page look (vectors/page-look.json)", () => {
   it("uses no pattern RE2 can't run (no lookaround, no backreference), and lists only words as the split gives them", () => {
     const patterns = [...Object.entries(vector.kinds).filter(([, v]) => typeof v === "string").map(([, v]) => v as string), vector.payment_frames];
     for (const p of patterns) expect(p).not.toMatch(/\(\?[=!<]|\\[1-9]/);
-    for (const w of [...vector.kinds.card_words, ...vector.kinds.code_words]) expect(w).toBe(nameWords(w));
+    for (const w of [...vector.kinds.password_words, ...vector.kinds.card_words, ...vector.kinds.code_words]) expect(w).toBe(nameWords(w));
+  });
+
+  it("lists each password phrase as it's looked for: lower-cased, single-spaced, and not already a whole word", () => {
+    for (const p of vector.kinds.password_phrases) expect(p).toBe(spaced(p).trim());
+    expect(new Set(vector.kinds.password_phrases).size).toBe(vector.kinds.password_phrases.length);
+    for (const w of vector.kinds.password_words) expect(vector.kinds.password_phrases).not.toContain(w);
   });
 
   it("holds every field kind, a payment frame and not, and a secret text and not", () => {
