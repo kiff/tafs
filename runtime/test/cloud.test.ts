@@ -2702,7 +2702,7 @@ describe("Connect apps' contracts", () => {
     fr: ["Réponses au support", "Relance des prospects"], es: ["Respuestas de soporte", "Seguimiento de contactos"],
     it: ["Risposte al supporto", "Ricontatto dei contatti"], pt: ["Respostas de suporte", "Seguimento de contactos"],
     nl: ["Supportantwoorden", "Leads opvolgen"], pl: ["Odpowiedzi wsparcia", "Kontakt z leadami"],
-    "pt-BR": ["Respostas de suporte", "Acompanhamento de contatos"], ko: ["지원 답변", "리드 후속 연락"],
+    "pt-BR": ["Respostas de suporte", "Acompanhamento de contatos"], ko: ["고객 지원 답장", "리드 후속 관리"],
   };
 
   it("writes the Play sample's Connect apps in each Play language, in tafs cloud's own words", async () => {
