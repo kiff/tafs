@@ -3,6 +3,7 @@ import { type CoachCall } from "../src/cloud/coach.js";
 import { type Deps, grantedTool, handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { keepGrant, stepsOf } from "../src/cloud/grant.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { wordsIn } from "../src/cloud/words/index.js";
 
 // Install line B through Coach's version_install and the owner's Go back (handler.ts installUnattended, the go-back route):
 // installed without the owner only when every read passes, under the Cards in force, then told with a Go back, once.
@@ -209,6 +210,24 @@ describe("Install line B", () => {
     // Once.
     await w.agents.api.switchVersion(T, JOB, 2, [{ id: "m_read", revision: 3 }]);
     expect((await w.call("POST", `/v1/tafs/${JOB}/versions/1/go-back`, { token }, SIGNED)).body).toMatchObject({ code: "go_back_used" });
+  });
+
+  it("says each refusal in the person's words, and names a version live already as a refused Go back", async () => {
+    const w = await world();
+    await w.go();
+    await w.install();
+    const token = ((w.pushed.at(-1) as { payload: { go_back: string } }).payload).go_back;
+    // A refused Go back: its code, and the line the app draws, in the person's language.
+    expect((await w.call("POST", `/v1/tafs/${JOB}/versions/1/go-back`, { token: "0".repeat(64) }, SIGNED)).body)
+      .toMatchObject({ code: "go_back_not_found", words: "Nothing went back. Install version 1 from Versions instead." });
+    w.kiffCard.revision = 4;
+    expect((await w.call("POST", `/v1/tafs/${JOB}/versions/1/go-back`, { token }, { ...SIGNED, "accept-language": "fr" })).body)
+      .toMatchObject({ code: "go_back_cards_changed", words: wordsIn("fr").go_back_refused(1) });
+    w.kiffCard.revision = 3;
+    // The version asked for is live already: nothing to go back to, said with a go_back_ code, and the token unspent.
+    const live = await w.call("POST", `/v1/tafs/${JOB}/versions/2/go-back`, { token }, SIGNED);
+    expect(live).toMatchObject({ status: 409, body: { code: "go_back_live_already" } });
+    expect((await w.call("POST", `/v1/tafs/${JOB}/versions/1/go-back`, { token }, SIGNED)).body).toMatchObject({ live: 1, went_back: true });
   });
 
   it("does nothing once the Cards changed since the install, and the token stays unspent", async () => {
