@@ -110,9 +110,7 @@ struct PlanCards: View {
     static func builds(_ plan: Offering.Item, on before: Offering.Item) -> Bool {
         let has = Set(plan.included)
         let missing = before.included.filter { !has.contains($0) }
-        // With nothing to add, no heading either: never "Everything in Solo, plus:" over nothing.
         return !before.included.isEmpty && !before.line.isEmpty && missing.allSatisfy { $0.hasPrefix(before.line) } && missing.count <= 1
-            && !adds(plan, to: before).isEmpty
     }
 
     /// What a card lists after "Everything in …, plus:": all it includes for the first plan; after it, only the lines KIFF

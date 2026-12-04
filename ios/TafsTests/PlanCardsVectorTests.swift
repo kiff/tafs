@@ -53,7 +53,8 @@ final class PlanCardsVectorTests: XCTestCase {
                 XCTAssertEqual(PlanCards.slot(plan, in: offering, priced: product).rawValue, want["slot"] as? String, "\(name): \(plan.id)'s slot")
                 XCTAssertEqual(product == nil ? nil : "store", want["price"] as? String, "\(name): \(plan.id)'s price")
                 let builds = before.map { PlanCards.builds(plan, on: $0) } ?? false
-                XCTAssertEqual(builds ? before?.id : nil, want["everything_in"] as? String, "\(name): \(plan.id)'s heading")
+                // The heading only over something: a plan that builds on the one before and adds nothing draws neither.
+                XCTAssertEqual(builds && !PlanCards.adds(plan, to: before).isEmpty ? before?.id : nil, want["everything_in"] as? String, "\(name): \(plan.id)'s heading")
                 XCTAssertEqual(builds ? PlanCards.adds(plan, to: before) : plan.included, want["lines"] as? [String] ?? [], "\(name): \(plan.id)'s lines")
             }
             if let none = expect["none"] as? Bool {
