@@ -823,7 +823,7 @@ enum Words {
     enum Car {
         /// Ask a taf
         static var askATaf: String { Words.line("car.ask_a_taf") }
-        /// access
+        /// an access change
         static var kindAccess: String { Words.line("car.kind_access") }
         /// a cancellation
         static var kindCancellation: String { Words.line("car.kind_cancellation") }

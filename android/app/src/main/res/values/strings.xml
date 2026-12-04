@@ -410,7 +410,7 @@
     <string name="calendar_weekday_wed">Wed</string>
     <string name="calendar_yesterday_date">Yesterday · %1$s</string>
     <string name="car_ask_a_taf">Ask a taf</string>
-    <string name="car_kind_access">access</string>
+    <string name="car_kind_access">an access change</string>
     <string name="car_kind_cancellation">a cancellation</string>
     <string name="car_kind_change">a change</string>
     <string name="car_kind_payment">a payment</string>
