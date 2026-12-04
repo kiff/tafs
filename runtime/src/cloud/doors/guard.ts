@@ -1,3 +1,4 @@
+import { hasLongLinkRun } from "../linkruns.js";
 import { en, type Words } from "../words/en.js";
 
 /**
@@ -13,8 +14,11 @@ const APP_NAMES = [
   "slack", "hubspot", "salesforce", "pipedrive", "quickbooks", "xero", "qonto", "stripe", "shopify", "trello", "asana", "monday.com",
 ];
 
-/** Links to a document or a folder, wherever they're hosted. */
-const DOC_LINK = /\bhttps?:\/\/(?:docs|drive|sheets)\.google\.com\/|\b(?:[a-z0-9-]+\.)?sharepoint\.com\/|\bonedrive\.live\.com\/|\bdropbox\.com\/(?:s|scl|home)\/|\bnotion\.so\/|\bairtable\.com\/(?:app|shr)/i;
+/**
+ * Links to a document or a folder, wherever they're hosted. A SharePoint site's own name before "sharepoint.com" needn't
+ * be read: "sharepoint" starts a word after its dot too, and reading it would scan a long run once per word in it.
+ */
+const DOC_LINK = /\bhttps?:\/\/(?:docs|drive|sheets)\.google\.com\/|\bsharepoint\.com\/|\bonedrive\.live\.com\/|\bdropbox\.com\/(?:s|scl|home)\/|\bnotion\.so\/|\bairtable\.com\/(?:app|shr)/i;
 
 /** A long run of id characters, as a file, folder or sheet id is ("1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms"). */
 const FILE_ID = /(?<![A-Za-z0-9_-])(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{25,}(?![A-Za-z0-9_-])/;
@@ -68,10 +72,13 @@ export function concernsOf(text: string, ctx: GuardContext): Concern[] {
  * never matches an allowed one, so it's held.
  */
 export function hostsIn(text: string, writer = ""): string[] {
-  const lower = text.normalize("NFKC").toLowerCase()
+  // Each run of spaces is one space (its first), so the undoing below reads each space once; a host ends at any space.
+  const lower = text.normalize("NFKC").toLowerCase().replace(/(\s)\s+/g, "$1")
     .replace(/\bhxxp(s?):\/\//g, "http$1://")
     .replace(/\s*(?:\[\.\]|\(\.\)|\{\.\}|\[dot\]|\(dot\))\s*/g, ".")
     .replace(/(?<=[a-z0-9])\s+\.\s+(?=[a-z0-9])/g, ".");
+  // A run too long to read in time (linkruns.ts) can't be read for its hosts: "?", never allowed.
+  if (hasLongLinkRun(lower)) return ["?"];
   const own = writer.toLowerCase();
   const out: string[] = [];
   const add = (h: string) => { const host = h.replace(/^\.+|\.+$/g, ""); if (host && !out.includes(host)) out.push(host); };
