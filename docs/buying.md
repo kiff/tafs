@@ -24,7 +24,7 @@ whole: a field that isn't one of these is refused, never dropped.
 | `buyer.email` | One address | The order, shipping and return mails |
 | `buyer.phone` | `+` and 8 to 15 digits, only when given | Only a shop or carrier that needs one |
 | `deliver_to` | 1 to 5 addresses, each once, as a Card's `deliver_to` (line1, postal_code, city, a two-letter country; name, line2, region if given) | Where goods may go |
-| `invoice` | A name and an address; on a company account required, with its VAT number (its country's letters, then its digits; the format only, never checked against VIES here) | So the shop can issue an invoice the company can deduct VAT with |
+| `invoice` | A name and an address; on a company account required, with its tax id as its invoices print it: in a country `vectors/tax-ids.json` lists, in that country's shape (spaces, dots, dashes and slashes as written); in any other, as typed, one line of 1 to 40 characters. The shape only, never checked against VIES or a tax office here | So the shop can issue an invoice the company can deduct VAT with |
 | `documents_to` | `files`, `drive {connection, folder}`, `accounting {connection}` or `taf {taf}` (one of the account's live tafs) | Where the shop's invoice, else its order confirmation, is filed |
 
 **On a company account, the documents never go to Files alone**: Files keeps them 30 days, and invoices are kept for

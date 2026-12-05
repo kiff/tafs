@@ -14,6 +14,7 @@
  * Also here, the lines tafs cloud builds after a purchase (§4.7 steps 2–5), never the model: what was sent to the shop,
  * where its document was filed, and the Record's closing line, with KIFF's amount written from minor units.
  */
+import { TAX_ID_FREE_MAX, TAX_IDS, taxIdOf } from "./taxids.js";
 import { HIDDEN } from "./brand.js";
 import { addressOf, type CardAddress, isCheckoutPay } from "./rules.js";
 import type { VendorPlace } from "./places.js";
@@ -65,15 +66,6 @@ export function isPhone(x: unknown): x is string {
 }
 
 /**
- * A VAT number as the shop prints it on an invoice: two capital letters for the country (EL for Greece, XI for Northern
- * Ireland, CHE for Switzerland's UID), then 2 to 13 letters or digits. Its format only: whether it's valid is the
- * shop's and its tax office's to check (VIES), never tafs's.
- */
-export function isVATNumber(x: unknown): x is string {
-  return typeof x === "string" && /^(CHE[0-9]{9}(MWST|TVA|IVA)?|[A-Z]{2}[A-Z0-9]{2,13})$/.test(x);
-}
-
-/**
  * The profile a change asks for, checked whole: anything that isn't it is refused, never dropped, so what the person
  * saw is what's kept. `company`: the account is a company's, so its invoices carry the VAT number, and its documents
  * never go to Files alone (Files keeps them 30 days; invoices are kept for years by law). `tafs`: the account's live
@@ -108,8 +100,12 @@ export function profileOf(body: unknown, company: boolean, tafs: ReadonlySet<str
     }
     if (!line(i.name, NAME_MAX)) refuse("invoice", `the name on invoices is one line of 1 to ${NAME_MAX} characters`);
     const address = addressOf(i.address) ?? refuse("invoice", "the invoice address is line1, postal_code, city and a two-letter country");
-    if (i.vat_number !== undefined && !isVATNumber(i.vat_number)) refuse("vat_number", "a VAT number is its country's two letters, then its digits, as on the company's own invoices");
-    invoice = { name: i.name as string, address, ...(i.vat_number !== undefined ? { vat_number: i.vat_number as string } : {}) };
+    const vat = i.vat_number === undefined ? undefined : taxIdOf(i.vat_number, address.country);
+    if (i.vat_number !== undefined && !vat) {
+      const listed = TAX_IDS[address.country.toUpperCase()];
+      refuse("vat_number", listed ? `the ${listed.name} isn't written as ${address.country.toUpperCase()}'s are on an invoice` : `the tax id is one line of 1 to ${TAX_ID_FREE_MAX} characters, as on the company's own invoices`);
+    }
+    invoice = { name: i.name as string, address, ...(vat ? { vat_number: vat } : {}) };
   }
   if (company && !invoice) refuse("invoice_needed", "a company's orders need what its invoices say: its legal name, address and VAT number");
   if (company && !invoice!.vat_number) refuse("vat_number", "a company's invoices carry its VAT number, so it can deduct the VAT");
