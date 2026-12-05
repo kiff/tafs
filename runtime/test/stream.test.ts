@@ -437,13 +437,32 @@ describe("a message streamed (kiff/tafs#60)", () => {
     const w = world();
     w.agents.streamed.push(
       { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "request", entry: "connector:composio:gmail", reuse: "grt_old" } } },
-      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "planque answered 400: reusing a managed app's sign-in takes agent, agent_name and tools: [] alone", is_error: true } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "planque answered 400: reusing a managed app's sign-in takes agent, agent_name and tools: [] alone", is_error: true, code: "coach_request" } } },
     );
     const r = await stream(w, PATH, { token: "ana", body: { text: "Summarise my inbox on Fridays" } });
     const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
     expect(steps).toEqual([{ call_id: "c1", status: "not_made" }]);
     expect(r.raw).not.toContain("couldn't connect");
     expect(r.raw).not.toContain("takes agent");
+  });
+
+  it("shows a connection call's refusal that reads like Coach's but carries no code of Coach's as failed, never hidden", async () => {
+    // A vendor or a server can write anything: only the connection server's code says a refusal is Coach's to correct.
+    for (const code of [undefined, "halted"]) {
+      const w = world();
+      w.agents.streamed.push(
+        { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "tools", grant: "grt_abc123" } } },
+        { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "planque answered 400: read the app's tool catalog before selecting this action", is_error: true, ...(code ? { code } : {}) } } },
+      );
+      const r = await stream(w, PATH, { token: "ana", body: { text: "Summarise my inbox on Fridays" } });
+      const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+      expect(steps, String(code)).toEqual([expect.objectContaining({ call_id: "c1", status: "error", failed: true })]);
+      await new Promise((f) => setTimeout(f, 0));
+      const kept = await w.coach.get(stepWhyKey("t_acme", r.events[0]!.data.run as string)) as StepWhys;
+      // Kept since codes alone decide: a later read never reads its words again.
+      expect(kept).toEqual([expect.objectContaining({ call: "c1", v: 2 })]);
+      expect(kept[0]!.not_made).toBeUndefined();
+    }
   });
 
   it("ends Coach's own card refused as written as not made, never red, and never shows the refusal (customer zero, 2 Dec)", async () => {
@@ -467,7 +486,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
     const refusal = "request needs one of server (an MCP server), api (a REST vendor by its key), entry (an app from search, such as connector:composio:gmail) or reuse (a connected grant whose sign-in to use), not two, and either name (a new taf's agent) or agent (an id already made); and tools, unless you connect first or name an entry";
     w.agents.streamed.push(
       { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "request", name: "follow-ups" } } },
-      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: refusal, is_error: true } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: refusal, is_error: true, code: "coach_request" } } },
       { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "show", input: { type: "result", id: "result-1" } } },
       { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "shown: result result-1" } } },
     );
@@ -514,7 +533,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(await w2.coach.get(stepWhyKey("t_acme", run))).toEqual([{ call: "c1", tool: "planque", why: "Coach couldn't connect Qonto yet", refusal,
       // The person's two lines, tafs cloud's words, for the thread's message (`refused`): the reason and what to do next.
       // No reason line: the server's words stay for Coach and the log, and this refusal is of no kind the person can act on.
-      refused: { vendor: "Qonto", key: api.url, next: "Next: ask Coach to connect Qonto again, or to use another app." } }]);
+      refused: { vendor: "Qonto", key: api.url, next: "Next: ask Coach to connect Qonto again, or to use another app." }, v: 2 }]);
     // Kept for that chat alone (coachKeys.chatNotes): its next words read it, never another chat's.
     expect(await w2.coach.get("t_acme#coach-notes#u_ana")).toBeFalsy();
     expect(await w2.coach.get(`t_acme#coach-chat-notes#u_ana#${r2.events[0]!.data.session as string}`)).toEqual([expect.objectContaining({
@@ -784,7 +803,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
     // Kept under the run, with the call and its tool, so the stored thread can say it (chat.test.ts).
     const run = r.events[0]!.data.run as string;
     await new Promise((f) => setTimeout(f, 0));
-    expect(await w.coach.get(stepWhyKey("t_acme", run))).toEqual([{ call: "c1", tool: "append_row_ijkp", why: "Google Sheets refused the write: the sheet \"Orders\" was renamed." }]);
+    expect(await w.coach.get(stepWhyKey("t_acme", run))).toEqual([{ call: "c1", tool: "append_row_ijkp", why: "Google Sheets refused the write: the sheet \"Orders\" was renamed.", v: 2 }]);
   });
 
   it("picks the person's own run back up from its record, steps only (kiff/tafs#285)", async () => {
