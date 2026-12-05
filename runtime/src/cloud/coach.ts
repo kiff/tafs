@@ -411,7 +411,7 @@ export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; d
 }
 
 /** A connection in KIFF's gateway, as tafs cloud reads it: `input_schema` is the tool's schema as KIFF kept it when connected. */
-export interface GatewayConnection { name: string; url?: string; control?: boolean; input_schema?: unknown }
+export interface GatewayConnection { name: string; url?: string; control?: boolean; read_only?: unknown; input_schema?: unknown }
 
 /**
  * Whether KIFF kept a tool's schema from before it asked for its chat (SESSION_ARG): kiff/agents then never says the chat,
@@ -424,12 +424,22 @@ function keptWithoutChat(t: ToolDef, c: GatewayConnection): boolean {
 }
 
 /**
+ * Whether KIFF keeps a tool's read-only mark other than the tool's own: a read kept without it is named by its words
+ * alone, which on the universal classes makes a name with no read verb (taf_offering, tafs_state) unknown and so
+ * irreversible, refused under Coach's Cards that count no effects; a write kept with it would pass as a read. A listing
+ * that doesn't say counts as the same.
+ */
+function readMarkDiffers(t: ToolDef, c: GatewayConnection): boolean {
+  return typeof c.read_only === "boolean" && c.read_only !== (t.read === true);
+}
+
+/**
  * What giving Coach its tools still needs, from the account's connections: the tools to connect, or
  * the first of Coach's names another connection holds. One there counts as Coach's only when it's
  * this server (`mcp`) as the control server: Coach's Cards grant by name, so any other would put a
  * vendor's tool on them. One that's the control server at another address (connected before tafs
- * cloud moved), or one KIFF keeps without the chat argument it now asks for, is connected again
- * here, replacing it: `replace` names those.
+ * cloud moved), one KIFF keeps without the chat argument it now asks for, or one whose read-only mark
+ * isn't the tool's, is connected again here, replacing it: `replace` names those.
  */
 export function coachToolsPlan(there: GatewayConnection[], mcp: string): { missing: ToolDef[]; replace: string[]; taken?: string } {
   const byName = new Map(there.map((c) => [c.name, c]));
@@ -439,7 +449,7 @@ export function coachToolsPlan(there: GatewayConnection[], mcp: string): { missi
     const c = byName.get(t.name);
     if (!c) { missing.push(t); continue; }
     if (c.control !== true) return { missing: [], replace: [], taken: t.name };
-    if (c.url !== mcp || keptWithoutChat(t, c)) { missing.push(t); replace.push(t.name); }
+    if (c.url !== mcp || keptWithoutChat(t, c) || readMarkDiffers(t, c)) { missing.push(t); replace.push(t.name); }
   }
   return { missing, replace };
 }
