@@ -517,6 +517,8 @@ const KIND_OF_CODE: ReadonlyMap<string, RefusalKind> = new Map([
   ["permit_expired", "later"],
   // The connection's own description couldn't be read, or names no such operation: neither a sign-in nor a wait fixes it.
   ["definition_unread", "other"], ["definition_invalid", "other"],
+  // The app couldn't be reached before anything was sent: the same call can go again later.
+  ["vendor_unreachable", "later"],
 ]);
 
 /**
