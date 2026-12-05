@@ -1,5 +1,6 @@
 import type { CreditRun, KIFFBalance } from "./credits.js";
 import { type Lang, plural, wordsIn } from "./words/index.js";
+import { errorKind } from "./logsafe.js";
 
 /**
  * A taf's likely monthly credits, said before the owner approves it (docs/api.md, "A taf's estimate"):
@@ -86,7 +87,7 @@ export async function testsFor(recipe: string | undefined, store: EstimatesStore
   try {
     return testsIn(await store.get(ESTIMATES_KEY), recipe);
   } catch (err) {
-    console.warn(`taf estimate: our tests' figures unreadable: ${String((err as Error)?.message ?? err).slice(0, 200)}`);
+    console.warn(`taf estimate: our tests' figures unreadable: ${errorKind(err)}`);
     return undefined;
   }
 }
