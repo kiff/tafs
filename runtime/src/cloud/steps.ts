@@ -160,12 +160,12 @@ export class Steps {
    * description, or the grant), so two apps whose names aren't known stay apart. Undefined for a call that isn't
    * a connection call.
    */
-  connectionRefusal(callID: unknown, text: unknown): { vendor: string; key?: string; reason?: string; next: string } | undefined {
+  connectionRefusal(callID: unknown, text: unknown, code?: unknown): { vendor: string; key?: string; reason?: string; next: string } | undefined {
     if (typeof callID !== "string" || !this.connections.has(callID)) return undefined;
     // A guard on the order of Coach's own steps ("read the app's tool catalog before selecting this action") is about how
     // Coach asked, never the person's app: Coach reads it and goes on, and the person is shown neither its words nor a
     // way forward that isn't theirs to take (go-to-market job 3, 13 Nov).
-    if (coachGuard(text)) return undefined;
+    if (coachGuard(text, code)) return undefined;
     const vendor = this.connections.get(callID) ?? "";
     const key = this.targets.get(callID);
     const w = wordsIn(this.lang);
@@ -173,7 +173,7 @@ export class Steps {
     if (this.readsNotSetUp(callID, text)) return { vendor, ...(key ? { key } : {}), reason: w.step_reads_why(vendor), next: w.step_reads_next(vendor) };
     // The person's two lines are tafs cloud's, by the refusal's kind, never the server's words (go-to-market bar, 13 Nov:
     // no raw error from planque, KIFF or a vendor reaches the person). Those stay for Coach and the log (keepWhy).
-    const kind = refusalKind(text);
+    const kind = refusalKind(text, code);
     const reason = kind === "cant" ? w.step_connection_why_cant(vendor)
       : kind === "later" ? w.step_connection_why_later(vendor)
       : kind === "sign_in" ? w.step_connection_why_sign_in(vendor)
@@ -285,8 +285,9 @@ export function whyOf(text: unknown): string | undefined {
     // "planque's" reads as KIFF's to the person (the owner's Chrome refusing a step "as not planque's"), never a bare "'s".
     .replace(/\bplanque['’]s\b/gi, "KIFF's")
     .replace(/\bplanque\b/gi, "")
-    // What's left of a bracket that held only ids and codes, and doubled "it"s.
-    .replace(/\(\s*(?:(?:[a-z]+\s+)?it[\s,]*)*\)/g, "").replace(/,\s*(?=[).;])/g, "").replace(/\(\s*\)/g, "")
+    // What's left of a bracket that held only ids and codes, KIFF's outcome label with its codes gone ("(blocked:)"
+    // from "(blocked: mandate_limit_reached)"), and doubled "it"s.
+    .replace(/\(\s*(?:(?:[a-z]+\s+)?it[\s,]*)*\)/g, "").replace(/\(\s*[a-z]+\s*:[\s,]*\)/g, "").replace(/,\s*(?=[).;])/g, "").replace(/\(\s*\)/g, "")
     .replace(/\bit(?:\s+it)+\b/g, "it")
     .replace(/\s{2,}/g, " ").replace(/\s+([,.;:)])/g, "$1").trim();
   // Past 160 characters, the reason ends where a sentence or clause of it does, whole, when one ends far enough in
@@ -464,10 +465,51 @@ export function keyAppsIn(text: string): string[] {
 }
 
 /**
+ * A refusal's code as planque set it (kiff/agents passes it on the tool result as `code`), in a code's shape; else undefined.
+ * Codes are planque's own, never a vendor's: a vendor's answer reaches here only by its status.
+ */
+export function refusalCode(code: unknown): string | undefined {
+  return typeof code === "string" && /^[a-z][a-z0-9_]{0,39}$/.test(code) ? code : undefined;
+}
+
+/**
+ * planque's codes for a refusal that is Coach's to correct (how or when it asked), never the person's to read: its own
+ * (`coach_request`), a grant or a tool the owner is already being asked about, and every code planque gives a refusal of
+ * the tools a request sets (planque's refusal.go; its codes are stable, never renamed or reused). Each of those names the
+ * field Coach wrote wrong and what it takes instead, so Coach asks again; nothing was made.
+ */
+const COACH_CODES: ReadonlySet<string> = new Set([
+  "coach_request", "grant_pending", "waits_owner", "waits_for_approval",
+  // The tools a request sets: their names, titles and count.
+  "agent_required", "too_many_tools", "tool_name", "tool_twice", "tool_title", "title_twice", "read_only_moves_amount",
+  "idempotency_reserved", "setup_reads_not_read", "setup_reads_alone",
+  // How a tool is narrowed: its pins, arguments and lookups.
+  "pin_shape", "argument_name", "argument_type", "argument_schema", "argument_one_of", "argument_path", "argument_overlap",
+  "amount_argument", "resource_argument", "lookup", "one_of",
+  // The tools against the API's operations, or a reused server's list now.
+  "no_operation", "not_a_read", "pin_unknown", "argument_unknown", "required_argument", "text_unclear", "not_listed",
+]);
+
+/**
+ * What the person is told for each of planque's codes that names a kind; any other code is "other". `no_key_scheme`: the
+ * API takes no key planque sends (OAuth alone), so no key the owner gives would connect it. `tool_not_served`: a tool
+ * planque never serves there (a payment, a bill closed for good, a money tool without its reviewed row or K4), so the
+ * person hears that step won't happen through tafs, never a taf built quietly without it.
+ */
+const KIND_OF_CODE: ReadonlyMap<string, RefusalKind> = new Map([
+  ["no_access", "cant"], ["unavailable", "later"], ["sign_in", "sign_in"], ["no_key_scheme", "cant"], ["tool_not_served", "cant"],
+]);
+
+/**
  * Whether a connection server's refusal is a guard on the order of Coach's own steps (read the catalog, or the
  * tools, before asking for an action): Coach's to correct, never the person's to read.
  */
-export function coachGuard(text: unknown): boolean {
+export function coachGuard(text: unknown, code?: unknown): boolean {
+  // planque's own code says it when it's one of the codes below. A refusal with no code, or a code this file doesn't name
+  // (planque's other codes, such as an argument's), is read as before, so a new code never turns a hidden refusal red.
+  const c = refusalCode(code);
+  if (c && COACH_CODES.has(c)) return true;
+  if (c && KIND_OF_CODE.has(c)) return false;
   const line = whyOf(text) ?? "";
   return /\b(read|check|list)\b[^.]*\b(catalog|tools?)\b[^.]*\bbefore\b/i.test(line) || /\bbefore (selecting|choosing|adding|asking for) (this|an|the) (action|tool)\b/i.test(line)
     // The request's own shape, as planque checks it ("fixed argument … must be a dotted path with a JSON value"): Coach wrote it.
@@ -520,7 +562,12 @@ export type RefusalKind = "cant" | "later" | "sign_in" | "other";
  * What kind of refusal a connection call's answer is, for the person's words: the app lacks the access (`cant`), it
  * didn't answer or is down (`later`), the sign-in didn't finish (`sign_in`), or anything else (`other`, no reason line).
  */
-export function refusalKind(text: unknown): RefusalKind {
+export function refusalKind(text: unknown, code?: unknown): RefusalKind {
+  // planque's own code says it when this file names it; else its words, as before. planque's status isn't used:
+  // its 401 or 403 is about Coach's key, and a vendor's answer comes as its 502, so neither names the app's kind.
+  const c = refusalCode(code);
+  if (c && KIND_OF_CODE.has(c)) return KIND_OF_CODE.get(c)!;
+  if (c && COACH_CODES.has(c)) return "other";
   if (lacksAccess(text)) return "cant";
   const raw = typeof text === "string" ? text.split("\n").find((l) => l.trim()) ?? "" : "";
   if (/\b(?:5\d\d|timed? ?out|unavailable|try again later|rate.?limit|too many requests)\b/i.test(raw)) return "later";

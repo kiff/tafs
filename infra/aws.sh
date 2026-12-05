@@ -147,7 +147,7 @@ AGENTS_SECRETS=arn:aws:secretsmanager:$AGENTS_REGION:$ACCOUNT:secret
 # as passed in, or else the one tafs-cloud already has, so a rerun never turns
 # a door off. Names only here; the values live on the function.
 DOORS_ENV=""
-for v in DOORS_PUBLIC_URL DOORS_EMAIL_DOMAIN DOORS_SECRET_ID DOORS_SECRETS_PREFIX DOORS_WHATSAPP_REGION; do
+for v in DOORS_PUBLIC_URL DOORS_EMAIL_DOMAIN DOORS_OWN_MAIL_DOMAINS DOORS_SECRET_ID DOORS_SECRETS_PREFIX DOORS_WHATSAPP_REGION; do
   # With the one secret set, the doors' keys are in it: their old secret isn't named.
   if [ "$v" = DOORS_SECRET_ID ] && [ -n "$TAFS_SECRET_ID" ]; then DOORS_SECRET_ID=""; continue; fi
   if [ -z "${!v:-}" ]; then
@@ -197,6 +197,9 @@ done
 # address is a plain https one, such as https://kiff.dev/tafs/video, with no query.
 case "${TAFS_WELCOME_VIDEO_URL:-}" in
   *,*|*=*) echo "TAFS_WELCOME_VIDEO_URL can't hold \",\" or \"=\": give a plain https address, with no query" >&2; exit 1 ;;
+esac
+case "${DOORS_OWN_MAIL_DOMAINS:-}" in
+  *,*|*=*) echo "DOORS_OWN_MAIL_DOMAINS can't hold \",\" or \"=\": separate the domains with \";\"" >&2; exit 1 ;;
 esac
 case "${TAFS_QONTO_ACCOUNTS:-}" in
   *,*|*=*) echo "TAFS_QONTO_ACCOUNTS can't hold \",\" or \"=\": separate the accounts with \";\"" >&2; exit 1 ;;

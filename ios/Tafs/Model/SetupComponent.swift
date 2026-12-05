@@ -5,7 +5,7 @@ import Foundation
 /// nothing: an approval names planque's grant and KIFF's draft, which the app reads from
 /// those services and the phone signs there.
 struct SetupComponent: Decodable, Equatable {
-    enum Kind: String, Decodable { case steps, notice, confirm, questions, approval, signIn = "sign_in", result, knob, drive, door }
+    enum Kind: String, Decodable { case steps, notice, confirm, questions, approval, signIn = "sign_in", result, knob, drive, door, appEvent = "app_event" }
 
     struct Step: Decodable, Equatable, Hashable {
         /// pending, active, done, failed or skipped.
@@ -83,8 +83,11 @@ struct SetupComponent: Decodable, Equatable {
     let note: String?
     /// A dial card's version (Coach's `taf_dial`): its words are the knob's `draft`.
     var version: Int? = nil
-    /// The tafs cloud id of the taf a dial card or a door card is for.
+    /// The tafs cloud id of the taf a dial card, a door card or an app event card is for.
     var tafID: String? = nil
+    /// An app event card's stop on the live dial (`trg_event_N`, as the knob's `waits_on_owner` names it): the card is
+    /// drawn from that stop, read from the taf's knob, and carries no words of Coach's.
+    var trigger: String? = nil
     /// A door card's draft (Coach's `taf_door_api`), read from tafs cloud by this id: the card carries no words of Coach's.
     var draftID: String? = nil
     /// On a taf with no app's approval (a `draft`, no `grant`), the version of KIFF's draft that tafs cloud read when it
@@ -178,7 +181,7 @@ struct SetupComponent: Decodable, Equatable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case type, id, title, text, tone, steps, options, questions, grant, draft, service, taf, tools, yes, no, note, version, waits, connection, signs, wider, agrees, rules
+        case type, id, title, text, tone, steps, options, questions, grant, draft, service, taf, tools, yes, no, note, version, waits, connection, signs, wider, agrees, rules, trigger
         case tafID = "taf_id", draftID = "draft_id", draftVersion = "draft_version"
     }
 
@@ -477,6 +480,9 @@ struct SetupThread: Equatable {
         case .drive:
             // A drive card is approved only by its signed start; anything else said of it is a no.
             text = words.lowercased().hasPrefix("approved") ? "approved" : "declined"
+        case .appEvent:
+            // tafs cloud's settled answer, in no language; whether the event is approved is the live dial's, never this.
+            text = recorded.answer?.trimmingCharacters(in: .whitespaces) == "approved" ? "approved" : "declined"
         default:
             text = words
         }
@@ -541,7 +547,7 @@ struct SetupThread: Equatable {
         case .signIn?:
             if a.failed { return Words.Coach.Answer.signInFailed }
             return a.text == "not now" ? Words.Common.notNow : Words.Coach.Answer.signedIn
-        case .drive?:
+        case .drive?, .appEvent?:
             return a.text == "declined" ? Words.Common.notNow : Words.Approval.approve
         case .questions?:
             let questions = components.first { $0.id == a.id }?.component.questions ?? []

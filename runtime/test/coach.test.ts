@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { COACH_CARDS, COACH_LINES, COACH_TOOL_GROUPS, coachCardsDraft, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
 import { startDrive } from "../src/cloud/drive.js";
 import { AgentsError } from "../src/cloud/agents.js";
-import { CHAT, coachTool, type Deps, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, type HTTPEvent, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, rawResult, SETUP_JOB, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced } from "../src/cloud/handler.js";
+import { CHAT, coachTool, type Deps, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, type HTTPEvent, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, SETUP_JOB, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced } from "../src/cloud/handler.js";
 import { COACH_TOOLS } from "../src/cloud/setupdef.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { readLabels, saveLabels } from "../src/cloud/labels.js";
@@ -1095,7 +1095,7 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     (w.deps.slots as ReturnType<typeof memorySlots>).taken.add(`present#${T}`);
     await w.send("POST", "/v1/runs/ended", { run: task.json.run, agent: RAE, status: "COMPLETED", ref });
     expect((w.pushed[0]!.payload as { aps: { alert: { body: string } } }).aps.alert.body).toBe("It finished. Open Coach mode to read how it went.");
-    expect((await w.send("GET", `/v1/tafs/${SETUP}/conversation`, undefined, "ana")).body.coach_lines).toMatchObject([{ said: "Refunded order 42." }]);
+    expect((await w.send("GET", `/v1/tafs/${SETUP}/conversation`, undefined, "ana")).body.coach_lines).toMatchObject([{ said: "It finished: open its run to see its answer." }]);
   });
 
   it("with Coach's run over, the line waits for its next turn, shown in its chat meanwhile and never in the owner's words", async () => {
@@ -1148,7 +1148,7 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     await w.send("POST", "/v1/runs/ended", { run: task.json.run, agent: RAE, status: "COMPLETED", ref });
     expect(w.pushed).toEqual([]);
     const lines = (await w.send("GET", `/v1/tafs/${SETUP}/conversation`, undefined, "ana")).body.coach_lines;
-    expect(lines).toEqual([{ at: "2026-10-16T12:00:00.000Z", taf: "Refunds", said: "Refunded order 42.", away: true }]);
+    expect(lines).toEqual([{ at: "2026-10-16T12:00:00.000Z", taf: "Refunds", said: "It finished: open its run to see its answer.", away: true }]);
     // How it went is Ana's alone: kept under her, never for the whole account.
     expect([...w.coach.held.keys()].filter((k) => k.includes("#coach-notes"))).toEqual([`${T}#coach-notes#u_ana`]);
   });
@@ -1192,24 +1192,23 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(again.json).toMatchObject({ taf: "Refunds" });
   });
 
-  // A taf that pastes a tool's result as its answer never shows it to the person: a calendar's raw answer, with an address
-  // and a link, reached the owner's Coach chat (20 Nov 2026). Coach still reads it quoted; the run keeps it whole.
-  it("never shows the person a task's answer that is a tool's raw result, and still gives it to Coach", async () => {
+  // A task's answer is the taf's working to Coach, and never reaches the person's chat: a calendar's raw answer, with an
+  // address and a link (20 Nov 2026), and Outlook's field names, as words (5 Dec 2026), both did. Nothing reads the answer
+  // to decide: the line only says it answered. Coach still reads it quoted; the run keeps it whole.
+  it("never shows the person a task's answer, whatever it is, and still gives it to Coach", async () => {
     const w = world();
     const raw = `{"accessRole":"owner","items":[{"creator":{"email":"ana@example.com"},"htmlLink":"https://calendar.example/e/1","summary":"Team review"}]}`;
-    for (const [output, shown] of [
-      [raw, "It finished: open its run to see its answer."],
-      [raw.slice(0, 60), "It finished: open its run to see its answer."],
-      ["```json\n" + raw + "\n```", "It finished: open its run to see its answer."],
-      ["3 events today: the team review at 10, lunch at 12 and the 1:1 at 4.", "3 events today: the team review at 10, lunch at 12 and the 1:1 at 4."],
-    ] as const) {
+    for (const output of [raw, raw.slice(0, 60), "```json\n" + raw + "\n```",
+      "Top-level fields of the answer: `@odata.context`, `@odata.nextLink` and `value`. The list holding the emails is `value`.",
+      "3 events today: the team review at 10, lunch at 12 and the 1:1 at 4."]) {
       const task = await w.tool("taf_task", { taf: RAE, text: "List today's events, read only" }, { act: "u_ana" });
       const ref = w.agents.notified.get(task.json.run)!.ref;
       Object.assign(w.agents.runs.find((r) => r.id === task.json.run)!, { status: "COMPLETED", output });
       await w.send("POST", "/v1/runs/ended", { run: task.json.run, agent: RAE, status: "COMPLETED", ref });
       const lines = (await w.send("GET", `/v1/tafs/${SETUP}/conversation`, undefined, "ana")).body.coach_lines;
-      expect(lines.at(-1)).toMatchObject({ taf: "Refunds", said: shown });
-      expect(JSON.stringify(lines.at(-1))).not.toContain("ana@example.com");
+      expect(lines.at(-1)).toMatchObject({ taf: "Refunds", said: "It finished: open its run to see its answer." });
+      expect(Object.keys(lines.at(-1)).sort()).toEqual(expect.arrayContaining(["at", "said", "taf"]));
+      for (const bit of ["ana@example.com", "odata", "value", "team review"]) expect(JSON.stringify(lines)).not.toContain(bit);
       // Coach's own line quotes the answer, whatever it is.
       const notes = [...w.coach.held.values()].flatMap((v) => Array.isArray(v.value) ? v.value : []) as Array<{ text?: string }>;
       expect(notes.some((n) => n.text?.includes(task.json.run) && n.text.includes(output.replace(/\s+/g, " ").slice(0, 20).replace(/"/g, '\\"')))).toBe(true);
@@ -1274,7 +1273,7 @@ describe("Coach's tools (kiff/tafs#206)", () => {
       }
       // The first task's turn, then two more: the third task's end waits.
       expect(coachRuns(w)).toHaveLength(1 + GO_ON_TURNS);
-      expect(await lines(w)).toMatchObject([{ taf: "Refunds", said: `Refunded order ${42 + GO_ON_TURNS}.` }]);
+      expect(await lines(w)).toMatchObject([{ taf: "Refunds", said: "It finished: open its run to see its answer." }]);
       // Once the window has passed, a task's end starts a turn again.
       const coach = coachRuns(w).at(-1)!;
       coach.status = "RUNNING";
@@ -1294,7 +1293,7 @@ describe("Coach's tools (kiff/tafs#206)", () => {
       w.deps.aiConsent = true;
       await w.send("POST", "/v1/runs/ended", { run: a.task, agent: RAE, status: "COMPLETED", ref: a.ref });
       expect(coachRuns(w)).toHaveLength(1);
-      expect(await lines(w)).toMatchObject([{ said: "Refunded order 42." }]);
+      expect(await lines(w)).toMatchObject([{ said: "It finished: open its run to see its answer." }]);
 
       // A pause is a hold: the owner answers it, Coach never goes on with it.
       const p = world();
@@ -1309,7 +1308,7 @@ describe("Coach's tools (kiff/tafs#206)", () => {
       const c = await handedOver(f);
       f.agents.fail.set("startRun", new Error("kiff/agents is down"));
       expect((await f.send("POST", "/v1/runs/ended", { run: c.task, agent: RAE, status: "COMPLETED", ref: c.ref })).body).toEqual({ taken: true });
-      expect(await lines(f)).toMatchObject([{ said: "Refunded order 42." }]);
+      expect(await lines(f)).toMatchObject([{ said: "It finished: open its run to see its answer." }]);
     });
 
     it("never goes on for a person who has left the account", async () => {
@@ -1326,11 +1325,19 @@ describe("Coach's tools (kiff/tafs#206)", () => {
       coach.requester = { kind: "member", id: "u_bo" };
       await w.send("POST", "/v1/runs/ended", { run: task, agent: RAE, status: "COMPLETED", ref });
       expect(coachRuns(w)).toHaveLength(1);
-      expect(await lines(w)).toMatchObject([{ said: "Refunded order 42." }]);
+      expect(await lines(w)).toMatchObject([{ said: "It finished: open its run to see its answer." }]);
     });
   });
 
-  it("says a hidden raw result in the account's language", async () => {
+  // A dropped first check is Coach's to fix: its line has nothing said, and the person is served none of it.
+  it("serves the person no line that has nothing to say", async () => {
+    const w = world();
+    await w.coach.append(`${T}#coach-notes#u_ana`, { at: "2026-10-16T12:00:00Z", text: "[taf Refunds first check] fix the check with taf_dial.", taf: "Refunds", taf_id: RAE, said: "" },
+      new Date(Date.parse("2026-10-23T12:00:00Z")));
+    expect((await w.send("GET", `/v1/tafs/${SETUP}/conversation`, undefined, "ana")).body).not.toHaveProperty("coach_lines");
+  });
+
+  it("says a task answered in the account's language", async () => {
     const w = world();
     await w.coach.put(`${T}#lang`, "de", new Date(Date.now() + 3600_000));
     const task = await w.tool("taf_task", { taf: RAE, text: "List today's events, read only" }, { act: "u_ana" });
@@ -1338,18 +1345,8 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     Object.assign(w.agents.runs.find((r) => r.id === task.json.run)!, { status: "COMPLETED", output: '{"items":[{"creator":{"email":"ana@example.com"}}]}' });
     await w.send("POST", "/v1/runs/ended", { run: task.json.run, agent: RAE, status: "COMPLETED", ref });
     const lines = (await w.send("GET", `/v1/tafs/${SETUP}/conversation`, undefined, "ana")).body.coach_lines;
-    expect(lines.at(-1)).toMatchObject({ said: wordsIn("de").coach_line_raw_result });
-    for (const lang of LANGUAGES) expect(wordsIn(lang).coach_line_raw_result, lang).toMatch(/\S/);
-  });
-
-  it("tells a raw result from words", () => {
-    for (const t of ['{"items":[]}', '[{"id":1}]', ' {"accessRole":"owner","items":[{"crea', '[1, 2', '["a"', "[]",
-      // Fenced, or after a few words: how a model pastes a result most often.
-      '```json\n{"items":[{"creator":{"email":"ana@example.com"}}]}\n```', '```\n[{"id":1}]\n```',
-      'Here is the result: {"items":[{"htmlLink":"https://calendar.example/e/1"}]}', 'Result:\n{"a":1}',
-      // A fenced block of anything, a table of rows included.
-      '```\nid,email\n1,ana@example.com\n```']) expect(rawResult(t), t).toBe(true);
-    for (const t of ["3 events today.", "[Draft] Reply to Ana: thanks!", "{not json} it says", "No events today", "[1] is the first item: done."]) expect(rawResult(t), t).toBe(false);
+    expect(lines.at(-1)).toMatchObject({ said: wordsIn("de").coach_line_answered });
+    for (const lang of LANGUAGES) expect(wordsIn(lang).coach_line_answered, lang).toMatch(/\S/);
   });
 
   it("a paused task tells Coach it waits for the owner, and keeps its ref for the end", async () => {

@@ -996,7 +996,7 @@ export const en = {
   check_not_moved_retry: "Move the check",
   check_not_live: (n: number) => `Version ${n} isn't live any more, so its check wasn't moved and nothing changed. Look at the versions again.`,
   install_not_a_read: (n: number) => `Version ${n} isn't installed: its scheduled check would change something, and a check may only read. Ask Coach to change the check to one that only reads, then install that version.`,
-  coach_line_raw_result: "It finished: open its run to see its answer.",
+  coach_line_answered: "It finished: open its run to see its answer.",
   runs_more: "Show all runs",
   runs_end: "Nothing older in the retained runs",
   tz_words: (zone: string) => `Times in ${zone}`,
@@ -1072,6 +1072,10 @@ export const en = {
   ds_door_answer: "Answer: sends one of the fixed answers you approved, by its name, only to addresses its Card lists.",
   ds_door_send: "Send: sends a message it wrote, only once you approve that message.",
   ds_other: "A message to any other address waits for you.",
+  // With door_answer, what its Card sets, drawn in place of ds_other: n is the slot "{count}", which the app fills with the
+  // count of the door_answer Card it signs. True once
+  // KIFF answers a reviewed class within its count; the addresses are listed above it, never in it.
+  ds_cards_rule: (n: string) => `Answers to these addresses, up to ${n} a day, go without asking; any other send asks you.`,
   // The guidance before Coach's first approval (its Cards): what it allows, what still waits, what the approval signs, how to stop.
   // The tools and limits under it come from the Cards themselves (coachToolsStep). The app picks the button by its biometric:
   // an approval is never signed with the screen lock or a passcode, so there is no passcode button. A computer approves with a

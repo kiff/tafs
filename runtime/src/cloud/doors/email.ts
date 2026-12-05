@@ -181,10 +181,32 @@ export function provenSender(auth: ReceivedEmail["auth"]): { proven: boolean; sp
 }
 
 /**
+ * Whether an address is one of tafs cloud's own senders. An entry with an @ is one sender, matched whole, so a
+ * sending address on a domain people also write from mutes only itself. An entry without one is a domain, matched by
+ * the domain after the address's last @, compared whole: "kiff.dev" holds "notifications@kiff.dev" and
+ * "x@mail.kiff.dev", never "x@notkiff.dev". The entries are the deployment's (the doors' own domain and
+ * DOORS_OWN_MAIL_DOMAINS), never a list in code.
+ */
+export function ownDomain(addr: string, domains: readonly string[]): boolean {
+  const at = addr.lastIndexOf("@");
+  if (at < 0) return false;
+  const whole = addr.trim().toLowerCase().replace(/\.$/, "");
+  const host = addr.slice(at + 1).toLowerCase().replace(/\.$/, "");
+  if (!host) return false;
+  return domains.some((raw) => {
+    const d = raw.trim().toLowerCase().replace(/^\.+|\.$/g, "");
+    const one = d.lastIndexOf("@");
+    // One sender: a local part, then a domain with a dot.
+    if (one >= 0) return one > 0 && d.slice(one + 1).includes(".") && whole === d;
+    return d.includes(".") && (host === d || host.endsWith(`.${d}`));
+  });
+}
+
+/**
  * The email as a door's arrival, to the first address it was sent to on the
  * tafs domain; undefined when none is.
  */
-export function emailArrival(e: ReceivedEmail, domain: string): Arrival | undefined {
+export function emailArrival(e: ReceivedEmail, domain: string, own: readonly string[] = []): Arrival | undefined {
   const d = domain.toLowerCase();
   const to = e.to.map(address).find((a) => a.endsWith(`@${d}`));
   if (!to) return undefined;
@@ -195,6 +217,10 @@ export function emailArrival(e: ReceivedEmail, domain: string): Arrival | undefi
   const checked = provenSender(e.auth);
   const proven = checked.proven && !many;
   const spoofed = checked.spoofed;
+  // Our own mail, by any address its From names, whatever DMARC says: a forwarded or unchecked copy of a sign-in code
+  // carries it as well, and a forger's mail on our domains only gets a muted knock.
+  // Split, never scanned with a pattern that restarts at each character: the sender writes the header, at any length.
+  const ours = [from, ...e.from.split(/[\s<>,;"]+/)].some((m) => m.includes("@") && ownDomain(m, [d, ...own]));
   const body = ownText(e.text ?? htmlText(e.html ?? ""));
   const refs = e.references.split(/\s+/).filter(Boolean);
   return {
@@ -204,6 +230,7 @@ export function emailArrival(e: ReceivedEmail, domain: string): Arrival | undefi
     ...(displayName(e.from) ? { name: displayName(e.from) } : {}),
     proven,
     ...(spoofed ? { spoofed } : {}),
+    ...(ours ? { ours: true as const } : {}),
     ...(e.auto || automaticAddress(from) ? { auto: true } : {}),
     ...(e.subject ? { subject: e.subject.slice(0, 300) } : {}),
     text: body,

@@ -355,6 +355,20 @@ Nothing here is on until the deployment sets it up. tafs cloud reads:
   must allow `<DOORS_PUBLIC_URL>/v1/runs/ended` as a notify URL.
 - `DOORS_EMAIL_DOMAIN`: the domain the email doors' addresses are on. The email
   provider receives its mail and signs each delivery to `/v1/doors/email`.
+- `DOORS_OWN_MAIL_DOMAINS`: the other domains our own mail is sent from (a sign-in
+  code, a notice), separated by `;`. The deploy refuses a `,`, which AWS's shorthand would
+  split on; a value set another way with `,` is still read as a list. A mail whose From is on one of them, on a domain under one, or on
+  `DOORS_EMAIL_DOMAIN` is never run and never paired, whatever its sender check says, and
+  neither its subject nor its body is kept. It shows as a knock with only its sender and
+  time, and it can only be ignored. Unset, only `DOORS_EMAIL_DOMAIN` counts. An entry with an
+  `@` is one sending address, matched whole: use it when our mail is sent from a domain people
+  also write from, so only that sender is muted. List every address our mail is sent from (each
+  sender of sign-in codes and notices, a sign-in provider's own included): any other address on
+  that domain is read as anyone's mail, so its mail is kept and offered to run. When a sending
+  address changes, change this setting in the same change. An entry without an `@` is a domain: list the
+  exact host the mail is sent from rather than its apex, since a listed domain covers every
+  domain under it, and a sender paired on one (a person on the company's own domain) no longer
+  runs a door by mail once it's set.
 - `DOORS_SECRET_ID`: one secret, JSON, with the providers' keys:
   `email_api_key`, `email_webhook_secret`; `whatsapp_app_id`, `whatsapp_app_secret`,
   `whatsapp_config_id`, `whatsapp_verify_token`; `planque_handoff_secret`, the value
@@ -422,7 +436,12 @@ has an open email door and a tool isn't connected at this server yet, or a Card 
   Because both tools are marked `control` on the account's control server, KIFF counts their class as reviewed. So
   once KIFF answers a reviewed class within its count, `door_answer`'s Card answers sends to the paired addresses
   within its count without asking the owner, and only the next one asks. `door_send`'s count of 0 still asks every time.
-- **`words`** (`title`, `intro`, `other`): the step's words in the person's language.
+- **`words`** (`title`, `intro`, `other`, and `rule` with door_answer): the step's words in the person's language.
+  `rule` is what door_answer's Card sets: "Answers to these addresses, up to {count} a day, go without asking; any
+  other send asks you." `{count}` is a slot: the app fills it with the count of the door_answer Card it signs
+  (`aggregates[0].limit`), so a count the owner changed before signing is the one it says. An app draws it in place of
+  `other`, with the addresses listed above it. It isn't sent once door_answer's Card is in force, since nothing is
+  signed then.
 
 `door_answer` is offered only with 1 to 100 paired addresses, which its Card can list (KIFF's most on one scope);
 otherwise only `door_send`. It's read from KIFF each time: gone once both tools are connected and both Cards are in
