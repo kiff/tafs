@@ -58,16 +58,6 @@ describe("why a step failed, in the owner's words (kiff/tafs#476, gap 9)", () =>
     expect(whyOf("ch_1AbCdEfGhIjKlMnOp")).toBeUndefined();
     expect(whyOf("")).toBeUndefined();
     expect(whyOf(undefined)).toBeUndefined();
-  });
-
-  it("never leaves KIFF's outcome label once its codes are gone: no \"(blocked:)\" in front of a person", () => {
-    const limit = "Refused by KIFF (blocked: mandate_limit_reached). Nothing was sent to the tool. Next: This call would go over what is left on the Card for its period. Ask the account owner to raise the limit, or call again with a new kiff_operation_id once the period has room.";
-    const line = whyOf(limit)!;
-    expect(line.startsWith("Refused by KIFF. Nothing was sent to the tool.")).toBe(true);
-    expect(line).not.toMatch(/\(|blocked|mandate/);
-    expect(whyOf("Refused by KIFF (refused: no_mandate_issued, plan_limit_reached).")).toBe("Refused by KIFF.");
-    // A bracket of words stays: only a lone label left with its colon goes.
-    expect(whyOf("The sheet (Refunds 2026: tab one) was renamed.")).toBe("The sheet (Refunds 2026: tab one) was renamed.");
     expect(whyOf({ error: "x" })).toBeUndefined();
     const long = whyOf(`The provider said no because ${"the limit is reached and ".repeat(20)}`)!;
     expect(long.length).toBeLessThanOrEqual(160);
@@ -78,6 +68,16 @@ describe("why a step failed, in the owner's words (kiff/tafs#476, gap 9)", () =>
     const refused = whyOf("Refused by planque: in the owner's Chrome a taf opens only a listed site's start page, or the page or one of the links its latest read gave, exactly as given; this address is neither. Open the site's start page, or the page as the latest read named it. Nothing was sent.")!;
     expect(refused).toBe("in the owner's Chrome a taf opens only a listed site's start page, or the page or one of the links its latest read gave, exactly as given.");
     expect(whyOf("Refused by planque: the page isn't the read named: read it again first. Nothing was sent.")).toBe("the page isn't the read named: read it again first. Nothing was sent.");
+  });
+
+  it("never leaves KIFF's outcome label once its codes are gone: no \"(blocked:)\" in front of a person", () => {
+    const limit = "Refused by KIFF (blocked: mandate_limit_reached). Nothing was sent to the tool. Next: This call would go over what is left on the Card for its period. Ask the account owner to raise the limit, or call again with a new kiff_operation_id once the period has room.";
+    const line = whyOf(limit)!;
+    expect(line.startsWith("Refused by KIFF. Nothing was sent to the tool.")).toBe(true);
+    expect(line).not.toMatch(/\(|blocked|mandate/);
+    expect(whyOf("Refused by KIFF (refused: no_mandate_issued, plan_limit_reached).")).toBe("Refused by KIFF.");
+    // A bracket of words stays: only a lone label left with its colon goes.
+    expect(whyOf("The sheet (Refunds 2026: tab one) was renamed.")).toBe("The sheet (Refunds 2026: tab one) was renamed.");
   });
 
   it("leaves nothing that could be a secret or a person's own in the line (a review's probe): a table", () => {
