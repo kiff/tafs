@@ -8990,6 +8990,12 @@ describe("Coach's result, handed over by tafs cloud", () => {
       { tool: "list_inboxes_k3f9", outcome: "failed", at: "2026-11-06T10:21:00.000Z", said: "Agent Mail refused it (it answered 403): Forbidden.",
         next: { kind: "reconnect", words: "Connect it again", tool: "list_inboxes_k3f9", taf: r.taf } },
     ]);
+    // In the account's zone, each time is written there with that moment's offset, so Coach never works one out.
+    await deps.coach.put("t_acme#account-zone", { zone: "Europe/Paris", at: w.now.toISOString() }, new Date(w.now.getTime() + 3600_000));
+    const paris = await coachTool("taf_run", { taf: RAE, run: run.id }, callOf, deps) as { started: string; calls_not_done: Array<{ at: string }> };
+    expect(paris.calls_not_done.map((c) => c.at)).toEqual(["2026-11-06T11:23:00+01:00", "2026-11-06T11:21:00+01:00"]);
+    // Each moment with its own offset: the run began in summer time (+02:00), its calls after it ended (+01:00).
+    expect(paris.started).toBe("2026-10-16T14:00:00+02:00");
     // The taf as its runs found it: one line a tool, the latest; a run with nothing failed adds nothing.
     const clean = await w.agents.api.startRun("t_acme", RAE, "Again", {});
     w.agents.runs.find((x) => x.id === clean.id)!.status = "COMPLETED";

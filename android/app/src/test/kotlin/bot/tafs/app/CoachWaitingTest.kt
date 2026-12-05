@@ -201,4 +201,22 @@ class CoachWaitingTest {
     m.coachShown(false)
     assertEquals(1, m.state.value.needsYouBadge)
   }
+
+  /** The bell's count is Home's, shown once Home answers: never held until KIFF's held calls come back (5 Dec, the OPPO). */
+  @Test fun needsYousCountShowsAsSoonAsHomeAnswersNotAfterKiffsLists() = runTest {
+    reads(approval, count = 2)
+    val m = model()
+    m.refresh()
+    assertEquals(2, m.state.value.needsYouCount)
+    transport.answer("GET /v1/home", 200, """{"tafs":[],"others":[],"removing":[],"needs_you":{"count":1,"words":"1 needs you."},"coach_waiting":[$approval]}""")
+    val kiffSlow = transport.holdNext("GET /v1/me/card-exceptions")
+    val again = async { m.refresh() }
+    testScheduler.runCurrent()
+    // KIFF's held calls haven't come back, and the count is already tafs cloud's new one.
+    assertEquals(1, m.state.value.needsYouCount)
+    assertEquals("1 needs you.", m.state.value.needsYouWords)
+    kiffSlow.complete(Unit)
+    again.await()
+    assertEquals(1, m.state.value.needsYouCount)
+  }
 }

@@ -22,6 +22,7 @@ import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer,
 import { avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readUnsure, relevantNow, stateOf, summary } from "./home.js";
 import { AGENTS_MAX_INPUT, heldCards, improveContext, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
 import { failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
+import { isoIn, offsetIn } from "./zonetime.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
 import { accountHands, handsOf } from "./hands.js";
 import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards, waitingRuns } from "./coachwaiting.js";
@@ -11578,6 +11579,15 @@ function iso(t: string): string {
   return Number.isNaN(d.getTime()) ? t : d.toISOString();
 }
 
+/** t in `zone`, with that zone's offset written in, so who reads it never works the offset out; t as it is when it isn't a time. */
+function zoned(t: string, zone: string): string {
+  const d = new Date(t);
+  if (Number.isNaN(d.getTime())) return t;
+  // In UTC, as ever: Z.
+  if (zone === "UTC") return d.toISOString();
+  try { return isoIn(d, zone); } catch { return d.toISOString(); }
+}
+
 /**
  * True when a cron expression fires at most every 15 minutes: every gap
  * between the minutes it fires at, including the one across the hour, is at
@@ -11876,8 +11886,8 @@ function waitsOn(r: Run) {
 }
 
 /** What anyone who may see a taf learns of a run that isn't theirs: when and how it stands, nothing it said or used. */
-function runMeta(r: Run) {
-  return { run: r.id, status: r.status, trigger: r.trigger, started: iso(r.created), updated: iso(r.updated) };
+function runMeta(r: Run, zone = "UTC") {
+  return { run: r.id, status: r.status, trigger: r.trigger, started: zoned(r.created, zone), updated: zoned(r.updated, zone) };
 }
 
 /** A call a run made that wasn't done, as Coach reads it: from the run's kept record line, never its results. */
@@ -11911,9 +11921,9 @@ async function callsNotDone(tenant: string, runs: Run[], taf: Taf, deps: Deps): 
   return out;
 }
 
-function runSummary(r: Run) {
+function runSummary(r: Run, zone = "UTC") {
   return {
-    run: r.id, status: r.status, trigger: r.trigger, started: iso(r.created), updated: iso(r.updated),
+    run: r.id, status: r.status, trigger: r.trigger, started: zoned(r.created, zone), updated: zoned(r.updated, zone),
     ...(r.output ? { answer: r.output } : {}), ...(r.error ? { error: r.error } : {}),
     ...(runFailure(r) ? { code: runFailure(r)!.code } : {}),
     ...(r.status === "PAUSED" ? { waits_on: waitsOn(r) } : {}),
@@ -12203,7 +12213,12 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     }
     const labels = deps.coach ? (await readLabels(deps.coach, call.tenant)).labels : [];
     const missions = deps.coach ? (await readMissions(deps.coach, call.tenant)).missions : [];
+    const zone = await keptAccountZone(call.tenant, deps) ?? "UTC";
+    const now = deps.now?.() ?? new Date();
     return {
+      // The time now in the account's zone, with its offset today. Every time tafs gives here carries its own offset in that
+      // zone; one written with Z (KIFF's) is UTC.
+      now: { zone, offset: offsetIn(now, zone), at: isoIn(now, zone) },
       tafs: await Promise.all(tafs.map(async (t) => {
         const [state, schedule, runs, trial] = await Promise.all([
           agentsCall(() => deps.agents.versions(call.tenant, t.id)),
@@ -12218,7 +12233,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
           ...(t.labels?.length ? { labels: labels.filter((l) => t.labels!.includes(l.id)).map((l) => ({ id: l.id, name: l.name })) } : {}),
           ...(t.mission && missions.some((m) => m.id === t.mission) ? { mission: missions.find((m) => m.id === t.mission)!.name } : {}),
           ...(t.unscheduled ? { works_from_chat: true } : schedule
-            ? { schedule: { cron: schedule.cron, time_zone: schedule.time_zone || "UTC", on: schedule.enabled, ...(schedule.next ? { next: iso(schedule.next) } : {}),
+            ? { schedule: { cron: schedule.cron, time_zone: schedule.time_zone || "UTC", on: schedule.enabled, ...(schedule.next ? { next: zoned(schedule.next, schedule.time_zone || "UTC") } : {}),
               // The read each firing makes first; none on a taf from before, whose firings all wake it (taf_dial adds one).
               ...(t.check ? { check: t.check } : {}) } }
             : {}),
@@ -12227,11 +12242,11 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
           ...(live ? {} : { runs_on: "the definition it was made with: no numbered version is live yet" }),
           // Withdrawn versions (made by mistake) are never listed; the one the owner is trying says so.
           versions: state.versions.filter((v) => !t.withdrawn?.includes(v.n))
-            .map((v) => ({ n: v.n, note: v.note, live: v.live, created: iso(v.created), ...(trial?.n === v.n ? { trying: true } : {}) })),
+            .map((v) => ({ n: v.n, note: v.note, live: v.live, created: zoned(v.created, zone), ...(trial?.n === v.n ? { trying: true } : {}) })),
           ...(trial && !t.withdrawn?.includes(trial.n) ? { trying: trial.n } : {}),
           ...(state.switching ? { switching: { to: state.switching.n, waiting_for: state.switching.draft ? "the owner to confirm its Card in tafs" : "its runs to stop" } } : {}),
           // Another person's runs show only how they stand, never what they said or used.
-          open_runs: runs.map((r) => readable(r, all ? all[t.kiffAgent]?.use === true : true) ? runSummary(r) : runMeta(r)),
+          open_runs: runs.map((r) => readable(r, all ? all[t.kiffAgent]?.use === true : true) ? runSummary(r, zone) : runMeta(r, zone)),
         };
       })),
       cards: "Each taf's Cards aren't here: read them with kiff_card {agent: its kiff_agent}.",
@@ -12277,11 +12292,12 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     if (!readable(r, may ? may.use : true) || (may && !may.use)) throw new ToolRefusal(`that run of ${taf.name} isn't theirs to read`);
     if (r.trigger === "trial") {
       const t = await agentsCall(() => deps.agents.trial(call.tenant, taf.id, runID));
-      return { taf: taf.name, ...runSummary(t.run), writes: t.writes };
+      return { taf: taf.name, ...runSummary(t.run, await keptAccountZone(call.tenant, deps) ?? "UTC"), writes: t.writes };
     }
     // Its calls that weren't done, and why, from its kept record (gap 10): said is the app's words, data.
     const failed = (await callsNotDone(call.tenant, [r], taf, deps)).get(r.id) ?? [];
-    return { taf: taf.name, ...runSummary(r), ...(failed.length ? { calls_not_done: failed } : {}) };
+    const zone = await keptAccountZone(call.tenant, deps) ?? "UTC";
+    return { taf: taf.name, ...runSummary(r, zone), ...(failed.length ? { calls_not_done: failed.map((f) => ({ ...f, at: zoned(f.at, zone) })) } : {}) };
   }
   if (name === "taf_check") {
     // The taf as its recent runs found it, one line a tool: the latest call that wasn't done, with why and

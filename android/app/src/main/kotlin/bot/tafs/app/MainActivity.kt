@@ -823,6 +823,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         rereadThread = model::retryCards,
         loadKnob = model::loadKnob,
         confirmKnob = model::confirmKnobChange,
+        approveEvent = model::approveKnobEvent,
         approveDrive = model::approveDrive,
         turnOnAlerts = { scope.launch { model.turnOnAlertsFromOffer() } },
         notNowAlerts = model::notNowAlertsOffer,
