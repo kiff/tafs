@@ -110,6 +110,15 @@ describe("a run's plain answer, when it wrote no result (plain.ts answerOf)", ()
     expect(answerOf("\u0007\u202e ", ANSWER_MAX)).toEqual({});
     expect(answerOf(undefined, ANSWER_MAX)).toEqual({});
   });
+
+  it("never shows a door's mark for the owner, in the chat or anywhere an answer is drawn", () => {
+    const answered = "Solo is \u20ac12.50 a month. KIFF's team will look at the rest.";
+    expect(answerOf(`${answered}\nTAFS_FOR_OWNER`, ANSWER_MAX)).toEqual({ answer: answered });
+    expect(answerOf(`${answered}\n  tafs for-owner  `, ANSWER_MAX)).toEqual({ answer: answered });
+    expect(answerOf("TAFS_FOR_OWNER", ANSWER_MAX)).toEqual({});
+    const t = threadResult(run(`${answered}\nTAFS_FOR_OWNER`), done, "From Gmail", [] as never);
+    expect(t.answer).toBe(answered);
+  });
 });
 
 describe("who gets a result card (cardsResult)", () => {
