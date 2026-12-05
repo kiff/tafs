@@ -174,17 +174,36 @@ enum WatchAmount {
     static func region() -> String { Locale.current.region?.identifier ?? "" }
 
     /// Reads the platform's currency data now, so the first `strip` doesn't wait for it: call it in the background at start.
-    static func warmUp() { _ = everywhere.count + PlatformCurrencies.short(region()).count }
+    static func warmUp() { _ = strip("", region: region()) }
 
     /// The words with every figure beside a currency taken out, and tidied of the commas and dashes left around it.
     /// `region` is the person's country: a currency written with one or two Latin letters ("R", "Le", "KM") counts only
     /// for the country that uses it (`PlatformCurrencies.short`).
     static func strip(_ text: String, region: String = WatchAmount.region()) -> String {
         var words = withoutFormat(text)
-        for pattern in money(in: region) {
-            words = words.replacingOccurrences(of: pattern, with: " ", options: .regularExpression)
+        for regex in compiled.patterns(region.uppercased(), money(in:)) {
+            words = regex.stringByReplacingMatches(in: words, range: NSRange(words.startIndex..., in: words), withTemplate: " ")
         }
         return tidy(words)
+    }
+
+    /// Each region's patterns, compiled once (as Wear OS's `byRegion`): with the platform's names they run to hundreds of
+    /// alternatives, and the watch's Inbox strips every line it keeps.
+    private static let compiled = Compiled()
+
+    private final class Compiled: @unchecked Sendable {
+        private let lock = NSLock()
+        private var byRegion: [String: [NSRegularExpression]] = [:]
+
+        func patterns(_ region: String, _ make: (String) -> [String]) -> [NSRegularExpression] {
+            lock.lock()
+            defer { lock.unlock() }
+            if let known = byRegion[region] { return known }
+            // A pattern that didn't compile would take nothing out, as `replacingOccurrences` did; the vector's cases catch it.
+            let made = make(region).compactMap { try? NSRegularExpression(pattern: $0) }
+            byRegion[region] = made
+            return made
+        }
     }
 
     /// The words with their spacing tidied and stray marks off the edges, as `strip` leaves them, with nothing taken out.
