@@ -42,6 +42,11 @@
   "needs_you.extra_room": "Hapësirë shtesë",
   "needs_you.extra_room_with": "Hapësirë shtesë me: {biometry}",
   "needs_you.get_alert_when_call_waits": "Merrni një njoftim kur një thirrje pret përgjigjen tuaj, edhe kur tafs është mbyllur.",
+  "needs_you.held_unread": {
+    "one": "Thirrje të mbajtura që nuk mund të shfaqen këtu: {count}. Asgjë e mbajtur nuk vazhdon pa miratimin tuaj.",
+    "other": "Thirrje të mbajtura që nuk mund të shfaqen këtu: {count}. Asgjë e mbajtur nuk vazhdon pa miratimin tuaj."
+  },
+  "needs_you.held_unreadable": "Kjo thirrje e mbajtur nuk mund të lexohet, ndaj nuk mund të miratohet. Mund ta refuzoni gjithsesi.",
   "needs_you.install_from_card": "Instalojeni nga karta e tij: versioni bëhet aktiv, pastaj Coach e merr vesh.",
   "needs_you.ios_asks_next_confirming_sets": "iOS pyet më pas, pastaj: {biometry}.",
   "needs_you.knocks": {

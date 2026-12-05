@@ -42,6 +42,11 @@
   "needs_you.extra_room": "Əlavə yer",
   "needs_you.extra_room_with": "Əlavə yer: {biometry}",
   "needs_you.get_alert_when_call_waits": "Çağırış cavabınızı gözləyəndə, tafs bağlı olsa belə, bildiriş alın.",
+  "needs_you.held_unread": {
+    "one": "Burada göstərilə bilməyən saxlanılan çağırışlar: {count}. Saxlanılan heç nə sizin təsdiqiniz olmadan davam etmir.",
+    "other": "Burada göstərilə bilməyən saxlanılan çağırışlar: {count}. Saxlanılan heç nə sizin təsdiqiniz olmadan davam etmir."
+  },
+  "needs_you.held_unreadable": "Bu saxlanılan çağırış oxuna bilmir, ona görə təsdiqlənə bilməz. Yenə də onu rədd edə bilərsiniz.",
   "needs_you.install_from_card": "Onu kartından quraşdırın: versiya işə düşür, sonra Coach xəbər tutur.",
   "needs_you.ios_asks_next_confirming_sets": "Sonra iOS soruşur, ardınca {biometry}.",
   "needs_you.knocks": {

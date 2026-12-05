@@ -43,6 +43,12 @@
   "needs_you.extra_room": "Papildu rezerve",
   "needs_you.extra_room_with": "Papildu rezerve ar {biometry}",
   "needs_you.get_alert_when_call_waits": "Saņem paziņojumu, kad izsaukums gaida tavu atbildi, pat ja tafs ir aizvērts.",
+  "needs_you.held_unread": {
+    "one": "Aizturētie izsaukumi, ko šeit nevar parādīt: {count}. Nekas aizturēts netiek izpildīts bez tava apstiprinājuma.",
+    "other": "Aizturētie izsaukumi, ko šeit nevar parādīt: {count}. Nekas aizturēts netiek izpildīts bez tava apstiprinājuma.",
+    "zero": "Aizturētie izsaukumi, ko šeit nevar parādīt: {count}. Nekas aizturēts netiek izpildīts bez tava apstiprinājuma."
+  },
+  "needs_you.held_unreadable": "Šo aizturēto izsaukumu nevar nolasīt, tāpēc to nevar apstiprināt. Tu joprojām vari to noraidīt.",
   "needs_you.install_from_card": "Instalē to no tās kartītes: versija tiek laista darbā, tad Coach par to uzzina.",
   "needs_you.ios_asks_next_confirming_sets": "Vispirms jautās iOS, tad prasīs {biometry}.",
   "needs_you.knocks": {

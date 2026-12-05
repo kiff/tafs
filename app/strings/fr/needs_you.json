@@ -42,6 +42,11 @@
   "needs_you.extra_room": "Marge supplémentaire",
   "needs_you.extra_room_with": "Marge supplémentaire avec {biometry}",
   "needs_you.get_alert_when_call_waits": "Recevez une alerte quand un appel attend votre réponse, même si tafs est fermé.",
+  "needs_you.held_unread": {
+    "one": "Appels retenus qui ne peuvent pas s'afficher ici : {count}. Rien de ce qui est retenu ne se fait sans votre accord.",
+    "other": "Appels retenus qui ne peuvent pas s'afficher ici : {count}. Rien de ce qui est retenu ne se fait sans votre accord."
+  },
+  "needs_you.held_unreadable": "Cet appel retenu est illisible, il ne peut donc pas être approuvé. Vous pouvez toujours le refuser.",
   "needs_you.install_from_card": "Installez-la depuis sa fiche : la version est mise en service, puis Coach est prévenu.",
   "needs_you.ios_asks_next_confirming_sets": "iOS demande ensuite, puis {biometry}.",
   "needs_you.knocks": {

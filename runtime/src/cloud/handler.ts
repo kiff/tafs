@@ -491,6 +491,11 @@ export interface Taf {
   paused?: boolean;
   /** The version whose dial was last written where it acts (applyKnob): a live version that isn't, is written again. */
   knobApplied?: number;
+  /**
+   * Its live dial has no timetable (it wakes on an app's event or a door only), so its own schedule is off and stays
+   * off: that's no pause, and a resume never switches on a timetable the dial dropped (5 Dec). Only said when so.
+   */
+  untimed?: boolean;
   /** The schedules its live dial keeps in kiff/agents, beyond the first (its own id). */
   scheduleIds?: string[];
   /**
@@ -1182,7 +1187,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     await tellChange(me.tenantID, "taf", taf.id, deps);
     return { taf: taf.id, promise: hours === null ? null : { hours } };
   }
-  if (parts.length === 4 && method === "POST" && (action === "pause" || action === "resume" || action === "run") && taf.unscheduled) {
+  // One that works from its chat may still wake on an app's event: that it pauses and resumes (5 Dec).
+  if (parts.length === 4 && method === "POST" && (action === "pause" || action === "resume" || action === "run") && taf.unscheduled && (action === "run" || !taf.appEvents?.length)) {
     throw new HTTPError(409, `${taf.name} works from its chat: it has no schedule to ${action === "run" ? "run" : action}. Tell it what to do there`);
   }
   if (parts.length === 4 && method === "POST" && (action === "pause" || action === "resume")) {
@@ -1197,7 +1203,9 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     }
     const s = await pauseAll(me.tenantID, taf, action === "resume", deps);
     await tellChange(me.tenantID, "taf", taf.id, deps);
-    return { taf: await view(taf, me, deps, s, undefined, langOf(event)) };
+    // As it is now: a taf with no timetable says it's paused from its own record, not its schedule.
+    const now = await deps.tafs.get(me.tenantID, taf.id).catch(() => undefined) ?? taf;
+    return { taf: await view(now, me, deps, s, undefined, langOf(event)) };
   }
   if (parts.length === 4 && method === "GET" && action === "removal") {
     // What removing it takes with it, for the confirmation before the fingerprint: the apps only it uses go,
@@ -4994,6 +5002,7 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
   const drive = await driving(me, deps);
   logCardAnswer(card, "button", drive);
   if (drive) throw answerIsYours();
+  if (await blindRulesAgree(me, card, body.answer, deps)) throw blindRulesRefusal();
   try {
     const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, body.answer, member(me));
     return { session: card.session, run: run.id, status: run.status };
@@ -5537,6 +5546,44 @@ function logCardAnswer(card: { type?: string; agrees?: string }, via: "button" |
 }
 
 /**
+ * Whether an Agree would agree to rules the owner can't read (no-blind-agree), read from the chat's own cards and calls,
+ * never from words:
+ * - the notice the confirm agrees to isn't in the chat;
+ * - its text has fewer rows than it has rules, so not every rule is drawn (the apps draw a notice's text, one row a
+ *   rule: a notice whose rule lines didn't reach its text drew a lead-in alone over two rules, 5 Dec);
+ * - its `rules` is empty in a chat that connects an app (a sign-in or an approval of a connection shown, or a
+ *   connection asked of planque): `rules: []` is a taf with no app (rules.ts), and for one with an app it lists nothing.
+ * A chat that can't be read refuses with a 503: the Agree waits, never goes through unchecked.
+ */
+async function blindRulesAgree(me: KIFFIdentity, card: { session: string; agrees?: string }, answer: unknown, deps: Deps): Promise<boolean> {
+  if (!card.agrees || answer !== "agree") return false;
+  const read = await deps.agents.session(me.tenantID, card.session, ownerKey(me)).catch(() => undefined);
+  if (!read) throw new HTTPError(503, "the chat couldn't be read to check these rules, so nothing was agreed: try again", { code: "chat_unread" });
+  let notice: { rules?: unknown; text?: unknown } | undefined;
+  let app = false;
+  for (const e of read.events ?? []) {
+    if (e.kind === "component") {
+      const c = (e.body ?? {}) as { id?: unknown; type?: unknown; rules?: unknown; text?: unknown; grant?: unknown };
+      if (c.id === card.agrees && c.type === "notice") notice = c;
+      if (c.type === "sign_in" || (c.type === "approval" && typeof c.grant === "string" && c.grant)) app = true;
+    }
+    if (e.kind === "tool_call") {
+      const b = (e.body ?? {}) as { tool?: unknown; input?: { action?: unknown } };
+      if (b.tool === "planque" && b.input?.action === "request") app = true;
+    }
+  }
+  if (!notice || !Array.isArray(notice.rules)) return true;
+  const rows = String(notice.text ?? "").split("\n").filter((r) => r.trim() !== "").length;
+  if (rows < notice.rules.length) return true;
+  return app && notice.rules.length === 0;
+}
+
+/** The refusal of a blind Agree: the owner asks for the rules again, each drawn. */
+function blindRulesRefusal(): HTTPError {
+  return new HTTPError(409, "these rules don't show each thing the taf may do, so there's nothing to agree to yet: tap Change them, and Coach shows each one", { code: "rules_blank" });
+}
+
+/**
  * The card a person's chat showed with this id (and type, when given): the latest, in the
  * chat named, else in the chats the thread shows. Only their own chats are read.
  */
@@ -5617,6 +5664,7 @@ async function oldFormAnswer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text:
   const drive = await driving(me, deps);
   logCardAnswer(shown, "message", drive);
   if (drive) throw answerIsYours();
+  if (await blindRulesAgree(me, shown, card.answer, deps)) throw blindRulesRefusal();
   try {
     return await deps.agents.answerCard(me.tenantID, taf.id, shown.run, card.id, card.answer, member(me));
   } catch (err) {
@@ -7158,8 +7206,10 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
     throw new HTTPError(404, "that version isn't a dial change waiting to go live");
   }
   const setting = shown !== undefined ? taf.knobs![String(shown)] : live !== undefined ? taf.knobs?.[String(live)] : undefined;
-  // A live version whose dial was never written where it acts (applyKnob failed after the switch): written now.
-  if (live !== undefined && taf.knobs?.[String(live)] && taf.knobApplied !== live) {
+  // A live version whose dial was never written where it acts (applyKnob failed after the switch): written now. So is
+  // one with no timetable written before tafs cloud kept that (5 Dec), whose own schedule a Resume may have switched on.
+  const liveDial = live !== undefined ? taf.knobs?.[String(live)] : undefined;
+  if (live !== undefined && liveDial && (taf.knobApplied !== live || (taf.untimed !== true && untimedDial(liveDial)))) {
     await applyKnob(me, taf, live, deps).catch((err) => console.error(`dial of ${taf.id} v${live} not applied:`, errorKind(err)));
   }
   const today = runs.filter((r) => dayIn(r.created, zone) === dayIn(now.toISOString(), zone));
@@ -7437,20 +7487,30 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
  * so writing its dial again (applyKnob) leaves it paused, and asking again finishes the job. One that
  * couldn't be switched, or follow-ups that couldn't be listed, answer 502 saying so: a wake may still run.
  */
-async function pauseAll(tenant: string, taf: Taf, on: boolean, deps: Deps): Promise<Schedule> {
-  for (let attempt = 0; attempt < 2; attempt++) {
+async function pauseAll(tenant: string, taf: Taf, on: boolean, deps: Deps): Promise<Schedule | undefined> {
+  let kept = false;
+  for (let attempt = 0; attempt < 2 && !kept; attempt++) {
     const cur = await deps.tafs.get(tenant, taf.id);
-    if (!cur) break;
+    if (!cur) { kept = true; break; }
     const next: Taf = { ...cur };
     if (on) delete next.paused; else next.paused = true;
-    if (await deps.tafs.putIf(tenant, next, cur)) break;
+    kept = await deps.tafs.putIf(tenant, next, cur);
   }
+  // The record is what stops an app's event (doors/inbound.ts): a pause not kept is said, never answered as done.
+  if (!kept) throw new HTTPError(503, `${taf.name} couldn't be ${on ? "resumed" : "paused"} just now; try again`);
   return switchSchedules(tenant, taf, on, deps);
 }
 
 /** Switches every schedule that starts the taf: its own, its other timetables and its follow-ups still to come. */
-async function switchSchedules(tenant: string, taf: Taf, on: boolean, deps: Deps): Promise<Schedule> {
-  const s = await agentsCall(() => deps.agents.switchSchedule(tenant, taf.id, on));
+async function switchSchedules(tenant: string, taf: Taf, on: boolean, deps: Deps): Promise<Schedule | undefined> {
+  // A dial with no timetable, or a taf that works from its chat, has none to switch on: its own schedule is switched
+  // off either way, so a resume never brings back a timetable the dial dropped (5 Dec: an app-event taf woke on its
+  // first version's time after Resume). Without one at all, there's nothing to switch.
+  const timed = taf.untimed !== true && taf.unscheduled !== true;
+  const s = timed
+    ? await agentsCall(() => deps.agents.switchSchedule(tenant, taf.id, on))
+    : await agentsCall(() => deps.agents.switchSchedule(tenant, taf.id, false)
+      .catch((err: unknown) => { if (err instanceof AgentsError && err.status === 404) return undefined; throw err; }));
   const now = (deps.now?.() ?? new Date()).getTime();
   let missed = 0;
   const followUps = await deps.agents.listSchedules(tenant, taf.id)
@@ -7463,6 +7523,11 @@ async function switchSchedules(tenant: string, taf: Taf, on: boolean, deps: Deps
   }
   if (missed) throw new HTTPError(502, `${taf.name}'s own schedule is ${on ? "on" : "paused"}, but not everything that starts it could be ${on ? "resumed" : "paused"}${on ? "" : ", so it may still wake"}; try again`);
   return s;
+}
+
+/** A dial none of whose triggers is a timetable: it wakes on an app's event or a door only. */
+function untimedDial(k: KnobSetting): boolean {
+  try { return plannedOf(k.wakes, k.busy).length === 0; } catch { return false; }
 }
 
 /**
@@ -7507,6 +7572,7 @@ async function applyKnob(me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Pro
     const vendor = k.results.filter((p): p is VendorPlace => typeof p !== "string");
     const next: Taf = { ...cur, results: k.results.filter((p): p is ResultPlace => typeof p === "string"), scheduleIds: ids.slice(1), knobApplied: n,
       ...(k.check ? { check: k.check } : {}) };
+    if (ids.length === 0) next.untimed = true; else delete next.untimed;
     if (vendor.length) next.actionResults = vendor; else delete next.actionResults;
     // An app event planque already subscribed keeps its subscription when the dial is written again.
     const events = k.wakes.filter((t) => t.kind === "app_event")
@@ -9994,7 +10060,8 @@ async function view(taf: Taf, me: KIFFIdentity, deps: Deps, schedule?: Schedule,
      * name only: for those who manage the account's Cards, as its Cards are; left out for anyone else, and when it has none.
      */
     ...(taf.tools?.length && me.capabilities.includes("cards.manage") ? { tools: [...taf.tools] } : {}),
-    status: s && !s.enabled && !taf.unscheduled ? "paused" : "active",
+    // A taf with no timetable keeps its own schedule off: only its owner's pause makes it paused.
+    status: (taf.untimed || taf.unscheduled ? taf.paused === true : !!s && !s.enabled) ? "paused" : "active",
     /** Paused for consent to AI use with no person in the moment (consent.ts): why, and the words. Only said when so. */
     ...(await consentPausedView(taf, me, deps, lang)),
     /** It works from its chat: no schedule runs it (kiff/tafs#138). Only said when so. */
@@ -12248,13 +12315,13 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     const on = args.action === "resume";
     if (!on && args.action !== "pause") throw new ToolRefusal("action is pause or resume");
     if (may && !may.oversee && !may.manage) throw new ToolRefusal(`pausing ${taf.name} is for the people who oversee or manage it`);
-    if (taf.unscheduled) throw new ToolRefusal(`${taf.name} works from its chat: it has no schedule to ${on ? "resume" : "pause"}`);
-    let s: Schedule;
+    if (taf.unscheduled && !taf.appEvents?.length) throw new ToolRefusal(`${taf.name} works from its chat: it has no schedule to ${on ? "resume" : "pause"}`);
+    let s: Schedule | undefined;
     try { s = await pauseAll(call.tenant, taf, on, deps); } catch (err) {
       if (err instanceof HTTPError) throw new ToolRefusal(err.message);
       throw err;
     }
-    return { taf: taf.name, schedule: on ? "on" : "paused", ...(s.next ? { next: iso(s.next) } : {}) };
+    return { taf: taf.name, schedule: on ? "on" : "paused", ...(s?.next ? { next: iso(s.next) } : {}) };
   }
   if (name === "taf_results") {
     if (may && !may.manage) throw new ToolRefusal(`where ${taf.name}'s results go is for the people who manage it`);

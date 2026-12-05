@@ -1293,6 +1293,11 @@ like this one go on their own.
 - **Coach's install** (`KiffMapping.install`, a held `version_install` of Coach's own agent) keeps KIFF's title
   ("Install a version") but isn't drawn as a call: no Details (its `n` and `taf` arguments) and no reason badge,
   since installing is asked every time by design, never something outside the Card. Its Install button says the rest.
+  Installing that version from anywhere else (the dial's card in a chat, Versions) answers it too (`AppModel.coachHeldInstall`),
+  so it leaves Needs you and Coach doesn't ask again for a version that's live. With a Card, the Card's confirm names it and
+  the one fingerprint covers both. With no Card, or a KIFF that doesn't take it with the confirm, it's approved once the
+  version is live, behind a fingerprint of its own (as iOS asks after a plain-tap install). It's matched on KIFF's record of
+  the call, its `taf` (tafs cloud's id) and `n` exactly, never a name, and one read only in part stays, Refuse only.
 - **A tap** opens the sheet (`AllowSheet`) and posts tafs cloud's `…/holds/{exception}/allow`,
   which makes the draft. A `none` shows tafs cloud's words, with nothing to sign.
 - **The sheet** shows tafs cloud's change, before and after, and KIFF's own lines for each Card that

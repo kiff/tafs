@@ -42,6 +42,11 @@
   "needs_you.extra_room": "Extra ruimte",
   "needs_you.extra_room_with": "Extra ruimte met {biometry}",
   "needs_you.get_alert_when_call_waits": "Krijg een melding als een aanroep op je antwoord wacht, ook als tafs gesloten is.",
+  "needs_you.held_unread": {
+    "one": "Vastgehouden aanroepen die hier niet getoond kunnen worden: {count}. Niets wat is vastgehouden gaat door zonder jouw goedkeuring.",
+    "other": "Vastgehouden aanroepen die hier niet getoond kunnen worden: {count}. Niets wat is vastgehouden gaat door zonder jouw goedkeuring."
+  },
+  "needs_you.held_unreadable": "Deze vastgehouden aanroep is niet leesbaar, dus kan hij niet worden goedgekeurd. Weigeren kan nog altijd.",
   "needs_you.install_from_card": "Installeer het vanaf de kaart: de versie gaat live, daarna hoort Coach het.",
   "needs_you.ios_asks_next_confirming_sets": "iOS vraagt het hierna, dan {biometry}.",
   "needs_you.knocks": {

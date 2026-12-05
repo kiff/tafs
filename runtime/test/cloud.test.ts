@@ -5246,6 +5246,40 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     w.tafs.putIf = putIf;
   });
 
+  it("a taf whose dial wakes on an app event only reads active, and its Resume never switches its old timetable on", async () => {
+    const w = twoVersions();
+    w.agents.versions.set(`t_acme|${RAE}`, []);
+    const ev = { kind: "app_event", grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED", name: "HubSpot · new deal" };
+    const n = (await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [ev], results: ["app"] } })).body.version as number;
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).status).toBe(200);
+    expect(w.tafs.held.get(`t_acme#${RAE}`)!.untimed).toBe(true);
+    const switched = () => w.agents.calls.filter((c: string) => c.startsWith(`switchSchedule ${RAE} `));
+    // Its own schedule is off, since nothing on its dial is a timetable: that's no pause.
+    expect(switched().at(-1)).toBe(`switchSchedule ${RAE} off`);
+    expect((await call(w, "GET", "/v1/tafs", { token: "ana" })).body.tafs.find((t: { id: string }) => t.id === RAE)).toMatchObject({ status: "active", next_run: null });
+    // Resume leaves the timetable the dial dropped off.
+    const resumed = await call(w, "POST", `/v1/tafs/${RAE}/resume`, { token: "ana" });
+    expect(resumed.body.taf).toMatchObject({ status: "active", next_run: null });
+    expect(switched().filter((c: string) => c.endsWith(" on"))).toEqual([]);
+    // Only its owner's pause makes it paused, and a resume ends that.
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/pause`, { token: "ana" })).body.taf).toMatchObject({ status: "paused" });
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/resume`, { token: "ana" })).body.taf).toMatchObject({ status: "active" });
+    expect(switched().filter((c: string) => c.endsWith(" on"))).toEqual([]);
+    // One written before tafs cloud kept that it has no timetable, its own schedule switched on by a Resume then:
+    // reading its dial writes it again, so its own schedule is off.
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, untimed: undefined });
+    w.agents.schedules.set(`t_acme|${RAE}`, { ...w.agents.schedules.get(`t_acme|${RAE}`)!, enabled: true });
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana" })).status).toBe(200);
+    expect(switched().at(-1)).toBe(`switchSchedule ${RAE} off`);
+    expect(w.tafs.held.get(`t_acme#${RAE}`)!.untimed).toBe(true);
+    expect(w.agents.schedules.get(`t_acme|${RAE}`)!.enabled).toBe(false);
+    // A dial with a timetable again turns its own schedule on, and the taf is timed again.
+    const m = (await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "daily", at: "08:00" }], results: ["app"] } })).body.version as number;
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${m}/live`, { token: "ana" })).status).toBe(200);
+    expect(w.tafs.held.get(`t_acme#${RAE}`)!.untimed).toBeUndefined();
+    expect((await call(w, "GET", "/v1/tafs", { token: "ana" })).body.tafs.find((t: { id: string }) => t.id === RAE)).toMatchObject({ status: "active" });
+  });
+
   it("a dial change is the next version, and only going live writes its triggers and places", async () => {
     const w = twoVersions();
     w.agents.versions.set(`t_acme|${RAE}`, []);
@@ -8710,7 +8744,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete(`t_acme#${RAE}`);
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@72,name-the-tools@23,set-up-a-taf@19,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@73,name-the-tools@23,set-up-a-taf@19,usage-and-plans@9`);
     // The same chat goes on with what the session holds: nothing is sent again.
     const again = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "and remind them twice", session: free.body.session } });
     expect(again.status).toBe(200);
@@ -8718,23 +8752,23 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account's state joins the start: a call held for the owner brings the holds, a halt brings halting.
     w.account.held = [{ id: "x1", subject: "rae", status: "held", action_name: "refund", created_at: w.now.toISOString() } as unknown as Held];
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "why is it stuck?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@72,name-the-tools@23,set-up-a-taf@19,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@73,name-the-tools@23,set-up-a-taf@19,usage-and-plans@9`);
     w.account.held = [];
     await w.agents.api.halt("t_acme", undefined, "ana");
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "is everything stopped?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@72,halting@1,name-the-tools@23,set-up-a-taf@19,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@73,halting@1,name-the-tools@23,set-up-a-taf@19,usage-and-plans@9`);
     await w.agents.api.resume("t_acme");
     // An account with a taf of its own: every Coach start has the holds and the halting, whatever its state.
     // "Refunds hasn't done anything" and "stop everything" never name a skill, and the model left to read
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@72,halting@1,name-the-tools@23,set-up-a-taf@19,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@73,halting@1,name-the-tools@23,set-up-a-taf@19,usage-and-plans@9`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@72,halting@1,improve-a-taf@11,name-the-tools@23`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@73,halting@1,improve-a-taf@11,name-the-tools@23`);
     // A taf's own chat loads nothing: the skills are Coach's.
     await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "refund ch_1", new_chat: true } });
     expect(w.agents.calls.at(-1)).toBe(`startRun ${RAE} new`);
@@ -8752,7 +8786,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await w.agents.api.putAgent("t_acme", COACH, { ...live, skills: live.skills!.flatMap(before) });
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@72,halting@1,name-the-tools@23,set-up-a-taf@2,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@73,halting@1,name-the-tools@23,set-up-a-taf@2,usage-and-plans@9`);
     // A tool's add: the live version of its skill, and none for a skill the definition doesn't name yet.
     w.agents.access.set("u_ana", { cards_manage: true });
     const run = await w.agents.api.startRun("t_acme", COACH, "Set up refunds", { requester: { kind: "member", id: "u_ana" } });

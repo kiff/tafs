@@ -1814,6 +1814,8 @@ object Words {
     val extraRoom: String get() = Res.s(R.string.needs_you_extra_room)
     fun extraRoomWith(biometry: String): String = Res.s(R.string.needs_you_extra_room_with, biometry)
     val getAlertWhenCallWaits: String get() = Res.s(R.string.needs_you_get_alert_when_call_waits)
+    fun heldUnread(count: Int): String = Res.p(R.plurals.needs_you_held_unread, count, Res.number(count))
+    val heldUnreadable: String get() = Res.s(R.string.needs_you_held_unreadable)
     val installFromCard: String get() = Res.s(R.string.needs_you_install_from_card)
     fun iosAsksNextConfirmingSets(biometry: String): String = Res.s(R.string.needs_you_ios_asks_next_confirming_sets, biometry)
     fun knocks(count: Int): String = Res.p(R.plurals.needs_you_knocks, count, Res.number(count))

@@ -1761,6 +1761,11 @@
     <string name="needs_you_extra_room">Hapësirë shtesë</string>
     <string name="needs_you_extra_room_with">Hapësirë shtesë me: %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Merrni një njoftim kur një thirrje pret përgjigjen tuaj, edhe kur tafs është mbyllur.</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="one">Thirrje të mbajtura që nuk mund të shfaqen këtu: %1$s. Asgjë e mbajtur nuk vazhdon pa miratimin tuaj.</item>
+        <item quantity="other">Thirrje të mbajtura që nuk mund të shfaqen këtu: %1$s. Asgjë e mbajtur nuk vazhdon pa miratimin tuaj.</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">Kjo thirrje e mbajtur nuk mund të lexohet, ndaj nuk mund të miratohet. Mund ta refuzoni gjithsesi.</string>
     <string name="needs_you_install_from_card">Instalojeni nga karta e tij: versioni bëhet aktiv, pastaj Coach e merr vesh.</string>
     <string name="needs_you_ios_asks_next_confirming_sets">iOS pyet më pas, pastaj: %1$s.</string>
     <plurals name="needs_you_knocks">

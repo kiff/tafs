@@ -42,6 +42,11 @@
   "needs_you.extra_room": "Extra keret",
   "needs_you.extra_room_with": "Extra keret ezzel: {biometry}",
   "needs_you.get_alert_when_call_waits": "Kapj riasztást, ha egy hívás a válaszodra vár, akkor is, ha a tafs be van zárva.",
+  "needs_you.held_unread": {
+    "one": "Itt nem megjeleníthető visszatartott hívások: {count}. Semmi visszatartott nem megy tovább a jóváhagyásod nélkül.",
+    "other": "Itt nem megjeleníthető visszatartott hívások: {count}. Semmi visszatartott nem megy tovább a jóváhagyásod nélkül."
+  },
+  "needs_you.held_unreadable": "Ez a visszatartott hívás nem olvasható, ezért nem hagyható jóvá. Elutasítani továbbra is lehet.",
   "needs_you.install_from_card": "Telepítsd a kártyájáról: a verzió élesedik, aztán a Coach értesül.",
   "needs_you.ios_asks_next_confirming_sets": "Ezután az iOS kérdez, majd ez: {biometry}.",
   "needs_you.knocks": {

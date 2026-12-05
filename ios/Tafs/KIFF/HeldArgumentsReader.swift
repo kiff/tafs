@@ -24,18 +24,26 @@ enum HeldArgumentsReader {
     /// apart: the answer without any call's arguments, for `JSONDecoder`, and each call's arguments by its id. On iOS 16
     /// `JSONDecoder` reads every number through `JSONSerialization`, which refuses a whole document for one number out
     /// of `Double`'s range (a taf's `1e400`), so the arguments never reach it. Bytes that don't read come back whole.
-    static func apart(_ data: Data) -> (rest: Data, byID: [String: [String: Argument]]) {
-        guard case .object(var top)? = parse(data) else { return (data, [:]) }
+    static func apart(_ data: Data) -> (rest: Data, byID: [String: [String: Argument]], unread: Set<String>) {
+        guard case .object(var top)? = parse(data) else { return (data, [:], []) }
         var byID: [String: [String: Argument]] = [:]
+        // Calls whose `arguments` were sent but aren't an object: there's nothing to write out, so they're never approved here.
+        var unread: Set<String> = []
         func without(_ call: Argument) -> Argument {
             guard case .object(var fields) = call else { return call }
-            if case .text(let id)? = fields["id"], case .object(let arguments)? = fields["arguments"] { byID[id] = arguments }
+            if case .text(let id)? = fields["id"], let sent = fields["arguments"] {
+                switch sent {
+                case .object(let arguments): byID[id] = arguments
+                case .null: break
+                default: unread.insert(id)
+                }
+            }
             fields["arguments"] = nil
             return .object(fields)
         }
         if case .list(let calls)? = top["exceptions"] { top["exceptions"] = .list(calls.map(without)) }
         else if case .object(let fields) = without(.object(top)) { top = fields }
-        return (Data(json(.object(top)).utf8), byID)
+        return (Data(json(.object(top)).utf8), byID, unread)
     }
 
     /// A value written back as JSON, each number as it was sent.

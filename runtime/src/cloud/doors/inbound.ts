@@ -182,6 +182,12 @@ export async function inbound(req: Inbound, ctx: DoorsContext): Promise<InboundR
       // Only an approved subscription wakes it: the one planque made on the owner's signed approval (docs/api.md, "The knob").
       const wake = taf?.appEvents?.find((t) => t.grant === e.grant && t.event === e.event && !!t.subscription && t.subscription === e.subscription);
       if (!taf || !wake) return fail(404, "no taf wakes on that event");
+      // Paused by its owner: an event starts nothing, as a paused schedule fires nothing (5 Dec: Pause on an
+      // app-event taf stopped nothing). planque's delivery is answered, so it isn't sent again.
+      if (taf.paused === true) {
+        console.log(JSON.stringify({ event: "app_event_paused", taf: taf.id }));
+        return { status: 202, type: "json", body: JSON.stringify({ outcome: "paused" }) };
+      }
       // A keyed event may also be the outcome a run of this taf waits for: the run started for it is told, so it doesn't act on it twice.
       const completes = e.key ? " · it carries the id of a call this taf sent earlier; if a run of yours was waiting for that outcome, it's answered with this event too, so don't act on it twice" : "";
       // A long event is never handed on as if whole: the run is told it was cut, and where.
