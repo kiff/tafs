@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { answerOf } from "../src/cloud/plain.js";
 import { ANSWER_MAX } from "../src/cloud/request.js";
-import { CARD, checkedResult, RESULT_MAX, threadResult } from "../src/cloud/result.js";
+import { CARD, cardsResult, checkedResult, RESULT_MAX, threadResult } from "../src/cloud/result.js";
+import { handoffSource, retrySource } from "../src/cloud/runsource.js";
 import type { Run } from "../src/cloud/agents.js";
 import type { RequestView } from "../src/cloud/work.js";
 
@@ -90,5 +91,26 @@ describe("a run's plain answer, when it wrote no result (plain.ts answerOf)", ()
     expect(a.answer!.endsWith("\u{1F4E7}")).toBe(true);
     expect(answerOf("\u0007\u202e ", ANSWER_MAX)).toEqual({});
     expect(answerOf(undefined, ANSWER_MAX)).toEqual({});
+  });
+});
+
+describe("who gets a result card (cardsResult)", () => {
+  const run = (x: Partial<Run>) => ({ id: "run_2", session: "ses_2", created: "2026-12-05T16:00:00Z", ...x }) as Run;
+
+  it("a run an app's event, a timetable or Run now started, with no one's words in it", () => {
+    expect(cardsResult(run({}))).toBe(true);
+    expect(cardsResult(run({ source: "schedule" } as Partial<Run>))).toBe(true);
+  });
+
+  it("never a run that carries another run's words: a delivery retry or a hand-off, whoever the first run answered", () => {
+    // A member's own chat run, retried or handed on, starts with no requester but holds what that member was told.
+    expect(cardsResult(run({ source: retrySource("run_1", "drive:Invoices") } as Partial<Run>))).toBe(false);
+    expect(cardsResult(run({ source: handoffSource("taf-0123456789abcdef0123", "run_1:taf-2") } as Partial<Run>))).toBe(false);
+    expect(cardsResult(run({ source: handoffSource("Not A Taf Id", "run_1") } as Partial<Run>))).toBe(false);
+  });
+
+  it("never a run a person, an agent or a door started, by its requester or its door's source alike", () => {
+    for (const kind of ["member", "agent", "door"]) expect(cardsResult(run({ requester: { kind, id: "u_ana" } } as Partial<Run>)), kind).toBe(false);
+    for (const source of ["email", "whatsapp", "slack", "telegram"]) expect(cardsResult(run({ source } as Partial<Run>)), source).toBe(false);
   });
 });

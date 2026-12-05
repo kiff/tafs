@@ -615,8 +615,8 @@ wait for a language review in Coach's 8 languages before any of this is on.
 ## A run's result
 
 What a run no person's chat, agent or door started (an app's event, its timetable, Run now) found, back in the taf's
-chat as a card the apps draw and read aloud: not a notification. The owner's yes, 5 Dec 17:17 (the mockup on the
-design repo).
+chat as a card the apps draw and read aloud: not a notification. A run that carries another run's words gets no card,
+whoever that run answered: a delivery retry (it holds the answer it retries) or a hand-off (the text handed on).
 
 - **Where:** `GET /v1/tafs/{id}/conversation` (and `/conversation/{session}` for a run's own session) carries
   `results` (left out when there are none), oldest first, beside `messages` and `components`: one item per run the thread reads, among the newest

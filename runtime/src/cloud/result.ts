@@ -7,8 +7,9 @@
  */
 import type { Run, SessionEvent } from "./agents.js";
 import type { RequestView } from "./work.js";
-import { ANSWER_MAX } from "./request.js";
+import { ANSWER_MAX, DOOR } from "./request.js";
 import { answerOf, line, plain } from "./plain.js";
+import { isHandoffSource, isRetrySource } from "./runsource.js";
 
 export { line, plain };
 
@@ -123,9 +124,15 @@ export function resultOf(events: SessionEvent[], run: string): TafResult | undef
   return last ? checkedResult(last.body) : undefined;
 }
 
-/** Whether a run gets a result card: one no person's chat, agent or door started. */
+/**
+ * Whether a run gets a result card: one no person's chat, agent or door started, and that carries no other run's words.
+ * A delivery retry holds the run it retries' answer, and a hand-off the text another run handed on, whoever that run
+ * answered: neither gets a card, so nothing a person's own chat was told reaches everyone who reads the taf.
+ */
 export function cardsResult(r: Run): boolean {
-  return !r.requester?.kind;
+  if (r.requester?.kind) return false;
+  const source = r.source;
+  return !(source && (DOOR[source] || isHandoffSource(source) || isRetrySource(source)));
 }
 
 /** A run's item in the taf's chat, from its request view (work.ts requestOf), where it came from, and its events. */

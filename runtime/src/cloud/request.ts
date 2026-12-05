@@ -42,7 +42,8 @@ export const APP_EVENT_SOURCE = "app_event";
 /** The most of a run's answer a request carries (as an app event's input is cut at 20,000): longer is cut, and says so. */
 export const ANSWER_MAX = 20_000;
 
-const DOOR: Record<string, string> = { email: "email", whatsapp: "WhatsApp", slack: "Slack", telegram: "Telegram" };
+/** The doors a run can come in by, as its source names them, and how each is called. */
+export const DOOR: Record<string, string> = { email: "email", whatsapp: "WhatsApp", slack: "Slack", telegram: "Telegram" };
 
 /** Where a run came from, in words. */
 export function fromOf(r: Run, lang: Lang = "en", handedBy?: string, appEvent?: string): string {
