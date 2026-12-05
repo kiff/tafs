@@ -2087,6 +2087,21 @@
     <string name="report_runs_not_loaded">실행 기록을 불러오지 못했습니다. %1$s</string>
     <string name="report_thanks">감사합니다. KIFF의 담당자가 신고 내용을 읽습니다.</string>
     <string name="report_what_wrong">무엇이 문제인가요?</string>
+    <string name="result_in_chat_as_file">taf의 채팅에 파일로 있습니다.</string>
+    <plurals name="result_items">
+        <item quantity="other">%1$s개 항목</item>
+    </plurals>
+    <string name="result_kind_file">파일</string>
+    <string name="result_kind_list">목록</string>
+    <string name="result_kind_summary">요약</string>
+    <string name="result_kind_table">표</string>
+    <string name="result_read_aloud">소리 내어 읽기</string>
+    <string name="result_reading">읽는 중…</string>
+    <plurals name="result_rows">
+        <item quantity="other">%1$s행</item>
+    </plurals>
+    <string name="result_want_more">더 들으시겠어요?</string>
+    <string name="result_want_to_hear">들으시겠어요?</string>
     <string name="sample_access_admin_lee">Lee를 코드 저장소 관리자로 지정</string>
     <string name="sample_access_admin_lee_why">팀 채팅에서 요청함</string>
     <string name="sample_access_database_lee">Lee에게 운영 데이터베이스 접근 권한 8시간</string>

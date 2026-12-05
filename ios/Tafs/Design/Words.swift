@@ -4214,6 +4214,32 @@ enum Words {
         /// What's wrong with it?
         static var whatWrong: String { Words.line("report.what_wrong") }
     }
+    enum Result {
+        /// It's in the taf's chat as a file.
+        static var inChatAsFile: String { Words.line("result.in_chat_as_file") }
+        /// {count} items
+        static func items(count: Int) -> String { Words.count("result.items", count) }
+        enum Kind {
+            /// File
+            static var file: String { Words.line("result.kind.file") }
+            /// List
+            static var list: String { Words.line("result.kind.list") }
+            /// Summary
+            static var summary: String { Words.line("result.kind.summary") }
+            /// Table
+            static var table: String { Words.line("result.kind.table") }
+        }
+        /// Read aloud
+        static var readAloud: String { Words.line("result.read_aloud") }
+        /// Reading it…
+        static var reading: String { Words.line("result.reading") }
+        /// {count} rows
+        static func rows(count: Int) -> String { Words.count("result.rows", count) }
+        /// Want more?
+        static var wantMore: String { Words.line("result.want_more") }
+        /// Want to hear it?
+        static var wantToHear: String { Words.line("result.want_to_hear") }
+    }
     enum Sample {
         enum Access {
             /// Make Lee an admin of the code

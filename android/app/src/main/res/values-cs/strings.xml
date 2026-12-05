@@ -2285,6 +2285,27 @@
     <string name="report_runs_not_loaded">Jeho běhy se nepodařilo načíst. %1$s</string>
     <string name="report_thanks">Děkujeme. Vaše hlášení si v KIFF někdo přečte.</string>
     <string name="report_what_wrong">Co je na ní špatně?</string>
+    <string name="result_in_chat_as_file">Najdete ho v chatu tafu jako soubor.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s položka</item>
+        <item quantity="few">%1$s položky</item>
+        <item quantity="many">%1$s položek</item>
+        <item quantity="other">%1$s položek</item>
+    </plurals>
+    <string name="result_kind_file">Soubor</string>
+    <string name="result_kind_list">Seznam</string>
+    <string name="result_kind_summary">Shrnutí</string>
+    <string name="result_kind_table">Tabulka</string>
+    <string name="result_read_aloud">Přečíst nahlas</string>
+    <string name="result_reading">Čtu…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s řádek</item>
+        <item quantity="few">%1$s řádky</item>
+        <item quantity="many">%1$s řádků</item>
+        <item quantity="other">%1$s řádků</item>
+    </plurals>
+    <string name="result_want_more">Chcete slyšet víc?</string>
+    <string name="result_want_to_hear">Chcete si to poslechnout?</string>
     <string name="sample_access_admin_lee">Udělat z Leeho správce kódu</string>
     <string name="sample_access_admin_lee_why">Požádáno v týmovém chatu</string>
     <string name="sample_access_database_lee">Přístup Leeho k produkční databázi na 8 hodin</string>

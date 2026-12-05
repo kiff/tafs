@@ -2219,6 +2219,25 @@
     <string name="report_runs_not_loaded">Njegova izvršavanja nije bilo moguće učitati. %1$s</string>
     <string name="report_thanks">Hvala. Netko iz KIFF-a pročitat će vašu prijavu.</string>
     <string name="report_what_wrong">Šta nije u redu s njim?</string>
+    <string name="result_in_chat_as_file">Nalazi se u razgovoru tafa kao datoteka.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s stavka</item>
+        <item quantity="few">%1$s stavke</item>
+        <item quantity="other">%1$s stavki</item>
+    </plurals>
+    <string name="result_kind_file">Datoteka</string>
+    <string name="result_kind_list">Lista</string>
+    <string name="result_kind_summary">Rezime</string>
+    <string name="result_kind_table">Tabela</string>
+    <string name="result_read_aloud">Pročitajte naglas</string>
+    <string name="result_reading">Čitanje…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s red</item>
+        <item quantity="few">%1$s reda</item>
+        <item quantity="other">%1$s redova</item>
+    </plurals>
+    <string name="result_want_more">Želite li da čujete više?</string>
+    <string name="result_want_to_hear">Želite li da ga čujete?</string>
     <string name="sample_access_admin_lee">Podesite Leeja za administratora koda</string>
     <string name="sample_access_admin_lee_why">Traženo u timskom razgovoru</string>
     <string name="sample_access_database_lee">Pristup produkcijskoj bazi podataka za Leeja, 8 sati</string>

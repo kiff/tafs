@@ -2153,6 +2153,23 @@
     <string name="report_runs_not_loaded">No s\'han pogut carregar les seves execucions. %1$s</string>
     <string name="report_thanks">Gràcies. Algú de KIFF llegirà el teu informe.</string>
     <string name="report_what_wrong">Què té de dolent?</string>
+    <string name="result_in_chat_as_file">És al xat del taf com a fitxer.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s element</item>
+        <item quantity="other">%1$s elements</item>
+    </plurals>
+    <string name="result_kind_file">Fitxer</string>
+    <string name="result_kind_list">Llista</string>
+    <string name="result_kind_summary">Resum</string>
+    <string name="result_kind_table">Taula</string>
+    <string name="result_read_aloud">Llegeix en veu alta</string>
+    <string name="result_reading">Llegint-lo…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s fila</item>
+        <item quantity="other">%1$s files</item>
+    </plurals>
+    <string name="result_want_more">Vols sentir-ne més?</string>
+    <string name="result_want_to_hear">Vols escoltar-ho?</string>
     <string name="sample_access_admin_lee">Fes que Lee sigui administrador del codi</string>
     <string name="sample_access_admin_lee_why">Demanat al xat de l\'equip</string>
     <string name="sample_access_database_lee">Accés a la base de dades de producció per a Lee, 8 hores</string>

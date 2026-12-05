@@ -2219,6 +2219,25 @@
     <string name="report_runs_not_loaded">Rulările sale nu au putut fi încărcate. %1$s</string>
     <string name="report_thanks">Mulțumim. Cineva de la KIFF vă va citi raportul.</string>
     <string name="report_what_wrong">Ce nu este în regulă?</string>
+    <string name="result_in_chat_as_file">Îl găsiți în conversația tafului, ca fișier.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s element</item>
+        <item quantity="few">%1$s elemente</item>
+        <item quantity="other">%1$s de elemente</item>
+    </plurals>
+    <string name="result_kind_file">Fișier</string>
+    <string name="result_kind_list">Listă</string>
+    <string name="result_kind_summary">Rezumat</string>
+    <string name="result_kind_table">Tabel</string>
+    <string name="result_read_aloud">Citiți cu voce tare</string>
+    <string name="result_reading">Se citește…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s rând</item>
+        <item quantity="few">%1$s rânduri</item>
+        <item quantity="other">%1$s de rânduri</item>
+    </plurals>
+    <string name="result_want_more">Doriți să auziți mai mult?</string>
+    <string name="result_want_to_hear">Doriți să-l ascultați?</string>
     <string name="sample_access_admin_lee">Faceți-l pe Lee administrator al codului</string>
     <string name="sample_access_admin_lee_why">Cerut în conversația echipei</string>
     <string name="sample_access_database_lee">Acces la baza de date de producție pentru Lee, 8 ore</string>

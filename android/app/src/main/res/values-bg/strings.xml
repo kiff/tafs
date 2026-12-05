@@ -2153,6 +2153,23 @@
     <string name="report_runs_not_loaded">Изпълненията му не можаха да се заредят. %1$s</string>
     <string name="report_thanks">Благодарим. Някой от KIFF ще прочете доклада ви.</string>
     <string name="report_what_wrong">Какво не е наред?</string>
+    <string name="result_in_chat_as_file">Намира се в чата на taf като файл.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s елемент</item>
+        <item quantity="other">%1$s елемента</item>
+    </plurals>
+    <string name="result_kind_file">Файл</string>
+    <string name="result_kind_list">Списък</string>
+    <string name="result_kind_summary">Обобщение</string>
+    <string name="result_kind_table">Таблица</string>
+    <string name="result_read_aloud">Прочитане на глас</string>
+    <string name="result_reading">Четене…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s ред</item>
+        <item quantity="other">%1$s реда</item>
+    </plurals>
+    <string name="result_want_more">Искате ли да чуете още?</string>
+    <string name="result_want_to_hear">Искате ли да го чуете?</string>
     <string name="sample_access_admin_lee">Задаване на Lee като администратор на кода</string>
     <string name="sample_access_admin_lee_why">Поискано в чата на екипа</string>
     <string name="sample_access_database_lee">Достъп до продукционната база данни за Lee, 8 часа</string>

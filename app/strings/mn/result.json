@@ -1,0 +1,19 @@
+{
+  "result.in_chat_as_file": "Энэ нь taf-ын чатад файл хэлбэрээр байна.",
+  "result.items": {
+    "one": "{count} зүйл",
+    "other": "{count} зүйл"
+  },
+  "result.kind.file": "Файл",
+  "result.kind.list": "Жагсаалт",
+  "result.kind.summary": "Хураангуй",
+  "result.kind.table": "Хүснэгт",
+  "result.read_aloud": "Чанга унших",
+  "result.reading": "Уншиж байна…",
+  "result.rows": {
+    "one": "{count} мөр",
+    "other": "{count} мөр"
+  },
+  "result.want_more": "Цааш нь сонсох уу?",
+  "result.want_to_hear": "Сонсох уу?"
+}

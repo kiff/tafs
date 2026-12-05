@@ -2087,6 +2087,21 @@
     <string name="report_runs_not_loaded">ໂຫຼດການເຮັດວຽກຂອງມັນບໍ່ໄດ້. %1$s</string>
     <string name="report_thanks">ຂອບໃຈ. ມີຄົນຂອງ KIFF ຈະອ່ານລາຍງານຂອງທ່ານ.</string>
     <string name="report_what_wrong">ມັນຜິດຢູ່ບ່ອນໃດ?</string>
+    <string name="result_in_chat_as_file">ມັນຢູ່ໃນການສົນທະນາຂອງ taf ເປັນໄຟລ໌.</string>
+    <plurals name="result_items">
+        <item quantity="other">%1$s ລາຍການ</item>
+    </plurals>
+    <string name="result_kind_file">ໄຟລ໌</string>
+    <string name="result_kind_list">ລາຍການ</string>
+    <string name="result_kind_summary">ສະຫຼຸບ</string>
+    <string name="result_kind_table">ຕາຕະລາງ</string>
+    <string name="result_read_aloud">ອ່ານອອກສຽງ</string>
+    <string name="result_reading">ກຳລັງອ່ານ…</string>
+    <plurals name="result_rows">
+        <item quantity="other">%1$s ແຖວ</item>
+    </plurals>
+    <string name="result_want_more">ຕ້ອງການຟັງຕື່ມບໍ?</string>
+    <string name="result_want_to_hear">ຕ້ອງການຟັງບໍ?</string>
     <string name="sample_access_admin_lee">ໃຫ້ Lee ເປັນຜູ້ດູແລໂຄດ</string>
     <string name="sample_access_admin_lee_why">ຖືກຂໍໃນການສົນທະນາຂອງທີມ</string>
     <string name="sample_access_database_lee">ສິດເຂົ້າຖານຂໍ້ມູນ production ຂອງ Lee, 8 ຊົ່ວໂມງ</string>

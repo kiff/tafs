@@ -2285,6 +2285,27 @@
     <string name="report_runs_not_loaded">Nie udało się wczytać jego uruchomień. %1$s</string>
     <string name="report_thanks">Dziękujemy. Ktoś z KIFF przeczyta Twoje zgłoszenie.</string>
     <string name="report_what_wrong">Co jest z nią nie tak?</string>
+    <string name="result_in_chat_as_file">Jest w czacie tafa jako plik.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s element</item>
+        <item quantity="few">%1$s elementy</item>
+        <item quantity="many">%1$s elementów</item>
+        <item quantity="other">%1$s elementu</item>
+    </plurals>
+    <string name="result_kind_file">Plik</string>
+    <string name="result_kind_list">Lista</string>
+    <string name="result_kind_summary">Podsumowanie</string>
+    <string name="result_kind_table">Tabela</string>
+    <string name="result_read_aloud">Przeczytaj na głos</string>
+    <string name="result_reading">Odczytywanie…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s wiersz</item>
+        <item quantity="few">%1$s wiersze</item>
+        <item quantity="many">%1$s wierszy</item>
+        <item quantity="other">%1$s wiersza</item>
+    </plurals>
+    <string name="result_want_more">Chcesz usłyszeć więcej?</string>
+    <string name="result_want_to_hear">Chcesz to usłyszeć?</string>
     <string name="sample_access_admin_lee">Nadaj Lee uprawnienia administratora kodu</string>
     <string name="sample_access_admin_lee_why">Prośba na czacie zespołu</string>
     <string name="sample_access_database_lee">Dostęp do produkcyjnej bazy danych dla Lee, 8 godzin</string>

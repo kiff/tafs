@@ -2285,6 +2285,27 @@
     <string name="report_runs_not_loaded">Nepavyko įkelti jo paleidimų. %1$s</string>
     <string name="report_thanks">Ačiū. KIFF darbuotojas perskaitys jūsų pranešimą.</string>
     <string name="report_what_wrong">Kas su juo negerai?</string>
+    <string name="result_in_chat_as_file">Jį rasite taf pokalbyje kaip failą.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s elementas</item>
+        <item quantity="few">%1$s elementai</item>
+        <item quantity="many">%1$s elementų</item>
+        <item quantity="other">%1$s elementų</item>
+    </plurals>
+    <string name="result_kind_file">Failas</string>
+    <string name="result_kind_list">Sąrašas</string>
+    <string name="result_kind_summary">Santrauka</string>
+    <string name="result_kind_table">Lentelė</string>
+    <string name="result_read_aloud">Skaityti garsiai</string>
+    <string name="result_reading">Skaitoma…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s eilutė</item>
+        <item quantity="few">%1$s eilutės</item>
+        <item quantity="many">%1$s eilučių</item>
+        <item quantity="other">%1$s eilučių</item>
+    </plurals>
+    <string name="result_want_more">Norite išgirsti daugiau?</string>
+    <string name="result_want_to_hear">Norite tai išgirsti?</string>
     <string name="sample_access_admin_lee">Paskirti Lee kodo administratoriumi</string>
     <string name="sample_access_admin_lee_why">Paprašyta komandos pokalbyje</string>
     <string name="sample_access_database_lee">Prieiga prie produkcinės duomenų bazės Lee, 8 valandoms</string>

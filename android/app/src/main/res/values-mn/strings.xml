@@ -2153,6 +2153,23 @@
     <string name="report_runs_not_loaded">Түүний ажиллалтуудыг ачаалж чадсангүй. %1$s</string>
     <string name="report_thanks">Баярлалаа. KIFF-ийн хэн нэгэн таны мэдэгдлийг уншина.</string>
     <string name="report_what_wrong">Юу нь буруу байна вэ?</string>
+    <string name="result_in_chat_as_file">Энэ нь taf-ын чатад файл хэлбэрээр байна.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s зүйл</item>
+        <item quantity="other">%1$s зүйл</item>
+    </plurals>
+    <string name="result_kind_file">Файл</string>
+    <string name="result_kind_list">Жагсаалт</string>
+    <string name="result_kind_summary">Хураангуй</string>
+    <string name="result_kind_table">Хүснэгт</string>
+    <string name="result_read_aloud">Чанга унших</string>
+    <string name="result_reading">Уншиж байна…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s мөр</item>
+        <item quantity="other">%1$s мөр</item>
+    </plurals>
+    <string name="result_want_more">Цааш нь сонсох уу?</string>
+    <string name="result_want_to_hear">Сонсох уу?</string>
     <string name="sample_access_admin_lee">Lee-г кодын админ болгох</string>
     <string name="sample_access_admin_lee_why">Багийн чатад хүссэн</string>
     <string name="sample_access_database_lee">Lee-д үйлдвэрлэлийн өгөгдлийн санд хандах эрх, 8 цаг</string>

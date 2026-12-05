@@ -2264,6 +2264,21 @@ object Words {
     val thanks: String get() = Res.s(R.string.report_thanks)
     val whatWrong: String get() = Res.s(R.string.report_what_wrong)
   }
+  object Result {
+    val inChatAsFile: String get() = Res.s(R.string.result_in_chat_as_file)
+    fun items(count: Int): String = Res.p(R.plurals.result_items, count, Res.number(count))
+    object Kind {
+      val file: String get() = Res.s(R.string.result_kind_file)
+      val list: String get() = Res.s(R.string.result_kind_list)
+      val summary: String get() = Res.s(R.string.result_kind_summary)
+      val table: String get() = Res.s(R.string.result_kind_table)
+    }
+    val readAloud: String get() = Res.s(R.string.result_read_aloud)
+    val reading: String get() = Res.s(R.string.result_reading)
+    fun rows(count: Int): String = Res.p(R.plurals.result_rows, count, Res.number(count))
+    val wantMore: String get() = Res.s(R.string.result_want_more)
+    val wantToHear: String get() = Res.s(R.string.result_want_to_hear)
+  }
   object Sample {
     object Access {
       val adminLee: String get() = Res.s(R.string.sample_access_admin_lee)

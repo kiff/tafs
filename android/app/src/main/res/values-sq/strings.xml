@@ -2153,6 +2153,23 @@
     <string name="report_runs_not_loaded">Ekzekutimet e tij nuk u ngarkuan dot. %1$s</string>
     <string name="report_thanks">Faleminderit. Dikush te KIFF do ta lexojë raportin tuaj.</string>
     <string name="report_what_wrong">Çfarë nuk shkon me të?</string>
+    <string name="result_in_chat_as_file">Është në bisedën e taf-it si skedar.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s element</item>
+        <item quantity="other">%1$s elementë</item>
+    </plurals>
+    <string name="result_kind_file">Skedar</string>
+    <string name="result_kind_list">Listë</string>
+    <string name="result_kind_summary">Përmbledhje</string>
+    <string name="result_kind_table">Tabelë</string>
+    <string name="result_read_aloud">Lexojeni me zë</string>
+    <string name="result_reading">Po lexohet…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s rresht</item>
+        <item quantity="other">%1$s rreshta</item>
+    </plurals>
+    <string name="result_want_more">Doni të dëgjoni më shumë?</string>
+    <string name="result_want_to_hear">Doni ta dëgjoni?</string>
     <string name="sample_access_admin_lee">Bëjeni Lee administrator të kodit</string>
     <string name="sample_access_admin_lee_why">Kërkuar në bisedën e ekipit</string>
     <string name="sample_access_database_lee">Qasje në bazën e të dhënave të prodhimit për Lee, 8 orë</string>

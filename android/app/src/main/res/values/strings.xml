@@ -2153,6 +2153,23 @@
     <string name="report_runs_not_loaded">Its runs couldn\'t be loaded. %1$s</string>
     <string name="report_thanks">Thanks. Someone at KIFF will read your report.</string>
     <string name="report_what_wrong">What\'s wrong with it?</string>
+    <string name="result_in_chat_as_file">It\'s in the taf\'s chat as a file.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s item</item>
+        <item quantity="other">%1$s items</item>
+    </plurals>
+    <string name="result_kind_file">File</string>
+    <string name="result_kind_list">List</string>
+    <string name="result_kind_summary">Summary</string>
+    <string name="result_kind_table">Table</string>
+    <string name="result_read_aloud">Read aloud</string>
+    <string name="result_reading">Reading it…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s row</item>
+        <item quantity="other">%1$s rows</item>
+    </plurals>
+    <string name="result_want_more">Want more?</string>
+    <string name="result_want_to_hear">Want to hear it?</string>
     <string name="sample_access_admin_lee">Make Lee an admin of the code</string>
     <string name="sample_access_admin_lee_why">Asked in the team chat</string>
     <string name="sample_access_database_lee">Production database access for Lee, 8 hours</string>

@@ -2153,6 +2153,23 @@
     <string name="report_runs_not_loaded">A futásait nem sikerült betölteni. %1$s</string>
     <string name="report_thanks">Köszönjük. Valaki a KIFF-nél elolvassa a jelentésedet.</string>
     <string name="report_what_wrong">Mi a baj vele?</string>
+    <string name="result_in_chat_as_file">Fájlként megtalálod a taf csevegésében.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s elem</item>
+        <item quantity="other">%1$s elem</item>
+    </plurals>
+    <string name="result_kind_file">Fájl</string>
+    <string name="result_kind_list">Lista</string>
+    <string name="result_kind_summary">Összefoglaló</string>
+    <string name="result_kind_table">Táblázat</string>
+    <string name="result_read_aloud">Felolvasás</string>
+    <string name="result_reading">Olvasás…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s sor</item>
+        <item quantity="other">%1$s sor</item>
+    </plurals>
+    <string name="result_want_more">Szeretnél többet hallani?</string>
+    <string name="result_want_to_hear">Meghallgatod?</string>
     <string name="sample_access_admin_lee">Lee kinevezése a kód adminjává</string>
     <string name="sample_access_admin_lee_why">A csapatcsevegésben kérték</string>
     <string name="sample_access_database_lee">Hozzáférés az éles adatbázishoz Lee-nek, 8 órára</string>

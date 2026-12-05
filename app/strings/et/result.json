@@ -1,0 +1,19 @@
+{
+  "result.in_chat_as_file": "See on tafi vestluses failina.",
+  "result.items": {
+    "one": "{count} kirje",
+    "other": "{count} kirjet"
+  },
+  "result.kind.file": "Fail",
+  "result.kind.list": "Loend",
+  "result.kind.summary": "Kokkuvõte",
+  "result.kind.table": "Tabel",
+  "result.read_aloud": "Loe ette",
+  "result.reading": "Lugemine…",
+  "result.rows": {
+    "one": "{count} rida",
+    "other": "{count} rida"
+  },
+  "result.want_more": "Kas soovid rohkem kuulata?",
+  "result.want_to_hear": "Kas soovid seda kuulata?"
+}

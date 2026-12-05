@@ -2417,6 +2417,31 @@
     <string name="report_runs_not_loaded">تعذّر تحميل عمليات تشغيله. %1$s</string>
     <string name="report_thanks">شكرًا. سيقرأ أحد في KIFF بلاغك.</string>
     <string name="report_what_wrong">ما المشكلة فيها؟</string>
+    <string name="result_in_chat_as_file">إنه في محادثة الـ taf كملف.</string>
+    <plurals name="result_items">
+        <item quantity="zero">لا عناصر</item>
+        <item quantity="one">عنصر واحد</item>
+        <item quantity="two">عنصران</item>
+        <item quantity="few">%1$s عناصر</item>
+        <item quantity="many">%1$s عنصرًا</item>
+        <item quantity="other">%1$s عنصر</item>
+    </plurals>
+    <string name="result_kind_file">ملف</string>
+    <string name="result_kind_list">قائمة</string>
+    <string name="result_kind_summary">ملخص</string>
+    <string name="result_kind_table">جدول</string>
+    <string name="result_read_aloud">قراءة بصوت عالٍ</string>
+    <string name="result_reading">جارٍ القراءة…</string>
+    <plurals name="result_rows">
+        <item quantity="zero">لا صفوف</item>
+        <item quantity="one">صف واحد</item>
+        <item quantity="two">صفّان</item>
+        <item quantity="few">%1$s صفوف</item>
+        <item quantity="many">%1$s صفًا</item>
+        <item quantity="other">%1$s صف</item>
+    </plurals>
+    <string name="result_want_more">هل تريد المزيد؟</string>
+    <string name="result_want_to_hear">هل تريد سماعه؟</string>
     <string name="sample_access_admin_lee">جعل Lee مسؤولًا عن الكود</string>
     <string name="sample_access_admin_lee_why">طُلب في دردشة الفريق</string>
     <string name="sample_access_database_lee">وصول إلى قاعدة بيانات الإنتاج لـ Lee، 8 ساعات</string>

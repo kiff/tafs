@@ -2153,6 +2153,23 @@
     <string name="report_runs_not_loaded">यसका चलाइहरू लोड गर्न सकिएन। %1$s</string>
     <string name="report_thanks">धन्यवाद। KIFF का कसैले तपाईंको रिपोर्ट पढ्नेछन्।</string>
     <string name="report_what_wrong">यसमा के गलत छ?</string>
+    <string name="result_in_chat_as_file">यो taf को च्याटमा फाइलको रूपमा छ।</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s वस्तु</item>
+        <item quantity="other">%1$s वस्तु</item>
+    </plurals>
+    <string name="result_kind_file">फाइल</string>
+    <string name="result_kind_list">सूची</string>
+    <string name="result_kind_summary">सारांश</string>
+    <string name="result_kind_table">तालिका</string>
+    <string name="result_read_aloud">ठूलो स्वरमा पढ्नुहोस्</string>
+    <string name="result_reading">पढ्दैछ…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s पङ्क्ति</item>
+        <item quantity="other">%1$s पङ्क्ति</item>
+    </plurals>
+    <string name="result_want_more">थप सुन्न चाहनुहुन्छ?</string>
+    <string name="result_want_to_hear">सुन्न चाहनुहुन्छ?</string>
     <string name="sample_access_admin_lee">Lee लाई कोडको एडमिन बनाउनुहोस्</string>
     <string name="sample_access_admin_lee_why">टिम च्याटमा माग गरिएको</string>
     <string name="sample_access_database_lee">Lee का लागि उत्पादन डेटाबेसमा पहुँच, ८ घण्टा</string>

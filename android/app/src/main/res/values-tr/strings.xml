@@ -2153,6 +2153,23 @@
     <string name="report_runs_not_loaded">Çalıştırmaları yüklenemedi. %1$s</string>
     <string name="report_thanks">Teşekkürler. KIFF\'ten biri bildiriminizi okuyacak.</string>
     <string name="report_what_wrong">Neresi yanlış?</string>
+    <string name="result_in_chat_as_file">Taf\'ın sohbetinde dosya olarak duruyor.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s öğe</item>
+        <item quantity="other">%1$s öğe</item>
+    </plurals>
+    <string name="result_kind_file">Dosya</string>
+    <string name="result_kind_list">Liste</string>
+    <string name="result_kind_summary">Özet</string>
+    <string name="result_kind_table">Tablo</string>
+    <string name="result_read_aloud">Sesli oku</string>
+    <string name="result_reading">Okunuyor…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s satır</item>
+        <item quantity="other">%1$s satır</item>
+    </plurals>
+    <string name="result_want_more">Devamını duymak ister misiniz?</string>
+    <string name="result_want_to_hear">Dinlemek ister misiniz?</string>
     <string name="sample_access_admin_lee">Lee\'yi kodun yöneticisi yap</string>
     <string name="sample_access_admin_lee_why">Ekip sohbetinde istendi</string>
     <string name="sample_access_database_lee">Lee için üretim veritabanı erişimi, 8 saat</string>

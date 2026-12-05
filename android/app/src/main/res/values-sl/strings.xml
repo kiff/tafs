@@ -2285,6 +2285,27 @@
     <string name="report_runs_not_loaded">Njegovih zagonov ni bilo mogoče naložiti. %1$s</string>
     <string name="report_thanks">Hvala. Nekdo pri KIFF bo prebral vašo prijavo.</string>
     <string name="report_what_wrong">Kaj je narobe z njim?</string>
+    <string name="result_in_chat_as_file">Najdete ga v klepetu tafa kot datoteko.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s element</item>
+        <item quantity="two">%1$s elementa</item>
+        <item quantity="few">%1$s elementi</item>
+        <item quantity="other">%1$s elementov</item>
+    </plurals>
+    <string name="result_kind_file">Datoteka</string>
+    <string name="result_kind_list">Seznam</string>
+    <string name="result_kind_summary">Povzetek</string>
+    <string name="result_kind_table">Tabela</string>
+    <string name="result_read_aloud">Preberi na glas</string>
+    <string name="result_reading">Berem…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s vrstica</item>
+        <item quantity="two">%1$s vrstici</item>
+        <item quantity="few">%1$s vrstice</item>
+        <item quantity="other">%1$s vrstic</item>
+    </plurals>
+    <string name="result_want_more">Želite slišati več?</string>
+    <string name="result_want_to_hear">Želite to slišati?</string>
     <string name="sample_access_admin_lee">Naredi Leeja za skrbnika kode</string>
     <string name="sample_access_admin_lee_why">Prošnja v ekipnem klepetu</string>
     <string name="sample_access_database_lee">Dostop do produkcijske baze za Leeja, 8 ur</string>

@@ -2153,6 +2153,23 @@
     <string name="report_runs_not_loaded">No se pudieron cargar sus ejecuciones. %1$s</string>
     <string name="report_thanks">Gracias. Alguien de KIFF leerá tu reporte.</string>
     <string name="report_what_wrong">¿Qué problema tiene?</string>
+    <string name="result_in_chat_as_file">Está en el chat del taf como archivo.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s elemento</item>
+        <item quantity="other">%1$s elementos</item>
+    </plurals>
+    <string name="result_kind_file">Archivo</string>
+    <string name="result_kind_list">Lista</string>
+    <string name="result_kind_summary">Resumen</string>
+    <string name="result_kind_table">Tabla</string>
+    <string name="result_read_aloud">Leer en voz alta</string>
+    <string name="result_reading">Leyéndolo…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s fila</item>
+        <item quantity="other">%1$s filas</item>
+    </plurals>
+    <string name="result_want_more">¿Quieres más?</string>
+    <string name="result_want_to_hear">¿Quieres oírlo?</string>
     <string name="sample_access_admin_lee">Hacer a Lee administrador del código</string>
     <string name="sample_access_admin_lee_why">Pedido en el chat del equipo</string>
     <string name="sample_access_database_lee">Acceso a la base de datos de producción para Lee, 8 horas</string>
