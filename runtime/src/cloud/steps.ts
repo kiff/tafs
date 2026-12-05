@@ -165,7 +165,7 @@ export class Steps {
     // A guard on the order of Coach's own steps ("read the app's tool catalog before selecting this action") is about how
     // Coach asked, never the person's app: Coach reads it and goes on, and the person is shown neither its words nor a
     // way forward that isn't theirs to take (go-to-market job 3, 13 Nov).
-    if (coachGuard(text, code)) return undefined;
+    if (coachGuard(code)) return undefined;
     const vendor = this.connections.get(callID) ?? "";
     const key = this.targets.get(callID);
     const w = wordsIn(this.lang);
@@ -337,7 +337,9 @@ export const STEP_WHYS_KEPT = 50;
 export type StepWhys = Array<{ call: string; tool: string; why: string; refusal?: string;
   refused?: { vendor: string; key?: string; reason?: string; next: string }; resolved?: true;
   /** Refused for how Coach wrote the call (coachGuard): not made, never a failure, on every read as in the stream. */
-  not_made?: true }>;
+  not_made?: true;
+  /** Kept since coachGuard went by codes alone: its `refusal` is never read by its words (keptCoachGuard). */
+  v?: 2 }>;
 
 /**
  * Whether a request that went through connects what a kept refusal was for: the same server, description or
@@ -388,11 +390,12 @@ export function attachWhys<T extends { tool: string; error?: true }>(steps: T[],
     if (!s.error) return s;
     const i = whys.findIndex((w) => w.tool === s.tool);
     const kept = i >= 0 ? whys.splice(i, 1)[0]! : undefined;
-    // Refused for how Coach wrote it: not made, as the stream said, never red. A run kept before a pattern joined coachGuard has
-    // no `not_made`, but it kept the server's reason (`refusal`): read again, it says what the stream says now (19 Nov, the
-    // Pipedrive and Moneybird turns that still showed red in the history after the stream stopped showing it).
+    // Refused for how Coach wrote it: not made, as the stream said, never red. A run kept before coachGuard went by codes (no
+    // `v`) may have no `not_made` while it kept the server's reason (`refusal`): read by its words, as then (19 Nov, the
+    // Pipedrive and Moneybird turns that still showed red in the history after the stream stopped showing it). A step kept
+    // since says `not_made` itself, so its words are never read for it.
     // Coach's own card refused as written reads the same, a run from before this included.
-    if (kept?.not_made || s.tool === OWN_CARD_TOOL || (kept?.refusal !== undefined && coachGuard(kept.refusal))) { const { error: _e, ...rest } = s; return { ...(rest as T), not_made: true as const }; }
+    if (kept?.not_made || s.tool === OWN_CARD_TOOL || (kept !== undefined && kept.v === undefined && kept.refusal !== undefined && keptCoachGuard(kept.refusal))) { const { error: _e, ...rest } = s; return { ...(rest as T), not_made: true as const }; }
     const why = kept?.why;
     const refused = kept?.refused && !kept.resolved
       ? { words: kept.why, ...(kept.refused.reason ? { why: kept.refused.reason } : {}), next: kept.refused.next } : undefined;
@@ -488,6 +491,8 @@ const COACH_CODES: ReadonlySet<string> = new Set([
   "amount_argument", "resource_argument", "lookup", "one_of",
   // The tools against the API's operations, or a reused server's list now.
   "no_operation", "not_a_read", "pin_unknown", "argument_unknown", "required_argument", "text_unclear", "not_listed",
+  // A call's arguments, as the relay refuses them before anything is sent (a read Coach makes while it sets a taf up).
+  "arguments_refused", "bad_arguments",
 ]);
 
 /**
@@ -498,18 +503,27 @@ const COACH_CODES: ReadonlySet<string> = new Set([
  */
 const KIND_OF_CODE: ReadonlyMap<string, RefusalKind> = new Map([
   ["no_access", "cant"], ["unavailable", "later"], ["sign_in", "sign_in"], ["no_key_scheme", "cant"], ["tool_not_served", "cant"],
+  // An argument's allowed values couldn't be read from the account (the app down, say): the value may be right, so later.
+  ["values_unchecked", "later"],
 ]);
 
 /**
- * Whether a connection server's refusal is a guard on the order of Coach's own steps (read the catalog, or the
- * tools, before asking for an action): Coach's to correct, never the person's to read.
+ * Whether a connection server's refusal is Coach's to correct (how or when it asked: the catalog or the tools read
+ * first, a field written wrong, a grant already waiting for the owner), never the person's to read.
  */
-export function coachGuard(text: unknown, code?: unknown): boolean {
-  // planque's own code says it when it's one of the codes below. A refusal with no code, or a code this file doesn't name
-  // (planque's other codes, such as an argument's), is read as before, so a new code never turns a hidden refusal red.
+export function coachGuard(code: unknown): boolean {
+  // The connection server's code alone says it. Its words never do: a vendor's refusal can read like one of Coach's, and a
+  // refusal read as Coach's is hidden from the person. A refusal with no code, or a code not named below, is the app's.
   const c = refusalCode(code);
-  if (c && COACH_CODES.has(c)) return true;
-  if (c && KIND_OF_CODE.has(c)) return false;
+  return c !== undefined && COACH_CODES.has(c);
+}
+
+/**
+ * How a step kept before coachGuard went by codes alone (a kept why with no `v`) was read: by the server's words. Only
+ * attachWhys reads it, for those runs, so a thread kept then reads as it did; a step kept since carries `v` and is
+ * never read this way.
+ */
+export function keptCoachGuard(text: unknown): boolean {
   const line = whyOf(text) ?? "";
   return /\b(read|check|list)\b[^.]*\b(catalog|tools?)\b[^.]*\bbefore\b/i.test(line) || /\bbefore (selecting|choosing|adding|asking for) (this|an|the) (action|tool)\b/i.test(line)
     // The request's own shape, as planque checks it ("fixed argument … must be a dotted path with a JSON value"): Coach wrote it.
