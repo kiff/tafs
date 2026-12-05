@@ -1631,7 +1631,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">關閉%1$s</string>
     <string name="needs_you_card_unit_not_dismissed">未能關閉此請求。%1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">未關閉：尚未確認。</string>
+    <string name="needs_you_change">變更</string>
+    <string name="needs_you_change_confirm">拒絕這一項並告訴 taf：「%1$s」</string>
+    <string name="needs_you_change_hint">最多 280 個字元。這一項不會送出，taf 會收到您的話。</string>
+    <string name="needs_you_change_label">告訴 taf 要變更什麼</string>
     <string name="needs_you_change_limit">在 Coach 模式中變更上限</string>
+    <string name="needs_you_change_send">告訴 taf</string>
+    <string name="needs_you_change_too_long">請在 280 個字元以內。</string>
     <string name="needs_you_check_code">請確認 KIFF 顯示相同的代碼，並且只在這部手機握在您手中時才核准。</string>
     <plurals name="needs_you_count">
         <item quantity="other">%1$s 項等您處理。</item>
@@ -1651,6 +1657,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">taf 需要您的當下，立即知道</string>
     <string name="needs_you_left">剩餘 %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">由 taf 附加：%1$s</string>
+    <string name="needs_you_mail_attached_file">實際傳送的檔案：%1$s</string>
+    <string name="needs_you_mail_bcc">密件副本</string>
+    <string name="needs_you_mail_cc">副本</string>
+    <string name="needs_you_mail_draft">儲存草稿，不傳送任何內容</string>
+    <string name="needs_you_mail_from">寄件者</string>
+    <string name="needs_you_mail_reply">在同一串郵件中回覆</string>
+    <string name="needs_you_mail_signature">您的簽名會加在下方</string>
+    <string name="needs_you_mail_subject">主旨</string>
+    <string name="needs_you_mail_to">收件者</string>
     <string name="needs_you_no_gives_card_room_back">選「否」會把額度還給它的 Card。回覆需要%1$s。</string>
     <string name="needs_you_nothing">沒有需要您處理的項目。</string>
     <string name="needs_you_nothing_sent">在您核准之前不會傳送任何內容。</string>

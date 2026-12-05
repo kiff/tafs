@@ -1690,7 +1690,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">Отфрли %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Барањето не е отфрлено. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">Не е отфрлено: не беше потврдено.</string>
+    <string name="needs_you_change">Промени</string>
+    <string name="needs_you_change_confirm">Одбиј го ова и кажи му на tafот: „%1$s“</string>
+    <string name="needs_you_change_hint">До 280 знаци. Ова не се испраќа, а tafот ги добива твоите зборови.</string>
+    <string name="needs_you_change_label">Кажи му на tafот што да промени</string>
     <string name="needs_you_change_limit">Промени го лимитот во режимот Coach</string>
+    <string name="needs_you_change_send">Кажи му на tafот</string>
+    <string name="needs_you_change_too_long">Најмногу 280 знаци.</string>
     <string name="needs_you_check_code">Провери дека KIFF го покажува истиот код и одобри само со овој телефон во рацете.</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s те чека.</item>
@@ -1712,6 +1718,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Дознај го моментот кога некој taf те чека</string>
     <string name="needs_you_left">уште %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">Прикачено од tafот: %1$s</string>
+    <string name="needs_you_mail_attached_file">Датотека што се испраќа: %1$s</string>
+    <string name="needs_you_mail_bcc">Скриена копија</string>
+    <string name="needs_you_mail_cc">Копија</string>
+    <string name="needs_you_mail_draft">Зачувува нацрт и не испраќа ништо</string>
+    <string name="needs_you_mail_from">Од</string>
+    <string name="needs_you_mail_reply">Одговара во истата нишка</string>
+    <string name="needs_you_mail_signature">Твојот потпис се додава подолу</string>
+    <string name="needs_you_mail_subject">Наслов</string>
+    <string name="needs_you_mail_to">До</string>
     <string name="needs_you_no_gives_card_room_back">Не му го враќа просторот на неговиот Card. Одговарањето бара %1$s.</string>
     <string name="needs_you_nothing">Ништо не те чека.</string>
     <string name="needs_you_nothing_sent">Ништо не се испраќа додека не одобриш.</string>

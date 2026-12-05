@@ -1690,7 +1690,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">%1$s বাতিল করুন</string>
     <string name="needs_you_card_unit_not_dismissed">অনুরোধ বাতিল হয়নি। %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">বাতিল হয়নি: নিশ্চিত হয়নি।</string>
+    <string name="needs_you_change">বদলান</string>
+    <string name="needs_you_change_confirm">এটি প্রত্যাখ্যান করুন এবং taf-কে বলুন: “%1$s”</string>
+    <string name="needs_you_change_hint">সর্বোচ্চ ২৮০ অক্ষর। এটি পাঠানো হয় না, আর taf আপনার কথাগুলো পায়।</string>
+    <string name="needs_you_change_label">taf-কে বলুন কী বদলাতে হবে</string>
     <string name="needs_you_change_limit">Coach মোডে সীমা বদলান</string>
+    <string name="needs_you_change_send">taf-কে বলুন</string>
+    <string name="needs_you_change_too_long">২৮০ অক্ষরের মধ্যে রাখুন।</string>
     <string name="needs_you_check_code">KIFF একই কোড দেখাচ্ছে কিনা যাচাই করুন, এবং শুধু এই ফোন আপনার হাতে থাকলেই অনুমোদন করুন।</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$sটি আপনার অপেক্ষায়।</item>
@@ -1712,6 +1718,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">কোনো taf-এর আপনাকে দরকার হলে তখনই জানুন</string>
     <string name="needs_you_left">%1$s বাকি</string>
+    <string name="needs_you_mail_attached_by_taf">taf সংযুক্ত করেছে: %1$s</string>
+    <string name="needs_you_mail_attached_file">যে ফাইল পাঠানো হয়: %1$s</string>
+    <string name="needs_you_mail_bcc">Bcc</string>
+    <string name="needs_you_mail_cc">Cc</string>
+    <string name="needs_you_mail_draft">একটি খসড়া সংরক্ষণ করে, কিছুই পাঠায় না</string>
+    <string name="needs_you_mail_from">প্রেরক</string>
+    <string name="needs_you_mail_reply">একই থ্রেডে উত্তর দেয়</string>
+    <string name="needs_you_mail_signature">আপনার স্বাক্ষর নিচে যোগ হয়</string>
+    <string name="needs_you_mail_subject">বিষয়</string>
+    <string name="needs_you_mail_to">প্রতি</string>
     <string name="needs_you_no_gives_card_room_back">«না» বললে এর Card জায়গা ফিরে পায়। উত্তর দিতে %1$s লাগে।</string>
     <string name="needs_you_nothing">আপনার অপেক্ষায় কিছু নেই।</string>
     <string name="needs_you_nothing_sent">আপনি অনুমোদন না করা পর্যন্ত কিছু পাঠানো হয় না।</string>

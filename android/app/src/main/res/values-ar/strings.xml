@@ -1926,7 +1926,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">تجاهل %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">لم يتم تجاهل الطلب. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">لم يتم التجاهل: لم يتم التأكيد.</string>
+    <string name="needs_you_change">تغيير</string>
+    <string name="needs_you_change_confirm">ارفض هذا وأخبر الـ taf: «%1$s»</string>
+    <string name="needs_you_change_hint">حتى 280 حرفًا. لا يُرسل هذا، ويصل كلامك إلى الـ taf.</string>
+    <string name="needs_you_change_label">أخبر الـ taf بما يجب تغييره</string>
     <string name="needs_you_change_limit">غيّر الحد في وضع Coach</string>
+    <string name="needs_you_change_send">أخبر الـ taf</string>
+    <string name="needs_you_change_too_long">لا تتجاوز 280 حرفًا.</string>
     <string name="needs_you_check_code">تحقق من أن KIFF يعرض الرمز نفسه، ووافق فقط وهذا الهاتف في يدك.</string>
     <plurals name="needs_you_count">
         <item quantity="zero">لا شيء بانتظارك.</item>
@@ -1956,6 +1962,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">اعرف في اللحظة التي يحتاجك فيها taf</string>
     <string name="needs_you_left">المتبقي %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">أرفقه الـ taf: %1$s</string>
+    <string name="needs_you_mail_attached_file">الملف المُرسَل: %1$s</string>
+    <string name="needs_you_mail_bcc">نسخة مخفية</string>
+    <string name="needs_you_mail_cc">نسخة</string>
+    <string name="needs_you_mail_draft">يحفظ مسودة ولا يرسل شيئًا</string>
+    <string name="needs_you_mail_from">من</string>
+    <string name="needs_you_mail_reply">يرد في سلسلة الرسائل نفسها</string>
+    <string name="needs_you_mail_signature">يُضاف توقيعك في الأسفل</string>
+    <string name="needs_you_mail_subject">الموضوع</string>
+    <string name="needs_you_mail_to">إلى</string>
     <string name="needs_you_no_gives_card_room_back">الرفض يعيد المساحة إلى الـ Card الخاصة به. يتطلب الرد %1$s.</string>
     <string name="needs_you_nothing">لا شيء بانتظارك.</string>
     <string name="needs_you_nothing_sent">لا يُرسل شيء حتى توافق.</string>

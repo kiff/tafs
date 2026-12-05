@@ -1690,7 +1690,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">%1$s-ийг хаах</string>
     <string name="needs_you_card_unit_not_dismissed">Хүсэлтийг хаасангүй. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">Хаагаагүй: баталгаажаагүй.</string>
+    <string name="needs_you_change">Өөрчлөх</string>
+    <string name="needs_you_change_confirm">Үүнээс татгалзаж taf-д хэлэх: «%1$s»</string>
+    <string name="needs_you_change_hint">280 тэмдэгт хүртэл. Үүнийг илгээхгүй бөгөөд таны үгийг taf хүлээн авна.</string>
+    <string name="needs_you_change_label">Taf-д юуг өөрчлөхийг хэлэх</string>
     <string name="needs_you_change_limit">Хязгаарыг Coach горимд өөрчлөх</string>
+    <string name="needs_you_change_send">Taf-д хэлэх</string>
+    <string name="needs_you_change_too_long">280 тэмдэгтээс хэтрүүлэхгүй.</string>
     <string name="needs_you_check_code">KIFF ижил кодыг харуулж байгааг шалгаад, зөвхөн энэ утсыг гартаа барьж байхдаа зөвшөөрнө үү.</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s таныг хүлээж байна.</item>
@@ -1712,6 +1718,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Taf таныг хэрэгтэй болсон агшныг мэдэх</string>
     <string name="needs_you_left">%1$s үлдсэн</string>
+    <string name="needs_you_mail_attached_by_taf">Taf хавсаргасан: %1$s</string>
+    <string name="needs_you_mail_attached_file">Илгээх файл: %1$s</string>
+    <string name="needs_you_mail_bcc">Нууц хуулбар</string>
+    <string name="needs_you_mail_cc">Хуулбар</string>
+    <string name="needs_you_mail_draft">Ноорог хадгалж, юу ч илгээхгүй</string>
+    <string name="needs_you_mail_from">Хэнээс</string>
+    <string name="needs_you_mail_reply">Нэг харилцаан дотор хариулна</string>
+    <string name="needs_you_mail_signature">Таны гарын үсэг доор нэмэгдэнэ</string>
+    <string name="needs_you_mail_subject">Гарчиг</string>
+    <string name="needs_you_mail_to">Хэнд</string>
     <string name="needs_you_no_gives_card_room_back">Үгүй гэвэл Card-д зайг нь буцааж өгнө. Хариулахад %1$s шаардана.</string>
     <string name="needs_you_nothing">Таныг юу ч хүлээхгүй байна.</string>
     <string name="needs_you_nothing_sent">Та зөвшөөрөхгүй бол юу ч илгээгдэхгүй.</string>

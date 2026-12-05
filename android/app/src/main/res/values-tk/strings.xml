@@ -1690,7 +1690,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">%1$s ýapyň</string>
     <string name="needs_you_card_unit_not_dismissed">Haýyş ýapylmady. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">Ýapylmady: ol tassyklanmady.</string>
+    <string name="needs_you_change">Üýtgediň</string>
+    <string name="needs_you_change_confirm">Muny ret ediň we taf-a aýdyň: “%1$s”</string>
+    <string name="needs_you_change_hint">280 nyşana çenli. Bu iberilmeýär, sözleriňiz bolsa taf-a ýetýär.</string>
+    <string name="needs_you_change_label">Taf-a näme üýtgetmelidigini aýdyň</string>
     <string name="needs_you_change_limit">Çägi Coach rejiminde üýtgediň</string>
+    <string name="needs_you_change_send">Taf-a aýdyň</string>
+    <string name="needs_you_change_too_long">Iň köp 280 nyşan.</string>
     <string name="needs_you_check_code">KIFF-iň şol bir kody görkezýändigini barlaň, we diňe bu telefon eliňizde bolanda tassyklaň.</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s size garaşýar.</item>
@@ -1712,6 +1718,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Taf size zerur bolan pursadyny biliň</string>
     <string name="needs_you_left">%1$s galdy</string>
+    <string name="needs_you_mail_attached_by_taf">Taf-yň goşany: %1$s</string>
+    <string name="needs_you_mail_attached_file">Iberilýän faýl: %1$s</string>
+    <string name="needs_you_mail_bcc">Gizlin göçürme</string>
+    <string name="needs_you_mail_cc">Göçürme</string>
+    <string name="needs_you_mail_draft">Garalama saklaýar we hiç zat ibermeýär</string>
+    <string name="needs_you_mail_from">Kimden</string>
+    <string name="needs_you_mail_reply">Şol bir hat alyşmasynda jogap berýär</string>
+    <string name="needs_you_mail_signature">Goluňyz aşakda goşulýar</string>
+    <string name="needs_you_mail_subject">Tema</string>
+    <string name="needs_you_mail_to">Kime</string>
     <string name="needs_you_no_gives_card_room_back">Ret etmek Card-yna ýerini yzyna berýär. Jogap bermek %1$s soraýar.</string>
     <string name="needs_you_nothing">Size hiç zat garaşmaýar.</string>
     <string name="needs_you_nothing_sent">Siz tassyklamaňyzça hiç zat iberilmeýär.</string>

@@ -1631,7 +1631,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">%1$sを閉じる</string>
     <string name="needs_you_card_unit_not_dismissed">リクエストを閉じられませんでした。%1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">閉じられませんでした：確認されませんでした。</string>
+    <string name="needs_you_change">変更</string>
+    <string name="needs_you_change_confirm">これを拒否して taf に伝える：「%1$s」</string>
+    <string name="needs_you_change_hint">280 文字まで。これは送信されず、入力した言葉が taf に届きます。</string>
+    <string name="needs_you_change_label">taf に変更内容を伝える</string>
     <string name="needs_you_change_limit">Coachモードで上限を変更</string>
+    <string name="needs_you_change_send">taf に伝える</string>
+    <string name="needs_you_change_too_long">280 文字以内にしてください。</string>
     <string name="needs_you_check_code">KIFFに同じコードが表示されていることを確認し、このスマートフォンを手元に持った状態でのみ承認してください。</string>
     <plurals name="needs_you_count">
         <item quantity="other">要確認%1$s件。</item>
@@ -1651,6 +1657,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">tafがあなたを必要としたらすぐに知る</string>
     <string name="needs_you_left">残り%1$s</string>
+    <string name="needs_you_mail_attached_by_taf">taf が添付：%1$s</string>
+    <string name="needs_you_mail_attached_file">送信されるファイル：%1$s</string>
+    <string name="needs_you_mail_bcc">Bcc</string>
+    <string name="needs_you_mail_cc">Cc</string>
+    <string name="needs_you_mail_draft">下書きを保存し、何も送信しません</string>
+    <string name="needs_you_mail_from">差出人</string>
+    <string name="needs_you_mail_reply">同じスレッドで返信します</string>
+    <string name="needs_you_mail_signature">署名が下に追加されます</string>
+    <string name="needs_you_mail_subject">件名</string>
+    <string name="needs_you_mail_to">宛先</string>
     <string name="needs_you_no_gives_card_room_back">いいえを選ぶと、Cardの枠が戻ります。回答には%1$sが必要です。</string>
     <string name="needs_you_nothing">要確認の項目はありません。</string>
     <string name="needs_you_nothing_sent">承認するまで何も送信されません。</string>

@@ -1690,7 +1690,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">%1$s ہٹائیں</string>
     <string name="needs_you_card_unit_not_dismissed">درخواست نہیں ہٹی۔ %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">نہیں ہٹی: تصدیق نہیں ہوئی۔</string>
+    <string name="needs_you_change">بدلیں</string>
+    <string name="needs_you_change_confirm">اسے مسترد کریں اور taf کو بتائیں: “%1$s”</string>
+    <string name="needs_you_change_hint">زیادہ سے زیادہ 280 حروف۔ یہ نہیں بھیجا جاتا، اور taf کو آپ کے الفاظ ملتے ہیں۔</string>
+    <string name="needs_you_change_label">taf کو بتائیں کہ کیا بدلنا ہے</string>
     <string name="needs_you_change_limit">Coach موڈ میں حد بدلیں</string>
+    <string name="needs_you_change_send">taf کو بتائیں</string>
+    <string name="needs_you_change_too_long">280 حروف کے اندر رکھیں۔</string>
     <string name="needs_you_check_code">دیکھیں کہ KIFF وہی کوڈ دکھاتا ہے، اور صرف تب منظور کریں جب یہ فون آپ کے ہاتھ میں ہو۔</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s کو آپ کی ضرورت ہے۔</item>
@@ -1712,6 +1718,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">اسی لمحے جانیں جب کسی taf کو آپ کی ضرورت ہو</string>
     <string name="needs_you_left">%1$s باقی</string>
+    <string name="needs_you_mail_attached_by_taf">taf نے منسلک کیا: %1$s</string>
+    <string name="needs_you_mail_attached_file">بھیجی جانے والی فائل: %1$s</string>
+    <string name="needs_you_mail_bcc">Bcc</string>
+    <string name="needs_you_mail_cc">Cc</string>
+    <string name="needs_you_mail_draft">ڈرافٹ محفوظ کرتا ہے، کچھ نہیں بھیجتا</string>
+    <string name="needs_you_mail_from">بھیجنے والا</string>
+    <string name="needs_you_mail_reply">اسی تھریڈ میں جواب دیتا ہے</string>
+    <string name="needs_you_mail_signature">آپ کا دستخط نیچے شامل ہو جاتا ہے</string>
+    <string name="needs_you_mail_subject">موضوع</string>
+    <string name="needs_you_mail_to">بنام</string>
     <string name="needs_you_no_gives_card_room_back">نہیں کہنے سے اس کے Card کی گنجائش واپس مل جاتی ہے۔ جواب دینے کے لیے %1$s درکار ہے۔</string>
     <string name="needs_you_nothing">کسی چیز کو آپ کی ضرورت نہیں۔</string>
     <string name="needs_you_nothing_sent">جب تک آپ منظور نہ کریں کچھ نہیں بھیجا جاتا۔</string>

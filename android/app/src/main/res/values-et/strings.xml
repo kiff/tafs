@@ -1690,7 +1690,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">Kõrvalda: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Päringut ei kõrvaldatud. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">Ei kõrvaldatud: seda ei kinnitatud.</string>
+    <string name="needs_you_change">Muuda</string>
+    <string name="needs_you_change_confirm">Keeldu sellest ja ütle tafile: „%1$s”</string>
+    <string name="needs_you_change_hint">Kuni 280 märki. Seda ei saadeta ja taf saab sinu sõnad.</string>
+    <string name="needs_you_change_label">Ütle tafile, mida muuta</string>
     <string name="needs_you_change_limit">Muuda limiiti Coachi režiimis</string>
+    <string name="needs_you_change_send">Ütle tafile</string>
+    <string name="needs_you_change_too_long">Kuni 280 märki.</string>
     <string name="needs_you_check_code">Kontrolli, et KIFF näitab sama koodi, ja kinnita ainult siis, kui see telefon on sinu käes.</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s vajab sind.</item>
@@ -1712,6 +1718,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Tea kohe, kui taf vajab sind</string>
     <string name="needs_you_left">%1$s jäänud</string>
+    <string name="needs_you_mail_attached_by_taf">Lisas taf: %1$s</string>
+    <string name="needs_you_mail_attached_file">Saadetav fail: %1$s</string>
+    <string name="needs_you_mail_bcc">Pimekoopia</string>
+    <string name="needs_you_mail_cc">Koopia</string>
+    <string name="needs_you_mail_draft">Salvestab mustandi ega saada midagi</string>
+    <string name="needs_you_mail_from">Saatja</string>
+    <string name="needs_you_mail_reply">Vastab samas lõimes</string>
+    <string name="needs_you_mail_signature">Sinu allkiri lisatakse alla</string>
+    <string name="needs_you_mail_subject">Teema</string>
+    <string name="needs_you_mail_to">Saaja</string>
     <string name="needs_you_no_gives_card_room_back">„Ei” annab selle Cardile ruumi tagasi. Vastad %1$s abil.</string>
     <string name="needs_you_nothing">Miski ei vaja sind.</string>
     <string name="needs_you_nothing_sent">Midagi ei saadeta enne, kui kinnitad.</string>

@@ -1690,7 +1690,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">Ignora %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">La richiesta non è stata ignorata. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">Non ignorata: non è stato confermato.</string>
+    <string name="needs_you_change">Modifica</string>
+    <string name="needs_you_change_confirm">Rifiuta questa e di\' al taf: «%1$s»</string>
+    <string name="needs_you_change_hint">Fino a 280 caratteri. Questa non viene inviata, e il taf riceve le tue parole.</string>
+    <string name="needs_you_change_label">Di\' al taf cosa deve cambiare</string>
     <string name="needs_you_change_limit">Cambia il limite in modalità Coach</string>
+    <string name="needs_you_change_send">Dillo al taf</string>
+    <string name="needs_you_change_too_long">Massimo 280 caratteri.</string>
     <string name="needs_you_check_code">Verifica che KIFF mostri lo stesso codice, e approva solo con questo telefono in mano.</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s ti aspetta.</item>
@@ -1712,6 +1718,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Sappi subito quando un taf ti aspetta</string>
     <string name="needs_you_left">%1$s rimanenti</string>
+    <string name="needs_you_mail_attached_by_taf">Allegato dal taf: %1$s</string>
+    <string name="needs_you_mail_attached_file">File inviato: %1$s</string>
+    <string name="needs_you_mail_bcc">Ccn</string>
+    <string name="needs_you_mail_cc">Cc</string>
+    <string name="needs_you_mail_draft">Salva una bozza e non invia nulla</string>
+    <string name="needs_you_mail_from">Da</string>
+    <string name="needs_you_mail_reply">Risponde nella stessa conversazione</string>
+    <string name="needs_you_mail_signature">La tua firma viene aggiunta sotto</string>
+    <string name="needs_you_mail_subject">Oggetto</string>
+    <string name="needs_you_mail_to">A</string>
     <string name="needs_you_no_gives_card_room_back">No restituisce il margine alla sua Card. Per rispondere serve %1$s.</string>
     <string name="needs_you_nothing">Niente ti aspetta.</string>
     <string name="needs_you_nothing_sent">Non viene inviato nulla finché non approvi.</string>

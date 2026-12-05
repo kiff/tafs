@@ -1690,7 +1690,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">უარყავით: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">მოთხოვნა არ უარყოფილა. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">არ უარყოფილა: არ დადასტურდა.</string>
+    <string name="needs_you_change">შეცვლა</string>
+    <string name="needs_you_change_confirm">უარყავით ეს და უთხარით taf-ს: „%1$s“</string>
+    <string name="needs_you_change_hint">280 სიმბოლომდე. ეს არ გაიგზავნება და taf მიიღებს თქვენს სიტყვებს.</string>
+    <string name="needs_you_change_label">უთხარით taf-ს, რა შეცვალოს</string>
     <string name="needs_you_change_limit">შეცვალეთ ლიმიტი Coach-ის რეჟიმში</string>
+    <string name="needs_you_change_send">უთხარით taf-ს</string>
+    <string name="needs_you_change_too_long">არაუმეტეს 280 სიმბოლო.</string>
     <string name="needs_you_check_code">შეამოწმეთ, რომ KIFF იგივე კოდს აჩვენებს, და დაამტკიცეთ მხოლოდ ამ ტელეფონით, რომელიც ხელში გიჭირავთ.</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s გელოდებათ.</item>
@@ -1712,6 +1718,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">გაიგეთ იმავე წუთს, როცა taf-ს თქვენი დახმარება სჭირდება</string>
     <string name="needs_you_left">დარჩა %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">დაურთო taf-მა: %1$s</string>
+    <string name="needs_you_mail_attached_file">გასაგზავნი ფაილი: %1$s</string>
+    <string name="needs_you_mail_bcc">ფარული ასლი</string>
+    <string name="needs_you_mail_cc">ასლი</string>
+    <string name="needs_you_mail_draft">ინახავს მონახაზს და არაფერს აგზავნის</string>
+    <string name="needs_you_mail_from">ვისგან</string>
+    <string name="needs_you_mail_reply">პასუხობს იმავე მიმოწერაში</string>
+    <string name="needs_you_mail_signature">თქვენი ხელმოწერა ქვემოთ დაემატება</string>
+    <string name="needs_you_mail_subject">თემა</string>
+    <string name="needs_you_mail_to">ვის</string>
     <string name="needs_you_no_gives_card_room_back">„არა“ Card-ს სივრცეს უბრუნებს. პასუხს სჭირდება: %1$s.</string>
     <string name="needs_you_nothing">არაფერი გელოდებათ.</string>
     <string name="needs_you_nothing_sent">არაფერი იგზავნება, სანამ არ დაამტკიცებთ.</string>

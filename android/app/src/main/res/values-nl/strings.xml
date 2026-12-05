@@ -1690,7 +1690,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">%1$s negeren</string>
     <string name="needs_you_card_unit_not_dismissed">Het verzoek is niet genegeerd. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">Niet genegeerd: het is niet bevestigd.</string>
+    <string name="needs_you_change">Wijzigen</string>
+    <string name="needs_you_change_confirm">Dit verzoek weigeren en het taf zeggen: ‘%1$s’</string>
+    <string name="needs_you_change_hint">Maximaal 280 tekens. Dit verzoek wordt niet verzonden, en het taf krijgt je woorden.</string>
+    <string name="needs_you_change_label">Vertel het taf wat er anders moet</string>
     <string name="needs_you_change_limit">De limiet wijzigen in de Coach-modus</string>
+    <string name="needs_you_change_send">Aan het taf doorgeven</string>
+    <string name="needs_you_change_too_long">Maximaal 280 tekens.</string>
     <string name="needs_you_check_code">Controleer of KIFF dezelfde code toont, en keur alleen goed met deze telefoon in je handen.</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s wacht op jou.</item>
@@ -1712,6 +1718,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Weet het meteen als een taf op jou wacht</string>
     <string name="needs_you_left">Nog %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">Door het taf bijgevoegd: %1$s</string>
+    <string name="needs_you_mail_attached_file">Verzonden bestand: %1$s</string>
+    <string name="needs_you_mail_bcc">Bcc</string>
+    <string name="needs_you_mail_cc">Cc</string>
+    <string name="needs_you_mail_draft">Slaat een concept op en verstuurt niets</string>
+    <string name="needs_you_mail_from">Van</string>
+    <string name="needs_you_mail_reply">Antwoordt in hetzelfde gesprek</string>
+    <string name="needs_you_mail_signature">Je handtekening wordt eronder toegevoegd</string>
+    <string name="needs_you_mail_subject">Onderwerp</string>
+    <string name="needs_you_mail_to">Aan</string>
     <string name="needs_you_no_gives_card_room_back">Nee geeft zijn Card de ruimte terug. Antwoorden vraagt om %1$s.</string>
     <string name="needs_you_nothing">Niets wacht op jou.</string>
     <string name="needs_you_nothing_sent">Er wordt niets verzonden tot je goedkeurt.</string>
