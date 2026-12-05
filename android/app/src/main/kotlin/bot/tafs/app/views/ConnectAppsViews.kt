@@ -697,15 +697,15 @@ internal fun siteInitials(site: String): String {
 }
 
 /**
- * One way a taf uses websites, as tafs cloud words it (frame 1a): its picture, its title and line, two facts, and its state on this
- * account as a pill.
- */
-/**
  * Pair a Chrome, only where the account offers Chromes: planque lists them ([AppState.chromes] not null), as the iPhone checks
  * `model.chromes != nil`. Where it doesn't (its route answers 404), the Chrome way's card offers no pairing.
  */
 internal fun pairChromeIfOffered(chromes: List<bot.tafs.app.kiff.Chrome>?, onPair: (() -> Unit)?): (() -> Unit)? = onPair?.takeIf { chromes != null }
 
+/**
+ * One way a taf uses websites, as tafs cloud words it (frame 1a): its picture, its title and line, two facts, and its state on this
+ * account as a pill.
+ */
 @Composable
 internal fun WayCard(way: ConnectApps.Way, onPairChrome: (() -> Unit)? = null) {
   // No Chrome paired: the whole card leads to pairing one, in Account › Chrome. Pairing is the person's own touch (docs/drive.md).
