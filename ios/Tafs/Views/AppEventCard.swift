@@ -22,6 +22,19 @@ struct AppEventCard: View {
         return knob.wakes.first { $0.id == trigger && $0.kind == "app_event" }
     }
 
+    /// Whether the card still owes Coach its `approved`: the live dial says the event is approved (here, from the taf's
+    /// Starts when, or on another device) and the card has no answer yet, recorded or on its way. As when an approval
+    /// went through and its answer didn't reach tafs cloud: Coach hears it the next time the card is drawn.
+    nonisolated static func owesApproved(_ stop: TafsCloud.Knob.Item, answered: Bool) -> Bool {
+        stop.approval?.state == "approved" && !answered
+    }
+
+    private var owedAnswer: Bool {
+        guard let knob, let stop = Self.stop(of: component, on: knob) else { return false }
+        let answered = model.setupThread.answer(to: component.id) != nil || model.answered.contains(model.cardRef(component.id))
+        return Self.owesApproved(stop, answered: answered)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let tafID, let knob, let taf = model.taf(tafID) {
@@ -63,6 +76,8 @@ struct AppEventCard: View {
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         // Keyed on the taf too: on a cold start the taf list can arrive after the chat, and the dial is read then.
         .task(id: KnobRead(taf: tafID, version: component.version)) { if let tafID { await model.loadKnob(tafID) } }
+        // The dial's own answer, given to Coach once: an approval whose `approved` never reached tafs cloud is answered now.
+        .task(id: owedAnswer) { if owedAnswer { await model.answer(component, "approved") } }
         .sheet(item: $approving) { item in
             AppEventApprovalSheet(item: item, approve: {
                 guard let tafID, await model.approveKnobEvent(tafID, item: item) else { return false }

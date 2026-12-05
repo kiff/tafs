@@ -1,0 +1,1 @@
+- **iPhone and iPad:** an app event approved while its answer didn't reach Coach (or approved from the taf's Starts when) is told to Coach the next time its card is drawn, so Coach doesn't keep waiting on it.

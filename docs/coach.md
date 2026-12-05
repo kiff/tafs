@@ -684,7 +684,7 @@ approval is the dial's own (the approval key, then planque's subscription, then 
 answered approved. **Not now** answers it declined. Only a person who manages the taf gets either button, as on the dial. When the card has no version, the knob's live version isn't
 the card's, or the stop isn't there, the card says a newer dial replaced it and approves nothing. On Android:
 `AppEventCard`. On iPhone and iPad: `AppEventCard`, whose Approve opens the Starts when stop's own sheet
-(`AppEventApprovalSheet`: the event's filters, then Face ID), and the card is answered approved only once that went through.
+(`AppEventApprovalSheet`: the event's filters, then Face ID), and the card is answered approved only once that went through. An event the live dial already shows approved (its answer lost on the way, or approved from Starts when or another device) is answered approved the next time the card is drawn, once. **Not now** has no way back on the card: the event can still be approved from the taf's Starts when.
 
 ## Improving a taf
 

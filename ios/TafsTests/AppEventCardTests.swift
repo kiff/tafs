@@ -32,6 +32,20 @@ final class AppEventCardTests: XCTestCase {
         XCTAssertNil(AppEventCard.stop(of: try card(), on: TafsCloud.Knob(version: 2, wakes: [schedule])), "only an app event")
     }
 
+    /// An event the live dial says is approved, with no answer yet on the card, is still owed to Coach as `approved`:
+    /// approved here when the answer didn't reach tafs cloud, or approved from Starts when or another device.
+    func testAnApprovedEventStillOwesCoachItsAnswer() {
+        func stop(_ state: String?) -> TafsCloud.Knob.Item {
+            var item = event
+            item.approval = state.map { TafsCloud.Knob.Item.Approval(state: $0, grant: "g", event: "new_email", config: [:], subscription: nil) }
+            return item
+        }
+        XCTAssertTrue(AppEventCard.owesApproved(stop("approved"), answered: false))
+        XCTAssertFalse(AppEventCard.owesApproved(stop("approved"), answered: true), "answered once, never again")
+        XCTAssertFalse(AppEventCard.owesApproved(stop("needed"), answered: false), "not approved yet")
+        XCTAssertFalse(AppEventCard.owesApproved(stop(nil), answered: false))
+    }
+
     func testItIsAnsweredOnlyApprovedOrDeclined() {
         XCTAssertEqual(AppModel.answerValue(.appEvent, "approved"), .text("approved"))
         XCTAssertEqual(AppModel.answerValue(.appEvent, "declined"), .text("declined"))
