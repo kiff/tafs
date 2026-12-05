@@ -3774,6 +3774,15 @@ describe("a door that answers any proven sender", () => {
       expect(work.requests[0].deliveries[0]).toMatchObject({ state: "sent", waits: true });
     });
 
+    it("shows the reply in the taf's chat without the marker, and a turn that was the marker alone not at all", async () => {
+      for (const [reply, shown] of [["Solo is €12.50 a month. KIFF's team will look at the rest.\n\nTAFS_FOR_OWNER", "Solo is €12.50 a month. KIFF's team will look at the rest."], ["TAFS_FOR_OWNER", undefined]] as const) {
+        const r = await partialRun(reply);
+        const chat = (await send(r.w, "GET", `/v1/tafs/${REFUNDS}/conversation`, { token: "ana" })).body;
+        const said = chat.messages.filter((m: { from: string }) => m.from === "taf").map((m: { text: string }) => m.text);
+        expect(said.join("\n")).not.toMatch(/for[\s_-]*owner/i);
+        expect(said.at(-1)).toBe(shown);
+      }
+    });
     it("sends nothing when the marker is all the taf said, and the message waits", async () => {
       const r = await partialRun("TAFS_FOR_OWNER");
       expect(r.toLea).toHaveLength(0);

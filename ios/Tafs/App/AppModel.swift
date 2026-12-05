@@ -10712,6 +10712,9 @@ final class AppModel: ObservableObject {
         case .drive:
             // Only declining: a drive is approved by its signed start (docs/drive.md).
             return text == "declined" ? .text("declined") : nil
+        case .appEvent:
+            // "approved" only after the dial's own approval went through (`AppEventCard`); "declined" for Not now.
+            return text == "approved" || text == "declined" ? .text(text) : nil
         default:
             return nil
         }
