@@ -1,0 +1,1 @@
+- **Android: a grant's `digest_v` counts only as the number 2**, as on iPhone and in planque; a `"2"` in quotes covers nothing. Android's tests now read the shared grant-digest vector ([android-app.md](docs/android-app.md)).
