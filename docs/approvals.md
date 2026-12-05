@@ -103,6 +103,14 @@ Coach's own held call to install a version is answered by installing it from its
 the version goes live, then Coach hears. On Android the prompt that answers it says "as Coach
 asked":
 
+Installing that same version anywhere else answers it too (iPhone and iPad): from the taf's
+dial, Setup or its page, once the version is live, Coach's held `version_install` for that taf
+and version is approved (`AppModel.heldCoachInstall`), so it leaves Needs you. The match is
+KIFF's own record of the held call (tafs cloud's id for the taf and the version, exactly, and
+Coach's own call only), never a name. It's signed with the Face ID the install just asked for;
+after a plain-tap install, the answer asks for its own. A held install read only in part
+(`partlyRead`) stays its own item, Refuse only.
+
 - **With a Card:** the draft's confirm names the held call
   (`{"version", "hold": {"id", "accounting_version"}}`), and KIFF approves it under the
   confirm's signature, answering `hold: {id, status}`. With `approved`, nothing else is
