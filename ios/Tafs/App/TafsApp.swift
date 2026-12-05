@@ -16,6 +16,8 @@ struct TafsApp: App {
     init() {
         // The lines are read in the language picked in the app before anything is drawn.
         AppLanguage.apply()
+        // The platform's currency data the watch relay strips amounts with, read once in the background.
+        Task.detached(priority: .utility) { WatchAmount.warmUp() }
     }
 
     var body: some Scene {
