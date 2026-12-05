@@ -470,6 +470,29 @@ final class KIFFTests: XCTestCase {
         ])
     }
 
+    /// Each held call is read on its own: a daily-count hold (a send held on the Card's calls a day) reads beside one of a
+    /// shape this app doesn't read, which alone is left out and counted. Needs you never loses every call KIFF holds to one.
+    func testOneHeldCallThatDoesntReadLeavesTheOthersInNeedsYou() throws {
+        let daily = #"{"id":"ce_day","subject":"mail-taf","action":"OUTLOOK_REPLY","entity_id":"call_1","status":"held","created_at":"2026-12-05T11:03:00Z","#
+            + #""breaches":[{"outcome":"limit_reached","quantity":"count","limit":10,"used":10,"draw":1,"window":"day"}]}"#
+        let odd = #"{"id":"ce_odd","subject":"mail-taf","action":"OUTLOOK_REPLY","entity_id":"call_2","status":"held","created_at":"2026-12-05T11:04:00Z","#
+            + #""breaches":[{"outcome":"limit_reached","quantity":"count","limit":"ten"}]}"#
+        // An each-call hold with its approval window: asked before every send, open until KIFF's expiry.
+        let each = #"{"id":"ce_each","subject":"mail-taf","action":"OUTLOOK_REPLY","entity_id":"call_3","status":"held","created_at":"2026-12-05T11:05:00Z","#
+            + #""expires_at":"2026-12-05T11:13:00Z","breaches":[{"outcome":"per_action_exceeded","quantity":"count","limit":0}]}"#
+        let noID = #"{"subject":"mail-taf","status":"held"}"#
+        let read = try KIFFClient.heldRead(Data(("{\"exceptions\":[" + [daily, odd, each, noID].joined(separator: ",") + "]}").utf8))
+        XCTAssertEqual(read.calls.map(\.id), ["ce_day", "ce_each"], "every call that reads stays, in KIFF's order")
+        XCTAssertNotNil(read.calls.last?.expiresAt, "the each-call hold keeps its approval window")
+        XCTAssertEqual(read.unread, 2, "the two that don't read are counted, not dropped unseen")
+        let breach = try XCTUnwrap(read.calls.first?.breaches.first)
+        XCTAssertEqual([breach.outcome, breach.quantity, breach.window], ["limit_reached", "count", "day"])
+        XCTAssertEqual([breach.limit, breach.used, breach.draw], [10, 10, 1])
+        XCTAssertEqual(try KIFFClient.heldList(Data(("{\"exceptions\":[" + odd + "]}").utf8)), [], "none read: an empty list, never an error")
+        // A body that isn't KIFF's list still fails the read, so it's never taken for "nothing held".
+        XCTAssertThrowsError(try KIFFClient.heldList(Data(#"{"error":"unavailable"}"#.utf8)))
+    }
+
     /// Case 7's edge: 100 written digits are written out, 101 are as sent, and an exponent too large to work with
     /// returns at once, as sent.
     func testANumberPastAHundredDigitsIsWrittenAsSent() {

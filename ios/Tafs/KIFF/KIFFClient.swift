@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import os
 
 /// The KIFF API as the iPhone uses it: device sign-in (RFC 034-B), held calls
 /// (`/v1/me/card-exceptions`), revoking a Card, and what starting a taf needs: the
@@ -1351,17 +1352,30 @@ final class KIFFClient {
 
     func heldCalls() async throws -> [CardException] {
         let raw: RawBody = try await send("GET", "/v1/me/card-exceptions?status=held")
-        return try Self.heldList(raw.data)
+        let read = try Self.heldRead(raw.data)
+        // A held call this app can't read is never silent: its count goes to the device's log, with no call content.
+        if read.unread > 0 { Self.heldLog.notice("held calls left out, unread: \(read.unread, privacy: .public)") }
+        return read.calls
     }
+
+    private static let heldLog = Logger(subsystem: "bot.tafs.app", category: "held")
 
     /// The held list as KIFF sends it, each call's arguments read from KIFF's own bytes (`HeldArgumentsReader`), so a
     /// number keeps every digit sent; a call whose bytes don't read keeps what `JSONDecoder` read.
+    /// Each held call is read on its own: one of a shape this app doesn't read is left out, never the others, so Needs
+    /// you never loses every call KIFF holds (nor the whole refresh) to one. Only a body that isn't KIFF's list throws.
     static func heldList(_ data: Data) throws -> [CardException] {
-        struct Response: Decodable { let exceptions: [CardException] }
+        try heldRead(data).calls
+    }
+
+    /// The held list, and how many of its calls didn't read (`unread`), so a call left out can be counted.
+    static func heldRead(_ data: Data) throws -> (calls: [CardException], unread: Int) {
+        struct Response: Decodable { let exceptions: [LenientItem<CardException>] }
         let (rest, byID) = HeldArgumentsReader.apart(data)
-        var list = try decoder.decode(Response.self, from: rest).exceptions
+        let items = try decoder.decode(Response.self, from: rest).exceptions
+        var list = items.compactMap(\.value)
         for i in list.indices { if let arguments = byID[list[i].id] { list[i].arguments = arguments } }
-        return list
+        return (list, items.count - list.count)
     }
 
     func cardException(_ id: String) async throws -> CardException {
