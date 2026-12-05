@@ -26,11 +26,11 @@ function connectOK(body: Json, base: string, tafID: string): boolean {
   if (!isObject(body) || !onlyKeys(body, ["connections"]) || !Array.isArray(body.connections) || !body.connections.length) return false;
   const seen = new Set<string>();
   return body.connections.every((c) => {
-    if (!isObject(c) || !onlyKeys(c, ["name", "url", "tool", "mode", "audience", "idempotency_argument", "resource_argument"])) return false;
+    if (!isObject(c) || !onlyKeys(c, ["name", "url", "tool", "mode", "audience", "control", "idempotency_argument", "resource_argument"])) return false;
     const tool = TOOLS.find((t) => t === c.tool);
     if (!tool || seen.has(tool)) return false;
     seen.add(tool);
-    return c.name === doorToolName(tool, tafID) && c.url === url && c.audience === url && c.mode === "verify" &&
+    return c.name === doorToolName(tool, tafID) && c.url === url && c.audience === url && c.mode === "verify" && c.control === true &&
       c.idempotency_argument === "op" && c.resource_argument === "to";
   });
 }

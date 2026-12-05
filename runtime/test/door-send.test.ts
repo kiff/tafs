@@ -195,13 +195,30 @@ describe("a door's own send, through tafs cloud (POST /v1/doors/mcp)", () => {
         authorization_details: [{ type: "https://kiff.dev/permits/tool-call", tenant: T, tool, args_sha256: sha256(args), op: args.op, ...(tool === "door_send" ? { approval: "hold_1" } : {}) }] });
       return `${h}.${c}.${sign(null, Buffer.from(`${h}.${c}`), privateKey).toString("base64url")}`;
     };
-    const call = async (tool: string, args: Record<string, unknown>) => {
-      const r = await handle({ rawPath: "/v1/doors/mcp", requestContext: { http: { method: "POST" } }, headers: { host: HOST, "kiff-permit": mint(tool, args) },
+    const raw = async (tool: string, args: Record<string, unknown>, extra: Record<string, string> = {}) => {
+      const r = await handle({ rawPath: "/v1/doors/mcp", requestContext: { http: { method: "POST" } }, headers: { host: HOST, ...extra, "kiff-permit": mint(tool, args) },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: tool, arguments: args } }) } as HTTPEvent, deps);
-      return (JSON.parse(r.body) as { result: { content: Array<{ text: string }>; isError: boolean } }).result;
+      return { status: r.statusCode, body: JSON.parse(r.body) as { error?: string; result: { content: Array<{ text: string }>; isError: boolean } } };
     };
-    return { sent, call };
+    const call = async (tool: string, args: Record<string, unknown>, extra: Record<string, string> = {}) => (await raw(tool, args, extra)).body.result;
+    return { sent, call, raw, deps };
   }
+
+  it("is reached only through KIFF's gateway: a valid permit without its control transport sends nothing", async () => {
+    const w = handlerWorld();
+    w.deps.controlTransport = async () => "control-transport-0123456789";
+    const line = "Written by an AI agent on behalf of Kiff Agents OÜ.";
+    const mail = (op: string) => ({ to: "operator@desk.example", subject: "Votre demande", text: `${line}\n\nBonjour.`, op });
+    for (const extra of [{}, { "kiff-control-transport": "control-transport-0123456788" }]) {
+      const r = await w.raw("door_send", mail(`op_ct_${Object.keys(extra).length}`), extra);
+      expect(r.status).toBe(401);
+      expect(r.body.error).toBe("reached only through KIFF's gateway");
+    }
+    expect(w.sent).toHaveLength(0);
+    const ok = await w.call("door_send", mail("op_ct_ok"), { "KIFF-Control-Transport": "control-transport-0123456789" });
+    expect(ok.isError, ok.content[0]!.text).toBe(false);
+    expect(w.sent).toHaveLength(1);
+  });
 
   it("sends a written mail from the taf's own door, and refuses one without its AI line", async () => {
     const w = handlerWorld();
@@ -231,8 +248,8 @@ describe("a door's own send: what the owner gives to connect it (send_connect)",
   it("offers each door tool not connected at this server, in verify mode, with to as what its Card scopes", () => {
     const c = doorSendConnect(desk, URL, [], OPS)!;
     expect(c.connect!.body.connections).toEqual([
-      { name: "door_answer_de5c0000000000000000", url: URL, tool: "door_answer", mode: "verify", audience: URL, idempotency_argument: "op", resource_argument: "to" },
-      { name: "door_send_de5c0000000000000000", url: URL, tool: "door_send", mode: "verify", audience: URL, idempotency_argument: "op", resource_argument: "to" },
+      { name: "door_answer_de5c0000000000000000", url: URL, tool: "door_answer", mode: "verify", audience: URL, control: true, idempotency_argument: "op", resource_argument: "to" },
+      { name: "door_send_de5c0000000000000000", url: URL, tool: "door_send", mode: "verify", audience: URL, control: true, idempotency_argument: "op", resource_argument: "to" },
     ]);
     for (const n of (c.connect!.body.connections as Array<{ name: string }>).map((x) => x.name)) expect(n).toMatch(/^[A-Za-z][A-Za-z0-9_]{0,63}$/);
     expect(c.words.title).toBe("Let Permission desk write from its email door");

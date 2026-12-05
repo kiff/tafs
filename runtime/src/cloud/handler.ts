@@ -4,13 +4,13 @@ import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.j
 import { checkMisfitSeen } from "./checkseen.js";
 import { anotherConnectionsTool, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
-import { actionsInForce, activeCards, cardRevisions, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
+import { actionsInForce, activeCards, cardRevisions, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange, type Notification, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
@@ -352,6 +352,12 @@ export interface Deps {
   logos?: LogoDeps;
   /** KIFF's permit keys, by kid; missing, the ones KIFF publishes. */
   permitKeys?: PermitKeys;
+  /**
+   * The secret KIFF's gateway alone sends this control server on every request (KIFF-Control-Transport), as a relay's
+   * transport credential: POST /v1/mcp and POST /v1/doors/mcp refuse a request without it, before reading its permit,
+   * so a permit taken from a decide and sent here directly doesn't reach a tool. Undefined: not required yet.
+   */
+  controlTransport?: () => Promise<string | undefined>;
   /** A taf's doors: where work reaches it from outside the app. Missing: no doors here. */
   doors?: DoorsDeps;
   /** What happens in tafs itself, for the app's Activity (kiff/tafs#236). Missing: not kept. */
@@ -2355,7 +2361,8 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps): Promise<Rec
     let card: Record<string, unknown> | undefined;
     if (!issued && !plan.missing.length) {
       const body = coachCardsDraft(setup.kiffAgent, missingCards);
-      card = { body, ...(await previewDraft(token, body, deps.fetch, deps.kiffBase)) };
+      const signed = signedDraft(body, await previewDraft(token, body, deps.fetch, deps.kiffBase));
+      card = { body: signed.body, ...signed.preview };
     }
     const connect = plan.missing.length ? coachConnect(plan.missing, mcp, plan.replace, langOf(event)) : undefined;
     // Tools and Cards both missing: the pair under one fingerprint, as a first start has it (`kiff.requests.v1`).
@@ -2390,13 +2397,14 @@ async function coachToolsTogether(token: string, setup: Taf, connect: ReturnType
   if (process.env.TAFS_COACH_START_ONE !== "on") return undefined;
   const body = coachCardsDraft(setup.kiffAgent, missingCards);
   try {
-    const { contract_digest: digest, ...preview } = await previewBatchDraft(token, connect.body.connections, body, deps.fetch, deps.kiffGateway);
+    const { contract_digest: digest, ...worded } = await previewBatchDraft(token, connect.body.connections, body, deps.fetch, deps.kiffGateway);
     if (!digest) return undefined;
+    const signed = signedDraft({ ...body, contract_digest: digest }, worded);
     return {
       scheme: "kiff.requests.v1",
       requests: [
         { id: "connect", method: "POST", path: "/v1/connections/batch", gateway: true, body: connect.body, lines: connect.lines },
-        { id: "draft", method: "POST", path: "/v1/me/agent-drafts", body: { ...body, contract_digest: digest }, ...preview },
+        { id: "draft", method: "POST", path: "/v1/me/agent-drafts", body: signed.body, ...signed.preview },
       ],
     };
   } catch (err) {
@@ -2555,13 +2563,13 @@ async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): 
     // The person signs Coach's Cards in KIFF's own words, never tafs cloud's copy: the draft alone is previewed as
     // ever; the pair is worded by the gateway over the tools the batch would connect, checked as the batch checks
     // them. A KIFF that can't yet answers with an error, and the first start then goes in its steps, never unworded.
-    const worded: { card_title?: unknown; cards: unknown[]; contract_digest?: string } = connect
+    const worded: { card_title?: unknown; cards: unknown[]; contract_digest?: string; openings_digest?: string } = connect
       ? await previewBatchDraft(token, connect.body.connections, body, deps.fetch, deps.kiffGateway)
       : await previewDraft(token, body, deps.fetch, deps.kiffBase);
-    const { contract_digest: digest, ...preview } = worded;
+    const { contract_digest: digest, ...rest } = worded;
     // What the Cards were worded over goes in the signed draft: KIFF refuses it at submit if the tools changed since.
     if (connect && !digest) throw new KIFFError(502, "the gateway's preview named no contract");
-    const signed = digest ? { ...body, contract_digest: digest } : body;
+    const { body: signed, preview } = signedDraft(digest ? { ...body, contract_digest: digest } : body, rest);
     return {
       start: {
         state: "to_give", scheme: connect ? "kiff.requests.v1" : "kiff.request.v1", agent_id: COACH_AGENT_ID,
@@ -4679,72 +4687,6 @@ function gatesStay(r: Run, now: Date, steered: string | undefined): boolean {
   return gatesOf(r, now).every((q) => q.kind === undefined || (q.kind === "card" && cardType(q) === "approval" && r.id === steered));
 }
 
-/**
- * Words that answer a question rather than ask for something: yes, no, go ahead, a choice. A spoken send made of these
- * alone (with a few small words, a number or the waiting card's own labels) would answer what waits; one word more makes
- * it a request of its own, which goes as typed ("read me the draft"). Lowercase, in English, French, Spanish, German,
- * Italian and Portuguese: in other languages, spoken words go as typed, and a message still never answers a card.
- */
-const ANSWER_WORDS = new Set([
-  // English
-  "yes", "yeah", "yep", "yup", "ok", "okay", "k", "sure", "right", "correct", "exactly", "fine", "agreed", "agree", "approve",
-  "approved", "confirm", "confirmed", "accept", "accepted", "go", "ahead", "proceed", "send", "pay", "do", "no", "nope", "nah",
-  "cancel", "stop", "decline", "reject", "refuse", "deny", "don't", "dont", "never", "not", "absolutely", "definitely", "good",
-  "great", "perfect", "alright",
-  // French
-  "oui", "ouais", "d'accord", "daccord", "vas-y", "vasy", "allez", "envoie", "envoyer", "envoie-le", "valide", "valider", "confirme",
-  "confirmer", "accepte", "accepter", "paye", "payer", "non", "annule", "annuler", "refuse", "refuser", "pas", "jamais", "bien",
-  "parfait", "exact", "exactement", "entendu",
-  // Spanish
-  "sí", "si", "vale", "claro", "dale", "venga", "envía", "envia", "envíalo", "envialo", "enviar", "confirma", "confirmar", "acepta",
-  "aceptar", "paga", "pagar", "adelante", "perfecto", "exacto", "correcto", "bueno", "nunca", "cancela", "cancelar", "rechaza",
-  "rechazar",
-  // German, Italian, Portuguese
-  "ja", "jawohl", "genau", "gut", "klar", "schick", "schicke", "senden", "sende", "bestätige", "bestätigen", "zahle", "zahlen",
-  "nein", "nicht", "abbrechen", "ablehnen", "certo", "invia", "inviare", "conferma", "confermare", "accetta", "annulla", "sim",
-  "aceita", "não", "nao", "sì", "va", "bene", "d'accordo", "daccordo", "manda", "mandala", "mándalo", "mandalo", "mandar", "pode",
-  "tá", "bom", "mach",
-]);
-/** Small words that change nothing about an answer: "yes, send it please", "the first one". */
-const SMALL_WORDS = new Set([
-  "it", "that", "this", "one", "the", "a", "an", "please", "now", "then", "just", "and", "so", "first", "second", "third", "last",
-  "option", "choice", "it's", "that's", "le", "la", "les", "l'", "ça", "ce", "celui", "ci", "lui", "el", "lo", "los", "las", "eso",
-  "esto", "uno", "una", "por", "favor", "s'il", "te", "vous", "plaît", "plait", "es", "das", "den", "die", "bitte", "il", "questo",
-  "quello", "o", "isso", "isto", "um", "uma", "thanks", "thank", "you", "merci", "gracias", "danke", "grazie", "obrigado", "obrigada", "ab", "for", "sounds",
-]);
-const spokenWords = (text: string) =>
-  text.normalize("NFKC").toLocaleLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[^\p{L}\p{N}'-]+/gu, " ").trim().split(" ").filter(Boolean);
-
-/**
- * Whether spoken words would answer a question that waits, rather than ask for something new: nothing but answer words,
- * small words and numbers ("yes", "no, cancel it", "the second one", "2"), or a short send holding one of the waiting
- * cards' labels ("Refund", "not now"). Failing closed: no words at all answer.
- */
-export function answersAQuestion(text: string, labels: string[] = []): boolean {
-  const words = spokenWords(text);
-  if (!words.length) return true;
-  const said = ` ${words.join(" ")} `;
-  for (const label of labels) {
-    const l = spokenWords(label).join(" ");
-    if (l && words.length <= 6 && said.includes(` ${l} `)) return true;
-  }
-  return words.length <= 8 && words.every((w) => ANSWER_WORDS.has(w) || SMALL_WORDS.has(w) || /^\d{1,3}$/.test(w));
-}
-
-/** The labels and values of what a run waits on, as the person may say them back. */
-function waitingLabels(r: Run): string[] {
-  const out: string[] = [];
-  for (const q of r.requirements ?? []) {
-    const input = (q.input ?? {}) as { options?: unknown };
-    if (!Array.isArray(input.options)) continue;
-    for (const o of input.options as { label?: unknown; value?: unknown }[]) {
-      if (typeof o?.label === "string") out.push(o.label);
-      if (typeof o?.value === "string") out.push(o.value);
-    }
-  }
-  return out;
-}
-
 /** A spoken answer refused: the person answers it on their phone. Nothing was sent. */
 function needsYourPhone(what: "message" | "card"): HTTPError {
   console.log(JSON.stringify({ event: "spoken_gate_refused", what }));
@@ -4761,9 +4703,9 @@ function needsYourPhone(what: "message" | "card"): HTTPError {
  * - While a confirm, a sign-in, a drive, a card tafs doesn't know, or an approval the message isn't steered under
  *   waits, every spoken send is refused, whatever it says (gatesStay): kiff/agents sets such a card aside when a
  *   message comes and goes on with the words, so "yes, delete them" would take the step beside the card.
- * - While only calls KIFF holds, or the approval it's steered under, wait, a send said as an answer (answersAQuestion:
- *   a yes, a no, a choice, a waiting card's label) is refused, and any other words ask for something new ("read me the
- *   draft") and go as typed: a call they lead to is held again, and the approval is still pressed on the phone.
+ * - While only calls KIFF holds, or the approval it's steered under, wait, a spoken send goes as typed, whatever it
+ *   says: no word list decides what the person meant. A call it leads to is held again, a held call is answered only
+ *   on the phone, and the steered approval is still pressed there; the steered message is read once it's settled.
  *
  * A new chat answers nothing. An old-form card answer ("[confirm …] …") that isn't plain questions is one. Failing
  * closed: runs that can't be read, or more than are read, refuse every spoken send.
@@ -4783,7 +4725,6 @@ async function refuseSpokenGatingAnswer(event: HTTPEvent, me: KIFFIdentity, taf:
   if (!gates.length) return;
   const steered = (await approvalWaiting(event, me, taf, deps))?.run;
   if (!gates.every((r) => gatesStay(r, now, steered))) throw needsYourPhone("message");
-  if (answersAQuestion(text, gates.flatMap(waitingLabels))) throw needsYourPhone("message");
   console.log(JSON.stringify({ event: "spoken_request_while_gated" }));
 }
 
@@ -12461,10 +12402,33 @@ let kiffPermitKeys: PermitKeys | undefined;
  * connection names it: its public address when set, else its own host, which
  * a function URL can't be called under any other.
  */
+/**
+ * The request came through KIFF's gateway: it carries the control transport only the gateway holds, compared in
+ * constant time. Refused without it, or with another, whatever permit it carries; the value is never logged or echoed.
+ * Nothing is required while tafs cloud holds none. When it's set but can't be read, nothing is let through.
+ */
+async function fromGateway(event: HTTPEvent, deps: Deps): Promise<void> {
+  if (!deps.controlTransport) return;
+  let want: string | undefined;
+  try {
+    want = await deps.controlTransport();
+  } catch {
+    throw new HTTPError(503, "can't check that this call came through KIFF's gateway; try again");
+  }
+  if (!want) return;
+  const got = Object.entries(event.headers ?? {}).find(([k]) => k.toLowerCase() === CONTROL_TRANSPORT_HEADER)?.[1] ?? "";
+  const digest = (v: string) => createHash("sha256").update(v).digest();
+  if (!timingSafeEqual(digest(got), digest(want))) throw new HTTPError(401, "reached only through KIFF's gateway");
+}
+
+/** The header KIFF's gateway sends this control server its transport in (kiff/cloud's ControlTransportHeader), lower case. */
+export const CONTROL_TRANSPORT_HEADER = "kiff-control-transport";
+
 async function mcpRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
   const host = event.headers?.host ?? event.headers?.Host;
   const self = deps.publicURL ?? (host ? `https://${host}` : "");
   if (!deps.coach || !self || event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
+  await fromGateway(event, deps);
   const issuer = deps.kiffBase ?? KIFF_API;
   kiffPermitKeys ??= publishedKeys(`${issuer}/.well-known/kiff-permit-keys.json`, deps.fetch);
   const headers: Record<string, string | undefined> = {};
@@ -12504,7 +12468,8 @@ async function doorSendConnectOf(event: HTTPEvent, taf: Taf, doors: ReadonlyArra
     const tools = (step.cards ?? []).filter((t) => !active.has(doorCardID(t, taf.id)));
     if (!tools.length) return {};
     const body = doorCardsDraft(taf, paired, tools);
-    return { send_connect: { words: step.words, card: { body, ...(await previewDraft(token, body, deps.fetch, deps.kiffBase)) } } };
+    const signed = signedDraft(body, await previewDraft(token, body, deps.fetch, deps.kiffBase));
+    return { send_connect: { words: step.words, card: { body: signed.body, ...signed.preview } } };
   } catch (err) {
     console.error(`door send connect: KIFF didn't answer: ${(err as Error).message}`);
     return {};
@@ -12520,6 +12485,8 @@ async function doorMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
   const host = event.headers?.host ?? event.headers?.Host;
   const self = deps.publicURL ?? (host ? `https://${host}` : "");
   if (!deps.coach || !deps.doors || !self || event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
+  // The gateway's transport first: a call that didn't come through KIFF learns nothing, not even whether email doors are on.
+  await fromGateway(event, deps);
   const cfg = await deps.doors.config();
   if (!cfg.email) throw new HTTPError(404, "not found");
   const issuer = deps.kiffBase ?? KIFF_API;
