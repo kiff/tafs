@@ -505,6 +505,11 @@ const KIND_OF_CODE: ReadonlyMap<string, RefusalKind> = new Map([
   ["no_access", "cant"], ["unavailable", "later"], ["sign_in", "sign_in"], ["no_key_scheme", "cant"], ["tool_not_served", "cant"],
   // An argument's allowed values couldn't be read from the account (the app down, say): the value may be right, so later.
   ["values_unchecked", "later"],
+  // A step only the owner takes in the app (a client invoice is made as a draft, and the owner finalizes or sends it): a
+  // step that won't happen through tafs, as a tool planque never serves.
+  ["draft_only", "cant"],
+  // The call acts in one account and the connection doesn't cover exactly one: the owner signs in again to that one.
+  ["account_unclear", "sign_in"],
 ]);
 
 /**
