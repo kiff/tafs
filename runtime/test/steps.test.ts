@@ -429,11 +429,17 @@ describe("a refusal's kind from planque's own code, never its words", () => {
     // The person reads that it's theirs to finish in the app, never that the app doesn't allow it.
     const s = new Steps();
     s.call("planque", { action: "tools", grant: "grt_abc123" }, "d1");
+    // The step's own line says it's a draft, never "Coach couldn't connect", and the next step is to open the app; the
+    // draft's line isn't said a second time as the reason.
+    const title = s.connectionWhy("d1", draft, "draft_only");
+    expect(title).toMatch(/only as a draft: finalizing or sending it stays yours, in /);
+    expect(title).not.toMatch(/couldn't connect/i);
+    expect(s.connectionWhy("d1", "planque answered 502: the provider is unavailable", "unavailable")).toMatch(/couldn't connect/i);
     const told = s.connectionRefusal("d1", draft, "draft_only");
     expect(told).toBeDefined();
     expect(told!.next).toMatch(/^Next: open .+ to finalize or send it yourself\.$/);
-    expect(told!.reason).toMatch(/only as a draft: finalizing or sending it stays yours, in /);
-    expect(JSON.stringify(told)).not.toMatch(/doesn't allow|Qonto client invoice|planque/);
+    expect(told!.reason).toBeUndefined();
+    expect(JSON.stringify([title, told])).not.toMatch(/doesn't allow|Qonto client invoice|planque/);
     const account = "Refused by planque: stripe_api_read acts in one Stripe account, and this connection doesn't cover exactly one. Nothing was sent.";
     expect(coachGuard("account_unclear")).toBe(false);
     expect(refusalKind(account, "account_unclear")).toBe("sign_in");

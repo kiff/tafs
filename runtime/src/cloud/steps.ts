@@ -134,11 +134,14 @@ export class Steps {
 
   /**
    * Why a connection call failed, in tafs cloud's own words, never the connection server's: its refusal is
-   * about Coach's request, not the person's app. Undefined for a call that isn't a connection call.
+   * about Coach's request, not the person's app. A step tafs makes only as a draft (planque's `draft_only`) says that
+   * instead: nothing failed to connect, and finalizing or sending it is the owner's, in the app. Undefined for a call
+   * that isn't a connection call.
    */
-  connectionWhy(callID: unknown, text?: unknown): string | undefined {
+  connectionWhy(callID: unknown, text?: unknown, code?: unknown): string | undefined {
     if (typeof callID !== "string" || !this.connections.has(callID)) return undefined;
     const w = wordsIn(this.lang), vendor = this.connections.get(callID) ?? "";
+    if (refusalKind(text, code) === "draft") return w.step_connection_why_draft(vendor);
     return this.readsNotSetUp(callID, text) ? w.step_reads_not_set_up(vendor) : w.step_connection_not_yet(vendor);
   }
 
@@ -175,7 +178,7 @@ export class Steps {
     // no raw error from planque, KIFF or a vendor reaches the person). Those stay for Coach and the log (keepWhy).
     const kind = refusalKind(text, code);
     const reason = kind === "cant" ? w.step_connection_why_cant(vendor)
-      : kind === "draft" ? w.step_connection_why_draft(vendor)
+      // A draft's line is the step's own already (connectionWhy), so it isn't said twice.
       : kind === "later" ? w.step_connection_why_later(vendor)
       : kind === "sign_in" ? w.step_connection_why_sign_in(vendor)
       : undefined;
