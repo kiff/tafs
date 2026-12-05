@@ -129,7 +129,7 @@ it beside the words, read once on Send ([chrome.md](chrome.md), "Coach reads the
   names, slugs, numbers, file names, versions and ids stay. A short numeric code (`/verify/482913`) isn't masked:
   it can't be told from an order number. In the page's text and title, a one-time code named as one ("Your
   verification code is 482913", "123456 is your login code", "votre code est 4821", "tu código es 4821", "Ihr Code
-  lautet 4821", "認証コード：482913", in any language the apps speak) loses its digits to `[masked]` and keeps its words (`maskedCodes`, `page-codes.ts`), as the extension
+  lautet 4821", "認証コード：482913", in many languages, not only these four) loses its digits to `[masked]` and keeps its words (`maskedCodes`, `page-codes.ts`), as the extension
   masks it before sending; a postal, order or promo code stays. The title goes on one line. The
   chat's next message doesn't read it.
 - **Coach's history says which turns read a page.** kiff/agents keeps the person's message, never the page beside
