@@ -255,7 +255,11 @@ final class VoiceWordsTests: XCTestCase {
         XCTAssertNil(VoiceWords.command("yes and refund Ana", in: .readBack, language: "en"))
         XCTAssertNil(VoiceWords.command("please stop sending mail", in: .speaking, language: "en"))
         XCTAssertEqual(VoiceWords.command("  Stop! ", in: .speaking, language: "en"), .stop)
-        XCTAssertEqual(VoiceWords.command("Sí", in: .readBack, language: "es"), .send)
+        XCTAssertEqual(VoiceWords.command("Sí, envía", in: .readBack, language: "es"), .send)
+        for (language, yes) in ["en": "Yes", "es": "Sí", "fr": "Oui", "de": "Ja", "pt": "Sim", "it": "Sì"] {
+            XCTAssertNil(VoiceWords.command(yes, in: .readBack, language: language), "a bare yes never sends: \(language)")
+            XCTAssertEqual(VoiceWords.command(yes, in: .heldCall, language: language), .needsPhone, language)
+        }
     }
 
     func testAnUnknownLanguageFallsBackToEnglish() {
