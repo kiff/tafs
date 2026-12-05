@@ -8,8 +8,13 @@ const doc = JSON.parse(readFileSync(new URL("../../contracts/tax-ids.json", impo
   countries: { country: string; name: string | null; pattern: string | null; fits?: string; doesnt?: string }[];
 };
 
-/** The id as the table matches it: trimmed, its separators left out. */
-const bare = (id: string) => [...id.trim()].filter((c) => !doc.separators.includes(c)).join("");
+/** The id as the table matches it: trimmed, its separators left out, its letters upper-cased as in English (never the
+ * device's language, where a Turkish `i` would become `İ`). */
+const bare = (id: string) =>
+  [...id.trim()]
+    .filter((c) => !doc.separators.includes(c))
+    .join("")
+    .toLocaleUpperCase("en");
 const fits = (pattern: string, id: string) => new RegExp(`^(?:${pattern})$`, "u").test(bare(id));
 
 describe("the tax id table", () => {
@@ -25,6 +30,31 @@ describe("the tax id table", () => {
       expect(c.pattern, c.country).toMatch(/^[A-Z0-9&Ñ[\]{}()|?+*,\-]+$/u);
       expect(c.pattern, c.country).not.toMatch(/\\/);
     }
+  });
+
+  it("puts every pattern's alternatives inside its own group, so `^` + pattern + `$` anchors each of them", () => {
+    for (const c of doc.countries) {
+      if (c.pattern === null) continue;
+      let depth = 0;
+      let inSet = false;
+      for (const ch of c.pattern) {
+        if (inSet) inSet = ch !== "]";
+        else if (ch === "[") inSet = true;
+        else if (ch === "(") depth++;
+        else if (ch === ")") depth--;
+        else if (ch === "|") expect(depth, `${c.country} ${c.pattern}`).toBeGreaterThan(0);
+      }
+      const plain = new RegExp(`^${c.pattern}$`, "u");
+      expect(plain.test(bare(c.fits!)), c.country).toBe(true);
+      expect(plain.test(bare(c.doesnt!)), c.country).toBe(false);
+    }
+  });
+
+  it("reads an id typed in small letters as the same id", () => {
+    const de = doc.countries.find((c) => c.country === "DE")!;
+    expect(fits(de.pattern!, "de 123 456 789")).toBe(true);
+    const mx = doc.countries.find((c) => c.country === "MX")!;
+    expect(fits(mx.pattern!, mx.fits!.toLowerCase())).toBe(true);
   });
 
   it("fits each country's own example, and refuses the one that doesn't fit", () => {
