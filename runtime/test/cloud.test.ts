@@ -5245,6 +5245,47 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     w.tafs.putIf = putIf;
   });
 
+  it("the knob says what the live version waits on its owner for, and Coach hears when nothing waits any more", async () => {
+    const w = twoVersions();
+    w.agents.versions.set(`t_acme|${RAE}`, []);
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    const go = async (method: string, path: string, body?: unknown, query?: string) => {
+      const r = await handle({ rawPath: path, ...(query ? { rawQueryString: query } : {}), requestContext: { http: { method } }, headers: { Authorization: "Bearer ana" },
+        body: body === undefined ? undefined : JSON.stringify(body) }, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body || "{}") };
+    };
+    const lines = async () => ((await coach.get(`t_acme#coach-notes#u_ana`)) as Array<{ text: string; said?: string }> | undefined) ?? [];
+    const hub = { kind: "app_event", grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED", config: { pipeline: "1" }, name: "HubSpot · new deal" };
+    const mail = { kind: "app_event", grant: "grt_mail", event: "OUTLOOK_NEW_MESSAGE", config: {}, name: "Outlook · new email" };
+    const put = await go("PUT", `/v1/tafs/${RAE}/knob`, { wakes: [hub, mail], results: ["app"] });
+    const n = put.body.version as number;
+    // Made, not live: nothing waits on the owner yet but the install.
+    expect((await go("GET", `/v1/tafs/${RAE}/knob`)).body.waits_on_owner).toEqual([]);
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${n}/live`)).status).toBe(200);
+    const both = [{ kind: "app_event", trigger: "trg_event_1", grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED" },
+      { kind: "app_event", trigger: "trg_event_2", grant: "grt_mail", event: "OUTLOOK_NEW_MESSAGE" }];
+    expect((await go("GET", `/v1/tafs/${RAE}/knob`)).body.waits_on_owner).toEqual(both);
+    // Coach's live line names each card to show, and that it isn't listening yet.
+    const live = (await lines()).at(-1)!;
+    expect(live.text).toContain(`[taf Rae version ${n} live]`);
+    expect(live.text).toContain(JSON.stringify([{ type: "app_event", taf_id: RAE, version: n, trigger: "trg_event_1" }, { type: "app_event", taf_id: RAE, version: n, trigger: "trg_event_2" }]));
+    expect(live.said).toBe(`Version ${n} is live.`);
+    // A newer dial change shown with ?version= still says what the live version waits for.
+    const next = await go("PUT", `/v1/tafs/${RAE}/knob`, { wakes: [hub], results: ["app"] });
+    expect((await go("GET", `/v1/tafs/${RAE}/knob`, undefined, `version=${next.body.version}`)).body.waits_on_owner).toEqual(both);
+    // The first approval: one still waits, and Coach hears nothing yet.
+    const first = await go("POST", `/v1/tafs/${RAE}/knob/subscriptions`, { trigger: "trg_event_1", subscription: "sub_1", version: n });
+    expect(first.body.waits_on_owner).toEqual([both[1]]);
+    expect((await lines()).some((l) => l.text.startsWith(`[taf Rae version ${n} listening]`))).toBe(false);
+    // The last one: nothing waits, and Coach's line says it wakes on them now. The app shows no words of its own for it.
+    const last = await go("POST", `/v1/tafs/${RAE}/knob/subscriptions`, { trigger: "trg_event_2", subscription: "sub_2", version: n });
+    expect(last.body.waits_on_owner).toEqual([]);
+    const heard = (await lines()).at(-1)!;
+    expect(heard.text).toBe(`[taf Rae version ${n} listening] The owner approved every app event version ${n} wakes on; it wakes on them now.`);
+    expect(heard.said).toBeUndefined();
+  });
+
   it("a dial change is the next version, and only going live writes its triggers and places", async () => {
     const w = twoVersions();
     w.agents.versions.set(`t_acme|${RAE}`, []);

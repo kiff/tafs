@@ -104,6 +104,25 @@ export interface Knob {
    * (All · each connection · This taf): a stop with no `grant` is the taf's own.
    */
   connections: Array<{ grant: string; name: string; wakes: number; results: number }>;
+  /**
+   * What the live version still waits on its owner for: each app event it wakes on that planque hasn't subscribed yet,
+   * by its stop (`trigger`, as POST …/knob/subscriptions takes it). Coach shows one `app_event` card for each after an
+   * install, and says the taf is live and listening only when none waits. Empty when nothing waits.
+   */
+  waits_on_owner: WaitOnOwner[];
+}
+
+/** One approval the live version waits on its owner for. */
+export interface WaitOnOwner { kind: "app_event"; trigger: string; grant: string; event: string }
+
+/**
+ * The live version's app events with no subscription yet, each by the stop id its dial gives it (`trg_event_N`, the
+ * Nth app event of that version, as knobOf numbers them), so an app approves exactly the stop it reads.
+ */
+export function waitsOnOwner(live: KnobSetting | undefined, appEvents: Trigger[] | undefined): WaitOnOwner[] {
+  const events = (live?.wakes ?? []).filter((t) => t.kind === "app_event");
+  return events.flatMap((t, i) => appEvents?.some((a) => a.subscription && sameAppEvent(a, t)) ? []
+    : [{ kind: "app_event" as const, trigger: `trg_event_${i + 1}`, grant: t.grant ?? "", event: t.event ?? "" }]);
 }
 
 /** A door as the doors list gives it. */
@@ -140,6 +159,8 @@ export interface KnobInput {
   appEvents?: Trigger[];
   /** By connection and event: those that went unanswered while the tafs waited for credits, in the last 7 days, in words. */
   unansweredEvents?: Array<{ grant: string; event: string; line: string }>;
+  /** The live version's dial, whichever version is shown: what `waits_on_owner` reads. */
+  live?: KnobSetting;
   version?: number;
   zone: string;
   now: Date;
@@ -287,6 +308,7 @@ export function knobOf(input: KnobInput): Knob {
     rim: { ...t, line: parts.join(" · ") },
     can_pause: !k.unscheduled,
     connections: connectionsOf(wakes, results),
+    waits_on_owner: waitsOnOwner(k.live ?? (k.shown === undefined ? k.setting : undefined), k.appEvents),
     draft: k.draft ? { version: k.draft.version, words: settingWords(k.draft.setting, lang), ...ringWords(k.draft.setting, lang),
       what: (k.draft.setting.what ?? []).map((s, i) => `${i + 1} · ${s.label}: ${s.words}`), groups: groupsOf(k.draft.setting, lang) } : null,
     setting,
