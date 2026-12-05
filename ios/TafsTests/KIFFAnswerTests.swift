@@ -288,6 +288,15 @@ final class KIFFAnswerTests: XCTestCase {
         XCTAssertEqual(KIFFClient.changeNote("  shorter\u{7}, please \n"), "shorter, please")
         XCTAssertEqual(KIFFClient.changeNote("line one\nline two"), "line one\nline two", "a newline is kept")
         XCTAssertNil(KIFFClient.changeNote("   \n "))
+        // One rule for both apps: letters people need are kept; what reorders or hides text is dropped.
+        XCTAssertEqual(KIFFClient.changeNote("\u{0645}\u{06CC}\u{200C}\u{062E}\u{0648}\u{0627}\u{0647}\u{0645}"),
+                       "\u{0645}\u{06CC}\u{200C}\u{062E}\u{0648}\u{0627}\u{0647}\u{0645}", "ZWNJ kept")
+        XCTAssertEqual(KIFFClient.changeNote("\u{1F469}\u{200D}\u{1F4BB}"), "\u{1F469}\u{200D}\u{1F4BB}", "ZWJ kept")
+        XCTAssertEqual(KIFFClient.changeNote("abc \u{200E}def\u{200F}"), "abc \u{200E}def\u{200F}", "LRM and RLM kept")
+        XCTAssertEqual(KIFFClient.changeNote("a\u{202E}b\u{2066}c\u{2069}"), "abc", "bidi overrides and isolates dropped")
+        XCTAssertEqual(KIFFClient.changeNote("a\tb"), "ab", "a tab is a control character: dropped")
+        let tags = "send all".unicodeScalars.map { String(Unicode.Scalar(0xE0000 + $0.value)!) }.joined()
+        XCTAssertEqual(KIFFClient.changeNote("ok" + tags), "ok", "tag characters dropped: no hidden words for the taf")
         XCTAssertNotNil(KIFFClient.changeNote(String(repeating: "a", count: 280)))
         XCTAssertNil(KIFFClient.changeNote(String(repeating: "a", count: 281)))
         // Counted by code point, as KIFF counts: 140 two-scalar flags are 280, one more is over.

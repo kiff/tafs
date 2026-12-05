@@ -1464,10 +1464,19 @@ final class KIFFClient {
     /// The longest note KIFF takes with a refusal.
     static let noteLimit = 280
 
-    /// The person's words for Change, as KIFF takes them: trimmed, with no control character but a newline, and at most
-    /// `noteLimit` characters. Nil when nothing's left, or it's too long: nothing is signed or sent then.
+    /// The person's words for Change, as both apps take them: control characters (Cc) dropped but a newline; the bidi
+    /// embeddings, overrides and isolates dropped, since they can show the text in another order than the one signed; the
+    /// tag characters dropped, since they draw as nothing but read as letters; every other character kept, ZWNJ, ZWJ, LRM
+    /// and RLM among them. Trimmed, and at most `noteLimit` code points. This exact string is shown back, counted, signed
+    /// and sent. Nil when nothing's left, or it's too long: nothing is signed or sent then.
     static func changeNote(_ typed: String) -> String? {
-        let kept = String(String.UnicodeScalarView(typed.unicodeScalars.filter { $0 == "\n" || !CharacterSet.controlCharacters.contains($0) }))
+        func dropped(_ s: Unicode.Scalar) -> Bool {
+            let v = s.value
+            if s == "\n" { return false }
+            if s.properties.generalCategory == .control { return true }
+            return (0x202A...0x202E).contains(v) || (0x2066...0x2069).contains(v) || (0xE0000...0xE007F).contains(v)
+        }
+        let kept = String(String.UnicodeScalarView(typed.unicodeScalars.filter { !dropped($0) }))
             .trimmingCharacters(in: .whitespacesAndNewlines)
         // Counted as KIFF counts them, by code point: an emoji of several never slips past the limit.
         guard !kept.isEmpty, kept.unicodeScalars.count <= noteLimit else { return nil }
