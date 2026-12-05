@@ -415,6 +415,13 @@ fun ConnectAppsSheet(
               )
             }
             state.clearNote?.let { Text(it, style = scaled(13, color = Theme.ink), modifier = Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }) }
+            // Another taf's connection to the same app: Connect's own flow, "Which taf?" with nothing picked, as from Discover.
+            // Only for someone who may connect here and has a taf tafs cloud says needs the app.
+            if (connect != null && tafsFor(app, tafs).isNotEmpty() && !app.needsSetup) Text(
+              Words.Connect.V2.connectForAnother(app.displayName),
+              style = scaled(15, FontWeight.SemiBold, Theme.amber),
+              modifier = Modifier.heightIn(min = 44.dp).testTag(CONNECT_FOR_ANOTHER).tapping { managing = null; connect(app) }.padding(top = 10.dp),
+            )
           }
         },
         confirmButton = {},
@@ -1046,6 +1053,9 @@ internal const val CONNECT_APPS_SHEET = "connect-apps-sheet"
 
 /** The owner's login at the vendor, asked before an app with `login` starts. */
 internal const val CONNECT_LOGIN_FIELD = "connect-login-field"
+
+/** "Connect {app} for another taf", under an app's connections. */
+internal const val CONNECT_FOR_ANOTHER = "connect-for-another"
 
 /** tafs cloud's line for an unread list of removed tafs (`removed_tafs_note`), on an app's connections sheet. */
 internal const val REMOVED_UNREAD = "connect-removed-unread"
