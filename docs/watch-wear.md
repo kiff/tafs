@@ -852,7 +852,21 @@ watch doesn't know is shown as Open on phone, never guessed at.
   the iPhone's and Apple Watch's too, every case run on both): every currency sign, ISO 4217's codes in capitals, marks such
   as R$, Kč or лв., and currency names in the apps' languages, with those that are also everyday words ("real", "lei") and
   those written against the figure (円, 원, 元, บาท) only after it; in any script's digits, lakhs and the Swiss apostrophe
-  included (`AmountsVectorTest`). A currency the vector doesn't list, or a figure with none, isn't taken out.
+  included (`AmountsVectorTest`). The vector's lists are a floor: Wear joins them with the platform's own currency data
+  (`PlatformCurrencies`, java.util.Currency: for every locale with a country, that country's currency's code, symbol and name as
+  the locale writes them, format characters dropped), so a currency the vector doesn't list (Nu., Db, KM, сом.) goes too. A code
+  only the platform knows counts in capitals only. A symbol of one or two Latin letters (R, Le, KM) counts only for the
+  person's country (the app locale's region) that uses it: one letter only right before a figure that reads as an amount
+  (two digits or more, or a separator: R50, P1,200), two letters with at most one space. So a label such as "P1" or "Q3",
+  "Take 2 L" or a French "Le 5 décembre" stays, and so does a one-digit amount after a one-letter symbol ("R5"), chosen so a
+  label never loses its figure. The country is the app locale's, else the device's (`Amounts.region`, set at start), since a
+  language picked in tafs often has no region. The platform's data is read once, in the background, when the
+  watch app and the phone app start (`Amounts.warmUp`). A figure with no currency isn't taken out.
+  The patterns are written for Android's own regex engine (ICU), which refuses flags the JVM takes, such as `(?U)`: a space
+  is ICU's (`Amounts.SPACE`: tab, line breaks and Unicode's separators, the no-break and narrow spaces among them), and a
+  name is blind to case in every script through the compile flag (`Amounts.unicode`). `AmountsOnDeviceTest` runs every
+  vector case on the device's engine, the platform cases with the device's own currency data included, since the unit
+  tests and Robolectric run the JVM's.
   - `tafs.draft`: one message kept for later, its text, ask id and the ask it continues; gone on Delete, once it's sent and
     taken, on either sign-out, and on a watch with no screen lock; not on a lock or put-away of a watch with one, since the
     person asked for it to be sent.

@@ -31,7 +31,7 @@ import { baseLanguage, brandWordsIn, type ConnectRoute, LANGUAGES, type Lang, la
 import { NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
-import { dayIn, DOES, knobOf, type KnobSetting, recipeOf, settingWords } from "./knob.js";
+import { dayIn, DOES, knobOf, type KnobSetting, recipeOf, settingWords, type WaitOnOwner, waitsOnOwner } from "./knob.js";
 import { handedByOf, requestDetail } from "./request.js";
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
 import { type DeadHandoff, deadHandoffs, deliveredLine, placeKey, deliveriesOf, type DeliveryContext, deliveryViews, sendDeliveryAgain, settleEveryTaf, settleRuns, sweepDeliveries as sweepRunDeliveries } from "./delivery.js";
@@ -58,6 +58,7 @@ import { cardsPayOrBuy, keepGoBack, lineBOn, lineBTools, revisionsOf, takeGoBack
 import { keepSettings, SettingsError, settingsFor, settingsOf, settingsView } from "./coach-settings.js";
 import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_WAIT_GRANT, driveWait, driveKeys, driveWaitKey, DriveError, drivePaused, type DriveRecap, driveRecaps, DriveRefusal, driveSteps, driveStream, type DriveTool, endDrive, endSaid, endWhyOf, END_WORDS, pauseDrive, putResult, resumeDrive, startDrive } from "./drive.js";
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
+import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { libraryAnswer } from "./doors/library.js";
 import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent } from "./consent.js";
@@ -329,6 +330,11 @@ export interface Deps {
    */
   deletions?: Deletions;
   deletionPeers?: { planque: DeletionPeer; kiff: DeletionPeer };
+  /**
+   * An account deleted from KIFF's dashboard (kiffdeletion.ts): which ones tafs cloud halted for it, and whether
+   * their owner had halted them before. Without it, POST /v1/kiff-deletion/* is 503.
+   */
+  deletionHalts?: DeletionHalts;
   /** Hands a KIFF alert tafs cloud has checked to kiff/agents, as KIFF signed it, so a paused run goes on. */
   /** Hands KIFF's alert to kiff/agents; the run its answer left ready, if any (forward.ts). */
   forward: (signature: string, raw: string) => Promise<ReadyRun | undefined | void>;
@@ -485,6 +491,11 @@ export interface Taf {
   paused?: boolean;
   /** The version whose dial was last written where it acts (applyKnob): a live version that isn't, is written again. */
   knobApplied?: number;
+  /**
+   * Its live dial has no timetable (it wakes on an app's event or a door only), so its own schedule is off and stays
+   * off: that's no pause, and a resume never switches on a timetable the dial dropped (5 Dec). Only said when so.
+   */
+  untimed?: boolean;
   /** The schedules its live dial keeps in kiff/agents, beyond the first (its own id). */
   scheduleIds?: string[];
   /**
@@ -731,6 +742,11 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
   try {
     if (event.rawPath === "/v1/mcp") return await mcpRoute(event, deps);
     if (event.rawPath === "/v1/doors/mcp") return await doorMCPRoute(event, deps);
+    // An account deleted from KIFF's dashboard: KIFF's server alone, with its signed step (kiffdeletion.ts).
+    if (event.rawPath.startsWith("/v1/kiff-deletion/")) {
+      if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
+      return await kiffDeletionRoute(event, event.rawPath.slice("/v1/kiff-deletion/".length), deps);
+    }
     if (isDoorPath(event.rawPath)) return await doorWebhook(event, deps);
     // A door from another application: its key is the check, never a sign-in (doors/api.ts).
     if (isAPIDoorPath(event.rawPath)) return await apiDoorRoute(event, deps);
@@ -751,7 +767,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 const ROUTE_WORDS = new Set(("v1 account ai alerts answer apps archive archived attachments calls chats coach components connect continue conversation drive " +
   "activity api delete deletions deliveries doors door email whatsapp ended estimate events follow-ups halt holds home improve install jobs keys kiff knob knocks live mcp " +
   "logos gallery recipes memory messages time-zones pause push requests results resume run runs send setup steer stop stream switch switching tafs trial trials try " +
-  "unarchive usage versions work webhooks record cases receipts brief decisions later files download ready planque pictures").split(" "));
+  "unarchive usage versions work webhooks record cases receipts brief decisions later files download ready planque pictures kiff-deletion erase").split(" "));
 
 /**
  * One line per request, so a check can be confirmed from tafs cloud's own logs: the method, the route
@@ -1171,7 +1187,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     await tellChange(me.tenantID, "taf", taf.id, deps);
     return { taf: taf.id, promise: hours === null ? null : { hours } };
   }
-  if (parts.length === 4 && method === "POST" && (action === "pause" || action === "resume" || action === "run") && taf.unscheduled) {
+  // One that works from its chat may still wake on an app's event: that it pauses and resumes (5 Dec).
+  if (parts.length === 4 && method === "POST" && (action === "pause" || action === "resume" || action === "run") && taf.unscheduled && (action === "run" || !taf.appEvents?.length)) {
     throw new HTTPError(409, `${taf.name} works from its chat: it has no schedule to ${action === "run" ? "run" : action}. Tell it what to do there`);
   }
   if (parts.length === 4 && method === "POST" && (action === "pause" || action === "resume")) {
@@ -1186,7 +1203,9 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     }
     const s = await pauseAll(me.tenantID, taf, action === "resume", deps);
     await tellChange(me.tenantID, "taf", taf.id, deps);
-    return { taf: await view(taf, me, deps, s, undefined, langOf(event)) };
+    // As it is now: a taf with no timetable says it's paused from its own record, not its schedule.
+    const now = await deps.tafs.get(me.tenantID, taf.id).catch(() => undefined) ?? taf;
+    return { taf: await view(now, me, deps, s, undefined, langOf(event)) };
   }
   if (parts.length === 4 && method === "GET" && action === "removal") {
     // What removing it takes with it, for the confirmation before the fingerprint: the apps only it uses go,
@@ -1206,7 +1225,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       view(taf, me, deps),
       deps.doors ? sentOf(deps.doors.store, me.tenantID, taf.id).catch(() => []) : Promise.resolve([]),
       // A taf with no schedule has no firings. A read that fails leaves the skipped firings and the health out.
-      taf.unscheduled ? Promise.resolve([] as Fired[]) : deps.agents.scheduleFirings(me.tenantID, taf.id, HEALTH_FIRINGS).catch(() => undefined),
+      noFirings(taf) ? Promise.resolve([] as Fired[]) : deps.agents.scheduleFirings(me.tenantID, taf.id, HEALTH_FIRINGS).catch(() => undefined),
       // Each run's credits, from KIFF's usage record with the person's session: a line the apps draw as is.
       // Read alongside the rest, so the page waits on no extra round trip; it never throws (an empty map).
       runCreditsOf(bearer(event), taf.id, langOf(event), deps.fetch, deps.kiffBase),
@@ -1240,7 +1259,10 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     // A hand-off names the taf it came from, when it's still on the account.
     const from = handedByOf(run);
     const handedBy = from ? (await deps.tafs.get(me.tenantID, from).catch(() => undefined))?.name : undefined;
-    return requestDetail(run, read?.events ?? [], sent, me.timeZone ?? "UTC", now, titles, again, own.get(run.id) ?? [], langOf(event), handedBy);
+    // An app's event names the run by the event the owner picked, when the taf wakes on one alone.
+    const events = taf.appEvents ?? [];
+    return requestDetail(run, read?.events ?? [], sent, me.timeZone ?? "UTC", now, titles, again, own.get(run.id) ?? [], langOf(event), handedBy,
+      events.length === 1 ? events[0]!.name : undefined, me.subject);
   }
   if (parts.length === 5 && method === "DELETE" && action === "follow-ups") {
     // A follow-up the taf set itself, removed by someone who manages it (docs/api.md, "The knob"). Only a
@@ -1297,6 +1319,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     }
     if (!current) throw new HTTPError(503, "the subscription wasn't recorded: try again");
     await tellChange(me.tenantID, "taf", taf.id, deps);
+    if (!waitsOnOwner(current.knobs?.[String(version)], current.appEvents).length) await tellCoachListening(me, current, version, deps);
     return knobRoute(event, me, current, deps);
   }
 
@@ -3026,6 +3049,68 @@ async function eraseOwn(tenant: string, deps: Deps): Promise<{ done: boolean; fa
     return { done: false, failed: "tafs cloud" };
   }
   return { done: true, removed: tafs.length };
+}
+
+/**
+ * POST /v1/kiff-deletion/{halt|resume|erase} {tenant}: an account deleted from KIFF's dashboard, by KIFF's server.
+ * KIFF's signed step names this server, the step and the account; KIFF's state, read back with it, must match the
+ * step, or nothing is done. halt stops the account in kiff/agents and erases nothing; resume lifts only that halt,
+ * never one the owner had set before; erase is the app's own erase (eraseOwn), safe to ask again from part-way.
+ * An account the app is deleting (a signed intent kept here) is refused: that deletion has its own path.
+ */
+async function kiffDeletionRoute(event: HTTPEvent, stepPart: string, deps: Deps): Promise<HTTPResult> {
+  const step = deletionStepOf(stepPart);
+  if (!step) throw new HTTPError(404, "not found");
+  // The audience is this server's set address only, never the Host header the caller sends.
+  const self = deps.publicURL;
+  if (!deps.deletionHalts || !deps.accountData || !self) throw new HTTPError(503, "accounts can't be deleted here", { code: "deletion_off" });
+  let body: Record<string, unknown>;
+  try { body = JSON.parse(rawBody(event) || "{}") as Record<string, unknown>; } catch { throw new HTTPError(400, "the body is not JSON"); }
+  const tenant = typeof body?.tenant === "string" ? body.tenant : "";
+  if (!tenant) throw new HTTPError(400, "send the account: {tenant}");
+  const issuer = deps.kiffBase ?? KIFF_API;
+  kiffPermitKeys ??= publishedKeys(`${issuer}/.well-known/kiff-permit-keys.json`, deps.fetch);
+  const now = deps.now?.() ?? new Date();
+  const token = bearer(event);
+  try {
+    const { id } = await checkStep(token, step, tenant, { audience: `${self}/v1/kiff-deletion`, issuer, keys: deps.permitKeys ?? kiffPermitKeys, now });
+    const state = await deletionStateOf(issuer, tenant, token, deps.fetch ?? fetch);
+    if (!deletionStepAllowed(step, state, now)) throw new DeletionStepError(409, "state_mismatch", `KIFF doesn't have the account in a state for ${step}`);
+    if (deps.deletions && await deps.deletions.get(tenant)) throw new DeletionStepError(409, "app_deletion", "the app is deleting this account; it finishes on its own path");
+    console.log(JSON.stringify({ event: "kiff_deletion", step, tenant, signed: id }));
+    const halts = deps.deletionHalts;
+    if (step === "halt") {
+      // The owner's own halt, if any, is noted before this one joins it: a restore lifts only what the deletion added.
+      if (!await halts.get(tenant)) {
+        const before = await agentsCall(() => deps.agents.halted(tenant));
+        await halts.put({ tenant, at: now.toISOString(), was_halted: before.tenant });
+      }
+      await agentsCall(() => deps.agents.halt(tenant));
+      // A restore can land between the read-back and the halt: its resume then found nothing to lift. Read again, and
+      // if KIFF has the account active, undo what this halt added.
+      const after = await deletionStateOf(issuer, tenant, token, deps.fetch ?? fetch).catch(() => undefined);
+      if (after?.state === "active") {
+        const h = await halts.get(tenant);
+        if (h && !h.was_halted) await agentsCall(() => deps.agents.resume(tenant));
+        if (h) await halts.remove(tenant);
+        return json(409, { error: "KIFF restored the account while it was being halted; it runs as before", code: "restored" });
+      }
+      return json(200, { step, done: true });
+    }
+    if (step === "resume") {
+      const h = await halts.get(tenant);
+      if (h && !h.was_halted) await agentsCall(() => deps.agents.resume(tenant));
+      if (h) await halts.remove(tenant);
+      return json(200, { step, done: true, still_halted: Boolean(h?.was_halted) });
+    }
+    const r = await eraseOwn(tenant, deps);
+    if (!r.done) return json(503, { error: "the erase didn't finish; asking again goes on from there", code: "erase_unfinished", failed: r.failed });
+    await halts.remove(tenant);
+    return json(200, { step, done: true });
+  } catch (err) {
+    if (err instanceof DeletionStepError) return json(err.status, { error: err.message, code: err.code });
+    throw err;
+  }
 }
 
 /** How a deletion stands, as the app shows it: the steps done, those that failed with why, and whether it goes on by itself. */
@@ -6879,7 +6964,7 @@ async function runsPage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps
   // A firing that started no run (its check couldn't read, it came while the last was still working…) is no run
   // of kiff/agents', a Run now's included: the first page says them too, as the work page does, so a failed Run now
   // isn't missing from Its runs. A read that fails leaves them out.
-  const fired = before || taf.unscheduled ? [] : await Promise.resolve().then(() => deps.agents.scheduleFirings(me.tenantID, taf.id, HEALTH_FIRINGS)).catch(() => [] as Fired[]);
+  const fired = before || noFirings(taf) ? [] : await Promise.resolve().then(() => deps.agents.scheduleFirings(me.tenantID, taf.id, HEALTH_FIRINGS)).catch(() => [] as Fired[]);
   const skipped = skippedOf(fired, me.timeZone ?? "UTC", now, langOf(event));
   return conditionalPage(event, { ...workOf(selected, me.timeZone ?? "UTC", now, sent, again, undefined, langOf(event)),
     ...(skipped.length ? { skipped } : {}),
@@ -6994,7 +7079,7 @@ async function tafUnused(event: HTTPEvent, me: KIFFIdentity, taf: Taf, grants: R
   // card (an approval, a sign-in) still waiting on it, any person's: a re-point midway names its new connection there.
   for (const h of held) if (h.subject === taf.kiffAgent && typeof h.action === "string") used.add(h.action.trim().toLowerCase());
   const [fired, coachOpen] = await Promise.all([
-    taf.unscheduled ? Promise.resolve([]) : deps.agents.scheduleFirings(me.tenantID, taf.id, HEALTH_FIRINGS).catch(() => undefined),
+    noFirings(taf) ? Promise.resolve([]) : deps.agents.scheduleFirings(me.tenantID, taf.id, HEALTH_FIRINGS).catch(() => undefined),
     deps.agents.pausedRuns(me.tenantID).then((runs) => notEndedHere(deps, me.tenantID, runs)).catch(() => undefined),
   ]);
   if (!fired || !coachOpen) return new Set();
@@ -7125,8 +7210,10 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
     throw new HTTPError(404, "that version isn't a dial change waiting to go live");
   }
   const setting = shown !== undefined ? taf.knobs![String(shown)] : live !== undefined ? taf.knobs?.[String(live)] : undefined;
-  // A live version whose dial was never written where it acts (applyKnob failed after the switch): written now.
-  if (live !== undefined && taf.knobs?.[String(live)] && taf.knobApplied !== live) {
+  // A live version whose dial was never written where it acts (applyKnob failed after the switch): written now. So is
+  // one with no timetable written before tafs cloud kept that (5 Dec), whose own schedule a Resume may have switched on.
+  const liveDial = live !== undefined ? taf.knobs?.[String(live)] : undefined;
+  if (live !== undefined && liveDial && (taf.knobApplied !== live || (taf.untimed !== true && untimedDial(liveDial)))) {
     await applyKnob(me, taf, live, deps).catch((err) => console.error(`dial of ${taf.id} v${live} not applied:`, errorKind(err)));
   }
   const today = runs.filter((r) => dayIn(r.created, zone) === dayIn(now.toISOString(), zone));
@@ -7138,6 +7225,7 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
     unscheduled: taf.unscheduled === true, schedule, doors: shownDoors, places: placesOf(taf), busy: schedule?.busy, followUps, tools, addDoor: manages,
     ...(taf.appEvents ? { appEvents: taf.appEvents } : {}), ...(unansweredEvents.length ? { unansweredEvents } : {}),
     ...(taf.check ? { check: taf.check } : {}), ...(setting ? { setting } : {}), ...(live !== undefined ? { version: live } : {}), ...(shown !== undefined ? { shown } : {}),
+    ...(live !== undefined && taf.knobs?.[String(live)] ? { live: taf.knobs[String(live)] } : {}),
     ...(pending !== undefined ? { draft: { version: pending, setting: taf.knobs![String(pending)]! } } : {}),
     today: { done: counts.done, working: counts.working, retrying: counts.retrying, needs_you: counts.needs_you },
     zone, now, lang: langOf(event),
@@ -7404,20 +7492,30 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
  * so writing its dial again (applyKnob) leaves it paused, and asking again finishes the job. One that
  * couldn't be switched, or follow-ups that couldn't be listed, answer 502 saying so: a wake may still run.
  */
-async function pauseAll(tenant: string, taf: Taf, on: boolean, deps: Deps): Promise<Schedule> {
-  for (let attempt = 0; attempt < 2; attempt++) {
+async function pauseAll(tenant: string, taf: Taf, on: boolean, deps: Deps): Promise<Schedule | undefined> {
+  let kept = false;
+  for (let attempt = 0; attempt < 2 && !kept; attempt++) {
     const cur = await deps.tafs.get(tenant, taf.id);
-    if (!cur) break;
+    if (!cur) { kept = true; break; }
     const next: Taf = { ...cur };
     if (on) delete next.paused; else next.paused = true;
-    if (await deps.tafs.putIf(tenant, next, cur)) break;
+    kept = await deps.tafs.putIf(tenant, next, cur);
   }
+  // The record is what stops an app's event (doors/inbound.ts): a pause not kept is said, never answered as done.
+  if (!kept) throw new HTTPError(503, `${taf.name} couldn't be ${on ? "resumed" : "paused"} just now; try again`);
   return switchSchedules(tenant, taf, on, deps);
 }
 
 /** Switches every schedule that starts the taf: its own, its other timetables and its follow-ups still to come. */
-async function switchSchedules(tenant: string, taf: Taf, on: boolean, deps: Deps): Promise<Schedule> {
-  const s = await agentsCall(() => deps.agents.switchSchedule(tenant, taf.id, on));
+async function switchSchedules(tenant: string, taf: Taf, on: boolean, deps: Deps): Promise<Schedule | undefined> {
+  // A dial with no timetable, or a taf that works from its chat, has none to switch on: its own schedule is switched
+  // off either way, so a resume never brings back a timetable the dial dropped (5 Dec: an app-event taf woke on its
+  // first version's time after Resume). Without one at all, there's nothing to switch.
+  const timed = taf.untimed !== true && taf.unscheduled !== true;
+  const s = timed
+    ? await agentsCall(() => deps.agents.switchSchedule(tenant, taf.id, on))
+    : await agentsCall(() => deps.agents.switchSchedule(tenant, taf.id, false)
+      .catch((err: unknown) => { if (err instanceof AgentsError && err.status === 404) return undefined; throw err; }));
   const now = (deps.now?.() ?? new Date()).getTime();
   let missed = 0;
   const followUps = await deps.agents.listSchedules(tenant, taf.id)
@@ -7430,6 +7528,11 @@ async function switchSchedules(tenant: string, taf: Taf, on: boolean, deps: Deps
   }
   if (missed) throw new HTTPError(502, `${taf.name}'s own schedule is ${on ? "on" : "paused"}, but not everything that starts it could be ${on ? "resumed" : "paused"}${on ? "" : ", so it may still wake"}; try again`);
   return s;
+}
+
+/** A dial none of whose triggers is a timetable: it wakes on an app's event or a door only. */
+function untimedDial(k: KnobSetting): boolean {
+  try { return plannedOf(k.wakes, k.busy).length === 0; } catch { return false; }
 }
 
 /**
@@ -7474,6 +7577,7 @@ async function applyKnob(me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Pro
     const vendor = k.results.filter((p): p is VendorPlace => typeof p !== "string");
     const next: Taf = { ...cur, results: k.results.filter((p): p is ResultPlace => typeof p === "string"), scheduleIds: ids.slice(1), knobApplied: n,
       ...(k.check ? { check: k.check } : {}) };
+    if (ids.length === 0) next.untimed = true; else delete next.untimed;
     if (vendor.length) next.actionResults = vendor; else delete next.actionResults;
     // An app event planque already subscribed keeps its subscription when the dial is written again.
     const events = k.wakes.filter((t) => t.kind === "app_event")
@@ -7501,8 +7605,23 @@ async function tellCoachLive(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf
     whose = `, which you didn't make${note ? ` (its note: ${JSON.stringify(note)})` : ""}`;
   }
   const who = by === "coach" ? "You installed" : "The owner installed";
-  const line = `[taf ${taf.name} version ${n} live] ${who} version ${n}${whose}; it runs now.${by === "coach" ? " The owner was told, with a Go back for 24 hours." : ""}${does ? ` It does: ${JSON.stringify(does)}` : ""}`;
+  const waits = await afterInstall(me.tenantID, taf, n, deps);
+  const waiting = waits.show ? ` ${waits.next}: ${JSON.stringify(waits.show)}.` : "";
+  const line = `[taf ${taf.name} version ${n} live] ${who} version ${n}${whose}; it runs now.${by === "coach" ? " The owner was told, with a Go back for 24 hours." : ""}${does ? ` It does: ${JSON.stringify(does)}` : ""}${waiting}`;
   await deps.coach.append(coachKeys.notes(me.tenantID, me.subject), { at: at.toISOString(), text: line, taf: taf.name, taf_id: taf.id, said: `Version ${n} is live.` },
+    new Date(at.getTime() + TASK_KEPT_MS)).catch((err) => console.error(`coach line, ${taf.id} v${n}:`, errorKind(err)));
+}
+
+/**
+ * The owner approved the last app event the live version waited on (POST …/knob/subscriptions): Coach's line that the
+ * taf now wakes on each of them, the fact behind its "live and listening". Coach's to say, in the owner's language: the
+ * app shows no words of its own for it.
+ */
+async function tellCoachListening(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf: Taf, n: number, deps: Deps): Promise<void> {
+  if (!deps.coach) return;
+  const at = deps.now?.() ?? new Date();
+  const line = `[taf ${taf.name} version ${n} listening] The owner approved every app event version ${n} wakes on; it wakes on them now.`;
+  await deps.coach.append(coachKeys.notes(me.tenantID, me.subject), { at: at.toISOString(), text: line, taf: taf.name, taf_id: taf.id },
     new Date(at.getTime() + TASK_KEPT_MS)).catch((err) => console.error(`coach line, ${taf.id} v${n}:`, errorKind(err)));
 }
 
@@ -9961,7 +10080,8 @@ async function view(taf: Taf, me: KIFFIdentity, deps: Deps, schedule?: Schedule,
      * name only: for those who manage the account's Cards, as its Cards are; left out for anyone else, and when it has none.
      */
     ...(taf.tools?.length && me.capabilities.includes("cards.manage") ? { tools: [...taf.tools] } : {}),
-    status: s && !s.enabled && !taf.unscheduled ? "paused" : "active",
+    // A taf with no timetable keeps its own schedule off: only its owner's pause makes it paused.
+    status: (taf.untimed || taf.unscheduled ? taf.paused === true : !!s && !s.enabled) ? "paused" : "active",
     /** Paused for consent to AI use with no person in the moment (consent.ts): why, and the words. Only said when so. */
     ...(await consentPausedView(taf, me, deps, lang)),
     /** It works from its chat: no schedule runs it (kiff/tafs#138). Only said when so. */
@@ -12215,13 +12335,13 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     const on = args.action === "resume";
     if (!on && args.action !== "pause") throw new ToolRefusal("action is pause or resume");
     if (may && !may.oversee && !may.manage) throw new ToolRefusal(`pausing ${taf.name} is for the people who oversee or manage it`);
-    if (taf.unscheduled) throw new ToolRefusal(`${taf.name} works from its chat: it has no schedule to ${on ? "resume" : "pause"}`);
-    let s: Schedule;
+    if (taf.unscheduled && !taf.appEvents?.length) throw new ToolRefusal(`${taf.name} works from its chat: it has no schedule to ${on ? "resume" : "pause"}`);
+    let s: Schedule | undefined;
     try { s = await pauseAll(call.tenant, taf, on, deps); } catch (err) {
       if (err instanceof HTTPError) throw new ToolRefusal(err.message);
       throw err;
     }
-    return { taf: taf.name, schedule: on ? "on" : "paused", ...(s.next ? { next: iso(s.next) } : {}) };
+    return { taf: taf.name, schedule: on ? "on" : "paused", ...(s?.next ? { next: iso(s.next) } : {}) };
   }
   if (name === "taf_results") {
     if (may && !may.manage) throw new ToolRefusal(`where ${taf.name}'s results go is for the people who manage it`);
@@ -12232,7 +12352,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       try {
         const made = await dialVersion({ results: all }, { tenantID: call.tenant, subject: call.person?.subject ?? call.coach, apiKey: false, agentID: "", capabilities: [] }, taf, deps);
         return { taf: taf.name, taf_id: taf.id, version: made.version, words: made.words,
-          next: `show {type: "knob", version: ${made.version}, taf_id: "${taf.id}"}, then version_install ${made.version}: the owner confirms it in tafs` };
+          next: `show {type: "knob", version: ${made.version}, taf_id: "${taf.id}"}, then version_install ${made.version}: the owner confirms it in tafs, and its answer names any card still to show` };
       } catch (err) {
         if (err instanceof HTTPError) throw new ToolRefusal(err.message);
         throw err;
@@ -12274,7 +12394,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       // What its check reads, as the version stored it: what Coach tells the owner about the check, never what it meant to set.
       const stored = (await deps.tafs.get(call.tenant, taf.id))?.knobs?.[String(made.version)]?.check;
       return { taf: taf.name, taf_id: taf.id, version: made.version, words: made.words, check_reads: stored?.tool ?? null,
-        next: `show {type: "knob", version: ${made.version}, taf_id: "${taf.id}"}, then version_install ${made.version}: the owner confirms it in tafs` };
+        next: `show {type: "knob", version: ${made.version}, taf_id: "${taf.id}"}, then version_install ${made.version}: the owner confirms it in tafs, and its answer names any card still to show` };
     } catch (err) {
       if (err instanceof HTTPError) throw new ToolRefusal(err.message);
       throw err;
@@ -12297,16 +12417,34 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
   if (name === "version_install") {
     // The owner approved it in tafs: the app began the switch and confirmed the
     // Card first, with their own session. This only says where it stands.
-    if (version.live) return { taf: taf.name, version: n, installed: true };
+    if (version.live) return { taf: taf.name, version: n, installed: true, ...(await afterInstall(call.tenant, taf, n, deps)) };
     if (state.switching?.n === n) {
       return { taf: taf.name, version: n, installed: false, waiting_for: state.switching.draft ? "the owner to confirm its Card in tafs" : "its runs to stop" };
     }
     // Install line B: Coach installs it itself only when every condition holds, each read fresh here.
     const waits = lineBOn() ? await installUnattended(call, taf, n, version, state, deps) : undefined;
-    if (waits?.installed) return waits.installed;
+    if (waits?.installed) return { ...waits.installed, ...(await afterInstall(call.tenant, taf, n, deps)) };
     return { taf: taf.name, version: n, installed: false, ...(waits ? { waits_for_owner: waits.why } : {}), say: `Open ${taf.name} in tafs to finish installing version ${n}.` };
   }
   throw new ToolRefusal(`there is no tool ${name}`);
+}
+
+/**
+ * What a live version still waits on its owner for (knob.ts waitsOnOwner), read from the taf's record now: each app
+ * event planque hasn't subscribed, as the `app_event` card Coach shows next. The owner's Approve on it is planque's
+ * subscription, then tafs cloud's record of it (POST …/knob/subscriptions). Until none waits, the taf is live but
+ * doesn't wake on those events, so Coach doesn't say it listens.
+ */
+async function afterInstall(tenant: string, taf: Taf, n: number, deps: Deps):
+  Promise<{ waits_on_owner: WaitOnOwner[]; show?: Array<Record<string, unknown>>; next?: string }> {
+  const cur = (await deps.tafs.get(tenant, taf.id).catch(() => undefined)) ?? taf;
+  const waits = waitsOnOwner(cur.knobs?.[String(n)], cur.appEvents);
+  if (!waits.length) return { waits_on_owner: [] };
+  return {
+    waits_on_owner: waits,
+    show: waits.map((w) => ({ type: "app_event", taf_id: taf.id, version: n, trigger: w.trigger })),
+    next: `It doesn't wake on its app events until the owner approves each: show each of these cards, and say it's live and listening only once a [taf ${taf.name} version ${n} listening] line comes`,
+  };
 }
 
 /**
@@ -13021,11 +13159,20 @@ async function checkToolOf(health: Health | undefined, tenant: string, taf: Taf,
 }
 
 /**
+ * A taf with no schedule of its own to report on: one that works from its chat, or whose live dial has no timetable.
+ * The firings its own schedule kept from a version before (a check that failed under v1) are another dial's, never
+ * this one's health (5 Dec: an app-event taf led with its first version's failed check).
+ */
+function noFirings(taf: Taf): boolean {
+  return taf.unscheduled === true || taf.untimed === true;
+}
+
+/**
  * A taf's schedule's last firings, for its health: none for a taf with no schedule, and undefined when the
  * read fails or takes longer than HEALTH_READ_MS, so a slow kiff/agents never holds the list.
  */
 async function firingsFor(deps: Deps, tenant: string, taf: Taf): Promise<Fired[] | undefined> {
-  if (taf.unscheduled) return [];
+  if (noFirings(taf)) return [];
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<undefined>((resolve) => { timer = setTimeout(() => resolve(undefined), HEALTH_READ_MS); });
   try {
@@ -13142,7 +13289,7 @@ export async function sweepLate(deps: Deps): Promise<Array<{ tenant: string; taf
     for (const taf of tafs) {
       const [runs, fired] = await Promise.all([
         deps.agents.runs(tenant, taf.id, false, 20).catch(() => undefined),
-        taf.unscheduled ? Promise.resolve([] as Fired[]) : deps.agents.scheduleFirings(tenant, taf.id, HEALTH_FIRINGS).catch(() => [] as Fired[]),
+        noFirings(taf) ? Promise.resolve([] as Fired[]) : deps.agents.scheduleFirings(tenant, taf.id, HEALTH_FIRINGS).catch(() => [] as Fired[]),
       ]);
       if (!runs) continue;
       const waiting = oldestWaiting(runs, fired);

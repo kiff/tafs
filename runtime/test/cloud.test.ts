@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { generateKeyPairSync, sign } from "node:crypto";
 import { fcmMessage } from "../src/cloud/fcm.js";
 import { membersOf } from "../src/cloud/kiff.js";
 import { balanceView } from "../src/cloud/credits.js";
@@ -776,6 +777,28 @@ describe("tafs cloud", () => {
     expect(r.body).toMatchObject({ id, state: "working", from: "Run now" });
     expect(r.body.steps.map((s: { label: string }) => s.label)).toEqual(["Received", "Working on it"]);
     expect((await call(w, "GET", `/v1/tafs/${RAE}/requests/run_nope`, { token: "ana" })).status).toBe(404);
+  });
+
+  // A request's answer is for whoever the run answered: a person's chat run carries it to that person only.
+  it("carries a run's answer to the person whose chat asked, and an app event's to anyone who can see the taf", async () => {
+    const w = world();
+    for (const [input, at] of [["Bo's question", { requester: { kind: "member" as const, id: "u_bo" } }], ["Ana's question", { requester: { kind: "member" as const, id: "u_ana" } }],
+      ["Coach's task for Bo", { requester: { kind: "agent" as const, id: "u_bo" } }], ["an event", { source: "app_event", dedupKey: "evt_1" }]] as const) {
+      await w.agents.api.startRun("t_acme", RAE, input, at);
+    }
+    const id = (f: (r: Run) => boolean) => w.agents.runs.find(f)!.id;
+    const bo = id((r) => r.requester?.kind === "member" && r.requester.id === "u_bo"), ana = id((r) => r.requester?.id === "u_ana");
+    const task = id((r) => r.requester?.kind === "agent"), ev = id((r) => r.source === "app_event");
+    for (const r of w.agents.runs) Object.assign(r, { status: "COMPLETED", output: `Answer to ${r.id === bo ? "Bo's question" : r.id === ana ? "Ana's question" : r.id === task ? "Coach's task for Bo" : "an event"}` });
+    const read = async (id: string, token: string) => (await call(w, "GET", `/v1/tafs/${RAE}/requests/${id}`, { token })).body;
+    // A manager opens another member's chat run, or Coach's task for them: its steps, never what it answered them.
+    expect(await read(bo!, "ana")).toMatchObject({ id: bo, state: "done" });
+    expect((await read(bo!, "ana")).answer).toBeUndefined();
+    expect((await read(task!, "ana")).answer).toBeUndefined();
+    // The member's own read, even with read alone, has it.
+    expect((await read(ana!, "viewer")).answer).toBe("Answer to Ana's question");
+    // An app event's run answered no one's chat: anyone who can see the taf reads it.
+    expect((await read(ev!, "viewer")).answer).toBe("Answer to an event");
   });
 
   it("shows the firings a taf's schedule skipped lately, in words, and none it ran", async () => {
@@ -5243,6 +5266,87 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     w.tafs.putIf = async () => false;
     expect((await call(w, "POST", `/v1/tafs/${RAE}/knob/subscriptions`, { token: "ana", body: { trigger: "trg_event_1", subscription: "sub_2", version: n } })).status).toBe(503);
     w.tafs.putIf = putIf;
+  });
+
+  it("the knob says what the live version waits on its owner for, and Coach hears when nothing waits any more", async () => {
+    const w = twoVersions();
+    w.agents.versions.set(`t_acme|${RAE}`, []);
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    const go = async (method: string, path: string, body?: unknown, query?: string) => {
+      const r = await handle({ rawPath: path, ...(query ? { rawQueryString: query } : {}), requestContext: { http: { method } }, headers: { Authorization: "Bearer ana" },
+        body: body === undefined ? undefined : JSON.stringify(body) }, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body || "{}") };
+    };
+    const lines = async () => ((await coach.get(`t_acme#coach-notes#u_ana`)) as Array<{ text: string; said?: string }> | undefined) ?? [];
+    const hub = { kind: "app_event", grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED", config: { pipeline: "1" }, name: "HubSpot · new deal" };
+    const mail = { kind: "app_event", grant: "grt_mail", event: "OUTLOOK_NEW_MESSAGE", config: {}, name: "Outlook · new email" };
+    const put = await go("PUT", `/v1/tafs/${RAE}/knob`, { wakes: [hub, mail], results: ["app"] });
+    const n = put.body.version as number;
+    // Made, not live: nothing waits on the owner yet but the install.
+    expect((await go("GET", `/v1/tafs/${RAE}/knob`)).body.waits_on_owner).toEqual([]);
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${n}/live`)).status).toBe(200);
+    const both = [{ kind: "app_event", trigger: "trg_event_1", grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED" },
+      { kind: "app_event", trigger: "trg_event_2", grant: "grt_mail", event: "OUTLOOK_NEW_MESSAGE" }];
+    expect((await go("GET", `/v1/tafs/${RAE}/knob`)).body.waits_on_owner).toEqual(both);
+    // Coach's live line names each card to show, and that it isn't listening yet.
+    const live = (await lines()).at(-1)!;
+    expect(live.text).toContain(`[taf Rae version ${n} live]`);
+    expect(live.text).toContain(JSON.stringify([{ type: "app_event", taf_id: RAE, version: n, trigger: "trg_event_1" }, { type: "app_event", taf_id: RAE, version: n, trigger: "trg_event_2" }]));
+    expect(live.said).toBe(`Version ${n} is live.`);
+    // A newer dial change shown with ?version= still says what the live version waits for.
+    const next = await go("PUT", `/v1/tafs/${RAE}/knob`, { wakes: [hub], results: ["app"] });
+    expect((await go("GET", `/v1/tafs/${RAE}/knob`, undefined, `version=${next.body.version}`)).body.waits_on_owner).toEqual(both);
+    // The first approval: one still waits, and Coach hears nothing yet.
+    const first = await go("POST", `/v1/tafs/${RAE}/knob/subscriptions`, { trigger: "trg_event_1", subscription: "sub_1", version: n });
+    expect(first.body.waits_on_owner).toEqual([both[1]]);
+    expect((await lines()).some((l) => l.text.startsWith(`[taf Rae version ${n} listening]`))).toBe(false);
+    // The last one: nothing waits, and Coach's line says it wakes on them now. The app shows no words of its own for it.
+    const last = await go("POST", `/v1/tafs/${RAE}/knob/subscriptions`, { trigger: "trg_event_2", subscription: "sub_2", version: n });
+    expect(last.body.waits_on_owner).toEqual([]);
+    const heard = (await lines()).at(-1)!;
+    expect(heard.text).toBe(`[taf Rae version ${n} listening] The owner approved every app event version ${n} wakes on; it wakes on them now.`);
+    expect(heard.said).toBeUndefined();
+  });
+
+  it("a taf whose dial wakes on an app event only reads active, and its Resume never switches its old timetable on", async () => {
+    const w = twoVersions();
+    w.agents.versions.set(`t_acme|${RAE}`, []);
+    const ev = { kind: "app_event", grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED", name: "HubSpot · new deal" };
+    const n = (await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [ev], results: ["app"] } })).body.version as number;
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).status).toBe(200);
+    expect(w.tafs.held.get(`t_acme#${RAE}`)!.untimed).toBe(true);
+    const switched = () => w.agents.calls.filter((c: string) => c.startsWith(`switchSchedule ${RAE} `));
+    // Its own schedule is off, since nothing on its dial is a timetable: that's no pause.
+    expect(switched().at(-1)).toBe(`switchSchedule ${RAE} off`);
+    // The first version's failed check, kept on that schedule, is another dial's: its work never leads with it.
+    w.agents.firings.set(`t_acme|${RAE}`, [{ due: "2026-10-16T11:00:00.000Z", at: "2026-10-16T11:00:00.000Z", outcome: "failed_check" }]);
+    const work = await call(w, "GET", `/v1/tafs/${RAE}/work`, { token: "ana" });
+    expect(work.status).toBe(200);
+    expect(work.body.skipped).toEqual([]);
+    expect(JSON.stringify(work.body)).not.toContain("check");
+    expect((await call(w, "GET", "/v1/tafs", { token: "ana" })).body.tafs.find((t: { id: string }) => t.id === RAE)).toMatchObject({ status: "active", next_run: null });
+    // Resume leaves the timetable the dial dropped off.
+    const resumed = await call(w, "POST", `/v1/tafs/${RAE}/resume`, { token: "ana" });
+    expect(resumed.body.taf).toMatchObject({ status: "active", next_run: null });
+    expect(switched().filter((c: string) => c.endsWith(" on"))).toEqual([]);
+    // Only its owner's pause makes it paused, and a resume ends that.
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/pause`, { token: "ana" })).body.taf).toMatchObject({ status: "paused" });
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/resume`, { token: "ana" })).body.taf).toMatchObject({ status: "active" });
+    expect(switched().filter((c: string) => c.endsWith(" on"))).toEqual([]);
+    // One written before tafs cloud kept that it has no timetable, its own schedule switched on by a Resume then:
+    // reading its dial writes it again, so its own schedule is off.
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, untimed: undefined });
+    w.agents.schedules.set(`t_acme|${RAE}`, { ...w.agents.schedules.get(`t_acme|${RAE}`)!, enabled: true });
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana" })).status).toBe(200);
+    expect(switched().at(-1)).toBe(`switchSchedule ${RAE} off`);
+    expect(w.tafs.held.get(`t_acme#${RAE}`)!.untimed).toBe(true);
+    expect(w.agents.schedules.get(`t_acme|${RAE}`)!.enabled).toBe(false);
+    // A dial with a timetable again turns its own schedule on, and the taf is timed again.
+    const m = (await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "daily", at: "08:00" }], results: ["app"] } })).body.version as number;
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${m}/live`, { token: "ana" })).status).toBe(200);
+    expect(w.tafs.held.get(`t_acme#${RAE}`)!.untimed).toBeUndefined();
+    expect((await call(w, "GET", "/v1/tafs", { token: "ana" })).body.tafs.find((t: { id: string }) => t.id === RAE)).toMatchObject({ status: "active" });
   });
 
   it("a dial change is the next version, and only going live writes its triggers and places", async () => {
@@ -10427,5 +10531,191 @@ describe("Your turn in the hosted browser", () => {
     const failed = await home(withHands(w, [], 500));
     expect(failed.your_turns).toBeUndefined();
     expect(failed.tafs).toBeDefined();
+  });
+});
+
+// An account deleted from KIFF's dashboard: KIFF's server halts it at once, resumes it on a restore inside the
+// window, and erases it once the window has ended, each step with its own permit and KIFF's state read back.
+describe("an account deleted from KIFF's dashboard", () => {
+  const SELF = "https://tafs.test";
+  const ISSUER = "https://kiff.test";
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const permit = (w: World, step: string, tenant = "t_acme", o: { aud?: string; typ?: string; life?: number; claimStep?: string } = {}) => {
+    const enc = (v: unknown) => Buffer.from(JSON.stringify(v)).toString("base64url");
+    const iat = Math.floor(w.now.getTime() / 1000);
+    const h = enc({ alg: "Ed25519", typ: o.typ ?? "kiff-deletion-step+jwt", kid: "k1" });
+    const c = enc({ iss: ISSUER, aud: o.aud ?? `${SELF}/v1/kiff-deletion`, iat, exp: iat + (o.life ?? 60), jti: `jti_${step}`, tenant, step: o.claimStep ?? step });
+    return `${h}.${c}.${sign(null, Buffer.from(`${h}.${c}`), privateKey).toString("base64url")}`;
+  };
+  type State = { state: string; deleted_via?: string; window_ends?: string } | "down";
+  const step = async (w: World, name: string, states: State | State[], o: { token?: string; tenant?: string } = {}) => {
+    const queue = Array.isArray(states) ? [...states] : [states];
+    const reads: string[] = [];
+    const inner = depsOf(w).fetch!;
+    const deps: Deps = { ...depsOf(w), publicURL: SELF, kiffBase: ISSUER,
+      permitKeys: async (kid) => { if (kid !== "k1") throw new Error("unknown key"); return publicKey; },
+      deletionHalts: {
+        get: async (t) => w.halts.get(t), put: async (x) => { if (!w.halts.has(x.tenant)) w.halts.set(x.tenant, x); }, remove: async (t) => { w.halts.delete(t); },
+      },
+      fetch: (async (url: string, init?: RequestInit) => {
+        const u = new URL(String(url));
+        if (u.pathname.startsWith("/v1/deletion-steps/")) {
+          reads.push(`${decodeURIComponent(u.pathname.split("/").pop()!)} ${new Headers(init?.headers).get("authorization") === `Bearer ${o.token ?? permit(w, name)}` ? "with the permit" : "without"}`);
+          const state = queue.length > 1 ? queue.shift()! : queue[0]!;
+          return state === "down" ? new Response("{}", { status: 502 }) : new Response(JSON.stringify(state), { status: 200 });
+        }
+        return inner(url as never, init);
+      }) as typeof fetch };
+    const r = await handle({ rawPath: `/v1/kiff-deletion/${name}`, requestContext: { http: { method: "POST" } },
+      headers: { Authorization: `Bearer ${o.token ?? permit(w, name)}` }, body: JSON.stringify({ tenant: o.tenant ?? "t_acme" }) }, deps);
+    return { status: r.statusCode, body: JSON.parse(r.body), reads };
+  };
+  const PENDING = { state: "deleted_pending", deleted_via: "dashboard", window_ends: "2026-11-28T10:00:00Z" };
+  const ERASING = { state: "erasing", deleted_via: "dashboard", window_ends: "2026-10-29T09:00:00Z" };
+  const worldWithHalts = () => Object.assign(world(), { halts: new Map<string, { tenant: string; at: string; was_halted: boolean }>() });
+  type World = ReturnType<typeof worldWithHalts>;
+  let log: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => { log = vi.spyOn(console, "log").mockImplementation(() => undefined); });
+  afterEach(() => { log.mockRestore(); });
+
+  it("stops at once and erases nothing; a restore brings it back whole", async () => {
+    const w = worldWithHalts();
+    const h = await step(w, "halt", PENDING);
+    expect(h.status).toBe(200);
+    // Read before the halt, and once after, in case a restore landed in between.
+    expect(h.reads).toEqual(["t_acme with the permit", "t_acme with the permit"]);
+    expect(w.agents.calls).toEqual(["halt all"]);
+    expect((await w.agents.api.halted("t_acme")).halted).toBe(true);
+    expect(w.erased).toEqual([]);
+    expect(w.tafs.held.has(`t_acme#${RAE}`)).toBe(true);
+    // Asked again (KIFF's retry): still halted, and the owner's state before it is still what's kept.
+    expect((await step(w, "halt", PENDING)).status).toBe(200);
+    expect(w.halts.get("t_acme")).toMatchObject({ was_halted: false });
+    // Day 29: restored in KIFF, then resumed here. Every taf and schedule is there, and the account runs.
+    const r = await step(w, "resume", { state: "active" });
+    expect(r.body).toEqual({ step: "resume", done: true, still_halted: false });
+    expect((await w.agents.api.halted("t_acme")).halted).toBe(false);
+    expect(w.tafs.held.has(`t_acme#${RAE}`)).toBe(true);
+    expect(await w.agents.api.getSchedule("t_acme", RAE)).toBeTruthy();
+    expect(w.erased).toEqual([]);
+    expect(w.halts.has("t_acme")).toBe(false);
+    // Deleted again after the restore: the owner's state is read afresh, and a restore lifts the new halt too.
+    expect((await step(w, "halt", PENDING)).status).toBe(200);
+    expect(w.halts.get("t_acme")).toMatchObject({ was_halted: false });
+    expect((await step(w, "resume", { state: "active" })).body).toMatchObject({ still_halted: false });
+    expect((await w.agents.api.halted("t_acme")).halted).toBe(false);
+    expect(log.mock.calls.map((c) => String(c[0])).filter((l) => l.includes("kiff_deletion"))).toEqual([
+      JSON.stringify({ event: "kiff_deletion", step: "halt", tenant: "t_acme", signed: "jti_halt" }),
+      JSON.stringify({ event: "kiff_deletion", step: "halt", tenant: "t_acme", signed: "jti_halt" }),
+      JSON.stringify({ event: "kiff_deletion", step: "resume", tenant: "t_acme", signed: "jti_resume" }),
+      JSON.stringify({ event: "kiff_deletion", step: "halt", tenant: "t_acme", signed: "jti_halt" }),
+      JSON.stringify({ event: "kiff_deletion", step: "resume", tenant: "t_acme", signed: "jti_resume" }),
+    ]);
+  });
+
+  it("undoes its halt when KIFF restored the account while it was halting", async () => {
+    const w = worldWithHalts();
+    const r = await step(w, "halt", [PENDING, { state: "active" }]);
+    expect(r.reads).toEqual(["t_acme with the permit", "t_acme with the permit"]);
+    expect([r.status, r.body.code]).toEqual([409, "restored"]);
+    expect(w.agents.calls).toEqual(["halt all", "resume all"]);
+    expect((await w.agents.api.halted("t_acme")).halted).toBe(false);
+    expect(w.halts.has("t_acme")).toBe(false);
+    // An owner's own halt from before stays through it.
+    const v = worldWithHalts();
+    await v.agents.api.halt("t_acme");
+    expect((await step(v, "halt", [PENDING, { state: "active" }])).status).toBe(409);
+    expect((await v.agents.api.halted("t_acme")).halted).toBe(true);
+  });
+
+  it("leaves the owner's own halt in place on a restore", async () => {
+    const w = worldWithHalts();
+    await w.agents.api.halt("t_acme");
+    expect((await step(w, "halt", PENDING)).status).toBe(200);
+    const r = await step(w, "resume", { state: "active" });
+    expect(r.body).toEqual({ step: "resume", done: true, still_halted: true });
+    expect(w.agents.calls).not.toContain("resume all");
+    expect((await w.agents.api.halted("t_acme")).halted).toBe(true);
+  });
+
+  it("erases once the window has ended, and finishes from part-way when asked again", async () => {
+    const w = worldWithHalts();
+    await step(w, "halt", PENDING);
+    w.eraseFails = true;
+    const first = await step(w, "erase", ERASING);
+    expect(first.status).toBe(503);
+    expect(first.body).toMatchObject({ code: "erase_unfinished", failed: "tafs cloud" });
+    expect(w.halts.has("t_acme")).toBe(true);
+    const second = await step(w, "erase", ERASING);
+    expect(second.body).toEqual({ step: "erase", done: true });
+    expect(w.erased).toEqual(["t_acme"]);
+    expect(w.agents.calls).toContain("eraseTenant");
+    expect(w.tafs.held.has(`t_acme#${RAE}`)).toBe(false);
+    expect(w.tafs.held.has(`t_other#${MAX}`)).toBe(true);
+    expect(w.halts.has("t_acme")).toBe(false);
+    // Done, and asked again: the same answer, nothing more to erase.
+    expect((await step(w, "erase", ERASING)).body).toEqual({ step: "erase", done: true });
+  });
+
+  it("refuses a step signed for another step, account or server, of another type, or past its lifetime, and does nothing", async () => {
+    const w = worldWithHalts();
+    const refused = async (name: string, state: State, o: { token?: string; tenant?: string }) => {
+      const r = await step(w, name, state, o);
+      expect(r.status).toBe(401);
+      expect(r.reads).toEqual([]);
+    };
+    await refused("erase", ERASING, { token: permit(w, "halt") });
+    await refused("erase", ERASING, { token: permit(w, "erase", "t_acme", { claimStep: "halt" }) });
+    // A KIFF permit (another type), even for this server, is never a step.
+    await refused("halt", PENDING, { token: permit(w, "halt", "t_acme", { typ: "kiff-permit+jwt" }) });
+    await refused("halt", PENDING, { token: permit(w, "halt", "t_other") });
+    await refused("halt", PENDING, { token: permit(w, "halt", "t_acme", { aud: `${SELF}/v1/mcp` }) });
+    await refused("halt", PENDING, { token: permit(w, "halt", "t_acme", { life: 600 }) });
+    await refused("halt", PENDING, { token: "" });
+    expect(w.agents.calls).toEqual([]);
+    expect(w.erased).toEqual([]);
+  });
+
+  it("acts only when KIFF's state matches the step, and does nothing when it can't be read", async () => {
+    const w = worldWithHalts();
+    const no = async (name: string, state: State, status: number, code: string) => {
+      const r = await step(w, name, state);
+      expect([r.status, r.body.code]).toEqual([status, code]);
+    };
+    await no("erase", PENDING, 409, "state_mismatch");
+    await no("erase", { ...ERASING, window_ends: "2026-10-30T10:00:00Z" }, 409, "state_mismatch");
+    await no("halt", { state: "active" }, 409, "state_mismatch");
+    await no("resume", PENDING, 409, "state_mismatch");
+    // Deleted from the app: never this path's.
+    await no("halt", { ...PENDING, deleted_via: "app" }, 409, "state_mismatch");
+    await no("erase", { ...ERASING, deleted_via: "app" }, 409, "state_mismatch");
+    await no("halt", "down", 503, "state_unread");
+    await no("erase", "down", 503, "state_unread");
+    expect(w.agents.calls).toEqual([]);
+    expect(w.erased).toEqual([]);
+  });
+
+  it("leaves an account the app is deleting to the app's own path", async () => {
+    const w = worldWithHalts();
+    w.deletions.set("t_acme", { tenant: "t_acme", intent: "i", signature: "s", accepted: "2026-10-29T09:00:00Z", done: [] });
+    const r = await step(w, "erase", ERASING);
+    expect([r.status, r.body.code]).toEqual([409, "app_deletion"]);
+    expect(w.erased).toEqual([]);
+  });
+
+  it("does nothing without its own set address: the Host header the caller sends is never the audience", async () => {
+    const w = worldWithHalts();
+    const r = await handle({ rawPath: "/v1/kiff-deletion/halt", requestContext: { http: { method: "POST" } },
+      headers: { Authorization: `Bearer ${permit(w, "halt")}`, host: "tafs.test" }, body: JSON.stringify({ tenant: "t_acme" }) },
+      { ...depsOf(w), kiffBase: ISSUER, deletionHalts: { get: async () => undefined, put: async () => undefined, remove: async () => undefined } });
+    expect(r.statusCode).toBe(503);
+    expect(w.agents.calls).toEqual([]);
+  });
+
+  it("answers 404 to another step or method", async () => {
+    const w = worldWithHalts();
+    expect((await step(w, "drop", PENDING)).status).toBe(404);
+    const r = await handle({ rawPath: "/v1/kiff-deletion/halt", requestContext: { http: { method: "GET" } }, headers: {} }, depsOf(w));
+    expect(r.statusCode).toBe(404);
   });
 });

@@ -1005,8 +1005,30 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect((await w.tool("version_install", { taf: RAE, n: 2 })).json).toMatchObject({ installed: false, say: expect.stringContaining("Open Refunds in tafs") });
     w.agents.switching.set(`${T}|${RAE}`, { n: 2, draft: "drf_2", at: "2026-10-16T12:00:00Z" });
     expect((await w.tool("version_install", { taf: RAE, n: 2 })).json).toMatchObject({ installed: false, waiting_for: expect.stringContaining("confirm its Card") });
-    expect((await w.tool("version_install", { taf: RAE, n: 1 })).json).toMatchObject({ installed: true });
+    expect((await w.tool("version_install", { taf: RAE, n: 1 })).json).toMatchObject({ installed: true, waits_on_owner: [] });
     expect(w.agents.calls.some((c) => c.startsWith("beginSwitch") || c.startsWith("switchVersion"))).toBe(false);
+  });
+
+  it("version_install of a live version that wakes on app events names the card for each one the owner hasn't approved", async () => {
+    const w = world();
+    const hub = { kind: "app_event" as const, grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED", config: { pipeline: "1" }, name: "HubSpot · new deal" };
+    const mail = { kind: "app_event" as const, grant: "grt_mail", event: "OUTLOOK_NEW_MESSAGE", config: {}, name: "Outlook · new email" };
+    const taf = w.tafs.held.get(`${T}#${RAE}`)!;
+    w.tafs.held.set(`${T}#${RAE}`, { ...taf, knobs: { "1": { wakes: [hub, mail], busy: "skip", results: ["app"] } },
+      appEvents: [{ ...hub, subscription: "sub_1" }] });
+    const r = (await w.tool("version_install", { taf: RAE, n: 1 })).json;
+    // The second app event only: the first is subscribed. Its card names the stop as the dial numbers it.
+    expect(r).toMatchObject({ installed: true,
+      waits_on_owner: [{ kind: "app_event", trigger: "trg_event_2", grant: "grt_mail", event: "OUTLOOK_NEW_MESSAGE" }],
+      show: [{ type: "app_event", taf_id: RAE, version: 1, trigger: "trg_event_2" }] });
+    expect(r.next).toContain("say it's live and listening only once");
+    // A subscription for other filters isn't this stop's.
+    w.tafs.held.set(`${T}#${RAE}`, { ...w.tafs.held.get(`${T}#${RAE}`)!, appEvents: [{ ...hub, subscription: "sub_1" }, { ...mail, config: { folder: "x" }, subscription: "sub_2" }] });
+    expect((await w.tool("version_install", { taf: RAE, n: 1 })).json.show).toHaveLength(1);
+    w.tafs.held.set(`${T}#${RAE}`, { ...w.tafs.held.get(`${T}#${RAE}`)!, appEvents: [{ ...hub, subscription: "sub_1" }, { ...mail, subscription: "sub_2" }] });
+    const none = (await w.tool("version_install", { taf: RAE, n: 1 })).json;
+    expect(none).toMatchObject({ installed: true, waits_on_owner: [] });
+    expect(none.show).toBeUndefined();
   });
 
   it("a task's end reaches Coach's run at work, read back from kiff/agents; an unknown ref is dropped", async () => {
