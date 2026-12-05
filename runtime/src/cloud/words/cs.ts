@@ -890,7 +890,7 @@ export const cs: Words = {
   check_not_moved_retry: "Přesunout kontrolu",
   check_not_live: (n) => `Verze ${n} už není nainstalovaná, takže její kontrola nebyla přesunuta a nic se nezměnilo. Podívejte se znovu na verze.`,
   install_not_a_read: (n: number) => `Verze ${n} není nainstalována: její naplánovaná kontrola by něco změnila a kontrola smí jen číst. Požádej Coache, aby kontrolu změnil na takovou, která jen čte, a pak tu verzi nainstaluj.`,
-  coach_line_raw_result: "Dokončeno: odpověď uvidíte, když otevřete jeho běh.",
+  coach_line_answered: "Dokončeno: odpověď uvidíte, když otevřete jeho běh.",
   runs_more: "Zobrazit všechny běhy",
   runs_end: "V uchovaných bězích nic staršího není",
   tz_words: (zone: string) => `Časy v ${zone}`,
