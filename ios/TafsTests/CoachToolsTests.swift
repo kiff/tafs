@@ -39,13 +39,6 @@ final class CoachToolsTests: XCTestCase {
         XCTAssertNil(AppModel.heldCoachInstall(in: [partly], taf: "taf-aaaa", n: 2), "a partly read install stays")
     }
 
-    func testEveryInstallPathAnswersCoachsHeldInstallAndSignsOnlyWithAFaceIDGiven() throws {
-        let source = try String(contentsOfFile: #filePath.replacingOccurrences(of: "TafsTests/CoachToolsTests.swift", with: "Tafs/App/AppModel.swift"), encoding: .utf8)
-        XCTAssertTrue(source.contains("if let answering = approving ?? heldCoachInstall(of: tafID, n: version.n) {"),
-                      "useVersion answers Coach's held install wherever the install came from")
-        XCTAssertTrue(source.contains("confirmed: signedLive != nil || sw.draft != nil"),
-                      "signed without asking only when a Face ID was just given; after a plain tap the answer asks")
-    }
 
     func testAnotherAgentsVersionInstallIsAnOrdinaryHeldCall() throws {
         let args = #"{"taf":"taf-aaaa","n":2,"tafs_op":"op_1"}"#

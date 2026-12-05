@@ -296,6 +296,34 @@ final class ApprovalKeyTests: XCTestCase {
         XCTAssertTrue(model.sessionHasApprovalKey)
     }
 
+    /// Coach's held install of version `n` of `taf`, from Coach's own agent (`setup-acme`), as KIFF lists it.
+    private static func coachInstall(id: String, taf: String, n: Int) -> String {
+        #"{"id":"\#(id)","proposal_id":"p_\#(id)","subject":"setup-acme","action":"version_install","entity_id":"call_\#(id)","title":"Install a version","status":"held","breaches":[{"mandate_id":"coach-version-install","outcome":"limit_reached","quantity":"count","limit":0}],"arguments":{"taf":"\#(taf)","n":\#(n),"tafs_op":"op_\#(id)"},"details":["taf: \#(taf)","n: \#(n)"],"created_at":"2026-10-23T18:00:00Z","expires_at":"2099-10-23T18:10:00Z","accounting_version":1}"#
+    }
+
+    func testInstallingAVersionFromItsPageAnswersCoachsHeldInstallOfThatTafAndVersionOnly() async throws {
+        let signer = TwoKeySigner()
+        let held = #"{"exceptions":[\#(Self.coachInstall(id: "ce_9", taf: "depl_1", n: 1)),\#(Self.coachInstall(id: "ce_8", taf: "depl_9", n: 1))]}"#
+        let model = await signedIn(signer, held: held)
+        // Coach is started with its tools given, so a held version_install of its agent is its install.
+        StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":{"id":"taf-setup","name":"Setup","job":"setup","kiff_agent":"setup-acme","status":"active","next_run":null,"last_run":null},"tools":{"state":"given"}}"#)
+        await model.loadSetup()
+        await model.refresh()
+        XCTAssertEqual(model.held.compactMap(\.install), [VersionInstall(taf: "depl_1", n: 1), VersionInstall(taf: "depl_9", n: 1)])
+        let rae = try XCTUnwrap(model.tafs.first { $0.name == "Rae" }?.id)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/1/switch"] = (200, #"{"switching":{"n":1,"at":"2026-10-20T08:00:00Z"}}"#)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/1/live"] = (200, #"{"live":1}"#)
+        StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, #"{"versions":[{"n":1,"by":"setup","created":"2026-10-19T09:00:00Z","digest":"d1","live":true}]}"#)
+        StubProtocol.responses["POST /v1/me/card-exceptions/ce_9/approve-once"] = (200, #"{"id":"ce_9"}"#)
+        StubProtocol.responses["POST /v1/me/card-exceptions/ce_8/approve-once"] = (200, #"{"id":"ce_8"}"#)
+        // Installed from the taf's page, with no held call passed: Coach's held install of this version is answered too.
+        let v1 = TafsCloud.Version(n: 1, note: nil, by: "setup", created: Date(), live: false, draft: nil)
+        let done = await model.useVersion(v1, of: rae)
+        XCTAssertTrue(done, model.versionErrors[rae] ?? model.lastError ?? "")
+        XCTAssertEqual(sent("POST", "/v1/me/card-exceptions/ce_9/approve-once").count, 1, model.lastError ?? "")
+        XCTAssertTrue(sent("POST", "/v1/me/card-exceptions/ce_8/approve-once").isEmpty, "the same version on another taf isn't touched")
+    }
+
     func testApprovingIsSignedByTheApprovalKeyAndRefusingByTheCurrentKey() async throws {
         let signer = TwoKeySigner()
         let model = await signedIn(signer, held: Self.heldJSON)
