@@ -2,6 +2,7 @@ package bot.tafs.watchlink
 
 import java.util.Currency
 import java.util.Locale
+import java.util.regex.Pattern
 
 /**
  * Amounts out of words a watch keeps (docs/watch-wear.md, "What the watch keeps"): the one rule the phone's relay and the watch
@@ -154,8 +155,15 @@ object Amounts {
     """(?:\p{Sc}|(?<!\p{L})(?:${any(AS_WRITTEN)})(?!\p{L})|(?<!\p{L})(?i:${any(ANY_CASE_NAMES + WORDS_AFTER)})(?!\p{L})|(?:${any(JOINED_AFTER)}))"""
   }
 
+  /**
+   * A space as Android's regex (ICU) reads `\s`: tab, line feed, form feed, carriage return and Unicode's separators (Z: the plain,
+   * no-break and narrow spaces among them). Written out because the JVM's `\s` is ASCII without the `(?U)` flag, which Android's
+   * engine refuses, so the tests on the JVM and the phone and watch read a space the same way.
+   */
+  const val SPACE = """[\t\n\f\r\p{Z}]"""
+
   /** What may stand between a figure and its currency: any run of spaces, and the joiners scripts need. */
-  private const val GAP = """[\s\x{200C}\x{200D}]*"""
+  private const val GAP = """[\t\n\f\r\p{Z}\x{200C}\x{200D}]*"""
 
   /** A multiplier after its figure, alone or after spaces: "10k", "1.2 million". */
   private val MULTIPLIER: String = """(?:$GAP(?i:${any(MULTIPLIERS)})(?!\p{L}))?"""
@@ -180,12 +188,12 @@ object Amounts {
 
   /**
    * Each figure's shape, the currency before it then after it, in this order (as the iPhone's `WatchAmount.strip`): one pattern
-   * with both would take "1042 EUR" from "order 1042 EUR 150.00", leaving the amount and cutting the order's number. Unicode
-   * classes and case (`(?U)`), so a name's case and `\s` follow Unicode as on the iPhone.
+   * with both would take "1042 EUR" from "order 1042 EUR 150.00", leaving the amount and cutting the order's number. A name's
+   * case follows Unicode, as on the iPhone ([unicode]).
    */
   private val MONEY: List<Regex> by lazy {
     FIGURES.flatMap { figure ->
-      listOf(Regex("""(?U)$SIGN$BEFORE$GAP$figure$WHOLE$MULTIPLIER"""), Regex("""(?U)$figure$WHOLE$MULTIPLIER$GAP$AFTER"""))
+      listOf(unicode("""$SIGN$BEFORE$GAP$figure$WHOLE$MULTIPLIER"""), unicode("""$figure$WHOLE$MULTIPLIER$GAP$AFTER"""))
     }
   }
   private val FIGURES = listOf(LAKH_FIGURE, SPACED_FIGURE, PLAIN_FIGURE)
@@ -202,9 +210,9 @@ object Amounts {
     val two = short.filter { it.length == 2 }
     MONEY + FIGURES.flatMap { figure ->
       listOfNotNull(
-        one.takeIf { it.isNotEmpty() }?.let { Regex("""(?U)$SIGN(?<![\p{L}\p{Nd}])(?:${any(it)})$AMOUNT_LIKE$figure$WHOLE$MULTIPLIER""") },
-        two.takeIf { it.isNotEmpty() }?.let { Regex("""(?U)$SIGN(?<![\p{L}\p{Nd}])(?:${any(it)}) ?$figure$WHOLE$MULTIPLIER""") },
-        two.takeIf { it.isNotEmpty() }?.let { Regex("""(?U)$figure$WHOLE$MULTIPLIER ?(?:${any(it)})(?![\p{L}\p{Nd}])""") },
+        one.takeIf { it.isNotEmpty() }?.let { unicode("""$SIGN(?<![\p{L}\p{Nd}])(?:${any(it)})$AMOUNT_LIKE$figure$WHOLE$MULTIPLIER""") },
+        two.takeIf { it.isNotEmpty() }?.let { unicode("""$SIGN(?<![\p{L}\p{Nd}])(?:${any(it)}) ?$figure$WHOLE$MULTIPLIER""") },
+        two.takeIf { it.isNotEmpty() }?.let { unicode("""$figure$WHOLE$MULTIPLIER ?(?:${any(it)})(?![\p{L}\p{Nd}])""") },
       )
     }
   }
@@ -213,9 +221,15 @@ object Amounts {
   /** A figure that reads as an amount, not a label: two digits or more, or digits with a separator ("50", "1,200", "5.50"). */
   private const val AMOUNT_LIKE = """(?=\p{Nd}{2}|\p{Nd}+[.,'’ \x{00A0}\x{202F}٬٫]\p{Nd})"""
 
+  /**
+   * [pattern] with its case-blind parts (`(?i:…)`) blind to case in every script, not only ASCII: "ЕВРО" is "евро". Through the
+   * compile flag, which Android's engine takes (its case is already Unicode's), never the `(?U)` or `(?u)` written in a pattern,
+   * which it refuses: a pattern it can't compile stops the app where `Amounts` is first touched.
+   */
+  fun unicode(pattern: String): Regex = Pattern.compile(pattern, Pattern.UNICODE_CASE).toRegex()
   private val FORMAT = Regex("""[\p{Cf}&&[^\x{200C}\x{200D}]]""")
-  private val SPACES = Regex("""(?U)\s+""")
-  private val SPACE_BEFORE_MARK = Regex("""(?U)\s+([,.;:])""")
+  private val SPACES = Regex("""$SPACE+""")
+  private val SPACE_BEFORE_MARK = Regex("""$SPACE+([,.;:])""")
 }
 
 /**

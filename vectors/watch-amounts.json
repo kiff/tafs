@@ -904,6 +904,18 @@
     {
       "in": "الطلب ٤٥٠٢ متأخر",
       "out": "الطلب ٤٥٠٢ متأخر"
+    },
+    {
+      "in": "Paid\u00a0€\u00a050\u00a0today",
+      "out": "Paid today"
+    },
+    {
+      "in": "Refund 50\u202fEUR today",
+      "out": "Refund today"
+    },
+    {
+      "in": "Возврат 150 ЕВРО",
+      "out": "Возврат"
     }
   ],
   "has_amount": {
