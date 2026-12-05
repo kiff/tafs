@@ -348,6 +348,10 @@ things (`runtime/src/cloud/approval.ts`):
   if they asked for it hands-free, else "ask me each time"), with its reason in one clause,
   and no app gets a fixed default; the owner decides. Hands-free with no number said, Coach
   asks once for it, as its own question, and never picks one (`draft-the-card@70`). A managed app is never held for being new to tafs.
+  Coach never writes a grant's `opens` itself: KIFF fills what a write that can't be undone opens, from
+  its own classes, and the Card's lines name each one. Delete and money open only when the grant names
+  them, so Coach writes `opens` only for a tool the owner asked to run that deletes or moves money, as for
+  a browser's pay (`draft-the-card@71`).
   A draft that leaves one of the taf's tools on no Card is answered `failed: …` too, naming
   the tool, when no Card in force for the taf's agent covers it either (KIFF's
   `GET /v1/me/mandates`): KIFF refuses every call no Card covers (`no_mandate_issued`), reads

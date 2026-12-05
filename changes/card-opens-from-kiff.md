@@ -1,0 +1,1 @@
+- **Coach:** Coach no longer writes what a Card opens. KIFF fills it for a write that can't be undone, and the Card's lines name each one. Coach writes it only for a tool the owner asked to run that deletes or moves money, as for a browser's pay. See [docs/coach.md](../docs/coach.md).
