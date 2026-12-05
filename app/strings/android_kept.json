@@ -187,7 +187,7 @@
   "kiff/KiffClient.kt": {
     "a purchase has no browser line": "a programming error's message, never shown to a person",
     "no held calls list": "a read error's message for the device's log, never shown",
-    "held calls left out, unread: $unread": "the device's log, never shown"
+    "held calls left out, unread: ${held.unread}": "the device's log, never shown"
   },
   "model/CoachWords.kt": {
     "asked again": "tafs cloud's stored answer, a wire value it sends, compared and never shown",
