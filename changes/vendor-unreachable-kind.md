@@ -1,0 +1,1 @@
+- **An app that couldn't be reached reads as one to try later.** A connection call refused because the app couldn't be reached before anything was sent is told as one to try again later, by the connection's code.
