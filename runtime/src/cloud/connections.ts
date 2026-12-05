@@ -38,12 +38,11 @@ export interface AccountConnection {
    */
   driver?: "extension";
   /**
-   * As planque's grant view says them (kiff/planque#474): an app set up on the owner's pick, or a managed one no recorded
-   * run has proved. tafs cloud holds every change of either for the owner, so a new taf that reuses this connection asks
-   * no daily number for its writes (draft-the-card@55); only a `true` planque states is kept.
+   * As planque's grant view says it (kiff/planque#474): an app set up on the owner's pick. tafs cloud holds every change
+   * of it for the owner, so a new taf that reuses this connection asks no daily number for its writes (draft-the-card@55);
+   * only a `true` planque states is kept.
    */
   on_demand?: true;
-  unproved?: true;
 }
 
 /** At most this many sites are read from a browser connection: planque's own bound (maxSites). */
@@ -196,7 +195,6 @@ function parseConnections(list: unknown): AccountConnection[] {
       ...(c.kind === "browser" ? browserSites(c) : {}),
       ...(c.kind === "browser" && c.driver === "extension" ? { driver: "extension" as const } : {}),
       ...(c.on_demand === true ? { on_demand: true as const } : {}),
-      ...(c.unproved === true ? { unproved: true as const } : {}),
     });
   }
   return out;
@@ -260,7 +258,7 @@ export function connectionLines(conns: AccountConnection[], tafs: Map<string, st
     const mode = c.mode_words ? `; mode: ${c.mode_words}` : "";
     const status = c.status && c.status !== "connected" ? `; ${c.status}` : "";
     // Every write of such an app asks the owner: a new taf reusing it is drafted that way from its first question.
-    const held = (c.on_demand ? "; on_demand" : "") + (c.unproved ? "; unproved" : "");
+    const held = c.on_demand ? "; on_demand" : "";
     out.push(`- ${c.vendor}, for ${line(taf, 60)}: ${c.kind}${how}${way}${mode}${status}${held}`);
     if (out.length === MAX_CONNECTIONS) break;
   }
