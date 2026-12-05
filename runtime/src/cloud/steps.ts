@@ -483,9 +483,11 @@ const KIND_OF_CODE: ReadonlyMap<string, RefusalKind> = new Map([["no_access", "c
  * tools, before asking for an action): Coach's to correct, never the person's to read.
  */
 export function coachGuard(text: unknown, code?: unknown): boolean {
-  // planque's own code says it: the refusal is Coach's to correct. Its words are read only while a refusal carries no code.
+  // planque's own code says it when it's one of the codes below. A refusal with no code, or a code this file doesn't name
+  // (planque's other codes, such as an argument's), is read as before, so a new code never turns a hidden refusal red.
   const c = refusalCode(code);
-  if (c) return COACH_CODES.has(c);
+  if (c && COACH_CODES.has(c)) return true;
+  if (c && KIND_OF_CODE.has(c)) return false;
   const line = whyOf(text) ?? "";
   return /\b(read|check|list)\b[^.]*\b(catalog|tools?)\b[^.]*\bbefore\b/i.test(line) || /\bbefore (selecting|choosing|adding|asking for) (this|an|the) (action|tool)\b/i.test(line)
     // The request's own shape, as planque checks it ("fixed argument … must be a dotted path with a JSON value"): Coach wrote it.
@@ -539,10 +541,11 @@ export type RefusalKind = "cant" | "later" | "sign_in" | "other";
  * didn't answer or is down (`later`), the sign-in didn't finish (`sign_in`), or anything else (`other`, no reason line).
  */
 export function refusalKind(text: unknown, code?: unknown): RefusalKind {
-  // planque's own code says it; its words are read only while a refusal carries no code. planque's status isn't used:
+  // planque's own code says it when this file names it; else its words, as before. planque's status isn't used:
   // its 401 or 403 is about Coach's key, and a vendor's answer comes as its 502, so neither names the app's kind.
   const c = refusalCode(code);
-  if (c) return KIND_OF_CODE.get(c) ?? "other";
+  if (c && KIND_OF_CODE.has(c)) return KIND_OF_CODE.get(c)!;
+  if (c && COACH_CODES.has(c)) return "other";
   if (lacksAccess(text)) return "cant";
   const raw = typeof text === "string" ? text.split("\n").find((l) => l.trim()) ?? "" : "";
   if (/\b(?:5\d\d|timed? ?out|unavailable|try again later|rate.?limit|too many requests)\b/i.test(raw)) return "later";

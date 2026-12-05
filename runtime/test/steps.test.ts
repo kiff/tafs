@@ -382,8 +382,10 @@ describe("a refusal's kind from planque's own code, never its words", () => {
     expect(coachGuard("planque answered 409: これは保留中です", "grant_pending")).toBe(true);
     expect(coachGuard("planque answered 400: reworded entirely", "coach_request")).toBe(true);
     expect(coachGuard(guard, "no_access")).toBe(false);
-    // No code (planque before its codes): today's reading stays.
+    // No code, or a code this file doesn't name (planque's argument codes): today's reading stays.
     expect(coachGuard(guard)).toBe(true);
+    expect(coachGuard(guard, "argument_name")).toBe(true);
+    expect(coachGuard("planque answered 502: the vendor said no", "argument_name")).toBe(false);
   });
 
   it("never takes a vendor's body as planque's code: in its text, or in a code's wrong shape", () => {
@@ -397,7 +399,9 @@ describe("a refusal's kind from planque's own code, never its words", () => {
     expect(refusalKind("planque answered 502: 権限がありません", "no_access")).toBe("cant");
     expect(refusalKind("planque answered 502: 잠시 후 다시", "unavailable")).toBe("later");
     expect(refusalKind("planque answered 409: connexion expirée", "sign_in")).toBe("sign_in");
-    expect(refusalKind("planque answered 409: forbidden by scope", "grant_failed")).toBe("other");
+    expect(refusalKind("planque answered 409: これは保留中です", "grant_pending")).toBe("other");
+    // A code this file doesn't name, or none: the words, as before.
+    expect(refusalKind("planque answered 409: forbidden by scope", "grant_failed")).toBe("cant");
     expect(refusalKind("planque answered 502: missing scope")).toBe("cant");
   });
 });
