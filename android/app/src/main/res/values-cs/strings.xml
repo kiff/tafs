@@ -1883,6 +1883,13 @@
     <string name="needs_you_extra_room">Více prostoru</string>
     <string name="needs_you_extra_room_with">Více prostoru přes %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Dostávejte upozornění, když volání čeká na vaši odpověď, i když je tafs zavřený.</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="one">Zadržená volání, která tu nelze zobrazit: %1$s. Nic zadrženého neproběhne bez vašeho souhlasu.</item>
+        <item quantity="few">Zadržená volání, která tu nelze zobrazit: %1$s. Nic zadrženého neproběhne bez vašeho souhlasu.</item>
+        <item quantity="many">Zadržená volání, která tu nelze zobrazit: %1$s. Nic zadrženého neproběhne bez vašeho souhlasu.</item>
+        <item quantity="other">Zadržená volání, která tu nelze zobrazit: %1$s. Nic zadrženého neproběhne bez vašeho souhlasu.</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">Toto zadržené volání nelze přečíst, proto ho nelze schválit. Stále ho můžete odmítnout.</string>
     <string name="needs_you_install_from_card">Nainstalujte ho z jeho karty: verze se aktivuje a pak se to Coach dozví.</string>
     <string name="needs_you_ios_asks_next_confirming_sets">Pak se zeptá iOS a potom %1$s.</string>
     <plurals name="needs_you_knocks">

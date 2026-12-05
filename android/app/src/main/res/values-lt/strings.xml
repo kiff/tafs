@@ -1883,6 +1883,13 @@
     <string name="needs_you_extra_room">Papildomas rezervas</string>
     <string name="needs_you_extra_room_with">Papildomas rezervas: %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Gaukite pranešimą, kai užklausa laukia jūsų atsakymo, net kai tafs uždaryta.</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="one">Sulaikytos užklausos, kurių čia negalima parodyti: %1$s. Niekas sulaikyta nevykdoma be jūsų pritarimo.</item>
+        <item quantity="few">Sulaikytos užklausos, kurių čia negalima parodyti: %1$s. Niekas sulaikyta nevykdoma be jūsų pritarimo.</item>
+        <item quantity="many">Sulaikytos užklausos, kurių čia negalima parodyti: %1$s. Niekas sulaikyta nevykdoma be jūsų pritarimo.</item>
+        <item quantity="other">Sulaikytos užklausos, kurių čia negalima parodyti: %1$s. Niekas sulaikyta nevykdoma be jūsų pritarimo.</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">Šios sulaikytos užklausos neįmanoma perskaityti, todėl jos patvirtinti negalima. Vis tiek galite ją atmesti.</string>
     <string name="needs_you_install_from_card">Įdiekite ją iš jos kortelės: versija aktyvuojama, tada apie tai sužino Coach.</string>
     <string name="needs_you_ios_asks_next_confirming_sets">Toliau paklaus iOS, tada – %1$s.</string>
     <plurals name="needs_you_knocks">

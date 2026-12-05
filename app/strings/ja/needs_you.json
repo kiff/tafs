@@ -41,6 +41,10 @@
   "needs_you.extra_room": "枠を追加",
   "needs_you.extra_room_with": "{biometry}で枠を追加",
   "needs_you.get_alert_when_call_waits": "tafsを閉じていても、呼び出しが回答を待っているときに通知を受け取ります。",
+  "needs_you.held_unread": {
+    "other": "ここに表示できない保留中の呼び出し：{count}件。保留中のものは、あなたの承認なしには実行されません。"
+  },
+  "needs_you.held_unreadable": "この保留中の呼び出しは読み取れないため、承認できません。拒否はできます。",
   "needs_you.install_from_card": "カードからインストールしてください。バージョンが適用された後、Coachに伝わります。",
   "needs_you.ios_asks_next_confirming_sets": "次にiOSが確認し、その後{biometry}を求めます。",
   "needs_you.knocks": {

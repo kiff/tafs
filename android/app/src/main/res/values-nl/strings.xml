@@ -1761,6 +1761,11 @@
     <string name="needs_you_extra_room">Extra ruimte</string>
     <string name="needs_you_extra_room_with">Extra ruimte met %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Krijg een melding als een aanroep op je antwoord wacht, ook als tafs gesloten is.</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="one">Vastgehouden aanroepen die hier niet getoond kunnen worden: %1$s. Niets wat is vastgehouden gaat door zonder jouw goedkeuring.</item>
+        <item quantity="other">Vastgehouden aanroepen die hier niet getoond kunnen worden: %1$s. Niets wat is vastgehouden gaat door zonder jouw goedkeuring.</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">Deze vastgehouden aanroep is niet leesbaar, dus kan hij niet worden goedgekeurd. Weigeren kan nog altijd.</string>
     <string name="needs_you_install_from_card">Installeer het vanaf de kaart: de versie gaat live, daarna hoort Coach het.</string>
     <string name="needs_you_ios_asks_next_confirming_sets">iOS vraagt het hierna, dan %1$s.</string>
     <plurals name="needs_you_knocks">

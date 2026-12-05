@@ -1761,6 +1761,11 @@
     <string name="needs_you_extra_room">थप ठाउँ</string>
     <string name="needs_you_extra_room_with">%1$s ले थप ठाउँ</string>
     <string name="needs_you_get_alert_when_call_waits">कुनै कल तपाईंको जवाफको प्रतीक्षामा हुँदा tafs बन्द भए पनि सूचना पाउनुहोस्।</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="one">यहाँ देखाउन नसकिने रोकिएका कलहरू: %1$s। रोकिएको केही पनि तपाईंको स्वीकृतिबिना अघि बढ्दैन।</item>
+        <item quantity="other">यहाँ देखाउन नसकिने रोकिएका कलहरू: %1$s। रोकिएको केही पनि तपाईंको स्वीकृतिबिना अघि बढ्दैन।</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">यो रोकिएको कल पढ्न सकिँदैन, त्यसैले स्वीकृत गर्न सकिँदैन। तपाईं अझै यसलाई अस्वीकार गर्न सक्नुहुन्छ।</string>
     <string name="needs_you_install_from_card">यसको कार्डबाट स्थापना गर्नुहोस्: संस्करण सक्रिय हुन्छ, त्यसपछि Coach ले थाहा पाउँछ।</string>
     <string name="needs_you_ios_asks_next_confirming_sets">अब iOS ले सोध्छ, त्यसपछि %1$s।</string>
     <plurals name="needs_you_knocks">
