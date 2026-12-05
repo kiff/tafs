@@ -488,15 +488,17 @@ const COACH_CODES: ReadonlySet<string> = new Set([
   "amount_argument", "resource_argument", "lookup", "one_of",
   // The tools against the API's operations, or a reused server's list now.
   "no_operation", "not_a_read", "pin_unknown", "argument_unknown", "required_argument", "text_unclear", "not_listed",
-  // A tool planque never serves on that app: Coach leaves it out.
-  "tool_not_served",
 ]);
 
 /**
  * What the person is told for each of planque's codes that names a kind; any other code is "other". `no_key_scheme`: the
- * API takes no key planque sends (OAuth alone), so no key the owner gives would connect it.
+ * API takes no key planque sends (OAuth alone), so no key the owner gives would connect it. `tool_not_served`: a tool
+ * planque never serves there (a payment, a bill closed for good, a money tool without its reviewed row or K4), so the
+ * person hears that step won't happen through tafs, never a taf built quietly without it.
  */
-const KIND_OF_CODE: ReadonlyMap<string, RefusalKind> = new Map([["no_access", "cant"], ["unavailable", "later"], ["sign_in", "sign_in"], ["no_key_scheme", "cant"]]);
+const KIND_OF_CODE: ReadonlyMap<string, RefusalKind> = new Map([
+  ["no_access", "cant"], ["unavailable", "later"], ["sign_in", "sign_in"], ["no_key_scheme", "cant"], ["tool_not_served", "cant"],
+]);
 
 /**
  * Whether a connection server's refusal is a guard on the order of Coach's own steps (read the catalog, or the

@@ -396,7 +396,6 @@ describe("a refusal's kind from planque's own code, never its words", () => {
       ["argument_path", "planque answered 400: argument to needs a dotted path in the vendor's arguments"],
       ["setup_reads_alone", "planque answered 400: setup_reads go with the taf's tools: add these reads in the request that sets the taf's tools"],
       ["not_listed", "planque answered 400: mcp.example.com has no tool named send_mail now; it lists: send_message"],
-      ["tool_not_served", "planque answered 400: void_invoice is never served: it moves money or closes a bill for good"],
       ["waits_for_approval", "planque answered 409: Pipedrive waits for the owner's approval: it isn't usable yet"],
     ] as const) {
       expect(coachGuard(text, code), code).toBe(true);
@@ -408,6 +407,12 @@ describe("a refusal's kind from planque's own code, never its words", () => {
     expect(coachGuard(why, "no_key_scheme")).toBe(false);
     expect(refusalKind(why, "no_key_scheme")).toBe("cant");
     expect(coachGuard(why.replace("oauth (oauth2, not read)", "key (header X-API-Key)"), "coach_request")).toBe(true);
+  });
+
+  it("tells the person a tool planque never serves there, so a payment or a closed bill isn't counted on", () => {
+    const why = "planque answered 400: void_invoice is never served: it moves money or closes a bill for good (voiding, deleting, finalizing, paying or writing off), so planque refuses it on this app; leave it out";
+    expect(coachGuard(why, "tool_not_served")).toBe(false);
+    expect(refusalKind(why, "tool_not_served")).toBe("cant");
   });
 
   it("never takes a vendor's body as planque's code: in its text, or in a code's wrong shape", () => {
