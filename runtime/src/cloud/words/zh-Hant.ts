@@ -890,7 +890,7 @@ export const zhHant: Words = {
   check_not_moved_retry: "移動檢查",
   check_not_live: (n) => `版本 ${n} 已不是安裝中的版本，所以沒有移動檢查，也沒有任何變更。請再查看一次版本。`,
   install_not_a_read: (n: number) => `版本 ${n} 尚未安裝：它的排程檢查會更改某些東西，而檢查只能讀取。請 Coach 把檢查改成只讀取的檢查，再安裝那個版本。`,
-  coach_line_raw_result: "已完成：開啟它的執行即可查看回覆。",
+  coach_line_answered: "已完成：開啟它的執行即可查看回覆。",
   runs_more: "顯示所有執行",
   runs_end: "保留的執行中沒有更早的了",
   tz_words: (zone: string) => `時間以 ${zone} 計`,

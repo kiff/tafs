@@ -890,7 +890,7 @@ export const et: Words = {
   check_not_moved_retry: "Liiguta kontroll",
   check_not_live: (n) => `Versioon ${n} ei ole enam paigaldatud, nii et selle kontrolli ei liigutatud ja midagi ei muutunud. Vaata versioone uuesti.`,
   install_not_a_read: (n: number) => `Versiooni ${n} pole installitud: selle ajastatud kontroll muudaks midagi ja kontroll tohib ainult lugeda. Palu Coachil kontroll muuta sellisele, mis ainult loeb, ja installi siis see versioon.`,
-  coach_line_raw_result: "See sai valmis: vastuse nägemiseks ava selle käivitus.",
+  coach_line_answered: "See sai valmis: vastuse nägemiseks ava selle käivitus.",
   runs_more: "Näita kõiki käivitusi",
   runs_end: "Säilitatud käivituste hulgas pole vanemaid",
   tz_words: (zone: string) => `Ajad ajavööndis ${zone}`,

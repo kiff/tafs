@@ -895,7 +895,7 @@ export const de: Words = {
   check_not_moved_retry: "Prüfung verschieben",
   check_not_live: (n) => `Version ${n} ist nicht mehr installiert, daher wurde ihre Prüfung nicht verschoben und nichts geändert. Sieh dir die Versionen erneut an.`,
   install_not_a_read: (n) => `Version ${n} ist nicht installiert: Ihre geplante Prüfung würde etwas ändern, und eine Prüfung darf nur lesen. Du kannst Coach bitten, die Prüfung auf eine zu ändern, die nur liest, und dann diese Version installieren.`,
-  coach_line_raw_result: "Fertig: Öffne seinen Lauf, um seine Antwort zu sehen.",
+  coach_line_answered: "Fertig: Öffne seinen Lauf, um seine Antwort zu sehen.",
   runs_more: "Alle Läufe zeigen",
   runs_end: "Nichts Älteres in den aufbewahrten Läufen",
   tz_words: (zone) => `Zeiten in ${zone}`,

@@ -894,7 +894,7 @@ export const ko: Words = {
   check_not_moved_retry: "확인 옮기기",
   check_not_live: (n) => `버전 ${n}은(는) 더 이상 설치된 버전이 아니어서 확인을 옮기지 않았고 아무것도 바뀌지 않았습니다. 버전을 다시 확인하세요.`,
   install_not_a_read: (n: number) => `버전 ${n}이(가) 설치되지 않았습니다: 예약 확인이 무언가를 바꾸게 되는데, 확인은 읽기만 할 수 있습니다. Coach에게 읽기만 하는 확인으로 바꾸도록 요청한 뒤 그 버전을 설치하세요.`,
-  coach_line_raw_result: "끝났습니다: 답을 보려면 실행을 여세요.",
+  coach_line_answered: "끝났습니다: 답을 보려면 실행을 여세요.",
   runs_more: "모든 실행 보기",
   runs_end: "보관된 실행 중 더 오래된 것이 없습니다",
   tz_words: (zone: string) => `시간대: ${zone}`,

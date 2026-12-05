@@ -895,7 +895,7 @@ export const nl: Words = {
   check_not_moved_retry: "Controle verplaatsen",
   check_not_live: (n) => `Versie ${n} is niet meer geïnstalleerd, dus de controle is niet verplaatst en er is niets veranderd. Bekijk de versies opnieuw.`,
   install_not_a_read: (n) => `Versie ${n} is niet geïnstalleerd: de geplande controle zou iets veranderen, en een controle mag alleen lezen. Je kunt Coach vragen de controle te veranderen in een die alleen leest, en dan die versie installeren.`,
-  coach_line_raw_result: "Klaar: open zijn run om het antwoord te zien.",
+  coach_line_answered: "Klaar: open zijn run om het antwoord te zien.",
   runs_more: "Alle runs tonen",
   runs_end: "Niets ouders in de bewaarde runs",
   tz_words: (zone) => `Tijden in ${zone}`,
