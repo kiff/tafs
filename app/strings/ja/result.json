@@ -1,0 +1,17 @@
+{
+  "result.in_chat_as_file": "tafのチャットにファイルとして入っています。",
+  "result.items": {
+    "other": "{count}件"
+  },
+  "result.kind.file": "ファイル",
+  "result.kind.list": "リスト",
+  "result.kind.summary": "要約",
+  "result.kind.table": "表",
+  "result.read_aloud": "読み上げる",
+  "result.reading": "読み込んでいます…",
+  "result.rows": {
+    "other": "{count}行"
+  },
+  "result.want_more": "続きを聞きますか？",
+  "result.want_to_hear": "聞きますか？"
+}

@@ -1,0 +1,17 @@
+{
+  "result.in_chat_as_file": "Ada di obrolan taf sebagai file.",
+  "result.items": {
+    "other": "{count} item"
+  },
+  "result.kind.file": "File",
+  "result.kind.list": "Daftar",
+  "result.kind.summary": "Ringkasan",
+  "result.kind.table": "Tabel",
+  "result.read_aloud": "Bacakan",
+  "result.reading": "Membaca…",
+  "result.rows": {
+    "other": "{count} baris"
+  },
+  "result.want_more": "Ingin mendengar lebih banyak?",
+  "result.want_to_hear": "Ingin mendengarnya?"
+}

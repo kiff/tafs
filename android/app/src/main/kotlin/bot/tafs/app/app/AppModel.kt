@@ -1752,6 +1752,13 @@ class AppModel(
       // first. An ended session then always reads as signed out, never as a list that wouldn't load.
       val read = supervisorScope {
         val home = async { cloud.home() }
+        // Needs you's count is tafs cloud's, so it shows as soon as Home answers, never held for KIFF's reads: a row set aside
+        // or answered went at once and the bell's count a couple of seconds later (5 Dec, on the OPPO). Nothing is worked out
+        // here; the rest of Home is shown with KIFF's lists below.
+        launch {
+          val read = runCatching { home.await() }.getOrNull() ?: return@launch
+          if (generation == accountGeneration) _state.update { it.copy(needsYou = read.needsYou) }
+        }
         val calls = async { kiff.heldCalls() }
         val activity = async { attempt { kiff.activity() } }
         val access = async { attempt { kiff.myAccess() } }

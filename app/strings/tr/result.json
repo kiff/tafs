@@ -1,0 +1,19 @@
+{
+  "result.in_chat_as_file": "Taf'ın sohbetinde dosya olarak duruyor.",
+  "result.items": {
+    "one": "{count} öğe",
+    "other": "{count} öğe"
+  },
+  "result.kind.file": "Dosya",
+  "result.kind.list": "Liste",
+  "result.kind.summary": "Özet",
+  "result.kind.table": "Tablo",
+  "result.read_aloud": "Sesli oku",
+  "result.reading": "Okunuyor…",
+  "result.rows": {
+    "one": "{count} satır",
+    "other": "{count} satır"
+  },
+  "result.want_more": "Devamını duymak ister misiniz?",
+  "result.want_to_hear": "Dinlemek ister misiniz?"
+}

@@ -150,6 +150,33 @@ class RulesNoticeTest {
     assertTrue("an older empty notice under a newer one with words", agreedNoticeShown(c, listOf(shown(bare, at = "02:40"), shown(notice, at = "03:22"), c)))
   }
 
+  /**
+   * Agree stands only when the notice draws a row for each of its rules, as tafs cloud checks at Agree (5 Dec: one lead-in row
+   * over two rules drew Agree, and tafs cloud refused it).
+   */
+  @Test fun agreeStandsOnlyWhenTheNoticeHasARowForEachOfItsRules() {
+    val c = shown(confirm, at = "03:25")
+    val two = """[{"tool":"browse_pay","over":"ask"},{"tool":"door_send","over":"ask"}]"""
+    fun with(text: String, rules: String?) = KiffClient.json.decodeFromString(SetupComponent.serializer(),
+      """{"type":"notice","id":"rules-1","text":${KiffClient.json.encodeToString(kotlinx.serialization.json.JsonPrimitive(text))}${rules?.let { ",\"rules\":$it" } ?: ""}}""")
+    assertFalse("one lead-in row over two rules", agreedNoticeShown(c, listOf(shown(with("Its rules are below.", two)), c)))
+    assertTrue("a row for each rule", agreedNoticeShown(c, listOf(shown(with("Buys: asks you each time\nSends mail: asks you each time", two)), c)))
+    assertFalse("blank rows don't count", agreedNoticeShown(c, listOf(shown(with("Buys: asks you each time\n  \n", two)), c)))
+    assertTrue("a line break with a carriage return still splits", agreedNoticeShown(c, listOf(shown(with("Buys: asks\r\nSends: asks", two)), c)))
+    assertFalse("no rules list at all", agreedNoticeShown(c, listOf(shown(with("Buys: asks you each time", null)), c)))
+    assertFalse("rules that aren't a list", agreedNoticeShown(c, listOf(shown(with("Buys: asks you each time", "{}")), c)))
+    assertTrue("no rules (a taf with no tools) and one row", agreedNoticeShown(c, listOf(shown(with("This taf has no tools.", "[]")), c)))
+  }
+
+  @Test fun underANoticeMissingARuleTheConfirmHoldsAgreeBackAndSaysSo() {
+    val short = notice.copy(rules = KiffClient.json.parseToJsonElement("""[{"tool":"a"},{"tool":"b"}]"""))
+    val thread = listOf(shown(short), shown(confirm, at = "03:25"))
+    compose.setContent { TafsTheme { CoachCard(thread[1], AppState(coachComponents = thread), actions) } }
+    assertEquals(0, compose.onAllNodesWithText("Agree").fetchSemanticsNodes().size)
+    compose.onNodeWithText(Words.Coach.rulesNotShown).assertIsDisplayed()
+    compose.onNodeWithText("Change something").assertIsDisplayed()
+  }
+
   /** An Agree is never offered unseen: a confirm that offers `agree` and names no notice isn't offered at all. */
   @Test fun aConfirmThatOffersAgreeButNamesNoNoticeOffersNothing() {
     val unnamed = shown(confirm.copy(agrees = null), at = "03:25")

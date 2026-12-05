@@ -2209,6 +2209,23 @@
     <string name="report_runs_not_loaded">Onuň işlemeleri ýüklenip bilinmedi. %1$s</string>
     <string name="report_thanks">Sag boluň. KIFF-den kimdir biri habaryňyzy okar.</string>
     <string name="report_what_wrong">Onda näme ýalňyş?</string>
+    <string name="result_in_chat_as_file">Ol taf-yň söhbetdeşliginde faýl görnüşinde dur.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s element</item>
+        <item quantity="other">%1$s element</item>
+    </plurals>
+    <string name="result_kind_file">Faýl</string>
+    <string name="result_kind_list">Sanaw</string>
+    <string name="result_kind_summary">Gysgaça mazmuny</string>
+    <string name="result_kind_table">Tablisa</string>
+    <string name="result_read_aloud">Sesli okaň</string>
+    <string name="result_reading">Okalýar…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s setir</item>
+        <item quantity="other">%1$s setir</item>
+    </plurals>
+    <string name="result_want_more">Has köp diňlemek isleýärsiňizmi?</string>
+    <string name="result_want_to_hear">Diňlemek isleýärsiňizmi?</string>
     <string name="sample_access_admin_lee">Lee-ni kodyň admini ediň</string>
     <string name="sample_access_admin_lee_why">Topar söhbetdeşliginde soraldy</string>
     <string name="sample_access_database_lee">Lee üçin önümçilik maglumat bazasyna elýeterlilik, 8 sagat</string>

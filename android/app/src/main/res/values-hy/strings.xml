@@ -2209,6 +2209,23 @@
     <string name="report_runs_not_loaded">Նրա գործարկումները չկարողացան բեռնվել։ %1$s</string>
     <string name="report_thanks">Շնորհակալություն։ KIFF-ում ինչ-որ մեկը կկարդա ձեր հաղորդումը։</string>
     <string name="report_what_wrong">Ի՞նչ սխալ կա դրանում։</string>
+    <string name="result_in_chat_as_file">Այն taf-ի զրույցում է՝ որպես ֆայլ։</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s տարր</item>
+        <item quantity="other">%1$s տարր</item>
+    </plurals>
+    <string name="result_kind_file">Ֆայլ</string>
+    <string name="result_kind_list">Ցանկ</string>
+    <string name="result_kind_summary">Ամփոփում</string>
+    <string name="result_kind_table">Աղյուսակ</string>
+    <string name="result_read_aloud">Կարդալ բարձրաձայն</string>
+    <string name="result_reading">Կարդացվում է…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s տող</item>
+        <item quantity="other">%1$s տող</item>
+    </plurals>
+    <string name="result_want_more">Ցանկանո՞ւմ եք ավելին լսել</string>
+    <string name="result_want_to_hear">Ցանկանո՞ւմ եք լսել</string>
     <string name="sample_access_admin_lee">Դարձրեք Lee-ին կոդի ադմինիստրատոր</string>
     <string name="sample_access_admin_lee_why">Խնդրվել է թիմի զրույցում</string>
     <string name="sample_access_database_lee">Արտադրական տվյալների բազայի հասանելիություն Lee-ի համար, 8 ժամ</string>

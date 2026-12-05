@@ -2209,6 +2209,23 @@
     <string name="report_runs_not_loaded">De runs konden niet worden geladen. %1$s</string>
     <string name="report_thanks">Bedankt. Iemand bij KIFF leest je melding.</string>
     <string name="report_what_wrong">Wat is er mis mee?</string>
+    <string name="result_in_chat_as_file">Het staat als bestand in de chat van het taf.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s item</item>
+        <item quantity="other">%1$s items</item>
+    </plurals>
+    <string name="result_kind_file">Bestand</string>
+    <string name="result_kind_list">Lijst</string>
+    <string name="result_kind_summary">Samenvatting</string>
+    <string name="result_kind_table">Tabel</string>
+    <string name="result_read_aloud">Voorlezen</string>
+    <string name="result_reading">Bezig met lezen…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s rij</item>
+        <item quantity="other">%1$s rijen</item>
+    </plurals>
+    <string name="result_want_more">Wil je meer horen?</string>
+    <string name="result_want_to_hear">Wil je het horen?</string>
     <string name="sample_access_admin_lee">Lee beheerder van de code maken</string>
     <string name="sample_access_admin_lee_why">Gevraagd in de teamchat</string>
     <string name="sample_access_database_lee">Toegang tot de productiedatabase voor Lee, 8 uur</string>

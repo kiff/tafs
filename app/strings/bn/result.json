@@ -1,0 +1,19 @@
+{
+  "result.in_chat_as_file": "এটি taf-এর চ্যাটে ফাইল হিসেবে আছে।",
+  "result.items": {
+    "one": "{count}টি আইটেম",
+    "other": "{count}টি আইটেম"
+  },
+  "result.kind.file": "ফাইল",
+  "result.kind.list": "তালিকা",
+  "result.kind.summary": "সারাংশ",
+  "result.kind.table": "টেবিল",
+  "result.read_aloud": "জোরে পড়ুন",
+  "result.reading": "পড়া হচ্ছে…",
+  "result.rows": {
+    "one": "{count}টি সারি",
+    "other": "{count}টি সারি"
+  },
+  "result.want_more": "আরও শুনতে চান?",
+  "result.want_to_hear": "শুনতে চান?"
+}

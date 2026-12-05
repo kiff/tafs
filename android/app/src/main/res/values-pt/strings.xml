@@ -2209,6 +2209,23 @@
     <string name="report_runs_not_loaded">Não foi possível carregar as suas execuções. %1$s</string>
     <string name="report_thanks">Obrigado. Alguém no KIFF vai ler o seu relatório.</string>
     <string name="report_what_wrong">O que tem de errado?</string>
+    <string name="result_in_chat_as_file">Está no chat do taf, como ficheiro.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s item</item>
+        <item quantity="other">%1$s itens</item>
+    </plurals>
+    <string name="result_kind_file">Ficheiro</string>
+    <string name="result_kind_list">Lista</string>
+    <string name="result_kind_summary">Resumo</string>
+    <string name="result_kind_table">Tabela</string>
+    <string name="result_read_aloud">Ler em voz alta</string>
+    <string name="result_reading">A ler…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s linha</item>
+        <item quantity="other">%1$s linhas</item>
+    </plurals>
+    <string name="result_want_more">Quer ouvir mais?</string>
+    <string name="result_want_to_hear">Quer ouvir?</string>
     <string name="sample_access_admin_lee">Tornar o Lee administrador do código</string>
     <string name="sample_access_admin_lee_why">Pedido no chat da equipa</string>
     <string name="sample_access_database_lee">Acesso à base de dados de produção para o Lee, 8 horas</string>

@@ -2141,6 +2141,21 @@
     <string name="report_runs_not_loaded">実行を読み込めませんでした。%1$s</string>
     <string name="report_thanks">ありがとうございます。KIFFの担当者が報告を読みます。</string>
     <string name="report_what_wrong">何が問題ですか？</string>
+    <string name="result_in_chat_as_file">tafのチャットにファイルとして入っています。</string>
+    <plurals name="result_items">
+        <item quantity="other">%1$s件</item>
+    </plurals>
+    <string name="result_kind_file">ファイル</string>
+    <string name="result_kind_list">リスト</string>
+    <string name="result_kind_summary">要約</string>
+    <string name="result_kind_table">表</string>
+    <string name="result_read_aloud">読み上げる</string>
+    <string name="result_reading">読み込んでいます…</string>
+    <plurals name="result_rows">
+        <item quantity="other">%1$s行</item>
+    </plurals>
+    <string name="result_want_more">続きを聞きますか？</string>
+    <string name="result_want_to_hear">聞きますか？</string>
     <string name="sample_access_admin_lee">Leeをコードの管理者にする</string>
     <string name="sample_access_admin_lee_why">チームチャットで依頼あり</string>
     <string name="sample_access_database_lee">Leeに本番データベースへのアクセスを8時間付与</string>

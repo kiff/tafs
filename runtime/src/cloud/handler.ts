@@ -21,7 +21,8 @@ import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.j
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
 import { avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readUnsure, relevantNow, stateOf, summary } from "./home.js";
 import { AGENTS_MAX_INPUT, heldCards, improveContext, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
-import { failedLine, failureCode, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
+import { failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
+import { isoIn, offsetIn } from "./zonetime.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
 import { accountHands, handsOf } from "./hands.js";
 import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards, waitingRuns } from "./coachwaiting.js";
@@ -32,7 +33,8 @@ import { NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-ou
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
 import { dayIn, DOES, knobOf, type KnobSetting, recipeOf, settingWords, type WaitOnOwner, waitsOnOwner } from "./knob.js";
-import { handedByOf, requestDetail } from "./request.js";
+import { fromOf, handedByOf, requestDetail } from "./request.js";
+import { cardsResult, checkedResult, threadResult, type ThreadResult } from "./result.js";
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
 import { type DeadHandoff, deadHandoffs, deliveredLine, placeKey, deliveriesOf, type DeliveryContext, deliveryViews, sendDeliveryAgain, settleEveryTaf, settleRuns, sweepDeliveries as sweepRunDeliveries } from "./delivery.js";
 import { allowOffer } from "./allow.js";
@@ -1389,25 +1391,25 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     // What the person wrote that waits for the taf to be done goes now, in each chat where it's done (docs/chat.md).
     await settleChats(event, me, taf, deps).catch(() => undefined);
     const [doors, titles, posted] = await Promise.all([managing, titlesOf(event, me, taf, deps), weekOne]);
-    const { messages, components, held, drives, sessions, usage, agreements } = await conversation(me, posted ? { ...taf, weekOne: posted } : taf, deps, undefined, doors, titles, langOf(event));
+    const { messages, components, held, drives, sessions, usage, agreements, results } = await conversation(me, posted ? { ...taf, weekOne: posted } : taf, deps, undefined, doors, titles, langOf(event));
     await handOverShown(me.tenantID, taf, components, deps);
     await markSigns(event, me, taf, components, deps, agreements);
     lineForOldIPhones(event, components, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
-    return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}) };
+    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}) };
   }
   if (parts.length === 5 && method === "GET" && action === "conversation") {
     // What waits in this chat goes now, if the taf is done in it: only this chat's.
     await settleChat(event, me, taf, parts[4] ?? "", deps).catch(() => undefined);
     const [only, titles] = await Promise.all([ownChat(me, taf, parts[4] ?? "", deps), titlesOf(event, me, taf, deps)]);
-    const { messages, components, held, drives, sessions, usage, agreements } = await conversation(me, taf, deps, only, false, titles, langOf(event));
+    const { messages, components, held, drives, sessions, usage, agreements, results } = await conversation(me, taf, deps, only, false, titles, langOf(event));
     await handOverShown(me.tenantID, taf, components, deps);
     await markSigns(event, me, taf, components, deps, agreements);
     lineForOldIPhones(event, components, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
-    return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), ...(await coachLines(me, taf, deps)) };
+    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), ...(await coachLines(me, taf, deps)) };
   }
   if (parts.length === 4 && method === "GET" && action === "chats") {
     return { chats: await chats(me, taf, deps), delete: deleteWords(langOf(event)) };
@@ -3408,7 +3410,7 @@ export interface ThreadUsage {
   cost_micro_usd: number;
 }
 
-async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Session, doors = false, titles: ToolTitles = new Map(), lang: Lang = "en", runs?: ReadonlySet<string>): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; usage?: ThreadUsage; agreements: Map<string, ReturnType<typeof rulesAgreement>> }> {
+async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Session, doors = false, titles: ToolTitles = new Map(), lang: Lang = "en", runs?: ReadonlySet<string>): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; usage?: ThreadUsage; agreements: Map<string, ReturnType<typeof rulesAgreement>>; results: ThreadResult[] }> {
   if (!only) await moveArchived(me, taf, deps);
   // The person's own sessions (with the job's runs and those from before owners), read by
   // owner so other people's chats never use up the scan; and, for `doors`, the door senders'
@@ -3698,7 +3700,30 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
       else m.page_turn = true;
     }
   }
-  return { messages: last, components: shown, held: held.slice(-CHAT.maxThread), drives: drives.slice(-CHAT.maxThread), sessions: picked, agreements, ...(usage ? { usage } : {}) };
+  const results = runs ? [] : await resultsOf(me, taf, deps, read.filter((r) => r?.session.kind === "run").map((r) => r!), lang);
+  return { messages: last, components: shown, held: held.slice(-CHAT.maxThread), drives: drives.slice(-CHAT.maxThread), sessions: picked, agreements, results, ...(usage ? { usage } : {}) };
+}
+
+/**
+ * Each run's result in the thread (result.ts, docs/api.md "A run's result"), one per run the thread reads that no
+ * person's chat, agent or door started: its state from its start, where it came from, and what it found, as
+ * kiff/agents' result tool kept it and tafs cloud checks it again. Read from the run sessions the thread already read,
+ * with the taf's runs in one call; a read that fails leaves the thread without results, never fails it.
+ */
+async function resultsOf(me: KIFFIdentity, taf: Taf, deps: Deps, read: Array<{ session: Session; events: SessionEvent[] }>, lang: Lang): Promise<ThreadResult[]> {
+  if (!read.length) return [];
+  const sessions = new Map(read.map((r) => [r.session.id, r.events]));
+  const all = await deps.agents.runs(me.tenantID, taf.id, false, CHAT.runsInThread * 4).catch(() => [] as Run[]);
+  const mine = all.filter((r) => sessions.has(r.session) && cardsResult(r));
+  const now = deps.now?.() ?? new Date();
+  const zone = me.timeZone ?? "UTC";
+  const appEvent = (taf.appEvents ?? []).length === 1 ? taf.appEvents![0]!.name : undefined;
+  const handed = new Map(await Promise.all([...new Set(mine.map(handedByOf).filter((x): x is string => !!x))].map(async (id) =>
+    [id, (await deps.tafs.get(me.tenantID, id).catch(() => undefined))?.name] as const)));
+  return mine.map((r) => {
+    const by = handedByOf(r);
+    return threadResult(r, requestOf(r, zone, now, [], new Set(), [], lang), fromOf(r, lang, by ? handed.get(by) : undefined, appEvent), sessions.get(r.session) ?? []);
+  }).sort((a, b) => a.at.localeCompare(b.at));
 }
 
 /** The owner's message already in the thread with these words, in this chat, at this time: one send, recorded twice. */
@@ -9713,6 +9738,8 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
         if (d.kind === "thinking" && typeof d.text === "string") return sse("thinking", { text: d.text });
         if (d.kind === "tool_call" && typeof d.tool === "string") return call(d.tool, d.input, d.call_id);
         if (d.kind === "component" && d.component !== undefined) return sse("component", { component: withLine(d.component, lang, undefined, (g) => steps.appOf(g)) });
+        // The run's result, checked again (result.ts): the app replaces its card, `result.<run>`, in place.
+        if (d.kind === "result") { const result = checkedResult(d.taf_result); return result && runID ? sse("result", { id: `result.${runID}`, result }) : undefined; }
         if (d.kind === "owner_message") return sse("taken", {}); // the app has the text: it wrote it
         if (d.kind === "tool_result") return ended(d.call_id, (d.result ?? {}) as Record<string, unknown>, d.not_made === true);
         return undefined;
@@ -9725,6 +9752,7 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
         if (d.kind === "tool_result") return ended(b.call_id, b, b.not_made === true);
         if (d.kind === "agent_message" || d.kind === "report") return sse("said", {});
         if (d.kind === "component") return sse("component", { component: withLine(d.body, lang, undefined, (g) => steps.appOf(g)) });
+        if (d.kind === "result") { const result = checkedResult(d.body); return result && typeof d.run === "string" ? sse("result", { id: `result.${d.run}`, result }) : undefined; }
         if (d.kind === "usage") {
           // The first turn after a pause starts a part: what came before it is in the
           // conversation, with its own work, and isn't shown as this part's (the 859 test).
@@ -11551,6 +11579,15 @@ function iso(t: string): string {
   return Number.isNaN(d.getTime()) ? t : d.toISOString();
 }
 
+/** t in `zone`, with that zone's offset written in, so who reads it never works the offset out; t as it is when it isn't a time. */
+function zoned(t: string, zone: string): string {
+  const d = new Date(t);
+  if (Number.isNaN(d.getTime())) return t;
+  // In UTC, as ever: Z.
+  if (zone === "UTC") return d.toISOString();
+  try { return isoIn(d, zone); } catch { return d.toISOString(); }
+}
+
 /**
  * True when a cron expression fires at most every 15 minutes: every gap
  * between the minutes it fires at, including the one across the hour, is at
@@ -11849,8 +11886,8 @@ function waitsOn(r: Run) {
 }
 
 /** What anyone who may see a taf learns of a run that isn't theirs: when and how it stands, nothing it said or used. */
-function runMeta(r: Run) {
-  return { run: r.id, status: r.status, trigger: r.trigger, started: iso(r.created), updated: iso(r.updated) };
+function runMeta(r: Run, zone = "UTC") {
+  return { run: r.id, status: r.status, trigger: r.trigger, started: zoned(r.created, zone), updated: zoned(r.updated, zone) };
 }
 
 /** A call a run made that wasn't done, as Coach reads it: from the run's kept record line, never its results. */
@@ -11884,9 +11921,9 @@ async function callsNotDone(tenant: string, runs: Run[], taf: Taf, deps: Deps): 
   return out;
 }
 
-function runSummary(r: Run) {
+function runSummary(r: Run, zone = "UTC") {
   return {
-    run: r.id, status: r.status, trigger: r.trigger, started: iso(r.created), updated: iso(r.updated),
+    run: r.id, status: r.status, trigger: r.trigger, started: zoned(r.created, zone), updated: zoned(r.updated, zone),
     ...(r.output ? { answer: r.output } : {}), ...(r.error ? { error: r.error } : {}),
     ...(runFailure(r) ? { code: runFailure(r)!.code } : {}),
     ...(r.status === "PAUSED" ? { waits_on: waitsOn(r) } : {}),
@@ -12176,7 +12213,12 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     }
     const labels = deps.coach ? (await readLabels(deps.coach, call.tenant)).labels : [];
     const missions = deps.coach ? (await readMissions(deps.coach, call.tenant)).missions : [];
+    const zone = await keptAccountZone(call.tenant, deps) ?? "UTC";
+    const now = deps.now?.() ?? new Date();
     return {
+      // The time now in the account's zone, with its offset today. Every time tafs gives here carries its own offset in that
+      // zone; one written with Z (KIFF's) is UTC.
+      now: { zone, offset: offsetIn(now, zone), at: isoIn(now, zone) },
       tafs: await Promise.all(tafs.map(async (t) => {
         const [state, schedule, runs, trial] = await Promise.all([
           agentsCall(() => deps.agents.versions(call.tenant, t.id)),
@@ -12191,7 +12233,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
           ...(t.labels?.length ? { labels: labels.filter((l) => t.labels!.includes(l.id)).map((l) => ({ id: l.id, name: l.name })) } : {}),
           ...(t.mission && missions.some((m) => m.id === t.mission) ? { mission: missions.find((m) => m.id === t.mission)!.name } : {}),
           ...(t.unscheduled ? { works_from_chat: true } : schedule
-            ? { schedule: { cron: schedule.cron, time_zone: schedule.time_zone || "UTC", on: schedule.enabled, ...(schedule.next ? { next: iso(schedule.next) } : {}),
+            ? { schedule: { cron: schedule.cron, time_zone: schedule.time_zone || "UTC", on: schedule.enabled, ...(schedule.next ? { next: zoned(schedule.next, schedule.time_zone || "UTC") } : {}),
               // The read each firing makes first; none on a taf from before, whose firings all wake it (taf_dial adds one).
               ...(t.check ? { check: t.check } : {}) } }
             : {}),
@@ -12200,11 +12242,11 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
           ...(live ? {} : { runs_on: "the definition it was made with: no numbered version is live yet" }),
           // Withdrawn versions (made by mistake) are never listed; the one the owner is trying says so.
           versions: state.versions.filter((v) => !t.withdrawn?.includes(v.n))
-            .map((v) => ({ n: v.n, note: v.note, live: v.live, created: iso(v.created), ...(trial?.n === v.n ? { trying: true } : {}) })),
+            .map((v) => ({ n: v.n, note: v.note, live: v.live, created: zoned(v.created, zone), ...(trial?.n === v.n ? { trying: true } : {}) })),
           ...(trial && !t.withdrawn?.includes(trial.n) ? { trying: trial.n } : {}),
           ...(state.switching ? { switching: { to: state.switching.n, waiting_for: state.switching.draft ? "the owner to confirm its Card in tafs" : "its runs to stop" } } : {}),
           // Another person's runs show only how they stand, never what they said or used.
-          open_runs: runs.map((r) => readable(r, all ? all[t.kiffAgent]?.use === true : true) ? runSummary(r) : runMeta(r)),
+          open_runs: runs.map((r) => readable(r, all ? all[t.kiffAgent]?.use === true : true) ? runSummary(r, zone) : runMeta(r, zone)),
         };
       })),
       cards: "Each taf's Cards aren't here: read them with kiff_card {agent: its kiff_agent}.",
@@ -12250,11 +12292,12 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     if (!readable(r, may ? may.use : true) || (may && !may.use)) throw new ToolRefusal(`that run of ${taf.name} isn't theirs to read`);
     if (r.trigger === "trial") {
       const t = await agentsCall(() => deps.agents.trial(call.tenant, taf.id, runID));
-      return { taf: taf.name, ...runSummary(t.run), writes: t.writes };
+      return { taf: taf.name, ...runSummary(t.run, await keptAccountZone(call.tenant, deps) ?? "UTC"), writes: t.writes };
     }
     // Its calls that weren't done, and why, from its kept record (gap 10): said is the app's words, data.
     const failed = (await callsNotDone(call.tenant, [r], taf, deps)).get(r.id) ?? [];
-    return { taf: taf.name, ...runSummary(r), ...(failed.length ? { calls_not_done: failed } : {}) };
+    const zone = await keptAccountZone(call.tenant, deps) ?? "UTC";
+    return { taf: taf.name, ...runSummary(r, zone), ...(failed.length ? { calls_not_done: failed.map((f) => ({ ...f, at: zoned(f.at, zone) })) } : {}) };
   }
   if (name === "taf_check") {
     // The taf as its recent runs found it, one line a tool: the latest call that wasn't done, with why and

@@ -2277,6 +2277,25 @@
     <string name="report_runs_not_loaded">לא ניתן היה לטעון את הריצות שלו. %1$s</string>
     <string name="report_thanks">תודה. מישהו ב-KIFF יקרא את הדיווח שלך.</string>
     <string name="report_what_wrong">מה לא בסדר בה?</string>
+    <string name="result_in_chat_as_file">זה בשיחה של ה-taf כקובץ.</string>
+    <plurals name="result_items">
+        <item quantity="one">פריט אחד</item>
+        <item quantity="two">שני פריטים</item>
+        <item quantity="other">%1$s פריטים</item>
+    </plurals>
+    <string name="result_kind_file">קובץ</string>
+    <string name="result_kind_list">רשימה</string>
+    <string name="result_kind_summary">סיכום</string>
+    <string name="result_kind_table">טבלה</string>
+    <string name="result_read_aloud">הקראה</string>
+    <string name="result_reading">קורא…</string>
+    <plurals name="result_rows">
+        <item quantity="one">שורה אחת</item>
+        <item quantity="two">שתי שורות</item>
+        <item quantity="other">%1$s שורות</item>
+    </plurals>
+    <string name="result_want_more">רוצה לשמוע עוד?</string>
+    <string name="result_want_to_hear">רוצה לשמוע?</string>
     <string name="sample_access_admin_lee">הפיכת Lee למנהל הקוד</string>
     <string name="sample_access_admin_lee_why">התבקש בצ׳אט הצוות</string>
     <string name="sample_access_database_lee">גישה למסד הנתונים של הייצור עבור Lee, 8 שעות</string>

@@ -2209,6 +2209,23 @@
     <string name="report_runs_not_loaded">Seine Läufe konnten nicht geladen werden. %1$s</string>
     <string name="report_thanks">Danke. Jemand bei KIFF wird deine Meldung lesen.</string>
     <string name="report_what_wrong">Was stimmt damit nicht?</string>
+    <string name="result_in_chat_as_file">Es liegt als Datei im Chat des tafs.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s Eintrag</item>
+        <item quantity="other">%1$s Einträge</item>
+    </plurals>
+    <string name="result_kind_file">Datei</string>
+    <string name="result_kind_list">Liste</string>
+    <string name="result_kind_summary">Zusammenfassung</string>
+    <string name="result_kind_table">Tabelle</string>
+    <string name="result_read_aloud">Vorlesen</string>
+    <string name="result_reading">Wird gelesen…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s Zeile</item>
+        <item quantity="other">%1$s Zeilen</item>
+    </plurals>
+    <string name="result_want_more">Möchtest du mehr hören?</string>
+    <string name="result_want_to_hear">Möchtest du es hören?</string>
     <string name="sample_access_admin_lee">Lee zum Admin des Codes machen</string>
     <string name="sample_access_admin_lee_why">Im Team-Chat angefragt</string>
     <string name="sample_access_database_lee">Zugriff auf die Produktionsdatenbank für Lee, 8 Stunden</string>

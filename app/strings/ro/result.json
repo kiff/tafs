@@ -1,0 +1,21 @@
+{
+  "result.in_chat_as_file": "Îl găsiți în conversația tafului, ca fișier.",
+  "result.items": {
+    "one": "{count} element",
+    "few": "{count} elemente",
+    "other": "{count} de elemente"
+  },
+  "result.kind.file": "Fișier",
+  "result.kind.list": "Listă",
+  "result.kind.summary": "Rezumat",
+  "result.kind.table": "Tabel",
+  "result.read_aloud": "Citiți cu voce tare",
+  "result.reading": "Se citește…",
+  "result.rows": {
+    "one": "{count} rând",
+    "few": "{count} rânduri",
+    "other": "{count} de rânduri"
+  },
+  "result.want_more": "Doriți să auziți mai mult?",
+  "result.want_to_hear": "Doriți să-l ascultați?"
+}

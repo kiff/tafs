@@ -1,0 +1,19 @@
+{
+  "result.in_chat_as_file": "Es liegt als Datei im Chat des tafs.",
+  "result.items": {
+    "one": "{count} Eintrag",
+    "other": "{count} Einträge"
+  },
+  "result.kind.file": "Datei",
+  "result.kind.list": "Liste",
+  "result.kind.summary": "Zusammenfassung",
+  "result.kind.table": "Tabelle",
+  "result.read_aloud": "Vorlesen",
+  "result.reading": "Wird gelesen…",
+  "result.rows": {
+    "one": "{count} Zeile",
+    "other": "{count} Zeilen"
+  },
+  "result.want_more": "Möchtest du mehr hören?",
+  "result.want_to_hear": "Möchtest du es hören?"
+}
