@@ -135,11 +135,11 @@ describe("Coach's skills, as files", () => {
       // with no tools has rules: [], agreed (a test purchase's second draft, 30 Nov, refused for "Open a page").
       // a-browser-taf at 2,185 (@20: a taf that pays at checkouts runs in the hosted browser, browse reason pays; a test purchase, 30 Nov, forced a chat taf that pays to reason door); at 2,175 (@19: a pay's grant carries KIFF's purchase rule; @18: the category and its filters for the cheapest, and its seller and delivery; @17 adds how a taf names its links; @16: a list read by the shop's own sort); at 1,880: its Card names the grant's own tools (browse_open_4vxj; KIFF refused a Card naming
       // browse_open), and a taf opens one page at a time (seven opens at once stalled the owner's Chrome, 29 Nov).
-      // a-browser-taf at 2,480 (@23), 5 Dec: Connect apps' rules, so Coach says what the screens show in their own strings.
+      // a-browser-taf at 2,400 (@23), 5 Dec: Site access Limited in Connect apps' own words, and Full not offered yet.
       // connect-an-app stays at 2,520 (@42): those rules for any connection (which taf, a new taf from Connect apps, route
-      // order, who keeps it: only the line's `holds:` words) are in connect-for-a-taf, loaded on demand, under 1,800. Site access stays Limited by default; Full is never proposed, only turned on by the owner where it's
-      // offered; refused with the app's own line; a new list waits for the owner's approval on the phone.
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2250, "connect-an-app": 2520, "draft-the-card": 3175, "name-the-tools": 1980, "a-browser-taf": 2480, "the-dial": 1920 };
+      // order, who keeps it: only the line's `holds:` words) are in connect-for-a-taf, loaded on demand, under 1,800. Site access stays Limited; Full isn't offered
+      // yet, so Coach never proposes it and asks for a list; Full's lines come with the change that offers it.
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2250, "connect-an-app": 2520, "draft-the-card": 3175, "name-the-tools": 1980, "a-browser-taf": 2400, "the-dial": 1920 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -750,7 +750,7 @@ describe("Coach's core", () => {
   // taf to the owner's Chrome to get past it, nor proposes to, and a robots.txt allow isn't the site's permission.
   // 5 Dec, the owner approved the Connect apps screens (work#297): Coach says a fact the screens show in the screens' own
   // string, or not at all (connect-an-app@42, a-browser-taf@23).
-  it("connects for the taf the owner picks, says who keeps a sign-in in Connect apps' words, and keeps Site access Limited unless the owner turns Full on", () => {
+  it("connects for the taf the owner picks, says who keeps a sign-in in Connect apps' words, and keeps Site access Limited, with Full not offered", () => {
     // The Connect apps rules load on demand (connect-for-a-taf), so the skill every setup starts with doesn't grow: it points there.
     expect(COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body).toContain("- Before offering a connection, read_skill connect-for-a-taf.");
     const connect = COACH_SKILLS.find((k) => k.name === "connect-for-a-taf")!.body.replace(/\s+/g, " ");
@@ -759,11 +759,9 @@ describe("Coach's core", () => {
     expect(connect).toContain("**Who keeps it.** Only its line's `holds:` words in [tafs connections], as given; with none, say nothing. Never your words, the app's maker, or whether it was tested.");
     expect(COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ")).toContain("holds the sign-in only in its connection line's `holds:` words; with none, say nothing.");
     const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
-    expect(browser).toContain("Never propose Full: only the owner turns it on, on the phone, where [tafs connections] offers it (the hosted browser) and they ask for any site.");
-    expect(browser).toContain('"Your Chrome uses a site list. Full access is only for the cloud browser."');
-    expect(browser).toContain('"Full access is only for a taf that doesn\'t read your mail, files, bank or other apps."');
-    expect(browser).toContain('"One site per line. Leave it empty and it can\'t pay."');
-    expect(browser).toContain('"<taf> keeps its old list until you approve the new one."');
+    expect(browser).toContain('This is **Site access, Limited** (a site includes its subdomains; at most 20). Full access isn\'t offered: never propose it. Asked for any site, or for Full, say "For now, a taf works only on the sites you list." and ask which ones.');
+    // No line runs ahead of the code: Full, where a taf may pay under it, and a new list waiting on the phone come with the change that offers them.
+    for (const early of ["Full access is only for", "can't pay", "keeps its old list", "approve the new one"]) expect(browser).not.toContain(early);
   });
 
   it("stops at a site that refuses the hosted browser, and never moves the taf to the owner's Chrome to get past it", () => {

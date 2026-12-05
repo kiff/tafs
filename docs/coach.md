@@ -1170,11 +1170,10 @@ paired Chrome is picked only for a taf in the owner's Chrome (kiff/tafs#2238). A
 check, an access-denied or empty page) stops that route: Coach says so, and never moves the taf to the owner's
 Chrome to get past it, nor proposes it, nor retries the site another way. Asked to anyway, it says switching doesn't
 change the refusal: the ways forward are the site's own permission, or the owner doing it by hand. A robots.txt allow
-is not the site's permission (`a-browser-taf@22`). A browser taf's Site access is Limited, its own list, by default.
-Coach never proposes Full: only the owner turns it on, on the phone, where it's offered (the hosted browser).
-Asked for Full where it isn't offered, Coach says the app's own line ("Your Chrome uses a site list. Full access is
-only for the cloud browser.", or the line for a taf that reads mail, files, a bank or other apps) and offers a list.
-A new list waits for the owner's approval on the phone, and Coach says so in the screen's words (`a-browser-taf@23`).
+is not the site's permission (`a-browser-taf@22`). A browser taf's Site access is Limited, its own list.
+Full access isn't offered yet: Coach never proposes it, and asked for any site or for Full it says "For now, a
+taf works only on the sites you list." and asks which ones. The Full lines, where a taf may pay under it, and a new
+list waiting for approval on the phone come with the change that offers each (`a-browser-taf@23`).
 Nothing in tafs moves a taf's way on its own: the way is the grant's (`browse.ts`). A request from the watch
 opens a conversation of its own with one skill, `ask-a-taf`, named-only: only tafs cloud's signed
 watch route loads it, never a message's text, Coach's map doesn't list it, and that conversation reads
