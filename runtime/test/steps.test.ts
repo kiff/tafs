@@ -433,6 +433,17 @@ describe("a refusal's kind from planque's own code, never its words", () => {
     expect(refusalKind(draft)).toBe("other");
   });
 
+  it("reads the relay's sign-in, permit and description codes by their code, never by words like \"expired\"", () => {
+    const permit = "Not sent: the permit expired before the call could be sent.";
+    expect(refusalKind(permit, "permit_expired")).toBe("later");
+    expect(refusalKind("Not sent: Gmail ended this sign-in; the owner signs in again.", "signed_out")).toBe("sign_in");
+    expect(refusalKind("Not sent: planque couldn't read this connection's API description.", "definition_unread")).toBe("other");
+    expect(refusalKind("Not sent: the API description has no operation list_rows.", "definition_invalid")).toBe("other");
+    for (const c of ["signed_out", "permit_expired", "definition_unread", "definition_invalid"]) expect(coachGuard(c)).toBe(false);
+    // Negative: with no code, the permit's words still read as before.
+    expect(refusalKind(permit)).toBe("sign_in");
+  });
+
   it("reads a value planque couldn't check as later, never as Coach's argument", () => {
     const why = "Refused by planque: argument iban can't be checked: get_organization couldn't be read. Nothing was sent.";
     expect(coachGuard("values_unchecked")).toBe(false);
