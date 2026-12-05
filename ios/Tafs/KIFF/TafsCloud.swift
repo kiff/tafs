@@ -602,7 +602,8 @@ final class TafsCloud {
             /// A code ISO 4217 doesn't list (as the platform knows its codes) is refused, never drawn at 2 digits: the limit
             /// isn't shown, as Android draws none.
             static func minorDigits(_ currency: String) -> Int? {
-                guard Locale.Currency.isoCurrencies.contains(where: { $0.identifier == currency }) else { return nil }
+                // The codes ISO 4217 lists with other digits answer first, so a fund code (CLF, UYI, UYW) a platform's list
+                // leaves out is still drawn right; only a code that would fall to 2 must be on the platform's list.
                 switch currency {
                 case "BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX", "UYI", "VND", "VUV", "XAF", "XOF", "XPF":
                     return 0
@@ -611,7 +612,7 @@ final class TafsCloud {
                 case "CLF", "UYW":
                     return 4
                 default:
-                    return 2
+                    return Locale.Currency.isoCurrencies.contains(where: { $0.identifier == currency }) ? 2 : nil
                 }
             }
 
