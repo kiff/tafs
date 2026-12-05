@@ -87,6 +87,23 @@ class DoorSendConnectTest {
     assertNull(KiffClient.json.decodeFromString<bot.tafs.app.kiff.DoorsRead>(read(null)).sendConnect)
   }
 
+  @Test fun theRuleSaysTheCountOfTheDoorAnswerCardItSignsElseTafsCloudsOtherLine() {
+    fun step(json: String) = KiffClient.json.decodeFromString<bot.tafs.app.kiff.DoorsRead>(read(json)).sendConnect!!
+    val rule = "Answers to these addresses, up to {count} a day, go without asking; any other send asks you."
+    fun withRule(step: String, r: String = rule) = step.replaceFirst(""""words":{""", """"words":{"rule":${JsonPrimitive(r)},""")
+    // The count is the one on the door_answer Card this step signs (10 in the fixture), never a number of the app's.
+    assertEquals("Answers to these addresses, up to 10 a day, go without asking; any other send asks you.", step(withRule(card())).anyOtherLine)
+    val other = step(card()).words.other
+    // No rule (an older tafs cloud): its other line, as before.
+    assertEquals(other, step(card()).anyOtherLine)
+    // The batch step has no Card to read a count from: the other line, never the slot drawn as it is.
+    assertEquals(other, step(withRule(connect())).anyOtherLine)
+    // A rule with no slot, or a door_answer count that doesn't read: the other line.
+    assertEquals(other, step(withRule(card(), "Answers go without asking.")).anyOtherLine)
+    assertEquals(other, step(withRule(card(answerCard().replace("\"limit\":10", "\"limit\":\"10\"")))).anyOtherLine)
+    assertEquals(other, step(withRule(card(answerCard().replace("\"limit\":10", "\"limit\":-1")))).anyOtherLine)
+  }
+
   @Test fun theBatchIsReadAgainCheckedAndSentAsTafsCloudReadsIt() = runTest {
     reads()
     transport.answer(doors, 200, read(connect()))
