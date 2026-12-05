@@ -1,0 +1,1 @@
+- **Coach's app event card is answered approved by tafs cloud** once the owner's approval of that event is recorded, whichever screen or device it came from, so Coach goes on even when an app didn't send the answer. A person's own "approved" on that card counts only once the approval is recorded.

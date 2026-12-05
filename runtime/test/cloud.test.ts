@@ -5335,6 +5335,76 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     w.tafs.putIf = putIf;
   });
 
+  it("answers Coach's app event card approved once the dial's approval is recorded, and takes a person's own approved only then", async () => {
+    const w = twoVersions();
+    w.agents.versions.set(`t_acme|${RAE}`, []);
+    const SETUP = "taf-5e70000000000000000a";
+    w.tafs.held.set(`t_acme#${SETUP}`, { id: SETUP, name: "Setup", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", SETUP, {} as never);
+    const deal = { kind: "app_event", grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED", name: "HubSpot · new deal" };
+    const contact = { kind: "app_event", grant: "grt_hub", event: "HUBSPOT_CONTACT_CREATED", name: "HubSpot · new contact" };
+    const put = await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [deal, contact], results: ["app"] } });
+    const n = put.body.version as number;
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).status).toBe(200);
+    // Ana's Coach chat, waiting on both stops' cards, as afterInstall has Coach show them.
+    const ana = { requester: { kind: "member" as const, id: "u_ana" } };
+    const first = await w.agents.api.startRun("t_acme", SETUP, "Tell me about new deals", ana);
+    w.agents.ask(w.agents.runs.find((r) => r.id === first.id)!, { type: "app_event", id: "ev_deal", taf_id: RAE, version: n, trigger: "trg_event_1" });
+    const second = await w.agents.api.startRun("t_acme", SETUP, "And new contacts", ana);
+    w.agents.ask(w.agents.runs.find((r) => r.id === second.id)!, { type: "app_event", id: "ev_contact", taf_id: RAE, version: n, trigger: "trg_event_2" });
+    const answers = () => w.agents.calls.filter((c) => c.startsWith("answerCard"));
+    w.agents.calls.length = 0;
+    // Before the dial's approval is recorded, a person's approved is refused and nothing is answered.
+    const early = await call(w, "POST", `/v1/tafs/${SETUP}/components/ev_deal/answer`, { token: "ana", body: { answer: "approved" } });
+    expect(early.status).toBe(400);
+    expect(answers()).toEqual([]);
+    // The approval recorded, from whichever screen: that stop's card is answered approved as Ana, the other one waits.
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/knob/subscriptions`, { token: "ana", body: { trigger: "trg_event_1", subscription: "sub_1", version: n } })).status).toBe(200);
+    expect(answers()).toEqual([`answerCard ${SETUP} ${first.id} ev_deal "approved"`]);
+    // An app that still answers approved after the sheet is answered as done, never a 409.
+    w.agents.calls.length = 0;
+    const late = await call(w, "POST", `/v1/tafs/${SETUP}/components/ev_deal/answer`, { token: "ana", body: { answer: "approved" } });
+    expect(late.status).toBe(200);
+    expect(late.body).toMatchObject({ session: first.session, run: first.id });
+    // The same approval recorded again answers nothing more.
+    w.agents.calls.length = 0;
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/knob/subscriptions`, { token: "ana", body: { trigger: "trg_event_1", subscription: "sub_1", version: n } })).status).toBe(200);
+    expect(answers()).toEqual([]);
+    // Not now stays the person's own answer.
+    const no = await call(w, "POST", `/v1/tafs/${SETUP}/components/ev_contact/answer`, { token: "ana", body: { answer: "declined" } });
+    expect(no.status).toBe(200);
+    expect(answers()).toEqual([`answerCard ${SETUP} ${second.id} ev_contact "declined"`]);
+  });
+
+  it("records the approval even when Coach's card can't be answered", async () => {
+    const w = twoVersions();
+    w.agents.versions.set(`t_acme|${RAE}`, []);
+    const SETUP = "taf-5e70000000000000000a";
+    w.tafs.held.set(`t_acme#${SETUP}`, { id: SETUP, name: "Setup", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", SETUP, {} as never);
+    const deal = { kind: "app_event", grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED", name: "HubSpot · new deal" };
+    const put = await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [deal], results: ["app"] } });
+    const n = put.body.version as number;
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).status).toBe(200);
+    const run = await w.agents.api.startRun("t_acme", SETUP, "Tell me about new deals", { requester: { kind: "member" as const, id: "u_ana" } });
+    w.agents.ask(w.agents.runs.find((r) => r.id === run.id)!, { type: "app_event", id: "ev_deal", taf_id: RAE, version: n, trigger: "trg_event_1" });
+    for (const down of ["answerCard", "sessions"]) {
+      w.agents.fail.set(down, new Error("kiff/agents is down"));
+      const ok = await call(w, "POST", `/v1/tafs/${RAE}/knob/subscriptions`, { token: "ana", body: { trigger: "trg_event_1", subscription: "sub_1", version: n } });
+      expect(ok.status).toBe(200);
+      expect(ok.body.wakes.find((x: { kind: string }) => x.kind === "app_event")).toMatchObject({ on: true, approval: { state: "approved", subscription: "sub_1" } });
+      w.agents.fail.delete(down);
+    }
+    // Chats that answer slowly hold the approval's answer no longer than its cap.
+    const sessions = w.agents.api.sessions.bind(w.agents.api);
+    w.agents.api.sessions = async (...a: Parameters<typeof sessions>) => { await new Promise((r) => setTimeout(r, 5000)); return sessions(...a); };
+    const started = Date.now();
+    const slow = await call(w, "POST", `/v1/tafs/${RAE}/knob/subscriptions`, { token: "ana", body: { trigger: "trg_event_1", subscription: "sub_1", version: n } });
+    expect(slow.status).toBe(200);
+    expect(Date.now() - started).toBeLessThan(4000);
+    w.agents.api.sessions = sessions;
+  }, 10_000);
+
   it("the knob says what the live version waits on its owner for, and Coach hears when nothing waits any more", async () => {
     const w = twoVersions();
     w.agents.versions.set(`t_acme|${RAE}`, []);

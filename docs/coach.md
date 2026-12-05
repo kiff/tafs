@@ -680,8 +680,12 @@ Once a version is live, Coach shows `{type: "app_event", taf_id, version, trigge
 it still waits on (the knob's `waits_on_owner`). The app draws that card from the live dial's stop
 named by `trigger`: its label, its words and its state, all tafs cloud's, under the taf's own name. **Approve** opens the
 same sheet as When's stop (what the event listens to and its filters, exactly as they'll be subscribed), and that sheet's
-approval is the dial's own (the approval key, then planque's subscription, then tafs cloud's record); only then is the card
-answered approved. **Not now** answers it declined. Only a person who manages the taf gets either button, as on the dial. When the card has no version, the knob's live version isn't
+approval is the dial's own (the approval key, then planque's subscription, then tafs cloud's record). tafs cloud answers the
+card approved itself when it records that approval (`POST …/knob/subscriptions`), as the person who approved, in each of
+their own Coach chats that shows a card for that stop and still waits. So it's answered whichever screen or device the
+approval came from (the card's sheet, Starts when, another device), and no app needs a rule of its own for it. Only the approver's own chats are read, as for any card answer: when another person who manages the taf approves the stop, a card in the owner's chat isn't answered this way, and the owner answers it. An app that
+still answers approved after the sheet gets a success back, since the card already reads approved; a person's approved on
+a stop the dial doesn't show recorded is refused (400). **Not now** answers it declined, the person's own answer. Only a person who manages the taf gets either button, as on the dial. When the card has no version, the knob's live version isn't
 the card's, or the stop isn't there, the card says a newer dial replaced it and approves nothing. On Android:
 `AppEventCard`. On iPhone and iPad: `AppEventCard`, whose Approve opens the Starts when stop's own sheet
 (`AppEventApprovalSheet`: the event's filters, then Face ID), and the card is answered approved only once that went through. **Not now** has no way back on the card: the event can still be approved from the taf's Starts when.
