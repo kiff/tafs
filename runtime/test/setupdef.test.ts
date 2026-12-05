@@ -135,7 +135,7 @@ describe("Setup's definition on kiff/agents", () => {
     // A place no read on the connection lists by name (Sheets without Drive) is asked for by its link, never searched by name.
     expect(flat).toContain("Without one (a Sheets sign-in lists no sheets: that's Drive), ask for the place's link, and take the id from it.");
     // A taf keeps what it makes by the id the call gives back (the guide's returns), and asks for an existing one's link.
-    expect(flat).toContain("A taf finds things by id, never by name.");
+    expect(flat).toContain("A taf finds its own places by id, never by name.");
     expect(flat).toContain("it keeps by the id the call gives back, as the guide's returns name it (data.spreadsheetId)");
     // Picked by name from the connection's own list when it has one, the link only without; several reached and none named
     // is asked before the rules (19 Nov, a Moneybird check: the rules left every set of books open) (set-up-a-taf@13).
