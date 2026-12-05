@@ -39,7 +39,6 @@ final class CoachToolsTests: XCTestCase {
         XCTAssertNil(AppModel.heldCoachInstall(in: [partly], taf: "taf-aaaa", n: 2), "a partly read install stays")
     }
 
-
     func testAnotherAgentsVersionInstallIsAnOrdinaryHeldCall() throws {
         let args = #"{"taf":"taf-aaaa","n":2,"tafs_op":"op_1"}"#
         XCTAssertNil(KIFFMapping.held(try held(action: "version_install", arguments: args, subject: "refunds-acme"), tafID: UUID(), coach: "setup-acme").install,

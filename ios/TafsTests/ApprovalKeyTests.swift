@@ -301,6 +301,35 @@ final class ApprovalKeyTests: XCTestCase {
         #"{"id":"\#(id)","proposal_id":"p_\#(id)","subject":"setup-acme","action":"version_install","entity_id":"call_\#(id)","title":"Install a version","status":"held","breaches":[{"mandate_id":"coach-version-install","outcome":"limit_reached","quantity":"count","limit":0}],"arguments":{"taf":"\#(taf)","n":\#(n),"tafs_op":"op_\#(id)"},"details":["taf: \#(taf)","n: \#(n)"],"created_at":"2026-10-23T18:00:00Z","expires_at":"2099-10-23T18:10:00Z","accounting_version":1}"#
     }
 
+    /// A plain-tap install takes no Face ID, so Coach's held install of that version is answered behind a Face ID of its
+    /// own, once the version is live: the hold leaves Needs you, and nothing is signed without it.
+    func testATapInstallAnswersCoachsHeldInstallBehindItsOwnFaceID() async throws {
+        let signer = TwoKeySigner()
+        let model = await signedIn(signer, held: #"{"exceptions":[\#(Self.coachInstall(id: "ce_9", taf: "depl_1", n: 1))]}"#)
+        StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":{"id":"taf-setup","name":"Setup","job":"setup","kiff_agent":"setup-acme","status":"active","next_run":null,"last_run":null},"tools":{"state":"given"}}"#)
+        await model.loadSetup()
+        await model.refresh()
+        let rae = try XCTUnwrap(model.tafs.first { $0.name == "Rae" }?.id)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/1/switch"] = (200, #"{"switching":{"n":1,"at":"2026-10-20T08:00:00Z"},"change":{"kind":"words","changed":["instructions"],"confirm":"tap"}}"#)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/1/live"] = (200, #"{"live":1}"#)
+        StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, #"{"versions":[{"n":1,"by":"setup","created":"2026-10-19T09:00:00Z","digest":"d1","live":true}]}"#)
+        StubProtocol.responses["POST /v1/me/card-exceptions/ce_9/approve-once"] = (200, #"{"id":"ce_9"}"#)
+        let v1 = TafsCloud.Version(n: 1, note: nil, by: "setup", created: Date(), live: false, draft: nil)
+
+        async let done = model.useVersion(v1, of: rae)
+        // Install on the tap's own sheet, as the person would.
+        var asked = false
+        for _ in 0..<200 where !asked {
+            if model.tapInstall != nil { model.answerTapInstall(true); asked = true } else { try await Task.sleep(nanoseconds: 10_000_000) }
+        }
+        XCTAssertTrue(asked, "the tap install was asked")
+        let installed = await done
+        XCTAssertTrue(installed, model.versionErrors[rae] ?? model.lastError ?? "")
+        XCTAssertEqual(sent("POST", "/v1/me/card-exceptions/ce_9/approve-once").count, 1, model.lastError ?? "")
+        XCTAssertEqual(signer.approvalPrompted.count, 1, "one Face ID, the answer's own: the tap took none")
+        XCTAssertTrue(signer.approvalPrompted.first?.hasPrefix("kiff.answer.v1\nt_01\nce_9\napprove-once") == true, signer.approvalPrompted.first ?? "")
+    }
+
     func testInstallingAVersionFromItsPageAnswersCoachsHeldInstallOfThatTafAndVersionOnly() async throws {
         let signer = TwoKeySigner()
         let held = #"{"exceptions":[\#(Self.coachInstall(id: "ce_9", taf: "depl_1", n: 1)),\#(Self.coachInstall(id: "ce_8", taf: "depl_9", n: 1))]}"#

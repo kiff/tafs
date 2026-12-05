@@ -5725,11 +5725,14 @@ final class AppModel: ObservableObject {
             versionErrors[tafID] = Words.Version.outOfDateCard
             return false
         }
+        // Whether this install itself just took a Face ID for its Card (a draft already confirmed or claimed takes none).
+        var cardSigned = false
         // A claimed draft is later than confirmed, its Cards issued all the same.
         if let draft, !draft.confirmed, draft.status != "claimed" {
             do {
                 _ = try await signer.sign(Data("tafs.cards.v1|\(tenant)|\(draft.id)|\(draft.version)".utf8),
                                           reason: Words.Version.Prompt.useWithCard(n: "\(version.n)", taf: "\(taf.name)"), grants: true)
+                cardSigned = true
             } catch {
                 // The owner backed out before the Card changed: the taf runs again as it was.
                 guard gen == accountGeneration else { return false }
@@ -5803,10 +5806,11 @@ final class AppModel: ObservableObject {
             guard gen == accountGeneration else { return false }
         }
         // Live: now Coach's held install of this version is approved, wherever the install came from (Needs you, the
-        // dial, Setup, the taf's page), so it never stays waiting in Needs you. With the Face ID just given when one
-        // was (a signed POST or a signed Card); after a plain tap, the answer asks for its own.
+        // dial, Setup, the taf's page), so it never stays waiting in Needs you. The version is live (`installed`). It's
+        // signed with the Face ID this install just took, when it took one (its live POST or its Card signed here);
+        // after a plain tap, or under a Card already confirmed, the answer asks for its own.
         if let answering = approving ?? heldCoachInstall(of: tafID, n: version.n) {
-            await answer(answering, with: .approveOnce, confirmed: signedLive != nil || sw.draft != nil)
+            await answer(answering, with: .approveOnce, confirmed: signedLive != nil || cardSigned, installed: true)
         }
         return gen == accountGeneration
     }
