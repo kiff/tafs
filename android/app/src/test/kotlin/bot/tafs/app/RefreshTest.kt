@@ -121,6 +121,22 @@ class RefreshTest {
     assertEquals(java.time.Instant.parse("2099-01-01T00:10:00Z"), s.held.single { it.kiffId == "ce_ask" }.expiresAt)
   }
 
+  /**
+   * The count of held calls this build can't read is the account's, so it goes with the account: signing out and starting the
+   * sample leave Needs you with no unread line, and free to say nothing is waiting.
+   */
+  @Test fun theUnreadCountGoesWithTheAccountOnSignOutAndInTheSample() = runTest {
+    val unreadable = """{"id":"ce_new","subject":"refunds-1","action":"create_refund","breaches":["new"]}"""
+    answers(home(taf("refunds-1", "Refunds", "waiting")), held = unreadable)
+    val model = signedIn()
+    assertEquals(1, model.heldUnread.value)
+    model.signOut(tellKiff = false)
+    assertEquals("signed out, no account's count", 0, model.heldUnread.value)
+    model.startSample()
+    assertEquals("the sample never reads KIFF", 0, model.heldUnread.value)
+    assertTrue(model.state.value.held.none { it.kiffId == "ce_new" })
+  }
+
   /** A reply that isn't KIFF's list fails the read, as on iPhone and iPad: the last list stays, never "nothing held". */
   @Test fun aReplyWithNoHeldListKeepsTheLastListAndIsntReadAsNothingHeld() = runTest {
     answers(home(taf("refunds-1", "Refunds")), held = held("ce_1", "refunds-1"))

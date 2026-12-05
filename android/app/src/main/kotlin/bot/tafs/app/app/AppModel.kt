@@ -1642,6 +1642,7 @@ class AppModel(
     followers.values.forEach { it.cancel() }
     followers.clear()
     // Nothing of an earlier session or of the sample shows in this one.
+    _heldUnread.value = 0
     _state.value = AppState(mode = Mode.kiff, ready = true, sessionHasKey = tenant != null, alertsAvailable = push.available, alertSound = secrets.load(ALERT_SOUND) != "0", alertsOffered = alertsOfferedOn(tenant), watchServed = servesWatch())
     _planAndReady.value = PlanAndReady(readyHidden = readyHiddenOn(tenant))
     // This sign-in, so a later one that overtook it while it read gets nothing of it: no alert registration, no notice.
@@ -2205,6 +2206,7 @@ class AppModel(
     store?.clear()
     AccountTime.use(null)
     _state.value = AppState(mode = Mode.signedOut, ready = true)
+    _heldUnread.value = 0
     _goBacks.value = emptyMap()
     _planAndReady.value = PlanAndReady()
     // Nothing the person attached and opened stays on the phone after them, nor their export of their chats, nor a copy of a
@@ -2220,6 +2222,8 @@ class AppModel(
 
   /** The saved sample, else five tafs and a morning of work. Pulling to refresh plays the next round. */
   fun startSample() {
+    // The sample never reads KIFF: no count of an account's unread held calls carries into it.
+    _heldUnread.value = 0
     val saved = store?.load()
     if (saved != null) {
       _planAndReady.value = PlanAndReady()

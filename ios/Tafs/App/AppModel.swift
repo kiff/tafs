@@ -1095,7 +1095,7 @@ final class AppModel: ObservableObject {
         forgetAIConsent()
         accountGeneration += 1
         chatPlanNeeded = [:]; setupPlanNeeded = nil
-        tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; otherAgents = []; held = []; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
+        tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; otherAgents = []; held = []; heldUnread = 0; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
         alertsReady = nil
         canAnswerHolds = nil
         // The first run, in the same step that shows Home, so it never comes later over a screen already in use: once per
@@ -2203,7 +2203,7 @@ final class AppModel: ObservableObject {
         Keychain.delete(Self.alertHandoffAccount)
         store?.clear()
         chatPlanNeeded = [:]; setupPlanNeeded = nil
-        tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; held = []; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
+        tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; held = []; heldUnread = 0; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
         scriptPosition = [:]; templateOf = [:]
         mode = .signedOut
         notifyHeld()
@@ -3394,6 +3394,8 @@ final class AppModel: ObservableObject {
 
     func startSample() async {
         mode = .sample
+        // The sample never reads KIFF: no count of an account's unread held calls carries into it.
+        heldUnread = 0
         await loadSample()
         await loadBrief()
         save()
