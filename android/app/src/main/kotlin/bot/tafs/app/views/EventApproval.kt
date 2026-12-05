@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.shape.CircleShape
@@ -87,7 +88,9 @@ internal fun EventApprovalSheet(event: bot.tafs.app.kiff.KnobWire.Item, busy: Bo
     containerColor = Theme.background,
   ) {
     Column(
-      Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+      // Scrolls: on a short screen or a large font, the filters and Approve below them stay reachable (as the receipt sheet).
+      Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).navigationBarsPadding()
+        .padding(horizontal = 16.dp, vertical = 8.dp),
       verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
     ) {
       Text(event.label, style = scaled(24, FontWeight.Bold, Theme.ink, display = true))
