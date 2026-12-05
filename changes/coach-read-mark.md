@@ -1,0 +1,1 @@
+- **Coach's reads are connected again when KIFF kept them without their read mark.** When KIFF keeps one of Coach's tools with a read-only mark other than the tool's own, giving Coach its tools connects that tool again with the right mark, so a read like reading the plans on sale is never taken for a write and refused. tafs cloud ([docs/coach.md](../docs/coach.md)).
