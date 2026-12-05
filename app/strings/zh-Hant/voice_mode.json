@@ -1,0 +1,24 @@
+{
+  "voice_mode.call": "{taf}：{asks}。要繼續保留，還是稍後提醒您？",
+  "voice_mode.calls_waiting": {
+    "other": "有 {count} 個呼叫需要您。"
+  },
+  "voice_mode.ended": "語音模式已結束。",
+  "voice_mode.kept_for_screen": "這個我會留在畫面上給您看。",
+  "voice_mode.left_waiting": "已繼續保留。",
+  "voice_mode.listening": "正在聆聽",
+  "voice_mode.needs_your_phone": "這需要在手機上處理。",
+  "voice_mode.not_sent": "未傳送。",
+  "voice_mode.nothing_waits": "目前沒有需要您處理的事項。",
+  "voice_mode.read_back": "要傳送給{taf}嗎？{words}",
+  "voice_mode.reminder": "您要求提醒一個已保留的呼叫。請開啟「等您處理」查看待處理的項目。",
+  "voice_mode.reminder_before_lapse": "我會在到期前提醒您。",
+  "voice_mode.reminder_off": "tafs 的通知已關閉，因此無法提醒您。已繼續保留。",
+  "voice_mode.reminder_set": "我會在一小時後提醒您。",
+  "voice_mode.send_failed": "無法傳送，內容仍在訊息框中。",
+  "voice_mode.speaking": "正在說話",
+  "voice_mode.start": "與{taf}對話",
+  "voice_mode.stop": "結束語音模式",
+  "voice_mode.thats_all": "就這些。",
+  "voice_mode.thinking": "正在思考"
+}

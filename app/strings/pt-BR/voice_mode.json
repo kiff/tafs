@@ -1,0 +1,18 @@
+{
+  "voice_mode.call": "{taf}: {asks}. Deixo em espera ou aviso você mais tarde?",
+  "voice_mode.calls_waiting": {
+    "one": "Uma chamada precisa de você.",
+    "other": "{count} chamadas precisam de você."
+  },
+  "voice_mode.kept_for_screen": "Vou guardar isso para a sua tela.",
+  "voice_mode.listening": "Ouvindo",
+  "voice_mode.needs_your_phone": "Para isso, você precisa do celular.",
+  "voice_mode.nothing_waits": "Nada precisa de você.",
+  "voice_mode.read_back": "Enviar para {taf}: {words}?",
+  "voice_mode.reminder": "Você pediu um lembrete de uma chamada retida. Abra Precisa de você para ver o que está esperando.",
+  "voice_mode.reminder_off": "Os alertas do tafs estão desativados, então não consigo avisar você. Fica em espera.",
+  "voice_mode.reminder_set": "Aviso você daqui a uma hora.",
+  "voice_mode.speaking": "Falando",
+  "voice_mode.thats_all": "É isso.",
+  "voice_mode.thinking": "Pensando"
+}

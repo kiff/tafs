@@ -1,0 +1,25 @@
+{
+  "voice_mode.call": "{taf}: {asks}. დავტოვო მოლოდინში, თუ მოგვიანებით შეგახსენოთ?",
+  "voice_mode.calls_waiting": {
+    "one": "ერთი ზარი გელოდებათ.",
+    "other": "{count} ზარი გელოდებათ."
+  },
+  "voice_mode.ended": "ხმოვანი რეჟიმი დასრულდა.",
+  "voice_mode.kept_for_screen": "ამას ეკრანისთვის შევინახავ.",
+  "voice_mode.left_waiting": "მოლოდინში დარჩა.",
+  "voice_mode.listening": "მოსმენა",
+  "voice_mode.needs_your_phone": "ამისთვის ტელეფონი გჭირდებათ.",
+  "voice_mode.not_sent": "არ გაიგზავნა.",
+  "voice_mode.nothing_waits": "არაფერი გელოდებათ.",
+  "voice_mode.read_back": "გავუგზავნო {taf}-ს: {words}?",
+  "voice_mode.reminder": "თქვენ ითხოვეთ შეხსენება დაკავებულ ზარზე. გახსენით „გელოდებათ“, რომ ნახოთ, რა ელოდება.",
+  "voice_mode.reminder_before_lapse": "შეგახსენებთ, სანამ ვადა გაუვა.",
+  "voice_mode.reminder_off": "tafs-ის შეტყობინებები გამორთულია, ამიტომ ვერ შეგახსენებთ. მოლოდინში დარჩა.",
+  "voice_mode.reminder_set": "შეგახსენებთ ერთ საათში.",
+  "voice_mode.send_failed": "ვერ გაიგზავნა. ის შეტყობინების ველშია.",
+  "voice_mode.speaking": "ლაპარაკი",
+  "voice_mode.start": "საუბარი {taf}-თან",
+  "voice_mode.stop": "ხმოვანი რეჟიმიდან გასვლა",
+  "voice_mode.thats_all": "სულ ეს არის.",
+  "voice_mode.thinking": "ფიქრი"
+}

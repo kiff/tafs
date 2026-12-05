@@ -1,0 +1,25 @@
+{
+  "voice_mode.call": "{taf}: {asks}. Ta lë në pritje apo t'jua kujtoj më vonë?",
+  "voice_mode.calls_waiting": {
+    "one": "Një thirrje ju pret.",
+    "other": "{count} thirrje ju presin."
+  },
+  "voice_mode.ended": "Modaliteti zanor përfundoi.",
+  "voice_mode.kept_for_screen": "Do ta mbaj këtë për ekranin tuaj.",
+  "voice_mode.left_waiting": "Mbetet në pritje.",
+  "voice_mode.listening": "Po dëgjon",
+  "voice_mode.needs_your_phone": "Për këtë ju duhet telefoni.",
+  "voice_mode.not_sent": "Nuk u dërgua.",
+  "voice_mode.nothing_waits": "Asgjë nuk ju pret.",
+  "voice_mode.read_back": "T'i dërgohet {taf}: {words}?",
+  "voice_mode.reminder": "Kërkuat një kujtesë për një thirrje të mbajtur. Hapni \"Ju pret\" për të parë se çfarë pret.",
+  "voice_mode.reminder_before_lapse": "Do t'jua kujtoj para se të skadojë.",
+  "voice_mode.reminder_off": "Njoftimet e tafs janë të çaktivizuara, ndaj nuk mund t'jua kujtoj. Mbetet në pritje.",
+  "voice_mode.reminder_set": "Do t'jua kujtoj pas një ore.",
+  "voice_mode.send_failed": "Dërgimi dështoi. Është në kutinë e mesazhit.",
+  "voice_mode.speaking": "Po flet",
+  "voice_mode.start": "Fol me {taf}",
+  "voice_mode.stop": "Dil nga modaliteti zanor",
+  "voice_mode.thats_all": "Kaq ishte.",
+  "voice_mode.thinking": "Po mendon"
+}

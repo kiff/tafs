@@ -1,0 +1,25 @@
+{
+  "voice_mode.call": "{taf}: {asks}։ Թողնե՞մ սպասման մեջ, թե՞ ավելի ուշ հիշեցնեմ։",
+  "voice_mode.calls_waiting": {
+    "one": "Մեկ զանգ սպասում է ձեզ։",
+    "other": "{count} զանգ սպասում է ձեզ։"
+  },
+  "voice_mode.ended": "Ձայնային ռեժիմն ավարտվեց։",
+  "voice_mode.kept_for_screen": "Սա կպահեմ էկրանի համար։",
+  "voice_mode.left_waiting": "Մնաց սպասման մեջ։",
+  "voice_mode.listening": "Լսում է",
+  "voice_mode.needs_your_phone": "Սրա համար հեռախոսն է պետք։",
+  "voice_mode.not_sent": "Չի ուղարկվել։",
+  "voice_mode.nothing_waits": "Ոչինչ ձեզ չի սպասում։",
+  "voice_mode.read_back": "Ուղարկե՞լ {taf}-ին՝ {words}",
+  "voice_mode.reminder": "Դուք խնդրել եք հիշեցնել պահված զանգի մասին։ Բացեք «Սպասում է ձեզ»՝ տեսնելու համար, թե ինչ է սպասում։",
+  "voice_mode.reminder_before_lapse": "Կհիշեցնեմ, մինչև դրա ժամկետը լրանա։",
+  "voice_mode.reminder_off": "tafs-ի ծանուցումներն անջատված են, ուստի չեմ կարող հիշեցնել։ Մնաց սպասման մեջ։",
+  "voice_mode.reminder_set": "Կհիշեցնեմ մեկ ժամից։",
+  "voice_mode.send_failed": "Չհաջողվեց ուղարկել։ Այն հաղորդագրության դաշտում է։",
+  "voice_mode.speaking": "Խոսում է",
+  "voice_mode.start": "Խոսել {taf}-ի հետ",
+  "voice_mode.stop": "Դուրս գալ ձայնային ռեժիմից",
+  "voice_mode.thats_all": "Այսքանը։",
+  "voice_mode.thinking": "Մտածում է"
+}

@@ -1,0 +1,25 @@
+{
+  "voice_mode.call": "{taf}: {asks}. Hold it, or remind me later?",
+  "voice_mode.calls_waiting": {
+    "one": "One call needs you.",
+    "other": "{count} calls need you."
+  },
+  "voice_mode.ended": "Voice mode ended.",
+  "voice_mode.kept_for_screen": "I'll keep that for your screen.",
+  "voice_mode.left_waiting": "Left waiting.",
+  "voice_mode.listening": "Listening",
+  "voice_mode.needs_your_phone": "Needs your phone.",
+  "voice_mode.not_sent": "Not sent.",
+  "voice_mode.nothing_waits": "Nothing needs you.",
+  "voice_mode.read_back": "Send to {taf}: {words}?",
+  "voice_mode.reminder": "You asked to be reminded of a held call. Open Needs you to see what's waiting.",
+  "voice_mode.reminder_before_lapse": "I'll remind you before it lapses.",
+  "voice_mode.reminder_off": "Alerts are off for tafs, so I can't remind you. Left waiting.",
+  "voice_mode.reminder_set": "I'll remind you in an hour.",
+  "voice_mode.send_failed": "Couldn't send. It's in the box.",
+  "voice_mode.speaking": "Speaking",
+  "voice_mode.start": "Talk with {taf}",
+  "voice_mode.stop": "End voice mode",
+  "voice_mode.thats_all": "That's all.",
+  "voice_mode.thinking": "Thinking"
+}

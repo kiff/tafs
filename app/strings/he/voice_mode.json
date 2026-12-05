@@ -1,0 +1,26 @@
+{
+  "voice_mode.call": "{taf}: {asks}. להשאיר בהמתנה, או להזכיר לך אחר כך?",
+  "voice_mode.calls_waiting": {
+    "one": "קריאה אחת זקוקה לך.",
+    "two": "שתי קריאות זקוקות לך.",
+    "other": "{count} קריאות זקוקות לך."
+  },
+  "voice_mode.ended": "מצב קולי הסתיים.",
+  "voice_mode.kept_for_screen": "אשמור את זה בשבילך למסך.",
+  "voice_mode.left_waiting": "נשאר בהמתנה.",
+  "voice_mode.listening": "מאזין",
+  "voice_mode.needs_your_phone": "בשביל זה צריך את הטלפון.",
+  "voice_mode.not_sent": "לא נשלח.",
+  "voice_mode.nothing_waits": "אין שום דבר שזקוק לך.",
+  "voice_mode.read_back": "לשלוח ל-{taf}: {words}?",
+  "voice_mode.reminder": "ביקשת תזכורת על קריאה מוחזקת. אפשר לפתוח את \"זקוק לך\" כדי לראות מה ממתין.",
+  "voice_mode.reminder_before_lapse": "אזכיר לך לפני שתוקפה יפוג.",
+  "voice_mode.reminder_off": "ההתראות של tafs כבויות, ולכן אין לי אפשרות להזכיר לך. נשאר בהמתנה.",
+  "voice_mode.reminder_set": "אזכיר לך בעוד שעה.",
+  "voice_mode.send_failed": "השליחה נכשלה. זה בתיבת ההודעה.",
+  "voice_mode.speaking": "מדבר",
+  "voice_mode.start": "שיחה עם {taf}",
+  "voice_mode.stop": "יציאה ממצב קולי",
+  "voice_mode.thats_all": "זה הכול.",
+  "voice_mode.thinking": "חושב"
+}

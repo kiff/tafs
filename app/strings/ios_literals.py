@@ -23,6 +23,7 @@ KEPT_FILES = {
     "Design/AppRoutes.swift": "the generated routes (app/routes.py): paths and line keys, not words",
     "Services/KnobSample.swift": "the knob's server-shaped sample",
     "Drive/": "the drive's lines, which only Coach reads",
+    "Services/VoiceWords.swift": "the words voice mode recognizes, in each language it has; heard, never shown or spoken",
 }
 
 # Just before a literal: it is data. A comparison, a pattern, a subscript's key, a path, an identifier.

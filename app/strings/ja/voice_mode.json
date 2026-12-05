@@ -1,0 +1,24 @@
+{
+  "voice_mode.call": "{taf}：{asks}。このまま保留しますか、それとも後でお知らせしますか？",
+  "voice_mode.calls_waiting": {
+    "other": "{count}件の呼び出しが確認を待っています。"
+  },
+  "voice_mode.ended": "音声モードを終了しました。",
+  "voice_mode.kept_for_screen": "画面で見られるように残しておきます。",
+  "voice_mode.left_waiting": "保留のままにしました。",
+  "voice_mode.listening": "聞き取り中",
+  "voice_mode.needs_your_phone": "スマートフォンが必要です。",
+  "voice_mode.not_sent": "送信しませんでした。",
+  "voice_mode.nothing_waits": "確認が必要なものはありません。",
+  "voice_mode.read_back": "{taf}に送信しますか？{words}",
+  "voice_mode.reminder": "保留中の呼び出しのリマインダーを依頼されていました。「要確認」を開いて、待っている内容を確認してください。",
+  "voice_mode.reminder_before_lapse": "期限が切れる前にお知らせします。",
+  "voice_mode.reminder_off": "tafsの通知がオフのため、お知らせできません。保留のままにしました。",
+  "voice_mode.reminder_set": "一時間後にお知らせします。",
+  "voice_mode.send_failed": "送信できませんでした。メッセージ欄に残っています。",
+  "voice_mode.speaking": "話し中",
+  "voice_mode.start": "{taf}と話す",
+  "voice_mode.stop": "音声モードを終了",
+  "voice_mode.thats_all": "以上です。",
+  "voice_mode.thinking": "考え中"
+}

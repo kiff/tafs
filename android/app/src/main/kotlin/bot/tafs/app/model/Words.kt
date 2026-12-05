@@ -3199,6 +3199,28 @@ object Words {
     val voiceBecomesTextDeviceNot: String get() = Res.s(R.string.voice_voice_becomes_text_device_not)
     val whatYouSaidStaysMessage: String get() = Res.s(R.string.voice_what_you_said_stays_message)
   }
+  object VoiceMode {
+    fun call(taf: String, asks: String): String = Res.s(R.string.voice_mode_call, taf, asks)
+    fun callsWaiting(count: Int): String = Res.p(R.plurals.voice_mode_calls_waiting, count, Res.number(count))
+    val ended: String get() = Res.s(R.string.voice_mode_ended)
+    val keptForScreen: String get() = Res.s(R.string.voice_mode_kept_for_screen)
+    val leftWaiting: String get() = Res.s(R.string.voice_mode_left_waiting)
+    val listening: String get() = Res.s(R.string.voice_mode_listening)
+    val needsYourPhone: String get() = Res.s(R.string.voice_mode_needs_your_phone)
+    val notSent: String get() = Res.s(R.string.voice_mode_not_sent)
+    val nothingWaits: String get() = Res.s(R.string.voice_mode_nothing_waits)
+    fun readBack(taf: String, words: String): String = Res.s(R.string.voice_mode_read_back, taf, words)
+    val reminder: String get() = Res.s(R.string.voice_mode_reminder)
+    val reminderBeforeLapse: String get() = Res.s(R.string.voice_mode_reminder_before_lapse)
+    val reminderOff: String get() = Res.s(R.string.voice_mode_reminder_off)
+    val reminderSet: String get() = Res.s(R.string.voice_mode_reminder_set)
+    val sendFailed: String get() = Res.s(R.string.voice_mode_send_failed)
+    val speaking: String get() = Res.s(R.string.voice_mode_speaking)
+    fun start(taf: String): String = Res.s(R.string.voice_mode_start, taf)
+    val stop: String get() = Res.s(R.string.voice_mode_stop)
+    val thatsAll: String get() = Res.s(R.string.voice_mode_thats_all)
+    val thinking: String get() = Res.s(R.string.voice_mode_thinking)
+  }
   object Watch {
     val allChats: String get() = Res.s(R.string.watch_all_chats)
     val allYourTafs: String get() = Res.s(R.string.watch_all_your_tafs)

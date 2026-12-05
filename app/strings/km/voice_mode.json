@@ -1,0 +1,24 @@
+{
+  "voice_mode.call": "{taf}៖ {asks}។ ទុកឱ្យរង់ចាំ ឬរំលឹកអ្នកពេលក្រោយ?",
+  "voice_mode.calls_waiting": {
+    "other": "ការហៅ {count} ត្រូវការអ្នក។"
+  },
+  "voice_mode.ended": "របៀបសំឡេងបានបញ្ចប់។",
+  "voice_mode.kept_for_screen": "ខ្ញុំនឹងទុកវាសម្រាប់អេក្រង់របស់អ្នក។",
+  "voice_mode.left_waiting": "បានទុកឱ្យរង់ចាំ។",
+  "voice_mode.listening": "កំពុងស្តាប់",
+  "voice_mode.needs_your_phone": "ការនេះត្រូវការទូរសព្ទរបស់អ្នក។",
+  "voice_mode.not_sent": "មិនបានផ្ញើទេ។",
+  "voice_mode.nothing_waits": "គ្មានអ្វីត្រូវការអ្នកទេ។",
+  "voice_mode.read_back": "ផ្ញើទៅ {taf}៖ {words}?",
+  "voice_mode.reminder": "អ្នកបានស្នើឱ្យរំលឹកអំពីការហៅដែលផ្អាកទុក។ បើក «ត្រូវការអ្នក» ដើម្បីមើលអ្វីដែលកំពុងរង់ចាំ។",
+  "voice_mode.reminder_before_lapse": "នឹងរំលឹកអ្នកមុនពេលវាផុតកំណត់។",
+  "voice_mode.reminder_off": "ការជូនដំណឹងរបស់ tafs ត្រូវបានបិទ ដូច្នេះមិនអាចរំលឹកអ្នកបានទេ។ បានទុកឱ្យរង់ចាំ។",
+  "voice_mode.reminder_set": "នឹងរំលឹកអ្នកក្នុងរយៈពេលមួយម៉ោង។",
+  "voice_mode.send_failed": "មិនអាចផ្ញើបានទេ។ វានៅក្នុងប្រអប់សារ។",
+  "voice_mode.speaking": "កំពុងនិយាយ",
+  "voice_mode.start": "និយាយជាមួយ {taf}",
+  "voice_mode.stop": "បញ្ចប់របៀបសំឡេង",
+  "voice_mode.thats_all": "ត្រឹមប៉ុណ្ណេះ។",
+  "voice_mode.thinking": "កំពុងគិត"
+}

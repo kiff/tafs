@@ -1,0 +1,25 @@
+{
+  "voice_mode.call": "{taf}: {asks}. Да го оставам да чека или да те потсетам подоцна?",
+  "voice_mode.calls_waiting": {
+    "one": "{count} барање те чека.",
+    "other": "{count} барања те чекаат."
+  },
+  "voice_mode.ended": "Гласовниот режим заврши.",
+  "voice_mode.kept_for_screen": "Ова ќе ти го чувам за екранот.",
+  "voice_mode.left_waiting": "Оставено да чека.",
+  "voice_mode.listening": "Слушам",
+  "voice_mode.needs_your_phone": "За ова ти треба телефонот.",
+  "voice_mode.not_sent": "Не е испратено.",
+  "voice_mode.nothing_waits": "Ништо не те чека.",
+  "voice_mode.read_back": "Да испратам на {taf}: {words}?",
+  "voice_mode.reminder": "Побара потсетник за задржано барање. Отвори „Те чека“ за да видиш што чека.",
+  "voice_mode.reminder_before_lapse": "Ќе те потсетам пред да истече.",
+  "voice_mode.reminder_off": "Известувањата за tafs се исклучени, па не можам да те потсетам. Оставено да чека.",
+  "voice_mode.reminder_set": "Ќе те потсетам за еден час.",
+  "voice_mode.send_failed": "Не можеше да се испрати. Во полето за порака е.",
+  "voice_mode.speaking": "Зборувам",
+  "voice_mode.start": "Разговор со {taf}",
+  "voice_mode.stop": "Излези од гласовниот режим",
+  "voice_mode.thats_all": "Тоа е сè.",
+  "voice_mode.thinking": "Размислувам"
+}

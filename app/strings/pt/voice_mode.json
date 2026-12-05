@@ -1,0 +1,25 @@
+{
+  "voice_mode.call": "{taf}: {asks}. Deixo em espera ou aviso mais tarde?",
+  "voice_mode.calls_waiting": {
+    "one": "Uma chamada precisa de si.",
+    "other": "{count} chamadas precisam de si."
+  },
+  "voice_mode.ended": "Modo de voz terminado.",
+  "voice_mode.kept_for_screen": "Guardo isto para o ecrã.",
+  "voice_mode.left_waiting": "Fica em espera.",
+  "voice_mode.listening": "A ouvir",
+  "voice_mode.needs_your_phone": "Para isto, precisa do telemóvel.",
+  "voice_mode.not_sent": "Não enviado.",
+  "voice_mode.nothing_waits": "Nada precisa de si.",
+  "voice_mode.read_back": "Enviar a {taf}: {words}?",
+  "voice_mode.reminder": "Pediu um lembrete de uma chamada retida. Abra Precisa de si para ver o que está à espera.",
+  "voice_mode.reminder_before_lapse": "Aviso antes de expirar.",
+  "voice_mode.reminder_off": "Os alertas do tafs estão desativados, por isso não consigo avisar. Fica em espera.",
+  "voice_mode.reminder_set": "Aviso dentro de uma hora.",
+  "voice_mode.send_failed": "Não foi possível enviar. Está na caixa de mensagem.",
+  "voice_mode.speaking": "A falar",
+  "voice_mode.start": "Falar com {taf}",
+  "voice_mode.stop": "Sair do modo de voz",
+  "voice_mode.thats_all": "É tudo.",
+  "voice_mode.thinking": "A pensar"
+}

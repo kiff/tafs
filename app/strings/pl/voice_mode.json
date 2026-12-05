@@ -1,0 +1,27 @@
+{
+  "voice_mode.call": "{taf}: {asks}. Zostawić w oczekiwaniu czy przypomnieć później?",
+  "voice_mode.calls_waiting": {
+    "one": "Czeka na Ciebie jedno wywołanie.",
+    "few": "Czekają na Ciebie {count} wywołania.",
+    "many": "Czeka na Ciebie {count} wywołań.",
+    "other": "Czeka na Ciebie {count} wywołania."
+  },
+  "voice_mode.ended": "Tryb głosowy zakończony.",
+  "voice_mode.kept_for_screen": "Zachowam to na ekran.",
+  "voice_mode.left_waiting": "Zostawione w oczekiwaniu.",
+  "voice_mode.listening": "Słucha",
+  "voice_mode.needs_your_phone": "Do tego potrzebny jest telefon.",
+  "voice_mode.not_sent": "Nie wysłano.",
+  "voice_mode.nothing_waits": "Nic na Ciebie nie czeka.",
+  "voice_mode.read_back": "Wysłać do {taf}: {words}?",
+  "voice_mode.reminder": "Poproszono o przypomnienie o oczekującym wywołaniu. Otwórz Czeka na Ciebie, aby zobaczyć, co czeka.",
+  "voice_mode.reminder_before_lapse": "Przypomnę, zanim wygaśnie.",
+  "voice_mode.reminder_off": "Powiadomienia tafs są wyłączone, więc nie mogę przypomnieć. Zostawione w oczekiwaniu.",
+  "voice_mode.reminder_set": "Przypomnę za godzinę.",
+  "voice_mode.send_failed": "Nie udało się wysłać. Tekst jest w polu wiadomości.",
+  "voice_mode.speaking": "Mówi",
+  "voice_mode.start": "Rozmowa z {taf}",
+  "voice_mode.stop": "Zakończ tryb głosowy",
+  "voice_mode.thats_all": "To wszystko.",
+  "voice_mode.thinking": "Myśli"
+}

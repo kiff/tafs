@@ -1,0 +1,25 @@
+{
+  "voice_mode.call": "{taf}: {asks}. Laten wachten, of later herinneren?",
+  "voice_mode.calls_waiting": {
+    "one": "Eén aanroep wacht op je.",
+    "other": "{count} aanroepen wachten op je."
+  },
+  "voice_mode.ended": "Spraakmodus beëindigd.",
+  "voice_mode.kept_for_screen": "Dat bewaar ik voor je scherm.",
+  "voice_mode.left_waiting": "Blijft wachten.",
+  "voice_mode.listening": "Luistert",
+  "voice_mode.needs_your_phone": "Hiervoor heb je je telefoon nodig.",
+  "voice_mode.not_sent": "Niet verstuurd.",
+  "voice_mode.nothing_waits": "Er wacht niets op je.",
+  "voice_mode.read_back": "Naar {taf} sturen: {words}?",
+  "voice_mode.reminder": "Je vroeg om een herinnering aan een vastgehouden aanroep. Open Wacht op jou om te zien wat er wacht.",
+  "voice_mode.reminder_before_lapse": "Ik herinner je eraan voordat hij vervalt.",
+  "voice_mode.reminder_off": "Meldingen voor tafs staan uit, dus ik kan je er niet aan herinneren. Blijft wachten.",
+  "voice_mode.reminder_set": "Ik herinner je er over een uur aan.",
+  "voice_mode.send_failed": "Versturen lukte niet. Het staat in het berichtvak.",
+  "voice_mode.speaking": "Spreekt",
+  "voice_mode.start": "Praat met {taf}",
+  "voice_mode.stop": "Spraakmodus stoppen",
+  "voice_mode.thats_all": "Dat was alles.",
+  "voice_mode.thinking": "Denkt na"
+}

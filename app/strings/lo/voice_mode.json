@@ -1,0 +1,24 @@
+{
+  "voice_mode.call": "{taf}: {asks}. ໃຫ້ລໍຖ້າໄວ້ ຫຼື ເຕືອນທ່ານພາຍຫຼັງ?",
+  "voice_mode.calls_waiting": {
+    "other": "ການໂທ {count} ຕ້ອງການທ່ານ."
+  },
+  "voice_mode.ended": "ໂໝດສຽງສິ້ນສຸດແລ້ວ.",
+  "voice_mode.kept_for_screen": "ຂ້ອຍຈະເກັບໄວ້ໃຫ້ທ່ານເບິ່ງໃນໜ້າຈໍ.",
+  "voice_mode.left_waiting": "ປ່ອຍໃຫ້ລໍຖ້າແລ້ວ.",
+  "voice_mode.listening": "ກຳລັງຟັງ",
+  "voice_mode.needs_your_phone": "ອັນນີ້ຕ້ອງໃຊ້ໂທລະສັບຂອງທ່ານ.",
+  "voice_mode.not_sent": "ບໍ່ໄດ້ສົ່ງ.",
+  "voice_mode.nothing_waits": "ບໍ່ມີຫຍັງຕ້ອງການທ່ານ.",
+  "voice_mode.read_back": "ສົ່ງຫາ {taf}: {words} ບໍ?",
+  "voice_mode.reminder": "ທ່ານໄດ້ຂໍໃຫ້ເຕືອນກ່ຽວກັບການໂທທີ່ພັກໄວ້. ເປີດ \"ຕ້ອງການທ່ານ\" ເພື່ອເບິ່ງວ່າມີຫຍັງລໍຖ້າຢູ່.",
+  "voice_mode.reminder_before_lapse": "ຈະເຕືອນທ່ານກ່ອນມັນໝົດອາຍຸ.",
+  "voice_mode.reminder_off": "ການແຈ້ງເຕືອນຂອງ tafs ປິດຢູ່, ສະນັ້ນຈຶ່ງເຕືອນທ່ານບໍ່ໄດ້. ປ່ອຍໃຫ້ລໍຖ້າແລ້ວ.",
+  "voice_mode.reminder_set": "ຈະເຕືອນທ່ານໃນອີກໜຶ່ງຊົ່ວໂມງ.",
+  "voice_mode.send_failed": "ສົ່ງບໍ່ໄດ້. ມັນຢູ່ໃນກ່ອງຂໍ້ຄວາມ.",
+  "voice_mode.speaking": "ກຳລັງເວົ້າ",
+  "voice_mode.start": "ລົມກັບ {taf}",
+  "voice_mode.stop": "ອອກຈາກໂໝດສຽງ",
+  "voice_mode.thats_all": "ມີເທົ່ານີ້.",
+  "voice_mode.thinking": "ກຳລັງຄິດ"
+}

@@ -359,6 +359,14 @@ protocol SpeechEngine: AnyObject {
 /// callback handed to them is made in a nonisolated function, never here.
 @MainActor
 final class DeviceSpeech: SpeechEngine {
+    /// Voice mode (`VoiceMode`): the mic and the device's voice share one session in voice-chat mode, whose echo
+    /// cancelling keeps the phone from hearing itself, and the session stays up between turns. Dictation records alone.
+    let voiceChat: Bool
+
+    init(voiceChat: Bool = false) {
+        self.voiceChat = voiceChat
+    }
+
     private let audio = AVAudioEngine()
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
@@ -396,15 +404,14 @@ final class DeviceSpeech: SpeechEngine {
             throw DictationError.unavailable
         }
         let session = AVAudioSession.sharedInstance()
-        try session.setCategory(.record, mode: .measurement, options: .duckOthers)
+        if voiceChat {
+            try session.setCategory(.playAndRecord, mode: .voiceChat, options: [.duckOthers, .allowBluetooth, .defaultToSpeaker])
+        } else {
+            try session.setCategory(.record, mode: .measurement, options: .duckOthers)
+        }
         try session.setActive(true, options: .notifyOthersOnDeactivation)
 
-        let request = SFSpeechAudioBufferRecognitionRequest()
-        // On the device only: never sent to a server.
-        request.requiresOnDeviceRecognition = true
-        request.shouldReportPartialResults = true
-        request.addsPunctuation = true
-        request.contextualStrings = hints
+        let request = Self.request(hints: hints)
         self.request = request
 
         let input = audio.inputNode
@@ -421,7 +428,19 @@ final class DeviceSpeech: SpeechEngine {
         task?.finish()
         request = nil
         task = nil
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        // Voice mode keeps the session for the device's voice; its own end lets it go.
+        if !voiceChat { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
+    }
+
+    /// What's asked of the recognizer, for dictation and voice mode alike: on the device only, never sent to a server, so
+    /// an OS default can't bring a server back (a test pins it).
+    static func request(hints: [String]) -> SFSpeechAudioBufferRecognitionRequest {
+        let request = SFSpeechAudioBufferRecognitionRequest()
+        request.requiresOnDeviceRecognition = true
+        request.shouldReportPartialResults = true
+        request.addsPunctuation = true
+        request.contextualStrings = hints
+        return request
     }
 
     /// The language's recognizer, when it runs on the device.

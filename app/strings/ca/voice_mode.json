@@ -1,0 +1,25 @@
+{
+  "voice_mode.call": "{taf}: {asks}. La deixo en espera o t'ho recordo més tard?",
+  "voice_mode.calls_waiting": {
+    "one": "Una crida et necessita.",
+    "other": "{count} crides et necessiten."
+  },
+  "voice_mode.ended": "S'ha acabat el mode de veu.",
+  "voice_mode.kept_for_screen": "Ho guardo per a la teva pantalla.",
+  "voice_mode.left_waiting": "Queda en espera.",
+  "voice_mode.listening": "Escoltant",
+  "voice_mode.needs_your_phone": "Per a això necessites el telèfon.",
+  "voice_mode.not_sent": "No enviat.",
+  "voice_mode.nothing_waits": "No hi ha res que et necessiti.",
+  "voice_mode.read_back": "Vols enviar a {taf}: {words}?",
+  "voice_mode.reminder": "Has demanat un recordatori d'una crida retinguda. Obre «Et necessita» per veure què espera.",
+  "voice_mode.reminder_before_lapse": "T'ho recordaré abans que caduqui.",
+  "voice_mode.reminder_off": "Les alertes de tafs estan desactivades, així que no t'ho puc recordar. Queda en espera.",
+  "voice_mode.reminder_set": "T'ho recordaré d'aquí a una hora.",
+  "voice_mode.send_failed": "No s'ha pogut enviar. És al quadre de missatge.",
+  "voice_mode.speaking": "Parlant",
+  "voice_mode.start": "Parla amb {taf}",
+  "voice_mode.stop": "Surt del mode de veu",
+  "voice_mode.thats_all": "Això és tot.",
+  "voice_mode.thinking": "Pensant"
+}

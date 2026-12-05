@@ -1,0 +1,25 @@
+{
+  "voice_mode.call": "{taf} : {asks}. Je le laisse en attente, ou je vous le rappelle plus tard ?",
+  "voice_mode.calls_waiting": {
+    "one": "Un appel vous attend.",
+    "other": "{count} appels vous attendent."
+  },
+  "voice_mode.ended": "Mode vocal terminé.",
+  "voice_mode.kept_for_screen": "Je garde ça pour votre écran.",
+  "voice_mode.left_waiting": "Laissé en attente.",
+  "voice_mode.listening": "Écoute",
+  "voice_mode.needs_your_phone": "Il faut votre téléphone pour cela.",
+  "voice_mode.not_sent": "Non envoyé.",
+  "voice_mode.nothing_waits": "Rien ne vous attend.",
+  "voice_mode.read_back": "Envoyer à {taf} : {words} ?",
+  "voice_mode.reminder": "Vous avez demandé un rappel pour un appel retenu. Ouvrez Vous attend pour voir ce qui attend.",
+  "voice_mode.reminder_before_lapse": "Je vous le rappellerai avant qu'il expire.",
+  "voice_mode.reminder_off": "Les alertes de tafs sont désactivées, je ne peux donc pas vous le rappeler. Laissé en attente.",
+  "voice_mode.reminder_set": "Je vous le rappellerai dans une heure.",
+  "voice_mode.send_failed": "Envoi impossible. C'est dans le champ de message.",
+  "voice_mode.speaking": "Parle",
+  "voice_mode.start": "Parler avec {taf}",
+  "voice_mode.stop": "Quitter le mode vocal",
+  "voice_mode.thats_all": "C'est tout.",
+  "voice_mode.thinking": "Réfléchit"
+}

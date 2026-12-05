@@ -1,0 +1,25 @@
+{
+  "voice_mode.call": "{taf}: {asks}. Да го оставя да чака, или да ви напомня по-късно?",
+  "voice_mode.calls_waiting": {
+    "one": "Една заявка ви чака.",
+    "other": "{count} заявки ви чакат."
+  },
+  "voice_mode.ended": "Гласовият режим приключи.",
+  "voice_mode.kept_for_screen": "Ще го запазя за екрана ви.",
+  "voice_mode.left_waiting": "Остава да чака.",
+  "voice_mode.listening": "Слуша",
+  "voice_mode.needs_your_phone": "За това ви трябва телефонът.",
+  "voice_mode.not_sent": "Не е изпратено.",
+  "voice_mode.nothing_waits": "Нищо не ви чака.",
+  "voice_mode.read_back": "Да изпратя ли до {taf}: {words}?",
+  "voice_mode.reminder": "Поискахте напомняне за задържана заявка. Отворете „Чака ви“, за да видите какво чака.",
+  "voice_mode.reminder_before_lapse": "Ще ви напомня, преди да изтече.",
+  "voice_mode.reminder_off": "Известията за tafs са изключени, затова не мога да ви напомня. Остава да чака.",
+  "voice_mode.reminder_set": "Ще ви напомня след час.",
+  "voice_mode.send_failed": "Не можа да се изпрати. В полето за съобщение е.",
+  "voice_mode.speaking": "Говори",
+  "voice_mode.start": "Разговор с {taf}",
+  "voice_mode.stop": "Изход от гласовия режим",
+  "voice_mode.thats_all": "Това е всичко.",
+  "voice_mode.thinking": "Мисли"
+}

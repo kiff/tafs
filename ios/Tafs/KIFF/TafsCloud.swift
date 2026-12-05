@@ -1570,13 +1570,17 @@ final class TafsCloud {
         let attachments: [String]?
         /// The message's own id, the same on the stream and the plain send that takes its place.
         let clientMessageID: String?
+        /// Voice mode's words (docs/chat.md): tafs cloud refuses a spoken send that would answer a question that gates
+        /// an action (409 `needs_your_phone`). Sent only when true; typed words carry none.
+        let spoken: Bool?
         enum CodingKeys: String, CodingKey {
             case text, session, attachments, newChat = "new_chat", newChatAfterHandover = "new_chat_after_handover"
-            case clientMessageID = "client_message_id"
+            case clientMessageID = "client_message_id", spoken
         }
 
-        init(_ text: String, _ target: ChatTarget, files: [AttachmentRef] = [], messageID: UUID? = nil) {
+        init(_ text: String, _ target: ChatTarget, files: [AttachmentRef] = [], messageID: UUID? = nil, spoken: Bool = false) {
             self.text = text
+            self.spoken = spoken ? true : nil
             clientMessageID = TafsCloud.messageID(messageID)
             session = target.session
             newChat = target.newChat ? true : nil
@@ -1750,9 +1754,13 @@ final class TafsCloud {
     /// Sends the owner's message: into the taf's current run, or a new one.
     /// `messageID`: the message's own id, as on its stream, so a message sent again is acted on once.
     func sendMessage(_ id: String, text: String, to target: ChatTarget = .live, files: [AttachmentRef] = [],
-                     messageID: UUID? = nil) async throws -> Sent {
-        try await send("POST", "/v1/tafs/\(escaped(id))/messages", body: MessageBody(text, target, files: files, messageID: messageID))
+                     messageID: UUID? = nil, spoken: Bool = false) async throws -> Sent {
+        try await send("POST", "/v1/tafs/\(escaped(id))/messages",
+                       body: MessageBody(text, target, files: files, messageID: messageID, spoken: spoken))
     }
+
+    /// 409: a spoken send would answer a question that gates an action (docs/chat.md): it needs the phone's screen.
+    nonisolated static let needsYourPhone = "needs_your_phone"
 
     /// 409: this message's id (`client_message_id`) was already used for another message.
     nonisolated static let dedupKeyConflict = "dedup_key_conflict"
@@ -1957,7 +1965,7 @@ final class TafsCloud {
     /// Sends the owner's message with its run streamed: returns once tafs cloud took it,
     /// with the run's events to follow. A refusal throws, as `sendMessage` does.
     func streamMessage(_ id: String, text: String, to target: ChatTarget = .live, files: [AttachmentRef] = [],
-                       messageID: UUID? = nil) async throws -> AsyncThrowingStream<StreamEvent, Error> {
+                       messageID: UUID? = nil, spoken: Bool = false) async throws -> AsyncThrowingStream<StreamEvent, Error> {
         guard let url = URL(string: "/v1/tafs/\(escaped(id))/messages/stream", relativeTo: streamURL) else {
             throw CloudError(status: 0, message: Words.Error.badPath)
         }
@@ -1968,7 +1976,7 @@ final class TafsCloud {
         request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
         request.setValue(KIFFClient.acceptLanguageHeader, forHTTPHeaderField: "Accept-Language")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(MessageBody(text, target, files: files, messageID: messageID))
+        request.httpBody = try JSONEncoder().encode(MessageBody(text, target, files: files, messageID: messageID, spoken: spoken))
         guard let token else { throw CloudError(status: 401, message: Words.Error.signInFirst) }
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
 

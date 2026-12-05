@@ -5938,6 +5938,48 @@ enum Words {
         /// What you said stays in the message box, unsent.
         static var whatYouSaidStaysMessage: String { Words.line("voice.what_you_said_stays_message") }
     }
+    enum VoiceMode {
+        /// {taf}: {asks}. Hold it, or remind me later?
+        static func call(taf: String, asks: String) -> String { Words.line("voice_mode.call", taf, asks) }
+        /// {count} calls need you.
+        static func callsWaiting(count: Int) -> String { Words.count("voice_mode.calls_waiting", count) }
+        /// Voice mode ended.
+        static var ended: String { Words.line("voice_mode.ended") }
+        /// I'll keep that for your screen.
+        static var keptForScreen: String { Words.line("voice_mode.kept_for_screen") }
+        /// Left waiting.
+        static var leftWaiting: String { Words.line("voice_mode.left_waiting") }
+        /// Listening
+        static var listening: String { Words.line("voice_mode.listening") }
+        /// Needs your phone.
+        static var needsYourPhone: String { Words.line("voice_mode.needs_your_phone") }
+        /// Not sent.
+        static var notSent: String { Words.line("voice_mode.not_sent") }
+        /// Nothing needs you.
+        static var nothingWaits: String { Words.line("voice_mode.nothing_waits") }
+        /// Send to {taf}: {words}?
+        static func readBack(taf: String, words: String) -> String { Words.line("voice_mode.read_back", taf, words) }
+        /// You asked to be reminded of a held call. Open Needs you to see what's waiting.
+        static var reminder: String { Words.line("voice_mode.reminder") }
+        /// I'll remind you before it lapses.
+        static var reminderBeforeLapse: String { Words.line("voice_mode.reminder_before_lapse") }
+        /// Alerts are off for tafs, so I can't remind you. Left waiting.
+        static var reminderOff: String { Words.line("voice_mode.reminder_off") }
+        /// I'll remind you in an hour.
+        static var reminderSet: String { Words.line("voice_mode.reminder_set") }
+        /// Couldn't send. It's in the box.
+        static var sendFailed: String { Words.line("voice_mode.send_failed") }
+        /// Speaking
+        static var speaking: String { Words.line("voice_mode.speaking") }
+        /// Talk with {taf}
+        static func start(taf: String) -> String { Words.line("voice_mode.start", taf) }
+        /// End voice mode
+        static var stop: String { Words.line("voice_mode.stop") }
+        /// That's all.
+        static var thatsAll: String { Words.line("voice_mode.thats_all") }
+        /// Thinking
+        static var thinking: String { Words.line("voice_mode.thinking") }
+    }
     enum Watch {
         /// All chats
         static var allChats: String { Words.line("watch.all_chats") }

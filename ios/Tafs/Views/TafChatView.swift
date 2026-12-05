@@ -475,6 +475,10 @@ struct TafChatView: View {
             HStack(alignment: .center, spacing: 10) {
                 if model.filesTarget(key) != nil { AttachButton(key: key) }
                 Spacer()
+            // Voice mode (behind its switch until iOS 1.3): talk to the taf and hear its reply.
+            if VoiceMode.on, model.mode == .kiff, VoiceWords.hears(model.dictation.language.id) {
+                VoiceButton(tafID: tafID, name: name, model: model)
+            }
             // Speak instead of typing (kiff/tafs#208): the words wait in the box, unsent.
             MicButton(dictation: model.dictation, text: $draft)
             if thinking && empty {

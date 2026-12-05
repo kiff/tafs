@@ -1,0 +1,25 @@
+{
+  "voice_mode.call": "{taf}: {asks}. Gözləməyə saxlayım, yoxsa sonra xatırladım?",
+  "voice_mode.calls_waiting": {
+    "one": "Bir çağırış sizi gözləyir.",
+    "other": "{count} çağırış sizi gözləyir."
+  },
+  "voice_mode.ended": "Səs rejimi bitdi.",
+  "voice_mode.kept_for_screen": "Bunu ekranınız üçün saxlayıram.",
+  "voice_mode.left_waiting": "Gözləməyə saxlanıldı.",
+  "voice_mode.listening": "Dinlənilir",
+  "voice_mode.needs_your_phone": "Bunun üçün telefonunuz lazımdır.",
+  "voice_mode.not_sent": "Göndərilmədi.",
+  "voice_mode.nothing_waits": "Sizi gözləyən heç nə yoxdur.",
+  "voice_mode.read_back": "{taf} adlı tafa göndərilsin? {words}",
+  "voice_mode.reminder": "Saxlanılan çağırış barədə xatırlatma istədiniz. Nəyin gözlədiyini görmək üçün «Sizi gözləyir» bölməsini açın.",
+  "voice_mode.reminder_before_lapse": "Vaxtı bitməzdən əvvəl xatırladacağam.",
+  "voice_mode.reminder_off": "tafs üçün bildirişlər söndürülüb, ona görə xatırlada bilmirəm. Gözləməyə saxlanıldı.",
+  "voice_mode.reminder_set": "Bir saatdan sonra xatırladacağam.",
+  "voice_mode.send_failed": "Göndərmək alınmadı. Mesaj qutusundadır.",
+  "voice_mode.speaking": "Danışır",
+  "voice_mode.start": "{taf} ilə danış",
+  "voice_mode.stop": "Səs rejimindən çıx",
+  "voice_mode.thats_all": "Bu qədər.",
+  "voice_mode.thinking": "Düşünür"
+}
