@@ -95,8 +95,12 @@ export function address(from: string): string {
 
 /** The display name in "Name <a@b>", unquoted; undefined when there is none. */
 export function displayName(from: string): string | undefined {
-  if (!from.includes("<")) return undefined;
-  const m = from.match(/^\s*"?([^"<]*?)"?\s*</);
-  const name = m?.[1]?.trim();
-  return name ? name : undefined;
+  // Cut at the first <, never matched with a pattern that rescans: the sender writes the header, at any length.
+  const at = from.indexOf("<");
+  if (at < 0) return undefined;
+  let name = from.slice(0, at).trim();
+  if (name.startsWith("\"")) name = name.slice(1);
+  if (name.endsWith("\"")) name = name.slice(0, -1);
+  name = name.trim();
+  return name && !name.includes("\"") ? name : undefined;
 }
