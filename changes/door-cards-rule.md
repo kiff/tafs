@@ -1,0 +1,1 @@
+- **Doors:** the step that gives a taf its door tools now says what door_answer's Card sets, in the person's language: answers to the paired addresses, up to the Card's count a day, go without asking, and any other send asks ([doors.md](docs/doors.md)).

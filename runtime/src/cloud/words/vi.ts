@@ -955,6 +955,7 @@ export const vi: Words = {
   ds_door_answer: "Trả lời: gửi một trong các câu trả lời cố định bạn đã phê duyệt, theo tên của nó, chỉ đến những địa chỉ mà Card của nó liệt kê.",
   ds_door_send: "Gửi: gửi một tin nhắn nó đã viết, chỉ sau khi bạn phê duyệt tin nhắn đó.",
   ds_other: "Tin nhắn gửi đến bất kỳ địa chỉ nào khác sẽ chờ bạn.",
+  ds_cards_rule: (n: string) => `Câu trả lời tới các địa chỉ này, tối đa ${n} mỗi ngày, được gửi mà không hỏi bạn; mọi lần gửi khác đều hỏi bạn trước.`,
   card_step_title: "Để Coach cùng bạn tạo taf",
   card_step_allows: "Nhờ vậy Coach có thể xem các taf của bạn, chạy chúng, và soạn thử các phiên bản mới, luôn trong giới hạn hằng ngày bên dưới. Chỉ khi bạn bật chế độ điều khiển, Coach mới có thể xem và dùng ứng dụng trên thiết bị này.",
   card_step_asks: "Cài đặt một phiên bản, chọn nơi nhận kết quả của taf, tạo một nhiệm vụ và lưu mô tả doanh nghiệp của bạn luôn chờ bạn trong \"Đang chờ bạn\". Giao việc cho taf hoặc thử một phiên bản sẽ chờ bạn khi vượt giới hạn hằng ngày; mọi thứ khác vượt giới hạn sẽ bị từ chối.",

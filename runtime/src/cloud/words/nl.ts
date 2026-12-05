@@ -962,6 +962,7 @@ export const nl: Words = {
   ds_door_answer: "Antwoorden: stuurt een van de vaste antwoorden die je hebt goedgekeurd, op naam, alleen naar adressen die zijn Card noemt.",
   ds_door_send: "Versturen: stuurt een bericht dat hij schreef, pas zodra je dat bericht goedkeurt.",
   ds_other: "Een bericht naar elk ander adres wacht op jou.",
+  ds_cards_rule: (n: string) => `Antwoorden aan deze adressen, tot ${n} per dag, gaan zonder het je te vragen; bij elke andere verzending wordt het je gevraagd.`,
   card_step_title: "Laat Coach samen met jou tafs bouwen",
   card_step_allows: "Zo kan Coach je tafs bekijken, ze laten draaien, en nieuwe versies opstellen en uitproberen, telkens binnen de daglimieten hieronder. Alleen als je het bedienen aanzet, kan hij ook de app op dit apparaat zien en gebruiken.",
   card_step_asks: "Een versie live zetten, kiezen waar de resultaten van een taf heen gaan, een missie aanmaken en je bedrijfsbeschrijving opslaan wachten altijd op jou in 'Wacht op jou'. Een taf een taak geven of een versie uitproberen wacht op jou na de daglimiet; al het andere boven de limiet wordt geweigerd.",

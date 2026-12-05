@@ -955,6 +955,7 @@ export const hu: Words = {
   ds_door_answer: "Válasz: elküldi az általad jóváhagyott rögzített válaszok egyikét a neve alapján, csak a Cardjában felsorolt címekre.",
   ds_door_send: "Küldés: elküld egy általa írt üzenetet, de csak miután jóváhagytad azt az üzenetet.",
   ds_other: "Bármely más címre szóló üzenet rád vár.",
+  ds_cards_rule: (n: string) => `Az ezekre a címekre szóló válaszok, naponta legfeljebb ${n}, kérdés nélkül mennek ki; minden más küldés előtt megkérdez téged.`,
   card_step_title: "Hagyd, hogy a Coach veled építsen tafokat",
   card_step_allows: "Így a Coach megnézheti a tafjaidat, futtathatja őket, és új verziókat írhat és próbálhat ki, mindig az alábbi napi korlátokon belül. Csak amíg bekapcsolod a vezetést, láthatja és használhatja az alkalmazást is ezen az eszközön.",
   card_step_asks: "Egy verzió telepítése, annak kiválasztása, hová kerülnek egy taf eredményei, egy küldetés létrehozása és a vállalkozásod leírásának mentése mindig rád vár a „Rád vár” részben. Feladat adása egy tafnak vagy egy verzió kipróbálása a napi korlát után rád vár; minden más a korláton felül elutasításra kerül.",

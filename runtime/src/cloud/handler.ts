@@ -12692,7 +12692,9 @@ async function doorSendConnectOf(event: HTTPEvent, taf: Taf, doors: ReadonlyArra
     if (!tools.length) return {};
     const body = doorCardsDraft(taf, paired, tools);
     const signed = signedDraft(body, await previewDraft(token, body, deps.fetch, deps.kiffBase));
-    return { send_connect: { words: step.words, card: { body: signed.body, ...signed.preview } } };
+    // The rule's count is filled from door_answer's Card as the app signs it: with that Card in force, nothing is signed.
+    const { rule, ...words } = step.words;
+    return { send_connect: { words: tools.includes("door_answer") && rule ? { ...words, rule } : words, card: { body: signed.body, ...signed.preview } } };
   } catch (err) {
     console.error(`door send connect: KIFF didn't answer: ${errorKind(err)}`);
     return {};
