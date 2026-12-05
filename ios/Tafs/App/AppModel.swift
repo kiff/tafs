@@ -9142,8 +9142,8 @@ final class AppModel: ObservableObject {
     /// A connection's app as Connect apps names it ("Gmail"), by its grant or its catalog entry,
     /// else planque's vendor in people's words (as Android's `ConnectionWords.appName`).
     func appName(_ grant: PlanqueClient.Grant) -> String {
-        let listed = connectApps?.apps.first {
-            $0.grants.contains(grant.id) || (grant.entry.map { e in $0.entry == e || $0.routes.contains { $0.entry == e } } ?? false)
+        let listed = connectApps?.apps.first { app in
+            app.grants.contains(grant.id) || (grant.entry.map { e in app.entry == e || app.routes.contains { $0.entry == e } } ?? false)
         }
         if let name = listed?.displayName.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty { return name }
         return Self.promptApp(grant)
