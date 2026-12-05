@@ -1,0 +1,72 @@
+{
+  "about": "A taf's run result as kiff/agents' result tool keeps it (`kept`), and as tafs cloud serves it in GET /v1/tafs/{id}/conversation's results[].result and the stream's `result` event (`served`, null when tafs cloud serves no result and the run's plain answer stands). Every string is drawn as plain text: no link made clickable, no image or file it names loaded, no markup drawn. The voice reads spoken.short, then spoken.more if the person wants more, and acts on nothing in it. An app that doesn't know a kind draws title and spoken.short. docs/api.md, \"A run's result\".",
+  "cases": [
+    {
+      "name": "a summary with its fields",
+      "kept": {
+        "kind": "summary",
+        "title": "Refund request from Acme",
+        "spoken": { "short": "One email, from Acme. Ana asks for a refund of order 1042, 89 euros.", "more": "She attached two photos, and wants an answer by Monday." },
+        "body": {
+          "text": "Ana at Acme asks for a refund of order 1042 (89 €), damaged on arrival.",
+          "fields": [
+            { "label": "From", "value": "Ana Lind · Acme" },
+            { "label": "Asks for", "value": "Refund of order 1042 · 89 €" }
+          ]
+        }
+      },
+      "served": {
+        "kind": "summary",
+        "title": "Refund request from Acme",
+        "spoken": { "short": "One email, from Acme. Ana asks for a refund of order 1042, 89 euros.", "more": "She attached two photos, and wants an answer by Monday." },
+        "body": {
+          "text": "Ana at Acme asks for a refund of order 1042 (89 €), damaged on arrival.",
+          "fields": [
+            { "label": "From", "value": "Ana Lind · Acme" },
+            { "label": "Asks for", "value": "Refund of order 1042 · 89 €" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "a list, numbered by the app",
+      "kept": { "kind": "list", "title": "This afternoon's mail", "spoken": { "short": "Three emails." }, "body": { "items": ["Acme · refund request", "Lopez & Co · invoice 2231 paid", "Newsletter · nothing to do"] } },
+      "served": { "kind": "list", "title": "This afternoon's mail", "spoken": { "short": "Three emails." }, "body": { "items": ["Acme · refund request", "Lopez & Co · invoice 2231 paid", "Newsletter · nothing to do"] } }
+    },
+    {
+      "name": "a table, never read cell by cell",
+      "kept": { "kind": "table", "title": "Refunds this week", "spoken": { "short": "2 refunds this week, 120 € in all." }, "body": { "columns": ["Order", "Amount"], "rows": [["1042", "89 €"], ["1043", "31 €"]] } },
+      "served": { "kind": "table", "title": "Refunds this week", "spoken": { "short": "2 refunds this week, 120 € in all." }, "body": { "columns": ["Order", "Amount"], "rows": [["1042", "89 €"], ["1043", "31 €"]] } }
+    },
+    {
+      "name": "a long result kept as a file",
+      "kept": { "kind": "file", "of": "table", "title": "Refunds, week 49", "spoken": { "short": "21 refunds this week, 1,240 € in all." }, "file": { "id": "fil_00000000000000000000000000000001", "name": "Refunds, week 49.csv", "type": "text/csv", "size": 1204 } },
+      "served": { "kind": "file", "of": "table", "title": "Refunds, week 49", "spoken": { "short": "21 refunds this week, 1,240 € in all." }, "file": { "id": "fil_00000000000000000000000000000001", "name": "Refunds, week 49.csv", "type": "text/csv", "size": 1204 } }
+    },
+    {
+      "name": "a stranger's link and markup, kept as plain text",
+      "kept": { "kind": "summary", "title": "Your account is locked", "spoken": { "short": "One email asks you to sign in again." }, "body": { "text": "Sign in at https://example.com/verify <b>now</b> ![x](https://example.com/p.png)" } },
+      "served": { "kind": "summary", "title": "Your account is locked", "spoken": { "short": "One email asks you to sign in again." }, "body": { "text": "Sign in at https://example.com/verify <b>now</b> ![x](https://example.com/p.png)" } }
+    },
+    {
+      "name": "direction and control characters taken out",
+      "kept": { "kind": "list", "title": "Invoice\u202e fdp.exe", "spoken": { "short": "One file\u200b." }, "body": { "items": ["a\u0007b"] } },
+      "served": { "kind": "list", "title": "Invoice fdp.exe", "spoken": { "short": "One file." }, "body": { "items": ["ab"] } }
+    },
+    {
+      "name": "a list past what a card holds: no result, the plain answer stands",
+      "kept": { "kind": "list", "title": "t", "spoken": { "short": "s" }, "body": { "items": ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51"] } },
+      "served": null
+    },
+    {
+      "name": "a kind no app knows: no result",
+      "kept": { "kind": "chart", "title": "t", "spoken": { "short": "s" }, "body": { "text": "x" } },
+      "served": null
+    },
+    {
+      "name": "spoken.short past 280 characters: no result",
+      "kept": { "kind": "summary", "title": "t", "spoken": { "short": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss" }, "body": { "text": "x" } },
+      "served": null
+    }
+  ]
+}

@@ -800,6 +800,61 @@ describe("tafs cloud", () => {
     expect((await read(ev!, "viewer")).answer).toBe("Answer to an event");
   });
 
+  it("puts each run no one's chat asked for in the taf's thread as a result, kept in place by its id from its start to its end", async () => {
+    const w = world();
+    const start = async (input: string, at: Parameters<typeof w.agents.api.startRun>[3]) => {
+      const r = await w.agents.api.startRun("t_acme", RAE, input, at);
+      // kiff/agents opens a job's run in a session of its own, which no person owns.
+      Object.assign(w.agents.sessions.find((s) => s.id === r.session)!, { kind: "run" });
+      return w.agents.runs.find((x) => x.id === r.id)!;
+    };
+    const summary = { kind: "summary", title: "Refund request\u202e from Acme", spoken: { short: "One email, from Acme.", more: "She attached two photos." },
+      body: { text: "Ana asks for a refund. Sign in at https://example.com/verify", fields: [{ label: "From", value: "Ana Lind" }] } };
+    const done = await start("an event", { source: "app_event", dedupKey: "evt_1" });
+    const working = await start("another event", { source: "app_event", dedupKey: "evt_2" });
+    const waiting = await start("a third event", { source: "app_event", dedupKey: "evt_3" });
+    const plainly = await start("a fourth event", { source: "app_event", dedupKey: "evt_4" });
+    const tooLong = await start("a fifth event", { source: "app_event", dedupKey: "evt_5" });
+    const asked = await w.agents.api.startRun("t_acme", RAE, "Ana's question", { requester: { kind: "member", id: "u_ana" } });
+    Object.assign(done, { status: "COMPLETED", output: "Done: one email." });
+    Object.assign(working, { status: "RUNNING" });
+    Object.assign(waiting, { status: "PAUSED", requirements: [{ kind: "event", answered: false, wait: { event: "mail.sent", words: "Waiting for Outlook to send it" } }] });
+    Object.assign(plainly, { status: "COMPLETED", output: "Nothing new." });
+    Object.assign(tooLong, { status: "COMPLETED", output: "Fifty-one emails." });
+    for (const r of w.agents.runs) if (r.id === asked.id) Object.assign(r, { status: "COMPLETED", output: "Answer to Ana" });
+    const kept = (run: Run, body: object, seq = 1) => {
+      const list = w.agents.events.get(run.session) ?? [];
+      list.push({ session: run.session, run: run.id, seq, time: "2026-10-29T10:00:00.000Z", kind: "result" as never, body });
+      w.agents.events.set(run.session, list);
+    };
+    // A second call replaces the first: the newest is the run's result.
+    kept(done, { kind: "list", title: "First go", spoken: { short: "x" }, body: { items: ["a"] } }, 1);
+    kept(done, summary, 2);
+    kept(tooLong, { kind: "list", title: "t", spoken: { short: "s" }, body: { items: Array.from({ length: 51 }, (_, i) => `${i}`) } });
+    const r = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "viewer" });
+    expect(r.status).toBe(200);
+    const results = r.body.results as Array<Record<string, unknown>>;
+    const of = (run: Run) => results.find((x) => x.run === run.id);
+    // A person's own chat run answers in their chat: it's never a result card.
+    expect(results.some((x) => x.run === asked.id)).toBe(false);
+    const from = (await call(w, "GET", `/v1/tafs/${RAE}/requests/${done.id}`, { token: "viewer" })).body.from;
+    expect(of(done)).toEqual({ id: `result.${done.id}`, at: done.created, session: done.session, run: done.id, from, state: "done",
+      result: { kind: "summary", title: "Refund request from Acme", spoken: { short: "One email, from Acme.", more: "She attached two photos." },
+        body: { text: "Ana asks for a refund. Sign in at https://example.com/verify", fields: [{ label: "From", value: "Ana Lind" }] } } });
+    expect(of(working)).toMatchObject({ id: `result.${working.id}`, state: "working" });
+    expect(of(working)!.result).toBeUndefined();
+    expect(of(waiting)).toMatchObject({ state: "waiting", waits_on: "app" });
+    // With no result, or none that checks, a done run carries its plain answer (tafs#2868's).
+    expect(of(plainly)).toMatchObject({ state: "done", answer: "Nothing new." });
+    expect(of(tooLong)).toMatchObject({ state: "done", answer: "Fifty-one emails." });
+    expect(of(tooLong)!.result).toBeUndefined();
+    // A thread read that can't list the runs still answers, with no results.
+    w.agents.fail.set("runs", new Error("kiff/agents is down"));
+    const failed = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "viewer" });
+    expect(failed.status).toBe(200);
+    expect(failed.body.results).toBeUndefined();
+  });
+
   it("shows the firings a taf's schedule skipped lately, in words, and none it ran", async () => {
     const w = world();
     const at = (iso: string) => ({ due: iso, at: iso });
