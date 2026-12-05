@@ -12,6 +12,8 @@ struct AppEventCard: View {
     @EnvironmentObject private var model: AppModel
     let component: SetupComponent
     @State private var approving: TafsCloud.Knob.Item?
+    /// The owed `approved` was tried while this card is drawn: once per draw, so a refusal or no network never loops.
+    @State private var triedOwed = false
 
     private var tafID: UUID? { component.tafID.flatMap { model.tafID(cloud: $0) } }
     private var knob: TafsCloud.Knob? { tafID.flatMap { model.knobs[$0] } }
@@ -28,6 +30,10 @@ struct AppEventCard: View {
     nonisolated static func owesApproved(_ stop: TafsCloud.Knob.Item, answered: Bool) -> Bool {
         stop.approval?.state == "approved" && !answered
     }
+
+    /// Whether to send the owed answer now: owed, and not tried yet while this card is drawn. A failed send takes the card
+    /// out of `answered` again, so without this it would be owed again at once and sent without end.
+    nonisolated static func sendsOwed(owed: Bool, tried: Bool) -> Bool { owed && !tried }
 
     private var owedAnswer: Bool {
         guard let knob, let stop = Self.stop(of: component, on: knob) else { return false }
@@ -77,7 +83,11 @@ struct AppEventCard: View {
         // Keyed on the taf too: on a cold start the taf list can arrive after the chat, and the dial is read then.
         .task(id: KnobRead(taf: tafID, version: component.version)) { if let tafID { await model.loadKnob(tafID) } }
         // The dial's own answer, given to Coach once: an approval whose `approved` never reached tafs cloud is answered now.
-        .task(id: owedAnswer) { if owedAnswer { await model.answer(component, "approved") } }
+        .task(id: owedAnswer) {
+            guard Self.sendsOwed(owed: owedAnswer, tried: triedOwed) else { return }
+            triedOwed = true
+            await model.answer(component, "approved")
+        }
         .sheet(item: $approving) { item in
             AppEventApprovalSheet(item: item, approve: {
                 guard let tafID, await model.approveKnobEvent(tafID, item: item) else { return false }

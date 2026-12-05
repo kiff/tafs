@@ -46,6 +46,18 @@ final class AppEventCardTests: XCTestCase {
         XCTAssertFalse(AppEventCard.owesApproved(stop(nil), answered: false))
     }
 
+    /// The owed answer is sent once per draw: a refusal, or no network, takes the card out of `answered` and it's owed
+    /// again, but it isn't sent again until the card is drawn anew.
+    func testAnOwedAnswerIsSentOncePerDraw() {
+        var tried = false
+        var sends = 0
+        for _ in 0..<5 {   // owed, sent, refused: owed again each round
+            if AppEventCard.sendsOwed(owed: true, tried: tried) { tried = true; sends += 1 }
+        }
+        XCTAssertEqual(sends, 1)
+        XCTAssertFalse(AppEventCard.sendsOwed(owed: false, tried: false), "nothing owed, nothing sent")
+    }
+
     func testItIsAnsweredOnlyApprovedOrDeclined() {
         XCTAssertEqual(AppModel.answerValue(.appEvent, "approved"), .text("approved"))
         XCTAssertEqual(AppModel.answerValue(.appEvent, "declined"), .text("declined"))
