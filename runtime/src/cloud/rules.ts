@@ -26,6 +26,7 @@
  * agreed figures it carries (the tool's for one that carries none), so two figures with different answers are never on
  * one Card: one Card has one `on_exceed`.
  */
+import { moneyAfter, moneyBefore, moneyMark } from "./currency.js";
 import { EVERY_CALL_AMOUNTS, EVERY_CALL_AMOUNTS_AFTER, EVERY_CALL_CONDITIONS, EVERY_CALL_JOINS } from "./every-call-thresholds.js";
 import { EVERY_CALL_CLAUSE_STARTS, EVERY_CALL_SPACED, EVERY_CALL_UNSPACED } from "./every-call-words.js";
 import type { ApprovalGrant } from "./approval.js";
@@ -76,17 +77,14 @@ function addressFields(a: CardAddress | undefined): Array<{ field: string; value
   return (["line1", "line2", "name", "region", "city", "postal_code"] as const).flatMap((k) => (a[k]?.trim() ? [{ field: k, value: a[k]!.trim() }] : []));
 }
 
-/** A currency beside a number, before it or after it, as a notice writes money. */
-const CURRENCY_BEFORE = /(?:€|\$|£|\b(?:eur|usd|gbp))\s?$/i;
-const CURRENCY_AFTER = /^\s?(?:€|\$|£|(?:eur|euros?|usd|gbp|dollars?)\b)/i;
-
 /**
  * A field as its own words in a notice, whatever their case and however its spaces are written: no letter, digit or
  * currency sign touches it, and no currency word stands beside it ("Lyonnes" doesn't write Lyon, nor "€2000" a postcode).
  */
 function addressPattern(value: string): RegExp {
   const words = value.split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\\s\\u00a0\\u202f]+");
-  return new RegExp(`(?<![\\p{L}\\p{N}€$£])(?<!\\b(?:eur|usd|gbp)\\s?)${words}(?![\\p{L}\\p{N}€$£])(?!\\s?(?:€|\\$|£|(?:eur|euros?|usd|gbp|dollars?)\\b))`, "giu");
+  const money = moneyMark();
+  return new RegExp(`(?<![\\p{L}\\p{N}\\p{Sc}])(?<!${money}[\\s\\u00a0\\u202f]?)${words}(?![\\p{L}\\p{N}\\p{Sc}])(?![\\s\\u00a0\\u202f]?${money})`, "giu");
 }
 
 /**
@@ -169,7 +167,7 @@ function numbersWritten(text: string): Array<{ values: number[]; money: boolean 
     if (last >= 0) add(raw.slice(0, last).replace(/[.,]/g, "") + "." + raw.slice(last + 1));
     add(raw.replace(/[.,]/g, ""));
     const end = m.index + m[0].trimEnd().length;
-    out.push({ values: [...values], money: CURRENCY_BEFORE.test(text.slice(0, m.index)) || CURRENCY_AFTER.test(text.slice(end)) });
+    out.push({ values: [...values], money: moneyBefore(text.slice(0, m.index)) || moneyAfter(text.slice(end)) });
   }
   return out;
 }

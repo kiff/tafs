@@ -553,6 +553,18 @@ describe("a checkout pay's rules are its purchase rule", () => {
     const a = rulesAgreement(shown(delivered, run1));
     expect(a).toMatchObject({ state: "agreed", rules: delivered });
     expect(a.state === "agreed" && a.payLineOff).toBeFalsy();
+    // Money in any currency the platform knows reads as money, by its code, sign, symbol or name, never only €, $ and £.
+    for (const limit of ["Up to 5 z\u0142 a purchase", "Up to \u00a55 a purchase", "Up to \u20a95 a purchase", "Up to 5 K\u010d a purchase", "Up to R$5 a purchase",
+      "Up to 5 Ft a purchase", "Up to KWD 5 a purchase", "Up to 5 lei a purchase", "Up to KM 5 a purchase", "Up to 5 kr a purchase", "Up to 5 rupees a purchase",
+      "Up to \u20b95 a purchase", "Up to 5 CHF a purchase", "Up to 5 Swiss francs a purchase"]) {
+      const b = rulesAgreement(shown(delivered, [run1[0]!, ...lines(limit), ...run1.slice(2)]));
+      expect(b.state === "agreed" && b.payLineOff, limit).toBeFalsy();
+    }
+    // A number beside letters that aren't money is no amount: "5 zloty-free" reads as a figure, "Europe 5" too.
+    for (const plain of ["Up to 5 eurozone purchases", "Europe 5"]) {
+      const b = rulesAgreement(shown(delivered, [run1[0]!, ...lines(plain), ...run1.slice(2)]));
+      expect(b.state === "agreed" && b.payLineOff, plain).toMatchObject({ figure: 5 });
+    }
     // Without the address in the rules, the street's 12 is a figure no rule carries.
     const bare = rulesAgreement(shown(agreed, run1));
     expect(bare.state === "agreed" && bare.payLineOff).toMatchObject({ figure: 12 });
@@ -584,7 +596,11 @@ describe("a checkout pay's rules are its purchase rule", () => {
       expect(off.state === "agreed" && off.payLineOff, extra).toMatchObject({ text: extra, figure: 2000 });
     }
     // On the address's own line too: each field is cut once, where the address writes it.
-    for (const tail of [", and at most 2000 purchases a month", ", up to 2000 a month", ", up to 2000 EUR a week", ", up to EUR 2000 a week", ", up to €2000 a week"]) {
+    // Money in any currency the platform knows, by its code, sign, symbol or name: never only the euro, dollar and pound.
+    const money = [", up to 2000 EUR a week", ", up to EUR 2000 a week", ", up to €2000 a week", ", up to \u00a52000 a week", ", up to \u20a92000 a week",
+      ", up to 2 000 Kč a week", ", up to 2000 zł a week", ", up to R$ 2000 a week", ", up to 2000 dollars a week", ", up to KWD 2000 a week",
+      ", up to 2000 kr a week", ", up to 2000 Ft a week", ", up to 2000 lei a week", ", up to KM 2000 a week", ", up to \u20b92000 a week"];
+    for (const tail of [", and at most 2000 purchases a month", ", up to 2000 a month", ...money]) {
       const said = "Delivered only to 1 George Street, 2000 Sydney" + tail;
       const off = rulesAgreement(shown(sydney, [...run1.slice(0, 4), ...lines(said)]));
       expect(off.state === "agreed" && off.payLineOff, tail).toMatchObject({ text: said, figure: 2000 });
