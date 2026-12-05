@@ -49,11 +49,16 @@ class HeldMailTest {
     assertEquals("2048", HeldMail.read(json("""{"to":["a@b.example"],"body":"","format":"text","attachments":[{"name":"p","s3key":"k","size":2048}]}"""))!!.files.single().size)
   }
 
-  @Test fun aFilesLineNamesTheFileItSendsAndNeverTheTafsType() {
+  @Test fun aFilesLineNamesTheFileItSendsWithItsSizeInWordsAndNeverTheTafsType() {
     val f = HeldMail.read(json(kiffMail))!!.files.single()
-    val line = bot.tafs.app.views.heldMailFileLine(f)
-    assertTrue(line, "uploads/agenda.pdf" in line && "2048" in line)
+    val words = { bytes: Long -> "<$bytes bytes in words>" }
+    val line = bot.tafs.app.views.heldMailFileLine(f, words)
+    // The file in the line's words, then the size in the system's words after it, never a bare count inside the file part.
+    assertEquals(bot.tafs.app.model.Words.NeedsYou.Mail.attachedFile("uploads/agenda.pdf") + " · <2048 bytes in words>", line)
     assertFalse("the taf's type is never drawn beside the real file: $line", "application/pdf" in line)
+    // No size, or one too large to read: the file alone.
+    assertEquals(bot.tafs.app.model.Words.NeedsYou.Mail.attachedFile("k"), bot.tafs.app.views.heldMailFileLine(HeldMail.File("p", "k"), words))
+    assertEquals(bot.tafs.app.model.Words.NeedsYou.Mail.attachedFile("k"), bot.tafs.app.views.heldMailFileLine(HeldMail.File("p", "k", size = "99999999999999999999"), words))
   }
 
   @Test fun aMailThatDoesntReadWholeIsNone() {

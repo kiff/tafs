@@ -56,7 +56,7 @@ one line; the body with its breaks, the disclosure line included, as plain text 
 KIFF's flags as lines (replies in the thread, saves a draft, adds the signature); and each file as **the taf's own label**
 ("Attached by the taf: agenda.pdf") with **the file it actually sends** under it, whole ("File it sends: …"), never as a
 checked file; `mimetype` is left out, since it's the taf's word too. A `size` is read as KIFF writes it (digits in a string,
-or a number). A `mail` that doesn't read whole (no To, a field of the wrong shape, a file with no name or no `s3key`) is none, and the
+or a number) and shown with a unit after the file's line, in the system's words ("· 2 KB"). A `mail` that doesn't read whole (no To, a field of the wrong shape, a file with no name or no `s3key`) is none, and the
 card draws `reason_text` as before. **Change** (a mail card only) refuses the send with the person's own words for the taf:
 KIFF's reject with `note` and no `next_step`, at most 280 code points (iPhone `KIFFClient.changeNote`, Android
 `HeldMail.changeNote`, one rule for both apps: control characters dropped but a newline, a tab too; the bidi embeddings,

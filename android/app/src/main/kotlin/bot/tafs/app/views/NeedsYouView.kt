@@ -565,6 +565,9 @@ internal const val HELD_MAIL_CHANGE_SEND = "held-mail-change-send"
 @Composable
 internal fun HeldMailView(mail: bot.tafs.app.kiff.HeldMail) {
   val w = Words.NeedsYou.Mail
+  val context = androidx.compose.ui.platform.LocalContext.current
+  // A size as the system words it, in the person's language ("2.0 kB"), as Files and the iPhone's card do.
+  val sizeWords = { bytes: Long -> android.text.format.Formatter.formatShortFileSize(context, bytes) }
   Column(
     verticalArrangement = Arrangement.spacedBy(6.dp),
     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Theme.amber.copy(alpha = 0.10f))
@@ -585,7 +588,7 @@ internal fun HeldMailView(mail: bot.tafs.app.kiff.HeldMail) {
     mail.files.forEach { f ->
       Column {
         Text(w.attachedByTaf(f.name), style = scaled(13, FontWeight.Medium, Theme.ink))
-        Text(heldMailFileLine(f), style = scaled(12, color = Theme.soft))
+        Text(heldMailFileLine(f, sizeWords), style = scaled(12, color = Theme.soft))
       }
     }
     if (mail.signature) Text(w.signature, style = scaled(12, color = Theme.soft))
@@ -595,11 +598,14 @@ internal fun HeldMailView(mail: bot.tafs.app.kiff.HeldMail) {
 }
 
 /**
- * The line under a file's label: the file the mail app attaches, whole, and its size. Never its type: `mimetype` is the taf's word,
- * not a fact about the file, and beside the real file it would read as one (docs/approvals.md).
+ * The line under a file's label: the file the mail app attaches, whole, then its size with a unit after the line ([sizeWords]), as
+ * the iPhone's `withSize`. A size too large to read is left out. Never its type: `mimetype` is the taf's word, not a fact about
+ * the file, and beside the real file it would read as one (docs/approvals.md).
  */
-internal fun heldMailFileLine(f: bot.tafs.app.kiff.HeldMail.File): String =
-  Words.NeedsYou.Mail.attachedFile(listOfNotNull(f.file, f.size).joinToString(" · "))
+internal fun heldMailFileLine(f: bot.tafs.app.kiff.HeldMail.File, sizeWords: (Long) -> String): String {
+  val line = Words.NeedsYou.Mail.attachedFile(f.file)
+  return f.size?.toLongOrNull()?.let { line + " · " + sizeWords(it) } ?: line
+}
 
 /**
  * Change's box: the person's words for the taf, at most 280 code points with no control character but a newline, shown back
