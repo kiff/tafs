@@ -1,0 +1,1 @@
+- **iPhone and iPad 1.3:** a held mail send shows as it will leave, with Change to tell the taf what to change; Connect apps keeps one row per app; the credits warning opens Plan & usage, which exports the period's credits; and an approval with nothing to sign says so at once.
