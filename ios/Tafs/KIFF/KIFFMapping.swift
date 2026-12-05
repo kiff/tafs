@@ -349,6 +349,7 @@ enum KIFFMapping {
         call.nextSteps = e.nextSteps ?? []
         call.details = details(of: e)
         call.install = install(of: e, coach: coach)
+        call.heldInstall = e.action == "version_install" ? true : nil
         call.tafAbout = tafWords(e.tafAbout, max: 120)
         call.tafReason = tafWords(e.tafReason, max: 280)
         call.agent = e.subject

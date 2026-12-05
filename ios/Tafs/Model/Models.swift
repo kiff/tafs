@@ -517,6 +517,10 @@ struct HeldCall: Identifiable, Hashable, Codable {
     /// Coach asks to install a version (kiff/tafs#206): approving it is installing it,
     /// switch and Card first, then this answer, in one Face ID. Nil for any other call.
     var install: VersionInstall?
+    /// A held `version_install`, whatever its holder or arguments: never approved once or given extra room from its
+    /// card, since that says "installed" for a version that isn't live. Only a version going live answers one (`install`,
+    /// Coach's, read whole); any other is refused or installed from its taf's card. Optional, so a saved sample still loads.
+    var heldInstall: Bool?
     /// The taf's own words, as KIFF keeps them with the hold (wave 1 item 4): what the call is
     /// on ("Order 1042") and the customer's reason. Plain lines, drawn under the taf's name and
     /// never in place of KIFF's amount, rule or action. Nil when the taf sent none.
