@@ -4687,72 +4687,6 @@ function gatesStay(r: Run, now: Date, steered: string | undefined): boolean {
   return gatesOf(r, now).every((q) => q.kind === undefined || (q.kind === "card" && cardType(q) === "approval" && r.id === steered));
 }
 
-/**
- * Words that answer a question rather than ask for something: yes, no, go ahead, a choice. A spoken send made of these
- * alone (with a few small words, a number or the waiting card's own labels) would answer what waits; one word more makes
- * it a request of its own, which goes as typed ("read me the draft"). Lowercase, in English, French, Spanish, German,
- * Italian and Portuguese: in other languages, spoken words go as typed, and a message still never answers a card.
- */
-const ANSWER_WORDS = new Set([
-  // English
-  "yes", "yeah", "yep", "yup", "ok", "okay", "k", "sure", "right", "correct", "exactly", "fine", "agreed", "agree", "approve",
-  "approved", "confirm", "confirmed", "accept", "accepted", "go", "ahead", "proceed", "send", "pay", "do", "no", "nope", "nah",
-  "cancel", "stop", "decline", "reject", "refuse", "deny", "don't", "dont", "never", "not", "absolutely", "definitely", "good",
-  "great", "perfect", "alright",
-  // French
-  "oui", "ouais", "d'accord", "daccord", "vas-y", "vasy", "allez", "envoie", "envoyer", "envoie-le", "valide", "valider", "confirme",
-  "confirmer", "accepte", "accepter", "paye", "payer", "non", "annule", "annuler", "refuse", "refuser", "pas", "jamais", "bien",
-  "parfait", "exact", "exactement", "entendu",
-  // Spanish
-  "sí", "si", "vale", "claro", "dale", "venga", "envía", "envia", "envíalo", "envialo", "enviar", "confirma", "confirmar", "acepta",
-  "aceptar", "paga", "pagar", "adelante", "perfecto", "exacto", "correcto", "bueno", "nunca", "cancela", "cancelar", "rechaza",
-  "rechazar",
-  // German, Italian, Portuguese
-  "ja", "jawohl", "genau", "gut", "klar", "schick", "schicke", "senden", "sende", "bestätige", "bestätigen", "zahle", "zahlen",
-  "nein", "nicht", "abbrechen", "ablehnen", "certo", "invia", "inviare", "conferma", "confermare", "accetta", "annulla", "sim",
-  "aceita", "não", "nao", "sì", "va", "bene", "d'accordo", "daccordo", "manda", "mandala", "mándalo", "mandalo", "mandar", "pode",
-  "tá", "bom", "mach",
-]);
-/** Small words that change nothing about an answer: "yes, send it please", "the first one". */
-const SMALL_WORDS = new Set([
-  "it", "that", "this", "one", "the", "a", "an", "please", "now", "then", "just", "and", "so", "first", "second", "third", "last",
-  "option", "choice", "it's", "that's", "le", "la", "les", "l'", "ça", "ce", "celui", "ci", "lui", "el", "lo", "los", "las", "eso",
-  "esto", "uno", "una", "por", "favor", "s'il", "te", "vous", "plaît", "plait", "es", "das", "den", "die", "bitte", "il", "questo",
-  "quello", "o", "isso", "isto", "um", "uma", "thanks", "thank", "you", "merci", "gracias", "danke", "grazie", "obrigado", "obrigada", "ab", "for", "sounds",
-]);
-const spokenWords = (text: string) =>
-  text.normalize("NFKC").toLocaleLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[^\p{L}\p{N}'-]+/gu, " ").trim().split(" ").filter(Boolean);
-
-/**
- * Whether spoken words would answer a question that waits, rather than ask for something new: nothing but answer words,
- * small words and numbers ("yes", "no, cancel it", "the second one", "2"), or a short send holding one of the waiting
- * cards' labels ("Refund", "not now"). Failing closed: no words at all answer.
- */
-export function answersAQuestion(text: string, labels: string[] = []): boolean {
-  const words = spokenWords(text);
-  if (!words.length) return true;
-  const said = ` ${words.join(" ")} `;
-  for (const label of labels) {
-    const l = spokenWords(label).join(" ");
-    if (l && words.length <= 6 && said.includes(` ${l} `)) return true;
-  }
-  return words.length <= 8 && words.every((w) => ANSWER_WORDS.has(w) || SMALL_WORDS.has(w) || /^\d{1,3}$/.test(w));
-}
-
-/** The labels and values of what a run waits on, as the person may say them back. */
-function waitingLabels(r: Run): string[] {
-  const out: string[] = [];
-  for (const q of r.requirements ?? []) {
-    const input = (q.input ?? {}) as { options?: unknown };
-    if (!Array.isArray(input.options)) continue;
-    for (const o of input.options as { label?: unknown; value?: unknown }[]) {
-      if (typeof o?.label === "string") out.push(o.label);
-      if (typeof o?.value === "string") out.push(o.value);
-    }
-  }
-  return out;
-}
-
 /** A spoken answer refused: the person answers it on their phone. Nothing was sent. */
 function needsYourPhone(what: "message" | "card"): HTTPError {
   console.log(JSON.stringify({ event: "spoken_gate_refused", what }));
@@ -4769,9 +4703,9 @@ function needsYourPhone(what: "message" | "card"): HTTPError {
  * - While a confirm, a sign-in, a drive, a card tafs doesn't know, or an approval the message isn't steered under
  *   waits, every spoken send is refused, whatever it says (gatesStay): kiff/agents sets such a card aside when a
  *   message comes and goes on with the words, so "yes, delete them" would take the step beside the card.
- * - While only calls KIFF holds, or the approval it's steered under, wait, a send said as an answer (answersAQuestion:
- *   a yes, a no, a choice, a waiting card's label) is refused, and any other words ask for something new ("read me the
- *   draft") and go as typed: a call they lead to is held again, and the approval is still pressed on the phone.
+ * - While only calls KIFF holds, or the approval it's steered under, wait, a spoken send goes as typed, whatever it
+ *   says: no word list decides what the person meant. A call it leads to is held again, a held call is answered only
+ *   on the phone, and the steered approval is still pressed there; the steered message is read once it's settled.
  *
  * A new chat answers nothing. An old-form card answer ("[confirm …] …") that isn't plain questions is one. Failing
  * closed: runs that can't be read, or more than are read, refuse every spoken send.
@@ -4791,7 +4725,6 @@ async function refuseSpokenGatingAnswer(event: HTTPEvent, me: KIFFIdentity, taf:
   if (!gates.length) return;
   const steered = (await approvalWaiting(event, me, taf, deps))?.run;
   if (!gates.every((r) => gatesStay(r, now, steered))) throw needsYourPhone("message");
-  if (answersAQuestion(text, gates.flatMap(waitingLabels))) throw needsYourPhone("message");
   console.log(JSON.stringify({ event: "spoken_request_while_gated" }));
 }
 
