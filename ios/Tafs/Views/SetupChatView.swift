@@ -1472,6 +1472,7 @@ struct SetupComponentView: View {
         // where tafs cloud offers them (`TAFS_API_DOORS`): its switch alone decides, never the app.
         case .door: DoorDraftCard(component: c)
         case .drive: DriveCard(shown: shown)
+        case .appEvent: AppEventCard(component: c)
         case .steps: EmptyView()
         }
     }
@@ -2301,7 +2302,8 @@ struct KnobDraftCard: View {
         .padding(14)
         .background(Theme.raised)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .task(id: component.version) { if let tafID { await model.loadKnob(tafID) } }
+        // Keyed on the taf too: on a cold start the taf list can arrive after the chat, and the dial is read then.
+        .task(id: KnobRead(taf: tafID, version: component.version)) { if let tafID { await model.loadKnob(tafID) } }
         .sheet(item: $reading) { v in
             if let tafID { VersionCardSheet(version: v, tafID: tafID).environmentObject(model) }
         }

@@ -682,7 +682,8 @@ named by `trigger`: its label, its words and its state, all tafs cloud's, under 
 own approval (the approval key, then planque's subscription, then tafs cloud's record), and the card
 is answered approved. **Not now** answers it declined. When the card has no version, the knob's live version isn't
 the card's, or the stop isn't there, the card says a newer dial replaced it and approves nothing. On Android:
-`AppEventCard`.
+`AppEventCard`. On iPhone and iPad: `AppEventCard`, whose Approve opens the Starts when stop's own sheet
+(`AppEventApprovalSheet`: the event's filters, then Face ID), and the card is answered approved only once that went through.
 
 ## Improving a taf
 
