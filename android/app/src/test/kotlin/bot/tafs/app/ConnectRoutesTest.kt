@@ -3,6 +3,8 @@ package bot.tafs.app
 import bot.tafs.app.kiff.ConnectApps
 import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.views.connectRoutes
+import bot.tafs.app.views.connectWays
+import bot.tafs.app.views.wayTitle
 import bot.tafs.app.views.forRoute
 import bot.tafs.app.views.routeLine
 import org.junit.Assert.assertEquals
@@ -35,24 +37,46 @@ class ConnectRoutesTest {
     assertTrue(connectRoutes(bare).single().login)
   }
 
-  @Test fun eachLineSaysHowAndWhoKeepsItInTafsCloudsWordsOrNothingOfWho() {
+  @Test fun eachLineSaysHowAndWhoKeepsItInTafsCloudsWordsOrHowAlone() {
     val (managed, own, key) = connectRoutes(github)
     assertEquals("Sign-in · Composio holds it", routeLine(managed))
     assertEquals("Sign-in · tafs keeps it encrypted", routeLine(own))
     assertEquals("Key · tafs keeps it encrypted", routeLine(key))
-    // No holder words: nothing is said of who keeps it, never the app's own guess.
-    assertNull(routeLine(ConnectApps.Route(entry = "x@1", how = "oauth", holder = "Composio")))
-    assertNull(routeLine(ConnectApps.Route(entry = "x@1", how = "oauth", holderWords = "  ")))
+    // No holder words: how alone, nothing of who keeps it, never the app's own guess.
+    assertEquals("Sign-in", routeLine(ConnectApps.Route(entry = "x@1", how = "oauth", holder = "Composio")))
+    assertEquals("Key", routeLine(ConnectApps.Route(entry = "x@1", how = "key", holderWords = "  ")))
   }
 
-  @Test fun aWayStartsOnItsOwnRouteWithItsOwnLogin() {
-    val key = connectRoutes(github)[2]
-    val started = github.forRoute(key)
-    assertEquals("github-key@1", started.entry)
-    assertTrue("the key route asks for the login", started.login)
-    val own = github.forRoute(connectRoutes(github)[1])
-    assertEquals("github@1", own.entry)
-    assertFalse(own.login)
-    assertEquals("the row's name stays", "GitHub", own.name)
+  /** As the iPhone's ConnectWays: tafs cloud's first route leads, a key too when it ranks one first; the rest keep its order. */
+  @Test fun tafsCloudsFirstRouteLeadsAndTheOtherWaysAreNamedInTheSharedWords() {
+    val ways = connectWays(github)
+    assertEquals("connector:composio:github", ways.lead?.entry)
+    assertEquals(listOf("github@1", "github-key@1"), ways.others.map { it.entry })
+    assertEquals(listOf("GitHub's server", "GitHub key"), ways.others.map { wayTitle(it, "GitHub") })
+    assertEquals("Sign in to GitHub", wayTitle(ConnectApps.Route(entry = "connector:x:github", kind = "managed", how = "oauth"), "GitHub"))
+    // A key tafs cloud ranked first (one the account already holds) leads: the app reorders nothing.
+    val keyFirst = app(
+      """{"entry":"github-key@1","vendor":"github","title":"GitHub","name":"GitHub","how":"key","routes":[
+        {"entry":"github-key@1","kind":"own","how":"key","state":"connected"},
+        {"entry":"connector:composio:github","kind":"managed","how":"oauth","state":"available"}]}""",
+    )
+    assertEquals("github-key@1", connectWays(keyFirst).lead?.entry)
+    assertEquals(listOf("connector:composio:github"), connectWays(keyFirst).others.map { it.entry })
+    // Not set up by an operator yet: no way at all.
+    val jira = connectWays(app("""{"entry":"jira@1","vendor":"jira","title":"Jira","state":"needs_setup"}"""))
+    assertNull(jira.lead)
+    assertTrue(jira.others.isEmpty())
+  }
+
+  /**
+   * The lines the shared words hold for what isn't built yet stay undrawn on Android, as on iPhone and iPad: A new taf (until
+   * Coach can be opened with the app), an approval on another device, Full site access and its pay sites, a list waiting for the
+   * phone, and every tool. A source check, so a later change can't draw one before what it promises exists.
+   */
+  @Test fun noLineRunsAheadOfWhatTheCodeBacks() {
+    val source = java.io.File("src/main/kotlin/bot/tafs/app/views/ConnectAppsViews.kt").readText()
+    listOf("V2.newTaf", "approveOnPhone", "V2.full", "paySites", "sitesPending", "everyTool").forEach {
+      assertFalse("$it is drawn before what it says exists", source.contains(it))
+    }
   }
 }

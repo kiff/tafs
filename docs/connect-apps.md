@@ -47,11 +47,14 @@ On Android, Connect opens one screen, **Connect <app>** ("Pick the taf, then sig
 - **For** lists the tafs tafs cloud says need the app (`needed_by`), with none picked, even
   when there's one.
 - Then come the ways to connect, in tafs cloud's order (`routes`, the chosen one first: a
-  sign-in before a key). The first is **Sign in to <app>** (or **Use a key** on a key route),
-  and the others are under **Other ways**.
+  sign-in before a key; the app reorders nothing). The first is **Sign in to <app>** (or
+  **Use a key** under Key on a key route). The others are under **Other ways**, each named in
+  the shared words ("<app>'s server", "Sign in to <app>", "<app> key"), with the route's own
+  words for what it can do under its name.
 - Each way says how it connects and who keeps it, in one line: "Sign-in · Composio holds it",
-  "Key · tafs keeps it encrypted". The who is tafs cloud's `holder_words` as sent, and nothing
-  is said of who keeps it when it names nobody.
+  "Key · tafs keeps it encrypted". The who is tafs cloud's `holder_words` as sent. When it
+  names nobody, the line says how alone ("Sign-in", "Key"), and nothing of who keeps it.
+- A Discover row's whole body opens the screen too, as its Connect does.
 - Nothing starts until a taf is tapped, and each way starts on its own route.
 - An app you've already connected also offers **Connect <app> for another taf** under its
   connections, which opens the same screen.
