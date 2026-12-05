@@ -42,6 +42,7 @@ export interface DeletionHalt {
 
 export interface DeletionHalts {
   get(tenant: string): Promise<DeletionHalt | undefined>;
+  /** Keeps the first halt's record: a repeated put leaves it as it was. */
   put(h: DeletionHalt): Promise<void>;
   remove(tenant: string): Promise<void>;
 }

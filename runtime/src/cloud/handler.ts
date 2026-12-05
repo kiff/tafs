@@ -3074,6 +3074,15 @@ async function kiffDeletionRoute(event: HTTPEvent, stepPart: string, deps: Deps)
         await halts.put({ tenant, at: now.toISOString(), was_halted: before.tenant });
       }
       await agentsCall(() => deps.agents.halt(tenant));
+      // A restore can land between the read-back and the halt: its resume then found nothing to lift. Read again, and
+      // if KIFF has the account active, undo what this halt added.
+      const after = await deletionStateOf(issuer, tenant, token, deps.fetch ?? fetch).catch(() => undefined);
+      if (after?.state === "active") {
+        const h = await halts.get(tenant);
+        if (h && !h.was_halted) await agentsCall(() => deps.agents.resume(tenant));
+        if (h) await halts.remove(tenant);
+        return json(409, { error: "KIFF restored the account while it was being halted; it runs as before", code: "restored" });
+      }
       return json(200, { step, done: true });
     }
     if (step === "resume") {

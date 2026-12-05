@@ -750,38 +750,29 @@ const deletions: Deletions = {
 };
 
 /**
- * Accounts halted because they were deleted from KIFF's dashboard (kiffdeletion.ts), kept in one item outside every
- * account's own, so erasing the account doesn't drop it before the erase is done.
+ * Accounts halted because they were deleted from KIFF's dashboard (kiffdeletion.ts): one item per account, outside the
+ * account's own items, so erasing the account doesn't drop it before the erase is done, and no shared item grows with
+ * the number of accounts in their window. The first halt's record is never overwritten by a repeated one.
  */
+const deletionHaltKey = (tenant: string) => ({ id: { S: `kiff-deletion-halt#${tenant}` } });
 const deletionHalts: DeletionHalts = {
   async get(tenant) {
-    const out = await dynamo.send(new GetItemCommand({ TableName: TABLE, Key: { id: { S: "kiff-deletion-halts" } }, ConsistentRead: true }));
-    const v = out.Item?.halts?.M?.[tenant]?.S;
+    const out = await dynamo.send(new GetItemCommand({ TableName: TABLE, Key: deletionHaltKey(tenant), ConsistentRead: true }));
+    const v = out.Item?.halt?.S;
     if (!v) return undefined;
     try { return JSON.parse(v) as DeletionHalt; } catch { return undefined; }
   },
   async put(h) {
-    await dynamo.send(new UpdateItemCommand({
-      TableName: TABLE, Key: { id: { S: "kiff-deletion-halts" } },
-      UpdateExpression: "SET #m = if_not_exists(#m, :empty)",
-      ExpressionAttributeNames: { "#m": "halts" }, ExpressionAttributeValues: { ":empty": { M: {} } },
-    }));
-    await dynamo.send(new UpdateItemCommand({
-      TableName: TABLE, Key: { id: { S: "kiff-deletion-halts" } },
-      UpdateExpression: "SET #m.#k = :v",
-      ExpressionAttributeNames: { "#m": "halts", "#k": h.tenant }, ExpressionAttributeValues: { ":v": { S: JSON.stringify(h) } },
-    }));
+    try {
+      await dynamo.send(new PutItemCommand({
+        TableName: TABLE, Item: { ...deletionHaltKey(h.tenant), halt: { S: JSON.stringify(h) } }, ConditionExpression: "attribute_not_exists(id)",
+      }));
+    } catch (err) {
+      if (!(err instanceof ConditionalCheckFailedException)) throw err;
+    }
   },
   async remove(tenant) {
-    await dynamo.send(new UpdateItemCommand({
-      TableName: TABLE, Key: { id: { S: "kiff-deletion-halts" } },
-      UpdateExpression: "SET #m = if_not_exists(#m, :empty)",
-      ExpressionAttributeNames: { "#m": "halts" }, ExpressionAttributeValues: { ":empty": { M: {} } },
-    }));
-    await dynamo.send(new UpdateItemCommand({
-      TableName: TABLE, Key: { id: { S: "kiff-deletion-halts" } },
-      UpdateExpression: "REMOVE #m.#k", ExpressionAttributeNames: { "#m": "halts", "#k": tenant },
-    }));
+    await dynamo.send(new DeleteItemCommand({ TableName: TABLE, Key: deletionHaltKey(tenant) }));
   },
 };
 

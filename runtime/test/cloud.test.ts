@@ -10444,18 +10444,20 @@ describe("an account deleted from KIFF's dashboard", () => {
     return `${h}.${c}.${sign(null, Buffer.from(`${h}.${c}`), privateKey).toString("base64url")}`;
   };
   type State = { state: string; deleted_via?: string; window_ends?: string } | "down";
-  const step = async (w: World, name: string, state: State, o: { token?: string; tenant?: string } = {}) => {
+  const step = async (w: World, name: string, states: State | State[], o: { token?: string; tenant?: string } = {}) => {
+    const queue = Array.isArray(states) ? [...states] : [states];
     const reads: string[] = [];
     const inner = depsOf(w).fetch!;
     const deps: Deps = { ...depsOf(w), publicURL: SELF, kiffBase: ISSUER,
       permitKeys: async (kid) => { if (kid !== "k1") throw new Error("unknown key"); return publicKey; },
       deletionHalts: {
-        get: async (t) => w.halts.get(t), put: async (x) => { w.halts.set(x.tenant, x); }, remove: async (t) => { w.halts.delete(t); },
+        get: async (t) => w.halts.get(t), put: async (x) => { if (!w.halts.has(x.tenant)) w.halts.set(x.tenant, x); }, remove: async (t) => { w.halts.delete(t); },
       },
       fetch: (async (url: string, init?: RequestInit) => {
         const u = new URL(String(url));
         if (u.pathname.startsWith("/v1/deletion-steps/")) {
           reads.push(`${decodeURIComponent(u.pathname.split("/").pop()!)} ${new Headers(init?.headers).get("authorization") === `Bearer ${o.token ?? permit(w, name)}` ? "with the permit" : "without"}`);
+          const state = queue.length > 1 ? queue.shift()! : queue[0]!;
           return state === "down" ? new Response("{}", { status: 502 }) : new Response(JSON.stringify(state), { status: 200 });
         }
         return inner(url as never, init);
@@ -10476,7 +10478,8 @@ describe("an account deleted from KIFF's dashboard", () => {
     const w = worldWithHalts();
     const h = await step(w, "halt", PENDING);
     expect(h.status).toBe(200);
-    expect(h.reads).toEqual(["t_acme with the permit"]);
+    // Read before the halt, and once after, in case a restore landed in between.
+    expect(h.reads).toEqual(["t_acme with the permit", "t_acme with the permit"]);
     expect(w.agents.calls).toEqual(["halt all"]);
     expect((await w.agents.api.halted("t_acme")).halted).toBe(true);
     expect(w.erased).toEqual([]);
@@ -10492,11 +10495,33 @@ describe("an account deleted from KIFF's dashboard", () => {
     expect(await w.agents.api.getSchedule("t_acme", RAE)).toBeTruthy();
     expect(w.erased).toEqual([]);
     expect(w.halts.has("t_acme")).toBe(false);
+    // Deleted again after the restore: the owner's state is read afresh, and a restore lifts the new halt too.
+    expect((await step(w, "halt", PENDING)).status).toBe(200);
+    expect(w.halts.get("t_acme")).toMatchObject({ was_halted: false });
+    expect((await step(w, "resume", { state: "active" })).body).toMatchObject({ still_halted: false });
+    expect((await w.agents.api.halted("t_acme")).halted).toBe(false);
     expect(log.mock.calls.map((c) => String(c[0])).filter((l) => l.includes("kiff_deletion"))).toEqual([
       JSON.stringify({ event: "kiff_deletion", step: "halt", tenant: "t_acme", signed: "jti_halt" }),
       JSON.stringify({ event: "kiff_deletion", step: "halt", tenant: "t_acme", signed: "jti_halt" }),
       JSON.stringify({ event: "kiff_deletion", step: "resume", tenant: "t_acme", signed: "jti_resume" }),
+      JSON.stringify({ event: "kiff_deletion", step: "halt", tenant: "t_acme", signed: "jti_halt" }),
+      JSON.stringify({ event: "kiff_deletion", step: "resume", tenant: "t_acme", signed: "jti_resume" }),
     ]);
+  });
+
+  it("undoes its halt when KIFF restored the account while it was halting", async () => {
+    const w = worldWithHalts();
+    const r = await step(w, "halt", [PENDING, { state: "active" }]);
+    expect(r.reads).toEqual(["t_acme with the permit", "t_acme with the permit"]);
+    expect([r.status, r.body.code]).toEqual([409, "restored"]);
+    expect(w.agents.calls).toEqual(["halt all", "resume all"]);
+    expect((await w.agents.api.halted("t_acme")).halted).toBe(false);
+    expect(w.halts.has("t_acme")).toBe(false);
+    // An owner's own halt from before stays through it.
+    const v = worldWithHalts();
+    await v.agents.api.halt("t_acme");
+    expect((await step(v, "halt", [PENDING, { state: "active" }])).status).toBe(409);
+    expect((await v.agents.api.halted("t_acme")).halted).toBe(true);
   });
 
   it("leaves the owner's own halt in place on a restore", async () => {
