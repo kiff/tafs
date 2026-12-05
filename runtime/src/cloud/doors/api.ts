@@ -7,6 +7,9 @@ import { anyHeld, waitsToStart } from "./hold.js";
 import { API_DOOR, type APIDraft, type APIRequestState, type Door, doorKeys } from "./model.js";
 import { errorKind } from "../logsafe.js";
 
+/** Why a request ended or waits: a fixed code, never words (it goes to the log line). */
+export type APIRequestReason = "closed" | "revoked" | "halted" | "waits_for_credits" | "not_started" | "run_failed" | "bad_outcome" | "held_for_owner";
+
 /**
  * A door "From another application" (`api`), the caller's side (docs/doors.md): another application hands the taf work
  * with one of the door's keys, and reads back how it went. Two routes, no sign-in: the key is the check, bound on tafs
@@ -33,7 +36,7 @@ export interface APIRequest {
   input: Record<string, string | number | boolean>;
   correlation?: string;
   status: APIRequestState;
-  reason?: string;
+  reason?: APIRequestReason;
   accepted: string;
   updated: string;
   run?: string;
@@ -287,7 +290,7 @@ export async function startNext(ctx: DoorsContext, tenant: string, taf: string, 
     const drop = () => changeQueue(ctx, tenant, doorID, (ids) => ids.filter((x) => x !== next));
     if (!r || r.status !== "accepted") { await drop(); continue; }
     const door = (await doorsOf(store, tenant, taf)).find((d) => d.id === doorID);
-    const end = async (status: APIRequestState, reason?: string) => {
+    const end = async (status: APIRequestState, reason?: APIRequestReason) => {
       const moved = await move(ctx, tenant, r, { status, ...(reason ? { reason } : {}) });
       await drop();
       if (moved) await noteDoor(ctx, tenant, taf, doorID, { status, at: moved.updated });

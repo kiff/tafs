@@ -2185,8 +2185,9 @@ async function fireFirst(tenant: string, id: string, deps: Deps, lang: Lang): Pr
     const fired = await fireNow(tenant, id, deps);
     if ("session" in fired || !fired.keyNotStored) return fired;
     if (i >= FIRST_CHECK_TRIES) {
-      // The plain words replace the store's reason in the answer; the log keeps it, to diagnose.
-      console.warn(JSON.stringify({ msg: "first check: key still not stored", tenant, schedule: id, tries: i, reason: fired.reason ?? "" }));
+      // The plain words replace the store's reason in the answer. The log says only which reason it was: the
+      // store's own words can quote what it holds.
+      console.warn(JSON.stringify({ msg: "first check: key still not stored", tenant, schedule: id, tries: i, reason: "no_such_secret" }));
       return { outcome: fired.outcome, reason: wordsIn(lang).check_key_not_ready, keyNotStored: true };
     }
     await wait(FIRST_CHECK_WAIT_MS * i);

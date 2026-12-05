@@ -7517,7 +7517,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     console.warn = (line: string) => { warned.push(String(line)); };
     try { await never.note(); } finally { console.warn = warn; }
     // The store's reason, replaced in the answer, is kept in the log.
-    expect(warned.some((l) => l.includes("key still not stored") && l.includes("no such secret"))).toBe(true);
+    expect(warned.some((l) => l.includes("key still not stored") && l.includes('"reason":"no_such_secret"') && !l.includes("no such secret"))).toBe(true);
     expect(never.w.agents.calls.filter((c) => c === `trigger ${NEW}`)).toHaveLength(4);
     const answer = never.answer()?.answer as { taf_id?: string; check?: string };
     expect(answer.taf_id).toBe(NEW);
