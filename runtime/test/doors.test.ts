@@ -3020,7 +3020,7 @@ describe("a held writer's card when the taf couldn't do it", () => {
 
 describe("a door's own send: what the owner gives to connect it", () => {
   /** The doors read, with KIFF answering the account's connections, its Cards in force and a draft's preview. */
-  function reading(w: World, connections: Array<{ name: string; url?: string }> | "down", active: string[] = [], previewed: unknown[] = []) {
+  function reading(w: World, connections: Array<{ name: string; url?: string }> | "down", active: string[] = [], previewed: unknown[] = [], openings?: string) {
     const base = depsOf(w);
     const deps: Deps = { ...base, fetch: (async (url: string, init?: RequestInit) => {
       if (String(url).endsWith("/v1/connections")) {
@@ -3030,7 +3030,7 @@ describe("a door's own send: what the owner gives to connect it", () => {
       if (String(url).endsWith("/v1/me/agent-drafts/preview")) {
         const body = JSON.parse(String(init?.body)) as { cards: Array<{ id: string }> };
         previewed.push(body);
-        return new Response(JSON.stringify({ card_title: "Refunds' Card", cards: body.cards.map((c) => ({ id: c.id, lines: [`KIFF's line for ${c.id}`] })) }), { status: 200 });
+        return new Response(JSON.stringify({ card_title: "Refunds' Card", cards: body.cards.map((c) => ({ id: c.id, lines: [`KIFF's line for ${c.id}`] })), ...(openings ? { openings_digest: openings } : {}) }), { status: 200 });
       }
       return (base.fetch as typeof fetch)(url, init);
     }) as typeof fetch };
@@ -3079,6 +3079,10 @@ describe("a door's own send: what the owner gives to connect it", () => {
     expect(previewed).toEqual([body]);
     expect(cards[0].lines).toEqual([`KIFF's line for ${body.cards[0].id}`]);
     expect(card_title).toBe("Refunds' Card");
+    // The openings KIFF filled at preview are signed with the body, at its top level, and only there.
+    const opened = (await reading(w, connected, [], [], "sha256:door")()).send_connect.card;
+    expect(opened.body).toEqual({ ...body, openings_digest: "sha256:door" });
+    expect(opened).not.toHaveProperty("openings_digest");
     // One Card in force: only the other is drafted. Both: nothing is offered.
     expect((await reading(w, connected, [body.cards[0].id])()).send_connect.card.body.cards.map((c: { id: string }) => c.id)).toEqual([body.cards[1].id]);
     const done = await reading(w, connected, body.cards.map((c: { id: string }) => c.id))();

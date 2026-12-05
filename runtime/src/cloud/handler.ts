@@ -10,7 +10,7 @@ import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_P
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
-import { actionsInForce, activeCards, cardRevisions, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
+import { actionsInForce, activeCards, cardRevisions, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange, type Notification, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
@@ -2355,7 +2355,8 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps): Promise<Rec
     let card: Record<string, unknown> | undefined;
     if (!issued && !plan.missing.length) {
       const body = coachCardsDraft(setup.kiffAgent, missingCards);
-      card = { body, ...(await previewDraft(token, body, deps.fetch, deps.kiffBase)) };
+      const signed = signedDraft(body, await previewDraft(token, body, deps.fetch, deps.kiffBase));
+      card = { body: signed.body, ...signed.preview };
     }
     const connect = plan.missing.length ? coachConnect(plan.missing, mcp, plan.replace, langOf(event)) : undefined;
     // Tools and Cards both missing: the pair under one fingerprint, as a first start has it (`kiff.requests.v1`).
@@ -2390,13 +2391,14 @@ async function coachToolsTogether(token: string, setup: Taf, connect: ReturnType
   if (process.env.TAFS_COACH_START_ONE !== "on") return undefined;
   const body = coachCardsDraft(setup.kiffAgent, missingCards);
   try {
-    const { contract_digest: digest, ...preview } = await previewBatchDraft(token, connect.body.connections, body, deps.fetch, deps.kiffGateway);
+    const { contract_digest: digest, ...worded } = await previewBatchDraft(token, connect.body.connections, body, deps.fetch, deps.kiffGateway);
     if (!digest) return undefined;
+    const signed = signedDraft({ ...body, contract_digest: digest }, worded);
     return {
       scheme: "kiff.requests.v1",
       requests: [
         { id: "connect", method: "POST", path: "/v1/connections/batch", gateway: true, body: connect.body, lines: connect.lines },
-        { id: "draft", method: "POST", path: "/v1/me/agent-drafts", body: { ...body, contract_digest: digest }, ...preview },
+        { id: "draft", method: "POST", path: "/v1/me/agent-drafts", body: signed.body, ...signed.preview },
       ],
     };
   } catch (err) {
@@ -2555,13 +2557,13 @@ async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): 
     // The person signs Coach's Cards in KIFF's own words, never tafs cloud's copy: the draft alone is previewed as
     // ever; the pair is worded by the gateway over the tools the batch would connect, checked as the batch checks
     // them. A KIFF that can't yet answers with an error, and the first start then goes in its steps, never unworded.
-    const worded: { card_title?: unknown; cards: unknown[]; contract_digest?: string } = connect
+    const worded: { card_title?: unknown; cards: unknown[]; contract_digest?: string; openings_digest?: string } = connect
       ? await previewBatchDraft(token, connect.body.connections, body, deps.fetch, deps.kiffGateway)
       : await previewDraft(token, body, deps.fetch, deps.kiffBase);
-    const { contract_digest: digest, ...preview } = worded;
+    const { contract_digest: digest, ...rest } = worded;
     // What the Cards were worded over goes in the signed draft: KIFF refuses it at submit if the tools changed since.
     if (connect && !digest) throw new KIFFError(502, "the gateway's preview named no contract");
-    const signed = digest ? { ...body, contract_digest: digest } : body;
+    const { body: signed, preview } = signedDraft(digest ? { ...body, contract_digest: digest } : body, rest);
     return {
       start: {
         state: "to_give", scheme: connect ? "kiff.requests.v1" : "kiff.request.v1", agent_id: COACH_AGENT_ID,
@@ -12504,7 +12506,8 @@ async function doorSendConnectOf(event: HTTPEvent, taf: Taf, doors: ReadonlyArra
     const tools = (step.cards ?? []).filter((t) => !active.has(doorCardID(t, taf.id)));
     if (!tools.length) return {};
     const body = doorCardsDraft(taf, paired, tools);
-    return { send_connect: { words: step.words, card: { body, ...(await previewDraft(token, body, deps.fetch, deps.kiffBase)) } } };
+    const signed = signedDraft(body, await previewDraft(token, body, deps.fetch, deps.kiffBase));
+    return { send_connect: { words: step.words, card: { body: signed.body, ...signed.preview } } };
   } catch (err) {
     console.error(`door send connect: KIFF didn't answer: ${(err as Error).message}`);
     return {};

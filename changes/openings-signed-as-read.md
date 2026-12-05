@@ -1,0 +1,1 @@
+- **Coach:** what a Card opens is signed as the owner read it. KIFF names the openings it filled when it words the Cards, the phone signs that with the draft, and KIFF refuses the draft if they changed before it arrives. See [docs/coach.md](../docs/coach.md).

@@ -373,11 +373,28 @@ export async function gatewayConnections(token: string, doFetch: Fetch = fetch, 
  * the batch would (its probe included), stores nothing, and has KIFF word the draft against the account's tools
  * plus these ones. A connection the batch would refuse is refused here, in the batch's words.
  */
-export async function previewBatchDraft(token: string, connections: unknown[], draft: unknown, doFetch: Fetch = fetch, base = KIFF_GATEWAY_API): Promise<{ card_title?: unknown; cards: unknown[]; contract_digest?: string }> {
-  const out = await ask<{ card_title?: unknown; cards?: unknown; contract_digest?: unknown }>(token, "POST", "/v1/connections/batch/preview", { connections, draft }, doFetch, base);
+export async function previewBatchDraft(token: string, connections: unknown[], draft: unknown, doFetch: Fetch = fetch, base = KIFF_GATEWAY_API): Promise<{ card_title?: unknown; cards: unknown[]; contract_digest?: string; openings_digest?: string }> {
+  const out = await ask<{ card_title?: unknown; cards?: unknown; contract_digest?: unknown; openings_digest?: unknown }>(token, "POST", "/v1/connections/batch/preview", { connections, draft }, doFetch, base);
   if (!Array.isArray(out.cards)) throw new KIFFError(502, "KIFF's preview sent no Cards");
   return { ...(out.card_title === undefined ? {} : { card_title: out.card_title }), cards: out.cards,
-    ...(typeof out.contract_digest === "string" ? { contract_digest: out.contract_digest } : {}) };
+    ...(typeof out.contract_digest === "string" ? { contract_digest: out.contract_digest } : {}), ...openingsOf(out) };
+}
+
+/** A preview's digest of the openings KIFF filled on its Cards, when it sends one. */
+function openingsOf(out: { openings_digest?: unknown }): { openings_digest?: string } {
+  return typeof out.openings_digest === "string" && out.openings_digest ? { openings_digest: out.openings_digest } : {};
+}
+
+/**
+ * A draft's body to sign, and its preview's words apart. The digest of the openings KIFF filled at preview
+ * (`openings_digest`) goes into the body unchanged, at its top level, next to `cards`: at submit KIFF fills them
+ * again and refuses (409 `read_again`) when they differ from what the owner read, so what's shown is what's signed.
+ * The Card step's check on each app reads only `cards` and `agent_id` at the top level, so the key passes it. A KIFF
+ * that sends no digest leaves the body as it was.
+ */
+export function signedDraft<B extends object, P extends { openings_digest?: string }>(body: B, preview: P): { body: B | (B & { openings_digest: string }); preview: Omit<P, "openings_digest"> } {
+  const { openings_digest, ...words } = preview;
+  return { body: openings_digest ? { ...body, openings_digest } : body, preview: words };
 }
 
 /**
@@ -410,10 +427,10 @@ export async function actionsInForce(token: string, agent: string | null, doFetc
  * card_title and each Card as the submitted draft would read, with its lines. It writes nothing and
  * needs no signature. Passed on unchanged, so no copy of how a Card reads is kept here.
  */
-export async function previewDraft(token: string, body: unknown, doFetch: Fetch = fetch, base = KIFF_API): Promise<{ card_title?: unknown; cards: unknown[] }> {
-  const out = await ask<{ card_title?: unknown; cards?: unknown }>(token, "POST", "/v1/me/agent-drafts/preview", body, doFetch, base);
+export async function previewDraft(token: string, body: unknown, doFetch: Fetch = fetch, base = KIFF_API): Promise<{ card_title?: unknown; cards: unknown[]; openings_digest?: string }> {
+  const out = await ask<{ card_title?: unknown; cards?: unknown; openings_digest?: unknown }>(token, "POST", "/v1/me/agent-drafts/preview", body, doFetch, base);
   if (!Array.isArray(out.cards)) throw new KIFFError(502, "KIFF's preview sent no Cards");
-  return { ...(out.card_title === undefined ? {} : { card_title: out.card_title }), cards: out.cards };
+  return { ...(out.card_title === undefined ? {} : { card_title: out.card_title }), cards: out.cards, ...openingsOf(out) };
 }
 
 /** How long a taf's tool titles are kept between reads of its thread, which the app reads often. */

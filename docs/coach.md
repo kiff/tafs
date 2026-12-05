@@ -155,6 +155,12 @@ wrote it.
   confirmation, so a refused enrolment leaves no tools and no confirmed draft nobody claims. Then the batch, the draft once it
   answered, and tafs cloud claims the draft's key (`POST /v1/setup`). The draft's body carries the gateway's `contract_digest`,
   signed with it.
+- **What a Card opens is signed as it was read.** KIFF fills a Card's openings itself (a write that can't be undone), and
+  its preview names what it filled as `openings_digest`. tafs cloud puts it, unchanged, at the top level of every draft body
+  it hands the phone, from both previews (the draft's and the gateway's over a batch), and never in the words. At submit
+  KIFF fills again and answers 409 `read_again` when the openings differ, and the phone reads the step again, as for any
+  409. The Card step on each app reads only `cards` and `agent_id` at the top level, so the key passes it. A KIFF that
+  names none leaves the body as it was.
 - **With every tool connected,** `start` carries the draft alone, still one fingerprint: taken first over the draft's message,
   then the enrolment, then the draft.
 - **A draft KIFF refuses after the batch went in** is said on the step, and the next read carries the draft alone.
