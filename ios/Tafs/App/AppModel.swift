@@ -8541,9 +8541,21 @@ final class AppModel: ObservableObject {
     /// removed (`removed_tafs`). Those with no taf this app can name come last: a taf missing
     /// from this person's list isn't proof it was removed (one they don't see, an agent that
     /// isn't a taf), so only the server's word puts a connection under removed.
+    ///
+    /// Where tafs cloud places a connection under a taf (`connections`, sent with this device's signed grants read), its name
+    /// for that taf heads the section; a connection it doesn't place (a request nobody answered yet, or a kept sign-in, which it
+    /// doesn't count as live) stays under the taf this device names, so a taf's connections are never split, and needs-you still comes first.
     func connectionGroups(of app: TafsCloud.ConnectApps.App) -> (tafs: [ConnectionGroup], removed: [PlanqueClient.Grant], others: [PlanqueClient.Grant]) {
-        Self.connectionGroups(connections(of: app), taf: { self.tafOf($0) }, removed: Set((connectApps?.removedTafs ?? []).map(\.agent)),
-                              attention: { $0.waitingSignIn || $0.needsReconnect || self.lastFailure($0) != nil })
+        let placed = Self.placedTafs(app)
+        return Self.connectionGroups(connections(of: app), taf: { placed[$0.id] ?? self.tafOf($0) }, removed: Set((connectApps?.removedTafs ?? []).map(\.agent)),
+                                     attention: { $0.waitingSignIn || $0.needsReconnect || self.lastFailure($0) != nil })
+    }
+
+    /// tafs cloud's taf name for each connection it placed (`connections`), by grant; empty when it sent none.
+    static func placedTafs(_ app: TafsCloud.ConnectApps.App) -> [String: String] {
+        var out: [String: String] = [:]
+        for c in app.connections ?? [] where !c.tafName.isEmpty { out[c.grant] = c.tafName }
+        return out
     }
 
     static func connectionGroups(_ grants: [PlanqueClient.Grant], taf: (PlanqueClient.Grant) -> String?, removed removedAgents: Set<String> = [],
