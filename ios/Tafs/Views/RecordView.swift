@@ -186,10 +186,12 @@ extension RecordEntry {
         return money?.formatted ?? "\(amount.value) \(unit)"
     }
 
-    /// The amount as money, when its unit is a currency.
+    /// The amount as money, when its unit is a currency: a code ISO 4217's own table gives digits (`CurrencyDigits`), as
+    /// written, never the platform's list, which keeps codes ISO withdrew (HRK) and leaves out ones it lists (VED). A metal
+    /// or the SDR (XAU, XDR), which ISO lists with no digits, is written as its value and unit, not as money, as on the Mac.
     var money: Money? {
         guard let amount, let value = Decimal(string: amount.value, locale: Locale(identifier: "en_US_POSIX")),
-              let unit = amount.unit, unit.count == 3, unit == unit.uppercased(), Locale.isoCurrencyCodes.contains(unit) else { return nil }
+              let unit = amount.unit, CurrencyDigits.of(unit) != nil else { return nil }
         let scale = amount.value.split(separator: ".").dropFirst().first?.count ?? 0
         var minor = value * Decimal(sign: .plus, exponent: scale, significand: 1)
         var whole = Decimal()

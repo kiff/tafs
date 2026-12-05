@@ -88,6 +88,15 @@ final class RecordFieldsTests: XCTestCase {
         var whole = b
         whole.amount = .init(value: "80.00", unit: "USD")
         XCTAssertEqual(whole.amountText, Money(minor: 8000, currency: "USD", scale: 2).formatted, "no ,00 on a whole amount")
+        // Money is a code ISO 4217's own table gives digits, never the platform's list: a withdrawn HRK and gold (XAU, no
+        // digits) are written as value and unit, and VED, which some platforms leave out, is money.
+        whole.amount = .init(value: "7", unit: "HRK")
+        XCTAssertNil(whole.money)
+        XCTAssertEqual(whole.amountText, "7 HRK")
+        whole.amount = .init(value: "1", unit: "XAU")
+        XCTAssertNil(whole.money)
+        whole.amount = .init(value: "10", unit: "VED")
+        XCTAssertEqual(whole.money, Money(minor: 10, currency: "VED", scale: 0))
 
         let d = try XCTUnwrap(byID["p_d"])
         XCTAssertEqual(d.readOnly, true)
