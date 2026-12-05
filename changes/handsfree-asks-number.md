@@ -1,0 +1,1 @@
+- **Coach:** when the owner wants a write to run on its own but named no number, Coach asks once how many a day, as its own question, instead of picking one. See [docs/coach.md](../docs/coach.md).
