@@ -1,0 +1,1 @@
+- **Android: Connect apps' Chrome card offers Pair a Chrome only where the account offers Chromes**, as on iPhone ([android-app.md](docs/android-app.md#connect-apps)).

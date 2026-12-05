@@ -1542,7 +1542,7 @@ the route not chosen is still listed, and can be disconnected.
 
 **The ways' state** (docs/api.md, "The two ways"): when tafs cloud says the cloud browser isn't offered on the account
 (`available: false`), its card draws tafs cloud's `words.reason` where Connect would be; when no Chrome is paired
-(`paired: false`), the Chrome card reads "Pair a Chrome" and opens Account › Chrome. That card carries the confirm mark, since
+(`paired: false`), the Chrome card reads "Pair a Chrome" and opens Account › Chrome, only where the account offers Chromes (planque lists them; `pairChromeIfOffered`), as the iPhone does. That card carries the confirm mark, since
 pairing is the person's own touch. When tafs cloud leaves `paired` out (it couldn't read the pairing, or it's a tafs cloud before it), the card offers no pairing on a guess; with neither field sent, the cards are as before.
 
 **The list, as on iPhone and iPad** (Android 1.20.3):
