@@ -408,7 +408,19 @@ extension TafsCloud {
             /// Its live connections made under a taf that doesn't need it (`misplaced`): said on the
             /// connection, so it can be removed. Sent only with this phone's signed grants read.
             var misplaced: [Misplaced] = []
+            /// The app's key (`app`, "notion"): one row per app, whichever route it's reached by. nil from a tafs cloud before it,
+            /// and the row is then its entry's alone.
+            var app: String?
+            /// Every route to the app, the chosen one first (`routes`); empty from a tafs cloud before it.
+            var routes: [Route] = []
             var id: String { entry }
+            /// The key a row is one of per list: the app's, else its entry's.
+            var rowKey: String { app ?? entry }
+            /// Every connection to the app, through any route: the row's own and each route's, once each.
+            var grants: [String] {
+                var seen = Set<String>()
+                return ([grant] + routes.map(\.grant)).compactMap { $0 }.filter { !$0.isEmpty && seen.insert($0).inserted }
+            }
             /// What a row reads as: tafs cloud's `name`, else its `title`.
             var displayName: String { name ?? title }
             var connected: Bool { state == "connected" || connectedFlag }
@@ -420,7 +432,7 @@ extension TafsCloud {
             /// Connected, signed in, or to sign in again: the person's own, listed first, under Yours.
             var yours: Bool { connected || needsReconnect || state == "signed_in" }
 
-            enum CodingKeys: String, CodingKey { case entry, vendor, title, name, subtitle, icon, logo, how, state, grant, line, whose, method, usedBy = "used_by", connectedFlag = "connected", setupWords = "words", neededBy = "needed_by", misplaced, login }
+            enum CodingKeys: String, CodingKey { case entry, vendor, title, name, subtitle, icon, logo, how, state, grant, line, whose, method, usedBy = "used_by", connectedFlag = "connected", setupWords = "words", neededBy = "needed_by", misplaced, login, app, routes }
             private struct Named: Decodable { let name: String? }
             init(from decoder: Decoder) throws {
                 let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -451,6 +463,28 @@ extension TafsCloud {
                 neededBy = ((try? c.decodeIfPresent([UsedBy].self, forKey: .neededBy)) ?? nil)?.filter { !$0.taf.isEmpty }
                 misplaced = ((try? c.decodeIfPresent([Misplaced].self, forKey: .misplaced)) ?? nil) ?? []
                 login = ((try? c.decodeIfPresent(Bool.self, forKey: .login)) ?? nil) ?? false
+                app = ((try? c.decodeIfPresent(String.self, forKey: .app)) ?? nil).flatMap { $0.isEmpty ? nil : $0 }
+                // Each route read on its own: one that doesn't read is left out, never the row.
+                routes = (((try? c.decodeIfPresent([LenientItem<Route>].self, forKey: .routes)) ?? nil) ?? []).compactMap(\.value)
+            }
+        }
+        /// One route to an app (`routes[]`): our own registered app or the managed sign-in, as tafs cloud lists it.
+        struct Route: Decodable, Equatable {
+            let entry: String
+            /// `own` or `managed`.
+            var kind = ""
+            var state = "available"
+            var grant: String?
+            enum CodingKeys: String, CodingKey { case entry, kind, state, grant }
+            init(entry: String, kind: String = "", state: String = "available", grant: String? = nil) {
+                self.entry = entry; self.kind = kind; self.state = state; self.grant = grant
+            }
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                entry = try c.decode(String.self, forKey: .entry)
+                kind = ((try? c.decodeIfPresent(String.self, forKey: .kind)) ?? nil) ?? ""
+                state = ((try? c.decodeIfPresent(String.self, forKey: .state)) ?? nil) ?? "available"
+                grant = ((try? c.decodeIfPresent(String.self, forKey: .grant)) ?? nil).flatMap { $0.isEmpty ? nil : $0 }
             }
         }
         /// A live connection of an app made under a taf that doesn't need it: the grant, and that taf.
@@ -501,6 +535,16 @@ extension TafsCloud {
             enum CodingKeys: String, CodingKey { case agent, removedAt = "removed_at", grants }
         }
         var apps: [App] = []
+
+        /// A further page's apps added to those shown: one row per app (`rowKey`). An app a later page brings again takes
+        /// its place in the earlier row's spot, as tafs cloud's later read of it.
+        static func merged(_ shown: [App], _ page: [App]) -> [App] {
+            var rows = shown
+            for app in page {
+                if let at = rows.firstIndex(where: { $0.rowKey == app.rowKey }) { rows[at] = app } else { rows.append(app) }
+            }
+            return rows
+        }
         /// The tafs removed since, newest first: a grant whose `request.agent` is one is from a
         /// removed taf. Only for someone who manages Cards; empty otherwise, or from a tafs
         /// cloud without it.

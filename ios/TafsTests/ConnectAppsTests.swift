@@ -15,6 +15,21 @@ final class ConnectAppsTests: XCTestCase {
         XCTAssertEqual(whole, TafsCloud.ConnectStart(grant: "g_3", needsKey: true))
     }
 
+    /// One row per app across pages (tafs#2821): a later page that brings an app again replaces its row in place; an app new
+    /// to the list is added after. A tafs cloud before it keys rows by entry, as before.
+    func testAPageThatBringsAnAppAgainKeepsOneRowInItsPlace() throws {
+        func app(_ entry: String, _ key: String?, state: String = "available") throws -> TafsCloud.ConnectApps.App {
+            let field = key.map { #","app":"\#($0)""# } ?? ""
+            return try JSONDecoder().decode(TafsCloud.ConnectApps.App.self, from: Data(#"{"entry":"\#(entry)"\#(field),"title":"\#(entry)","state":"\#(state)"}"#.utf8))
+        }
+        let shown = [try app("notion@1", "notion"), try app("connector:composio:gmail", "gmail"), try app("qonto@1", nil)]
+        let page = [try app("connector:composio:notion", "notion", state: "connected"), try app("connector:composio:slack", "slack"), try app("qonto@1", nil)]
+        let rows = TafsCloud.ConnectApps.merged(shown, page)
+        XCTAssertEqual(rows.map(\.entry), ["connector:composio:notion", "connector:composio:gmail", "qonto@1", "connector:composio:slack"])
+        XCTAssertEqual(rows.first?.state, "connected", "the later page's read of the app")
+        XCTAssertEqual(Set(rows.map(\.rowKey)).count, rows.count, "one row per app")
+    }
+
     /// Connect apps comes a page at a time: the next with the provider and cursor the last gave,
     /// a cursor's + kept as a value.
     func testTheNextPageAsksWithItsCursor() async throws {

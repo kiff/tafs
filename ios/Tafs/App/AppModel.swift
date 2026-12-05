@@ -3554,8 +3554,7 @@ final class AppModel: ObservableObject {
             guard gen == accountGeneration, request == connectAppsRequest,
                   q == connectAppsQuery, connectApps?.nextCursor == cursor else { return }
             var merged = page
-            let seen = Set(shown.apps.map(\.entry))
-            merged.apps = shown.apps + page.apps.filter { !seen.contains($0.entry) }
+            merged.apps = TafsCloud.ConnectApps.merged(shown.apps, page.apps)
             merged.byKey = shown.byKey || page.byKey
             // The removed tafs stay as the first page read them, with its proof: a further page only adds apps.
             merged.removedTafs = shown.removedTafs
@@ -8486,7 +8485,10 @@ final class AppModel: ObservableObject {
     }
 
     static func connections(of app: TafsCloud.ConnectApps.App, in grants: [PlanqueClient.Grant]) -> [PlanqueClient.Grant] {
-        grants.filter { ($0.entry == app.entry || $0.id == app.grant) && !["disconnected", "failed"].contains($0.status) }
+        // Through any of the app's routes (one row per app): its entries and every route's grant.
+        let entries = Set([app.entry] + app.routes.map(\.entry))
+        let ids = Set(app.grants)
+        return grants.filter { (($0.entry.map(entries.contains) ?? false) || ids.contains($0.id)) && !["disconnected", "failed"].contains($0.status) }
     }
 
     /// Whether an app's row in Connect apps opens its connections: when tafs cloud says it's connected,
@@ -9140,7 +9142,9 @@ final class AppModel: ObservableObject {
     /// A connection's app as Connect apps names it ("Gmail"), by its grant or its catalog entry,
     /// else planque's vendor in people's words (as Android's `ConnectionWords.appName`).
     func appName(_ grant: PlanqueClient.Grant) -> String {
-        let listed = connectApps?.apps.first { $0.grant == grant.id || (grant.entry != nil && $0.entry == grant.entry) }
+        let listed = connectApps?.apps.first {
+            $0.grants.contains(grant.id) || (grant.entry.map { e in $0.entry == e || $0.routes.contains { $0.entry == e } } ?? false)
+        }
         if let name = listed?.displayName.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty { return name }
         return Self.promptApp(grant)
     }
