@@ -103,7 +103,7 @@ export function profileOf(body: unknown, company: boolean, tafs: ReadonlySet<str
     const vat = i.vat_number === undefined ? undefined : taxIdOf(i.vat_number, address.country);
     if (i.vat_number !== undefined && !vat) {
       const name = taxIdShaped(address.country);
-      refuse("vat_number", name ? `the ${name} isn't written as ${address.country.toUpperCase()}'s are on an invoice` : `the tax id is one line of 1 to ${TAX_ID_FREE_MAX} characters, as on the company's own invoices`);
+      refuse("vat_number", name ? `the tax id doesn't match the ${address.country.toUpperCase()} ${name} shape on an invoice` : `the tax id is one line of 1 to ${TAX_ID_FREE_MAX} characters, as on the company's own invoices`);
     }
     invoice = { name: i.name as string, address, ...(vat ? { vat_number: vat } : {}) };
   }
@@ -187,8 +187,7 @@ const EXPONENT_2 = new Set([
   "MWK", "MXN", "MXV", "MYR", "MZN", "NAD", "NGN", "NIO", "NOK", "NPR", "NZD", "PAB", "PEN", "PGK", "PHP", "PKR",
   "PLN", "QAR", "RON", "RSD", "RUB", "SAR", "SBD", "SCR", "SDG", "SEK", "SGD", "SHP", "SLE", "SOS", "SRD", "SSP",
   "STN", "SVC", "SYP", "SZL", "THB", "TJS", "TMT", "TOP", "TRY", "TTD", "TWD", "TZS", "UAH", "USD", "USN", "UYU",
-  "UZS", "VED", "VES", "WST", "XAD", "XCD", "XCG", "YER", "ZAR", "ZMW", "ZWG"
-,
+  "UZS", "VED", "VES", "WST", "XAD", "XCD", "XCG", "YER", "ZAR", "ZMW", "ZWG",
 ]);
 const EXPONENT_0 = new Set(["BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX", "UYI", "VND", "VUV", "XAF", "XOF", "XPF"]);
 const EXPONENT_3 = new Set(["BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND"]);

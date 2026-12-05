@@ -42,7 +42,7 @@ describe("a company's tax id, by its invoice's country (taxids.ts)", () => {
     expect(taxIdOf("TRN 100123456700003", "AE")).toBeUndefined(); // AE has a pattern: the id alone, 15 digits
     expect(taxIdOf("مست 12", "SA")).toBe("مست 12");
     expect(taxIdOf("CHE-123.456.789", "LI")).toBe("CHE-123.456.789");
-    expect(taxIdOf("12‮34", "SA")).toBeUndefined();
+    expect(taxIdOf("12\u202e34", "SA")).toBeUndefined();
   });
 
   it("refuses what isn't one line of 1 to TAX_ID_FREE_MAX printable characters, anywhere", () => {
