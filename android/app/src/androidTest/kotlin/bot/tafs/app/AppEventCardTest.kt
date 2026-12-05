@@ -71,8 +71,9 @@ class AppEventCardTest {
     rule.waitForIdle()
     // The card's Approve signs nothing: it opens When's sheet, with the filters exactly as they'll be subscribed.
     assertEquals(emptyList<String>(), log)
-    rule.onNodeWithText(KnobWords.EVENT_FILTERS).assertIsDisplayed()
-    rule.onNodeWithText("folder · Inbox").assertIsDisplayed()
+    // In the sheet (it may sit partly below the fold on a small emulator): there, not necessarily on screen.
+    rule.onNodeWithText(KnobWords.EVENT_FILTERS).assertExists()
+    rule.onNodeWithText("folder · Inbox").assertExists()
     rule.onNodeWithText(KnobWords.approveWith(Words.Approval.Biometry.screenLock)).performClick()
     rule.waitForIdle()
     assertEquals(listOf("approve inbox-1 trg_event_1", "app_event e1 approved"), log)
