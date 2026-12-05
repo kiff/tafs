@@ -134,11 +134,11 @@ struct ConnectScreen: View {
         .reapprovalSheet($start)
     }
 
-    /// A taf under For: tap to pick it, tap again to pick none. The picked one is drawn in the brand's colour, with a ✓.
+    /// A taf under For: tap to pick it, tap again to pick none. The picked one is drawn in blue, with a ✓.
     @ViewBuilder private func tafButton(_ t: Taf) -> some View {
         if picked == t.id {
             Button { picked = nil } label: { Label(t.name, systemImage: "checkmark").padding(.horizontal, 16) }
-                .buttonStyle(OutlineButtonStyle(color: Theme.brand))
+                .buttonStyle(OutlineButtonStyle(color: Theme.blue))
                 .fixedSize()
                 .accessibilityAddTraits(.isSelected)
                 .accessibilityIdentifier("connect.screen.taf." + t.id.uuidString)
