@@ -1,0 +1,1 @@
+- **iPhone and iPad:** the spend limit reads a currency's digits from ISO 4217's own table, the one every app now shares, so a code ISO withdrew (HRK, SLL, CUC) shows no limit and VED shows one, whatever Apple's own list says.
