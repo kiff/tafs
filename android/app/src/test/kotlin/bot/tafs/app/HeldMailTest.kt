@@ -49,6 +49,13 @@ class HeldMailTest {
     assertEquals("2048", HeldMail.read(json("""{"to":["a@b.example"],"body":"","format":"text","attachments":[{"name":"p","s3key":"k","size":2048}]}"""))!!.files.single().size)
   }
 
+  @Test fun aFilesLineNamesTheFileItSendsAndNeverTheTafsType() {
+    val f = HeldMail.read(json(kiffMail))!!.files.single()
+    val line = bot.tafs.app.views.heldMailFileLine(f)
+    assertTrue(line, "uploads/agenda.pdf" in line && "2048" in line)
+    assertFalse("the taf's type is never drawn beside the real file: $line", "application/pdf" in line)
+  }
+
   @Test fun aMailThatDoesntReadWholeIsNone() {
     for (broken in listOf(
       """{"body":"B","format":"text"}""", // no To

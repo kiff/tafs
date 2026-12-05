@@ -585,7 +585,7 @@ internal fun HeldMailView(mail: bot.tafs.app.kiff.HeldMail) {
     mail.files.forEach { f ->
       Column {
         Text(w.attachedByTaf(f.name), style = scaled(13, FontWeight.Medium, Theme.ink))
-        Text(w.attachedFile(listOfNotNull(f.file, f.mimetype, f.size).joinToString(" · ")), style = scaled(12, color = Theme.soft))
+        Text(heldMailFileLine(f), style = scaled(12, color = Theme.soft))
       }
     }
     if (mail.signature) Text(w.signature, style = scaled(12, color = Theme.soft))
@@ -593,6 +593,13 @@ internal fun HeldMailView(mail: bot.tafs.app.kiff.HeldMail) {
     if (mail.draft) Text(w.draft, style = scaled(12, color = Theme.soft))
   }
 }
+
+/**
+ * The line under a file's label: the file the mail app attaches, whole, and its size. Never its type: `mimetype` is the taf's word,
+ * not a fact about the file, and beside the real file it would read as one (docs/approvals.md).
+ */
+internal fun heldMailFileLine(f: bot.tafs.app.kiff.HeldMail.File): String =
+  Words.NeedsYou.Mail.attachedFile(listOfNotNull(f.file, f.size).joinToString(" · "))
 
 /**
  * Change's box: the person's words for the taf, at most 280 code points with no control character but a newline, shown back
