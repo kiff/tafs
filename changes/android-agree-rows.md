@@ -1,0 +1,1 @@
+- **Android:** Coach's Agree under a rules notice is offered only when the notice draws a row for each of its rules (and at least one), the check tafs cloud makes at Agree. One lead-in row over two rules no longer shows an Agree that tafs cloud would refuse; it says the rules didn't come through, with Try again, as the Mac and Windows do.
