@@ -778,6 +778,28 @@ describe("tafs cloud", () => {
     expect((await call(w, "GET", `/v1/tafs/${RAE}/requests/run_nope`, { token: "ana" })).status).toBe(404);
   });
 
+  // A request's answer is for whoever the run answered: a person's chat run carries it to that person only.
+  it("carries a run's answer to the person whose chat asked, and an app event's to anyone who can see the taf", async () => {
+    const w = world();
+    for (const [input, at] of [["Bo's question", { requester: { kind: "member" as const, id: "u_bo" } }], ["Ana's question", { requester: { kind: "member" as const, id: "u_ana" } }],
+      ["Coach's task for Bo", { requester: { kind: "agent" as const, id: "u_bo" } }], ["an event", { source: "app_event", dedupKey: "evt_1" }]] as const) {
+      await w.agents.api.startRun("t_acme", RAE, input, at);
+    }
+    const id = (f: (r: Run) => boolean) => w.agents.runs.find(f)!.id;
+    const bo = id((r) => r.requester?.kind === "member" && r.requester.id === "u_bo"), ana = id((r) => r.requester?.id === "u_ana");
+    const task = id((r) => r.requester?.kind === "agent"), ev = id((r) => r.source === "app_event");
+    for (const r of w.agents.runs) Object.assign(r, { status: "COMPLETED", output: `Answer to ${r.id === bo ? "Bo's question" : r.id === ana ? "Ana's question" : r.id === task ? "Coach's task for Bo" : "an event"}` });
+    const read = async (id: string, token: string) => (await call(w, "GET", `/v1/tafs/${RAE}/requests/${id}`, { token })).body;
+    // A manager opens another member's chat run, or Coach's task for them: its steps, never what it answered them.
+    expect(await read(bo!, "ana")).toMatchObject({ id: bo, state: "done" });
+    expect((await read(bo!, "ana")).answer).toBeUndefined();
+    expect((await read(task!, "ana")).answer).toBeUndefined();
+    // The member's own read, even with read alone, has it.
+    expect((await read(ana!, "viewer")).answer).toBe("Answer to Ana's question");
+    // An app event's run answered no one's chat: anyone who can see the taf reads it.
+    expect((await read(ev!, "viewer")).answer).toBe("Answer to an event");
+  });
+
   it("shows the firings a taf's schedule skipped lately, in words, and none it ran", async () => {
     const w = world();
     const at = (iso: string) => ({ due: iso, at: iso });
@@ -5245,6 +5267,47 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     w.tafs.putIf = putIf;
   });
 
+  it("the knob says what the live version waits on its owner for, and Coach hears when nothing waits any more", async () => {
+    const w = twoVersions();
+    w.agents.versions.set(`t_acme|${RAE}`, []);
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    const go = async (method: string, path: string, body?: unknown, query?: string) => {
+      const r = await handle({ rawPath: path, ...(query ? { rawQueryString: query } : {}), requestContext: { http: { method } }, headers: { Authorization: "Bearer ana" },
+        body: body === undefined ? undefined : JSON.stringify(body) }, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body || "{}") };
+    };
+    const lines = async () => ((await coach.get(`t_acme#coach-notes#u_ana`)) as Array<{ text: string; said?: string }> | undefined) ?? [];
+    const hub = { kind: "app_event", grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED", config: { pipeline: "1" }, name: "HubSpot · new deal" };
+    const mail = { kind: "app_event", grant: "grt_mail", event: "OUTLOOK_NEW_MESSAGE", config: {}, name: "Outlook · new email" };
+    const put = await go("PUT", `/v1/tafs/${RAE}/knob`, { wakes: [hub, mail], results: ["app"] });
+    const n = put.body.version as number;
+    // Made, not live: nothing waits on the owner yet but the install.
+    expect((await go("GET", `/v1/tafs/${RAE}/knob`)).body.waits_on_owner).toEqual([]);
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${n}/live`)).status).toBe(200);
+    const both = [{ kind: "app_event", trigger: "trg_event_1", grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED" },
+      { kind: "app_event", trigger: "trg_event_2", grant: "grt_mail", event: "OUTLOOK_NEW_MESSAGE" }];
+    expect((await go("GET", `/v1/tafs/${RAE}/knob`)).body.waits_on_owner).toEqual(both);
+    // Coach's live line names each card to show, and that it isn't listening yet.
+    const live = (await lines()).at(-1)!;
+    expect(live.text).toContain(`[taf Rae version ${n} live]`);
+    expect(live.text).toContain(JSON.stringify([{ type: "app_event", taf_id: RAE, version: n, trigger: "trg_event_1" }, { type: "app_event", taf_id: RAE, version: n, trigger: "trg_event_2" }]));
+    expect(live.said).toBe(`Version ${n} is live.`);
+    // A newer dial change shown with ?version= still says what the live version waits for.
+    const next = await go("PUT", `/v1/tafs/${RAE}/knob`, { wakes: [hub], results: ["app"] });
+    expect((await go("GET", `/v1/tafs/${RAE}/knob`, undefined, `version=${next.body.version}`)).body.waits_on_owner).toEqual(both);
+    // The first approval: one still waits, and Coach hears nothing yet.
+    const first = await go("POST", `/v1/tafs/${RAE}/knob/subscriptions`, { trigger: "trg_event_1", subscription: "sub_1", version: n });
+    expect(first.body.waits_on_owner).toEqual([both[1]]);
+    expect((await lines()).some((l) => l.text.startsWith(`[taf Rae version ${n} listening]`))).toBe(false);
+    // The last one: nothing waits, and Coach's line says it wakes on them now. The app shows no words of its own for it.
+    const last = await go("POST", `/v1/tafs/${RAE}/knob/subscriptions`, { trigger: "trg_event_2", subscription: "sub_2", version: n });
+    expect(last.body.waits_on_owner).toEqual([]);
+    const heard = (await lines()).at(-1)!;
+    expect(heard.text).toBe(`[taf Rae version ${n} listening] The owner approved every app event version ${n} wakes on; it wakes on them now.`);
+    expect(heard.said).toBeUndefined();
+  });
+
   it("a taf whose dial wakes on an app event only reads active, and its Resume never switches its old timetable on", async () => {
     const w = twoVersions();
     w.agents.versions.set(`t_acme|${RAE}`, []);
@@ -5255,6 +5318,12 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const switched = () => w.agents.calls.filter((c: string) => c.startsWith(`switchSchedule ${RAE} `));
     // Its own schedule is off, since nothing on its dial is a timetable: that's no pause.
     expect(switched().at(-1)).toBe(`switchSchedule ${RAE} off`);
+    // The first version's failed check, kept on that schedule, is another dial's: its work never leads with it.
+    w.agents.firings.set(`t_acme|${RAE}`, [{ due: "2026-10-16T11:00:00.000Z", at: "2026-10-16T11:00:00.000Z", outcome: "failed_check" }]);
+    const work = await call(w, "GET", `/v1/tafs/${RAE}/work`, { token: "ana" });
+    expect(work.status).toBe(200);
+    expect(work.body.skipped).toEqual([]);
+    expect(JSON.stringify(work.body)).not.toContain("check");
     expect((await call(w, "GET", "/v1/tafs", { token: "ana" })).body.tafs.find((t: { id: string }) => t.id === RAE)).toMatchObject({ status: "active", next_run: null });
     // Resume leaves the timetable the dial dropped off.
     const resumed = await call(w, "POST", `/v1/tafs/${RAE}/resume`, { token: "ana" });

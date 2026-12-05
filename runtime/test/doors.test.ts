@@ -1478,6 +1478,13 @@ describe("a connected app's event, through planque", () => {
     // The same event again is the same run.
     await appEvent(w, { id: "ev_deal1" });
     expect(w.agents.runs.filter((x) => x.agent === REFUNDS)).toHaveLength(1);
+    // Its request says the event that started it, and once it's done, what the taf answered: the only place it shows.
+    const working = await send(w, "GET", `/v1/tafs/${REFUNDS}/requests/${run.id}`, { token: "ana" });
+    expect(working.body.from).toBe("By HubSpot · new deal");
+    expect(working.body.answer).toBeUndefined();
+    Object.assign(run, { status: "COMPLETED", output: "Acme renewal, 1,200: a new deal in the pipeline.\n" });
+    const done = await send(w, "GET", `/v1/tafs/${REFUNDS}/requests/${run.id}`, { token: "ana" });
+    expect(done.body).toMatchObject({ from: "By HubSpot · new deal", answer: "Acme renewal, 1,200: a new deal in the pipeline." });
   });
 
   it("says when an event is too long to hand on whole, and where it was cut", async () => {

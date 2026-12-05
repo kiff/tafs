@@ -1,0 +1,7 @@
+Wat tafs doet:
+• Coach bouwt een taf, een AI-agent, voor een taak die jij beschrijft.
+• Elk taf werkt met een Card die jij ondertekent. Alles wat groot is, wacht op jouw ja, met je vingerafdruk of gezicht.
+• Stilzetten stopt één taf, of allemaal.
+Nieuw:
+• Apps koppelen toont elke koppeling onder de taf waarvoor die is.
+• Opgelost: tafs kon sluiten bij het verbergen van een bedrag voor je horloge.

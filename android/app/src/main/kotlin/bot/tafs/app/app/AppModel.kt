@@ -90,6 +90,7 @@ import bot.tafs.app.model.shownDate
 import bot.tafs.app.kiff.Switching
 import bot.tafs.app.kiff.Version
 import bot.tafs.app.model.VersionWords
+import bot.tafs.app.model.VersionInstall
 import bot.tafs.app.kiff.Halt
 import bot.tafs.app.kiff.Usage
 import bot.tafs.app.model.SentMessages
@@ -8806,6 +8807,11 @@ class AppModel(
    * answer is signed first (its own fingerprint), then the request that makes the version live is signed as every install
    * with no Card draft is (a second one: the approval key signs one message per fingerprint); the answer is sent after. What's in the
    * way of the switch is stopped first.
+   *
+   * Installed from anywhere else (the dial's card in a chat, Versions) with no [approving], Coach's held install of this very
+   * version ([coachHeldInstall]) is answered too, so it leaves Needs you and Coach never asks again for a version that's live. With
+   * a Card it goes with the Card's confirm, under the one fingerprint. With none, or where KIFF didn't take it with the confirm,
+   * it's approved once the version is live, behind a fingerprint of its own (the approval key signs one message per fingerprint).
    */
   suspend fun useVersion(version: Version, tafId: String, shownDraft: String? = null, approving: HeldCall? = null): Boolean {
     val s = _state.value
@@ -8820,23 +8826,39 @@ class AppModel(
       return false
     }
     _state.update { it.copy(switchingVersion = it.switchingVersion + (tafId to version.n), changedVersionCards = it.changedVersionCards - tafId) }
-    val held = approving?.let { HeldInstall(it) }
+    val held = approving?.let { HeldInstall(it) } ?: coachHeldInstall(s, cloudId, version.n)?.let { HeldInstall(it, foundHere = true) }
     try {
       if (!install(version, tafId, taf.name, cloudId, tenant, shownDraft, stopBlocking = approving != null, held = held)) return false
     } finally {
       kiff.setupSigner = null
       _state.update { it.copy(switchingVersion = it.switchingVersion - tafId) }
     }
-    // Live: now Coach's held call is approved, with the confirmation just given.
-    if (held != null) answer(held.call, Answer.ApproveOnce, confirmed = true, approvedWithCard = held.approvedWithCard, presigned = held.signed)
+    // Live: now Coach's held call is approved, with the confirmation just given. One found here that KIFF didn't take with a
+    // Card's confirm is approved as Needs you approves an install that's live already: its own fingerprint, then Coach hears.
+    if (held != null) {
+      if (held.foundHere && !held.approvedWithCard) answer(held.call, Answer.ApproveOnce, installed = true)
+      else answer(held.call, Answer.ApproveOnce, confirmed = true, approvedWithCard = held.approvedWithCard, presigned = held.signed)
+    }
     return true
   }
 
-  /** Coach's held install as [install] goes: approved by KIFF with the Card's confirm, or its answer signed before going live. */
-  private class HeldInstall(val call: HeldCall) {
+  /**
+   * Coach's held install as [install] goes: approved by KIFF with the Card's confirm, or its answer signed before going live.
+   * [foundHere]: found by [coachHeldInstall] for an install begun elsewhere. It goes with a Card's confirm, but nothing is signed
+   * for it before the version is live: a plain tap stays a plain tap.
+   */
+  private class HeldInstall(val call: HeldCall, val foundHere: Boolean = false) {
     var approvedWithCard = false
     var signed: SignedAnswer? = null
   }
+
+  /**
+   * Coach's held install of version [n] of the taf tafs cloud knows as [cloudId], as Needs you lists it: matched on KIFF's own
+   * record of the held call (its `taf` and `n`, exactly, never its words), Coach's own call only ([HeldCall.install] is set for
+   * no other), and one whose arguments read whole. One read only in part stays in Needs you, Refuse only.
+   */
+  private fun coachHeldInstall(s: AppState, cloudId: String, n: Int): HeldCall? =
+    s.held.firstOrNull { it.install == VersionInstall(cloudId, n) && !it.unreadable }
 
   /** Coach's held install, ready for the owner: the taf, the version, and whether it brings a Card to read before the confirmation. */
   data class CoachInstall(val call: HeldCall, val tafId: String, val version: Version, val hasCard: Boolean)
@@ -8963,7 +8985,7 @@ class AppModel(
       }
       // Coach's tools are never given inside another confirmation: still to give, their own step is asked.
       if (_state.value.coachTools?.toGive == true) _state.update { it.copy(coachToolsAsked = true) }
-    } else if (held != null && holdAnswered(held.call) != null) {
+    } else if (held != null && !held.foundHere && holdAnswered(held.call) != null) {
       // Coach's install with no Card: approving Coach's held call is signed now, before the version goes live, and sent once
       // it is. Making the version live is signed on its own below, as every install with no Card draft is: the approval key
       // signs one message per fingerprint, so this path asks twice. Nothing goes live unless the owner gave both.
