@@ -580,7 +580,8 @@ spoken send that would answer one, with 409 `needs_your_phone` and nothing sent.
 own words. The check is on the server, so no client can drift from it.
 
 - **What answers:** words said as an answer: nothing but yes, no, go ahead, a choice ("the second one", "2") and small
-  words, in the apps' main languages, or a short send holding a waiting card's own label ("Refund", "not now"). Any other
+  words, in English, French, Spanish, German, Italian and Portuguese, or a short send holding a waiting card's own label
+  ("Refund", "not now"). In other languages, spoken words go as typed, and a message still never answers a card. Any other
   words ask for something new ("read me the draft", "change it to 10:45") and go as typed, even while a question that
   gates waits: a message never answers a card, and a call it leads to is held again.
 - **What gates:** a call KIFF holds, or a card that waits and isn't plain `questions`: a confirm (the loop card too), an

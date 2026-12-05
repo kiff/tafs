@@ -4664,7 +4664,8 @@ export function waitsOnAGate(r: Run, now: Date): boolean {
 /**
  * Words that answer a question rather than ask for something: yes, no, go ahead, a choice. A spoken send made of these
  * alone (with a few small words, a number or the waiting card's own labels) would answer what waits; one word more makes
- * it a request of its own, which goes as typed ("read me the draft"). Lowercase, in the apps' main languages.
+ * it a request of its own, which goes as typed ("read me the draft"). Lowercase, in English, French, Spanish, German,
+ * Italian and Portuguese: in other languages, spoken words go as typed, and a message still never answers a card.
  */
 const ANSWER_WORDS = new Set([
   // English
@@ -4683,14 +4684,15 @@ const ANSWER_WORDS = new Set([
   // German, Italian, Portuguese
   "ja", "jawohl", "genau", "gut", "klar", "schick", "schicke", "senden", "sende", "bestätige", "bestätigen", "zahle", "zahlen",
   "nein", "nicht", "abbrechen", "ablehnen", "certo", "invia", "inviare", "conferma", "confermare", "accetta", "annulla", "sim",
-  "aceita", "não", "nao",
+  "aceita", "não", "nao", "sì", "va", "bene", "d'accordo", "daccordo", "manda", "mandala", "mándalo", "mandalo", "mandar", "pode",
+  "tá", "bom", "mach",
 ]);
 /** Small words that change nothing about an answer: "yes, send it please", "the first one". */
 const SMALL_WORDS = new Set([
   "it", "that", "this", "one", "the", "a", "an", "please", "now", "then", "just", "and", "so", "first", "second", "third", "last",
   "option", "choice", "it's", "that's", "le", "la", "les", "l'", "ça", "ce", "celui", "ci", "lui", "el", "lo", "los", "las", "eso",
   "esto", "uno", "una", "por", "favor", "s'il", "te", "vous", "plaît", "plait", "es", "das", "den", "die", "bitte", "il", "questo",
-  "quello", "o", "isso", "isto", "um", "uma", "thanks", "thank", "you", "merci", "gracias", "danke", "grazie", "obrigado", "obrigada",
+  "quello", "o", "isso", "isto", "um", "uma", "thanks", "thank", "you", "merci", "gracias", "danke", "grazie", "obrigado", "obrigada", "ab", "for", "sounds",
 ]);
 const spokenWords = (text: string) =>
   text.normalize("NFKC").toLocaleLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[^\p{L}\p{N}'-]+/gu, " ").trim().split(" ").filter(Boolean);

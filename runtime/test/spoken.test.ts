@@ -144,7 +144,7 @@ describe("a spoken send", () => {
   });
 
   it("is refused, while a gate waits, when it's said as an answer: yes, no, go ahead, a choice, or the card's own label", async () => {
-    for (const text of ["yes", "Yes, send it.", "no", "OK", "okay go ahead", "d'accord", "Oui, envoie-le", "vale, envíalo", "sí", "the first one", "2", "Refund", "not now please", "Right.", "ja bitte", ""]) {
+    for (const text of ["yes", "Yes, send it.", "no", "OK", "okay go ahead", "d'accord", "Oui, envoie-le", "vale, envíalo", "sí", "the first one", "2", "Refund", "not now please", "Right.", "ja bitte", "sì, mandala", "va bene", "d'accordo", "sí, mándalo", "sim, pode mandar", "tá bom", "ja, schick es ab", "mach das", "go for it", "sounds good", ""]) {
       const w = world();
       const run = await waitingOn(w, CONFIRM);
       w.agents.calls.length = 0;
