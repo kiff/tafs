@@ -1295,6 +1295,8 @@ like this one go on their own.
 - **Coach's install** (`KiffMapping.install`, a held `version_install` of Coach's own agent) keeps KIFF's title
   ("Install a version") but isn't drawn as a call: no Details (its `n` and `taf` arguments) and no reason badge,
   since installing is asked every time by design, never something outside the Card. Its Install button says the rest.
+  One whose `taf` or `n` doesn't read is listed with Refuse only (`needs_you.held_unreadable`), never as an ordinary
+  call that Approve once could answer, which would tell Coach "approved" for a version that isn't live.
   Installing that version from anywhere else (the dial's card in a chat, Versions) answers it too (`AppModel.coachHeldInstall`),
   so it leaves Needs you and Coach doesn't ask again for a version that's live. With a Card, the Card's confirm names it and
   the one fingerprint covers both. With no Card, or a KIFF that doesn't take it with the confirm, it's approved once the

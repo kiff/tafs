@@ -1,1 +1,2 @@
 - **Android:** Approve on Coach's app event card now opens the same sheet as the taf's Starts when, with the event's filters shown before the fingerprint. Only a person who manages the taf sees Approve and Not now, as on the dial and on iPhone and iPad. See [docs/coach.md](../docs/coach.md).
+- **Android:** Coach's held install whose taf or version doesn't read is now listed with Refuse only. Before, it was an ordinary held call, so Approve once could tell Coach "approved" for a version that isn't live. See [docs/android-app.md](../docs/android-app.md).

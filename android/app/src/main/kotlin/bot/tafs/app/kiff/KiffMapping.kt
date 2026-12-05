@@ -363,11 +363,18 @@ object KiffMapping {
    * account). Anything else is an ordinary held call.
    */
   fun install(e: CardException, coach: String?): VersionInstall? {
-    if (coach.isNullOrEmpty() || e.subject != coach || e.action != "version_install") return null
+    if (!coachInstall(e, coach)) return null
     val taf = (e.arguments?.get("taf") as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotEmpty() } ?: return null
     val n = (e.arguments["n"] as? JsonPrimitive)?.content?.toIntOrNull()?.takeIf { it > 0 } ?: return null
     return VersionInstall(taf, n)
   }
+
+  /**
+   * Whether [e] is Coach's held version_install at all, whatever its arguments say ([install]'s first test). One whose taf or
+   * version doesn't read is never an ordinary call: Approve once there would tell Coach "approved" for a version that isn't live.
+   */
+  internal fun coachInstall(e: CardException, coach: String?): Boolean =
+    !coach.isNullOrEmpty() && e.subject == coach && e.action == "version_install"
 
   /** KIFF's held lines (`details`): each a string, or null when the field is missing or any line doesn't read as text. */
   internal fun heldLines(v: JsonElement?): List<String>? =
@@ -412,7 +419,8 @@ object KiffMapping {
     val summary = if (e.arguments == null) "$name ${visible(e.entityId)}" else name
     // KIFF's detail lines (held_words.go): the app draws its own from the call, but a line KIFF sent that doesn't read leaves Refuse only.
     val kiffDetails = heldLines(e.details)
-    val unread = unreadable(e, kiffDetails)
+    // Coach's install whose taf or version doesn't read: Refuse only, as any call that can't be read.
+    val unread = unreadable(e, kiffDetails) || (installs == null && coachInstall(e, coach))
     return HeldCall(
       id = heldId(e.id),
       tafId = e.subject,

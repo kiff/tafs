@@ -87,6 +87,20 @@ class CoachInstallTest {
     assertEquals(VersionInstall("Refunds", 3), KiffMapping.install(exception(installHeld(args = """{"taf":"Refunds","n":"3"}""")), coach))
   }
 
+  @Test fun coachsInstallWhoseVersionDoesntReadIsRefuseOnlyNeverAnOrdinaryCall() {
+    for (args in listOf("""{"taf":"taf_1"}""", """{"n":2}""", """{"taf":"taf_1","n":0}""", """{"taf":"taf_1","n":2.5}""", """{"taf":"","n":2}""")) {
+      val call = KiffMapping.held(exception(installHeld(args = args)), coach)
+      assertNull(args, call.install)
+      assertTrue("$args: read as unreadable", call.unreadable)
+      assertFalse("$args: no Approve once", call.approvableOnce)
+    }
+    // A readable one is the install, answered by installing it.
+    val readable = KiffMapping.held(exception(installHeld()), coach)
+    assertFalse(readable.unreadable)
+    // Another agent's call of the same name stays an ordinary held call, its arguments or not.
+    assertFalse(KiffMapping.held(exception(installHeld(subject = "refunds-1", args = """{"n":2}""")), coach).unreadable)
+  }
+
   @Test fun theListReadsCoachsAgentToKnowItsInstall() = runTest {
     reads()
     val m = model()
