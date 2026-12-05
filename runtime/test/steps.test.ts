@@ -431,8 +431,8 @@ describe("a refusal's kind from planque's own code, never its words", () => {
     s.call("planque", { action: "tools", grant: "grt_abc123" }, "d1");
     const told = s.connectionRefusal("d1", draft, "draft_only");
     expect(told).toBeDefined();
-    expect(told!.next).toMatch(/^Next: open .+ to finalize or send it\.$/);
-    expect(told!.reason).toMatch(/only as a draft: you finalize or send it yourself in /);
+    expect(told!.next).toMatch(/^Next: open .+ to finalize or send it yourself\.$/);
+    expect(told!.reason).toMatch(/only as a draft: finalizing or sending it stays yours, in /);
     expect(JSON.stringify(told)).not.toMatch(/doesn't allow|Qonto client invoice|planque/);
     const account = "Refused by planque: stripe_api_read acts in one Stripe account, and this connection doesn't cover exactly one. Nothing was sent.";
     expect(coachGuard("account_unclear")).toBe(false);
