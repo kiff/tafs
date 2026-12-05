@@ -147,7 +147,7 @@ AGENTS_SECRETS=arn:aws:secretsmanager:$AGENTS_REGION:$ACCOUNT:secret
 # as passed in, or else the one tafs-cloud already has, so a rerun never turns
 # a door off. Names only here; the values live on the function.
 DOORS_ENV=""
-for v in DOORS_PUBLIC_URL DOORS_EMAIL_DOMAIN DOORS_SECRET_ID DOORS_SECRETS_PREFIX DOORS_WHATSAPP_REGION; do
+for v in DOORS_PUBLIC_URL DOORS_EMAIL_DOMAIN DOORS_OWN_MAIL_DOMAINS DOORS_SECRET_ID DOORS_SECRETS_PREFIX DOORS_WHATSAPP_REGION; do
   # With the one secret set, the doors' keys are in it: their old secret isn't named.
   if [ "$v" = DOORS_SECRET_ID ] && [ -n "$TAFS_SECRET_ID" ]; then DOORS_SECRET_ID=""; continue; fi
   if [ -z "${!v:-}" ]; then

@@ -10,7 +10,7 @@ import type { DoorsConfig } from "../src/cloud/doors/doors.js";
 import { CANT_DO, changeDoors, defang, doorMessage, localPart, parseDoorMessage, plainText, replyText } from "../src/cloud/doors/doors.js";
 import { APPS } from "../src/cloud/doors/apps.js";
 import { disclosureLines } from "../src/jobs.js";
-import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, parseReceived, type ReceivedEmail } from "../src/cloud/doors/email.js";
+import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, ownDomain, parseReceived, type ReceivedEmail } from "../src/cloud/doors/email.js";
 import { DOOR, doorKeys, type DoorSecrets, type DoorStore } from "../src/cloud/doors/model.js";
 import { signedWebhook, webhookRefusal, whatsappSigned } from "../src/cloud/doors/sign.js";
 import { cut, htmlText, ownText } from "../src/cloud/doors/text.js";
@@ -105,6 +105,7 @@ function world() {
   const config: DoorsConfig = {
     publicURL: "https://tafs.example",
     emailDomain: "tafs.example",
+    ownMailDomains: ["kiff.example"],
     email,
     emailWebhookSecret: EMAIL_SECRET,
     whatsapp: { client: whatsapp, appID: "123", appSecret: WA_SECRET, configID: "456", verifyToken: "verify-me", region: "DE" },
@@ -954,6 +955,58 @@ describe("the email door", () => {
     await finish(w, w.agents.runs[0]!, "", "ERROR");
     expect(w.outbox).toHaveLength(0);
     expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.unanswered[0]).toMatchObject({ cant_do: "unfinished" });
+  });
+});
+
+describe("our own mail at a door (a sign-in code, a notice)", () => {
+  const code = "Your sign-in code is 482913. It expires in 10 minutes.";
+  const knocks = async (w: World) => (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.knocks as Record<string, unknown>[];
+
+  it("knocks for reading only: never run, its body never kept, Do it and Pair refused, Ignore taken", async () => {
+    const w = world();
+    await emailDoor(w);
+    await emailHook(w, mail(w, { from: "KIFF <notifications@kiff.example>", subject: "Your KIFF sign-in code", text: code }));
+    expect(w.agents.runs).toHaveLength(0);
+    const [knock] = await knocks(w);
+    expect(knock).toMatchObject({ from: "notifications@kiff.example", subject: "Your KIFF sign-in code", text: "", ours: true, state: "open" });
+    expect(JSON.stringify(await knocks(w))).not.toContain("482913");
+    for (const body of [{ action: "do", say: "Sign in with it." }, { action: "pair" }]) {
+      expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/knocks/${knock!.id}`, { token: "ana", body })).status, body.action).toBe(409);
+    }
+    expect(w.agents.runs).toHaveLength(0);
+    expect(JSON.stringify((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body)).not.toContain("\"keys\":[{\"id\":\"notifications@kiff.example\"");
+    expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/knocks/${knock!.id}`, { token: "ana", body: { action: "ignore" } })).body).toMatchObject({ state: "ignored" });
+  });
+
+  it("isn't run even from a paired sender, from a domain under ours, or from the doors' own domain", async () => {
+    const w = world();
+    await emailDoor(w);
+    expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/email/keys`, { token: "ana", body: { id: "notifications@kiff.example" } })).status).toBe(200);
+    for (const from of ["notifications@kiff.example", "alerts@mail.kiff.example", "noreply@tafs.example"]) {
+      await emailHook(w, mail(w, { from, text: code }));
+    }
+    expect(w.agents.runs).toHaveLength(0);
+    const held = await knocks(w);
+    expect(held).toHaveLength(3);
+    for (const k of held) expect(k).toMatchObject({ text: "", ours: true });
+  });
+
+  it("goes by DMARC's proof and the whole domain: a failed check or a look-alike domain is anyone's mail", async () => {
+    const w = world();
+    await emailDoor(w);
+    await emailHook(w, mail(w, { from: "notifications@kiff.example", dmarc: "fail", text: code }));
+    await emailHook(w, mail(w, { from: "Maya <maya@notkiff.example>", text: "Please refund order 4471." }));
+    const held = await knocks(w);
+    expect(held.map((k) => k.ours)).toEqual([undefined, undefined]);
+    expect(held.find((k) => k.from === "notifications@kiff.example")).toMatchObject({ proof: "fail", text: code });
+  });
+
+  it("ownDomain compares the domain after the last @, whole", () => {
+    const own = ["kiff.example", " .tafs.example. "];
+    for (const a of ["notifications@kiff.example", "x@mail.kiff.example", "X@KIFF.EXAMPLE", "a@tafs.example"]) expect(ownDomain(a, own), a).toBe(true);
+    for (const a of ["x@notkiff.example", "kiff.example@evil.example", "x@kiff.example.evil.example", "kiff.example", "x@example"]) expect(ownDomain(a, own), a).toBe(false);
+    // A one-label domain is never ours, so a misset list can't take a whole top-level domain.
+    expect(ownDomain("x@example", ["example"])).toBe(false);
   });
 });
 

@@ -181,10 +181,24 @@ export function provenSender(auth: ReceivedEmail["auth"]): { proven: boolean; sp
 }
 
 /**
+ * Whether an address is on one of tafs cloud's own sending domains, or a domain under one: by the domain after its
+ * last @, compared whole, so "kiff.dev" holds "notifications@kiff.dev" and "x@mail.kiff.dev", never "x@notkiff.dev".
+ * The domains are the deployment's (the doors' own domain and DOORS_OWN_MAIL_DOMAINS), never a list in code.
+ */
+export function ownDomain(addr: string, domains: readonly string[]): boolean {
+  const host = addr.slice(addr.lastIndexOf("@") + 1).toLowerCase().replace(/\.$/, "");
+  if (!host || !addr.includes("@")) return false;
+  return domains.some((raw) => {
+    const d = raw.trim().toLowerCase().replace(/^\.+|\.$/g, "");
+    return d.includes(".") && (host === d || host.endsWith(`.${d}`));
+  });
+}
+
+/**
  * The email as a door's arrival, to the first address it was sent to on the
  * tafs domain; undefined when none is.
  */
-export function emailArrival(e: ReceivedEmail, domain: string): Arrival | undefined {
+export function emailArrival(e: ReceivedEmail, domain: string, own: readonly string[] = []): Arrival | undefined {
   const d = domain.toLowerCase();
   const to = e.to.map(address).find((a) => a.endsWith(`@${d}`));
   if (!to) return undefined;
@@ -195,6 +209,7 @@ export function emailArrival(e: ReceivedEmail, domain: string): Arrival | undefi
   const checked = provenSender(e.auth);
   const proven = checked.proven && !many;
   const spoofed = checked.spoofed;
+  const ours = proven && ownDomain(from, [d, ...own]);
   const body = ownText(e.text ?? htmlText(e.html ?? ""));
   const refs = e.references.split(/\s+/).filter(Boolean);
   return {
@@ -204,6 +219,7 @@ export function emailArrival(e: ReceivedEmail, domain: string): Arrival | undefi
     ...(displayName(e.from) ? { name: displayName(e.from) } : {}),
     proven,
     ...(spoofed ? { spoofed } : {}),
+    ...(ours ? { ours: true as const } : {}),
     ...(e.auto || automaticAddress(from) ? { auto: true } : {}),
     ...(e.subject ? { subject: e.subject.slice(0, 300) } : {}),
     text: body,

@@ -64,7 +64,7 @@ export async function inbound(req: Inbound, ctx: DoorsContext): Promise<InboundR
     }
     try {
       const email = await cfg.email.received(event.data.email_id);
-      const a = emailArrival(email, cfg.emailDomain);
+      const a = emailArrival(email, cfg.emailDomain, cfg.ownMailDomains);
       outcome = a ? await arrive(a, ctx) : "not_ours";
     } catch (err) {
       console.error("email door:", errorKind(err));
