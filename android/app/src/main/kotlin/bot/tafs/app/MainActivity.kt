@@ -567,6 +567,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val goBacks by model.goBacks.collectAsState()
   val scope = rememberCoroutineScope()
   var tab by rememberSaveable { mutableStateOf(Tab.Tafs) }
+  // Needs you is read again each time it opens, so a call KIFF held since the last read shows there (docs/approvals.md).
+  LaunchedEffect(tab) { if (tab == Tab.NeedsYou && model.state.value.mode == Mode.kiff) model.refresh() }
   // The taf open on the Tafs tab: the screens inside a tab keep its bar, as a navigation stack does.
   var openTaf by rememberSaveable { mutableStateOf<String?>(null) }
   // On a tablet with nothing picked, the taf being removed: the pane beside the list stays on it, rather than following the list's

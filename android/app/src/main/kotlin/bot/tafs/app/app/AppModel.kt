@@ -1237,6 +1237,13 @@ class AppModel(
   /** Where files the person opens full size are copied (docs/attachments.md): removed on sign-out. */
   private val openedFiles: java.io.File = java.io.File(System.getProperty("java.io.tmpdir"), "attachments"),
 ) : ViewModel() {
+  /**
+   * How many held calls KIFF listed that this build couldn't read (each is read on its own, `KiffClient.heldCalls`): they still wait
+   * for the person, though not drawn here. Its own flow, beside the state, which is at the JVM's limit of constructor parameters.
+   */
+  private val _heldUnread = MutableStateFlow(0)
+  val heldUnread: StateFlow<Int> = _heldUnread
+
   private val _state = MutableStateFlow(AppState())
   val state: StateFlow<AppState> = _state
 
@@ -1694,7 +1701,7 @@ class AppModel(
   }
 
   /** What the four reads of a refresh found. */
-  private class Fetched(val home: Home, val exceptions: List<CardException>, val activity: List<ActivityCall>?, val access: Map<String, Access>?)
+  private class Fetched(val home: Home, val held: bot.tafs.app.kiff.HeldRead, val activity: List<ActivityCall>?, val access: Map<String, Access>?)
 
   /** Runs [block], and answers null if it fails: for what a screen can do without. A cancellation still cancels. */
   private suspend fun <T> attempt(block: suspend () -> T): T? = try {
@@ -1746,16 +1753,16 @@ class AppModel(
         val calls = async { kiff.heldCalls() }
         val activity = async { attempt { kiff.activity() } }
         val access = async { attempt { kiff.myAccess() } }
-        val exceptions = calls.await()
-        Fetched(home.await(), exceptions, activity.await(), access.await())
+        val held = calls.await()
+        Fetched(home.await(), held, activity.await(), access.await())
       }
       // The account read began under this generation: a sign-out or another sign-in meanwhile moves it
       // on, and the old account's data is dropped here.
       if (generation != accountGeneration) return
       // A held install is Coach's only from Coach's own agent, and a hold from an agent no taf is may be Coach's: read which
       // agent is Coach's when either is held. For a hold no taf is, once a session: an account with no Coach has none to find.
-      val unnamed = setupReadIn != accountGeneration && read.exceptions.any { _state.value.holder(it.subject) == null }
-      if (_state.value.coachAgent == null && (unnamed || read.exceptions.any { it.action == "version_install" })) {
+      val unnamed = setupReadIn != accountGeneration && read.held.exceptions.any { _state.value.holder(it.subject) == null }
+      if (_state.value.coachAgent == null && (unnamed || read.held.exceptions.any { it.action == "version_install" })) {
         setupReadIn = accountGeneration
         attempt { cloud.setup() }?.let { setup ->
           if (generation == accountGeneration) _state.update { it.copy(coachAgent = setup.kiffAgent, coachCloudId = it.coachCloudId ?: setup.id) }
@@ -1850,7 +1857,8 @@ class AppModel(
     // A held install is Coach's only from Coach's own agent, which KIFF holds only under Coach's install Card.
     val coach = _state.value.coachAgent?.takeIf { it.isNotEmpty() }
     // A Card asked to take another currency isn't a held call: tafs cloud draws it once, with its own actions (card_unit_exceptions).
-    val held = read.exceptions.filter { it.kind != "card_unit" }.map { KiffMapping.held(it, coach) }
+    val held = read.held.exceptions.filter { it.kind != "card_unit" }.map { KiffMapping.held(it, coach) }
+    _heldUnread.value = read.held.unread
     _state.update { s ->
       s.copy(
         tafs = tafs,
@@ -3513,7 +3521,8 @@ class AppModel(
     if (_state.value.mode != Mode.kiff) return
     val tafId = cloudId?.let { id -> _state.value.tafs.firstOrNull { it.cloudId == id }?.id }
     when (change) {
-      "taf", "halted", "resumed" -> refresh()
+      // A held call came or went (KIFF held one, or it was answered or expired): Needs you and the chat read KIFF's list again.
+      "taf", "halted", "resumed", HELD_CHANGE -> refresh()
       // A brief's alert, or an urgent one, came with the app open: the brief is read again.
       BriefRoutes.BRIEF_CHANGE -> loadBrief()
       "knock" -> {
@@ -11223,6 +11232,8 @@ class AppModel(
   }
 
   companion object {
+    /** The change a held-call push names for an open app: Needs you and the chat read KIFF's held calls again. */
+    const val HELD_CHANGE = "held"
     /** tafs cloud's codes for a run that waits on credits. */
     val CREDITS_WAIT = setOf("credits_used_up", "limit_reached", NO_PLAN)
     /** Where the keys of the `not_sent` messages Retry or Edit took are kept, and how many: iOS keeps the same 500. */

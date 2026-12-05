@@ -31,6 +31,11 @@ shows once Needs you is opened. A held call shows:
 - on the **lock screen**: a notification for each new one, and a Live Activity counting
   down the first one, in the Dynamic Island too (`LockScreen`).
 
+Each held call is read on its own. One the app can't read is left out and counted, and it
+never hides the others or stops the account's read. On Android the list is read again when a
+held-call push arrives with the app open, and each time Needs you opens, so a call KIFF held
+since the last read shows while it waits.
+
 Each card says what the taf asks (the action, the amount and on what), why KIFF held it,
 and how long is left before it lapses. While the call waits, the card says "Nothing is
 sent until you approve.", and so do its notification and VoiceOver's reading of it. The

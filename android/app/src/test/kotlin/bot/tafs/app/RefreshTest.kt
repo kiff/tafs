@@ -97,6 +97,42 @@ class RefreshTest {
     assertNull(s.lastError)
   }
 
+  /**
+   * KIFF's held calls are read each on its own: a daily-count hold and an each-call hold with its approval window both show, and one
+   * this build can't read is left out and counted (`heldUnread`), never the list, and never the account's read.
+   */
+  @Test fun aHeldCallThatCantBeReadIsLeftOutAndCountedNeverTheList() = runTest {
+    val dailyCount = """{"id":"ce_day","subject":"refunds-1","action":"OUTLOOK_SEND_EMAIL","title":"Send an email","entity_id":"tc-day","status":"held","accounting_version":2,
+       "breaches":[{"mandate_id":"m1","outcome":"limit_reached","quantity":"count","quantity_of":"calls","limit":20,"used":20,"draw":1,"reason":"over the day's count","window":"calendar_day"}],
+       "parameters":{},"resources":{"to":["tomas@example.com"]},"created_at":"2026-12-05T11:03:23Z","expires_at":"2099-01-01T00:00:00Z"}"""
+    val eachCall = """{"id":"ce_ask","subject":"refunds-1","action":"door_send_de5c","title":"Send a reply","entity_id":"tc-ask","status":"held","accounting_version":1,
+       "breaches":[{"mandate_id":"m2","outcome":"limit_reached","quantity":"count","quantity_of":"calls","limit":0,"draw":1,"reason":"asks you before each send"}],
+       "created_at":"2026-12-05T11:05:00Z","expires_at":"2099-01-01T00:10:00Z"}"""
+    // A shape this build doesn't know: no created_at, and a breach that isn't an object.
+    val unreadable = """{"id":"ce_new","subject":"refunds-1","action":"create_refund","breaches":["new"]}"""
+    answers(home(taf("refunds-1", "Refunds", "waiting")), held = listOf(dailyCount, unreadable, eachCall).joinToString(","))
+    val model = signedIn()
+    val s = model.state.value
+    assertEquals(listOf("ce_day", "ce_ask"), s.held.map { it.kiffId })
+    assertEquals(1, model.heldUnread.value)
+    assertTrue("the list is still read", s.listLoaded)
+    assertNull(s.lastError)
+    // The each-call hold keeps its approval window.
+    assertEquals(java.time.Instant.parse("2099-01-01T00:10:00Z"), s.held.single { it.kiffId == "ce_ask" }.expiresAt)
+  }
+
+  /** A held-call push with the app up names `held`: KIFF's held calls are read again, so a call held since the last read shows. */
+  @Test fun aHeldPushReadsKiffsHeldCallsAgain() = runTest {
+    answers(home(taf("refunds-1", "Refunds")))
+    val model = signedIn()
+    assertTrue(model.state.value.held.isEmpty())
+    val before = transport.requestsTo("GET /v1/me/card-exceptions").size
+    transport.answer("GET /v1/me/card-exceptions", 200, """{"exceptions":[${held("ce_new", "refunds-1")}]}""")
+    model.readChange(AppModel.HELD_CHANGE, null)
+    assertEquals(before + 1, transport.requestsTo("GET /v1/me/card-exceptions").size)
+    assertEquals(listOf("ce_new"), model.state.value.held.map { it.kiffId })
+  }
+
   @Test fun theListSaysItIsLoadingUntilItHasBeenRead() = runTest {
     val m = model()
     assertFalse(m.state.value.listLoaded)

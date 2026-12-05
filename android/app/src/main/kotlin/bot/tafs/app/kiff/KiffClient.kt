@@ -486,7 +486,16 @@ class KiffClient(
   // MARK: Held calls and activity
 
   /** The calls KIFF holds for the owner's answer. */
-  suspend fun heldCalls(): List<CardException> = call<CardExceptions>("GET", "/v1/me/card-exceptions?status=held").exceptions
+  /**
+   * KIFF's held calls, each read on its own: one that can't be read is left out and counted, never the list, so a hold of a shape
+   * this build doesn't know never hides the others from Needs you or stops the account's read (docs/approvals.md).
+   */
+  suspend fun heldCalls(): HeldRead {
+    val items = call<JsonObject>("GET", "/v1/me/card-exceptions?status=held")["exceptions"] as? kotlinx.serialization.json.JsonArray
+      ?: return HeldRead(emptyList())
+    val read = items.mapNotNull { runCatching { json.decodeFromJsonElement(CardException.serializer(), it) }.getOrNull() }
+    return HeldRead(read, items.size - read.size)
+  }
 
   /** One exception as KIFF has it now, read again before it is answered. */
   suspend fun cardException(id: String): CardException = call("GET", "/v1/me/card-exceptions/${escaped(id)}")

@@ -847,6 +847,12 @@ data class HeldChrome(val id: String = "", val name: String = "")
 @Serializable
 data class CardExceptions(val exceptions: List<CardException> = emptyList())
 
+/**
+ * KIFF's held calls as the phone read them, each on its own: [exceptions] every one that reads, and [unread] how many KIFF listed
+ * that couldn't be read. One that can't be read never hides the others or stops the account's read.
+ */
+data class HeldRead(val exceptions: List<CardException>, val unread: Int = 0)
+
 // MARK: KIFF's activity
 
 /** How the call ended at the tool: done, refused_by_tool, not_sent, sending, unknown or not_recorded. */
