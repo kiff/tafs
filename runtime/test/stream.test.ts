@@ -134,6 +134,20 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(await waiting({ type: "notice", id: "n1", text: "Connected" })).toBe(false);
   });
 
+  // A run's result (result.ts) streams as its own event, checked again, keyed as the thread keys it: the app replaces
+  // its card in place. One that doesn't check is never streamed.
+  it("streams a run's result, checked again, under the id its thread item has", async () => {
+    const w = world();
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "result", taf_result: { kind: "list", title: "Mail\u202e", spoken: { short: "Two emails." }, body: { items: ["Acme", "Lopez"] } } } },
+      { event: "delta", data: { kind: "result", taf_result: { kind: "chart", title: "t", spoken: { short: "s" }, body: {} } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "What came in?" } });
+    const run = r.events.find((e) => e.event === "session")!.data.run as string;
+    const results = r.events.filter((e) => e.event === "result");
+    expect(results).toEqual([{ event: "result", data: { id: `result.${run}`, result: { kind: "list", title: "Mail", spoken: { short: "Two emails." }, body: { items: ["Acme", "Lopez"] } } } }]);
+  });
+
   it("gives every card its mark, the ones from before kiff/agents marked them too", () => {
     expect(withLine({ type: "approval", id: "a1" })).toMatchObject({ waits: "owner" });
     expect(withLine({ type: "drive", id: "d1" })).toMatchObject({ waits: "owner" });

@@ -1,7 +1,8 @@
 import { wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it } from "vitest";
 import type { Run, SessionEvent } from "../src/cloud/agents.js";
-import { fromOf, requestDetail } from "../src/cloud/request.js";
+import { ANSWER_MAX, forEveryone, fromOf, requestDetail } from "../src/cloud/request.js";
+import { handoffSource, retrySource } from "../src/cloud/runsource.js";
 
 const now = new Date("2026-11-02T22:50:00Z");
 const run: Run = { id: "run_1", agent: "rae", session: "s1", trigger: "api", source: "email", requester: { kind: "door", id: "h" }, status: "COMPLETED",
@@ -109,5 +110,58 @@ describe("a request, step by step", () => {
     expect(fromOf({ ...run, source: undefined, requester: undefined, trigger: "schedule" })).toBe("Its schedule");
     expect(fromOf({ ...run, source: undefined, requester: { kind: "member", id: "ana" } })).toBe("From its chat");
     expect(fromOf({ ...run, source: undefined, requester: undefined, trigger: "api" })).toBe("Run now");
+  });
+});
+
+describe("what a request answered", () => {
+  // 5 Dec, B6: an app event's run ended Done and its summary showed nowhere. The request now carries it, from where it came.
+  it("carries a done run's answer, never a door's, and names an app's event", () => {
+    const own: Run = { ...run, trigger: "api", source: "app_event", requester: undefined, output: "Two new mails: a refund and a meeting.\n" };
+    expect(requestDetail(own, [], [], "Europe/Paris", now, new Map(), undefined, [], "en", undefined, "Outlook · new email")).toMatchObject({
+      from: "By Outlook · new email", answer: "Two new mails: a refund and a meeting." });
+    expect(requestDetail(own, [], [], "Europe/Paris", now, new Map()).from).toBe("By an app's event");
+    expect(requestDetail({ ...own, status: "RUNNING" }, [], [], "Europe/Paris", now, new Map()).answer).toBeUndefined();
+    expect(requestDetail({ ...own, output: "  " }, [], [], "Europe/Paris", now, new Map()).answer).toBeUndefined();
+    expect(requestDetail({ ...run, output: "Refunded." }, [], [], "Europe/Paris", now, new Map()).answer).toBeUndefined();
+    expect(requestDetail({ ...own, source: "schedule", trigger: "schedule" }, [], [], "Europe/Paris", now, new Map()).answer).toBe("Two new mails: a refund and a meeting.");
+    expect(fromOf(own, "fr", undefined, "Outlook · nouveau mail")).toBe(wordsIn("fr").from_door("Outlook · nouveau mail"));
+    // A person's chat run (or Coach's task for them) answers that person: no one else reads its answer.
+    const chat: Run = { ...own, source: undefined, trigger: "api", requester: { kind: "member", id: "u_bo" } };
+    const read = (r: Run, reader?: string) => requestDetail(r, [], [], "Europe/Paris", now, new Map(), undefined, [], "en", undefined, undefined, reader).answer;
+    expect(read(chat, "u_bo")).toBe("Two new mails: a refund and a meeting.");
+    expect(read(chat, "u_ana")).toBeUndefined();
+    expect(read(chat)).toBeUndefined();
+    expect(read({ ...chat, requester: { kind: "agent", id: "u_bo" } }, "u_ana")).toBeUndefined();
+    expect(read(own, "u_ana")).toBe("Two new mails: a refund and a meeting.");
+    // Done in its own state only: a reply cut off at the length limit, a refusal, or a run stopped at its cap has no answer.
+    for (const stop of ["max_token", "refused", "turn_cap", "cost_cap"]) expect(read({ ...own, stop }, "u_ana")).toBeUndefined();
+    expect(read({ ...own, stop: "answered" }, "u_ana")).toBe("Two new mails: a refund and a meeting.");
+    // A long one is cut, and says so.
+    const long = requestDetail({ ...own, output: "x".repeat(ANSWER_MAX + 5) }, [], [], "Europe/Paris", now, new Map());
+    expect(long.answer).toHaveLength(ANSWER_MAX);
+    expect(long.answer_cut).toBe(true);
+    expect(requestDetail(own, [], [], "Europe/Paris", now, new Map()).answer_cut).toBeUndefined();
+  });
+
+  // tafs#2872: a run's answer is everyone's only when an app's event or the timetable started it with no one asking. Any
+  // other run with no requester carries a person's words onward: another member reading its request gets no answer.
+  it("never answers another member for a retry, a hand-off, Coach's task in a person's chat or a door's run", () => {
+    const own: Run = { ...run, trigger: "api", source: "app_event", requester: undefined, output: "Ana's refund is 89 euros." };
+    const read = (r: Run) => requestDetail(r, [], [], "Europe/Paris", now, new Map(), undefined, [], "en", undefined, undefined, "u_ana").answer;
+    for (const r of [
+      { ...own, source: retrySource("run_bo", "drive:Invoices") },
+      { ...own, source: handoffSource("taf-0123456789abcdef0123", "run_bo:taf-2") },
+      { ...own, source: undefined },
+      { ...own, source: undefined, trigger: "owner" },
+      { ...own, source: "email" },
+      { ...own, source: "api" },
+      { ...own, requester: { kind: "manager", id: "u_bo" } },
+      { ...own, trigger: "schedule", source: "sch_1", requester: { kind: "member", id: "u_bo" } },
+    ] as Run[]) {
+      expect(read(r), JSON.stringify([r.trigger, r.source, r.requester])).toBeUndefined();
+      expect(forEveryone(r)).toBe(false);
+    }
+    expect(read(own)).toBe("Ana's refund is 89 euros.");
+    expect(read({ ...own, trigger: "schedule", source: "sch_1" })).toBe("Ana's refund is 89 euros.");
   });
 });

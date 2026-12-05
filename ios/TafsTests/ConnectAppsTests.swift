@@ -202,6 +202,23 @@ final class ConnectAppsTests: XCTestCase {
         XCTAssertEqual(apps[2].misplaced, [])
     }
 
+    /// An app's connections read under their tafs, each route with who keeps it, as tafs cloud words it; none sent is nil.
+    func testConnectionsAndHoldersReadAsSent() throws {
+        let json = #"{"apps":[{"entry":"connector:composio:gmail","routes":[{"entry":"connector:composio:gmail","kind":"managed","how":"oauth","holder":"Composio","holder_words":"Composio holds it"},{"entry":"gmail@1","kind":"own","how":"oauth","holder":"tafs","holder_words":"tafs keeps it encrypted"}],"connections":[{"grant":"g1","taf":{"id":"taf-a","name":"Inbox"},"account":"ana@acme.example","route":{"entry":"connector:composio:gmail","how":"oauth","holder":"Composio","holder_words":"Composio holds it"},"health":{"status":"connected","words":"Connected"},"since":"2026-11-20"},{"grant":"g2","taf":{"name":"No id"},"route":{"entry":"gmail@1"}},{"grant":"g3","taf":{"id":"taf-b","name":"Follow-ups"},"route":{"entry":"gmail@1","how":"oauth"},"health":{"status":"needs_reconnect"},"since":"20 Nov"}]},{"entry":"qonto@2"}],"by_key":false}"#
+        let apps = try JSONDecoder().decode(TafsCloud.ConnectApps.self, from: Data(json.utf8)).apps
+        XCTAssertEqual(apps[0].routes.map(\.holderWords), ["Composio holds it", "tafs keeps it encrypted"])
+        XCTAssertEqual(apps[0].routes.map(\.how), ["oauth", "oauth"])
+        let conns = try XCTUnwrap(apps[0].connections)
+        XCTAssertEqual(conns.map(\.grant), ["g1", "g3"], "one with no taf id is left out, never the list")
+        XCTAssertEqual(conns[0].tafName, "Inbox")
+        XCTAssertEqual(conns[0].account, "ana@acme.example")
+        XCTAssertEqual(conns[0].route.holderWords, "Composio holds it")
+        XCTAssertEqual(conns[0].statusWords, "Connected")
+        XCTAssertEqual(conns[0].since, "2026-11-20")
+        XCTAssertNil(conns[1].since, "a day that isn't YYYY-MM-DD isn't drawn")
+        XCTAssertNil(apps[1].connections, "not sent: unknown, never none")
+    }
+
     /// The tafs an app is offered for are those tafs cloud says need it, matched by tafs cloud's id, in its order.
     func testAnAppIsOfferedOnlyForTheTafsThatNeedIt() {
         let refunds = Taf(name: "Refunds", job: "Refunds", tools: [], colorIndex: 0, card: Card(rules: [], issuedBy: "You"))
@@ -356,5 +373,59 @@ final class ConnectAppsTests: XCTestCase {
         XCTAssertTrue(shared.contains("Chargebacks' Card also uses these tools, so it stops too."), shared)
         XCTAssertEqual([Words.possessive("Coach"), Words.possessive("Refunds")], ["Coach's", "Refunds'"], "by the lines' language's rule")
         XCTAssertEqual(DisconnectWords.footer, "Removing access takes its tools from that taf only, and from any taf whose Card uses them. Other tafs keep theirs.")
+    }
+
+    /// The Connect screen's ways: tafs cloud's first route leads (it ranks a sign-in before a key), the rest follow in its
+    /// order, each said as how it connects and who keeps it, in tafs cloud's words, and started with its own login. A route
+    /// not set up isn't offered. The same as Android's `connectRoutes` and `routeLine`.
+    func testTheConnectScreenLeadsWithTafsCloudsFirstRouteAndSaysWhoKeepsEachWay() throws {
+        func app(_ json: String) throws -> TafsCloud.ConnectApps.App { try JSONDecoder().decode(TafsCloud.ConnectApps.App.self, from: Data(json.utf8)) }
+        let github = try app(#"{"entry":"connector:composio:github","app":"github","name":"GitHub","title":"GitHub","state":"available","routes":["#
+            + #"{"entry":"connector:composio:github","kind":"managed","how":"oauth","holder":"Composio","holder_words":"Composio holds it"},"#
+            + #"{"entry":"github@2","kind":"own","how":"oauth","holder":"tafs","holder_words":"tafs keeps it encrypted","subtitle":"Issues: reads"},"#
+            + #"{"entry":"github-key@1","kind":"own","how":"key","holder":"tafs","holder_words":"tafs keeps it encrypted","login":true},"#
+            + #"{"entry":"github-app@1","kind":"own","how":"oauth","state":"needs_setup"}]}"#)
+        let ways = ConnectWays.of(github)
+        let lead = try XCTUnwrap(ways.lead)
+        XCTAssertEqual(lead.entry, "connector:composio:github", "tafs cloud's first route leads")
+        XCTAssertEqual(ConnectWays.leadHeading(lead), "Sign in")
+        XCTAssertEqual(ConnectWays.leadButton(lead, app: "GitHub"), "Sign in to GitHub")
+        XCTAssertEqual(ways.others.map(\.entry), ["github@2", "github-key@1"], "the rest in tafs cloud's order, none not set up")
+        XCTAssertEqual(ConnectWays.line(lead), "Sign-in · Composio holds it")
+        XCTAssertEqual(ways.others.map(ConnectWays.line), ["Sign-in · tafs keeps it encrypted", "Key · tafs keeps it encrypted"])
+        XCTAssertEqual(ways.others.map { ConnectWays.title($0, app: "GitHub") }, ["GitHub's server", "GitHub key"])
+        XCTAssertEqual(ways.others.map(ConnectWays.button), ["Connect", "Use a key"])
+        XCTAssertEqual(ways.others.map(\.subtitle), ["Issues: reads", nil])
+        XCTAssertEqual(ways.others.map(\.login), [false, true], "each route's own login, not the app's")
+
+        // A key only: the key leads, as Key and Use a key. Nobody named keeps it: the line says how, and nothing more.
+        let qonto = try app(#"{"entry":"qonto@1","app":"qonto","name":"Qonto","title":"Qonto","how":"key","routes":[{"entry":"qonto@1","kind":"own","how":"key"}]}"#)
+        let key = try XCTUnwrap(ConnectWays.of(qonto).lead)
+        XCTAssertEqual([ConnectWays.leadHeading(key), ConnectWays.leadButton(key, app: "Qonto"), ConnectWays.line(key)], ["Key", "Use a key", "Key"])
+        XCTAssertTrue(ConnectWays.of(qonto).others.isEmpty)
+
+        // From a tafs cloud before `routes`: the row's own entry is its one way, by its own how and login.
+        let older = try app(#"{"entry":"zendesk@1","title":"Zendesk","how":"key","login":true}"#)
+        XCTAssertEqual(ConnectWays.of(older), ConnectWays(lead: .init(entry: "zendesk@1", key: true, own: true, holderWords: nil, login: true), others: []))
+        // An app not set up for anyone to connect yet offers no way at all.
+        XCTAssertEqual(ConnectWays.of(try app(#"{"entry":"x@1","title":"X","state":"needs_setup"}"#)), ConnectWays(lead: nil, others: []))
+    }
+
+    /// Every Connect goes through the Connect screen, where the taf is picked: no taf is picked for the owner (even the only
+    /// one), and the screen offers no "A new taf" and no approval on another device, which the code doesn't back yet.
+    func testEveryConnectOpensTheConnectScreenWithNothingPicked() throws {
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        let list = try String(contentsOf: views.appendingPathComponent("ConnectAppsView.swift"), encoding: .utf8)
+        XCTAssertTrue(list.contains("case .taf, .ask: connecting = app"))
+        XCTAssertTrue(list.contains("route(app) == .noTaf || route(app) == .askCoach"), "Ask Coach is its button's alone")
+        XCTAssertTrue(list.contains("ConnectScreen(app: app, openedFor: taf)"))
+        XCTAssertTrue(list.contains("ConnectScreen(app: app).environmentObject(model)"), "Connect <app> for another taf")
+        XCTAssertFalse(list.contains("confirmationDialog(Words.Connect.whichTaf"), "the taf is picked on the Connect screen")
+        let screen = try String(contentsOf: views.appendingPathComponent("ConnectScreen.swift"), encoding: .utf8)
+        XCTAssertTrue(screen.contains("_picked = State(initialValue: taf)"), "only a taf opened from is picked")
+        XCTAssertTrue(screen.contains(".disabled(picked == nil || starting != nil)"))
+        for early in ["V2.newTaf", "approveOnPhone", "V2.full", "everyTool", "paySites", "sitesPending"] {
+            XCTAssertFalse(screen.contains(early), early)
+        }
     }
 }

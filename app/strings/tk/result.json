@@ -1,0 +1,19 @@
+{
+  "result.in_chat_as_file": "Ol taf-yň söhbetdeşliginde faýl görnüşinde dur.",
+  "result.items": {
+    "one": "{count} element",
+    "other": "{count} element"
+  },
+  "result.kind.file": "Faýl",
+  "result.kind.list": "Sanaw",
+  "result.kind.summary": "Gysgaça mazmuny",
+  "result.kind.table": "Tablisa",
+  "result.read_aloud": "Sesli okaň",
+  "result.reading": "Okalýar…",
+  "result.rows": {
+    "one": "{count} setir",
+    "other": "{count} setir"
+  },
+  "result.want_more": "Has köp diňlemek isleýärsiňizmi?",
+  "result.want_to_hear": "Diňlemek isleýärsiňizmi?"
+}

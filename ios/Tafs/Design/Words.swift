@@ -1974,6 +1974,8 @@ enum Words {
         /// Approve this connection
         static var approveTitle: String { Words.line("connect.approve_title") }
         enum Apps {
+            /// All
+            static var all: String { Words.line("connect.apps.all") }
             /// Also on the Cards of {tafs}
             static func alsoOnMany(tafs: String) -> String { Words.line("connect.apps.also_on_many", tafs) }
             /// Also on {owner|possessive} Card
@@ -2081,6 +2083,24 @@ enum Words {
         static func couldNotClearedTryAgain(left: String) -> String { Words.line("connect.could_not_cleared_try_again", left) }
         /// {vendor} couldn't be connected: {why}
         static func couldNotConnected(vendor: String, why: String) -> String { Words.line("connect.could_not_connected", vendor, why) }
+        enum Custom {
+            /// Add a custom connector
+            static var add: String { Words.line("connect.custom.add") }
+            /// Address
+            static var address: String { Words.line("connect.custom.address") }
+            /// Any MCP server, by its address.
+            static var body: String { Words.line("connect.custom.body") }
+            /// Name
+            static var name: String { Words.line("connect.custom.name") }
+            /// None
+            static var none: String { Words.line("connect.custom.none") }
+            /// Not reviewed by us. Its owner sees what your tafs send it. You choose what it may do on its own, on the Card.
+            static var notReviewed: String { Words.line("connect.custom.not_reviewed") }
+            /// Sign-in
+            static var signIn: String { Words.line("connect.custom.sign_in") }
+            /// Custom connector
+            static var title: String { Words.line("connect.custom.title") }
+        }
         enum Disconnect {
             /// {owner|possessive} Card also uses these tools, so it stops too.
             static func alsoCard(owner: String) -> String { Words.line("connect.disconnect.also_card", owner, Words.possessive(owner)) }
@@ -2296,20 +2316,98 @@ enum Words {
             static func one(name: String) -> String { Words.line("connect.used_by.one", name, Words.possessive(name)) }
         }
         enum V2 {
+            /// Add another
+            static var addAnother: String { Words.line("connect.v2.add_another") }
+            /// {app} key
+            static func appKey(app: String) -> String { Words.line("connect.v2.app_key", app) }
+            /// {app|possessive} server
+            static func appServer(app: String) -> String { Words.line("connect.v2.app_server", app, Words.possessive(app)) }
+            /// Approve on your phone
+            static var approveOnPhone: String { Words.line("connect.v2.approve_on_phone") }
+            /// tafs on your phone shows {app} for {taf}. Approve it there, then sign in.
+            static func approveOnPhoneBody(app: String, taf: String) -> String { Words.line("connect.v2.approve_on_phone_body", app, taf) }
             /// Apps
             static var apps: String { Words.line("connect.v2.apps") }
+            /// What your tafs can use.
+            static var appsSubtitle: String { Words.line("connect.v2.apps_subtitle") }
             /// Browsers
             static var browsers: String { Words.line("connect.v2.browsers") }
+            /// Where your tafs browse.
+            static var browsersSubtitle: String { Words.line("connect.v2.browsers_subtitle") }
             /// Checking whether access was removed…
             static var checking: String { Words.line("connect.v2.checking") }
+            /// Cloud browser
+            static var cloudBrowser: String { Words.line("connect.v2.cloud_browser") }
+            /// Opens sites for a taf
+            static var cloudBrowserBody: String { Words.line("connect.v2.cloud_browser_body") }
+            /// Connect {app} for another taf
+            static func connectForAnother(app: String) -> String { Words.line("connect.v2.connect_for_another", app) }
+            /// Custom
+            static var custom: String { Words.line("connect.v2.custom") }
+            /// Every {app} tool
+            static func everyTool(app: String) -> String { Words.line("connect.v2.every_tool", app) }
+            /// For
+            static var `for`: String { Words.line("connect.v2.for") }
+            /// For {taf}.
+            static func forTaf(taf: String) -> String { Words.line("connect.v2.for_taf", taf) }
+            /// Full
+            static var full: String { Words.line("connect.v2.full") }
+            /// Any site except banks, payments, health, government, sign-in and account pages, your connected apps and ours.
+            static var fullBody: String { Words.line("connect.v2.full_body") }
+            /// Your Chrome uses a site list. Full access is only for the cloud browser.
+            static var fullChromeNo: String { Words.line("connect.v2.full_chrome_no") }
+            /// It pays only on sites you list.
+            static var fullPays: String { Words.line("connect.v2.full_pays") }
+            /// Full access is only for a taf that doesn't read your mail, files, bank or other apps.
+            static var fullPrivateNo: String { Words.line("connect.v2.full_private_no") }
+            /// Key
+            static var key: String { Words.line("connect.v2.key") }
+            /// tafs keeps your key encrypted. Only the tafs that use this connection can use it. You make it on {app}, and you can delete it there at any time.
+            static func keyKept(app: String) -> String { Words.line("connect.v2.key_kept", app) }
+            /// Limited
+            static var limited: String { Words.line("connect.v2.limited") }
             /// and {count} more
             static func moreSites(count: Int) -> String { Words.count("connect.v2.more_sites", count) }
+            /// A new taf
+            static var newTaf: String { Words.line("connect.v2.new_taf") }
             /// Not confirmed yet
             static var notConfirmed: String { Words.line("connect.v2.not_confirmed") }
+            /// Other ways
+            static var otherWays: String { Words.line("connect.v2.other_ways") }
+            /// Pair on your phone
+            static var pairOnPhone: String { Words.line("connect.v2.pair_on_phone") }
+            /// tafs on your phone › Connect apps › Pair a Chrome
+            static var pairPath: String { Words.line("connect.v2.pair_path") }
+            /// Paired {date}
+            static func pairedOn(date: String) -> String { Words.line("connect.v2.paired_on", date) }
+            /// Where it may pay
+            static var paySites: String { Words.line("connect.v2.pay_sites") }
+            /// One site per line. Leave it empty and it can't pay.
+            static var paySitesHint: String { Words.line("connect.v2.pay_sites_hint") }
             /// Choose a connection to see its sites and tafs.
             static var pick: String { Words.line("connect.v2.pick") }
+            /// Pick the taf, then sign in.
+            static var pickTaf: String { Words.line("connect.v2.pick_taf") }
             /// Access removed
             static var removed: String { Words.line("connect.v2.removed") }
+            /// Save key
+            static var saveKey: String { Words.line("connect.v2.save_key") }
+            /// Sign in to {app}
+            static func signInTo(app: String) -> String { Words.line("connect.v2.sign_in_to", app) }
+            /// Site access
+            static var siteAccess: String { Words.line("connect.v2.site_access") }
+            /// One site per line. A site includes its subdomains; *.example.com works too.
+            static var sitesHint: String { Words.line("connect.v2.sites_hint") }
+            /// {taf} keeps its old list until you approve the new one.
+            static func sitesPending(taf: String) -> String { Words.line("connect.v2.sites_pending", taf) }
+            /// Unpair this Chrome
+            static var unpairChrome: String { Words.line("connect.v2.unpair_chrome") }
+            /// Use it
+            static var useIt: String { Words.line("connect.v2.use_it") }
+            /// Use a key
+            static var useKey: String { Words.line("connect.v2.use_key") }
+            /// Used by {count} tafs
+            static func usedByCount(count: Int) -> String { Words.count("connect.v2.used_by_count", count) }
         }
         /// Which taf is this for?
         static var whichTaf: String { Words.line("connect.which_taf") }
@@ -3289,6 +3387,10 @@ enum Words {
         static func extraRoomWith(biometry: String) -> String { Words.line("needs_you.extra_room_with", biometry) }
         /// Get an alert when a call waits for your answer, even with tafs closed.
         static var getAlertWhenCallWaits: String { Words.line("needs_you.get_alert_when_call_waits") }
+        /// {count} held calls can't be shown here. None of them goes ahead without your approval.
+        static func heldUnread(count: Int) -> String { Words.count("needs_you.held_unread", count) }
+        /// This held call can't be read, so it can't be approved. You can still refuse it.
+        static var heldUnreadable: String { Words.line("needs_you.held_unreadable") }
         /// Install it from its card: the version goes live, then Coach hears.
         static var installFromCard: String { Words.line("needs_you.install_from_card") }
         /// iOS asks next, then {biometry}.
@@ -4213,6 +4315,32 @@ enum Words {
         static var thanks: String { Words.line("report.thanks") }
         /// What's wrong with it?
         static var whatWrong: String { Words.line("report.what_wrong") }
+    }
+    enum Result {
+        /// It's in the taf's chat as a file.
+        static var inChatAsFile: String { Words.line("result.in_chat_as_file") }
+        /// {count} items
+        static func items(count: Int) -> String { Words.count("result.items", count) }
+        enum Kind {
+            /// File
+            static var file: String { Words.line("result.kind.file") }
+            /// List
+            static var list: String { Words.line("result.kind.list") }
+            /// Summary
+            static var summary: String { Words.line("result.kind.summary") }
+            /// Table
+            static var table: String { Words.line("result.kind.table") }
+        }
+        /// Read aloud
+        static var readAloud: String { Words.line("result.read_aloud") }
+        /// Reading it…
+        static var reading: String { Words.line("result.reading") }
+        /// {count} rows
+        static func rows(count: Int) -> String { Words.count("result.rows", count) }
+        /// Want more?
+        static var wantMore: String { Words.line("result.want_more") }
+        /// Want to hear it?
+        static var wantToHear: String { Words.line("result.want_to_hear") }
     }
     enum Sample {
         enum Access {

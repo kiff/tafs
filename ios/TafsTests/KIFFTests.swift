@@ -470,6 +470,76 @@ final class KIFFTests: XCTestCase {
         ])
     }
 
+    /// Each held call is read on its own: a daily-count hold (a send held on the Card's calls a day) reads beside one of a
+    /// shape this app doesn't read, which alone is left out and counted. Needs you never loses every call KIFF holds to one.
+    func testOneHeldCallThatDoesntReadLeavesTheOthersInNeedsYou() throws {
+        let daily = #"{"id":"ce_day","subject":"mail-taf","action":"OUTLOOK_REPLY","entity_id":"call_1","status":"held","created_at":"2026-12-05T11:03:00Z","#
+            + #""breaches":[{"outcome":"limit_reached","quantity":"count","limit":10,"used":10,"draw":1,"window":"day"}]}"#
+        let odd = #"{"id":"ce_odd","subject":"mail-taf","action":"OUTLOOK_REPLY","entity_id":"call_2","status":"held","created_at":"2026-12-05T11:04:00Z","#
+            + #""breaches":[{"outcome":"limit_reached","quantity":"count","limit":"ten"}]}"#
+        // An each-call hold with its approval window: asked before every send, open until KIFF's expiry.
+        let each = #"{"id":"ce_each","subject":"mail-taf","action":"OUTLOOK_REPLY","entity_id":"call_3","status":"held","created_at":"2026-12-05T11:05:00Z","#
+            + #""expires_at":"2026-12-05T11:13:00Z","breaches":[{"outcome":"per_action_exceeded","quantity":"count","limit":0}]}"#
+        let noID = #"{"subject":"mail-taf","status":"held"}"#
+        let read = try KIFFClient.heldRead(Data(("{\"exceptions\":[" + [daily, odd, each, noID].joined(separator: ",") + "]}").utf8))
+        XCTAssertEqual(read.calls.map(\.id), ["ce_day", "ce_each"], "every call that reads stays, in KIFF's order")
+        XCTAssertNotNil(read.calls.last?.expiresAt, "the each-call hold keeps its approval window")
+        XCTAssertEqual(read.unread, 2, "the two that don't read are counted, not dropped unseen")
+        let breach = try XCTUnwrap(read.calls.first?.breaches.first)
+        XCTAssertEqual([breach.outcome, breach.quantity, breach.window], ["limit_reached", "count", "day"])
+        XCTAssertEqual([breach.limit, breach.used, breach.draw], [10, 10, 1])
+        XCTAssertEqual(try KIFFClient.heldList(Data(("{\"exceptions\":[" + odd + "]}").utf8)), [], "none read: an empty list, never an error")
+        // A body that isn't KIFF's list still fails the read, so it's never taken for "nothing held".
+        XCTAssertThrowsError(try KIFFClient.heldList(Data(#"{"error":"unavailable"}"#.utf8)))
+    }
+
+    /// A held call is approved only when everything the owner must see before saying yes reads: KIFF's line, amount, every
+    /// argument (where a send's recipient is) and the mail. One that was sent and doesn't read leaves Refuse only; the taf's
+    /// own words count neither way.
+    func testAHeldCallReadOnlyInPartIsRefusedOnly() throws {
+        func call(_ id: String, _ extra: String) -> String {
+            #"{"id":""# + id + #"","subject":"mail-taf","action":"OUTLOOK_REPLY","entity_id":"call_1","status":"held","#
+                + #""created_at":"2026-12-05T11:03:00Z","reason_text":"Over 10 sends a day","#
+                + #""breaches":[{"outcome":"limit_reached","quantity":"count","limit":10,"used":10,"draw":1,"window":"calendar_day"}]"#
+                + extra + "}"
+        }
+        let lines = #","summary":"Reply to an email","details":["to: ana@example.com","subject: Re: invoice"]"#
+        let arguments = #","arguments":{"to":"ana@example.com","subject":"Re: invoice"}"#
+        let whole = call("ce_whole", lines + arguments + #","mail":{"to":["ana@example.com"],"subject":"Re: invoice","body":"Hi"},"taf_about":7"#)
+        let noArguments = call("ce_no_args", lines + #","arguments":"to ana""#)
+        let detailsOnly = call("ce_details_only", lines)
+        let unavailable = call("ce_unavailable", #","summary":"Reply to an email","details":[],"arguments_unavailable":true"#)
+        let mailWithoutTo = call("ce_mail", lines + arguments + #","mail":{"subject":"Re: invoice","body":"Hi"}"#)
+        let amountAsText = call("ce_amount", lines + arguments + #","amount":"€5","mail":{"to":["ana@example.com"],"subject":"Re: invoice","body":"Hi"}"#)
+        let summaryAsList = call("ce_summary", #","summary":["Reply"],"details":[]"#)
+        let read = try KIFFClient.heldRead(Data(("{\"exceptions\":[" + [whole, noArguments, detailsOnly, unavailable, mailWithoutTo,
+                                                                         amountAsText, summaryAsList].joined(separator: ",") + "]}").utf8))
+        XCTAssertEqual(read.unread, 0, "each is listed: read in part isn't left out")
+        let partly = Dictionary(uniqueKeysWithValues: read.calls.map { ($0.id, $0.partlyRead) })
+        XCTAssertEqual(partly["ce_whole"], false, "everything reads; the taf's own words that don't read count neither way")
+        for id in ["ce_no_args", "ce_details_only", "ce_unavailable", "ce_mail", "ce_amount", "ce_summary"] {
+            XCTAssertEqual(partly[id], true, id)
+        }
+        let shown = read.calls.map { KIFFMapping.held($0, tafID: UUID()) }
+        XCTAssertEqual(shown.first?.partlyRead, nil)
+        XCTAssertEqual(shown.first?.approvableOnce, true)
+        XCTAssertEqual(shown.first.map { [$0.offersRefuse, $0.offersChange, $0.offersNextSteps] }, [true, true, true])
+        for held in shown.dropFirst() {
+            XCTAssertEqual(held.partlyRead, true)
+            XCTAssertFalse(held.approvableOnce, "never Approve once")
+            // Refuse only: the card's Refuse stays (the owner isn't left to wait out the hold), and nothing else answers.
+            XCTAssertTrue(held.offersRefuse, "Refuse is drawn")
+            XCTAssertFalse(held.offersChange, "no Change, even on a mail that read")
+            XCTAssertFalse(held.offersNextSteps)
+        }
+        XCTAssertNotNil(shown.first(where: { $0.kiffID == "ce_amount" })?.mail, "the mail read; only the amount didn't")
+        // The same holds for the one call read again before an answer.
+        let (rest, byID, unreadArguments) = HeldArgumentsReader.apart(Data(noArguments.utf8))
+        XCTAssertNil(byID["ce_no_args"])
+        XCTAssertEqual(unreadArguments, ["ce_no_args"])
+        XCTAssertFalse(String(decoding: rest, as: UTF8.self).contains("to ana"))
+    }
+
     /// Case 7's edge: 100 written digits are written out, 101 are as sent, and an exponent too large to work with
     /// returns at once, as sent.
     func testANumberPastAHundredDigitsIsWrittenAsSent() {

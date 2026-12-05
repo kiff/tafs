@@ -1,0 +1,21 @@
+{
+  "result.in_chat_as_file": "Nalazi se u razgovoru tafa kao datoteka.",
+  "result.items": {
+    "one": "{count} stavka",
+    "few": "{count} stavke",
+    "other": "{count} stavki"
+  },
+  "result.kind.file": "Datoteka",
+  "result.kind.list": "Lista",
+  "result.kind.summary": "Rezime",
+  "result.kind.table": "Tabela",
+  "result.read_aloud": "Pročitajte naglas",
+  "result.reading": "Čitanje…",
+  "result.rows": {
+    "one": "{count} red",
+    "few": "{count} reda",
+    "other": "{count} redova"
+  },
+  "result.want_more": "Želite li da čujete više?",
+  "result.want_to_hear": "Želite li da ga čujete?"
+}

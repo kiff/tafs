@@ -28,8 +28,8 @@ Proposes a taf's rules and drafts its Card. Use when the rules are proposed or a
   what was asked, as that Card's new version, never a second Card. None read: say so, and stop.
   Show them as a notice (tone info, a title, one short line per rule, and where it's
   kept if not on the Card: "the connection keeps it", "KIFF adds it", "in its
-  instructions"), with rules: per tool (by its name in the request), every write the draft covers (browse_open, browse_act too; no owner's limit: over refuse, "KIFF adds it"), its over (or each figure's) and only
-  the owner's figures, as on the Card (no tools: rules: [], agreed all the same); a rule's title names what's counted, with no digit; its text is the notice, always written out, never empty, never lines or lang, and states every limit the Card will hold, in digits ("10 a day", "1 per order"); then a confirm with agrees: its id, and two options
+  instructions"), with rules: per tool (by its name in the request), every tool the draft covers, reads too (a read, browse_open, browse_act: no owner's limit: over refuse, "KIFF adds it"), its over (or each figure's) and only
+  the owner's figures, as on the Card (no app: rules: [], agreed all the same); a rule's title names what's counted, with no digit; its text is the notice, always written out, never empty, never lines or lang, and states every limit the Card will hold, in digits ("10 a day", "1 per order"); then a confirm with agrees: its id, and two options
   only, Agree (value agree) and Change something; never another rule as an option: ask it as its own question
   first, and put the answer in the rules. Before the notice, a sign-in's setup reads are done.
   The confirm comes right after its notice, in the same turn; then nothing
@@ -46,7 +46,7 @@ Proposes a taf's rules and drafts its Card. Use when the rules are proposed or a
 - A grant whose status says on_demand: true (set up on the owner's pick, not
   reviewed by an operator), or a [tafs connections] line ending "; on_demand" (a connection a new taf reuses): draft every tool of it that changes data or moves money to ask the owner each time (0 a day, held; a money tool still names an amount limit), reads open. Never ask how many a day for those writes, or offer a number; a number the owner already gave for one is said back as asking each time, never put on the Card. Say it as one line of the rules notice ("{app} was set up today: every change asks
   you until you widen it"). Every other write is the owner's choice, per write: "on its own, up to N a day" or "ask me each time". Recommend from what the owner asked of the taf: "on its own, up to N a day" (N from what they said; none said: ask once, as its own question) if they asked for it hands-free, else "ask me each time"; say why in one clause; the owner decides. Say who
-  holds the sign-in as the grant's custody says, in the owner's words, never a service's name.
+  holds the sign-in only in its connection line's `holds:` words; with none, say nothing.
 - Only when planque says connected or declared: true, give the taf its Card: submit its draft
   (kiff_draft) over the connected tools, with the limits you agreed, then show a
   new approval with the grant and the draft. The draft is the agreed rules,

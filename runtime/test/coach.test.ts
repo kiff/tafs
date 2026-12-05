@@ -75,14 +75,16 @@ function world() {
     return `${h}.${c}.${sign(null, Buffer.from(`${h}.${c}`), privateKey).toString("base64url")}`;
   };
   let id = 0;
+  /** Headers every call to /v1/mcp also carries, as KIFF's gateway sends them (its control transport). */
+  const extra: Record<string, string> = {};
   const rpc = async (method: string, params?: unknown, token?: string) => {
     const event: HTTPEvent = {
       rawPath: "/v1/mcp", requestContext: { http: { method: "POST" } },
-      headers: { host: HOST, ...(token ? { "KIFF-Permit": token } : {}) },
+      headers: { host: HOST, ...extra, ...(token ? { "KIFF-Permit": token } : {}) },
       body: JSON.stringify({ jsonrpc: "2.0", id: ++id, method, ...(params ? { params } : {}) }),
     };
     const r = await handle(event, deps);
-    return JSON.parse(r.body) as { result?: { content?: Array<{ text: string }>; isError?: boolean; tools?: Array<{ name: string; inputSchema: { required: string[] } }> } };
+    return { status: r.statusCode, ...JSON.parse(r.body) } as { status: number; error?: string; result?: { content?: Array<{ text: string }>; isError?: boolean; tools?: Array<{ name: string; inputSchema: { required: string[] } }> } };
   };
   /** A tool call as KIFF forwards it: its operation id in the arguments, and the permit for exactly them. */
   const tool = async (name: string, args: Record<string, unknown>, opts: { op?: string; sub?: string; tenant?: string; token?: string; act?: string } = {}) => {
@@ -95,8 +97,43 @@ function world() {
     const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { host: HOST, ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) }, deps);
     return { status: r.statusCode, body: r.body ? JSON.parse(r.body) : undefined };
   };
-  return { agents, tafs, coach, deps, permit, rpc, tool, send, pushed };
+  return { agents, tafs, coach, deps, permit, rpc, tool, send, pushed, extra };
 }
+
+describe("Coach's tools are reached only through KIFF's gateway (its control transport)", () => {
+  const TRANSPORT = "control-transport-0123456789";
+  it("refuse a call with a valid permit but no transport, or another, before its permit is read; take the gateway's", async () => {
+    const w = world();
+    w.deps.controlTransport = async () => TRANSPORT;
+    const args = { [OP_ARG]: "op_ct_1" };
+    for (const sent of [undefined, "control-transport-0123456788", ""]) {
+      for (const k of Object.keys(w.extra)) delete w.extra[k];
+      if (sent !== undefined) w.extra["KIFF-Control-Transport"] = sent;
+      const r = await w.rpc("tools/call", { name: "tafs_state", arguments: args }, w.permit("tafs_state", args));
+      expect(r.status, String(sent)).toBe(401);
+      expect(r.error).toBe("reached only through KIFF's gateway");
+      expect(JSON.stringify(r)).not.toContain(TRANSPORT);
+      // Nothing was listed either.
+      expect((await w.rpc("tools/list")).status).toBe(401);
+    }
+    // The gateway's call, any header case, goes through to the permit and the tool.
+    for (const k of Object.keys(w.extra)) delete w.extra[k];
+    w.extra["kiff-control-transport"] = TRANSPORT;
+    const ok = await w.tool("tafs_state", {});
+    expect(ok.isError, ok.text).toBe(false);
+    expect(ok.json.tafs).toBeDefined();
+  });
+
+  it("let nothing through when the transport can't be read, and require none while tafs cloud holds none", async () => {
+    const w = world();
+    w.deps.controlTransport = async () => { throw new Error("secret unreadable"); };
+    expect((await w.rpc("tools/list")).status).toBe(503);
+    w.deps.controlTransport = async () => undefined;
+    expect((await w.tool("tafs_state", {})).isError).toBe(false);
+    delete w.deps.controlTransport;
+    expect((await w.tool("tafs_state", {})).isError).toBe(false);
+  });
+});
 
 describe("a drive's tools are told the chat (kiff/tafs#544)", () => {
   it("declare it to kiff/agents only on app_look, app_act and the two a watch request uses, never required, and refuse another chat's call", async () => {
@@ -968,8 +1005,30 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect((await w.tool("version_install", { taf: RAE, n: 2 })).json).toMatchObject({ installed: false, say: expect.stringContaining("Open Refunds in tafs") });
     w.agents.switching.set(`${T}|${RAE}`, { n: 2, draft: "drf_2", at: "2026-10-16T12:00:00Z" });
     expect((await w.tool("version_install", { taf: RAE, n: 2 })).json).toMatchObject({ installed: false, waiting_for: expect.stringContaining("confirm its Card") });
-    expect((await w.tool("version_install", { taf: RAE, n: 1 })).json).toMatchObject({ installed: true });
+    expect((await w.tool("version_install", { taf: RAE, n: 1 })).json).toMatchObject({ installed: true, waits_on_owner: [] });
     expect(w.agents.calls.some((c) => c.startsWith("beginSwitch") || c.startsWith("switchVersion"))).toBe(false);
+  });
+
+  it("version_install of a live version that wakes on app events names the card for each one the owner hasn't approved", async () => {
+    const w = world();
+    const hub = { kind: "app_event" as const, grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED", config: { pipeline: "1" }, name: "HubSpot · new deal" };
+    const mail = { kind: "app_event" as const, grant: "grt_mail", event: "OUTLOOK_NEW_MESSAGE", config: {}, name: "Outlook · new email" };
+    const taf = w.tafs.held.get(`${T}#${RAE}`)!;
+    w.tafs.held.set(`${T}#${RAE}`, { ...taf, knobs: { "1": { wakes: [hub, mail], busy: "skip", results: ["app"] } },
+      appEvents: [{ ...hub, subscription: "sub_1" }] });
+    const r = (await w.tool("version_install", { taf: RAE, n: 1 })).json;
+    // The second app event only: the first is subscribed. Its card names the stop as the dial numbers it.
+    expect(r).toMatchObject({ installed: true,
+      waits_on_owner: [{ kind: "app_event", trigger: "trg_event_2", grant: "grt_mail", event: "OUTLOOK_NEW_MESSAGE" }],
+      show: [{ type: "app_event", taf_id: RAE, version: 1, trigger: "trg_event_2" }] });
+    expect(r.next).toContain("say it's live and listening only once");
+    // A subscription for other filters isn't this stop's.
+    w.tafs.held.set(`${T}#${RAE}`, { ...w.tafs.held.get(`${T}#${RAE}`)!, appEvents: [{ ...hub, subscription: "sub_1" }, { ...mail, config: { folder: "x" }, subscription: "sub_2" }] });
+    expect((await w.tool("version_install", { taf: RAE, n: 1 })).json.show).toHaveLength(1);
+    w.tafs.held.set(`${T}#${RAE}`, { ...w.tafs.held.get(`${T}#${RAE}`)!, appEvents: [{ ...hub, subscription: "sub_1" }, { ...mail, subscription: "sub_2" }] });
+    const none = (await w.tool("version_install", { taf: RAE, n: 1 })).json;
+    expect(none).toMatchObject({ installed: true, waits_on_owner: [] });
+    expect(none.show).toBeUndefined();
   });
 
   it("a task's end reaches Coach's run at work, read back from kiff/agents; an unknown ref is dropped", async () => {

@@ -42,6 +42,11 @@
   "needs_you.extra_room": "अतिरिक्त जगह",
   "needs_you.extra_room_with": "{biometry} से अतिरिक्त जगह",
   "needs_you.get_alert_when_call_waits": "जब कोई कॉल आपके उत्तर का इंतज़ार करे तो अलर्ट पाएँ, tafs बंद होने पर भी।",
+  "needs_you.held_unread": {
+    "one": "यहाँ न दिखाई जा सकने वाली रोकी गई कॉल: {count}। रोकी गई कोई भी चीज़ आपकी मंज़ूरी के बिना आगे नहीं बढ़ती।",
+    "other": "यहाँ न दिखाई जा सकने वाली रोकी गई कॉल: {count}। रोकी गई कोई भी चीज़ आपकी मंज़ूरी के बिना आगे नहीं बढ़ती।"
+  },
+  "needs_you.held_unreadable": "यह रोकी गई कॉल पढ़ी नहीं जा सकती, इसलिए इसे मंज़ूरी नहीं दी जा सकती। आप अब भी इसे अस्वीकार कर सकते हैं।",
   "needs_you.install_from_card": "इसे इसके कार्ड से इंस्टॉल करें: संस्करण चालू होता है, फिर Coach सुनता है।",
   "needs_you.ios_asks_next_confirming_sets": "अगला iOS पूछता है, फिर {biometry}।",
   "needs_you.knocks": {

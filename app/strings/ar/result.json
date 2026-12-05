@@ -1,0 +1,27 @@
+{
+  "result.in_chat_as_file": "إنه في محادثة الـ taf كملف.",
+  "result.items": {
+    "zero": "لا عناصر",
+    "one": "عنصر واحد",
+    "two": "عنصران",
+    "few": "{count} عناصر",
+    "many": "{count} عنصرًا",
+    "other": "{count} عنصر"
+  },
+  "result.kind.file": "ملف",
+  "result.kind.list": "قائمة",
+  "result.kind.summary": "ملخص",
+  "result.kind.table": "جدول",
+  "result.read_aloud": "قراءة بصوت عالٍ",
+  "result.reading": "جارٍ القراءة…",
+  "result.rows": {
+    "zero": "لا صفوف",
+    "one": "صف واحد",
+    "two": "صفّان",
+    "few": "{count} صفوف",
+    "many": "{count} صفًا",
+    "other": "{count} صف"
+  },
+  "result.want_more": "هل تريد المزيد؟",
+  "result.want_to_hear": "هل تريد سماعه؟"
+}

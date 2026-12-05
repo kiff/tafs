@@ -17,6 +17,8 @@ import { eventLog, logEvent } from "../events.js";
 import { type Concern, concernsOf, concernWords, hostEnds, hostsIn } from "./guard.js";
 import { DISCLOSURE_LINE, disclosureLine, disclosureLineFor, disclosureLines } from "../../jobs.js";
 import { anyHeld, hold, replayHeld, waitsForCredits, waitsToStart } from "./hold.js";
+import { errorKind } from "../logsafe.js";
+import { FOR_OWNER_ANY } from "../plain.js";
 
 /** What doors are set up with in a deployment; a door whose part is missing isn't offered. */
 export interface DoorsConfig {
@@ -147,7 +149,6 @@ export const CANT_DO = "TAFS_CANT_DO";
  * wherever it is, in any case and with spaces or dashes for its underscores, and never sent to the writer.
  */
 export const FOR_OWNER = "TAFS_FOR_OWNER";
-const FOR_OWNER_ANY = /tafs[\s_-]*for[\s_-]*owner/gi;
 
 /** Whether a door's run left part of what was asked for the owner (FOR_OWNER in its answer). */
 export function forOwner(r: Pick<Run, "status" | "stop" | "output">): boolean {
@@ -329,7 +330,7 @@ export async function arrive(a: Arrival, ctx: DoorsContext): Promise<Outcome> {
       await hold(ctx, tenant, taf, { kind: "door", door: door.id, arrival: a });
       // Kept: from here, a failure never makes the provider send it again.
       started = true;
-      await replayHeld(ctx, tenant, taf.id).catch((err) => console.error("held not replayed:", err instanceof Error ? err.message : "error"));
+      await replayHeld(ctx, tenant, taf.id).catch((err) => console.error("held not replayed:", errorKind(err)));
       return "held";
     }
     try {
@@ -411,10 +412,10 @@ export async function startDoorRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: 
   // The owner's mail goes on in their live chat, so it keeps no thread of its own.
   if (!owner) {
     await store.put(threadKey, { session: run.session }, addDays(ctx.now, DOOR.threadDays))
-      .catch((err) => console.error("door thread not kept:", err instanceof Error ? err.message : "error"));
+      .catch((err) => console.error("door thread not kept:", errorKind(err)));
   }
   await update<Reply>(store, doorKeys.reply(tenant, ref), (read) => (read ? { ...read, run: run.id } : undefined), addDays(ctx.now, DOOR.replyDays))
-    .catch((err) => console.error("door reply not tied to its run:", err instanceof Error ? err.message : "error"));
+    .catch((err) => console.error("door reply not tied to its run:", errorKind(err)));
 }
 
 async function addKnock(ctx: DoorsContext, tenant: string, taf: Taf, door: Door, app: DoorApp, a: Arrival): Promise<void> {
@@ -486,7 +487,7 @@ async function tellOwner(ctx: DoorsContext, tenant: string, taf: Taf, words: (w:
       sent: results.filter((r) => r === "sent").length - off, gone: results.filter((r) => r === "gone").length, failed: results.filter((r) => r === "failed").length,
       platforms: [...new Set(managing.map((d: Device) => d.platform ?? "ios"))] }));
   } catch (err) {
-    console.error("door alert not sent:", err instanceof Error ? err.message : "error");
+    console.error("door alert not sent:", errorKind(err));
   }
 }
 
@@ -582,7 +583,7 @@ export async function answerKeptEvents(note: Note, ctx: DoorsContext): Promise<v
       await rememberAnswered(ctx, tenant, kept.id, note.run, claim);
       await ctx.doors.store.remove(key);
     } catch (err) {
-      console.error("app event kept:", err instanceof Error ? err.message : "error");
+      console.error("app event kept:", errorKind(err));
       await unclaimAnswered(ctx, tenant, kept.id, claim).catch(() => undefined);
     }
   }
@@ -600,7 +601,7 @@ function parse(body: string): unknown {
 export async function settlePending(ctx: DoorsContext, tenant: string, taf: string): Promise<void> {
   const pending = (await ctx.doors.store.get(doorKeys.pending(tenant, taf))) as { refs?: string[] } | undefined;
   for (const ref of pending?.refs ?? []) {
-    await settle(ctx, tenant, ref, undefined, taf).catch((err) => console.error("door reply not settled:", err instanceof Error ? err.message : "error"));
+    await settle(ctx, tenant, ref, undefined, taf).catch((err) => console.error("door reply not settled:", errorKind(err)));
   }
 }
 
@@ -739,7 +740,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
         });
         done.add(place);
       } catch (err) {
-        console.error("owner email not sent:", err instanceof Error ? err.message : "error");
+        console.error("owner email not sent:", errorKind(err));
         const status = (err as { status?: unknown })?.status;
         if (typeof status !== "number" || status >= 500 || status === 429) retry = true;
         else done.add(place);
@@ -814,7 +815,7 @@ async function mailOwnerHeld(ctx: DoorsContext, cfg: DoorsConfig, tenant: string
       ...drawnParts(drawn, brand), idempotencyKey: hash("door-owner-held", ref), notice: true,
     });
   } catch (err) {
-    console.error("owner email of a held reply not sent:", err instanceof Error ? err.message : "error");
+    console.error("owner email of a held reply not sent:", errorKind(err));
   }
 }
 
@@ -1071,7 +1072,7 @@ export async function sweepDoorReplies(ctx: DoorsContext): Promise<Array<{ ref: 
   const out: Array<{ ref: string; waiting: boolean }> = [];
   const done = new Set<string>();
   for (const i of list?.items ?? []) {
-    await settle(ctx, i.tenant, i.ref, undefined, i.taf).catch((err) => console.error("door reply not settled:", err instanceof Error ? err.message : "error"));
+    await settle(ctx, i.tenant, i.ref, undefined, i.taf).catch((err) => console.error("door reply not settled:", errorKind(err)));
     const reply = (await store.get(doorKeys.reply(i.tenant, i.ref))) as Reply | undefined;
     const waiting = !!reply?.next_at;
     if (!waiting) done.add(`${i.tenant}#${i.ref}`);
@@ -1172,7 +1173,7 @@ async function sendReply(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, ta
     }
     return notSent("this door can't answer");
   } catch (err) {
-    console.error("door reply not sent:", err instanceof Error ? err.message : "error");
+    console.error("door reply not sent:", errorKind(err));
     const status = (err as { status?: unknown })?.status;
     return notSent("the provider didn't take it", typeof status !== "number" || status >= 500 || status === 429);
   }

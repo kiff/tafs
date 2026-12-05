@@ -616,7 +616,9 @@ leaves the app's own count of the tafs at work.
 
 **Needs you's count** (Home's line and the tab's badge) is tafs cloud's (`needs_you`: its count and
 words, covering held calls, "Did this happen?" calls, currency requests and tafs with a knock). When
-tafs cloud leaves it out (it couldn't read all of it), the app counts what it has (`needsYouCount`). **A taf with a knock** at one of its doors is listed too, as on iOS: its name and how many knocks wait (`needs_you.knocks`), from Home's `doors[].knocks`, and the row opens the taf on Activity, where the knock is answered (`KnockedRow`).
+tafs cloud leaves it out (it couldn't read all of it), the app counts what it has (`needsYouCount`). It shows as soon as
+Home answers, before KIFF's held calls and activity come back (`refreshNow`), so a row answered or set aside and
+the count it was in drop together. The app never subtracts from tafs cloud's count itself. **A taf with a knock** at one of its doors is listed too, as on iOS: its name and how many knocks wait (`needs_you.knocks`), from Home's `doors[].knocks`, and the row opens the taf on Activity, where the knock is answered (`KnockedRow`).
 Android shows each alert on the lock screen as it comes, with no count of its own there. Locked, the phone, and any watch it bridges alerts to, show only **A taf needs you** (`alert.needs_you`): every alert is private, with that as its public version (`Alert.Show.locked`), so an amount, a merchant or a person's name waits for the unlock, as iOS's hidden previews do (`LockedAlertTest`). An app's
 sheet with no saved workflow says so once, under a Workflow line of its own (`workflow_words`).
 
@@ -1293,6 +1295,11 @@ like this one go on their own.
 - **Coach's install** (`KiffMapping.install`, a held `version_install` of Coach's own agent) keeps KIFF's title
   ("Install a version") but isn't drawn as a call: no Details (its `n` and `taf` arguments) and no reason badge,
   since installing is asked every time by design, never something outside the Card. Its Install button says the rest.
+  Installing that version from anywhere else (the dial's card in a chat, Versions) answers it too (`AppModel.coachHeldInstall`),
+  so it leaves Needs you and Coach doesn't ask again for a version that's live. With a Card, the Card's confirm names it and
+  the one fingerprint covers both. With no Card, or a KIFF that doesn't take it with the confirm, it's approved once the
+  version is live, behind a fingerprint of its own (as iOS asks after a plain-tap install). It's matched on KIFF's record of
+  the call, its `taf` (tafs cloud's id) and `n` exactly, never a name, and one read only in part stays, Refuse only.
 - **A tap** opens the sheet (`AllowSheet`) and posts tafs cloud's `…/holds/{exception}/allow`,
   which makes the draft. A `none` shows tafs cloud's words, with nothing to sign.
 - **The sheet** shows tafs cloud's change, before and after, and KIFF's own lines for each Card that
@@ -1346,7 +1353,9 @@ do the same.
 A rules notice (`type: notice`) is drawn with its title and its `text`, which holds every rule with where it's kept; its `lines`
 and `rules` are data for tafs cloud's checks and are never drawn (`NoticeCard`). A confirm that agrees to rules offers its
 options only when the newest card with the id it names in `agrees`, in the same conversation and at or before it, is that
-notice with its `text`; a confirm that offers `agree` but names no notice offers no Agree (`agreedNoticeShown`). Otherwise it
+notice with its `text`, and that notice carries a `rules` list with at least as many non-blank rows in its `text` as
+rules, and at least one (`rulesShownWhole`), as tafs cloud checks at Agree; a confirm that offers `agree` but names no notice
+offers no Agree (`agreedNoticeShown`). Otherwise it
 draws no Agree, so nothing is agreed to unseen, and says so under its question: "The rules didn't come through, so there's
 nothing to agree to yet." (`coach.rules_not_shown`). In Coach's chat a **Try again** under it reads the thread again
 (`rereadThread`, `AppModel.retryCards`), so Agree shows under the notice if it arrives; a taf's own chat has no such read and

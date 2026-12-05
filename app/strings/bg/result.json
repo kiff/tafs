@@ -1,0 +1,19 @@
+{
+  "result.in_chat_as_file": "Намира се в чата на taf като файл.",
+  "result.items": {
+    "one": "{count} елемент",
+    "other": "{count} елемента"
+  },
+  "result.kind.file": "Файл",
+  "result.kind.list": "Списък",
+  "result.kind.summary": "Обобщение",
+  "result.kind.table": "Таблица",
+  "result.read_aloud": "Прочитане на глас",
+  "result.reading": "Четене…",
+  "result.rows": {
+    "one": "{count} ред",
+    "other": "{count} реда"
+  },
+  "result.want_more": "Искате ли да чуете още?",
+  "result.want_to_hear": "Искате ли да го чуете?"
+}

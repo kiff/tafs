@@ -1,0 +1,17 @@
+{
+  "result.in_chat_as_file": "Nó nằm trong cuộc trò chuyện của taf dưới dạng tệp.",
+  "result.items": {
+    "other": "{count} mục"
+  },
+  "result.kind.file": "Tệp",
+  "result.kind.list": "Danh sách",
+  "result.kind.summary": "Tóm tắt",
+  "result.kind.table": "Bảng",
+  "result.read_aloud": "Đọc to",
+  "result.reading": "Đang đọc…",
+  "result.rows": {
+    "other": "{count} hàng"
+  },
+  "result.want_more": "Bạn muốn nghe thêm không?",
+  "result.want_to_hear": "Bạn muốn nghe không?"
+}

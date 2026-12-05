@@ -1,0 +1,19 @@
+{
+  "result.in_chat_as_file": "Тоа е во разговорот на tafот како датотека.",
+  "result.items": {
+    "one": "{count} ставка",
+    "other": "{count} ставки"
+  },
+  "result.kind.file": "Датотека",
+  "result.kind.list": "Список",
+  "result.kind.summary": "Резиме",
+  "result.kind.table": "Табела",
+  "result.read_aloud": "Прочитај гласно",
+  "result.reading": "Се чита…",
+  "result.rows": {
+    "one": "{count} ред",
+    "other": "{count} редови"
+  },
+  "result.want_more": "Сакаш да слушнеш повеќе?",
+  "result.want_to_hear": "Сакаш да го слушнеш?"
+}
