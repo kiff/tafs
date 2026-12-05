@@ -12,8 +12,6 @@ struct AppEventCard: View {
     @EnvironmentObject private var model: AppModel
     let component: SetupComponent
     @State private var approving: TafsCloud.Knob.Item?
-    /// The owed `approved` was tried while this card is drawn: once per draw, so a refusal or no network never loops.
-    @State private var triedOwed = false
 
     private var tafID: UUID? { component.tafID.flatMap { model.tafID(cloud: $0) } }
     private var knob: TafsCloud.Knob? { tafID.flatMap { model.knobs[$0] } }
@@ -22,28 +20,6 @@ struct AppEventCard: View {
     nonisolated static func stop(of component: SetupComponent, on knob: TafsCloud.Knob) -> TafsCloud.Knob.Item? {
         guard let version = component.version, knob.version == version, let trigger = component.trigger else { return nil }
         return knob.wakes.first { $0.id == trigger && $0.kind == "app_event" }
-    }
-
-    /// Whether the card still owes Coach its `approved`: the live dial says the event is approved (here, from the taf's
-    /// Starts when, or on another device) and the card has no answer yet, recorded or on its way. As when an approval
-    /// went through and its answer didn't reach tafs cloud: Coach hears it the next time the card is drawn.
-    nonisolated static func owesApproved(_ stop: TafsCloud.Knob.Item, answered: Bool) -> Bool {
-        stop.approval?.state == "approved" && !answered
-    }
-
-    /// Whether to send the owed answer now: owed, and not tried yet while this card is drawn. A failed send takes the card
-    /// out of `answered` again, so without this it would be owed again at once and sent without end.
-    nonisolated static func sendsOwed(owed: Bool, tried: Bool) -> Bool { owed && !tried }
-
-    /// The card's stop's approval state on the live dial, nil before the dial is read or off it.
-    private var stopApproval: String? {
-        knob.flatMap { Self.stop(of: component, on: $0) }?.approval?.state
-    }
-
-    private var owedAnswer: Bool {
-        guard let knob, let stop = Self.stop(of: component, on: knob) else { return false }
-        let answered = model.setupThread.answer(to: component.id) != nil || model.answered.contains(model.cardRef(component.id))
-        return Self.owesApproved(stop, answered: answered)
     }
 
     var body: some View {
@@ -87,14 +63,6 @@ struct AppEventCard: View {
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         // Keyed on the taf too: on a cold start the taf list can arrive after the chat, and the dial is read then.
         .task(id: KnobRead(taf: tafID, version: component.version)) { if let tafID { await model.loadKnob(tafID) } }
-        // The dial's own answer, given to Coach once: an approval whose `approved` never reached tafs cloud is answered now.
-        // Keyed on the stop's approval state, which the send doesn't change: keyed on `owedAnswer`, the answer's own
-        // `answered.insert` would change the key and cancel the task, and the POST with it.
-        .task(id: stopApproval) {
-            guard Self.sendsOwed(owed: owedAnswer, tried: triedOwed) else { return }
-            triedOwed = true
-            await model.answer(component, "approved")
-        }
         .sheet(item: $approving) { item in
             AppEventApprovalSheet(item: item, approve: {
                 guard let tafID, await model.approveKnobEvent(tafID, item: item) else { return false }

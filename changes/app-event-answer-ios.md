@@ -1,1 +1,1 @@
-- **iPhone and iPad:** an app event approved while its answer didn't reach Coach (or approved from the taf's Starts when) is told to Coach the next time its card is drawn, so Coach doesn't keep waiting on it.
+- **Docs:** Coach's app event card on iPhone and iPad: after Not now there's no way back on the card, and the event can still be approved from the taf's Starts when.

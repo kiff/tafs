@@ -32,32 +32,6 @@ final class AppEventCardTests: XCTestCase {
         XCTAssertNil(AppEventCard.stop(of: try card(), on: TafsCloud.Knob(version: 2, wakes: [schedule])), "only an app event")
     }
 
-    /// An event the live dial says is approved, with no answer yet on the card, is still owed to Coach as `approved`:
-    /// approved here when the answer didn't reach tafs cloud, or approved from Starts when or another device.
-    func testAnApprovedEventStillOwesCoachItsAnswer() {
-        func stop(_ state: String?) -> TafsCloud.Knob.Item {
-            var item = event
-            item.approval = state.map { TafsCloud.Knob.Item.Approval(state: $0, grant: "g", event: "new_email", config: [:], subscription: nil) }
-            return item
-        }
-        XCTAssertTrue(AppEventCard.owesApproved(stop("approved"), answered: false))
-        XCTAssertFalse(AppEventCard.owesApproved(stop("approved"), answered: true), "answered once, never again")
-        XCTAssertFalse(AppEventCard.owesApproved(stop("needed"), answered: false), "not approved yet")
-        XCTAssertFalse(AppEventCard.owesApproved(stop(nil), answered: false))
-    }
-
-    /// The owed answer is sent once per draw: a refusal, or no network, takes the card out of `answered` and it's owed
-    /// again, but it isn't sent again until the card is drawn anew.
-    func testAnOwedAnswerIsSentOncePerDraw() {
-        var tried = false
-        var sends = 0
-        for _ in 0..<5 {   // owed, sent, refused: owed again each round
-            if AppEventCard.sendsOwed(owed: true, tried: tried) { tried = true; sends += 1 }
-        }
-        XCTAssertEqual(sends, 1)
-        XCTAssertFalse(AppEventCard.sendsOwed(owed: false, tried: false), "nothing owed, nothing sent")
-    }
-
     func testItIsAnsweredOnlyApprovedOrDeclined() {
         XCTAssertEqual(AppModel.answerValue(.appEvent, "approved"), .text("approved"))
         XCTAssertEqual(AppModel.answerValue(.appEvent, "declined"), .text("declined"))
