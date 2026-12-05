@@ -1,1 +1,0 @@
-- **Android:** the step that gives a taf its door tools now says what door_answer's Card sets, in tafs cloud's words, with the daily count read from the Card being signed: answers to the paired addresses, up to that count a day, go without asking, and any other send asks. See [docs/android-app.md](../docs/android-app.md).
