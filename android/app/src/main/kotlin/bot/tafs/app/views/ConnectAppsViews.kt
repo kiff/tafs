@@ -197,10 +197,16 @@ fun byTafFromCloud(state: AppState, app: ConnectApps.App, phone: List<bot.tafs.a
   val tafs = LinkedHashMap<String, Pair<String, MutableList<bot.tafs.app.kiff.Grant>>>()
   sent.forEach { c -> byId[c.grant]?.let { g -> tafs.getOrPut(c.taf.id) { c.taf.name to mutableListOf() }.second.add(g) } }
   val placed = tafs.values.flatMap { it.second }.map { it.id }.toSet()
+  // The taf tafs cloud placed each agent's connections under: another connection of that agent joins it, named as tafs cloud
+  // names it, even where this phone can't name the taf itself.
+  val tafOfAgent = sent.mapNotNull { c -> byId[c.grant]?.let { it.request.agent to c.taf.id } }.toMap()
   val rest = phone.filter { it.id !in placed }
-  // What tafs cloud didn't place and the phone can: under its taf, by the taf's id (the grant's agent).
-  val (own, unplaced) = rest.partition { ConnectAppsWords.tafOf(state, it) != null }
-  own.forEach { g -> tafs.getOrPut(g.request.agent) { ConnectAppsWords.tafOf(state, g)!! to mutableListOf() }.second.add(g) }
+  // What tafs cloud didn't place: under the taf it placed the same agent under, else the taf the phone names (by the grant's agent).
+  val (own, unplaced) = rest.partition { it.request.agent in tafOfAgent || ConnectAppsWords.tafOf(state, it) != null }
+  own.forEach { g ->
+    val key = tafOfAgent[g.request.agent] ?: g.request.agent
+    tafs.getOrPut(key) { ConnectAppsWords.tafOf(state, g)!! to mutableListOf() }.second.add(g)
+  }
   val sections = tafs.values.filter { it.second.isNotEmpty() }.map { (name, grants) -> TafConnections(name, grants) }
     .sortedBy { s -> if (s.grants.any { ConnectAppsWords.needsAttention(state, it) }) 0 else 1 }
   val left = byTaf(state, unplaced)

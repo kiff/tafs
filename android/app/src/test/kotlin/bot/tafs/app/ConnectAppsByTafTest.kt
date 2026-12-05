@@ -116,6 +116,26 @@ class ConnectAppsByTafTest {
     assertNull(bot.tafs.app.views.holderLine(stripe, "g3"))
   }
 
+  /**
+   * A connection tafs cloud didn't send joins the taf it placed the same agent's other connections under, named as tafs cloud
+   * names it: even for an agent this phone can't name (its list of tafs doesn't have it), and even when the phone knows the taf
+   * by an older name. So a taf is never split, and the two apps place them alike.
+   */
+  @Test fun anUnplacedConnectionJoinsTheTafTafsCloudPlacedItsAgentUnder() {
+    val state = AppState(
+      tafs = tafs,
+      connectApps = page(),
+      // hidden-1 isn't in this phone's list; refunds-1 is, as "Refunds".
+      grants = listOf(g("g1", "hidden-1"), g("g2", "hidden-1", status = "pending"), g("g3", "refunds-1", status = "pending"), g("g4", "refunds-1")),
+    )
+    val app = placedBy(Triple("g1", "hidden-1", "Payouts"), Triple("g4", "refunds-1", "Refunds and returns"))
+    val (sections, _, others) = bot.tafs.app.views.byTafFromCloud(state, app, connectionsOf(state, app))!!
+    assertEquals(listOf("Payouts", "Refunds and returns"), sections.map { it.taf })
+    assertEquals("the agent the phone can't name still keeps its taf", listOf("g1", "g2"), sections[0].grants.map { it.id })
+    assertEquals("tafs cloud's name heads the taf, not the phone's older one", listOf("g4", "g3"), sections[1].grants.map { it.id })
+    assertTrue(others.isEmpty())
+  }
+
   /** One connection tafs cloud sends that can't be read is left out, never the app nor the others; an empty list stays empty. */
   @Test fun anUnreadableConnectionIsLeftOutNotTheApp() {
     val app = KiffClient.json.decodeFromString<ConnectApps.App>(
