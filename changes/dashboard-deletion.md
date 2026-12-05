@@ -1,0 +1,5 @@
+- **tafs cloud: an account deleted from KIFF's dashboard stops at once and is erased when its grace window ends.** KIFF's server calls `POST /v1/kiff-deletion/{halt|resume|erase}` with a permit for that one step and account, and tafs cloud reads the account's state back from KIFF before it acts.
+  - **The halt** stops every run and erases nothing.
+  - **A restore inside the window** resumes the account. A halt its owner had set before stays.
+  - **The erase** runs only once the window has ended. It's the app's own erase, which finishes from part-way when asked again.
+  - An account deleted from the app keeps its own path ([api.md](../docs/api.md)).

@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs";
+import { generateKeyPairSync, sign } from "node:crypto";
+import { sha256 } from "../src/cloud/jcs.js";
 import { fcmMessage } from "../src/cloud/fcm.js";
 import { membersOf } from "../src/cloud/kiff.js";
 import { balanceView } from "../src/cloud/credits.js";
@@ -10426,5 +10428,167 @@ describe("Your turn in the hosted browser", () => {
     const failed = await home(withHands(w, [], 500));
     expect(failed.your_turns).toBeUndefined();
     expect(failed.tafs).toBeDefined();
+  });
+});
+
+// An account deleted from KIFF's dashboard: KIFF's server halts it at once, resumes it on a restore inside the
+// window, and erases it once the window has ended, each step with its own permit and KIFF's state read back.
+describe("an account deleted from KIFF's dashboard", () => {
+  const SELF = "https://tafs.test";
+  const ISSUER = "https://kiff.test";
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const permit = (w: World, step: string, tenant = "t_acme", o: { aud?: string; op?: string; argsStep?: string; life?: number } = {}) => {
+    const enc = (v: unknown) => Buffer.from(JSON.stringify(v)).toString("base64url");
+    const iat = Math.floor(w.now.getTime() / 1000);
+    const h = enc({ alg: "Ed25519", typ: "kiff-permit+jwt", kid: "k1" });
+    const c = enc({
+      iss: ISSUER, aud: o.aud ?? `${SELF}/v1/kiff-deletion`, sub: "kiff", iat, exp: iat + (o.life ?? 60), jti: `jti_${step}`,
+      authorization_details: [{ type: "https://kiff.dev/permits/tool-call", tenant, tool: "kiff_deletion", args_sha256: sha256({ step: o.argsStep ?? step, tenant }), op: o.op ?? step }],
+    });
+    return `${h}.${c}.${sign(null, Buffer.from(`${h}.${c}`), privateKey).toString("base64url")}`;
+  };
+  type State = { state: string; deleted_via?: string; window_ends?: string } | "down";
+  const step = async (w: World, name: string, state: State, o: { token?: string; tenant?: string } = {}) => {
+    const reads: string[] = [];
+    const inner = depsOf(w).fetch!;
+    const deps: Deps = { ...depsOf(w), publicURL: SELF, kiffBase: ISSUER,
+      permitKeys: async (kid) => { if (kid !== "k1") throw new Error("unknown key"); return publicKey; },
+      deletionHalts: {
+        get: async (t) => w.halts.get(t), put: async (x) => { w.halts.set(x.tenant, x); }, remove: async (t) => { w.halts.delete(t); },
+      },
+      fetch: (async (url: string, init?: RequestInit) => {
+        const u = new URL(String(url));
+        if (u.pathname.startsWith("/v1/deletion-steps/")) {
+          reads.push(`${decodeURIComponent(u.pathname.split("/").pop()!)} ${new Headers(init?.headers).get("authorization") === `Bearer ${o.token ?? permit(w, name)}` ? "with the permit" : "without"}`);
+          return state === "down" ? new Response("{}", { status: 502 }) : new Response(JSON.stringify(state), { status: 200 });
+        }
+        return inner(url as never, init);
+      }) as typeof fetch };
+    const r = await handle({ rawPath: `/v1/kiff-deletion/${name}`, requestContext: { http: { method: "POST" } },
+      headers: { Authorization: `Bearer ${o.token ?? permit(w, name)}` }, body: JSON.stringify({ tenant: o.tenant ?? "t_acme" }) }, deps);
+    return { status: r.statusCode, body: JSON.parse(r.body), reads };
+  };
+  const PENDING = { state: "deleted_pending", deleted_via: "dashboard", window_ends: "2026-11-28T10:00:00Z" };
+  const ERASING = { state: "erasing", deleted_via: "dashboard", window_ends: "2026-10-29T09:00:00Z" };
+  const worldWithHalts = () => Object.assign(world(), { halts: new Map<string, { tenant: string; at: string; was_halted: boolean }>() });
+  type World = ReturnType<typeof worldWithHalts>;
+  let log: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => { log = vi.spyOn(console, "log").mockImplementation(() => undefined); });
+  afterEach(() => { log.mockRestore(); });
+
+  it("stops at once and erases nothing; a restore brings it back whole", async () => {
+    const w = worldWithHalts();
+    const h = await step(w, "halt", PENDING);
+    expect(h.status).toBe(200);
+    expect(h.reads).toEqual(["t_acme with the permit"]);
+    expect(w.agents.calls).toEqual(["halt all"]);
+    expect((await w.agents.api.halted("t_acme")).halted).toBe(true);
+    expect(w.erased).toEqual([]);
+    expect(w.tafs.held.has(`t_acme#${RAE}`)).toBe(true);
+    // Asked again (KIFF's retry): still halted, and the owner's state before it is still what's kept.
+    expect((await step(w, "halt", PENDING)).status).toBe(200);
+    expect(w.halts.get("t_acme")).toMatchObject({ was_halted: false });
+    // Day 29: restored in KIFF, then resumed here. Every taf and schedule is there, and the account runs.
+    const r = await step(w, "resume", { state: "active" });
+    expect(r.body).toEqual({ step: "resume", done: true, still_halted: false });
+    expect((await w.agents.api.halted("t_acme")).halted).toBe(false);
+    expect(w.tafs.held.has(`t_acme#${RAE}`)).toBe(true);
+    expect(await w.agents.api.getSchedule("t_acme", RAE)).toBeTruthy();
+    expect(w.erased).toEqual([]);
+    expect(w.halts.has("t_acme")).toBe(false);
+    expect(log.mock.calls.map((c) => String(c[0])).filter((l) => l.includes("kiff_deletion"))).toEqual([
+      JSON.stringify({ event: "kiff_deletion", step: "halt", tenant: "t_acme", permit: "jti_halt" }),
+      JSON.stringify({ event: "kiff_deletion", step: "halt", tenant: "t_acme", permit: "jti_halt" }),
+      JSON.stringify({ event: "kiff_deletion", step: "resume", tenant: "t_acme", permit: "jti_resume" }),
+    ]);
+  });
+
+  it("leaves the owner's own halt in place on a restore", async () => {
+    const w = worldWithHalts();
+    await w.agents.api.halt("t_acme");
+    expect((await step(w, "halt", PENDING)).status).toBe(200);
+    const r = await step(w, "resume", { state: "active" });
+    expect(r.body).toEqual({ step: "resume", done: true, still_halted: true });
+    expect(w.agents.calls).not.toContain("resume all");
+    expect((await w.agents.api.halted("t_acme")).halted).toBe(true);
+  });
+
+  it("erases once the window has ended, and finishes from part-way when asked again", async () => {
+    const w = worldWithHalts();
+    await step(w, "halt", PENDING);
+    w.eraseFails = true;
+    const first = await step(w, "erase", ERASING);
+    expect(first.status).toBe(503);
+    expect(first.body).toMatchObject({ code: "erase_unfinished", failed: "tafs cloud" });
+    expect(w.halts.has("t_acme")).toBe(true);
+    const second = await step(w, "erase", ERASING);
+    expect(second.body).toEqual({ step: "erase", done: true });
+    expect(w.erased).toEqual(["t_acme"]);
+    expect(w.agents.calls).toContain("eraseTenant");
+    expect(w.tafs.held.has(`t_acme#${RAE}`)).toBe(false);
+    expect(w.tafs.held.has(`t_other#${MAX}`)).toBe(true);
+    expect(w.halts.has("t_acme")).toBe(false);
+    // Done, and asked again: the same answer, nothing more to erase.
+    expect((await step(w, "erase", ERASING)).body).toEqual({ step: "erase", done: true });
+  });
+
+  it("refuses a permit for another step, account or server, or past its lifetime, and does nothing", async () => {
+    const w = worldWithHalts();
+    const refused = async (name: string, state: State, o: { token?: string; tenant?: string }) => {
+      const r = await step(w, name, state, o);
+      expect(r.status).toBe(401);
+      expect(r.reads).toEqual([]);
+    };
+    await refused("erase", ERASING, { token: permit(w, "halt") });
+    await refused("erase", ERASING, { token: permit(w, "erase", "t_acme", { op: "halt" }) });
+    await refused("halt", PENDING, { token: permit(w, "halt", "t_other") });
+    await refused("halt", PENDING, { token: permit(w, "halt", "t_acme", { aud: `${SELF}/v1/mcp` }) });
+    await refused("halt", PENDING, { token: permit(w, "halt", "t_acme", { life: 600 }) });
+    await refused("halt", PENDING, { token: "" });
+    expect(w.agents.calls).toEqual([]);
+    expect(w.erased).toEqual([]);
+  });
+
+  it("acts only when KIFF's state matches the step, and does nothing when it can't be read", async () => {
+    const w = worldWithHalts();
+    const no = async (name: string, state: State, status: number, code: string) => {
+      const r = await step(w, name, state);
+      expect([r.status, r.body.code]).toEqual([status, code]);
+    };
+    await no("erase", PENDING, 409, "state_mismatch");
+    await no("erase", { ...ERASING, window_ends: "2026-10-30T10:00:00Z" }, 409, "state_mismatch");
+    await no("halt", { state: "active" }, 409, "state_mismatch");
+    await no("resume", PENDING, 409, "state_mismatch");
+    // Deleted from the app: never this path's.
+    await no("halt", { ...PENDING, deleted_via: "app" }, 409, "state_mismatch");
+    await no("erase", { ...ERASING, deleted_via: "app" }, 409, "state_mismatch");
+    await no("halt", "down", 503, "state_unread");
+    await no("erase", "down", 503, "state_unread");
+    expect(w.agents.calls).toEqual([]);
+    expect(w.erased).toEqual([]);
+  });
+
+  it("leaves an account the app is deleting to the app's own path", async () => {
+    const w = worldWithHalts();
+    w.deletions.set("t_acme", { tenant: "t_acme", intent: "i", signature: "s", accepted: "2026-10-29T09:00:00Z", done: [] });
+    const r = await step(w, "erase", ERASING);
+    expect([r.status, r.body.code]).toEqual([409, "app_deletion"]);
+    expect(w.erased).toEqual([]);
+  });
+
+  it("does nothing without its own set address: the Host header the caller sends is never the audience", async () => {
+    const w = worldWithHalts();
+    const r = await handle({ rawPath: "/v1/kiff-deletion/halt", requestContext: { http: { method: "POST" } },
+      headers: { Authorization: `Bearer ${permit(w, "halt")}`, host: "tafs.test" }, body: JSON.stringify({ tenant: "t_acme" }) },
+      { ...depsOf(w), kiffBase: ISSUER, deletionHalts: { get: async () => undefined, put: async () => undefined, remove: async () => undefined } });
+    expect(r.statusCode).toBe(503);
+    expect(w.agents.calls).toEqual([]);
+  });
+
+  it("answers 404 to another step or method", async () => {
+    const w = worldWithHalts();
+    expect((await step(w, "drop", PENDING)).status).toBe(404);
+    const r = await handle({ rawPath: "/v1/kiff-deletion/halt", requestContext: { http: { method: "GET" } }, headers: {} }, depsOf(w));
+    expect(r.statusCode).toBe(404);
   });
 });
