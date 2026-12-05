@@ -10473,8 +10473,16 @@ final class AppModel: ObservableObject {
         guard let shown = setupThread.components.first(where: { $0.component.id == componentID }) else { return false }
         let c = shown.component
         guard c.type == .approval || c.type == .signIn, setupThread.answer(to: c.id) == nil, grantUnread(c) else { return false }
-        return clock().timeIntervalSince(shown.firstAt) >= Self.cardNotReadAfter
+        guard clock().timeIntervalSince(shown.firstAt) >= Self.cardNotReadAfter else { return false }
+        // Once per card: why it couldn't be drawn, so the next "Reading…" is a read of the diagnostics, not a guess.
+        if cardsLogged.insert(c.id).inserted {
+            DriveDiagnostics.shared.error("approval card not drawn: " + c.notDrawnWhy(listed: grants.map(\.id)))
+        }
+        return true
     }
+
+    /// The cards whose reason for not being drawn was logged: each once (`cardNotRead`).
+    private var cardsLogged: Set<String> = []
 
     /// Try again, on a card that couldn't be read: the thread, then planque's grants.
     func retryCards() async {

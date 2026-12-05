@@ -170,6 +170,17 @@ test("one-time codes lose their digits, in English, French, Spanish and German; 
   assert.deepEqual(secretSpans(t).map(([a, b]) => t.slice(a, b)), ["123456", "482 913"], "a picture covers the digits");
 });
 
+test("the code words are the fixture's, every language but those whose native read is pending", () => {
+  const cases = JSON.parse(readFileSync(new URL("../../runtime/test/fixtures/one-time-codes.json", import.meta.url), "utf8"));
+  const { CODE_LABELS, JOINED_LANGUAGES, secretSpans } = globalThis.TafsMask;
+  const wired = Object.fromEntries(Object.entries(cases.labels).filter(([lang]) => !cases.native_read_pending.includes(lang)));
+  assert.deepEqual(JSON.parse(JSON.stringify(CODE_LABELS)), wired, "CODE_LABELS: write it again from the fixture's labels");
+  assert.deepEqual([...JOINED_LANGUAGES].sort(), [...cases.joined].sort());
+  // A picture covers a code's digits in any script, and never a phone number's.
+  const t = "認証コード：４８２９１３ / 認証番号の送信先：090-1234-5678";
+  assert.deepEqual(secretSpans(t).map(([a, b]) => t.slice(a, b)), ["４８２９１３"]);
+});
+
 test("a link keeps its address but not its credentials", () => {
   assert.equal(maskURL("https://shop.example/reset?token=abc&page=2"), "https://shop.example/reset?token=%5Bmasked%5D&page=2");
   assert.equal(maskURL("https://u:p@shop.example/"), "https://shop.example/");
