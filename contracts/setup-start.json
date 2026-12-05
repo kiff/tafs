@@ -338,7 +338,12 @@
                 "hold_expiry": "10m",
                 "grants": [
                   {
-                    "action": "version_install"
+                    "action": "version_install",
+                    "opens": [
+                      {
+                        "class": "irreversible"
+                      }
+                    ]
                   }
                 ],
                 "aggregates": [
@@ -357,7 +362,12 @@
                 "hold_expiry": "10m",
                 "grants": [
                   {
-                    "action": "taf_results"
+                    "action": "taf_results",
+                    "opens": [
+                      {
+                        "class": "irreversible"
+                      }
+                    ]
                   }
                 ],
                 "aggregates": [
@@ -501,7 +511,12 @@
                 "on_exceed": "refuse",
                 "grants": [
                   {
-                    "action": "web_read"
+                    "action": "web_read",
+                    "opens": [
+                      {
+                        "class": "irreversible"
+                      }
+                    ]
                   }
                 ],
                 "aggregates": [

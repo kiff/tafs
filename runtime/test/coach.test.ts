@@ -311,6 +311,15 @@ describe("Coach's taf_offering", () => {
     expect(TOOLS.find((t) => t.name === "taf_offering")).toMatchObject({ read: true, properties: {}, required: [] });
     expect(COACH_CARDS.find((c) => c.actions.includes("taf_offering"))).toEqual({ id: "coach-offering", actions: ["taf_offering"], limit: 100, asks: false });
     expect(coachCardsDraft("agent_coach").cards.find((c) => (c as { id: string }).id === "coach-offering")).toMatchObject({ on_exceed: "refuse", grants: [{ action: "taf_offering" }] });
+    // KIFF classes three of Coach's tools as ones that can't be undone; their Cards open that class, and no other Card opens anything.
+    const opened = (coachCardsDraft("agent_coach").cards as Array<{ id: string; grants: Array<{ action: string; opens?: unknown }> }>)
+      .flatMap((c) => c.grants.filter((g) => g.opens).map((g) => ({ card: c.id, action: g.action, opens: g.opens })));
+    expect(opened).toEqual([
+      { card: "coach-version-install", action: "version_install", opens: [{ class: "irreversible" }] },
+      { card: "coach-taf-results", action: "taf_results", opens: [{ class: "irreversible" }] },
+      { card: "coach-web-reads", action: "web_read", opens: [{ class: "irreversible" }] },
+    ]);
+    expect(coachCardsDraft("agent_coach").cards.find((c) => (c as { id: string }).id === "coach-web-reads")).toMatchObject({ on_exceed: "refuse", aggregates: [{ quantity: "count", limit: 50, window: "calendar_day" }] });
     expect(coachToolsStep("en").groups.flatMap((g) => g.tools).find((t) => t.tool === "taf_offering")).toMatchObject({ card: "coach-offering", limit: 100, asks: false });
   });
 

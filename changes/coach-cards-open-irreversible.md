@@ -1,0 +1,1 @@
+- **Coach:** Coach's Cards for installing a version, setting where a taf's results go and reading a public page open the class KIFF gives them, a step that can't be undone. Each still runs within its Card's count or asks, as before.

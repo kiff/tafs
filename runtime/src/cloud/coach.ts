@@ -300,16 +300,18 @@ export const TOOLS: ToolDef[] = [
 /**
  * Coach's Cards: the reads share one, 500 a day; a task 50 a day and a trial 20, then asked;
  * stopping and pausing 50 a day each, then refused; every install, and every change of where results go, held for the owner. Stable ids,
- * so drafting them again revises the same Cards.
+ * so drafting them again revises the same Cards. `irreversible`: KIFF classes the tool as one that can't be undone, so its Card opens
+ * that class: an install changes what runs later, a change of where results go is where data goes, and a public page's address is
+ * written by the call and goes to the host it names. Each still runs within its Card's count, or asks.
  */
-export const COACH_CARDS: Array<{ id: string; actions: string[]; limit: number; asks: boolean }> = [
+export const COACH_CARDS: Array<{ id: string; actions: string[]; limit: number; asks: boolean; irreversible?: true }> = [
   { id: "coach-reads", actions: ["tafs_state", "taf_run"], limit: 500, asks: false },
   { id: "coach-taf-task", actions: ["taf_task"], limit: 50, asks: true },
   { id: "coach-version-try", actions: ["version_try"], limit: 20, asks: true },
   { id: "coach-run-stop", actions: ["run_stop"], limit: 50, asks: false },
   { id: "coach-taf-pause", actions: ["taf_pause"], limit: 50, asks: false },
-  { id: "coach-version-install", actions: ["version_install"], limit: 0, asks: true },
-  { id: "coach-taf-results", actions: ["taf_results"], limit: 0, asks: true },
+  { id: "coach-version-install", actions: ["version_install"], limit: 0, asks: true, irreversible: true },
+  { id: "coach-taf-results", actions: ["taf_results"], limit: 0, asks: true, irreversible: true },
   // A draft makes nothing: the door is the owner's, made only by their signed approval in tafs.
   { id: "coach-taf-door", actions: ["taf_door_api"], limit: 20, asks: false },
   // A dial draft makes a version and runs nothing: installing it is held above.
@@ -325,7 +327,7 @@ export const COACH_CARDS: Array<{ id: string; actions: string[]; limit: number; 
   // A read of what's on sale, with a Card of its own as every Card added later: it buys nothing, and asks nothing.
   { id: "coach-offering", actions: ["taf_offering"], limit: 100, asks: false },
   // A read of a public page, with a Card of its own as every Card added later: asked for on the phone's next read.
-  { id: "coach-web-reads", actions: ["web_read"], limit: 50, asks: false },
+  { id: "coach-web-reads", actions: ["web_read"], limit: 50, asks: false, irreversible: true },
   // Labels and the business description change no authority: Cards of their own, as every Card added later.
   { id: "coach-labels", actions: ["taf_labels"], limit: 100, asks: false },
   // Every save waits for the person's yes, the text shown (limit 0: a Card holds a call only past its limit): only a person puts words into every run's preface.
@@ -481,7 +483,7 @@ export function coachCardsDraft(agentID: string, only?: ReadonlySet<string>): { 
     // drafted alone, so the draft never names a Card KIFF holds otherwise.
     cards: COACH_CARDS.filter((c) => !only || only.has(c.id)).map((c) => ({
       id: c.id, subject: agentID, domain: "gateway", on_exceed: c.asks ? "owner" : "refuse", ...(c.asks ? { hold_expiry: "10m" } : {}),
-      grants: c.actions.map((action) => ({ action })), aggregates: [{ quantity: "count", limit: c.limit, window: "calendar_day" }],
+      grants: c.actions.map((action) => ({ action, ...(c.irreversible ? { opens: [{ class: "irreversible" }] } : {}) })), aggregates: [{ quantity: "count", limit: c.limit, window: "calendar_day" }],
     })),
   };
 }
