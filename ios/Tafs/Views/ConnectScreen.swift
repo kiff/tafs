@@ -53,7 +53,7 @@ struct ConnectWays: Equatable {
     }
 
     /// The leading way's heading and button: Sign in and Sign in to <app>, or Key and Use a key on a key route.
-    static func leadHeading(_ way: Way) -> String { way.key ? Words.Connect.How.key : Words.Connect.How.signIn }
+    static func leadHeading(_ way: Way) -> String { way.key ? Words.Connect.V2.key : Words.Connect.How.signIn }
     static func leadButton(_ way: Way, app: String) -> String { way.key ? Words.Connect.V2.useKey : Words.Connect.V2.signInTo(app: app) }
 }
 
