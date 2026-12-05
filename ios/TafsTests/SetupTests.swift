@@ -2999,6 +2999,33 @@ final class SetupTests: XCTestCase {
     /// A confirm that agrees to rules (`agrees`) offers its options only under that rules notice, drawn above it in the
     /// same conversation with words: never with no notice, an empty one, another conversation's, one shown after it, or a
     /// card of another kind under that id. A confirm that agrees to nothing is drawn as before.
+    /// Agree under a rules notice stands only when the notice carries a `rules` list and has a non-blank row for each rule,
+    /// and at least one, as tafs cloud checks at Agree: so the 5 Dec notice (one lead-in row over two rules) holds it back.
+    func testAgreeStandsOnlyWithARowForEachRule() throws {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        let options = #""options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]"#
+        let confirm = ShownComponent(firstAt: t0.addingTimeInterval(10), session: "s1", run: "r1",
+                                     component: try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","# + options + "}"))
+        func agrees(text: String, rules: String?) throws -> Bool {
+            let rulesPart = rules.map { #","rules":"# + $0 } ?? ""
+            let notice = ShownComponent(firstAt: t0.addingTimeInterval(5), session: "s1", run: "r1",
+                                        component: try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"# + text + rulesPart + "}"))
+            var thread = SetupThread()
+            thread.components = [notice, confirm]
+            return thread.mayAgree(confirm)
+        }
+        let two = #"[{"tool":"browse_pay"},{"tool":"door_send"}]"#
+        XCTAssertFalse(try agrees(text: #""Its rules are below.""#, rules: two), "one row over two rules")
+        XCTAssertTrue(try agrees(text: #""Buys: asks you each time\nSends mail: asks you each time""#, rules: two), "a row for each rule")
+        XCTAssertTrue(try agrees(text: #""Buys: asks you each time\r\nSends mail: asks you each time""#, rules: two), "rows written with \\r\\n")
+        XCTAssertFalse(try agrees(text: #""Buys: asks you each time\n \n\n""#, rules: two), "blank rows aren't rules")
+        XCTAssertTrue(try agrees(text: #""It uses no tools.""#, rules: "[]"), "rules: [] needs one readable row")
+        XCTAssertFalse(try agrees(text: #"" \n""#, rules: "[]"), "and none isn't enough")
+        for rules in [nil, #""two""#, "{}"] as [String?] {
+            XCTAssertFalse(try agrees(text: #""Buys: asks you each time""#, rules: rules), rules ?? "no rules list")
+        }
+    }
+
     func testAConfirmThatAgreesToRulesNeedsItsNoticeDrawnAbove() throws {
         let t0 = Date(timeIntervalSince1970: 1_800_000_000)
         func shown(_ json: String, _ at: TimeInterval, session: String = "s1") throws -> ShownComponent {
@@ -3007,7 +3034,7 @@ final class SetupTests: XCTestCase {
         let options = #""options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]"#
         let confirm = try shown(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","text":"Do you agree to these rules?","# + options + "}", 10)
         XCTAssertEqual(confirm.component.agrees, "rules-1")
-        let words = #""text":"At most 3 purchases a day (in its instructions)""#
+        let words = #""text":"At most 3 purchases a day (in its instructions)","rules":[{"tool":"browse_pay"}]"#
         var thread = SetupThread()
         let cases: [(String, [ShownComponent])] = [
             ("no notice", [confirm]),
@@ -3050,8 +3077,8 @@ final class SetupTests: XCTestCase {
     /// again with the same words, or any other card shown again, stays where it first appeared.
     func testARulesNoticeShownAgainWithOtherWordsMovesToItsNewTime() throws {
         func at(_ s: Int) -> Date { Date(timeIntervalSince1970: 1_800_000_000 + Double(s)) }
-        let first = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €50 a purchase"}"#)
-        let again = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase"}"#)
+        let first = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €50 a purchase","rules":[{"tool":"browse_pay"}]}"#)
+        let again = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase","rules":[{"tool":"browse_pay"}]}"#)
         let plan = try SetupTests.component(#"{"type":"steps","id":"plan","steps":[{"label":"Read","status":"done"}]}"#)
         let confirm = try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","text":"Do you agree to these rules?","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#)
         let folded = SetupThread.fold([
@@ -3082,8 +3109,8 @@ final class SetupTests: XCTestCase {
     /// same card, but it moves to its new time, under the rules shown again, and offers Agree there.
     func testARulesConfirmShownAgainUnansweredMovesUnderTheRulesShownAgain() throws {
         func at(_ s: Int) -> Date { Date(timeIntervalSince1970: 1_800_000_000 + Double(s)) }
-        let first = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase, 3 a day"}"#)
-        let again = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase and €15 a day"}"#)
+        let first = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase, 3 a day","rules":[{"tool":"browse_pay"}]}"#)
+        let again = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase and €15 a day","rules":[{"tool":"browse_pay"}]}"#)
         let confirm = try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","waits":"owner","text":"Do you agree to these rules?","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#)
         for keyed in [true, false] {
             let folded = SetupThread.fold([
@@ -3107,8 +3134,8 @@ final class SetupTests: XCTestCase {
     /// old one's, and offers Agree; the old one keeps its answer.
     func testTheRetrysConfirmIsANewCardUnderTheRulesShownAgain() throws {
         func at(_ s: Int) -> Date { Date(timeIntervalSince1970: 1_800_000_000 + Double(s)) }
-        let first = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase, 3 a day"}"#)
-        let again = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase and €15 a day"}"#)
+        let first = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase, 3 a day","rules":[{"tool":"browse_pay"}]}"#)
+        let again = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase and €15 a day","rules":[{"tool":"browse_pay"}]}"#)
         let confirm = try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","waits":"owner","text":"Do you agree to these rules?","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#)
         let changed = TafsCloud.CardAnswer(words: "Change something")
         let folded = SetupThread.fold([
@@ -3139,7 +3166,7 @@ final class SetupTests: XCTestCase {
         }
         let options = #""options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]"#
         let confirm = try shown(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","text":"Do you agree to these rules?","#+options+"}", 10)
-        let notice = try shown(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase"}"#, 5)
+        let notice = try shown(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase","rules":[{"tool":"browse_pay"}]}"#, 5)
         let empty = try shown(#"{"type":"notice","id":"rules-1","text":"  "}"#, 5)
         let unnamed = try shown(#"{"type":"confirm","id":"agree-2","text":"Agree?","#+options+"}", 10)
         let plain = try shown(#"{"type":"confirm","id":"go","text":"Go on?","options":[{"value":"yes","label":"Yes"}]}"#, 10)
