@@ -1796,7 +1796,8 @@ what planque sent and refuses one that doesn't match (`PlanqueClient.digestCover
 `Grant.digestMatches`). Without `digest_v`, the digest covers the request alone (v1). With
 `digest_v: 2`, it covers `{"lang", "request", "text"}`, so the words the person reads (`text`, in
 their language) and that language are what's signed. An unknown version, or a v2 grant without its
-words or its language, never matches. Every request to planque carries the person's language
+words or its language, never matches. `digest_v` is the number 2; a `"2"` in quotes or `null` is an unknown version, as on
+iPhone and in planque. `GrantDigestVectorTest` holds Android to the shared `vectors/grant-digest.json`. Every request to planque carries the person's language
 (`Accept-Language`, as tafs cloud gets it), for the words planque writes. Nothing changes on screen
 until planque issues v2 grants; iOS checks the same. Each grant is checked against its own entry in
 planque's answer, by its place in the list, never by looking its id up (`PlanqueClient.pairedRaws`):
