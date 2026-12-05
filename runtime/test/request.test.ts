@@ -1,7 +1,8 @@
 import { wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it } from "vitest";
 import type { Run, SessionEvent } from "../src/cloud/agents.js";
-import { ANSWER_MAX, fromOf, requestDetail } from "../src/cloud/request.js";
+import { ANSWER_MAX, forEveryone, fromOf, requestDetail } from "../src/cloud/request.js";
+import { handoffSource, retrySource } from "../src/cloud/runsource.js";
 
 const now = new Date("2026-11-02T22:50:00Z");
 const run: Run = { id: "run_1", agent: "rae", session: "s1", trigger: "api", source: "email", requester: { kind: "door", id: "h" }, status: "COMPLETED",
@@ -140,5 +141,27 @@ describe("what a request answered", () => {
     expect(long.answer).toHaveLength(ANSWER_MAX);
     expect(long.answer_cut).toBe(true);
     expect(requestDetail(own, [], [], "Europe/Paris", now, new Map()).answer_cut).toBeUndefined();
+  });
+
+  // tafs#2872: a run's answer is everyone's only when an app's event or the timetable started it with no one asking. Any
+  // other run with no requester carries a person's words onward: another member reading its request gets no answer.
+  it("never answers another member for a retry, a hand-off, Coach's task in a person's chat or a door's run", () => {
+    const own: Run = { ...run, trigger: "api", source: "app_event", requester: undefined, output: "Ana's refund is 89 euros." };
+    const read = (r: Run) => requestDetail(r, [], [], "Europe/Paris", now, new Map(), undefined, [], "en", undefined, undefined, "u_ana").answer;
+    for (const r of [
+      { ...own, source: retrySource("run_bo", "drive:Invoices") },
+      { ...own, source: handoffSource("taf-0123456789abcdef0123", "run_bo:taf-2") },
+      { ...own, source: undefined },
+      { ...own, source: undefined, trigger: "owner" },
+      { ...own, source: "email" },
+      { ...own, source: "api" },
+      { ...own, requester: { kind: "manager", id: "u_bo" } },
+      { ...own, trigger: "schedule", source: "sch_1", requester: { kind: "member", id: "u_bo" } },
+    ] as Run[]) {
+      expect(read(r), JSON.stringify([r.trigger, r.source, r.requester])).toBeUndefined();
+      expect(forEveryone(r)).toBe(false);
+    }
+    expect(read(own)).toBe("Ana's refund is 89 euros.");
+    expect(read({ ...own, trigger: "schedule", source: "sch_1" })).toBe("Ana's refund is 89 euros.");
   });
 });

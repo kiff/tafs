@@ -39,11 +39,21 @@ export interface RequestDetail extends RequestView {
 /** The source an app's event starts its run with (doors/inbound.ts). */
 export const APP_EVENT_SOURCE = "app_event";
 
+/**
+ * Whether a run's words are for everyone who reads its taf: a run no person, agent or door asked for, started by an
+ * app's event (APP_EVENT_SOURCE) or by the taf's timetable (Run now fires the timetable too, kiff/agents' `schedule`
+ * trigger). An allow list: any other run, one with no source or a kind added later included, is no one's but its
+ * requester's, so a retry, a hand-off or a task Coach hands on in a person's chat never shows to the rest.
+ */
+export function forEveryone(r: Pick<Run, "trigger" | "source" | "requester">): boolean {
+  return !r.requester?.kind && (r.source === APP_EVENT_SOURCE || r.trigger === "schedule");
+}
+
 /** The most of a run's answer a request carries (as an app event's input is cut at 20,000): longer is cut, and says so. */
 export const ANSWER_MAX = 20_000;
 
 /** The doors a run can come in by, as its source names them, and how each is called. */
-export const DOOR: Record<string, string> = { email: "email", whatsapp: "WhatsApp", slack: "Slack", telegram: "Telegram" };
+const DOOR: Record<string, string> = { email: "email", whatsapp: "WhatsApp", slack: "Slack", telegram: "Telegram" };
 
 /** Where a run came from, in words. */
 export function fromOf(r: Run, lang: Lang = "en", handedBy?: string, appEvent?: string): string {
@@ -132,7 +142,8 @@ export function requestDetail(r: Run, events: SessionEvent[], sent: Sent[], zone
     case "stopped": steps.push({ label: w.work_stopped, line: r.status === "COMPLETED" ? view.line : at(r.updated), state: "failed" }); break;
     case "failed": steps.push({ label: w.work_failed, line: view.code ? view.line : r.error ? failedLine(r.error, lang) : at(r.updated), state: "failed" }); break;
   }
-  const asked = r.requester?.kind === "member" || r.requester?.kind === "agent" ? r.requester.id === reader : true;
-  const answers = view.state === "done" && asked && r.requester?.kind !== "door" && !(r.source && DOOR[r.source]);
+  // Its answer is the person's or agent's who asked, or everyone's when the run is (forEveryone); a door's is its reply.
+  const asked = r.requester?.kind === "member" || r.requester?.kind === "agent" ? r.requester.id === reader : forEveryone(r);
+  const answers = view.state === "done" && asked;
   return { ...view, from, ...(answers ? answerOf(r.output, ANSWER_MAX) : {}), steps };
 }
