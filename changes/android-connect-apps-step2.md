@@ -1,1 +1,0 @@
-- **Android, Connect apps:** Connect opens one screen: the taf first, with none picked, then a sign-in, then the other ways, each saying who keeps it. An app's connections also offer "Connect <app> for another taf". See [docs/connect-apps.md](../docs/connect-apps.md).

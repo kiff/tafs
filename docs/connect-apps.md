@@ -60,7 +60,6 @@ On Android, Connect opens one screen, **Connect <app>** ("Pick the taf, then sig
   connections, which opens the same screen.
 - "A new taf" under For waits until tafs cloud says how Coach is opened for it.
 
-iPhone and iPad follow.
 
 ### Apps that use a key
 

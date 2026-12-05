@@ -1,1 +1,0 @@
-- **Android:** each held call is read on its own, so one the app can't read never hides the others from Needs you. Needs you also reads KIFF's held calls again when a held-call push arrives and each time it opens, so a call held since the last read shows while it waits. See [docs/approvals.md](../docs/approvals.md).
