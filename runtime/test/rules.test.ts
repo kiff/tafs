@@ -579,7 +579,9 @@ describe("a checkout pay's rules are its purchase rule", () => {
     const bare = rulesAgreement(shown(agreed, run1));
     expect(bare.state === "agreed" && bare.payLineOff).toMatchObject({ figure: 12 });
     // Never written, or another address: off, naming the field.
-    for (const where of ["Delivered to your address in Lyon, France", "Delivered only to 12 avenue Foch, 69003 Lyon"]) {
+    // A street's number beside money's mark, in any case, is an amount, not the address: "eur 12" and "EUR 12" alike.
+    for (const where of ["Delivered to your address in Lyon, France", "Delivered only to 12 avenue Foch, 69003 Lyon",
+      "Delivered only to eur 12 rue des Lilas, 69003 Lyon, France", "Delivered only to EUR 12 rue des Lilas, 69003 Lyon, France"]) {
       const off = rulesAgreement(shown(delivered, [...run1.slice(0, 4), ...lines(where)]));
       expect(off.state === "agreed" && off.payLineOff, where).toMatchObject({ tool: "browse_pay", address: { field: "line1", value: "12 rue des Lilas" } });
     }

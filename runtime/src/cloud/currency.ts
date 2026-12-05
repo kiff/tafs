@@ -51,7 +51,8 @@ function build(): NonNullable<typeof marks> {
   return {
     before: new RegExp(`${mark}[\\s\\u00a0\\u202f]?$`, "u"),
     after: new RegExp(`^[\\s\\u00a0\\u202f]?${mark}`, "u"),
-    touching: mark,
+    // An address's words never stand beside a mark in any case ("eur 12" keeps the 12 from being the street's number).
+    touching: anyCase,
     anyCaseBefore: new RegExp(`${anyCase}[\\s\\u00a0\\u202f]?$`, "u"),
     anyCaseAfter: new RegExp(`^[\\s\\u00a0\\u202f]?${anyCase}`, "u"),
   };
@@ -71,7 +72,7 @@ export function moneyAround(before: string, after: string): "yes" | "maybe" | "n
   return d.anyCaseBefore.test(before) || d.anyCaseAfter.test(after) ? "maybe" : "no";
 }
 
-/** money's mark as a regular-expression source (flag "u", never "i"), for a pattern that must not stand beside one. */
+/** money's mark in any case as a regular-expression source (flag "u", never "i"), for a pattern that must not stand beside one. */
 export function moneyMark(): string {
   return data().touching;
 }
