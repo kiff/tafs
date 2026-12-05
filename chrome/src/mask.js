@@ -213,8 +213,12 @@
   const LABEL_WORDS = "password|passwd|pwd|passcode|pin|secret[_ -]?access[_ -]?key|secret[_ -]?key|private[_ -]?key|secret|client[_ -]?secret|api[_ -]?key|access[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth[_ -]?token|token|cookie|session[_ -]?id";
   // Found at the label word, then the name is read back to its start: one pass, with no bound on the name's parts or their
   // length (a bound that ended the match would leave the value showing).
-  const LABEL_AT = new RegExp(`(${LABEL_WORDS}|pass)(\\s*[:=]\\s*)`, "gi");
+  // Read with Unicode case folding, as planque reads it: the long s (ſ) is an s and the Kelvin sign (K) a k in the word;
+  // a camelCase start stays ASCII, and a name right after ſ or K isn't one.
+  const LABEL_AT = new RegExp(`(${LABEL_WORDS}|pass)(\\s*[:=]\\s*)`, "giu");
   const NAME_CHAR = /[A-Za-z0-9_]/;
+  const FOLDS_ASCII = /[\u017f\u212a]/;
+  const labelWord = (w) => w.toLowerCase().replace(/\u017f/g, "s");
   const CAMEL_CHAR = /[A-Za-z0-9]/;
   const SHORT_WORDS = new Set(["pin", "pwd"]);
   const VALUE_STOP = /[\s"',;<>]/;
@@ -252,9 +256,12 @@
       if (from > 0 && CAMEL_CHAR.test(s[from - 1])) {
         // The end of a camelCase name: the word's first letter upper case, after a start with a lower case letter.
         while (from > 0 && CAMEL_CHAR.test(s[from - 1])) from--;
-        const word = m[1].toLowerCase();
+        const word = labelWord(m[1]);
         taken = word !== "pass" && /[A-Z]/.test(m[1][0]) && (!SHORT_WORDS.has(word) || /[a-z]/.test(s.slice(from, m.index)));
-      } else if (from === 0 || s[from - 1] !== "_") taken = m[1].toLowerCase() !== "pass";
+        // A camelCase start after ſ or K: neither starts a name nor ends an env-style part.
+        if (from > 0 && FOLDS_ASCII.test(s[from - 1])) taken = false;
+      } else if (from > 0 && FOLDS_ASCII.test(s[from - 1])) taken = false;
+      else if (from === 0 || s[from - 1] !== "_") taken = labelWord(m[1]) !== "pass";
       // An env-style name's parts before it, each followed by _, any of them empty.
       if (taken) while (from > 0 && NAME_CHAR.test(s[from - 1])) from--;
       const valueFrom = m.index + m[0].length;
@@ -314,6 +321,7 @@
     "ca": ["clau", "testimoni", "secret", "contrasenya"],
     "cs": ["klíč", "klic", "token", "tajný", "tajny", "heslo"],
     "de": ["schlüssel", "schlussel", "token", "geheimnis", "passwort", "kennwort", "zugangsdaten"],
+    "el": ["κλειδί", "κλειδι", "token", "διακριτικό", "διακριτικο", "μυστικό", "μυστικο", "κωδικός", "κωδικος", "κωδικός πρόσβασης", "κωδικός πρόσβασής", "κωδικό πρόσβασης", "κωδικό πρόσβασής", "κωδικού πρόσβασης", "κωδικού πρόσβασής", "κωδικοί πρόσβασης", "κωδικοί πρόσβασής", "κωδικος προσβασης", "κωδικο προσβασης", "κωδικου προσβασης", "κωδικοι προσβασης", "συνθηματικό", "συνθηματικο", "συνθηματικού", "συνθηματικου"],
     "es": ["clave", "token", "secreto", "contraseña", "contrasena", "credencial"],
     "et": ["võti", "voti", "token", "saladus", "parool", "salasõna", "salasona"],
     "fr": ["clé", "cle", "jeton", "secret", "mot de passe", "identifiants"],
@@ -364,6 +372,7 @@
     "ca": ["contrasenya"],
     "cs": ["heslo"],
     "de": ["passwort", "kennwort"],
+    "el": ["κωδικός πρόσβασης", "κωδικός πρόσβασής", "κωδικό πρόσβασης", "κωδικό πρόσβασής", "κωδικού πρόσβασης", "κωδικού πρόσβασής", "κωδικοί πρόσβασης", "κωδικοί πρόσβασής", "κωδικος προσβασης", "κωδικο προσβασης", "κωδικου προσβασης", "κωδικοι προσβασης", "συνθηματικό", "συνθηματικο", "συνθηματικού", "συνθηματικου"],
     "es": ["contraseña", "contrasena"],
     "et": ["parool", "salasõna", "salasona"],
     "fr": ["mot de passe"],
@@ -410,6 +419,7 @@
     "ca": ["és", "es", "serà", "s'ha restablert a", "s'ha canviat a", "ara és", "és ara", "restablerta a", "canviada a", "definida com"],
     "cs": ["je", "zní", "zni", "bylo obnoveno na", "bylo resetováno na", "bylo změněno na", "je nyní", "je teď", "nyní zní", "obnoveno na", "resetováno na", "změněno na", "nastaveno na"],
     "de": ["ist", "lautet", "wurde auf", "wurde zurückgesetzt auf", "wurde geändert in", "wurde geändert auf", "lautet jetzt", "lautet nun", "ist jetzt", "ist nun", "zurückgesetzt auf", "geändert in", "geändert auf", "gesetzt auf", "festgelegt auf"],
+    "el": ["είναι", "θα είναι", "είναι πλέον", "είναι τώρα", "άλλαξε σε", "έχει αλλάξει σε", "επαναφέρθηκε σε", "έχει επαναφερθεί σε", "ορίστηκε σε", "έχει οριστεί σε", "ορίστηκε ως", "έχει οριστεί ως", "ειναι", "θα ειναι", "ειναι πλεον", "ειναι τωρα", "αλλαξε σε", "εχει αλλαξει σε", "επαναφερθηκε σε", "εχει επαναφερθει σε", "οριστηκε σε", "εχει οριστει σε", "οριστηκε ως", "εχει οριστει ως"],
     "es": ["es", "será", "se ha restablecido a", "ha sido restablecida a", "se cambió a", "ha cambiado a", "ahora es", "es ahora", "restablecida a", "restablecido a", "cambiada a", "cambiado a", "establecida en", "establecido en"],
     "et": ["on", "on nüüd", "on nüüdsest"],
     "fr": ["est", "sera", "a été réinitialisé à", "a été changé en", "a été modifié en", "est désormais", "est maintenant", "est à présent", "réinitialisé à", "changé en", "modifié en", "défini sur", "défini à"],
@@ -457,6 +467,7 @@
     "ca": ["PIN", "codi PIN"],
     "cs": ["PIN", "PIN kód"],
     "de": ["PIN", "PIN-Code", "Geheimzahl"],
+    "el": ["PIN", "κωδικός PIN", "κωδικό PIN", "κωδικος PIN", "κωδικο PIN"],
     "es": ["PIN", "código PIN", "NIP"],
     "et": ["PIN", "PIN-kood"],
     "fr": ["PIN", "code PIN", "code confidentiel"],
@@ -503,6 +514,7 @@
     "ca": ["és"],
     "cs": ["je", "zní"],
     "de": ["ist", "lautet"],
+    "el": ["είναι", "ειναι"],
     "es": ["es"],
     "et": ["on"],
     "fr": ["est"],
@@ -541,7 +553,9 @@
     "zh-Hant": ["是", "為"],
   });
 
-  const fold = (s) => String(s).toLowerCase().replace(/[\p{Cf}\p{M}]/gu, "");
+  // Folded: lower case, final sigma as sigma (ς is σ, as a capital Σ lowers to σ one character at a time), no format
+  // characters or marks.
+  const fold = (s) => String(s).toLowerCase().replace(/\u03c2/g, "\u03c3").replace(/[\p{Cf}\p{M}]/gu, "");
   const FOLDED_WORDS = Object.entries(CREDENTIAL_WORDS).flatMap(([lang, ws]) =>
     ws.map((w) => ({ word: fold(w), joined: JOINED_LANGUAGES.includes(lang) })));
   const LETTER = /\p{L}/u;
