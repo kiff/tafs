@@ -296,7 +296,40 @@ data class ConnectApps(
     val words: String? = null,
     val grant: String? = null,
     val login: Boolean = false,
+    /** Who keeps this route's sign-in or key, by name (tafs cloud's `holder`: "tafs", or the provider); null when nobody is named. */
+    val holder: String? = null,
+    /** That, in the person's words ("tafs keeps it encrypted", "Composio holds it"), drawn as sent; null draws nothing. */
+    @SerialName("holder_words") val holderWords: String? = null,
   )
+
+  /**
+   * One of an app's connections under the taf it's for (tafs cloud's `connections`, docs/api.md › Connect apps): the grant Remove
+   * access removes, the taf, the account it works in, the route it was made on with who keeps its sign-in or key, its health in
+   * planque's words, and the day it was asked for. Read whole or left out, never guessed at.
+   */
+  @Serializable
+  data class Connection(
+    val grant: String,
+    val taf: ConnectionTaf,
+    val account: String? = null,
+    val route: ConnectionRoute,
+    val health: ConnectionHealth,
+    val since: String? = null,
+  )
+
+  @Serializable
+  data class ConnectionTaf(val id: String, val name: String)
+
+  @Serializable
+  data class ConnectionRoute(
+    val entry: String,
+    val how: String = "oauth",
+    val holder: String? = null,
+    @SerialName("holder_words") val holderWords: String? = null,
+  )
+
+  @Serializable
+  data class ConnectionHealth(val status: String, val words: String? = null)
 
   @Serializable
   data class RemovedTaf(
@@ -372,6 +405,11 @@ data class ConnectApps(
     val route: String? = null,
     /** Every route to the app, the chosen one first, each with its grant when it has one. */
     val routes: List<Route> = emptyList(),
+    /**
+     * Its connections under the tafs they're for, read with the phone's signed proof (tafs cloud's `connections`). Null when tafs
+     * cloud didn't send them (no proof, or someone who doesn't manage Cards): not read, never "none". Each read on its own.
+     */
+    @Serializable(with = EachConnection::class) val connections: List<Connection>? = null,
   ) {
     /** What makes a row one: the app's key, else its entry. */
     val key: String get() = app?.takeIf { it.isNotBlank() } ?: entry
@@ -433,6 +471,9 @@ fun mergedConnectApps(shown: List<ConnectApps.App>, page: List<ConnectApps.App>)
 
 /** What a Connect apps row reads as: tafs cloud's `name`, else its `title` (a tafs cloud before `name`). */
 val ConnectApps.App.displayName: String get() = name?.takeIf { it.isNotBlank() } ?: title
+
+/** An app's connections, each read on its own: one that can't be read is left out, never the app; none sent stays null (not read). */
+internal object EachConnection : EachReadable<ConnectApps.Connection>(ConnectApps.Connection.serializer())
 
 /** The ways, each read on its own: one that can't be read, or has no title, is left out, never the list. */
 internal object EachWay : EachReadable<ConnectApps.Way>(ConnectApps.Way.serializer()) {

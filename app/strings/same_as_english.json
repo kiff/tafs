@@ -37,6 +37,7 @@
     "common.details",
     "common.ok",
     "connect.apps.column_app",
+    "connect.custom.name",
     "connect.v2.apps",
     "device.mac",
     "door.name_optional",
