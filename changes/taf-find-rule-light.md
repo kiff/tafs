@@ -1,0 +1,1 @@
+- **The rule every taf reads for what a request names is short again.** It keeps one sentence on a single match (do the request, say only what the owner asked, and still ask first where the job or notes say to), in place of the longer wording from the last change; what a taf does is the same (tafs cloud, every taf at its next Upgrade, docs/coach.md).
