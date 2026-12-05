@@ -1970,6 +1970,7 @@ object Words {
     val unreadable: String get() = Res.s(R.string.purchase_unreadable)
   }
   object Push {
+    val addPack: String get() = Res.s(R.string.push_add_pack)
     object Channel {
       val briefs: String get() = Res.s(R.string.push_channel_briefs)
       val briefsDescription: String get() = Res.s(R.string.push_channel_briefs_description)

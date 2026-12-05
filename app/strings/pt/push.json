@@ -1,4 +1,5 @@
 {
+  "push.add_pack": "Adicionar um pacote",
   "push.channel.briefs": "Resumos",
   "push.channel.briefs_description": "O seu resumo às horas definidas.",
   "push.channel.holds_description": "Uma chamada está retida à espera da sua resposta. Nada é enviado até a aprovar.",

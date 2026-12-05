@@ -1,4 +1,5 @@
 {
+  "push.add_pack": "Aggiungi un pacchetto",
   "push.channel.briefs": "Riepiloghi",
   "push.channel.briefs_description": "Il tuo riepilogo ai suoi orari.",
   "push.channel.holds_description": "Una chiamata è trattenuta in attesa della tua risposta. Non viene inviato nulla finché non la approvi.",

@@ -1,4 +1,5 @@
 {
+  "push.add_pack": "Ajouter un pack",
   "push.channel.briefs": "Briefings",
   "push.channel.briefs_description": "Votre briefing aux heures prévues.",
   "push.channel.holds_description": "Un appel est retenu en attente de votre réponse. Rien n'est envoyé tant que vous ne l'approuvez pas.",

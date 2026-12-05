@@ -167,4 +167,48 @@ final class CreditsTests: XCTestCase {
         await model.readPreviousCredits()
         XCTAssertEqual(model.previousCredits?.words, "Last period: 2,310 credits used · 1 Oct to 31 Oct")
     }
+
+    /// The export (docs/accounts.md › The export): offered only when tafs cloud sends it, with its words, and only for the
+    /// periods its route answers. A period with no words, or one it doesn't take, is left out; with none left, no export.
+    func testTheExportIsOfferedInTafsCloudsWordsForItsPeriodsOnly() throws {
+        func read(_ export: String) throws -> TafsCloud.Credits {
+            let json = #"{"credits":1,"runs":1,"words":"w","tafs":[],"export":"# + export + "}"
+            return try JSONDecoder().decode(TafsCloud.Credits.self, from: Data(json.utf8))
+        }
+        let c = try read(#"{"label":"Export credits","periods":[{"period":"current","label":"This period"},{"period":"previous","label":"Last period"},{"period":"2025","label":"All of 2025"},{"period":"current","label":""},{"period":7}]}"#)
+        XCTAssertEqual(c.export?.label, "Export credits")
+        XCTAssertEqual(c.export?.periods.map(\.period), ["current", "previous"], "only what the route answers, in tafs cloud's order")
+        XCTAssertNil(try read(#"{"label":"Export credits","periods":[{"period":"2025","label":"All of 2025"}]}"#).export, "no period left, no export")
+        XCTAssertNil(try read(#"{"periods":[]}"#).export, "unreadable: no export, the rest still reads")
+    }
+
+    /// Exporting writes tafs cloud's file as it came, for one period at a time; a period the route doesn't take is never asked.
+    func testExportingWritesTafsCloudsFile() async throws {
+        let (model, _) = await kiffModel()
+        StubProtocol.responses["GET /v1/usage/credits.csv?period=previous"] = (200, "taf,credits,runs\nRae,820,41\n")
+        let done = await model.exportCredits(period: "previous")
+        let file = try XCTUnwrap(done.file, done.why ?? "no file")
+        XCTAssertEqual(file.lastPathComponent, "tafs-credits-previous.csv")
+        XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), "taf,credits,runs\nRae,820,41\n")
+
+        let sent = StubProtocol.sent.count
+        let refused = await model.exportCredits(period: "../me")
+        XCTAssertNil(refused.file)
+        XCTAssertNotNil(refused.why)
+        XCTAssertEqual(StubProtocol.sent.count, sent, "nothing asked for a period the export doesn't take")
+    }
+
+    /// The credits warning's one action only opens Plan & usage: Add a pack on Solo, Raise the limit on Company. Neither buys
+    /// or raises anything from the notification, and both need tafs in front.
+    func testTheCreditsWarningsActionOpensPlanAndUsage() throws {
+        let categories = AlertAnswers.categories()
+        for id in [AlertAnswers.creditsPackCategory, AlertAnswers.creditsLimitCategory] {
+            let category = try XCTUnwrap(categories.first { $0.identifier == id }, id)
+            XCTAssertEqual(category.actions.map(\.identifier), [AlertAnswers.creditsAction], id)
+            XCTAssertTrue(category.actions[0].options.contains(.foreground), id)
+            XCTAssertFalse(category.actions[0].options.contains(.destructive), id)
+        }
+        XCTAssertEqual(categories.first { $0.identifier == AlertAnswers.creditsPackCategory }?.actions.first?.title, Words.Push.addPack)
+        XCTAssertEqual(categories.first { $0.identifier == AlertAnswers.creditsLimitCategory }?.actions.first?.title, Words.Usage.raiseLimitButton)
+    }
 }

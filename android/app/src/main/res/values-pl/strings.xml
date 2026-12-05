@@ -2018,6 +2018,7 @@
     <string name="plans_per_thousand">%1$s za %2$s kredytów</string>
     <string name="plans_what_you_get">Co dostajesz</string>
     <string name="purchase_unreadable">Tego zakupu nie da się odczytać, więc nie można go zatwierdzić.</string>
+    <string name="push_add_pack">Dodaj pakiet</string>
     <string name="push_channel_briefs">Przeglądy</string>
     <string name="push_channel_briefs_description">Twój przegląd o stałych porach.</string>
     <string name="push_channel_holds_description">Wywołanie jest oczekujące na Twoją odpowiedź. Nic nie zostanie wysłane, dopóki go nie zatwierdzisz.</string>

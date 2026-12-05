@@ -2018,6 +2018,7 @@
     <string name="plans_per_thousand">%1$s už %2$s kreditų</string>
     <string name="plans_what_you_get">Ką gaunate</string>
     <string name="purchase_unreadable">Šio pirkimo neįmanoma perskaityti, todėl jo patvirtinti negalima.</string>
+    <string name="push_add_pack">Pridėti paketą</string>
     <string name="push_channel_briefs">Suvestinės</string>
     <string name="push_channel_briefs_description">Jūsų suvestinė nustatytu laiku.</string>
     <string name="push_channel_holds_description">Užklausa sulaikyta, kol atsakysite. Niekas nesiunčiama, kol jos nepatvirtinsite.</string>
