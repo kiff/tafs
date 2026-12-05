@@ -60,7 +60,7 @@ or a number). A `mail` that doesn't read whole (no To, a field of the wrong shap
 card draws `reason_text` as before. **Change** (a mail card only) refuses the send with the person's own words for the taf:
 KIFF's reject with `note` and no `next_step`, at most 280 code points (`KIFFClient.changeNote`, one rule for both apps:
 control characters dropped but a newline; bidi embeddings, overrides and isolates and the tag characters dropped; every
-other character kept, ZWNJ, ZWJ, LRM and RLM among them), shown back exactly as typed before Face ID, and signed by the note's hash in `kiff.answer.v1`.
+other character kept, ZWNJ, ZWJ, LRM and RLM among them), shown back exactly as it will be signed and sent, before Face ID, and signed by the note's hash in `kiff.answer.v1`.
 The words only refuse; a changed send is a new hold and a new card. Where KIFF
 sends none, the app writes it, never the machine's reason: money in the app's money words, and
 a count of calls as "Each call asks you first" for a limit of 0, otherwise "20 calls a day:
