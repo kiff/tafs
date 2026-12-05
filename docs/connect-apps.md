@@ -150,6 +150,18 @@ connection, which stops too (“Chargebacks stops too.”).
 **Other connections** comes last: connections the app can't put under a taf you see. It
 doesn't say the taf was removed, because it may be one you don't see.
 
+When tafs cloud places the connections itself (`connections`, sent only with the phone's
+signed grants read; [api.md](api.md)), Android takes its tafs as the sections, in its order and
+under its names, and no longer works out a taf from its own list. A connection tafs cloud
+places under no taf you see goes under **Other connections**, even when the phone could
+name one. Each row is still the phone's own read of that connection, so its actions are on
+a connection the phone read itself: one that tafs cloud lists and the phone didn't read
+isn't drawn. A row also says who keeps its sign-in or key, in tafs cloud's words
+(`holder_words`: “tafs keeps it encrypted”, “Composio holds it”). Without `connections` (no
+proof, or tafs cloud couldn't read the tafs), Android groups by its own list, as above. The
+day a connection was made (`since`) isn't drawn until tafs cloud words it. iPhone and iPad
+follow.
+
 Every sign-in the account holds is under **Yours**, one no taf uses included: a sign-in Coach
 made in a chat whose actions are still to choose (planque's `signed_in`) reads “Sign in ·
 Signed in · Not used by any taf”, and a connected app no taf uses says “Not used by any taf”

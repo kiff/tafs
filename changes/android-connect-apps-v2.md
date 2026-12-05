@@ -1,0 +1,1 @@
+- **Android, Connect apps:** an app's connections are grouped under the tafs tafs cloud names, in its order. Each row says who keeps its sign-in or key. Without tafs cloud's list, Android groups them by its own list of tafs, as before. See [docs/connect-apps.md](../docs/connect-apps.md).
