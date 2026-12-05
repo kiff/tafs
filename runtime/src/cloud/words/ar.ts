@@ -306,7 +306,7 @@ export const ar: Partial<Words> = {
   browse_cloud_line: "يعمل وجهاز الكمبيوتر مطفأ.",
   browse_cloud_fact_fresh: "متصفح جديد لكل تشغيل، على المواقع التي تسمح بها فقط.",
   browse_cloud_fact_sign_in: "تسجّل الدخول مرة واحدة، في عرض مباشر. لا تُحفظ كلمة مرورك أبدًا.",
-  browse_cloud_not_offered: "غير متاح لهذا الحساب بعد",
+  browse_cloud_not_offered: "غير متاح لهذا الحساب",
   browse_chrome_title: "إضافة Chrome",
   browse_chrome_line: "يعمل في Chrome الخاص بك، حيث سجّلت الدخول.",
   browse_chrome_fact_sign_ins: "يستخدم تسجيلات الدخول الموجودة مسبقًا في Chrome. تبقى كلمات مرورك هناك.",

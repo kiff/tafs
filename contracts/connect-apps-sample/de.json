@@ -181,7 +181,6 @@
       },
       {
         "way": "chrome",
-        "paired": false,
         "words": {
           "title": "Chrome-Erweiterung",
           "line": "Arbeitet in deinem Chrome, wo du angemeldet bist.",

@@ -185,7 +185,7 @@ export const lt: Words = {
   browse_cloud_line: "Veikia, kai jūsų kompiuteris išjungtas.",
   browse_cloud_fact_fresh: "Nauja naršyklė kiekvienam paleidimui, tik jūsų leistose svetainėse.",
   browse_cloud_fact_sign_in: "Prisijungiate vieną kartą, tiesioginiame vaizde. Jūsų slaptažodis niekada nesaugomas.",
-  browse_cloud_not_offered: "Šioje paskyroje dar nesiūloma",
+  browse_cloud_not_offered: "Šioje paskyroje nesiūloma",
   browse_chrome_title: "Chrome plėtinys",
   browse_chrome_line: "Veikia jūsų Chrome, kur esate prisijungę.",
   browse_chrome_fact_sign_ins: "Naudoja prisijungimus, kurie jau yra jūsų Chrome. Jūsų slaptažodžiai lieka ten.",

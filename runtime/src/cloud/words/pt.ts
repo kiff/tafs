@@ -191,7 +191,7 @@ export const pt: Words = {
   browse_cloud_line: "Funciona com o computador desligado.",
   browse_cloud_fact_fresh: "Um navegador novo em cada execução, só nos sites que permitir.",
   browse_cloud_fact_sign_in: "Inicia sessão uma vez, numa vista em direto. A sua palavra-passe nunca é guardada.",
-  browse_cloud_not_offered: "Ainda não disponível nesta conta",
+  browse_cloud_not_offered: "Não disponível nesta conta",
   browse_chrome_title: "Extensão do Chrome",
   browse_chrome_line: "Funciona no seu Chrome, onde já tem sessão iniciada.",
   browse_chrome_fact_sign_ins: "Usa as sessões que já tem no seu Chrome. As suas palavras-passe ficam lá.",

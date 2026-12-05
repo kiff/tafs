@@ -2672,9 +2672,11 @@ describe("Connect apps' contracts", () => {
     // One row per app: Gmail's connection keeps its managed route, our own registered app listed with it, never a second row.
     expect(page.apps.find((a) => a.name === "Gmail")).toMatchObject({ app: "gmail", entry: "connector:p:gmail", route: "connector:p:gmail", state: "needs_reconnect",
       routes: [{ entry: "connector:p:gmail", kind: "managed", state: "needs_reconnect", grant: "g-gmail" }, { entry: "gmail@1", kind: "own", state: "available" }] });
-    // planque's hosted browser is no app: it says the cloud way is offered here, and Chrome isn't paired yet.
+    // planque's hosted browser is no app: it says the cloud way is offered here. Read without the phone's proof, the
+    // grants are unread, so nothing is said of a paired Chrome.
     expect(page.apps.some((a) => a.entry === "browser")).toBe(false);
-    expect((page as unknown as { ways: Array<Record<string, unknown>> }).ways.map((w) => [w.way, w.available ?? w.paired])).toEqual([["cloud", true], ["chrome", false]]);
+    const ways = (p: unknown) => (p as { ways: Array<Record<string, unknown>> }).ways.map((w) => [w.way, w.available, w.paired]);
+    expect(ways(page)).toEqual([["cloud", true, undefined], ["chrome", undefined, undefined]]);
     // Every sign-in the account holds is its own, one no taf uses included, and says so.
     expect(page.apps.find((a) => a.name === "Pipedrive")).toMatchObject({ state: "signed_in", connected: false, whose: "Company", line: "Sign in · Signed in · Not used by any taf" });
     expect(page.apps.find((a) => a.name === "Stripe")!.line).toBe("Sign in · Connected · Used by Rae");
@@ -2709,6 +2711,8 @@ describe("Connect apps' contracts", () => {
       { grant: "g-old-stripe", used_by: [{ taf: NEW, name: "Chargebacks" }] },
       { grant: "g-old-sheets", used_by: [] },
     ] }]);
+    // With the proof, the grants are read: no Chrome is paired, and the way says so.
+    expect(ways(removed)).toEqual([["cloud", true, undefined], ["chrome", undefined, false]]);
     contract("connect-apps-removed", "GET /v1/connect/apps with the phone's signed grants read: a removed taf's connections, one still used by a live taf's Card (kept) and one used by none (Clear ends it).", removed);
   });
 

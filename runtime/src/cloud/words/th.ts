@@ -185,7 +185,7 @@ export const th: Words = {
   browse_cloud_line: "ทำงานได้แม้คอมพิวเตอร์ของคุณปิดอยู่",
   browse_cloud_fact_fresh: "เบราว์เซอร์ใหม่ทุกครั้งที่ทำงาน เฉพาะเว็บไซต์ที่คุณอนุญาต",
   browse_cloud_fact_sign_in: "คุณลงชื่อเข้าใช้ครั้งเดียวในมุมมองสด ระบบไม่เก็บรหัสผ่านของคุณ",
-  browse_cloud_not_offered: "ยังไม่เปิดให้ใช้กับบัญชีนี้",
+  browse_cloud_not_offered: "ไม่เปิดให้ใช้กับบัญชีนี้",
   browse_chrome_title: "ส่วนขยาย Chrome",
   browse_chrome_line: "ทำงานใน Chrome ของคุณ ที่คุณลงชื่อเข้าใช้อยู่แล้ว",
   browse_chrome_fact_sign_ins: "ใช้การลงชื่อเข้าใช้ที่มีอยู่แล้วใน Chrome ของคุณ รหัสผ่านของคุณยังอยู่ที่นั่น",

@@ -185,7 +185,7 @@ export const et: Words = {
   browse_cloud_line: "Töötab ka siis, kui su arvuti on välja lülitatud.",
   browse_cloud_fact_fresh: "Iga käivituse jaoks uus brauser, ainult sinu lubatud saitidel.",
   browse_cloud_fact_sign_in: "Logid ühe korra sisse, otsevaates. Sinu parooli ei hoita kunagi alles.",
-  browse_cloud_not_offered: "Sellel kontol pole veel saadaval",
+  browse_cloud_not_offered: "Sellel kontol pole saadaval",
   browse_chrome_title: "Chrome'i laiendus",
   browse_chrome_line: "Töötab sinu Chrome'is, kus oled sisse logitud.",
   browse_chrome_fact_sign_ins: "Kasutab sinu Chrome'is juba olevaid sisselogimisi. Sinu paroolid jäävad sinna.",

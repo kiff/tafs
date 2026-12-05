@@ -181,7 +181,6 @@
       },
       {
         "way": "chrome",
-        "paired": false,
         "words": {
           "title": "Rozszerzenie Chrome",
           "line": "Działa w Twoim Chrome, gdzie jesteś zalogowany.",
