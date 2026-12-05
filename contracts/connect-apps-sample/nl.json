@@ -58,7 +58,7 @@
             "name": "Zendesk",
             "grant": "g-zendesk",
             "holder": "tafs",
-            "holder_words": "tafs bewaart het versleuteld"
+            "holder_words": "Versleuteld bewaard door tafs"
           }
         ],
         "connected": true,
@@ -160,7 +160,7 @@
             "state": "available",
             "name": "Pipedrive",
             "holder": "tafs",
-            "holder_words": "tafs bewaart het versleuteld"
+            "holder_words": "Versleuteld bewaard door tafs"
           }
         ],
         "connected": false,
