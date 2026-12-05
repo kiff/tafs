@@ -5286,6 +5286,40 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(heard.said).toBeUndefined();
   });
 
+  it("a taf whose dial wakes on an app event only reads active, and its Resume never switches its old timetable on", async () => {
+    const w = twoVersions();
+    w.agents.versions.set(`t_acme|${RAE}`, []);
+    const ev = { kind: "app_event", grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED", name: "HubSpot · new deal" };
+    const n = (await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [ev], results: ["app"] } })).body.version as number;
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).status).toBe(200);
+    expect(w.tafs.held.get(`t_acme#${RAE}`)!.untimed).toBe(true);
+    const switched = () => w.agents.calls.filter((c: string) => c.startsWith(`switchSchedule ${RAE} `));
+    // Its own schedule is off, since nothing on its dial is a timetable: that's no pause.
+    expect(switched().at(-1)).toBe(`switchSchedule ${RAE} off`);
+    expect((await call(w, "GET", "/v1/tafs", { token: "ana" })).body.tafs.find((t: { id: string }) => t.id === RAE)).toMatchObject({ status: "active", next_run: null });
+    // Resume leaves the timetable the dial dropped off.
+    const resumed = await call(w, "POST", `/v1/tafs/${RAE}/resume`, { token: "ana" });
+    expect(resumed.body.taf).toMatchObject({ status: "active", next_run: null });
+    expect(switched().filter((c: string) => c.endsWith(" on"))).toEqual([]);
+    // Only its owner's pause makes it paused, and a resume ends that.
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/pause`, { token: "ana" })).body.taf).toMatchObject({ status: "paused" });
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/resume`, { token: "ana" })).body.taf).toMatchObject({ status: "active" });
+    expect(switched().filter((c: string) => c.endsWith(" on"))).toEqual([]);
+    // One written before tafs cloud kept that it has no timetable, its own schedule switched on by a Resume then:
+    // reading its dial writes it again, so its own schedule is off.
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, untimed: undefined });
+    w.agents.schedules.set(`t_acme|${RAE}`, { ...w.agents.schedules.get(`t_acme|${RAE}`)!, enabled: true });
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana" })).status).toBe(200);
+    expect(switched().at(-1)).toBe(`switchSchedule ${RAE} off`);
+    expect(w.tafs.held.get(`t_acme#${RAE}`)!.untimed).toBe(true);
+    expect(w.agents.schedules.get(`t_acme|${RAE}`)!.enabled).toBe(false);
+    // A dial with a timetable again turns its own schedule on, and the taf is timed again.
+    const m = (await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "daily", at: "08:00" }], results: ["app"] } })).body.version as number;
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${m}/live`, { token: "ana" })).status).toBe(200);
+    expect(w.tafs.held.get(`t_acme#${RAE}`)!.untimed).toBeUndefined();
+    expect((await call(w, "GET", "/v1/tafs", { token: "ana" })).body.tafs.find((t: { id: string }) => t.id === RAE)).toMatchObject({ status: "active" });
+  });
+
   it("a dial change is the next version, and only going live writes its triggers and places", async () => {
     const w = twoVersions();
     w.agents.versions.set(`t_acme|${RAE}`, []);
