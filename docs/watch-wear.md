@@ -853,6 +853,10 @@ watch doesn't know is shown as Open on phone, never guessed at.
   as R$, Kč or лв., and currency names in the apps' languages, with those that are also everyday words ("real", "lei") and
   those written against the figure (円, 원, 元, บาท) only after it; in any script's digits, lakhs and the Swiss apostrophe
   included (`AmountsVectorTest`). A currency the vector doesn't list, or a figure with none, isn't taken out.
+  The patterns are written for Android's own regex engine (ICU), which refuses flags the JVM takes, such as `(?U)`: a space
+  is ICU's (`Amounts.SPACE`: tab, line breaks and Unicode's separators, the no-break and narrow spaces among them), and a
+  name is blind to case in every script through the compile flag (`Amounts.unicode`). `AmountsOnDeviceTest` runs every
+  vector case on the device's engine, since the unit tests and Robolectric run the JVM's.
   - `tafs.draft`: one message kept for later, its text, ask id and the ask it continues; gone on Delete, once it's sent and
     taken, on either sign-out, and on a watch with no screen lock; not on a lock or put-away of a watch with one, since the
     person asked for it to be sent.
