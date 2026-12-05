@@ -116,31 +116,72 @@ describe("a spoken send", () => {
     expect((await call(w, `/v1/tafs/${RAE}/messages`, { text: "hello", spoken: true }, "bo")).status).toBe(200);
   });
 
-  it("is refused, said as an answer, when the runs can't be read, or more than are read", async () => {
+  it("is refused, whatever it says, when the runs can't be read, or more than are read", async () => {
     const w = world();
     w.agents.fail.set("runs", new Error("down"));
     expect((await call(w, `/v1/tafs/${RAE}/messages`, { text: "yes", spoken: true })).body.code).toBe("needs_your_phone");
+    w.agents.fail.set("runs", new Error("down"));
+    expect((await call(w, `/v1/tafs/${RAE}/messages`, { text: "Read me the draft", spoken: true })).body.code).toBe("needs_your_phone");
     const x = world();
     for (let i = 0; i < SPOKEN_RUNS_READ; i++) await x.agents.api.trigger("t_acme", RAE);
     expect((await call(x, `/v1/tafs/${RAE}/messages`, { text: "yes", spoken: true })).body.code).toBe("needs_your_phone");
+    expect((await call(x, `/v1/tafs/${RAE}/messages`, { text: "Read me the draft", spoken: true })).body.code).toBe("needs_your_phone");
   });
 
-  it("goes as typed when it asks for something new while a held call or a confirm waits: a message answers neither", async () => {
-    for (const [what, make] of [
-      ["held call", heldCall],
-      ["confirm", (w: World) => waitingOn(w, CONFIRM)],
+  it("goes as typed when it asks for something new while only a held call waits: a call it leads to is held again", async () => {
+    for (const text of ["Read me the draft", "What does it say?", "Change the time to 10:45", "Lis-moi le brouillon", "Léeme el borrador", "The draft."]) {
+      const w = world();
+      const run = await heldCall(w);
+      w.agents.calls.length = 0;
+      const r = await call(w, `/v1/tafs/${RAE}/messages`, { text, spoken: true, session: run.session });
+      expect(r.status, text).toBe(200);
+      expect(started(w).length, text).toBe(1);
+      // the held call still waits for the phone: nothing answered it
+      expect(w.agents.runs.find((x) => x.id === run.id)!.status, text).toBe("PAUSED");
+    }
+  });
+
+  it("is refused, whatever it says, while a confirm, a sign-in, a drive or a card tafs doesn't know waits: kiff/agents would set it aside and go on", async () => {
+    for (const [what, input] of [
+      ["confirm", CONFIRM],
+      ["sign_in", { type: "sign_in", id: "si1" }],
+      ["drive", { type: "drive", id: "d1" }],
+      ["a card tafs doesn't know", { type: "newer_card", id: "n1" }],
+      ["an approval it isn't steered under", { type: "approval", id: "ap1", grant: "g1" }],
     ] as const) {
-      for (const text of ["Read me the draft", "What does it say?", "Change the time to 10:45", "Lis-moi le brouillon", "Léeme el borrador", "The draft."]) {
+      for (const text of ["Yes, send it to Ana", "yes delete them", "Oui, envoie le mail", "Sí, mándaselo a Ana", "Yes, go ahead and send the draft now please, thanks a lot", "Read me the draft"]) {
         const w = world();
-        const run = await make(w);
+        const run = await waitingOn(w, input);
         w.agents.calls.length = 0;
-        const r = await call(w, `/v1/tafs/${RAE}/messages`, { text, spoken: true, session: run.session });
-        expect(r.status, `${what}: ${text}`).toBe(200);
-        expect(started(w).length, `${what}: ${text}`).toBe(1);
-        // the gate still waits: nothing answered it
-        expect(w.agents.runs.find((x) => x.id === run.id)!.status, `${what}: ${text}`).toBe("PAUSED");
+        for (const body of [{ text, spoken: true }, { text, spoken: true, session: run.session }]) {
+          for (const path of [`/v1/tafs/${RAE}/messages`, `/v1/tafs/${RAE}/messages/stream`]) {
+            const r = await call(w, path, body);
+            expect(r.status, `${what} ${path}: ${text}`).toBe(409);
+            expect(r.body.code, `${what}: ${text}`).toBe("needs_your_phone");
+          }
+        }
+        expect(started(w), `${what}: ${text}`).toEqual([]);
       }
     }
+  });
+
+  it("goes into the approval it's steered under when it asks for something new, and is refused said as an answer", async () => {
+    const w = world();
+    const run = await waitingOn(w, { type: "approval", id: "ap1", grant: "g1" });
+    await w.coach.put(`t_acme#${RAE}#u_ana#approval-waiting`, { session: run.session, run: run.id, component: "ap1" }, new Date("2026-10-16T13:00:00Z"));
+    w.agents.calls.length = 0;
+    expect((await call(w, `/v1/tafs/${RAE}/messages`, { text: "yes", spoken: true, session: run.session })).body.code).toBe("needs_your_phone");
+    expect(started(w)).toEqual([]);
+    const r = await call(w, `/v1/tafs/${RAE}/messages`, { text: "Read me the draft", spoken: true, session: run.session });
+    expect(r.status).toBe(200);
+    expect(started(w)).toEqual([expect.stringMatching(/^steerRun/)]);
+    // the approval still waits for the phone
+    expect(w.agents.runs.find((x) => x.id === run.id)!.status).toBe("PAUSED");
+    // steered under another run's approval, this one's card isn't left as it is
+    const x = world();
+    const other = await waitingOn(x, { type: "approval", id: "ap1", grant: "g1" });
+    await x.coach.put(`t_acme#${RAE}#u_ana#approval-waiting`, { session: other.session, run: "run_elsewhere", component: "ap1" }, new Date("2026-10-16T13:00:00Z"));
+    expect((await call(x, `/v1/tafs/${RAE}/messages`, { text: "Read me the draft", spoken: true, session: other.session })).body.code).toBe("needs_your_phone");
   });
 
   it("is refused, while a gate waits, when it's said as an answer: yes, no, go ahead, a choice, or the card's own label", async () => {
