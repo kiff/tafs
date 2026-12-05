@@ -221,6 +221,12 @@ struct HeldCallCard: View {
                 Text(Words.Chrome.releaseUnreadable)
                     .scaledFont(13).foregroundColor(Theme.soft)
                     .fixedSize(horizontal: false, vertical: true)
+            } else if call.heldInstall == true, call.install == nil {
+                // A held install that isn't Coach's read whole (another agent's, or arguments that don't read): it's
+                // installed from its taf's card, never approved here.
+                Text(Words.NeedsYou.installFromCard)
+                    .scaledFont(13).foregroundColor(Theme.soft)
+                    .fixedSize(horizontal: false, vertical: true)
             } else if call.approvableOnce {
                 ApprovalGate {
                     Button {
@@ -246,7 +252,7 @@ struct HeldCallCard: View {
                         .scaledFont(13).foregroundColor(Theme.soft)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if model.canManageCards, call.purchase == nil {
+                if model.canManageCards, call.purchase == nil, call.heldInstall != true {
                     ApprovalGate {
                         Button { send(.extraRoom) } label: {
                             Label(Words.NeedsYou.extraRoomWith(biometry: "\(Biometry.name)"), systemImage: Biometry.symbol)

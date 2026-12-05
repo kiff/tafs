@@ -4335,6 +4335,11 @@ final class AppModel: ObservableObject {
             lastError = Words.NeedsYou.installFromCard
             return
         }
+        // Any other held install, or extra room on one, is never granted from here: only a version going live answers it.
+        if call.heldInstall == true, answer == .extraRoom || (answer == .approveOnce && call.install == nil) {
+            lastError = Words.NeedsYou.installFromCard
+            return
+        }
         guard canAnswer(call) else {
             lastError = kiff.serverVerifiesSignatures && !sessionHasKey
                 ? Words.NeedsYou.signInAgainToAnswer
