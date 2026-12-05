@@ -185,6 +185,7 @@ export const hr: Words = {
   browse_cloud_line: "Radi dok vam je računalo isključeno.",
   browse_cloud_fact_fresh: "Novi preglednik za svako pokretanje, samo na web-mjestima koja dopustite.",
   browse_cloud_fact_sign_in: "Prijavljujete se jednom, u prikazu uživo. Vaša se lozinka nikad ne čuva.",
+  browse_cloud_not_offered: "Nije dostupno na ovom računu",
   browse_chrome_title: "Proširenje za Chrome",
   browse_chrome_line: "Radi u vašem Chromeu, gdje ste prijavljeni.",
   browse_chrome_fact_sign_ins: "Koristi prijave koje su već u vašem Chromeu. Vaše lozinke ostaju ondje.",

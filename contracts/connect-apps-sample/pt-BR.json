@@ -10,6 +10,18 @@
         "how": "oauth",
         "state": "connected",
         "grant": "g-gmail",
+        "app": "gmail",
+        "route": "connector:p:gmail",
+        "routes": [
+          {
+            "entry": "connector:p:gmail",
+            "kind": "managed",
+            "how": "oauth",
+            "state": "connected",
+            "name": "Gmail",
+            "grant": "g-gmail"
+          }
+        ],
         "connected": true,
         "method": "sign_in",
         "whose": "Empresa",
@@ -35,6 +47,18 @@
         "how": "key",
         "state": "connected",
         "grant": "g-zendesk",
+        "app": "zendesk",
+        "route": "zendesk@1",
+        "routes": [
+          {
+            "entry": "zendesk@1",
+            "kind": "own",
+            "how": "key",
+            "state": "connected",
+            "name": "Zendesk",
+            "grant": "g-zendesk"
+          }
+        ],
         "connected": true,
         "method": "key",
         "whose": "Empresa",
@@ -55,6 +79,17 @@
         "name": "Slack",
         "how": "oauth",
         "state": "available",
+        "app": "slack",
+        "route": "connector:p:slack",
+        "routes": [
+          {
+            "entry": "connector:p:slack",
+            "kind": "managed",
+            "how": "oauth",
+            "state": "available",
+            "name": "Slack"
+          }
+        ],
         "connected": false,
         "method": "sign_in",
         "line": "Login",
@@ -67,6 +102,17 @@
         "name": "HubSpot",
         "how": "oauth",
         "state": "available",
+        "app": "hubspot",
+        "route": "connector:p:hubspot",
+        "routes": [
+          {
+            "entry": "connector:p:hubspot",
+            "kind": "managed",
+            "how": "oauth",
+            "state": "available",
+            "name": "HubSpot"
+          }
+        ],
         "connected": false,
         "method": "sign_in",
         "line": "Login",
@@ -79,6 +125,17 @@
         "name": "Google Sheets",
         "how": "oauth",
         "state": "available",
+        "app": "sheets",
+        "route": "connector:p:sheets",
+        "routes": [
+          {
+            "entry": "connector:p:sheets",
+            "kind": "managed",
+            "how": "oauth",
+            "state": "available",
+            "name": "Google Sheets"
+          }
+        ],
         "connected": false,
         "method": "sign_in",
         "line": "Login",
@@ -91,6 +148,17 @@
         "name": "Pipedrive",
         "how": "key",
         "state": "available",
+        "app": "pipedrive",
+        "route": "pipedrive@1",
+        "routes": [
+          {
+            "entry": "pipedrive@1",
+            "kind": "own",
+            "how": "key",
+            "state": "available",
+            "name": "Pipedrive"
+          }
+        ],
         "connected": false,
         "method": "key",
         "line": "Com uma chave",
@@ -101,6 +169,7 @@
     "ways": [
       {
         "way": "cloud",
+        "available": true,
         "words": {
           "title": "Navegador na nuvem",
           "line": "Funciona com o computador desligado.",

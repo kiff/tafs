@@ -191,6 +191,7 @@ export const fr: Words = {
   browse_cloud_line: "Fonctionne quand votre ordinateur est éteint.",
   browse_cloud_fact_fresh: "Un nouveau navigateur à chaque exécution, uniquement sur les sites que vous autorisez.",
   browse_cloud_fact_sign_in: "Vous vous connectez une fois, dans une vue en direct. Votre mot de passe n'est jamais conservé.",
+  browse_cloud_not_offered: "Non proposé sur ce compte",
   browse_chrome_title: "Extension Chrome",
   browse_chrome_line: "Fonctionne dans votre Chrome, là où vous êtes connecté.",
   browse_chrome_fact_sign_ins: "Utilise les connexions déjà présentes dans votre Chrome. Vos mots de passe y restent.",

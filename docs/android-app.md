@@ -1533,6 +1533,18 @@ Settings › **Connect apps** (`ConnectAppsSheet`), as [coach.md](coach.md#conne
 **It opens at full height** from the first frame, saying "Loading…" where the list goes until tafs cloud's list is read,
 never as a small sheet that grows once the list comes (Android 1.27.11).
 
+**One row per app** (tafs cloud's `app`, `route` and `routes`, docs/api.md › Connect apps): when planque lists two routes
+to one app, our own registered app and the managed sign-in, tafs cloud sends one row, whose fields are the chosen route's, so
+Connect starts that route. The phone keeps one row per app across pages: **Show more** puts a later page's row for an app in
+the earlier one's place, and adds the rest under it (`mergedConnectApps`); a row from a tafs cloud before it is kept by its
+`entry`. A row's connections are those of any of its routes, by entry or grant (`connectionsOf`), so a connection made through
+the route not chosen is still listed, and can be disconnected.
+
+**The ways' state** (docs/api.md, "The two ways"): when tafs cloud says the cloud browser isn't offered on the account
+(`available: false`), its card draws tafs cloud's `words.reason` where Connect would be; when no Chrome is paired
+(`paired: false`), the Chrome card reads "Pair a Chrome" and opens Account › Chrome. That card carries the confirm mark, since
+pairing is the person's own touch. When tafs cloud leaves `paired` out (it couldn't read the pairing, or it's a tafs cloud before it), the card offers no pairing on a guess; with neither field sent, the cards are as before.
+
 **The list, as on iPhone and iPad** (Android 1.20.3):
 - **Yours, then Discover.** The account's own apps (connected, signed in, or to sign in again) come first under **Yours**,
   with **Connected ✓**. The rest of the catalog follows under **Discover**. Within each list, tafs cloud's order is kept.

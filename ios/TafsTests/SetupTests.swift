@@ -1097,6 +1097,22 @@ final class SetupTests: XCTestCase {
             XCTAssertNil(c.noAppWords, json)
             XCTAssertFalse(SetupApproval.offersApprove(c, kiffDraft: agrees), "no words drawn, no Approve: \(json)")
         }
+        // Read and marked as nothing to sign (`signs.card` false, no words of its own): said at once, in tafs cloud's words
+        // when it sends some, never "Reading…", and still no Approve. Without `signs`, or marked true, it isn't. As Android's.
+        let marked0 = try SetupTests.component(unsignable[1])
+        XCTAssertTrue(marked0.unsignableNoApp)
+        XCTAssertNil(marked0.unsignableWords, "no words of tafs cloud's: the app's own line")
+        let said = try SetupTests.component(#"{"type":"approval","id":"set-up","draft":"d_09","signs":{"card":false,"takes":"none","words":"This approval doesn't name its connection yet.\u202E"}}"#)
+        XCTAssertEqual(said.unsignableWords, "This approval doesn't name its connection yet.", "tafs cloud's words, no direction character")
+        for json in [unsignable[0], unsignable[2], unsignable[4]] {
+            XCTAssertFalse(try SetupTests.component(json).unsignableNoApp, "not marked false: still read as before: \(json)")
+        }
+        XCTAssertEqual(marked0.notDrawnWhy(listed: []), "no-app card marked unsignable (draft, no grant, signs.card false)")
+        XCTAssertEqual(try SetupTests.component(unsignable[0]).notDrawnWhy(listed: []), "no-app card without its words yet")
+        let unlisted = try SetupTests.component(#"{"type":"approval","id":"c","grant":"g_secret"}"#)
+        XCTAssertEqual(unlisted.notDrawnWhy(listed: ["g_01", "g_02"]), "card's grant not in planque's list (2 listed)")
+        XCTAssertFalse(unlisted.notDrawnWhy(listed: []).contains("g_secret"), "never an id")
+
         // A card with a grant isn't a no-app card, and offers Approve as before.
         let withGrant = try SetupTests.component(#"{"type":"approval","id":"c","grant":"g_01","draft":"d_09","signs":{"card":true},"draft_version":"v7","title":"T","text":"X"}"#)
         XCTAssertFalse(withGrant.isNoApp)
@@ -2292,6 +2308,15 @@ final class SetupTests: XCTestCase {
         StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, thread(cardAgo: 90, grant: nil))
         await model.loadSetupThread()
         XCTAssertTrue(model.cardNotRead("connect"), "a minute on, it says it couldn't be read")
+        // Why, once per card, in the diagnostics Coach can read: the case only, never the card's id.
+        func logged() -> [String] {
+            DriveDiagnostics.shared.read().errors.map(\.words).filter { $0.hasPrefix("approval card not drawn: ") }
+        }
+        XCTAssertEqual(logged().last, "approval card not drawn: card names no grant and no draft")
+        let count = logged().count
+        XCTAssertTrue(model.cardNotRead("connect"))
+        XCTAssertEqual(logged().count, count, "once per card")
+        XCTAssertFalse(logged().contains { $0.contains("connect") }, "never the card's id")
 
         // Its grant named but not listed: the same, a minute on.
         StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, thread(cardAgo: 90))

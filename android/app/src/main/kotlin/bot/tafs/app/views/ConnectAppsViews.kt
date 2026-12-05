@@ -143,10 +143,14 @@ object ConnectAppsWords {
 
 /**
  * The account's live connections to [app]: by the app planque names for each (its `entry`, which planque gives every grant,
- * a vendor's own sign-in included), or the grant tafs cloud named for it.
+ * a vendor's own sign-in included), or the grant tafs cloud named for it. Every route of the app's one row counts (its
+ * `routes`), so a connection made through the route not chosen is listed and can be ended.
  */
-fun connectionsOf(state: AppState, app: ConnectApps.App): List<bot.tafs.app.kiff.Grant> =
-  state.grants.filter { (it.entry == app.entry || it.id == app.grant) && it.status !in setOf("disconnected", "failed") }
+fun connectionsOf(state: AppState, app: ConnectApps.App): List<bot.tafs.app.kiff.Grant> {
+  val entries = app.entries
+  val grants = app.grants
+  return state.grants.filter { (it.entry in entries || it.id in grants) && it.status !in setOf("disconnected", "failed") }
+}
 
 /**
  * Whether an app's row opens its connections: when tafs cloud marks it connected, and also when the phone holds a connection
@@ -218,6 +222,8 @@ fun ConnectAppsSheet(
   onReadConnections: suspend () -> Unit = {},
   /** A saved sign-in's Sign in again: planque's live sign-in view for that connection (docs/api.md, `site_sign_in`). */
   onSiteSignIn: ((String) -> Unit)? = null,
+  /** No Chrome paired yet: the Chrome way's card opens Account › Chrome to pair one. */
+  onPairChrome: (() -> Unit)? = null,
 ) {
   val readScope = androidx.compose.runtime.rememberCoroutineScope()
   var query by rememberSaveable { mutableStateOf("") }
@@ -588,7 +594,7 @@ fun ConnectAppsSheet(
             removing = state.disconnecting?.let { id -> connectionsOf(state, app).any { it.id == id } } == true)
         }
         // How a taf uses websites (docs/api.md, "The two ways"): both ways, in tafs cloud's words, above the apps, while not searching.
-        if (query.isBlank()) apps?.ways?.forEach { WayCard(it) }
+        if (query.isBlank()) apps?.ways?.forEach { WayCard(it, onPairChrome) }
         // Each saved sign-in in the cloud browser, with its health as tafs cloud words it, and Sign in again where it needs the owner.
         if (query.isBlank()) apps?.savedSignIns?.takeIf { it.isNotEmpty() }?.let { SavedSignIns(it, onSignIn = onSiteSignIn) }
         if (yours.isNotEmpty()) {
@@ -695,8 +701,10 @@ internal fun siteInitials(site: String): String {
  * account as a pill.
  */
 @Composable
-internal fun WayCard(way: ConnectApps.Way) {
-  Panel(modifier = Modifier.testTag("way-" + way.way)) {
+internal fun WayCard(way: ConnectApps.Way, onPairChrome: (() -> Unit)? = null) {
+  // No Chrome paired: the whole card leads to pairing one, in Account › Chrome. Pairing is the person's own touch (docs/drive.md).
+  val pairs = onPairChrome?.takeIf { way.unpairedChrome }
+  Panel(modifier = Modifier.testTag("way-" + way.way).then(if (pairs != null) Modifier.confirms().tapping(onClickLabel = Words.Chrome.pair) { pairs() } else Modifier)) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
       // A picture by the way's code: the cloud, or the browser. A way this build doesn't know has none.
       val icon = when (way.way) { "cloud" -> bot.tafs.app.R.drawable.ic_cloud; "chrome" -> bot.tafs.app.R.drawable.ic_browser_ext; else -> null }
@@ -713,6 +721,9 @@ internal fun WayCard(way: ConnectApps.Way) {
           Text(it, style = scaled(12, FontWeight.Medium, Theme.ok), modifier = Modifier.padding(top = 4.dp)
             .clip(RoundedCornerShape(50)).background(Theme.ok.copy(alpha = 0.12f)).padding(horizontal = 10.dp, vertical = 3.dp))
         }
+        // Not offered on this account: tafs cloud's reason, where Connect would be.
+        way.notOffered?.let { Text(it, style = scaled(13, FontWeight.Medium, Theme.soft), modifier = Modifier.padding(top = 4.dp).testTag("way-reason-" + way.way)) }
+        if (pairs != null) Text(Words.Chrome.pair, style = scaled(14, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.padding(top = 4.dp).testTag("way-pair-chrome"))
       }
     }
   }

@@ -304,6 +304,7 @@ export const ur: Partial<Words> = {
   browse_cloud_line: "آپ کا کمپیوٹر بند ہونے پر بھی کام کرتا ہے۔",
   browse_cloud_fact_fresh: "ہر رن کے لیے نیا براؤزر، صرف ان سائٹس پر جن کی آپ اجازت دیتے ہیں۔",
   browse_cloud_fact_sign_in: "آپ ایک بار سائن ان کرتے ہیں، لائیو منظر میں۔ آپ کا پاس ورڈ کبھی نہیں رکھا جاتا۔",
+  browse_cloud_not_offered: "اس اکاؤنٹ پر دستیاب نہیں",
   browse_chrome_title: "Chrome ایکسٹینشن",
   browse_chrome_line: "آپ کے Chrome میں کام کرتا ہے، جہاں آپ سائن ان ہیں۔",
   browse_chrome_fact_sign_ins: "آپ کے Chrome میں پہلے سے موجود سائن انز استعمال کرتا ہے۔ آپ کے پاس ورڈ وہیں رہتے ہیں۔",

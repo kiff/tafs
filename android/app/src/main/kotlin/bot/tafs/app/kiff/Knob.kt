@@ -261,12 +261,42 @@ data class ConnectApps(
   @Serializable
   data class HealthWords(val line: String, val why: String = "")
 
-  /** One way a taf uses websites, in tafs cloud's words: its title, its line, two facts and its state on this account. */
+  /**
+   * One way a taf uses websites, in tafs cloud's words: its title, its line, two facts and its state on this account. `cloud`'s
+   * [available] says whether the hosted browser is offered on the account (false: [WayWords.reason] says why, in Connect's place);
+   * `chrome`'s [paired] whether a Chrome is paired (false: the card opens Account › Chrome). Null when tafs cloud didn't say.
+   */
   @Serializable
-  data class Way(val way: String, val words: WayWords)
+  data class Way(val way: String, val words: WayWords, val available: Boolean? = null, val paired: Boolean? = null) {
+    /** The cloud browser isn't offered on this account: tafs cloud's reason, drawn where Connect would be. */
+    val notOffered: String? get() = words.reason?.trim()?.takeIf { way == "cloud" && available == false && it.isNotEmpty() }
+    /** No Chrome is paired yet: the card leads to pairing one. */
+    val unpairedChrome: Boolean get() = way == "chrome" && paired == false
+  }
 
   @Serializable
-  data class WayWords(val title: String, val line: String = "", val facts: List<String> = emptyList(), val status: String? = null)
+  data class WayWords(
+    val title: String,
+    val line: String = "",
+    val facts: List<String> = emptyList(),
+    val status: String? = null,
+    /** Why a way isn't offered on this account, in the person's language ("Not offered on this account yet"). */
+    val reason: String? = null,
+  )
+
+  /** One route to an app (docs/api.md, "One row per app"): our own registered app (`own`) or the managed sign-in (`managed`). */
+  @Serializable
+  data class Route(
+    val entry: String,
+    val kind: String = "",
+    val how: String = "oauth",
+    val state: String = "available",
+    val name: String = "",
+    val subtitle: String? = null,
+    val words: String? = null,
+    val grant: String? = null,
+    val login: Boolean = false,
+  )
 
   @Serializable
   data class RemovedTaf(
@@ -333,7 +363,22 @@ data class ConnectApps(
     @SerialName("needed_by") val neededBy: List<UsedBy>? = null,
     /** Its live connections held by a taf that doesn't need it (only with this phone's signed read): each can be withdrawn. */
     val misplaced: List<Misplaced> = emptyList(),
+    /**
+     * The app's key, one row per app (docs/api.md, "One row per app"): tafs cloud merges an app's routes into one row, whose other
+     * fields are the chosen route's. Null from a tafs cloud before it, and then the row is its [entry].
+     */
+    val app: String? = null,
+    /** The chosen route's entry, the one Connect starts. */
+    val route: String? = null,
+    /** Every route to the app, the chosen one first, each with its grant when it has one. */
+    val routes: List<Route> = emptyList(),
   ) {
+    /** What makes a row one: the app's key, else its entry. */
+    val key: String get() = app?.takeIf { it.isNotBlank() } ?: entry
+    /** The entries of all its routes, its own first. */
+    val entries: Set<String> get() = setOf(entry) + routes.map { it.entry }.filter { it.isNotBlank() }
+    /** Every route's grant, so a connection made through the route not chosen can still be ended. */
+    val grants: Set<String> get() = (listOfNotNull(grant) + routes.mapNotNull { it.grant }).filter { it.isNotBlank() }.toSet()
     /** The account's own: connected, signed in, or to sign in again. Listed under Yours; the rest under Discover. */
     val yours: Boolean get() = connected || needsReconnect || signedIn
     /** Connects with a key the person pastes, rather than a sign-in page. */
@@ -361,6 +406,16 @@ data class ConnectStart(
   val grant: String
     get() = (grantValue as? kotlinx.serialization.json.JsonObject)?.get("id")?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
       ?: (grantValue as? kotlinx.serialization.json.JsonPrimitive)?.content ?: ""
+}
+
+/**
+ * The list after a further page: one row per app (docs/api.md, "One row per app"). planque lists its reviewed routes on every
+ * page, so a later page can bring an app again: its row takes the earlier one's place; apps new to the list go under it.
+ */
+fun mergedConnectApps(shown: List<ConnectApps.App>, page: List<ConnectApps.App>): List<ConnectApps.App> {
+  val later = page.associateBy { it.key }
+  val seen = shown.map { it.key }.toSet()
+  return shown.map { later[it.key] ?: it } + page.filter { it.key !in seen }.distinctBy { it.key }
 }
 
 /** What a Connect apps row reads as: tafs cloud's `name`, else its `title` (a tafs cloud before `name`). */

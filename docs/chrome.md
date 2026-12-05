@@ -985,10 +985,12 @@ What a read sends never carries:
   only when it is 4 to 8 digits: "Your PIN is 4821" and "Ihre PIN lautet 4821" are masked, "Spin 1234" stays. One pass,
   however many password words a page holds. A labelled name is read with Unicode case folding, as planque reads it:
   `Paſscode=` and `api_Key:` (the long s and the Kelvin sign) are labels too;
-- a one-time code written in the text, named as one in English, French, Spanish or German ("Your verification code is
-  482913", "123456 is your login code", "votre code est 4821"): its 4 to 8 digits go, its words stay. A postal, order or
-  promo code stays. tafs cloud masks the same in a page Coach reads, and `runtime/test/fixtures/one-time-codes.json` holds
-  both to the same cases;
+- a one-time code written in the text, named as one in many languages, not only English, French, Spanish and German (each of the apps' languages whose words have had a native read)
+  ("Your verification code is 482913", "123456 is your login code", "votre code est 4821", "認証コード：４８２９１３",
+  "رمز التحقق الخاص بك هو ٤٨٢٩١٣"): its 4 to 8 digits, in any script, go, its words stay. A postal, order or promo code
+  stays, and so do a phone number ("090-1234-5678") and a word that only starts like a code word ("कोडिंग 2024"). tafs cloud
+  masks the same in a page Coach reads, and `runtime/test/fixtures/one-time-codes.json` holds both to the same cases and
+  the same words;
 - a link's user info or credential parameters (`token`, `code`, `signature`, …), and a parameter whose value holds one,
   as written or percent-encoded up to three times (`next=%2Freset%3Ftoken%3D…`), masked whole;
 - the page URL's query and fragment.
