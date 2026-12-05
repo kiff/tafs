@@ -82,25 +82,31 @@ class ConnectAppsByTafTest {
 
   /**
    * With the signed read, tafs cloud places the connections (tafs#2843's `connections`): its tafs in its order, named as it names
-   * them, never the phone's own guess from its list of tafs. A connection it places under no taf you see is under Other
-   * connections, even when the phone could name a taf for it. Removed tafs' stay as `removed_tafs` says. Each row is still the
-   * phone's own read of that connection, so its actions are on what the phone read.
+   * them. It sends only live connections, so one it leaves out that the phone can place (a sign-in still waiting, under a taf this
+   * person sees) stays under that taf, and a taf only the phone places gets its own section after tafs cloud's. The tafs with one
+   * that needs the person come first. Only what neither can place is under Other connections. Removed tafs' stay as
+   * `removed_tafs` says. Each row is still the phone's own read of that connection, so its actions are on what the phone read.
    */
   @Test fun withTafsCloudsConnectionsItsTafsAreTheSectionsInItsOrder() {
     val state = AppState(
       tafs = tafs,
       connectApps = page("gone-1"),
-      grants = listOf(g("g1", "save-1"), g("g2", "gone-1"), g("g3", "refunds-1"), g("g4", "chargebacks-1"), g("g5", "save-1", status = "approved"), g("g7", "refunds-1")),
+      grants = listOf(g("g1", "save-1"), g("g2", "gone-1"), g("g3", "refunds-1"), g("g4", "chargebacks-1"),
+        // Approved, and its sign-in never came back: tafs cloud doesn't send it (not live), and it needs the person.
+        g("g5", "save-1", status = "approved"), g("g7", "refunds-1"), g("g8", "setup-1")),
     )
-    // Two tafs with one name stay two sections; tafs cloud sorts by name, and its order is kept, not the phone's.
+    // tafs cloud sorts by name, and its order is kept, not the phone's own.
     val app = placedBy(Triple("g3", "refunds-1", "Refunds"), Triple("g7", "refunds-1", "Refunds"), Triple("g1", "save-1", "Save Cancels"),
       Triple("g9", "other-1", "Payouts"))
     val (sections, removed, others) = bot.tafs.app.views.byTafFromCloud(state, app, connectionsOf(state, app))!!
-    assertEquals(listOf("Refunds", "Save Cancels"), sections.map { it.taf })
-    assertEquals(listOf("g3", "g7"), sections.first().grants.map { it.id })
-    assertEquals("a connection the phone didn't read is never drawn on tafs cloud's word alone", listOf("g1"), sections.last().grants.map { it.id })
+    assertEquals("needs you first, then tafs cloud's order, then a taf only the phone places",
+      listOf("Save Cancels", "Refunds", "Chargebacks"), sections.map { it.taf })
+    assertEquals("a waiting sign-in stays under its taf", listOf("g1", "g5"), sections.first().grants.map { it.id })
+    assertEquals(listOf("g3", "g7"), sections[1].grants.map { it.id })
+    assertEquals(listOf("g4"), sections[2].grants.map { it.id })
+    assertFalse("a connection the phone didn't read is never drawn on tafs cloud's word alone", sections.any { it.taf == "Payouts" })
     assertEquals(listOf("g2"), removed.map { it.id })
-    assertEquals("not placed by tafs cloud: under Other connections, the phone names no taf", listOf("g4", "g5"), others.map { it.id }.sorted())
+    assertEquals("only what neither can place", listOf("g8"), others.map { it.id })
     assertEquals("Composio holds it", bot.tafs.app.views.holderLine(app, "g3"))
     assertNull("no holder words sent: no line", bot.tafs.app.views.holderLine(app, "g7"))
 

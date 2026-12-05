@@ -184,18 +184,27 @@ fun byTaf(state: AppState, connections: List<bot.tafs.app.kiff.Grant>): ByTaf {
 /**
  * An app's connections as tafs cloud places them (`connections`, sent only with the phone's signed grants read): its tafs, in its
  * order, each named as it names it, with the phone's own connections for them, so every action stays on a connection the phone
- * read itself. What it places under no taf you see goes on as [byTaf] sorts it: the removed tafs', then the others. Null when
- * tafs cloud sent none (no proof, or its tafs unread): then the phone's own list decides, as before.
+ * read itself. tafs cloud sends only live connections, so one it leaves out that the phone can place (a sign-in still waiting,
+ * one listed or ending, under a taf this person sees) joins that taf's section, or a section of its own after tafs cloud's. The
+ * tafs with a connection that needs the person come first, as [byTaf] orders them; then tafs cloud's order. The removed tafs'
+ * and the rest go on as [byTaf] sorts them. Null when tafs cloud sent none (no proof, or its tafs unread): then the phone's own
+ * list decides, as before.
  */
 fun byTafFromCloud(state: AppState, app: ConnectApps.App, phone: List<bot.tafs.app.kiff.Grant>): ByTaf? {
   val sent = app.connections ?: return null
   val byId = phone.associateBy { it.id }
-  val sections = sent.groupBy { it.taf.id }.values.mapNotNull { placed ->
-    placed.mapNotNull { byId[it.grant] }.takeIf { it.isNotEmpty() }?.let { TafConnections(placed.first().taf.name, it) }
-  }
-  val placed = sections.flatMap { it.grants }.map { it.id }.toSet()
-  val rest = byTaf(state, phone.filter { it.id !in placed })
-  return ByTaf(sections, rest.removed, rest.sections.flatMap { it.grants } + rest.others)
+  // Taf id → its name and connections, tafs cloud's tafs first, in its order.
+  val tafs = LinkedHashMap<String, Pair<String, MutableList<bot.tafs.app.kiff.Grant>>>()
+  sent.forEach { c -> byId[c.grant]?.let { g -> tafs.getOrPut(c.taf.id) { c.taf.name to mutableListOf() }.second.add(g) } }
+  val placed = tafs.values.flatMap { it.second }.map { it.id }.toSet()
+  val rest = phone.filter { it.id !in placed }
+  // What tafs cloud didn't place and the phone can: under its taf, by the taf's id (the grant's agent).
+  val (own, unplaced) = rest.partition { ConnectAppsWords.tafOf(state, it) != null }
+  own.forEach { g -> tafs.getOrPut(g.request.agent) { ConnectAppsWords.tafOf(state, g)!! to mutableListOf() }.second.add(g) }
+  val sections = tafs.values.filter { it.second.isNotEmpty() }.map { (name, grants) -> TafConnections(name, grants) }
+    .sortedBy { s -> if (s.grants.any { ConnectAppsWords.needsAttention(state, it) }) 0 else 1 }
+  val left = byTaf(state, unplaced)
+  return ByTaf(sections, left.removed, left.others)
 }
 
 /** Who keeps a connection's sign-in or key, in tafs cloud's words ("tafs keeps it encrypted"), when it sent them. */
