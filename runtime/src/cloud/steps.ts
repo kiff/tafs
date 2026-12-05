@@ -134,11 +134,14 @@ export class Steps {
 
   /**
    * Why a connection call failed, in tafs cloud's own words, never the connection server's: its refusal is
-   * about Coach's request, not the person's app. Undefined for a call that isn't a connection call.
+   * about Coach's request, not the person's app. A step tafs makes only as a draft (planque's `draft_only`) says that
+   * instead: nothing failed to connect, and finalizing or sending it is the owner's, in the app. Undefined for a call
+   * that isn't a connection call.
    */
-  connectionWhy(callID: unknown, text?: unknown): string | undefined {
+  connectionWhy(callID: unknown, text?: unknown, code?: unknown): string | undefined {
     if (typeof callID !== "string" || !this.connections.has(callID)) return undefined;
     const w = wordsIn(this.lang), vendor = this.connections.get(callID) ?? "";
+    if (refusalKind(text, code) === "draft") return w.step_connection_why_draft(vendor);
     return this.readsNotSetUp(callID, text) ? w.step_reads_not_set_up(vendor) : w.step_connection_not_yet(vendor);
   }
 
@@ -175,6 +178,7 @@ export class Steps {
     // no raw error from planque, KIFF or a vendor reaches the person). Those stay for Coach and the log (keepWhy).
     const kind = refusalKind(text, code);
     const reason = kind === "cant" ? w.step_connection_why_cant(vendor)
+      // A draft's line is the step's own already (connectionWhy), so it isn't said twice.
       : kind === "later" ? w.step_connection_why_later(vendor)
       : kind === "sign_in" ? w.step_connection_why_sign_in(vendor)
       : undefined;
@@ -182,6 +186,7 @@ export class Steps {
     // LinkedIn has no key): what it can do instead when it lacks the access; again later when it didn't answer; a key's when
     // planque listed the app with one this run; the same again for a key request that was refused; else signing in again.
     const next = kind === "cant" ? w.step_connection_next_cant(vendor)
+      : kind === "draft" ? w.step_connection_next_draft(vendor)
       : kind === "later" ? w.step_connection_next_later(vendor)
       : this.keyRequests.has(callID) ? w.step_connection_next_again(vendor)
       : vendor && this.keyApps.has(foldApp(vendor)) ? w.step_connection_next(vendor)
@@ -505,9 +510,9 @@ const KIND_OF_CODE: ReadonlyMap<string, RefusalKind> = new Map([
   ["no_access", "cant"], ["unavailable", "later"], ["sign_in", "sign_in"], ["no_key_scheme", "cant"], ["tool_not_served", "cant"],
   // An argument's allowed values couldn't be read from the account (the app down, say): the value may be right, so later.
   ["values_unchecked", "later"],
-  // A step only the owner takes in the app (a client invoice is made as a draft, and the owner finalizes or sends it): a
-  // step that won't happen through tafs, as a tool planque never serves.
-  ["draft_only", "cant"],
+  // A step only the owner takes in the app (a client invoice is made as a draft, and the owner finalizes or sends it): the
+  // app allows it, so it isn't "can't"; the person is told it's theirs to finish in the app.
+  ["draft_only", "draft"],
   // The call acts in one account and the connection doesn't cover exactly one: the owner signs in again to that one.
   ["account_unclear", "sign_in"],
   // The vendor ended the sign-in planque held, or none is held: the owner signs in again.
@@ -584,11 +589,12 @@ export function keptCoachGuard(text: unknown): boolean {
  * again gives the same access (go-to-market job 3: LinkedIn's page posting, "Ensure you have the scope"), so the way
  * forward is what the app can do instead.
  */
-export type RefusalKind = "cant" | "later" | "sign_in" | "other";
+export type RefusalKind = "cant" | "draft" | "later" | "sign_in" | "other";
 
 /**
- * What kind of refusal a connection call's answer is, for the person's words: the app lacks the access (`cant`), it
- * didn't answer or is down (`later`), the sign-in didn't finish (`sign_in`), or anything else (`other`, no reason line).
+ * What kind of refusal a connection call's answer is, for the person's words: the app lacks the access (`cant`), the step
+ * is the owner's own to finish in the app, tafs making it only as a draft (`draft`), it didn't answer or is down (`later`),
+ * the sign-in didn't finish (`sign_in`), or anything else (`other`, no reason line).
  */
 export function refusalKind(text: unknown, code?: unknown): RefusalKind {
   // planque's own code says it when this file names it; else its words, as before. planque's status isn't used:

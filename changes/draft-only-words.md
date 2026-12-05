@@ -1,0 +1,1 @@
+- **A step tafs makes only as a draft now says so:** when tafs makes an invoice or a report in an app only as a draft, because finalizing or sending it stays the owner's own step, Coach's step says so and its next step is to open the app. It no longer says the app doesn't allow it. The two lines are in every full language, and in Arabic, Hebrew and Urdu.
