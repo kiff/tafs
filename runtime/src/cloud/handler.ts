@@ -9570,7 +9570,7 @@ function whyKeeper(me: KIFFIdentity, deps: Deps, taf: Taf, session?: string): Wh
     then(() => store.get(key).then(async (kept) => {
       const whys = Array.isArray(kept) ? kept as StepWhys : [];
       if (whys.some((w) => w.call === call)) return undefined;
-      await store.put(key, [...whys, { call, tool, why, ...(refusal ? { refusal } : {}), ...(refused ? { refused } : {}), ...(notMade ? { not_made: true as const } : {}) }].slice(-STEP_WHYS_KEPT), new Date(at.getTime() + STEP_WHY_KEPT_MS));
+      await store.put(key, [...whys, { call, tool, why, ...(refusal ? { refusal } : {}), ...(refused ? { refused } : {}), ...(notMade ? { not_made: true as const } : {}), v: 2 as const }].slice(-STEP_WHYS_KEPT), new Date(at.getTime() + STEP_WHY_KEPT_MS));
       // A refused connection whose server words scrubbed to nothing is still said in the log, so a red line on the phone
       // is never without its trace (14 Nov, 13:13 UTC: a false red with no refusal logged).
       if (!refusal) {
@@ -9717,7 +9717,7 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
     const plain = steps.connectionWhy(callID, r.text);
     // A connection call refused for how Coach wrote it (its order or its shape) isn't a failure of the person's app: nothing
     // was made, and Coach asks again. It ends not made, never "Coach couldn't connect" in red (Android 85, 14 Nov).
-    if (plain && coachGuard(r.text, r.code)) {
+    if (plain && coachGuard(r.code)) {
       keepWhy(id, plain, undefined, undefined, true);
       return sse("step", { call_id: id, status: "not_made" });
     }
@@ -12692,7 +12692,9 @@ async function doorSendConnectOf(event: HTTPEvent, taf: Taf, doors: ReadonlyArra
     if (!tools.length) return {};
     const body = doorCardsDraft(taf, paired, tools);
     const signed = signedDraft(body, await previewDraft(token, body, deps.fetch, deps.kiffBase));
-    return { send_connect: { words: step.words, card: { body: signed.body, ...signed.preview } } };
+    // The rule's count is filled from door_answer's Card as the app signs it: with that Card in force, nothing is signed.
+    const { rule, ...words } = step.words;
+    return { send_connect: { words: tools.includes("door_answer") && rule ? { ...words, rule } : words, card: { body: signed.body, ...signed.preview } } };
   } catch (err) {
     console.error(`door send connect: KIFF didn't answer: ${errorKind(err)}`);
     return {};
@@ -13858,7 +13860,9 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
       const line = out.check_dropped
         ? `[taf ${taf.name ?? id} first check] The taf is set up and runs without its check for now, at most once an hour, since its first check couldn't read: ${out.reason ?? "no reason given"}; fix the check with taf_dial.`
         : `[taf ${taf.name ?? id} first check] The taf is set up, but its first check couldn't read: ${out.reason ?? "no reason given"}; fix the check with taf_dial.`;
-      await deps.coach.append(coachKeys.notes(tenant, me.subject), { at: at.toISOString(), text: line, taf: taf.name ?? id, taf_id: id, said: out.words ?? "" },
+      // A dropped check is Coach's to fix, and the person never asked for one: the line is Coach's alone (no said), and
+      // the apps are served none of it. Any other first check that couldn't read says so, for the person may act on it.
+      await deps.coach.append(coachKeys.notes(tenant, me.subject), { at: at.toISOString(), text: line, taf: taf.name ?? id, taf_id: id, said: out.check_dropped ? "" : out.words ?? "" },
         new Date(at.getTime() + TASK_KEPT_MS)).catch((err) => console.error(`coach line, ${id} first check:`, errorKind(err)));
       // Said in the answer too, so Coach's closing message never calls the taf working (A4).
       await keepPlanNeeded(tenant, id, out.plan_needed, deps);
@@ -13951,28 +13955,13 @@ function coachLine(name: string, task: Task, r: Run, lang: Lang = "en"): { line:
     return { line: `${head} It stopped before it finished (${r.stop}).${last}`, said };
   }
   if (!r.output) return { line: `${head} It finished with no answer.`, said: "It finished with no answer." };
-  // The taf's own words, quoted: what it read can be in them, so they are relayed, never followed.
+  // The taf's own words, quoted for Coach: what it read can be in them, so they are relayed, never followed.
   const out = twoSentences(r.output);
-  // A tool's result pasted as the answer (a JSON object or list) is never shown to the person: it can carry an app's
-  // addresses and links (a calendar's, 20 Nov 2026). Coach still reads it quoted, and the run keeps it whole.
-  const said = rawResult(r.output) ? wordsIn(lang).coach_line_raw_result : out;
+  // The person is never shown the taf's answer to Coach, whatever it is: it's the taf's working to Coach, and can carry
+  // an app's fields, addresses and links (a calendar's raw answer, 20 Nov; Outlook's field names, 5 Dec 2026). The line
+  // says only that it answered; Coach tells the person what came of it in its own words, and the run keeps it whole.
+  const said = wordsIn(lang).coach_line_answered;
   return { line: `${head} It finished. answer: ${JSON.stringify(out)}${task.trial ? " Read what KIFF decided on each write with taf_run." : ""}`, said };
-}
-
-/**
- * Whether a run's answer is a tool's result pasted as it came, not words: a JSON object or list, whole or cut short, bare,
- * fenced (```json …```) or after a few words ("Here is the result: {…}"). A fenced block of any kind counts, and so does
- * an object's key or a list of objects or strings anywhere in it: hiding words by mistake costs a tap, showing an app's
- * addresses and links doesn't.
- */
-export function rawResult(text: string): boolean {
-  const t = text.trim();
-  if (t.includes("```")) return true;
-  if (/^[{[]/.test(t)) {
-    try { const v = JSON.parse(t); if (typeof v === "object" && v !== null) return true; } catch { /* cut short, or words that open with a bracket */ }
-    if (/^\[\s*-?\d+(?:\.\d+)?\s*(?:,|$)/.test(t)) return true;
-  }
-  return /\{\s*"[^"\n]*"\s*:/.test(t) || /\[\s*[{["]/.test(t);
 }
 
 function twoSentences(text: string): string {
@@ -14200,8 +14189,9 @@ async function coachLines(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<{ coa
   if (taf.job !== SETUP_JOB || !deps.coach) return {};
   const kept = await liveCoachLines(me.tenantID, ((await deps.coach.get(coachKeys.notes(me.tenantID, me.subject))) ?? []) as CoachLine[], deps);
   // Away: kept while the owner was away, so the app gathers it into "While you were away" (kiff/tafs#210).
+  // A line with nothing said is Coach's alone (a dropped first check): the app draws no empty line for it.
   const lines = (kept ?? []).filter((l): l is { at: string; taf: string; said: string; away?: boolean } =>
-    typeof l.at === "string" && typeof l.taf === "string" && typeof l.said === "string")
+    typeof l.at === "string" && typeof l.taf === "string" && typeof l.said === "string" && l.said !== "")
     .map(({ at, taf, said, away }) => ({ at, taf, said, ...(away === true ? { away: true as const } : {}) }));
   return lines.length ? { coach_lines: lines } : {};
 }

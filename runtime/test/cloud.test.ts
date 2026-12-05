@@ -3515,6 +3515,18 @@ describe("Setup (kiff/agents#91)", () => {
     expect(stale.state).toBe("to_give");
     expect(stale.connect.body.connections).toEqual([expect.objectContaining({ name: "taf_task", url: mcp, replace: true })]);
     expect(stale.connect.lines).toEqual([`${TOOLS.find((t) => t.name === "taf_task")!.line} · ${REPLACES_LINE}`]);
+    // Connected here, but KIFF keeps a read without its read-only mark (it would class taf_offering by its words: unknown,
+    // so irreversible), or a write with one: that tool alone is connected again with the tool's own mark. A listing that
+    // says nothing of the mark leaves the tool as it is.
+    w.account.connections = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true,
+      ...(t.name === "taf_offering" ? { read_only: false } : t.name === "taf_task" ? { read_only: true } : t.name === "taf_run" ? {} : { read_only: t.read === true }) }));
+    const marks = await tools();
+    expect(marks.state).toBe("to_give");
+    const resent = marks.connect.body.connections as Array<{ name: string; read_only?: boolean; replace?: boolean }>;
+    expect(resent.map((c) => c.name).sort()).toEqual(["taf_offering", "taf_task"]);
+    expect(resent.find((c) => c.name === "taf_offering")).toEqual(expect.objectContaining({ read_only: true, replace: true }));
+    expect(resent.find((c) => c.name === "taf_task")).toEqual(expect.objectContaining({ replace: true }));
+    expect(resent.find((c) => c.name === "taf_task")).not.toHaveProperty("read_only");
     // A batch with nothing to replace marks none, and no line says it replaces.
     expect(first.connect.body.connections.some((c: { replace?: boolean }) => c.replace)).toBe(false);
     expect(first.connect.lines.some((l: string) => l.includes(REPLACES_LINE))).toBe(false);
@@ -7226,7 +7238,8 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(answer()).toEqual({ answer: { taf_id: NEW, check: 'schedule: the check\'s items have no "created" field' }, answered_by: "tafs cloud" });
     const lines = (await deps.coach.get(coachKeys.notes("t_acme", "u_ana"))) as Array<{ text: string; taf: string; said: string }>;
     expect(lines.map((l) => l.text)).toEqual(['[taf Refunds first check] The taf is set up and runs without its check for now, at most once an hour, since its first check couldn\'t read: schedule: the check\'s items have no "created" field; fix the check with taf_dial.']);
-    expect(lines[0]!.said).toBe(wordsIn("en").check_dropped_hourly);
+    // Coach's alone: the person never asked for a check, and Coach fixes it. The app is served no line for it.
+    expect(lines[0]!.said).toBe("");
   });
 
   it("answers a kiff/agents from before check with the taf alone: the taf is made, and the line still tells Coach", async () => {

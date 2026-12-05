@@ -94,5 +94,22 @@ object DoorSendCheck {
     return true
   }
 
+  /**
+   * The daily count of the draft's door_answer Card (its one aggregate's `limit`), for the step's rule; null when the draft has no
+   * door_answer Card, or its count doesn't read as a whole number of 0 or more. Read for the words only: [cardOk] still decides
+   * whether the draft is signed.
+   */
+  fun answerLimit(body: JsonElement?): Long? {
+    val cards = (body as? JsonObject)?.get("cards") as? JsonArray ?: return null
+    val answers = cards.mapNotNull { e ->
+      val card = e as? JsonObject ?: return@mapNotNull null
+      val action = ((card["grants"] as? JsonArray)?.singleOrNull() as? JsonObject)?.let { text(it["action"]) } ?: return@mapNotNull null
+      if (!action.startsWith("door_answer_")) return@mapNotNull null
+      val agg = (card["aggregates"] as? JsonArray)?.singleOrNull() as? JsonObject ?: return null
+      (agg["limit"] as? JsonPrimitive)?.takeIf { !it.isString }?.longOrNull?.takeIf { it >= 0 } ?: return null
+    }
+    return answers.singleOrNull()
+  }
+
   private fun text(e: JsonElement?): String? = (e as? JsonPrimitive)?.takeIf { it.isString && e !is JsonNull }?.content
 }
