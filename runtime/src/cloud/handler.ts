@@ -9,7 +9,7 @@ import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
-import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
+import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { actionsInForce, activeCards, cardRevisions, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange, type Notification, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
@@ -4645,20 +4645,104 @@ function spokenOf(body: Record<string, unknown>): boolean {
 export const SPOKEN_RUNS_READ = 100;
 
 /**
- * Whether a run waits on its person for something that gates an action, so a message into its chat would answer it:
- * a call KIFF holds (no kind), or a card that isn't plain `questions` (a confirm, an approval, a sign-in, a drive, a
- * type tafs doesn't know). A run that waits for a vendor's event asks nothing. Answered or expired, nothing waits.
+ * What a run waits on from its person that gates an action: a call KIFF holds (no kind), or a card that isn't plain
+ * `questions` (a confirm, an approval, a sign-in, a drive, a type tafs doesn't know). A run that waits for a vendor's
+ * event asks nothing. Answered or expired, nothing waits; a run that isn't paused waits on nothing.
  */
-export function waitsOnAGate(r: Run, now: Date): boolean {
-  if (r.status !== "PAUSED") return false;
-  return (r.requirements ?? []).some((q) => {
+function gatesOf(r: Run, now: Date): Requirement[] {
+  if (r.status !== "PAUSED") return [];
+  return (r.requirements ?? []).filter((q) => {
     if (q.answered) return false;
     const expires = Date.parse(q.expires);
     if (!Number.isNaN(expires) && expires <= now.getTime()) return false;
     if (q.kind === "event") return false;
-    if (q.kind === "card") return ((q.input ?? {}) as { type?: unknown }).type !== "questions";
+    if (q.kind === "card") return cardType(q) !== "questions";
     return true;
   });
+}
+const cardType = (q: Requirement) => ((q.input ?? {}) as { type?: unknown }).type;
+
+/** Whether a run waits on its person for something that gates an action (gatesOf). */
+export function waitsOnAGate(r: Run, now: Date): boolean {
+  return gatesOf(r, now).length > 0;
+}
+
+/**
+ * Whether a message into a run's chat leaves what it waits on as it is, whatever the message says: true only when each
+ * gate is a call KIFF holds (a call the run makes again is held again, and approved on the phone), or the approval card
+ * the message is steered under (`steered`: the run the person's approval waits in, which reads the message only once
+ * the approval is settled). Any other card (a confirm, a sign-in, a drive, a type tafs doesn't know) is set aside by
+ * kiff/agents when a message comes, and that run goes on with the words: the step the card asked about can then be
+ * taken under the Card with no one pressing it, so a spoken message never goes while one waits.
+ */
+function gatesStay(r: Run, now: Date, steered: string | undefined): boolean {
+  return gatesOf(r, now).every((q) => q.kind === undefined || (q.kind === "card" && cardType(q) === "approval" && r.id === steered));
+}
+
+/**
+ * Words that answer a question rather than ask for something: yes, no, go ahead, a choice. A spoken send made of these
+ * alone (with a few small words, a number or the waiting card's own labels) would answer what waits; one word more makes
+ * it a request of its own, which goes as typed ("read me the draft"). Lowercase, in English, French, Spanish, German,
+ * Italian and Portuguese: in other languages, spoken words go as typed, and a message still never answers a card.
+ */
+const ANSWER_WORDS = new Set([
+  // English
+  "yes", "yeah", "yep", "yup", "ok", "okay", "k", "sure", "right", "correct", "exactly", "fine", "agreed", "agree", "approve",
+  "approved", "confirm", "confirmed", "accept", "accepted", "go", "ahead", "proceed", "send", "pay", "do", "no", "nope", "nah",
+  "cancel", "stop", "decline", "reject", "refuse", "deny", "don't", "dont", "never", "not", "absolutely", "definitely", "good",
+  "great", "perfect", "alright",
+  // French
+  "oui", "ouais", "d'accord", "daccord", "vas-y", "vasy", "allez", "envoie", "envoyer", "envoie-le", "valide", "valider", "confirme",
+  "confirmer", "accepte", "accepter", "paye", "payer", "non", "annule", "annuler", "refuse", "refuser", "pas", "jamais", "bien",
+  "parfait", "exact", "exactement", "entendu",
+  // Spanish
+  "sí", "si", "vale", "claro", "dale", "venga", "envía", "envia", "envíalo", "envialo", "enviar", "confirma", "confirmar", "acepta",
+  "aceptar", "paga", "pagar", "adelante", "perfecto", "exacto", "correcto", "bueno", "nunca", "cancela", "cancelar", "rechaza",
+  "rechazar",
+  // German, Italian, Portuguese
+  "ja", "jawohl", "genau", "gut", "klar", "schick", "schicke", "senden", "sende", "bestätige", "bestätigen", "zahle", "zahlen",
+  "nein", "nicht", "abbrechen", "ablehnen", "certo", "invia", "inviare", "conferma", "confermare", "accetta", "annulla", "sim",
+  "aceita", "não", "nao", "sì", "va", "bene", "d'accordo", "daccordo", "manda", "mandala", "mándalo", "mandalo", "mandar", "pode",
+  "tá", "bom", "mach",
+]);
+/** Small words that change nothing about an answer: "yes, send it please", "the first one". */
+const SMALL_WORDS = new Set([
+  "it", "that", "this", "one", "the", "a", "an", "please", "now", "then", "just", "and", "so", "first", "second", "third", "last",
+  "option", "choice", "it's", "that's", "le", "la", "les", "l'", "ça", "ce", "celui", "ci", "lui", "el", "lo", "los", "las", "eso",
+  "esto", "uno", "una", "por", "favor", "s'il", "te", "vous", "plaît", "plait", "es", "das", "den", "die", "bitte", "il", "questo",
+  "quello", "o", "isso", "isto", "um", "uma", "thanks", "thank", "you", "merci", "gracias", "danke", "grazie", "obrigado", "obrigada", "ab", "for", "sounds",
+]);
+const spokenWords = (text: string) =>
+  text.normalize("NFKC").toLocaleLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[^\p{L}\p{N}'-]+/gu, " ").trim().split(" ").filter(Boolean);
+
+/**
+ * Whether spoken words would answer a question that waits, rather than ask for something new: nothing but answer words,
+ * small words and numbers ("yes", "no, cancel it", "the second one", "2"), or a short send holding one of the waiting
+ * cards' labels ("Refund", "not now"). Failing closed: no words at all answer.
+ */
+export function answersAQuestion(text: string, labels: string[] = []): boolean {
+  const words = spokenWords(text);
+  if (!words.length) return true;
+  const said = ` ${words.join(" ")} `;
+  for (const label of labels) {
+    const l = spokenWords(label).join(" ");
+    if (l && words.length <= 6 && said.includes(` ${l} `)) return true;
+  }
+  return words.length <= 8 && words.every((w) => ANSWER_WORDS.has(w) || SMALL_WORDS.has(w) || /^\d{1,3}$/.test(w));
+}
+
+/** The labels and values of what a run waits on, as the person may say them back. */
+function waitingLabels(r: Run): string[] {
+  const out: string[] = [];
+  for (const q of r.requirements ?? []) {
+    const input = (q.input ?? {}) as { options?: unknown };
+    if (!Array.isArray(input.options)) continue;
+    for (const o of input.options as { label?: unknown; value?: unknown }[]) {
+      if (typeof o?.label === "string") out.push(o.label);
+      if (typeof o?.value === "string") out.push(o.value);
+    }
+  }
+  return out;
 }
 
 /** A spoken answer refused: the person answers it on their phone. Nothing was sent. */
@@ -4669,11 +4753,20 @@ function needsYourPhone(what: "message" | "card"): HTTPError {
 
 /**
  * The voice brief's security decision 3: a question that gates an action (a held call, a spend, a step outside the Card,
- * anything irreversible) is never answered by voice. A send marked spoken that would answer one is refused here, so no
- * client can drift: 409 `needs_your_phone`, before anything is sent or kept. It would answer one when a run of the
- * person's own waits on one in the chat it goes to: the chosen chat, or, for their live chat (which kiff/agents picks),
- * any of their chats with this taf. A new chat answers nothing. An old-form card answer ("[confirm …] …") that isn't
- * plain questions is one. Failing closed: runs that can't be read, or more than are read, refuse it.
+ * anything irreversible) is never answered by voice. A send marked spoken that could answer one is refused here, so no
+ * client can drift: 409 `needs_your_phone`, before anything is sent or kept. It looks at the person's own runs that wait
+ * on a gate in the chat the send goes to: the chosen chat, or, for their live chat (which kiff/agents picks), any of
+ * their chats with this taf.
+ *
+ * - While a confirm, a sign-in, a drive, a card tafs doesn't know, or an approval the message isn't steered under
+ *   waits, every spoken send is refused, whatever it says (gatesStay): kiff/agents sets such a card aside when a
+ *   message comes and goes on with the words, so "yes, delete them" would take the step beside the card.
+ * - While only calls KIFF holds, or the approval it's steered under, wait, a send said as an answer (answersAQuestion:
+ *   a yes, a no, a choice, a waiting card's label) is refused, and any other words ask for something new ("read me the
+ *   draft") and go as typed: a call they lead to is held again, and the approval is still pressed on the phone.
+ *
+ * A new chat answers nothing. An old-form card answer ("[confirm …] …") that isn't plain questions is one. Failing
+ * closed: runs that can't be read, or more than are read, refuse every spoken send.
  */
 async function refuseSpokenGatingAnswer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: string, deps: Deps): Promise<void> {
   const body = parseBody(event);
@@ -4686,7 +4779,12 @@ async function refuseSpokenGatingAnswer(event: HTTPEvent, me: KIFFIdentity, taf:
   if (!runs || runs.length >= SPOKEN_RUNS_READ) throw needsYourPhone("message");
   const now = deps.now?.() ?? new Date();
   const mine = (r: Run) => r.requester?.kind === "member" && r.requester.id === me.subject;
-  if (runs.some((r) => mine(r) && (!chosen || r.session === chosen) && waitsOnAGate(r, now))) throw needsYourPhone("message");
+  const gates = runs.filter((r) => mine(r) && (!chosen || r.session === chosen) && waitsOnAGate(r, now));
+  if (!gates.length) return;
+  const steered = (await approvalWaiting(event, me, taf, deps))?.run;
+  if (!gates.every((r) => gatesStay(r, now, steered))) throw needsYourPhone("message");
+  if (answersAQuestion(text, gates.flatMap(waitingLabels))) throw needsYourPhone("message");
+  console.log(JSON.stringify({ event: "spoken_request_while_gated" }));
 }
 
 /**
