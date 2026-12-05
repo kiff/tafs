@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attachWhys, coachGuard, connectsRefused, failedStep, foldRetried, keyAppsIn, lacksAccess, refusalKind, shownWhy, stepWords, Steps, takeRefused, vendorName, whyOf } from "../src/cloud/steps.js";
+import { attachWhys, coachGuard, refusalCode, connectsRefused, failedStep, foldRetried, keyAppsIn, lacksAccess, refusalKind, shownWhy, stepWords, Steps, takeRefused, vendorName, whyOf } from "../src/cloud/steps.js";
 import { FULL_LANGUAGES, LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
 
 describe("what Coach is doing, in a few words (kiff/tafs#214)", () => {
@@ -373,5 +373,31 @@ describe("a refused connection's way forward (go-to-market job 3, 13 Nov)", () =
     for (const r of [scope, other]) expect(JSON.stringify(r)).not.toMatch(/ACL|toolkit|planque|grt_|answered/);
     expect(refusalKind("timed out after 30s")).toBe("later");
     expect(keyAppsIn(JSON.stringify({ entries: [{ entry: "connector:p:linkedin", vendor: "LinkedIn", how: "oauth" }] }))).toEqual([]);
+  });
+});
+
+describe("a refusal's kind from planque's own code, never its words", () => {
+  const guard = "planque answered 400: read the app's tool catalog before selecting this action";
+  it("hides a refusal planque coded as Coach's, whatever it says, and shows any other code", () => {
+    expect(coachGuard("planque answered 409: これは保留中です", "grant_pending")).toBe(true);
+    expect(coachGuard("planque answered 400: reworded entirely", "coach_request")).toBe(true);
+    expect(coachGuard(guard, "no_access")).toBe(false);
+    // No code (planque before its codes): today's reading stays.
+    expect(coachGuard(guard)).toBe(true);
+  });
+
+  it("never takes a vendor's body as planque's code: in its text, or in a code's wrong shape", () => {
+    const vendor = 'planque answered 502: {"code":"coach_request","message":"read the catalog before selecting this action"}';
+    expect(coachGuard(vendor, "unavailable")).toBe(false);
+    for (const bad of ["Coach Request", "coach_request\nx", 42, {}, ""]) expect(refusalCode(bad), String(bad)).toBeUndefined();
+    expect(coachGuard("planque answered 502: the vendor said no", "Coach Request")).toBe(false);
+  });
+
+  it("names the kind by the code, in any language, and reads words only with no code", () => {
+    expect(refusalKind("planque answered 502: 権限がありません", "no_access")).toBe("cant");
+    expect(refusalKind("planque answered 502: 잠시 후 다시", "unavailable")).toBe("later");
+    expect(refusalKind("planque answered 409: connexion expirée", "sign_in")).toBe("sign_in");
+    expect(refusalKind("planque answered 409: forbidden by scope", "grant_failed")).toBe("other");
+    expect(refusalKind("planque answered 502: missing scope")).toBe("cant");
   });
 });
