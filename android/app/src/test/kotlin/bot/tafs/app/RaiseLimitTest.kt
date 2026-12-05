@@ -203,7 +203,8 @@ class RaiseLimitTest {
     assertEquals(3, offer("""{"words":"Raise","from_cents":5000,"currency":"KWD"}""").limitNow?.scale)
     // ISO 4217's digits, never the platform's: Android's CLDR data writes IQD with 0, where ISO says 3, and some with 0 that ISO
     // gives 2. A limit read at the wrong digits would be off by a power of ten.
-    for ((code, digits) in listOf("IQD" to 3, "HUF" to 2, "IDR" to 2, "COP" to 2, "LBP" to 2, "CLF" to 4, "ISK" to 0)) {
+    // XCG and ZWG are on ISO's list but missing from older phones' currency data: the table vouches for them, so they're shown.
+    for ((code, digits) in listOf("IQD" to 3, "HUF" to 2, "IDR" to 2, "COP" to 2, "LBP" to 2, "CLF" to 4, "ISK" to 0, "XCG" to 2, "ZWG" to 2)) {
       assertEquals(code, digits, offer("""{"words":"Raise","from_cents":5000,"currency":"$code"}""").limitNow?.scale)
     }
     for (json in listOf(

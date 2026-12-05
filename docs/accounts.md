@@ -477,7 +477,8 @@ the spend limit, which the samples here leave out:
   assumes, and never words of tafs cloud's for that figure. The decimals are ISO 4217's, from the apps' shared
   table `vectors/currency-digits.json` (2 unless ISO says 0, 3 or 4; tafs cloud's `buying.ts` agrees on every
   code), never the platform's display digits, which for some currencies (IQD in Android's CLDR data) have fewer
-  places than ISO. A code the table gives no digits (XAU, XDR, XTS and the like) or doesn't list shows no limit.
+  places than ISO. A code the table gives no digits (XAU, XDR, XTS and the like) or doesn't list shows no limit;
+  a listed code a phone's own currency data lacks (XCG, ZWG on an older Android) shows as the amount and its code.
 - `buy` is `null`, or `{solo, packs, tiers, first_month, coach}`: what the app may offer this person
   (`billing.manage`) in the store. `solo` is set on an account with no plan billed, and `packs`
   while Solo runs. The products and their store ids come from KIFF's usage read (`store`).
