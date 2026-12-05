@@ -1,0 +1,1 @@
+- **Coach's chat no longer shows a taf's answer to Coach.** When a taf finishes a task Coach gave it, the line in Coach's chat says only that it finished, and Coach tells you what came of it in its own words. A first check that Coach drafted and must fix no longer adds a line to your chat. Both apps and tafs cloud ([coach.md](../docs/coach.md)).

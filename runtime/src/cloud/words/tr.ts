@@ -890,7 +890,7 @@ export const tr: Words = {
   check_not_moved_retry: "Denetimi taşı",
   check_not_live: (n) => `Sürüm ${n} artık yüklü değil, bu yüzden denetimi taşınmadı ve hiçbir şey değişmedi. Sürümlere yeniden bakın.`,
   install_not_a_read: (n: number) => `${n}. sürüm kurulu değil: zamanlanmış kontrolü bir şeyi değiştirirdi, oysa bir kontrol yalnızca okuyabilir. Coach'tan kontrolü yalnızca okuyan birine çevirmesini isteyin, sonra o sürümü kurun.`,
-  coach_line_raw_result: "Bitti: yanıtı görmek için çalıştırmasını açın.",
+  coach_line_answered: "Bitti: yanıtı görmek için çalıştırmasını açın.",
   runs_more: "Tüm çalıştırmaları göster",
   runs_end: "Saklanan çalıştırmalarda daha eski bir şey yok",
   tz_words: (zone: string) => `${zone} saatleriyle`,

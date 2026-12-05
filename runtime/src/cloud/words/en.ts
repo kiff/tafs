@@ -996,7 +996,7 @@ export const en = {
   check_not_moved_retry: "Move the check",
   check_not_live: (n: number) => `Version ${n} isn't live any more, so its check wasn't moved and nothing changed. Look at the versions again.`,
   install_not_a_read: (n: number) => `Version ${n} isn't installed: its scheduled check would change something, and a check may only read. Ask Coach to change the check to one that only reads, then install that version.`,
-  coach_line_raw_result: "It finished: open its run to see its answer.",
+  coach_line_answered: "It finished: open its run to see its answer.",
   runs_more: "Show all runs",
   runs_end: "Nothing older in the retained runs",
   tz_words: (zone: string) => `Times in ${zone}`,

@@ -895,7 +895,7 @@ export const es: Words = {
   check_not_moved_retry: "Mover la comprobación",
   check_not_live: (n) => `La versión ${n} ya no está instalada, así que su comprobación no se movió y no cambió nada. Vuelve a mirar las versiones.`,
   install_not_a_read: (n) => `La versión ${n} no se ha instalado: su revisión prevista cambiaría algo, y una revisión solo puede leer. Puedes pedir a Coach que cambie la revisión por una que solo lea y luego instalar esa versión.`,
-  coach_line_raw_result: "Ha terminado: abre su ejecución para ver su respuesta.",
+  coach_line_answered: "Ha terminado: abre su ejecución para ver su respuesta.",
   runs_more: "Ver todas las ejecuciones",
   runs_end: "Nada más antiguo en las ejecuciones guardadas",
   tz_words: (zone) => `Horas en ${zone}`,
