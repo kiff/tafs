@@ -536,12 +536,22 @@ extension TafsCloud {
         }
         var apps: [App] = []
 
-        /// A further page's apps added to those shown: one row per app (`rowKey`). An app a later page brings again takes
-        /// its place in the earlier row's spot, as tafs cloud's later read of it.
+        /// A further page's apps added to those shown: one row per app (`rowKey`), in the earlier row's spot. A later page can
+        /// list an app by another route only (planque lists some direct entries on the first page alone), so a connection
+        /// already made keeps its row: the earlier row stays when it's the person's own and the later one isn't, else the
+        /// later read takes the spot. Either way the row keeps every route both pages listed, so each connection is reachable.
         static func merged(_ shown: [App], _ page: [App]) -> [App] {
             var rows = shown
             for app in page {
-                if let at = rows.firstIndex(where: { $0.rowKey == app.rowKey }) { rows[at] = app } else { rows.append(app) }
+                guard let at = rows.firstIndex(where: { $0.rowKey == app.rowKey }) else { rows.append(app); continue }
+                let earlier = rows[at]
+                var row = earlier.yours && !app.yours ? earlier : app
+                let other = row.entry == earlier.entry && row.grant == earlier.grant ? app : earlier
+                var seen = Set(row.routes.map(\.entry))
+                if row.routes.isEmpty { row.routes = [Route(entry: row.entry, state: row.state, grant: row.grant)]; seen = [row.entry] }
+                let others = other.routes.isEmpty ? [Route(entry: other.entry, state: other.state, grant: other.grant)] : other.routes
+                row.routes += others.filter { seen.insert($0.entry).inserted }
+                rows[at] = row
             }
             return rows
         }

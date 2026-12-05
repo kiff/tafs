@@ -30,6 +30,25 @@ final class ConnectAppsTests: XCTestCase {
         XCTAssertEqual(Set(rows.map(\.rowKey)).count, rows.count, "one row per app")
     }
 
+    /// tafs#2821's review: planque lists its direct Stripe entry on the first page only, and a later page may bring Stripe
+    /// again by its managed route alone. A direct connection the account holds keeps its row, and the row keeps both routes,
+    /// so the managed connection is reachable too; the earlier row is replaced only by one that's the person's own as well.
+    func testADirectConnectionOnPageOneKeepsItsRowWhenALaterPageBringsTheAppAgain() throws {
+        func app(_ json: String) throws -> TafsCloud.ConnectApps.App { try JSONDecoder().decode(TafsCloud.ConnectApps.App.self, from: Data(json.utf8)) }
+        let direct = try app(#"{"entry":"stripe","app":"stripe","title":"Stripe","state":"connected","grant":"g_direct","routes":[{"entry":"stripe","kind":"own","state":"connected","grant":"g_direct"}]}"#)
+        let managedLater = try app(#"{"entry":"connector:composio:stripe","app":"stripe","title":"Stripe","state":"connected","grant":"g_managed","routes":[{"entry":"connector:composio:stripe","kind":"managed","state":"connected","grant":"g_managed"}]}"#)
+        let rows = TafsCloud.ConnectApps.merged([direct], [managedLater])
+        XCTAssertEqual(rows.count, 1)
+        XCTAssertEqual(rows[0].routes.map(\.entry), ["connector:composio:stripe", "stripe"], "both routes, the later read's first")
+        XCTAssertEqual(rows[0].grants, ["g_managed", "g_direct"], "both connections reachable")
+        // The later page brings it only as a managed sign-in not made: the direct connection keeps its row.
+        let offered = try app(#"{"entry":"connector:composio:stripe","app":"stripe","title":"Stripe","state":"available","routes":[{"entry":"connector:composio:stripe","kind":"managed","state":"available"}]}"#)
+        let kept = TafsCloud.ConnectApps.merged([direct], [offered])
+        XCTAssertEqual(kept.map(\.entry), ["stripe"])
+        XCTAssertEqual(kept[0].state, "connected")
+        XCTAssertEqual(kept[0].routes.map(\.entry), ["stripe", "connector:composio:stripe"])
+    }
+
     /// Connect apps comes a page at a time: the next with the provider and cursor the last gave,
     /// a cursor's + kept as a value.
     func testTheNextPageAsksWithItsCursor() async throws {
