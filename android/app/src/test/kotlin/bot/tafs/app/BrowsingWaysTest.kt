@@ -123,4 +123,18 @@ class BrowsingWaysTest {
     compose.onNodeWithText("· A fresh browser for each run, only on the sites you allow.").assertExists()
     compose.onNodeWithText("2 sign-ins saved").assertExists()
   }
+
+  @Test fun anUnpairedChromeLeadsToPairingOneAndOnlyWhereChromesAreOffered() {
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    val chrome = KiffClient.json.decodeFromString<ConnectApps.Way>("""{"way":"chrome","paired":false,"words":{"title":"Chrome extension","line":"Works in your Chrome."}}""")
+    var opened = 0
+    compose.setContent { TafsTheme { WayCard(chrome) { opened++ } } }
+    compose.onNodeWithTag("way-pair-chrome", useUnmergedTree = true).assertExists()
+    compose.onNodeWithTag("way-chrome").performClick()
+    assertEquals(1, opened)
+    // planque lists no Chromes for the account (404): the card offers nothing to pair.
+    val open: () -> Unit = { opened++ }
+    assertNull(bot.tafs.app.views.pairChromeIfOffered(null, open))
+    assertEquals(open, bot.tafs.app.views.pairChromeIfOffered(emptyList(), open))
+  }
 }

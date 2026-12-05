@@ -51,16 +51,19 @@ several lines (a per-send ask: what it sends, to whom, the subject, the message)
 whole in a box, where a one-line reason is a pill (iPhone: `HeldCall.reasonLines`, from `KIFFMapping.visibleLines`, which keeps only the breaks and drops
 direction marks and other controls as `visible` does). `reason` itself stays one line, for the notification, the watch,
 the Record and every sentence it's put in. **A held mail send KIFF names whole** (`mail` on the held call, read from the call's own arguments: cloud#407) is drawn
-as it will leave instead of the reason's lines (iPhone: `HeldMailView`): To, and Cc, Bcc and From when sent; the subject on
+as it will leave instead of the reason's lines (iPhone and Android: `HeldMailView`): To, and Cc, Bcc and From when sent; the subject on
 one line; the body with its breaks, the disclosure line included, as plain text (HTML shown as written, never rendered);
 KIFF's flags as lines (replies in the thread, saves a draft, adds the signature); and each file as **the taf's own label**
 ("Attached by the taf: agenda.pdf") with **the file it actually sends** under it, whole ("File it sends: …"), never as a
 checked file; `mimetype` is left out, since it's the taf's word too. A `size` is read as KIFF writes it (digits in a string,
-or a number). A `mail` that doesn't read whole (no To, a field of the wrong shape, a file with no name or no `s3key`) is none, and the
+or a number) and shown with a unit after the file's line, in the system's words ("· 2 KB"). A `mail` that doesn't read whole (no To, a field of the wrong shape, a file with no name or no `s3key`) is none, and the
 card draws `reason_text` as before. **Change** (a mail card only) refuses the send with the person's own words for the taf:
-KIFF's reject with `note` and no `next_step`, at most 280 code points (`KIFFClient.changeNote`, one rule for both apps:
-control characters dropped but a newline; bidi embeddings, overrides and isolates and the tag characters dropped; every
-other character kept, ZWNJ, ZWJ, LRM and RLM among them), shown back exactly as it will be signed and sent, before Face ID, and signed by the note's hash in `kiff.answer.v1`.
+KIFF's reject with `note` and no `next_step`, at most 280 code points (iPhone `KIFFClient.changeNote`, Android
+`HeldMail.changeNote`, one rule for both apps: control characters dropped but a newline, a tab too; the bidi embeddings,
+overrides and isolates (U+202A-202E, U+2066-2069) and the tag characters (U+E0000-E007F) dropped; every other character kept,
+ZWNJ, ZWJ, LRM and RLM among them), shown back exactly as it will be signed and sent, before Face ID or the fingerprint, and
+signed by the note's hash in `kiff.answer.v1`.
+The Record keeps the refusal with those words as signed ("Refuse this one and tell the taf: …"), never as a Card next step.
 The words only refuse; a changed send is a new hold and a new card. Where KIFF
 sends none, the app writes it, never the machine's reason: money in the app's money words, and
 a count of calls as "Each call asks you first" for a limit of 0, otherwise "20 calls a day:

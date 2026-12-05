@@ -417,6 +417,8 @@ object KiffMapping {
         null -> null
       },
       isPurchase = purchase != null,
+      // A held mail send as it will leave, only when KIFF sent all of it and it's no install or purchase.
+      mail = if (installs != null || purchase != null) null else HeldMail.read(e.mail),
     )
   }
 

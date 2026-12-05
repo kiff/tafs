@@ -594,7 +594,7 @@ fun ConnectAppsSheet(
             removing = state.disconnecting?.let { id -> connectionsOf(state, app).any { it.id == id } } == true)
         }
         // How a taf uses websites (docs/api.md, "The two ways"): both ways, in tafs cloud's words, above the apps, while not searching.
-        if (query.isBlank()) apps?.ways?.forEach { WayCard(it, onPairChrome) }
+        if (query.isBlank()) apps?.ways?.forEach { WayCard(it, pairChromeIfOffered(state.chromes, onPairChrome)) }
         // Each saved sign-in in the cloud browser, with its health as tafs cloud words it, and Sign in again where it needs the owner.
         if (query.isBlank()) apps?.savedSignIns?.takeIf { it.isNotEmpty() }?.let { SavedSignIns(it, onSignIn = onSiteSignIn) }
         if (yours.isNotEmpty()) {
@@ -695,6 +695,12 @@ internal fun siteInitials(site: String): String {
   val letters = if (parts.size >= 2) "${parts[0].first()}${parts[1].first()}" else parts.firstOrNull()?.take(2).orEmpty()
   return letters.uppercase()
 }
+
+/**
+ * Pair a Chrome, only where the account offers Chromes: planque lists them ([AppState.chromes] not null), as the iPhone checks
+ * `model.chromes != nil`. Where it doesn't (its route answers 404), the Chrome way's card offers no pairing.
+ */
+internal fun pairChromeIfOffered(chromes: List<bot.tafs.app.kiff.Chrome>?, onPair: (() -> Unit)?): (() -> Unit)? = onPair?.takeIf { chromes != null }
 
 /**
  * One way a taf uses websites, as tafs cloud words it (frame 1a): its picture, its title and line, two facts, and its state on this

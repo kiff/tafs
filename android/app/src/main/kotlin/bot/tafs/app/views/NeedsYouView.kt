@@ -375,7 +375,10 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
       val reason = if (call.isPurchase) purchase?.words?.reason.orEmpty() else call.reason
       // A reason KIFF wrote on several lines (what a send sends, to whom) is read whole, in a box; a one-line one is a badge.
       val lines = call.reasonLines?.takeIf { !call.isPurchase && it.isNotBlank() }
-      if (lines != null) Text(
+      // A held mail send as it will leave (KIFF's `mail`): To, Subject and the body in place of the reason's lines.
+      val mail = call.mail
+      if (mail != null) HeldMailView(mail)
+      else if (lines != null) Text(
         lines,
         style = scaled(13, FontWeight.Medium, Theme.ink),
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Theme.amber.copy(alpha = 0.10f))
@@ -481,6 +484,7 @@ private fun Answers(
   approvePurchase: (() -> Unit)? = null,
 ) {
   val biometry = LocalBiometry.current
+  var changing by remember(call.id) { mutableStateOf(false) }
   // Changing a limit is changing the taf's Card: offered only to whoever may use Coach and manages the taf, as on the iPad.
   val improveInCoach = LocalImproveInCoach.current?.takeIf { state.mayAskCoachAbout(call.tafId) }
   Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -530,8 +534,11 @@ private fun Answers(
       }
       Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (!call.isPurchase) call.nextSteps.forEach { step -> OutlineButton(step, { send(Answer.NextStep(step)) }, Modifier.weight(1f).confirms(), enabled = !sending) }
+        // On a mail send, Change refuses it with the person's own words for the taf; it opens their box, it answers nothing yet.
+        if (call.mail != null) OutlineButton(Words.NeedsYou.change, { changing = true }, Modifier.weight(1f).testTag(HELD_MAIL_CHANGE), enabled = !sending)
         OutlineButton(Words.NeedsYou.refuse, { send(Answer.Refuse) }, Modifier.weight(1f).confirms(), color = Theme.no, enabled = !sending)
       }
+      if (changing) ChangeDialog(sending, onClose = { changing = false }) { note -> changing = false; send(Answer.Change(note)) }
     } else {
       Text(
         Words.NeedsYou.answerInKiffUntil,
@@ -543,6 +550,91 @@ private fun Answers(
       }
     }
   }
+}
+
+/** Change on a held mail send: its button, its box, and the words' error. */
+internal const val HELD_MAIL_CHANGE = "held-mail-change"
+internal const val HELD_MAIL_CHANGE_FIELD = "held-mail-change-field"
+internal const val HELD_MAIL_CHANGE_SEND = "held-mail-change-send"
+
+/**
+ * A held mail send as it will leave, in KIFF's parts (docs/approvals.md, "A held mail send"): To, then Cc, Bcc and From when sent,
+ * the subject on one line, the body with its breaks as plain text (HTML shown as written, never rendered), each file as the taf's
+ * own label with the file it actually sends under it, and KIFF's flags as lines.
+ */
+@Composable
+internal fun HeldMailView(mail: bot.tafs.app.kiff.HeldMail) {
+  val w = Words.NeedsYou.Mail
+  val context = androidx.compose.ui.platform.LocalContext.current
+  // A size as the system words it, in the person's language ("2.0 kB"), as Files and the iPhone's card do.
+  val sizeWords = { bytes: Long -> android.text.format.Formatter.formatShortFileSize(context, bytes) }
+  Column(
+    verticalArrangement = Arrangement.spacedBy(6.dp),
+    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Theme.amber.copy(alpha = 0.10f))
+      .padding(horizontal = 12.dp, vertical = 10.dp).testTag("held-mail"),
+  ) {
+    @Composable fun part(label: String, value: String) {
+      Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(label, style = scaled(13, FontWeight.SemiBold, Theme.soft))
+        Text(value, style = scaled(13, FontWeight.Medium, Theme.ink))
+      }
+    }
+    part(w.to, mail.to.joinToString(", "))
+    if (mail.cc.isNotEmpty()) part(w.cc, mail.cc.joinToString(", "))
+    if (mail.bcc.isNotEmpty()) part(w.bcc, mail.bcc.joinToString(", "))
+    mail.from?.let { part(w.from, it) }
+    mail.subject?.let { part(w.subject, it) }
+    if (mail.body.isNotEmpty()) SelectionContainer { Text(mail.body, style = scaled(14, color = Theme.ink), modifier = Modifier.testTag("held-mail-body")) }
+    mail.files.forEach { f ->
+      Column {
+        Text(w.attachedByTaf(f.name), style = scaled(13, FontWeight.Medium, Theme.ink))
+        Text(heldMailFileLine(f, sizeWords), style = scaled(12, color = Theme.soft))
+      }
+    }
+    if (mail.signature) Text(w.signature, style = scaled(12, color = Theme.soft))
+    if (mail.reply) Text(w.reply, style = scaled(12, color = Theme.soft))
+    if (mail.draft) Text(w.draft, style = scaled(12, color = Theme.soft))
+  }
+}
+
+/**
+ * The line under a file's label: the file the mail app attaches, whole, then its size with a unit after the line ([sizeWords]), as
+ * the iPhone's `withSize`. A size too large to read is left out. Never its type: `mimetype` is the taf's word, not a fact about
+ * the file, and beside the real file it would read as one (docs/approvals.md).
+ */
+internal fun heldMailFileLine(f: bot.tafs.app.kiff.HeldMail.File, sizeWords: (Long) -> String): String {
+  val line = Words.NeedsYou.Mail.attachedFile(f.file)
+  return f.size?.toLongOrNull()?.let { line + " · " + sizeWords(it) } ?: line
+}
+
+/**
+ * Change's box: the person's words for the taf, at most 280 code points with no control character but a newline, shown back
+ * whole before the fingerprint ([bot.tafs.app.kiff.HeldMail.changeNote]). Sending refuses the send with those words.
+ */
+@Composable
+private fun ChangeDialog(sending: Boolean, onClose: () -> Unit, onSend: (String) -> Unit) {
+  var words by remember { mutableStateOf("") }
+  val note = bot.tafs.app.kiff.HeldMail.changeNote(words)
+  val tooLong = bot.tafs.app.kiff.HeldMail.noteTooLong(words)
+  DriveAlert(
+    onDismissRequest = onClose,
+    title = { Text(Words.NeedsYou.changeLabel) },
+    text = {
+      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(Words.NeedsYou.changeHint, style = scaled(13, color = Theme.soft))
+        Column(Modifier.testTag(HELD_MAIL_CHANGE_FIELD)) { Field(words, { words = it }, Words.NeedsYou.changeLabel, minHeight = 90) }
+        if (tooLong) Text(Words.NeedsYou.changeTooLong, style = scaled(13, color = Theme.no))
+        note?.let { Text(Words.NeedsYou.changeConfirm(it), style = scaled(13, FontWeight.Medium, Theme.ink)) }
+      }
+    },
+    confirmButton = {
+      androidx.compose.material3.TextButton({ note?.let(onSend) }, modifier = Modifier.confirms().testTag(HELD_MAIL_CHANGE_SEND), enabled = note != null && !sending) {
+        Text(Words.NeedsYou.changeSend, color = Theme.amber)
+      }
+    },
+    dismissButton = { androidx.compose.material3.TextButton(onClose) { Text(Words.Common.cancel, color = Theme.soft) } },
+    containerColor = Theme.panel,
+  )
 }
 
 /**
