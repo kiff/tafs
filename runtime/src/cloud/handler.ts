@@ -4921,6 +4921,7 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
   const drive = await driving(me, deps);
   logCardAnswer(card, "button", drive);
   if (drive) throw answerIsYours();
+  if (await blankRulesAgree(me, card, body.answer, deps)) throw blankRulesRefusal();
   try {
     const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, body.answer, member(me));
     return { session: card.session, run: run.id, status: run.status };
@@ -5464,6 +5465,36 @@ function logCardAnswer(card: { type?: string; agrees?: string }, via: "button" |
 }
 
 /**
+ * Whether an Agree would agree to rules the owner can't read: the confirm agrees to a rules notice whose `rules` is
+ * empty, in a chat that connects an app (a sign-in or an approval of a connection shown, or a connection asked of
+ * planque). `rules: []` is a taf with no app (rules.ts); for one with an app it lists nothing the taf may do, and an
+ * Agree under it is blind (no-blind-agree). Read from the chat itself, never from words.
+ */
+async function blankRulesAgree(me: KIFFIdentity, card: { session: string; agrees?: string }, answer: unknown, deps: Deps): Promise<boolean> {
+  if (!card.agrees || answer !== "agree") return false;
+  const read = await deps.agents.session(me.tenantID, card.session, ownerKey(me)).catch(() => undefined);
+  let notice: { rules?: unknown } | undefined;
+  let app = false;
+  for (const e of read?.events ?? []) {
+    if (e.kind === "component") {
+      const c = (e.body ?? {}) as { id?: unknown; type?: unknown; rules?: unknown; grant?: unknown };
+      if (c.id === card.agrees && c.type === "notice") notice = c;
+      if (c.type === "sign_in" || (c.type === "approval" && typeof c.grant === "string" && c.grant)) app = true;
+    }
+    if (e.kind === "tool_call") {
+      const b = (e.body ?? {}) as { tool?: unknown; input?: { action?: unknown } };
+      if (b.tool === "planque" && b.input?.action === "request") app = true;
+    }
+  }
+  return app && Array.isArray(notice?.rules) && notice.rules.length === 0;
+}
+
+/** The refusal of an Agree to rules that list nothing, for a taf that connects an app: the owner asks for them again. */
+function blankRulesRefusal(): HTTPError {
+  return new HTTPError(409, "these rules list nothing the taf may do, so there's nothing to agree to yet: tap Change them, and Coach shows each one", { code: "rules_blank" });
+}
+
+/**
  * The card a person's chat showed with this id (and type, when given): the latest, in the
  * chat named, else in the chats the thread shows. Only their own chats are read.
  */
@@ -5544,6 +5575,7 @@ async function oldFormAnswer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text:
   const drive = await driving(me, deps);
   logCardAnswer(shown, "message", drive);
   if (drive) throw answerIsYours();
+  if (await blankRulesAgree(me, shown, card.answer, deps)) throw blankRulesRefusal();
   try {
     return await deps.agents.answerCard(me.tenantID, taf.id, shown.run, card.id, card.answer, member(me));
   } catch (err) {

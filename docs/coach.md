@@ -460,7 +460,11 @@ things (`runtime/src/cloud/approval.ts`):
   most 64, `tool` as planque names it before KIFF's suffix (`send_reply`, not `send_reply_k3f9`),
   since the rules are agreed before the tools are declared. A taf with no tools (a door that answers
   by itself) has `rules: []`: the owner agrees to the notice's words and to no tool, so a Card
-  covering a write after it is still refused as never agreed. The `confirm` that agrees to them
+  covering a write after it is still refused as never agreed. In a conversation that connects an
+  app (a sign-in or a connection's approval shown, or a connection asked of planque), `rules: []`
+  lists nothing the taf may do: tafs cloud refuses an `agree` to that notice, by its button or its
+  old form in a message (409 `rules_blank`), and the owner taps Change them so Coach lists each
+  tool, its reads too (`handler.ts`, `blankRulesAgree`). The `confirm` that agrees to them
   names it (`agrees: "<notice id>"`), and the owner agrees by tapping its option `agree`. The
   apps draw both cards as before and ignore the fields. At the check, tafs cloud reads the card's
   conversation with the person's access and takes the newest agreement: only the person's own
@@ -785,10 +789,11 @@ Each of a pay's limits is in its rules, each line kept on the Card: tafs cloud r
 limit in the instructions or by the connection, or says a figure its rules don't carry (`draft-the-card@60`).
 The sum is never on the pay's Card, while its notice's rules carry every limit the owner gave, the amounts included,
 with the currency, and the notice says a purchase past any of them is refused (`draft-the-card@61`).
-The rules name every write the draft covers, a browser's page tools (`browse_open`, `browse_act`) too, so a draft over
-a write the rules left out is never offered (`rules_missing`); a write the owner gave no limit for is refused past KIFF's
-count, which the notice says KIFF adds. A taf with no tools has `rules: []`, and its confirm agrees to that notice
-(`draft-the-card@62`).
+The rules name every tool the draft covers, its reads and a browser's page tools (`browse_open`, `browse_act`) too, so a
+draft over a tool the rules left out is never offered (`rules_missing`); a tool the owner gave no limit for is refused past
+KIFF's count, which the notice says KIFF adds. A taf with no app has `rules: []`, and its confirm agrees to that notice
+(`draft-the-card@62`). A read-only taf lists its reads: at @72 the rules named writes alone, so a read-only Outlook taf
+came to the owner as a rules notice with nothing to read under its Agree (`draft-the-card@73`).
 
 ## Coach's own tools
 
@@ -1097,7 +1102,7 @@ a new taf with an app named, it asks only what the new taf should do with it, an
 agreed. It offers routes in tafs cloud's order, a sign-in first. It says who keeps a sign-in or key only in the words
 its connection line gives (`holds:`, the same words Connect apps shows), and nothing when the line has none: never its
 own words, the app's maker, or whether it was tested. A Card's rules say who holds the sign-in the same way
-(`draft-the-card@72`).
+(`draft-the-card@73`).
 
 A taf that writes to people writes on behalf of the business: its messages come from the company's name as
 the account has it, never the owner's own name, "tafs" or the mail app's default, and Coach asks for the
