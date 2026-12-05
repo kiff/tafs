@@ -1,0 +1,1 @@
+- **Android:** installing a version from the dial's card or Versions also answers Coach's held install of that same version, under the Card's one fingerprint, so it no longer stays in Needs you after the install. One that's read only in part, another version's or another taf's is left as it is. iPhone, Mac and Windows follow with the same rule.

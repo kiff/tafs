@@ -254,4 +254,77 @@ class CoachInstallTest {
     assertNull(m.beginCoachInstall(m.state.value.held.single()))
     assertEquals("Coach asked to install a version of a taf that isn't here.", m.state.value.lastError)
   }
+
+  // MARK: Installed from elsewhere
+
+  /**
+   * Version 2 installed from the dial's card or Versions, which names no held call, with Coach's [held] install in Needs you:
+   * with its Card ([draft]) the confirm KIFF answers with [confirmed]. [answeredAtKiff]: KIFF's list reads empty from then on.
+   */
+  private suspend fun installFromDial(confirmed: String, held: String = installHeld(), draft: Boolean = true, answeredAtKiff: Boolean = false): Pair<AppModel, Boolean> {
+    reads(held = held)
+    transport.answer(versions, 200, state(v2Live = false, v2Draft = draft))
+    transport.answer(switch2, 200, """{"switching":{"n":2,"draft":${if (draft) "\"dr_1\"" else "null"},"at":"2026-10-28T09:00:00Z"}}""")
+    transport.answer("GET /v1/me/agent-drafts/dr_1", 200, """{"id":"dr_1","agent_id":"refunds-1","status":"draft","version":"v3","cards":[]}""")
+    transport.answer(confirm, 200, confirmed)
+    transport.answer(live2, 200)
+    transport.answer(approve, 200)
+    val m = model()
+    if (answeredAtKiff) transport.answer("GET /v1/me/card-exceptions", 200, """{"exceptions":[]}""")
+    m.loadVersions("refunds-1")
+    val v2 = m.state.value.versions.getValue("refunds-1").first { it.n == 2 }
+    return m to m.useVersion(v2, "refunds-1", if (draft) "v3" else null)
+  }
+
+  private fun confirmHold() = KiffClient.json.parseToJsonElement(String(transport.requestsTo(confirm).single().body!!)).jsonObject["hold"]
+
+  @Test fun installingTheVersionFromTheDialAnswersCoachsHeldInstallUnderTheOneFingerprint() = runTest {
+    val (m, done) = installFromDial("""{"id":"dr_1","status":"confirmed","version":"v3","hold":{"id":"ce_7","status":"approved"}}""", answeredAtKiff = true)
+    assertTrue(done)
+    // The confirm names Coach's held call, so KIFF approves it with the Card.
+    assertEquals("ce_7", confirmHold()!!.jsonObject.getValue("id").jsonPrimitive.content)
+    assertEquals(listOf("Use version 2 of Refunds, with its Card, as Coach asked"), auth.asked)
+    assertTrue("approved with the confirm: no answer of its own", transport.requestsTo(approve).isEmpty())
+    assertTrue("Needs you lets it go", m.state.value.held.none { it.install != null })
+  }
+
+  @Test fun aKiffThatDoesntTakeItWithTheConfirmLeavesItInNeedsYouWithNoSecondFingerprint() = runTest {
+    val (m, done) = installFromDial("""{"id":"dr_1","status":"confirmed","version":"v3"}""")
+    assertTrue(done)
+    assertEquals(1, auth.asked.size)
+    assertTrue(transport.requestsTo(approve).isEmpty())
+    assertEquals(1, m.state.value.held.count { it.install != null })
+  }
+
+  /** Coach's held install naming [args] isn't this install's: the confirm names no hold, and it stays in Needs you. */
+  private suspend fun notThisOne(args: String) {
+    val (m, done) = installFromDial("""{"id":"dr_1","status":"confirmed","version":"v3"}""", held = installHeld(args = args))
+    assertTrue(done)
+    assertNull(confirmHold())
+    assertEquals(listOf("Use version 2 of Refunds, with its Card"), auth.asked)
+    assertEquals(1, m.state.value.held.size)
+  }
+
+  @Test fun aHeldInstallOfAnotherVersionIsNotTouched() = runTest { notThisOne("""{"taf":"taf_1","n":3}""") }
+
+  @Test fun aHeldInstallOfAnotherTafIsNotTouched() = runTest { notThisOne("""{"taf":"taf_9","n":2}""") }
+
+  /** Matched on KIFF's record of the taf (tafs cloud's id), never on a name in its words. */
+  @Test fun aHeldInstallNamingTheTafByNameIsNotTouched() = runTest { notThisOne("""{"taf":"Refunds","n":2}""") }
+
+  @Test fun aHeldInstallReadOnlyInPartStaysInNeedsYou() = runTest {
+    val partly = installHeld().removeSuffix("}") + ""","arguments_unavailable":true}"""
+    val (m, done) = installFromDial("""{"id":"dr_1","status":"confirmed","version":"v3"}""", held = partly)
+    assertTrue(done)
+    assertNull(confirmHold())
+    assertTrue(m.state.value.held.single().unreadable)
+  }
+
+  @Test fun withNoCardTheHeldInstallStaysAndNoFingerprintIsAddedForIt() = runTest {
+    val (m, done) = installFromDial("{}", draft = false)
+    assertTrue(done)
+    assertEquals("only the install's own", listOf("Use version 2 of Refunds"), auth.asked)
+    assertTrue(transport.requestsTo(approve).isEmpty())
+    assertEquals(1, m.state.value.held.count { it.install != null })
+  }
 }
