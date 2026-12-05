@@ -1472,6 +1472,7 @@ struct SetupComponentView: View {
         // where tafs cloud offers them (`TAFS_API_DOORS`): its switch alone decides, never the app.
         case .door: DoorDraftCard(component: c)
         case .drive: DriveCard(shown: shown)
+        case .appEvent: AppEventCard(component: c)
         case .steps: EmptyView()
         }
     }
