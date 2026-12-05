@@ -713,7 +713,7 @@ export async function handle(event: HTTPEvent, deps: Deps): Promise<HTTPResult> 
   // The Chrome extension's side panel, from its own origin: Chrome's preflight is answered before anything is read, and
   // its answers carry its origin (extension-cors.ts).
   const r = extensionPreflight(event) ?? await answer(event, withPlanqueLanguage(event, withKIFFLanguage(event, deps)));
-  logRequest(event, r.statusCode, Date.now() - began, r.statusCode >= 500 ? errorOf(r) : undefined);
+  logRequest(event, r.statusCode, Date.now() - began, r.statusCode >= 500 ? codeOf(r) : undefined);
   return secured(withExtensionCORS(event, r));
 }
 
@@ -756,29 +756,24 @@ const ROUTE_WORDS = new Set(("v1 account ai alerts answer apps archive archived 
 /**
  * One line per request, so a check can be confirmed from tafs cloud's own logs: the method, the route
  * with every part that isn't one of its fixed words masked, the status and how long it took, and for
- * a 5xx why, in tafs cloud's own words with anything that looks like an id or address masked. Never
- * a body, a token, a query, an id, an address or a name.
+ * a 5xx the answer's typed code. Never a body, an error's words (a 5xx answer can carry KIFF's or
+ * kiff/agents'), a token, a query, an id, an address or a name.
  */
-export function logRequest(event: HTTPEvent, status: number, ms: number, why?: string): void {
+export function logRequest(event: HTTPEvent, status: number, ms: number, code?: string): void {
   const route = event.rawPath.split("/").map((p) => (p === "" || ROUTE_WORDS.has(p) ? p : ":x")).join("/");
   const line: Record<string, unknown> = { event: "request", method: event.requestContext.http.method.toUpperCase(), route, status, ms };
-  if (why && status >= 500) line.why = maskedWhy(why);
+  if (code && status >= 500) line.code = code;
   console.log(JSON.stringify(line));
 }
 
-/** A 5xx answer's error, as it was sent. */
-function errorOf(r: HTTPResult): string | undefined {
+/** A 5xx answer's typed code, when it has one: an identifier, never words. */
+function codeOf(r: HTTPResult): string | undefined {
   try {
-    const e = (JSON.parse(String(r.body ?? "")) as { error?: unknown }).error;
-    return typeof e === "string" ? e : undefined;
+    const c = (JSON.parse(String(r.body ?? "")) as { code?: unknown }).code;
+    return typeof c === "string" && /^[a-z0-9_]{1,40}$/.test(c) ? c : undefined;
   } catch {
     return undefined;
   }
-}
-
-/** An error's words for the log: ids, addresses and long tokens masked, at most 200 characters. */
-export function maskedWhy(why: string): string {
-  return why.replace(/\S+@\S+/g, ":x").replace(/https?:\/\/\S+/g, ":x").replace(/[A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]{9,}/g, ":x").slice(0, 200);
 }
 
 
