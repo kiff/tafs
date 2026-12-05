@@ -85,6 +85,31 @@ class ConnectAppsOneRowTest {
     assertTrue(merged[1].connected)
   }
 
+  // The account's connected Sheets on page 1 by the managed sign-in; page 2 brings Sheets again by our reviewed app only, as planque
+  // lists reviewed routes on every page. The connection keeps its row, and both routes stay on it.
+  @Test fun aLaterPageNeverPushesOutTheRowThatHoldsTheAccountsConnection() {
+    val own = app(
+      "connector:p:googlesheets", "googlesheets", state = "connected",
+      routes = """{"entry":"connector:p:googlesheets","kind":"managed","state":"connected","grant":"g-managed"}""",
+    )
+    val reviewed = app("googlesheets@1", "googlesheets", routes = """{"entry":"googlesheets@1","kind":"own"}""")
+    val kept = mergedConnectApps(listOf(own), listOf(reviewed))
+    assertEquals(listOf("connector:p:googlesheets"), kept.map { it.entry })
+    assertTrue(kept.single().connected)
+    assertEquals(listOf("connector:p:googlesheets", "googlesheets@1"), kept.single().routes.map { it.entry })
+    val state = AppState(grants = listOf(grant("g-managed", "connector:p:googlesheets")))
+    assertEquals("the connection is still listed under the row", listOf("g-managed"), connectionsOf(state, kept.single()).map { it.id })
+    // A later row the person holds too takes the spot, still with both routes and both grants.
+    val ownToo = app("googlesheets@1", "googlesheets", state = "connected", routes = """{"entry":"googlesheets@1","kind":"own","state":"connected","grant":"g-own"}""")
+    val both = mergedConnectApps(listOf(own), listOf(ownToo)).single()
+    assertEquals("googlesheets@1", both.entry)
+    assertEquals(setOf("g-own", "g-managed"), both.grants)
+    // A row from a tafs cloud that sends no routes keeps its own entry as one.
+    val bare = mergedConnectApps(listOf(app("github-key@1", "github", state = "connected")), listOf(app("connector:p:github", "github"))).single()
+    assertEquals("github-key@1", bare.entry)
+    assertEquals(listOf("github-key@1", "connector:p:github"), bare.routes.map { it.entry })
+  }
+
   @Test fun rowsFromATafsCloudBeforeOneRowAreKeptByEntry() {
     val merged = mergedConnectApps(listOf(app("connector:p:gmail")), listOf(app("connector:p:gmail"), app("gmail@1")))
     assertEquals(listOf("connector:p:gmail", "gmail@1"), merged.map { it.entry })
