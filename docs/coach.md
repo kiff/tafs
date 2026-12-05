@@ -346,8 +346,8 @@ things (`runtime/src/cloud/approval.ts`):
   owner's choice on the Card, per write: "on its own, up to N a day" or "ask me each time".
   Coach recommends one from what the owner asked of the taf ("on its own" with their number
   if they asked for it hands-free, else "ask me each time"), with its reason in one clause,
-  and no app gets a fixed default; the owner decides
-  (`draft-the-card@69`). A managed app is never held for being new to tafs.
+  and no app gets a fixed default; the owner decides. Hands-free with no number said, Coach
+  asks once for it, as its own question, and never picks one (`draft-the-card@70`). A managed app is never held for being new to tafs.
   A draft that leaves one of the taf's tools on no Card is answered `failed: …` too, naming
   the tool, when no Card in force for the taf's agent covers it either (KIFF's
   `GET /v1/me/mandates`): KIFF refuses every call no Card covers (`no_mandate_issued`), reads
