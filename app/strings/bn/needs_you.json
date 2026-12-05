@@ -42,6 +42,11 @@
   "needs_you.extra_room": "বাড়তি জায়গা",
   "needs_you.extra_room_with": "{biometry} দিয়ে বাড়তি জায়গা",
   "needs_you.get_alert_when_call_waits": "কোনো কল আপনার উত্তরের অপেক্ষায় থাকলে, tafs বন্ধ থাকলেও, অ্যালার্ট পান।",
+  "needs_you.held_unread": {
+    "one": "এখানে দেখানো যায় না এমন ধরে রাখা কল: {count}টি। ধরে রাখা কিছুই আপনার অনুমোদন ছাড়া এগোয় না।",
+    "other": "এখানে দেখানো যায় না এমন ধরে রাখা কল: {count}টি। ধরে রাখা কিছুই আপনার অনুমোদন ছাড়া এগোয় না।"
+  },
+  "needs_you.held_unreadable": "এই ধরে রাখা কলটি পড়া যাচ্ছে না, তাই অনুমোদন দেওয়া যাবে না। আপনি এখনো এটি প্রত্যাখ্যান করতে পারেন।",
   "needs_you.install_from_card": "এর কার্ড থেকে ইনস্টল করুন: সংস্করণটি চালু হয়, তারপর Coach জানতে পারে।",
   "needs_you.ios_asks_next_confirming_sets": "এরপর iOS জিজ্ঞেস করে, তারপর {biometry}।",
   "needs_you.knocks": {

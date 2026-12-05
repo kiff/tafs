@@ -1761,6 +1761,11 @@
     <string name="needs_you_extra_room">Допълнителен лимит</string>
     <string name="needs_you_extra_room_with">Допълнителен лимит с %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Получавайте известие, когато заявка чака вашия отговор, дори когато tafs е затворен.</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="one">Задържани заявки, които не могат да се покажат тук: %1$s. Нищо задържано не продължава без вашето одобрение.</item>
+        <item quantity="other">Задържани заявки, които не могат да се покажат тук: %1$s. Нищо задържано не продължава без вашето одобрение.</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">Тази задържана заявка не може да бъде прочетена, затова не може да се одобри. Все пак можете да я откажете.</string>
     <string name="needs_you_install_from_card">Инсталирайте я от картата ѝ: версията става активна, после Coach разбира.</string>
     <string name="needs_you_ios_asks_next_confirming_sets">След това пита iOS, после %1$s.</string>
     <plurals name="needs_you_knocks">

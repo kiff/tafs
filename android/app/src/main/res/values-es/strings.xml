@@ -1761,6 +1761,11 @@
     <string name="needs_you_extra_room">Margen extra</string>
     <string name="needs_you_extra_room_with">Margen extra con %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Recibe una alerta cuando una llamada espere tu respuesta, aunque tafs esté cerrado.</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="one">Llamadas retenidas que no se pueden mostrar aquí: %1$s. Nada retenido sigue adelante sin tu aprobación.</item>
+        <item quantity="other">Llamadas retenidas que no se pueden mostrar aquí: %1$s. Nada retenido sigue adelante sin tu aprobación.</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">Esta llamada retenida no se puede leer, así que no se puede aprobar. Aún puedes rechazarla.</string>
     <string name="needs_you_install_from_card">Instálala desde su tarjeta: la versión se activa y luego Coach se entera.</string>
     <string name="needs_you_ios_asks_next_confirming_sets">A continuación pregunta iOS, luego %1$s.</string>
     <plurals name="needs_you_knocks">

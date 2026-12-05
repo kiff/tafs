@@ -312,7 +312,7 @@ describe("KIFF's alerts", () => {
       console.warn = warn;
       console.error = error;
     }
-    expect(warned.every((m) => m.includes("no run has paused on this hold yet"))).toBe(true);
+    expect(warned.every((m) => m.includes("NotPausedYet") && !m.includes("no run has paused"))).toBe(true);
     expect(warned).toHaveLength(FORWARD_TRIES + 2);
     expect(errors).toEqual([]);
     expect(apns.sent).toHaveLength(2); // the phones were told once

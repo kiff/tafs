@@ -369,6 +369,33 @@ object KiffMapping {
     return VersionInstall(taf, n)
   }
 
+  /** KIFF's held lines (`details`): each a string, or null when the field is missing or any line doesn't read as text. */
+  internal fun heldLines(v: JsonElement?): List<String>? =
+    (v as? JsonArray)?.map { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content ?: return null }?.map { visible(it) }
+
+  private fun sent(v: JsonElement?): Boolean = v != null && v !is JsonNull
+  private fun notText(v: JsonElement?): Boolean = sent(v) && !(v is JsonPrimitive && v.isString)
+  private fun whole(v: JsonElement?): Boolean = v is JsonPrimitive && !v.isString && v.content.toLongOrNull() != null
+
+  /** KIFF's amount as it sends it: `minor` and `scale` whole numbers, and a `unit` that is text or absent. */
+  private fun amountReads(v: JsonElement?): Boolean =
+    (v as? JsonObject)?.let { o -> whole(o["minor"]) && whole(o["scale"]) && (!sent(o["unit"]) || !notText(o["unit"])) } == true
+
+  /**
+   * Whether something the person must see before saying yes was sent but can't be read or drawn here: then the call is listed with
+   * Refuse only (`needs_you.held_unreadable`), never Approve once, Extra room, Change, a next step or Allow. The same field list on
+   * every app: KIFF's line (`summary`), the amount and its text, every argument written out (`details`, where a send's recipient
+   * is), the arguments themselves, and the mail. The taf's own words (`taf_about`, `taf_reason`) count neither way.
+   */
+  internal fun unreadable(e: CardException, kiffDetails: List<String>? = heldLines(e.details)): Boolean {
+    val unavailable = e.argumentsUnavailable
+    return notText(e.summary) || (sent(e.amount) && !amountReads(e.amount)) || notText(e.amountText) ||
+      (sent(e.details) && kiffDetails == null) ||
+      (sent(e.mail) && HeldMail.read(e.mail) == null) ||
+      (sent(unavailable) && (unavailable !is JsonPrimitive || unavailable.isString || unavailable.content != "false")) ||
+      e.argumentsUnread || (kiffDetails?.isNotEmpty() == true && e.arguments == null)
+  }
+
   /** The called-for answer of a held call: what the owner reads, and what they sign. [coach]: see [install]. */
   fun held(e: CardException, coach: String? = null): HeldCall {
     // Coach's install of a version keeps KIFF's title ("Install a version") but isn't drawn as a call: no `n:`/`taf:` Details,
@@ -383,6 +410,9 @@ object KiffMapping {
     // its arguments, as KIFF keeps them (kiff/tafs#102).
     val name = visible(says(e.action, e.title))
     val summary = if (e.arguments == null) "$name ${visible(e.entityId)}" else name
+    // KIFF's detail lines (held_words.go): the app draws its own from the call, but a line KIFF sent that doesn't read leaves Refuse only.
+    val kiffDetails = heldLines(e.details)
+    val unread = unreadable(e, kiffDetails)
     return HeldCall(
       id = heldId(e.id),
       tafId = e.subject,
@@ -394,7 +424,8 @@ object KiffMapping {
       expiresAt = e.expiresAt ?: e.createdAt.plus(Duration.ofMinutes(10)),
       kiffId = e.id,
       proposalId = e.proposalId,
-      approvableOnce = e.canApproveOnce ?: true,
+      approvableOnce = (e.canApproveOnce ?: true) && !unread,
+      unreadable = unread,
       accountingVersion = e.accountingVersion,
       nextSteps = e.nextSteps ?: emptyList(),
       details = if (installs != null) emptyList() else details(e),

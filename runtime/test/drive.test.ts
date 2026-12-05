@@ -296,6 +296,79 @@ describe("a drive, from the phone", () => {
     }
   });
 
+  // 5 Dec, the OPPO: a read-only Outlook taf's rules came as `rules: []` under an Agree, with no line to read. In a chat that
+  // connects an app, that Agree is refused by tafs cloud, whatever the app draws; Change them still goes, and a taf with no
+  // app agrees to `rules: []` as before.
+  it("refuses an Agree to rules that list nothing in a chat that connects an app, by its button or its old form", async () => {
+    const blank = async (app: "sign_in" | "planque" | "none") => {
+      const w = await world();
+      const run = await w.agents.api.startRun(T, COACH, "Set up Inbox summaries", { requester: { kind: "member", id: ANA }, session: w.session });
+      const stored = w.agents.runs.find((r) => r.id === run.id)!;
+      if (app === "sign_in") w.agents.show(stored, { type: "sign_in", id: "s1", grant: "gr_1", text: "Sign in at Outlook", answer: "signed in" });
+      if (app === "planque") {
+        const list = w.agents.events.get(stored.session!) ?? [];
+        list.push({ session: stored.session!, run: stored.id, seq: list.length + 1, time: "2026-10-23T10:00:00Z", kind: "tool_call", body: { tool: "planque", input: { action: "request", server: "outlook" }, call_id: "c1" } });
+        w.agents.events.set(stored.session!, list);
+      }
+      w.agents.show(stored, { type: "notice", id: "n1", text: "What Inbox summaries may do in your Outlook.", rules: [] });
+      w.agents.ask(stored, { type: "confirm", id: "agree1", agrees: "n1", text: "Agree to these rules?", options: [{ label: "Agree", value: "agree" }, { label: "Change them", value: "change" }] });
+      const answer = () => (stored.requirements ?? []).find((q) => (q.input as { id?: string }).id === "agree1")?.result as { answer?: unknown } | undefined;
+      return { w, answer };
+    };
+    for (const app of ["sign_in", "planque"] as const) {
+      const { w, answer } = await blank(app);
+      expect(await w.call("POST", `/v1/tafs/${COACH}/components/agree1/answer`, { answer: "agree", session: w.session }), app).toMatchObject({ status: 409, body: { code: "rules_blank" } });
+      expect(await w.call("POST", `/v1/tafs/${COACH}/messages`, { text: "[confirm agree1] agree", session: w.session }), app).toMatchObject({ status: 409, body: { code: "rules_blank" } });
+      expect(answer()).toBeUndefined();
+      // Change them goes: Coach shows the rules again.
+      expect((await w.call("POST", `/v1/tafs/${COACH}/components/agree1/answer`, { answer: "change", session: w.session })).status).toBe(200);
+      expect(answer()).toMatchObject({ answer: "change" });
+    }
+    // A taf with no app: `rules: []` is agreed as before.
+    const { w, answer } = await blank("none");
+    expect((await w.call("POST", `/v1/tafs/${COACH}/components/agree1/answer`, { answer: "agree", session: w.session })).status).toBe(200);
+    expect(answer()).toMatchObject({ answer: "agree" });
+  });
+
+  // 5 Dec, the OPPO, as it was: the rules notice held two read rules, but its rule lines never reached its text, so the
+  // app drew a lead-in alone over an Agree. An Agree under a notice with fewer rows than rules is refused; one with a row
+  // a rule goes. A notice the chat doesn't hold is refused, and a chat that can't be read answers 503: never through blind.
+  it("refuses an Agree under a notice that doesn't draw each rule, or that the chat doesn't hold, and waits on a chat it can't read", async () => {
+    const READS = [
+      { tool: "outlook_list_messages", title: "Messages listed", over: "refuse", limits: [{ count: 200, window: "calendar_day" }] },
+      { tool: "outlook_get_message", title: "Messages read", over: "refuse", limits: [{ count: 200, window: "calendar_day" }] },
+    ];
+    const shown = async (text: string | undefined) => {
+      const w = await world();
+      const run = await w.agents.api.startRun(T, COACH, "Set up Inbox summaries", { requester: { kind: "member", id: ANA }, session: w.session });
+      const stored = w.agents.runs.find((r) => r.id === run.id)!;
+      w.agents.show(stored, { type: "sign_in", id: "s1", grant: "gr_1", text: "Sign in at Outlook", answer: "signed in" });
+      if (text !== undefined) w.agents.show(stored, { type: "notice", id: "n1", title: "Inbox summaries' rules", text, rules: READS });
+      w.agents.ask(stored, { type: "confirm", id: "agree1", agrees: "n1", text: "Agree to these rules?", options: [{ label: "Agree", value: "agree" }, { label: "Change them", value: "change" }] });
+      const answer = () => (stored.requirements ?? []).find((q) => (q.input as { id?: string }).id === "agree1")?.result as { answer?: unknown } | undefined;
+      return { w, answer };
+    };
+    // The owner's: one row (a lead-in) over two rules.
+    for (const text of ["Here is what Inbox summaries may do.", undefined]) {
+      const { w, answer } = await shown(text);
+      expect(await w.call("POST", `/v1/tafs/${COACH}/components/agree1/answer`, { answer: "agree", session: w.session })).toMatchObject({ status: 409, body: { code: "rules_blank" } });
+      expect(await w.call("POST", `/v1/tafs/${COACH}/messages`, { text: "[confirm agree1] agree", session: w.session })).toMatchObject({ status: 409, body: { code: "rules_blank" } });
+      expect(answer()).toBeUndefined();
+      expect((await w.call("POST", `/v1/tafs/${COACH}/components/agree1/answer`, { answer: "change", session: w.session })).status).toBe(200);
+    }
+    // A row a rule: Agree goes.
+    const drawn = await shown("List your messages, up to 200 a day (KIFF adds it)\nRead a message, up to 200 a day (KIFF adds it)");
+    expect((await drawn.w.call("POST", `/v1/tafs/${COACH}/components/agree1/answer`, { answer: "agree", session: drawn.w.session })).status).toBe(200);
+    expect(drawn.answer()).toMatchObject({ answer: "agree" });
+    // A chat that can't be read: 503, nothing agreed.
+    const unread = await shown("List your messages\nRead a message");
+    const real = unread.w.agents.api.session.bind(unread.w.agents.api);
+    // Only the check's own read fails: the card is found first, as in a read that fails half-way.
+    unread.w.agents.api.session = async (...a: Parameters<typeof real>) => (new Error().stack ?? "").includes("blindRulesAgree") ? Promise.reject(new Error("down")) : real(...a);
+    expect(await unread.w.call("POST", `/v1/tafs/${COACH}/components/agree1/answer`, { answer: "agree", session: unread.w.session })).toMatchObject({ status: 503, body: { code: "chat_unread" } });
+    expect(unread.answer()).toBeUndefined();
+  });
+
   it("answers a card as before with no drive, or once it stopped", async () => {
     const w = await world();
     const answer = await rulesCard(w);

@@ -1761,6 +1761,11 @@
     <string name="needs_you_extra_room">Lisaruum</string>
     <string name="needs_you_extra_room_with">Lisaruum %1$s abil</string>
     <string name="needs_you_get_alert_when_call_waits">Saa teavitus, kui päring ootab sinu vastust, isegi kui tafs on suletud.</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="one">Kinni peetud päringud, mida siin näidata ei saa: %1$s. Midagi kinni peetut ei tehta ilma sinu nõusolekuta.</item>
+        <item quantity="other">Kinni peetud päringud, mida siin näidata ei saa: %1$s. Midagi kinni peetut ei tehta ilma sinu nõusolekuta.</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">Seda kinni peetud päringut ei saa lugeda, seega ei saa seda kinnitada. Keelduda saad ikka.</string>
     <string name="needs_you_install_from_card">Paigalda see selle kaardilt: versioon võetakse kasutusele, siis saab Coach teada.</string>
     <string name="needs_you_ios_asks_next_confirming_sets">Järgmiseks küsib iOS, siis kinnitad %1$s abil.</string>
     <plurals name="needs_you_knocks">

@@ -1761,6 +1761,11 @@
     <string name="needs_you_extra_room">Լրացուցիչ տարածք</string>
     <string name="needs_you_extra_room_with">Լրացուցիչ տարածք՝ %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Ստացեք ծանուցում, երբ զանգը սպասում է ձեր պատասխանին, նույնիսկ երբ tafs-ը փակ է։</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="one">Պահված զանգեր, որոնք այստեղ հնարավոր չէ ցույց տալ՝ %1$s։ Պահված ոչինչ առանց ձեր հաստատման չի շարունակվում։</item>
+        <item quantity="other">Պահված զանգեր, որոնք այստեղ հնարավոր չէ ցույց տալ՝ %1$s։ Պահված ոչինչ առանց ձեր հաստատման չի շարունակվում։</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">Այս պահված զանգը հնարավոր չէ կարդալ, ուստի այն հնարավոր չէ հաստատել։ Դուք դեռ կարող եք մերժել այն։</string>
     <string name="needs_you_install_from_card">Տեղադրեք այն իր քարտից․ տարբերակը դառնում է ակտիվ, ապա Coach-ը իմանում է։</string>
     <string name="needs_you_ios_asks_next_confirming_sets">iOS-ը հաջորդը կհարցնի, ապա՝ %1$s։</string>
     <plurals name="needs_you_knocks">

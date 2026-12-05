@@ -42,6 +42,11 @@
   "needs_you.extra_room": "Нэмэлт зай",
   "needs_you.extra_room_with": "{biometry}-ээр нэмэлт зай",
   "needs_you.get_alert_when_call_waits": "Дуудлага таны хариуг хүлээх үед tafs хаалттай байсан ч мэдэгдэл аваарай.",
+  "needs_you.held_unread": {
+    "one": "Энд харуулах боломжгүй түр барьсан дуудлага: {count}. Түр барьсан юу ч таны зөвшөөрөлгүйгээр үргэлжлэхгүй.",
+    "other": "Энд харуулах боломжгүй түр барьсан дуудлага: {count}. Түр барьсан юу ч таны зөвшөөрөлгүйгээр үргэлжлэхгүй."
+  },
+  "needs_you.held_unreadable": "Энэ түр барьсан дуудлагыг уншиж чадахгүй тул батлах боломжгүй. Та татгалзаж болно.",
   "needs_you.install_from_card": "Түүний картаас суулгана уу: хувилбар идэвхжиж, дараа нь Coach мэднэ.",
   "needs_you.ios_asks_next_confirming_sets": "Дараа нь iOS асууна, тэгээд {biometry}.",
   "needs_you.knocks": {

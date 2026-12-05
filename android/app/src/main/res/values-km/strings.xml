@@ -1700,6 +1700,10 @@
     <string name="needs_you_extra_room">កន្លែងបន្ថែម</string>
     <string name="needs_you_extra_room_with">កន្លែងបន្ថែមដោយ %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">ទទួលការជូនដំណឹងនៅពេលការហៅមួយរង់ចាំចម្លើយរបស់អ្នក ទោះ tafs បិទក៏ដោយ។</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="other">ការហៅដែលផ្អាកទុក ដែលមិនអាចបង្ហាញនៅទីនេះ៖ %1$s។ គ្មានអ្វីដែលផ្អាកទុកបន្តដោយគ្មានការយល់ព្រមរបស់អ្នកទេ។</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">មិនអាចអានការហៅដែលផ្អាកទុកនេះបានទេ ដូច្នេះមិនអាចយល់ព្រមបានទេ។ អ្នកនៅតែអាចបដិសេធវាបាន។</string>
     <string name="needs_you_install_from_card">ដំឡើងវាពីកាតរបស់វា៖ កំណែចាប់ផ្តើមដំណើរការ បន្ទាប់មក Coach ដឹង។</string>
     <string name="needs_you_ios_asks_next_confirming_sets">iOS សួរបន្ទាប់ រួច %1$s។</string>
     <plurals name="needs_you_knocks">

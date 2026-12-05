@@ -28,8 +28,8 @@ Proposes a taf's rules and drafts its Card. Use when the rules are proposed or a
   what was asked, as that Card's new version, never a second Card. None read: say so, and stop.
   Show them as a notice (tone info, a title, one short line per rule, and where it's
   kept if not on the Card: "the connection keeps it", "KIFF adds it", "in its
-  instructions"), with rules: per tool (by its name in the request), every write the draft covers (browse_open, browse_act too; no owner's limit: over refuse, "KIFF adds it"), its over (or each figure's) and only
-  the owner's figures, as on the Card (no tools: rules: [], agreed all the same); a rule's title names what's counted, with no digit; its text is the notice, always written out, never empty, never lines or lang, and states every limit the Card will hold, in digits ("10 a day", "1 per order"); then a confirm with agrees: its id, and two options
+  instructions"), with rules: per tool (by its name in the request), every tool the draft covers, reads too (a read, browse_open, browse_act: no owner's limit: over refuse, "KIFF adds it"), its over (or each figure's) and only
+  the owner's figures, as on the Card (no app: rules: [], agreed all the same); a rule's title names what's counted, with no digit; its text is the notice, always written out, never empty, never lines or lang, and states every limit the Card will hold, in digits ("10 a day", "1 per order"); then a confirm with agrees: its id, and two options
   only, Agree (value agree) and Change something; never another rule as an option: ask it as its own question
   first, and put the answer in the rules. Before the notice, a sign-in's setup reads are done.
   The confirm comes right after its notice, in the same turn; then nothing

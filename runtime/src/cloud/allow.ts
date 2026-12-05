@@ -10,6 +10,7 @@
  */
 import { ask, type Fetch, KIFF_API, KIFFError } from "./kiff.js";
 import { type Lang, plural, wordsIn } from "./words/index.js";
+import { errorKind } from "./logsafe.js";
 
 /** One Card limit the held call is outside, as `GET /v1/me/card-exceptions/{id}` carries it. */
 export interface Breach {
@@ -290,7 +291,7 @@ export async function allowOffer(exception: string, round: boolean, d: AllowDeps
   try {
     would = wouldWords(await ask<Replay>(d.token, "POST", `/v1/me/agent-drafts/${encodeURIComponent(draft.draft)}/replay`, { days: REPLAY_DAYS }, doFetch, base), d.lang);
   } catch (err) {
-    d.log?.(`allow: the replay of ${draft.draft} failed (${err instanceof Error ? err.message : String(err)}); the offer goes without it`);
+    d.log?.(`allow: the replay of ${draft.draft} failed (${errorKind(err)}); the offer goes without it`);
   }
   return {
     offer: {

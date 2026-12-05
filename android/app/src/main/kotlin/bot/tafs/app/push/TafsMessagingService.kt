@@ -13,7 +13,11 @@ class TafsMessagingService : FirebaseMessagingService() {
     val notifier = AlertNotifier(applicationContext)
     // A held call came or went: Needs you is read again and kept for the watch by a job, the app open or not (docs/watch-wear.md,
     // Delivery). The watch's own alert and Inbox line come from that, never from this notification.
-    if (AlertPayload.heldCall(message.data)) bot.tafs.app.watch.WatchResultsWork.needsYou(applicationContext)
+    if (AlertPayload.heldCall(message.data)) {
+      bot.tafs.app.watch.WatchResultsWork.needsYou(applicationContext)
+      // And with the app up, its Needs you and chat read KIFF's held calls again, so the call shows while it waits.
+      (application as TafsApplication).changeArrived(Alert.Changed(bot.tafs.app.app.AppModel.HELD_CHANGE, null))
+    }
     when (val alert = AlertPayload.parse(message.data)) {
       is Alert.Show -> {
         notifier.show(alert)

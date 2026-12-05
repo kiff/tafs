@@ -2005,6 +2005,15 @@
     <string name="needs_you_extra_room">مساحة إضافية</string>
     <string name="needs_you_extra_room_with">مساحة إضافية بـ %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">احصل على تنبيه عندما ينتظر طلب استدعاء ردك، حتى مع إغلاق tafs.</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="zero">استدعاءات معلّقة لا يمكن عرضها هنا: %1$s. لا يمضي أي شيء معلّق دون موافقتك.</item>
+        <item quantity="one">استدعاءات معلّقة لا يمكن عرضها هنا: %1$s. لا يمضي أي شيء معلّق دون موافقتك.</item>
+        <item quantity="two">استدعاءات معلّقة لا يمكن عرضها هنا: %1$s. لا يمضي أي شيء معلّق دون موافقتك.</item>
+        <item quantity="few">استدعاءات معلّقة لا يمكن عرضها هنا: %1$s. لا يمضي أي شيء معلّق دون موافقتك.</item>
+        <item quantity="many">استدعاءات معلّقة لا يمكن عرضها هنا: %1$s. لا يمضي أي شيء معلّق دون موافقتك.</item>
+        <item quantity="other">استدعاءات معلّقة لا يمكن عرضها هنا: %1$s. لا يمضي أي شيء معلّق دون موافقتك.</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">لا يمكن قراءة هذا الاستدعاء المعلّق، لذا لا يمكن الموافقة عليه. لا يزال بإمكانك رفضه.</string>
     <string name="needs_you_install_from_card">ثبّته من بطاقته: تصبح النسخة فعّالة ثم يعلم Coach.</string>
     <string name="needs_you_ios_asks_next_confirming_sets">يطلب iOS بعد ذلك، ثم %1$s.</string>
     <plurals name="needs_you_knocks">

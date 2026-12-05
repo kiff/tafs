@@ -435770,6 +435770,863 @@
         }
       }
     },
+    "needs_you.held_unreadable": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن قراءة هذا الاستدعاء المعلّق، لذا لا يمكن الموافقة عليه. لا يزال بإمكانك رفضه."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu saxlanılan çağırış oxuna bilmir, ona görə təsdiqlənə bilməz. Yenə də onu rədd edə bilərsiniz."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тази задържана заявка не може да бъде прочетена, затова не може да се одобри. Все пак можете да я откажете."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ধরে রাখা কলটি পড়া যাচ্ছে না, তাই অনুমোদন দেওয়া যাবে না। আপনি এখনো এটি প্রত্যাখ্যান করতে পারেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquesta crida retinguda no es pot llegir, així que no es pot aprovar. Encara la pots rebutjar."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto zadržené volání nelze přečíst, proto ho nelze schválit. Stále ho můžete odmítnout."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser zurückgehaltene Aufruf ist nicht lesbar und kann daher nicht genehmigt werden. Ablehnen kannst du ihn trotzdem."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This held call can't be read, so it can't be approved. You can still refuse it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta llamada retenida no se puede leer, así que no se puede aprobar. Aún puedes rechazarla."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seda kinni peetud päringut ei saa lugeda, seega ei saa seda kinnitada. Keelduda saad ikka."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet appel retenu est illisible, il ne peut donc pas être approuvé. Vous pouvez toujours le refuser."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אי אפשר לקרוא את הקריאה המוחזקת הזאת, ולכן אי אפשר לאשר אותה. עדיין אפשר לסרב לה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह रोकी गई कॉल पढ़ी नहीं जा सकती, इसलिए इसे मंज़ूरी नहीं दी जा सकती। आप अब भी इसे अस्वीकार कर सकते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj zadržani poziv ne može se pročitati, pa se ne može odobriti. I dalje ga možete odbiti."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a visszatartott hívás nem olvasható, ezért nem hagyható jóvá. Elutasítani továbbra is lehet."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս պահված զանգը հնարավոր չէ կարդալ, ուստի այն հնարավոր չէ հաստատել։ Դուք դեռ կարող եք մերժել այն։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panggilan yang ditahan ini tidak bisa dibaca, jadi tidak bisa disetujui. Anda tetap bisa menolaknya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa chiamata trattenuta non è leggibile, quindi non può essere approvata. Puoi comunque rifiutarla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この保留中の呼び出しは読み取れないため、承認できません。拒否はできます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამ დაკავებული ზარის წაკითხვა შეუძლებელია, ამიტომ მისი დამტკიცება შეუძლებელია. მისი უარყოფა მაინც შეგიძლიათ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មិនអាចអានការហៅដែលផ្អាកទុកនេះបានទេ ដូច្នេះមិនអាចយល់ព្រមបានទេ។ អ្នកនៅតែអាចបដិសេធវាបាន។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 보류된 호출을 읽을 수 없어 승인할 수 없습니다. 거부는 계속 할 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບໍ່ສາມາດອ່ານການໂທທີ່ພັກໄວ້ນີ້ໄດ້ ຈຶ່ງອະນຸມັດບໍ່ໄດ້. ທ່ານຍັງປະຕິເສດມັນໄດ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šios sulaikytos užklausos neįmanoma perskaityti, todėl jos patvirtinti negalima. Vis tiek galite ją atmesti."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šo aizturēto izsaukumu nevar nolasīt, tāpēc to nevar apstiprināt. Tu joprojām vari to noraidīt."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ова задржано барање не може да се прочита, па не може да се одобри. Сѐ уште можете да го одбиете."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ түр барьсан дуудлагыг уншиж чадахгүй тул батлах боломжгүй. Та татгалзаж болно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो रोकिएको कल पढ्न सकिँदैन, त्यसैले स्वीकृत गर्न सकिँदैन। तपाईं अझै यसलाई अस्वीकार गर्न सक्नुहुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze vastgehouden aanroep is niet leesbaar, dus kan hij niet worden goedgekeurd. Weigeren kan nog altijd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tego oczekującego wywołania nie da się odczytać, więc nie można go zatwierdzić. Nadal możesz je odrzucić."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta chamada retida não pode ser lida, por isso não pode ser aprovada. Pode sempre recusá-la."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta chamada retida não pode ser lida, então não pode ser aprovada. Você ainda pode recusá-la."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest apel reținut nu poate fi citit, deci nu poate fi aprobat. Îl poți refuza în continuare."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto pozdržané volanie sa nedá prečítať, preto ho nemožno schváliť. Stále ho môžete odmietnuť."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tega zadržanega klica ni mogoče prebrati, zato ga ni mogoče odobriti. Še vedno ga lahko zavrnete."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjo thirrje e mbajtur nuk mund të lexohet, ndaj nuk mund të miratohet. Mund ta refuzoni gjithsesi."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj zadržani poziv ne može da se pročita, pa ne može da se odobri. I dalje možete da ga odbijete."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อ่านการเรียกที่พักไว้นี้ไม่ได้ จึงอนุมัติไม่ได้ คุณยังปฏิเสธได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu saklanan çagyryşy okap bolmaýar, şonuň üçin ony tassyklap bolmaýar. Ony henizem ret edip bilersiňiz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu tutulan çağrı okunamıyor, bu yüzden onaylanamaz. Yine de reddedebilirsiniz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ روکی گئی کال پڑھی نہیں جا سکتی، اس لیے اسے منظور نہیں کیا جا سکتا۔ آپ اب بھی اسے مسترد کر سکتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không đọc được lượt gọi đang giữ này nên không thể phê duyệt. Bạn vẫn có thể từ chối."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取這次已保留的呼叫，因此無法核准。您仍可拒絕。"
+          }
+        }
+      }
+    },
+    "needs_you.held_unread|few": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استدعاءات معلّقة لا يمكن عرضها هنا: %1$@. لا يمضي أي شيء معلّق دون موافقتك."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadržená volání, která tu nelze zobrazit: %1$@. Nic zadrženého neproběhne bez vašeho souhlasu."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadržani pozivi koji se ovdje ne mogu prikazati: %1$@. Ništa zadržano ne ide dalje bez vašeg odobrenja."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sulaikytos užklausos, kurių čia negalima parodyti: %1$@. Niekas sulaikyta nevykdoma be jūsų pritarimo."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oczekujące wywołania, których nie da się tu pokazać: %1$@. Nic wstrzymanego nie zostanie wykonane bez Twojej zgody."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apeluri reținute care nu pot fi afișate aici: %1$@. Nimic reținut nu merge mai departe fără aprobarea ta."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pozdržané volania, ktoré tu nemožno zobraziť: %1$@. Nič pozdržané neprebehne bez vášho súhlasu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadržani klici, ki jih tu ni mogoče prikazati: %1$@. Nič zadržanega se ne izvede brez vaše odobritve."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadržani pozivi koji ne mogu da se prikažu ovde: %1$@. Ništa zadržano ne ide dalje bez vašeg odobrenja."
+          }
+        }
+      }
+    },
+    "needs_you.held_unread|many": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استدعاءات معلّقة لا يمكن عرضها هنا: %1$@. لا يمضي أي شيء معلّق دون موافقتك."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oczekujące wywołania, których nie da się tu pokazać: %1$@. Nic wstrzymanego nie zostanie wykonane bez Twojej zgody."
+          }
+        }
+      }
+    },
+    "needs_you.held_unread|one": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استدعاءات معلّقة لا يمكن عرضها هنا: %1$@. لا يمضي أي شيء معلّق دون موافقتك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burada göstərilə bilməyən saxlanılan çağırışlar: %1$@. Saxlanılan heç nə sizin təsdiqiniz olmadan davam etmir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задържани заявки, които не могат да се покажат тук: %1$@. Нищо задържано не продължава без вашето одобрение."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এখানে দেখানো যায় না এমন ধরে রাখা কল: %1$@টি। ধরে রাখা কিছুই আপনার অনুমোদন ছাড়া এগোয় না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crides retingudes que no es poden mostrar aquí: %1$@. Res del que està retingut tira endavant sense la teva aprovació."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadržená volání, která tu nelze zobrazit: %1$@. Nic zadrženého neproběhne bez vašeho souhlasu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurückgehaltene Aufrufe, die hier nicht angezeigt werden können: %1$@. Nichts Zurückgehaltenes läuft ohne deine Zustimmung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ held call can't be shown here. It doesn't go ahead without your approval."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamadas retenidas que no se pueden mostrar aquí: %1$@. Nada retenido sigue adelante sin tu aprobación."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kinni peetud päringud, mida siin näidata ei saa: %1$@. Midagi kinni peetut ei tehta ilma sinu nõusolekuta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appels retenus qui ne peuvent pas s'afficher ici : %1$@. Rien de ce qui est retenu ne se fait sans votre accord."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קריאות מוחזקות שאי אפשר להציג כאן: %1$@. שום דבר מוחזק לא מתקדם בלי האישור שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यहाँ न दिखाई जा सकने वाली रोकी गई कॉल: %1$@। रोकी गई कोई भी चीज़ आपकी मंज़ूरी के बिना आगे नहीं बढ़ती।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadržani pozivi koji se ovdje ne mogu prikazati: %1$@. Ništa zadržano ne ide dalje bez vašeg odobrenja."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Itt nem megjeleníthető visszatartott hívások: %1$@. Semmi visszatartott nem megy tovább a jóváhagyásod nélkül."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պահված զանգեր, որոնք այստեղ հնարավոր չէ ցույց տալ՝ %1$@։ Պահված ոչինչ առանց ձեր հաստատման չի շարունակվում։"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiamate trattenute che non si possono mostrare qui: %1$@. Niente di trattenuto va avanti senza la tua approvazione."
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაკავებული ზარები, რომელთა ჩვენებაც აქ შეუძლებელია: %1$@. არაფერი დაკავებული არ გაგრძელდება თქვენი თანხმობის გარეშე."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sulaikytos užklausos, kurių čia negalima parodyti: %1$@. Niekas sulaikyta nevykdoma be jūsų pritarimo."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aizturētie izsaukumi, ko šeit nevar parādīt: %1$@. Nekas aizturēts netiek izpildīts bez tava apstiprinājuma."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задржани барања што не можат да се прикажат тука: %1$@. Ништо задржано не продолжува без ваше одобрување."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энд харуулах боломжгүй түр барьсан дуудлага: %1$@. Түр барьсан юу ч таны зөвшөөрөлгүйгээр үргэлжлэхгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यहाँ देखाउन नसकिने रोकिएका कलहरू: %1$@। रोकिएको केही पनि तपाईंको स्वीकृतिबिना अघि बढ्दैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vastgehouden aanroepen die hier niet getoond kunnen worden: %1$@. Niets wat is vastgehouden gaat door zonder jouw goedkeuring."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oczekujące wywołania, których nie da się tu pokazać: %1$@. Nic wstrzymanego nie zostanie wykonane bez Twojej zgody."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chamadas retidas que não podem ser mostradas aqui: %1$@. Nada do que está retido avança sem a sua aprovação."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chamadas retidas que não podem ser mostradas aqui: %1$@. Nada do que está retido avança sem a sua aprovação."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apeluri reținute care nu pot fi afișate aici: %1$@. Nimic reținut nu merge mai departe fără aprobarea ta."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pozdržané volania, ktoré tu nemožno zobraziť: %1$@. Nič pozdržané neprebehne bez vášho súhlasu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadržani klici, ki jih tu ni mogoče prikazati: %1$@. Nič zadržanega se ne izvede brez vaše odobritve."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thirrje të mbajtura që nuk mund të shfaqen këtu: %1$@. Asgjë e mbajtur nuk vazhdon pa miratimin tuaj."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadržani pozivi koji ne mogu da se prikažu ovde: %1$@. Ništa zadržano ne ide dalje bez vašeg odobrenja."
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ýerde görkezip bolmaýan saklanan çagyryşlar: %1$@. Saklanan hiç zat siziň tassyklamaňyz bolmasa dowam etmeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burada gösterilemeyen tutulan çağrılar: %1$@. Tutulan hiçbir şey onayınız olmadan ilerlemez."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "روکی گئی کالیں جو یہاں نہیں دکھائی جا سکتیں: %1$@۔ روکی گئی کوئی چیز آپ کی منظوری کے بغیر آگے نہیں بڑھتی۔"
+          }
+        }
+      }
+    },
+    "needs_you.held_unread|other": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استدعاءات معلّقة لا يمكن عرضها هنا: %1$@. لا يمضي أي شيء معلّق دون موافقتك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burada göstərilə bilməyən saxlanılan çağırışlar: %1$@. Saxlanılan heç nə sizin təsdiqiniz olmadan davam etmir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задържани заявки, които не могат да се покажат тук: %1$@. Нищо задържано не продължава без вашето одобрение."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এখানে দেখানো যায় না এমন ধরে রাখা কল: %1$@টি। ধরে রাখা কিছুই আপনার অনুমোদন ছাড়া এগোয় না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crides retingudes que no es poden mostrar aquí: %1$@. Res del que està retingut tira endavant sense la teva aprovació."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadržená volání, která tu nelze zobrazit: %1$@. Nic zadrženého neproběhne bez vašeho souhlasu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurückgehaltene Aufrufe, die hier nicht angezeigt werden können: %1$@. Nichts Zurückgehaltenes läuft ohne deine Zustimmung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ held calls can't be shown here. None of them goes ahead without your approval."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamadas retenidas que no se pueden mostrar aquí: %1$@. Nada retenido sigue adelante sin tu aprobación."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kinni peetud päringud, mida siin näidata ei saa: %1$@. Midagi kinni peetut ei tehta ilma sinu nõusolekuta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appels retenus qui ne peuvent pas s'afficher ici : %1$@. Rien de ce qui est retenu ne se fait sans votre accord."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קריאות מוחזקות שאי אפשר להציג כאן: %1$@. שום דבר מוחזק לא מתקדם בלי האישור שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यहाँ न दिखाई जा सकने वाली रोकी गई कॉल: %1$@। रोकी गई कोई भी चीज़ आपकी मंज़ूरी के बिना आगे नहीं बढ़ती।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadržani pozivi koji se ovdje ne mogu prikazati: %1$@. Ništa zadržano ne ide dalje bez vašeg odobrenja."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Itt nem megjeleníthető visszatartott hívások: %1$@. Semmi visszatartott nem megy tovább a jóváhagyásod nélkül."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պահված զանգեր, որոնք այստեղ հնարավոր չէ ցույց տալ՝ %1$@։ Պահված ոչինչ առանց ձեր հաստատման չի շարունակվում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panggilan yang ditahan yang tidak bisa ditampilkan di sini: %1$@. Tidak ada yang ditahan berlanjut tanpa persetujuan Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiamate trattenute che non si possono mostrare qui: %1$@. Niente di trattenuto va avanti senza la tua approvazione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここに表示できない保留中の呼び出し：%1$@件。保留中のものは、あなたの承認なしには実行されません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაკავებული ზარები, რომელთა ჩვენებაც აქ შეუძლებელია: %1$@. არაფერი დაკავებული არ გაგრძელდება თქვენი თანხმობის გარეშე."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការហៅដែលផ្អាកទុក ដែលមិនអាចបង្ហាញនៅទីនេះ៖ %1$@។ គ្មានអ្វីដែលផ្អាកទុកបន្តដោយគ្មានការយល់ព្រមរបស់អ្នកទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기에 표시할 수 없는 보류된 호출: %1$@개. 보류된 것은 승인 없이 진행되지 않습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການໂທທີ່ພັກໄວ້ ທີ່ສະແດງຢູ່ນີ້ບໍ່ໄດ້: %1$@. ບໍ່ມີສິ່ງທີ່ພັກໄວ້ໃດດຳເນີນຕໍ່ໂດຍບໍ່ມີການອະນຸມັດຂອງທ່ານ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sulaikytos užklausos, kurių čia negalima parodyti: %1$@. Niekas sulaikyta nevykdoma be jūsų pritarimo."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aizturētie izsaukumi, ko šeit nevar parādīt: %1$@. Nekas aizturēts netiek izpildīts bez tava apstiprinājuma."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задржани барања што не можат да се прикажат тука: %1$@. Ништо задржано не продолжува без ваше одобрување."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энд харуулах боломжгүй түр барьсан дуудлага: %1$@. Түр барьсан юу ч таны зөвшөөрөлгүйгээр үргэлжлэхгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यहाँ देखाउन नसकिने रोकिएका कलहरू: %1$@। रोकिएको केही पनि तपाईंको स्वीकृतिबिना अघि बढ्दैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vastgehouden aanroepen die hier niet getoond kunnen worden: %1$@. Niets wat is vastgehouden gaat door zonder jouw goedkeuring."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oczekujące wywołania, których nie da się tu pokazać: %1$@. Nic wstrzymanego nie zostanie wykonane bez Twojej zgody."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chamadas retidas que não podem ser mostradas aqui: %1$@. Nada do que está retido avança sem a sua aprovação."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chamadas retidas que não podem ser mostradas aqui: %1$@. Nada do que está retido avança sem a sua aprovação."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apeluri reținute care nu pot fi afișate aici: %1$@. Nimic reținut nu merge mai departe fără aprobarea ta."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pozdržané volania, ktoré tu nemožno zobraziť: %1$@. Nič pozdržané neprebehne bez vášho súhlasu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadržani klici, ki jih tu ni mogoče prikazati: %1$@. Nič zadržanega se ne izvede brez vaše odobritve."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thirrje të mbajtura që nuk mund të shfaqen këtu: %1$@. Asgjë e mbajtur nuk vazhdon pa miratimin tuaj."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadržani pozivi koji ne mogu da se prikažu ovde: %1$@. Ništa zadržano ne ide dalje bez vašeg odobrenja."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การเรียกที่พักไว้ซึ่งแสดงที่นี่ไม่ได้: %1$@ รายการ ไม่มีรายการที่พักไว้ใดดำเนินต่อโดยไม่มีการอนุมัติจากคุณ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu ýerde görkezip bolmaýan saklanan çagyryşlar: %1$@. Saklanan hiç zat siziň tassyklamaňyz bolmasa dowam etmeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burada gösterilemeyen tutulan çağrılar: %1$@. Tutulan hiçbir şey onayınız olmadan ilerlemez."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "روکی گئی کالیں جو یہاں نہیں دکھائی جا سکتیں: %1$@۔ روکی گئی کوئی چیز آپ کی منظوری کے بغیر آگے نہیں بڑھتی۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lượt gọi đang giữ không thể hiển thị ở đây: %1$@. Không lượt nào đang giữ được thực hiện nếu bạn chưa phê duyệt."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法在此顯示的已保留呼叫：%1$@ 次。已保留的內容未經您核准不會執行。"
+          }
+        }
+      }
+    },
+    "needs_you.held_unread|two": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استدعاءات معلّقة لا يمكن عرضها هنا: %1$@. لا يمضي أي شيء معلّق دون موافقتك."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קריאות מוחזקות שאי אפשר להציג כאן: %1$@. שום דבר מוחזק לא מתקדם בלי האישור שלך."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadržani klici, ki jih tu ni mogoče prikazati: %1$@. Nič zadržanega se ne izvede brez vaše odobritve."
+          }
+        }
+      }
+    },
+    "needs_you.held_unread|zero": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استدعاءات معلّقة لا يمكن عرضها هنا: %1$@. لا يمضي أي شيء معلّق دون موافقتك."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aizturētie izsaukumi, ko šeit nevar parādīt: %1$@. Nekas aizturēts netiek izpildīts bez tava apstiprinājuma."
+          }
+        }
+      }
+    },
     "needs_you.install_from_card": {
       "extractionState": "manual",
       "localizations": {

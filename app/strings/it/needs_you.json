@@ -42,6 +42,11 @@
   "needs_you.extra_room": "Margine extra",
   "needs_you.extra_room_with": "Margine extra con {biometry}",
   "needs_you.get_alert_when_call_waits": "Ricevi un avviso quando una chiamata aspetta la tua risposta, anche con tafs chiusa.",
+  "needs_you.held_unread": {
+    "one": "Chiamate trattenute che non si possono mostrare qui: {count}. Niente di trattenuto va avanti senza la tua approvazione.",
+    "other": "Chiamate trattenute che non si possono mostrare qui: {count}. Niente di trattenuto va avanti senza la tua approvazione."
+  },
+  "needs_you.held_unreadable": "Questa chiamata trattenuta non è leggibile, quindi non può essere approvata. Puoi comunque rifiutarla.",
   "needs_you.install_from_card": "Installala dalla sua scheda: la versione diventa attiva, poi Coach viene informato.",
   "needs_you.ios_asks_next_confirming_sets": "Poi te lo chiede iOS, quindi {biometry}.",
   "needs_you.knocks": {

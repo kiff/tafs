@@ -1761,6 +1761,11 @@
     <string name="needs_you_extra_room">Margine extra</string>
     <string name="needs_you_extra_room_with">Margine extra con %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Ricevi un avviso quando una chiamata aspetta la tua risposta, anche con tafs chiusa.</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="one">Chiamate trattenute che non si possono mostrare qui: %1$s. Niente di trattenuto va avanti senza la tua approvazione.</item>
+        <item quantity="other">Chiamate trattenute che non si possono mostrare qui: %1$s. Niente di trattenuto va avanti senza la tua approvazione.</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">Questa chiamata trattenuta non è leggibile, quindi non può essere approvata. Puoi comunque rifiutarla.</string>
     <string name="needs_you_install_from_card">Installala dalla sua scheda: la versione diventa attiva, poi Coach viene informato.</string>
     <string name="needs_you_ios_asks_next_confirming_sets">Poi te lo chiede iOS, quindi %1$s.</string>
     <plurals name="needs_you_knocks">
