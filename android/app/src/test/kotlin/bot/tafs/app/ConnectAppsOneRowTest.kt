@@ -49,12 +49,18 @@ class ConnectAppsOneRowTest {
     assertEquals(listOf("managed", "own"), gmail.routes.map { it.kind })
   }
 
-  @Test fun theContractsWaysSayWhetherTheCloudIsOfferedAndAChromeIsPaired() {
+  @Test fun theContractsWaysSayWhetherTheCloudIsOfferedAndSayNothingOfAnUnreadPairing() {
     val cloud = answer.ways.single { it.way == "cloud" }
     val chrome = answer.ways.single { it.way == "chrome" }
     assertEquals(true, cloud.available)
     assertNull(cloud.notOffered)
-    assertEquals(false, chrome.paired)
+    // The contract's read had no grants proof, so tafs cloud leaves `paired` out: the card offers no pairing on a guess.
+    assertNull(chrome.paired)
+    assertFalse(chrome.unpairedChrome)
+  }
+
+  @Test fun anUnpairedChromeLeadsToPairingOne() {
+    val chrome = KiffClient.json.decodeFromString<ConnectApps.Way>("""{"way":"chrome","paired":false,"words":{"title":"Chrome extension"}}""")
     assertTrue(chrome.unpairedChrome)
   }
 
