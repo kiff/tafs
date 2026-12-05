@@ -1,0 +1,8 @@
+What tafs does:
+• Coach builds a taf, an AI agent, for a job you describe.
+• Each taf works within a Card you sign. Anything big waits for your yes, with your fingerprint or face.
+• Halt stops one taf, or all of them.
+New:
+• Approve an app's event right in Coach, after seeing exactly what it listens for.
+• Agree appears only when every rule is shown.
+• Setting up an email door says how many answers a day go without asking.

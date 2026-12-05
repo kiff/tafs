@@ -1,0 +1,8 @@
+Co robi tafs:
+• Coach tworzy tafa, agenta AI, do zadania, które opisujesz.
+• Każdy taf działa według Card, którą podpisujesz. Wszystko, co ważne, czeka na Twoje tak, odciskiem palca lub twarzą.
+• Blokada zatrzymuje jednego tafa albo wszystkie.
+Nowości:
+• Zatwierdź zdarzenie aplikacji od razu w Coach, gdy zobaczysz, czego dokładnie nasłuchuje.
+• Zgoda pojawia się tylko wtedy, gdy widać każdą regułę.
+• Przy konfiguracji drzwi e-mail widać, ile odpowiedzi dziennie wychodzi bez pytania.
