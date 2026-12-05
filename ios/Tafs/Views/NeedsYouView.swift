@@ -82,7 +82,12 @@ struct NeedsYouView: View {
             await model.refresh()
             await model.loadUnproven()
         }
-        .task { await model.loadUnproven() }
+        // Opened, it reads KIFF's held calls again, as a pull does: a hold that came while the app was open, with no
+        // alert delivered, shows here.
+        .task {
+            await model.refresh()
+            await model.loadUnproven()
+        }
         .screenBackground()
     }
 

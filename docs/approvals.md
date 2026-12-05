@@ -22,7 +22,9 @@ cloud never vouches for one. On iPhone and iPad each held call is read on its ow
 shape the app doesn't read is left out and counted, and the others still show. One call can't empty Needs you or fail
 the whole refresh. Only a body that isn't KIFF's list fails the read. The count of calls left out goes to the device's
 log (category `held`, no call content). A Needs you line that says so, and where to answer, comes with the shared
-words every app draws. A held call shows:
+words every app draws. On iPhone and iPad the list is read again when the app comes back on screen, on a pull, on a
+held call's alert, and each time Needs you opens: a hold that comes while the app is open and no alert arrives still
+shows once Needs you is opened. A held call shows:
 
 - in **Needs you**, the tab of everything waiting;
 - in the taf's **chat**, where the taf made it ([chat.md](chat.md#held-calls-in-the-chat));
