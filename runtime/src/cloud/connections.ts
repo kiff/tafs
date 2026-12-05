@@ -272,7 +272,8 @@ export function connectionLines(conns: AccountConnection[], tafs: Map<string, st
  * Who keeps a connection's sign-in or key, in Connect apps' own words (connect.ts routeHolder): a provider's route
  * by the provider KEEPERS names ("Composio holds it"), a vendor's own sign-in or a key by tafs ("tafs keeps it
  * encrypted"), else nothing, in the conversation's language as the phone says them. Coach says only these words, so it
- * never names a holder itself, nor the app's maker.
+ * never names a holder itself, nor the app's maker. It goes by the kind, since planque's account list sends no custody:
+ * the two agree only while a provider route's sign-in is the provider's and every other is planque's own.
  */
 export function holdsWords(c: Pick<AccountConnection, "kind" | "entry">, w: Words = en): string | undefined {
   const holder = c.kind === "vendor_sign_in" || c.kind === "key" ? TAFS_KEEPER
