@@ -590,16 +590,30 @@ final class TafsCloud {
             /// The limit now, formatted by the app in its own language: none without both the figure and a currency.
             var limitNow: Money? {
                 guard let fromCents, fromCents >= 0, let currency,
-                      currency.range(of: #"^[A-Z]{3}$"#, options: .regularExpression) != nil else { return nil }
-                return Money(minor: Int64(fromCents), currency: currency, scale: Self.minorDigits(currency))
+                      currency.range(of: #"^[A-Z]{3}$"#, options: .regularExpression) != nil,
+                      let digits = Self.minorDigits(currency) else { return nil }
+                return Money(minor: Int64(fromCents), currency: currency, scale: digits)
             }
 
-            /// How many digits a currency's smallest unit has (2 for EUR, 0 for JPY), as the system knows it.
-            static func minorDigits(_ currency: String) -> Int {
-                let f = NumberFormatter()
-                f.numberStyle = .currency
-                f.currencyCode = currency
-                return f.maximumFractionDigits
+            /// How many digits a currency's smallest unit has: ISO 4217's exponent (its minor unit), which tafs cloud counts
+            /// `from_cents` in. 2 for most, the codes below otherwise, as the Mac's `Usage.Balance.Raise.decimals` and Linux's
+            /// `money::minor_digits` keep it. Never the formatter's display digits, which differ for HUF, IDR, COP (0 drawn, 2
+            /// counted) and IQD (0 drawn, 3 counted), so a limit would read 100 or 1,000 times too large.
+            /// A code ISO 4217 doesn't list (as the platform knows its codes) is refused, never drawn at 2 digits: the limit
+            /// isn't shown, as Android draws none.
+            static func minorDigits(_ currency: String) -> Int? {
+                // The codes ISO 4217 lists with other digits answer first, so a fund code (CLF, UYI, UYW) a platform's list
+                // leaves out is still drawn right; only a code that would fall to 2 must be on the platform's list.
+                switch currency {
+                case "BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX", "UYI", "VND", "VUV", "XAF", "XOF", "XPF":
+                    return 0
+                case "BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND":
+                    return 3
+                case "CLF", "UYW":
+                    return 4
+                default:
+                    return Locale.Currency.isoCurrencies.contains(where: { $0.identifier == currency }) ? 2 : nil
+                }
             }
 
             /// "The spend limit is €1,200.00 now.", when tafs cloud names the currency.
