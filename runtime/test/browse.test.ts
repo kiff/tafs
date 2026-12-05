@@ -29,6 +29,17 @@ describe("the two ways a taf browses", () => {
     expect(none[1]!.words.facts[0]).toBe("Uses the sign-ins already in your Chrome. Your passwords stay there.");
     expect(none[1]!.words.status).toBeUndefined();
     expect(waysView([cloud, chrome])[1]!.words.status).toBe("Paired with Ana's MacBook");
+    // Chrome says whether it's paired, for the apps' link to Account › Chrome; the cloud way says nothing it didn't read.
+    // Unread grants (undefined) say nothing; read with none paired, `paired: false`.
+    expect(none.map((w) => w.paired)).toEqual([undefined, undefined]);
+    expect(waysView([cloud])[1]!.paired).toBe(false);
+    expect(waysView([cloud, chrome])[1]!.paired).toBe(true);
+    expect(none[0]).not.toHaveProperty("available");
+    // Offered or not, as planque's catalog listed the hosted browser: not offered says why, in the person's language.
+    expect(waysView(undefined, "en", true)[0]).toMatchObject({ available: true });
+    expect(waysView(undefined, "en", true)[0]!.words).not.toHaveProperty("reason");
+    expect(waysView(undefined, "en", false)[0]).toMatchObject({ available: false, words: { reason: "Not offered on this account" } });
+    expect(waysView(undefined, "fr", false)[0]!.words.reason).toBe("Non proposé sur ce compte");
     // "Nothing is kept at tafs" is never said: a step's screenshot is kept for the Record.
     expect(JSON.stringify(waysView([chrome]))).not.toMatch(/nothing is kept/i);
   });

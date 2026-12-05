@@ -31,19 +31,32 @@ export function wayFields(g: Pick<GrantView, "provider" | "request">, lang: Lang
   return { way, way_words: wayWords(way, lang), ...(way === "chrome" && name ? { chrome_name: name } : {}), ...(sites.length ? { sites: sites.map((site) => ({ site })) } : {}) };
 }
 
-export interface WayView { way: Way; words: { title: string; line: string; facts: string[]; status?: string } }
+export interface WayView {
+  way: Way;
+  /**
+   * `cloud`: whether the hosted browser is offered on this account (planque lists it), with `words.reason` when it isn't;
+   * absent when that wasn't read. `chrome`: always absent, the extension is every account's.
+   */
+  available?: boolean;
+  /** `chrome`: whether a Chrome is paired with the account; the apps link to Account › Chrome when it isn't. Absent when the grants weren't read. */
+  paired?: boolean;
+  words: { title: string; line: string; facts: string[]; status?: string; reason?: string };
+}
 
 /**
  * Connect apps' two ways, at the account level, with or without a browser connection: each with its title, its line,
  * two facts and, when there's one to say, its state on this account. `chrome` says the Chrome it's paired with, from the
- * account's chrome connections; `cloud`'s saved sign-ins come with their health.
+ * account's chrome connections; `cloud`'s saved sign-ins come with their health. `cloudOffered` is whether planque
+ * offers its hosted browser to the account, undefined when unread.
  */
-export function waysView(grants: ReadonlyArray<Pick<GrantView, "provider" | "request" | "status">> | undefined, lang: Lang = "en"): WayView[] {
+export function waysView(grants: ReadonlyArray<Pick<GrantView, "provider" | "request" | "status">> | undefined, lang: Lang = "en", cloudOffered?: boolean): WayView[] {
   const w = wordsIn(lang);
   const paired = (grants ?? []).find((g) => wayOf(g) === "chrome" && g.status === "connected" && g.request.browser?.chrome_name?.trim());
   return [
-    { way: "cloud", words: { ...wayWords("cloud", lang), facts: [w.browse_cloud_fact_fresh, w.browse_cloud_fact_sign_in] } },
-    { way: "chrome", words: { ...wayWords("chrome", lang), facts: [w.browse_chrome_fact_sign_ins, w.browse_chrome_fact_blocked],
+    { way: "cloud", ...(cloudOffered !== undefined ? { available: cloudOffered } : {}),
+      words: { ...wayWords("cloud", lang), facts: [w.browse_cloud_fact_fresh, w.browse_cloud_fact_sign_in], ...(cloudOffered === false ? { reason: w.browse_cloud_not_offered } : {}) } },
+    // Unread grants say nothing of a pairing: the apps would send the person to pair a Chrome that may already be.
+    { way: "chrome", ...(grants ? { paired: paired !== undefined } : {}), words: { ...wayWords("chrome", lang), facts: [w.browse_chrome_fact_sign_ins, w.browse_chrome_fact_blocked],
       ...(paired ? { status: w.browse_chrome_paired(paired.request.browser!.chrome_name!.trim()) } : {}) } },
   ];
 }

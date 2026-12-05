@@ -189,6 +189,7 @@ export const ko: Words = {
   browse_cloud_line: "컴퓨터가 꺼져 있어도 작동합니다.",
   browse_cloud_fact_fresh: "실행할 때마다 새 브라우저를 쓰며, 허용한 사이트에서만 작동합니다.",
   browse_cloud_fact_sign_in: "실시간 화면에서 한 번만 로그인합니다. 비밀번호는 절대 보관되지 않습니다.",
+  browse_cloud_not_offered: "이 계정에서는 제공되지 않습니다",
   browse_chrome_title: "Chrome 확장 프로그램",
   browse_chrome_line: "로그인되어 있는 내 Chrome에서 작동합니다.",
   browse_chrome_fact_sign_ins: "Chrome에 이미 있는 로그인을 사용합니다. 비밀번호는 Chrome에 그대로 남습니다.",

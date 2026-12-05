@@ -10,6 +10,25 @@
         "how": "oauth",
         "state": "needs_reconnect",
         "grant": "g-gmail",
+        "app": "gmail",
+        "route": "connector:p:gmail",
+        "routes": [
+          {
+            "entry": "connector:p:gmail",
+            "kind": "managed",
+            "how": "oauth",
+            "state": "needs_reconnect",
+            "name": "Gmail",
+            "grant": "g-gmail"
+          },
+          {
+            "entry": "gmail@1",
+            "kind": "own",
+            "how": "oauth",
+            "state": "available",
+            "name": "Gmail"
+          }
+        ],
         "connected": false,
         "method": "sign_in",
         "whose": "Company",
@@ -32,6 +51,18 @@
         "how": "oauth",
         "state": "connected",
         "grant": "g-stripe",
+        "app": "stripe",
+        "route": "stripe@3",
+        "routes": [
+          {
+            "entry": "stripe@3",
+            "kind": "own",
+            "how": "oauth",
+            "state": "connected",
+            "name": "Stripe",
+            "grant": "g-stripe"
+          }
+        ],
         "logo": "/v1/logos/1727e175f8a2db4567f09996e221c578",
         "connected": true,
         "method": "sign_in",
@@ -55,6 +86,18 @@
         "how": "oauth",
         "state": "signed_in",
         "grant": "g-pipedrive",
+        "app": "pipedrive",
+        "route": "connector:p:pipedrive",
+        "routes": [
+          {
+            "entry": "connector:p:pipedrive",
+            "kind": "managed",
+            "how": "oauth",
+            "state": "signed_in",
+            "name": "Pipedrive",
+            "grant": "g-pipedrive"
+          }
+        ],
         "connected": false,
         "method": "sign_in",
         "whose": "Company",
@@ -72,9 +115,47 @@
         "subtitle": "Invoicing: reads and drafts",
         "how": "key",
         "state": "available",
+        "app": "qonto",
+        "route": "qonto@2",
+        "routes": [
+          {
+            "entry": "qonto@2",
+            "kind": "own",
+            "how": "key",
+            "state": "available",
+            "name": "Qonto",
+            "subtitle": "Invoicing: reads and drafts"
+          }
+        ],
         "connected": false,
         "method": "key",
         "line": "With a key",
+        "needed_by": [],
+        "misplaced": []
+      },
+      {
+        "entry": "notion@1",
+        "vendor": "Notion",
+        "title": "Notion: pages and databases",
+        "name": "Notion",
+        "subtitle": "Pages and databases",
+        "how": "oauth",
+        "state": "available",
+        "app": "notion",
+        "route": "notion@1",
+        "routes": [
+          {
+            "entry": "notion@1",
+            "kind": "own",
+            "how": "oauth",
+            "state": "available",
+            "name": "Notion",
+            "subtitle": "Pages and databases"
+          }
+        ],
+        "connected": false,
+        "method": "sign_in",
+        "line": "Sign in",
         "needed_by": [],
         "misplaced": []
       },
@@ -86,6 +167,18 @@
         "how": "oauth",
         "state": "needs_setup",
         "words": "Needs setting up first. Ask tafs to enable it.",
+        "app": "crm",
+        "route": "connector:p:crm",
+        "routes": [
+          {
+            "entry": "connector:p:crm",
+            "kind": "managed",
+            "how": "oauth",
+            "state": "needs_setup",
+            "name": "Example CRM",
+            "words": "Needs setting up first. Ask tafs to enable it."
+          }
+        ],
         "connected": false,
         "method": "sign_in",
         "line": "Sign in · Needs setting up",
@@ -99,6 +192,17 @@
         "name": "Typeform",
         "how": "oauth",
         "state": "available",
+        "app": "typeform",
+        "route": "connector:p:typeform",
+        "routes": [
+          {
+            "entry": "connector:p:typeform",
+            "kind": "managed",
+            "how": "oauth",
+            "state": "available",
+            "name": "Typeform"
+          }
+        ],
         "connected": false,
         "method": "sign_in",
         "line": "Sign in",
@@ -112,6 +216,7 @@
     "ways": [
       {
         "way": "cloud",
+        "available": true,
         "words": {
           "title": "Cloud browser",
           "line": "Works while your computer is off.",
@@ -123,6 +228,7 @@
       },
       {
         "way": "chrome",
+        "paired": false,
         "words": {
           "title": "Chrome extension",
           "line": "Works in your Chrome, where you're signed in.",

@@ -185,6 +185,7 @@ export const hu: Words = {
   browse_cloud_line: "Akkor is működik, ha a számítógéped ki van kapcsolva.",
   browse_cloud_fact_fresh: "Minden futáshoz új böngésző, csak az általad engedélyezett oldalakon.",
   browse_cloud_fact_sign_in: "Egyszer jelentkezel be, élő nézetben. A jelszavadat soha nem őrizzük meg.",
+  browse_cloud_not_offered: "Ezen a fiókon nem érhető el",
   browse_chrome_title: "Chrome-bővítmény",
   browse_chrome_line: "A Chrome-odban működik, ahol be vagy jelentkezve.",
   browse_chrome_fact_sign_ins: "A Chrome-odban már meglévő bejelentkezéseket használja. A jelszavaid ott maradnak.",

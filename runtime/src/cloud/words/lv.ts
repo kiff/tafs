@@ -185,6 +185,7 @@ export const lv: Words = {
   browse_cloud_line: "Darbojas, kamēr tavs dators ir izslēgts.",
   browse_cloud_fact_fresh: "Jauns pārlūks katrai palaišanai, tikai tevis atļautajās vietnēs.",
   browse_cloud_fact_sign_in: "Tu pieraksties vienreiz, tiešraides skatā. Tava parole netiek glabāta.",
+  browse_cloud_not_offered: "Šim kontam nav pieejams",
   browse_chrome_title: "Chrome paplašinājums",
   browse_chrome_line: "Darbojas tavā Chrome, kur esi pierakstījies.",
   browse_chrome_fact_sign_ins: "Izmanto pierakstīšanās, kas jau ir tavā Chrome. Tavas paroles paliek tur.",

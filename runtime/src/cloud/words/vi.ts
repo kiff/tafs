@@ -185,6 +185,7 @@ export const vi: Words = {
   browse_cloud_line: "Hoạt động cả khi máy tính của bạn tắt.",
   browse_cloud_fact_fresh: "Một trình duyệt mới cho mỗi lần chạy, chỉ trên các trang bạn cho phép.",
   browse_cloud_fact_sign_in: "Bạn đăng nhập một lần, trong chế độ xem trực tiếp. Mật khẩu của bạn không bao giờ được lưu.",
+  browse_cloud_not_offered: "Không được cung cấp cho tài khoản này",
   browse_chrome_title: "Tiện ích Chrome",
   browse_chrome_line: "Hoạt động trong Chrome của bạn, nơi bạn đã đăng nhập.",
   browse_chrome_fact_sign_ins: "Dùng các phiên đăng nhập sẵn có trong Chrome của bạn. Mật khẩu của bạn vẫn ở đó.",
