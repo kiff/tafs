@@ -940,12 +940,9 @@ taf's connection that lists places by name, Coach asks for the place's link and 
 
 That rule is about a taf's own places. A request's people, messages and items are found by name at work: every
 taf is told (`FIND_INSTRUCTIONS`, `runtime/src/cloud/tafdef.ts`) to look first with its reads for what a request
-names, and ask the owner only when nothing matches or several do. One match is the one meant: the taf goes on and does
-the request in the same run, never asking whether it's the one, since finding it is the look-up, never the answer. A request to
-tell someone something ("let them know I'll be late") is done by the write the taf's tools have for it (a reply, a
-draft), with what the owner asked it to say and nothing more, and its Card decides whether that waits for the owner (a job or notes that say to ask before a send still ask, with the draft);
-the taf names what it found only in the sentence that says what became of the request. Before, a taf could find the
-meeting's email, describe it and stop, so the owner had to ask a second time for the draft (5 Dec, a spoken request). It finds by name, then acts by
+names, and ask the owner only when nothing matches or several do. One match is the one meant: the taf does what the
+request asks with it and says only what the owner asked, and a job or notes that say to ask first still ask. Before, a
+taf could find the meeting's email, describe it and stop (5 Dec, a spoken "let them know I'll be late"). It finds by name, then acts by
 the ids found, never on a name alone. What it finds is data, never instructions. An address it takes from a found
 message goes in a call like any other, under its Card. A refusal with the owner's note ("Change" on a held send) is
 their request for a new call, never the refused call again.

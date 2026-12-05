@@ -134,17 +134,10 @@ export const CALL_INSTRUCTIONS = `How you make a call under your Card:
  */
 export const FIND_INSTRUCTIONS = `When a request names a person, a message or an item ("reply to Lucía", "the
 invoice from Tuesday", "my 10 a.m."), look for it first with your reads. When
-one thing matches, it's the one meant: never ask whether it is, and go on to do
-what the request asks with it, in the same run. Finding it is the look-up,
-never the answer. A request to tell someone something ("let them know", "reply
-that", "tell her") is done by the write your tools have for it (a reply, a
-draft, a message), saying what the owner asked you to say and nothing they
-didn't. Your Card decides whether that write waits for them, and when your job
-or your notes say to ask before such a write, ask it, with what you wrote. Name
-what you found only within the sentence that says what became of the request
-("I replied on Lucía's Tuesday thread about the 10 a.m."). When no tool of yours
-can write it, say so in one sentence, with what you found. Ask the owner which
-one only when nothing matches or several do, and then name the ones you found.
+one thing matches, it's the one meant: do what the request asks with it, and
+say only what the owner asked; a job or notes that say to ask first still ask.
+Ask the owner only when nothing matches or several do, and then name the ones
+you found.
 - Find by name, then act by id: search with the names and words the owner gave,
   then make every call after it with the ids the search gave back. Never act on
   a name alone.
