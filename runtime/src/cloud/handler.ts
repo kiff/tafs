@@ -1322,6 +1322,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     }
     if (!current) throw new HTTPError(503, "the subscription wasn't recorded: try again");
     await tellChange(me.tenantID, "taf", taf.id, deps);
+    await answerAppEventCards(me, current, version, trigger, deps);
     if (!waitsOnOwner(current.knobs?.[String(version)], current.appEvents).length) await tellCoachListening(me, current, version, deps);
     return knobRoute(event, me, current, deps);
   }
@@ -5033,6 +5034,22 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
   if (!personAnswersApproval(body.answer) && await shownCard(me, taf, component, "approval", card.session, deps)) {
     throw new HTTPError(400, "an approval is approved with your fingerprint, through Approve: answer it only declined, or failed: <why>");
   }
+  // An app event card reads approved only once the dial's approval of its stop is recorded (POST …/knob/subscriptions),
+  // which answers the card itself; an app that also sends approved after the sheet is answered as done.
+  const stop = body.answer === "declined" ? undefined : card.stop;
+  if (stop) {
+    if (body.answer !== "approved" || !(await appEventApproved(me.tenantID, stop, deps))) {
+      throw new HTTPError(400, "an app event is approved through its stop's sheet, which answers this card: answer it only declined");
+    }
+    try {
+      const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, "approved", member(me));
+      return { session: card.session, run: run.id, status: run.status };
+    } catch (err) {
+      if (!(err instanceof AgentsError && err.status === 409)) throw agentsFailure(err);
+      const run = await agentsCall(() => deps.agents.getRun(me.tenantID, taf.id, card.run));
+      return { session: card.session, run: run.id, status: run.status };
+    }
+  }
   const drive = await driving(me, deps);
   logCardAnswer(card, "button", drive);
   if (drive) throw answerIsYours();
@@ -5621,26 +5638,88 @@ function blindRulesRefusal(): HTTPError {
  * The card a person's chat showed with this id (and type, when given): the latest, in the
  * chat named, else in the chats the thread shows. Only their own chats are read.
  */
-async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; type?: string; agrees?: string; draft?: string; grant?: string } | undefined> {
+async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; type?: string; agrees?: string; draft?: string; grant?: string; stop?: AppEventStop } | undefined> {
   if (!id) return undefined;
   const picked = session ? [await ownChat(me, taf, session, deps)] :
     (await agentsCall(() => deps.agents.sessions(me.tenantID, taf.id, CHAT.sessionsScanned, ownerKey(me))))
       .filter((s) => phoneChat(s) && !s.archived).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, CHAT.chatsInThread);
-  let found: { session: string; run: string; time: string; type?: string; agrees?: string; draft?: string; grant?: string } | undefined;
+  let found: { session: string; run: string; time: string; type?: string; agrees?: string; draft?: string; grant?: string; stop?: AppEventStop } | undefined;
   for (const s of picked) {
     const read = await deps.agents.session(me.tenantID, s.id, ownerKey(me)).catch(() => undefined);
     for (const e of read?.events ?? []) {
       const c = (e.kind === "component" ? e.body : undefined) as { id?: unknown; type?: unknown; agrees?: unknown; draft?: unknown; grant?: unknown } | undefined;
       if (c?.id !== id || (type && c.type !== type)) continue;
       if (!found || e.time >= found.time) {
+        const stop = appEventStopOf(c);
         found = { session: s.id, run: e.run, time: e.time, ...(typeof c.type === "string" ? { type: c.type } : {}),
           ...(typeof c.agrees === "string" && c.agrees ? { agrees: c.agrees } : {}),
-          ...(typeof c.draft === "string" ? { draft: c.draft } : {}), ...(typeof c.grant === "string" && c.grant ? { grant: c.grant } : {}) };
+          ...(typeof c.draft === "string" ? { draft: c.draft } : {}), ...(typeof c.grant === "string" && c.grant ? { grant: c.grant } : {}),
+          ...(stop ? { stop } : {}) };
       }
     }
   }
   return found && { session: found.session, run: found.run, ...(found.type ? { type: found.type } : {}), ...(found.agrees ? { agrees: found.agrees } : {}),
-    ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}) };
+    ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}), ...(found.stop ? { stop: found.stop } : {}) };
+}
+
+/** The dial's stop an `app_event` card names (afterInstall): the taf, the version it was shown for, and the trigger. */
+interface AppEventStop { taf: string; version: number; trigger: string }
+
+function appEventStopOf(c: unknown): AppEventStop | undefined {
+  const b = c as { type?: unknown; taf_id?: unknown; version?: unknown; trigger?: unknown } | undefined;
+  if (b?.type !== "app_event" || typeof b.taf_id !== "string" || !b.taf_id || typeof b.trigger !== "string") return undefined;
+  if (typeof b.version !== "number" || !Number.isInteger(b.version)) return undefined;
+  return { taf: b.taf_id, version: b.version, trigger: b.trigger };
+}
+
+/**
+ * Whether the owner's approval of that stop is recorded: the version is the one applied, the stop is one of its app
+ * events, and it waits on no one any more (POST …/knob/subscriptions wrote its subscription).
+ */
+async function appEventApproved(tenant: string, stop: AppEventStop, deps: Deps): Promise<boolean> {
+  const taf = await deps.tafs.get(tenant, stop.taf).catch(() => undefined);
+  if (!taf || taf.removing || taf.knobApplied !== stop.version || !/^trg_event_([1-9][0-9]{0,3})$/.test(stop.trigger)) return false;
+  const live = taf.knobs?.[String(stop.version)];
+  const events = (live?.wakes ?? []).filter((t) => t.kind === "app_event");
+  if (!events[Number(stop.trigger.slice(10)) - 1]) return false;
+  return !waitsOnOwner(live, taf.appEvents).some((w) => w.trigger === stop.trigger);
+}
+
+/**
+ * The owner's approval of an app event is recorded (POST …/knob/subscriptions), from whichever screen or device it came:
+ * each `app_event` card Coach showed for that stop in their own Coach chats, still waiting, is answered `approved` as
+ * them. It is their own signed approval, so no app has to answer the card itself, and one that missed it (an answer lost
+ * on the way, the stop approved from Starts when, or on another device) still sees Coach go on. Only the approver's own
+ * chats are read, as every card answer is. Best effort: the dial already shows the stop on, so a card that doesn't wait
+ * any more is left as it is, and a failure is logged, never answered to the approval.
+ */
+async function answerAppEventCards(me: KIFFIdentity, taf: Taf, version: number, trigger: string, deps: Deps): Promise<void> {
+  try {
+    const setup = (await deps.tafs.list(me.tenantID)).find((t) => t.job === SETUP_JOB && !t.removing);
+    if (!setup) return;
+    const chats = (await deps.agents.sessions(me.tenantID, setup.id, CHAT.sessionsScanned, ownerKey(me)))
+      .filter((s) => phoneChat(s) && !s.archived).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, CHAT.chatsInThread);
+    for (const s of chats) {
+      const read = await deps.agents.session(me.tenantID, s.id, ownerKey(me)).catch(() => undefined);
+      const events = read?.events ?? [];
+      const answered = new Set(events.filter((e) => e.kind === "answered").map((e) => `${e.run}\u0000${(e.body as { id?: unknown } | undefined)?.id}`));
+      const open = events.filter((e) => {
+        const stop = e.kind === "component" ? appEventStopOf(e.body) : undefined;
+        return stop && stop.taf === taf.id && stop.version === version && stop.trigger === trigger &&
+          !answered.has(`${e.run}\u0000${(e.body as { id?: unknown }).id}`);
+      });
+      for (const e of open) {
+        const id = String((e.body as { id?: unknown }).id ?? "");
+        if (!id) continue;
+        await deps.agents.answerCard(me.tenantID, setup.id, e.run, id, "approved", member(me)).catch((err: unknown) => {
+          if (err instanceof AgentsError && err.status === 409) return;
+          console.error(`app event card ${taf.id} v${version} ${trigger}: ${errorKind(err)}`);
+        });
+      }
+    }
+  } catch (err) {
+    console.error(`app event cards ${taf.id} v${version} ${trigger}: ${errorKind(err)}`);
+  }
 }
 
 /**
