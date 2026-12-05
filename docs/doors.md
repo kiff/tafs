@@ -410,7 +410,9 @@ has an open email door and a tool isn't connected at this server yet, or a Card 
 
 - **`connect`,** while a tool is missing: the batch for KIFF's gateway (`POST /v1/connections/batch`), one connection
   per missing tool, named `door_answer_<taf>` and `door_send_<taf>` (the taf's id, lowercase, letters and digits), at
-  `/v1/doors/mcp` in verify mode, with `op` as the idempotency argument and `to` as the resource argument; and
+  `/v1/doors/mcp` in verify mode, marked `control` (KIFF's gateway connects a batch only at the account's own control
+  server, and sends its control transport only to it), with `op` as the idempotency argument and `to` as the
+  resource argument; and
   `lines`, one per tool, saying what it does.
 - **`card`,** once both are connected: the draft of the Cards KIFF doesn't hold in force yet (`body`, for
   `POST /v1/me/agent-drafts`, whose submit is the confirmation), with KIFF's own words for each (`cards`,

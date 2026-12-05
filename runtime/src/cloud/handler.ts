@@ -4,7 +4,7 @@ import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.j
 import { checkMisfitSeen } from "./checkseen.js";
 import { anotherConnectionsTool, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
@@ -352,6 +352,12 @@ export interface Deps {
   logos?: LogoDeps;
   /** KIFF's permit keys, by kid; missing, the ones KIFF publishes. */
   permitKeys?: PermitKeys;
+  /**
+   * The secret KIFF's gateway alone sends this control server on every request (KIFF-Control-Transport), as a relay's
+   * transport credential: POST /v1/mcp and POST /v1/doors/mcp refuse a request without it, before reading its permit,
+   * so a permit taken from a decide and sent here directly doesn't reach a tool. Undefined: not required yet.
+   */
+  controlTransport?: () => Promise<string | undefined>;
   /** A taf's doors: where work reaches it from outside the app. Missing: no doors here. */
   doors?: DoorsDeps;
   /** What happens in tafs itself, for the app's Activity (kiff/tafs#236). Missing: not kept. */
@@ -12461,10 +12467,33 @@ let kiffPermitKeys: PermitKeys | undefined;
  * connection names it: its public address when set, else its own host, which
  * a function URL can't be called under any other.
  */
+/**
+ * The request came through KIFF's gateway: it carries the control transport only the gateway holds, compared in
+ * constant time. Refused without it, or with another, whatever permit it carries; the value is never logged or echoed.
+ * Nothing is required while tafs cloud holds none. When it's set but can't be read, nothing is let through.
+ */
+async function fromGateway(event: HTTPEvent, deps: Deps): Promise<void> {
+  if (!deps.controlTransport) return;
+  let want: string | undefined;
+  try {
+    want = await deps.controlTransport();
+  } catch {
+    throw new HTTPError(503, "can't check that this call came through KIFF's gateway; try again");
+  }
+  if (!want) return;
+  const got = Object.entries(event.headers ?? {}).find(([k]) => k.toLowerCase() === CONTROL_TRANSPORT_HEADER)?.[1] ?? "";
+  const digest = (v: string) => createHash("sha256").update(v).digest();
+  if (!timingSafeEqual(digest(got), digest(want))) throw new HTTPError(401, "reached only through KIFF's gateway");
+}
+
+/** The header KIFF's gateway sends this control server its transport in (kiff/cloud's ControlTransportHeader), lower case. */
+export const CONTROL_TRANSPORT_HEADER = "kiff-control-transport";
+
 async function mcpRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
   const host = event.headers?.host ?? event.headers?.Host;
   const self = deps.publicURL ?? (host ? `https://${host}` : "");
   if (!deps.coach || !self || event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
+  await fromGateway(event, deps);
   const issuer = deps.kiffBase ?? KIFF_API;
   kiffPermitKeys ??= publishedKeys(`${issuer}/.well-known/kiff-permit-keys.json`, deps.fetch);
   const headers: Record<string, string | undefined> = {};
@@ -12522,6 +12551,7 @@ async function doorMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
   if (!deps.coach || !deps.doors || !self || event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
   const cfg = await deps.doors.config();
   if (!cfg.email) throw new HTTPError(404, "not found");
+  await fromGateway(event, deps);
   const issuer = deps.kiffBase ?? KIFF_API;
   kiffPermitKeys ??= publishedKeys(`${issuer}/.well-known/kiff-permit-keys.json`, deps.fetch);
   const headers: Record<string, string | undefined> = {};

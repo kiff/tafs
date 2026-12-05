@@ -3051,7 +3051,7 @@ describe("a door's own send: what the owner gives to connect it", () => {
     await pairBen(w);
     const read = await reading(w, [])();
     expect(tools(read)).toEqual(["door_answer", "door_send"]);
-    for (const c of read.send_connect.connect.body.connections) expect(c).toMatchObject({ url: MCP, audience: MCP, mode: "verify", idempotency_argument: "op", resource_argument: "to" });
+    for (const c of read.send_connect.connect.body.connections) expect(c).toMatchObject({ url: MCP, audience: MCP, mode: "verify", control: true, idempotency_argument: "op", resource_argument: "to" });
     expect(read.send_connect.connect.lines).toHaveLength(2);
     expect(read.send_connect.words.title).toContain("Refunds");
     expect(read.send_connect.card).toBeUndefined();

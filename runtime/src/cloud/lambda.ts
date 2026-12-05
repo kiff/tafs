@@ -757,7 +757,10 @@ function deps(): Deps {
   // aiConsent: always on here; nothing a person writes reaches the model before they allow it (consent.ts).
   // Requests from the watch stay off until kiff/agents holds a session to its `only` (docs/watch-ask.md).
   // offerUnused: on, now that the "used" rule counts a re-point's waiting Card (Deps.offerUnused).
-  return { agents: agents(), aiConsent: true, offerUnused: true, watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), keys, accounts, tafs, forward, names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, coach, events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, ...(doors ? { doors } : {}), ...(publicURL ? { publicURL } : {}) };
+  // The control transport KIFF's gateway sends (ownKeys part `control_transport`): required on POST /v1/mcp and
+  // /v1/doors/mcp once the part holds one; read once, again after a failed read.
+  const controlTransport = ownKeys.configured("control_transport") ? async () => (await ownKeys.text("control_transport"))?.trim() || undefined : undefined;
+  return { ...(controlTransport ? { controlTransport } : {}), agents: agents(), aiConsent: true, offerUnused: true, watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), keys, accounts, tafs, forward, names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, coach, events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, ...(doors ? { doors } : {}), ...(publicURL ? { publicURL } : {}) };
 }
 
 /**

@@ -348,7 +348,8 @@ export function doorToolsFor(paired: readonly string[]): DoorTool[] {
  * as Coach's connect step gives Coach's tools: `connect`, the batch the phone signs and sends to KIFF as it is, with a
  * line for each tool in the owner's words, while a tool isn't connected here; then, once both are, `cards`: the door
  * tools' Cards it doesn't hold in force (doorCardsDraft), whose draft the phone signs and submits, worded by KIFF. Each
- * connection is in verify mode at this server, with KIFF's operation id and `to` as its resource argument. With every
+ * connection is in verify mode at this server, as its control server (KIFF connects a batch only there, and sends its
+ * control transport only to it), with KIFF's operation id and `to` as its resource argument. With every
  * tool connected, `cards` names the tools whose Cards the caller drafts, leaving out those KIFF holds in force.
  */
 export function doorSendConnect(taf: { id: string; name: string }, url: string, there: ReadonlyArray<{ name: string; url?: string }>, paired: readonly string[], w: ConnectWords = en): { connect?: { body: { connections: unknown[] }; lines: string[] }; cards?: DoorTool[]; words: { title: string; intro: string; other: string } } | undefined {
@@ -361,7 +362,7 @@ export function doorSendConnect(taf: { id: string; name: string }, url: string, 
     words,
     connect: {
       body: { connections: missing.map((t) => ({
-        name: doorToolName(t, taf.id), url, tool: t, mode: "verify", audience: url, idempotency_argument: DOOR_OP, resource_argument: "to",
+        name: doorToolName(t, taf.id), url, tool: t, mode: "verify", audience: url, control: true, idempotency_argument: DOOR_OP, resource_argument: "to",
       })) },
       lines: missing.map(line),
     },

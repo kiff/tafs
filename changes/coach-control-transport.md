@@ -1,0 +1,1 @@
+- **Coach:** Coach's tools and a taf's door tools now answer only calls that come through KIFF's gateway. A call that holds a valid KIFF permit but no gateway proof is refused before anything is done. A door's tools are connected as the account's own control server, so connecting them is no longer refused ([doors.md](docs/doors.md), [coach.md](docs/coach.md#coachs-own-tools)).

@@ -75,14 +75,16 @@ function world() {
     return `${h}.${c}.${sign(null, Buffer.from(`${h}.${c}`), privateKey).toString("base64url")}`;
   };
   let id = 0;
+  /** Headers every call to /v1/mcp also carries, as KIFF's gateway sends them (its control transport). */
+  const extra: Record<string, string> = {};
   const rpc = async (method: string, params?: unknown, token?: string) => {
     const event: HTTPEvent = {
       rawPath: "/v1/mcp", requestContext: { http: { method: "POST" } },
-      headers: { host: HOST, ...(token ? { "KIFF-Permit": token } : {}) },
+      headers: { host: HOST, ...extra, ...(token ? { "KIFF-Permit": token } : {}) },
       body: JSON.stringify({ jsonrpc: "2.0", id: ++id, method, ...(params ? { params } : {}) }),
     };
     const r = await handle(event, deps);
-    return JSON.parse(r.body) as { result?: { content?: Array<{ text: string }>; isError?: boolean; tools?: Array<{ name: string; inputSchema: { required: string[] } }> } };
+    return { status: r.statusCode, ...JSON.parse(r.body) } as { status: number; error?: string; result?: { content?: Array<{ text: string }>; isError?: boolean; tools?: Array<{ name: string; inputSchema: { required: string[] } }> } };
   };
   /** A tool call as KIFF forwards it: its operation id in the arguments, and the permit for exactly them. */
   const tool = async (name: string, args: Record<string, unknown>, opts: { op?: string; sub?: string; tenant?: string; token?: string; act?: string } = {}) => {
@@ -95,8 +97,43 @@ function world() {
     const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { host: HOST, ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) }, deps);
     return { status: r.statusCode, body: r.body ? JSON.parse(r.body) : undefined };
   };
-  return { agents, tafs, coach, deps, permit, rpc, tool, send, pushed };
+  return { agents, tafs, coach, deps, permit, rpc, tool, send, pushed, extra };
 }
+
+describe("Coach's tools are reached only through KIFF's gateway (its control transport)", () => {
+  const TRANSPORT = "control-transport-0123456789";
+  it("refuse a call with a valid permit but no transport, or another, before its permit is read; take the gateway's", async () => {
+    const w = world();
+    w.deps.controlTransport = async () => TRANSPORT;
+    const args = { [OP_ARG]: "op_ct_1" };
+    for (const sent of [undefined, "control-transport-0123456788", ""]) {
+      for (const k of Object.keys(w.extra)) delete w.extra[k];
+      if (sent !== undefined) w.extra["KIFF-Control-Transport"] = sent;
+      const r = await w.rpc("tools/call", { name: "tafs_state", arguments: args }, w.permit("tafs_state", args));
+      expect(r.status, String(sent)).toBe(401);
+      expect(r.error).toBe("reached only through KIFF's gateway");
+      expect(JSON.stringify(r)).not.toContain(TRANSPORT);
+      // Nothing was listed either.
+      expect((await w.rpc("tools/list")).status).toBe(401);
+    }
+    // The gateway's call, any header case, goes through to the permit and the tool.
+    for (const k of Object.keys(w.extra)) delete w.extra[k];
+    w.extra["kiff-control-transport"] = TRANSPORT;
+    const ok = await w.tool("tafs_state", {});
+    expect(ok.isError, ok.text).toBe(false);
+    expect(ok.json.tafs).toBeDefined();
+  });
+
+  it("let nothing through when the transport can't be read, and require none while tafs cloud holds none", async () => {
+    const w = world();
+    w.deps.controlTransport = async () => { throw new Error("secret unreadable"); };
+    expect((await w.rpc("tools/list")).status).toBe(503);
+    w.deps.controlTransport = async () => undefined;
+    expect((await w.tool("tafs_state", {})).isError).toBe(false);
+    delete w.deps.controlTransport;
+    expect((await w.tool("tafs_state", {})).isError).toBe(false);
+  });
+});
 
 describe("a drive's tools are told the chat (kiff/tafs#544)", () => {
   it("declare it to kiff/agents only on app_look, app_act and the two a watch request uses, never required, and refuse another chat's call", async () => {

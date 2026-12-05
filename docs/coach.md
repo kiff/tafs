@@ -792,6 +792,12 @@ gateway: tafs cloud holds no credential for it, and every call carries KIFF's pe
 checked before anything is done (`runtime/src/cloud/permit.ts`). KIFF decides each call
 under Coach's Cards first.
 
+A permit alone isn't enough: once tafs cloud's secret holds a `control_transport` part, a call to
+`/v1/mcp` or `/v1/doors/mcp` must also carry it in the `KIFF-Control-Transport` header. KIFF's gateway
+sends that header only to its configured control origins, and only on a call for a tool the account
+connected as its control server. A call without it gets 401 before its permit is read, and 503
+if the secret can't be read.
+
 | Tool | What it does |
 |---|---|
 | `tafs_state` (read) | Every taf: its live version and versions (with none live, `runs_on` says it runs the definition it was made with; withdrawn ones left out; `trying` names the version the owner is trying now, from kiff/agents' open trial), a switch under way, its schedule, its open runs and what each waits on. `reading` says a schedule that's on is working, with its next run, and that open runs are only what runs this minute |
