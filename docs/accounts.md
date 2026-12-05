@@ -474,7 +474,9 @@ the spend limit, which the samples here leave out:
   `billing.manage`), else `null`. `from_cents` is the limit now, which the raise sends back, in `currency`'s
   smallest unit; `currency` is ISO 4217, the one tafs cloud words every amount in. An app that shows the limit
   now formats `from_cents` in `currency` with its own formatter, in the app's language: never a currency it
-  assumes, and never words of tafs cloud's for that figure.
+  assumes, and never words of tafs cloud's for that figure. The decimals are ISO 4217's (2 unless ISO says 0,
+  3 or 4, the table tafs cloud's `buying.ts` uses), never the platform's display digits, which for some
+  currencies (IQD in Android's CLDR data) have fewer places than ISO.
 - `buy` is `null`, or `{solo, packs, tiers, first_month, coach}`: what the app may offer this person
   (`billing.manage`) in the store. `solo` is set on an account with no plan billed, and `packs`
   while Solo runs. The products and their store ids come from KIFF's usage read (`store`).

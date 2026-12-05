@@ -31,11 +31,10 @@ object Commerce {
     "EUR" to 2, "GBP" to 2, "USD" to 2, "CHF" to 2, "SEK" to 2, "PLN" to 2, "JPY" to 0, "KRW" to 0, "AED" to 2, "ILS" to 2,
   )
 
-  /** The currency's minor digits when v1 reads it and ISO 4217 agrees; else null. */
+  /** The currency's minor digits when v1 reads it and ISO 4217 ([Iso4217], never the platform's display digits) agrees; else null. */
   fun minorDigits(currency: String): Int? {
     val digits = MINOR_DIGITS[currency] ?: return null
-    val iso = runCatching { java.util.Currency.getInstance(currency).defaultFractionDigits }.getOrNull()
-    return digits.takeIf { it == iso }
+    return digits.takeIf { it == Iso4217.minorDigits(currency) }
   }
 
   /** SHA-256, hex, of [words]' canonical JSON (RFC 8785): what the device computes from the words it drew. */

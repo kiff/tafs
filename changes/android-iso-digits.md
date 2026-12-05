@@ -1,0 +1,1 @@
+- **Android:** the spend limit shown beside the raise is read at ISO 4217's decimals for its currency, never the phone's display digits, which for some currencies (IQD) have fewer places. Every account is in euros so far, where both agree. See [docs/accounts.md](../docs/accounts.md).
