@@ -31,6 +31,8 @@ struct TafsWatchApp: App {
         VoiceModel.sweepLeftovers()
         // The demo asks no real phone.
         if !WatchDemo.on { PhoneLink.shared.start() }
+        // The platform's currency data the Inbox strips amounts with, read once in the background.
+        Task.detached(priority: .utility) { WatchAmount.warmUp() }
     }
 
     var body: some Scene {

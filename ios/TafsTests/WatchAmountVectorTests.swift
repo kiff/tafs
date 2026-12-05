@@ -9,6 +9,12 @@ final class WatchAmountVectorTests: XCTestCase {
         struct Case: Decodable {
             let `in`: String
             let out: String
+            /// The person's country (ISO 3166); the United States when the case names none.
+            let region: String?
+        }
+        struct Platform: Decodable {
+            let marks: [String]
+            let cases: [Case]
         }
         struct HasAmount: Decodable {
             let yes: [String]
@@ -24,6 +30,7 @@ final class WatchAmountVectorTests: XCTestCase {
         let multipliers: [String]
         let cases: [Case]
         let hasAmount: HasAmount
+        let platform: Platform
     }
 
     private func vector() throws -> Vector {
@@ -45,17 +52,35 @@ final class WatchAmountVectorTests: XCTestCase {
         XCTAssertEqual(WatchAmount.multipliers, v.multipliers)
         XCTAssertTrue(Set(v.codesLeftOut.keys).isDisjoint(with: v.codes), "a code left out as a word isn't matched")
         XCTAssertEqual(Set(WatchAmount.codesCapitalsOnly), Set(v.codesCapitalsOnly.keys))
+        XCTAssertEqual(Set(WatchAmount.codesLeftOut), Set(v.codesLeftOut.keys))
+        XCTAssertEqual(WatchAmount.platformMarks, v.platform.marks)
     }
 
     func testEveryCaseStripsAsTheVectorSays() throws {
         for c in try vector().cases {
-            XCTAssertEqual(WatchAmount.strip(c.in), c.out, c.in)
+            XCTAssertEqual(WatchAmount.strip(c.in, region: c.region ?? "US"), c.out, c.in)
+        }
+    }
+
+    /// The cases that need the platform's currency data (Foundation's Locale), each in its person's country: "R50" is rand
+    /// in South Africa, and "P1" a label everywhere.
+    func testEveryPlatformCaseStripsAsTheVectorSays() throws {
+        for c in try vector().platform.cases {
+            XCTAssertEqual(WatchAmount.strip(c.in, region: c.region ?? "US"), c.out, "\(c.region ?? "US"): \(c.in)")
+        }
+    }
+
+    /// A code only the platform knows counts in capitals only, and a code left out as a word never counts.
+    func testThePlatformsCodesKeepTheFloorsRules() {
+        XCTAssertFalse(PlatformCurrencies.codes.isEmpty)
+        for code in WatchAmount.codesLeftOut {
+            XCTAssertEqual(WatchAmount.strip("Send \(code) 3 today", region: "US"), "Send \(code) 3 today", code)
         }
     }
 
     func testOnlyAnAmountCountsAsTakenOut() throws {
         let v = try vector()
-        for words in v.hasAmount.yes { XCTAssertTrue(WatchAmount.hasAmount(words), words) }
-        for words in v.hasAmount.no { XCTAssertFalse(WatchAmount.hasAmount(words), words) }
+        for words in v.hasAmount.yes { XCTAssertTrue(WatchAmount.hasAmount(words, region: "US"), words) }
+        for words in v.hasAmount.no { XCTAssertFalse(WatchAmount.hasAmount(words, region: "US"), words) }
     }
 }

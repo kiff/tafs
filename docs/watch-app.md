@@ -256,7 +256,10 @@ Nothing leaves the watch before Send:
   or лв., and currency names in the apps' languages, those that are also everyday words ("real", "lei") and those written
   against the figure (円, 원, 元, บาท) only after it; in any script's digits, lakhs and the Swiss apostrophe included, with
   a sign, the whole-amount form ("84,-"), a multiplier ("10k€", "1.2 million euros"), any run of spaces or an unseen
-  format character between them. A currency the vector doesn't list, or a figure with none, isn't taken out. Needs
+  format character between them. The vector's lists are joined with what Foundation's Locale knows of each country's
+  currency (its code, symbol and name, `PlatformCurrencies`, as Wear OS reads java.util.Currency): a symbol of one or two
+  Latin letters ("R", "KM") counts only in the person's country, and a one-letter one only right before a real amount, so
+  "Take 2 L" and a label like "P1" stay. A currency neither knows, or a figure with none, isn't taken out. Needs
   you's title from a phone from before it): the amount
   shows only while Needs you holds the call, in memory, and is never kept on the watch. Coach's answer comes in read, since
   the person saw it arrive, and is kept with its amounts taken out the same way (`WatchAmount.strip`, which the phone's

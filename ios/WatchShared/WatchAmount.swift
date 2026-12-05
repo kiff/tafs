@@ -4,8 +4,9 @@ import Foundation
 /// currency never does. The currencies are the shared vector's (`vectors/watch-amounts.json`, which Wear OS's `Amounts`
 /// reads too): every currency sign (Unicode's Sc), ISO 4217's codes in capitals, marks written with letters (R$, Kč, Ft,
 /// лв.), and the names of currencies in the apps' languages, with those that are also everyday words ("real", "lei",
-/// "won") and those written against the figure in scripts without spaces (円, 원, 元, บาท) only after their figure. Both
-/// apps compile this file: the phone strips a held call's summary with it (`WatchRelay.withoutAmount`, after the call's
+/// "won") and those written against the figure in scripts without spaces (円, 원, 元, บาท) only after their figure. They're
+/// joined with what Foundation knows of each country's currency (`PlatformCurrencies`, the vector's `platform` part, as Wear
+/// OS reads java.util.Currency), the lists staying the floor. Both apps compile this file: the phone strips a held call's summary with it (`WatchRelay.withoutAmount`, after the call's
 /// own amount), and the watch strips Coach's replies before it keeps them. What's on screen, in memory, keeps its amounts.
 enum WatchAmount {
     /// ISO 4217's current codes, in any case ("99 usd" is an amount); ALL, BOB, CUP, MAD, MOP, PEN, SOS and TOP are left
@@ -25,6 +26,13 @@ enum WatchAmount {
 
     /// Codes that are also everyday words in lower case, money only in capitals: "Try 3 times", "500 TRY".
     static let codesCapitalsOnly: [String] = ["TRY"]
+
+    /// ISO 4217 codes that are everyday words in capitals ("SEND ALL 3", "TOP 5"): never a currency, from any source.
+    static let codesLeftOut: [String] = ["ALL", "BOB", "CUP", "MAD", "MOP", "PEN", "SOS", "TOP"]
+
+    /// Marks some platforms' data lacks or writes another way (the vector's `platform.marks`): the Maldives' "ރ.", and
+    /// Tajikistan's "смн" beside the "сом." older data writes. Part of the floor, as `marks`.
+    static let platformMarks: [String] = ["ރ.", "смн"]
 
     /// A currency as written with letters or points, case as written ("5 ft" is feet, "5 Ft" forints).
     static let marks: [String] = [
@@ -80,14 +88,27 @@ enum WatchAmount {
     /// The codes matched in any case.
     private static let anyCase = codes.filter { !codesCapitalsOnly.contains($0) }
 
+    /// The lists above joined with the platform's (`PlatformCurrencies`), matched as written: they stay the floor an older
+    /// platform lacks. A code only the platform has (historic ones among them) counts in capitals only, never one of
+    /// `codesLeftOut`.
+    private static let asWritten: [String] = unique(codesCapitalsOnly + marks + platformMarks
+        + PlatformCurrencies.codes.filter { !anyCase.contains($0) && !codesLeftOut.contains($0) } + PlatformCurrencies.marks)
+    /// The names and any-case codes, with the platform's names.
+    private static let anyCaseNames: [String] = unique(anyCase + words + PlatformCurrencies.names)
+
+    private static func unique(_ list: [String]) -> [String] {
+        var seen = Set<String>()
+        return list.filter { seen.insert($0).inserted }
+    }
+
     /// A currency before its figure: a sign, a code or a name (any case), a mark or a capitals-only code (as written),
     /// never inside a word.
-    static let before = #"(?:\p{Sc}|(?<!\p{L})(?:"# + any(codesCapitalsOnly + marks) + #")(?!\p{L})|(?<!\p{L})(?i:"#
-        + any(anyCase + words) + #")(?!\p{L}))"#
+    static let before = #"(?:\p{Sc}|(?<!\p{L})(?:"# + any(asWritten) + #")(?!\p{L})|(?<!\p{L})(?i:"#
+        + any(anyCaseNames) + #")(?!\p{L}))"#
 
     /// A currency after its figure: as `before`, and the names only after it, and the joined ones with no boundary.
-    static let after = #"(?:\p{Sc}|(?<!\p{L})(?:"# + any(codesCapitalsOnly + marks) + #")(?!\p{L})|(?<!\p{L})(?i:"#
-        + any(anyCase + words + wordsAfter) + #")(?!\p{L})|(?:"# + any(joinedAfter) + "))"
+    static let after = #"(?:\p{Sc}|(?<!\p{L})(?:"# + any(asWritten) + #")(?!\p{L})|(?<!\p{L})(?i:"#
+        + any(anyCaseNames + wordsAfter) + #")(?!\p{L})|(?:"# + any(joinedAfter) + "))"
 
     /// What may stand between a figure and its currency: any run of spaces, and the joiners scripts need.
     static let gap = #"[\s\x{200C}\x{200D}]*"#
@@ -109,15 +130,59 @@ enum WatchAmount {
     /// "1,234.56", "1.234,56", "1'234.50", "٥٠٠".
     static let plainFigure = #"(?<![\p{Nd}.,'’٬٫])[-−+]?\p{Nd}+(?:[.,'’٬]\p{Nd}{3})*(?:[.,٫]\p{Nd}+)?(?!\p{Nd})"#
 
-    /// The words with every figure beside a currency taken out, and tidied of the commas and dashes left around it. A
-    /// currency before its figure goes first, then after it: one pattern with both would take "1042 EUR" from "order 1042
-    /// EUR 150.00", leaving the amount and cutting the order's number.
-    static func strip(_ text: String) -> String {
-        var words = withoutFormat(text)
-        for figure in [lakhFigure, spacedFigure, plainFigure] {
-            for money in [sign + before + gap + figure + whole + multiplier, figure + whole + multiplier + gap + after] {
-                words = words.replacingOccurrences(of: money, with: " ", options: .regularExpression)
+    private static let figures = [lakhFigure, spacedFigure, plainFigure]
+
+    /// Each figure's shape, the currency before it then after it, in this order: one pattern with both would take "1042
+    /// EUR" from "order 1042 EUR 150.00", leaving the amount and cutting the order's number.
+    private static let everywhere: [String] = figures.flatMap { (figure: String) -> [String] in
+        let ending: String = whole + multiplier
+        let first: String = sign + before + gap + figure + ending
+        let then: String = figure + ending + gap + after
+        return [first, then]
+    }
+
+    /// A figure that reads as an amount, not a label: two digits or more, or digits with a separator ("50", "1,200", "5.50").
+    static let amountLike = #"(?=\p{Nd}{2}|\p{Nd}+[.,'’ \x{00A0}\x{202F}٬٫]\p{Nd})"#
+
+    /// `everywhere`, and for `region` the currencies its locales write with one or two Latin letters: one letter only right
+    /// before a figure that reads as an amount, two digits or more or a separator in it ("R50", "P1,200"), so a label such
+    /// as "P1" or "Q3" stays; two letters before or after the figure with at most one space ("Le 200", "50 KM"), as
+    /// written. Anywhere else, and in any other country, such a letter is a word, a label or a unit ("Take 2 L", "Le 5
+    /// décembre"), and it stays.
+    static func money(in region: String) -> [String] {
+        let short = PlatformCurrencies.short(region)
+        let one = short.filter { $0.count == 1 }, two = short.filter { $0.count == 2 }
+        return everywhere + figures.flatMap { figure -> [String] in
+            let start: String = sign + #"(?<![\p{L}\p{Nd}])(?:"#
+            let ending: String = whole + multiplier
+            var more: [String] = []
+            if !one.isEmpty {
+                let letter: String = start + any(one) + ")" + amountLike
+                more.append(letter + figure + ending)
             }
+            if !two.isEmpty {
+                let letters: String = any(two)
+                more.append(start + letters + ") ?" + figure + ending)
+                let after: String = " ?(?:" + letters + #")(?![\p{L}\p{Nd}])"#
+                more.append(figure + ending + after)
+            }
+            return more
+        }
+    }
+
+    /// The person's country when a caller names none (ISO 3166): the device's, as the watch and the phone have it.
+    static func region() -> String { Locale.current.region?.identifier ?? "" }
+
+    /// Reads the platform's currency data now, so the first `strip` doesn't wait for it: call it in the background at start.
+    static func warmUp() { _ = everywhere.count + PlatformCurrencies.short(region()).count }
+
+    /// The words with every figure beside a currency taken out, and tidied of the commas and dashes left around it.
+    /// `region` is the person's country: a currency written with one or two Latin letters ("R", "Le", "KM") counts only
+    /// for the country that uses it (`PlatformCurrencies.short`).
+    static func strip(_ text: String, region: String = WatchAmount.region()) -> String {
+        var words = withoutFormat(text)
+        for pattern in money(in: region) {
+            words = words.replacingOccurrences(of: pattern, with: " ", options: .regularExpression)
         }
         return tidy(words)
     }
@@ -138,5 +203,55 @@ enum WatchAmount {
 
     /// Whether `strip` takes any amount out of the words: spacing and edges aside, they differ (as watchlink's
     /// `Amounts.hasAmount`).
-    static func hasAmount(_ text: String) -> Bool { strip(text) != tidy(text) }
+    static func hasAmount(_ text: String, region: String = WatchAmount.region()) -> Bool { strip(text, region: region) != tidy(text) }
+}
+
+/// What Foundation knows of each country's currency (its Locale data, from CLDR, so no list of ours): for every locale with a
+/// country, that country's currency's code, symbol and name as the locale writes them, format characters (Cf) dropped. Read
+/// once, lazily: the first read walks every locale, so `WatchAmount.warmUp` does it in the background at start.
+enum PlatformCurrencies {
+    private struct Local {
+        let country: String
+        let symbol: String
+        let name: String
+    }
+
+    private static func clean(_ s: String) -> String {
+        String(String.UnicodeScalarView(s.unicodeScalars.filter { $0.properties.generalCategory != .format }))
+            .trimmingCharacters(in: .whitespaces)
+    }
+
+    /// A symbol written with one or two Latin letters: a word or a unit elsewhere, so it counts only where it's used.
+    private static func isShort(_ s: String) -> Bool {
+        (1...2).contains(s.unicodeScalars.count) && s.unicodeScalars.allSatisfy { ("A"..."Z").contains($0) || ("a"..."z").contains($0) }
+    }
+
+    private static let locals: [Local] = Locale.availableIdentifiers.compactMap { id in
+        // The country the identifier names, never one inferred from its language.
+        guard let country = Locale.components(fromIdentifier: id)[NSLocale.Key.countryCode.rawValue],
+              country.count == 2, country.unicodeScalars.allSatisfy({ ("A"..."Z").contains($0) }) else { return nil }
+        let locale = Locale(identifier: id)
+        guard let code = locale.currency?.identifier, let symbol = locale.currencySymbol else { return nil }
+        let name = locale.localizedString(forCurrencyCode: code) ?? ""
+        return Local(country: country, symbol: clean(symbol), name: clean(name).lowercased(with: locale))
+    }
+
+    /// Every ISO 4217 code the platform knows.
+    static let codes: [String] = Locale.Currency.isoCurrencies.map(\.identifier).sorted()
+
+    /// Each country's symbol as its locales write it, other than its code, a currency sign alone (Unicode's Sc, matched
+    /// apart) or a short one.
+    static let marks: [String] = Array(Set(locals.map(\.symbol).filter { symbol in
+        !symbol.isEmpty && !codes.contains(symbol) && !isShort(symbol)
+            && !symbol.unicodeScalars.allSatisfy { $0.properties.generalCategory == .currencySymbol }
+    })).sorted()
+
+    /// Each country's currency's name as its locales write it, lower case.
+    static let names: [String] = Array(Set(locals.map(\.name).filter { $0.count > 1 && !codes.contains($0.uppercased()) })).sorted()
+
+    /// The short symbols of `region`'s currency, as the platform's locales for that country write them.
+    static func short(_ region: String) -> [String] {
+        let country = region.uppercased()
+        return Array(Set(locals.filter { $0.country == country && isShort($0.symbol) }.map(\.symbol))).sorted()
+    }
 }
