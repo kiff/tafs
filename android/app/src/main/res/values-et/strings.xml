@@ -2099,6 +2099,7 @@
     <string name="record_refused_by_you">Sina keeldusid · %1$s · %2$s</string>
     <string name="record_refused_next_step">Sina keeldusid · %1$s, järgmise sammuga · %2$s</string>
     <string name="record_refused_next_step_detail">Keeldutud, tafile järgmise sammuga: %1$s</string>
+    <string name="record_refused_with_words">Keeldutud, sinu sõnadega tafile: „%1$s”</string>
     <string name="record_removed_detail">Ajakava, mälu ja võti kustutatud; nimi on vaba</string>
     <string name="record_removed_title">Eemaldasid tafi %1$s</string>
     <string name="record_report_button">Teata sellest maksest</string>

@@ -107,6 +107,7 @@
   "record.refused_by_you": "رفضته · {at} · {summary}",
   "record.refused_next_step": "رفضته · {at}، مع خطوة تالية · {summary}",
   "record.refused_next_step_detail": "مرفوض، مع خطوة تالية للـ taf: {step}",
+  "record.refused_with_words": "مرفوض، مع كلماتك للـ taf: «{words}»",
   "record.removed.detail": "حُذف الجدول والذاكرة والمفتاح؛ والاسم متاح",
   "record.removed.title": "أزلت {taf}",
   "record.report.button": "الإبلاغ عن هذه الدفعة",

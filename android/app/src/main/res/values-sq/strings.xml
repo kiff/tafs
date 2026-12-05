@@ -2099,6 +2099,7 @@
     <string name="record_refused_by_you">Refuzuar nga ju · %1$s · %2$s</string>
     <string name="record_refused_next_step">Refuzuar nga ju · %1$s, me një hap të radhës · %2$s</string>
     <string name="record_refused_next_step_detail">Refuzuar, me një hap të radhës për taf-in: %1$s</string>
+    <string name="record_refused_with_words">Refuzuar, me fjalët tuaja për taf-in: “%1$s”</string>
     <string name="record_removed_detail">Orari, kujtesa dhe çelësi u fshinë; emri është i lirë</string>
     <string name="record_removed_title">Ju e hoqët: %1$s</string>
     <string name="record_report_button">Raportoni këtë pagesë</string>

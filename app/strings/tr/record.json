@@ -95,6 +95,7 @@
   "record.refused_by_you": "Siz reddettiniz · {at} · {summary}",
   "record.refused_next_step": "Siz reddettiniz · {at}, bir sonraki adımla · {summary}",
   "record.refused_next_step_detail": "Reddedildi, taf için bir sonraki adımla: {step}",
+  "record.refused_with_words": "Reddedildi, taf için sizin sözlerinizle: “{words}”",
   "record.removed.detail": "Zamanlama, bellek ve anahtar silindi; ad serbest",
   "record.removed.title": "{taf} taf'ını kaldırdınız",
   "record.report.button": "Bu ödemeyi bildirin",

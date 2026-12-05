@@ -2229,6 +2229,7 @@
     <string name="record_refused_by_you">Odmietli ste · %1$s · %2$s</string>
     <string name="record_refused_next_step">Odmietli ste · %1$s, s ďalším krokom · %2$s</string>
     <string name="record_refused_next_step_detail">Odmietnuté, s ďalším krokom pre taf: %1$s</string>
+    <string name="record_refused_with_words">Odmietnuté, s vašimi slovami pre taf: „%1$s“</string>
     <string name="record_removed_detail">Plán, pamäť a kľúč odstránené; názov je voľný</string>
     <string name="record_removed_title">Odstránili ste %1$s</string>
     <string name="record_report_button">Nahlásiť túto platbu</string>

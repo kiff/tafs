@@ -2229,6 +2229,7 @@
     <string name="record_refused_by_you">Atmetėte jūs · %1$s · %2$s</string>
     <string name="record_refused_next_step">Atmetėte jūs · %1$s, su kitu žingsniu · %2$s</string>
     <string name="record_refused_next_step_detail">Atmesta, su kitu žingsniu taf: %1$s</string>
+    <string name="record_refused_with_words">Atmesta, su jūsų žodžiais taf: „%1$s“</string>
     <string name="record_removed_detail">Tvarkaraštis, atmintis ir raktas ištrinti; pavadinimas laisvas</string>
     <string name="record_removed_title">Pašalinote %1$s</string>
     <string name="record_report_button">Pranešti apie šį mokėjimą</string>

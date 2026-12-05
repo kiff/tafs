@@ -95,6 +95,7 @@
   "record.refused_by_you": "Recusada por si · {at} · {summary}",
   "record.refused_next_step": "Recusada por si · {at}, com um próximo passo · {summary}",
   "record.refused_next_step_detail": "Recusada, com um próximo passo para o taf: {step}",
+  "record.refused_with_words": "Recusada, com as suas palavras para o taf: «{words}»",
   "record.removed.detail": "Agendamento, memória e chave eliminados; nome livre",
   "record.removed.title": "Removeu {taf}",
   "record.report.button": "Comunicar este pagamento",

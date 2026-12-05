@@ -95,6 +95,7 @@
   "record.refused_by_you": "Rebutjat per tu · {at} · {summary}",
   "record.refused_next_step": "Rebutjat per tu · {at}, amb un pas següent · {summary}",
   "record.refused_next_step_detail": "Rebutjat, amb un pas següent per al taf: {step}",
+  "record.refused_with_words": "Rebutjat, amb les teves paraules per al taf: «{words}»",
   "record.removed.detail": "Programació, memòria i clau eliminades; el nom és lliure",
   "record.removed.title": "Has eliminat {taf}",
   "record.report.button": "Informa d'aquest pagament",

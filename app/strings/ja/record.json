@@ -92,6 +92,7 @@
   "record.refused_by_you": "あなたが拒否・{at}・{summary}",
   "record.refused_next_step": "あなたが拒否・{at}、次の手順あり・{summary}",
   "record.refused_next_step_detail": "拒否、tafへの次の手順：{step}",
+  "record.refused_with_words": "拒否、tafへのあなたの言葉：「{words}」",
   "record.removed.detail": "スケジュール、メモ、キーを削除、名前は解放",
   "record.removed.title": "{taf}を削除しました",
   "record.report.button": "この支払いを報告",

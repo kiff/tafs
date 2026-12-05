@@ -98,6 +98,7 @@
   "record.refused_by_you": "Refuzat de dvs. · {at} · {summary}",
   "record.refused_next_step": "Refuzat de dvs. · {at}, cu un pas următor · {summary}",
   "record.refused_next_step_detail": "Refuzat, cu un pas următor pentru taf: {step}",
+  "record.refused_with_words": "Refuzat, cu cuvintele dvs. pentru taf: „{words}”",
   "record.removed.detail": "Program, memorie și cheie șterse; nume liber",
   "record.removed.title": "Ați eliminat {taf}",
   "record.report.button": "Raportați această plată",

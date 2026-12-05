@@ -92,6 +92,7 @@
   "record.refused_by_you": "내가 거절함 · {at} · {summary}",
   "record.refused_next_step": "내가 거절함 · {at}, 다음 단계 포함 · {summary}",
   "record.refused_next_step_detail": "거절했고, taf의 다음 단계: {step}",
+  "record.refused_with_words": "거절했고, taf에게 전한 말: “{words}”",
   "record.removed.detail": "일정, 기억, 키 삭제됨; 이름 사용 가능",
   "record.removed.title": "{taf}을(를) 삭제했습니다",
   "record.report.button": "이 결제 신고",

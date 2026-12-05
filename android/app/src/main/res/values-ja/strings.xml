@@ -2034,6 +2034,7 @@
     <string name="record_refused_by_you">あなたが拒否・%1$s・%2$s</string>
     <string name="record_refused_next_step">あなたが拒否・%1$s、次の手順あり・%2$s</string>
     <string name="record_refused_next_step_detail">拒否、tafへの次の手順：%1$s</string>
+    <string name="record_refused_with_words">拒否、tafへのあなたの言葉：「%1$s」</string>
     <string name="record_removed_detail">スケジュール、メモ、キーを削除、名前は解放</string>
     <string name="record_removed_title">%1$sを削除しました</string>
     <string name="record_report_button">この支払いを報告</string>

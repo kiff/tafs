@@ -95,6 +95,7 @@
   "record.refused_by_you": "Door jou geweigerd · {at} · {summary}",
   "record.refused_next_step": "Door jou geweigerd · {at}, met een volgende stap · {summary}",
   "record.refused_next_step_detail": "Geweigerd, met een volgende stap voor het taf: {step}",
+  "record.refused_with_words": "Geweigerd, met je woorden voor het taf: ‘{words}’",
   "record.removed.detail": "Planning, geheugen en sleutel verwijderd; naam vrij",
   "record.removed.title": "Je hebt {taf} verwijderd",
   "record.report.button": "Deze betaling melden",

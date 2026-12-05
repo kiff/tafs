@@ -101,6 +101,7 @@
   "record.refused_by_you": "Odrzucone przez Ciebie · {at} · {summary}",
   "record.refused_next_step": "Odrzucone przez Ciebie · {at}, z kolejnym krokiem · {summary}",
   "record.refused_next_step_detail": "Odrzucone, z kolejnym krokiem dla tafa: {step}",
+  "record.refused_with_words": "Odrzucone, z Twoimi słowami dla tafa: „{words}”",
   "record.removed.detail": "Harmonogram, pamięć i klucz usunięte; nazwa wolna",
   "record.removed.title": "Usunięto {taf}",
   "record.report.button": "Zgłoś tę płatność",

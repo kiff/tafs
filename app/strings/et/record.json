@@ -95,6 +95,7 @@
   "record.refused_by_you": "Sina keeldusid · {at} · {summary}",
   "record.refused_next_step": "Sina keeldusid · {at}, järgmise sammuga · {summary}",
   "record.refused_next_step_detail": "Keeldutud, tafile järgmise sammuga: {step}",
+  "record.refused_with_words": "Keeldutud, sinu sõnadega tafile: „{words}”",
   "record.removed.detail": "Ajakava, mälu ja võti kustutatud; nimi on vaba",
   "record.removed.title": "Eemaldasid tafi {taf}",
   "record.report.button": "Teata sellest maksest",

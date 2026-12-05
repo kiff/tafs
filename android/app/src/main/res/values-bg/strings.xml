@@ -2099,6 +2099,7 @@
     <string name="record_refused_by_you">Отказано от вас · %1$s · %2$s</string>
     <string name="record_refused_next_step">Отказано от вас · %1$s, със следваща стъпка · %2$s</string>
     <string name="record_refused_next_step_detail">Отказано, със следваща стъпка за taf: %1$s</string>
+    <string name="record_refused_with_words">Отказано, с вашите думи за taf: „%1$s“</string>
     <string name="record_removed_detail">График, памет и ключ изтрити; името е свободно</string>
     <string name="record_removed_title">Премахнахте %1$s</string>
     <string name="record_report_button">Подайте сигнал за това плащане</string>

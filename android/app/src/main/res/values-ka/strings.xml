@@ -2099,6 +2099,7 @@
     <string name="record_refused_by_you">უარყავით თქვენ · %1$s · %2$s</string>
     <string name="record_refused_next_step">უარყავით თქვენ · %1$s, შემდეგი ნაბიჯით · %2$s</string>
     <string name="record_refused_next_step_detail">უარყოფილია, taf-ისთვის შემდეგი ნაბიჯით: %1$s</string>
+    <string name="record_refused_with_words">უარყოფილია, თქვენი სიტყვებით taf-ისთვის: „%1$s“</string>
     <string name="record_removed_detail">განრიგი, მეხსიერება და გასაღები წაიშალა; სახელი თავისუფალია</string>
     <string name="record_removed_title">თქვენ ამოიღეთ %1$s</string>
     <string name="record_report_button">დააფიქსირეთ ეს გადახდა</string>

@@ -95,6 +95,7 @@
   "record.refused_by_you": "უარყავით თქვენ · {at} · {summary}",
   "record.refused_next_step": "უარყავით თქვენ · {at}, შემდეგი ნაბიჯით · {summary}",
   "record.refused_next_step_detail": "უარყოფილია, taf-ისთვის შემდეგი ნაბიჯით: {step}",
+  "record.refused_with_words": "უარყოფილია, თქვენი სიტყვებით taf-ისთვის: „{words}“",
   "record.removed.detail": "განრიგი, მეხსიერება და გასაღები წაიშალა; სახელი თავისუფალია",
   "record.removed.title": "თქვენ ამოიღეთ {taf}",
   "record.report.button": "დააფიქსირეთ ეს გადახდა",

@@ -2200,6 +2200,7 @@ object Words {
     fun refusedByYou(at: String, summary: String): String = Res.s(R.string.record_refused_by_you, at, summary)
     fun refusedNextStep(at: String, summary: String): String = Res.s(R.string.record_refused_next_step, at, summary)
     fun refusedNextStepDetail(step: String): String = Res.s(R.string.record_refused_next_step_detail, step)
+    fun refusedWithWords(words: String): String = Res.s(R.string.record_refused_with_words, words)
     object Removed {
       val detail: String get() = Res.s(R.string.record_removed_detail)
       fun title(taf: String): String = Res.s(R.string.record_removed_title, taf)

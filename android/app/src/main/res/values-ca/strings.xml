@@ -2099,6 +2099,7 @@
     <string name="record_refused_by_you">Rebutjat per tu · %1$s · %2$s</string>
     <string name="record_refused_next_step">Rebutjat per tu · %1$s, amb un pas següent · %2$s</string>
     <string name="record_refused_next_step_detail">Rebutjat, amb un pas següent per al taf: %1$s</string>
+    <string name="record_refused_with_words">Rebutjat, amb les teves paraules per al taf: «%1$s»</string>
     <string name="record_removed_detail">Programació, memòria i clau eliminades; el nom és lliure</string>
     <string name="record_removed_title">Has eliminat %1$s</string>
     <string name="record_report_button">Informa d\'aquest pagament</string>

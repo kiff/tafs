@@ -95,6 +95,7 @@
   "record.refused_by_you": "Refused by you · {at} · {summary}",
   "record.refused_next_step": "Refused by you · {at}, with a next step · {summary}",
   "record.refused_next_step_detail": "Refused, with a next step for the taf: {step}",
+  "record.refused_with_words": "Refused, with your words for the taf: “{words}”",
   "record.removed.detail": "Schedule, memory and key deleted; name free",
   "record.removed.title": "You removed {taf}",
   "record.report.button": "Report this payment",

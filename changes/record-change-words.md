@@ -1,0 +1,1 @@
+- **iPhone and Android: after Change on a held mail send, the Record says what happened.** It reads "Refused, with your words for the taf: “…”" in every app language, in place of the confirm question shown before Face ID or the fingerprint ([approvals.md](docs/approvals.md)).

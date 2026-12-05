@@ -8577,7 +8577,7 @@ class AppModel(
       is Answer.Change -> {
         taf?.let { update(it.copy(now = Words.Taf.Now.refused(summary = summary))) }
         // The person's own words for the taf, as signed: no Card next step was sent, so the Record never calls them one (as the iPhone).
-        decide(call, RecordEntry.Kind.refused, Words.Record.refusedByYou(at = at, summary = summary), Words.NeedsYou.changeConfirm(answer.note), signature)
+        decide(call, RecordEntry.Kind.refused, Words.Record.refusedByYou(at = at, summary = summary), Words.Record.refusedWithWords(answer.note), signature)
       }
       is Answer.NextStep -> {
         taf?.let { update(it.copy(now = answer.step)) }

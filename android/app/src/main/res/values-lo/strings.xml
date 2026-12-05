@@ -2034,6 +2034,7 @@
     <string name="record_refused_by_you">ທ່ານປະຕິເສດ · %1$s · %2$s</string>
     <string name="record_refused_next_step">ທ່ານປະຕິເສດ · %1$s, ພ້ອມຂັ້ນຕອນຕໍ່ໄປ · %2$s</string>
     <string name="record_refused_next_step_detail">ປະຕິເສດ, ພ້ອມຂັ້ນຕອນຕໍ່ໄປສຳລັບ taf: %1$s</string>
+    <string name="record_refused_with_words">ປະຕິເສດ, ພ້ອມຄຳເວົ້າຂອງທ່ານເຖິງ taf: “%1$s”</string>
     <string name="record_removed_detail">ຕາຕະລາງ, ຄວາມຈຳ ແລະ ກຸນແຈຖືກລຶບ; ຊື່ວ່າງ</string>
     <string name="record_removed_title">ທ່ານເອົາ %1$s ອອກ</string>
     <string name="record_report_button">ລາຍງານການຈ່າຍເງິນນີ້</string>

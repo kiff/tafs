@@ -63,7 +63,7 @@ KIFF's reject with `note` and no `next_step`, at most 280 code points (iPhone `K
 overrides and isolates (U+202A-202E, U+2066-2069) and the tag characters (U+E0000-E007F) dropped; every other character kept,
 ZWNJ, ZWJ, LRM and RLM among them), shown back exactly as it will be signed and sent, before Face ID or the fingerprint, and
 signed by the note's hash in `kiff.answer.v1`.
-The Record keeps the refusal with those words as signed ("Refuse this one and tell the taf: …"), never as a Card next step.
+The Record keeps the refusal with those words as signed, as what happened ("Refused, with your words for the taf: “…”", `record.refused_with_words`), never as a Card next step.
 The words only refuse; a changed send is a new hold and a new card. Where KIFF
 sends none, the app writes it, never the machine's reason: money in the app's money words, and
 a count of calls as "Each call asks you first" for a limit of 0, otherwise "20 calls a day:

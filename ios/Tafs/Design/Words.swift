@@ -4099,6 +4099,8 @@ enum Words {
         static func refusedNextStep(at: String, summary: String) -> String { Words.line("record.refused_next_step", at, summary) }
         /// Refused, with a next step for the taf: {step}
         static func refusedNextStepDetail(step: String) -> String { Words.line("record.refused_next_step_detail", step) }
+        /// Refused, with your words for the taf: “{words}”
+        static func refusedWithWords(words: String) -> String { Words.line("record.refused_with_words", words) }
         enum Removed {
             /// Schedule, memory and key deleted; name free
             static var detail: String { Words.line("record.removed.detail") }

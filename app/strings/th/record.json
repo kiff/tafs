@@ -92,6 +92,7 @@
   "record.refused_by_you": "คุณปฏิเสธ · {at} · {summary}",
   "record.refused_next_step": "คุณปฏิเสธ · {at} พร้อมขั้นตอนถัดไป · {summary}",
   "record.refused_next_step_detail": "ปฏิเสธ พร้อมขั้นตอนถัดไปสำหรับ taf: {step}",
+  "record.refused_with_words": "ปฏิเสธ พร้อมข้อความของคุณถึง taf: “{words}”",
   "record.removed.detail": "ลบกำหนดการ ความจำ และกุญแจแล้ว ชื่อว่าง",
   "record.removed.title": "คุณนำ {taf} ออก",
   "record.report.button": "รายงานการชำระเงินนี้",

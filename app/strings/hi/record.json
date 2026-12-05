@@ -95,6 +95,7 @@
   "record.refused_by_you": "आपने अस्वीकार किया · {at} · {summary}",
   "record.refused_next_step": "आपने अगले कदम के साथ अस्वीकार किया · {at} · {summary}",
   "record.refused_next_step_detail": "अस्वीकार, taf के लिए अगले कदम के साथ: {step}",
+  "record.refused_with_words": "अस्वीकार, taf के लिए आपके शब्दों के साथ: “{words}”",
   "record.removed.detail": "निर्धारित समय, मेमोरी और कुंजी हटाई गई; नाम खाली",
   "record.removed.title": "आपने {taf} हटाया",
   "record.report.button": "इस भुगतान की रिपोर्ट करें",

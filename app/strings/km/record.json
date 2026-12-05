@@ -92,6 +92,7 @@
   "record.refused_by_you": "អ្នកបានបដិសេធ · {at} · {summary}",
   "record.refused_next_step": "អ្នកបានបដិសេធ · {at} ជាមួយជំហានបន្ទាប់ · {summary}",
   "record.refused_next_step_detail": "បានបដិសេធ ជាមួយជំហានបន្ទាប់សម្រាប់ taf៖ {step}",
+  "record.refused_with_words": "បានបដិសេធ ជាមួយពាក្យរបស់អ្នកសម្រាប់ taf៖ «{words}»",
   "record.removed.detail": "កាលវិភាគ ការចងចាំ និងកូនសោត្រូវបានលុប; ឈ្មោះទំនេរ",
   "record.removed.title": "អ្នកបានដក {taf} ចេញ",
   "record.report.button": "រាយការណ៍ការទូទាត់នេះ",
