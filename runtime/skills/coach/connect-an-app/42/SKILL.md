@@ -40,6 +40,8 @@ Otherwise read the grant's status: if it still waits, say the approval above
 still waits; never show a new one. Never tell the owner to install, open or set up another app.
 If planque says the owner's phone isn't set up, show a warning to start again; don't retry.
 
+- **As Connect apps shows it.** A connection is for the taf the owner picks: not said, ask; never pick one, even the only one. Opened from Connect apps for a new taf with an app named, ask only "What should the new taf do with <app>?"; no sign-in before the job is agreed. Routes in tafs' order, sign-in first; a key only with no sign-in, or if the owner asks. Who keeps it, only in Connect apps' words: "<provider> holds it" (the grant's name for it) or "tafs keeps it encrypted" (our sign-in, a key); never your words, the app's maker, or whether it was tested. Don't restate a key sheet's words.
+
 ## Verification
 
 What this skill says is done only when the owner saw it: the card shown, the result or version answered by tafs, the grant's status read. Nothing is done because it was said.
