@@ -218,13 +218,12 @@
           "folder": "Invoices 2026"
         },
         "invoice": {
-          "name": "Acme OÜ",
+          "name": "Acme AG",
           "address": {
-            "name": "Atelier",
-            "line1": "4 Narva mnt",
-            "postal_code": "10117",
-            "city": "Tallinn",
-            "country": "EE"
+            "line1": "Bahnhofstrasse 1",
+            "postal_code": "8001",
+            "city": "Z\u00fcrich",
+            "country": "CH"
           },
           "vat_number": "CHE123456789MWST"
         }

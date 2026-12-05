@@ -67,6 +67,7 @@ import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiCon
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { attachWhys, coachGuard, CONNECTION_TOOL, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
+import { FOR_OWNER_ANY } from "./plain.js";
 import { addAPIDoor, addDoor, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, placesOf, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
 import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn } from "./doors/api.js";
@@ -3603,7 +3604,11 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         const pay = payRuns.get(e.run);
         if (pay?.shown) continue;
         if (pay) pay.shown = true;
-        const shown = cant?.why ? cantDoLine(wordsIn(lang), cant.why, taf.name, writerName(doorRun!.from), cant.needs) : pay ? pay.line : text;
+        // A door run's mark for the owner (FOR_OWNER) is for tafs too: the chat shows the reply without it, and a turn that
+        // was the mark alone shows nothing, as the writer got nothing.
+        const own = doorRun ? text.replace(FOR_OWNER_ANY, "").trim() : text;
+        if (doorRun && !own && !cant?.why) continue;
+        const shown = cant?.why ? cantDoLine(wordsIn(lang), cant.why, taf.name, writerName(doorRun!.from), cant.needs) : pay ? pay.line : own;
         const said: ThreadMessage = {
           id: `${e.run}.${e.seq}`, at: iso(e.time), from: "taf", kind: "message", text: shown, session: r.session.id,
           ...(app ? { door: { app, reply: reply?.status ?? "pending", ...(reply?.why ? { why: reply.why } : {}) } } : {}),
@@ -9678,7 +9683,7 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
   };
   // How a call ended. Where KIFF held it, the app shows the owner's card there in the
   // answer: only KIFF's keys for it, never what the tool answered, but why it failed, in words.
-  const ended = (callID: unknown, r: { text?: unknown; is_error?: unknown; state?: unknown; hold?: { exception?: unknown }; invocation?: unknown; tool?: unknown }, notMade = false): string => {
+  const ended = (callID: unknown, r: { text?: unknown; is_error?: unknown; state?: unknown; hold?: { exception?: unknown }; invocation?: unknown; tool?: unknown; code?: unknown }, notMade = false): string => {
     // A connection request that went through: what was refused for its vendor earlier in the run is past.
     // Any connection call whose answer shows it signed in or connected clears the same too (a status read after a refused tools
     // call): "couldn't connect" never stands under "signed in".
@@ -9712,12 +9717,12 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
     const plain = steps.connectionWhy(callID, r.text);
     // A connection call refused for how Coach wrote it (its order or its shape) isn't a failure of the person's app: nothing
     // was made, and Coach asks again. It ends not made, never "Coach couldn't connect" in red (Android 85, 14 Nov).
-    if (plain && coachGuard(r.text)) {
+    if (plain && coachGuard(r.text, r.code)) {
       keepWhy(id, plain, undefined, undefined, true);
       return sse("step", { call_id: id, status: "not_made" });
     }
     const failed = plain ? { failed: true as const, why: plain } : failedStep(r.text);
-    keepWhy(id, failed.why, plain ? whyOf(r.text) : undefined, plain ? steps.connectionRefusal(callID, r.text) : undefined);
+    keepWhy(id, failed.why, plain ? whyOf(r.text) : undefined, plain ? steps.connectionRefusal(callID, r.text, r.code) : undefined);
     const event = sse("step", { call_id: id, status, ...failed });
     if (!id) return event;
     heldFailures.set(id, event);
@@ -12687,7 +12692,9 @@ async function doorSendConnectOf(event: HTTPEvent, taf: Taf, doors: ReadonlyArra
     if (!tools.length) return {};
     const body = doorCardsDraft(taf, paired, tools);
     const signed = signedDraft(body, await previewDraft(token, body, deps.fetch, deps.kiffBase));
-    return { send_connect: { words: step.words, card: { body: signed.body, ...signed.preview } } };
+    // The rule's count is filled from door_answer's Card as the app signs it: with that Card in force, nothing is signed.
+    const { rule, ...words } = step.words;
+    return { send_connect: { words: tools.includes("door_answer") && rule ? { ...words, rule } : words, card: { body: signed.body, ...signed.preview } } };
   } catch (err) {
     console.error(`door send connect: KIFF didn't answer: ${errorKind(err)}`);
     return {};

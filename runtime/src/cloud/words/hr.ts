@@ -955,6 +955,7 @@ export const hr: Words = {
   ds_door_answer: "Odgovori: šalje jedan od stalnih odgovora koje ste odobrili, po njegovu nazivu, samo na adrese koje navodi njegov Card.",
   ds_door_send: "Pošalji: šalje poruku koju je napisao, tek kad odobrite tu poruku.",
   ds_other: "Poruka na bilo koju drugu adresu čeka vas.",
+  ds_cards_rule: (n: string) => `Odgovori na ove adrese, do ${n} dnevno, šalju se bez pitanja; za svako drugo slanje bit ćete upitani.`,
   card_step_title: "Neka Coach gradi tafove s vama",
   card_step_allows: "Tako Coach može pregledavati vaše tafove, pokretati ih te sastavljati i isprobavati nove verzije, svaki put unutar dnevnih ograničenja u nastavku. Samo dok uključite vožnju, može vidjeti i koristiti i aplikaciju na ovom uređaju.",
   card_step_asks: "Instalacija verzije, odabir kamo idu rezultati tafa, stvaranje misije i spremanje opisa vaše tvrtke uvijek čekaju vas u „Treba vas“. Davanje zadatka tafu ili isprobavanje verzije čeka vas nakon dnevnog ograničenja; sve ostalo iznad ograničenja se odbija.",

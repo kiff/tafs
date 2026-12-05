@@ -26,6 +26,7 @@
  * agreed figures it carries (the tool's for one that carries none), so two figures with different answers are never on
  * one Card: one Card has one `on_exceed`.
  */
+import { caseless, type MoneyMark, moneyAround, moneyMark } from "./currency.js";
 import { EVERY_CALL_AMOUNTS, EVERY_CALL_AMOUNTS_AFTER, EVERY_CALL_CONDITIONS, EVERY_CALL_JOINS } from "./every-call-thresholds.js";
 import { EVERY_CALL_CLAUSE_STARTS, EVERY_CALL_SPACED, EVERY_CALL_UNSPACED } from "./every-call-words.js";
 import type { ApprovalGrant } from "./approval.js";
@@ -76,17 +77,14 @@ function addressFields(a: CardAddress | undefined): Array<{ field: string; value
   return (["line1", "line2", "name", "region", "city", "postal_code"] as const).flatMap((k) => (a[k]?.trim() ? [{ field: k, value: a[k]!.trim() }] : []));
 }
 
-/** A currency beside a number, before it or after it, as a notice writes money. */
-const CURRENCY_BEFORE = /(?:€|\$|£|\b(?:eur|usd|gbp))\s?$/i;
-const CURRENCY_AFTER = /^\s?(?:€|\$|£|(?:eur|euros?|usd|gbp|dollars?)\b)/i;
-
 /**
  * A field as its own words in a notice, whatever their case and however its spaces are written: no letter, digit or
  * currency sign touches it, and no currency word stands beside it ("Lyonnes" doesn't write Lyon, nor "€2000" a postcode).
  */
 function addressPattern(value: string): RegExp {
-  const words = value.split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\\s\\u00a0\\u202f]+");
-  return new RegExp(`(?<![\\p{L}\\p{N}€$£])(?<!\\b(?:eur|usd|gbp)\\s?)${words}(?![\\p{L}\\p{N}€$£])(?!\\s?(?:€|\\$|£|(?:eur|euros?|usd|gbp|dollars?)\\b))`, "giu");
+  const words = value.split(/\s+/).map(caseless).join("[\\s\\u00a0\\u202f]+");
+  const money = moneyMark();
+  return new RegExp(`(?<![\\p{L}\\p{N}\\p{Sc}])(?<!${money}[\\s\\u00a0\\u202f]?)${words}(?![\\p{L}\\p{N}\\p{Sc}])(?![\\s\\u00a0\\u202f]?${money})`, "gu");
 }
 
 /**
@@ -98,7 +96,7 @@ function addressLineOf(a: CardAddress, lines: readonly string[]): { at: number }
   let most = 0;
   let missing = fields[0]!;
   for (const [at, line] of lines.entries()) {
-    const unwritten = fields.filter((f) => !new RegExp(addressPattern(f.value).source, "iu").test(line));
+    const unwritten = fields.filter((f) => !new RegExp(addressPattern(f.value).source, "u").test(line));
     if (!unwritten.length) return { at };
     if (fields.length - unwritten.length > most) { most = fields.length - unwritten.length; missing = unwritten[0]!; }
   }
@@ -159,8 +157,8 @@ function connectionLinesOf(c: Record<string, unknown>): ConnectionLine[] {
 export interface PayLineOff { text: string; tool: string; kept?: "instructions" | "connection"; figure?: number; address?: { field: string; value: string } }
 
 /** Each number the text writes, with every value its separators allow (as numbersIn reads them), and whether it's money. */
-function numbersWritten(text: string): Array<{ values: number[]; money: boolean }> {
-  const out: Array<{ values: number[]; money: boolean }> = [];
+function numbersWritten(text: string): Array<{ values: number[]; money: MoneyMark }> {
+  const out: Array<{ values: number[]; money: MoneyMark }> = [];
   for (const m of text.matchAll(/\d(?:[\d\s.,\u00a0\u202f']*\d)?/g)) {
     const raw = m[0].replace(/[\s\u00a0\u202f']/g, "");
     const values = new Set<number>();
@@ -169,7 +167,7 @@ function numbersWritten(text: string): Array<{ values: number[]; money: boolean 
     if (last >= 0) add(raw.slice(0, last).replace(/[.,]/g, "") + "." + raw.slice(last + 1));
     add(raw.replace(/[.,]/g, ""));
     const end = m.index + m[0].trimEnd().length;
-    out.push({ values: [...values], money: CURRENCY_BEFORE.test(text.slice(0, m.index)) || CURRENCY_AFTER.test(text.slice(end)) });
+    out.push({ values: [...values], money: moneyAround(text.slice(0, m.index), text.slice(end)) });
   }
   return out;
 }
@@ -222,7 +220,10 @@ function payLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[]):
     }
     if (line.kept === "kiff") continue;
     const held = named ? own : any;
-    const figure = written.find((f) => !f.values.some((v) => (f.money ? held.money : held.plain).has(v)));
+    // A figure that may be money ("3 eur") is held only when a rule carries it read either way: as money and as a count.
+    const holds = (f: { values: number[] }, set: Set<number>) => f.values.some((v) => set.has(v));
+    const figure = written.find((f) => f.money === "money" ? !holds(f, held.money) : f.money === "plain" ? !holds(f, held.plain)
+      : !(holds(f, held.money) && holds(f, held.plain)));
     if (figure) return { text: said[i]!, tool, figure: figure.values[figure.values.length - 1]! };
   }
   return undefined;

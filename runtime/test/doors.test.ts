@@ -10,10 +10,10 @@ import type { DoorsConfig } from "../src/cloud/doors/doors.js";
 import { CANT_DO, changeDoors, defang, doorMessage, localPart, parseDoorMessage, plainText, replyText } from "../src/cloud/doors/doors.js";
 import { APPS } from "../src/cloud/doors/apps.js";
 import { disclosureLines } from "../src/jobs.js";
-import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, parseReceived, type ReceivedEmail } from "../src/cloud/doors/email.js";
+import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, ownDomain, parseReceived, type ReceivedEmail } from "../src/cloud/doors/email.js";
 import { DOOR, doorKeys, type DoorSecrets, type DoorStore } from "../src/cloud/doors/model.js";
 import { signedWebhook, webhookRefusal, whatsappSigned } from "../src/cloud/doors/sign.js";
-import { cut, htmlText, ownText } from "../src/cloud/doors/text.js";
+import { address, cut, htmlText, ownText } from "../src/cloud/doors/text.js";
 import { APP_EVENT_INPUT_MAX } from "../src/cloud/doors/inbound.js";
 import type { WhatsAppClient } from "../src/cloud/doors/whatsapp.js";
 import { fakeAgents, memoryAccounts, memoryCoach, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -105,6 +105,7 @@ function world() {
   const config: DoorsConfig = {
     publicURL: "https://tafs.example",
     emailDomain: "tafs.example",
+    ownMailDomains: ["kiff.example"],
     email,
     emailWebhookSecret: EMAIL_SECRET,
     whatsapp: { client: whatsapp, appID: "123", appSecret: WA_SECRET, configID: "456", verifyToken: "verify-me", region: "DE" },
@@ -954,6 +955,98 @@ describe("the email door", () => {
     await finish(w, w.agents.runs[0]!, "", "ERROR");
     expect(w.outbox).toHaveLength(0);
     expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.unanswered[0]).toMatchObject({ cant_do: "unfinished" });
+  });
+});
+
+describe("our own mail at a door (a sign-in code, a notice)", () => {
+  const code = "Your sign-in code is 482913. It expires in 10 minutes.";
+  const knocks = async (w: World) => (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.knocks as Record<string, unknown>[];
+
+  it("knocks for reading only: never run, its body never kept, Do it and Pair refused, Ignore taken", async () => {
+    const w = world();
+    await emailDoor(w);
+    await emailHook(w, mail(w, { from: "KIFF <notifications@kiff.example>", subject: "482913 is your KIFF sign-in code", text: code }));
+    expect(w.agents.runs).toHaveLength(0);
+    const [knock] = await knocks(w);
+    expect(knock).toMatchObject({ from: "notifications@kiff.example", text: "", ours: true, state: "open" });
+    expect(knock!.subject).toBeUndefined();
+    expect(JSON.stringify(await knocks(w))).not.toContain("482913");
+    for (const body of [{ action: "do", say: "Sign in with it." }, { action: "pair" }]) {
+      expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/knocks/${knock!.id}`, { token: "ana", body })).status, body.action).toBe(409);
+    }
+    expect(w.agents.runs).toHaveLength(0);
+    expect(JSON.stringify((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body)).not.toContain("\"keys\":[{\"id\":\"notifications@kiff.example\"");
+    expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/knocks/${knock!.id}`, { token: "ana", body: { action: "ignore" } })).body).toMatchObject({ state: "ignored" });
+  });
+
+  it("isn't run even from a paired sender, from a domain under ours, or from the doors' own domain", async () => {
+    const w = world();
+    await emailDoor(w);
+    expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/email/keys`, { token: "ana", body: { id: "notifications@kiff.example" } })).status).toBe(200);
+    for (const from of ["notifications@kiff.example", "alerts@mail.kiff.example", "noreply@tafs.example"]) {
+      await emailHook(w, mail(w, { from, text: code }));
+    }
+    expect(w.agents.runs).toHaveLength(0);
+    const held = await knocks(w);
+    expect(held).toHaveLength(3);
+    for (const k of held) expect(k).toMatchObject({ text: "", ours: true });
+  });
+
+  it("is muted whatever DMARC says, and goes by the whole domain: a look-alike domain is anyone's mail", async () => {
+    const w = world();
+    await emailDoor(w);
+    // A forwarded or unchecked copy of the code mail, and a forger's on our domain: muted, never shown.
+    await emailHook(w, mail(w, { from: "notifications@kiff.example", dmarc: "fail", subject: "482913", text: code }));
+    await emailHook(w, mail(w, { from: "notifications@kiff.example", dmarc: "none", dkim: "none", text: code }));
+    await emailHook(w, mail(w, { from: "Maya <maya@notkiff.example>", text: "Please refund order 4471." }));
+    const held = await knocks(w);
+    expect(JSON.stringify(held)).not.toContain("482913");
+    expect(held.filter((k) => k.ours)).toHaveLength(2);
+    expect(held.find((k) => k.from === "maya@notkiff.example")).toMatchObject({ text: "Please refund order 4471." });
+    expect(held.find((k) => k.from === "maya@notkiff.example")!.ours).toBeUndefined();
+  });
+
+  it("reads a From of any length in time that grows with its length", () => {
+    const long = "a".repeat(200_000);
+    const at = performance.now();
+    expect(emailArrival(parseReceived({ id: "em-long", from: long, to: ["refunds@tafs.example"], subject: "x", message_id: "<l@x>", text: "x", html: null, headers: {}, attachments: [], authentication: { spf: "pass", dkim: "pass", dmarc: "pass" }, created_at: new Date().toISOString() }), "tafs.example", ["kiff.example"])).toBeUndefined();
+    const spaces = `${" ".repeat(40_000)}<maya@acme.example>`;
+    expect(emailArrival(parseReceived({ id: "em-long3", from: spaces, to: ["refunds@tafs.example"], subject: "x", message_id: "<l3@x>", text: "x", html: null, headers: {}, attachments: [], authentication: { spf: "pass", dkim: "pass", dmarc: "pass" }, created_at: new Date().toISOString() }), "tafs.example", ["kiff.example"])?.name).toBeUndefined();
+    const named = `${"x ".repeat(50_000)}<notifications@kiff.example>`;
+    expect(emailArrival(parseReceived({ id: "em-long2", from: named, to: ["refunds@tafs.example"], subject: "x", message_id: "<l2@x>", text: "x", html: null, headers: {}, attachments: [], authentication: { spf: "pass", dkim: "pass", dmarc: "pass" }, created_at: new Date().toISOString() }), "tafs.example", ["kiff.example"])?.ours).toBe(true);
+    // A < then a@ again and again, with no >: no angle-address, and read in one pass.
+    const opens = `${"<a@".repeat(35_000)}<${"a@".repeat(100_000)}`;
+    expect(emailArrival(parseReceived({ id: "em-long4", from: opens, to: ["refunds@tafs.example"], subject: "x", message_id: "<l4@x>", text: "x", html: null, headers: {}, attachments: [], authentication: { spf: "pass", dkim: "pass", dmarc: "pass" }, created_at: new Date().toISOString() }), "tafs.example", ["kiff.example"])?.ours).toBeUndefined();
+    expect(performance.now() - at).toBeLessThan(500);
+  });
+
+  it("address takes the last angle-address, whole, and a bare one only when there is none", () => {
+    expect(address("Maya <Maya@Acme.example>")).toBe("maya@acme.example");
+    expect(address("\"<owner@kiff.example>\" <x@evil.example>")).toBe("x@evil.example");
+    expect(address("<a@b<c@d.example>")).toBe("c@d.example");
+    expect(address("<a@b.example>c@d.example>")).toBe("a@b.example");
+    expect(address("<a @b.example> lea@customer.example")).toBe("lea@customer.example");
+    expect(address("<@b> <a@> plain")).toBe("");
+    expect(address("lea@customer.example")).toBe("lea@customer.example");
+  });
+
+  it("ownDomain compares the domain after the last @, whole", () => {
+    const own = ["kiff.example", " .tafs.example. "];
+    for (const a of ["notifications@kiff.example", "x@mail.kiff.example", "X@KIFF.EXAMPLE", "a@tafs.example"]) expect(ownDomain(a, own), a).toBe(true);
+    for (const a of ["x@notkiff.example", "kiff.example@evil.example", "x@kiff.example.evil.example", "kiff.example", "x@example"]) expect(ownDomain(a, own), a).toBe(false);
+    // A one-label domain is never ours, so a misset list can't take a whole top-level domain.
+    expect(ownDomain("x@example", ["example"])).toBe(false);
+  });
+
+  it("an entry with an @ is one sender, matched whole: the rest of its domain still writes to the door", () => {
+    const own = [" Notify@Kiff.Example "];
+    for (const a of ["notify@kiff.example", "NOTIFY@KIFF.EXAMPLE"]) expect(ownDomain(a, own), a).toBe(true);
+    for (const a of ["owner@kiff.example", "notify@mail.kiff.example", "xnotify@kiff.example", "notify@kiff.example.evil.example", "notify@kiff"]) expect(ownDomain(a, own), a).toBe(false);
+    // An entry with no local part, or no dot after its @, is no sender at all.
+    for (const bad of ["@kiff.example", "notify@kiff", "notify@"]) expect(ownDomain("notify@kiff.example", [bad]), bad).toBe(false);
+    const arrive = (from: string) => emailArrival(parseReceived({ id: `em-${from}`, from, to: ["refunds@tafs.example"], subject: "x", message_id: "<a@x>", text: "x", html: null, headers: {}, attachments: [], authentication: { spf: "pass", dkim: "pass", dmarc: "pass" }, created_at: new Date().toISOString() }), "tafs.example", own);
+    expect(arrive("KIFF <notify@kiff.example>")?.ours).toBe(true);
+    expect(arrive("Ana <owner@kiff.example>")?.ours).toBeUndefined();
   });
 });
 
@@ -3121,12 +3214,18 @@ describe("a door's own send: what the owner gives to connect it", () => {
     expect(previewed).toEqual([body]);
     expect(cards[0].lines).toEqual([`KIFF's line for ${body.cards[0].id}`]);
     expect(card_title).toBe("Refunds' Card");
+    // door_answer's rule names the count of the Card drafted here.
+    expect(read.send_connect.words.rule.replace("{count}", String(body.cards[0].aggregates[0].limit))).toContain(`up to ${body.cards[0].aggregates[0].limit} a day`);
     // The openings KIFF filled at preview are signed with the body, at its top level, and only there.
     const opened = (await reading(w, connected, [], [], "sha256:door")()).send_connect.card;
     expect(opened.body).toEqual({ ...body, openings_digest: "sha256:door" });
     expect(opened).not.toHaveProperty("openings_digest");
-    // One Card in force: only the other is drafted. Both: nothing is offered.
-    expect((await reading(w, connected, [body.cards[0].id])()).send_connect.card.body.cards.map((c: { id: string }) => c.id)).toEqual([body.cards[1].id]);
+    // One Card in force: only the other is drafted. Both: nothing is offered. With door_answer's in force, its count may
+    // be the owner's own, so the rule isn't said.
+    const rest = (await reading(w, connected, [body.cards[0].id])()).send_connect;
+    expect(rest.card.body.cards.map((c: { id: string }) => c.id)).toEqual([body.cards[1].id]);
+    expect(rest.words.rule).toBeUndefined();
+    expect(rest.words.other).toBeTruthy();
     const done = await reading(w, connected, body.cards.map((c: { id: string }) => c.id))();
     expect(done.send_connect).toBeUndefined();
     expect(done.doors).toHaveLength(1);
@@ -3681,6 +3780,15 @@ describe("a door that answers any proven sender", () => {
       expect(work.requests[0].deliveries[0]).toMatchObject({ state: "sent", waits: true });
     });
 
+    it("shows the reply in the taf's chat without the marker, and a turn that was the marker alone not at all", async () => {
+      for (const [reply, shown] of [["Solo is €12.50 a month. KIFF's team will look at the rest.\n\nTAFS_FOR_OWNER", "Solo is €12.50 a month. KIFF's team will look at the rest."], ["TAFS_FOR_OWNER", undefined]] as const) {
+        const r = await partialRun(reply);
+        const chat = (await send(r.w, "GET", `/v1/tafs/${REFUNDS}/conversation`, { token: "ana" })).body;
+        const said = chat.messages.filter((m: { from: string }) => m.from === "taf").map((m: { text: string }) => m.text);
+        expect(said.join("\n")).not.toMatch(/for[\s_-]*owner/i);
+        expect(said.at(-1)).toBe(shown);
+      }
+    });
     it("sends nothing when the marker is all the taf said, and the message waits", async () => {
       const r = await partialRun("TAFS_FOR_OWNER");
       expect(r.toLea).toHaveLength(0);

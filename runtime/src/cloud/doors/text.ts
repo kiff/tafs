@@ -87,14 +87,26 @@ export function cut(text: string): { text: string; cut: boolean } {
  * the sender check checked.
  */
 export function address(from: string): string {
-  const angles = [...from.matchAll(/<([^<>\s]+@[^<>\s]+)>/g)];
-  const m = angles.at(-1) ?? from.match(/([^\s<>"]+@[^\s<>"]+)/);
-  return (m?.[1] ?? "").toLowerCase();
+  // Every reader here splits or indexes, never a pattern that restarts at each character:
+  // the sender writes the header, at any length, so its time stays linear.
+  const angles = from.split("<").slice(1).flatMap((part) => {
+    const end = part.indexOf(">");
+    const inner = end < 0 ? "" : part.slice(0, end);
+    return inner && !/\s/.test(inner) && /.@./.test(inner) ? [inner] : [];
+  });
+  // A bare address: the first part holding an @.
+  const bare = angles.length ? undefined : from.split(/[\s<>"]+/).find((p) => /.@./.test(p));
+  return (angles.at(-1) ?? bare ?? "").toLowerCase();
 }
 
 /** The display name in "Name <a@b>", unquoted; undefined when there is none. */
 export function displayName(from: string): string | undefined {
-  const m = from.match(/^\s*"?([^"<]*?)"?\s*</);
-  const name = m?.[1]?.trim();
-  return name ? name : undefined;
+  // Cut at the first <, never matched with a pattern that rescans: the sender writes the header, at any length.
+  const at = from.indexOf("<");
+  if (at < 0) return undefined;
+  let name = from.slice(0, at).trim();
+  if (name.startsWith("\"")) name = name.slice(1);
+  if (name.endsWith("\"")) name = name.slice(0, -1);
+  name = name.trim();
+  return name && !name.includes("\"") ? name : undefined;
 }

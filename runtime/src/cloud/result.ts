@@ -15,7 +15,10 @@ export { line, plain };
 /** The kinds a run writes; a body past what a card holds was kept as a file. */
 export const RESULT_KINDS = ["summary", "list", "table"] as const;
 
-/** What a card holds, as kiff/agents keeps it: past these, the body is a file. */
+/**
+ * What a card holds, as kiff/agents keeps it: past these, the body is a file. `text` is a card's characters whatever its
+ * kind: a list's items together, and a table's columns and cells together, are held to it as a summary's text is.
+ */
 export const CARD = { items: 50, rows: 20, text: 20_000 } as const;
 
 /** The most any one result carries, as kiff/agents' result tool checks it. */
@@ -62,6 +65,8 @@ export interface ThreadResult {
 }
 
 const chars = (s: string) => [...s].length;
+/** The characters of all of them together. */
+const total = (xs: string[]) => xs.reduce((n, x) => n + chars(x), 0);
 
 const str = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
 const list = (v: unknown): unknown[] | undefined => (Array.isArray(v) ? v : undefined);
@@ -106,7 +111,7 @@ export function checkedResult(raw: unknown): TafResult | undefined {
   if (kind === "list") {
     if (has("text") || has("fields") || has("columns") || has("rows")) return undefined;
     const items = (list(b.items) ?? []).map((i) => plain(str(i) ?? ""));
-    if (!items.length || items.length > CARD.items || items.some((i) => !i || chars(i) > RESULT_MAX.item)) return undefined;
+    if (!items.length || items.length > CARD.items || items.some((i) => !i || chars(i) > RESULT_MAX.item) || total(items) > CARD.text) return undefined;
     return { kind, title, spoken, body: { items } };
   }
   if (has("text") || has("fields") || has("items")) return undefined;
@@ -114,6 +119,7 @@ export function checkedResult(raw: unknown): TafResult | undefined {
   const rows = (list(b.rows) ?? []).map((row) => (list(row) ?? [null]).map((c) => (typeof c === "string" ? line(c) : undefined)));
   if (!columns.length || columns.length > RESULT_MAX.columns || columns.some((c) => !c || chars(c) > RESULT_MAX.column)) return undefined;
   if (rows.length > CARD.rows || rows.some((row) => row.length !== columns.length || row.some((c) => c === undefined || chars(c) > RESULT_MAX.cell))) return undefined;
+  if (total(columns) + total((rows as string[][]).flat()) > CARD.text) return undefined;
   return { kind, title, spoken, body: { columns, rows: rows as string[][] } };
 }
 

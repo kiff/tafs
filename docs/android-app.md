@@ -1355,7 +1355,9 @@ do the same.
 A rules notice (`type: notice`) is drawn with its title and its `text`, which holds every rule with where it's kept; its `lines`
 and `rules` are data for tafs cloud's checks and are never drawn (`NoticeCard`). A confirm that agrees to rules offers its
 options only when the newest card with the id it names in `agrees`, in the same conversation and at or before it, is that
-notice with its `text`; a confirm that offers `agree` but names no notice offers no Agree (`agreedNoticeShown`). Otherwise it
+notice with its `text`, and that notice carries a `rules` list with at least as many non-blank rows in its `text` as
+rules, and at least one (`rulesShownWhole`), as tafs cloud checks at Agree; a confirm that offers `agree` but names no notice
+offers no Agree (`agreedNoticeShown`). Otherwise it
 draws no Agree, so nothing is agreed to unseen, and says so under its question: "The rules didn't come through, so there's
 nothing to agree to yet." (`coach.rules_not_shown`). In Coach's chat a **Try again** under it reads the thread again
 (`rereadThread`, `AppModel.retryCards`), so Agree shows under the notice if it arrives; a taf's own chat has no such read and
