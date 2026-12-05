@@ -493,6 +493,53 @@ final class KIFFTests: XCTestCase {
         XCTAssertThrowsError(try KIFFClient.heldList(Data(#"{"error":"unavailable"}"#.utf8)))
     }
 
+    /// A held call is approved only when everything the owner must see before saying yes reads: KIFF's line, amount, every
+    /// argument (where a send's recipient is) and the mail. One that was sent and doesn't read leaves Refuse only; the taf's
+    /// own words count neither way.
+    func testAHeldCallReadOnlyInPartIsRefusedOnly() throws {
+        func call(_ id: String, _ extra: String) -> String {
+            #"{"id":""# + id + #"","subject":"mail-taf","action":"OUTLOOK_REPLY","entity_id":"call_1","status":"held","#
+                + #""created_at":"2026-12-05T11:03:00Z","reason_text":"Over 10 sends a day","#
+                + #""breaches":[{"outcome":"limit_reached","quantity":"count","limit":10,"used":10,"draw":1,"window":"calendar_day"}]"#
+                + extra + "}"
+        }
+        let lines = #","summary":"Reply to an email","details":["to: ana@example.com","subject: Re: invoice"]"#
+        let arguments = #","arguments":{"to":"ana@example.com","subject":"Re: invoice"}"#
+        let whole = call("ce_whole", lines + arguments + #","mail":{"to":["ana@example.com"],"subject":"Re: invoice","body":"Hi"},"taf_about":7"#)
+        let noArguments = call("ce_no_args", lines + #","arguments":"to ana""#)
+        let detailsOnly = call("ce_details_only", lines)
+        let unavailable = call("ce_unavailable", #","summary":"Reply to an email","details":[],"arguments_unavailable":true"#)
+        let mailWithoutTo = call("ce_mail", lines + arguments + #","mail":{"subject":"Re: invoice","body":"Hi"}"#)
+        let amountAsText = call("ce_amount", lines + arguments + #","amount":"€5","mail":{"to":["ana@example.com"],"subject":"Re: invoice","body":"Hi"}"#)
+        let summaryAsList = call("ce_summary", #","summary":["Reply"],"details":[]"#)
+        let read = try KIFFClient.heldRead(Data(("{\"exceptions\":[" + [whole, noArguments, detailsOnly, unavailable, mailWithoutTo,
+                                                                         amountAsText, summaryAsList].joined(separator: ",") + "]}").utf8))
+        XCTAssertEqual(read.unread, 0, "each is listed: read in part isn't left out")
+        let partly = Dictionary(uniqueKeysWithValues: read.calls.map { ($0.id, $0.partlyRead) })
+        XCTAssertEqual(partly["ce_whole"], false, "everything reads; the taf's own words that don't read count neither way")
+        for id in ["ce_no_args", "ce_details_only", "ce_unavailable", "ce_mail", "ce_amount", "ce_summary"] {
+            XCTAssertEqual(partly[id], true, id)
+        }
+        let shown = read.calls.map { KIFFMapping.held($0, tafID: UUID()) }
+        XCTAssertEqual(shown.first?.partlyRead, nil)
+        XCTAssertEqual(shown.first?.approvableOnce, true)
+        XCTAssertEqual(shown.first.map { [$0.offersRefuse, $0.offersChange, $0.offersNextSteps] }, [true, true, true])
+        for held in shown.dropFirst() {
+            XCTAssertEqual(held.partlyRead, true)
+            XCTAssertFalse(held.approvableOnce, "never Approve once")
+            // Refuse only: the card's Refuse stays (the owner isn't left to wait out the hold), and nothing else answers.
+            XCTAssertTrue(held.offersRefuse, "Refuse is drawn")
+            XCTAssertFalse(held.offersChange, "no Change, even on a mail that read")
+            XCTAssertFalse(held.offersNextSteps)
+        }
+        XCTAssertNotNil(shown.first(where: { $0.kiffID == "ce_amount" })?.mail, "the mail read; only the amount didn't")
+        // The same holds for the one call read again before an answer.
+        let (rest, byID, unreadArguments) = HeldArgumentsReader.apart(Data(noArguments.utf8))
+        XCTAssertNil(byID["ce_no_args"])
+        XCTAssertEqual(unreadArguments, ["ce_no_args"])
+        XCTAssertFalse(String(decoding: rest, as: UTF8.self).contains("to ana"))
+    }
+
     /// Case 7's edge: 100 written digits are written out, 101 are as sent, and an exponent too large to work with
     /// returns at once, as sent.
     func testANumberPastAHundredDigitsIsWrittenAsSent() {

@@ -342,7 +342,9 @@ enum KIFFMapping {
         call.purchase = e.purchaseBlock?.purchase
         call.purchaseBinding = e.purchaseBlock?.binding
         call.purchaseUnreadable = e.purchaseBlock != nil && e.purchaseBlock?.purchase == nil ? true : nil
-        call.approvableOnce = (e.canApproveOnce ?? true) && !e.needsRelease && call.purchaseUnreadable != true
+        // Read only in part (a line, the amount, an argument or the mail KIFF sent doesn't read): Refuse only, never approved.
+        call.partlyRead = e.partlyRead ? true : nil
+        call.approvableOnce = (e.canApproveOnce ?? true) && !e.needsRelease && call.purchaseUnreadable != true && !e.partlyRead
         call.accountingVersion = e.accountingVersion
         call.nextSteps = e.nextSteps ?? []
         call.details = details(of: e)

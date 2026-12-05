@@ -21,8 +21,17 @@ The app reads the held calls from KIFF itself, with the person's session
 cloud never vouches for one. On iPhone and iPad each held call is read on its own (`KIFFClient.heldRead`): one of a
 shape the app doesn't read is left out and counted, and the others still show. One call can't empty Needs you or fail
 the whole refresh. Only a body that isn't KIFF's list fails the read. The count of calls left out goes to the device's
-log (category `held`, no call content). A Needs you line that says so, and where to answer, comes with the shared
-words every app draws. On iPhone and iPad the list is read again when the app comes back on screen, on a pull, on a
+log (category `held`, no call content), and Needs you says how many (`needs_you.held_unread`: "2 held calls can't be
+shown here. None of them goes ahead without your approval."), never "Nothing is waiting" while one does.
+
+A held call is approved only when everything the owner must see before saying yes reads. That's the same field list on
+every app, from what KIFF writes for the call (`withHeldWords`): its line (`summary`), the amount (`amount`,
+`amount_text`), every argument written out (`details`, and the call's own `arguments`, where a send's recipient is),
+and the mail (`mail`). When one of these was sent and doesn't read, when KIFF wrote argument lines but no arguments
+reached the app, or when KIFF couldn't read the arguments itself (`arguments_unavailable`), the card says "This held
+call can't be read, so it can't be approved. You can still refuse it." (`needs_you.held_unreadable`) and offers Refuse
+only: Refuse stays on the card, and there's no Approve once, Extra room, next step, Change or Allow, on the card, its notification or anywhere else. The taf's own
+words (`taf_about`, `taf_reason`) count neither way. On iPhone and iPad it's `CardException.partlyRead`. On iPhone and iPad the list is read again when the app comes back on screen, on a pull, on a
 held call's alert, and each time Needs you opens: a hold that comes while the app is open and no alert arrives still
 shows once Needs you is opened. A held call shows:
 
