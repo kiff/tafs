@@ -4538,7 +4538,7 @@ class AppModel(
       if (generation == accountGeneration) _state.update { s ->
         val shown = s.connectApps ?: return@update s
         // The removed tafs stay as the first page read them, with its proof and its line when unread: a further page only adds apps.
-        s.copy(connectApps = page.copy(apps = shown.apps + page.apps.filter { app -> shown.apps.none { it.entry == app.entry } }, removedTafs = shown.removedTafs, removedTafsNoteRead = shown.removedTafsNoteRead), connectAppsError = null)
+        s.copy(connectApps = page.copy(apps = bot.tafs.app.kiff.mergedConnectApps(shown.apps, page.apps), removedTafs = shown.removedTafs, removedTafsNoteRead = shown.removedTafsNoteRead), connectAppsError = null)
       }
     } catch (e: CancellationException) {
       throw e
