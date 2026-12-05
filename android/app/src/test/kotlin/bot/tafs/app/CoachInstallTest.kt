@@ -97,8 +97,9 @@ class CoachInstallTest {
     // A readable one is the install, answered by installing it.
     val readable = KiffMapping.held(exception(installHeld()), coach)
     assertFalse(readable.unreadable)
-    // Another agent's call of the same name stays an ordinary held call, its arguments or not.
-    assertFalse(KiffMapping.held(exception(installHeld(subject = "refunds-1", args = """{"n":2}""")), coach).unreadable)
+    // Keyed on the action: another agent's version_install, or Coach's before its agent is known, is Refuse only too.
+    assertTrue(KiffMapping.held(exception(installHeld(subject = "refunds-1")), coach).unreadable)
+    assertTrue(KiffMapping.held(exception(installHeld()), null).unreadable)
   }
 
   @Test fun theListReadsCoachsAgentToKnowItsInstall() = runTest {

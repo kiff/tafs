@@ -419,8 +419,9 @@ object KiffMapping {
     val summary = if (e.arguments == null) "$name ${visible(e.entityId)}" else name
     // KIFF's detail lines (held_words.go): the app draws its own from the call, but a line KIFF sent that doesn't read leaves Refuse only.
     val kiffDetails = heldLines(e.details)
-    // Coach's install whose taf or version doesn't read: Refuse only, as any call that can't be read.
-    val unread = unreadable(e, kiffDetails) || (installs == null && coachInstall(e, coach))
+    // Any held version_install that isn't Coach's readable install (its taf or version doesn't read, Coach's agent isn't known
+    // yet, or another agent holds it): Refuse only, keyed on the action, so Approve once never stands in for an install.
+    val unread = unreadable(e, kiffDetails) || (installs == null && e.action == "version_install")
     return HeldCall(
       id = heldId(e.id),
       tafId = e.subject,
