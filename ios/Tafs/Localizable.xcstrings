@@ -436157,7 +436157,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ more held call can't be shown here. It doesn't go ahead without your approval."
+            "value": "%1$@ held call can't be shown here. It doesn't go ahead without your approval."
           }
         },
         "es": {
@@ -436372,7 +436372,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ more held calls can't be shown here. None of them goes ahead without your approval."
+            "value": "%1$@ held calls can't be shown here. None of them goes ahead without your approval."
           }
         },
         "es": {

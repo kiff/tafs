@@ -43,8 +43,8 @@
   "needs_you.extra_room_with": "Extra room with {biometry}",
   "needs_you.get_alert_when_call_waits": "Get an alert when a call waits for your answer, even with tafs closed.",
   "needs_you.held_unread": {
-    "one": "{count} more held call can't be shown here. It doesn't go ahead without your approval.",
-    "other": "{count} more held calls can't be shown here. None of them goes ahead without your approval."
+    "one": "{count} held call can't be shown here. It doesn't go ahead without your approval.",
+    "other": "{count} held calls can't be shown here. None of them goes ahead without your approval."
   },
   "needs_you.held_unreadable": "This held call can't be read, so it can't be approved. You can still refuse it.",
   "needs_you.install_from_card": "Install it from its card: the version goes live, then Coach hears.",
