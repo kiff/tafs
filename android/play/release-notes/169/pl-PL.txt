@@ -1,0 +1,7 @@
+Co robi tafs:
+• Coach tworzy tafa, agenta AI, do zadania, które opisujesz.
+• Każdy taf działa według Card, którą podpisujesz. Wszystko, co ważne, czeka na Twoje tak, odciskiem palca lub twarzą.
+• Blokada zatrzymuje jednego tafa albo wszystkie.
+Nowości:
+• Plan i wykorzystanie eksportuje kredyty z danego okresu do pliku CSV, a ostrzeżenie o małej liczbie kredytów otwiera właściwe miejsce.
+• Połącz aplikacje pokazuje każdą aplikację tylko raz, niezależnie od sposobu połączenia.

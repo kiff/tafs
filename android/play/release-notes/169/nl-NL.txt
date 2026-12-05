@@ -1,0 +1,7 @@
+Wat tafs doet:
+• Coach bouwt een taf, een AI-agent, voor een taak die jij beschrijft.
+• Elk taf werkt met een Card die jij ondertekent. Alles wat groot is, wacht op jouw ja, met je vingerafdruk of gezicht.
+• Stilzetten stopt één taf, of allemaal.
+Nieuw:
+• Abonnement en gebruik kan de credits van een periode als CSV exporteren, en de waarschuwing bij weinig credits opent de juiste plek.
+• Apps koppelen toont elke app maar één keer, hoe hij ook gekoppeld is.

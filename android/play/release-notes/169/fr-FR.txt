@@ -1,0 +1,7 @@
+Ce que fait tafs :
+• Coach construit un taf, un agent IA, pour une tâche que vous décrivez.
+• Chaque taf travaille avec une Card que vous signez. Tout ce qui est important attend votre oui, avec votre empreinte ou votre visage.
+• Bloquer arrête un taf, ou tous.
+Nouveau :
+• Forfait et utilisation peut exporter les crédits d'une période en CSV, et l'alerte de crédits bas ouvre le bon endroit.
+• Connecter des apps affiche chaque app une seule fois, quelle que soit sa connexion.
