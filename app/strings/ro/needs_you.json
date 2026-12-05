@@ -43,6 +43,12 @@
   "needs_you.extra_room": "Spațiu suplimentar",
   "needs_you.extra_room_with": "Spațiu suplimentar cu {biometry}",
   "needs_you.get_alert_when_call_waits": "Primiți o alertă când un apel așteaptă răspunsul dvs., chiar și cu tafs închis.",
+  "needs_you.held_unread": {
+    "few": "Apeluri reținute care nu pot fi afișate aici: {count}. Nimic reținut nu merge mai departe fără aprobarea ta.",
+    "one": "Apeluri reținute care nu pot fi afișate aici: {count}. Nimic reținut nu merge mai departe fără aprobarea ta.",
+    "other": "Apeluri reținute care nu pot fi afișate aici: {count}. Nimic reținut nu merge mai departe fără aprobarea ta."
+  },
+  "needs_you.held_unreadable": "Acest apel reținut nu poate fi citit, deci nu poate fi aprobat. Îl poți refuza în continuare.",
   "needs_you.install_from_card": "Instalați-o din cardul ei: versiunea devine activă, apoi Coach află.",
   "needs_you.ios_asks_next_confirming_sets": "Apoi întreabă iOS, apoi {biometry}.",
   "needs_you.knocks": {

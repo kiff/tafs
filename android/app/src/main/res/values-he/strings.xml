@@ -1822,6 +1822,12 @@
     <string name="needs_you_extra_room">מקום נוסף</string>
     <string name="needs_you_extra_room_with">מקום נוסף באמצעות %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">קבלת התראה כשקריאה ממתינה לתשובה שלך, גם כש-tafs סגור.</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="one">קריאות מוחזקות שאי אפשר להציג כאן: %1$s. שום דבר מוחזק לא מתקדם בלי האישור שלך.</item>
+        <item quantity="two">קריאות מוחזקות שאי אפשר להציג כאן: %1$s. שום דבר מוחזק לא מתקדם בלי האישור שלך.</item>
+        <item quantity="other">קריאות מוחזקות שאי אפשר להציג כאן: %1$s. שום דבר מוחזק לא מתקדם בלי האישור שלך.</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">אי אפשר לקרוא את הקריאה המוחזקת הזאת, ולכן אי אפשר לאשר אותה. עדיין אפשר לסרב לה.</string>
     <string name="needs_you_install_from_card">יש להתקין אותה מהכרטיס שלה: הגרסה נהיית פעילה, ואז Coach מקבל הודעה.</string>
     <string name="needs_you_ios_asks_next_confirming_sets">אחר כך iOS שואל, ואז %1$s.</string>
     <plurals name="needs_you_knocks">

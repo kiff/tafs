@@ -1700,6 +1700,10 @@
     <string name="needs_you_extra_room">枠を追加</string>
     <string name="needs_you_extra_room_with">%1$sで枠を追加</string>
     <string name="needs_you_get_alert_when_call_waits">tafsを閉じていても、呼び出しが回答を待っているときに通知を受け取ります。</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="other">ここに表示できない保留中の呼び出し：%1$s件。保留中のものは、あなたの承認なしには実行されません。</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">この保留中の呼び出しは読み取れないため、承認できません。拒否はできます。</string>
     <string name="needs_you_install_from_card">カードからインストールしてください。バージョンが適用された後、Coachに伝わります。</string>
     <string name="needs_you_ios_asks_next_confirming_sets">次にiOSが確認し、その後%1$sを求めます。</string>
     <plurals name="needs_you_knocks">

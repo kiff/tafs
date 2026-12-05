@@ -1761,6 +1761,11 @@
     <string name="needs_you_extra_room">Extra room</string>
     <string name="needs_you_extra_room_with">Extra room with %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Get an alert when a call waits for your answer, even with tafs closed.</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="one">%1$s held call can\'t be shown here. It doesn\'t go ahead without your approval.</item>
+        <item quantity="other">%1$s held calls can\'t be shown here. None of them goes ahead without your approval.</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">This held call can\'t be read, so it can\'t be approved. You can still refuse it.</string>
     <string name="needs_you_install_from_card">Install it from its card: the version goes live, then Coach hears.</string>
     <string name="needs_you_ios_asks_next_confirming_sets">iOS asks next, then %1$s.</string>
     <plurals name="needs_you_knocks">
