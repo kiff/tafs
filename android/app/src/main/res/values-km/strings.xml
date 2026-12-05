@@ -2141,6 +2141,21 @@
     <string name="report_runs_not_loaded">មិនអាចផ្ទុកការដំណើរការរបស់វាបានទេ។ %1$s</string>
     <string name="report_thanks">សូមអរគុណ។ នរណាម្នាក់នៅ KIFF នឹងអានរបាយការណ៍របស់អ្នក។</string>
     <string name="report_what_wrong">តើវាមានអ្វីខុស?</string>
+    <string name="result_in_chat_as_file">វាមាននៅក្នុងការសន្ទនារបស់ taf ជាឯកសារ។</string>
+    <plurals name="result_items">
+        <item quantity="other">%1$s ធាតុ</item>
+    </plurals>
+    <string name="result_kind_file">ឯកសារ</string>
+    <string name="result_kind_list">បញ្ជី</string>
+    <string name="result_kind_summary">សេចក្ដីសង្ខេប</string>
+    <string name="result_kind_table">តារាង</string>
+    <string name="result_read_aloud">អានឮៗ</string>
+    <string name="result_reading">កំពុងអាន…</string>
+    <plurals name="result_rows">
+        <item quantity="other">%1$s ជួរ</item>
+    </plurals>
+    <string name="result_want_more">ចង់ស្តាប់បន្ថែមទេ?</string>
+    <string name="result_want_to_hear">ចង់ស្តាប់ទេ?</string>
     <string name="sample_access_admin_lee">ធ្វើ Lee ជាអ្នកគ្រប់គ្រងកូដ</string>
     <string name="sample_access_admin_lee_why">បានសុំក្នុងការសន្ទនារបស់ក្រុម</string>
     <string name="sample_access_database_lee">ការចូលប្រើមូលដ្ឋានទិន្នន័យផលិតកម្មសម្រាប់ Lee រយៈពេល 8 ម៉ោង</string>

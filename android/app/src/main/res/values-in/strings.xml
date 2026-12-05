@@ -2141,6 +2141,21 @@
     <string name="report_runs_not_loaded">Eksekusinya tidak dapat dimuat. %1$s</string>
     <string name="report_thanks">Terima kasih. Seseorang di KIFF akan membaca laporan Anda.</string>
     <string name="report_what_wrong">Apa yang salah?</string>
+    <string name="result_in_chat_as_file">Ada di obrolan taf sebagai file.</string>
+    <plurals name="result_items">
+        <item quantity="other">%1$s item</item>
+    </plurals>
+    <string name="result_kind_file">File</string>
+    <string name="result_kind_list">Daftar</string>
+    <string name="result_kind_summary">Ringkasan</string>
+    <string name="result_kind_table">Tabel</string>
+    <string name="result_read_aloud">Bacakan</string>
+    <string name="result_reading">Membaca…</string>
+    <plurals name="result_rows">
+        <item quantity="other">%1$s baris</item>
+    </plurals>
+    <string name="result_want_more">Ingin mendengar lebih banyak?</string>
+    <string name="result_want_to_hear">Ingin mendengarnya?</string>
     <string name="sample_access_admin_lee">Jadikan Lee admin kode</string>
     <string name="sample_access_admin_lee_why">Diminta di obrolan tim</string>
     <string name="sample_access_database_lee">Akses basis data produksi untuk Lee, 8 jam</string>

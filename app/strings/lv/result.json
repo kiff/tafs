@@ -1,0 +1,21 @@
+{
+  "result.in_chat_as_file": "Tas ir taf sarunā kā fails.",
+  "result.items": {
+    "zero": "{count} vienumu",
+    "one": "{count} vienums",
+    "other": "{count} vienumi"
+  },
+  "result.kind.file": "Fails",
+  "result.kind.list": "Saraksts",
+  "result.kind.summary": "Kopsavilkums",
+  "result.kind.table": "Tabula",
+  "result.read_aloud": "Lasīt skaļi",
+  "result.reading": "Lasa…",
+  "result.rows": {
+    "zero": "{count} rindu",
+    "one": "{count} rinda",
+    "other": "{count} rindas"
+  },
+  "result.want_more": "Vēlies dzirdēt vairāk?",
+  "result.want_to_hear": "Vēlies to dzirdēt?"
+}

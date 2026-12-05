@@ -1,0 +1,19 @@
+{
+  "result.in_chat_as_file": "Është në bisedën e taf-it si skedar.",
+  "result.items": {
+    "one": "{count} element",
+    "other": "{count} elementë"
+  },
+  "result.kind.file": "Skedar",
+  "result.kind.list": "Listë",
+  "result.kind.summary": "Përmbledhje",
+  "result.kind.table": "Tabelë",
+  "result.read_aloud": "Lexojeni me zë",
+  "result.reading": "Po lexohet…",
+  "result.rows": {
+    "one": "{count} rresht",
+    "other": "{count} rreshta"
+  },
+  "result.want_more": "Doni të dëgjoni më shumë?",
+  "result.want_to_hear": "Doni ta dëgjoni?"
+}

@@ -2141,6 +2141,21 @@
     <string name="report_runs_not_loaded">Không thể tải các lượt chạy của nó. %1$s</string>
     <string name="report_thanks">Cảm ơn. Ai đó ở KIFF sẽ đọc báo cáo của bạn.</string>
     <string name="report_what_wrong">Có gì sai ở đó?</string>
+    <string name="result_in_chat_as_file">Nó nằm trong cuộc trò chuyện của taf dưới dạng tệp.</string>
+    <plurals name="result_items">
+        <item quantity="other">%1$s mục</item>
+    </plurals>
+    <string name="result_kind_file">Tệp</string>
+    <string name="result_kind_list">Danh sách</string>
+    <string name="result_kind_summary">Tóm tắt</string>
+    <string name="result_kind_table">Bảng</string>
+    <string name="result_read_aloud">Đọc to</string>
+    <string name="result_reading">Đang đọc…</string>
+    <plurals name="result_rows">
+        <item quantity="other">%1$s hàng</item>
+    </plurals>
+    <string name="result_want_more">Bạn muốn nghe thêm không?</string>
+    <string name="result_want_to_hear">Bạn muốn nghe không?</string>
     <string name="sample_access_admin_lee">Đặt Lee làm quản trị viên của mã nguồn</string>
     <string name="sample_access_admin_lee_why">Được hỏi trong cuộc trò chuyện của nhóm</string>
     <string name="sample_access_database_lee">Quyền vào cơ sở dữ liệu sản xuất cho Lee, 8 giờ</string>

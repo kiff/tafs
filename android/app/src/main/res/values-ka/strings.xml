@@ -2209,6 +2209,23 @@
     <string name="report_runs_not_loaded">მისი გაშვებები ვერ ჩაიტვირთა. %1$s</string>
     <string name="report_thanks">მადლობა. KIFF-ში ვინმე წაიკითხავს თქვენს რეპორტს.</string>
     <string name="report_what_wrong">რა არის მასში არასწორი?</string>
+    <string name="result_in_chat_as_file">ის taf-ის ჩატშია ფაილის სახით.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s ელემენტი</item>
+        <item quantity="other">%1$s ელემენტი</item>
+    </plurals>
+    <string name="result_kind_file">ფაილი</string>
+    <string name="result_kind_list">სია</string>
+    <string name="result_kind_summary">შეჯამება</string>
+    <string name="result_kind_table">ცხრილი</string>
+    <string name="result_read_aloud">ხმამაღლა წაკითხვა</string>
+    <string name="result_reading">იკითხება…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s სტრიქონი</item>
+        <item quantity="other">%1$s სტრიქონი</item>
+    </plurals>
+    <string name="result_want_more">გსურთ მეტის მოსმენა?</string>
+    <string name="result_want_to_hear">გსურთ მოსმენა?</string>
     <string name="sample_access_admin_lee">გახადეთ Lee კოდის ადმინისტრატორი</string>
     <string name="sample_access_admin_lee_why">მოთხოვნილია გუნდის ჩატში</string>
     <string name="sample_access_database_lee">წარმოების მონაცემთა ბაზაზე წვდომა Lee-სთვის, 8 საათი</string>

@@ -2209,6 +2209,23 @@
     <string name="report_runs_not_loaded">Selle käivitusi ei õnnestunud laadida. %1$s</string>
     <string name="report_thanks">Aitäh. Keegi KIFFis loeb sinu teadet.</string>
     <string name="report_what_wrong">Mis sellel viga on?</string>
+    <string name="result_in_chat_as_file">See on tafi vestluses failina.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s kirje</item>
+        <item quantity="other">%1$s kirjet</item>
+    </plurals>
+    <string name="result_kind_file">Fail</string>
+    <string name="result_kind_list">Loend</string>
+    <string name="result_kind_summary">Kokkuvõte</string>
+    <string name="result_kind_table">Tabel</string>
+    <string name="result_read_aloud">Loe ette</string>
+    <string name="result_reading">Lugemine…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s rida</item>
+        <item quantity="other">%1$s rida</item>
+    </plurals>
+    <string name="result_want_more">Kas soovid rohkem kuulata?</string>
+    <string name="result_want_to_hear">Kas soovid seda kuulata?</string>
     <string name="sample_access_admin_lee">Tee Lee koodi administraatoriks</string>
     <string name="sample_access_admin_lee_why">Küsiti meeskonna vestluses</string>
     <string name="sample_access_database_lee">Tootmisandmebaasi juurdepääs Leele, 8 tundi</string>

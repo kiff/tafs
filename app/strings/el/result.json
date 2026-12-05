@@ -1,0 +1,19 @@
+{
+  "result.in_chat_as_file": "Βρίσκεται στη συνομιλία του taf ως αρχείο.",
+  "result.items": {
+    "one": "{count} στοιχείο",
+    "other": "{count} στοιχεία"
+  },
+  "result.kind.file": "Αρχείο",
+  "result.kind.list": "Λίστα",
+  "result.kind.summary": "Σύνοψη",
+  "result.kind.table": "Πίνακας",
+  "result.read_aloud": "Ανάγνωση φωναχτά",
+  "result.reading": "Ανάγνωση…",
+  "result.rows": {
+    "one": "{count} γραμμή",
+    "other": "{count} γραμμές"
+  },
+  "result.want_more": "Θέλεις περισσότερα;",
+  "result.want_to_hear": "Θέλεις να το ακούσεις;"
+}

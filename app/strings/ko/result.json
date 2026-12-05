@@ -1,0 +1,17 @@
+{
+  "result.in_chat_as_file": "taf의 채팅에 파일로 있습니다.",
+  "result.items": {
+    "other": "{count}개 항목"
+  },
+  "result.kind.file": "파일",
+  "result.kind.list": "목록",
+  "result.kind.summary": "요약",
+  "result.kind.table": "표",
+  "result.read_aloud": "소리 내어 읽기",
+  "result.reading": "읽는 중…",
+  "result.rows": {
+    "other": "{count}행"
+  },
+  "result.want_more": "더 들으시겠어요?",
+  "result.want_to_hear": "들으시겠어요?"
+}

@@ -2141,6 +2141,21 @@
     <string name="report_runs_not_loaded">無法載入它的執行紀錄。%1$s</string>
     <string name="report_thanks">謝謝。KIFF 的專人會閱讀您的回報。</string>
     <string name="report_what_wrong">哪裡有問題？</string>
+    <string name="result_in_chat_as_file">已以檔案形式放在 taf 的對話中。</string>
+    <plurals name="result_items">
+        <item quantity="other">%1$s 項</item>
+    </plurals>
+    <string name="result_kind_file">檔案</string>
+    <string name="result_kind_list">清單</string>
+    <string name="result_kind_summary">摘要</string>
+    <string name="result_kind_table">表格</string>
+    <string name="result_read_aloud">朗讀</string>
+    <string name="result_reading">正在讀取…</string>
+    <plurals name="result_rows">
+        <item quantity="other">%1$s 列</item>
+    </plurals>
+    <string name="result_want_more">您要聽更多嗎？</string>
+    <string name="result_want_to_hear">您要聽嗎？</string>
     <string name="sample_access_admin_lee">讓 Lee 成為程式碼的管理員</string>
     <string name="sample_access_admin_lee_why">在團隊聊天中提出的要求</string>
     <string name="sample_access_database_lee">給 Lee 正式資料庫的存取權限，8 小時</string>

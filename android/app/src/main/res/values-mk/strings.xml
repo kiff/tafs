@@ -2209,6 +2209,23 @@
     <string name="report_runs_not_loaded">Неговите извршувања не можеа да се вчитаат. %1$s</string>
     <string name="report_thanks">Благодарам. Некој од KIFF ќе ја прочита твојата пријава.</string>
     <string name="report_what_wrong">Што не е во ред со него?</string>
+    <string name="result_in_chat_as_file">Тоа е во разговорот на tafот како датотека.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s ставка</item>
+        <item quantity="other">%1$s ставки</item>
+    </plurals>
+    <string name="result_kind_file">Датотека</string>
+    <string name="result_kind_list">Список</string>
+    <string name="result_kind_summary">Резиме</string>
+    <string name="result_kind_table">Табела</string>
+    <string name="result_read_aloud">Прочитај гласно</string>
+    <string name="result_reading">Се чита…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s ред</item>
+        <item quantity="other">%1$s редови</item>
+    </plurals>
+    <string name="result_want_more">Сакаш да слушнеш повеќе?</string>
+    <string name="result_want_to_hear">Сакаш да го слушнеш?</string>
     <string name="sample_access_admin_lee">Направи го Lee администратор на кодот</string>
     <string name="sample_access_admin_lee_why">Побарано во тимскиот разговор</string>
     <string name="sample_access_database_lee">Пристап до производствената база на податоци за Lee, 8 часа</string>

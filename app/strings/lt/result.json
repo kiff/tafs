@@ -1,0 +1,21 @@
+{
+  "result.in_chat_as_file": "Jį rasite taf pokalbyje kaip failą.",
+  "result.items": {
+    "one": "{count} elementas",
+    "few": "{count} elementai",
+    "other": "{count} elementų"
+  },
+  "result.kind.file": "Failas",
+  "result.kind.list": "Sąrašas",
+  "result.kind.summary": "Santrauka",
+  "result.kind.table": "Lentelė",
+  "result.read_aloud": "Skaityti garsiai",
+  "result.reading": "Skaitoma…",
+  "result.rows": {
+    "one": "{count} eilutė",
+    "few": "{count} eilutės",
+    "other": "{count} eilučių"
+  },
+  "result.want_more": "Norite išgirsti daugiau?",
+  "result.want_to_hear": "Norite tai išgirsti?"
+}

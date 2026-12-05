@@ -2209,6 +2209,23 @@
     <string name="report_runs_not_loaded">এর রান লোড করা যায়নি। %1$s</string>
     <string name="report_thanks">ধন্যবাদ। KIFF-এর কেউ আপনার রিপোর্ট পড়বেন।</string>
     <string name="report_what_wrong">এতে কী ভুল?</string>
+    <string name="result_in_chat_as_file">এটি taf-এর চ্যাটে ফাইল হিসেবে আছে।</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$sটি আইটেম</item>
+        <item quantity="other">%1$sটি আইটেম</item>
+    </plurals>
+    <string name="result_kind_file">ফাইল</string>
+    <string name="result_kind_list">তালিকা</string>
+    <string name="result_kind_summary">সারাংশ</string>
+    <string name="result_kind_table">টেবিল</string>
+    <string name="result_read_aloud">জোরে পড়ুন</string>
+    <string name="result_reading">পড়া হচ্ছে…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$sটি সারি</item>
+        <item quantity="other">%1$sটি সারি</item>
+    </plurals>
+    <string name="result_want_more">আরও শুনতে চান?</string>
+    <string name="result_want_to_hear">শুনতে চান?</string>
     <string name="sample_access_admin_lee">Lee-কে কোডের অ্যাডমিন করুন</string>
     <string name="sample_access_admin_lee_why">টিম চ্যাটে চাওয়া হয়েছে</string>
     <string name="sample_access_database_lee">Lee-র জন্য প্রোডাকশন ডাটাবেস অ্যাক্সেস, ৮ ঘণ্টা</string>

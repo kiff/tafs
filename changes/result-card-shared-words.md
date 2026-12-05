@@ -1,0 +1,1 @@
+- **Shared words for a taf's result in the chat:** the card's four kinds (Summary, List, Table, File), "Reading it…", "Read aloud", the row and item counts, and the voice's "Want more?", "It's in the taf's chat as a file." and "Want to hear it?", in every app language. The apps draw them in their next batch ([app/strings](app/strings/README.md)).
