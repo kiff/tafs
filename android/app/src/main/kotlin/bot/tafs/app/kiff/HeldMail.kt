@@ -72,18 +72,28 @@ data class HeldMail(
     }
 
     /**
-     * The person's words for Change, as KIFF takes a refusal's `note`: trimmed, at most [NOTE_MAX] code points, with no control
-     * character but a newline. Null when there's nothing to send, or it's too long, or it holds another control character.
+     * The person's words for Change, as KIFF takes a refusal's `note`, the same rule as the iPhone's: control characters but a
+     * newline are dropped (a tab too), and so are the bidi embeddings, overrides and isolates (U+202A-202E, U+2066-2069), which can
+     * show the words in another order than the one signed, and the tag characters (U+E0000-E007F), which draw as nothing but read
+     * as letters. Every other character stays, ZWNJ, ZWJ, LRM and RLM included. Then trimmed. Null when nothing is left or it's
+     * longer than [NOTE_MAX] code points. What comes back is exactly what is shown, counted, signed and sent.
      */
     fun changeNote(raw: String): String? {
-      val note = raw.trim()
-      if (note.isEmpty() || noteTooLong(note)) return null
-      if (note.codePoints().anyMatch { it != '\n'.code && Character.getType(it) == Character.CONTROL.toInt() }) return null
-      return note
+      val note = cleanNote(raw)
+      return note.takeIf { it.isNotEmpty() && it.codePointCount(0, it.length) <= NOTE_MAX }
     }
 
-    /** Whether [raw], trimmed, is longer than KIFF takes. */
-    fun noteTooLong(raw: String): Boolean = raw.trim().codePointCount(0, raw.trim().length) > NOTE_MAX
+    /** Whether [raw], once cleaned as [changeNote] cleans it, is longer than KIFF takes. */
+    fun noteTooLong(raw: String): Boolean = cleanNote(raw).let { it.codePointCount(0, it.length) > NOTE_MAX }
+
+    private fun dropped(c: Int): Boolean =
+      (c != '\n'.code && Character.getType(c) == Character.CONTROL.toInt()) || c in 0x202A..0x202E || c in 0x2066..0x2069 || c in 0xE0000..0xE007F
+
+    private fun cleanNote(raw: String): String {
+      val kept = StringBuilder()
+      raw.codePoints().forEach { if (!dropped(it)) kept.appendCodePoint(it) }
+      return kept.toString().trim()
+    }
 
     private fun text(e: JsonElement?): String? = (e as? JsonPrimitive)?.takeIf { it.isString }?.content
 

@@ -82,7 +82,7 @@ class HeldMailTest {
     assertEquals("make it shorter", HeldMail.changeNote("  make it shorter \n"))
     assertEquals("shorter\nand warmer", HeldMail.changeNote("shorter\nand warmer"))
     assertNull(HeldMail.changeNote("   "))
-    assertNull("a control character", HeldMail.changeNote("shorter\u0007"))
+    assertEquals("a control character is dropped, not refused", "shorter", HeldMail.changeNote("shorter" + cp(0x07)))
     // Counted by code point, as KIFF counts: 280 flags are 560 chars and still fit; one more doesn't.
     val flag = String(Character.toChars(0x1F1EB)) + String(Character.toChars(0x1F1F7))
     val fits = flag.repeat(140)
@@ -91,6 +91,31 @@ class HeldMailTest {
     assertNull(HeldMail.changeNote(fits + "a"))
     assertTrue(HeldMail.noteTooLong(fits + "a"))
     assertFalse(HeldMail.noteTooLong(fits))
+  }
+
+  private fun cp(vararg c: Int) = c.joinToString("") { String(Character.toChars(it)) }
+
+  @Test fun changesWordsKeepTheLettersPeopleNeedAndDropWhatHidesOrReordersWords() {
+    // ZWNJ in a Persian word, ZWJ in a joined emoji, LRM and RLM in mixed text: kept as typed.
+    val persian = cp(0x0645, 0x06CC, 0x200C, 0x062E, 0x0648, 0x0627, 0x0647, 0x0645)
+    assertEquals(persian, HeldMail.changeNote(persian))
+    val coder = cp(0x1F469, 0x200D, 0x1F4BB)
+    assertEquals(coder, HeldMail.changeNote(coder))
+    assertEquals("a" + cp(0x200E) + "b" + cp(0x200F), HeldMail.changeNote("a" + cp(0x200E) + "b" + cp(0x200F)))
+    // A bidi embedding, override or isolate is dropped: the words show in the order they're signed.
+    assertEquals("ab", HeldMail.changeNote("a" + cp(0x202E) + "b"))
+    for (c in listOf(0x202A, 0x202B, 0x202C, 0x202D, 0x2066, 0x2067, 0x2068, 0x2069)) assertEquals("ab", HeldMail.changeNote("a" + cp(c) + "b"))
+    // Tag characters draw as nothing but read as letters: "ok" carrying "send all" in tags comes back "ok".
+    val hidden = "send all".map { 0xE0000 + it.code }.toIntArray()
+    assertEquals("ok", HeldMail.changeNote("ok" + cp(*hidden) + cp(0xE007F)))
+    // A tab is dropped; a note of nothing but dropped characters is none; a newline stays.
+    assertEquals("ab", HeldMail.changeNote("a" + cp(0x09) + "b"))
+    assertNull(HeldMail.changeNote(cp(0x202E, 0xE0041, 0x07)))
+    assertEquals("a" + cp(0x0A) + "b", HeldMail.changeNote("a" + cp(0x0A) + "b"))
+    // Counted after cleaning: 280 letters with hidden characters between them still fit, as shown.
+    val padded = "a".repeat(280).toList().joinToString(cp(0xE0041))
+    assertEquals("a".repeat(280), HeldMail.changeNote(padded))
+    assertFalse(HeldMail.noteTooLong(padded))
   }
 
   @Test fun changesWordsAreSignedByTheirHashWithNoNextStep() {
