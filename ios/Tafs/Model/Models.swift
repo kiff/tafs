@@ -536,6 +536,9 @@ struct HeldCall: Identifiable, Hashable, Codable {
     var purchaseBinding: Purchase.Binding?
     /// A purchase whose words this app can't read: never approved here, and refused only when its case reads.
     var purchaseUnreadable: Bool?
+    /// Something the owner must see before saying yes was sent but can't be read here (`CardException.partlyRead`): Refuse
+    /// only, with `needs_you.held_unreadable`. Optional, so a saved sample from before it still loads.
+    var partlyRead: Bool?
     /// A held mail send as it will leave (KIFF's `mail`, read from the call's own arguments): To, Cc, Bcc, From, Subject, the
     /// body and the files, drawn in place of the reason's lines. Nil for any other call, or one KIFF couldn't name whole:
     /// then the card draws the reason as before.

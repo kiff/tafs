@@ -26,7 +26,8 @@ struct NeedsYouView: View {
                 // A money call whose outcome KIFF can't prove: the owner says whether it happened.
                 ForEach(model.unproven) { call in DidThisHappenCard(call: call) }
                 ForEach(model.cardUnitExceptions) { ask in CardUnitExceptionPanel(ask: ask).id(ask.id) }
-                if model.held.isEmpty && knocked.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.signInNeeds.isEmpty && model.coachWaiting.isEmpty {
+                // A held call that couldn't be read still waits: never "Nothing is waiting" while one does.
+                if model.held.isEmpty && model.heldUnread == 0 && knocked.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.signInNeeds.isEmpty && model.coachWaiting.isEmpty {
                     // Board 6, nothing waiting (docs/ios-app.md › Illustrations), above its words.
                     Illustration.nothingWaiting.frame(maxWidth: .infinity)
                     Panel {
@@ -36,6 +37,17 @@ struct NeedsYouView: View {
                     }
                 } else {
                     ForEach(model.held) { call in HeldCallCard(call: call).id(call.id) }
+                }
+                // Held calls KIFF listed that this app couldn't read: they still wait, and nothing goes ahead without the
+                // owner, so the count is said, even when nothing else is shown.
+                if model.heldUnread > 0 {
+                    Panel(stroke: Theme.amber.opacity(0.4)) {
+                        Text(Words.NeedsYou.heldUnread(count: model.heldUnread))
+                            .scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityIdentifier("needs-you.held-unread")
+                }
+                if !knocked.isEmpty {
                     ForEach(knocked) { taf in
                         // Its door requests are answered on Activity, so it opens there, not on Chat.
                         NavigationLink { TafDetailView(tafID: taf.id, opensOn: TafDetailView.activitySection) } label: {
@@ -192,6 +204,12 @@ struct HeldCallCard: View {
                     .buttonStyle(OutlineButtonStyle())
                     .disabled(sending)
                 }
+            } else if call.partlyRead == true {
+                // Something the owner must see didn't read: never approved here, Refuse only, below.
+                Text(Words.NeedsYou.heldUnreadable)
+                    .scaledFont(13).foregroundColor(Theme.soft)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("held.unreadable")
             } else if model.showsApprovalKeyLost, call.kiffID != nil {
                 // Approving or extra room would fail: the way out instead. Refuse stays below.
                 ApprovalKeyLostLine()
@@ -265,7 +283,7 @@ struct HeldCallCard: View {
             }
 
             // A purchase is approved or refused, nothing else; one whose case can't be signed as sent isn't answered here.
-            let purchase = call.purchase != nil || call.purchaseUnreadable == true
+            let purchase = call.purchase != nil || call.purchaseUnreadable == true || call.partlyRead == true
             HStack(spacing: 8) {
                 if !purchase {
                     ForEach(call.nextSteps, id: \.self) { step in
@@ -523,7 +541,7 @@ struct HeldCallCard: View {
         guard model.canAnswer(call) else { return }
         switch request.answer {
         // A purchase is approved only from its own card, read first: an Approve chosen on its notification just opens it.
-        case AlertAnswers.approve? where call.purchase != nil || call.purchaseUnreadable == true:
+        case AlertAnswers.approve? where call.purchase != nil || call.purchaseUnreadable == true || call.partlyRead == true:
             break
         case AlertAnswers.approve? where call.approvableOnce:
             if call.install != nil { install() } else { send(.approveOnce, fromNotification: true) }

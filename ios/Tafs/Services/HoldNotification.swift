@@ -53,7 +53,7 @@ enum HoldNotification {
         content.title = words.title
         content.body = words.body
         // A purchase is never approved from its notification: Refuse only, and a tap opens its card.
-        if hold.purchaseBlock != nil, content.categoryIdentifier == "hold" {
+        if hold.purchaseBlock != nil || hold.partlyRead, content.categoryIdentifier == "hold" {
             content.categoryIdentifier = refuseOnlyCategory
         }
     }

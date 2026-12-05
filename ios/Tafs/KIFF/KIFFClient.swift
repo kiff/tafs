@@ -778,6 +778,35 @@ final class KIFFClient {
         /// which iPhone and iPad can't make yet. Read apart from the step card, so a fill is known even when its card
         /// can't be drawn.
         var needsRelease: Bool { browserBlock?.needsRelease ?? false }
+        /// KIFF's own words for what the owner must see before saying yes (`withHeldWords`): its line for the call, the
+        /// amount and its text, and every argument written out. The app draws its own from the call, but one KIFF sent that
+        /// doesn't read means the call isn't read whole (`partlyRead`).
+        var summaryField: LenientItem<String>? = nil
+        var amountField: LenientItem<HeldAmount>? = nil
+        var amountTextField: LenientItem<String>? = nil
+        var detailsField: LenientItem<[String]>? = nil
+        /// KIFF couldn't read the held gateway call's arguments: nobody can see what it would send.
+        var argumentsUnavailableField: LenientItem<Bool>? = nil
+        /// KIFF sent `arguments` that aren't an object, so the app has none to write out (`HeldArgumentsReader.apart`).
+        var argumentsUnread = false
+
+        /// KIFF's amount as it sends it: the minor units, their unit (none for a bare number) and decimal places.
+        struct HeldAmount: Decodable, Equatable {
+            let minor: Int64
+            let unit: String?
+            let scale: Int
+        }
+
+        /// Whether something the owner must see before saying yes was sent but can't be read or drawn here: then the call is
+        /// shown with Refuse only (`needs_you.held_unreadable`), never Approve, Extra room, a next step or Allow. The same
+        /// field list on every app: KIFF's line, amount, every argument (where a send's recipient is), the mail, and the
+        /// reason; `taf_about` and `taf_reason` are the taf's words and count neither way.
+        var partlyRead: Bool {
+            func unread<T>(_ field: LenientItem<T>?) -> Bool { field != nil && field?.value == nil }
+            return unread(summaryField) || unread(amountField) || unread(amountTextField) || unread(detailsField)
+                || unread(mailBlock) || unread(argumentsUnavailableField) || argumentsUnavailableField?.value == true
+                || argumentsUnread || (detailsField?.value?.isEmpty == false && arguments == nil)
+        }
 
         /// The hold's `browser` block, read without ever failing the hold: the step card when it can be drawn, and
         /// whether the step is a fill that needs a release.
@@ -853,6 +882,8 @@ final class KIFFClient {
             case parameterUnits = "parameter_units", unitsUnavailable = "units_unavailable"
             case createdAt = "created_at", expiresAt = "expires_at"
             case lastAt = "last_at"
+            case summaryField = "summary", amountField = "amount", amountTextField = "amount_text", detailsField = "details"
+            case argumentsUnavailableField = "arguments_unavailable"
         }
     }
 
@@ -1350,12 +1381,15 @@ final class KIFFClient {
         return r.calls ?? []
     }
 
-    func heldCalls() async throws -> [CardException] {
+    func heldCalls() async throws -> [CardException] { try await heldCallsRead().calls }
+
+    /// KIFF's held calls and how many of them didn't read, which Needs you says (`needs_you.held_unread`).
+    func heldCallsRead() async throws -> (calls: [CardException], unread: Int) {
         let raw: RawBody = try await send("GET", "/v1/me/card-exceptions?status=held")
         let read = try Self.heldRead(raw.data)
         // A held call this app can't read is never silent: its count goes to the device's log, with no call content.
         if read.unread > 0 { Self.heldLog.notice("held calls left out, unread: \(read.unread, privacy: .public)") }
-        return read.calls
+        return read
     }
 
     private static let heldLog = Logger(subsystem: "bot.tafs.app", category: "held")
@@ -1371,18 +1405,22 @@ final class KIFFClient {
     /// The held list, and how many of its calls didn't read (`unread`), so a call left out can be counted.
     static func heldRead(_ data: Data) throws -> (calls: [CardException], unread: Int) {
         struct Response: Decodable { let exceptions: [LenientItem<CardException>] }
-        let (rest, byID) = HeldArgumentsReader.apart(data)
+        let (rest, byID, unreadArguments) = HeldArgumentsReader.apart(data)
         let items = try decoder.decode(Response.self, from: rest).exceptions
         var list = items.compactMap(\.value)
-        for i in list.indices { if let arguments = byID[list[i].id] { list[i].arguments = arguments } }
+        for i in list.indices {
+            if let arguments = byID[list[i].id] { list[i].arguments = arguments }
+            list[i].argumentsUnread = unreadArguments.contains(list[i].id)
+        }
         return (list, items.count - list.count)
     }
 
     func cardException(_ id: String) async throws -> CardException {
         let raw: RawBody = try await send("GET", "/v1/me/card-exceptions/\(escaped(id))")
-        let (rest, byID) = HeldArgumentsReader.apart(raw.data)
+        let (rest, byID, unreadArguments) = HeldArgumentsReader.apart(raw.data)
         var held = try Self.decoder.decode(CardException.self, from: rest)
         if let arguments = byID[held.id] { held.arguments = arguments }
+        held.argumentsUnread = unreadArguments.contains(held.id)
         return held
     }
 

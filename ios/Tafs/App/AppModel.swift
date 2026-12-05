@@ -244,6 +244,9 @@ final class AppModel: ObservableObject {
     /// same way twice.
     private var discardCardsLeft: [String: [String]] = [:]
     @Published private(set) var held: [HeldCall] = []
+    /// How many held calls KIFF listed that this app couldn't read: they still wait, and Needs you says so
+    /// (`needs_you.held_unread`) without showing them.
+    @Published private(set) var heldUnread = 0
     @Published private(set) var record: [RecordEntry] = []
     @Published private(set) var refreshing = false
     /// The tafs tafs cloud runs for this account, by the KIFF agent they act as.
@@ -2945,14 +2948,14 @@ final class AppModel: ObservableObject {
             // and held calls. The held calls themselves are read from KIFF here: the owner
             // answers what KIFF holds, as KIFF sent it.
             async let home = cloud.home()
-            async let calls = kiff.heldCalls()
+            async let calls = kiff.heldCallsRead()
             async let activity = activityCalls()
             async let events = try? cloud.events()
             // Which account this is, once a sign-in: it doesn't change under it. Read beside
             // the list and set before it's shown: its time zone is the one the list's times
             // are drawn in (kiff/tafs#211, 6.11).
             async let me = accountIfUnknown()
-            let exceptions = try await calls
+            let read = try await calls
             let list = try await home
             let done = await activity
             let happened = await events
@@ -2987,7 +2990,7 @@ final class AppModel: ObservableObject {
                 approvalKeyLost = true
                 approvalViewOnly = true
             }
-            show(list, exceptions)
+            show(list, read.calls, unread: read.unread)
             // Your brief, read with the list: tafs cloud answering `/v1/brief` is what turns it on
             // (a 404, an error or a brief with nothing in it keeps Needs you as today).
             await loadBrief()
@@ -3069,7 +3072,7 @@ final class AppModel: ObservableObject {
     /// Shows tafs cloud's list as it is, and KIFF's held calls. A taf keeps its id for its
     /// agent and a held call its id from KIFF's, so the lock screen notifies once and rows
     /// are not recreated.
-    func show(_ home: TafsCloud.Home, _ exceptions: [KIFFClient.CardException]) {
+    func show(_ home: TafsCloud.Home, _ exceptions: [KIFFClient.CardException], unread: Int = 0) {
         cardUnitExceptions = home.cardUnitExceptions ?? []
         showSteps(home.yourSteps ?? [])
         // A chat being set aside isn't drawn again by a read meanwhile, as on Android: `coachWaiting`
@@ -3112,6 +3115,7 @@ final class AppModel: ObservableObject {
         for t in home.tafs where t.id != nil { setTrial(t.trial, of: holderID(t.kiffAgent)) }
         let coach = coachWithTools
         held = exceptions.filter { $0.kind != "card_unit" }.map { KIFFMapping.held($0, tafID: holderID($0.subject), coach: coach) }
+        heldUnread = unread
         unanswerable = unanswerable.filter { id, _ in held.contains { $0.id == id } }
         readAgainAtExpiry()
         showHeldAfterWaiting()
@@ -4093,7 +4097,7 @@ final class AppModel: ObservableObject {
     func offersAllow(_ call: HeldCall) -> Bool {
         // A held purchase is answered once, never allowed from now on (Thune).
         mode == .kiff && Self.allowIsLive(kiffAccount?.capabilities) && canManageCards && cloudTaf(for: call.tafID) != nil && HoldAllow.allowable(call)
-            && call.purchase == nil && call.purchaseUnreadable != true
+            && call.purchase == nil && call.purchaseUnreadable != true && call.partlyRead != true
     }
 
     /// Whether "Allow this from now on" is live: the account's capabilities name `holds.allow`.
@@ -4300,6 +4304,11 @@ final class AppModel: ObservableObject {
         // A held purchase (Thune): only Approve once and Refuse, never Extra room, a next step or Allow. Approve only when
         // every word it signs was read, and nothing at all when its case can't be signed as sent.
         let shown = held.first(where: { same($0, call) }) ?? call
+        // Read only in part: Refuse only, from any caller (a notification's action, a window, the card).
+        if call.partlyRead == true || shown.partlyRead == true, answer != .refuse {
+            lastError = Words.NeedsYou.heldUnreadable
+            return
+        }
         if shown.purchase != nil || shown.purchaseUnreadable == true {
             let allowed: Bool
             switch answer {
