@@ -302,7 +302,8 @@ export const TOOLS: ToolDef[] = [
  * stopping and pausing 50 a day each, then refused; every install, and every change of where results go, held for the owner. Stable ids,
  * so drafting them again revises the same Cards. `irreversible`: KIFF classes the tool as one that can't be undone, so its Card opens
  * that class: an install changes what runs later, a change of where results go is where data goes, and a public page's address is
- * written by the call and goes to the host it names. Each still runs within its Card's count, or asks.
+ * written by the call and goes to the host it names. Under K4 an opened one asks the owner each call until KIFF lets a Card's count
+ * govern it; then each runs within its Card's count, or asks.
  */
 export const COACH_CARDS: Array<{ id: string; actions: string[]; limit: number; asks: boolean; irreversible?: true }> = [
   { id: "coach-reads", actions: ["tafs_state", "taf_run"], limit: 500, asks: false },
