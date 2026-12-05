@@ -142,12 +142,12 @@ export interface Arrival {
    * message that isn't proven is never a key's, whatever it says it is.
    */
   proven: boolean;
-  /** The sender check failed: the message only says it's from `from`. */
   /**
    * From one of tafs cloud's own sending domains (a sign-in code, a notice), proven or not: never run, never paired, and
    * neither its body nor its subject kept. It shows as a knock with its sender and time only.
    */
   ours?: true;
+  /** The sender check failed: the message only says it's from `from`. */
   spoofed?: boolean;
   /**
    * Set: the message says it was sent by a machine (an auto-reply, a bounce, a list or bulk mail, a no-reply sender).
@@ -180,9 +180,9 @@ export interface Knock {
   attachments: number;
   at: string;
   state: "open" | "done" | "paired" | "ignored";
-  /** Its sender was paired from it; the message still waits for Do it or Ignore (kiff/tafs#236, item 18). */
   /** From one of tafs cloud's own sending domains (Arrival.ours): for reading only, with no body or subject; Do it and Pair are refused. */
   ours?: true;
+  /** Its sender was paired from it; the message still waits for Do it or Ignore (kiff/tafs#236, item 18). */
   paired?: boolean;
   /**
    * Not a message: the line saying the door had its day's messages, from keys

@@ -198,6 +198,9 @@ done
 case "${TAFS_WELCOME_VIDEO_URL:-}" in
   *,*|*=*) echo "TAFS_WELCOME_VIDEO_URL can't hold \",\" or \"=\": give a plain https address, with no query" >&2; exit 1 ;;
 esac
+case "${DOORS_OWN_MAIL_DOMAINS:-}" in
+  *,*|*=*) echo "DOORS_OWN_MAIL_DOMAINS can't hold \",\" or \"=\": separate the domains with \";\"" >&2; exit 1 ;;
+esac
 case "${TAFS_QONTO_ACCOUNTS:-}" in
   *,*|*=*) echo "TAFS_QONTO_ACCOUNTS can't hold \",\" or \"=\": separate the accounts with \";\"" >&2; exit 1 ;;
 esac
