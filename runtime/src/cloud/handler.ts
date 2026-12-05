@@ -5035,12 +5035,15 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
     throw new HTTPError(400, "an approval is approved with your fingerprint, through Approve: answer it only declined, or failed: <why>");
   }
   // An app event card reads approved only once the dial's approval of its stop is recorded (POST …/knob/subscriptions),
-  // which answers the card itself; an app that also sends approved after the sheet is answered as done.
+  // which answers the card itself; an app that also sends approved after the sheet is answered as done. It goes before
+  // the drive check on purpose: what counts is the person's signed approval, already recorded, never this tap, so a
+  // drive takes nothing from it. Keep it there only while that holds.
   const stop = body.answer === "declined" ? undefined : card.stop;
   if (stop) {
     if (body.answer !== "approved" || !(await appEventApproved(me.tenantID, stop, deps))) {
       throw new HTTPError(400, "an app event is approved through its stop's sheet, which answers this card: answer it only declined");
     }
+    logCardAnswer(card, "button", false);
     try {
       const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, "approved", member(me));
       return { session: card.session, run: run.id, status: run.status };
