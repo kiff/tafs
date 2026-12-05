@@ -6991,6 +6991,9 @@ class AppModel(
   /** The one follower reading Coach's thread again while an open card can't be drawn ([readApprovals]). */
   private var cardsFollow: kotlinx.coroutines.Job? = null
 
+  /** The cards whose reason for not being drawn was logged: each once ([followCards]). */
+  private val cardsLogged = mutableSetOf<String>()
+
   /**
    * Reads Coach's thread again until no open card waits ([cardsWaiting]): each read takes the cards as tafs cloud has them now
    * and planque's grants with them. A minute in, the cards still waiting say they couldn't be read ([AppState.cardsNotRead]),
@@ -7006,7 +7009,13 @@ class AppModel(
         readThread(COACH_CHAT)
         val waiting = _state.value.let { cardsWaiting(it.coachComponents, it.grants) }
         if (waiting.isEmpty()) return@launch
-        if (waited >= CARD_NOT_READ_MS) _state.update { it.copy(cardsNotRead = waiting) }
+        if (waited >= CARD_NOT_READ_MS) {
+          _state.update { it.copy(cardsNotRead = waiting) }
+          // Once per card: why it couldn't be drawn, so the next "Reading…" is a read of the diagnostics, not a guess.
+          _state.value.coachComponents.filter { it.component.id in waiting && cardsLogged.add(it.component.id) }.forEach {
+            bot.tafs.app.drive.DriveDiagnostics.error("approval card not drawn: ${notDrawnWhy(it.component, _state.value.grants)}")
+          }
+        }
       }
     }
   }
@@ -11283,6 +11292,25 @@ class AppModel(
      */
     /** A taf with no app's approval card (docs/chat.md): KIFF's draft and no grant. */
     fun isNoAppCard(c: SetupComponent): Boolean = c.type == "approval" && c.grant.isNullOrBlank() && !c.draft.isNullOrBlank()
+
+    /**
+     * A no-app card tafs cloud has read and marked as nothing this fingerprint can sign: `signs` sent, `card` false, and no checked
+     * words ([noAppWords]). It can't be drawn as it is, so the card says so at once rather than "Reading…"; reading Coach's chat again
+     * still draws it, if tafs cloud names its grant or its words later.
+     */
+    fun unsignableNoAppCard(c: SetupComponent): Boolean = isNoAppCard(c) && c.signs?.card == false && noAppWords(c) == null
+
+    /**
+     * Why an open approval card can't be drawn yet, for the diagnostics line (no ids, no words): a no-app card tafs cloud marked
+     * unsignable, one still without its words, a card whose grant planque doesn't list, or one that names no grant or draft.
+     */
+    fun notDrawnWhy(c: SetupComponent, grants: List<Grant>): String = when {
+      unsignableNoAppCard(c) -> "no-app card marked unsignable (draft, no grant, signs.card false)"
+      isNoAppCard(c) -> "no-app card without its words yet"
+      c.grant.isNullOrBlank() -> "card names no grant and no draft"
+      grants.none { it.id == c.grant } -> "card's grant not in planque's list (${grants.size} listed)"
+      else -> "drawable"
+    }
 
     /**
      * What a taf with no app's approval says it approves, as tafs cloud checked it: its `title` ("Set up ...") and `text`, only on
