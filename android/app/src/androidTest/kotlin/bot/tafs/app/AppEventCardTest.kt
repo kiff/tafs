@@ -3,6 +3,7 @@ package bot.tafs.app
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import bot.tafs.app.app.AppState
 import bot.tafs.app.app.Mode
 import bot.tafs.app.design.TafsTheme
@@ -71,10 +72,10 @@ class AppEventCardTest {
     rule.waitForIdle()
     // The card's Approve signs nothing: it opens When's sheet, with the filters exactly as they'll be subscribed.
     assertEquals(emptyList<String>(), log)
-    // In the sheet (it may sit partly below the fold on a small emulator): there, not necessarily on screen.
-    rule.onNodeWithText(KnobWords.EVENT_FILTERS).assertExists()
-    rule.onNodeWithText("folder · Inbox").assertExists()
-    rule.onNodeWithText(KnobWords.approveWith(Words.Approval.Biometry.screenLock)).performClick()
+    // Each reached by scrolling the sheet, as a person on a short screen would, and seen before Approve is tapped.
+    rule.onNodeWithText(KnobWords.EVENT_FILTERS).performScrollTo().assertIsDisplayed()
+    rule.onNodeWithText("folder · Inbox").performScrollTo().assertIsDisplayed()
+    rule.onNodeWithText(KnobWords.approveWith(Words.Approval.Biometry.screenLock)).performScrollTo().assertIsDisplayed().performClick()
     rule.waitForIdle()
     assertEquals(listOf("approve inbox-1 trg_event_1", "app_event e1 approved"), log)
   }
