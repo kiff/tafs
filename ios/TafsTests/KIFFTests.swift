@@ -477,9 +477,13 @@ final class KIFFTests: XCTestCase {
             + #""breaches":[{"outcome":"limit_reached","quantity":"count","limit":10,"used":10,"draw":1,"window":"day"}]}"#
         let odd = #"{"id":"ce_odd","subject":"mail-taf","action":"OUTLOOK_REPLY","entity_id":"call_2","status":"held","created_at":"2026-12-05T11:04:00Z","#
             + #""breaches":[{"outcome":"limit_reached","quantity":"count","limit":"ten"}]}"#
+        // An each-call hold with its approval window: asked before every send, open until KIFF's expiry.
+        let each = #"{"id":"ce_each","subject":"mail-taf","action":"OUTLOOK_REPLY","entity_id":"call_3","status":"held","created_at":"2026-12-05T11:05:00Z","#
+            + #""expires_at":"2026-12-05T11:13:00Z","breaches":[{"outcome":"per_action_exceeded","quantity":"count","limit":0}]}"#
         let noID = #"{"subject":"mail-taf","status":"held"}"#
-        let read = try KIFFClient.heldRead(Data(("{\"exceptions\":[" + [daily, odd, noID].joined(separator: ",") + "]}").utf8))
-        XCTAssertEqual(read.calls.map(\.id), ["ce_day"], "the call that reads stays")
+        let read = try KIFFClient.heldRead(Data(("{\"exceptions\":[" + [daily, odd, each, noID].joined(separator: ",") + "]}").utf8))
+        XCTAssertEqual(read.calls.map(\.id), ["ce_day", "ce_each"], "every call that reads stays, in KIFF's order")
+        XCTAssertNotNil(read.calls.last?.expiresAt, "the each-call hold keeps its approval window")
         XCTAssertEqual(read.unread, 2, "the two that don't read are counted, not dropped unseen")
         let breach = try XCTUnwrap(read.calls.first?.breaches.first)
         XCTAssertEqual([breach.outcome, breach.quantity, breach.window], ["limit_reached", "count", "day"])
