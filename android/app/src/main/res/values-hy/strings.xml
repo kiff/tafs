@@ -1690,7 +1690,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">Մերժեք՝ %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Հարցումը չմերժվեց։ %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">Չմերժվեց․ չհաստատվեց։</string>
+    <string name="needs_you_change">Փոխել</string>
+    <string name="needs_you_change_confirm">Մերժեք սա և ասեք taf-ին՝ «%1$s»</string>
+    <string name="needs_you_change_hint">Մինչև 280 նիշ։ Սա չի ուղարկվում, և taf-ը ստանում է ձեր խոսքերը։</string>
+    <string name="needs_you_change_label">Ասեք taf-ին, թե ինչ փոխի</string>
     <string name="needs_you_change_limit">Փոխեք սահմանաչափը Coach-ի ռեժիմում</string>
+    <string name="needs_you_change_send">Ասեք taf-ին</string>
+    <string name="needs_you_change_too_long">Առավելագույնը 280 նիշ։</string>
     <string name="needs_you_check_code">Ստուգեք, որ KIFF-ը ցույց է տալիս նույն կոդը, և հաստատեք միայն այս հեռախոսով, որ ձեր ձեռքում է։</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s-ը սպասում է ձեզ։</item>
@@ -1712,6 +1718,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Իմացեք հենց այն պահին, երբ taf-ին ձեր օգնությունն է պետք</string>
     <string name="needs_you_left">մնացել է %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">Կցել է taf-ը՝ %1$s</string>
+    <string name="needs_you_mail_attached_file">Ուղարկվող ֆայլը՝ %1$s</string>
+    <string name="needs_you_mail_bcc">Գաղտնի պատճեն</string>
+    <string name="needs_you_mail_cc">Պատճեն</string>
+    <string name="needs_you_mail_draft">Պահում է սևագիր և ոչինչ չի ուղարկում</string>
+    <string name="needs_you_mail_from">Ումից</string>
+    <string name="needs_you_mail_reply">Պատասխանում է նույն շղթայում</string>
+    <string name="needs_you_mail_signature">Ձեր ստորագրությունը ավելացվում է ներքևում</string>
+    <string name="needs_you_mail_subject">Թեմա</string>
+    <string name="needs_you_mail_to">Ում</string>
     <string name="needs_you_no_gives_card_room_back">«Ոչ»-ը Card-ին վերադարձնում է տարածքը։ Պատասխանը պահանջում է՝ %1$s։</string>
     <string name="needs_you_nothing">Ոչինչ չի սպասում ձեզ։</string>
     <string name="needs_you_nothing_sent">Ոչինչ չի ուղարկվում, մինչև չհաստատեք։</string>

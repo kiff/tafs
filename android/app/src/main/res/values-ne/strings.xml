@@ -1690,7 +1690,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">%1$s हटाउनुहोस्</string>
     <string name="needs_you_card_unit_not_dismissed">अनुरोध हटाइएन। %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">हटाइएन: पुष्टि भएन।</string>
+    <string name="needs_you_change">परिवर्तन गर्नुहोस्</string>
+    <string name="needs_you_change_confirm">यो अस्वीकार गर्नुहोस् र taf लाई भन्नुहोस्: “%1$s”</string>
+    <string name="needs_you_change_hint">२८० अक्षरसम्म। यो पठाइँदैन, र taf ले तपाईंका शब्दहरू पाउँछ।</string>
+    <string name="needs_you_change_label">taf लाई के परिवर्तन गर्ने भन्नुहोस्</string>
     <string name="needs_you_change_limit">Coach मोडमा सीमा परिवर्तन गर्नुहोस्</string>
+    <string name="needs_you_change_send">taf लाई भन्नुहोस्</string>
+    <string name="needs_you_change_too_long">२८० अक्षरभित्र राख्नुहोस्।</string>
     <string name="needs_you_check_code">KIFF ले उही कोड देखाएको जाँच्नुहोस्, र यो फोन आफ्नो हातमा हुँदा मात्र स्वीकृत गर्नुहोस्।</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s ले तपाईंलाई पर्खिरहेको छ।</item>
@@ -1712,6 +1718,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">कुनै taf लाई तपाईं चाहिएको क्षण नै थाहा पाउनुहोस्</string>
     <string name="needs_you_left">%1$s बाँकी</string>
+    <string name="needs_you_mail_attached_by_taf">taf ले संलग्न गरेको: %1$s</string>
+    <string name="needs_you_mail_attached_file">पठाइने फाइल: %1$s</string>
+    <string name="needs_you_mail_bcc">Bcc</string>
+    <string name="needs_you_mail_cc">Cc</string>
+    <string name="needs_you_mail_draft">मस्यौदा सुरक्षित गर्छ र केही पठाउँदैन</string>
+    <string name="needs_you_mail_from">बाट</string>
+    <string name="needs_you_mail_reply">उही थ्रेडमा जवाफ दिन्छ</string>
+    <string name="needs_you_mail_signature">तपाईंको हस्ताक्षर तल थपिन्छ</string>
+    <string name="needs_you_mail_subject">विषय</string>
+    <string name="needs_you_mail_to">प्रति</string>
     <string name="needs_you_no_gives_card_room_back">नगर्दा Card लाई ठाउँ फिर्ता दिन्छ। जवाफ दिन %1$s चाहिन्छ।</string>
     <string name="needs_you_nothing">तपाईंलाई कुनै कुराले पर्खिरहेको छैन।</string>
     <string name="needs_you_nothing_sent">तपाईंले स्वीकृत नगरेसम्म केही पठाइँदैन।</string>

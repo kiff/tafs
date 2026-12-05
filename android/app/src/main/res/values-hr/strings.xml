@@ -1749,7 +1749,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">Odbacite: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Zahtjev nije odbačen. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">Nije odbačeno: nije potvrđeno.</string>
+    <string name="needs_you_change">Promijenite</string>
+    <string name="needs_you_change_confirm">Odbijte ovo i recite tafu: „%1$s”</string>
+    <string name="needs_you_change_hint">Do 280 znakova. Ovo se ne šalje, a taf dobiva vaše riječi.</string>
+    <string name="needs_you_change_label">Recite tafu što da promijeni</string>
     <string name="needs_you_change_limit">Promijenite ograničenje u načinu rada Coach</string>
+    <string name="needs_you_change_send">Recite tafu</string>
+    <string name="needs_you_change_too_long">Najviše 280 znakova.</string>
     <string name="needs_you_check_code">Provjerite prikazuje li KIFF isti kôd i odobravajte samo ako imate ovaj telefon u rukama.</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s čeka vas.</item>
@@ -1773,6 +1779,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Saznajte u trenutku kad taf treba vas</string>
     <string name="needs_you_left">preostalo: %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">Priložio taf: %1$s</string>
+    <string name="needs_you_mail_attached_file">Datoteka koja se šalje: %1$s</string>
+    <string name="needs_you_mail_bcc">Skrivena kopija</string>
+    <string name="needs_you_mail_cc">Kopija</string>
+    <string name="needs_you_mail_draft">Sprema skicu i ništa ne šalje</string>
+    <string name="needs_you_mail_from">Od</string>
+    <string name="needs_you_mail_reply">Odgovara u istoj niti</string>
+    <string name="needs_you_mail_signature">Vaš potpis dodaje se ispod</string>
+    <string name="needs_you_mail_subject">Predmet</string>
+    <string name="needs_you_mail_to">Prima</string>
     <string name="needs_you_no_gives_card_room_back">Ako odbijete, Card dobiva prostor natrag. Odgovaranje traži: %1$s.</string>
     <string name="needs_you_nothing">Ništa ne čeka vas.</string>
     <string name="needs_you_nothing_sent">Ništa se ne šalje dok ne odobrite.</string>

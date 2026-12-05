@@ -1808,7 +1808,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">Zamietnuť %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Žiadosť sa nezamietla. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">Nezamietnuté: nebolo potvrdené.</string>
+    <string name="needs_you_change">Zmeniť</string>
+    <string name="needs_you_change_confirm">Odmietnuť toto a odovzdať tafu: „%1$s“</string>
+    <string name="needs_you_change_hint">Až 280 znakov. Toto sa neodošle a taf dostane vaše slová.</string>
+    <string name="needs_you_change_label">Napíšte tafu, čo má zmeniť</string>
     <string name="needs_you_change_limit">Zmeniť limit v režime Coach</string>
+    <string name="needs_you_change_send">Odovzdať tafu</string>
+    <string name="needs_you_change_too_long">Najviac 280 znakov.</string>
     <string name="needs_you_check_code">Skontrolujte, že KIFF ukazuje rovnaký kód, a schváľte len s týmto telefónom v rukách.</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s čaká na vás.</item>
@@ -1834,6 +1840,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Vedieť hneď, keď vás taf potrebuje</string>
     <string name="needs_you_left">zostáva %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">Priložil taf: %1$s</string>
+    <string name="needs_you_mail_attached_file">Odosielaný súbor: %1$s</string>
+    <string name="needs_you_mail_bcc">Skrytá kópia</string>
+    <string name="needs_you_mail_cc">Kópia</string>
+    <string name="needs_you_mail_draft">Uloží koncept a nič neodošle</string>
+    <string name="needs_you_mail_from">Od</string>
+    <string name="needs_you_mail_reply">Odpovedá v tom istom vlákne</string>
+    <string name="needs_you_mail_signature">Váš podpis sa pridá dole</string>
+    <string name="needs_you_mail_subject">Predmet</string>
+    <string name="needs_you_mail_to">Komu</string>
     <string name="needs_you_no_gives_card_room_back">Nie vráti jeho Card priestor. Odpoveď vyžaduje %1$s.</string>
     <string name="needs_you_nothing">Nič na vás nečaká.</string>
     <string name="needs_you_nothing_sent">Nič sa neodošle, kým neschválite.</string>

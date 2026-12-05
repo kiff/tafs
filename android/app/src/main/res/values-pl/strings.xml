@@ -1808,7 +1808,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">Odrzuć %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Prośba nie została odrzucona. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">Nie odrzucono: nie zostało potwierdzone.</string>
+    <string name="needs_you_change">Zmień</string>
+    <string name="needs_you_change_confirm">Odrzuć ją i przekaż tafowi: „%1$s”</string>
+    <string name="needs_you_change_hint">Do 280 znaków. Ta prośba nie zostanie wysłana, a taf dostanie Twoje słowa.</string>
+    <string name="needs_you_change_label">Napisz tafowi, co ma zmienić</string>
     <string name="needs_you_change_limit">Zmień limit w trybie Coach</string>
+    <string name="needs_you_change_send">Przekaż tafowi</string>
+    <string name="needs_you_change_too_long">Maksymalnie 280 znaków.</string>
     <string name="needs_you_check_code">Sprawdź, czy KIFF pokazuje ten sam kod, i zatwierdzaj tylko z tym telefonem w rękach.</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s czeka na Ciebie.</item>
@@ -1834,6 +1840,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Dowiedz się od razu, gdy taf czeka na Ciebie</string>
     <string name="needs_you_left">Zostało %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">Załączone przez tafa: %1$s</string>
+    <string name="needs_you_mail_attached_file">Wysyłany plik: %1$s</string>
+    <string name="needs_you_mail_bcc">UDW</string>
+    <string name="needs_you_mail_cc">DW</string>
+    <string name="needs_you_mail_draft">Zapisuje wersję roboczą i nic nie wysyła</string>
+    <string name="needs_you_mail_from">Od</string>
+    <string name="needs_you_mail_reply">Odpowiada w tym samym wątku</string>
+    <string name="needs_you_mail_signature">Twój podpis zostanie dodany poniżej</string>
+    <string name="needs_you_mail_subject">Temat</string>
+    <string name="needs_you_mail_to">Do</string>
     <string name="needs_you_no_gives_card_room_back">„Nie” przywraca zapas jego Card. Odpowiedź wymaga %1$s.</string>
     <string name="needs_you_nothing">Nic nie czeka na Ciebie.</string>
     <string name="needs_you_nothing_sent">Nic nie zostanie wysłane, dopóki nie zatwierdzisz.</string>

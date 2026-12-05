@@ -4221,7 +4221,7 @@ final class AppModel: ObservableObject {
     nonisolated static func kiffAnswer(_ answer: Answer) -> String {
         switch answer {
         case .approveOnce: return "approve-once"
-        case .refuse, .nextStep: return "reject"
+        case .refuse, .nextStep, .change: return "reject"
         case .extraRoom: return "change-card"
         }
     }
@@ -4351,9 +4351,12 @@ final class AppModel: ObservableObject {
                 let signedAt = ISO8601DateFormatter().string(from: clock())
                 var nextStep: String?
                 if case .nextStep(let step) = answer { nextStep = step }
+                // Change's words are signed by their hash, byte for byte as KIFF checks them.
+                var note: String?
+                if case .change(let words) = answer { note = words }
                 let message = KIFFClient.answerMessage(tenant: tenant, exceptionID: kiffID,
                                                        answer: Self.kiffAnswer(answer),
-                                                       nextStep: nextStep, accountingVersion: version, signedAt: signedAt,
+                                                       nextStep: nextStep, note: note, accountingVersion: version, signedAt: signedAt,
                                                        purchase: shown.purchaseBinding)
                 // Approving, or raising a Card, grants authority: the approval key signs it,
                 // under the Face ID it checks itself, once KIFF holds it (kiff/tafs#233).
@@ -4386,6 +4389,7 @@ final class AppModel: ObservableObject {
                 case .refuse: try await kiff.reject(kiffID, signature: signed)
                 case .nextStep(let step): try await kiff.reject(kiffID, nextStep: step, signature: signed)
                 case .extraRoom: try await kiff.changeCard(kiffID, signature: signed)
+                case .change(let words): try await kiff.reject(kiffID, note: words, signature: signed)
                 }
             } catch KIFFClient.KIFFError.approvalKeyRequired {
                 lastError = approvalKeyLostWords
@@ -4440,6 +4444,11 @@ final class AppModel: ObservableObject {
             if let i { tafs[i].now = call.proposed.summary }
         case .refuse:
             decide(call, .refused, Words.Record.refusedByYou(at: "\(when)", summary: "\(call.proposed.summary)"), call.reason, signature: signature)
+            if let i { tafs[i].now = Words.Taf.Now.refused(summary: call.proposed.summary) }
+        case .change(let words):
+            // The Record keeps the person's words as they were signed: what the taf was told.
+            decide(call, .refused, Words.Record.refusedByYou(at: "\(when)", summary: "\(call.proposed.summary)"),
+                   Words.NeedsYou.changeConfirm(words: words), signature: signature)
             if let i { tafs[i].now = Words.Taf.Now.refused(summary: call.proposed.summary) }
         }
         if let i, tafs[i].state == .waiting, !held.contains(where: { $0.tafID == call.tafID }) {

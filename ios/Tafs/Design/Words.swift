@@ -3255,8 +3255,20 @@ enum Words {
             /// Not dismissed: it wasn't confirmed.
             static var notDismissedUnconfirmed: String { Words.line("needs_you.card_unit.not_dismissed_unconfirmed") }
         }
+        /// Change
+        static var change: String { Words.line("needs_you.change") }
+        /// Refuse this one and tell the taf: “{words}”
+        static func changeConfirm(words: String) -> String { Words.line("needs_you.change_confirm", words) }
+        /// Up to 280 characters. This one isn't sent, and the taf gets your words.
+        static var changeHint: String { Words.line("needs_you.change_hint") }
+        /// Tell the taf what to change
+        static var changeLabel: String { Words.line("needs_you.change_label") }
         /// Change the limit in Coach mode
         static var changeLimit: String { Words.line("needs_you.change_limit") }
+        /// Tell the taf
+        static var changeSend: String { Words.line("needs_you.change_send") }
+        /// Keep it to 280 characters.
+        static var changeTooLong: String { Words.line("needs_you.change_too_long") }
         /// Check that KIFF shows the same code, and approve only with this phone in your hands.
         static var checkCode: String { Words.line("needs_you.check_code") }
         /// {count} need you.
@@ -3287,6 +3299,28 @@ enum Words {
         static var knowMomentTafNeedsYou: String { Words.line("needs_you.know_moment_taf_needs_you") }
         /// {time} left
         static func left(time: String) -> String { Words.line("needs_you.left", time) }
+        enum Mail {
+            /// Attached by the taf: {name}
+            static func attachedByTaf(name: String) -> String { Words.line("needs_you.mail.attached_by_taf", name) }
+            /// File it sends: {file}
+            static func attachedFile(file: String) -> String { Words.line("needs_you.mail.attached_file", file) }
+            /// Bcc
+            static var bcc: String { Words.line("needs_you.mail.bcc") }
+            /// Cc
+            static var cc: String { Words.line("needs_you.mail.cc") }
+            /// Saves a draft and sends nothing
+            static var draft: String { Words.line("needs_you.mail.draft") }
+            /// From
+            static var from: String { Words.line("needs_you.mail.from") }
+            /// Replies in the same thread
+            static var reply: String { Words.line("needs_you.mail.reply") }
+            /// Your signature is added below
+            static var signature: String { Words.line("needs_you.mail.signature") }
+            /// Subject
+            static var subject: String { Words.line("needs_you.mail.subject") }
+            /// To
+            static var to: String { Words.line("needs_you.mail.to") }
+        }
         /// No gives its Card the room back. Answering asks for {biometry}.
         static func noGivesCardRoomBack(biometry: String) -> String { Words.line("needs_you.no_gives_card_room_back", biometry) }
         /// Nothing needs you.

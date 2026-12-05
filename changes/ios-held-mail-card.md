@@ -1,0 +1,1 @@
+- iPhone and iPad: a held mail send shows as it will leave (To, Subject, the body, each file as the taf's own label beside the file it sends), and Change refuses it with your own words for the taf.

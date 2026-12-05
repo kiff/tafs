@@ -1690,7 +1690,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">%1$s verwerfen</string>
     <string name="needs_you_card_unit_not_dismissed">Die Anfrage wurde nicht verworfen. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">Nicht verworfen: Es wurde nicht bestätigt.</string>
+    <string name="needs_you_change">Ändern</string>
+    <string name="needs_you_change_confirm">Diese ablehnen und dem taf sagen: „%1$s“</string>
+    <string name="needs_you_change_hint">Bis zu 280 Zeichen. Diese hier wird nicht gesendet, und der taf bekommt deine Worte.</string>
+    <string name="needs_you_change_label">Sag dem taf, was er ändern soll</string>
     <string name="needs_you_change_limit">Limit im Coach-Modus ändern</string>
+    <string name="needs_you_change_send">Dem taf sagen</string>
+    <string name="needs_you_change_too_long">Höchstens 280 Zeichen.</string>
     <string name="needs_you_check_code">Prüfe, ob KIFF denselben Code zeigt, und genehmige nur mit diesem Telefon in deinen Händen.</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s braucht dich.</item>
@@ -1712,6 +1718,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Erfahre sofort, wenn ein taf dich braucht</string>
     <string name="needs_you_left">noch %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">Vom taf angehängt: %1$s</string>
+    <string name="needs_you_mail_attached_file">Gesendete Datei: %1$s</string>
+    <string name="needs_you_mail_bcc">Bcc</string>
+    <string name="needs_you_mail_cc">Cc</string>
+    <string name="needs_you_mail_draft">Speichert einen Entwurf und sendet nichts</string>
+    <string name="needs_you_mail_from">Von</string>
+    <string name="needs_you_mail_reply">Antwortet im selben Verlauf</string>
+    <string name="needs_you_mail_signature">Deine Signatur wird unten angefügt</string>
+    <string name="needs_you_mail_subject">Betreff</string>
+    <string name="needs_you_mail_to">An</string>
     <string name="needs_you_no_gives_card_room_back">„Nein“ gibt seiner Card den Spielraum zurück. Zum Antworten fragt die App nach %1$s.</string>
     <string name="needs_you_nothing">Nichts braucht dich.</string>
     <string name="needs_you_nothing_sent">Nichts wird gesendet, bevor du genehmigst.</string>

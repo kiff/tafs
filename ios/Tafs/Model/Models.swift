@@ -536,6 +536,34 @@ struct HeldCall: Identifiable, Hashable, Codable {
     var purchaseBinding: Purchase.Binding?
     /// A purchase whose words this app can't read: never approved here, and refused only when its case reads.
     var purchaseUnreadable: Bool?
+    /// A held mail send as it will leave (KIFF's `mail`, read from the call's own arguments): To, Cc, Bcc, From, Subject, the
+    /// body and the files, drawn in place of the reason's lines. Nil for any other call, or one KIFF couldn't name whole:
+    /// then the card draws the reason as before.
+    var mail: HeldMail?
+}
+
+/// A held mail send, as KIFF names it from the call's own arguments (`mail` on a held call). Every field is drawn as sent:
+/// the app works nothing out, and an address, subject or body never reads as checked beyond what KIFF says.
+struct HeldMail: Hashable, Codable {
+    struct Attachment: Hashable, Codable {
+        /// The taf's own label for the file: drawn as the taf's, never as a checked file.
+        let name: String
+        /// The file the mail app actually attaches (`s3key`), as written.
+        let file: String?
+        let size: Int?
+    }
+    var to: [String] = []
+    var cc: [String] = []
+    var bcc: [String] = []
+    var from: String?
+    var subject: String?
+    var body = ""
+    /// `html` is shown as written, never rendered.
+    var html = false
+    var attachments: [Attachment] = []
+    var reply = false
+    var draft = false
+    var signature = false
 }
 
 /// A held browser step, as the card draws it: each line made safe to draw, and never read for anything.
@@ -571,6 +599,9 @@ enum Answer: Hashable, Codable {
     case refuse
     case nextStep(String)
     case extraRoom
+    /// Refused, with the person's own words for the taf ("make it shorter"): KIFF's reject with its signed `note`, no next
+    /// step. The words only refuse: a changed send is a new hold and a new card.
+    case change(String)
 
     /// The words signed and sent, stable across versions.
     var wireName: String {
@@ -579,6 +610,7 @@ enum Answer: Hashable, Codable {
         case .refuse: return "reject"
         case .nextStep(let step): return "reject:\(step)"
         case .extraRoom: return "change-card"
+        case .change: return "reject"
         }
     }
 }

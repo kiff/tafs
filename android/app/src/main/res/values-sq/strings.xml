@@ -1690,7 +1690,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">Hidhni poshtë: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Kërkesa nuk u hodh poshtë. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">Nuk u hodh poshtë: nuk u konfirmua.</string>
+    <string name="needs_you_change">Ndryshoni</string>
+    <string name="needs_you_change_confirm">Refuzojeni këtë dhe tregojini taf-it: “%1$s”</string>
+    <string name="needs_you_change_hint">Deri në 280 karaktere. Kjo nuk dërgohet, dhe taf-i merr fjalët tuaja.</string>
+    <string name="needs_you_change_label">Tregojini taf-it çfarë të ndryshojë</string>
     <string name="needs_you_change_limit">Ndryshoni kufirin në mënyrën Coach</string>
+    <string name="needs_you_change_send">Tregojini taf-it</string>
+    <string name="needs_you_change_too_long">Jo më shumë se 280 karaktere.</string>
     <string name="needs_you_check_code">Kontrolloni që KIFF shfaq të njëjtin kod, dhe miratoni vetëm me këtë telefon në duar.</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s ju pret.</item>
@@ -1712,6 +1718,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Dijeni në çast kur një taf ka nevojë për ju</string>
     <string name="needs_you_left">mbeten %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">Bashkëngjitur nga taf-i: %1$s</string>
+    <string name="needs_you_mail_attached_file">Skedari që dërgohet: %1$s</string>
+    <string name="needs_you_mail_bcc">Bcc</string>
+    <string name="needs_you_mail_cc">Cc</string>
+    <string name="needs_you_mail_draft">Ruan një draft dhe nuk dërgon asgjë</string>
+    <string name="needs_you_mail_from">Nga</string>
+    <string name="needs_you_mail_reply">Përgjigjet në të njëjtën bisedë</string>
+    <string name="needs_you_mail_signature">Nënshkrimi juaj shtohet poshtë</string>
+    <string name="needs_you_mail_subject">Subjekti</string>
+    <string name="needs_you_mail_to">Për</string>
     <string name="needs_you_no_gives_card_room_back">Jo ia kthen hapësirën Card-it. Përgjigjja kërkon: %1$s.</string>
     <string name="needs_you_nothing">Asgjë nuk ju pret.</string>
     <string name="needs_you_nothing_sent">Asgjë nuk dërgohet derisa të miratoni.</string>

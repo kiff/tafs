@@ -1690,7 +1690,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">Отхвърляне: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Заявката не беше отхвърлена. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">Не е отхвърлено: не беше потвърдено.</string>
+    <string name="needs_you_change">Промяна</string>
+    <string name="needs_you_change_confirm">Откажете това и кажете на taf: „%1$s“</string>
+    <string name="needs_you_change_hint">До 280 знака. Това не се изпраща, а taf получава вашите думи.</string>
+    <string name="needs_you_change_label">Кажете на taf какво да промени</string>
     <string name="needs_you_change_limit">Промяна на лимита в режим Coach</string>
+    <string name="needs_you_change_send">Кажете на taf</string>
+    <string name="needs_you_change_too_long">Най-много 280 знака.</string>
     <string name="needs_you_check_code">Проверете дали KIFF показва същия код и одобрявайте само ако държите този телефон в ръцете си.</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s ви чака.</item>
@@ -1712,6 +1718,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Разберете веднага, когато taf има нужда от вас</string>
     <string name="needs_you_left">остават %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">Прикачено от taf: %1$s</string>
+    <string name="needs_you_mail_attached_file">Изпращан файл: %1$s</string>
+    <string name="needs_you_mail_bcc">Скрито копие</string>
+    <string name="needs_you_mail_cc">Копие</string>
+    <string name="needs_you_mail_draft">Запазва чернова и не изпраща нищо</string>
+    <string name="needs_you_mail_from">От</string>
+    <string name="needs_you_mail_reply">Отговаря в същата нишка</string>
+    <string name="needs_you_mail_signature">Вашият подпис се добавя отдолу</string>
+    <string name="needs_you_mail_subject">Тема</string>
+    <string name="needs_you_mail_to">До</string>
     <string name="needs_you_no_gives_card_room_back">„Не“ връща лимита на Card. Отговорът изисква %1$s.</string>
     <string name="needs_you_nothing">Нищо не ви чака.</string>
     <string name="needs_you_nothing_sent">Нищо не се изпраща, докато не одобрите.</string>

@@ -50,7 +50,16 @@ for one call. Approve it once to let it go, or refuse it." (Android: `SecondStep
 several lines (a per-send ask: what it sends, to whom, the subject, the message) keeps its line breaks on the card, drawn
 whole in a box, where a one-line reason is a pill (iPhone: `HeldCall.reasonLines`, from `KIFFMapping.visibleLines`, which keeps only the breaks and drops
 direction marks and other controls as `visible` does). `reason` itself stays one line, for the notification, the watch,
-the Record and every sentence it's put in. Where KIFF
+the Record and every sentence it's put in. **A held mail send KIFF names whole** (`mail` on the held call, read from the call's own arguments: cloud#407) is drawn
+as it will leave instead of the reason's lines (iPhone: `HeldMailView`): To, and Cc, Bcc and From when sent; the subject on
+one line; the body with its breaks, the disclosure line included, as plain text (HTML shown as written, never rendered);
+KIFF's flags as lines (replies in the thread, saves a draft, adds the signature); and each file as **the taf's own label**
+("Attached by the taf: agenda.pdf") with **the file it actually sends** under it, whole ("File it sends: …"), never as a
+checked file. A `mail` that doesn't read whole (no To, a field of the wrong shape, a file with no name) is none, and the
+card draws `reason_text` as before. **Change** (a mail card only) refuses the send with the person's own words for the taf:
+KIFF's reject with `note` and no `next_step`, at most 280 code points with no control character but a newline
+(`KIFFClient.changeNote`), shown back exactly as typed before Face ID, and signed by the note's hash in `kiff.answer.v1`.
+The words only refuse; a changed send is a new hold and a new card. Where KIFF
 sends none, the app writes it, never the machine's reason: money in the app's money words, and
 a count of calls as "Each call asks you first" for a limit of 0, otherwise "20 calls a day:
 this would be the 21st", in each window's words (`KiffMapping.countReason`). A call Coach's

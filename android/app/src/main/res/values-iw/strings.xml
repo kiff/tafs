@@ -1749,7 +1749,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">ביטול %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">הבקשה לא בוטלה. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">לא בוטל: זה לא אושר.</string>
+    <string name="needs_you_change">שינוי</string>
+    <string name="needs_you_change_confirm">לדחות את זה ולומר ל-taf: ״%1$s״</string>
+    <string name="needs_you_change_hint">עד 280 תווים. זה לא נשלח, וה-taf מקבל את המילים שלך.</string>
+    <string name="needs_you_change_label">לומר ל-taf מה לשנות</string>
     <string name="needs_you_change_limit">שינוי המגבלה במצב Coach</string>
+    <string name="needs_you_change_send">לומר ל-taf</string>
+    <string name="needs_you_change_too_long">עד 280 תווים.</string>
     <string name="needs_you_check_code">יש לוודא ש-KIFF מציג את אותו קוד, ולאשר רק כשהטלפון הזה בידיים שלך.</string>
     <plurals name="needs_you_count">
         <item quantity="one">אחד זקוק לך.</item>
@@ -1773,6 +1779,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">לדעת ברגע ש-taf זקוק לך</string>
     <string name="needs_you_left">נותרו %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">צורף על ידי ה-taf: %1$s</string>
+    <string name="needs_you_mail_attached_file">הקובץ שנשלח: %1$s</string>
+    <string name="needs_you_mail_bcc">עותק מוסתר</string>
+    <string name="needs_you_mail_cc">עותק</string>
+    <string name="needs_you_mail_draft">שומר טיוטה ולא שולח דבר</string>
+    <string name="needs_you_mail_from">מאת</string>
+    <string name="needs_you_mail_reply">עונה באותו שרשור</string>
+    <string name="needs_you_mail_signature">החתימה שלך מתווספת למטה</string>
+    <string name="needs_you_mail_subject">נושא</string>
+    <string name="needs_you_mail_to">אל</string>
     <string name="needs_you_no_gives_card_room_back">«לא» מחזיר ל-Card שלו את המקום. מענה מבקש %1$s.</string>
     <string name="needs_you_nothing">אף אחד לא זקוק לך.</string>
     <string name="needs_you_nothing_sent">שום דבר לא נשלח עד שתאשר.</string>

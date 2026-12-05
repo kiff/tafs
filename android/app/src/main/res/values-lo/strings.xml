@@ -1631,7 +1631,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">ປິດ %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">ຄຳຂໍບໍ່ໄດ້ຖືກປິດ. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">ບໍ່ໄດ້ປິດ: ບໍ່ໄດ້ຮັບການຢືນຢັນ.</string>
+    <string name="needs_you_change">ປ່ຽນ</string>
+    <string name="needs_you_change_confirm">ປະຕິເສດອັນນີ້ ແລະ ບອກ taf ວ່າ “%1$s”</string>
+    <string name="needs_you_change_hint">ສູງສຸດ 280 ຕົວອັກສອນ. ອັນນີ້ບໍ່ຖືກສົ່ງ, ແລະ taf ຈະໄດ້ຮັບຄຳເວົ້າຂອງທ່ານ.</string>
+    <string name="needs_you_change_label">ບອກ taf ວ່າຕ້ອງປ່ຽນຫຍັງ</string>
     <string name="needs_you_change_limit">ປ່ຽນຂີດຈຳກັດໃນໂໝດ Coach</string>
+    <string name="needs_you_change_send">ບອກ taf</string>
+    <string name="needs_you_change_too_long">ບໍ່ເກີນ 280 ຕົວອັກສອນ.</string>
     <string name="needs_you_check_code">ກວດວ່າ KIFF ສະແດງລະຫັດດຽວກັນ ແລ້ວອະນຸມັດສະເພາະເມື່ອທ່ານຖືໂທລະສັບນີ້ຢູ່ໃນມື.</string>
     <plurals name="needs_you_count">
         <item quantity="other">%1$s ຕ້ອງການທ່ານ.</item>
@@ -1651,6 +1657,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">ຮູ້ໃນເວລາທີ່ taf ຕ້ອງການທ່ານ</string>
     <string name="needs_you_left">ເຫຼືອ %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">taf ແນບມາ: %1$s</string>
+    <string name="needs_you_mail_attached_file">ໄຟລ໌ທີ່ສົ່ງ: %1$s</string>
+    <string name="needs_you_mail_bcc">Bcc</string>
+    <string name="needs_you_mail_cc">Cc</string>
+    <string name="needs_you_mail_draft">ບັນທຶກຮ່າງ ແລະ ບໍ່ສົ່ງຫຍັງ</string>
+    <string name="needs_you_mail_from">ຈາກ</string>
+    <string name="needs_you_mail_reply">ຕອບກັບໃນກະທູ້ດຽວກັນ</string>
+    <string name="needs_you_mail_signature">ລາຍເຊັນຂອງທ່ານຖືກເພີ່ມໄວ້ດ້ານລຸ່ມ</string>
+    <string name="needs_you_mail_subject">ຫົວຂໍ້</string>
+    <string name="needs_you_mail_to">ເຖິງ</string>
     <string name="needs_you_no_gives_card_room_back">«ບໍ່» ໃຫ້ພື້ນທີ່ກັບຄືນແກ່ Card. ການຕອບຕ້ອງການ %1$s.</string>
     <string name="needs_you_nothing">ບໍ່ມີຫຍັງຕ້ອງການທ່ານ.</string>
     <string name="needs_you_nothing_sent">ບໍ່ມີຫຍັງຖືກສົ່ງຈົນກວ່າທ່ານຈະອະນຸມັດ.</string>
