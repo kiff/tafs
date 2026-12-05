@@ -409,13 +409,26 @@ data class ConnectStart(
 }
 
 /**
- * The list after a further page: one row per app (docs/api.md, "One row per app"). planque lists its reviewed routes on every
- * page, so a later page can bring an app again: its row takes the earlier one's place; apps new to the list go under it.
+ * The list after a further page: one row per app (docs/api.md, "One row per app"), as the iPhone's `ConnectApps.merged`. planque
+ * lists its reviewed routes on every page, so a later page can bring an app again, by another route only. A connection already
+ * made keeps its row: the earlier row stays when it's the person's own ([ConnectApps.App.yours]) and the later one isn't, else the
+ * later read takes the spot. Either way the row keeps every route both pages listed, so each connection stays reachable
+ * ([ConnectApps.App.grants]). Apps new to the list go under it.
  */
 fun mergedConnectApps(shown: List<ConnectApps.App>, page: List<ConnectApps.App>): List<ConnectApps.App> {
-  val later = page.associateBy { it.key }
-  val seen = shown.map { it.key }.toSet()
-  return shown.map { later[it.key] ?: it } + page.filter { it.key !in seen }.distinctBy { it.key }
+  fun routesOf(a: ConnectApps.App) = a.routes.ifEmpty { listOf(ConnectApps.Route(entry = a.entry, state = a.state, grant = a.grant)) }
+  val rows = shown.toMutableList()
+  for (app in page) {
+    val at = rows.indexOfFirst { it.key == app.key }
+    if (at < 0) { rows += app; continue }
+    val earlier = rows[at]
+    val keepEarlier = earlier.yours && !app.yours
+    val row = if (keepEarlier) earlier else app
+    val other = if (keepEarlier) app else earlier
+    val seen = routesOf(row).map { it.entry }.toMutableSet()
+    rows[at] = row.copy(routes = routesOf(row) + routesOf(other).filter { seen.add(it.entry) })
+  }
+  return rows
 }
 
 /** What a Connect apps row reads as: tafs cloud's `name`, else its `title` (a tafs cloud before `name`). */

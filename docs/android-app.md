@@ -1535,8 +1535,10 @@ never as a small sheet that grows once the list comes (Android 1.27.11).
 
 **One row per app** (tafs cloud's `app`, `route` and `routes`, docs/api.md › Connect apps): when planque lists two routes
 to one app, our own registered app and the managed sign-in, tafs cloud sends one row, whose fields are the chosen route's, so
-Connect starts that route. The phone keeps one row per app across pages: **Show more** puts a later page's row for an app in
-the earlier one's place, and adds the rest under it (`mergedConnectApps`); a row from a tafs cloud before it is kept by its
+Connect starts that route. The phone keeps one row per app across pages: **Show more** merges a later page's row for an app into
+the earlier one, as the iPhone does: the earlier row stays when it's the account's own and the later one isn't, else the later
+one takes its place, and the row keeps every route both pages listed (`mergedConnectApps`), so a connection made by the
+route page 2 doesn't show is still listed under it. Apps new to the list go under it; a row from a tafs cloud before it is kept by its
 `entry`. A row's connections are those of any of its routes, by entry or grant (`connectionsOf`), so a connection made through
 the route not chosen is still listed, and can be disconnected.
 

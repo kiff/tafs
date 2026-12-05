@@ -1,0 +1,1 @@
+- **Android: Show more never pushes out the row that holds the account's connection.** A later page that brings an app again by another route merges into its row, keeping both routes, as on iPhone, Mac and Linux ([android-app.md](docs/android-app.md)).
