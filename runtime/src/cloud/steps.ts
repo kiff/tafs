@@ -285,8 +285,9 @@ export function whyOf(text: unknown): string | undefined {
     // "planque's" reads as KIFF's to the person (the owner's Chrome refusing a step "as not planque's"), never a bare "'s".
     .replace(/\bplanque['’]s\b/gi, "KIFF's")
     .replace(/\bplanque\b/gi, "")
-    // What's left of a bracket that held only ids and codes, and doubled "it"s.
-    .replace(/\(\s*(?:(?:[a-z]+\s+)?it[\s,]*)*\)/g, "").replace(/,\s*(?=[).;])/g, "").replace(/\(\s*\)/g, "")
+    // What's left of a bracket that held only ids and codes, KIFF's outcome label with its codes gone ("(blocked:)"
+    // from "(blocked: mandate_limit_reached)"), and doubled "it"s.
+    .replace(/\(\s*(?:(?:[a-z]+\s+)?it[\s,]*)*\)/g, "").replace(/\(\s*[a-z]+\s*:[\s,]*\)/g, "").replace(/,\s*(?=[).;])/g, "").replace(/\(\s*\)/g, "")
     .replace(/\bit(?:\s+it)+\b/g, "it")
     .replace(/\s{2,}/g, " ").replace(/\s+([,.;:)])/g, "$1").trim();
   // Past 160 characters, the reason ends where a sentence or clause of it does, whole, when one ends far enough in
