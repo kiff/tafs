@@ -410,13 +410,18 @@ has an open email door and a tool isn't connected at this server yet, or a Card 
 
 - **`connect`,** while a tool is missing: the batch for KIFF's gateway (`POST /v1/connections/batch`), one connection
   per missing tool, named `door_answer_<taf>` and `door_send_<taf>` (the taf's id, lowercase, letters and digits), at
-  `/v1/doors/mcp` in verify mode, with `op` as the idempotency argument and `to` as the resource argument; and
+  `/v1/doors/mcp` in verify mode, marked `control` (KIFF's gateway connects a batch only at the account's own control
+  server, and sends its control transport only to it), with `op` as the idempotency argument and `to` as the
+  resource argument; and
   `lines`, one per tool, saying what it does.
 - **`card`,** once both are connected: the draft of the Cards KIFF doesn't hold in force yet (`body`, for
   `POST /v1/me/agent-drafts`, whose submit is the confirmation), with KIFF's own words for each (`cards`,
   `card_title`). tafs cloud drafts them, never Coach, so what the step says holds: both open `irreversible` and hold
   for the owner past their room; `door_answer`'s lists exactly the door's paired addresses on `to`, up to 10 a day;
   `door_send`'s holds every call (a count of 0).
+  Because both tools are marked `control` on the account's control server, KIFF counts their class as reviewed. So
+  once KIFF answers a reviewed class within its count, `door_answer`'s Card answers sends to the paired addresses
+  within its count without asking the owner, and only the next one asks. `door_send`'s count of 0 still asks every time.
 - **`words`** (`title`, `intro`, `other`): the step's words in the person's language.
 
 `door_answer` is offered only with 1 to 100 paired addresses, which its Card can list (KIFF's most on one scope);

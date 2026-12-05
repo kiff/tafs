@@ -43,6 +43,12 @@
   "needs_you.extra_room": "Viac priestoru",
   "needs_you.extra_room_with": "Viac priestoru cez {biometry}",
   "needs_you.get_alert_when_call_waits": "Dostávajte upozornenie, keď volanie čaká na vašu odpoveď, aj keď je tafs zatvorený.",
+  "needs_you.held_unread": {
+    "few": "Pozdržané volania, ktoré tu nemožno zobraziť: {count}. Nič pozdržané neprebehne bez vášho súhlasu.",
+    "one": "Pozdržané volania, ktoré tu nemožno zobraziť: {count}. Nič pozdržané neprebehne bez vášho súhlasu.",
+    "other": "Pozdržané volania, ktoré tu nemožno zobraziť: {count}. Nič pozdržané neprebehne bez vášho súhlasu."
+  },
+  "needs_you.held_unreadable": "Toto pozdržané volanie sa nedá prečítať, preto ho nemožno schváliť. Stále ho môžete odmietnuť.",
   "needs_you.install_from_card": "Nainštalujte ho z jeho karty: verzia sa aktivuje a potom sa to Coach dozvie.",
   "needs_you.ios_asks_next_confirming_sets": "Potom sa opýta iOS a následne {biometry}.",
   "needs_you.knocks": {

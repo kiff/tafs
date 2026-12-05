@@ -90,6 +90,7 @@ import bot.tafs.app.model.shownDate
 import bot.tafs.app.kiff.Switching
 import bot.tafs.app.kiff.Version
 import bot.tafs.app.model.VersionWords
+import bot.tafs.app.model.VersionInstall
 import bot.tafs.app.kiff.Halt
 import bot.tafs.app.kiff.Usage
 import bot.tafs.app.model.SentMessages
@@ -1237,6 +1238,13 @@ class AppModel(
   /** Where files the person opens full size are copied (docs/attachments.md): removed on sign-out. */
   private val openedFiles: java.io.File = java.io.File(System.getProperty("java.io.tmpdir"), "attachments"),
 ) : ViewModel() {
+  /**
+   * How many held calls KIFF listed that this build couldn't read (each is read on its own, `KiffClient.heldCalls`): they still wait
+   * for the person, though not drawn here. Its own flow, beside the state, which is at the JVM's limit of constructor parameters.
+   */
+  private val _heldUnread = MutableStateFlow(0)
+  val heldUnread: StateFlow<Int> = _heldUnread
+
   private val _state = MutableStateFlow(AppState())
   val state: StateFlow<AppState> = _state
 
@@ -1635,6 +1643,7 @@ class AppModel(
     followers.values.forEach { it.cancel() }
     followers.clear()
     // Nothing of an earlier session or of the sample shows in this one.
+    _heldUnread.value = 0
     _state.value = AppState(mode = Mode.kiff, ready = true, sessionHasKey = tenant != null, alertsAvailable = push.available, alertSound = secrets.load(ALERT_SOUND) != "0", alertsOffered = alertsOfferedOn(tenant), watchServed = servesWatch())
     _planAndReady.value = PlanAndReady(readyHidden = readyHiddenOn(tenant))
     // This sign-in, so a later one that overtook it while it read gets nothing of it: no alert registration, no notice.
@@ -1694,7 +1703,7 @@ class AppModel(
   }
 
   /** What the four reads of a refresh found. */
-  private class Fetched(val home: Home, val exceptions: List<CardException>, val activity: List<ActivityCall>?, val access: Map<String, Access>?)
+  private class Fetched(val home: Home, val held: bot.tafs.app.kiff.HeldRead, val activity: List<ActivityCall>?, val access: Map<String, Access>?)
 
   /** Runs [block], and answers null if it fails: for what a screen can do without. A cancellation still cancels. */
   private suspend fun <T> attempt(block: suspend () -> T): T? = try {
@@ -1743,19 +1752,26 @@ class AppModel(
       // first. An ended session then always reads as signed out, never as a list that wouldn't load.
       val read = supervisorScope {
         val home = async { cloud.home() }
+        // Needs you's count is tafs cloud's, so it shows as soon as Home answers, never held for KIFF's reads: a row set aside
+        // or answered went at once and the bell's count a couple of seconds later (5 Dec, on the OPPO). Nothing is worked out
+        // here; the rest of Home is shown with KIFF's lists below.
+        launch {
+          val read = runCatching { home.await() }.getOrNull() ?: return@launch
+          if (generation == accountGeneration) _state.update { it.copy(needsYou = read.needsYou) }
+        }
         val calls = async { kiff.heldCalls() }
         val activity = async { attempt { kiff.activity() } }
         val access = async { attempt { kiff.myAccess() } }
-        val exceptions = calls.await()
-        Fetched(home.await(), exceptions, activity.await(), access.await())
+        val held = calls.await()
+        Fetched(home.await(), held, activity.await(), access.await())
       }
       // The account read began under this generation: a sign-out or another sign-in meanwhile moves it
       // on, and the old account's data is dropped here.
       if (generation != accountGeneration) return
       // A held install is Coach's only from Coach's own agent, and a hold from an agent no taf is may be Coach's: read which
       // agent is Coach's when either is held. For a hold no taf is, once a session: an account with no Coach has none to find.
-      val unnamed = setupReadIn != accountGeneration && read.exceptions.any { _state.value.holder(it.subject) == null }
-      if (_state.value.coachAgent == null && (unnamed || read.exceptions.any { it.action == "version_install" })) {
+      val unnamed = setupReadIn != accountGeneration && read.held.exceptions.any { _state.value.holder(it.subject) == null }
+      if (_state.value.coachAgent == null && (unnamed || read.held.exceptions.any { it.action == "version_install" })) {
         setupReadIn = accountGeneration
         attempt { cloud.setup() }?.let { setup ->
           if (generation == accountGeneration) _state.update { it.copy(coachAgent = setup.kiffAgent, coachCloudId = it.coachCloudId ?: setup.id) }
@@ -1850,7 +1866,8 @@ class AppModel(
     // A held install is Coach's only from Coach's own agent, which KIFF holds only under Coach's install Card.
     val coach = _state.value.coachAgent?.takeIf { it.isNotEmpty() }
     // A Card asked to take another currency isn't a held call: tafs cloud draws it once, with its own actions (card_unit_exceptions).
-    val held = read.exceptions.filter { it.kind != "card_unit" }.map { KiffMapping.held(it, coach) }
+    val held = read.held.exceptions.filter { it.kind != "card_unit" }.map { KiffMapping.held(it, coach) }
+    _heldUnread.value = read.held.unread
     _state.update { s ->
       s.copy(
         tafs = tafs,
@@ -2197,6 +2214,7 @@ class AppModel(
     store?.clear()
     AccountTime.use(null)
     _state.value = AppState(mode = Mode.signedOut, ready = true)
+    _heldUnread.value = 0
     _goBacks.value = emptyMap()
     _planAndReady.value = PlanAndReady()
     // Nothing the person attached and opened stays on the phone after them, nor their export of their chats, nor a copy of a
@@ -2212,6 +2230,8 @@ class AppModel(
 
   /** The saved sample, else five tafs and a morning of work. Pulling to refresh plays the next round. */
   fun startSample() {
+    // The sample never reads KIFF: no count of an account's unread held calls carries into it.
+    _heldUnread.value = 0
     val saved = store?.load()
     if (saved != null) {
       _planAndReady.value = PlanAndReady()
@@ -3513,7 +3533,8 @@ class AppModel(
     if (_state.value.mode != Mode.kiff) return
     val tafId = cloudId?.let { id -> _state.value.tafs.firstOrNull { it.cloudId == id }?.id }
     when (change) {
-      "taf", "halted", "resumed" -> refresh()
+      // A held call came or went (KIFF held one, or it was answered or expired): Needs you and the chat read KIFF's list again.
+      "taf", "halted", "resumed", HELD_CHANGE -> refresh()
       // A brief's alert, or an urgent one, came with the app open: the brief is read again.
       BriefRoutes.BRIEF_CHANGE -> loadBrief()
       "knock" -> {
@@ -8132,21 +8153,13 @@ class AppModel(
   private fun say(tafId: String, from: ChatMessage.From, text: String) =
     append(tafId, ChatMessage(nextStamp(tafId), from, text, "sample"))
 
-  /** A sample taf answers from its own record: what it did, what waits, or a pause. */
+  /**
+   * A sample taf answers from its own record: what it did and what waits. It never reads what the person meant from their words
+   * (no word list decides a pause, a resume or a request): pausing is the Pause button, as for a real taf.
+   */
+  @Suppress("UNUSED_PARAMETER")
   private fun sampleReply(text: String, tafId: String): String {
-    val lower = text.lowercase()
-    val taf = _state.value.taf(tafId) ?: return Words.Sample.Reply.gone
-    if (listOf("stop", "pause", "hold off").any { lower.contains(it) }) {
-      if (taf.state != TafState.paused) togglePause(tafId)
-      return Words.Sample.Reply.paused
-    }
-    if (listOf("go", "carry on", "resume", "continue").any { lower == it || lower.startsWith("$it ") }) {
-      if (taf.state == TafState.paused) togglePause(tafId)
-      return Words.Sample.Reply.backToWork
-    }
-    if (listOf("more", "raise", "limit", "bigger", "increase").any { lower.contains(it) }) {
-      return Words.Sample.Reply.moreRoom
-    }
+    if (_state.value.taf(tafId) == null) return Words.Sample.Reply.gone
     val done = _state.value.entries(tafId).take(3).map { "• " + it.title }
     val waiting = _state.value.heldCalls(tafId).size
     val lines = mutableListOf<String>()
@@ -8319,6 +8332,11 @@ class AppModel(
         fail(Words.Purchase.unreadable)
         return false
       }
+    }
+    // Read only in part: Refuse only, from any caller (a notification's action, a window, the card).
+    if ((call.unreadable || before.held.firstOrNull { it.id == call.id }?.unreadable == true) && answer !is Answer.Refuse) {
+      fail(Words.NeedsYou.heldUnreadable)
+      return false
     }
     // Approving Coach's install is installing it (kiff/tafs#206): the switch and its Card come first, then this answer, so
     // tafs never hears of a half-done install.
@@ -8789,6 +8807,11 @@ class AppModel(
    * answer is signed first (its own fingerprint), then the request that makes the version live is signed as every install
    * with no Card draft is (a second one: the approval key signs one message per fingerprint); the answer is sent after. What's in the
    * way of the switch is stopped first.
+   *
+   * Installed from anywhere else (the dial's card in a chat, Versions) with no [approving], Coach's held install of this very
+   * version ([coachHeldInstall]) is answered too, so it leaves Needs you and Coach never asks again for a version that's live. With
+   * a Card it goes with the Card's confirm, under the one fingerprint. With none, or where KIFF didn't take it with the confirm,
+   * it's approved once the version is live, behind a fingerprint of its own (the approval key signs one message per fingerprint).
    */
   suspend fun useVersion(version: Version, tafId: String, shownDraft: String? = null, approving: HeldCall? = null): Boolean {
     val s = _state.value
@@ -8803,23 +8826,39 @@ class AppModel(
       return false
     }
     _state.update { it.copy(switchingVersion = it.switchingVersion + (tafId to version.n), changedVersionCards = it.changedVersionCards - tafId) }
-    val held = approving?.let { HeldInstall(it) }
+    val held = approving?.let { HeldInstall(it) } ?: coachHeldInstall(s, cloudId, version.n)?.let { HeldInstall(it, foundHere = true) }
     try {
       if (!install(version, tafId, taf.name, cloudId, tenant, shownDraft, stopBlocking = approving != null, held = held)) return false
     } finally {
       kiff.setupSigner = null
       _state.update { it.copy(switchingVersion = it.switchingVersion - tafId) }
     }
-    // Live: now Coach's held call is approved, with the confirmation just given.
-    if (held != null) answer(held.call, Answer.ApproveOnce, confirmed = true, approvedWithCard = held.approvedWithCard, presigned = held.signed)
+    // Live: now Coach's held call is approved, with the confirmation just given. One found here that KIFF didn't take with a
+    // Card's confirm is approved as Needs you approves an install that's live already: its own fingerprint, then Coach hears.
+    if (held != null) {
+      if (held.foundHere && !held.approvedWithCard) answer(held.call, Answer.ApproveOnce, installed = true)
+      else answer(held.call, Answer.ApproveOnce, confirmed = true, approvedWithCard = held.approvedWithCard, presigned = held.signed)
+    }
     return true
   }
 
-  /** Coach's held install as [install] goes: approved by KIFF with the Card's confirm, or its answer signed before going live. */
-  private class HeldInstall(val call: HeldCall) {
+  /**
+   * Coach's held install as [install] goes: approved by KIFF with the Card's confirm, or its answer signed before going live.
+   * [foundHere]: found by [coachHeldInstall] for an install begun elsewhere. It goes with a Card's confirm, but nothing is signed
+   * for it before the version is live: a plain tap stays a plain tap.
+   */
+  private class HeldInstall(val call: HeldCall, val foundHere: Boolean = false) {
     var approvedWithCard = false
     var signed: SignedAnswer? = null
   }
+
+  /**
+   * Coach's held install of version [n] of the taf tafs cloud knows as [cloudId], as Needs you lists it: matched on KIFF's own
+   * record of the held call (its `taf` and `n`, exactly, never its words), Coach's own call only ([HeldCall.install] is set for
+   * no other), and one whose arguments read whole. One read only in part stays in Needs you, Refuse only.
+   */
+  private fun coachHeldInstall(s: AppState, cloudId: String, n: Int): HeldCall? =
+    s.held.firstOrNull { it.install == VersionInstall(cloudId, n) && !it.unreadable }
 
   /** Coach's held install, ready for the owner: the taf, the version, and whether it brings a Card to read before the confirmation. */
   data class CoachInstall(val call: HeldCall, val tafId: String, val version: Version, val hasCard: Boolean)
@@ -8946,7 +8985,7 @@ class AppModel(
       }
       // Coach's tools are never given inside another confirmation: still to give, their own step is asked.
       if (_state.value.coachTools?.toGive == true) _state.update { it.copy(coachToolsAsked = true) }
-    } else if (held != null && holdAnswered(held.call) != null) {
+    } else if (held != null && !held.foundHere && holdAnswered(held.call) != null) {
       // Coach's install with no Card: approving Coach's held call is signed now, before the version goes live, and sent once
       // it is. Making the version live is signed on its own below, as every install with no Card draft is: the approval key
       // signs one message per fingerprint, so this path asks twice. Nothing goes live unless the owner gave both.
@@ -11223,6 +11262,8 @@ class AppModel(
   }
 
   companion object {
+    /** The change a held-call push names for an open app: Needs you and the chat read KIFF's held calls again. */
+    const val HELD_CHANGE = "held"
     /** tafs cloud's codes for a run that waits on credits. */
     val CREDITS_WAIT = setOf("credits_used_up", "limit_reached", NO_PLAN)
     /** Where the keys of the `not_sent` messages Retry or Edit took are kept, and how many: iOS keeps the same 500. */

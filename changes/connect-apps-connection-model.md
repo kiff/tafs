@@ -1,0 +1,1 @@
+- **Connect apps, one connection model (tafs cloud):** each app lists its connections under the tafs they're for, each route and connection names who keeps its sign-in or key (tafs, or the provider), and a sign-in is offered before a key on an app not connected yet, in every app ([api.md](docs/api.md#connect-apps)).

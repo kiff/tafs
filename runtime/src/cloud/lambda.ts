@@ -13,6 +13,7 @@ import { agentKeys } from "./agentkeys.js";
 import { Agents, envCredentials } from "./agents.js";
 import { apnsSender, type ProviderToken, type TokenStore } from "./apns.js";
 import { type Deletion, type Deletions, httpPeer } from "./deletion.js";
+import type { DeletionHalt, DeletionHalts } from "./kiffdeletion.js";
 import { fcmSender } from "./fcm.js";
 import { KIFF_API } from "./kiff.js";
 import { PLANQUE } from "./setupdef.js";
@@ -26,6 +27,7 @@ import type { DoorSecrets, DoorStore } from "./doors/model.js";
 import { whatsappClient } from "./doors/whatsapp.js";
 import { eventLog } from "./events.js";
 import type { ReportsDeps } from "./reports.js";
+import { errorKind } from "./logsafe.js";
 
 /**
  * kiff/agents, where every taf runs: its API (AWS_IAM function URL, signed
@@ -747,6 +749,33 @@ const deletions: Deletions = {
   },
 };
 
+/**
+ * Accounts halted because they were deleted from KIFF's dashboard (kiffdeletion.ts): one item per account, outside the
+ * account's own items, so erasing the account doesn't drop it before the erase is done, and no shared item grows with
+ * the number of accounts in their window. The first halt's record is never overwritten by a repeated one.
+ */
+const deletionHaltKey = (tenant: string) => ({ id: { S: `kiff-deletion-halt#${tenant}` } });
+const deletionHalts: DeletionHalts = {
+  async get(tenant) {
+    const out = await dynamo.send(new GetItemCommand({ TableName: TABLE, Key: deletionHaltKey(tenant), ConsistentRead: true }));
+    const v = out.Item?.halt?.S;
+    if (!v) return undefined;
+    try { return JSON.parse(v) as DeletionHalt; } catch { return undefined; }
+  },
+  async put(h) {
+    try {
+      await dynamo.send(new PutItemCommand({
+        TableName: TABLE, Item: { ...deletionHaltKey(h.tenant), halt: { S: JSON.stringify(h) } }, ConditionExpression: "attribute_not_exists(id)",
+      }));
+    } catch (err) {
+      if (!(err instanceof ConditionalCheckFailedException)) throw err;
+    }
+  },
+  async remove(tenant) {
+    await dynamo.send(new DeleteItemCommand({ TableName: TABLE, Key: deletionHaltKey(tenant) }));
+  },
+};
+
 /** planque and KIFF, for a deletion: each checks the phone's signed intent itself. */
 const deletionPeers = {
   planque: httpPeer(process.env.PLANQUE_URL ?? PLANQUE, "/v1/account-deletions"),
@@ -757,7 +786,10 @@ function deps(): Deps {
   // aiConsent: always on here; nothing a person writes reaches the model before they allow it (consent.ts).
   // Requests from the watch stay off until kiff/agents holds a session to its `only` (docs/watch-ask.md).
   // offerUnused: on, now that the "used" rule counts a re-point's waiting Card (Deps.offerUnused).
-  return { agents: agents(), aiConsent: true, offerUnused: true, watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), keys, accounts, tafs, forward, names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, coach, events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, ...(doors ? { doors } : {}), ...(publicURL ? { publicURL } : {}) };
+  // The control transport KIFF's gateway sends (ownKeys part `control_transport`): required on POST /v1/mcp and
+  // /v1/doors/mcp once the part holds one; read once, again after a failed read.
+  const controlTransport = ownKeys.configured("control_transport") ? async () => (await ownKeys.text("control_transport"))?.trim() || undefined : undefined;
+  return { ...(controlTransport ? { controlTransport } : {}), agents: agents(), aiConsent: true, offerUnused: true, watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), keys, accounts, tafs, forward, names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, ...(doors ? { doors } : {}), ...(publicURL ? { publicURL } : {}) };
 }
 
 /**
@@ -809,7 +841,7 @@ export async function handler(event: HTTPEvent | UpgradeEvent | SweepEvent): Pro
       return { upgraded: await upgradeDefinitions(deps(), { dryRun: event.upgrade.dry_run !== false, ...(tenants ? { tenants } : {}) }) };
     } catch (err) {
       // Listing the accounts failed. The caller's log is public: it gets the kind, and CloudWatch the rest.
-      console.error("upgrade:", err);
+      console.error("upgrade:", errorKind(err));
       throw new Error(`the upgrade couldn't list the tafs: ${upgradeFailure(err)}`);
     }
   }

@@ -50,6 +50,7 @@ import bot.tafs.app.kiff.ConnectApps
 import bot.tafs.app.kiff.displayName
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -182,6 +183,42 @@ fun byTaf(state: AppState, connections: List<bot.tafs.app.kiff.Grant>): ByTaf {
 }
 
 /**
+ * An app's connections as tafs cloud places them (`connections`, sent only with the phone's signed grants read): its tafs, in its
+ * order, each named as it names it, with the phone's own connections for them, so every action stays on a connection the phone
+ * read itself. tafs cloud sends only live connections, so one it leaves out that the phone can place (a sign-in still waiting,
+ * one listed or ending, under a taf this person sees) joins that taf's section, or a section of its own after tafs cloud's. The
+ * tafs with a connection that needs the person come first, as [byTaf] orders them; then tafs cloud's order. The removed tafs'
+ * and the rest go on as [byTaf] sorts them. Null when tafs cloud sent none (no proof, or its tafs unread): then the phone's own
+ * list decides, as before.
+ */
+fun byTafFromCloud(state: AppState, app: ConnectApps.App, phone: List<bot.tafs.app.kiff.Grant>): ByTaf? {
+  val sent = app.connections ?: return null
+  val byId = phone.associateBy { it.id }
+  // Taf id → its name and connections, tafs cloud's tafs first, in its order.
+  val tafs = LinkedHashMap<String, Pair<String, MutableList<bot.tafs.app.kiff.Grant>>>()
+  sent.forEach { c -> byId[c.grant]?.let { g -> tafs.getOrPut(c.taf.id) { c.taf.name to mutableListOf() }.second.add(g) } }
+  val placed = tafs.values.flatMap { it.second }.map { it.id }.toSet()
+  // The taf tafs cloud placed each agent's connections under: another connection of that agent joins it, named as tafs cloud
+  // names it, even where this phone can't name the taf itself.
+  val tafOfAgent = sent.mapNotNull { c -> byId[c.grant]?.let { it.request.agent to c.taf.id } }.toMap()
+  val rest = phone.filter { it.id !in placed }
+  // What tafs cloud didn't place: under the taf it placed the same agent under, else the taf the phone names (by the grant's agent).
+  val (own, unplaced) = rest.partition { it.request.agent in tafOfAgent || ConnectAppsWords.tafOf(state, it) != null }
+  own.forEach { g ->
+    val key = tafOfAgent[g.request.agent] ?: g.request.agent
+    tafs.getOrPut(key) { ConnectAppsWords.tafOf(state, g)!! to mutableListOf() }.second.add(g)
+  }
+  val sections = tafs.values.filter { it.second.isNotEmpty() }.map { (name, grants) -> TafConnections(name, grants) }
+    .sortedBy { s -> if (s.grants.any { ConnectAppsWords.needsAttention(state, it) }) 0 else 1 }
+  val left = byTaf(state, unplaced)
+  return ByTaf(sections, left.removed, left.others)
+}
+
+/** Who keeps a connection's sign-in or key, in tafs cloud's words ("tafs keeps it encrypted"), when it sent them. */
+fun holderLine(app: ConnectApps.App, grant: String): String? =
+  app.connections?.firstOrNull { it.grant == grant }?.route?.holderWords?.let { bot.tafs.app.kiff.KiffMapping.visible(it) }?.takeIf { it.isNotBlank() }
+
+/**
  * tafs cloud's line for an unread list of removed tafs (`removed_tafs_note`), as sent, where **From removed tafs** would be, when none
  * are listed: so an unread list never reads as none (as iPhone and iPad draw it). Null when the read worked. The words are tafs
  * cloud's; only where they go is the app's.
@@ -293,7 +330,7 @@ fun ConnectAppsSheet(
       )
     }
     managing?.let { app ->
-      val (sections, removed, others) = byTaf(state, connectionsOf(state, app))
+      val (sections, removed, others) = connectionsOf(state, app).let { byTafFromCloud(state, app, it) ?: byTaf(state, it) }
       // Its last connection removed: the sheet closes, never "The apps couldn't be read." over a list that's simply empty now.
       val none = sections.isEmpty() && removed.isEmpty() && others.isEmpty()
       var hadSome by androidx.compose.runtime.remember(app.entry) { mutableStateOf(false) }
@@ -321,12 +358,13 @@ fun ConnectAppsSheet(
               // planque describes it: its title, who uses it and its health; the row opens its detail, where its actions are.
               // One tafs cloud says was made under a taf that doesn't use the app: said, and always the app's own row, so it can be ended.
               val misplaced = app.misplaced.firstOrNull { it.grant == g.id }
-              if (g.rowFromPlanque && misplaced == null) { DescribedConnectionRow(g, app.displayName, state) { detail = g }; return@forEach }
+              if (g.rowFromPlanque && misplaced == null) { DescribedConnectionRow(g, app.displayName, state, holderLine(app, g.id)) { detail = g }; return@forEach }
               Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f)) {
                   Text(ConnectAppsWords.rowTitle(app.displayName, g), style = scaled(16, FontWeight.SemiBold, Theme.ink))
                   misplaced?.let { Text(Words.Connect.misplaced(taf = it.name, app = app.displayName), style = scaled(13, color = Theme.amberText)) }
                   g.statusWords?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = Theme.dim)) }
+                  holderLine(app, g.id)?.let { Text(it, style = scaled(13, color = Theme.soft)) }
                   ConnectAppsWords.alsoOnCards(state, g)?.let { Text(it, style = scaled(13, color = Theme.soft)) }
                   // Its last failed call, in KIFF's words (gap 13), and how to fix the connection.
                   bot.tafs.app.model.ConnectionWords.lastFailure(g, state.record)?.let { Text(it, style = scaled(13, color = Theme.no)) }
@@ -378,6 +416,13 @@ fun ConnectAppsSheet(
               )
             }
             state.clearNote?.let { Text(it, style = scaled(13, color = Theme.ink), modifier = Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }) }
+            // Another taf's connection to the same app: Connect's own flow, "Which taf?" with nothing picked, as from Discover.
+            // Only for someone who may connect here and has a taf tafs cloud says needs the app.
+            if (connect != null && tafsFor(app, tafs).isNotEmpty() && !app.needsSetup) Text(
+              Words.Connect.V2.connectForAnother(app.displayName),
+              style = scaled(15, FontWeight.SemiBold, Theme.amber),
+              modifier = Modifier.heightIn(min = 44.dp).testTag(CONNECT_FOR_ANOTHER).tapping { managing = null; connect(app) }.padding(top = 10.dp),
+            )
           }
         },
         confirmButton = {},
@@ -510,19 +555,57 @@ fun ConnectAppsSheet(
     }
     // Which taf: asked over the list, wherever Connect was tapped, before anything starts.
     picking?.let { app ->
+      // Connect: For first, with nothing picked even with one taf, then the chosen route (a sign-in first, as tafs cloud orders
+      // them), then the other ways. Nothing starts until a taf is tapped; each way starts on its own route.
+      var forTaf by androidx.compose.runtime.remember(app.entry) { mutableStateOf<String?>(null) }
+      val ways = connectWays(app)
+      val go: (ConnectApps.Route) -> Unit = { route -> forTaf?.let { taf -> picking = null; startFor(app.forRoute(route), taf) } }
       DriveAlert(
         onDismissRequest = { picking = null },
         containerColor = Theme.background,
-        title = { Text(bot.tafs.app.model.ConnectWords.WHICH_TAF, style = scaled(20, FontWeight.Bold, Theme.ink)) },
+        title = { Text(Words.Connect.Prompt.connectApp(app.displayName), style = scaled(20, FontWeight.Bold, Theme.ink)) },
         text = {
-          Column {
-            Text(bot.tafs.app.model.ConnectWords.oneTaf(app.displayName), style = scaled(14, color = Theme.soft))
+          Column(Modifier.verticalScroll(rememberScrollState()).testTag(CONNECT_SCREEN), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(Words.Connect.V2.pickTaf, style = scaled(14, color = Theme.soft))
+            Text(Words.Connect.V2.`for`, style = scaled(13, FontWeight.SemiBold, Theme.dim), modifier = Modifier.padding(top = 6.dp).semantics { heading() })
             tafsFor(app, tafs).forEach { taf ->
+              val on = forTaf == taf.id
               Text(
                 taf.name,
-                style = scaled(16, FontWeight.SemiBold, Theme.amber),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).tapping { picking = null; startFor(app, taf.id) }.padding(top = 14.dp),
+                style = scaled(16, FontWeight.SemiBold, if (on) Theme.ink else Theme.amber),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("$CONNECT_FOR-${taf.id}")
+                  .semantics { selected = on }.tapping { forTaf = taf.id }.padding(top = 12.dp),
               )
+            }
+            ways.lead?.let { first ->
+              Text(if (first.how == "key") Words.Connect.V2.key else Words.Connect.How.signIn, style = scaled(13, FontWeight.SemiBold, Theme.dim),
+                modifier = Modifier.padding(top = 10.dp).semantics { heading() })
+              Text(
+                if (first.how == "key") Words.Connect.V2.useKey else Words.Connect.V2.signInTo(app.displayName),
+                style = scaled(16, FontWeight.SemiBold, if (forTaf != null) Theme.amber else Theme.dim),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(CONNECT_ROUTE_FIRST).confirms()
+                  .tapping(enabled = forTaf != null) { go(first) }.padding(top = 8.dp),
+              )
+              Text(routeLine(first), style = scaled(13, color = Theme.soft))
+            }
+            ways.others.takeIf { it.isNotEmpty() }?.let { rest ->
+              Text(Words.Connect.V2.otherWays, style = scaled(13, FontWeight.SemiBold, Theme.dim), modifier = Modifier.padding(top = 10.dp).semantics { heading() })
+              rest.forEach { route ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                  Column(Modifier.weight(1f)) {
+                    Text(wayTitle(route, app.displayName), style = scaled(15, FontWeight.SemiBold, Theme.ink))
+                    // What this way can do, in tafs cloud's words for the route (its `subtitle`), when it sends them.
+                    route.subtitle?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = Theme.dim)) }
+                    Text(routeLine(route), style = scaled(13, color = Theme.soft))
+                  }
+                  Text(
+                    if (route.how == "key") Words.Connect.V2.useKey else Words.Connect.Apps.connect,
+                    style = scaled(15, FontWeight.SemiBold, if (forTaf != null) Theme.amber else Theme.dim),
+                    modifier = Modifier.heightIn(min = 44.dp).testTag("$CONNECT_ROUTE-${route.entry}").confirms()
+                      .tapping(enabled = forTaf != null) { go(route) }.padding(8.dp),
+                  )
+                }
+              }
             }
           }
         },
@@ -752,7 +835,11 @@ private fun AppRow(
   // A connected app's whole row opens its connections, not only its "Connected" label (an audit: "I tapped the whole Gmail
   // row and nothing happened"); so does one whose connection the phone holds though it isn't connected, a declined sign-in's,
   // which only that sheet can end (the owner's phone, 16 Nov).
-  val opensRow = if (opens && onManage != null) Modifier.tapping(onClickLabel = Words.Connect.Apps.manage) { onManage(app) } else Modifier
+  // An app to connect: its whole row opens the Connect screen too, as its Connect does (a row's body opened nothing before).
+  val opensRow = if (opens && onManage != null) Modifier.tapping(onClickLabel = Words.Connect.Apps.manage) { onManage(app) }
+    else if (!opens && onConnect != null && !app.needsSetup && !app.signedIn && !app.needsReconnect)
+      Modifier.tapping(onClickLabel = ConnectAppsWords.CONNECT) { onConnect(app) }
+    else Modifier
   Panel(opensRow) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
       // The app's logo from tafs cloud, small and as it is; without one, its initial on a tile, which is only a marker.
@@ -988,7 +1075,7 @@ private fun app0(state: AppState, g: bot.tafs.app.kiff.Grant): String = bot.tafs
  * where planque's actions are; Remove is never beside the row.
  */
 @Composable
-internal fun DescribedConnectionRow(g: bot.tafs.app.kiff.Grant, app: String, state: AppState, onOpen: () -> Unit) {
+internal fun DescribedConnectionRow(g: bot.tafs.app.kiff.Grant, app: String, state: AppState, holder: String? = null, onOpen: () -> Unit) {
   Column(
     Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping(onClick = onOpen).padding(vertical = 4.dp),
     verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -996,6 +1083,7 @@ internal fun DescribedConnectionRow(g: bot.tafs.app.kiff.Grant, app: String, sta
     Text(g.title?.takeIf { it.isNotBlank() } ?: ConnectAppsWords.rowTitle(app, g), style = scaled(16, FontWeight.SemiBold, Theme.ink))
     g.usedBy?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() }?.let { bot.tafs.app.model.ConnectionWords.usedBy(it) }?.let { Text(it, style = scaled(13, color = Theme.soft)) }
     g.health?.words?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = if (g.health?.ok == true) Theme.dim else Theme.amberText)) }
+    holder?.let { Text(it, style = scaled(13, color = Theme.soft)) }
     state.coachNotes[g.id]?.let { Text(it, style = scaled(13, color = Theme.no)) }
   }
 }
@@ -1008,6 +1096,53 @@ internal const val CONNECT_APPS_SHEET = "connect-apps-sheet"
 
 /** The owner's login at the vendor, asked before an app with `login` starts. */
 internal const val CONNECT_LOGIN_FIELD = "connect-login-field"
+
+/**
+ * The ways to connect [app], as tafs cloud orders them (`routes`, the chosen one first: a sign-in before a key); a tafs cloud
+ * before `routes`, or one that sent none, is the row's own entry alone. Only those not still to be set up by an operator.
+ */
+fun connectRoutes(app: ConnectApps.App): List<ConnectApps.Route> =
+  if (app.routes.isEmpty()) {
+    if (app.needsSetup) emptyList()
+    else listOf(ConnectApps.Route(entry = app.entry, how = app.how, login = app.login, kind = if (app.entry.startsWith("connector:")) "managed" else "own"))
+  } else app.routes.filter { it.state != "needs_setup" }
+
+/**
+ * Connect's ways split as the screen draws them: tafs cloud's first route on top (a sign-in, or a key where tafs cloud ranks one
+ * first), the rest in its order under Other ways. The app reorders nothing: tafs cloud's rank is the order, as on iPhone and iPad.
+ */
+data class ConnectWays(val lead: ConnectApps.Route?, val others: List<ConnectApps.Route>)
+
+fun connectWays(app: ConnectApps.App): ConnectWays = connectRoutes(app).let { ConnectWays(it.firstOrNull(), it.drop(1)) }
+
+/** An other way's name, in the shared words: the app's key, its own server, or a sign-in to it through a connection provider. */
+fun wayTitle(route: ConnectApps.Route, app: String): String = when {
+  route.how == "key" -> Words.Connect.V2.appKey(app)
+  route.kind == "own" -> Words.Connect.V2.appServer(app)
+  else -> Words.Connect.V2.signInTo(app)
+}
+
+/** [this] app, to start on [route]: its entry, and whether it takes the person's login there. */
+fun ConnectApps.App.forRoute(route: ConnectApps.Route): ConnectApps.App = copy(entry = route.entry, login = route.login)
+
+/**
+ * A route's line: how it connects and who keeps it, "Sign-in · Composio holds it", "Key · tafs keeps it encrypted", the who in
+ * tafs cloud's words (`holder_words`) as sent; how alone when tafs cloud names nobody, so nothing is said of who keeps it.
+ */
+fun routeLine(route: ConnectApps.Route): String =
+  listOfNotNull(
+    if (route.how == "key") Words.Connect.V2.key else Words.Connect.Custom.signIn,
+    route.holderWords?.let { bot.tafs.app.kiff.KiffMapping.visible(it) }?.takeIf { it.isNotBlank() },
+  ).joinToString(" · ")
+
+/** The Connect screen, and its taf and route rows. */
+internal const val CONNECT_SCREEN = "connect-screen"
+internal const val CONNECT_FOR = "connect-for"
+internal const val CONNECT_ROUTE_FIRST = "connect-route-first"
+internal const val CONNECT_ROUTE = "connect-route"
+
+/** "Connect {app} for another taf", under an app's connections. */
+internal const val CONNECT_FOR_ANOTHER = "connect-for-another"
 
 /** tafs cloud's line for an unread list of removed tafs (`removed_tafs_note`), on an app's connections sheet. */
 internal const val REMOVED_UNREAD = "connect-removed-unread"

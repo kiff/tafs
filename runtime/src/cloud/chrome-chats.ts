@@ -13,6 +13,7 @@
 import type { Run } from "./agents.js";
 import type { CoachStore } from "./coach.js";
 import type { KIFFIdentity } from "./kiff.js";
+import { errorKind } from "./logsafe.js";
 
 /** The platform KIFF stores for the browser extension's pairing. */
 export const CHROME_PLATFORM = "chrome";
@@ -96,7 +97,7 @@ export async function chromeRunsOf(fetchFn: typeof fetch, base: string | undefin
     return (got.runs as Record<string, unknown>[]).flatMap((r) => r && typeof r.run === "string" && r.run && typeof r.taf === "string"
       ? [{ run: r.run, taf: r.taf, at: typeof r.at === "string" ? r.at : "" }] : []).slice(0, CHROME_RUNS_READ);
   } catch (err) {
-    console.error(`chrome runs: planque not read: ${(err as Error).message}`);
+    console.error(`chrome runs: planque not read: ${errorKind(err)}`);
     return [];
   }
 }

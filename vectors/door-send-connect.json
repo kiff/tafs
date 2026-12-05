@@ -1,5 +1,5 @@
 {
- "about": "A taf's door tools and their Cards, as the doors read offers them (docs/doors.md, \"Connecting them\"): before a phone signs `send_connect.connect.body` or submits `send_connect.card.body`, it checks the shape, so it never signs a door tool or Card looser than the step's words say. `base` is the app's own configured tafs cloud address, never one read from the body. A connection: only `door_answer_<taf>` or `door_send_<taf>` (the taf's id without `taf-`, lowercase, letters and digits, at most 40), at `<base>/v1/doors/mcp` for both `url` and `audience`, `mode` verify, `idempotency_argument` op, `resource_argument` to, and no other key. A Card: one grant, on one of those two actions, opening `irreversible` only; `on_exceed` owner; one aggregate, a `count` a `calendar_day`. door_answer's grant has `resources` on `to` whose values are exactly the door's paired addresses (lowercase, any order, 1 to 100 of them), and any limit; door_send's has no `resources` and a limit of 0. A Card carries only id, subject, domain, on_exceed, hold_expiry, grants and aggregates; a grant only action, opens and resources. At most one Card per tool. Each case sets JSON pointers (RFC 6901) on `connect` or `card`, then says whether the phone may sign it. A value set to null removes that key.",
+ "about": "A taf's door tools and their Cards, as the doors read offers them (docs/doors.md, \"Connecting them\"): before a phone signs `send_connect.connect.body` or submits `send_connect.card.body`, it checks the shape, so it never signs a door tool or Card looser than the step's words say. `base` is the app's own configured tafs cloud address, never one read from the body. A connection: only `door_answer_<taf>` or `door_send_<taf>` (the taf's id without `taf-`, lowercase, letters and digits, at most 40), at `<base>/v1/doors/mcp` for both `url` and `audience`, `mode` verify, `control` true (KIFF's gateway connects a batch only at the account's own control server, and sends its control transport only to it), `idempotency_argument` op, `resource_argument` to, and no other key. A Card: one grant, on one of those two actions, opening `irreversible` only; `on_exceed` owner; one aggregate, a `count` a `calendar_day`. door_answer's grant has `resources` on `to` whose values are exactly the door's paired addresses (lowercase, any order, 1 to 100 of them), and any limit; door_send's has no `resources` and a limit of 0. A Card carries only id, subject, domain, on_exceed, hold_expiry, grants and aggregates; a grant only action, opens and resources. At most one Card per tool. Each case sets JSON pointers (RFC 6901) on `connect` or `card`, then says whether the phone may sign it. A value set to null removes that key.",
  "base": "https://cloud.tafs.example",
  "taf": {
   "id": "taf-de5c0000000000000000",
@@ -18,6 +18,7 @@
     "tool": "door_answer",
     "mode": "verify",
     "audience": "https://cloud.tafs.example/v1/doors/mcp",
+    "control": true,
     "idempotency_argument": "op",
     "resource_argument": "to"
    },
@@ -27,6 +28,7 @@
     "tool": "door_send",
     "mode": "verify",
     "audience": "https://cloud.tafs.example/v1/doors/mcp",
+    "control": true,
     "idempotency_argument": "op",
     "resource_argument": "to"
    }
@@ -143,6 +145,22 @@
    "ok": false
   },
   {
+   "name": "connect, not the control server's",
+   "on": "connect",
+   "set": {
+    "/connections/0/control": false
+   },
+   "ok": false
+  },
+  {
+   "name": "connect, no control mark",
+   "on": "connect",
+   "set": {
+    "/connections/1/control": null
+   },
+   "ok": false
+  },
+  {
    "name": "connect, no resource argument",
    "on": "connect",
    "set": {
@@ -203,6 +221,7 @@
      "tool": "door_answer",
      "mode": "verify",
      "audience": "https://cloud.tafs.example/v1/doors/mcp",
+     "control": true,
      "idempotency_argument": "op",
      "resource_argument": "to"
     }

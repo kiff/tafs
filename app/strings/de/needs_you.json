@@ -42,6 +42,11 @@
   "needs_you.extra_room": "Zusatzspielraum",
   "needs_you.extra_room_with": "Zusatzspielraum mit {biometry}",
   "needs_you.get_alert_when_call_waits": "Lass dich benachrichtigen, wenn ein Aufruf auf deine Antwort wartet, auch wenn tafs geschlossen ist.",
+  "needs_you.held_unread": {
+    "one": "Zurückgehaltene Aufrufe, die hier nicht angezeigt werden können: {count}. Nichts Zurückgehaltenes läuft ohne deine Zustimmung.",
+    "other": "Zurückgehaltene Aufrufe, die hier nicht angezeigt werden können: {count}. Nichts Zurückgehaltenes läuft ohne deine Zustimmung."
+  },
+  "needs_you.held_unreadable": "Dieser zurückgehaltene Aufruf ist nicht lesbar und kann daher nicht genehmigt werden. Ablehnen kannst du ihn trotzdem.",
   "needs_you.install_from_card": "Installiere sie über ihre Karte: Die Version geht live, dann erfährt Coach davon.",
   "needs_you.ios_asks_next_confirming_sets": "Als Nächstes fragt iOS, dann folgt die Bestätigung mit {biometry}.",
   "needs_you.knocks": {

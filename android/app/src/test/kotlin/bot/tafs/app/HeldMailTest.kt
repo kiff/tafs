@@ -188,4 +188,20 @@ class HeldMailTest {
     val sent = KiffClient.json.parseToJsonElement(String(transport.requestsTo(reject).single().body!!)).jsonObject
     assertNull(sent["note"])
   }
+  /** A mail KIFF sent that doesn't read leaves the call read only in part: Refuse alone reaches KIFF, from any caller. */
+  @Test fun aMailThatDoesntReadLeavesRefuseOnly() = runTest {
+    reads("""{"subject":"Re: invoice","body":"Hi","format":"text","signature":false,"reply":true,"draft":false}""")
+    val m = model()
+    val call = m.state.value.held.single()
+    assertTrue(call.unreadable)
+    assertFalse(call.approvableOnce)
+    assertFalse(m.answer(call, Answer.ApproveOnce))
+    assertFalse(m.answer(call, Answer.Change("make it shorter")))
+    assertFalse(m.answer(call, Answer.ExtraRoom))
+    runCurrent()
+    assertTrue("nothing but Refuse is sent", transport.requestsTo(reject).isEmpty())
+    assertTrue(m.answer(call, Answer.Refuse))
+    runCurrent()
+    assertEquals(1, transport.requestsTo(reject).size)
+  }
 }

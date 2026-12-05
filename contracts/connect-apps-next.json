@@ -42,7 +42,9 @@
             "how": "oauth",
             "state": "available",
             "name": "Notion",
-            "subtitle": "Pages and databases"
+            "subtitle": "Pages and databases",
+            "holder": "tafs",
+            "holder_words": "tafs keeps it encrypted"
           },
           {
             "entry": "connector:p:notion",

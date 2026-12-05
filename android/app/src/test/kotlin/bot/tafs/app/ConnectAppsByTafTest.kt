@@ -73,6 +73,82 @@ class ConnectAppsByTafTest {
     assertEquals("a taf missing from the list isn't proof it was removed", listOf("g8"), others.map { it.id })
   }
 
+  /** tafs cloud's `connections` for [stripe]: each `grant to taf id to taf name`, with a holder's words on the first. */
+  private fun placedBy(vararg placed: Triple<String, String, String>) = KiffClient.json.decodeFromString<ConnectApps.App>(
+    """{"entry":"$stripeEntry","vendor":"Stripe","title":"Stripe","connections":[""" + placed.mapIndexed { i, (grant, id, name) ->
+      """{"grant":"$grant","taf":{"id":"$id","name":"$name"},"route":{"entry":"$stripeEntry","how":"oauth"${if (i == 0) ",\"holder\":\"Composio\",\"holder_words\":\"Composio holds it\"" else ""}},"health":{"status":"connected"},"since":"2026-12-03"}"""
+    }.joinToString(",") + "]}",
+  )
+
+  /**
+   * With the signed read, tafs cloud places the connections (tafs#2843's `connections`): its tafs in its order, named as it names
+   * them. It sends only live connections, so one it leaves out that the phone can place (a sign-in still waiting, under a taf this
+   * person sees) stays under that taf, and a taf only the phone places gets its own section after tafs cloud's. The tafs with one
+   * that needs the person come first. Only what neither can place is under Other connections. Removed tafs' stay as
+   * `removed_tafs` says. Each row is still the phone's own read of that connection, so its actions are on what the phone read.
+   */
+  @Test fun withTafsCloudsConnectionsItsTafsAreTheSectionsInItsOrder() {
+    val state = AppState(
+      tafs = tafs,
+      connectApps = page("gone-1"),
+      grants = listOf(g("g1", "save-1"), g("g2", "gone-1"), g("g3", "refunds-1"), g("g4", "chargebacks-1"),
+        // Approved, its sign-in never came back, and it needs the person. tafs cloud didn't place it here, as for a pending,
+        // listed or ending one, which it never sends: the phone places it under its taf.
+        g("g5", "save-1", status = "approved"), g("g7", "refunds-1"), g("g8", "setup-1")),
+    )
+    // tafs cloud sorts by name, and its order is kept, not the phone's own. Its taf ids are its own (taf_…), never the agent ids
+    // the phone's grants carry, so a taf is matched through the agents of the grants it placed.
+    val app = placedBy(Triple("g3", "taf_refunds", "Refunds"), Triple("g7", "taf_refunds", "Refunds"), Triple("g1", "taf_save", "Save Cancels"),
+      Triple("g9", "taf_other", "Payouts"))
+    val (sections, removed, others) = bot.tafs.app.views.byTafFromCloud(state, app, connectionsOf(state, app))!!
+    assertEquals("needs you first, then tafs cloud's order, then a taf only the phone places",
+      listOf("Save Cancels", "Refunds", "Chargebacks"), sections.map { it.taf })
+    assertEquals("a waiting sign-in stays under its taf", listOf("g1", "g5"), sections.first().grants.map { it.id })
+    assertEquals(listOf("g3", "g7"), sections[1].grants.map { it.id })
+    assertEquals(listOf("g4"), sections[2].grants.map { it.id })
+    assertFalse("a connection the phone didn't read is never drawn on tafs cloud's word alone", sections.any { it.taf == "Payouts" })
+    assertEquals(listOf("g2"), removed.map { it.id })
+    assertEquals("only what neither can place", listOf("g8"), others.map { it.id })
+    assertEquals("Composio holds it", bot.tafs.app.views.holderLine(app, "g3"))
+    assertNull("no holder words sent: no line", bot.tafs.app.views.holderLine(app, "g7"))
+
+    // None sent (no proof, or its tafs unread): the phone's own list decides, as before.
+    assertNull(bot.tafs.app.views.byTafFromCloud(state, stripe, connectionsOf(state, stripe)))
+    assertNull(bot.tafs.app.views.holderLine(stripe, "g3"))
+  }
+
+  /**
+   * A connection tafs cloud didn't send joins the taf it placed the same agent's other connections under, named as tafs cloud
+   * names it: even for an agent this phone can't name (its list of tafs doesn't have it), and even when the phone knows the taf
+   * by an older name. So a taf is never split, and the two apps place them alike.
+   */
+  @Test fun anUnplacedConnectionJoinsTheTafTafsCloudPlacedItsAgentUnder() {
+    val state = AppState(
+      tafs = tafs,
+      connectApps = page(),
+      // hidden-1 isn't in this phone's list; refunds-1 is, as "Refunds".
+      grants = listOf(g("g1", "hidden-1"), g("g2", "hidden-1", status = "pending"), g("g3", "refunds-1", status = "pending"), g("g4", "refunds-1")),
+    )
+    val app = placedBy(Triple("g1", "taf_payouts", "Payouts"), Triple("g4", "taf_refunds", "Refunds and returns"))
+    val (sections, _, others) = bot.tafs.app.views.byTafFromCloud(state, app, connectionsOf(state, app))!!
+    assertEquals(listOf("Payouts", "Refunds and returns"), sections.map { it.taf })
+    assertEquals("the agent the phone can't name still keeps its taf", listOf("g1", "g2"), sections[0].grants.map { it.id })
+    assertEquals("tafs cloud's name heads the taf, not the phone's older one", listOf("g4", "g3"), sections[1].grants.map { it.id })
+    assertTrue(others.isEmpty())
+  }
+
+  /** One connection tafs cloud sends that can't be read is left out, never the app nor the others; an empty list stays empty. */
+  @Test fun anUnreadableConnectionIsLeftOutNotTheApp() {
+    val app = KiffClient.json.decodeFromString<ConnectApps.App>(
+      """{"entry":"$stripeEntry","vendor":"Stripe","title":"Stripe","connections":[{"grant":"g1"},
+         {"grant":"g3","taf":{"id":"refunds-1","name":"Refunds"},"route":{"entry":"$stripeEntry"},"health":{"status":"connected"},"account":"Acme"}]}""",
+    )
+    assertEquals(listOf("g3"), app.connections?.map { it.grant })
+    assertEquals("Acme", app.connections?.single()?.account)
+    assertEquals(emptyList<ConnectApps.Connection>(),
+      KiffClient.json.decodeFromString<ConnectApps.App>("""{"entry":"$stripeEntry","vendor":"Stripe","title":"Stripe","connections":[]}""").connections)
+  }
+
   @Test fun fromATafsCloudThatNamesNoneNothingIsCalledRemoved() {
     // A tafs cloud from before `removed_tafs`, or someone who doesn't manage Cards: the field is empty or absent.
     val state = AppState(tafs = tafs, connectApps = KiffClient.json.decodeFromString<ConnectApps>("""{"apps":[]}"""), grants = listOf(g("g1", "gone-1"), g("g2", "refunds-1")))

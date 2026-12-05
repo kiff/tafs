@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type AccountConnection, accountConnections, accountConnectionsAndChromes, browserLine, chatLeftAgents, chromeLine, requestedAgents, connectionLines, documentConnections, DOCUMENT_CONNECTIONS_TIMEOUT_MS, grantTools, GRANT_TOOLS_TIMEOUT_MS, MAX_CHROMES, MAX_DOCUMENT_CONNECTIONS, GUIDES_LINES, heldGuides, MAX_CONNECTIONS, MAX_GUIDES, withConnections } from "../src/cloud/connections.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { entryOf } from "../src/cloud/coach-skills.js";
+import { wordsIn } from "../src/cloud/words/index.js";
 
 const stripe: AccountConnection = { agent: "cb", vendor: "Stripe", kind: "vendor_sign_in", server: "https://mcp.stripe.com", status: "connected" };
 
@@ -36,36 +37,36 @@ describe("the account's connections, as Coach starts with them", () => {
     const lines = connectionLines([stripe, { ...stripe, agent: "hidden" }, { agent: "bo", vendor: "Help desk", kind: "key", api: { url: "https://api.example/openapi.json" }, status: "listed" }],
       new Map([["cb", "Chargebacks"], ["bo", "Bo"]]));
     expect(lines).toEqual([
-      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com",
-      "- Help desk, for Bo: key, api https://api.example/openapi.json; listed",
+      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted",
+      "- Help desk, for Bo: key, api https://api.example/openapi.json; holds: tafs keeps it encrypted; listed",
     ]);
     const many = Array.from({ length: MAX_CONNECTIONS + 5 }, (_, i) => ({ ...stripe, agent: `a${i}` }));
     expect(connectionLines(many, new Map(many.map((c) => [c.agent, c.agent])))).toHaveLength(MAX_CONNECTIONS);
   });
 
-  // The emulator, 27 Nov: Coach offered to reuse New leads' Pipedrive connection for a new taf and asked "how many deals a day";
-  // Pipedrive is a managed app no run has proved, so tafs cloud holds every change of it. planque's connections now say it
-  // (kiff/planque#474), and the line carries it, so Coach drafts a reused connection's writes to ask (draft-the-card@55).
-  it("keeps planque's unproved and on_demand on a connection, only as true, and ends its line with them", async () => {
+  // The emulator, 27 Nov: Coach offered to reuse a connection set up on demand and asked "how many a day"; planque's
+  // connections say it (kiff/planque#474), and the line carries it, so Coach drafts a reused connection's writes to ask
+  // (draft-the-card@55). A managed app's writes are the owner's choice: an older planque's unproved mark is dropped.
+  it("keeps planque's on_demand on a connection, only as true, and ends its line with it; drops unproved", async () => {
     const got = await accountConnections((async () => new Response(JSON.stringify({ connections: [
       { agent: "nl", vendor: "Pipedrive", kind: "provider", entry: "connector:composio:pipedrive", status: "connected", unproved: true },
       { agent: "od", vendor: "Desk", kind: "provider", entry: "connector:composio:desk", status: "connected", on_demand: true, unproved: "yes" },
-      { agent: "cb", vendor: "Stripe", kind: "vendor_sign_in", server: "https://mcp.stripe.com", status: "connected", unproved: false },
+      { agent: "cb", vendor: "Stripe", kind: "vendor_sign_in", server: "https://mcp.stripe.com", status: "connected", on_demand: "yes" },
     ] }))) as never, "https://planque.test", "t_acme", "ana");
     expect(got).toEqual([
-      { agent: "nl", vendor: "Pipedrive", kind: "provider", entry: "connector:composio:pipedrive", status: "connected", unproved: true },
+      { agent: "nl", vendor: "Pipedrive", kind: "provider", entry: "connector:composio:pipedrive", status: "connected" },
       { agent: "od", vendor: "Desk", kind: "provider", entry: "connector:composio:desk", status: "connected", on_demand: true },
       { agent: "cb", vendor: "Stripe", kind: "vendor_sign_in", server: "https://mcp.stripe.com", status: "connected" },
     ]);
     expect(connectionLines(got, new Map([["nl", "New leads"], ["od", "Desk replies"], ["cb", "Chargebacks"]]))).toEqual([
-      "- Pipedrive, for New leads: provider, entry connector:composio:pipedrive; unproved",
-      "- Desk, for Desk replies: provider, entry connector:composio:desk; on_demand",
-      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com",
+      "- Pipedrive, for New leads: provider, entry connector:composio:pipedrive; holds: Composio holds it",
+      "- Desk, for Desk replies: provider, entry connector:composio:desk; holds: Composio holds it; on_demand",
+      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted",
     ]);
   });
 
   it("goes before the owner's words, after tafs' own first line, and the thread and the entry read as before", () => {
-    const lines = ["- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com"];
+    const lines = ["- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted"];
     expect(withConnections("chase invoices", [])).toBe("chase invoices");
     const free = withConnections("[urgent] chase invoices", lines);
     expect(free.startsWith("[tafs connections]\n")).toBe(true);
@@ -78,6 +79,28 @@ describe("the account's connections, as Coach starts with them", () => {
       expect(ownerWords(text)).toBe(ownerWords(opened));
       expect(entryOf(text)).toBe(entryOf(opened));
     }
+  });
+});
+
+describe("who keeps each connection, on Coach's lines", () => {
+  it("says it in Connect apps' own words, in the conversation's language, and nothing for a browser or an unnamed provider", () => {
+    const conns: AccountConnection[] = [
+      stripe,
+      { agent: "cb", vendor: "Pipedrive", kind: "provider", entry: "connector:composio:pipedrive", status: "connected" },
+      { agent: "cb", vendor: "Help desk", kind: "key", api: { url: "https://api.example/openapi.json" }, status: "connected" },
+      { agent: "cb", vendor: "Other", kind: "provider", entry: "connector:elsewhere:other", status: "connected" },
+      { agent: "cb", vendor: "Browser", kind: "browser", status: "connected" },
+    ];
+    const tafs = new Map([["cb", "Chargebacks"]]);
+    expect(connectionLines(conns, tafs, undefined, wordsIn("fr"))).toEqual([
+      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: Conservée chiffrée par tafs",
+      "- Pipedrive, for Chargebacks: provider, entry connector:composio:pipedrive; holds: Conservée par Composio",
+      "- Help desk, for Chargebacks: key, api https://api.example/openapi.json; holds: Conservée chiffrée par tafs",
+      "- Other, for Chargebacks: provider, entry connector:elsewhere:other",
+      "- Browser, for Chargebacks: browser",
+    ]);
+    // English unless told otherwise.
+    expect(connectionLines(conns.slice(1, 2), tafs)).toEqual(["- Pipedrive, for Chargebacks: provider, entry connector:composio:pipedrive; holds: Composio holds it"]);
   });
 });
 
@@ -180,11 +203,11 @@ describe("connections no taf uses", () => {
       { ...qonto, agent: "no-day", since: undefined },
     ];
     expect(connectionLines(conns, new Map([["cb", "Chargebacks"]]), new Set(["cb"]))).toEqual([
-      "- Qonto, for no taf yet (asked 2026-11-27): vendor_sign_in, server https://mcp.qonto.com; listed",
-      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com",
+      "- Qonto, for no taf yet (asked 2026-11-27): vendor_sign_in, server https://mcp.qonto.com; holds: tafs keeps it encrypted; listed",
+      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted",
     ]);
     // Without the live tafs, as before: only the tafs the person may see.
-    expect(connectionLines(conns, new Map([["cb", "Chargebacks"]]))).toEqual(["- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com"]);
+    expect(connectionLines(conns, new Map([["cb", "Chargebacks"]]))).toEqual(["- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted"]);
     // A live taf the person may not see is still a taf's: never offered as no taf's.
     expect(connectionLines([{ ...qonto, agent: "hidden" }], new Map(), new Set(["hidden"]))).toEqual([]);
   });

@@ -1,0 +1,1 @@
+- **Coach:** Each connection Coach starts with says who keeps its sign-in or key, in Connect apps' own words ("Composio holds it", "tafs keeps it encrypted"), in the conversation's language, so Coach never names a holder itself.

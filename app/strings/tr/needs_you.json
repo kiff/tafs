@@ -42,6 +42,11 @@
   "needs_you.extra_room": "Ek pay",
   "needs_you.extra_room_with": "Ek pay: {biometry}",
   "needs_you.get_alert_when_call_waits": "Bir çağrı yanıtınızı beklediğinde, tafs kapalı olsa bile uyarı alın.",
+  "needs_you.held_unread": {
+    "one": "Burada gösterilemeyen tutulan çağrılar: {count}. Tutulan hiçbir şey onayınız olmadan ilerlemez.",
+    "other": "Burada gösterilemeyen tutulan çağrılar: {count}. Tutulan hiçbir şey onayınız olmadan ilerlemez."
+  },
+  "needs_you.held_unreadable": "Bu tutulan çağrı okunamıyor, bu yüzden onaylanamaz. Yine de reddedebilirsiniz.",
   "needs_you.install_from_card": "Kartından kurun: sürüm yayına girer, sonra Coach haber alır.",
   "needs_you.ios_asks_next_confirming_sets": "Sonra iOS sorar, ardından: {biometry}.",
   "needs_you.knocks": {

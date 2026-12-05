@@ -7,6 +7,8 @@
  */
 import { HIDDEN } from "./brand.js";
 import type { Fetch } from "./kiff.js";
+import { routeHolder, TAFS_KEEPER } from "./connect.js";
+import { en, type Words } from "./words/en.js";
 
 /** Opens the lines about the account's connections, before the owner's words. */
 export const CONNECTIONS_LINES = "[tafs connections]";
@@ -38,12 +40,11 @@ export interface AccountConnection {
    */
   driver?: "extension";
   /**
-   * As planque's grant view says them (kiff/planque#474): an app set up on the owner's pick, or a managed one no recorded
-   * run has proved. tafs cloud holds every change of either for the owner, so a new taf that reuses this connection asks
-   * no daily number for its writes (draft-the-card@55); only a `true` planque states is kept.
+   * As planque's grant view says it (kiff/planque#474): an app set up on the owner's pick. tafs cloud holds every change
+   * of it for the owner, so a new taf that reuses this connection asks no daily number for its writes (draft-the-card@55);
+   * only a `true` planque states is kept.
    */
   on_demand?: true;
-  unproved?: true;
 }
 
 /** At most this many sites are read from a browser connection: planque's own bound (maxSites). */
@@ -196,7 +197,6 @@ function parseConnections(list: unknown): AccountConnection[] {
       ...(c.kind === "browser" ? browserSites(c) : {}),
       ...(c.kind === "browser" && c.driver === "extension" ? { driver: "extension" as const } : {}),
       ...(c.on_demand === true ? { on_demand: true as const } : {}),
-      ...(c.unproved === true ? { unproved: true as const } : {}),
     });
   }
   return out;
@@ -245,7 +245,7 @@ const UNUSED_OFFERED = new Set(["listed", "connected"]);
  * for a new one (connect-an-app@39). Never one under a live taf's agent or the other form of its name, one that
  * isn't signed in, or one with no day it was asked.
  */
-export function connectionLines(conns: AccountConnection[], tafs: Map<string, string>, live?: Set<string>): string[] {
+export function connectionLines(conns: AccountConnection[], tafs: Map<string, string>, live?: Set<string>, w: Words = en): string[] {
   const out: string[] = [];
   for (const c of conns) {
     const unused = live !== undefined && !live.has(c.agent) && ![...live].some((k) => otherForm(c.agent, k))
@@ -260,11 +260,25 @@ export function connectionLines(conns: AccountConnection[], tafs: Map<string, st
     const mode = c.mode_words ? `; mode: ${c.mode_words}` : "";
     const status = c.status && c.status !== "connected" ? `; ${c.status}` : "";
     // Every write of such an app asks the owner: a new taf reusing it is drafted that way from its first question.
-    const held = (c.on_demand ? "; on_demand" : "") + (c.unproved ? "; unproved" : "");
-    out.push(`- ${c.vendor}, for ${line(taf, 60)}: ${c.kind}${how}${way}${mode}${status}${held}`);
+    const held = c.on_demand ? "; on_demand" : "";
+    const holds = holdsWords(c, w);
+    out.push(`- ${c.vendor}, for ${line(taf, 60)}: ${c.kind}${how}${way}${holds ? `; holds: ${holds}` : ""}${mode}${status}${held}`);
     if (out.length === MAX_CONNECTIONS) break;
   }
   return out;
+}
+
+/**
+ * Who keeps a connection's sign-in or key, in Connect apps' own words (connect.ts routeHolder): a provider's route
+ * by the provider KEEPERS names ("Composio holds it"), a vendor's own sign-in or a key by tafs ("tafs keeps it
+ * encrypted"), else nothing, in the conversation's language as the phone says them. Coach says only these words, so it
+ * never names a holder itself, nor the app's maker. It goes by the kind, since planque's account list sends no custody:
+ * the two agree only while a provider route's sign-in is the provider's and every other is planque's own.
+ */
+export function holdsWords(c: Pick<AccountConnection, "kind" | "entry">, w: Words = en): string | undefined {
+  const holder = c.kind === "vendor_sign_in" || c.kind === "key" ? TAFS_KEEPER
+    : c.kind === "provider" && c.entry ? routeHolder(c.entry) : undefined;
+  return holder === undefined ? undefined : holder === TAFS_KEEPER ? w.apps_kept_encrypted : w.apps_held_by(holder);
 }
 
 /**

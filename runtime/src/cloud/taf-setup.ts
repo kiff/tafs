@@ -9,6 +9,8 @@ import { type Way, wayFields, wayOf } from "./browse.js";
 
 export interface GrantView {
   id: string; vendor?: string; status: string; status_words?: string; signed_in?: boolean; entry?: string;
+  /** The day the connection was asked for (YYYY-MM-DD), as planque says it. */
+  since?: string;
   /** Who holds the sign-in, as planque says: the connection provider, or planque itself (kiff/planque#87). */
   custody?: "provider" | "planque";
   /** The app's sign-in was set up on the owner's pick, not by an operator. */

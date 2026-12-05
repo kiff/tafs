@@ -1,6 +1,7 @@
 import { createPrivateKey, type KeyObject, sign } from "node:crypto";
 import http2 from "node:http2";
 import type { Device, Notification, Sender } from "./push.js";
+import { errorKind } from "./logsafe.js";
 
 const HOSTS = { production: "https://api.push.apple.com", sandbox: "https://api.sandbox.push.apple.com" } as const;
 /**
@@ -118,7 +119,7 @@ export function apnsSender(config: APNsConfig): Sender {
       if (!topic) return "failed";
       let auth: string;
       try { auth = await bearer(); } catch (err) {
-        console.error(`APNs key: ${(err as Error).message}`);
+        console.error(`APNs key: ${errorKind(err)}`);
         return "failed";
       }
       const headers: http2.OutgoingHttpHeaders = {
@@ -154,7 +155,7 @@ export function apnsSender(config: APNsConfig): Sender {
         console.error(`APNs answered ${status} ${reason}`);
         return "failed";
       } catch (err) {
-        console.error(`APNs: ${(err as Error).message}`);
+        console.error(`APNs: ${errorKind(err)}`);
         return "failed";
       } finally {
         const left = (inFlight.get(s) ?? 1) - 1;

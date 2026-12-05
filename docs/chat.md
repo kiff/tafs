@@ -583,11 +583,10 @@ own words. The check is on the server, so no client can drift from it.
   doesn't know, or an approval the message isn't steered under. Every spoken send is refused, whatever it says
   ("yes, delete them", "read me the draft"). kiff/agents sets such a card aside when a message comes, and its run goes
   on with the words, so the step the card asked about could be taken with no one pressing it.
-- **While only a held call waits, or the approval the message is steered under:** words said as an answer are refused.
-  That means nothing but yes, no, go ahead, a choice ("the second one", "2") and small words, in English, French,
-  Spanish, German, Italian and Portuguese, or a short send holding a waiting card's own label ("Refund", "not now").
-  Any other words ask for something new ("read me the draft", "change it to 10:45") and go as typed. A call they lead to
-  is held again, and an approval is still pressed on the phone; the steered message is read once it's settled.
+- **While only a held call waits, or the approval the message is steered under:** a spoken send goes as typed,
+  whatever it says. No word list decides what the person meant, in any language. A held call is answered only on the
+  phone, a call the words lead to is held again, and an approval is still pressed on the phone; the steered message is
+  read once it's settled.
 - **What gates:** a call KIFF holds, or a card that waits and isn't plain `questions`: a confirm (the loop card too), an
   approval, a sign-in, a drive, or a type tafs doesn't know. Waiting for a vendor's event asks nothing. An answered or
   expired one waits no more.

@@ -25,6 +25,7 @@ import { requestOf, whenIn } from "./work.js";
 import { PAY_SOURCE_KIND } from "./payoutcome.js";
 import { handoffSource, isHandoffSource, isRetrySource, retrySource } from "./runsource.js";
 import { type Lang, type Words, wordsIn } from "./words/index.js";
+import { errorKind } from "./logsafe.js";
 
 /** `none`: a hand-off the taf had nothing for, or one tafs cloud stopped because the receiving taf already had the work. Calm: nothing is owed. */
 export type DeliveryState = "sent" | "handed" | "retrying" | "not_sent" | "none";
@@ -303,7 +304,7 @@ export async function settleRuns(ctx: DeliveryContext, tenant: string, taf: Taf,
   if (!places.length && !runs.some((r) => isRetrySource(r.source))) return;
   for (const r of runs.slice(0, DELIVERY.recentRuns)) {
     // A retry's run is settled however it ended: one that failed or was stopped delivered nothing.
-    if (isRetrySource(r.source)) { if (over(r)) await settleRetry(ctx, tenant, taf, r).catch((err) => console.error("delivery retry not settled:", err instanceof Error ? err.message : "error")); continue; }
+    if (isRetrySource(r.source)) { if (over(r)) await settleRetry(ctx, tenant, taf, r).catch((err) => console.error("delivery retry not settled:", errorKind(err))); continue; }
     if (!ended(r)) continue;
     // A pay's outcome turn (payoutcome.ts) says a line in its chat, offered no tool: it delivers nothing anywhere.
     if (r.source?.startsWith(`${PAY_SOURCE_KIND}.`)) continue;
@@ -318,13 +319,13 @@ export async function settleRuns(ctx: DeliveryContext, tenant: string, taf: Taf,
         rd = await settleRun(ctx, tenant, taf, r, places);
         await ctx.store.put(key, rd, kept(ctx));
       } catch (err) {
-        console.error("deliveries not settled:", err instanceof Error ? err.message : "error");
+        console.error("deliveries not settled:", errorKind(err));
         await ctx.store.remove(deliveryKeys.settling(tenant, taf.id, r.id)).catch(() => undefined);
         continue;
       }
     }
     // A hand-off's other half: what became of the receiving run. A read, so a viewer's settles it too.
-    if (await settleHandoffs(ctx, tenant, taf, rd, act).catch((err) => { console.error("hand-off not followed:", err instanceof Error ? err.message : "error"); return false; })) {
+    if (await settleHandoffs(ctx, tenant, taf, rd, act).catch((err) => { console.error("hand-off not followed:", errorKind(err)); return false; })) {
       await ctx.store.put(key, rd, kept(ctx));
     }
     if (!act) continue;
@@ -589,7 +590,7 @@ async function settleHandoffs(ctx: DeliveryContext, tenant: string, taf: Taf, rd
 async function passedOn(ctx: DeliveryContext, tenant: string, to: string, r: Run, act: boolean): Promise<string | undefined> {
   const taf = await ctx.tafs.get(tenant, to).catch(() => undefined);
   if (!taf || taf.removing || !taf.actionResults?.some((p) => p.place === "taf")) return "";
-  if (act) await settleRuns(ctx, tenant, taf, [r], true).catch((err) => console.error("receiving run not settled:", err instanceof Error ? err.message : "error"));
+  if (act) await settleRuns(ctx, tenant, taf, [r], true).catch((err) => console.error("receiving run not settled:", errorKind(err)));
   const rd = (await ctx.store.get(deliveryKeys.run(tenant, to, r.id)).catch(() => undefined)) as RunDeliveries | undefined;
   if (rd) return rd.places.find((p) => p.place === "taf" && p.state === "handed")?.name ?? "";
   const fresh = ctx.now.getTime() - Date.parse(r.updated ?? r.created) < DELIVERY.startMinutes * 60_000;
@@ -647,7 +648,7 @@ async function startRetry(ctx: DeliveryContext, tenant: string, taf: Taf, origin
     await rememberRetrying(ctx, tenant, taf.id, original.id);
     return run.id;
   } catch (err) {
-    console.error("delivery retry not started:", err instanceof Error ? err.message : "error");
+    console.error("delivery retry not started:", errorKind(err));
     return undefined;
   }
 }
@@ -701,7 +702,7 @@ async function noteManagers(ctx: DeliveryContext, tenant: string, taf: Taf, d: D
       collapseID: `delivery-${taf.id}-${d.key}`.slice(0, 64),
     }).catch(() => "failed")));
   } catch (err) {
-    console.error("delivery note not sent:", err instanceof Error ? err.message : "error");
+    console.error("delivery note not sent:", errorKind(err));
   }
 }
 
@@ -771,7 +772,7 @@ export async function sweepDeliveries(ctx: DeliveryContext): Promise<Array<{ run
     const taf = await ctx.tafs.get(i.tenant, i.taf);
     if (!taf) continue;
     const runs = await ctx.agents.runs(i.tenant, taf.id, false, 20).catch(() => [] as Run[]);
-    await settleRuns(ctx, i.tenant, taf, runs).catch((err) => console.error("deliveries not swept:", err instanceof Error ? err.message : "error"));
+    await settleRuns(ctx, i.tenant, taf, runs).catch((err) => console.error("deliveries not swept:", errorKind(err)));
     const rd = (await ctx.store.get(deliveryKeys.run(i.tenant, taf.id, i.run))) as RunDeliveries | undefined;
     const waiting = !!rd?.places.some((d) => d.state === "retrying");
     if (waiting) await rememberRetrying(ctx, i.tenant, taf.id, i.run);
@@ -806,7 +807,7 @@ export async function settleEveryTaf(ctx: DeliveryContext, tenants: () => Promis
       if (taf.removing || !taf.actionResults?.length) continue;
       const runs = await ctx.agents.runs(tenant, taf.id, false, DELIVERY.recentRuns).catch(() => [] as Run[]);
       if (!runs.length) continue;
-      await settleRuns(ctx, tenant, taf, runs).catch((err) => console.error("deliveries not swept:", err instanceof Error ? err.message : "error"));
+      await settleRuns(ctx, tenant, taf, runs).catch((err) => console.error("deliveries not swept:", errorKind(err)));
       settled++;
     }
   }

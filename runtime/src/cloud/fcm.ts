@@ -1,5 +1,6 @@
 import { createPrivateKey, sign } from "node:crypto";
 import type { Device, Notification, Sender } from "./push.js";
+import { errorKind } from "./logsafe.js";
 
 /**
  * Alerts to an Android phone, through Firebase Cloud Messaging's HTTP v1 API. The same
@@ -156,7 +157,7 @@ export function fcmSender(config: FCMConfig): Sender {
     async send(device: Device, n: Notification) {
       let bearer: string;
       try { bearer = await accessToken(); } catch (err) {
-        console.error(`FCM credentials: ${(err as Error).message}`);
+        console.error(`FCM credentials: ${errorKind(err)}`);
         return "failed";
       }
       const { data, android } = fcmMessage(n, now());
@@ -169,7 +170,7 @@ export function fcmSender(config: FCMConfig): Sender {
           signal: AbortSignal.timeout(TIMEOUT_MS),
         });
       } catch (err) {
-        console.error(`FCM: ${(err as Error).message}`);
+        console.error(`FCM: ${errorKind(err)}`);
         return "failed";
       }
       if (res.ok) return "sent";

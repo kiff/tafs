@@ -29,7 +29,7 @@ object HoldAllow {
   fun allowable(call: HeldCall): Boolean =
     // A sealed fill is always held, and allowed only with its release (docs/chrome.md): no standing rule ever takes it.
     // A held purchase is answered once, never by a standing rule: buying within limits is the Card's own mode (docs/purchases.md).
-    !call.needsRelease && !call.isPurchase && call.install == null && call.kind != "card_unit" && call.breachOutcomes.isNotEmpty() && call.breachOutcomes.all { it in ALLOWABLE }
+    !call.unreadable && !call.needsRelease && !call.isPurchase && call.install == null && call.kind != "card_unit" && call.breachOutcomes.isNotEmpty() && call.breachOutcomes.all { it in ALLOWABLE }
 
   /**
    * The device signs what the person saw. KIFF's draft is for [agent] (and, when KIFF says, made from held call [hold]); it retires

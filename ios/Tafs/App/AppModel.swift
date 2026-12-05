@@ -244,6 +244,9 @@ final class AppModel: ObservableObject {
     /// same way twice.
     private var discardCardsLeft: [String: [String]] = [:]
     @Published private(set) var held: [HeldCall] = []
+    /// How many held calls KIFF listed that this app couldn't read: they still wait, and Needs you says so
+    /// (`needs_you.held_unread`) without showing them.
+    @Published private(set) var heldUnread = 0
     @Published private(set) var record: [RecordEntry] = []
     @Published private(set) var refreshing = false
     /// The tafs tafs cloud runs for this account, by the KIFF agent they act as.
@@ -1092,7 +1095,7 @@ final class AppModel: ObservableObject {
         forgetAIConsent()
         accountGeneration += 1
         chatPlanNeeded = [:]; setupPlanNeeded = nil
-        tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; otherAgents = []; held = []; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
+        tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; otherAgents = []; held = []; heldUnread = 0; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
         alertsReady = nil
         canAnswerHolds = nil
         // The first run, in the same step that shows Home, so it never comes later over a screen already in use: once per
@@ -2200,7 +2203,7 @@ final class AppModel: ObservableObject {
         Keychain.delete(Self.alertHandoffAccount)
         store?.clear()
         chatPlanNeeded = [:]; setupPlanNeeded = nil
-        tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; held = []; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
+        tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; held = []; heldUnread = 0; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
         scriptPosition = [:]; templateOf = [:]
         mode = .signedOut
         notifyHeld()
@@ -2945,14 +2948,14 @@ final class AppModel: ObservableObject {
             // and held calls. The held calls themselves are read from KIFF here: the owner
             // answers what KIFF holds, as KIFF sent it.
             async let home = cloud.home()
-            async let calls = kiff.heldCalls()
+            async let calls = kiff.heldCallsRead()
             async let activity = activityCalls()
             async let events = try? cloud.events()
             // Which account this is, once a sign-in: it doesn't change under it. Read beside
             // the list and set before it's shown: its time zone is the one the list's times
             // are drawn in (kiff/tafs#211, 6.11).
             async let me = accountIfUnknown()
-            let exceptions = try await calls
+            let read = try await calls
             let list = try await home
             let done = await activity
             let happened = await events
@@ -2987,7 +2990,7 @@ final class AppModel: ObservableObject {
                 approvalKeyLost = true
                 approvalViewOnly = true
             }
-            show(list, exceptions)
+            show(list, read.calls, unread: read.unread)
             // Your brief, read with the list: tafs cloud answering `/v1/brief` is what turns it on
             // (a 404, an error or a brief with nothing in it keeps Needs you as today).
             await loadBrief()
@@ -3069,7 +3072,7 @@ final class AppModel: ObservableObject {
     /// Shows tafs cloud's list as it is, and KIFF's held calls. A taf keeps its id for its
     /// agent and a held call its id from KIFF's, so the lock screen notifies once and rows
     /// are not recreated.
-    func show(_ home: TafsCloud.Home, _ exceptions: [KIFFClient.CardException]) {
+    func show(_ home: TafsCloud.Home, _ exceptions: [KIFFClient.CardException], unread: Int = 0) {
         cardUnitExceptions = home.cardUnitExceptions ?? []
         showSteps(home.yourSteps ?? [])
         // A chat being set aside isn't drawn again by a read meanwhile, as on Android: `coachWaiting`
@@ -3112,6 +3115,7 @@ final class AppModel: ObservableObject {
         for t in home.tafs where t.id != nil { setTrial(t.trial, of: holderID(t.kiffAgent)) }
         let coach = coachWithTools
         held = exceptions.filter { $0.kind != "card_unit" }.map { KIFFMapping.held($0, tafID: holderID($0.subject), coach: coach) }
+        heldUnread = unread
         unanswerable = unanswerable.filter { id, _ in held.contains { $0.id == id } }
         readAgainAtExpiry()
         showHeldAfterWaiting()
@@ -3390,6 +3394,8 @@ final class AppModel: ObservableObject {
 
     func startSample() async {
         mode = .sample
+        // The sample never reads KIFF: no count of an account's unread held calls carries into it.
+        heldUnread = 0
         await loadSample()
         await loadBrief()
         save()
@@ -3585,12 +3591,13 @@ final class AppModel: ObservableObject {
         return needed.compactMap { n in tafs.first { cloudID($0.id) == n.taf } }
     }
 
-    /// Starts connecting an app from the list for one taf; its approval opens as a sheet over
-    /// the list.
-    func startConnect(_ app: TafsCloud.ConnectApps.App, for tafID: UUID, login: String? = nil) async {
+    /// Starts connecting an app for one taf, on `entry` (one of its routes; its row's own route when nil). With `show`, its
+    /// approval opens as a sheet over the list; else the start is returned for the screen that asked to show it.
+    @discardableResult
+    func startConnect(_ app: TafsCloud.ConnectApps.App, entry: String? = nil, for tafID: UUID, login: String? = nil, show: Bool = true) async -> TafsCloud.ConnectStart? {
         guard let c = cloudTaf(for: tafID) else {
             lastError = Words.Connect.tafNotTafsCloudApps
-            return
+            return nil
         }
         let gen = accountGeneration
         do {
@@ -3599,18 +3606,21 @@ final class AppModel: ObservableObject {
             let signer = self.signer
             planque.tenant = kiffTenant
             let proof = try? await planque.grantsReadProof(signedBy: { try signer.signConfirmed($0) })
-            let start = try await cloud.startConnect(app.entry, taf: c.id, login: login, proof: proof)
-            guard gen == accountGeneration else { return }
+            let start = try await cloud.startConnect(entry ?? app.entry, taf: c.id, login: login, proof: proof)
+            guard gen == accountGeneration else { return nil }
             await refreshConnections()
-            guard gen == accountGeneration else { return }
-            connectStart = start
+            guard gen == accountGeneration else { return nil }
+            if show { connectStart = start }
+            return start
         } catch let refused as TafsCloud.CloudError where refused.code == "not_needed" {
             // This taf doesn't use the app: tafs cloud's words, which send the person to Coach. Nothing started.
-            guard gen == accountGeneration else { return }
+            guard gen == accountGeneration else { return nil }
             lastError = refused.words ?? refused.message
+            return nil
         } catch {
-            guard gen == accountGeneration else { return }
+            guard gen == accountGeneration else { return nil }
             lastError = Words.Connect.couldNotConnected(vendor: "\(app.name ?? (app.vendor.isEmpty ? app.title : app.vendor))", why: "\(error.localizedDescription)")
+            return nil
         }
     }
 
@@ -4089,7 +4099,7 @@ final class AppModel: ObservableObject {
     func offersAllow(_ call: HeldCall) -> Bool {
         // A held purchase is answered once, never allowed from now on (Thune).
         mode == .kiff && Self.allowIsLive(kiffAccount?.capabilities) && canManageCards && cloudTaf(for: call.tafID) != nil && HoldAllow.allowable(call)
-            && call.purchase == nil && call.purchaseUnreadable != true
+            && call.purchase == nil && call.purchaseUnreadable != true && call.partlyRead != true
     }
 
     /// Whether "Allow this from now on" is live: the account's capabilities name `holds.allow`.
@@ -4296,6 +4306,11 @@ final class AppModel: ObservableObject {
         // A held purchase (Thune): only Approve once and Refuse, never Extra room, a next step or Allow. Approve only when
         // every word it signs was read, and nothing at all when its case can't be signed as sent.
         let shown = held.first(where: { same($0, call) }) ?? call
+        // Read only in part: Refuse only, from any caller (a notification's action, a window, the card).
+        if call.partlyRead == true || shown.partlyRead == true, answer != .refuse {
+            lastError = Words.NeedsYou.heldUnreadable
+            return
+        }
         if shown.purchase != nil || shown.purchaseUnreadable == true {
             let allowed: Bool
             switch answer {
@@ -7664,21 +7679,10 @@ final class AppModel: ObservableObject {
         Words.Sample.hello(name: "\(taf.name)", now: "\(taf.now)")
     }
 
-    /// A sample taf answers from its own record: what it did, what waits, or a pause.
+    /// A sample taf answers every message from its own record: what it did and what waits. It never reads what a message
+    /// means (no word decides a pause or a reply); pausing and resuming are the taf's own Pause button.
     private func sampleReply(to text: String, tafID: UUID) -> String {
-        let lower = text.lowercased()
-        guard let taf = taf(tafID) else { return Words.Sample.Reply.gone }
-        if ["stop", "pause", "hold off"].contains(where: { lower.contains($0) }) {
-            if taf.state != .paused { togglePause(tafID) }
-            return Words.Sample.Reply.paused
-        }
-        if ["go", "carry on", "resume", "continue"].contains(where: { lower == $0 || lower.hasPrefix($0 + " ") }) {
-            if taf.state == .paused { togglePause(tafID) }
-            return Words.Sample.Reply.backToWork
-        }
-        if ["more", "raise", "limit", "bigger", "increase"].contains(where: { lower.contains($0) }) {
-            return Words.Sample.Reply.moreRoom
-        }
+        guard taf(tafID) != nil else { return Words.Sample.Reply.gone }
         let done = entries(for: tafID).prefix(3).map { "• " + $0.title }
         let waiting = heldCalls(for: tafID).count
         var lines: [String] = []
@@ -8541,9 +8545,34 @@ final class AppModel: ObservableObject {
     /// removed (`removed_tafs`). Those with no taf this app can name come last: a taf missing
     /// from this person's list isn't proof it was removed (one they don't see, an agent that
     /// isn't a taf), so only the server's word puts a connection under removed.
+    ///
+    /// Where tafs cloud places a connection under a taf (`connections`, sent with this device's signed grants read), its name
+    /// for that taf heads the section; a connection it doesn't place (a request nobody answered yet, or a kept sign-in, which it
+    /// doesn't count as live) joins its taf's section, under tafs cloud's name for that taf, whatever this device calls it or even
+    /// when it names none; only a taf tafs cloud places nothing of goes by this device's name. So a taf's connections are never
+    /// split, its name doesn't hang on which connection comes first, and needs-you still comes first.
     func connectionGroups(of app: TafsCloud.ConnectApps.App) -> (tafs: [ConnectionGroup], removed: [PlanqueClient.Grant], others: [PlanqueClient.Grant]) {
-        Self.connectionGroups(connections(of: app), taf: { self.tafOf($0) }, removed: Set((connectApps?.removedTafs ?? []).map(\.agent)),
-                              attention: { $0.waitingSignIn || $0.needsReconnect || self.lastFailure($0) != nil })
+        let grants = connections(of: app)
+        return Self.connectionGroups(grants, taf: Self.tafNames(app, grants, device: { self.tafOf($0) }),
+                                     removed: Set((connectApps?.removedTafs ?? []).map(\.agent)),
+                                     attention: { $0.waitingSignIn || $0.needsReconnect || self.lastFailure($0) != nil })
+    }
+
+    /// The taf name each connection goes under: tafs cloud's for one it placed, then tafs cloud's for its taf (by agent) for one
+    /// it didn't place (an unanswered request, a kept sign-in), then this device's.
+    static func tafNames(_ app: TafsCloud.ConnectApps.App, _ grants: [PlanqueClient.Grant],
+                         device: @escaping (PlanqueClient.Grant) -> String?) -> (PlanqueClient.Grant) -> String? {
+        let placed = placedTafs(app)
+        var byAgent: [String: String] = [:]
+        for g in grants { if let name = placed[g.id], byAgent[g.request.agent] == nil { byAgent[g.request.agent] = name } }
+        return { placed[$0.id] ?? byAgent[$0.request.agent] ?? device($0) }
+    }
+
+    /// tafs cloud's taf name for each connection it placed (`connections`), by grant; empty when it sent none.
+    static func placedTafs(_ app: TafsCloud.ConnectApps.App) -> [String: String] {
+        var out: [String: String] = [:]
+        for c in app.connections ?? [] where !c.tafName.isEmpty { out[c.grant] = c.tafName }
+        return out
     }
 
     static func connectionGroups(_ grants: [PlanqueClient.Grant], taf: (PlanqueClient.Grant) -> String?, removed removedAgents: Set<String> = [],

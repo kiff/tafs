@@ -126,6 +126,11 @@ data class SetupComponent(
   @SerialName("draft_version") val draftVersion: String? = null,
   /** A `knob` card's dial version: the card is drawn from that taf's knob `draft` while it's this version. */
   val version: Int? = null,
+  /**
+   * An `app_event` card's stop on the live dial (`trg_event_N`, as the knob's `waits_on_owner` names it): the card is drawn from
+   * that stop's approval, read from the taf's knob, and carries no words of Coach's.
+   */
+  val trigger: String? = null,
   val tools: List<String>? = null,
   val yes: String? = null,
   val no: String? = null,
@@ -164,7 +169,7 @@ data class SetupComponent(
   val destination: String get() = service ?: Words.Connect.theVendorsPage
 
   companion object {
-    val KINDS = setOf("steps", "notice", "confirm", "questions", "approval", "sign_in", "result", "knob", "drive", "door",
+    val KINDS = setOf("steps", "notice", "confirm", "questions", "approval", "sign_in", "result", "knob", "app_event", "drive", "door",
       // A taf's own card in its chat: a setting it hands to Coach (kiff/tafs#476, gap 15).
       "ask_coach")
   }

@@ -41,6 +41,10 @@
   "needs_you.extra_room": "เพิ่มพื้นที่",
   "needs_you.extra_room_with": "เพิ่มพื้นที่ด้วย {biometry}",
   "needs_you.get_alert_when_call_waits": "รับการแจ้งเตือนเมื่อมีการเรียกรอคำตอบของคุณ แม้ปิด tafs อยู่",
+  "needs_you.held_unread": {
+    "other": "การเรียกที่พักไว้ซึ่งแสดงที่นี่ไม่ได้: {count} รายการ ไม่มีรายการที่พักไว้ใดดำเนินต่อโดยไม่มีการอนุมัติจากคุณ"
+  },
+  "needs_you.held_unreadable": "อ่านการเรียกที่พักไว้นี้ไม่ได้ จึงอนุมัติไม่ได้ คุณยังปฏิเสธได้",
   "needs_you.install_from_card": "ติดตั้งจากการ์ดของมัน: เวอร์ชันจะเริ่มใช้งาน แล้ว Coach จะรับรู้",
   "needs_you.ios_asks_next_confirming_sets": "ถัดไป iOS จะถาม แล้วตามด้วย {biometry}",
   "needs_you.knocks": {

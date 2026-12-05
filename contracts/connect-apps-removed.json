@@ -1,5 +1,5 @@
 {
-  "about": "GET /v1/connect/apps with the phone's signed grants read: a removed taf's connections, one still used by a live taf's Card (kept) and one used by none (Clear ends it). Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "about": "GET /v1/connect/apps with the phone's signed grants read: each app's connections under the tafs they're for, and a removed taf's connections, one still used by a live taf's Card (kept) and one used by none (Clear ends it). Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
   "answer": {
     "apps": [
       {
@@ -26,7 +26,9 @@
             "kind": "own",
             "how": "oauth",
             "state": "available",
-            "name": "Gmail"
+            "name": "Gmail",
+            "holder": "tafs",
+            "holder_words": "tafs keeps it encrypted"
           }
         ],
         "connected": false,
@@ -41,7 +43,8 @@
         "used_by_words": "Used by Rae",
         "line": "Sign in · Sign in again · Used by Rae",
         "needed_by": [],
-        "misplaced": []
+        "misplaced": [],
+        "connections": []
       },
       {
         "entry": "stripe@3",
@@ -60,7 +63,9 @@
             "how": "oauth",
             "state": "connected",
             "name": "Stripe",
-            "grant": "g-stripe"
+            "grant": "g-stripe",
+            "holder": "tafs",
+            "holder_words": "tafs keeps it encrypted"
           }
         ],
         "logo": "/v1/logos/1727e175f8a2db4567f09996e221c578",
@@ -75,8 +80,34 @@
         ],
         "used_by_words": "Used by Rae",
         "line": "Sign in · Connected · Used by Rae",
-        "needed_by": [],
-        "misplaced": []
+        "needed_by": [
+          {
+            "taf": "taf-cccc0000000000000000",
+            "name": "Chargebacks"
+          }
+        ],
+        "misplaced": [],
+        "connections": [
+          {
+            "grant": "g-stripe",
+            "taf": {
+              "id": "taf-cccc0000000000000000",
+              "name": "Chargebacks"
+            },
+            "account": "Acme Ltd",
+            "route": {
+              "entry": "stripe@3",
+              "how": "oauth",
+              "holder": "tafs",
+              "holder_words": "tafs keeps it encrypted"
+            },
+            "health": {
+              "status": "connected",
+              "words": "Connected"
+            },
+            "since": "2026-11-20"
+          }
+        ]
       },
       {
         "entry": "connector:p:pipedrive",
@@ -105,7 +136,8 @@
         "used_by_words": "Not used by any taf",
         "line": "Sign in · Signed in · Not used by any taf",
         "needed_by": [],
-        "misplaced": []
+        "misplaced": [],
+        "connections": []
       },
       {
         "entry": "qonto@2",
@@ -124,14 +156,17 @@
             "how": "key",
             "state": "available",
             "name": "Qonto",
-            "subtitle": "Invoicing: reads and drafts"
+            "subtitle": "Invoicing: reads and drafts",
+            "holder": "tafs",
+            "holder_words": "tafs keeps it encrypted"
           }
         ],
         "connected": false,
         "method": "key",
         "line": "With a key",
         "needed_by": [],
-        "misplaced": []
+        "misplaced": [],
+        "connections": []
       },
       {
         "entry": "notion@1",
@@ -150,14 +185,17 @@
             "how": "oauth",
             "state": "available",
             "name": "Notion",
-            "subtitle": "Pages and databases"
+            "subtitle": "Pages and databases",
+            "holder": "tafs",
+            "holder_words": "tafs keeps it encrypted"
           }
         ],
         "connected": false,
         "method": "sign_in",
         "line": "Sign in",
         "needed_by": [],
-        "misplaced": []
+        "misplaced": [],
+        "connections": []
       },
       {
         "entry": "connector:p:crm",
@@ -183,7 +221,8 @@
         "method": "sign_in",
         "line": "Sign in · Needs setting up",
         "needed_by": [],
-        "misplaced": []
+        "misplaced": [],
+        "connections": []
       },
       {
         "entry": "connector:p:typeform",
@@ -207,7 +246,8 @@
         "method": "sign_in",
         "line": "Sign in",
         "needed_by": [],
-        "misplaced": []
+        "misplaced": [],
+        "connections": []
       }
     ],
     "by_key": true,

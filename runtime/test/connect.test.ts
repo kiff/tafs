@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appKey, type CatalogApp, ConnectError, listApps, oneRowPerApp, startApp } from "../src/cloud/connect.js";
+import { appConnections, appKey, type CatalogApp, ConnectError, listApps, oneRowPerApp, routeHolder, startApp } from "../src/cloud/connect.js";
 
 const BASE = "https://planque.test";
 
@@ -226,7 +226,7 @@ describe("Connect apps", () => {
       const [row] = oneRowPerApp([managed, own]);
       expect(row).toMatchObject({ app: "notion", entry: "notion@1", route: "notion@1", subtitle: "Pages", icon: "https://x/n.png" });
       expect(row!.routes).toEqual([
-        { entry: "notion@1", kind: "own", how: "oauth", state: "available", name: "Notion", subtitle: "Pages" },
+        { entry: "notion@1", kind: "own", how: "oauth", state: "available", name: "Notion", subtitle: "Pages", holder: "tafs" },
         { entry: "connector:p:notion", kind: "managed", how: "oauth", state: "available", name: "Notion" },
       ]);
       // Our own app that needs setting up first isn't the route: the managed sign-in is, and the row says nothing of setup.
@@ -249,11 +249,50 @@ describe("Connect apps", () => {
       expect(oneRowPerApp([{ ...managed }, { ...own, state: "connected", grant: "g2" }])[0]!.route).toBe("gmail@1");
     });
 
-    it("between two of our own, the proved route, then a sign-in before a key", () => {
+    it("offers a sign-in first, before a key, whether or not a check proved the key", () => {
       const key = app("qonto-key@1", "Qonto", "Qonto", { how: "key" });
       const signIn = app("qonto@2", "Qonto", "Qonto");
       expect(oneRowPerApp([key, signIn])[0]!.route).toBe("qonto@2");
-      expect(oneRowPerApp([key, signIn].map((a) => a === key ? { ...a, proved: { at: "2026-12-01T00:00:00Z", how: "key" as const } } : a))[0]!.route).toBe("qonto-key@1");
+      const provedKey = { ...key, proved: { at: "2026-12-01T00:00:00Z", how: "key" as const } };
+      expect(oneRowPerApp([provedKey, signIn])[0]!.route).toBe("qonto@2");
+      // Our own key before a managed sign-in once did: the sign-in leads now, and the key is under it.
+      const managed = app("connector:composio:github", "github", "GitHub");
+      const ownKey = app("github@1", "GitHub", "GitHub", { how: "key" });
+      expect(oneRowPerApp([ownKey, managed])[0]!.routes.map((r) => [r.entry, r.how])).toEqual([["connector:composio:github", "oauth"], ["github@1", "key"]]);
+      // A connection the account has keeps its route: a connected key stays the row's route.
+      expect(oneRowPerApp([{ ...ownKey, state: "connected", grant: "gk" }, managed])[0]!.route).toBe("github@1");
+    });
+
+    it("names who keeps each route's sign-in or key: tafs on our own, the provider on a managed one, nobody on a guess", () => {
+      expect(routeHolder("github@1")).toBe("tafs");
+      expect(routeHolder("connector:composio:github")).toBe("Composio");
+      expect(routeHolder("connector:someone:github")).toBeUndefined();
+      const row = oneRowPerApp([app("connector:composio:gmail", "gmail", "Gmail"), app("gmail@1", "Gmail", "Gmail")])[0]!;
+      expect(row.routes.map((r) => r.holder)).toEqual(["tafs", "Composio"]);
+    });
+
+    it("lists an app's connections under the tafs they're for, by name, each with its route's holder", () => {
+      const row = oneRowPerApp([app("connector:composio:gmail", "gmail", "Gmail", { state: "connected", grant: "g1" }), app("gmail@1", "Gmail", "Gmail")])[0]!;
+      const tafs: Record<string, { id: string; name: string }> = { a1: { id: "t1", name: "Inbox" }, a2: { id: "t2", name: "Follow-ups" } };
+      const grant = (id: string, agent: string, more: Record<string, unknown> = {}) =>
+        ({ id, entry: "connector:composio:gmail", status: "connected", status_words: "Working", custody: "provider" as const, provider: "composio", request: { agent }, ...more });
+      const got = appConnections(row, [
+        grant("g1", "a1", { account_name: "  ana@acme.example ", since: "2026-11-20" }),
+        grant("g2", "a2", { account_name: "sales@acme.example", since: "2026-11-21" }),
+        grant("g3", "a2", { entry: "gmail@1", custody: "planque", provider: undefined, since: "2026-11-02" }),
+        grant("g4", "hidden"), // a taf this person can't see: never named
+        grant("g5", "a1", { status: "disconnected" }), // no live connection
+        grant("g6", "a1", { entry: "notion@1" }), // another app's
+      ], (agent) => tafs[agent]);
+      expect(got).toEqual([
+        { grant: "g3", taf: { id: "t2", name: "Follow-ups" }, route: { entry: "gmail@1", how: "oauth", holder: "tafs" }, health: { status: "connected", words: "Working" }, since: "2026-11-02" },
+        { grant: "g2", taf: { id: "t2", name: "Follow-ups" }, account: "sales@acme.example", route: { entry: "connector:composio:gmail", how: "oauth", holder: "Composio" }, health: { status: "connected", words: "Working" }, since: "2026-11-21" },
+        { grant: "g1", taf: { id: "t1", name: "Inbox" }, account: "ana@acme.example", route: { entry: "connector:composio:gmail", how: "oauth", holder: "Composio" }, health: { status: "connected", words: "Working" }, since: "2026-11-20" },
+      ]);
+      // A provider the data doesn't name keeps no holder, and a malformed day isn't passed on.
+      const [odd] = appConnections(row, [grant("g7", "a1", { provider: "other", since: "20 Nov" })], (agent) => tafs[agent]);
+      expect(odd!.route).not.toHaveProperty("holder");
+      expect(odd).not.toHaveProperty("since");
     });
 
     it("keeps a direct Stripe connection on a later page that brings a managed Stripe connection too", () => {
