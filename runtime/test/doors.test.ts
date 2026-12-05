@@ -1006,6 +1006,15 @@ describe("our own mail at a door (a sign-in code, a notice)", () => {
     expect(held.find((k) => k.from === "maya@notkiff.example")!.ours).toBeUndefined();
   });
 
+  it("reads a From of any length in time that grows with its length", () => {
+    const long = "a".repeat(200_000);
+    const at = performance.now();
+    expect(emailArrival(parseReceived({ id: "em-long", from: long, to: ["refunds@tafs.example"], subject: "x", message_id: "<l@x>", text: "x", html: null, headers: {}, attachments: [], authentication: { spf: "pass", dkim: "pass", dmarc: "pass" }, created_at: new Date().toISOString() }), "tafs.example", ["kiff.example"])).toBeUndefined();
+    const named = `${"x ".repeat(50_000)}<notifications@kiff.example>`;
+    expect(emailArrival(parseReceived({ id: "em-long2", from: named, to: ["refunds@tafs.example"], subject: "x", message_id: "<l2@x>", text: "x", html: null, headers: {}, attachments: [], authentication: { spf: "pass", dkim: "pass", dmarc: "pass" }, created_at: new Date().toISOString() }), "tafs.example", ["kiff.example"])?.ours).toBe(true);
+    expect(performance.now() - at).toBeLessThan(500);
+  });
+
   it("ownDomain compares the domain after the last @, whole", () => {
     const own = ["kiff.example", " .tafs.example. "];
     for (const a of ["notifications@kiff.example", "x@mail.kiff.example", "X@KIFF.EXAMPLE", "a@tafs.example"]) expect(ownDomain(a, own), a).toBe(true);

@@ -88,12 +88,14 @@ export function cut(text: string): { text: string; cut: boolean } {
  */
 export function address(from: string): string {
   const angles = [...from.matchAll(/<([^<>\s]+@[^<>\s]+)>/g)];
-  const m = angles.at(-1) ?? from.match(/([^\s<>"]+@[^\s<>"]+)/);
-  return (m?.[1] ?? "").toLowerCase();
+  // A bare address: the first part holding an @, split rather than scanned, so a long From with none takes linear time.
+  const bare = angles.length ? undefined : from.split(/[\s<>"]+/).find((p) => /.@./.test(p));
+  return (angles.at(-1)?.[1] ?? bare ?? "").toLowerCase();
 }
 
 /** The display name in "Name <a@b>", unquoted; undefined when there is none. */
 export function displayName(from: string): string | undefined {
+  if (!from.includes("<")) return undefined;
   const m = from.match(/^\s*"?([^"<]*?)"?\s*</);
   const name = m?.[1]?.trim();
   return name ? name : undefined;

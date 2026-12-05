@@ -211,7 +211,8 @@ export function emailArrival(e: ReceivedEmail, domain: string, own: readonly str
   const spoofed = checked.spoofed;
   // Our own mail, by any address its From names, whatever DMARC says: a forwarded or unchecked copy of a sign-in code
   // carries it as well, and a forger's mail on our domains only gets a muted knock.
-  const ours = (e.from.match(/[^\s<>,;"]+@[^\s<>,;"]+/g) ?? [from]).some((m) => ownDomain(m, [d, ...own]));
+  // Split, never scanned with a pattern that restarts at each character: the sender writes the header, at any length.
+  const ours = [from, ...e.from.split(/[\s<>,;"]+/)].some((m) => m.includes("@") && ownDomain(m, [d, ...own]));
   const body = ownText(e.text ?? htmlText(e.html ?? ""));
   const refs = e.references.split(/\s+/).filter(Boolean);
   return {
