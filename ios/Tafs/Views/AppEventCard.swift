@@ -61,7 +61,8 @@ struct AppEventCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.raised)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .task(id: component.version) { if let tafID { await model.loadKnob(tafID) } }
+        // Keyed on the taf too: on a cold start the taf list can arrive after the chat, and the dial is read then.
+        .task(id: KnobRead(taf: tafID, version: component.version)) { if let tafID { await model.loadKnob(tafID) } }
         .sheet(item: $approving) { item in
             AppEventApprovalSheet(item: item, approve: {
                 guard let tafID, await model.approveKnobEvent(tafID, item: item) else { return false }
@@ -71,4 +72,10 @@ struct AppEventCard: View {
             .environmentObject(model)
         }
     }
+}
+
+/// What a card's dial read hangs on: the taf, once the app knows it, and the card's version.
+struct KnobRead: Hashable {
+    let taf: UUID?
+    let version: Int?
 }
