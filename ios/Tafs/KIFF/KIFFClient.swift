@@ -859,7 +859,25 @@ final class KIFFClient {
     /// each file has a name. Anything else and the whole block reads as none, so the card draws the reason as before.
     struct MailBlock: Decodable, Equatable {
         let mail: HeldMail
-        private struct File: Decodable { let name: String; let s3key: String?; let size: Int? }
+        /// A file as KIFF names it: `name` (the taf's label), `s3key` (the file the mail app attaches), `size` as KIFF writes
+        /// it (a string of digits, or a number). Both `name` and `s3key` are required: a file whose sent file isn't named leaves
+        /// no `mail`. `mimetype` is left out: it's the taf's word too, and the file it sends is what the card names.
+        private struct File: Decodable {
+            let name: String
+            let s3key: String
+            let size: Int?
+            enum CodingKeys: String, CodingKey { case name, s3key, size }
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                name = try c.decode(String.self, forKey: .name)
+                s3key = try c.decode(String.self, forKey: .s3key)
+                if let n = try? c.decodeIfPresent(Int.self, forKey: .size) { size = n }
+                else if let s = try c.decodeIfPresent(String.self, forKey: .size) {
+                    guard let n = Int(s), n >= 0 else { throw DecodingError.dataCorruptedError(forKey: .size, in: c, debugDescription: "a size that isn't a count") }
+                    size = n
+                } else { size = nil }
+            }
+        }
         enum CodingKeys: String, CodingKey { case to, cc, bcc, from, subject, body, format, attachments, reply, draft, signature }
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -881,8 +899,10 @@ final class KIFFClient {
             m.body = KIFFMapping.visibleLines(try c.decode(String.self, forKey: .body))
             m.html = try c.decodeIfPresent(String.self, forKey: .format) == "html"
             m.attachments = try (c.decodeIfPresent([File].self, forKey: .attachments) ?? []).map {
-                guard !shown($0.name).isEmpty else { throw DecodingError.dataCorruptedError(forKey: .attachments, in: c, debugDescription: "a file with no name") }
-                return HeldMail.Attachment(name: shown($0.name), file: $0.s3key.map(shown).flatMap { $0.isEmpty ? nil : $0 }, size: $0.size)
+                guard !shown($0.name).isEmpty, !shown($0.s3key).isEmpty else {
+                    throw DecodingError.dataCorruptedError(forKey: .attachments, in: c, debugDescription: "a file with no name, or no file")
+                }
+                return HeldMail.Attachment(name: shown($0.name), file: shown($0.s3key), size: $0.size)
             }
             m.reply = try c.decodeIfPresent(Bool.self, forKey: .reply) ?? false
             m.draft = try c.decodeIfPresent(Bool.self, forKey: .draft) ?? false

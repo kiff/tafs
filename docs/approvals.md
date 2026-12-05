@@ -55,7 +55,8 @@ as it will leave instead of the reason's lines (iPhone: `HeldMailView`): To, and
 one line; the body with its breaks, the disclosure line included, as plain text (HTML shown as written, never rendered);
 KIFF's flags as lines (replies in the thread, saves a draft, adds the signature); and each file as **the taf's own label**
 ("Attached by the taf: agenda.pdf") with **the file it actually sends** under it, whole ("File it sends: …"), never as a
-checked file. A `mail` that doesn't read whole (no To, a field of the wrong shape, a file with no name) is none, and the
+checked file; `mimetype` is left out, since it's the taf's word too. A `size` is read as KIFF writes it (digits in a string,
+or a number). A `mail` that doesn't read whole (no To, a field of the wrong shape, a file with no name or no `s3key`) is none, and the
 card draws `reason_text` as before. **Change** (a mail card only) refuses the send with the person's own words for the taf:
 KIFF's reject with `note` and no `next_step`, at most 280 code points with no control character but a newline
 (`KIFFClient.changeNote`), shown back exactly as typed before Face ID, and signed by the note's hash in `kiff.answer.v1`.

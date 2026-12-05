@@ -304,7 +304,7 @@ final class KIFFAnswerTests: XCTestCase {
             let list = try KIFFClient.heldList(Data(json.utf8))
             return KIFFMapping.held(try XCTUnwrap(list.first), tafID: UUID())
         }
-        let call = try held(#"{"to":["lucia@example.com","ops@example.com"],"cc":["boss@example.com"],"subject":"Running late\nfor 10:00","body":"Written by an AI agent on behalf of Gabo.\r\nI'm running late.‮","format":"html","attachments":[{"name":"agenda.pdf","mimetype":"application/pdf","s3key":"uploads/payroll-2026.xlsx","size":2048}],"reply":true,"signature":true}"#)
+        let call = try held(#"{"to":["lucia@example.com","ops@example.com"],"cc":["boss@example.com"],"subject":"Running late\nfor 10:00","body":"Written by an AI agent on behalf of Gabo.\r\nI'm running late.\u202E","format":"html","attachments":[{"name":"agenda.pdf","mimetype":"application/pdf","s3key":"uploads/payroll-2026.xlsx","size":"2048"}],"reply":true,"signature":true}"#)
         let mail = try XCTUnwrap(call.mail)
         XCTAssertEqual(mail.to, ["lucia@example.com", "ops@example.com"])
         XCTAssertEqual(mail.cc, ["boss@example.com"])
@@ -318,7 +318,9 @@ final class KIFFAnswerTests: XCTestCase {
 
         for broken in [#"{"to":[],"body":"x"}"#, #"{"body":"x"}"#, #"{"to":["a@example.com"]}"#, #"{"to":["a@example.com"],"body":7}"#,
                        #"{"to":["  "],"body":"x"}"#, #"{"to":["a@example.com"],"body":"x","attachments":[{"name":" "}]}"#,
-                       #"{"to":["a@example.com"],"body":"x","reply":"yes"}"#, #""not an object""#] {
+                       #"{"to":["a@example.com"],"body":"x","reply":"yes"}"#, #""not an object""#,
+                       #"{"to":["a@example.com"],"body":"x","attachments":[{"name":"a.pdf","size":"10"}]}"#,
+                       #"{"to":["a@example.com"],"body":"x","attachments":[{"name":"a.pdf","s3key":"k","size":"ten"}]}"#] {
             let read = try held(broken)
             XCTAssertNil(read.mail, broken)
             XCTAssertEqual(read.kiffID, "ce_9", "the hold still reads: \(broken)")
