@@ -47,6 +47,24 @@ describe("a run's result, checked again (result.ts)", () => {
     expect(text(CARD.text + 1)).toBeUndefined();
   });
 
+  it("holds a list's items, and a table's columns and cells, to a card's characters together, as kiff/agents does", () => {
+    // 10 items of 2,000 is a card; one more character anywhere is a file, as kiff/agents keeps it.
+    const list = (extra: string) => checkedResult({ kind: "list", title: "t", spoken: { short: "s" },
+      body: { items: [...Array.from({ length: 10 }, () => "é".repeat(RESULT_MAX.item)), ...(extra ? [extra] : [])] } });
+    expect(10 * RESULT_MAX.item).toBe(CARD.text);
+    expect(list("")).toBeDefined();
+    expect(list("x")).toBeUndefined();
+    // A table's column names count too: 10 cells of 2,000 under a column named "a" are one character past a card.
+    const table = (last: number) => checkedResult({ kind: "table", title: "t", spoken: { short: "s" },
+      body: { columns: ["a"], rows: [...Array.from({ length: 9 }, () => ["é".repeat(RESULT_MAX.cell)]), ["é".repeat(last)]] } });
+    expect(table(RESULT_MAX.cell - 1)).toBeDefined();
+    expect(table(RESULT_MAX.cell)).toBeUndefined();
+    // Characters, never bytes or code units: 20,000 emoji are a card's worth.
+    const emoji = checkedResult({ kind: "list", title: "t", spoken: { short: "s" },
+      body: { items: Array.from({ length: 10 }, () => "\u{1F4E7}".repeat(RESULT_MAX.item)) } });
+    expect(emoji).toBeDefined();
+  });
+
   it("serves a body only of its own kind, and a file only as a file", () => {
     const base = { title: "t", spoken: { short: "s" } };
     expect(checkedResult({ ...base, kind: "list", body: { items: ["a"], text: "b" } })).toBeUndefined();
