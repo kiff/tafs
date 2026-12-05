@@ -9,26 +9,45 @@ let marks: { before: RegExp; after: RegExp; touching: string } | undefined;
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/** s as a pattern that matches it in any case, without the "i" flag (which would also make "TRY" match "try"). */
+export function caseless(s: string): string {
+  return [...s].map((c) => {
+    const lo = c.toLowerCase(), up = c.toUpperCase();
+    return lo !== up && [...lo].length === 1 && [...up].length === 1 ? `[${escape(lo)}${escape(up)}]` : escape(c);
+  }).join("");
+}
+
 function build(): NonNullable<typeof marks> {
-  const words = new Set<string>();
+  // Codes and symbols as written (TRY is Turkish lira, "try" is a word; KM is a mark, "km" a distance); names in any case.
+  const exact = new Set<string>(), names = new Set<string>();
+  const partOf = (code: string, display: "symbol" | "narrowSymbol" | "name", n: number) =>
+    new Intl.NumberFormat("en", { style: "currency", currency: code, currencyDisplay: display }).formatToParts(n)
+      .find((p) => p.type === "currency")?.value.trim();
   for (const code of Intl.supportedValuesOf("currency")) {
-    words.add(code);
+    exact.add(code);
+    // ISO 4217 keeps X codes for what no one country issues. One the locale data gives no symbol of its own (XAU, XDR,
+    // XTS) is a metal, a unit of account or a test code: its code stays, its words ("gold", "rights", "units") don't.
+    const noSymbol = code.startsWith("X") && partOf(code, "symbol", 1) === code;
     for (const [display, n] of [["symbol", 1], ["narrowSymbol", 1], ["name", 1], ["name", 2]] as const) {
-      const part = new Intl.NumberFormat("en", { style: "currency", currency: code, currencyDisplay: display }).formatToParts(n)
-        .find((p) => p.type === "currency")?.value.trim();
+      if (noSymbol && display === "name") continue;
+      const part = partOf(code, display, n);
       if (!part) continue;
-      words.add(part);
+      if (display !== "name") { exact.add(part); continue; }
+      names.add(part.toLowerCase());
       // A name's last word stands for it too: "2000 dollars", "50 pounds".
-      if (display === "name") words.add(part.split(/\s+/).at(-1)!);
+      names.add(part.split(/\s+/).at(-1)!.toLowerCase());
     }
   }
   // Longest first, so "US dollars" is matched before "US".
-  const alt = [...words].filter(Boolean).sort((a, b) => b.length - a.length).map(escape).join("|");
-  // A mark of letters is a word of its own ("eur" in "Europe" is not money); a sign is money wherever it stands.
+  // A space inside one ("F CFA" holds a narrow no-break space) is any space, as a person writes it.
+  const spaced = (w: string, as: (part: string) => string) => w.split(/[\s\u00a0\u202f]+/).map(as).join("[\\s\\u00a0\\u202f]+");
+  const alt = [...[...exact].map((w) => [w, spaced(w, escape)]), ...[...names].map((w) => [w, spaced(w, caseless)])]
+    .filter(([w]) => w).sort((a, b) => b[0]!.length - a[0]!.length).map(([, re]) => re).join("|");
+  // A mark of letters is a word of its own ("EUR" in "EURO5" is not money); a sign is money wherever it stands.
   const mark = `(?:\\p{Sc}|(?<![\\p{L}\\p{N}])(?:${alt})(?![\\p{L}]))`;
   return {
-    before: new RegExp(`${mark}[\\s\\u00a0\\u202f]?$`, "iu"),
-    after: new RegExp(`^[\\s\\u00a0\\u202f]?${mark}`, "iu"),
+    before: new RegExp(`${mark}[\\s\\u00a0\\u202f]?$`, "u"),
+    after: new RegExp(`^[\\s\\u00a0\\u202f]?${mark}`, "u"),
     touching: mark,
   };
 }
@@ -47,7 +66,7 @@ export function moneyAfter(text: string): boolean {
   return data().after.test(text);
 }
 
-/** money's mark as a regular-expression source (flags "iu"), for a pattern that must not stand beside one. */
+/** money's mark as a regular-expression source (flag "u", never "i"), for a pattern that must not stand beside one. */
 export function moneyMark(): string {
   return data().touching;
 }

@@ -556,12 +556,16 @@ describe("a checkout pay's rules are its purchase rule", () => {
     // Money in any currency the platform knows reads as money, by its code, sign, symbol or name, never only €, $ and £.
     for (const limit of ["Up to 5 z\u0142 a purchase", "Up to \u00a55 a purchase", "Up to \u20a95 a purchase", "Up to 5 K\u010d a purchase", "Up to R$5 a purchase",
       "Up to 5 Ft a purchase", "Up to KWD 5 a purchase", "Up to 5 lei a purchase", "Up to KM 5 a purchase", "Up to 5 kr a purchase", "Up to 5 rupees a purchase",
-      "Up to \u20b95 a purchase", "Up to 5 CHF a purchase", "Up to 5 Swiss francs a purchase"]) {
+      "Up to \u20b95 a purchase", "Up to 5 CHF a purchase", "Up to 5 Swiss francs a purchase", "Up to TRY 5 a purchase", "Up to 5 swiss Francs a purchase",
+      "Up to 5 F CFA a purchase"]) {
       const b = rulesAgreement(shown(delivered, [run1[0]!, ...lines(limit), ...run1.slice(2)]));
       expect(b.state === "agreed" && b.payLineOff, limit).toBeFalsy();
     }
     // A number beside letters that aren't money is no amount: "5 zloty-free" reads as a figure, "Europe 5" too.
-    for (const plain of ["Up to 5 eurozone purchases", "Europe 5"]) {
+    // A code or symbol counts only as written ("try" isn't TRY, "all" isn't ALL, "top" isn't TOP, "k" isn't K), and a
+    // unit of account's or a test code's words ("rights", "units") aren't money anyone pays in.
+    for (const plain of ["Up to 5 eurozone purchases", "Europe 5", "Try 5 times", "all 5 calls", "the top 5", "5 k", "5 special drawing rights",
+      "5 units"]) {
       const b = rulesAgreement(shown(delivered, [run1[0]!, ...lines(plain), ...run1.slice(2)]));
       expect(b.state === "agreed" && b.payLineOff, plain).toMatchObject({ figure: 5 });
     }

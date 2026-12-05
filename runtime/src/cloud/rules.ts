@@ -26,7 +26,7 @@
  * agreed figures it carries (the tool's for one that carries none), so two figures with different answers are never on
  * one Card: one Card has one `on_exceed`.
  */
-import { moneyAfter, moneyBefore, moneyMark } from "./currency.js";
+import { caseless, moneyAfter, moneyBefore, moneyMark } from "./currency.js";
 import { EVERY_CALL_AMOUNTS, EVERY_CALL_AMOUNTS_AFTER, EVERY_CALL_CONDITIONS, EVERY_CALL_JOINS } from "./every-call-thresholds.js";
 import { EVERY_CALL_CLAUSE_STARTS, EVERY_CALL_SPACED, EVERY_CALL_UNSPACED } from "./every-call-words.js";
 import type { ApprovalGrant } from "./approval.js";
@@ -82,9 +82,9 @@ function addressFields(a: CardAddress | undefined): Array<{ field: string; value
  * currency sign touches it, and no currency word stands beside it ("Lyonnes" doesn't write Lyon, nor "€2000" a postcode).
  */
 function addressPattern(value: string): RegExp {
-  const words = value.split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\\s\\u00a0\\u202f]+");
+  const words = value.split(/\s+/).map(caseless).join("[\\s\\u00a0\\u202f]+");
   const money = moneyMark();
-  return new RegExp(`(?<![\\p{L}\\p{N}\\p{Sc}])(?<!${money}[\\s\\u00a0\\u202f]?)${words}(?![\\p{L}\\p{N}\\p{Sc}])(?![\\s\\u00a0\\u202f]?${money})`, "giu");
+  return new RegExp(`(?<![\\p{L}\\p{N}\\p{Sc}])(?<!${money}[\\s\\u00a0\\u202f]?)${words}(?![\\p{L}\\p{N}\\p{Sc}])(?![\\s\\u00a0\\u202f]?${money})`, "gu");
 }
 
 /**
@@ -96,7 +96,7 @@ function addressLineOf(a: CardAddress, lines: readonly string[]): { at: number }
   let most = 0;
   let missing = fields[0]!;
   for (const [at, line] of lines.entries()) {
-    const unwritten = fields.filter((f) => !new RegExp(addressPattern(f.value).source, "iu").test(line));
+    const unwritten = fields.filter((f) => !new RegExp(addressPattern(f.value).source, "u").test(line));
     if (!unwritten.length) return { at };
     if (fields.length - unwritten.length > most) { most = fields.length - unwritten.length; missing = unwritten[0]!; }
   }
