@@ -3585,12 +3585,13 @@ final class AppModel: ObservableObject {
         return needed.compactMap { n in tafs.first { cloudID($0.id) == n.taf } }
     }
 
-    /// Starts connecting an app from the list for one taf; its approval opens as a sheet over
-    /// the list.
-    func startConnect(_ app: TafsCloud.ConnectApps.App, for tafID: UUID, login: String? = nil) async {
+    /// Starts connecting an app for one taf, on `entry` (one of its routes; its row's own route when nil). With `show`, its
+    /// approval opens as a sheet over the list; else the start is returned for the screen that asked to show it.
+    @discardableResult
+    func startConnect(_ app: TafsCloud.ConnectApps.App, entry: String? = nil, for tafID: UUID, login: String? = nil, show: Bool = true) async -> TafsCloud.ConnectStart? {
         guard let c = cloudTaf(for: tafID) else {
             lastError = Words.Connect.tafNotTafsCloudApps
-            return
+            return nil
         }
         let gen = accountGeneration
         do {
@@ -3599,18 +3600,21 @@ final class AppModel: ObservableObject {
             let signer = self.signer
             planque.tenant = kiffTenant
             let proof = try? await planque.grantsReadProof(signedBy: { try signer.signConfirmed($0) })
-            let start = try await cloud.startConnect(app.entry, taf: c.id, login: login, proof: proof)
-            guard gen == accountGeneration else { return }
+            let start = try await cloud.startConnect(entry ?? app.entry, taf: c.id, login: login, proof: proof)
+            guard gen == accountGeneration else { return nil }
             await refreshConnections()
-            guard gen == accountGeneration else { return }
-            connectStart = start
+            guard gen == accountGeneration else { return nil }
+            if show { connectStart = start }
+            return start
         } catch let refused as TafsCloud.CloudError where refused.code == "not_needed" {
             // This taf doesn't use the app: tafs cloud's words, which send the person to Coach. Nothing started.
-            guard gen == accountGeneration else { return }
+            guard gen == accountGeneration else { return nil }
             lastError = refused.words ?? refused.message
+            return nil
         } catch {
-            guard gen == accountGeneration else { return }
+            guard gen == accountGeneration else { return nil }
             lastError = Words.Connect.couldNotConnected(vendor: "\(app.name ?? (app.vendor.isEmpty ? app.title : app.vendor))", why: "\(error.localizedDescription)")
+            return nil
         }
     }
 

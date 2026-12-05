@@ -374,4 +374,51 @@ final class ConnectAppsTests: XCTestCase {
         XCTAssertEqual([Words.possessive("Coach"), Words.possessive("Refunds")], ["Coach's", "Refunds'"], "by the lines' language's rule")
         XCTAssertEqual(DisconnectWords.footer, "Removing access takes its tools from that taf only, and from any taf whose Card uses them. Other tafs keep theirs.")
     }
+
+    /// The Connect screen's ways: tafs cloud's first sign-in leads, the rest follow in its
+    /// order, each said as how it connects and who keeps it, in tafs cloud's words. A route not set up isn't offered.
+    func testTheConnectScreenLeadsWithASignInAndSaysWhoKeepsEachWay() throws {
+        func app(_ json: String) throws -> TafsCloud.ConnectApps.App { try JSONDecoder().decode(TafsCloud.ConnectApps.App.self, from: Data(json.utf8)) }
+        let github = try app(#"{"entry":"connector:composio:github","app":"github","name":"GitHub","title":"GitHub","state":"available","routes":["#
+            + #"{"entry":"connector:composio:github","kind":"managed","how":"oauth","holder":"Composio","holder_words":"Composio holds it"},"#
+            + #"{"entry":"github@2","kind":"own","how":"oauth","holder":"tafs","holder_words":"tafs keeps it encrypted"},"#
+            + #"{"entry":"github-key@1","kind":"own","how":"key","holder":"tafs","holder_words":"tafs keeps it encrypted"},"#
+            + #"{"entry":"github-app@1","kind":"own","how":"oauth","state":"needs_setup"}]}"#)
+        let ways = ConnectWays.of(github)
+        XCTAssertEqual(ways.signIn?.entry, "connector:composio:github", "tafs cloud's first sign-in leads")
+        XCTAssertEqual(ways.others.map(\.entry), ["github@2", "github-key@1"], "the rest in tafs cloud's order, none not set up")
+        XCTAssertEqual(ConnectWays.line(ways.signIn!), "Sign-in · Composio holds it")
+        XCTAssertEqual(ways.others.map(ConnectWays.line), ["Sign-in · tafs keeps it encrypted", "Key · tafs keeps it encrypted"])
+        XCTAssertEqual(ways.others.map { ConnectWays.title($0, app: "GitHub") }, ["GitHub's server", "GitHub key"])
+        XCTAssertEqual(ways.others.map(ConnectWays.button), ["Connect", "Use a key"])
+        XCTAssertEqual(Words.Connect.V2.signInTo(app: "GitHub"), "Sign in to GitHub")
+
+        // A key only: no sign-in leads, and the key is its one way. Nobody named keeps it: the line says how, and nothing more.
+        let qonto = try app(#"{"entry":"qonto@1","app":"qonto","name":"Qonto","title":"Qonto","how":"key","routes":[{"entry":"qonto@1","kind":"own","how":"key"}]}"#)
+        XCTAssertNil(ConnectWays.of(qonto).signIn)
+        XCTAssertEqual(ConnectWays.of(qonto).others.map(ConnectWays.line), ["Key"])
+
+        // From a tafs cloud before `routes`: the row's own entry is its one way, by its own how.
+        let older = try app(#"{"entry":"stripe@3","title":"Stripe","how":"oauth"}"#)
+        XCTAssertEqual(ConnectWays.of(older), ConnectWays(signIn: .init(entry: "stripe@3", key: false, own: true, holderWords: nil), others: []))
+        // An app not set up for anyone to connect yet offers no way at all.
+        XCTAssertEqual(ConnectWays.of(try app(#"{"entry":"x@1","title":"X","state":"needs_setup"}"#)), ConnectWays(signIn: nil, others: []))
+    }
+
+    /// Every Connect goes through the Connect screen, where the taf is picked: no taf is picked for the owner (even the only
+    /// one), and the screen offers no "A new taf" and no approval on another device, which the code doesn't back yet.
+    func testEveryConnectOpensTheConnectScreenWithNothingPicked() throws {
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        let list = try String(contentsOf: views.appendingPathComponent("ConnectAppsView.swift"), encoding: .utf8)
+        XCTAssertTrue(list.contains("case .taf, .ask: connecting = app"))
+        XCTAssertTrue(list.contains("ConnectScreen(app: app, openedFor: taf)"))
+        XCTAssertTrue(list.contains("ConnectScreen(app: app).environmentObject(model)"), "Connect <app> for another taf")
+        XCTAssertFalse(list.contains("confirmationDialog(Words.Connect.whichTaf"), "the taf is picked on the Connect screen")
+        let screen = try String(contentsOf: views.appendingPathComponent("ConnectScreen.swift"), encoding: .utf8)
+        XCTAssertTrue(screen.contains("_picked = State(initialValue: taf)"), "only a taf opened from is picked")
+        XCTAssertTrue(screen.contains(".disabled(picked == nil || starting != nil)"))
+        for early in ["V2.newTaf", "approveOnPhone", "V2.full", "everyTool"] {
+            XCTAssertFalse(screen.contains(early), early)
+        }
+    }
 }
