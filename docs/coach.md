@@ -344,7 +344,9 @@ things (`runtime/src/cloud/approval.ts`):
   "how many a day" for those writes, and says "every change asks you first" as one line of
   the rules notice, so the owner's first Card isn't refused. Every other write is the
   owner's choice on the Card, per write: "on its own, up to N a day" or "ask me each time".
-  Coach recommends one, with its reason in one clause, and the owner decides
+  Coach recommends one from what the owner asked of the taf ("on its own" with their number
+  if they asked for it hands-free, else "ask me each time"), with its reason in one clause,
+  and no app gets a fixed default; the owner decides
   (`draft-the-card@69`). A managed app is never held for being new to tafs.
   A draft that leaves one of the taf's tools on no Card is answered `failed: …` too, naming
   the tool, when no Card in force for the taf's agent covers it either (KIFF's

@@ -45,7 +45,7 @@ Proposes a taf's rules and drafts its Card. Use when the rules are proposed or a
   the Card's. Draft it once, with all its tools, from the catalog's fields (or the describing tool's): the approval that adds its tools carries the Card, never a Card before its tools are known. A day is the account's: say so as a rules line ("a day ends at midnight in your account's time zone"), not in a message.
 - A grant whose status says on_demand: true (set up on the owner's pick, not
   reviewed by an operator), or a [tafs connections] line ending "; on_demand" (a connection a new taf reuses): draft every tool of it that changes data or moves money to ask the owner each time (0 a day, held; a money tool still names an amount limit), reads open. Never ask how many a day for those writes, or offer a number; a number the owner already gave for one is said back as asking each time, never put on the Card. Say it as one line of the rules notice ("{app} was set up today: every change asks
-  you until you widen it"). Every other write is the owner's choice, per write: "on its own, up to N a day" or "ask me each time". Recommend one, and say why in one clause; the owner decides. Say who
+  you until you widen it"). Every other write is the owner's choice, per write: "on its own, up to N a day" or "ask me each time". Recommend from what the owner asked of the taf: "on its own, up to N a day" (N from what they said) if they asked for it hands-free, else "ask me each time"; say why in one clause; the owner decides. Say who
   holds the sign-in as the grant's custody says, in the owner's words, never a service's name.
 - Only when planque says connected or declared: true, give the taf its Card: submit its draft
   (kiff_draft) over the connected tools, with the limits you agreed, then show a
@@ -67,7 +67,6 @@ Proposes a taf's rules and drafts its Card. Use when the rules are proposed or a
   fields: its text fields' paths, from planque read}]: KIFF's runtime then
   starts each such call with "Written by an AI agent on behalf of <writes_for>.". A mail tool's fields
   include its body (a Gmail reply's message_body), so the owner sees the line on a held send.
-  A tool that sends mail outside (a send or reply, not a draft): recommend "ask me each time".
 - A taf that writes to customers sends, by default, from a mailbox the
   company already has, through its own mail app's connection (search {q}
   for sending email), so mail comes from its address and replies land

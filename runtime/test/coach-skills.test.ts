@@ -191,7 +191,7 @@ describe("Coach's core", () => {
   it("holds an on-demand app's writes, and leaves every other write to the owner, per write, with a recommendation", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(body).toContain("on_demand: true (set up on the owner's pick, not reviewed by an operator), or a [tafs connections] line ending");
-    expect(body).toContain('Every other write is the owner\'s choice, per write: "on its own, up to N a day" or "ask me each time". Recommend one, and say why in one clause; the owner decides.');
+    expect(body).toContain('Every other write is the owner\'s choice, per write: "on its own, up to N a day" or "ask me each time". Recommend from what the owner asked of the taf: "on its own, up to N a day" (N from what they said) if they asked for it hands-free, else "ask me each time"; say why in one clause; the owner decides.');
     expect(body).not.toContain("unproved");
     expect(body).not.toContain("hasn't been tested");
   });
@@ -779,10 +779,11 @@ describe("Coach's core", () => {
 
   // The owner's "I'm running late for my 10 a.m.": a mail taf finds the meeting's mail itself, and its reply waits for
   // the owner with the disclosure in the body they see (draft-the-card@68, set-up-a-taf@19).
-  it("holds every mail send for the owner by default, with the disclosure in the body, and a mail taf searches first", () => {
+  it("puts the disclosure in a mail's body, gives mail sends no fixed default, and a mail taf searches first", () => {
     const card = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(card).toContain("A mail tool's fields include its body (a Gmail reply's message_body), so the owner sees the line on a held send.");
-    expect(card).toContain('A tool that sends mail outside (a send or reply, not a draft): recommend "ask me each time".');
+    // The Card is the owner's: no app, mail included, gets a fixed default in the skill.
+    expect(card).not.toContain("A tool that sends mail outside");
     const setup = COACH_SKILLS.find((k) => k.name === "set-up-a-taf")!.body.replace(/\s+/g, " ");
     expect(setup).toContain("it keeps the ids it makes and acts by the ids it finds, never on a name alone (a mail taf searches the inbox before asking who);");
     expect(setup).not.toContain("finds things by id, never by name");
