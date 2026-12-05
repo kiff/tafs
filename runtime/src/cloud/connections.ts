@@ -7,6 +7,8 @@
  */
 import { HIDDEN } from "./brand.js";
 import type { Fetch } from "./kiff.js";
+import { routeHolder, TAFS_KEEPER } from "./connect.js";
+import { en } from "./words/en.js";
 
 /** Opens the lines about the account's connections, before the owner's words. */
 export const CONNECTIONS_LINES = "[tafs connections]";
@@ -259,10 +261,22 @@ export function connectionLines(conns: AccountConnection[], tafs: Map<string, st
     const status = c.status && c.status !== "connected" ? `; ${c.status}` : "";
     // Every write of such an app asks the owner: a new taf reusing it is drafted that way from its first question.
     const held = c.on_demand ? "; on_demand" : "";
-    out.push(`- ${c.vendor}, for ${line(taf, 60)}: ${c.kind}${how}${way}${mode}${status}${held}`);
+    const holds = holdsWords(c);
+    out.push(`- ${c.vendor}, for ${line(taf, 60)}: ${c.kind}${how}${way}${holds ? `; holds: ${holds}` : ""}${mode}${status}${held}`);
     if (out.length === MAX_CONNECTIONS) break;
   }
   return out;
+}
+
+/**
+ * Who keeps a connection's sign-in or key, in Connect apps' own words (connect.ts routeHolder): a provider's route
+ * by the provider KEEPERS names ("Composio holds it"), a vendor's own sign-in or a key by tafs ("tafs keeps it
+ * encrypted"), else nothing. Coach says only these words, so it never names a holder itself, nor the app's maker.
+ */
+export function holdsWords(c: Pick<AccountConnection, "kind" | "entry">): string | undefined {
+  const holder = c.kind === "vendor_sign_in" || c.kind === "key" ? TAFS_KEEPER
+    : c.kind === "provider" && c.entry ? routeHolder(c.entry) : undefined;
+  return holder === undefined ? undefined : holder === TAFS_KEEPER ? en.apps_kept_encrypted : en.apps_held_by(holder);
 }
 
 /**

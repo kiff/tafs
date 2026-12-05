@@ -36,8 +36,8 @@ describe("the account's connections, as Coach starts with them", () => {
     const lines = connectionLines([stripe, { ...stripe, agent: "hidden" }, { agent: "bo", vendor: "Help desk", kind: "key", api: { url: "https://api.example/openapi.json" }, status: "listed" }],
       new Map([["cb", "Chargebacks"], ["bo", "Bo"]]));
     expect(lines).toEqual([
-      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com",
-      "- Help desk, for Bo: key, api https://api.example/openapi.json; listed",
+      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted",
+      "- Help desk, for Bo: key, api https://api.example/openapi.json; holds: tafs keeps it encrypted; listed",
     ]);
     const many = Array.from({ length: MAX_CONNECTIONS + 5 }, (_, i) => ({ ...stripe, agent: `a${i}` }));
     expect(connectionLines(many, new Map(many.map((c) => [c.agent, c.agent])))).toHaveLength(MAX_CONNECTIONS);
@@ -58,14 +58,14 @@ describe("the account's connections, as Coach starts with them", () => {
       { agent: "cb", vendor: "Stripe", kind: "vendor_sign_in", server: "https://mcp.stripe.com", status: "connected" },
     ]);
     expect(connectionLines(got, new Map([["nl", "New leads"], ["od", "Desk replies"], ["cb", "Chargebacks"]]))).toEqual([
-      "- Pipedrive, for New leads: provider, entry connector:composio:pipedrive",
-      "- Desk, for Desk replies: provider, entry connector:composio:desk; on_demand",
-      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com",
+      "- Pipedrive, for New leads: provider, entry connector:composio:pipedrive; holds: Composio holds it",
+      "- Desk, for Desk replies: provider, entry connector:composio:desk; holds: Composio holds it; on_demand",
+      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted",
     ]);
   });
 
   it("goes before the owner's words, after tafs' own first line, and the thread and the entry read as before", () => {
-    const lines = ["- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com"];
+    const lines = ["- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted"];
     expect(withConnections("chase invoices", [])).toBe("chase invoices");
     const free = withConnections("[urgent] chase invoices", lines);
     expect(free.startsWith("[tafs connections]\n")).toBe(true);
@@ -180,11 +180,11 @@ describe("connections no taf uses", () => {
       { ...qonto, agent: "no-day", since: undefined },
     ];
     expect(connectionLines(conns, new Map([["cb", "Chargebacks"]]), new Set(["cb"]))).toEqual([
-      "- Qonto, for no taf yet (asked 2026-11-27): vendor_sign_in, server https://mcp.qonto.com; listed",
-      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com",
+      "- Qonto, for no taf yet (asked 2026-11-27): vendor_sign_in, server https://mcp.qonto.com; holds: tafs keeps it encrypted; listed",
+      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted",
     ]);
     // Without the live tafs, as before: only the tafs the person may see.
-    expect(connectionLines(conns, new Map([["cb", "Chargebacks"]]))).toEqual(["- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com"]);
+    expect(connectionLines(conns, new Map([["cb", "Chargebacks"]]))).toEqual(["- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted"]);
     // A live taf the person may not see is still a taf's: never offered as no taf's.
     expect(connectionLines([{ ...qonto, agent: "hidden" }], new Map(), new Set(["hidden"]))).toEqual([]);
   });
