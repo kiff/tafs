@@ -1251,7 +1251,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     // An app's event names the run by the event the owner picked, when the taf wakes on one alone.
     const events = taf.appEvents ?? [];
     return requestDetail(run, read?.events ?? [], sent, me.timeZone ?? "UTC", now, titles, again, own.get(run.id) ?? [], langOf(event), handedBy,
-      events.length === 1 ? events[0]!.name : undefined);
+      events.length === 1 ? events[0]!.name : undefined, me.subject);
   }
   if (parts.length === 5 && method === "DELETE" && action === "follow-ups") {
     // A follow-up the taf set itself, removed by someone who manages it (docs/api.md, "The knob"). Only a

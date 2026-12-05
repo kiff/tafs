@@ -778,6 +778,28 @@ describe("tafs cloud", () => {
     expect((await call(w, "GET", `/v1/tafs/${RAE}/requests/run_nope`, { token: "ana" })).status).toBe(404);
   });
 
+  // A request's answer is for whoever the run answered: a person's chat run carries it to that person only.
+  it("carries a run's answer to the person whose chat asked, and an app event's to anyone who can see the taf", async () => {
+    const w = world();
+    for (const [input, at] of [["Bo's question", { requester: { kind: "member" as const, id: "u_bo" } }], ["Ana's question", { requester: { kind: "member" as const, id: "u_ana" } }],
+      ["Coach's task for Bo", { requester: { kind: "agent" as const, id: "u_bo" } }], ["an event", { source: "app_event", dedupKey: "evt_1" }]] as const) {
+      await w.agents.api.startRun("t_acme", RAE, input, at);
+    }
+    const id = (f: (r: Run) => boolean) => w.agents.runs.find(f)!.id;
+    const bo = id((r) => r.requester?.kind === "member" && r.requester.id === "u_bo"), ana = id((r) => r.requester?.id === "u_ana");
+    const task = id((r) => r.requester?.kind === "agent"), ev = id((r) => r.source === "app_event");
+    for (const r of w.agents.runs) Object.assign(r, { status: "COMPLETED", output: `Answer to ${r.id === bo ? "Bo's question" : r.id === ana ? "Ana's question" : r.id === task ? "Coach's task for Bo" : "an event"}` });
+    const read = async (id: string, token: string) => (await call(w, "GET", `/v1/tafs/${RAE}/requests/${id}`, { token })).body;
+    // A manager opens another member's chat run, or Coach's task for them: its steps, never what it answered them.
+    expect(await read(bo!, "ana")).toMatchObject({ id: bo, state: "done" });
+    expect((await read(bo!, "ana")).answer).toBeUndefined();
+    expect((await read(task!, "ana")).answer).toBeUndefined();
+    // The member's own read, even with read alone, has it.
+    expect((await read(ana!, "viewer")).answer).toBe("Answer to Ana's question");
+    // An app event's run answered no one's chat: anyone who can see the taf reads it.
+    expect((await read(ev!, "viewer")).answer).toBe("Answer to an event");
+  });
+
   it("shows the firings a taf's schedule skipped lately, in words, and none it ran", async () => {
     const w = world();
     const at = (iso: string) => ({ due: iso, at: iso });

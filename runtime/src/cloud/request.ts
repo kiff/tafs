@@ -25,15 +25,21 @@ export interface RequestDetail extends RequestView {
   /** Where it came from, in one line: "By email", "Its schedule", "Run now", "By Outlook · new email". */
   from: string;
   /**
-   * What the taf answered, as it wrote it, once the run is done: the summary a schedule's or an app event's run made is
-   * read here, the only place it shows (5 Dec). Never on a door's run, whose answer is its reply. Absent when it wrote nothing.
+   * What the taf answered, as it wrote it, once the run is done (its own state `done`: never a reply cut off, refused or
+   * stopped at a cap): the summary a schedule's or an app event's run made is read here, the only place it shows (5 Dec).
+   * Never on a door's run, whose answer is its reply, and a person's chat run carries it only to that person. Absent when
+   * it wrote nothing. At most ANSWER_MAX characters, with `answer_cut` when it was longer.
    */
   answer?: string;
+  answer_cut?: true;
   steps: RequestStep[];
 }
 
 /** The source an app's event starts its run with (doors/inbound.ts). */
 export const APP_EVENT_SOURCE = "app_event";
+
+/** The most of a run's answer a request carries (as an app event's input is cut at 20,000): longer is cut, and says so. */
+export const ANSWER_MAX = 20_000;
 
 const DOOR: Record<string, string> = { email: "email", whatsapp: "WhatsApp", slack: "Slack", telegram: "Telegram" };
 
@@ -67,7 +73,11 @@ function callsOf(body: unknown): Array<{ tool: string; error: boolean; notMade: 
   return waited.filter((w) => typeof w?.tool === "string").map((w) => ({ tool: w.tool as string, error: w.is_error === true, notMade: w.not_made === true, ...(typeof w.input_hash === "string" && w.input_hash ? { inputHash: w.input_hash } : {}) }));
 }
 
-export function requestDetail(r: Run, events: SessionEvent[], sent: Sent[], zone: string, now: Date, titles: ToolTitles = new Map(), again = new Set<string>(), own: DeliveryView[] = [], lang: Lang = "en", handedBy?: string, appEvent?: string): RequestDetail {
+/**
+ * `reader`: the person reading. A run a person's chat started (theirs, or Coach's task for them) carries its answer only
+ * to that person: a manager who opens another member's chat run sees its steps, never what it answered them.
+ */
+export function requestDetail(r: Run, events: SessionEvent[], sent: Sent[], zone: string, now: Date, titles: ToolTitles = new Map(), again = new Set<string>(), own: DeliveryView[] = [], lang: Lang = "en", handedBy?: string, appEvent?: string, reader?: string): RequestDetail {
   const view = requestOf(r, zone, now, sent, again, own, lang);
   const from = fromOf(r, lang, handedBy, appEvent);
   const w = wordsIn(lang);
@@ -120,6 +130,8 @@ export function requestDetail(r: Run, events: SessionEvent[], sent: Sent[], zone
     case "stopped": steps.push({ label: w.work_stopped, line: r.status === "COMPLETED" ? view.line : at(r.updated), state: "failed" }); break;
     case "failed": steps.push({ label: w.work_failed, line: view.code ? view.line : r.error ? failedLine(r.error, lang) : at(r.updated), state: "failed" }); break;
   }
-  const answer = r.status === "COMPLETED" && r.requester?.kind !== "door" && !(r.source && DOOR[r.source]) ? (r.output ?? "").trim() : "";
-  return { ...view, from, ...(answer ? { answer } : {}), steps };
+  const asked = r.requester?.kind === "member" || r.requester?.kind === "agent" ? r.requester.id === reader : true;
+  const answer = view.state === "done" && asked && r.requester?.kind !== "door" && !(r.source && DOOR[r.source]) ? (r.output ?? "").trim() : "";
+  const cut = answer.length > ANSWER_MAX;
+  return { ...view, from, ...(answer ? { answer: cut ? answer.slice(0, ANSWER_MAX) : answer } : {}), ...(cut ? { answer_cut: true as const } : {}), steps };
 }
