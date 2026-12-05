@@ -37,14 +37,27 @@ class AmountsOnDeviceTest {
     for (case in vector.getValue("cases").jsonArray) {
       val said = case.jsonObject.getValue("in").jsonPrimitive.content
       val kept = case.jsonObject.getValue("out").jsonPrimitive.content
-      assertEquals(said, kept, Amounts.strip(said))
+      assertEquals(said, kept, Amounts.strip(said, "US"))
     }
   }
 
   @Test fun hasAmountAsTheVectorSays() {
     val has = vector.getValue("has_amount").jsonObject
-    for (yes in has.getValue("yes").jsonArray.map { it.jsonPrimitive.content }) assertTrue(yes, Amounts.hasAmount(yes))
-    for (no in has.getValue("no").jsonArray.map { it.jsonPrimitive.content }) assertFalse(no, Amounts.hasAmount(no))
+    for (yes in has.getValue("yes").jsonArray.map { it.jsonPrimitive.content }) assertTrue(yes, Amounts.hasAmount(yes, "US"))
+    for (no in has.getValue("no").jsonArray.map { it.jsonPrimitive.content }) assertFalse(no, Amounts.hasAmount(no, "US"))
+  }
+
+  /**
+   * The platform cases with the device's own currency data (ICU's, not the JVM's CLDR): a currency the shared lists don't
+   * have is taken out, a short symbol only for its country, as the vector says.
+   */
+  @Test fun everyPlatformCaseComesOutAsTheVectorSaysWithTheDevicesData() {
+    for (case in vector.getValue("platform").jsonObject.getValue("cases").jsonArray) {
+      val said = case.jsonObject.getValue("in").jsonPrimitive.content
+      val kept = case.jsonObject.getValue("out").jsonPrimitive.content
+      val region = case.jsonObject["region"]?.jsonPrimitive?.content ?: "US"
+      assertEquals("$said ($region)", kept, Amounts.strip(said, region))
+    }
   }
 
   /** The call's own amount, however the title writes it, as the relay's unit test has it (WatchRelayTest). */
