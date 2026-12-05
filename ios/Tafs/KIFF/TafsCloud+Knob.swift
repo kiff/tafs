@@ -413,6 +413,9 @@ extension TafsCloud {
             var app: String?
             /// Every route to the app, the chosen one first (`routes`); empty from a tafs cloud before it.
             var routes: [Route] = []
+            /// Its connections, grouped by the taf each is for (`connections`). Sent only with this phone's signed grants
+            /// read: nil when it isn't, so an app never reads "no connections" from a read that wasn't made.
+            var connections: [Connection]?
             var id: String { entry }
             /// The key a row is one of per list: the app's, else its entry's.
             var rowKey: String { app ?? entry }
@@ -432,7 +435,7 @@ extension TafsCloud {
             /// Connected, signed in, or to sign in again: the person's own, listed first, under Yours.
             var yours: Bool { connected || needsReconnect || state == "signed_in" }
 
-            enum CodingKeys: String, CodingKey { case entry, vendor, title, name, subtitle, icon, logo, how, state, grant, line, whose, method, usedBy = "used_by", connectedFlag = "connected", setupWords = "words", neededBy = "needed_by", misplaced, login, app, routes }
+            enum CodingKeys: String, CodingKey { case entry, vendor, title, name, subtitle, icon, logo, how, state, grant, line, whose, method, usedBy = "used_by", connectedFlag = "connected", setupWords = "words", neededBy = "needed_by", misplaced, login, app, routes, connections }
             private struct Named: Decodable { let name: String? }
             init(from decoder: Decoder) throws {
                 let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -466,6 +469,8 @@ extension TafsCloud {
                 app = ((try? c.decodeIfPresent(String.self, forKey: .app)) ?? nil).flatMap { $0.isEmpty ? nil : $0 }
                 // Each route read on its own: one that doesn't read is left out, never the row.
                 routes = (((try? c.decodeIfPresent([LenientItem<Route>].self, forKey: .routes)) ?? nil) ?? []).compactMap(\.value)
+                // Each connection read on its own: one that doesn't read is left out; none sent stays nil.
+                connections = ((try? c.decodeIfPresent([LenientItem<Connection>].self, forKey: .connections)) ?? nil)?.compactMap(\.value)
             }
         }
         /// One route to an app (`routes[]`): our own registered app or the managed sign-in, as tafs cloud lists it.
@@ -475,9 +480,16 @@ extension TafsCloud {
             var kind = ""
             var state = "available"
             var grant: String?
-            enum CodingKeys: String, CodingKey { case entry, kind, state, grant }
-            init(entry: String, kind: String = "", state: String = "available", grant: String? = nil) {
+            /// `oauth` (a sign-in) or `key`; "" from a tafs cloud before it.
+            var how = ""
+            /// Who keeps its sign-in or key, by name, and that in tafs cloud's words ("Composio holds it", "tafs keeps it
+            /// encrypted"), drawn as sent; nil when it names nobody.
+            var holder: String?
+            var holderWords: String?
+            enum CodingKeys: String, CodingKey { case entry, kind, state, grant, how, holder, holderWords = "holder_words" }
+            init(entry: String, kind: String = "", state: String = "available", grant: String? = nil, how: String = "", holder: String? = nil, holderWords: String? = nil) {
                 self.entry = entry; self.kind = kind; self.state = state; self.grant = grant
+                self.how = how; self.holder = holder; self.holderWords = holderWords
             }
             init(from decoder: Decoder) throws {
                 let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -485,6 +497,44 @@ extension TafsCloud {
                 kind = ((try? c.decodeIfPresent(String.self, forKey: .kind)) ?? nil) ?? ""
                 state = ((try? c.decodeIfPresent(String.self, forKey: .state)) ?? nil) ?? "available"
                 grant = ((try? c.decodeIfPresent(String.self, forKey: .grant)) ?? nil).flatMap { $0.isEmpty ? nil : $0 }
+                how = ((try? c.decodeIfPresent(String.self, forKey: .how)) ?? nil) ?? ""
+                holder = Self.words(c, .holder)
+                holderWords = Self.words(c, .holderWords)
+            }
+            /// tafs cloud's words through `visible`, as every other line of theirs; empty is none.
+            static func words<K: CodingKey>(_ c: KeyedDecodingContainer<K>, _ k: K) -> String? {
+                ((try? c.decodeIfPresent(String.self, forKey: k)) ?? nil)
+                    .map { KIFFMapping.visible($0).trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 }
+            }
+        }
+        /// One of an app's connections, under the taf it's for (`connections`): what Remove access removes (`grant`), the taf,
+        /// the vendor account, the route it was made on with who keeps it, its health in planque's words, and the day it was asked.
+        struct Connection: Decodable, Equatable {
+            let grant: String
+            let tafID: String
+            var tafName = ""
+            var account: String?
+            var route: Route
+            var status = ""
+            var statusWords: String?
+            /// YYYY-MM-DD, for the app to word in the person's language.
+            var since: String?
+            enum CodingKeys: String, CodingKey { case grant, taf, account, route, health, since }
+            private enum TafKeys: String, CodingKey { case id, name }
+            private enum HealthKeys: String, CodingKey { case status, words }
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                grant = try c.decode(String.self, forKey: .grant)
+                let t = try c.nestedContainer(keyedBy: TafKeys.self, forKey: .taf)
+                tafID = try t.decode(String.self, forKey: .id)
+                tafName = Route.words(t, .name) ?? ""
+                account = Route.words(c, .account)
+                route = try c.decode(Route.self, forKey: .route)
+                if let h = try? c.nestedContainer(keyedBy: HealthKeys.self, forKey: .health) {
+                    status = ((try? h.decodeIfPresent(String.self, forKey: .status)) ?? nil) ?? ""
+                    statusWords = Route.words(h, .words)
+                }
+                since = ((try? c.decodeIfPresent(String.self, forKey: .since)) ?? nil).flatMap { $0.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression) == nil ? nil : $0 }
             }
         }
         /// A live connection of an app made under a taf that doesn't need it: the grant, and that taf.
