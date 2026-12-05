@@ -382,10 +382,32 @@ describe("a refusal's kind from planque's own code, never its words", () => {
     expect(coachGuard("planque answered 409: これは保留中です", "grant_pending")).toBe(true);
     expect(coachGuard("planque answered 400: reworded entirely", "coach_request")).toBe(true);
     expect(coachGuard(guard, "no_access")).toBe(false);
-    // No code, or a code this file doesn't name (planque's argument codes): today's reading stays.
+    // No code, or a code this file doesn't name: today's reading stays.
     expect(coachGuard(guard)).toBe(true);
-    expect(coachGuard(guard, "argument_name")).toBe(true);
-    expect(coachGuard("planque answered 502: the vendor said no", "argument_name")).toBe(false);
+    expect(coachGuard(guard, "halted")).toBe(true);
+    expect(coachGuard("planque answered 502: the vendor said no", "halted")).toBe(false);
+  });
+
+  it("hides every refusal of the tools a request sets by its code, the ones its words never caught too", () => {
+    // planque's own messages, one per code; the first two read red by their words before the code was named.
+    for (const [code, text] of [
+      ["pin_shape", "planque answered 400: send_post: fixed argument \"visibility\"'s value isn't JSON: write the value itself as JSON"],
+      ["argument_type", "planque answered 400: argument amount's type is string, but create_invoice's amount is number"],
+      ["argument_path", "planque answered 400: argument to needs a dotted path in the vendor's arguments"],
+      ["setup_reads_alone", "planque answered 400: setup_reads go with the taf's tools: add these reads in the request that sets the taf's tools"],
+      ["not_listed", "planque answered 400: mcp.example.com has no tool named send_mail now; it lists: send_message"],
+      ["tool_not_served", "planque answered 400: void_invoice is never served: it moves money or closes a bill for good"],
+      ["waits_for_approval", "planque answered 409: Pipedrive waits for the owner's approval: it isn't usable yet"],
+    ] as const) {
+      expect(coachGuard(text, code), code).toBe(true);
+    }
+  });
+
+  it("tells the person an API takes no key planque sends, and hides a key Coach sent another way", () => {
+    const why = "planque answered 400: the API description can't be used: none of its security schemes is a key sent as asked; it offers oauth (oauth2, not read)";
+    expect(coachGuard(why, "no_key_scheme")).toBe(false);
+    expect(refusalKind(why, "no_key_scheme")).toBe("cant");
+    expect(coachGuard(why.replace("oauth (oauth2, not read)", "key (header X-API-Key)"), "coach_request")).toBe(true);
   });
 
   it("never takes a vendor's body as planque's code: in its text, or in a code's wrong shape", () => {
