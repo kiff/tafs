@@ -8402,6 +8402,7 @@ class AppModel(
           Answer.ApproveOnce -> kiff.approveOnce(kiffId, signed, release)
           Answer.Refuse -> kiff.reject(kiffId, null, signed)
           is Answer.NextStep -> kiff.reject(kiffId, answer.step, signed)
+          is Answer.Change -> kiff.reject(kiffId, null, signed, answer.note)
           Answer.ExtraRoom -> kiff.changeCard(kiffId, signed)
         }
       } catch (_: KiffError.ApprovalKeyRequired) {
@@ -8479,10 +8480,12 @@ class AppModel(
     if (kiffId == null || tenant == null || version == null) return SignedAnswer(signer.sign(Messages.answer(call.id, answer), reason), null)
     // KIFF's message: this hold, this answer, the hold's version, and the time, taken once the owner confirmed.
     val step = (answer as? Answer.NextStep)?.step
+    // Change's words are signed by their hash, so KIFF takes exactly the words the person saw before the fingerprint.
+    val note = (answer as? Answer.Change)?.note
     var signedAt = ""
     val message = {
       signedAt = DateTimeFormatter.ISO_INSTANT.format(clock().truncatedTo(ChronoUnit.SECONDS))
-      KiffClient.answerMessage(tenant, kiffId, answer.kiffName, step, null, version, signedAt, call.browserSha256.takeIf { call.purchaseLine == null }, call.purchaseLine)
+      KiffClient.answerMessage(tenant, kiffId, answer.kiffName, step, note, version, signedAt, call.browserSha256.takeIf { call.purchaseLine == null }, call.purchaseLine)
     }
     // Approving, or raising a Card, grants authority: the approval key signs it, behind its own fingerprint, which
     // the key checks itself (kiff/tafs#233). An approval key KIFF doesn't hold yet registers first. A phone with no
@@ -8570,6 +8573,10 @@ class AppModel(
       Answer.ApproveOnce -> {
         taf?.let { update((if (sample) CardCheck.draw(call.proposed, it) else it).copy(now = summary)) }
         decide(call, RecordEntry.Kind.approved, Words.Record.approvedOnce(at = at, summary = summary), amountLine(call.proposed, { Words.Record.approvedOnceBy(amount = it, owner = ownerName) }, Words.Record.approvedOnceByAlone(owner = ownerName)), signature)
+      }
+      is Answer.Change -> {
+        taf?.let { update(it.copy(now = Words.Taf.Now.refused(summary = summary))) }
+        decide(call, RecordEntry.Kind.refused, Words.Record.refusedByYou(at = at, summary = summary), Words.Record.refusedNextStepDetail(step = answer.note), signature)
       }
       is Answer.NextStep -> {
         taf?.let { update(it.copy(now = answer.step)) }

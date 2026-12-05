@@ -756,6 +756,11 @@ data class CardException(
    * words for it, read by [PurchaseHold.read] so one bad block never hides the account's other held calls. Absent for any other hold.
    */
   val purchase: JsonElement? = null,
+  /**
+   * A held mail send in its parts, as it will leave (docs/approvals.md, "A held mail send"): KIFF builds it from the call's own
+   * arguments, and only when all of it can be drawn. Read by [HeldMail.read], whole or not at all.
+   */
+  val mail: JsonElement? = null,
 )
 
 /**
