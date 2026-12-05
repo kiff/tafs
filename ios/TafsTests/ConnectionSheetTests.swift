@@ -131,6 +131,24 @@ final class ConnectionSheetTests: XCTestCase {
         XCTAssertTrue(AppModel.placedTafs(try JSONDecoder().decode(TafsCloud.ConnectApps.App.self, from: Data(#"{"entry":"stripe@1"}"#.utf8))).isEmpty)
     }
 
+    /// A connection tafs cloud doesn't place goes under its taf's name from tafs cloud, whichever comes first, and even when this
+    /// device can't name that taf.
+    func testAnUnplacedConnectionTakesItsTafsNameFromTafsCloudWhateverTheOrder() throws {
+        let json = #"{"entry":"stripe@1","connections":[{"grant":"g1","taf":{"id":"t-save","name":"Save Cancels"},"route":{"entry":"stripe@1"}},{"grant":"g4","taf":{"id":"t-pay","name":"Payouts"},"route":{"entry":"stripe@1"}}]}"#
+        let app = try JSONDecoder().decode(TafsCloud.ConnectApps.App.self, from: Data(json.utf8))
+        let req = { (agent: String) in #"{"server":"https://mcp.stripe.com","agent":"\#(agent)","tools":[]}"# }
+        let phone = ["save-1": "Save Cancels (old)"]
+        func groups(_ grants: [PlanqueClient.Grant]) -> (tafs: [AppModel.ConnectionGroup], removed: [PlanqueClient.Grant], others: [PlanqueClient.Grant]) {
+            AppModel.connectionGroups(grants, taf: AppModel.tafNames(app, grants, device: { phone[$0.request.agent] }), attention: { $0.pendingRequest })
+        }
+        let first = groups([try g("g5", req("save-1"), status: "pending"), try g("g1", req("save-1")), try g("g4", req("pay-1"))])
+        XCTAssertEqual(first.tafs.map(\.taf), ["Save Cancels", "Payouts"], "the unplaced one listed first doesn't name the section")
+        XCTAssertEqual(first.tafs.map { $0.grants.map(\.id) }, [["g5", "g1"], ["g4"]])
+        let unnamed = groups([try g("g4", req("pay-1")), try g("g6", req("pay-1"), status: "pending")])
+        XCTAssertEqual(unnamed.tafs.map { $0.grants.map(\.id) }, [["g4", "g6"]], "this device can't name pay-1, but tafs cloud placed its other")
+        XCTAssertTrue(unnamed.others.isEmpty)
+    }
+
     /// The sheet's note on removing access speaks of "that taf": it shows only when a connection
     /// here is a taf's, never on an account with no taf, and only to whoever manages Cards.
     func testTheRemoveAccessNoteNeedsATaf() throws {

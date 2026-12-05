@@ -153,8 +153,9 @@ doesn't say the taf was removed, because it may be one you don't see.
 On iPhone and iPad, where tafs cloud places a connection under a taf (`connections`, sent only
 with the device's signed grants read; [api.md](api.md)), its name for that taf heads the
 section. A connection it doesn't place, such as a request nobody answered yet or a kept
-sign-in, stays under the taf the device names, so a taf's connections are never split and the
-ones that need you still come first. Each row also says who keeps its sign-in or key, in tafs
+sign-in, joins its taf's section under that same name, whichever comes first and even when the
+device can't name the taf. Only a taf tafs cloud places nothing of goes by the device's name. So
+a taf's connections are never split, and the ones that need you still come first. Each row also says who keeps its sign-in or key, in tafs
 cloud's words (`holder_words`: “Composio holds it”, “tafs keeps it encrypted”), and nothing when
 it names nobody.
 
