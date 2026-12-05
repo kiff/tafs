@@ -18,6 +18,7 @@ import { type Concern, concernsOf, concernWords, hostEnds, hostsIn } from "./gua
 import { DISCLOSURE_LINE, disclosureLine, disclosureLineFor, disclosureLines } from "../../jobs.js";
 import { anyHeld, hold, replayHeld, waitsForCredits, waitsToStart } from "./hold.js";
 import { errorKind } from "../logsafe.js";
+import { FOR_OWNER_ANY } from "../plain.js";
 
 /** What doors are set up with in a deployment; a door whose part is missing isn't offered. */
 export interface DoorsConfig {
@@ -153,7 +154,6 @@ export const CANT_DO = "TAFS_CANT_DO";
  * wherever it is, in any case and with spaces or dashes for its underscores, and never sent to the writer.
  */
 export const FOR_OWNER = "TAFS_FOR_OWNER";
-const FOR_OWNER_ANY = /tafs[\s_-]*for[\s_-]*owner/gi;
 
 /** Whether a door's run left part of what was asked for the owner (FOR_OWNER in its answer). */
 export function forOwner(r: Pick<Run, "status" | "stop" | "output">): boolean {
