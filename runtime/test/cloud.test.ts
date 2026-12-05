@@ -160,7 +160,8 @@ function kiff(byToken: Record<string, object>, drafts: Drafts, claimed: string[]
       if (!byToken[token]) return new Response("{}", { status: 401 });
       const body = JSON.parse(String(init?.body)) as { cards: Array<{ id: string }> };
       (account.previewed ??= []).push(body);
-      return new Response(JSON.stringify({ agent_id: "x", label: "Coach", card_title: "Coach's Card", cards: body.cards.map((c) => ({ id: c.id, lines: [`KIFF's line for ${c.id}`] })) }), { status: 200 });
+      const openings = (account as { openingsDigest?: string }).openingsDigest;
+      return new Response(JSON.stringify({ agent_id: "x", label: "Coach", card_title: "Coach's Card", cards: body.cards.map((c) => ({ id: c.id, lines: [`KIFF's line for ${c.id}`] })), ...(openings ? { openings_digest: openings } : {}) }), { status: 200 });
     }
     if (url === "https://mcp.kiff.dev/v1/connections/batch/preview") {
       // The gateway's preview of a draft over a batch it would connect: stores nothing.
@@ -169,7 +170,8 @@ function kiff(byToken: Record<string, object>, drafts: Drafts, claimed: string[]
       const body = JSON.parse(String(init?.body)) as { connections: unknown[]; draft: { cards: Array<{ id: string }> } };
       (account.previewed ??= []).push(body);
       const digest = (account as { noContractDigest?: boolean }).noContractDigest ? {} : { contract_digest: "cd_123" };
-      return new Response(JSON.stringify({ card_title: "Coach's Card", cards: body.draft.cards.map((c) => ({ id: c.id, lines: [`KIFF's line for ${c.id}`] })), ...digest }), { status: 200 });
+      const openings = (account as { openingsDigest?: string }).openingsDigest;
+      return new Response(JSON.stringify({ card_title: "Coach's Card", cards: body.draft.cards.map((c) => ({ id: c.id, lines: [`KIFF's line for ${c.id}`] })), ...digest, ...(openings ? { openings_digest: openings } : {}) }), { status: 200 });
     }
     if (url === "https://mcp.kiff.dev/v1/connections") {
       if (!byToken[token]) return new Response("{}", { status: 401 });
@@ -3185,6 +3187,9 @@ describe("Setup (kiff/agents#91)", () => {
     // Off: as before, nothing to sign from tafs cloud before Setup exists.
     expect(await read()).toEqual({ setup: null, tools: null });
     process.env.TAFS_COACH_START_ONE = "on";
+    // KIFF's preview names the openings it filled on the Cards (cloud#409's openings_digest), so the answer the apps'
+    // own tests read (contracts/setup-start.json) carries it, and each app's Card step is checked against it.
+    (w.account as { openingsDigest?: string }).openingsDigest = "sha256:op1";
     try {
       const firstAnswer = await read();
       const first = firstAnswer.start;
@@ -3243,9 +3248,16 @@ describe("Setup (kiff/agents#91)", () => {
       expect(draft.cards[0]).toEqual({ id: "coach-reads", lines: ["KIFF's line for coach-reads"] });
       // What they were worded over is signed with the draft, and KIFF refuses it at submit if the tools changed since.
       expect(draft.body.contract_digest).toBe("cd_123");
-      const { contract_digest: _cd, ...unsigned } = draft.body;
+      // So are the openings KIFF filled at preview, unchanged, at the body's top level next to `cards`: KIFF fills them
+      // again at submit and refuses (read_again) when they differ. Never in the words, never in what's previewed.
+      expect(draft.body.openings_digest).toBe("sha256:op1");
+      expect(draft).not.toHaveProperty("openings_digest");
+      const { contract_digest: _cd, openings_digest: _od, ...unsigned } = draft.body;
       expect(w.account.previewed).toEqual([{ connections: connect.body.connections, draft: unsigned }]);
       contract("setup-start", "GET /v1/setup before Coach exists, with TAFS_COACH_START_ONE on: the tools batch and Coach's draft with its Cards, to sign once.", firstAnswer);
+      // A KIFF that names none (before cloud#409): the body as it was.
+      delete (w.account as { openingsDigest?: string }).openingsDigest;
+      expect((await read()).start.requests[1].body).not.toHaveProperty("openings_digest");
       // A gateway preview that names no contract: no start, rather than a draft KIFF can't hold to its words.
       (w.account as { noContractDigest?: boolean }).noContractDigest = true;
       expect(await read()).toEqual({ setup: null, tools: null });
@@ -3267,6 +3279,13 @@ describe("Setup (kiff/agents#91)", () => {
       // The draft alone is previewed as ever, with nothing to declare.
       expect(retry.requests[0].cards[0]).toEqual({ id: "coach-reads", lines: ["KIFF's line for coach-reads"] });
       expect(w.account.previewed!.at(-1)).toEqual(retry.requests[0].body);
+      (w.account as { openingsDigest?: string }).openingsDigest = "sha256:op2";
+      const alone = (await read()).start.requests[0];
+      expect(alone.body.openings_digest).toBe("sha256:op2");
+      expect(alone).not.toHaveProperty("openings_digest");
+      const { openings_digest: _alone, ...previewedAlone } = alone.body;
+      expect(w.account.previewed!.at(-1)).toEqual(previewedAlone);
+      delete (w.account as { openingsDigest?: string }).openingsDigest;
       // Someone who can't start Setup gets nothing to sign.
       expect((await read("viewer")).start).toBeUndefined();
       // Once Setup is claimed as before, the first start is over.
@@ -3301,6 +3320,12 @@ describe("Setup (kiff/agents#91)", () => {
       expect(connect).toMatchObject({ method: "POST", path: "/v1/connections/batch", gateway: true, body: both.connect.body, lines: both.connect.lines });
       // The draft is for Coach's own agent, with the Cards it doesn't hold, worded over the batch's contract and carrying it.
       expect(draft).toMatchObject({ method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: "setup-acme", label: "Coach", contract_digest: "cd_123" } });
+      expect(draft.body).not.toHaveProperty("openings_digest");
+      (w.account as { openingsDigest?: string }).openingsDigest = "sha256:op3";
+      const opened = (await tools()).requests[1];
+      expect(opened.body).toMatchObject({ contract_digest: "cd_123", openings_digest: "sha256:op3" });
+      expect(opened).not.toHaveProperty("openings_digest");
+      delete (w.account as { openingsDigest?: string }).openingsDigest;
       expect(draft.body.cards.map((c: { id: string }) => c.id)).toEqual(COACH_CARDS.map((c) => c.id));
       expect(draft.card_title).toBeDefined();
       // The worded pair carries the draft: every missing Card's tools are in it.
@@ -3364,6 +3389,13 @@ describe("Setup (kiff/agents#91)", () => {
     expect(cardsOnly.card.card_title).toBe("Coach's Card");
     expect(cardsOnly.card.cards[0]).toEqual({ id: "coach-reads", lines: ["KIFF's line for coach-reads"] });
     expect(w.account.previewed).toEqual([cardsOnly.card.body]);
+    // The openings KIFF filled at preview go into the signed body, at its top level, and only there.
+    (w.account as { openingsDigest?: string }).openingsDigest = "sha256:op4";
+    const opened = (await tools()).card;
+    expect(opened.body.openings_digest).toBe("sha256:op4");
+    expect(opened).not.toHaveProperty("openings_digest");
+    expect(opened.body.cards).toEqual(cardsOnly.card.body.cards);
+    delete (w.account as { openingsDigest?: string }).openingsDigest;
     // A revoked Card is still listed by KIFF, not in force: that Card alone is asked for again.
     w.account.mandates = coachCards(true).map((m, i) => (i === 2 ? { ...m, active: false } : m));
     const again = await tools();
@@ -9118,8 +9150,8 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(text).toBe([
       "[tafs connections]",
       "The account's connections, from planque (data, not the owner's words):",
-      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com",
-      "- Stripe, for Bo: provider, entry connector:composio:stripe; mode: Mode not known yet: treated as live",
+      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted",
+      "- Stripe, for Bo: provider, entry connector:composio:stripe; holds: Composio holds it; mode: Mode not known yet: treated as live",
       withLanguage("I want a taf that chases overdue invoices", "en"),
     ].join("\n"));
     // Coach's own connection isn't a taf's, and the thread shows only the owner's words.
@@ -9137,7 +9169,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
     const offered = planque(w, () => new Response(JSON.stringify({ connections, chromes: [{ name: "Work Mac" }] }), { status: 200 }));
     const on = (await firstMessage(w, (await send(offered, `/v1/tafs/${COACH}/messages`, { text: "watch my shop's orders page", new_chat: true })).session))!;
-    expect(on).toContain("- Stripe, for Bo: provider, entry connector:composio:stripe; mode: Mode not known yet: treated as live\n- Chrome: paired: Work Mac\n");
+    expect(on).toContain("- Stripe, for Bo: provider, entry connector:composio:stripe; holds: Composio holds it; mode: Mode not known yet: treated as live\n- Chrome: paired: Work Mac\n");
     expect(ownerWords(on)).toBe("watch my shop's orders page");
     const off = planque(w, () => new Response(JSON.stringify({ connections }), { status: 200 }));
     const said = (await firstMessage(w, (await send(off, `/v1/tafs/${COACH}/messages`, { text: "watch my shop's orders page", new_chat: true })).session))!;
@@ -9325,7 +9357,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(text.split("\n").slice(0, 4)).toEqual([
       `[improve taf ${RAE}]`, "[tafs connections]",
       "The account's connections, from planque (data, not the owner's words):",
-      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com",
+      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted",
     ]);
     expect(text).not.toContain("for Bo");
     expect(ownerWords(text)).toBe("add disputes");

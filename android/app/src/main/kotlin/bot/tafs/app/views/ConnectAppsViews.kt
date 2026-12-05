@@ -182,6 +182,42 @@ fun byTaf(state: AppState, connections: List<bot.tafs.app.kiff.Grant>): ByTaf {
 }
 
 /**
+ * An app's connections as tafs cloud places them (`connections`, sent only with the phone's signed grants read): its tafs, in its
+ * order, each named as it names it, with the phone's own connections for them, so every action stays on a connection the phone
+ * read itself. tafs cloud sends only live connections, so one it leaves out that the phone can place (a sign-in still waiting,
+ * one listed or ending, under a taf this person sees) joins that taf's section, or a section of its own after tafs cloud's. The
+ * tafs with a connection that needs the person come first, as [byTaf] orders them; then tafs cloud's order. The removed tafs'
+ * and the rest go on as [byTaf] sorts them. Null when tafs cloud sent none (no proof, or its tafs unread): then the phone's own
+ * list decides, as before.
+ */
+fun byTafFromCloud(state: AppState, app: ConnectApps.App, phone: List<bot.tafs.app.kiff.Grant>): ByTaf? {
+  val sent = app.connections ?: return null
+  val byId = phone.associateBy { it.id }
+  // Taf id → its name and connections, tafs cloud's tafs first, in its order.
+  val tafs = LinkedHashMap<String, Pair<String, MutableList<bot.tafs.app.kiff.Grant>>>()
+  sent.forEach { c -> byId[c.grant]?.let { g -> tafs.getOrPut(c.taf.id) { c.taf.name to mutableListOf() }.second.add(g) } }
+  val placed = tafs.values.flatMap { it.second }.map { it.id }.toSet()
+  // The taf tafs cloud placed each agent's connections under: another connection of that agent joins it, named as tafs cloud
+  // names it, even where this phone can't name the taf itself.
+  val tafOfAgent = sent.mapNotNull { c -> byId[c.grant]?.let { it.request.agent to c.taf.id } }.toMap()
+  val rest = phone.filter { it.id !in placed }
+  // What tafs cloud didn't place: under the taf it placed the same agent under, else the taf the phone names (by the grant's agent).
+  val (own, unplaced) = rest.partition { it.request.agent in tafOfAgent || ConnectAppsWords.tafOf(state, it) != null }
+  own.forEach { g ->
+    val key = tafOfAgent[g.request.agent] ?: g.request.agent
+    tafs.getOrPut(key) { ConnectAppsWords.tafOf(state, g)!! to mutableListOf() }.second.add(g)
+  }
+  val sections = tafs.values.filter { it.second.isNotEmpty() }.map { (name, grants) -> TafConnections(name, grants) }
+    .sortedBy { s -> if (s.grants.any { ConnectAppsWords.needsAttention(state, it) }) 0 else 1 }
+  val left = byTaf(state, unplaced)
+  return ByTaf(sections, left.removed, left.others)
+}
+
+/** Who keeps a connection's sign-in or key, in tafs cloud's words ("tafs keeps it encrypted"), when it sent them. */
+fun holderLine(app: ConnectApps.App, grant: String): String? =
+  app.connections?.firstOrNull { it.grant == grant }?.route?.holderWords?.let { bot.tafs.app.kiff.KiffMapping.visible(it) }?.takeIf { it.isNotBlank() }
+
+/**
  * tafs cloud's line for an unread list of removed tafs (`removed_tafs_note`), as sent, where **From removed tafs** would be, when none
  * are listed: so an unread list never reads as none (as iPhone and iPad draw it). Null when the read worked. The words are tafs
  * cloud's; only where they go is the app's.
@@ -293,7 +329,7 @@ fun ConnectAppsSheet(
       )
     }
     managing?.let { app ->
-      val (sections, removed, others) = byTaf(state, connectionsOf(state, app))
+      val (sections, removed, others) = connectionsOf(state, app).let { byTafFromCloud(state, app, it) ?: byTaf(state, it) }
       // Its last connection removed: the sheet closes, never "The apps couldn't be read." over a list that's simply empty now.
       val none = sections.isEmpty() && removed.isEmpty() && others.isEmpty()
       var hadSome by androidx.compose.runtime.remember(app.entry) { mutableStateOf(false) }
@@ -321,12 +357,13 @@ fun ConnectAppsSheet(
               // planque describes it: its title, who uses it and its health; the row opens its detail, where its actions are.
               // One tafs cloud says was made under a taf that doesn't use the app: said, and always the app's own row, so it can be ended.
               val misplaced = app.misplaced.firstOrNull { it.grant == g.id }
-              if (g.rowFromPlanque && misplaced == null) { DescribedConnectionRow(g, app.displayName, state) { detail = g }; return@forEach }
+              if (g.rowFromPlanque && misplaced == null) { DescribedConnectionRow(g, app.displayName, state, holderLine(app, g.id)) { detail = g }; return@forEach }
               Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f)) {
                   Text(ConnectAppsWords.rowTitle(app.displayName, g), style = scaled(16, FontWeight.SemiBold, Theme.ink))
                   misplaced?.let { Text(Words.Connect.misplaced(taf = it.name, app = app.displayName), style = scaled(13, color = Theme.amberText)) }
                   g.statusWords?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = Theme.dim)) }
+                  holderLine(app, g.id)?.let { Text(it, style = scaled(13, color = Theme.soft)) }
                   ConnectAppsWords.alsoOnCards(state, g)?.let { Text(it, style = scaled(13, color = Theme.soft)) }
                   // Its last failed call, in KIFF's words (gap 13), and how to fix the connection.
                   bot.tafs.app.model.ConnectionWords.lastFailure(g, state.record)?.let { Text(it, style = scaled(13, color = Theme.no)) }
@@ -988,7 +1025,7 @@ private fun app0(state: AppState, g: bot.tafs.app.kiff.Grant): String = bot.tafs
  * where planque's actions are; Remove is never beside the row.
  */
 @Composable
-internal fun DescribedConnectionRow(g: bot.tafs.app.kiff.Grant, app: String, state: AppState, onOpen: () -> Unit) {
+internal fun DescribedConnectionRow(g: bot.tafs.app.kiff.Grant, app: String, state: AppState, holder: String? = null, onOpen: () -> Unit) {
   Column(
     Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping(onClick = onOpen).padding(vertical = 4.dp),
     verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -996,6 +1033,7 @@ internal fun DescribedConnectionRow(g: bot.tafs.app.kiff.Grant, app: String, sta
     Text(g.title?.takeIf { it.isNotBlank() } ?: ConnectAppsWords.rowTitle(app, g), style = scaled(16, FontWeight.SemiBold, Theme.ink))
     g.usedBy?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() }?.let { bot.tafs.app.model.ConnectionWords.usedBy(it) }?.let { Text(it, style = scaled(13, color = Theme.soft)) }
     g.health?.words?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = if (g.health?.ok == true) Theme.dim else Theme.amberText)) }
+    holder?.let { Text(it, style = scaled(13, color = Theme.soft)) }
     state.coachNotes[g.id]?.let { Text(it, style = scaled(13, color = Theme.no)) }
   }
 }
