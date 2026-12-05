@@ -216,10 +216,14 @@ class ConnectAppsSheetTest {
     rule.onNodeWithText(ConnectAppsWords.CONNECTED).assertIsDisplayed()
     rule.onNodeWithText(ConnectAppsWords.CONNECT).performClick()
     rule.waitForIdle()
-    // One taf is still asked, never taken: nothing starts before the pick.
+    // One taf is still asked, never taken: the Connect screen opens with nothing picked, and its way waits for the tap.
     assertEquals(emptyList<String>(), started)
-    rule.onNodeWithText(bot.tafs.app.model.ConnectWords.WHICH_TAF).assertIsDisplayed()
+    rule.onNodeWithText(Words.Connect.V2.pickTaf).assertIsDisplayed()
+    rule.onNodeWithTag(bot.tafs.app.views.CONNECT_ROUTE_FIRST).performClick()
+    rule.waitForIdle()
+    assertEquals("nothing starts before a taf is tapped", emptyList<String>(), started)
     rule.onNodeWithText("Refunds").performClick()
+    rule.onNodeWithTag(bot.tafs.app.views.CONNECT_ROUTE_FIRST).performClick()
     rule.waitForIdle()
     assertEquals("the picked taf", listOf("notion@1>refunds-1"), started)
     // Sign in again keeps its grant's taf, with no question.
@@ -250,9 +254,10 @@ class ConnectAppsSheetTest {
     show(connect = true, tafs = listOf(taf("refunds-1", "Refunds"), taf("billing-1", "Billing")))
     rule.onNodeWithText(ConnectAppsWords.CONNECT).performClick()
     rule.waitForIdle()
-    rule.onNodeWithText(bot.tafs.app.model.ConnectWords.WHICH_TAF).assertIsDisplayed()
+    rule.onNodeWithText(Words.Connect.V2.pickTaf).assertIsDisplayed()
     assertEquals(0, started.size)
     rule.onNodeWithText("Billing").performClick()
+    rule.onNodeWithTag(bot.tafs.app.views.CONNECT_ROUTE_FIRST).performClick()
     rule.waitForIdle()
     assertEquals(listOf("notion@1>billing-1"), started)
   }
@@ -261,13 +266,14 @@ class ConnectAppsSheetTest {
     show(connect = true, tafs = listOf(taf("refunds-1", "Refunds"), taf("billing-1", "Billing")))
     rule.onNodeWithText(ConnectAppsWords.CONNECT).performClick()
     rule.waitForIdle()
-    // A dialog over the list: its question and its taf choices show where Connect was tapped, with no scrolling.
-    rule.onNodeWithText(bot.tafs.app.model.ConnectWords.WHICH_TAF).assertIsDisplayed()
-    rule.onNodeWithText(bot.tafs.app.model.ConnectWords.oneTaf("Notion")).assertIsDisplayed()
+    // The Connect screen over the list: its title, For and its taf choices show where Connect was tapped.
+    rule.onNodeWithText(Words.Connect.Prompt.connectApp("Notion")).assertIsDisplayed()
+    rule.onNodeWithText(Words.Connect.V2.`for`).assertIsDisplayed()
     assertEquals("over the sheet, its own window", 2, rule.onAllNodes(androidx.compose.ui.test.isDialog()).fetchSemanticsNodes().size)
+    rule.onNodeWithText("Billing").performClick()
     rule.onNodeWithText("Cancel").performClick()
     rule.waitForIdle()
-    assertEquals(0, count(bot.tafs.app.model.ConnectWords.WHICH_TAF))
+    assertEquals(0, count(Words.Connect.V2.pickTaf))
     assertEquals(0, started.size)
   }
 
