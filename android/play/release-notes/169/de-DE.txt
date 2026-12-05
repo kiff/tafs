@@ -1,0 +1,7 @@
+Was tafs macht:
+• Coach baut einen taf, einen KI-Agenten, für eine Aufgabe, die du beschreibst.
+• Jeder taf arbeitet mit einer Card, die du unterschreibst. Alles Große wartet auf dein Ja, mit deinem Fingerabdruck oder Gesicht.
+• Anhalten stoppt einen taf oder alle.
+Neu:
+• Tarif & Nutzung kann die Credits eines Zeitraums als CSV exportieren, und die Warnung bei wenig Credits öffnet die richtige Stelle.
+• Apps verbinden zeigt jede App nur einmal, egal wie sie verbunden wird.
