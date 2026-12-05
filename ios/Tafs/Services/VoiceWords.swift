@@ -3,7 +3,8 @@ import Foundation
 /// What a spoken word does in voice mode (docs/ios-app.md › Voice mode). Only a whole utterance counts, never a word inside
 /// a longer one, and only in its context:
 /// - while a reply is spoken, "stop" ends it and "skip" skips to the end of it;
-/// - while the app reads a message back, only "send" or "yes" sends it, and anything else discards it;
+/// - while the app reads a message back, only "send" (or "send it", "yes, send") sends it, never a bare "yes" or "OK", and
+///   anything else discards it;
 /// - on a held call, only "hold it" and "remind me later" do anything. "Approve", "yes", "do it", "refuse", "cancel" and
 ///   their translations get "Needs your phone", with no effect, since a Card approval is never made by voice.
 enum VoiceWords {
@@ -16,7 +17,7 @@ enum VoiceWords {
     enum Context: Equatable {
         /// A taf's reply is being spoken.
         case speaking
-        /// The app is reading a message back and waits for "send" or "yes".
+        /// The app is reading a message back and waits for "send" (or "yes, send"); a bare "yes" doesn't send.
         case readBack
         /// A held call is being read out.
         case heldCall
@@ -78,27 +79,27 @@ enum VoiceWords {
     }
 
     private static let phrases: [String: [Command: [String]]] = [
-        "en": [.stop: ["stop", "stop it"], .skip: ["skip", "skip it"], .send: ["send", "send it", "yes"],
+        "en": [.stop: ["stop", "stop it"], .skip: ["skip", "skip it"], .send: ["send", "send it", "yes send"],
                .holdIt: ["hold it", "hold"], .remindLater: ["remind me later", "later"],
                .needsPhone: ["approve", "approve it", "do it", "go ahead", "ok", "okay", "confirm", "refuse", "reject",
                              "cancel", "deny"]],
-        "es": [.stop: ["para", "detente", "stop"], .skip: ["salta", "saltar", "siguiente"], .send: ["envia", "enviar", "envialo", "si"],
+        "es": [.stop: ["para", "detente", "stop"], .skip: ["salta", "saltar", "siguiente"], .send: ["envia", "enviar", "envialo", "si envia"],
                .holdIt: ["esperalo", "dejalo en espera", "espera"], .remindLater: ["recuerdamelo luego", "mas tarde", "luego"],
                .needsPhone: ["aprueba", "aprobar", "apruebalo", "hazlo", "adelante", "vale", "ok", "confirma", "rechaza",
                              "rechazar", "cancela", "cancelar"]],
-        "fr": [.stop: ["stop", "arrete"], .skip: ["passe", "suivant"], .send: ["envoie", "envoyer", "envoie le", "oui"],
+        "fr": [.stop: ["stop", "arrete"], .skip: ["passe", "suivant"], .send: ["envoie", "envoyer", "envoie le", "oui envoie"],
                .holdIt: ["mets en attente", "attends", "en attente"], .remindLater: ["rappelle moi plus tard", "plus tard"],
                .needsPhone: ["approuve", "approuver", "fais le", "vas y", "ok", "d accord", "confirme", "refuse", "refuser",
                              "annule", "annuler"]],
-        "de": [.stop: ["stopp", "stop", "halt"], .skip: ["weiter", "uberspringen"], .send: ["senden", "schick es", "ja"],
+        "de": [.stop: ["stopp", "stop", "halt"], .skip: ["weiter", "uberspringen"], .send: ["senden", "schick es", "ja senden"],
                .holdIt: ["warten lassen", "halt es an", "warten"], .remindLater: ["erinnere mich spater", "spater"],
                .needsPhone: ["genehmigen", "genehmige", "mach es", "los", "ok", "okay", "bestatigen", "ablehnen", "lehne ab",
                              "abbrechen"]],
-        "pt": [.stop: ["para", "parar", "stop"], .skip: ["pula", "pular", "proximo"], .send: ["envia", "enviar", "manda", "sim"],
+        "pt": [.stop: ["para", "parar", "stop"], .skip: ["pula", "pular", "proximo"], .send: ["envia", "enviar", "manda", "sim envia"],
                .holdIt: ["segura", "deixa em espera", "espera"], .remindLater: ["lembra me depois", "me lembra depois", "depois"],
                .needsPhone: ["aprova", "aprovar", "faz", "pode fazer", "ok", "confirma", "recusa", "recusar", "cancela",
                              "cancelar"]],
-        "it": [.stop: ["stop", "fermati", "basta"], .skip: ["salta", "avanti"], .send: ["invia", "manda", "si"],
+        "it": [.stop: ["stop", "fermati", "basta"], .skip: ["salta", "avanti"], .send: ["invia", "manda", "si invia"],
                .holdIt: ["tienilo in attesa", "aspetta", "in attesa"], .remindLater: ["ricordamelo dopo", "dopo", "piu tardi"],
                .needsPhone: ["approva", "approvare", "fallo", "vai", "ok", "conferma", "rifiuta", "rifiutare", "annulla"]],
     ]

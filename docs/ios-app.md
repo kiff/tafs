@@ -1690,7 +1690,7 @@ anything:
   the voice share one session in voice-chat mode, whose echo cancelling keeps the phone from hearing itself; an utterance
   inside what the phone is saying is ignored too.
 - **Read-back before any send.** What's heard is read back with a distinct sound and the app's own words ("Send to {taf}:
-  {words}?"). Only "send" or "yes", said while that read-back waits (8 s), sends it; silence or anything else discards it.
+  {words}?"). Only "send" (or "send it", "yes, send"), said while that read-back waits (8 s), sends it, never a bare "yes" or "OK"; silence or anything else discards it.
   A taf's reply that says "say yes" sends nothing, since a reply is never a read-back. Confirmed words go marked
   `spoken: true` (`AppModel.submitSpoken`); tafs cloud refuses spoken words that would answer a question gating an action
   (409 `needs_your_phone`, docs/chat.md), nothing is sent, and voice says "Needs your phone."
