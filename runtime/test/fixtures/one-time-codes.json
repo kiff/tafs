@@ -27,6 +27,44 @@
     "Your verification code expires in 10 minutes",
     "Call 0612345678 to verify",
     "The year 2024 is your best year yet",
-    "Your code is ready"
-  ]
+    "Your code is ready",
+    "Slevový kód je 2024",
+    "Nuolaidos kodas: 2024",
+    "kod pocztowy 00-950",
+    "מיקוד 6100000",
+    "कोडिंग 2024",
+    "Ihr Code lautet 48٢٩13",
+    "Tan 1234"
+  ],
+  "next": {
+    "note": "Round 6, not yet read by any engine: the masked and kept cases the code-label rules in every site language must answer, moved into masked and kept by the change that wires them in chrome/src/mask.js and runtime/src/cloud/page-codes.ts (planque vendors this file with internal/browser/codes.go). The rules: a label has no letter or digit (\\p{L}, \\p{N}) just before or after it, a mark or a ZWNJ not counting as one; in a joined script (th, lo, km, ja, zh-Hans, zh-Hant, ko, he, ar, ur) a label has no boundary; a code's digits are any decimal digit (\\p{Nd}), one script per run, with no digit just before or after; case folds simply in both engines, and the tr and az labels hold İ themselves; one optional 'your' may follow the code word where a language puts it after. The 14 languages that wait for a native read (ur, ne, bn, az, tk, ka, hy, mn, km, lo, dv, si, ta, tg) have no label wired and no case here until it's in.",
+    "masked": [
+      ["Il tuo codice di verifica è 482913", "Il tuo codice di verifica è [masked]"],
+      ["O seu código de verificação é 482913", "O seu código de verificação é [masked]"],
+      ["Je verificatiecode is 482913", "Je verificatiecode is [masked]"],
+      ["Twój kod weryfikacyjny to 482913", "Twój kod weryfikacyjny to [masked]"],
+      ["Doğrulama kodunuz: 482913", "Doğrulama kodunuz: [masked]"],
+      ["GİRİŞ KODUNUZ: 482913", "GİRİŞ KODUNUZ: [masked]"],
+      ["TEK KULLANIMLIK ŞİFRE 4821", "TEK KULLANIMLIK ŞİFRE [masked]"],
+      ["Ihre TAN lautet 482913", "Ihre TAN lautet [masked]"],
+      ["認証コード：482913", "認証コード：[masked]"],
+      ["認証コード：４８２９１３", "認証コード：[masked]"],
+      ["인증번호 [482913]", "인증번호 [[masked]]"],
+      ["您的验证码是482913", "您的验证码是[masked]"],
+      ["您的验证码是４８２９１３", "您的验证码是[masked]"],
+      ["رمز التحقق الخاص بك هو 482913", "رمز التحقق الخاص بك هو [masked]"],
+      ["رمز التحقق الخاص بك هو ٤٨٢٩١٣", "رمز التحقق الخاص بك هو [masked]"],
+      ["رمزك: 4821", "رمزك: [masked]"],
+      ["הקוד שלך הוא 482913", "הקוד שלך הוא [masked]"],
+      ["Ο κωδικός επαλήθευσης είναι 482913", "Ο κωδικός επαλήθευσης είναι [masked]"],
+      ["Ο κωδικός σας είναι 4821", "Ο κωδικός σας είναι [masked]"],
+      ["आपका OTP 482913 है", "आपका OTP [masked] है"],
+      ["आपका सत्यापन कोड ४८२९१३ है", "आपका सत्यापन कोड [masked] है"],
+      ["कोडों: 482913", "कोडों: [masked]"],
+      ["verification code‌: 482913", "verification code‌: [masked]"]
+    ],
+    "kept": [
+      "認証番号の送信先：090-1234-5678"
+    ]
+  }
 }
