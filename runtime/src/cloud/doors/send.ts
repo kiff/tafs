@@ -314,6 +314,8 @@ export function coveredDoorTool(cards: readonly unknown[]): string | undefined {
 export const DOOR_SCOPE_MAX = 100;
 /** door_answer's sends a day, to start (the desk's P8): past it, each one waits for the owner. */
 export const DOOR_ANSWER_PER_DAY = 10;
+/** The slot in the door step's `rule` that the app fills with door_answer's Card count as it signs it (docs/doors.md). */
+export const DOOR_RULE_COUNT = "{count}";
 
 /** A door tool's Card id on the account, one per taf: KIFF finds an account's Cards by id. */
 export function doorCardID(tool: DoorTool, tafID: string): string {
@@ -354,9 +356,10 @@ export function doorToolsFor(paired: readonly string[]): DoorTool[] {
 export function doorSendConnect(taf: { id: string; name: string }, url: string, there: ReadonlyArray<{ name: string; url?: string }>, paired: readonly string[], w: ConnectWords = en): { connect?: { body: { connections: unknown[] }; lines: string[] }; cards?: DoorTool[]; words: { title: string; intro: string; other: string; rule?: string } } | undefined {
   const tools = doorToolsFor(paired);
   const missing = tools.filter((t) => !there.some((c) => c.name === doorToolName(t, taf.id) && c.url === url));
-  // With door_answer, the rule its Card sets: answers to the paired addresses go within the drafted count, any other send asks.
+  // With door_answer, the rule its Card sets: answers to the paired addresses go within its count, any other send asks.
+  // `{count}` stays a slot: the app fills it from door_answer's Card as it signs it, so the owner's own count is what it says.
   const words = { title: w.ds_title(taf.name), intro: w.ds_intro(taf.name), other: w.ds_other,
-    ...(tools.includes("door_answer") ? { rule: w.ds_cards_rule(String(DOOR_ANSWER_PER_DAY)) } : {}) };
+    ...(tools.includes("door_answer") ? { rule: w.ds_cards_rule(DOOR_RULE_COUNT) } : {}) };
   if (!missing.length) return { cards: tools, words };
   const line = (t: DoorTool) => (t === "door_answer" ? w.ds_door_answer : w.ds_door_send);
   return {

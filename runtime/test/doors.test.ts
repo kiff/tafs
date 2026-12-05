@@ -3080,7 +3080,7 @@ describe("a door's own send: what the owner gives to connect it", () => {
     expect(cards[0].lines).toEqual([`KIFF's line for ${body.cards[0].id}`]);
     expect(card_title).toBe("Refunds' Card");
     // door_answer's rule names the count of the Card drafted here.
-    expect(read.send_connect.words.rule).toContain(`up to ${body.cards[0].aggregates[0].limit} a day`);
+    expect(read.send_connect.words.rule.replace("{count}", String(body.cards[0].aggregates[0].limit))).toContain(`up to ${body.cards[0].aggregates[0].limit} a day`);
     // One Card in force: only the other is drafted. Both: nothing is offered. With door_answer's in force, its count may
     // be the owner's own, so the rule isn't said.
     const rest = (await reading(w, connected, [body.cards[0].id])()).send_connect;

@@ -1,4 +1,4 @@
-import { wordsIn } from "../src/cloud/words/index.js";
+import { LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { sha256 } from "../src/cloud/jcs.js";
@@ -276,19 +276,25 @@ describe("a door's own send: what the owner gives to connect it (send_connect)",
     const fr = wordsIn("fr");
     const c = doorSendConnect(desk, URL, [], OPS, fr)!;
     expect(c.words).toEqual({ title: fr.ds_title("Permission desk"), intro: fr.ds_intro("Permission desk"), other: fr.ds_other,
-      rule: fr.ds_cards_rule(String(DOOR_ANSWER_PER_DAY)) });
+      rule: fr.ds_cards_rule("{count}") });
     expect(c.connect!.lines).toEqual([fr.ds_door_answer, fr.ds_door_send]);
   });
 
   // The rule is what door_answer's Card sets, with the Card's own count: answers to the paired addresses go within it,
   // any other send asks. Without door_answer there's no count to name, so only `other` is said.
-  it("says door_answer's rule with the count its Card is drafted with, and nothing of it without door_answer", () => {
+  it("says door_answer's rule with a {count} slot the app fills from the Card it signs, and nothing of it without door_answer", () => {
     const c = doorSendConnect(desk, URL, [], OPS)!;
-    const drafted = (doorCardsDraft(desk, OPS, ["door_answer"]).cards[0] as { aggregates: Array<{ limit: number }> }).aggregates[0]!.limit;
-    expect(c.words.rule).toBe(`Answers to these addresses, up to ${drafted} a day, go without asking; any other send asks you.`);
+    expect(c.words.rule).toBe("Answers to these addresses, up to {count} a day, go without asking; any other send asks you.");
+    // Filled from the Card as drafted, or as the owner set it before signing (the vector accepts another room).
+    const card = doorCardsDraft(desk, OPS, ["door_answer"]).cards[0] as { aggregates: Array<{ limit: number }> };
+    for (const limit of [card.aggregates[0]!.limit, 25]) expect(c.words.rule!.replace("{count}", String(limit))).toContain(`up to ${limit} a day`);
     for (const ps of [[], Array.from({ length: DOOR_SCOPE_MAX + 1 }, (_, i) => `p${i}@vendor.example`)]) {
       expect(doorSendConnect(desk, URL, [], ps)!.words.rule).toBeUndefined();
     }
-    for (const lang of ["de", "ja", "ar", "zh-Hant"] as const) expect(wordsIn(lang).ds_cards_rule("7")).toContain("7");
+    // Every language with door words keeps the slot exactly once, so every app can fill it.
+    for (const lang of LANGUAGES) {
+      const rule = doorSendConnect(desk, URL, [], OPS, wordsIn(lang))!.words.rule!;
+      expect(rule.split("{count}").length - 1, lang).toBe(1);
+    }
   });
 });

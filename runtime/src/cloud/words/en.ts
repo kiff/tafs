@@ -1072,7 +1072,8 @@ export const en = {
   ds_door_answer: "Answer: sends one of the fixed answers you approved, by its name, only to addresses its Card lists.",
   ds_door_send: "Send: sends a message it wrote, only once you approve that message.",
   ds_other: "A message to any other address waits for you.",
-  // With door_answer, what its Card sets, drawn in place of ds_other: n is the Card's drafted count a day. True once
+  // With door_answer, what its Card sets, drawn in place of ds_other: n is the slot "{count}", which the app fills with the
+  // count of the door_answer Card it signs. True once
   // KIFF answers a reviewed class within its count; the addresses are listed above it, never in it.
   ds_cards_rule: (n: string) => `Answers to these addresses, up to ${n} a day, go without asking; any other send asks you.`,
   // The guidance before Coach's first approval (its Cards): what it allows, what still waits, what the approval signs, how to stop.
