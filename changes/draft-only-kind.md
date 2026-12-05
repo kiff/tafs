@@ -1,0 +1,1 @@
+- **A step only the owner takes is told as one, never as Coach's.** A connection call refused because only the owner takes that step in the app (a client invoice is made as a draft, and the owner sends it) is told as a step that won't happen through tafs. One refused because the connection covers no single account is told as a sign-in to do again.

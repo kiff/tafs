@@ -422,6 +422,17 @@ describe("a refusal's kind from planque's own code, never its words", () => {
     expect(coachGuard("coach_request")).toBe(true);
   });
 
+  it("reads a step only the owner takes as one that won't happen, and an unclear account as a sign-in, never as Coach's", () => {
+    const draft = "Refused by planque: status would send or finalize the invoice: a Qonto client invoice is created only as a draft, which the owner sends. Nothing was sent.";
+    expect(coachGuard("draft_only")).toBe(false);
+    expect(refusalKind(draft, "draft_only")).toBe("cant");
+    const account = "Refused by planque: stripe_api_read acts in one Stripe account, and this connection doesn't cover exactly one. Nothing was sent.";
+    expect(coachGuard("account_unclear")).toBe(false);
+    expect(refusalKind(account, "account_unclear")).toBe("sign_in");
+    // Negative: the same words with no code are read as before, by their words.
+    expect(refusalKind(draft)).toBe("other");
+  });
+
   it("reads a value planque couldn't check as later, never as Coach's argument", () => {
     const why = "Refused by planque: argument iban can't be checked: get_organization couldn't be read. Nothing was sent.";
     expect(coachGuard("values_unchecked")).toBe(false);
