@@ -3673,6 +3673,8 @@ enum Words {
         static var unreadable: String { Words.line("purchase.unreadable") }
     }
     enum Push {
+        /// Add a pack
+        static var addPack: String { Words.line("push.add_pack") }
         enum Channel {
             /// Briefs
             static var briefs: String { Words.line("push.channel.briefs") }

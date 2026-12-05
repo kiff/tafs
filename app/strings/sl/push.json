@@ -1,4 +1,5 @@
 {
+  "push.add_pack": "Dodaj paket",
   "push.channel.briefs": "Pregledi",
   "push.channel.briefs_description": "Vaš pregled ob nastavljenih časih.",
   "push.channel.holds_description": "Klic čaka na vaš odgovor. Nič se ne pošlje, dokler ga ne odobrite.",

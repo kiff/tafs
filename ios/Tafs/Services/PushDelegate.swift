@@ -89,6 +89,9 @@ final class PushDelegate: UIResponder, UIApplicationDelegate, UNUserNotification
         } else if destination == nil, let brief = Self.briefDestination(info) {
             // The brief's alert, or an urgent one: the brief, whose urgent card leads it.
             target = brief
+        } else if action == AlertAnswers.creditsAction {
+            // The credits warning's Add a pack or Raise the limit: Plan & usage, where both are done.
+            target = "usage"
         } else if let handoff = info["handoff"] as? String, !handoff.isEmpty {
             // A step a taf handed its owner (docs/api.md › Your step): where it's answered.
             target = "step:" + handoff

@@ -1,4 +1,5 @@
 {
+  "push.add_pack": "크레딧 팩 추가",
   "push.channel.briefs": "브리핑",
   "push.channel.briefs_description": "정해진 시간에 받는 브리핑.",
   "push.channel.holds_description": "호출이 내 답변을 기다리며 보류되었습니다. 승인하기 전에는 아무것도 보내지 않습니다.",
