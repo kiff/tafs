@@ -1101,7 +1101,7 @@ fun ProfileWordsLines(words: bot.tafs.app.kiff.ProfileWords) {
 }
 
 /**
- * Coach's app-event card (approvals in Coach): after a version goes live, one card for each app event it waits on, so the owner
+ * Coach's app-event card (approvals in Coach): after a version goes live, one card for each app event it waits on, so the person
  * approves it where they are. Everything is the live dial's: the stop's label, words and state, and its Approve is the dial's own
  * ([CoachActions.approveEvent]: the approval key, then planque, then tafs cloud's record). Whether it's approved is tafs cloud's
  * answer. A card whose version is no longer the live one says a newer dial replaced it and approves nothing.
