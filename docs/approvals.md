@@ -18,7 +18,9 @@ card-exception routes. In tafs cloud, `runtime/src/cloud/push.ts`, `forward.ts`,
 
 The app reads the held calls from KIFF itself, with the person's session
 (`GET /v1/me/card-exceptions?status=held`), with amounts in the unit KIFF declares. tafs
-cloud never vouches for one. A held call shows:
+cloud never vouches for one. On iPhone and iPad each held call is read on its own (`KIFFClient.heldRead`): one of a
+shape the app doesn't read is left out and counted, and the others still show. One call can't empty Needs you or fail
+the whole refresh. Only a body that isn't KIFF's list fails the read. A held call shows:
 
 - in **Needs you**, the tab of everything waiting;
 - in the taf's **chat**, where the taf made it ([chat.md](chat.md#held-calls-in-the-chat));

@@ -1,0 +1,1 @@
+- **iPhone and iPad:** each call KIFF holds is read on its own. A held call the app can't read no longer hides the rest from Needs you, nor stops the list from updating. See [docs/approvals.md](../docs/approvals.md).
