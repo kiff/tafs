@@ -8321,6 +8321,11 @@ class AppModel(
         return false
       }
     }
+    // Read only in part: Refuse only, from any caller (a notification's action, a window, the card).
+    if ((call.unreadable || before.held.firstOrNull { it.id == call.id }?.unreadable == true) && answer !is Answer.Refuse) {
+      fail(Words.NeedsYou.heldUnreadable)
+      return false
+    }
     // Approving Coach's install is installing it (kiff/tafs#206): the switch and its Card come first, then this answer, so
     // tafs never hears of a half-done install.
     if (call.install != null && answer is Answer.ApproveOnce && !confirmed && !installed) {

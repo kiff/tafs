@@ -75,6 +75,7 @@ val NOTHING_SENT get() = Words.NeedsYou.nothingSent
 
 /** Needs you's line for held calls this build couldn't read. */
 internal const val HELD_UNREAD = "needs-you-held-unread"
+internal const val HELD_UNREADABLE = "needs-you-held-unreadable"
 
 /** Where a held call is answered in KIFF today, for a call KIFF holds; null for the sample's, which this phone answers. */
 val LocalAnswerPage = staticCompositionLocalOf<(HeldCall) -> String?> { { null } }
@@ -419,6 +420,10 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
     // What it's on, as KIFF keeps the call (kiff/tafs#102), under Details: ids and a vendor's own values aren't
     // words for the card's face (kiff/tafs#236, item 7).
     if (!call.isPurchase) call.details?.takeIf { it.isNotEmpty() }?.let { details -> Details(details) }
+    // Part of what KIFF sent for this call didn't read: listed, said so, and only Refuse is offered.
+    if (call.unreadable && !call.isPurchase) {
+      Text(Words.NeedsYou.heldUnreadable, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(HELD_UNREADABLE))
+    }
 
     val lasting = state.unanswerable[call.id]
     if (expired) {
@@ -440,7 +445,7 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
         // A purchase is approved once from this card, with the case it drew, or refused: nothing else (docs/purchases.md).
         val purchaseRefuseOnly = call.isPurchase && (purchase == null || approvePurchase == null || !call.approvableOnce)
         Answers(
-          call, state, refuseOnly = lasting != null || keyLost || fillRefused != null || fillOff || purchaseRefuseOnly, sending = sending, send = ::send,
+          call, state, refuseOnly = lasting != null || keyLost || fillRefused != null || fillOff || purchaseRefuseOnly || call.unreadable, sending = sending, send = ::send,
           install = if (installs != null) ::install else null, fill = fill != null,
           approvePurchase = purchase?.let { shown -> { approve(shown) } },
         )
@@ -542,9 +547,10 @@ private fun Answers(
         }
       }
       Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (!call.isPurchase) call.nextSteps.forEach { step -> OutlineButton(step, { send(Answer.NextStep(step)) }, Modifier.weight(1f).confirms(), enabled = !sending) }
+        // Read only in part: Refuse alone, no next step and no Change, even on a mail that read.
+        if (!call.isPurchase && !call.unreadable) call.nextSteps.forEach { step -> OutlineButton(step, { send(Answer.NextStep(step)) }, Modifier.weight(1f).confirms(), enabled = !sending) }
         // On a mail send, Change refuses it with the person's own words for the taf; it opens their box, it answers nothing yet.
-        if (call.mail != null) OutlineButton(Words.NeedsYou.change, { changing = true }, Modifier.weight(1f).testTag(HELD_MAIL_CHANGE), enabled = !sending)
+        if (call.mail != null && !call.unreadable) OutlineButton(Words.NeedsYou.change, { changing = true }, Modifier.weight(1f).testTag(HELD_MAIL_CHANGE), enabled = !sending)
         OutlineButton(Words.NeedsYou.refuse, { send(Answer.Refuse) }, Modifier.weight(1f).confirms(), color = Theme.no, enabled = !sending)
       }
       if (changing) ChangeDialog(sending, onClose = { changing = false }) { note -> changing = false; send(Answer.Change(note)) }

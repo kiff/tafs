@@ -494,12 +494,10 @@ class KiffClient(
     // A reply that isn't KIFF's list fails the read, as on iPhone and iPad: never "nothing held" while KIFF holds calls.
     val items = call<JsonObject>("GET", "/v1/me/card-exceptions?status=held")["exceptions"] as? kotlinx.serialization.json.JsonArray
       ?: throw kotlinx.serialization.SerializationException("no held calls list")
-    // Leniency only inside the list: each call is read on its own.
-    val read = items.mapNotNull { runCatching { json.decodeFromJsonElement(CardException.serializer(), it) }.getOrNull() }
-    val unread = items.size - read.size
+    val held = readHeld(items)
     // The count to the device's log, the number only (docs/approvals.md), as iOS writes it.
-    if (unread > 0) runCatching { android.util.Log.i(bot.tafs.watchlink.HeldLog.TAG, "held calls left out, unread: $unread") }
-    return HeldRead(read, unread)
+    if (held.unread > 0) runCatching { android.util.Log.i(bot.tafs.watchlink.HeldLog.TAG, "held calls left out, unread: ${held.unread}") }
+    return held
   }
 
   /** One exception as KIFF has it now, read again before it is answered. */
@@ -1058,6 +1056,20 @@ class KiffClient(
   private fun escaped(s: String): String = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
   companion object {
+    /**
+     * KIFF's held list, leniency only inside it: each call is read on its own, and one that doesn't read is left out and counted.
+     * `arguments` that aren't an object are read apart, so that call is still listed (Refuse only), never left out.
+     */
+    internal fun readHeld(items: kotlinx.serialization.json.JsonArray): HeldRead {
+      val read = items.mapNotNull { item ->
+        val args = (item as? JsonObject)?.get("arguments")
+        val apart = args != null && args !is JsonObject && args !is kotlinx.serialization.json.JsonNull
+        val body = if (apart) JsonObject((item as JsonObject) - "arguments") else item
+        runCatching { json.decodeFromJsonElement(CardException.serializer(), body).let { if (apart) it.copy(argumentsUnread = true) else it } }.getOrNull()
+      }
+      return HeldRead(read, items.size - read.size)
+    }
+
     /** What the person reads when this phone can't approve until they sign in again. */
     val APPROVAL_KEY_LOST: String get() = Words.Approval.keyLost
 
