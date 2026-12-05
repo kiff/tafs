@@ -8,6 +8,9 @@
 import type { Run, SessionEvent } from "./agents.js";
 import type { RequestView } from "./work.js";
 import { ANSWER_MAX } from "./request.js";
+import { answerOf, line, plain } from "./plain.js";
+
+export { line, plain };
 
 /** The kinds a run writes; a body past what a card holds was kept as a file. */
 export const RESULT_KINDS = ["summary", "list", "table"] as const;
@@ -59,16 +62,6 @@ export interface ThreadResult {
 }
 
 const chars = (s: string) => [...s].length;
-
-/** s as plain text: line breaks and tabs kept, every other control, format or direction character taken out, trimmed. */
-export function plain(s: string): string {
-  return s.replace(/[\p{Cc}\p{Cf}�]/gu, (c) => (c === "\n" || c === "\t" ? c : "")).trim();
-}
-
-/** s as plain text on one line. */
-export function line(s: string): string {
-  return plain(s).split(/\s+/u).filter(Boolean).join(" ");
-}
 
 const str = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
 const list = (v: unknown): unknown[] | undefined => (Array.isArray(v) ? v : undefined);
@@ -141,12 +134,10 @@ export function threadResult(r: Run, view: RequestView, from: string, events: Se
   const state: ThreadResult["state"] = view.state === "done" ? "done"
     : view.state === "working" || view.state === "retrying" ? "working"
     : view.state === "waiting" || view.state === "needs_you" ? "waiting" : "stopped";
-  const answer = state === "done" && !result ? (r.output ?? "").trim() : "";
-  const cut = answer.length > ANSWER_MAX;
   return {
     id: `result.${r.id}`, at: r.created, session: r.session, run: r.id, from, state,
     ...(state === "waiting" && view.waiting_for ? { waits_on: "app" as const } : {}),
     ...(result ? { result } : {}),
-    ...(answer ? { answer: cut ? answer.slice(0, ANSWER_MAX) : answer } : {}), ...(cut ? { answer_cut: true as const } : {}),
+    ...(state === "done" && !result ? answerOf(r.output, ANSWER_MAX) : {}),
   };
 }

@@ -10,6 +10,7 @@ import type { Sent } from "./doors/model.js";
 import { foldRetried, stepWords, type ToolTitles } from "./steps.js";
 import { failedLine, requestOf, type RequestView, timeIn, whenIn } from "./work.js";
 import { handoffTaf, isHandoffSource } from "./runsource.js";
+import { answerOf } from "./plain.js";
 
 /** One step of a request: what happened, and a line under it with its time, written in the account's zone. */
 export interface RequestStep {
@@ -131,7 +132,6 @@ export function requestDetail(r: Run, events: SessionEvent[], sent: Sent[], zone
     case "failed": steps.push({ label: w.work_failed, line: view.code ? view.line : r.error ? failedLine(r.error, lang) : at(r.updated), state: "failed" }); break;
   }
   const asked = r.requester?.kind === "member" || r.requester?.kind === "agent" ? r.requester.id === reader : true;
-  const answer = view.state === "done" && asked && r.requester?.kind !== "door" && !(r.source && DOOR[r.source]) ? (r.output ?? "").trim() : "";
-  const cut = answer.length > ANSWER_MAX;
-  return { ...view, from, ...(answer ? { answer: cut ? answer.slice(0, ANSWER_MAX) : answer } : {}), ...(cut ? { answer_cut: true as const } : {}), steps };
+  const answers = view.state === "done" && asked && r.requester?.kind !== "door" && !(r.source && DOOR[r.source]);
+  return { ...view, from, ...(answers ? answerOf(r.output, ANSWER_MAX) : {}), steps };
 }

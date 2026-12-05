@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CARD, checkedResult, RESULT_MAX } from "../src/cloud/result.js";
+import { answerOf } from "../src/cloud/plain.js";
+import { ANSWER_MAX } from "../src/cloud/request.js";
+import { CARD, checkedResult, RESULT_MAX, threadResult } from "../src/cloud/result.js";
+import type { Run } from "../src/cloud/agents.js";
+import type { RequestView } from "../src/cloud/work.js";
 
 /** The cases every app reads too (vectors/taf-result.json): what tafs cloud serves for each result kiff/agents kept. */
 const vectors = JSON.parse(readFileSync(new URL("../../vectors/taf-result.json", import.meta.url), "utf8")) as {
@@ -51,5 +55,40 @@ describe("a run's result, checked again (result.ts)", () => {
     expect(checkedResult({ ...base, kind: "file", of: "list", file: { id: "../x", name: "a.txt", type: "text/plain", size: 1 } })).toBeUndefined();
     expect(checkedResult({ ...base, kind: "file", of: "list", file: { id: "f1", name: "a.html", type: "text/html", size: 1 } })).toBeUndefined();
     expect(checkedResult("a string")).toBeUndefined();
+  });
+
+  it("keeps the joiners words need: Persian, the Indic scripts and emoji sequences draw as written", () => {
+    const r = checkedResult({ kind: "list", title: "می\u200cخواهم", spoken: { short: "क्\u200dष" },
+      body: { items: ["\u{1F469}\u200d\u{1F4BB} team"] } });
+    expect(r).toEqual({ kind: "list", title: "می\u200cخواهم", spoken: { short: "क्\u200dष" },
+      body: { items: ["\u{1F469}\u200d\u{1F4BB} team"] } });
+  });
+});
+
+describe("a run's plain answer, when it wrote no result (plain.ts answerOf)", () => {
+  const done = { state: "done" } as unknown as RequestView;
+  const run = (output: string) => ({ id: "run_1", session: "ses_1", created: "2026-12-05T16:00:00Z", output }) as unknown as Run;
+
+  it("is plain text, as a result is: no control, format or direction character", () => {
+    const t = threadResult(run("Invoice\u202e fdp.exe\u0007 from Acme.\u2066\nPaid."), done, "From Gmail", []);
+    expect(t.state).toBe("done");
+    expect(t.result).toBeUndefined();
+    expect(t.answer).toBe("Invoice fdp.exe from Acme.\nPaid.");
+  });
+
+  it("stands when the run's result doesn't check, and is as plain", () => {
+    const events = [{ run: "run_1", seq: 1, kind: "result", body: { kind: "chart", title: "t", spoken: { short: "s" }, body: { text: "x" } } }];
+    const t = threadResult(run("One email\u200b."), done, "From Gmail", events as never);
+    expect(t.result).toBeUndefined();
+    expect(t.answer).toBe("One email.");
+  });
+
+  it("is cut by characters, never inside one", () => {
+    const a = answerOf("\u{1F4E7}".repeat(ANSWER_MAX + 1), ANSWER_MAX);
+    expect(a.answer_cut).toBe(true);
+    expect([...a.answer!]).toHaveLength(ANSWER_MAX);
+    expect(a.answer!.endsWith("\u{1F4E7}")).toBe(true);
+    expect(answerOf("\u0007\u202e ", ANSWER_MAX)).toEqual({});
+    expect(answerOf(undefined, ANSWER_MAX)).toEqual({});
   });
 });

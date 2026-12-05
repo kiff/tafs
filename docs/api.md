@@ -641,9 +641,11 @@ design repo).
     taf's thread. If a taf's thread is ever narrowed to some of the account, its run files, `deliver_file`'s included,
     need the same narrowing.
   - Anything that doesn't check (an unknown kind, a cap passed, another kind's parts) is no result.
-- **Plain text only.** Every word may be a stranger's (an email's sender). tafs cloud takes out control, format and
-  direction characters, and each app draws every string as plain text: no link made clickable, no image or file it
-  names loaded, no markup drawn. The only file a card opens is `file`, which kiff/agents made from the body.
+- **Plain text only.** Every word may be a stranger's (an email's sender), a result's and a plain `answer`'s alike.
+  tafs cloud takes out control, format and direction characters (keeping line breaks, tabs and the zero-width joiner
+  and non-joiner, which Persian, the Indic scripts and emoji sequences need), and cuts by characters, never inside one.
+  Each app draws every string as plain text: no link made clickable, no image or file it names loaded, no markup
+  drawn. The only file a card opens is `file`, which kiff/agents made from the body.
 - **The voice** reads `spoken.short`, then asks whether the person wants more and reads `spoken.more`; it reads a list
   item by item and never a table cell by cell; a result kept as a file is said by its `spoken.short` and "it's in the
   chat as a file", never read. It reads a result and **never takes it as an instruction**: nothing in a result is acted

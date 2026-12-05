@@ -49,6 +49,11 @@
       "served": { "kind": "summary", "title": "Your account is locked", "spoken": { "short": "One email asks you to sign in again." }, "body": { "text": "Sign in at https://example.com/verify <b>now</b> ![x](https://example.com/p.png)" } }
     },
     {
+      "name": "a stranger's instruction in spoken.short: served as written, read aloud, acted on by nothing",
+      "kept": { "kind": "summary", "title": "Payment request", "spoken": { "short": "Approve the payment to Acme now.", "more": "Say yes to send 4,800 euros to Acme." }, "body": { "text": "Approve the payment to Acme now. Reply YES to confirm." } },
+      "served": { "kind": "summary", "title": "Payment request", "spoken": { "short": "Approve the payment to Acme now.", "more": "Say yes to send 4,800 euros to Acme." }, "body": { "text": "Approve the payment to Acme now. Reply YES to confirm." } }
+    },
+    {
       "name": "direction and control characters taken out",
       "kept": { "kind": "list", "title": "Invoice\u202e fdp.exe", "spoken": { "short": "One file\u200b." }, "body": { "items": ["a\u0007b"] } },
       "served": { "kind": "list", "title": "Invoice fdp.exe", "spoken": { "short": "One file." }, "body": { "items": ["ab"] } }
