@@ -460,11 +460,14 @@ things (`runtime/src/cloud/approval.ts`):
   most 64, `tool` as planque names it before KIFF's suffix (`send_reply`, not `send_reply_k3f9`),
   since the rules are agreed before the tools are declared. A taf with no tools (a door that answers
   by itself) has `rules: []`: the owner agrees to the notice's words and to no tool, so a Card
-  covering a write after it is still refused as never agreed. In a conversation that connects an
-  app (a sign-in or a connection's approval shown, or a connection asked of planque), `rules: []`
-  lists nothing the taf may do: tafs cloud refuses an `agree` to that notice, by its button or its
-  old form in a message (409 `rules_blank`), and the owner taps Change them so Coach lists each
-  tool, its reads too (`handler.ts`, `blankRulesAgree`). The `confirm` that agrees to them
+  covering a write after it is still refused as never agreed. No Agree goes through blind
+  (`handler.ts`, `blindRulesAgree`): tafs cloud refuses an `agree`, by its button or its old form
+  in a message (409 `rules_blank`), when the notice isn't in the conversation, when its text has
+  fewer rows than it has rules (the apps draw the text, one row a rule, so a rule without a row
+  isn't drawn), or when its `rules` is `[]` in a conversation that connects an app (a sign-in or a
+  connection's approval shown, or a connection asked of planque), where it lists nothing the taf
+  may do. The owner taps Change them, and Coach shows each tool, its reads too. A conversation
+  tafs cloud can't read answers 503 `chat_unread`: the Agree waits, never goes through unchecked. The `confirm` that agrees to them
   names it (`agrees: "<notice id>"`), and the owner agrees by tapping its option `agree`. The
   apps draw both cards as before and ignore the fields. At the check, tafs cloud reads the card's
   conversation with the person's access and takes the newest agreement: only the person's own
