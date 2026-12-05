@@ -121,8 +121,13 @@ export interface WaitOnOwner { kind: "app_event"; trigger: string; grant: string
  */
 export function waitsOnOwner(live: KnobSetting | undefined, appEvents: Trigger[] | undefined): WaitOnOwner[] {
   const events = (live?.wakes ?? []).filter((t) => t.kind === "app_event");
-  return events.flatMap((t, i) => appEvents?.some((a) => a.subscription && sameAppEvent(a, t)) ? []
+  return events.flatMap((t, i) => subscriptionOf(t, appEvents) ? []
     : [{ kind: "app_event" as const, trigger: `trg_event_${i + 1}`, grant: t.grant ?? "", event: t.event ?? "" }]);
+}
+
+/** planque's subscription for an app event, as recorded: the one lookup the dial's stop and `waits_on_owner` both read. */
+function subscriptionOf(t: Trigger, appEvents: Trigger[] | undefined): string | undefined {
+  return appEvents?.find((a) => a.subscription && sameAppEvent(a, t))?.subscription;
 }
 
 /** A door as the doors list gives it. */
@@ -246,7 +251,7 @@ export function knobOf(input: KnobInput): Knob {
   // Any connected app's event the live version wakes on: its own stop, named as the owner picked it.
   for (const [i, t] of (k.setting?.wakes ?? []).filter((x) => x.kind === "app_event").entries()) {
     const name = (t.name ?? t.event ?? "").slice(0, 100);
-    const subscription = k.appEvents?.find((a) => sameAppEvent(a, t))?.subscription;
+    const subscription = subscriptionOf(t, k.appEvents);
     const approval = { state: subscription ? "approved" as const : "needed" as const, grant: t.grant ?? "", event: t.event ?? "", config: t.config ?? {},
       ...(subscription ? { subscription } : {}) };
     const unanswered = k.unansweredEvents?.find((u) => u.grant === t.grant && u.event === t.event)?.line;
