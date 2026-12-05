@@ -11,7 +11,8 @@
     "Greenwich": "a time zone id the system knows, never shown: zones fixed by definition (AppModel.sameTime)",
     "Universal": "a time zone id the system knows, never shown: zones fixed by definition (AppModel.sameTime)",
     "Zulu": "a time zone id the system knows, never shown: zones fixed by definition (AppModel.sameTime)",
-    "[tel:+15551234](tel:+15551234) [https://shop.example/orders/5098](https://shop.example/orders/5098)": "a UI test's links in the sample's answer, each labelled with its own address, shown only with -sampleReplyLinks (LinkLongPressUITests)"
+    "[tel:+15551234](tel:+15551234) [https://shop.example/orders/5098](https://shop.example/orders/5098)": "a UI test's links in the sample's answer, each labelled with its own address, shown only with -sampleReplyLinks (LinkLongPressUITests)",
+    "approval card not drawn: ": "the diagnostics, never shown"
   },
   "App/DoorsModel.swift": {
     "Ana": "the sample's people",
@@ -27,7 +28,11 @@
     "not now": "an answer sent to tafs cloud",
     "signed in": "an answer sent to tafs cloud",
     " · it didn't go through: ": "tafs cloud's English words for a failed answer, read as data, never shown",
-    "already approved": "a card's answer in the form the cards read, data, never shown"
+    "already approved": "a card's answer in the form the cards read, data, never shown",
+    "no-app card marked unsignable (draft, no grant, signs.card false)": "the diagnostics, never shown",
+    "no-app card without its words yet": "the diagnostics, never shown",
+    "card names no grant and no draft": "the diagnostics, never shown",
+    "card's grant not in planque's list (\\(grants.count) listed)": "the diagnostics, never shown"
   },
   "Services/HaltAllIntent.swift": {
     "Stop my \\(.applicationName)": "Siri's phrase: the key of each language's AppShortcuts.strings",
