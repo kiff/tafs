@@ -27,8 +27,6 @@
     "signed in": "an answer sent to tafs cloud",
     "Coach can't drive: ${ErrorWords.of(e)}": "the drive's diagnostics, never shown",
     "another account or conversation": "a cancellation's reason, never shown",
-    "hold off": "the sample's keywords, never shown",
-    "carry on": "the sample's keywords, never shown",
     "kiff.alerts-offered#": "a storage key on this phone, never shown",
     "tafs.ready-hidden#": "a storage key on this phone, never shown",
     "connections read: planque ${e.status}": "the diagnostics, never shown",
@@ -187,7 +185,9 @@
     "Its messages and the files you added to it are deleted now, for good. Anything it saved to Memory stays there until you remove it. What was already done stays done, and what it did stays in your Record.": "an English stand-in while tafs cloud sends no words for deleting a chat (an older cloud)"
   },
   "kiff/KiffClient.kt": {
-    "a purchase has no browser line": "a programming error's message, never shown to a person"
+    "a purchase has no browser line": "a programming error's message, never shown to a person",
+    "no held calls list": "a read error's message for the device's log, never shown",
+    "held calls left out, unread: $unread": "the device's log, never shown"
   },
   "model/CoachWords.kt": {
     "asked again": "tafs cloud's stored answer, a wire value it sends, compared and never shown",
