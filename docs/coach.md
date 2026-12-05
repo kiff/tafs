@@ -678,9 +678,10 @@ Android: `KnobDraftCard`.
 
 Once a version is live, Coach shows `{type: "app_event", taf_id, version, trigger}` for each app event
 it still waits on (the knob's `waits_on_owner`). The app draws that card from the live dial's stop
-named by `trigger`: its label, its words and its state, all tafs cloud's, under the taf's own name. **Approve** is the dial's
-own approval (the approval key, then planque's subscription, then tafs cloud's record), and the card
-is answered approved. **Not now** answers it declined. When the card has no version, the knob's live version isn't
+named by `trigger`: its label, its words and its state, all tafs cloud's, under the taf's own name. **Approve** opens the
+same sheet as When's stop (what the event listens to and its filters, exactly as they'll be subscribed), and that sheet's
+approval is the dial's own (the approval key, then planque's subscription, then tafs cloud's record); only then is the card
+answered approved. **Not now** answers it declined. Only a person who manages the taf gets either button, as on the dial. When the card has no version, the knob's live version isn't
 the card's, or the stop isn't there, the card says a newer dial replaced it and approves nothing. On Android:
 `AppEventCard`. On iPhone and iPad: `AppEventCard`, whose Approve opens the Starts when stop's own sheet
 (`AppEventApprovalSheet`: the event's filters, then Face ID), and the card is answered approved only once that went through.

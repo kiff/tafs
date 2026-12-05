@@ -1102,14 +1102,18 @@ fun ProfileWordsLines(words: bot.tafs.app.kiff.ProfileWords) {
 
 /**
  * Coach's app-event card (approvals in Coach): after a version goes live, one card for each app event it waits on, so the person
- * approves it where they are. Everything is the live dial's: the stop's label, words and state, and its Approve is the dial's own
- * ([CoachActions.approveEvent]: the approval key, then planque, then tafs cloud's record). Whether it's approved is tafs cloud's
- * answer. A card whose version is no longer the live one says a newer dial replaced it and approves nothing.
+ * approves it where they are. Everything is the live dial's: the stop's label, words and state, and its Approve is the dial's own:
+ * the same sheet as When's ([EventApprovalSheet]: what it listens to and its filters, exactly as they'll be subscribed), then
+ * [CoachActions.approveEvent] (the approval key, then planque, then tafs cloud's record), so nothing is approved unseen. Only a
+ * person who manages the taf gets Approve and Not now, as on the dial. Whether it's approved is tafs cloud's answer. A card whose
+ * version is no longer the live one says a newer dial replaced it and approves nothing.
  */
 @Composable
 private fun AppEventCard(c: SetupComponent, state: AppState, answered: String?, error: String?, actions: CoachActions) {
   val taf = c.knobTaf?.let { id -> state.tafs.firstOrNull { it.cloudId == id || it.id == id } }
   val scope = rememberCoroutineScope()
+  // The stop whose sheet is open: its filters shown before anything is signed.
+  var approving by remember(c.id) { mutableStateOf(false) }
   if (taf != null) LaunchedEffect(taf.id, c.version) { actions.loadKnob(taf.id) }
   if (answered != null) {
     Text(answered, style = scaled(14, FontWeight.Medium, Theme.dim), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -1130,7 +1134,7 @@ private fun AppEventCard(c: SetupComponent, state: AppState, answered: String?, 
         if (stop.approval?.needed != true) {
           // Approved, in tafs cloud's word for it.
           stop.state?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, FontWeight.SemiBold, Theme.soft)) }
-        } else {
+        } else if (state.manages(taf.id)) {
           error?.let { Text(it, style = scaled(13, color = Theme.no)) }
           state.knobErrors[taf.id]?.let { Text(it, style = scaled(13, color = Theme.no)) }
           val busy = taf.id in state.approvingEvent
@@ -1138,12 +1142,26 @@ private fun AppEventCard(c: SetupComponent, state: AppState, answered: String?, 
             ApprovalGate {
               OutlineButton(
                 stop.tap?.takeIf { it.isNotBlank() } ?: bot.tafs.app.model.KnobWords.APPROVE_ONCE,
-                { scope.launch { if (actions.approveEvent(taf.id, stop.id)) actions.answer("app_event", c.id, "approved") } },
+                { approving = true },
                 Modifier.weight(1f).confirms(),
                 enabled = !busy,
               )
             }
             OutlineButton(Words.Common.notNow, { actions.answer("app_event", c.id, "declined") }, Modifier.weight(1f), color = Theme.soft, enabled = !busy)
+          }
+          if (approving) {
+            EventApprovalSheet(
+              stop, busy = busy, error = state.knobErrors[taf.id],
+              onApprove = {
+                scope.launch {
+                  if (actions.approveEvent(taf.id, stop.id)) {
+                    approving = false
+                    actions.answer("app_event", c.id, "approved")
+                  }
+                }
+              },
+              onClose = { approving = false },
+            )
           }
         }
       }

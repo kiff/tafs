@@ -927,7 +927,10 @@ is the door reply's alone. A `taf` live update reads it again where the page has
 **A taf's door tools and their Cards** (`send_connect`, docs/doors.md, "Connecting them"; `SendConnectStep` under the doors in
 Setup › Starts when): while the taf has an open email door and its two door tools or their Cards aren't given yet, tafs cloud's
 step is drawn in its own words (title, why, what any other address does) with a line for each tool to connect, or each Card in
-KIFF's own lines. One button, **Approve with your fingerprint** (the app's own words: tafs cloud sends none for it yet), gives it
+KIFF's own lines. With door_answer's Card in the step, tafs cloud's `rule` ("Answers to these addresses, up to {count} a day, go
+without asking; any other send asks you") is drawn in place of what any other address does, its `{count}` filled with that Card's
+own daily count (`DoorSendConnect.anyOtherLine`, `DoorSendCheck.answerLimit`). With no rule, no Card to read it from (the batch
+step), no slot or a count that doesn't read, the other line is drawn as before: the app never says a count it can't read. One button, **Approve with your fingerprint** (the app's own words: tafs cloud sends none for it yet), gives it
 (`AppModel.giveDoorTools`). The step is read again first, and one that changed since it was drawn is drawn again with nothing
 signed. Then the phone holds it to the step's words (`DoorSendCheck`, against the shared `vectors/door-send-connect.json`, 34
 cases):
@@ -1295,6 +1298,8 @@ like this one go on their own.
 - **Coach's install** (`KiffMapping.install`, a held `version_install` of Coach's own agent) keeps KIFF's title
   ("Install a version") but isn't drawn as a call: no Details (its `n` and `taf` arguments) and no reason badge,
   since installing is asked every time by design, never something outside the Card. Its Install button says the rest.
+  Any held `version_install` that isn't Coach's readable install (its `taf` or `n` doesn't read, Coach's agent isn't known yet, or another agent holds it) is listed with Refuse only (`needs_you.held_unreadable`), never as an ordinary
+  call that Approve once could answer, which would tell Coach "approved" for a version that isn't live.
   Installing that version from anywhere else (the dial's card in a chat, Versions) answers it too (`AppModel.coachHeldInstall`),
   so it leaves Needs you and Coach doesn't ask again for a version that's live. With a Card, the Card's confirm names it and
   the one fingerprint covers both. With no Card, or a KIFF that doesn't take it with the confirm, it's approved once the
