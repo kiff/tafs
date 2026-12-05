@@ -486,10 +486,16 @@ extension TafsCloud {
             /// encrypted"), drawn as sent; nil when it names nobody.
             var holder: String?
             var holderWords: String?
-            enum CodingKeys: String, CodingKey { case entry, kind, state, grant, how, holder, holderWords = "holder_words" }
-            init(entry: String, kind: String = "", state: String = "available", grant: String? = nil, how: String = "", holder: String? = nil, holderWords: String? = nil) {
+            /// What this route connects, under its title, in tafs cloud's words; nil when it sends none.
+            var subtitle: String?
+            /// Its key goes with the owner's own login at the vendor (`login`): Connect on this route asks for it first.
+            var login = false
+            enum CodingKeys: String, CodingKey { case entry, kind, state, grant, how, holder, holderWords = "holder_words", subtitle, login }
+            init(entry: String, kind: String = "", state: String = "available", grant: String? = nil, how: String = "", holder: String? = nil, holderWords: String? = nil,
+                 subtitle: String? = nil, login: Bool = false) {
                 self.entry = entry; self.kind = kind; self.state = state; self.grant = grant
                 self.how = how; self.holder = holder; self.holderWords = holderWords
+                self.subtitle = subtitle; self.login = login
             }
             init(from decoder: Decoder) throws {
                 let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -500,6 +506,8 @@ extension TafsCloud {
                 how = ((try? c.decodeIfPresent(String.self, forKey: .how)) ?? nil) ?? ""
                 holder = Self.words(c, .holder)
                 holderWords = Self.words(c, .holderWords)
+                subtitle = Self.words(c, .subtitle)
+                login = ((try? c.decodeIfPresent(Bool.self, forKey: .login)) ?? nil) ?? false
             }
             /// tafs cloud's words through `visible`, as every other line of theirs; empty is none.
             static func words<K: CodingKey>(_ c: KeyedDecodingContainer<K>, _ k: K) -> String? {

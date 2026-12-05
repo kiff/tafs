@@ -176,11 +176,14 @@ it names nobody.
 On iPhone and iPad every Connect opens the app's **Connect** screen (`ConnectScreen`): an app's row, its Connect, and
 **Connect <app> for another taf** under its connections. It reads **Pick the taf, then sign in.**, then **For**, the tafs
 that need the app (`needed_by`), and nothing is picked, even when there's only one taf. A taf's own Connect apps picks that
-taf already. Under **Sign in** comes tafs cloud's first sign-in route, then **Other ways**: each other route in tafs cloud's
-order, as the app's server, a sign-in through a provider, or the app's key (**Use a key**). Each way's line says how it
-connects and who keeps it, in tafs cloud's words (“Sign-in · Composio holds it”, “Key · tafs keeps it encrypted”). Every
-way waits for a taf, then starts on its own route (`POST /v1/connect/apps/{route entry}`), and its approval opens over the
-screen. A route not set up yet isn't offered. With no taf that needs the app, the screen says to set one up and offers
+taf already. tafs cloud's first route leads, since it ranks a sign-in before a key: **Sign in** with **Sign in to <app>**,
+or **Key** with **Use a key** when there's no sign-in, or when the account already holds a key route. Then come **Other ways**:
+each other route in tafs cloud's order, as the app's server, a sign-in through a provider, or the app's key (**Use a key**),
+with its own subtitle. Each way's line says how it connects ("Sign-in" or "Key") and then who keeps it, in tafs cloud's words
+(“Sign-in · Composio holds it”, “Key · tafs keeps it encrypted”). Every way waits for a taf, then starts on its own route
+(`POST /v1/connect/apps/{route entry}`), asking first for the owner's login where that route takes one (`login`). Its
+approval opens over the screen. A row whose only action is Ask Coach opens Coach from that button alone; its body opens
+nothing. A route not set up yet isn't offered. With no taf that needs the app, the screen says to set one up and offers
 Coach. Some parts aren't drawn until something backs them: **A new taf** waits until Coach can be opened with the app
 named, “Every <app> tool” waits for the tools list, and there's no approval on another device because the phone approves
 in place.

@@ -173,7 +173,8 @@ struct ConnectAppsView: View {
         if AppModel.opensConnections(app, in: model.grants) {
             NavigationLink { AppConnectionsView(app: app) } label: { cells(app, said) }
                 .accessibilityIdentifier("connect.manage." + app.entry)
-        } else if app.needsSetup || route(app) == .noTaf {
+        } else if app.needsSetup || route(app) == .noTaf || route(app) == .askCoach {
+            // Ask Coach is its button's alone, as on Android: the row's body opens nothing there.
             cells(app, said)
         } else {
             // The row's body opens its Connect screen too, as its Connect does: never a tap that does nothing.

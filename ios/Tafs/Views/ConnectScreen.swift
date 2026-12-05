@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The ways to connect an app, as the Connect screen shows them: one sign-in first,
-/// then the other ways, each in tafs cloud's route order. Only the routes tafs cloud sends: a route not set up for
+/// The ways to connect an app, as the Connect screen shows them: tafs cloud's chosen route first (a sign-in before a
+/// key, as it ranks them), then the other ways, in its order. Only the routes tafs cloud sends: a route not set up for
 /// anyone to connect yet is left out, and an app from a tafs cloud before `routes` has its own entry as its one way.
 struct ConnectWays: Equatable {
     struct Way: Equatable {
@@ -12,26 +12,29 @@ struct ConnectWays: Equatable {
         let own: Bool
         /// Who keeps its sign-in or key, in tafs cloud's words ("Composio holds it"); nil when it names nobody.
         let holderWords: String?
+        /// What it connects, in tafs cloud's words; nil when it sends none.
+        var subtitle: String? = nil
+        /// Its key goes with the owner's own login at the vendor: the email is asked first.
+        var login = false
     }
 
-    /// The sign-in that leads: tafs cloud's first sign-in route. nil when the app has none (a key only).
-    let signIn: Way?
+    /// The way that leads: tafs cloud's first route. nil only when there's none to offer.
+    let lead: Way?
     /// Every other way, in tafs cloud's order.
     let others: [Way]
 
     static func of(_ app: TafsCloud.ConnectApps.App) -> ConnectWays {
         let ways: [Way]
         if app.routes.isEmpty {
-            ways = app.needsSetup ? [] : [Way(entry: app.entry, key: app.takesKey, own: !app.entry.hasPrefix("connector:"), holderWords: nil)]
+            ways = app.needsSetup ? [] : [Way(entry: app.entry, key: app.takesKey, own: !app.entry.hasPrefix("connector:"), holderWords: nil, login: app.login)]
         } else {
             ways = app.routes.filter { $0.state != "needs_setup" }.map { r in
                 // A route from a tafs cloud before `how` says nothing of it: the row's own how stands for the row's own route.
                 let key = r.how.isEmpty ? (r.entry == app.entry && app.takesKey) : r.how == "key"
-                return Way(entry: r.entry, key: key, own: r.kind == "own", holderWords: r.holderWords)
+                return Way(entry: r.entry, key: key, own: r.kind == "own", holderWords: r.holderWords, subtitle: r.subtitle, login: r.login)
             }
         }
-        let lead = ways.first { !$0.key }
-        return ConnectWays(signIn: lead, others: ways.filter { $0 != lead })
+        return ConnectWays(lead: ways.first, others: Array(ways.dropFirst()))
     }
 
     /// A way's line: how it connects, then who keeps it, as the connection rows say it ("Sign-in · Composio holds it").
@@ -48,6 +51,10 @@ struct ConnectWays: Equatable {
     static func button(_ way: Way) -> String {
         way.key ? Words.Connect.V2.useKey : Words.Connect.Apps.connect
     }
+
+    /// The leading way's heading and button: Sign in and Sign in to <app>, or Key and Use a key on a key route.
+    static func leadHeading(_ way: Way) -> String { way.key ? Words.Connect.How.key : Words.Connect.How.signIn }
+    static func leadButton(_ way: Way, app: String) -> String { way.key ? Words.Connect.V2.useKey : Words.Connect.V2.signInTo(app: app) }
 }
 
 /// Connect <app>: **For** first, then
@@ -95,28 +102,25 @@ struct ConnectScreen: View {
                     .padding(.vertical, 4)
                 }
             } header: { Text(Words.Connect.V2.for) }
-            if let lead = ways.signIn {
+            if let lead = ways.lead {
                 Section {
                     VStack(alignment: .leading, spacing: 10) {
-                        Button(starting == lead.entry ? Words.Common.loading : Words.Connect.V2.signInTo(app: app.displayName)) { connect(lead) }
+                        Button(starting == lead.entry ? Words.Common.loading : ConnectWays.leadButton(lead, app: app.displayName)) { connect(lead) }
                             .buttonStyle(PrimaryButtonStyle())
                             .disabled(picked == nil || starting != nil)
                             .accessibilityIdentifier("connect.screen.signIn")
-                        Label(ConnectWays.line(lead), systemImage: "person")
+                        Label(ConnectWays.line(lead), systemImage: lead.key ? "key" : "person")
                             .scaledFont(14).foregroundColor(Theme.soft)
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("connect.screen.signIn.line")
                     }
                     .padding(.vertical, 6)
-                } header: { Text(Words.Connect.How.signIn) }
+                } header: { Text(ConnectWays.leadHeading(lead)) }
             }
             if !ways.others.isEmpty {
                 Section {
                     ForEach(ways.others, id: \.entry) { way in other(way) }
-                } header: {
-                    // With no sign-in to lead, the ways are the only ones: no "Other ways" over them.
-                    if ways.signIn != nil { Text(Words.Connect.V2.otherWays) }
-                }
+                } header: { Text(Words.Connect.V2.otherWays) }
             }
         }
         .scrollContentBackground(.hidden)
@@ -151,6 +155,10 @@ struct ConnectScreen: View {
         BesideOrUnder(textLeast: BesideOrUnder.rowLeast, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(ConnectWays.title(way, app: app.displayName)).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
+                if let subtitle = way.subtitle {
+                    Text(subtitle).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.soft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Text(ConnectWays.line(way)).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.dim)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -166,7 +174,7 @@ struct ConnectScreen: View {
     private func connect(_ way: ConnectWays.Way) {
         guard let taf = picked else { return }
         // A key that goes with the owner's login at the vendor: the email first, then the connection with it.
-        if app.login && way.key {
+        if way.login {
             askingEntry = way.entry
             askingLogin = ConnectAppsView.LoginAsk(app: app, taf: taf)
             return
