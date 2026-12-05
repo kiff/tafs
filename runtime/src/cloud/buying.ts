@@ -14,7 +14,7 @@
  * Also here, the lines tafs cloud builds after a purchase (§4.7 steps 2–5), never the model: what was sent to the shop,
  * where its document was filed, and the Record's closing line, with KIFF's amount written from minor units.
  */
-import { TAX_ID_FREE_MAX, TAX_IDS, taxIdOf } from "./taxids.js";
+import { TAX_ID_FREE_MAX, taxIdOf, taxIdShaped } from "./taxids.js";
 import { HIDDEN } from "./brand.js";
 import { addressOf, type CardAddress, isCheckoutPay } from "./rules.js";
 import type { VendorPlace } from "./places.js";
@@ -102,8 +102,8 @@ export function profileOf(body: unknown, company: boolean, tafs: ReadonlySet<str
     const address = addressOf(i.address) ?? refuse("invoice", "the invoice address is line1, postal_code, city and a two-letter country");
     const vat = i.vat_number === undefined ? undefined : taxIdOf(i.vat_number, address.country);
     if (i.vat_number !== undefined && !vat) {
-      const listed = TAX_IDS[address.country.toUpperCase()];
-      refuse("vat_number", listed ? `the ${listed.name} isn't written as ${address.country.toUpperCase()}'s are on an invoice` : `the tax id is one line of 1 to ${TAX_ID_FREE_MAX} characters, as on the company's own invoices`);
+      const name = taxIdShaped(address.country);
+      refuse("vat_number", name ? `the tax id doesn't match the ${address.country.toUpperCase()} ${name} shape on an invoice` : `the tax id is one line of 1 to ${TAX_ID_FREE_MAX} characters, as on the company's own invoices`);
     }
     invoice = { name: i.name as string, address, ...(vat ? { vat_number: vat } : {}) };
   }
@@ -173,20 +173,39 @@ export function sentLine(shop: string, fields: readonly string[]): string | unde
   return went.length ? `Sent to ${shop}: ${went.map((f) => SENT_WORDS[f]).join(", ")}.` : undefined;
 }
 
-/** ISO 4217 currencies with no minor unit, with three, and with four; every other has two. */
+/**
+ * ISO 4217 list one's currencies by their minor digits: none, two, three and four (vectors/currency-digits.json's
+ * `digits`, code for code). A code ISO lists with no digits (metals, the SDR, testing codes), or one not on the list, has
+ * none of these, so no amount is written in it at a guessed exponent.
+ */
+const EXPONENT_2 = new Set([
+  "AED", "AFN", "ALL", "AMD", "AOA", "ARS", "AUD", "AWG", "AZN", "BAM", "BBD", "BDT", "BMD", "BND", "BOB", "BOV",
+  "BRL", "BSD", "BTN", "BWP", "BYN", "BZD", "CAD", "CDF", "CHE", "CHF", "CHW", "CNY", "COP", "COU", "CRC", "CUP",
+  "CVE", "CZK", "DKK", "DOP", "DZD", "EGP", "ERN", "ETB", "EUR", "FJD", "FKP", "GBP", "GEL", "GHS", "GIP", "GMD",
+  "GTQ", "GYD", "HKD", "HNL", "HTG", "HUF", "IDR", "ILS", "INR", "IRR", "JMD", "KES", "KGS", "KHR", "KPW", "KYD",
+  "KZT", "LAK", "LBP", "LKR", "LRD", "LSL", "MAD", "MDL", "MGA", "MKD", "MMK", "MNT", "MOP", "MRU", "MUR", "MVR",
+  "MWK", "MXN", "MXV", "MYR", "MZN", "NAD", "NGN", "NIO", "NOK", "NPR", "NZD", "PAB", "PEN", "PGK", "PHP", "PKR",
+  "PLN", "QAR", "RON", "RSD", "RUB", "SAR", "SBD", "SCR", "SDG", "SEK", "SGD", "SHP", "SLE", "SOS", "SRD", "SSP",
+  "STN", "SVC", "SYP", "SZL", "THB", "TJS", "TMT", "TOP", "TRY", "TTD", "TWD", "TZS", "UAH", "USD", "USN", "UYU",
+  "UZS", "VED", "VES", "WST", "XAD", "XCD", "XCG", "YER", "ZAR", "ZMW", "ZWG",
+]);
 const EXPONENT_0 = new Set(["BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX", "UYI", "VND", "VUV", "XAF", "XOF", "XPF"]);
 const EXPONENT_3 = new Set(["BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND"]);
 const EXPONENT_4 = new Set(["CLF", "UYW"]);
 
-export function exponentOf(currency: string): number {
+/** A currency's minor digits, in either case (a payment company writes "eur"); null for a code with none or not on the list. */
+export function exponentOf(currency: string): number | null {
   const c = currency.toUpperCase();
-  return EXPONENT_0.has(c) ? 0 : EXPONENT_3.has(c) ? 3 : EXPONENT_4.has(c) ? 4 : 2;
+  return EXPONENT_2.has(c) ? 2 : EXPONENT_0.has(c) ? 0 : EXPONENT_3.has(c) ? 3 : EXPONENT_4.has(c) ? 4 : null;
 }
 
-/** KIFF's amount in minor units, written in its currency's exponent with the code after it: "12.50 EUR", "1500 JPY". */
+/**
+ * KIFF's amount in minor units, written in its currency's exponent with the code after it: "12.50 EUR", "1500 JPY".
+ * A currency with no digits on ISO's list is refused, as a malformed amount is, never written at a guessed exponent.
+ */
 export function moneyOf(minor: number, currency: string): string {
-  if (!Number.isSafeInteger(minor) || minor < 0 || !/^[A-Za-z]{3}$/.test(currency)) throw new RangeError("an amount is whole minor units and a three-letter currency");
-  const e = exponentOf(currency);
+  const e = /^[A-Za-z]{3}$/.test(currency) ? exponentOf(currency) : null;
+  if (!Number.isSafeInteger(minor) || minor < 0 || e === null) throw new RangeError("an amount is whole minor units in a currency with ISO 4217 digits");
   const s = String(minor).padStart(e + 1, "0");
   return `${e ? `${s.slice(0, -e)}.${s.slice(-e)}` : s} ${currency.toUpperCase()}`;
 }
@@ -220,7 +239,8 @@ export interface Closing {
  */
 export function closeLine(c: Closing): string {
   let money = "";
-  if (c.amount) {
+  // An amount in a currency with no digits is left out, as an amount the shop's email didn't give is.
+  if (c.amount && exponentOf(c.amount.currency) !== null) {
     const m = moneyOf(c.amount.minor, c.amount.currency);
     money = c.mode === "a" ? `, ${m}${c.amount.captured ? "" : ", not yet charged"}` : `, ${m} per ${c.shop}'s order email`;
   }

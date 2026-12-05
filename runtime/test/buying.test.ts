@@ -41,6 +41,12 @@ describe("The lines tafs cloud builds after a purchase, never the model", () => 
     for (const m of V.money) expect(moneyOf(m.minor, m.currency)).toBe(m.text);
     expect(() => moneyOf(12.5, "EUR")).toThrow();
     expect(() => moneyOf(-1, "EUR")).toThrow();
+    // A code with no digits on ISO's list, or one not on it, is refused, never written at a guessed 2.
+    for (const code of ["XAU", "XDR", "XXX", "HRK", "XYZ"]) expect(() => moneyOf(1250, code), code).toThrow(RangeError);
+  });
+
+  it("leaves out of the closing line an amount in a currency with no digits", () => {
+    expect(closeLine({ mode: "b", what: "A lamp", shop: "Lumen", amount: { minor: 1250, currency: "XAU" } })).toBe("A lamp from Lumen.");
   });
 
   it("says which fields went to the shop, never their values, and nothing for a field that isn't the profile's", () => {

@@ -1,13 +1,13 @@
 {
   "about": [
     "A company's tax id, by the country of its invoice address: what it's called, and its shape where that's certain.",
-    "Match: take the id as typed, trimmed; leave out spaces, dots, dashes and slashes; then the whole of what's left must fit `pattern` from its start to its end, as `^(?:pattern)$`, with its letters upper-cased as in English, never by the device's language. Keep the id as typed, separators and all.",
+    "Match: take the id as typed, trimmed; leave out spaces (the no-break and narrow no-break ones too), dots, dashes and slashes; then the whole of what's left must fit `pattern` from its start to its end, as `^(?:pattern)$`, with its letters upper-cased as in English, never by the device's language. Keep the id as typed, separators and all.",
     "`pattern: null`, or a country not listed: the id is taken as typed, trimmed, with no shape check. Whether it's valid is the shop's and its tax office's to check, never tafs's.",
     "`name: null`: the country has no business tax id to ask for. One typed anyway is kept as typed.",
     "`fits` and `doesnt` are one id each that fits the pattern and one that doesn't: shapes only, no real company's number. Every reader tests both.",
     "Patterns use only [ ], [0-9], { } with `,` in counts, ( ), | and ?, and, as literals, capital letters and + * & Ñ; a pattern with alternatives carries its own ( ) around them. So JavaScript, Go and .NET read them the same way. Never \\d: .NET's matches other scripts' digits too."
   ],
-  "separators": " .-/",
+  "separators": " \u00a0\u202f.-/",
   "countries": [
     {
       "country": "AT",
