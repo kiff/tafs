@@ -146,6 +146,15 @@ struct SetupComponent: Decodable, Equatable {
     /// Agree is offered only under that notice (`SetupThread.mayAgree`), so the owner never agrees to rules they weren't
     /// shown.
     var agrees: String? = nil
+    /// On a rules notice, how many rules tafs cloud listed (`rules`, tafs cloud's, never drawn): nil when it sent none, or
+    /// none that reads as a list. An Agree under it stands only when its text has a row for each (`SetupThread.mayAgree`).
+    var rules: RuleCount? = nil
+
+    /// A rules list read only for its length: a value that isn't a list counts as no list, so the notice still draws.
+    struct RuleCount: Decodable, Hashable {
+        let count: Int?
+        init(from decoder: Decoder) throws { count = (try? decoder.unkeyedContainer())?.count }
+    }
 
     struct Wider: Decodable, Hashable {
         var words: String?
@@ -169,7 +178,7 @@ struct SetupComponent: Decodable, Equatable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case type, id, title, text, tone, steps, options, questions, grant, draft, service, taf, tools, yes, no, note, version, waits, connection, signs, wider, agrees
+        case type, id, title, text, tone, steps, options, questions, grant, draft, service, taf, tools, yes, no, note, version, waits, connection, signs, wider, agrees, rules
         case tafID = "taf_id", draftID = "draft_id", draftVersion = "draft_version"
     }
 
@@ -275,8 +284,9 @@ struct SetupThread: Equatable {
     var components: [ShownComponent] = []
 
     /// Whether a confirm may offer its options: one that agrees to a rules notice (`agrees`) only when the **newest** card
-    /// with that id, shown at or before the confirm in the same conversation, is a notice drawn with words (a non-empty
-    /// `text`, where tafs cloud writes every rule). Coach can show an id again, and tafs cloud judges the agreement against
+    /// with that id, shown at or before the confirm in the same conversation, is a notice that carries a `rules` list and
+    /// has a non-blank row in its `text` (split on "\n", as tafs cloud splits it) for each rule, and at least one: the
+    /// same check as tafs cloud's at Agree, so a lead-in row over two rules holds Agree back. Coach can show an id again, and tafs cloud judges the agreement against
     /// the newest notice with it, so an older one with words never stands in for a newer one without. Otherwise nothing is
     /// agreed blind: the card offers no Agree (`mayOffer`). A confirm that agrees to nothing is drawn as before. The same check as
     /// Android's and the Mac's; tafs cloud counts an `agree` only under a rules notice shown before it, so this is the
@@ -287,8 +297,10 @@ struct SetupThread: Equatable {
         let newest = components.enumerated()
             .filter { $0.element.session == confirm.session && $0.element.component.id == notice && $0.element.firstAt <= confirm.firstAt }
             .max { ($0.element.firstAt, $0.offset) < ($1.element.firstAt, $1.offset) }?.element
-        guard let newest, newest.component.type == .notice else { return false }
-        return !(newest.component.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        guard let newest, newest.component.type == .notice, let rules = newest.component.rules?.count else { return false }
+        let rows = (newest.component.text ?? "").components(separatedBy: "\n")
+            .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        return rows.count >= max(rules, 1)
     }
 
     /// Whether a confirm may offer one of its options: an `agree` only under its rules notice (it must name one in
