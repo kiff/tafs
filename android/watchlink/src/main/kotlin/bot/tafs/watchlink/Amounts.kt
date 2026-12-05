@@ -20,19 +20,25 @@ object Amounts {
    * [words] with every amount taken out. [region] is the person's country (ISO 3166, as the app's locale has it): a currency
    * written with one or two Latin letters ("R", "Le", "KM") counts only for the country that uses it ([PlatformCurrencies]).
    */
-  fun strip(words: String, region: String = Locale.getDefault().country): String {
+  fun strip(words: String, region: String = this.region()): String {
     var text = withoutFormat(words)
     for (money in money(region)) text = text.replace(money, " ")
     return tidy(text)
   }
 
   /** Whether [strip] takes any amount out of [words]: spacing and edges aside, they differ. */
-  fun hasAmount(words: String, region: String = Locale.getDefault().country): Boolean = strip(words, region) != tidy(words)
+  fun hasAmount(words: String, region: String = this.region()): Boolean = strip(words, region) != tidy(words)
 
   /** Reads the platform's currency data now, so the first [strip] doesn't wait for it: call it in the background at start. */
   fun warmUp() {
-    money(Locale.getDefault().country)
+    money(region())
   }
+
+  /**
+   * The person's country when a caller names none: the app locale's, as the apps set it at start ([region] is replaced there),
+   * since a language picked in tafs often carries no region and the device's then stands in.
+   */
+  @Volatile var region: () -> String = { Locale.getDefault().country }
 
   /** The words with their spacing tidied and stray marks off the edges, as [strip] leaves them, with nothing taken out. */
   fun tidy(words: String): String =

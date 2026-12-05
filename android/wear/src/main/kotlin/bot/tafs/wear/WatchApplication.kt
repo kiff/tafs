@@ -7,6 +7,10 @@ class WatchApplication : Application() {
   override fun onCreate() {
     super.onCreate()
     Res.install(this)
+    // The country a short currency symbol counts for: the app locale's, else the device's (a language picked in tafs often has none).
+    bot.tafs.watchlink.Amounts.region = {
+      java.util.Locale.getDefault().country.ifEmpty { android.content.res.Resources.getSystem().configuration.locales[0].country }
+    }
     // The platform's currency data, read once in the background, so the first line a watch strips of amounts doesn't wait.
     java.util.concurrent.ForkJoinPool.commonPool().execute { runCatching { bot.tafs.watchlink.Amounts.warmUp() } }
   }

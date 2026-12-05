@@ -56,6 +56,19 @@ class AmountsVectorTest {
     }
   }
 
+  /** With no region named, the one the app set at start counts ([Amounts.region]: the app locale's, else the device's). */
+  @Test fun theRegionTheAppSetStandsWhenNoneIsNamed() {
+    val before = Amounts.region
+    try {
+      Amounts.region = { "ZA" }
+      assertEquals("Pay now", Amounts.strip("Pay R50 now"))
+      Amounts.region = { "" }
+      assertEquals("Pay R50 now", Amounts.strip("Pay R50 now"))
+    } finally {
+      Amounts.region = before
+    }
+  }
+
   @Test fun hasAmountAsTheVectorSays() {
     val has = vector.getValue("has_amount").jsonObject
     for (yes in has.getValue("yes").jsonArray.map { it.jsonPrimitive.content }) assertTrue(yes, Amounts.hasAmount(yes, "US"))

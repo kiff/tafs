@@ -858,7 +858,9 @@ watch doesn't know is shown as Open on phone, never guessed at.
   only the platform knows counts in capitals only. A symbol of one or two Latin letters (R, Le, KM) counts only for the
   person's country (the app locale's region) that uses it: one letter only right before a figure that reads as an amount
   (two digits or more, or a separator: R50, P1,200), two letters with at most one space. So a label such as "P1" or "Q3",
-  "Take 2 L" or a French "Le 5 décembre" stays. The platform's data is read once, in the background, when the
+  "Take 2 L" or a French "Le 5 décembre" stays, and so does a one-digit amount after a one-letter symbol ("R5"), chosen so a
+  label never loses its figure. The country is the app locale's, else the device's (`Amounts.region`, set at start), since a
+  language picked in tafs often has no region. The platform's data is read once, in the background, when the
   watch app and the phone app start (`Amounts.warmUp`). A figure with no currency isn't taken out.
   - `tafs.draft`: one message kept for later, its text, ask id and the ask it continues; gone on Delete, once it's sent and
     taken, on either sign-out, and on a watch with no screen lock; not on a lock or put-away of a watch with one, since the

@@ -35,6 +35,10 @@ class TafsApplication : Application() {
     bot.tafs.app.design.AppLocale.carryOver(this)
     // The words, in the language Android resolved for tafs, before anything is shown (docs/languages.md).
     bot.tafs.app.model.Res.install(bot.tafs.app.design.AndroidWords(this))
+    // The country a short currency symbol counts for: the app locale's, else the device's (a language picked in tafs often has none).
+    bot.tafs.watchlink.Amounts.region = {
+      java.util.Locale.getDefault().country.ifEmpty { android.content.res.Resources.getSystem().configuration.locales[0].country }
+    }
     // The platform's currency data the watch relay strips amounts with, read once in the background.
     java.util.concurrent.ForkJoinPool.commonPool().execute { runCatching { bot.tafs.watchlink.Amounts.warmUp() } }
     // The lines that name this device say tablet on a large screen, as Android's own sw600dp does.
