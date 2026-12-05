@@ -362,7 +362,10 @@ Nothing here is on until the deployment sets it up. tafs cloud reads:
   neither its subject nor its body is kept. It shows as a knock with only its sender and
   time, and it can only be ignored. Unset, only `DOORS_EMAIL_DOMAIN` counts. An entry with an
   `@` is one sending address, matched whole: use it when our mail is sent from a domain people
-  also write from, so only that sender is muted. An entry without one is a domain: list the
+  also write from, so only that sender is muted. List every address our mail is sent from (each
+  sender of sign-in codes and notices, a sign-in provider's own included): any other address on
+  that domain is read as anyone's mail, so its mail is kept and offered to run. When a sending
+  address changes, change this setting in the same change. An entry without an `@` is a domain: list the
   exact host the mail is sent from rather than its apex, since a listed domain covers every
   domain under it, and a sender paired on one (a person on the company's own domain) no longer
   runs a door by mail once it's set.
