@@ -1700,6 +1700,10 @@
     <string name="needs_you_extra_room">Thêm hạn mức</string>
     <string name="needs_you_extra_room_with">Thêm hạn mức bằng %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Nhận cảnh báo khi một lệnh gọi chờ bạn trả lời, kể cả khi tafs đã đóng.</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="other">Lượt gọi đang giữ không thể hiển thị ở đây: %1$s. Không lượt nào đang giữ được thực hiện nếu bạn chưa phê duyệt.</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">Không đọc được lượt gọi đang giữ này nên không thể phê duyệt. Bạn vẫn có thể từ chối.</string>
     <string name="needs_you_install_from_card">Cài đặt từ thẻ của nó: phiên bản bắt đầu hoạt động, rồi Coach được biết.</string>
     <string name="needs_you_ios_asks_next_confirming_sets">iOS hỏi tiếp theo, rồi %1$s.</string>
     <plurals name="needs_you_knocks">

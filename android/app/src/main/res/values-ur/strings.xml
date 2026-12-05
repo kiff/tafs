@@ -1761,6 +1761,11 @@
     <string name="needs_you_extra_room">اضافی گنجائش</string>
     <string name="needs_you_extra_room_with">%1$s سے اضافی گنجائش</string>
     <string name="needs_you_get_alert_when_call_waits">جب کوئی کال آپ کے جواب کی منتظر ہو تو الرٹ پائیں، چاہے tafs بند ہو۔</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="one">روکی گئی کالیں جو یہاں نہیں دکھائی جا سکتیں: %1$s۔ روکی گئی کوئی چیز آپ کی منظوری کے بغیر آگے نہیں بڑھتی۔</item>
+        <item quantity="other">روکی گئی کالیں جو یہاں نہیں دکھائی جا سکتیں: %1$s۔ روکی گئی کوئی چیز آپ کی منظوری کے بغیر آگے نہیں بڑھتی۔</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">یہ روکی گئی کال پڑھی نہیں جا سکتی، اس لیے اسے منظور نہیں کیا جا سکتا۔ آپ اب بھی اسے مسترد کر سکتے ہیں۔</string>
     <string name="needs_you_install_from_card">اسے اس کے card سے انسٹال کریں: ورژن لائیو ہو جاتا ہے، پھر Coach کو پتہ چلتا ہے۔</string>
     <string name="needs_you_ios_asks_next_confirming_sets">iOS اگلے مرحلے میں پوچھتا ہے، پھر %1$s۔</string>
     <plurals name="needs_you_knocks">

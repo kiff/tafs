@@ -1761,6 +1761,11 @@
     <string name="needs_you_extra_room">Extra keret</string>
     <string name="needs_you_extra_room_with">Extra keret ezzel: %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Kapj riasztást, ha egy hívás a válaszodra vár, akkor is, ha a tafs be van zárva.</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="one">Itt nem megjeleníthető visszatartott hívások: %1$s. Semmi visszatartott nem megy tovább a jóváhagyásod nélkül.</item>
+        <item quantity="other">Itt nem megjeleníthető visszatartott hívások: %1$s. Semmi visszatartott nem megy tovább a jóváhagyásod nélkül.</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">Ez a visszatartott hívás nem olvasható, ezért nem hagyható jóvá. Elutasítani továbbra is lehet.</string>
     <string name="needs_you_install_from_card">Telepítsd a kártyájáról: a verzió élesedik, aztán a Coach értesül.</string>
     <string name="needs_you_ios_asks_next_confirming_sets">Ezután az iOS kérdez, majd ez: %1$s.</string>
     <plurals name="needs_you_knocks">

@@ -1761,6 +1761,11 @@
     <string name="needs_you_extra_room">Marge supplémentaire</string>
     <string name="needs_you_extra_room_with">Marge supplémentaire avec %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Recevez une alerte quand un appel attend votre réponse, même si tafs est fermé.</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="one">Appels retenus qui ne peuvent pas s\'afficher ici : %1$s. Rien de ce qui est retenu ne se fait sans votre accord.</item>
+        <item quantity="other">Appels retenus qui ne peuvent pas s\'afficher ici : %1$s. Rien de ce qui est retenu ne se fait sans votre accord.</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">Cet appel retenu est illisible, il ne peut donc pas être approuvé. Vous pouvez toujours le refuser.</string>
     <string name="needs_you_install_from_card">Installez-la depuis sa fiche : la version est mise en service, puis Coach est prévenu.</string>
     <string name="needs_you_ios_asks_next_confirming_sets">iOS demande ensuite, puis %1$s.</string>
     <plurals name="needs_you_knocks">

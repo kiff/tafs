@@ -43,6 +43,12 @@
   "needs_you.extra_room": "Papildomas rezervas",
   "needs_you.extra_room_with": "Papildomas rezervas: {biometry}",
   "needs_you.get_alert_when_call_waits": "Gaukite pranešimą, kai užklausa laukia jūsų atsakymo, net kai tafs uždaryta.",
+  "needs_you.held_unread": {
+    "few": "Sulaikytos užklausos, kurių čia negalima parodyti: {count}. Niekas sulaikyta nevykdoma be jūsų pritarimo.",
+    "one": "Sulaikytos užklausos, kurių čia negalima parodyti: {count}. Niekas sulaikyta nevykdoma be jūsų pritarimo.",
+    "other": "Sulaikytos užklausos, kurių čia negalima parodyti: {count}. Niekas sulaikyta nevykdoma be jūsų pritarimo."
+  },
+  "needs_you.held_unreadable": "Šios sulaikytos užklausos neįmanoma perskaityti, todėl jos patvirtinti negalima. Vis tiek galite ją atmesti.",
   "needs_you.install_from_card": "Įdiekite ją iš jos kortelės: versija aktyvuojama, tada apie tai sužino Coach.",
   "needs_you.ios_asks_next_confirming_sets": "Toliau paklaus iOS, tada – {biometry}.",
   "needs_you.knocks": {

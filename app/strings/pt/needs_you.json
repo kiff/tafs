@@ -42,6 +42,11 @@
   "needs_you.extra_room": "Margem extra",
   "needs_you.extra_room_with": "Margem extra com {biometry}",
   "needs_you.get_alert_when_call_waits": "Receba um alerta quando uma chamada aguardar a sua resposta, mesmo com o tafs fechado.",
+  "needs_you.held_unread": {
+    "one": "Chamadas retidas que não podem ser mostradas aqui: {count}. Nada do que está retido avança sem a sua aprovação.",
+    "other": "Chamadas retidas que não podem ser mostradas aqui: {count}. Nada do que está retido avança sem a sua aprovação."
+  },
+  "needs_you.held_unreadable": "Esta chamada retida não pode ser lida, por isso não pode ser aprovada. Pode sempre recusá-la.",
   "needs_you.install_from_card": "Instale-a a partir do seu cartão: a versão entra em produção e depois o Coach é informado.",
   "needs_you.ios_asks_next_confirming_sets": "O iOS pergunta a seguir, depois {biometry}.",
   "needs_you.knocks": {

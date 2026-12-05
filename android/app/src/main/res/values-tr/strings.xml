@@ -1761,6 +1761,11 @@
     <string name="needs_you_extra_room">Ek pay</string>
     <string name="needs_you_extra_room_with">Ek pay: %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Bir çağrı yanıtınızı beklediğinde, tafs kapalı olsa bile uyarı alın.</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="one">Burada gösterilemeyen tutulan çağrılar: %1$s. Tutulan hiçbir şey onayınız olmadan ilerlemez.</item>
+        <item quantity="other">Burada gösterilemeyen tutulan çağrılar: %1$s. Tutulan hiçbir şey onayınız olmadan ilerlemez.</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">Bu tutulan çağrı okunamıyor, bu yüzden onaylanamaz. Yine de reddedebilirsiniz.</string>
     <string name="needs_you_install_from_card">Kartından kurun: sürüm yayına girer, sonra Coach haber alır.</string>
     <string name="needs_you_ios_asks_next_confirming_sets">Sonra iOS sorar, ardından: %1$s.</string>
     <plurals name="needs_you_knocks">
