@@ -41,6 +41,10 @@
   "needs_you.extra_room": "Thêm hạn mức",
   "needs_you.extra_room_with": "Thêm hạn mức bằng {biometry}",
   "needs_you.get_alert_when_call_waits": "Nhận cảnh báo khi một lệnh gọi chờ bạn trả lời, kể cả khi tafs đã đóng.",
+  "needs_you.held_unread": {
+    "other": "Lượt gọi đang giữ không thể hiển thị ở đây: {count}. Không lượt nào đang giữ được thực hiện nếu bạn chưa phê duyệt."
+  },
+  "needs_you.held_unreadable": "Không đọc được lượt gọi đang giữ này nên không thể phê duyệt. Bạn vẫn có thể từ chối.",
   "needs_you.install_from_card": "Cài đặt từ thẻ của nó: phiên bản bắt đầu hoạt động, rồi Coach được biết.",
   "needs_you.ios_asks_next_confirming_sets": "iOS hỏi tiếp theo, rồi {biometry}.",
   "needs_you.knocks": {

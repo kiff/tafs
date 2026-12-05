@@ -42,6 +42,11 @@
   "needs_you.extra_room": "थप ठाउँ",
   "needs_you.extra_room_with": "{biometry} ले थप ठाउँ",
   "needs_you.get_alert_when_call_waits": "कुनै कल तपाईंको जवाफको प्रतीक्षामा हुँदा tafs बन्द भए पनि सूचना पाउनुहोस्।",
+  "needs_you.held_unread": {
+    "one": "यहाँ देखाउन नसकिने रोकिएका कलहरू: {count}। रोकिएको केही पनि तपाईंको स्वीकृतिबिना अघि बढ्दैन।",
+    "other": "यहाँ देखाउन नसकिने रोकिएका कलहरू: {count}। रोकिएको केही पनि तपाईंको स्वीकृतिबिना अघि बढ्दैन।"
+  },
+  "needs_you.held_unreadable": "यो रोकिएको कल पढ्न सकिँदैन, त्यसैले स्वीकृत गर्न सकिँदैन। तपाईं अझै यसलाई अस्वीकार गर्न सक्नुहुन्छ।",
   "needs_you.install_from_card": "यसको कार्डबाट स्थापना गर्नुहोस्: संस्करण सक्रिय हुन्छ, त्यसपछि Coach ले थाहा पाउँछ।",
   "needs_you.ios_asks_next_confirming_sets": "अब iOS ले सोध्छ, त्यसपछि {biometry}।",
   "needs_you.knocks": {

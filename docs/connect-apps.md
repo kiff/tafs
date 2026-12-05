@@ -43,6 +43,24 @@ again after it didn't go through shows only its last answer.
 
 Only someone who manages Cards on the account can connect an app.
 
+On Android, Connect opens one screen, **Connect <app>** ("Pick the taf, then sign in."):
+- **For** lists the tafs tafs cloud says need the app (`needed_by`), with none picked, even
+  when there's one.
+- Then come the ways to connect, in tafs cloud's order (`routes`, the chosen one first: a
+  sign-in before a key; the app reorders nothing). The first is **Sign in to <app>** (or
+  **Use a key** under Key on a key route). The others are under **Other ways**, each named in
+  the shared words ("<app>'s server", "Sign in to <app>", "<app> key"), with the route's own
+  words for what it can do under its name.
+- Each way says how it connects and who keeps it, in one line: "Sign-in · Composio holds it",
+  "Key · tafs keeps it encrypted". The who is tafs cloud's `holder_words` as sent. When it
+  names nobody, the line says how alone ("Sign-in", "Key"), and nothing of who keeps it.
+- A Discover row's whole body opens the screen too, as its Connect does.
+- Nothing starts until a taf is tapped, and each way starts on its own route.
+- An app you've already connected also offers **Connect <app> for another taf** under its
+  connections, which opens the same screen.
+- "A new taf" under For waits until tafs cloud says how Coach is opened for it.
+
+
 ### Apps that use a key
 
 Some apps don't have a sign-in page. They use a key or a token you create in the app.
@@ -172,6 +190,21 @@ device can't name the taf. Only a taf tafs cloud places nothing of goes by the d
 a taf's connections are never split, and the ones that need you still come first. Each row also says who keeps its sign-in or key, in tafs
 cloud's words (`holder_words`: “Composio holds it”, “tafs keeps it encrypted”), and nothing when
 it names nobody.
+
+On iPhone and iPad every Connect opens the app's **Connect** screen (`ConnectScreen`): an app's row, its Connect, and
+**Connect <app> for another taf** under its connections. It reads **Pick the taf, then sign in.**, then **For**, the tafs
+that need the app (`needed_by`), and nothing is picked, even when there's only one taf. A taf's own Connect apps picks that
+taf already. tafs cloud's first route leads, since it ranks a sign-in before a key: **Sign in** with **Sign in to <app>**,
+or **Key** with **Use a key** when there's no sign-in, or when the account already holds a key route. Then come **Other ways**:
+each other route in tafs cloud's order, as the app's server, a sign-in through a provider, or the app's key (**Use a key**),
+with its own subtitle. Each way's line says how it connects ("Sign-in" or "Key") and then who keeps it, in tafs cloud's words
+(“Sign-in · Composio holds it”, “Key · tafs keeps it encrypted”). Every way waits for a taf, then starts on its own route
+(`POST /v1/connect/apps/{route entry}`), asking first for the owner's login where that route takes one (`login`). Its
+approval opens over the screen. A row whose only action is Ask Coach opens Coach from that button alone; its body opens
+nothing. A route not set up yet isn't offered. With no taf that needs the app, the screen says to set one up and offers
+Coach. Some parts aren't drawn until something backs them: **A new taf** waits until Coach can be opened with the app
+named, “Every <app> tool” waits for the tools list, and there's no approval on another device because the phone approves
+in place.
 
 Every sign-in the account holds is under **Yours**, one no taf uses included: a sign-in Coach
 made in a chat whose actions are still to choose (planque's `signed_in`) reads “Sign in ·

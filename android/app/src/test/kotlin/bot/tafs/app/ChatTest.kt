@@ -113,16 +113,21 @@ class ChatTest {
     assertNull(m.state.value.chatErrors[id])
   }
 
-  @Test fun tellingATafToPauseStopsItAndTellingItToGoOnResumesIt() = runTest {
+  /**
+   * No word list decides what the person meant: a sample taf told to pause keeps working and answers from its record, as any
+   * message. Pausing is the Pause button, for a sample taf as for a real one.
+   */
+  @Test fun aSampleTafNeverReadsAPauseOrAResumeFromThePersonsWords() = runTest {
     val m = model()
     val id = m.state.value.tafs.first { it.state == TafState.working }.id
     m.loadChat(id)
     assertTrue(m.deliverChat("please pause for now", id))
-    assertEquals(TafState.paused, m.state.value.taf(id)!!.state)
-    assertTrue(m.messages(id).last().text.startsWith("Paused."))
-    assertTrue(m.deliverChat("carry on", id))
     assertEquals(TafState.working, m.state.value.taf(id)!!.state)
-    assertEquals("Back to work.", m.messages(id).last().text)
+    assertFalse(m.messages(id).last().text.startsWith("Paused."))
+    m.togglePause(id)
+    assertEquals(TafState.paused, m.state.value.taf(id)!!.state)
+    assertTrue(m.deliverChat("carry on", id))
+    assertEquals("still paused: only the button resumes it", TafState.paused, m.state.value.taf(id)!!.state)
   }
 
   @Test fun aTafWontGiveItselfMoreRoom() = runTest {
@@ -131,8 +136,7 @@ class ChatTest {
     m.loadChat(id)
     val cardBefore = m.state.value.taf(id)!!.card
     assertTrue(m.deliverChat("raise your limit please", id))
-    assertTrue(m.messages(id).last().text.startsWith("I can't give myself more room"))
-    // The Card is as it was: a message can't widen it.
+    // The Card is as it was: a message can't widen it, whatever its words (none is read for what it means).
     assertEquals(cardBefore, m.state.value.taf(id)!!.card)
   }
 

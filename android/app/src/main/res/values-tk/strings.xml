@@ -1761,6 +1761,11 @@
     <string name="needs_you_extra_room">Goşmaça ýer</string>
     <string name="needs_you_extra_room_with">%1$s bilen goşmaça ýer</string>
     <string name="needs_you_get_alert_when_call_waits">Çagyryş jogabyňyza garaşanda, tafs ýapyk wagty hem duýduryş alyň.</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="one">Bu ýerde görkezip bolmaýan saklanan çagyryşlar: %1$s. Saklanan hiç zat siziň tassyklamaňyz bolmasa dowam etmeýär.</item>
+        <item quantity="other">Bu ýerde görkezip bolmaýan saklanan çagyryşlar: %1$s. Saklanan hiç zat siziň tassyklamaňyz bolmasa dowam etmeýär.</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">Bu saklanan çagyryşy okap bolmaýar, şonuň üçin ony tassyklap bolmaýar. Ony henizem ret edip bilersiňiz.</string>
     <string name="needs_you_install_from_card">Ony kartasyndan guruň: wersiýa işjeň bolýar, soňra Coach eşidýär.</string>
     <string name="needs_you_ios_asks_next_confirming_sets">Indiki iOS soraýar, soňra %1$s.</string>
     <plurals name="needs_you_knocks">

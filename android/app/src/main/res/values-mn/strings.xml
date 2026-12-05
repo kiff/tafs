@@ -1761,6 +1761,11 @@
     <string name="needs_you_extra_room">Нэмэлт зай</string>
     <string name="needs_you_extra_room_with">%1$s-ээр нэмэлт зай</string>
     <string name="needs_you_get_alert_when_call_waits">Дуудлага таны хариуг хүлээх үед tafs хаалттай байсан ч мэдэгдэл аваарай.</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="one">Энд харуулах боломжгүй түр барьсан дуудлага: %1$s. Түр барьсан юу ч таны зөвшөөрөлгүйгээр үргэлжлэхгүй.</item>
+        <item quantity="other">Энд харуулах боломжгүй түр барьсан дуудлага: %1$s. Түр барьсан юу ч таны зөвшөөрөлгүйгээр үргэлжлэхгүй.</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">Энэ түр барьсан дуудлагыг уншиж чадахгүй тул батлах боломжгүй. Та татгалзаж болно.</string>
     <string name="needs_you_install_from_card">Түүний картаас суулгана уу: хувилбар идэвхжиж, дараа нь Coach мэднэ.</string>
     <string name="needs_you_ios_asks_next_confirming_sets">Дараа нь iOS асууна, тэгээд %1$s.</string>
     <plurals name="needs_you_knocks">

@@ -1700,6 +1700,10 @@
     <string name="needs_you_extra_room">Ruang tambahan</string>
     <string name="needs_you_extra_room_with">Ruang tambahan dengan %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Dapatkan peringatan saat sebuah panggilan menunggu jawaban Anda, bahkan saat tafs ditutup.</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="other">Panggilan yang ditahan yang tidak bisa ditampilkan di sini: %1$s. Tidak ada yang ditahan berlanjut tanpa persetujuan Anda.</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">Panggilan yang ditahan ini tidak bisa dibaca, jadi tidak bisa disetujui. Anda tetap bisa menolaknya.</string>
     <string name="needs_you_install_from_card">Pasang dari kartunya: versi mulai aktif, lalu Coach tahu.</string>
     <string name="needs_you_ios_asks_next_confirming_sets">iOS bertanya berikutnya, lalu %1$s.</string>
     <plurals name="needs_you_knocks">

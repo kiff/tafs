@@ -1700,6 +1700,10 @@
     <string name="needs_you_extra_room">เพิ่มพื้นที่</string>
     <string name="needs_you_extra_room_with">เพิ่มพื้นที่ด้วย %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">รับการแจ้งเตือนเมื่อมีการเรียกรอคำตอบของคุณ แม้ปิด tafs อยู่</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="other">การเรียกที่พักไว้ซึ่งแสดงที่นี่ไม่ได้: %1$s รายการ ไม่มีรายการที่พักไว้ใดดำเนินต่อโดยไม่มีการอนุมัติจากคุณ</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">อ่านการเรียกที่พักไว้นี้ไม่ได้ จึงอนุมัติไม่ได้ คุณยังปฏิเสธได้</string>
     <string name="needs_you_install_from_card">ติดตั้งจากการ์ดของมัน: เวอร์ชันจะเริ่มใช้งาน แล้ว Coach จะรับรู้</string>
     <string name="needs_you_ios_asks_next_confirming_sets">ถัดไป iOS จะถาม แล้วตามด้วย %1$s</string>
     <plurals name="needs_you_knocks">

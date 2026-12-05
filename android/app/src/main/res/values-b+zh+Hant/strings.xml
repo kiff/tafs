@@ -1700,6 +1700,10 @@
     <string name="needs_you_extra_room">增加額度</string>
     <string name="needs_you_extra_room_with">用%1$s增加額度</string>
     <string name="needs_you_get_alert_when_call_waits">當有呼叫等待您回覆時收到通知，即使 tafs 已關閉。</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="other">無法在此顯示的已保留呼叫：%1$s 次。已保留的內容未經您核准不會執行。</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">無法讀取這次已保留的呼叫，因此無法核准。您仍可拒絕。</string>
     <string name="needs_you_install_from_card">從它的卡片安裝：該版本會上線，然後 Coach 會收到通知。</string>
     <string name="needs_you_ios_asks_next_confirming_sets">接著 iOS 會詢問，然後是%1$s。</string>
     <plurals name="needs_you_knocks">

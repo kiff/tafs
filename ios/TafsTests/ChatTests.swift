@@ -76,25 +76,23 @@ final class ChatTests: XCTestCase {
         XCTAssertFalse(model.awaitingReply(bills.id))
     }
 
-    func testTellingASampleTafToStopPausesIt() async throws {
+    /// No word decides what a message means: a sample taf told to stop isn't paused by it, and one asked for more room answers
+    /// from its record as for anything else. Pausing is the taf's own button.
+    func testASampleTafNeverReadsWhatAMessageMeans() async throws {
         let model = AppModel(signer: StubSigner())
         model.sampleReplyDelay = 0
         await model.startSample()
         let access = try XCTUnwrap(model.tafs.first { $0.name == "Access" })
+        let before = model.taf(access.id)?.state
         await model.sendChat("Please stop for today", to: access.id)
-        XCTAssertEqual(model.taf(access.id)?.state, .paused)
-        await model.sendChat("go", to: access.id)
-        XCTAssertNotEqual(model.taf(access.id)?.state, .paused)
-    }
-
-    func testAskingForMoreRoomIsAnsweredWithTheCard() async throws {
-        let model = AppModel(signer: StubSigner())
-        model.sampleReplyDelay = 0
-        await model.startSample()
+        XCTAssertEqual(model.taf(access.id)?.state, before, "a message never pauses a taf")
+        XCTAssertNotEqual(model.chats[access.id]?.last?.text, Words.Sample.Reply.paused)
+        XCTAssertTrue(model.chats[access.id]?.last?.text.contains(Words.Sample.Reply.note) ?? false, "answered from its record")
         let support = try XCTUnwrap(model.tafs.first { $0.name == TafTemplates.support.name })
         XCTAssertEqual(model.chats[support.id]?.count, 3, "the sample opens Support replies with a short exchange")
         await model.sendChat("Raise your limit to 200 replies a day", to: support.id)
-        XCTAssertTrue(model.chats[support.id]?.last?.text.contains("only you can") ?? false)
+        XCTAssertNotEqual(model.chats[support.id]?.last?.text, Words.Sample.Reply.moreRoom)
+        XCTAssertTrue(model.chats[support.id]?.last?.text.contains(Words.Sample.Reply.note) ?? false)
     }
 
     func testEmptyAndOverlongMessagesAreNotSent() async throws {

@@ -51,7 +51,7 @@ final class LockScreen {
                 if let kiffID = call.kiffID {
                     content.userInfo = ["open": "needs-you", "hold_id": kiffID]
                     // A purchase is approved only from its own card: its notification offers Refuse only.
-                    content.categoryIdentifier = call.purchase != nil || call.purchaseUnreadable == true
+                    content.categoryIdentifier = call.purchase != nil || call.purchaseUnreadable == true || call.partlyRead == true
                         ? HoldNotification.refuseOnlyCategory : AlertAnswers.holdCategory
                 } else {
                     content.userInfo = ["open": "needs-you"]

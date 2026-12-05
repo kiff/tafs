@@ -41,6 +41,10 @@
   "needs_you.extra_room": "Ruang tambahan",
   "needs_you.extra_room_with": "Ruang tambahan dengan {biometry}",
   "needs_you.get_alert_when_call_waits": "Dapatkan peringatan saat sebuah panggilan menunggu jawaban Anda, bahkan saat tafs ditutup.",
+  "needs_you.held_unread": {
+    "other": "Panggilan yang ditahan yang tidak bisa ditampilkan di sini: {count}. Tidak ada yang ditahan berlanjut tanpa persetujuan Anda."
+  },
+  "needs_you.held_unreadable": "Panggilan yang ditahan ini tidak bisa dibaca, jadi tidak bisa disetujui. Anda tetap bisa menolaknya.",
   "needs_you.install_from_card": "Pasang dari kartunya: versi mulai aktif, lalu Coach tahu.",
   "needs_you.ios_asks_next_confirming_sets": "iOS bertanya berikutnya, lalu {biometry}.",
   "needs_you.knocks": {

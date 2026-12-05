@@ -1761,6 +1761,11 @@
     <string name="needs_you_extra_room">Дополнителен простор</string>
     <string name="needs_you_extra_room_with">Дополнителен простор со %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Добиј известување кога некое барање чека на твојот одговор, дури и кога tafs е затворен.</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="one">Задржани барања што не можат да се прикажат тука: %1$s. Ништо задржано не продолжува без ваше одобрување.</item>
+        <item quantity="other">Задржани барања што не можат да се прикажат тука: %1$s. Ништо задржано не продолжува без ваше одобрување.</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">Ова задржано барање не може да се прочита, па не може да се одобри. Сѐ уште можете да го одбиете.</string>
     <string name="needs_you_install_from_card">Инсталирај ја од нејзината картичка: верзијата станува активна, па Coach слуша.</string>
     <string name="needs_you_ios_asks_next_confirming_sets">iOS прашува следно, па %1$s.</string>
     <plurals name="needs_you_knocks">

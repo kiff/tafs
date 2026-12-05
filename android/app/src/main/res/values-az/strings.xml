@@ -1761,6 +1761,11 @@
     <string name="needs_you_extra_room">Əlavə yer</string>
     <string name="needs_you_extra_room_with">Əlavə yer: %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Çağırış cavabınızı gözləyəndə, tafs bağlı olsa belə, bildiriş alın.</string>
+    <plurals name="needs_you_held_unread">
+        <item quantity="one">Burada göstərilə bilməyən saxlanılan çağırışlar: %1$s. Saxlanılan heç nə sizin təsdiqiniz olmadan davam etmir.</item>
+        <item quantity="other">Burada göstərilə bilməyən saxlanılan çağırışlar: %1$s. Saxlanılan heç nə sizin təsdiqiniz olmadan davam etmir.</item>
+    </plurals>
+    <string name="needs_you_held_unreadable">Bu saxlanılan çağırış oxuna bilmir, ona görə təsdiqlənə bilməz. Yenə də onu rədd edə bilərsiniz.</string>
     <string name="needs_you_install_from_card">Onu kartından quraşdırın: versiya işə düşür, sonra Coach xəbər tutur.</string>
     <string name="needs_you_ios_asks_next_confirming_sets">Sonra iOS soruşur, ardınca %1$s.</string>
     <plurals name="needs_you_knocks">

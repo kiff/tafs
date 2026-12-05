@@ -546,6 +546,11 @@ data class HeldCall(
    * the Card keeps across calls (a day's), which only a change to the Card can lift.
    */
   val approvableOnce: Boolean = true,
+  /**
+   * A field KIFF sent for the person to see before saying yes didn't read (its summary, why, the money, a detail line, the mail, the
+   * window, or the answer's accounting version): the call is listed, with Refuse only, and never approved or allowed from now on.
+   */
+  val unreadable: Boolean = false,
   /** Other answers the Card allows besides approve and refuse ("return first"). */
   val nextSteps: List<String> = emptyList(),
   /** What the call is on, one line each, as KIFF keeps its arguments. */

@@ -1,7 +1,5 @@
 {
   "App/AppModel.swift": {
-    "hold off": "the sample's keywords, never shown",
-    "carry on": "the sample's keywords, never shown",
     "the account changed": "sent to tafs cloud as data: the drive's why",
     "Coach": "words for dictation to recognize",
     "Solo": "words for dictation to recognize",
@@ -19,7 +17,8 @@
     "Mara": "the sample's people"
   },
   "KIFF/KIFFClient.swift": {
-    "not a re-link": "developer-only"
+    "not a re-link": "developer-only",
+    "held calls left out, unread: \\(read.unread, privacy: .public)": "the device's log, never shown"
   },
   "KIFF/ReceiptCheck.swift": {
     "secp256k1+keccak256": "the receipt's signature scheme"

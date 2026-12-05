@@ -42,6 +42,11 @@
   "needs_you.extra_room": "Lisaruum",
   "needs_you.extra_room_with": "Lisaruum {biometry} abil",
   "needs_you.get_alert_when_call_waits": "Saa teavitus, kui päring ootab sinu vastust, isegi kui tafs on suletud.",
+  "needs_you.held_unread": {
+    "one": "Kinni peetud päringud, mida siin näidata ei saa: {count}. Midagi kinni peetut ei tehta ilma sinu nõusolekuta.",
+    "other": "Kinni peetud päringud, mida siin näidata ei saa: {count}. Midagi kinni peetut ei tehta ilma sinu nõusolekuta."
+  },
+  "needs_you.held_unreadable": "Seda kinni peetud päringut ei saa lugeda, seega ei saa seda kinnitada. Keelduda saad ikka.",
   "needs_you.install_from_card": "Paigalda see selle kaardilt: versioon võetakse kasutusele, siis saab Coach teada.",
   "needs_you.ios_asks_next_confirming_sets": "Järgmiseks küsib iOS, siis kinnitad {biometry} abil.",
   "needs_you.knocks": {
