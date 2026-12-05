@@ -5,6 +5,7 @@
  * are planque's and the phone's, as for a connection Coach starts.
  */
 import type { Fetch } from "./kiff.js";
+import type { GrantView } from "./taf-setup.js";
 
 /** One catalog entry as the apps show it. */
 export interface CatalogApp {
@@ -210,6 +211,12 @@ export interface AppRoute {
   words?: string;
   grant?: string;
   login?: true;
+  /**
+   * Who keeps this route's sign-in or key, by name: the connection provider on a managed route (KEEPERS), else tafs,
+   * whose connection service keeps the token or key sealed. Never the app's maker. Absent for a provider KEEPERS
+   * doesn't name, so nobody is named on a guess.
+   */
+  holder?: string;
 }
 
 /**
@@ -224,6 +231,18 @@ export function routeKind(entry: string): AppRoute["kind"] {
   return entry.startsWith("connector:") ? "managed" : "own";
 }
 
+/** The connection providers that keep a managed route's sign-in, by the id in its entry ("connector:composio:gmail"): data, one line a provider. */
+export const KEEPERS: Readonly<Record<string, string>> = { composio: "Composio" };
+/** Who keeps a sign-in or key that tafs's connection service holds itself, as the apps name it. */
+export const TAFS_KEEPER = "tafs";
+
+/** Who keeps a route's sign-in or key: tafs for our own route, the provider KEEPERS names for a managed one, else nobody named. */
+export function routeHolder(entry: string): string | undefined {
+  if (routeKind(entry) === "own") return TAFS_KEEPER;
+  const provider = entry.split(":")[1] ?? "";
+  return Object.hasOwn(KEEPERS, provider) ? KEEPERS[provider] : undefined;
+}
+
 /**
  * The app an entry is a route to, by name in lower-case letters and digits, as planque's `proved` keys them: a managed
  * entry's slug ("_1password" → "1password"), a reviewed entry's vendor ("Google Calendar" → "googlecalendar").
@@ -235,15 +254,18 @@ export function appKey(a: Pick<CatalogApp, "entry" | "vendor">): string {
 
 /**
  * Which route an app's row is: a connection the account already has keeps its route (connected, then one to sign in
- * again, then a sign-in no taf uses yet, as planque ranks them; our own before the managed one between two the same).
- * With none, our own registered app when it's set up for this account, else the managed sign-in, else what needs
- * setting up. Between two otherwise the same, the one a check proved, then a sign-in before a key, then planque's order.
+ * again, then a sign-in no taf uses yet, as planque ranks them; our own before the managed one between two the same;
+ * then the one a check proved, then a sign-in before a key). With none, a sign-in first (the owner's Connect apps,
+ * 5 Dec): a key only where the app has no sign-in to offer, and what needs setting up last. Between two sign-ins, our
+ * own registered app before the managed one, then the one a check proved, then planque's order.
  */
 function routeRank(a: CatalogApp): number[] {
   const own = routeKind(a.entry) === "own" ? 0 : 1;
+  const proved = a.proved ? 0 : 1;
+  const signIn = a.how === "oauth" ? 0 : 1;
   const held = a.state === "connected" ? 0 : a.state === "needs_reconnect" ? 1 : a.state === "signed_in" ? 2 : -1;
-  const open = held >= 0 ? held * 2 + own : a.state !== "needs_setup" ? 6 + own : 8 + own;
-  return [open, a.proved ? 0 : 1, a.how === "oauth" ? 0 : 1];
+  if (held >= 0) return [held * 2 + own, proved, signIn];
+  return [a.state !== "needs_setup" ? 6 : 8, signIn, own, proved];
 }
 
 /**
@@ -266,9 +288,68 @@ export function oneRowPerApp(apps: CatalogApp[]): AppRow[] {
       entry: a.entry, kind: routeKind(a.entry), how: a.how, state: a.state, name: a.name,
       ...(a.subtitle ? { subtitle: a.subtitle } : {}), ...(a.words ? { words: a.words } : {}),
       ...(a.grant ? { grant: a.grant } : {}), ...(a.login ? { login: a.login } : {}),
+      ...holderOf(a.entry),
     }));
     return { ...chosen, ...(icon ? { icon } : {}), app: key, route: chosen.entry, routes };
   });
+}
+
+function holderOf(entry: string): { holder?: string } {
+  const holder = routeHolder(entry);
+  return holder ? { holder } : {};
+}
+
+/** A taf an app's connection is for, as Connect apps names it: its id and its name. */
+export interface ConnectionTaf { id: string; name: string }
+
+/**
+ * One of an app's connections, as Connect apps draws it under the taf it's for (the owner's Connect apps, 5 Dec): the
+ * grant (what Remove access removes), the taf, the vendor account it works in as the provider names it, the route it was
+ * made on with who keeps its sign-in or key, its health as planque words it, and the day it was asked for.
+ */
+export interface AppConnection {
+  grant: string;
+  taf: ConnectionTaf;
+  account?: string;
+  route: { entry: string; how: "oauth" | "key"; holder?: string };
+  health: { status: string; words?: string };
+  since?: string;
+}
+
+/** A grant that is no live connection: still waiting for the owner's signature, only listed, failed, or removed. */
+const NOT_LIVE = new Set(["pending", "listed", "failed", "disconnected", "ending"]);
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * An app's connections (one row, `routes`), from planque's grants read with the phone's proof: each live grant on one
+ * of the row's routes, for a taf this person may see (`tafOf` names it from the grant's KIFF agent; a grant for any
+ * other taf is left out, never named). Grouped by taf, the tafs by name, each taf's oldest connection first. The
+ * holder is the grant's own custody where planque says it (the provider, or planque itself), else the route's.
+ */
+export function appConnections(
+  row: Pick<AppRow, "how" | "routes">,
+  grants: ReadonlyArray<Pick<GrantView, "id" | "entry" | "status" | "status_words" | "custody" | "provider" | "account_name" | "since" | "request">>,
+  tafOf: (agent: string) => ConnectionTaf | undefined,
+): AppConnection[] {
+  const routes = new Map(row.routes.map((r) => [r.entry, r]));
+  const out: AppConnection[] = [];
+  for (const g of grants) {
+    const route = g.entry ? routes.get(g.entry) : undefined;
+    const agent = g.request?.agent;
+    const taf = route && typeof g.status === "string" && !NOT_LIVE.has(g.status) && typeof agent === "string" ? tafOf(agent) : undefined;
+    if (!route || !taf) continue;
+    const holder = g.custody === "planque" ? TAFS_KEEPER
+      : g.custody === "provider" ? (g.provider && Object.hasOwn(KEEPERS, g.provider) ? KEEPERS[g.provider] : undefined)
+        : route.holder;
+    const account = typeof g.account_name === "string" ? g.account_name.replace(/\s+/g, " ").trim().slice(0, 60) : "";
+    out.push({
+      grant: g.id, taf, ...(account ? { account } : {}),
+      route: { entry: route.entry, how: route.how, ...(holder ? { holder } : {}) },
+      health: { status: g.status, ...(typeof g.status_words === "string" && g.status_words ? { words: g.status_words } : {}) },
+      ...(typeof g.since === "string" && DAY.test(g.since) ? { since: g.since } : {}),
+    });
+  }
+  return out.sort((a, b) => a.taf.name.localeCompare(b.taf.name) || a.taf.id.localeCompare(b.taf.id) || (a.since ?? "").localeCompare(b.since ?? ""));
 }
 
 /** planque's top-level `proved`, kept by app name (lower-case letters and digits) with each proof as an entry's. */

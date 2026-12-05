@@ -270,6 +270,8 @@ export const de: Words = {
   apps_used_by_none: "Von keinem taf genutzt",
   apps_whose_yours: "Deins",
   apps_whose_company: "Firma",
+  apps_held_by: (holder: string) => `Bei ${holder} hinterlegt`,
+  apps_kept_encrypted: "Von tafs verschlüsselt aufbewahrt",
   approval_confirm_first: "Deine Anmeldung hat geklappt, ist aber noch nicht bestätigt. Tippe erneut auf Genehmigen, um sie zu bestätigen.",
   approval_not_connected: (vendor: string) => `Die Anmeldung bei ${vendor} wurde nicht abgeschlossen, also wurde nichts verbunden. Melde dich erneut an.`,
   approval_failed: (why: string) => `Nicht verbunden: ${why}`,

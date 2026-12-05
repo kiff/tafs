@@ -36,7 +36,7 @@ import { handedByOf, requestDetail } from "./request.js";
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
 import { type DeadHandoff, deadHandoffs, deliveredLine, placeKey, deliveriesOf, type DeliveryContext, deliveryViews, sendDeliveryAgain, settleEveryTaf, settleRuns, sweepDeliveries as sweepRunDeliveries } from "./delivery.js";
 import { allowOffer } from "./allow.js";
-import { type CatalogApp, ConnectError, listApps, oneRowPerApp, type Proof, qontoOffered, startApp, validLogin } from "./connect.js";
+import { appConnections, type CatalogApp, ConnectError, type ConnectionTaf, listApps, oneRowPerApp, type Proof, qontoOffered, startApp, TAFS_KEEPER, validLogin } from "./connect.js";
 import { sheetOf, takesKey } from "./sheet.js";
 import { type CoachState, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
 import { connectsFor, connectsOf, galleryFor, type GalleryView, iconsFor, noRecipes, recipesFor, type RecipesView, suggestionWords, type Suggestions, welcomeVideo, withApps } from "./recipes.js";
@@ -14213,7 +14213,17 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
       const [logos, uses, needs] = await Promise.all([nameLogos(deps.coach, page.apps.map((a) => a.icon), new Date()), connectionUses(event, me, deps), needContext(event, me, deps, reads)]);
       // A proof is tafs cloud's for the gallery (connectsOf), never served to the apps.
       // One row per app (connect.ts oneRowPerApp): the chosen route at the top, every route in `routes`.
-      const apps = oneRowPerApp(page.apps).map(({ icon, proved: _proof, ...app }) => ({ ...(icon && logos.has(icon) ? { ...app, logo: logos.get(icon)! } : app), ...appRow(app, me, uses, langOf(event)), ...needFields(app, needs) }));
+      // Each app's connections under the tafs they're for, with the phone's signed grants read (connect.ts appConnections),
+      // and each route's holder in words: none without the read, never an empty list that would say there are none.
+      const w = wordsIn(langOf(event));
+      const tafOf = connectionTafs(needs);
+      const holderWords = (holder: string | undefined) => holder === undefined ? {} : { holder_words: holder === TAFS_KEEPER ? w.apps_kept_encrypted : w.apps_held_by(holder) };
+      const apps = oneRowPerApp(page.apps).map(({ icon, proved: _proof, ...app }) => ({
+        ...(icon && logos.has(icon) ? { ...app, logo: logos.get(icon)! } : app),
+        routes: app.routes.map((r) => ({ ...r, ...holderWords(r.holder) })),
+        ...appRow(app, me, uses, langOf(event)), ...needFields(app, needs),
+        ...(needs?.grants && tafOf ? { connections: appConnections(app, needs.grants, tafOf).map((c) => ({ ...c, route: { ...c.route, ...holderWords(c.route.holder) } })) } : {}),
+      }));
       const { proved: _proved, browser: _browser, ...listed } = page;
       // The two ways a taf browses, at the account level, with or without a browser connection (browse.ts). planque lists
       // its hosted browser on every page it's offered on; a search that left it out says nothing either way.
@@ -14250,6 +14260,22 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
     throw err;
   }
   throw new HTTPError(404, "not found");
+}
+
+/**
+ * The tafs an app's connections are named under: a grant's KIFF agent's taf, among those this person could connect an app
+ * for; else the one taf whose agent is the other form of it (otherForm: with or without the generated suffix), as
+ * connectionUses reads it. Undefined without the tafs read.
+ */
+function connectionTafs(ctx: NeedContext | undefined): ((agent: string) => ConnectionTaf | undefined) | undefined {
+  if (!ctx) return undefined;
+  return (agent) => {
+    const t = ctx.tafs.find((x) => x.kiffAgent === agent) ?? (() => {
+      const other = ctx.tafs.filter((x) => otherForm(agent, x.kiffAgent));
+      return other.length === 1 ? other[0] : undefined;
+    })();
+    return t ? { id: t.id, name: t.name } : undefined;
+  };
 }
 
 /** What Connect apps' `needed_by` is decided from (needed.ts): the person's tafs, and, with the phone's signed read, planque's grants and the Cards. */

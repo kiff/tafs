@@ -264,6 +264,8 @@ export const et: Words = {
   apps_used_by_none: "Ükski taf seda ei kasuta",
   apps_whose_yours: "Sinu oma",
   apps_whose_company: "Ettevõtte",
+  apps_held_by: (holder: string) => `Hoiab ${holder}`,
+  apps_kept_encrypted: "tafs hoiab krüpteerituna",
   approval_confirm_first: "Sinu sisselogimine läks läbi, aga seda pole veel kinnitatud. Kinnita uuesti, et see kinnitada.",
   approval_not_connected: (vendor: string) => `Sisselogimine teenuses ${vendor} ei lõppenud, seega midagi ei ühendatud. Proovi uuesti sisse logida.`,
   approval_failed: (why: string) => `Ei ühendatud: ${why}`,

@@ -264,6 +264,8 @@ export const hu: Words = {
   apps_used_by_none: "Egyik taf sem használja",
   apps_whose_yours: "Tiéd",
   apps_whose_company: "A cégé",
+  apps_held_by: (holder: string) => `${holder} őrzi`,
+  apps_kept_encrypted: "A tafs titkosítva őrzi",
   approval_confirm_first: "A bejelentkezésed sikerült, de még nincs megerősítve. Hagyd jóvá újra a megerősítéshez.",
   approval_not_connected: (vendor: string) => `A(z) ${vendor} bejelentkezése nem fejeződött be, így semmi sem lett csatlakoztatva. Próbálj meg újra bejelentkezni.`,
   approval_failed: (why: string) => `Nincs csatlakoztatva: ${why}`,

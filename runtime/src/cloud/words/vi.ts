@@ -264,6 +264,8 @@ export const vi: Words = {
   apps_used_by_none: "Không taf nào dùng",
   apps_whose_yours: "Của bạn",
   apps_whose_company: "Của công ty",
+  apps_held_by: (holder: string) => `Do ${holder} giữ`,
+  apps_kept_encrypted: "tafs giữ, đã mã hóa",
   approval_confirm_first: "Đăng nhập của bạn đã thành công, nhưng chưa được xác nhận. Hãy phê duyệt lại để xác nhận.",
   approval_not_connected: (vendor: string) => `Đăng nhập tại ${vendor} chưa hoàn tất, nên chưa có gì được kết nối. Hãy thử đăng nhập lại.`,
   approval_failed: (why: string) => `Chưa kết nối: ${why}`,

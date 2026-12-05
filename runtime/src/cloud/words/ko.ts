@@ -268,6 +268,8 @@ export const ko: Words = {
   apps_used_by_none: "사용하는 taf 없음",
   apps_whose_yours: "내 것",
   apps_whose_company: "회사",
+  apps_held_by: (holder: string) => `${holder}에서 보관`,
+  apps_kept_encrypted: "tafs가 암호화해 보관",
   approval_confirm_first: "로그인은 되었지만 아직 확인되지 않았습니다. 확인하려면 다시 승인하세요.",
   approval_not_connected: (vendor: string) => `${vendor} 로그인이 끝나지 않아 연결된 것은 없습니다. 다시 로그인해 보세요.`,
   approval_failed: (why: string) => `연결되지 않음: ${why}`,

@@ -264,6 +264,8 @@ export const lv: Words = {
   apps_used_by_none: "Neizmanto neviens taf",
   apps_whose_yours: "Tavs",
   apps_whose_company: "Uzņēmuma",
+  apps_held_by: (holder: string) => `Glabā ${holder}`,
+  apps_kept_encrypted: "tafs glabā šifrētu",
   approval_confirm_first: "Tava pierakstīšanās izdevās, bet vēl nav apstiprināta. Apstiprini vēlreiz, lai to apstiprinātu.",
   approval_not_connected: (vendor: string) => `Pierakstīšanās ${vendor} netika pabeigta, tāpēc nekas netika pievienots. Mēģini pierakstīties vēlreiz.`,
   approval_failed: (why: string) => `Nav pievienots: ${why}`,
