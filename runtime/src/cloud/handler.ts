@@ -22,6 +22,7 @@ import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer,
 import { avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readUnsure, relevantNow, stateOf, summary } from "./home.js";
 import { AGENTS_MAX_INPUT, heldCards, improveContext, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
 import { failedLine, failureCode, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
+import { isoIn, offsetIn } from "./zonetime.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
 import { accountHands, handsOf } from "./hands.js";
 import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards, waitingRuns } from "./coachwaiting.js";
@@ -11551,6 +11552,12 @@ function iso(t: string): string {
   return Number.isNaN(d.getTime()) ? t : d.toISOString();
 }
 
+/** t in `zone`, with that zone's offset written in, so who reads it never works the offset out; t as it is when it isn't a time. */
+function zoned(t: string, zone: string): string {
+  const d = new Date(t);
+  try { return Number.isNaN(d.getTime()) ? t : isoIn(d, zone); } catch { return d.toISOString(); }
+}
+
 /**
  * True when a cron expression fires at most every 15 minutes: every gap
  * between the minutes it fires at, including the one across the hour, is at
@@ -12176,7 +12183,11 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     }
     const labels = deps.coach ? (await readLabels(deps.coach, call.tenant)).labels : [];
     const missions = deps.coach ? (await readMissions(deps.coach, call.tenant)).missions : [];
+    const zone = await keptAccountZone(call.tenant, deps) ?? "UTC";
+    const now = deps.now?.() ?? new Date();
     return {
+      // The time now in the account's zone, with its offset today: the times below and KIFF's are UTC (Z) or carry their offset.
+      now: { zone, offset: offsetIn(now, zone), at: isoIn(now, zone) },
       tafs: await Promise.all(tafs.map(async (t) => {
         const [state, schedule, runs, trial] = await Promise.all([
           agentsCall(() => deps.agents.versions(call.tenant, t.id)),
@@ -12191,7 +12202,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
           ...(t.labels?.length ? { labels: labels.filter((l) => t.labels!.includes(l.id)).map((l) => ({ id: l.id, name: l.name })) } : {}),
           ...(t.mission && missions.some((m) => m.id === t.mission) ? { mission: missions.find((m) => m.id === t.mission)!.name } : {}),
           ...(t.unscheduled ? { works_from_chat: true } : schedule
-            ? { schedule: { cron: schedule.cron, time_zone: schedule.time_zone || "UTC", on: schedule.enabled, ...(schedule.next ? { next: iso(schedule.next) } : {}),
+            ? { schedule: { cron: schedule.cron, time_zone: schedule.time_zone || "UTC", on: schedule.enabled, ...(schedule.next ? { next: zoned(schedule.next, schedule.time_zone || "UTC") } : {}),
               // The read each firing makes first; none on a taf from before, whose firings all wake it (taf_dial adds one).
               ...(t.check ? { check: t.check } : {}) } }
             : {}),

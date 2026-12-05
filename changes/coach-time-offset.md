@@ -1,0 +1,1 @@
+- **Coach says the hour a taf ran in your own time.** Coach reads the time now in the account's zone, with that zone's offset on the day, and each timetable's next run with its offset written in, so it no longer works an offset out by itself and an hour can't slip in.
