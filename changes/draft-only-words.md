@@ -1,0 +1,1 @@
+- **A step tafs makes only as a draft now says so:** when an app lets tafs make an invoice or a report only as a draft, Coach's step reads that the owner finalizes or sends it in the app, and the next step is to open the app, never that the app doesn't allow it.
