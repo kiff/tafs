@@ -249,7 +249,8 @@ internal fun SendConnectStep(step: bot.tafs.app.kiff.DoorSendConnect, busy: Bool
         lines.forEach { Text(it, style = scaled(13, color = Theme.ink)) }
       }
     }
-    if (step.words.other.isNotBlank()) Text(step.words.other, style = scaled(13, color = Theme.dim))
+    // What any other send does: tafs cloud's rule with door_answer's count from the Card signed here, else its `other`.
+    step.anyOtherLine.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, color = Theme.dim)) }
     bot.tafs.app.design.PrimaryButton(
       Words.Approval.approveWith(bot.tafs.app.design.LocalBiometry.current),
       give,
