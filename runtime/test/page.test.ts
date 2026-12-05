@@ -107,8 +107,8 @@ describe("Coach reads the page the person has open, with their message", () => {
     expect(await keptHost(w, run)).toBe("shop.example");
     const said = logged.filter((l) => l.includes("coach_page_read"));
     expect(said).toHaveLength(1);
-    expect(JSON.parse(said[0]!)).toEqual({ event: "coach_page_read", tenant: "t_acme", run, host: "shop.example" });
-    expect(logged.join("\n")).not.toMatch(/evil\.example|Refund policy|orders\/42/);
+    expect(JSON.parse(said[0]!)).toEqual({ event: "coach_page_read", tenant: "t_acme", run });
+    expect(logged.join("\n")).not.toMatch(/shop\.example|evil\.example|Refund policy|orders\/42/);
 
     // The thread says which site went with that message, and the next message without one says none, with all its tools.
     const next = await send(w, COACH, { text: "Thanks", session: r.body.session });

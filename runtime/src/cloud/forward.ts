@@ -52,9 +52,20 @@ export async function forwardAlert(doFetch: typeof fetch, url: string, signature
   }
   const text = (await res.text().catch(() => "")).slice(0, 200);
   if (res.status >= 400 && res.status < 500 && !AGAIN.has(res.status)) {
-    console.error(`alert: kiff/agents answered ${res.status}: ${text}`);
+    // Its status and typed code, never its words: they can quote what was sent.
+    console.error(`alert: kiff/agents answered ${res.status}${codeOf(text)}`);
     return;
   }
   if (res.status === 404 && text.includes(NOT_PAUSED)) throw new NotPausedYet(`kiff/agents answered 404: ${text.trim()}`);
   throw new Error(`kiff/agents answered ${res.status}: ${text}`);
+}
+
+/** kiff/agents' typed code in an answer's body, as " code=…", or "". */
+function codeOf(body: string): string {
+  try {
+    const code = (JSON.parse(body) as { error?: unknown }).error;
+    return typeof code === "string" && /^[a-z0-9_]{1,40}$/.test(code) ? ` code=${code}` : "";
+  } catch {
+    return "";
+  }
 }

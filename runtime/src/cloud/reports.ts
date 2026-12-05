@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { OutgoingEmail } from "./doors/email.js";
 import type { DoorStore } from "./doors/model.js";
+import { errorKind } from "./logsafe.js";
 
 /**
  * A person reports an answer Coach or a taf wrote (Google Play's rule for apps that
@@ -85,7 +86,7 @@ export async function fileReport(deps: ReportsDeps, r: Omit<Report, "id" | "text
       await mail.send({ from: `tafs reports <reports@${mail.domain}>`, to: REPORTS.to, ...reportEmail(report), idempotencyKey: `report-${report.id}`, notice: true });
     }
   } catch (err) {
-    console.error(`report ${report.id}: not emailed: ${err instanceof Error ? err.message : "error"}`);
+    console.error(`report ${report.id}: not emailed: ${errorKind(err)}`);
   }
   return { report, new: true };
 }

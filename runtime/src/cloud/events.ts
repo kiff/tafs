@@ -1,4 +1,5 @@
 import type { DoorStore } from "./doors/model.js";
+import { errorKind } from "./logsafe.js";
 
 /**
  * What happens in tafs itself, for the app's Activity beside KIFF's calls
@@ -66,5 +67,5 @@ export function eventLog(store: DoorStore): EventLog {
  */
 export async function logEvent(log: EventLog | undefined, tenant: string, e: Omit<AccountEvent, "at">, now?: Date): Promise<void> {
   if (!log) return;
-  await log.add(tenant, e, now).catch((err) => console.error(`events: not kept: ${(err as Error).message}`));
+  await log.add(tenant, e, now).catch((err) => console.error(`events: not kept: ${errorKind(err)}`));
 }

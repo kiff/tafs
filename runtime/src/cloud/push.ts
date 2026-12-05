@@ -3,6 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { apsFor, levelOf } from "./levels.js";
 import { parseKinds, type AlertKind, type AlertKinds } from "./alert-preferences.js";
 import { briefTimes } from "./brief.js";
+import { errorKind } from "./logsafe.js";
 
 /**
  * Alerts that reach a closed app: KIFF tells tafs cloud when a call is held
@@ -393,7 +394,7 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
     if (!(await deps.claim(key, inFlight))) { sending++; continue; }
     let r: Awaited<ReturnType<Sender["send"]>>;
     try { r = await sendNotification(deps.apns, device, notificationFor(device)); } catch (err) {
-      console.error(`push: ${(err as Error).message}`);
+      console.error(`push: ${errorKind(err)}`);
       r = "failed";
     }
     if (r === "failed") {
@@ -720,6 +721,6 @@ export async function tellChange(tenant: string, change: Change, taf: string | u
       new Promise((done) => { timer = setTimeout(done, 1500); }),
     ]).finally(() => clearTimeout(timer));
   } catch (err) {
-    console.error(`change ${change} not told: ${(err as Error).message}`);
+    console.error(`change ${change} not told: ${errorKind(err)}`);
   }
 }
