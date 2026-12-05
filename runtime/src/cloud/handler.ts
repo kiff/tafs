@@ -59,6 +59,7 @@ import { cardsPayOrBuy, keepGoBack, lineBOn, lineBTools, revisionsOf, takeGoBack
 import { keepSettings, SettingsError, settingsFor, settingsOf, settingsView } from "./coach-settings.js";
 import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_WAIT_GRANT, driveWait, driveKeys, driveWaitKey, DriveError, drivePaused, type DriveRecap, driveRecaps, DriveRefusal, driveSteps, driveStream, type DriveTool, endDrive, endSaid, endWhyOf, END_WORDS, pauseDrive, putResult, resumeDrive, startDrive } from "./drive.js";
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
+import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { libraryAnswer } from "./doors/library.js";
 import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent } from "./consent.js";
@@ -330,6 +331,11 @@ export interface Deps {
    */
   deletions?: Deletions;
   deletionPeers?: { planque: DeletionPeer; kiff: DeletionPeer };
+  /**
+   * An account deleted from KIFF's dashboard (kiffdeletion.ts): which ones tafs cloud halted for it, and whether
+   * their owner had halted them before. Without it, POST /v1/kiff-deletion/* is 503.
+   */
+  deletionHalts?: DeletionHalts;
   /** Hands a KIFF alert tafs cloud has checked to kiff/agents, as KIFF signed it, so a paused run goes on. */
   /** Hands KIFF's alert to kiff/agents; the run its answer left ready, if any (forward.ts). */
   forward: (signature: string, raw: string) => Promise<ReadyRun | undefined | void>;
@@ -737,6 +743,11 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
   try {
     if (event.rawPath === "/v1/mcp") return await mcpRoute(event, deps);
     if (event.rawPath === "/v1/doors/mcp") return await doorMCPRoute(event, deps);
+    // An account deleted from KIFF's dashboard: KIFF's server alone, with its signed step (kiffdeletion.ts).
+    if (event.rawPath.startsWith("/v1/kiff-deletion/")) {
+      if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
+      return await kiffDeletionRoute(event, event.rawPath.slice("/v1/kiff-deletion/".length), deps);
+    }
     if (isDoorPath(event.rawPath)) return await doorWebhook(event, deps);
     // A door from another application: its key is the check, never a sign-in (doors/api.ts).
     if (isAPIDoorPath(event.rawPath)) return await apiDoorRoute(event, deps);
@@ -757,7 +768,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 const ROUTE_WORDS = new Set(("v1 account ai alerts answer apps archive archived attachments calls chats coach components connect continue conversation drive " +
   "activity api delete deletions deliveries doors door email whatsapp ended estimate events follow-ups halt holds home improve install jobs keys kiff knob knocks live mcp " +
   "logos gallery recipes memory messages time-zones pause push requests results resume run runs send setup steer stop stream switch switching tafs trial trials try " +
-  "unarchive usage versions work webhooks record cases receipts brief decisions later files download ready planque pictures").split(" "));
+  "unarchive usage versions work webhooks record cases receipts brief decisions later files download ready planque pictures kiff-deletion erase").split(" "));
 
 /**
  * One line per request, so a check can be confirmed from tafs cloud's own logs: the method, the route
@@ -3039,6 +3050,68 @@ async function eraseOwn(tenant: string, deps: Deps): Promise<{ done: boolean; fa
     return { done: false, failed: "tafs cloud" };
   }
   return { done: true, removed: tafs.length };
+}
+
+/**
+ * POST /v1/kiff-deletion/{halt|resume|erase} {tenant}: an account deleted from KIFF's dashboard, by KIFF's server.
+ * KIFF's signed step names this server, the step and the account; KIFF's state, read back with it, must match the
+ * step, or nothing is done. halt stops the account in kiff/agents and erases nothing; resume lifts only that halt,
+ * never one the owner had set before; erase is the app's own erase (eraseOwn), safe to ask again from part-way.
+ * An account the app is deleting (a signed intent kept here) is refused: that deletion has its own path.
+ */
+async function kiffDeletionRoute(event: HTTPEvent, stepPart: string, deps: Deps): Promise<HTTPResult> {
+  const step = deletionStepOf(stepPart);
+  if (!step) throw new HTTPError(404, "not found");
+  // The audience is this server's set address only, never the Host header the caller sends.
+  const self = deps.publicURL;
+  if (!deps.deletionHalts || !deps.accountData || !self) throw new HTTPError(503, "accounts can't be deleted here", { code: "deletion_off" });
+  let body: Record<string, unknown>;
+  try { body = JSON.parse(rawBody(event) || "{}") as Record<string, unknown>; } catch { throw new HTTPError(400, "the body is not JSON"); }
+  const tenant = typeof body?.tenant === "string" ? body.tenant : "";
+  if (!tenant) throw new HTTPError(400, "send the account: {tenant}");
+  const issuer = deps.kiffBase ?? KIFF_API;
+  kiffPermitKeys ??= publishedKeys(`${issuer}/.well-known/kiff-permit-keys.json`, deps.fetch);
+  const now = deps.now?.() ?? new Date();
+  const token = bearer(event);
+  try {
+    const { id } = await checkStep(token, step, tenant, { audience: `${self}/v1/kiff-deletion`, issuer, keys: deps.permitKeys ?? kiffPermitKeys, now });
+    const state = await deletionStateOf(issuer, tenant, token, deps.fetch ?? fetch);
+    if (!deletionStepAllowed(step, state, now)) throw new DeletionStepError(409, "state_mismatch", `KIFF doesn't have the account in a state for ${step}`);
+    if (deps.deletions && await deps.deletions.get(tenant)) throw new DeletionStepError(409, "app_deletion", "the app is deleting this account; it finishes on its own path");
+    console.log(JSON.stringify({ event: "kiff_deletion", step, tenant, signed: id }));
+    const halts = deps.deletionHalts;
+    if (step === "halt") {
+      // The owner's own halt, if any, is noted before this one joins it: a restore lifts only what the deletion added.
+      if (!await halts.get(tenant)) {
+        const before = await agentsCall(() => deps.agents.halted(tenant));
+        await halts.put({ tenant, at: now.toISOString(), was_halted: before.tenant });
+      }
+      await agentsCall(() => deps.agents.halt(tenant));
+      // A restore can land between the read-back and the halt: its resume then found nothing to lift. Read again, and
+      // if KIFF has the account active, undo what this halt added.
+      const after = await deletionStateOf(issuer, tenant, token, deps.fetch ?? fetch).catch(() => undefined);
+      if (after?.state === "active") {
+        const h = await halts.get(tenant);
+        if (h && !h.was_halted) await agentsCall(() => deps.agents.resume(tenant));
+        if (h) await halts.remove(tenant);
+        return json(409, { error: "KIFF restored the account while it was being halted; it runs as before", code: "restored" });
+      }
+      return json(200, { step, done: true });
+    }
+    if (step === "resume") {
+      const h = await halts.get(tenant);
+      if (h && !h.was_halted) await agentsCall(() => deps.agents.resume(tenant));
+      if (h) await halts.remove(tenant);
+      return json(200, { step, done: true, still_halted: Boolean(h?.was_halted) });
+    }
+    const r = await eraseOwn(tenant, deps);
+    if (!r.done) return json(503, { error: "the erase didn't finish; asking again goes on from there", code: "erase_unfinished", failed: r.failed });
+    await halts.remove(tenant);
+    return json(200, { step, done: true });
+  } catch (err) {
+    if (err instanceof DeletionStepError) return json(err.status, { error: err.message, code: err.code });
+    throw err;
+  }
 }
 
 /** How a deletion stands, as the app shows it: the steps done, those that failed with why, and whether it goes on by itself. */

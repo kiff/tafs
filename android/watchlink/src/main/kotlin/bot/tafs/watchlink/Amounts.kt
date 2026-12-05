@@ -1,5 +1,7 @@
 package bot.tafs.watchlink
 
+import java.util.Currency
+import java.util.Locale
 import java.util.regex.Pattern
 
 /**
@@ -15,14 +17,29 @@ import java.util.regex.Pattern
  * however it's written (`WatchRelay.withoutAmount`).
  */
 object Amounts {
-  fun strip(words: String): String {
+  /**
+   * [words] with every amount taken out. [region] is the person's country (ISO 3166, as the app's locale has it): a currency
+   * written with one or two Latin letters ("R", "Le", "KM") counts only for the country that uses it ([PlatformCurrencies]).
+   */
+  fun strip(words: String, region: String = this.region()): String {
     var text = withoutFormat(words)
-    for (money in MONEY) text = text.replace(money, " ")
+    for (money in money(region)) text = text.replace(money, " ")
     return tidy(text)
   }
 
   /** Whether [strip] takes any amount out of [words]: spacing and edges aside, they differ. */
-  fun hasAmount(words: String): Boolean = strip(words) != tidy(words)
+  fun hasAmount(words: String, region: String = this.region()): Boolean = strip(words, region) != tidy(words)
+
+  /** Reads the platform's currency data now, so the first [strip] doesn't wait for it: call it in the background at start. */
+  fun warmUp() {
+    money(region())
+  }
+
+  /**
+   * The person's country when a caller names none: the app locale's, as the apps set it at start ([region] is replaced there),
+   * since a language picked in tafs often carries no region and the device's then stands in.
+   */
+  @Volatile var region: () -> String = { Locale.getDefault().country }
 
   /** The words with their spacing tidied and stray marks off the edges, as [strip] leaves them, with nothing taken out. */
   fun tidy(words: String): String =
@@ -55,6 +72,15 @@ object Amounts {
 
   /** Codes that are also everyday words in lower case, money only in capitals: "Try 3 times", "500 TRY". */
   val CODES_CAPITALS_ONLY: List<String> = listOf("TRY")
+
+  /**
+   * Marks some platforms' data lacks or writes another way (the vector's `platform.marks`): the Maldives' "ރ.", and Tajikistan's
+   * "смн" beside the "сом." older data writes. Part of the floor, as [MARKS].
+   */
+  val PLATFORM_MARKS: List<String> = listOf("ރ.", "смн")
+
+  /** ISO 4217 codes that are everyday words in capitals ("SEND ALL 3", "TOP 5"): never a currency, from any source. */
+  val CODES_LEFT_OUT: List<String> = listOf("ALL", "BOB", "CUP", "MAD", "MOP", "PEN", "SOS", "TOP")
 
   /** The codes matched in any case. */
   private val ANY_CASE: List<String> = CODES.filter { it !in CODES_CAPITALS_ONLY }
@@ -110,13 +136,24 @@ object Amounts {
   private fun any(list: List<String>): String =
     list.sortedWith(compareByDescending<String> { it.length }.thenBy { it }).joinToString("|") { Regex.escape(it) }
 
+  /**
+   * The lists above joined with the platform's ([PlatformCurrencies]): they stay the floor an older platform lacks. A code only
+   * the platform has (historic ones among them) counts in capitals only, never one of [CODES_LEFT_OUT].
+   */
+  private val AS_WRITTEN: List<String> by lazy {
+    (CODES_CAPITALS_ONLY + MARKS + PLATFORM_MARKS + (PlatformCurrencies.codes - ANY_CASE.toSet() - CODES_LEFT_OUT.toSet()) + PlatformCurrencies.marks).distinct()
+  }
+  private val ANY_CASE_NAMES: List<String> by lazy { (ANY_CASE + WORDS + PlatformCurrencies.names).distinct() }
+
   /** A currency before its figure: a sign, a code or a name (any case), a mark or a capitals-only code (as written), never inside a word. */
-  private val BEFORE: String =
-    """(?:\p{Sc}|(?<!\p{L})(?:${any(CODES_CAPITALS_ONLY + MARKS)})(?!\p{L})|(?<!\p{L})(?i:${any(ANY_CASE + WORDS)})(?!\p{L}))"""
+  private val BEFORE: String by lazy {
+    """(?:\p{Sc}|(?<!\p{L})(?:${any(AS_WRITTEN)})(?!\p{L})|(?<!\p{L})(?i:${any(ANY_CASE_NAMES)})(?!\p{L}))"""
+  }
 
   /** A currency after its figure: as [BEFORE], and the names only after it, and the joined ones with no boundary. */
-  private val AFTER: String =
-    """(?:\p{Sc}|(?<!\p{L})(?:${any(CODES_CAPITALS_ONLY + MARKS)})(?!\p{L})|(?<!\p{L})(?i:${any(ANY_CASE + WORDS + WORDS_AFTER)})(?!\p{L})|(?:${any(JOINED_AFTER)}))"""
+  private val AFTER: String by lazy {
+    """(?:\p{Sc}|(?<!\p{L})(?:${any(AS_WRITTEN)})(?!\p{L})|(?<!\p{L})(?i:${any(ANY_CASE_NAMES + WORDS_AFTER)})(?!\p{L})|(?:${any(JOINED_AFTER)}))"""
+  }
 
   /**
    * A space as Android's regex (ICU) reads `\s`: tab, line feed, form feed, carriage return and Unicode's separators (Z: the plain,
@@ -138,7 +175,7 @@ object Amounts {
   private const val WHOLE = """(?:[.,][-–])?"""
 
   /** Any currency, on either side, as the phone's relay puts it beside a held call's own amount. */
-  val CURRENCY: String = AFTER
+  val CURRENCY: String get() = AFTER
 
   /** A figure in lakhs: "1,00,000", "12,34,567.50". */
   private const val LAKH_FIGURE = """(?<![\p{Nd}.,'’٬٫])[-−+]?\p{Nd}{1,2}(?:,\p{Nd}{2})+,\p{Nd}{3}(?:\.\p{Nd}+)?(?!\p{Nd})"""
@@ -154,9 +191,35 @@ object Amounts {
    * with both would take "1042 EUR" from "order 1042 EUR 150.00", leaving the amount and cutting the order's number. A name's
    * case follows Unicode, as on the iPhone ([unicode]).
    */
-  private val MONEY: List<Regex> = listOf(LAKH_FIGURE, SPACED_FIGURE, PLAIN_FIGURE).flatMap { figure ->
-    listOf(unicode("""$SIGN$BEFORE$GAP$figure$WHOLE$MULTIPLIER"""), unicode("""$figure$WHOLE$MULTIPLIER$GAP$AFTER"""))
+  private val MONEY: List<Regex> by lazy {
+    FIGURES.flatMap { figure ->
+      listOf(unicode("""$SIGN$BEFORE$GAP$figure$WHOLE$MULTIPLIER"""), unicode("""$figure$WHOLE$MULTIPLIER$GAP$AFTER"""))
+    }
   }
+  private val FIGURES = listOf(LAKH_FIGURE, SPACED_FIGURE, PLAIN_FIGURE)
+
+  /**
+   * [MONEY], and for [region] the currencies its locales write with one or two Latin letters: one letter only right before a
+   * figure that reads as an amount, two digits or more or a separator in it ("R50", "P1,200"), so a label such as "P1" or "Q3"
+   * stays; two letters before or after the figure with at most one space ("Le 200", "50 KM"), as written. Anywhere else, and
+   * in any other country, such a letter is a word, a label or a unit ("Take 2 L", "Le 5 décembre"), and it stays.
+   */
+  private fun money(region: String): List<Regex> = byRegion.getOrPut(region.uppercase(Locale.ROOT)) {
+    val short = PlatformCurrencies.short(region)
+    val one = short.filter { it.length == 1 }
+    val two = short.filter { it.length == 2 }
+    MONEY + FIGURES.flatMap { figure ->
+      listOfNotNull(
+        one.takeIf { it.isNotEmpty() }?.let { unicode("""$SIGN(?<![\p{L}\p{Nd}])(?:${any(it)})$AMOUNT_LIKE$figure$WHOLE$MULTIPLIER""") },
+        two.takeIf { it.isNotEmpty() }?.let { unicode("""$SIGN(?<![\p{L}\p{Nd}])(?:${any(it)}) ?$figure$WHOLE$MULTIPLIER""") },
+        two.takeIf { it.isNotEmpty() }?.let { unicode("""$figure$WHOLE$MULTIPLIER ?(?:${any(it)})(?![\p{L}\p{Nd}])""") },
+      )
+    }
+  }
+  private val byRegion = java.util.concurrent.ConcurrentHashMap<String, List<Regex>>()
+
+  /** A figure that reads as an amount, not a label: two digits or more, or digits with a separator ("50", "1,200", "5.50"). */
+  private const val AMOUNT_LIKE = """(?=\p{Nd}{2}|\p{Nd}+[.,'’ \x{00A0}\x{202F}٬٫]\p{Nd})"""
 
   /**
    * [pattern] with its case-blind parts (`(?i:…)`) blind to case in every script, not only ASCII: "ЕВРО" is "евро". Through the
@@ -167,4 +230,45 @@ object Amounts {
   private val FORMAT = Regex("""[\p{Cf}&&[^\x{200C}\x{200D}]]""")
   private val SPACES = Regex("""$SPACE+""")
   private val SPACE_BEFORE_MARK = Regex("""$SPACE+([,.;:])""")
+}
+
+/**
+ * What the platform knows of each country's currency (java.util.Currency: CLDR on the JVM, ICU on Android, so no list of ours):
+ * for every locale with a country, that country's currency's code, symbol and name as the locale writes them, format characters
+ * dropped. Read once, lazily: the first read walks every locale, so [Amounts.warmUp] does it in the background at start.
+ */
+internal object PlatformCurrencies {
+  private class Local(val country: String, val symbol: String, val name: String)
+
+  private val FORMAT = Regex("""\p{Cf}""")
+  private fun clean(s: String): String = s.replace(FORMAT, "").trim()
+
+  /** A symbol written with one or two Latin letters: a word or a unit elsewhere, so it counts only where it's used. */
+  private val SHORT = Regex("""[A-Za-z]{1,2}""")
+
+  private val locals: List<Local> by lazy {
+    Locale.getAvailableLocales().filter { it.country.isNotEmpty() }.mapNotNull { locale ->
+      runCatching {
+        val currency = Currency.getInstance(locale) ?: return@runCatching null
+        Local(locale.country, clean(currency.getSymbol(locale)), clean(currency.getDisplayName(locale)).lowercase(locale))
+      }.getOrNull()
+    }
+  }
+
+  /** Every ISO 4217 code the platform knows. */
+  val codes: Set<String> by lazy { Currency.getAvailableCurrencies().mapTo(sortedSetOf()) { it.currencyCode } }
+
+  /** Each country's symbol as its locales write it, other than its code, a currency sign alone (Unicode's Sc, matched apart) or [SHORT]. */
+  val marks: List<String> by lazy {
+    locals.map { it.symbol }
+      .filter { it.isNotEmpty() && it !in codes && !it.all { c -> Character.getType(c) == Character.CURRENCY_SYMBOL.toInt() } && !SHORT.matches(it) }
+      .distinct().sorted()
+  }
+
+  /** Each country's currency's name as its locales write it, lower case. */
+  val names: List<String> by lazy { locals.map { it.name }.filter { it.length > 1 && it.uppercase(Locale.ROOT) !in codes }.distinct().sorted() }
+
+  /** The [SHORT] symbols of [region]'s currency, as the platform's locales for that country write them. */
+  fun short(region: String): List<String> =
+    locals.filter { it.country == region.uppercase(Locale.ROOT) && SHORT.matches(it.symbol) }.map { it.symbol }.distinct().sorted()
 }
