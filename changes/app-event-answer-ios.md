@@ -1,0 +1,1 @@
+- **Docs:** Coach's app event card on iPhone and iPad: after Not now there's no way back on the card, and the event can still be approved from the taf's Starts when.
