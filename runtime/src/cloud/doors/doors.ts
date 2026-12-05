@@ -313,8 +313,8 @@ export async function arrive(a: Arrival, ctx: DoorsContext): Promise<Outcome> {
     // Replies a lost note left owed go out with any message that comes in.
     await settlePending(ctx, tenant, taf.id);
     if (!a.text && a.attachments === 0 && !a.ours) return "empty";
-    // Our own mail (a sign-in code, a notice), proven: never a key's and never run, whoever was paired. It knocks,
-    // for reading only, with no body kept.
+    // Our own mail (a sign-in code, a notice): never a key's and never run, whoever was paired. It knocks, for
+    // reading only, with no subject or body kept.
     const key = !a.ours && app.proof === "proven" && a.proven && door.keys.some((k) => k.id === a.from);
     // The owner's own sign-in email, proven: their message, in their own chat (kiff/tafs#423).
     const own = key ? door.keys.find((k) => k.id === a.from && k.auto && k.subject)?.subject : undefined;
@@ -430,8 +430,9 @@ async function addKnock(ctx: DoorsContext, tenant: string, taf: Taf, door: Door,
     id: `k-${randomBytes(9).toString("base64url")}`,
     door: door.id, app: app.id, from: a.from, ...(a.name ? { name: a.name } : {}),
     proof: a.spoofed ? "fail" : app.proof === "proven" && a.proven ? "pass" : "none",
-    ...(a.subject ? { subject: a.subject } : {}),
-    // Our own mail's body is never kept: a sign-in code is in it, and a knock is served whole to whoever reads the taf.
+    // Our own mail's subject and body are never kept: a sign-in code is in one of them, and a knock is served whole to
+    // whoever reads the taf.
+    ...(a.subject && !a.ours ? { subject: a.subject } : {}),
     text: a.ours ? "" : cut(a.text).text, attachments: a.attachments, at: ctx.now.toISOString(), state: "open",
     ...(a.ours ? { ours: true as const } : {}),
   };

@@ -144,8 +144,8 @@ export interface Arrival {
   proven: boolean;
   /** The sender check failed: the message only says it's from `from`. */
   /**
-   * Proven by DMARC to come from one of tafs cloud's own sending domains (a sign-in code, a notice): never run, never
-   * paired, and its body never kept. It shows as a knock with its sender, subject and time only.
+   * From one of tafs cloud's own sending domains (a sign-in code, a notice), proven or not: never run, never paired, and
+   * neither its body nor its subject kept. It shows as a knock with its sender and time only.
    */
   ours?: true;
   spoofed?: boolean;
@@ -181,7 +181,7 @@ export interface Knock {
   at: string;
   state: "open" | "done" | "paired" | "ignored";
   /** Its sender was paired from it; the message still waits for Do it or Ignore (kiff/tafs#236, item 18). */
-  /** From one of tafs cloud's own sending domains, proven (Arrival.ours): for reading only, with no body; Do it and Pair are refused. */
+  /** From one of tafs cloud's own sending domains (Arrival.ours): for reading only, with no body or subject; Do it and Pair are refused. */
   ours?: true;
   paired?: boolean;
   /**

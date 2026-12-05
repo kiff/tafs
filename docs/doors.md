@@ -356,10 +356,12 @@ Nothing here is on until the deployment sets it up. tafs cloud reads:
 - `DOORS_EMAIL_DOMAIN`: the domain the email doors' addresses are on. The email
   provider receives its mail and signs each delivery to `/v1/doors/email`.
 - `DOORS_OWN_MAIL_DOMAINS`: the other domains our own mail is sent from (a sign-in
-  code, a notice), comma-separated. A mail that DMARC proves is from one of them, from a
-  domain under one, or from `DOORS_EMAIL_DOMAIN`, is never run and never paired, and its
-  body isn't kept. It shows as a knock with only its sender, subject and time, and it can
-  only be ignored. Unset, only `DOORS_EMAIL_DOMAIN` counts.
+  code, a notice), comma-separated. A mail whose From is on one of them, on a domain under
+  one, or on `DOORS_EMAIL_DOMAIN` is never run and never paired, whatever its sender check
+  says, and neither its subject nor its body is kept. It shows as a knock with only its
+  sender and time, and it can only be ignored. Unset, only `DOORS_EMAIL_DOMAIN` counts.
+  A sender paired on one of these domains (a person on the company's own domain) no longer
+  runs a door by mail once it's set.
 - `DOORS_SECRET_ID`: one secret, JSON, with the providers' keys:
   `email_api_key`, `email_webhook_secret`; `whatsapp_app_id`, `whatsapp_app_secret`,
   `whatsapp_config_id`, `whatsapp_verify_token`; `planque_handoff_secret`, the value

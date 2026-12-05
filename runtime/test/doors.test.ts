@@ -965,10 +965,11 @@ describe("our own mail at a door (a sign-in code, a notice)", () => {
   it("knocks for reading only: never run, its body never kept, Do it and Pair refused, Ignore taken", async () => {
     const w = world();
     await emailDoor(w);
-    await emailHook(w, mail(w, { from: "KIFF <notifications@kiff.example>", subject: "Your KIFF sign-in code", text: code }));
+    await emailHook(w, mail(w, { from: "KIFF <notifications@kiff.example>", subject: "482913 is your KIFF sign-in code", text: code }));
     expect(w.agents.runs).toHaveLength(0);
     const [knock] = await knocks(w);
-    expect(knock).toMatchObject({ from: "notifications@kiff.example", subject: "Your KIFF sign-in code", text: "", ours: true, state: "open" });
+    expect(knock).toMatchObject({ from: "notifications@kiff.example", text: "", ours: true, state: "open" });
+    expect(knock!.subject).toBeUndefined();
     expect(JSON.stringify(await knocks(w))).not.toContain("482913");
     for (const body of [{ action: "do", say: "Sign in with it." }, { action: "pair" }]) {
       expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/knocks/${knock!.id}`, { token: "ana", body })).status, body.action).toBe(409);
@@ -991,14 +992,18 @@ describe("our own mail at a door (a sign-in code, a notice)", () => {
     for (const k of held) expect(k).toMatchObject({ text: "", ours: true });
   });
 
-  it("goes by DMARC's proof and the whole domain: a failed check or a look-alike domain is anyone's mail", async () => {
+  it("is muted whatever DMARC says, and goes by the whole domain: a look-alike domain is anyone's mail", async () => {
     const w = world();
     await emailDoor(w);
-    await emailHook(w, mail(w, { from: "notifications@kiff.example", dmarc: "fail", text: code }));
+    // A forwarded or unchecked copy of the code mail, and a forger's on our domain: muted, never shown.
+    await emailHook(w, mail(w, { from: "notifications@kiff.example", dmarc: "fail", subject: "482913", text: code }));
+    await emailHook(w, mail(w, { from: "notifications@kiff.example", dmarc: "none", dkim: "none", text: code }));
     await emailHook(w, mail(w, { from: "Maya <maya@notkiff.example>", text: "Please refund order 4471." }));
     const held = await knocks(w);
-    expect(held.map((k) => k.ours)).toEqual([undefined, undefined]);
-    expect(held.find((k) => k.from === "notifications@kiff.example")).toMatchObject({ proof: "fail", text: code });
+    expect(JSON.stringify(held)).not.toContain("482913");
+    expect(held.filter((k) => k.ours)).toHaveLength(2);
+    expect(held.find((k) => k.from === "maya@notkiff.example")).toMatchObject({ text: "Please refund order 4471." });
+    expect(held.find((k) => k.from === "maya@notkiff.example")!.ours).toBeUndefined();
   });
 
   it("ownDomain compares the domain after the last @, whole", () => {

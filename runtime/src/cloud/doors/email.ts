@@ -209,7 +209,9 @@ export function emailArrival(e: ReceivedEmail, domain: string, own: readonly str
   const checked = provenSender(e.auth);
   const proven = checked.proven && !many;
   const spoofed = checked.spoofed;
-  const ours = proven && ownDomain(from, [d, ...own]);
+  // Our own mail, by any address its From names, whatever DMARC says: a forwarded or unchecked copy of a sign-in code
+  // carries it as well, and a forger's mail on our domains only gets a muted knock.
+  const ours = (e.from.match(/[^\s<>,;"]+@[^\s<>,;"]+/g) ?? [from]).some((m) => ownDomain(m, [d, ...own]));
   const body = ownText(e.text ?? htmlText(e.html ?? ""));
   const refs = e.references.split(/\s+/).filter(Boolean);
   return {
