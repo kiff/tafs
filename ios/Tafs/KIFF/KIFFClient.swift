@@ -871,11 +871,13 @@ final class KIFFClient {
                 let c = try decoder.container(keyedBy: CodingKeys.self)
                 name = try c.decode(String.self, forKey: .name)
                 s3key = try c.decode(String.self, forKey: .s3key)
-                if let n = try? c.decodeIfPresent(Int.self, forKey: .size) { size = n }
-                else if let s = try c.decodeIfPresent(String.self, forKey: .size) {
-                    guard let n = Int(s), n >= 0 else { throw DecodingError.dataCorruptedError(forKey: .size, in: c, debugDescription: "a size that isn't a count") }
-                    size = n
-                } else { size = nil }
+                // Never negative, whichever form KIFF writes it in.
+                let count: Int?
+                if let n = try? c.decodeIfPresent(Int.self, forKey: .size) { count = n }
+                else if let s = try c.decodeIfPresent(String.self, forKey: .size) { count = Int(s) ?? -1 }
+                else { count = nil }
+                if let count, count < 0 { throw DecodingError.dataCorruptedError(forKey: .size, in: c, debugDescription: "a size that isn't a count") }
+                size = count
             }
         }
         enum CodingKeys: String, CodingKey { case to, cc, bcc, from, subject, body, format, attachments, reply, draft, signature }

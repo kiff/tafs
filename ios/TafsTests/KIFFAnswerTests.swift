@@ -320,7 +320,9 @@ final class KIFFAnswerTests: XCTestCase {
                        #"{"to":["  "],"body":"x"}"#, #"{"to":["a@example.com"],"body":"x","attachments":[{"name":" "}]}"#,
                        #"{"to":["a@example.com"],"body":"x","reply":"yes"}"#, #""not an object""#,
                        #"{"to":["a@example.com"],"body":"x","attachments":[{"name":"a.pdf","size":"10"}]}"#,
-                       #"{"to":["a@example.com"],"body":"x","attachments":[{"name":"a.pdf","s3key":"k","size":"ten"}]}"#] {
+                       #"{"to":["a@example.com"],"body":"x","attachments":[{"name":"a.pdf","s3key":"k","size":"ten"}]}"#,
+                       #"{"to":["a@example.com"],"body":"x","attachments":[{"name":"a.pdf","s3key":"k","size":-5}]}"#,
+                       #"{"to":["a@example.com"],"body":"x","attachments":[{"name":"a.pdf","s3key":"k","size":"-5"}]}"#] {
             let read = try held(broken)
             XCTAssertNil(read.mail, broken)
             XCTAssertEqual(read.kiffID, "ce_9", "the hold still reads: \(broken)")
