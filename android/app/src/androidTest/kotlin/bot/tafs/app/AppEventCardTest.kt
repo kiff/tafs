@@ -73,7 +73,8 @@ class AppEventCardTest {
     // The card's Approve signs nothing: it opens When's sheet, with the filters exactly as they'll be subscribed.
     assertEquals(emptyList<String>(), log)
     // Each reached by scrolling the sheet, as a person on a short screen would, and seen before Approve is tapped.
-    rule.onNodeWithText(KnobWords.EVENT_FILTERS).performScrollTo().assertIsDisplayed()
+    // The heading is an eyebrow, drawn in capitals.
+    rule.onNodeWithText(KnobWords.EVENT_FILTERS, ignoreCase = true).performScrollTo().assertIsDisplayed()
     rule.onNodeWithText("folder · Inbox").performScrollTo().assertIsDisplayed()
     rule.onNodeWithText(KnobWords.approveWith(Words.Approval.Biometry.screenLock)).performScrollTo().assertIsDisplayed().performClick()
     rule.waitForIdle()
@@ -88,7 +89,7 @@ class AppEventCardTest {
     androidx.test.espresso.Espresso.pressBack()
     rule.waitForIdle()
     assertEquals(emptyList<String>(), log)
-    rule.onNodeWithText(KnobWords.EVENT_FILTERS).assertDoesNotExist()
+    rule.onNodeWithText(KnobWords.EVENT_FILTERS, ignoreCase = true).assertDoesNotExist()
   }
 
   @Test fun aPersonWhoDoesntManageTheTafGetsNoButton() {
