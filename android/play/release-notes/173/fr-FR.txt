@@ -1,0 +1,8 @@
+Ce que fait tafs :
+• Coach construit un taf, un agent IA, pour une tâche que vous décrivez.
+• Chaque taf travaille avec une Card que vous signez. Tout ce qui est important attend votre oui, avec votre empreinte ou votre visage.
+• Bloquer arrête un taf, ou tous.
+Nouveau :
+• Approuvez l'événement d'une app dans Coach, après avoir vu ce qu'il écoute.
+• D'accord n'apparaît que si chaque règle est affichée.
+• Une porte e-mail indique combien de réponses par jour partent sans vous demander.

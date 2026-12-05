@@ -1,0 +1,8 @@
+Was tafs macht:
+• Coach baut einen taf, einen KI-Agenten, für eine Aufgabe, die du beschreibst.
+• Jeder taf arbeitet mit einer Card, die du unterschreibst. Alles Große wartet auf dein Ja, mit deinem Fingerabdruck oder Gesicht.
+• Anhalten stoppt einen taf oder alle.
+Neu:
+• Bestätige App-Ereignisse direkt in Coach, nachdem du siehst, worauf sie hören.
+• Einverstanden erscheint nur, wenn jede Regel angezeigt wird.
+• Eine E-Mail-Tür zeigt, wie viele Antworten täglich ohne Nachfrage rausgehen.
