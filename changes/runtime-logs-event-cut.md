@@ -1,0 +1,1 @@
+- **tafs cloud:** an event from a connected app that's too long to hand to a taf whole now says it was cut, and at what length, so the taf never reads part of it as the whole event. tafs cloud's logs name what an error is, never its words, so no message text, address or store answer reaches them. See [docs/api.md](../docs/api.md).
