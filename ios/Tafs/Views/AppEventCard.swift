@@ -35,6 +35,11 @@ struct AppEventCard: View {
     /// out of `answered` again, so without this it would be owed again at once and sent without end.
     nonisolated static func sendsOwed(owed: Bool, tried: Bool) -> Bool { owed && !tried }
 
+    /// The card's stop's approval state on the live dial, nil before the dial is read or off it.
+    private var stopApproval: String? {
+        knob.flatMap { Self.stop(of: component, on: $0) }?.approval?.state
+    }
+
     private var owedAnswer: Bool {
         guard let knob, let stop = Self.stop(of: component, on: knob) else { return false }
         let answered = model.setupThread.answer(to: component.id) != nil || model.answered.contains(model.cardRef(component.id))
@@ -83,7 +88,9 @@ struct AppEventCard: View {
         // Keyed on the taf too: on a cold start the taf list can arrive after the chat, and the dial is read then.
         .task(id: KnobRead(taf: tafID, version: component.version)) { if let tafID { await model.loadKnob(tafID) } }
         // The dial's own answer, given to Coach once: an approval whose `approved` never reached tafs cloud is answered now.
-        .task(id: owedAnswer) {
+        // Keyed on the stop's approval state, which the send doesn't change: keyed on `owedAnswer`, the answer's own
+        // `answered.insert` would change the key and cancel the task, and the POST with it.
+        .task(id: stopApproval) {
             guard Self.sendsOwed(owed: owedAnswer, tried: triedOwed) else { return }
             triedOwed = true
             await model.answer(component, "approved")
