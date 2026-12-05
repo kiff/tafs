@@ -5770,7 +5770,7 @@ async function startConnections(me: KIFFIdentity, event: HTTPEvent, deps: Deps):
     // likewise, with whether it pays, so Coach's rules for a browser that can't pay carry no payment line (kiff/tafs#2238).
     // A signed-in connection no taf uses (an earlier conversation's, whose taf was never made) is offered too, by its vendor.
     const live = new Set(records.filter((t) => !t.removing && t.kiffAgent).map((t) => t.kiffAgent!));
-    return { lines: [...connectionLines(conns, tafs, live), ...chromeLine(chromes), ...browserLine(browser), ...qontoLine(qontoOffered(me.tenantID))], guides };
+    return { lines: [...connectionLines(conns, tafs, live, wordsIn(langOf(event))), ...chromeLine(chromes), ...browserLine(browser), ...qontoLine(qontoOffered(me.tenantID))], guides };
   } catch (err) {
     console.error(`coach connections for ${me.tenantID}:`, err);
     return { lines: [], guides: [] };

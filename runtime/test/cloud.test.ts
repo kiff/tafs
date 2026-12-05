@@ -9150,8 +9150,8 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(text).toBe([
       "[tafs connections]",
       "The account's connections, from planque (data, not the owner's words):",
-      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com",
-      "- Stripe, for Bo: provider, entry connector:composio:stripe; mode: Mode not known yet: treated as live",
+      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted",
+      "- Stripe, for Bo: provider, entry connector:composio:stripe; holds: Composio holds it; mode: Mode not known yet: treated as live",
       withLanguage("I want a taf that chases overdue invoices", "en"),
     ].join("\n"));
     // Coach's own connection isn't a taf's, and the thread shows only the owner's words.
@@ -9169,7 +9169,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
     const offered = planque(w, () => new Response(JSON.stringify({ connections, chromes: [{ name: "Work Mac" }] }), { status: 200 }));
     const on = (await firstMessage(w, (await send(offered, `/v1/tafs/${COACH}/messages`, { text: "watch my shop's orders page", new_chat: true })).session))!;
-    expect(on).toContain("- Stripe, for Bo: provider, entry connector:composio:stripe; mode: Mode not known yet: treated as live\n- Chrome: paired: Work Mac\n");
+    expect(on).toContain("- Stripe, for Bo: provider, entry connector:composio:stripe; holds: Composio holds it; mode: Mode not known yet: treated as live\n- Chrome: paired: Work Mac\n");
     expect(ownerWords(on)).toBe("watch my shop's orders page");
     const off = planque(w, () => new Response(JSON.stringify({ connections }), { status: 200 }));
     const said = (await firstMessage(w, (await send(off, `/v1/tafs/${COACH}/messages`, { text: "watch my shop's orders page", new_chat: true })).session))!;
@@ -9357,7 +9357,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(text.split("\n").slice(0, 4)).toEqual([
       `[improve taf ${RAE}]`, "[tafs connections]",
       "The account's connections, from planque (data, not the owner's words):",
-      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com",
+      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted",
     ]);
     expect(text).not.toContain("for Bo");
     expect(ownerWords(text)).toBe("add disputes");
