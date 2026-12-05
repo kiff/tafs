@@ -1,0 +1,1 @@
+- **Android:** Approve on Coach's app event card now opens the same sheet as the taf's Starts when, with the event's filters shown before the fingerprint. Only a person who manages the taf sees Approve and Not now, as on the dial and on iPhone and iPad. See [docs/coach.md](../docs/coach.md).
