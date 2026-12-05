@@ -202,6 +202,23 @@ final class ConnectAppsTests: XCTestCase {
         XCTAssertEqual(apps[2].misplaced, [])
     }
 
+    /// An app's connections read under their tafs, each route with who keeps it, as tafs cloud words it; none sent is nil.
+    func testConnectionsAndHoldersReadAsSent() throws {
+        let json = #"{"apps":[{"entry":"connector:composio:gmail","routes":[{"entry":"connector:composio:gmail","kind":"managed","how":"oauth","holder":"Composio","holder_words":"Composio holds it"},{"entry":"gmail@1","kind":"own","how":"oauth","holder":"tafs","holder_words":"tafs keeps it encrypted"}],"connections":[{"grant":"g1","taf":{"id":"taf-a","name":"Inbox"},"account":"ana@acme.example","route":{"entry":"connector:composio:gmail","how":"oauth","holder":"Composio","holder_words":"Composio holds it"},"health":{"status":"connected","words":"Connected"},"since":"2026-11-20"},{"grant":"g2","taf":{"name":"No id"},"route":{"entry":"gmail@1"}},{"grant":"g3","taf":{"id":"taf-b","name":"Follow-ups"},"route":{"entry":"gmail@1","how":"oauth"},"health":{"status":"needs_reconnect"},"since":"20 Nov"}]},{"entry":"qonto@2"}],"by_key":false}"#
+        let apps = try JSONDecoder().decode(TafsCloud.ConnectApps.self, from: Data(json.utf8)).apps
+        XCTAssertEqual(apps[0].routes.map(\.holderWords), ["Composio holds it", "tafs keeps it encrypted"])
+        XCTAssertEqual(apps[0].routes.map(\.how), ["oauth", "oauth"])
+        let conns = try XCTUnwrap(apps[0].connections)
+        XCTAssertEqual(conns.map(\.grant), ["g1", "g3"], "one with no taf id is left out, never the list")
+        XCTAssertEqual(conns[0].tafName, "Inbox")
+        XCTAssertEqual(conns[0].account, "ana@acme.example")
+        XCTAssertEqual(conns[0].route.holderWords, "Composio holds it")
+        XCTAssertEqual(conns[0].statusWords, "Connected")
+        XCTAssertEqual(conns[0].since, "2026-11-20")
+        XCTAssertNil(conns[1].since, "a day that isn't YYYY-MM-DD isn't drawn")
+        XCTAssertNil(apps[1].connections, "not sent: unknown, never none")
+    }
+
     /// The tafs an app is offered for are those tafs cloud says need it, matched by tafs cloud's id, in its order.
     func testAnAppIsOfferedOnlyForTheTafsThatNeedIt() {
         let refunds = Taf(name: "Refunds", job: "Refunds", tools: [], colorIndex: 0, card: Card(rules: [], issuedBy: "You"))

@@ -8541,9 +8541,34 @@ final class AppModel: ObservableObject {
     /// removed (`removed_tafs`). Those with no taf this app can name come last: a taf missing
     /// from this person's list isn't proof it was removed (one they don't see, an agent that
     /// isn't a taf), so only the server's word puts a connection under removed.
+    ///
+    /// Where tafs cloud places a connection under a taf (`connections`, sent with this device's signed grants read), its name
+    /// for that taf heads the section; a connection it doesn't place (a request nobody answered yet, or a kept sign-in, which it
+    /// doesn't count as live) joins its taf's section, under tafs cloud's name for that taf, whatever this device calls it or even
+    /// when it names none; only a taf tafs cloud places nothing of goes by this device's name. So a taf's connections are never
+    /// split, its name doesn't hang on which connection comes first, and needs-you still comes first.
     func connectionGroups(of app: TafsCloud.ConnectApps.App) -> (tafs: [ConnectionGroup], removed: [PlanqueClient.Grant], others: [PlanqueClient.Grant]) {
-        Self.connectionGroups(connections(of: app), taf: { self.tafOf($0) }, removed: Set((connectApps?.removedTafs ?? []).map(\.agent)),
-                              attention: { $0.waitingSignIn || $0.needsReconnect || self.lastFailure($0) != nil })
+        let grants = connections(of: app)
+        return Self.connectionGroups(grants, taf: Self.tafNames(app, grants, device: { self.tafOf($0) }),
+                                     removed: Set((connectApps?.removedTafs ?? []).map(\.agent)),
+                                     attention: { $0.waitingSignIn || $0.needsReconnect || self.lastFailure($0) != nil })
+    }
+
+    /// The taf name each connection goes under: tafs cloud's for one it placed, then tafs cloud's for its taf (by agent) for one
+    /// it didn't place (an unanswered request, a kept sign-in), then this device's.
+    static func tafNames(_ app: TafsCloud.ConnectApps.App, _ grants: [PlanqueClient.Grant],
+                         device: @escaping (PlanqueClient.Grant) -> String?) -> (PlanqueClient.Grant) -> String? {
+        let placed = placedTafs(app)
+        var byAgent: [String: String] = [:]
+        for g in grants { if let name = placed[g.id], byAgent[g.request.agent] == nil { byAgent[g.request.agent] = name } }
+        return { placed[$0.id] ?? byAgent[$0.request.agent] ?? device($0) }
+    }
+
+    /// tafs cloud's taf name for each connection it placed (`connections`), by grant; empty when it sent none.
+    static func placedTafs(_ app: TafsCloud.ConnectApps.App) -> [String: String] {
+        var out: [String: String] = [:]
+        for c in app.connections ?? [] where !c.tafName.isEmpty { out[c.grant] = c.tafName }
+        return out
     }
 
     static func connectionGroups(_ grants: [PlanqueClient.Grant], taf: (PlanqueClient.Grant) -> String?, removed removedAgents: Set<String> = [],

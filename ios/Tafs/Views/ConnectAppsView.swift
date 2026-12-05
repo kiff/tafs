@@ -742,6 +742,7 @@ struct AppConnectionsView: View {
                     if let used = g.usedBy, !used.isEmpty {
                         Text(Words.Connect.Apps.usedBy(tafs: used.joined(separator: ", "))).scaledFont(13).foregroundColor(Theme.soft)
                     }
+                    holderLine(g)
                     if let health = g.health {
                         Text(health.words).scaledFont(13).foregroundColor(health.ok ? Theme.dim : Theme.amberText)
                             .fixedSize(horizontal: false, vertical: true)
@@ -753,6 +754,16 @@ struct AppConnectionsView: View {
             .accessibilityIdentifier("connect.row." + g.id)
         } else {
             row(g)
+        }
+    }
+
+    /// Who keeps the connection's sign-in or key, in tafs cloud's words ("Composio holds it", "tafs keeps it encrypted"),
+    /// from its `connections` by grant: nothing when tafs cloud didn't name a holder, never a guess.
+    @ViewBuilder private func holderLine(_ g: PlanqueClient.Grant) -> some View {
+        if let held = app.connections?.first(where: { $0.grant == g.id })?.route.holderWords {
+            Text(held).scaledFont(13).foregroundColor(Theme.soft)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("connect.holder." + g.id)
         }
     }
 
@@ -812,6 +823,7 @@ struct AppConnectionsView: View {
         if let also = model.alsoOnCards(g) {
             Text(also).scaledFont(13).foregroundColor(Theme.soft)
         }
+        holderLine(g)
         if let words = g.shownStatusWords {
             Text(words).scaledFont(13).foregroundColor(Theme.dim)
         } else if g.waitingSignIn {
