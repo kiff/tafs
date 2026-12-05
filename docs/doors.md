@@ -365,7 +365,7 @@ Nothing here is on until the deployment sets it up. tafs cloud reads:
   also write from, so only that sender is muted. List every address our mail is sent from (each
   sender of sign-in codes and notices, a sign-in provider's own included): any other address on
   that domain is read as anyone's mail, so its mail is kept and offered to run. When a sending
-  address changes, change this setting in the same change. An entry without one is a domain: list the
+  address changes, change this setting in the same change. An entry without an `@` is a domain: list the
   exact host the mail is sent from rather than its apex, since a listed domain covers every
   domain under it, and a sender paired on one (a person on the company's own domain) no longer
   runs a door by mail once it's set.
