@@ -111,3 +111,18 @@ describe("a request, step by step", () => {
     expect(fromOf({ ...run, source: undefined, requester: undefined, trigger: "api" })).toBe("Run now");
   });
 });
+
+describe("what a request answered", () => {
+  // 5 Dec, B6: an app event's run ended Done and its summary showed nowhere. The request now carries it, from where it came.
+  it("carries a done run's answer, never a door's, and names an app's event", () => {
+    const own: Run = { ...run, trigger: "api", source: "app_event", requester: undefined, output: "Two new mails: a refund and a meeting.\n" };
+    expect(requestDetail(own, [], [], "Europe/Paris", now, new Map(), undefined, [], "en", undefined, "Outlook · new email")).toMatchObject({
+      from: "By Outlook · new email", answer: "Two new mails: a refund and a meeting." });
+    expect(requestDetail(own, [], [], "Europe/Paris", now, new Map()).from).toBe("By an app's event");
+    expect(requestDetail({ ...own, status: "RUNNING" }, [], [], "Europe/Paris", now, new Map()).answer).toBeUndefined();
+    expect(requestDetail({ ...own, output: "  " }, [], [], "Europe/Paris", now, new Map()).answer).toBeUndefined();
+    expect(requestDetail({ ...run, output: "Refunded." }, [], [], "Europe/Paris", now, new Map()).answer).toBeUndefined();
+    expect(requestDetail({ ...own, source: "schedule", trigger: "schedule" }, [], [], "Europe/Paris", now, new Map()).answer).toBe("Two new mails: a refund and a meeting.");
+    expect(fromOf(own, "fr", undefined, "Outlook · nouveau mail")).toBe(wordsIn("fr").from_door("Outlook · nouveau mail"));
+  });
+});

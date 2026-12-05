@@ -22,18 +22,26 @@ export interface RequestStep {
 }
 
 export interface RequestDetail extends RequestView {
-  /** Where it came from, in one line: "By email", "Its schedule", "Run now". */
+  /** Where it came from, in one line: "By email", "Its schedule", "Run now", "By Outlook · new email". */
   from: string;
+  /**
+   * What the taf answered, as it wrote it, once the run is done: the summary a schedule's or an app event's run made is
+   * read here, the only place it shows (5 Dec). Never on a door's run, whose answer is its reply. Absent when it wrote nothing.
+   */
+  answer?: string;
   steps: RequestStep[];
 }
+
+/** The source an app's event starts its run with (doors/inbound.ts). */
+export const APP_EVENT_SOURCE = "app_event";
 
 const DOOR: Record<string, string> = { email: "email", whatsapp: "WhatsApp", slack: "Slack", telegram: "Telegram" };
 
 /** Where a run came from, in words. */
-export function fromOf(r: Run, lang: Lang = "en", handedBy?: string): string {
+export function fromOf(r: Run, lang: Lang = "en", handedBy?: string, appEvent?: string): string {
   // A hand-off from another taf (delivery.ts): by that taf's name, when it's still on the account.
   if (isHandoffSource(r.source)) return wordsIn(lang).from_handoff(handedBy);
-  return fromWords(r.trigger, r.source, r.requester?.kind, lang);
+  return fromWords(r.trigger, r.source, r.requester?.kind, lang, appEvent);
 }
 
 /** The taf that handed a run its work, from the run's source (runsource.ts handoffSource), or none. */
@@ -42,8 +50,10 @@ export function handedByOf(r: Run): string | undefined {
 }
 
 /** Where a run came from, in words, from what started it: its trigger, its source and who asked. */
-export function fromWords(trigger: string | undefined, source: string | undefined, requesterKind: string | undefined, lang: Lang = "en"): string {
+export function fromWords(trigger: string | undefined, source: string | undefined, requesterKind: string | undefined, lang: Lang = "en", appEvent?: string): string {
   const w = wordsIn(lang);
+  // A connected app's event (doors/inbound.ts starts it with this source): by the event's name, as the owner picked it.
+  if (source === APP_EVENT_SOURCE) return w.from_door(appEvent?.trim() || w.dial_an_app_event);
   if (requesterKind === "door" || (source && DOOR[source])) return w.from_door(source === "email" ? w.door_name("email", "email") : DOOR[source ?? ""]);
   if (trigger === "schedule" || trigger === "cron") return w.from_schedule;
   if (requesterKind === "member") return w.from_chat;
@@ -57,9 +67,9 @@ function callsOf(body: unknown): Array<{ tool: string; error: boolean; notMade: 
   return waited.filter((w) => typeof w?.tool === "string").map((w) => ({ tool: w.tool as string, error: w.is_error === true, notMade: w.not_made === true, ...(typeof w.input_hash === "string" && w.input_hash ? { inputHash: w.input_hash } : {}) }));
 }
 
-export function requestDetail(r: Run, events: SessionEvent[], sent: Sent[], zone: string, now: Date, titles: ToolTitles = new Map(), again = new Set<string>(), own: DeliveryView[] = [], lang: Lang = "en", handedBy?: string): RequestDetail {
+export function requestDetail(r: Run, events: SessionEvent[], sent: Sent[], zone: string, now: Date, titles: ToolTitles = new Map(), again = new Set<string>(), own: DeliveryView[] = [], lang: Lang = "en", handedBy?: string, appEvent?: string): RequestDetail {
   const view = requestOf(r, zone, now, sent, again, own, lang);
-  const from = fromOf(r, lang, handedBy);
+  const from = fromOf(r, lang, handedBy, appEvent);
   const w = wordsIn(lang);
   const at = (t: string) => timeIn(t, zone, now, lang);
   const steps: RequestStep[] = [{ label: w.step_received, line: `${from}, ${at(r.created)}`, state: "done" }];
@@ -110,5 +120,6 @@ export function requestDetail(r: Run, events: SessionEvent[], sent: Sent[], zone
     case "stopped": steps.push({ label: w.work_stopped, line: r.status === "COMPLETED" ? view.line : at(r.updated), state: "failed" }); break;
     case "failed": steps.push({ label: w.work_failed, line: view.code ? view.line : r.error ? failedLine(r.error, lang) : at(r.updated), state: "failed" }); break;
   }
-  return { ...view, from, steps };
+  const answer = r.status === "COMPLETED" && r.requester?.kind !== "door" && !(r.source && DOOR[r.source]) ? (r.output ?? "").trim() : "";
+  return { ...view, from, ...(answer ? { answer } : {}), steps };
 }

@@ -1,0 +1,1 @@
+- **A run an app's event started says so, and its answer shows.** A request now carries `answer`, the taf's answer once the run is done (never on a door's run), and an app event's run reads "By <the event's name>" instead of "Run now". A taf whose live dial has no timetable no longer leads its work with a firing of the schedule an earlier version had (a failed check under v1).

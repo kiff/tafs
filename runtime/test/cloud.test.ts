@@ -5255,6 +5255,12 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const switched = () => w.agents.calls.filter((c: string) => c.startsWith(`switchSchedule ${RAE} `));
     // Its own schedule is off, since nothing on its dial is a timetable: that's no pause.
     expect(switched().at(-1)).toBe(`switchSchedule ${RAE} off`);
+    // The first version's failed check, kept on that schedule, is another dial's: its work never leads with it.
+    w.agents.firings.set(`t_acme|${RAE}`, [{ due: "2026-10-16T11:00:00.000Z", at: "2026-10-16T11:00:00.000Z", outcome: "failed_check" }]);
+    const work = await call(w, "GET", `/v1/tafs/${RAE}/work`, { token: "ana" });
+    expect(work.status).toBe(200);
+    expect(work.body.skipped).toEqual([]);
+    expect(JSON.stringify(work.body)).not.toContain("check");
     expect((await call(w, "GET", "/v1/tafs", { token: "ana" })).body.tafs.find((t: { id: string }) => t.id === RAE)).toMatchObject({ status: "active", next_run: null });
     // Resume leaves the timetable the dial dropped off.
     const resumed = await call(w, "POST", `/v1/tafs/${RAE}/resume`, { token: "ana" });
