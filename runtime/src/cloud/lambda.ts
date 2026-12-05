@@ -13,6 +13,7 @@ import { agentKeys } from "./agentkeys.js";
 import { Agents, envCredentials } from "./agents.js";
 import { apnsSender, type ProviderToken, type TokenStore } from "./apns.js";
 import { type Deletion, type Deletions, httpPeer } from "./deletion.js";
+import type { DeletionHalt, DeletionHalts } from "./kiffdeletion.js";
 import { fcmSender } from "./fcm.js";
 import { KIFF_API } from "./kiff.js";
 import { PLANQUE } from "./setupdef.js";
@@ -748,6 +749,33 @@ const deletions: Deletions = {
   },
 };
 
+/**
+ * Accounts halted because they were deleted from KIFF's dashboard (kiffdeletion.ts): one item per account, outside the
+ * account's own items, so erasing the account doesn't drop it before the erase is done, and no shared item grows with
+ * the number of accounts in their window. The first halt's record is never overwritten by a repeated one.
+ */
+const deletionHaltKey = (tenant: string) => ({ id: { S: `kiff-deletion-halt#${tenant}` } });
+const deletionHalts: DeletionHalts = {
+  async get(tenant) {
+    const out = await dynamo.send(new GetItemCommand({ TableName: TABLE, Key: deletionHaltKey(tenant), ConsistentRead: true }));
+    const v = out.Item?.halt?.S;
+    if (!v) return undefined;
+    try { return JSON.parse(v) as DeletionHalt; } catch { return undefined; }
+  },
+  async put(h) {
+    try {
+      await dynamo.send(new PutItemCommand({
+        TableName: TABLE, Item: { ...deletionHaltKey(h.tenant), halt: { S: JSON.stringify(h) } }, ConditionExpression: "attribute_not_exists(id)",
+      }));
+    } catch (err) {
+      if (!(err instanceof ConditionalCheckFailedException)) throw err;
+    }
+  },
+  async remove(tenant) {
+    await dynamo.send(new DeleteItemCommand({ TableName: TABLE, Key: deletionHaltKey(tenant) }));
+  },
+};
+
 /** planque and KIFF, for a deletion: each checks the phone's signed intent itself. */
 const deletionPeers = {
   planque: httpPeer(process.env.PLANQUE_URL ?? PLANQUE, "/v1/account-deletions"),
@@ -761,7 +789,7 @@ function deps(): Deps {
   // The control transport KIFF's gateway sends (ownKeys part `control_transport`): required on POST /v1/mcp and
   // /v1/doors/mcp once the part holds one; read once, again after a failed read.
   const controlTransport = ownKeys.configured("control_transport") ? async () => (await ownKeys.text("control_transport"))?.trim() || undefined : undefined;
-  return { ...(controlTransport ? { controlTransport } : {}), agents: agents(), aiConsent: true, offerUnused: true, watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), keys, accounts, tafs, forward, names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, coach, events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, ...(doors ? { doors } : {}), ...(publicURL ? { publicURL } : {}) };
+  return { ...(controlTransport ? { controlTransport } : {}), agents: agents(), aiConsent: true, offerUnused: true, watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), keys, accounts, tafs, forward, names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, ...(doors ? { doors } : {}), ...(publicURL ? { publicURL } : {}) };
 }
 
 /**

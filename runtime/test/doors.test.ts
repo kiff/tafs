@@ -1432,6 +1432,26 @@ function appEvent(w: World, body: Record<string, unknown>, opts: { secret?: stri
 }
 
 describe("a connected app's event, through planque", () => {
+  it("starts nothing while its owner has paused the taf, and runs again once they resume it", async () => {
+    const w = world();
+    const rec = w.tafs.held.get(`t_acme#${REFUNDS}`)!;
+    w.tafs.held.set(`t_acme#${REFUNDS}`, { ...rec, appEvents: [{ kind: "app_event", grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED", subscription: "sub_1", name: "HubSpot · new deal" }] });
+    expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/pause`, { token: "ana" })).status).toBe(200);
+    const paused = await appEvent(w, { id: "ev_while_paused" });
+    expect(paused.status).toBe(202);
+    expect(paused.body.outcome).toBe("paused");
+    expect(w.agents.runs.filter((x) => x.agent === REFUNDS)).toHaveLength(0);
+    expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/resume`, { token: "ana" })).status).toBe(200);
+    expect((await appEvent(w, { id: "ev_after_resume" })).body.outcome).toBe("run");
+    expect(w.agents.runs.filter((x) => x.agent === REFUNDS)).toHaveLength(1);
+    // A pause the record couldn't keep is said as not done: it's what stops an event.
+    const putIf = w.tafs.putIf.bind(w.tafs);
+    w.tafs.putIf = async () => false;
+    expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/pause`, { token: "ana" })).status).toBe(503);
+    w.tafs.putIf = putIf;
+    expect(w.tafs.held.get(`t_acme#${REFUNDS}`)!.paused).toBeUndefined();
+  });
+
   it("starts a run only while the taf's live version wakes on it, once per event, with the event as data", async () => {
     const w = world();
     // Nothing wakes on it yet.
@@ -1458,6 +1478,13 @@ describe("a connected app's event, through planque", () => {
     // The same event again is the same run.
     await appEvent(w, { id: "ev_deal1" });
     expect(w.agents.runs.filter((x) => x.agent === REFUNDS)).toHaveLength(1);
+    // Its request says the event that started it, and once it's done, what the taf answered: the only place it shows.
+    const working = await send(w, "GET", `/v1/tafs/${REFUNDS}/requests/${run.id}`, { token: "ana" });
+    expect(working.body.from).toBe("By HubSpot · new deal");
+    expect(working.body.answer).toBeUndefined();
+    Object.assign(run, { status: "COMPLETED", output: "Acme renewal, 1,200: a new deal in the pipeline.\n" });
+    const done = await send(w, "GET", `/v1/tafs/${REFUNDS}/requests/${run.id}`, { token: "ana" });
+    expect(done.body).toMatchObject({ from: "By HubSpot · new deal", answer: "Acme renewal, 1,200: a new deal in the pipeline." });
   });
 
   it("says when an event is too long to hand on whole, and where it was cut", async () => {
