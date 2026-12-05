@@ -13,7 +13,7 @@ import { disclosureLines } from "../src/jobs.js";
 import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, ownDomain, parseReceived, type ReceivedEmail } from "../src/cloud/doors/email.js";
 import { DOOR, doorKeys, type DoorSecrets, type DoorStore } from "../src/cloud/doors/model.js";
 import { signedWebhook, webhookRefusal, whatsappSigned } from "../src/cloud/doors/sign.js";
-import { cut, htmlText, ownText } from "../src/cloud/doors/text.js";
+import { address, cut, htmlText, ownText } from "../src/cloud/doors/text.js";
 import { APP_EVENT_INPUT_MAX } from "../src/cloud/doors/inbound.js";
 import type { WhatsAppClient } from "../src/cloud/doors/whatsapp.js";
 import { fakeAgents, memoryAccounts, memoryCoach, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -1014,7 +1014,20 @@ describe("our own mail at a door (a sign-in code, a notice)", () => {
     expect(emailArrival(parseReceived({ id: "em-long3", from: spaces, to: ["refunds@tafs.example"], subject: "x", message_id: "<l3@x>", text: "x", html: null, headers: {}, attachments: [], authentication: { spf: "pass", dkim: "pass", dmarc: "pass" }, created_at: new Date().toISOString() }), "tafs.example", ["kiff.example"])?.name).toBeUndefined();
     const named = `${"x ".repeat(50_000)}<notifications@kiff.example>`;
     expect(emailArrival(parseReceived({ id: "em-long2", from: named, to: ["refunds@tafs.example"], subject: "x", message_id: "<l2@x>", text: "x", html: null, headers: {}, attachments: [], authentication: { spf: "pass", dkim: "pass", dmarc: "pass" }, created_at: new Date().toISOString() }), "tafs.example", ["kiff.example"])?.ours).toBe(true);
+    // A < then a@ again and again, with no >: no angle-address, and read in one pass.
+    const opens = `${"<a@".repeat(35_000)}<${"a@".repeat(100_000)}`;
+    expect(emailArrival(parseReceived({ id: "em-long4", from: opens, to: ["refunds@tafs.example"], subject: "x", message_id: "<l4@x>", text: "x", html: null, headers: {}, attachments: [], authentication: { spf: "pass", dkim: "pass", dmarc: "pass" }, created_at: new Date().toISOString() }), "tafs.example", ["kiff.example"])?.ours).toBeUndefined();
     expect(performance.now() - at).toBeLessThan(500);
+  });
+
+  it("address takes the last angle-address, whole, and a bare one only when there is none", () => {
+    expect(address("Maya <Maya@Acme.example>")).toBe("maya@acme.example");
+    expect(address("\"<owner@kiff.example>\" <x@evil.example>")).toBe("x@evil.example");
+    expect(address("<a@b<c@d.example>")).toBe("c@d.example");
+    expect(address("<a@b.example>c@d.example>")).toBe("a@b.example");
+    expect(address("<a @b.example> lea@customer.example")).toBe("lea@customer.example");
+    expect(address("<@b> <a@> plain")).toBe("");
+    expect(address("lea@customer.example")).toBe("lea@customer.example");
   });
 
   it("ownDomain compares the domain after the last @, whole", () => {

@@ -87,10 +87,16 @@ export function cut(text: string): { text: string; cut: boolean } {
  * the sender check checked.
  */
 export function address(from: string): string {
-  const angles = [...from.matchAll(/<([^<>\s]+@[^<>\s]+)>/g)];
-  // A bare address: the first part holding an @, split rather than scanned, so a long From with none takes linear time.
+  // Every reader here splits or indexes, never a pattern that restarts at each character:
+  // the sender writes the header, at any length, so its time stays linear.
+  const angles = from.split("<").slice(1).flatMap((part) => {
+    const end = part.indexOf(">");
+    const inner = end < 0 ? "" : part.slice(0, end);
+    return inner && !/\s/.test(inner) && /.@./.test(inner) ? [inner] : [];
+  });
+  // A bare address: the first part holding an @.
   const bare = angles.length ? undefined : from.split(/[\s<>"]+/).find((p) => /.@./.test(p));
-  return (angles.at(-1)?.[1] ?? bare ?? "").toLowerCase();
+  return (angles.at(-1) ?? bare ?? "").toLowerCase();
 }
 
 /** The display name in "Name <a@b>", unquoted; undefined when there is none. */
