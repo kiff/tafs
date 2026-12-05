@@ -8141,21 +8141,13 @@ class AppModel(
   private fun say(tafId: String, from: ChatMessage.From, text: String) =
     append(tafId, ChatMessage(nextStamp(tafId), from, text, "sample"))
 
-  /** A sample taf answers from its own record: what it did, what waits, or a pause. */
+  /**
+   * A sample taf answers from its own record: what it did and what waits. It never reads what the person meant from their words
+   * (no word list decides a pause, a resume or a request): pausing is the Pause button, as for a real taf.
+   */
+  @Suppress("UNUSED_PARAMETER")
   private fun sampleReply(text: String, tafId: String): String {
-    val lower = text.lowercase()
-    val taf = _state.value.taf(tafId) ?: return Words.Sample.Reply.gone
-    if (listOf("stop", "pause", "hold off").any { lower.contains(it) }) {
-      if (taf.state != TafState.paused) togglePause(tafId)
-      return Words.Sample.Reply.paused
-    }
-    if (listOf("go", "carry on", "resume", "continue").any { lower == it || lower.startsWith("$it ") }) {
-      if (taf.state == TafState.paused) togglePause(tafId)
-      return Words.Sample.Reply.backToWork
-    }
-    if (listOf("more", "raise", "limit", "bigger", "increase").any { lower.contains(it) }) {
-      return Words.Sample.Reply.moreRoom
-    }
+    if (_state.value.taf(tafId) == null) return Words.Sample.Reply.gone
     val done = _state.value.entries(tafId).take(3).map { "• " + it.title }
     val waiting = _state.value.heldCalls(tafId).size
     val lines = mutableListOf<String>()
