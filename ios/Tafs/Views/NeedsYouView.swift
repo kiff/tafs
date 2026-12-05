@@ -283,25 +283,26 @@ struct HeldCallCard: View {
             }
 
             // A purchase is approved or refused, nothing else; one whose case can't be signed as sent isn't answered here.
-            let purchase = call.purchase != nil || call.purchaseUnreadable == true || call.partlyRead == true
+            // A call read only in part is refused, nothing else (`HeldCall.offersRefuse`).
             HStack(spacing: 8) {
-                if !purchase {
+                if call.offersNextSteps {
                     ForEach(call.nextSteps, id: \.self) { step in
                         Button(step) { send(.nextStep(step)) }
                             .buttonStyle(OutlineButtonStyle())
                     }
                 }
                 // A held mail send: Change refuses it with the person's words for the taf, which drafts again.
-                if call.mail != nil, call.kiffID != nil {
+                if call.offersChange {
                     Button(Words.NeedsYou.change) { changing = true }
                         .buttonStyle(OutlineButtonStyle())
                         .accessibilityIdentifier("held.change")
                         .sheet(isPresented: $changing) { ChangeSheet { send(.change($0)) } }
                 }
-                if !purchase || call.purchaseBinding != nil {
+                if call.offersRefuse {
                     Button(Words.NeedsYou.refuse) { send(.refuse) }
                         .buttonStyle(OutlineButtonStyle(color: Theme.no))
                         .confirming()
+                        .accessibilityIdentifier("held.refuse")
                 }
             }
             .disabled(sending)

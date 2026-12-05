@@ -30,7 +30,7 @@ every app, from what KIFF writes for the call (`withHeldWords`): its line (`summ
 and the mail (`mail`). When one of these was sent and doesn't read, when KIFF wrote argument lines but no arguments
 reached the app, or when KIFF couldn't read the arguments itself (`arguments_unavailable`), the card says "This held
 call can't be read, so it can't be approved. You can still refuse it." (`needs_you.held_unreadable`) and offers Refuse
-only: no Approve once, Extra room, next step or Allow, on the card, its notification or anywhere else. The taf's own
+only: Refuse stays on the card, and there's no Approve once, Extra room, next step, Change or Allow, on the card, its notification or anywhere else. The taf's own
 words (`taf_about`, `taf_reason`) count neither way. On iPhone and iPad it's `CardException.partlyRead`. On iPhone and iPad the list is read again when the app comes back on screen, on a pull, on a
 held call's alert, and each time Needs you opens: a hold that comes while the app is open and no alert arrives still
 shows once Needs you is opened. A held call shows:

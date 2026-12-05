@@ -679,3 +679,13 @@ struct RecordEntry: Identifiable, Hashable, Codable {
 }
 
 struct AvatarRim: Codable, Hashable { let visible: Bool; let tint: String; let length: Double }
+
+extension HeldCall {
+    /// KIFF's next steps on the card: never for a purchase, which is approved or refused only, nor for a call read only in part.
+    var offersNextSteps: Bool { purchase == nil && purchaseUnreadable != true && partlyRead != true }
+    /// Change, which refuses a held mail send with the person's words for the taf: not for a call read only in part, which is
+    /// refused only.
+    var offersChange: Bool { mail != nil && kiffID != nil && partlyRead != true }
+    /// Refuse: on every held call, a call read only in part too, except a purchase whose case can't be signed as sent.
+    var offersRefuse: Bool { (purchase == nil && purchaseUnreadable != true) || purchaseBinding != nil }
+}

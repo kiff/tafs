@@ -510,7 +510,7 @@ final class KIFFTests: XCTestCase {
         let detailsOnly = call("ce_details_only", lines)
         let unavailable = call("ce_unavailable", #","summary":"Reply to an email","details":[],"arguments_unavailable":true"#)
         let mailWithoutTo = call("ce_mail", lines + arguments + #","mail":{"subject":"Re: invoice","body":"Hi"}"#)
-        let amountAsText = call("ce_amount", lines + arguments + #","amount":"€5""#)
+        let amountAsText = call("ce_amount", lines + arguments + #","amount":"€5","mail":{"to":["ana@example.com"],"subject":"Re: invoice","body":"Hi"}"#)
         let summaryAsList = call("ce_summary", #","summary":["Reply"],"details":[]"#)
         let read = try KIFFClient.heldRead(Data(("{\"exceptions\":[" + [whole, noArguments, detailsOnly, unavailable, mailWithoutTo,
                                                                          amountAsText, summaryAsList].joined(separator: ",") + "]}").utf8))
@@ -523,10 +523,16 @@ final class KIFFTests: XCTestCase {
         let shown = read.calls.map { KIFFMapping.held($0, tafID: UUID()) }
         XCTAssertEqual(shown.first?.partlyRead, nil)
         XCTAssertEqual(shown.first?.approvableOnce, true)
+        XCTAssertEqual(shown.first.map { [$0.offersRefuse, $0.offersChange, $0.offersNextSteps] }, [true, true, true])
         for held in shown.dropFirst() {
             XCTAssertEqual(held.partlyRead, true)
             XCTAssertFalse(held.approvableOnce, "never Approve once")
+            // Refuse only: the card's Refuse stays (the owner isn't left to wait out the hold), and nothing else answers.
+            XCTAssertTrue(held.offersRefuse, "Refuse is drawn")
+            XCTAssertFalse(held.offersChange, "no Change, even on a mail that read")
+            XCTAssertFalse(held.offersNextSteps)
         }
+        XCTAssertNotNil(shown.first(where: { $0.kiffID == "ce_amount" })?.mail, "the mail read; only the amount didn't")
         // The same holds for the one call read again before an answer.
         let (rest, byID, unreadArguments) = HeldArgumentsReader.apart(Data(noArguments.utf8))
         XCTAssertNil(byID["ce_no_args"])
