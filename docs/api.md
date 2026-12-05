@@ -636,9 +636,11 @@ on, and a task Coach hands the taf in a person's chat that person's words, so no
   taf's own words, written with kiff/agents' `result` tool and checked there and again here:
   - `title` 1 to 80 characters on one line; `spoken.short` 1 to 280 on one line; `spoken.more` at most 1,200.
   - `body` by kind: a summary's `text` (at most 20,000 characters) and `fields` (`[{label, value}]`, at most 20); a
-    list's `items` (1 to 50); a table's `columns` (1 to 30) and `rows` (at most 20, one cell per column).
-  - **A file when long:** past 50 items, 20 rows or 20,000 characters, kiff/agents keeps the body as a file and the
-    result is `{kind: "file", of: <the kind written>, title, spoken, file: {id, name, type, size}}`. It opens through
+    list's `items` (1 to 50); a table's `columns` (1 to 30) and `rows` (at most 20, one cell per column). A list's items
+    together, and a table's columns and cells together, hold at most 20,000 characters too, as a summary's text does.
+  - **A file when long:** past 50 items, 20 rows or 20,000 characters (a list's or a table's counted together),
+    kiff/agents keeps the body as a file and the result is
+    `{kind: "file", of: <the kind written>, title, spoken, file: {id, name, type, size}}`. It opens through
     `GET /v1/files/{id}`. A long result's file is in Files for everyone on the account, the same people who read the
     taf's thread. If a taf's thread is ever narrowed to some of the account, its run files, `deliver_file`'s included,
     need the same narrowing.
