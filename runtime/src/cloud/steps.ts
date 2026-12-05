@@ -510,6 +510,13 @@ const KIND_OF_CODE: ReadonlyMap<string, RefusalKind> = new Map([
   ["draft_only", "cant"],
   // The call acts in one account and the connection doesn't cover exactly one: the owner signs in again to that one.
   ["account_unclear", "sign_in"],
+  // The vendor ended the sign-in planque held, or none is held: the owner signs in again.
+  ["signed_out", "sign_in"],
+  // The permit expired before the call could leave: nothing was sent, and the same step goes again later. Its words
+  // ("expired") would read as a sign-in, which it isn't.
+  ["permit_expired", "later"],
+  // The connection's own description couldn't be read, or names no such operation: neither a sign-in nor a wait fixes it.
+  ["definition_unread", "other"], ["definition_invalid", "other"],
 ]);
 
 /**
