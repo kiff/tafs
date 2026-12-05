@@ -569,6 +569,12 @@ describe("a checkout pay's rules are its purchase rule", () => {
       const b = rulesAgreement(shown(delivered, [run1[0]!, ...lines(plain), ...run1.slice(2)]));
       expect(b.state === "agreed" && b.payLineOff, plain).toMatchObject({ figure: 5 });
     }
+    // A code in another case than the data writes it may be money or a word: its figure must be carried both ways, so a
+    // count limit never holds an amount written "3 eur" (3 a day, €5 a purchase: neither carries 3 both ways).
+    for (const maybe of ["Up to 3 eur a purchase", "Up to eur 3 a purchase", "Up to 3 usd a purchase", "Up to 3 Eur a purchase"]) {
+      const b = rulesAgreement(shown(delivered, [run1[0]!, ...lines(maybe), ...run1.slice(2)]));
+      expect(b.state === "agreed" && b.payLineOff, maybe).toMatchObject({ figure: 3 });
+    }
     // Without the address in the rules, the street's 12 is a figure no rule carries.
     const bare = rulesAgreement(shown(agreed, run1));
     expect(bare.state === "agreed" && bare.payLineOff).toMatchObject({ figure: 12 });

@@ -5,7 +5,7 @@
  * of a currency not known, never taken for one. Built once, on first use.
  */
 
-let marks: { before: RegExp; after: RegExp; touching: string } | undefined;
+let marks: { before: RegExp; after: RegExp; touching: string; anyCaseBefore: RegExp; anyCaseAfter: RegExp } | undefined;
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -41,14 +41,19 @@ function build(): NonNullable<typeof marks> {
   // Longest first, so "US dollars" is matched before "US".
   // A space inside one ("F CFA" holds a narrow no-break space) is any space, as a person writes it.
   const spaced = (w: string, as: (part: string) => string) => w.split(/[\s\u00a0\u202f]+/).map(as).join("[\\s\\u00a0\\u202f]+");
-  const alt = [...[...exact].map((w) => [w, spaced(w, escape)]), ...[...names].map((w) => [w, spaced(w, caseless)])]
+  const altOf = (codes: (w: string) => string) => [...[...exact].map((w) => [w, spaced(w, codes)]), ...[...names].map((w) => [w, spaced(w, caseless)])]
     .filter(([w]) => w).sort((a, b) => b[0]!.length - a[0]!.length).map(([, re]) => re).join("|");
   // A mark of letters is a word of its own ("EUR" in "EURO5" is not money); a sign is money wherever it stands.
-  const mark = `(?:\\p{Sc}|(?<![\\p{L}\\p{N}])(?:${alt})(?![\\p{L}]))`;
+  const markOf = (alt: string) => `(?:\\p{Sc}|(?<![\\p{L}\\p{N}])(?:${alt})(?![\\p{L}]))`;
+  const mark = markOf(altOf(escape));
+  // The same marks with codes and symbols in any case: "eur" may be the euro or a word, so a figure beside it is both.
+  const anyCase = markOf(altOf(caseless));
   return {
     before: new RegExp(`${mark}[\\s\\u00a0\\u202f]?$`, "u"),
     after: new RegExp(`^[\\s\\u00a0\\u202f]?${mark}`, "u"),
     touching: mark,
+    anyCaseBefore: new RegExp(`${anyCase}[\\s\\u00a0\\u202f]?$`, "u"),
+    anyCaseAfter: new RegExp(`^[\\s\\u00a0\\u202f]?${anyCase}`, "u"),
   };
 }
 
@@ -56,14 +61,14 @@ function data(): NonNullable<typeof marks> {
   return (marks ??= build());
 }
 
-/** Whether text ends with money's mark, as a number written after it would carry ("€", "EUR ", "Kč"). */
-export function moneyBefore(text: string): boolean {
-  return data().before.test(text);
-}
-
-/** Whether text starts with money's mark, as a number written before it would carry (" €", " euros", "zł"). */
-export function moneyAfter(text: string): boolean {
-  return data().after.test(text);
+/**
+ * Whether a number between before and after is money (`yes`), may be (`maybe`: a code or a symbol written in another case
+ * than the locale data's, "3 eur", "try 5"), or isn't (`no`). A `maybe` reads both ways, so a check fails closed.
+ */
+export function moneyAround(before: string, after: string): "yes" | "maybe" | "no" {
+  const d = data();
+  if (d.before.test(before) || d.after.test(after)) return "yes";
+  return d.anyCaseBefore.test(before) || d.anyCaseAfter.test(after) ? "maybe" : "no";
 }
 
 /** money's mark as a regular-expression source (flag "u", never "i"), for a pattern that must not stand beside one. */
