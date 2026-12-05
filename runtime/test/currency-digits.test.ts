@@ -28,7 +28,13 @@ describe("one ISO 4217 digits table (vectors/currency-digits.json)", () => {
   });
 
   // tafs cloud's purchase lines write KIFF's amount at the same digits for every code the table gives digits to.
-  it("tafs cloud's exponentOf agrees on every code with digits", () => {
+  it("tafs cloud's exponentOf agrees on every code with digits, and gives none for every other", () => {
     for (const [code, d] of Object.entries(vector.digits)) expect(exponentOf(code), code).toBe(d);
+    for (const code of vector.no_digits) expect(exponentOf(code), code).toBeNull();
+    // A case is checked as tafs cloud reads a code, in either case, since a payment company writes "eur".
+    for (const c of vector.cases) {
+      const upper = c.code.toUpperCase();
+      expect(exponentOf(c.code), c.code).toBe(Object.hasOwn(vector.digits, upper) ? vector.digits[upper] : null);
+    }
   });
 });
