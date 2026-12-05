@@ -1214,7 +1214,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       view(taf, me, deps),
       deps.doors ? sentOf(deps.doors.store, me.tenantID, taf.id).catch(() => []) : Promise.resolve([]),
       // A taf with no schedule has no firings. A read that fails leaves the skipped firings and the health out.
-      taf.unscheduled ? Promise.resolve([] as Fired[]) : deps.agents.scheduleFirings(me.tenantID, taf.id, HEALTH_FIRINGS).catch(() => undefined),
+      noFirings(taf) ? Promise.resolve([] as Fired[]) : deps.agents.scheduleFirings(me.tenantID, taf.id, HEALTH_FIRINGS).catch(() => undefined),
       // Each run's credits, from KIFF's usage record with the person's session: a line the apps draw as is.
       // Read alongside the rest, so the page waits on no extra round trip; it never throws (an empty map).
       runCreditsOf(bearer(event), taf.id, langOf(event), deps.fetch, deps.kiffBase),
@@ -1248,7 +1248,10 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     // A hand-off names the taf it came from, when it's still on the account.
     const from = handedByOf(run);
     const handedBy = from ? (await deps.tafs.get(me.tenantID, from).catch(() => undefined))?.name : undefined;
-    return requestDetail(run, read?.events ?? [], sent, me.timeZone ?? "UTC", now, titles, again, own.get(run.id) ?? [], langOf(event), handedBy);
+    // An app's event names the run by the event the owner picked, when the taf wakes on one alone.
+    const events = taf.appEvents ?? [];
+    return requestDetail(run, read?.events ?? [], sent, me.timeZone ?? "UTC", now, titles, again, own.get(run.id) ?? [], langOf(event), handedBy,
+      events.length === 1 ? events[0]!.name : undefined, me.subject);
   }
   if (parts.length === 5 && method === "DELETE" && action === "follow-ups") {
     // A follow-up the taf set itself, removed by someone who manages it (docs/api.md, "The knob"). Only a
@@ -6888,7 +6891,7 @@ async function runsPage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps
   // A firing that started no run (its check couldn't read, it came while the last was still working…) is no run
   // of kiff/agents', a Run now's included: the first page says them too, as the work page does, so a failed Run now
   // isn't missing from Its runs. A read that fails leaves them out.
-  const fired = before || taf.unscheduled ? [] : await Promise.resolve().then(() => deps.agents.scheduleFirings(me.tenantID, taf.id, HEALTH_FIRINGS)).catch(() => [] as Fired[]);
+  const fired = before || noFirings(taf) ? [] : await Promise.resolve().then(() => deps.agents.scheduleFirings(me.tenantID, taf.id, HEALTH_FIRINGS)).catch(() => [] as Fired[]);
   const skipped = skippedOf(fired, me.timeZone ?? "UTC", now, langOf(event));
   return conditionalPage(event, { ...workOf(selected, me.timeZone ?? "UTC", now, sent, again, undefined, langOf(event)),
     ...(skipped.length ? { skipped } : {}),
@@ -7003,7 +7006,7 @@ async function tafUnused(event: HTTPEvent, me: KIFFIdentity, taf: Taf, grants: R
   // card (an approval, a sign-in) still waiting on it, any person's: a re-point midway names its new connection there.
   for (const h of held) if (h.subject === taf.kiffAgent && typeof h.action === "string") used.add(h.action.trim().toLowerCase());
   const [fired, coachOpen] = await Promise.all([
-    taf.unscheduled ? Promise.resolve([]) : deps.agents.scheduleFirings(me.tenantID, taf.id, HEALTH_FIRINGS).catch(() => undefined),
+    noFirings(taf) ? Promise.resolve([]) : deps.agents.scheduleFirings(me.tenantID, taf.id, HEALTH_FIRINGS).catch(() => undefined),
     deps.agents.pausedRuns(me.tenantID).then((runs) => notEndedHere(deps, me.tenantID, runs)).catch(() => undefined),
   ]);
   if (!fired || !coachOpen) return new Set();
@@ -13083,11 +13086,20 @@ async function checkToolOf(health: Health | undefined, tenant: string, taf: Taf,
 }
 
 /**
+ * A taf with no schedule of its own to report on: one that works from its chat, or whose live dial has no timetable.
+ * The firings its own schedule kept from a version before (a check that failed under v1) are another dial's, never
+ * this one's health (5 Dec: an app-event taf led with its first version's failed check).
+ */
+function noFirings(taf: Taf): boolean {
+  return taf.unscheduled === true || taf.untimed === true;
+}
+
+/**
  * A taf's schedule's last firings, for its health: none for a taf with no schedule, and undefined when the
  * read fails or takes longer than HEALTH_READ_MS, so a slow kiff/agents never holds the list.
  */
 async function firingsFor(deps: Deps, tenant: string, taf: Taf): Promise<Fired[] | undefined> {
-  if (taf.unscheduled) return [];
+  if (noFirings(taf)) return [];
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<undefined>((resolve) => { timer = setTimeout(() => resolve(undefined), HEALTH_READ_MS); });
   try {
@@ -13204,7 +13216,7 @@ export async function sweepLate(deps: Deps): Promise<Array<{ tenant: string; taf
     for (const taf of tafs) {
       const [runs, fired] = await Promise.all([
         deps.agents.runs(tenant, taf.id, false, 20).catch(() => undefined),
-        taf.unscheduled ? Promise.resolve([] as Fired[]) : deps.agents.scheduleFirings(tenant, taf.id, HEALTH_FIRINGS).catch(() => [] as Fired[]),
+        noFirings(taf) ? Promise.resolve([] as Fired[]) : deps.agents.scheduleFirings(tenant, taf.id, HEALTH_FIRINGS).catch(() => [] as Fired[]),
       ]);
       if (!runs) continue;
       const waiting = oldestWaiting(runs, fired);
