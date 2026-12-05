@@ -352,7 +352,9 @@ class ConnectAppsSheetTest {
     }
     rule.onNodeWithText(ConnectAppsWords.CONNECT).performClick()
     rule.onNodeWithText("Refunds").performClick()
-    // The taf is chosen, and nothing has started: the email comes first.
+    rule.onNodeWithTag(bot.tafs.app.views.CONNECT_ROUTE_FIRST).performClick()
+    rule.waitForIdle()
+    // The taf and its way are chosen, and nothing has started: the email comes first.
     assertEquals(emptyList<String>(), started)
     rule.onNodeWithText(Words.Connect.loginTitle("Zendesk")).assertIsDisplayed()
     rule.onNodeWithText(Words.Connect.loginWhat("Zendesk")).assertIsDisplayed()
