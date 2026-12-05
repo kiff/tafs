@@ -1120,10 +1120,12 @@ private fun AppEventCard(c: SetupComponent, state: AppState, answered: String?, 
   Panel(stroke = Theme.amber.copy(alpha = 0.45f)) {
     when {
       taf == null || knob == null -> Text(Words.Common.loading, style = scaled(14, color = Theme.soft))
-      // Not the live dial's any more, or no such stop on it: nothing to approve here.
-      stop == null || (c.version != null && knob.version != c.version) -> Text(bot.tafs.app.model.KnobWords.REPLACED, style = scaled(14, color = Theme.soft))
+      // Not the live dial's any more, no version to check it against, or no such stop on it: nothing to approve here.
+      stop == null || c.version == null || knob.version != c.version -> Text(bot.tafs.app.model.KnobWords.REPLACED, style = scaled(14, color = Theme.soft))
       else -> {
         Eyebrow(stop.label, Theme.amberText)
+        // Which taf this wakes, by its own name: Coach names the taf by id, and the person sees whose event they approve.
+        Text(taf.name, style = scaled(15, FontWeight.Bold, Theme.ink))
         Text(stop.words, style = scaled(14, color = Theme.ink))
         if (stop.approval?.needed != true) {
           // Approved, in tafs cloud's word for it.

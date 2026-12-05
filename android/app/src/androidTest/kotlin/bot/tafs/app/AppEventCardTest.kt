@@ -31,6 +31,7 @@ class AppEventCardTest {
 
   private val taf = Taf(id = "inbox-1", name = "Inbox summaries", job = "", tools = emptyList(), colorIndex = 1, card = Card(rules = emptyList(), issuedBy = "You"), now = "", cloudId = "taf_1")
   private val card = KiffClient.json.decodeFromString<SetupComponent>("""{"type":"app_event","id":"e1","taf_id":"taf_1","version":2,"trigger":"trg_event_1"}""")
+  private val unversioned = KiffClient.json.decodeFromString<SetupComponent>("""{"type":"app_event","id":"e2","taf_id":"taf_1","trigger":"trg_event_1"}""")
   private val log = mutableListOf<String>()
 
   private fun knob(live: Int, state: String) = KiffClient.json.decodeFromString<KnobWire>(
@@ -41,10 +42,10 @@ class AppEventCardTest {
          "approval":{"state":"$state","grant":"g_1","event":"new_email","config":{}}}]}""",
   )
 
-  private fun show(live: Int = 2, state: String = "needed") = rule.setShown {
+  private fun show(live: Int = 2, state: String = "needed", shown: SetupComponent = card) = rule.setShown {
     TafsTheme {
       CoachCard(
-        ShownComponent(Instant.parse("2026-12-05T16:00:00Z"), "s1", "r1", card),
+        ShownComponent(Instant.parse("2026-12-05T16:00:00Z"), "s1", "r1", shown),
         AppState(mode = Mode.kiff, ready = true, tafs = listOf(taf), knobs = mapOf("inbox-1" to knob(live, state))),
         CoachActions(
           answer = { type, id, a -> log += "$type $id $a" }, approve = { _, _, _ -> }, cancelSignIn = {},
@@ -57,6 +58,8 @@ class AppEventCardTest {
   @Test fun theStopIsShownInTafsCloudsWordsAndApproveIsTheDialsOwn() {
     show()
     rule.onNodeWithText("Outlook", ignoreCase = true).assertIsDisplayed()
+    // Whose event: the taf by its own name.
+    rule.onNodeWithText("Inbox summaries").assertIsDisplayed()
     rule.onNodeWithText("When a new email arrives in the inbox").assertIsDisplayed()
     rule.onNodeWithText("Approve").performClick()
     rule.waitForIdle()
@@ -66,6 +69,12 @@ class AppEventCardTest {
   @Test fun anApprovedStopSaysSoAndOffersNoButton() {
     show(state = "approved")
     rule.onNodeWithText("On").assertIsDisplayed()
+    rule.onNodeWithText("Approve").assertDoesNotExist()
+  }
+
+  @Test fun aCardWithNoVersionApprovesNothing() {
+    show(shown = unversioned)
+    rule.onNodeWithText(KnobWords.REPLACED).assertIsDisplayed()
     rule.onNodeWithText("Approve").assertDoesNotExist()
   }
 
