@@ -1,1 +1,0 @@
-- **No amount at a guessed exponent.** A purchase's amount in a currency ISO 4217 gives no digits to, or one it doesn't list, is left out of the closing line rather than written as if it had two.

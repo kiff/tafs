@@ -1,0 +1,2 @@
+- **One tax id table, in tafs cloud too.** A company's tax id is checked against the same table every app reads (`contracts/tax-ids.json`, 113 countries), instead of a shorter list of the cloud's own. A no-break or narrow no-break space in an id is left out of the check, like any other space.
+- **No amount at a guessed exponent.** A purchase's amount in a currency ISO 4217 gives no digits to, or one it doesn't list, is left out of the closing line rather than written as if it had two.

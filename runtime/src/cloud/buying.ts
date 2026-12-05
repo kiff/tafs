@@ -14,7 +14,7 @@
  * Also here, the lines tafs cloud builds after a purchase (§4.7 steps 2–5), never the model: what was sent to the shop,
  * where its document was filed, and the Record's closing line, with KIFF's amount written from minor units.
  */
-import { TAX_ID_FREE_MAX, TAX_IDS, taxIdOf } from "./taxids.js";
+import { TAX_ID_FREE_MAX, taxIdOf, taxIdShaped } from "./taxids.js";
 import { HIDDEN } from "./brand.js";
 import { addressOf, type CardAddress, isCheckoutPay } from "./rules.js";
 import type { VendorPlace } from "./places.js";
@@ -102,8 +102,8 @@ export function profileOf(body: unknown, company: boolean, tafs: ReadonlySet<str
     const address = addressOf(i.address) ?? refuse("invoice", "the invoice address is line1, postal_code, city and a two-letter country");
     const vat = i.vat_number === undefined ? undefined : taxIdOf(i.vat_number, address.country);
     if (i.vat_number !== undefined && !vat) {
-      const listed = TAX_IDS[address.country.toUpperCase()];
-      refuse("vat_number", listed ? `the ${listed.name} isn't written as ${address.country.toUpperCase()}'s are on an invoice` : `the tax id is one line of 1 to ${TAX_ID_FREE_MAX} characters, as on the company's own invoices`);
+      const name = taxIdShaped(address.country);
+      refuse("vat_number", name ? `the ${name} isn't written as ${address.country.toUpperCase()}'s are on an invoice` : `the tax id is one line of 1 to ${TAX_ID_FREE_MAX} characters, as on the company's own invoices`);
     }
     invoice = { name: i.name as string, address, ...(vat ? { vat_number: vat } : {}) };
   }
