@@ -26,7 +26,7 @@
  * agreed figures it carries (the tool's for one that carries none), so two figures with different answers are never on
  * one Card: one Card has one `on_exceed`.
  */
-import { caseless, moneyAround, moneyMark } from "./currency.js";
+import { caseless, type MoneyMark, moneyAround, moneyMark } from "./currency.js";
 import { EVERY_CALL_AMOUNTS, EVERY_CALL_AMOUNTS_AFTER, EVERY_CALL_CONDITIONS, EVERY_CALL_JOINS } from "./every-call-thresholds.js";
 import { EVERY_CALL_CLAUSE_STARTS, EVERY_CALL_SPACED, EVERY_CALL_UNSPACED } from "./every-call-words.js";
 import type { ApprovalGrant } from "./approval.js";
@@ -157,8 +157,8 @@ function connectionLinesOf(c: Record<string, unknown>): ConnectionLine[] {
 export interface PayLineOff { text: string; tool: string; kept?: "instructions" | "connection"; figure?: number; address?: { field: string; value: string } }
 
 /** Each number the text writes, with every value its separators allow (as numbersIn reads them), and whether it's money. */
-function numbersWritten(text: string): Array<{ values: number[]; money: "yes" | "maybe" | "no" }> {
-  const out: Array<{ values: number[]; money: "yes" | "maybe" | "no" }> = [];
+function numbersWritten(text: string): Array<{ values: number[]; money: MoneyMark }> {
+  const out: Array<{ values: number[]; money: MoneyMark }> = [];
   for (const m of text.matchAll(/\d(?:[\d\s.,\u00a0\u202f']*\d)?/g)) {
     const raw = m[0].replace(/[\s\u00a0\u202f']/g, "");
     const values = new Set<number>();
@@ -222,7 +222,7 @@ function payLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[]):
     const held = named ? own : any;
     // A figure that may be money ("3 eur") is held only when a rule carries it read either way: as money and as a count.
     const holds = (f: { values: number[] }, set: Set<number>) => f.values.some((v) => set.has(v));
-    const figure = written.find((f) => f.money === "yes" ? !holds(f, held.money) : f.money === "no" ? !holds(f, held.plain)
+    const figure = written.find((f) => f.money === "money" ? !holds(f, held.money) : f.money === "plain" ? !holds(f, held.plain)
       : !(holds(f, held.money) && holds(f, held.plain)));
     if (figure) return { text: said[i]!, tool, figure: figure.values[figure.values.length - 1]! };
   }

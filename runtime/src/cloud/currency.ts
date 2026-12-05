@@ -63,13 +63,15 @@ function data(): NonNullable<typeof marks> {
 }
 
 /**
- * Whether a number between before and after is money (`yes`), may be (`maybe`: a code or a symbol written in another case
- * than the locale data's, "3 eur", "try 5"), or isn't (`no`). A `maybe` reads both ways, so a check fails closed.
+ * What a number between before and after is: `money` (a code or a symbol as the locale data writes it), `maybe-money` (one
+ * written in another case, "3 eur", "try 5") or `plain`. A `maybe-money` figure reads both ways, so a check fails closed.
  */
-export function moneyAround(before: string, after: string): "yes" | "maybe" | "no" {
+export type MoneyMark = "money" | "maybe-money" | "plain";
+
+export function moneyAround(before: string, after: string): MoneyMark {
   const d = data();
-  if (d.before.test(before) || d.after.test(after)) return "yes";
-  return d.anyCaseBefore.test(before) || d.anyCaseAfter.test(after) ? "maybe" : "no";
+  if (d.before.test(before) || d.after.test(after)) return "money";
+  return d.anyCaseBefore.test(before) || d.anyCaseAfter.test(after) ? "maybe-money" : "plain";
 }
 
 /** money's mark in any case as a regular-expression source (flag "u", never "i"), for a pattern that must not stand beside one. */
