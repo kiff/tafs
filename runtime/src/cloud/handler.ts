@@ -12549,9 +12549,10 @@ async function doorMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
   const host = event.headers?.host ?? event.headers?.Host;
   const self = deps.publicURL ?? (host ? `https://${host}` : "");
   if (!deps.coach || !deps.doors || !self || event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
+  // The gateway's transport first: a call that didn't come through KIFF learns nothing, not even whether email doors are on.
+  await fromGateway(event, deps);
   const cfg = await deps.doors.config();
   if (!cfg.email) throw new HTTPError(404, "not found");
-  await fromGateway(event, deps);
   const issuer = deps.kiffBase ?? KIFF_API;
   kiffPermitKeys ??= publishedKeys(`${issuer}/.well-known/kiff-permit-keys.json`, deps.fetch);
   const headers: Record<string, string | undefined> = {};
