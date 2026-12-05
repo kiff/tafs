@@ -96,9 +96,10 @@ class ConnectAppsByTafTest {
         // listed or ending one, which it never sends: the phone places it under its taf.
         g("g5", "save-1", status = "approved"), g("g7", "refunds-1"), g("g8", "setup-1")),
     )
-    // tafs cloud sorts by name, and its order is kept, not the phone's own.
-    val app = placedBy(Triple("g3", "refunds-1", "Refunds"), Triple("g7", "refunds-1", "Refunds"), Triple("g1", "save-1", "Save Cancels"),
-      Triple("g9", "other-1", "Payouts"))
+    // tafs cloud sorts by name, and its order is kept, not the phone's own. Its taf ids are its own (taf_…), never the agent ids
+    // the phone's grants carry, so a taf is matched through the agents of the grants it placed.
+    val app = placedBy(Triple("g3", "taf_refunds", "Refunds"), Triple("g7", "taf_refunds", "Refunds"), Triple("g1", "taf_save", "Save Cancels"),
+      Triple("g9", "taf_other", "Payouts"))
     val (sections, removed, others) = bot.tafs.app.views.byTafFromCloud(state, app, connectionsOf(state, app))!!
     assertEquals("needs you first, then tafs cloud's order, then a taf only the phone places",
       listOf("Save Cancels", "Refunds", "Chargebacks"), sections.map { it.taf })
@@ -128,7 +129,7 @@ class ConnectAppsByTafTest {
       // hidden-1 isn't in this phone's list; refunds-1 is, as "Refunds".
       grants = listOf(g("g1", "hidden-1"), g("g2", "hidden-1", status = "pending"), g("g3", "refunds-1", status = "pending"), g("g4", "refunds-1")),
     )
-    val app = placedBy(Triple("g1", "hidden-1", "Payouts"), Triple("g4", "refunds-1", "Refunds and returns"))
+    val app = placedBy(Triple("g1", "taf_payouts", "Payouts"), Triple("g4", "taf_refunds", "Refunds and returns"))
     val (sections, _, others) = bot.tafs.app.views.byTafFromCloud(state, app, connectionsOf(state, app))!!
     assertEquals(listOf("Payouts", "Refunds and returns"), sections.map { it.taf })
     assertEquals("the agent the phone can't name still keeps its taf", listOf("g1", "g2"), sections[0].grants.map { it.id })
