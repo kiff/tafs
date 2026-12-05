@@ -890,7 +890,7 @@ export const sl: Words = {
   check_not_moved_retry: "Premakni preverjanje",
   check_not_live: (n) => `Različica ${n} ni več nameščena, zato njeno preverjanje ni bilo premaknjeno in nič se ni spremenilo. Znova si oglejte različice.`,
   install_not_a_read: (n: number) => `Različica ${n} ni nameščena: njeno načrtovano preverjanje bi nekaj spremenilo, preverjanje pa sme samo brati. Prosi Coacha, naj preverjanje spremeni v tako, ki samo bere, nato namesti to različico.`,
-  coach_line_raw_result: "Končano: odgovor vidite, če odprete njegov zagon.",
+  coach_line_answered: "Končano: odgovor vidite, če odprete njegov zagon.",
   runs_more: "Pokaži vsa izvajanja",
   runs_end: "V ohranjenih izvajanjih ni nič starejšega",
   tz_words: (zone: string) => `Časi v ${zone}`,

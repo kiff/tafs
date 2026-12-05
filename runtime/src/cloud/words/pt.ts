@@ -895,7 +895,7 @@ export const pt: Words = {
   check_not_moved_retry: "Mover a verificação",
   check_not_live: (n) => `A versão ${n} já não está instalada, por isso a sua verificação não foi movida e nada mudou. Veja as versões de novo.`,
   install_not_a_read: (n) => `A versão ${n} não foi instalada: a sua verificação prevista alteraria algo, e uma verificação só pode ler. Pode pedir ao Coach para mudar a verificação para uma que só leia e depois instalar essa versão.`,
-  coach_line_raw_result: "Terminou: abra a sua execução para ver a resposta.",
+  coach_line_answered: "Terminou: abra a sua execução para ver a resposta.",
   runs_more: "Mostrar todas as execuções",
   runs_end: "Nada mais antigo nas execuções guardadas",
   tz_words: (zone) => `Horas em ${zone}`,

@@ -422,7 +422,7 @@ export const ptBR: Words = {
   check_not_moved_retry: "Mover a verificação",
   check_not_live: (n) => `A versão ${n} não está mais instalada, então a verificação dela não foi movida e nada mudou. Veja as versões de novo.`,
   install_not_a_read: (n) => `A versão ${n} não foi instalada: sua verificação prevista alteraria algo, e uma verificação só pode ler. Pode pedir ao Coach para mudar a verificação para uma que só leia e depois instalar essa versão.`,
-  coach_line_raw_result: "Terminou: abra sua execução para ver a resposta.",
+  coach_line_answered: "Terminou: abra sua execução para ver a resposta.",
   runs_end: "Nada mais antigo nas execuções salvas",
   tz_schedule: (zone) => `Seu agendamento ainda usa ${zone}. Aplique novamente o fuso horário da conta para o atualizar.`,
   check_found: (n, form) => (form === "one" ? `Sua verificação encontrou ${n} item novo.` : `Sua verificação encontrou ${n} itens novos.`),

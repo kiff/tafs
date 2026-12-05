@@ -7226,7 +7226,8 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(answer()).toEqual({ answer: { taf_id: NEW, check: 'schedule: the check\'s items have no "created" field' }, answered_by: "tafs cloud" });
     const lines = (await deps.coach.get(coachKeys.notes("t_acme", "u_ana"))) as Array<{ text: string; taf: string; said: string }>;
     expect(lines.map((l) => l.text)).toEqual(['[taf Refunds first check] The taf is set up and runs without its check for now, at most once an hour, since its first check couldn\'t read: schedule: the check\'s items have no "created" field; fix the check with taf_dial.']);
-    expect(lines[0]!.said).toBe(wordsIn("en").check_dropped_hourly);
+    // Coach's alone: the person never asked for a check, and Coach fixes it. The app is served no line for it.
+    expect(lines[0]!.said).toBe("");
   });
 
   it("answers a kiff/agents from before check with the taf alone: the taf is made, and the line still tells Coach", async () => {

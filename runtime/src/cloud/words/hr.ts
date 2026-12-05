@@ -890,7 +890,7 @@ export const hr: Words = {
   check_not_moved_retry: "Premjestite provjeru",
   check_not_live: (n) => `Verzija ${n} više nije instalirana, pa njezina provjera nije premještena i ništa se nije promijenilo. Ponovno pogledajte verzije.`,
   install_not_a_read: (n: number) => `Verzija ${n} nije instalirana: njezina zakazana provjera nešto bi promijenila, a provjera smije samo čitati. Zamolite Coacha da promijeni provjeru u onu koja samo čita, pa instalirajte tu verziju.`,
-  coach_line_raw_result: "Završeno: za odgovor otvorite njegovo izvođenje.",
+  coach_line_answered: "Završeno: za odgovor otvorite njegovo izvođenje.",
   runs_more: "Prikaži sva izvođenja",
   runs_end: "Nema starijih među sačuvanim izvođenjima",
   tz_words: (zone: string) => `Vremena u ${zone}`,

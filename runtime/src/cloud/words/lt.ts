@@ -890,7 +890,7 @@ export const lt: Words = {
   check_not_moved_retry: "Perkelti patikrą",
   check_not_live: (n) => `${n} versija nebėra įdiegta, todėl jos patikra nebuvo perkelta ir niekas nepasikeitė. Peržiūrėkite versijas dar kartą.`,
   install_not_a_read: (n: number) => `Versija ${n} neįdiegta: jos suplanuota patikra kažką pakeistų, o patikra gali tik skaityti. Paprašyk Coach pakeisti patikrą į tokią, kuri tik skaito, tada įdiek tą versiją.`,
-  coach_line_raw_result: "Baigta: norėdami pamatyti atsakymą, atidarykite jo vykdymą.",
+  coach_line_answered: "Baigta: norėdami pamatyti atsakymą, atidarykite jo vykdymą.",
   runs_more: "Rodyti visus paleidimus",
   runs_end: "Išlaikytuose paleidimuose senesnių nėra",
   tz_words: (zone: string) => `Laikas: ${zone}`,

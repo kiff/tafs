@@ -895,7 +895,7 @@ export const fr: Words = {
   check_not_moved_retry: "Déplacer la vérification",
   check_not_live: (n) => `La version ${n} n'est plus installée : sa vérification n'a pas été déplacée et rien n'a changé. Regardez à nouveau les versions.`,
   install_not_a_read: (n) => `La version ${n} n'est pas installée : sa vérification prévue modifierait quelque chose, et une vérification ne peut que lire. Vous pouvez demander à Coach de la remplacer par une vérification qui ne fait que lire, puis installer cette version.`,
-  coach_line_raw_result: "Terminé : ouvrez son exécution pour voir sa réponse.",
+  coach_line_answered: "Terminé : ouvrez son exécution pour voir sa réponse.",
   runs_more: "Voir toutes les exécutions",
   runs_end: "Rien de plus ancien dans les exécutions conservées",
   tz_words: (zone) => `Heures en ${zone}`,

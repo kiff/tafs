@@ -890,7 +890,7 @@ export const vi: Words = {
   check_not_moved_retry: "Chuyển bước kiểm tra",
   check_not_live: (n) => `Phiên bản ${n} không còn được cài nữa, nên bước kiểm tra không được chuyển và không có gì thay đổi. Hãy xem lại các phiên bản.`,
   install_not_a_read: (n: number) => `Phiên bản ${n} chưa được cài: bước kiểm tra theo lịch của nó sẽ thay đổi thứ gì đó, mà bước kiểm tra chỉ được đọc. Hãy nhờ Coach đổi bước kiểm tra thành loại chỉ đọc, rồi cài phiên bản đó.`,
-  coach_line_raw_result: "Đã xong: mở lượt chạy của nó để xem câu trả lời.",
+  coach_line_answered: "Đã xong: mở lượt chạy của nó để xem câu trả lời.",
   runs_more: "Hiện tất cả các lần chạy",
   runs_end: "Không còn gì cũ hơn trong các lần chạy được giữ lại",
   tz_words: (zone: string) => `Giờ theo ${zone}`,
