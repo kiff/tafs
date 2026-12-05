@@ -73,6 +73,9 @@ import bot.tafs.app.design.pageColumn
 /** While a call waits: nothing the call asks for happens until someone approves it. */
 val NOTHING_SENT get() = Words.NeedsYou.nothingSent
 
+/** Needs you's line for held calls this build couldn't read. */
+internal const val HELD_UNREAD = "needs-you-held-unread"
+
 /** Where a held call is answered in KIFF today, for a call KIFF holds; null for the sample's, which this phone answers. */
 val LocalAnswerPage = staticCompositionLocalOf<(HeldCall) -> String?> { { null } }
 
@@ -193,6 +196,8 @@ fun NeedsYouView(
   onAnswer: suspend (HeldCall, Answer) -> Unit,
   onRefresh: suspend () -> Unit = {},
   modifier: Modifier = Modifier,
+  /** Held calls KIFF listed that this build couldn't read: they still wait, so Needs you says how many, never that nothing does. */
+  heldUnread: Int = 0,
   onAnswerUnsure: (suspend (bot.tafs.app.kiff.UnsureCall, Boolean) -> Unit)? = null,
   onCheckUnsure: (suspend (bot.tafs.app.kiff.UnsureCall) -> Unit)? = null,
   onOpenCoach: ((bot.tafs.app.kiff.CoachWaiting) -> Unit)? = null,
@@ -260,7 +265,11 @@ fun NeedsYouView(
     items(state.coachWaitingShown, key = { "cw|" + it.session }) { waiting -> CoachWaitingPanel(waiting, onOpenCoach, onSetAside?.takeIf { waiting.words.setAside.isNotBlank() }) }
     // Cards asked to take another currency: tafs cloud's rows, apart from the held calls, with no Approve once.
     items(state.cardUnitExceptions, key = { "cu|" + it.id }) { ask -> CardUnitExceptionPanel(ask, state) }
-    if (state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty()) {
+    // KIFF holds calls this build couldn't read: said in one line, above the rest, in the shared words (needs_you.held_unread).
+    if (heldUnread > 0) item(key = "held-unread") {
+      Text(Words.NeedsYou.heldUnread(heldUnread), style = scaled(14, color = Theme.amberText), modifier = Modifier.testTag(HELD_UNREAD).padding(bottom = 8.dp))
+    }
+    if (heldUnread == 0 && state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty()) {
       // Nothing waiting: the owner's board 6, above the screen's own line.
       item { bot.tafs.app.design.Illustrated(Modifier.padding(bottom = 12.dp)) { bot.tafs.app.design.NeedsYouClearArt(it) } }
       item {

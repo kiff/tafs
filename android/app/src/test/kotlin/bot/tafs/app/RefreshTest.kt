@@ -121,6 +121,17 @@ class RefreshTest {
     assertEquals(java.time.Instant.parse("2099-01-01T00:10:00Z"), s.held.single { it.kiffId == "ce_ask" }.expiresAt)
   }
 
+  /** A reply that isn't KIFF's list fails the read, as on iPhone and iPad: the last list stays, never "nothing held". */
+  @Test fun aReplyWithNoHeldListKeepsTheLastListAndIsntReadAsNothingHeld() = runTest {
+    answers(home(taf("refunds-1", "Refunds")), held = held("ce_1", "refunds-1"))
+    val model = signedIn()
+    assertEquals(listOf("ce_1"), model.state.value.held.map { it.kiffId })
+    transport.answer("GET /v1/me/card-exceptions", 200, "{}")
+    model.refresh()
+    assertEquals("the last list stays", listOf("ce_1"), model.state.value.held.map { it.kiffId })
+    assertNotNull("the read failed, and says so", model.state.value.unreachable)
+  }
+
   /** A held-call push with the app up names `held`: KIFF's held calls are read again, so a call held since the last read shows. */
   @Test fun aHeldPushReadsKiffsHeldCallsAgain() = runTest {
     answers(home(taf("refunds-1", "Refunds")))

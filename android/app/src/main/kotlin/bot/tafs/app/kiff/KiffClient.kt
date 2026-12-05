@@ -491,10 +491,15 @@ class KiffClient(
    * this build doesn't know never hides the others from Needs you or stops the account's read (docs/approvals.md).
    */
   suspend fun heldCalls(): HeldRead {
+    // A reply that isn't KIFF's list fails the read, as on iPhone and iPad: never "nothing held" while KIFF holds calls.
     val items = call<JsonObject>("GET", "/v1/me/card-exceptions?status=held")["exceptions"] as? kotlinx.serialization.json.JsonArray
-      ?: return HeldRead(emptyList())
+      ?: throw kotlinx.serialization.SerializationException("no held calls list")
+    // Leniency only inside the list: each call is read on its own.
     val read = items.mapNotNull { runCatching { json.decodeFromJsonElement(CardException.serializer(), it) }.getOrNull() }
-    return HeldRead(read, items.size - read.size)
+    val unread = items.size - read.size
+    // The count to the device's log, the number only (docs/approvals.md), as iOS writes it.
+    if (unread > 0) runCatching { android.util.Log.i(bot.tafs.watchlink.HeldLog.TAG, "held calls left out, unread: $unread") }
+    return HeldRead(read, unread)
   }
 
   /** One exception as KIFF has it now, read again before it is answered. */
