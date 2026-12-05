@@ -278,7 +278,8 @@ class CoachInstallTest {
 
   private fun confirmHold() = KiffClient.json.parseToJsonElement(String(transport.requestsTo(confirm).single().body!!)).jsonObject["hold"]
 
-  @Test fun installingTheVersionFromTheDialAnswersCoachsHeldInstallUnderTheOneFingerprint() = runTest {
+  /** The install from the dial answers Coach's held install, so it leaves Needs you and nothing asks again once v2 is live. */
+  @Test fun installingTheVersionFromTheDialAnswersCoachsHeldInstallUnderTheOneFingerprintAndNothingAsksAgain() = runTest {
     val (m, done) = installFromDial("""{"id":"dr_1","status":"confirmed","version":"v3","hold":{"id":"ce_7","status":"approved"}}""", answeredAtKiff = true)
     assertTrue(done)
     // The confirm names Coach's held call, so KIFF approves it with the Card.
@@ -288,12 +289,14 @@ class CoachInstallTest {
     assertTrue("Needs you lets it go", m.state.value.held.none { it.install != null })
   }
 
-  @Test fun aKiffThatDoesntTakeItWithTheConfirmLeavesItInNeedsYouWithNoSecondFingerprint() = runTest {
-    val (m, done) = installFromDial("""{"id":"dr_1","status":"confirmed","version":"v3"}""")
+  @Test fun aKiffThatDoesntTakeItWithTheConfirmGetsItsOwnApprovalOnceLive() = runTest {
+    val (_, done) = installFromDial("""{"id":"dr_1","status":"confirmed","version":"v3"}""")
     assertTrue(done)
-    assertEquals(1, auth.asked.size)
-    assertTrue(transport.requestsTo(approve).isEmpty())
-    assertEquals(1, m.state.value.held.count { it.install != null })
+    assertEquals(listOf("Use version 2 of Refunds, with its Card, as Coach asked", "Answer Install a version"), auth.asked)
+    val o = order()
+    assertTrue("live before Coach hears", o.indexOf(live2) < o.indexOf(approve))
+    // Answered at KIFF, so Coach doesn't ask again.
+    assertEquals(1, transport.requestsTo(approve).size)
   }
 
   /** Coach's held install naming [args] isn't this install's: the confirm names no hold, and it stays in Needs you. */
@@ -320,10 +323,23 @@ class CoachInstallTest {
     assertTrue(m.state.value.held.single().unreadable)
   }
 
-  @Test fun withNoCardTheHeldInstallStaysAndNoFingerprintIsAddedForIt() = runTest {
-    val (m, done) = installFromDial("{}", draft = false)
+  /** With no Card: the install as ever, then Coach's held install approved behind its own fingerprint, so nothing asks again. */
+  @Test fun withNoCardTheHeldInstallIsApprovedOnceLiveWithItsOwnFingerprint() = runTest {
+    val (_, done) = installFromDial("{}", draft = false)
     assertTrue(done)
-    assertEquals("only the install's own", listOf("Use version 2 of Refunds"), auth.asked)
+    assertEquals(listOf("Use version 2 of Refunds", "Answer Install a version"), auth.asked)
+    assertEquals(auth.asked, auth.fingerprints)
+    val o = order()
+    assertTrue("live before Coach hears", o.indexOf(live2) < o.indexOf(approve))
+    // Answered at KIFF, signed, so Coach doesn't ask again.
+    assertNotNull("signed", KiffClient.json.parseToJsonElement(String(transport.requestsTo(approve).single().body!!)).jsonObject["signature"])
+  }
+
+  @Test fun backingOutOfTheAnswerKeepsTheLiveVersionAndTheHeldInstall() = runTest {
+    auth.whilePrompted = { if (auth.asked.size == 2) auth.confirms = false }
+    val (m, done) = installFromDial("{}", draft = false)
+    assertTrue("v2 is live", done)
+    assertEquals(1, transport.requestsTo(live2).size)
     assertTrue(transport.requestsTo(approve).isEmpty())
     assertEquals(1, m.state.value.held.count { it.install != null })
   }

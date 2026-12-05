@@ -8802,9 +8802,9 @@ class AppModel(
    * way of the switch is stopped first.
    *
    * Installed from anywhere else (the dial's card in a chat, Versions) with no [approving], Coach's held install of this very
-   * version ([coachHeldInstall]) goes with the Card's confirm all the same, so the one fingerprint answers both and Needs you lets
-   * it go. Only with a Card to confirm and only as KIFF approves it there: with no Card, answering it would take a fingerprint of
-   * its own, so it stays in Needs you, where Install only tells Coach the version is live.
+   * version ([coachHeldInstall]) is answered too, so it leaves Needs you and Coach never asks again for a version that's live. With
+   * a Card it goes with the Card's confirm, under the one fingerprint. With none, or where KIFF didn't take it with the confirm,
+   * it's approved once the version is live, behind a fingerprint of its own (the approval key signs one message per fingerprint).
    */
   suspend fun useVersion(version: Version, tafId: String, shownDraft: String? = null, approving: HeldCall? = null): Boolean {
     val s = _state.value
@@ -8819,26 +8819,28 @@ class AppModel(
       return false
     }
     _state.update { it.copy(switchingVersion = it.switchingVersion + (tafId to version.n), changedVersionCards = it.changedVersionCards - tafId) }
-    val held = approving?.let { HeldInstall(it) } ?: coachHeldInstall(s, cloudId, version.n)?.let { HeldInstall(it, withCardOnly = true) }
+    val held = approving?.let { HeldInstall(it) } ?: coachHeldInstall(s, cloudId, version.n)?.let { HeldInstall(it, foundHere = true) }
     try {
       if (!install(version, tafId, taf.name, cloudId, tenant, shownDraft, stopBlocking = approving != null, held = held)) return false
     } finally {
       kiff.setupSigner = null
       _state.update { it.copy(switchingVersion = it.switchingVersion - tafId) }
     }
-    // Live: now Coach's held call is approved, with the confirmation just given. One found by itself only as KIFF took it with
-    // the Card's confirm: never a fingerprint of its own the person didn't tap for.
-    if (held != null && (!held.withCardOnly || held.approvedWithCard)) {
-      answer(held.call, Answer.ApproveOnce, confirmed = true, approvedWithCard = held.approvedWithCard, presigned = held.signed)
+    // Live: now Coach's held call is approved, with the confirmation just given. One found here that KIFF didn't take with a
+    // Card's confirm is approved as Needs you approves an install that's live already: its own fingerprint, then Coach hears.
+    if (held != null) {
+      if (held.foundHere && !held.approvedWithCard) answer(held.call, Answer.ApproveOnce, installed = true)
+      else answer(held.call, Answer.ApproveOnce, confirmed = true, approvedWithCard = held.approvedWithCard, presigned = held.signed)
     }
     return true
   }
 
   /**
    * Coach's held install as [install] goes: approved by KIFF with the Card's confirm, or its answer signed before going live.
-   * [withCardOnly]: found by [coachHeldInstall] for an install begun elsewhere, so it goes only with a Card's confirm.
+   * [foundHere]: found by [coachHeldInstall] for an install begun elsewhere. It goes with a Card's confirm, but nothing is signed
+   * for it before the version is live: a plain tap stays a plain tap.
    */
-  private class HeldInstall(val call: HeldCall, val withCardOnly: Boolean = false) {
+  private class HeldInstall(val call: HeldCall, val foundHere: Boolean = false) {
     var approvedWithCard = false
     var signed: SignedAnswer? = null
   }
@@ -8976,7 +8978,7 @@ class AppModel(
       }
       // Coach's tools are never given inside another confirmation: still to give, their own step is asked.
       if (_state.value.coachTools?.toGive == true) _state.update { it.copy(coachToolsAsked = true) }
-    } else if (held != null && !held.withCardOnly && holdAnswered(held.call) != null) {
+    } else if (held != null && !held.foundHere && holdAnswered(held.call) != null) {
       // Coach's install with no Card: approving Coach's held call is signed now, before the version goes live, and sent once
       // it is. Making the version live is signed on its own below, as every install with no Card draft is: the approval key
       // signs one message per fingerprint, so this path asks twice. Nothing goes live unless the owner gave both.
