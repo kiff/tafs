@@ -5725,11 +5725,14 @@ final class AppModel: ObservableObject {
             versionErrors[tafID] = Words.Version.outOfDateCard
             return false
         }
+        // Whether this install itself just took a Face ID for its Card (a draft already confirmed or claimed takes none).
+        var cardSigned = false
         // A claimed draft is later than confirmed, its Cards issued all the same.
         if let draft, !draft.confirmed, draft.status != "claimed" {
             do {
                 _ = try await signer.sign(Data("tafs.cards.v1|\(tenant)|\(draft.id)|\(draft.version)".utf8),
                                           reason: Words.Version.Prompt.useWithCard(n: "\(version.n)", taf: "\(taf.name)"), grants: true)
+                cardSigned = true
             } catch {
                 // The owner backed out before the Card changed: the taf runs again as it was.
                 guard gen == accountGeneration else { return false }
@@ -5802,9 +5805,27 @@ final class AppModel: ObservableObject {
             await refresh()
             guard gen == accountGeneration else { return false }
         }
-        // Live: now Coach's held call is approved, with the Face ID just given.
-        if let approving { await answer(approving, with: .approveOnce, confirmed: true) }
+        // Live: now Coach's held install of this version is approved, wherever the install came from (Needs you, the
+        // dial, Setup, the taf's page), so it never stays waiting in Needs you. The version is live (`installed`). It's
+        // signed with the Face ID this install just took, when it took one (its live POST or its Card signed here);
+        // after a plain tap, or under a Card already confirmed, the answer asks for its own.
+        if let answering = approving ?? heldCoachInstall(of: tafID, n: version.n) {
+            await answer(answering, with: .approveOnce, confirmed: signedLive != nil || cardSigned, installed: true)
+        }
         return gen == accountGeneration
+    }
+
+    /// Coach's held install of version `n` of this taf, if KIFF holds one: matched on KIFF's own record of the held call,
+    /// the taf's id and the version both exactly, never on Coach's words or a name, and only Coach's own call
+    /// (`KIFFMapping.install`). One read only in part stays its own item in Needs you.
+    func heldCoachInstall(of tafID: UUID, n: Int) -> HeldCall? {
+        guard let c = cloudTaf(for: tafID) else { return nil }
+        return Self.heldCoachInstall(in: held, taf: c.id, n: n)
+    }
+
+    /// The match itself, on the held list: tafs cloud's id for the taf and the version, both exactly; not one partly read.
+    nonisolated static func heldCoachInstall(in held: [HeldCall], taf: String, n: Int) -> HeldCall? {
+        held.first { $0.install?.taf == taf && $0.install?.n == n && $0.partlyRead != true }
     }
 
     /// A version a plain tap installs (`TafsCloud.VersionChange.installsOnTap`), waiting on the owner: what it changes
@@ -10691,6 +10712,9 @@ final class AppModel: ObservableObject {
         case .drive:
             // Only declining: a drive is approved by its signed start (docs/drive.md).
             return text == "declined" ? .text("declined") : nil
+        case .appEvent:
+            // "approved" only after the dial's own approval went through (`AppEventCard`); "declined" for Not now.
+            return text == "approved" || text == "declined" ? .text(text) : nil
         default:
             return nil
         }

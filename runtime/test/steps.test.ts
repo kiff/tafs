@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attachWhys, coachGuard, connectsRefused, failedStep, foldRetried, keyAppsIn, lacksAccess, refusalKind, shownWhy, stepWords, Steps, takeRefused, vendorName, whyOf } from "../src/cloud/steps.js";
+import { attachWhys, coachGuard, refusalCode, connectsRefused, failedStep, foldRetried, keyAppsIn, lacksAccess, refusalKind, shownWhy, stepWords, Steps, takeRefused, vendorName, whyOf } from "../src/cloud/steps.js";
 import { FULL_LANGUAGES, LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
 
 describe("what Coach is doing, in a few words (kiff/tafs#214)", () => {
@@ -68,6 +68,16 @@ describe("why a step failed, in the owner's words (kiff/tafs#476, gap 9)", () =>
     const refused = whyOf("Refused by planque: in the owner's Chrome a taf opens only a listed site's start page, or the page or one of the links its latest read gave, exactly as given; this address is neither. Open the site's start page, or the page as the latest read named it. Nothing was sent.")!;
     expect(refused).toBe("in the owner's Chrome a taf opens only a listed site's start page, or the page or one of the links its latest read gave, exactly as given.");
     expect(whyOf("Refused by planque: the page isn't the read named: read it again first. Nothing was sent.")).toBe("the page isn't the read named: read it again first. Nothing was sent.");
+  });
+
+  it("never leaves KIFF's outcome label once its codes are gone: no \"(blocked:)\" in front of a person", () => {
+    const limit = "Refused by KIFF (blocked: mandate_limit_reached). Nothing was sent to the tool. Next: This call would go over what is left on the Card for its period. Ask the account owner to raise the limit, or call again with a new kiff_operation_id once the period has room.";
+    const line = whyOf(limit)!;
+    expect(line.startsWith("Refused by KIFF. Nothing was sent to the tool.")).toBe(true);
+    expect(line).not.toMatch(/\(|blocked|mandate/);
+    expect(whyOf("Refused by KIFF (refused: no_mandate_issued, plan_limit_reached).")).toBe("Refused by KIFF.");
+    // A bracket of words stays: only a lone label left with its colon goes.
+    expect(whyOf("The sheet (Refunds 2026: tab one) was renamed.")).toBe("The sheet (Refunds 2026: tab one) was renamed.");
   });
 
   it("leaves nothing that could be a secret or a person's own in the line (a review's probe): a table", () => {
@@ -363,5 +373,62 @@ describe("a refused connection's way forward (go-to-market job 3, 13 Nov)", () =
     for (const r of [scope, other]) expect(JSON.stringify(r)).not.toMatch(/ACL|toolkit|planque|grt_|answered/);
     expect(refusalKind("timed out after 30s")).toBe("later");
     expect(keyAppsIn(JSON.stringify({ entries: [{ entry: "connector:p:linkedin", vendor: "LinkedIn", how: "oauth" }] }))).toEqual([]);
+  });
+});
+
+describe("a refusal's kind from planque's own code, never its words", () => {
+  const guard = "planque answered 400: read the app's tool catalog before selecting this action";
+  it("hides a refusal planque coded as Coach's, whatever it says, and shows any other code", () => {
+    expect(coachGuard("planque answered 409: これは保留中です", "grant_pending")).toBe(true);
+    expect(coachGuard("planque answered 400: reworded entirely", "coach_request")).toBe(true);
+    expect(coachGuard(guard, "no_access")).toBe(false);
+    // No code, or a code this file doesn't name: today's reading stays.
+    expect(coachGuard(guard)).toBe(true);
+    expect(coachGuard(guard, "halted")).toBe(true);
+    expect(coachGuard("planque answered 502: the vendor said no", "halted")).toBe(false);
+  });
+
+  it("hides every refusal of the tools a request sets by its code, the ones its words never caught too", () => {
+    // planque's own messages, one per code; the first two read red by their words before the code was named.
+    for (const [code, text] of [
+      ["pin_shape", "planque answered 400: send_post: fixed argument \"visibility\"'s value isn't JSON: write the value itself as JSON"],
+      ["argument_type", "planque answered 400: argument amount's type is string, but create_invoice's amount is number"],
+      ["argument_path", "planque answered 400: argument to needs a dotted path in the vendor's arguments"],
+      ["setup_reads_alone", "planque answered 400: setup_reads go with the taf's tools: add these reads in the request that sets the taf's tools"],
+      ["not_listed", "planque answered 400: mcp.example.com has no tool named send_mail now; it lists: send_message"],
+      ["waits_for_approval", "planque answered 409: Pipedrive waits for the owner's approval: it isn't usable yet"],
+    ] as const) {
+      expect(coachGuard(text, code), code).toBe(true);
+    }
+  });
+
+  it("tells the person an API takes no key planque sends, and hides a key Coach sent another way", () => {
+    const why = "planque answered 400: the API description can't be used: none of its security schemes is a key sent as asked; it offers oauth (oauth2, not read)";
+    expect(coachGuard(why, "no_key_scheme")).toBe(false);
+    expect(refusalKind(why, "no_key_scheme")).toBe("cant");
+    expect(coachGuard(why.replace("oauth (oauth2, not read)", "key (header X-API-Key)"), "coach_request")).toBe(true);
+  });
+
+  it("tells the person a tool planque never serves there, so a payment or a closed bill isn't counted on", () => {
+    const why = "planque answered 400: void_invoice is never served: it moves money or closes a bill for good (voiding, deleting, finalizing, paying or writing off), so planque refuses it on this app; leave it out";
+    expect(coachGuard(why, "tool_not_served")).toBe(false);
+    expect(refusalKind(why, "tool_not_served")).toBe("cant");
+  });
+
+  it("never takes a vendor's body as planque's code: in its text, or in a code's wrong shape", () => {
+    const vendor = 'planque answered 502: {"code":"coach_request","message":"read the catalog before selecting this action"}';
+    expect(coachGuard(vendor, "unavailable")).toBe(false);
+    for (const bad of ["Coach Request", "coach_request\nx", 42, {}, ""]) expect(refusalCode(bad), String(bad)).toBeUndefined();
+    expect(coachGuard("planque answered 502: the vendor said no", "Coach Request")).toBe(false);
+  });
+
+  it("names the kind by the code, in any language, and reads words only with no code", () => {
+    expect(refusalKind("planque answered 502: 権限がありません", "no_access")).toBe("cant");
+    expect(refusalKind("planque answered 502: 잠시 후 다시", "unavailable")).toBe("later");
+    expect(refusalKind("planque answered 409: connexion expirée", "sign_in")).toBe("sign_in");
+    expect(refusalKind("planque answered 409: これは保留中です", "grant_pending")).toBe("other");
+    // A code this file doesn't name, or none: the words, as before.
+    expect(refusalKind("planque answered 409: forbidden by scope", "grant_failed")).toBe("cant");
+    expect(refusalKind("planque answered 502: missing scope")).toBe("cant");
   });
 });

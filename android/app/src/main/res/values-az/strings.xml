@@ -2209,6 +2209,23 @@
     <string name="report_runs_not_loaded">İşləri yüklənə bilmədi. %1$s</string>
     <string name="report_thanks">Təşəkkürlər. KIFF-də kimsə bildirişinizi oxuyacaq.</string>
     <string name="report_what_wrong">Bunda nə səhvdir?</string>
+    <string name="result_in_chat_as_file">O, taf-ın söhbətində fayl kimi durur.</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s element</item>
+        <item quantity="other">%1$s element</item>
+    </plurals>
+    <string name="result_kind_file">Fayl</string>
+    <string name="result_kind_list">Siyahı</string>
+    <string name="result_kind_summary">Xülasə</string>
+    <string name="result_kind_table">Cədvəl</string>
+    <string name="result_read_aloud">Səsli oxuyun</string>
+    <string name="result_reading">Oxunur…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s sətir</item>
+        <item quantity="other">%1$s sətir</item>
+    </plurals>
+    <string name="result_want_more">Daha çox eşitmək istəyirsiniz?</string>
+    <string name="result_want_to_hear">Dinləmək istəyirsiniz?</string>
     <string name="sample_access_admin_lee">Lee-ni kodun administratoru edin</string>
     <string name="sample_access_admin_lee_why">Komanda söhbətində xahiş olundu</string>
     <string name="sample_access_database_lee">Lee üçün istehsal verilənlər bazasına giriş, 8 saat</string>

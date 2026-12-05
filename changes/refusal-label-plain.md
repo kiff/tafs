@@ -1,0 +1,1 @@
+- **A refused step reads in plain words.** When KIFF refuses one of a taf's or Coach's calls, the step's line no longer shows a leftover code label such as "(blocked:)": it reads "Refused by KIFF. Nothing was sent to the tool.", then what to do next. tafs cloud ([docs/api.md](../docs/api.md)).

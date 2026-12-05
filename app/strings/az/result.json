@@ -1,0 +1,19 @@
+{
+  "result.in_chat_as_file": "O, taf-ın söhbətində fayl kimi durur.",
+  "result.items": {
+    "one": "{count} element",
+    "other": "{count} element"
+  },
+  "result.kind.file": "Fayl",
+  "result.kind.list": "Siyahı",
+  "result.kind.summary": "Xülasə",
+  "result.kind.table": "Cədvəl",
+  "result.read_aloud": "Səsli oxuyun",
+  "result.reading": "Oxunur…",
+  "result.rows": {
+    "one": "{count} sətir",
+    "other": "{count} sətir"
+  },
+  "result.want_more": "Daha çox eşitmək istəyirsiniz?",
+  "result.want_to_hear": "Dinləmək istəyirsiniz?"
+}

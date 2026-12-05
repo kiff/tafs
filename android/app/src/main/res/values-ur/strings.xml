@@ -2209,6 +2209,23 @@
     <string name="report_runs_not_loaded">اس کے رن لوڈ نہیں ہو سکے۔ %1$s</string>
     <string name="report_thanks">شکریہ۔ KIFF میں کوئی آپ کی رپورٹ پڑھے گا۔</string>
     <string name="report_what_wrong">اس میں کیا غلط ہے؟</string>
+    <string name="result_in_chat_as_file">یہ taf کی چیٹ میں فائل کی صورت میں ہے۔</string>
+    <plurals name="result_items">
+        <item quantity="one">%1$s آئٹم</item>
+        <item quantity="other">%1$s آئٹمز</item>
+    </plurals>
+    <string name="result_kind_file">فائل</string>
+    <string name="result_kind_list">فہرست</string>
+    <string name="result_kind_summary">خلاصہ</string>
+    <string name="result_kind_table">جدول</string>
+    <string name="result_read_aloud">بلند آواز میں پڑھیں</string>
+    <string name="result_reading">پڑھا جا رہا ہے…</string>
+    <plurals name="result_rows">
+        <item quantity="one">%1$s قطار</item>
+        <item quantity="other">%1$s قطاریں</item>
+    </plurals>
+    <string name="result_want_more">مزید سننا چاہیں گے؟</string>
+    <string name="result_want_to_hear">سننا چاہیں گے؟</string>
     <string name="sample_access_admin_lee">Lee کو کوڈ کا ایڈمن بنائیں</string>
     <string name="sample_access_admin_lee_why">ٹیم چیٹ میں مانگا گیا</string>
     <string name="sample_access_database_lee">Lee کے لیے پروڈکشن ڈیٹا بیس تک رسائی، 8 گھنٹے</string>

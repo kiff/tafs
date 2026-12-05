@@ -1,0 +1,21 @@
+{
+  "result.in_chat_as_file": "Najdete ho v chatu tafu jako soubor.",
+  "result.items": {
+    "one": "{count} položka",
+    "few": "{count} položky",
+    "other": "{count} položek"
+  },
+  "result.kind.file": "Soubor",
+  "result.kind.list": "Seznam",
+  "result.kind.summary": "Shrnutí",
+  "result.kind.table": "Tabulka",
+  "result.read_aloud": "Přečíst nahlas",
+  "result.reading": "Čtu…",
+  "result.rows": {
+    "one": "{count} řádek",
+    "few": "{count} řádky",
+    "other": "{count} řádků"
+  },
+  "result.want_more": "Chcete slyšet víc?",
+  "result.want_to_hear": "Chcete si to poslechnout?"
+}

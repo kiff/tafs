@@ -616,7 +616,9 @@ leaves the app's own count of the tafs at work.
 
 **Needs you's count** (Home's line and the tab's badge) is tafs cloud's (`needs_you`: its count and
 words, covering held calls, "Did this happen?" calls, currency requests and tafs with a knock). When
-tafs cloud leaves it out (it couldn't read all of it), the app counts what it has (`needsYouCount`). **A taf with a knock** at one of its doors is listed too, as on iOS: its name and how many knocks wait (`needs_you.knocks`), from Home's `doors[].knocks`, and the row opens the taf on Activity, where the knock is answered (`KnockedRow`).
+tafs cloud leaves it out (it couldn't read all of it), the app counts what it has (`needsYouCount`). It shows as soon as
+Home answers, before KIFF's held calls and activity come back (`refreshNow`), so a row answered or set aside and
+the count it was in drop together. The app never subtracts from tafs cloud's count itself. **A taf with a knock** at one of its doors is listed too, as on iOS: its name and how many knocks wait (`needs_you.knocks`), from Home's `doors[].knocks`, and the row opens the taf on Activity, where the knock is answered (`KnockedRow`).
 Android shows each alert on the lock screen as it comes, with no count of its own there. Locked, the phone, and any watch it bridges alerts to, show only **A taf needs you** (`alert.needs_you`): every alert is private, with that as its public version (`Alert.Show.locked`), so an amount, a merchant or a person's name waits for the unlock, as iOS's hidden previews do (`LockedAlertTest`). An app's
 sheet with no saved workflow says so once, under a Workflow line of its own (`workflow_words`).
 
@@ -1351,7 +1353,9 @@ do the same.
 A rules notice (`type: notice`) is drawn with its title and its `text`, which holds every rule with where it's kept; its `lines`
 and `rules` are data for tafs cloud's checks and are never drawn (`NoticeCard`). A confirm that agrees to rules offers its
 options only when the newest card with the id it names in `agrees`, in the same conversation and at or before it, is that
-notice with its `text`; a confirm that offers `agree` but names no notice offers no Agree (`agreedNoticeShown`). Otherwise it
+notice with its `text`, and that notice carries a `rules` list with at least as many non-blank rows in its `text` as
+rules, and at least one (`rulesShownWhole`), as tafs cloud checks at Agree; a confirm that offers `agree` but names no notice
+offers no Agree (`agreedNoticeShown`). Otherwise it
 draws no Agree, so nothing is agreed to unseen, and says so under its question: "The rules didn't come through, so there's
 nothing to agree to yet." (`coach.rules_not_shown`). In Coach's chat a **Try again** under it reads the thread again
 (`rereadThread`, `AppModel.retryCards`), so Agree shows under the notice if it arrives; a taf's own chat has no such read and

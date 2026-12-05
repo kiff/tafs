@@ -2277,6 +2277,25 @@
     <string name="report_runs_not_loaded">Tā palaišanas nevarēja ielādēt. %1$s</string>
     <string name="report_thanks">Paldies. Kāds KIFF izlasīs tavu ziņojumu.</string>
     <string name="report_what_wrong">Kas ar to nav kārtībā?</string>
+    <string name="result_in_chat_as_file">Tas ir taf sarunā kā fails.</string>
+    <plurals name="result_items">
+        <item quantity="zero">%1$s vienumu</item>
+        <item quantity="one">%1$s vienums</item>
+        <item quantity="other">%1$s vienumi</item>
+    </plurals>
+    <string name="result_kind_file">Fails</string>
+    <string name="result_kind_list">Saraksts</string>
+    <string name="result_kind_summary">Kopsavilkums</string>
+    <string name="result_kind_table">Tabula</string>
+    <string name="result_read_aloud">Lasīt skaļi</string>
+    <string name="result_reading">Lasa…</string>
+    <plurals name="result_rows">
+        <item quantity="zero">%1$s rindu</item>
+        <item quantity="one">%1$s rinda</item>
+        <item quantity="other">%1$s rindas</item>
+    </plurals>
+    <string name="result_want_more">Vēlies dzirdēt vairāk?</string>
+    <string name="result_want_to_hear">Vēlies to dzirdēt?</string>
     <string name="sample_access_admin_lee">Padarīt Lee par koda administratoru</string>
     <string name="sample_access_admin_lee_why">Lūgts komandas sarunā</string>
     <string name="sample_access_database_lee">Piekļuve produkcijas datubāzei Lee, 8 stundas</string>

@@ -142,6 +142,11 @@ export interface Arrival {
    * message that isn't proven is never a key's, whatever it says it is.
    */
   proven: boolean;
+  /**
+   * From one of tafs cloud's own sending domains (a sign-in code, a notice), proven or not: never run, never paired, and
+   * neither its body nor its subject kept. It shows as a knock with its sender and time only.
+   */
+  ours?: true;
   /** The sender check failed: the message only says it's from `from`. */
   spoofed?: boolean;
   /**
@@ -175,6 +180,8 @@ export interface Knock {
   attachments: number;
   at: string;
   state: "open" | "done" | "paired" | "ignored";
+  /** From one of tafs cloud's own sending domains (Arrival.ours): for reading only, with no body or subject; Do it and Pair are refused. */
+  ours?: true;
   /** Its sender was paired from it; the message still waits for Do it or Ignore (kiff/tafs#236, item 18). */
   paired?: boolean;
   /**

@@ -1,0 +1,19 @@
+{
+  "result.in_chat_as_file": "Het staat als bestand in de chat van het taf.",
+  "result.items": {
+    "one": "{count} item",
+    "other": "{count} items"
+  },
+  "result.kind.file": "Bestand",
+  "result.kind.list": "Lijst",
+  "result.kind.summary": "Samenvatting",
+  "result.kind.table": "Tabel",
+  "result.read_aloud": "Voorlezen",
+  "result.reading": "Bezig met lezen…",
+  "result.rows": {
+    "one": "{count} rij",
+    "other": "{count} rijen"
+  },
+  "result.want_more": "Wil je meer horen?",
+  "result.want_to_hear": "Wil je het horen?"
+}

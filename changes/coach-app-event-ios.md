@@ -1,0 +1,1 @@
+- **iPhone and iPad: an app event's approval comes in Coach.** Once a version is live, each app event it still waits on shows as Coach's next card, drawn from the live dial's stop, with Approve (the same sheet and Face ID as the taf's Starts when) and Not now, as on Android. See [docs/coach.md](../docs/coach.md).

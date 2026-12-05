@@ -1,0 +1,21 @@
+{
+  "result.in_chat_as_file": "זה בשיחה של ה-taf כקובץ.",
+  "result.items": {
+    "one": "פריט אחד",
+    "two": "שני פריטים",
+    "other": "{count} פריטים"
+  },
+  "result.kind.file": "קובץ",
+  "result.kind.list": "רשימה",
+  "result.kind.summary": "סיכום",
+  "result.kind.table": "טבלה",
+  "result.read_aloud": "הקראה",
+  "result.reading": "קורא…",
+  "result.rows": {
+    "one": "שורה אחת",
+    "two": "שתי שורות",
+    "other": "{count} שורות"
+  },
+  "result.want_more": "רוצה לשמוע עוד?",
+  "result.want_to_hear": "רוצה לשמוע?"
+}

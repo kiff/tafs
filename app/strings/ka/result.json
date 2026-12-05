@@ -1,0 +1,19 @@
+{
+  "result.in_chat_as_file": "ის taf-ის ჩატშია ფაილის სახით.",
+  "result.items": {
+    "one": "{count} ელემენტი",
+    "other": "{count} ელემენტი"
+  },
+  "result.kind.file": "ფაილი",
+  "result.kind.list": "სია",
+  "result.kind.summary": "შეჯამება",
+  "result.kind.table": "ცხრილი",
+  "result.read_aloud": "ხმამაღლა წაკითხვა",
+  "result.reading": "იკითხება…",
+  "result.rows": {
+    "one": "{count} სტრიქონი",
+    "other": "{count} სტრიქონი"
+  },
+  "result.want_more": "გსურთ მეტის მოსმენა?",
+  "result.want_to_hear": "გსურთ მოსმენა?"
+}

@@ -18,6 +18,7 @@ import { type Concern, concernsOf, concernWords, hostEnds, hostsIn } from "./gua
 import { DISCLOSURE_LINE, disclosureLine, disclosureLineFor, disclosureLines } from "../../jobs.js";
 import { anyHeld, hold, replayHeld, waitsForCredits, waitsToStart } from "./hold.js";
 import { errorKind } from "../logsafe.js";
+import { FOR_OWNER_ANY } from "../plain.js";
 
 /** What doors are set up with in a deployment; a door whose part is missing isn't offered. */
 export interface DoorsConfig {
@@ -25,6 +26,11 @@ export interface DoorsConfig {
   publicURL: string;
   /** The tafs domain the email doors' addresses are on. */
   emailDomain?: string;
+  /**
+   * The other domains tafs cloud's own mail is sent from (DOORS_OWN_MAIL_DOMAINS, such as the sign-in mail's): a
+   * proven mail from one of them, or from the doors' domain, is never run (email.ts ownDomain).
+   */
+  ownMailDomains?: string[];
   email?: EmailProvider;
   emailWebhookSecret?: string;
   whatsapp?: {
@@ -148,7 +154,6 @@ export const CANT_DO = "TAFS_CANT_DO";
  * wherever it is, in any case and with spaces or dashes for its underscores, and never sent to the writer.
  */
 export const FOR_OWNER = "TAFS_FOR_OWNER";
-const FOR_OWNER_ANY = /tafs[\s_-]*for[\s_-]*owner/gi;
 
 /** Whether a door's run left part of what was asked for the owner (FOR_OWNER in its answer). */
 export function forOwner(r: Pick<Run, "status" | "stop" | "output">): boolean {
@@ -307,13 +312,15 @@ export async function arrive(a: Arrival, ctx: DoorsContext): Promise<Outcome> {
   try {
     // Replies a lost note left owed go out with any message that comes in.
     await settlePending(ctx, tenant, taf.id);
-    if (!a.text && a.attachments === 0) return "empty";
-    const key = app.proof === "proven" && a.proven && door.keys.some((k) => k.id === a.from);
+    if (!a.text && a.attachments === 0 && !a.ours) return "empty";
+    // Our own mail (a sign-in code, a notice): never a key's and never run, whoever was paired. It knocks, for
+    // reading only, with no subject or body kept.
+    const key = !a.ours && app.proof === "proven" && a.proven && door.keys.some((k) => k.id === a.from);
     // The owner's own sign-in email, proven: their message, in their own chat (kiff/tafs#423).
     const own = key ? door.keys.find((k) => k.id === a.from && k.auto && k.subject)?.subject : undefined;
     // A door that answers any proven sender (a support inbox): one who isn't paired runs as a key does when the door
     // proves the mail is theirs, it isn't a machine's, and they and the door are within the day's runs; else a knock.
-    const proven = !key && await provenRuns(ctx, tenant, taf.id, door, app, a);
+    const proven = !key && !a.ours && await provenRuns(ctx, tenant, taf.id, door, app, a);
     const who = key ? "keys" : "others";
     if (!proven && !(await store.bump(doorKeys.day(tenant, taf.id, door.id, day(ctx.now), who), key ? DOOR.keysPerDay : DOOR.othersPerDay, addDays(ctx.now, 2)))) {
       await countDropped(ctx, tenant, taf, door, app, who);
@@ -423,8 +430,11 @@ async function addKnock(ctx: DoorsContext, tenant: string, taf: Taf, door: Door,
     id: `k-${randomBytes(9).toString("base64url")}`,
     door: door.id, app: app.id, from: a.from, ...(a.name ? { name: a.name } : {}),
     proof: a.spoofed ? "fail" : app.proof === "proven" && a.proven ? "pass" : "none",
-    ...(a.subject ? { subject: a.subject } : {}),
-    text: cut(a.text).text, attachments: a.attachments, at: ctx.now.toISOString(), state: "open",
+    // Our own mail's subject and body are never kept: a sign-in code is in one of them, and a knock is served whole to
+    // whoever reads the taf.
+    ...(a.subject && !a.ours ? { subject: a.subject } : {}),
+    text: a.ours ? "" : cut(a.text).text, attachments: a.attachments, at: ctx.now.toISOString(), state: "open",
+    ...(a.ours ? { ours: true as const } : {}),
   };
   await changeKnocks(ctx.doors.store, tenant, taf.id, ctx.now, (knocks) => [knock, ...knocks]);
   await logEvent(eventLog(ctx.doors.store), tenant, { kind: "knocked", taf: taf.id, name: taf.name, app: app.id, from: a.name }, ctx.now);
@@ -1558,6 +1568,8 @@ export async function answerKnock(ctx: DoorsContext, owner: Owner, taf: Taf, kno
   const app = appOf(cfg, knock.app);
   let next: Knock["state"];
   let started: unknown;
+  // Our own mail is for reading only: nothing in it is the taf's to act on, and pairing it would let every later one run.
+  if (knock.ours && (action === "do" || action === "pair")) throw new DoorError(409, "this message is tafs's own, for reading only: it can only be ignored");
   if (action === "do") {
     if (!knock.text) throw new DoorError(409, "there is nothing to act on");
     const say = typeof body.say === "string" && body.say.trim() ? body.say.trim().slice(0, 2000) : "Do what it asks, within your Card.";

@@ -1,0 +1,17 @@
+{
+  "result.in_chat_as_file": "อยู่ในแชตของ taf ในรูปแบบไฟล์",
+  "result.items": {
+    "other": "{count} รายการ"
+  },
+  "result.kind.file": "ไฟล์",
+  "result.kind.list": "รายการ",
+  "result.kind.summary": "สรุป",
+  "result.kind.table": "ตาราง",
+  "result.read_aloud": "อ่านออกเสียง",
+  "result.reading": "กำลังอ่าน…",
+  "result.rows": {
+    "other": "{count} แถว"
+  },
+  "result.want_more": "ต้องการฟังต่อไหม",
+  "result.want_to_hear": "ต้องการฟังไหม"
+}
