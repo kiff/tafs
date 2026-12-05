@@ -5802,9 +5802,26 @@ final class AppModel: ObservableObject {
             await refresh()
             guard gen == accountGeneration else { return false }
         }
-        // Live: now Coach's held call is approved, with the Face ID just given.
-        if let approving { await answer(approving, with: .approveOnce, confirmed: true) }
+        // Live: now Coach's held install of this version is approved, wherever the install came from (Needs you, the
+        // dial, Setup, the taf's page), so it never stays waiting in Needs you. With the Face ID just given when one
+        // was (a signed POST or a signed Card); after a plain tap, the answer asks for its own.
+        if let answering = approving ?? heldCoachInstall(of: tafID, n: version.n) {
+            await answer(answering, with: .approveOnce, confirmed: signedLive != nil || sw.draft != nil)
+        }
         return gen == accountGeneration
+    }
+
+    /// Coach's held install of version `n` of this taf, if KIFF holds one: matched on KIFF's own record of the held call,
+    /// the taf's id and the version both exactly, never on Coach's words or a name, and only Coach's own call
+    /// (`KIFFMapping.install`). One read only in part stays its own item in Needs you.
+    func heldCoachInstall(of tafID: UUID, n: Int) -> HeldCall? {
+        guard let c = cloudTaf(for: tafID) else { return nil }
+        return Self.heldCoachInstall(in: held, taf: c.id, n: n)
+    }
+
+    /// The match itself, on the held list: tafs cloud's id for the taf and the version, both exactly; not one partly read.
+    nonisolated static func heldCoachInstall(in held: [HeldCall], taf: String, n: Int) -> HeldCall? {
+        held.first { $0.install?.taf == taf && $0.install?.n == n && $0.partlyRead != true }
     }
 
     /// A version a plain tap installs (`TafsCloud.VersionChange.installsOnTap`), waiting on the owner: what it changes

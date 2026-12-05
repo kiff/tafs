@@ -22,6 +22,31 @@ final class CoachToolsTests: XCTestCase {
                      "no version to install: an ordinary held call")
     }
 
+    func testInstallingAVersionFromAnywhereAnswersCoachsHeldInstallOfThatTafAndVersionOnly() throws {
+        let args = #"{"taf":"taf-aaaa","n":2,"tafs_op":"op_1"}"#
+        let coachs = KIFFMapping.held(try held(action: "version_install", arguments: args), tafID: UUID(), coach: "setup-acme")
+        XCTAssertEqual(AppModel.heldCoachInstall(in: [coachs], taf: "taf-aaaa", n: 2)?.kiffID, coachs.kiffID, "the same taf and version")
+        XCTAssertNil(AppModel.heldCoachInstall(in: [coachs], taf: "taf-bbbb", n: 2), "the same version on another taf isn't touched")
+        XCTAssertNil(AppModel.heldCoachInstall(in: [coachs], taf: "taf-aaaa", n: 3), "another version isn't touched")
+        // Matched on KIFF's record, never on a name: a taf called "taf-aaaa" by name with another id isn't it.
+        XCTAssertNil(AppModel.heldCoachInstall(in: [coachs], taf: "TAF-AAAA", n: 2), "the id exactly")
+        // Another agent's call of the same shape is an ordinary held call, never folded in.
+        let others = KIFFMapping.held(try held(action: "version_install", arguments: args, subject: "refunds-acme"), tafID: UUID(), coach: "setup-acme")
+        XCTAssertNil(AppModel.heldCoachInstall(in: [others], taf: "taf-aaaa", n: 2), "only Coach's own call")
+        // Read only in part: it stays its own item in Needs you.
+        var partly = coachs
+        partly.partlyRead = true
+        XCTAssertNil(AppModel.heldCoachInstall(in: [partly], taf: "taf-aaaa", n: 2), "a partly read install stays")
+    }
+
+    func testEveryInstallPathAnswersCoachsHeldInstallAndSignsOnlyWithAFaceIDGiven() throws {
+        let source = try String(contentsOfFile: #filePath.replacingOccurrences(of: "TafsTests/CoachToolsTests.swift", with: "Tafs/App/AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(source.contains("if let answering = approving ?? heldCoachInstall(of: tafID, n: version.n) {"),
+                      "useVersion answers Coach's held install wherever the install came from")
+        XCTAssertTrue(source.contains("confirmed: signedLive != nil || sw.draft != nil"),
+                      "signed without asking only when a Face ID was just given; after a plain tap the answer asks")
+    }
+
     func testAnotherAgentsVersionInstallIsAnOrdinaryHeldCall() throws {
         let args = #"{"taf":"taf-aaaa","n":2,"tafs_op":"op_1"}"#
         XCTAssertNil(KIFFMapping.held(try held(action: "version_install", arguments: args, subject: "refunds-acme"), tafID: UUID(), coach: "setup-acme").install,
