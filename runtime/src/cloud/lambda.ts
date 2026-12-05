@@ -673,7 +673,7 @@ function readDoorsConfig(): Promise<DoorsConfig> {
         console.error("doors: email_api_base isn't an https URL, so the email door is off");
       } else {
         cfg.emailDomain = process.env.DOORS_EMAIL_DOMAIN;
-        cfg.ownMailDomains = (process.env.DOORS_OWN_MAIL_DOMAINS ?? "").split(";").map((d) => d.trim()).filter(Boolean);
+        cfg.ownMailDomains = (process.env.DOORS_OWN_MAIL_DOMAINS ?? "").split(/[;,]/).map((d) => d.trim()).filter(Boolean);
         cfg.email = emailProvider(str("email_api_key"), fetch, emailBase);
         cfg.emailWebhookSecret = str("email_webhook_secret");
       }

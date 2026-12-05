@@ -357,7 +357,7 @@ Nothing here is on until the deployment sets it up. tafs cloud reads:
   provider receives its mail and signs each delivery to `/v1/doors/email`.
 - `DOORS_OWN_MAIL_DOMAINS`: the other domains our own mail is sent from (a sign-in
   code, a notice), separated by `;`. The deploy refuses a `,`, which AWS's shorthand would
-  split on. A mail whose From is on one of them, on a domain under one, or on
+  split on; a value set another way with `,` is still read as a list. A mail whose From is on one of them, on a domain under one, or on
   `DOORS_EMAIL_DOMAIN` is never run and never paired, whatever its sender check says, and
   neither its subject nor its body is kept. It shows as a knock with only its sender and
   time, and it can only be ignored. Unset, only `DOORS_EMAIL_DOMAIN` counts. List the exact
