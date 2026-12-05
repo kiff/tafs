@@ -579,6 +579,10 @@ call, a spend, a step outside the Card, anything irreversible) is never answered
 spoken send that would answer one, with 409 `needs_your_phone` and nothing sent. The app says "Needs your phone", in its
 own words. The check is on the server, so no client can drift from it.
 
+- **What answers:** words said as an answer: nothing but yes, no, go ahead, a choice ("the second one", "2") and small
+  words, in the apps' main languages, or a short send holding a waiting card's own label ("Refund", "not now"). Any other
+  words ask for something new ("read me the draft", "change it to 10:45") and go as typed, even while a question that
+  gates waits: a message never answers a card, and a call it leads to is held again.
 - **What gates:** a call KIFF holds, or a card that waits and isn't plain `questions`: a confirm (the loop card too), an
   approval, a sign-in, a drive, or a type tafs doesn't know. Waiting for a vendor's event asks nothing. An answered or
   expired one waits no more.
@@ -586,7 +590,7 @@ own words. The check is on the server, so no client can drift from it.
   their live chat, which kiff/agents picks, any of their chats with the taf. A new chat answers nothing. An old-form card
   answer (`[confirm …] …`) counts as a gating answer, unless its card is plain `questions`.
 - **A card's answer** marked spoken is taken only for a `questions` card.
-- **Failing closed:** if the runs can't be read, or there are more than tafs cloud reads at once (100), the send is
+- **Failing closed:** for words said as an answer, if the runs can't be read, or there are more than tafs cloud reads at once (100), the send is
   refused.
 - `spoken` is `true` or `false`; anything else is 400. Typed words go as before.
 
