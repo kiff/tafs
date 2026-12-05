@@ -153,7 +153,7 @@ doesn't say the taf was removed, because it may be one you don't see.
 When tafs cloud places the connections itself (`connections`, sent only with the phone's
 signed grants read; [api.md](api.md)), Android takes its tafs as the sections, in its order and
 under its names. tafs cloud sends only live connections, so one it leaves out that the
-phone can place (a sign-in still waiting, one listed or ending, under a taf you see) stays
+phone can place (a request still pending, a sign-in listed or ending, under a taf you see) stays
 under that taf, and a taf only the phone places gets its own section after tafs cloud's. The
 tafs with a connection that needs you still come first. Only what neither can place is under
 **Other connections**. Each row is still the phone's own read of that connection, so its actions are on

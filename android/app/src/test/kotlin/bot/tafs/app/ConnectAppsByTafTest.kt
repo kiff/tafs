@@ -92,7 +92,8 @@ class ConnectAppsByTafTest {
       tafs = tafs,
       connectApps = page("gone-1"),
       grants = listOf(g("g1", "save-1"), g("g2", "gone-1"), g("g3", "refunds-1"), g("g4", "chargebacks-1"),
-        // Approved, and its sign-in never came back: tafs cloud doesn't send it (not live), and it needs the person.
+        // Approved, its sign-in never came back, and it needs the person. tafs cloud didn't place it here, as for a pending,
+        // listed or ending one, which it never sends: the phone places it under its taf.
         g("g5", "save-1", status = "approved"), g("g7", "refunds-1"), g("g8", "setup-1")),
     )
     // tafs cloud sorts by name, and its order is kept, not the phone's own.
