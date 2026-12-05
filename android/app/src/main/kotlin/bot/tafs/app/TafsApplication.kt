@@ -35,6 +35,8 @@ class TafsApplication : Application() {
     bot.tafs.app.design.AppLocale.carryOver(this)
     // The words, in the language Android resolved for tafs, before anything is shown (docs/languages.md).
     bot.tafs.app.model.Res.install(bot.tafs.app.design.AndroidWords(this))
+    // The platform's currency data the watch relay strips amounts with, read once in the background.
+    java.util.concurrent.ForkJoinPool.commonPool().execute { runCatching { bot.tafs.watchlink.Amounts.warmUp() } }
     // The lines that name this device say tablet on a large screen, as Android's own sw600dp does.
     bot.tafs.app.model.ThisDevice.tablet = resources.configuration.smallestScreenWidthDp >= 600
     // Times of day follow the device's 12- or 24-hour clock, as the chat's stamps do (kiff/tafs#2195).

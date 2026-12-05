@@ -852,7 +852,13 @@ watch doesn't know is shown as Open on phone, never guessed at.
   the iPhone's and Apple Watch's too, every case run on both): every currency sign, ISO 4217's codes in capitals, marks such
   as R$, Kč or лв., and currency names in the apps' languages, with those that are also everyday words ("real", "lei") and
   those written against the figure (円, 원, 元, บาท) only after it; in any script's digits, lakhs and the Swiss apostrophe
-  included (`AmountsVectorTest`). A currency the vector doesn't list, or a figure with none, isn't taken out.
+  included (`AmountsVectorTest`). The vector's lists are a floor: Wear joins them with the platform's own currency data
+  (`PlatformCurrencies`, java.util.Currency: for every locale with a country, that country's currency's code, symbol and name as
+  the locale writes them, format characters dropped), so a currency the vector doesn't list (Nu., Db, KM, сом.) goes too. A code
+  only the platform knows counts in capitals only. A symbol of one or two Latin letters (R, Le, KM) counts only in the
+  person's app language where it's used, one letter only right before its figure (R50) and two letters with at most one
+  space, so "Take 2 L" or a French "Le 5 décembre" stays. The platform's data is read once, in the background, when the
+  watch app and the phone app start (`Amounts.warmUp`). A figure with no currency isn't taken out.
   - `tafs.draft`: one message kept for later, its text, ask id and the ask it continues; gone on Delete, once it's sent and
     taken, on either sign-out, and on a watch with no screen lock; not on a lock or put-away of a watch with one, since the
     person asked for it to be sent.

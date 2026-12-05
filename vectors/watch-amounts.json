@@ -919,5 +919,84 @@
       "Order 4502 is late",
       "회원 3명"
     ]
+  },
+  "platform": {
+    "about": "Each watch joins these lists with its platform's own currency data (java.util.Currency on Android, Foundation's Locale and NumberFormatter on Apple): for every locale with a country, that country's currency's code, symbol and name as the locale writes them. The lists above stay the floor an older platform lacks. These cases run on a watch that reads its platform's data.",
+    "rules": {
+      "codes": "every ISO 4217 code the platform knows; one only the platform has (historic ones among them) counts in capitals only, never one of codes_left_out",
+      "symbols": "each country's symbol as its locales write it, format characters (Cf) dropped; a currency sign alone is already a sign; a symbol of one or two Latin letters is short",
+      "short": "a short symbol counts only for a person whose app language is spoken where it's used (the platform's locales for that language): one letter only right before its figure (R50), two letters before or after it with at most one space (Le 200, 50 KM), as written; anywhere else it's a word or a unit and stays",
+      "names": "each country's currency's name as its locales write it, any case, before or after its figure",
+      "language": "a case's language is the person's app language; English when the case names none"
+    },
+    "marks": [
+      "ރ.",
+      "смн"
+    ],
+    "cases": [
+      {
+        "in": "Paid Nu. 500 today",
+        "out": "Paid today"
+      },
+      {
+        "in": "Plaćeno 50 KM danas",
+        "out": "Plaćeno danas",
+        "language": "bs"
+      },
+      {
+        "in": "Pago 300 Db ontem",
+        "out": "Pago ontem",
+        "language": "pt"
+      },
+      {
+        "in": "Paid 10 000 Ar",
+        "out": "Paid",
+        "language": "mg"
+      },
+      {
+        "in": "Deposit VT 5,000 paid",
+        "out": "Deposit paid",
+        "language": "en"
+      },
+      {
+        "in": "Pay R50 now",
+        "out": "Pay now",
+        "language": "en"
+      },
+      {
+        "in": "Оплачено 120 сом.",
+        "out": "Оплачено",
+        "language": "tg"
+      },
+      {
+        "in": "Оплачено 120 смн",
+        "out": "Оплачено",
+        "language": "tg"
+      },
+      {
+        "in": "Total ރ. 250",
+        "out": "Total"
+      },
+      {
+        "in": "Take 2 L of water",
+        "out": "Take 2 L of water",
+        "language": "en"
+      },
+      {
+        "in": "Drove 50 KM home",
+        "out": "Drove 50 KM home",
+        "language": "en"
+      },
+      {
+        "in": "Le 5 décembre",
+        "out": "Le 5 décembre",
+        "language": "fr"
+      },
+      {
+        "in": "Pay R 50 now",
+        "out": "Pay R 50 now",
+        "language": "en"
+      }
+    ]
   }
 }
