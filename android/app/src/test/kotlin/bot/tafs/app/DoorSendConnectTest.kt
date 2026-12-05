@@ -38,7 +38,7 @@ class DoorSendConnectTest {
     """{"title":"Let Permission desk write from its email door","intro":"It needs two tools.","other":"A message to any other address waits for you."}"""
 
   private fun connection(tool: String, at: String = url) =
-    """{"name":"${tool}_de5c0000000000000000","url":"$at","tool":"$tool","mode":"verify","audience":"$at","idempotency_argument":"op","resource_argument":"to"}"""
+    """{"name":"${tool}_de5c0000000000000000","url":"$at","tool":"$tool","mode":"verify","audience":"$at","control":true,"idempotency_argument":"op","resource_argument":"to"}"""
 
   private fun connect(at: String = url) =
     """{"words":$words,"connect":{"body":{"connections":[${connection("door_answer", at)},${connection("door_send", at)}]},"lines":["Answer","Send"]}}"""
