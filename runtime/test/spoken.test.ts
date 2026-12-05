@@ -165,6 +165,22 @@ describe("a spoken send", () => {
     }
   });
 
+  it("is refused, whatever it says, while a requirement of a kind tafs doesn't know waits", async () => {
+    const w = world();
+    const run = await w.agents.api.startRun("t_acme", RAE, "Refund order 7", ANA);
+    Object.assign(w.agents.runs.find((r) => r.id === run.id)!, { status: "PAUSED",
+      requirements: [{ call_id: "c1", tool: "x", input: {}, operation: "op", expires: "2026-10-16T13:00:00Z", kind: "newer_kind" }] });
+    w.agents.calls.length = 0;
+    for (const text of ["Read me the draft", "yes"]) {
+      for (const path of [`/v1/tafs/${RAE}/messages`, `/v1/tafs/${RAE}/messages/stream`]) {
+        const r = await call(w, path, { text, spoken: true, session: run.session });
+        expect(r.status, `${path}: ${text}`).toBe(409);
+        expect(r.body.code, `${path}: ${text}`).toBe("needs_your_phone");
+      }
+    }
+    expect(started(w)).toEqual([]);
+  });
+
   it("goes into the approval it's steered under when it asks for something new, and is refused said as an answer", async () => {
     const w = world();
     const run = await waitingOn(w, { type: "approval", id: "ap1", grant: "g1" });
