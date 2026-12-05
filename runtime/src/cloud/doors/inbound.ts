@@ -6,6 +6,7 @@ import { anyHeld, hold, type HeldEvent, replayHeld, waitsToStart } from "./hold.
 import { emailArrival } from "./email.js";
 import { signedWebhook, webhookRefusal, whatsappSigned } from "./sign.js";
 import { signupPage, whatsappArrivals } from "./whatsapp.js";
+import { errorKind } from "../logsafe.js";
 
 /**
  * The doors' webhooks, which need no sign-in: each provider signs what it
@@ -66,7 +67,7 @@ export async function inbound(req: Inbound, ctx: DoorsContext): Promise<InboundR
       const a = emailArrival(email, cfg.emailDomain);
       outcome = a ? await arrive(a, ctx) : "not_ours";
     } catch (err) {
-      console.error("email door:", err instanceof Error ? err.message : "error");
+      console.error("email door:", errorKind(err));
       return fail(502, "try again");
     }
     return ok({ outcome });
@@ -88,7 +89,7 @@ export async function inbound(req: Inbound, ctx: DoorsContext): Promise<InboundR
     try {
       for (const a of whatsappArrivals(parse(req.body))) outcomes.push(await arrive(a, ctx));
     } catch (err) {
-      console.error("whatsapp door:", err instanceof Error ? err.message : "error");
+      console.error("whatsapp door:", errorKind(err));
       return fail(502, "try again");
     }
     return ok({ outcomes });
@@ -113,7 +114,7 @@ export async function inbound(req: Inbound, ctx: DoorsContext): Promise<InboundR
       if (!taf || taf.kiffAgent !== a.agent) return fail(404, "no such door");
       outcome = await arrive(a.arrival, ctx);
     } catch (err) {
-      console.error("planque door:", err instanceof Error ? err.message : "error");
+      console.error("planque door:", errorKind(err));
       return fail(502, "try again");
     }
     if (outcome === "unknown") return fail(404, "no such door");
@@ -190,7 +191,7 @@ export async function inbound(req: Inbound, ctx: DoorsContext): Promise<InboundR
         input, dedupKey: `app-event:${e.id}` };
       if (await anyHeld(ctx, e.tenant, taf.id)) {
         await hold(ctx, e.tenant, taf, held);
-        await replayHeld(ctx, e.tenant, taf.id).catch((err) => console.error("held not replayed:", err instanceof Error ? err.message : "error"));
+        await replayHeld(ctx, e.tenant, taf.id).catch((err) => console.error("held not replayed:", errorKind(err)));
         return { status: 202, type: "json", body: JSON.stringify({ outcome: "held" }) };
       }
       try {
@@ -201,7 +202,7 @@ export async function inbound(req: Inbound, ctx: DoorsContext): Promise<InboundR
         return { status: 202, type: "json", body: JSON.stringify({ outcome: "held" }) };
       }
     } catch (err) {
-      console.error("app event:", err instanceof Error ? err.message : "error");
+      console.error("app event:", errorKind(err));
       return fail(502, "try again");
     }
     return { status: 202, type: "json", body: JSON.stringify({ outcome: "run" }) };

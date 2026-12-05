@@ -96,6 +96,7 @@ import { MissionRefusal, planMission, readMissions, saveMissions } from "./missi
 import { briefDue, briefLaterKey, briefZoneKey, buildBrief, checkDecision, connectionDecision, type BriefDecisionIn, type DecisionWords, holdDecision, laterOf, putOff, stepDecision } from "./brief.js";
 import { logDelivered, logPage, readLog } from "./missionlog.js";
 import { chromeBegan, chromeMayCall, chromeOf, chromeRunChats, chromeRunsOf, markChromeChat } from "./chrome-chats.js";
+import { errorKind } from "./logsafe.js";
 
 /**
  * tafs cloud: the few routes the phone needs that act for the person signed
@@ -741,7 +742,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
     if (err instanceof ActivityError) return json(err.status, { error: err.message, ...(err.code ? { code: err.code } : {}), ...(err.words ? { words: err.words } : {}) });
     if (err instanceof KIFFError) return json(err.status, { error: err.message, ...(err.code ? { code: err.code } : {}) });
     if (err instanceof PushError) return json(err.status, { error: err.message });
-    console.error(err);
+    console.error(errorKind(err));
     return json(500, { error: "something went wrong on tafs cloud" });
   }
 }
@@ -982,7 +983,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
         }
       }
       // Their tafs follow at once: paused on a withdrawal, resumed (and what waited started) on a yes.
-      if (deps.aiConsent) await settleConsent(deps, me.tenantID).catch((err) => console.error(`consent: settle: ${(err as Error).message}`));
+      if (deps.aiConsent) await settleConsent(deps, me.tenantID).catch((err) => console.error(`consent: settle: ${errorKind(err)}`));
     }
     return { consent: await consentView(await aiConsentOf(deps.coach, me.tenantID, me.subject), lang, me.tenantID, deps) };
   }
@@ -1032,9 +1033,9 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const tafs = records.filter((t) => !t.removing && t.job !== SETUP_JOB && listable(access, t.kiffAgent))
       .sort((a, b) => b.created.localeCompare(a.created) || b.id.localeCompare(a.id));
     // Leftover connections of tafs gone end here, on the read of a person who may manage tafs (their session), at most hourly.
-    if (me.capabilities.includes("cards.manage")) await within(sweepLeftovers(me, bearer(event), deps), 2000).catch((err) => console.warn(`connections sweep: ${(err as Error)?.message ?? "timed out"}`));
+    if (me.capabilities.includes("cards.manage")) await within(sweepLeftovers(me, bearer(event), deps), 2000).catch((err) => console.warn(`connections sweep: ${errorKind(err)}`));
     // The account's alert devices against its people now, at most hourly.
-    await within(syncAlertDevices(me, bearer(event), deps), 1500).catch((err) => console.warn(`alert devices: ${(err as Error)?.message ?? "timed out"}`));
+    await within(syncAlertDevices(me, bearer(event), deps), 1500).catch((err) => console.warn(`alert devices: ${errorKind(err)}`));
     return { tafs: await Promise.all(tafs.map((t) => view(t, me, deps, undefined, undefined, langOf(event)))), removing: await deps.removals.list(me.tenantID) };
   }
   if (parts.length === 2 && method === "POST") {
@@ -1159,7 +1160,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     }
     await takeOver(deps.coach, me.tenantID, taf.id, me.subject, deps.now?.() ?? new Date());
     await resumeFromConsent(deps, me.tenantID, taf.id);
-    if (deps.doors) await replayHeld(doorContext(deps), me.tenantID, taf.id).catch((err) => console.error("held not replayed:", (err as Error).message));
+    if (deps.doors) await replayHeld(doorContext(deps), me.tenantID, taf.id).catch((err) => console.error("held not replayed:", errorKind(err)));
     return { taf: await view(taf, me, deps, undefined, undefined, langOf(event)) };
   }
   if (parts.length === 4 && method === "PUT" && action === "promise") {
@@ -1518,9 +1519,9 @@ async function alert(event: HTTPEvent, deps: Deps): Promise<unknown> {
   } catch (err) {
     // An answer that came before its run's pause was stored is early, not failed: a warning, and a 409 below.
     if (err instanceof NotPausedYet) {
-      console.warn(`alert: kiff/agents: ${err.message}`);
+      console.warn(`alert: kiff/agents: ${errorKind(err)}`);
       early = true;
-    } else console.error(`alert: kiff/agents: ${(err as Error).message}`);
+    } else console.error(`alert: kiff/agents: ${errorKind(err)}`);
     handedOn = false;
   }
   const out = await receiveAlert(signature, raw, {
@@ -1570,7 +1571,7 @@ async function continueReady(deps: Deps, tenant: string, ready: ReadyRun): Promi
   } catch (err) {
     if (err instanceof AgentsError && err.status === 409) return;
     if (waitsForConsent(err)) return;
-    console.error(`alert: continuing run ${ready.id}: ${(err as Error).message}`);
+    console.error(`alert: continuing run ${ready.id}: ${errorKind(err)}`);
   }
 }
 
@@ -2074,7 +2075,7 @@ async function keepScheduleWithoutCheck(tenant: string, taf: Taf, check: Check, 
     await tellChange(tenant, "taf", taf.id, deps);
     return kept;
   } catch (err) {
-    console.error(`first check dropped ${taf.id}: ${(err as Error).message}`);
+    console.error(`first check dropped ${taf.id}: ${errorKind(err)}`);
     return undefined;
   }
 }
@@ -2112,7 +2113,7 @@ async function oweFirstRun(tenant: string, taf: string, deps: Deps): Promise<voi
   try {
     const owed = ((await deps.coach.get(firstRunsOwedKey(tenant))) as string[] | undefined) ?? [];
     if (!owed.includes(taf)) await deps.coach.put(firstRunsOwedKey(tenant), [...owed, taf], new Date(now.getTime() + FIRST_RUN_OWED_MS));
-  } catch (err) { console.error(`first run owed ${taf}: ${(err as Error).message}`); }
+  } catch (err) { console.error(`first run owed ${taf}: ${errorKind(err)}`); }
 }
 
 /**
@@ -2140,14 +2141,14 @@ export async function settleFirstRuns(tenant: string, deps: Deps): Promise<strin
       else if (!DONE_FIRINGS.includes(fired.outcome)) left.push(id);
     } catch (err) {
       // Still no plan, no consent, or a blip: owed until the next try.
-      if (!(waitsForCredits(err) || refused(err, AI_CONSENT_CODE))) console.error(`first run ${id}: ${(err as Error).message}`);
+      if (!(waitsForCredits(err) || refused(err, AI_CONSENT_CODE))) console.error(`first run ${id}: ${errorKind(err)}`);
       left.push(id);
     }
   }
   const now = deps.now?.() ?? new Date();
   if (left.length === owed.length) return started;
   await (left.length ? deps.coach.put(firstRunsOwedKey(tenant), left, new Date(now.getTime() + FIRST_RUN_OWED_MS)) : deps.coach.remove(firstRunsOwedKey(tenant)))
-    .catch((err) => console.error(`first runs owed ${tenant}: ${(err as Error).message}`));
+    .catch((err) => console.error(`first runs owed ${tenant}: ${errorKind(err)}`));
   return started;
 }
 
@@ -2157,7 +2158,7 @@ export async function sweepFirstRuns(deps: Deps): Promise<Array<{ tenant: string
   const out: Array<{ tenant: string; started: string[] }> = [];
   for (const tenant of await deps.tafs.tenants()) {
     const started = await settleFirstRuns(tenant, deps).catch((err) => {
-      console.warn(`first runs: ${tenant}: ${err instanceof Error ? err.message : "error"}`);
+      console.warn(`first runs: ${tenant}: ${errorKind(err)}`);
       return [] as string[];
     });
     if (started.length) out.push({ tenant, started });
@@ -2377,7 +2378,7 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps): Promise<Rec
   } catch (err) {
     if (err instanceof KIFFError) {
       // Said in the logs, so "KIFF didn't answer" can be told from a refusal: its status and words.
-      console.error(`coach tools: KIFF answered ${err.status}: ${err.message}`);
+      console.error(`coach tools: KIFF answered ${err.status}: ${errorKind(err)}`);
       return { state: "unknown" };
     }
     throw err;
@@ -2408,7 +2409,7 @@ async function coachToolsTogether(token: string, setup: Taf, connect: ReturnType
       ],
     };
   } catch (err) {
-    console.error(`coach tools together: ${err instanceof KIFFError ? `KIFF answered ${err.status}: ` : ""}${(err as Error).message}`);
+    console.error(`coach tools together: ${err instanceof KIFFError ? `KIFF answered ${err.status}: ` : ""}${errorKind(err)}`);
     return undefined;
   }
 }
@@ -2451,7 +2452,7 @@ async function zoneFromPhone(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Pr
     await deps.coach.put(zoneFromPhoneKey(me.tenantID), { zone, at: now.toISOString() }, new Date(now.getTime() + 10 * 365 * 24 * 3600_000));
     return { time_zone: zone };
   } catch (err) {
-    console.error(`zone from the phone: ${(err as Error).message}`);
+    console.error(`zone from the phone: ${errorKind(err)}`);
     return {};
   }
 }
@@ -2490,7 +2491,7 @@ async function rememberAccountZone(me: KIFFIdentity, deps: Deps): Promise<void> 
     const now = deps.now?.() ?? new Date();
     await deps.coach.put(accountZoneKey(me.tenantID), { zone: me.timeZone, at: now.toISOString() }, new Date(now.getTime() + 365 * 24 * 3600_000));
   } catch (err) {
-    console.error(`account zone: ${(err as Error).message}`);
+    console.error(`account zone: ${errorKind(err)}`);
   }
 }
 
@@ -2586,7 +2587,7 @@ async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): 
   } catch (err) {
     // Any failure (KIFF refusing the preview, an error on the way): no start, so the first start goes in its steps,
     // and the one screen that must load still does.
-    console.error(`coach start: ${err instanceof KIFFError ? `KIFF answered ${err.status}: ` : ""}${(err as Error).message}`);
+    console.error(`coach start: ${err instanceof KIFFError ? `KIFF answered ${err.status}: ` : ""}${errorKind(err)}`);
     return {};
   }
 }
@@ -2908,7 +2909,7 @@ async function remove(taf: Taf, me: { tenantID: string }, deps: Deps, token = ""
   const failed: string[] = [];
   const step = async (what: string[], work: () => Promise<unknown>) => {
     try { await work(); removed.push(...what); } catch (err) {
-      console.error(`remove ${taf.id}: ${what.join(", ")}: ${(err as Error).message}`);
+      console.error(`remove ${taf.id}: ${what.join(", ")}: ${errorKind(err)}`);
       failed.push(...what);
     }
   };
@@ -2931,7 +2932,7 @@ async function remove(taf: Taf, me: { tenantID: string }, deps: Deps, token = ""
       if (!r) throw new Error("the connection server has no route to end them");
       removed.push("connections");
     } catch (err) {
-      console.error(`remove ${taf.id}: connections: ${(err as Error).message}`);
+      console.error(`remove ${taf.id}: connections: ${errorKind(err)}`);
       failed.push("connections");
     }
   }
@@ -2945,13 +2946,13 @@ async function remove(taf: Taf, me: { tenantID: string }, deps: Deps, token = ""
     const now = deps.now?.() ?? new Date();
     const row: RemovedTaf = { id: taf.id, kiff_agent: taf.kiffAgent, name: taf.name, removed_at: now.toISOString() };
     await deps.coach.append(removedTafsKey(me.tenantID), row, new Date(now.getTime() + REMOVED_KEPT_MS)).catch((err) => {
-      console.error(`remove ${taf.id}: record: ${(err as Error).message}`);
+      console.error(`remove ${taf.id}: record: ${errorKind(err)}`);
       failed.push("record");
     });
   }
   if (failed.length === 0) {
     // Only the list's archive is left, and its ttl takes it if this fails.
-    await deps.archived.remove(me.tenantID, taf.id).catch((err) => console.error(`remove ${taf.id}: archive: ${(err as Error).message}`));
+    await deps.archived.remove(me.tenantID, taf.id).catch((err) => console.error(`remove ${taf.id}: archive: ${errorKind(err)}`));
     await deps.tafs.remove(me.tenantID, taf.id);
     await deps.removals.done(me.tenantID, taf.id);
     await forgetForCoach(me.tenantID, taf, deps);
@@ -2984,7 +2985,7 @@ async function forgetForCoach(tenant: string, taf: Taf, deps: Deps): Promise<voi
     for (const n of forgotten) await deps.agents.forget(tenant, coach.id, n.name, n.scope);
     if (forgotten.length) console.log(JSON.stringify({ event: "taf_forgotten_by_coach", taf: taf.id, notes: forgotten.length }));
   } catch (err) {
-    console.error(`remove ${taf.id}: Coach's notes: ${(err as Error).message}`);
+    console.error(`remove ${taf.id}: Coach's notes: ${errorKind(err)}`);
   }
 }
 
@@ -3019,13 +3020,13 @@ async function eraseOwn(tenant: string, deps: Deps): Promise<{ done: boolean; fa
   try {
     await deps.agents.eraseTenant(tenant);
   } catch (err) {
-    console.error(`delete account: kiff/agents: ${(err as Error).message}`);
+    console.error(`delete account: kiff/agents: ${errorKind(err)}`);
     return { done: false, failed: "agents" };
   }
   try {
     await deps.accountData!.erase(tenant);
   } catch (err) {
-    console.error(`delete account: tafs cloud: ${(err as Error).message}`);
+    console.error(`delete account: tafs cloud: ${errorKind(err)}`);
     return { done: false, failed: "tafs cloud" };
   }
   return { done: true, removed: tafs.length };
@@ -3075,13 +3076,13 @@ async function deleteByIntent(me: KIFFIdentity, body: Record<string, unknown>, t
       throw refused("kiff", err);
     }
     // No answer from KIFF: kept, for the sweep to settle.
-    console.error(`delete account: KIFF's accept: ${(err as Error).message}`);
+    console.error(`delete account: KIFF's accept: ${errorKind(err)}`);
     return deletionView({ ...d, failed: { kiff: "KIFF didn't answer yet" } });
   }
   delete d.accepting;
   await deps.deletions.put(d);
   // Nothing of the account runs from now: no scheduled run, no door's, until it's erased.
-  await deps.agents.halt(me.tenantID).catch((err) => console.error(`delete account: halt: ${(err as Error).message}`));
+  await deps.agents.halt(me.tenantID).catch((err) => console.error(`delete account: halt: ${errorKind(err)}`));
   return deletionView(await finishDeletion(d, deps, now));
 }
 
@@ -3883,7 +3884,7 @@ async function keepPlanNeeded(tenant: string, taf: string, plan: { words: string
   if (!plan || !deps.coach) return;
   const now = deps.now?.() ?? new Date();
   await deps.coach.put(planNeededKey(tenant, taf), { at: now.toISOString() }, new Date(now.getTime() + 30 * 24 * 3600_000))
-    .catch((err) => console.error(`plan needed, ${taf}: ${(err as Error).message}`));
+    .catch((err) => console.error(`plan needed, ${taf}: ${errorKind(err)}`));
 }
 
 /** A result's card whose taf was made with no plan says so, in the reader's language: `outcome.plan_needed`. */
@@ -3937,7 +3938,7 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   await markSteps(event, me, taf, components, deps, agreements);
   // After the marks: a precheck on this read may have kept a waiting app's note (other_app_first), and that app's card,
   // shown without the draft, is answered on this same read rather than the next (two cards drawn in one second).
-  await refuseSplitApprovals(event, me, taf, components, deps).catch((err) => console.error(`split approval: ${(err as Error).message}`));
+  await refuseSplitApprovals(event, me, taf, components, deps).catch((err) => console.error(`split approval: ${errorKind(err)}`));
 }
 
 /**
@@ -5061,7 +5062,7 @@ async function releaseDrive(tenant: string, drive: string, payload: Record<strin
     const waiting = (full?.requirements ?? []).find((q) => q.kind === "event" && !q.answered && q.wait?.grant === DRIVE_WAIT_GRANT && q.wait.key === key);
     if (!waiting) continue;
     const went = await deps.agents.answerWait(tenant, setup.id, r.id, waiting.call_id, payload).then(() => true, (err) => {
-      console.error(`drive ${drive}: parked run ${r.id} not answered:`, err);
+      console.error(`drive ${drive}: parked run ${r.id} not answered:`, errorKind(err));
       return false;
     });
     if (went) return r.id;
@@ -5083,7 +5084,7 @@ async function coachGoesOn(event: HTTPEvent, me: KIFFIdentity, session: string, 
     const steered = await deps.agents.steerRun(me.tenantID, setup.id, working.id, CONTINUE_SAID, member(me)).then((r) => r, () => undefined);
     if (steered) return { run: steered.id, session };
   }
-  const run = await sendNext(event, me, setup, session, CONTINUE_SAID, deps).catch((err) => { console.error("drive continue:", err); return undefined; });
+  const run = await sendNext(event, me, setup, session, CONTINUE_SAID, deps).catch((err) => { console.error("drive continue:", errorKind(err)); return undefined; });
   return run ? { run: run.id, session: run.session } : undefined;
 }
 
@@ -5313,7 +5314,7 @@ async function approvalAskRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, co
   // this run, read once the approval is settled, and never voids the card (go-to-market job 3, 13 Nov).
   if (decision.outcome === "sign") {
     await deps.coach!.put(approvalWaitKey(me.tenantID, taf.id, me.subject), { session: card.session, run: card.run, component } satisfies ApprovalWaiting,
-      new Date(nowOf(deps).getTime() + APPROVAL_WAIT_MS)).catch((err) => console.error("approval wait not kept:", err));
+      new Date(nowOf(deps).getTime() + APPROVAL_WAIT_MS)).catch((err) => console.error("approval wait not kept:", errorKind(err)));
   }
   return decision;
 }
@@ -5416,7 +5417,7 @@ async function keepConnectionTools(tenant: string, c: { agent: string; tools: st
       if (await deps.tafs.putIf(tenant, { ...cur, tools: all }, cur)) return;
     }
   } catch (err) {
-    console.error("approval: the connection's tools weren't kept on the taf:", (err as Error).message);
+    console.error("approval: the connection's tools weren't kept on the taf:", errorKind(err));
   }
 }
 
@@ -5632,7 +5633,7 @@ async function keepCompany(tenant: string, name: string, deps: Deps): Promise<vo
   try {
     if ((await deps.coach.get(companyKey(tenant))) !== name) await deps.coach.put(companyKey(tenant), name, new Date((deps.now?.() ?? new Date()).getTime() + COMPANY_KEPT_MS));
   } catch (err) {
-    console.error(`company: ${tenant}:`, err);
+    console.error(`company: ${tenant}:`, errorKind(err));
   }
 }
 
@@ -5654,7 +5655,7 @@ async function keepLanguage(tenant: string, lang: Lang, deps: Deps): Promise<voi
   try {
     if (((await deps.coach.get(languageKey(tenant))) ?? "en") !== lang) await deps.coach.put(languageKey(tenant), lang, new Date((deps.now?.() ?? new Date()).getTime() + COMPANY_KEPT_MS));
   } catch (err) {
-    console.error(`language: ${tenant}:`, err);
+    console.error(`language: ${tenant}:`, errorKind(err));
   }
 }
 
@@ -5711,7 +5712,7 @@ async function startConnections(me: KIFFIdentity, event: HTTPEvent, deps: Deps):
     const live = new Set(records.filter((t) => !t.removing && t.kiffAgent).map((t) => t.kiffAgent!));
     return { lines: [...connectionLines(conns, tafs, live, wordsIn(langOf(event))), ...chromeLine(chromes), ...browserLine(browser), ...qontoLine(qontoOffered(me.tenantID))], guides };
   } catch (err) {
-    console.error(`coach connections for ${me.tenantID}:`, err);
+    console.error(`coach connections for ${me.tenantID}:`, errorKind(err));
     return { lines: [], guides: [] };
   }
 }
@@ -5760,7 +5761,7 @@ async function loadToolSkills(name: string, call: CoachCall, deps: Deps): Promis
     await deps.agents.addSessionSkills(call.tenant, setup.id, run.session, add);
     for (const ref of add) await deps.coach.put(loadedKey(call.tenant, run.session, ref), true, until);
   } catch (err) {
-    console.error(`coach skills: ${name} for ${call.tenant}:`, err);
+    console.error(`coach skills: ${name} for ${call.tenant}:`, errorKind(err));
   }
 }
 
@@ -5792,7 +5793,7 @@ async function aiSourceNow(deps: Deps, tenant: string): Promise<AISource | undef
   const kept = aiSources.get(deps.agents);
   if (kept && kept.until > now) return kept.src;
   const src = await read.call(deps.agents, tenant).catch((err: unknown) => {
-    console.error(`consent: where turns run: ${(err as Error).message}`);
+    console.error(`consent: where turns run: ${errorKind(err)}`);
     return undefined;
   });
   aiSources.set(deps.agents, { until: now + (src ? AI_SOURCE_KEPT_MS : AI_SOURCE_RETRY_MS), src });
@@ -5812,7 +5813,7 @@ async function requireUnattended(deps: Deps, tenant: string, tafID: string): Pro
   if (!deps.aiConsent) return;
   const c = await unattendedConsent(deps.coach, tenant, tafID);
   if ("subject" in c) return;
-  await pauseForConsent(deps, tenant, tafID, c.why).catch((err) => console.error(`consent: pause ${tafID}: ${(err as Error).message}`));
+  await pauseForConsent(deps, tenant, tafID, c.why).catch((err) => console.error(`consent: pause ${tafID}: ${errorKind(err)}`));
   throw new AgentsError(403, wordsIn("en")[c.why === "no_one" ? "ai_consent_paused_no_one" : "ai_consent_paused_not_given"], undefined, AI_CONSENT_CODE);
 }
 
@@ -5866,7 +5867,7 @@ export async function settleConsent(deps: Deps, tenant: string): Promise<{ pause
       out.paused.push(taf.id);
     } else if (paused && await resumeFromConsent(deps, tenant, taf.id)) out.resumed.push(taf.id);
   }
-  if (out.resumed.length && deps.doors) await replayHeld(doorContext(deps), tenant).catch((err) => console.error("held not replayed:", (err as Error).message));
+  if (out.resumed.length && deps.doors) await replayHeld(doorContext(deps), tenant).catch((err) => console.error("held not replayed:", errorKind(err)));
   return out;
 }
 
@@ -5896,7 +5897,7 @@ async function checkConsenters(event: HTTPEvent, me: KIFFIdentity, deps: Deps): 
     await deps.coach.put(checked, { at: now.toISOString() }, new Date(now.getTime() + CONSENTERS_EVERY_MS));
     if (await markGone(deps.coach, me.tenantID, people, active, now)) await settleConsent(deps, me.tenantID);
   } catch (err) {
-    console.error(`consenters: ${(err as Error).message}`);
+    console.error(`consenters: ${errorKind(err)}`);
   }
 }
 
@@ -5913,7 +5914,7 @@ export async function sweepConsent(deps: Deps): Promise<Array<{ tenant: string; 
   const out: Array<{ tenant: string; paused: string[]; resumed: string[] }> = [];
   for (const tenant of await deps.tafs.tenants()) {
     const r = await settleConsent(deps, tenant).catch((err) => {
-      console.warn(`consent: ${tenant}: ${err instanceof Error ? err.message : "error"}`);
+      console.warn(`consent: ${tenant}: ${errorKind(err)}`);
       return undefined;
     });
     if (r && (r.paused.length || r.resumed.length)) out.push({ tenant, ...r });
@@ -6655,7 +6656,7 @@ async function liveCards(event: HTTPEvent, taf: Taf, deps: Deps): Promise<CardRe
   try {
     return await readLiveCards(event, taf, deps);
   } catch (err) {
-    console.error(`live cards: ${taf.id}:`, err);
+    console.error(`live cards: ${taf.id}:`, errorKind(err));
     return [];
   }
 }
@@ -6676,7 +6677,7 @@ async function readLiveCards(event: HTTPEvent, taf: Taf, deps: Deps): Promise<Ca
  * keeps no revision of won't read on a retry either, so it's said as the Card not prepared (409, ask Coach).
  */
 function cardsUnread(w: ReturnType<typeof wordsIn>, taf: Taf, n: number, err: unknown): HTTPError {
-  console.error(`live cards: ${taf.id}:`, err);
+  console.error(`live cards: ${taf.id}:`, errorKind(err));
   if (err instanceof NoRevision) return cardNotPrepared(w, n, err);
   return new HTTPError(503, `this taf's Cards couldn't be read at KIFF: ${err instanceof Error ? err.message : String(err)}`, { code: "cards_unread", words: w.cards_unread });
 }
@@ -7090,7 +7091,7 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
   const setting = shown !== undefined ? taf.knobs![String(shown)] : live !== undefined ? taf.knobs?.[String(live)] : undefined;
   // A live version whose dial was never written where it acts (applyKnob failed after the switch): written now.
   if (live !== undefined && taf.knobs?.[String(live)] && taf.knobApplied !== live) {
-    await applyKnob(me, taf, live, deps).catch((err) => console.error(`dial of ${taf.id} v${live} not applied:`, err instanceof Error ? err.message : "error"));
+    await applyKnob(me, taf, live, deps).catch((err) => console.error(`dial of ${taf.id} v${live} not applied:`, errorKind(err)));
   }
   const today = runs.filter((r) => dayIn(r.created, zone) === dayIn(now.toISOString(), zone));
   const { counts } = workOf(today, zone, now, []);
@@ -7466,7 +7467,7 @@ async function tellCoachLive(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf
   const who = by === "coach" ? "You installed" : "The owner installed";
   const line = `[taf ${taf.name} version ${n} live] ${who} version ${n}${whose}; it runs now.${by === "coach" ? " The owner was told, with a Go back for 24 hours." : ""}${does ? ` It does: ${JSON.stringify(does)}` : ""}`;
   await deps.coach.append(coachKeys.notes(me.tenantID, me.subject), { at: at.toISOString(), text: line, taf: taf.name, taf_id: taf.id, said: `Version ${n} is live.` },
-    new Date(at.getTime() + TASK_KEPT_MS)).catch((err) => console.error(`coach line, ${taf.id} v${n}:`, err));
+    new Date(at.getTime() + TASK_KEPT_MS)).catch((err) => console.error(`coach line, ${taf.id} v${n}:`, errorKind(err)));
 }
 
 /** The most of a version's note Coach reads in its live line. */
@@ -7659,7 +7660,7 @@ async function keepNotes(me: Pick<KIFFIdentity, "tenantID">, taf: Taf, n: number
       (next.work?.instructions ?? "") !== (taf.work?.instructions ?? "")) await deps.tafs.putIf(me.tenantID, next, taf);
   } catch (err) {
     // The switch stands; the next switch, or the upgrade's read-back, catches the record up.
-    console.error(`keep notes: ${taf.id} v${n}:`, err);
+    console.error(`keep notes: ${taf.id} v${n}:`, errorKind(err));
   }
 }
 
@@ -8345,7 +8346,7 @@ function startedBy(run: { created?: unknown }, began: Date): boolean {
  * (one at a time from a person's panel). Two at once could keep one host fewer: the one message would say no `reading`.
  */
 async function keepPageRead(me: KIFFIdentity, run: string, host: string, deps: Deps): Promise<void> {
-  console.log(JSON.stringify({ event: "coach_page_read", tenant: me.tenantID, run, host }));
+  console.log(JSON.stringify({ event: "coach_page_read", tenant: me.tenantID, run }));
   if (!deps.coach) return;
   const now = deps.now?.() ?? new Date();
   const store = deps.coach;
@@ -8611,7 +8612,7 @@ async function deleteChat(me: KIFFIdentity, taf: Taf, session: string, deps: Dep
     const store = deps.reports.store;
     const keys = events.filter((e) => e.kind === "agent_message" || e.kind === "report").map((e) => reportKey(me.tenantID, me.subject, `${e.run}.${e.seq}`));
     const removed = await Promise.all(keys.map((key) => store.remove(key).then(() => true, (err) => {
-      console.error(`delete chat: a report wasn't removed: ${(err as Error).message}`);
+      console.error(`delete chat: a report wasn't removed: ${errorKind(err)}`);
       return false;
     })));
     if (removed.includes(false)) throw new HTTPError(503, wordsIn(lang).chat_delete_failed);
@@ -8634,7 +8635,7 @@ async function deleteChat(me: KIFFIdentity, taf: Taf, session: string, deps: Dep
     const kept = [setAsideKey(me.tenantID, chat.id), chatConnectedKey(me.tenantID, chat.id), chatAgentsKey(me.tenantID, chat.id), coachKeys.chatNotes(me.tenantID, me.subject, chat.id),
       ...[...approvals].map((id) => approvalNoteKey(me.tenantID, chat.id, id)), steer.held, steer.steered,
       ...drives.flatMap((d) => [driveKeys.recap(me.tenantID, d), driveKeys.steps(me.tenantID, d)]), driveKeys.recaps(me.tenantID, chat.id)];
-    await Promise.all(kept.map((key) => coach.remove(key).catch((err) => console.error(`delete chat: a kept note stays until it ends: ${(err as Error).message}`))));
+    await Promise.all(kept.map((key) => coach.remove(key).catch((err) => console.error(`delete chat: a kept note stays until it ends: ${errorKind(err)}`))));
   }
   await endChatConnections(me, chat.id, chat.started, agents, deps, token);
   return { session: chat.id, deleted: true };
@@ -8652,7 +8653,7 @@ async function endChatConnections(me: KIFFIdentity, chat: string, started: strin
     // What the connection server kept as this chat's requests, whatever the app did while it ran (no stream, or a stream
     // it left): with tafs cloud's own record, every agent the chat asked under. A server without the route adds none.
     const kept = await sessionAgents(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, chat, token)
-      .catch((err) => { console.error(`delete chat: the connection server's record wasn't read: ${(err as Error).message}`); return null; });
+      .catch((err) => { console.error(`delete chat: the connection server's record wasn't read: ${errorKind(err)}`); return null; });
     const asked = new Set([...recorded, ...(kept ?? [])]);
     if (asked.size === 0) return;
     const [conns, tafs] = await Promise.all([accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, token), deps.tafs.list(me.tenantID)]);
@@ -8670,7 +8671,7 @@ async function endChatConnections(me: KIFFIdentity, chat: string, started: strin
     }
     console.log(JSON.stringify({ event: "chat_connections_ended", tenant: me.tenantID, asked: [...asked], recorded: [...recorded], kept: kept ?? null, left: agents, results }));
   } catch (err) {
-    console.error(`delete chat: its connections weren't read: ${(err as Error).message}`);
+    console.error(`delete chat: its connections weren't read: ${errorKind(err)}`);
   }
 }
 
@@ -9003,7 +9004,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
     return { statusCode: 200, headers: { "content-type": "text/event-stream", "cache-control": "no-store" }, body };
   } catch (err) {
     const status = err instanceof HTTPError || err instanceof KIFFError || err instanceof PushError ? err.status : 500;
-    if (status === 500) console.error(err);
+    if (status === 500) console.error(errorKind(err));
     const message = status === 500 ? "something went wrong on tafs cloud" : (err as Error).message;
     const extra = err instanceof HTTPError ? await withRefusalWords(event, err, deps) : undefined;
     // A refusal is said in the log too, by its code: never a body, a token or an id.
@@ -9682,7 +9683,7 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
       if (s) yield s;
     }
   } catch (err) {
-    console.error(err);
+    console.error(errorKind(err));
     const words = release(); // what it wrote so far, as it would have shown
     if (words) yield words;
     yield sse("error", { error: "the stream broke; the conversation has the rest" });
@@ -9849,7 +9850,7 @@ export async function upgradeDefinitions(deps: Deps, opts: { dryRun: boolean; te
       } catch (err) {
         one.outcome = "failed";
         one.error = upgradeFailure(err);
-        console.error(`upgrade: ${tenant} ${taf.id}:`, err); // the function's own log, which is private
+        console.error(`upgrade: ${tenant} ${taf.id}:`, errorKind(err)); // the function's own log, which is private
       }
       out.push(one);
     }
@@ -10072,10 +10073,10 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   await checkConsenters(event, me, deps);
   // The owner is around (kiff/tafs#210): what isn't urgent is pushed quietly, not kept for later.
   await deps.slots.keep(presenceKey(me.tenantID), presentUntil(deps.now?.() ?? new Date()))
-    .catch((err) => console.error(`presence: ${(err as Error).message}`));
+    .catch((err) => console.error(`presence: ${errorKind(err)}`));
   // A plan bought since a taf was made: its owed first run starts now, as Home is read after the purchase, rather than at the
   // next sweep. One read of the store when nothing is owed.
-  await settleFirstRuns(me.tenantID, deps).catch((err) => console.error(`first runs: ${(err as Error).message}`));
+  await settleFirstRuns(me.tenantID, deps).catch((err) => console.error(`first runs: ${errorKind(err)}`));
   // "Did this happen?" is read with the rest, not after: a KIFF that can't give it leaves only the Needs you count out.
   const [records, removing, kiff, access, unsure] = await Promise.all([
     deps.tafs.list(me.tenantID),
@@ -10631,7 +10632,7 @@ export async function sweepMissionLog(deps: Deps): Promise<number> {
       for (const taf of m.tafs) {
         const runs = await deps.agents.runs(tenant, taf, false, 10).catch(() => [] as Run[]);
         for (const r of runs.filter((x) => (x.created ?? "") >= m.created)) {
-          if (await logDelivered(deps.coach, tenant, m.id, taf, r, now).catch((err) => { console.error(`mission log: ${(err as Error).message}`); return false; })) logged++;
+          if (await logDelivered(deps.coach, tenant, m.id, taf, r, now).catch((err) => { console.error(`mission log: ${errorKind(err)}`); return false; })) logged++;
         }
       }
     }
@@ -10925,7 +10926,7 @@ async function syncSignIn(me: KIFFIdentity, tafs: ReadonlyArray<Taf>, grants: Re
       if (s.follow_up || s.sign_in?.grant === grant) continue;
       const { sign_in: _old, ...rest } = s;
       await deps.agents.updateSchedule(me.tenantID, grant ? { ...rest, sign_in: { grant } } : rest).catch((err: unknown) =>
-        console.warn(JSON.stringify({ msg: "sign_in not kept on schedule", taf: taf.id, schedule: s.id, why: (err as Error).message })));
+        console.warn(JSON.stringify({ msg: "sign_in not kept on schedule", taf: taf.id, schedule: s.id, why: errorKind(err) })));
     }
   }));
 }
@@ -11010,7 +11011,7 @@ async function cloudHealth(event: HTTPEvent, me: KIFFIdentity, grants: ReadonlyA
   const lang = langOf(event);
   await Promise.all(cloud.map(async (g) => {
     const read = await within(readHealth(deps.fetch ?? fetch, deps.planqueBase!, me.tenantID, bearer(event), g.id).catch((err: unknown) => {
-      console.warn(JSON.stringify({ msg: "sign-in health unread", grant: g.id, why: (err as Error).message }));
+      console.warn(JSON.stringify({ msg: "sign-in health unread", grant: g.id, why: errorKind(err) }));
       return undefined;
     }), SIGN_IN_HEALTH_MS);
     if (read) out.set(g.id, new Map(read.map((v) => [v.site, signInHealthOf(v, now, me.timeZone ?? "UTC", lang)])));
@@ -11132,7 +11133,7 @@ async function estimateTool(args: Record<string, unknown>, call: CoachCall, deps
         taf && call.person ? coachAct(call, taf.kiffAgent, deps).catch(() => undefined) : Promise.resolve(null),
         // KIFF's credits for the taf, read sooner than the whole tool must answer: late, or failed, they're left out.
         taf?.kiffAgent && permit ? within(readCoachCredits(permit, taf.kiffAgent, deps.fetch, deps.kiffBase), COACH_CREDITS_MS).catch((err: unknown) => {
-          console.warn(`taf estimate: no credits from KIFF: ${maskedWhy(String((err as Error)?.message ?? err))}`);
+          console.warn(`taf estimate: no credits from KIFF: ${errorKind(err)}`);
           return undefined;
         }) : Promise.resolve(undefined),
         keptPlan(call.tenant, deps),
@@ -11152,7 +11153,7 @@ async function estimateTool(args: Record<string, unknown>, call: CoachCall, deps
   } catch (err) {
     // A taf that isn't there, or isn't theirs, is Coach's to hear; anything else is no estimate this time.
     if (err instanceof ToolRefusal) throw err;
-    console.warn(`taf estimate: ${maskedWhy(String((err as Error)?.message ?? err))}`);
+    console.warn(`taf estimate: ${errorKind(err)}`);
     return none;
   }
 }
@@ -11171,7 +11172,7 @@ async function offeringTool(call: CoachCall, deps: Deps): Promise<ToolAnswer> {
     if (!offering) throw new Error("KIFF didn't answer in time");
     return forCoach(withNothingToBuy(offering));
   } catch (err) {
-    console.warn(`taf offering: ${maskedWhy(String((err as Error)?.message ?? err))}`);
+    console.warn(`taf offering: ${errorKind(err)}`);
     throw new ToolRefusal(OFFERING_UNREADABLE);
   }
 }
@@ -11326,10 +11327,10 @@ async function creditsRead<T>(work: () => Promise<T>, lang: Lang = "en"): Promis
 /** A kiff/agents call a route depends on: its 404 is the taf's, anything else says the runtime didn't answer. */
 async function agentsCall<T>(work: () => Promise<T>, about?: Record<string, string | number>): Promise<T> {
   try { return await work(); } catch (err) {
-    // A refusal tafs cloud passes on (not a 404, which reads often get) is logged with kiff/agents' code and words, never
-    // what was sent: the request line says only its status (the Overdue 400, 20 Nov, said nothing of why).
+    // A refusal tafs cloud passes on (not a 404, which reads often get) is logged with kiff/agents' code, never its words
+    // (they can quote what was sent) nor what was sent: the request line says only its status.
     if (err instanceof AgentsError && err.status < 500 && err.status !== 404) {
-      console.log(JSON.stringify({ event: "agents_refused", ...(about ?? {}), status: err.status, code: err.code, words: err.message.slice(0, 300) }));
+      console.log(JSON.stringify({ event: "agents_refused", ...(about ?? {}), status: err.status, code: err.code ?? null }));
     }
     if (err instanceof AgentsError && err.status === 404) throw new HTTPError(404, "not found");
     if (err instanceof AgentsError && err.status < 500) throw agentsFailure(err);
@@ -11772,7 +11773,7 @@ export async function grantedTool(name: string, args: Record<string, unknown>, c
   const taf = args.taf === undefined ? undefined : await coachTaf(call.tenant, args.taf, deps).then((t) => t.id, () => undefined);
   const decision = call.session || !person ? decide(grant, name, taf, now, enforce) : decideUntold(name, now, enforce, live);
   const step = { at: now.toISOString(), tool: name, hand: TOOL_REACH[name]?.hand ?? ("unknown" as const), mode: grant?.mode ?? ("none" as const) };
-  const log = (line: Parameters<typeof logStep>[3]) => logStep(store, call.tenant, taf, line, now).catch((err) => console.error("coach step not logged:", err));
+  const log = (line: Parameters<typeof logStep>[3]) => logStep(store, call.tenant, taf, line, now).catch((err) => console.error("coach step not logged:", errorKind(err)));
   if (!decision.allowed) {
     await log({ ...step, decision: decision.why });
     throw new ToolRefusal(`Refused by tafs: ${GRANT_REFUSAL_WORDS[decision.why]}. Nothing was done.`);
@@ -11975,7 +11976,7 @@ async function driveTool(name: DriveTool, args: Record<string, unknown>, call: C
     const setup = (await deps.tafs.list(call.tenant)).find((t) => t.job === SETUP_JOB && !t.removing);
     const working = setup ? (await deps.agents.runs(call.tenant, setup.id, true, 10).catch(() => []))
       .filter((r) => r.status === "RUNNING" && r.session === on.session && r.requester?.kind === "member" && r.requester.id === person) : [];
-    for (const r of working) await deps.agents.cancelRun(call.tenant, setup!.id, r.id).catch((err) => console.error(`drive pause, ending ${r.id}:`, err));
+    for (const r of working) await deps.agents.cancelRun(call.tenant, setup!.id, r.id).catch((err) => console.error(`drive pause, ending ${r.id}:`, errorKind(err)));
   }
   // Coach's done ends the drive whatever the phone answered, or if it didn't (#554).
   if (name === "app_act" && args.action === "done" && on && !on.ended) {
@@ -12078,7 +12079,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       return { ...(await readPage(args.url, deps.pageFetch)) };
     } catch (err) {
       if (err instanceof PageRefusal) throw new ToolRefusal(err.message);
-      console.error(`web_read: ${(err as Error).message}`);
+      console.error(`web_read: ${errorKind(err)}`);
       throw new ToolRefusal("the page couldn't be read");
     }
   }
@@ -12289,7 +12290,7 @@ async function installUnattended(call: CoachCall, taf: Taf, n: number, version: 
   const grant = deps.coach && call.person && call.session ? await grantFor(deps.coach, tenant, call.person.subject, call.session).catch(() => undefined) : undefined;
   const [halt, inForce, defChanged] = await Promise.all([
     deps.agents.halted(tenant, taf.id).catch(() => undefined),
-    deps.agents.cardsInForce(tenant, taf.id).catch((err) => { console.error(`line B: cards in force, ${taf.id}:`, err); return undefined; }),
+    deps.agents.cardsInForce(tenant, taf.id).catch((err) => { console.error(`line B: cards in force, ${taf.id}:`, errorKind(err)); return undefined; }),
     Promise.all([deps.agents.getAgent(tenant, taf.id), deps.agents.getVersion(tenant, taf.id, n)])
       .then(([l, next]) => (l && next?.definition ? definitionChanges(l, next.definition) : undefined))
       .catch(() => undefined),
@@ -12325,7 +12326,7 @@ async function installUnattended(call: CoachCall, taf: Taf, n: number, version: 
   await tellChange(tenant, "taf", taf.id, deps);
   await tellCoachLive(me, taf, n, deps, "coach");
   const back = deps.coach ? await keepGoBack(deps.coach, tenant, { taf: taf.id, from: live.n, to: n, cards }, now).catch((err) => {
-    console.error(`line B: go back not kept, ${taf.id} v${n}:`, err);
+    console.error(`line B: go back not kept, ${taf.id} v${n}:`, errorKind(err));
     return undefined;
   }) : undefined;
   console.log(JSON.stringify({ event: "version_install", unattended: true, taf: taf.id, from: live.n, n, go_back: back !== undefined }));
@@ -12437,7 +12438,7 @@ async function mcpRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
     audience: `${self}/v1/mcp`, issuer, keys: deps.permitKeys ?? kiffPermitKeys, store: deps.coach,
     coachOf: (tenant) => coachOf(tenant, deps), notifyURL: `${self}/v1/runs/ended`,
     run: (name, args, call) => grantedTool(name, args, call, deps),
-    now: deps.now ?? (() => new Date()), log: (msg, err) => console.error(`${msg}:`, err),
+    now: deps.now ?? (() => new Date()), log: (msg, err) => console.error(`${msg}:`, errorKind(err)),
     called: (line) => console.log(JSON.stringify({ event: "coach_tool", ...line })),
   });
   return r.body === undefined ? { statusCode: r.status, headers: { "cache-control": "no-store" }, body: "" } : json(r.status, r.body);
@@ -12471,7 +12472,7 @@ async function doorSendConnectOf(event: HTTPEvent, taf: Taf, doors: ReadonlyArra
     const signed = signedDraft(body, await previewDraft(token, body, deps.fetch, deps.kiffBase));
     return { send_connect: { words: step.words, card: { body: signed.body, ...signed.preview } } };
   } catch (err) {
-    console.error(`door send connect: KIFF didn't answer: ${(err as Error).message}`);
+    console.error(`door send connect: KIFF didn't answer: ${errorKind(err)}`);
     return {};
   }
 }
@@ -12504,7 +12505,7 @@ async function doorMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
       return { address: door.address, line: disclosureLine({ writesFor: taf.writesFor }), lines: disclosureLines({ writesFor: taf.writesFor }), answer: libraryAnswer,
         paired: door.keys.map((k) => k.id.toLowerCase()) };
     },
-    now: deps.now ?? (() => new Date()), log: (msg, err) => console.error(`${msg}:`, err),
+    now: deps.now ?? (() => new Date()), log: (msg, err) => console.error(`${msg}:`, errorKind(err)),
   });
   return r.body === undefined ? { statusCode: r.status, headers: { "cache-control": "no-store" }, body: "" } : json(r.status, r.body);
 }
@@ -12633,7 +12634,7 @@ async function tellRunEnded(tenant: string, key: string, task: Task, r: Run, end
   // the owner's to answer).
   if (!told && ended && setup && task.coachRun && task.person && taf && !taf.removing) {
     told = await goOnAfterTask(tenant, setup, task, r, line, deps).catch((err) => {
-      console.error(`go on ${task.coachRun}: ${(err as Error).message}`);
+      console.error(`go on ${task.coachRun}: ${errorKind(err)}`);
       return false;
     });
   }
@@ -12689,7 +12690,7 @@ async function handOverShown(tenant: string, taf: Taf, components: ThreadCompone
   if (taf.job !== SETUP_JOB || !deps.coach) return;
   const runs = new Set(components.filter((c) => !c.answer && (c.component as { type?: string })?.type === "result").map((c) => c.run));
   for (const run of [...runs].slice(0, 3)) {
-    await handOverOrKeep(tenant, taf.id, run, deps).catch((err) => console.error(`handover ${run}: ${(err as Error).message}`));
+    await handOverOrKeep(tenant, taf.id, run, deps).catch((err) => console.error(`handover ${run}: ${errorKind(err)}`));
   }
 }
 
@@ -12797,7 +12798,7 @@ async function handOver(tenant: string, agent: string, run: string, deps: Deps):
     const misfit = card.taf.check ? await deps.agents.session(tenant, r.session).then((s) => checkMisfitSeen(s.events, card.taf!.check), () => undefined) : undefined;
     if (misfit) {
       console.log(JSON.stringify({ event: "handover_check_misfit", run: r.id, card: card.id }));
-      await deps.agents.answerResult(tenant, coach.id, r.id, card.id, { failed: COACH_FIXES + misfit }).catch((err: unknown) => console.error(`handover ${r.id} ${card.id}: ${(err as Error).message}`));
+      await deps.agents.answerResult(tenant, coach.id, r.id, card.id, { failed: COACH_FIXES + misfit }).catch((err: unknown) => console.error(`handover ${r.id} ${card.id}: ${errorKind(err)}`));
       continue;
     }
     const make = card.taf.improves ? improvedVersionFor(tenant, coach.id, r, card.id, { ...card.taf as ImprovedTaf, ...(tools ? { tools } : {}) }, tafs, deps) : newTafFor(tenant, coach.id, r, { ...card.taf, ...(tools ? { tools } : {}) }, tafs, deps);
@@ -12814,7 +12815,7 @@ async function handOver(tenant: string, agent: string, run: string, deps: Deps):
         }
         if (await waitedForCard(tenant, r, q.call_id, deps)) return { failed: cardNeverApproved(card.taf?.name, tools, await languageKept(tenant, deps)) };
         console.warn(`handover ${r.id} ${card.id}: waiting for the Card's approval (draft ${card.taf?.draft ?? "none"})`);
-      } else console.error(`handover ${r.id} ${card.id}: ${(err as Error).message}`);
+      } else console.error(`handover ${r.id} ${card.id}: ${errorKind(err)}`);
       // Not told: it may still pass. The hold goes, and the sweep tries again.
       await deps.coach!.remove(held).catch(() => undefined);
       pending = true;
@@ -12833,7 +12834,7 @@ async function handOver(tenant: string, agent: string, run: string, deps: Deps):
       // Answered meanwhile (another note, or an app from before this): nothing more to do.
       if (refused(err, "card_not_waiting")) return;
       // Not answered, as a failed make: the sweep tries again, and finds the taf made.
-      console.error(`handover ${r.id} ${card.id} answer: ${(err as Error).message}`);
+      console.error(`handover ${r.id} ${card.id} answer: ${errorKind(err)}`);
       await deps.coach!.remove(held).catch(() => undefined);
       pending = true;
     });
@@ -12857,7 +12858,7 @@ export async function sweepHeld(deps: Deps): Promise<Array<{ tenant: string; sta
   const out: Array<{ tenant: string; started: number; unanswered: number; waiting: boolean }> = [];
   for (const tenant of await deps.tafs.tenants()) {
     const r = await replayHeld(doorContext(deps), tenant).catch((err) => {
-      console.warn(`held: ${tenant}: ${err instanceof Error ? err.message : "error"}`);
+      console.warn(`held: ${tenant}: ${errorKind(err)}`);
       return undefined;
     });
     if (r && (r.started || r.unanswered || r.waiting)) out.push({ tenant, ...r });
@@ -12898,7 +12899,7 @@ export async function sweepFailingSchedules(deps: Deps): Promise<Array<{ tenant:
   const told: Array<{ tenant: string; schedule: string }> = [];
   for (const tenant of await deps.tafs.tenants()) {
     const schedules = await deps.agents.listSchedules(tenant).catch((err) => {
-      console.warn(`failing schedules: ${tenant}: ${(err as Error).message}`);
+      console.warn(`failing schedules: ${tenant}: ${errorKind(err)}`);
       return [] as Schedule[];
     });
     for (const s of schedules) {
@@ -13185,7 +13186,7 @@ export async function sweepPays(deps: Deps): Promise<Array<{ tenant: string; taf
             const line = payLine(step.line, shopOf(pay.input), taf.ownerLang ?? "en");
             const started = await deps.agents.startRun(tenant, taf.id, payInput(pay.proposal, line),
               { session: run.session, noTools: true, dedupKey: `${paySource(pay.proposal)}:${step.slot}`, source: paySource(pay.proposal) })
-              .then(() => true, (err) => { console.error(`pays: the turn for ${taf.id}: ${(err as Error).message}`); return false; });
+              .then(() => true, (err) => { console.error(`pays: the turn for ${taf.id}: ${errorKind(err)}`); return false; });
             if (!started) {
               await store.remove(claim).catch(() => undefined);
               continue;
@@ -13246,7 +13247,7 @@ export async function sweepYourSteps(deps: Deps): Promise<Array<{ tenant: string
     // One read for the whole account: its runs paused on a step, from kiff/agents' per-account paused list, never
     // one read per taf. An account with none costs that read and nothing else.
     const paused = await deps.agents.pausedRuns(tenant, YOUR_STEP_TOOL).catch((err) => {
-      console.warn(`your steps: ${tenant}: ${err instanceof Error ? err.message : "error"}`);
+      console.warn(`your steps: ${tenant}: ${errorKind(err)}`);
       return [] as Run[];
     });
     if (!paused.length) continue;
@@ -13375,7 +13376,7 @@ function deliveryContext(deps: Deps, now = deps.now?.() ?? new Date()): Delivery
 async function ownDeliveries(tenant: string, taf: Taf, runs: Run[], deps: Deps, now: Date, zone: string, act: boolean, lang: Lang = "en"): Promise<Map<string, ReturnType<typeof deliveryViews>>> {
   if (!deps.coach) return new Map();
   const ctx = deliveryContext(deps, now);
-  await settleRuns(ctx, tenant, taf, runs, act).catch((err) => console.error("deliveries not settled:", err instanceof Error ? err.message : "error"));
+  await settleRuns(ctx, tenant, taf, runs, act).catch((err) => console.error("deliveries not settled:", errorKind(err)));
   const kept = await deliveriesOf(deps.coach, tenant, taf.id, runs.map((r) => r.id));
   return new Map(runs.map((r) => [r.id, deliveryViews(kept.get(r.id), taf.name, zone, now, lang)]));
 }
@@ -13430,7 +13431,7 @@ export async function sweepHandOvers(deps: Deps): Promise<Array<{ run: string; p
       continue;
     }
     const { pending } = await handOver(p.tenant, p.agent, p.run, deps).catch((err) => {
-      console.error(`handover sweep ${p.run}: ${(err as Error).message}`);
+      console.error(`handover sweep ${p.run}: ${errorKind(err)}`);
       return { took: false, pending: true };
     });
     if (pending) await keepHandOver({ ...p, tries: p.tries + 1, tried: now.toISOString(), since: p.since ?? p.tried }, deps);
@@ -13627,7 +13628,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
         ? `[taf ${taf.name ?? id} first check] The taf is set up and runs without its check for now, at most once an hour, since its first check couldn't read: ${out.reason ?? "no reason given"}; fix the check with taf_dial.`
         : `[taf ${taf.name ?? id} first check] The taf is set up, but its first check couldn't read: ${out.reason ?? "no reason given"}; fix the check with taf_dial.`;
       await deps.coach.append(coachKeys.notes(tenant, me.subject), { at: at.toISOString(), text: line, taf: taf.name ?? id, taf_id: id, said: out.words ?? "" },
-        new Date(at.getTime() + TASK_KEPT_MS)).catch((err) => console.error(`coach line, ${id} first check:`, err));
+        new Date(at.getTime() + TASK_KEPT_MS)).catch((err) => console.error(`coach line, ${id} first check:`, errorKind(err)));
       // Said in the answer too, so Coach's closing message never calls the taf working (A4).
       await keepPlanNeeded(tenant, id, out.plan_needed, deps);
       return { taf_id: id, check: out.reason ?? "no reason given" };
@@ -13686,7 +13687,7 @@ async function tellPhones(deps: Deps, tenant: string, n: Notification | ((lang: 
       if (r === "gone") await deps.push.removeDevice(tenant, d.token);
     }));
   } catch (err) {
-    console.error(`push: ${(err as Error).message}`);
+    console.error(`push: ${errorKind(err)}`);
   }
 }
 
@@ -13790,7 +13791,7 @@ async function takeCoachLines(me: KIFFIdentity, taf: Taf, deps: Deps, messageKey
   const putBack = async () => {
     const at = (deps.now?.() ?? new Date()).getTime();
     for (const line of taken) {
-      await store.append(key, line, new Date(at + TASK_KEPT_MS)).catch((err) => console.error("coach lines not put back:", err));
+      await store.append(key, line, new Date(at + TASK_KEPT_MS)).catch((err) => console.error("coach lines not put back:", errorKind(err)));
     }
     if (messageKey && taken.length) await store.remove(keyedKey(me, messageKey)).catch(() => undefined);
   };
@@ -13850,7 +13851,7 @@ async function keepKeyed(me: KIFFIdentity, key: string, add: KeyedMessage, deps:
   const at = (deps.now?.() ?? new Date()).getTime();
   const was = ((await deps.coach.get(keyedKey(me, key)).catch(() => undefined)) ?? {}) as KeyedMessage;
   await deps.coach.put(keyedKey(me, key), { ...was, ...add }, new Date(at + MESSAGE_KEY_KEPT_MS))
-    .catch((err) => console.error("message key not kept:", err));
+    .catch((err) => console.error("message key not kept:", errorKind(err)));
 }
 
 /**
@@ -14087,7 +14088,7 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
     const added = await addAPIDoor(ctx, owner, taf, body);
     // Used once: what's kept now says a door was made from it (no draft), until the draft would have lapsed.
     const used: KeptAPIDraft = { made: kept.made, expires: kept.expires, used: { door: added.door.id, at: ctx.now.toISOString() } };
-    await ctx.doors.store.put(draftKey, used, new Date(kept.expires)).catch((err) => console.error("api door draft not marked used:", err instanceof Error ? err.message : "error"));
+    await ctx.doors.store.put(draftKey, used, new Date(kept.expires)).catch((err) => console.error("api door draft not marked used:", errorKind(err)));
     return added;
   }
   if (kind === "api") {
@@ -14096,7 +14097,7 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
       await doorSigned(event, me, deps);
       const opened = await setOpen(ctx, owner, taf, a!, true);
       // What waited while it was paused starts now, oldest first.
-      await startNext(ctx, me.tenantID, taf.id, a!, (await deps.doors!.config()).publicURL).catch((err) => console.error("api door not started:", err instanceof Error ? err.message : "error"));
+      await startNext(ctx, me.tenantID, taf.id, a!, (await deps.doors!.config()).publicURL).catch((err) => console.error("api door not started:", errorKind(err)));
       return opened;
     }
     if (parts.length === 5 && method === "DELETE") { await doorSigned(event, me, deps); return removeDoor(ctx, owner, taf, a!); }
@@ -14259,7 +14260,7 @@ async function needContext(event: HTTPEvent, me: KIFFIdentity, deps: Deps, reads
     tafs = records.filter((t) => !t.removing && t.job !== SETUP_JOB && t.kiffAgent && listable(access, t.kiffAgent))
       .map((t) => ({ id: t.id, name: t.name, kiffAgent: t.kiffAgent, ...(t.recipe ? { recipe: t.recipe } : {}) }));
   } catch (err) {
-    console.warn(`connect apps: tafs unread for ${me.tenantID} (${err instanceof Error ? err.message : String(err)})`);
+    console.warn(`connect apps: tafs unread for ${me.tenantID} (${errorKind(err)})`);
     return undefined;
   }
   // Without them (no proof, or a proof planque refused), the recipes alone decide (needed.ts): stricter, never looser.
@@ -14276,7 +14277,7 @@ async function proofReads(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promi
     const [grants, cards] = await Promise.all([setupGrants(deps.planqueBase, me.tenantID, proof, deps.fetch), readMandates(bearer(event), deps.fetch, deps.kiffBase)]);
     return { grants, cards };
   } catch (err) {
-    console.warn(`connect apps: grants or Cards unread for ${me.tenantID} (${err instanceof Error ? err.message : String(err)})`);
+    console.warn(`connect apps: grants or Cards unread for ${me.tenantID} (${errorKind(err)})`);
     return undefined;
   }
 }
@@ -14347,7 +14348,7 @@ async function connectionUses(event: HTTPEvent, me: KIFFIdentity, deps: Deps): P
     }
     return { seen, any };
   } catch (err) {
-    console.warn(`connect apps: connections unread for ${me.tenantID} (${err instanceof Error ? err.message : String(err)})`);
+    console.warn(`connect apps: connections unread for ${me.tenantID} (${errorKind(err)})`);
     return undefined;
   }
 }
@@ -14425,7 +14426,7 @@ async function grantSheet(event: HTTPEvent, id: string, me: KIFFIdentity, deps: 
         app = { name: found.title || found.vendor, ...(found.icon && logos.has(found.icon) ? { logo: logos.get(found.icon)! } : {}) };
       }
     } catch (err) {
-      console.warn(`sheet: the catalog couldn't be read for ${id} (${err instanceof Error ? err.message : String(err)}); no logo`);
+      console.warn(`sheet: the catalog couldn't be read for ${id} (${errorKind(err)}); no logo`);
     }
   }
   return sheetOf(grant, langOf(event), app);
@@ -14458,7 +14459,7 @@ async function removedTafs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, reads
     removed = [...archived].filter(([agent]) => !ours.has(agent)).map(([agent, at]) => ({ agent, removed_at: at }))
       .sort((a, b) => b.removed_at.localeCompare(a.removed_at) || a.agent.localeCompare(b.agent));
   } catch (err) {
-    console.error(`connect apps: removed tafs for ${me.tenantID}: ${(err as Error).message}`);
+    console.error(`connect apps: removed tafs for ${me.tenantID}: ${errorKind(err)}`);
     return { removed: [], unread: true };
   }
   if (!removed.length) return { removed };
@@ -14470,7 +14471,7 @@ async function removedTafs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, reads
     return { removed: removed.map((r) => ({ ...r, grants: grants.filter((g) => g.request?.agent === r.agent && g.status !== "disconnected" && g.status !== "failed")
       .map((g) => ({ grant: g.id, used_by: tafsUsing(g, live, cards) })) })) };
   } catch (err) {
-    console.error(`connect apps: removed tafs' connections for ${me.tenantID}: ${(err as Error).message}`);
+    console.error(`connect apps: removed tafs' connections for ${me.tenantID}: ${errorKind(err)}`);
     return { removed };
   }
 }
@@ -15160,7 +15161,7 @@ async function tellTafChat(tenant: string, person: string, taf: Pick<Taf, "id" |
       new Promise((done) => { timer = setTimeout(done, 1500); }),
     ]);
   } catch (err) {
-    console.error(`taf chat ${taf.id} not told: ${(err as Error).message}`);
+    console.error(`taf chat ${taf.id} not told: ${errorKind(err)}`);
   } finally {
     clearTimeout(timer);
   }
@@ -15190,7 +15191,7 @@ async function watchChanged(tenant: string, ask: Ask, deps: Deps): Promise<void>
   try {
     await tellPersonsPhones(tenant, ask.person, watchAskNotification(ask.id), deps);
   } catch (err) {
-    console.error(`watch ask ${ask.id} not told: ${(err as Error).message}`);
+    console.error(`watch ask ${ask.id} not told: ${errorKind(err)}`);
   }
 }
 
@@ -15226,7 +15227,7 @@ async function watchInboxRoute(event: HTTPEvent, method: string, deps: Deps): Pr
   try {
     await tellPersonsPhones(me.tenantID, me.subject, watchInboxNotification(), deps);
   } catch (err) {
-    console.error(`watch inbox not told: ${(err as Error).message}`);
+    console.error(`watch inbox not told: ${errorKind(err)}`);
   }
   return state;
 }
@@ -15337,7 +15338,7 @@ async function watchTaskEnded(tenant: string, setup: Taf | undefined, task: Task
       await keepAsk(deps.coach, tenant, ask, deps.now?.() ?? new Date());
       return;
     } catch (err) {
-      console.error(`watch ask ${ask.id}: Coach's line not started: ${(err as Error).message}`);
+      console.error(`watch ask ${ask.id}: Coach's line not started: ${errorKind(err)}`);
     }
   }
   const own = checkedLine(said);

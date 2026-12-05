@@ -8,6 +8,7 @@ import type { Taf } from "../handler.js";
 import { APPS } from "./apps.js";
 import { type DoorsContext, doorsOf, startDoorRun } from "./doors.js";
 import { type Arrival, doorKeys } from "./model.js";
+import { errorKind } from "../logsafe.js";
 
 /**
  * A door's message or an app's event that came while KIFF refused the account's runs for credits
@@ -193,7 +194,7 @@ export async function replayHeld(ctx: DoorsContext, tenant: string, only?: strin
         stuck.add(w.taf.id);
         continue;
       }
-      console.error("held item not started:", err instanceof Error ? err.message : "error");
+      console.error("held item not started:", errorKind(err));
       const refused = err instanceof AgentsError && err.status >= 400 && err.status < 500 && err.status !== 429;
       if (refused && (await tried(ctx, tenant, w.taf.id, w.id)) >= HOLD.tries && await take(ctx, tenant, w.taf.id, w.id)) {
         await ctx.doors.store.remove(doorKeys.heldItem(tenant, w.id));
@@ -252,7 +253,7 @@ async function markUnanswered(ctx: DoorsContext, tenant: string, taf: Taf, held:
   await change<{ items: Unanswered[] }>(ctx, doorKeys.unanswered(tenant, taf.id), (read) => {
     const items = (read?.items ?? []).filter((i) => ctx.now.getTime() - Date.parse(i.at) < hours(24 * HOLD.unansweredDays));
     return { items: [line, ...items].slice(0, 500) };
-  }, until).catch((err) => console.error("unanswered not kept:", err instanceof Error ? err.message : "error"));
+  }, until).catch((err) => console.error("unanswered not kept:", errorKind(err)));
 }
 
 /**
@@ -290,7 +291,7 @@ async function tellAnswerers(ctx: DoorsContext, tenant: string, build: (lang: La
     const of = (lang: Lang) => built.get(lang) ?? built.set(lang, build(lang)).get(lang)!;
     await Promise.all(devices.filter((d) => d.answers).map((d) => sendNotification(ctx.apns, d, of(deviceLang(d))).catch(() => "failed")));
   } catch (err) {
-    console.error("unanswered alert not sent:", err instanceof Error ? err.message : "error");
+    console.error("unanswered alert not sent:", errorKind(err));
   }
 }
 

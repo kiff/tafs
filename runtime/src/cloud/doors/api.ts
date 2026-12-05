@@ -5,6 +5,7 @@ import { canonical } from "../jcs.js";
 import { changeDoors, type DoorsContext, doorsOf } from "./doors.js";
 import { anyHeld, waitsToStart } from "./hold.js";
 import { API_DOOR, type APIDraft, type APIRequestState, type Door, doorKeys } from "./model.js";
+import { errorKind } from "../logsafe.js";
 
 /**
  * A door "From another application" (`api`), the caller's side (docs/doors.md): another application hands the taf work
@@ -99,7 +100,7 @@ export async function apiDoorRequest(req: { method: string; path: string; query:
   if (!found || !apiDoorsOn(found.tenant)) return refused(404, "not_found", "not found");
   if (req.method === "GET" && requestID) {
     // A read also moves the door on: a request that waited (a paused door opened, credits back) starts from here too.
-    await startNext(ctx, found.tenant, found.taf, found.door.id, publicURL).catch((err) => console.error("api door not started:", err instanceof Error ? err.message : "error"));
+    await startNext(ctx, found.tenant, found.taf, found.door.id, publicURL).catch((err) => console.error("api door not started:", errorKind(err)));
     return readRequest(ctx, found, requestID);
   }
   if (req.method === "POST" && !requestID) return submit(req, ctx, found, publicURL);
@@ -209,7 +210,7 @@ async function submit(req: { header: (name: string) => string; body: string }, c
   await noteDoor(ctx, k.tenant, k.taf, k.door.id, { status: "accepted", at: request.accepted }, k.key);
   console.log(JSON.stringify({ event: "door_api_request", tenant: k.tenant, door: k.door.id, status: "accepted" }));
   // Kept: from here a failure to start never loses it; the next request, its run's end or a read starts it.
-  await startNext(ctx, k.tenant, k.taf, k.door.id, publicURL).catch((err) => console.error("api door not started:", err instanceof Error ? err.message : "error"));
+  await startNext(ctx, k.tenant, k.taf, k.door.id, publicURL).catch((err) => console.error("api door not started:", errorKind(err)));
   return { status: 202, body: { request_id: request.id, status: "accepted", ...(request.correlation ? { correlation_id: request.correlation } : {}) },
     headers: { location: `/v1/doors/api/${k.door.id}/requests/${request.id}` } };
 }
@@ -262,7 +263,7 @@ async function noteDoor(ctx: DoorsContext, tenant: string, taf: string, door: st
   const at = ctx.now.toISOString();
   const used = (keys: Door["apiKeys"]) => (keys ?? []).map((k) => (k.id === usedKey && !k.revoked && (!k.lastUsed || ctx.now.getTime() - Date.parse(k.lastUsed) >= 60_000) ? { ...k, lastUsed: at } : k));
   await changeDoors(ctx.doors.store, tenant, taf, (doors) => doors.map((d) => (d.id === door ? { ...d, lastRequest: last, waiting, ...(usedKey ? { apiKeys: used(d.apiKeys) } : {}) } : d)))
-    .catch((err) => console.error("api door not noted:", err instanceof Error ? err.message : "error"));
+    .catch((err) => console.error("api door not noted:", errorKind(err)));
 }
 
 /**
@@ -420,7 +421,7 @@ async function settleRequest(ctx: DoorsContext, tenant: string, taf: string, doo
     await noteDoor(ctx, tenant, taf, doorID, { status: moved.status, at: moved.updated });
     console.log(JSON.stringify({ event: "door_api_request", tenant, door: doorID, status: moved.status, ...(moved.reason ? { reason: moved.reason } : {}) }));
   }
-  await startNext(ctx, tenant, taf, doorID, publicURL).catch((err) => console.error("api door not started:", err instanceof Error ? err.message : "error"));
+  await startNext(ctx, tenant, taf, doorID, publicURL).catch((err) => console.error("api door not started:", errorKind(err)));
   return moved;
 }
 

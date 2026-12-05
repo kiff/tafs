@@ -13,6 +13,7 @@ import net from "node:net";
 import { fileURLToPath } from "node:url";
 import { Worker } from "node:worker_threads";
 import type { CoachStore } from "./coach.js";
+import { errorKind } from "./logsafe.js";
 
 /** A logo's side, in pixels: the phones draw it small, next to the app's name. */
 export const LOGO_PX = 96;
@@ -136,7 +137,7 @@ export async function logoFor(store: CoachStore | undefined, key: string, deps: 
     png = await drawn(await (deps.fetchSource ?? fetchSource)(src.url), deps.render ?? render);
   } catch (err) {
     // Said in the log, so a logo that stays blank says why; the source's key, never the account.
-    console.warn(JSON.stringify({ event: "logo_refused", key, why: err instanceof Error ? err.message : String(err) }));
+    console.warn(JSON.stringify({ event: "logo_refused", key, why: errorKind(err) }));
     await store.put(badKey(key), { at: now.toISOString() }, new Date(now.getTime() + BAD_MS)).catch(() => undefined);
     return undefined;
   }

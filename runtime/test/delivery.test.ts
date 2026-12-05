@@ -796,7 +796,7 @@ describe("work is handed on twice at most, never in a circle, and a taf can say 
     // Rae's read still answers: handed, never "nothing was done", and no run of Ledger.
     expect((await deliveriesOfRun(w, RAE, first.id))[0].line).toBe("Handed to Invoices at 12:00");
     expect(w.agents.runs.filter((r) => r.agent === LED)).toHaveLength(0);
-    expect(errors).toHaveBeenCalledWith("deliveries not settled:", "unavailable");
+    expect(errors).toHaveBeenCalledWith("deliveries not settled:", "Error");
     errors.mockRestore();
     // The failed settle gave its claim back, so the next read settles it: handed on to Ledger, once.
     broken = false;

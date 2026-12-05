@@ -26,6 +26,7 @@ import type { DoorSecrets, DoorStore } from "./doors/model.js";
 import { whatsappClient } from "./doors/whatsapp.js";
 import { eventLog } from "./events.js";
 import type { ReportsDeps } from "./reports.js";
+import { errorKind } from "./logsafe.js";
 
 /**
  * kiff/agents, where every taf runs: its API (AWS_IAM function URL, signed
@@ -812,7 +813,7 @@ export async function handler(event: HTTPEvent | UpgradeEvent | SweepEvent): Pro
       return { upgraded: await upgradeDefinitions(deps(), { dryRun: event.upgrade.dry_run !== false, ...(tenants ? { tenants } : {}) }) };
     } catch (err) {
       // Listing the accounts failed. The caller's log is public: it gets the kind, and CloudWatch the rest.
-      console.error("upgrade:", err);
+      console.error("upgrade:", errorKind(err));
       throw new Error(`the upgrade couldn't list the tafs: ${upgradeFailure(err)}`);
     }
   }

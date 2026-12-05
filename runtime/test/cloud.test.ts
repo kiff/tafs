@@ -4341,7 +4341,7 @@ describe("improving a taf (kiff/tafs#107)", () => {
     expect(first.endsWith("The owner says: Fix the reminders.")).toBe(true);
   });
 
-  it("logs kiff/agents' refusal with its code and words, never what was sent", async () => {
+  it("logs kiff/agents' refusal with its code, never its words or what was sent", async () => {
     const w = withSetup();
     w.agents.fail.set("startRun", new AgentsError(400, "the input is 1 to 32000 bytes", undefined, "bad_request"));
     const logged: string[] = [];
@@ -4353,7 +4353,8 @@ describe("improving a taf (kiff/tafs#107)", () => {
       spy.mockRestore();
     }
     const refusal = logged.map((l) => { try { return JSON.parse(l); } catch { return undefined; } }).find((l) => l?.event === "agents_refused");
-    expect(refusal).toMatchObject({ tenant: "t_acme", route: "improve", status: 400, code: "bad_request", words: "the input is 1 to 32000 bytes" });
+    expect(refusal).toMatchObject({ tenant: "t_acme", route: "improve", status: 400, code: "bad_request" });
+    expect(logged.join("\n")).not.toContain("the input is 1 to 32000 bytes");
     expect(refusal.input_bytes).toBeGreaterThan(0);
     expect(logged.join("\n")).not.toContain("It can't find the payments to refund.");
   });
@@ -4515,11 +4516,11 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       // KIFF's Cards can't be read: said as a failed read, never as "no Card".
       const down = withCard({ status: 503 });
       expect(await call(down, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).toMatchObject(unread);
-      // A Card KIFF keeps no revision of: a retry won't help, so it's the Card not prepared (ask Coach), and the log names it.
+      // A Card KIFF keeps no revision of: a retry won't help, so it's the Card not prepared (ask Coach), and the log says so.
       const norev = withCard({ revisions: { card_live: 0 } });
       expect(await call(norev, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).toMatchObject({ status: 409,
         body: { code: "card_not_prepared", words: "KIFF couldn't prepare a Card for version 2. Ask Coach to look at it." } });
-      expect(logged.some((l) => l.includes("card_live"))).toBe(true);
+      expect(logged.some((l) => l.includes("NoRevision"))).toBe(true);
       // The held calls can't be read, the Cards can: the trial's draft is prepared from the live Card.
       const held = withCard({ exceptionsStatus: 503 });
       const t = await call(held, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" });
