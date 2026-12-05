@@ -137,8 +137,8 @@ describe("Coach's skills, as files", () => {
       // browse_open), and a taf opens one page at a time (seven opens at once stalled the owner's Chrome, 29 Nov).
       // connect-an-app at 2,675 (@42) and a-browser-taf at 2,480 (@23), 5 Dec: Connect apps' rules, so Coach says what the
       // screens show in their own strings. A connection is for the taf the owner picks, never one Coach picks; a new taf from
-      // Connect apps asks its job before any sign-in; who keeps a sign-in or key only as "<provider> holds it" or "tafs keeps
-      // it encrypted". Site access stays Limited by default; Full is never proposed, only turned on by the owner where it's
+      // Connect apps asks its job before any sign-in; who keeps a sign-in or key only in its connection line's `holds:` words,
+      // and nothing when the line has none. Site access stays Limited by default; Full is never proposed, only turned on by the owner where it's
       // offered; refused with the app's own line; a new list waits for the owner's approval on the phone.
       const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2250, "connect-an-app": 2675, "draft-the-card": 3175, "name-the-tools": 1980, "a-browser-taf": 2480, "the-dial": 1920 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
@@ -753,7 +753,7 @@ describe("Coach's core", () => {
     const connect = COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body.replace(/\s+/g, " ");
     expect(connect).toContain("A connection is for the taf the owner picks: not said, ask; never pick one, even the only one.");
     expect(connect).toContain('ask only "What should the new taf do with <app>?"; no sign-in before the job is agreed.');
-    expect(connect).toContain('"<provider> holds it" (the grant\'s name for it) or "tafs keeps it encrypted" (our sign-in, a key); never your words, the app\'s maker, or whether it was tested.');
+    expect(connect).toContain("Who keeps it: only its line's `holds:` words, as given; with none, say nothing. Never your words, the app's maker, or whether it was tested.");
     const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
     expect(browser).toContain("Never propose Full: only the owner turns it on, on the phone, where [tafs connections] offers it (the hosted browser) and they ask for any site.");
     expect(browser).toContain('"Your Chrome uses a site list. Full access is only for the cloud browser."');

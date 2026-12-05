@@ -1082,8 +1082,9 @@ changed rule, shown in a new rules notice and agreed again before the draft (`dr
 Coach speaks of a connection as Connect apps shows it (`connect-an-app@42`). A connection is for the taf the owner
 picks: when they haven't said which, Coach asks, and never picks one, even the only one. Opened from Connect apps for
 a new taf with an app named, it asks only what the new taf should do with it, and no sign-in comes before the job is
-agreed. It offers routes in tafs cloud's order, a sign-in first, and says who keeps a sign-in or key only in the
-screens' words, "<provider> holds it" or "tafs keeps it encrypted", never the app's maker or whether it was tested.
+agreed. It offers routes in tafs cloud's order, a sign-in first. It says who keeps a sign-in or key only in the words
+its connection line gives (`holds:`, the same words Connect apps shows), and nothing when the line has none: never its
+own words, the app's maker, or whether it was tested.
 
 A taf that writes to people writes on behalf of the business: its messages come from the company's name as
 the account has it, never the owner's own name, "tafs" or the mail app's default, and Coach asks for the
