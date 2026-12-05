@@ -113,16 +113,17 @@ data class TafCredits(
 @Serializable
 data class BalanceRaise(val words: String, @SerialName("from_cents") val fromCents: Long? = null, val currency: String? = null) {
   /**
-   * The limit now, for the app to format in its own language: none without both the figure and a currency the platform knows
-   * (`java.util.Currency`), never in one the app assumes. Its decimals are ISO 4217's ([Iso4217]): 2 for EUR, 0 for JPY, 3 for
-   * KWD and IQD, never the platform's display digits.
+   * The limit now, for the app to format in its own language: none without both the figure and a currency the shared ISO 4217
+   * table lists with digits ([Iso4217]), never in one the app assumes. Its decimals are that table's: 2 for EUR, 0 for JPY, 3 for
+   * KWD and IQD, never the platform's display digits. None in a code ISO gives no digits (XAU) or doesn't list. A listed code the
+   * phone's own currency data lacks (XCG, ZWG on an older Android) is still shown, as the amount and its code.
    */
   val limitNow: bot.tafs.app.model.Money?
     get() {
       val minor = fromCents?.takeIf { it >= 0 } ?: return null
       val code = currency?.takeIf { RAISE_CURRENCY.matches(it) } ?: return null
-      runCatching { java.util.Currency.getInstance(code) }.getOrNull() ?: return null
-      return bot.tafs.app.model.Money(minor, code, Iso4217.minorDigits(code))
+      val digits = Iso4217.minorDigits(code) ?: return null
+      return bot.tafs.app.model.Money(minor, code, digits)
     }
 }
 
