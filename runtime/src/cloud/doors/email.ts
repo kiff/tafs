@@ -181,15 +181,23 @@ export function provenSender(auth: ReceivedEmail["auth"]): { proven: boolean; sp
 }
 
 /**
- * Whether an address is on one of tafs cloud's own sending domains, or a domain under one: by the domain after its
- * last @, compared whole, so "kiff.dev" holds "notifications@kiff.dev" and "x@mail.kiff.dev", never "x@notkiff.dev".
- * The domains are the deployment's (the doors' own domain and DOORS_OWN_MAIL_DOMAINS), never a list in code.
+ * Whether an address is one of tafs cloud's own senders. An entry with an @ is one sender, matched whole, so a
+ * sending address on a domain people also write from mutes only itself. An entry without one is a domain, matched by
+ * the domain after the address's last @, compared whole: "kiff.dev" holds "notifications@kiff.dev" and
+ * "x@mail.kiff.dev", never "x@notkiff.dev". The entries are the deployment's (the doors' own domain and
+ * DOORS_OWN_MAIL_DOMAINS), never a list in code.
  */
 export function ownDomain(addr: string, domains: readonly string[]): boolean {
-  const host = addr.slice(addr.lastIndexOf("@") + 1).toLowerCase().replace(/\.$/, "");
-  if (!host || !addr.includes("@")) return false;
+  const at = addr.lastIndexOf("@");
+  if (at < 0) return false;
+  const whole = addr.trim().toLowerCase().replace(/\.$/, "");
+  const host = addr.slice(at + 1).toLowerCase().replace(/\.$/, "");
+  if (!host) return false;
   return domains.some((raw) => {
     const d = raw.trim().toLowerCase().replace(/^\.+|\.$/g, "");
+    const one = d.lastIndexOf("@");
+    // One sender: a local part, then a domain with a dot.
+    if (one >= 0) return one > 0 && d.slice(one + 1).includes(".") && whole === d;
     return d.includes(".") && (host === d || host.endsWith(`.${d}`));
   });
 }

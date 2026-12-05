@@ -1037,6 +1037,17 @@ describe("our own mail at a door (a sign-in code, a notice)", () => {
     // A one-label domain is never ours, so a misset list can't take a whole top-level domain.
     expect(ownDomain("x@example", ["example"])).toBe(false);
   });
+
+  it("an entry with an @ is one sender, matched whole: the rest of its domain still writes to the door", () => {
+    const own = [" Notify@Kiff.Example "];
+    for (const a of ["notify@kiff.example", "NOTIFY@KIFF.EXAMPLE"]) expect(ownDomain(a, own), a).toBe(true);
+    for (const a of ["owner@kiff.example", "notify@mail.kiff.example", "xnotify@kiff.example", "notify@kiff.example.evil.example", "notify@kiff"]) expect(ownDomain(a, own), a).toBe(false);
+    // An entry with no local part, or no dot after its @, is no sender at all.
+    for (const bad of ["@kiff.example", "notify@kiff", "notify@"]) expect(ownDomain("notify@kiff.example", [bad]), bad).toBe(false);
+    const arrive = (from: string) => emailArrival(parseReceived({ id: `em-${from}`, from, to: ["refunds@tafs.example"], subject: "x", message_id: "<a@x>", text: "x", html: null, headers: {}, attachments: [], authentication: { spf: "pass", dkim: "pass", dmarc: "pass" }, created_at: new Date().toISOString() }), "tafs.example", own);
+    expect(arrive("KIFF <notify@kiff.example>")?.ours).toBe(true);
+    expect(arrive("Ana <owner@kiff.example>")?.ours).toBeUndefined();
+  });
 });
 
 describe("knocks and keys", () => {
