@@ -292,6 +292,9 @@ export const en = {
   apps_used_by_none: "Not used by any taf",
   apps_whose_yours: "Yours",
   apps_whose_company: "Company",
+  /** Who keeps a connection's sign-in or key, on its route's line: the provider by name ("Composio holds it"), or tafs, sealed. Never the app's maker. */
+  apps_held_by: (holder: string) => `${holder} holds it`,
+  apps_kept_encrypted: "tafs keeps it encrypted",
   approval_confirm_first: "Your sign-in went through, but it isn't confirmed yet. Approve again to confirm it.",
   approval_not_connected: (vendor: string) => `The sign-in at ${vendor} didn't finish, so nothing was connected. Try signing in again.`,
   approval_failed: (why: string) => `Not connected: ${why}`,

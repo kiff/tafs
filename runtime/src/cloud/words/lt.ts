@@ -264,6 +264,8 @@ export const lt: Words = {
   apps_used_by_none: "Nenaudoja nė vienas taf",
   apps_whose_yours: "Jūsų",
   apps_whose_company: "Įmonės",
+  apps_held_by: (holder: string) => `Saugo ${holder}`,
+  apps_kept_encrypted: "tafs saugo užšifruotai",
   approval_confirm_first: "Jūsų prisijungimas pavyko, bet dar nepatvirtintas. Patvirtinkite dar kartą, kad jį patvirtintumėte.",
   approval_not_connected: (vendor: string) => `Prisijungimas prie ${vendor} nebaigtas, todėl niekas nebuvo prijungta. Pabandykite prisijungti dar kartą.`,
   approval_failed: (why: string) => `Neprijungta: ${why}`,

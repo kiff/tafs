@@ -264,6 +264,8 @@ export const sk: Words = {
   apps_used_by_none: "Nepoužíva ju žiadny taf",
   apps_whose_yours: "Tvoje",
   apps_whose_company: "Firemné",
+  apps_held_by: (holder: string) => `Uchováva ${holder}`,
+  apps_kept_encrypted: "tafs uchováva šifrovane",
   approval_confirm_first: "Vaše prihlásenie prebehlo, ale ešte nie je potvrdené. Schváľte znova, aby ste ho potvrdili.",
   approval_not_connected: (vendor: string) => `Prihlásenie k ${vendor} nebolo dokončené, takže nič nebolo pripojené. Skúste sa prihlásiť znova.`,
   approval_failed: (why: string) => `Nepripojené: ${why}`,

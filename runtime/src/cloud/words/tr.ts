@@ -264,6 +264,8 @@ export const tr: Words = {
   apps_used_by_none: "Hiçbir taf kullanmıyor",
   apps_whose_yours: "Sizin",
   apps_whose_company: "Şirketin",
+  apps_held_by: (holder: string) => `${holder} saklar`,
+  apps_kept_encrypted: "tafs şifreli saklar",
   approval_confirm_first: "Oturum açmanız tamamlandı, ama henüz onaylanmadı. Onaylamak için tekrar onaylayın.",
   approval_not_connected: (vendor: string) => `${vendor} oturum açma işlemi tamamlanmadı, bu yüzden hiçbir şey bağlanmadı. Tekrar oturum açmayı deneyin.`,
   approval_failed: (why: string) => `Bağlanmadı: ${why}`,

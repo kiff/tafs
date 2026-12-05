@@ -363,6 +363,8 @@ export const ur: Partial<Words> = {
   apps_used_by_none: "کوئی taf استعمال نہیں کرتا",
   apps_whose_yours: "آپ کی",
   apps_whose_company: "کمپنی کی",
+  apps_held_by: (holder: string) => `${holder} کے پاس محفوظ`,
+  apps_kept_encrypted: "tafs کے پاس خفیہ کاری کے ساتھ محفوظ",
   work_waiting_answer: "جواب کا منتظر",
   work_waiting_event: (event) => `ایپ کے ${event} ایونٹ کا منتظر`,
   work_done_at: (t) => `${bare(t)} پر مکمل`,

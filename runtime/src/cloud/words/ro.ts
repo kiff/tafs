@@ -264,6 +264,8 @@ export const ro: Words = {
   apps_used_by_none: "Nefolosit de niciun taf",
   apps_whose_yours: "Al dvs.",
   apps_whose_company: "Al companiei",
+  apps_held_by: (holder: string) => `Păstrată de ${holder}`,
+  apps_kept_encrypted: "Păstrată criptată de tafs",
   approval_confirm_first: "Conectarea dvs. a reușit, dar nu este încă confirmată. Aprobați din nou pentru a o confirma.",
   approval_not_connected: (vendor: string) => `Conectarea la ${vendor} nu s-a încheiat, așa că nu s-a conectat nimic. Încercați să vă conectați din nou.`,
   approval_failed: (why: string) => `Neconectat: ${why}`,

@@ -264,6 +264,8 @@ export const id: Words = {
   apps_used_by_none: "Tidak digunakan oleh taf mana pun",
   apps_whose_yours: "Milik Anda",
   apps_whose_company: "Milik perusahaan",
+  apps_held_by: (holder: string) => `Disimpan oleh ${holder}`,
+  apps_kept_encrypted: "Disimpan terenkripsi oleh tafs",
   approval_confirm_first: "Proses masuk Anda berhasil, tetapi belum dikonfirmasi. Setujui lagi untuk mengonfirmasinya.",
   approval_not_connected: (vendor: string) => `Proses masuk di ${vendor} tidak selesai, jadi tidak ada yang dihubungkan. Coba masuk lagi.`,
   approval_failed: (why: string) => `Tidak terhubung: ${why}`,

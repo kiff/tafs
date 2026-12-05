@@ -363,6 +363,8 @@ export const he: Partial<Words> = {
   apps_used_by_none: "אף taf לא משתמש בו",
   apps_whose_yours: "שלך",
   apps_whose_company: "של החברה",
+  apps_held_by: (holder: string) => `אצל ${holder}`,
+  apps_kept_encrypted: "אצל tafs, בהצפנה",
   work_waiting_answer: "ממתין לתשובה",
   work_waiting_event: (event) => `ממתין לאירוע ${event} של האפליקציה`,
   work_done_at: (t) => `בוצע ב-${bare(t)}`,

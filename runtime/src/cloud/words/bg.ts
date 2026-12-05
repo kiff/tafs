@@ -264,6 +264,8 @@ export const bg: Words = {
   apps_used_by_none: "Не се използва от нито един taf",
   apps_whose_yours: "Ваше",
   apps_whose_company: "На фирмата",
+  apps_held_by: (holder: string) => `Пази се при ${holder}`,
+  apps_kept_encrypted: "tafs го пази криптирано",
   approval_confirm_first: "Входът ви мина, но още не е потвърден. Одобрете отново, за да го потвърдите.",
   approval_not_connected: (vendor: string) => `Входът в ${vendor} не приключи, затова нищо не беше свързано. Опитайте да влезете отново.`,
   approval_failed: (why: string) => `Не е свързано: ${why}`,

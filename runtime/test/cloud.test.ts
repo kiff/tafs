@@ -2657,6 +2657,8 @@ describe("Connect apps' contracts", () => {
           if (url === "https://planque.test/v1/accounts/t_acme/grants") return ok({ grants: [
             { id: "g-old-stripe", status: "connected", tools: ["stripe.refund"], request: { agent: "old-refunds" } },
             { id: "g-old-sheets", status: "connected", tools: ["sheets.append"], request: { agent: "old-refunds" } },
+            // Chargebacks' own Stripe connection: listed under Stripe, for that taf, with who keeps its sign-in.
+            { id: "g-stripe", entry: "stripe@3", status: "connected", status_words: "Connected", custody: "planque", account_name: "Acme Ltd", since: "2026-11-20", tools: ["stripe.refund"], request: { agent: "chargebacks" } },
           ] });
           if (url.startsWith("https://planque.test/")) return new Response("{}", { status: 500 });
           if (url.endsWith("/v1/me/agents")) return ok({ agents: [{ id: "old-refunds", recorded: true, archived_at: "2026-11-07T20:00:00Z", sources: ["record"] }] });
@@ -2711,9 +2713,15 @@ describe("Connect apps' contracts", () => {
       { grant: "g-old-stripe", used_by: [{ taf: NEW, name: "Chargebacks" }] },
       { grant: "g-old-sheets", used_by: [] },
     ] }]);
+    // With the proof, each app lists its connections under the tafs they're for, and only those.
+    expect(removed.apps.find((a) => a.name === "Stripe")!.connections).toEqual([{ grant: "g-stripe", taf: { id: NEW, name: "Chargebacks" }, account: "Acme Ltd",
+      route: { entry: "stripe@3", how: "oauth", holder: "tafs", holder_words: "tafs keeps it encrypted" }, health: { status: "connected", words: "Connected" }, since: "2026-11-20" }]);
+    expect(removed.apps.find((a) => a.name === "Gmail")!.connections).toEqual([]);
+    // Without it, nothing is said of connections, never an empty list.
+    expect(page.apps.some((a) => "connections" in a)).toBe(false);
     // With the proof, the grants are read: no Chrome is paired, and the way says so.
     expect(ways(removed)).toEqual([["cloud", true, undefined], ["chrome", undefined, false]]);
-    contract("connect-apps-removed", "GET /v1/connect/apps with the phone's signed grants read: a removed taf's connections, one still used by a live taf's Card (kept) and one used by none (Clear ends it).", removed);
+    contract("connect-apps-removed", "GET /v1/connect/apps with the phone's signed grants read: each app's connections under the tafs they're for, and a removed taf's connections, one still used by a live taf's Card (kept) and one used by none (Clear ends it).", removed);
   });
 
   // The Play listing's Connect apps frame, one answer per Play language, so the phone's capture draws tafs cloud's own
