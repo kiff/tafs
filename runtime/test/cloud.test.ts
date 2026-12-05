@@ -5395,7 +5395,15 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       expect(ok.body.wakes.find((x: { kind: string }) => x.kind === "app_event")).toMatchObject({ on: true, approval: { state: "approved", subscription: "sub_1" } });
       w.agents.fail.delete(down);
     }
-  });
+    // Chats that answer slowly hold the approval's answer no longer than its cap.
+    const sessions = w.agents.api.sessions.bind(w.agents.api);
+    w.agents.api.sessions = async (...a: Parameters<typeof sessions>) => { await new Promise((r) => setTimeout(r, 5000)); return sessions(...a); };
+    const started = Date.now();
+    const slow = await call(w, "POST", `/v1/tafs/${RAE}/knob/subscriptions`, { token: "ana", body: { trigger: "trg_event_1", subscription: "sub_1", version: n } });
+    expect(slow.status).toBe(200);
+    expect(Date.now() - started).toBeLessThan(4000);
+    w.agents.api.sessions = sessions;
+  }, 10_000);
 
   it("the knob says what the live version waits on its owner for, and Coach hears when nothing waits any more", async () => {
     const w = twoVersions();

@@ -1322,7 +1322,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     }
     if (!current) throw new HTTPError(503, "the subscription wasn't recorded: try again");
     await tellChange(me.tenantID, "taf", taf.id, deps);
-    await answerAppEventCards(me, current, version, trigger, deps);
+    await within(answerAppEventCards(me, current, version, trigger, deps), APP_EVENT_CARDS_MS);
     if (!waitsOnOwner(current.knobs?.[String(version)], current.appEvents).length) await tellCoachListening(me, current, version, deps);
     return knobRoute(event, me, current, deps);
   }
@@ -5665,6 +5665,13 @@ async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | 
     ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}), ...(found.stop ? { stop: found.stop } : {}) };
 }
 
+/**
+ * The most the approval of an app event (POST …/knob/subscriptions) waits for its Coach cards to be answered. Past it the
+ * approval is answered all the same, recorded; a card not answered yet waits for the app's own approved, or the next
+ * record of the same approval.
+ */
+const APP_EVENT_CARDS_MS = 2000;
+
 /** The dial's stop an `app_event` card names (afterInstall): the taf, the version it was shown for, and the trigger. */
 interface AppEventStop { taf: string; version: number; trigger: string }
 
@@ -5702,8 +5709,9 @@ async function answerAppEventCards(me: KIFFIdentity, taf: Taf, version: number, 
     if (!setup) return;
     const chats = (await deps.agents.sessions(me.tenantID, setup.id, CHAT.sessionsScanned, ownerKey(me)))
       .filter((s) => phoneChat(s) && !s.archived).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, CHAT.chatsInThread);
-    for (const s of chats) {
-      const read = await deps.agents.session(me.tenantID, s.id, ownerKey(me)).catch(() => undefined);
+    // Read together, not one by one: the approval's own answer waits on them, up to APP_EVENT_CARDS_MS.
+    const reads = await Promise.all(chats.map((s) => deps.agents.session(me.tenantID, s.id, ownerKey(me)).catch(() => undefined)));
+    for (const read of reads) {
       const events = read?.events ?? [];
       const answered = new Set(events.filter((e) => e.kind === "answered").map((e) => `${e.run}\u0000${(e.body as { id?: unknown } | undefined)?.id}`));
       const open = events.filter((e) => {
