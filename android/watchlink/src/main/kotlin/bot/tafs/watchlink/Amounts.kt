@@ -17,21 +17,21 @@ import java.util.Locale
  */
 object Amounts {
   /**
-   * [words] with every amount taken out. [language] is the person's app language: a currency written with one or two Latin
-   * letters ("R", "Le", "KM") counts only in a language spoken where that currency is used ([PlatformCurrencies]).
+   * [words] with every amount taken out. [region] is the person's country (ISO 3166, as the app's locale has it): a currency
+   * written with one or two Latin letters ("R", "Le", "KM") counts only for the country that uses it ([PlatformCurrencies]).
    */
-  fun strip(words: String, language: String = Locale.getDefault().language): String {
+  fun strip(words: String, region: String = Locale.getDefault().country): String {
     var text = withoutFormat(words)
-    for (money in money(language)) text = text.replace(money, " ")
+    for (money in money(region)) text = text.replace(money, " ")
     return tidy(text)
   }
 
   /** Whether [strip] takes any amount out of [words]: spacing and edges aside, they differ. */
-  fun hasAmount(words: String, language: String = Locale.getDefault().language): Boolean = strip(words, language) != tidy(words)
+  fun hasAmount(words: String, region: String = Locale.getDefault().country): Boolean = strip(words, region) != tidy(words)
 
   /** Reads the platform's currency data now, so the first [strip] doesn't wait for it: call it in the background at start. */
   fun warmUp() {
-    money(Locale.getDefault().language)
+    money(Locale.getDefault().country)
   }
 
   /** The words with their spacing tidied and stray marks off the edges, as [strip] leaves them, with nothing taken out. */
@@ -185,23 +185,27 @@ object Amounts {
   private val FIGURES = listOf(LAKH_FIGURE, SPACED_FIGURE, PLAIN_FIGURE)
 
   /**
-   * [MONEY], and for [language] the currencies written with one or two Latin letters where it's spoken: one letter only right
-   * before its figure ("R50", "K200"), two letters before or after it with at most one space ("Le 200", "50 KM"), as written.
-   * Anywhere else such a letter is a word or a unit ("Take 2 L", "Le 5 décembre" in French), and it stays.
+   * [MONEY], and for [region] the currencies its locales write with one or two Latin letters: one letter only right before a
+   * figure that reads as an amount, two digits or more or a separator in it ("R50", "P1,200"), so a label such as "P1" or "Q3"
+   * stays; two letters before or after the figure with at most one space ("Le 200", "50 KM"), as written. Anywhere else, and
+   * in any other country, such a letter is a word, a label or a unit ("Take 2 L", "Le 5 décembre"), and it stays.
    */
-  private fun money(language: String): List<Regex> = byLanguage.getOrPut(language.lowercase(Locale.ROOT)) {
-    val short = PlatformCurrencies.short(language)
+  private fun money(region: String): List<Regex> = byRegion.getOrPut(region.uppercase(Locale.ROOT)) {
+    val short = PlatformCurrencies.short(region)
     val one = short.filter { it.length == 1 }
     val two = short.filter { it.length == 2 }
     MONEY + FIGURES.flatMap { figure ->
       listOfNotNull(
-        one.takeIf { it.isNotEmpty() }?.let { Regex("""(?U)$SIGN(?<![\p{L}\p{Nd}])(?:${any(it)})$figure$WHOLE$MULTIPLIER""") },
+        one.takeIf { it.isNotEmpty() }?.let { Regex("""(?U)$SIGN(?<![\p{L}\p{Nd}])(?:${any(it)})$AMOUNT_LIKE$figure$WHOLE$MULTIPLIER""") },
         two.takeIf { it.isNotEmpty() }?.let { Regex("""(?U)$SIGN(?<![\p{L}\p{Nd}])(?:${any(it)}) ?$figure$WHOLE$MULTIPLIER""") },
         two.takeIf { it.isNotEmpty() }?.let { Regex("""(?U)$figure$WHOLE$MULTIPLIER ?(?:${any(it)})(?![\p{L}\p{Nd}])""") },
       )
     }
   }
-  private val byLanguage = java.util.concurrent.ConcurrentHashMap<String, List<Regex>>()
+  private val byRegion = java.util.concurrent.ConcurrentHashMap<String, List<Regex>>()
+
+  /** A figure that reads as an amount, not a label: two digits or more, or digits with a separator ("50", "1,200", "5.50"). */
+  private const val AMOUNT_LIKE = """(?=\p{Nd}{2}|\p{Nd}+[.,'’ \x{00A0}\x{202F}٬٫]\p{Nd})"""
 
   private val FORMAT = Regex("""[\p{Cf}&&[^\x{200C}\x{200D}]]""")
   private val SPACES = Regex("""(?U)\s+""")
@@ -214,7 +218,7 @@ object Amounts {
  * dropped. Read once, lazily: the first read walks every locale, so [Amounts.warmUp] does it in the background at start.
  */
 internal object PlatformCurrencies {
-  private class Local(val language: String, val symbol: String, val name: String)
+  private class Local(val country: String, val symbol: String, val name: String)
 
   private val FORMAT = Regex("""\p{Cf}""")
   private fun clean(s: String): String = s.replace(FORMAT, "").trim()
@@ -226,7 +230,7 @@ internal object PlatformCurrencies {
     Locale.getAvailableLocales().filter { it.country.isNotEmpty() }.mapNotNull { locale ->
       runCatching {
         val currency = Currency.getInstance(locale) ?: return@runCatching null
-        Local(locale.language, clean(currency.getSymbol(locale)), clean(currency.getDisplayName(locale)).lowercase(locale))
+        Local(locale.country, clean(currency.getSymbol(locale)), clean(currency.getDisplayName(locale)).lowercase(locale))
       }.getOrNull()
     }
   }
@@ -244,7 +248,7 @@ internal object PlatformCurrencies {
   /** Each country's currency's name as its locales write it, lower case. */
   val names: List<String> by lazy { locals.map { it.name }.filter { it.length > 1 && it.uppercase(Locale.ROOT) !in codes }.distinct().sorted() }
 
-  /** The [SHORT] symbols of the currencies used where [language] is spoken, as the platform's locales for that language write them. */
-  fun short(language: String): List<String> =
-    locals.filter { it.language == language.lowercase(Locale.ROOT) && SHORT.matches(it.symbol) }.map { it.symbol }.distinct().sorted()
+  /** The [SHORT] symbols of [region]'s currency, as the platform's locales for that country write them. */
+  fun short(region: String): List<String> =
+    locals.filter { it.country == region.uppercase(Locale.ROOT) && SHORT.matches(it.symbol) }.map { it.symbol }.distinct().sorted()
 }

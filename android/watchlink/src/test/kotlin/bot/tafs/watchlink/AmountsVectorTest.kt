@@ -36,15 +36,13 @@ class AmountsVectorTest {
     for (case in vector.getValue("cases").jsonArray) {
       val said = case.jsonObject.getValue("in").jsonPrimitive.content
       val kept = case.jsonObject.getValue("out").jsonPrimitive.content
-      // The person's app language, for a currency written with one or two Latin letters; English when the case names none.
-      val language = case.jsonObject["language"]?.jsonPrimitive?.content ?: "en"
-      assertEquals("$said ($language)", kept, Amounts.strip(said, language))
+      assertEquals(said, kept, Amounts.strip(said, "US"))
     }
   }
 
   /**
    * The vector's `platform` part: Wear joins the lists with java.util.Currency's data (every country's code, symbol and name), and
-   * a currency of one or two Latin letters counts only in a language spoken where it's used, right against its figure.
+   * a currency of one or two Latin letters counts only for the country that uses it, against a figure that reads as an amount.
    */
   @Test fun everyPlatformCaseComesOutAsTheVectorSays() {
     val platform = vector.getValue("platform").jsonObject
@@ -52,14 +50,15 @@ class AmountsVectorTest {
     for (case in platform.getValue("cases").jsonArray) {
       val said = case.jsonObject.getValue("in").jsonPrimitive.content
       val kept = case.jsonObject.getValue("out").jsonPrimitive.content
-      val language = case.jsonObject["language"]?.jsonPrimitive?.content ?: "en"
-      assertEquals("$said ($language)", kept, Amounts.strip(said, language))
+      // The person's country, for a currency written with one or two Latin letters; the United States when the case names none.
+      val region = case.jsonObject["region"]?.jsonPrimitive?.content ?: "US"
+      assertEquals("$said ($region)", kept, Amounts.strip(said, region))
     }
   }
 
   @Test fun hasAmountAsTheVectorSays() {
     val has = vector.getValue("has_amount").jsonObject
-    for (yes in has.getValue("yes").jsonArray.map { it.jsonPrimitive.content }) assertTrue(yes, Amounts.hasAmount(yes, "en"))
-    for (no in has.getValue("no").jsonArray.map { it.jsonPrimitive.content }) assertFalse(no, Amounts.hasAmount(no, "en"))
+    for (yes in has.getValue("yes").jsonArray.map { it.jsonPrimitive.content }) assertTrue(yes, Amounts.hasAmount(yes, "US"))
+    for (no in has.getValue("no").jsonArray.map { it.jsonPrimitive.content }) assertFalse(no, Amounts.hasAmount(no, "US"))
   }
 }

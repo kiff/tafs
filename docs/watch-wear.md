@@ -855,9 +855,10 @@ watch doesn't know is shown as Open on phone, never guessed at.
   included (`AmountsVectorTest`). The vector's lists are a floor: Wear joins them with the platform's own currency data
   (`PlatformCurrencies`, java.util.Currency: for every locale with a country, that country's currency's code, symbol and name as
   the locale writes them, format characters dropped), so a currency the vector doesn't list (Nu., Db, KM, сом.) goes too. A code
-  only the platform knows counts in capitals only. A symbol of one or two Latin letters (R, Le, KM) counts only in the
-  person's app language where it's used, one letter only right before its figure (R50) and two letters with at most one
-  space, so "Take 2 L" or a French "Le 5 décembre" stays. The platform's data is read once, in the background, when the
+  only the platform knows counts in capitals only. A symbol of one or two Latin letters (R, Le, KM) counts only for the
+  person's country (the app locale's region) that uses it: one letter only right before a figure that reads as an amount
+  (two digits or more, or a separator: R50, P1,200), two letters with at most one space. So a label such as "P1" or "Q3",
+  "Take 2 L" or a French "Le 5 décembre" stays. The platform's data is read once, in the background, when the
   watch app and the phone app start (`Amounts.warmUp`). A figure with no currency isn't taken out.
   - `tafs.draft`: one message kept for later, its text, ask id and the ask it continues; gone on Delete, once it's sent and
     taken, on either sign-out, and on a watch with no screen lock; not on a lock or put-away of a watch with one, since the

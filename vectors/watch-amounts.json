@@ -925,9 +925,9 @@
     "rules": {
       "codes": "every ISO 4217 code the platform knows; one only the platform has (historic ones among them) counts in capitals only, never one of codes_left_out",
       "symbols": "each country's symbol as its locales write it, format characters (Cf) dropped; a currency sign alone is already a sign; a symbol of one or two Latin letters is short",
-      "short": "a short symbol counts only for a person whose app language is spoken where it's used (the platform's locales for that language): one letter only right before its figure (R50), two letters before or after it with at most one space (Le 200, 50 KM), as written; anywhere else it's a word or a unit and stays",
+      "short": "a short symbol counts only for a person whose country (the app locale's region) uses it, as the platform's locales for that country write it: one letter only right before a figure that reads as an amount (two digits or more, or a separator: R50, P1,200), two letters before or after the figure with at most one space (Le 200, 50 KM), as written; anywhere else it's a word, a label or a unit and stays (P1, Q3, Take 2 L)",
       "names": "each country's currency's name as its locales write it, any case, before or after its figure",
-      "language": "a case's language is the person's app language; English when the case names none"
+      "region": "a case's region is the person's country (ISO 3166); the United States when the case names none"
     },
     "marks": [
       "ރ.",
@@ -941,37 +941,37 @@
       {
         "in": "Plaćeno 50 KM danas",
         "out": "Plaćeno danas",
-        "language": "bs"
+        "region": "BA"
       },
       {
         "in": "Pago 300 Db ontem",
         "out": "Pago ontem",
-        "language": "pt"
+        "region": "ST"
       },
       {
         "in": "Paid 10 000 Ar",
         "out": "Paid",
-        "language": "mg"
+        "region": "MG"
       },
       {
         "in": "Deposit VT 5,000 paid",
         "out": "Deposit paid",
-        "language": "en"
+        "region": "VU"
       },
       {
         "in": "Pay R50 now",
         "out": "Pay now",
-        "language": "en"
+        "region": "ZA"
       },
       {
         "in": "Оплачено 120 сом.",
         "out": "Оплачено",
-        "language": "tg"
+        "region": "TJ"
       },
       {
         "in": "Оплачено 120 смн",
         "out": "Оплачено",
-        "language": "tg"
+        "region": "TJ"
       },
       {
         "in": "Total ރ. 250",
@@ -979,23 +979,57 @@
       },
       {
         "in": "Take 2 L of water",
-        "out": "Take 2 L of water",
-        "language": "en"
+        "out": "Take 2 L of water"
       },
       {
         "in": "Drove 50 KM home",
-        "out": "Drove 50 KM home",
-        "language": "en"
+        "out": "Drove 50 KM home"
       },
       {
         "in": "Le 5 décembre",
         "out": "Le 5 décembre",
-        "language": "fr"
+        "region": "FR"
       },
       {
         "in": "Pay R 50 now",
         "out": "Pay R 50 now",
-        "language": "en"
+        "region": "ZA"
+      },
+      {
+        "in": "Fix the P1 bug first",
+        "out": "Fix the P1 bug first"
+      },
+      {
+        "in": "Delete the rows in D2",
+        "out": "Delete the rows in D2"
+      },
+      {
+        "in": "Upgrade K8s nodes",
+        "out": "Upgrade K8s nodes"
+      },
+      {
+        "in": "Room E4 at 3pm",
+        "out": "Room E4 at 3pm"
+      },
+      {
+        "in": "Cierra el Q3 hoy",
+        "out": "Cierra el Q3 hoy",
+        "region": "ES"
+      },
+      {
+        "in": "Revisa la fila C12",
+        "out": "Revisa la fila C12",
+        "region": "ES"
+      },
+      {
+        "in": "Fix the P1 bug first",
+        "out": "Fix the P1 bug first",
+        "region": "BW"
+      },
+      {
+        "in": "Pay P1,200 today",
+        "out": "Pay today",
+        "region": "BW"
       }
     ]
   }
