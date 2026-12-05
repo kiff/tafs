@@ -7677,21 +7677,10 @@ final class AppModel: ObservableObject {
         Words.Sample.hello(name: "\(taf.name)", now: "\(taf.now)")
     }
 
-    /// A sample taf answers from its own record: what it did, what waits, or a pause.
+    /// A sample taf answers every message from its own record: what it did and what waits. It never reads what a message
+    /// means (no word decides a pause or a reply); pausing and resuming are the taf's own Pause button.
     private func sampleReply(to text: String, tafID: UUID) -> String {
-        let lower = text.lowercased()
-        guard let taf = taf(tafID) else { return Words.Sample.Reply.gone }
-        if ["stop", "pause", "hold off"].contains(where: { lower.contains($0) }) {
-            if taf.state != .paused { togglePause(tafID) }
-            return Words.Sample.Reply.paused
-        }
-        if ["go", "carry on", "resume", "continue"].contains(where: { lower == $0 || lower.hasPrefix($0 + " ") }) {
-            if taf.state == .paused { togglePause(tafID) }
-            return Words.Sample.Reply.backToWork
-        }
-        if ["more", "raise", "limit", "bigger", "increase"].contains(where: { lower.contains($0) }) {
-            return Words.Sample.Reply.moreRoom
-        }
+        guard taf(tafID) != nil else { return Words.Sample.Reply.gone }
         let done = entries(for: tafID).prefix(3).map { "• " + $0.title }
         let waiting = heldCalls(for: tafID).count
         var lines: [String] = []
