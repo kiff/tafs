@@ -9,6 +9,26 @@ final class BrowserWaysTests: XCTestCase {
         try JSONDecoder().decode(type, from: Data(json.utf8))
     }
 
+    /// The ways' state (tafs#2821): the cloud browser not offered on this account says tafs cloud's reason; no Chrome paired
+    /// leads to pairing one. Unsaid, said true, or with no reason: as before.
+    func testTheWaysSayWhenTheCloudBrowserIsntOfferedAndNoChromeIsPaired() throws {
+        func way(_ json: String) throws -> BrowserWays.Way { try decode(BrowserWays.Way.self, json) }
+        let off = try way(#"{"way":"cloud","available":false,"words":{"title":"Cloud browser","line":"Works while your computer is off.","reason":"Not offered on this account yet"}}"#)
+        XCTAssertEqual(off.notOffered, "Not offered on this account yet")
+        XCTAssertNil(try way(#"{"way":"cloud","available":true,"words":{"title":"Cloud browser","line":"L","reason":"Not offered on this account yet"}}"#).notOffered)
+        XCTAssertNil(try way(#"{"way":"cloud","words":{"title":"Cloud browser","line":"L","reason":"Not offered on this account yet"}}"#).notOffered)
+        XCTAssertNil(try way(#"{"way":"cloud","available":false,"words":{"title":"Cloud browser","line":"L","reason":"  "}}"#).notOffered)
+        XCTAssertNil(try way(#"{"way":"cloud","available":"no","words":{"title":"Cloud browser","line":"L","reason":"R"}}"#).notOffered, "a flag of another shape is unsaid, and the way still reads")
+        XCTAssertTrue(try way(#"{"way":"chrome","paired":false,"words":{"title":"Your Chrome","line":"L"}}"#).unpairedChrome)
+        XCTAssertFalse(try way(#"{"way":"chrome","paired":true,"words":{"title":"Your Chrome","line":"L","status":"Paired with Office Mac"}}"#).unpairedChrome)
+        XCTAssertFalse(try way(#"{"way":"chrome","words":{"title":"Your Chrome","line":"L"}}"#).unpairedChrome)
+        XCTAssertFalse(try way(#"{"way":"cloud","paired":false,"words":{"title":"Cloud browser","line":"L"}}"#).unpairedChrome)
+        // The row opens Account › Chrome under the confirm mark, as on Android.
+        let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/Views/BrowserWaysViews.swift"), encoding: .utf8)
+        XCTAssertTrue(view.contains("NavigationLink { ChromesView() } label: { BrowserWayRow(way: way, pairs: true) }\n                            .confirming()"))
+    }
+
     /// Connect apps' ways and saved sign-ins: each read on its own, a way this app doesn't know left out, and health that
     /// doesn't read is none while the site stays listed.
     func testConnectAppsReadsTheWaysAndTheSavedSignInsOneByOne() throws {
