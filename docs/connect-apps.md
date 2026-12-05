@@ -150,6 +150,20 @@ connection, which stops too (“Chargebacks stops too.”).
 **Other connections** comes last: connections the app can't put under a taf you see. It
 doesn't say the taf was removed, because it may be one you don't see.
 
+When tafs cloud places the connections itself (`connections`, sent only with the phone's
+signed grants read; [api.md](api.md)), Android takes its tafs as the sections, in its order and
+under its names. tafs cloud sends only live connections, so one it leaves out that the
+phone can place (a request still pending, a sign-in listed or ending) joins the taf tafs cloud
+placed the same agent's other connections under, under tafs cloud's name for it, else the
+taf you see it for, and a taf only the phone places gets its own section after tafs cloud's. The
+tafs with a connection that needs you still come first. Only what neither can place is under
+**Other connections**. Each row is still the phone's own read of that connection, so its actions are on
+a connection the phone read itself: one that tafs cloud lists and the phone didn't read
+isn't drawn. A row also says who keeps its sign-in or key, in tafs cloud's words
+(`holder_words`: “tafs keeps it encrypted”, “Composio holds it”). Without `connections` (no
+proof, or tafs cloud couldn't read the tafs), Android groups by its own list, as above. The
+day a connection was made (`since`) isn't drawn until tafs cloud words it.
+
 On iPhone and iPad, where tafs cloud places a connection under a taf (`connections`, sent only
 with the device's signed grants read; [api.md](api.md)), its name for that taf heads the
 section. A connection it doesn't place, such as a request nobody answered yet or a kept
