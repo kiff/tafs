@@ -58,7 +58,7 @@
             "name": "Zendesk",
             "grant": "g-zendesk",
             "holder": "tafs",
-            "holder_words": "Fica com o tafs, criptografado"
+            "holder_words": "Fica com o tafs, com criptografia"
           }
         ],
         "connected": true,
@@ -160,7 +160,7 @@
             "state": "available",
             "name": "Pipedrive",
             "holder": "tafs",
-            "holder_words": "Fica com o tafs, criptografado"
+            "holder_words": "Fica com o tafs, com criptografia"
           }
         ],
         "connected": false,

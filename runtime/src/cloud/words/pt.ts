@@ -271,7 +271,7 @@ export const pt: Words = {
   apps_whose_yours: "Sua",
   apps_whose_company: "Empresa",
   apps_held_by: (holder: string) => `Fica com ${holder}`,
-  apps_kept_encrypted: "Fica com o tafs, cifrado",
+  apps_kept_encrypted: "Fica com o tafs, com cifragem",
   approval_confirm_first: "O seu início de sessão foi concluído, mas ainda não está confirmado. Aprove novamente para o confirmar.",
   approval_not_connected: (vendor: string) => `O início de sessão em ${vendor} não terminou, por isso nada foi ligado. Inicie sessão novamente.`,
   approval_failed: (why: string) => `Não ligado: ${why}`,
