@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { generateKeyPairSync, sign } from "node:crypto";
-import { sha256 } from "../src/cloud/jcs.js";
 import { fcmMessage } from "../src/cloud/fcm.js";
 import { membersOf } from "../src/cloud/kiff.js";
 import { balanceView } from "../src/cloud/credits.js";
@@ -10437,14 +10436,11 @@ describe("an account deleted from KIFF's dashboard", () => {
   const SELF = "https://tafs.test";
   const ISSUER = "https://kiff.test";
   const { publicKey, privateKey } = generateKeyPairSync("ed25519");
-  const permit = (w: World, step: string, tenant = "t_acme", o: { aud?: string; op?: string; argsStep?: string; life?: number } = {}) => {
+  const permit = (w: World, step: string, tenant = "t_acme", o: { aud?: string; typ?: string; life?: number; claimStep?: string } = {}) => {
     const enc = (v: unknown) => Buffer.from(JSON.stringify(v)).toString("base64url");
     const iat = Math.floor(w.now.getTime() / 1000);
-    const h = enc({ alg: "Ed25519", typ: "kiff-permit+jwt", kid: "k1" });
-    const c = enc({
-      iss: ISSUER, aud: o.aud ?? `${SELF}/v1/kiff-deletion`, sub: "kiff", iat, exp: iat + (o.life ?? 60), jti: `jti_${step}`,
-      authorization_details: [{ type: "https://kiff.dev/permits/tool-call", tenant, tool: "kiff_deletion", args_sha256: sha256({ step: o.argsStep ?? step, tenant }), op: o.op ?? step }],
-    });
+    const h = enc({ alg: "Ed25519", typ: o.typ ?? "kiff-deletion-step+jwt", kid: "k1" });
+    const c = enc({ iss: ISSUER, aud: o.aud ?? `${SELF}/v1/kiff-deletion`, iat, exp: iat + (o.life ?? 60), jti: `jti_${step}`, tenant, step: o.claimStep ?? step });
     return `${h}.${c}.${sign(null, Buffer.from(`${h}.${c}`), privateKey).toString("base64url")}`;
   };
   type State = { state: string; deleted_via?: string; window_ends?: string } | "down";
@@ -10497,9 +10493,9 @@ describe("an account deleted from KIFF's dashboard", () => {
     expect(w.erased).toEqual([]);
     expect(w.halts.has("t_acme")).toBe(false);
     expect(log.mock.calls.map((c) => String(c[0])).filter((l) => l.includes("kiff_deletion"))).toEqual([
-      JSON.stringify({ event: "kiff_deletion", step: "halt", tenant: "t_acme", permit: "jti_halt" }),
-      JSON.stringify({ event: "kiff_deletion", step: "halt", tenant: "t_acme", permit: "jti_halt" }),
-      JSON.stringify({ event: "kiff_deletion", step: "resume", tenant: "t_acme", permit: "jti_resume" }),
+      JSON.stringify({ event: "kiff_deletion", step: "halt", tenant: "t_acme", signed: "jti_halt" }),
+      JSON.stringify({ event: "kiff_deletion", step: "halt", tenant: "t_acme", signed: "jti_halt" }),
+      JSON.stringify({ event: "kiff_deletion", step: "resume", tenant: "t_acme", signed: "jti_resume" }),
     ]);
   });
 
@@ -10532,7 +10528,7 @@ describe("an account deleted from KIFF's dashboard", () => {
     expect((await step(w, "erase", ERASING)).body).toEqual({ step: "erase", done: true });
   });
 
-  it("refuses a permit for another step, account or server, or past its lifetime, and does nothing", async () => {
+  it("refuses a step signed for another step, account or server, of another type, or past its lifetime, and does nothing", async () => {
     const w = worldWithHalts();
     const refused = async (name: string, state: State, o: { token?: string; tenant?: string }) => {
       const r = await step(w, name, state, o);
@@ -10540,7 +10536,9 @@ describe("an account deleted from KIFF's dashboard", () => {
       expect(r.reads).toEqual([]);
     };
     await refused("erase", ERASING, { token: permit(w, "halt") });
-    await refused("erase", ERASING, { token: permit(w, "erase", "t_acme", { op: "halt" }) });
+    await refused("erase", ERASING, { token: permit(w, "erase", "t_acme", { claimStep: "halt" }) });
+    // A KIFF permit (another type), even for this server, is never a step.
+    await refused("halt", PENDING, { token: permit(w, "halt", "t_acme", { typ: "kiff-permit+jwt" }) });
     await refused("halt", PENDING, { token: permit(w, "halt", "t_other") });
     await refused("halt", PENDING, { token: permit(w, "halt", "t_acme", { aud: `${SELF}/v1/mcp` }) });
     await refused("halt", PENDING, { token: permit(w, "halt", "t_acme", { life: 600 }) });

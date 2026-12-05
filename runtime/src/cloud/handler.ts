@@ -737,7 +737,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
   try {
     if (event.rawPath === "/v1/mcp") return await mcpRoute(event, deps);
     if (event.rawPath === "/v1/doors/mcp") return await doorMCPRoute(event, deps);
-    // An account deleted from KIFF's dashboard: KIFF's server alone, with a permit for the one step (kiffdeletion.ts).
+    // An account deleted from KIFF's dashboard: KIFF's server alone, with its signed step (kiffdeletion.ts).
     if (event.rawPath.startsWith("/v1/kiff-deletion/")) {
       if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
       return await kiffDeletionRoute(event, event.rawPath.slice("/v1/kiff-deletion/".length), deps);
@@ -3041,7 +3041,7 @@ async function eraseOwn(tenant: string, deps: Deps): Promise<{ done: boolean; fa
 
 /**
  * POST /v1/kiff-deletion/{halt|resume|erase} {tenant}: an account deleted from KIFF's dashboard, by KIFF's server.
- * The permit names this server, the step and the account; KIFF's state, read back with that permit, must match the
+ * KIFF's signed step names this server, the step and the account; KIFF's state, read back with it, must match the
  * step, or nothing is done. halt stops the account in kiff/agents and erases nothing; resume lifts only that halt,
  * never one the owner had set before; erase is the app's own erase (eraseOwn), safe to ask again from part-way.
  * An account the app is deleting (a signed intent kept here) is refused: that deletion has its own path.
@@ -3065,7 +3065,7 @@ async function kiffDeletionRoute(event: HTTPEvent, stepPart: string, deps: Deps)
     const state = await deletionStateOf(issuer, tenant, token, deps.fetch ?? fetch);
     if (!deletionStepAllowed(step, state, now)) throw new DeletionStepError(409, "state_mismatch", `KIFF doesn't have the account in a state for ${step}`);
     if (deps.deletions && await deps.deletions.get(tenant)) throw new DeletionStepError(409, "app_deletion", "the app is deleting this account; it finishes on its own path");
-    console.log(JSON.stringify({ event: "kiff_deletion", step, tenant, permit: id }));
+    console.log(JSON.stringify({ event: "kiff_deletion", step, tenant, signed: id }));
     const halts = deps.deletionHalts;
     if (step === "halt") {
       // The owner's own halt, if any, is noted before this one joins it: a restore lifts only what the deletion added.

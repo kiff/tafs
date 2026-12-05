@@ -1,10 +1,11 @@
+import { verify as verifySignature } from "node:crypto";
 import type { Fetch } from "./kiff.js";
-import { type Keys, PermitError, verifyPermit } from "./permit.js";
+import type { Keys } from "./permit.js";
 
 /**
  * An account deleted from KIFF's dashboard (not the app): KIFF's server, not the owner's phone, tells tafs cloud
  * to halt it at once, to resume it on a restore inside the grace window, and to erase it once that window has
- * ended. Each call carries a KIFF permit for exactly one step on one account, and tafs cloud reads the account's
+ * ended. Each call carries KIFF's signed step for exactly one step on one account, and tafs cloud reads the account's
  * state back from KIFF before it acts: a step whose state doesn't match is refused, and a state that can't be
  * read does nothing (the sweep asks again). The app's own deletion, signed on the phone, is never touched here.
  */
@@ -12,8 +13,15 @@ import { type Keys, PermitError, verifyPermit } from "./permit.js";
 export const STEPS = ["halt", "resume", "erase"] as const;
 export type KIFFDeletionStep = (typeof STEPS)[number];
 
-/** The tool a deletion permit names, so it can never be taken for one of Coach's calls, nor theirs for this. */
-export const PERMIT_TOOL = "kiff_deletion";
+/**
+ * KIFF's signed step: its own JWT type, signed with KIFF's permit keys, so a permit verifier refuses it and it is never
+ * taken for a permit, nor a permit for it (as KIFF's halt confirm to planque).
+ */
+export const STEP_TYPE = "kiff-deletion-step+jwt";
+const ALG = "Ed25519";
+/** The longest exp - iat accepted, and the clock skew allowed. */
+const LIFETIME_MS = 60_000;
+const TOLERANCE_MS = 30_000;
 
 /** The account as KIFF reports it for a deletion step. */
 export interface DeletionState {
@@ -50,20 +58,35 @@ export function stepOf(s: string | undefined): KIFFDeletionStep | undefined {
 }
 
 /**
- * The permit checked for exactly this step on this account and audience: KIFF's signature, issuer,
- * audience, tool, the arguments' hash ({step, tenant}), its lifetime, and the tenant and op it names.
+ * KIFF's signed step checked for exactly this step on this account and server: its type and KIFF's signature, the
+ * issuer, the audience, the account, the step, and a lifetime of a minute at most.
  */
 export async function checkStep(token: string | undefined, step: KIFFDeletionStep, tenant: string,
   want: { audience: string; issuer: string; keys: Keys; now: Date }): Promise<{ id: string }> {
-  let p;
+  const bad = (why: string) => new DeletionStepError(401, "bad_step", why);
+  const parts = (token ?? "").trim().split(".");
+  if (parts.length !== 3) throw bad("no signed step from KIFF");
+  const [h64, c64, s64] = parts as [string, string, string];
+  const header = decode(h64) as { alg?: string; typ?: string; kid?: string } | undefined;
+  if (!header || header.typ !== STEP_TYPE || header.alg !== ALG || !header.kid) throw bad("not a signed step from KIFF");
+  let ok = false;
   try {
-    p = await verifyPermit(token, { audience: want.audience, tool: PERMIT_TOOL, args: { step, tenant } }, want.keys, want.issuer, want.now);
-  } catch (err) {
-    if (err instanceof PermitError) throw new DeletionStepError(401, "bad_permit", err.message);
-    throw err;
-  }
-  if (p.tenant !== tenant || p.op !== step) throw new DeletionStepError(401, "bad_permit", "the permit is for another account or step");
-  return { id: p.id };
+    ok = verifySignature(null, Buffer.from(`${h64}.${c64}`), await want.keys(header.kid), Buffer.from(s64, "base64url"));
+  } catch { ok = false; }
+  if (!ok) throw bad("the step's signature does not verify with a key KIFF publishes");
+  const c = decode(c64) as { iss?: unknown; aud?: unknown; iat?: unknown; exp?: unknown; jti?: unknown; tenant?: unknown; step?: unknown } | undefined;
+  if (!c || typeof c.iat !== "number" || typeof c.exp !== "number" || typeof c.jti !== "string" || !c.jti) throw bad("not a signed step from KIFF");
+  if (c.iss !== want.issuer) throw bad("the step is not from KIFF");
+  if (c.aud !== want.audience) throw bad("the step is for another server");
+  if (c.tenant !== tenant || c.step !== step) throw bad("the step is for another account or step");
+  const iat = c.iat * 1000, exp = c.exp * 1000, t = want.now.getTime();
+  if (exp < iat || exp - iat > LIFETIME_MS || iat > t + TOLERANCE_MS) throw bad("the step's lifetime is not one this server accepts");
+  if (t >= exp + TOLERANCE_MS) throw bad("the step has expired");
+  return { id: c.jti };
+}
+
+function decode(part: string): unknown {
+  try { return JSON.parse(Buffer.from(part, "base64url").toString("utf8")); } catch { return undefined; }
 }
 
 /** Whether KIFF's state allows the step now. */
