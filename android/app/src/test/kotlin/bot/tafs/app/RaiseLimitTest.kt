@@ -210,6 +210,9 @@ class RaiseLimitTest {
       """{"words":"Raise","from_cents":120000}""",
       """{"words":"Raise","from_cents":120000,"currency":"euro"}""",
       """{"words":"Raise","from_cents":120000,"currency":"ZZZ"}""",
+      // A code the platform knows but ISO gives no digits (gold) or no longer lists (HRK): no limit, never one at 2.
+      """{"words":"Raise","from_cents":120000,"currency":"XAU"}""",
+      """{"words":"Raise","from_cents":120000,"currency":"HRK"}""",
       """{"words":"Raise","currency":"EUR"}""",
       """{"words":"Raise","from_cents":-1,"currency":"EUR"}""",
     )) assertNull(json, offer(json).limitNow)
