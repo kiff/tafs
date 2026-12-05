@@ -52,8 +52,9 @@ enum HoldNotification {
         let words = words(hold, taf: taf, zone: zone)
         content.title = words.title
         content.body = words.body
-        // A purchase is never approved from its notification: Refuse only, and a tap opens its card.
-        if hold.purchaseBlock != nil || hold.partlyRead, content.categoryIdentifier == "hold" {
+        // A purchase is never approved from its notification, nor a held install (only its version going live answers
+        // it): Refuse only, and a tap opens its card.
+        if hold.purchaseBlock != nil || hold.partlyRead || hold.action == "version_install", content.categoryIdentifier == "hold" {
             content.categoryIdentifier = refuseOnlyCategory
         }
     }

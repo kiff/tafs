@@ -50,8 +50,10 @@ final class LockScreen {
                 content.interruptionLevel = .timeSensitive
                 if let kiffID = call.kiffID {
                     content.userInfo = ["open": "needs-you", "hold_id": kiffID]
-                    // A purchase is approved only from its own card: its notification offers Refuse only.
+                    // A purchase is approved only from its own card, and a held install only by its version going live: their
+                    // notifications offer Refuse only.
                     content.categoryIdentifier = call.purchase != nil || call.purchaseUnreadable == true || call.partlyRead == true
+                        || call.heldInstall == true
                         ? HoldNotification.refuseOnlyCategory : AlertAnswers.holdCategory
                 } else {
                     content.userInfo = ["open": "needs-you"]

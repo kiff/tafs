@@ -309,7 +309,8 @@ struct TafKnobView: View {
         } ?? (knob.why ?? knob.does.label)
         return Button {
             if let call = heldCall {
-                if call.approvableOnce, manages, !busy { approve(call) }
+                // A held install is never approved here: only its version going live answers it.
+                if call.approvableOnce, call.heldInstall != true, manages, !busy { approve(call) }
                 return
             }
             if item?.ok == "coach" { askCoach(); return }
@@ -349,7 +350,7 @@ struct TafKnobView: View {
     }
 
     private var hint: String {
-        if let call = heldCall { return call.approvableOnce ? Self.approveOnce : "" }
+        if let call = heldCall { return call.approvableOnce && call.heldInstall != true ? Self.approveOnce : "" }
         guard chosen != nil else { return Self.tapARing }
         if chosenItem?.ok == "approve" { return Words.Approval.approveWith(biometry: Biometry.name) }
         if let tap = chosenItem?.tap { return tap }
