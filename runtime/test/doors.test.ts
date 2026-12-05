@@ -3214,12 +3214,18 @@ describe("a door's own send: what the owner gives to connect it", () => {
     expect(previewed).toEqual([body]);
     expect(cards[0].lines).toEqual([`KIFF's line for ${body.cards[0].id}`]);
     expect(card_title).toBe("Refunds' Card");
+    // door_answer's rule names the count of the Card drafted here.
+    expect(read.send_connect.words.rule.replace("{count}", String(body.cards[0].aggregates[0].limit))).toContain(`up to ${body.cards[0].aggregates[0].limit} a day`);
     // The openings KIFF filled at preview are signed with the body, at its top level, and only there.
     const opened = (await reading(w, connected, [], [], "sha256:door")()).send_connect.card;
     expect(opened.body).toEqual({ ...body, openings_digest: "sha256:door" });
     expect(opened).not.toHaveProperty("openings_digest");
-    // One Card in force: only the other is drafted. Both: nothing is offered.
-    expect((await reading(w, connected, [body.cards[0].id])()).send_connect.card.body.cards.map((c: { id: string }) => c.id)).toEqual([body.cards[1].id]);
+    // One Card in force: only the other is drafted. Both: nothing is offered. With door_answer's in force, its count may
+    // be the owner's own, so the rule isn't said.
+    const rest = (await reading(w, connected, [body.cards[0].id])()).send_connect;
+    expect(rest.card.body.cards.map((c: { id: string }) => c.id)).toEqual([body.cards[1].id]);
+    expect(rest.words.rule).toBeUndefined();
+    expect(rest.words.other).toBeTruthy();
     const done = await reading(w, connected, body.cards.map((c: { id: string }) => c.id))();
     expect(done.send_connect).toBeUndefined();
     expect(done.doors).toHaveLength(1);

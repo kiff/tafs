@@ -436,7 +436,12 @@ has an open email door and a tool isn't connected at this server yet, or a Card 
   Because both tools are marked `control` on the account's control server, KIFF counts their class as reviewed. So
   once KIFF answers a reviewed class within its count, `door_answer`'s Card answers sends to the paired addresses
   within its count without asking the owner, and only the next one asks. `door_send`'s count of 0 still asks every time.
-- **`words`** (`title`, `intro`, `other`): the step's words in the person's language.
+- **`words`** (`title`, `intro`, `other`, and `rule` with door_answer): the step's words in the person's language.
+  `rule` is what door_answer's Card sets: "Answers to these addresses, up to {count} a day, go without asking; any
+  other send asks you." `{count}` is a slot: the app fills it with the count of the door_answer Card it signs
+  (`aggregates[0].limit`), so a count the owner changed before signing is the one it says. An app draws it in place of
+  `other`, with the addresses listed above it. It isn't sent once door_answer's Card is in force, since nothing is
+  signed then.
 
 `door_answer` is offered only with 1 to 100 paired addresses, which its Card can list (KIFF's most on one scope);
 otherwise only `door_send`. It's read from KIFF each time: gone once both tools are connected and both Cards are in

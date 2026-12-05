@@ -955,6 +955,7 @@ export const et: Words = {
   ds_door_answer: "Vasta: saadab ühe sinu kinnitatud kindlatest vastustest selle nime järgi ainult aadressidele, mis tema Card loetleb.",
   ds_door_send: "Saada: saadab tema kirjutatud sõnumi alles siis, kui sa selle sõnumi kinnitad.",
   ds_other: "Sõnum mis tahes muule aadressile ootab sind.",
+  ds_cards_rule: (n: string) => `Vastused neile aadressidele, kuni ${n} päevas, lähevad sinult küsimata; iga muu saatmise korral küsitakse sinult.`,
   card_step_title: "Lase Coachil sinuga tafe ehitada",
   card_step_allows: "Nii saab Coach vaadata sinu tafe, neid käivitada ning uusi versioone koostada ja proovida, igaüks allpool olevate päevapiirangute piires. Ainult siis, kui lülitad juhtimise sisse, saab see ka selles seadmes rakendust näha ja kasutada.",
   card_step_asks: "Versiooni paigaldamine, tafi tulemuste sihtkoha valimine, missiooni loomine ja sinu ettevõtte kirjelduse salvestamine ootavad alati sind jaotises „Vajab sind“. Tafile ülesande andmine või versiooni proovimine ootab sind pärast päevapiirangut; kõik muu üle piirangu lükatakse tagasi.",
