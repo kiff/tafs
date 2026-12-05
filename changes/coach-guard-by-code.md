@@ -1,1 +1,0 @@
-- Coach's setup steps are shown as not made only when the connection server's own code says Coach asked the wrong way. A refusal that only reads like one is now shown as the app's, so a vendor's refusal is never hidden. Threads from before read as they did.
