@@ -594,12 +594,21 @@ final class TafsCloud {
                 return Money(minor: Int64(fromCents), currency: currency, scale: Self.minorDigits(currency))
             }
 
-            /// How many digits a currency's smallest unit has (2 for EUR, 0 for JPY), as the system knows it.
+            /// How many digits a currency's smallest unit has: ISO 4217's exponent (its minor unit), which tafs cloud counts
+            /// `from_cents` in. 2 for most, the codes below otherwise, as the Mac's `Usage.Balance.Raise.decimals` and Linux's
+            /// `money::minor_digits` keep it. Never the formatter's display digits, which differ for HUF, IDR, COP (0 drawn, 2
+            /// counted) and IQD (0 drawn, 3 counted), so a limit would read 100 or 1,000 times too large.
             static func minorDigits(_ currency: String) -> Int {
-                let f = NumberFormatter()
-                f.numberStyle = .currency
-                f.currencyCode = currency
-                return f.maximumFractionDigits
+                switch currency {
+                case "BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX", "UYI", "VND", "VUV", "XAF", "XOF", "XPF":
+                    return 0
+                case "BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND":
+                    return 3
+                case "CLF", "UYW":
+                    return 4
+                default:
+                    return 2
+                }
             }
 
             /// "The spend limit is €1,200.00 now.", when tafs cloud names the currency.
