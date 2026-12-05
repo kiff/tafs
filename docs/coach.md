@@ -676,6 +676,14 @@ no longer that version, the card says it was replaced. The same draft also shows
 Setup, marked not live, where it can be made live too ([taf-screen.md](taf-screen.md)). On
 Android: `KnobDraftCard`.
 
+Once a version is live, Coach shows `{type: "app_event", taf_id, version, trigger}` for each app event
+it still waits on (the knob's `waits_on_owner`). The app draws that card from the live dial's stop
+named by `trigger`: its label, its words and its state, all tafs cloud's. **Approve** is the dial's
+own approval (the approval key, then planque's subscription, then tafs cloud's record), and the card
+is answered approved. **Not now** answers it declined. When the knob's live version isn't the card's,
+or the stop isn't there, the card says a newer dial replaced it and approves nothing. On Android:
+`AppEventCard`.
+
 ## Improving a taf
 
 **Improve** on a taf (`POST /v1/tafs/{id}/improve`) starts a Coach conversation on that

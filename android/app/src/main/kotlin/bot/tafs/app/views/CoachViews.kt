@@ -503,6 +503,8 @@ class CoachActions(
   /** A taf's dial, read again; and Coach's dial draft made live (the version switch), both by taf id. */
   val loadKnob: suspend (String) -> Unit = {},
   val confirmKnob: suspend (String) -> Boolean = { false },
+  /** Approves an app's event on a taf's live dial, by taf id and stop id: the dial's own approval ([AppModel.approveKnobEvent]). */
+  val approveEvent: suspend (String, String) -> Boolean = { _, _ -> false },
   /** Approves a drive card: the approval key, behind the fingerprint, signs the drive's Start (docs/drive.md). */
   val approveDrive: (SetupComponent) -> Unit = {},
   /**
@@ -548,6 +550,7 @@ fun CoachCard(shown: ShownComponent, state: AppState, actions: CoachActions) {
     "approval" -> ApprovalCard(c, shown.session.ifEmpty { null } ?: state.coachChat, state, answered, error, actions, settled = shown.answer?.answer)
     "sign_in" -> SignInCard(c, state, answered, error, actions)
     "knob" -> KnobDraftCard(c, state, answered, error, actions)
+    "app_event" -> AppEventCard(c, state, answered, error, actions)
     // Coach's drafted door "From another application" (ApiDoorViews.kt), behind its switch.
     "door" -> if (bot.tafs.app.kiff.ApiDoorFeature.on) DoorDraftCard(c, state, actions)
     "drive" -> DriveCard(shown, state, answered, error, actions)
@@ -1093,6 +1096,55 @@ fun ProfileWordsLines(words: bot.tafs.app.kiff.ProfileWords) {
   Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
     words.lines.forEach { line ->
       Text(line.text, style = scaled(13, color = if (line.caution) Theme.amberText else Theme.ink))
+    }
+  }
+}
+
+/**
+ * Coach's app-event card (approvals in Coach): after a version goes live, one card for each app event it waits on, so the owner
+ * approves it where they are. Everything is the live dial's: the stop's label, words and state, and its Approve is the dial's own
+ * ([CoachActions.approveEvent]: the approval key, then planque, then tafs cloud's record). Whether it's approved is tafs cloud's
+ * answer. A card whose version is no longer the live one says a newer dial replaced it and approves nothing.
+ */
+@Composable
+private fun AppEventCard(c: SetupComponent, state: AppState, answered: String?, error: String?, actions: CoachActions) {
+  val taf = c.knobTaf?.let { id -> state.tafs.firstOrNull { it.cloudId == id || it.id == id } }
+  val scope = rememberCoroutineScope()
+  if (taf != null) LaunchedEffect(taf.id, c.version) { actions.loadKnob(taf.id) }
+  if (answered != null) {
+    Text(answered, style = scaled(14, FontWeight.Medium, Theme.dim), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    return
+  }
+  val knob = taf?.let { state.knobs[it.id] }
+  val stop = c.trigger?.let { knob?.item(it) }?.takeIf { it.kind == "app_event" }
+  Panel(stroke = Theme.amber.copy(alpha = 0.45f)) {
+    when {
+      taf == null || knob == null -> Text(Words.Common.loading, style = scaled(14, color = Theme.soft))
+      // Not the live dial's any more, or no such stop on it: nothing to approve here.
+      stop == null || (c.version != null && knob.version != c.version) -> Text(bot.tafs.app.model.KnobWords.REPLACED, style = scaled(14, color = Theme.soft))
+      else -> {
+        Eyebrow(stop.label, Theme.amberText)
+        Text(stop.words, style = scaled(14, color = Theme.ink))
+        if (stop.approval?.needed != true) {
+          // Approved, in tafs cloud's word for it.
+          stop.state?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, FontWeight.SemiBold, Theme.soft)) }
+        } else {
+          error?.let { Text(it, style = scaled(13, color = Theme.no)) }
+          state.knobErrors[taf.id]?.let { Text(it, style = scaled(13, color = Theme.no)) }
+          val busy = taf.id in state.approvingEvent
+          Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            ApprovalGate {
+              OutlineButton(
+                stop.tap?.takeIf { it.isNotBlank() } ?: bot.tafs.app.model.KnobWords.APPROVE_ONCE,
+                { scope.launch { if (actions.approveEvent(taf.id, stop.id)) actions.answer("app_event", c.id, "approved") } },
+                Modifier.weight(1f).confirms(),
+                enabled = !busy,
+              )
+            }
+            OutlineButton(Words.Common.notNow, { actions.answer("app_event", c.id, "declined") }, Modifier.weight(1f), color = Theme.soft, enabled = !busy)
+          }
+        }
+      }
     }
   }
 }
