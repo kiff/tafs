@@ -444,6 +444,14 @@ describe("a refusal's kind from planque's own code, never its words", () => {
     expect(refusalKind(permit)).toBe("sign_in");
   });
 
+  it("reads an app that couldn't be reached before sending as one to try later, by its code", () => {
+    const unreachable = "Not sent: the app could not be reached. Nothing was sent.";
+    expect(refusalKind(unreachable, "vendor_unreachable")).toBe("later");
+    expect(coachGuard("vendor_unreachable")).toBe(false);
+    // Negative: with no code, the same words aren't read as a wait.
+    expect(refusalKind(unreachable)).toBe("other");
+  });
+
   it("reads a value planque couldn't check as later, never as Coach's argument", () => {
     const why = "Refused by planque: argument iban can't be checked: get_organization couldn't be read. Nothing was sent.";
     expect(coachGuard("values_unchecked")).toBe(false);
