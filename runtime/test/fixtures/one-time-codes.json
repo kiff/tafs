@@ -33,11 +33,10 @@
     "kod pocztowy 00-950",
     "מיקוד 6100000",
     "कोडिंग 2024",
-    "Ihr Code lautet 48٢٩13",
     "Tan 1234"
   ],
   "next": {
-    "note": "Round 6, not yet read by any engine: the masked and kept cases the code-label rules in every site language must answer, moved into masked and kept by the change that wires them in chrome/src/mask.js and runtime/src/cloud/page-codes.ts (planque vendors this file with internal/browser/codes.go). The rules: a label has no letter or digit (\\p{L}, \\p{N}) just before or after it, a mark or a ZWNJ not counting as one; in a joined script (th, lo, km, ja, zh-Hans, zh-Hant, ko, he, ar, ur) a label has no boundary; a code's digits are any decimal digit (\\p{Nd}), one script per run, with no digit just before or after; case folds simply in both engines, and the tr labels hold İ themselves (az's too, once its labels go in); a word in a language's case_sensitive is matched as written, never folded; one optional 'your' may follow the code word where a language puts it after. labels are each language's words from the site-language table: named (a phrase that alone names a one-time code, its digits within 40 characters), your (before the code word), your_after (after it), word (a bare code word, its suffixed forms too), is (the joiners besides : and ：) and other (a word before code that makes it another kind of code); a reader holds the same words, a test comparing them. joined lists the languages whose labels need no boundary. The languages in native_read_pending keep their words here and none is wired, nor has a case, until a native read is in.",
+    "note": "Round 6, not yet read by any engine: the masked and kept cases the code-label rules in every site language must answer, moved into masked and kept by the change that wires them in chrome/src/mask.js and runtime/src/cloud/page-codes.ts (planque vendors this file with internal/browser/codes.go). The rules: a label has no letter or digit (\\p{L}, \\p{N}) just before or after it, a mark or a ZWNJ not counting as one; in a joined script (th, lo, km, ja, zh-Hans, zh-Hant, ko, he, ar, ur) a label has no boundary; a code's digits are a run of any decimal digits (\\p{Nd}), whatever their scripts, with no digit just before or after, and a digit group a dash joins to another digit group, before or after, is part of a longer number; case folds simply in both engines, and the tr labels hold İ themselves (az's too, once its labels go in); a word in a language's case_sensitive is matched as written, never folded; one optional 'your' may follow the code word where a language puts it after. labels are each language's words from the site-language table: named (a phrase that alone names a one-time code, its digits within 40 characters), your (before the code word), your_after (after it), word (a bare code word, its suffixed forms too), is (the joiners besides : and ：) and other (a word before code that makes it another kind of code); a reader holds the same words, a test comparing them. joined lists the languages whose labels need no boundary. The languages in native_read_pending keep their words here and none is wired, nor has a case, until a native read is in.",
     "masked": [
       ["Il tuo codice di verifica è 482913", "Il tuo codice di verifica è [masked]"],
       ["O seu código de verificação é 482913", "O seu código de verificação é [masked]"],
@@ -54,7 +53,9 @@
       ["您的验证码是４８２９１３", "您的验证码是[masked]"],
       ["رمز التحقق الخاص بك هو 482913", "رمز التحقق الخاص بك هو [masked]"],
       ["رمز التحقق الخاص بك هو ٤٨٢٩١٣", "رمز التحقق الخاص بك هو [masked]"],
-      ["رمزك: 4821", "رمزك: [masked]"],
+      ["رمز التحقق الخاص بك هو ۴۸۲۹۱۳", "رمز التحقق الخاص بك هو [masked]"],
+    ["Ihr Code lautet 48٢٩13", "Ihr Code lautet [masked]"],
+    ["رمزك: 4821", "رمزك: [masked]"],
       ["הקוד שלך הוא 482913", "הקוד שלך הוא [masked]"],
       ["Ο κωδικός επαλήθευσης είναι 482913", "Ο κωδικός επαλήθευσης είναι [masked]"],
       ["Ο κωδικός σας είναι 4821", "Ο κωδικός σας είναι [masked]"],
