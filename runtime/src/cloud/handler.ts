@@ -7415,13 +7415,16 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
  * couldn't be switched, or follow-ups that couldn't be listed, answer 502 saying so: a wake may still run.
  */
 async function pauseAll(tenant: string, taf: Taf, on: boolean, deps: Deps): Promise<Schedule | undefined> {
-  for (let attempt = 0; attempt < 2; attempt++) {
+  let kept = false;
+  for (let attempt = 0; attempt < 2 && !kept; attempt++) {
     const cur = await deps.tafs.get(tenant, taf.id);
-    if (!cur) break;
+    if (!cur) { kept = true; break; }
     const next: Taf = { ...cur };
     if (on) delete next.paused; else next.paused = true;
-    if (await deps.tafs.putIf(tenant, next, cur)) break;
+    kept = await deps.tafs.putIf(tenant, next, cur);
   }
+  // The record is what stops an app's event (doors/inbound.ts): a pause not kept is said, never answered as done.
+  if (!kept) throw new HTTPError(503, `${taf.name} couldn't be ${on ? "resumed" : "paused"} just now; try again`);
   return switchSchedules(tenant, taf, on, deps);
 }
 
