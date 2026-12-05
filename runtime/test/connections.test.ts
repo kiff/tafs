@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type AccountConnection, accountConnections, accountConnectionsAndChromes, browserLine, chatLeftAgents, chromeLine, requestedAgents, connectionLines, documentConnections, DOCUMENT_CONNECTIONS_TIMEOUT_MS, grantTools, GRANT_TOOLS_TIMEOUT_MS, MAX_CHROMES, MAX_DOCUMENT_CONNECTIONS, GUIDES_LINES, heldGuides, MAX_CONNECTIONS, MAX_GUIDES, withConnections } from "../src/cloud/connections.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { entryOf } from "../src/cloud/coach-skills.js";
+import { wordsIn } from "../src/cloud/words/index.js";
 
 const stripe: AccountConnection = { agent: "cb", vendor: "Stripe", kind: "vendor_sign_in", server: "https://mcp.stripe.com", status: "connected" };
 
@@ -78,6 +79,28 @@ describe("the account's connections, as Coach starts with them", () => {
       expect(ownerWords(text)).toBe(ownerWords(opened));
       expect(entryOf(text)).toBe(entryOf(opened));
     }
+  });
+});
+
+describe("who keeps each connection, on Coach's lines", () => {
+  it("says it in Connect apps' own words, in the conversation's language, and nothing for a browser or an unnamed provider", () => {
+    const conns: AccountConnection[] = [
+      stripe,
+      { agent: "cb", vendor: "Pipedrive", kind: "provider", entry: "connector:composio:pipedrive", status: "connected" },
+      { agent: "cb", vendor: "Help desk", kind: "key", api: { url: "https://api.example/openapi.json" }, status: "connected" },
+      { agent: "cb", vendor: "Other", kind: "provider", entry: "connector:elsewhere:other", status: "connected" },
+      { agent: "cb", vendor: "Browser", kind: "browser", status: "connected" },
+    ];
+    const tafs = new Map([["cb", "Chargebacks"]]);
+    expect(connectionLines(conns, tafs, undefined, wordsIn("fr"))).toEqual([
+      "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: Conservée chiffrée par tafs",
+      "- Pipedrive, for Chargebacks: provider, entry connector:composio:pipedrive; holds: Conservée par Composio",
+      "- Help desk, for Chargebacks: key, api https://api.example/openapi.json; holds: Conservée chiffrée par tafs",
+      "- Other, for Chargebacks: provider, entry connector:elsewhere:other",
+      "- Browser, for Chargebacks: browser",
+    ]);
+    // English unless told otherwise.
+    expect(connectionLines(conns.slice(1, 2), tafs)).toEqual(["- Pipedrive, for Chargebacks: provider, entry connector:composio:pipedrive; holds: Composio holds it"]);
   });
 });
 

@@ -8,7 +8,7 @@
 import { HIDDEN } from "./brand.js";
 import type { Fetch } from "./kiff.js";
 import { routeHolder, TAFS_KEEPER } from "./connect.js";
-import { en } from "./words/en.js";
+import { en, type Words } from "./words/en.js";
 
 /** Opens the lines about the account's connections, before the owner's words. */
 export const CONNECTIONS_LINES = "[tafs connections]";
@@ -245,7 +245,7 @@ const UNUSED_OFFERED = new Set(["listed", "connected"]);
  * for a new one (connect-an-app@39). Never one under a live taf's agent or the other form of its name, one that
  * isn't signed in, or one with no day it was asked.
  */
-export function connectionLines(conns: AccountConnection[], tafs: Map<string, string>, live?: Set<string>): string[] {
+export function connectionLines(conns: AccountConnection[], tafs: Map<string, string>, live?: Set<string>, w: Words = en): string[] {
   const out: string[] = [];
   for (const c of conns) {
     const unused = live !== undefined && !live.has(c.agent) && ![...live].some((k) => otherForm(c.agent, k))
@@ -261,7 +261,7 @@ export function connectionLines(conns: AccountConnection[], tafs: Map<string, st
     const status = c.status && c.status !== "connected" ? `; ${c.status}` : "";
     // Every write of such an app asks the owner: a new taf reusing it is drafted that way from its first question.
     const held = c.on_demand ? "; on_demand" : "";
-    const holds = holdsWords(c);
+    const holds = holdsWords(c, w);
     out.push(`- ${c.vendor}, for ${line(taf, 60)}: ${c.kind}${how}${way}${holds ? `; holds: ${holds}` : ""}${mode}${status}${held}`);
     if (out.length === MAX_CONNECTIONS) break;
   }
@@ -271,12 +271,13 @@ export function connectionLines(conns: AccountConnection[], tafs: Map<string, st
 /**
  * Who keeps a connection's sign-in or key, in Connect apps' own words (connect.ts routeHolder): a provider's route
  * by the provider KEEPERS names ("Composio holds it"), a vendor's own sign-in or a key by tafs ("tafs keeps it
- * encrypted"), else nothing. Coach says only these words, so it never names a holder itself, nor the app's maker.
+ * encrypted"), else nothing, in the conversation's language as the phone says them. Coach says only these words, so it
+ * never names a holder itself, nor the app's maker.
  */
-export function holdsWords(c: Pick<AccountConnection, "kind" | "entry">): string | undefined {
+export function holdsWords(c: Pick<AccountConnection, "kind" | "entry">, w: Words = en): string | undefined {
   const holder = c.kind === "vendor_sign_in" || c.kind === "key" ? TAFS_KEEPER
     : c.kind === "provider" && c.entry ? routeHolder(c.entry) : undefined;
-  return holder === undefined ? undefined : holder === TAFS_KEEPER ? en.apps_kept_encrypted : en.apps_held_by(holder);
+  return holder === undefined ? undefined : holder === TAFS_KEEPER ? w.apps_kept_encrypted : w.apps_held_by(holder);
 }
 
 /**
