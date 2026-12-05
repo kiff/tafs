@@ -135,7 +135,7 @@ describe("Coach's skills, as files", () => {
       // with no tools has rules: [], agreed (a test purchase's second draft, 30 Nov, refused for "Open a page").
       // a-browser-taf at 2,185 (@20: a taf that pays at checkouts runs in the hosted browser, browse reason pays; a test purchase, 30 Nov, forced a chat taf that pays to reason door); at 2,175 (@19: a pay's grant carries KIFF's purchase rule; @18: the category and its filters for the cheapest, and its seller and delivery; @17 adds how a taf names its links; @16: a list read by the shop's own sort); at 1,880: its Card names the grant's own tools (browse_open_4vxj; KIFF refused a Card naming
       // browse_open), and a taf opens one page at a time (seven opens at once stalled the owner's Chrome, 29 Nov).
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2250, "connect-an-app": 2520, "draft-the-card": 3150, "name-the-tools": 1980, "a-browser-taf": 2320, "the-dial": 1920 };
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2250, "connect-an-app": 2520, "draft-the-card": 3175, "name-the-tools": 1980, "a-browser-taf": 2320, "the-dial": 1920 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -198,11 +198,12 @@ describe("Coach's core", () => {
   });
 
   // KIFF fills a draft's irreversible openings from its own classes, and the Card's lines name them; delete and money open
-  // only when the grant names them, which Coach writes only for a tool the owner asked to run (draft-the-card@71).
-  it("leaves irreversible openings to KIFF, and opens delete or money only for a tool the owner asked to run", () => {
+  // only when the grant names them, which Coach writes only for a tool the owner chose, on its own or asked each time, and
+  // money only on a tool that declares an amount (draft-the-card@71, at 3,175).
+  it("leaves irreversible openings to KIFF, and opens delete or money only for a tool the owner chose, money only with a declared amount", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(body).toContain("Never write opens yourself: KIFF adds them, and the Card's lines name each.");
-    expect(body).toContain('Only a tool the owner asked to run that deletes or moves money gets opens [{class: "delete"}] or [{class: "money"}], as a browser\'s pay.');
+    expect(body).toContain('Only a tool the owner chose that deletes or moves money, on its own or asked each time, gets opens [{class: "delete"}] or [{class: "money"}], as a browser\'s pay; money only on a tool that declares an amount.');
     expect(body).not.toContain('{class: "irreversible"}');
   });
 
