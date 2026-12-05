@@ -281,7 +281,7 @@ export type DoorTool = (typeof DOOR_TOOL_NAMES)[number];
  * The owner's connect card's words, in English when the words have none in their language yet (keys `ds_*`). They say
  * what each tool does, never who it writes to or how often: the taf's Card, drafted next, says that in KIFF's own lines.
  */
-type ConnectWords = Pick<Words, "ds_title" | "ds_intro" | "ds_door_answer" | "ds_door_send" | "ds_other">;
+type ConnectWords = Pick<Words, "ds_title" | "ds_intro" | "ds_door_answer" | "ds_door_send" | "ds_other" | "ds_cards_rule">;
 
 /**
  * A taf's own name in KIFF for a door tool: the tool and the taf's id, so two tafs' doors never share a connection
@@ -351,10 +351,12 @@ export function doorToolsFor(paired: readonly string[]): DoorTool[] {
  * connection is in verify mode at this server, with KIFF's operation id and `to` as its resource argument. With every
  * tool connected, `cards` names the tools whose Cards the caller drafts, leaving out those KIFF holds in force.
  */
-export function doorSendConnect(taf: { id: string; name: string }, url: string, there: ReadonlyArray<{ name: string; url?: string }>, paired: readonly string[], w: ConnectWords = en): { connect?: { body: { connections: unknown[] }; lines: string[] }; cards?: DoorTool[]; words: { title: string; intro: string; other: string } } | undefined {
+export function doorSendConnect(taf: { id: string; name: string }, url: string, there: ReadonlyArray<{ name: string; url?: string }>, paired: readonly string[], w: ConnectWords = en): { connect?: { body: { connections: unknown[] }; lines: string[] }; cards?: DoorTool[]; words: { title: string; intro: string; other: string; rule?: string } } | undefined {
   const tools = doorToolsFor(paired);
   const missing = tools.filter((t) => !there.some((c) => c.name === doorToolName(t, taf.id) && c.url === url));
-  const words = { title: w.ds_title(taf.name), intro: w.ds_intro(taf.name), other: w.ds_other };
+  // With door_answer, the rule its Card sets: answers to the paired addresses go within the drafted count, any other send asks.
+  const words = { title: w.ds_title(taf.name), intro: w.ds_intro(taf.name), other: w.ds_other,
+    ...(tools.includes("door_answer") ? { rule: w.ds_cards_rule(String(DOOR_ANSWER_PER_DAY)) } : {}) };
   if (!missing.length) return { cards: tools, words };
   const line = (t: DoorTool) => (t === "door_answer" ? w.ds_door_answer : w.ds_door_send);
   return {

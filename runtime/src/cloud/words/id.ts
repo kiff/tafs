@@ -955,6 +955,7 @@ export const id: Words = {
   ds_door_answer: "Jawab: mengirim salah satu jawaban tetap yang Anda setujui, berdasarkan namanya, hanya ke alamat yang tercantum di Card-nya.",
   ds_door_send: "Kirim: mengirim pesan yang ditulisnya, hanya setelah Anda menyetujui pesan itu.",
   ds_other: "Pesan ke alamat lain mana pun menunggu Anda.",
+  ds_cards_rule: (n: string) => `Jawaban ke alamat-alamat ini, hingga ${n} sehari, terkirim tanpa bertanya; pengiriman lain apa pun bertanya kepada Anda.`,
   card_step_title: "Biarkan Coach membangun taf bersama Anda",
   card_step_allows: "Dengan ini Coach dapat melihat taf Anda, menjalankannya, serta menyusun dan mencoba versi baru, masing-masing dalam batas harian di bawah. Hanya selama Anda menyalakan mode kemudi, Coach juga dapat melihat dan memakai aplikasi di perangkat ini.",
   card_step_asks: "Memasang versi, memilih ke mana hasil taf dikirim, membuat misi, dan menyimpan deskripsi bisnis Anda selalu menunggu Anda di \"Menunggu Anda\". Memberi taf tugas atau mencoba versi menunggu Anda setelah melewati batas hariannya; hal lain di atas batas ditolak.",

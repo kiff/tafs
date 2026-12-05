@@ -955,6 +955,7 @@ export const lv: Words = {
   ds_door_answer: "Atbildēt: nosūta vienu no tevis apstiprinātajām noteiktajām atbildēm pēc tās nosaukuma, tikai uz adresēm, ko norāda tā Card.",
   ds_door_send: "Sūtīt: nosūta tā uzrakstītu ziņu tikai tad, kad tu šo ziņu apstiprini.",
   ds_other: "Ziņa uz jebkuru citu adresi gaida tevi.",
+  ds_cards_rule: (n: string) => `Atbildes uz šīm adresēm, līdz ${n} dienā, tiek sūtītas bez jautāšanas; jebkura cita sūtīšana jautā tev.`,
   card_step_title: "Ļauj Coach veidot taf kopā ar tevi",
   card_step_allows: "Tā Coach var skatīt tavus taf, tos palaist un sagatavot un izmēģināt jaunas versijas, katru reizi zemāk norādīto dienas limitu robežās. Tikai kamēr tu ieslēdz vadību, tas var arī redzēt un izmantot lietotni šajā ierīcē.",
   card_step_asks: "Versijas instalēšana, taf rezultātu mērķa izvēle, misijas izveide un tava uzņēmuma apraksta saglabāšana vienmēr gaida tevi sadaļā “Gaida tevi”. Uzdevuma došana taf vai versijas izmēģināšana gaida tevi pēc dienas limita; viss cits virs limita tiek atteikts.",

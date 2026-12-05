@@ -955,6 +955,7 @@ export const cs: Words = {
   ds_door_answer: "Odpovědět: pošle jednu z pevných odpovědí, které jste schválili, podle jejího názvu, jen na adresy, které uvádí jeho Card.",
   ds_door_send: "Odeslat: pošle zprávu, kterou napsal, až když tuto zprávu schválíte.",
   ds_other: "Zpráva na jakoukoli jinou adresu čeká na vás.",
+  ds_cards_rule: (n: string) => `Odpovědi na tyto adresy, nejvýše ${n} denně, odcházejí bez ptaní; každé jiné odeslání se vás zeptá.`,
   card_step_title: "Nechte Coach tvořit tafy s vámi",
   card_step_allows: "Coach tak může prohlížet vaše tafy, spouštět je a připravovat a zkoušet nové verze, vše v denních limitech níže. Jen když zapnete řízení, může také vidět a používat aplikaci na tomto zařízení.",
   card_step_asks: "Instalace verze, volba, kam jdou výsledky tafu, vytvoření mise a uložení popisu vaší firmy vždy čekají na vás v „Potřebuje vás“. Zadání úkolu tafu nebo vyzkoušení verze na vás čeká po překročení denního limitu; cokoli jiného nad limit se odmítne.",

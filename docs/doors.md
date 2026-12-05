@@ -417,7 +417,10 @@ has an open email door and a tool isn't connected at this server yet, or a Card 
   `card_title`). tafs cloud drafts them, never Coach, so what the step says holds: both open `irreversible` and hold
   for the owner past their room; `door_answer`'s lists exactly the door's paired addresses on `to`, up to 10 a day;
   `door_send`'s holds every call (a count of 0).
-- **`words`** (`title`, `intro`, `other`): the step's words in the person's language.
+- **`words`** (`title`, `intro`, `other`, and `rule` with door_answer): the step's words in the person's language.
+  `rule` is what door_answer's Card sets, with the Card's drafted count: "Answers to these addresses, up to 10 a day,
+  go without asking; any other send asks you." An app draws it in place of `other`, with the addresses listed above it.
+  It isn't sent once door_answer's Card is in force, because the owner may have set that Card's count.
 
 `door_answer` is offered only with 1 to 100 paired addresses, which its Card can list (KIFF's most on one scope);
 otherwise only `door_send`. It's read from KIFF each time: gone once both tools are connected and both Cards are in

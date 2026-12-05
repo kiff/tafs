@@ -962,6 +962,7 @@ export const fr: Words = {
   ds_door_answer: "Répondre : envoie l'une des réponses fixes que vous avez approuvées, par son nom, uniquement aux adresses que liste sa Card.",
   ds_door_send: "Envoyer : envoie un message qu'il a écrit, uniquement une fois que vous avez approuvé ce message.",
   ds_other: "Un message vers toute autre adresse vous attend.",
+  ds_cards_rule: (n: string) => `Les réponses à ces adresses, jusqu’à ${n} par jour, partent sans vous demander ; tout autre envoi vous le demande.`,
   card_step_title: "Laissez Coach créer des tafs avec vous",
   card_step_allows: "Coach peut ainsi consulter vos tafs, les exécuter, et rédiger et essayer de nouvelles versions, chaque fois dans les limites quotidiennes ci-dessous. Seulement quand vous activez le pilotage, il peut aussi voir et utiliser l'app sur cet appareil.",
   card_step_asks: "Mettre une version en service, choisir où vont les résultats d'un taf, créer une mission et enregistrer la description de votre entreprise vous attendent toujours dans « Vous attend ». Donner une tâche à un taf ou essayer une version vous attend au-delà de sa limite quotidienne ; tout le reste au-delà de la limite est refusé.",

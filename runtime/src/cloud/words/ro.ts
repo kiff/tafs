@@ -955,6 +955,7 @@ export const ro: Words = {
   ds_door_answer: "Răspunde: trimite unul dintre răspunsurile fixe pe care le-ați aprobat, după numele lui, doar la adresele pe care le enumeră Cardul lui.",
   ds_door_send: "Trimite: trimite un mesaj scris de el, doar după ce aprobați acel mesaj.",
   ds_other: "Un mesaj către orice altă adresă vă așteaptă.",
+  ds_cards_rule: (n: string) => `Răspunsurile către aceste adrese, până la ${n} pe zi, pleacă fără să vă întrebe; orice altă trimitere vă întreabă.`,
   card_step_title: "Lăsați-l pe Coach să creeze tafuri cu dvs.",
   card_step_allows: "Astfel, Coach poate vedea tafurile dvs., le poate rula și poate redacta și încerca versiuni noi, de fiecare dată în limitele zilnice de mai jos. Doar cât activați conducerea, poate și vedea și folosi aplicația pe acest dispozitiv.",
   card_step_asks: "Instalarea unei versiuni, alegerea destinației rezultatelor unui taf, crearea unei misiuni și salvarea descrierii afacerii dvs. vă așteaptă mereu în „Vă așteaptă”. Darea unei sarcini unui taf sau încercarea unei versiuni vă așteaptă după limita zilnică; orice altceva peste limită este refuzat.",

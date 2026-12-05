@@ -962,6 +962,7 @@ export const es: Words = {
   ds_door_answer: "Responder: envía una de las respuestas fijas que aprobaste, por su nombre, solo a las direcciones que su Card indica.",
   ds_door_send: "Enviar: envía un mensaje que escribió, solo cuando apruebas ese mensaje.",
   ds_other: "Un mensaje a cualquier otra dirección te espera.",
+  ds_cards_rule: (n: string) => `Las respuestas a estas direcciones, hasta ${n} al día, se envían sin preguntar; cualquier otro envío te pregunta.`,
   card_step_title: "Deja que Coach cree tafs contigo",
   card_step_allows: "Así Coach puede ver tus tafs, ejecutarlos y redactar y probar nuevas versiones, siempre dentro de los límites diarios de abajo. Solo cuando activas el manejo, también puede ver y usar la app en este dispositivo.",
   card_step_asks: "Activar una versión, elegir adónde van los resultados de un taf, crear una misión y guardar la descripción de tu negocio siempre te esperan en «Te necesita». Darle una tarea a un taf o probar una versión te espera al pasar su límite diario; todo lo demás por encima del límite se rechaza.",

@@ -558,6 +558,7 @@ export const ptBR: Words = {
   ds_door_answer: "Responder: envia uma das respostas fixas que você aprovou, pelo nome, só para os endereços que o Card dele indica.",
   ds_door_send: "Enviar: envia uma mensagem que ele escreveu, só depois que você aprovar essa mensagem.",
   ds_other: "Uma mensagem para qualquer outro endereço espera por você.",
+  ds_cards_rule: (n: string) => `Respostas para estes endereços, até ${n} por dia, saem sem perguntar; qualquer outro envio pergunta a você.`,
   door_mail_about: (subject: string) => ` sobre "${subject}"`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: respondeu ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} respondeu ${who}${about}:`,

@@ -12504,7 +12504,9 @@ async function doorSendConnectOf(event: HTTPEvent, taf: Taf, doors: ReadonlyArra
     const tools = (step.cards ?? []).filter((t) => !active.has(doorCardID(t, taf.id)));
     if (!tools.length) return {};
     const body = doorCardsDraft(taf, paired, tools);
-    return { send_connect: { words: step.words, card: { body, ...(await previewDraft(token, body, deps.fetch, deps.kiffBase)) } } };
+    // The rule names door_answer's count only while its Card is the one drafted here: one in force may hold another.
+    const { rule, ...words } = step.words;
+    return { send_connect: { words: tools.includes("door_answer") && rule ? { ...words, rule } : words, card: { body, ...(await previewDraft(token, body, deps.fetch, deps.kiffBase)) } } };
   } catch (err) {
     console.error(`door send connect: KIFF didn't answer: ${(err as Error).message}`);
     return {};

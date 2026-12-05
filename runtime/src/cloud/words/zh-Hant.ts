@@ -955,6 +955,7 @@ export const zhHant: Words = {
   ds_door_answer: "回覆：依名稱寄出您核准過的固定回覆之一，只寄到它的 Card 列出的地址。",
   ds_door_send: "寄送：寄出它自己寫的訊息，但只在您核准該訊息之後。",
   ds_other: "寄往任何其他地址的訊息都會等您處理。",
+  ds_cards_rule: (n: string) => `寄給這些地址的回覆，每天最多 ${n} 封，會直接寄出不問您；其他任何寄送都會先問您。`,
   card_step_title: "讓 Coach 與您一起建立 taf",
   card_step_allows: "這讓 Coach 可以查看您的 taf、執行它們，並草擬及試用新版本，全部都在下方的每日上限內。只有在您開啟操作時，Coach 才能在這部裝置上查看及使用 App。",
   card_step_asks: "安裝版本、選擇 taf 結果的送往位置、建立任務，以及儲存您的商家說明，一律在「等您處理」中等待您。指派工作給 taf 或試用版本，超過每日上限後會等待您；其他超過上限的動作則會被拒絕。",
