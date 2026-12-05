@@ -264,6 +264,8 @@ export const zhHant: Words = {
   apps_used_by_none: "沒有 taf 使用",
   apps_whose_yours: "您的",
   apps_whose_company: "公司的",
+  apps_held_by: (holder: string) => `由 ${holder} 保管`,
+  apps_kept_encrypted: "由 tafs 加密保管",
   approval_confirm_first: "您的登入已完成，但尚未確認。請再次核准以確認。",
   approval_not_connected: (vendor: string) => `在 ${vendor} 的登入未完成，因此未連接任何內容。請再試著登入一次。`,
   approval_failed: (why: string) => `未連接：${why}`,

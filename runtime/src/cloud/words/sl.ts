@@ -264,6 +264,8 @@ export const sl: Words = {
   apps_used_by_none: "Ne uporablja je noben taf",
   apps_whose_yours: "Tvoje",
   apps_whose_company: "Podjetja",
+  apps_held_by: (holder: string) => `Hrani ${holder}`,
+  apps_kept_encrypted: "tafs hrani šifrirano",
   approval_confirm_first: "Vaša prijava je uspela, a še ni potrjena. Odobrite znova, da jo potrdite.",
   approval_not_connected: (vendor: string) => `Prijava pri ${vendor} ni bila dokončana, zato ni bilo nič povezano. Poskusite se prijaviti znova.`,
   approval_failed: (why: string) => `Ni povezano: ${why}`,

@@ -365,6 +365,8 @@ export const ar: Partial<Words> = {
   apps_used_by_none: "لا يستخدمه أي taf",
   apps_whose_yours: "لك",
   apps_whose_company: "الشركة",
+  apps_held_by: (holder: string) => `يحتفظ به ${holder}`,
+  apps_kept_encrypted: "يحتفظ به tafs مشفّرًا",
   work_waiting_answer: "بانتظار رد",
   work_waiting_event: (event) => `بانتظار حدث ${event} من التطبيق`,
   work_done_at: (t) => `تم في ${bare(t)}`,

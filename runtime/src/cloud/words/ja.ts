@@ -271,6 +271,8 @@ export const ja: Words = {
   apps_used_by_none: "どの taf も使用していません",
   apps_whose_yours: "あなた",
   apps_whose_company: "会社",
+  apps_held_by: (holder: string) => `${holder}が保管`,
+  apps_kept_encrypted: "tafsが暗号化して保管",
   approval_confirm_first: "サインインは完了しましたが、まだ確認されていません。確認するにはもう一度承認してください。",
   approval_not_connected: (vendor: string) => `${vendor}でのサインインが完了しなかったため、何も接続されていません。もう一度サインインしてみてください。`,
   approval_failed: (why: string) => `接続されていません：${why}`,

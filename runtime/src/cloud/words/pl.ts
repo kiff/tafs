@@ -270,6 +270,8 @@ export const pl: Words = {
   apps_used_by_none: "Nie używa jej żaden taf",
   apps_whose_yours: "Twoja",
   apps_whose_company: "Firma",
+  apps_held_by: (holder: string) => `Przechowuje ${holder}`,
+  apps_kept_encrypted: "tafs przechowuje zaszyfrowane",
   approval_confirm_first: "Logowanie się udało, ale nie jest jeszcze potwierdzone. Zatwierdź ponownie, aby je potwierdzić.",
   approval_not_connected: (vendor: string) => `Logowanie w ${vendor} nie zostało dokończone, więc nic nie zostało połączone. Zaloguj się ponownie.`,
   approval_failed: (why: string) => `Nie połączono: ${why}`,

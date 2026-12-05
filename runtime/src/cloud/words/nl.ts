@@ -270,6 +270,8 @@ export const nl: Words = {
   apps_used_by_none: "Door geen enkele taf gebruikt",
   apps_whose_yours: "Van jou",
   apps_whose_company: "Bedrijf",
+  apps_held_by: (holder: string) => `${holder} bewaart het`,
+  apps_kept_encrypted: "tafs bewaart het versleuteld",
   approval_confirm_first: "Je aanmelding is gelukt, maar nog niet bevestigd. Tik opnieuw op Goedkeuren om haar te bevestigen.",
   approval_not_connected: (vendor: string) => `Het inloggen bij ${vendor} is niet afgerond, dus er is niets gekoppeld. Log opnieuw in.`,
   approval_failed: (why: string) => `Niet gekoppeld: ${why}`,

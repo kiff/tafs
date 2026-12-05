@@ -264,6 +264,8 @@ export const th: Words = {
   apps_used_by_none: "ไม่มี taf ใดใช้",
   apps_whose_yours: "ของคุณ",
   apps_whose_company: "ของบริษัท",
+  apps_held_by: (holder: string) => `เก็บไว้โดย ${holder}`,
+  apps_kept_encrypted: "tafs เก็บไว้แบบเข้ารหัส",
   approval_confirm_first: "การเข้าสู่ระบบของคุณสำเร็จ แต่ยังไม่ได้ยืนยัน โปรดอนุมัติอีกครั้งเพื่อยืนยัน",
   approval_not_connected: (vendor: string) => `การเข้าสู่ระบบที่ ${vendor} ไม่เสร็จสมบูรณ์ จึงไม่มีสิ่งใดถูกเชื่อมต่อ ลองเข้าสู่ระบบอีกครั้ง`,
   approval_failed: (why: string) => `ไม่ได้เชื่อมต่อ: ${why}`,

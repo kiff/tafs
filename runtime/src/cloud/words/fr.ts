@@ -270,6 +270,8 @@ export const fr: Words = {
   apps_used_by_none: "Utilisée par aucun taf",
   apps_whose_yours: "À vous",
   apps_whose_company: "Entreprise",
+  apps_held_by: (holder: string) => `Conservé par ${holder}`,
+  apps_kept_encrypted: "Conservé chiffré par tafs",
   approval_confirm_first: "Votre connexion a abouti, mais elle n'est pas encore confirmée. Approuvez à nouveau pour la confirmer.",
   approval_not_connected: (vendor: string) => `La connexion à ${vendor} n'a pas abouti : rien n'a été connecté. Reconnectez-vous.`,
   approval_failed: (why: string) => `Non connecté : ${why}`,

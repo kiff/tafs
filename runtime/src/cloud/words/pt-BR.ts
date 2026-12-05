@@ -202,6 +202,7 @@ export const ptBR: Words = {
   apps_used_by: (names: string) => `Usado por ${names}`,
   apps_used_by_none: "Não usado por nenhum taf",
   apps_whose_yours: "Seu",
+  apps_kept_encrypted: "Fica com o tafs, criptografado",
   approval_confirm_first: "Seu login foi concluído, mas ainda não está confirmado. Aprove novamente para o confirmar.",
   approval_not_connected: (vendor: string) => `O login em ${vendor} não terminou, por isso nada foi conectado. Entre novamente.`,
   approval_failed: (why: string) => `Não conectado: ${why}`,
