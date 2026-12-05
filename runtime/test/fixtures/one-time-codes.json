@@ -43,7 +43,10 @@
     ["आपका OTP 482913 है", "आपका OTP [masked] है"],
     ["आपका सत्यापन कोड ४८२९१३ है", "आपका सत्यापन कोड [masked] है"],
     ["कोडों: 482913", "कोडों: [masked]"],
-    ["verification code‌: 482913", "verification code‌: [masked]"]
+    ["verification code‌: 482913", "verification code‌: [masked]"],
+    ["GİRİŞ KODU 482913", "GİRİŞ KODU [masked]"],
+    ["GÜVENLİK KODU 482913", "GÜVENLİK KODU [masked]"],
+    [" ‌code: 482913", " ‌code: [masked]"]
   ],
   "kept": [
     "Postal code: 75001",
