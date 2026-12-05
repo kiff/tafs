@@ -82,8 +82,9 @@ struct ChangeSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField(Words.NeedsYou.changeLabel, text: $typed, axis: .vertical)
-                        .lineLimit(3...8)
+                    // The Drive wrapper, as every field: an editor, since the words may run to a few lines.
+                    DriveField(Words.NeedsYou.changeLabel, text: $typed, kind: .editor)
+                        .frame(minHeight: 90)
                         .accessibilityIdentifier("held.change.field")
                 } header: {
                     Text(Words.NeedsYou.changeLabel)

@@ -300,7 +300,7 @@ final class KIFFAnswerTests: XCTestCase {
     /// never the hold, and the card draws KIFF's reason as before.
     func testAHeldMailSendReadsAsItWillLeave() throws {
         func held(_ mail: String) throws -> HeldCall {
-            let json = #"{"exceptions":[{"id":"ce_9","subject":"mail-taf","action":"GMAIL_REPLY_TO_THREAD","status":"held","created_at":"2026-10-14T10:41:00Z","reason_text":"Each send asks you first.\nTo: lucia@example.com","mail":"# + mail + "}]}"
+            let json = #"{"exceptions":[{"id":"ce_9","subject":"mail-taf","action":"GMAIL_REPLY_TO_THREAD","status":"held","breaches":[],"created_at":"2026-10-14T10:41:00Z","reason_text":"Each send asks you first.\nTo: lucia@example.com","mail":"# + mail + "}]}"
             let list = try KIFFClient.heldList(Data(json.utf8))
             return KIFFMapping.held(try XCTUnwrap(list.first), tafID: UUID())
         }
