@@ -962,7 +962,7 @@ export const pl: Words = {
   ds_door_answer: "Odpowiedz: wysyła jedną ze stałych odpowiedzi, które zatwierdziłeś, po jej nazwie, tylko na adresy wymienione w jego Card.",
   ds_door_send: "Wyślij: wysyła wiadomość, którą napisał, dopiero gdy zatwierdzisz tę wiadomość.",
   ds_other: "Wiadomość na każdy inny adres czeka na Ciebie.",
-  ds_cards_rule: (n: string) => `Odpowiedzi na te adresy, do ${n} dziennie, wychodzą bez pytania; każda inna wysyłka pyta Ciebie.`,
+  ds_cards_rule: (n: string) => `Odpowiedzi na te adresy, do ${n} dziennie, wychodzą bez pytania; każda inna wysyłka czeka na Twoją zgodę.`,
   card_step_title: "Pozwól Coachowi tworzyć z Tobą tafs",
   card_step_allows: "Dzięki temu Coach może przeglądać Twoje tafs, uruchamiać je oraz szkicować i wypróbowywać nowe wersje, za każdym razem w dziennych limitach poniżej. Tylko gdy włączysz sterowanie, może też widzieć i używać aplikacji na tym urządzeniu.",
   card_step_asks: "Uruchomienie wersji na żywo, wybór miejsca wyników tafa, utworzenie misji i zapisanie opisu Twojej firmy zawsze czekają na Ciebie w „Czeka na Ciebie”. Zlecenie zadania tafowi lub wypróbowanie wersji czeka na Ciebie po przekroczeniu dziennego limitu; wszystko inne ponad limit jest odrzucane.",

@@ -955,7 +955,7 @@ export const tr: Words = {
   ds_door_answer: "Yanıtla: onayladığınız sabit yanıtlardan birini adıyla, yalnızca Card'ında listelenen adreslere gönderir.",
   ds_door_send: "Gönder: yazdığı bir mesajı, yalnızca siz o mesajı onayladıktan sonra gönderir.",
   ds_other: "Başka herhangi bir adrese giden mesaj sizi bekler.",
-  ds_cards_rule: (n: string) => `Bu adreslere yanıtlar, günde en fazla ${n} tane, sormadan gider; başka her gönderim size sorar.`,
+  ds_cards_rule: (n: string) => `Bu adreslere yanıtlar, günde ${n} taneye kadar size sorulmadan gider; diğer her gönderim için size sorulur.`,
   card_step_title: "Coach sizinle taf'lar oluştursun",
   card_step_allows: "Böylece Coach taf'larınızı görebilir, çalıştırabilir, yeni sürümler hazırlayıp deneyebilir; hepsi aşağıdaki günlük sınırlar içinde. Yalnızca siz yönlendirmeyi açtığınızda bu cihazdaki uygulamayı da görebilir ve kullanabilir.",
   card_step_asks: "Bir sürümü yüklemek, bir taf'ın sonuçlarının nereye gideceğini seçmek, bir görev oluşturmak ve işletme açıklamanızı kaydetmek her zaman \"Sizi bekliyor\" bölümünde sizi bekler. Bir taf'a görev vermek veya bir sürümü denemek günlük sınırını aşınca sizi bekler; sınırı aşan diğer her şey reddedilir.",

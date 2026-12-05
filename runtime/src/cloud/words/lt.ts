@@ -955,7 +955,7 @@ export const lt: Words = {
   ds_door_answer: "Atsakyti: siunčia vieną iš jūsų patvirtintų nustatytų atsakymų pagal jo pavadinimą, tik adresais, kuriuos nurodo jo Card.",
   ds_door_send: "Siųsti: siunčia jo parašytą žinutę tik tada, kai patvirtinate tą žinutę.",
   ds_other: "Žinutė bet kuriuo kitu adresu laukia jūsų.",
-  ds_cards_rule: (n: string) => `Atsakymai šiais adresais, iki ${n} per dieną, išsiunčiami neklausiant; bet koks kitas siuntimas klausia jūsų.`,
+  ds_cards_rule: (n: string) => `Atsakymai šiais adresais, iki ${n} per dieną, siunčiami jūsų neklausiant; dėl bet kokio kito siuntimo jūsų paklausiama.`,
   card_step_title: "Leiskite Coach kurti taf kartu su jumis",
   card_step_allows: "Taip Coach gali peržiūrėti jūsų taf, juos paleisti ir rengti bei bandyti naujas versijas, kiekvieną kartą neviršydamas toliau nurodytų dienos limitų. Tik kol įjungiate valdymą, jis taip pat gali matyti ir naudoti programėlę šiame įrenginyje.",
   card_step_asks: "Versijos įdiegimas, taf rezultatų paskirties pasirinkimas, misijos sukūrimas ir jūsų verslo aprašymo išsaugojimas visada laukia jūsų skiltyje „Laukia jūsų“. Užduoties davimas taf arba versijos bandymas laukia jūsų viršijus dienos limitą; visa kita viršijus limitą atmetama.",
