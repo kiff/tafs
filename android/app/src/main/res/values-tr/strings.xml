@@ -1894,6 +1894,7 @@
     <string name="plans_per_thousand">%2$s kredi başına %1$s</string>
     <string name="plans_what_you_get">Neler alırsınız</string>
     <string name="purchase_unreadable">Bu satın alma okunamıyor, bu yüzden onaylanamaz.</string>
+    <string name="push_add_pack">Paket ekle</string>
     <string name="push_channel_briefs">Özetler</string>
     <string name="push_channel_briefs_description">Özetiniz, belirlenen saatlerde.</string>
     <string name="push_channel_holds_description">Bir çağrı yanıtınızı bekliyor. Siz onaylayana kadar hiçbir şey gönderilmez.</string>

@@ -7588,6 +7588,24 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// The period's credits as a file to share (docs/accounts.md › The export), replaced at each export and removed with
+    /// the other exported files. Nil, with why, when it wasn't exported.
+    func exportCredits(period: String) async -> (file: URL?, why: String?) {
+        guard mode == .kiff else { return (nil, Words.Error.signInFirst) }
+        let csv: Data
+        do { csv = try await cloud.creditsCSV(period: period) } catch { return (nil, error.localizedDescription) }
+        do {
+            let dir = Self.exportedFiles.appendingPathComponent("credits", isDirectory: true)
+            try? FileManager.default.removeItem(at: dir)
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            let file = dir.appendingPathComponent("tafs-credits-\(period).csv")
+            try csv.write(to: file, options: .completeFileProtection)
+            return (file, nil)
+        } catch {
+            return (nil, error.localizedDescription)
+        }
+    }
+
     // MARK: Exporting one's own chats
 
     /// The person's own chats, trials and notes, as two files to save or share

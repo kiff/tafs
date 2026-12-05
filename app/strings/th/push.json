@@ -1,4 +1,5 @@
 {
+  "push.add_pack": "เพิ่มแพ็ก",
   "push.channel.briefs": "สรุป",
   "push.channel.briefs_description": "สรุปของคุณตามเวลาที่ตั้งไว้",
   "push.channel.holds_description": "มีการเรียกที่ถูกพักไว้รอคำตอบของคุณ จะไม่มีอะไรถูกส่งจนกว่าคุณจะอนุมัติ",

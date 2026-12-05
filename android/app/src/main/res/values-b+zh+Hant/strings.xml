@@ -1832,6 +1832,7 @@
     <string name="plans_per_thousand">每 %2$s 點 %1$s</string>
     <string name="plans_what_you_get">包含內容</string>
     <string name="purchase_unreadable">無法讀取這筆購買，因此無法核准。</string>
+    <string name="push_add_pack">加購點數包</string>
     <string name="push_channel_briefs">摘要</string>
     <string name="push_channel_briefs_description">在設定的時間送上您的摘要。</string>
     <string name="push_channel_holds_description">有一項呼叫已保留，等待您的回覆。在您核准之前不會傳送任何內容。</string>

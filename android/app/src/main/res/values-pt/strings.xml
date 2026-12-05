@@ -1894,6 +1894,7 @@
     <string name="plans_per_thousand">%1$s por %2$s créditos</string>
     <string name="plans_what_you_get">O que recebe</string>
     <string name="purchase_unreadable">Esta compra não pode ser lida, por isso não pode ser aprovada.</string>
+    <string name="push_add_pack">Adicionar um pacote</string>
     <string name="push_channel_briefs">Resumos</string>
     <string name="push_channel_briefs_description">O seu resumo às horas definidas.</string>
     <string name="push_channel_holds_description">Uma chamada está retida à espera da sua resposta. Nada é enviado até a aprovar.</string>

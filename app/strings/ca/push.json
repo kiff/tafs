@@ -1,4 +1,5 @@
 {
+  "push.add_pack": "Afegeix un paquet",
   "push.channel.briefs": "Resums",
   "push.channel.briefs_description": "El teu resum a les hores establertes.",
   "push.channel.holds_description": "Una crida es reté per a la teva resposta. No s'envia res fins que ho aprovis.",

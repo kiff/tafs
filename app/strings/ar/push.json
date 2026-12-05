@@ -1,4 +1,5 @@
 {
+  "push.add_pack": "إضافة حزمة",
   "push.channel.briefs": "الملخصات",
   "push.channel.briefs_description": "ملخصك في أوقاته المحددة.",
   "push.channel.holds_description": "طلب استدعاء معلّق بانتظار ردك. لا يُرسل شيء حتى توافق عليه.",

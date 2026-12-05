@@ -1,4 +1,5 @@
 {
+  "push.add_pack": "Dodajte paket",
   "push.channel.briefs": "Sažeci",
   "push.channel.briefs_description": "Vaš sažetak u zadano vrijeme.",
   "push.channel.holds_description": "Poziv je zadržan do vašeg odgovora. Ništa se ne šalje dok ga ne odobrite.",

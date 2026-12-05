@@ -1,4 +1,5 @@
 {
+  "push.add_pack": "Pievienot paketi",
   "push.channel.briefs": "Kopsavilkumi",
   "push.channel.briefs_description": "Tavs kopsavilkums noteiktajos laikos.",
   "push.channel.holds_description": "Izsaukums ir aizturēts, gaidot tavu atbildi. Nekas netiek nosūtīts, kamēr tu to neapstiprini.",

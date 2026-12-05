@@ -22,7 +22,7 @@ interface Vector {
 const root = join(__dirname, "..", "..");
 const vector = JSON.parse(readFileSync(join(root, "vectors", "text-secret-mask.json"), "utf8")) as Vector;
 
-const fold = (s: string) => s.toLowerCase().replace(/[\p{Cf}\p{M}]/gu, "");
+const fold = (s: string) => s.toLowerCase().replace(/\u03c2/g, "\u03c3").replace(/[\p{Cf}\p{M}]/gu, "");
 
 const words = Object.entries(vector.credential_words).flatMap(([lang, ws]) =>
   ws.map((w) => ({ word: fold(w), joined: vector.joined_languages.includes(lang) })),
@@ -170,15 +170,16 @@ const LABEL_WORDS =
 // ends a camelCase name (the word's first letter upper case after letters and digits; before pin and pwd, ones with a
 // lower case letter among them, so SPIN= isn't S and PIN). JS has no inline flags, so the word is matched
 // case-insensitively letter by letter, and the camelCase start case-sensitively.
-const anyCase = (w: string) => w.replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}]`);
+// As planque's (?i) folds: s is also ſ (U+017F) and k the Kelvin sign (U+212A), in the words and the env-style parts.
+const anyCase = (w: string) => w.replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}${c === "s" ? "\u017f" : c === "k" ? "\u212a" : ""}]`);
 const WORDS = LABEL_WORDS.split("|");
 const SHORT_WORDS = ["pin", "pwd"];
 const camelOf = (ws: string[]) => ws.map((w) => w[0].toUpperCase() + anyCase(w.slice(1))).join("|");
 const CAMEL_WORDS = camelOf(WORDS.filter((w) => !SHORT_WORDS.includes(w)));
 const CAMEL_SHORT = camelOf(SHORT_WORDS);
-const NAME_PART = "[A-Za-z0-9]*_";
+const NAME_PART = "[A-Za-z0-9\u017f\u212a]*_";
 const LABELLED = new RegExp(
-  `(^|[^A-Za-z0-9_])(?:(?:${NAME_PART})*(?:${anyCase(LABEL_WORDS)}|[A-Za-z0-9]+(?:${CAMEL_WORDS})|[A-Za-z0-9]*[a-z][A-Z0-9]*(?:${CAMEL_SHORT}))|(?:${NAME_PART})+${anyCase("pass")})` +
+  `(^|[^A-Za-z0-9_\u017f\u212a])(?:(?:${NAME_PART})*(?:${anyCase(LABEL_WORDS)}|[A-Za-z0-9]+(?:${CAMEL_WORDS})|[A-Za-z0-9]*[a-z][A-Z0-9]*(?:${CAMEL_SHORT}))|(?:${NAME_PART})+${anyCase("pass")})` +
     `\\s*[:=]\\s*("[^"\\n]{4,}"[^\\s"',;<>]*|'[^'\\n]{4,}'[^\\s"',;<>]*|[^\\s"',;<>]{4,})`,
   "g",
 );
