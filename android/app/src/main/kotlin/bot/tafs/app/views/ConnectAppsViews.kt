@@ -578,7 +578,7 @@ fun ConnectAppsSheet(
               )
             }
             ways.lead?.let { first ->
-              Text(if (first.how == "key") Words.Connect.How.key else Words.Connect.How.signIn, style = scaled(13, FontWeight.SemiBold, Theme.dim),
+              Text(if (first.how == "key") Words.Connect.V2.key else Words.Connect.How.signIn, style = scaled(13, FontWeight.SemiBold, Theme.dim),
                 modifier = Modifier.padding(top = 10.dp).semantics { heading() })
               Text(
                 if (first.how == "key") Words.Connect.V2.useKey else Words.Connect.V2.signInTo(app.displayName),
