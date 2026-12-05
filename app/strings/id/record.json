@@ -92,6 +92,7 @@
   "record.refused_by_you": "Ditolak oleh Anda · {at} · {summary}",
   "record.refused_next_step": "Ditolak oleh Anda · {at}, dengan langkah berikutnya · {summary}",
   "record.refused_next_step_detail": "Ditolak, dengan langkah berikutnya untuk taf: {step}",
+  "record.refused_with_words": "Ditolak, dengan kata-kata Anda untuk taf: “{words}”",
   "record.removed.detail": "Jadwal, memori, dan kunci dihapus; nama bebas",
   "record.removed.title": "Anda menghapus {taf}",
   "record.report.button": "Laporkan pembayaran ini",

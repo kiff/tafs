@@ -95,6 +95,7 @@
   "record.refused_by_you": "Άρνηση από εσένα · {at} · {summary}",
   "record.refused_next_step": "Άρνηση από εσένα · {at}, με επόμενο βήμα · {summary}",
   "record.refused_next_step_detail": "Άρνηση, με επόμενο βήμα για το taf: {step}",
+  "record.refused_with_words": "Άρνηση, με τα λόγια σας για το taf: «{words}»",
   "record.removed.detail": "Το χρονοπρόγραμμα, η μνήμη και το κλειδί διαγράφηκαν· το όνομα είναι ελεύθερο",
   "record.removed.title": "Αφαίρεσες το {taf}",
   "record.report.button": "Αναφορά αυτής της πληρωμής",

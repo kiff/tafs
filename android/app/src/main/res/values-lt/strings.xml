@@ -1808,7 +1808,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">Atsisakyti: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Prašymo neatsisakyta. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">Neatsisakyta: nepatvirtinta.</string>
+    <string name="needs_you_change">Keisti</string>
+    <string name="needs_you_change_confirm">Atmesti šią užklausą ir perduoti taf: „%1$s“</string>
+    <string name="needs_you_change_hint">Iki 280 simbolių. Ši užklausa nebus išsiųsta, o taf gaus jūsų žodžius.</string>
+    <string name="needs_you_change_label">Parašykite, ką taf turi pakeisti</string>
     <string name="needs_you_change_limit">Keisti limitą Coach režimu</string>
+    <string name="needs_you_change_send">Perduoti taf</string>
+    <string name="needs_you_change_too_long">Ne daugiau kaip 280 simbolių.</string>
     <string name="needs_you_check_code">Patikrinkite, ar KIFF rodo tą patį kodą, ir tvirtinkite tik laikydami šį telefoną rankose.</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s laukia jūsų.</item>
@@ -1834,6 +1840,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Sužinokite iškart, kai taf jūsų laukia</string>
     <string name="needs_you_left">Liko %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">Pridėjo taf: %1$s</string>
+    <string name="needs_you_mail_attached_file">Siunčiamas failas: %1$s</string>
+    <string name="needs_you_mail_bcc">Slapta kopija</string>
+    <string name="needs_you_mail_cc">Kopija</string>
+    <string name="needs_you_mail_draft">Išsaugo juodraštį ir nieko nesiunčia</string>
+    <string name="needs_you_mail_from">Nuo</string>
+    <string name="needs_you_mail_reply">Atsako toje pačioje gijoje</string>
+    <string name="needs_you_mail_signature">Jūsų parašas pridedamas apačioje</string>
+    <string name="needs_you_mail_subject">Tema</string>
+    <string name="needs_you_mail_to">Kam</string>
     <string name="needs_you_no_gives_card_room_back">„Ne“ grąžina jo Card rezervą. Atsakant bus paprašyta: %1$s.</string>
     <string name="needs_you_nothing">Niekas jūsų nelaukia.</string>
     <string name="needs_you_nothing_sent">Niekas nesiunčiama, kol nepatvirtinsite.</string>
@@ -2018,6 +2034,7 @@
     <string name="plans_per_thousand">%1$s už %2$s kreditų</string>
     <string name="plans_what_you_get">Ką gaunate</string>
     <string name="purchase_unreadable">Šio pirkimo neįmanoma perskaityti, todėl jo patvirtinti negalima.</string>
+    <string name="push_add_pack">Pridėti paketą</string>
     <string name="push_channel_briefs">Suvestinės</string>
     <string name="push_channel_briefs_description">Jūsų suvestinė nustatytu laiku.</string>
     <string name="push_channel_holds_description">Užklausa sulaikyta, kol atsakysite. Niekas nesiunčiama, kol jos nepatvirtinsite.</string>
@@ -2212,6 +2229,7 @@
     <string name="record_refused_by_you">Atmetėte jūs · %1$s · %2$s</string>
     <string name="record_refused_next_step">Atmetėte jūs · %1$s, su kitu žingsniu · %2$s</string>
     <string name="record_refused_next_step_detail">Atmesta, su kitu žingsniu taf: %1$s</string>
+    <string name="record_refused_with_words">Atmesta, su jūsų žodžiais taf: „%1$s“</string>
     <string name="record_removed_detail">Tvarkaraštis, atmintis ir raktas ištrinti; pavadinimas laisvas</string>
     <string name="record_removed_title">Pašalinote %1$s</string>
     <string name="record_report_button">Pranešti apie šį mokėjimą</string>

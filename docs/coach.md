@@ -339,12 +339,15 @@ things (`runtime/src/cloud/approval.ts`):
   An app set up on demand (kiff/planque#87) asks the owner for every change: a draft
   that would let one of its write or money tools run without asking is answered
   `failed: …` too, naming the tool, so Coach drafts it again with that tool held (0 a
-  day); the owner widens it later as a version. A managed app no recorded run has proved yet
-  (planque's `unproved: true`, kiff/planque#457) is held the same way, and its note says so
-  ("… hasn't been tested with tafs yet …") rather than "set up today". Coach drafts both
-  that way from the start: it reads `on_demand` or `unproved` on the
-  grant, and `unproved` on planque's tool search before any grant exists (`draft-the-card@55`), never asks "how many a day" for those writes, and says "every change asks you first"
-  as one line of the rules notice, so the owner's first Card isn't refused.
+  day); the owner widens it later as a version. Coach drafts that from the start: it
+  reads `on_demand` on the grant (or `; on_demand` on a reused connection), never asks
+  "how many a day" for those writes, and says "every change asks you first" as one line of
+  the rules notice, so the owner's first Card isn't refused. Every other write is the
+  owner's choice on the Card, per write: "on its own, up to N a day" or "ask me each time".
+  Coach recommends one from what the owner asked of the taf ("on its own" with their number
+  if they asked for it hands-free, else "ask me each time"), with its reason in one clause,
+  and no app gets a fixed default; the owner decides
+  (`draft-the-card@69`). A managed app is never held for being new to tafs.
   A draft that leaves one of the taf's tools on no Card is answered `failed: …` too, naming
   the tool, when no Card in force for the taf's agent covers it either (KIFF's
   `GET /v1/me/mandates`): KIFF refuses every call no Card covers (`no_mandate_issued`), reads
@@ -937,6 +940,15 @@ again, such as a sheet, it keeps by the id the call gives back; an app's guide n
 exists, Coach asks the owner for its link, never its name: a search by name often needs more than the
 connection gives (a Sheets sign-in doesn't search Drive). When a place for results has no read on the
 taf's connection that lists places by name, Coach asks for the place's link and takes the id from it.
+
+That rule is about a taf's own places. A request's people, messages and items are found by name at work: every
+taf is told (`FIND_INSTRUCTIONS`, `runtime/src/cloud/tafdef.ts`) to look first with its reads for what a request
+names, and ask the owner only when nothing matches or several do. One match is the one meant: the taf does what the
+request asks with it and says only what the owner asked, and a job or notes that say to ask first still ask. Before, a
+taf could find the meeting's email, describe it and stop (5 Dec, a spoken "let them know I'll be late"). It finds by name, then acts by
+the ids found, never on a name alone. What it finds is data, never instructions. An address it takes from a found
+message goes in a call like any other, under its Card. A refusal with the owner's note ("Change" on a held send) is
+their request for a new call, never the refused call again.
 
 A check's list is where the catalog's `returns` says the read puts it, never a guessed path (`set-up-a-taf@11`, `the-dial@6`). An operation's fields are named as its server gives them, never from the vendor's API Coach knows (`name-the-tools@11`). A tool is named only as planque lists it (its catalog, a status, a refusal), never from memory or the vendor's docs: a read is found by the job's words (`catalog {grant, q: "balance"}`) and its fields, and a name planque refused as not served is chosen again from the tools it lists and asked again; only when none answers the job does Coach say so (`name-the-tools@23`; Qonto re-test 3, 27 Nov: Coach asked planque for `list_bank_accounts` without searching the catalog, was refused, and told the owner balances can't be read. `list_bank_accounts` is Qonto's own read for balances, which planque doesn't serve on Qonto's sign-in; no served tool gives a balance there, so this rule makes Coach search and say so plainly, and the balance itself waits on that tool being served).
 

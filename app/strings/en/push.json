@@ -1,4 +1,5 @@
 {
+  "push.add_pack": "Add a pack",
   "push.channel.briefs": "Briefs",
   "push.channel.briefs_description": "Your brief at its set times.",
   "push.channel.holds_description": "A call is held for your answer. Nothing is sent until you approve it.",

@@ -43,6 +43,32 @@ final class ConnectionSheetTests: XCTestCase {
         XCTAssertEqual(AppModel.connections(of: try app(stripe), in: grants).map(\.id), ["g1", "g2", "g5"])
     }
 
+    /// One row per app (tafs#2821): a connection made through either route, our own registered app or the managed sign-in,
+    /// is listed under the app's one row, by the route's entry or the grant tafs cloud names on it, so it can be disconnected.
+    func testAConnectionThroughEitherRouteIsListedUnderTheAppsOneRow() throws {
+        let row = try JSONDecoder().decode(TafsCloud.ConnectApps.App.self, from: Data(#"""
+        {"entry":"notion@1","app":"notion","vendor":"Notion","title":"Notion","name":"Notion","how":"oauth","state":"connected","grant":"g_own",
+         "routes":[{"entry":"notion@1","kind":"own","state":"connected","grant":"g_own"},
+                   {"entry":"connector:composio:notion","kind":"managed","state":"connected","grant":"g_managed"},
+                   {"kind":"managed"}]}
+        """#.utf8))
+        XCTAssertEqual(row.app, "notion")
+        XCTAssertEqual(row.routes.map(\.entry), ["notion@1", "connector:composio:notion"], "a route that doesn't read is left out, not the row")
+        XCTAssertEqual(row.grants, ["g_own", "g_managed"])
+        let grants = [
+            try g("g_own", #"{"server":"https://mcp.notion.com","agent":"notes-1","tools":[]}"#, entry: "notion@1"),
+            try g("g_managed", #"{"server":"https://backend.composio.dev/api/v3.1","agent":"notes-2","tools":[]}"#, entry: "connector:composio:notion"),
+            try g("g_other", #"{"server":"https://backend.composio.dev/api/v3.1","agent":"notes-3","tools":[]}"#, entry: "connector:composio:notion"),
+            try g("g_gmail", #"{"server":"https://backend.composio.dev/api/v3.1","agent":"x","tools":[]}"#, entry: "connector:composio:gmail"),
+        ]
+        XCTAssertEqual(AppModel.connections(of: row, in: grants).map(\.id), ["g_own", "g_managed", "g_other"])
+        // A tafs cloud before it: the row is its entry's alone, as before.
+        let before = try JSONDecoder().decode(TafsCloud.ConnectApps.App.self, from: Data(#"{"entry":"notion@1","vendor":"Notion","title":"Notion","how":"oauth","state":"connected","grant":"g_own"}"#.utf8))
+        XCTAssertNil(before.app)
+        XCTAssertEqual(before.rowKey, "notion@1")
+        XCTAssertEqual(AppModel.connections(of: before, in: grants).map(\.id), ["g_own"])
+    }
+
     /// A sign-in whose card was declined leaves a `listed` grant: signed in, not approved, no taf access.
     /// tafs cloud doesn't count it as connected, and that meaning stays. Its app's row still opens its
     /// connections, where the grant says Disconnect, as on Android (tafs#1219). An app this device holds no

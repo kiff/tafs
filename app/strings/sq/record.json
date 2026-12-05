@@ -95,6 +95,7 @@
   "record.refused_by_you": "Refuzuar nga ju · {at} · {summary}",
   "record.refused_next_step": "Refuzuar nga ju · {at}, me një hap të radhës · {summary}",
   "record.refused_next_step_detail": "Refuzuar, me një hap të radhës për taf-in: {step}",
+  "record.refused_with_words": "Refuzuar, me fjalët tuaja për taf-in: “{words}”",
   "record.removed.detail": "Orari, kujtesa dhe çelësi u fshinë; emri është i lirë",
   "record.removed.title": "Ju e hoqët: {taf}",
   "record.report.button": "Raportoni këtë pagesë",

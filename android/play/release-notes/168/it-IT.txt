@@ -1,0 +1,7 @@
+Cosa fa tafs:
+• Coach crea un taf, un agente IA, per un'attività che descrivi.
+• Ogni taf lavora con una Card che firmi tu. Tutto ciò che conta aspetta il tuo sì, con la tua impronta o il tuo volto.
+• Bloccare ferma un taf, o tutti.
+Novità:
+• Un acquisto fatto per un altro account tafs resta a quell'account, e l'app te lo dice.
+• Wear OS: l'app tafs sull'orologio omette più modi di scrivere un importo, come 10k € o 1,2 milioni di euro.

@@ -22,7 +22,7 @@ YANG ANDA LIHAT
 • Anda yang memutuskan apa yang benar-benar terjadi: saat aplikasi tidak dapat mengonfirmasi bahwa tindakan berhasil, tafs bertanya kepada Anda “Apakah ini terjadi?” Tidak ada yang dihitung selesai berdasarkan tebakan.
 
 DATA ANDA
-taf tidak pernah melihat kata sandi atau token Anda. Persetujuan ditandatangani dengan kunci yang disimpan di perangkat keras aman pada perangkat Anda. “Bekukan” menghentikan satu taf, atau semuanya, seketika. Tanpa iklan, tanpa pelacak. Hapus akun Anda di aplikasi, di bagian “Akun”, atau lihat kiff.dev/id/privacy#delete-account.
+taf tidak pernah melihat kata sandi Anda. Persetujuan ditandatangani dengan kunci yang disimpan di perangkat keras aman pada perangkat Anda. “Bekukan” menghentikan satu taf, atau semuanya, seketika. Tanpa iklan, tanpa pelacak. Hapus akun Anda di aplikasi, di bagian “Akun”, atau lihat kiff.dev/id/privacy#delete-account.
 
 PAKET LANGGANAN
 Solo, dengan 500 kredit per bulan, Solo Plus dan Solo Max, dengan 3.000 dan 12.000 kredit per bulan, serta paket kredit yang tidak pernah kedaluwarsa, semuanya dibeli di aplikasi melalui App Store. Setiap kali taf berjalan, ia memakai kredit untuk AI yang digunakannya. Pemeriksaan senyap, saat tidak ada yang baru, tidak dikenai biaya. Coach sudah termasuk: cukup untuk menyiapkan sekitar 4 pekerjaan baru per bulan. Setelah itu, bantuan Coach memakai kredit Anda. Tidak ada uji coba gratis.

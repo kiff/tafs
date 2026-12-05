@@ -51,10 +51,30 @@ describe("the message an Android phone gets", () => {
     expect(m.android).toEqual({ priority: "NORMAL", collapse_key: "req_1" });
   });
 
+  it("carries what a credits warning offers beside the tap, so Android adds its one action, and nothing for any other alert", () => {
+    const credits: Notification = { kind: "alert", payload: { aps: { alert: { title: "Credits", body: "80%" }, "thread-id": "credits", category: "credits_pack", ...apsFor("quiet") },
+      open: "usage", action_open: "packs", action_label: "Add a pack" }, collapseID: "credits-80-2026-11-01T00:00:00Z" };
+    expect(fcmMessage(credits, NOW).data).toMatchObject({ open: "usage", action_open: "packs", action_label: "Add a pack" });
+    expect(fcmMessage(hold, NOW).data).not.toHaveProperty("action_open");
+    expect(fcmMessage(hold, NOW).data).not.toHaveProperty("action_label");
+  });
+
   it("carries the taf a door's alert opens, so Android opens the taf", () => {
     const door: Notification = { kind: "alert", payload: { aps: { alert: { title: "Refunds", body: "A new email at the door." }, sound: "default" }, open: "taf", taf_id: "taf_9", door_knock: { taf: "taf_9", knock: "k_1" } } };
     const m = fcmMessage(door, NOW);
     expect(m.data).toEqual({ kind: "alert", title: "Refunds", body: "A new email at the door.", open: "taf", taf_id: "taf_9", level: "quiet" });
+  });
+
+  it("carries a version Coach installed itself, with its Go back and the button's words", () => {
+    const tok = "a".repeat(64);
+    const installed: Notification = { kind: "alert", payload: { aps: { alert: { title: "Refunds is on version 2", body: "Coach installed it." } }, open: "taf", taf_id: "taf_9", event: "installed_unattended", taf: "taf_9", from: 1, to: 2, go_back: tok, go_back_until: "2026-10-16T09:00:00.000Z", go_back_label: "Go back" }, collapseID: "installed-taf_9" };
+    expect(fcmMessage(installed, NOW).data).toEqual({ kind: "alert", title: "Refunds is on version 2", body: "Coach installed it.", open: "taf", taf_id: "taf_9", event: "installed_unattended", from: "1", to: "2", go_back: tok, go_back_until: "2026-10-16T09:00:00.000Z", go_back_label: "Go back", level: "quiet" });
+    // Another event's alert never carries them, and a version that isn't a whole number is left out.
+    const other: Notification = { kind: "alert", payload: { ...installed.payload, event: "other" } };
+    expect(Object.keys(fcmMessage(other, NOW).data)).not.toContain("go_back");
+    const odd: Notification = { kind: "alert", payload: { ...installed.payload, from: "1", to: 2.5 } };
+    expect(fcmMessage(odd, NOW).data).not.toHaveProperty("from");
+    expect(fcmMessage(odd, NOW).data).not.toHaveProperty("to");
   });
 
   it("carries the hand-off of a step handed to the owner, so Android tags its alert by the step", () => {

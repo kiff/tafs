@@ -371,6 +371,34 @@ and `openCreditsRun` in `AppModel`); on iPhone and iPad, `CreditsViews.swift`
 **Warnings,** each once a period, by push to the people who manage billing (`billing.manage`) and
 in Plan & usage: at 80% and at 100%. On Solo that's of the period's included credits and packs, on
 Company of the spend limit.
+- **The push's tap** opens Plan & usage (`open: "usage"`).
+- **Its one action** depends on the account's kind, which KIFF sends as the warning's third reason
+  (`reasons: [pct, why, kind]`, why being `""` at 80%):
+  - on Solo, "Add a pack" (category `credits_pack`, `action_open: "packs"`);
+  - on Company, "Raise the limit" (category `credits_limit`, `action_open: "limit"`).
+- **What the phone does:** iPhone registers each category with its action, in its own words.
+  Android reads `action_open` from the data message, and draws the button with `action_label`, the
+  action's words in the person's language (`push_action_pack`, `push_action_limit`). No label, no
+  button.
+- **It only opens the screen:** nothing is bought or raised from the alert, and it carries no amount
+  or price. That happens on the screen, as above.
+- **A kind KIFF doesn't send, or one tafs doesn't know,** offers the tap only.
+
+### The export
+
+Plan & usage's "Export" downloads the period's credits as a spreadsheet file (`GET /v1/usage/credits.csv`), for whoever
+manages billing:
+- **Rows:** one per day and taf, in the account's time zone: the date, the taf's name and id, its credits and runs.
+  Coach's runs are a row of their own. As on the screen, a taf is named only to someone who uses or oversees it: a
+  day's runs on any other taf are one "Other tafs" row with no id, and those on tafs removed since are "Removed tafs".
+- **The same figures the screen shows:** counted runs only.
+- **Nothing more:** no run's content, inputs or customers, and nobody who started a run. KIFF keeps members' emails, not
+  names, so there's no member column.
+- **Periods:** this one or the one before, as on the screen.
+- **Who sees it:** `GET /v1/usage/credits` carries `export: {label, periods: [{period: "current" | "previous", label}]}`
+  only for someone the export answers (`billing.manage`), in their language. The apps draw a row per period from it,
+  so nobody else sees a button the route would refuse.
+- **Safe to open:** a name that a spreadsheet would read as a formula is written as text.
 
 **Raising the spend limit** (Company): KIFF's `PUT /v1/me/usage/limit` with
 `{"raise": true, "from_cents": …}`, where `from_cents` is the limit it raises from, as the balance

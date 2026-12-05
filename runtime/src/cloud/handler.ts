@@ -8,8 +8,8 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
-import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
-import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
+import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
+import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { actionsInForce, activeCards, cardRevisions, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange, type Notification, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
@@ -36,7 +36,7 @@ import { handedByOf, requestDetail } from "./request.js";
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
 import { type DeadHandoff, deadHandoffs, deliveredLine, placeKey, deliveriesOf, type DeliveryContext, deliveryViews, sendDeliveryAgain, settleEveryTaf, settleRuns, sweepDeliveries as sweepRunDeliveries } from "./delivery.js";
 import { allowOffer } from "./allow.js";
-import { type CatalogApp, ConnectError, listApps, type Proof, qontoOffered, startApp, validLogin } from "./connect.js";
+import { type CatalogApp, ConnectError, listApps, oneRowPerApp, type Proof, qontoOffered, startApp, validLogin } from "./connect.js";
 import { sheetOf, takesKey } from "./sheet.js";
 import { type CoachState, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
 import { connectsFor, connectsOf, galleryFor, type GalleryView, iconsFor, noRecipes, recipesFor, type RecipesView, suggestionWords, type Suggestions, welcomeVideo, withApps } from "./recipes.js";
@@ -53,7 +53,8 @@ import { maskedPath, normalHost, onSites, pageSiteRefused } from "./page-sites.j
 import { maskedCodes } from "./page-codes.js";
 import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
 import { COACH_CARDS, COACH_LINES, coachCardsDraft, coachConnect, coachToolsPlan, coachToolsStep, type CoachCall, type CoachStore, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
-import { decide, decideUntold, GrantError, grantFor, grantOf, keepGrant, liveGrant, logStep, REFUSAL_WORDS as GRANT_REFUSAL_WORDS, stepsOf, stopGrant, TOOL_REACH } from "./grant.js";
+import { decide, decideUntold, GrantError, grantFor, grantOf, type InstallWait, keepGrant, liveGrant, logStep, REFUSAL_WORDS as GRANT_REFUSAL_WORDS, stepsOf, stopGrant, TOOL_REACH, unattendedInstall } from "./grant.js";
+import { cardsPayOrBuy, keepGoBack, lineBOn, lineBTools, revisionsOf, takeGoBack } from "./install-line-b.js";
 import { keepSettings, SettingsError, settingsFor, settingsOf, settingsView } from "./coach-settings.js";
 import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_WAIT_GRANT, driveWait, driveKeys, driveWaitKey, DriveError, drivePaused, type DriveRecap, driveRecaps, DriveRefusal, driveSteps, driveStream, type DriveTool, endDrive, endSaid, endWhyOf, END_WORDS, pauseDrive, putResult, resumeDrive, startDrive } from "./drive.js";
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
@@ -85,7 +86,7 @@ import { tafPurpose } from "./taf-purpose.js";
 import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
-import { CARD_NEXT, ApprovalError, earlierConnectionAnswer, earlierConnectionOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
+import { CARD_NEXT, ApprovalError, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -116,6 +117,7 @@ import { chromeBegan, chromeMayCall, chromeOf, chromeRunChats, chromeRunsOf, mar
  *   GET  /v1/usage/ai                   the period's AI use against its bound (kiff/tafs#193)
  *   GET  /v1/usage/credits              the period's credits, read-only, in words (docs/accounts.md, "Credits")
  *   GET  /v1/usage/credits/tafs/{id}    one taf's runs in the period and their credits, a page at a time
+ *   GET  /v1/usage/credits.csv          the period's credits a row per day and taf, as a file, for whoever manages billing
  *   POST /v1/account/delete             erase what tafs cloud and kiff/agents keep for the account (kiff/tafs#185)
  *   GET | POST | DELETE /v1/halt        the whole account's halt: read, halt, resume once KIFF runs again
  *   POST /v1/coach/grant                what the person lets Coach do in one chat {session, mode, hands, tafs?, minutes}, signed with the approval key (docs/coach-grant.md)
@@ -269,7 +271,7 @@ export interface HTTPResult {
 export type AgentsAPI = Pick<Agents,
   "putAgent" | "deleteAgent" | "startRun" | "sessions" | "session" | "archive" | "deleteSession" | "memories" | "forget" | "putSkill" | "addSessionSkills" |
   "createSchedule" | "getSchedule" | "updateSchedule" | "switchSchedule" | "listSchedules" | "deleteSchedule" | "trigger" | "scheduleRuns" | "scheduleFirings" | "cancelRun" | "continueRun" | "continueHeld" | "answerCard" | "answerResult" | "answerWait" | "requesterAccess" | "claimTafDraft" | "tafDraft" | "unclaimedDrafts" | "getRun" | "runByKey" | "streamRun" | "resumeRun" | "steerRun" | "getAgent" |
-  "versions" | "switchVersion" | "checkTool" | "startTrial" | "trial" | "beginSwitch" | "replaceSwitchDraft" | "cancelSwitch" | "createVersion" | "getVersion" |
+  "versions" | "switchVersion" | "cardsInForce" | "checkTool" | "startTrial" | "trial" | "beginSwitch" | "replaceSwitchDraft" | "cancelSwitch" | "createVersion" | "getVersion" |
   "createAttachment" | "readAttachment" | "listFiles" | "readDeliveredFile" | "downloadDeliveredFile" | "deleteDeliveredFile" |
   "halt" | "resume" | "halted" | "eraseTenant" | "aiSpent" | "runs" | "pausedRuns" |
   "openTrial" | "openedTrial" | "trialMessage" | "endTrial"> & Partial<Pick<Agents, "aiSource" | "payOf">>;
@@ -703,7 +705,7 @@ export async function handle(event: HTTPEvent, deps: Deps): Promise<HTTPResult> 
   const began = Date.now();
   // The Chrome extension's side panel, from its own origin: Chrome's preflight is answered before anything is read, and
   // its answers carry its origin (extension-cors.ts).
-  const r = extensionPreflight(event) ?? await answer(event, withKIFFLanguage(event, deps));
+  const r = extensionPreflight(event) ?? await answer(event, withPlanqueLanguage(event, withKIFFLanguage(event, deps)));
   logRequest(event, r.statusCode, Date.now() - began, r.statusCode >= 500 ? errorOf(r) : undefined);
   return secured(withExtensionCORS(event, r));
 }
@@ -869,6 +871,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   }
   if (parts[1] === "usage" && parts.length === 3 && parts[2] === "ai" && method === "GET") return aiUsage(event, await person(event, deps), deps);
   if (parts[1] === "usage" && parts[2] === "credits" && method === "GET" && parts.length === 3) return usageCredits(event, await person(event, deps), deps);
+  if (parts[1] === "usage" && parts[2] === "credits.csv" && method === "GET" && parts.length === 3) return creditsExport(event, await person(event, deps), deps);
   if (parts[1] === "usage" && parts.length === 3 && parts[2] === "balance" && method === "GET") return usageBalance(event, await person(event, deps), deps);
   if (parts[1] === "usage" && parts[2] === "credits" && method === "GET" && parts.length === 5 && parts[3] === "tafs") {
     return tafCredits(event, await person(event, deps), parts[4] ?? "", deps);
@@ -4032,6 +4035,11 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   if (!waiting.length && !signIns.length && !noApp.length) return;
   const grants = await grantsForMarks(me, proof, deps);
   if (!grants) return;
+  // A Card's approval Coach showed with its draft alone, for a taf with an app: named its grant here, and then marked as
+  // any Card's approval is. The rest are a taf with no app's.
+  const named = await nameCardGrants(event, noApp, grants, deps);
+  waiting.push(...named);
+  noApp.splice(0, noApp.length, ...noApp.filter((c) => !named.includes(c)));
   // Each connected grant's note takes its words now (planque's, as the cards name the app), so a stale one heals.
   if (deps.coach) await refreshConnected(deps.coach, me.tenantID, grants.filter((g) => [...waiting, ...signIns].some((c) => (c.component as { grant: string }).grant === g.id)), deps.now?.() ?? new Date());
   await markNoApp(event, noApp, grants, deps);
@@ -4141,6 +4149,29 @@ async function markNoApp(event: HTTPEvent, cards: ThreadComponent[], grants: App
       : {};
     c.component = { ...card, ...words, signs: { card: signs, takes } } as ThreadComponent["component"];
   }
+}
+
+/**
+ * Approval cards that name a draft and no grant, but are for a taf with an app: the draft, as KIFF gives it to this person,
+ * holds a Card, and planque, read with this phone's proof, holds exactly one live grant for the draft's agent
+ * (cardGrantOf). Each gets that grant on its read, as if Coach had named it, and Approve holds the tap to the same naming
+ * (decideCoded). A card that already names a grant is never touched; with none or two live grants, or a draft that can't be
+ * read in time, nothing is named. Returns the cards named.
+ */
+async function nameCardGrants(event: HTTPEvent, cards: ThreadComponent[], grants: ApprovalGrant[], deps: Deps): Promise<ThreadComponent[]> {
+  const named: ThreadComponent[] = [];
+  for (const c of cards) {
+    const card = c.component as { grant?: unknown; draft: string };
+    if (card.grant) continue;
+    const info = await within(draftInfo(bearer(event), card.draft, deps.fetch, deps.kiffBase), SIGNS_READ_MS).catch(() => undefined);
+    if (!info || !Array.isArray(info.cards) || info.cards.length === 0) continue;
+    const grant = cardGrantOf(info.agent, grants);
+    if (!grant) continue;
+    c.component = { ...card, grant } as ThreadComponent["component"];
+    named.push(c);
+  }
+  if (named.length) console.log(JSON.stringify({ event: "card_grant_named", cards: named.length }));
+  return named;
 }
 
 /** A draft's label as a card shows it: one line, no control or direction character, at most 60 characters; "" for none. */
@@ -4601,6 +4632,162 @@ interface Steering {
 }
 
 /**
+ * Whether a send says it was spoken (voice mode: what the person said became text on the device): `spoken: true`. Absent
+ * is typed. Anything but true or false is refused (400), so a client's marker never reads as typed by mistake.
+ */
+function spokenOf(body: Record<string, unknown>): boolean {
+  if (!("spoken" in body) || body.spoken === false) return false;
+  if (body.spoken !== true) throw new HTTPError(400, "spoken is true or false");
+  return true;
+}
+
+/** How many of the taf's active runs a spoken send reads to find what it would answer. */
+export const SPOKEN_RUNS_READ = 100;
+
+/**
+ * What a run waits on from its person that gates an action: a call KIFF holds (no kind), or a card that isn't plain
+ * `questions` (a confirm, an approval, a sign-in, a drive, a type tafs doesn't know). A run that waits for a vendor's
+ * event asks nothing. Answered or expired, nothing waits; a run that isn't paused waits on nothing.
+ */
+function gatesOf(r: Run, now: Date): Requirement[] {
+  if (r.status !== "PAUSED") return [];
+  return (r.requirements ?? []).filter((q) => {
+    if (q.answered) return false;
+    const expires = Date.parse(q.expires);
+    if (!Number.isNaN(expires) && expires <= now.getTime()) return false;
+    if (q.kind === "event") return false;
+    if (q.kind === "card") return cardType(q) !== "questions";
+    return true;
+  });
+}
+const cardType = (q: Requirement) => ((q.input ?? {}) as { type?: unknown }).type;
+
+/** Whether a run waits on its person for something that gates an action (gatesOf). */
+export function waitsOnAGate(r: Run, now: Date): boolean {
+  return gatesOf(r, now).length > 0;
+}
+
+/**
+ * Whether a message into a run's chat leaves what it waits on as it is, whatever the message says: true only when each
+ * gate is a call KIFF holds (a call the run makes again is held again, and approved on the phone), or the approval card
+ * the message is steered under (`steered`: the run the person's approval waits in, which reads the message only once
+ * the approval is settled). Any other card (a confirm, a sign-in, a drive, a type tafs doesn't know) is set aside by
+ * kiff/agents when a message comes, and that run goes on with the words: the step the card asked about can then be
+ * taken under the Card with no one pressing it, so a spoken message never goes while one waits.
+ */
+function gatesStay(r: Run, now: Date, steered: string | undefined): boolean {
+  return gatesOf(r, now).every((q) => q.kind === undefined || (q.kind === "card" && cardType(q) === "approval" && r.id === steered));
+}
+
+/**
+ * Words that answer a question rather than ask for something: yes, no, go ahead, a choice. A spoken send made of these
+ * alone (with a few small words, a number or the waiting card's own labels) would answer what waits; one word more makes
+ * it a request of its own, which goes as typed ("read me the draft"). Lowercase, in English, French, Spanish, German,
+ * Italian and Portuguese: in other languages, spoken words go as typed, and a message still never answers a card.
+ */
+const ANSWER_WORDS = new Set([
+  // English
+  "yes", "yeah", "yep", "yup", "ok", "okay", "k", "sure", "right", "correct", "exactly", "fine", "agreed", "agree", "approve",
+  "approved", "confirm", "confirmed", "accept", "accepted", "go", "ahead", "proceed", "send", "pay", "do", "no", "nope", "nah",
+  "cancel", "stop", "decline", "reject", "refuse", "deny", "don't", "dont", "never", "not", "absolutely", "definitely", "good",
+  "great", "perfect", "alright",
+  // French
+  "oui", "ouais", "d'accord", "daccord", "vas-y", "vasy", "allez", "envoie", "envoyer", "envoie-le", "valide", "valider", "confirme",
+  "confirmer", "accepte", "accepter", "paye", "payer", "non", "annule", "annuler", "refuse", "refuser", "pas", "jamais", "bien",
+  "parfait", "exact", "exactement", "entendu",
+  // Spanish
+  "sí", "si", "vale", "claro", "dale", "venga", "envía", "envia", "envíalo", "envialo", "enviar", "confirma", "confirmar", "acepta",
+  "aceptar", "paga", "pagar", "adelante", "perfecto", "exacto", "correcto", "bueno", "nunca", "cancela", "cancelar", "rechaza",
+  "rechazar",
+  // German, Italian, Portuguese
+  "ja", "jawohl", "genau", "gut", "klar", "schick", "schicke", "senden", "sende", "bestätige", "bestätigen", "zahle", "zahlen",
+  "nein", "nicht", "abbrechen", "ablehnen", "certo", "invia", "inviare", "conferma", "confermare", "accetta", "annulla", "sim",
+  "aceita", "não", "nao", "sì", "va", "bene", "d'accordo", "daccordo", "manda", "mandala", "mándalo", "mandalo", "mandar", "pode",
+  "tá", "bom", "mach",
+]);
+/** Small words that change nothing about an answer: "yes, send it please", "the first one". */
+const SMALL_WORDS = new Set([
+  "it", "that", "this", "one", "the", "a", "an", "please", "now", "then", "just", "and", "so", "first", "second", "third", "last",
+  "option", "choice", "it's", "that's", "le", "la", "les", "l'", "ça", "ce", "celui", "ci", "lui", "el", "lo", "los", "las", "eso",
+  "esto", "uno", "una", "por", "favor", "s'il", "te", "vous", "plaît", "plait", "es", "das", "den", "die", "bitte", "il", "questo",
+  "quello", "o", "isso", "isto", "um", "uma", "thanks", "thank", "you", "merci", "gracias", "danke", "grazie", "obrigado", "obrigada", "ab", "for", "sounds",
+]);
+const spokenWords = (text: string) =>
+  text.normalize("NFKC").toLocaleLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[^\p{L}\p{N}'-]+/gu, " ").trim().split(" ").filter(Boolean);
+
+/**
+ * Whether spoken words would answer a question that waits, rather than ask for something new: nothing but answer words,
+ * small words and numbers ("yes", "no, cancel it", "the second one", "2"), or a short send holding one of the waiting
+ * cards' labels ("Refund", "not now"). Failing closed: no words at all answer.
+ */
+export function answersAQuestion(text: string, labels: string[] = []): boolean {
+  const words = spokenWords(text);
+  if (!words.length) return true;
+  const said = ` ${words.join(" ")} `;
+  for (const label of labels) {
+    const l = spokenWords(label).join(" ");
+    if (l && words.length <= 6 && said.includes(` ${l} `)) return true;
+  }
+  return words.length <= 8 && words.every((w) => ANSWER_WORDS.has(w) || SMALL_WORDS.has(w) || /^\d{1,3}$/.test(w));
+}
+
+/** The labels and values of what a run waits on, as the person may say them back. */
+function waitingLabels(r: Run): string[] {
+  const out: string[] = [];
+  for (const q of r.requirements ?? []) {
+    const input = (q.input ?? {}) as { options?: unknown };
+    if (!Array.isArray(input.options)) continue;
+    for (const o of input.options as { label?: unknown; value?: unknown }[]) {
+      if (typeof o?.label === "string") out.push(o.label);
+      if (typeof o?.value === "string") out.push(o.value);
+    }
+  }
+  return out;
+}
+
+/** A spoken answer refused: the person answers it on their phone. Nothing was sent. */
+function needsYourPhone(what: "message" | "card"): HTTPError {
+  console.log(JSON.stringify({ event: "spoken_gate_refused", what }));
+  return new HTTPError(409, "this answers a question that gates an action: answer it on the phone, not by voice. Nothing was sent", { code: "needs_your_phone" });
+}
+
+/**
+ * The voice brief's security decision 3: a question that gates an action (a held call, a spend, a step outside the Card,
+ * anything irreversible) is never answered by voice. A send marked spoken that could answer one is refused here, so no
+ * client can drift: 409 `needs_your_phone`, before anything is sent or kept. It looks at the person's own runs that wait
+ * on a gate in the chat the send goes to: the chosen chat, or, for their live chat (which kiff/agents picks), any of
+ * their chats with this taf.
+ *
+ * - While a confirm, a sign-in, a drive, a card tafs doesn't know, or an approval the message isn't steered under
+ *   waits, every spoken send is refused, whatever it says (gatesStay): kiff/agents sets such a card aside when a
+ *   message comes and goes on with the words, so "yes, delete them" would take the step beside the card.
+ * - While only calls KIFF holds, or the approval it's steered under, wait, a send said as an answer (answersAQuestion:
+ *   a yes, a no, a choice, a waiting card's label) is refused, and any other words ask for something new ("read me the
+ *   draft") and go as typed: a call they lead to is held again, and the approval is still pressed on the phone.
+ *
+ * A new chat answers nothing. An old-form card answer ("[confirm …] …") that isn't plain questions is one. Failing
+ * closed: runs that can't be read, or more than are read, refuse every spoken send.
+ */
+async function refuseSpokenGatingAnswer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: string, deps: Deps): Promise<void> {
+  const body = parseBody(event);
+  if (!spokenOf(body)) return;
+  const old = oldFormCard(text);
+  if (old && old.type !== "questions") throw needsYourPhone("message");
+  if (body.new_chat === true) return;
+  const chosen = str(body.session).trim();
+  const runs = await deps.agents.runs(me.tenantID, taf.id, true, SPOKEN_RUNS_READ).catch(() => undefined);
+  if (!runs || runs.length >= SPOKEN_RUNS_READ) throw needsYourPhone("message");
+  const now = deps.now?.() ?? new Date();
+  const mine = (r: Run) => r.requester?.kind === "member" && r.requester.id === me.subject;
+  const gates = runs.filter((r) => mine(r) && (!chosen || r.session === chosen) && waitsOnAGate(r, now));
+  if (!gates.length) return;
+  const steered = (await approvalWaiting(event, me, taf, deps))?.run;
+  if (!gates.every((r) => gatesStay(r, now, steered))) throw needsYourPhone("message");
+  if (answersAQuestion(text, gates.flatMap(waitingLabels))) throw needsYourPhone("message");
+  console.log(JSON.stringify({ event: "spoken_request_while_gated" }));
+}
+
+/**
  * The owner writes to the taf. The message is a run in the taf's latest chat
  * when that chat was active in the last 30 minutes, so the taf answers with
  * the conversation in mind; otherwise it starts a new chat. Either way the
@@ -4610,6 +4797,8 @@ async function message(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps,
   // Before a message answers a card the old way, too.
   await requireAIConsent(event, me, deps);
   const owner = chatText(event, files(event).length > 0);
+  // A spoken send never answers a question that gates an action: before anything is sent or kept.
+  await refuseSpokenGatingAnswer(event, me, taf, owner, deps);
   // Refused before anything else: a page that can't go never leaves a message that went without it.
   await pageFor(event, me, taf, deps);
   // The app's id for this message: sent again (its fallback after a stream that failed), it's answered from
@@ -4775,8 +4964,11 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
   if (!("answer" in body)) throw new HTTPError(400, "send the card's answer");
   // Only tafs cloud answers in its own name (a result's hand-over), never a person's request.
   if ("answered_by" in body) throw new HTTPError(400, "a person's answer is their own: answered_by is tafs cloud's alone");
+  const spoken = spokenOf(body);
   const card = await shownCard(me, taf, component, undefined, str(body.session).trim(), deps);
   if (!card) throw new HTTPError(404, "no card of yours by that id");
+  // Spoken, only plain questions are answered: any other card gates an action, and needs the phone.
+  if (spoken && !await shownCard(me, taf, component, "questions", card.session, deps)) throw needsYourPhone("card");
   // A drive card is approved only with the approval key (POST /v1/coach/drive); declining is an answer.
   if (body.answer !== "declined" && await shownCard(me, taf, component, "drive", card.session, deps)) {
     throw new HTTPError(400, "a drive is approved with your fingerprint: POST /v1/coach/drive, signed with the approval key");
@@ -4788,6 +4980,9 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
   if (!personAnswersApproval(body.answer) && await shownCard(me, taf, component, "approval", card.session, deps)) {
     throw new HTTPError(400, "an approval is approved with your fingerprint, through Approve: answer it only declined, or failed: <why>");
   }
+  const drive = await driving(me, deps);
+  logCardAnswer(card, "button", drive);
+  if (drive) throw answerIsYours();
   try {
     const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, body.answer, member(me));
     return { session: card.session, run: run.id, status: run.status };
@@ -5302,27 +5497,58 @@ function approvalFailure(err: unknown): never {
 }
 
 /**
+ * Whether the person's drive is driving now (docs/drive.md): started, not ended, and not paused. A pause is the person's
+ * own touch on the app (POST /v1/coach/drive/pause), and Coach sends nothing until Continue.
+ */
+async function driving(me: KIFFIdentity, deps: Deps): Promise<boolean> {
+  if (!deps.coach) return false;
+  const d = await currentDrive(deps.coach, me.tenantID, me.subject, deps.now?.() ?? new Date());
+  return Boolean(d && !d.ended && !await drivePaused(deps.coach, me.tenantID, d.id));
+}
+
+/**
+ * A card's answer is the person's own tap, never a drive's (docs/drive.md, "Coach never confirms"): while Coach drives the
+ * app, no card is answered, by its button or its old form in a message, whatever the app marks. The person's touch pauses
+ * the drive, and their answer then goes through; one that came before the pause landed is refused, and they tap again.
+ */
+function answerIsYours(what = "a card"): HTTPError {
+  return new HTTPError(409, `${what} is answered with your own tap, never while Coach drives the app: pause or stop the drive, then answer`, { code: "drive_on" });
+}
+
+/**
+ * One line per answer to a card, so who answered can be read from tafs cloud's own logs: the card's type, whether it
+ * agrees to rules, how it came (the card's button, or its old form in a message), and whether a drive was driving, which
+ * refuses it. Never an
+ * id, an answer, words or a name.
+ */
+function logCardAnswer(card: { type?: string; agrees?: string }, via: "button" | "message", drive: boolean): void {
+  console.log(JSON.stringify({ event: "card_answer", type: card.type ?? "", rules: Boolean(card.agrees), via, drive, refused: drive }));
+}
+
+/**
  * The card a person's chat showed with this id (and type, when given): the latest, in the
  * chat named, else in the chats the thread shows. Only their own chats are read.
  */
-async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; draft?: string; grant?: string } | undefined> {
+async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; type?: string; agrees?: string; draft?: string; grant?: string } | undefined> {
   if (!id) return undefined;
   const picked = session ? [await ownChat(me, taf, session, deps)] :
     (await agentsCall(() => deps.agents.sessions(me.tenantID, taf.id, CHAT.sessionsScanned, ownerKey(me))))
       .filter((s) => phoneChat(s) && !s.archived).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, CHAT.chatsInThread);
-  let found: { session: string; run: string; time: string; draft?: string; grant?: string } | undefined;
+  let found: { session: string; run: string; time: string; type?: string; agrees?: string; draft?: string; grant?: string } | undefined;
   for (const s of picked) {
     const read = await deps.agents.session(me.tenantID, s.id, ownerKey(me)).catch(() => undefined);
     for (const e of read?.events ?? []) {
-      const c = (e.kind === "component" ? e.body : undefined) as { id?: unknown; type?: unknown; draft?: unknown; grant?: unknown } | undefined;
+      const c = (e.kind === "component" ? e.body : undefined) as { id?: unknown; type?: unknown; agrees?: unknown; draft?: unknown; grant?: unknown } | undefined;
       if (c?.id !== id || (type && c.type !== type)) continue;
       if (!found || e.time >= found.time) {
-        found = { session: s.id, run: e.run, time: e.time,
+        found = { session: s.id, run: e.run, time: e.time, ...(typeof c.type === "string" ? { type: c.type } : {}),
+          ...(typeof c.agrees === "string" && c.agrees ? { agrees: c.agrees } : {}),
           ...(typeof c.draft === "string" ? { draft: c.draft } : {}), ...(typeof c.grant === "string" && c.grant ? { grant: c.grant } : {}) };
       }
     }
   }
-  return found && { session: found.session, run: found.run, ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}) };
+  return found && { session: found.session, run: found.run, ...(found.type ? { type: found.type } : {}), ...(found.agrees ? { agrees: found.agrees } : {}),
+    ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}) };
 }
 
 /**
@@ -5377,6 +5603,9 @@ async function oldFormAnswer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text:
   if (!card) return undefined;
   const shown = await shownCard(me, taf, card.id, card.type, str(body.session).trim(), deps);
   if (!shown) return undefined;
+  const drive = await driving(me, deps);
+  logCardAnswer(shown, "message", drive);
+  if (drive) throw answerIsYours();
   try {
     return await deps.agents.answerCard(me.tenantID, taf.id, shown.run, card.id, card.answer, member(me));
   } catch (err) {
@@ -5880,6 +6109,33 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // offer to send its message again), never a silent stop (23 Nov, the owner's panel test).
     return { switching: began.switching, ...(began.stopped.length ? { stopped: began.stopped, words: wordsIn(langOf(event)).switch_stopped } : {}),
       ...moved };
+  }
+  if (sub === "go-back") {
+    // Install line B's Go back: for 24 hours after Coach installed a version without the owner, back to version n (the
+    // one it replaced) under the Cards in force at that install, once, by the token the owner's phones were sent. It's an
+    // install like any other: the owner's approving session, and their signature unless a tap may install it.
+    approvingSession(event, me, "go_back");
+    const token = str(parseBody(event).token);
+    if (!deps.coach) throw new HTTPError(404, "not found");
+    // Live already: nothing to go back to, so the app drops its way back as it does on any go_back_* refusal.
+    if (version.live) throw new HTTPError(409, "that version is live already", { code: "go_back_live_already" });
+    const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
+    await versionSigned(event, me, taf, n, await versionChangeOf(event, me, taf, n, undefined, deps), deps);
+    await refuseCheckWithoutTool(me, taf, n, deps, langOf(event));
+    // The Cards in force now, as the owner's session reads them: a failed read is said as one, and spends nothing.
+    const cardsNow = await readLiveCards(event, taf, deps).catch((err: unknown) => { throw cardsUnread(wordsIn(langOf(event)), taf, n, err); });
+    const taken = await takeGoBack(deps.coach, me.tenantID, token, taf.id, n,
+      { live: state.versions.find((v) => v.live)?.n, switching: state.switching !== undefined, cards: cardsNow, at: deps.now?.() ?? new Date() });
+    if (!taken.ok) {
+      throw new HTTPError(409, `nothing went back: this Go back is ${taken.why === "used" ? "used" : taken.why === "expired" || taken.why === "not_found" ? "past its 24 hours, or not one" : taken.why === "moved_on" ? "for an install that isn't the latest" : taken.why === "cards_changed" ? "for Cards that have changed since" : "not this version's"}; install version ${n} from Versions instead`,
+        { code: `go_back_${taken.why}`, words: wordsIn(langOf(event)).go_back_refused(n) });
+    }
+    await agentsCall(() => deps.agents.switchVersion(me.tenantID, taf.id, n, taken.back.cards));
+    console.log(JSON.stringify({ event: "version_install", went_back: true, taf: taf.id, from: taken.back.to, n }));
+    await keepNotes(me, taf, n, deps);
+    await tellChange(me.tenantID, "taf", taf.id, deps);
+    await tellCoachLive(me, taf, n, deps);
+    return { live: n, went_back: true };
   }
   if (sub === "live") {
     approvingSession(event, me, "live");
@@ -6427,17 +6683,22 @@ async function versionChangeOf(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: 
       .catch(() => false),
     draft ? draftInfo(token, draft, deps.fetch, deps.kiffBase).then((d) => d?.confirmKey).catch(() => undefined) : Promise.resolve(undefined),
   ]);
+  return versionChange(defChanged, { ...(draft ? { draft: { ...(confirmKey ? { confirmKey } : {}) } } : {}), settings: versionSettings(taf, n) }, holds);
+}
+
+/**
+ * A version's own settings, each a power when it differs from the live taf's: what it works from, how it browses, a
+ * second connection kept, a dial of its own.
+ */
+function versionSettings(taf: Taf, n: number): string[] {
   const k = String(n);
   const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
-  // Its own settings, each a power when it differs from the live taf's: what it works from, how it browses, a second
-  // connection kept, a dial of its own.
-  const settings = [
+  return [
     taf.sourcesBy?.[k] && !same(taf.sourcesBy[k], taf.work?.sources) ? "sources" : "",
     taf.browseBy?.[k] && !same(taf.browseBy[k], taf.browse) ? "browse" : "",
     taf.keepBothBy?.[k]?.length ? "keep_both" : "",
     taf.knobs?.[k] ? "dial" : "",
   ].filter(Boolean);
-  return versionChange(defChanged, { ...(draft ? { draft: { ...(confirmKey ? { confirmKey } : {}) } } : {}), settings }, holds);
 }
 
 /** The Cards in force a taf's agent holds, alone or with others: every one a call of it can run under. */
@@ -6504,7 +6765,7 @@ async function recordLiveCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, sta
  * Gmail read after its taf moved to Calendar went live, and every firing failed with no_tool (Nov 2026). Anything but a
  * sure no (an older kiff/agents, a list that couldn't be read) never stops an install.
  */
-async function refuseCheckWithoutTool(me: KIFFIdentity, taf: Taf, n: number, deps: Deps, lang: Lang = "en"): Promise<void> {
+async function refuseCheckWithoutTool(me: Pick<KIFFIdentity, "tenantID">, taf: Taf, n: number, deps: Deps, lang: Lang = "en"): Promise<void> {
   if (taf.unscheduled) return;
   const dial = taf.knobs?.[String(n)];
   const check = dial ? dial.check ?? taf.check : (await deps.agents.getSchedule(me.tenantID, taf.id).catch(() => undefined))?.check;
@@ -7252,7 +7513,7 @@ async function applyKnob(me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Pro
  * version went live with no line, and Coach still read the one before as live). Best effort: the switch
  * stands either way.
  */
-async function tellCoachLive(me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Promise<void> {
+async function tellCoachLive(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf: Taf, n: number, deps: Deps, by: "owner" | "coach" = "owner"): Promise<void> {
   if (!deps.coach) return;
   const at = deps.now?.() ?? new Date();
   const does = taf.summaries?.[String(n)];
@@ -7261,7 +7522,8 @@ async function tellCoachLive(me: KIFFIdentity, taf: Taf, n: number, deps: Deps):
     const note = await deps.agents.getVersion(me.tenantID, taf.id, n).then((v) => oneLine(v.version.note ?? "", LIVE_NOTE_MAX), () => "");
     whose = `, which you didn't make${note ? ` (its note: ${JSON.stringify(note)})` : ""}`;
   }
-  const line = `[taf ${taf.name} version ${n} live] The owner installed version ${n}${whose}; it runs now.${does ? ` It does: ${JSON.stringify(does)}` : ""}`;
+  const who = by === "coach" ? "You installed" : "The owner installed";
+  const line = `[taf ${taf.name} version ${n} live] ${who} version ${n}${whose}; it runs now.${by === "coach" ? " The owner was told, with a Go back for 24 hours." : ""}${does ? ` It does: ${JSON.stringify(does)}` : ""}`;
   await deps.coach.append(coachKeys.notes(me.tenantID, me.subject), { at: at.toISOString(), text: line, taf: taf.name, taf_id: taf.id, said: `Version ${n} is live.` },
     new Date(at.getTime() + TASK_KEPT_MS)).catch((err) => console.error(`coach line, ${taf.id} v${n}:`, err));
 }
@@ -7416,7 +7678,7 @@ async function draftFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, version: A
  * rebuilds a taf from this record, so it never reverts a version's
  * instructions. A record that changed meanwhile is left for the next switch.
  */
-async function keepNotes(me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Promise<void> {
+async function keepNotes(me: Pick<KIFFIdentity, "tenantID">, taf: Taf, n: number, deps: Deps): Promise<void> {
   try {
     const { definition: live } = await deps.agents.getVersion(me.tenantID, taf.id, n);
     const notes = typeof live.instructions === "string" ? ownerNotesIn(live.instructions) : undefined;
@@ -8702,7 +8964,7 @@ export async function handleStream(event: HTTPEvent, given: Deps): Promise<Strea
 }
 
 async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult> {
-  const deps = withKIFFLanguage(event, given);
+  const deps = withPlanqueLanguage(event, withKIFFLanguage(event, given));
   try {
     const method = event.requestContext.http.method.toUpperCase();
     const parts = event.rawPath.split("/").filter(Boolean);
@@ -8723,6 +8985,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
     await requireAIConsent(event, me, deps);
     const attached = files(event);
     const owner = chatText(event, attached.length > 0);
+    await refuseSpokenGatingAnswer(event, me, taf, owner, deps);
     const page = await pageFor(event, me, taf, deps);
     // The app's id for this message: sent again, it gets what the first send did, never a second run.
     const key = clientMessageKey(event, me);
@@ -10627,6 +10890,8 @@ async function usageCredits(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Pro
   const tafs = records.filter((t) => t.job !== SETUP_JOB)
     .map((t) => ({ id: t.id, name: t.name, kiffAgent: t.kiffAgent, opens: !t.removing && listable(access, t.kiffAgent) }));
   const view = creditsView(k, tafs, langOf(event));
+  // The export, offered only to someone its route answers (creditsExport).
+  if (me.capabilities.includes("billing.manage")) view.export = creditsExportOffer(langOf(event));
   if (k.balance && ["solo", "company", "unbounded", "none"].includes(k.balance.kind)) await keepPlan(me.tenantID, k.balance, deps);
   // This period's rows get their pace, once a taf's own runs make one (docs/accounts.md, "Credits").
   if (!previous) {
@@ -10638,6 +10903,35 @@ async function usageCredits(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Pro
     }
   }
   return view;
+}
+
+/**
+ * GET /v1/usage/credits.csv: the period's credits as a file, a row per day (in the account's zone) and taf, Coach's
+ * apart (credits.ts creditsCSV): only for whoever manages billing (`billing.manage`, admins), checked here and by KIFF.
+ * `?period=current` (or none) or `previous`; any other is 400, so an export goes no further back than the screen.
+ */
+async function creditsExport(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<PageResponse> {
+  if (!me.capabilities.includes("billing.manage")) throw new HTTPError(403, "the credits export is for whoever manages the account's billing");
+  const period = new URLSearchParams(event.rawQueryString ?? "").get("period") ?? "";
+  if (period !== "" && period !== "current" && period !== "previous") throw new HTTPError(400, "period is current or previous");
+  const previous = period === "previous";
+  const token = bearer(event);
+  const [k, records, access] = await Promise.all([
+    creditsRead(() => readCreditDays(token, previous, deps.fetch, deps.kiffBase), langOf(event)),
+    deps.tafs.list(me.tenantID),
+    creditsRead(() => readAccess(token, deps.fetch, deps.kiffBase), langOf(event)),
+  ]);
+  // Named as the screen names them (usageCredits): a taf the person doesn't use or oversee goes under "Other tafs".
+  const tafs = records.filter((t) => t.job !== SETUP_JOB)
+    .map((t) => ({ id: t.id, name: t.name, kiffAgent: t.kiffAgent, opens: !t.removing && listable(access, t.kiffAgent) }));
+  // The file's name says its period by its first day, in the account's zone as KIFF counted it.
+  let first = k.period.start.slice(0, 10);
+  try { first = new Intl.DateTimeFormat("en-CA", { timeZone: k.time_zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(k.period.start)); } catch { /* a zone Intl doesn't know: UTC's day */ }
+  first = first.replace(/[^0-9-]/g, "");
+  return new PageResponse({ statusCode: 200, body: creditsCSV(k, tafs, langOf(event)), headers: {
+    "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="tafs-credits-${first}.csv"`,
+    "cache-control": "no-store", "x-content-type-options": "nosniff",
+  } });
 }
 
 /**
@@ -11222,6 +11516,34 @@ export function withKIFFLanguage(event: HTTPEvent, deps: Deps): Deps {
   return { ...deps, fetch: withLang };
 }
 
+/**
+ * The app's own Accept-Language on tafs cloud's reads of planque's grant list, as the app sent it, so tafs cloud reads
+ * the same view the phone did: with `digest_v` 2 the digest covers the words in the language planque picked from that
+ * header (and English where it has none), and a view read in another language never matches what the phone signed.
+ * Only a header of a language list's characters, at most 256: anything else, or none, is left out, as before.
+ */
+export function withPlanqueLanguage(event: HTTPEvent, deps: Deps): Deps {
+  const lang = header(event, "accept-language");
+  if (!deps.planqueBase || !/^[A-Za-z0-9 ,;=.*-]{1,256}$/.test(lang)) return deps;
+  const accounts = `${deps.planqueBase.replace(/\/$/, "")}/v1/accounts/`;
+  const isGrantList = (url: string) => url.startsWith(accounts) && /^[^/?#]+\/grants$/.test(url.slice(accounts.length));
+  const inner = deps.fetch ?? fetch;
+  const withLang: Fetch = (input, init) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    if (!isGrantList(url) || input instanceof Request) return inner(input, init);
+    const given = init?.headers;
+    if (given instanceof Headers) {
+      const headers = new Headers(given);
+      if (!headers.has("accept-language")) headers.set("accept-language", lang);
+      return inner(input, { ...init, headers });
+    }
+    const pairs = Array.isArray(given) ? Object.fromEntries(given) : { ...(given as Record<string, string> | undefined) };
+    if (!Object.keys(pairs).some((k) => k.toLowerCase() === "accept-language")) pairs["accept-language"] = lang;
+    return inner(input, { ...init, headers: pairs });
+  };
+  return { ...deps, fetch: withLang };
+}
+
 /** The person's language for this request: their app's own, sent as Accept-Language (docs/languages.md). */
 /** What the app says it can take (?can=a,b): an answer older builds can't read is given only to one that names it. */
 function cansOf(event: HTTPEvent): string[] {
@@ -11516,7 +11838,8 @@ export async function grantedTool(name: string, args: Record<string, unknown>, c
   }
   try {
     const out = await coachTool(name, args, call, deps);
-    await log({ ...step, decision: "allowed", outcome: "done" });
+    const unattended = name === "version_install" && (out as { installed_by?: unknown } | null)?.installed_by === "coach";
+    await log({ ...step, decision: "allowed", outcome: unattended ? "installed_unattended" : "done" });
     return out;
   } catch (err) {
     await log({ ...step, decision: "allowed", outcome: err instanceof ToolRefusal ? "refused_by_tool" : "failed" });
@@ -12000,9 +12323,96 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     if (state.switching?.n === n) {
       return { taf: taf.name, version: n, installed: false, waiting_for: state.switching.draft ? "the owner to confirm its Card in tafs" : "its runs to stop" };
     }
-    return { taf: taf.name, version: n, installed: false, say: `Open ${taf.name} in tafs to finish installing version ${n}.` };
+    // Install line B: Coach installs it itself only when every condition holds, each read fresh here.
+    const waits = lineBOn() ? await installUnattended(call, taf, n, version, state, deps) : undefined;
+    if (waits?.installed) return waits.installed;
+    return { taf: taf.name, version: n, installed: false, ...(waits ? { waits_for_owner: waits.why } : {}), say: `Open ${taf.name} in tafs to finish installing version ${n}.` };
   }
   throw new ToolRefusal(`there is no tool ${name}`);
+}
+
+/**
+ * Install line B (grant.ts unattendedInstall): Coach installs version n of the taf itself, without the owner, only when
+ * every condition holds, each read fresh here as the service and failing closed: the chat's own grant reaches it, nothing
+ * is mid-switch or halted, it changes only its words and the Cards in force hold every write (tools weighed by
+ * lineBTools), it carries no Card draft, a trial of it ended with calls and none refused, and no Card in force pays or
+ * buys. It never changes a Card: it runs under the Cards in force, at their revisions. Then the owner is told on their
+ * phones, with a Go back for 24 hours. Otherwise it says why it waits, and nothing changed.
+ */
+async function installUnattended(call: CoachCall, taf: Taf, n: number, version: AgentVersion, state: VersionState, deps: Deps):
+  Promise<{ installed: Record<string, unknown>; why?: undefined } | { installed?: undefined; why: InstallWait }> {
+  const now = deps.now?.() ?? new Date();
+  const tenant = call.tenant;
+  const live = state.versions.find((v) => v.live);
+  // Only a chat's own grant, never one borrowed from another chat; none without a store to read it from.
+  const grant = deps.coach && call.person && call.session ? await grantFor(deps.coach, tenant, call.person.subject, call.session).catch(() => undefined) : undefined;
+  const [halt, inForce, defChanged] = await Promise.all([
+    deps.agents.halted(tenant, taf.id).catch(() => undefined),
+    deps.agents.cardsInForce(tenant, taf.id).catch((err) => { console.error(`line B: cards in force, ${taf.id}:`, err); return undefined; }),
+    Promise.all([deps.agents.getAgent(tenant, taf.id), deps.agents.getVersion(tenant, taf.id, n)])
+      .then(([l, next]) => (l && next?.definition ? definitionChanges(l, next.definition) : undefined))
+      .catch(() => undefined),
+  ]);
+  const holds = inForce ? cardsHoldEveryWrite(inForce.cards, lineBTools(inForce.tools)) : false;
+  // The Cards it runs under are the ones in force, unchanged: none read whole, and it waits.
+  const cards = revisionsOf(inForce?.cards);
+  const last = version.trials?.at(-1);
+  const decision = unattendedInstall({
+    granted: grant !== undefined && decide(grant, "version_install", taf.id, now, true).allowed,
+    busy: !live || state.switching !== undefined || halt?.halted !== false,
+    change: versionChange(defChanged, { settings: versionSettings(taf, n) }, holds),
+    draft: versionDraft(taf, version) !== undefined,
+    // A version that last ran under other Cards, or other revisions, waits: the owner's install restores those first.
+    cardsMoved: version.cards?.length ? !(cards && sameCards(cards, version.cards)) : cards === undefined,
+    trial: last ? { n, ended: typeof last.ended === "string" && last.ended !== "", calls: last.calls, refused: last.refused } : undefined,
+    n,
+    money: inForce ? cardsPayOrBuy(inForce.cards) : undefined,
+  });
+  if (!decision.unattended) return { why: decision.why };
+  if (!cards || !live) return { why: "change_unread" };
+  try {
+    await refuseCheckWithoutTool({ tenantID: tenant }, taf, n, deps);
+  } catch (err) {
+    if (err instanceof HTTPError) throw new ToolRefusal(err.message);
+    throw err;
+  }
+  // Going back to the version live now restores the Cards it ran under: recorded first when it has none.
+  if (!live.cards?.length) await agentsCall(() => deps.agents.switchVersion(tenant, taf.id, live.n, cards));
+  await agentsCall(() => deps.agents.switchVersion(tenant, taf.id, n, cards));
+  const me = { tenantID: tenant, subject: call.person!.subject };
+  await keepNotes(me, taf, n, deps);
+  await tellChange(tenant, "taf", taf.id, deps);
+  await tellCoachLive(me, taf, n, deps, "coach");
+  const back = deps.coach ? await keepGoBack(deps.coach, tenant, { taf: taf.id, from: live.n, to: n, cards }, now).catch((err) => {
+    console.error(`line B: go back not kept, ${taf.id} v${n}:`, err);
+    return undefined;
+  }) : undefined;
+  console.log(JSON.stringify({ event: "version_install", unattended: true, taf: taf.id, from: live.n, n, go_back: back !== undefined }));
+  // Each phone in its language, with the Go back the owner approves in tafs. Without one kept, the words would promise
+  // a Go back there isn't: codes and facts only, for the apps to read again.
+  await tellPhones(deps, tenant, back
+    ? (lang) => installedNotification(taf, live.n, n, back, lang)
+    : { kind: "background", payload: { aps: { "content-available": 1 }, event: "installed_unattended", taf: taf.id, from: live.n, to: n } });
+  return { installed: { taf: taf.name, version: n, installed: true, installed_by: "coach", was: live.n,
+    say: `Version ${n} of ${taf.name} is live. The owner was told, and can go back to version ${live.n} in tafs for 24 hours.` } };
+}
+
+/**
+ * Coach installed a version itself (install line B), as the phones show it: "{taf} is on version {n}", that only its
+ * instructions changed under the same Cards, and the Go back for 24 hours, with its button's words. Quiet: nothing needs
+ * the owner. It opens the taf; the Go back is approved in tafs, as any install is.
+ */
+function installedNotification(taf: Taf, from: number, to: number, back: { token: string; until: Date }, lang: Lang = "en"): Notification {
+  const w = wordsIn(lang);
+  return {
+    kind: "alert",
+    payload: {
+      aps: { alert: { title: w.push_installed_unattended(taf.name, to), body: w.push_installed_unattended_body }, "thread-id": `installed-${taf.id}`, ...apsFor("quiet") },
+      open: "taf", taf_id: taf.id, event: "installed_unattended", taf: taf.id, from, to,
+      go_back: back.token, go_back_until: back.until.toISOString(), go_back_label: w.go_back_label,
+    },
+    collapseID: `installed-${taf.id}`.slice(0, 64),
+  };
 }
 
 /** What KIFF says a person may do with an agent; with use, their run grant for it. */
@@ -13729,7 +14139,12 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
     throw new HTTPError(404, "not found");
   }
   if (parts.length === 4 && method === "POST") return addDoor(ctx, owner, taf, body);
-  if (parts.length === 6 && method === "POST" && a === "knocks") return answerKnock(ctx, owner, taf, b ?? "", body);
+  if (parts.length === 6 && method === "POST" && a === "knocks") {
+    // Pairing a stranger, or starting the taf's run on their message, is the person's own tap, as a card's answer is
+    // (docs/drive.md, "Coach never confirms"): never while Coach drives the app. Ignoring one does nothing, so it stays.
+    if (body.action !== "ignore" && await driving(me, deps)) throw answerIsYours("a knock");
+    return answerKnock(ctx, owner, taf, b ?? "", body);
+  }
   // A held reply: sending it writes to someone outside, so it takes the phone's signature, as an approval does;
   // discarding it sends nothing.
   if (parts.length === 6 && method === "POST" && a === "replies") {
@@ -13748,7 +14163,11 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
     return setOpen(ctx, owner, taf, a, body.open);
   }
   if (parts.length === 5 && method === "DELETE" && a) return removeDoor(ctx, owner, taf, a);
-  if (parts.length === 6 && method === "POST" && a && b === "keys") return pair(ctx, owner, taf, a, body);
+  if (parts.length === 6 && method === "POST" && a && b === "keys") {
+    // Pairing a sender is the person's own tap, as pairing one from a knock is.
+    if (await driving(me, deps)) throw answerIsYours("a pairing");
+    return pair(ctx, owner, taf, a, body);
+  }
   if (parts.length === 7 && method === "DELETE" && a && b === "keys" && c) return unpair(ctx, owner, taf, a, decodeURIComponent(c));
   throw new HTTPError(404, "not found");
 }
@@ -13790,10 +14209,13 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
       // Each app's logo as a path on tafs cloud, and never planque's icon URL: no phone loads anything from a third party.
       const [logos, uses, needs] = await Promise.all([nameLogos(deps.coach, page.apps.map((a) => a.icon), new Date()), connectionUses(event, me, deps), needContext(event, me, deps, reads)]);
       // A proof is tafs cloud's for the gallery (connectsOf), never served to the apps.
-      const apps = page.apps.map(({ icon, proved: _proof, ...app }) => ({ ...(icon && logos.has(icon) ? { ...app, logo: logos.get(icon)! } : app), ...appRow(app, me, uses, langOf(event)), ...needFields(app, needs) }));
-      const { proved: _proved, ...listed } = page;
-      // The two ways a taf browses, at the account level, with or without a browser connection (browse.ts).
-      const ways = waysView((await reads())?.grants, langOf(event));
+      // One row per app (connect.ts oneRowPerApp): the chosen route at the top, every route in `routes`.
+      const apps = oneRowPerApp(page.apps).map(({ icon, proved: _proof, ...app }) => ({ ...(icon && logos.has(icon) ? { ...app, logo: logos.get(icon)! } : app), ...appRow(app, me, uses, langOf(event)), ...needFields(app, needs) }));
+      const { proved: _proved, browser: _browser, ...listed } = page;
+      // The two ways a taf browses, at the account level, with or without a browser connection (browse.ts). planque lists
+      // its hosted browser on every page it's offered on; a search that left it out says nothing either way.
+      const cloudOffered = page.browser ? true : (query.get("q") ?? "").trim() ? undefined : false;
+      const ways = waysView((await reads())?.grants, langOf(event), cloudOffered);
       const saved = await savedSignIns(event, me, (await reads())?.grants ?? [], deps);
       const granted = (await reads())?.grants;
       if (granted && me.capabilities.includes("cards.manage")) await syncSignIn(me, await deps.tafs.list(me.tenantID).catch(() => []), granted, deps);

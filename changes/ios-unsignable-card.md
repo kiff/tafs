@@ -1,0 +1,1 @@
+- iPhone and iPad: an approval card tafs cloud marked as nothing to sign says so at once, not "Reading the request…" for a minute, and why a card couldn't be drawn is logged once, with no ids. As Android.

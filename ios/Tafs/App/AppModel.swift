@@ -3557,8 +3557,7 @@ final class AppModel: ObservableObject {
             guard gen == accountGeneration, request == connectAppsRequest,
                   q == connectAppsQuery, connectApps?.nextCursor == cursor else { return }
             var merged = page
-            let seen = Set(shown.apps.map(\.entry))
-            merged.apps = shown.apps + page.apps.filter { !seen.contains($0.entry) }
+            merged.apps = TafsCloud.ConnectApps.merged(shown.apps, page.apps)
             merged.byKey = shown.byKey || page.byKey
             // The removed tafs stay as the first page read them, with its proof: a further page only adds apps.
             merged.removedTafs = shown.removedTafs
@@ -4224,7 +4223,7 @@ final class AppModel: ObservableObject {
     nonisolated static func kiffAnswer(_ answer: Answer) -> String {
         switch answer {
         case .approveOnce: return "approve-once"
-        case .refuse, .nextStep: return "reject"
+        case .refuse, .nextStep, .change: return "reject"
         case .extraRoom: return "change-card"
         }
     }
@@ -4354,9 +4353,12 @@ final class AppModel: ObservableObject {
                 let signedAt = ISO8601DateFormatter().string(from: clock())
                 var nextStep: String?
                 if case .nextStep(let step) = answer { nextStep = step }
+                // Change's words are signed by their hash, byte for byte as KIFF checks them.
+                var note: String?
+                if case .change(let words) = answer { note = words }
                 let message = KIFFClient.answerMessage(tenant: tenant, exceptionID: kiffID,
                                                        answer: Self.kiffAnswer(answer),
-                                                       nextStep: nextStep, accountingVersion: version, signedAt: signedAt,
+                                                       nextStep: nextStep, note: note, accountingVersion: version, signedAt: signedAt,
                                                        purchase: shown.purchaseBinding)
                 // Approving, or raising a Card, grants authority: the approval key signs it,
                 // under the Face ID it checks itself, once KIFF holds it (kiff/tafs#233).
@@ -4389,6 +4391,7 @@ final class AppModel: ObservableObject {
                 case .refuse: try await kiff.reject(kiffID, signature: signed)
                 case .nextStep(let step): try await kiff.reject(kiffID, nextStep: step, signature: signed)
                 case .extraRoom: try await kiff.changeCard(kiffID, signature: signed)
+                case .change(let words): try await kiff.reject(kiffID, note: words, signature: signed)
                 }
             } catch KIFFClient.KIFFError.approvalKeyRequired {
                 lastError = approvalKeyLostWords
@@ -4443,6 +4446,11 @@ final class AppModel: ObservableObject {
             if let i { tafs[i].now = call.proposed.summary }
         case .refuse:
             decide(call, .refused, Words.Record.refusedByYou(at: "\(when)", summary: "\(call.proposed.summary)"), call.reason, signature: signature)
+            if let i { tafs[i].now = Words.Taf.Now.refused(summary: call.proposed.summary) }
+        case .change(let words):
+            // The Record keeps the person's words as they were signed, as what happened: what the taf was told.
+            decide(call, .refused, Words.Record.refusedByYou(at: "\(when)", summary: "\(call.proposed.summary)"),
+                   Words.Record.refusedWithWords(words: words), signature: signature)
             if let i { tafs[i].now = Words.Taf.Now.refused(summary: call.proposed.summary) }
         }
         if let i, tafs[i].state == .waiting, !held.contains(where: { $0.tafID == call.tafID }) {
@@ -7615,6 +7623,24 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// The period's credits as a file to share (docs/accounts.md › The export), replaced at each export and removed with
+    /// the other exported files. Nil, with why, when it wasn't exported.
+    func exportCredits(period: String) async -> (file: URL?, why: String?) {
+        guard mode == .kiff else { return (nil, Words.Error.signInFirst) }
+        let csv: Data
+        do { csv = try await cloud.creditsCSV(period: period) } catch { return (nil, error.localizedDescription) }
+        do {
+            let dir = Self.exportedFiles.appendingPathComponent("credits", isDirectory: true)
+            try? FileManager.default.removeItem(at: dir)
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            let file = dir.appendingPathComponent("tafs-credits-\(period).csv")
+            try csv.write(to: file, options: .completeFileProtection)
+            return (file, nil)
+        } catch {
+            return (nil, error.localizedDescription)
+        }
+    }
+
     // MARK: Exporting one's own chats
 
     /// The person's own chats, trials and notes, as two files to save or share
@@ -8512,7 +8538,10 @@ final class AppModel: ObservableObject {
     }
 
     static func connections(of app: TafsCloud.ConnectApps.App, in grants: [PlanqueClient.Grant]) -> [PlanqueClient.Grant] {
-        grants.filter { ($0.entry == app.entry || $0.id == app.grant) && !["disconnected", "failed"].contains($0.status) }
+        // Through any of the app's routes (one row per app): its entries and every route's grant.
+        let entries = Set([app.entry] + app.routes.map(\.entry))
+        let ids = Set(app.grants)
+        return grants.filter { (($0.entry.map(entries.contains) ?? false) || ids.contains($0.id)) && !["disconnected", "failed"].contains($0.status) }
     }
 
     /// Whether an app's row in Connect apps opens its connections: when tafs cloud says it's connected,
@@ -9166,7 +9195,9 @@ final class AppModel: ObservableObject {
     /// A connection's app as Connect apps names it ("Gmail"), by its grant or its catalog entry,
     /// else planque's vendor in people's words (as Android's `ConnectionWords.appName`).
     func appName(_ grant: PlanqueClient.Grant) -> String {
-        let listed = connectApps?.apps.first { $0.grant == grant.id || (grant.entry != nil && $0.entry == grant.entry) }
+        let listed = connectApps?.apps.first { app in
+            app.grants.contains(grant.id) || (grant.entry.map { e in app.entry == e || app.routes.contains { $0.entry == e } } ?? false)
+        }
         if let name = listed?.displayName.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty { return name }
         return Self.promptApp(grant)
     }
@@ -10479,8 +10510,16 @@ final class AppModel: ObservableObject {
         guard let shown = setupThread.components.first(where: { $0.component.id == componentID }) else { return false }
         let c = shown.component
         guard c.type == .approval || c.type == .signIn, setupThread.answer(to: c.id) == nil, grantUnread(c) else { return false }
-        return clock().timeIntervalSince(shown.firstAt) >= Self.cardNotReadAfter
+        guard clock().timeIntervalSince(shown.firstAt) >= Self.cardNotReadAfter else { return false }
+        // Once per card: why it couldn't be drawn, so the next "Reading…" is a read of the diagnostics, not a guess.
+        if cardsLogged.insert(c.id).inserted {
+            DriveDiagnostics.shared.error("approval card not drawn: " + c.notDrawnWhy(listed: grants.map(\.id)))
+        }
+        return true
     }
+
+    /// The cards whose reason for not being drawn was logged: each once (`cardNotRead`).
+    private var cardsLogged: Set<String> = []
 
     /// Try again, on a card that couldn't be read: the thread, then planque's grants.
     func retryCards() async {

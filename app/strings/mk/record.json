@@ -95,6 +95,7 @@
   "record.refused_by_you": "Одбиено од тебе · {at} · {summary}",
   "record.refused_next_step": "Одбиено од тебе · {at}, со следен чекор · {summary}",
   "record.refused_next_step_detail": "Одбиено, со следен чекор за tafот: {step}",
+  "record.refused_with_words": "Одбиено, со вашите зборови за tafот: „{words}“",
   "record.removed.detail": "Распоредот, меморијата и клучот се избришани; името е слободно",
   "record.removed.title": "Го отстрани {taf}",
   "record.report.button": "Пријави го ова плаќање",

@@ -1,4 +1,5 @@
 {
+  "push.add_pack": "Dodaj pakiet",
   "push.channel.briefs": "Przeglądy",
   "push.channel.briefs_description": "Twój przegląd o stałych porach.",
   "push.channel.holds_description": "Wywołanie jest oczekujące na Twoją odpowiedź. Nic nie zostanie wysłane, dopóki go nie zatwierdzisz.",

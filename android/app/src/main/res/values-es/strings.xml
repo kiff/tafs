@@ -1690,7 +1690,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">Descartar %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">La solicitud no se descartó. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">No se descartó: no se confirmó.</string>
+    <string name="needs_you_change">Cambiar</string>
+    <string name="needs_you_change_confirm">Rechazar esta y decirle al taf: «%1$s»</string>
+    <string name="needs_you_change_hint">Hasta 280 caracteres. Esta no se envía, y el taf recibe tus palabras.</string>
+    <string name="needs_you_change_label">Dile al taf qué debe cambiar</string>
     <string name="needs_you_change_limit">Cambiar el límite en el modo Coach</string>
+    <string name="needs_you_change_send">Decírselo al taf</string>
+    <string name="needs_you_change_too_long">Máximo 280 caracteres.</string>
     <string name="needs_you_check_code">Comprueba que KIFF muestra el mismo código, y aprueba solo con este teléfono en tus manos.</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s te necesita.</item>
@@ -1712,6 +1718,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Entérate en cuanto un taf te necesite</string>
     <string name="needs_you_left">Quedan %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">Adjuntado por el taf: %1$s</string>
+    <string name="needs_you_mail_attached_file">Archivo que envía: %1$s</string>
+    <string name="needs_you_mail_bcc">CCO</string>
+    <string name="needs_you_mail_cc">CC</string>
+    <string name="needs_you_mail_draft">Guarda un borrador y no envía nada</string>
+    <string name="needs_you_mail_from">De</string>
+    <string name="needs_you_mail_reply">Responde en el mismo hilo</string>
+    <string name="needs_you_mail_signature">Tu firma se añade debajo</string>
+    <string name="needs_you_mail_subject">Asunto</string>
+    <string name="needs_you_mail_to">Para</string>
     <string name="needs_you_no_gives_card_room_back">«No» devuelve el margen a su Card. Para responder se pide %1$s.</string>
     <string name="needs_you_nothing">Nada te necesita.</string>
     <string name="needs_you_nothing_sent">No se envía nada hasta que apruebes.</string>
@@ -1894,6 +1910,7 @@
     <string name="plans_per_thousand">%1$s por cada %2$s créditos</string>
     <string name="plans_what_you_get">Lo que incluye</string>
     <string name="purchase_unreadable">Esta compra no se puede leer, así que no se puede aprobar.</string>
+    <string name="push_add_pack">Añadir un paquete</string>
     <string name="push_channel_briefs">Resúmenes</string>
     <string name="push_channel_briefs_description">Tu resumen a sus horas.</string>
     <string name="push_channel_holds_description">Una llamada está retenida a la espera de tu respuesta. No se envía nada hasta que la apruebes.</string>
@@ -2082,6 +2099,7 @@
     <string name="record_refused_by_you">Rechazada por ti · %1$s · %2$s</string>
     <string name="record_refused_next_step">Rechazada por ti · %1$s, con un siguiente paso · %2$s</string>
     <string name="record_refused_next_step_detail">Rechazada, con un siguiente paso para el taf: %1$s</string>
+    <string name="record_refused_with_words">Rechazada, con tus palabras para el taf: «%1$s»</string>
     <string name="record_removed_detail">Programación, memoria y clave eliminadas; nombre libre</string>
     <string name="record_removed_title">Eliminaste %1$s</string>
     <string name="record_report_button">Informar de este pago</string>

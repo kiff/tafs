@@ -972,11 +972,27 @@ What a read sends never carries:
   when a credential word is in its line, in the last line before it with anything on it, or in its field's label, in
   every language the apps ship in. The words are written out in `mask.js` (a content script reads no file), and the tests
   hold them, and every case, to the vector. A picture hides the same spans;
-- a one-time code written in the text, named as one in English, French, Spanish or German ("Your verification code is
-  482913", "123456 is your login code", "votre code est 4821"): its 4 to 8 digits go, its words stay. A postal, order or
-  promo code stays. tafs cloud masks the same in a page Coach reads, and `runtime/test/fixtures/one-time-codes.json` holds
-  both to the same cases;
-- a link's user info or credential parameters (`token`, `code`, `signature`, …);
+- a password stated in prose, as a welcome or reset mail writes it, in every language the apps ship in and Greek (its
+  words in each case, with the accent a following σας or σου adds, and in capitals; ς is read as σ): after a word for
+  password (`password_words`), joined by `:`, `=`, a dash, the language's own "is" (`password_is`: "est", "lautet", "是",
+  "は", and a reset mail's "has been reset to", "set to", "wurde auf", "réinitialisé à", "已重置为", longest first), up to three words before that
+  ("mot de passe à usage unique est", "password for Acme is"), spaces alone (a value before its verb: "आपका पासवर्ड … है"),
+  or a line break (LF, CR LF, CR or Unicode's line and paragraph separators) with the value alone on a later line, after
+  the word or after its joiner ("Your temporary password is:", a blank line, then the value). Only a password-shaped value goes: 6 or more ASCII characters with a digit, or 8 or
+  more with two capitals after the first. So "Password is required", "Mot de passe est obligatoire", "Your password has
+  been reset" and "Password" then "Forgot it?" stay, and so does a password of small letters only. A PIN is read the same
+  way after a PIN word (`pin_words`: "PIN", "code PIN", "PIN码", "暗証番号"), with its language's `pin_is` too, and goes
+  only when it is 4 to 8 digits: "Your PIN is 4821" and "Ihre PIN lautet 4821" are masked, "Spin 1234" stays. One pass,
+  however many password words a page holds. A labelled name is read with Unicode case folding, as planque reads it:
+  `Paſscode=` and `api_Key:` (the long s and the Kelvin sign) are labels too;
+- a one-time code written in the text, named as one in many languages, not only English, French, Spanish and German (each of the apps' languages whose words have had a native read)
+  ("Your verification code is 482913", "123456 is your login code", "votre code est 4821", "認証コード：４８２９１３",
+  "رمز التحقق الخاص بك هو ٤٨٢٩١٣"): its 4 to 8 digits, in any script, go, its words stay. A postal, order or promo code
+  stays, and so do a phone number ("090-1234-5678") and a word that only starts like a code word ("कोडिंग 2024"). tafs cloud
+  masks the same in a page Coach reads, and `runtime/test/fixtures/one-time-codes.json` holds both to the same cases and
+  the same words;
+- a link's user info or credential parameters (`token`, `code`, `signature`, …), and a parameter whose value holds one,
+  as written or percent-encoded up to three times (`next=%2Freset%3Ftoken%3D…`), masked whole;
 - the page URL's query and fragment.
 
 planque masks again whatever the extension sends, by the same vector. A bare token with no label, no credential word

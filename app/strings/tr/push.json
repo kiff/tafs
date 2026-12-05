@@ -1,4 +1,5 @@
 {
+  "push.add_pack": "Paket ekle",
   "push.channel.briefs": "Özetler",
   "push.channel.briefs_description": "Özetiniz, belirlenen saatlerde.",
   "push.channel.holds_description": "Bir çağrı yanıtınızı bekliyor. Siz onaylayana kadar hiçbir şey gönderilmez.",

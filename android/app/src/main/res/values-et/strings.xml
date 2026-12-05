@@ -1690,7 +1690,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">Kõrvalda: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Päringut ei kõrvaldatud. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">Ei kõrvaldatud: seda ei kinnitatud.</string>
+    <string name="needs_you_change">Muuda</string>
+    <string name="needs_you_change_confirm">Keeldu sellest ja ütle tafile: „%1$s”</string>
+    <string name="needs_you_change_hint">Kuni 280 märki. Seda ei saadeta ja taf saab sinu sõnad.</string>
+    <string name="needs_you_change_label">Ütle tafile, mida muuta</string>
     <string name="needs_you_change_limit">Muuda limiiti Coachi režiimis</string>
+    <string name="needs_you_change_send">Ütle tafile</string>
+    <string name="needs_you_change_too_long">Kuni 280 märki.</string>
     <string name="needs_you_check_code">Kontrolli, et KIFF näitab sama koodi, ja kinnita ainult siis, kui see telefon on sinu käes.</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s vajab sind.</item>
@@ -1712,6 +1718,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Tea kohe, kui taf vajab sind</string>
     <string name="needs_you_left">%1$s jäänud</string>
+    <string name="needs_you_mail_attached_by_taf">Lisas taf: %1$s</string>
+    <string name="needs_you_mail_attached_file">Saadetav fail: %1$s</string>
+    <string name="needs_you_mail_bcc">Pimekoopia</string>
+    <string name="needs_you_mail_cc">Koopia</string>
+    <string name="needs_you_mail_draft">Salvestab mustandi ega saada midagi</string>
+    <string name="needs_you_mail_from">Saatja</string>
+    <string name="needs_you_mail_reply">Vastab samas lõimes</string>
+    <string name="needs_you_mail_signature">Sinu allkiri lisatakse alla</string>
+    <string name="needs_you_mail_subject">Teema</string>
+    <string name="needs_you_mail_to">Saaja</string>
     <string name="needs_you_no_gives_card_room_back">„Ei” annab selle Cardile ruumi tagasi. Vastad %1$s abil.</string>
     <string name="needs_you_nothing">Miski ei vaja sind.</string>
     <string name="needs_you_nothing_sent">Midagi ei saadeta enne, kui kinnitad.</string>
@@ -1894,6 +1910,7 @@
     <string name="plans_per_thousand">%1$s %2$s krediidi eest</string>
     <string name="plans_what_you_get">Mida saad</string>
     <string name="purchase_unreadable">Seda ostu ei saa lugeda, seega ei saa seda kinnitada.</string>
+    <string name="push_add_pack">Lisa pakett</string>
     <string name="push_channel_briefs">Kokkuvõtted</string>
     <string name="push_channel_briefs_description">Sinu kokkuvõte määratud aegadel.</string>
     <string name="push_channel_holds_description">Päring on kinni peetud ja ootab sinu vastust. Midagi ei saadeta enne, kui selle kinnitad.</string>
@@ -2082,6 +2099,7 @@
     <string name="record_refused_by_you">Sina keeldusid · %1$s · %2$s</string>
     <string name="record_refused_next_step">Sina keeldusid · %1$s, järgmise sammuga · %2$s</string>
     <string name="record_refused_next_step_detail">Keeldutud, tafile järgmise sammuga: %1$s</string>
+    <string name="record_refused_with_words">Keeldutud, sinu sõnadega tafile: „%1$s”</string>
     <string name="record_removed_detail">Ajakava, mälu ja võti kustutatud; nimi on vaba</string>
     <string name="record_removed_title">Eemaldasid tafi %1$s</string>
     <string name="record_report_button">Teata sellest maksest</string>

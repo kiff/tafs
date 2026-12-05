@@ -199,6 +199,28 @@ struct SetupComponent: Decodable, Equatable {
         return words
     }
 
+    /// A no-app card tafs cloud read and marked as nothing this fingerprint can sign: `signs` sent, `card` false, and no
+    /// checked words. It can't be drawn as it is, so it says so at once, never "Reading…"; reading Coach's chat again still
+    /// draws it if tafs cloud names its grant or its words later. As Android's `unsignableNoAppCard`.
+    var unsignableNoApp: Bool { isNoApp && signs?.card == false && noAppWords == nil }
+
+    /// What the card says when it's `unsignableNoApp`: tafs cloud's words for it when it sends some, else none.
+    var unsignableWords: String? {
+        guard unsignableNoApp, let words = signs?.words else { return nil }
+        let v = KIFFMapping.visible(words).trimmingCharacters(in: .whitespacesAndNewlines)
+        return v.isEmpty ? nil : v
+    }
+
+    /// Why an open approval card can't be drawn yet, for the diagnostics line: the case only, never an id or a word of the
+    /// card. As Android's `notDrawnWhy`.
+    func notDrawnWhy(listed grants: [String]) -> String {
+        if unsignableNoApp { return "no-app card marked unsignable (draft, no grant, signs.card false)" }
+        if isNoApp { return "no-app card without its words yet" }
+        guard let g = grant, !g.trimmingCharacters(in: .whitespaces).isEmpty else { return "card names no grant and no draft" }
+        if !grants.contains(g) { return "card's grant not in planque's list (\(grants.count) listed)" }
+        return "drawable"
+    }
+
     var noAppWords: NoAppWords? {
         guard isNoApp, signs?.card == true else { return nil }
         func line(_ s: String?) -> String? {

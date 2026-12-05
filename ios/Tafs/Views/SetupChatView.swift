@@ -1527,6 +1527,9 @@ struct SetupComponentView: View {
                         // Setup at work doesn't stop a tap: the answer waits for it (kiff/tafs#236, item 2).
                         .disabled(model.isAnswered(c))
                         .opacity(model.isAnswered(c) ? 0.45 : 1)
+                        // An answer to Coach's card, Agree on a rules notice among them, carries the confirm mark
+                        // (docs/drive.md): only the person's own touch answers it.
+                        .drivable(option.label, confirm: true)
                     }
                 }
                 CardNote(id: c.id)
@@ -1945,6 +1948,17 @@ struct SetupApproval: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
+                }
+            } else if component.unsignableNoApp {
+                // Read, and marked by tafs cloud as nothing this fingerprint can sign: said at once, in tafs cloud's words
+                // when it sends some, with Try again for when it names what to approve. Never "Reading…" for a minute.
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(component.unsignableWords ?? Words.Connect.approveNotRead(why: Words.Error.onOurSide))
+                        .scaledFont(14).foregroundColor(Theme.no)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("approval.no-app-unsignable")
+                    Button(Words.Common.tryAgain) { Task { await model.retryCards() } }
+                        .buttonStyle(.bordered)
                 }
             } else {
                 // Redrawn every few seconds, so a card still unread a minute after it was shown says so.

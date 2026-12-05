@@ -991,6 +991,10 @@ data class AppState(
 
   fun taf(id: String): Taf? = tafs.firstOrNull { it.id == id } ?: otherAgents.firstOrNull { it.id == id } ?: trialTaf(id) ?: coachTaf(id)
 
+  /** Of [goBacks] (AppModel.goBacks), the way back kept for a taf from a version Coach installed itself, while it hasn't ended at [now]. */
+  fun goBack(tafId: String, goBacks: Map<String, bot.tafs.app.push.Alert.GoBack>, now: java.time.Instant): bot.tafs.app.push.Alert.GoBack? =
+    taf(tafId)?.cloudId?.let { goBacks[it] }?.takeIf { it.until.isAfter(now) }
+
   /**
    * Whether this person may use Coach: KIFF's answer for the account's Setup agent, else by default an account admin
    * (the one who manages members).
@@ -1235,6 +1239,17 @@ class AppModel(
 ) : ViewModel() {
   private val _state = MutableStateFlow(AppState())
   val state: StateFlow<AppState> = _state
+
+  /**
+   * The way back from a version Coach installed itself (install line B), by the taf's id in tafs cloud: kept when its alert's Go
+   * back was tapped, until it's used, refused or ends, and dropped with the session. Kept beside [state], not in it: AppState's
+   * constructor is at the JVM's limit on arguments.
+   */
+  private val _goBacks = MutableStateFlow<Map<String, bot.tafs.app.push.Alert.GoBack>>(emptyMap())
+  val goBacks: StateFlow<Map<String, bot.tafs.app.push.Alert.GoBack>> = _goBacks
+
+  /** The way back kept for [tafId], while it hasn't ended at [now]. */
+  fun goBack(tafId: String, now: java.time.Instant): bot.tafs.app.push.Alert.GoBack? = _state.value.goBack(tafId, _goBacks.value, now)
 
   /**
    * App 1.2's reads: KIFF's offering and tafs cloud's "Get tafs ready". A flow of their own, beside [state]: AppState is at the
@@ -2182,6 +2197,7 @@ class AppModel(
     store?.clear()
     AccountTime.use(null)
     _state.value = AppState(mode = Mode.signedOut, ready = true)
+    _goBacks.value = emptyMap()
     _planAndReady.value = PlanAndReady()
     // Nothing the person attached and opened stays on the phone after them, nor their export of their chats, nor a copy of a
     // delivered file they shared from Files (beside it, `kept-files`: Files' "no copy kept" holds for the phone too).
@@ -4522,7 +4538,7 @@ class AppModel(
       if (generation == accountGeneration) _state.update { s ->
         val shown = s.connectApps ?: return@update s
         // The removed tafs stay as the first page read them, with its proof and its line when unread: a further page only adds apps.
-        s.copy(connectApps = page.copy(apps = shown.apps + page.apps.filter { app -> shown.apps.none { it.entry == app.entry } }, removedTafs = shown.removedTafs, removedTafsNoteRead = shown.removedTafsNoteRead), connectAppsError = null)
+        s.copy(connectApps = page.copy(apps = bot.tafs.app.kiff.mergedConnectApps(shown.apps, page.apps), removedTafs = shown.removedTafs, removedTafsNoteRead = shown.removedTafsNoteRead), connectAppsError = null)
       }
     } catch (e: CancellationException) {
       throw e
@@ -6975,6 +6991,9 @@ class AppModel(
   /** The one follower reading Coach's thread again while an open card can't be drawn ([readApprovals]). */
   private var cardsFollow: kotlinx.coroutines.Job? = null
 
+  /** The cards whose reason for not being drawn was logged: each once ([followCards]). */
+  private val cardsLogged = mutableSetOf<String>()
+
   /**
    * Reads Coach's thread again until no open card waits ([cardsWaiting]): each read takes the cards as tafs cloud has them now
    * and planque's grants with them. A minute in, the cards still waiting say they couldn't be read ([AppState.cardsNotRead]),
@@ -6990,7 +7009,13 @@ class AppModel(
         readThread(COACH_CHAT)
         val waiting = _state.value.let { cardsWaiting(it.coachComponents, it.grants) }
         if (waiting.isEmpty()) return@launch
-        if (waited >= CARD_NOT_READ_MS) _state.update { it.copy(cardsNotRead = waiting) }
+        if (waited >= CARD_NOT_READ_MS) {
+          _state.update { it.copy(cardsNotRead = waiting) }
+          // Once per card: why it couldn't be drawn, so the next "Reading…" is a read of the diagnostics, not a guess.
+          _state.value.coachComponents.filter { it.component.id in waiting && cardsLogged.add(it.component.id) }.forEach {
+            bot.tafs.app.drive.DriveDiagnostics.error("approval card not drawn: ${notDrawnWhy(it.component, _state.value.grants)}")
+          }
+        }
       }
     }
   }
@@ -8377,6 +8402,7 @@ class AppModel(
           Answer.ApproveOnce -> kiff.approveOnce(kiffId, signed, release)
           Answer.Refuse -> kiff.reject(kiffId, null, signed)
           is Answer.NextStep -> kiff.reject(kiffId, answer.step, signed)
+          is Answer.Change -> kiff.reject(kiffId, null, signed, answer.note)
           Answer.ExtraRoom -> kiff.changeCard(kiffId, signed)
         }
       } catch (_: KiffError.ApprovalKeyRequired) {
@@ -8454,10 +8480,12 @@ class AppModel(
     if (kiffId == null || tenant == null || version == null) return SignedAnswer(signer.sign(Messages.answer(call.id, answer), reason), null)
     // KIFF's message: this hold, this answer, the hold's version, and the time, taken once the owner confirmed.
     val step = (answer as? Answer.NextStep)?.step
+    // Change's words are signed by their hash, so KIFF takes exactly the words the person saw before the fingerprint.
+    val note = (answer as? Answer.Change)?.note
     var signedAt = ""
     val message = {
       signedAt = DateTimeFormatter.ISO_INSTANT.format(clock().truncatedTo(ChronoUnit.SECONDS))
-      KiffClient.answerMessage(tenant, kiffId, answer.kiffName, step, null, version, signedAt, call.browserSha256.takeIf { call.purchaseLine == null }, call.purchaseLine)
+      KiffClient.answerMessage(tenant, kiffId, answer.kiffName, step, note, version, signedAt, call.browserSha256.takeIf { call.purchaseLine == null }, call.purchaseLine)
     }
     // Approving, or raising a Card, grants authority: the approval key signs it, behind its own fingerprint, which
     // the key checks itself (kiff/tafs#233). An approval key KIFF doesn't hold yet registers first. A phone with no
@@ -8545,6 +8573,11 @@ class AppModel(
       Answer.ApproveOnce -> {
         taf?.let { update((if (sample) CardCheck.draw(call.proposed, it) else it).copy(now = summary)) }
         decide(call, RecordEntry.Kind.approved, Words.Record.approvedOnce(at = at, summary = summary), amountLine(call.proposed, { Words.Record.approvedOnceBy(amount = it, owner = ownerName) }, Words.Record.approvedOnceByAlone(owner = ownerName)), signature)
+      }
+      is Answer.Change -> {
+        taf?.let { update(it.copy(now = Words.Taf.Now.refused(summary = summary))) }
+        // The person's own words for the taf, as signed: no Card next step was sent, so the Record never calls them one (as the iPhone).
+        decide(call, RecordEntry.Kind.refused, Words.Record.refusedByYou(at = at, summary = summary), Words.Record.refusedWithWords(answer.note), signature)
       }
       is Answer.NextStep -> {
         taf?.let { update(it.copy(now = answer.step)) }
@@ -8639,6 +8672,62 @@ class AppModel(
         chatEnded = if (retry != null) s.chatEnded + (tafId to ChatEnd.Failed(retry, emptyList(), words)) else s.chatEnded,
       )
     }
+  }
+
+  /** A Go back button was tapped (install line B): its way back is kept for the taf's versions, where it's confirmed and signed. */
+  fun offerGoBack(goBack: bot.tafs.app.push.Alert.GoBack) {
+    _goBacks.update { it + (goBack.tafCloudId to goBack) }
+  }
+
+  /**
+   * Goes back from the version Coach installed itself (install line B, `POST …/versions/{from}/go-back`): the person's own signed
+   * act, the fingerprint over the request as `…/live` is, never sent unsigned or from a view-only session. Backed out, nothing is
+   * sent and the way back stays. Refused (409 `go_back_*`), nothing switched: the way back is dropped, and tafs cloud's words,
+   * or the app's own until it sends some, say version [from] is still in Versions. Any other refusal (the check's `no_tool`,
+   * a 503 `cards_unread`) spends nothing, so the way back stays under its words. 409 with no code is tafs cloud saying that
+   * version is live already, as is `go_back_live_already`: done. True when version [from] is live.
+   */
+  suspend fun goBackFromCoach(tafId: String): Boolean {
+    val s = _state.value
+    val tenant = kiffTenant
+    val taf = s.taf(tafId)
+    val cloudId = taf?.cloudId
+    if (s.mode != Mode.kiff || tenant == null || taf == null || cloudId == null) return false
+    val back = goBack(tafId, clock()) ?: return false
+    if (s.approvalViewOnly) {
+      versionError(tafId, Words.Approval.viewOnly)
+      return false
+    }
+    val generation = accountGeneration
+    versionError(tafId, null)
+    try {
+      cloud.goBackSigned(cloudId, back.from, back.token, tenant) { built ->
+        signer.signCritical(Words.Version.Prompt.use(n = back.from.toString(), taf = taf.name)) { built() }
+      }
+    } catch (e: SignerException) {
+      return false
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: CloudError) {
+      if (generation != accountGeneration) return false
+      // A Go back refused (`go_back_*`) is spent; any other refusal comes before the token is taken (the check's, `no_tool`),
+      // so the way back stays. Version [from] live already (`go_back_live_already`, or a 409 with no code from a tafs cloud
+      // before it) is done: the versions are read again and nothing is said.
+      if (e.status == 409 && (e.code == null || e.code.startsWith("go_back_"))) _goBacks.update { it - cloudId }
+      if (e.status == 409 && (e.code == null || e.code == GO_BACK_LIVE_ALREADY)) {
+        loadVersions(tafId)
+        return generation == accountGeneration
+      }
+      versionError(tafId, e.words ?: Words.Version.notLive(n = back.from.toString(), why = ErrorWords.of(e)))
+      return false
+    } catch (e: Exception) {
+      if (generation == accountGeneration) versionError(tafId, Words.Version.notLive(n = back.from.toString(), why = ErrorWords.of(e)))
+      return false
+    }
+    if (generation != accountGeneration) return false
+    _goBacks.update { it - cloudId }
+    loadVersions(tafId)
+    return generation == accountGeneration
   }
 
   /**
@@ -10974,6 +11063,24 @@ class AppModel(
     }
   }
 
+  /**
+   * Plan & usage's export (tafs#2793, `GET /v1/usage/credits.csv`): the period's file, asked for with this person's session.
+   * tafs cloud decides who gets it (`billing.manage`) and offers the rows only to them; any refusal comes back in its words.
+   * Nothing is kept: the file goes to the share sheet. A file for an account signed out of meanwhile is dropped.
+   */
+  suspend fun exportCredits(period: String): bot.tafs.app.kiff.CreditsFileResult {
+    if (_state.value.mode != Mode.kiff || period !in bot.tafs.app.kiff.CreditsExport.PERIODS) return bot.tafs.app.kiff.CreditsFileResult.Refused(Words.Error.signInFirst)
+    val generation = accountGeneration
+    return try {
+      val file = cloud.creditsCsv(period)
+      if (generation == accountGeneration) file else bot.tafs.app.kiff.CreditsFileResult.Refused(Words.Error.signInFirst)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      bot.tafs.app.kiff.CreditsFileResult.Refused(ErrorWords.of(e))
+    }
+  }
+
   private suspend fun readCredits(previous: Boolean) {
     val generation = accountGeneration
     _state.update { it.copy(readingCredits = true) }
@@ -11193,6 +11300,25 @@ class AppModel(
      */
     /** A taf with no app's approval card (docs/chat.md): KIFF's draft and no grant. */
     fun isNoAppCard(c: SetupComponent): Boolean = c.type == "approval" && c.grant.isNullOrBlank() && !c.draft.isNullOrBlank()
+
+    /**
+     * A no-app card tafs cloud has read and marked as nothing this fingerprint can sign: `signs` sent, `card` false, and no checked
+     * words ([noAppWords]). It can't be drawn as it is, so the card says so at once rather than "Reading…"; reading Coach's chat again
+     * still draws it, if tafs cloud names its grant or its words later.
+     */
+    fun unsignableNoAppCard(c: SetupComponent): Boolean = isNoAppCard(c) && c.signs?.card == false && noAppWords(c) == null
+
+    /**
+     * Why an open approval card can't be drawn yet, for the diagnostics line (no ids, no words): a no-app card tafs cloud marked
+     * unsignable, one still without its words, a card whose grant planque doesn't list, or one that names no grant or draft.
+     */
+    fun notDrawnWhy(c: SetupComponent, grants: List<Grant>): String = when {
+      unsignableNoAppCard(c) -> "no-app card marked unsignable (draft, no grant, signs.card false)"
+      isNoAppCard(c) -> "no-app card without its words yet"
+      c.grant.isNullOrBlank() -> "card names no grant and no draft"
+      grants.none { it.id == c.grant } -> "card's grant not in planque's list (${grants.size} listed)"
+      else -> "drawable"
+    }
 
     /**
      * What a taf with no app's approval says it approves, as tafs cloud checked it: its `title` ("Set up ...") and `text`, only on
@@ -11500,3 +11626,6 @@ private val PLAIN_PATH = Regex("^/[A-Za-z0-9/_.~-]*$")
 
 /** A taf with no app's approval, in tafs cloud's checked words ([AppModel.noAppWords]): what its one fingerprint approves. */
 data class NoAppWords(val title: String, val text: String, val draftVersion: String)
+
+/** tafs cloud's code for a Go back whose version is live already (install line B). */
+private const val GO_BACK_LIVE_ALREADY = "go_back_live_already"

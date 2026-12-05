@@ -95,6 +95,7 @@
   "record.refused_by_you": "আপনি প্রত্যাখ্যান করেছেন · {at} · {summary}",
   "record.refused_next_step": "আপনি প্রত্যাখ্যান করেছেন · {at}, একটি পরবর্তী ধাপ সহ · {summary}",
   "record.refused_next_step_detail": "প্রত্যাখ্যাত, taf-এর জন্য একটি পরবর্তী ধাপ সহ: {step}",
+  "record.refused_with_words": "প্রত্যাখ্যাত, taf-এর জন্য আপনার কথাসহ: “{words}”",
   "record.removed.detail": "সূচি, স্মৃতি ও কী মুছে ফেলা হয়েছে; নাম খালি",
   "record.removed.title": "আপনি {taf} সরিয়েছেন",
   "record.report.button": "এই অর্থপ্রদান জানান",

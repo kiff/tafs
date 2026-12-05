@@ -1,0 +1,1 @@
+- **iPhone, iPad and Mac 1.2:** the Apple Watch never shows one account's held calls after you switch accounts on the iPhone, takes out amounts in every currency it knows, and keeps Coach's answer inside its screen. See [Apple Watch](../docs/watch-app.md).

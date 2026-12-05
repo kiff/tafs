@@ -1,0 +1,7 @@
+What tafs does:
+• Coach builds a taf, an AI agent, for a job you describe.
+• Each taf works within a Card you sign. Anything big waits for your yes, with your fingerprint or face.
+• Halt stops one taf, or all of them.
+New:
+• Plan & usage can export a period's credits as a CSV, and the low-credits warning opens the right place.
+• Connect apps shows each app once, however it connects.

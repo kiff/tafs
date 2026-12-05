@@ -1690,7 +1690,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">Dismiss %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">The request wasn\'t dismissed. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">Not dismissed: it wasn\'t confirmed.</string>
+    <string name="needs_you_change">Change</string>
+    <string name="needs_you_change_confirm">Refuse this one and tell the taf: “%1$s”</string>
+    <string name="needs_you_change_hint">Up to 280 characters. This one isn\'t sent, and the taf gets your words.</string>
+    <string name="needs_you_change_label">Tell the taf what to change</string>
     <string name="needs_you_change_limit">Change the limit in Coach mode</string>
+    <string name="needs_you_change_send">Tell the taf</string>
+    <string name="needs_you_change_too_long">Keep it to 280 characters.</string>
     <string name="needs_you_check_code">Check that KIFF shows the same code, and approve only with this phone in your hands.</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s needs you.</item>
@@ -1712,6 +1718,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Know the moment a taf needs you</string>
     <string name="needs_you_left">%1$s left</string>
+    <string name="needs_you_mail_attached_by_taf">Attached by the taf: %1$s</string>
+    <string name="needs_you_mail_attached_file">File it sends: %1$s</string>
+    <string name="needs_you_mail_bcc">Bcc</string>
+    <string name="needs_you_mail_cc">Cc</string>
+    <string name="needs_you_mail_draft">Saves a draft and sends nothing</string>
+    <string name="needs_you_mail_from">From</string>
+    <string name="needs_you_mail_reply">Replies in the same thread</string>
+    <string name="needs_you_mail_signature">Your signature is added below</string>
+    <string name="needs_you_mail_subject">Subject</string>
+    <string name="needs_you_mail_to">To</string>
     <string name="needs_you_no_gives_card_room_back">No gives its Card the room back. Answering asks for %1$s.</string>
     <string name="needs_you_nothing">Nothing needs you.</string>
     <string name="needs_you_nothing_sent">Nothing is sent until you approve.</string>
@@ -1894,6 +1910,7 @@
     <string name="plans_per_thousand">%1$s per %2$s credits</string>
     <string name="plans_what_you_get">What you get</string>
     <string name="purchase_unreadable">This purchase can\'t be read, so it can\'t be approved.</string>
+    <string name="push_add_pack">Add a pack</string>
     <string name="push_channel_briefs">Briefs</string>
     <string name="push_channel_briefs_description">Your brief at its set times.</string>
     <string name="push_channel_holds_description">A call is held for your answer. Nothing is sent until you approve it.</string>
@@ -2082,6 +2099,7 @@
     <string name="record_refused_by_you">Refused by you · %1$s · %2$s</string>
     <string name="record_refused_next_step">Refused by you · %1$s, with a next step · %2$s</string>
     <string name="record_refused_next_step_detail">Refused, with a next step for the taf: %1$s</string>
+    <string name="record_refused_with_words">Refused, with your words for the taf: “%1$s”</string>
     <string name="record_removed_detail">Schedule, memory and key deleted; name free</string>
     <string name="record_removed_title">You removed %1$s</string>
     <string name="record_report_button">Report this payment</string>

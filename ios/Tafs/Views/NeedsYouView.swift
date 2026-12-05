@@ -162,6 +162,8 @@ struct HeldCallCard: View {
     @State private var purchaseOpen = false
     /// Coach's install, its switch begun, while its Card is read (kiff/tafs#206).
     @State private var installing: AppModel.CoachInstall?
+    /// Change's sheet, on a held mail send.
+    @State private var changing = false
     @Environment(\.openURL) private var openURL
 
     /// Approve, extra room, next steps and Refuse, while the call can still be answered.
@@ -266,6 +268,13 @@ struct HeldCallCard: View {
                             .buttonStyle(OutlineButtonStyle())
                     }
                 }
+                // A held mail send: Change refuses it with the person's words for the taf, which drafts again.
+                if call.mail != nil, call.kiffID != nil {
+                    Button(Words.NeedsYou.change) { changing = true }
+                        .buttonStyle(OutlineButtonStyle())
+                        .accessibilityIdentifier("held.change")
+                        .sheet(isPresented: $changing) { ChangeSheet { send(.change($0)) } }
+                }
                 if !purchase || call.purchaseBinding != nil {
                     Button(Words.NeedsYou.refuse) { send(.refuse) }
                         .buttonStyle(OutlineButtonStyle(color: Theme.no))
@@ -325,19 +334,22 @@ struct HeldCallCard: View {
                 }
                 // KIFF's ask, every line of it: a pill for one line, a rounded box for several (a corner that large
                 // is a capsule on one line).
-                Text(call.reasonLines ?? call.reason)
+                // A mail KIFF named whole is drawn below as it leaves, so its ask stays one line here.
+                Text(call.mail != nil ? call.reason : (call.reasonLines ?? call.reason))
                     .scaledFont(12, weight: .medium)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 10).padding(.vertical, 5)
                     .foregroundColor(Theme.amberText)
                     .background(Theme.amber.opacity(0.14))
-                    .clipShape(RoundedRectangle(cornerRadius: call.reasonLines != nil ? 10 : 100, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: call.reasonLines != nil && call.mail == nil ? 10 : 100, style: .continuous))
             }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Self.sentence(call, taf: model.holderName(call.tafID)))
 
             if let purchase = call.purchase { purchaseBody(purchase) }
+            // A held mail send, as it will leave: To, Subject, the body and the files, KIFF's from the call itself.
+            if let mail = call.mail { HeldMailView(mail: mail) }
 
             // What the call is on and why, in the taf's own words (wave 1 item 4). They may come
             // from a customer's text, so they sit under their own heading, drawn verbatim (no

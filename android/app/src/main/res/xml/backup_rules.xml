@@ -2,4 +2,6 @@
 <!-- Android 11 and older. The KIFF session never leaves this phone: its file stays out of backups. -->
 <full-backup-content>
     <exclude domain="sharedpref" path="tafs_secrets.xml" />
+    <!-- A Go back's single-use token (install line B) stays on this phone too. -->
+    <exclude domain="sharedpref" path="tafs_go_backs.xml" />
 </full-backup-content>

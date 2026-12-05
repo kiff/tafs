@@ -1749,7 +1749,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">Noraidīt: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Pieprasījums netika noraidīts. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">Nav noraidīts: tas netika apstiprināts.</string>
+    <string name="needs_you_change">Mainīt</string>
+    <string name="needs_you_change_confirm">Atteikt šo un pateikt taf: “%1$s”</string>
+    <string name="needs_you_change_hint">Līdz 280 rakstzīmēm. Šis netiek nosūtīts, un taf saņem tavus vārdus.</string>
+    <string name="needs_you_change_label">Pasaki taf, ko mainīt</string>
     <string name="needs_you_change_limit">Mainīt limitu Coach režīmā</string>
+    <string name="needs_you_change_send">Pasaki taf</string>
+    <string name="needs_you_change_too_long">Ne vairāk kā 280 rakstzīmju.</string>
     <string name="needs_you_check_code">Pārbaudi, vai KIFF rāda to pašu kodu, un apstiprini tikai tad, ja šis tālrunis ir tavās rokās.</string>
     <plurals name="needs_you_count">
         <item quantity="zero">%1$s gaida tevi.</item>
@@ -1773,6 +1779,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Uzzini uzreiz, kad taf gaida tevi</string>
     <string name="needs_you_left">atlicis %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">Pievienoja taf: %1$s</string>
+    <string name="needs_you_mail_attached_file">Sūtītais fails: %1$s</string>
+    <string name="needs_you_mail_bcc">Slēptā kopija</string>
+    <string name="needs_you_mail_cc">Kopija</string>
+    <string name="needs_you_mail_draft">Saglabā melnrakstu un neko nesūta</string>
+    <string name="needs_you_mail_from">No</string>
+    <string name="needs_you_mail_reply">Atbild tajā pašā pavedienā</string>
+    <string name="needs_you_mail_signature">Tavs paraksts tiek pievienots apakšā</string>
+    <string name="needs_you_mail_subject">Temats</string>
+    <string name="needs_you_mail_to">Kam</string>
     <string name="needs_you_no_gives_card_room_back">“Nē” atdod tā Card rezervi atpakaļ. Atbildot prasīs %1$s.</string>
     <string name="needs_you_nothing">Nekas tevi negaida.</string>
     <string name="needs_you_nothing_sent">Nekas netiek nosūtīts, kamēr tu neapstiprini.</string>
@@ -1956,6 +1972,7 @@
     <string name="plans_per_thousand">%1$s par %2$s kredītiem</string>
     <string name="plans_what_you_get">Ko tu saņem</string>
     <string name="purchase_unreadable">Šo pirkumu nevar nolasīt, tāpēc to nevar apstiprināt.</string>
+    <string name="push_add_pack">Pievienot paketi</string>
     <string name="push_channel_briefs">Kopsavilkumi</string>
     <string name="push_channel_briefs_description">Tavs kopsavilkums noteiktajos laikos.</string>
     <string name="push_channel_holds_description">Izsaukums ir aizturēts, gaidot tavu atbildi. Nekas netiek nosūtīts, kamēr tu to neapstiprini.</string>
@@ -2147,6 +2164,7 @@
     <string name="record_refused_by_you">Tu atteici · %1$s · %2$s</string>
     <string name="record_refused_next_step">Tu atteici · %1$s, ar nākamo soli · %2$s</string>
     <string name="record_refused_next_step_detail">Atteikts, ar nākamo soli taf: %1$s</string>
+    <string name="record_refused_with_words">Atteikts, ar jūsu vārdiem taf: “%1$s”</string>
     <string name="record_removed_detail">Grafiks, atmiņa un atslēga dzēsti; nosaukums brīvs</string>
     <string name="record_removed_title">Tu noņēmi %1$s</string>
     <string name="record_report_button">Ziņot par šo maksājumu</string>

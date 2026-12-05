@@ -1,0 +1,7 @@
+O que o tafs faz:
+• O Coach cria um taf, um agente de IA, para uma tarefa que descreve.
+• Cada taf trabalha com um Card que assina. Tudo o que é importante aguarda o seu sim, com a sua impressão digital ou o seu rosto.
+• Bloquear para um taf, ou todos.
+Novidades:
+• Plano e utilização pode exportar os créditos de um período em CSV, e o aviso de poucos créditos abre o sítio certo.
+• Ligar apps mostra cada app uma só vez, seja qual for a ligação.

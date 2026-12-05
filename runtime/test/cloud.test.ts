@@ -1248,7 +1248,8 @@ describe("tafs cloud", () => {
           { site: "shop.example", verdict: "signed_out", checked_at: "2026-11-28T06:55:00Z", page: "never kept" },
         ] }), { status: healthStatus });
       }
-      if (url.startsWith("https://planque.test/v1/accounts/t_acme/catalog")) return new Response(JSON.stringify({ entries: [] }), { status: 200 });
+      // An account that keeps sign-ins in the hosted browser is one it's offered to: planque lists it.
+      if (url.startsWith("https://planque.test/v1/accounts/t_acme/catalog")) return new Response(JSON.stringify({ entries: [{ entry: "browser", vendor: "Websites", title: "Use websites", how: "browser", state: "available" }] }), { status: 200 });
       if (url.endsWith("/grants")) return new Response(JSON.stringify({ grants: [browser("grt_cloud"), browser("grt_chrome", { driver: "extension", chrome_name: "Work laptop" })] }), { status: 200 });
       if (url.startsWith("https://planque.test/")) return new Response("{}", { status: 500 });
       return depsOf(w).fetch!(url, init);
@@ -2616,9 +2617,15 @@ describe("Connect apps' contracts", () => {
     const coach = memoryCoach(() => w.now);
     w.tafs.held.set(`t_acme#${NEW}`, { id: NEW, name: "Chargebacks", job: "refunds", kiffAgent: "chargebacks", nameClaim: "c", created: "2026-10-14T09:00:00Z" });
     const ok = (v: unknown) => new Response(JSON.stringify(v), { status: 200 });
+    const NOTION = { entry: "notion@1", vendor: "Notion", title: "Notion: pages and databases", how: "oauth", state: "available" };
     const first = { entries: [
       { entry: "stripe@3", vendor: "Stripe", title: "Stripe", how: "oauth", state: "connected", grant: "g-stripe", icon: "https://logos.example.com/stripe.png" },
       { entry: "connector:p:gmail", vendor: "gmail", title: "Gmail", how: "oauth", state: "needs_reconnect", grant: "g-gmail" },
+      // Our own registered Gmail: one row with the managed one above, whose connection keeps its route.
+      { entry: "gmail@1", vendor: "Gmail", title: "Gmail", how: "oauth", state: "available" },
+      // Our own registered Notion, on every page as planque lists it, and planque's hosted browser, offered here.
+      NOTION,
+      { entry: "browser", vendor: "Websites", title: "Use websites", how: "browser", state: "available" },
       { entry: "qonto@2", vendor: "Qonto", title: "Qonto invoicing: reads and drafts", how: "key", state: "available" },
       // A sign-in Coach made in a chat, its actions still to choose: the account's own, and no taf uses it.
       { entry: "connector:p:pipedrive", vendor: "pipedrive", title: "Pipedrive", how: "oauth", state: "signed_in", grant: "g-pipedrive" },
@@ -2627,6 +2634,8 @@ describe("Connect apps' contracts", () => {
     ], by_key: true, provider: "p", next_cursor: "cur_2" };
     const search = { entries: [first.entries[1]], by_key: true };
     const next = { entries: [
+      NOTION,
+      { entry: "browser", vendor: "Websites", title: "Use websites", how: "browser", state: "available" },
       { entry: "connector:p:notion", vendor: "notion", title: "Notion", how: "oauth", state: "available" },
       { entry: "connector:p:slack", vendor: "slack", title: "Slack", how: "oauth", state: "available" },
     ], by_key: true, provider: "p" };
@@ -2659,7 +2668,15 @@ describe("Connect apps' contracts", () => {
     };
 
     const page = await get("");
-    expect(page.apps.map((a) => a.name)).toEqual(["Gmail", "Stripe", "Pipedrive", "Qonto", "Example CRM", "Typeform"]);
+    expect(page.apps.map((a) => a.name)).toEqual(["Gmail", "Stripe", "Pipedrive", "Qonto", "Notion", "Example CRM", "Typeform"]);
+    // One row per app: Gmail's connection keeps its managed route, our own registered app listed with it, never a second row.
+    expect(page.apps.find((a) => a.name === "Gmail")).toMatchObject({ app: "gmail", entry: "connector:p:gmail", route: "connector:p:gmail", state: "needs_reconnect",
+      routes: [{ entry: "connector:p:gmail", kind: "managed", state: "needs_reconnect", grant: "g-gmail" }, { entry: "gmail@1", kind: "own", state: "available" }] });
+    // planque's hosted browser is no app: it says the cloud way is offered here. Read without the phone's proof, the
+    // grants are unread, so nothing is said of a paired Chrome.
+    expect(page.apps.some((a) => a.entry === "browser")).toBe(false);
+    const ways = (p: unknown) => (p as { ways: Array<Record<string, unknown>> }).ways.map((w) => [w.way, w.available, w.paired]);
+    expect(ways(page)).toEqual([["cloud", true, undefined], ["chrome", undefined, undefined]]);
     // Every sign-in the account holds is its own, one no taf uses included, and says so.
     expect(page.apps.find((a) => a.name === "Pipedrive")).toMatchObject({ state: "signed_in", connected: false, whose: "Company", line: "Sign in · Signed in · Not used by any taf" });
     expect(page.apps.find((a) => a.name === "Stripe")!.line).toBe("Sign in · Connected · Used by Rae");
@@ -2683,6 +2700,9 @@ describe("Connect apps' contracts", () => {
 
     const more = await get("provider=p&cursor=cur_2");
     expect(more.apps.map((a) => a.name)).toEqual(["Slack", "Notion"]);
+    // With nothing connected, our own registered app is the route, the managed sign-in listed after it.
+    expect(more.apps.find((a) => a.name === "Notion")).toMatchObject({ app: "notion", entry: "notion@1", route: "notion@1", subtitle: "Pages and databases",
+      routes: [{ entry: "notion@1", kind: "own", name: "Notion", subtitle: "Pages and databases" }, { entry: "connector:p:notion", kind: "managed", name: "Notion" }] });
     expect(more).not.toHaveProperty("next_cursor");
     contract("connect-apps-next", "GET /v1/connect/apps?provider=p&cursor=…: the provider's next page, its last.", more);
 
@@ -2691,6 +2711,8 @@ describe("Connect apps' contracts", () => {
       { grant: "g-old-stripe", used_by: [{ taf: NEW, name: "Chargebacks" }] },
       { grant: "g-old-sheets", used_by: [] },
     ] }]);
+    // With the proof, the grants are read: no Chrome is paired, and the way says so.
+    expect(ways(removed)).toEqual([["cloud", true, undefined], ["chrome", undefined, false]]);
     contract("connect-apps-removed", "GET /v1/connect/apps with the phone's signed grants read: a removed taf's connections, one still used by a live taf's Card (kept) and one used by none (Clear ends it).", removed);
   });
 
@@ -2715,6 +2737,8 @@ describe("Connect apps' contracts", () => {
       { entry: "connector:p:slack", vendor: "slack", title: "Slack", how: "oauth", state: "available" },
       { entry: "pipedrive@1", vendor: "Pipedrive", title: "Pipedrive", how: "key", state: "available" },
       { entry: "connector:p:hubspot", vendor: "hubspot", title: "HubSpot", how: "oauth", state: "available" },
+      // The store frame draws the cloud way as it is today: offered, no reason under it.
+      { entry: "browser", vendor: "Websites", title: "Use websites", how: "browser", state: "available" },
     ];
     const english = await sampleIn("en");
     for (const lang of Object.keys(SAMPLE_TAFS)) {
@@ -8644,7 +8668,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete(`t_acme#${RAE}`);
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@41,draft-the-card@67,name-the-tools@23,set-up-a-taf@18,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@41,draft-the-card@69,name-the-tools@23,set-up-a-taf@19,usage-and-plans@9`);
     // The same chat goes on with what the session holds: nothing is sent again.
     const again = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "and remind them twice", session: free.body.session } });
     expect(again.status).toBe(200);
@@ -8652,23 +8676,23 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account's state joins the start: a call held for the owner brings the holds, a halt brings halting.
     w.account.held = [{ id: "x1", subject: "rae", status: "held", action_name: "refund", created_at: w.now.toISOString() } as unknown as Held];
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "why is it stuck?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@67,name-the-tools@23,set-up-a-taf@18,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@69,name-the-tools@23,set-up-a-taf@19,usage-and-plans@9`);
     w.account.held = [];
     await w.agents.api.halt("t_acme", undefined, "ana");
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "is everything stopped?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@41,draft-the-card@67,halting@1,name-the-tools@23,set-up-a-taf@18,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@41,draft-the-card@69,halting@1,name-the-tools@23,set-up-a-taf@19,usage-and-plans@9`);
     await w.agents.api.resume("t_acme");
     // An account with a taf of its own: every Coach start has the holds and the halting, whatever its state.
     // "Refunds hasn't done anything" and "stop everything" never name a skill, and the model left to read
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@67,halting@1,name-the-tools@23,set-up-a-taf@18,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@69,halting@1,name-the-tools@23,set-up-a-taf@19,usage-and-plans@9`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@67,halting@1,improve-a-taf@11,name-the-tools@23`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@69,halting@1,improve-a-taf@11,name-the-tools@23`);
     // A taf's own chat loads nothing: the skills are Coach's.
     await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "refund ch_1", new_chat: true } });
     expect(w.agents.calls.at(-1)).toBe(`startRun ${RAE} new`);
@@ -8686,7 +8710,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await w.agents.api.putAgent("t_acme", COACH, { ...live, skills: live.skills!.flatMap(before) });
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@67,halting@1,name-the-tools@23,set-up-a-taf@2,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@69,halting@1,name-the-tools@23,set-up-a-taf@2,usage-and-plans@9`);
     // A tool's add: the live version of its skill, and none for a skill the definition doesn't name yet.
     w.agents.access.set("u_ana", { cards_manage: true });
     const run = await w.agents.api.startRun("t_acme", COACH, "Set up refunds", { requester: { kind: "member", id: "u_ana" } });
@@ -8699,7 +8723,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // Once the Upgrade names the lock's versions, a new chat asks for those.
     await w.agents.api.putAgent("t_acme", COACH, live);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Another one", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toContain("set-up-a-taf@18");
+    expect(w.agents.calls.at(-1)).toContain("set-up-a-taf@19");
   });
 
   // On #574, the owner's call (11:32): with no one named, a taf writes for the account's company,

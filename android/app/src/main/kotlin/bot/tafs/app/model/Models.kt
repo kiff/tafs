@@ -563,6 +563,8 @@ data class HeldCall(
   val kind: String? = null,
   /** Each breach's outcome, as KIFF names it (`per_action_exceeded`, `limit_reached`, `resource_not_on_card`). */
   val breachOutcomes: List<String> = emptyList(),
+  /** A held mail send as it will leave (KIFF's `mail`, [bot.tafs.app.kiff.HeldMail]): drawn in place of the reason's lines. */
+  val mail: bot.tafs.app.kiff.HeldMail? = null,
   /** A held step in the owner's Chrome, as plain text: drawn on the card under KIFF's own amount and action, never in their place. */
   val browser: BrowserStep? = null,
   /**
@@ -660,6 +662,15 @@ sealed interface Answer {
   }
 
   /**
+   * Change, on a held mail send: refuses it with the person's own words for the taf ([note], KIFF's refusal `note`, signed by its
+   * hash in `kiff.answer.v1`), and no next step. The words only refuse: a changed send is a new hold and a new card.
+   */
+  @Serializable
+  data class Change(val note: String) : Answer {
+    override val wireName get() = "reject"
+  }
+
+  /**
    * Gives the call's Card the extra room this call needs, until that total resets (kiff/tafs#211, 6.13):
    * KIFF's change-card, the only answer that passes a call over a total kept across calls.
    */
@@ -673,7 +684,7 @@ sealed interface Answer {
 val Answer.kiffName: String
   get() = when (this) {
     Answer.ApproveOnce -> "approve-once"
-    Answer.Refuse, is Answer.NextStep -> "reject"
+    Answer.Refuse, is Answer.NextStep, is Answer.Change -> "reject"
     Answer.ExtraRoom -> "change-card"
   }
 

@@ -1138,6 +1138,20 @@ class TafsCloud(
     return runCatching { KiffClient.json.decodeFromString<LiveResponse>(String(sent)).answer }.getOrDefault(LiveAnswer())
   }
 
+  /**
+   * Goes back from a version Coach installed itself (install line B): version [from] live again, with the single-use [token]
+   * the alert carried, signed as `…/live` is (`kiff.request.v1` over this `POST …/versions/{from}/go-back` and its exact body,
+   * in `KIFF-Device-Signature`). [sign] asks for the screen lock and builds the message only then; backed out, it throws and
+   * nothing is sent. 409 (`go_back_expired`, `go_back_used`…): nothing switched, and version [from] can still be installed
+   * from Versions.
+   */
+  suspend fun goBackSigned(id: String, from: Int, token: String, tenant: String, sign: suspend (() -> ByteArray) -> String) {
+    val body = kotlinx.serialization.json.buildJsonObject { put("token", token) }
+    val path = "/v1/tafs/${escaped(id)}/versions/$from/go-back"
+    val bytes = KiffClient.json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), body).toByteArray()
+    send("POST", path, bytes, signedRequest(tenant, "POST", path, bytes, sign))
+  }
+
   // MARK: Trying a version (kiff/tafs#173)
 
   /**
@@ -1310,7 +1324,23 @@ class TafsCloud(
     return response
   }
 
-  internal suspend fun send(method: String, path: String, body: ByteArray? = null, extra: Map<String, String> = emptyMap()): ByteArray {
+  internal suspend fun send(method: String, path: String, body: ByteArray? = null, extra: Map<String, String> = emptyMap()): ByteArray =
+    exchange(method, path, body, extra).body
+
+  /**
+   * `GET /v1/usage/credits.csv?period=` (tafs#2793): the period's credits as tafs cloud's file, for whoever manages billing. The
+   * file's name is the one tafs cloud gives (`Content-Disposition`) only when it reads as one (`tafs-credits-<day>.csv`), never a
+   * path; otherwise `tafs-credits.csv`. A body that isn't text is refused, never shared.
+   */
+  suspend fun creditsCsv(period: String): CreditsFileResult.File {
+    require(period in CreditsExport.PERIODS)
+    val response = exchange("GET", "/v1/usage/credits.csv?period=$period", extra = mapOf("Accept" to "text/csv"))
+    val type = response.headers["content-type"].orEmpty().substringBefore(';').trim().lowercase()
+    if (type != "text/csv") throw CloudError(502, Words.Error.cloudAnswered(status = response.status.toString()))
+    return CreditsFileResult.File(csvName(response.headers["content-disposition"]), response.body)
+  }
+
+  internal suspend fun exchange(method: String, path: String, body: ByteArray? = null, extra: Map<String, String> = emptyMap()): HttpResponse {
     val bearer = token ?: throw CloudError(401, Words.Error.signInFirst)
     // The lines tafs cloud words for people come in the app's language (docs/api.md, The person's language).
     val headers = linkedMapOf("Accept" to "application/json", "Authorization" to "Bearer $bearer", "Accept-Language" to KiffClient.screenLanguage())
@@ -1326,7 +1356,7 @@ class TafsCloud(
         field(response.body, "code"), field(response.body, "halted"), namedCards(response.body), response.body,
       )
     }
-    return response.body
+    return response
   }
 
   /** The Card ids a refusal names (`cards`), when it names any. */
@@ -1501,3 +1531,7 @@ fun newApiKeyBody(name: String): ByteArray =
 
 /** Opening an `api` door again: the body, exactly as signed and sent. */
 val REOPEN_BODY: ByteArray = """{"open":true}""".toByteArray()
+
+/** The credits file's name, from tafs cloud's `Content-Disposition`, only when it's `tafs-credits-YYYY-MM-DD.csv`. */
+internal fun csvName(disposition: String?): String =
+  disposition?.let { Regex("filename=\"?(tafs-credits-\\d{4}-\\d{2}-\\d{2}\\.csv)\"?(;|$)").find(it)?.groupValues?.get(1) } ?: "tafs-credits.csv"

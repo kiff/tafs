@@ -1,4 +1,5 @@
 {
+  "push.add_pack": "Csomag hozzáadása",
   "push.channel.briefs": "Összefoglalók",
   "push.channel.briefs_description": "Az összefoglalód a beállított időpontokban.",
   "push.channel.holds_description": "Egy hívás a válaszodra vár. Semmi sem megy ki, amíg jóvá nem hagyod.",

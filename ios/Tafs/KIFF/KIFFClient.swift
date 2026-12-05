@@ -758,6 +758,9 @@ final class KIFFClient {
         /// them. One that isn't text is left out, never the hold.
         var tafAboutText: LenientItem<String>? = nil
         var tafReasonText: LenientItem<String>? = nil
+        /// A held mail send's parts (`mail`), read whole or not at all: one that doesn't read is none, never the hold.
+        var mailBlock: LenientItem<MailBlock>? = nil
+        var mail: HeldMail? { mailBlock?.value?.mail }
         var tafAbout: String? { tafAboutText?.value }
         var tafReason: String? { tafReasonText?.value }
         /// A held browser step's card (docs/chrome.md, "The approval card"): the site, planque's words for the act,
@@ -841,7 +844,7 @@ final class KIFFClient {
 
         enum CodingKeys: String, CodingKey {
             case proposalID = "proposal_id", canApproveOnce = "can_approve_once", reasonText = "reason_text"
-            case tafAboutText = "taf_about", tafReasonText = "taf_reason"
+            case tafAboutText = "taf_about", tafReasonText = "taf_reason", mailBlock = "mail"
             case browserBlock = "browser"
             case purchaseBlock = "purchase"
             case id, subject, action, title, arguments, status, breaches, parameters, reason, kind, count
@@ -849,6 +852,64 @@ final class KIFFClient {
             case parameterUnits = "parameter_units", unitsUnavailable = "units_unavailable"
             case createdAt = "created_at", expiresAt = "expires_at"
             case lastAt = "last_at"
+        }
+    }
+
+    /// KIFF's `mail` on a held call, read strictly: a To is required, every address, the subject and the body are text, and
+    /// each file has a name. Anything else and the whole block reads as none, so the card draws the reason as before.
+    struct MailBlock: Decodable, Equatable {
+        let mail: HeldMail
+        /// A file as KIFF names it: `name` (the taf's label), `s3key` (the file the mail app attaches), `size` as KIFF writes
+        /// it (a string of digits, or a number). Both `name` and `s3key` are required: a file whose sent file isn't named leaves
+        /// no `mail`. `mimetype` is left out: it's the taf's word too, and the file it sends is what the card names.
+        private struct File: Decodable {
+            let name: String
+            let s3key: String
+            let size: Int?
+            enum CodingKeys: String, CodingKey { case name, s3key, size }
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                name = try c.decode(String.self, forKey: .name)
+                s3key = try c.decode(String.self, forKey: .s3key)
+                // Never negative, whichever form KIFF writes it in.
+                let count: Int?
+                if let n = try? c.decodeIfPresent(Int.self, forKey: .size) { count = n }
+                else if let s = try c.decodeIfPresent(String.self, forKey: .size) { count = Int(s) ?? -1 }
+                else { count = nil }
+                if let count, count < 0 { throw DecodingError.dataCorruptedError(forKey: .size, in: c, debugDescription: "a size that isn't a count") }
+                size = count
+            }
+        }
+        enum CodingKeys: String, CodingKey { case to, cc, bcc, from, subject, body, format, attachments, reply, draft, signature }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            func shown(_ s: String) -> String { KIFFMapping.visible(s).trimmingCharacters(in: .whitespacesAndNewlines) }
+            func list(_ k: CodingKeys) throws -> [String] { try (c.decodeIfPresent([String].self, forKey: k) ?? []).map(shown) }
+            var m = HeldMail()
+            m.to = try list(.to)
+            guard !m.to.isEmpty, !m.to.contains(where: \.isEmpty) else {
+                throw DecodingError.dataCorruptedError(forKey: .to, in: c, debugDescription: "a mail with no To")
+            }
+            m.cc = try list(.cc)
+            m.bcc = try list(.bcc)
+            m.from = try c.decodeIfPresent(String.self, forKey: .from).map(shown)
+            // One line: its breaks become spaces before anything else is taken out.
+            m.subject = try c.decodeIfPresent(String.self, forKey: .subject).map {
+                shown($0.replacingOccurrences(of: "\r\n", with: " ").replacingOccurrences(of: "\n", with: " ").replacingOccurrences(of: "\r", with: " "))
+            }
+            // The body keeps its line breaks; only direction marks go.
+            m.body = KIFFMapping.visibleLines(try c.decode(String.self, forKey: .body))
+            m.html = try c.decodeIfPresent(String.self, forKey: .format) == "html"
+            m.attachments = try (c.decodeIfPresent([File].self, forKey: .attachments) ?? []).map {
+                guard !shown($0.name).isEmpty, !shown($0.s3key).isEmpty else {
+                    throw DecodingError.dataCorruptedError(forKey: .attachments, in: c, debugDescription: "a file with no name, or no file")
+                }
+                return HeldMail.Attachment(name: shown($0.name), file: shown($0.s3key), size: $0.size)
+            }
+            m.reply = try c.decodeIfPresent(Bool.self, forKey: .reply) ?? false
+            m.draft = try c.decodeIfPresent(Bool.self, forKey: .draft) ?? false
+            m.signature = try c.decodeIfPresent(Bool.self, forKey: .signature) ?? false
+            mail = m
         }
     }
 
@@ -1321,9 +1382,11 @@ final class KIFFClient {
 
     private struct AnswerBody: Encodable {
         var nextStep: String?
+        /// The person's own words with a refusal (Change), signed by their hash.
+        var note: String?
         var signature: AnswerSignature?
 
-        enum CodingKeys: String, CodingKey { case nextStep = "next_step", signature }
+        enum CodingKeys: String, CodingKey { case nextStep = "next_step", note, signature }
     }
 
     /// What the phone signs to answer a held call: KIFF's signed answer message,
@@ -1391,10 +1454,33 @@ final class KIFFClient {
                                       body: AnswerBody(signature: signature))
     }
 
-    /// Refuses a held call; `nextStep` is one of the Card's next steps ("return first").
-    func reject(_ id: String, nextStep: String? = nil, signature: AnswerSignature? = nil) async throws {
+    /// Refuses a held call; `nextStep` is one of the Card's next steps ("return first"); `note` is the person's own words for
+    /// the taf (Change), at most `noteLimit` characters, signed with the answer.
+    func reject(_ id: String, nextStep: String? = nil, note: String? = nil, signature: AnswerSignature? = nil) async throws {
         let _: Empty = try await send("POST", "/v1/me/card-exceptions/\(escaped(id))/reject",
-                                      body: AnswerBody(nextStep: nextStep, signature: signature))
+                                      body: AnswerBody(nextStep: nextStep, note: note, signature: signature))
+    }
+
+    /// The longest note KIFF takes with a refusal.
+    static let noteLimit = 280
+
+    /// The person's words for Change, as both apps take them: control characters (Cc) dropped but a newline; the bidi
+    /// embeddings, overrides and isolates dropped, since they can show the text in another order than the one signed; the
+    /// tag characters dropped, since they draw as nothing but read as letters; every other character kept, ZWNJ, ZWJ, LRM
+    /// and RLM among them. Trimmed, and at most `noteLimit` code points. This exact string is shown back, counted, signed
+    /// and sent. Nil when nothing's left, or it's too long: nothing is signed or sent then.
+    static func changeNote(_ typed: String) -> String? {
+        func dropped(_ s: Unicode.Scalar) -> Bool {
+            let v = s.value
+            if s == "\n" { return false }
+            if s.properties.generalCategory == .control { return true }
+            return (0x202A...0x202E).contains(v) || (0x2066...0x2069).contains(v) || (0xE0000...0xE007F).contains(v)
+        }
+        let kept = String(String.UnicodeScalarView(typed.unicodeScalars.filter { !dropped($0) }))
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        // Counted as KIFF counts them, by code point: an emoji of several never slips past the limit.
+        guard !kept.isEmpty, kept.unicodeScalars.count <= noteLimit else { return nil }
+        return kept
     }
 
     /// Gives the held call's Card the extra room this call needs, until that total resets,

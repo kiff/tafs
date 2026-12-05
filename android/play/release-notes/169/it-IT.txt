@@ -1,0 +1,7 @@
+Cosa fa tafs:
+• Coach crea un taf, un agente IA, per un'attività che descrivi.
+• Ogni taf lavora con una Card che firmi tu. Tutto ciò che conta aspetta il tuo sì, con la tua impronta o il tuo volto.
+• Bloccare ferma un taf, o tutti.
+Novità:
+• Piano e utilizzo può esportare i crediti di un periodo in CSV, e l'avviso di crediti in esaurimento apre il punto giusto.
+• Collega app mostra ogni app una sola volta, comunque si colleghi.

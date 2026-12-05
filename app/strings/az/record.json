@@ -95,6 +95,7 @@
   "record.refused_by_you": "Siz rədd etdiniz · {at} · {summary}",
   "record.refused_next_step": "Siz rədd etdiniz · {at}, növbəti addımla · {summary}",
   "record.refused_next_step_detail": "Rədd edildi, taf üçün növbəti addımla: {step}",
+  "record.refused_with_words": "Rədd edildi, taf üçün sizin sözlərinizlə: “{words}”",
   "record.removed.detail": "Cədvəl, yaddaş və açar silindi; ad azaddır",
   "record.removed.title": "Siz {taf} taf-ını sildiniz",
   "record.report.button": "Bu ödənişi bildirin",

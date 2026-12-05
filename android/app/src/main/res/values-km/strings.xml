@@ -1631,7 +1631,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">បដិសេធចោល %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">សំណើមិនត្រូវបានបដិសេធចោលទេ។ %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">មិនបានបដិសេធចោលទេ៖ វាមិនត្រូវបានបញ្ជាក់ទេ។</string>
+    <string name="needs_you_change">ផ្លាស់ប្តូរ</string>
+    <string name="needs_you_change_confirm">បដិសេធមួយនេះ ហើយប្រាប់ taf ថា «%1$s»</string>
+    <string name="needs_you_change_hint">រហូតដល់ 280 តួអក្សរ។ មួយនេះមិនត្រូវបានផ្ញើទេ ហើយ taf ទទួលបានពាក្យរបស់អ្នក។</string>
+    <string name="needs_you_change_label">ប្រាប់ taf ថាត្រូវផ្លាស់ប្តូរអ្វី</string>
     <string name="needs_you_change_limit">ផ្លាស់ប្តូរដែនកំណត់ក្នុងរបៀប Coach</string>
+    <string name="needs_you_change_send">ប្រាប់ taf</string>
+    <string name="needs_you_change_too_long">មិនលើសពី 280 តួអក្សរ។</string>
     <string name="needs_you_check_code">ពិនិត្យថា KIFF បង្ហាញលេខកូដដូចគ្នា ហើយអនុម័តតែនៅពេលអ្នកកាន់ទូរសព្ទនេះក្នុងដៃប៉ុណ្ណោះ។</string>
     <plurals name="needs_you_count">
         <item quantity="other">%1$s ត្រូវការអ្នក។</item>
@@ -1651,6 +1657,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">ដឹងពេលដែល taf ត្រូវការអ្នក</string>
     <string name="needs_you_left">នៅសល់ %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">ភ្ជាប់ដោយ taf៖ %1$s</string>
+    <string name="needs_you_mail_attached_file">ឯកសារដែលផ្ញើ៖ %1$s</string>
+    <string name="needs_you_mail_bcc">Bcc</string>
+    <string name="needs_you_mail_cc">Cc</string>
+    <string name="needs_you_mail_draft">រក្សាទុកសេចក្តីព្រាង ហើយមិនផ្ញើអ្វីទេ</string>
+    <string name="needs_you_mail_from">ពី</string>
+    <string name="needs_you_mail_reply">ឆ្លើយតបក្នុងខ្សែសារដដែល</string>
+    <string name="needs_you_mail_signature">ហត្ថលេខារបស់អ្នកត្រូវបានបន្ថែមខាងក្រោម</string>
+    <string name="needs_you_mail_subject">ប្រធានបទ</string>
+    <string name="needs_you_mail_to">ទៅ</string>
     <string name="needs_you_no_gives_card_room_back">«ទេ» ឱ្យកន្លែងត្រឡប់ទៅ Card វិញ។ ការឆ្លើយត្រូវការ %1$s។</string>
     <string name="needs_you_nothing">គ្មានអ្វីត្រូវការអ្នកទេ។</string>
     <string name="needs_you_nothing_sent">គ្មានអ្វីត្រូវបានផ្ញើទេ រហូតដល់អ្នកអនុម័ត។</string>
@@ -1832,6 +1848,7 @@
     <string name="plans_per_thousand">%1$s ក្នុងមួយ %2$s ក្រេឌីត</string>
     <string name="plans_what_you_get">អ្វីដែលអ្នកទទួលបាន</string>
     <string name="purchase_unreadable">មិនអាចអានការទិញនេះបានទេ ដូច្នេះមិនអាចអនុម័តបានទេ។</string>
+    <string name="push_add_pack">បន្ថែមកញ្ចប់ក្រេឌីត</string>
     <string name="push_channel_briefs">សេចក្តីសង្ខេប</string>
     <string name="push_channel_briefs_description">សេចក្តីសង្ខេបរបស់អ្នកតាមម៉ោងដែលបានកំណត់។</string>
     <string name="push_channel_holds_description">ការហៅមួយត្រូវបានផ្អាកទុករង់ចាំចម្លើយរបស់អ្នក។ គ្មានអ្វីត្រូវបានផ្ញើទេ រហូតដល់អ្នកអនុម័ត។</string>
@@ -2017,6 +2034,7 @@
     <string name="record_refused_by_you">អ្នកបានបដិសេធ · %1$s · %2$s</string>
     <string name="record_refused_next_step">អ្នកបានបដិសេធ · %1$s ជាមួយជំហានបន្ទាប់ · %2$s</string>
     <string name="record_refused_next_step_detail">បានបដិសេធ ជាមួយជំហានបន្ទាប់សម្រាប់ taf៖ %1$s</string>
+    <string name="record_refused_with_words">បានបដិសេធ ជាមួយពាក្យរបស់អ្នកសម្រាប់ taf៖ «%1$s»</string>
     <string name="record_removed_detail">កាលវិភាគ ការចងចាំ និងកូនសោត្រូវបានលុប; ឈ្មោះទំនេរ</string>
     <string name="record_removed_title">អ្នកបានដក %1$s ចេញ</string>
     <string name="record_report_button">រាយការណ៍ការទូទាត់នេះ</string>

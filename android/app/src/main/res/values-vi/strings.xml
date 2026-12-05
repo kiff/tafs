@@ -1631,7 +1631,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">Bỏ qua %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Yêu cầu chưa được bỏ qua. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">Chưa bỏ qua: chưa được xác nhận.</string>
+    <string name="needs_you_change">Thay đổi</string>
+    <string name="needs_you_change_confirm">Từ chối cái này và nói với taf: “%1$s”</string>
+    <string name="needs_you_change_hint">Tối đa 280 ký tự. Cái này không được gửi, và taf nhận lời của bạn.</string>
+    <string name="needs_you_change_label">Cho taf biết cần thay đổi gì</string>
     <string name="needs_you_change_limit">Đổi hạn mức trong chế độ Coach</string>
+    <string name="needs_you_change_send">Gửi cho taf</string>
+    <string name="needs_you_change_too_long">Tối đa 280 ký tự.</string>
     <string name="needs_you_check_code">Hãy kiểm tra KIFF hiển thị cùng một mã, và chỉ phê duyệt khi điện thoại này đang trong tay bạn.</string>
     <plurals name="needs_you_count">
         <item quantity="other">%1$s đang chờ bạn.</item>
@@ -1651,6 +1657,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Biết ngay lúc một taf cần bạn</string>
     <string name="needs_you_left">còn %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">Do taf đính kèm: %1$s</string>
+    <string name="needs_you_mail_attached_file">Tệp được gửi: %1$s</string>
+    <string name="needs_you_mail_bcc">Bcc</string>
+    <string name="needs_you_mail_cc">Cc</string>
+    <string name="needs_you_mail_draft">Lưu bản nháp và không gửi gì</string>
+    <string name="needs_you_mail_from">Từ</string>
+    <string name="needs_you_mail_reply">Trả lời trong cùng chuỗi thư</string>
+    <string name="needs_you_mail_signature">Chữ ký của bạn được thêm bên dưới</string>
+    <string name="needs_you_mail_subject">Tiêu đề</string>
+    <string name="needs_you_mail_to">Đến</string>
     <string name="needs_you_no_gives_card_room_back">Từ chối trả lại hạn mức cho Card của nó. Trả lời cần %1$s.</string>
     <string name="needs_you_nothing">Không có gì đang chờ bạn.</string>
     <string name="needs_you_nothing_sent">Không có gì được gửi cho đến khi bạn phê duyệt.</string>
@@ -1832,6 +1848,7 @@
     <string name="plans_per_thousand">%1$s cho %2$s tín dụng</string>
     <string name="plans_what_you_get">Bạn nhận được</string>
     <string name="purchase_unreadable">Không đọc được giao dịch mua này nên không thể phê duyệt.</string>
+    <string name="push_add_pack">Thêm gói</string>
     <string name="push_channel_briefs">Bản tóm tắt</string>
     <string name="push_channel_briefs_description">Bản tóm tắt của bạn vào các giờ đã đặt.</string>
     <string name="push_channel_holds_description">Một lệnh gọi đang được giữ lại chờ bạn trả lời. Sẽ không có gì được gửi cho đến khi bạn phê duyệt.</string>
@@ -2017,6 +2034,7 @@
     <string name="record_refused_by_you">Bạn đã từ chối · %1$s · %2$s</string>
     <string name="record_refused_next_step">Bạn đã từ chối · %1$s, kèm bước tiếp theo · %2$s</string>
     <string name="record_refused_next_step_detail">Đã từ chối, kèm bước tiếp theo cho taf: %1$s</string>
+    <string name="record_refused_with_words">Đã từ chối, kèm lời nhắn của bạn cho taf: “%1$s”</string>
     <string name="record_removed_detail">Lịch, bộ nhớ và khóa đã bị xóa; tên được giải phóng</string>
     <string name="record_removed_title">Bạn đã gỡ %1$s</string>
     <string name="record_report_button">Báo cáo khoản thanh toán này</string>

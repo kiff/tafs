@@ -129,7 +129,7 @@ it beside the words, read once on Send ([chrome.md](chrome.md), "Coach reads the
   names, slugs, numbers, file names, versions and ids stay. A short numeric code (`/verify/482913`) isn't masked:
   it can't be told from an order number. In the page's text and title, a one-time code named as one ("Your
   verification code is 482913", "123456 is your login code", "votre code est 4821", "tu código es 4821", "Ihr Code
-  lautet 4821") loses its digits to `[masked]` and keeps its words (`maskedCodes`, `page-codes.ts`), as the extension
+  lautet 4821", "認証コード：482913", in many languages, not only these four) loses its digits to `[masked]` and keeps its words (`maskedCodes`, `page-codes.ts`), as the extension
   masks it before sending; a postal, order or promo code stays. The title goes on one line. The
   chat's next message doesn't read it.
 - **Coach's history says which turns read a page.** kiff/agents keeps the person's message, never the page beside
@@ -570,6 +570,34 @@ taf wrote before it, never by clock alone (`chatItems`, `placed`, `heldAfterItsW
 - **A version that goes in can stop a task that waits on the owner's answer** (`POST …/versions/{n}/switch` with `stop_blocking`, from the owner's approval
   of a version's Card): tafs cloud's answer then names it (`stopped: [{run, session}]`, with `words`), and the app says so in the same
   line, with Retry on the owner's last message of that session, never silence. A switch that stopped nothing waiting says nothing.
+
+## Spoken sends
+
+In voice mode the app sends what the person said as an ordinary message, marked `spoken: true`, on
+`POST /v1/tafs/{id}/messages`, its stream, and `POST …/components/{id}/answer`. A question that gates an action (a held
+call, a spend, a step outside the Card, anything irreversible) is never answered by voice. So tafs cloud refuses a
+spoken send that would answer one, with 409 `needs_your_phone` and nothing sent. The app says "Needs your phone", in its
+own words. The check is on the server, so no client can drift from it.
+
+- **While a card waits that a message would set aside:** a confirm (the loop card too), a sign-in, a drive, a type tafs
+  doesn't know, or an approval the message isn't steered under. Every spoken send is refused, whatever it says
+  ("yes, delete them", "read me the draft"). kiff/agents sets such a card aside when a message comes, and its run goes
+  on with the words, so the step the card asked about could be taken with no one pressing it.
+- **While only a held call waits, or the approval the message is steered under:** words said as an answer are refused.
+  That means nothing but yes, no, go ahead, a choice ("the second one", "2") and small words, in English, French,
+  Spanish, German, Italian and Portuguese, or a short send holding a waiting card's own label ("Refund", "not now").
+  Any other words ask for something new ("read me the draft", "change it to 10:45") and go as typed. A call they lead to
+  is held again, and an approval is still pressed on the phone; the steered message is read once it's settled.
+- **What gates:** a call KIFF holds, or a card that waits and isn't plain `questions`: a confirm (the loop card too), an
+  approval, a sign-in, a drive, or a type tafs doesn't know. Waiting for a vendor's event asks nothing. An answered or
+  expired one waits no more.
+- **Which runs count:** the person's own paused runs on that taf. With a chosen chat (`session`), only that chat's; for
+  their live chat, which kiff/agents picks, any of their chats with the taf. A new chat answers nothing. An old-form card
+  answer (`[confirm …] …`) counts as a gating answer, unless its card is plain `questions`.
+- **A card's answer** marked spoken is taken only for a `questions` card.
+- **Failing closed:** if the runs can't be read, or there are more than tafs cloud reads at once (100), every spoken
+  send is refused.
+- `spoken` is `true` or `false`; anything else is 400. Typed words go as before.
 
 ## Cards that wait for an answer
 

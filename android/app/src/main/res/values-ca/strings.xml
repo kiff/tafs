@@ -1690,7 +1690,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">Descarta %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">La sol·licitud no s\'ha descartat. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">No descartat: no s\'ha confirmat.</string>
+    <string name="needs_you_change">Canvia</string>
+    <string name="needs_you_change_confirm">Rebutja aquesta i digues al taf: «%1$s»</string>
+    <string name="needs_you_change_hint">Fins a 280 caràcters. Aquesta no s\'envia, i el taf rep les teves paraules.</string>
+    <string name="needs_you_change_label">Digues al taf què ha de canviar</string>
     <string name="needs_you_change_limit">Canvia el límit al mode Coach</string>
+    <string name="needs_you_change_send">Digues-ho al taf</string>
+    <string name="needs_you_change_too_long">Com a màxim 280 caràcters.</string>
     <string name="needs_you_check_code">Comprova que KIFF mostri el mateix codi i aprova només amb aquest telèfon a les mans.</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s et necessita.</item>
@@ -1712,6 +1718,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Assabenta\'t del moment en què un taf et necessita</string>
     <string name="needs_you_left">Queden %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">Adjuntat pel taf: %1$s</string>
+    <string name="needs_you_mail_attached_file">Fitxer que s\'envia: %1$s</string>
+    <string name="needs_you_mail_bcc">Cco</string>
+    <string name="needs_you_mail_cc">Cc</string>
+    <string name="needs_you_mail_draft">Desa un esborrany i no envia res</string>
+    <string name="needs_you_mail_from">De</string>
+    <string name="needs_you_mail_reply">Respon al mateix fil</string>
+    <string name="needs_you_mail_signature">La teva signatura s\'afegeix a sota</string>
+    <string name="needs_you_mail_subject">Assumpte</string>
+    <string name="needs_you_mail_to">Per a</string>
     <string name="needs_you_no_gives_card_room_back">«No» retorna el marge al seu Card. Respondre demana %1$s.</string>
     <string name="needs_you_nothing">Res no et necessita.</string>
     <string name="needs_you_nothing_sent">No s\'envia res fins que ho aprovis.</string>
@@ -1894,6 +1910,7 @@
     <string name="plans_per_thousand">%1$s per cada %2$s crèdits</string>
     <string name="plans_what_you_get">Què obtens</string>
     <string name="purchase_unreadable">Aquesta compra no es pot llegir, així que no es pot aprovar.</string>
+    <string name="push_add_pack">Afegeix un paquet</string>
     <string name="push_channel_briefs">Resums</string>
     <string name="push_channel_briefs_description">El teu resum a les hores establertes.</string>
     <string name="push_channel_holds_description">Una crida es reté per a la teva resposta. No s\'envia res fins que ho aprovis.</string>
@@ -2082,6 +2099,7 @@
     <string name="record_refused_by_you">Rebutjat per tu · %1$s · %2$s</string>
     <string name="record_refused_next_step">Rebutjat per tu · %1$s, amb un pas següent · %2$s</string>
     <string name="record_refused_next_step_detail">Rebutjat, amb un pas següent per al taf: %1$s</string>
+    <string name="record_refused_with_words">Rebutjat, amb les teves paraules per al taf: «%1$s»</string>
     <string name="record_removed_detail">Programació, memòria i clau eliminades; el nom és lliure</string>
     <string name="record_removed_title">Has eliminat %1$s</string>
     <string name="record_report_button">Informa d\'aquest pagament</string>

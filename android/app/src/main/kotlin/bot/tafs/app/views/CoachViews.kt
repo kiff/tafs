@@ -746,9 +746,10 @@ private fun ConfirmCard(c: SetupComponent, answered: String?, error: String?, on
         Text(Words.Common.tryAgain, style = scaled(15, FontWeight.SemiBold, Theme.amberText),
           modifier = Modifier.heightIn(min = 44.dp).confirms().tapping { retry() }.testTag(CONFIRM_RULES_TRY_AGAIN).padding(top = 10.dp))
       }
-      options.filter { it.value != "agree" }.forEach { option -> OutlineButton(option.label, { onAnswer("confirm", c.id, option.value) }, Modifier.fillMaxWidth()) }
+      options.filter { it.value != "agree" }.forEach { option -> OutlineButton(option.label, { onAnswer("confirm", c.id, option.value) }, Modifier.fillMaxWidth().confirms()) }
     } else {
-      options.forEach { option -> OutlineButton(option.label, { onAnswer("confirm", c.id, option.value) }, Modifier.fillMaxWidth()) }
+      // Every answer is the person's own (docs/drive.md, "Coach never confirms"): Agree above all, and a choice Coach acts on.
+      options.forEach { option -> OutlineButton(option.label, { onAnswer("confirm", c.id, option.value) }, Modifier.fillMaxWidth().confirms().testTag(confirmOptionTag(option.value))) }
     }
   }
 }
@@ -790,7 +791,7 @@ private fun QuestionsCard(c: SetupComponent, answered: String?, error: String?, 
         if (q.id in selection.ownOpen) OwnAnswer(selection.own[q.id].orEmpty()) { selection = selection.write(q, it) }
       }
     }
-    PrimaryButton(Words.Coach.Questions.send, { onAnswer("questions", c.id, selection.message(questions)) }, enabled = selection.complete(questions))
+    PrimaryButton(Words.Coach.Questions.send, { onAnswer("questions", c.id, selection.message(questions)) }, Modifier.confirms(), enabled = selection.complete(questions))
     Text(
       Words.Coach.Questions.chatAbout,
       style = scaled(15, FontWeight.SemiBold, Theme.amberText),
@@ -876,6 +877,10 @@ private fun NoAppApproval(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft
         noAppOffered(c, draft) == null -> Text(bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(NO_APP_DRAFT_DIFFERS))
       }
     }
+    // Read, and marked by tafs cloud as nothing this fingerprint can sign (`signs.card` false, no words of its own): said at once,
+    // in tafs cloud's words when it sends some, with Try again for when it names what to approve. Never "Reading…" for a minute.
+    bot.tafs.app.app.AppModel.unsignableNoAppCard(c) ->
+      DraftNotRead(c.signs?.words?.let(bot.tafs.app.kiff.KiffMapping::visible)?.takeIf { it.isNotBlank() } ?: Words.Connect.approveNotRead(why = Words.Error.onOurSide), NO_APP_UNSIGNABLE) { actions.retryCards() }
     // Still without its words a minute after the phone began reading it again: said, with Try again, never "Reading..." for ever.
     c.id in state.cardsNotRead -> DraftNotRead(Words.Connect.approveNotRead(why = state.connectionsError ?: Words.Error.onOurSide)) { actions.retryCards() }
     else -> Text(Words.Connect.readingAsks, style = scaled(14, color = Theme.soft))
@@ -905,6 +910,9 @@ private fun NoAppApproval(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft
 internal const val NO_APP_TITLE = "approval.no-app-title"
 internal const val NO_APP_TEXT = "approval.no-app-text"
 internal const val NO_APP_DRAFT_DIFFERS = "approval.no-app-draft-differs"
+
+/** A no-app card tafs cloud marked as nothing to sign: said at once ([AppModel.unsignableNoAppCard]). */
+internal const val NO_APP_UNSIGNABLE = "approval.no-app-unsignable"
 
 /**
  * What a no-app card offers Approve under, or none, and then no Approve. Both checks, neither alone: tafs cloud's checked words
@@ -1204,9 +1212,9 @@ fun DriveRecapCard(recap: bot.tafs.app.drive.DriveRecap) {
 
 /** KIFF's draft for an approval card couldn't be read: why, in KIFF's words, and Try again. */
 @Composable
-private fun DraftNotRead(why: String, retry: suspend () -> Unit) {
+private fun DraftNotRead(why: String, tag: String? = null, retry: suspend () -> Unit) {
   val scope = androidx.compose.runtime.rememberCoroutineScope()
-  Text(why, style = scaled(13, color = Theme.no))
+  Text(why, style = scaled(13, color = Theme.no), modifier = if (tag != null) Modifier.testTag(tag) else Modifier)
   Text(
     Words.Common.tryAgain,
     style = scaled(13, FontWeight.SemiBold, Theme.amberText),
@@ -1222,3 +1230,6 @@ private fun WiderLine(words: String) {
 
 /** Board 7's moment (as iOS's `SetupChatView.starts`): Coach isn't improving a taf, and there's at most one taf yet. */
 internal fun coachFirst(state: AppState): Boolean = state.coachImproving == null && state.tafs.size <= 1
+
+/** A Coach confirm card's answer button, by its value (`confirm-option-agree`). */
+internal fun confirmOptionTag(value: String) = "confirm-option-$value"

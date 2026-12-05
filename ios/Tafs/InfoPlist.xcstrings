@@ -1,0 +1,1062 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSFaceIDUsageDescription": {
+      "comment": "Asked before Face ID first signs an approval.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs asks for Face ID before an approval is signed and sent."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يطلب tafs Face ID قبل توقيع الموافقة وإرسالها."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs təsdiq imzalanıb göndərilməzdən əvvəl Face ID istəyir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs иска Face ID, преди одобрение да бъде подписано и изпратено."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কোনো অনুমোদন সই করে পাঠানোর আগে tafs Face ID চায়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs demana Face ID abans que una aprovació se signi i s'enviï."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs žádá o Face ID, než se schválení podepíše a odešle."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs fragt nach Face ID, bevor eine Genehmigung signiert und gesendet wird."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs pide Face ID antes de firmar y enviar una aprobación."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs küsib Face ID-d enne, kui kinnitus allkirjastatakse ja saadetakse."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs demande Face ID avant qu'une approbation soit signée et envoyée."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs מבקש Face ID לפני שאישור נחתם ונשלח."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोई मंज़ूरी साइन करके भेजने से पहले tafs Face ID माँगता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs traži Face ID prije nego što se odobrenje potpiše i pošalje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tafs Face ID-t kér, mielőtt egy jóváhagyást aláírna és elküldene."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs-ը Face ID է խնդրում՝ նախքան հաստատումը ստորագրվի և ուղարկվի։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs meminta Face ID sebelum persetujuan ditandatangani dan dikirim."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs chiede Face ID prima che un'approvazione venga firmata e inviata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafsは承認に署名して送信する前にFace IDを求めます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ითხოვს Face ID-ს, სანამ დამტკიცება ხელმოწერილი და გაგზავნილი იქნება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ស្នើ Face ID មុនពេលការអនុម័តត្រូវបានចុះហត្ថលេខា និងផ្ញើ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs는 승인에 서명해 보내기 전에 Face ID를 요청합니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ຂໍ Face ID ກ່ອນການອະນຸມັດຈະຖືກລົງນາມ ແລະ ສົ່ງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs prašo Face ID prieš pasirašant ir išsiunčiant patvirtinimą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs prasa Face ID, pirms apstiprinājums tiek parakstīts un nosūtīts."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs бара Face ID пред одобрувањето да се потпише и испрати."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs зөвшөөрлийг гарын үсэг зурж илгээхээс өмнө Face ID асуудаг."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुनै स्वीकृतिमा हस्ताक्षर गरेर पठाउनुअघि tafs ले Face ID माग्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs vraagt om Face ID voordat een goedkeuring wordt ondertekend en verzonden."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs prosi o Face ID, zanim zatwierdzenie zostanie podpisane i wysłane."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tafs pede Face ID antes de uma aprovação ser assinada e enviada."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tafs pede o Face ID antes de uma aprovação ser assinada e enviada."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs cere Face ID înainte ca o aprobare să fie semnată și trimisă."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs žiada o Face ID pred tým, ako sa schválenie podpíše a odošle."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs zahteva Face ID, preden se odobritev podpiše in pošlje."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs kërkon Face ID përpara se një miratim të nënshkruhet dhe të dërgohet."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs traži Face ID pre nego što se odobrenje potpiše i pošalje."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs จะขอ Face ID ก่อนลงนามและส่งการอนุมัติ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs tassyklama gol çekilip iberilmezden öň Face ID soraýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs, bir onay imzalanıp gönderilmeden önce Face ID ister."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کسی منظوری پر دستخط کر کے بھیجنے سے پہلے tafs آپ سے Face ID مانگتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs yêu cầu Face ID trước khi một phê duyệt được ký và gửi đi."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs 會在簽署並送出核准前要求使用 Face ID。"
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "comment": "Asked before dictation first uses the microphone. Recognition stays on the device.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs turns your voice into text on this device. Your voice isn't sent anywhere."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحوّل tafs صوتك إلى نص على هذا الجهاز. لا يُرسل صوتك إلى أي مكان."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs səsinizi bu cihazda mətnə çevirir. Səsiniz heç yerə göndərilmir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs превръща гласа ви в текст на това устройство. Гласът ви не се изпраща никъде."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs আপনার কণ্ঠ এই ডিভাইসেই লেখায় রূপান্তরিত করে। আপনার কণ্ঠ কোথাও পাঠানো হয় না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs converteix la teva veu en text en aquest dispositiu. La teva veu no s'envia enlloc."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs mění váš hlas na text přímo v tomto zařízení. Váš hlas se nikam neodesílá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs wandelt deine Stimme auf diesem Gerät in Text um. Deine Stimme wird nirgendwohin gesendet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs convierte tu voz en texto en este dispositivo. Tu voz no se envía a ningún sitio."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs muudab sinu hääle selles seadmes tekstiks. Sinu häält ei saadeta kuhugi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs transforme votre voix en texte sur cet appareil. Votre voix n'est envoyée nulle part."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs הופך את הקול שלך לטקסט בהתקן הזה. הקול שלך לא נשלח לשום מקום."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs आपकी आवाज़ को इस डिवाइस पर टेक्स्ट में बदलता है। आपकी आवाज़ कहीं नहीं भेजी जाती।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs pretvara vaš glas u tekst na ovom uređaju. Vaš glas ne šalje se nikamo."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tafs ezen az eszközön alakítja szöveggé a hangodat. A hangod sehová sem kerül el."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs-ը ձեր ձայնը վերածում է տեքստի այս սարքում։ Ձեր ձայնը ոչ մի տեղ չի ուղարկվում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs mengubah suara Anda menjadi teks di perangkat ini. Suara Anda tidak dikirim ke mana pun."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs trasforma la tua voce in testo su questo dispositivo. La tua voce non viene inviata da nessuna parte."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafsはこのデバイス上で声をテキストに変換します。声はどこにも送信されません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs თქვენს ხმას ტექსტად აქცევს ამ მოწყობილობაზე. თქვენი ხმა არსად იგზავნება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs បំប្លែងសំឡេងរបស់អ្នកជាអត្ថបទនៅលើឧបករណ៍នេះ។ សំឡេងរបស់អ្នកមិនត្រូវបានផ្ញើទៅកន្លែងណាទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs는 이 기기에서 음성을 텍스트로 바꿉니다. 음성은 어디에도 보내지 않습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ປ່ຽນສຽງຂອງທ່ານເປັນຂໍ້ຄວາມໃນອຸປະກອນນີ້. ສຽງຂອງທ່ານບໍ່ຖືກສົ່ງໄປບ່ອນໃດ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs paverčia jūsų balsą tekstu šiame įrenginyje. Jūsų balsas niekur nesiunčiamas."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs šajā ierīcē pārvērš tavu balsi tekstā. Tava balss netiek nekur sūtīta."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs го претвора твојот глас во текст на овој уред. Твојот глас не се испраќа никаде."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs таны дуу хоолойг энэ төхөөрөмж дээр текст болгодог. Таны дуу хоолой хаашаа ч илгээгдэхгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ले तपाईंको आवाजलाई यस उपकरणमा पाठमा बदल्छ। तपाईंको आवाज कहीँ पठाइँदैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs zet je stem op dit apparaat om in tekst. Je stem wordt nergens heen gestuurd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs zamienia Twój głos w tekst na tym urządzeniu. Twój głos nie jest nigdzie wysyłany."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tafs transforma a sua voz em texto neste dispositivo. A sua voz não é enviada para lado nenhum."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tafs transforma a sua voz em texto neste dispositivo. A sua voz não é enviada para lado nenhum."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs transformă vocea dvs. în text pe acest dispozitiv. Vocea nu este trimisă nicăieri."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs mení váš hlas na text priamo v tomto zariadení. Váš hlas sa nikam neposiela."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs vaš glas spremeni v besedilo na tej napravi. Vaš glas se nikamor ne pošlje."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs e kthen zërin tuaj në tekst në këtë pajisje. Zëri juaj nuk dërgohet askund."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs pretvara vaš glas u tekst na ovom uređaju. Vaš glas ne šalje se nikamo."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs เปลี่ยนเสียงของคุณเป็นข้อความบนอุปกรณ์นี้ เสียงของคุณไม่ถูกส่งไปที่ไหน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs sesiňizi bu enjamda tekste öwürýär. Sesiňiz hiç ýere iberilmeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs sesinizi bu cihazda metne dönüştürür. Sesiniz hiçbir yere gönderilmez."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs آپ کی آواز کو اس ڈیوائس پر متن میں بدلتا ہے۔ آپ کی آواز کہیں نہیں بھیجی جاتی۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs chuyển giọng nói của bạn thành văn bản trên thiết bị này. Giọng nói của bạn không được gửi đi đâu."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs 在這部裝置上將您的語音轉成文字。您的語音不會傳送到任何地方。"
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "comment": "Asked before dictation first uses speech recognition, which is on the device only.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs turns your voice into text on this device. Your voice isn't sent anywhere."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحوّل tafs صوتك إلى نص على هذا الجهاز. لا يُرسل صوتك إلى أي مكان."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs səsinizi bu cihazda mətnə çevirir. Səsiniz heç yerə göndərilmir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs превръща гласа ви в текст на това устройство. Гласът ви не се изпраща никъде."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs আপনার কণ্ঠ এই ডিভাইসেই লেখায় রূপান্তরিত করে। আপনার কণ্ঠ কোথাও পাঠানো হয় না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs converteix la teva veu en text en aquest dispositiu. La teva veu no s'envia enlloc."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs mění váš hlas na text přímo v tomto zařízení. Váš hlas se nikam neodesílá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs wandelt deine Stimme auf diesem Gerät in Text um. Deine Stimme wird nirgendwohin gesendet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs convierte tu voz en texto en este dispositivo. Tu voz no se envía a ningún sitio."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs muudab sinu hääle selles seadmes tekstiks. Sinu häält ei saadeta kuhugi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs transforme votre voix en texte sur cet appareil. Votre voix n'est envoyée nulle part."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs הופך את הקול שלך לטקסט בהתקן הזה. הקול שלך לא נשלח לשום מקום."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs आपकी आवाज़ को इस डिवाइस पर टेक्स्ट में बदलता है। आपकी आवाज़ कहीं नहीं भेजी जाती।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs pretvara vaš glas u tekst na ovom uređaju. Vaš glas ne šalje se nikamo."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tafs ezen az eszközön alakítja szöveggé a hangodat. A hangod sehová sem kerül el."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs-ը ձեր ձայնը վերածում է տեքստի այս սարքում։ Ձեր ձայնը ոչ մի տեղ չի ուղարկվում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs mengubah suara Anda menjadi teks di perangkat ini. Suara Anda tidak dikirim ke mana pun."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs trasforma la tua voce in testo su questo dispositivo. La tua voce non viene inviata da nessuna parte."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafsはこのデバイス上で声をテキストに変換します。声はどこにも送信されません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs თქვენს ხმას ტექსტად აქცევს ამ მოწყობილობაზე. თქვენი ხმა არსად იგზავნება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs បំប្លែងសំឡេងរបស់អ្នកជាអត្ថបទនៅលើឧបករណ៍នេះ។ សំឡេងរបស់អ្នកមិនត្រូវបានផ្ញើទៅកន្លែងណាទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs는 이 기기에서 음성을 텍스트로 바꿉니다. 음성은 어디에도 보내지 않습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ປ່ຽນສຽງຂອງທ່ານເປັນຂໍ້ຄວາມໃນອຸປະກອນນີ້. ສຽງຂອງທ່ານບໍ່ຖືກສົ່ງໄປບ່ອນໃດ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs paverčia jūsų balsą tekstu šiame įrenginyje. Jūsų balsas niekur nesiunčiamas."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs šajā ierīcē pārvērš tavu balsi tekstā. Tava balss netiek nekur sūtīta."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs го претвора твојот глас во текст на овој уред. Твојот глас не се испраќа никаде."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs таны дуу хоолойг энэ төхөөрөмж дээр текст болгодог. Таны дуу хоолой хаашаа ч илгээгдэхгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ले तपाईंको आवाजलाई यस उपकरणमा पाठमा बदल्छ। तपाईंको आवाज कहीँ पठाइँदैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs zet je stem op dit apparaat om in tekst. Je stem wordt nergens heen gestuurd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs zamienia Twój głos w tekst na tym urządzeniu. Twój głos nie jest nigdzie wysyłany."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tafs transforma a sua voz em texto neste dispositivo. A sua voz não é enviada para lado nenhum."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tafs transforma a sua voz em texto neste dispositivo. A sua voz não é enviada para lado nenhum."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs transformă vocea dvs. în text pe acest dispozitiv. Vocea nu este trimisă nicăieri."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs mení váš hlas na text priamo v tomto zariadení. Váš hlas sa nikam neposiela."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs vaš glas spremeni v besedilo na tej napravi. Vaš glas se nikamor ne pošlje."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs e kthen zërin tuaj në tekst në këtë pajisje. Zëri juaj nuk dërgohet askund."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs pretvara vaš glas u tekst na ovom uređaju. Vaš glas ne šalje se nikamo."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs เปลี่ยนเสียงของคุณเป็นข้อความบนอุปกรณ์นี้ เสียงของคุณไม่ถูกส่งไปที่ไหน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs sesiňizi bu enjamda tekste öwürýär. Sesiňiz hiç ýere iberilmeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs sesinizi bu cihazda metne dönüştürür. Sesiniz hiçbir yere gönderilmez."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs آپ کی آواز کو اس ڈیوائس پر متن میں بدلتا ہے۔ آپ کی آواز کہیں نہیں بھیجی جاتی۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs chuyển giọng nói của bạn thành văn bản trên thiết bị này. Giọng nói của bạn không được gửi đi đâu."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs 在這部裝置上將您的語音轉成文字。您的語音不會傳送到任何地方。"
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription": {
+      "comment": "Asked before the camera first takes a photo or reads a pairing code.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs takes a photo to attach to your message, or reads the code your computer shows to pair it. A photo goes only with that message, to your own chat."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يلتقط tafs صورة لإرفاقها برسالتك، أو يقرأ الرمز الذي يعرضه حاسوبك لإقرانه. لا تُرسل الصورة إلا مع تلك الرسالة، إلى محادثتك أنت."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs mesajınıza əlavə etmək üçün foto çəkir və ya kompüterinizi qoşmaq üçün onun göstərdiyi kodu oxuyur. Foto yalnız həmin mesajla, öz söhbətinizə gedir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs прави снимка, която да приложите към съобщението си, или чете кода, който компютърът ви показва, за да го сдвои. Снимката отива само с това съобщение, във вашия собствен чат."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs আপনার বার্তার সাথে জুড়তে একটি ছবি তোলে, অথবা আপনার কম্পিউটার জোড়া লাগাতে সেটি যে কোড দেখায় তা পড়ে। ছবিটি শুধু সেই বার্তার সাথেই যায়, আপনার নিজের চ্যাটে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs fa una foto per adjuntar-la al teu missatge, o llegeix el codi que mostra el teu ordinador per vincular-lo. Una foto només va amb aquell missatge, al teu propi xat."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs pořídí fotku, kterou přiložíte ke zprávě, nebo přečte kód, který ukazuje váš počítač, aby ho spároval. Fotka jde jen s tou zprávou, do vašeho vlastního chatu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs nimmt ein Foto für deine Nachricht auf oder liest den Code, den dein Computer zum Koppeln zeigt. Ein Foto geht nur mit dieser Nachricht, in deinen eigenen Chat."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs hace una foto para adjuntarla a tu mensaje, o lee el código que muestra tu ordenador para vincularlo. Una foto solo va con ese mensaje, a tu propio chat."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs teeb foto, et see sinu sõnumile lisada, või loeb koodi, mida sinu arvuti sidumiseks näitab. Foto läheb ainult selle sõnumiga, sinu enda vestlusesse."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs prend une photo à joindre à votre message, ou lit le code que votre ordinateur affiche pour l'associer. Une photo part uniquement avec ce message, dans votre propre chat."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs מצלם תמונה כדי לצרף אותה להודעה שלך, או קורא את הקוד שהמחשב שלך מציג כדי להצמיד אותו. תמונה נשלחת רק עם ההודעה הזו, לצ'אט שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs आपके संदेश के साथ जोड़ने के लिए फ़ोटो लेता है, या आपके कंप्यूटर को जोड़ने के लिए वह जो कोड दिखाता है उसे पढ़ता है। फ़ोटो सिर्फ़ उसी संदेश के साथ, आपकी अपनी चैट में जाती है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs snima fotografiju koju prilažete poruci ili čita kôd koji vaše računalo prikazuje kako bi ga uparilo. Fotografija ide samo s tom porukom, u vaš vlastiti chat."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tafs fotót készít, hogy az üzenetedhez csatold, vagy beolvassa a kódot, amelyet a számítógéped mutat a párosításhoz. A fotó csak azzal az üzenettel megy, a saját csevegésedbe."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs-ը լուսանկարում է՝ ձեր հաղորդագրությանը կցելու համար, կամ կարդում է այն կոդը, որը ձեր համակարգիչը ցույց է տալիս զուգակցման համար։ Լուսանկարը գնում է միայն այդ հաղորդագրության հետ՝ ձեր սեփական զրույցում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs mengambil foto untuk dilampirkan ke pesan Anda, atau membaca kode yang ditampilkan komputer Anda untuk memasangkannya. Foto hanya terkirim bersama pesan itu, ke chat Anda sendiri."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs scatta una foto da allegare al tuo messaggio, o legge il codice che il tuo computer mostra per abbinarlo. Una foto va solo con quel messaggio, nella tua chat."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafsはメッセージに添付する写真を撮るか、ペアリングのためにコンピュータに表示されるコードを読み取ります。写真はそのメッセージと一緒に、あなた自身のチャットにだけ送られます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs იღებს ფოტოს თქვენს შეტყობინებაზე დასამაგრებლად, ან კითხულობს კოდს, რომელსაც თქვენი კომპიუტერი აჩვენებს დასაწყვილებლად. ფოტო მიდის მხოლოდ იმ შეტყობინებასთან ერთად, თქვენს საკუთარ ჩატში."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ថតរូបដើម្បីភ្ជាប់ជាមួយសាររបស់អ្នក ឬអានកូដដែលកុំព្យូទ័ររបស់អ្នកបង្ហាញ ដើម្បីផ្គូផ្គងវា។ រូបថតទៅតែជាមួយសារនោះប៉ុណ្ណោះ ក្នុងការជជែករបស់អ្នកផ្ទាល់។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs는 메시지에 첨부할 사진을 찍거나, 컴퓨터를 페어링하기 위해 컴퓨터에 표시된 코드를 읽습니다. 사진은 그 메시지와 함께 내 채팅으로만 전송됩니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ຖ່າຍຮູບເພື່ອແນບໃສ່ຂໍ້ຄວາມຂອງທ່ານ ຫຼື ອ່ານລະຫັດທີ່ຄອມພິວເຕີຂອງທ່ານສະແດງເພື່ອຈັບຄູ່ມັນ. ຮູບຈະໄປພ້ອມກັບຂໍ້ຄວາມນັ້ນເທົ່ານັ້ນ, ໃນການສົນທະນາຂອງທ່ານເອງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs nufotografuoja, kad pridėtumėte nuotrauką prie žinutės, arba nuskaito kodą, kurį rodo jūsų kompiuteris, kad jį susietų. Nuotrauka keliauja tik su ta žinute, į jūsų pačių pokalbį."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs uzņem foto, ko pievienot tavai ziņai, vai nolasa kodu, ko rāda tavs dators, lai to sapārotu. Foto tiek sūtīts tikai ar šo ziņu, tavā paša tērzēšanā."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs снима фотографија за да ја прикачите на пораката, или го чита кодот што го прикажува вашиот компјутер за да го спари. Фотографијата оди само со таа порака, во вашиот сопствен разговор."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs таны мессежид хавсаргах зураг авах, эсвэл компьютерийг тань хослуулахын тулд түүний харуулж буй кодыг уншина. Зураг зөвхөн тэр мессежтэй хамт, таны өөрийн чатад очно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ले तपाईंको सन्देशमा जोड्न फोटो खिच्छ, वा तपाईंको कम्प्युटरलाई जोड्न त्यसले देखाउने कोड पढ्छ। फोटो त्यही सन्देशसँग मात्र, तपाईंकै च्याटमा जान्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs maakt een foto om bij je bericht te voegen, of leest de code die je computer toont om hem te koppelen. Een foto gaat alleen mee met dat bericht, naar je eigen chat."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs robi zdjęcie do dołączenia do Twojej wiadomości albo odczytuje kod, który pokazuje Twój komputer, żeby go sparować. Zdjęcie trafia tylko z tą wiadomością, do Twojego własnego czatu."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tafs tira uma fotografia para anexar à sua mensagem, ou lê o código que o seu computador mostra para o emparelhar. Uma fotografia só segue com essa mensagem, para o seu próprio chat."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tafs tira uma foto para anexar à sua mensagem, ou lê o código que o seu computador mostra para pareá-lo. Uma foto só vai com essa mensagem, para o seu próprio chat."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs face o fotografie pe care s-o atașați la mesaj sau citește codul pe care îl arată computerul dvs. pentru a-l asocia. O fotografie pleacă doar cu acel mesaj, în propriul dvs. chat."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs urobí fotku, ktorú priložíte k správe, alebo prečíta kód, ktorý ukazuje váš počítač, aby ho spároval. Fotka ide len s tou správou, do vášho vlastného chatu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs posname fotografijo, ki jo priložite sporočilu, ali prebere kodo, ki jo prikaže vaš računalnik, da ga seznani. Fotografija gre le s tem sporočilom, v vaš lastni klepet."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs bën një foto për ta bashkëngjitur në mesazhin tuaj, ose lexon kodin që shfaq kompjuteri juaj për ta çiftuar. Një foto shkon vetëm me atë mesazh, në bisedën tuaj."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs snima fotografiju koju prilažete poruci ili čita kôd koji vaš računar prikazuje da bi ga uparilo. Fotografija ide samo uz tu poruku, u vaš sopstveni čet."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ถ่ายรูปเพื่อแนบไปกับข้อความของคุณ หรืออ่านรหัสที่คอมพิวเตอร์ของคุณแสดงเพื่อจับคู่ รูปจะส่งไปพร้อมข้อความนั้นเท่านั้น ไปยังแชทของคุณเอง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs habaryňyza goşmak üçin surat düşürýär ýa-da kompýuteriňizi jübütlemek üçin onuň görkezýän koduny okaýar. Surat diňe şol habar bilen, öz söhbetdeşligiňize gidýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs mesajınıza eklemek için fotoğraf çeker ya da bilgisayarınızı eşlemek için gösterdiği kodu okur. Fotoğraf yalnızca o mesajla, kendi sohbetinize gider."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs آپ کے پیغام کے ساتھ لگانے کے لیے تصویر لیتا ہے، یا آپ کے کمپیوٹر کو جوڑنے کے لیے اس کا دکھایا ہوا کوڈ پڑھتا ہے۔ تصویر صرف اسی پیغام کے ساتھ، آپ کی اپنی چیٹ میں جاتی ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs chụp ảnh để đính kèm vào tin nhắn của bạn, hoặc đọc mã mà máy tính của bạn hiển thị để ghép đôi máy. Ảnh chỉ được gửi cùng tin nhắn đó, vào cuộc trò chuyện của chính bạn."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs 會拍照附加到您的訊息，或讀取您電腦顯示的代碼以進行配對。照片只會隨該則訊息傳到您自己的聊天。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

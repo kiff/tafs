@@ -1,0 +1,1 @@
+- Android 170 (1.70.0): the internal build with Connect apps keeping a connection's row across pages (#2839) and a grant's `digest_v` read only as the number 2 (#2835).

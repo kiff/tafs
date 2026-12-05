@@ -1749,7 +1749,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">Respingeți: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">Solicitarea nu a fost respinsă. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">Nerespinsă: nu a fost confirmată.</string>
+    <string name="needs_you_change">Schimbați</string>
+    <string name="needs_you_change_confirm">Refuzați-l pe acesta și spuneți-i tafului: „%1$s”</string>
+    <string name="needs_you_change_hint">Până la 280 de caractere. Acesta nu se trimite, iar taful primește cuvintele dumneavoastră.</string>
+    <string name="needs_you_change_label">Spuneți-i tafului ce să schimbe</string>
     <string name="needs_you_change_limit">Schimbați limita în modul Coach</string>
+    <string name="needs_you_change_send">Spuneți-i tafului</string>
+    <string name="needs_you_change_too_long">Cel mult 280 de caractere.</string>
     <string name="needs_you_check_code">Verificați că KIFF afișează același cod și aprobați doar dacă țineți acest telefon în mână.</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s vă așteaptă.</item>
@@ -1773,6 +1779,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Aflați imediat când un taf are nevoie de dvs.</string>
     <string name="needs_you_left">au rămas %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">Atașat de taf: %1$s</string>
+    <string name="needs_you_mail_attached_file">Fișierul trimis: %1$s</string>
+    <string name="needs_you_mail_bcc">Bcc</string>
+    <string name="needs_you_mail_cc">Cc</string>
+    <string name="needs_you_mail_draft">Salvează o ciornă și nu trimite nimic</string>
+    <string name="needs_you_mail_from">De la</string>
+    <string name="needs_you_mail_reply">Răspunde în aceeași conversație</string>
+    <string name="needs_you_mail_signature">Semnătura dumneavoastră se adaugă dedesubt</string>
+    <string name="needs_you_mail_subject">Subiect</string>
+    <string name="needs_you_mail_to">Către</string>
     <string name="needs_you_no_gives_card_room_back">Nu îi redă Cardului spațiul. Răspunsul cere %1$s.</string>
     <string name="needs_you_nothing">Nimic nu vă așteaptă.</string>
     <string name="needs_you_nothing_sent">Nimic nu se trimite până nu aprobați.</string>
@@ -1956,6 +1972,7 @@
     <string name="plans_per_thousand">%1$s pentru %2$s de credite</string>
     <string name="plans_what_you_get">Ce primiți</string>
     <string name="purchase_unreadable">Această achiziție nu poate fi citită, deci nu poate fi aprobată.</string>
+    <string name="push_add_pack">Adăugați un pachet</string>
     <string name="push_channel_briefs">Rezumate</string>
     <string name="push_channel_briefs_description">Rezumatul dvs., la orele stabilite.</string>
     <string name="push_channel_holds_description">Un apel este reținut pentru răspunsul dvs. Nimic nu se trimite până nu îl aprobați.</string>
@@ -2147,6 +2164,7 @@
     <string name="record_refused_by_you">Refuzat de dvs. · %1$s · %2$s</string>
     <string name="record_refused_next_step">Refuzat de dvs. · %1$s, cu un pas următor · %2$s</string>
     <string name="record_refused_next_step_detail">Refuzat, cu un pas următor pentru taf: %1$s</string>
+    <string name="record_refused_with_words">Refuzat, cu cuvintele dvs. pentru taf: „%1$s”</string>
     <string name="record_removed_detail">Program, memorie și cheie șterse; nume liber</string>
     <string name="record_removed_title">Ați eliminat %1$s</string>
     <string name="record_report_button">Raportați această plată</string>

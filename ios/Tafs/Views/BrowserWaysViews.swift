@@ -65,6 +65,8 @@ struct SignInNeedCard: View {
 /// state on this account as a pill.
 struct BrowserWayRow: View {
     let way: BrowserWays.Way
+    /// The row leads to Account › Chrome to pair one (no Chrome paired, and the account offers Chromes).
+    var pairs = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -85,6 +87,17 @@ struct BrowserWayRow: View {
                 Text(way.words.line).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
                 ForEach(Array(way.words.facts.enumerated()), id: \.offset) { _, fact in
                     Text("· " + fact).scaledFont(12).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
+                }
+                // Not offered on this account: tafs cloud's reason, where Connect would be.
+                if let reason = way.notOffered {
+                    Text(reason).scaledFont(13, weight: .medium).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 2)
+                        .accessibilityIdentifier("connect.way.reason." + way.way)
+                }
+                if pairs {
+                    Text(Words.Chrome.pair).scaledFont(14, weight: .semibold).foregroundColor(Theme.amberText)
+                        .padding(.top, 2)
+                        .accessibilityIdentifier("connect.way.pair-chrome")
                 }
             }
         }
@@ -165,12 +178,22 @@ struct SavedSignInRow: View {
 
 /// The ways and the saved sign-ins, as Connect apps lists them (frames 2a and 2c): nothing when tafs cloud sends neither.
 struct BrowserWaysSections: View {
+    @EnvironmentObject private var model: AppModel
     let apps: TafsCloud.ConnectApps
 
     var body: some View {
         if !apps.ways.isEmpty {
             Section {
-                ForEach(apps.ways) { way in BrowserWayRow(way: way) }
+                ForEach(apps.ways) { way in
+                    if way.unpairedChrome && model.chromes != nil {
+                        // No Chrome paired: the whole row leads to pairing one, in Account › Chrome. Pairing is the person's
+                        // own touch, so the row carries the confirm mark, as on Android.
+                        NavigationLink { ChromesView() } label: { BrowserWayRow(way: way, pairs: true) }
+                            .confirming()
+                    } else {
+                        BrowserWayRow(way: way)
+                    }
+                }
             }
         }
         if !apps.savedSignIns.isEmpty {

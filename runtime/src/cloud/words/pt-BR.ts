@@ -32,6 +32,8 @@ export const ptBR: Words = {
   hold_run_ended: "Essa execução já tinha terminado, então nada foi feito.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Ao instalar esta versão, parou o que esperava pela sua resposta: a chamada retida foi retirada e a mensagem não foi executada. Você pode enviá-la de novo.",
+  push_installed_unattended_body: "Foi o Coach que a instalou: só mudaram as instruções, com os mesmos Cards. Você pode voltar atrás por 24 horas, a menos que ela ou os Cards dela mudem antes.",
+  go_back_refused: (n: number) => `Nada voltou atrás. Em vez disso, instale a versão ${n} em Versões.`,
   your_step_title: "Seu passo",
   your_step_skip: "Pular",
   your_step_reminder: (what: string) => `Seu passo ainda está aguardando: ${what}`,
@@ -138,6 +140,7 @@ export const ptBR: Words = {
   browse_cloud_line: "Funciona com o computador desligado.",
   browse_cloud_fact_fresh: "Um navegador novo em cada execução, só nos sites que você permitir.",
   browse_cloud_fact_sign_in: "Você entra uma vez, em uma vista ao vivo. Sua senha nunca é guardada.",
+  browse_cloud_not_offered: "Não disponível nesta conta",
   browse_chrome_title: "Extensão do Chrome",
   browse_chrome_line: "Funciona no seu Chrome, onde você já está conectado.",
   browse_chrome_fact_sign_ins: "Usa os logins que já estão no seu Chrome. Suas senhas ficam lá.",

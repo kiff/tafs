@@ -18,6 +18,11 @@ export const en = {
   hold_run_ended: "That run had ended, so nothing ran.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Installing this version stopped what was waiting on your answer: its held call was withdrawn and its message wasn't carried out. You can send it again.",
+  // Coach installed a version itself (install line B): only its instructions changed, under the same Cards.
+  push_installed_unattended: (taf: string, n: number) => `${taf} is on version ${n}`,
+  push_installed_unattended_body: "Coach installed it: only its instructions changed, under the same Cards. You can go back for 24 hours, unless it or its Cards change first.",
+  go_back_label: "Go back",
+  go_back_refused: (n: number) => `Nothing went back. Install version ${n} from Versions instead.`,
   // "Your step": a step a taf may never take, handed to its owner to finish (docs/api.md, "Your step").
   your_step_title: "Your step",
   your_step_done: "Done",
@@ -200,6 +205,8 @@ export const en = {
   browse_cloud_line: "Works while your computer is off.",
   browse_cloud_fact_fresh: "A fresh browser for each run, only on the sites you allow.",
   browse_cloud_fact_sign_in: "You sign in once, in a live view. Your password is never kept.",
+  // The hosted browser isn't offered on the account yet (planque's PLANQUE_BROWSER_OFFER): Connect apps' cloud way, in its Connect's place.
+  browse_cloud_not_offered: "Not offered on this account",
   browse_chrome_title: "Chrome extension",
   browse_chrome_line: "Works in your Chrome, where you're signed in.",
   browse_chrome_fact_sign_ins: "Uses the sign-ins already in your Chrome. Your passwords stay there.",
@@ -246,7 +253,6 @@ export const en = {
   /** The item a limit for each item counts by, from the argument KIFF names (payment_intent), and a plain word for any other. */
   each_item_name: (key: string) => ({ payment_intent: "payment", payment: "payment", charge: "charge", invoice: "invoice", customer: "customer", order: "order", subscription: "subscription", refund: "refund" } as Record<string, string>)[key] ?? "item",
   approval_on_demand: (vendor: string, tool: string) => `${vendor} was set up today, so every change must ask you first; this Card would let "${tool}" run without asking. Nothing was approved. Coach drafts it again.`,
-  approval_unproved: (vendor: string, tool: string) => `${vendor} hasn't been tested with tafs yet, so every change must ask you first; this Card would let "${tool}" run without asking. Nothing was approved. Coach drafts it again.`,
   approval_critical_key: "This widens what the taf may do, so it takes your fingerprint. Nothing was approved; approve it again with your fingerprint.",
   approval_drive_key: "Letting Coach drive the app takes your fingerprint. Nothing started; approve it again with your fingerprint.",
   // A taf's removal unsigned, or signed without the screen lock, once signing is required (handler.ts, removalSigned).
@@ -533,6 +539,11 @@ export const en = {
   cr_not_counted_run: "not counted",
   cr_this_period_short: "this period",
   cr_last_period_short: "last period",
+  // Plan & usage's export (GET /v1/usage/credits.csv), offered only to whoever manages billing: its heading, and a row
+  // per period it can export.
+  cr_export: "Export",
+  cr_export_current: "This period",
+  cr_export_previous: "Last period",
   cr_raise_to: (eur: string) => `Raise the spend limit to ${eur}`,
   cr_plan_used_up: (plan: string) => `${plan} · this period's credits and your packs are used`,
   cr_plan_left: (plan: string, credits: string) => `${plan} · ${credits} left this period`,
@@ -596,6 +607,10 @@ export const en = {
   push_pack_body: "Someone on your account asks you for a pack. Open Plan & usage to answer.",
   push_credits_title: "Credits",
   push_waiting_title: "Your tafs are waiting",
+  // The one action a credits warning offers (push.ts CREDITS_ACTIONS), drawn by Android as sent: a pack on Solo, a
+  // higher spend limit on Company. Each only opens Plan & usage there.
+  push_action_pack: "Add a pack",
+  push_action_limit: "Raise the limit",
   push_credits_80: "Your tafs have used 80% of what this period has. Open Plan & usage to see more.",
   push_waiting_limit: "Your tafs are waiting: the spend limit is reached. Open Plan & usage to raise it.",
   push_waiting_used: "Your tafs are waiting: this period's credits are used. Open Plan & usage to see what lets them go on.",

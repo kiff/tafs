@@ -14,6 +14,11 @@ enum AlertAnswers {
     static let haltCategory = "halt"
     static let approve = "approve"
     static let refuse = "refuse"
+    /// The credits warning's one action (docs/accounts.md › Warnings): "Add a pack" on Solo, "Raise the limit" on
+    /// Company, by the category tafs cloud sends. It only opens Plan & usage: nothing is bought or raised from the alert.
+    static let creditsPackCategory = "credits_pack"
+    static let creditsLimitCategory = "credits_limit"
+    static let creditsAction = "credits_open"
 
     /// The actions on tafs' notifications, registered at launch.
     static func categories() -> Set<UNNotificationCategory> {
@@ -25,7 +30,13 @@ enum AlertAnswers {
         let refuseOnly = UNNotificationCategory(identifier: HoldNotification.refuseOnlyCategory, actions: [refuse], intentIdentifiers: [],
                                                 hiddenPreviewsBodyPlaceholder: Words.Alert.needsYou, options: [])
         let halt = UNNotificationCategory(identifier: haltCategory, actions: [], intentIdentifiers: [], options: [])
-        return [hold, refuseOnly, halt, WatchSignInAsk.category()]
+        let pack = UNNotificationCategory(identifier: creditsPackCategory,
+            actions: [UNNotificationAction(identifier: creditsAction, title: Words.Push.addPack, options: [.foreground])],
+            intentIdentifiers: [], options: [])
+        let limit = UNNotificationCategory(identifier: creditsLimitCategory,
+            actions: [UNNotificationAction(identifier: creditsAction, title: Words.Usage.raiseLimitButton, options: [.foreground])],
+            intentIdentifiers: [], options: [])
+        return [hold, refuseOnly, halt, pack, limit, WatchSignInAsk.category()]
     }
 
     /// Where a hold's notification opens: that hold, with the answer chosen on it if any.

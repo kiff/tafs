@@ -23,6 +23,9 @@ import java.time.Instant
  *   hold_id, request_id   what the alert is about: a later alert with the same one replaces it
  *   level       "interrupt" (a hold, a halt: sounds, comes through) or "quiet" (no sound)
  *   expires_at  a held call isn't worth showing once it has expired
+ *   event       what the alert is about, when tafs cloud names it: "installed_unattended" (Coach installed a version itself, install
+ *               line B), with from and to (the versions), and go_back, go_back_until and go_back_label (the Go back: its token, its
+ *               end and its button's words), sent only when tafs cloud kept a token
  */
 /**
  * The phone's notification channels (docs/android-app.md, Alerts). A held call stays on Needs you's, even when tafs cloud marks it
@@ -44,6 +47,9 @@ enum class AlertChannel {
 
 sealed interface Alert {
   /** A notification to show. */
+  /** A button beside an alert's tap: where it opens ([open], one the app routes) and tafs cloud's words for it. */
+  data class Action(val open: String, val label: String)
+
   data class Show(
     val title: String,
     val body: String,
@@ -55,6 +61,10 @@ sealed interface Alert {
     val brief: Boolean = false,
     /** Which of the phone's channels it goes on, so the person can set each kind apart in the phone's settings. */
     val channel: AlertChannel = if (loud) AlertChannel.NEEDS_YOU else AlertChannel.OTHER,
+    /** Coach installed a version itself and kept a way back (install line B): the notification's Go back button. */
+    val goBack: GoBack? = null,
+    /** The one button a credits warning offers beside its tap (Add a pack, Raise the limit), in tafs cloud's words: [Action]. */
+    val action: Action? = null,
   ) : Alert {
     /**
      * What this alert says on a locked phone, or a locked watch it bridges to: only that a taf needs you (`alert.needs_you`, iOS's
@@ -63,6 +73,14 @@ sealed interface Alert {
      */
     fun locked(): Show = copy(title = Words.Alert.needsYou, body = "")
   }
+
+  /**
+   * The way back from a version Coach installed itself (install line B, tafs cloud's `go_back`): its taf by its id in tafs cloud,
+   * the version it replaced ([from]), its single-use [token] and when it ends ([until]), the button's words ([label], tafs
+   * cloud's), and what the alert said ([words]), shown again beside the button in the app. The way back is the person's own signed act
+   * (`POST …/versions/{from}/go-back`), so the button opens the taf's versions; nothing is sent from the notification itself.
+   */
+  data class GoBack(val tafCloudId: String, val from: Int, val token: String, val until: Instant, val label: String, val words: String)
 
   /** A notification to take away: its call was answered. */
   data class Clear(val tag: String) : Alert
@@ -120,6 +138,17 @@ object AlertPayload {
   /** Where a door's alert goes: the taf, by its id in tafs cloud. */
   fun taf(cloudId: String) = "$TAF:$cloudId"
 
+  private const val GO_BACK = "goback"
+
+  /** Where a Go back button goes: the taf's versions, by its id in tafs cloud, where the way back is confirmed and signed. */
+  fun goBack(cloudId: String) = "$GO_BACK:$cloudId"
+
+  /** Whether a destination opens its taf's versions: a Go back button's does. */
+  fun opensVersions(open: String?): Boolean = open?.startsWith("$GO_BACK:") == true
+
+  /** What tafs cloud names an alert about a version Coach installed itself (install line B). */
+  const val INSTALLED_UNATTENDED = "installed_unattended"
+
   private const val KNOCK = "knock"
 
   /** Where a door's knock goes: its taf, on Activity, where its knocks are answered. */
@@ -127,7 +156,7 @@ object AlertPayload {
 
   /** The taf a destination opens, by its id in tafs cloud; null for any other destination. */
   fun tafOf(open: String?): String? =
-    open?.let { o -> listOf("$TAF:", "$KNOCK:").firstOrNull { o.startsWith(it) }?.let { o.removePrefix(it) } }?.takeIf { it.isNotEmpty() }
+    open?.let { o -> listOf("$TAF:", "$KNOCK:", "$GO_BACK:").firstOrNull { o.startsWith(it) }?.let { o.removePrefix(it) } }?.takeIf { it.isNotEmpty() }
 
   /**
    * Where the Wear OS watch's Open on phone goes (docs/watch-wear.md): `tafs://open/needs-you` opens Needs you, and
@@ -143,6 +172,30 @@ object AlertPayload {
   /** The watch's Open on phone for a taf's chat: `tafs://open/taf/{id}`, the phone's own id for the taf. */
   private const val WATCH_TAF = "tafs://open/taf/"
   private val WATCH_TAF_ID = Regex("^[A-Za-z0-9_.:-]{1,128}$")
+
+  /** Where in Plan & usage a credits warning's button opens: its packs, or its spend limit (tafs cloud's `action_open`). */
+  private val USAGE_AT = setOf("packs", "limit")
+
+  /** Plan & usage, at [at] (`packs` or `limit`). */
+  fun usage(at: String) = "$USAGE:$at"
+
+  /** Where in Plan & usage [open] goes, or null: a plain tap on a usage alert, or anything else. */
+  fun usageAt(open: String?): String? = open?.takeIf { it.startsWith("$USAGE:") }?.removePrefix("$USAGE:")?.takeIf { it in USAGE_AT }
+
+  /** Whether [open] goes to Plan & usage, at its top or at one of its places. */
+  fun opensUsage(open: String?): Boolean = open == USAGE || usageAt(open) != null
+
+  /**
+   * A credits warning's button (tafs#2793): only on an alert that opens Plan & usage, only to a place the app knows, and only
+   * with tafs cloud's words for it, in the person's language. Nothing is bought or raised from the alert: the button opens the
+   * screen, where buying and raising ask as they always do.
+   */
+  private fun actionOf(data: Map<String, String>, open: String): Alert.Action? {
+    if (open != USAGE) return null
+    val at = data["action_open"]?.takeIf { it in USAGE_AT } ?: return null
+    val label = data["action_label"]?.let(bot.tafs.app.kiff.KiffMapping::visible)?.takeIf { it.isNotBlank() } ?: return null
+    return Alert.Action(usage(at), label)
+  }
 
   /** Whether a destination opens its taf on Activity: a door's knock does, as the knocks are answered there. */
   fun opensActivity(open: String?): Boolean = open?.startsWith("$KNOCK:") == true
@@ -164,6 +217,20 @@ object AlertPayload {
    * again for the watch (finding 2: with the app in the background, a held call's alert reached the phone but never the wrist).
    */
   fun heldCall(data: Map<String, String>): Boolean = !data["hold_id"].isNullOrBlank()
+
+  /**
+   * The Go back a Coach-installed alert carries (install line B): only with its taf, the version it replaced as a whole number,
+   * a token, an end still to come and tafs cloud's words for the button. Anything missing or past, and the alert shows with no
+   * button: tafs cloud sends one only when it kept a token, and the app never makes up a way back.
+   */
+  private fun goBackOf(data: Map<String, String>, tafId: String?, words: String, now: Instant): Alert.GoBack? {
+    if (data["event"] != INSTALLED_UNATTENDED || tafId == null) return null
+    val from = data["from"]?.takeIf { Regex("^[0-9]{1,9}$").matches(it) }?.toInt() ?: return null
+    val token = data["go_back"]?.takeIf { it.isNotBlank() } ?: return null
+    val until = data["go_back_until"]?.let { runCatching { Instant.parse(it) }.getOrNull() }?.takeIf { it.isAfter(now) } ?: return null
+    val label = data["go_back_label"]?.let(bot.tafs.app.kiff.KiffMapping::visible)?.takeIf { it.isNotBlank() } ?: return null
+    return Alert.GoBack(tafId, from, token, until, label, words)
+  }
 
   /** What a message asks of the phone; null for one it doesn't understand, so a message of a newer kind never breaks the phone. */
   fun parse(data: Map<String, String>, now: Instant = Instant.now()): Alert? {
@@ -196,7 +263,7 @@ object AlertPayload {
         // A door's alerts with nothing else to name them are one per taf: the latest replaces the one before.
         val tagged = tag.ifEmpty { if (briefKind == "brief") BRIEF else tafOf(open)?.let(::taf) ?: "alert" }
         val loud = data["level"] != "quiet"
-        Alert.Show(title, body, open, tagged, loud = loud, expiresAt = expires, brief = briefKind != null, channel = channelOf(data, briefKind, loud))
+        Alert.Show(title, body, open, tagged, loud = loud, expiresAt = expires, brief = briefKind != null, channel = channelOf(data, briefKind, loud), goBack = goBackOf(data, tafId, body, now), action = actionOf(data, open))
       }
       // The brief's alert, or an urgent one (Missions design v2.1): the brief, whose urgent card leads it, unless it names where it
       // opens. Urgency is tafs cloud's: its `level` says whether it sounds, as any alert's does.

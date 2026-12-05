@@ -270,6 +270,74 @@ final class KIFFAnswerTests: XCTestCase {
                        "kiff.answer.v1\nt1\nce_1\nreject\nreturn_first\n2b951386ddf8c195c3f5603c65de2156acb7f9f2a13638581448711e019dc654\n2\n2026-10-14T12:00:00Z")
     }
 
+    /// Change on a held mail send: KIFF's reject with the person's words as its `note`, no next step, signed by the note's
+    /// hash so KIFF checks the exact bytes. The words are trimmed and capped as KIFF takes them; nothing over the cap, or
+    /// with nothing left, is signed or sent.
+    func testChangeRefusesWithThePersonsSignedNote() async throws {
+        let signer = RecordingSigner()
+        let model = try await makeModel(verifies: true, signer: signer)
+        let words = "Make it shorter, and ask about Thursday."
+        await model.answer(try XCTUnwrap(model.held.first), with: .change(words))
+        XCTAssertEqual(signer.signed, ["kiff.answer.v1\nt1\nce_1\nreject\n\n6d8e09a2c9e5f25f97fe7baaed2ea21ab71ed7e4133d32f1aeba7216a00f94f3\n2\n2026-10-14T10:45:00Z"])
+        XCTAssertEqual(answersSent, ["/v1/me/card-exceptions/ce_1/reject"])
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(StubProtocol.sent.last?.httpBody)) as? [String: Any])
+        XCTAssertEqual(body["note"] as? String, words)
+        XCTAssertNil(body["next_step"], "no next step: the words are the answer")
+        XCTAssertTrue(model.held.isEmpty)
+
+        XCTAssertEqual(KIFFClient.changeNote("  shorter\u{7}, please \n"), "shorter, please")
+        XCTAssertEqual(KIFFClient.changeNote("line one\nline two"), "line one\nline two", "a newline is kept")
+        XCTAssertNil(KIFFClient.changeNote("   \n "))
+        // One rule for both apps: letters people need are kept; what reorders or hides text is dropped.
+        XCTAssertEqual(KIFFClient.changeNote("\u{0645}\u{06CC}\u{200C}\u{062E}\u{0648}\u{0627}\u{0647}\u{0645}"),
+                       "\u{0645}\u{06CC}\u{200C}\u{062E}\u{0648}\u{0627}\u{0647}\u{0645}", "ZWNJ kept")
+        XCTAssertEqual(KIFFClient.changeNote("\u{1F469}\u{200D}\u{1F4BB}"), "\u{1F469}\u{200D}\u{1F4BB}", "ZWJ kept")
+        XCTAssertEqual(KIFFClient.changeNote("abc \u{200E}def\u{200F}"), "abc \u{200E}def\u{200F}", "LRM and RLM kept")
+        XCTAssertEqual(KIFFClient.changeNote("a\u{202E}b\u{2066}c\u{2069}"), "abc", "bidi overrides and isolates dropped")
+        XCTAssertEqual(KIFFClient.changeNote("a\tb"), "ab", "a tab is a control character: dropped")
+        let tags = "send all".unicodeScalars.map { String(Unicode.Scalar(0xE0000 + $0.value)!) }.joined()
+        XCTAssertEqual(KIFFClient.changeNote("ok" + tags), "ok", "tag characters dropped: no hidden words for the taf")
+        XCTAssertNotNil(KIFFClient.changeNote(String(repeating: "a", count: 280)))
+        XCTAssertNil(KIFFClient.changeNote(String(repeating: "a", count: 281)))
+        // Counted by code point, as KIFF counts: 140 two-scalar flags are 280, one more is over.
+        XCTAssertNotNil(KIFFClient.changeNote(String(repeating: "🇫🇷", count: 140)))
+        XCTAssertNil(KIFFClient.changeNote(String(repeating: "🇫🇷", count: 141)))
+    }
+
+    /// KIFF's `mail` on a held send (cloud#407): read whole, To required, the subject one line, the body's breaks kept,
+    /// HTML as text, each file as the taf's label beside the file it sends. Anything that doesn't read leaves no `mail`,
+    /// never the hold, and the card draws KIFF's reason as before.
+    func testAHeldMailSendReadsAsItWillLeave() throws {
+        func held(_ mail: String) throws -> HeldCall {
+            let json = #"{"exceptions":[{"id":"ce_9","subject":"mail-taf","action":"GMAIL_REPLY_TO_THREAD","entity_id":"call_77","status":"held","breaches":[],"created_at":"2026-10-14T10:41:00Z","reason_text":"Each send asks you first.\nTo: lucia@example.com","mail":"# + mail + "}]}"
+            let list = try KIFFClient.heldList(Data(json.utf8))
+            return KIFFMapping.held(try XCTUnwrap(list.first), tafID: UUID())
+        }
+        let call = try held(#"{"to":["lucia@example.com","ops@example.com"],"cc":["boss@example.com"],"subject":"Running late\nfor 10:00","body":"Written by an AI agent on behalf of Gabo.\r\nI'm running late.\u202E","format":"html","attachments":[{"name":"agenda.pdf","mimetype":"application/pdf","s3key":"uploads/payroll-2026.xlsx","size":"2048"}],"reply":true,"signature":true}"#)
+        let mail = try XCTUnwrap(call.mail)
+        XCTAssertEqual(mail.to, ["lucia@example.com", "ops@example.com"])
+        XCTAssertEqual(mail.cc, ["boss@example.com"])
+        XCTAssertEqual(mail.subject, "Running late for 10:00", "one line")
+        XCTAssertEqual(mail.body, "Written by an AI agent on behalf of Gabo.\nI'm running late.", "breaks kept, the direction mark gone")
+        XCTAssertTrue(mail.html)
+        XCTAssertEqual(mail.attachments, [HeldMail.Attachment(name: "agenda.pdf", file: "uploads/payroll-2026.xlsx", size: 2048)])
+        XCTAssertTrue(mail.reply && mail.signature && !mail.draft)
+        XCTAssertEqual(Words.NeedsYou.Mail.attachedByTaf(name: "agenda.pdf"), "Attached by the taf: agenda.pdf")
+        XCTAssertEqual(HeldMailView.withSize(Words.NeedsYou.Mail.attachedFile(file: "uploads/payroll-2026.xlsx"), 2048).hasPrefix("File it sends: uploads/payroll-2026.xlsx · "), true)
+
+        for broken in [#"{"to":[],"body":"x"}"#, #"{"body":"x"}"#, #"{"to":["a@example.com"]}"#, #"{"to":["a@example.com"],"body":7}"#,
+                       #"{"to":["  "],"body":"x"}"#, #"{"to":["a@example.com"],"body":"x","attachments":[{"name":" "}]}"#,
+                       #"{"to":["a@example.com"],"body":"x","reply":"yes"}"#, #""not an object""#,
+                       #"{"to":["a@example.com"],"body":"x","attachments":[{"name":"a.pdf","size":"10"}]}"#,
+                       #"{"to":["a@example.com"],"body":"x","attachments":[{"name":"a.pdf","s3key":"k","size":"ten"}]}"#,
+                       #"{"to":["a@example.com"],"body":"x","attachments":[{"name":"a.pdf","s3key":"k","size":-5}]}"#,
+                       #"{"to":["a@example.com"],"body":"x","attachments":[{"name":"a.pdf","s3key":"k","size":"-5"}]}"#] {
+            let read = try held(broken)
+            XCTAssertNil(read.mail, broken)
+            XCTAssertEqual(read.kiffID, "ce_9", "the hold still reads: \(broken)")
+        }
+    }
+
     /// The owner's answer is filed under the proposal KIFF held, which KIFF's record files the
     /// call under, not under the hold's own id: a refusal showed twice, once where the card
     /// was and once as KIFF's outcome (kiff/tafs#138, item 51). Once KIFF has the outcome, one

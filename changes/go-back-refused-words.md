@@ -1,0 +1,1 @@
+- **Go back refused:** the line shown when a Go back from a push is refused ("Nothing went back. Install version {n} from Versions instead.") in every fully written language; the others read English.

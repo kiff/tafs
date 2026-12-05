@@ -1,7 +1,7 @@
 import { wordsIn } from "../src/cloud/words/index.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AGREE_FIRST, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
+import { AGREE_FIRST, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
 import { unpinnedConnection } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
@@ -34,6 +34,13 @@ function grant(over: Record<string, unknown> = {}, request: Record<string, unkno
   return { id: "g_1", status: "pending", vendor: "Stripe", digest: sha256(req), request: req, events: [], ...over };
 }
 
+/** grant() as planque sends it with digest_v 2: its French words, and the digest over them, the language and the request. */
+function grantV2(over: Record<string, unknown> = {}) {
+  const g = grant();
+  const lang = "fr", text = "Refunds pourra rembourser vos clients sur Stripe";
+  return { ...g, digest_v: 2 as number | null, lang: lang as string | undefined, text: text as string | undefined, digest: sha256({ lang, request: g.request, text }), ...over };
+}
+
 interface Services {
   grants: unknown[];
   drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string }>;
@@ -47,6 +54,8 @@ interface Services {
   /** Every signature check KIFF was asked, as sent. */
   checks: Array<Record<string, unknown>>;
   proofs: string[];
+  /** The Accept-Language of each read of planque's grant list, "" for none. */
+  grantLangs?: string[];
   /** The account's Cards, as KIFF lists them (GET /v1/me/mandates); a status when the list fails. */
   mandates: unknown[] | number;
   /** The account's agents, as KIFF lists them (GET /v1/me/agents); none, as a test that doesn't say. */
@@ -70,6 +79,7 @@ function net(s: Services) {
     const headers = (init?.headers ?? {}) as Record<string, string>;
     if (url.startsWith("https://planque.test/")) {
       s.proofs.push(headers["Planque-Device-Signature"] ?? "");
+      (s.grantLangs ??= []).push(headers["accept-language"] ?? "");
       if (!headers["Planque-Device-Signature"]) return new Response("{}", { status: 401 });
       const grants = s.grants;
       if (s.grantsDelayMs) await new Promise((resolve) => setTimeout(resolve, s.grantsDelayMs));
@@ -305,6 +315,55 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: "forged" });
     expect(r.body).toMatchObject({ outcome: "answered", answer: `failed: ${WORDS.digestMismatch}`, note: WORDS.digestMismatch });
     expect(w.told()).toEqual({ answer: `failed: ${WORDS.digestMismatch}`, words: `failed: ${WORDS.digestMismatch}` });
+  });
+
+  it("a digest_v 2 grant is recomputed over its words and language, and signed with the digest the phone showed", async () => {
+    const s = services();
+    s.grants = [grantV2()];
+    const w = await world(s);
+    const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: grantV2().digest }, { "accept-language": "fr-FR,fr;q=0.9" });
+    expect(r.body).toMatchObject({ outcome: "sign", ask: { step: "connect", planque: { grant: "g_1", body: { digest: grantV2().digest } } } });
+    // planque's list was read in the phone's language, so tafs cloud checks the view the phone showed.
+    expect(s.grantLangs?.length).toBeGreaterThan(0);
+    expect(new Set(s.grantLangs)).toEqual(new Set(["fr-FR,fr;q=0.9"]));
+  });
+
+  it("a digest_v 2 grant whose digest isn't over its words, its language, or a version tafs cloud knows is never signed", async () => {
+    const g = grant();
+    const views = {
+      "the request's digest alone": grantV2({ digest: sha256(g.request) }),
+      "words changed": { ...grantV2(), text: "Refunds pourra tout faire sur Stripe" },
+      "language changed": { ...grantV2(), lang: "en" },
+      "no words": { ...grantV2(), text: undefined },
+      "no language": { ...grantV2(), lang: undefined },
+      "version 3": { ...grantV2(), digest_v: 3 },
+      "version 1": { ...grantV2({ digest: sha256(g.request) }), digest_v: 1 },
+      "version null": { ...grantV2({ digest: sha256(g.request) }), digest_v: null },
+    };
+    for (const [why, view] of Object.entries(views)) {
+      const s = services();
+      s.grants = [view];
+      const w = await world(s);
+      const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: view.digest });
+      expect(r.body, why).toMatchObject({ outcome: "answered", answer: `failed: ${WORDS.digestMismatch}`, note: WORDS.digestMismatch });
+      expect(r.body.ask, why).toBeUndefined();
+    }
+  });
+
+  it("a phone that signed a v2 grant's request alone is asked to read it again, never signed", async () => {
+    const s = services();
+    s.grants = [grantV2()];
+    const w = await world(s);
+    const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
+    expect(r.body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+  });
+
+  it("a header that isn't a language list is never forwarded to planque", async () => {
+    const s = services();
+    const w = await world(s);
+    await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) }, { "accept-language": "fr\r\nx-evil: 1" });
+    await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
+    expect(new Set(s.grantLangs)).toEqual(new Set([""]));
   });
 
   it("a connection planque failed, or none by that id, is told to Coach as failed with why", async () => {
@@ -921,23 +980,16 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(await ask()).toMatchObject({ outcome: "answered", note: WORDS.uncovered("Refund a charge") });
   });
 
-  it("an app not yet proved on the managed route is held as one set up on demand, in its own words (kiff/planque#457)", async () => {
+  it("a managed app's writes are the owner's choice on the Card: a planque unproved mark no longer holds them", async () => {
     const s = services();
     const tools = [{ tool: "send", name: "send_x", title: "Send an email" }, { tool: "list", name: "list_x", title: "List emails", read_only: true }];
-    s.grants = [grant({ status: "connected", unproved: true }, { tools })];
-    const card = (over: Record<string, unknown>) => ({ id: "c1", subject: "refunds-x", grants: [{ action: "send_x" }, { action: "list_x" }], on_exceed: "owner", aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }], ...over });
-    // Allowed outright: refused, with the unproved words, not "set up today".
-    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [card({ aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }] })] };
-    const r = await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" });
-    expect(r.body).toMatchObject({ outcome: "answered", note: WORDS.unprovedLetsRun("Stripe", "Send an email") });
-    expect(String(r.body.answer)).toMatch(/^failed: Stripe is not yet proved on the managed route, so every write and money tool of it must ask the owner each time.*"Send an email" run without asking/);
-    expect(WORDS.unprovedLetsRun("Stripe", "Send an email")).not.toEqual(WORDS.onDemandLetsRun("Stripe", "Send an email"));
-    // Held for every call, reads open: signed.
-    s.drafts.drf_1.cards = [card({}), { id: "c2", subject: "refunds-x", grants: [{ action: "list_x" }], on_exceed: "refuse", aggregates: [{ quantity: "count", limit: 1000, window: "calendar_day" }] }];
+    // An older planque's mark is read as nothing: a Card that lets a write run up to 20 a day is signed.
+    s.grants = [grant({ status: "connected", unproved: true } as never, { tools })];
+    const card = (over: Record<string, unknown>) => ({ id: "c1", subject: "refunds-x", grants: [{ action: "send_x" }, { action: "list_x" }], on_exceed: "owner", aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }], ...over });
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [card({})] };
     expect((await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
-    // Both marks: the on-demand words, as before.
-    s.grants = [grant({ status: "connected", unproved: true, on_demand: true }, { tools })];
-    s.drafts.drf_1.cards = [card({ aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }] })];
+    // Set up on demand still asks for every change, whatever else the grant says.
+    s.grants = [grant({ status: "connected", unproved: true, on_demand: true } as never, { tools })];
     expect((await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "answered", note: WORDS.onDemandLetsRun("Stripe", "Send an email") });
   });
 
@@ -3998,5 +4050,109 @@ describe("a failed read of the archived agents never lets an approval through", 
     const again = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
     expect(again.body.outcome).toBe("answered");
     expect(String(again.body.answer)).toMatch(/^failed: the Card draft is for another taf/);
+  });
+});
+
+// A Card's approval Coach showed with its draft alone, for a taf with an app (4 Dec: a browser taf's Card, on Android 168):
+// to the apps a card with a draft and no grant is a taf with no app, and that can never be signed for a taf with a Card
+// and an app, so the card stayed on "Reading what it asks for…". tafs cloud names the one live grant on the chat's read.
+describe("an approval for a taf with a Card names its grant", () => {
+  const CHAT = `/v1/tafs/${COACH}/conversation`;
+  const a1 = (r: { body: Record<string, unknown> }) =>
+    (r.body.components as Array<{ component: { id?: string; grant?: string; draft?: string; signs?: unknown; title?: unknown }; answer?: { state: string } }>).find((c) => c.component.id === "a1");
+  const CARD = { grant: undefined, draft: "drf_1", title: "Shop price check's Card" };
+  const connected = (over: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => grant({ status: "connected", ...over }, request);
+
+  it("names the one live grant of the draft's agent on read, and Approve signs the Card over it", async () => {
+    const s = services();
+    s.grants = [connected(), connected({ id: "g_9", status: "revoked" })];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    const w = await world(s, CARD);
+    const logged: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => { logged.push(a.join(" ")); });
+    let read;
+    try {
+      read = a1(await w.call("GET", CHAT, undefined));
+    } finally {
+      spy.mockRestore();
+    }
+    expect(read?.component.grant).toBe("g_1");
+    expect(read?.component.draft).toBe("drf_1");
+    expect(read?.component.signs).not.toEqual({ card: false, takes: "none" });
+    expect(logged).toContain(JSON.stringify({ event: "card_grant_named", cards: 1 }));
+    const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
+    expect(r.body).toMatchObject({ outcome: "sign" });
+    expect(w.told()).toBeUndefined();
+  });
+
+  it("names nothing with two live grants for the agent, a grant of another agent only, or a draft with no Card", async () => {
+    const cases: Array<[string, unknown[], unknown[]]> = [
+      ["two live grants", [connected(), connected({ id: "g_2" })], ONE_CARD],
+      ["another agent's grant", [connected({}, { agent: "other-x" })], ONE_CARD],
+      ["a draft with no Card", [connected()], []],
+    ];
+    for (const [why, grants, cards] of cases) {
+      const s = services();
+      s.grants = grants;
+      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards };
+      const w = await world(s, CARD);
+      const read = a1(await w.call("GET", CHAT, undefined));
+      expect(read?.component.grant, why).toBeUndefined();
+      expect(read?.component.signs, why).toEqual({ card: false, takes: "none" });
+    }
+  });
+
+  it("never replaces a grant the card named", async () => {
+    const s = services();
+    s.grants = [connected(), connected({ id: "g_2", status: "pending" }, { agent: "other-x" })];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    const w = await world(s, { grant: "g_2", draft: "drf_1" });
+    expect(a1(await w.call("GET", CHAT, undefined))?.component.grant).toBe("g_2");
+  });
+
+  it("holds Approve to the naming: another grant, a grant revoked since the read, or another draft signs nothing", async () => {
+    const s = services();
+    s.grants = [connected(), connected({ id: "g_2" }, { agent: "other-x" })];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    s.drafts.drf_2 = { status: "draft", version: "v1", agent_id: "refunds-x", cards: ONE_CARD };
+    const w = await world(s, CARD);
+    const other = await w.call("POST", ASK, { grant: "g_2", shown_digest: sha256(grant({}, { agent: "other-x" }).request), draft: "drf_1", shown_draft: "v3" });
+    expect(other.body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    const otherDraft = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_2", shown_draft: "v1" });
+    expect(otherDraft.body).toMatchObject({ outcome: "answered", answer: expect.stringMatching(/^failed: this approval names a draft that isn't its card's own/) });
+    s.grants = [connected({ status: "revoked" }), connected({ id: "g_2" }, { agent: "other-x" })];
+    const revoked = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
+    expect(["read_again", "answered"]).toContain(revoked.body.outcome);
+    expect(revoked.body.ask).toBeUndefined();
+    // Two live grants for the agent at the tap: nothing is named, so nothing is signed.
+    s.grants = [connected(), connected({ id: "g_3" })];
+    const two = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
+    expect(two.body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    expect(s.checks).toEqual([]);
+  });
+
+  it("holds Approve to a draft with a Card: the agent's one live grant sent for a draft with none signs nothing", async () => {
+    const s = services();
+    s.grants = [connected()];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [] };
+    const w = await world(s, CARD);
+    const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
+    expect(r.body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    expect(r.body.ask).toBeUndefined();
+    expect(s.checks).toEqual([]);
+  });
+
+  it("counts only planque's live statuses: a status it adds later names nothing", async () => {
+    const s = services();
+    s.grants = [connected({ status: "archiving" })];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    const w = await world(s, CARD);
+    expect(a1(await w.call("GET", CHAT, undefined))?.component.grant).toBeUndefined();
+    for (const status of ["pending", "approved", "signed_in", "connected", "connecting", "listed", "needs_reconnect"]) {
+      expect(cardGrantOf("refunds-x", [connected({ status }) as never]), status).toBe("g_1");
+    }
+    for (const status of ["failed", "disconnected", "ending", "revoked"]) {
+      expect(cardGrantOf("refunds-x", [connected({ status }) as never]), status).toBeUndefined();
+    }
   });
 });

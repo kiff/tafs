@@ -1690,7 +1690,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">Kapat: %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">İstek kapatılmadı. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">Kapatılmadı: onaylanmadı.</string>
+    <string name="needs_you_change">Değiştir</string>
+    <string name="needs_you_change_confirm">Bunu reddet ve taf\'a ilet: “%1$s”</string>
+    <string name="needs_you_change_hint">En fazla 280 karakter. Bu gönderilmez, sözleriniz taf\'a iletilir.</string>
+    <string name="needs_you_change_label">Taf\'a neyi değiştireceğini söyleyin</string>
     <string name="needs_you_change_limit">Limiti Coach modunda değiştirin</string>
+    <string name="needs_you_change_send">Taf\'a ilet</string>
+    <string name="needs_you_change_too_long">En fazla 280 karakter girin.</string>
     <string name="needs_you_check_code">KIFF\'in aynı kodu gösterdiğinden emin olun ve yalnızca bu telefon elinizdeyken onaylayın.</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s tane sizi bekliyor.</item>
@@ -1712,6 +1718,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Bir taf\'ın size ihtiyacı olduğu anı öğrenin</string>
     <string name="needs_you_left">%1$s kaldı</string>
+    <string name="needs_you_mail_attached_by_taf">Taf\'ın eklediği: %1$s</string>
+    <string name="needs_you_mail_attached_file">Gönderilen dosya: %1$s</string>
+    <string name="needs_you_mail_bcc">Gizli</string>
+    <string name="needs_you_mail_cc">Bilgi</string>
+    <string name="needs_you_mail_draft">Taslak kaydeder, hiçbir şey göndermez</string>
+    <string name="needs_you_mail_from">Gönderen</string>
+    <string name="needs_you_mail_reply">Aynı yazışmada yanıtlar</string>
+    <string name="needs_you_mail_signature">İmzanız alta eklenir</string>
+    <string name="needs_you_mail_subject">Konu</string>
+    <string name="needs_you_mail_to">Alıcı</string>
     <string name="needs_you_no_gives_card_room_back">Hayır, Card\'ına payını geri verir. Yanıtlamak için gerekir: %1$s.</string>
     <string name="needs_you_nothing">Sizi bekleyen bir şey yok.</string>
     <string name="needs_you_nothing_sent">Siz onaylayana kadar hiçbir şey gönderilmez.</string>
@@ -1894,6 +1910,7 @@
     <string name="plans_per_thousand">%2$s kredi başına %1$s</string>
     <string name="plans_what_you_get">Neler alırsınız</string>
     <string name="purchase_unreadable">Bu satın alma okunamıyor, bu yüzden onaylanamaz.</string>
+    <string name="push_add_pack">Paket ekle</string>
     <string name="push_channel_briefs">Özetler</string>
     <string name="push_channel_briefs_description">Özetiniz, belirlenen saatlerde.</string>
     <string name="push_channel_holds_description">Bir çağrı yanıtınızı bekliyor. Siz onaylayana kadar hiçbir şey gönderilmez.</string>
@@ -2082,6 +2099,7 @@
     <string name="record_refused_by_you">Siz reddettiniz · %1$s · %2$s</string>
     <string name="record_refused_next_step">Siz reddettiniz · %1$s, bir sonraki adımla · %2$s</string>
     <string name="record_refused_next_step_detail">Reddedildi, taf için bir sonraki adımla: %1$s</string>
+    <string name="record_refused_with_words">Reddedildi, taf için sizin sözlerinizle: “%1$s”</string>
     <string name="record_removed_detail">Zamanlama, bellek ve anahtar silindi; ad serbest</string>
     <string name="record_removed_title">%1$s taf\'ını kaldırdınız</string>
     <string name="record_report_button">Bu ödemeyi bildirin</string>

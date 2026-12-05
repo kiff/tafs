@@ -256,6 +256,18 @@ export interface CreditsView {
   coach: { credits: number; runs: number; words: string } | null;
   not_counted: { runs: number; words: string; lines: Array<{ why: string; runs: number; words: string }> };
   note: string;
+  /**
+   * Plan & usage's export (GET /v1/usage/credits.csv), only for someone it would answer (`billing.manage`): its
+   * heading, and a row per period it exports, in the person's language. Absent for anyone else, so no app draws a
+   * button that would be refused.
+   */
+  export?: { label: string; periods: Array<{ period: "current" | "previous"; label: string }> };
+}
+
+/** The export block of Plan & usage (CreditsView.export), in lang's words. */
+export function creditsExportOffer(lang: Lang = "en"): NonNullable<CreditsView["export"]> {
+  const w = wordsIn(lang);
+  return { label: w.cr_export, periods: [{ period: "current", label: w.cr_export_current }, { period: "previous", label: w.cr_export_previous }] };
 }
 
 /**
@@ -597,4 +609,74 @@ export function balanceView(b: KIFFBalance, lang: Lang = "en", ranLately = true)
       words, detail, warning, raise, buy, credits_panel: b.kind !== "none" || ranLately },
     plan_line: plan, plan_tone: state, home_line: home,
   };
+}
+
+/** One row of KIFF's credits by day (GET /v1/me/usage/credits/days): a taf's or Coach's (setup) counted runs on a day. */
+export interface KIFFCreditDay { day: string; agent: string; runtime_agent: string; name?: string; setup: boolean; credits: number; runs: number }
+
+/** KIFF's credits by day for the current period, or the one before, in the account's zone. */
+export interface KIFFCreditDays { period: { start: string; end: string }; current: boolean; time_zone: string; days: KIFFCreditDay[] }
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * KIFF's credits by day, for the export: only for whoever manages billing, which KIFF checks too (403 is passed on as
+ * it came). An answer that isn't a list of days, or a row that isn't one, is unreadable, never a shorter file.
+ */
+export async function readCreditDays(token: string, previous: boolean, doFetch: Fetch = fetch, base = KIFF_API): Promise<KIFFCreditDays> {
+  const q = periodQuery(previous);
+  const k = await read<Partial<KIFFCreditDays>>(`/v1/me/usage/credits/days${q ? `?${q}` : ""}`, token, doFetch, base);
+  if (!k.period || typeof k.period.start !== "string" || typeof k.period.end !== "string" || !Array.isArray(k.days)) throw new CreditsError(503, UNREADABLE);
+  const days = k.days.map((d: Partial<KIFFCreditDay>) => {
+    if (!d || typeof d.day !== "string" || !DAY.test(d.day) || typeof d.agent !== "string" || typeof d.runtime_agent !== "string") throw new CreditsError(503, UNREADABLE);
+    return { day: d.day, agent: d.agent, runtime_agent: d.runtime_agent, ...(typeof d.name === "string" ? { name: d.name } : {}),
+      setup: d.setup === true, credits: count(d.credits), runs: count(d.runs) };
+  });
+  return { period: k.period, current: k.current === true, time_zone: typeof k.time_zone === "string" ? k.time_zone : "UTC", days };
+}
+
+/**
+ * A cell as a spreadsheet reads it as text: one that starts with `=`, `+`, `-`, `@`, a tab or a carriage return gets a
+ * leading `'`, so it's never a formula; then, as RFC 4180 has it, one holding a comma, a quote or a line break is
+ * quoted, its quotes doubled.
+ */
+export function csvCell(value: string | number): string {
+  let s = String(value);
+  if (typeof value === "string" && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+/** The export's columns: a row per day and taf, Coach's apart. Names stay English, as a file read by tools. */
+export const CREDITS_CSV_HEADER = ["date", "taf", "taf_id", "credits", "runs"] as const;
+
+/**
+ * The period's credits as CSV: a row per day (in the account's zone) and taf, as KIFF counted them, the same figures
+ * and the same rows Plan & usage shows (creditsView). A taf the person may see (`opens`) is named by tafs cloud's own
+ * name for it, its `taf_id` the one `GET /v1/tafs` gives, KIFF's lines for it on a day added up; the rest of a day's
+ * runs go on one row with no id: "Other tafs" when any is a taf the person doesn't use or oversee, else "Removed tafs".
+ * Coach's runs are "Coach". Nothing about a run but its count and credits, and nobody who started one. Lines end in
+ * CRLF, as RFC 4180 has it.
+ */
+export function creditsCSV(k: KIFFCreditDays, tafs: readonly CreditsTaf[], lang: Lang = "en"): string {
+  const w = wordsIn(lang);
+  type Row = { day: string; kind: "taf" | "coach" | "rest"; name: string; id: string; credits: number; runs: number; unseen?: boolean };
+  const rows: Row[] = [];
+  const at = new Map<string, Row>();
+  const add = (key: string, row: Row) => {
+    const was = at.get(key);
+    if (!was) { at.set(key, row); rows.push(row); return; }
+    was.credits += row.credits; was.runs += row.runs; was.unseen = was.unseen || row.unseen;
+  };
+  for (const d of k.days) {
+    if (d.setup) { add(`${d.day}\u0000coach`, { day: d.day, kind: "coach", name: "Coach", id: "", credits: d.credits, runs: d.runs }); continue; }
+    const t = tafs.find((x) => x.id === d.runtime_agent) ?? tafs.find((x) => x.kiffAgent === d.agent);
+    if (t?.opens) add(`${d.day}\u0000taf\u0000${t.id}`, { day: d.day, kind: "taf", name: t.name, id: t.id, credits: d.credits, runs: d.runs });
+    else add(`${d.day}\u0000rest`, { day: d.day, kind: "rest", name: "", id: "", credits: d.credits, runs: d.runs, unseen: t !== undefined });
+  }
+  const lines = [CREDITS_CSV_HEADER.join(",")];
+  for (const r of rows) {
+    const name = r.kind !== "rest" ? r.name : r.unseen ? w.cr_other_tafs : w.cr_removed_tafs;
+    lines.push([r.day, name, r.id, r.credits, r.runs].map(csvCell).join(","));
+  }
+  return lines.join("\r\n") + "\r\n";
 }

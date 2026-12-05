@@ -1,0 +1,1 @@
+- iPhone and iPad: the credits warning's notification opens Plan & usage with Add a pack or Raise the limit, and Plan & usage exports the period's credits as a spreadsheet file when tafs cloud offers it.

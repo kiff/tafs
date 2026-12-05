@@ -41,7 +41,7 @@ class PlanqueTest {
   @Test fun aDigestMismatchIsLoggedWithItsCauseStatusAndVersionOnly() {
     val p = { s: String -> kotlinx.serialization.json.JsonPrimitive(s) }
     val request = kotlinx.serialization.json.buildJsonObject { put("agent", p("refunds")) }
-    val v2 = { extra: Map<String, kotlinx.serialization.json.JsonElement> -> kotlinx.serialization.json.JsonObject(mapOf("request" to request, "digest_v" to p("2")) + extra) }
+    val v2 = { extra: Map<String, kotlinx.serialization.json.JsonElement> -> kotlinx.serialization.json.JsonObject(mapOf("request" to request, "digest_v" to kotlinx.serialization.json.JsonPrimitive(2)) + extra) }
     assertEquals("not in the list as sent", PlanqueClient.mismatchCause(null, null))
     assertEquals("no request", PlanqueClient.mismatchCause(kotlinx.serialization.json.JsonObject(mapOf("id" to p("g1"))), null))
     assertEquals("v2 without its words or language", PlanqueClient.mismatchCause(v2(mapOf("lang" to p("es"))), null))

@@ -135,7 +135,7 @@ describe("Setup's definition on kiff/agents", () => {
     // A place no read on the connection lists by name (Sheets without Drive) is asked for by its link, never searched by name.
     expect(flat).toContain("Without one (a Sheets sign-in lists no sheets: that's Drive), ask for the place's link, and take the id from it.");
     // A taf keeps what it makes by the id the call gives back (the guide's returns), and asks for an existing one's link.
-    expect(flat).toContain("A taf finds things by id, never by name.");
+    expect(flat).toContain("A taf finds its own places by id, never by name.");
     expect(flat).toContain("it keeps by the id the call gives back, as the guide's returns name it (data.spreadsheetId)");
     // Picked by name from the connection's own list when it has one, the link only without; several reached and none named
     // is asked before the rules (19 Nov, a Moneybird check: the rules left every set of books open) (set-up-a-taf@13).
@@ -225,7 +225,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("an app that needs_setup can't be connected until an operator sets it up: say so and offer another");
     expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("A long catalog is never a reason to stop: catalog {grant, q} searches it by words");
     expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("Never say a list was too long to read.");
-    expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("on_demand: true (set up on the owner's pick, not reviewed by an operator) or unproved: true (a managed app no run has proved yet)");
+    expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("on_demand: true (set up on the owner's pick, not reviewed by an operator), or a [tafs connections] line ending");
     expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("changes data or moves money to ask the owner each time");
     expect(COACH_TEXT).toContain("the draft the owner confirmed");
     // From the owner's phone test (kiff/tafs#73): their language, briefly, choices

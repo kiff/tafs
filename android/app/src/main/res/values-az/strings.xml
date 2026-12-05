@@ -1690,7 +1690,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">%1$s bağlansın</string>
     <string name="needs_you_card_unit_not_dismissed">Sorğu bağlanmadı. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">Bağlanmadı: təsdiqlənmədi.</string>
+    <string name="needs_you_change">Dəyişin</string>
+    <string name="needs_you_change_confirm">Bunu rədd edin və taf-a deyin: “%1$s”</string>
+    <string name="needs_you_change_hint">280 simvola qədər. Bu göndərilmir və sözləriniz taf-a çatır.</string>
+    <string name="needs_you_change_label">Taf-a nəyi dəyişməli olduğunu deyin</string>
     <string name="needs_you_change_limit">Limiti Coach rejimində dəyişin</string>
+    <string name="needs_you_change_send">Taf-a deyin</string>
+    <string name="needs_you_change_too_long">Ən çox 280 simvol.</string>
     <string name="needs_you_check_code">KIFF-in eyni kodu göstərdiyini yoxlayın və yalnız bu telefon əlinizdə olanda təsdiq edin.</string>
     <plurals name="needs_you_count">
         <item quantity="one">%1$s sizi gözləyir.</item>
@@ -1712,6 +1718,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Taf sizə lazım olan anı bilin</string>
     <string name="needs_you_left">%1$s qalıb</string>
+    <string name="needs_you_mail_attached_by_taf">Taf-ın əlavə etdiyi: %1$s</string>
+    <string name="needs_you_mail_attached_file">Göndərilən fayl: %1$s</string>
+    <string name="needs_you_mail_bcc">Gizli surət</string>
+    <string name="needs_you_mail_cc">Surət</string>
+    <string name="needs_you_mail_draft">Qaralama saxlayır və heç nə göndərmir</string>
+    <string name="needs_you_mail_from">Kimdən</string>
+    <string name="needs_you_mail_reply">Eyni yazışmada cavab verir</string>
+    <string name="needs_you_mail_signature">İmzanız aşağıda əlavə olunur</string>
+    <string name="needs_you_mail_subject">Mövzu</string>
+    <string name="needs_you_mail_to">Kimə</string>
     <string name="needs_you_no_gives_card_room_back">«Xeyr» Card-a yeri geri qaytarır. Cavab vermək üçün %1$s tələb olunur.</string>
     <string name="needs_you_nothing">Sizi gözləyən heç nə yoxdur.</string>
     <string name="needs_you_nothing_sent">Siz təsdiq edənə qədər heç nə göndərilmir.</string>
@@ -1894,6 +1910,7 @@
     <string name="plans_per_thousand">hər %2$s kredit üçün %1$s</string>
     <string name="plans_what_you_get">Nə əldə edirsiniz</string>
     <string name="purchase_unreadable">Bu alış oxuna bilmir, ona görə təsdiq edilə bilməz.</string>
+    <string name="push_add_pack">Paket əlavə edin</string>
     <string name="push_channel_briefs">Xülasələr</string>
     <string name="push_channel_briefs_description">Xülasəniz təyin olunmuş vaxtlarda.</string>
     <string name="push_channel_holds_description">Çağırış cavabınız üçün saxlanılıb. Siz təsdiq edənə qədər heç nə göndərilmir.</string>
@@ -2082,6 +2099,7 @@
     <string name="record_refused_by_you">Siz rədd etdiniz · %1$s · %2$s</string>
     <string name="record_refused_next_step">Siz rədd etdiniz · %1$s, növbəti addımla · %2$s</string>
     <string name="record_refused_next_step_detail">Rədd edildi, taf üçün növbəti addımla: %1$s</string>
+    <string name="record_refused_with_words">Rədd edildi, taf üçün sizin sözlərinizlə: “%1$s”</string>
     <string name="record_removed_detail">Cədvəl, yaddaş və açar silindi; ad azaddır</string>
     <string name="record_removed_title">Siz %1$s taf-ını sildiniz</string>
     <string name="record_report_button">Bu ödənişi bildirin</string>

@@ -1,0 +1,1 @@
+- **iPhone, iPad and Mac: a knock's Do it carries the confirm mark.** Do it on a stranger's knock, and its sheet's Send, answer only to the person's own touch, as its Pair already did (docs/drive.md).

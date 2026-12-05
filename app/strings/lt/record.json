@@ -98,6 +98,7 @@
   "record.refused_by_you": "Atmetėte jūs · {at} · {summary}",
   "record.refused_next_step": "Atmetėte jūs · {at}, su kitu žingsniu · {summary}",
   "record.refused_next_step_detail": "Atmesta, su kitu žingsniu taf: {step}",
+  "record.refused_with_words": "Atmesta, su jūsų žodžiais taf: „{words}“",
   "record.removed.detail": "Tvarkaraštis, atmintis ir raktas ištrinti; pavadinimas laisvas",
   "record.removed.title": "Pašalinote {taf}",
   "record.report.button": "Pranešti apie šį mokėjimą",

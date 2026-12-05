@@ -95,6 +95,7 @@
   "record.refused_by_you": "آپ نے مسترد کیا · {at} · {summary}",
   "record.refused_next_step": "آپ نے مسترد کیا · {at}، اگلے قدم کے ساتھ · {summary}",
   "record.refused_next_step_detail": "مسترد، taf کے لیے اگلے قدم کے ساتھ: {step}",
+  "record.refused_with_words": "مسترد، taf کے لیے آپ کے الفاظ کے ساتھ: “{words}”",
   "record.removed.detail": "شیڈول، میموری اور کلید حذف؛ نام خالی",
   "record.removed.title": "آپ نے {taf} ہٹا دیا",
   "record.report.button": "اس ادائیگی کی رپورٹ کریں",

@@ -205,18 +205,27 @@
 
   // A labelled value: "password: hunter2", "api_key=…", "Bearer …". The label stays; the value goes.
   // A label needs ":" or "=" after it, so prose ("password incorrect") stays as it is.
-  // The label is a word, or the end of an env-style name with its parts joined by _ (AWS_SECRET_ACCESS_KEY,
-  // DATABASE_PASSWORD, DB_PASS, STRIPE_SECRET), read case-insensitively; a bare "pass" only as such a name's end.
+  // The label is a word, read case-insensitively, alone or ending an env-style name whose parts (letters and digits, any
+  // of them empty) are each followed by _ (AWS_SECRET_ACCESS_KEY, DB_PASS, Authentication__Google__ClientSecret,
+  // _PASSWORD), or ending a camelCase name: the word's first letter upper case, after letters and digits (dbPassword,
+  // DBPassword, JWTSecret, IDToken); before pin and pwd, ones with a lower case letter among them (MaxPin, dbPwd), so
+  // SPIN= isn't S and PIN. A bare "pass" only ends an env-style name.
   const LABEL_WORDS = "password|passwd|pwd|passcode|pin|secret[_ -]?access[_ -]?key|secret[_ -]?key|private[_ -]?key|secret|client[_ -]?secret|api[_ -]?key|access[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth[_ -]?token|token|cookie|session[_ -]?id";
   // Found at the label word, then the name is read back to its start: one pass, with no bound on the name's parts or their
   // length (a bound that ended the match would leave the value showing).
-  const LABEL_AT = new RegExp(`(?<![A-Za-z0-9])(${LABEL_WORDS}|pass)(\\s*[:=]\\s*)`, "gi");
+  // Read with Unicode case folding, as planque reads it: the long s (ſ) is an s and the Kelvin sign (K) a k in the word;
+  // a camelCase start stays ASCII, and a name right after ſ or K isn't one.
+  const LABEL_AT = new RegExp(`(${LABEL_WORDS}|pass)(\\s*[:=]\\s*)`, "giu");
   const NAME_CHAR = /[A-Za-z0-9_]/;
+  const FOLDS_ASCII = /[\u017f\u212a]/;
+  const labelWord = (w) => w.toLowerCase().replace(/\u017f/g, "s");
+  const CAMEL_CHAR = /[A-Za-z0-9]/;
+  const SHORT_WORDS = new Set(["pin", "pwd"]);
   const VALUE_STOP = /[\s"',;<>]/;
 
   /** Each labelled value in `s`: { from, name, sep, value, valueFrom, to }. The value is "quoted" or 'quoted' (4 or more
    *  characters, on one line) or a run of 4 or more up to whitespace, a quote , ; or <>. It is read only once the label is
-   *  taken, so a label that isn't one (a bare "pass", a name with __) leaves what follows it to be read again. */
+   *  taken, so a label that isn't one (a bare "pass", a word inside a word) leaves what follows it to be read again. */
   function labelled(s) {
     const found = [];
     const closing = { '"': -1, "'": -1 }; // the last closing quote (or newline) found for each quote, so each is looked for once
@@ -229,7 +238,11 @@
           closing[q] = j;
         }
         const j = closing[q];
-        return s[j] === q && j - i - 1 >= 4 ? j + 1 : -1;
+        if (!(s[j] === q && j - i - 1 >= 4)) return -1;
+        // Characters glued to the closing quote ("Xy7kq2Lm"48219375) are the value's too, to the next stop.
+        let k = j + 1;
+        while (k < s.length && !VALUE_STOP.test(s[k])) k++;
+        return k;
       }
       let j = i;
       while (j < s.length && !VALUE_STOP.test(s[j])) j++;
@@ -240,12 +253,17 @@
     while ((m = re.exec(s))) {
       let from = m.index;
       let taken = true;
-      if (from > 0 && s[from - 1] === "_") {
-        // The end of an env-style name: its parts are letters and digits, each followed by one _.
-        while (from > 0 && NAME_CHAR.test(s[from - 1])) from--;
-        const parts = s.slice(from, m.index);
-        taken = parts[0] !== "_" && !parts.includes("__");
-      } else taken = m[1].toLowerCase() !== "pass";
+      if (from > 0 && CAMEL_CHAR.test(s[from - 1])) {
+        // The end of a camelCase name: the word's first letter upper case, after a start with a lower case letter.
+        while (from > 0 && CAMEL_CHAR.test(s[from - 1])) from--;
+        const word = labelWord(m[1]);
+        taken = word !== "pass" && /[A-Z]/.test(m[1][0]) && (!SHORT_WORDS.has(word) || /[a-z]/.test(s.slice(from, m.index)));
+        // A camelCase start after ſ or K: neither starts a name nor ends an env-style part.
+        if (from > 0 && FOLDS_ASCII.test(s[from - 1])) taken = false;
+      } else if (from > 0 && FOLDS_ASCII.test(s[from - 1])) taken = false;
+      else if (from === 0 || s[from - 1] !== "_") taken = labelWord(m[1]) !== "pass";
+      // An env-style name's parts before it, each followed by _, any of them empty.
+      if (taken) while (from > 0 && NAME_CHAR.test(s[from - 1])) from--;
       const valueFrom = m.index + m[0].length;
       const to = taken ? valueEnd(valueFrom) : -1;
       if (to < 0) {
@@ -262,22 +280,103 @@
   const AUTH_HEADER = /authorization\s*:\s*$/i;
   const BEARER_LONG = 16;
 
+  // Languages written without spaces between words: their words may be found anywhere, every other one after a non-letter.
+  const JOINED_LANGUAGES = Object.freeze(["ar", "he", "ja", "km", "ko", "lo", "th", "ur", "zh-Hans", "zh-Hant"]);
+
   // A one-time code written in the page's text ("Your verification code is 482913", "123456 is your login code", "votre
-  // code est 4821", "tu código es 4821", "Ihr Code lautet 4821"): the digits go, the words stay. A code is 4 to 8 digits, or
-  // two groups of 3 or 4 joined by a space (a non-breaking or thin one too) or a dash. A postal, order or promo code stays. tafs cloud masks the same in a
-  // page Coach reads (runtime/src/cloud/page-codes.ts): the cases in runtime/test/fixtures/one-time-codes.json hold both.
-  const CODE_DIGITS = "(?<!\\d)(\\d{3,4}[ \\u00a0\\u2009\\u202f-]\\d{3,4}|\\d{4,8})(?!\\d)";
-  const CODE_NAMED = "(?:verification|security|confirmation|authentication|login|log-in|sign-in|signin|one-time|one time|access|2fa|mfa|otp)\\s+code" +
-    "|one-time\\s+password|otp|passcode|code\\s+(?:de\\s+(?:vérification|verification|confirmation|sécurité|securite|connexion|validation)|à\\s+usage\\s+unique)" +
-    "|código\\s+de\\s+(?:verificación|verificacion|confirmación|confirmacion|seguridad|acceso|validación|validacion|un\\s+solo\\s+uso)" +
-    "|(?:bestätigungs|verifizierungs|sicherheits|anmelde|einmal|authentifizierungs)code";
-  const CODE_OTHER = "(?<!\\b(?:postal|zip|post|area|country|promo|discount|coupon|gift|tracking|product|error|status|order|source|tax|reference|ref)\\s)";
-  const CODE_WORD = "(?:code|código|codigo)";
+  // code est 4821", "認証コード：482913", "رمز التحقق الخاص بك هو ٤٨٢٩١٣"): the digits go, the words stay. tafs cloud masks the
+  // same in a page Coach reads (runtime/src/cloud/page-codes.ts), and planque in what its browser shows
+  // (internal/browser/codes.go): the cases and each language's words are runtime/test/fixtures/one-time-codes.json's, and
+  // the tests keep these the same as its labels (the languages whose native read is still pending are left out).
+  //
+  // A code is 4 to 8 decimal digits of any script (Unicode's Nd, as DIGIT_ZEROS reads them), or two groups of 3 or 4 joined
+  // by a space (a non-breaking or thin one too) or a dash, with no digit just before or after, and no other digit group a
+  // dash joins to it (a phone number's "090-1234-5678" stays). It's masked after a phrase that names a one-time code,
+  // within 40 characters that hold no digit; after a bare code word joined to it by ":", "：", "=" or the language's "is",
+  // with an optional "your" before the word or after it; or, in the languages that write it so, before "is your … code".
+  // A word for another kind of code just before the code word (postal, promo, error…) keeps it.
+  //
+  // A label has no letter or digit just before or after it, a mark or a ZWNJ not counting (so "कोडों:" is the code word with
+  // its ending, and "कोडिंग" another word). In a joined script (JOINED_LANGUAGES) a label has no boundary. Case folds as
+  // Unicode's simple folding does; a Turkish label's i is also İ, and a word in case_sensitive is matched as written.
+  const CODE_LABELS = Object.freeze({
+    "ar": { named: ["رمز التحقق", "رمز التأكيد", "رمز الأمان", "رمز الدخول", "رمز التفعيل", "كود التفعيل", "رمز لمرة واحدة", "كلمة مرور لمرة واحدة"], your_after: ["الخاص بك"], word: ["رمز", "رمزك"], is: ["هو"] },
+    "bg": { named: ["код за потвърждение", "код за проверка", "код за сигурност", "код за вход", "код за достъп", "еднократен код", "еднократна парола"], your: ["вашият", "твоят"], word: ["код"], is: ["е"], other: ["пощенски", "промоционален"] },
+    "ca": { named: ["codi de verificació", "codi de seguretat", "codi de confirmació", "codi d'accés", "codi d'inici de sessió", "codi d'un sol ús", "contrasenya d'un sol ús"], your: ["el vostre", "el teu"], word: ["codi"], is: ["és"] },
+    "cs": { named: ["ověřovací kód", "bezpečnostní kód", "potvrzovací kód", "přihlašovací kód", "přístupový kód", "autentizační kód", "jednorázový kód", "jednorázové heslo"], your: ["váš", "tvůj"], word: ["kód"], is: ["je", "zní"], other: ["slevový", "dárkový", "chybový", "poštovní", "sledovací", "promo"] },
+    "de": { named: ["bestätigungscode", "verifizierungscode", "sicherheitscode", "anmeldecode", "einmalcode", "authentifizierungscode", "Zugangscode", "Login-Code", "Einmalpasswort", "TAN"], your: ["ihr", "dein", "Ihre", "deine"], word: ["code"], is: ["ist", "lautet"], case_sensitive: ["TAN"] },
+    "el": { named: ["κωδικός επαλήθευσης", "κωδικός ασφαλείας", "κωδικός επιβεβαίωσης", "κωδικός σύνδεσης", "κωδικός μίας χρήσης", "κωδικός μιας χρήσης", "εφάπαξ κωδικός"], your_after: ["σας", "σου"], word: ["κωδικός", "κωδικό"], is: ["είναι"] },
+    "en": { named: ["verification code", "security code", "confirmation code", "authentication code", "login code", "log-in code", "sign-in code", "signin code", "one-time code", "one time code", "access code", "2fa code", "mfa code", "otp code", "one-time password", "otp", "passcode"], your: ["your"], word: ["code"], is: ["is"], other: ["postal", "zip", "post", "area", "country", "promo", "discount", "coupon", "gift", "tracking", "product", "error", "status", "order", "source", "tax", "reference", "ref"] },
+    "es": { named: ["código de verificación", "código de verificacion", "código de confirmación", "código de confirmacion", "código de seguridad", "código de acceso", "código de validación", "código de validacion", "código de un solo uso", "código de inicio de sesión", "contraseña de un solo uso"], your: ["tu", "su"], word: ["código", "codigo"], is: ["es"] },
+    "et": { named: ["kinnituskood", "turvakood", "sisselogimiskood", "pääsukood", "autentimiskood", "ühekordne kood", "ühekordne parool"], your: ["teie", "sinu"], word: ["kood"], is: ["on"] },
+    "fr": { named: ["code de vérification", "code de verification", "code de confirmation", "code de sécurité", "code de securite", "code de connexion", "code de validation", "code à usage unique", "code d'accès", "code d'authentification", "mot de passe à usage unique"], your: ["votre", "ton"], word: ["code"], is: ["est"] },
+    "he": { named: ["קוד אימות", "קוד אבטחה", "קוד אישור", "קוד כניסה", "קוד גישה", "קוד חד-פעמי", "קוד חד פעמי", "סיסמה חד-פעמית"], your_after: ["שלך", "שלכם"], word: ["קוד"], is: ["הוא"] },
+    "hi": { named: ["सत्यापन कोड", "सुरक्षा कोड", "पुष्टिकरण कोड", "लॉगिन कोड", "एक्सेस कोड", "वन-टाइम पासवर्ड", "एकबारगी पासवर्ड"], your: ["आपका"], word: ["कोड"] },
+    "hr": { named: ["verifikacijski kod", "sigurnosni kod", "kod za potvrdu", "kod za prijavu", "pristupni kod", "jednokratni kod", "jednokratna lozinka"], your: ["vaš", "tvoj"], word: ["kod"], is: ["je", "glasi"], other: ["promotivni", "poštanski", "poklon"] },
+    "hu": { named: ["ellenőrző kód", "biztonsági kód", "megerősítő kód", "bejelentkezési kód", "hozzáférési kód", "egyszer használatos kód", "egyszeri jelszó", "ellenőrző kódod", "ellenőrző kódja"], word: ["kód", "kódod", "kódja"], other: ["kedvezmény", "kupon", "ajándék", "hiba", "nyomkövetési"] },
+    "id": { named: ["kode verifikasi", "kode keamanan", "kode konfirmasi", "kode masuk", "kode akses", "kode sekali pakai", "kata sandi sekali pakai"], your_after: ["Anda", "kamu"], word: ["kode"], is: ["adalah"] },
+    "it": { named: ["codice di verifica", "codice di sicurezza", "codice di conferma", "codice di accesso", "codice di autenticazione", "codice monouso", "codice usa e getta", "password monouso"], your: ["il tuo", "il Suo"], word: ["codice"], is: ["è"] },
+    "ja": { named: ["認証コード", "確認コード", "検証コード", "セキュリティコード", "ログインコード", "ワンタイムコード", "ワンタイムパスワード", "ワンタイムパスコード", "認証番号"], word: ["コード"], is: ["は"] },
+    "ko": { named: ["인증 코드", "인증코드", "인증번호", "확인 코드", "보안 코드", "로그인 코드", "일회용 코드", "일회용 비밀번호"], your: ["회원님의", "귀하의"], word: ["코드"], is: ["는"], other: ["할인", "쿠폰", "오류"] },
+    "lt": { named: ["patvirtinimo kodas", "saugos kodas", "prisijungimo kodas", "prieigos kodas", "autentifikavimo kodas", "vienkartinis kodas", "vienkartinis slaptažodis"], your: ["jūsų", "tavo"], word: ["kodas"], is: ["yra"], other: ["nuolaidos", "pašto", "klaidos", "dovanų", "sekimo", "užsakymo"] },
+    "lv": { named: ["verifikācijas kods", "drošības kods", "apstiprinājuma kods", "pieteikšanās kods", "piekļuves kods", "vienreizējais kods", "vienreizējā parole"], your: ["jūsu", "tavs"], word: ["kods"], is: ["ir"], other: ["atlaides", "kļūdas", "pasta", "dāvanu", "izsekošanas"] },
+    "mk": { named: ["верификациски код", "безбедносен код", "код за потврда", "код за најава", "код за пристап", "еднократен код", "еднократна лозинка"], your: ["вашиот", "твојот"], word: ["код"], is: ["е", "гласи"], other: ["поштенски", "промотивен"] },
+    "nl": { named: ["verificatiecode", "beveiligingscode", "bevestigingscode", "inlogcode", "toegangscode", "authenticatiecode", "eenmalige code", "eenmalig wachtwoord"], your: ["je", "jouw", "uw"], word: ["code"], is: ["is", "luidt"] },
+    "pl": { named: ["kod weryfikacyjny", "kod bezpieczeństwa", "kod potwierdzający", "kod potwierdzenia", "kod dostępu", "kod logowania", "kod uwierzytelniający", "kod jednorazowy", "hasło jednorazowe"], your: ["Twój", "twój"], word: ["kod"], is: ["to", "jest", "brzmi"], other: ["rabatowy", "promocyjny", "pocztowy"] },
+    "pt": { named: ["código de verificação", "código de segurança", "código de confirmação", "código de acesso", "código de autenticação", "código de utilização única", "palavra-passe de utilização única"], your: ["o seu", "o teu"], word: ["código"], is: ["é"] },
+    "pt-BR": { named: ["código de verificação", "código de segurança", "código de confirmação", "código de acesso", "código de autenticação", "código de login", "código de uso único", "senha de uso único"], your: ["seu", "o seu"], word: ["código"], is: ["é"] },
+    "ro": { named: ["cod de verificare", "cod de securitate", "cod de confirmare", "cod de autentificare", "cod de acces", "cod unic", "cod de unică folosință", "parolă unică"], your_after: ["dumneavoastră", "tău"], word: ["cod", "codul"], is: ["este", "e"] },
+    "sk": { named: ["overovací kód", "bezpečnostný kód", "potvrdzovací kód", "prihlasovací kód", "prístupový kód", "autentifikačný kód", "jednorazový kód", "jednorazové heslo"], your: ["váš", "tvoj"], word: ["kód"], is: ["je", "znie"], other: ["zľavový", "darčekový", "chybový", "poštový", "sledovací", "promo"] },
+    "sl": { named: ["potrditvena koda", "varnostna koda", "koda za preverjanje", "koda za prijavo", "dostopna koda", "enkratna koda", "enkratno geslo"], your: ["vaša", "tvoja"], word: ["koda"], is: ["je", "se glasi"], other: ["kuponska", "promocijska", "darilna", "poštna"] },
+    "sq": { named: ["kodi i verifikimit", "kodi i sigurisë", "kodi i konfirmimit", "kodi i hyrjes", "kod njëpërdorimësh", "fjalëkalim njëpërdorimësh"], your_after: ["juaj", "yt"], word: ["kodi"], is: ["është"] },
+    "sr-Latn": { named: ["verifikacioni kod", "bezbednosni kod", "kod za potvrdu", "kod za prijavu", "pristupni kod", "jednokratni kod", "jednokratna lozinka"], your: ["vaš", "tvoj"], word: ["kod"], is: ["je", "glasi"], other: ["promotivni", "poštanski"] },
+    "th": { named: ["รหัสยืนยัน", "รหัสความปลอดภัย", "รหัสเข้าสู่ระบบ", "รหัสใช้ครั้งเดียว", "รหัสผ่านแบบใช้ครั้งเดียว"], your_after: ["ของคุณ"], word: ["รหัส"], is: ["คือ"] },
+    "tr": { named: ["doğrulama kodu", "doğrulama kodunuz", "güvenlik kodu", "güvenlik kodunuz", "onay kodu", "onay kodunuz", "giriş kodu", "giriş kodunuz", "tek kullanımlık kod", "tek kullanımlık şifre", "TEK KULLANIMLIK KOD", "TEK KULLANIMLIK ŞİFRE"], word: ["kod", "kodu", "kodunuz"], other: ["indirim", "kupon", "hata", "posta", "takip"] },
+    "vi": { named: ["mã xác minh", "mã xác thực", "mã bảo mật", "mã xác nhận", "mã đăng nhập", "mã truy cập", "mã dùng một lần", "mật khẩu dùng một lần"], your_after: ["của bạn"], word: ["mã"], is: ["là"] },
+    "zh-Hans": { named: ["验证码", "校验码", "安全码", "确认码", "登录码", "动态码", "一次性密码", "动态密码"], your: ["您的", "你的"], is: ["是", "为"] },
+    "zh-Hant": { named: ["驗證碼", "安全碼", "確認碼", "登入碼", "動態碼", "一次性密碼", "動態密碼"], your: ["您的", "你的"], is: ["是", "為"] },
+  });
+  // Each block of Nd digits, from DIGIT_ZEROS: the zero and the nine after it.
+  const CODE_ND = DIGIT_ZEROS.map((z) => `\\u{${z.toString(16)}}-\\u{${(z + 9).toString(16)}}`).join("");
+  const CODE_DIGITS = `(?<![${CODE_ND}]|[${CODE_ND}]-)([${CODE_ND}]{3,4}[ \\u00a0\\u2009\\u202f-][${CODE_ND}]{3,4}|[${CODE_ND}]{4,8})(?![${CODE_ND}]|-[${CODE_ND}])`;
+  const CODE_LABEL_BEFORE = "(?<![\\p{L}\\p{N}][\\p{M}\\u200c]*)";
+  const CODE_LABEL_AFTER = "(?![\\p{M}\\u200c]*[\\p{L}\\p{N}])[\\p{M}\\u200c]*";
+  const CODE_TURKIC = ["tr", "az"];
+  /** One word of a language's list as a pattern: spaces as any white space, an apostrophe either way, a Turkish i also İ. */
+  function codeWord(word, lang) {
+    let p = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (CODE_TURKIC.includes(lang)) p = p.replace(/i/g, "[iİ]");
+    return p.replace(/\s+/g, "\\s+").replace(/['’]/g, "['’]");
+  }
+  /** The words of one kind (named, your…) in every language, as one pattern, each with its boundary; null when none. */
+  function codeLabel(kind, { folded = true, after = true } = {}) {
+    const bounded = [];
+    const joined = [];
+    for (const [lang, lists] of Object.entries(CODE_LABELS)) {
+      const exact = lists.case_sensitive || [];
+      for (const w of lists[kind] || []) {
+        if (exact.includes(w) === folded) continue;
+        (JOINED_LANGUAGES.includes(lang) ? joined : bounded).push(codeWord(w, lang));
+      }
+    }
+    const alt = (ws) => [...new Set(ws)].sort((a, b) => b.length - a.length || (a < b ? -1 : 1)).join("|");
+    const parts = [];
+    if (bounded.length) parts.push(`${CODE_LABEL_BEFORE}(?:${alt(bounded)})${after ? CODE_LABEL_AFTER : ""}`);
+    if (joined.length) parts.push(`(?:${alt(joined)})`);
+    return parts.length ? `(?:${parts.join("|")})` : null;
+  }
+  const CODE_OTHER = `(?<!${codeLabel("other", { after: false })}[\\p{M}\\u200c]*\\s*)`;
+  const CODE_YOUR = codeLabel("your");
+  const CODE_YOUR_AFTER = codeLabel("your_after");
+  const CODE_IS = codeLabel("is");
+  const CODE_EXACT = codeLabel("named", { folded: false });
   const CODES = [
     // A code named for what it is, then the digits within a few words, on its line or the next: "verification code for Acme: 482913".
-    new RegExp(`(\\b(?:${CODE_NAMED})\\b[^\\d]{0,40}?)${CODE_DIGITS}`, "giu"),
-    // A bare "code" only with "is" or ":" right after it: "your code is 4821", "code: 4821".
-    new RegExp(`(\\b(?:(?:your|votre|ton|tu|su|ihr|dein)\\s+)?${CODE_OTHER}${CODE_WORD}\\s*(?:(?:is|est|es|ist|lautet)\\s*:?|[:=])\\s*)${CODE_DIGITS}`, "giu"),
+    new RegExp(`(${codeLabel("named")}[^${CODE_ND}]{0,40}?)${CODE_DIGITS}`, "giu"),
+    // A bare code word only with "is" or ":" right after it: "your code is 4821", "code: 4821", "הקוד שלך הוא 4821".
+    new RegExp(`((?:${CODE_YOUR}\\s+)?${CODE_OTHER}${codeLabel("word")}(?:\\s*${CODE_YOUR_AFTER})?\\s*(?:${CODE_IS}\\s*[:：]?|[:：=])\\s*)${CODE_DIGITS}`, "giu"),
+    // A name matched as written ("Ihre TAN lautet 482913", not "Tan 1234").
+    ...(CODE_EXACT ? [new RegExp(`(${CODE_EXACT}[^${CODE_ND}]{0,40}?)${CODE_DIGITS}`, "gu")] : []),
   ];
   // The digits first: "482913 is your Acme verification code", "G-482913 est votre code".
   const CODE_FIRST = new RegExp(`${CODE_DIGITS}(?=\\s+(?:is|est|es|ist)\\s+(?:your|votre|ton|tu|su|ihr|dein)\\b[^\\n]{0,40}?(?:code|código|codigo|otp|passcode|password)\\b)`, "giu");
@@ -297,31 +396,32 @@
   const CREDENTIAL_WORDS = Object.freeze({
     "en": ["key", "apikey", "accesskey", "privatekey", "secretkey", "authkey", "token", "accesstoken", "authtoken", "secret", "password", "passphrase", "passcode", "credential", "bearer"],
     "ar": ["مفتاح", "رمز مميز", "رمز الوصول", "سر", "كلمة المرور", "كلمة السر"],
-    "az": ["açar", "acar", "token", "gizli", "şifrə", "sifre", "parol"],
+    "az": ["açar", "acar", "token", "gizli", "şifrə", "sifre", "parol", "şifrəniz", "parolunuz"],
     "bg": ["ключ", "токен", "тайна", "парола"],
     "bn": ["চাবি", "টোকেন", "গোপন", "পাসওয়ার্ড"],
     "ca": ["clau", "testimoni", "secret", "contrasenya"],
     "cs": ["klíč", "klic", "token", "tajný", "tajny", "heslo"],
     "de": ["schlüssel", "schlussel", "token", "geheimnis", "passwort", "kennwort", "zugangsdaten"],
+    "el": ["κλειδί", "κλειδι", "token", "διακριτικό", "διακριτικο", "μυστικό", "μυστικο", "κωδικός", "κωδικος", "κωδικός πρόσβασης", "κωδικός πρόσβασής", "κωδικό πρόσβασης", "κωδικό πρόσβασής", "κωδικού πρόσβασης", "κωδικού πρόσβασής", "κωδικοί πρόσβασης", "κωδικοί πρόσβασής", "κωδικος προσβασης", "κωδικο προσβασης", "κωδικου προσβασης", "κωδικοι προσβασης", "συνθηματικό", "συνθηματικο", "συνθηματικού", "συνθηματικου"],
     "es": ["clave", "token", "secreto", "contraseña", "contrasena", "credencial"],
     "et": ["võti", "voti", "token", "saladus", "parool", "salasõna", "salasona"],
     "fr": ["clé", "cle", "jeton", "secret", "mot de passe", "identifiants"],
     "he": ["מפתח", "טוקן", "אסימון", "סוד", "סיסמה", "סיסמא"],
     "hi": ["कुंजी", "टोकन", "गुप्त", "पासवर्ड"],
     "hr": ["ključ", "kljuc", "token", "tajna", "lozinka"],
-    "hu": ["kulcs", "token", "titok", "jelszó", "jelszo"],
-    "hy": ["բանալի", "տոկեն", "գաղտնի", "գաղտնաբառ"],
+    "hu": ["kulcs", "token", "titok", "jelszó", "jelszo", "jelszava", "jelszavad", "jelszavát"],
+    "hy": ["բանալի", "տոկեն", "գաղտնի", "գաղտնաբառ", "գաղտնաբառը", "գաղտնաբառն"],
     "id": ["kunci", "token", "rahasia", "kata sandi"],
     "it": ["chiave", "token", "segreto", "password", "credenziali"],
     "ja": ["キー", "鍵", "トークン", "シークレット", "秘密", "パスワード"],
-    "ka": ["გასაღები", "ტოკენი", "საიდუმლო", "პაროლი"],
+    "ka": ["გასაღები", "ტოკენი", "საიდუმლო", "პაროლი", "პაროლია"],
     "km": ["សោ", "ថូខឹន", "សម្ងាត់", "ពាក្យសម្ងាត់"],
     "ko": ["키", "토큰", "시크릿", "비밀", "비밀번호", "암호"],
     "lo": ["ກະແຈ", "ໂທເຄັນ", "ຄວາມລັບ", "ລະຫັດຜ່ານ"],
-    "lt": ["raktas", "raktą", "rakta", "žetonas", "zetonas", "paslaptis", "slaptažodis", "slaptazodis"],
+    "lt": ["raktas", "raktą", "rakta", "žetonas", "zetonas", "paslaptis", "slaptažodis", "slaptazodis", "slaptažodį"],
     "lv": ["atslēga", "atslega", "marķieris", "markieris", "žetons", "zetons", "noslēpums", "noslepums", "parole"],
     "mk": ["клуч", "токен", "тајна", "лозинка"],
-    "mn": ["түлхүүр", "токен", "нууц"],
+    "mn": ["түлхүүр", "токен", "нууц", "нууц үг"],
     "ne": ["कुञ्जी", "साँचो", "टोकन", "गोप्य", "पासवर्ड"],
     "nl": ["sleutel", "token", "geheim", "wachtwoord"],
     "pl": ["klucz", "token", "sekret", "hasło", "haslo"],
@@ -333,17 +433,208 @@
     "sq": ["çelës", "çelësi", "celes", "celesi", "token", "sekret", "fjalëkalim", "fjalekalim"],
     "sr-Latn": ["ključ", "kljuc", "token", "tajna", "lozinka"],
     "th": ["คีย์", "กุญแจ", "โทเค็น", "ความลับ", "รหัสผ่าน"],
-    "tk": ["açar", "acar", "token", "gizlin", "parol", "açar söz"],
-    "tr": ["anahtar", "token", "belirteç", "belirtec", "gizli", "şifre", "sifre", "parola"],
+    "tk": ["açar", "acar", "token", "gizlin", "parol", "açar söz", "parolyňyz"],
+    "tr": ["anahtar", "token", "belirteç", "belirtec", "gizli", "şifre", "sifre", "parola", "şifreniz", "şifren", "parolanız"],
     "ur": ["کلید", "ٹوکن", "خفیہ", "پاس ورڈ"],
     "vi": ["khóa", "khoá", "khoa", "mã thông báo", "ma thong bao", "bí mật", "bi mat", "mật khẩu", "mat khau"],
     "zh-Hans": ["密钥", "秘钥", "令牌", "密码", "机密"],
     "zh-Hant": ["金鑰", "密鑰", "權杖", "令牌", "密碼", "機密"],
   });
-  // Languages written without spaces between words: their words may be found anywhere, every other one after a non-letter.
-  const JOINED_LANGUAGES = Object.freeze(["ar", "he", "ja", "km", "ko", "lo", "th", "ur", "zh-Hans", "zh-Hant"]);
+  // A password stated in prose: each language's words for password, and the words that say "is" between one and its
+  // value. The vector's password_words and password_is, written out as the credential words are.
+  const STATED_WORDS = Object.freeze({
+    "en": ["password", "passphrase", "passcode"],
+    "ar": ["كلمة المرور", "كلمة السر"],
+    "az": ["şifrə", "sifre", "parol", "şifrəniz", "parolunuz"],
+    "bg": ["парола"],
+    "bn": ["পাসওয়ার্ড"],
+    "ca": ["contrasenya"],
+    "cs": ["heslo"],
+    "de": ["passwort", "kennwort"],
+    "el": ["κωδικός πρόσβασης", "κωδικός πρόσβασής", "κωδικό πρόσβασης", "κωδικό πρόσβασής", "κωδικού πρόσβασης", "κωδικού πρόσβασής", "κωδικοί πρόσβασης", "κωδικοί πρόσβασής", "κωδικος προσβασης", "κωδικο προσβασης", "κωδικου προσβασης", "κωδικοι προσβασης", "συνθηματικό", "συνθηματικο", "συνθηματικού", "συνθηματικου"],
+    "es": ["contraseña", "contrasena"],
+    "et": ["parool", "salasõna", "salasona"],
+    "fr": ["mot de passe"],
+    "he": ["סיסמה", "סיסמא"],
+    "hi": ["पासवर्ड"],
+    "hr": ["lozinka"],
+    "hu": ["jelszó", "jelszo", "jelszava", "jelszavad", "jelszavát"],
+    "hy": ["գաղտնաբառ", "գաղտնաբառը", "գաղտնաբառն"],
+    "id": ["kata sandi"],
+    "it": ["password"],
+    "ja": ["パスワード"],
+    "ka": ["პაროლი", "პაროლია"],
+    "km": ["ពាក្យសម្ងាត់"],
+    "ko": ["비밀번호", "암호"],
+    "lo": ["ລະຫັດຜ່ານ"],
+    "lt": ["slaptažodis", "slaptazodis", "slaptažodį"],
+    "lv": ["parole"],
+    "mk": ["лозинка"],
+    "mn": ["нууц үг"],
+    "ne": ["पासवर्ड"],
+    "nl": ["wachtwoord"],
+    "pl": ["hasło", "haslo"],
+    "pt": ["senha", "palavra-passe"],
+    "pt-BR": ["senha"],
+    "ro": ["parolă", "parola"],
+    "sk": ["heslo"],
+    "sl": ["geslo"],
+    "sq": ["fjalëkalim", "fjalekalim"],
+    "sr-Latn": ["lozinka"],
+    "th": ["รหัสผ่าน"],
+    "tk": ["parol", "parolyňyz"],
+    "tr": ["şifre", "sifre", "parola", "şifreniz", "şifren", "parolanız"],
+    "ur": ["پاس ورڈ"],
+    "vi": ["mật khẩu", "mat khau"],
+    "zh-Hans": ["密码"],
+    "zh-Hant": ["密碼"],
+  });
+  const STATED_IS = Object.freeze({
+    "en": ["is", "was", "will be", "has been reset to", "was reset to", "has been changed to", "was changed to", "has been set to", "was set to", "has been updated to", "is now", "is now set to", "is set to", "is reset to", "is changed to", "is updated to", "set to", "reset to", "changed to", "updated to"],
+    "ar": ["هي", "هو", "ستكون", "تمت إعادة تعيينها إلى", "تم تغييرها إلى", "أصبحت", "هي الآن", "الآن هي", "إعادة تعيينها إلى", "تغييرها إلى", "تعيينها إلى"],
+    "az": ["artıq"],
+    "bg": ["е", "гласи", "е нулирана на", "е сменена на", "е променена на", "вече е", "сега е", "нулирана на", "сменена на", "променена на", "зададена на"],
+    "bn": ["হল", "হলো", "এখন", "রিসেট করে", "পরিবর্তন করে"],
+    "ca": ["és", "es", "serà", "s'ha restablert a", "s'ha canviat a", "ara és", "és ara", "restablerta a", "canviada a", "definida com"],
+    "cs": ["je", "zní", "zni", "bylo obnoveno na", "bylo resetováno na", "bylo změněno na", "je nyní", "je teď", "nyní zní", "obnoveno na", "resetováno na", "změněno na", "nastaveno na"],
+    "de": ["ist", "lautet", "wurde auf", "wurde zurückgesetzt auf", "wurde geändert in", "wurde geändert auf", "lautet jetzt", "lautet nun", "ist jetzt", "ist nun", "zurückgesetzt auf", "geändert in", "geändert auf", "gesetzt auf", "festgelegt auf"],
+    "el": ["είναι", "θα είναι", "είναι πλέον", "είναι τώρα", "άλλαξε σε", "έχει αλλάξει σε", "επαναφέρθηκε σε", "έχει επαναφερθεί σε", "ορίστηκε σε", "έχει οριστεί σε", "ορίστηκε ως", "έχει οριστεί ως", "ειναι", "θα ειναι", "ειναι πλεον", "ειναι τωρα", "αλλαξε σε", "εχει αλλαξει σε", "επαναφερθηκε σε", "εχει επαναφερθει σε", "οριστηκε σε", "εχει οριστει σε", "οριστηκε ως", "εχει οριστει ως"],
+    "es": ["es", "será", "se ha restablecido a", "ha sido restablecida a", "se cambió a", "ha cambiado a", "ahora es", "es ahora", "restablecida a", "restablecido a", "cambiada a", "cambiado a", "establecida en", "establecido en"],
+    "et": ["on", "on nüüd", "on nüüdsest"],
+    "fr": ["est", "sera", "a été réinitialisé à", "a été changé en", "a été modifié en", "est désormais", "est maintenant", "est à présent", "réinitialisé à", "changé en", "modifié en", "défini sur", "défini à"],
+    "he": ["היא", "הוא", "הינה", "אופסה ל-", "אופסה ל", "שונתה ל-", "שונתה ל", "היא עכשיו", "עכשיו היא", "כעת היא", "הוגדרה ל-", "הוגדרה ל"],
+    "hi": ["अब", "बदलकर", "रीसेट करके"],
+    "hr": ["je", "glasi", "je resetirana na", "je promijenjena u", "je sada", "sada glasi", "resetirana na", "promijenjena u", "postavljena na"],
+    "hu": ["mostantól", "ezentúl"],
+    "hy": ["է", "այժմ", "այժմ է"],
+    "id": ["adalah", "ialah", "telah diatur ulang menjadi", "telah direset menjadi", "telah diubah menjadi", "diubah menjadi", "sekarang adalah", "sekarang", "menjadi", "diatur ulang menjadi", "direset menjadi", "diatur menjadi", "disetel ke"],
+    "it": ["è", "e", "sarà", "è stata reimpostata su", "è stata reimpostata a", "è stata cambiata in", "è stata modificata in", "ora è", "è ora", "adesso è", "reimpostata su", "reimpostata a", "cambiata in", "modificata in", "impostata su", "impostata a"],
+    "ja": ["は", "が"],
+    "ka": ["არის", "ახლა", "ახლა არის"],
+    "km": ["គឺ", "ត្រូវបានកំណត់ឡើងវិញទៅ", "ត្រូវបានប្តូរទៅ", "ឥឡូវនេះគឺ", "កំណត់ឡើងវិញទៅ", "ប្តូរទៅ", "កំណត់ទៅ"],
+    "ko": ["는", "은", "가", "이", "는 이제", "은 이제", "가 이제"],
+    "lo": ["ແມ່ນ", "ຄື", "ຖືກຣີເຊັດເປັນ", "ຖືກປ່ຽນເປັນ", "ຕອນນີ້ແມ່ນ", "ຣີເຊັດເປັນ", "ປ່ຽນເປັນ", "ຕັ້ງເປັນ"],
+    "lt": ["yra", "buvo pakeistas į", "pakeistas į", "atkurtas į", "dabar yra"],
+    "lv": ["ir", "ir atiestatīta uz", "ir nomainīta uz", "tagad ir", "atiestatīta uz", "nomainīta uz", "iestatīta uz"],
+    "mk": ["е", "гласи", "е ресетирана на", "е променета во", "сега е", "сега гласи", "ресетирана на", "променета во", "поставена на"],
+    "mn": ["бол", "одоо", "одоо бол"],
+    "ne": ["अब"],
+    "nl": ["is", "luidt", "is gewijzigd in", "is gewijzigd naar", "is gereset naar", "is nu", "luidt nu", "gewijzigd in", "gewijzigd naar", "gereset naar", "ingesteld op"],
+    "pl": ["to", "jest", "brzmi", "zostało zresetowane na", "zostało zmienione na", "to teraz", "jest teraz", "brzmi teraz", "zresetowane na", "zmienione na", "ustawione na"],
+    "pt": ["é", "e", "será", "foi redefinida para", "foi alterada para", "foi reposta para", "é agora", "agora é", "passa a ser", "redefinida para", "alterada para", "definida para", "reposta para", "mudada para"],
+    "pt-BR": ["é", "e", "será", "foi redefinida para", "foi alterada para", "agora é", "é agora", "passou a ser", "redefinida para", "alterada para", "definida para", "reposta para", "mudada para"],
+    "ro": ["este", "e", "va fi", "a fost resetată la", "a fost schimbată în", "a fost modificată în", "este acum", "e acum", "acum este", "resetată la", "schimbată în", "modificată în", "setată la"],
+    "sk": ["je", "znie", "bolo obnovené na", "bolo resetované na", "bolo zmenené na", "je teraz", "teraz znie", "obnovené na", "resetované na", "zmenené na", "nastavené na"],
+    "sl": ["je", "se glasi", "glasi", "je bilo ponastavljeno na", "je bilo spremenjeno v", "je zdaj", "se zdaj glasi", "ponastavljeno na", "spremenjeno v", "nastavljeno na"],
+    "sq": ["është", "eshte", "do të jetë", "do te jete", "u rivendos në", "u ndryshua në", "tani është", "është tani", "rivendos në", "ndryshua në", "caktua në"],
+    "sr-Latn": ["je", "glasi", "je resetovana na", "je promenjena u", "je sada", "sada glasi", "resetovana na", "promenjena u", "postavljena na"],
+    "th": ["คือ", "ถูกรีเซ็ตเป็น", "ถูกเปลี่ยนเป็น", "เปลี่ยนเป็น", "ตอนนี้คือ", "ใหม่คือ", "รีเซ็ตเป็น", "ตั้งเป็น"],
+    "tk": ["indi"],
+    "tr": ["artık"],
+    "ur": ["اب"],
+    "vi": ["là", "la", "đã được đặt lại thành", "đã được đổi thành", "đã được thay đổi thành", "bây giờ là", "hiện là", "giờ là", "đặt lại thành", "đổi thành", "thay đổi thành", "đặt thành"],
+    "zh-Hans": ["是", "为", "已重置为", "已更改为", "已改为", "重置为", "现在是", "更改为", "改为", "设为", "设置为"],
+    "zh-Hant": ["是", "為", "已重設為", "已變更為", "已改為", "現在是", "重設為", "變更為", "改為", "設為", "設定為"],
+  });
+  // A PIN's words, and the is words their language adds to its password_is; a PIN's value is 4 to 8 digits.
+  const PIN_WORDS = Object.freeze({
+    "en": ["PIN", "PIN code"],
+    "ar": ["رمز PIN", "الرقم السري"],
+    "az": ["PIN", "PIN kod", "PIN kodunuz"],
+    "bg": ["ПИН", "PIN", "ПИН код"],
+    "bn": ["PIN", "পিন", "পিন কোড"],
+    "ca": ["PIN", "codi PIN"],
+    "cs": ["PIN", "PIN kód"],
+    "de": ["PIN", "PIN-Code", "Geheimzahl"],
+    "el": ["PIN", "κωδικός PIN", "κωδικό PIN", "κωδικος PIN", "κωδικο PIN"],
+    "es": ["PIN", "código PIN", "NIP"],
+    "et": ["PIN", "PIN-kood"],
+    "fr": ["PIN", "code PIN", "code confidentiel"],
+    "he": ["קוד PIN"],
+    "hi": ["PIN", "पिन", "पिन कोड"],
+    "hr": ["PIN"],
+    "hu": ["PIN", "PIN-kód", "PIN-kódja", "PIN-kódod"],
+    "hy": ["PIN", "PIN կոդ", "PIN կոդը"],
+    "id": ["PIN", "kode PIN"],
+    "it": ["PIN", "codice PIN"],
+    "ja": ["PINコード", "暗証番号"],
+    "ka": ["PIN", "PIN კოდი", "პინ კოდი"],
+    "km": ["លេខកូដ PIN"],
+    "ko": ["PIN 번호", "핀 번호"],
+    "lo": ["ລະຫັດ PIN"],
+    "lt": ["PIN", "PIN kodas"],
+    "lv": ["PIN", "PIN kods"],
+    "mk": ["PIN", "ПИН"],
+    "mn": ["PIN", "ПИН", "ПИН код"],
+    "ne": ["PIN", "पिन", "पिन कोड"],
+    "nl": ["pincode", "PIN"],
+    "pl": ["PIN", "kod PIN"],
+    "pt": ["PIN", "código PIN"],
+    "pt-BR": ["PIN", "código PIN"],
+    "ro": ["PIN", "cod PIN", "codul PIN"],
+    "sk": ["PIN", "PIN kód"],
+    "sl": ["PIN", "koda PIN"],
+    "sq": ["PIN", "kodi PIN"],
+    "sr-Latn": ["PIN"],
+    "th": ["รหัส PIN"],
+    "tk": ["PIN", "PIN kody"],
+    "tr": ["PIN", "PIN kodu", "PIN kodunuz"],
+    "ur": ["پن کوڈ"],
+    "vi": ["mã PIN", "PIN"],
+    "zh-Hans": ["PIN码"],
+    "zh-Hant": ["PIN碼"],
+  });
+  const PIN_IS = Object.freeze({
+    "en": ["is", "was"],
+    "ar": ["هو", "هي"],
+    "az": [],
+    "bg": ["е"],
+    "bn": ["হল", "হলো"],
+    "ca": ["és"],
+    "cs": ["je", "zní"],
+    "de": ["ist", "lautet"],
+    "el": ["είναι", "ειναι"],
+    "es": ["es"],
+    "et": ["on"],
+    "fr": ["est"],
+    "he": ["הוא", "היא"],
+    "hi": [],
+    "hr": ["je", "glasi"],
+    "hu": [],
+    "hy": ["է"],
+    "id": ["adalah"],
+    "it": ["è"],
+    "ja": ["は", "が"],
+    "ka": ["არის"],
+    "km": ["គឺ"],
+    "ko": ["는", "은", "가", "이"],
+    "lo": ["ແມ່ນ", "ຄື"],
+    "lt": ["yra"],
+    "lv": ["ir"],
+    "mk": ["е", "гласи"],
+    "mn": ["бол"],
+    "ne": [],
+    "nl": ["is", "luidt"],
+    "pl": ["to", "jest", "brzmi"],
+    "pt": ["é"],
+    "pt-BR": ["é"],
+    "ro": ["este", "e"],
+    "sk": ["je", "znie"],
+    "sl": ["je", "se glasi"],
+    "sq": ["është"],
+    "sr-Latn": ["je", "glasi"],
+    "th": ["คือ"],
+    "tk": [],
+    "tr": [],
+    "ur": [],
+    "vi": ["là"],
+    "zh-Hans": ["是", "为"],
+    "zh-Hant": ["是", "為"],
+  });
 
-  const fold = (s) => String(s).toLowerCase().replace(/[\p{Cf}\p{M}]/gu, "");
+  // Folded: lower case, final sigma as sigma (ς is σ, as a capital Σ lowers to σ one character at a time), no format
+  // characters or marks.
+  const fold = (s) => String(s).toLowerCase().replace(/\u03c2/g, "\u03c3").replace(/[\p{Cf}\p{M}]/gu, "");
   const FOLDED_WORDS = Object.entries(CREDENTIAL_WORDS).flatMap(([lang, ws]) =>
     ws.map((w) => ({ word: fold(w), joined: JOINED_LANGUAGES.includes(lang) })));
   const LETTER = /\p{L}/u;
@@ -361,6 +652,15 @@
     });
   }
 
+  /** A line break: LF, CR (alone or before LF, which then reads as a blank line), or Unicode's line and paragraph
+   *  separators, as mail and pasted text write them. */
+  const isLineBreak = (c) => c === "\n" || c === "\r" || c === "\u2028" || c === "\u2029";
+  /** Where the first line break at or after `from` in `s` is, or the end of `s`. */
+  function lineBreakFrom(s, from) {
+    for (let i = from; i < s.length; i++) if (isLineBreak(s[i])) return i;
+    return s.length;
+  }
+
   /** A reader of `s`'s lines for runs met in order: `near(at)` says whether a credential word is in the line `at` is in,
    *  or in the last line before it with anything on it. Lines are walked forward and each is read once, so a page of
    *  many runs, on one long line or many, stays one pass. A word never spans a line break, so the lines are read apart. */
@@ -371,18 +671,164 @@
       return has.get(begin);
     };
     let start = 0; // the line being read: [start, next)
-    let next = s.indexOf("\n");
-    if (next < 0) next = s.length;
+    let next = lineBreakFrom(s, 0);
     let prev = null; // the last line before it with anything on it: [from, to)
     return (at) => {
       while (at > next) {
         if (s.slice(start, next).trim() !== "") prev = [start, next];
         start = next + 1;
-        next = s.indexOf("\n", start);
-        if (next < 0) next = s.length;
+        next = lineBreakFrom(s, start);
       }
       return lineHas(start, next) || (prev !== null && lineHas(prev[0], prev[1]));
     };
+  }
+
+  // Each password word, then each PIN word, folded, with the is words of every language that lists it (a PIN word's
+  // language adds its PIN is words), longest first so "is now" is tried before "is", and whether a joined language's.
+  const statedEntries = (words, pinIs) => [...new Set(Object.values(words).flat().map(fold))].map((word) => {
+    const langs = Object.keys(words).filter((l) => words[l].some((w) => fold(w) === word));
+    const is = [...new Set(langs.flatMap((l) => [...STATED_IS[l], ...(pinIs ? pinIs[l] : [])].map(fold)))];
+    return { word, joined: langs.some((l) => JOINED_LANGUAGES.includes(l)), is: is.sort((a, b) => b.length - a.length), pin: !!pinIs };
+  });
+  const STATED = [...statedEntries(STATED_WORDS, null), ...statedEntries(PIN_WORDS, PIN_IS)];
+  const STATED_PUNCT = ":\uff1a\u17d6\u055d=-\u2013\u2014";
+  const LINE_PUNCT = ":\uff1a\u17d6\u055d-\u2013\u2014";
+  const COLONS = ":\uff1a\u17d6\u055d";
+  const STATED_QUOTES = "\"'`\u201c\u201d\u2018\u2019\u00ab\u00bb\u201e\u300c\u300d";
+  const STATED_TRAIL = ".,;:!?)]}";
+  const valueChar = (c) => c >= "!" && c <= "~" && c !== '"' && c !== "'" && c !== "`" && c !== "<" && c !== ">";
+
+  /** The view lower-cased one character for one: a character whose lower case is longer (İ) stays as it is, unless
+   *  dropping its marks makes it one again (İ as i). */
+  function lowered(v) {
+    if (!/[^\x00-\x7f]/.test(v)) return v.toLowerCase();
+    let out = "";
+    for (const c of v) {
+      const l = fold(c);
+      out += l.length === c.length ? l : c;
+    }
+    return out;
+  }
+
+  /** Each password stated in prose in the view `v` ("Your temporary password is Xy7kq2Lm", "Mot de passe : …", "パスワードは
+   *  … です", "Your password has been reset to …", or "Password" or "is:" with the value alone on a later line), and each
+   *  PIN ("Your PIN is 4821"), as [from, to) pairs in order. After each word, its joiners are tried in the vector's order
+   *  and the first whose value is shaped is read: password-shaped, or for a PIN 4 to 8 digits. One pass: each run of
+   *  value characters is read once, however many words point into it. */
+  function statedPasswords(v) {
+    const lv = lowered(v);
+    const n = v.length;
+    const spaces = (i) => {
+      while (i < n && (lv[i] === " " || lv[i] === "\t")) i++;
+      return i;
+    };
+    const letterAt = (i) => i < n && LETTER.test(String.fromCodePoint(lv.codePointAt(i)));
+    // k words of letters, each after one or more spaces: where the last ends, or -1.
+    const extraWords = (p, k) => {
+      let i = p;
+      for (let w = 0; w < k; w++) {
+        const j = spaces(i);
+        if (j === i || !letterAt(j)) return -1;
+        i = j;
+        while (letterAt(i)) i += lv.codePointAt(i) > 0xffff ? 2 : 1;
+      }
+      return i;
+    };
+    // The run of value characters being read, and counts along it so a value from anywhere in it is judged at once.
+    let runFrom = -1;
+    let runTo = -1;
+    let runCut = -1;
+    let digits = null;
+    let uppers = null;
+    let lowers = null;
+    let pin = false;
+    const value = (q, line) => {
+      if (q < n && STATED_QUOTES.includes(v[q])) q++;
+      if (!(q >= runFrom && q < runTo)) {
+        if (q >= n || !valueChar(v[q])) return null;
+        runFrom = runTo = q;
+        while (runTo < n && valueChar(v[runTo])) runTo++;
+        runCut = runTo;
+        while (runCut > runFrom && STATED_TRAIL.includes(v[runCut - 1])) runCut--;
+        const len = runTo - runFrom;
+        digits = new Int32Array(len + 1);
+        uppers = new Int32Array(len + 1);
+        lowers = new Int32Array(len + 1);
+        for (let k = 0; k < len; k++) {
+          const c = v[runFrom + k];
+          digits[k + 1] = digits[k] + (c >= "0" && c <= "9" ? 1 : 0);
+          uppers[k + 1] = uppers[k] + (c >= "A" && c <= "Z" ? 1 : 0);
+          lowers[k + 1] = lowers[k] + (c >= "a" && c <= "z" ? 1 : 0);
+        }
+      }
+      const to = Math.max(q, runCut);
+      const a = q - runFrom;
+      const b = to - runFrom;
+      const shaped = pin
+        ? b - a >= 4 && b - a <= 8 && digits[b] - digits[a] === b - a
+        : (b - a >= 6 && digits[b] > digits[a]) || (b - a >= 8 && lowers[b] > lowers[a] && uppers[b] - uppers[a + 1] >= 2);
+      if (!shaped || lv.startsWith("//", q) || lv.startsWith("http://", q) || lv.startsWith("https://", q)) return null;
+      if (line) {
+        let k = runTo;
+        if (k < n && STATED_QUOTES.includes(v[k])) k++;
+        while (k < n && (v[k] === " " || v[k] === "\t")) k++;
+        if (k < n && !isLineBreak(v[k])) return null;
+      }
+      return [q, to];
+    };
+    // The value at q, or, when a line ends at q, the value alone on the next line that isn't blank.
+    const lineValue = (q) => {
+      if (!(q < n && isLineBreak(lv[q]))) return null;
+      let r = spaces(q + 1);
+      while (r < n && isLineBreak(lv[r])) r = spaces(r + 1);
+      return value(r, true);
+    };
+    const valueOrLine = (q) => value(q, false) ?? lineValue(q);
+    // After a punctuation joiner at q (any spaces before it already read): the value, on its line or the next, or null.
+    const punct = (q) => (q < n && STATED_PUNCT.includes(lv[q]) ? valueOrLine(spaces(q + 1)) : null);
+    // An is word at q: the value after it, or null; the first is word that fits is the one read.
+    const isWord = (q, is, joined) => {
+      for (const w of is) {
+        if (!lv.startsWith(w, q)) continue;
+        let r = q + w.length;
+        if (!joined && !(r < n && (lv[r] === " " || lv[r] === "\t" || isLineBreak(lv[r]) || COLONS.includes(lv[r])))) continue;
+        r = spaces(r);
+        if (r < n && COLONS.includes(lv[r])) r = spaces(r + 1);
+        return valueOrLine(r);
+      }
+      return null;
+    };
+    const found = [];
+    for (const { word, joined, is, pin: pinWord } of STATED) {
+      pin = pinWord;
+      for (let at = lv.indexOf(word); at >= 0; at = lv.indexOf(word, at + 1)) {
+        const p = at + word.length;
+        if (!joined && at > 0 && LETTER.test(Array.from(lv.slice(Math.max(0, at - 2), at)).pop())) continue;
+        if (!joined && letterAt(p)) continue;
+        const s0 = spaces(p);
+        let got = null;
+        // A punctuation joiner, with no word before it, then one, two or three.
+        for (let k = 0; k < 4 && !got; k++) {
+          const e = extraWords(p, k);
+          if (e >= 0) got = punct(spaces(e));
+        }
+        // An is word, the same way; after a word it needs a space before it, and a joined language's needs none after it.
+        for (let k = 0; k < 4 && !got && is.length; k++) {
+          const e = extraWords(p, k);
+          if (e < 0) continue;
+          const q = spaces(e);
+          if (q > e || (k === 0 && joined)) got = isWord(q, is, joined);
+        }
+        if (!got && (joined || s0 > p)) got = value(s0, false);
+        if (!got) {
+          let q = s0;
+          if (q < n && LINE_PUNCT.includes(lv[q])) q = spaces(q + 1);
+          got = lineValue(q);
+        }
+        if (got) found.push(got);
+      }
+    }
+    return found.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
   }
 
   /** Whether an IBAN, in capitals with nothing between, passes its mod-97 check. */
@@ -404,7 +850,7 @@
   );
   const JWT = /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*/g;
   const PEM = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----[\s\S]*?(?:-----END [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----|$(?![\s\S]))/g;
-  const AUTH = /\b(?:bearer|basic|token)[\p{Zs}\t]+([A-Za-z0-9._~+/-]{8,}=*)/giu;
+  const AUTH = /\b(?:bearer|basic|token)\s+([A-Za-z0-9._~+/-]{8,}=*)/giu;
   // The password runs to the last @ before whitespace, a quote or <>: a generated one carries / + # ? @ unencoded
   // (postgres://admin:ab/cd+ef==@db, mysql://root:p#ss?word9@db). Masking a form that only looks like it is the safe side.
   // Read in one pass from each "://" (as a regex, a hostile line of "a://b:" repeated took seconds on 240 KB), with no bound
@@ -459,7 +905,9 @@
     }
     const plain = u.protocol === "http:";
     const masked = maskURL(plain ? "https" + raw.slice(4) : raw);
-    if (!masked || (!u.username && !u.password && !masked.includes(encodeURIComponent(MASK)))) return null;
+    // It carries a credential when maskURL masks a piece of it, or drops a fragment carrying a token.
+    const dropped = CREDENTIAL_FRAGMENT.test(u.hash.slice(1));
+    if (!masked || (!u.username && !u.password && !dropped && !masked.includes(encodeURIComponent(MASK)))) return null;
     return plain ? "http" + masked.slice(5) : masked;
   }
 
@@ -540,6 +988,9 @@
       spans.splice(lo, 0, { from, to, with: w });
     };
     for (const m of s.matchAll(PEM)) add(m.index, m.index + m[0].length, MASK);
+    // Labelled values, read once; an address after the label isn't the secret.
+    const labels = labelled(s).filter((l) => !addressValue(l.value));
+    let li = 0; // labels and addresses both come in text order, so one pointer finds the label an address runs out of
     for (const m of s.matchAll(ADDRESS)) {
       let raw = m[0].replace(/[.,;:!?)\]}]+$/, "");
       const end = m.index + raw.length;
@@ -551,13 +1002,19 @@
         cut = true;
       }
       const w = addressMasked(raw) ?? (cut ? raw : null);
-      if (w !== null) add(m.index, end, w);
+      if (w === null) continue;
+      // A labelled value that runs into this address (api_key: hunter2!https://…?token=…) goes whole, through the
+      // address's end: the address's own masking would leave the value before it showing.
+      while (li < labels.length && labels[li].to <= m.index) li++;
+      const into = li < labels.length && labels[li].valueFrom < m.index ? labels[li] : null;
+      if (into) add(into.valueFrom, Math.max(into.to, end), MASK);
+      else add(m.index, end, w);
     }
     // The password in any scheme's address (postgres://user:pass@, redis://:pass@): the user info goes.
     for (const [from, to] of userInfos(s)) add(from, to, MASK);
     for (const re of [KEY_PREFIX, JWT]) for (const m of s.matchAll(re)) add(m.index, m.index + m[0].length, MASK);
     // A labelled value, read on the folded text as the vector reads it; an address after the label isn't the secret.
-    for (const l of labelled(s)) if (!addressValue(l.value)) add(l.valueFrom, l.to, MASK);
+    for (const l of labels) add(l.valueFrom, l.to, MASK);
     for (const m of s.matchAll(AUTH)) {
       const from = m.index + m[0].length - m[1].length;
       if (tokenShaped(m[1])) add(from, from + m[1].length, MASK);
@@ -574,6 +1031,8 @@
         }
       }
     }
+    // A password stated in prose, after a password word in any of the apps' languages.
+    for (const [from, to] of statedPasswords(s)) add(from, to, MASK);
     let near = null; // the label is read once, and only when a run needs it
     const wordNear = wordsNear(s);
     for (const m of s.matchAll(KEY_RUN)) {
@@ -674,6 +1133,28 @@
     return spaced.split(/[^A-Za-z0-9]+/).some((w) => w && CREDENTIAL_PARAMS.test(w));
   }
 
+  /** Whether a parameter's value, as written or percent-decoded up to three times, holds a credential parameter: a piece
+   *  at its start or after ? # & or ; whose name, before its =, is a credential's (next=%2Freset%3Ftoken%3D…, a return
+   *  address carrying a code). planque's `holdsCredential` matches. */
+  function holdsCredential(value) {
+    let d = value;
+    for (let k = 0; k < 4; k++) {
+      for (const piece of d.split(/[?#&;]/)) {
+        const eq = piece.indexOf("=");
+        if (eq > 0 && credentialName(piece.slice(0, eq))) return true;
+      }
+      let next;
+      try {
+        next = decodeURIComponent(d);
+      } catch {
+        return false;
+      }
+      if (next === d) return false;
+      d = next;
+    }
+    return false;
+  }
+
   /** A raw query with each credential parameter's value masked: pairs split on & and on ; (which some servers read as
    *  &), every other pair kept as written, and a name that doesn't decode masked too. */
   function maskQuery(raw) {
@@ -689,7 +1170,7 @@
       } catch {
         plain = null;
       }
-      if (plain === null || credentialName(plain)) return `${name}=${encodeURIComponent(MASK)}`;
+      if (plain === null || credentialName(plain) || holdsCredential(pair.slice(eq + 1))) return `${name}=${encodeURIComponent(MASK)}`;
       return pair;
     });
   }
@@ -903,7 +1384,7 @@
   });
 
   root.TafsMask = {
-    maskText, maskSecrets, maskCodes, maskURL, secretSpans, CREDENTIAL_WORDS, JOINED_LANGUAGES, luhn, MASK, digitOf, DIGIT_ZEROS, SEPARATOR_RANGES,
+    maskText, maskSecrets, maskCodes, maskURL, secretSpans, CREDENTIAL_WORDS, CODE_LABELS, JOINED_LANGUAGES, STATED_WORDS, STATED_IS, PIN_WORDS, PIN_IS, statedPasswords, luhn, MASK, digitOf, DIGIT_ZEROS, SEPARATOR_RANGES,
     passwordField, wordsOf, PASSWORD_LISTS, LABELS, labelsText, labelled, userInfos,
   };
 })(globalThis);

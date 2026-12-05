@@ -1926,7 +1926,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">تجاهل %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">لم يتم تجاهل الطلب. %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">لم يتم التجاهل: لم يتم التأكيد.</string>
+    <string name="needs_you_change">تغيير</string>
+    <string name="needs_you_change_confirm">ارفض هذا وأخبر الـ taf: «%1$s»</string>
+    <string name="needs_you_change_hint">حتى 280 حرفًا. لا يُرسل هذا، ويصل كلامك إلى الـ taf.</string>
+    <string name="needs_you_change_label">أخبر الـ taf بما يجب تغييره</string>
     <string name="needs_you_change_limit">غيّر الحد في وضع Coach</string>
+    <string name="needs_you_change_send">أخبر الـ taf</string>
+    <string name="needs_you_change_too_long">لا تتجاوز 280 حرفًا.</string>
     <string name="needs_you_check_code">تحقق من أن KIFF يعرض الرمز نفسه، ووافق فقط وهذا الهاتف في يدك.</string>
     <plurals name="needs_you_count">
         <item quantity="zero">لا شيء بانتظارك.</item>
@@ -1956,6 +1962,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">اعرف في اللحظة التي يحتاجك فيها taf</string>
     <string name="needs_you_left">المتبقي %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">أرفقه الـ taf: %1$s</string>
+    <string name="needs_you_mail_attached_file">الملف المُرسَل: %1$s</string>
+    <string name="needs_you_mail_bcc">نسخة مخفية</string>
+    <string name="needs_you_mail_cc">نسخة</string>
+    <string name="needs_you_mail_draft">يحفظ مسودة ولا يرسل شيئًا</string>
+    <string name="needs_you_mail_from">من</string>
+    <string name="needs_you_mail_reply">يرد في سلسلة الرسائل نفسها</string>
+    <string name="needs_you_mail_signature">يُضاف توقيعك في الأسفل</string>
+    <string name="needs_you_mail_subject">الموضوع</string>
+    <string name="needs_you_mail_to">إلى</string>
     <string name="needs_you_no_gives_card_room_back">الرفض يعيد المساحة إلى الـ Card الخاصة به. يتطلب الرد %1$s.</string>
     <string name="needs_you_nothing">لا شيء بانتظارك.</string>
     <string name="needs_you_nothing_sent">لا يُرسل شيء حتى توافق.</string>
@@ -2142,6 +2158,7 @@
     <string name="plans_per_thousand">%1$s لكل %2$s رصيد</string>
     <string name="plans_what_you_get">ما تحصل عليه</string>
     <string name="purchase_unreadable">لا يمكن قراءة عملية الشراء هذه، لذا لا يمكن الموافقة عليها.</string>
+    <string name="push_add_pack">إضافة حزمة</string>
     <string name="push_channel_briefs">الملخصات</string>
     <string name="push_channel_briefs_description">ملخصك في أوقاته المحددة.</string>
     <string name="push_channel_holds_description">طلب استدعاء معلّق بانتظار ردك. لا يُرسل شيء حتى توافق عليه.</string>
@@ -2342,6 +2359,7 @@
     <string name="record_refused_by_you">رفضته · %1$s · %2$s</string>
     <string name="record_refused_next_step">رفضته · %1$s، مع خطوة تالية · %2$s</string>
     <string name="record_refused_next_step_detail">مرفوض، مع خطوة تالية للـ taf: %1$s</string>
+    <string name="record_refused_with_words">مرفوض، مع كلماتك للـ taf: «%1$s»</string>
     <string name="record_removed_detail">حُذف الجدول والذاكرة والمفتاح؛ والاسم متاح</string>
     <string name="record_removed_title">أزلت %1$s</string>
     <string name="record_report_button">الإبلاغ عن هذه الدفعة</string>

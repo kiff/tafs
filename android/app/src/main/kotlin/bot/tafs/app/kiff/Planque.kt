@@ -345,7 +345,8 @@ class PlanqueClient(
     return when (val v = raw["digest_v"]) {
       null -> request
       else -> {
-        if ((v as? JsonPrimitive)?.content != "2") return null
+        // The number 2 only, as vectors/grant-digest.json has it: a "2" in quotes, or null, covers nothing.
+        if (v !is JsonPrimitive || v.isString || v.content != "2") return null
         val lang = (raw["lang"] as? JsonPrimitive)?.takeIf { it.isString && it.content.isNotEmpty() } ?: return null
         val text = (raw["text"] as? JsonPrimitive)?.takeIf { it.isString } ?: return null
         JsonObject(mapOf("lang" to lang, "request" to request, "text" to text))
@@ -865,7 +866,7 @@ class PlanqueClient(
     fun mismatchCause(raw: JsonObject?, covered: JsonElement?): String = when {
       raw == null -> "not in the list as sent"
       raw["request"] == null -> "no request"
-      covered == null -> if ((raw["digest_v"] as? JsonPrimitive)?.content == "2") "v2 without its words or language" else "a digest_v the app doesn't know"
+      covered == null -> if ((raw["digest_v"] as? JsonPrimitive)?.let { !it.isString && it.content == "2" } == true) "v2 without its words or language" else "a digest_v the app doesn't know"
       else -> "the hash differs"
     }
 

@@ -1631,7 +1631,13 @@
     <string name="needs_you_card_unit_dismiss_prompt">ปิด %1$s</string>
     <string name="needs_you_card_unit_not_dismissed">ยังไม่ได้ปิดคำขอ %1$s</string>
     <string name="needs_you_card_unit_not_dismissed_unconfirmed">ยังไม่ได้ปิด: ยังไม่ได้รับการยืนยัน</string>
+    <string name="needs_you_change">เปลี่ยน</string>
+    <string name="needs_you_change_confirm">ปฏิเสธรายการนี้และบอก taf ว่า “%1$s”</string>
+    <string name="needs_you_change_hint">ไม่เกิน 280 ตัวอักษร รายการนี้จะไม่ถูกส่ง และ taf จะได้รับข้อความของคุณ</string>
+    <string name="needs_you_change_label">บอก taf ว่าต้องเปลี่ยนอะไร</string>
     <string name="needs_you_change_limit">เปลี่ยนขีดจำกัดในโหมด Coach</string>
+    <string name="needs_you_change_send">บอก taf</string>
+    <string name="needs_you_change_too_long">ไม่เกิน 280 ตัวอักษร</string>
     <string name="needs_you_check_code">ตรวจสอบว่า KIFF แสดงรหัสเดียวกัน และอนุมัติเฉพาะเมื่อโทรศัพท์เครื่องนี้อยู่ในมือคุณ</string>
     <plurals name="needs_you_count">
         <item quantity="other">%1$s รายการรอคุณอยู่</item>
@@ -1651,6 +1657,16 @@
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">รู้ทันทีที่ taf ต้องการคุณ</string>
     <string name="needs_you_left">เหลือ %1$s</string>
+    <string name="needs_you_mail_attached_by_taf">taf แนบไว้: %1$s</string>
+    <string name="needs_you_mail_attached_file">ไฟล์ที่ส่ง: %1$s</string>
+    <string name="needs_you_mail_bcc">สำเนาลับ</string>
+    <string name="needs_you_mail_cc">สำเนา</string>
+    <string name="needs_you_mail_draft">บันทึกฉบับร่างและไม่ส่งอะไรเลย</string>
+    <string name="needs_you_mail_from">จาก</string>
+    <string name="needs_you_mail_reply">ตอบกลับในเธรดเดิม</string>
+    <string name="needs_you_mail_signature">ลายเซ็นของคุณจะถูกเพิ่มไว้ด้านล่าง</string>
+    <string name="needs_you_mail_subject">หัวเรื่อง</string>
+    <string name="needs_you_mail_to">ถึง</string>
     <string name="needs_you_no_gives_card_room_back">การไม่อนุมัติจะคืนพื้นที่ให้ Card ของมัน การตอบต้องใช้ %1$s</string>
     <string name="needs_you_nothing">ไม่มีอะไรรอคุณอยู่</string>
     <string name="needs_you_nothing_sent">จะไม่มีอะไรถูกส่งจนกว่าคุณจะอนุมัติ</string>
@@ -1832,6 +1848,7 @@
     <string name="plans_per_thousand">%1$s ต่อ %2$s เครดิต</string>
     <string name="plans_what_you_get">สิ่งที่คุณได้รับ</string>
     <string name="purchase_unreadable">อ่านการซื้อนี้ไม่ได้ จึงอนุมัติไม่ได้</string>
+    <string name="push_add_pack">เพิ่มแพ็ก</string>
     <string name="push_channel_briefs">สรุป</string>
     <string name="push_channel_briefs_description">สรุปของคุณตามเวลาที่ตั้งไว้</string>
     <string name="push_channel_holds_description">มีการเรียกที่ถูกพักไว้รอคำตอบของคุณ จะไม่มีอะไรถูกส่งจนกว่าคุณจะอนุมัติ</string>
@@ -2017,6 +2034,7 @@
     <string name="record_refused_by_you">คุณปฏิเสธ · %1$s · %2$s</string>
     <string name="record_refused_next_step">คุณปฏิเสธ · %1$s พร้อมขั้นตอนถัดไป · %2$s</string>
     <string name="record_refused_next_step_detail">ปฏิเสธ พร้อมขั้นตอนถัดไปสำหรับ taf: %1$s</string>
+    <string name="record_refused_with_words">ปฏิเสธ พร้อมข้อความของคุณถึง taf: “%1$s”</string>
     <string name="record_removed_detail">ลบกำหนดการ ความจำ และกุญแจแล้ว ชื่อว่าง</string>
     <string name="record_removed_title">คุณนำ %1$s ออก</string>
     <string name="record_report_button">รายงานการชำระเงินนี้</string>

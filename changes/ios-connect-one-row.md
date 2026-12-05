@@ -1,0 +1,1 @@
+- iPhone and iPad: Connect apps keeps one row per app, across pages, whichever route it's reached by; a connection made through either route is listed and can be disconnected from that row. The cloud browser's row says when it isn't offered on the account, and the Chrome row opens Account › Chrome when none is paired.

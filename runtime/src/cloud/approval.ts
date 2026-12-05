@@ -35,14 +35,21 @@ export interface ApprovalGrant {
   id: string;
   status: string;
   digest: string;
+  /**
+   * What `digest` covers, as planque says: absent for the request alone; 2 for `{lang, request, text}`, the
+   * words the phone shows (`text`) in their language (`lang`) with the request (grantDigest).
+   */
+  digest_v?: number;
+  /** The language of `text`: the one the app asked in when planque has the grant's words in it, else `en`. */
+  lang?: string;
+  /** planque's words for the grant, in `lang`: what the phone shows, and with digest_v 2 what it signs. */
+  text?: string;
   vendor?: string;
   /** The name of the taf it was made for, as planque keeps it: named before the taf exists, during its setup. */
   agent_name?: string;
   reason?: string;
   /** The app's sign-in was set up on the owner's pick, not by an operator (kiff/planque#87). */
   on_demand?: boolean;
-  /** A managed connection to an app no recorded run has proved on the managed route (kiff/planque#457): held as `on_demand`. */
-  unproved?: boolean;
   /** planque's name for the connection, the same in every app: its app and, when known, its account ("Gmail · Demo Shop"). */
   title?: string;
   /** How the connection is made, as planque says: `browser` for a website connection. */
@@ -200,15 +207,12 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   // owner read there holds. A Card here over a door tool, even one in force, isn't signed, whatever else it covers.
   const door = coveredDoorTool(draft.cards);
   if (door) return { outcome: "answered", answer: `failed: a Card in the draft covers "${door}", a door's own send. Its Cards are only the ones the owner gives on the taf's doors in tafs, never a draft's, so it isn't signed. Draft it again without "${door}".`, note: W.stray(door), code: "door_tool" };
-  // An app set up on demand (kiff/planque#87), or one not yet proved on the managed route (kiff/planque#457), asks for
-  // every change: a draft that lets one of its writes run outright isn't signed, and Coach hears why, so the default
-  // holds here, not only in its words.
+  // An app set up on demand (kiff/planque#87) asks for every change: a draft that lets one of its writes run outright
+  // isn't signed, and Coach hears why, so the default holds here, not only in its words. Any other app's writes are the
+  // owner's choice on the Card, per write.
   const letsRun = onDemandLetsRun(grant, draft.cards);
   if (letsRun) {
-    const onDemand = grant.on_demand === true;
-    const why = onDemand ? W.onDemandLetsRun(vendor, letsRun) : W.unprovedLetsRun(vendor, letsRun);
-    const was = onDemand ? "was set up on demand" : "is not yet proved on the managed route";
-    return { outcome: "answered", answer: `failed: ${vendor} ${was}, so every write and money tool of it must ask the owner each time (0 a day, held); the draft lets "${letsRun}" run without asking. Draft it again with that tool held.`, note: why, code: "on_demand" };
+    return { outcome: "answered", answer: `failed: ${vendor} was set up on demand, so every write and money tool of it must ask the owner each time (0 a day, held); the draft lets "${letsRun}" run without asking. Draft it again with that tool held.`, note: W.onDemandLetsRun(vendor, letsRun), code: "on_demand" };
   }
   // Every tool the taf was given goes on a Card, the reads too: a draft that leaves one uncovered,
   // with no Card in force covering it either, isn't signed, and Coach hears which. A draft read
@@ -515,14 +519,14 @@ export function lifetimeSumOnWrite(grant: ApprovalGrant, cards: unknown[]): { to
 }
 
 /**
- * An app set up on demand, or a managed one not yet proved (`unproved`, held the same), asks the owner for every change: a Card drafted over its tools lets
+ * An app set up on demand asks the owner for every change: a Card drafted over its tools lets
  * no write or money tool run without asking. KIFF's draft shows each Card's actions, what
  * happens past its limits (`on_exceed`) and its totals; a write tool of the connection is held
  * for the owner only when every Card covering it holds past 0 calls. The first tool the draft
  * lets run outright is named, so Coach redrafts; a tool no Card covers can't run at all.
  */
 export function onDemandLetsRun(grant: ApprovalGrant, cards: unknown[]): string | undefined {
-  if (grant.on_demand !== true && grant.unproved !== true) return undefined;
+  if (grant.on_demand !== true) return undefined;
   const writes = (grant.request.tools ?? []).filter((t) => !t.read_only && !t.setup_reads);
   // KIFF matches a Card's action to a tool ignoring case, and trims a quantity: so does this.
   const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
@@ -878,7 +882,6 @@ export function approvalWords(lang: Lang = "en") {
     rulesUnagreed: w.approval_rules_unagreed,
     rulesRequired: w.approval_rules_required,
     onDemandLetsRun: w.approval_on_demand,
-    unprovedLetsRun: w.approval_unproved,
     criticalKey: w.approval_critical_key,
     driveKey: w.approval_drive_key,
     windowClosed: w.approval_window_closed,
@@ -954,6 +957,42 @@ async function noteConnected(store: CoachStore, tenant: string, grant: ApprovalG
  */
 export async function refreshConnected(store: CoachStore, tenant: string, grants: ApprovalGrant[], now: Date): Promise<void> {
   await Promise.all(grants.filter((g) => g.status === "connected").map((g) => noteConnected(store, tenant, g, now).catch(() => undefined)));
+}
+
+/**
+ * A grant's digest as tafs cloud recomputes it from planque's view, the phone's own check (Android
+ * `PlanqueClient.digestCovers`, iOS the same): with no `digest_v`, the canonical JSON of the request alone; with
+ * `digest_v` 2, of `{lang, request, text}` (planque's `digestV2`), which needs a language and the words as strings.
+ * Undefined for any other `digest_v` (null and 1 among them: planque leaves it out for v1), or a v2 view without its
+ * words: nothing matches it, and nothing falls back to v1.
+ */
+export function grantDigest(grant: Pick<ApprovalGrant, "digest_v" | "lang" | "text" | "request">): string | undefined {
+  try {
+    if (grant.digest_v === undefined) return sha256(grant.request);
+    if (grant.digest_v !== 2 || typeof grant.lang !== "string" || grant.lang === "" || typeof grant.text !== "string") return undefined;
+    return sha256({ lang: grant.lang, request: grant.request, text: grant.text });
+  } catch {
+    return undefined; // an unreadable request never matches
+  }
+}
+
+/**
+ * planque's grant statuses that are a live connection, asked or held (planque's records.go): any other, one planque adds
+ * later among them, is never live here, so nothing is named over it.
+ */
+const LIVE_GRANT = new Set(["pending", "approved", "signed_in", "connected", "connecting", "listed", "needs_reconnect"]);
+
+/**
+ * The grant an approval card that names a draft and no grant is for, when it's a taf with an app: the one live grant
+ * planque holds for the draft's agent (`agent`, KIFF's, never Coach's word). Coach shows a Card's approval with its grant
+ * and its draft; one shown with the draft alone reads, to the apps, as a taf with no app, and a taf with a Card and an app
+ * can never be signed that way, so the card stayed unreadable. Undefined with no agent, or none or more than one live
+ * grant for it: nothing is named, and the card stays as it was.
+ */
+export function cardGrantOf(agent: string | undefined, grants: ApprovalGrant[]): string | undefined {
+  if (!agent) return undefined;
+  const live = grants.filter((g) => g.request?.agent === agent && LIVE_GRANT.has(g.status));
+  return live.length === 1 ? live[0]!.id : undefined;
 }
 
 /** The grants planque shows this phone, read with the proof the phone signed and tafs cloud forwards unchanged. */
@@ -1537,6 +1576,22 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
   const grants = await readGrants(ctx.planqueBase, ctx.tenant, ctx.proof, ctx.fetch);
   const grant = grants.find((g) => g.id === ask.grant);
   if (!grant) return { outcome: "answered", answer: `failed: ${W.noGrant}`, note: W.noGrant, code: "no_grant" };
+  // A card that names its draft alone, whose grant tafs cloud named on the chat's read (cardGrantOf): the tap is held to
+  // that naming, from this same read of planque and KIFF's draft, never to the phone's word.
+  if (ask.card && !ask.card.grant) {
+    if (!ask.draft || ask.card.draft !== ask.draft) {
+      return { outcome: "answered", answer: "failed: this approval names a draft that isn't its card's own: show an approval with the taf's own grant and draft", note: W.outOfDate, code: "other_draft" };
+    }
+    let draft: Awaited<ReturnType<typeof draftInfo>>;
+    try {
+      draft = await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
+    } catch {
+      return { outcome: "read_again", note: W.cardsUnread, code: "draft_unread" };
+    }
+    if (!draft || !Array.isArray(draft.cards) || draft.cards.length === 0 || cardGrantOf(draft.agent, grants) !== grant.id) {
+      return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+    }
+  }
   const vendor = vendorOf(grant);
   // A half-made connection from an earlier conversation first: its refusals ask for the app again, never another taf's.
   const resumed = await resumedRefusal(ask, grant, vendor, ctx);
@@ -1593,10 +1648,9 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
     const why = `This connection is ${grant.status.replace(/_/g, " ")}${grant.reason ? `: ${grant.reason}` : "."}`;
     return { outcome: "answered", answer: `failed: ${why}`, note: W.notApprovable(vendor, grant.status), code: "not_approvable" };
   }
-  // The digest planque signs is the request's: the phone shows Approve only when it matches, and so does tafs cloud.
-  let digest = "";
-  try { digest = sha256(grant.request); } catch { /* an unreadable request never matches */ }
-  if (digest !== grant.digest) return { outcome: "answered", answer: `failed: ${W.digestMismatch}`, note: W.digestMismatch, code: "digest_mismatch" };
+  // The digest is recomputed from what planque sent, never taken from it: the phone shows Approve only when it matches,
+  // and so does tafs cloud. A version it doesn't know, or v2 without its words, matches nothing.
+  if (grantDigest(grant) !== grant.digest) return { outcome: "answered", answer: `failed: ${W.digestMismatch}`, note: W.digestMismatch, code: "digest_mismatch" };
   if (grant.digest !== ask.shown_digest) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
   // A connection with a profile is approved only with KIFF's words for exactly that profile, as the owner read them.
   let kiffProfile: KiffProfile | undefined;

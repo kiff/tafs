@@ -95,6 +95,7 @@
   "record.refused_by_you": "Отказано от вас · {at} · {summary}",
   "record.refused_next_step": "Отказано от вас · {at}, със следваща стъпка · {summary}",
   "record.refused_next_step_detail": "Отказано, със следваща стъпка за taf: {step}",
+  "record.refused_with_words": "Отказано, с вашите думи за taf: „{words}“",
   "record.removed.detail": "График, памет и ключ изтрити; името е свободно",
   "record.removed.title": "Премахнахте {taf}",
   "record.report.button": "Подайте сигнал за това плащане",

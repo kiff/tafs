@@ -780,7 +780,30 @@ final class TafsCloud {
         var coach: Coach?
         var notCounted: NotCounted?
         var note: String?
-        enum CodingKeys: String, CodingKey { case period, credits, runs, words, tafs, coach, notCounted = "not_counted", note }
+        /// The credits export (docs/accounts.md › The export): sent only to someone it answers (`billing.manage`), with
+        /// tafs cloud's words for it and for each period. Nil for anyone else, or from a tafs cloud without it.
+        var export: Export?
+        enum CodingKeys: String, CodingKey { case period, credits, runs, words, tafs, coach, notCounted = "not_counted", note, export }
+
+        struct Export: Decodable, Equatable {
+            struct Period: Decodable, Equatable {
+                /// "current" or "previous": the only periods the export takes.
+                let period: String
+                let label: String
+            }
+            let label: String
+            let periods: [Period]
+
+            /// Only the periods the export route answers, and none with no words: anything else is left out.
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                label = try c.decode(String.self, forKey: .label)
+                periods = ((try? c.decode([LenientItem<Period>].self, forKey: .periods)) ?? []).compactMap(\.value)
+                    .filter { ["current", "previous"].contains($0.period) && !$0.label.isEmpty }
+            }
+            init(label: String, periods: [Period]) { self.label = label; self.periods = periods }
+            enum CodingKeys: String, CodingKey { case label, periods }
+        }
 
         init(period: Period?, credits: Int, runs: Int = 0, words: String, tafs: [Taf] = [], coach: Coach? = nil, notCounted: NotCounted? = nil, note: String? = nil) {
             self.period = period; self.credits = credits; self.runs = runs; self.words = words; self.tafs = tafs; self.coach = coach
@@ -797,6 +820,7 @@ final class TafsCloud {
             coach = try? c.decodeIfPresent(Coach.self, forKey: .coach)
             notCounted = try? c.decodeIfPresent(NotCounted.self, forKey: .notCounted)
             note = (try? c.decodeIfPresent(String.self, forKey: .note)).flatMap { $0?.isEmpty == false ? $0 : nil }
+            export = (try? c.decodeIfPresent(Export.self, forKey: .export)).flatMap { $0?.periods.isEmpty == false ? $0 : nil }
         }
     }
 
@@ -862,6 +886,12 @@ final class TafsCloud {
         do {
             return try await send("GET", "/v1/usage/credits" + (previous ? "?period=previous" : ""))
         } catch let e as CloudError where e.status == 404 { return nil }
+    }
+
+    /// The period's credits as a spreadsheet file (`GET /v1/usage/credits.csv`), for whoever manages billing.
+    func creditsCSV(period: String) async throws -> Data {
+        guard period == "current" || period == "previous" else { throw CloudError(status: 400, message: Words.Error.badPath) }
+        return try await sendData("GET", "/v1/usage/credits.csv?period=\(period)", body: Optional<[String: String]>.none)
     }
 
     /// One taf's credits and runs in the period; nil from a tafs cloud without the read.

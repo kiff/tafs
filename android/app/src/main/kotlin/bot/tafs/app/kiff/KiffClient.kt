@@ -513,8 +513,9 @@ class KiffClient(
   /** The phone's signature on an answer, as KIFF checks it. */
   class AnswerSignature(val signedAt: String, val value: String)
 
-  private fun answerBody(nextStep: String?, signature: AnswerSignature?): JsonObject = buildJsonObject {
+  private fun answerBody(nextStep: String?, signature: AnswerSignature?, note: String? = null): JsonObject = buildJsonObject {
     nextStep?.let { put("next_step", it) }
+    note?.takeIf { it.isNotEmpty() }?.let { put("note", it) }
     signature?.let {
       put("signature", buildJsonObject {
         put("signed_at", it.signedAt)
@@ -549,9 +550,12 @@ class KiffClient(
     sendJson("POST", "/v1/me/card-exceptions/${escaped(id)}/approve-once", if (release == null) body else JsonObject(body + ("release" to release.json())))
   }
 
-  /** Refuses a held call; [nextStep] is one of the Card's next steps ("return first"). */
-  suspend fun reject(id: String, nextStep: String? = null, signature: AnswerSignature? = null) {
-    sendJson("POST", "/v1/me/card-exceptions/${escaped(id)}/reject", answerBody(nextStep, signature))
+  /**
+   * Refuses a held call; [nextStep] is one of the Card's next steps ("return first"), [note] the person's own words for the taf
+   * (Change on a mail send), signed by its hash in `kiff.answer.v1`.
+   */
+  suspend fun reject(id: String, nextStep: String? = null, signature: AnswerSignature? = null, note: String? = null) {
+    sendJson("POST", "/v1/me/card-exceptions/${escaped(id)}/reject", answerBody(nextStep, signature, note))
   }
 
   /**

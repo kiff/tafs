@@ -577,6 +577,17 @@ recorded or cancelled keep their own words (`PurchasesTest`, `PlanBuyPanelTest`)
   after one KIFF didn't record (`AppState.restoreShown`, read with Play's offers). Launch and sign-in
   already send what's unfinished, so an account that bought nothing has no Restore. A restore that
   finds nothing says "Nothing to restore.", never "Purchases restored." (`PurchaseOutcome.NothingToRestore`).
+  A Play read that fails (either kind, subscriptions or packs) is said as Play couldn't be read, never as nothing to
+  restore (`PlayBillingStore.held`). Each purchase's kind comes from the query that found it, so a cold Restore never
+  treats a subscription as a pack.
+- **A purchase made for another tafs account** on this Google account (KIFF answers `403 not_this_account`) says so
+  ("This purchase belongs to another tafs account…") and is **never finished here**: a pack isn't consumed on a phone
+  signed in to another account. A pack is acknowledged only (`StorePurchase.keep`), so Play doesn't refund it after three days
+  unacknowledged, and stays owned, where that account's Restore and KIFF can still find it (a failed acknowledgement is
+  tried again on the next Restore). A subscription is never acknowledged here (`PlayBillingStore.acknowledgesWhenKept`):
+  KIFF acknowledges one when it grants it, and one it can't grant is left for Play to refund rather than renew,
+  so a lost Play notice can't leave it paid and uncredited (`PurchasesTest.anotherAccountsPurchaseIsNeverFinishedHere`).
+  While it's held, this Google account can't buy that same pack again (Play says it's already owned).
 - **The First month pack** (`bot.tafs.credits.firstmonth`, KIFF's pack with `"once": true`) shows
   first among the packs, where the balance's `buy.first_month` is set and `ready`, its price its
   button (`UsageStore.firstMonthPack`, `repeatPacks`). Not ready, it isn't shown: never alone or
@@ -1194,6 +1205,25 @@ KIFF, and opens the trial with `PUT …/trial {n}` and no draft. On a trial that
 The install and go-back dialogs, and the trial chat's empty hint, say no Card (`version.install_body_cardless`, `version.go_back_body_cardless`, `chat.empty_cardless`). A Try
 answer with no draft that isn't `cardless` reads as one the app can't read, and nothing opens (the next Android release;
 iPhone and iPad, and the Mac, follow).
+**Going back from a version Coach installed itself** (install line B, behind tafs cloud's `TAFS_INSTALL_LINE_B`): tafs
+cloud's alert for it (`event: installed_unattended`, with `from`, `to`, `go_back`, `go_back_until` and `go_back_label`) gets a
+button named by `go_back_label` (`AlertPayload.parse`, `Alert.GoBack`). It's there only when every part is there and well formed,
+and the time hasn't passed; otherwise the alert shows with no button, and the app never makes up a way back. The button sends
+nothing from the notification. The way back stays in the app's private storage, kept out of backups (`GoBackKeep`), and the
+button's intent carries only the random key it's kept under. The launcher can be started by any app, so a way back built from an
+intent's extras is never taken; an unknown key, one already taken, or one for another taf gives nothing (`GoBackIntentTest`). It opens the taf's Versions (`AlertPayload.goBack`), where the alert's words and the same button
+wait at the top (`versions-go-back`), while the way back hasn't ended. It's kept beside the model's state (`AppModel.goBacks`),
+dropped at sign-out, and never offered to a view-only session. Tapping it sends `POST …/versions/{from}/go-back {token}`, signed
+as `…/live` is (the approval key behind the fingerprint, `KIFF-Device-Signature`; `AppModel.goBackFromCoach`).
+Backed out of the prompt, nothing is sent and the button stays. The app reads tafs cloud's
+answer by its `code`:
+- any other `go_back_*` (expired, used, for Cards that changed, …): nothing went back and the way back is spent, so the button goes,
+  and tafs cloud's `words` show, or the app's own line that version `from` didn't go live, until tafs cloud sends some;
+- `go_back_live_already`, or a 409 with no code from a tafs cloud before it: that version is live already, so it's done and
+  the versions are read again, with nothing said;
+- any other refusal (the check's `no_tool`, a 503 `cards_unread`): nothing was spent, so its words show and the button stays.
+
+As iPhone and iPad will (they follow); `CoachGoBackTest`, `GoBackIntentTest`.
 **A check that couldn't move:** if the version went live but the schedule's write failed, `…/live` or `/trial/install`
 answers `check_not_moved: {words, retry: {label, check: {tool, grant}}}`. Versions then shows tafs cloud's `words` at the
 top of the sheet (`check-not-moved`), with a button named by its `label` (`move-check`, "Move the check")
@@ -1410,6 +1440,20 @@ taf needs you and every taf halted, with sound, always; a taf answered someone, 
 tafs whose results include our phones (`Taf.results` has `app`; "N tafs ›" lists them); a reply
 wasn't sent, silent. Whatever the kind, a locked phone or watch shows only **A taf needs you** until it's unlocked; the examples here are what it shows unlocked.
 
+**A credits warning's button** (tafs#2793): the warning at 80% and 100% of a period's credits opens Plan & usage as before,
+and, when tafs cloud sends `action_open` (`packs` on Solo, `limit` on Company) with `action_label` in the person's language, it
+gets that one button: **Add a pack** opens Plan & usage with its packs brought into view, **Raise the limit** opens it at the
+top, where Raise the limit is. Nothing is bought or raised from the notification; buying and raising ask as they always do. No
+label, a place the app doesn't know, or an alert that doesn't open Plan & usage: no button (`Alert.Action`,
+`AlertPayload.usageAt`; `CreditsActionExportTest`).
+
+**Plan & usage's export** (tafs#2793): under Credits, tafs cloud's `export` from `GET /v1/usage/credits` draws its heading and a
+row per period (this one, the one before), in its words. tafs cloud sends it only to whoever manages billing, so no one else sees
+a row it would refuse. A tap asks `GET /v1/usage/credits.csv?period=…` with the person's session and offers the file through the
+share sheet (FileProvider, the app's cache, replaced each time). The file keeps tafs cloud's name only when it reads as
+`tafs-credits-<day>.csv`, never as a path; a body that isn't `text/csv` is never shared, and a refusal is said under the rows in
+tafs cloud's words (`AppModel.exportCredits`; `CreditsActionExportTest`, `CreditsExportRowsTest`). iPhone and iPad follow.
+
 **Turning alerts on** (`AppModel.turnOnAlerts`) asks for the phone's notification permission, then points the account's KIFF
 alert target at tafs cloud: a setup call signed with this phone's device key, never the approval key, so there's no
 fingerprint (Android 1.27.2; before, one signed a message nothing sent or checked). As on iPhone and iPad.
@@ -1488,6 +1532,20 @@ Settings › **Connect apps** (`ConnectAppsSheet`), as [coach.md](coach.md#conne
 
 **It opens at full height** from the first frame, saying "Loading…" where the list goes until tafs cloud's list is read,
 never as a small sheet that grows once the list comes (Android 1.27.11).
+
+**One row per app** (tafs cloud's `app`, `route` and `routes`, docs/api.md › Connect apps): when planque lists two routes
+to one app, our own registered app and the managed sign-in, tafs cloud sends one row, whose fields are the chosen route's, so
+Connect starts that route. The phone keeps one row per app across pages: **Show more** merges a later page's row for an app into
+the earlier one, as the iPhone does: the earlier row stays when it's the account's own and the later one isn't, else the later
+one takes its place, and the row keeps every route both pages listed (`mergedConnectApps`), so a connection made by the
+route page 2 doesn't show is still listed under it. Apps new to the list go under it; a row from a tafs cloud before it is kept by its
+`entry`. A row's connections are those of any of its routes, by entry or grant (`connectionsOf`), so a connection made through
+the route not chosen is still listed, and can be disconnected.
+
+**The ways' state** (docs/api.md, "The two ways"): when tafs cloud says the cloud browser isn't offered on the account
+(`available: false`), its card draws tafs cloud's `words.reason` where Connect would be; when no Chrome is paired
+(`paired: false`), the Chrome card reads "Pair a Chrome" and opens Account › Chrome, only where the account offers Chromes (planque lists them; `pairChromeIfOffered`), as the iPhone does. That card carries the confirm mark, since
+pairing is the person's own touch. When tafs cloud leaves `paired` out (it couldn't read the pairing, or it's a tafs cloud before it), the card offers no pairing on a guess; with neither field sent, the cards are as before.
 
 **The list, as on iPhone and iPad** (Android 1.20.3):
 - **Yours, then Discover.** The account's own apps (connected, signed in, or to sign in again) come first under **Yours**,
@@ -1657,6 +1715,11 @@ the fingerprint signs the draft (`signs.card == true`, not `takes: "none"`) and 
 title or text the card came with is never drawn, and the card's own title isn't drawn above them. **Both checks, neither alone:** Approve also needs KIFF's draft as this phone read it, the card's own, unsigned, holding no Card and at the words' `draft_version` (`AppModel.noAppApprovable`); until it's read the card says so, and a draft that disagrees reads as out of date, with no Approve. **No words, no Approve:**
 without all three, the card offers Decline only, says "Reading what it asks for…", and a minute on, that it couldn't be read,
 with Try again (`cardsWaiting` keeps such a card until its words come; `approveCoach` refuses it too, before any prompt).
+**A card tafs cloud read and marked as nothing to sign** (`signs` sent with `card: false`, and no checked words: a draft with no
+grant, which tafs cloud can't vouch for as "no app", such as a Card's approval that should have named its connection) says so
+at once, in `signs.words` when tafs cloud sends them, else that it couldn't be read, with Try again and Decline, never
+"Reading…" for a minute (`AppModel.unsignableNoAppCard`, `NoAppCardTest`). Try again reads Coach's chat again, so the card draws
+once tafs cloud names its grant.
 The app never treats a missing grant as "no app". Approve sends `{draft, shown_draft, session}` with **no `grant` key**,
 `shown_draft` being the words' `draft_version`, nothing in `can`, and signs only a `cards` step for that draft
 (`tafs.cards.v1`, `expectedApprovalMessage`); any other step is refused before a prompt. As the iPhone (tafs#2539) does.
@@ -1735,7 +1798,8 @@ what planque sent and refuses one that doesn't match (`PlanqueClient.digestCover
 `Grant.digestMatches`). Without `digest_v`, the digest covers the request alone (v1). With
 `digest_v: 2`, it covers `{"lang", "request", "text"}`, so the words the person reads (`text`, in
 their language) and that language are what's signed. An unknown version, or a v2 grant without its
-words or its language, never matches. Every request to planque carries the person's language
+words or its language, never matches. `digest_v` is the number 2; a `"2"` in quotes or `null` is an unknown version, as on
+iPhone and in planque. `GrantDigestVectorTest` holds Android to the shared `vectors/grant-digest.json`. Every request to planque carries the person's language
 (`Accept-Language`, as tafs cloud gets it), for the words planque writes. Nothing changes on screen
 until planque issues v2 grants; iOS checks the same. Each grant is checked against its own entry in
 planque's answer, by its place in the list, never by looking its id up (`PlanqueClient.pairedRaws`):
@@ -2517,6 +2581,9 @@ A simpler first run (Android 1.20), drawn from tafs cloud's words ([coach.md](co
     reads go on behind it, and the line goes once the card can be drawn (`CoachStartTest`). Try again starts a new minute (the
     follower that said it ends), a sign-in card that names no grant says the same under its button, and an account change ends
     the follower at once.
+  - **Why it wasn't drawn is logged once per card** when its minute passes, in the diagnostics Coach can read (`DriveDiagnostics`,
+    `AppModel.notDrawnWhy`): a no-app card marked unsignable, one still without its words, a grant planque doesn't list (with
+    how many it lists), or a card that names neither. Never an id or a word of the card.
   - **The approval sheet over Connect apps** reads planque again the same way while its connection isn't listed
     (`AppModel.followListApproval`), from Connect, a sign-in again or a card's key sheet: it read planque once and could stay on
     "Reading…". A minute in it says it couldn't be read, with Try again (`AppState.listApprovalNotRead`,

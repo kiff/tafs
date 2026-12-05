@@ -95,6 +95,7 @@
   "record.refused_by_you": "Refusé par vous · {at} · {summary}",
   "record.refused_next_step": "Refusé par vous · {at}, avec une étape suivante · {summary}",
   "record.refused_next_step_detail": "Refusé, avec une étape suivante pour le taf : {step}",
+  "record.refused_with_words": "Refusé, avec vos mots pour le taf : « {words} »",
   "record.removed.detail": "Planning, mémoire et clé supprimés ; nom libre",
   "record.removed.title": "Vous avez supprimé {taf}",
   "record.report.button": "Signaler ce paiement",
