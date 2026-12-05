@@ -38,7 +38,7 @@ export interface WayView {
    * absent when that wasn't read. `chrome`: always absent, the extension is every account's.
    */
   available?: boolean;
-  /** `chrome`: whether a Chrome is paired with the account; the apps link to Account › Chrome when it isn't. */
+  /** `chrome`: whether a Chrome is paired with the account; the apps link to Account › Chrome when it isn't. Absent when the grants weren't read. */
   paired?: boolean;
   words: { title: string; line: string; facts: string[]; status?: string; reason?: string };
 }
@@ -55,7 +55,8 @@ export function waysView(grants: ReadonlyArray<Pick<GrantView, "provider" | "req
   return [
     { way: "cloud", ...(cloudOffered !== undefined ? { available: cloudOffered } : {}),
       words: { ...wayWords("cloud", lang), facts: [w.browse_cloud_fact_fresh, w.browse_cloud_fact_sign_in], ...(cloudOffered === false ? { reason: w.browse_cloud_not_offered } : {}) } },
-    { way: "chrome", paired: paired !== undefined, words: { ...wayWords("chrome", lang), facts: [w.browse_chrome_fact_sign_ins, w.browse_chrome_fact_blocked],
+    // Unread grants say nothing of a pairing: the apps would send the person to pair a Chrome that may already be.
+    { way: "chrome", ...(grants ? { paired: paired !== undefined } : {}), words: { ...wayWords("chrome", lang), facts: [w.browse_chrome_fact_sign_ins, w.browse_chrome_fact_blocked],
       ...(paired ? { status: w.browse_chrome_paired(paired.request.browser!.chrome_name!.trim()) } : {}) } },
   ];
 }

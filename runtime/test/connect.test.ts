@@ -256,6 +256,18 @@ describe("Connect apps", () => {
       expect(oneRowPerApp([key, signIn].map((a) => a === key ? { ...a, proved: { at: "2026-12-01T00:00:00Z", how: "key" as const } } : a))[0]!.route).toBe("qonto-key@1");
     });
 
+    it("keeps a direct Stripe connection on a later page that brings a managed Stripe connection too", () => {
+      // planque lists its own Stripe on every page, as its reviewed entries: page 1 has it alone, a later page beside the
+      // managed Stripe the account also connected. Both pages' rows keep the direct connection's route, so an app that
+      // puts the later page's row in the earlier one's place never loses it.
+      const direct = app("stripe", "Stripe", "Stripe", { state: "connected", grant: "g-direct" });
+      const managed = app("connector:p:stripe", "stripe", "Stripe", { state: "connected", grant: "g-managed" });
+      const page1 = oneRowPerApp([direct])[0]!;
+      const page2 = oneRowPerApp([managed, direct])[0]!;
+      for (const row of [page1, page2]) expect(row).toMatchObject({ app: "stripe", entry: "stripe", route: "stripe", state: "connected", grant: "g-direct" });
+      expect(page2.routes.map((r) => [r.entry, r.kind, r.grant])).toEqual([["stripe", "own", "g-direct"], ["connector:p:stripe", "managed", "g-managed"]]);
+    });
+
     it("keeps the page's order, each row where its app first stood, and leaves an app with one route as it was", () => {
       const rows = oneRowPerApp([app("connector:p:slack", "slack", "Slack"), app("notion@1", "Notion", "Notion"), app("connector:p:notion", "notion", "Notion")]);
       expect(rows.map((r) => [r.app, r.route, r.routes.length])).toEqual([["slack", "connector:p:slack", 1], ["notion", "notion@1", 2]]);

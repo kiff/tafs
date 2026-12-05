@@ -181,7 +181,6 @@
       },
       {
         "way": "chrome",
-        "paired": false,
         "words": {
           "title": "Chrome extension",
           "line": "Works in your Chrome, where you're signed in.",

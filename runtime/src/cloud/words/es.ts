@@ -191,7 +191,7 @@ export const es: Words = {
   browse_cloud_line: "Funciona aunque tu ordenador esté apagado.",
   browse_cloud_fact_fresh: "Un navegador nuevo en cada ejecución, solo en los sitios que permitas.",
   browse_cloud_fact_sign_in: "Inicias sesión una vez, en una vista en directo. Tu contraseña nunca se guarda.",
-  browse_cloud_not_offered: "Aún no está disponible en esta cuenta",
+  browse_cloud_not_offered: "No está disponible en esta cuenta",
   browse_chrome_title: "Extensión de Chrome",
   browse_chrome_line: "Funciona en tu Chrome, donde ya has iniciado sesión.",
   browse_chrome_fact_sign_ins: "Usa las sesiones que ya tienes en tu Chrome. Tus contraseñas se quedan ahí.",

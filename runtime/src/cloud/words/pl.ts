@@ -191,7 +191,7 @@ export const pl: Words = {
   browse_cloud_line: "Działa, gdy Twój komputer jest wyłączony.",
   browse_cloud_fact_fresh: "Nowa przeglądarka przy każdym uruchomieniu, tylko na stronach, na które pozwolisz.",
   browse_cloud_fact_sign_in: "Logujesz się raz, w podglądzie na żywo. Twoje hasło nigdy nie jest przechowywane.",
-  browse_cloud_not_offered: "Jeszcze niedostępne na tym koncie",
+  browse_cloud_not_offered: "Niedostępne na tym koncie",
   browse_chrome_title: "Rozszerzenie Chrome",
   browse_chrome_line: "Działa w Twoim Chrome, gdzie jesteś zalogowany.",
   browse_chrome_fact_sign_ins: "Korzysta z logowań, które już są w Twoim Chrome. Twoje hasła zostają tam.",

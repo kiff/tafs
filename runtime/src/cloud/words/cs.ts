@@ -185,7 +185,7 @@ export const cs: Words = {
   browse_cloud_line: "Funguje, i když je váš počítač vypnutý.",
   browse_cloud_fact_fresh: "Nový prohlížeč pro každé spuštění, jen na webech, které povolíte.",
   browse_cloud_fact_sign_in: "Přihlásíte se jednou, v živém zobrazení. Vaše heslo se nikdy neukládá.",
-  browse_cloud_not_offered: "Pro tento účet zatím není k dispozici",
+  browse_cloud_not_offered: "Pro tento účet není k dispozici",
   browse_chrome_title: "Rozšíření pro Chrome",
   browse_chrome_line: "Funguje ve vašem Chromu, kde jste přihlášeni.",
   browse_chrome_fact_sign_ins: "Používá přihlášení, která už máte v Chromu. Vaše hesla zůstávají tam.",

@@ -185,7 +185,7 @@ export const zhHant: Words = {
   browse_cloud_line: "即使您的電腦關機也能運作。",
   browse_cloud_fact_fresh: "每次執行都用全新的瀏覽器，而且只在您允許的網站上。",
   browse_cloud_fact_sign_in: "您只需在即時檢視中登入一次。您的密碼絕不會被保存。",
-  browse_cloud_not_offered: "此帳戶尚未提供",
+  browse_cloud_not_offered: "此帳戶未提供",
   browse_chrome_title: "Chrome 擴充功能",
   browse_chrome_line: "在您已登入的 Chrome 中運作。",
   browse_chrome_fact_sign_ins: "使用您 Chrome 中既有的登入資訊。您的密碼仍留在那裡。",

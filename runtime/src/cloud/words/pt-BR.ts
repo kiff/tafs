@@ -140,7 +140,7 @@ export const ptBR: Words = {
   browse_cloud_line: "Funciona com o computador desligado.",
   browse_cloud_fact_fresh: "Um navegador novo em cada execução, só nos sites que você permitir.",
   browse_cloud_fact_sign_in: "Você entra uma vez, em uma vista ao vivo. Sua senha nunca é guardada.",
-  browse_cloud_not_offered: "Ainda não disponível nesta conta",
+  browse_cloud_not_offered: "Não disponível nesta conta",
   browse_chrome_title: "Extensão do Chrome",
   browse_chrome_line: "Funciona no seu Chrome, onde você já está conectado.",
   browse_chrome_fact_sign_ins: "Usa os logins que já estão no seu Chrome. Suas senhas ficam lá.",

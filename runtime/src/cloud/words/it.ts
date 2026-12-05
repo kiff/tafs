@@ -191,7 +191,7 @@ export const it: Words = {
   browse_cloud_line: "Funziona mentre il tuo computer è spento.",
   browse_cloud_fact_fresh: "Un browser nuovo per ogni esecuzione, solo sui siti che consenti.",
   browse_cloud_fact_sign_in: "Accedi una volta, in una vista dal vivo. La tua password non viene mai conservata.",
-  browse_cloud_not_offered: "Non ancora disponibile su questo account",
+  browse_cloud_not_offered: "Non disponibile su questo account",
   browse_chrome_title: "Estensione di Chrome",
   browse_chrome_line: "Funziona nel tuo Chrome, dove hai già effettuato l'accesso.",
   browse_chrome_fact_sign_ins: "Usa gli accessi già presenti nel tuo Chrome. Le tue password restano lì.",

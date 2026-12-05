@@ -206,7 +206,7 @@ export const en = {
   browse_cloud_fact_fresh: "A fresh browser for each run, only on the sites you allow.",
   browse_cloud_fact_sign_in: "You sign in once, in a live view. Your password is never kept.",
   // The hosted browser isn't offered on the account yet (planque's PLANQUE_BROWSER_OFFER): Connect apps' cloud way, in its Connect's place.
-  browse_cloud_not_offered: "Not offered on this account yet",
+  browse_cloud_not_offered: "Not offered on this account",
   browse_chrome_title: "Chrome extension",
   browse_chrome_line: "Works in your Chrome, where you're signed in.",
   browse_chrome_fact_sign_ins: "Uses the sign-ins already in your Chrome. Your passwords stay there.",
