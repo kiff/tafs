@@ -2099,6 +2099,7 @@
     <string name="record_refused_by_you">Rechazada por ti · %1$s · %2$s</string>
     <string name="record_refused_next_step">Rechazada por ti · %1$s, con un siguiente paso · %2$s</string>
     <string name="record_refused_next_step_detail">Rechazada, con un siguiente paso para el taf: %1$s</string>
+    <string name="record_refused_with_words">Rechazada, con tus palabras para el taf: «%1$s»</string>
     <string name="record_removed_detail">Programación, memoria y clave eliminadas; nombre libre</string>
     <string name="record_removed_title">Eliminaste %1$s</string>
     <string name="record_report_button">Informar de este pago</string>

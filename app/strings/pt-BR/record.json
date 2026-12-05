@@ -20,6 +20,7 @@
   "record.not_sent_nothing_reached_why": "{allowed}, mas não foi possível enviar: nada chegou ao app{why}",
   "record.refused_by_you": "Recusada por você · {at} · {summary}",
   "record.refused_next_step": "Recusada por você · {at}, com um próximo passo · {summary}",
+  "record.refused_with_words": "Recusada, com suas palavras para o taf: “{words}”",
   "record.removed.detail": "Agendamento, memória e chave excluídos; nome livre",
   "record.search_hint": "Pesquisar por pedido, fatura, valor ou ação",
   "record.sent_waiting": "{allowed}, e enviado: aguardando a resposta do app",

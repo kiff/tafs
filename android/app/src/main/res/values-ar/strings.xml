@@ -2359,6 +2359,7 @@
     <string name="record_refused_by_you">رفضته · %1$s · %2$s</string>
     <string name="record_refused_next_step">رفضته · %1$s، مع خطوة تالية · %2$s</string>
     <string name="record_refused_next_step_detail">مرفوض، مع خطوة تالية للـ taf: %1$s</string>
+    <string name="record_refused_with_words">مرفوض، مع كلماتك للـ taf: «%1$s»</string>
     <string name="record_removed_detail">حُذف الجدول والذاكرة والمفتاح؛ والاسم متاح</string>
     <string name="record_removed_title">أزلت %1$s</string>
     <string name="record_report_button">الإبلاغ عن هذه الدفعة</string>

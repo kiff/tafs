@@ -2164,6 +2164,7 @@
     <string name="record_refused_by_you">Refuzat de dvs. · %1$s · %2$s</string>
     <string name="record_refused_next_step">Refuzat de dvs. · %1$s, cu un pas următor · %2$s</string>
     <string name="record_refused_next_step_detail">Refuzat, cu un pas următor pentru taf: %1$s</string>
+    <string name="record_refused_with_words">Refuzat, cu cuvintele dvs. pentru taf: „%1$s”</string>
     <string name="record_removed_detail">Program, memorie și cheie șterse; nume liber</string>
     <string name="record_removed_title">Ați eliminat %1$s</string>
     <string name="record_report_button">Raportați această plată</string>

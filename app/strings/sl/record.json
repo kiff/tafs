@@ -101,6 +101,7 @@
   "record.refused_by_you": "Zavrnili ste vi · {at} · {summary}",
   "record.refused_next_step": "Zavrnili ste vi · {at}, z naslednjim korakom · {summary}",
   "record.refused_next_step_detail": "Zavrnjeno, z naslednjim korakom za taf: {step}",
+  "record.refused_with_words": "Zavrnjeno, z vašimi besedami za taf: »{words}«",
   "record.removed.detail": "Urnik, spomin in ključ izbrisani; ime je prosto",
   "record.removed.title": "Odstranili ste {taf}",
   "record.report.button": "Prijavi to plačilo",

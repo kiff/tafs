@@ -2099,6 +2099,7 @@
     <string name="record_refused_by_you">Одбиено од тебе · %1$s · %2$s</string>
     <string name="record_refused_next_step">Одбиено од тебе · %1$s, со следен чекор · %2$s</string>
     <string name="record_refused_next_step_detail">Одбиено, со следен чекор за tafот: %1$s</string>
+    <string name="record_refused_with_words">Одбиено, со вашите зборови за tafот: „%1$s“</string>
     <string name="record_removed_detail">Распоредот, меморијата и клучот се избришани; името е слободно</string>
     <string name="record_removed_title">Го отстрани %1$s</string>
     <string name="record_report_button">Пријави го ова плаќање</string>

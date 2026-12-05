@@ -2099,6 +2099,7 @@
     <string name="record_refused_by_you">तपाईंले अस्वीकार गर्नुभयो · %1$s · %2$s</string>
     <string name="record_refused_next_step">तपाईंले अस्वीकार गर्नुभयो · %1$s, अर्को चरणसहित · %2$s</string>
     <string name="record_refused_next_step_detail">अस्वीकृत, taf का लागि अर्को चरणसहित: %1$s</string>
+    <string name="record_refused_with_words">अस्वीकृत, taf का लागि तपाईंका शब्दसहित: “%1$s”</string>
     <string name="record_removed_detail">तालिका, मेमोरी र कुञ्जी मेटिए; नाम खाली</string>
     <string name="record_removed_title">तपाईंले %1$s हटाउनुभयो</string>
     <string name="record_report_button">यो भुक्तानी रिपोर्ट गर्नुहोस्</string>

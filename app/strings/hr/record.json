@@ -98,6 +98,7 @@
   "record.refused_by_you": "Odbili ste · {at} · {summary}",
   "record.refused_next_step": "Odbili ste · {at}, sa sljedećim korakom · {summary}",
   "record.refused_next_step_detail": "Odbijeno, sa sljedećim korakom za taf: {step}",
+  "record.refused_with_words": "Odbijeno, s vašim riječima za taf: „{words}”",
   "record.removed.detail": "Raspored, memorija i ključ izbrisani; naziv slobodan",
   "record.removed.title": "Uklonili ste taf {taf}",
   "record.report.button": "Prijavite ovo plaćanje",

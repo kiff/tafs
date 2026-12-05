@@ -2164,6 +2164,7 @@
     <string name="record_refused_by_you">נדחה על ידך · %1$s · %2$s</string>
     <string name="record_refused_next_step">נדחה על ידך · %1$s, עם צעד הבא · %2$s</string>
     <string name="record_refused_next_step_detail">נדחה, עם צעד הבא ל-taf: %1$s</string>
+    <string name="record_refused_with_words">נדחה, עם המילים שלך ל-taf: ״%1$s״</string>
     <string name="record_removed_detail">התזמון, הזיכרון והמפתח נמחקו; השם פנוי</string>
     <string name="record_removed_title">הסרת את %1$s</string>
     <string name="record_report_button">דיווח על התשלום הזה</string>

@@ -522832,6 +522832,269 @@
         }
       }
     },
+    "record.refused_with_words": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرفوض، مع كلماتك للـ taf: «%1$@»"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rədd edildi, taf üçün sizin sözlərinizlə: “%1$@”"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отказано, с вашите думи за taf: „%1$@“"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্রত্যাখ্যাত, taf-এর জন্য আপনার কথাসহ: “%1$@”"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rebutjat, amb les teves paraules per al taf: «%1$@»"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odmítnuto, s vašimi slovy pro taf: „%1$@“"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgelehnt, mit deinen Worten für den taf: „%1$@“"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refused, with your words for the taf: “%1$@”"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechazada, con tus palabras para el taf: «%1$@»"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keeldutud, sinu sõnadega tafile: „%1$@”"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refusé, avec vos mots pour le taf : « %1$@ »"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נדחה, עם המילים שלך ל-taf: ״%1$@״"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अस्वीकार, taf के लिए आपके शब्दों के साथ: “%1$@”"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odbijeno, s vašim riječima za taf: „%1$@”"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elutasítva, a te szavaiddal a tafnak: „%1$@”"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մերժված է՝ ձեր խոսքերով taf-ի համար՝ «%1$@»"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ditolak, dengan kata-kata Anda untuk taf: “%1$@”"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rifiutata, con le tue parole per il taf: «%1$@»"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒否、tafへのあなたの言葉：「%1$@」"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "უარყოფილია, თქვენი სიტყვებით taf-ისთვის: „%1$@“"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បានបដិសេធ ជាមួយពាក្យរបស់អ្នកសម្រាប់ taf៖ «%1$@»"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거절했고, taf에게 전한 말: “%1$@”"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ປະຕິເສດ, ພ້ອມຄຳເວົ້າຂອງທ່ານເຖິງ taf: “%1$@”"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atmesta, su jūsų žodžiais taf: „%1$@“"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atteikts, ar jūsu vārdiem taf: “%1$@”"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одбиено, со вашите зборови за tafот: „%1$@“"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Татгалзсан, taf-д хэлсэн таны үгтэй: «%1$@»"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अस्वीकृत, taf का लागि तपाईंका शब्दसहित: “%1$@”"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geweigerd, met je woorden voor het taf: ‘%1$@’"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odrzucone, z Twoimi słowami dla tafa: „%1$@”"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recusada, com as suas palavras para o taf: «%1$@»"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recusada, com suas palavras para o taf: “%1$@”"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refuzat, cu cuvintele dvs. pentru taf: „%1$@”"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odmietnuté, s vašimi slovami pre taf: „%1$@“"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zavrnjeno, z vašimi besedami za taf: »%1$@«"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refuzuar, me fjalët tuaja për taf-in: “%1$@”"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odbijeno, sa vašim rečima za taf: „%1$@“"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปฏิเสธ พร้อมข้อความของคุณถึง taf: “%1$@”"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ret edildi, taf üçin siziň sözleriňiz bilen: “%1$@”"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reddedildi, taf için sizin sözlerinizle: “%1$@”"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسترد، taf کے لیے آپ کے الفاظ کے ساتھ: “%1$@”"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã từ chối, kèm lời nhắn của bạn cho taf: “%1$@”"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拒絕，並轉告 taf 您的話：「%1$@」"
+          }
+        }
+      }
+    },
     "record.removed.detail": {
       "extractionState": "manual",
       "localizations": {

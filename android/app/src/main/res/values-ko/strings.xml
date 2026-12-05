@@ -2034,6 +2034,7 @@
     <string name="record_refused_by_you">내가 거절함 · %1$s · %2$s</string>
     <string name="record_refused_next_step">내가 거절함 · %1$s, 다음 단계 포함 · %2$s</string>
     <string name="record_refused_next_step_detail">거절했고, taf의 다음 단계: %1$s</string>
+    <string name="record_refused_with_words">거절했고, taf에게 전한 말: “%1$s”</string>
     <string name="record_removed_detail">일정, 기억, 키 삭제됨; 이름 사용 가능</string>
     <string name="record_removed_title">%1$s을(를) 삭제했습니다</string>
     <string name="record_report_button">이 결제 신고</string>

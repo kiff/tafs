@@ -2229,6 +2229,7 @@
     <string name="record_refused_by_you">Odrzucone przez Ciebie · %1$s · %2$s</string>
     <string name="record_refused_next_step">Odrzucone przez Ciebie · %1$s, z kolejnym krokiem · %2$s</string>
     <string name="record_refused_next_step_detail">Odrzucone, z kolejnym krokiem dla tafa: %1$s</string>
+    <string name="record_refused_with_words">Odrzucone, z Twoimi słowami dla tafa: „%1$s”</string>
     <string name="record_removed_detail">Harmonogram, pamięć i klucz usunięte; nazwa wolna</string>
     <string name="record_removed_title">Usunięto %1$s</string>
     <string name="record_report_button">Zgłoś tę płatność</string>

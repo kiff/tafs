@@ -95,6 +95,7 @@
   "record.refused_by_you": "Rechazada por ti · {at} · {summary}",
   "record.refused_next_step": "Rechazada por ti · {at}, con un siguiente paso · {summary}",
   "record.refused_next_step_detail": "Rechazada, con un siguiente paso para el taf: {step}",
+  "record.refused_with_words": "Rechazada, con tus palabras para el taf: «{words}»",
   "record.removed.detail": "Programación, memoria y clave eliminadas; nombre libre",
   "record.removed.title": "Eliminaste {taf}",
   "record.report.button": "Informar de este pago",

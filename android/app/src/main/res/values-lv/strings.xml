@@ -2164,6 +2164,7 @@
     <string name="record_refused_by_you">Tu atteici · %1$s · %2$s</string>
     <string name="record_refused_next_step">Tu atteici · %1$s, ar nākamo soli · %2$s</string>
     <string name="record_refused_next_step_detail">Atteikts, ar nākamo soli taf: %1$s</string>
+    <string name="record_refused_with_words">Atteikts, ar jūsu vārdiem taf: “%1$s”</string>
     <string name="record_removed_detail">Grafiks, atmiņa un atslēga dzēsti; nosaukums brīvs</string>
     <string name="record_removed_title">Tu noņēmi %1$s</string>
     <string name="record_report_button">Ziņot par šo maksājumu</string>

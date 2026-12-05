@@ -95,6 +95,7 @@
   "record.refused_by_you": "Մերժված է ձեր կողմից · {at} · {summary}",
   "record.refused_next_step": "Մերժված է ձեր կողմից · {at}, հաջորդ քայլով · {summary}",
   "record.refused_next_step_detail": "Մերժված է՝ taf-ի համար հաջորդ քայլով՝ {step}",
+  "record.refused_with_words": "Մերժված է՝ ձեր խոսքերով taf-ի համար՝ «{words}»",
   "record.removed.detail": "Ժամանակացույցը, հիշողությունը և բանալին ջնջվեցին․ անունը ազատ է",
   "record.removed.title": "Դուք հեռացրիք {taf}-ը",
   "record.report.button": "Հաղորդեք այս վճարման մասին",

@@ -2034,6 +2034,7 @@
     <string name="record_refused_by_you">คุณปฏิเสธ · %1$s · %2$s</string>
     <string name="record_refused_next_step">คุณปฏิเสธ · %1$s พร้อมขั้นตอนถัดไป · %2$s</string>
     <string name="record_refused_next_step_detail">ปฏิเสธ พร้อมขั้นตอนถัดไปสำหรับ taf: %1$s</string>
+    <string name="record_refused_with_words">ปฏิเสธ พร้อมข้อความของคุณถึง taf: “%1$s”</string>
     <string name="record_removed_detail">ลบกำหนดการ ความจำ และกุญแจแล้ว ชื่อว่าง</string>
     <string name="record_removed_title">คุณนำ %1$s ออก</string>
     <string name="record_report_button">รายงานการชำระเงินนี้</string>

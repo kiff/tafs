@@ -95,6 +95,7 @@
   "record.refused_by_you": "Siz ret etdiňiz · {at} · {summary}",
   "record.refused_next_step": "Siz indiki ädim bilen ret etdiňiz · {at} · {summary}",
   "record.refused_next_step_detail": "Ret edildi, taf üçin indiki ädim bilen: {step}",
+  "record.refused_with_words": "Ret edildi, taf üçin siziň sözleriňiz bilen: “{words}”",
   "record.removed.detail": "Tertip, ýat we açar pozuldy; at boş",
   "record.removed.title": "Siz {taf}-y aýyrdyňyz",
   "record.report.button": "Bu töleg barada habar beriň",

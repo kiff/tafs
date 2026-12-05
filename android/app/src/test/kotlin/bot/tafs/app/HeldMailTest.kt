@@ -173,7 +173,7 @@ class HeldMailTest {
     assertNotNull(sent["signature"])
     // The Record keeps the person's words as signed, never as a Card next step.
     val kept = m.state.value.record.first()
-    assertEquals(bot.tafs.app.model.Words.NeedsYou.changeConfirm("make it shorter"), kept.detail)
+    assertEquals(bot.tafs.app.model.Words.Record.refusedWithWords("make it shorter"), kept.detail)
     assertFalse(kept.detail, kept.detail.contains(bot.tafs.app.model.Words.Record.refusedNextStepDetail(step = "make it shorter")))
   }
 

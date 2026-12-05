@@ -2034,6 +2034,7 @@
     <string name="record_refused_by_you">Bạn đã từ chối · %1$s · %2$s</string>
     <string name="record_refused_next_step">Bạn đã từ chối · %1$s, kèm bước tiếp theo · %2$s</string>
     <string name="record_refused_next_step_detail">Đã từ chối, kèm bước tiếp theo cho taf: %1$s</string>
+    <string name="record_refused_with_words">Đã từ chối, kèm lời nhắn của bạn cho taf: “%1$s”</string>
     <string name="record_removed_detail">Lịch, bộ nhớ và khóa đã bị xóa; tên được giải phóng</string>
     <string name="record_removed_title">Bạn đã gỡ %1$s</string>
     <string name="record_report_button">Báo cáo khoản thanh toán này</string>

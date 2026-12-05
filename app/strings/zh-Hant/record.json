@@ -92,6 +92,7 @@
   "record.refused_by_you": "由您拒絕 · {at} · {summary}",
   "record.refused_next_step": "由您拒絕 · {at}，附下一步 · {summary}",
   "record.refused_next_step_detail": "已拒絕，並為 taf 指示下一步：{step}",
+  "record.refused_with_words": "已拒絕，並轉告 taf 您的話：「{words}」",
   "record.removed.detail": "排程、記憶和金鑰已刪除；名稱已釋出",
   "record.removed.title": "您移除了 {taf}",
   "record.report.button": "回報此筆付款",

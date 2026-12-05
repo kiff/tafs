@@ -95,6 +95,7 @@
   "record.refused_by_you": "Та татгалзсан · {at} · {summary}",
   "record.refused_next_step": "Та татгалзсан · {at}, дараагийн алхамтай · {summary}",
   "record.refused_next_step_detail": "Татгалзсан, taf-д зориулсан дараагийн алхамтай: {step}",
+  "record.refused_with_words": "Татгалзсан, taf-д хэлсэн таны үгтэй: «{words}»",
   "record.removed.detail": "Хуваарь, санах ой, түлхүүр устсан; нэр сул",
   "record.removed.title": "Та {taf}-ыг хассан",
   "record.report.button": "Энэ төлбөрийг мэдэгдэх",

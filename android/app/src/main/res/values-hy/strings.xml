@@ -2099,6 +2099,7 @@
     <string name="record_refused_by_you">Մերժված է ձեր կողմից · %1$s · %2$s</string>
     <string name="record_refused_next_step">Մերժված է ձեր կողմից · %1$s, հաջորդ քայլով · %2$s</string>
     <string name="record_refused_next_step_detail">Մերժված է՝ taf-ի համար հաջորդ քայլով՝ %1$s</string>
+    <string name="record_refused_with_words">Մերժված է՝ ձեր խոսքերով taf-ի համար՝ «%1$s»</string>
     <string name="record_removed_detail">Ժամանակացույցը, հիշողությունը և բանալին ջնջվեցին․ անունը ազատ է</string>
     <string name="record_removed_title">Դուք հեռացրիք %1$s-ը</string>
     <string name="record_report_button">Հաղորդեք այս վճարման մասին</string>

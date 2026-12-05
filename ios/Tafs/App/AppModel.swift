@@ -4445,9 +4445,9 @@ final class AppModel: ObservableObject {
             decide(call, .refused, Words.Record.refusedByYou(at: "\(when)", summary: "\(call.proposed.summary)"), call.reason, signature: signature)
             if let i { tafs[i].now = Words.Taf.Now.refused(summary: call.proposed.summary) }
         case .change(let words):
-            // The Record keeps the person's words as they were signed: what the taf was told.
+            // The Record keeps the person's words as they were signed, as what happened: what the taf was told.
             decide(call, .refused, Words.Record.refusedByYou(at: "\(when)", summary: "\(call.proposed.summary)"),
-                   Words.NeedsYou.changeConfirm(words: words), signature: signature)
+                   Words.Record.refusedWithWords(words: words), signature: signature)
             if let i { tafs[i].now = Words.Taf.Now.refused(summary: call.proposed.summary) }
         }
         if let i, tafs[i].state == .waiting, !held.contains(where: { $0.tafID == call.tafID }) {

@@ -2099,6 +2099,7 @@
     <string name="record_refused_by_you">Siz reddettiniz · %1$s · %2$s</string>
     <string name="record_refused_next_step">Siz reddettiniz · %1$s, bir sonraki adımla · %2$s</string>
     <string name="record_refused_next_step_detail">Reddedildi, taf için bir sonraki adımla: %1$s</string>
+    <string name="record_refused_with_words">Reddedildi, taf için sizin sözlerinizle: “%1$s”</string>
     <string name="record_removed_detail">Zamanlama, bellek ve anahtar silindi; ad serbest</string>
     <string name="record_removed_title">%1$s taf\'ını kaldırdınız</string>
     <string name="record_report_button">Bu ödemeyi bildirin</string>

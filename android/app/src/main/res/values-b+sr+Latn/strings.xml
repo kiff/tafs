@@ -2164,6 +2164,7 @@
     <string name="record_refused_by_you">Odbili ste · %1$s · %2$s</string>
     <string name="record_refused_next_step">Odbili ste · %1$s, sa sledećim korakom · %2$s</string>
     <string name="record_refused_next_step_detail">Odbijeno, sa sledećim korakom za taf: %1$s</string>
+    <string name="record_refused_with_words">Odbijeno, sa vašim rečima za taf: „%1$s“</string>
     <string name="record_removed_detail">Raspored, memorija i ključ izbrisani; naziv slobodan</string>
     <string name="record_removed_title">Uklonili ste taf %1$s</string>
     <string name="record_report_button">Prijavite ovo plaćanje</string>

@@ -2099,6 +2099,7 @@
     <string name="record_refused_by_you">آپ نے مسترد کیا · %1$s · %2$s</string>
     <string name="record_refused_next_step">آپ نے مسترد کیا · %1$s، اگلے قدم کے ساتھ · %2$s</string>
     <string name="record_refused_next_step_detail">مسترد، taf کے لیے اگلے قدم کے ساتھ: %1$s</string>
+    <string name="record_refused_with_words">مسترد، taf کے لیے آپ کے الفاظ کے ساتھ: “%1$s”</string>
     <string name="record_removed_detail">شیڈول، میموری اور کلید حذف؛ نام خالی</string>
     <string name="record_removed_title">آپ نے %1$s ہٹا دیا</string>
     <string name="record_report_button">اس ادائیگی کی رپورٹ کریں</string>

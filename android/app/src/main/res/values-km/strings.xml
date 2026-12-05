@@ -2034,6 +2034,7 @@
     <string name="record_refused_by_you">អ្នកបានបដិសេធ · %1$s · %2$s</string>
     <string name="record_refused_next_step">អ្នកបានបដិសេធ · %1$s ជាមួយជំហានបន្ទាប់ · %2$s</string>
     <string name="record_refused_next_step_detail">បានបដិសេធ ជាមួយជំហានបន្ទាប់សម្រាប់ taf៖ %1$s</string>
+    <string name="record_refused_with_words">បានបដិសេធ ជាមួយពាក្យរបស់អ្នកសម្រាប់ taf៖ «%1$s»</string>
     <string name="record_removed_detail">កាលវិភាគ ការចងចាំ និងកូនសោត្រូវបានលុប; ឈ្មោះទំនេរ</string>
     <string name="record_removed_title">អ្នកបានដក %1$s ចេញ</string>
     <string name="record_report_button">រាយការណ៍ការទូទាត់នេះ</string>

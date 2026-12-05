@@ -92,6 +92,7 @@
   "record.refused_by_you": "ທ່ານປະຕິເສດ · {at} · {summary}",
   "record.refused_next_step": "ທ່ານປະຕິເສດ · {at}, ພ້ອມຂັ້ນຕອນຕໍ່ໄປ · {summary}",
   "record.refused_next_step_detail": "ປະຕິເສດ, ພ້ອມຂັ້ນຕອນຕໍ່ໄປສຳລັບ taf: {step}",
+  "record.refused_with_words": "ປະຕິເສດ, ພ້ອມຄຳເວົ້າຂອງທ່ານເຖິງ taf: “{words}”",
   "record.removed.detail": "ຕາຕະລາງ, ຄວາມຈຳ ແລະ ກຸນແຈຖືກລຶບ; ຊື່ວ່າງ",
   "record.removed.title": "ທ່ານເອົາ {taf} ອອກ",
   "record.report.button": "ລາຍງານການຈ່າຍເງິນນີ້",

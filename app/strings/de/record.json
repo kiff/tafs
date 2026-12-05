@@ -95,6 +95,7 @@
   "record.refused_by_you": "Von dir abgelehnt · {at} · {summary}",
   "record.refused_next_step": "Von dir abgelehnt · {at}, mit einem nächsten Schritt · {summary}",
   "record.refused_next_step_detail": "Abgelehnt, mit einem nächsten Schritt für den taf: {step}",
+  "record.refused_with_words": "Abgelehnt, mit deinen Worten für den taf: „{words}“",
   "record.removed.detail": "Zeitplan, Gedächtnis und Schlüssel gelöscht; Name frei",
   "record.removed.title": "Du hast {taf} entfernt",
   "record.report.button": "Diese Zahlung melden",

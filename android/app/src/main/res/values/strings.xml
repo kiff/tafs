@@ -2099,6 +2099,7 @@
     <string name="record_refused_by_you">Refused by you · %1$s · %2$s</string>
     <string name="record_refused_next_step">Refused by you · %1$s, with a next step · %2$s</string>
     <string name="record_refused_next_step_detail">Refused, with a next step for the taf: %1$s</string>
+    <string name="record_refused_with_words">Refused, with your words for the taf: “%1$s”</string>
     <string name="record_removed_detail">Schedule, memory and key deleted; name free</string>
     <string name="record_removed_title">You removed %1$s</string>
     <string name="record_report_button">Report this payment</string>

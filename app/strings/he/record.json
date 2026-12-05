@@ -98,6 +98,7 @@
   "record.refused_by_you": "נדחה על ידך · {at} · {summary}",
   "record.refused_next_step": "נדחה על ידך · {at}, עם צעד הבא · {summary}",
   "record.refused_next_step_detail": "נדחה, עם צעד הבא ל-taf: {step}",
+  "record.refused_with_words": "נדחה, עם המילים שלך ל-taf: ״{words}״",
   "record.removed.detail": "התזמון, הזיכרון והמפתח נמחקו; השם פנוי",
   "record.removed.title": "הסרת את {taf}",
   "record.report.button": "דיווח על התשלום הזה",

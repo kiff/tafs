@@ -2099,6 +2099,7 @@
     <string name="record_refused_by_you">Te elutasítottad · %1$s · %2$s</string>
     <string name="record_refused_next_step">Te elutasítottad · %1$s, egy következő lépéssel · %2$s</string>
     <string name="record_refused_next_step_detail">Elutasítva, egy következő lépéssel a tafnak: %1$s</string>
+    <string name="record_refused_with_words">Elutasítva, a te szavaiddal a tafnak: „%1$s”</string>
     <string name="record_removed_detail">Ütemezés, memória és kulcs törölve; a név szabad</string>
     <string name="record_removed_title">Eltávolítottad: %1$s</string>
     <string name="record_report_button">Fizetés jelentése</string>

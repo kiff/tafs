@@ -92,6 +92,7 @@
   "record.refused_by_you": "Bạn đã từ chối · {at} · {summary}",
   "record.refused_next_step": "Bạn đã từ chối · {at}, kèm bước tiếp theo · {summary}",
   "record.refused_next_step_detail": "Đã từ chối, kèm bước tiếp theo cho taf: {step}",
+  "record.refused_with_words": "Đã từ chối, kèm lời nhắn của bạn cho taf: “{words}”",
   "record.removed.detail": "Lịch, bộ nhớ và khóa đã bị xóa; tên được giải phóng",
   "record.removed.title": "Bạn đã gỡ {taf}",
   "record.report.button": "Báo cáo khoản thanh toán này",

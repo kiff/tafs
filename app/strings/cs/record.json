@@ -98,6 +98,7 @@
   "record.refused_by_you": "Odmítli jste · {at} · {summary}",
   "record.refused_next_step": "Odmítli jste · {at}, s dalším krokem · {summary}",
   "record.refused_next_step_detail": "Odmítnuto, s dalším krokem pro taf: {step}",
+  "record.refused_with_words": "Odmítnuto, s vašimi slovy pro taf: „{words}“",
   "record.removed.detail": "Plán, paměť a klíč smazány; název je volný",
   "record.removed.title": "Odstranili jste {taf}",
   "record.report.button": "Nahlásit tuto platbu",

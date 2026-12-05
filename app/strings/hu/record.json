@@ -95,6 +95,7 @@
   "record.refused_by_you": "Te elutasítottad · {at} · {summary}",
   "record.refused_next_step": "Te elutasítottad · {at}, egy következő lépéssel · {summary}",
   "record.refused_next_step_detail": "Elutasítva, egy következő lépéssel a tafnak: {step}",
+  "record.refused_with_words": "Elutasítva, a te szavaiddal a tafnak: „{words}”",
   "record.removed.detail": "Ütemezés, memória és kulcs törölve; a név szabad",
   "record.removed.title": "Eltávolítottad: {taf}",
   "record.report.button": "Fizetés jelentése",
