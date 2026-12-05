@@ -1,0 +1,1 @@
+- **iPhone, iPad and Mac: Coach's card answers carry the confirm mark.** A confirm card's options, Agree on a rules notice among them, and the questions' Send answer only to the person's own touch (docs/drive.md).

@@ -38,6 +38,8 @@ struct QuestionsCard: View {
                 WrapRow(spacing: 12) {
                     Button { send() } label: { Text(Words.Coach.Questions.send) }
                         .buttonStyle(PrimaryButtonStyle())
+                        // The questions' answer carries the confirm mark (docs/drive.md).
+                        .confirming()
                         .disabled(answeredCount < questions.count || busy)
                     Button {
                         chatting = true

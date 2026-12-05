@@ -1527,6 +1527,9 @@ struct SetupComponentView: View {
                         // Setup at work doesn't stop a tap: the answer waits for it (kiff/tafs#236, item 2).
                         .disabled(model.isAnswered(c))
                         .opacity(model.isAnswered(c) ? 0.45 : 1)
+                        // An answer to Coach's card, Agree on a rules notice among them, carries the confirm mark
+                        // (docs/drive.md): only the person's own touch answers it.
+                        .drivable(option.label, confirm: true)
                     }
                 }
                 CardNote(id: c.id)

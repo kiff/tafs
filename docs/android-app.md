@@ -1701,6 +1701,11 @@ the fingerprint signs the draft (`signs.card == true`, not `takes: "none"`) and 
 title or text the card came with is never drawn, and the card's own title isn't drawn above them. **Both checks, neither alone:** Approve also needs KIFF's draft as this phone read it, the card's own, unsigned, holding no Card and at the words' `draft_version` (`AppModel.noAppApprovable`); until it's read the card says so, and a draft that disagrees reads as out of date, with no Approve. **No words, no Approve:**
 without all three, the card offers Decline only, says "Reading what it asks for…", and a minute on, that it couldn't be read,
 with Try again (`cardsWaiting` keeps such a card until its words come; `approveCoach` refuses it too, before any prompt).
+**A card tafs cloud read and marked as nothing to sign** (`signs` sent with `card: false`, and no checked words: a draft with no
+grant, which tafs cloud can't vouch for as "no app", such as a Card's approval that should have named its connection) says so
+at once, in `signs.words` when tafs cloud sends them, else that it couldn't be read, with Try again and Decline, never
+"Reading…" for a minute (`AppModel.unsignableNoAppCard`, `NoAppCardTest`). Try again reads Coach's chat again, so the card draws
+once tafs cloud names its grant.
 The app never treats a missing grant as "no app". Approve sends `{draft, shown_draft, session}` with **no `grant` key**,
 `shown_draft` being the words' `draft_version`, nothing in `can`, and signs only a `cards` step for that draft
 (`tafs.cards.v1`, `expectedApprovalMessage`); any other step is refused before a prompt. As the iPhone (tafs#2539) does.
@@ -2561,6 +2566,9 @@ A simpler first run (Android 1.20), drawn from tafs cloud's words ([coach.md](co
     reads go on behind it, and the line goes once the card can be drawn (`CoachStartTest`). Try again starts a new minute (the
     follower that said it ends), a sign-in card that names no grant says the same under its button, and an account change ends
     the follower at once.
+  - **Why it wasn't drawn is logged once per card** when its minute passes, in the diagnostics Coach can read (`DriveDiagnostics`,
+    `AppModel.notDrawnWhy`): a no-app card marked unsignable, one still without its words, a grant planque doesn't list (with
+    how many it lists), or a card that names neither. Never an id or a word of the card.
   - **The approval sheet over Connect apps** reads planque again the same way while its connection isn't listed
     (`AppModel.followListApproval`), from Connect, a sign-in again or a card's key sheet: it read planque once and could stay on
     "Reading…". A minute in it says it couldn't be read, with Try again (`AppState.listApprovalNotRead`,

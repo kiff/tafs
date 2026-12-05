@@ -171,6 +171,14 @@ the connect step requires, and the version of the draft it read from KIFF (the r
 the ask, it signs nothing and says the card is out of date. So a wrong digest or version from tafs cloud is never
 signed without being shown. One test in each app pins it.
 
+**tafs cloud recomputes the digest too** (`grantDigest`, runtime/src/cloud/approval.ts), as the phone does, before it
+asks for any signature, and never takes planque's word for it. With no `digest_v` it covers the request alone; with
+`digest_v: 2`, `{lang, request, text}`: the words the phone shows, in their language, with the request. Any other
+`digest_v`, or a v2 grant without its words or language, matches nothing: the card is answered `failed` (the
+request doesn't match what it asks for), and nothing falls back to the request's digest alone. tafs cloud reads
+planque's grant list with the app's own `Accept-Language`, as the phone reads it, so both check the same words in
+the same language; a header that isn't a language list is left out. `vectors/grant-digest.json` holds the cases.
+
 **Coach** drafts the Card before the key sheet opens, from the grant's tools, which the connection
 server declares in KIFF at the request (`declared: true` on the grant) and which can't be used until
 the key is in (`connect-an-app@10`, `draft-the-card@8`). Not declared, Coach asks for the key first,
