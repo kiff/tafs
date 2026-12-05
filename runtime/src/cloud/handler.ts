@@ -21,7 +21,7 @@ import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.j
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
 import { avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readUnsure, relevantNow, stateOf, summary } from "./home.js";
 import { AGENTS_MAX_INPUT, heldCards, improveContext, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
-import { failedLine, failureCode, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
+import { failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
 import { isoIn, offsetIn } from "./zonetime.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
 import { accountHands, handsOf } from "./hands.js";
@@ -33,7 +33,8 @@ import { NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-ou
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
 import { dayIn, DOES, knobOf, type KnobSetting, recipeOf, settingWords, type WaitOnOwner, waitsOnOwner } from "./knob.js";
-import { handedByOf, requestDetail } from "./request.js";
+import { fromOf, handedByOf, requestDetail } from "./request.js";
+import { cardsResult, checkedResult, threadResult, type ThreadResult } from "./result.js";
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
 import { type DeadHandoff, deadHandoffs, deliveredLine, placeKey, deliveriesOf, type DeliveryContext, deliveryViews, sendDeliveryAgain, settleEveryTaf, settleRuns, sweepDeliveries as sweepRunDeliveries } from "./delivery.js";
 import { allowOffer } from "./allow.js";
@@ -1390,25 +1391,25 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     // What the person wrote that waits for the taf to be done goes now, in each chat where it's done (docs/chat.md).
     await settleChats(event, me, taf, deps).catch(() => undefined);
     const [doors, titles, posted] = await Promise.all([managing, titlesOf(event, me, taf, deps), weekOne]);
-    const { messages, components, held, drives, sessions, usage, agreements } = await conversation(me, posted ? { ...taf, weekOne: posted } : taf, deps, undefined, doors, titles, langOf(event));
+    const { messages, components, held, drives, sessions, usage, agreements, results } = await conversation(me, posted ? { ...taf, weekOne: posted } : taf, deps, undefined, doors, titles, langOf(event));
     await handOverShown(me.tenantID, taf, components, deps);
     await markSigns(event, me, taf, components, deps, agreements);
     lineForOldIPhones(event, components, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
-    return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}) };
+    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}) };
   }
   if (parts.length === 5 && method === "GET" && action === "conversation") {
     // What waits in this chat goes now, if the taf is done in it: only this chat's.
     await settleChat(event, me, taf, parts[4] ?? "", deps).catch(() => undefined);
     const [only, titles] = await Promise.all([ownChat(me, taf, parts[4] ?? "", deps), titlesOf(event, me, taf, deps)]);
-    const { messages, components, held, drives, sessions, usage, agreements } = await conversation(me, taf, deps, only, false, titles, langOf(event));
+    const { messages, components, held, drives, sessions, usage, agreements, results } = await conversation(me, taf, deps, only, false, titles, langOf(event));
     await handOverShown(me.tenantID, taf, components, deps);
     await markSigns(event, me, taf, components, deps, agreements);
     lineForOldIPhones(event, components, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
-    return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), ...(await coachLines(me, taf, deps)) };
+    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), ...(await coachLines(me, taf, deps)) };
   }
   if (parts.length === 4 && method === "GET" && action === "chats") {
     return { chats: await chats(me, taf, deps), delete: deleteWords(langOf(event)) };
@@ -3409,7 +3410,7 @@ export interface ThreadUsage {
   cost_micro_usd: number;
 }
 
-async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Session, doors = false, titles: ToolTitles = new Map(), lang: Lang = "en", runs?: ReadonlySet<string>): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; usage?: ThreadUsage; agreements: Map<string, ReturnType<typeof rulesAgreement>> }> {
+async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Session, doors = false, titles: ToolTitles = new Map(), lang: Lang = "en", runs?: ReadonlySet<string>): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; usage?: ThreadUsage; agreements: Map<string, ReturnType<typeof rulesAgreement>>; results: ThreadResult[] }> {
   if (!only) await moveArchived(me, taf, deps);
   // The person's own sessions (with the job's runs and those from before owners), read by
   // owner so other people's chats never use up the scan; and, for `doors`, the door senders'
@@ -3699,7 +3700,30 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
       else m.page_turn = true;
     }
   }
-  return { messages: last, components: shown, held: held.slice(-CHAT.maxThread), drives: drives.slice(-CHAT.maxThread), sessions: picked, agreements, ...(usage ? { usage } : {}) };
+  const results = runs ? [] : await resultsOf(me, taf, deps, read.filter((r) => r?.session.kind === "run").map((r) => r!), lang);
+  return { messages: last, components: shown, held: held.slice(-CHAT.maxThread), drives: drives.slice(-CHAT.maxThread), sessions: picked, agreements, results, ...(usage ? { usage } : {}) };
+}
+
+/**
+ * Each run's result in the thread (result.ts, docs/api.md "A run's result"), one per run the thread reads that no
+ * person's chat, agent or door started: its state from its start, where it came from, and what it found, as
+ * kiff/agents' result tool kept it and tafs cloud checks it again. Read from the run sessions the thread already read,
+ * with the taf's runs in one call; a read that fails leaves the thread without results, never fails it.
+ */
+async function resultsOf(me: KIFFIdentity, taf: Taf, deps: Deps, read: Array<{ session: Session; events: SessionEvent[] }>, lang: Lang): Promise<ThreadResult[]> {
+  if (!read.length) return [];
+  const sessions = new Map(read.map((r) => [r.session.id, r.events]));
+  const all = await deps.agents.runs(me.tenantID, taf.id, false, CHAT.runsInThread * 4).catch(() => [] as Run[]);
+  const mine = all.filter((r) => sessions.has(r.session) && cardsResult(r));
+  const now = deps.now?.() ?? new Date();
+  const zone = me.timeZone ?? "UTC";
+  const appEvent = (taf.appEvents ?? []).length === 1 ? taf.appEvents![0]!.name : undefined;
+  const handed = new Map(await Promise.all([...new Set(mine.map(handedByOf).filter((x): x is string => !!x))].map(async (id) =>
+    [id, (await deps.tafs.get(me.tenantID, id).catch(() => undefined))?.name] as const)));
+  return mine.map((r) => {
+    const by = handedByOf(r);
+    return threadResult(r, requestOf(r, zone, now, [], new Set(), [], lang), fromOf(r, lang, by ? handed.get(by) : undefined, appEvent), sessions.get(r.session) ?? []);
+  }).sort((a, b) => a.at.localeCompare(b.at));
 }
 
 /** The owner's message already in the thread with these words, in this chat, at this time: one send, recorded twice. */
@@ -9714,6 +9738,8 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
         if (d.kind === "thinking" && typeof d.text === "string") return sse("thinking", { text: d.text });
         if (d.kind === "tool_call" && typeof d.tool === "string") return call(d.tool, d.input, d.call_id);
         if (d.kind === "component" && d.component !== undefined) return sse("component", { component: withLine(d.component, lang, undefined, (g) => steps.appOf(g)) });
+        // The run's result, checked again (result.ts): the app replaces its card, `result.<run>`, in place.
+        if (d.kind === "result") { const result = checkedResult(d.taf_result); return result && runID ? sse("result", { id: `result.${runID}`, result }) : undefined; }
         if (d.kind === "owner_message") return sse("taken", {}); // the app has the text: it wrote it
         if (d.kind === "tool_result") return ended(d.call_id, (d.result ?? {}) as Record<string, unknown>, d.not_made === true);
         return undefined;
@@ -9726,6 +9752,7 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
         if (d.kind === "tool_result") return ended(b.call_id, b, b.not_made === true);
         if (d.kind === "agent_message" || d.kind === "report") return sse("said", {});
         if (d.kind === "component") return sse("component", { component: withLine(d.body, lang, undefined, (g) => steps.appOf(g)) });
+        if (d.kind === "result") { const result = checkedResult(d.body); return result && typeof d.run === "string" ? sse("result", { id: `result.${d.run}`, result }) : undefined; }
         if (d.kind === "usage") {
           // The first turn after a pause starts a part: what came before it is in the
           // conversation, with its own work, and isn't shown as this part's (the 859 test).
