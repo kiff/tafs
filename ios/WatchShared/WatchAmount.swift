@@ -101,14 +101,34 @@ enum WatchAmount {
         return list.filter { seen.insert($0).inserted }
     }
 
+    /// The floor alone, as before the platform's data: what a currency falls back to if the joined one doesn't compile.
+    private static let floorAsWritten: [String] = codesCapitalsOnly + marks + platformMarks
+    private static let floorNames: [String] = anyCase + words
+
+    private static func beforeOf(_ asWritten: [String], _ names: [String]) -> String {
+        #"(?:\p{Sc}|(?<!\p{L})(?:"# + any(asWritten) + #")(?!\p{L})|(?<!\p{L})(?i:"# + any(names) + #")(?!\p{L}))"#
+    }
+
+    private static func afterOf(_ asWritten: [String], _ names: [String]) -> String {
+        let named: String = #"(?<!\p{L})(?i:"# + any(names + wordsAfter) + #")(?!\p{L})"#
+        return #"(?:\p{Sc}|(?<!\p{L})(?:"# + any(asWritten) + #")(?!\p{L})|"# + named + #"|(?:"# + any(joinedAfter) + "))"
+    }
+
+    /// The joined pattern when it compiles, else the floor's: one entry of a platform's data the regex engine can't take
+    /// never leaves a figure shape's amounts on the watch, it only loses the platform's additions.
+    private static func compiling(_ joined: String, else floor: String) -> String {
+        (try? NSRegularExpression(pattern: joined)) != nil ? joined : floor
+    }
+
     /// A currency before its figure: a sign, a code or a name (any case), a mark or a capitals-only code (as written),
     /// never inside a word.
-    static let before = #"(?:\p{Sc}|(?<!\p{L})(?:"# + any(asWritten) + #")(?!\p{L})|(?<!\p{L})(?i:"#
-        + any(anyCaseNames) + #")(?!\p{L}))"#
+    static let before = compiling(beforeOf(asWritten, anyCaseNames), else: beforeOf(floorAsWritten, floorNames))
 
     /// A currency after its figure: as `before`, and the names only after it, and the joined ones with no boundary.
-    static let after = #"(?:\p{Sc}|(?<!\p{L})(?:"# + any(asWritten) + #")(?!\p{L})|(?<!\p{L})(?i:"#
-        + any(anyCaseNames + wordsAfter) + #")(?!\p{L})|(?:"# + any(joinedAfter) + "))"
+    static let after = compiling(afterOf(asWritten, anyCaseNames), else: afterOf(floorAsWritten, floorNames))
+
+    /// Whether the platform's data is in the patterns: false only where the joined ones didn't compile.
+    static var usesPlatform: Bool { before == beforeOf(asWritten, anyCaseNames) && after == afterOf(asWritten, anyCaseNames) }
 
     /// What may stand between a figure and its currency: any run of spaces, and the joiners scripts need.
     static let gap = #"[\s\x{200C}\x{200D}]*"#
@@ -199,7 +219,8 @@ enum WatchAmount {
             lock.lock()
             defer { lock.unlock() }
             if let known = byRegion[region] { return known }
-            // A pattern that didn't compile would take nothing out, as `replacingOccurrences` did; the vector's cases catch it.
+            // `before` and `after` compile (the floor's where the platform's don't), so every figure shape is matched; a
+            // region's short-symbol pattern only adds to them, so one that didn't compile loses only its own symbols.
             let made = make(region).compactMap { try? NSRegularExpression(pattern: $0) }
             byRegion[region] = made
             return made
@@ -267,6 +288,9 @@ enum PlatformCurrencies {
 
     /// Each country's currency's name as its locales write it, lower case.
     static let names: [String] = Array(Set(locals.map(\.name).filter { $0.count > 1 && !codes.contains($0.uppercased()) })).sorted()
+
+    /// Every country the platform's locales name.
+    static var countries: [String] { Array(Set(locals.map(\.country))).sorted() }
 
     /// The short symbols of `region`'s currency, as the platform's locales for that country write them.
     static func short(_ region: String) -> [String] {

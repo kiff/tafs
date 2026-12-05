@@ -78,6 +78,21 @@ final class WatchAmountVectorTests: XCTestCase {
         }
     }
 
+    /// The platform's data compiles into the patterns, and every country's patterns compile whole: none is dropped, so no
+    /// figure shape's amounts stay on a watch in any region.
+    func testEveryRegionsPatternsCompile() {
+        XCTAssertTrue(WatchAmount.usesPlatform, "the platform's currencies are in the patterns, not only the floor's")
+        XCTAssertFalse(PlatformCurrencies.countries.isEmpty)
+        // The patterns every region shares, then each country's own short-symbol ones after them.
+        let shared = WatchAmount.money(in: "")
+        for pattern in shared { XCTAssertNoThrow(try NSRegularExpression(pattern: pattern)) }
+        for region in PlatformCurrencies.countries {
+            for pattern in WatchAmount.money(in: region).dropFirst(shared.count) {
+                XCTAssertNoThrow(try NSRegularExpression(pattern: pattern), region)
+            }
+        }
+    }
+
     func testOnlyAnAmountCountsAsTakenOut() throws {
         let v = try vector()
         for words in v.hasAmount.yes { XCTAssertTrue(WatchAmount.hasAmount(words, region: "US"), words) }
