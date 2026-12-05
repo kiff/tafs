@@ -776,11 +776,6 @@ data class CardException(
   val mail: JsonElement? = null,
 )
 
-/**
- * A held call's `browser` block, read so one bad block never hides the account's other held calls. Whether it asks for a fill
- * ([HeldBrowser.needsRelease]) is read from the block as sent, before anything is drawn: a `release_fields`, `sealed_fill` or
- * `fill` that isn't null, or a block that isn't an object, so a fill is never allowed here on a guess (docs/chrome.md).
- */
 /** The taf's own words on a hold (`taf_reason`, `taf_about`): text, or none when they aren't text. They count neither way. */
 object TafWords : kotlinx.serialization.KSerializer<String?> {
   override val descriptor = JsonElement.serializer().descriptor
@@ -793,6 +788,11 @@ object TafWords : kotlinx.serialization.KSerializer<String?> {
   }
 }
 
+/**
+ * A held call's `browser` block, read so one bad block never hides the account's other held calls. Whether it asks for a fill
+ * ([HeldBrowser.needsRelease]) is read from the block as sent, before anything is drawn: a `release_fields`, `sealed_fill` or
+ * `fill` that isn't null, or a block that isn't an object, so a fill is never allowed here on a guess (docs/chrome.md).
+ */
 object TolerantBrowser : kotlinx.serialization.KSerializer<HeldBrowser?> {
   override val descriptor = JsonElement.serializer().descriptor
 

@@ -369,7 +369,6 @@ object KiffMapping {
     return VersionInstall(taf, n)
   }
 
-  /** The called-for answer of a held call: what the owner reads, and what they sign. [coach]: see [install]. */
   /** KIFF's held lines (`details`): each a string, or null when the field is missing or any line doesn't read as text. */
   internal fun heldLines(v: JsonElement?): List<String>? =
     (v as? JsonArray)?.map { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content ?: return null }?.map { visible(it) }
@@ -397,6 +396,7 @@ object KiffMapping {
       e.argumentsUnread || (kiffDetails?.isNotEmpty() == true && e.arguments == null)
   }
 
+  /** The called-for answer of a held call: what the owner reads, and what they sign. [coach]: see [install]. */
   fun held(e: CardException, coach: String? = null): HeldCall {
     // Coach's install of a version keeps KIFF's title ("Install a version") but isn't drawn as a call: no `n:`/`taf:` Details,
     // and no rule badge, since installing is asked every time by design, never something outside the Card.
