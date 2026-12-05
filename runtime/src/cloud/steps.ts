@@ -472,11 +472,33 @@ export function refusalCode(code: unknown): string | undefined {
   return typeof code === "string" && /^[a-z][a-z0-9_]{0,39}$/.test(code) ? code : undefined;
 }
 
-/** planque's codes for a refusal that is Coach's to correct (how or when it asked), never the person's to read. */
-const COACH_CODES: ReadonlySet<string> = new Set(["coach_request", "grant_pending", "waits_owner"]);
+/**
+ * planque's codes for a refusal that is Coach's to correct (how or when it asked), never the person's to read: its own
+ * (`coach_request`), a grant or a tool the owner is already being asked about, and every code planque gives a refusal of
+ * the tools a request sets (planque's refusal.go; its codes are stable, never renamed or reused). Each of those names the
+ * field Coach wrote wrong and what it takes instead, so Coach asks again; nothing was made.
+ */
+const COACH_CODES: ReadonlySet<string> = new Set([
+  "coach_request", "grant_pending", "waits_owner", "waits_for_approval",
+  // The tools a request sets: their names, titles and count.
+  "agent_required", "too_many_tools", "tool_name", "tool_twice", "tool_title", "title_twice", "read_only_moves_amount",
+  "idempotency_reserved", "setup_reads_not_read", "setup_reads_alone",
+  // How a tool is narrowed: its pins, arguments and lookups.
+  "pin_shape", "argument_name", "argument_type", "argument_schema", "argument_one_of", "argument_path", "argument_overlap",
+  "amount_argument", "resource_argument", "lookup", "one_of",
+  // The tools against the API's operations, or a reused server's list now.
+  "no_operation", "not_a_read", "pin_unknown", "argument_unknown", "required_argument", "text_unclear", "not_listed",
+]);
 
-/** What the person is told for each of planque's codes that names a kind; any other code is "other". */
-const KIND_OF_CODE: ReadonlyMap<string, RefusalKind> = new Map([["no_access", "cant"], ["unavailable", "later"], ["sign_in", "sign_in"]]);
+/**
+ * What the person is told for each of planque's codes that names a kind; any other code is "other". `no_key_scheme`: the
+ * API takes no key planque sends (OAuth alone), so no key the owner gives would connect it. `tool_not_served`: a tool
+ * planque never serves there (a payment, a bill closed for good, a money tool without its reviewed row or K4), so the
+ * person hears that step won't happen through tafs, never a taf built quietly without it.
+ */
+const KIND_OF_CODE: ReadonlyMap<string, RefusalKind> = new Map([
+  ["no_access", "cant"], ["unavailable", "later"], ["sign_in", "sign_in"], ["no_key_scheme", "cant"], ["tool_not_served", "cant"],
+]);
 
 /**
  * Whether a connection server's refusal is a guard on the order of Coach's own steps (read the catalog, or the
