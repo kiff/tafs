@@ -985,10 +985,12 @@ What a read sends never carries:
   only when it is 4 to 8 digits: "Your PIN is 4821" and "Ihre PIN lautet 4821" are masked, "Spin 1234" stays. One pass,
   however many password words a page holds. A labelled name is read with Unicode case folding, as planque reads it:
   `Paſscode=` and `api_Key:` (the long s and the Kelvin sign) are labels too;
-- a one-time code written in the text, named as one in English, French, Spanish or German ("Your verification code is
-  482913", "123456 is your login code", "votre code est 4821"): its 4 to 8 digits go, its words stay. A postal, order or
-  promo code stays. tafs cloud masks the same in a page Coach reads, and `runtime/test/fixtures/one-time-codes.json` holds
-  both to the same cases;
+- a one-time code written in the text, named as one in any language the apps speak whose words have had a native read
+  ("Your verification code is 482913", "123456 is your login code", "votre code est 4821", "認証コード：４８２９１３",
+  "رمز التحقق الخاص بك هو ٤٨٢٩١٣"): its 4 to 8 digits, in any script, go, its words stay. A postal, order or promo code
+  stays, and so do a phone number ("090-1234-5678") and a word that only starts like a code word ("कोडिंग 2024"). tafs cloud
+  masks the same in a page Coach reads, and `runtime/test/fixtures/one-time-codes.json` holds both to the same cases and
+  the same words;
 - a link's user info or credential parameters (`token`, `code`, `signature`, …), and a parameter whose value holds one,
   as written or percent-encoded up to three times (`next=%2Freset%3Ftoken%3D…`), masked whole;
 - the page URL's query and fragment.
@@ -1419,7 +1421,7 @@ The side panel talks to Coach: the same chat the apps use, through tafs cloud's 
     once per panel), and from the banner right above the box (0.2.22; at the top of Coach's chat before), shown while a page
     that could go is in front ("The page you're on doesn't go with your messages.", with "Let Coach and your tafs read the
     page…"), the same banner above a taf's box, the line under a message that went without the page, or Settings. It says what goes (the tab's address without query or fragment, its title and words; field values and
-    passwords aren't read, card numbers are cut to their last four digits, keys and labelled secrets are masked, and so are one-time codes named as one in English, French, Spanish or German in the page's text), when (only on Send, only that tab, never a refused site), where (tafs, then
+    passwords aren't read, card numbers are cut to their last four digits, keys and labelled secrets are masked, and so are one-time codes named as one in the page's text, in any language the apps speak), when (only on Send, only that tab, never a refused site), where (tafs, then
     the Claude AI model, as the message does; tafs keeps only the host), and that sending alone and stopping are always there.
     **Allow** records it at tafs cloud (`POST /v1/me/page-consent {version}`) and here, for this pairing's person, in the
     pairing's own store, so an unpair (which is also the sign-out) takes it. **Both must hold before the tab is touched**

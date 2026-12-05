@@ -280,22 +280,103 @@
   const AUTH_HEADER = /authorization\s*:\s*$/i;
   const BEARER_LONG = 16;
 
+  // Languages written without spaces between words: their words may be found anywhere, every other one after a non-letter.
+  const JOINED_LANGUAGES = Object.freeze(["ar", "he", "ja", "km", "ko", "lo", "th", "ur", "zh-Hans", "zh-Hant"]);
+
   // A one-time code written in the page's text ("Your verification code is 482913", "123456 is your login code", "votre
-  // code est 4821", "tu código es 4821", "Ihr Code lautet 4821"): the digits go, the words stay. A code is 4 to 8 digits, or
-  // two groups of 3 or 4 joined by a space (a non-breaking or thin one too) or a dash. A postal, order or promo code stays. tafs cloud masks the same in a
-  // page Coach reads (runtime/src/cloud/page-codes.ts): the cases in runtime/test/fixtures/one-time-codes.json hold both.
-  const CODE_DIGITS = "(?<!\\d)(\\d{3,4}[ \\u00a0\\u2009\\u202f-]\\d{3,4}|\\d{4,8})(?!\\d)";
-  const CODE_NAMED = "(?:verification|security|confirmation|authentication|login|log-in|sign-in|signin|one-time|one time|access|2fa|mfa|otp)\\s+code" +
-    "|one-time\\s+password|otp|passcode|code\\s+(?:de\\s+(?:vérification|verification|confirmation|sécurité|securite|connexion|validation)|à\\s+usage\\s+unique)" +
-    "|código\\s+de\\s+(?:verificación|verificacion|confirmación|confirmacion|seguridad|acceso|validación|validacion|un\\s+solo\\s+uso)" +
-    "|(?:bestätigungs|verifizierungs|sicherheits|anmelde|einmal|authentifizierungs)code";
-  const CODE_OTHER = "(?<!\\b(?:postal|zip|post|area|country|promo|discount|coupon|gift|tracking|product|error|status|order|source|tax|reference|ref)\\s)";
-  const CODE_WORD = "(?:code|código|codigo)";
+  // code est 4821", "認証コード：482913", "رمز التحقق الخاص بك هو ٤٨٢٩١٣"): the digits go, the words stay. tafs cloud masks the
+  // same in a page Coach reads (runtime/src/cloud/page-codes.ts), and planque in what its browser shows
+  // (internal/browser/codes.go): the cases and each language's words are runtime/test/fixtures/one-time-codes.json's, and
+  // the tests keep these the same as its labels (the languages whose native read is still pending are left out).
+  //
+  // A code is 4 to 8 decimal digits of any script (Unicode's Nd, as DIGIT_ZEROS reads them), or two groups of 3 or 4 joined
+  // by a space (a non-breaking or thin one too) or a dash, with no digit just before or after, and no other digit group a
+  // dash joins to it (a phone number's "090-1234-5678" stays). It's masked after a phrase that names a one-time code,
+  // within 40 characters that hold no digit; after a bare code word joined to it by ":", "：", "=" or the language's "is",
+  // with an optional "your" before the word or after it; or, in the languages that write it so, before "is your … code".
+  // A word for another kind of code just before the code word (postal, promo, error…) keeps it.
+  //
+  // A label has no letter or digit just before or after it, a mark or a ZWNJ not counting (so "कोडों:" is the code word with
+  // its ending, and "कोडिंग" another word). In a joined script (JOINED_LANGUAGES) a label has no boundary. Case folds as
+  // Unicode's simple folding does; a Turkish label's i is also İ, and a word in case_sensitive is matched as written.
+  const CODE_LABELS = Object.freeze({
+    "ar": { named: ["رمز التحقق", "رمز التأكيد", "رمز الأمان", "رمز الدخول", "رمز التفعيل", "كود التفعيل", "رمز لمرة واحدة", "كلمة مرور لمرة واحدة"], your_after: ["الخاص بك"], word: ["رمز", "رمزك"], is: ["هو"] },
+    "bg": { named: ["код за потвърждение", "код за проверка", "код за сигурност", "код за вход", "код за достъп", "еднократен код", "еднократна парола"], your: ["вашият", "твоят"], word: ["код"], is: ["е"], other: ["пощенски", "промоционален"] },
+    "ca": { named: ["codi de verificació", "codi de seguretat", "codi de confirmació", "codi d'accés", "codi d'inici de sessió", "codi d'un sol ús", "contrasenya d'un sol ús"], your: ["el vostre", "el teu"], word: ["codi"], is: ["és"] },
+    "cs": { named: ["ověřovací kód", "bezpečnostní kód", "potvrzovací kód", "přihlašovací kód", "přístupový kód", "autentizační kód", "jednorázový kód", "jednorázové heslo"], your: ["váš", "tvůj"], word: ["kód"], is: ["je", "zní"], other: ["slevový", "dárkový", "chybový", "poštovní", "sledovací", "promo"] },
+    "de": { named: ["bestätigungscode", "verifizierungscode", "sicherheitscode", "anmeldecode", "einmalcode", "authentifizierungscode", "Zugangscode", "Login-Code", "Einmalpasswort", "TAN"], your: ["ihr", "dein", "Ihre", "deine"], word: ["code"], is: ["ist", "lautet"], case_sensitive: ["TAN"] },
+    "el": { named: ["κωδικός επαλήθευσης", "κωδικός ασφαλείας", "κωδικός επιβεβαίωσης", "κωδικός σύνδεσης", "κωδικός μίας χρήσης", "κωδικός μιας χρήσης", "εφάπαξ κωδικός"], your_after: ["σας", "σου"], word: ["κωδικός", "κωδικό"], is: ["είναι"] },
+    "en": { named: ["verification code", "security code", "confirmation code", "authentication code", "login code", "log-in code", "sign-in code", "signin code", "one-time code", "one time code", "access code", "2fa code", "mfa code", "otp code", "one-time password", "otp", "passcode"], your: ["your"], word: ["code"], is: ["is"], other: ["postal", "zip", "post", "area", "country", "promo", "discount", "coupon", "gift", "tracking", "product", "error", "status", "order", "source", "tax", "reference", "ref"] },
+    "es": { named: ["código de verificación", "código de verificacion", "código de confirmación", "código de confirmacion", "código de seguridad", "código de acceso", "código de validación", "código de validacion", "código de un solo uso", "código de inicio de sesión", "contraseña de un solo uso"], your: ["tu", "su"], word: ["código", "codigo"], is: ["es"] },
+    "et": { named: ["kinnituskood", "turvakood", "sisselogimiskood", "pääsukood", "autentimiskood", "ühekordne kood", "ühekordne parool"], your: ["teie", "sinu"], word: ["kood"], is: ["on"] },
+    "fr": { named: ["code de vérification", "code de verification", "code de confirmation", "code de sécurité", "code de securite", "code de connexion", "code de validation", "code à usage unique", "code d'accès", "code d'authentification", "mot de passe à usage unique"], your: ["votre", "ton"], word: ["code"], is: ["est"] },
+    "he": { named: ["קוד אימות", "קוד אבטחה", "קוד אישור", "קוד כניסה", "קוד גישה", "קוד חד-פעמי", "קוד חד פעמי", "סיסמה חד-פעמית"], your_after: ["שלך", "שלכם"], word: ["קוד"], is: ["הוא"] },
+    "hi": { named: ["सत्यापन कोड", "सुरक्षा कोड", "पुष्टिकरण कोड", "लॉगिन कोड", "एक्सेस कोड", "वन-टाइम पासवर्ड", "एकबारगी पासवर्ड"], your: ["आपका"], word: ["कोड"] },
+    "hr": { named: ["verifikacijski kod", "sigurnosni kod", "kod za potvrdu", "kod za prijavu", "pristupni kod", "jednokratni kod", "jednokratna lozinka"], your: ["vaš", "tvoj"], word: ["kod"], is: ["je", "glasi"], other: ["promotivni", "poštanski", "poklon"] },
+    "hu": { named: ["ellenőrző kód", "biztonsági kód", "megerősítő kód", "bejelentkezési kód", "hozzáférési kód", "egyszer használatos kód", "egyszeri jelszó", "ellenőrző kódod", "ellenőrző kódja"], word: ["kód", "kódod", "kódja"], other: ["kedvezmény", "kupon", "ajándék", "hiba", "nyomkövetési"] },
+    "id": { named: ["kode verifikasi", "kode keamanan", "kode konfirmasi", "kode masuk", "kode akses", "kode sekali pakai", "kata sandi sekali pakai"], your_after: ["Anda", "kamu"], word: ["kode"], is: ["adalah"] },
+    "it": { named: ["codice di verifica", "codice di sicurezza", "codice di conferma", "codice di accesso", "codice di autenticazione", "codice monouso", "codice usa e getta", "password monouso"], your: ["il tuo", "il Suo"], word: ["codice"], is: ["è"] },
+    "ja": { named: ["認証コード", "確認コード", "検証コード", "セキュリティコード", "ログインコード", "ワンタイムコード", "ワンタイムパスワード", "ワンタイムパスコード", "認証番号"], word: ["コード"], is: ["は"] },
+    "ko": { named: ["인증 코드", "인증코드", "인증번호", "확인 코드", "보안 코드", "로그인 코드", "일회용 코드", "일회용 비밀번호"], your: ["회원님의", "귀하의"], word: ["코드"], is: ["는"], other: ["할인", "쿠폰", "오류"] },
+    "lt": { named: ["patvirtinimo kodas", "saugos kodas", "prisijungimo kodas", "prieigos kodas", "autentifikavimo kodas", "vienkartinis kodas", "vienkartinis slaptažodis"], your: ["jūsų", "tavo"], word: ["kodas"], is: ["yra"], other: ["nuolaidos", "pašto", "klaidos", "dovanų", "sekimo", "užsakymo"] },
+    "lv": { named: ["verifikācijas kods", "drošības kods", "apstiprinājuma kods", "pieteikšanās kods", "piekļuves kods", "vienreizējais kods", "vienreizējā parole"], your: ["jūsu", "tavs"], word: ["kods"], is: ["ir"], other: ["atlaides", "kļūdas", "pasta", "dāvanu", "izsekošanas"] },
+    "mk": { named: ["верификациски код", "безбедносен код", "код за потврда", "код за најава", "код за пристап", "еднократен код", "еднократна лозинка"], your: ["вашиот", "твојот"], word: ["код"], is: ["е", "гласи"], other: ["поштенски", "промотивен"] },
+    "nl": { named: ["verificatiecode", "beveiligingscode", "bevestigingscode", "inlogcode", "toegangscode", "authenticatiecode", "eenmalige code", "eenmalig wachtwoord"], your: ["je", "jouw", "uw"], word: ["code"], is: ["is", "luidt"] },
+    "pl": { named: ["kod weryfikacyjny", "kod bezpieczeństwa", "kod potwierdzający", "kod potwierdzenia", "kod dostępu", "kod logowania", "kod uwierzytelniający", "kod jednorazowy", "hasło jednorazowe"], your: ["Twój", "twój"], word: ["kod"], is: ["to", "jest", "brzmi"], other: ["rabatowy", "promocyjny", "pocztowy"] },
+    "pt": { named: ["código de verificação", "código de segurança", "código de confirmação", "código de acesso", "código de autenticação", "código de utilização única", "palavra-passe de utilização única"], your: ["o seu", "o teu"], word: ["código"], is: ["é"] },
+    "pt-BR": { named: ["código de verificação", "código de segurança", "código de confirmação", "código de acesso", "código de autenticação", "código de login", "código de uso único", "senha de uso único"], your: ["seu", "o seu"], word: ["código"], is: ["é"] },
+    "ro": { named: ["cod de verificare", "cod de securitate", "cod de confirmare", "cod de autentificare", "cod de acces", "cod unic", "cod de unică folosință", "parolă unică"], your_after: ["dumneavoastră", "tău"], word: ["cod", "codul"], is: ["este", "e"] },
+    "sk": { named: ["overovací kód", "bezpečnostný kód", "potvrdzovací kód", "prihlasovací kód", "prístupový kód", "autentifikačný kód", "jednorazový kód", "jednorazové heslo"], your: ["váš", "tvoj"], word: ["kód"], is: ["je", "znie"], other: ["zľavový", "darčekový", "chybový", "poštový", "sledovací", "promo"] },
+    "sl": { named: ["potrditvena koda", "varnostna koda", "koda za preverjanje", "koda za prijavo", "dostopna koda", "enkratna koda", "enkratno geslo"], your: ["vaša", "tvoja"], word: ["koda"], is: ["je", "se glasi"], other: ["kuponska", "promocijska", "darilna", "poštna"] },
+    "sq": { named: ["kodi i verifikimit", "kodi i sigurisë", "kodi i konfirmimit", "kodi i hyrjes", "kod njëpërdorimësh", "fjalëkalim njëpërdorimësh"], your_after: ["juaj", "yt"], word: ["kodi"], is: ["është"] },
+    "sr-Latn": { named: ["verifikacioni kod", "bezbednosni kod", "kod za potvrdu", "kod za prijavu", "pristupni kod", "jednokratni kod", "jednokratna lozinka"], your: ["vaš", "tvoj"], word: ["kod"], is: ["je", "glasi"], other: ["promotivni", "poštanski"] },
+    "th": { named: ["รหัสยืนยัน", "รหัสความปลอดภัย", "รหัสเข้าสู่ระบบ", "รหัสใช้ครั้งเดียว", "รหัสผ่านแบบใช้ครั้งเดียว"], your_after: ["ของคุณ"], word: ["รหัส"], is: ["คือ"] },
+    "tr": { named: ["doğrulama kodu", "doğrulama kodunuz", "güvenlik kodu", "güvenlik kodunuz", "onay kodu", "onay kodunuz", "giriş kodu", "giriş kodunuz", "tek kullanımlık kod", "tek kullanımlık şifre", "TEK KULLANIMLIK KOD", "TEK KULLANIMLIK ŞİFRE"], word: ["kod", "kodu", "kodunuz"], other: ["indirim", "kupon", "hata", "posta", "takip"] },
+    "vi": { named: ["mã xác minh", "mã xác thực", "mã bảo mật", "mã xác nhận", "mã đăng nhập", "mã truy cập", "mã dùng một lần", "mật khẩu dùng một lần"], your_after: ["của bạn"], word: ["mã"], is: ["là"] },
+    "zh-Hans": { named: ["验证码", "校验码", "安全码", "确认码", "登录码", "动态码", "一次性密码", "动态密码"], your: ["您的", "你的"], is: ["是", "为"] },
+    "zh-Hant": { named: ["驗證碼", "安全碼", "確認碼", "登入碼", "動態碼", "一次性密碼", "動態密碼"], your: ["您的", "你的"], is: ["是", "為"] },
+  });
+  // Each block of Nd digits, from DIGIT_ZEROS: the zero and the nine after it.
+  const CODE_ND = DIGIT_ZEROS.map((z) => `\\u{${z.toString(16)}}-\\u{${(z + 9).toString(16)}}`).join("");
+  const CODE_DIGITS = `(?<![${CODE_ND}]|[${CODE_ND}]-)([${CODE_ND}]{3,4}[ \\u00a0\\u2009\\u202f-][${CODE_ND}]{3,4}|[${CODE_ND}]{4,8})(?![${CODE_ND}]|-[${CODE_ND}])`;
+  const CODE_LABEL_BEFORE = "(?<![\\p{L}\\p{N}][\\p{M}\\u200c]*)";
+  const CODE_LABEL_AFTER = "(?![\\p{M}\\u200c]*[\\p{L}\\p{N}])[\\p{M}\\u200c]*";
+  const CODE_TURKIC = ["tr", "az"];
+  /** One word of a language's list as a pattern: spaces as any white space, an apostrophe either way, a Turkish i also İ. */
+  function codeWord(word, lang) {
+    let p = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (CODE_TURKIC.includes(lang)) p = p.replace(/i/g, "[iİ]");
+    return p.replace(/\s+/g, "\\s+").replace(/['’]/g, "['’]");
+  }
+  /** The words of one kind (named, your…) in every language, as one pattern, each with its boundary; null when none. */
+  function codeLabel(kind, { folded = true, after = true } = {}) {
+    const bounded = [];
+    const joined = [];
+    for (const [lang, lists] of Object.entries(CODE_LABELS)) {
+      const exact = lists.case_sensitive || [];
+      for (const w of lists[kind] || []) {
+        if (exact.includes(w) === folded) continue;
+        (JOINED_LANGUAGES.includes(lang) ? joined : bounded).push(codeWord(w, lang));
+      }
+    }
+    const alt = (ws) => [...new Set(ws)].sort((a, b) => b.length - a.length || (a < b ? -1 : 1)).join("|");
+    const parts = [];
+    if (bounded.length) parts.push(`${CODE_LABEL_BEFORE}(?:${alt(bounded)})${after ? CODE_LABEL_AFTER : ""}`);
+    if (joined.length) parts.push(`(?:${alt(joined)})`);
+    return parts.length ? `(?:${parts.join("|")})` : null;
+  }
+  const CODE_OTHER = `(?<!${codeLabel("other", { after: false })}[\\p{M}\\u200c]*\\s*)`;
+  const CODE_YOUR = codeLabel("your");
+  const CODE_YOUR_AFTER = codeLabel("your_after");
+  const CODE_IS = codeLabel("is");
+  const CODE_EXACT = codeLabel("named", { folded: false });
   const CODES = [
     // A code named for what it is, then the digits within a few words, on its line or the next: "verification code for Acme: 482913".
-    new RegExp(`(\\b(?:${CODE_NAMED})\\b[^\\d]{0,40}?)${CODE_DIGITS}`, "giu"),
-    // A bare "code" only with "is" or ":" right after it: "your code is 4821", "code: 4821".
-    new RegExp(`(\\b(?:(?:your|votre|ton|tu|su|ihr|dein)\\s+)?${CODE_OTHER}${CODE_WORD}\\s*(?:(?:is|est|es|ist|lautet)\\s*:?|[:=])\\s*)${CODE_DIGITS}`, "giu"),
+    new RegExp(`(${codeLabel("named")}[^${CODE_ND}]{0,40}?)${CODE_DIGITS}`, "giu"),
+    // A bare code word only with "is" or ":" right after it: "your code is 4821", "code: 4821", "הקוד שלך הוא 4821".
+    new RegExp(`((?:${CODE_YOUR}\\s+)?${CODE_OTHER}${codeLabel("word")}(?:\\s*${CODE_YOUR_AFTER})?\\s*(?:${CODE_IS}\\s*[:：]?|[:：=])\\s*)${CODE_DIGITS}`, "giu"),
+    // A name matched as written ("Ihre TAN lautet 482913", not "Tan 1234").
+    ...(CODE_EXACT ? [new RegExp(`(${CODE_EXACT}[^${CODE_ND}]{0,40}?)${CODE_DIGITS}`, "gu")] : []),
   ];
   // The digits first: "482913 is your Acme verification code", "G-482913 est votre code".
   const CODE_FIRST = new RegExp(`${CODE_DIGITS}(?=\\s+(?:is|est|es|ist)\\s+(?:your|votre|ton|tu|su|ihr|dein)\\b[^\\n]{0,40}?(?:code|código|codigo|otp|passcode|password)\\b)`, "giu");
@@ -359,8 +440,6 @@
     "zh-Hans": ["密钥", "秘钥", "令牌", "密码", "机密"],
     "zh-Hant": ["金鑰", "密鑰", "權杖", "令牌", "密碼", "機密"],
   });
-  // Languages written without spaces between words: their words may be found anywhere, every other one after a non-letter.
-  const JOINED_LANGUAGES = Object.freeze(["ar", "he", "ja", "km", "ko", "lo", "th", "ur", "zh-Hans", "zh-Hant"]);
   // A password stated in prose: each language's words for password, and the words that say "is" between one and its
   // value. The vector's password_words and password_is, written out as the credential words are.
   const STATED_WORDS = Object.freeze({
@@ -1305,7 +1384,7 @@
   });
 
   root.TafsMask = {
-    maskText, maskSecrets, maskCodes, maskURL, secretSpans, CREDENTIAL_WORDS, JOINED_LANGUAGES, STATED_WORDS, STATED_IS, PIN_WORDS, PIN_IS, statedPasswords, luhn, MASK, digitOf, DIGIT_ZEROS, SEPARATOR_RANGES,
+    maskText, maskSecrets, maskCodes, maskURL, secretSpans, CREDENTIAL_WORDS, CODE_LABELS, JOINED_LANGUAGES, STATED_WORDS, STATED_IS, PIN_WORDS, PIN_IS, statedPasswords, luhn, MASK, digitOf, DIGIT_ZEROS, SEPARATOR_RANGES,
     passwordField, wordsOf, PASSWORD_LISTS, LABELS, labelsText, labelled, userInfos,
   };
 })(globalThis);
