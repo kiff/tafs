@@ -35,7 +35,7 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   note, and the day's minutes left as tafs cloud counted them at the start. Tapping the middle is the stop; End hangs up;
   Chat hangs up and goes back to the chat, where the results are. An ended call says so and closes.
 - **The socket** is OkHttp's WebSocket (pinned at 4.12.0), used for nothing else: the platform's TLS as it is, no
-  interceptor or cache, `wss://` only. The hello goes first with the ticket and session, or the call ends after 5 s; the
+  interceptor, cache or redirect, `wss://` only, and one client for the app. The hello goes first with the ticket and session, or the call ends after 5 s; the
   microphone streams only after it. A text the contract doesn't name ends the call; audio that isn't whole 16-bit PCM of at
   most 16 KB is dropped. A failure is logged as a fixed code, never its text. Every end closes the socket, stops the
   microphone and the speaker, and lets go of the ticket and session.

@@ -139,6 +139,27 @@ class VoiceSessionTest {
     assertEquals(3, line.texts.size)
   }
 
+  @Test fun aHangUpWhileTheMicrophoneStartsNeverLeavesItOn() {
+    val events = mutableListOf<String>()
+    var session: VoiceSession? = null
+    val audio = object : VoiceAudio {
+      override fun startMic(onPcm: (ByteArray, Int) -> Unit): Boolean {
+        // The person hangs up from another thread just as the microphone starts.
+        session!!.hangUp()
+        events += "mic on"
+        return true
+      }
+      override fun play(pcm: ByteArray) {}
+      override fun flush() {}
+      override fun stop() { events += "stop" }
+    }
+    session = VoiceSession(start, dialer, audio, TestScope())
+    session.open(); listener!!.onOpen()
+    assertEquals("stop", events.last())
+    assertTrue(line.closed)
+    assertEquals(VoiceCallState.Phase.Ended, session.state.value.phase)
+  }
+
   @Test fun aRefusedMicrophoneSaysSoAndHangsUp() {
     val audio = FakeAudio(micWorks = false)
     val session = VoiceSession(start, dialer, audio, TestScope())

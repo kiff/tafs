@@ -55,7 +55,12 @@ interface VoiceAudio {
  * logged as a fixed code, never the response or the error's text.
  */
 class OkHttpVoiceDialer(
-  private val client: OkHttpClient = OkHttpClient.Builder().pingInterval(15, TimeUnit.SECONDS).build(),
+  private val client: OkHttpClient = OkHttpClient.Builder()
+    .pingInterval(15, TimeUnit.SECONDS)
+    // The relay's address is the start's, as tafs cloud sent it: never followed anywhere else.
+    .followRedirects(false)
+    .followSslRedirects(false)
+    .build(),
 ) : VoiceDialer {
   override fun dial(url: String, listener: VoiceLineListener): VoiceLine {
     require(url.startsWith("wss://"))
@@ -106,7 +111,14 @@ class VoiceSession(
   private var line: VoiceLine? = null
   private var helloTimer: Job? = null
   private var opened = false
-  private var over = false
+
+  /**
+   * The socket's callbacks come on OkHttp's thread, a hang-up on the main thread and the hello's timer on the scope's: opening,
+   * reading and ending are done under this one lock, so an end can never fall between the open's check and the microphone.
+   */
+  private val lock = Any()
+
+  @Volatile private var over = false
 
   /** Dials the relay; a start that isn't whole is never opened. */
   fun open() {
@@ -114,7 +126,7 @@ class VoiceSession(
     if (call == null || !call.openable) return end()
     helloTimer = scope.launch {
       delay(VoiceRelay.HELLO_WITHIN_MS)
-      if (!opened) end()
+      synchronized(lock) { if (!opened) end() }
     }
     line = dialer.dial(call.url, this)
   }
@@ -125,26 +137,32 @@ class VoiceSession(
   }
 
   /** The person's hang-up, or anything else on the phone that ends the call (Account's switch, sign-out, leaving the call). */
-  fun hangUp() {
+  fun hangUp(): Unit = synchronized(lock) {
     if (over) return
     line?.text(VoiceRelay.hangup)
     end()
   }
 
-  override fun onOpen() {
+  override fun onOpen(): Unit = synchronized(lock) {
     val call = start ?: return
     if (over) return
     if (line?.text(VoiceRelay.hello(call)) != true) return end()
     opened = true
     helloTimer?.cancel()
-    if (!audio.startMic { pcm, length -> VoiceRelay.frames(pcm, length).forEach { line?.audio(it) } }) {
-      _state.update { it.copy(phase = VoiceCallState.Phase.MicRefused) }
-      line?.text(VoiceRelay.hangup)
-      end()
+    val mic = audio.startMic { pcm, length -> if (!over) VoiceRelay.frames(pcm, length).forEach { line?.audio(it) } }
+    when {
+      // Ended while the microphone was starting (a hang-up from another thread): it never stays on.
+      over -> audio.stop()
+      !mic -> {
+        _state.update { it.copy(phase = VoiceCallState.Phase.MicRefused) }
+        line?.text(VoiceRelay.hangup)
+        end()
+      }
     }
   }
 
-  override fun onText(message: String) {
+  /** A text the contract doesn't name ends the call (the socket's terms): the app never acts on a message it can't read. */
+  override fun onText(message: String): Unit = synchronized(lock) {
     if (over) return
     val event = VoiceRelay.read(message) ?: return end()
     if (event == RelayEvent.Flush) audio.flush()
@@ -152,15 +170,15 @@ class VoiceSession(
     if (event is RelayEvent.Ended) end()
   }
 
-  override fun onAudio(pcm: ByteArray) {
+  override fun onAudio(pcm: ByteArray): Unit = synchronized(lock) {
     if (over || pcm.isEmpty() || pcm.size > VoiceRelay.MAX_FRAME_BYTES || pcm.size % 2 != 0) return
     audio.play(pcm)
   }
 
-  override fun onGone() = end()
+  override fun onGone(): Unit = synchronized(lock) { end() }
 
   /** Ends once: a call already ended, or refused the microphone, keeps that; anything else is ended here. */
-  private fun end() {
+  private fun end(): Unit = synchronized(lock) {
     if (over) return
     over = true
     helloTimer?.cancel()

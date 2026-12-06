@@ -1263,13 +1263,14 @@ class AppModel(
 
   /**
    * Voice calls with a taf (docs/voice.md): tafs cloud's voice read, consent A and a call, in their own flow beside [AppState], which
-   * is at the JVM's limit. The call's socket is OkHttp's, opened per call.
+   * is at the JVM's limit. The call's socket is OkHttp's: one client for the app, made at the first call.
    */
+  private val voiceDialer by lazy { bot.tafs.app.kiff.OkHttpVoiceDialer() }
   val voice = VoiceCalls(
     cloud,
     viewModelScope,
     audio = { voiceAudio() },
-    dialer = bot.tafs.app.kiff.VoiceDialer { url, listener -> bot.tafs.app.kiff.OkHttpVoiceDialer().dial(url, listener) },
+    dialer = bot.tafs.app.kiff.VoiceDialer { url, listener -> voiceDialer.dial(url, listener) },
     language = { java.util.Locale.getDefault().toLanguageTag() },
   )
 

@@ -80,15 +80,15 @@ class AndroidVoiceAudio(private val context: Context) : VoiceAudio {
 
   override fun play(pcm: ByteArray) {
     val at = generation.get()
-    player.execute {
-      if (at != generation.get() || !running) return@execute
+    speak {
+      if (at != generation.get() || !running) return@speak
       speaker()?.write(pcm, 0, pcm.size, AudioTrack.WRITE_BLOCKING)
     }
   }
 
   override fun flush() {
     generation.incrementAndGet()
-    player.execute {
+    speak {
       track?.let {
         it.pause()
         it.flush()
@@ -97,12 +97,21 @@ class AndroidVoiceAudio(private val context: Context) : VoiceAudio {
     }
   }
 
+  /** On the speaker's own thread; after [stop] it's gone, and a frame that arrives late is dropped. */
+  private fun speak(work: () -> Unit) {
+    try {
+      player.execute(work)
+    } catch (_: java.util.concurrent.RejectedExecutionException) {
+    }
+  }
+
   override fun stop() {
     running = false
     generation.incrementAndGet()
     record?.let { release(it) }
     record = null
-    player.execute {
+    if (player.isShutdown) return
+    speak {
       track?.let {
         runCatching { it.stop() }
         it.release()

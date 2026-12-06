@@ -48,7 +48,7 @@ object VoiceRelay {
   /** The hello goes first on the socket, within 5 s: the start's ticket and the call's session, nothing else. */
   const val HELLO_WITHIN_MS = 5_000L
 
-  /** The relay's message, read by its `type`; one the app doesn't know is passed over, never guessed at. */
+  /** The relay's message, read by its `type`; null for one the app doesn't know or can't read, never guessed at (the session ends the call on it). */
   fun read(text: String): RelayEvent? {
     val o = runCatching { KiffClient.json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
     fun s(key: String) = runCatching { o[key]?.jsonPrimitive?.content }.getOrNull().orEmpty()
