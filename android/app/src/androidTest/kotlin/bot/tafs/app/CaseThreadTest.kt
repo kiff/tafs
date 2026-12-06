@@ -1,5 +1,10 @@
 package bot.tafs.app
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -26,6 +31,9 @@ class CaseThreadTest {
 
   @get:Rule(order = 1) val rule = createStableComposeRule()
 
+  /** The thread sits in a scrolling page in the app, as here, so a button below the fold can be scrolled to. */
+  @Composable private fun Scrolling(content: @Composable () -> Unit) = Column(Modifier.verticalScroll(rememberScrollState())) { content() }
+
   private fun view(actions: String) = KiffClient.json.decodeFromString(CaseView.serializer(), """
     {"id":"c-1","door":"d-1","app":"email","label":"Email","from":"ana@example.com","name":"Ana","subject":"Refund",
      "status":"waiting_on_you","at":"2026-12-06T00:10:00Z",
@@ -37,7 +45,7 @@ class CaseThreadTest {
   """.trimIndent())
 
   @Test fun theThreadDrawsTheMessageTheTafsReasonAndTheDraft() {
-    rule.setContent { TafsTheme { CaseThread(view("[]"), busy = false, error = null) { _, _ -> false } } }
+    rule.setContent { TafsTheme { Scrolling { CaseThread(view("[]"), busy = false, error = null) { _, _ -> false } } } }
     rule.onNodeWithText("Can I get a refund?").assertIsDisplayed()
     rule.onNodeWithText("receipt.pdf").assertIsDisplayed()
     rule.onNodeWithText("Note from Refunds").assertIsDisplayed()
@@ -48,7 +56,7 @@ class CaseThreadTest {
   @Test fun onlyTheOfferedActionsThisBuildCanTakeAreDrawn() {
     val actions = """[{"id":"send","label":"Send","signed":true,"prompt":"Send this reply to Ana"},{"id":"edit","label":"Edit"},
       {"id":"close","label":"Close without reply"},{"id":"teleport","label":"Teleport"}]"""
-    rule.setContent { TafsTheme { CaseThread(view(actions), busy = false, error = null) { _, _ -> false } } }
+    rule.setContent { TafsTheme { Scrolling { CaseThread(view(actions), busy = false, error = null) { _, _ -> false } } } }
     rule.onNodeWithTag("case-action-send").performScrollTo().assertIsDisplayed()
     rule.onNodeWithTag("case-action-edit").performScrollTo().assertIsDisplayed()
     rule.onNodeWithTag("case-action-close").performScrollTo().assertIsDisplayed()
@@ -57,7 +65,7 @@ class CaseThreadTest {
 
   @Test fun aSignedActionWithoutTafsCloudsPromptIsNotDrawnNorIsEditBesideIt() {
     val actions = """[{"id":"send","label":"Send","signed":true},{"id":"edit","label":"Edit"},{"id":"close","label":"Close without reply"}]"""
-    rule.setContent { TafsTheme { CaseThread(view(actions), busy = false, error = null) { _, _ -> false } } }
+    rule.setContent { TafsTheme { Scrolling { CaseThread(view(actions), busy = false, error = null) { _, _ -> false } } } }
     rule.onAllNodesWithTag("case-action-send").assertCountEquals(0)
     rule.onAllNodesWithTag("case-action-edit").assertCountEquals(0)
     rule.onNodeWithTag("case-action-close").performScrollTo().assertIsDisplayed()
@@ -65,7 +73,7 @@ class CaseThreadTest {
 
   @Test fun closeGoesToTafsCloudWithNoText() {
     val taken = mutableListOf<Pair<String, String?>>()
-    rule.setContent { TafsTheme { CaseThread(view("""[{"id":"close","label":"Close without reply"}]"""), busy = false, error = null) { a, t -> taken += a.id to t; true } } }
+    rule.setContent { TafsTheme { Scrolling { CaseThread(view("""[{"id":"close","label":"Close without reply"}]"""), busy = false, error = null) { a, t -> taken += a.id to t; true } } } }
     rule.onNodeWithTag("case-action-close").performScrollTo().performClick()
     rule.waitForIdle()
     assertEquals(listOf("close" to null), taken)
@@ -74,7 +82,7 @@ class CaseThreadTest {
   @Test fun editOpensTheDraftInAFieldInPlaceOfTheText() {
     val taken = mutableListOf<Pair<String, String?>>()
     val actions = """[{"id":"send","label":"Send","signed":true,"prompt":"Send this reply to Ana"},{"id":"edit","label":"Edit"}]"""
-    rule.setContent { TafsTheme { CaseThread(view(actions), busy = false, error = null) { a, t -> taken += a.id to t; true } } }
+    rule.setContent { TafsTheme { Scrolling { CaseThread(view(actions), busy = false, error = null) { a, t -> taken += a.id to t; true } } } }
     rule.onNodeWithTag("case-action-edit").performScrollTo().performClick()
     rule.onNodeWithTag("case-draft-edit").performScrollTo().assertIsDisplayed()
     rule.onAllNodesWithTag("case-draft-text").assertCountEquals(0)
@@ -82,7 +90,7 @@ class CaseThreadTest {
 
   @Test fun doItOpensTheOwnersWordsFirstThenSendsThem() {
     val taken = mutableListOf<Pair<String, String?>>()
-    rule.setContent { TafsTheme { CaseThread(view("""[{"id":"do_it","label":"Do it"}]"""), busy = false, error = null) { a, t -> taken += a.id to t; true } } }
+    rule.setContent { TafsTheme { Scrolling { CaseThread(view("""[{"id":"do_it","label":"Do it"}]"""), busy = false, error = null) { a, t -> taken += a.id to t; true } } } }
     rule.onAllNodesWithTag("case-say").assertCountEquals(0)
     rule.onNodeWithTag("case-action-do_it").performScrollTo().performClick()
     rule.onNodeWithTag("case-say").performScrollTo().assertIsDisplayed()
