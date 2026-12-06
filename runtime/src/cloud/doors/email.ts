@@ -25,6 +25,8 @@ export interface ReceivedEmail {
   /** Set: a header says a machine sent it (`automaticHeaders`). Nothing else of the headers is kept. */
   auto: boolean;
   attachments: number;
+  /** Those attachments' file names, as the sender wrote them: never the files. */
+  attachmentNames?: string[];
   /** The sender check, computed by the receiving server, not read from the message. */
   auth: { spf: string; dkim: string; dmarc: string } | null;
   created: string;
@@ -142,6 +144,9 @@ export function parseReceived(raw: unknown): ReceivedEmail {
     inReplyTo: header("in-reply-to"),
     auto: automaticHeaders(header),
     attachments: Array.isArray(r.attachments) ? r.attachments.filter((a) => (a as { content_disposition?: unknown })?.content_disposition !== "inline").length : 0,
+    attachmentNames: Array.isArray(r.attachments) ? r.attachments
+      .filter((a) => (a as { content_disposition?: unknown })?.content_disposition !== "inline")
+      .map((a) => s((a as { filename?: unknown })?.filename)).filter(Boolean) : [],
     auth: auth && typeof auth === "object" ? { spf: s(auth.spf), dkim: s(auth.dkim), dmarc: s(auth.dmarc) } : null,
     created: s(r.created_at),
   };
@@ -235,6 +240,7 @@ export function emailArrival(e: ReceivedEmail, domain: string, own: readonly str
     ...(e.subject ? { subject: e.subject.slice(0, 300) } : {}),
     text: body,
     attachments: e.attachments,
+    ...(e.attachmentNames?.length ? { attachmentNames: e.attachmentNames } : {}),
     thread: { message_id: e.messageID, references: [...refs, e.messageID].filter(Boolean).join(" "), subject: e.subject },
     // A thread is named by its first message: the root of References, else this one.
     threadKey: refs[0] || e.inReplyTo || e.messageID || e.id,

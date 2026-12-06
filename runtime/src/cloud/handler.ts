@@ -68,6 +68,7 @@ import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { attachWhys, coachGuard, CONNECTION_TOOL, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { FOR_OWNER_ANY } from "./plain.js";
+import { actOnCase, doorCaseView, listCases } from "./doors/cases.js";
 import { addAPIDoor, addDoor, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, placesOf, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
 import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn } from "./doors/api.js";
@@ -248,6 +249,9 @@ import { errorKind } from "./logsafe.js";
  *   POST /v1/tafs/{id}/doors/{door}/keys  {id, name?}: pair a sender; an api door's: {name}, a new key, signed (its DELETE revokes, signed)
  *   DELETE /v1/tafs/{id}/doors/{door}/keys/{key}
  *   POST /v1/tafs/{id}/doors/knocks/{knock}  {action: do | pair | ignore, say?}
+ *   GET  /v1/tafs/{id}/cases            the taf's mail threads from its doors, one case each: status, the proposal's kind, the actions allowed now
+ *   GET  /v1/tafs/{id}/cases/{case}     one case: its messages, the taf's proposal (a draft with its text_sha256, or what it needs), the actions
+ *   POST /v1/tafs/{id}/cases/{case}/actions  {action: an id from the case's actions, text?, text_sha256?, say?}: send and reply_myself signed
  *   POST /v1/doors/email | /v1/doors/whatsapp  the doors' webhooks (no sign-in: each provider's signature is the check)
  *   POST /v1/doors/api/{door}/requests  another application hands a taf work with the door's key (no sign-in: the key is the check; TAFS_API_DOORS)
  *   GET  /v1/doors/api/{door}/requests/{request}  how it went: its state and, once done, its outcome and the record's count
@@ -767,7 +771,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 }
 
 /** The fixed words of tafs cloud's routes: every other part of a path is the caller's (an id, an address, a name). */
-const ROUTE_WORDS = new Set(("v1 account ai alerts answer apps archive archived attachments calls chats coach components connect continue conversation drive " +
+const ROUTE_WORDS = new Set(("v1 actions account ai alerts answer apps archive archived attachments calls chats coach components connect continue conversation drive " +
   "activity api delete deletions deliveries doors door email whatsapp ended estimate events follow-ups halt holds home improve install jobs keys kiff knob knocks live mcp " +
   "logos gallery recipes memory messages time-zones pause push requests results resume run runs send setup steer stop stream switch switching tafs trial trials try " +
   "unarchive usage versions work webhooks record cases receipts brief decisions later files download ready planque pictures kiff-deletion erase").split(" "));
@@ -1163,6 +1167,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     return setupPage(event, me, taf, deps, access.get(taf.kiffAgent)?.manage === true);
   }
   if (action === "doors") return doorRoute(event, method, parts, me, taf, deps);
+  if (action === "cases") return caseRoute(event, method, parts, me, taf, deps);
   if (parts.length === 4 && action === "halt") return haltRoute(event, method, me, taf, deps);
   if (parts.length === 4 && method === "POST" && action === "ai-consent") {
     // Someone who manages the taf takes its runs over with their own consent, which they've given (consent.ts).
@@ -14448,6 +14453,40 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
     return pair(ctx, owner, taf, a, body);
   }
   if (parts.length === 7 && method === "DELETE" && a && b === "keys" && c) return unpair(ctx, owner, taf, a, decodeURIComponent(c));
+  throw new HTTPError(404, "not found");
+}
+
+/**
+ * A door's cases (doors/cases.ts): for the people who manage the taf, as its doors are. The actions are taken only as
+ * the case offers them now. Send and Reply myself write to someone outside, so they take the phone's signature, as a
+ * held reply's Send does. Send, Reply myself, Pair and Do it are the person's own taps, never while Coach drives; Close
+ * (which sends nothing: it discards a held reply or ignores a knock, as those routes allow during a drive), Archive and
+ * Undo stay open.
+ */
+async function caseRoute(event: HTTPEvent, method: string, parts: string[], me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
+  if (!deps.doors) throw new HTTPError(404, "not found");
+  const ctx = { ...doorContext(deps), lang: langOf(event) };
+  const owner: Owner = {
+    tenant: me.tenantID,
+    ...(me.email ? { email: me.email, subject: me.subject } : {}),
+    say: (text) => startMessage(event, me, taf, text, deps),
+  };
+  const id = parts[4] ? decodeURIComponent(parts[4]) : undefined;
+  if (method === "GET" && parts.length === 4) {
+    if (!await managesTaf(event, me, taf, deps)) return { cases: [] };
+    return listCases(ctx, owner, taf);
+  }
+  if (method === "GET" && parts.length === 5 && id) {
+    if (!await managesTaf(event, me, taf, deps)) throw new HTTPError(404, "no such case");
+    return doorCaseView(ctx, owner, taf, id);
+  }
+  if (method === "POST" && parts.length === 6 && id && parts[5] === "actions") {
+    await needTaf(event, me, taf, deps);
+    const body = parseBody(event);
+    if (!["close", "archive", "undo"].includes(String(body.action)) && await driving(me, deps)) throw answerIsYours("a case");
+    if (body.action === "send" || body.action === "reply_myself") await doorSigned(event, me, deps);
+    return actOnCase(ctx, owner, taf, id, body);
+  }
   throw new HTTPError(404, "not found");
 }
 
