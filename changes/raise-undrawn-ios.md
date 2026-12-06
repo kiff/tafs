@@ -1,0 +1,1 @@
+- **iPhone and iPad:** Raise the limit is offered, and signed, only when the limit now is shown. Where it can't be shown, the screen says the limit can't be raised from here.
