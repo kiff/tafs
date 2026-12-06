@@ -695,11 +695,15 @@ reads `{cases: []}`.
   ([data.md](data.md)).
 - **On Android** (`kiff/DoorCases.kt`, `views/CaseViews.kt`): the taf's Activity lists its cases first, as tafs cloud orders
   them, above its knocks and held replies; a tap opens the thread. The thread draws each message, then the taf's reason under
-  its label (only one marked `by: "taf"`), then the draft, and only the buttons in `actions` that this build can take. An
+  its label (only one marked `by: "taf"`), then the draft with the proposal's `concerns` above its text and Send, in tafs
+  cloud's words, or the line that a reason couldn't be read, as on a held reply's card (`contracts/door-case-concerns.json`),
+  and only the buttons in `actions` that this build can take. An
   action it doesn't know isn't drawn. A signed action is drawn only with its `prompt`, and Edit only beside Send. Send signs
   the phone's own SHA-256 of the exact text it drew, and nothing when that isn't `text_sha256`, or the owner's edit and its
   hash. Edit opens the draft in a field, and Connect an app opens Connect apps. Do it opens the owner's words for the taf
   first, as a knock's Do it does, and sends them as `say`. After an action, or a refusal, the thread and the list are read
-  again. A cases read that fails keeps the last list and says it couldn't be read, since what a case covers shows nowhere
-  else; a 404 is no cases, with nothing to say. While cases keep no attachment names, a message says how many it had, in
+  again. A knock, held reply or writer whose `case` is one the last cases read drew is left out of the doors list and the
+  chat (`TafDoors.coveredCases`, `contracts/doors-covered.json`): it's on its thread. A cases read that fails keeps the last
+  list on screen and says it couldn't be read, but covers nothing, so every item shows; a 404 is no cases, with nothing to
+  say. While cases keep no attachment names, a message says how many it had, in
   the knock's words (`door.knock.attachments`).

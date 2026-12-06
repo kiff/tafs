@@ -196,6 +196,11 @@ data class TafDoors(
   val openCase: bot.tafs.app.kiff.CaseView? = null,
   /** Why the mail threads couldn't be read: the last list stays, and this says it may be out of date. Null once a read goes. */
   val casesError: String? = null,
+  /**
+   * The cases the last read of the threads drew (`contracts/doors-covered.json`): a knock, held reply or writer on one of them is
+   * shown only on its thread. Empty after a failed or 404 read, so then nothing is left out.
+   */
+  val coveredCases: Set<String> = emptySet(),
   /** The door tools and their Cards still to give (`send_connect`), as tafs cloud last read them; null when nothing's to give. */
   val sendConnect: bot.tafs.app.kiff.DoorSendConnect? = null,
   /** Why giving them didn't go, in the app's or tafs cloud's words. */
@@ -206,7 +211,16 @@ data class TafDoors(
   /** An `api` door's new key, shown once on its screen and forgotten when that screen closes ([AppModel.apiKeyShown]). */
   val issued: bot.tafs.app.kiff.IssuedKey? = null,
 ) {
-  val openKnocks: List<Knock> get() = knocks.filter { it.state == "open" }
+  val openKnocks: List<Knock> get() = knocks.filter { it.state == "open" && !covers(it.case) }
+
+  /** Held replies not on a thread drawn here (a covered one is drawn on its thread, with its concerns above Send). */
+  val shownReplies: List<bot.tafs.app.kiff.HeldReply> get() = replies.filterNot { covers(it.case) }
+
+  /** Writers the taf couldn't answer, not on a thread drawn here. */
+  val shownUnanswered: List<bot.tafs.app.kiff.Unanswered> get() = unanswered.filterNot { covers(it.case) }
+
+  /** Whether [case] is one of the threads drawn here: an item with no case, or on another, still shows. */
+  fun covers(case: String?): Boolean = case != null && case in coveredCases
 
   /** The apps that can still be turned on: one door of each per taf. */
   val addable: List<DoorApp> get() = apps.filter { app -> doors.none { it.kind == app.kind } }
@@ -9267,7 +9281,9 @@ class AppModel(
           if (e.status == 404) emptyList() else { casesError = ErrorWords.of(e); null }
         } catch (e: Exception) { casesError = ErrorWords.of(e); null }
         if (generation != accountGeneration || (doorChanges[tafId] ?: 0) != changes) return
-        updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, cases = cases ?: it.cases, casesError = casesError, sendConnect = read.sendConnect, loaded = true, error = null) }
+        // What the threads drew covers its items; a failed read keeps the last list on screen but covers nothing, so nothing hides.
+        val covered = cases?.map { it.id }?.toSet() ?: emptySet()
+        updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, cases = cases ?: it.cases, casesError = casesError, coveredCases = covered, sendConnect = read.sendConnect, loaded = true, error = null) }
         return
       } catch (e: CancellationException) {
         throw e

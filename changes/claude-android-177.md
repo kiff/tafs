@@ -1,0 +1,1 @@
+- **Android:** while a door keeps mail threads, a knock, held reply or writer on a thread the app drew shows only on that thread, and a held draft's reasons are drawn above Send there, in tafs cloud's words; a failed read of the threads hides nothing ([docs/doors.md](../docs/doors.md#cases)).
