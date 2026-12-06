@@ -13,7 +13,7 @@ describe("right-to-left Home headlines start with a right-to-left letter", () =>
   for (const lang of RTL) {
     it(`tafs cloud's ${lang} headlines`, () => {
       const w = wordsIn(lang);
-      for (const n of [1, 2, 3, 11, 100]) {
+      for (const n of [0, 1, 2, 3, 11, 100]) {
         for (const line of [w.home_working(n, plural(lang, n)), w.home_ready(n, plural(lang, n)), w.home_needs_you(n, plural(lang, n)), w.brief_rest_line(n, plural(lang, n))]) {
           expect(rightToLeft(line), `${lang} ${n}: ${line}`).toBe(true);
         }
