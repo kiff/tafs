@@ -159,4 +159,24 @@ final class DoorCasesTests: XCTestCase {
         XCTAssertNil(bare.attachmentNames)
         XCTAssertEqual(bare.attachments, 1)
     }
+
+    /// tafs cloud's list contract (`contracts/door-cases.json`, written by its own tests): the rows, and each case whole.
+    func testTheListContractReads() throws {
+        struct Cases: Decodable { struct Answer: Decodable { let list: TafsCloud.DoorCases; let cases: [TafsCloud.DoorCase] }; let answer: Answer }
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("contracts/door-cases.json")
+        let c = try KIFFClient.decoder.decode(Cases.self, from: Data(contentsOf: url)).answer
+        XCTAssertEqual(c.list.cases.count, 2)
+        let open = try XCTUnwrap(c.list.cases.first { $0.status == "waiting_on_you" })
+        XCTAssertEqual(open.proposal, "draft")
+        XCTAssertGreaterThan(open.messages, 0)
+        let archived = try XCTUnwrap(c.list.cases.first { $0.status == "closed" })
+        XCTAssertEqual(archived.closed?.how, "archive")
+        XCTAssertNotNil(archived.closed?.undoUntil)
+        XCTAssertTrue(c.cases.contains { $0.messages.contains { $0.dir == "out" && $0.id == nil } }, "a reply sent has no id")
+        let noApp = try XCTUnwrap(c.cases.first { $0.proposal?.cantDo == "no_app" })
+        XCTAssertNotNil(noApp.proposal?.draft)
+        XCTAssertEqual(noApp.drawnActions.map(\.id), noApp.actions.map(\.id), "every offered button is one this build draws")
+        XCTAssertEqual(noApp.actions.filter(\.isSigned).map(\.id), ["send", "reply_myself"])
+    }
 }
