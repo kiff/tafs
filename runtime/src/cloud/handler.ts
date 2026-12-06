@@ -19,7 +19,7 @@ import { alertChoices } from "./alert-preferences.js";
 import { apsFor, levelOf, presenceKey, presentUntil } from "./levels.js";
 import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.js";
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
-import { avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readUnsure, relevantNow, stateOf, summary } from "./home.js";
+import { avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, type MascotMotion, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readUnsure, relevantNow, stateOf, summary } from "./home.js";
 import { AGENTS_MAX_INPUT, heldCards, improveContext, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
 import { failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
 import { isoIn, offsetIn } from "./zonetime.js";
@@ -362,6 +362,8 @@ export interface Deps {
    * that taf's own chat. Read only once watchAsk is on; off or missing, such a request is 404 `watch_taf_chat_off`.
    */
   watchTafChat?: boolean | readonly string[];
+  /** How the apps move the mascot (TAFS_MASCOT_MOTION, home.ts): served on Home as `look.mascot_motion`; `simple` when unset. */
+  mascotMotion?: MascotMotion;
   /** How logos are fetched and drawn (logos.ts): the real ones when missing. */
   logos?: LogoDeps;
   /** KIFF's permit keys, by kid; missing, the ones KIFF publishes. */
@@ -10412,8 +10414,9 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // Each taf's hand-offs the receiving taf didn't finish (delivery.ts): they count in its Needs you. One read each.
   const dead = await Promise.all(tafs.map((t) => deadOf(deps, me.tenantID, t.id, now)));
   // Each taf's doors, for its avatar's rim: a read that fails shows none.
-  const lights = await Promise.all(tafs.map((t) => deps.doors
-    ? doorLights(deps.doors.store, me.tenantID, t.id, deps.now?.() ?? new Date(), (who) => wordsIn(langOf(event)).door_reply_waiting(who, t.name)).catch(() => [])
+  const lights = await Promise.all(tafs.map(async (t) => deps.doors
+    ? doorLights(deps.doors.store, me.tenantID, t.id, deps.now?.() ?? new Date(), (who) => wordsIn(langOf(event)).door_reply_waiting(who, t.name),
+      (await onCases(doorContext(deps), me.tenantID, t.id).catch(() => undefined))?.ids).catch(() => [])
     : []));
   // A door reply waiting for the owner to send it: one line in Needs you each. Each taf's door light carries its
   // newest reply's line, in the person's language, so Needs you shows it as the notification says it.
@@ -10549,6 +10552,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // The filter row's labels, with no taf labelled none: the apps then draw no row, and Home is as before.
   const labels = labelSet ? labelsView(labelSet, listed, labelsOf, langOf(event)) : [];
   return { tafs: withRelevance, headline, setting_up: settingUp, others, removing, limits,
+    // How every app moves the mascot, so it changes without an app release.
+    look: { mascot_motion: deps.mascotMotion ?? "simple" },
     ...(labels.length ? { labels, labels_words: { all: wordsIn(langOf(event)).labels_all } } : {}), ...(doors.length ? { doors_offered: doors } : {}),
     ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
 }

@@ -15,3 +15,15 @@
   and the script goes.
 - `tafs-icon.svg`, `tafs-logo-light.svg` and `tafs-logo-dark.svg` are the earlier mark (a "t" that is also a worker, amber
   and ink) and are not what the apps show now.
+
+# The mascot
+
+- `mascot/idle.png`, `calling.png`, `working.png`, `needs-you.png` and `success.png`: the mascot's five states, each
+  512×512 on a transparent square. Idle is at rest; Calling is the voice call; Working is a taf running; Needs you is a
+  taf waiting for the person; Success is a result arriving. Every app draws these files; none redraws the character.
+- They're cut from the approved stills, which are drawn on a dark background: the background is keyed out, the colour of
+  each soft edge is unmixed from it, the thin rings, rays and sparkles around a state are left out (the apps draw those in
+  code), and the eyes are kept solid. Look at each one on a light and a dark surface when you change it.
+- How they move is in [`vectors/mascot-motion.json`](../../vectors/mascot-motion.json): with `mascot_motion` at
+  `simple`, the default, each app moves the still with its own animation code (a float and breathing, plus a ring pulse,
+  turning dots, a glow or one bounce by state), and under reduced motion it shows the still alone.
