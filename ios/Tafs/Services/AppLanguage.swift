@@ -1,4 +1,6 @@
 import Foundation
+import SwiftUI
+import UIKit
 
 /// The language tafs's lines are in, and the person's pick of it in the app (Account › Language).
 /// Each language is named in itself ("Français", "Polski"), as the system names it, so someone in a
@@ -33,7 +35,12 @@ enum AppLanguage {
     /// Picks a language, or the device's with `nil`, and applies it at once. Kept for the next launch,
     /// in the app's own iOS setting too.
     static func choose(_ code: String?, defaults: UserDefaults = .standard) {
-        // The words first, then the pick kept: keeping it redraws the screens, which must read the new words.
+        // The words first, then the windows turned, then the pick kept: keeping it redraws the screens, which must read the new
+        // words and be built in the new direction.
+        let picked = code.flatMap { Words.languages.contains($0) ? $0 : nil }
+        if defaults === UserDefaults.standard {
+            MainActor.assumeIsolated { turn(TafsApp.direction(for: picked ?? "")) }
+        }
         if let code, Words.languages.contains(code) {
             Words.bundle = bundle(for: code)
             defaults.set([code], forKey: "AppleLanguages")
@@ -70,6 +77,31 @@ enum AppLanguage {
     /// direction from the system's language, not from the locale the app sets, so the words alone would change.
     static func isRightToLeft(_ identifier: String) -> Bool {
         Locale.Language(identifier: identifier).characterDirection == .rightToLeft
+    }
+
+    /// Turns every window to `direction` in place, as a fresh launch in that language draws (the owner's pick B, 6 Dec: no
+    /// reopen). UIKit reads its direction from `AppleLanguages` once, at launch, so each part that holds it is set: the
+    /// views' attribute for every view made from now on (`appearance()`), the scenes' and windows' own direction trait
+    /// (iOS 17+, which the iPad's split view and a sheet over it read), and every view already in a window, taken out and put
+    /// back, so the attribute reaches it as it joins the window again. A sheet that's open stays open. SwiftUI's own
+    /// direction follows the pick in `TafsApp`.
+    @MainActor static func turn(_ direction: LayoutDirection) {
+        let rightToLeft = direction == .rightToLeft
+        let attribute: UISemanticContentAttribute = rightToLeft ? .forceRightToLeft : .forceLeftToRight
+        UIView.appearance().semanticContentAttribute = attribute
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            if #available(iOS 17.0, *) { scene.traitOverrides.layoutDirection = rightToLeft ? .rightToLeft : .leftToRight }
+            for window in scene.windows {
+                if #available(iOS 17.0, *) { window.traitOverrides.layoutDirection = rightToLeft ? .rightToLeft : .leftToRight }
+                window.semanticContentAttribute = attribute
+                for view in window.subviews {
+                    view.removeFromSuperview()
+                    window.addSubview(view)
+                }
+                window.setNeedsLayout()
+                window.layoutIfNeeded()
+            }
+        }
     }
 
     /// A shipped language's catalog. One the app doesn't hold reads as the system's pick.

@@ -20,26 +20,20 @@ struct TafsApp: App {
         Task.detached(priority: .utility) { WatchAmount.warmUp() }
     }
 
-    /// The direction UIKit drew in at launch, from the app's language then (iOS reads it once, at launch). A language picked
-    /// since changes it at the next open: iOS gives an app no way to turn a window's direction in place, and three tries
-    /// (the views' attribute, the scene's trait, a rebuild) still drew the old one.
-    @MainActor static var launchDirection: LayoutDirection {
-        UIApplication.shared.userInterfaceLayoutDirection == .rightToLeft ? .rightToLeft : .leftToRight
-    }
-
-    /// Whether a language picked in the app draws in another direction than this launch: its layout waits for the next open.
-    @MainActor static func directionWaits(for language: String) -> Bool {
-        let picked = AppLanguage.isRightToLeft(language.isEmpty ? AppLanguage.deviceLanguage(preferred: Locale.preferredLanguages) : language)
-        return picked != (launchDirection == .rightToLeft)
+    /// The direction a language draws in, from its own CLDR character order, never a list of ours: an empty pick is the
+    /// device's language as the app ships it.
+    static func direction(for language: String) -> LayoutDirection {
+        AppLanguage.isRightToLeft(language.isEmpty ? AppLanguage.deviceLanguage(preferred: Locale.preferredLanguages) : language)
+            ? .rightToLeft : .leftToRight
     }
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(\.locale, language.isEmpty ? Words.locale : Words.locale(for: language))
-                // The direction UIKit drew in at launch, always: a language picked in the app switches the words at once, and
-                // its direction at the next open, so SwiftUI and UIKit never disagree and nothing draws mirrored.
-                .environment(\.layoutDirection, Self.launchDirection)
+                // The picked language's direction, at once: UIKit's windows are turned with it (`AppLanguage.turn`) before the
+                // screens are drawn again, so SwiftUI and UIKit never disagree and nothing draws mirrored.
+                .environment(\.layoutDirection, Self.direction(for: language))
                 // The route walk's hook (RouteWalk.swift): a debug build's, with `-routeWalk YES`.
                 .routeWalk()
                 .preferredColorScheme(ThemePreference(rawValue: theme)?.scheme)

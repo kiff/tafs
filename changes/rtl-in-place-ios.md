@@ -1,0 +1,1 @@
+- **iPhone and iPad:** a language picked in the app changes every label and the layout at once, with no relaunch. A language that reads the other way round turns the screen right to left (or back) straight away, and Settings stays open where you were.

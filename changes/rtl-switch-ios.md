@@ -1,1 +1,0 @@
-- **iPhone and iPad:** a language picked in the app changes every label at once, with no relaunch. When the new language reads the other way round, the layout turns the next time you open tafs, and the language screen says so.

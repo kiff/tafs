@@ -1,15 +1,15 @@
 import XCTest
 
-/// A language picked in the app switches the words at once and its direction at the next open, never drawing mirrored:
-/// launched in Arabic (the device and the app, as the owner's iPad was), a switch to Spanish shows the Spanish words in the
-/// launch's right-to-left layout, with the line under Change language saying the layout changes at the next open. Opened
-/// again, Spanish is left to right and the line is gone. Checked on Settings' Change language row: its words sit at the
-/// row's leading side. The Theme picker's titles follow the pick at once too.
+/// A language picked in the app turns the words and the layout at once, with no reopen (the owner's pick B, 6 Dec), and never
+/// draws mirrored: launched in Arabic (the device and the app, as the owner's iPad was), a switch to Spanish is left to right
+/// at once, on the root (the iPad's sidebar, the iPhone's tab bar) and on a screen deep in (Settings' Change language row,
+/// whose words sit at the row's leading side), with Settings still open; and back to Arabic, right to left again. No line
+/// says to reopen. The Theme picker's titles follow the pick at once too.
 final class LanguageSwitchUITests: TafsUITestCase {
     private var iPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
     @MainActor
-    func testArabicToSpanishSwitchesTheWordsNowAndTheDirectionAtTheNextOpen() throws {
+    func testArabicToSpanishAndBackTurnsTheLayoutAtOnce() throws {
         let app = XCUIApplication()
         // Arabic from the device's languages, not as the app's pick: a launch argument would hold the pick fixed for this run
         // (the argument domain wins over what the app saves), so picking Spanish would never reach the screens.
@@ -27,24 +27,19 @@ final class LanguageSwitchUITests: TafsUITestCase {
         }
         launch(app)
         openSettings(app)
-        XCTAssertTrue(wordsSitAtTheRight(of: changeLanguageRow(app)), "launched in Arabic: right to left")
-        XCTAssertFalse(app.descendants(matching: .any)["settings.language-direction-next-open"].exists, "no line: nothing waits")
+        XCTAssertTrue(wordsSitAtTheRight(of: changeLanguageRow(app)), "launched in Arabic: Settings right to left")
+        XCTAssertTrue(rootRunsRightToLeft(app), "launched in Arabic: the root right to left")
 
         pick("es", in: app)
-        // The words now, the layout as launched: never mirrored, and the line says the layout changes at the next open.
-        XCTAssertTrue(wordsSitAtTheRight(of: changeLanguageRow(app)), "Spanish keeps the launch's layout until the next open")
-        XCTAssertTrue(app.descendants(matching: .any)["settings.language-direction-next-open"].waitForExistence(timeout: 10),
-                      "the line under Change language")
+        XCTAssertFalse(wordsSitAtTheRight(of: changeLanguageRow(app)), "Spanish: Settings left to right at once, still open")
+        XCTAssertFalse(rootRunsRightToLeft(app), "Spanish: the root left to right at once")
+        XCTAssertFalse(app.descendants(matching: .any)["settings.language-direction-next-open"].exists, "no line to reopen")
         XCTAssertFalse(arabic(app.descendants(matching: .any)["settings.theme"].firstMatch.label), "the Theme picker's titles in Spanish")
 
-        // Opened again, without the launch's Arabic: Spanish, left to right, nothing waits.
-        app.terminate()
-        let again = XCUIApplication()
-        again.launchArguments = ["-screenshots", "YES", "-signedIn", "YES", "-tab", "account", "-reduceMotion", "YES"]
-        again.launch()
-        openSettings(again)
-        XCTAssertFalse(wordsSitAtTheRight(of: changeLanguageRow(again)), "opened again in Spanish: left to right")
-        XCTAssertFalse(again.descendants(matching: .any)["settings.language-direction-next-open"].exists, "the line is gone")
+        pick("ar", in: app)
+        XCTAssertTrue(wordsSitAtTheRight(of: changeLanguageRow(app)), "back to Arabic: Settings right to left at once")
+        XCTAssertTrue(rootRunsRightToLeft(app), "back to Arabic: the root right to left at once")
+        XCTAssertFalse(app.descendants(matching: .any)["settings.language-direction-next-open"].exists, "no line to reopen")
     }
 
     // MARK: Helpers
@@ -94,6 +89,21 @@ final class LanguageSwitchUITests: TafsUITestCase {
         let toLeft = words.frame.minX - row.frame.minX
         let toRight = row.frame.maxX - words.frame.maxX
         return toRight < toLeft
+    }
+
+    /// Whether the root runs right to left: on the iPad, the sidebar's Account sits in the window's right half; on the iPhone,
+    /// the tab bar's first tab sits to the right of its last.
+    @MainActor
+    private func rootRunsRightToLeft(_ app: XCUIApplication) -> Bool {
+        if iPad {
+            let account = app.descendants(matching: .any)["bar.Account"]
+            XCTAssertTrue(account.waitForExistence(timeout: 10), "the bar's Account")
+            return account.frame.midX > app.windows.firstMatch.frame.midX
+        }
+        let tabs = app.tabBars.firstMatch.buttons
+        XCTAssertTrue(tabs.firstMatch.waitForExistence(timeout: 10), "the tab bar")
+        XCTAssertGreaterThan(tabs.count, 1, "more than one tab")
+        return tabs.element(boundBy: 0).frame.midX > tabs.element(boundBy: tabs.count - 1).frame.midX
     }
 
     /// Whether a label holds Arabic letters.
