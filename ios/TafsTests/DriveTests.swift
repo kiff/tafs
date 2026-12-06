@@ -576,10 +576,11 @@ final class DriveTests: XCTestCase {
     func testEveryControlWhoseWordsConfirmCarriesTheMark() throws {
         let files = try XCTUnwrap(FileManager.default.enumerator(at: Self.sources, includingPropertiesForKeys: nil))
             .compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" && $0.lastPathComponent != "DriveTargets.swift" }
-        // Word constants whose value confirms ("static let disconnect = \"Disconnect\""): a control labelled with
-        // one is read as if its words were written there.
+        // Word constants whose value confirms ("static let disconnect = \"Disconnect\"", or read each time as
+        // "static var disconnect: String { \"Disconnect\" }"): a control labelled with one is read as if its words were
+        // written there.
         var constants: [String] = []
-        let constant = try NSRegularExpression(pattern: #"static (?:let|var) ([A-Za-z_][A-Za-z0-9_]*)\s*(?::\s*String)?\s*=\s*(".*")"#)
+        let constant = try NSRegularExpression(pattern: #"static (?:let|var) ([A-Za-z_][A-Za-z0-9_]*)\s*(?::\s*String)?\s*(?:=|\{)\s*(".*")"#)
         for url in files {
             let text = Self.readable(try String(contentsOf: url, encoding: .utf8))
             for m in constant.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
