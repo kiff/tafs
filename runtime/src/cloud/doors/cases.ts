@@ -7,7 +7,7 @@ import { replySubject } from "./email.js";
 import { answerHeldReply, answerKnock, defang, heldDraft, replyPrompt, type ProposalKind, DoorError, type DoorsContext, doorsOf, heldRepliesOf, knocksOf, oneLine, type Owner,
   plainText, sentOf, textSHA256, update } from "./doors.js";
 import { type Arrival, DOOR, type Door, doorKeys, type HeldReply, type Knock, type Reply, type ThreadRef } from "./model.js";
-import { cut } from "./text.js";
+import { cut, shownName } from "./text.js";
 import { INVISIBLE } from "../plain.js";
 
 /**
@@ -131,7 +131,7 @@ export async function noteArrival(ctx: DoorsContext, tenant: string, taf: string
   const messageID = createHash("sha256").update(["case-message", a.route, a.from, a.id].join("\u0000")).digest("base64url").slice(0, 16);
   const names = (a.attachmentNames ?? []).slice(0, ATTACHMENT_NAMES.most).map((n) => oneLine(n, ATTACHMENT_NAMES.chars)).filter(Boolean);
   const message: CaseMessage = {
-    id: messageID, dir: "in", from: a.from, ...(a.name ? { name: a.name } : {}), to: door.address,
+    id: messageID, dir: "in", from: a.from, ...(a.name && shownName(a.name) ? { name: shownName(a.name) } : {}), to: door.address,
     // tafs cloud's own mail keeps no subject or text anywhere (a sign-in code is in one of them).
     ...(a.subject && !a.ours ? { subject: a.subject } : {}),
     ...(!a.ours && a.text ? { text: cut(a.text).text } : {}),
@@ -142,7 +142,7 @@ export async function noteArrival(ctx: DoorsContext, tenant: string, taf: string
     at: ctx.now.toISOString(),
   };
   await writeCase(ctx, tenant, taf, id, (read) => {
-    const c: Case = read ?? { id, door: door.id, app: app.id, from: a.from, ...(a.name ? { name: a.name } : {}), ...(a.subject && !a.ours ? { subject: a.subject } : {}),
+    const c: Case = read ?? { id, door: door.id, app: app.id, from: a.from, ...(a.name && shownName(a.name) ? { name: shownName(a.name) } : {}), ...(a.subject && !a.ours ? { subject: a.subject } : {}),
       thread: a.thread, messages: [], runs: [], knocks: [], at: message.at };
     // A message taken again (a provider's retry, a message held for credits and replayed) is the same message.
     if (!c.messages.some((m) => m.id === messageID)) c.messages = [...c.messages, message].slice(-CASE_MESSAGES);
@@ -372,7 +372,7 @@ function rowOf(s: CaseState, w: Words, taf: Taf, now: Date) {
     // Signed marks the actions the phone or a computer's passkey signs, so an app that can't sign draws them elsewhere,
     // with the words the fingerprint prompt shows, as a held reply's card carries them: the app never words it itself.
     actions: actionsOf(s, now).map((id) => ({ id, label: labelOf(w, id),
-      ...((SIGNED_ACTIONS as readonly string[]).includes(id) ? { signed: true, prompt: replyPrompt(w, c.name || c.from) } : {}) })),
+      ...((SIGNED_ACTIONS as readonly string[]).includes(id) ? { signed: true, prompt: replyPrompt(w, c.name, c.from) } : {}) })),
   };
 }
 

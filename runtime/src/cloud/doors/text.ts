@@ -1,3 +1,4 @@
+import { INVISIBLE } from "../plain.js";
 import { DOOR } from "./model.js";
 
 /**
@@ -99,7 +100,20 @@ export function address(from: string): string {
   return (angles.at(-1) ?? bare ?? "").toLowerCase();
 }
 
-/** The display name in "Name <a@b>", unquoted; undefined when there is none. */
+/** The most of a writer's name tafs keeps and shows, in characters. */
+export const NAME_CHARS = 60;
+
+/**
+ * A writer's name as tafs keeps and shows it: as it reads (no invisible characters), on one line, at most NAME_CHARS
+ * characters (code points, so a cut never splits one). The writer sets it, so it never carries a sentence of its own far.
+ */
+export function shownName(s: string): string {
+  const flat = s.replace(INVISIBLE, "").replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim();
+  const cps = [...flat];
+  return cps.length > NAME_CHARS ? `${cps.slice(0, NAME_CHARS - 1).join("").trimEnd()}\u2026` : flat;
+}
+
+/** The display name in "Name <a@b>", unquoted and as tafs shows it (shownName); undefined when there is none. */
 export function displayName(from: string): string | undefined {
   // Cut at the first <, never matched with a pattern that rescans: the sender writes the header, at any length.
   const at = from.indexOf("<");
@@ -107,6 +121,6 @@ export function displayName(from: string): string | undefined {
   let name = from.slice(0, at).trim();
   if (name.startsWith("\"")) name = name.slice(1);
   if (name.endsWith("\"")) name = name.slice(0, -1);
-  name = name.trim();
+  name = shownName(name);
   return name && !name.includes("\"") ? name : undefined;
 }

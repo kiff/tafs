@@ -934,7 +934,7 @@ someone who manages the taf, and every word is tafs cloud's: an item without its
 - **A reply held for the owner** (`replies[]`, `HeldReplyCard`): tafs cloud's line, the subject, the exact text that
   would go (selectable), and **Send** and **Don't send**. Send first checks that the phone's own SHA-256 of the text
   drawn equals tafs cloud's `text_sha256`; if not, nothing is asked and the doors are read again. Then the approval key,
-  behind Face ID or Touch ID with tafs cloud's `prompt` ("Send this reply to Ben"), signs `{action: "send", text_sha256}`
+  behind Face ID or Touch ID with tafs cloud's `prompt` ("Send this reply to Ben (ben@partner.example)"), signs `{action: "send", text_sha256}`
   over `POST …/doors/replies/{run}`, so only that text goes. A reply that changed since (409 `reply_changed`) is read
   again and says why, in tafs cloud's words. Closing Face ID sends nothing. Don't send signs nothing.
 - **A writer the taf couldn't answer** (`unanswered[]`, `UnansweredCard`): tafs cloud's line and the subject, no text.
