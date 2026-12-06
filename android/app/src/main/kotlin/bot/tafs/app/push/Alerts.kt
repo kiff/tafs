@@ -46,13 +46,20 @@ enum class AlertChannel {
 }
 
 /**
- * A notification's line as the phone draws it, where no paragraph direction of the app's applies: in a right-to-left language it
- * starts with U+200F (RIGHT-TO-LEFT MARK), so a line that starts with a name, a figure or "taf" still reads right to left. tafs
- * cloud's own direction characters are already taken out as the alert is read ([bot.tafs.app.kiff.KiffMapping.visible]), so a
- * name can't turn it; this is the app's one mark, put back here. Blank stays blank.
+ * A notification's line as the phone draws it, where no paragraph direction of the app's applies: in a right-to-left language, a
+ * line holding a right-to-left letter (bidi class R or AL) starts with U+200F (RIGHT-TO-LEFT \u200F), so one that starts with a
+ * name, a figure or "taf" still reads right to left. A line with none, such as a taf's English name alone ("Refunds!"), stays
+ * as it is, as tafs cloud marks the iPhone's, iPad's and Mac's alerts (`inDirectionFor`, docs/languages.md). tafs cloud's own
+ * direction characters are already taken out as the alert is read ([bot.tafs.app.kiff.KiffMapping.visible]), so a name can't
+ * turn it; this is the app's one mark, put back here. Blank stays blank.
  */
 fun directed(text: String, language: String = bot.tafs.app.model.Res.language): String =
-  if (text.isNotBlank() && bot.tafs.app.model.Res.rightToLeft(language)) "\u200F$text" else text
+  if (bot.tafs.app.model.Res.rightToLeft(language) && hasRightToLeftLetter(text)) "\u200F$text" else text
+
+internal fun hasRightToLeftLetter(text: String): Boolean = text.codePoints().anyMatch {
+  val d = Character.getDirectionality(it)
+  d == Character.DIRECTIONALITY_RIGHT_TO_LEFT || d == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC
+}
 
 sealed interface Alert {
   /** A notification to show. */

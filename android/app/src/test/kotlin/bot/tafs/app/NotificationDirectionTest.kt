@@ -17,6 +17,9 @@ class NotificationDirectionTest {
 
   @Test fun aLeftToRightLanguageAndABlankLineAreLeftAsTheyAre() {
     assertEquals("A taf needs you", directed("A taf needs you", "en"))
+    // No right-to-left letter: left as it is, as tafs cloud leaves the iPhone's (inDirectionFor).
+    assertEquals("Refunds!", directed("Refunds!", "ar"))
+    assertEquals("4471", directed("4471", "he"))
     assertEquals("", directed("", "ar"))
     assertEquals(" ", directed(" ", "ar"))
   }

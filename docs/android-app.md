@@ -2424,9 +2424,10 @@ on the left.
   value: a vendor's quoted message, a tool's or vendor's name in words, and a taf's name, job and status lines. So a payee name can't make an amount or an IBAN
   beside it look reordered. Any other control character is a space; right-to-left letters stay (as iOS's #1547).
 - **A notification reads in the language's direction** (`push/directed`): the phone draws its title and text with no
-  paragraph direction of the app's, so in a right-to-left language each starts with a right-to-left mark (U+200F), put back
-  after tafs cloud's own direction characters are taken out. A line that starts with a name, a figure or "taf" then still
-  reads right to left, as Linux does and as tafs cloud does for an iPhone's alert.
+  paragraph direction of the app's, so in a right-to-left language each that holds a right-to-left letter (bidi class R or
+  AL) starts with a right-to-left mark (U+200F), put back after tafs cloud's own direction characters are taken out. A line
+  that starts with a name, a figure or "taf" then still reads right to left, as tafs cloud does for an iPhone's alert
+  (`inDirectionFor`); a line with no such letter, such as a taf's English name alone ("Refunds!"), stays as it is.
 - **A value inside a right-to-left line is set apart** (`Res.isolated`): in Arabic, Hebrew and the other right-to-left
   languages, each text value `Res.s` and `Res.p` fill in is wrapped in U+2068 … U+2069 with its own direction characters
   taken out, so a Latin name or an amount keeps its direction without turning the sentence (as iOS's #1557). Left to
