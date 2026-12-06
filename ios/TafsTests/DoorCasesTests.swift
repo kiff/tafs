@@ -1,0 +1,64 @@
+import XCTest
+@testable import Tafs
+
+/// A door's cases (`contracts/door-case.json`, written by tafs cloud's own tests): read as tafs cloud serves them, with
+/// the only buttons the screen draws coming from `actions`, the signed ones marked by tafs cloud, and every text's hash
+/// the same bytes tafs cloud names, a trailing space and CRLF included.
+@MainActor
+final class DoorCasesTests: XCTestCase {
+    private struct Contract: Decodable {
+        struct Answer: Decodable {
+            struct Row: Decodable {
+                let text: String
+                let textSHA256: String
+                enum CodingKeys: String, CodingKey { case text, textSHA256 = "text_sha256" }
+            }
+            let `case`: TafsCloud.DoorCase
+            let textSHA256: [Row]
+            enum CodingKeys: String, CodingKey { case `case`, textSHA256 = "text_sha256" }
+        }
+        let answer: Answer
+    }
+
+    private func contract() throws -> Contract {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("contracts/door-case.json")
+        return try KIFFClient.decoder.decode(Contract.self, from: Data(contentsOf: url))
+    }
+
+    func testACaseIsReadAsTafsCloudServesIt() throws {
+        let c = try contract().answer.case
+        XCTAssertEqual(c.status, "waiting_on_you")
+        XCTAssertEqual(c.who, "Ben")
+        XCTAssertEqual(c.proposal?.kind, "draft")
+        XCTAssertEqual(c.proposal?.reason?.label, "Note from Refunds")
+        XCTAssertEqual(c.proposal?.draft?.to, c.from, "a draft goes to the thread's sender only")
+        XCTAssertEqual(c.messages.first?.dir, "in")
+        XCTAssertEqual(c.actions.map(\.id), ["send", "edit", "reply_myself", "close"])
+        XCTAssertEqual(c.actions.filter(\.isSigned).map(\.id), ["send", "reply_myself"], "the signed ones are tafs cloud's marks")
+        XCTAssertEqual(c.actions.first?.prompt, "Send this reply to Ben")
+    }
+
+    /// The draft's hash, and every row of the vector's, are the exact UTF-8 bytes: no trimming, no line-ending change.
+    func testEveryTextHashesToTheBytesTafsCloudNames() throws {
+        let answer = try contract().answer
+        let draft = try XCTUnwrap(answer.case.proposal?.draft)
+        XCTAssertEqual(TafsCloud.textSHA256(draft.text), draft.textSHA256)
+        for row in answer.textSHA256 { XCTAssertEqual(TafsCloud.textSHA256(row.text), row.textSHA256, row.text.debugDescription) }
+    }
+
+    func testAnActionsBodyIsTheExactBytesSent() {
+        let send = String(decoding: TafsCloud.caseActionBody(action: "send", textSHA256: "ab"), as: UTF8.self)
+        XCTAssertEqual(send, #"{"action":"send","text_sha256":"ab"}"#)
+        let own = String(decoding: TafsCloud.caseActionBody(action: "reply_myself", text: "Thanks", textSHA256: TafsCloud.textSHA256("Thanks")), as: UTF8.self)
+        XCTAssertTrue(own.hasPrefix(#"{"action":"reply_myself","text":"Thanks","text_sha256":""#), own)
+        XCTAssertEqual(String(decoding: TafsCloud.caseActionBody(action: "close"), as: UTF8.self), #"{"action":"close"}"#)
+    }
+
+    /// The list reads case by case: one that doesn't read is left out, never the whole list.
+    func testTheListLeavesOutACaseThatDoesntRead() throws {
+        let list = try KIFFClient.decoder.decode(TafsCloud.DoorCases.self, from: Data(#"{"cases":[{"id":"c1","door":"email","from":"a@b.example","status":"handled","at":"2026-10-24T09:00:00.000Z","messages":[],"actions":[]},{"id":"bad"}]}"#.utf8))
+        XCTAssertEqual(list.cases.map(\.id), ["c1"])
+        XCTAssertEqual(try KIFFClient.decoder.decode(TafsCloud.DoorCases.self, from: Data(#"{"cases":[]}"#.utf8)).cases, [])
+    }
+}

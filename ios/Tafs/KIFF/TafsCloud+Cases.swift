@@ -1,0 +1,128 @@
+import Foundation
+
+/// A door's cases (docs/doors.md, "Cases"): one per mail thread, served the same way to every app. The app draws what tafs
+/// cloud sends and decides nothing itself: the case's status, its messages, the taf's proposal and its reason, and the only
+/// buttons it may draw (`actions`), each with its words. Kept only where tafs cloud keeps cases; elsewhere the list is
+/// empty and the doors read's held replies and knocks work as before.
+extension TafsCloud {
+    struct DoorCase: Decodable, Equatable, Identifiable {
+        let id: String
+        let door: String
+        var app: String? = nil
+        /// The door's name, in tafs cloud's words ("Email").
+        var label: String? = nil
+        /// Who wrote, as the door has them, and their name as it reads.
+        let from: String
+        var name: String? = nil
+        var subject: String? = nil
+        /// `waiting_on_you`, `working`, `handled`, `waiting_on_them` or `closed`: tafs cloud's, never worked out here.
+        let status: String
+        var proposal: Proposal? = nil
+        var closed: String? = nil
+        let at: String
+        var messages: [Message] = []
+        /// The only buttons a case's screen draws, in this order, each in tafs cloud's words.
+        var actions: [Action] = []
+
+        /// Who wrote, as the screen names them: their name, else how the door has them.
+        var who: String { name.flatMap { $0.isEmpty ? nil : $0 } ?? from }
+
+        struct Proposal: Decodable, Equatable {
+            /// `draft`, `needs_you` or `archive`.
+            let kind: String
+            var reason: Reason? = nil
+            var draft: Draft? = nil
+            var cantDo: Bool? = nil
+            enum CodingKeys: String, CodingKey { case kind, reason, draft, cantDo = "cant_do" }
+        }
+
+        /// The taf's one line for the owner, labelled as the taf's ("Note from Refunds"), plain text. It decides nothing.
+        struct Reason: Decodable, Equatable {
+            var by: String? = nil
+            let label: String
+            let text: String
+        }
+
+        /// The taf's held reply: to the thread's sender only, with tafs cloud's hash of its exact text.
+        struct Draft: Decodable, Equatable {
+            let to: String
+            var name: String? = nil
+            let subject: String
+            let text: String
+            let textSHA256: String
+            enum CodingKeys: String, CodingKey { case to, name, subject, text, textSHA256 = "text_sha256" }
+        }
+
+        struct Message: Decodable, Equatable, Identifiable {
+            let id: String
+            /// `in` (the writer's) or `out` (a reply sent).
+            let dir: String
+            let from: String
+            var name: String? = nil
+            var to: String? = nil
+            var subject: String? = nil
+            var text: String? = nil
+            var attachments: Int? = nil
+            /// The door's sender check: `pass` when it proved who wrote.
+            var proof: String? = nil
+            let at: String
+            var run: String? = nil
+        }
+
+        /// One button: its id (what's sent), its words, and for `send` and `reply_myself` that it's signed, with the
+        /// words the fingerprint prompt shows.
+        struct Action: Decodable, Equatable, Identifiable {
+            let id: String
+            let label: String
+            var signed: Bool? = nil
+            var prompt: String? = nil
+            var isSigned: Bool { signed == true }
+        }
+    }
+
+    /// The list, read one case at a time: a case that doesn't read is left out, never the whole list unread.
+    struct DoorCases: Decodable, Equatable {
+        var cases: [DoorCase] = []
+        enum CodingKeys: String, CodingKey { case cases }
+        init(cases: [DoorCase] = []) { self.cases = cases }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            struct One: Decodable { let value: DoorCase?; init(from decoder: Decoder) throws { value = try? DoorCase(from: decoder) } }
+            cases = (try c.decodeIfPresent([One].self, forKey: .cases) ?? []).compactMap(\.value)
+        }
+    }
+
+    private struct OneCase: Decodable { let `case`: DoorCase }
+
+    func casesPath(_ taf: String) -> String { "/v1/tafs/\(escaped(taf))/cases" }
+    func casePath(_ taf: String, case id: String) -> String { casesPath(taf) + "/\(escaped(id))" }
+    func caseActionsPath(_ taf: String, case id: String) -> String { casePath(taf, case: id) + "/actions" }
+
+    /// The taf's cases, waiting on the owner first, as tafs cloud orders them.
+    func cases(_ taf: String) async throws -> [DoorCase] {
+        let list: DoorCases = try await send("GET", casesPath(taf))
+        return list.cases
+    }
+
+    /// One case with its messages and the taf's proposal.
+    func doorCase(_ taf: String, case id: String) async throws -> DoorCase {
+        let one: OneCase = try await send("GET", casePath(taf, case: id))
+        return one.case
+    }
+
+    /// An action's body, the exact bytes sent (and, for a signed one, signed): the action, and for Send or Reply myself the
+    /// text and the hash of its exact UTF-8 bytes. Send with the draft as drawn names only its hash.
+    nonisolated static func caseActionBody(action: String, text: String? = nil, textSHA256 hash: String? = nil) -> Data {
+        var fields: [(String, String)] = [("action", action)]
+        if let text { fields.append(("text", text)) }
+        if let hash { fields.append(("text_sha256", hash)) }
+        return signedBody(fields)
+    }
+
+    /// Takes one of the case's actions. `signature` is the `KIFF-Device-Signature` over `POST`, the path and the body's
+    /// bytes, and only the signed actions carry one. An action the case doesn't offer now is 409 `action_not_offered`.
+    func takeCaseAction(_ taf: String, case id: String, body: Data, signature: String?) async throws {
+        _ = try await sendData("POST", caseActionsPath(taf, case: id), body: KIFFClient.RawJSON(data: body),
+                               headers: signature.map { ["KIFF-Device-Signature": $0] } ?? [:])
+    }
+}
