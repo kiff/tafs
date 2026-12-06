@@ -85,7 +85,8 @@ export function cut(text: string): { text: string; cut: boolean } {
  * An email address from "Name <a@b>" or "a@b", lowercase; "" when there is none.
  * The angle-address is the last <…>: a display name can hold one too
  * ("<owner@co>" <x@evil>), and the mailbox is the one at the end, whose domain
- * the sender check checked.
+ * the sender check checked. An address holding a character a reader can't see (a control, format or direction
+ * character) is none: the person would be shown one address and the reply would go to another.
  */
 export function address(from: string): string {
   // Every reader here splits or indexes, never a pattern that restarts at each character:
@@ -97,8 +98,12 @@ export function address(from: string): string {
   });
   // A bare address: the first part holding an @.
   const bare = angles.length ? undefined : from.split(/[\s<>"]+/).find((p) => /.@./.test(p));
-  return (angles.at(-1) ?? bare ?? "").toLowerCase();
+  const found = angles.at(-1) ?? bare ?? "";
+  return UNSEEN.test(found) ? "" : found.toLowerCase();
 }
+
+/** The characters a reader can't see in an address: every control and format character (INVISIBLE's among them) and the line and paragraph separators. */
+const UNSEEN = /[\p{Cc}\p{Cf}\u2028\u2029]/u;
 
 /** The most of a writer's name tafs keeps and shows, in characters. */
 export const NAME_CHARS = 60;
@@ -113,7 +118,16 @@ export function shownName(s: string): string {
   return cps.length > NAME_CHARS ? `${cps.slice(0, NAME_CHARS - 1).join("").trimEnd()}\u2026` : flat;
 }
 
-/** The display name in "Name <a@b>", unquoted and as tafs shows it (shownName); undefined when there is none. */
+/**
+ * The name tafs keeps for a writer, on every door: as it shows it (shownName), or none when nothing is left or it reads as
+ * an address (an @, a fullwidth or small one included), so a name can never pass for another address than the writer's.
+ */
+export function writerName(name: string | undefined): string | undefined {
+  const n = name ? shownName(name) : "";
+  return n && !n.normalize("NFKC").includes("@") ? n : undefined;
+}
+
+/** The display name in "Name <a@b>", unquoted, as tafs keeps it (writerName); undefined when there is none. */
 export function displayName(from: string): string | undefined {
   // Cut at the first <, never matched with a pattern that rescans: the sender writes the header, at any length.
   const at = from.indexOf("<");
@@ -121,6 +135,6 @@ export function displayName(from: string): string | undefined {
   let name = from.slice(0, at).trim();
   if (name.startsWith("\"")) name = name.slice(1);
   if (name.endsWith("\"")) name = name.slice(0, -1);
-  name = shownName(name);
-  return name && !name.includes("\"") ? name : undefined;
+  const kept = writerName(name);
+  return kept && !kept.includes("\"") ? kept : undefined;
 }

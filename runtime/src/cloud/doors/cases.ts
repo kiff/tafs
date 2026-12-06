@@ -7,7 +7,7 @@ import { replySubject } from "./email.js";
 import { answerHeldReply, answerKnock, defang, heldDraft, replyPrompt, type ProposalKind, DoorError, type DoorsContext, doorsOf, heldRepliesOf, knocksOf, oneLine, type Owner,
   plainText, sentOf, textSHA256, update } from "./doors.js";
 import { type Arrival, DOOR, type Door, doorKeys, type HeldReply, type Knock, type Reply, type ThreadRef } from "./model.js";
-import { cut, shownName } from "./text.js";
+import { cut, writerName } from "./text.js";
 import { INVISIBLE } from "../plain.js";
 
 /**
@@ -131,7 +131,7 @@ export async function noteArrival(ctx: DoorsContext, tenant: string, taf: string
   const messageID = createHash("sha256").update(["case-message", a.route, a.from, a.id].join("\u0000")).digest("base64url").slice(0, 16);
   const names = (a.attachmentNames ?? []).slice(0, ATTACHMENT_NAMES.most).map((n) => oneLine(n, ATTACHMENT_NAMES.chars)).filter(Boolean);
   const message: CaseMessage = {
-    id: messageID, dir: "in", from: a.from, ...(a.name && shownName(a.name) ? { name: shownName(a.name) } : {}), to: door.address,
+    id: messageID, dir: "in", from: a.from, ...(writerName(a.name) ? { name: writerName(a.name) } : {}), to: door.address,
     // tafs cloud's own mail keeps no subject or text anywhere (a sign-in code is in one of them).
     ...(a.subject && !a.ours ? { subject: a.subject } : {}),
     ...(!a.ours && a.text ? { text: cut(a.text).text } : {}),
@@ -142,7 +142,7 @@ export async function noteArrival(ctx: DoorsContext, tenant: string, taf: string
     at: ctx.now.toISOString(),
   };
   await writeCase(ctx, tenant, taf, id, (read) => {
-    const c: Case = read ?? { id, door: door.id, app: app.id, from: a.from, ...(a.name && shownName(a.name) ? { name: shownName(a.name) } : {}), ...(a.subject && !a.ours ? { subject: a.subject } : {}),
+    const c: Case = read ?? { id, door: door.id, app: app.id, from: a.from, ...(writerName(a.name) ? { name: writerName(a.name) } : {}), ...(a.subject && !a.ours ? { subject: a.subject } : {}),
       thread: a.thread, messages: [], runs: [], knocks: [], at: message.at };
     // A message taken again (a provider's retry, a message held for credits and replayed) is the same message.
     if (!c.messages.some((m) => m.id === messageID)) c.messages = [...c.messages, message].slice(-CASE_MESSAGES);
@@ -346,7 +346,7 @@ function proposalOf(s: CaseState, w: Words, taf: Taf): Proposal | undefined {
   const draftOf = (h: HeldReply) => {
     const r = h.reply;
     const text = heldDraft(h, taf.writesFor);
-    return { to: r.to, ...(r.name ? { name: r.name } : {}), subject: replySubject(r.subject), text, text_sha256: textSHA256(text) };
+    return { to: r.to, ...(writerName(r.name) ? { name: writerName(r.name) } : {}), subject: replySubject(r.subject), text, text_sha256: textSHA256(text) };
   };
   const { held } = s;
   if (held && !held.cant_do) return { kind: "draft", ...said(held.reason), draft: draftOf(held) };
@@ -366,7 +366,7 @@ function rowOf(s: CaseState, w: Words, taf: Taf, now: Date) {
   const proposal = proposalOf(s, w, taf);
   return {
     id: c.id, door: c.door, app: c.app, label: APPS.find((a) => a.id === c.app)?.label ?? c.app,
-    from: c.from, ...(c.name ? { name: c.name } : {}), ...(c.subject ? { subject: c.subject } : {}),
+    from: c.from, ...(writerName(c.name) ? { name: writerName(c.name) } : {}), ...(c.subject ? { subject: c.subject } : {}),
     status: statusOf(s), ...(proposal ? { proposal: proposal.kind } : {}),
     ...(c.closed ? { closed: c.closed } : {}), at: c.at, messages: c.messages.length,
     // Signed marks the actions the phone or a computer's passkey signs, so an app that can't sign draws them elsewhere,
@@ -397,9 +397,11 @@ export async function doorCaseView(ctx: DoorsContext, owner: Owner, taf: Taf, id
   const s = stateOf(d, c);
   const knocks = d.knocks;
   // A knock already keeps its text: its message reads it from there.
-  const messages = c.messages.map((m) => {
+  // Each message names its writer as tafs keeps a name (writerName), as every line does.
+  const messages = c.messages.map(({ name, ...m }) => {
     const k = m.knock && !m.text ? knocks.find((x) => x.id === m.knock) : undefined;
-    return k?.text && !k.ours ? { ...m, text: k.text } : m;
+    const shown = { ...m, ...(writerName(name) ? { name: writerName(name) } : {}) };
+    return k?.text && !k.ours ? { ...shown, text: k.text } : shown;
   });
   const proposal = proposalOf(s, w, taf);
   return { ...rowOf(s, w, taf, ctx.now), messages, ...(proposal ? { proposal } : {}) };

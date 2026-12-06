@@ -651,9 +651,12 @@ reads `{cases: []}`.
   no AI line: the draft is drawn without it, and the taf's line is taken off if an edit typed it back. A held reply's
   Send in the doors list does the same, and takes the hash of the text drawn there or of the held text. `archive` answers `undo_until`. Send, Reply myself, Pair and Do it are 409 `drive_on` while Coach
   drives the app.
-- **A writer's name:** tafs keeps and shows the name a message gave as it reads (no invisible characters), on one
-  line and at most 60 characters, in every line, card, case and prompt. A name with an `@` in it is never shown as a
-  name: the line names the writer's real address instead, so a name can't pass for another address.
+- **A writer's name:** tafs keeps and shows the name a message gave, on any door (an email's display name, a WhatsApp
+  profile name), as it reads (no invisible characters), on one line and at most 60 characters, in every line, card,
+  case, knock, paired key and prompt, and quoted in what a knock tells the taf. A name with an `@` in it (a fullwidth or
+  small one too) is never shown as a name: the line names the writer's real address instead, so a name can't pass for another address. An address with a
+  character a reader can't see (a control, format or direction character) is no address: that mail never arrives, as
+  if its From had none, so the address shown is always the one a reply goes to.
 - **Needs you opens the case:** while cases are kept, Home's door light carries `reply_case` beside `reply_line` when
   the newest held reply is on a case, so the row opens that case rather than the doors list.
 - **One place for each item:** while cases are kept, the doors read (`GET /v1/tafs/{id}/doors`) and the taf's chat

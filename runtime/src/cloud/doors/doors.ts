@@ -10,7 +10,7 @@ import type { Kit } from "../brand.js";
 import { hasLongLinkRun } from "../linkruns.js";
 import { type Drawn, ownerMail, replyMail } from "../mail.js";
 import { API_DOOR, type APIDraft, type APIField, type APIKey, type Arrival, DOOR, type Door, doorKeys, type HeldReply, type DoorSecrets, type DoorStore, type Key, type Knock, NEEDS, type Need, type Reply, type Sent, whatsappSecretName } from "./model.js";
-import { cut, shownName } from "./text.js";
+import { cut, writerName } from "./text.js";
 import { newPIN, type WhatsAppClient } from "./whatsapp.js";
 import { apsFor, levelOf } from "../levels.js";
 import { eventLog, logEvent } from "../events.js";
@@ -130,7 +130,14 @@ export async function changeDoors(store: DoorStore, tenant: string, taf: string,
 export async function knocksOf(store: DoorStore, tenant: string, taf: string): Promise<Knock[]> {
   const v = (await store.get(doorKeys.knocks(tenant, taf))) as { knocks?: Knock[] } | undefined;
   // Each with its door's name (`label`), so the apps name the door without their own copy.
-  return Array.isArray(v?.knocks) ? v.knocks.map((k) => ({ ...k, label: APPS.find((x) => x.id === k.app)?.label ?? k.app })) : [];
+  // The writer's name as tafs keeps it (writerName), for a knock kept before that rule as well.
+  return Array.isArray(v?.knocks) ? v.knocks.map(({ name, ...k }) => ({ ...k, ...withName(name), label: APPS.find((x) => x.id === k.app)?.label ?? k.app })) : [];
+}
+
+/** `{ name }` with the writer's name as tafs keeps it (text.ts writerName), or nothing when none is left. */
+function withName(name: string | undefined): { name?: string } {
+  const kept = writerName(name);
+  return kept ? { name: kept } : {};
 }
 
 async function changeKnocks(store: DoorStore, tenant: string, taf: string, now: Date, change: (knocks: Knock[]) => Knock[]): Promise<void> {
@@ -339,7 +346,10 @@ export type Outcome = "unknown" | "closed" | "stale" | "seen" | "resting" | "emp
  * fails before the run starts, the message isn't marked as seen, so the
  * provider's next try takes it; once the run started, it never starts again.
  */
-export async function arrive(a: Arrival, ctx: DoorsContext): Promise<Outcome> {
+export async function arrive(given: Arrival, ctx: DoorsContext): Promise<Outcome> {
+  // The writer's name as tafs keeps it, from here on: every line, knock, key, case and instruction names them the same.
+  const { name, ...rest } = given;
+  const a: Arrival = { ...rest, ...withName(name) };
   const { store } = ctx.doors;
   const cfg = await ctx.doors.config();
   const at = (await store.get(doorKeys.route(a.route))) as { tenant?: string; taf?: string; door?: string } | undefined;
@@ -913,14 +923,13 @@ async function ownerLangOf(ctx: DoorsContext, tenant: string): Promise<Lang> {
 /** How long a name and a subject run in the owner's mail about a held reply. */
 const HELD_MAIL = { nameChars: 60, subjectChars: 80 } as const;
 
-/** Text from outside as one line for a mail: no control or line-separator character, spaces collapsed, cut at max. */
 /**
  * Who a line names: the writer's name as tafs shows it (text.ts shownName), or their address when there's none, or when
- * the name itself reads as an address (it has an @): a name can't pass for another address than the one a reply goes to.
+ * the name itself reads as an address (it has an @, a fullwidth or small one included): a name can't pass for another
+ * address than the one a reply goes to.
  */
 export function whoOf(name: string | undefined, address: string): string {
-  const n = name ? shownName(name) : "";
-  return n && !n.includes("@") ? n : address;
+  return writerName(name) ?? address;
 }
 
 /**
@@ -1324,7 +1333,7 @@ export function doorView(d: Door, app: DoorApp | undefined, today = { keys: 0, o
   return {
     id: d.id, app: d.app, kind: d.kind, label: app?.label ?? d.app, open: d.open, address: d.address,
     proof: app?.proof ?? "none", how: app ? appWords(app, lang).how : "",
-    keys: app?.proof === "proven" ? d.keys.map((k) => ({ id: k.id, ...(k.name ? { name: k.name } : {}), auto: k.auto === true })) : [],
+    keys: app?.proof === "proven" ? d.keys.map((k) => ({ id: k.id, ...withName(k.name), auto: k.auto === true })) : [],
     today: today.keys, limit: DOOR.keysPerDay, resting: today.keys >= DOOR.keysPerDay,
     others_today: today.others, others_limit: DOOR.othersPerDay,
     replies: d.replies ?? "ask", proven_senders: d.provenSenders === true,
@@ -1732,7 +1741,9 @@ export async function answerKnock(ctx: DoorsContext, owner: Owner, taf: Taf, kno
  * owner's words (improve.ts ownerWords).
  */
 export function knockInstruction(k: Knock, label: string, say: string, fence = `----- message ${randomBytes(8).toString("hex")} -----`): string {
-  const who = k.name ? `${k.name} <${k.from}>` : k.from;
+  // The writer's name outside the fence, as tafs keeps it (one line, short) and quoted: a name, never a sentence of tafs's.
+  const name = writerName(k.name)?.replace(/"/g, "'");
+  const who = name ? `"${name}" <${k.from}>` : k.from;
   const subject = k.subject ? `Subject: ${k.subject}\n` : "";
   const words = say.replace(/\n{2,}/g, "\n").trim();
   return `[door knock ${k.app}] The owner says: ${words}\n\n` +
