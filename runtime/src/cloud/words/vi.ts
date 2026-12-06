@@ -66,6 +66,7 @@ export const vi: Words = {
   doing_connection: "Đang xử lý kết nối…",
   step_connection_not_yet: (vendor: string) => vendor ? `Coach chưa kết nối được ${vendor}` : "Coach chưa kết nối được ứng dụng",
   step_connection_why_cant: (vendor: string) => vendor ? `${vendor} không cho phép việc này với quyền truy cập đã cấp.` : "Ứng dụng không cho phép việc này với quyền truy cập đã cấp.",
+  step_connection_why_not_served: (vendor: string) => vendor ? `tafs không thực hiện bước này với ${vendor}. Không có gì được gửi đi, và đăng nhập lại cũng không thay đổi điều này.` : "tafs không thực hiện bước này với ứng dụng. Không có gì được gửi đi, và đăng nhập lại cũng không thay đổi điều này.",
   step_connection_why_sign_in: (vendor: string) => vendor ? `Đăng nhập vào ${vendor} chưa hoàn tất.` : "Đăng nhập chưa hoàn tất.",
   step_connection_why_draft: (vendor: string) => vendor ? `tafs chỉ tạo mục này trong ${vendor} dưới dạng bản nháp: việc hoàn tất hoặc gửi đi vẫn do bạn làm, trong ${vendor}.` : "tafs chỉ tạo mục này dưới dạng bản nháp: việc hoàn tất hoặc gửi đi vẫn do bạn làm, trong ứng dụng.",
   step_connection_why_later: (vendor: string) => vendor ? `${vendor} không phản hồi kịp thời.` : "Ứng dụng không phản hồi kịp thời.",

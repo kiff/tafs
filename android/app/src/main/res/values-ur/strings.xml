@@ -844,7 +844,7 @@
     <string name="coach_conversation_not_loaded">گفتگو لوڈ نہیں ہو سکی: %1$s</string>
     <string name="coach_conversations">Coach کی گفتگوئیں</string>
     <string name="coach_couldnt_start">شروع نہیں ہو سکا۔ %1$s</string>
-    <string name="coach_details_closed">▸ تفصیل</string>
+    <string name="coach_details_closed">◂ تفصیل</string>
     <string name="coach_details_open">▾ تفصیل</string>
     <string name="coach_did_not_go_through_nothing">یہ مکمل نہیں ہوا۔ کچھ نہیں جڑا۔</string>
     <string name="coach_did_not_go_through_sign">مکمل نہیں ہوا · سائن اِن کریں</string>
@@ -1756,7 +1756,7 @@
         <item quantity="one">%1$s کو آپ کی ضرورت ہے۔</item>
         <item quantity="other">%1$s کو آپ کی ضرورت ہے۔</item>
     </plurals>
-    <string name="needs_you_details_closed">تفصیل ▸</string>
+    <string name="needs_you_details_closed">تفصیل ◂</string>
     <string name="needs_you_details_open">تفصیل ▾</string>
     <string name="needs_you_empty_hint">جب کوئی taf اپنے Card سے باہر کچھ مانگتا ہے تو وہ یہاں اور آپ کی لاک اسکرین پر دکھائی دیتا ہے۔</string>
     <string name="needs_you_expired">ختم ہو گیا</string>

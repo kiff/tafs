@@ -878,11 +878,25 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
 **A view act runs only when every line holds**, else it's refused with nothing done and the reason given:
 - **Allowed targets, and only these:**
   1. `act: "link"`: an `<a>` with a real `https:` `href` on one of the grant's sites, done as a plain navigation to that
-     address (never `javascript:`, `#`, `data:` or no `href`, never a click whose script could do something else);
+     address (never `javascript:`, `#`, `data:` or no `href`, never a click whose script could do something else), and
+     **not marked as a write**: no `download` or `ping` (a POST on the click, to any address), no write verb in
+     `data-method`, `data-turbo-method` or htmx's `hx-post`/`hx-put`/`hx-patch`/`hx-delete`, no query key holding
+     `nonce`, `csrf` or `token`, nor `sig`, `_method`, `add-to-cart` or `action`, and not `rel=nofollow` with `data-*`;
   2. `act: "select"` or `"check"`: a sort or filter control, a `<select>`, a checkbox or radio, or an ARIA `listbox`/`menu`
      (a `button` with `aria-haspopup`, its items `option`, `menuitemradio` or `menuitem`), **whose form has no typed field**
-     (text, email, tel, password, textarea, `contenteditable`) and isn't a sign-in, sign-up, address, cart or checkout form;
-  3. `act: "page"`: a pagination or "show more" control that is a link (as in 1) or a button **outside any form**.
+     (text, email, tel, password, textarea, `contenteditable`) and isn't a sign-in, sign-up, address, cart or checkout form.
+     A checkbox or radio only in a form that GETs (a filter), or controlling (`aria-controls`) a part of the page with no
+     form, submit or dialog in it; one in a form that posts (the terms), or alone, isn't one. A switch never is. A button
+     with `aria-haspopup` only with no price and no write's markup, and controlling no form, submit or dialog;
+  3. `act: "page"`: a pagination control that is a link (as in 1), or a button **outside any form** whose markup says it
+     only shows what's already on the page: a tab of a `tablist` with its `tabpanel`, or a disclosure
+     (`aria-expanded="false"`) whose controlled part is on the page, hidden, and holds no form, submit or dialog. A plain
+     "show more" button with none of this isn't one. `aria-pressed` (Like, Follow) is no evidence.
+- **Markup, not words, allows (planque's hosted reader holds the same rules and the same vector).** A word list can only
+  refuse. A price in a button's name or the item around it refuses it in any language: a currency sign or ISO 4217 code
+  next to a number, or a currency as ICU writes it in the element's, the page's or the browser's language (the `currency`
+  parts of `formatToParts`: "1299,00 zł", "499 kr", "1,200円"). ICU writes the won and the yuan only with words ("대한민국
+  원", "人民币"), so those are left to ₩, ¥ and the code.
 - **A form's kind** is read from the form's or its landmark's accessible name and from its fields: a password field or an
   `autocomplete` of `username`, `email`, `street-address`, `postal-code` or `cc-*` anywhere in it makes it a sign-in,
   address or checkout form, whatever its words.

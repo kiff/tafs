@@ -269,6 +269,17 @@ class SharedWords(unittest.TestCase):
                 if "←" in english:
                     self.assertIn("→", "".join(generate.forms_of(line)), f"{lang} {key}: English has ←, so this line writes →")
 
+    def test_a_right_to_left_language_points_a_closed_disclosure_along_its_line(self):
+        # "▸" doesn't mirror with the text direction either, so where English's closed disclosure writes "▸", a right-to-left
+        # line writes "◂", which points along the line from its start. "▾" (open) points down in both directions.
+        for lang in ("ar", "he", "ur"):
+            for key, line in self.lines[lang].items():
+                english = "".join(generate.forms_of(self.source[key]))
+                text = "".join(generate.forms_of(line))
+                self.assertNotIn("▸", text, f"{lang} {key}: write ◂ in a right-to-left language")
+                if "▸" in english:
+                    self.assertIn("◂", text, f"{lang} {key}: English has ▸, so this line writes ◂")
+
     def test_a_right_to_left_language_keeps_a_reference_number_in_its_own_left_to_right_run(self):
         # After an Arabic letter the digits of "#5098" become Arabic-script digits (bidi rule W2), which leaves the "#" outside
         # their run: "7802#". A reference written in a line is wrapped in U+2066 … U+2069 so it reads "#7802".
