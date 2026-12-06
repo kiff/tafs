@@ -56,3 +56,8 @@ export function retrySource(run: string, key: string): string {
 export function isRetrySource(source: string | undefined): boolean {
   return /^delivery\.[0-9a-f]{32}$/.test(source ?? "");
 }
+
+/** Whether a run's source is a pay's turn (payoutcome.ts paySource): `pay.` and 32 hex. */
+export function isPaySource(source: string | undefined): boolean {
+  return /^pay\.[0-9a-f]{32}$/.test(source ?? "");
+}

@@ -593,12 +593,16 @@ export const en = {
   cr_w_limit_admin: "Your tafs are waiting: the spend limit is reached. An admin of this account can raise it.",
   cr_w_used_pack: (again: string) => `Your tafs are waiting: this period's credits and your packs are used. A pack lets them go on, or ${again}.`,
   cr_w_used_wait: (day: string) => `Your tafs are waiting: this period's credits and your packs are used. They go on when the period starts again on ${day}.`,
-  // Where a run came from (request.ts fromWords): a door's channel ("email", "WhatsApp", …; none: its door), its schedule, its chat, Run now.
+  // Where a run came from (request.ts fromWords): a door's channel ("email", "WhatsApp", …; none: its door), its schedule, its chat,
+  // a taf's hand-off, Coach's task, tafs trying a delivery again, a purchase's outcome, and else Run now.
   from_door: (channel?: string) => `By ${channel ?? "its door"}`,
   from_schedule: "Its schedule",
   from_chat: "From its chat",
   from_run_now: "Run now",
   from_handoff: (taf?: string) => (taf ? `Handed by ${taf}` : "Handed by another taf"),
+  from_coach: "Handed by Coach",
+  from_retry: "Retried by tafs",
+  from_pay: "After a purchase",
   // Push alerts (push.ts, handler.ts): to each phone in its own language, kept from when it registered.
   push_held_title: "A taf needs you",
   push_held_body: (action: string) => `${action} waits for your answer. Nothing is sent until you approve.`,
