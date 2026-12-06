@@ -479,7 +479,7 @@ struct TafKnocksPanel: View {
         let open = doors.openKnocks.filter { !$0.isLine }
         let waiting = open.filter { !$0.paired }, paired = open.filter(\.paired)
         let manages = model.manages(tafID)
-        let replies = manages ? doors.replies : [], unanswered = manages ? doors.unanswered : []
+        let replies = manages ? doors.shownReplies : [], unanswered = manages ? doors.shownUnanswered : []
         if manages, let thread = doors.openCase {
             // A thread open, drawn whole, as on Android: only it, with Back to the list.
             VStack(alignment: .leading, spacing: 14) {
@@ -534,10 +534,7 @@ struct TafKnocksPanel: View {
             }
         }
         .task(id: tafID) {
-            if model.mode == .kiff, !model.doorsOffered.isEmpty {
-                await doors.load()
-                if model.manages(tafID) { await doors.loadCases() }
-            }
+            if model.mode == .kiff, !model.doorsOffered.isEmpty { await doors.load() }
         }
     }
 }

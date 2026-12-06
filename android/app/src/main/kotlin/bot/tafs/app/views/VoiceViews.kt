@@ -1,0 +1,143 @@
+package bot.tafs.app.views
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
+import bot.tafs.app.app.VoiceUi
+import bot.tafs.app.design.OutlineButton
+import bot.tafs.app.design.PrimaryButton
+import bot.tafs.app.design.Theme
+import bot.tafs.app.design.scaled
+import bot.tafs.app.design.tapping
+import bot.tafs.app.drive.DriveDialog
+import bot.tafs.app.drive.DriveSheet
+import bot.tafs.app.kiff.VoiceCallState
+import bot.tafs.app.kiff.VoiceConsentRead
+import bot.tafs.app.model.Words
+
+/**
+ * Consent A (docs/voice.md): tafs cloud's words, drawn only whole and only when their hash is the hash of what's drawn
+ * ([VoiceConsentRead.drawable]). Allow sends the yes for that version and hash; Not now sends nothing.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun VoiceConsentSheet(read: VoiceConsentRead, busy: Boolean, error: String?, onAllow: () -> Unit, onNotNow: () -> Unit) {
+  if (!read.drawable) return
+  DriveSheet(
+    onDismissRequest = onNotNow,
+    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    containerColor = Theme.background,
+  ) {
+    Column(
+      Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      Text(read.words.title, style = scaled(22, FontWeight.Bold, Theme.ink, display = true))
+      Text(read.words.body, style = scaled(15, color = Theme.soft))
+      error?.let { Text(it, style = scaled(13, color = Theme.no)) }
+      PrimaryButton(read.words.allow, onAllow, Modifier.fillMaxWidth(), enabled = !busy)
+      OutlineButton(read.words.notNow, onNotNow, Modifier.fillMaxWidth(), color = Theme.dim, enabled = !busy)
+    }
+  }
+}
+
+/** The Talk bubble beside the box on a taf's chat, never Coach's: a call with the taf. */
+@Composable
+fun TalkButton(tafName: String?, onTalk: () -> Unit) {
+  Box(
+    Modifier
+      .height(40.dp)
+      .clip(RoundedCornerShape(20.dp))
+      .background(Theme.amber.copy(alpha = 0.16f))
+      .tapping(onClick = onTalk)
+      .semantics { contentDescription = tafName?.let { Words.Voice.Bubble.label(it) } ?: Words.Voice.Bubble.talk }
+      .padding(horizontal = 14.dp),
+    contentAlignment = Alignment.Center,
+  ) {
+    Text(Words.Voice.Bubble.talk, style = scaled(15, FontWeight.SemiBold, Theme.amberText))
+  }
+}
+
+/**
+ * A call with a taf, full screen: the taf's name, the line on where the voice goes, what the relay says it's doing, and the words
+ * as heard. Tapping the middle is the stop; End hangs up; Chat ends the call and goes back to the chat, where the results are. Once
+ * the call is over its screen says so and closes. No minutes are drawn: the start's `day_left_seconds` is the day's safety cap, not
+ * the plan's minutes, which come once tafs cloud's start answer carries them.
+ */
+@Composable
+fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onHangUp: () -> Unit, onChat: () -> Unit, onClose: () -> Unit) {
+  val call = ui.call ?: return
+  val over = call.phase == VoiceCallState.Phase.Ended || call.phase == VoiceCallState.Phase.MicRefused
+  DriveDialog(
+    onDismissRequest = { if (over) onClose() else onHangUp() },
+    properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+  ) {
+    Column(
+      Modifier.fillMaxSize().background(Theme.background).statusBarsPadding().navigationBarsPadding().padding(24.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+      Text(tafName.orEmpty(), style = scaled(24, FontWeight.Bold, Theme.ink, display = true), textAlign = TextAlign.Center)
+      Spacer(Modifier.height(6.dp))
+      Text(Words.Voice.Call.line, style = scaled(12, color = Theme.dim), textAlign = TextAlign.Center)
+      Spacer(Modifier.weight(1f))
+      Box(
+        Modifier.size(160.dp).clip(CircleShape).background(Theme.amber.copy(alpha = if (call.state == "speaking") 0.32f else 0.16f))
+          .tapping(enabled = !over, onClick = onStop),
+        contentAlignment = Alignment.Center,
+      ) {
+        Text(stateWords(call), style = scaled(17, FontWeight.SemiBold, Theme.amberText), textAlign = TextAlign.Center, modifier = Modifier.padding(16.dp))
+      }
+      Spacer(Modifier.height(20.dp))
+      if (call.heard.isNotBlank()) Text(call.heard, style = scaled(17, color = Theme.ink), textAlign = TextAlign.Center)
+      if (call.note.isNotBlank()) Text(call.note, style = scaled(14, color = Theme.soft), textAlign = TextAlign.Center)
+      Spacer(Modifier.weight(1f))
+      if (over) {
+        PrimaryButton(Words.Voice.Call.chat, onClose, Modifier.fillMaxWidth())
+      } else {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+          OutlineButton(Words.Voice.Call.chat, onChat, Modifier.weight(1f), color = Theme.ink)
+          OutlineButton(Words.Voice.Call.end, onHangUp, Modifier.weight(1f).semantics { contentDescription = Words.Voice.Call.endCall }, color = Theme.no)
+        }
+      }
+    }
+  }
+}
+
+/** What the call is doing, in the app's words for the relay's state; an ended call says so, and a refused microphone why. */
+private fun stateWords(call: VoiceCallState): String = when (call.phase) {
+  VoiceCallState.Phase.Connecting -> Words.Voice.Call.connecting
+  VoiceCallState.Phase.Ended -> Words.Voice.Call.ended
+  VoiceCallState.Phase.MicRefused -> Words.Voice.Call.micRefused
+  VoiceCallState.Phase.Open -> when (call.state) {
+    "listening" -> Words.Voice.Call.listening
+    "speaking" -> Words.Voice.Call.speaking
+    else -> Words.Voice.Call.thinking
+  }
+}

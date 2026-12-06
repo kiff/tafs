@@ -127,6 +127,8 @@ class TafActions(
   val askCoachAbout: (String, String) -> Unit = { _, _ -> },
   /** Plan & usage, from a health fix that asks for credits, or a chat refused for no plan. */
   val openPlan: () -> Unit = {},
+  /** Talking to a taf (docs/voice.md): consent A and a call; none where calls aren't drawn. */
+  val voice: bot.tafs.app.app.VoiceCalls? = null,
   /** Puts away a chat's Choose a plan prompt (Not now). */
   val dismissPlanPrompt: (String) -> Unit = {},
   /** Sets how long a case may wait, in whole hours, or clears it (null). */

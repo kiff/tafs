@@ -4,6 +4,16 @@ import Foundation
 
 /// The app's own words, each by its shared key, in the app's language.
 enum Words {
+    enum Account {
+        enum Voice {
+            /// Turning it off ends a call at once; the next call asks you again first.
+            static var about: String { Words.line("account.voice.about") }
+            /// Talk to your tafs
+            static var `switch`: String { Words.line("account.voice.switch") }
+            /// Voice
+            static var title: String { Words.line("account.voice.title") }
+        }
+    }
     enum Alert {
         /// Alerts are almost on: tafs cloud didn't answer ({why}). Tap Turn on alerts again.
         static func alertsAlmostTafsCloudDid(why: String) -> String { Words.line("alert.alerts_almost_tafs_cloud_did", why) }
@@ -6011,6 +6021,38 @@ enum Words {
         static var working: String { Words.line("version.working") }
     }
     enum Voice {
+        enum Bubble {
+            /// Talk to {taf}
+            static func label(taf: String) -> String { Words.line("voice.bubble.label", taf) }
+            /// Talk
+            static var talk: String { Words.line("voice.bubble.talk") }
+        }
+        enum Call {
+            /// About voice
+            static var about: String { Words.line("voice.call.about") }
+            /// Chat
+            static var chat: String { Words.line("voice.call.chat") }
+            /// Connecting…
+            static var connecting: String { Words.line("voice.call.connecting") }
+            /// End
+            static var end: String { Words.line("voice.call.end") }
+            /// End call
+            static var endCall: String { Words.line("voice.call.end_call") }
+            /// The call ended.
+            static var ended: String { Words.line("voice.call.ended") }
+            /// While you talk, your voice and your taf's answers go through tafs cloud's relay to Microsoft Azure in the European Union; the voice can't approve, refuse or pay, and you can turn it off in Account.
+            static var line: String { Words.line("voice.call.line") }
+            /// Listening…
+            static var listening: String { Words.line("voice.call.listening") }
+            /// tafs can't use the microphone. To talk to your taf, allow it in your device's settings.
+            static var micRefused: String { Words.line("voice.call.mic_refused") }
+            /// Voice minutes left today: {minutes}
+            static func minutesLeft(minutes: String) -> String { Words.line("voice.call.minutes_left", minutes) }
+            /// Speaking…
+            static var speaking: String { Words.line("voice.call.speaking") }
+            /// Thinking…
+            static var thinking: String { Words.line("voice.call.thinking") }
+        }
         /// Cancel dictating
         static var cancelDictating: String { Words.line("voice.cancel_dictating") }
         /// This phone can't recognise {language} on the phone itself, so the mic doesn't work here. You can type instead.

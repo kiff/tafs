@@ -7,6 +7,13 @@ import bot.tafs.app.R
 
 /** Every line the app shows, by its shared key (docs/languages.md), in the app's language through [Res]. */
 object Words {
+  object Account {
+    object Voice {
+      val about: String get() = Res.s(R.string.account_voice_about)
+      val switch: String get() = Res.s(R.string.account_voice_switch)
+      val title: String get() = Res.s(R.string.account_voice_title)
+    }
+  }
   object Alert {
     fun alertsAlmostTafsCloudDid(why: String): String = Res.s(R.string.alert_alerts_almost_tafs_cloud_did, why)
     val allHalted: String get() = Res.s(R.string.alert_all_halted)
@@ -3238,6 +3245,24 @@ object Words {
     val working: String get() = Res.s(R.string.version_working)
   }
   object Voice {
+    object Bubble {
+      fun label(taf: String): String = Res.s(R.string.voice_bubble_label, taf)
+      val talk: String get() = Res.s(R.string.voice_bubble_talk)
+    }
+    object Call {
+      val about: String get() = Res.s(R.string.voice_call_about)
+      val chat: String get() = Res.s(R.string.voice_call_chat)
+      val connecting: String get() = Res.s(R.string.voice_call_connecting)
+      val end: String get() = Res.s(R.string.voice_call_end)
+      val endCall: String get() = Res.s(R.string.voice_call_end_call)
+      val ended: String get() = Res.s(R.string.voice_call_ended)
+      val line: String get() = Res.s(R.string.voice_call_line)
+      val listening: String get() = Res.s(R.string.voice_call_listening)
+      val micRefused: String get() = Res.s(R.string.voice_call_mic_refused)
+      fun minutesLeft(minutes: String): String = Res.s(R.string.voice_call_minutes_left, minutes)
+      val speaking: String get() = Res.s(R.string.voice_call_speaking)
+      val thinking: String get() = Res.s(R.string.voice_call_thinking)
+    }
     val cancelDictating: String get() = Res.s(R.string.voice_cancel_dictating)
     fun cannot(language: String): String = Res.s(R.string.voice_cannot, language)
     val dictate: String get() = Res.s(R.string.voice_dictate)
