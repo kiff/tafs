@@ -1,0 +1,1 @@
+- **tafs cloud, voice calls:** a call that can't start now says why in the app's language: no plan, the company's spend limit reached, no minutes or credits left, today's minutes used, or voice not available right now. Each refusal still carries its code and English error ([voice.md](docs/voice.md)).
