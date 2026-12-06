@@ -39,6 +39,11 @@ struct TafsApp: App {
             view.setNeedsLayout()
         }
         for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            // The scene's own layout direction (iOS 17+): every view controller in it, the iPad's split view and its
+            // sidebar column included, reads its direction from this trait, which the views' attribute alone doesn't reach.
+            if #available(iOS 17.0, *) {
+                scene.traitOverrides.layoutDirection = attribute == .forceRightToLeft ? .rightToLeft : .leftToRight
+            }
             scene.windows.forEach(apply)
         }
     }
