@@ -10,7 +10,7 @@ import type { Kit } from "../brand.js";
 import { hasLongLinkRun } from "../linkruns.js";
 import { type Drawn, ownerMail, replyMail } from "../mail.js";
 import { API_DOOR, type APIDraft, type APIField, type APIKey, type Arrival, DOOR, type Door, doorKeys, type HeldReply, type DoorSecrets, type DoorStore, type Key, type Knock, NEEDS, type Need, type Reply, type Sent, whatsappSecretName } from "./model.js";
-import { cut } from "./text.js";
+import { cut, writerName } from "./text.js";
 import { newPIN, type WhatsAppClient } from "./whatsapp.js";
 import { apsFor, levelOf } from "../levels.js";
 import { eventLog, logEvent } from "../events.js";
@@ -18,7 +18,7 @@ import { type Concern, concernsOf, concernWords, hostEnds, hostsIn } from "./gua
 import { DISCLOSURE_LINE, disclosureLine, disclosureLineFor, disclosureLines } from "../../jobs.js";
 import { anyHeld, hold, replayHeld, waitsForCredits, waitsToStart } from "./hold.js";
 import { errorKind } from "../logsafe.js";
-import { hasForOwner, INVISIBLE, proposalLines, withoutMarks } from "../plain.js";
+import { hasForOwner, proposalLines, withoutMarks } from "../plain.js";
 import { casesOn, noteArrival, onCases, noteProposal, noteRun, noteRunEnded, noteSent, removeCases } from "./cases.js";
 
 /** What doors are set up with in a deployment; a door whose part is missing isn't offered. */
@@ -130,7 +130,14 @@ export async function changeDoors(store: DoorStore, tenant: string, taf: string,
 export async function knocksOf(store: DoorStore, tenant: string, taf: string): Promise<Knock[]> {
   const v = (await store.get(doorKeys.knocks(tenant, taf))) as { knocks?: Knock[] } | undefined;
   // Each with its door's name (`label`), so the apps name the door without their own copy.
-  return Array.isArray(v?.knocks) ? v.knocks.map((k) => ({ ...k, label: APPS.find((x) => x.id === k.app)?.label ?? k.app })) : [];
+  // The writer's name as tafs keeps it (writerName), for a knock kept before that rule as well.
+  return Array.isArray(v?.knocks) ? v.knocks.map(({ name, ...k }) => ({ ...k, ...withName(name), label: APPS.find((x) => x.id === k.app)?.label ?? k.app })) : [];
+}
+
+/** `{ name }` with the writer's name as tafs keeps it (text.ts writerName), or nothing when none is left. */
+function withName(name: string | undefined): { name?: string } {
+  const kept = writerName(name);
+  return kept ? { name: kept } : {};
 }
 
 async function changeKnocks(store: DoorStore, tenant: string, taf: string, now: Date, change: (knocks: Knock[]) => Knock[]): Promise<void> {
@@ -339,7 +346,10 @@ export type Outcome = "unknown" | "closed" | "stale" | "seen" | "resting" | "emp
  * fails before the run starts, the message isn't marked as seen, so the
  * provider's next try takes it; once the run started, it never starts again.
  */
-export async function arrive(a: Arrival, ctx: DoorsContext): Promise<Outcome> {
+export async function arrive(given: Arrival, ctx: DoorsContext): Promise<Outcome> {
+  // The writer's name as tafs keeps it, from here on: every line, knock, key, case and instruction names them the same.
+  const { name, ...rest } = given;
+  const a: Arrival = { ...rest, ...withName(name) };
   const { store } = ctx.doors;
   const cfg = await ctx.doors.config();
   const at = (await store.get(doorKeys.route(a.route))) as { tenant?: string; taf?: string; door?: string } | undefined;
@@ -721,7 +731,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
         const draft = cases && cantDoWhy !== "unfinished" ? cantDoDraft(r.output) : "";
         await holdReply(ctx, tenant, taf, { ref, reply: { ...reply, run: runID }, text: draft, at: ctx.now.toISOString(), cant_do: cantDoWhy, ...(needs ? { needs } : {}), ...reason });
         await stamp({ ...base, status: "held" });
-        await tellOwner(ctx, tenant, taf, (w) => cantDoLine(w, cantDoWhy, taf.name, reply.name || reply.to, needs), `reply-${ref}`, "knock");
+        await tellOwner(ctx, tenant, taf, (w) => cantDoLine(w, cantDoWhy, taf.name, whoOf(reply.name, reply.to), needs), `reply-${ref}`, "knock");
         await mailOwnerHeld(ctx, cfg, tenant, taf, reply, ref, "", []);
         for (const p of placesOf(taf)) done.add(p);
         break;
@@ -744,7 +754,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       if (partial && !replyBody(r)) {
         await holdReply(ctx, tenant, taf, { ref, reply: { ...reply, run: runID }, text: "", at: ctx.now.toISOString(), cant_do: "partial", ...reason });
         await stamp({ ...base, status: "held" });
-        await tellOwner(ctx, tenant, taf, (w) => cantDoLine(w, "partial", taf.name, reply.name || reply.to), `reply-${ref}`, "knock");
+        await tellOwner(ctx, tenant, taf, (w) => cantDoLine(w, "partial", taf.name, whoOf(reply.name, reply.to)), `reply-${ref}`, "knock");
         // Nothing went: the owner's mail says so, as a can't-do's does, never "answered".
         await mailOwnerHeld(ctx, cfg, tenant, taf, reply, ref, "", []);
         for (const p of placesOf(taf)) done.add(p);
@@ -764,7 +774,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
           ...(concerns.length ? { concerns: concerns.map((c) => concernWords(wordsIn("en"), c)), concern_codes: concerns } : {}),
           ...(partial ? { partial: true as const } : {}) });
         await stamp({ ...base, status: "held" });
-        await tellOwner(ctx, tenant, taf, (w) => w.door_reply_waiting(reply.name || reply.to, taf.name), `reply-${ref}`, "knock");
+        await tellOwner(ctx, tenant, taf, (w) => w.door_reply_waiting(whoOf(reply.name, reply.to), taf.name), `reply-${ref}`, "knock");
         await mailOwnerHeld(ctx, cfg, tenant, taf, reply, ref, text, concerns);
         for (const p of placesOf(taf)) done.add(p);
         break;
@@ -776,7 +786,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
         // the case isn't done and someone is told (Needs you, the managing phones, desk@ by "Email me").
         await holdReply(ctx, tenant, taf, { ref, reply: { ...reply, run: runID }, text: "", at: ctx.now.toISOString(), cant_do: "partial" });
         await stamp({ ...out.sent, waits: true });
-        await tellOwner(ctx, tenant, taf, (w) => cantDoLine(w, "partial", taf.name, reply.name || reply.to), `reply-${ref}`, "knock");
+        await tellOwner(ctx, tenant, taf, (w) => cantDoLine(w, "partial", taf.name, whoOf(reply.name, reply.to)), `reply-${ref}`, "knock");
         // The owner's mail ("Email me") is one for the case, below: what waits for them on top, then what was sent.
       } else {
         await stamp(out.sent);
@@ -788,8 +798,8 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       // that reply waits for its next try the alert waits with it, and one given up on is said below.
       if (taf && placesOf(taf).includes("door_reply") && !done.has("door_reply")) continue;
       // A Slack answer is the taf's own post, which tafs cloud doesn't see: it says handled, not answered.
-      if (taf) await tellOwner(ctx, tenant, taf, (w) => door?.kind === "slack" || door?.kind === "telegram" ? w.door_handled(reply.name || reply.to, door.kind === "slack" ? "Slack" : "Telegram", taf.name)
-        : w.door_answered(reply.name || reply.to, door?.kind === "whatsapp" ? "WhatsApp" : w.door_name("email", "email")), `reply-${ref}`, "reply");
+      if (taf) await tellOwner(ctx, tenant, taf, (w) => door?.kind === "slack" || door?.kind === "telegram" ? w.door_handled(whoOf(reply.name, reply.to), door.kind === "slack" ? "Slack" : "Telegram", taf.name)
+        : w.door_answered(whoOf(reply.name, reply.to), door?.kind === "whatsapp" ? "WhatsApp" : w.door_name("email", "email")), `reply-${ref}`, "reply");
       done.add(place);
     } else if (place === "owner_email") {
       const owner = door?.keys.find((k) => k.auto)?.id ?? (await ownerEmailOf(store, tenant, reply.taf));
@@ -805,7 +815,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       // The owner's own site and the writer's address stay as written; any other host is inactive (defang).
       const live = { hosts: door ? await ownerHosts(store, tenant, taf.id, door) : [], writer: reply.to };
       const name = oneLine(taf.name, HELD_MAIL.nameChars);
-      const who = defang(oneLine(reply.name || reply.to, HELD_MAIL.nameChars), live);
+      const who = defang(oneLine(whoOf(reply.name, reply.to), HELD_MAIL.nameChars), live);
       const about = reply.subject ? ow.door_mail_about(defang(oneLine(reply.subject, HELD_MAIL.subjectChars), live)) : "";
       try {
         // What a stranger steered the taf into writing is never live in the owner's inbox: the sent text, the writer's
@@ -849,7 +859,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
   if (sent && !done.has("door_reply")) {
     await stamp(sent);
     if (taf && placesOf(taf).includes("app") && !done.has("app")) {
-      await tellOwner(ctx, tenant, taf, (w) => w.door_reply_not_sent(reply.name || reply.to, taf.name), `reply-${ref}`, "not_sent");
+      await tellOwner(ctx, tenant, taf, (w) => w.door_reply_not_sent(whoOf(reply.name, reply.to), taf.name), `reply-${ref}`, "not_sent");
     }
     if (taf && door && app) {
       await store.put(doorKeys.unsent(tenant, reply.taf, runID), { ref, reply: { ...reply, run: runID } }, addDays(ctx.now, DOOR.replyDays));
@@ -880,7 +890,7 @@ async function mailOwnerHeld(ctx: DoorsContext, cfg: DoorsConfig, tenant: string
     const owner = door.keys.find((k) => k.auto)?.id ?? (await ownerEmailOf(store, tenant, reply.taf));
     if (!owner || owner === reply.to) return;
     const w = wordsIn(await ownerLangOf(ctx, tenant));
-    const name = oneLine(reply.name || reply.to, HELD_MAIL.nameChars);
+    const name = oneLine(whoOf(reply.name, reply.to), HELD_MAIL.nameChars);
     // The owner's own site and the writer's address stay as written; any other host is inactive.
     const live = { hosts: await ownerHosts(store, tenant, taf.id, door), writer: reply.to };
     // In the body, the writer's name and subject are theirs too: inactive as their text is.
@@ -913,16 +923,22 @@ async function ownerLangOf(ctx: DoorsContext, tenant: string): Promise<Lang> {
 /** How long a name and a subject run in the owner's mail about a held reply. */
 const HELD_MAIL = { nameChars: 60, subjectChars: 80 } as const;
 
-/** Text from outside as one line for a mail: no control or line-separator character, spaces collapsed, cut at max. */
-/** The most of a writer's name the fingerprint prompt shows, in characters. */
-const PROMPT_NAME_CHARS = 60;
+/**
+ * Who a line names: the writer's name as tafs shows it (text.ts shownName), or their address when there's none, or when
+ * the name itself reads as an address (it has an @, a fullwidth or small one included): a name can't pass for another
+ * address than the one a reply goes to.
+ */
+export function whoOf(name: string | undefined, address: string): string {
+  return writerName(name) ?? address;
+}
 
 /**
- * The fingerprint prompt's words for a reply to `who`: the name a writer's mail gave, as it reads (no invisible
- * characters), on one line and cut short, so a display name can't put a sentence of its own on the phone's prompt.
+ * The fingerprint prompt's words for a reply: the writer as whoOf names them and the address it goes to, so the one
+ * dialog the owner trusts most says who the mail really reaches, whatever name the writer gave.
  */
-export function replyPrompt(w: Words, who: string): string {
-  return w.door_reply_prompt(oneLine(who.replace(INVISIBLE, ""), PROMPT_NAME_CHARS));
+export function replyPrompt(w: Words, name: string | undefined, address: string): string {
+  const who = whoOf(name, address);
+  return w.door_reply_prompt(who === address ? address : `${who} (${address})`);
 }
 
 export function oneLine(s: string, max: number): string {
@@ -1001,8 +1017,8 @@ async function holdReply(ctx: DoorsContext, tenant: string, taf: Taf, held: Held
 }
 
 /** A held reply's lines, as the apps draw them: what waits, Send, Don't send, and what the fingerprint names. */
-export function heldReplyWords(w: Words, taf: string, who: string) {
-  return { line: w.door_reply_waiting(who, taf), send: w.door_reply_send, discard: w.door_reply_discard, prompt: replyPrompt(w, who), changed: w.door_reply_changed };
+export function heldReplyWords(w: Words, taf: string, name: string | undefined, address: string) {
+  return { line: w.door_reply_waiting(whoOf(name, address), taf), send: w.door_reply_send, discard: w.door_reply_discard, prompt: replyPrompt(w, name, address), changed: w.door_reply_changed };
 }
 
 /** The line Needs you says for a writer a taf couldn't answer: for `needs_setup`, what it needs in KIFF's own nouns. */
@@ -1016,14 +1032,15 @@ export function cantDoLine(w: Words, why: NonNullable<HeldReply["cant_do"]>, taf
  * A held writer's lines when the taf couldn't do it: what waits, Connect an app (only when an app is missing),
  * Answer them yourself (the owner's own words, sent with Send), and Ignore; and what the fingerprint names.
  */
-export function cantDoWords(w: Words, why: NonNullable<HeldReply["cant_do"]>, taf: string, who: string, needs?: readonly Need[]) {
+export function cantDoWords(w: Words, why: NonNullable<HeldReply["cant_do"]>, taf: string, name: string | undefined, address: string, needs?: readonly Need[]) {
+  const who = whoOf(name, address);
   // A setup need (a folder, a sheet…) is the taf's setup, never a missing app: its primary is Coach's "Add to the setup",
   // which opens Improve with `setup_text` written in; Connect an app is only for a missing app. `setup_text` names no
   // writer: their name comes from outside and would reach Coach as the owner's words.
   const things = (needs?.length ? needs : ["info" as Need]).map((n) => w[`door_need_${n}`]);
   return { line: cantDoLine(w, why, taf, who, needs), ...(why === "no_app" ? { connect: w.door_cant_do_action } : {}),
     ...(why === "needs_setup" ? { setup: w.door_cant_do_setup_action, setup_text: w.door_cant_do_setup_text(taf, things) } : {}),
-    reply: w.door_cant_do_reply, ignore: w.door_cant_do_ignore, prompt: replyPrompt(w, who), changed: w.door_reply_changed };
+    reply: w.door_cant_do_reply, ignore: w.door_cant_do_ignore, prompt: replyPrompt(w, name, address), changed: w.door_reply_changed };
 }
 
 /** The most an owner's own answer to a held writer may be, in characters. */
@@ -1316,7 +1333,7 @@ export function doorView(d: Door, app: DoorApp | undefined, today = { keys: 0, o
   return {
     id: d.id, app: d.app, kind: d.kind, label: app?.label ?? d.app, open: d.open, address: d.address,
     proof: app?.proof ?? "none", how: app ? appWords(app, lang).how : "",
-    keys: app?.proof === "proven" ? d.keys.map((k) => ({ id: k.id, ...(k.name ? { name: k.name } : {}), auto: k.auto === true })) : [],
+    keys: app?.proof === "proven" ? d.keys.map((k) => ({ id: k.id, ...withName(k.name), auto: k.auto === true })) : [],
     today: today.keys, limit: DOOR.keysPerDay, resting: today.keys >= DOOR.keysPerDay,
     others_today: today.others, others_limit: DOOR.othersPerDay,
     replies: d.replies ?? "ask", proven_senders: d.provenSenders === true,
@@ -1445,10 +1462,10 @@ export async function listDoors(ctx: DoorsContext, owner: Owner, taf: Taf) {
   const w = wordsIn(ctx.lang ?? "en");
   const held = (await heldRepliesOf(store, owner.tenant, taf.id)).filter((h) => !onCase.runs.has(h.reply.run) && !(h.reply.case && onCase.ids.has(h.reply.case)));
   const replies = held.filter((h) => !h.cant_do).map((h) => ({ h, text: heldDraft(h, taf.writesFor) })).map(({ h, text }) => ({
-    run: h.reply.run, door: h.reply.door, to: h.reply.name || h.reply.to, ...(h.reply.subject ? { subject: h.reply.subject } : {}), text, at: h.at,
+    run: h.reply.run, door: h.reply.door, to: whoOf(h.reply.name, h.reply.to), ...(h.reply.subject ? { subject: h.reply.subject } : {}), text, at: h.at,
     text_sha256: textSHA256(text),
     // Every line the apps draw for it, in the person's language, the notification's own among them.
-    words: heldReplyWords(w, taf.name, h.reply.name || h.reply.to),
+    words: heldReplyWords(w, taf.name, h.reply.name, h.reply.to),
     // Why it waits, in the person's language; a reply held before the codes were kept, as it was kept.
     ...(h.concern_codes?.length ? { concerns: h.concern_codes.map((c) => concernWords(w, c)) } : h.concerns?.length ? { concerns: h.concerns } : {}),
   }));
@@ -1456,8 +1473,8 @@ export async function listDoors(ctx: DoorsContext, owner: Owner, taf: Taf) {
   // drafted, so the owner answers in their own words (Send signs their text's hash) or ignores it, and connects an
   // app when one is missing. Not counted in Needs you until the apps draw them.
   const unanswered = held.filter((h) => h.cant_do).map((h) => ({
-    run: h.reply.run, door: h.reply.door, to: h.reply.name || h.reply.to, ...(h.reply.subject ? { subject: h.reply.subject } : {}), at: h.at,
-    cant_do: h.cant_do!, ...(h.needs?.length ? { needs: h.needs } : {}), words: cantDoWords(w, h.cant_do!, taf.name, h.reply.name || h.reply.to, h.needs),
+    run: h.reply.run, door: h.reply.door, to: whoOf(h.reply.name, h.reply.to), ...(h.reply.subject ? { subject: h.reply.subject } : {}), at: h.at,
+    cant_do: h.cant_do!, ...(h.needs?.length ? { needs: h.needs } : {}), words: cantDoWords(w, h.cant_do!, taf.name, h.reply.name, h.reply.to, h.needs),
   }));
   return {
     doors: doors.map((d, i) => doorView(d, appOf(cfg, d.app), counts[i], ctx.lang)),
@@ -1724,7 +1741,9 @@ export async function answerKnock(ctx: DoorsContext, owner: Owner, taf: Taf, kno
  * owner's words (improve.ts ownerWords).
  */
 export function knockInstruction(k: Knock, label: string, say: string, fence = `----- message ${randomBytes(8).toString("hex")} -----`): string {
-  const who = k.name ? `${k.name} <${k.from}>` : k.from;
+  // The writer's name outside the fence, as tafs keeps it (one line, short) and quoted: a name, never a sentence of tafs's.
+  const name = writerName(k.name)?.replace(/"/g, "'");
+  const who = name ? `"${name}" <${k.from}>` : k.from;
   const subject = k.subject ? `Subject: ${k.subject}\n` : "";
   const words = say.replace(/\n{2,}/g, "\n").trim();
   return `[door knock ${k.app}] The owner says: ${words}\n\n` +
@@ -1743,7 +1762,7 @@ export async function keepBound(doors: DoorsDeps, tenant: string, ai: AIBound | 
  * The taf's doors as its avatar's rim shows them, for the home list: each
  * door's app, whether it's open or resting today, and whether a knock waits.
  */
-export async function doorLights(store: DoorStore, tenant: string, taf: string, now: Date, replyLine?: (who: string) => string) {
+export async function doorLights(store: DoorStore, tenant: string, taf: string, now: Date, replyLine?: (who: string) => string, cases?: ReadonlySet<string>) {
   const doors = await doorsOf(store, tenant, taf);
   if (!doors.length) return [];
   const [counts, knocks, held] = await Promise.all([
@@ -1759,7 +1778,11 @@ export async function doorLights(store: DoorStore, tenant: string, taf: string, 
     replies: held.filter((h) => h.reply.door === d.id && !h.cant_do).length,
     // The newest held reply's line, as its notification said it, for Needs you's row.
     ...(replyLine && held.some((h) => h.reply.door === d.id && !h.cant_do)
-      ? { reply_line: (() => { const h = held.filter((x) => x.reply.door === d.id && !x.cant_do).at(-1)!; return replyLine(h.reply.name || h.reply.to); })() } : {}),
+      ? (() => {
+        const h = held.filter((x) => x.reply.door === d.id && !x.cant_do).at(-1)!;
+        // While cases are kept, the case it's on, so Needs you's row opens that case rather than the doors list.
+        return { reply_line: replyLine(whoOf(h.reply.name, h.reply.to)), ...(h.reply.case && cases?.has(h.reply.case) ? { reply_case: h.reply.case } : {}) };
+      })() : {}),
   }));
 }
 
