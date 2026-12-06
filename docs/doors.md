@@ -628,16 +628,20 @@ reads `{cases: []}`.
 - **Status**, from the case's state only: `waiting_on_you` (a held draft, a writer the taf couldn't answer, or an open
   knock), `working` (the taf's run is on it), `handled`, `waiting_on_them` (from the proposal step on) and `closed`.
 - **The proposal:** `draft` (the taf's held reply: `to`, the thread's sender only, `subject`, `text` and its
-  `text_sha256`) or `needs_you` (what the taf couldn't do, or a knock). The taf's own one-line reason, once it writes one,
+  `text_sha256`; with `cant_do` when it's the reply the taf drafted for a writer it couldn't answer), `needs_you` (what
+  the taf couldn't do, or a knock) or `archive` (the taf found nothing to answer, and nothing was sent). The taf's own one-line reason, once it writes one,
   comes as `reason: {by: "taf", label, text}`: plain text on one line, with no control, line-separator, direction or
   zero-width character, no Markdown and nothing live, cut at 200 characters, labelled as the taf's ("Note from Refunds"). It never
   decides an action.
 - **Actions**, as `{id, label}`, the only buttons an app draws, from the state alone:
   - a draft: `send`, `edit` (the app's editor; the edited text goes with `send`), `reply_myself`, `close`;
-  - a writer the taf couldn't answer: `connect_app` (for `no_app`), `reply_myself`, `close`;
+  - a writer the taf couldn't answer: `connect_app` (for `no_app`), then `send` and `edit` when it drafted the owner a
+    reply, `reply_myself`, `close`;
   - a knock: `pair` (only a sender the door proved, not yet paired), `do_it` (a knock with text), `close`;
-  - handled: `archive`; archived, within 30 days: `undo`.
-  Send, Edit and Reply myself are offered only on doors tafs cloud sends through (email, WhatsApp).
+  - an archive proposal: `archive`, `keep` (it stands handled); handled: `archive`; archived, within 30 days: `undo`.
+  Send, Edit and Reply myself are offered only on doors tafs cloud sends through (email, WhatsApp). `signed: true` marks
+  the actions the route takes a device signature or a computer's passkey for (`send`, `reply_myself`), so an app that
+  can't sign shows them as done on the phone instead of drawing a button that would fail.
 - **Taking one:** `POST /v1/tafs/{id}/cases/{case}/actions` with `{action, text?, text_sha256?, say?}`. An action the
   case doesn't offer now is 409 `action_not_offered`, so a stale screen never sends. `send` and `reply_myself` are signed
   on the phone, as a held reply's Send is, and bound to the SHA-256 of the text sent: the draft as drawn, or the owner's
@@ -645,12 +649,19 @@ reads `{cases: []}`.
   no AI line: the draft is drawn without it, and the taf's line is taken off if an edit typed it back. A held reply's
   Send in the doors list does the same, and takes the hash of the text drawn there or of the held text. `archive` answers `undo_until`. Send, Reply myself, Pair and Do it are 409 `drive_on` while Coach
   drives the app.
+- **The taf's proposal:** where cases are kept, a door's message asks the taf to end its answer with one line,
+  `TAFS_PROPOSAL <kind>: <reason>`, the kind one of `reply`, `archive` or `needs_you` and the reason one sentence in its
+  own words for the owner. The last such line counts; every such line is cut, wherever it is, from the reply and from the
+  taf's chat, cases on or off. A kind tafs doesn't know proposes nothing. `archive` with nothing else written sends
+  nothing, and the case offers Archive or Keep; Archive is still the owner's tap. A writer the taf couldn't answer may
+  get a draft: the lines it writes under `TAFS_CANT_DO`, held as the owner's own reply, sent only by the owner and with no
+  AI line. The reason is kept on the held reply or the case and served only through the reason's guards.
 - **Off until it's switched on:** cases are kept only where `DOORS_KEEP_CASES` is `on`, which waits for the privacy
   page, the doors' impact assessment and the account export to name them. Off, no door message makes or changes a case,
   the list is `{cases: []}` and a case reads 404; held replies and knocks work as they did, through their own routes.
 - **What a case keeps:** who wrote, the subject, each message's direction, time, attachment count and sender check,
   which knock or run it went with, each incoming message's text (cut as a knock's is) and attachment names, each reply
-  as sent with its recipient and who sent it, and how it was closed. Never headers, HTML or attachments, and none of
+  as sent with its recipient and who sent it, the taf's latest proposal and its reason, and how it was closed. Never headers, HTML or attachments, and none of
   tafs cloud's own mail's subject or text. Case items are encrypted at rest with the table, not sealed per account. A
   case is kept 30 days after its latest change, the newest 100 per taf, and goes with the taf's doors
   ([data.md](data.md)).

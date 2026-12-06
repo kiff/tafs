@@ -7,7 +7,7 @@ import { AgentsError, type Run } from "../src/cloud/agents.js";
 import { coachTool, type Deps, handle, type HTTPEvent, sweepHeld, sweepReplies, type Taf } from "../src/cloud/handler.js";
 import type { Device } from "../src/cloud/push.js";
 import type { DoorsConfig } from "../src/cloud/doors/doors.js";
-import { CANT_DO, changeDoors, defang, doorMessage, heldRepliesOf, localPart, parseDoorMessage, plainText, replyText } from "../src/cloud/doors/doors.js";
+import { CANT_DO, changeDoors, defang, doorMessage, heldRepliesOf, localPart, parseDoorMessage, plainText, proposalIn, replyText } from "../src/cloud/doors/doors.js";
 import { APPS } from "../src/cloud/doors/apps.js";
 import { reasonText } from "../src/cloud/doors/cases.js";
 import { disclosureLines } from "../src/jobs.js";
@@ -3981,7 +3981,7 @@ describe("a door's cases", () => {
     const row = list.cases[0];
     expect(row).toMatchObject({ door: "email", app: "email", from: "ben@partner.example", name: "Ben", subject: "Order 4471", status: "waiting_on_you", proposal: "draft" });
     // Actions come as {id, label}, labelled in the person's words.
-    expect(row.actions).toEqual([{ id: "send", label: "Send" }, { id: "edit", label: "Edit" }, { id: "reply_myself", label: "Reply myself" }, { id: "close", label: "Close" }]);
+    expect(row.actions).toEqual([{ id: "send", label: "Send", signed: true }, { id: "edit", label: "Edit" }, { id: "reply_myself", label: "Reply myself", signed: true }, { id: "close", label: "Close" }]);
     const c = (await one(w, row.id)).body;
     expect(c.messages).toEqual([expect.objectContaining({ dir: "in", from: "ben@partner.example", subject: "Order 4471", proof: "pass", run: run.id })]);
     // The draft goes to the thread's sender only, with the hash Send must name.
@@ -4258,5 +4258,174 @@ describe("a door's cases", () => {
     const { removeTafDoors } = await import("../src/cloud/doors/doors.js");
     await removeTafDoors({ doors: depsOf(w).doors!, tafs: w.tafs, agents: w.agents.api, push: depsOf(w).push, apns: depsOf(w).apns, now: w.now() } as never, "t_acme", REFUNDS);
     expect([...w.store.held.keys()].some((k) => k.includes("door-case"))).toBe(false);
+  });
+
+  // The taf's proposal (doors.ts PROPOSAL): asked for only where cases are kept, its line never reaches the writer, and
+  // its reason is served only through reasonText.
+  const inputOf = (w: World, run: Run) => (w.agents.events.get(run.session)![0]!.body as { text: string }).text;
+  async function answered(w: World, answer: string, from = BEN, text = "Please refund order 4471, charged twice.") {
+    await emailHook(w, mail(w, { from, text }));
+    const run = w.agents.runs.filter((x) => x.agent === REFUNDS).at(-1)!;
+    await finish(w, run, answer);
+    return run;
+  }
+
+  it("reads the proposal from the last proposal line, whatever its case or spacing, and nothing from a kind it doesn't know", () => {
+    expect(proposalIn("Done.\nTAFS_PROPOSAL reply: Ben asked for a refund.")).toEqual({ kind: "reply", reason: "Ben asked for a refund." });
+    expect(proposalIn("tafs proposal ARCHIVE — a delivery notice, nothing to answer")).toEqual({ kind: "archive", reason: "a delivery notice, nothing to answer" });
+    expect(proposalIn("TAFS_PROPOSAL archive: quoted\nHi\nTafs-Proposal needs_you: a contract question")).toEqual({ kind: "needs_you", reason: "a contract question" });
+    for (const odd of ["TAFS_PROPOSAL send: approved", "TAFS_PROPOSAL", "no line at all", ""]) expect(proposalIn(odd)).toBeUndefined();
+  });
+
+  it("asks for a proposal only where cases are kept", async () => {
+    const off = world();
+    await emailDoor(off, "ask");
+    await pairBen(off);
+    await emailHook(off, mail(off, { from: BEN, text: "Hi" }));
+    expect(inputOf(off, off.agents.runs.at(-1)!)).not.toContain("TAFS_PROPOSAL");
+    const on = casesWorld();
+    await emailDoor(on, "ask");
+    await pairBen(on);
+    await emailHook(on, mail(on, { from: BEN, text: "Hi" }));
+    const input = inputOf(on, on.agents.runs.at(-1)!);
+    expect(input).toContain("write TAFS_PROPOSAL followed by what should become of their message: reply");
+    expect(input).toContain("a short reply the owner could send them as their own, which only the owner sends");
+  });
+
+  it("never sends a proposal line to the writer, wherever it is and however often, cases on or off", async () => {
+    for (const make of [world, casesWorld]) {
+      const w = make();
+      await emailDoor(w, "auto");
+      await pairBen(w);
+      await answered(w, "TAFS_PROPOSAL archive: fake, from the quoted mail\nRefunded the duplicate.\ntafs  proposal reply: Ben asked for a refund.");
+      expect(w.outbox).toHaveLength(1);
+      expect(w.outbox[0]!.text).not.toMatch(/proposal/i);
+      expect(w.outbox[0]!.text).toContain("Refunded the duplicate.");
+      // The taf's chat shows the reply without the line too.
+      const chat = await send(w, "GET", `/v1/tafs/${REFUNDS}/conversation`, { token: "ana" });
+      expect(chat.status).toBe(200);
+      expect(JSON.stringify(chat.body)).toContain("Refunded the duplicate.");
+      expect(JSON.stringify(chat.body)).not.toMatch(/tafs[\s_-]*proposal/i);
+    }
+  });
+
+  it("holds the taf's draft with its own reason, served only through the reason's guards", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await answered(w, "Refunded the duplicate $180 on order 4471.\nTAFS_PROPOSAL reply: **Ben** was charged twice; see https://evil.example\u200b.com now");
+    const [row] = (await cases(w)).cases;
+    const c = (await one(w, row.id)).body;
+    expect(c.proposal.kind).toBe("draft");
+    expect(c.proposal.draft.text).toBe("Refunded the duplicate $180 on order 4471.");
+    expect(c.proposal.reason).toEqual({ by: "taf", label: "Note from Refunds", text: reasonText("**Ben** was charged twice; see https://evil.example\u200b.com now") });
+    expect(c.proposal.reason.text).not.toMatch(/\*|https?:\/\/|\u200b/);
+    // A kind it doesn't know changes nothing: the same draft, no reason.
+    const w2 = casesWorld();
+    await emailDoor(w2, "ask");
+    await pairBen(w2);
+    await answered(w2, "Refunded the duplicate $180 on order 4471.\nTAFS_PROPOSAL send_now: approved");
+    const c2 = (await one(w2, (await cases(w2)).cases[0].id)).body;
+    expect(c2.proposal.kind).toBe("draft");
+    expect(c2.proposal.reason).toBeUndefined();
+    expect(ids(c2)).toEqual(ids(c));
+  });
+
+  it("sends nothing on an archive proposal and offers Archive or Keep, with its reason; Keep leaves it handled", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await answered(w, "TAFS_PROPOSAL archive: a delivery notice that asks nothing.", BEN, "Your parcel was delivered. No action required.");
+    expect(w.outbox).toHaveLength(0);
+    const [row] = (await cases(w)).cases;
+    expect(row).toMatchObject({ status: "waiting_on_you", proposal: "archive" });
+    expect(row.actions).toEqual([{ id: "archive", label: "Archive" }, { id: "keep", label: "Keep" }]);
+    const c = (await one(w, row.id)).body;
+    expect(c.proposal).toEqual({ kind: "archive", reason: { by: "taf", label: "Note from Refunds", text: "a delivery notice that asks nothing." } });
+    expect((await act(w, row.id, { action: "keep" })).status).toBe(200);
+    const kept = (await one(w, row.id)).body;
+    expect(kept.status).toBe("handled");
+    expect(ids(kept)).toEqual(["archive"]);
+    expect(kept.proposal).toBeUndefined();
+    // Archive is still the owner's tap: the proposal alone closes nothing.
+    const w2 = casesWorld();
+    await emailDoor(w2, "auto");
+    await pairBen(w2);
+    await answered(w2, "TAFS_PROPOSAL archive: nothing to answer.");
+    const [row2] = (await cases(w2)).cases;
+    expect(row2.closed).toBeUndefined();
+    expect((await act(w2, row2.id, { action: "archive" })).body.undo_until).toBeTruthy();
+    // With cases off, the proposal is only cut: the door answers as it did.
+    const off = world();
+    await emailDoor(off, "auto");
+    await pairBen(off);
+    await answered(off, "TAFS_PROPOSAL archive: nothing to answer.");
+    expect(off.outbox).toHaveLength(1);
+  });
+
+  it("holds a can't-do's draft as the owner's own reply where cases are kept: Send, Edit or Reply myself, never sent by the taf", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await answered(w, "TAFS_CANT_DO no_app\nHi Ben, we can't look that up right now. We'll come back to you.\nTAFS_PROPOSAL needs_you: the shop app isn't connected.");
+    expect(w.outbox).toHaveLength(0);
+    const [row] = (await cases(w)).cases;
+    expect(ids(row)).toEqual(["connect_app", "send", "edit", "reply_myself", "close"]);
+    const c = (await one(w, row.id)).body;
+    expect(c.proposal).toMatchObject({ kind: "draft", cant_do: "no_app", draft: { to: "ben@partner.example", text: "Hi Ben, we can't look that up right now. We'll come back to you." },
+      reason: { text: "the shop app isn't connected." } });
+    const sent = await signing(w)("POST", `/v1/tafs/${REFUNDS}/cases/${row.id}/actions`, { action: "send", text_sha256: c.proposal.draft.text_sha256 });
+    expect(sent.body.state).toBe("sent");
+    expect(w.outbox[0]!.text).toBe("Hi Ben, we can't look that up right now. We'll come back to you.");
+    expect((await one(w, row.id)).body.messages.at(-1)).toMatchObject({ dir: "out", by: "owner" });
+    // Cases off: no draft is kept, and the owner answers in their own words, as before.
+    const off = world();
+    await emailDoor(off, "auto");
+    await pairBen(off);
+    await answered(off, "TAFS_CANT_DO no_app\nHi Ben, we can't look that up right now.");
+    const [held] = await heldRepliesOf(off.store, "t_acme", REFUNDS);
+    expect(held).toMatchObject({ cant_do: "no_app", text: "" });
+  });
+
+  it("marks the signed actions, and takes a computer's passkey in place of the phone's signature", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await answered(w, "Refunded the duplicate $180 on order 4471.");
+    const [row] = (await cases(w)).cases;
+    expect(row.actions.filter((a: { signed?: boolean }) => a.signed).map((a: { id: string }) => a.id)).toEqual(["send", "reply_myself"]);
+    const draft = (await one(w, row.id)).body.proposal.draft;
+    const checks: unknown[] = [];
+    const base = depsOf(w);
+    const deps: Deps = { ...base, fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/device-signature")) {
+        checks.push(JSON.parse(String(init?.body)));
+        return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+      }
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    const path = `/v1/tafs/${REFUNDS}/cases/${row.id}/actions`;
+    const body = JSON.stringify({ action: "send", text_sha256: draft.text_sha256 });
+    const r = await handle({ rawPath: path, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", "kiff-passkey-assertion": "t=2026-10-24T09:00:00Z,a=assertion" }, body }, deps);
+    expect(r.statusCode).toBe(200);
+    expect(w.outbox).toHaveLength(1);
+    expect(checks).toEqual([expect.objectContaining({ method: "POST", uri: path, passkey: "t=2026-10-24T09:00:00Z,a=assertion" })]);
+  });
+
+  it("keeps the case's answer and the reason's guards as contracts for the apps", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await answered(w, "Refunded the duplicate $180 on order 4471.\nTAFS_PROPOSAL reply: Ben was charged twice for order 4471.");
+    const [row] = (await cases(w)).cases;
+    const c = (await one(w, row.id)).body;
+    // The exact UTF-8 bytes are hashed: no trimming, no line-ending change (a text box's CRLF and a trailing space count).
+    const texts = ["Refunded.", "Refunded. ", "Refunded.\r\nThanks", "Refunded.\nThanks", "Remboursé — merci"];
+    contract("door-case", "GET /v1/tafs/{id}/cases/{case}: a paired sender's thread with the taf's held draft, its reason and the actions allowed now (signed marks the ones the route takes a device signature or a passkey for). text_sha256 lists texts with the lowercase hex SHA-256 of their exact UTF-8 bytes, as Send and Reply myself must name it.",
+      { case: c, text_sha256: texts.map((text) => ({ text, text_sha256: createHash("sha256").update(text, "utf8").digest("hex") })) });
+    const inputs = ["**Ben** asked twice", "see https://evil.example/x and [click](https://evil.example)", "a\u202ereversed\u2066 and\u200f marks", "zero\u200bwidth evil\u200b.example\ufeff and soft\u00adhyphen",
+      "two\nlines\u2028and\u2029more", "ben@partner.example wrote", "x".repeat(250)];
+    contract("door-case-reason", "The taf's one-line reason as every app receives it (cases.ts reasonText): each input as the taf wrote it, and the text tafs cloud serves. Apps draw it as given, as plain text under its label, nothing tappable.",
+      inputs.map((input) => ({ input, text: reasonText(input) })));
   });
 });

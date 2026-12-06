@@ -1,0 +1,33 @@
+{
+  "about": "The taf's one-line reason as every app receives it (cases.ts reasonText): each input as the taf wrote it, and the text tafs cloud serves. Apps draw it as given, as plain text under its label, nothing tappable. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": [
+    {
+      "input": "**Ben** asked twice",
+      "text": "Ben asked twice"
+    },
+    {
+      "input": "see https://evil.example/x and [click](https://evil.example)",
+      "text": "see hxxps://evil[.]example/x and click (hxxps://evil[.]example)"
+    },
+    {
+      "input": "a‮reversed⁦ and‏ marks",
+      "text": "areversed and marks"
+    },
+    {
+      "input": "zero​width evil​.example﻿ and soft­hyphen",
+      "text": "zerowidth evil[.]example and softhyphen"
+    },
+    {
+      "input": "two\nlines and more",
+      "text": "two lines and more"
+    },
+    {
+      "input": "ben@partner.example wrote",
+      "text": "ben@partner[.]example wrote"
+    },
+    {
+      "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+    }
+  ]
+}

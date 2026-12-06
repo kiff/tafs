@@ -609,6 +609,7 @@ export const de: Words = {
   case_reply_myself: "Selbst antworten",
   case_close: "Schließen",
   case_archive: "Archivieren",
+  case_keep: "Behalten",
   case_undo: "Rückgängig",
   case_pair: "Koppeln",
   case_do_it: "Erledigen",

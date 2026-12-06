@@ -603,6 +603,7 @@ export const bg: Words = {
   case_reply_myself: "Собствен отговор",
   case_close: "Затваряне",
   case_archive: "Архивиране",
+  case_keep: "Запазване",
   case_undo: "Отмяна",
   case_pair: "Сдвояване",
   case_do_it: "Изпълнение",

@@ -607,6 +607,7 @@ export const ko: Words = {
   case_reply_myself: "직접 답장",
   case_close: "닫기",
   case_archive: "보관",
+  case_keep: "유지",
   case_undo: "실행 취소",
   case_pair: "등록",
   case_do_it: "처리하기",

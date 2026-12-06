@@ -603,6 +603,7 @@ export const id: Words = {
   case_reply_myself: "Balas sendiri",
   case_close: "Tutup",
   case_archive: "Arsipkan",
+  case_keep: "Biarkan",
   case_undo: "Urungkan",
   case_pair: "Pasangkan",
   case_do_it: "Kerjakan",

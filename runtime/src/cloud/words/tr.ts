@@ -603,6 +603,7 @@ export const tr: Words = {
   case_reply_myself: "Kendim yanıtlayayım",
   case_close: "Kapat",
   case_archive: "Arşivle",
+  case_keep: "Tut",
   case_undo: "Geri al",
   case_pair: "Eşleştir",
   case_do_it: "Yap",

@@ -647,6 +647,7 @@ export const ar: Partial<Words> = {
   case_reply_myself: "سأرد بنفسي",
   case_close: "إغلاق",
   case_archive: "أرشفة",
+  case_keep: "إبقاء",
   case_undo: "تراجع",
   case_pair: "إقران",
   case_do_it: "تنفيذ",
