@@ -269,6 +269,17 @@ class SharedWords(unittest.TestCase):
                 if "←" in english:
                     self.assertIn("→", "".join(generate.forms_of(line)), f"{lang} {key}: English has ←, so this line writes →")
 
+    def test_a_right_to_left_language_writes_menu_chevrons_as_english_does(self):
+        # "›" and "‹" mirror with the text direction, so a right-to-left line writes each one where English does: a path
+        # such as Account › Devices keeps "›", and a Back keeps "‹". The apps that don't mirror them swap them as they draw.
+        for lang in ("ar", "he", "ur"):
+            for key, line in self.lines[lang].items():
+                english = "".join(generate.forms_of(self.source[key]))
+                text = "".join(generate.forms_of(line))
+                for mark in ("›", "‹"):
+                    if mark not in english:
+                        self.assertNotIn(mark, text, f"{lang} {key}: write the chevron English writes")
+
     def test_a_right_to_left_language_points_a_closed_disclosure_along_its_line(self):
         # "▸" doesn't mirror with the text direction either, so where English's closed disclosure writes "▸", a right-to-left
         # line writes "◂", which points along the line from its start. "▾" (open) points down in both directions.

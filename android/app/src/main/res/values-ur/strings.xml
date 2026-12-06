@@ -181,7 +181,7 @@
     <string name="approval_turned_off_tafs_open_settings">tafs کے لیے %1$s بند ہے۔ سیٹنگز کھولیں اور tafs کے لیے %2$s آن کریں۔</string>
     <string name="approval_turned_off_tafs_turn_tafs">tafs کے لیے %1$s بند ہے۔ منظور کرنے کے لیے اسے tafs کی سیٹنگز میں آن کریں۔</string>
     <string name="approval_view_only">منظور کرنے کے لیے اس فون پر دوبارہ سائن اِن کریں، یا اپنے دوسرے فون سے منظور کریں۔</string>
-    <string name="approval_view_only_mac">یہ Mac صرف دیکھ سکتا ہے۔ یہاں منظور کرنے کے لیے اسے اپنے فون سے جوڑیں: اکاؤنٹ ‹ آلات ‹ آلہ شامل کریں۔</string>
+    <string name="approval_view_only_mac">یہ Mac صرف دیکھ سکتا ہے۔ یہاں منظور کرنے کے لیے اسے اپنے فون سے جوڑیں: اکاؤنٹ › آلات › آلہ شامل کریں۔</string>
     <string name="approval_why">tafs میں آپ کی ہر منظوری، Card، کنکشن یا حد سے اوپر کی ادائیگی، اس فون پر ایک کلید سے دستخط ہوتی ہے جسے صرف آپ کا فنگر پرنٹ کھولتا ہے۔ آپ کا PIN یا پیٹرن منظور نہیں کر سکتا۔</string>
     <string name="approval_without_allows">منظوریوں کے بغیر بھی آپ سائن اِن، جائزہ، مسترد اور روک سکتے ہیں۔</string>
     <string name="approval_your_passcode">آپ کا پاس کوڈ</string>
