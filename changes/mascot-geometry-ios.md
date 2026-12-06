@@ -1,0 +1,1 @@
+- **iPhone and iPad (groundwork, nothing shown yet):** the mascot's ring, glow and bounce are drawn to the shared sizes and curves every app uses.

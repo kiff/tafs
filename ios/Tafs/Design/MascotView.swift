@@ -22,8 +22,15 @@ enum MascotTiming {
     /// Needs you: an amber glow breathing from 0.25 to 0.5 every 3 s.
     static let glowFrom = 0.25, glowTo = 0.5, glowPeriod = 3.0
     static let glowColor = Color(red: 1, green: 0xB3 / 255, blue: 0x47 / 255)
-    /// Success: one bounce up and back, 0.7 s.
+    /// Calling's ring at scale 1 is the drawn mascot's width, stroked `max(1, d / 60)` (the vector's `base_diameter`).
+    static func ringStroke(_ drawn: CGFloat) -> CGFloat { max(1, drawn / 60) }
+    /// Needs you's glow: 1.1 × the drawn mascot across, a radial gradient (never a blur), solid to 0.55 of its radius,
+    /// then fading to clear at the edge.
+    static let glowDiameter: CGFloat = 1.1, glowSolidTo: CGFloat = 0.55
+    /// Success: one bounce up and back, 0.7 s: up on the vector's `cubic-bezier(.3,1.6,.5,1)`, down on `(.42,0,1,1)`.
     static let bounceDuration = 0.7
+    static let bounceUpCurve: (Double, Double, Double, Double) = (0.3, 1.6, 0.5, 1)
+    static let bounceDownCurve: (Double, Double, Double, Double) = (0.42, 0, 1, 1)
 
     /// The drawn face in each frame: 46 points in the 56-point button, 200 in the 220-point call. Every size below is by the
     /// drawn face, not the frame.
@@ -74,8 +81,12 @@ struct MascotView: View {
         ZStack {
             if moving, state == .calling { rings }
             if moving, state == .needsYou {
-                Circle().fill(MascotTiming.glowColor).opacity(glowing ? MascotTiming.glowTo : MascotTiming.glowFrom)
-                    .blur(radius: face * 0.12).frame(width: face * 1.1, height: face * 1.1)
+                Circle().fill(RadialGradient(stops: [.init(color: MascotTiming.glowColor, location: 0),
+                                                     .init(color: MascotTiming.glowColor, location: MascotTiming.glowSolidTo),
+                                                     .init(color: MascotTiming.glowColor.opacity(0), location: 1)],
+                                             center: .center, startRadius: 0, endRadius: face * MascotTiming.glowDiameter / 2))
+                    .opacity(glowing ? MascotTiming.glowTo : MascotTiming.glowFrom)
+                    .frame(width: face * MascotTiming.glowDiameter, height: face * MascotTiming.glowDiameter)
                     .animation(.easeInOut(duration: MascotTiming.glowPeriod / 2).repeatForever(autoreverses: true), value: glowing)
             }
             if moving, state == .working { dots }
@@ -110,13 +121,15 @@ struct MascotView: View {
     private var rings: some View {
         ZStack {
             ForEach(0..<2, id: \.self) { i in
-                Circle().stroke(MascotTiming.ringColor, lineWidth: max(1, face / 60))
+                Circle().stroke(MascotTiming.ringColor, lineWidth: MascotTiming.ringStroke(face))
                     .scaleEffect(ringOut ? MascotTiming.ringTo : MascotTiming.ringFrom)
                     .opacity(ringOut ? 0 : MascotTiming.ringOpacity)
                     .animation(.linear(duration: MascotTiming.ringPeriod).repeatForever(autoreverses: false)
                         .delay(Double(i) * MascotTiming.ringStagger), value: ringOut)
             }
         }
+        // At scale 1 a ring is the drawn mascot's width, not the frame's.
+        .frame(width: face, height: face)
     }
 
     /// Six dots on a circle, the whole ring turning on one repeating animation.
@@ -136,10 +149,11 @@ struct MascotView: View {
     private func bounce() {
         guard onScreen, scenePhase == .active, motion.shown(reduceMotion: reduceMotion) == .simple else { return }
         let half = MascotTiming.bounceDuration / 2
-        withAnimation(.easeOut(duration: half)) { bounceUp = true }
+        let up = MascotTiming.bounceUpCurve, down = MascotTiming.bounceDownCurve
+        withAnimation(.timingCurve(up.0, up.1, up.2, up.3, duration: half)) { bounceUp = true }
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: UInt64(half * 1_000_000_000))
-            withAnimation(.easeIn(duration: half)) { bounceUp = false }
+            withAnimation(.timingCurve(down.0, down.1, down.2, down.3, duration: half)) { bounceUp = false }
         }
     }
 

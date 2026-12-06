@@ -42,6 +42,15 @@ final class MascotMotionTests: XCTestCase {
         XCTAssertEqual(MascotTiming.bouncePoints(MascotTiming.callFace), 14, accuracy: 0.001)
         XCTAssertEqual(MascotTiming.dotPoints(MascotTiming.callFace), 6, accuracy: 0.001)
         XCTAssertEqual(MascotTiming.idleSettleLoops, 3)
+        // The drawn shapes the vector pins: the ring's stroke by the drawn width, the glow 1.1 × d solid to 0.55, and the
+        // bounce's two beziers.
+        XCTAssertEqual(MascotTiming.ringStroke(MascotTiming.buttonFace), 1, accuracy: 0.001)
+        XCTAssertEqual(MascotTiming.ringStroke(MascotTiming.callFace), 200.0 / 60, accuracy: 0.001)
+        XCTAssertEqual(MascotTiming.glowDiameter, 1.1, accuracy: 0.001)
+        XCTAssertEqual(MascotTiming.glowSolidTo, 0.55, accuracy: 0.001)
+        let up = MascotTiming.bounceUpCurve, down = MascotTiming.bounceDownCurve
+        XCTAssertEqual([up.0, up.1, up.2, up.3], [0.3, 1.6, 0.5, 1])
+        XCTAssertEqual([down.0, down.1, down.2, down.3], [0.42, 0, 1, 1])
         XCTAssertEqual(MascotState.allCases.map(\.rawValue), ["idle", "calling", "working", "needs-you", "success"])
     }
 }
