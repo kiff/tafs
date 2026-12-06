@@ -143,7 +143,7 @@ Per file, each device that isn't done. The desktop lines are short forms of the 
   - **Mac 13+** (done): no Siri tip (`SiriTipView` isn't on Mac Catalyst)
 - **HeldMailViews**
   - **macOS 12** (not started): No held mail card.
-  - **Windows** (partial): KIFF's mail is checked whole before a held call is drawn (`KiffHeld.Mail`), but no card shows its To, Cc, Bcc, body and files, and there's no Change.
+  - **Windows** (partial): The held mail card is drawn on Needs you (tafs-windows#408: To, Cc, Bcc, From, the subject, KIFF's flags, the body as plain text, and each file beside the file it sends). There's no Change: refusing a held send with the person's own words, so that the taf drafts again (`ChangeSheet`, `needs_you.change*`).
   - **Linux** (not started): No held mail card.
 - **HeldReplyViews**
   - **Windows** (partial): No line for a held reason tafs cloud couldn't read (`door.held_reason_unread`).
