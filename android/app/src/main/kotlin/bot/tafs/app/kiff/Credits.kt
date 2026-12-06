@@ -125,6 +125,12 @@ data class BalanceRaise(val words: String, @SerialName("from_cents") val fromCen
       val digits = Iso4217.minorDigits(code) ?: return null
       return bot.tafs.app.model.Money(minor, code, digits)
     }
+
+  /**
+   * The limit a raise names, only when the person can see it: [fromCents] once [limitNow] is drawn, none otherwise. Raise is
+   * offered and signed only with this, so nothing is signed from a figure the screen didn't show.
+   */
+  val signedFrom: Long? get() = limitNow?.let { fromCents }
 }
 
 /** An ISO 4217 code as tafs cloud sends one: three capitals, nothing else. */

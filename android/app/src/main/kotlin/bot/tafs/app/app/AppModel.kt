@@ -11069,8 +11069,8 @@ class AppModel(
    */
   suspend fun raiseLimit(): Boolean {
     if (_state.value.mode != Mode.kiff || _state.value.raising || _state.value.balanceStale) return false
-    // The raise names the limit it raises from: none read, none offered.
-    val from = _state.value.balance?.balance?.raise?.fromCents ?: return false
+    // The raise names the limit it raises from, and only one the screen showed: none read or none drawn, nothing signed.
+    val from = _state.value.balance?.balance?.raise?.signedFrom ?: return false
     val tenant = kiffTenant
     if (!_state.value.sessionHasKey || tenant == null) {
       _state.update { it.copy(raiseError = Words.SignIn.againToSignDevice(bot.tafs.app.model.ThisDevice.word)) }
