@@ -30,7 +30,7 @@ Talk button and the call follow once the call's words are in `app/strings`.
 1. **The start** (`POST /v1/tafs/{id}/voice/session`): tafs cloud checks the switch, consent A, that the taf is the
    person's and isn't Coach, the day's minutes and that no call is open, then asks KIFF for the call's own session,
    which reaches only this taf, with the call's hold for the day's minutes left: the plan's included voice seconds
-   first, then credits at 20 a minute (`402 voice_credits` or `402 no_plan` when a minute's call isn't covered). A
+   first, then credits at 20 a minute (`402 voice_credits` or `402 no_plan` when a minute's call isn't covered, and `402 company_limit` when a Company account's calls go past its credits and its monthly spend limit is reached). A
    session with no hold starts no call. It answers the relay's address, a one-time ticket (60 s), that session, how
    long the call may last, the included seconds left and the credits a minute. It keeps only hashes of the ticket
    and the session, and the hold's key in the call's record, never in an answer or a log.

@@ -383,6 +383,7 @@ async function kiffVoiceSession(input: MintInput, agent: string, maxSeconds: num
   if (res.ok) return (await res.json()) as KIFFVoiceSession;
   const code = await res.json().then((b: { error?: unknown }) => (typeof b?.error === "string" ? b.error : ""), () => "");
   if (res.status === 402 && code === "no_plan") throw new VoiceRefusal(402, "no_plan", "a voice call needs a plan");
+  if (res.status === 402 && code === "company_limit") throw new VoiceRefusal(402, "company_limit", "the company's monthly spend limit is reached");
   if (res.status === 402) throw new VoiceRefusal(402, "voice_credits", "there aren't enough voice minutes or credits left for a call");
   if (res.status === 409) throw new VoiceRefusal(409, "voice_open", "a voice call is already open on another device; end it first");
   if (res.status === 401) throw new VoiceRefusal(401, "session_ended", "sign in again to start a call");
