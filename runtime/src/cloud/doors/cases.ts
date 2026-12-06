@@ -420,9 +420,10 @@ function rowOf(s: CaseState, w: Words, taf: Taf, now: Date) {
     ...(c.closed ? { closed: c.closed } : {}), at: c.at, messages: c.messages.length,
     // Older messages the case no longer keeps, and replies that went that it couldn't be told of: the case says both,
     // so it never reads as the whole conversation when it isn't.
-    ...(c.cut ? { messages_cut: c.cut } : {}),
-    ...(s.unrecorded.length ? { unrecorded: s.unrecorded.map((at) => ({ at })) } : {}),
-    ...(s.knockGone ? { knock_gone: true } : {}),
+    // Each with its line in the person's language, for the app to show as it is.
+    ...(c.cut ? { messages_cut: c.cut, messages_cut_line: w.case_messages_cut(c.cut) } : {}),
+    ...(s.unrecorded.length ? { unrecorded: s.unrecorded.map((at) => ({ at })), unrecorded_line: w.case_unrecorded } : {}),
+    ...(s.knockGone ? { knock_gone: true, knock_gone_line: w.case_knock_gone } : {}),
     // Signed marks the actions the phone or a computer's passkey signs, so an app that can't sign draws them elsewhere,
     // with the words the fingerprint prompt shows, as a held reply's card carries them: the app never words it itself.
     actions: actionsOf(s, now).map((id) => ({ id, label: labelOf(w, id),

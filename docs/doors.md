@@ -475,7 +475,11 @@ Slack bot's send-message tool, a write through KIFF inside its Card, in the chan
 message came in. The chat marks the door's reply as answered in Slack. Every taf's definition names the Slack and
 Telegram bots' tools that post words (`BOT_POSTS` in `tafdef.ts`: Slack's send, ephemeral, scheduled, update, me and
 file-upload messages and its reminders; Telegram's send, edit, photo, document and poll, and the notice after a button's tap), so kiff/agents puts the taf's disclosure line
-first in each such post, whatever its Card setup named. Its other posts through those bots carry it too.
+first in each such post, whatever its Card setup named. Its other posts through those bots carry it too. A
+Telegram post whose text runs past Telegram's own limit once the line is first (a button's notice 200 characters, a
+poll's question 300, a caption 1024) is refused by Telegram and doesn't go out: it never goes out without the line. This
+takes effect once kiff/agents matches a call by its vendor's tool code as well as its name: a bot's post is called by
+the name KIFF registered for it, which is never the code.
 
 ## Telegram
 
@@ -639,8 +643,8 @@ reads `{cases: []}`.
 - **When it isn't the whole conversation:** `messages_cut` counts the older messages the case no longer keeps (past its
   newest 50), from tafs cloud's own count, never a message's words; `unrecorded: [{at}]` lists replies that went through
   the door but couldn't be written to the case (the chat's stamp marks them `unrecorded`), so the case never reads as if
-  no reply had gone. Both are absent when there's nothing to say; the apps draw them only with tafs cloud's words, once
-  served.
+  no reply had gone. Both are absent when there's nothing to say. Each marker, `knock_gone` too, comes with its line in
+  the person's language (`messages_cut_line`, `unrecorded_line`, `knock_gone_line`), which the apps show as it is.
 - **The proposal:** `draft` (the taf's held reply: `to`, the thread's sender only, `subject`, `text` and its
   `text_sha256`; with `cant_do` when it's the reply the taf drafted for a writer it couldn't answer), `needs_you` (what
   the taf couldn't do, or a knock) or `archive` (the taf found nothing to answer, and nothing was sent). A held reply's

@@ -1431,7 +1431,7 @@ export function doorWords(d: Door, app: DoorApp | undefined, today = { keys: 0, 
     // with these lines, never their own, since each lets the taf write to people outside by itself.
     ...(d.kind === "email" && app?.proof === "proven" ? {
       proven_senders: { title: w.door_proven_title, line: w.door_proven_line, on_prompt: w.door_proven_prompt },
-      replies: { title: w.door_replies_title, line: w.door_replies_line, on_prompt: w.door_replies_prompt },
+      replies: { title: w.door_replies_title, line: w.door_replies_line(DOOR.autoRepliesPerDay), on_prompt: w.door_replies_prompt },
     } : {}),
   };
 }

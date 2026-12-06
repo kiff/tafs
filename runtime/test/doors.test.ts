@@ -3943,7 +3943,7 @@ describe("a door that answers any proven sender", () => {
       line: "Mail from someone you haven't paired runs the taf when their address is proven. Automatic mail never does, and each address gets at most 3 a day.",
       on_prompt: "Let this taf answer anyone whose address is proven" });
     expect(en.replies).toEqual({ title: "Sends its replies by itself",
-      line: "Replies go out without waiting for you. A reply that links a document, names an app or names another sender still waits.", on_prompt: "Let this taf send its replies by itself" });
+      line: "Replies to your paired senders go out without waiting for you, up to 20 a day. Replies to anyone else, and any over the day's limit, wait for you. So does a reply that links a document, names an app or names another sender.", on_prompt: "Let this taf send its replies by itself" });
     const fr = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", headers: { "Accept-Language": "fr" } })).body.doors[0].words;
     expect(fr.replies.title).toBe("Envoie ses réponses lui-même");
     expect(fr.proven_senders.on_prompt).toBe("Autoriser ce taf à répondre à toute adresse vérifiée");
@@ -4840,6 +4840,7 @@ describe("a door's cases", () => {
       const row = (await cases(w)).cases[0];
       expect(row.messages).toBe(1);
       expect(row.unrecorded).toEqual([{ at: NOW.toISOString() }]);
+      expect(row.unrecorded_line).toBe("A reply went out that couldn't be saved to this case, so it isn't shown here.");
       expect((await one(w, row.id)).body.unrecorded).toEqual([{ at: NOW.toISOString() }]);
     });
 
@@ -4861,6 +4862,9 @@ describe("a door's cases", () => {
       expect(after.messages).toHaveLength(50);
       expect(after.messages_cut).toBe(1);
       expect((await cases(w)).cases[0].messages_cut).toBe(1);
+      expect(after.messages_cut_line).toBe("Older messages no longer kept on this case: 1");
+      const de = await send(w, "GET", `/v1/tafs/${REFUNDS}/cases/${row.id}`, { token: "ana", headers: { "Accept-Language": "de" } });
+      expect(de.body.messages_cut_line).toBe("Ältere Nachrichten, die hier nicht mehr gespeichert sind: 1");
     });
 
     it("never drops a case with a draft waiting when a newer case pushes it past the newest 100", async () => {
@@ -4895,7 +4899,8 @@ describe("a door's cases", () => {
       // Newer knocks pushed it off the taf's kept knocks.
       await w.store.put(doorKeys.knocks("t_acme", REFUNDS), { knocks: [] });
       const row = (await cases(w)).cases[0];
-      expect(row).toMatchObject({ status: "waiting_on_you", proposal: "needs_you", knock_gone: true });
+      expect(row).toMatchObject({ status: "waiting_on_you", proposal: "needs_you", knock_gone: true,
+        knock_gone_line: "Nobody answered this message, and it can no longer be paired or acted on from here. You can close it." });
       expect(ids(row)).toEqual(["close"]);
       // The message's words stay on the case.
       expect((await one(w, row.id)).body.messages[0].text).toBe("Can you change my order?");

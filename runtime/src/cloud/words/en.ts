@@ -676,6 +676,9 @@ export const en = {
   case_edit: "Edit",
   case_reply_myself: "Reply myself",
   case_close: "Close",
+  case_messages_cut: (n: number) => `Older messages no longer kept on this case: ${n}`,
+  case_unrecorded: "A reply went out that couldn't be saved to this case, so it isn't shown here.",
+  case_knock_gone: "Nobody answered this message, and it can no longer be paired or acted on from here. You can close it.",
   case_archive: "Archive",
   case_keep: "Keep",
   case_undo: "Undo",
@@ -952,7 +955,7 @@ export const en = {
   door_proven_line: "Mail from someone you haven't paired runs the taf when their address is proven. Automatic mail never does, and each address gets at most 3 a day.",
   door_proven_prompt: "Let this taf answer anyone whose address is proven",
   door_replies_title: "Sends its replies by itself",
-  door_replies_line: "Replies go out without waiting for you. A reply that links a document, names an app or names another sender still waits.",
+  door_replies_line: (n: number) => `Replies to your paired senders go out without waiting for you, up to ${n} a day. Replies to anyone else, and any over the day's limit, wait for you. So does a reply that links a document, names an app or names another sender.`,
   door_replies_prompt: "Let this taf send its replies by itself",
   // The owner's mails about a door's reply (doors.ts: answered, and held for them) and why a reply was held (guard.ts).
   // Every argument arrives one line and with its links inactive.
