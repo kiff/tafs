@@ -91,7 +91,6 @@ final class DoorsModel: ObservableObject {
                 unanswered = r.unanswered
                 loaded = true
                 error = nil
-                await loadCases(begun: begun)
                 return
             } catch is CancellationError {
                 // The screen went away before the read ended: nothing went wrong.
@@ -272,8 +271,11 @@ final class DoorsModel: ObservableObject {
 
     // MARK: - Mail threads (docs/doors.md, "Cases")
 
-    /// Reads the threads: none where tafs cloud keeps none (404 reads as no cases, as Android); a failed read keeps the last.
-    private func loadCases(begun: Int) async {
+    /// Reads the threads, on Activity after the doors: none where tafs cloud keeps none (404 reads as no cases, as
+    /// Android); a failed read keeps the last. A read a change from this phone overtook is dropped, as the doors' read is.
+    func loadCases() async {
+        if Screenshots.enabled { return }
+        let begun = changes
         do {
             let rows = try await cloud.cases(tafID)
             guard changes == begun else { return }
@@ -340,7 +342,7 @@ final class DoorsModel: ObservableObject {
             try await sending { try await cloud.takeCaseAction(tafID, case: view.id, body: body, signature: signature) }
             error = nil
             await open(case: view.id)
-            await load()
+            await loadCases()
             return true
         } catch {
             self.error = Self.words(error)

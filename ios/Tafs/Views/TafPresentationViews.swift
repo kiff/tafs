@@ -531,7 +531,12 @@ struct TafKnocksPanel: View {
                 Text(error).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
             }
         }
-        .task(id: tafID) { if model.mode == .kiff, !model.doorsOffered.isEmpty { await doors.load() } }
+        .task(id: tafID) {
+            if model.mode == .kiff, !model.doorsOffered.isEmpty {
+                await doors.load()
+                if model.manages(tafID) { await doors.loadCases() }
+            }
+        }
     }
 }
 
