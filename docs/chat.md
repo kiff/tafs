@@ -163,7 +163,10 @@ it beside the words, read once on Send ([chrome.md](chrome.md), "Coach reads the
     answers): a bare `https://…` address is a link too (not inside a code span, and without the sentence's own
     punctuation after it). Words that are the link's own address show readable (`ChatLinks.shown`: the host first, no
     `www.`, the path percent-decoded, `?…` for a query, at most 64 characters). Words that name another site get the
-    real one after them (`ChatLinks.linkedWords`). Links are underlined. Each link is a `LinkAnnotation.Clickable`
+    real one after them (`ChatLinks.linkedWords`). As on the iPhone, a character the reader can't see in the words (a
+    default-ignorable code point, a format character, a control that isn't a space) is left out first
+    (`ChatLinks.namedHost`), so `paypal.com` with a soft hyphen inside still gets the real site; a space or a no-break
+    space still ends the host. Links are underlined. Each link is a `LinkAnnotation.Clickable`
     (tag `answer-link`) that carries no address, so a tap reaches the chat alone, with the address as written.
   - **What a tap asks** (`linkAsk`):
     - **A link that won't open**, in any answer, shows "This link won't open" and Cancel alone (`ChatLinks.refusal`).
