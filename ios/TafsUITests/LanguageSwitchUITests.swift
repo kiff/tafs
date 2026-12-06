@@ -10,8 +10,9 @@ final class LanguageSwitchUITests: TafsUITestCase {
     @MainActor
     func testArabicToSpanishAndBackDrawsTheRightWayRound() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["-screenshots", "YES", "-signedIn", "YES", "-tab", "account",
-                               "-AppleLanguages", "(ar)", "-tafs.language", "ar"]
+        // Arabic from the device's languages, not as the app's pick: a launch argument would hold the pick fixed for this run
+        // (the argument domain wins over what the app saves), so picking Spanish would never reach the screens.
+        app.launchArguments = ["-screenshots", "YES", "-signedIn", "YES", "-tab", "account", "-AppleLanguages", "(ar)"]
         if iPad { XCUIDevice.shared.orientation = .landscapeLeft }
         // A pick in the app is kept for the next launch, so the test always gives the device's language back, even when it
         // fails: the UI tests after it launch in English and find their buttons by their English words.
