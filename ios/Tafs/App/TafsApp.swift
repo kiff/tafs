@@ -24,6 +24,8 @@ struct TafsApp: App {
         WindowGroup {
             RootView()
                 .environment(\.locale, language.isEmpty ? Words.locale : Words.locale(for: language))
+                // Right to left at once for a language picked in the app (Arabic, Urdu…), not only after a relaunch.
+                .environment(\.layoutDirection, AppLanguage.isRightToLeft(language.isEmpty ? Words.locale.identifier : language) ? .rightToLeft : .leftToRight)
                 // The route walk's hook (RouteWalk.swift): a debug build's, with `-routeWalk YES`.
                 .routeWalk()
                 .preferredColorScheme(ThemePreference(rawValue: theme)?.scheme)

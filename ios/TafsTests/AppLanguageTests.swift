@@ -123,4 +123,14 @@ final class AppLanguageTests: XCTestCase {
             XCTAssertNotEqual(AppLanguage.name(of: code), code, "a name, not the code")
         }
     }
+
+    /// A language written right to left turns the layout right to left as soon as it's picked in the app, from the system's
+    /// own data for the language.
+    func testTheLayoutFollowsTheLanguagesDirection() {
+        for code in ["ar", "ur", "he", "fa"] { XCTAssertTrue(AppLanguage.isRightToLeft(code), code) }
+        for code in ["en", "fr", "ja", "zh-Hant", "pt-BR"] { XCTAssertFalse(AppLanguage.isRightToLeft(code), code) }
+        // With nothing picked, the device's whole locale is passed, its calendar and digits with it: still its language's direction.
+        XCTAssertTrue(AppLanguage.isRightToLeft("ar-u-ca-gregory-nu-latn"))
+        XCTAssertFalse(AppLanguage.isRightToLeft("en-US-u-ca-gregory"))
+    }
 }
