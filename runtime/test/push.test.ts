@@ -1073,29 +1073,30 @@ describe("an alert on a right-to-left Apple device", () => {
   });
   const fields = (n: Notification) => (n.payload.aps as { alert: Record<string, string> }).alert;
 
-  it("starts the title, subtitle and body with U+200F in ar, he and ur, so iOS lays it out right to left", () => {
+  it("starts each line that has a right-to-left letter with U+200F in ar, he and ur, so iOS lays it out right to left", () => {
     for (const lang of ["ar", "he", "ur"]) {
-      const out = inDirectionFor(apple(lang), alert("taf بانتظارك", "Invoice-bot: موافقة", "Coach"));
-      expect(fields(out), lang).toEqual({ title: "\u200ftaf بانتظارك", body: "\u200fInvoice-bot: موافقة", subtitle: "\u200fCoach" });
+      const out = inDirectionFor(apple(lang), alert("taf בהמתנה", "Invoice-bot: موافقة", "Refunds!"));
+      // A line with no right-to-left letter (a taf's English name alone) is left as it is, so its "!" stays at the end.
+      expect(fields(out), lang).toEqual({ title: "\u200ftaf בהמתנה", body: "\u200fInvoice-bot: موافقة", subtitle: "Refunds!" });
       // Nothing else in the push changes.
       expect((out.payload.aps as Record<string, unknown>).sound).toBe("default");
       expect(out.payload.open).toBe("needs-you");
     }
     // A Mac takes the same alert.
-    expect(fields(inDirectionFor(apple("he", "macos"), alert("taf", "x"))).title).toBe("\u200ftaf");
+    expect(fields(inDirectionFor(apple("he", "macos"), alert("taf עובד", "x"))).title).toBe("\u200ftaf עובד");
     // An alert written as one string.
     const plain: Notification = { kind: "alert", payload: { aps: { alert: "taf بانتظارك" } } };
     expect((inDirectionFor(apple("ar"), plain).payload.aps as Record<string, unknown>).alert).toBe("\u200ftaf بانتظارك");
   });
 
-  it("replaces the marks a line already opens with, never doubles them, and leaves an empty line empty", () => {
-    const out = inDirectionFor(apple("ar"), alert("\u200f\u2066taf\u2069", "\u202bx", ""));
-    expect(fields(out)).toEqual({ title: "\u200ftaf\u2069", body: "\u200fx", subtitle: "" });
+  it("replaces the marks a line already opens with, never doubles them, keeps an isolate whole and leaves an empty line empty", () => {
+    const out = inDirectionFor(apple("ar"), alert("\u200f\u200etaf بانتظارك", "\u2066Refunds\u2069 بانتظارك", ""));
+    expect(fields(out)).toEqual({ title: "\u200ftaf بانتظارك", body: "\u200f\u2066Refunds\u2069 بانتظارك", subtitle: "" });
     expect(fields(inDirectionFor(apple("ar"), out))).toEqual(fields(out));
   });
 
   it("leaves a left-to-right language, an Android phone, a background push and a phone with no language as they are", () => {
-    const n = alert("taf", "body");
+    const n = alert("taf بانتظارك", "body");
     for (const d of [apple("en"), apple("fr"), apple("ar", "android"), { ...apple("ar"), lang: undefined }, apple("fa")]) expect(inDirectionFor(d, n)).toBe(n);
     const wake: Notification = { kind: "background", payload: { aps: { "content-available": 1 } } };
     expect(inDirectionFor(apple("ar"), wake)).toBe(wake);
@@ -1104,9 +1105,9 @@ describe("an alert on a right-to-left Apple device", () => {
   it("is applied to every push the sender sends, after a quiet phone's sound is taken out", async () => {
     const sent: Notification[] = [];
     const sender = silencing({ async send(_d, n) { sent.push(n); return "sent"; } });
-    await sender.send({ ...apple("ur"), silent: true }, alert("taf", "x"));
-    await sender.send(apple("en"), alert("taf", "x"));
-    expect(sent.map((n) => fields(n).title)).toEqual(["\u200ftaf", "taf"]);
+    await sender.send({ ...apple("ur"), silent: true }, alert("taf کام کر رہا ہے", "x"));
+    await sender.send(apple("en"), alert("taf کام کر رہا ہے", "x"));
+    expect(sent.map((n) => fields(n).title)).toEqual(["\u200ftaf کام کر رہا ہے", "taf کام کر رہا ہے"]);
     expect((sent[0]!.payload.aps as Record<string, unknown>).sound).toBeUndefined();
   });
 });

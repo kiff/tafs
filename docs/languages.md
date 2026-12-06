@@ -620,10 +620,11 @@ Every count line in `ar/` writes all six. A line may leave the number out in `ze
   "5098#". `test_strings` checks it.
 - **A notification on an iPhone, iPad or Mac** is laid out by iOS from its first strong letter, with no app code in
   between (only a held call's push passes through the app's extension). So tafs cloud starts an alert's title, subtitle
-  and body with U+200F when the device's language runs right to left (`inDirectionFor` in `runtime/src/cloud/push.ts`,
-  the direction from CLDR through `Intl.Locale`), after taking out any marks already at their start. "taf بانتظارك" and a
-  line that starts with a taf's name then read right to left. Android builds its notifications in the app, which sets
-  their direction itself.
+  and body with U+200F when the device's language runs right to left and the line has a right-to-left letter
+  (`inDirectionFor` in `runtime/src/cloud/push.ts`, the direction from CLDR through `Intl.Locale`), after taking out any
+  marks already at their start. "taf بانتظارك" and a line that starts with a taf's name then read right to left, while a
+  title that is a taf's English name alone ("Refunds!") keeps its "!" at the end. Android builds its notifications in the
+  app, which sets their direction itself.
 - **Figures are Western digits (0–9), and dates are Gregorian**: the legal pages write "30 days" and
   "16" so, and their tests require every figure to match the English page. The iOS app formats with the locale
   `ar-u-ca-gregory-nu-latn` for Arabic (`IOS_LOCALE` in `generate.py`, `Words.locale(for:)`), so a time, a count and a date
