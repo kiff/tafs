@@ -36,6 +36,8 @@ final class MascotMotionTests: XCTestCase {
         XCTAssertEqual(MascotTiming.floatPoints(MascotTiming.buttonFace), 3, accuracy: 0.001)
         XCTAssertEqual(MascotTiming.floatPoints(MascotTiming.callFace), 8, accuracy: 0.001)
         XCTAssertEqual(MascotTiming.floatPoints(112), 5.143, accuracy: 0.01, "a drawn 112 floats by its face")
+        XCTAssertEqual(MascotTiming.floatPoints(23), 1.5, accuracy: 0.001, "below 46, in proportion to 3 at 46")
+        XCTAssertEqual(MascotTiming.floatPoints(300), 12, accuracy: 0.001, "above 200, in proportion to 8 at 200")
         XCTAssertEqual(MascotTiming.bouncePoints(MascotTiming.callFace), 14, accuracy: 0.001)
         XCTAssertEqual(MascotTiming.dotPoints(MascotTiming.callFace), 6, accuracy: 0.001)
         XCTAssertEqual(MascotTiming.idleSettleLoops, 3)

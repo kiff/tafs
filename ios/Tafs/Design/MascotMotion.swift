@@ -48,7 +48,12 @@ enum MascotTiming {
     static let buttonFrame: CGFloat = 56, buttonFace: CGFloat = 46, callFrame: CGFloat = 220, callFace: CGFloat = 200
 
     /// The float's height for a face `drawn` points wide: 3 at 46, 8 at 200, in proportion between.
-    static func floatPoints(_ drawn: CGFloat) -> CGFloat { 3 + (drawn - buttonFace) * (8 - 3) / (callFace - buttonFace) }
+    /// Below 46 it's in proportion to 3 at 46, and above 200 to 8 at 200.
+    static func floatPoints(_ drawn: CGFloat) -> CGFloat {
+        if drawn < buttonFace { return 3 * drawn / buttonFace }
+        if drawn > callFace { return 8 * drawn / callFace }
+        return 3 + (drawn - buttonFace) * (8 - 3) / (callFace - buttonFace)
+    }
     /// The bounce's height: 14 at the call's 200-point face, in proportion.
     static func bouncePoints(_ drawn: CGFloat) -> CGFloat { 14 * drawn / callFace }
     /// A dot's size: 6 at the call's face, in proportion, never under 2.
@@ -69,7 +74,10 @@ struct MascotView: View {
     @State private var onScreen = false
     @State private var settled = false
     @State private var phase = false
-    @State private var bounced = false
+    /// Success's bounce: up, then back down to rest. Only a change to Success bounces, never one already shown on appear.
+    @State private var bounceUp = false
+    /// Needs you's glow, on its own 3-second cycle.
+    @State private var glowing = false
     @State private var ringOut = false
     @State private var dotsTurned = false
     /// Each start's number: Idle settles only on the cycle that started it, never on one started since.
@@ -84,8 +92,9 @@ struct MascotView: View {
         ZStack {
             if moving, state == .calling { rings }
             if moving, state == .needsYou {
-                Circle().fill(MascotTiming.glowColor).opacity(phase ? MascotTiming.glowTo : MascotTiming.glowFrom)
+                Circle().fill(MascotTiming.glowColor).opacity(glowing ? MascotTiming.glowTo : MascotTiming.glowFrom)
                     .blur(radius: face * 0.12).frame(width: face * 1.1, height: face * 1.1)
+                    .animation(.easeInOut(duration: MascotTiming.glowPeriod / 2).repeatForever(autoreverses: true), value: glowing)
             }
             if moving, state == .working { dots }
             picture
@@ -95,8 +104,12 @@ struct MascotView: View {
         .frame(width: size, height: size)
         .animation(moving ? .easeInOut(duration: MascotTiming.floatPeriod / 2).repeatForever(autoreverses: true) : .default, value: phase)
         .onAppear { onScreen = true; start() }
-        .onDisappear { onScreen = false; generation += 1; phase = false; ringOut = false; dotsTurned = false }
-        .onChange(of: state) { _ in settled = false; bounced = false; start() }
+        .onDisappear { onScreen = false; generation += 1; phase = false; ringOut = false; dotsTurned = false; glowing = false; bounceUp = false }
+        .onChange(of: state) { new in
+            settled = false
+            start()
+            if new == .success { bounce() }
+        }
         .onChange(of: scenePhase) { _ in start() }
         .accessibilityHidden(true)
     }
@@ -106,7 +119,7 @@ struct MascotView: View {
     }
 
     private var offsetY: CGFloat {
-        if state == .success { return bounced ? 0 : -MascotTiming.bouncePoints(face) }
+        if state == .success { return bounceUp ? -MascotTiming.bouncePoints(face) : 0 }
         return moving && phase ? -MascotTiming.floatPoints(face) : 0
     }
 
@@ -137,19 +150,26 @@ struct MascotView: View {
         .animation(.linear(duration: MascotTiming.dotsTurn).repeatForever(autoreverses: false), value: dotsTurned)
     }
 
+    /// Success's one bounce, up and back, only where the mascot moves: never under Reduce Motion, `still`, or off screen.
+    private func bounce() {
+        guard onScreen, scenePhase == .active, motion.shown(reduceMotion: reduceMotion) == .simple else { return }
+        let half = MascotTiming.bounceDuration / 2
+        withAnimation(.easeOut(duration: half)) { bounceUp = true }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(half * 1_000_000_000))
+            withAnimation(.easeIn(duration: half)) { bounceUp = false }
+        }
+    }
+
     /// Starts the motion the state asks for: the float and breathing, Idle's settling after three floats, Success's bounce.
     private func start() {
         generation += 1
         guard onScreen else { return }
-        if state == .success {
-            bounced = false
-            withAnimation(.interpolatingSpring(stiffness: 260, damping: 12).delay(0.05)) { bounced = true }
-            return
-        }
-        guard moving else { phase = false; ringOut = false; dotsTurned = false; return }
+        guard moving else { phase = false; ringOut = false; dotsTurned = false; glowing = false; return }
         phase = true
         ringOut = state == .calling
         dotsTurned = state == .working
+        glowing = state == .needsYou
         if state == .idle {
             let started = generation
             Task { @MainActor in
