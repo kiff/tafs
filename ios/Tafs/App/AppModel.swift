@@ -11367,6 +11367,12 @@ final class AppModel: ObservableObject {
     /// tafs cloud's and KIFF's words are read again, since each request names the new language first.
     func languageChanged() {
         objectWillChange.send()
+        // The sample's tafs are named in the language they were made in: named again in the new one.
+        if mode == .sample {
+            for i in tafs.indices {
+                if let key = templateOf[tafs[i].id], let t = TafTemplates.template(key) { tafs[i].name = t.name }
+            }
+        }
         guard mode == .kiff else { return }
         Task { await refresh() }
     }

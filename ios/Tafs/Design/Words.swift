@@ -4849,6 +4849,9 @@ enum Words {
         }
         /// Change language
         static var changeLanguage: String { Words.line("settings.change_language") }
+        /// Under Change language, when the language picked draws in another direction than this launch: the words change
+        /// now, the layout at the next open.
+        static var languageDirectionNextOpen: String { Words.line("settings.language_direction_next_open") }
         /// Late parcels needs you
         static var chargebacksNeedsYou: String { Words.line("settings.chargebacks_needs_you") }
         /// Choose time zone…

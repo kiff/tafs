@@ -142,15 +142,16 @@ final class AppLanguageTests: XCTestCase {
         AppLanguage.choose("ar", defaults: defaults)
         let arabic = (ConnectAppsView.title, UsageView.title, CalendarMath.monthNames)
         XCTAssertEqual(arabic.0, Words.Connect.Apps.title)
-        XCTAssertEqual(TafsApp.semanticAttribute(for: "ar"), .forceRightToLeft)
+        // The test host launched left to right: Arabic's layout waits for the next open, Spanish's doesn't.
+        if TafsApp.launchDirection == .leftToRight { XCTAssertTrue(TafsApp.directionWaits(for: "ar")) }
         AppLanguage.choose("es", defaults: defaults)
         XCTAssertEqual(ConnectAppsView.title, Words.Connect.Apps.title, "read again in Spanish")
         XCTAssertNotEqual(ConnectAppsView.title, arabic.0, "never the Arabic read first")
         XCTAssertNotEqual(UsageView.title, arabic.1)
         XCTAssertNotEqual(CalendarMath.monthNames, arabic.2)
-        XCTAssertEqual(TafsApp.semanticAttribute(for: "es"), .forceLeftToRight)
+        if TafsApp.launchDirection == .leftToRight { XCTAssertFalse(TafsApp.directionWaits(for: "es")) }
         AppLanguage.choose("ar", defaults: defaults)
         XCTAssertEqual(ConnectAppsView.title, arabic.0, "and back")
-        XCTAssertEqual(TafsApp.semanticAttribute(for: "ur"), .forceRightToLeft)
+        if TafsApp.launchDirection == .leftToRight { XCTAssertTrue(TafsApp.directionWaits(for: "ur")) }
     }
 }
