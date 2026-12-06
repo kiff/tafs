@@ -31,13 +31,13 @@ final class LanguageSwitchUITests: TafsUITestCase {
         XCTAssertTrue(rootRunsRightToLeft(app), "launched in Arabic: the root right to left")
 
         pick("es", in: app)
-        XCTAssertFalse(wordsSitAtTheRight(of: changeLanguageRow(app)), "Spanish: Settings left to right at once, still open")
+        XCTAssertTrue(settles(app, rightToLeft: false), "Spanish: Settings left to right at once, still open")
         XCTAssertFalse(rootRunsRightToLeft(app), "Spanish: the root left to right at once")
         XCTAssertFalse(app.descendants(matching: .any)["settings.language-direction-next-open"].exists, "no line to reopen")
         XCTAssertFalse(arabic(app.descendants(matching: .any)["settings.theme"].firstMatch.label), "the Theme picker's titles in Spanish")
 
         pick("ar", in: app)
-        XCTAssertTrue(wordsSitAtTheRight(of: changeLanguageRow(app)), "back to Arabic: Settings right to left at once")
+        XCTAssertTrue(settles(app, rightToLeft: true), "back to Arabic: Settings right to left at once")
         XCTAssertTrue(rootRunsRightToLeft(app), "back to Arabic: the root right to left at once")
         XCTAssertFalse(app.descendants(matching: .any)["settings.language-direction-next-open"].exists, "no line to reopen")
     }
@@ -89,6 +89,18 @@ final class LanguageSwitchUITests: TafsUITestCase {
         let toLeft = words.frame.minX - row.frame.minX
         let toRight = row.frame.maxX - words.frame.maxX
         return toRight < toLeft
+    }
+
+    /// Whether Settings' Change language row comes to rest in the direction wanted within a few seconds: the pick closes the
+    /// language list, and the row is read again until that slide is over, never mid-way.
+    @MainActor
+    private func settles(_ app: XCUIApplication, rightToLeft: Bool) -> Bool {
+        let until = Date().addingTimeInterval(8)
+        repeat {
+            if wordsSitAtTheRight(of: changeLanguageRow(app)) == rightToLeft { return true }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+        } while Date() < until
+        return false
     }
 
     /// Whether the root runs right to left: on the iPad, the sidebar's Account sits in the window's right half; on the iPhone,
