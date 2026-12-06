@@ -439,6 +439,14 @@ describe("the call's hold", () => {
     }
   });
 
+  it("opens every right-to-left refusal line with its own script, never a name in Latin letters", () => {
+    // The first strong letter sets a line's direction where an app takes it from the text: "Coach" first laid the ar, he and
+    // ur lines out left to right.
+    for (const lang of ["ar", "he", "ur"]) for (const [key, line] of Object.entries(VOICE_REFUSAL_LINES[lang]!)) {
+      expect(line, `${lang} ${key}`).toMatch(/^[^\p{L}]*[\p{Script=Arabic}\p{Script=Hebrew}]/u);
+    }
+  });
+
   it("has every refusal line in every language the call's words are written in", () => {
     const keys = ["no_plan", "company_limit", "unavailable", "day_used", "no_credits", "open_elsewhere", "sign_in_again", "voice_off", "coach", "not_ready", "device_only"];
     expect(Object.keys(VOICE_REFUSAL_LINES).length).toBeGreaterThanOrEqual(44);
