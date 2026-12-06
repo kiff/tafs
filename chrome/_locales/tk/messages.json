@@ -1,383 +1,214 @@
 {
-  "name": {
-    "message": "Chrome üçin tafs: tafs programmasy bilen AI agentleriňiz"
-  },
-  "description": {
-    "message": "tafs programmasynyň ýoldaşy. Telefonyňyzda tafs programmasy, tafs hasaby we meýilnama gerek."
-  },
-  "pair_title": {
-    "message": "Bu Chrome-y telefonyňyza goşalaň"
-  },
-  "pair_qr_body": { "message": "Telefonyňyzda tafs-y açyň, soňra Hasap › Chrome › Chrome goşalaň, we bu kody skanirläň." },
-  "pair_qr_typed_body": { "message": "Telefonyňyzda tafs-y açyň, soňra Hasap › Chrome › Chrome goşalaň, „Kody ýaz“ saýlaň we bu kody ýazyň." },
-  "pair_qr_label": { "message": "Telefon bilen skanirlenjek kod" },
-  "pair_qr_typed_button": { "message": "Skanirläp bilmeýärsiňizmi? Ýazmak üçin kod görkez" },
-  "pair_qr_show_qr": { "message": "Skanirlemek üçin kody görkez" },
-  "pair_qr_new": { "message": "Täze kod görkez" },
+  "approve_on_phone": { "message": "Telefonyňyzda tassyklaň", "description": "Where an approval waits" },
+  "aside_not_taf_site": { "message": "$HOST$ okalmaýar: bu taf bu saýtda işlemeýär", "placeholders": { "host": { "content": "$1" } } },
+  "aside_off": { "message": "Bu saýtda däl" },
+  "aside_off_line": { "message": "$HOST$ okalmaýar: siz öçürdiňiz", "placeholders": { "host": { "content": "$1" } } },
+  "aside_on": { "message": "Bu saýty oka" },
+  "aside_reading": { "message": "Okalýar: $HOST$", "placeholders": { "host": { "content": "$1" } } },
+  "aside_sensitive": { "message": "$HOST$ okalmaýar: bank, töleg, poçta ýa-da saglyk saýty", "placeholders": { "host": { "content": "$1" } } },
+  "aside_will": { "message": "Bu sahypa hatyňyz bilen gidýär: $HOST$", "placeholders": { "host": { "content": "$1" } } },
+  "at_work": { "message": "Bu Chrome-da işleýär", "description": "Label before the side panel's row of tafs at work, one button each; a button brings that taf's tab to the front." },
+  "attach_failed": { "message": "Ýüklenmedi. Ony aýyryň we gaýtadan synanyşyň." },
+  "attach_files": { "message": "Faýl goşuň" },
+  "attach_remove": { "message": "Aýyryň: $NAME$", "placeholders": { "name": { "content": "$1" } } },
+  "attach_too_big": { "message": "Örän uly: bu görnüşli faýl üçin iň köp $SIZE$", "placeholders": { "size": { "content": "$1" } } },
+  "attach_too_many": { "message": "Bir habarda iň köp 5 faýl." },
+  "attach_type": { "message": "Bu görnüşli faýly goşup bolmaýar. Diňe suratlar, PDF, tekst, CSV, Markdown, Word ýa-da Excel." },
+  "attach_uploading": { "message": "Ýüklenýär…" },
+  "bar_go": { "message": "Onuň goýmasyna geç" },
+  "bar_paused": { "message": "$TAF$ bes edildi", "placeholders": { "taf": { "content": "$1" } } },
+  "chat_copied": { "message": "Göçürildi" },
+  "chat_copy": { "message": "Göçüriň" },
+  "chat_copy_answer": { "message": "Bu jogaby göçüriň" },
+  "chat_copy_selected": { "message": "Saýlandy: ony klawiaturaňyz bilen göçüriň." },
+  "chat_duration_minutes": { "message": "$MINUTES$ min $SECONDS$ s", "placeholders": { "minutes": { "content": "$1" }, "seconds": { "content": "$2" } } },
+  "chat_duration_seconds": { "message": "$SECONDS$ s", "placeholders": { "seconds": { "content": "$1" } } },
+  "chat_edit_and_send": { "message": "Redaktirläp iberiň" },
+  "chat_more": { "message": "Has köp hereket" },
+  "chat_send_again": { "message": "Täzeden iberiň" },
+  "chat_today": { "message": "Şu gün" },
+  "chat_work_not_made": { "message": "edilmedi · ilki okaň" },
+  "chat_work_tries_few": { "message": "$COUNT$ synanyşyk", "placeholders": { "count": { "content": "$1" } } },
+  "chat_work_tries_many": { "message": "$COUNT$ synanyşyk", "placeholders": { "count": { "content": "$1" } } },
+  "chat_work_tries_one": { "message": "$COUNT$ synanyşyk", "placeholders": { "count": { "content": "$1" } } },
+  "chat_work_tries_other": { "message": "$COUNT$ synanyşyk", "placeholders": { "count": { "content": "$1" } } },
+  "chat_work_tries_two": { "message": "$COUNT$ synanyşyk", "placeholders": { "count": { "content": "$1" } } },
+  "chat_work_tries_zero": { "message": "$COUNT$ synanyşyk", "placeholders": { "count": { "content": "$1" } } },
+  "chat_worked": { "message": "$TOOK$ işledi", "placeholders": { "took": { "content": "$1" } } },
+  "chat_worked_steps_failed_few": { "message": "$TOOK$ işledi · $COUNT$ ädim, $FAILED$ şowsuz", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
+  "chat_worked_steps_failed_many": { "message": "$TOOK$ işledi · $COUNT$ ädim, $FAILED$ şowsuz", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
+  "chat_worked_steps_failed_one": { "message": "$TOOK$ işledi · $COUNT$ ädim, $FAILED$ şowsuz", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
+  "chat_worked_steps_failed_other": { "message": "$TOOK$ işledi · $COUNT$ ädim, $FAILED$ şowsuz", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
+  "chat_worked_steps_failed_two": { "message": "$TOOK$ işledi · $COUNT$ ädim, $FAILED$ şowsuz", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
+  "chat_worked_steps_failed_zero": { "message": "$TOOK$ işledi · $COUNT$ ädim, $FAILED$ şowsuz", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
+  "chat_worked_steps_few": { "message": "$TOOK$ işledi · $COUNT$ ädim", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
+  "chat_worked_steps_many": { "message": "$TOOK$ işledi · $COUNT$ ädim", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
+  "chat_worked_steps_one": { "message": "$TOOK$ işledi · $COUNT$ ädim", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
+  "chat_worked_steps_other": { "message": "$TOOK$ işledi · $COUNT$ ädim", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
+  "chat_worked_steps_two": { "message": "$TOOK$ işledi · $COUNT$ ädim", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
+  "chat_worked_steps_zero": { "message": "$TOOK$ işledi · $COUNT$ ädim", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
+  "chat_yesterday": { "message": "Düýn" },
+  "coach_archive": { "message": "Arhiwle" },
+  "coach_archive_error": { "message": "Başartmady. Gaýtadan synanyşyň." },
+  "coach_archive_named": { "message": "“$TITLE$” arhiwle", "placeholders": { "title": { "content": "$1" } } },
+  "coach_archived": { "message": "Arhiwlenen" },
+  "coach_archived_body": { "message": "Her habar ýazylan wagtyndan 30 gün saklanýar, arhiwlenen bolsun ýa-da bolmasyn." },
+  "coach_archived_none": { "message": "Arhiwlenen gürrüň ýok." },
+  "coach_back": { "message": "← Yza" },
+  "coach_empty_body_reads": { "message": "Bu tafs programmasyndaky bilen deň gürrüň. Coach bir sahypada işlände, ilki şol sahypany okaýar.", "description": "Empty chat: body. There's no Share button: Coach and tafs read a page themselves." },
+  "coach_empty_title": { "message": "Coach bilen gürleşiň", "description": "Empty chat: heading" },
+  "coach_error": { "message": "Bu Coach-a ýetmedi. Gaýtadan synanyşyň." },
+  "coach_new": { "message": "Täze gürrüň" },
+  "coach_not_started": { "message": "Ilki telefonyňyzda Coach-y başlaň." },
+  "coach_placeholder": { "message": "Coach-a ýazyň", "description": "Composer placeholder" },
+  "coach_previous": { "message": "Öňki gürrüňler" },
+  "coach_previous_error": { "message": "Öňki gürrüňler ýüklenmedi." },
+  "coach_previous_none": { "message": "Öňki gürrüň ýok." },
+  "coach_row_menu": { "message": "“$TITLE$” üçin has köp", "description": "Accessible name of a conversation row's ⋯ button, which holds Archive or Put back.", "placeholders": { "title": { "content": "$1" } } },
+  "coach_send": { "message": "Iberiň", "description": "Send button" },
+  "coach_send_alone": { "message": "Sahypasyz ugrat" },
+  "coach_title": { "message": "Coach", "description": "Side panel title" },
+  "coach_unarchive": { "message": "Yzyna getir" },
+  "coach_unarchive_named": { "message": "“$TITLE$” yzyna getir", "placeholders": { "title": { "content": "$1" } } },
+  "coach_untitled": { "message": "Gürrüň" },
+  "coach_working": { "message": "Coach işleýär…" },
+  "connected": { "message": "Birikdi" },
+  "description": { "message": "tafs programmasynyň ýoldaşy. Telefonyňyzda tafs programmasy, tafs hasaby we meýilnama gerek." },
+  "go_to_taf": { "message": "$TAF$ goýmasyna geç", "description": "Accessible name of a taf's button in that row.", "placeholders": { "taf": { "content": "$1" } } },
+  "group_done": { "message": "$TAF$ tamamlady", "placeholders": { "taf": { "content": "$1" } } },
+  "hand_careful": { "message": "Diňe bu sahypa ynanýan ýeriňizde ýazyň.", "description": "Fixed line on that card under the taf's words" },
+  "hand_checkout_check": { "message": "Tölemezden öň sahypadaky jemi barlaň." },
+  "hand_checkout_more": { "message": "we ýene $COUNT$", "placeholders": { "count": { "content": "$1" } } },
+  "hand_checkout_total": { "message": "Bu sahypadaky jemi: $TOTAL$", "placeholders": { "total": { "content": "$1" } } },
+  "hand_declined": { "message": "Häzir däl", "description": "Button on that card: the person won't do it now" },
+  "hand_done": { "message": "Taýýar", "description": "Button on that card: the person did it" },
+  "hand_says": { "message": "Taf şeýle diýýär", "description": "Label above the taf's own words on that card; it reads as the taf speaking" },
+  "hand_show": { "message": "Maňa görkeziň", "description": "Button on that card: brings the page to the front and outlines the field" },
+  "hand_show_changed": { "message": "Taf okandan bäri sahypa üýtgedi, şonuň üçin görkezere zat ýok. Ony taf aýdyşy ýaly gözläň.", "description": "Under the Your turn card's buttons, after Show me: the page is no longer the one the taf read." },
+  "hand_show_hidden": { "message": "Ol meýdança ýa-da düwme häzir ekranda ýok. Has giň penjire ony görkezip biler, ýa-da ony taf aýdyşy ýaly gözläň.", "description": "Under the Your turn card's buttons, after Show me: the field the taf named is hidden or gone (a narrow window can hide a search box)." },
+  "hand_show_no_field": { "message": "Bu şol sahypa. Taf görkezmek üçin meýdança ýa-da düwme atlandyrmady.", "description": "Under the Your turn card's buttons, after Show me: the page came to the front; the taf's words say what to do." },
+  "hand_show_unanswered": { "message": "Sahypa jogap bermedi. Ony taf aýdyşy ýaly gözläň.", "description": "Under the Your turn card's buttons, after Show me: the page couldn't be asked to outline the field." },
+  "hand_title": { "message": "Siziň gezegiňiz", "description": "Title of the panel card where the taf asks the person to do a step themselves" },
+  "idle": { "message": "Häzir bu ýerde hiç bir taf işlemeýär." },
+  "menu_label": { "message": "Has köp", "description": "Accessible name of the side panel's ⋮ menu button, top right." },
+  "name": { "message": "Chrome üçin tafs: tafs programmasy bilen AI agentleriňiz" },
+  "no_taf_here": { "message": "Bu Chrome-da heniz hiç bir taf işlemeýär." },
+  "page_consent_allow": { "message": "Rugsat ber" },
+  "page_consent_change": { "message": "Islendik wagt sahypasyz hat ugradyp we muny bu ýerde islän wagtyňyz togtadyp bilersiňiz." },
+  "page_consent_never": { "message": "Ol tafs-a gidýär, tafs hem size jogap bermek üçin ony Claude emeli aň modeline ugradýar, hatyňyz ýaly. tafs diňe saýtyň adyny saklaýar, sahypany hiç haçan; Coach-yň ýa-da taf-yň jogaby ondan sitata getirip biler." },
+  "page_consent_not_now": { "message": "Häzir däl" },
+  "page_consent_off": { "message": "Açan sahypaňyz hatlaryňyz bilen gitmeýär." },
+  "page_consent_title": { "message": "Iberseňiz, Coach we tafs-laryňyz öňdäki sahypany okasynmy?" },
+  "page_consent_turn_on": { "message": "Coach-a we tafs-laryňyza sahypany okamaga rugsat beriň…" },
+  "page_consent_what": { "message": "Bu ýerde Coach-a ýa-da öz saýtlarynyň birindäki taf-a hat ugradanyňyzda, bu penjiräniň öňündäki goýmanyň teksti hem gidýär: onuň salgysy (? ýa-da # belgisinden soňkusyz), ady we sözleri. Meýdançalaryň bahalary we parollar okalmaýar; kart belgileri soňky dört sanyna çenli gysgaldylýar; açarlar we bellenen gizlin maglumatlar gizlenýär. Sahypanyň tekstinde iňlis, fransuz, ispan ýa-da nemes dilinde şeýle atlandyrylan bir gezeklik kodlar hem gizlenýär. Bu ýerde hat ýazan taf-yňyz soňra şol goýmada, diňe öz saýtlarynda işläp biler, başga islendik sahypany bolsa öz goýmasynda açýar." },
+  "page_consent_when": { "message": "Diňe ugradanyňyzda, diňe şol goýma, we hiç haçan bank, töleg, poçta ýa-da saglyk sahypasy ýa-da siziň öçüren sahypaňyz däl." },
+  "page_consent_withdraw": { "message": "Sahypa okamagy bes et" },
+  "pair_body": { "message": "Telefonyňyzda tafs-y açyň, soňra Hasap › Chrome › Chrome goşalaň. Görkezilen kody şu ýere ýazyň." },
+  "pair_button": { "message": "Goşalaň" },
+  "pair_code_label": { "message": "Telefonyňyzdaky kod" },
+  "pair_error_busy": { "message": "Gysga wagtda gaty köp kod. Bir minut garaşyň, soňra täze kod görkeziň." },
+  "pair_error_code": { "message": "Bu kod nädogry ýa-da möhleti geçdi. Telefonyňyzda täzeden başlaň." },
+  "pair_error_expired": { "message": "Kodyň möhleti geçdi. Telefonyňyzda täzeden başlaň." },
+  "pair_error_failed": { "message": "Bir zat nädogry gitdi. Gaýtadan synanyşyň." },
+  "pair_error_none": { "message": "Telefonyňyzda täzeden başlaň." },
+  "pair_error_not_released": { "message": "Giňeltmäniň bu gurluşy goşalanyp bilmeýär. tafs-y Chrome Web Store-dan guruň." },
+  "pair_error_planque": { "message": "tafs-a ýetip bolmady. Birazdan gaýtadan synanyşyň." },
+  "pair_error_proof": { "message": "Bu goşalamany tassyklap bolmady, şonuň üçin hiç zat goşalanmady. Telefonyňyzda täzeden başlaň." },
+  "pair_error_qr_expired": { "message": "Bu koduň möhleti geçdi ýa-da telefonda ret edildi. Täzeden synanyşmak üçin täze kod görkeziň." },
+  "pair_error_qr_proof": { "message": "Bu goşalamany tassyklap bolmady, şonuň üçin hiç zat goşalanmady. Täze kod görkeziň we täzeden skanirläň." },
   "pair_from_phone": { "message": "Telefonyňyz kod görkezýärmi? Şu ýere ýazyň" },
   "pair_match_lead": { "message": "Telefonyňyz bu Chrome-yň şuny görkezýändigini soraýar:" },
   "pair_match_then": { "message": "Şol bir kod bolsa, telefonda Hawa basyň, soňra barmak yzyňyz ýa-da ýüzüňiz bilen tassyklaň. Bolmasa, Ýok basyň: goşalanýan Chrome bu däl." },
-  "pair_error_qr_expired": { "message": "Bu koduň möhleti geçdi ýa-da telefonda ret edildi. Täzeden synanyşmak üçin täze kod görkeziň." },
-  "pair_error_qr_proof": { "message": "Bu goşalamany tassyklap bolmady, şonuň üçin hiç zat goşalanmady. Täze kod görkeziň we täzeden skanirläň." },
-  "pair_error_busy": { "message": "Gysga wagtda gaty köp kod. Bir minut garaşyň, soňra täze kod görkeziň." },
+  "pair_profile": { "message": "tafs öz Chrome profilinde işleýär. Diňe tafs-laryňyzyň ulanmagyny isleýän sahypalaryňyza şol ýerde giriň." },
+  "pair_qr_accepted": { "message": "Indi telefonda tassyklaň." },
   "pair_qr_account": { "message": "Bu Chrome $ACCOUNT$ bilen goşalansynmy? Diňe ol siziň hasabyňyz bolsa we telefonyňyz edil şu wagt şu kod hakda soraýan bolsa.", "placeholders": { "account": { "content": "$1" } } },
   "pair_qr_account_unnamed": { "message": "Bu Chrome goşalansynmy? Diňe telefonyňyz edil şu wagt şu kod hakda soraýan bolsa." },
-  "pair_qr_pair": { "message": "Goşalaň" },
+  "pair_qr_body": { "message": "Telefonyňyzda tafs-y açyň, soňra Hasap › Chrome › Chrome goşalaň, we bu kody skanirläň." },
   "pair_qr_cancel": { "message": "Goýbolsun" },
-  "pair_qr_accepted": { "message": "Indi telefonda tassyklaň." },
   "pair_qr_cancelled": { "message": "Hiç zat goşalanmady. Täzeden synanyşmak üçin täze kod görkeziň." },
-  "pair_body": {
-    "message": "Telefonyňyzda tafs-y açyň, soňra Hasap › Chrome › Chrome goşalaň. Görkezilen kody şu ýere ýazyň."
-  },
-  "pair_profile": {
-    "message": "tafs öz Chrome profilinde işleýär. Diňe tafs-laryňyzyň ulanmagyny isleýän sahypalaryňyza şol ýerde giriň."
-  },
-  "pair_code_label": {
-    "message": "Telefonyňyzdaky kod"
-  },
-  "pair_button": {
-    "message": "Goşalaň"
-  },
-  "pair_sending": {
-    "message": "Iberilýär…"
-  },
-  "pair_waiting": {
-    "message": "Indi telefonyňyzda tassyklaň."
-  },
-  "pair_error_code": {
-    "message": "Bu kod nädogry ýa-da möhleti geçdi. Telefonyňyzda täzeden başlaň."
-  },
-  "pair_error_expired": {
-    "message": "Kodyň möhleti geçdi. Telefonyňyzda täzeden başlaň."
-  },
-  "pair_error_proof": {
-    "message": "Bu goşalamany tassyklap bolmady, şonuň üçin hiç zat goşalanmady. Telefonyňyzda täzeden başlaň."
-  },
-  "pair_error_planque": {
-    "message": "tafs-a ýetip bolmady. Birazdan gaýtadan synanyşyň."
-  },
-  "pair_error_not_released": {
-    "message": "Giňeltmäniň bu gurluşy goşalanyp bilmeýär. tafs-y Chrome Web Store-dan guruň."
-  },
-  "pair_error_none": {
-    "message": "Telefonyňyzda täzeden başlaň."
-  },
-  "pair_error_failed": {
-    "message": "Bir zat nädogry gitdi. Gaýtadan synanyşyň."
-  },
-  "paired_title": {
-    "message": "$NAME$ hökmünde goşalandy",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "paired_body": {
-    "message": "tafs-laryňyz bu Chrome-y diňe birikmäniň sanawlaýan sahypalarynda ulanyp biler. Howply ädimleri telefonyňyzda tassyklaýarsyňyz."
-  },
-  "idle": {
-    "message": "Häzir bu ýerde hiç bir taf işlemeýär."
-  },
-  "unpair": {
-    "message": "Bu Chrome-yň goşalamasyny aýyryň"
-  },
-  "unpair_confirm": {
-    "message": "Bu Chrome-yň goşalamasy aýyrylsynmy? Ony täzeden goşalaýançaňyz tafs-laryňyz ony ulanyp bilmez."
-  },
-  "connected": {
-    "message": "Birikdi"
-  },
-  "waiting": {
-    "message": "tafs-a garaşylýar"
-  },
-  "working": {
-    "message": "$TAF$ işleýär",
-    "placeholders": {
-      "taf": {
-        "content": "$1"
-      }
-    }
-  },
-  "paused_owner": {
-    "message": "Bes edildi: bu goýmany ulanýarsyňyz."
-  },
-  "paused_failures": {
-    "message": "Yzly-yzyna üç ädim işlemänsoň bes edildi."
-  },
-  "paused_no_progress": {
-    "message": "Bes edildi: şol bir ädim yzly-yzyna iki gezek hiç zady üýtgetmedi."
-  },
-  "pause": {
-    "message": "Bes ediň"
-  },
-  "resume": {
-    "message": "Dowam ediň"
-  },
-  "stop": {
-    "message": "Duruzyň"
-  },
-  "step_open": {
-    "message": "$SITE$ açyldy",
-    "placeholders": {
-      "site": {
-        "content": "$1"
-      }
-    }
-  },
-  "step_read": {
-    "message": "Sahypa okaldy"
-  },
-  "step_act_click": {
-    "message": "Basyldy"
-  },
-  "step_act_fill": {
-    "message": "Meýdan dolduryldy"
-  },
-  "step_act_select": {
-    "message": "Saýlama saýlandy"
-  },
-  "step_act_check": {
-    "message": "Gutujyk bellendi"
-  },
-  "step_act_press": {"message": "Düwme basyldy", "description": "A step in the side panel's list: the taf pressed Enter, Escape or an arrow key in the page."},
-  "step_act_scroll": {"message": "Aýlandyryldy", "description": "A step in the side panel's list: the taf scrolled the page."},
-  "step_act_back": {"message": "Yza gaýdyldy", "description": "A step in the side panel's list: the taf went back to the page before."},
-  "step_navigate": {
-    "message": "$SITE$ sahypasyna geçmek saklandy",
-    "placeholders": {
-      "site": {
-        "content": "$1"
-      }
-    }
-  },
-  "step_paused": {
-    "message": "Bes edildi"
-  },
-  "step_paused_failures": {
-    "message": "Gaýtalanan şowsuzlykdan soň bes edildi"
-  },
-  "step_paused_no_progress": {
-    "message": "Bes edildi: hiç zat üýtgemedi"
-  },
-  "step_resumed": {
-    "message": "Dowam etdirildi"
-  },
-  "step_stopped": {
-    "message": "Duruzyldy"
-  },
-  "step_closed": {
-    "message": "Tamamlandy"
-  },
-  "step_refused": {
-    "message": "edilmedi ($CODE$)",
-    "placeholders": {
-      "code": {
-        "content": "$1"
-      }
-    }
-  },
-  "step_refused_given_back": { "message": "edilmedi: goýma taf-syz süýşdi, şonuň üçin ol indi siziňki" },
-  "step_refused_page_changed": { "message": "edilmedi: sahypa ondan öň üýtgedi" },
-  "step_refused_no_back": { "message": "edilmedi: yzyna gaýdar ýaly sahypa ýok" },
-  "step_refused_site_not_listed": { "message": "edilmedi: ol saýt bu taf-yň saýtlaryndan däl" },
-  "step_refused_paused_by_owner": { "message": "edilmedi: siz dowam etdirýänçäňiz bes edildi" },
-  "step_refused_no_page": { "message": "edilmedi: onuň üçin açyk sahypa ýok" },
-  "step_refused_browser_unavailable": { "message": "edilmedi: Chrome muny edip bilmedi" },
-  "coach_title": {
-    "message": "Coach",
-    "description": "Side panel title"
-  },
-  "coach_placeholder": {
-    "message": "Coach-a ýazyň",
-    "description": "Composer placeholder"
-  },
-  "coach_send": {
-    "message": "Iberiň",
-    "description": "Send button"
-  },
-  "coach_working": {
-    "message": "Coach işleýär…"
-  },
-  "coach_error": {
-    "message": "Bu Coach-a ýetmedi. Gaýtadan synanyşyň."
-  },
-  "coach_not_started": {
-    "message": "Ilki telefonyňyzda Coach-y başlaň."
-  },
-  "unpaired": {
-    "message": "Bu Chrome indi goşalanan däl. Ony telefonyňyzdaky tafs programmasyndan täzeden goşalaň.",
-    "description": "A request refused because the Chrome is unpaired"
-  },
-  "approve_on_phone": {
-    "message": "Telefonyňyzda tassyklaň",
-    "description": "Where an approval waits"
-  },
-  "coach_empty_title": {
-    "message": "Coach bilen gürleşiň",
-    "description": "Empty chat: heading"
-  },
-  "coach_empty_body_reads": {"message": "Bu tafs programmasyndaky bilen deň gürrüň. Coach bir sahypada işlände, ilki şol sahypany okaýar.", "description": "Empty chat: body. There's no Share button: Coach and tafs read a page themselves."},
-  "coach_new": {
-    "message": "Täze gürrüň"
-  },
-  "coach_previous": {
-    "message": "Öňki gürrüňler"
-  },
-  "coach_previous_none": {
-    "message": "Öňki gürrüň ýok."
-  },
-  "coach_previous_error": {
-    "message": "Öňki gürrüňler ýüklenmedi."
-  },
-  "coach_untitled": {
-    "message": "Gürrüň"
-  },
-  "taf_choose": {
-    "message": "Gürleşiň:"
-  },
-  "taf_placeholder": {
-    "message": "$TAF$-a ýazyň",
-    "placeholders": {
-      "taf": {
-        "content": "$1"
-      }
-    }
-  },
-  "taf_error": {
-    "message": "Bu $TAF$-a ýetmedi. Gaýtadan synanyşyň.",
-    "placeholders": {
-      "taf": {
-        "content": "$1"
-      }
-    }
-  },
-  "tafs_not_read": {
-    "message": "tafs-laryňyz okalmady. Gaýtadan synanyşyň."
-  },
-  "no_taf_here": {
-    "message": "Bu Chrome-da heniz hiç bir taf işlemeýär."
-  },
-  "setup_taf": {
-    "message": "Bu sahypa üçin täze taf guruň"
-  },
-  "hand_title": { "message": "Siziň gezegiňiz", "description": "Title of the panel card where the taf asks the person to do a step themselves" },
-  "hand_checkout_total": { "message": "Bu sahypadaky jemi: $TOTAL$", "placeholders": { "total": { "content": "$1" } } },
-  "hand_checkout_more": { "message": "we ýene $COUNT$", "placeholders": { "count": { "content": "$1" } } },
-  "hand_checkout_check": { "message": "Tölemezden öň sahypadaky jemi barlaň." },
-  "hand_says": { "message": "Taf şeýle diýýär", "description": "Label above the taf's own words on that card; it reads as the taf speaking" },
-  "hand_show": { "message": "Maňa görkeziň", "description": "Button on that card: brings the page to the front and outlines the field" },
-  "hand_done": { "message": "Taýýar", "description": "Button on that card: the person did it" },
-  "hand_declined": { "message": "Häzir däl", "description": "Button on that card: the person won't do it now" },
-  "hand_careful": { "message": "Diňe bu sahypa ynanýan ýeriňizde ýazyň.", "description": "Fixed line on that card under the taf's words" },
-  "hand_show_changed": {"message": "Taf okandan bäri sahypa üýtgedi, şonuň üçin görkezere zat ýok. Ony taf aýdyşy ýaly gözläň.", "description": "Under the Your turn card's buttons, after Show me: the page is no longer the one the taf read."},
-  "hand_show_hidden": {"message": "Ol meýdança ýa-da düwme häzir ekranda ýok. Has giň penjire ony görkezip biler, ýa-da ony taf aýdyşy ýaly gözläň.", "description": "Under the Your turn card's buttons, after Show me: the field the taf named is hidden or gone (a narrow window can hide a search box)."},
-  "hand_show_unanswered": {"message": "Sahypa jogap bermedi. Ony taf aýdyşy ýaly gözläň.", "description": "Under the Your turn card's buttons, after Show me: the page couldn't be asked to outline the field."},
-  "hand_show_no_field": {"message": "Bu şol sahypa. Taf görkezmek üçin meýdança ýa-da düwme atlandyrmady.", "description": "Under the Your turn card's buttons, after Show me: the page came to the front; the taf's words say what to do."},
-  "step_handed": {"message": "Size tabşyryldy", "description": "Step list: the taf handed the person one thing to do in the page."},
-  "step_hand_done": {"message": "Siz etdiňiz", "description": "Step list: the person pressed Done on the Your turn card."},
-  "step_hand_declined": {"message": "Siz «Häzir däl» diýdiňiz", "description": "Step list: the person pressed Not now on the Your turn card."},
-  "at_work": {"message": "Bu Chrome-da işleýär", "description": "Label before the side panel's row of tafs at work, one button each; a button brings that taf's tab to the front."},
-  "go_to_taf": {"message": "$TAF$ goýmasyna geç", "description": "Accessible name of a taf's button in that row.", "placeholders": {"taf": {"content": "$1"}}},
-  "coach_back": {"message": "← Yza"},
-  "coach_archive": {"message": "Arhiwle"},
-  "coach_archive_named": {"message": "“$TITLE$” arhiwle", "placeholders": {"title": {"content": "$1"}}},
-  "coach_unarchive": {"message": "Yzyna getir"},
-  "coach_unarchive_named": {"message": "“$TITLE$” yzyna getir", "placeholders": {"title": {"content": "$1"}}},
-  "coach_archived": {"message": "Arhiwlenen"},
-  "coach_archived_body": {"message": "Her habar ýazylan wagtyndan 30 gün saklanýar, arhiwlenen bolsun ýa-da bolmasyn."},
-  "coach_archived_none": {"message": "Arhiwlenen gürrüň ýok."},
-  "coach_archive_error": {"message": "Başartmady. Gaýtadan synanyşyň."},
-  "taf_remove": {"message": "Bu taf-y aýyryň"},
-  "taf_remove_on_phone": {"message": "Taf telefonyňyzda aýrylýar: ony tafs programmasynda açyň, soň Aýyryň. Aýyrmak şol ýerde tassyklanýar."},
-  "bar_go": {"message": "Onuň goýmasyna geç"},
-  "bar_paused": {"message": "$TAF$ bes edildi", "placeholders": {"taf": {"content": "$1"}}},
-  "group_done": {"message": "$TAF$ tamamlady", "placeholders": {"taf": {"content": "$1"}}},
-  "aside_will": {"message": "Bu sahypa hatyňyz bilen gidýär: $HOST$", "placeholders": {"host": {"content": "$1"}}},
-  "aside_reading": {"message": "Okalýar: $HOST$", "placeholders": {"host": {"content": "$1"}}},
-  "aside_off": {"message": "Bu saýtda däl"},
-  "aside_on": {"message": "Bu saýty oka"},
-  "aside_off_line": {"message": "$HOST$ okalmaýar: siz öçürdiňiz", "placeholders": {"host": {"content": "$1"}}},
-  "aside_sensitive": {"message": "$HOST$ okalmaýar: bank, töleg, poçta ýa-da saglyk saýty", "placeholders": {"host": {"content": "$1"}}},
-  "aside_not_taf_site": {"message": "$HOST$ okalmaýar: bu taf bu saýtda işlemeýär", "placeholders": {"host": {"content": "$1"}}},
-  "page_consent_off": { "message": "Açan sahypaňyz hatlaryňyz bilen gitmeýär." },
-  "page_consent_turn_on": { "message": "Coach-a we tafs-laryňyza sahypany okamaga rugsat beriň…" },
-  "page_consent_title": { "message": "Iberseňiz, Coach we tafs-laryňyz öňdäki sahypany okasynmy?" },
-  "page_consent_what": { "message": "Bu ýerde Coach-a ýa-da öz saýtlarynyň birindäki taf-a hat ugradanyňyzda, bu penjiräniň öňündäki goýmanyň teksti hem gidýär: onuň salgysy (? ýa-da # belgisinden soňkusyz), ady we sözleri. Meýdançalaryň bahalary we parollar okalmaýar; kart belgileri soňky dört sanyna çenli gysgaldylýar; açarlar we bellenen gizlin maglumatlar gizlenýär. Sahypanyň tekstinde iňlis, fransuz, ispan ýa-da nemes dilinde şeýle atlandyrylan bir gezeklik kodlar hem gizlenýär. Bu ýerde hat ýazan taf-yňyz soňra şol goýmada, diňe öz saýtlarynda işläp biler, başga islendik sahypany bolsa öz goýmasynda açýar." },
-  "page_consent_when": { "message": "Diňe ugradanyňyzda, diňe şol goýma, we hiç haçan bank, töleg, poçta ýa-da saglyk sahypasy ýa-da siziň öçüren sahypaňyz däl." },
-  "page_consent_never": { "message": "Ol tafs-a gidýär, tafs hem size jogap bermek üçin ony Claude emeli aň modeline ugradýar, hatyňyz ýaly. tafs diňe saýtyň adyny saklaýar, sahypany hiç haçan; Coach-yň ýa-da taf-yň jogaby ondan sitata getirip biler." },
-  "page_consent_change": { "message": "Islendik wagt sahypasyz hat ugradyp we muny bu ýerde islän wagtyňyz togtadyp bilersiňiz." },
-  "page_consent_allow": { "message": "Rugsat ber" },
-  "page_consent_not_now": { "message": "Häzir däl" },
-  "page_consent_withdraw": { "message": "Sahypa okamagy bes et" },
-  "coach_send_alone": { "message": "Sahypasyz ugrat" },
-  "menu_label": { "message": "Has köp", "description": "Accessible name of the side panel's ⋮ menu button, top right." },
-  "settings_title": { "message": "Sazlamalar", "description": "The ⋮ menu's item, and the heading of the side panel's Settings screen." },
-  "settings_reads_title": { "message": "Coach, tafs-laryňyz we açan sahypaňyz", "description": "Settings: the heading of the section about Coach reading the page in front." },
-  "settings_reads_on": { "message": "Olara hat iberseňiz, Coach we tafs-laryňyz öňdäki sahypany okaýar.", "description": "Settings: the state line while the page consent is given (page_consent_off says the other state)." },
-  "settings_chrome_title": { "message": "Bu Chrome", "description": "Settings: the heading of the section about this Chrome, above Unpair." },
-  "coach_row_menu": { "message": "“$TITLE$” üçin has köp", "description": "Accessible name of a conversation row's ⋯ button, which holds Archive or Put back.", "placeholders": { "title": { "content": "$1" } } },
-  "attach_files": { "message": "Faýl goşuň" },
-  "attach_remove": { "message": "Aýyryň: $NAME$", "placeholders": { "name": { "content": "$1" } } },
-  "attach_uploading": { "message": "Ýüklenýär…" },
-  "attach_too_big": { "message": "Örän uly: bu görnüşli faýl üçin iň köp $SIZE$", "placeholders": { "size": { "content": "$1" } } },
-  "attach_type": { "message": "Bu görnüşli faýly goşup bolmaýar. Diňe suratlar, PDF, tekst, CSV, Markdown, Word ýa-da Excel." },
-  "attach_too_many": { "message": "Bir habarda iň köp 5 faýl." },
-  "attach_failed": { "message": "Ýüklenmedi. Ony aýyryň we gaýtadan synanyşyň." },
-  "working_here": { "message": "$TAF$ şu ýerde işleýär", "placeholders": {"taf": {"content": "$1" }}},
+  "pair_qr_label": { "message": "Telefon bilen skanirlenjek kod" },
+  "pair_qr_new": { "message": "Täze kod görkez" },
+  "pair_qr_pair": { "message": "Goşalaň" },
+  "pair_qr_show_qr": { "message": "Skanirlemek üçin kody görkez" },
+  "pair_qr_typed_body": { "message": "Telefonyňyzda tafs-y açyň, soňra Hasap › Chrome › Chrome goşalaň, „Kody ýaz“ saýlaň we bu kody ýazyň." },
+  "pair_qr_typed_button": { "message": "Skanirläp bilmeýärsiňizmi? Ýazmak üçin kod görkez" },
+  "pair_sending": { "message": "Iberilýär…" },
+  "pair_title": { "message": "Bu Chrome-y telefonyňyza goşalaň" },
+  "pair_waiting": { "message": "Indi telefonyňyzda tassyklaň." },
+  "paired_body": { "message": "tafs-laryňyz bu Chrome-y diňe birikmäniň sanawlaýan sahypalarynda ulanyp biler. Howply ädimleri telefonyňyzda tassyklaýarsyňyz." },
+  "paired_title": { "message": "$NAME$ hökmünde goşalandy", "placeholders": { "name": { "content": "$1" } } },
+  "pause": { "message": "Bes ediň" },
+  "paused_failures": { "message": "Yzly-yzyna üç ädim işlemänsoň bes edildi." },
+  "paused_no_progress": { "message": "Bes edildi: şol bir ädim yzly-yzyna iki gezek hiç zady üýtgetmedi." },
+  "paused_owner": { "message": "Bes edildi: bu goýmany ulanýarsyňyz." },
+  "pointer_check": { "message": "Belleýär" },
   "pointer_click": { "message": "Basýar" },
   "pointer_fill": { "message": "Ýazýar" },
-  "pointer_select": { "message": "Saýlaýar" },
-  "pointer_check": { "message": "Belleýär" },
   "pointer_press": { "message": "Düwme basýar" },
-  "pointer_scroll": { "message": "Aýlaýar" },
   "pointer_read": { "message": "Okaýar" },
-  "chat_today": { "message": "Şu gün" },
-  "chat_yesterday": { "message": "Düýn" },
-  "chat_copy": { "message": "Göçüriň" },
-  "chat_copied": { "message": "Göçürildi" },
-  "chat_copy_answer": { "message": "Bu jogaby göçüriň" },
-  "chat_copy_selected": { "message": "Saýlandy: ony klawiaturaňyz bilen göçüriň." },
-  "chat_more": { "message": "Has köp hereket" },
-  "chat_send_again": { "message": "Täzeden iberiň" },
-  "chat_edit_and_send": { "message": "Redaktirläp iberiň" },
-  "chat_worked": { "message": "$TOOK$ işledi", "placeholders": { "took": { "content": "$1" } } },
-  "chat_work_not_made": { "message": "edilmedi · ilki okaň" },
-  "chat_duration_seconds": { "message": "$SECONDS$ s", "placeholders": { "seconds": { "content": "$1" } } },
-  "chat_duration_minutes": { "message": "$MINUTES$ min $SECONDS$ s", "placeholders": { "minutes": { "content": "$1" }, "seconds": { "content": "$2" } } },
+  "pointer_scroll": { "message": "Aýlaýar" },
+  "pointer_select": { "message": "Saýlaýar" },
+  "report_already": { "message": "Siz bu jogap barada eýýäm habar berdiňiz." },
+  "report_answer_gone": { "message": "Bu jogap indi tafs cloud-da ýok." },
+  "report_cancel": { "message": "Goýbolsun" },
+  "report_done": { "message": "Taýýar" },
   "report_menu": { "message": "Bu jogap barada habar beriň" },
-  "report_what_wrong": { "message": "Onda näme ýalňyş?" },
-  "report_reason_offensive": { "message": "Kemsidiji" },
-  "report_reason_harmful": { "message": "Zyýanly" },
-  "report_reason_wrong": { "message": "Ýalňyş" },
-  "report_reason_other": { "message": "Başga" },
+  "report_not_reached": { "message": "Ol KIFF-e ýetmedi. Täzeden synanyşyň." },
+  "report_not_sent_why": { "message": "Iberilmedi: $FAILED$", "placeholders": { "failed": { "content": "$1" } } },
   "report_note_hint": { "message": "Bellik goşuň (hökman däl)" },
   "report_note_most": { "message": "Bellik iň köp 1,000 simwol." },
   "report_person_reads": { "message": "KIFF-iň bir adamy habaryňyzy, jogabyň ýazylyşy ýaly, okaýar." },
-  "report_thanks": { "message": "Sag boluň. KIFF-den kimdir biri habaryňyzy okar." },
-  "report_already": { "message": "Siz bu jogap barada eýýäm habar berdiňiz." },
-  "report_not_sent_why": { "message": "Iberilmedi: $FAILED$", "placeholders": { "failed": { "content": "$1" } } },
-  "report_answer_gone": { "message": "Bu jogap indi tafs cloud-da ýok." },
-  "report_not_reached": { "message": "Ol KIFF-e ýetmedi. Täzeden synanyşyň." },
+  "report_reason_harmful": { "message": "Zyýanly" },
+  "report_reason_offensive": { "message": "Kemsidiji" },
+  "report_reason_other": { "message": "Başga" },
+  "report_reason_wrong": { "message": "Ýalňyş" },
   "report_send": { "message": "Iberiň" },
-  "report_cancel": { "message": "Goýbolsun" },
-  "report_done": { "message": "Taýýar" },
-  "chat_worked_steps_zero": { "message": "$TOOK$ işledi · $COUNT$ ädim", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
-  "chat_worked_steps_one": { "message": "$TOOK$ işledi · $COUNT$ ädim", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
-  "chat_worked_steps_two": { "message": "$TOOK$ işledi · $COUNT$ ädim", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
-  "chat_worked_steps_few": { "message": "$TOOK$ işledi · $COUNT$ ädim", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
-  "chat_worked_steps_many": { "message": "$TOOK$ işledi · $COUNT$ ädim", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
-  "chat_worked_steps_other": { "message": "$TOOK$ işledi · $COUNT$ ädim", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
-  "chat_worked_steps_failed_zero": { "message": "$TOOK$ işledi · $COUNT$ ädim, $FAILED$ şowsuz", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
-  "chat_worked_steps_failed_one": { "message": "$TOOK$ işledi · $COUNT$ ädim, $FAILED$ şowsuz", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
-  "chat_worked_steps_failed_two": { "message": "$TOOK$ işledi · $COUNT$ ädim, $FAILED$ şowsuz", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
-  "chat_worked_steps_failed_few": { "message": "$TOOK$ işledi · $COUNT$ ädim, $FAILED$ şowsuz", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
-  "chat_worked_steps_failed_many": { "message": "$TOOK$ işledi · $COUNT$ ädim, $FAILED$ şowsuz", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
-  "chat_worked_steps_failed_other": { "message": "$TOOK$ işledi · $COUNT$ ädim, $FAILED$ şowsuz", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
-  "chat_work_tries_zero": { "message": "$COUNT$ synanyşyk", "placeholders": { "count": { "content": "$1" } } },
-  "chat_work_tries_one": { "message": "$COUNT$ synanyşyk", "placeholders": { "count": { "content": "$1" } } },
-  "chat_work_tries_two": { "message": "$COUNT$ synanyşyk", "placeholders": { "count": { "content": "$1" } } },
-  "chat_work_tries_few": { "message": "$COUNT$ synanyşyk", "placeholders": { "count": { "content": "$1" } } },
-  "chat_work_tries_many": { "message": "$COUNT$ synanyşyk", "placeholders": { "count": { "content": "$1" } } },
-  "chat_work_tries_other": { "message": "$COUNT$ synanyşyk", "placeholders": { "count": { "content": "$1" } } }
+  "report_thanks": { "message": "Sag boluň. KIFF-den kimdir biri habaryňyzy okar." },
+  "report_what_wrong": { "message": "Onda näme ýalňyş?" },
+  "resume": { "message": "Dowam ediň" },
+  "settings_chrome_title": { "message": "Bu Chrome", "description": "Settings: the heading of the section about this Chrome, above Unpair." },
+  "settings_reads_on": { "message": "Olara hat iberseňiz, Coach we tafs-laryňyz öňdäki sahypany okaýar.", "description": "Settings: the state line while the page consent is given (page_consent_off says the other state)." },
+  "settings_reads_title": { "message": "Coach, tafs-laryňyz we açan sahypaňyz", "description": "Settings: the heading of the section about Coach reading the page in front." },
+  "settings_title": { "message": "Sazlamalar", "description": "The ⋮ menu's item, and the heading of the side panel's Settings screen." },
+  "setup_taf": { "message": "Bu sahypa üçin täze taf guruň" },
+  "step_act_back": { "message": "Yza gaýdyldy", "description": "A step in the side panel's list: the taf went back to the page before." },
+  "step_act_check": { "message": "Gutujyk bellendi" },
+  "step_act_click": { "message": "Basyldy" },
+  "step_act_fill": { "message": "Meýdan dolduryldy" },
+  "step_act_press": { "message": "Düwme basyldy", "description": "A step in the side panel's list: the taf pressed Enter, Escape or an arrow key in the page." },
+  "step_act_scroll": { "message": "Aýlandyryldy", "description": "A step in the side panel's list: the taf scrolled the page." },
+  "step_act_select": { "message": "Saýlama saýlandy" },
+  "step_closed": { "message": "Tamamlandy" },
+  "step_hand_declined": { "message": "Siz «Häzir däl» diýdiňiz", "description": "Step list: the person pressed Not now on the Your turn card." },
+  "step_hand_done": { "message": "Siz etdiňiz", "description": "Step list: the person pressed Done on the Your turn card." },
+  "step_handed": { "message": "Size tabşyryldy", "description": "Step list: the taf handed the person one thing to do in the page." },
+  "step_navigate": { "message": "$SITE$ sahypasyna geçmek saklandy", "placeholders": { "site": { "content": "$1" } } },
+  "step_open": { "message": "$SITE$ açyldy", "placeholders": { "site": { "content": "$1" } } },
+  "step_paused": { "message": "Bes edildi" },
+  "step_paused_failures": { "message": "Gaýtalanan şowsuzlykdan soň bes edildi" },
+  "step_paused_no_progress": { "message": "Bes edildi: hiç zat üýtgemedi" },
+  "step_read": { "message": "Sahypa okaldy" },
+  "step_refused": { "message": "edilmedi ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
+  "step_refused_browser_unavailable": { "message": "edilmedi: Chrome muny edip bilmedi" },
+  "step_refused_given_back": { "message": "edilmedi: goýma taf-syz süýşdi, şonuň üçin ol indi siziňki" },
+  "step_refused_no_back": { "message": "edilmedi: yzyna gaýdar ýaly sahypa ýok" },
+  "step_refused_no_page": { "message": "edilmedi: onuň üçin açyk sahypa ýok" },
+  "step_refused_page_changed": { "message": "edilmedi: sahypa ondan öň üýtgedi" },
+  "step_refused_paused_by_owner": { "message": "edilmedi: siz dowam etdirýänçäňiz bes edildi" },
+  "step_refused_site_not_listed": { "message": "edilmedi: ol saýt bu taf-yň saýtlaryndan däl" },
+  "step_resumed": { "message": "Dowam etdirildi" },
+  "step_stopped": { "message": "Duruzyldy" },
+  "stop": { "message": "Duruzyň" },
+  "taf_choose": { "message": "Gürleşiň:" },
+  "taf_error": { "message": "Bu $TAF$-a ýetmedi. Gaýtadan synanyşyň.", "placeholders": { "taf": { "content": "$1" } } },
+  "taf_placeholder": { "message": "$TAF$-a ýazyň", "placeholders": { "taf": { "content": "$1" } } },
+  "taf_remove": { "message": "Bu taf-y aýyryň" },
+  "taf_remove_on_phone": { "message": "Taf telefonyňyzda aýrylýar: ony tafs programmasynda açyň, soň Aýyryň. Aýyrmak şol ýerde tassyklanýar." },
+  "tafs_not_read": { "message": "tafs-laryňyz okalmady. Gaýtadan synanyşyň." },
+  "unpair": { "message": "Bu Chrome-yň goşalamasyny aýyryň" },
+  "unpair_confirm": { "message": "Bu Chrome-yň goşalamasy aýyrylsynmy? Ony täzeden goşalaýançaňyz tafs-laryňyz ony ulanyp bilmez." },
+  "unpaired": { "message": "Bu Chrome indi goşalanan däl. Ony telefonyňyzdaky tafs programmasyndan täzeden goşalaň.", "description": "A request refused because the Chrome is unpaired" },
+  "waiting": { "message": "tafs-a garaşylýar" },
+  "working": { "message": "$TAF$ işleýär", "placeholders": { "taf": { "content": "$1" } } },
+  "working_here": { "message": "$TAF$ şu ýerde işleýär", "placeholders": { "taf": { "content": "$1" } } }
 }
