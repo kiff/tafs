@@ -32,11 +32,14 @@ struct TafsApp: App {
     @MainActor static func matchUIKitDirection(_ language: String) {
         let attribute = semanticAttribute(for: language)
         UIView.appearance().semanticContentAttribute = attribute
+        // Every view already drawn too (the sidebar, the bars), not only new ones: each is laid out again in the new direction.
+        func apply(_ view: UIView) {
+            view.semanticContentAttribute = attribute
+            view.subviews.forEach(apply)
+            view.setNeedsLayout()
+        }
         for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
-            for window in scene.windows {
-                window.semanticContentAttribute = attribute
-                window.rootViewController?.view.semanticContentAttribute = attribute
-            }
+            scene.windows.forEach(apply)
         }
     }
 

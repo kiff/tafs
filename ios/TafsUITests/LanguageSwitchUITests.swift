@@ -19,6 +19,12 @@ final class LanguageSwitchUITests: TafsUITestCase {
         XCTAssertTrue(wordsSitAtTheRight(of: changeLanguageRow(app)), "launched in Arabic: right to left")
         pick("es", in: app)
         XCTAssertFalse(wordsSitAtTheRight(of: changeLanguageRow(app)), "Spanish after Arabic: left to right, not mirrored")
+        if iPad {
+            // The sidebar, drawn before the switch, follows it too: on the left in Spanish.
+            let sidebar = app.collectionViews.firstMatch
+            XCTAssertTrue(sidebar.exists, "the sidebar")
+            XCTAssertLessThan(sidebar.frame.midX, app.windows.firstMatch.frame.midX, "the sidebar on the left in Spanish")
+        }
         pick("ar", in: app)
         XCTAssertTrue(wordsSitAtTheRight(of: changeLanguageRow(app)), "and back to Arabic: right to left")
     }
