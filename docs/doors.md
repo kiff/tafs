@@ -474,7 +474,7 @@ planque sends again only on a 5xx or no answer.
 Slack bot's send-message tool, a write through KIFF inside its Card, in the channel and thread the
 message came in. The chat marks the door's reply as answered in Slack. Every taf's definition names the Slack and
 Telegram bots' tools that post words (`BOT_POSTS` in `tafdef.ts`: Slack's send, ephemeral, scheduled, update, me and
-file-upload messages; Telegram's send, edit, photo, document and poll), so kiff/agents puts the taf's disclosure line
+file-upload messages and its reminders; Telegram's send, edit, photo, document and poll, and the notice after a button's tap), so kiff/agents puts the taf's disclosure line
 first in each such post, whatever its Card setup named. Its other posts through those bots carry it too.
 
 ## Telegram

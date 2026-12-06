@@ -326,11 +326,13 @@ export const BOT_POSTS: ReadonlyArray<{ tool: string; fields: readonly string[] 
   { tool: "SLACKBOT_UPDATES_A_MESSAGE", fields: ["markdown_text"] },
   { tool: "SLACKBOT_SEND_ME_MESSAGE", fields: ["text"] },
   { tool: "SLACKBOT_UPLOAD_OR_CREATE_A_FILE_IN_SLACK", fields: ["initial_comment"] },
+  { tool: "SLACKBOT_CREATE_A_REMINDER", fields: ["text"] },
   { tool: "TELEGRAM_SEND_MESSAGE", fields: ["text"] },
   { tool: "TELEGRAM_EDIT_MESSAGE", fields: ["text"] },
   { tool: "TELEGRAM_SEND_PHOTO", fields: ["caption"] },
   { tool: "TELEGRAM_SEND_DOCUMENT", fields: ["caption"] },
   { tool: "TELEGRAM_SEND_POLL", fields: ["question"] },
+  { tool: "TELEGRAM_ANSWER_CALLBACK_QUERY", fields: ["text"] },
 ];
 
 /** Where the disclosure goes: the job's own sending tools, then each door bot's send tool the job doesn't already name. */
