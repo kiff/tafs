@@ -239,10 +239,23 @@ object ChatLinks {
 
   private val namedHostRe = Regex("""^(?:[a-z][a-z0-9+.-]*://)?(?:[^@/\s]+@)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)\.?(?::\d+)?(?:[/?#]\S*)?$""")
 
-  /** Words that read as an address or a host (`otto.de`, `https://otto.de/x`), and the host they name. */
+  /**
+   * Words that read as an address or a host (`otto.de`, `https://otto.de/x`), and the host they name. They're read without the
+   * characters the reader can't see (a default-ignorable code point, a format character, a control that isn't whitespace), so
+   * `paypal<soft hyphen>.com` names `paypal.com`. A space or a no-break space still ends the host.
+   */
   fun namedHost(words: String): String? {
-    val host = namedHostRe.find(words.trim().lowercase())?.groupValues?.get(1) ?: return null
+    val seen = buildString { words.codePoints().filter { !unseen(it) }.forEach { appendCodePoint(it) } }
+    val host = namedHostRe.find(seen.trim().lowercase())?.groupValues?.get(1) ?: return null
     return if (host.startsWith("www.")) host.drop(4) else host
+  }
+
+  /** A character the reader can't see in a link's words: default-ignorable, a format character, or a control that isn't whitespace. */
+  private fun unseen(cp: Int): Boolean = defaultIgnorable(cp) || when (Character.getType(cp).toByte()) {
+    Character.FORMAT -> true
+    // Unicode's White_Space controls are 0009-000D and 0085; Java's isWhitespace adds 001C-001F, which aren't.
+    Character.CONTROL -> cp !in 0x09..0x0D && cp != 0x85
+    else -> false
   }
 
   // Drawn

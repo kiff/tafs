@@ -31,11 +31,11 @@ class RaiseLimitTest {
   private val waiting =
     """{"balance":{"state":"waiting","why":"limit_reached","meter_pct":100,"words":"Company · 4 seats · the spend limit is used",
        "detail":"All the included credits are used.","warning":"Your tafs are waiting: the spend limit is reached. Raise it to let them go on.",
-       "raise":{"words":"Raise the spend limit by one step","from_cents":8000},"buy":null},
+       "raise":{"words":"Raise the spend limit by one step","from_cents":8000,"currency":"EUR"},"buy":null},
        "plan_line":"Company · waiting: the spend limit is reached","plan_tone":"waiting","home_line":"Your tafs are waiting: the spend limit is reached"}"""
   private val raised =
     """{"balance":{"state":"warning","why":null,"meter_pct":62,"words":"Company · 4 seats · 62% of the spend limit used","detail":null,
-       "warning":"62% of the spend limit is used.","raise":{"words":"Raise the spend limit by one step","from_cents":13000},"buy":null},
+       "warning":"62% of the spend limit is used.","raise":{"words":"Raise the spend limit by one step","from_cents":13000,"currency":"EUR"},"buy":null},
        "plan_line":"Company · 62% of the limit used","plan_tone":"warning","home_line":null}"""
   private val notMine =
     """{"balance":{"state":"waiting","why":"limit_reached","meter_pct":100,"words":"Company · the spend limit is used",
@@ -168,6 +168,25 @@ class RaiseLimitTest {
     transport.answer("PUT /v1/me/usage/limit", 409, """{"error":"limit_ceiling"}""")
     assertFalse(m.raiseLimit())
     assertEquals("The limit is as high as it can be raised from the app. Contact KIFF to raise it further.", m.state.value.raiseError)
+  }
+
+  /** A raise whose limit the screen can't show (no currency, or one ISO 4217 gives no digits) is neither offered nor signed. */
+  @Test fun aRaiseWithNoFigureToShowSignsNothingAndSendsNothing() = runTest {
+    for (raise in listOf(""""from_cents":8000""", """"from_cents":8000,"currency":"XAU"""", """"from_cents":8000,"currency":"ZZZ"""")) {
+      val m = model(waiting.replace(""""from_cents":8000,"currency":"EUR"""", raise))
+      assertNull(raise, m.state.value.balance!!.balance.raise!!.signedFrom)
+      assertFalse(raise, m.raiseLimit())
+    }
+    assertTrue(auth.asked.isEmpty())
+    assertTrue(transport.requestsTo("PUT /v1/me/usage/limit").isEmpty())
+  }
+
+  @Test fun theLimitARaiseNamesIsTheOneDrawn() {
+    fun offer(json: String) = bot.tafs.app.kiff.KiffClient.json.decodeFromString(bot.tafs.app.kiff.BalanceRaise.serializer(), json)
+    assertEquals(120000L, offer("""{"words":"Raise","from_cents":120000,"currency":"EUR"}""").signedFrom)
+    assertNull(offer("""{"words":"Raise","from_cents":120000}""").signedFrom)
+    assertNull(offer("""{"words":"Raise","from_cents":120000,"currency":"XAU"}""").signedFrom)
+    assertNull(offer("""{"words":"Raise","currency":"EUR"}""").signedFrom)
   }
 
   @Test fun someoneWhoMayNotRaiseSendsNothingAndReadsWhoCan() = runTest {

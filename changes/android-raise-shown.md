@@ -1,0 +1,1 @@
+- **Android:** Raise the limit is offered and signed only with the limit it raises from shown on screen, on Plan & usage and on a request for a raise; without it, the screen says the limit can't be raised from here right now. See [docs/accounts.md](../docs/accounts.md#the-balance).

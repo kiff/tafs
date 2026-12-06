@@ -1251,6 +1251,13 @@ class AppModel(
   private val _heldUnread = MutableStateFlow(0)
   val heldUnread: StateFlow<Int> = _heldUnread
 
+  /**
+   * How the mascot moves, as Home's `look` last said: `simple` until the first read, kept when a read leaves it out. Its own flow,
+   * not an [AppState] field: AppState's generated constructor is at the JVM's limit of 255 parameter slots.
+   */
+  private val _mascotMotion = MutableStateFlow(bot.tafs.app.design.MascotMotion.simple)
+  val mascotMotion: StateFlow<bot.tafs.app.design.MascotMotion> = _mascotMotion
+
   private val _state = MutableStateFlow(AppState())
   val state: StateFlow<AppState> = _state
 
@@ -1874,6 +1881,7 @@ class AppModel(
     // A Card asked to take another currency isn't a held call: tafs cloud draws it once, with its own actions (card_unit_exceptions).
     val held = read.held.exceptions.filter { it.kind != "card_unit" }.map { KiffMapping.held(it, coach) }
     _heldUnread.value = read.held.unread
+    read.home.look?.let { _mascotMotion.value = bot.tafs.app.design.MascotMotion.of(it.mascotMotion) }
     _state.update { s ->
       s.copy(
         tafs = tafs,
@@ -11061,8 +11069,8 @@ class AppModel(
    */
   suspend fun raiseLimit(): Boolean {
     if (_state.value.mode != Mode.kiff || _state.value.raising || _state.value.balanceStale) return false
-    // The raise names the limit it raises from: none read, none offered.
-    val from = _state.value.balance?.balance?.raise?.fromCents ?: return false
+    // The raise names the limit it raises from, and only one the screen showed: none read or none drawn, nothing signed.
+    val from = _state.value.balance?.balance?.raise?.signedFrom ?: return false
     val tenant = kiffTenant
     if (!_state.value.sessionHasKey || tenant == null) {
       _state.update { it.copy(raiseError = Words.SignIn.againToSignDevice(bot.tafs.app.model.ThisDevice.word)) }

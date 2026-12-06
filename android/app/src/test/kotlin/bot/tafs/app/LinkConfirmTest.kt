@@ -221,6 +221,27 @@ class LinkConfirmTest {
     assertFalse(ChatLinks.shown("https://shop.example/%E2%80%AEexe").contains("\u202E"))
   }
 
+  /**
+   * A character the reader can't see in a link's words never hides the real site: the same 21 code points as the iPhone's and
+   * tafs-linux's tests. A space or a no-break space still ends the host, and the words shown stay as written.
+   */
+  @Test fun aHiddenCharacterNeverHidesTheRealSite() {
+    val hidden = listOf(0x00AD, 0x034F, 0x061C, 0x115F, 0x17B4, 0x180B, 0x200B, 0x200E, 0x202E, 0x2060, 0x2066, 0x3164, 0xFE0F,
+      0xFEFF, 0xFFA0, 0xFFF0, 0x1BCA0, 0x1D173, 0xE0001, 0x0007, 0x0600)
+    for (cp in hidden) {
+      val words = "paypal" + String(Character.toChars(cp)) + ".com"
+      val label = "U+%04X".format(cp)
+      assertEquals(label, "paypal.com", ChatLinks.namedHost(words))
+      assertEquals(label, "$words (evil.example)", ChatLinks.linkedWords(words, "https://evil.example/x"))
+    }
+    assertNull(ChatLinks.namedHost("paypal .com"))
+    assertNull(ChatLinks.namedHost("paypal\u00A0.com"))
+    // 001C is a control Java calls whitespace but Unicode doesn't, so it's dropped as on the iPhone.
+    assertEquals("paypal.com", ChatLinks.namedHost("paypal\u001C.com"))
+    // Words that are the link's own site, with a hidden character in them, still show the readable address.
+    assertEquals("paypal.com/x", ChatLinks.linkedWords("pay\u200Bpal.com", "https://www.paypal.com/x"))
+  }
+
   /** A label that mixes scripts shows as punycode; the encoder matches RFC 3492's known encodings. */
   @Test fun punycode() {
     assertEquals("bcher-kva", Punycode.encode("b\u00FCcher"))
