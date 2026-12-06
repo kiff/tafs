@@ -1,8 +1,10 @@
 # The apps' words
 
-Every line the iPhone, iPad and Android apps write themselves is here once, by key, in each
-language. Both apps' files are generated from these, so a fix is made once and the two apps
-can't drift. The servers' lines are not here: tafs cloud and KIFF keep their own catalogs.
+Every line the apps write themselves is here once, by key, in each language: the iPhone and iPad, Android, the Apple
+Watch and Wear OS, the Chrome extension, and the Mac, Windows and Linux apps. The phones', the watches' and the
+extension's files are generated from these; the desktop apps read these files at their pin (`shared.pin`,
+`shared-pin.json`). So a fix is made once and the apps can't drift. The servers' lines are not here: tafs cloud and KIFF
+keep their own catalogs.
 The terms, the voice and the rules are in [docs/languages.md](../../docs/languages.md).
 
 ## The files
@@ -78,6 +80,11 @@ The terms, the voice and the rules are in [docs/languages.md](../../docs/languag
   generator. A key that isn't here doesn't compile there either.
 - **The Wear OS watch:** `android.py` also writes the watch's own resources and accessors, for its
   `watch.*` lines and the phone's lines it shows (`WEAR_KEYS`, docs/watch-wear.md).
+- **The Chrome extension:** `chrome.py` writes `chrome/_locales/<lang>/messages.json`, for its own
+  `extension.*` lines, under their names there without the area (`extension.pair_title` is `pair_title`), and the
+  phones' lines it shows, under its own name for each (`EXTENSION_KEYS`). A count is its six `_zero` … `_other` lines,
+  and `{name}` is Chrome's `$NAME$`. English's notes for translators are in `extension_notes.json`. The `extension.*`
+  lines are in no other app's files.
 
 **Nobody edits the generated files by hand.** `python3 app/strings/generate.py --check`
 fails when one differs from what the generator writes, and CI runs it.

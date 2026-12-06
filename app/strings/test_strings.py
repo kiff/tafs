@@ -172,6 +172,19 @@ class SharedWords(unittest.TestCase):
         for lang in self.langs["shipped"]:
             self.assertEqual(sorted(set(self.source) - set(self.lines[lang])), [], lang)
 
+    def test_every_phone_line_the_chrome_extension_shows_is_here(self):
+        # The extension carries its own area and these lines of the phones' (chrome.py); a key renamed or removed here would
+        # otherwise just drop out of its catalogs, and the extension would show the line's name.
+        import chrome
+        self.assertEqual([k for k in chrome.EXTENSION_KEYS.values() if k not in self.source], [])
+        self.assertEqual([k for k in chrome.EXTENSION_KEYS.values() if chrome.is_chromes(k)], [])
+
+    def test_every_extension_note_names_a_line_it_carries(self):
+        import chrome
+        with open(chrome.NOTES, encoding="utf-8") as f:
+            notes = json.load(f)
+        self.assertEqual(sorted(set(notes) - set(chrome.names(self.source))), [])
+
     def test_every_phone_line_the_watch_shows_is_here(self):
         # The Wear OS watch carries its own area and these lines of the phone's (android.py); a key renamed or removed
         # here would otherwise just drop out of the watch's files.
@@ -236,14 +249,21 @@ class SharedWords(unittest.TestCase):
                 self.assertFalse(any("០" <= c <= "៩" for c in text), f"km {key}: write 0–9, not Khmer digits")
 
     def test_a_right_to_left_language_writes_its_menu_arrows_pointing_left(self):
-        # "→" doesn't mirror with the text direction, so an Arabic or Hebrew line writes "←" where English writes "→".
+        # "→" and "←" don't mirror with the text direction, so an Arabic or Hebrew line writes each arrow the other way
+        # round: "←" where English writes "→" (a menu's way on), "→" where English writes "←" (the extension's Back).
         # "‹" and "›" do mirror, and stay as English writes them.
         for lang in ("ar", "he"):
             for key, line in self.lines[lang].items():
+                english = "".join(generate.forms_of(self.source[key]))
                 for text in generate.forms_of(line):
-                    self.assertNotIn("→", text, f"{lang} {key}: write ← in a right-to-left language")
-                if "→" in "".join(generate.forms_of(self.source[key])):
+                    if "←" not in english:
+                        self.assertNotIn("→", text, f"{lang} {key}: write ← in a right-to-left language")
+                    if "→" not in english:
+                        self.assertNotIn("←", text, f"{lang} {key}: English's ← is → in a right-to-left language")
+                if "→" in english:
                     self.assertIn("←", "".join(generate.forms_of(line)), f"{lang} {key}: English has →, so this line writes ←")
+                if "←" in english:
+                    self.assertIn("→", "".join(generate.forms_of(line)), f"{lang} {key}: English has ←, so this line writes →")
 
     def test_a_right_to_left_language_keeps_a_reference_number_in_its_own_left_to_right_run(self):
         # After an Arabic letter the digits of "#5098" become Arabic-script digits (bidi rule W2), which leaves the "#" outside

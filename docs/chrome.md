@@ -30,7 +30,7 @@ it changes all three.
 | `chrome/src/dialogs.js` | In a run's tabs only: the page's dialogs stop blocking, and a confirm is never accepted. |
 | `chrome/src/store.js` | What's kept in IndexedDB: the key pair, the pairing, the KIFF session and the begun Coach chats; and this profile's random id in `chrome.storage.local` ("What's kept"). |
 | `chrome/sidepanel/` | Pairing, and while a taf works: what it's doing, Pause, Resume and Stop. |
-| `chrome/_locales/` | The words: English, and de, es, fr, it, nl, pl, pt_PT, pt_BR, ko and ja, in the app's own terms. `core.test.js` checks every locale has English's keys and placeholders, and a description of at most 132 characters, Chrome's limit. |
+| `chrome/_locales/` | The words, in the 43 languages the apps ship, generated from the apps' shared words by `app/strings/chrome.py` (`app/strings/README.md`): the extension's own lines are `extension.*` there, and the lines it shares with the phones are theirs. Nobody edits these files by hand; `generate.py --check` fails when one differs. `core.test.js` checks every locale has English's keys and placeholders, and a description of at most 132 characters, Chrome's limit. |
 
 ## Crypto
 
