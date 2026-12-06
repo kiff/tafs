@@ -509,7 +509,7 @@ Read against kiff/tafs main and each desktop repo's main. **done** means merged 
 
 | Feature | iPhone/iPad | Android | Apple Watch | Wear OS | macOS 12 | Windows | Linux | Chrome extension |
 | :- | :- | :- | :- | :- | :- | :- | :- | :- |
-| Raise the limit is offered, confirmed and signed only with the current limit drawn: the limit in the account's currency, with digits from the ISO 4217 table. Without it, the row says `card.limit_can_not_raised_right` in Raise's place | done on main (tafs#2916, `7a75daf`); ships in the next TestFlight build | done on main (tafs#2918, `fa2625a`); ships in 175 | — | — | done (tafs-macos#381, `2bd7459`) | done (tafs-windows#350, #403) | done (tafs-linux#129, #181) | — |
+| Raise the limit is offered, confirmed and signed only with the current limit drawn: the limit in the account's currency, with digits from the ISO 4217 table. Without it, the row says `card.limit_can_not_raised_right` in Raise's place | done on main (tafs#2916, `7a75daf`); ships in the next TestFlight build | done on main (tafs#2918, `fa2625a`); ships in 175 | — | — | done (tafs-macos#381, `2bd7459`) | done (tafs-windows#336, #403) | done (tafs-linux#124, #181) | — |
 
 ## Counting checks
 
