@@ -1,0 +1,8 @@
+Ce que fait tafs :
+• Coach construit un taf, un agent IA, pour une tâche que vous décrivez.
+• Chaque taf travaille avec une Card que vous signez. Tout ce qui est important attend votre oui, avec votre empreinte ou votre visage.
+• Bloquer arrête un taf, ou tous.
+Nouveau :
+• Une empreinte annulée n’est plus un refus : vous pouvez approuver à nouveau.
+• Se déconnecter ne demande plus qu’un appui.
+• Langues de droite à gauche : flèches et lignes vont dans le bon sens.

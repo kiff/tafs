@@ -1,0 +1,8 @@
+Co robi tafs:
+• Coach tworzy tafa, agenta AI, do zadania, które opisujesz.
+• Każdy taf działa według Card, którą podpisujesz. Wszystko, co ważne, czeka na Twoje tak, odciskiem palca lub twarzą.
+• Blokada zatrzymuje jednego tafa albo wszystkie.
+Nowości:
+• Anulowany odcisk palca nie liczy się już jako odmowa: krok czeka, aż zatwierdzisz ponownie.
+• Wylogowanie wymaga jednego dotknięcia.
+• Języki od prawej do lewej: strzałki i więcej wierszy biegną teraz we właściwą stronę.
