@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import type http from "node:http";
 import { liveConfig, type LiveConfig } from "../../src/voice/live.js";
+import { contract } from "../contract.js";
 import { relayServer, type OpenVoice, type RelayDeps } from "../../src/voice/relay.js";
 import type { LiveEvent } from "../../src/voice/responses.js";
 
@@ -118,7 +119,8 @@ test("a ticket tafs cloud won't redeem never reaches Azure", async () => {
 });
 
 test("a call: redeemed with the relay's token, Voice Live opened with its own, the session set, audio through, a spoken send with the call's credential, then the hang-up", async () => {
-  const r = await relay();
+  // The call's own send window, so the contract shows what an app gets.
+  const r = await relay({ timing: { helloMs: 200, checkMs: 100 } });
   r.ws.send(hello);
   await until(() => r.voice.sent.some((e) => e.type === "session.update"));
   assert.deepEqual(r.apis.calls[0]!.body, { ticket: "tk", voice_session: "vs" });
@@ -133,7 +135,7 @@ test("a call: redeemed with the relay's token, Voice Live opened with its own, t
   r.voice.emit({ type: "input_audio_buffer.speech_stopped", item_id: "i1" });
   r.voice.emit({ type: "conversation.item.input_audio_transcription.completed", item_id: "i1", transcript: "Book the dentist" });
   r.voice.emit({ type: "response.function_call_arguments.done", name: "send_to_taf", call_id: "c1", arguments: JSON.stringify({ request: "note" }) });
-  await until(() => r.apis.calls.some((c) => c.path.endsWith("/messages/stream")));
+  await until(() => r.apis.calls.some((c) => c.path.endsWith("/messages/stream")), 6000);
   const send = r.apis.calls.find((c) => c.path === "/v1/tafs/taf1/messages/stream")!;
   assert.equal(send.auth, "Bearer vs");
   assert.equal(send.credential, "call1.secret");
@@ -148,6 +150,12 @@ test("a call: redeemed with the relay's token, Voice Live opened with its own, t
   assert.equal(end.body.reason, "hangup");
   assert.ok(r.got.some((m) => (m as { type?: string; reason?: string }).type === "ended" && (m as { reason: string }).reason === "hangup"));
   for (const l of r.logs) assert.doesNotMatch(JSON.stringify(l), /dentist|vs|tk|secret|token/);
+  // The messages the app got, in order; each message id fixed with its shape kept.
+  const fromRelay = r.got.map((m) => ((m as { type?: string }).type === "sent" ? { ...(m as object), message: "<uuid>" } : m));
+  contract("voice-call-socket", "A voice call's socket between an app and the relay (/v1/call): from the app, {type: hello, ticket, voice_session} first within 5 s, then binary frames of 16-bit PCM at 24 kHz mono (at most 16 KB each, an even size), and {type: stop} (the tap: cancels the send in its window, or stops the run) or {type: hangup}. From the relay, binary frames of the voice (16-bit PCM, 24 kHz), and the messages below, from one call: one spoken request sent, then the hang-up. `state` is listening, heard, holding, sending (with window_ms), working or speaking; `flush` means stop playing now; `words` is the person's words as heard; `note` the voice's own note, shown labelled, never sent; `sent` the message that went to the taf; `cancelled`; `held` a card's id; `ended` its reason: hangup, quiet, time, day, credits, consent, signed_out or error. The app decides nothing, masks nothing and holds no key.", {
+    from_app: [{ type: "hello", ticket: "<the start's ticket>", voice_session: "<the start's voice_session>" }, { type: "stop" }, { type: "hangup" }],
+    from_relay: fromRelay,
+  });
 });
 
 test("a check refused for a withdrawn consent ends the call with that reason", async () => {

@@ -33,7 +33,7 @@ const obj = (v: unknown): Obj | null => (v && typeof v === "object" && !Array.is
 export function clean(text: unknown, car: boolean, max: number): string {
   const s = String(text ?? "")
     .replace(/[<>]/g, " ")
-    .replace(/[\u0000-\u001f\u007f​-‏‪-‮⁦-⁩]/g, " ");
+    .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, " ");
   return forModel(s, car, max);
 }
 function itemText(x: unknown): string {

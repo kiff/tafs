@@ -1,0 +1,73 @@
+name: Voice relay
+
+# The voice relay (runtime/src/voice) as a container on Azure Container Apps. Its tests run with the runtime's, on every
+# pull request (Runtime). This workflow runs only by hand, from main: it tests and bundles the relay, then waits at the
+# voice-relay environment, whose reviewers approve each deploy. Once approved, it signs in to Azure with GitHub's OIDC
+# token (no stored key), builds the image in the registry, puts it on the container app, and reads /healthz back.
+# Every Azure name is a repository variable; nothing secret is in this file or its logs.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: voice-relay
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: runtime
+
+jobs:
+  test:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm ci --ignore-scripts
+      - run: npx tsc --noEmit
+      - run: npx vitest run test/voice test/voice-call.test.ts
+      - run: npm run bundle-relay
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: voice-relay
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      AZURE_CLIENT_ID: ${{ vars.VOICE_RELAY_AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.VOICE_RELAY_AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.VOICE_RELAY_AZURE_SUBSCRIPTION_ID }}
+      REGISTRY: ${{ vars.VOICE_RELAY_REGISTRY }}
+      RESOURCE_GROUP: ${{ vars.VOICE_RELAY_RESOURCE_GROUP }}
+      APP: ${{ vars.VOICE_RELAY_APP }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Every Azure name is set
+        run: |
+          for n in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID REGISTRY RESOURCE_GROUP APP; do
+            [ -n "${!n}" ] || { echo "::error::$n is not set"; exit 1; }
+          done
+      - name: Sign in to Azure with GitHub's OIDC token
+        run: |
+          token=$(curl -sSf -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://AzureADTokenExchange" | jq -r .value)
+          echo "::add-mask::$token"
+          az login --service-principal -u "$AZURE_CLIENT_ID" -t "$AZURE_TENANT_ID" --federated-token "$token" --output none
+          az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+      - name: Build the image in the registry
+        run: az acr build --registry "$REGISTRY" --image "voice-relay:${GITHUB_SHA}" --file Dockerfile.relay . --output none
+      - name: Put it on the container app
+        run: az containerapp update --name "$APP" --resource-group "$RESOURCE_GROUP" --image "${REGISTRY}.azurecr.io/voice-relay:${GITHUB_SHA}" --output none
+      - name: Read /healthz back
+        run: |
+          fqdn=$(az containerapp show --name "$APP" --resource-group "$RESOURCE_GROUP" --query properties.configuration.ingress.fqdn -o tsv)
+          for i in $(seq 1 30); do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' "https://$fqdn/healthz")" = 200 ] && { echo "live"; exit 0; }
+            sleep 10
+          done
+          echo "::error::/healthz didn't answer 200"; exit 1

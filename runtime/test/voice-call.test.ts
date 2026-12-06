@@ -1,5 +1,6 @@
 import { generateKeyPairSync, sign } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { contract } from "./contract.js";
 import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { AI_CONSENT_VERSION } from "../src/cloud/consent.js";
 import type { DoorStore } from "../src/cloud/doors/model.js";
@@ -333,5 +334,30 @@ describe("spoken words", () => {
   it("refuses a session for a purpose tafs cloud doesn't know", async () => {
     const w = world();
     expect((await w.call("GET", "/v1/tafs", { token: "odd" })).body.code).toBe("session_scope");
+  });
+});
+
+describe("the call's contract", () => {
+  it("writes what every app reads: consent A, the start and its refusals by code", async () => {
+    const w = world();
+    const consentRead = await w.call("GET", "/v1/me/voice", { token: "ana", language: "en" });
+    const noConsent = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: { lang: "en-GB" } });
+    const words = voiceConsentWords("en");
+    const given = await w.call("POST", "/v1/me/voice/consent", { token: "ana", body: { version: words.version, sha256: words.sha256 } });
+    const changed = await w.call("POST", "/v1/me/voice/consent", { token: "ana", body: { version: words.version, sha256: "0".repeat(64) } });
+    await w.call("POST", "/v1/me/ai-consent", { token: "ana", body: { version: AI_CONSENT_VERSION } });
+    const coach = await w.call("POST", `/v1/tafs/${COACH}/voice/session`, { token: "ana", body: { lang: "en-GB" } });
+    const minted = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: { lang: "en-GB" } });
+    const open = await w.call("POST", `/v1/tafs/${SAM}/voice/session`, { token: "ana", body: { lang: "en-GB" } });
+    // The ticket and the call's id are random each time: fixed here, with their shape kept.
+    const fixed = { ...minted.body, call: "<call id>", ticket: "<ticket: 43 base64url characters, once, within 60 s>" };
+    contract("voice-call", "A voice call with a taf, as every app starts it: consent A read in the app's language and given (409 consent_changed when the words or version aren't the ones in force), the start (POST /v1/tafs/{id}/voice/session) and its refusals by code. The app opens the relay's socket at `url` and sends {type: hello, ticket, voice_session} first, within 5 s; contracts/voice-call-socket.json has the socket's messages.", {
+      consent_read: consentRead.body,
+      consent_given: given.body,
+      consent_changed: { status: changed.status, code: changed.body.code },
+      start: { request: { lang: "en-GB" }, status: minted.status, answer: fixed },
+      refused: [noConsent, coach, open].map((r) => ({ status: r.status, code: r.body.code })),
+    });
+    expect(minted.status).toBe(200);
   });
 });
