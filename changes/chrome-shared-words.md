@@ -1,0 +1,1 @@
+- **Chrome extension:** its words come from the apps' shared words (`app/strings`), generated as the phones' are (docs/chrome.md), so a fix to a line the extension shares with the phones reaches it too.
