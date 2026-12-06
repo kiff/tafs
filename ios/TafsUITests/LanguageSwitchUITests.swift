@@ -13,6 +13,16 @@ final class LanguageSwitchUITests: TafsUITestCase {
         app.launchArguments = ["-screenshots", "YES", "-signedIn", "YES", "-tab", "account",
                                "-AppleLanguages", "(ar)", "-tafs.language", "ar"]
         if iPad { XCUIDevice.shared.orientation = .landscapeLeft }
+        // A pick in the app is kept for the next launch, so the test always gives the device's language back, even when it
+        // fails: the UI tests after it launch in English and find their buttons by their English words.
+        addTeardownBlock { @MainActor in
+            let after = XCUIApplication()
+            after.launchArguments = ["-screenshots", "YES", "-signedIn", "YES", "-tab", "account", "-reduceMotion", "YES"]
+            after.launch()
+            self.openSettings(after)
+            self.pick("device", in: after)
+            after.terminate()
+        }
         launch(app)
         openSettings(app)
 
