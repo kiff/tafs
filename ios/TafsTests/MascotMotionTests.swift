@@ -53,4 +53,37 @@ final class MascotMotionTests: XCTestCase {
         XCTAssertEqual([down.0, down.1, down.2, down.3], [0.42, 0, 1, 1])
         XCTAssertEqual(MascotState.allCases.map(\.rawValue), ["idle", "calling", "working", "needs-you", "success"])
     }
+
+    /// The drawn shapes match the shared vector (`vectors/mascot-motion.json`): the ring's base and stroke, the glow's size
+    /// and solid part, and the bounce's two curves and halves.
+    func testTheShapesAreTheVectors() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("vectors/mascot-motion.json")
+        let root = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        let states = try XCTUnwrap(root["states"] as? [String: Any])
+        func obj(_ state: String, _ key: String) throws -> [String: Any] {
+            try XCTUnwrap((states[state] as? [String: Any])?[key] as? [String: Any], "\(state).\(key)")
+        }
+        let ring = try obj("calling", "ring_pulse"), glow = try obj("needs_you", "glow"), bounce = try obj("success", "bounce")
+        XCTAssertEqual(ring["base_of_d"] as? Double, 1)
+        let divisor = try XCTUnwrap(ring["stroke_d_divisor"] as? Double), least = try XCTUnwrap(ring["min_stroke_pt"] as? Double)
+        for d: CGFloat in [23, 46, 200, 300] {
+            XCTAssertEqual(MascotTiming.ringStroke(d), max(CGFloat(least), d / CGFloat(divisor)), accuracy: 0.001)
+        }
+        XCTAssertEqual(Double(MascotTiming.glowDiameter), try XCTUnwrap(glow["diameter_of_d"] as? Double), accuracy: 0.001)
+        XCTAssertEqual(Double(MascotTiming.glowSolidTo), try XCTUnwrap(glow["solid_to_radius"] as? Double), accuracy: 0.001)
+        let up = MascotTiming.bounceUpCurve, down = MascotTiming.bounceDownCurve
+        XCTAssertEqual(bounce["easing"] as? String, "cubic-bezier(\(Self.css(up.0)),\(Self.css(up.1)),\(Self.css(up.2)),\(Self.css(up.3)))")
+        XCTAssertEqual(bounce["down_easing"] as? String, "cubic-bezier(\(Self.css(down.0)),\(Self.css(down.1)),\(Self.css(down.2)),\(Self.css(down.3)))")
+        let upMS = try XCTUnwrap(bounce["up_ms"] as? Double), downMS = try XCTUnwrap(bounce["down_ms"] as? Double)
+        XCTAssertEqual(MascotTiming.bounceDuration / 2, upMS / 1000, accuracy: 0.001)
+        XCTAssertEqual(MascotTiming.bounceDuration / 2, downMS / 1000, accuracy: 0.001)
+    }
+
+    /// A number as the vector's CSS writes it: no leading zero, no trailing zeros (".3", "1.6", "1", "0").
+    private static func css(_ v: Double) -> String {
+        var s = String(format: "%g", v)
+        if s.hasPrefix("0."), s.count > 2 { s.removeFirst() }
+        return s
+    }
 }
