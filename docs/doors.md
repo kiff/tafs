@@ -694,4 +694,5 @@ reads `{cases: []}`.
   hash. Edit opens the draft in a field, and Connect an app opens Connect apps. Do it opens the owner's words for the taf
   first, as a knock's Do it does, and sends them as `say`. After an action, or a refusal, the thread and the list are read
   again. A cases read that fails keeps the last list and says it couldn't be read, since what a case covers shows nowhere
-  else.
+  else; a 404 is no cases, with nothing to say. While cases keep no attachment names, a message says how many it had, in
+  the knock's words (`door.knock.attachments`).

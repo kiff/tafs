@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -99,5 +100,12 @@ class CaseThreadTest {
     rule.waitForIdle()
     assertEquals(listOf("do_it"), taken.map { it.first })
     assertTrue(!taken[0].second.isNullOrBlank())
+  }
+
+  @Test fun whileNoNamesAreKeptTheAttachmentsAreCounted() {
+    val v = view("[]").let { it.copy(messages = it.messages.map { m -> m.copy(attachmentNames = emptyList(), attachments = 2) }) }
+    rule.setContent { TafsTheme { Scrolling { CaseThread(v, busy = false, error = null) { _, _ -> false } } } }
+    rule.onNodeWithTag("case-attachments").performScrollTo().assertIsDisplayed()
+    rule.onAllNodesWithText("receipt.pdf").assertCountEquals(0)
   }
 }
