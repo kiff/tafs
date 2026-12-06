@@ -1,1 +1,1 @@
-- **iPhone and iPad (groundwork, nothing shown yet):** a held draft on a mail thread shows why it was held above Send, and Send waits while a reason can't be read.
+- **iPhone and iPad (groundwork, nothing shown yet):** a held draft on a mail thread shows why it was held above Send, and says so when a reason can't be read.
