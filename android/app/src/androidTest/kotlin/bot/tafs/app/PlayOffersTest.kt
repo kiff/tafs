@@ -1,6 +1,7 @@
 package bot.tafs.app
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -103,6 +104,15 @@ class PlayOffersTest {
   @Test fun theCreditsPanelShowsUnlessTafsCloudSaysNot() {
     show(google = true, creditsPanel = true)
     rule.onNodeWithText(noCredits.words).performScrollTo().assertIsDisplayed()
+  }
+
+  /** The period switch heads the Credits panel, above this period's words, so it never reads as one more Export row. */
+  @Test fun theCreditsPeriodSwitchHeadsThePanel() {
+    show(google = true, creditsPanel = true)
+    val words = rule.onNodeWithText(noCredits.words).performScrollTo().assertIsDisplayed().fetchSemanticsNode().positionInRoot.y
+    val period = rule.onNodeWithTag(bot.tafs.app.views.CREDITS_PERIOD).performScrollTo().assertIsDisplayed()
+    period.assertTextEquals(UsageWords.LAST_PERIOD)
+    assertEquals(true, period.fetchSemanticsNode().positionInRoot.y < words)
   }
 
   @Test fun aNewAccountWithNoPlanAndNoRunGetsNoCreditsPanel() {

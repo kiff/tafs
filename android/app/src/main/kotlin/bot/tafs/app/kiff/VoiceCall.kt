@@ -63,6 +63,10 @@ data class VoiceStart(
   @SerialName("voice_session") val voiceSession: String = "",
   @SerialName("max_seconds") val maxSeconds: Int = 0,
   @SerialName("day_left_seconds") val dayLeftSeconds: Int = 0,
+  /** The plan's included voice seconds left this period, before this call; null from a tafs cloud from before it. */
+  @SerialName("included_seconds_left") val includedSecondsLeft: Int? = null,
+  /** The credits a minute past the included seconds; null from a tafs cloud from before it. */
+  @SerialName("credits_per_minute") val creditsPerMinute: Int? = null,
   @SerialName("expires_at") val expiresAt: String = "",
 ) {
   /** Whole enough to open: a `wss://` address, a ticket and a session. Anything else isn't opened. */
@@ -71,7 +75,7 @@ data class VoiceStart(
   /** The ticket and the session are the call's credentials: never in a log line, an error or a crash report. */
   override fun toString(): String =
     "VoiceStart(call=$call, host=${url.substringAfter("://").substringBefore('/').substringBefore('?')}, maxSeconds=$maxSeconds, " +
-      "dayLeftSeconds=$dayLeftSeconds, expiresAt=$expiresAt)"
+      "dayLeftSeconds=$dayLeftSeconds, includedSecondsLeft=$includedSecondsLeft, creditsPerMinute=$creditsPerMinute, expiresAt=$expiresAt)"
 }
 
 /** tafs cloud's codes for a call that doesn't start (contracts/voice-call.json, `refused`), and for a yes to words no longer in force. */
@@ -85,5 +89,7 @@ object VoiceRefusal {
   const val COMPANY_LIMIT = "company_limit"
   /** The account has no plan, so no call. */
   const val NO_PLAN = "no_plan"
+  /** KIFF didn't start the call's session, or its minutes couldn't be opened. */
+  const val VOICE_UNAVAILABLE = "voice_unavailable"
   const val CONSENT_CHANGED = "consent_changed"
 }

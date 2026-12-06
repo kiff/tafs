@@ -770,7 +770,13 @@ resolved it, and **Change language**, which opens the app's own list: "This phon
 named in itself, in the order of the languages table. The current choice is marked; a tap applies it at once and closes the
 list (`AppLocale`). On Android 13+ the choice is the phone's per-app language for tafs (`LocaleManager`, the same one
 Settings › Apps › tafs › Language changes, which offers the 8 because the manifest declares the generated `locales_config`):
-Android keeps it and recreates the screen in it, and "This phone's language" clears it. On Android 11 and 12, which have
+Android keeps it and recreates the screen in it, and "This phone's language" clears it. Some phones keep the per-app
+language without recreating the screen or making the app's contexts in it (an OPPO on Android 15 drew English after an
+Arabic pick), so the app covers both: a moment after the pick, a screen still in the old language is recreated by the app
+(where Android already did, that screen is gone and nothing happens twice), and every context is made in the per-app
+language as it starts when Android hasn't (`AppLocale.wrap`, `stale`). tafs cloud's lines on screen (Home's headline, Needs
+you) are read again in the new language as the screen is made in it (`AppModel.screenLanguage`), so they never stay in the
+old one. On Android 11 and 12, which have
 no per-app language, the app keeps the choice in its own preferences, makes the application's and the screen's contexts
 in it as they start (`attachBaseContext`), and recreates the screen after a change. A choice kept on 12 is handed to the
 per-app language once the phone moves to 13. Either way the words are installed again at once, so lines drawn outside the
@@ -2238,8 +2244,11 @@ the layout exactly as iOS's does, and the titles are the same words. Every
 occurrence, with its `day`, `time` and `minute` in the account's zone, is tafs
 cloud's (`TafsCloud.calendar`, `GET /v1/calendar`); the app converts no zone. What
 it shows is kept in `AppState`, so a rotation keeps it, and a new account starts
-afresh. A tap opens the taf. Read-only; no new dependency. Tests:
-`CalendarTest.kt`.
+afresh. A tap opens the taf. Read-only; no new dependency. On a phone the week strip scrolls the
+selected day to near its middle, so it's never cut off at an edge when seven days don't fit (`stripScrollIndex`), and
+each hour's label is in Latin figures read left to right in every language (`hourLabel`), as the header's date is; in
+Arabic the hour used to come out in Arabic-Indic figures beside a Latin ":00" and read "00:١٨". Tests:
+`CalendarTest.kt`, `CalendarLabelsTest.kt`.
 
 ## Files
 
@@ -2424,6 +2433,9 @@ on the left.
 - **Each line reads in its own words' direction** (`TextDirection.Content` in `scaled` and the type scale), as Android's own
   text does: an English name, a ticket number or a chat in English stays in order on a right-to-left screen, and lines in
   the screen's language follow it. Such an English line sits at its own start (the left), as on the web with `dir="auto"`.
+  Home's headline and its Needs you line are the exception (`inScreenDirection`: the layout's direction, `TextDirection.Rtl` or `Ltr`): they're tafs
+  cloud's lines in the app's language, and one may start with a figure or "taf" ("1 taf يعمل."), which would otherwise lay
+  an Arabic line out left to right.
 - **What's drawn, slid or dragged by hand mirrors too** (`design/Directions`): Compose mirrors a layout, but not a
   `drawBehind`'s coordinates, a slide's pixels or a drag's delta, which are always from the left. So a job's colour edge is
   on the start side, the Card's ring at the top end corner, and Coach comes in from the end edge (the left, in right to
