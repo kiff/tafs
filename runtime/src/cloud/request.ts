@@ -77,6 +77,8 @@ export function fromWords(trigger: string | undefined, source: string | undefine
   if (requesterKind === "member") return w.from_chat;
   // Coach's task for the taf (handler.ts start_run, asked as an agent), tafs cloud trying a delivery again (delivery.ts),
   // and a pay's turn saying a purchase's outcome (payoutcome.ts): none of them is a Run now nobody tapped.
+  // A hand-off read without its taf's name (Usage: KIFF's run record): by another taf. The request view names it first (fromOf).
+  if (isHandoffSource(source)) return w.from_handoff();
   if (requesterKind === "agent") return w.from_coach;
   if (isRetrySource(source)) return w.from_retry;
   if (isPaySource(source)) return w.from_pay;

@@ -545,7 +545,7 @@ export const ja: Words = {
   from_handoff: (taf?: string) => (taf ? `${taf}から引き渡し` : "別のtafから引き渡し"),
   from_coach: "Coachから引き渡し",
   from_retry: "tafsが再試行",
-  from_pay: "購入の後",
+  from_pay: "購入後",
   push_held_title: "tafが要確認",
   push_held_body: (action: string) => `${action}があなたの回答を待っています。承認するまで何も送信されません。`,
   push_a_call: "呼び出し",

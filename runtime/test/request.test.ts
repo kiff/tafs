@@ -125,6 +125,8 @@ describe("a request, step by step", () => {
     // Usage reads KIFF's run record the same way.
     expect(fromWords("api", undefined, "agent", "fr")).toBe("Transmis par Coach");
     expect(fromWords("api", paySource("prop_1"), undefined, "de")).toBe("Nach einem Kauf");
+    // A hand-off with no name to give (Usage) is by another taf; the request view names it.
+    expect(fromWords("api", handoffSource("taf-0123456789abcdef0123", "k"), undefined)).toBe("Handed by another taf");
     // A person's chat still reads as their chat, and a schedule as its schedule.
     expect(fromWords("api", undefined, "member")).toBe("From its chat");
     expect(fromWords("schedule", undefined, "agent")).toBe("Its schedule");
