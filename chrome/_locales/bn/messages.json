@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "আপলোড হচ্ছে…" },
   "bar_go": { "message": "এর ট্যাবে যান" },
   "bar_paused": { "message": "$TAF$ বিরতিতে আছে", "placeholders": { "taf": { "content": "$1" } } },
+  "catalog_lang": { "message": "bn" },
   "chat_copied": { "message": "কপি হয়েছে" },
   "chat_copy": { "message": "কপি করুন" },
   "chat_copy_answer": { "message": "এই উত্তর কপি করুন" },

@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Nahrávám…" },
   "bar_go": { "message": "Přejít na jeho kartu" },
   "bar_paused": { "message": "$TAF$ je pozastaven", "placeholders": { "taf": { "content": "$1" } } },
+  "catalog_lang": { "message": "cs" },
   "chat_copied": { "message": "Zkopírováno" },
   "chat_copy": { "message": "Kopírovat" },
   "chat_copy_answer": { "message": "Kopírovat tuto odpověď" },

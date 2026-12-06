@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Mengunggah…" },
   "bar_go": { "message": "Buka tabnya" },
   "bar_paused": { "message": "$TAF$ sedang dijeda", "placeholders": { "taf": { "content": "$1" } } },
+  "catalog_lang": { "message": "id" },
   "chat_copied": { "message": "Tersalin" },
   "chat_copy": { "message": "Salin" },
   "chat_copy_answer": { "message": "Salin jawaban ini" },

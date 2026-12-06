@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Đang tải lên…" },
   "bar_go": { "message": "Đi tới thẻ của nó" },
   "bar_paused": { "message": "$TAF$ đã tạm dừng", "placeholders": { "taf": { "content": "$1" } } },
+  "catalog_lang": { "message": "vi" },
   "chat_copied": { "message": "Đã sao chép" },
   "chat_copy": { "message": "Sao chép" },
   "chat_copy_answer": { "message": "Sao chép câu trả lời này" },

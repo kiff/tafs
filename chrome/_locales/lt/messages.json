@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Įkeliama…" },
   "bar_go": { "message": "Eiti į jo skirtuką" },
   "bar_paused": { "message": "$TAF$ pristabdytas", "placeholders": { "taf": { "content": "$1" } } },
+  "catalog_lang": { "message": "lt" },
   "chat_copied": { "message": "Nukopijuota" },
   "chat_copy": { "message": "Kopijuoti" },
   "chat_copy_answer": { "message": "Kopijuoti šį atsakymą" },

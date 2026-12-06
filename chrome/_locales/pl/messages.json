@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Przesyłanie…" },
   "bar_go": { "message": "Przejdź do jego karty" },
   "bar_paused": { "message": "$TAF$ jest wstrzymany", "placeholders": { "taf": { "content": "$1" } } },
+  "catalog_lang": { "message": "pl" },
   "chat_copied": { "message": "Skopiowano" },
   "chat_copy": { "message": "Kopiuj" },
   "chat_copy_answer": { "message": "Kopiuj tę odpowiedź" },

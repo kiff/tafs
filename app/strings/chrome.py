@@ -94,6 +94,8 @@ EXTENSION_KEYS = {
 # A language's folder, as Chrome names its locales: an underscore before the region, and Portuguese always with its region.
 # Serbian ships in Latin script, which is the only Serbian Chrome has; Traditional Chinese is Chrome's zh_TW.
 FOLDERS = {"pt": "pt_PT", "pt-BR": "pt_BR", "sr-Latn": "sr", "zh-Hant": "zh_TW"}
+# The line naming the catalog's own language (`catalog`): written by this script, not a shared line.
+CATALOG_LANG = "catalog_lang"
 # A name Chrome takes for a line: letters, digits and underscores. Chrome reads it ignoring case.
 NAME = re.compile(r"^[A-Za-z0-9_]+$")
 
@@ -122,6 +124,8 @@ def names(source):
             raise ValueError(f"EXTENSION_KEYS: {name} names {key}, the extension's own line; name it {key.split('.', 1)[1]} there")
         if name in out:
             raise ValueError(f"EXTENSION_KEYS: {name} is also extension.{name}")
+        if name == CATALOG_LANG:
+            raise ValueError(f"EXTENSION_KEYS: {CATALOG_LANG} is the catalog's own language line")
         out[name] = key
     seen = {}
     for name, key in out.items():
@@ -171,6 +175,11 @@ def catalog(lang, lines, source, notes):
                 out[f"{name}_{form}"] = entry(text, order, key, lang, note)
         else:
             out[name] = entry(line, order, key, lang, note)
+    # The language the lines are in, as its tag. Chrome serves English for a language the extension doesn't ship, so the panel
+    # and the bar take their language and direction from the catalog served, not from Chrome's interface language.
+    out[CATALOG_LANG] = {"message": lang}
+    if lang == "en":
+        out[CATALOG_LANG]["description"] = "The language of these lines, as a language tag. Generated from the folder; not translated."
     rows = [f"  {json.dumps(name, ensure_ascii=False)}: {inline(out[name])}" for name in sorted(out)]
     return "{\n" + ",\n".join(rows) + "\n}\n"
 

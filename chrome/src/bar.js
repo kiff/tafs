@@ -58,13 +58,16 @@
     const pill = document.createElement("div");
     pill.className = "pill";
     pill.setAttribute("role", "status");
-    // The bar is in the extension's language, not the page's: its direction and language are the extension's (`:host` resets
-    // them, and a right-to-left page with a left-to-right language, or the other way round, must not turn it).
+    // The bar is in the extension's language, not the page's: its language and direction are the words' own (`:host` resets
+    // them, and a right-to-left page with a left-to-right language, or the other way round, must not turn it). The words are
+    // the catalog served, English for a language the extension doesn't ship; the direction is CLDR's (as direction.js, which a
+    // content script can't import).
     try {
-      pill.dir = chrome.i18n.getMessage("@@bidi_dir") || "ltr";
-      pill.lang = chrome.i18n.getUILanguage();
+      pill.lang = chrome.i18n.getMessage("catalog_lang") || "en";
+      const locale = new Intl.Locale(pill.lang);
+      pill.dir = (locale.textInfo ?? locale.getTextInfo?.())?.direction === "rtl" ? "rtl" : "ltr";
     } catch {
-      // the extension is reloading: the bar is about to go
+      pill.dir = "ltr"; // the extension is reloading (the bar is about to go), or a tag the browser can't read
     }
     const dot = document.createElement("span");
     dot.className = "dot";

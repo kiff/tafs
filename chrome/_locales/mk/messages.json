@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Се прикачува…" },
   "bar_go": { "message": "Оди на неговото јазиче" },
   "bar_paused": { "message": "$TAF$ е паузиран", "placeholders": { "taf": { "content": "$1" } } },
+  "catalog_lang": { "message": "mk" },
   "chat_copied": { "message": "Копирано" },
   "chat_copy": { "message": "Копирај" },
   "chat_copy_answer": { "message": "Копирај го овој одговор" },
