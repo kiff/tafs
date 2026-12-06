@@ -190,6 +190,12 @@ data class TafDoors(
   val replies: List<bot.tafs.app.kiff.HeldReply> = emptyList(),
   /** Writers the taf couldn't answer, held for the owner with nothing drafted (docs/doors.md). */
   val unanswered: List<bot.tafs.app.kiff.Unanswered> = emptyList(),
+  /** The door's mail threads, one case each, as tafs cloud lists them (docs/doors.md#cases); none while it keeps no cases. */
+  val cases: List<bot.tafs.app.kiff.CaseRow> = emptyList(),
+  /** The case open on Activity, read whole: its messages, the taf's proposal and the actions allowed now. */
+  val openCase: bot.tafs.app.kiff.CaseView? = null,
+  /** Why the mail threads couldn't be read: the last list stays, and this says it may be out of date. Null once a read goes. */
+  val casesError: String? = null,
   /** The door tools and their Cards still to give (`send_connect`), as tafs cloud last read them; null when nothing's to give. */
   val sendConnect: bot.tafs.app.kiff.DoorSendConnect? = null,
   /** Why giving them didn't go, in the app's or tafs cloud's words. */
@@ -9228,7 +9234,12 @@ class AppModel(
         if (generation != accountGeneration) return
         // A change sent since this read began: its answer is newer than this read. Drop the read; nothing is wiped.
         if ((doorChanges[tafId] ?: 0) != changes) return
-        updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, sendConnect = read.sendConnect, loaded = true, error = null) }
+        // The mail threads beside them: a read that fails leaves the last list and says so, and the doors read stands on its own.
+        // While cases are kept the doors read leaves out what a case covers, so a silent failure would hide those mails.
+        var casesError: String? = null
+        val cases = try { cloud.cases(cloudId).cases } catch (e: CancellationException) { throw e } catch (e: Exception) { casesError = ErrorWords.of(e); null }
+        if (generation != accountGeneration || (doorChanges[tafId] ?: 0) != changes) return
+        updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, cases = cases ?: it.cases, casesError = casesError, sendConnect = read.sendConnect, loaded = true, error = null) }
         return
       } catch (e: CancellationException) {
         throw e
@@ -9575,6 +9586,77 @@ class AppModel(
       // A reply that changed is read again first, so the owner reads what would go now; then why nothing went.
       if (changed) loadDoors(tafId)
       if (generation == accountGeneration) updateDoors(tafId) { it.copy(error = if (changed) words.changed.ifBlank { ErrorWords.of(e) } else ErrorWords.of(e)) }
+      return false
+    } finally {
+      if (generation == accountGeneration) updateDoors(tafId) { it.copy(busy = false) }
+    }
+  }
+
+  /** Opens one of the taf's mail threads, read whole from tafs cloud (docs/doors.md#cases). */
+  suspend fun openCase(tafId: String, caseId: String) {
+    val cloudId = _state.value.taf(tafId)?.cloudId
+    if (_state.value.mode != Mode.kiff || cloudId == null) return
+    val generation = accountGeneration
+    try {
+      val view = cloud.case(cloudId, caseId)
+      if (generation == accountGeneration) updateDoors(tafId) { it.copy(openCase = view, error = null) }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      if (generation == accountGeneration) updateDoors(tafId) { it.copy(error = ErrorWords.of(e)) }
+    }
+  }
+
+  /** Back from a thread to the list. */
+  fun closeCase(tafId: String) = updateDoors(tafId) { it.copy(openCase = null) }
+
+  /**
+   * Takes one of a case's actions, as tafs cloud offers it (docs/doors.md#cases). Send and Reply myself are signed with the approval
+   * key, under tafs cloud's prompt words for them, over the exact bytes sent: Send carries this phone's own hash of the draft it drew
+   * (nothing is signed when that isn't tafs cloud's), or the owner's edit and its hash; Reply myself the owner's words and theirs.
+   * Edit and Connect an app never reach tafs cloud: they're the app's editor and Coach's add-app flow. Afterwards the thread and the
+   * list are read again, so what's drawn is what tafs cloud says now; a refusal (the case moved on, the text changed) reads the case
+   * again before saying why. True when tafs cloud took it.
+   */
+  suspend fun actOnCase(tafId: String, view: bot.tafs.app.kiff.CaseView, action: bot.tafs.app.kiff.CaseAction, text: String?): Boolean {
+    val cloudId = _state.value.taf(tafId)?.cloudId
+    if (_state.value.mode != Mode.kiff || cloudId == null || !_state.value.manages(tafId)) return false
+    if (action.id == "edit" || action.id == "connect_app") return false
+    val body = when (action.id) {
+      "send" -> {
+        val draft = view.proposal?.draft ?: return false
+        // What would go isn't what's drawn: nothing is signed, and the case is read again.
+        if (!bot.tafs.app.kiff.DoorCases.drawnAsServed(draft)) { openCase(tafId, view.id); return false }
+        bot.tafs.app.kiff.DoorCases.sendBody(draft, text)
+      }
+      "reply_myself" -> {
+        val own = text?.takeIf { it.isNotBlank() } ?: return false
+        bot.tafs.app.kiff.DoorCases.body("reply_myself", text = own, textSha256 = bot.tafs.app.kiff.DoorCases.textSha256(own))
+      }
+      // The owner's words for the taf, as a knock's Do it carries them.
+      "do_it" -> bot.tafs.app.kiff.DoorCases.body("do_it", say = text?.trim())
+      else -> bot.tafs.app.kiff.DoorCases.body(action.id)
+    }
+    val signature = if (action.signs) {
+      // Only under tafs cloud's words for the prompt: the app has none of its own for an outside mail.
+      val prompt = action.prompt?.takeIf { it.isNotBlank() } ?: return false
+      signDoor(tafId, "POST", cloud.caseActionPath(cloudId, view.id), body, prompt) ?: return false
+    } else null
+    val generation = accountGeneration
+    updateDoors(tafId) { it.copy(busy = true) }
+    try {
+      cloud.actOnCase(cloudId, view.id, body, signature)
+      if (generation != accountGeneration) return false
+      updateDoors(tafId) { it.copy(error = null) }
+      openCase(tafId, view.id)
+      loadDoors(tafId)
+      return true
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      if (generation != accountGeneration) return false
+      openCase(tafId, view.id)
+      if (generation == accountGeneration) updateDoors(tafId) { it.copy(error = ErrorWords.of(e)) }
       return false
     } finally {
       if (generation == accountGeneration) updateDoors(tafId) { it.copy(busy = false) }
