@@ -98,10 +98,34 @@ enum AppLanguage {
                     view.removeFromSuperview()
                     window.addSubview(view)
                 }
+                // Every view controller in the window, a sheet that's open (and what it shows) included: a presented one
+                // takes its direction from its own traits and views, which the window's don't reach (CI's first run: the
+                // root turned, Settings' sheet over it didn't).
+                if let root = window.rootViewController { turn(root, attribute) }
                 window.setNeedsLayout()
                 window.layoutIfNeeded()
             }
         }
+    }
+
+    /// One view controller, the ones it holds and the one it presents, each with its views, turned to `attribute`.
+    @MainActor private static func turn(_ controller: UIViewController, _ attribute: UISemanticContentAttribute) {
+        if #available(iOS 17.0, *) {
+            controller.traitOverrides.layoutDirection = attribute == .forceRightToLeft ? .rightToLeft : .leftToRight
+        }
+        if controller.isViewLoaded { turn(controller.view, attribute) }
+        controller.children.forEach { turn($0, attribute) }
+        if let presented = controller.presentedViewController, presented.presentingViewController === controller {
+            turn(presented, attribute)
+        }
+    }
+
+    /// A view and every view in it, turned to `attribute` and laid out again; a list's layout is worked out again too.
+    @MainActor private static func turn(_ view: UIView, _ attribute: UISemanticContentAttribute) {
+        view.semanticContentAttribute = attribute
+        (view as? UICollectionView)?.collectionViewLayout.invalidateLayout()
+        view.subviews.forEach { turn($0, attribute) }
+        view.setNeedsLayout()
     }
 
     /// A shipped language's catalog. One the app doesn't hold reads as the system's pick.
