@@ -2534,6 +2534,7 @@
     <string name="settings_find_time_zone">იპოვეთ დროის სარტყელი</string>
     <string name="settings_kiff_account">KIFF ანგარიში</string>
     <string name="settings_language_device">ამ მოწყობილობის ენა (%1$s)</string>
+    <string name="settings_language_direction_next_open">სიტყვები ახლავე იცვლება. განლაგება შეტრიალდება, როცა tafs-ს შემდეგ ჯერზე გახსნით.</string>
     <string name="settings_language_title">ენა</string>
     <string name="settings_legal">სამართლებრივი</string>
     <string name="settings_legal_in_english">%1$s (ინგლისურად)</string>

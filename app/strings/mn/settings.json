@@ -91,6 +91,7 @@
   "settings.find_time_zone": "Цагийн бүс хайх",
   "settings.kiff_account": "KIFF бүртгэл",
   "settings.language_device": "Энэ {device}-ийн хэл",
+  "settings.language_direction_next_open": "Үгс одоо солигдоно. Дараагийн удаа tafs-ыг нээхэд байршлын чиглэл солигдоно.",
   "settings.language_title": "Хэл",
   "settings.legal": "Хууль зүй",
   "settings.legal_in_english": "{label} (англиар)",

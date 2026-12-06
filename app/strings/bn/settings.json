@@ -91,6 +91,7 @@
   "settings.find_time_zone": "একটি সময় অঞ্চল খুঁজুন",
   "settings.kiff_account": "KIFF অ্যাকাউন্ট",
   "settings.language_device": "এই {device}-এর ভাষা",
+  "settings.language_direction_next_open": "শব্দগুলো এখনই বদলে যায়। পরের বার tafs খুললে বিন্যাস ঘুরে যাবে।",
   "settings.language_title": "ভাষা",
   "settings.legal": "আইনি",
   "settings.legal_in_english": "{label} (ইংরেজিতে)",

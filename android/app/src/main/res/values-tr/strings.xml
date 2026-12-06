@@ -2534,6 +2534,7 @@
     <string name="settings_find_time_zone">Saat dilimi bul</string>
     <string name="settings_kiff_account">KIFF hesabı</string>
     <string name="settings_language_device">Bu %1$s cihazının dili</string>
+    <string name="settings_language_direction_next_open">Sözcükler hemen değişir. Düzen, tafs\'ı bir sonraki açışınızda döner.</string>
     <string name="settings_language_title">Dil</string>
     <string name="settings_legal">Yasal</string>
     <string name="settings_legal_in_english">%1$s (İngilizce)</string>
