@@ -35,8 +35,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import bot.tafs.app.R
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.max
@@ -151,30 +153,40 @@ fun Mascot(state: MascotState, modifier: Modifier = Modifier, frame: Dp = Mascot
     }
     previous = state
     if (state == MascotState.Success) return@LaunchedEffect
+    // Idle's three floats run once per change, not again on every return from the background.
+    var idleSettled = false
     lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-      coroutineScope {
-        val half = tween<Float>(MascotTiming.FLOAT_PERIOD_MS / 2, easing = FastOutSlowInEasing)
-        launch {
-          if (state == MascotState.Idle) {
-            // Idle settles: three floats after a change, then its still until the next change.
-            repeat(MascotTiming.IDLE_SETTLE_LOOPS) { float.animateTo(1f, half); float.animateTo(0f, half) }
-          } else {
-            float.animateTo(1f, infiniteRepeatable(half, RepeatMode.Reverse))
+      // Each resume starts from the still, and each pause, lock or trip off screen puts it back there: a cancelled animation
+      // never leaves the mascot partway through a float or a ring, and a repeating one never restarts from where it stopped.
+      float.snapTo(0f); effect.snapTo(0f)
+      try {
+        coroutineScope {
+          val half = tween<Float>(MascotTiming.FLOAT_PERIOD_MS / 2, easing = FastOutSlowInEasing)
+          launch {
+            if (state == MascotState.Idle) {
+              // Idle settles: three floats after a change, then its still until the next change.
+              if (!idleSettled) {
+                repeat(MascotTiming.IDLE_SETTLE_LOOPS) { float.animateTo(1f, half); float.animateTo(0f, half) }
+                idleSettled = true
+              }
+            } else {
+              float.animateTo(1f, infiniteRepeatable(half, RepeatMode.Reverse))
+            }
+          }
+          when (state) {
+            MascotState.Calling -> launch { effect.animateTo(1f, infiniteRepeatable(tween(MascotTiming.RING_PERIOD_MS, easing = LinearEasing), RepeatMode.Restart)) }
+            MascotState.Working -> launch { effect.animateTo(1f, infiniteRepeatable(tween(MascotTiming.DOTS_TURN_MS, easing = LinearEasing), RepeatMode.Restart)) }
+            MascotState.NeedsYou -> launch { effect.animateTo(1f, infiniteRepeatable(tween(MascotTiming.GLOW_PERIOD_MS / 2, easing = FastOutSlowInEasing), RepeatMode.Reverse)) }
+            else -> Unit
           }
         }
-        when (state) {
-          MascotState.Calling -> launch { effect.animateTo(1f, infiniteRepeatable(tween(MascotTiming.RING_PERIOD_MS, easing = LinearEasing), RepeatMode.Restart)) }
-          MascotState.Working -> launch { effect.animateTo(1f, infiniteRepeatable(tween(MascotTiming.DOTS_TURN_MS, easing = LinearEasing), RepeatMode.Restart)) }
-          MascotState.NeedsYou -> launch { effect.animateTo(1f, infiniteRepeatable(tween(MascotTiming.GLOW_PERIOD_MS / 2, easing = FastOutSlowInEasing), RepeatMode.Reverse)) }
-          else -> Unit
-        }
+      } finally {
+        withContext(NonCancellable) { float.snapTo(0f); effect.snapTo(0f) }
       }
     }
-    // Back from the background: rest on the still until the next resume restarts it.
-    float.snapTo(0f); effect.snapTo(0f)
   }
   Box(modifier.size(frame).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
-    if (shown == MascotMotion.simple) MascotEffect(state, face, effect.value)
+    if (shown == MascotMotion.simple) MascotEffect(state, face) { effect.value }
     Image(
       painterResource(state.still), contentDescription = null,
       modifier = Modifier.size(face).graphicsLayer {
@@ -186,11 +198,15 @@ fun Mascot(state: MascotState, modifier: Modifier = Modifier, frame: Dp = Mascot
   }
 }
 
-/** The state's own effect behind the still: Calling's two rings, Working's six turning dots, Needs you's glow. [t] runs 0 → 1. */
+/**
+ * The state's own effect behind the still: Calling's two rings, Working's six turning dots, Needs you's glow. [progress] runs
+ * 0 → 1 and is read only while drawing, so a frame redraws the effect without composing the screen again.
+ */
 @Composable
-private fun MascotEffect(state: MascotState, face: Dp, t: Float) {
+private fun MascotEffect(state: MascotState, face: Dp, progress: () -> Float) {
   if (state != MascotState.Calling && state != MascotState.Working && state != MascotState.NeedsYou) return
   Canvas(Modifier.size(face)) {
+    val t = progress()
     val r = size.minDimension / 2
     when (state) {
       MascotState.Calling -> repeat(MascotTiming.RINGS) { i ->
