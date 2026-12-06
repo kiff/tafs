@@ -73,6 +73,18 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     expect(new RegExp(SHAPES.address_allowed).test("example.com") && !new RegExp(SHAPES.address_allowed).test("gmail.com")).toBe(true);
   });
 
+  // The list is public: a secret-shaped example a scanner could take for a live key raises an alert no one can
+  // tell from a real one. Each such example is visibly fake: one repeated character, or the vendor's own EXAMPLE.
+  it("keeps every secret-shaped example visibly fake", () => {
+    const secret = /^(whsec_|[sr]k_(?:live|test)_|gh[pousr]_|github_pat_|AIza|sk-ant-|AKIA)(.*)$/;
+    const fakes = SHAPES.caught.flatMap((s) => {
+      const m = secret.exec(s);
+      return m ? [{ s, body: m[2] }] : [];
+    });
+    expect(fakes.length).toBeGreaterThan(5);
+    for (const { s, body } of fakes) expect(/^(.)\1*$/.test(body) || body.endsWith("EXAMPLE"), s).toBe(true);
+  });
+
   for (const f of files) {
     it(`answers ${f} as recorded`, async () => {
       const url = new URL(f, DIR);
