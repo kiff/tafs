@@ -1,1 +1,2 @@
 - **Android:** the mascot's `simple` motion as tafs cloud serves it on Home (`look.mascot_motion`), with the shared timing and stills. No screen draws it yet; the Talk button and the call screen come next. See [docs/android-app.md](../docs/android-app.md#the-mascot).
+- **The mascot:** `vectors/mascot-motion.json` now pins the three shapes every app draws: Calling's ring at the drawn mascot's width, Needs you's glow as a radial gradient 1.1 times that width, and Success's bounce as two given curves, up and down.

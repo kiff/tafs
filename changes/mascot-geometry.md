@@ -1,1 +1,0 @@
-- **The mascot:** `vectors/mascot-motion.json` now pins the three shapes every app draws: Calling's ring at the drawn mascot's width, Needs you's glow as a radial gradient 1.1 times that width, and Success's bounce as two given curves, up and down.
