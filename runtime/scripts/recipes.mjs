@@ -17,7 +17,7 @@ export const CATEGORIES = readFileSync(join(RECIPES_DIR, "categories.txt"), "utf
   .map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
 for (const c of CATEGORIES) if (!/^[a-z]+(?:-[a-z]+)*$/.test(c)) throw new Error(`categories.txt: ${c} isn't a category id`);
 /** The languages besides English a recipe's words are in (docs/languages.md): each has a file per recipe. */
-export const LANGS = ["de", "fr", "es", "it", "pt", "nl", "pl", "ar", "he"];
+export const LANGS = ["de", "fr", "es", "it", "pt", "nl", "pl", "ar", "he", "ur"];
 const LISTS = ["allows", "holds", "never"];
 /**
  * What a recipe's proof run passed on, as `proved:` names it (English only): each key has its line in every

@@ -73,7 +73,7 @@ Handle refund requests from my help desk. Refund in my payment provider up to 15
 ## Languages
 
 Each recipe's words are in the eight languages the apps speak: English in `<id>.md`, and each
-other language in `<lang>/<id>.md` (`de`, `fr`, `es`, `it`, `pt`, `nl`, `pl`). Arabic (`ar`) and Hebrew (`he`) are written too,
+other language in `<lang>/<id>.md` (`de`, `fr`, `es`, `it`, `pt`, `nl`, `pl`). Arabic (`ar`), Hebrew (`he`) and Urdu (`ur`) are written too,
 ahead of their other lines, right-to-left languages first. A translation has
 `title`, `headline`, `today`, `line`, `card`, its own `sample` where English has one, and the words
 to say to Coach, nothing else: `id`, `category`, `connections` and `proved` are English's alone. Its Card lists have as many lines as English's
