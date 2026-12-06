@@ -66,6 +66,7 @@ export const cs: Words = {
   doing_connection: "Pracuji na připojení…",
   step_connection_not_yet: (vendor: string) => vendor ? `Coach zatím nemohl připojit ${vendor}` : "Coach zatím nemohl připojit aplikaci",
   step_connection_why_cant: (vendor: string) => vendor ? `${vendor} to s daným přístupem nedovoluje.` : "Aplikace to s daným přístupem nedovoluje.",
+  step_connection_why_not_served: (vendor: string) => vendor ? `tafs tento krok s aplikací ${vendor} neprovádí. Nic nebylo odesláno a přihlášení je v pořádku.` : "tafs tento krok s aplikací neprovádí. Nic nebylo odesláno a přihlášení je v pořádku.",
   step_connection_why_sign_in: (vendor: string) => vendor ? `Přihlášení k ${vendor} nebylo dokončeno.` : "Přihlášení nebylo dokončeno.",
   step_connection_why_draft: (vendor: string) => vendor ? `tafs to v aplikaci ${vendor} vytvoří jen jako koncept: dokončení nebo odeslání zůstává na vás.` : "tafs to vytvoří jen jako koncept: dokončení nebo odeslání zůstává na vás, v aplikaci.",
   step_connection_why_later: (vendor: string) => vendor ? `${vendor} neodpověděl včas.` : "Aplikace neodpověděla včas.",

@@ -63,6 +63,7 @@ export const ptBR: Words = {
   doing_connection: "Trabalhando na conexão…",
   step_connection_not_yet: (vendor: string) => vendor ? `O Coach ainda não conseguiu conectar ${vendor}` : "O Coach ainda não conseguiu conectar o app",
   step_connection_why_cant: (vendor: string) => vendor ? `${vendor} não permite isto com o acesso concedido.` : "O app não permite isto com o acesso concedido.",
+  step_connection_why_not_served: (vendor: string) => vendor ? `O tafs não faz esta etapa com ${vendor}. Nada foi enviado, e o login está certo.` : "O tafs não faz esta etapa com o app. Nada foi enviado, e o login está certo.",
   step_connection_why_sign_in: (vendor: string) => vendor ? `O login em ${vendor} não terminou.` : "O login não terminou.",
   step_connection_why_draft: (vendor: string) => vendor ? `O tafs só cria isto em ${vendor} como rascunho: finalizar ou enviar fica com você, em ${vendor}.` : "O tafs só cria isto como rascunho: finalizar ou enviar fica com você, no app.",
   step_connection_why_later: (vendor: string) => vendor ? `${vendor} não respondeu a tempo.` : "O app não respondeu a tempo.",

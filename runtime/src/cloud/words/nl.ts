@@ -70,6 +70,7 @@ export const nl: Words = {
   doing_connection: "Ik werk aan de koppeling…",
   step_connection_not_yet: (vendor: string) => vendor ? `Coach kon ${vendor} nog niet koppelen` : "Coach kon de app nog niet koppelen",
   step_connection_why_cant: (vendor: string) => vendor ? `${vendor} staat dit niet toe met de gegeven toegang.` : "De app staat dit niet toe met de gegeven toegang.",
+  step_connection_why_not_served: (vendor: string) => vendor ? `tafs doet deze stap niet met ${vendor}. Er is niets verstuurd, en het inloggen is in orde.` : "tafs doet deze stap niet met de app. Er is niets verstuurd, en het inloggen is in orde.",
   step_connection_why_sign_in: (vendor: string) => vendor ? `Het inloggen bij ${vendor} is niet afgerond.` : "Het inloggen is niet afgerond.",
   step_connection_why_draft: (vendor: string) => vendor ? `tafs maakt dit in ${vendor} alleen als concept: afronden of versturen blijft aan jou, in ${vendor}.` : "tafs maakt dit alleen als concept: afronden of versturen blijft aan jou, in de app.",
   step_connection_why_later: (vendor: string) => vendor ? `${vendor} antwoordde niet op tijd.` : "De app antwoordde niet op tijd.",

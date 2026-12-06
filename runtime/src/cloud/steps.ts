@@ -178,6 +178,8 @@ export class Steps {
     // no raw error from planque, KIFF or a vendor reaches the person). Those stay for Coach and the log (keepWhy).
     const kind = refusalKind(text, code);
     const reason = kind === "cant" ? w.step_connection_why_cant(vendor)
+      // tafs doesn't serve the step: the app refused nothing, so the line never says the app doesn't allow it.
+      : kind === "not_served" ? w.step_connection_why_not_served(vendor)
       // A draft's line is the step's own already (connectionWhy), so it isn't said twice.
       : kind === "later" ? w.step_connection_why_later(vendor)
       : kind === "sign_in" ? w.step_connection_why_sign_in(vendor)
@@ -185,7 +187,7 @@ export class Steps {
     // The way forward is one the app has (go-to-market job 3: a sign-in refused for LinkedIn offered "its key instead", and
     // LinkedIn has no key): what it can do instead when it lacks the access; again later when it didn't answer; a key's when
     // planque listed the app with one this run; the same again for a key request that was refused; else signing in again.
-    const next = kind === "cant" ? w.step_connection_next_cant(vendor)
+    const next = kind === "cant" || kind === "not_served" ? w.step_connection_next_cant(vendor)
       : kind === "draft" ? w.step_connection_next_draft(vendor)
       : kind === "later" ? w.step_connection_next_later(vendor)
       : this.keyRequests.has(callID) ? w.step_connection_next_again(vendor)
@@ -507,7 +509,9 @@ const COACH_CODES: ReadonlySet<string> = new Set([
  * person hears that step won't happen through tafs, never a taf built quietly without it.
  */
 const KIND_OF_CODE: ReadonlyMap<string, RefusalKind> = new Map([
-  ["no_access", "cant"], ["unavailable", "later"], ["sign_in", "sign_in"], ["no_key_scheme", "cant"], ["tool_not_served", "cant"],
+  ["no_access", "cant"], ["unavailable", "later"], ["sign_in", "sign_in"], ["no_key_scheme", "cant"],
+  // A tool planque doesn't serve there: the app was never called, so it's tafs's own "not served", never the app's "can't".
+  ["tool_not_served", "not_served"],
   // An argument's allowed values couldn't be read from the account (the app down, say): the value may be right, so later.
   ["values_unchecked", "later"],
   // A step only the owner takes in the app (a client invoice is made as a draft, and the owner finalizes or sends it): the
@@ -589,10 +593,11 @@ export function keptCoachGuard(text: unknown): boolean {
  * again gives the same access (go-to-market job 3: LinkedIn's page posting, "Ensure you have the scope"), so the way
  * forward is what the app can do instead.
  */
-export type RefusalKind = "cant" | "draft" | "later" | "sign_in" | "other";
+export type RefusalKind = "cant" | "not_served" | "draft" | "later" | "sign_in" | "other";
 
 /**
- * What kind of refusal a connection call's answer is, for the person's words: the app lacks the access (`cant`), the step
+ * What kind of refusal a connection call's answer is, for the person's words: the app lacks the access (`cant`), tafs
+ * doesn't serve the step there and the app was never called (`not_served`), the step
  * is the owner's own to finish in the app, tafs making it only as a draft (`draft`), it didn't answer or is down (`later`),
  * the sign-in didn't finish (`sign_in`), or anything else (`other`, no reason line).
  */

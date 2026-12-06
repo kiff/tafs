@@ -73,6 +73,7 @@ export const ja: Words = {
   doing_connection: "接続を処理しています…",
   step_connection_not_yet: (vendor: string) => vendor ? `Coachはまだ${vendor}を接続できていません` : "Coachはまだアプリを接続できていません",
   step_connection_why_cant: (vendor: string) => vendor ? `${vendor}が与えたアクセス権では、この操作は許可されません。` : "アプリが与えたアクセス権では、この操作は許可されません。",
+  step_connection_why_not_served: (vendor: string) => vendor ? `tafsは、${vendor}でこの手順を行いません。何も送信されておらず、サインインに問題はありません。` : "tafsは、アプリでこの手順を行いません。何も送信されておらず、サインインに問題はありません。",
   step_connection_why_sign_in: (vendor: string) => vendor ? `${vendor}へのサインインが完了しませんでした。` : "サインインが完了しませんでした。",
   step_connection_why_draft: (vendor: string) => vendor ? `tafsは${vendor}でこれを下書きとしてのみ作成します。確定や送信は、${vendor}でご自身で行ってください。` : "tafsはこれを下書きとしてのみ作成します。確定や送信は、アプリでご自身で行ってください。",
   step_connection_why_later: (vendor: string) => vendor ? `${vendor}が時間内に応答しませんでした。` : "アプリが時間内に応答しませんでした。",

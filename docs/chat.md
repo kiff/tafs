@@ -798,7 +798,7 @@ Shippo with its key instead, or to use another app."). A read Coach makes as its
 connection failing: planque issues that Card when the owner approves, and a slow sign-in can leave it unissued while the
 connection works. Its lines say so and never ask for a sign-in: "Coach's reads of Stripe couldn't be set up", "Stripe
 is connected: only the reads Coach makes while it sets up weren't allowed.", "Next: ask Coach to go on without reading
-Stripe first." (`step_reads_*`). It's taken before a retry folds the step away, so
+Stripe first." (`step_reads_*`). A tool planque doesn't serve on that connection (`tool_not_served`: a read with no reviewed row on a money app, a payment, a bill closed for good) never reached the app, so its `why` is tafs's own, never the app's "doesn't allow this": "tafs doesn't do this step with Stripe. Nothing was sent, and your sign-in is fine." (`step_connection_why_not_served`), with the same `next` as an app that lacks the access. It's taken before a retry folds the step away, so
 a later read that went through (the catalog, say) doesn't hide it; a later request for the same server, description, catalog entry or reused grant (or the same app by a known name), or tools set on the same grant (even while they wait for the owner's approval),
 that went through does, and so does any later connection call whose answer shows it `signed_in`, `listed` or
 `connected`, so "couldn't connect" never stands under "signed in" (`Steps.connectedBy`); one showing it failed

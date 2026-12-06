@@ -77,6 +77,9 @@ export const en = {
   doing_connection: "Working on the connection…",
   step_connection_not_yet: (vendor: string) => vendor ? `Coach couldn't connect ${vendor} yet` : "Coach couldn't connect the app yet",
   step_connection_why_cant: (vendor: string) => vendor ? `${vendor} doesn't allow this with the access it gave.` : "The app doesn't allow this with the access it gave.",
+  // tafs cloud doesn't serve the step (planque's tool_not_served: a tool with no reviewed row, or one never served): the
+  // app refused nothing, so the line never says it doesn't allow it.
+  step_connection_why_not_served: (vendor: string) => vendor ? `tafs doesn't do this step with ${vendor}. Nothing was sent, and your sign-in is fine.` : "tafs doesn't do this step with the app. Nothing was sent, and your sign-in is fine.",
   step_connection_why_sign_in: (vendor: string) => vendor ? `The sign-in to ${vendor} didn't finish.` : "The sign-in didn't finish.",
   step_connection_why_draft: (vendor: string) => vendor ? `tafs makes this in ${vendor} only as a draft: finalizing or sending it stays yours, in ${vendor}.` : "tafs makes this only as a draft: finalizing or sending it stays yours, in the app.",
   step_connection_why_later: (vendor: string) => vendor ? `${vendor} didn't answer in time.` : "The app didn't answer in time.",

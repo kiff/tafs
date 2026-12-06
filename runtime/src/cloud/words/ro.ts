@@ -66,6 +66,7 @@ export const ro: Words = {
   doing_connection: "Lucrez la conexiune…",
   step_connection_not_yet: (vendor: string) => vendor ? `Coach nu a putut conecta încă ${vendor}` : "Coach nu a putut conecta încă aplicația",
   step_connection_why_cant: (vendor: string) => vendor ? `${vendor} nu permite asta cu accesul oferit.` : "Aplicația nu permite asta cu accesul oferit.",
+  step_connection_why_not_served: (vendor: string) => vendor ? `tafs nu face acest pas cu ${vendor}. Nu s-a trimis nimic, iar conectarea este în regulă.` : "tafs nu face acest pas cu aplicația. Nu s-a trimis nimic, iar conectarea este în regulă.",
   step_connection_why_sign_in: (vendor: string) => vendor ? `Conectarea la ${vendor} nu s-a încheiat.` : "Conectarea nu s-a încheiat.",
   step_connection_why_draft: (vendor: string) => vendor ? `tafs creează asta în ${vendor} doar ca ciornă: finalizarea sau trimiterea rămâne la dumneavoastră, în ${vendor}.` : "tafs creează asta doar ca ciornă: finalizarea sau trimiterea rămâne la dumneavoastră, în aplicație.",
   step_connection_why_later: (vendor: string) => vendor ? `${vendor} nu a răspuns la timp.` : "Aplicația nu a răspuns la timp.",

@@ -220,6 +220,7 @@ export const ur: Partial<Words> = {
   doing_connection: "کنکشن پر کام کر رہا ہے…",
   step_connection_not_yet: (vendor) => (vendor ? `Coach ابھی ${vendor} کو منسلک نہیں کر سکا` : "Coach ابھی ایپ کو منسلک نہیں کر سکا"),
   step_connection_why_cant: (vendor) => (vendor ? `${vendor} اپنی دی ہوئی رسائی کے ساتھ اس کی اجازت نہیں دیتا۔` : "ایپ اپنی دی ہوئی رسائی کے ساتھ اس کی اجازت نہیں دیتی۔"),
+  step_connection_why_not_served: (vendor) => (vendor ? `tafs یہ مرحلہ ${vendor} کے ساتھ نہیں کرتا۔ کچھ نہیں بھیجا گیا، اور سائن ان ٹھیک ہے۔` : "tafs یہ مرحلہ ایپ کے ساتھ نہیں کرتا۔ کچھ نہیں بھیجا گیا، اور سائن ان ٹھیک ہے۔"),
   step_connection_why_sign_in: (vendor) => (vendor ? `${vendor} پر سائن ان مکمل نہیں ہوا۔` : "سائن ان مکمل نہیں ہوا۔"),
   step_connection_why_draft: (vendor) => (vendor ? `tafs اسے ${vendor} میں صرف ڈرافٹ کے طور پر بناتا ہے: اسے مکمل کرنا یا بھیجنا آپ کا کام ہے، ${vendor} میں۔` : "tafs اسے صرف ڈرافٹ کے طور پر بناتا ہے: اسے مکمل کرنا یا بھیجنا آپ کا کام ہے، ایپ میں۔"),
   step_connection_why_later: (vendor) => (vendor ? `${vendor} نے وقت پر جواب نہیں دیا۔` : "ایپ نے وقت پر جواب نہیں دیا۔"),

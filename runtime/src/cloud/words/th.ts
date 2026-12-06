@@ -66,6 +66,7 @@ export const th: Words = {
   doing_connection: "กำลังทำงานกับการเชื่อมต่อ…",
   step_connection_not_yet: (vendor: string) => vendor ? `Coach ยังเชื่อมต่อ ${vendor} ไม่ได้` : "Coach ยังเชื่อมต่อแอปไม่ได้",
   step_connection_why_cant: (vendor: string) => vendor ? `${vendor} ไม่อนุญาตสิ่งนี้ด้วยสิทธิ์เข้าถึงที่ให้ไว้` : "แอปไม่อนุญาตสิ่งนี้ด้วยสิทธิ์เข้าถึงที่ให้ไว้",
+  step_connection_why_not_served: (vendor: string) => vendor ? `tafs ไม่ทำขั้นตอนนี้กับ ${vendor} ไม่มีการส่งสิ่งใด และการลงชื่อเข้าใช้ไม่มีปัญหา` : "tafs ไม่ทำขั้นตอนนี้กับแอป ไม่มีการส่งสิ่งใด และการลงชื่อเข้าใช้ไม่มีปัญหา",
   step_connection_why_sign_in: (vendor: string) => vendor ? `การลงชื่อเข้าใช้ ${vendor} ไม่เสร็จสมบูรณ์` : "การลงชื่อเข้าใช้ไม่เสร็จสมบูรณ์",
   step_connection_why_draft: (vendor: string) => vendor ? `tafs สร้างรายการนี้ใน ${vendor} เป็นฉบับร่างเท่านั้น การทำให้เสร็จหรือการส่งยังเป็นหน้าที่ของคุณใน ${vendor}` : "tafs สร้างรายการนี้เป็นฉบับร่างเท่านั้น การทำให้เสร็จหรือการส่งยังเป็นหน้าที่ของคุณในแอป",
   step_connection_why_later: (vendor: string) => vendor ? `${vendor} ไม่ตอบกลับทันเวลา` : "แอปไม่ตอบกลับทันเวลา",
