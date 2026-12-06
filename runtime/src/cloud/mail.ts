@@ -136,10 +136,11 @@ function plainFooter(kit: Kit, lang: string): string {
  * them; `notes` tafs' own lines (attachments not read, a long message cut); `live` the hosts a link may be made for.
  */
 export function replyMail(kit: Kit | undefined, lang: string, r: { disclosure: string; body: string; notes?: string; live: readonly string[] }): Drawn {
-  const plain = [r.disclosure, r.body, ...(r.notes ? [r.notes] : [])].join("\n\n");
+  // The owner's own reply has no AI line: nothing stands in its place.
+  const plain = [r.disclosure, r.body, ...(r.notes ? [r.notes] : [])].filter(Boolean).join("\n\n");
   if (!kit) return { text: plain };
   const text = `${plain}\n\n${kit.signature || kit.name}${plainFooter(kit, lang)}`;
-  const inner = `<tr><td style="padding:12px 24px 0;font:12.5px/1.5 Helvetica,Arial,sans-serif;color:#6a6660">${escapeHTML(r.disclosure)}</td></tr>` +
+  const inner = (r.disclosure ? `<tr><td style="padding:12px 24px 0;font:12.5px/1.5 Helvetica,Arial,sans-serif;color:#6a6660">${escapeHTML(r.disclosure)}</td></tr>` : "") +
     `<tr><td style="padding:14px 24px 22px;font:15px/1.55 Helvetica,Arial,sans-serif;color:#1d1f24">${paragraphs(r.body, r.live)}` +
     (r.notes ? paragraphs(r.notes, [], "color:#6a6660;font-size:13px") : "") +
     `<p style="margin:6px 0 0;font-weight:700">${escapeHTML(kit.signature || kit.name)}</p></td></tr>`;

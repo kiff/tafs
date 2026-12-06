@@ -19,6 +19,7 @@ import { DISCLOSURE_LINE, disclosureLine, disclosureLineFor, disclosureLines } f
 import { anyHeld, hold, replayHeld, waitsForCredits, waitsToStart } from "./hold.js";
 import { errorKind } from "../logsafe.js";
 import { FOR_OWNER_ANY } from "../plain.js";
+import { noteArrival, noteRun, noteSent, removeCases } from "./cases.js";
 
 /** What doors are set up with in a deployment; a door whose part is missing isn't offered. */
 export interface DoorsConfig {
@@ -46,6 +47,12 @@ export interface DoorsConfig {
   secretsPrefix: string;
   /** The secret planque signs Slack messages with when it hands them over (POST /v1/doors/planque): the Slack door's. */
   planqueHandoffSecret?: string;
+  /**
+   * Whether a door's cases keep the mail itself (DOORS_KEEP_CASES): an incoming message's text and attachment names,
+   * and each reply as sent (cases.ts). Off until the privacy page, the doors' impact assessment and the account export
+   * name what's kept; until then a case keeps who wrote, the subject and what happened.
+   */
+  keepCases?: boolean;
 }
 
 export interface DoorsDeps {
@@ -99,7 +106,7 @@ export async function doorsOf(store: DoorStore, tenant: string, taf: string): Pr
  * Changes one item read-modify-write without losing a change made at the same
  * time: written only if it's still what was read, else read again.
  */
-async function update<T>(store: DoorStore, key: string, change: (read: T | undefined) => T | undefined, expiresAt?: Date): Promise<T | undefined> {
+export async function update<T>(store: DoorStore, key: string, change: (read: T | undefined) => T | undefined, expiresAt?: Date): Promise<T | undefined> {
   for (let i = 0; i < 6; i++) {
     const read = (await store.get(key)) as T | undefined;
     const next = change(read === undefined ? undefined : structuredClone(read));
@@ -385,9 +392,15 @@ export async function startDoorRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: 
   const ref = `${Buffer.from(tenant).toString("base64url")}.${createHash("sha256").update(`door-ref|${key}`).digest("base64url").slice(0, 24)}`;
   const notify = { url: `${cfg.publicURL}/v1/runs/ended`, ref };
   // Owed before the run starts, so a run that ends at once still finds where its answer goes.
+  // A writer's message goes on its case (cases.ts); the owner's own mail is theirs, in their chat, and makes none.
+  const caseOf = owner ? undefined : await noteArrival(ctx, tenant, taf.id, door, app, a, {}).catch((err) => {
+    console.error("door case not noted:", errorKind(err));
+    return undefined;
+  });
   const reply: Reply = {
     taf: taf.id, door: door.id, run: "", to: a.from, ...(a.name ? { name: a.name } : {}),
     ...(a.subject ? { subject: a.subject } : {}), thread: a.thread, attachments: a.attachments, cut: wasCut, at: a.at,
+    ...(caseOf ? { case: caseOf } : {}),
   };
   await store.put(doorKeys.reply(tenant, ref), reply, addDays(ctx.now, DOOR.replyDays));
   await update<{ refs: string[] }>(store, doorKeys.pending(tenant, taf.id),
@@ -423,6 +436,7 @@ export async function startDoorRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: 
   }
   await update<Reply>(store, doorKeys.reply(tenant, ref), (read) => (read ? { ...read, run: run.id } : undefined), addDays(ctx.now, DOOR.replyDays))
     .catch((err) => console.error("door reply not tied to its run:", errorKind(err)));
+  if (caseOf) await noteRun(ctx, tenant, taf.id, caseOf, run.id).catch((err) => console.error("door case not tied to its run:", errorKind(err)));
 }
 
 async function addKnock(ctx: DoorsContext, tenant: string, taf: Taf, door: Door, app: DoorApp, a: Arrival): Promise<void> {
@@ -437,6 +451,7 @@ async function addKnock(ctx: DoorsContext, tenant: string, taf: Taf, door: Door,
     ...(a.ours ? { ours: true as const } : {}),
   };
   await changeKnocks(ctx.doors.store, tenant, taf.id, ctx.now, (knocks) => [knock, ...knocks]);
+  await noteArrival(ctx, tenant, taf.id, door, app, a, { knock: knock.id }).catch((err) => console.error("door case not noted:", errorKind(err)));
   await logEvent(eventLog(ctx.doors.store), tenant, { kind: "knocked", taf: taf.id, name: taf.name, app: app.id, from: a.name }, ctx.now);
   await tellOwner(ctx, tenant, taf, (w) => w.door_knock(a.name ?? a.from, w.door_name(app.id, app.label), Boolean(a.spoofed)), knock.id);
   // Every phone of the account reads the taf's thread again, so the knock shows in an open chat.
@@ -969,7 +984,10 @@ export async function answerHeldReply(ctx: DoorsContext, owner: Owner, taf: Taf,
   // Send binds the text the owner read: the hash of the held text, signed with the request, or nothing goes. A
   // writer the taf couldn't answer has no held text: Send takes the owner's own words, bound the same way.
   let text = held.text;
-  if (action === "send" && held.cant_do) {
+  // The owner's own words: theirs for a writer the taf couldn't answer, or the taf's draft as they edited it, or their
+  // own reply in its place (cases.ts). Sent as theirs, with no AI line.
+  const own = action === "send" && (Boolean(held.cant_do) || typeof body.text === "string");
+  if (own) {
     // The text as the owner typed it, hashed and sent as is.
     const own = typeof body.text === "string" ? body.text : "";
     if (!own.trim() || own.length > MAX_OWN_REPLY) throw new DoorError(400, `text is your own answer, at most ${MAX_OWN_REPLY} characters`);
@@ -991,7 +1009,7 @@ export async function answerHeldReply(ctx: DoorsContext, owner: Owner, taf: Taf,
   } else {
     if (!door || !app) throw new DoorError(409, "the door this reply goes through was removed");
     // A fresh idempotency key: this send is the owner's, made once, now.
-    const out = await sendReply(ctx, cfg, owner.tenant, taf, door, held.reply, text, `${held.ref}:sent`);
+    const out = await sendReply(ctx, cfg, owner.tenant, taf, door, held.reply, text, `${held.ref}:sent`, own ? "owner" : "owner_sent_draft");
     state = out.sent.status;
     if (out.retry) { await stamp(out.sent); throw new DoorError(503, "the door's provider didn't take it just now; try again"); }
     if (held.partial && !held.cant_do && out.sent.status === "sent") {
@@ -1147,7 +1165,23 @@ export function withoutDisclosure(answer: string, writesFor: string | undefined)
 }
 
 /** Sends through the door. `retry`: the provider didn't take it for now (it was down, or refused for a while). */
-async function sendReply(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: Taf, door: Door, reply: Reply, text: string, ref: string): Promise<{ sent: Sent; retry?: boolean }> {
+/**
+ * Who a reply is: the taf's own, sent within its Card, with its AI line first ("taf"); the taf's draft the owner read
+ * and sent as is, AI line kept ("owner_sent_draft"); or the owner's own words ("owner"), sent as they typed them, with
+ * no AI line.
+ */
+type ReplyBy = "taf" | "owner_sent_draft" | "owner";
+
+async function sendReply(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: Taf, door: Door, reply: Reply, text: string, ref: string, by: ReplyBy = "taf"): Promise<{ sent: Sent; retry?: boolean }> {
+  const out = await sendThrough(ctx, cfg, tenant, taf, door, reply, text, ref, by);
+  if (out.sent.status === "sent") {
+    await noteSent(ctx, tenant, taf.id, door, reply, text, by === "taf" ? "taf" : "owner")
+      .catch((err) => console.error("door case not told of its reply:", errorKind(err)));
+  }
+  return out;
+}
+
+async function sendThrough(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: Taf, door: Door, reply: Reply, text: string, ref: string, by: ReplyBy): Promise<{ sent: Sent; retry?: boolean }> {
   const base = { run: reply.run, door: door.id, app: door.app, at: ctx.now.toISOString() };
   const notSent = (why: string, retry = false) => ({ sent: { ...base, status: "not_sent" as const, why }, ...(retry ? { retry } : {}) });
   try {
@@ -1156,7 +1190,8 @@ async function sendReply(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, ta
       // In the account's brand kit when it has one: the AI line first, the words as the reply check judged them, links
       // only to the owner's own site (mail.ts). Without one, the text as it is.
       const brand = await brandOf(ctx, tenant);
-      const [disclosure = "", ...rest] = text.split("\n\n");
+      // The owner's own words have no AI line: none of their paragraphs is drawn as one.
+      const [disclosure = "", ...rest] = by === "owner" ? ["", text] : text.split("\n\n");
       const drawn = brand
         ? replyMail(brand.kit, await ownerLangOf(ctx, tenant), { disclosure, body: rest.join("\n\n"), live: await ownerHosts(ctx.doors.store, tenant, taf.id, door) })
         : { text };
@@ -1549,6 +1584,7 @@ async function closeDoor(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, do
 export async function removeTafDoors(ctx: DoorsContext, tenant: string, tafID: string): Promise<void> {
   const cfg = await ctx.doors.config();
   for (const door of await doorsOf(ctx.doors.store, tenant, tafID)) await closeDoor(ctx, cfg, tenant, door, { retire: true });
+  await removeCases(ctx, tenant, tafID);
   for (const key of [doorKeys.doors(tenant, tafID), doorKeys.knocks(tenant, tafID), doorKeys.sent(tenant, tafID), doorKeys.pending(tenant, tafID)]) await ctx.doors.store.remove(key);
 }
 

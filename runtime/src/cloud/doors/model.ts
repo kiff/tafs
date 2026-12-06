@@ -158,6 +158,8 @@ export interface Arrival {
   text: string;
   /** Attachments it carried: v1 reads text only, and says so. */
   attachments: number;
+  /** Their file names, as the sender wrote them; kept on its case only where cases keep mail (cases.ts). */
+  attachmentNames?: string[];
   thread: ThreadRef;
   /** Messages with the same thread key go on in the same chat. */
   threadKey: string;
@@ -211,6 +213,8 @@ export interface Reply {
   next_at?: string;
   /** The places its result has reached, or given up on, so a later try sends only the rest. */
   done?: string[];
+  /** The case its message belongs to (cases.ts): a reply sent goes on its timeline. */
+  case?: string;
 }
 
 /** How a door's reply went, for the chat's stamp. */
@@ -250,6 +254,11 @@ export interface HeldReply {
   cant_do?: "no_app" | "needs_setup" | "other" | "unfinished" | "partial";
   /** For `needs_setup`, what the taf needs from the owner, from a closed list: never its own words. */
   needs?: Need[];
+  /**
+   * The taf's one-line reason for what it proposes, in its own words (work#358 §5.2): written after reading a stranger's
+   * mail, so served only as the taf's, as plain text, and never deciding which actions a case offers (cases.ts).
+   */
+  reason?: string;
 }
 
 /** What a taf may say it needs from the owner to answer a door's writer: KIFF's words name each, never the taf's. */
@@ -340,6 +349,10 @@ export const doorKeys = {
   unsent: (tenant: string, taf: string, run: string) => `${tenant}#door-unsent#${taf}#${run}`,
   sent: (tenant: string, taf: string) => `${tenant}#door-sent#${taf}`,
   knocks: (tenant: string, taf: string) => `${tenant}#door-knocks#${taf}`,
+  /** One case: a mail conversation through a door, its timeline and how it was closed (cases.ts). */
+  case: (tenant: string, taf: string, id: string) => `${tenant}#door-case#${taf}#${id}`,
+  /** A taf's cases, newest activity first: ids only. */
+  cases: (tenant: string, taf: string) => `${tenant}#door-cases#${taf}`,
   /** An app's event that completes a call no run waits on yet, by what the run will wait on (the slow-tools design). */
   earlyEvent: (tenant: string, grant: string, event: string, key: string) => `${tenant}#app-event-early#${grant}#${event}#${key}`,
   /** An app's event that answered a run's wait, by planque's event id: a delivery repeated answers the same, and starts no run. */
