@@ -20,6 +20,7 @@ playAppUpdate = "2.1.0"
 codeScanner = "16.1.0"
 credentials = "1.5.0"
 zxing = "3.5.3"
+okhttp = "4.12.0"
 googleServices = "4.6.0"
 junit = "4.13.2"
 # The watch's store screenshots, drawn on the JVM (docs/watch-wear.md): test-only.
@@ -56,6 +57,7 @@ firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging
 play-app-update-ktx = { group = "com.google.android.play", name = "app-update-ktx", version.ref = "playAppUpdate" }
 play-services-code-scanner = { group = "com.google.android.gms", name = "play-services-code-scanner", version.ref = "codeScanner" }
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 # Making a kiff.dev passkey on the phone (Credential Manager), and the same on Android 11 to 13 through Play services.
 androidx-credentials = { module = "androidx.credentials:credentials", version.ref = "credentials" }
 androidx-credentials-play-services-auth = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "credentials" }
