@@ -2537,6 +2537,7 @@
     <string name="settings_find_time_zone">একটি সময় অঞ্চল খুঁজুন</string>
     <string name="settings_kiff_account">KIFF অ্যাকাউন্ট</string>
     <string name="settings_language_device">এই %1$s-এর ভাষা</string>
+    <string name="settings_language_direction_next_open">শব্দগুলো এখনই বদলে যায়। পরের বার tafs খুললে বিন্যাস ঘুরে যাবে।</string>
     <string name="settings_language_title">ভাষা</string>
     <string name="settings_legal">আইনি</string>
     <string name="settings_legal_in_english">%1$s (ইংরেজিতে)</string>

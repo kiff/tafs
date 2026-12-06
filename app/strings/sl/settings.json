@@ -91,6 +91,7 @@
   "settings.find_time_zone": "Poišči časovni pas",
   "settings.kiff_account": "Račun KIFF",
   "settings.language_device": "Jezik te naprave ({device})",
+  "settings.language_direction_next_open": "Besede se spremenijo takoj. Postavitev se bo obrnila, ko boste naslednjič odprli tafs.",
   "settings.language_title": "Jezik",
   "settings.legal": "Pravno",
   "settings.legal_in_english": "{label} (v angleščini)",

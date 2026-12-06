@@ -879,7 +879,7 @@ struct LoopCardView: View {
 
 struct AskCoachCardView: View {
     /// Its button, the same as Android's.
-    static let askWord = Words.Coach.ask
+    static var askWord: String { Words.Coach.ask }
     let text: String
     let ask: (() -> Void)?
     var body: some View {

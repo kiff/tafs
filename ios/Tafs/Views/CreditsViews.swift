@@ -122,10 +122,10 @@ struct CreditsPanel: View {
         }
     }
 
-    static let title = Words.Usage.credits
-    static let thisPeriod = Words.Usage.thisPeriod
-    static let lastPeriod = Words.Usage.lastPeriod
-    static let unread = Words.Usage.lastPeriodCreditsCouldNot
+    static var title: String { Words.Usage.credits }
+    static var thisPeriod: String { Words.Usage.thisPeriod }
+    static var lastPeriod: String { Words.Usage.lastPeriod }
+    static var unread: String { Words.Usage.lastPeriodCreditsCouldNot }
 }
 
 /// One taf's credits in a period, with its runs, newest first: each in tafs cloud's words, and
@@ -176,8 +176,8 @@ struct TafCreditsView: View {
         .refreshable { await model.readTafCredits(taf, previous: previous) }
     }
 
-    static let more = Words.Usage.moreRuns
-    static let unread = Words.Usage.runsCouldNotReadPull
+    static var more: String { Words.Usage.moreRuns }
+    static var unread: String { Words.Usage.runsCouldNotReadPull }
 }
 
 /// One run: tafs cloud's words and when; it opens the run's request while `opens` says so.

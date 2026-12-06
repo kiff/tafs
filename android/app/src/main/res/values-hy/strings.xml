@@ -2537,6 +2537,7 @@
     <string name="settings_find_time_zone">Գտեք ժամային գոտի</string>
     <string name="settings_kiff_account">KIFF հաշիվ</string>
     <string name="settings_language_device">Այս սարքի լեզուն (%1$s)</string>
+    <string name="settings_language_direction_next_open">Բառերը փոխվում են հիմա։ Դասավորությունը կշրջվի, երբ հաջորդ անգամ բացեք tafs-ը։</string>
     <string name="settings_language_title">Լեզու</string>
     <string name="settings_legal">Իրավական</string>
     <string name="settings_legal_in_english">%1$s (անգլերեն)</string>

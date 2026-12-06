@@ -2465,6 +2465,7 @@
     <string name="settings_find_time_zone">尋找時區</string>
     <string name="settings_kiff_account">KIFF 帳號</string>
     <string name="settings_language_device">這部%1$s的語言</string>
+    <string name="settings_language_direction_next_open">文字會立即變更。版面方向會在下次開啟 tafs 時變更。</string>
     <string name="settings_language_title">語言</string>
     <string name="settings_legal">法律資訊</string>
     <string name="settings_legal_in_english">%1$s（英文）</string>

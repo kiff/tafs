@@ -2465,6 +2465,7 @@
     <string name="settings_find_time_zone">ស្វែងរកល្វែងម៉ោង</string>
     <string name="settings_kiff_account">គណនី KIFF</string>
     <string name="settings_language_device">ភាសារបស់ %1$s នេះ</string>
+    <string name="settings_language_direction_next_open">ពាក្យផ្លាស់ប្តូរឥឡូវនេះ។ ប្លង់នឹងប្តូរទិសនៅពេលអ្នកបើក tafs លើកក្រោយ។</string>
     <string name="settings_language_title">ភាសា</string>
     <string name="settings_legal">ផ្លូវច្បាប់</string>
     <string name="settings_legal_in_english">%1$s (ជាភាសាអង់គ្លេស)</string>

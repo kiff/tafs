@@ -91,6 +91,7 @@
   "settings.find_time_zone": "Find a time zone",
   "settings.kiff_account": "KIFF account",
   "settings.language_device": "This {device|possessive} language",
+  "settings.language_direction_next_open": "The words change now. The layout turns the next time you open tafs.",
   "settings.language_title": "Language",
   "settings.legal": "Legal",
   "settings.legal_in_english": "{label} (in English)",

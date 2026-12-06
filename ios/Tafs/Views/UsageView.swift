@@ -227,9 +227,9 @@ struct UsageView: View {
     }
 
     /// The account's screen: its plan, and what the period used.
-    static let title = Words.Usage.title
-    static let askAdmin = Words.Usage.Requests.askAdmin
-    static let raiseLimit = Words.Usage.raiseLimitButton
+    static var title: String { Words.Usage.title }
+    static var askAdmin: String { Words.Usage.Requests.askAdmin }
+    static var raiseLimit: String { Words.Usage.raiseLimitButton }
 
     /// The colour of tafs cloud's tone: `waiting` in red, `warning` in amber, else calm.
     static func color(_ tone: String, calm: Color = Theme.ink) -> Color {
@@ -422,9 +422,9 @@ struct BalancePanel: View {
         }
     }
 
-    static let buyCredits = Words.Usage.buy
-    static let choosePlan = Words.Usage.choosePlan
-    static let readAgain = Words.Usage.readAgain
+    static var buyCredits: String { Words.Usage.buy }
+    static var choosePlan: String { Words.Usage.choosePlan }
+    static var readAgain: String { Words.Usage.readAgain }
     /// After a raise whose read failed (docs/accounts.md › In the apps).
-    static let readSince = Words.Usage.raisedUnread
+    static var readSince: String { Words.Usage.raisedUnread }
 }

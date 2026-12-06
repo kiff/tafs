@@ -25,6 +25,7 @@
   "settings.devices.sign_out_named": "Encerrar a sessão de {device}?",
   "settings.devices.sign_out_prompt": "Encerrar a sessão de {device} na sua conta",
   "settings.devices.sign_out_this": "Encerrar a sessão deste dispositivo?",
+  "settings.language_direction_next_open": "As palavras mudam agora. O layout se inverte na próxima vez que você abrir o tafs.",
   "settings.mode_kiff": "Conectado com o KIFF",
   "settings.mode_signed_out": "Sessão encerrada",
   "settings.sign_in_again_confirm.body_device": "Este {device} encerra primeiro a sessão no KIFF, e depois faz login novamente no seu navegador.",
