@@ -148,6 +148,9 @@ test("a call: redeemed with the relay's token, Voice Live opened with its own, t
   await until(() => r.apis.calls.some((c) => c.path === "/v1/auth/device/logout"));
   const end = r.apis.calls.find((c) => c.path === "/v1/voice/calls/call1/end")!;
   assert.equal(end.body.reason, "hangup");
+  // The end goes with the relay's own token and the call's credential: it works after the call's session is gone.
+  assert.equal(end.auth, "Bearer relay-token");
+  assert.equal(end.credential, "call1.secret");
   assert.ok(r.got.some((m) => (m as { type?: string; reason?: string }).type === "ended" && (m as { reason: string }).reason === "hangup"));
   for (const l of r.logs) assert.doesNotMatch(JSON.stringify(l), /dentist|vs|tk|secret|token/);
   // The messages the app got, in order; each message id fixed with its shape kept.
@@ -202,4 +205,37 @@ test("a failed opening of Voice Live logs a fixed code, never the error's own wo
   await until(() => noSocket.logs.some((l) => l.event === "voice_failed"));
   assert.equal(noSocket.logs.find((l) => l.event === "voice_failed")?.code, "voice_connect");
   for (const l of [...noToken.logs, ...noSocket.logs]) assert.doesNotMatch(JSON.stringify(l), /secret|login\.example|refused at/);
+});
+
+test("checks that all fail end the call by 30 s, counted above 0", async () => {
+  const apis = fakeAPIs({ check: () => new Response(JSON.stringify({ code: "voice_busy" }), { status: 503 }) });
+  const r = await relay({ apis, timing: { helloMs: 200, cancelWindowMs: 50, checkMs: 100, noAckMs: 1200 } });
+  r.ws.send(hello);
+  await until(() => r.got.some((m) => (m as { type?: string }).type === "ended"), 4000);
+  const checks = apis.calls.filter((c) => c.path.endsWith("/check")).length;
+  assert.ok(checks >= 2, `${checks} checks before the end`);
+  const end = apis.calls.find((c) => c.path.endsWith("/end"))!;
+  assert.equal(end.body.reason, "error");
+  assert.ok((end.body.seconds as number) > 0, `ended at ${end.body.seconds} s`);
+});
+
+test("a check that hangs ends the call too, when no check has been acknowledged for 30 s", async () => {
+  const apis = fakeAPIs({ check: () => new Promise<Response>(() => undefined) as unknown as Response });
+  const r = await relay({ apis, timing: { helloMs: 200, cancelWindowMs: 50, checkMs: 100, noAckMs: 600 } });
+  r.ws.send(hello);
+  await until(() => r.got.some((m) => (m as { type?: string }).type === "ended"), 4000);
+  assert.equal(apis.calls.find((c) => c.path.endsWith("/end"))!.body.reason, "error");
+});
+
+test("the call's end logs Voice Live's token counts with its seconds, and nothing anyone said", async () => {
+  const r = await relay();
+  r.ws.send(hello);
+  await until(() => r.got.some((m) => (m as { state?: string }).state === "listening"));
+  const usage = { total_tokens: 180, input_tokens: 120, output_tokens: 60, input_token_details: { text_tokens: 20, audio_tokens: 100, cached_tokens: 40 }, output_token_details: { text_tokens: 10, audio_tokens: 50 } };
+  r.voice.emit({ type: "response.done", response: { status: "completed", usage } });
+  r.voice.emit({ type: "response.done", response: { status: "completed", usage } });
+  r.voice.emit({ type: "response.done", response: { status: "completed", usage: { input_token_details: { text_tokens: "many" } } } });
+  r.ws.send(JSON.stringify({ type: "hangup" }));
+  await until(() => r.logs.some((l) => l.event === "ended"));
+  assert.deepEqual(r.logs.find((l) => l.event === "ended"), { call: "call1", event: "ended", reason: "hangup", seconds: 1, in_text: 40, in_audio: 200, in_cached: 80, out_text: 20, out_audio: 100 });
 });
