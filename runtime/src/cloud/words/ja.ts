@@ -610,6 +610,7 @@ export const ja: Words = {
   case_reply_myself: "自分で返信",
   case_close: "閉じる",
   case_archive: "アーカイブ",
+  case_keep: "残す",
   case_undo: "元に戻す",
   case_pair: "登録",
   case_do_it: "実行する",

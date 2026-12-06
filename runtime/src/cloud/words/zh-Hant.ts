@@ -603,6 +603,7 @@ export const zhHant: Words = {
   case_reply_myself: "自己回覆",
   case_close: "關閉",
   case_archive: "封存",
+  case_keep: "保留",
   case_undo: "復原",
   case_pair: "配對",
   case_do_it: "去做",

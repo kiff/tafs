@@ -670,6 +670,7 @@ export const en = {
   case_reply_myself: "Reply myself",
   case_close: "Close",
   case_archive: "Archive",
+  case_keep: "Keep",
   case_undo: "Undo",
   case_pair: "Pair",
   case_do_it: "Do it",

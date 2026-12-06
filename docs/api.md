@@ -273,7 +273,7 @@ See [doors.md](doors.md). Reading and changing both need managing the taf: someo
 
 | Route | What |
 |---|---|
-| `GET /v1/tafs/{id}/doors` | The taf's doors, each with its `words` (`state`, `tap`, `settings`, and `pair_hint`, `pair_from_knock?` on a door that holds keys), the apps a door can open on here (a bot door's with `bot: {provider, words: {none, pick}}`), and its open knocks, each with its door's `label` |
+| `GET /v1/tafs/{id}/doors` | The taf's doors, each with its `words` (`state`, `tap`, `settings`, and `pair_hint`, `pair_from_knock?` on a door that holds keys), the apps a door can open on here (a bot door's with `bot: {provider, words: {none, pick}}`), and its open knocks, each with its door's `label`; while cases are kept, a held reply, writer or knock a case covers is on its case only ([doors.md](doors.md#cases)) |
 | `POST /v1/tafs/{id}/doors` | `{app, code?, phone_number_id?, waba_id?}`: turn a door on |
 | `PATCH /v1/tafs/{id}/doors/{door}` | `{open}` |
 | `DELETE /v1/tafs/{id}/doors/{door}` | Remove it |
@@ -282,7 +282,7 @@ See [doors.md](doors.md). Reading and changing both need managing the taf: someo
 | `POST /v1/tafs/{id}/doors/knocks/{knock}` | `{action: do \| pair \| ignore, say?}`; `do` and `pair` are 409 `drive_on` while Coach drives the app ([drive.md](drive.md#coach-never-confirms)) |
 | `GET /v1/tafs/{id}/cases` | The taf's mail threads from its doors, one case each: `{cases: [{id, door, app, label, from, name?, subject?, status, proposal?, closed?, at, messages, actions: [{id, label}]}]}`, waiting on the owner first ([doors.md](doors.md#cases)) |
 | `GET /v1/tafs/{id}/cases/{case}` | One case: the same, with its `messages` and the taf's `proposal` (`draft: {to, name?, subject, text, text_sha256}`, or what it needs, and its `reason` when it wrote one) |
-| `POST /v1/tafs/{id}/cases/{case}/actions` | `{action, text?, text_sha256?, say?}`: an action the case offers now, else 409 `action_not_offered`; `send` and `reply_myself` signed, bound to the text's SHA-256; `archive` answers `undo_until` |
+| `POST /v1/tafs/{id}/cases/{case}/actions` | `{action, text?, text_sha256?, say?}`: an action the case offers now, else 409 `action_not_offered`; the actions marked `signed` (`send`, `reply_myself`) take `KIFF-Device-Signature` or `KIFF-Passkey-Assertion`, bound to the lowercase hex SHA-256 of the text's exact UTF-8 bytes; `archive` answers `undo_until`; `keep` drops an archive proposal ([doors.md](doors.md#cases)) |
 
 ### Called by other services
 
