@@ -332,7 +332,8 @@ final class DoorsModel: ObservableObject {
         let body: Data
         switch action.id {
         case "send":
-            guard let draft = view.proposal?.draft else { return false }
+            // Never sent while its reasons can't all be read.
+            guard view.proposal?.concernsUnread != true, let draft = view.proposal?.draft else { return false }
             // An edit cleared to nothing sends nothing.
             if let text, text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return false }
             guard draft.drawnAsServed, let b = TafsCloud.sendBody(draft, edited: text) else { await open(case: view.id); return false }

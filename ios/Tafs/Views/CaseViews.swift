@@ -53,6 +53,17 @@ struct CaseThreadView: View {
                 }
                 .accessibilityIdentifier("case-reason")
             }
+            // Why the draft was held, in tafs cloud's words, before the draft and Send: one tap would send what they name.
+            ForEach(Array((view.proposal?.concerns ?? []).enumerated()), id: \.offset) { _, concern in
+                Text(concern).scaledFont(13, weight: .semibold).foregroundColor(Theme.amberText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("case-concern")
+            }
+            if view.proposal?.concernsUnread == true {
+                Text(Words.Door.heldReasonUnread).scaledFont(13, weight: .semibold).foregroundColor(Theme.amberText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("case-concern-unread")
+            }
             if let draft = view.proposal?.draft {
                 Panel(stroke: Theme.amber.opacity(0.45)) {
                     if !draft.subject.isEmpty {

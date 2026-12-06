@@ -53,7 +53,10 @@ extension TafsCloud {
 
         /// The buttons this case draws, in tafs cloud's order: only ones this build can take, each with a label; a signed one
         /// only with tafs cloud's prompt words (nothing is signed under the app's own); Edit only beside Send (as Android).
-        var drawnActions: [Action] {
+        /// Send isn't drawn while a held draft's reasons can't all be read: one tap would send what they name.
+        var drawnActions: [Action] { offeredActions.filter { $0.id != "send" || proposal?.concernsUnread != true } }
+
+        private var offeredActions: [Action] {
             let blank = { (s: String?) in (s ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
             let shown = actions.filter { TafsCloud.caseActionsKnown.contains($0.id) && !blank($0.label) && (!$0.isSigned || !blank($0.prompt)) }
             return shown.filter { $0.id != "edit" || shown.contains { $0.id == "send" } }
@@ -75,7 +78,12 @@ extension TafsCloud {
             /// Why the taf couldn't answer (`no_app`, …), in tafs cloud's word, and what it needs.
             var cantDo: String? = nil
             var needs: [String]? = nil
-            enum CodingKeys: String, CodingKey { case kind, reason, draft, cantDo = "cant_do", needs }
+            /// Why a held draft was held (a link off the door's list, another address, an app named), in tafs cloud's words,
+            /// read as a held reply's are: anything that isn't a list of lines with words leaves Send undrawn.
+            var concernList: ConcernList? = nil
+            enum CodingKeys: String, CodingKey { case kind, reason, draft, cantDo = "cant_do", needs, concernList = "concerns" }
+            var concerns: [String] { concernList?.lines ?? [] }
+            var concernsUnread: Bool { concernList?.unread ?? false }
         }
 
         /// The taf's one line for the owner, labelled as the taf's ("Note from Refunds"), plain text. It decides nothing.
