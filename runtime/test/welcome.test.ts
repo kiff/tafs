@@ -54,34 +54,36 @@ describe("the first-run welcome shows once per person, kept on their record", ()
 
   it("is unseen until the person says so, then seen on every later read, its first time kept", async () => {
     const w = world();
-    expect(await w.call("GET")).toMatchObject({ status: 200, body: { welcome: { seen: false } } });
-    expect(await w.call("POST")).toMatchObject({ status: 200, body: { welcome: { seen: true, seen_at: NOW.toISOString() } } });
+    expect(await w.call("GET")).toMatchObject({ status: 200, body: { welcome: { show: true } } });
+    expect(await w.call("POST")).toMatchObject({ status: 200, body: { welcome: { show: false, seen_at: NOW.toISOString() } } });
     w.later(86_400_000);
     // A second Let's go (another device, an older cache) changes nothing.
-    expect(await w.call("POST")).toMatchObject({ status: 200, body: { welcome: { seen: true, seen_at: NOW.toISOString() } } });
-    expect(await w.call("GET")).toMatchObject({ status: 200, body: { welcome: { seen: true, seen_at: NOW.toISOString() } } });
+    expect(await w.call("POST")).toMatchObject({ status: 200, body: { welcome: { show: false, seen_at: NOW.toISOString() } } });
+    expect(await w.call("GET")).toMatchObject({ status: 200, body: { welcome: { show: false, seen_at: NOW.toISOString() } } });
   });
 
   it("is each person's own: someone else on the same account still sees it once", async () => {
     const w = world();
     await w.call("POST", "ana");
-    expect(await w.call("GET", "ben")).toMatchObject({ status: 200, body: { welcome: { seen: false } } });
+    expect(await w.call("GET", "ben")).toMatchObject({ status: 200, body: { welcome: { show: true } } });
     expect(await w.coach.get(welcomeKey("t_acme", "u_ana"))).toBeTruthy();
     expect(await w.coach.get(welcomeKey("t_acme", "u_ben"))).toBeUndefined();
   });
 
-  it("needs a signed-in person, and a record that can't be kept is refused, never reported as seen", async () => {
+  it("needs a signed-in person, and a record that can't be kept is refused, and with no store nothing is shown", async () => {
     const w = world();
     expect((await w.call("GET", "nobody")).status).toBe(401);
     expect((await w.call("POST", "nobody")).status).toBe(401);
     const bare = world({ store: false });
     expect((await bare.call("POST")).status).toBe(503);
-    expect(await bare.call("GET")).toMatchObject({ status: 200, body: { welcome: { seen: false } } });
+    expect(await bare.call("GET")).toMatchObject({ status: 200, body: { welcome: { show: false } } });
   });
 
-  it("reads something unreadable as unseen", async () => {
+  it("reads something unreadable as unseen, and a read that fails shows nothing", async () => {
     const w = world();
     await w.coach.put(welcomeKey("t_acme", "u_ana"), { at: 7 }, new Date(NOW.getTime() + 86_400_000));
-    expect(await w.call("GET")).toMatchObject({ status: 200, body: { welcome: { seen: false } } });
+    expect(await w.call("GET")).toMatchObject({ status: 200, body: { welcome: { show: true } } });
+    w.coach.get = async () => { throw new Error("store down"); };
+    expect(await w.call("GET")).toMatchObject({ status: 200, body: { welcome: { show: false } } });
   });
 });

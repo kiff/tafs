@@ -12,20 +12,31 @@ const WELCOME_KEPT_MS = 10 * 365 * 24 * 3600_000;
 /** Where one person's "seen" is kept. */
 export const welcomeKey = (tenant: string, subject: string) => `${tenant}#welcome-seen#${subject}`;
 
-/** What the apps read: whether this person has seen the welcome, and when they first did. */
-export interface WelcomeView { seen: boolean; seen_at?: string }
+/**
+ * What the apps read: `show` is true only until this person's first Let's go, then false with when that was. An app
+ * that finds no `show` (an older tafs cloud, a 404) draws no sheet.
+ */
+export interface WelcomeView { show: boolean; seen_at?: string }
 
-/** Whether this person has seen the welcome. Nothing kept, or nothing readable, reads as not seen. */
+/**
+ * Whether to show this person the welcome. Nothing kept means not seen yet: show it. A read that fails, or no store,
+ * shows nothing: missing the sheet once is better than showing it to someone who has seen it.
+ */
 export async function welcomeOf(store: CoachStore | undefined, tenant: string, subject: string): Promise<WelcomeView> {
-  if (!store) return { seen: false };
-  const kept = await store.get(welcomeKey(tenant, subject)).catch(() => undefined) as { at?: unknown } | undefined;
-  return typeof kept?.at === "string" ? { seen: true, seen_at: kept.at } : { seen: false };
+  if (!store) return { show: false };
+  let kept: { at?: unknown } | undefined;
+  try {
+    kept = await store.get(welcomeKey(tenant, subject)) as { at?: unknown } | undefined;
+  } catch {
+    return { show: false };
+  }
+  return typeof kept?.at === "string" ? { show: false, seen_at: kept.at } : { show: true };
 }
 
 /** Records that this person has seen it. The first time stays: seeing it again changes nothing. */
 export async function markWelcomeSeen(store: CoachStore, tenant: string, subject: string, now: Date): Promise<WelcomeView> {
   const seen = await welcomeOf(store, tenant, subject);
-  if (seen.seen) return seen;
+  if (!seen.show) return seen;
   await store.put(welcomeKey(tenant, subject), { at: now.toISOString() }, new Date(now.getTime() + WELCOME_KEPT_MS));
-  return { seen: true, seen_at: now.toISOString() };
+  return { show: false, seen_at: now.toISOString() };
 }

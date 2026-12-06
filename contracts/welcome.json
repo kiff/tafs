@@ -8,7 +8,7 @@
       "status": 200,
       "body": {
         "welcome": {
-          "seen": false
+          "show": true
         }
       }
     },
@@ -19,7 +19,7 @@
       "status": 200,
       "body": {
         "welcome": {
-          "seen": true,
+          "show": false,
           "seen_at": "2026-12-06T21:00:00.000Z"
         }
       }
@@ -31,7 +31,7 @@
       "status": 200,
       "body": {
         "welcome": {
-          "seen": true,
+          "show": false,
           "seen_at": "2026-12-06T21:00:00.000Z"
         }
       }
