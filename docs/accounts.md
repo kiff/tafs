@@ -555,6 +555,10 @@ above. The app shows the words. Builds from before this show `words` as for any 
     With no `currency` (a tafs cloud from before it), or one the shared table gives no digits or doesn't list, there's no
     line, never an assumed currency or digits (Android: `BalanceRaise.limitNow`, checked against the table by
     `Iso4217VectorTest`).
+  - **No line, no Raise** (Android; Windows and Linux already): without the limit now drawn, "The limit can't be raised from
+    here right now." (`card.limit_can_not_raised_right`) stands in the button's place, on Plan & usage and on a request for
+    a raise, and nothing is signed: the raise names only a limit the screen showed (`BalanceRaise.signedFrom`). A request
+    for a raise draws the limit now beside its Raise too.
 - **Settings' Plan card** shows `plan_line` in `plan_tone`'s colour, and opens Plan & usage.
   **Home** shows `home_line` when it's set. Both are read with each refresh.
 - **A chat or Run now refused** for credits shows its `words`, with no button, except a chat

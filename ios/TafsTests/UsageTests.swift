@@ -53,7 +53,13 @@ final class UsageTests: XCTestCase {
                      #"{"words":"Raise","currency":"EUR"}"#] {
             let offer = try KIFFClient.decoder.decode(Offer.self, from: Data(json.utf8))
             XCTAssertNil(offer.limitNowLine, json)
+            XCTAssertFalse(offer.drawn, "no Raise without the limit now drawn: \(json)")
         }
+        XCTAssertTrue(euros.drawn)
+        XCTAssertTrue(yen.drawn, "drawn at 0 digits")
+        XCTAssertFalse(unknown.drawn, "an unlisted code is no Raise")
+        let gold = try KIFFClient.decoder.decode(Offer.self, from: Data(#"{"words":"Raise","from_cents":5000,"currency":"XAU"}"#.utf8))
+        XCTAssertFalse(gold.drawn, "a code ISO gives no digits is no Raise")
     }
 
     /// Waiting, with no plan bounding it, and what the store may sell: a part the app can't read

@@ -2,6 +2,7 @@ package bot.tafs.app
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import bot.tafs.app.app.AppState
@@ -12,6 +13,8 @@ import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.model.ApprovalReadiness
 import bot.tafs.app.model.ApprovalWords
 import bot.tafs.app.model.UsageWords
+import bot.tafs.app.model.Words
+import bot.tafs.app.views.USAGE_RAISE_UNDRAWN
 import bot.tafs.app.views.AccountActions
 import bot.tafs.app.views.BalancePanel
 import bot.tafs.app.views.ProvideApprovalReadiness
@@ -31,9 +34,9 @@ class RaisePanelTest {
 
   private val raiseWords = "Raise the spend limit by one step"
 
-  private fun balance(raise: Boolean, warning: String) = KiffClient.json.decodeFromString<Balance>(
+  private fun balance(raise: Boolean, warning: String, currency: String? = "EUR") = KiffClient.json.decodeFromString<Balance>(
     """{"balance":{"state":"waiting","why":"limit_reached","meter_pct":100,"words":"Company · 4 seats · the spend limit is used",
-       "warning":"$warning","raise":${if (raise) """{"words":"$raiseWords","from_cents":8000}""" else "null"}},
+       "warning":"$warning","raise":${if (raise) """{"words":"$raiseWords","from_cents":8000${currency?.let { ",\"currency\":\"$it\"" } ?: ""}}""" else "null"}},
        "plan_line":"Company · waiting: the spend limit is reached","plan_tone":"waiting"}""",
   )
 
@@ -57,6 +60,14 @@ class RaisePanelTest {
     rule.onNodeWithText(raiseWords).assertIsDisplayed().performClick()
     rule.waitForIdle()
     assertEquals(1, raised)
+  }
+
+  @Test fun aRaiseWithNoFigureToShowSaysSoInRaisesPlace() {
+    show(balance(raise = true, warning = "Your tafs are waiting.", currency = null))
+    assertEquals("nothing is offered from a limit the screen can't show", 0, count(raiseWords))
+    rule.onNodeWithTag(USAGE_RAISE_UNDRAWN).assertIsDisplayed()
+    rule.onNodeWithText(Words.Card.limitCanNotRaisedRight).assertIsDisplayed()
+    assertEquals(0, raised)
   }
 
   @Test fun anyoneElseReadsWhoCanAndNoButton() {

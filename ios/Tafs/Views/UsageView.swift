@@ -106,7 +106,7 @@ struct UsageView: View {
                         HStack(spacing: 10) {
                             if r.kind == "raise" {
                                 // Raising answers every open request for one: only where tafs cloud offers it.
-                                if model.balance?.balance.raise != nil, !model.balanceStale {
+                                if model.balance?.balance.raise?.drawn == true, !model.balanceStale {
                                     ApprovalGate {
                                         Button(Self.raiseLimit) { Task { await model.answerRaise() } }
                                             .buttonStyle(PrimaryButtonStyle())
@@ -360,6 +360,10 @@ struct BalancePanel: View {
                     .disabled(reading)
                     .accessibilityIdentifier("balance-read-again")
                 }
+            } else if let raise = line.raise, model.mode == .kiff, !raise.drawn {
+                // The limit now can't be drawn (no currency, or one ISO gives no digits): no Raise, as Windows and
+                // Linux, since the raise signs a `from_cents` the owner wouldn't see.
+                Text(AppModel.noRaise).scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
             } else if let raise = line.raise, model.mode == .kiff {
                 // The limit now, before the tap, beside the offer's words for the new one.
                 if let now = raise.limitNowLine {
