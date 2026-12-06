@@ -12,7 +12,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
@@ -31,8 +36,10 @@ class TappingWhileSettlingTest {
 
   private var asksFirst = 0
   private var plain = 0
+  private var inputMode: androidx.compose.ui.input.InputModeManager? = null
 
   private fun list() = rule.setContent {
+    inputMode = androidx.compose.ui.platform.LocalInputModeManager.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("list")) {
       repeat(30) { Text("row $it", Modifier.fillMaxWidth().height(56.dp)) }
       Text("Plain", Modifier.fillMaxWidth().height(56.dp).tapping { plain += 1 }.testTag("plain"))
@@ -79,5 +86,16 @@ class TappingWhileSettlingTest {
     rule.waitForIdle()
     assertEquals(1, asksFirst)
     assertEquals(1, plain)
+  }
+
+  /** A keyboard or a D-pad reaches the row and presses it, as any other button. */
+  @Test fun aKeyboardFocusesTheRowAndPressesIt() {
+    list()
+    // As a hardware keyboard or a D-pad puts the screen: out of touch mode, where a clickable takes focus.
+    rule.runOnIdle { inputMode!!.requestInputMode(androidx.compose.ui.input.InputMode.Keyboard) }
+    rule.onNodeWithTag("asks", useUnmergedTree = true).performScrollTo().requestFocus()
+    rule.onNodeWithTag("asks", useUnmergedTree = true).assertIsFocused().performKeyInput { pressKey(Key.Enter) }
+    rule.waitForIdle()
+    assertEquals(1, asksFirst)
   }
 }

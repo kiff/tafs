@@ -1862,6 +1862,11 @@ prompt (`PromptClosed`); a lockout, a timeout or a sensor error is not. `AppMode
 - **Remove for good and Discard** keep their own lines, "Not removed. Nothing changed." and "Not discarded. Nothing changed."
 - **A finger not recognized** (the prompt ended without a match, the approval key still good): "Try again, or sign in again if
   your fingerprints changed." (`approval.not_recognized`). Before, a closed prompt said this too, or nothing.
+- **A Coach approval card's fingerprint asked inside its call** (a Card's confirm, signed by the approval key as KIFF takes it,
+  or a confirm after a vendor's sign-in): one that didn't happen (closed, timed out, not recognized) is a `SignerException` out
+  of `makeAskedCall`, never a `failed` result. `approveCoach` puts the line above on the card and reports nothing to tafs cloud,
+  so the approval still waits and Coach never hears a failure it could tell as a refusal; Approve again asks for a fresh
+  fingerprint. Only Decline answers an approval card no.
 
 **What the prompt says** is the last thing read before signing. Connecting an app names the app and
 the taf as the person knows them (`ConnectionWords.connectPrompt`, `giveKeyPrompt`): tafs cloud's
@@ -2450,6 +2455,12 @@ on the left.
 - **A closed disclosure points along the line** (`disclosure`, `Directions.disclosure`): bidi doesn't mirror a text arrow, so
   the "worked" line, Coach's details, a key's details and how a Card counts draw "▸" left to right and "◂" right to left, as
   the right-to-left languages' own words do; open, it's "▾". `RtlTest` refuses a "▸" written in a view.
+- **A row's chevron points towards the line's end** (`forward`, `Directions.forward`/`back`): "›" left to right, "‹" right to
+  left, for every row and line that opens something (Files, a brief's evidence, a record's case, Home's jobs) and the split
+  view's fold handle. `RtlTest` refuses a chevron written in code; the shared words' own "›" (a path such as "Account ›
+  Devices") are the words' to set.
+- **Account's rows read in the screen's direction** (`Action`, `Value`): a row that is a Latin name alone ("Chrome") starts at
+  the start of a right-to-left list, and a short value ("متوقف") never breaks mid-word beside a long label: the label wraps.
 - **What's drawn, slid or dragged by hand mirrors too** (`design/Directions`): Compose mirrors a layout, but not a
   `drawBehind`'s coordinates, a slide's pixels or a drag's delta, which are always from the left. So a job's colour edge is
   on the start side, the Card's ring at the top end corner, and Coach comes in from the end edge (the left, in right to

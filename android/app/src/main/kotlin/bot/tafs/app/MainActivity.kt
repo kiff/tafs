@@ -1449,7 +1449,10 @@ private fun FoldHandle(folded: Boolean, onToggle: () -> Unit) {
   Box(Modifier.width(24.dp).fillMaxHeight()) {
     Box(Modifier.align(Alignment.Center).width(1.dp).fillMaxHeight().background(Theme.line))
     Text(
-      if (folded) "›" else "‹",
+      // Folded, it points the way the list comes back out; open, back towards the start it folds to.
+      (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl).let { rtl ->
+        if (folded) bot.tafs.app.design.Directions.forward(rtl) else bot.tafs.app.design.Directions.back(rtl)
+      },
       style = scaled(18, androidx.compose.ui.text.font.FontWeight.SemiBold, Theme.dim),
       modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp).size(24.dp, 44.dp)
         .clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).background(Theme.panel)

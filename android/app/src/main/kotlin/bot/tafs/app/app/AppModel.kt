@@ -6633,7 +6633,13 @@ class AppModel(
             // KIFF's own requests ride the window only where the button said "Approve" (a tap) or this step opened the window;
             // under "Approve with your fingerprint" every one asks for it.
             kiff.signsInWindow = windowed || shownAsTap
-            var made = makeAskedCall(asked, sitesSig)
+            var made = try {
+              makeAskedCall(asked, sitesSig)
+            } catch (e: SignerException) {
+              // The fingerprint inside the call didn't happen: the card waits, Approve again, and tafs cloud hears nothing.
+              note(c.id, notSigned(e, Words.Common.notDoneUnconfirmed))
+              return true
+            }
             // planque says the window ended before anything was done: a new one, behind the fingerprint, and the call once more.
             if (windowed && made == Came.WindowEnded) {
               kiff.window = null
@@ -6645,7 +6651,12 @@ class AppModel(
               }
               if (generation != accountGeneration) return true
               planque.window = kiff.window?.id
-              made = makeAskedCall(asked)
+              made = try {
+                makeAskedCall(asked)
+              } catch (e: SignerException) {
+                note(c.id, notSigned(e, Words.Common.notDoneUnconfirmed))
+                return true
+              }
             }
             came = made
           }
@@ -6975,6 +6986,11 @@ class AppModel(
   } catch (e: bot.tafs.app.kiff.PlanqueError.WindowRequired) {
     Came.WindowEnded
   } catch (e: CancellationException) {
+    throw e
+  } catch (e: SignerException) {
+    // A fingerprint asked inside the call (a Card's confirm signs with the approval key there) that didn't happen: closed,
+    // timed out, not recognised. Nothing was approved and nothing failed: the caller says so on the card and reports nothing,
+    // so the approval stays waiting. Never "failed", which tafs cloud would tell Coach as a refusal.
     throw e
   } catch (e: Exception) {
     Came.Of("failed", why = e.message ?: "it didn't go through")

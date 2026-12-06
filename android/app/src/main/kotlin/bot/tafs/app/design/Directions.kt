@@ -28,9 +28,23 @@ object Directions {
     rtl -> "◂ "
     else -> "▸ "
   }
+
+  /**
+   * The chevron after a row or a line that opens something: it points towards the line's end, "›" left to right and "‹" right
+   * to left. Like the disclosure arrow, bidi doesn't mirror it, so a right-to-left screen asks for the other one.
+   */
+  fun forward(rtl: Boolean): String = if (rtl) "‹" else "›"
+
+  /** The chevron back towards the line's start: the other one. */
+  fun back(rtl: Boolean): String = forward(!rtl)
 }
 
 /** [Directions.disclosure] in this screen's direction. */
 @androidx.compose.runtime.Composable
 fun disclosure(open: Boolean): String =
   Directions.disclosure(open, androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
+
+/** [Directions.forward] in this screen's direction. */
+@androidx.compose.runtime.Composable
+fun forward(): String =
+  Directions.forward(androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)

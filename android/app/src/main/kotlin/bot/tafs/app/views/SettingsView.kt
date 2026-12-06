@@ -1,5 +1,7 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.forward
+import bot.tafs.app.design.inScreenDirection
 import bot.tafs.app.design.tapping
 import bot.tafs.app.design.tappingWhileSettling
 import bot.tafs.app.model.Words
@@ -220,7 +222,7 @@ fun SettingsSheet(
               if (preferences == null) Action(Words.Settings.readAlerts, Theme.amberText, onLoadAlerts)
               preferences?.kinds?.forEach { choice ->
                 AccountSwitch(choice.title, choice.words, choice.enabled, preferences.enabled && !state.phoneAlertsBusy) { onAlertKind(choice.id, it) }
-                if (choice.id == "answered" && preferences.answering.tafs.isNotEmpty()) Action(preferences.answering.title + " ›", Theme.amberText) { answeringTafs = true }
+                if (choice.id == "answered" && preferences.answering.tafs.isNotEmpty()) Action(preferences.answering.title + " " + forward(), Theme.amberText) { answeringTafs = true }
               }
             }
           }
@@ -455,8 +457,9 @@ private fun LockScreenExample(how: String, words: String) {
 @Composable
 private fun Value(label: String, value: String) {
   Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-    Text(label, style = scaled(16, color = Theme.ink))
-    Text(value, style = scaled(16, color = Theme.dim), modifier = Modifier.padding(start = 8.dp))
+    // The label wraps, never the value: a short value ("Off", "متوقف") stays whole on its line beside a long label.
+    Text(label, style = scaled(16, color = Theme.ink).inScreenDirection(), modifier = Modifier.weight(1f, fill = false))
+    Text(value, style = scaled(16, color = Theme.dim), maxLines = 1, softWrap = false, modifier = Modifier.padding(start = 8.dp))
   }
   HorizontalDivider(color = Theme.line, modifier = Modifier.padding(start = 12.dp))
 }
@@ -469,7 +472,8 @@ private fun Action(label: String, color: Color, onClick: () -> Unit) = Action(la
 private fun Action(label: String, color: Color, asksFirst: Boolean, onClick: () -> Unit) {
   Text(
     label,
-    style = scaled(16, color = color),
+    // In the screen's direction: a row that is a Latin name alone ("Chrome") still starts at the start of a right-to-left list.
+    style = scaled(16, color = color).inScreenDirection(),
     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
       .then(if (asksFirst) Modifier.tappingWhileSettling(onClick).testTag(ASKS_FIRST) else Modifier.tapping(onClick = onClick))
       .padding(horizontal = 12.dp, vertical = 8.dp),
