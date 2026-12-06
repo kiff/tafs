@@ -22,8 +22,29 @@ On Android, `TafsCloud.voiceConsent`, `giveVoiceConsent`, `withdrawVoiceConsent`
 (`kiff/VoiceCall.kt`). Consent A is drawn only whole: its title, body, Allow and Not now, the version in force and a
 SHA-256 that the phone checks is the hash of exactly those words, hashed as tafs cloud does (`VoiceConsentRead.drawable`).
 The yes sends that version and hash, so it always names the words on the screen. A call opens only on a `wss://` address
-with a ticket and a session (`VoiceStart.openable`); the ticket and the session are never printed (`VoiceStart.toString`). The start's refusals are read by their code. No screen draws them yet; the
-Talk button and the call follow once the call's words are in `app/strings`.
+with a ticket and a session (`VoiceStart.openable`); the ticket and the session are never printed (`VoiceStart.toString`).
+
+### On Android
+
+- **Talk:** a taf's chat, never Coach's, shows Talk beside the box once tafs cloud says calls are on (`on`) and consent A is
+  given or can be drawn whole (`app/VoiceCalls.kt`, `VoiceUi.talkable`). The first tap asks for the microphone, then shows
+  consent A if it isn't given; Allow sends the yes and then starts the call. A refused start shows tafs cloud's words for
+  it, or its message, above the box; a microphone refused on the phone says so in the app's words, and nothing starts.
+- **The call** (`views/VoiceViews.kt`, `kiff/VoiceSession.kt`): a full screen with the taf's name, the line on where the
+  voice goes, what the relay says it's doing (connecting, listening, thinking, speaking), the words as heard and the voice's
+  note, and the day's minutes left as tafs cloud counted them at the start. Tapping the middle is the stop; End hangs up;
+  Chat hangs up and goes back to the chat, where the results are. An ended call says so and closes.
+- **The socket** is OkHttp's WebSocket (pinned at 4.12.0), used for nothing else: the platform's TLS as it is, no
+  interceptor or cache, `wss://` only. The hello goes first with the ticket and session, or the call ends after 5 s; the
+  microphone streams only after it. A text the contract doesn't name ends the call; audio that isn't whole 16-bit PCM of at
+  most 16 KB is dropped. A failure is logged as a fixed code, never its text. Every end closes the socket, stops the
+  microphone and the speaker, and lets go of the ticket and session.
+- **Audio** (`kiff/AndroidVoiceAudio.kt`): 16-bit PCM, mono, 24 kHz both ways, in communication mode with the phone's echo
+  cancelling and noise suppression where it has them, on the loudspeaker unless a headset is connected. Nothing is kept.
+- **Account › Voice:** a switch, on while consent A is given. Turning it off withdraws consent A, which ends a call at once;
+  turning it on shows consent A, with no call after it. Signing out hangs up.
+- The month's included minutes, then credits, aren't drawn yet: the start's answer carries only the day's seconds left.
+  They follow once tafs cloud sends them.
 
 ## A call
 

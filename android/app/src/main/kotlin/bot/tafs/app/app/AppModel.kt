@@ -1258,6 +1258,21 @@ class AppModel(
   private val _mascotMotion = MutableStateFlow(bot.tafs.app.design.MascotMotion.simple)
   val mascotMotion: StateFlow<bot.tafs.app.design.MascotMotion> = _mascotMotion
 
+  /** The phone's microphone and speaker for a voice call; the application gives them (none in tests). */
+  var voiceAudio: () -> bot.tafs.app.kiff.VoiceAudio? = { null }
+
+  /**
+   * Voice calls with a taf (docs/voice.md): tafs cloud's voice read, consent A and a call, in their own flow beside [AppState], which
+   * is at the JVM's limit. The call's socket is OkHttp's, opened per call.
+   */
+  val voice = VoiceCalls(
+    cloud,
+    viewModelScope,
+    audio = { voiceAudio() },
+    dialer = bot.tafs.app.kiff.VoiceDialer { url, listener -> bot.tafs.app.kiff.OkHttpVoiceDialer().dial(url, listener) },
+    language = { java.util.Locale.getDefault().toLanguageTag() },
+  )
+
   private val _state = MutableStateFlow(AppState())
   val state: StateFlow<AppState> = _state
 
@@ -2173,6 +2188,8 @@ class AppModel(
   suspend fun signOut(tellKiff: Boolean = true) {
     // Signing out ends a drive at once (docs/drive.md, "When a drive ends").
     drive.stop("signed_out")
+    // And a voice call (docs/voice.md, "The end").
+    voice.signedOut()
     // This phone stops getting the account's alerts, while the session can still say so.
     if (tellKiff && _state.value.mode == Mode.kiff) registeredToken()?.let { token -> runCatching { cloud.unregisterPush(token) } }
     if (tellKiff && _state.value.mode == Mode.kiff) runCatching { kiff.signOut() }
