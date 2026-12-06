@@ -1,0 +1,1 @@
+- **iPhone and iPad:** a taf's mail threads show on its Activity. Each opens on its own: the mails in order, the taf's proposal and its reason, and only the buttons tafs cloud offers (Send and Reply myself behind Face ID).
