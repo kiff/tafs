@@ -50,6 +50,9 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   `included_seconds_left` while a whole minute is left (rounded down), else "This call uses credits: N a minute" from
   `credits_per_minute`. A start without them draws no line. The start's `day_left_seconds`, the day's safety cap, is never
   shown as minutes left.
+- **The language line** (Android): where the start carries `language_line` (a call in the app's language may go badly),
+  the call screen draws it under the minutes line, as tafs cloud wrote it, until the call ends. A start without it, or
+  with a blank one, draws nothing (`VoiceCallState.languageLine`).
 
 ## A call
 

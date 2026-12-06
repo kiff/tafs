@@ -5,6 +5,7 @@ import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.kiff.TafsCloud
 import bot.tafs.app.kiff.VoiceConsentRead
 import bot.tafs.app.kiff.VoiceRefusal
+import bot.tafs.app.kiff.VoiceCallState
 import bot.tafs.app.kiff.VoiceStart
 import java.io.File
 import kotlinx.coroutines.test.runTest
@@ -90,6 +91,18 @@ class VoiceCallTest {
     assertFalse(printed.contains(start.ticket))
     assertFalse(printed.contains(start.voiceSession))
     assertTrue(printed.contains(start.call))
+  }
+
+  @Test fun aStartsLanguageLineReachesTheCallAsItIsAndOnlyWhenSent() {
+    val plain = contract["start"]!!.jsonObject["answer"]!!.jsonObject
+    assertEquals(null, VoiceCallState.of(KiffClient.json.decodeFromString<VoiceStart>(plain.toString())).languageLine)
+    // The contract's low-language start (written by tafs cloud's tests) once it's on main; its shape until then.
+    val line = contract["start_language_line"]?.jsonObject?.get("language_line")?.jsonPrimitive?.content
+      ?: "Your taf may not understand or speak this language well yet. English works best, or switch to the chat."
+    val withLine = kotlinx.serialization.json.JsonObject(plain + ("language_line" to kotlinx.serialization.json.JsonPrimitive(line)))
+    assertEquals(line, VoiceCallState.of(KiffClient.json.decodeFromString<VoiceStart>(withLine.toString())).languageLine)
+    val blank = kotlinx.serialization.json.JsonObject(plain + ("language_line" to kotlinx.serialization.json.JsonPrimitive(" ")))
+    assertEquals(null, VoiceCallState.of(KiffClient.json.decodeFromString<VoiceStart>(blank.toString())).languageLine)
   }
 
   @Test fun theStartSendsTheSpokenLanguageAndAnswersTheSocketTicketAndSession() = runTest {
