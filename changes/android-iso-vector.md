@@ -1,0 +1,1 @@
+- **Android:** the spend limit's decimals come from the apps' shared ISO 4217 table, and a currency it gives no decimals (gold, XDR) or doesn't list (a withdrawn code such as HRK) shows no limit, never one at 2 decimals. Every account is in euros so far. See [docs/accounts.md](../docs/accounts.md).

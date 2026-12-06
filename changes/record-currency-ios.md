@@ -1,0 +1,1 @@
+- **iPhone and iPad:** the Record writes an amount as money only when ISO 4217's own table gives its currency digits, the table every app shares, so a withdrawn currency (HRK) or gold (XAU) is written as its value and unit, and VED is written as money.

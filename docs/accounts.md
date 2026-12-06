@@ -474,9 +474,11 @@ the spend limit, which the samples here leave out:
   `billing.manage`), else `null`. `from_cents` is the limit now, which the raise sends back, in `currency`'s
   smallest unit; `currency` is ISO 4217, the one tafs cloud words every amount in. An app that shows the limit
   now formats `from_cents` in `currency` with its own formatter, in the app's language: never a currency it
-  assumes, and never words of tafs cloud's for that figure. The decimals are ISO 4217's (2 unless ISO says 0,
-  3 or 4, the table tafs cloud's `buying.ts` uses), never the platform's display digits, which for some
-  currencies (IQD in Android's CLDR data) have fewer places than ISO.
+  assumes, and never words of tafs cloud's for that figure. The decimals are ISO 4217's, from the apps' shared
+  table `vectors/currency-digits.json` (2 unless ISO says 0, 3 or 4; tafs cloud's `buying.ts` agrees on every
+  code), never the platform's display digits, which for some currencies (IQD in Android's CLDR data) have fewer
+  places than ISO. A code the table gives no digits (XAU, XDR, XTS and the like) or doesn't list shows no limit;
+  a listed code a phone's own currency data lacks (XCG, ZWG on an older Android) shows as the amount and its code.
 - `buy` is `null`, or `{solo, packs, tiers, first_month, coach}`: what the app may offer this person
   (`billing.manage`) in the store. `solo` is set on an account with no plan billed, and `packs`
   while Solo runs. The products and their store ids come from KIFF's usage read (`store`).
@@ -550,8 +552,9 @@ above. The app shows the words. Builds from before this show `words` as for any 
   - A `limit_changed` refusal reads the balance again too, and offers the raise from the new limit.
   - **The limit now** shows above the button, "The spend limit is €1,200 now." (`usage.raise_limit.from`), formatted by the
     app in its own language from `from_cents` in `raise.currency`, at that currency's own decimals (2 for EUR, 0 for JPY).
-    With no `currency` (a tafs cloud from before it) or one that isn't a known ISO 4217 code, there's no line, never an
-    assumed currency (Android: `BalanceRaise.limitNow`).
+    With no `currency` (a tafs cloud from before it), or one the shared table gives no digits or doesn't list, there's no
+    line, never an assumed currency or digits (Android: `BalanceRaise.limitNow`, checked against the table by
+    `Iso4217VectorTest`).
 - **Settings' Plan card** shows `plan_line` in `plan_tone`'s colour, and opens Plan & usage.
   **Home** shows `home_line` when it's set. Both are read with each refresh.
 - **A chat or Run now refused** for credits shows its `words`, with no button, except a chat
