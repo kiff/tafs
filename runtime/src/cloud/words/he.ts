@@ -645,6 +645,7 @@ export const he: Partial<Words> = {
   case_reply_myself: "אענה בעצמי",
   case_close: "סגירה",
   case_archive: "העברה לארכיון",
+  case_keep: "השארה",
   case_undo: "ביטול",
   case_pair: "צימוד",
   case_do_it: "ביצוע",

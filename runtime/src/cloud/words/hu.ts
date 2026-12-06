@@ -603,6 +603,7 @@ export const hu: Words = {
   case_reply_myself: "Magam válaszolok",
   case_close: "Bezárás",
   case_archive: "Archiválás",
+  case_keep: "Megtartás",
   case_undo: "Visszavonás",
   case_pair: "Párosítás",
   case_do_it: "Elvégzés",

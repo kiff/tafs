@@ -603,6 +603,7 @@ export const hr: Words = {
   case_reply_myself: "Napišite vlastiti odgovor",
   case_close: "Zatvorite",
   case_archive: "Arhivirajte",
+  case_keep: "Zadržite",
   case_undo: "Poništite",
   case_pair: "Uparite",
   case_do_it: "Učinite",

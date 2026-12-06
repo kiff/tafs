@@ -609,6 +609,7 @@ export const nl: Words = {
   case_reply_myself: "Zelf antwoorden",
   case_close: "Sluiten",
   case_archive: "Archiveren",
+  case_keep: "Bewaren",
   case_undo: "Ongedaan maken",
   case_pair: "Koppelen",
   case_do_it: "Doen",

@@ -603,6 +603,7 @@ export const lt: Words = {
   case_reply_myself: "Rašyti savo atsakymą",
   case_close: "Uždaryti",
   case_archive: "Archyvuoti",
+  case_keep: "Palikti",
   case_undo: "Atšaukti",
   case_pair: "Susieti",
   case_do_it: "Atlikti",

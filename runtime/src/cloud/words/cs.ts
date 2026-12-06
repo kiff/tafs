@@ -603,6 +603,7 @@ export const cs: Words = {
   case_reply_myself: "Napsat vlastní odpověď",
   case_close: "Zavřít",
   case_archive: "Archivovat",
+  case_keep: "Ponechat",
   case_undo: "Vrátit",
   case_pair: "Spárovat",
   case_do_it: "Udělat",

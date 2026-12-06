@@ -603,6 +603,7 @@ export const th: Words = {
   case_reply_myself: "ตอบเอง",
   case_close: "ปิด",
   case_archive: "เก็บถาวร",
+  case_keep: "เก็บไว้",
   case_undo: "เลิกทำ",
   case_pair: "จับคู่",
   case_do_it: "ทำเลย",
