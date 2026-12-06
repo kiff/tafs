@@ -603,6 +603,7 @@ export const lv: Words = {
   case_reply_myself: "Rakstīt savu atbildi",
   case_close: "Aizvērt",
   case_archive: "Arhivēt",
+  case_keep: "Paturēt",
   case_undo: "Atsaukt",
   case_pair: "Savienot pārī",
   case_do_it: "Izdarīt",

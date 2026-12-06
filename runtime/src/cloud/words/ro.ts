@@ -603,6 +603,7 @@ export const ro: Words = {
   case_reply_myself: "Răspund eu",
   case_close: "Închideți",
   case_archive: "Arhivați",
+  case_keep: "Păstrați",
   case_undo: "Anulați",
   case_pair: "Asociați",
   case_do_it: "Faceți-o",

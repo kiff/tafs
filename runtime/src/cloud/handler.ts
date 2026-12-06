@@ -67,8 +67,8 @@ import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiCon
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { attachWhys, coachGuard, CONNECTION_TOOL, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
-import { FOR_OWNER_ANY } from "./plain.js";
-import { actOnCase, doorCaseView, listCases } from "./doors/cases.js";
+import { withoutMarks } from "./plain.js";
+import { actOnCase, doorCaseView, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
 import { addAPIDoor, addDoor, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, placesOf, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
 import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn } from "./doors/api.js";
@@ -3612,9 +3612,9 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         const pay = payRuns.get(e.run);
         if (pay?.shown) continue;
         if (pay) pay.shown = true;
-        // A door run's mark for the owner (FOR_OWNER) is for tafs too: the chat shows the reply without it, and a turn that
-        // was the mark alone shows nothing, as the writer got nothing.
-        const own = doorRun ? text.replace(FOR_OWNER_ANY, "").trim() : text;
+        // A door run's marks (FOR_OWNER, its proposal line) are for tafs too: the chat shows the reply without them, and a
+        // turn that was a mark alone shows nothing, as the writer got nothing.
+        const own = doorRun ? withoutMarks(text).trim() : text;
         if (doorRun && !own && !cant?.why) continue;
         const shown = cant?.why ? cantDoLine(wordsIn(lang), cant.why, taf.name, writerName(doorRun!.from), cant.needs) : pay ? pay.line : own;
         const said: ThreadMessage = {
@@ -14487,8 +14487,9 @@ async function caseRoute(event: HTTPEvent, method: string, parts: string[], me: 
   if (method === "POST" && parts.length === 6 && id && parts[5] === "actions") {
     await needTaf(event, me, taf, deps);
     const body = parseBody(event);
-    if (!["close", "archive", "undo"].includes(String(body.action)) && await driving(me, deps)) throw answerIsYours("a case");
-    if (body.action === "send" || body.action === "reply_myself") await doorSigned(event, me, deps);
+    if (!["close", "archive", "keep", "undo"].includes(String(body.action)) && await driving(me, deps)) throw answerIsYours("a case");
+    // The actions the case's answer marks signed, and only those, take the phone's signature or a computer's passkey.
+    if ((SIGNED_ACTIONS as readonly string[]).includes(String(body.action))) await doorSigned(event, me, deps);
     return actOnCase(ctx, owner, taf, id, body);
   }
   throw new HTTPError(404, "not found");
@@ -15206,7 +15207,9 @@ async function logoRoute(key: string, deps: Deps): Promise<PageResponse> {
 /** The taf's open knocks, for its thread: someone without a key wrote, and waits for the owner. */
 async function openKnocks(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<{ knocks?: unknown[] }> {
   if (!deps.doors) return {};
-  const knocks = (await knocksOf(deps.doors.store, me.tenantID, taf.id).catch(() => [])).filter((k) => k.state === "open");
+  // A knock a case covers is on its case only, as in the doors read (cases.ts onCases).
+  const covered = await onCases(doorContext(deps), me.tenantID, taf.id).catch(() => ({ knocks: new Set<string>() }));
+  const knocks = (await knocksOf(deps.doors.store, me.tenantID, taf.id).catch(() => [])).filter((k) => k.state === "open" && !covered.knocks.has(k.id));
   return knocks.length ? { knocks } : {};
 }
 

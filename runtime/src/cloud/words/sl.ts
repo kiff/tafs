@@ -603,6 +603,7 @@ export const sl: Words = {
   case_reply_myself: "Napiši svoj odgovor",
   case_close: "Zapri",
   case_archive: "Arhiviraj",
+  case_keep: "Obdrži",
   case_undo: "Razveljavi",
   case_pair: "Seznani",
   case_do_it: "Naredi",

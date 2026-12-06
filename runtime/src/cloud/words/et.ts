@@ -603,6 +603,7 @@ export const et: Words = {
   case_reply_myself: "Vastan ise",
   case_close: "Sulge",
   case_archive: "Arhiveeri",
+  case_keep: "Jäta alles",
   case_undo: "Võta tagasi",
   case_pair: "Seo",
   case_do_it: "Tee ära",

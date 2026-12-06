@@ -645,6 +645,7 @@ export const ur: Partial<Words> = {
   case_reply_myself: "اپنا جواب لکھیں",
   case_close: "بند کریں",
   case_archive: "آرکائیو کریں",
+  case_keep: "رہنے دیں",
   case_undo: "واپس لیں",
   case_pair: "جوڑیں",
   case_do_it: "کر دیں",

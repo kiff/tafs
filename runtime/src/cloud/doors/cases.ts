@@ -4,10 +4,11 @@ import { type Words, wordsIn } from "../words/index.js";
 import type { Taf } from "../handler.js";
 import { APPS, type DoorApp } from "./apps.js";
 import { replySubject } from "./email.js";
-import { answerHeldReply, answerKnock, defang, heldDraft, DoorError, type DoorsContext, doorsOf, heldRepliesOf, knocksOf, oneLine, type Owner,
+import { answerHeldReply, answerKnock, defang, heldDraft, replyPrompt, type ProposalKind, DoorError, type DoorsContext, doorsOf, heldRepliesOf, knocksOf, oneLine, type Owner,
   plainText, sentOf, textSHA256, update } from "./doors.js";
 import { type Arrival, DOOR, type Door, doorKeys, type HeldReply, type Knock, type Reply, type ThreadRef } from "./model.js";
 import { cut } from "./text.js";
+import { INVISIBLE } from "../plain.js";
 
 /**
  * A door's cases: each mail conversation that came through a door, as one thread the apps draw the same way
@@ -26,8 +27,11 @@ import { cut } from "./text.js";
 export type CaseStatus = "waiting_on_you" | "working" | "handled" | "waiting_on_them" | "closed";
 
 /** Every action a case can offer, by id: the apps map each to a button, with the label tafs cloud sends. */
-export const CASE_ACTIONS = ["send", "edit", "reply_myself", "close", "archive", "undo", "pair", "do_it", "connect_app"] as const;
+export const CASE_ACTIONS = ["send", "edit", "reply_myself", "close", "archive", "keep", "undo", "pair", "do_it", "connect_app"] as const;
 export type CaseActionID = (typeof CASE_ACTIONS)[number];
+
+/** The actions that write to someone outside, so the case route takes a device signature or a passkey for them. */
+export const SIGNED_ACTIONS = ["send", "reply_myself"] as const;
 
 /** How long an archived case can be brought back. */
 export const CASE_UNDO_DAYS = 30;
@@ -79,6 +83,11 @@ export interface Case {
   ended?: string[];
   knocks: string[];
   closed?: { at: string; how: "close" | "archive"; undo_until?: string };
+  /**
+   * The taf's proposal on the case's latest message (doors.ts PROPOSAL): its kind and its own reason, kept as written and
+   * served only through reasonText. A new message clears it; Keep drops an archive proposal.
+   */
+  proposed?: { kind: ProposalKind; reason?: string; run: string; at: string };
   at: string;
 }
 
@@ -141,6 +150,8 @@ export async function noteArrival(ctx: DoorsContext, tenant: string, taf: string
     if (link.run && !c.runs.includes(link.run)) c.runs = [...c.runs, link.run];
     c.thread = a.thread;
     delete c.closed;
+    // A new message is answered afresh: the last one's proposal is over.
+    delete c.proposed;
     c.at = message.at;
     return c;
   });
@@ -167,6 +178,17 @@ export async function noteRunEnded(ctx: DoorsContext, tenant: string, taf: strin
   });
 }
 
+/** The taf proposed what becomes of the case's message, with its own reason (doors.ts proposalIn). */
+export async function noteProposal(ctx: DoorsContext, tenant: string, taf: string, id: string, run: string, p: { kind: ProposalKind; reason: string }): Promise<void> {
+  await writeCase(ctx, tenant, taf, id, (c) => {
+    if (!c) return undefined;
+    // Only the run of the case's latest message proposes: an older run's proposal never covers a newer message.
+    if ([...c.messages].reverse().find((m) => m.dir === "in")?.run !== run) return c;
+    c.proposed = { kind: p.kind, ...(p.reason ? { reason: p.reason } : {}), run, at: ctx.now.toISOString() };
+    return c;
+  });
+}
+
 /** A reply that went out through the door goes on its case, as sent. */
 export async function noteSent(ctx: DoorsContext, tenant: string, taf: string, door: Door, reply: Reply, text: string, by: "taf" | "owner"): Promise<void> {
   if (!reply.case) return;
@@ -179,6 +201,15 @@ export async function noteSent(ctx: DoorsContext, tenant: string, taf: string, d
     c.at = ctx.now.toISOString();
     return c;
   });
+}
+
+/**
+ * What the taf's cases cover while they're kept: their runs, knocks and ids. Every read that also lists held replies,
+ * writers or knocks (the doors read, the taf's chat) leaves these out, so each item is drawn in one place. Empty when off.
+ */
+export async function onCases(ctx: DoorsContext, tenant: string, taf: string): Promise<{ runs: Set<string>; knocks: Set<string>; ids: Set<string> }> {
+  const kept = await casesOn(ctx) ? await casesOf(ctx, tenant, taf) : [];
+  return { runs: new Set(kept.flatMap((c) => c.runs)), knocks: new Set(kept.flatMap((c) => c.knocks)), ids: new Set(kept.map((c) => c.id)) };
 }
 
 /** A taf's cases, newest activity first. */
@@ -200,13 +231,14 @@ export async function removeCases(ctx: DoorsContext, tenant: string, taf: string
  * REASON_CHARS. It is served apart, as the taf's, and never read to decide anything.
  */
 export function reasonText(s: string): string {
-  const flat = oneLine(plainText(s).replace(/[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g, ""), REASON_CHARS);
+  const flat = oneLine(plainText(s).replace(INVISIBLE, ""), REASON_CHARS);
   return defang(flat);
 }
 
 /** What the case route shows of the taf's proposal. */
 export interface Proposal {
-  kind: "draft" | "needs_you";
+  /** `archive`: the taf found nothing to answer, and nothing was sent; Archive or Keep. */
+  kind: "draft" | "needs_you" | "archive";
   /** The taf's own reason, labelled as its words: never the app's or KIFF's voice. */
   reason?: { by: "taf"; label: string; text: string };
   draft?: { to: string; name?: string; subject: string; text: string; text_sha256: string };
@@ -263,7 +295,12 @@ export function actionsOf(s: CaseState, now: Date): CaseActionID[] {
   // Telegram), nothing of the owner's would reach the writer.
   const writes = sendsThrough(s.door);
   if (held && !held.cant_do) return writes ? ["send", "edit", "reply_myself", "close"] : ["close"];
-  if (held?.cant_do) return [...(held.cant_do === "no_app" ? ["connect_app" as const] : []), ...(writes ? ["reply_myself" as const] : []), "close"];
+  // A writer the taf couldn't answer: with a draft of the owner's reply, the same as a draft; without one, the owner's own
+  // words. Either way it's the owner's mail, never sent by the taf.
+  if (held?.cant_do) {
+    const own = writes ? (held.text ? ["send" as const, "edit" as const, "reply_myself" as const] : ["reply_myself" as const]) : [];
+    return [...(held.cant_do === "no_app" ? ["connect_app" as const] : []), ...own, "close"];
+  }
   if (knock) {
     return [
       ...(knock.proof === "pass" && !knock.ours && !knock.paired ? ["pair" as const] : []),
@@ -271,13 +308,16 @@ export function actionsOf(s: CaseState, now: Date): CaseActionID[] {
       "close",
     ];
   }
-  return s.working ? [] : ["archive"];
+  if (s.working) return [];
+  // The taf proposed archiving it: Archive, or Keep it as handled. Archive is still the owner's tap.
+  return s.c.proposed?.kind === "archive" ? ["archive", "keep"] : ["archive"];
 }
 
 function statusOf(s: CaseState): CaseStatus {
   if (s.c.closed) return "closed";
   if (s.held || s.knock) return "waiting_on_you";
-  return s.working ? "working" : "handled";
+  if (s.working) return "working";
+  return s.c.proposed?.kind === "archive" ? "waiting_on_you" : "handled";
 }
 
 function labelOf(w: Words, id: CaseActionID): string {
@@ -287,6 +327,7 @@ function labelOf(w: Words, id: CaseActionID): string {
     case "reply_myself": return w.case_reply_myself;
     case "close": return w.case_close;
     case "archive": return w.case_archive;
+    case "keep": return w.case_keep;
     case "undo": return w.case_undo;
     case "pair": return w.case_pair;
     case "do_it": return w.case_do_it;
@@ -295,20 +336,27 @@ function labelOf(w: Words, id: CaseActionID): string {
 }
 
 function proposalOf(s: CaseState, w: Words, taf: Taf): Proposal | undefined {
-  const reason = (h: HeldReply | undefined) => {
-    const text = h?.reason ? reasonText(h.reason) : "";
+  // The taf's own reason, from the reply it held or from its proposal: always through reasonText, labelled as its words.
+  const said = (raw: string | undefined) => {
+    const text = raw ? reasonText(raw) : "";
     return text ? { reason: { by: "taf" as const, label: w.case_says(taf.name), text } } : {};
   };
-  if (s.held && !s.held.cant_do) {
-    const r = s.held.reply;
-    // The draft as the owner will send it: their own mail, with no AI line.
-    const draft = heldDraft(s.held, taf.writesFor);
-    return { kind: "draft", ...reason(s.held),
-      // To is only the thread's sender: no Cc, and no address the mail names.
-      draft: { to: r.to, ...(r.name ? { name: r.name } : {}), subject: replySubject(r.subject), text: draft, text_sha256: textSHA256(draft) } };
+  // The draft as the owner will send it: their own mail, with no AI line, to the thread's sender only (no Cc, and no
+  // address the mail names).
+  const draftOf = (h: HeldReply) => {
+    const r = h.reply;
+    const text = heldDraft(h, taf.writesFor);
+    return { to: r.to, ...(r.name ? { name: r.name } : {}), subject: replySubject(r.subject), text, text_sha256: textSHA256(text) };
+  };
+  const { held } = s;
+  if (held && !held.cant_do) return { kind: "draft", ...said(held.reason), draft: draftOf(held) };
+  if (held?.cant_do) {
+    const why = { cant_do: held.cant_do, ...(held.needs?.length ? { needs: held.needs } : {}) };
+    // A writer the taf couldn't answer, with the reply it drafted for the owner to send as their own, or none.
+    return held.text ? { kind: "draft", ...said(held.reason), draft: draftOf(held), ...why } : { kind: "needs_you", ...said(held.reason), ...why };
   }
-  if (s.held?.cant_do) return { kind: "needs_you", ...reason(s.held), cant_do: s.held.cant_do, ...(s.held.needs?.length ? { needs: s.held.needs } : {}) };
   if (s.knock) return { kind: "needs_you" };
+  if (!s.working && !s.c.closed && s.c.proposed?.kind === "archive") return { kind: "archive", ...said(s.c.proposed.reason) };
   return undefined;
 }
 
@@ -321,7 +369,10 @@ function rowOf(s: CaseState, w: Words, taf: Taf, now: Date) {
     from: c.from, ...(c.name ? { name: c.name } : {}), ...(c.subject ? { subject: c.subject } : {}),
     status: statusOf(s), ...(proposal ? { proposal: proposal.kind } : {}),
     ...(c.closed ? { closed: c.closed } : {}), at: c.at, messages: c.messages.length,
-    actions: actionsOf(s, now).map((id) => ({ id, label: labelOf(w, id) })),
+    // Signed marks the actions the phone or a computer's passkey signs, so an app that can't sign draws them elsewhere,
+    // with the words the fingerprint prompt shows, as a held reply's card carries them: the app never words it itself.
+    actions: actionsOf(s, now).map((id) => ({ id, label: labelOf(w, id),
+      ...((SIGNED_ACTIONS as readonly string[]).includes(id) ? { signed: true, prompt: replyPrompt(w, c.name || c.from) } : {}) })),
   };
 }
 
@@ -392,6 +443,14 @@ export async function actOnCase(ctx: DoorsContext, owner: Owner, taf: Taf, id: s
       out = { undo_until: closed?.closed?.undo_until };
       break;
     }
+    case "keep":
+      // The owner keeps it: the taf's proposal to archive is over, and the case stands handled.
+      await writeCase(ctx, owner.tenant, taf.id, id, (x) => {
+        if (!x) return undefined;
+        delete x.proposed;
+        return x;
+      });
+      break;
     case "undo":
       await writeCase(ctx, owner.tenant, taf.id, id, (x) => {
         if (!x) return undefined;

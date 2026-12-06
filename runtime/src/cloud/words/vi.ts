@@ -603,6 +603,7 @@ export const vi: Words = {
   case_reply_myself: "Tự trả lời",
   case_close: "Đóng",
   case_archive: "Lưu trữ",
+  case_keep: "Giữ lại",
   case_undo: "Hoàn tác",
   case_pair: "Ghép đôi",
   case_do_it: "Làm việc này",
