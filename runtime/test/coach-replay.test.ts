@@ -28,7 +28,8 @@ interface Replay {
 const SHAPES = JSON.parse(readFileSync(new URL("../../contracts/coach-replay-refused.json", import.meta.url), "utf8")) as {
   address: string; address_allowed: string; refused: Array<{ what: string; pattern: string }>; caught: string[]; kept: string[];
 };
-const REAL = SHAPES.refused.map((r) => new RegExp(r.pattern));
+// "u" so \p{Nd} reads as any script's digit, as RE2 reads it: a number in Arabic, Urdu or Devanagari digits is still a number.
+const REAL = SHAPES.refused.map((r) => new RegExp(r.pattern, "u"));
 
 const files = readdirSync(DIR).filter((f) => f.endsWith(".json")).sort();
 
