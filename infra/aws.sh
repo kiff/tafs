@@ -145,9 +145,10 @@ AGENTS_FN_ARN=arn:aws:lambda:$AGENTS_REGION:$ACCOUNT:function:agents
 AGENTS_SECRETS=arn:aws:secretsmanager:$AGENTS_REGION:$ACCOUNT:secret
 # The doors (docs/doors.md), off unless a deployment sets them up: each setting
 # as passed in, or else the one tafs-cloud already has, so a rerun never turns
-# a door off. Names only here; the values live on the function.
+# a door off. DOORS_KEEP_CASES, "on" or unset, keeps the doors' mail threads as
+# cases (doors/cases.ts). Names only here; the values live on the function.
 DOORS_ENV=""
-for v in DOORS_PUBLIC_URL DOORS_EMAIL_DOMAIN DOORS_OWN_MAIL_DOMAINS DOORS_SECRET_ID DOORS_SECRETS_PREFIX DOORS_WHATSAPP_REGION; do
+for v in DOORS_PUBLIC_URL DOORS_EMAIL_DOMAIN DOORS_OWN_MAIL_DOMAINS DOORS_SECRET_ID DOORS_SECRETS_PREFIX DOORS_WHATSAPP_REGION DOORS_KEEP_CASES; do
   # With the one secret set, the doors' keys are in it: their old secret isn't named.
   if [ "$v" = DOORS_SECRET_ID ] && [ -n "$TAFS_SECRET_ID" ]; then DOORS_SECRET_ID=""; continue; fi
   if [ -z "${!v:-}" ]; then

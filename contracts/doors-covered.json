@@ -1,0 +1,35 @@
+{
+  "about": "GET /v1/tafs/{id}/doors while cases are kept: a held reply, a writer the taf couldn't answer and a knock, each on a case and so marked with that case's id (case). An app that draws cases leaves out an item whose case it drew from GET /v1/tafs/{id}/cases, and shows any other; a build that draws none shows them all. cases is the list's ids. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "knocks": [
+      {
+        "case": "c-o4XG8gUEnfQV36-chX8Yb5",
+        "from": "ana@northwind.example",
+        "name": "Ana Lima",
+        "subject": "Refund"
+      }
+    ],
+    "replies": [
+      {
+        "run": "run2",
+        "case": "c-dLZItEvWxRzMr4EQaEry85",
+        "to": "Ben",
+        "subject": "Order 4471"
+      }
+    ],
+    "unanswered": [
+      {
+        "run": "run4",
+        "case": "c-f72j1Zu7tbexv9rK457Nzi",
+        "to": "Ben",
+        "subject": "Order 4471",
+        "cant_do": "no_app"
+      }
+    ],
+    "cases": [
+      "c-o4XG8gUEnfQV36-chX8Yb5",
+      "c-f72j1Zu7tbexv9rK457Nzi",
+      "c-dLZItEvWxRzMr4EQaEry85"
+    ]
+  }
+}

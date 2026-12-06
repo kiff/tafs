@@ -4473,26 +4473,41 @@ describe("a door's cases", () => {
     expect(off.outbox[0]!.text).not.toMatch(/proposal/i);
   });
 
-  it("leaves what a case covers out of the doors read while cases are kept, so each item is drawn in one place", async () => {
+  it("marks what a case covers on the doors read while cases are kept: an app that draws cases leaves it to its case, an older build still sees it", async () => {
     const doorsRead = async (w: World) => (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body;
     for (const make of [world, casesWorld]) {
       const w = make();
       await emailDoor(w, "ask");
       await pairBen(w);
-      await answered(w, "Refunded the duplicate $180 on order 4471.");
-      await emailHook(w, mail(w, { from: BEN, text: "And order 4472?" }));
+      await emailHook(w, mail(w, { from: BEN, messageID: "<covered-1@partner.example>" }));
+      await finish(w, w.agents.runs.filter((x) => x.agent === REFUNDS).at(-1)!, "Refunded the duplicate $180 on order 4471.");
+      await emailHook(w, mail(w, { from: BEN, text: "And order 4472?", messageID: "<covered-2@partner.example>" }));
       await finish(w, w.agents.runs.find((x) => x.agent === REFUNDS)!, "TAFS_CANT_DO no_app");
-      await emailHook(w, mail(w, { from: "Ana Lima <ana@northwind.example>", text: "Refund my order 4471 now." }));
+      await emailHook(w, mail(w, { from: "Ana Lima <ana@northwind.example>", subject: "Refund", text: "Refund my order 4471 now.", messageID: "<covered-3@northwind.example>" }));
       const read = await doorsRead(w);
-      const n = make === world ? 1 : 0;
-      expect(read.replies, make.name).toHaveLength(n);
-      expect(read.unanswered, make.name).toHaveLength(n);
-      expect(read.knocks, make.name).toHaveLength(n);
+      // Every item is listed, cases on or off: nothing waiting is hidden from a build that doesn't draw cases.
+      expect(read.replies, make.name).toHaveLength(1);
+      expect(read.unanswered, make.name).toHaveLength(1);
+      expect(read.knocks, make.name).toHaveLength(1);
       // The taf's chat lists open knocks too: the same rule.
       const chat = await send(w, "GET", `/v1/tafs/${REFUNDS}/conversation`, { token: "ana" });
       expect(chat.status).toBe(200);
-      expect(chat.body.knocks ?? [], make.name).toHaveLength(n);
-      if (make === casesWorld) expect((await cases(w)).cases).toHaveLength(3);
+      expect(chat.body.knocks ?? [], make.name).toHaveLength(1);
+      const marks = [read.replies[0].case, read.unanswered[0].case, read.knocks[0].case, chat.body.knocks[0].case];
+      if (make === world) {
+        expect(marks).toEqual([undefined, undefined, undefined, undefined]);
+        continue;
+      }
+      // Each marked with the case it's on, one of the cases the list gives; the chat's knock as the doors read's.
+      const listed = (await cases(w)).cases.map((c: { id: string }) => c.id);
+      expect(listed).toHaveLength(3);
+      expect([...marks].sort()).toEqual([...listed, marks[2]].sort());
+      expect(marks[3]).toBe(marks[2]);
+      contract("doors-covered", "GET /v1/tafs/{id}/doors while cases are kept: a held reply, a writer the taf couldn't answer and a knock, each on a case and so marked with that case's id (case). An app that draws cases leaves out an item whose case it drew from GET /v1/tafs/{id}/cases, and shows any other; a build that draws none shows them all. cases is the list's ids.",
+        { knocks: read.knocks.map(({ case: c, from, name, subject }: Record<string, unknown>) => ({ case: c, from, name, subject })),
+          replies: read.replies.map(({ run, case: c, to, subject }: Record<string, unknown>) => ({ run, case: c, to, subject })),
+          unanswered: read.unanswered.map(({ run, case: c, to, subject, cant_do }: Record<string, unknown>) => ({ run, case: c, to, subject, cant_do })),
+          cases: listed });
     }
   });
 
@@ -4679,5 +4694,84 @@ describe("a door's cases", () => {
     expect(cantDo.proposal).toMatchObject({ kind: "draft", cant_do: "no_app" });
     contract("door-cases", "GET /v1/tafs/{id}/cases (list) and GET /v1/tafs/{id}/cases/{case} (cases): the list's rows are not cases (proposal is the proposal's kind, messages a count), closed is {at, how, undo_until?}, a reply sent has no message id, and a key with nothing in it may be missing. cases holds the archived case with the owner's reply and a can't-do case with the reply the taf drafted.",
       { list, cases: [replied, cantDo] });
+  });
+
+  it("takes an answer to what a case covers once: a knock or held reply answered on its own after its case closed it is refused", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    await emailHook(w, mail(w, { from: "Ana Lima <ana@northwind.example>", text: "Refund my order 4471 now." }));
+    const [knock] = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.knocks;
+    expect(knock.case).toBeDefined();
+    expect((await act(w, knock.case, { action: "close" })).status).toBe(200);
+    // An answered knock is gone from its own route, as it always was: nothing paired, no run started.
+    const runs = w.agents.runs.length;
+    for (const action of ["pair", "do", "ignore"]) {
+      const r = await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/knocks/${knock.id}`, { token: "ana", body: { action, ...(action === "do" ? { say: "Refund it." } : {}) } });
+      expect(r.status, action).toBe(404);
+    }
+    expect(w.agents.runs).toHaveLength(runs);
+    expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.knocks).toEqual([]);
+    // A held reply the case's Close discarded: its own route finds nothing to send.
+    await pairBen(w);
+    const run = await heldDraft(w);
+    const [reply] = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies;
+    expect(reply.case).toBeDefined();
+    expect((await act(w, reply.case, { action: "close" })).status).toBe(200);
+    const sent = await signing(w)("POST", `/v1/tafs/${REFUNDS}/doors/replies/${run.id}`, { action: "send", text_sha256: reply.text_sha256 });
+    expect([404, 409]).toContain(sent.status);
+    expect(w.outbox).toHaveLength(0);
+  });
+
+  /** Ben's thread with the taf's proposal and an attachment, and a stranger's knock: two cases. */
+  async function twoCases(w: World) {
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN, messageID: "<export-1@partner.example>", attachments: 1 }));
+    await finish(w, w.agents.runs.filter((x) => x.agent === REFUNDS).at(-1)!, "Refunded the duplicate $180 on order 4471.\nTAFS_PROPOSAL reply: Ben was charged twice.");
+    await emailHook(w, mail(w, { from: "Ana Lima <ana@northwind.example>", messageID: "<export-2@northwind.example>", subject: "Refund", text: "Refund my order 4471 now." }));
+  }
+  const exported = async (w: World, token = "ana") => {
+    const r = await send(w, "GET", "/v1/me/chats/export", { token });
+    expect(r.status, token).toBe(200);
+    return r.body as { tafs: Array<{ id: string; door_cases?: Array<Record<string, any>> }>; readable: string };
+  };
+
+  it("gives a taf's cases in the account export to someone who manages it, as a case keeps them and nothing more", async () => {
+    const w = casesWorld();
+    await twoCases(w);
+    const out = await exported(w);
+    const kept = out.tafs.find((t) => t.id === REFUNDS)!.door_cases!;
+    expect(kept).toHaveLength(2);
+    const ben = kept.find((c) => c.from === "ben@partner.example")!;
+    expect(ben).toMatchObject({ door: "email", name: "Ben", subject: "Order 4471", proposal: { kind: "reply", reason: "Ben was charged twice." } });
+    expect(ben.messages[0]).toMatchObject({ dir: "in", text: "Please refund order 4471, charged twice.", attachments: 1, attachment_names: ["f0.pdf"], proof: "pass" });
+    // The stranger's message, whose text the knock keeps, goes out with it.
+    const knocked = kept.find((c) => c.from === "ana@northwind.example")!;
+    expect(knocked.messages[0]).toMatchObject({ dir: "in", name: "Ana Lima", text: "Refund my order 4471 now." });
+    // None of tafs cloud's own ids, references or hashes: a message's hashed id, its knock's or run's, the thread's.
+    for (const c of kept) {
+      expect(Object.keys(c).sort()).toEqual(expect.arrayContaining(["at", "door", "from", "id", "messages"]));
+      for (const key of ["runs", "ended", "knocks", "thread", "proposed"]) expect(c, key).not.toHaveProperty(key);
+      for (const m of c.messages) for (const key of ["id", "knock", "run", "text_sha256"]) expect(m, key).not.toHaveProperty(key);
+    }
+    expect(out.readable).toContain("## Mail thread with Ben <ben@partner.example>: Order 4471");
+    expect(out.readable).toContain("Refund my order 4471 now.");
+    // A member who doesn't manage the taf gets none of its cases: they hold a stranger's mail, not theirs.
+    const theirs = await exported(w, "viewer");
+    expect(JSON.stringify(theirs)).not.toContain("door_cases");
+    expect(JSON.stringify(theirs)).not.toContain("ben@partner.example");
+  });
+
+  it("gives no cases in the export with the switch off, or once the taf's doors are removed", async () => {
+    const off = casesWorld();
+    await twoCases(off);
+    off.config.keepCases = false;
+    expect(JSON.stringify(await exported(off))).not.toContain("door_cases");
+    const removed = casesWorld();
+    await twoCases(removed);
+    expect((await exported(removed)).tafs.find((t) => t.id === REFUNDS)?.door_cases).toHaveLength(2);
+    const { removeTafDoors } = await import("../src/cloud/doors/doors.js");
+    await removeTafDoors({ doors: depsOf(removed).doors!, tafs: removed.tafs, agents: removed.agents.api, push: depsOf(removed).push, apns: depsOf(removed).apns, now: removed.now() } as never, "t_acme", REFUNDS);
+    expect(JSON.stringify(await exported(removed))).not.toContain("door_cases");
   });
 });

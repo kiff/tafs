@@ -204,12 +204,18 @@ export async function noteSent(ctx: DoorsContext, tenant: string, taf: string, d
 }
 
 /**
- * What the taf's cases cover while they're kept: their runs, knocks and ids. Every read that also lists held replies,
- * writers or knocks (the doors read, the taf's chat) leaves these out, so each item is drawn in one place. Empty when off.
+ * What the taf's cases cover while they're kept: each run and knock with its case's id, and the cases' ids. Every read
+ * that also lists held replies, writers or knocks (the doors read, the taf's chat) marks such an item with its case
+ * (doors.ts withCase), so an app that draws cases leaves it to its case and a build that draws none still sees it.
+ * Empty when off.
  */
-export async function onCases(ctx: DoorsContext, tenant: string, taf: string): Promise<{ runs: Set<string>; knocks: Set<string>; ids: Set<string> }> {
+export async function onCases(ctx: DoorsContext, tenant: string, taf: string): Promise<{ runs: Map<string, string>; knocks: Map<string, string>; ids: Set<string> }> {
   const kept = await casesOn(ctx) ? await casesOf(ctx, tenant, taf) : [];
-  return { runs: new Set(kept.flatMap((c) => c.runs)), knocks: new Set(kept.flatMap((c) => c.knocks)), ids: new Set(kept.map((c) => c.id)) };
+  return {
+    runs: new Map(kept.flatMap((c) => c.runs.map((r) => [r, c.id] as const))),
+    knocks: new Map(kept.flatMap((c) => c.knocks.map((k) => [k, c.id] as const))),
+    ids: new Set(kept.map((c) => c.id)),
+  };
 }
 
 /** A taf's cases, newest activity first. */
@@ -386,6 +392,54 @@ export async function listCases(ctx: DoorsContext, owner: Owner, taf: Taf) {
   const order: Record<CaseStatus, number> = { waiting_on_you: 0, working: 1, waiting_on_them: 2, handled: 3, closed: 4 };
   rows.sort((a, b) => order[a.status] - order[b.status] || b.at.localeCompare(a.at));
   return { cases: rows };
+}
+
+/** A case as the account export gives it: what a case keeps, flattened as its view is, and none of tafs cloud's own ids. */
+export interface ExportedCase {
+  id: string;
+  door: string;
+  app: string;
+  from: string;
+  name?: string;
+  subject?: string;
+  at: string;
+  messages: Array<{
+    dir: "in" | "out"; from: string; name?: string; to: string; subject?: string; text?: string; attachments: number;
+    attachment_names?: string[]; proof?: "pass" | "fail" | "none"; ours?: true; by?: "taf" | "owner"; at: string;
+  }>;
+  proposal?: { kind: ProposalKind; reason?: string; at: string };
+  closed?: { at: string; how: "close" | "archive"; undo_until?: string };
+}
+
+/**
+ * The taf's cases for the account export (handler.ts exportChats), for someone who manages the taf: each as kept, its
+ * messages flattened as the case's view does (the writer's name as tafs shows it, a knock's text from the knock) and
+ * the taf's reason through its guards. Never a message's own hashed id, the knocks' or runs' ids, a thread's reference or
+ * a draft's hash. Behind the same switch as every case route: off, there are none to give.
+ */
+export async function exportedCases(ctx: DoorsContext, tenant: string, taf: string): Promise<ExportedCase[]> {
+  if (!(await casesOn(ctx))) return [];
+  const all = await casesOf(ctx, tenant, taf);
+  if (!all.length) return [];
+  const { knocks } = await doorStateOf(ctx, tenant, taf);
+  return all.map((c) => ({
+    id: c.id, door: c.door, app: c.app, from: c.from,
+    ...(writerName(c.name) ? { name: writerName(c.name) } : {}),
+    ...(c.subject ? { subject: c.subject } : {}),
+    at: c.at,
+    messages: c.messages.map((m) => {
+      const k = m.knock && !m.text ? knocks.find((x) => x.id === m.knock) : undefined;
+      const text = m.text ?? (k?.text && !k.ours ? k.text : undefined);
+      return {
+        dir: m.dir, from: m.from, ...(writerName(m.name) ? { name: writerName(m.name) } : {}), to: m.to,
+        ...(m.subject ? { subject: m.subject } : {}), ...(text ? { text } : {}), attachments: m.attachments,
+        ...(m.attachment_names?.length ? { attachment_names: m.attachment_names } : {}), ...(m.proof ? { proof: m.proof } : {}),
+        ...(m.ours ? { ours: true as const } : {}), ...(m.by ? { by: m.by } : {}), at: m.at,
+      };
+    }),
+    ...(c.proposed ? { proposal: { kind: c.proposed.kind, ...(c.proposed.reason && reasonText(c.proposed.reason) ? { reason: reasonText(c.proposed.reason) } : {}), at: c.proposed.at } } : {}),
+    ...(c.closed ? { closed: c.closed } : {}),
+  }));
 }
 
 /** One case's thread: its messages as mail, the taf's proposal, and the actions allowed now. */
