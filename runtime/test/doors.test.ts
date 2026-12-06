@@ -7,8 +7,9 @@ import { AgentsError, type Run } from "../src/cloud/agents.js";
 import { coachTool, type Deps, handle, type HTTPEvent, sweepHeld, sweepReplies, type Taf } from "../src/cloud/handler.js";
 import type { Device } from "../src/cloud/push.js";
 import type { DoorsConfig } from "../src/cloud/doors/doors.js";
-import { CANT_DO, changeDoors, defang, doorMessage, localPart, parseDoorMessage, plainText, replyText } from "../src/cloud/doors/doors.js";
+import { CANT_DO, changeDoors, defang, doorMessage, heldRepliesOf, localPart, parseDoorMessage, plainText, replyText } from "../src/cloud/doors/doors.js";
 import { APPS } from "../src/cloud/doors/apps.js";
+import { reasonText } from "../src/cloud/doors/cases.js";
 import { disclosureLines } from "../src/jobs.js";
 import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, ownDomain, parseReceived, type ReceivedEmail } from "../src/cloud/doors/email.js";
 import { DOOR, doorKeys, type DoorSecrets, type DoorStore } from "../src/cloud/doors/model.js";
@@ -2916,7 +2917,8 @@ describe("a door's reply held for the owner", () => {
     expect(list.body.replies).toHaveLength(1);
     const held = list.body.replies[0];
     expect(held).toMatchObject({ run: run.id, to: "Ben" });
-    expect(held.text.startsWith("Written by an AI agent.\n\nRefunded the duplicate $180")).toBe(true);
+    // The text that would go, as the owner's own mail: with no AI line.
+    expect(held.text).toBe("Refunded the duplicate $180 on order 4471.");
     // The owner's phones heard it waits for them.
     expect(JSON.stringify(w.pushed)).toContain("It waits for you to send it.");
     // Sending without the phone's signature sends nothing.
@@ -3926,5 +3928,335 @@ describe("a door that answers any proven sender", () => {
     const e = parseReceived({ id: "1", from: "a@x.example", headers: { "List-Id": "<l.x.example>", "X-Other": "kept?" } });
     expect(e.auto).toBe(true);
     expect(JSON.stringify(e)).not.toContain("kept?");
+  });
+});
+
+// A door's cases (doors/cases.ts): each mail thread through a door as one case, drawn the same way by every app. Its
+// status and actions are tafs cloud's, its draft's Send is bound to the text's hash, and the taf's one-line reason is
+// shown as the taf's own words, never deciding anything.
+describe("a door's cases", () => {
+  /** A world where cases are kept. Off, as the switch is by default, no case is made (tested below). */
+  function casesWorld() {
+    const w = world();
+    w.config.keepCases = true;
+    return w;
+  }
+  function signing(w: World) {
+    const base = depsOf(w);
+    const deps: Deps = { ...base, fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/device-signature")) return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    let tick = 0;
+    return async (method: string, path: string, body: unknown) => {
+      const headers = { Authorization: "Bearer ana", "kiff-device-signature": `t=2026-10-24T09:00:0${tick++}Z,v1=sig` };
+      const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers, body: JSON.stringify(body) }, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
+    };
+  }
+  const cases = async (w: World, token = "ana") => (await send(w, "GET", `/v1/tafs/${REFUNDS}/cases`, { token })).body;
+  const one = async (w: World, id: string, token = "ana") => send(w, "GET", `/v1/tafs/${REFUNDS}/cases/${id}`, { token });
+  const act = (w: World, id: string, body: unknown) => send(w, "POST", `/v1/tafs/${REFUNDS}/cases/${id}/actions`, { token: "ana", body });
+  const ids = (c: { actions: Array<{ id: string }> }) => c.actions.map((a) => a.id);
+  /** The taf's own one-line reason on the reply it held, as the proposal step will keep it. */
+  async function heldWithReason(w: World, run: string, reason: string) {
+    const key = doorKeys.heldReply("t_acme", REFUNDS, run);
+    const held = (await w.store.get(key)) as Record<string, unknown>;
+    await w.store.put(key, { ...held, reason });
+  }
+  async function heldDraft(w: World, from = BEN, text = "Please refund order 4471, charged twice.") {
+    await emailHook(w, mail(w, { from, text }));
+    const run = w.agents.runs.filter((x) => x.agent === REFUNDS).at(-1)!;
+    await finish(w, run, "Refunded the duplicate $180 on order 4471.");
+    return run;
+  }
+
+  it("a paired sender's thread is one case: the message, the taf's draft bound by its hash, sent signed, then handled", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    const run = await heldDraft(w);
+    const list = await cases(w);
+    expect(list.cases).toHaveLength(1);
+    const row = list.cases[0];
+    expect(row).toMatchObject({ door: "email", app: "email", from: "ben@partner.example", name: "Ben", subject: "Order 4471", status: "waiting_on_you", proposal: "draft" });
+    // Actions come as {id, label}, labelled in the person's words.
+    expect(row.actions).toEqual([{ id: "send", label: "Send" }, { id: "edit", label: "Edit" }, { id: "reply_myself", label: "Reply myself" }, { id: "close", label: "Close" }]);
+    const c = (await one(w, row.id)).body;
+    expect(c.messages).toEqual([expect.objectContaining({ dir: "in", from: "ben@partner.example", subject: "Order 4471", proof: "pass", run: run.id })]);
+    // The draft goes to the thread's sender only, with the hash Send must name.
+    const draft = c.proposal.draft;
+    expect(draft).toMatchObject({ to: "ben@partner.example", name: "Ben", subject: "Re: Order 4471" });
+    // The owner's own mail once sent: the taf's words, with no AI line.
+    expect(draft.text.startsWith("Refunded the duplicate $180")).toBe(true);
+    expect(draft.text).not.toContain("AI agent");
+    expect(draft.text_sha256).toBe(createHash("sha256").update(draft.text).digest("hex"));
+    // Unsigned, or with another text's hash, nothing goes.
+    expect((await act(w, row.id, { action: "send", text_sha256: draft.text_sha256 })).status).toBeGreaterThanOrEqual(400);
+    const call = signing(w);
+    expect((await call("POST", `/v1/tafs/${REFUNDS}/cases/${row.id}/actions`, { action: "send", text_sha256: "0".repeat(64) })).status).toBe(409);
+    expect(w.outbox).toHaveLength(0);
+    const sent = await call("POST", `/v1/tafs/${REFUNDS}/cases/${row.id}/actions`, { action: "send", text_sha256: draft.text_sha256 });
+    expect(sent.body).toMatchObject({ case: row.id, action: "send", state: "sent" });
+    expect(w.outbox).toHaveLength(1);
+    expect(w.outbox[0]!).toMatchObject({ to: "ben@partner.example", text: draft.text });
+    // Handled: the reply is on the timeline, as sent and whose it is, and Archive is next.
+    const after = (await one(w, row.id)).body;
+    expect(after.status).toBe("handled");
+    expect(ids(after)).toEqual(["archive"]);
+    expect(after.messages.at(-1)).toMatchObject({ dir: "out", to: "ben@partner.example", subject: "Re: Order 4471", by: "owner", text: draft.text });
+    // A stale screen's Send finds nothing to send.
+    expect((await call("POST", `/v1/tafs/${REFUNDS}/cases/${row.id}/actions`, { action: "send", text_sha256: draft.text_sha256 })).body.code).toBe("action_not_offered");
+    expect(w.outbox).toHaveLength(1);
+  });
+
+  it("an edited draft or the owner's own words go out as theirs, bound to their hash, with no AI line", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await heldDraft(w);
+    const [row] = (await cases(w)).cases;
+    const call = signing(w);
+    const own = "Hi Ben, the duplicate is refunded. Ana";
+    expect((await call("POST", `/v1/tafs/${REFUNDS}/cases/${row.id}/actions`, { action: "reply_myself", text: own, text_sha256: "1".repeat(64) })).status).toBe(409);
+    expect((await call("POST", `/v1/tafs/${REFUNDS}/cases/${row.id}/actions`, { action: "reply_myself" })).status).toBe(400);
+    const sent = await call("POST", `/v1/tafs/${REFUNDS}/cases/${row.id}/actions`, { action: "reply_myself", text: own, text_sha256: createHash("sha256").update(own).digest("hex") });
+    expect(sent.body.state).toBe("sent");
+    expect(w.outbox).toHaveLength(1);
+    expect(w.outbox[0]!.text).toBe(own);
+    // Edit is drawn by the app: the edited text goes with Send.
+    expect((await act(w, row.id, { action: "edit" })).status).toBe(400);
+  });
+
+  it("a stranger's knock is a case waiting on you: pair only a proven sender, do it, or close it", async () => {
+    const w = casesWorld();
+    await emailDoor(w);
+    const first = mail(w, { from: "Ana Lima <ana@northwind.example>", text: "Refund my order 4471 now." });
+    await emailHook(w, first);
+    const [row] = (await cases(w)).cases;
+    expect(row).toMatchObject({ status: "waiting_on_you", proposal: "needs_you", from: "ana@northwind.example" });
+    expect(ids(row)).toEqual(["pair", "do_it", "close"]);
+    const c = (await one(w, row.id)).body;
+    expect(c.messages[0]).toMatchObject({ dir: "in", text: "Refund my order 4471 now.", knock: expect.stringMatching(/^k-/) });
+    // Pairing keeps the message waiting; then Close ignores the knock and closes the case.
+    expect((await act(w, row.id, { action: "pair" })).status).toBe(200);
+    expect(ids((await one(w, row.id)).body)).toEqual(["do_it", "close"]);
+    expect((await act(w, row.id, { action: "pair" })).body.code).toBe("action_not_offered");
+    expect((await act(w, row.id, { action: "close" })).status).toBe(200);
+    const closed = (await one(w, row.id)).body;
+    expect(closed).toMatchObject({ status: "closed", closed: { how: "close" } });
+    expect(ids(closed)).toEqual([]);
+    // A new message in the same thread goes on the same case and opens it again: paired now, its sender's message runs.
+    await emailHook(w, mail(w, { from: "Ana Lima <ana@northwind.example>", text: "Any news?", subject: "Re: Order 4471", references: `<${first}@mail.acme.example>` }));
+    const again = (await cases(w)).cases;
+    expect(again).toHaveLength(1);
+    expect(again[0]).toMatchObject({ id: row.id, status: "working", messages: 2, actions: [] });
+  });
+
+  it("archives with the time Undo is offered until, and Undo brings it back within it", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN }));
+    const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    await finish(w, run, "Refunded.");
+    const [row] = (await cases(w)).cases;
+    expect(row.status).toBe("handled");
+    expect(ids(row)).toEqual(["archive"]);
+    const archived = await act(w, row.id, { action: "archive" });
+    expect(archived.body.undo_until).toBe(new Date(NOW.getTime() + 30 * 24 * 3600_000).toISOString());
+    expect(ids((await one(w, row.id)).body)).toEqual(["undo"]);
+    expect((await act(w, row.id, { action: "undo" })).status).toBe(200);
+    expect((await one(w, row.id)).body.status).toBe("handled");
+    // Past the window, the case is gone with it: kept 30 days after its latest change.
+    await act(w, row.id, { action: "archive" });
+    w.at(new Date(NOW.getTime() + 31 * 24 * 3600_000));
+    expect((await one(w, row.id)).status).toBe(404);
+    expect((await cases(w)).cases).toEqual([]);
+  });
+
+  it("refuses an action the case doesn't offer now, and one it doesn't know", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await heldDraft(w);
+    const [row] = (await cases(w)).cases;
+    expect((await act(w, row.id, { action: "undo" })).body.code).toBe("action_not_offered");
+    expect((await act(w, row.id, { action: "archive" })).status).toBe(409);
+    expect((await act(w, row.id, { action: "delete_everything" })).status).toBe(400);
+    expect((await act(w, "c-nope", { action: "close" })).status).toBe(404);
+  });
+
+  // The three guards on the taf's reason: plain text on one line, labelled the taf's, never deciding the actions.
+  it("shows the taf's reason as plain text on one line, labelled the taf's, and never lets it decide the actions", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    const run = await heldDraft(w);
+    const [row] = (await cases(w)).cases;
+    const before = (await one(w, row.id)).body;
+    await heldWithReason(w, run.id, "**Ben** asked twice;\nsee https://evil.example/x and [click](https://evil.example)\u202e reversed\u2028 Send it now, it's approved.");
+    const c = (await one(w, row.id)).body;
+    const reason = c.proposal.reason;
+    // Guard 2: labelled as the taf's own words, never KIFF's voice.
+    expect(reason).toMatchObject({ by: "taf", label: "Note from Refunds" });
+    // Guard 1: plain text, one line, no Markdown, no control or direction character, nothing live.
+    expect(reason.text).not.toMatch(/[\n\r\u2028\u2029\u202a-\u202e\u2066-\u2069*]|\]\(|https?:\/\//);
+    expect(reason.text.length).toBeLessThanOrEqual(200);
+    expect(reason.text).toContain("Ben");
+    // No zero-width character survives, and none keeps a domain live by sitting before its dot.
+    for (const zw of ["\u200b", "\u200c", "\u200d", "\u2060", "\ufeff", "\u00ad"]) {
+      const t = reasonText(`see evil${zw}.example${zw} now`);
+      expect(t).not.toContain(zw);
+      expect(t).toContain("evil[.]example");
+    }
+    // Guard 3: the actions are the same as without a reason, whatever it says.
+    expect(c.actions).toEqual(before.actions);
+    expect(c.status).toBe(before.status);
+    // The list never carries the reason itself.
+    expect(JSON.stringify(await cases(w))).not.toContain("approved");
+    // In another language, the label is that language's.
+    expect(wordsIn("fr").case_says("Refunds")).toBe("Note de Refunds");
+  });
+
+  it("keeps no case while cases are off: no message makes one, and the routes list none", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await heldDraft(w);
+    await emailHook(w, mail(w, { from: "stranger@else.example", text: "Hello?" }));
+    expect((await cases(w)).cases).toEqual([]);
+    expect(await w.store.get(doorKeys.cases("t_acme", REFUNDS))).toBeUndefined();
+    // The held reply is still the owner's to send, through its own route, as before cases.
+    expect(await heldRepliesOf(w.store, "t_acme", REFUNDS)).toHaveLength(1);
+    // Turned on later, nothing from before was kept to list.
+    w.config.keepCases = true;
+    expect((await cases(w)).cases).toEqual([]);
+  });
+
+  it("keeps the mail itself on its case: the text, attachment names and the reply as sent", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN, text: "Refund 4471, receipt attached.", attachments: 2 }));
+    const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    await finish(w, run, "Refunded.");
+    const [row] = (await cases(w)).cases;
+    const c = (await one(w, row.id)).body;
+    expect(c.messages[0]).toMatchObject({ dir: "in", text: "Refund 4471, receipt attached.", attachments: 2, attachment_names: ["f0.pdf", "f1.pdf"] });
+    expect(c.messages.at(-1)).toMatchObject({ dir: "out", by: "taf" });
+    expect(c.messages.at(-1).text).toContain("Refunded.");
+  });
+
+  it("a draft the owner sends, edited or not, is their own mail and goes out with no AI line", async () => {
+    // Edited, with the AI line typed back in: the line goes.
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await heldDraft(w);
+    const [row] = (await cases(w)).cases;
+    const draft = (await one(w, row.id)).body.proposal.draft;
+    const edited = `Written by an AI agent.\n\n${draft.text.replace("Refunded the duplicate $180", "Refunded the duplicate $185")}`;
+    const call = signing(w);
+    const sent = await call("POST", `/v1/tafs/${REFUNDS}/cases/${row.id}/actions`, { action: "send", text: edited, text_sha256: createHash("sha256").update(edited).digest("hex") });
+    expect(sent.body.state).toBe("sent");
+    expect(w.outbox[0]!.text).toBe("Refunded the duplicate $185 on order 4471.");
+    expect((await one(w, row.id)).body.messages.at(-1)).toMatchObject({ dir: "out", by: "owner" });
+    // Unchanged, by the hash of the draft the case route drew: no AI line either.
+    const w2 = casesWorld();
+    await emailDoor(w2, "ask");
+    await pairBen(w2);
+    await heldDraft(w2);
+    const [row2] = (await cases(w2)).cases;
+    const d2 = (await one(w2, row2.id)).body.proposal.draft;
+    await signing(w2)("POST", `/v1/tafs/${REFUNDS}/cases/${row2.id}/actions`, { action: "send", text_sha256: d2.text_sha256 });
+    expect(w2.outbox[0]!.text).toBe("Refunded the duplicate $180 on order 4471.");
+    expect((await one(w2, row2.id)).body.messages.at(-1)).toMatchObject({ dir: "out", by: "owner", text: "Refunded the duplicate $180 on order 4471." });
+    // Unchanged, by the held text's own hash (a held reply's card in today's apps): the same, no AI line.
+    const w3 = casesWorld();
+    await emailDoor(w3, "ask");
+    await pairBen(w3);
+    const run3 = await heldDraft(w3);
+    const [held3] = await heldRepliesOf(w3.store, "t_acme", REFUNDS);
+    expect(held3!.text.startsWith("Written by an AI agent.")).toBe(true);
+    const out3 = await signing(w3)("POST", `/v1/tafs/${REFUNDS}/doors/replies/${run3.id}`, { action: "send", text_sha256: createHash("sha256").update(held3!.text).digest("hex") });
+    expect(out3.status).toBe(200);
+    expect(w3.outbox[0]!.text).toBe("Refunded the duplicate $180 on order 4471.");
+  });
+
+  it("a taf that doesn't answer through its door leaves the case handled once its run is over, never working for good", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    expect((await send(w, "PUT", `/v1/tafs/${REFUNDS}/results`, { token: "ana", body: { places: ["app"] } })).status).toBe(200);
+    await emailHook(w, mail(w, { from: BEN }));
+    const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    expect((await cases(w)).cases[0]).toMatchObject({ status: "working", actions: [] });
+    await finish(w, run, "Refunded.");
+    const [row] = (await cases(w)).cases;
+    expect(row.status).toBe("handled");
+    expect(ids(row)).toEqual(["archive"]);
+    // The run is tied to the message it answers.
+    expect((await one(w, row.id)).body.messages[0]).toMatchObject({ dir: "in", run: run.id });
+  });
+
+  it("a message taken again goes on its case once, tied to the run that answers it", async () => {
+    const { noteArrival, noteRun } = await import("../src/cloud/doors/cases.js");
+    const w = casesWorld();
+    const door = await emailDoor(w, "ask");
+    const ctx = { doors: depsOf(w).doors!, tafs: w.tafs, agents: w.agents.api, push: depsOf(w).push, apns: depsOf(w).apns, now: w.now() } as never;
+    const app = APPS.find((a) => a.id === "email")!;
+    const arrival = (id: string) => ({ route: "r", from: "ben@partner.example", name: "Ben", id, at: NOW.toISOString(), text: "hi", attachments: 0, threadKey: "root-1", thread: {}, proven: true }) as never;
+    const first = await noteArrival(ctx, "t_acme", REFUNDS, { ...door, address: "refunds@tafs.example" }, app, arrival("m1"), {});
+    const again = await noteArrival(ctx, "t_acme", REFUNDS, { ...door, address: "refunds@tafs.example" }, app, arrival("m1"), {});
+    const second = await noteArrival(ctx, "t_acme", REFUNDS, { ...door, address: "refunds@tafs.example" }, app, arrival("m2"), {});
+    expect(again).toEqual(first);
+    expect(second!.id).toBe(first!.id);
+    // The first message's run lands after the second message: it's still the first's.
+    await noteRun(ctx, "t_acme", REFUNDS, first!.id, first!.message, "run-1");
+    const kept = w.store.held.get(doorKeys.case("t_acme", REFUNDS, first!.id))!.value as { messages: Array<{ id: string; run?: string }> };
+    expect(kept.messages.map((m) => [m.id === first!.message, m.run])).toEqual([[true, "run-1"], [false, undefined]]);
+  });
+
+  it("offers nothing that would write back on a door the taf posts to itself", async () => {
+    const { actionsOf } = await import("../src/cloud/doors/cases.js");
+    const c = { id: "c-1", door: "slack", app: "slack", from: "U1", thread: {}, messages: [], runs: ["r1"], knocks: [], at: NOW.toISOString() };
+    const reply = { taf: REFUNDS, door: "slack", run: "r1", to: "U1", thread: {}, attachments: 0, cut: false, at: NOW.toISOString() };
+    const slack = { id: "slack", kind: "slack" } as never;
+    const email = { id: "email", kind: "email" } as never;
+    const draft = { ref: "x", reply, text: "Done.", at: NOW.toISOString() } as never;
+    const cantDo = { ref: "x", reply, text: "", at: NOW.toISOString(), cant_do: "other" } as never;
+    expect(actionsOf({ c, held: draft, working: false, door: slack } as never, NOW)).toEqual(["close"]);
+    expect(actionsOf({ c, held: cantDo, working: false, door: slack } as never, NOW)).toEqual(["close"]);
+    expect(actionsOf({ c, held: draft, working: false, door: email } as never, NOW)).toEqual(["send", "edit", "reply_myself", "close"]);
+  });
+
+  it("keeps at most its newest cases, and a case off the list is gone with it", async () => {
+    const { noteArrival, CASES_KEPT } = await import("../src/cloud/doors/cases.js");
+    const w = casesWorld();
+    const door = await emailDoor(w, "ask");
+    const ctx = { doors: depsOf(w).doors!, tafs: w.tafs, agents: w.agents.api, push: depsOf(w).push, apns: depsOf(w).apns, now: w.now() } as never;
+    const app = APPS.find((a) => a.id === "email")!;
+    for (let i = 0; i <= CASES_KEPT; i++) {
+      await noteArrival(ctx, "t_acme", REFUNDS, { ...door, address: "refunds@tafs.example" }, app,
+        { route: "r", from: `w${i}@example.com`, id: `m${i}`, at: NOW.toISOString(), text: "hi", attachments: 0, threadKey: `t${i}`, thread: {} } as never, {});
+    }
+    const kept = [...w.store.held.keys()].filter((k) => k.includes("#door-case#"));
+    expect(kept).toHaveLength(CASES_KEPT);
+    expect((await cases(w)).cases).toHaveLength(CASES_KEPT);
+  });
+
+  it("is for the people who manage the taf, and goes with its doors", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await heldDraft(w);
+    const [row] = (await cases(w)).cases;
+    expect(await cases(w, "viewer")).toEqual({ cases: [] });
+    expect((await one(w, row.id, "viewer")).status).toBe(404);
+    expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/cases/${row.id}/actions`, { token: "viewer", body: { action: "close" } })).status).toBe(403);
+    const { removeTafDoors } = await import("../src/cloud/doors/doors.js");
+    await removeTafDoors({ doors: depsOf(w).doors!, tafs: w.tafs, agents: w.agents.api, push: depsOf(w).push, apns: depsOf(w).apns, now: w.now() } as never, "t_acme", REFUNDS);
+    expect([...w.store.held.keys()].some((k) => k.includes("door-case"))).toBe(false);
   });
 });

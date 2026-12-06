@@ -26,6 +26,7 @@ export const ptBR: Words = {
   door_reply_waiting: (who: string, taf: string) => `${taf} escreveu uma resposta para ${who}. Ela está esperando você enviar.`,
   door_reply_prompt: (who: string) => `Enviar esta resposta para ${who}`,
   door_reply_changed: "Esta resposta mudou desde que você a leu. Leia de novo antes de enviar.",
+  case_undo: "Desfazer",
   work_working: "Em andamento",
   work_waiting_approval: "Aguardando sua aprovação",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
