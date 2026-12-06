@@ -593,12 +593,16 @@ export const en = {
   cr_w_limit_admin: "Your tafs are waiting: the spend limit is reached. An admin of this account can raise it.",
   cr_w_used_pack: (again: string) => `Your tafs are waiting: this period's credits and your packs are used. A pack lets them go on, or ${again}.`,
   cr_w_used_wait: (day: string) => `Your tafs are waiting: this period's credits and your packs are used. They go on when the period starts again on ${day}.`,
-  // Where a run came from (request.ts fromWords): a door's channel ("email", "WhatsApp", …; none: its door), its schedule, its chat, Run now.
+  // Where a run came from (request.ts fromWords): a door's channel ("email", "WhatsApp", …; none: its door), its schedule, its chat,
+  // a taf's hand-off, Coach's task, tafs trying a delivery again, a purchase's outcome, and else Run now.
   from_door: (channel?: string) => `By ${channel ?? "its door"}`,
   from_schedule: "Its schedule",
   from_chat: "From its chat",
   from_run_now: "Run now",
   from_handoff: (taf?: string) => (taf ? `Handed by ${taf}` : "Handed by another taf"),
+  from_coach: "Handed by Coach",
+  from_retry: "Retried by tafs",
+  from_pay: "After a purchase",
   // Push alerts (push.ts, handler.ts): to each phone in its own language, kept from when it registered.
   push_held_title: "A taf needs you",
   push_held_body: (action: string) => `${action} waits for your answer. Nothing is sent until you approve.`,
@@ -672,6 +676,9 @@ export const en = {
   case_edit: "Edit",
   case_reply_myself: "Reply myself",
   case_close: "Close",
+  case_messages_cut: (n: number) => `Older messages no longer kept on this case: ${n}`,
+  case_unrecorded: "A reply went out that couldn't be saved to this case, so it isn't shown here.",
+  case_knock_gone: "Nobody answered this message, and it can no longer be paired or acted on from here. You can close it.",
   case_archive: "Archive",
   case_keep: "Keep",
   case_undo: "Undo",
@@ -948,7 +955,7 @@ export const en = {
   door_proven_line: "Mail from someone you haven't paired runs the taf when their address is proven. Automatic mail never does, and each address gets at most 3 a day.",
   door_proven_prompt: "Let this taf answer anyone whose address is proven",
   door_replies_title: "Sends its replies by itself",
-  door_replies_line: "Replies go out without waiting for you. A reply that links a document, names an app or names another sender still waits.",
+  door_replies_line: (n: number) => `Replies to your paired senders go out without waiting for you, up to ${n} a day. Replies to anyone else, and any over the day's limit, wait for you. So does a reply that links a document, names an app or names another sender.`,
   door_replies_prompt: "Let this taf send its replies by itself",
   // The owner's mails about a door's reply (doors.ts: answered, and held for them) and why a reply was held (guard.ts).
   // Every argument arrives one line and with its links inactive.

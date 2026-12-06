@@ -77,8 +77,8 @@ export function parseRecipe(text, file, of) {
   if (/^#|^---/m.test(say)) fail("the words to say to Coach are plain sentences, with no headings");
 
   // The front matter: top-level keys, `connections` as a list, `card` with three lists.
-  const out = { connections: [], card: {}, sample: [], guide: [] };
-  const lists = { connections: out.connections, sample: out.sample, guide: out.guide };
+  const out = { connections: [], card: {}, sample: [], guide: [], unserved: [] };
+  const lists = { connections: out.connections, sample: out.sample, guide: out.guide, unserved: out.unserved };
   let open = null;
   let inCard = false;
   for (const raw of m[1].split("\n")) {
@@ -93,8 +93,8 @@ export function parseRecipe(text, file, of) {
     if (line.indent === 0) {
       inCard = false;
       open = null;
-      if (line.key in out && !["connections", "card", "sample", "guide"].includes(line.key)) fail(`${line.key} is given twice`);
-      if (line.key === "connections" || line.key === "card" || line.key === "sample" || line.key === "guide") {
+      if (line.key in out && !["connections", "card", "sample", "guide", "unserved"].includes(line.key)) fail(`${line.key} is given twice`);
+      if (["connections", "card", "sample", "guide", "unserved"].includes(line.key)) {
         if (line.value) fail(`${line.key} is a list under its own line, not a value`);
         if (line.key === "card") inCard = true;
         else open = lists[line.key];
@@ -114,9 +114,10 @@ export function parseRecipe(text, file, of) {
   }
 
   const words = ["title", "headline", "today", "line"];
-  const known = of ? [...words, "card", "sample", "guide"] : ["id", "title", "category", "order", "line", "headline", "today", "connections", "card", "proved", "sample", "guide"];
-  // A translation names no connections: they're English's alone (an empty list reads as none given).
+  const known = of ? [...words, "card", "sample", "guide"] : ["id", "title", "category", "order", "line", "headline", "today", "connections", "card", "proved", "sample", "guide", "unserved"];
+  // A translation names no connections and nothing unserved: they're English's alone (an empty list reads as none given).
   if (of && !out.connections.length) delete out.connections;
+  if (!out.unserved.length) delete out.unserved;
   // The sample report, as one text: each item a paragraph, a blank line between them, except that list
   // items ("- …") in a row stay one list. Given in every language or in none.
   const sample = out.sample.length
@@ -156,6 +157,10 @@ export function parseRecipe(text, file, of) {
     return vendors;
   });
   if (!out.card.allows.length) fail("card.allows says what the Card allows, at least one line");
+  // The vendors whose part of this job isn't served yet (the reads or writes its Card needs): each one of its connections.
+  const unserved = out.unserved ?? [];
+  for (const v of unserved) if (!connections.some((g) => g.includes(v))) fail(`unserved names one of the recipe's connections: ${v}`);
+  if (new Set(unserved).size !== unserved.length) fail("unserved names a vendor twice");
   if (out.proved !== undefined && !PROVED.includes(out.proved)) fail(`proved is what its proof run passed on: one of ${PROVED.join(", ")}`);
   if (sample && !out.proved) fail("sample is what its proof run reported: a recipe with a sample names what it was proved on (proved)");
   if (guide && !out.proved) fail("guide is the steps its proof run went through: a recipe with a guide names what it was proved on (proved)");
@@ -163,6 +168,7 @@ export function parseRecipe(text, file, of) {
     id: out.id, title: out.title, category: out.category, order: Number(out.order), line: out.line, headline: out.headline, today: out.today, say, connections,
     card: { allows: out.card.allows, holds: out.card.holds, never: out.card.never },
     ...(out.proved ? { proved: out.proved } : {}), ...(sample ? { sample } : {}), ...(guide ? { guide } : {}),
+    ...(unserved.length ? { unserved } : {}),
   };
 }
 

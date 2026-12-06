@@ -1,0 +1,1 @@
+- **Recipes, Polish: "Failed card payments" writes only about a failed payment (tafs cloud).** Its ask said once for each unpaid invoice, which would also have written to customers whose invoice is only due. It now says once for each invoice whose payment failed, as in English. See [Recipes](recipes/README.md).

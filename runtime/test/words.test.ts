@@ -347,7 +347,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
       "coach fragen": ["coach bitten"], // "Ask Coach to …": asking Coach to do something
       "erneut versuchen": ["noch einmal"], // "Try again in a moment": "versuch es gleich noch einmal"
       klopfen: ["klopft"],
-      "gekoppelte absender": ["gekoppelten absendern"], // "von dir und gekoppelten Absendern"
+      "gekoppelte absender": ["gekoppelten absendern", "gekoppelten absender"], // "von dir und gekoppelten Absendern", "an deine gekoppelten Absender"
     },
     fr: { crédits: ["crédit"], approuver: ["approuvez"], réessayer: ["réessayez"] },
     es: {

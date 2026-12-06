@@ -64,6 +64,7 @@ import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { libraryAnswer } from "./doors/library.js";
+import { markWelcomeSeen, welcomeOf } from "./welcome.js";
 import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent } from "./consent.js";
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { servedTitles } from "./served-names.js";
@@ -182,6 +183,7 @@ import { errorKind } from "./logsafe.js";
  *   GET  /v1/me/page-consent            whether this person lets Coach read the page in front with a message (docs/chrome.md)
  *   POST /v1/me/page-consent            {version}: they allow it, from the extension's own screen
  *   DELETE /v1/me/page-consent          they withdraw it
+ *   GET  /v1/me/welcome                 whether this person has seen the first-run welcome; POST records that they have (welcome.ts)
  *   PUT  /v1/me/suggestions             {show}: a manager turns suggestions off for good, or on again
  *   GET  /v1/me/business                what tafs know about the business, read-only: Coach changes it on the person's confirmed draft (docs/labels.md)
  *   GET  /v1/me/buying                  the buying profile: who orders are for, where they go, what invoices say, where the shop's documents go; billing.manage (docs/buying.md)
@@ -1024,6 +1026,19 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       }
     }
     return { consent: pageConsentView(await pageConsentOf(deps.coach, me.tenantID, me.subject)) };
+  }
+  if (parts.length === 3 && parts[1] === "me" && parts[2] === "welcome" && (method === "GET" || method === "POST")) {
+    // The first-run welcome, once per person (welcome.ts): on their record, so a later sign-in or a new device doesn't
+    // show it again.
+    const me = await person(event, deps);
+    if (method === "GET") return { welcome: await welcomeOf(deps.coach, me.tenantID, me.subject) };
+    if (!deps.coach) throw new HTTPError(503, "the welcome can't be kept here");
+    try {
+      return { welcome: await markWelcomeSeen(deps.coach, me.tenantID, me.subject, deps.now?.() ?? new Date()) };
+    } catch {
+      // Not kept, so never answered as seen: the app tries again.
+      throw new HTTPError(503, "the welcome couldn't be kept just now: try again");
+    }
   }
   if (parts[1] === "me" && parts.length === 4 && parts[2] === "chats" && parts[3] === "export" && method === "GET") {
     return exportChats(event, await person(event, deps), deps);
@@ -13191,6 +13206,20 @@ export function approvalWaits(r: Pick<Run, "requirements">): boolean {
   });
 }
 
+/**
+ * Whether an approval or sign-in card that carries this draft still waits: the owner is asked for that very Card on it,
+ * so the result waits with it for as long as the card does, never answered "not approved" for time (on an Android phone, the
+ * owner's fingerprint step was still open when the result was answered at 15 minutes from the run's pause, and Coach
+ * told them they had refused). The card's own wait, and its answer, decide.
+ */
+export function draftAsked(r: Pick<Run, "requirements">, draft: string | undefined): boolean {
+  if (!draft) return false;
+  return (r.requirements ?? []).some((q) => {
+    const input = q.input as { type?: unknown; draft?: unknown } | undefined;
+    return q.kind === "card" && !q.answered && (input?.type === "approval" || input?.type === "sign_in") && input.draft === draft;
+  });
+}
+
 /** How long a result's hand-over holds its card, so a repeat note or a second phone can't make two. */
 const HANDOVER_HELD_MS = 10 * 60_000;
 
@@ -13256,7 +13285,8 @@ async function handOver(tenant: string, agent: string, run: string, deps: Deps):
           console.log(JSON.stringify({ event: "handover_unconfirmed", run: r.id, card: card.id }));
           return { failed: cardNeverApproved(card.taf?.name, tools, await languageKept(tenant, deps)) };
         }
-        if (await waitedForCard(tenant, r, q.call_id, deps)) return { failed: cardNeverApproved(card.taf?.name, tools, await languageKept(tenant, deps)) };
+        // A card that asks for this very draft decides, however long it takes; the 15 minutes are for any other.
+        if (!draftAsked(r, card.taf?.draft) && await waitedForCard(tenant, r, q.call_id, deps)) return { failed: cardNeverApproved(card.taf?.name, tools, await languageKept(tenant, deps)) };
         console.warn(`handover ${r.id} ${card.id}: waiting for the Card's approval (draft ${card.taf?.draft ?? "none"})`);
       } else console.error(`handover ${r.id} ${card.id}: ${errorKind(err)}`);
       // Not told: it may still pass. The hold goes, and the sweep tries again.

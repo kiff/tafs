@@ -698,7 +698,10 @@ screen, so the wait itself is what's bounded, and only for Resume.
 **One account per phone, and signing out asks first.** Account ends with **Sign out**: another
 account is signing out, then signing in with it. Sign out, and Sign in again on the line shown
 when the phone can't approve, each open a confirmation (`ConfirmSignOut`), so one stray tap
-never ends the session. Account › About › Version names the build, e.g. "1.0 (26)"
+never ends the session. Because they ask first, Sign out and Delete account… take the first tap even while
+Account's list still settles after a fling (`tappingWhileSettling`); Compose otherwise spends that tap stopping
+the scroll, so a fling down to Sign out needed a second tap. Every other row keeps that platform rule, and clearing
+the sample, which acts at once, does too. Account › About › Version names the build, e.g. "1.0 (26)"
 (`versionWords`).
 
 The status and navigation bars follow the app's own Light/Dark/System choice from the first
@@ -770,7 +773,13 @@ resolved it, and **Change language**, which opens the app's own list: "This phon
 named in itself, in the order of the languages table. The current choice is marked; a tap applies it at once and closes the
 list (`AppLocale`). On Android 13+ the choice is the phone's per-app language for tafs (`LocaleManager`, the same one
 Settings › Apps › tafs › Language changes, which offers the 8 because the manifest declares the generated `locales_config`):
-Android keeps it and recreates the screen in it, and "This phone's language" clears it. On Android 11 and 12, which have
+Android keeps it and recreates the screen in it, and "This phone's language" clears it. Some phones keep the per-app
+language without recreating the screen or making the app's contexts in it (an OPPO on Android 15 drew English after an
+Arabic pick), so the app covers both: a moment after the pick, a screen still in the old language is recreated by the app
+(where Android already did, that screen is gone and nothing happens twice), and every context is made in the per-app
+language as it starts when Android hasn't (`AppLocale.wrap`, `stale`). tafs cloud's lines on screen (Home's headline, Needs
+you) are read again in the new language as the screen is made in it (`AppModel.screenLanguage`), so they never stay in the
+old one. On Android 11 and 12, which have
 no per-app language, the app keeps the choice in its own preferences, makes the application's and the screen's contexts
 in it as they start (`attachBaseContext`), and recreates the screen after a change. A choice kept on 12 is handed to the
 per-app language once the phone moves to 13. Either way the words are installed again at once, so lines drawn outside the
@@ -1853,6 +1862,11 @@ prompt (`PromptClosed`); a lockout, a timeout or a sensor error is not. `AppMode
 - **Remove for good and Discard** keep their own lines, "Not removed. Nothing changed." and "Not discarded. Nothing changed."
 - **A finger not recognized** (the prompt ended without a match, the approval key still good): "Try again, or sign in again if
   your fingerprints changed." (`approval.not_recognized`). Before, a closed prompt said this too, or nothing.
+- **A Coach approval card's fingerprint asked inside its call** (a Card's confirm, signed by the approval key as KIFF takes it,
+  or a confirm after a vendor's sign-in): one that didn't happen (closed, timed out, not recognized) is a `SignerException` out
+  of `makeAskedCall`, never a `failed` result. `approveCoach` puts the line above on the card and reports nothing to tafs cloud,
+  so the approval still waits and Coach never hears a failure it could tell as a refusal; Approve again asks for a fresh
+  fingerprint. Only Decline answers an approval card no.
 
 **What the prompt says** is the last thing read before signing. Connecting an app names the app and
 the taf as the person knows them (`ConnectionWords.connectPrompt`, `giveKeyPrompt`): tafs cloud's
@@ -2203,6 +2217,9 @@ brings the QR back and forgets that code, so one sign-in runs at a time. A token
 person switches ways, or leaves, is ended at KIFF with its own bearer and never kept (`AppModel.takeSession`), on both ways. Signed in either way, the sheet shows
 **You're connected.**, "Let's build great things together." and **Let's go**, under the mascot (no words in the
 image), before it closes onto the app (`SignedInCelebration`). Let's go is then the one way on: the sheet's Cancel is gone.
+It turns to "You're connected." the moment the session is taken (`AppState.mode` becomes `kiff`), as Home draws under it;
+the account's own reads (its tafs, AI consent, the approval key, alerts) go on behind it, never before it. It still shows
+on every sign-in: once per account waits on tafs cloud's field.
 
 1. **The offer** (`kiff/Pairing.kt`, `PairOffer.make`): the same `kiff.pair.v1` QR as a computer, with
    `platform: "android"`, `kind: "keystore"`, `device_kind` (`android_phone` or `android_tablet`),
@@ -2238,8 +2255,11 @@ the layout exactly as iOS's does, and the titles are the same words. Every
 occurrence, with its `day`, `time` and `minute` in the account's zone, is tafs
 cloud's (`TafsCloud.calendar`, `GET /v1/calendar`); the app converts no zone. What
 it shows is kept in `AppState`, so a rotation keeps it, and a new account starts
-afresh. A tap opens the taf. Read-only; no new dependency. Tests:
-`CalendarTest.kt`.
+afresh. A tap opens the taf. Read-only; no new dependency. On a phone the week strip scrolls the
+selected day to near its middle, so it's never cut off at an edge when seven days don't fit (`stripScrollIndex`), and
+each hour's label is in Latin figures read left to right in every language (`hourLabel`), as the header's date is; in
+Arabic the hour used to come out in Arabic-Indic figures beside a Latin ":00" and read "00:١٨". Tests:
+`CalendarTest.kt`, `CalendarLabelsTest.kt`.
 
 ## Files
 
@@ -2414,6 +2434,11 @@ on the left.
   a connection's health line and its Why? (Connect apps, a site's row), a notification's title and body, and the watch's Needs you; and every line `KiffMapping` builds from a server
   value: a vendor's quoted message, a tool's or vendor's name in words, and a taf's name, job and status lines. So a payee name can't make an amount or an IBAN
   beside it look reordered. Any other control character is a space; right-to-left letters stay (as iOS's #1547).
+- **A notification reads in the language's direction** (`push/directed`): the phone draws its title and text with no
+  paragraph direction of the app's, so in a right-to-left language each that holds a right-to-left letter (bidi class R or
+  AL) starts with a right-to-left mark (U+200F), put back after tafs cloud's own direction characters are taken out. A line
+  that starts with a name, a figure or "taf" then still reads right to left, as tafs cloud does for an iPhone's alert
+  (`inDirectionFor`); a line with no such letter, such as a taf's English name alone ("Refunds!"), stays as it is.
 - **A value inside a right-to-left line is set apart** (`Res.isolated`): in Arabic, Hebrew and the other right-to-left
   languages, each text value `Res.s` and `Res.p` fill in is wrapped in U+2068 … U+2069 with its own direction characters
   taken out, so a Latin name or an amount keeps its direction without turning the sentence (as iOS's #1557). Left to
@@ -2424,6 +2449,19 @@ on the left.
 - **Each line reads in its own words' direction** (`TextDirection.Content` in `scaled` and the type scale), as Android's own
   text does: an English name, a ticket number or a chat in English stays in order on a right-to-left screen, and lines in
   the screen's language follow it. Such an English line sits at its own start (the left), as on the web with `dir="auto"`.
+  Home's headline, its Needs you line and its "+ New taf" are the exception (`inScreenDirection`: the layout's direction, `TextDirection.Rtl` or `Ltr`): they're
+  lines in the app's language, and one may start with a figure, "+" or "taf" ("1 taf يعمل."), which would otherwise lay
+  an Arabic line out left to right.
+- **A closed disclosure points along the line** (`disclosure`, `Directions.disclosure`): bidi doesn't mirror a text arrow, so
+  the "worked" line, Coach's details, a key's details and how a Card counts draw "▸" left to right and "◂" right to left, as
+  the right-to-left languages' own words do; open, it's "▾". `RtlTest` refuses a "▸" written in a view.
+- **A row's chevron points towards the line's end** (`forward`, `Directions.forward`/`back`): "›" left to right, "‹" right to
+  left, for every row and line that opens something (Files, a brief's evidence, a record's case, Home's jobs) and the split
+  view's fold handle. `RtlTest` refuses a chevron written in code. The shared words keep "›" as written ("3 tafs ›", "Account ›
+  Devices"), since the other apps' text stacks mirror it; Android's draws it unmirrored (seen on the emulator), so in a
+  right-to-left language `Res.s`/`Res.p` trade "›" and "‹" in the words themselves (`Res.chevrons`), never in a value set into them.
+- **Account's rows read in the screen's direction** (`Action`, `Value`): a row that is a Latin name alone ("Chrome") starts at
+  the start of a right-to-left list, and a short value ("متوقف") never breaks mid-word beside a long label: the label wraps.
 - **What's drawn, slid or dragged by hand mirrors too** (`design/Directions`): Compose mirrors a layout, but not a
   `drawBehind`'s coordinates, a slide's pixels or a drag's delta, which are always from the left. So a job's colour edge is
   on the start side, the Card's ring at the top end corner, and Coach comes in from the end edge (the left, in right to

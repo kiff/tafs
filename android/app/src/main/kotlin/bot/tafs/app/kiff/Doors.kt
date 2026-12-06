@@ -177,6 +177,8 @@ data class Knock(
   val dropped: Int = 0,
   /** Its sender was paired from it; the message still waits. */
   val paired: Boolean = false,
+  /** The mail thread it's on, while the door keeps cases (`contracts/doors-covered.json`); null from a door that keeps none. */
+  val case: String? = null,
 ) {
   val isLine: Boolean get() = rest != null
 
@@ -256,6 +258,8 @@ data class HeldReply(
    * left out and marked [HeldConcerns.unread], never the reply.
    */
   @SerialName("concerns") @Serializable(with = HeldConcernsReader::class) val heldConcerns: HeldConcerns = HeldConcerns(),
+  /** The mail thread it's on, while the door keeps cases (`contracts/doors-covered.json`); null from a door that keeps none. */
+  val case: String? = null,
 ) {
   /** The reasons as drawn: each with no direction character, blank ones left out. */
   val concerns: List<String> get() = heldConcerns.lines
@@ -309,6 +313,8 @@ data class Unanswered(
   @SerialName("cant_do") val cantDo: String,
   /** tafs cloud's words for it, in the person's language. */
   val words: UnansweredWords? = null,
+  /** The mail thread it's on, while the door keeps cases (`contracts/doors-covered.json`); null from a door that keeps none. */
+  val case: String? = null,
 )
 
 /**

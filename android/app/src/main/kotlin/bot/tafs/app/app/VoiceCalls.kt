@@ -169,7 +169,8 @@ class VoiceCalls(
         load()
         _ui.update { it.copy(busy = false, asking = tafId.takeIf { _ui.value.read?.drawable == true }, error = e.words) }
       } else {
-        _ui.update { it.copy(busy = false, error = e.words ?: e.message) }
+        // tafs cloud's `line`, in the app's language (docs/voice.md); a tafs cloud from before it sent only its message.
+        _ui.update { it.copy(busy = false, error = e.words ?: e.field("line") ?: e.message) }
       }
       return
     } catch (e: Exception) {

@@ -154,6 +154,8 @@ class MainActivity : FragmentActivity() {
     // The words in this screen's language, which follows the app's own when the person picked one: a language changed while
     // the app was away recreates the screen, and with it this (docs/languages.md).
     bot.tafs.app.model.Res.install(bot.tafs.app.design.AndroidWords.of(this))
+    // tafs cloud's lines come in the language a request names: after a change, they're read again in this one.
+    app.model.screenLanguage(bot.tafs.app.model.Res.language)
     // The app's taps, behind Haptics in Settings: on this window (docs/android-app.md, "Haptics").
     bot.tafs.app.design.Haptics.load(this)
     bot.tafs.app.design.Haptics.performer = bot.tafs.app.design.Haptics.on(window.decorView)
@@ -1447,7 +1449,10 @@ private fun FoldHandle(folded: Boolean, onToggle: () -> Unit) {
   Box(Modifier.width(24.dp).fillMaxHeight()) {
     Box(Modifier.align(Alignment.Center).width(1.dp).fillMaxHeight().background(Theme.line))
     Text(
-      if (folded) "›" else "‹",
+      // Folded, it points the way the list comes back out; open, back towards the start it folds to.
+      (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl).let { rtl ->
+        if (folded) bot.tafs.app.design.Directions.forward(rtl) else bot.tafs.app.design.Directions.back(rtl)
+      },
       style = scaled(18, androidx.compose.ui.text.font.FontWeight.SemiBold, Theme.dim),
       modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp).size(24.dp, 44.dp)
         .clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).background(Theme.panel)

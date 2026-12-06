@@ -29,11 +29,14 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 - **Talk:** a taf's chat, never Coach's, shows Talk beside the box once tafs cloud says calls are on (`on`) and consent A is
   given or can be drawn whole (`app/VoiceCalls.kt`, `VoiceUi.talkable`). The first tap asks for the microphone, then shows
   consent A if it isn't given; Allow sends the yes and then starts the call. A refused start shows tafs cloud's words for
-  it, or its message, above the box; a microphone refused on the phone says so in the app's words, and nothing starts.
+  it, above the box: its `line` in the app's language; a tafs cloud from before `line` shows its message. The app keeps no
+  line of its own for any refusal code; a microphone refused on the phone says so in the app's words, and nothing starts.
 - **The call** (`views/VoiceViews.kt`, `kiff/VoiceSession.kt`): a full screen with the taf's name, the line on where the
   voice goes, what the relay says it's doing (connecting, listening, thinking, speaking), the words as heard and the voice's
   note. Tapping the middle is the stop; End hangs up;
-  Chat hangs up and goes back to the chat, where the results are. An ended call says so and closes.
+  Chat hangs up and goes back to the chat, where the results are. An ended call says why and closes: the relay's `credits`
+  is "your voice minutes and credits ran out", `time` the call's time limit, `day` no voice minutes left today, and any other
+  reason "The call ended."
 - **The socket** is OkHttp's WebSocket (pinned at 4.12.0), used for nothing else: the platform's TLS as it is, no
   interceptor, cache or redirect, `wss://` only, and one client for the app. The hello goes first with the ticket and session, or the call ends after 5 s; the
   microphone streams only after it. A text the contract doesn't name ends the call; audio that isn't whole 16-bit PCM of at
@@ -43,17 +46,28 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   cancelling and noise suppression where it has them, on the loudspeaker unless a headset is connected. Nothing is kept.
 - **Account › Voice:** a switch, on while consent A is given. Turning it off withdraws consent A, which ends a call at once;
   turning it on shows consent A, with no call after it. Signing out hangs up.
-- No minutes are drawn yet. The start's `day_left_seconds` is the day's safety cap, not the plan's included minutes, so it's
-  never shown as minutes left. The included minutes, then credits a minute, follow once the start's answer carries them.
+- The minutes line, under the line on where the voice goes, is the start's: "Included minutes left this month" from
+  `included_seconds_left` while a whole minute is left (rounded down), else "This call uses credits: N a minute" from
+  `credits_per_minute`. A start without them draws no line. The start's `day_left_seconds`, the day's safety cap, is never
+  shown as minutes left.
+- **The language line** (Android): where the start carries `language_line` (a call in the app's language may go badly),
+  the call screen draws it under the minutes line, as tafs cloud wrote it, until the call ends. A start without it, or
+  with a blank one, draws nothing (`VoiceCallState.languageLine`).
 
 ## A call
 
 1. **The start** (`POST /v1/tafs/{id}/voice/session`): tafs cloud checks the switch, consent A, that the taf is the
    person's and isn't Coach, the day's minutes and that no call is open, then asks KIFF for the call's own session,
    which reaches only this taf, with the call's hold for the day's minutes left: the plan's included voice seconds
-   first, then credits at 20 a minute (`402 voice_credits` or `402 no_plan` when a minute's call isn't covered, and `402 company_limit` when a Company account's calls go past its credits and its monthly spend limit is reached). A
-   session with no hold starts no call. It answers the relay's address, a one-time ticket (60 s), that session, how
-   long the call may last, the included seconds left and the credits a minute. It keeps only hashes of the ticket
+   first, then credits at 20 a minute (`402 voice_credits` or `402 no_plan` when a minute's call isn't covered, and `402 company_limit` when a Company account's calls go past its credits and its monthly spend limit is reached). Each of
+   these, and `voice_unavailable` and `429 voice_day_used`, also carries `line`: its sentence in the app's language
+   (`Accept-Language`, its base language, else English), for the app to show as it is. On `voice_credits` it's the same
+   on every plan: the minutes and credits are used; add a pack or wait for the plan to renew.
+   So do `409 voice_open` (a call already open on the account), `401 session_ended` (sign in again), `403 voice_off`,
+   `403 coach`, `403 not_your_taf` (the taf isn't ready for a call yet) and `403 device_session_required` (a call starts
+   from the app on a signed-in phone or computer). Other refusals carry only their code and English error. A session with no hold starts no call. It answers the relay's address, a one-time ticket (60 s), that session, how
+   long the call may last, the included seconds left and the credits a minute. Where a call in the app's language may
+   go badly, it also answers `language_line` (below). It keeps only hashes of the ticket
    and the session, and the hold's key in the call's record, never in an answer or a log.
 2. **The socket:** the app opens the relay's socket and sends the ticket and the session first, within 5 s. The relay
    redeems the ticket with its own identity; tafs cloud opens the call's hold, and only then does the relay get the
@@ -61,6 +75,21 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
    account: the next start ends it as not redeemed.
 3. **The voice:** the relay opens Azure Voice Live (EU Data Zone) with its own identity and sets what the voice is
    told. The voice hands requests over and does no work itself.
+
+## Languages
+
+Each language the apps speak has its call data in `runtime/src/voice/languages.ts`, from Microsoft's own pages (the
+speech model's languages, and the Speech to text locales):
+
+- **The transcript's locale.** The relay asks Voice Live to transcribe in the app language's locale, then English
+  (`"pl-PL,en-US"`), so a person who speaks English with a Polish app is still transcribed. The locale is the
+  language's likely one (CLDR, `Intl.Locale.maximize()`), except where Microsoft's list or our language differs: our
+  `pt` is `pt-PT`, Bengali and Urdu are `bn-IN` and `ur-IN`. Serbian in Latin letters and Turkmen have none, so their
+  language is detected. An English app sends English alone. Nothing is guessed from the device or where it is.
+- **Where a call may go badly.** The speech model doesn't list Albanian, Georgian, Bengali, Mongolian, Khmer, Lao and
+  Turkmen ("the quality will be low"). A call in those still starts, and its start carries `language_line`: a sentence
+  in that language saying the taf may not understand or speak it well yet, that English works best, or Chat. The app
+  shows it as it is, before the call. Every language has its line written, so a language the data moves is covered.
 4. **A send:** only the person's own transcribed words go, never the voice's note of them; each turn once, and never a
    turn from before the taf's last answer or the voice's last reply. It waits 2.5 s (longer while they're still
    talking, 8 s at most) so a stop can cancel it. Words that aren't a request yet are held, read back after 7 s of

@@ -33,14 +33,15 @@ enum AppLanguage {
     /// Picks a language, or the device's with `nil`, and applies it at once. Kept for the next launch,
     /// in the app's own iOS setting too.
     static func choose(_ code: String?, defaults: UserDefaults = .standard) {
+        // The words first, then the pick kept: keeping it redraws the screens, which must read the new words.
         if let code, Words.languages.contains(code) {
-            defaults.set(code, forKey: key)
-            defaults.set([code], forKey: "AppleLanguages")
             Words.bundle = bundle(for: code)
+            defaults.set([code], forKey: "AppleLanguages")
+            defaults.set(code, forKey: key)
         } else {
-            defaults.removeObject(forKey: key)
             defaults.removeObject(forKey: "AppleLanguages")
-            Words.bundle = bundle(for: deviceLanguage(preferred: defaults.stringArray(forKey: "AppleLanguages") ?? Locale.preferredLanguages))
+            Words.bundle = bundle(for: deviceLanguage(preferred: Locale.preferredLanguages))
+            defaults.removeObject(forKey: key)
         }
     }
 

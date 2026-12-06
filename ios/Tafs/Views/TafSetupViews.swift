@@ -20,10 +20,10 @@ struct StartsWhenView: View {
     @State private var slackApp: TafsCloud.DoorApp?
     @State private var busy = false
 
-    static let title = Words.Setup.startsWhen
+    static var title: String { Words.Setup.startsWhen }
     /// Approve's note names the device the app is on (iPhone, iPad or Mac), as the alert lines do: on a Mac
     /// the approval is the Mac's, never "this phone".
-    static let approveNote = Words.Setup.approveNoteDevice(device: "\(ThisDevice.kind)")
+    static var approveNote: String { Words.Setup.approveNoteDevice(device: "\(ThisDevice.kind)") }
 
     var body: some View {
         let knob = model.setupKnob(tafID)
@@ -304,7 +304,7 @@ struct ResultsGoToView: View {
     let tafID: UUID
     @State private var busy = false
 
-    static let title = Words.Setup.resultsGoTo
+    static var title: String { Words.Setup.resultsGoTo }
 
     private struct BuiltIn {
         let place: String

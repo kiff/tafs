@@ -6,7 +6,7 @@ import SwiftUI
 /// them. KIFF keeps all of it; the app shows what KIFF says, and each change is the
 /// person's act behind Face ID.
 struct PeopleGroupsView: View {
-    static let title = Words.People.title
+    static var title: String { Words.People.title }
     /// The screen reads again a minute after a change, then slower while nothing changes, up to five minutes.
     static let baseWait: UInt64 = 60_000_000_000
     static let capWait: UInt64 = 300_000_000_000

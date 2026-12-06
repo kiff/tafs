@@ -82,13 +82,23 @@ object Res {
   fun number(n: Int): String = java.text.NumberFormat.getIntegerInstance(locale).format(n.toLong())
 
   /** A string with no arguments, as written. */
-  fun s(id: Int): String = source.string(id)
+  fun s(id: Int): String = source.let { chevrons(it.string(id), it.locale.language) }
 
   /** A string with its arguments (`%1$s`, `%2$d`), formatted as Android's `getString(id, args)` does. */
-  fun s(id: Int, vararg args: Any?): String = source.let { String.format(figures(it.locale), it.string(id), *isolated(args, it.locale.language)) }
+  fun s(id: Int, vararg args: Any?): String = source.let { String.format(figures(it.locale), chevrons(it.string(id), it.locale.language), *isolated(args, it.locale.language)) }
 
   /** A plural's form for [count], with its arguments: [count] itself is the first unless the words say otherwise. */
-  fun p(id: Int, count: Int, vararg args: Any?): String = source.let { String.format(figures(it.locale), it.plural(id, count), *isolated(args, it.locale.language)) }
+  fun p(id: Int, count: Int, vararg args: Any?): String = source.let { String.format(figures(it.locale), chevrons(it.plural(id, count), it.locale.language), *isolated(args, it.locale.language)) }
+
+  /**
+   * The words' own chevrons ("3 tafs ›", "Account › Devices") pointing towards the line's end, in a right-to-left language: the
+   * word files keep "›" as every app's text stack reads it, but Android's draws it unmirrored, pointing back (seen on the emulator),
+   * so here "›" and "‹" trade places, as the app's own chevrons do ([bot.tafs.app.design.Directions.forward]). Only the words: a
+   * value set into them (a name, a title) is never touched.
+   */
+  fun chevrons(words: String, language: String): String =
+    if (!rightToLeft(language) || ('\u203A' !in words && '\u2039' !in words)) words
+    else words.map { when (it) { '\u203A' -> '\u2039'; '\u2039' -> '\u203A'; else -> it } }.joinToString("")
 
   /** Whether [language] is written right to left. The rule is the watch's too: `watchlink`'s [bot.tafs.watchlink.Bidi]. */
   fun rightToLeft(language: String): Boolean = bot.tafs.watchlink.Bidi.rightToLeft(language)

@@ -17,4 +17,34 @@ object Directions {
 
   /** Where something [width] wide starts off screen to slide in from the end edge, or ends to slide out by it. */
   fun offEndX(width: Int, rtl: Boolean): Int = if (rtl) -width else width
+
+  /**
+   * A disclosure's arrow before its line: down when open, else pointing along the line, towards its end. A text arrow isn't
+   * mirrored by bidi, so a closed one is "▸" left to right and "◂" right to left, as the right-to-left languages' own words
+   * write it (`coach.details_closed`).
+   */
+  fun disclosure(open: Boolean, rtl: Boolean): String = when {
+    open -> "▾ "
+    rtl -> "◂ "
+    else -> "▸ "
+  }
+
+  /**
+   * The chevron after a row or a line that opens something: it points towards the line's end, "›" left to right and "‹" right
+   * to left. Like the disclosure arrow, bidi doesn't mirror it, so a right-to-left screen asks for the other one.
+   */
+  fun forward(rtl: Boolean): String = if (rtl) "‹" else "›"
+
+  /** The chevron back towards the line's start: the other one. */
+  fun back(rtl: Boolean): String = forward(!rtl)
 }
+
+/** [Directions.disclosure] in this screen's direction. */
+@androidx.compose.runtime.Composable
+fun disclosure(open: Boolean): String =
+  Directions.disclosure(open, androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
+
+/** [Directions.forward] in this screen's direction. */
+@androidx.compose.runtime.Composable
+fun forward(): String =
+  Directions.forward(androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)

@@ -196,6 +196,11 @@ data class TafDoors(
   val openCase: bot.tafs.app.kiff.CaseView? = null,
   /** Why the mail threads couldn't be read: the last list stays, and this says it may be out of date. Null once a read goes. */
   val casesError: String? = null,
+  /**
+   * The cases the last read of the threads drew (`contracts/doors-covered.json`): a knock, held reply or writer on one of them is
+   * shown only on its thread. Empty after a failed or 404 read, so then nothing is left out.
+   */
+  val coveredCases: Set<String> = emptySet(),
   /** The door tools and their Cards still to give (`send_connect`), as tafs cloud last read them; null when nothing's to give. */
   val sendConnect: bot.tafs.app.kiff.DoorSendConnect? = null,
   /** Why giving them didn't go, in the app's or tafs cloud's words. */
@@ -206,7 +211,16 @@ data class TafDoors(
   /** An `api` door's new key, shown once on its screen and forgotten when that screen closes ([AppModel.apiKeyShown]). */
   val issued: bot.tafs.app.kiff.IssuedKey? = null,
 ) {
-  val openKnocks: List<Knock> get() = knocks.filter { it.state == "open" }
+  val openKnocks: List<Knock> get() = knocks.filter { it.state == "open" && !covers(it.case) }
+
+  /** Held replies not on a thread drawn here (a covered one is drawn on its thread, with its concerns above Send). */
+  val shownReplies: List<bot.tafs.app.kiff.HeldReply> get() = replies.filterNot { covers(it.case) }
+
+  /** Writers the taf couldn't answer, not on a thread drawn here. */
+  val shownUnanswered: List<bot.tafs.app.kiff.Unanswered> get() = unanswered.filterNot { covers(it.case) }
+
+  /** Whether [case] is one of the threads drawn here: an item with no case, or on another, still shows. */
+  fun covers(case: String?): Boolean = case != null && case in coveredCases
 
   /** The apps that can still be turned on: one door of each per taf. */
   val addable: List<DoorApp> get() = apps.filter { app -> doors.none { it.kind == app.kind } }
@@ -1758,6 +1772,22 @@ class AppModel(
    * the way is told by the account's generation, as before.
    */
   suspend fun refresh(retry: Boolean = false) = withContext(NonCancellable) { refreshNow(retry) }
+
+  /** The language tafs cloud's lines on screen were read in; null before the first screen. */
+  private var linesLanguage: String? = null
+
+  /**
+   * The screen's language, each time a screen is made: tafs cloud words its lines (Home's headline, Needs you) in the language a
+   * request names, so after a change of language they're read again in the new one, never left in the old one (signed in to
+   * KIFF; the sample's lines are the app's own). True when the language changed.
+   */
+  fun screenLanguage(language: String): Boolean {
+    val was = linesLanguage
+    linesLanguage = language
+    if (was == null || was == language) return false
+    if (_state.value.mode == Mode.kiff) viewModelScope.launch { refresh() }
+    return true
+  }
 
   private suspend fun refreshNow(retry: Boolean) {
     if (_state.value.mode != Mode.kiff) return
@@ -6603,7 +6633,13 @@ class AppModel(
             // KIFF's own requests ride the window only where the button said "Approve" (a tap) or this step opened the window;
             // under "Approve with your fingerprint" every one asks for it.
             kiff.signsInWindow = windowed || shownAsTap
-            var made = makeAskedCall(asked, sitesSig)
+            var made = try {
+              makeAskedCall(asked, sitesSig)
+            } catch (e: SignerException) {
+              // The fingerprint inside the call didn't happen: the card waits, Approve again, and tafs cloud hears nothing.
+              note(c.id, notSigned(e, Words.Common.notDoneUnconfirmed))
+              return true
+            }
             // planque says the window ended before anything was done: a new one, behind the fingerprint, and the call once more.
             if (windowed && made == Came.WindowEnded) {
               kiff.window = null
@@ -6615,7 +6651,12 @@ class AppModel(
               }
               if (generation != accountGeneration) return true
               planque.window = kiff.window?.id
-              made = makeAskedCall(asked)
+              made = try {
+                makeAskedCall(asked)
+              } catch (e: SignerException) {
+                note(c.id, notSigned(e, Words.Common.notDoneUnconfirmed))
+                return true
+              }
             }
             came = made
           }
@@ -6945,6 +6986,11 @@ class AppModel(
   } catch (e: bot.tafs.app.kiff.PlanqueError.WindowRequired) {
     Came.WindowEnded
   } catch (e: CancellationException) {
+    throw e
+  } catch (e: SignerException) {
+    // A fingerprint asked inside the call (a Card's confirm signs with the approval key there) that didn't happen: closed,
+    // timed out, not recognised. Nothing was approved and nothing failed: the caller says so on the card and reports nothing,
+    // so the approval stays waiting. Never "failed", which tafs cloud would tell Coach as a refusal.
     throw e
   } catch (e: Exception) {
     Came.Of("failed", why = e.message ?: "it didn't go through")
@@ -9267,7 +9313,9 @@ class AppModel(
           if (e.status == 404) emptyList() else { casesError = ErrorWords.of(e); null }
         } catch (e: Exception) { casesError = ErrorWords.of(e); null }
         if (generation != accountGeneration || (doorChanges[tafId] ?: 0) != changes) return
-        updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, cases = cases ?: it.cases, casesError = casesError, sendConnect = read.sendConnect, loaded = true, error = null) }
+        // What the threads drew covers its items; a failed read keeps the last list on screen but covers nothing, so nothing hides.
+        val covered = cases?.map { it.id }?.toSet() ?: emptySet()
+        updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, cases = cases ?: it.cases, casesError = casesError, coveredCases = covered, sendConnect = read.sendConnect, loaded = true, error = null) }
         return
       } catch (e: CancellationException) {
         throw e

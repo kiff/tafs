@@ -91,6 +91,7 @@
   "settings.find_time_zone": "タイムゾーンを検索",
   "settings.kiff_account": "KIFFアカウント",
   "settings.language_device": "この{device}の言語",
+  "settings.language_direction_next_open": "文言はすぐに切り替わります。レイアウトは次にtafsを開いたときに切り替わります。",
   "settings.language_title": "言語",
   "settings.legal": "法的情報",
   "settings.legal_in_english": "{label}（英語）",

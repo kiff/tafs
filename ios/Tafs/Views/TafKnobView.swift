@@ -372,7 +372,7 @@ struct TafKnobView: View {
     }
 
     /// The dial's own words, the same on iPhone, iPad and Android.
-    static let why = Words.Knob.why
-    static let tapARing = Words.Knob.tapARing
-    static let approveOnce = Words.Knob.approveOnce
+    static var why: String { Words.Knob.why }
+    static var tapARing: String { Words.Knob.tapARing }
+    static var approveOnce: String { Words.Knob.approveOnce }
 }

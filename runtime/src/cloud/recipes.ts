@@ -235,6 +235,12 @@ export function connectsToday(r: { connections: ReadonlyArray<ReadonlyArray<stri
   return r.connections.every((group) => group.some((v) => connects.has(fold(v))));
 }
 
+/** Whether each of a recipe's connections has a vendor whose part of the job is served (none named in its `unserved`). */
+export function servedToday(r: { connections: ReadonlyArray<ReadonlyArray<string>>; unserved?: ReadonlyArray<string> }): boolean {
+  const out = new Set((r.unserved ?? []).map(fold));
+  return r.connections.every((group) => group.some((v) => !out.has(fold(v))));
+}
+
 /**
  * The recipes each of whose connections has a vendor among apps, and one that connects today, by category, in
  * lang; every recipe that connects today when apps is undefined. `manages`: the person manages the account's tafs (`cards.manage`), so Home may lead
@@ -245,6 +251,9 @@ export function recipesFor(apps: Pick<CatalogApp, "entry" | "vendor">[] | undefi
   // The jobs written in lang itself, not read in English for want of a translation: only those can be a first taf.
   const written = new Set<string>();
   const listed = RECIPES
+    // A vendor whose part of the job isn't served yet (the recipe's `unserved`) can't do that connection: a job that
+    // would sign in only to be refused stays out, and comes back when its file no longer names it.
+    .filter((r) => servedToday(r))
     .filter((r) => connects === null || connectsToday(r, connects))
     // For each connection, the catalog lists an app that would do and, under rule 13, one that connects today:
     // the same app, so the job is never shown on an app the gallery couldn't connect.

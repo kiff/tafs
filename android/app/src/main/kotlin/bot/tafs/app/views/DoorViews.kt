@@ -290,10 +290,10 @@ fun KnocksPanel(taf: Taf, state: AppState, actions: DoorActions) {
   doors.cases.forEach { row -> CaseRowCard(row) { scope.launch { actions.openCase(taf.id, row.id) } } }
   // Replies the taf wrote to someone outside, held for the owner: the exact text that would go, then Send or Don't send, in
   // tafs cloud's words. One from a tafs cloud that sends no words isn't drawn: the app has none of its own for it.
-  doors.replies.filter { it.words != null }.forEach { reply -> HeldReplyCard(reply, doors.busy, { actions.sendReply(taf.id, reply) }, { actions.discardReply(taf.id, reply) }) }
+  doors.shownReplies.filter { it.words != null }.forEach { reply -> HeldReplyCard(reply, doors.busy, { actions.sendReply(taf.id, reply) }, { actions.discardReply(taf.id, reply) }) }
   // Writers the taf couldn't answer: nothing was drafted, so the owner answers in their own words, ignores it, or connects the
   // app it needs. One from a tafs cloud that sends no words isn't drawn.
-  doors.unanswered.filter { it.words != null }.forEach { writer ->
+  doors.shownUnanswered.filter { it.words != null }.forEach { writer ->
     UnansweredCard(
       writer, doors.busy,
       answer = { text -> actions.answerUnanswered(taf.id, writer, text) },

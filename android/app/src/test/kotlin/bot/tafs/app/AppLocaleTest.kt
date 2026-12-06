@@ -123,6 +123,29 @@ class AppLocaleTest {
     assertEquals("This tablet's language", AppLocale.choices(device = "tablet").first().title)
   }
 
+  /**
+   * After a pick on Android 13+, a screen still in the old language is recreated by the app (some phones keep the per-app
+   * language without recreating it); one already in the new language, or a phone language tafs doesn't ship, isn't.
+   */
+  @Test fun aPickTheScreenDidntFollowIsRecreatedByTheApp() {
+    assertTrue(AppLocale.stale("en-US", "ar", phone = "en-US"))
+    assertFalse(AppLocale.stale("ar", "ar", phone = "en-US"))
+    assertFalse(AppLocale.stale("ar-EG,en-US", "ar", phone = "en-US"))
+    // Back to the phone's language: stale while the screen is still in the picked one.
+    assertTrue(AppLocale.stale("ar", null, phone = "fr-FR"))
+    assertFalse(AppLocale.stale("fr-FR", null, phone = "fr-FR"))
+    assertFalse(AppLocale.stale("en", null, phone = "zh-Hans-CN"))
+  }
+
+  /** A context made in another language than the per-app one is made in it; one already in it is left as it is. */
+  @Test fun aContextNotInThePickedLanguageIsMadeInIt() {
+    assertTrue(AppLocale.differs("en-US", "ar"))
+    assertFalse(AppLocale.differs("ar", "ar"))
+    assertFalse(AppLocale.differs("pt-BR", "pt-BR"))
+    assertTrue(AppLocale.differs("pt-PT", "pt-BR"))
+    assertFalse(AppLocale.differs("zh-TW", "zh-Hant"))
+  }
+
   @Test fun theEightAreTheGeneratedLocalesInTheirOrder() {
     val declared = Regex("""android:name="([A-Za-z-]+)"""").findAll(File("src/main/res/xml/locales_config.xml").readText()).map { it.groupValues[1] }.toList()
     assertEquals(declared, AppLocale.TAGS)

@@ -1,5 +1,6 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.forward
 import bot.tafs.app.design.tapping
 import bot.tafs.app.model.Words
 import bot.tafs.app.drive.confirms
@@ -119,7 +120,7 @@ fun UsageSheet(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(planRowLabel(planAndReady.offering), style = scaled(16, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.weight(1f))
-        Text("›", style = scaled(20, color = Theme.dim))
+        Text(forward(), style = scaled(20, color = Theme.dim))
       }
     } else if (state.mode == Mode.kiff && (kiffPlans == null || !state.managesBilling)) usage?.let { PlansPanel(it, state.managesBilling, state, actions) }
     // Only whoever manages billing buys here: KIFF credits a Google purchase only for them (anyone else's would be charged by
@@ -194,6 +195,7 @@ internal fun BalancePanel(state: AppState, actions: AccountActions) {
 /** The line drawn in Raise's place when tafs cloud's raise has no figure the app can show. */
 const val USAGE_RAISE_UNDRAWN = "usage.raise-undrawn"
 const val USAGE_PLANS = "usage.plans"
+const val CREDITS_PERIOD = "usage.credits-period"
 const val USAGE_PLANS_MANAGE = "usage.plans-manage"
 const val USAGE_PLANS_ELSEWHERE = "usage.plans-billed-elsewhere"
 const val USAGE_PLANS_LEGAL = "usage.plans-legal"
@@ -416,6 +418,14 @@ private fun CreditsPanel(state: AppState, actions: AccountActions) {
   val scope = rememberCoroutineScope()
   Panel {
     Eyebrow(UsageWords.CREDITS)
+    // The other period: the one before, or back to this one. It heads the panel, as the iPhone's period picker does, so it never
+    // reads as one more Export row: those are periods too.
+    val previous = state.creditsPrevious
+    Text(
+      if (previous) UsageWords.THIS_PERIOD else UsageWords.LAST_PERIOD,
+      style = scaled(15, FontWeight.SemiBold, if (state.readingCredits) Theme.dim else Theme.amberText),
+      modifier = Modifier.heightIn(min = 44.dp).tapping(enabled = !state.readingCredits) { scope.launch { actions.showCreditsPeriod(!previous) } }.padding(vertical = 10.dp).testTag(CREDITS_PERIOD),
+    )
     credits?.let { c ->
       Text(c.words, style = scaled(17, FontWeight.SemiBold, Theme.ink))
       c.tafs.forEach { row ->
@@ -426,7 +436,7 @@ private fun CreditsPanel(state: AppState, actions: AccountActions) {
           verticalAlignment = Alignment.CenterVertically,
         ) {
           Text(row.words, style = scaled(15, color = Theme.ink), modifier = Modifier.weight(1f))
-          if (taf != null) Text("›", style = scaled(20, color = Theme.dim))
+          if (taf != null) Text(forward(), style = scaled(20, color = Theme.dim))
         }
       }
       c.coach?.let { Text(it.words, style = scaled(15, color = Theme.ink)) }
@@ -439,13 +449,6 @@ private fun CreditsPanel(state: AppState, actions: AccountActions) {
     why?.let { Text(it, style = scaled(14, color = Theme.no)) }
     // The export, for whoever tafs cloud offers it to (billing.manage), in its words: a row per period, each shared as a file.
     if (state.mode == Mode.kiff) credits?.export?.let { ExportRows(it, actions) }
-    // The other period: the one before, or back to this one.
-    val previous = state.creditsPrevious
-    Text(
-      if (previous) UsageWords.THIS_PERIOD else UsageWords.LAST_PERIOD,
-      style = scaled(15, FontWeight.SemiBold, if (state.readingCredits) Theme.dim else Theme.amberText),
-      modifier = Modifier.heightIn(min = 44.dp).tapping(enabled = !state.readingCredits) { scope.launch { actions.showCreditsPeriod(!previous) } }.padding(vertical = 10.dp),
-    )
   }
 }
 
@@ -466,7 +469,7 @@ fun CreditsRunsSheet(open: bot.tafs.app.kiff.TafCredits, state: AppState, action
             Text(run.words, style = scaled(15, color = if (run.counted) Theme.ink else Theme.soft))
             Text(shortTime(run.at), style = scaled(12, color = Theme.dim))
           }
-          if (run.opens) Text("›", style = scaled(20, color = Theme.dim))
+          if (run.opens) Text(forward(), style = scaled(20, color = Theme.dim))
         }
       }
     }
@@ -484,7 +487,7 @@ fun UsageRow(onClick: () -> Unit) {
   Panel(Modifier.tapping(onClick = onClick)) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       Text(Words.Usage.label, style = scaled(15, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.weight(1f))
-      Text("›", style = scaled(20, color = Theme.dim))
+      Text(forward(), style = scaled(20, color = Theme.dim))
     }
   }
 }

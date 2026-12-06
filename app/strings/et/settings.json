@@ -91,6 +91,7 @@
   "settings.find_time_zone": "Leia ajavöönd",
   "settings.kiff_account": "KIFFi konto",
   "settings.language_device": "Seadme keel ({device})",
+  "settings.language_direction_next_open": "Sõnad muutuvad kohe. Paigutus pöördub, kui avad tafsi järgmine kord.",
   "settings.language_title": "Keel",
   "settings.legal": "Õigusalane teave",
   "settings.legal_in_english": "{label} (inglise keeles)",

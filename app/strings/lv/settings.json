@@ -91,6 +91,7 @@
   "settings.find_time_zone": "Atrast laika joslu",
   "settings.kiff_account": "KIFF konts",
   "settings.language_device": "Šīs ierīces valoda ({device})",
+  "settings.language_direction_next_open": "Vārdi mainās tūlīt. Izkārtojums apgriezīsies, kad nākamreiz atvērsi tafs.",
   "settings.language_title": "Valoda",
   "settings.legal": "Juridiskā informācija",
   "settings.legal_in_english": "{label} (angļu valodā)",

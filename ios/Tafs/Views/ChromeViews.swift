@@ -88,7 +88,7 @@ enum ChromeReplace {
 /// Account › Chrome (docs/chrome.md): the Chromes paired to the account, Pair a Chrome, and Unpair. It shows only once
 /// planque offers Chromes (`AppModel.chromes` is nil until then): planque's switch decides, never the app.
 struct ChromesView: View {
-    static let title = Words.Chrome.title
+    static var title: String { Words.Chrome.title }
     @EnvironmentObject private var model: AppModel
     @State private var pairing = false
     @State private var removing: PlanqueClient.Chrome?

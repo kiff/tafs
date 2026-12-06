@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DISCLOSURE_LINE, disclosureLines, JOBS, jobById, SHARED_INSTRUCTIONS, systemPrompt } from "../src/jobs.js";
 import { KIFF_SKILL } from "../src/kiff-skill.js";
 import {
+  BOT_POSTS,
   CALL_INSTRUCTIONS,
   DEFAULT_BUDGET_CENTS,
   definition,
@@ -21,6 +22,10 @@ import {
 
 const ID = "taf-0123456789abcdef0123";
 
+
+/** The door bots' posts every definition's disclosure names, as kiff/agents takes them. */
+const botPosts = () => BOT_POSTS.map((b) => ({ tool: b.tool, fields: [...b.fields] }));
+
 describe("a taf's definition on kiff/agents", () => {
   it("reaches the company's tools only through KIFF's gateway", () => {
     // kiff/agents gives an agent its gateway's tools and its memory, nothing
@@ -36,7 +41,7 @@ describe("a taf's definition on kiff/agents", () => {
       // `files` adds its deliver_file, which writes only into the account's own Files and reaches no server.
       expect(Object.keys(d).sort(), job.id).toEqual(
         ["effort", "gateway", "history", "history_tokens", "instructions", "keep", "key_ref", "max_cost_micro_usd", "max_tokens", "model", "price", "thinking",
-          "show", "show_types", "files", ...(job.disclose ? ["disclose"] : [])].sort());
+          "show", "show_types", "files", "disclose"].sort());
       expect(d.show_types, job.id).toEqual(["ask_coach"]);
       expect(d.files, job.id).toBe(true);
     }
@@ -45,12 +50,13 @@ describe("a taf's definition on kiff/agents", () => {
   // Eval 42193895936: a dispute's evidence reached the card network with no word that an AI agent wrote it.
   it("has kiff/agents put the AI disclosure in a dispute's evidence, never leaving it to the model", () => {
     expect(definition(ID, jobById("chargebacks")).disclose).toEqual({
-      line: DISCLOSURE_LINE, lines: disclosureLines({}), in: [{ tool: "update_dispute", fields: ["evidence.uncategorized_text", "evidence.product_description"] }],
+      line: DISCLOSURE_LINE, lines: disclosureLines({}), in: [{ tool: "update_dispute", fields: ["evidence.uncategorized_text", "evidence.product_description"] }, ...botPosts()],
     });
     // The line is the one the taf's prompt asks for, word for word, first; the shared rule points to it.
     expect(SHARED_INSTRUCTIONS).toContain("it starts with your disclosure line, word for word");
     expect(systemPrompt(jobById("chargebacks"))).toContain(`Your disclosure line: "${DISCLOSURE_LINE}"`);
-    expect(definition(ID, jobById("refunds"))).not.toHaveProperty("disclose");
+    // A job with no sending tool of its own still has its door bots' posts carry the line.
+    expect(definition(ID, jobById("refunds")).disclose?.in).toEqual(botPosts());
     // No message carries a credit line: the owner's call, 7 Nov.
     expect(definition(ID, jobById("chargebacks"))).not.toHaveProperty("credit");
     // A name stored before the cap, too long for most languages' line: English to the byte, and lines only for the few

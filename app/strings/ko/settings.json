@@ -91,6 +91,7 @@
   "settings.find_time_zone": "시간대 찾기",
   "settings.kiff_account": "KIFF 계정",
   "settings.language_device": "이 {device}의 언어",
+  "settings.language_direction_next_open": "문구는 지금 바뀝니다. 레이아웃은 다음에 tafs를 열 때 바뀝니다.",
   "settings.language_title": "언어",
   "settings.legal": "법적 고지",
   "settings.legal_in_english": "{label}(영어)",

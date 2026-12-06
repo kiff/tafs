@@ -1,5 +1,6 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.forward
 import bot.tafs.app.model.Words
 import bot.tafs.app.model.HomeWords
 import bot.tafs.app.model.TafState
@@ -64,6 +65,7 @@ import bot.tafs.app.drive.confirms
 import bot.tafs.app.design.StateChip
 import bot.tafs.app.design.TafAvatar
 import bot.tafs.app.design.Theme
+import bot.tafs.app.design.inScreenDirection
 import bot.tafs.app.design.scaled
 import bot.tafs.app.model.HeldCall
 import bot.tafs.app.model.Money
@@ -183,7 +185,8 @@ fun HomeView(
               if (onNewTaf != null && state.mayUseCoach) {
                 Text(
                   "+ " + HomeWords.newTaf(state.gallery),
-                  style = scaled(15, FontWeight.SemiBold, Theme.amberText),
+                  // "+ taf …" starts with a Latin word: drawn in the screen's direction, the + leads an Arabic line too.
+                  style = scaled(15, FontWeight.SemiBold, Theme.amberText).inScreenDirection(),
                   modifier = Modifier.heightIn(min = 44.dp).tapping(onClick = onNewTaf).padding(horizontal = 4.dp, vertical = 10.dp),
                 )
               }
@@ -315,7 +318,7 @@ internal fun ExploreRow(words: String, onClick: () -> Unit) {
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Text(words, style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.weight(1f))
-    Text("›", style = scaled(17, FontWeight.SemiBold, Theme.dim))
+    Text(forward(), style = scaled(17, FontWeight.SemiBold, Theme.dim))
   }
 }
 
@@ -390,13 +393,14 @@ private fun Headline(state: AppState, label: bot.tafs.app.kiff.HomeLabel? = null
     }
     // Filtered to a label: tafs cloud's line for it ("2 tafs working · Money"), in place of the account's two.
     if (label != null) {
-      Text(labelHeadline(label), style = scaled(36, FontWeight.Bold, Theme.ink, display = true))
+      Text(labelHeadline(label), style = scaled(36, FontWeight.Bold, Theme.ink, display = true).inScreenDirection())
       return@Column
     }
     // tafs cloud's line, counted from the tafs it lists: a new taf with no schedule reads "1 taf ready.", never "0 tafs working."
-    Text(state.headlineWords, style = scaled(36, FontWeight.Bold, Theme.ink, display = true))
+    // Both in the screen's direction: they're in the app's language, but may start with a figure or "taf".
+    Text(state.headlineWords, style = scaled(36, FontWeight.Bold, Theme.ink, display = true).inScreenDirection())
     // tafs cloud's words for what Needs you holds, else the app's for its own count.
-    Text(state.needsYouWords, style = scaled(36, FontWeight.Bold, Theme.dim, display = true))
+    Text(state.needsYouWords, style = scaled(36, FontWeight.Bold, Theme.dim, display = true).inScreenDirection())
   }
 }
 
