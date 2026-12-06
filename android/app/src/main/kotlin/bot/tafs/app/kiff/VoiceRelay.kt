@@ -1,0 +1,128 @@
+package bot.tafs.app.kiff
+
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+
+/**
+ * What the relay says on a call's socket (docs/voice.md, contracts/voice-call-socket.json), read by its `type`. The app shows these
+ * as they come and decides nothing from them: the relay and tafs cloud decide what is sent, held and ended.
+ */
+sealed interface RelayEvent {
+  /** listening, heard, holding, sending (with its window), working or speaking. */
+  data class State(val state: String, val windowMs: Int = 0) : RelayEvent
+
+  /** The person's words as heard, for one turn. */
+  data class Words(val turn: String, val text: String) : RelayEvent
+
+  /** The voice's own note: shown labelled, never sent. */
+  data class Note(val text: String) : RelayEvent
+
+  /** The message that went to the taf, as it went. */
+  data class Sent(val message: String, val text: String) : RelayEvent
+
+  /** A send cancelled in its window by a stop. */
+  data object Cancelled : RelayEvent
+
+  /** A card the taf's request is held on: approving stays on the phone. */
+  data class Held(val card: String) : RelayEvent
+
+  /** Stop playing the voice now. */
+  data object Flush : RelayEvent
+
+  /** The call is over, for tafs cloud's [reason]: hangup, quiet, time, day, credits, consent, signed_out or error. */
+  data class Ended(val reason: String) : RelayEvent
+}
+
+/** The socket's own rules, as the contract writes them: what the app sends, and how its audio goes. */
+object VoiceRelay {
+  /** 16-bit PCM, mono, at 24 kHz, both ways. */
+  const val SAMPLE_RATE = 24_000
+
+  /** A binary frame from the app is at most 16 KB, and an even size: whole 16-bit samples. */
+  const val MAX_FRAME_BYTES = 16 * 1024
+
+  /** The hello goes first on the socket, within 5 s: the start's ticket and the call's session, nothing else. */
+  const val HELLO_WITHIN_MS = 5_000L
+
+  /** The relay's message, read by its `type`; one the app doesn't know is passed over, never guessed at. */
+  fun read(text: String): RelayEvent? {
+    val o = runCatching { KiffClient.json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return null
+    fun s(key: String) = runCatching { o[key]?.jsonPrimitive?.content }.getOrNull().orEmpty()
+    return when (s("type")) {
+      "state" -> s("state").takeIf { it.isNotBlank() }?.let {
+        RelayEvent.State(it, runCatching { o["window_ms"]?.jsonPrimitive?.intOrNull }.getOrNull() ?: 0)
+      }
+      "words" -> RelayEvent.Words(s("turn"), s("text"))
+      "note" -> RelayEvent.Note(s("text"))
+      "sent" -> RelayEvent.Sent(s("message"), s("text"))
+      "cancelled" -> RelayEvent.Cancelled
+      "held" -> s("card").takeIf { it.isNotBlank() }?.let { RelayEvent.Held(it) }
+      "flush" -> RelayEvent.Flush
+      "ended" -> RelayEvent.Ended(s("reason"))
+      else -> null
+    }
+  }
+
+  /** The first message: the start's one-time ticket and the call's session. */
+  fun hello(start: VoiceStart): String = message(buildJsonObject {
+    put("type", "hello")
+    put("ticket", start.ticket)
+    put("voice_session", start.voiceSession)
+  })
+
+  /** The person's tap: cancels a send in its window, or stops the run. */
+  val stop: String get() = message(buildJsonObject { put("type", "stop") })
+
+  /** The person's hang-up. */
+  val hangup: String get() = message(buildJsonObject { put("type", "hangup") })
+
+  /** Recorded PCM as the socket takes it: frames of at most [MAX_FRAME_BYTES], each an even size (a trailing odd byte is dropped). */
+  fun frames(pcm: ByteArray, length: Int = pcm.size): List<ByteArray> {
+    val whole = length - length % 2
+    return (0 until whole step MAX_FRAME_BYTES).map { from -> pcm.copyOfRange(from, minOf(from + MAX_FRAME_BYTES, whole)) }
+  }
+
+  private fun message(o: JsonObject) = o.toString()
+}
+
+/**
+ * A call as its screen draws it: where it is ([phase]), the relay's latest state, what was heard, the voice's note, what went to the
+ * taf, a held card and why it ended. [on] keeps what the relay said and decides nothing; the seconds left are tafs cloud's, from the
+ * start.
+ */
+data class VoiceCallState(
+  val phase: Phase = Phase.Connecting,
+  val state: String = "",
+  val windowMs: Int = 0,
+  val heard: String = "",
+  val note: String = "",
+  val sent: List<String> = emptyList(),
+  val held: List<String> = emptyList(),
+  val ended: String = "",
+  val dayLeftSeconds: Int = 0,
+  val maxSeconds: Int = 0,
+) {
+  enum class Phase { Connecting, Open, Ended, MicRefused }
+
+  fun on(event: RelayEvent): VoiceCallState = when (event) {
+    is RelayEvent.State -> copy(phase = if (phase == Phase.Connecting) Phase.Open else phase, state = event.state, windowMs = event.windowMs)
+    is RelayEvent.Words -> copy(heard = event.text)
+    is RelayEvent.Note -> copy(note = event.text)
+    is RelayEvent.Sent -> copy(sent = sent + event.text, heard = "", note = "")
+    RelayEvent.Cancelled -> copy(heard = "", note = "", windowMs = 0)
+    is RelayEvent.Held -> copy(held = held + event.card)
+    RelayEvent.Flush -> this
+    is RelayEvent.Ended -> copy(phase = Phase.Ended, ended = event.reason, windowMs = 0)
+  }
+
+  /** The day's minutes left, whole, as tafs cloud counted them at the start. */
+  val minutesLeft: Int get() = dayLeftSeconds / 60
+
+  companion object {
+    fun of(start: VoiceStart) = VoiceCallState(dayLeftSeconds = start.dayLeftSeconds, maxSeconds = start.maxSeconds)
+  }
+}
