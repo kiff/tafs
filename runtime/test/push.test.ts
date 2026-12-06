@@ -5,7 +5,7 @@ import { AgentsError } from "../src/cloud/agents.js";
 import { providerToken } from "../src/cloud/apns.js";
 import { NotPausedYet, type ReadyRun } from "../src/cloud/forward.js";
 import { FORWARD_TRIES, handle, type HTTPEvent, type Slots } from "../src/cloud/handler.js";
-import { changeNotification, type Device, heldWaitsForBrief, sendNotification, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, UNOWNED_DEVICE_DAYS, type Notification, type PushStore, quietFor, receiveAlert, registration, routing, signedByKIFF, silencing } from "../src/cloud/push.js";
+import { changeNotification, type Device, heldWaitsForBrief, sendNotification, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, UNOWNED_DEVICE_DAYS, type Notification, type PushStore, inDirectionFor, quietFor, receiveAlert, registration, routing, signedByKIFF, silencing } from "../src/cloud/push.js";
 
 const NOW = new Date("2026-10-15T09:00:00Z");
 const T = Math.floor(NOW.getTime() / 1000);
@@ -1063,5 +1063,50 @@ describe("a phone registered for background pushes only (alerts: false)", () => 
     const sends = files(root).flatMap((f) => readFileSync(f, "utf8").split("\n").flatMap((line, i) =>
       /\b(apns|sender|senders\.(ios|android))\.send\(/.test(line) ? [`${f.slice(root.pathname.length)}:${i + 1}`] : []));
     expect(sends.map((s) => s.split(":")[0])).toEqual(["push.ts", "push.ts", "push.ts", "push.ts"]);
+  });
+});
+
+describe("an alert on a right-to-left Apple device", () => {
+  const apple = (lang: string, platform: Device["platform"] = "ios"): Device => ({ token: "ab", platform, environment: "production", subject: "u", answers: true, lang, at: "2026-12-06T00:00:00Z" });
+  const alert = (title: string, body: string, subtitle?: string): Notification => ({
+    kind: "alert", payload: { aps: { alert: { title, body, ...(subtitle === undefined ? {} : { subtitle }) }, sound: "default" }, open: "needs-you" },
+  });
+  const fields = (n: Notification) => (n.payload.aps as { alert: Record<string, string> }).alert;
+
+  it("starts the title, subtitle and body with U+200F in ar, he and ur, so iOS lays it out right to left", () => {
+    for (const lang of ["ar", "he", "ur"]) {
+      const out = inDirectionFor(apple(lang), alert("taf بانتظارك", "Invoice-bot: موافقة", "Coach"));
+      expect(fields(out), lang).toEqual({ title: "\u200ftaf بانتظارك", body: "\u200fInvoice-bot: موافقة", subtitle: "\u200fCoach" });
+      // Nothing else in the push changes.
+      expect((out.payload.aps as Record<string, unknown>).sound).toBe("default");
+      expect(out.payload.open).toBe("needs-you");
+    }
+    // A Mac takes the same alert.
+    expect(fields(inDirectionFor(apple("he", "macos"), alert("taf", "x"))).title).toBe("\u200ftaf");
+    // An alert written as one string.
+    const plain: Notification = { kind: "alert", payload: { aps: { alert: "taf بانتظارك" } } };
+    expect((inDirectionFor(apple("ar"), plain).payload.aps as Record<string, unknown>).alert).toBe("\u200ftaf بانتظارك");
+  });
+
+  it("replaces the marks a line already opens with, never doubles them, and leaves an empty line empty", () => {
+    const out = inDirectionFor(apple("ar"), alert("\u200f\u2066taf\u2069", "\u202bx", ""));
+    expect(fields(out)).toEqual({ title: "\u200ftaf\u2069", body: "\u200fx", subtitle: "" });
+    expect(fields(inDirectionFor(apple("ar"), out))).toEqual(fields(out));
+  });
+
+  it("leaves a left-to-right language, an Android phone, a background push and a phone with no language as they are", () => {
+    const n = alert("taf", "body");
+    for (const d of [apple("en"), apple("fr"), apple("ar", "android"), { ...apple("ar"), lang: undefined }, apple("fa")]) expect(inDirectionFor(d, n)).toBe(n);
+    const wake: Notification = { kind: "background", payload: { aps: { "content-available": 1 } } };
+    expect(inDirectionFor(apple("ar"), wake)).toBe(wake);
+  });
+
+  it("is applied to every push the sender sends, after a quiet phone's sound is taken out", async () => {
+    const sent: Notification[] = [];
+    const sender = silencing({ async send(_d, n) { sent.push(n); return "sent"; } });
+    await sender.send({ ...apple("ur"), silent: true }, alert("taf", "x"));
+    await sender.send(apple("en"), alert("taf", "x"));
+    expect(sent.map((n) => fields(n).title)).toEqual(["\u200ftaf", "taf"]);
+    expect((sent[0]!.payload.aps as Record<string, unknown>).sound).toBeUndefined();
   });
 });
