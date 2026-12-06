@@ -1,7 +1,7 @@
 import { wordsIn } from "../src/cloud/words/index.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AGREE_FIRST, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
+import { AGREE_FIRST, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
 import { unpinnedConnection } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
@@ -1623,11 +1623,41 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
     const w = await asked(s, { draft: "drf_1" }, { grant: "g_1", draft: "drf_1", shown_draft: "v3" });
     const notYet = await w.report({ result: "failed", why: "a Card moved on" });
-    expect(notYet.body).toMatchObject({ answer: `failed: ${WORDS.cardsNotIssued("a Card moved on")}`, note: WORDS.cardsNotIssued("a Card moved on") });
+    // The draft still waits: the device's step didn't finish, which Coach hears as never a refusal.
+    expect(notYet.body).toMatchObject({ answer: `failed: ${WORDS.cardsNotIssued("a Card moved on")}. ${NOT_FINISHED}`, note: WORDS.cardsNotIssued("a Card moved on") });
+    expect((notYet.body as { note: string }).note).not.toContain("refused");
     const again = await asked(s, { draft: "drf_1" }, { grant: "g_1", draft: "drf_1", shown_draft: "v3" });
     s.drafts.drf_1 = { status: "confirmed", version: "v3" };
     expect((await again.report({ result: "confirmed" })).body).toMatchObject({ answer: "approved" });
     expect(again.told()).toMatchObject({ answer: "approved" });
+  });
+
+  // On an Android phone, a fingerprint closed or timed out on the phone came back as the step's report, failed, and Coach told the
+  // owner they had refused the rules. Only Decline refuses: a failed report over a draft that still waits says so to Coach,
+  // and one over a draft no longer waiting (discarded, expired) is told as before, with nothing about waiting.
+  it("tells Coach a failed report over a waiting Card draft is not a refusal, and the same draft can be approved again", async () => {
+    const s = services();
+    s.grants = [grant({ status: "connected" })];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    const w = await asked(s, { draft: "drf_1" }, { grant: "g_1", draft: "drf_1", shown_draft: "v3" });
+    const closed = await w.report({ result: "failed", why: "The fingerprint was closed." });
+    const answer = (closed.body as { answer: string }).answer;
+    expect(answer.startsWith("failed: ")).toBe(true);
+    expect(answer).toContain(`The fingerprint was closed. ${NOT_FINISHED}`);
+    expect(answer).toContain("never that they refused or declined");
+    expect(w.told()).toMatchObject({ answer });
+    // Never read by the apps as declined, and never as Coach's re-ask for the rules.
+    expect(settledApprovalAnswer(answer)).toBe(answer);
+    expect(rulesFirstAnswer(answer)).toBe(false);
+    // The same draft, a new approval: asked again, and approved once KIFF holds it confirmed.
+    const again = await asked(s, { draft: "drf_1" }, { grant: "g_1", draft: "drf_1", shown_draft: "v3" });
+    s.drafts.drf_1 = { status: "confirmed", version: "v3" };
+    expect((await again.report({ result: "confirmed" })).body).toMatchObject({ answer: "approved" });
+    // A draft that no longer waits: no word of waiting.
+    s.drafts.drf_2 = { status: "draft", version: "v1", agent_id: "refunds-x", cards: ONE_CARD };
+    const gone = await asked(s, { draft: "drf_2" }, { grant: "g_1", draft: "drf_2", shown_draft: "v1" });
+    s.drafts.drf_2 = { status: "discarded", version: "v1", agent_id: "refunds-x", cards: ONE_CARD };
+    expect((await gone.report({ result: "failed", why: "The fingerprint was closed." })).body).not.toMatchObject({ answer: expect.stringContaining(NOT_FINISHED) });
   });
 
   // Coach found something wrong after the owner approved the Card (a rule pointed at the wrong tool) and drafted another

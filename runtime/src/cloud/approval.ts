@@ -121,6 +121,16 @@ type CardsChecked = Decision | { waitsFor: string } | { draft: NonNullable<Await
  */
 export const REFUSAL_CLOSED = "Refused by tafs cloud's check, not by the owner: this approval is closed and nothing waits for them.";
 export const DRAW_AGAIN = "Draft it again now and show a new approval.";
+/**
+ * What Coach hears with an approval the owner's device reported failed while its Card draft still waits: the step
+ * didn't finish there (a fingerprint closed, timed out, a key that didn't sign), which is never a refusal. Only Decline
+ * refuses. On an Android phone, Coach told the owner "you refused the rules" for a fingerprint step they hadn't finished.
+ */
+export const NOT_FINISHED = "Not refused: the owner's approval didn't finish on their device, so nothing was approved and nothing was refused, and the Card draft still waits. Say it's waiting for their approval, never that they refused or declined, and show the approval again as a new card with the same draft.";
+/** NOT_FINISHED after the reason the device gave, as its own sentence. */
+function notFinished(why: string): string {
+  return `${/[.!?]$/.test(why.trim()) ? "" : "."} ${NOT_FINISHED}`;
+}
 export const AGREE_FIRST = "Show the rules for the owner to agree first, then draft it again and show a new approval.";
 
 /**
@@ -1912,7 +1922,8 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
       return { answer: `failed: ${why}`, note: why };
     }
     const why = report.result === "failed" && report.why ? report.why : draft ? W.draftIs(draft.status) : W.noDraft;
-    return { answer: `failed: ${pending.vendor} is connected; ${W.cardsNotIssued(why)}`, note: W.cardsNotIssued(why) };
+    const unfinished = report.result === "failed" && draft?.status === "draft" ? notFinished(why) : "";
+    return { answer: `failed: ${pending.vendor} is connected; ${W.cardsNotIssued(why)}${unfinished}`, note: W.cardsNotIssued(why) };
   }
   if (pending.step === "cards") {
     const draft = pending.draft ? await draftInfo(ctx.token, pending.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now) : undefined;
@@ -1924,7 +1935,8 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
     }
     if (draft && issued(draft.status)) return { answer: "approved" };
     const why = report.result === "failed" && report.why ? report.why : draft ? W.draftIs(draft.status) : W.noDraft;
-    return { answer: `failed: ${W.cardsNotIssued(why)}`, note: W.cardsNotIssued(why) };
+    const unfinished = report.result === "failed" && draft?.status === "draft" ? notFinished(why) : "";
+    return { answer: `failed: ${W.cardsNotIssued(why)}${unfinished}`, note: W.cardsNotIssued(why) };
   }
   const all = await readOnce();
   const grant = all.find((g) => g.id === pending.grant);

@@ -9,7 +9,7 @@ import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { AgentsError, type SessionEvent } from "../src/cloud/agents.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
-import { START_TARGET, appRow, sweepBriefs, approvalWaits, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy } from "../src/cloud/handler.js";
+import { START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy } from "../src/cloud/handler.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, keys as coachKeys, REPLACES_LINE, TOOLS } from "../src/cloud/coach.js";
@@ -7166,8 +7166,9 @@ describe("Coach's result, handed over by tafs cloud", () => {
     }, deps);
     const answer = () => w.agents.runs.find((r) => r.id === run.id)!.requirements![0]!.result as { answer?: unknown; answered_by?: string } | undefined;
     // An approval card waiting beside the result: the owner may be approving its Card on it now.
-    const approvalBeside = (answered = false, type = "approval") => w.agents.runs.find((r) => r.id === run.id)!.requirements!.push({
-      call_id: "s0", tool: "show", input: { type, id: "connect", grant: "grt_Desk123456", draft: "drf_s1" }, operation: "", expires: "2026-11-05T12:00:00Z", kind: "card",
+    // With `draft` null, the card asks for the connection alone: the Card may come with it, or never (13 Nov).
+    const approvalBeside = (answered = false, type = "approval", draft: string | null = "drf_s1") => w.agents.runs.find((r) => r.id === run.id)!.requirements!.push({
+      call_id: "s0", tool: "show", input: { type, id: "connect", grant: "grt_Desk123456", ...(draft ? { draft } : {}) }, operation: "", expires: "2026-11-05T12:00:00Z", kind: "card",
       ...(answered ? { answered: true } : {}),
     });
     return { w, run: run.id, note, answer, deps, approvalBeside };
@@ -7465,7 +7466,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
   // ever asked for the Card. The result waited, unlogged, for a confirm nothing would ask for.
   it("a result whose Card never comes is answered in plain words after 15 minutes, once, so Coach asks for the Card", async () => {
     const { w, note, answer, deps, approvalBeside } = await paused();
-    approvalBeside();
+    approvalBeside(false, "approval", null);
     w.agents.access.set("u_ana", { cards_manage: true });
     const notReady = () => w.agents.fail.set("claimTafDraft", new AgentsError(409, "KIFF can't give this draft's key now", undefined, "draft_not_ready"));
     const start = w.now;
@@ -7498,6 +7499,54 @@ describe("Coach's result, handed over by tafs cloud", () => {
     } finally {
       console.warn = warn;
     }
+  });
+
+  // On an Android phone, the approval card asking for this very Card still waited (the owner's fingerprint step was open) when
+  // the result was answered "not approved" 15 minutes from the run's pause, and Coach told them they had refused. A card
+  // that asks for the result's own draft decides, however long it takes; once it's answered, the result is told at once.
+  it("never answers a result for time while an approval card asking for its own draft still waits", async () => {
+    for (const beside of ["approval", "sign_in"]) {
+      const { w, note, answer, deps, approvalBeside } = await paused();
+      approvalBeside(false, beside);
+      w.agents.access.set("u_ana", { cards_manage: true });
+      const start = w.now;
+      const notReady = () => w.agents.fail.set("claimTafDraft", new AgentsError(409, "KIFF can't give this draft's key now", undefined, "draft_not_ready"));
+      const warn = console.warn;
+      console.warn = () => undefined;
+      try {
+        for (const minutes of [1, 16, 120, 24 * 60]) {
+          w.now = new Date(start.getTime() + minutes * 60_000);
+          notReady();
+          await note();
+          notReady();
+          await sweepHandOvers(deps);
+          expect([beside, minutes, answer()]).toEqual([beside, minutes, undefined]);
+        }
+        // The owner approves: the taf is made at the next try, as before.
+        await note();
+        expect([beside, answer()]).toEqual([beside, { answer: { taf_id: NEW }, answered_by: "tafs cloud" }]);
+      } finally {
+        console.warn = warn;
+      }
+      // Answered without the Card (declined, or failed on the device): nothing asks for it any more, so the result is told.
+      const second = await paused();
+      second.approvalBeside(true, beside);
+      second.w.agents.access.set("u_ana", { cards_manage: true });
+      second.w.agents.fail.set("claimTafDraft", new AgentsError(409, "KIFF can't give this draft's key now", undefined, "draft_not_ready"));
+      await second.note();
+      expect([beside, second.answer()]).toEqual([beside, { answer: { failed: "Refunds isn't set up yet: its Card wasn't approved. Approve it to finish." }, answered_by: "tafs cloud" }]);
+    }
+  });
+
+  it("knows which approval asks for a result's own draft", () => {
+    const card = (input: unknown, more: Record<string, unknown> = {}) => ({ call_id: "c", tool: "show", input, operation: "", expires: "", kind: "card", ...more });
+    expect(draftAsked({ requirements: [card({ type: "approval", grant: "g", draft: "d" })] }, "d")).toBe(true);
+    expect(draftAsked({ requirements: [card({ type: "sign_in", grant: "g", draft: "d" })] }, "d")).toBe(true);
+    expect(draftAsked({ requirements: [card({ type: "approval", grant: "g" })] }, "d")).toBe(false);
+    expect(draftAsked({ requirements: [card({ type: "approval", grant: "g", draft: "other" })] }, "d")).toBe(false);
+    expect(draftAsked({ requirements: [card({ type: "approval", grant: "g", draft: "d" }, { answered: true })] }, "d")).toBe(false);
+    expect(draftAsked({ requirements: [card({ type: "result", draft: "d" })] }, "d")).toBe(false);
+    expect(draftAsked({ requirements: [card({ type: "approval", grant: "g", draft: "d" })] }, undefined)).toBe(false);
   });
 
   // Eval 13's Refunds: its draft was refused, and Coach redrafted and showed the result with no approval between. Nothing
@@ -7602,7 +7651,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
   // from the first showing's try, which would answer it "never approved" at once while the owner approves.
   it("gives a result shown again under the same id its own wait for the Card", async () => {
     const { w, run, note, answer, approvalBeside } = await paused();
-    approvalBeside();
+    approvalBeside(false, "approval", null);
     w.agents.access.set("u_ana", { cards_manage: true });
     const notReady = () => w.agents.fail.set("claimTafDraft", new AgentsError(409, "KIFF can't give this draft's key now", undefined, "draft_not_ready"));
     const warn = console.warn;
@@ -7699,7 +7748,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
   // The owner's run waited 40 minutes before the first try after a deploy: the 15 minutes count from the pause.
   it("a result already waiting past 15 minutes is answered at its first try", async () => {
     const { w, note, answer, approvalBeside } = await paused();
-    approvalBeside();
+    approvalBeside(false, "approval", null);
     w.agents.access.set("u_ana", { cards_manage: true });
     w.now = new Date(w.now.getTime() + 20 * 60_000);
     w.agents.fail.set("claimTafDraft", new AgentsError(409, "KIFF can't give this draft's key now", undefined, "draft_not_ready"));
@@ -7710,7 +7759,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
   // No one need open the app to be told: the sweep tries a waiting hand-over every 5 minutes in its first hour.
   it("the sweep tries a waiting hand-over every 5 minutes in its first hour, and says each try", async () => {
     const { w, note, answer, deps, approvalBeside } = await paused();
-    approvalBeside();
+    approvalBeside(false, "approval", null);
     w.agents.access.set("u_ana", { cards_manage: true });
     const start = w.now;
     const notReady = () => w.agents.fail.set("claimTafDraft", new AgentsError(409, "KIFF can't give this draft's key now", undefined, "draft_not_ready"));
@@ -8971,7 +9020,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete(`t_acme#${RAE}`);
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@73,name-the-tools@24,set-up-a-taf@19,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@74,name-the-tools@24,set-up-a-taf@20,usage-and-plans@9`);
     // The same chat goes on with what the session holds: nothing is sent again.
     const again = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "and remind them twice", session: free.body.session } });
     expect(again.status).toBe(200);
@@ -8979,23 +9028,23 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account's state joins the start: a call held for the owner brings the holds, a halt brings halting.
     w.account.held = [{ id: "x1", subject: "rae", status: "held", action_name: "refund", created_at: w.now.toISOString() } as unknown as Held];
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "why is it stuck?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@73,name-the-tools@24,set-up-a-taf@19,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@74,name-the-tools@24,set-up-a-taf@20,usage-and-plans@9`);
     w.account.held = [];
     await w.agents.api.halt("t_acme", undefined, "ana");
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "is everything stopped?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@73,halting@1,name-the-tools@24,set-up-a-taf@19,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@74,halting@1,name-the-tools@24,set-up-a-taf@20,usage-and-plans@9`);
     await w.agents.api.resume("t_acme");
     // An account with a taf of its own: every Coach start has the holds and the halting, whatever its state.
     // "Refunds hasn't done anything" and "stop everything" never name a skill, and the model left to read
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@73,halting@1,name-the-tools@24,set-up-a-taf@19,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@74,halting@1,name-the-tools@24,set-up-a-taf@20,usage-and-plans@9`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@73,halting@1,improve-a-taf@11,name-the-tools@24`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@74,halting@1,improve-a-taf@11,name-the-tools@24`);
     // A taf's own chat loads nothing: the skills are Coach's.
     await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "refund ch_1", new_chat: true } });
     expect(w.agents.calls.at(-1)).toBe(`startRun ${RAE} new`);
@@ -9013,7 +9062,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await w.agents.api.putAgent("t_acme", COACH, { ...live, skills: live.skills!.flatMap(before) });
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@73,halting@1,name-the-tools@24,set-up-a-taf@2,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@74,halting@1,name-the-tools@24,set-up-a-taf@2,usage-and-plans@9`);
     // A tool's add: the live version of its skill, and none for a skill the definition doesn't name yet.
     w.agents.access.set("u_ana", { cards_manage: true });
     const run = await w.agents.api.startRun("t_acme", COACH, "Set up refunds", { requester: { kind: "member", id: "u_ana" } });
@@ -9026,7 +9075,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // Once the Upgrade names the lock's versions, a new chat asks for those.
     await w.agents.api.putAgent("t_acme", COACH, live);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Another one", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toContain("set-up-a-taf@19");
+    expect(w.agents.calls.at(-1)).toContain("set-up-a-taf@20");
   });
 
   // On #574, the owner's call (11:32): with no one named, a taf writes for the account's company,

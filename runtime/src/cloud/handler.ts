@@ -13201,6 +13201,20 @@ export function approvalWaits(r: Pick<Run, "requirements">): boolean {
   });
 }
 
+/**
+ * Whether an approval or sign-in card that carries this draft still waits: the owner is asked for that very Card on it,
+ * so the result waits with it for as long as the card does, never answered "not approved" for time (on an Android phone, the
+ * owner's fingerprint step was still open when the result was answered at 15 minutes from the run's pause, and Coach
+ * told them they had refused). The card's own wait, and its answer, decide.
+ */
+export function draftAsked(r: Pick<Run, "requirements">, draft: string | undefined): boolean {
+  if (!draft) return false;
+  return (r.requirements ?? []).some((q) => {
+    const input = q.input as { type?: unknown; draft?: unknown } | undefined;
+    return q.kind === "card" && !q.answered && (input?.type === "approval" || input?.type === "sign_in") && input.draft === draft;
+  });
+}
+
 /** How long a result's hand-over holds its card, so a repeat note or a second phone can't make two. */
 const HANDOVER_HELD_MS = 10 * 60_000;
 
@@ -13266,7 +13280,8 @@ async function handOver(tenant: string, agent: string, run: string, deps: Deps):
           console.log(JSON.stringify({ event: "handover_unconfirmed", run: r.id, card: card.id }));
           return { failed: cardNeverApproved(card.taf?.name, tools, await languageKept(tenant, deps)) };
         }
-        if (await waitedForCard(tenant, r, q.call_id, deps)) return { failed: cardNeverApproved(card.taf?.name, tools, await languageKept(tenant, deps)) };
+        // A card that asks for this very draft decides, however long it takes; the 15 minutes are for any other.
+        if (!draftAsked(r, card.taf?.draft) && await waitedForCard(tenant, r, q.call_id, deps)) return { failed: cardNeverApproved(card.taf?.name, tools, await languageKept(tenant, deps)) };
         console.warn(`handover ${r.id} ${card.id}: waiting for the Card's approval (draft ${card.taf?.draft ?? "none"})`);
       } else console.error(`handover ${r.id} ${card.id}: ${errorKind(err)}`);
       // Not told: it may still pass. The hold goes, and the sweep tries again.
