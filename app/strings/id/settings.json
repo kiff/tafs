@@ -91,6 +91,7 @@
   "settings.find_time_zone": "Cari zona waktu",
   "settings.kiff_account": "Akun KIFF",
   "settings.language_device": "Bahasa {device} ini",
+  "settings.language_direction_next_open": "Kata-kata berubah sekarang. Tata letak akan berbalik saat Anda membuka tafs berikutnya.",
   "settings.language_title": "Bahasa",
   "settings.legal": "Hukum",
   "settings.legal_in_english": "{label} (dalam bahasa Inggris)",

@@ -91,6 +91,7 @@
   "settings.find_time_zone": "Găsiți un fus orar",
   "settings.kiff_account": "Cont KIFF",
   "settings.language_device": "Limba acestui dispozitiv ({device})",
+  "settings.language_direction_next_open": "Cuvintele se schimbă acum. Aspectul se va întoarce data viitoare când deschideți tafs.",
   "settings.language_title": "Limbă",
   "settings.legal": "Informații juridice",
   "settings.legal_in_english": "{label} (în engleză)",

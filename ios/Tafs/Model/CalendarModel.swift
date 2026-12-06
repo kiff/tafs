@@ -43,12 +43,12 @@ enum CalendarMath {
         return c
     }()
 
-    static let monthNames = [Words.Calendar.MonthName.january, Words.Calendar.MonthName.february, Words.Calendar.MonthName.march, Words.Calendar.MonthName.april, Words.Calendar.MonthName.may, Words.Calendar.MonthName.june, Words.Calendar.MonthName.july, Words.Calendar.MonthName.august, Words.Calendar.MonthName.september, Words.Calendar.MonthName.october, Words.Calendar.MonthName.november, Words.Calendar.MonthName.december]
+    static var monthNames: [String] { [Words.Calendar.MonthName.january, Words.Calendar.MonthName.february, Words.Calendar.MonthName.march, Words.Calendar.MonthName.april, Words.Calendar.MonthName.may, Words.Calendar.MonthName.june, Words.Calendar.MonthName.july, Words.Calendar.MonthName.august, Words.Calendar.MonthName.september, Words.Calendar.MonthName.october, Words.Calendar.MonthName.november, Words.Calendar.MonthName.december] }
     /// A month named on its own, for the month view's title: in Polish the nominative ("Listopad 2026"),
     /// where `monthNames` is the form that follows a day ("10 listopada").
-    static let monthTitles = [Words.Calendar.MonthTitle.january, Words.Calendar.MonthTitle.february, Words.Calendar.MonthTitle.march, Words.Calendar.MonthTitle.april, Words.Calendar.MonthTitle.may, Words.Calendar.MonthTitle.june, Words.Calendar.MonthTitle.july, Words.Calendar.MonthTitle.august, Words.Calendar.MonthTitle.september, Words.Calendar.MonthTitle.october, Words.Calendar.MonthTitle.november, Words.Calendar.MonthTitle.december]
+    static var monthTitles: [String] { [Words.Calendar.MonthTitle.january, Words.Calendar.MonthTitle.february, Words.Calendar.MonthTitle.march, Words.Calendar.MonthTitle.april, Words.Calendar.MonthTitle.may, Words.Calendar.MonthTitle.june, Words.Calendar.MonthTitle.july, Words.Calendar.MonthTitle.august, Words.Calendar.MonthTitle.september, Words.Calendar.MonthTitle.october, Words.Calendar.MonthTitle.november, Words.Calendar.MonthTitle.december] }
     /// Monday first.
-    static let weekdayNames = [Words.Calendar.Weekday.mon, Words.Calendar.Weekday.tue, Words.Calendar.Weekday.wed, Words.Calendar.Weekday.thu, Words.Calendar.Weekday.fri, Words.Calendar.Weekday.sat, Words.Calendar.Weekday.sun]
+    static var weekdayNames: [String] { [Words.Calendar.Weekday.mon, Words.Calendar.Weekday.tue, Words.Calendar.Weekday.wed, Words.Calendar.Weekday.thu, Words.Calendar.Weekday.fri, Words.Calendar.Weekday.sat, Words.Calendar.Weekday.sun] }
 
     private static func parts(_ day: String) -> (y: Int, m: Int, d: Int)? {
         let p = day.split(separator: "-").compactMap { Int($0) }

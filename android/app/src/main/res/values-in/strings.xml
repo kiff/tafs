@@ -2462,6 +2462,7 @@
     <string name="settings_find_time_zone">Cari zona waktu</string>
     <string name="settings_kiff_account">Akun KIFF</string>
     <string name="settings_language_device">Bahasa %1$s ini</string>
+    <string name="settings_language_direction_next_open">Kata-kata berubah sekarang. Tata letak akan berbalik saat Anda membuka tafs berikutnya.</string>
     <string name="settings_language_title">Bahasa</string>
     <string name="settings_legal">Hukum</string>
     <string name="settings_legal_in_english">%1$s (dalam bahasa Inggris)</string>

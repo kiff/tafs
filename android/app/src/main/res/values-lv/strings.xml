@@ -2606,6 +2606,7 @@
     <string name="settings_find_time_zone">Atrast laika joslu</string>
     <string name="settings_kiff_account">KIFF konts</string>
     <string name="settings_language_device">Šīs ierīces valoda (%1$s)</string>
+    <string name="settings_language_direction_next_open">Vārdi mainās tūlīt. Izkārtojums apgriezīsies, kad nākamreiz atvērsi tafs.</string>
     <string name="settings_language_title">Valoda</string>
     <string name="settings_legal">Juridiskā informācija</string>
     <string name="settings_legal_in_english">%1$s (angļu valodā)</string>

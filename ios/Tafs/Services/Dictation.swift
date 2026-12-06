@@ -82,7 +82,7 @@ final class Dictation: ObservableObject {
     }
 
     /// The line the system shows with its microphone and speech prompts (Info.plist).
-    static let purpose = Words.Voice.tafsTurnsYourVoiceInto
+    static var purpose: String { Words.Voice.tafsTurnsYourVoiceInto }
 
     @Published private(set) var state: State = .idle
     @Published private(set) var language: Language

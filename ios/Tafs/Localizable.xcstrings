@@ -634031,6 +634031,269 @@
         }
       }
     },
+    "settings.language_direction_next_open": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتغيّر الكلمات الآن. ويتغيّر اتجاه التخطيط في المرة القادمة التي تفتح فيها tafs."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sözlər indi dəyişir. Düzülüş isə növbəti dəfə tafs-ı açanda dəyişəcək."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Думите се сменят сега. Подредбата ще се обърне следващия път, когато отворите tafs."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "শব্দগুলো এখনই বদলে যায়। পরের বার tafs খুললে বিন্যাস ঘুরে যাবে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les paraules canvien ara. La disposició es girarà la propera vegada que obris tafs."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texty se změní hned. Rozložení se otočí, až tafs příště otevřete."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Wörter wechseln sofort. Das Layout dreht sich, wenn du tafs das nächste Mal öffnest."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The words change now. The layout turns the next time you open tafs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las palabras cambian ahora. El diseño se girará la próxima vez que abras tafs."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sõnad muutuvad kohe. Paigutus pöördub, kui avad tafsi järgmine kord."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les mots changent maintenant. La mise en page s'inversera la prochaine fois que vous ouvrirez tafs."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המילים מתחלפות עכשיו. הפריסה תתהפך בפעם הבאה שתפתח את tafs."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शब्द अभी बदल जाते हैं। अगली बार tafs खोलने पर लेआउट पलट जाएगा।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riječi se mijenjaju odmah. Raspored će se okrenuti kad sljedeći put otvorite tafs."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A szövegek most változnak. Az elrendezés akkor fordul meg, amikor legközelebb megnyitod a tafst."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Բառերը փոխվում են հիմա։ Դասավորությունը կշրջվի, երբ հաջորդ անգամ բացեք tafs-ը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kata-kata berubah sekarang. Tata letak akan berbalik saat Anda membuka tafs berikutnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le parole cambiano subito. Il layout si capovolgerà la prossima volta che apri tafs."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文言はすぐに切り替わります。レイアウトは次にtafsを開いたときに切り替わります。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "სიტყვები ახლავე იცვლება. განლაგება შეტრიალდება, როცა tafs-ს შემდეგ ჯერზე გახსნით."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ពាក្យផ្លាស់ប្តូរឥឡូវនេះ។ ប្លង់នឹងប្តូរទិសនៅពេលអ្នកបើក tafs លើកក្រោយ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문구는 지금 바뀝니다. 레이아웃은 다음에 tafs를 열 때 바뀝니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຄຳສັບປ່ຽນດຽວນີ້. ໂຄງຮ່າງຈະປ່ຽນທິດໃນຄັ້ງຕໍ່ໄປທີ່ທ່ານເປີດ tafs."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žodžiai pasikeičia dabar. Išdėstymas apsivers, kai kitą kartą atidarysite tafs."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vārdi mainās tūlīt. Izkārtojums apgriezīsies, kad nākamreiz atvērsi tafs."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зборовите се менуваат сега. Распоредот ќе се сврти следниот пат кога ќе го отвориш tafs."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үгс одоо солигдоно. Дараагийн удаа tafs-ыг нээхэд байршлын чиглэл солигдоно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शब्दहरू अहिले नै बदलिन्छन्। अर्को पटक tafs खोल्दा लेआउट उल्टिनेछ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De woorden veranderen nu. De indeling draait om de volgende keer dat je tafs opent."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Słowa zmieniają się od razu. Układ odwróci się przy następnym otwarciu tafs."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As palavras mudam já. O esquema inverte-se da próxima vez que abrir o tafs."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As palavras mudam agora. O layout se inverte na próxima vez que você abrir o tafs."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuvintele se schimbă acum. Aspectul se va întoarce data viitoare când deschideți tafs."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texty sa zmenia hneď. Rozloženie sa otočí, keď tafs nabudúce otvoríte."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Besede se spremenijo takoj. Postavitev se bo obrnila, ko boste naslednjič odprli tafs."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fjalët ndryshojnë tani. Paraqitja do të kthehet herën tjetër që hapni tafs."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reči se menjaju odmah. Raspored će se okrenuti kada sledeći put otvorite tafs."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ข้อความเปลี่ยนทันที เลย์เอาต์จะกลับด้านเมื่อคุณเปิด tafs ครั้งถัดไป"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sözler häzir üýtgeýär. Ýerleşiş bolsa indiki gezek tafs-y açanyňyzda öwrüler."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sözcükler hemen değişir. Düzen, tafs'ı bir sonraki açışınızda döner."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفاظ ابھی بدل جاتے ہیں۔ لے آؤٹ اگلی بار tafs کھولنے پر پلٹے گا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chữ thay đổi ngay. Bố cục sẽ đảo chiều vào lần tới bạn mở tafs."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字會立即變更。版面方向會在下次開啟 tafs 時變更。"
+          }
+        }
+      }
+    },
     "settings.language_title": {
       "extractionState": "manual",
       "localizations": {

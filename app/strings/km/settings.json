@@ -91,6 +91,7 @@
   "settings.find_time_zone": "ស្វែងរកល្វែងម៉ោង",
   "settings.kiff_account": "គណនី KIFF",
   "settings.language_device": "ភាសារបស់ {device} នេះ",
+  "settings.language_direction_next_open": "ពាក្យផ្លាស់ប្តូរឥឡូវនេះ។ ប្លង់នឹងប្តូរទិសនៅពេលអ្នកបើក tafs លើកក្រោយ។",
   "settings.language_title": "ភាសា",
   "settings.legal": "ផ្លូវច្បាប់",
   "settings.legal_in_english": "{label} (ជាភាសាអង់គ្លេស)",

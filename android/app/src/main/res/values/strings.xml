@@ -2534,6 +2534,7 @@
     <string name="settings_find_time_zone">Find a time zone</string>
     <string name="settings_kiff_account">KIFF account</string>
     <string name="settings_language_device">This %2$s language</string>
+    <string name="settings_language_direction_next_open">The words change now. The layout turns the next time you open tafs.</string>
     <string name="settings_language_title">Language</string>
     <string name="settings_legal">Legal</string>
     <string name="settings_legal_in_english">%1$s (in English)</string>
