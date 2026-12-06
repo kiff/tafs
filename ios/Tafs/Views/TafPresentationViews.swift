@@ -476,10 +476,12 @@ struct TafKnocksPanel: View {
     @ObservedObject var doors: DoorsModel
 
     var body: some View {
-        let open = doors.openKnocks.filter { !$0.isLine }
+        // On Activity, an item on a drawn case is on that case's thread, not here as well.
+        let open = doors.openKnocks.filter { !$0.isLine && !doors.isCovered($0.caseID) }
         let waiting = open.filter { !$0.paired }, paired = open.filter(\.paired)
         let manages = model.manages(tafID)
-        let replies = manages ? doors.replies : [], unanswered = manages ? doors.unanswered : []
+        let replies = manages ? doors.replies.filter { !doors.isCovered($0.caseID) } : []
+        let unanswered = manages ? doors.unanswered.filter { !doors.isCovered($0.caseID) } : []
         if manages, let thread = doors.openCase {
             // A thread open, drawn whole, as on Android: only it, with Back to the list.
             VStack(alignment: .leading, spacing: 14) {

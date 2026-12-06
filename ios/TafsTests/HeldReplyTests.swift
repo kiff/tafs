@@ -202,9 +202,10 @@ final class HeldReplyTests: XCTestCase {
     }
 
     /// While tafs cloud keeps cases, a held reply, a writer it couldn't answer and a knock each name their case (`case`). One
-    /// whose case is drawn from the cases list is left out, so it shows once, on its thread; one whose case isn't drawn
-    /// stays (contracts/doors-covered.json's shape).
-    func testAnItemOnADrawnCaseIsLeftOutAndAnyOtherStays() async throws {
+    /// on a case drawn from the cases list is covered: Activity shows it on that thread only. The lists stay whole for the
+    /// Doors tab and the chat, and an item whose case isn't drawn, or that names none, isn't covered
+    /// (contracts/doors-covered.json's shape).
+    func testAnItemOnADrawnCaseIsCoveredAndTheListsStayWhole() async throws {
         let cloud = stubbedCloud()
         let model = DoorsModel(cloud: cloud, tafID: "taf_r")
         let knock = #"{"id":"k1","door":"email","app":"email","from":"ana@northwind.example","name":"Ana Lima","proof":"pass","subject":"Refund","text":"Hi","at":"2026-12-06T10:00:00Z","state":"open","case":"c-ana"}"#
@@ -213,13 +214,14 @@ final class HeldReplyTests: XCTestCase {
         let row = { (id: String) in #"{"id":"\#(id)","door":"email","from":"a@b.example","status":"waiting_on_you","at":"2026-12-06T10:00:00.000Z","messages":1,"actions":[]}"# }
         StubProtocol.responses["GET /v1/tafs/taf_r/cases"] = (200, #"{"cases":[\#(row("c-ana")),\#(row("c-ben")),\#(row("c-ben-2"))]}"#)
         await model.load()
-        XCTAssertEqual(model.knocks.map(\.caseID), ["c-ana", "c-not-listed"], "before the cases are read, nothing is left out")
         await model.loadCases()
-        XCTAssertEqual(model.knocks.map(\.id), ["k2"], "the knock on a drawn case is left out; one on a case not drawn stays")
-        XCTAssertEqual(model.replies.map(\.run), [], "the held reply is on its thread")
-        XCTAssertEqual(model.unanswered.map(\.run), ["run5"], "a writer naming no case stays")
-        // Read again: the doors' read leaves them out at once, since the cases are known.
-        await model.load()
-        XCTAssertEqual(model.knocks.map(\.id), ["k2"])
+        XCTAssertEqual(model.knocks.map(\.id), ["k1", "k2"], "the lists stay whole: the Doors tab and the chat draw no thread")
+        XCTAssertEqual(model.knocks.filter { !model.isCovered($0.caseID) }.map(\.id), ["k2"], "Activity leaves out the knock on a drawn case")
+        XCTAssertEqual(model.replies.filter { !model.isCovered($0.caseID) }.map(\.run), [])
+        XCTAssertEqual(model.unanswered.filter { !model.isCovered($0.caseID) }.map(\.run), ["run5"], "a writer naming no case isn't covered")
+        // A case that leaves the list: its items show again at once.
+        StubProtocol.responses["GET /v1/tafs/taf_r/cases"] = (200, #"{"cases":[\#(row("c-ben"))]}"#)
+        await model.loadCases()
+        XCTAssertFalse(model.isCovered("c-ana"))
     }
 }

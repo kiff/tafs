@@ -89,7 +89,6 @@ final class DoorsModel: ObservableObject {
                 knocks = r.knocks
                 replies = r.replies
                 unanswered = r.unanswered
-                dropCovered()
                 loaded = true
                 error = nil
                 return
@@ -274,15 +273,12 @@ final class DoorsModel: ObservableObject {
 
     /// Reads the threads, on Activity after the doors: none where tafs cloud keeps none (404 reads as no cases, as
     /// Android); a failed read keeps the last. A read a change from this phone overtook is dropped, as the doors' read is.
-    /// Leaves out a knock, a held reply or a writer the taf couldn't answer whose case is drawn from the cases list: it's on
-    /// that case's thread, so it never shows twice. One whose case isn't in the list (or that names none) stays, as before.
-    func dropCovered() {
-        let drawn = Set(cases.map(\.id))
-        guard !drawn.isEmpty else { return }
-        func covered(_ id: String?) -> Bool { id.map(drawn.contains) ?? false }
-        knocks.removeAll { covered($0.caseID) }
-        replies.removeAll { covered($0.caseID) }
-        unanswered.removeAll { covered($0.caseID) }
+    /// Whether an item (a knock, a held reply, a writer the taf couldn't answer) is on a case drawn from the cases list: Activity
+    /// then shows it on that case's thread only, never twice. The lists themselves stay whole, since the Doors tab and the chat
+    /// draw no thread; an item whose case leaves the list shows again at once.
+    func isCovered(_ caseID: String?) -> Bool {
+        guard let caseID else { return false }
+        return cases.contains { $0.id == caseID }
     }
 
     func loadCases() async {
@@ -293,7 +289,6 @@ final class DoorsModel: ObservableObject {
             guard changes == begun else { return }
             cases = rows
             casesError = nil
-            dropCovered()
         } catch let e as TafsCloud.CloudError where e.status == 404 {
             guard changes == begun else { return }
             cases = []
