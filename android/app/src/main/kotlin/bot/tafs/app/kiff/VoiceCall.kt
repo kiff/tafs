@@ -79,5 +79,11 @@ object VoiceRefusal {
   const val CONSENT_A = "consent_a"
   const val COACH = "coach"
   const val VOICE_OPEN = "voice_open"
+  /** No voice seconds left this period and too few credits for a minute's call. */
+  const val VOICE_CREDITS = "voice_credits"
+  /** A Company account whose calls go past its credits reached its monthly spend limit. */
+  const val COMPANY_LIMIT = "company_limit"
+  /** The account has no plan, so no call. */
+  const val NO_PLAN = "no_plan"
   const val CONSENT_CHANGED = "consent_changed"
 }

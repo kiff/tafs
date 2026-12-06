@@ -7,8 +7,9 @@ import { runEvents, sseEvents } from "./stream.js";
 
 /**
  * The relay's side of tafs cloud and KIFF for one call. Every call carries the call's voice session and the call's
- * credential, which tafs cloud checks against the call's record each time. The relay's own Entra token is used once,
- * to redeem the ticket. No word anyone said is logged here.
+ * credential, which tafs cloud checks against the call's record each time. The relay's own Entra token redeems the
+ * ticket and ends the call, so a call whose session is gone (a sign-out) still ends and is settled. No word anyone
+ * said is logged here.
  */
 
 export interface Redeemed {
@@ -19,6 +20,8 @@ export interface Redeemed {
   car: boolean;
   credential: string;
   max_seconds: number;
+  /** What set max_seconds, and so the reason the call ends with when it reaches it. */
+  max_reason: "credits" | "day" | "time";
   expires_at: string;
   check_every_seconds: number;
 }
@@ -57,7 +60,8 @@ export async function redeem(ep: Endpoints, relayToken: string, ticket: string, 
   if (typeof j.call !== "string" || typeof j.taf !== "string" || typeof j.credential !== "string" || typeof j.max_seconds !== "number") throw new Refused(502, "redeem_shape");
   return {
     call: j.call, taf: j.taf, agent: String(j.agent ?? ""), lang: String(j.lang ?? "en"), car: j.car === true,
-    credential: j.credential, max_seconds: j.max_seconds, expires_at: String(j.expires_at ?? ""), check_every_seconds: Number(j.check_every_seconds) || 15,
+    credential: j.credential, max_seconds: j.max_seconds,
+    max_reason: j.max_reason === "credits" || j.max_reason === "day" ? j.max_reason : "time", expires_at: String(j.expires_at ?? ""), check_every_seconds: Number(j.check_every_seconds) || 15,
   };
 }
 
@@ -78,6 +82,7 @@ export class CallLink implements TafLink {
     private readonly ep: Endpoints,
     private readonly voiceSession: string,
     private readonly call: Redeemed,
+    private readonly relayToken: () => Promise<string>,
     private readonly f: Fetch = fetch,
   ) {}
 
@@ -154,9 +159,17 @@ export class CallLink implements TafLink {
     return { left_seconds: typeof j.left_seconds === "number" ? j.left_seconds : 0 };
   }
 
-  /** The call's end: its last count and why; then the voice session signs itself out. */
+  /**
+   * The call's end: its last count and why, with the relay's own token and the call's credential (the call's session
+   * may be gone already); then the voice session signs itself out.
+   */
   async end(reason: EndReason, seconds: number): Promise<void> {
-    await this.f(`${this.ep.tafs}/v1/voice/calls/${encodeURIComponent(this.call.call)}/end`, { method: "POST", headers: this.headers(true), body: JSON.stringify({ seconds, reason }) }).catch(() => undefined);
+    const token = await this.relayToken().catch(() => "");
+    await this.f(`${this.ep.tafs}/v1/voice/calls/${encodeURIComponent(this.call.call)}/end`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, [VOICE_CALL_HEADER]: this.call.credential, "content-type": "application/json" },
+      body: JSON.stringify({ seconds, reason }),
+    }).catch(() => undefined);
     await this.f(`${this.ep.kiff}/v1/auth/device/logout`, { method: "POST", headers: { authorization: `Bearer ${this.voiceSession}` } }).catch(() => undefined);
   }
 }

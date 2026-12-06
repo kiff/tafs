@@ -119,7 +119,11 @@ class VoiceCallTest {
         codes += e.code!!
       }
     }
-    assertEquals(listOf(VoiceRefusal.CONSENT_A, VoiceRefusal.COACH, VoiceRefusal.VOICE_OPEN), codes)
+    assertEquals(
+      listOf(VoiceRefusal.CONSENT_A, VoiceRefusal.COACH, VoiceRefusal.VOICE_OPEN, VoiceRefusal.VOICE_CREDITS, VoiceRefusal.COMPANY_LIMIT,
+        VoiceRefusal.NO_PLAN),
+      codes,
+    )
   }
 
   @Test fun withdrawingSendsADelete() = runTest {

@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import type http from "node:http";
 import { liveConfig, type LiveConfig } from "../../src/voice/live.js";
 import { contract } from "../contract.js";
-import { relayServer, type OpenVoice, type RelayDeps } from "../../src/voice/relay.js";
+import { audioFrames, MAX_AUDIO, relayServer, type OpenVoice, type RelayDeps } from "../../src/voice/relay.js";
 import type { LiveEvent } from "../../src/voice/responses.js";
 
 const live = liveConfig({ host: "kiff-voice.services.ai.azure.com" }) as LiveConfig;
@@ -20,7 +20,7 @@ const until = async (ok: () => boolean, ms = 3000) => {
 };
 
 /** A fake tafs cloud and KIFF: each request recorded by path, with the headers that matter. */
-function fakeAPIs(over: { redeem?: number; check?: (n: number) => Response } = {}) {
+function fakeAPIs(over: { redeem?: number; redeemed?: Record<string, unknown>; check?: (n: number) => Response } = {}) {
   const calls: { path: string; auth: string; credential: string; body: Record<string, unknown> }[] = [];
   let checks = 0;
   const f = (async (url: string | URL, init: RequestInit = {}) => {
@@ -31,7 +31,7 @@ function fakeAPIs(over: { redeem?: number; check?: (n: number) => Response } = {
     const json = (status: number, j: unknown) => new Response(JSON.stringify(j), { status, headers: { "content-type": "application/json" } });
     if (u.pathname === "/v1/voice/redeem") {
       if (over.redeem) return json(over.redeem, { code: "ticket_unknown" });
-      return json(200, { call: "call1", taf: "taf1", agent: "a1", lang: "en-GB", car: false, credential: "call1.secret", max_seconds: 600, expires_at: "", check_every_seconds: 15 });
+      return json(200, { call: "call1", taf: "taf1", agent: "a1", lang: "en-GB", car: false, credential: "call1.secret", max_seconds: 600, max_reason: "time", expires_at: "", check_every_seconds: 15, ...over.redeemed });
     }
     if (u.pathname.endsWith("/conversation")) return json(200, { results: [] });
     if (u.pathname.endsWith("/check")) return over.check ? over.check(++checks) : json(200, { left_seconds: 500, seconds: 1 });
@@ -148,11 +148,14 @@ test("a call: redeemed with the relay's token, Voice Live opened with its own, t
   await until(() => r.apis.calls.some((c) => c.path === "/v1/auth/device/logout"));
   const end = r.apis.calls.find((c) => c.path === "/v1/voice/calls/call1/end")!;
   assert.equal(end.body.reason, "hangup");
+  // The end goes with the relay's own token and the call's credential: it works after the call's session is gone.
+  assert.equal(end.auth, "Bearer relay-token");
+  assert.equal(end.credential, "call1.secret");
   assert.ok(r.got.some((m) => (m as { type?: string; reason?: string }).type === "ended" && (m as { reason: string }).reason === "hangup"));
   for (const l of r.logs) assert.doesNotMatch(JSON.stringify(l), /dentist|vs|tk|secret|token/);
   // The messages the app got, in order; each message id fixed with its shape kept.
   const fromRelay = r.got.map((m) => ((m as { type?: string }).type === "sent" ? { ...(m as object), message: "<uuid>" } : m));
-  contract("voice-call-socket", "A voice call's socket between an app and the relay (/v1/call): from the app, {type: hello, ticket, voice_session} first within 5 s, then binary frames of 16-bit PCM at 24 kHz mono (at most 16 KB each, an even size), and {type: stop} (the tap: cancels the send in its window, or stops the run) or {type: hangup}. From the relay, binary frames of the voice (16-bit PCM, 24 kHz), and the messages below, from one call: one spoken request sent, then the hang-up. `state` is listening, heard, holding, sending (with window_ms), working or speaking; `flush` means stop playing now; `words` is the person's words as heard; `note` the voice's own note, shown labelled, never sent; `sent` the message that went to the taf; `cancelled`; `held` a card's id; `ended` its reason: hangup, quiet, time, day, credits, consent, signed_out or error. The app decides nothing, masks nothing and holds no key.", {
+  contract("voice-call-socket", "A voice call's socket between an app and the relay (/v1/call): from the app, {type: hello, ticket, voice_session} first within 5 s, then binary frames of 16-bit PCM at 24 kHz mono (at most 16 KB each, an even size), and {type: stop} (the tap: cancels the send in its window, or stops the run) or {type: hangup}. From the relay, binary frames of the voice (16-bit PCM, 24 kHz, at most 16 KB each), and the messages below, from one call: one spoken request sent, then the hang-up. `state` is listening, heard, holding, sending (with window_ms), working or speaking; `flush` means stop playing now; `words` is the person's words as heard; `note` the voice's own note, shown labelled, never sent; `sent` the message that went to the taf; `cancelled`; `held` a card's id; `ended` its reason: hangup, quiet, time, day, credits, consent, signed_out or error. The app decides nothing, masks nothing and holds no key.", {
     from_app: [{ type: "hello", ticket: "<the start's ticket>", voice_session: "<the start's voice_session>" }, { type: "stop" }, { type: "hangup" }],
     from_relay: fromRelay,
   });
@@ -202,4 +205,66 @@ test("a failed opening of Voice Live logs a fixed code, never the error's own wo
   await until(() => noSocket.logs.some((l) => l.event === "voice_failed"));
   assert.equal(noSocket.logs.find((l) => l.event === "voice_failed")?.code, "voice_connect");
   for (const l of [...noToken.logs, ...noSocket.logs]) assert.doesNotMatch(JSON.stringify(l), /secret|login\.example|refused at/);
+});
+
+test("checks that all fail end the call by 30 s, counted above 0", async () => {
+  const apis = fakeAPIs({ check: () => new Response(JSON.stringify({ code: "voice_busy" }), { status: 503 }) });
+  const r = await relay({ apis, timing: { helloMs: 200, cancelWindowMs: 50, checkMs: 100, noAckMs: 1200 } });
+  r.ws.send(hello);
+  await until(() => r.got.some((m) => (m as { type?: string }).type === "ended"), 4000);
+  const checks = apis.calls.filter((c) => c.path.endsWith("/check")).length;
+  assert.ok(checks >= 2, `${checks} checks before the end`);
+  const end = apis.calls.find((c) => c.path.endsWith("/end"))!;
+  assert.equal(end.body.reason, "error");
+  assert.ok((end.body.seconds as number) > 0, `ended at ${end.body.seconds} s`);
+});
+
+test("a check that hangs ends the call too, when no check has been acknowledged for 30 s", async () => {
+  const apis = fakeAPIs({ check: () => new Promise<Response>(() => undefined) as unknown as Response });
+  const r = await relay({ apis, timing: { helloMs: 200, cancelWindowMs: 50, checkMs: 100, noAckMs: 600 } });
+  r.ws.send(hello);
+  await until(() => r.got.some((m) => (m as { type?: string }).type === "ended"), 4000);
+  assert.equal(apis.calls.find((c) => c.path.endsWith("/end"))!.body.reason, "error");
+});
+
+test("the call's end logs Voice Live's token counts with its seconds, and nothing anyone said", async () => {
+  const r = await relay();
+  r.ws.send(hello);
+  await until(() => r.got.some((m) => (m as { state?: string }).state === "listening"));
+  const usage = { total_tokens: 180, input_tokens: 120, output_tokens: 60, input_token_details: { text_tokens: 20, audio_tokens: 100, cached_tokens: 40 }, output_token_details: { text_tokens: 10, audio_tokens: 50 } };
+  r.voice.emit({ type: "response.done", response: { status: "completed", usage } });
+  r.voice.emit({ type: "response.done", response: { status: "completed", usage } });
+  r.voice.emit({ type: "response.done", response: { status: "completed", usage: { input_token_details: { text_tokens: "many" } } } });
+  r.ws.send(JSON.stringify({ type: "hangup" }));
+  await until(() => r.logs.some((l) => l.event === "ended"));
+  assert.deepEqual(r.logs.find((l) => l.event === "ended"), { call: "call1", event: "ended", reason: "hangup", seconds: 1, in_text: 40, in_audio: 200, in_cached: 80, out_text: 20, out_audio: 100 });
+});
+
+test("a check that fails once is tried again, and the call goes on when it's acknowledged", async () => {
+  const apis = fakeAPIs({ check: (n) => (n === 1 ? new Response(JSON.stringify({ code: "voice_busy" }), { status: 503 }) : new Response(JSON.stringify({ left_seconds: 500 }), { status: 200 })) });
+  const r = await relay({ apis, timing: { helloMs: 200, cancelWindowMs: 50, checkMs: 100, noAckMs: 150 } });
+  r.ws.send(hello);
+  await until(() => apis.calls.filter((c) => c.path.endsWith("/check")).length >= 4, 4000);
+  assert.ok(!r.got.some((m) => (m as { type?: string }).type === "ended"), "the call ended after one failed check");
+  r.ws.send(JSON.stringify({ type: "hangup" }));
+  await until(() => r.got.some((m) => (m as { type?: string }).type === "ended"));
+});
+
+test("a call capped by its minutes and credits ends saying so", async () => {
+  const apis = fakeAPIs({ redeemed: { max_seconds: 1, max_reason: "credits" } });
+  const r = await relay({ apis });
+  r.ws.send(hello);
+  await until(() => r.got.some((m) => (m as { type?: string }).type === "ended"), 4000);
+  assert.equal((r.got.find((m) => (m as { type?: string }).type === "ended") as { reason: string }).reason, "credits");
+  assert.equal(apis.calls.find((c) => c.path.endsWith("/end"))!.body.reason, "credits");
+});
+
+test("the voice's audio reaches the app in frames of at most 16 KB, whole samples each, in order", () => {
+  const pcm = Buffer.alloc(MAX_AUDIO * 2 + 6, 0);
+  for (let i = 0; i < pcm.length; i++) pcm[i] = i % 251;
+  const frames = audioFrames(pcm);
+  assert.deepEqual(frames.map((f) => f.length), [MAX_AUDIO, MAX_AUDIO, 6]);
+  assert.ok(frames.every((f) => f.length % 2 === 0));
+  assert.deepEqual(Buffer.concat(frames), pcm);
+  assert.deepEqual(audioFrames(Buffer.alloc(0)), []);
 });
