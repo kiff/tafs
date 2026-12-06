@@ -190,3 +190,16 @@ test("a hang-up while Voice Live is opening closes it, and the call's end is sti
   letOpen();
   await until(() => closed === 1);
 });
+
+test("a failed opening of Voice Live logs a fixed code, never the error's own words", async () => {
+  const words = "token for tenant secret-tenant refused at https://login.example/abc";
+  const noToken = await relay({ voiceToken: async () => { throw new Error(words); } });
+  noToken.ws.send(hello);
+  await until(() => noToken.logs.some((l) => l.event === "voice_failed"));
+  assert.equal(noToken.logs.find((l) => l.event === "voice_failed")?.code, "voice_auth");
+  const noSocket = await relay({ openVoice: async () => { throw new Error(words); } });
+  noSocket.ws.send(hello);
+  await until(() => noSocket.logs.some((l) => l.event === "voice_failed"));
+  assert.equal(noSocket.logs.find((l) => l.event === "voice_failed")?.code, "voice_connect");
+  for (const l of [...noToken.logs, ...noSocket.logs]) assert.doesNotMatch(JSON.stringify(l), /secret|login\.example|refused at/);
+});

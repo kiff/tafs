@@ -112,6 +112,8 @@ interface OpenCall {
   call: string;
   subject: string;
   taf: string;
+  /** When the call was started, so one whose ticket ran out unredeemed frees the account at the next start. */
+  at?: string;
 }
 
 const keys = {
@@ -239,7 +241,9 @@ export async function mintCall(deps: VoiceDeps, input: MintInput) {
   if (dayLeft < VOICE.minSeconds) throw new VoiceRefusal(429, "voice_day_used", "today's voice minutes are used");
   const call = randomUUID();
   let expires = new Date(now.getTime() + VOICE.recordMs);
-  if (!await deps.store.create(keys.open(me.tenantID), { call, subject: me.subject, taf: taf.id } satisfies OpenCall, expires)) {
+  const slot: OpenCall = { call, subject: me.subject, taf: taf.id, at: now.toISOString() };
+  if (!await deps.store.create(keys.open(me.tenantID), slot, expires)
+    && !(await endUnredeemed(deps, me.tenantID, now) && await deps.store.create(keys.open(me.tenantID), slot, expires))) {
     throw new VoiceRefusal(409, "voice_open", "a voice call is already open on this account; end it first");
   }
   let session: { access_token?: unknown; expires_at?: unknown };
@@ -270,6 +274,28 @@ export async function mintCall(deps: VoiceDeps, input: MintInput) {
   await deps.store.put(keys.call(me.tenantID, call), record, expires);
   await deps.store.put(keys.ticket(record.ticket_sha256), { tenant: me.tenantID, call }, new Date(now.getTime() + VOICE.ticketMs));
   return { call, url: config.relayURL, ticket, voice_session: token, max_seconds: maxSeconds, day_left_seconds: dayLeft, expires_at: record.expires_at };
+}
+
+/**
+ * A started call whose ticket ran out before the relay redeemed it (the app dropped before its hello) can never open,
+ * so it doesn't hold the account: its record ends as not redeemed, in one conditional write that a redemption racing
+ * it would fail, and the account's open call is freed. False when the open call is any other: one being started, or
+ * one the relay has.
+ */
+async function endUnredeemed(deps: VoiceDeps, tenant: string, now: Date): Promise<boolean> {
+  const open = (await deps.store.get(keys.open(tenant))) as OpenCall | undefined;
+  if (!open) return true;
+  const startedAt = Date.parse(open.at ?? "");
+  if (Number.isNaN(startedAt) || now.getTime() - startedAt < VOICE.ticketMs) return false;
+  const key = keys.call(tenant, open.call);
+  const record = (await deps.store.get(key)) as VoiceCall | undefined;
+  if (record) {
+    if (record.state !== "minted") return false;
+    const ended: VoiceCall = { ...record, state: "ended", ended_at: now.toISOString(), reason: "not_redeemed", seconds: 0 };
+    if (!await deps.store.swap(key, record, ended, new Date(record.expires_at))) return false;
+  }
+  await freeOpen(deps, tenant, open.call);
+  return true;
 }
 
 /** KIFF's call session (POST /v1/me/sessions/voice), asked on the person's own session; its refusals keep their codes. */
@@ -337,6 +363,7 @@ export async function redeemTicket(deps: VoiceDeps, relayToken: string, body: Re
   const key = keys.call(ticket.tenant, ticket.call);
   const record = (await deps.store.get(key)) as VoiceCall | undefined;
   if (!record || record.state !== "minted" || Date.parse(record.expires_at) <= now.getTime() || !voiceOn(config, record.tenant)) throw unknown();
+  if (now.getTime() - Date.parse(record.minted_at) > VOICE.ticketMs) throw unknown();
   if (!sameHash(record.ticket_sha256, ticketHash) || !sameHash(record.session_sha256, sha256(body.voice_session))) throw unknown();
   const secret = randomBytes(32).toString("base64url");
   const next: VoiceCall = { ...record, state: "open", opened_at: now.toISOString(), credential_sha256: sha256(secret) };

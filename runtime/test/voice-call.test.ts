@@ -129,7 +129,7 @@ function world(config: Partial<VoiceConfig> = {}) {
     return { minted: minted.body, credential: redeemed.body.credential as string, session: minted.body.voice_session as string, call: minted.body.call as string };
   };
   return {
-    agents, store, kiffCalls, call, allow, open, voiceConfig,
+    agents, store, kiffCalls, call, allow, open, voiceConfig, now,
     at: (d: Date) => { clock = d; },
     later: (ms: number) => { clock = new Date(clock.getTime() + ms); },
     mintAnswer: (f: typeof kiffMint) => { kiffMint = f; },
@@ -228,6 +228,31 @@ describe("starting a voice call", () => {
     other.mintAnswer(() => new Response(JSON.stringify({ error: "device_session_required" }), { status: 403 }));
     expect((await other.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("device_session_required");
     expect(await other.store.get("t_acme#voice-open")).toBeUndefined();
+  });
+
+  it("frees the account from a started call nobody redeemed once its ticket has run out, and never from one the relay has", async () => {
+    const w = world();
+    await w.allow();
+    const dropped = (await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body;
+    // Its ticket still runs: the call may yet open, so it holds the account.
+    w.later(VOICE.ticketMs - 1000);
+    expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_open");
+    // Its ticket has run out unredeemed: it ends as not redeemed, counts nothing, and the next start opens.
+    w.later(2000);
+    const next = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} });
+    expect(next.status).toBe(200);
+    expect(await w.store.get(`t_acme#voice-call#${dropped.call}`)).toMatchObject({ state: "ended", reason: "not_redeemed", seconds: 0 });
+    expect(await w.store.get("t_acme#voice-open")).toMatchObject({ call: next.body.call });
+    // And a late redemption of the dropped call is refused.
+    const late = await w.call("POST", "/v1/voice/redeem", { token: relayToken({}, {}, w.now()), body: { ticket: dropped.ticket, voice_session: dropped.voice_session } });
+    expect(late.status).toBe(401);
+
+    // A call the relay redeemed holds the account however long it's been, until it ends.
+    const held = world();
+    await held.allow();
+    await held.open();
+    held.later(VOICE.ticketMs * 3);
+    expect((await held.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_open");
   });
 });
 

@@ -26,7 +26,8 @@ record keeps the version and the times, never a name or an address.
    only their hashes.
 2. **The socket:** the app opens the relay's socket and sends the ticket and the session first, within 5 s. The relay
    redeems the ticket with its own identity; only then does it get the call's credential, which never reaches the
-   app. A ticket that isn't redeemed never reaches Azure.
+   app. A ticket that isn't redeemed never reaches Azure, and once it has run out its call no longer holds the
+   account: the next start ends it as not redeemed.
 3. **The voice:** the relay opens Azure Voice Live (EU Data Zone) with its own identity and sets what the voice is
    told. The voice hands requests over and does no work itself.
 4. **A send:** only the person's own transcribed words go, never the voice's note of them; each turn once, and never a
@@ -42,4 +43,5 @@ record keeps the version and the times, never a name or an address.
 ## What is kept
 
 No audio, anywhere. Words that were sent are the taf's message, kept as a typed one is. Words not sent live in the
-relay's memory for the call only. The relay's logs carry codes and counts, never a word anyone said.
+relay's memory for the call only. The relay's logs carry codes and counts, never a word anyone said, and never an
+error's own text.

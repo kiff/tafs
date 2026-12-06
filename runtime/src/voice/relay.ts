@@ -18,6 +18,8 @@ import { CallLink, endReasonOf, redeem, Refused, type Endpoints, type Redeemed }
 
 export const HELLO_MS = 5000;
 export const VOICE_OPEN_MS = 10000;
+/** The codes a failed opening of Voice Live logs: the session never set up, the relay's token refused, or the socket. */
+const OPEN_CODES = new Set(["voice_session", "voice_auth", "voice_connect"]);
 /** The longest audio frame from the app: 100 ms at 24 kHz, 16-bit, with room to spare. */
 export const MAX_AUDIO = 16 << 10;
 
@@ -159,7 +161,8 @@ export class RelayCall {
     try {
       const open = this.d.openVoice ?? openVoiceLive;
       const updated = new Promise<void>((ok) => (this.ready = ok));
-      const voice = await open(liveURL(this.d.live), await this.d.voiceToken(), {
+      const token = await this.d.voiceToken().catch(() => { throw new Error("voice_auth"); });
+      const voice = await open(liveURL(this.d.live), token, {
         event: (ev) => {
           if (ev.type === "session.updated") this.ready();
           this.fromVoice(ev);
@@ -175,7 +178,8 @@ export class RelayCall {
       this.voice.send(liveSession(this.d.live, call.lang));
       await Promise.race([updated, new Promise((_, no) => this.timers.push(setTimeout(() => no(new Error("voice_session")), VOICE_OPEN_MS)))]);
     } catch (err) {
-      this.log({ event: "voice_failed", code: err instanceof Error ? err.message.slice(0, 40) : "voice" });
+      // A fixed code, never an error's own text.
+      this.log({ event: "voice_failed", code: err instanceof Error && OPEN_CODES.has(err.message) ? err.message : "voice_connect" });
       return void this.end("error");
     }
     if (this.ended) return;
