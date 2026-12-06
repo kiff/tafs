@@ -47,7 +47,7 @@
     {
       "id": "a-left-to-right-mark-already-there",
       "lang": "ar",
-      "line": "‎taf بانتظارك",
+      "line": "\u200etaf بانتظارك",
       "marks": [
         true
       ]
@@ -55,7 +55,7 @@
     {
       "id": "marks-already-there-then-arabic",
       "lang": "ar",
-      "line": "‏‏‎شكرا",
+      "line": "\u200f\u200f\u200eشكرا",
       "marks": [
         true
       ]
@@ -63,7 +63,7 @@
     {
       "id": "an-isolate-stays-whole",
       "lang": "ar",
-      "line": "⁦Refunds⁩ بانتظارك",
+      "line": "\u2066Refunds\u2069 بانتظارك",
       "marks": [
         true
       ]
@@ -95,7 +95,7 @@
     {
       "id": "already-marked-is-unchanged",
       "lang": "he",
-      "line": "‏שלום",
+      "line": "\u200fשלום",
       "marks": [
         true
       ]
@@ -121,7 +121,7 @@
     {
       "id": "two-paragraphs-each-with-a-right-to-left-letter",
       "lang": "ur",
-      "line": "taf منتظر Invoice-bot: منظوری",
+      "line": "taf منتظر\u2029Invoice-bot: منظوری",
       "marks": [
         true,
         true
