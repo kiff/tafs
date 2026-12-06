@@ -108,6 +108,26 @@ class VoiceCallsTest {
     assertNull(listener)
   }
 
+  @Test fun aRefusalWithNoWordsGetsTheAppsLineForItsCodeOrKeepsTafsCloudsMessage() {
+    transport.answer("GET /v1/me/voice", 200, given())
+    kotlinx.coroutines.runBlocking { voice.load() }
+    transport.answer("POST /v1/tafs/taf_1/voice/session", 402, """{"code":"no_plan","error":"a voice call needs a plan"}""")
+    voice.talk("taf_1")
+    scope.runCurrent()
+    assertEquals("Voice calls come with a plan. Choose one to talk to your tafs.", voice.ui.value.error)
+    // Out of minutes and credits: the line depends on the plan and the period's end, so it stays tafs cloud's.
+    transport.answer("POST /v1/tafs/taf_1/voice/session", 402, """{"code":"voice_credits","error":"there aren't enough voice minutes or credits left for a call"}""")
+    voice.talk("taf_1")
+    scope.runCurrent()
+    assertEquals("there aren't enough voice minutes or credits left for a call", voice.ui.value.error)
+    assertNull(voice.ui.value.call)
+    // tafs cloud's own line, in the app's language, comes before the app's.
+    transport.answer("POST /v1/tafs/taf_1/voice/session", 402, """{"code":"no_plan","error":"a voice call needs a plan","line":"Les appels vocaux viennent avec un forfait."}""")
+    voice.talk("taf_1")
+    scope.runCurrent()
+    assertEquals("Les appels vocaux viennent avec un forfait.", voice.ui.value.error)
+  }
+
   @Test fun accountsSwitchOffWithdrawsAndHangsUp() {
     transport.answer("GET /v1/me/voice", 200, given())
     kotlinx.coroutines.runBlocking { voice.load() }

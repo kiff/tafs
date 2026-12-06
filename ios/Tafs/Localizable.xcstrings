@@ -207495,7 +207495,7 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "▸ פרטים"
+            "value": "◂ פרטים"
           }
         },
         "hi": {
@@ -207669,7 +207669,7 @@
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "▸ تفصیل"
+            "value": "◂ تفصیل"
           }
         },
         "vi": {
@@ -434527,7 +434527,7 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "פרטים ▸"
+            "value": "פרטים ◂"
           }
         },
         "hi": {
@@ -434701,7 +434701,7 @@
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "تفصیل ▸"
+            "value": "تفصیل ◂"
           }
         },
         "vi": {
@@ -759500,6 +759500,269 @@
         }
       }
     },
+    "voice.call.company_limit_reached": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلغت شركتك حد الإنفاق الشهري. يمكن لمن يدير الفوترة رفعه."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şirkətiniz aylıq xərc limitinə çatıb. Ödənişləri idarə edən şəxs onu artıra bilər."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вашата компания достигна месечния си лимит на разходите. Този, който управлява плащанията, може да го увеличи."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার কোম্পানি তার মাসিক খরচের সীমায় পৌঁছেছে। যিনি বিলিং পরিচালনা করেন তিনি এটি বাড়াতে পারেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La teva empresa ha arribat al seu límit de despesa mensual. Qui gestiona la facturació el pot pujar."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše firma dosáhla svého měsíčního limitu útraty. Ten, kdo spravuje fakturaci, ho může zvýšit."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Firma hat ihr monatliches Ausgabenlimit erreicht. Wer die Abrechnung verwaltet, kann es erhöhen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your company reached its monthly spend limit. Whoever manages billing can raise it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu empresa alcanzó su límite de gasto mensual. Quien gestiona la facturación puede subirlo."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinu ettevõte jõudis oma kuise kululimiidini. Arveldust haldav inimene saab seda suurendada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre entreprise a atteint son plafond de dépenses mensuel. La personne qui gère la facturation peut le relever."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החברה הגיעה למגבלת ההוצאה החודשית שלה. מי שמנהלים את החיוב יכולים להעלות אותה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपकी कंपनी अपनी मासिक खर्च सीमा तक पहुँच गई है। बिलिंग संभालने वाला व्यक्ति इसे बढ़ा सकता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaša je tvrtka dosegnula svoje mjesečno ograničenje potrošnje. Osoba koja upravlja naplatom može ga podići."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A céged elérte a havi költési limitjét. A számlázást kezelő megemelheti."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր ընկերությունը հասել է իր ամսական ծախսի սահմանաչափին։ Վճարումները կառավարողը կարող է այն բարձրացնել։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perusahaan Anda telah mencapai batas pengeluaran bulanannya. Orang yang mengelola tagihan dapat menaikkannya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua azienda ha raggiunto il suo limite di spesa mensile. Chi gestisce la fatturazione può aumentarlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "会社が毎月の利用上限に達しました。請求を管理する人が上限を引き上げられます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენმა კომპანიამ მიაღწია თავის თვიურ ხარჯვის ლიმიტს. ანგარიშსწორების მმართველს შეუძლია მისი გაზრდა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ក្រុមហ៊ុនរបស់អ្នកបានដល់ដែនកំណត់ការចំណាយប្រចាំខែហើយ។ អ្នកដែលគ្រប់គ្រងការទូទាត់អាចបង្កើនវាបាន។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "회사가 월 지출 한도에 도달했습니다. 결제를 관리하는 사람이 한도를 올릴 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບໍລິສັດຂອງທ່ານຮອດຂີດຈຳກັດການໃຊ້ຈ່າຍປະຈຳເດືອນແລ້ວ. ຜູ້ທີ່ຈັດການການຮຽກເກັບເງິນສາມາດເພີ່ມມັນໄດ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūsų įmonė pasiekė savo mėnesio išlaidų limitą. Atsiskaitymus tvarkantis asmuo gali jį padidinti."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tavs uzņēmums ir sasniedzis savu mēneša tēriņu limitu. Tas, kurš pārvalda norēķinus, var to palielināt."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твојата компанија го достигна својот месечен лимит за трошење. Тој што управува со наплатата може да го зголеми."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны компани сарын зарцуулалтын хязгаартаа хүрсэн. Төлбөр тооцоог удирддаг хүн үүнийг нэмэгдүүлж болно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको कम्पनी आफ्नो मासिक खर्च सीमामा पुग्यो। बिलिङ व्यवस्थापन गर्ने व्यक्तिले यसलाई बढाउन सक्नुहुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je bedrijf heeft zijn maandelijkse uitgavenlimiet bereikt. Wie de facturering beheert, kan die verhogen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoja firma osiągnęła swój miesięczny limit wydatków. Osoba zarządzająca rozliczeniami może go podnieść."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sua empresa atingiu o limite de gastos mensal. Quem gere a faturação pode aumentá-lo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sua empresa atingiu o limite de gastos mensal. Quem gere a faturação pode aumentá-lo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compania dvs. a atins limita lunară de cheltuieli. Cine gestionează facturarea o poate mări."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaša firma dosiahla svoj mesačný limit výdavkov. Ten, kto spravuje fakturáciu, ho môže zvýšiť."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše podjetje je doseglo svojo mesečno omejitev porabe. Tisti, ki upravlja obračunavanje, jo lahko zviša."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompania juaj arriti kufirin e saj mujor të shpenzimeve. Ai që menaxhon faturimin mund ta rrisë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaša kompanija je dostigla svoje mesečno ograničenje potrošnje. Osoba koja upravlja naplatom može da ga podigne."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บริษัทของคุณใช้จ่ายถึงขีดจำกัดรายเดือนแล้ว ผู้ที่จัดการการเรียกเก็บเงินเพิ่มขีดจำกัดได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompaniýaňyz aýlyk çykdajy çägine ýetdi. Tölegleri dolandyrýan adam ony ýokary galdyryp biler."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şirketiniz aylık harcama limitine ulaştı. Faturalandırmayı yöneten kişi limiti yükseltebilir."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کی کمپنی اپنی ماہانہ خرچ کی حد تک پہنچ گئی ہے۔ بلنگ کا انتظام کرنے والا اسے بڑھا سکتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Công ty bạn đã chạm hạn mức chi tiêu hằng tháng. Người quản lý thanh toán có thể nâng hạn mức."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "貴公司已達每月支出上限。管理帳單的人可以提高上限。"
+          }
+        }
+      }
+    },
     "voice.call.connecting": {
       "extractionState": "manual",
       "localizations": {
@@ -760552,6 +760815,532 @@
         }
       }
     },
+    "voice.call.ended_credits": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهت المكالمة: نفدت دقائقك الصوتية وأرصدتك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zəng başa çatdı: səs dəqiqələriniz və kreditləriniz bitdi."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разговорът приключи: гласовите ви минути и кредити свършиха."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কল শেষ হয়েছে: আপনার ভয়েস মিনিট ও ক্রেডিট ফুরিয়ে গেছে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La trucada ha acabat: s'han esgotat els teus minuts de veu i crèdits."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hovor skončil: došly vám hlasové minuty a kredity."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Anruf ist beendet: Deine Sprachminuten und Credits sind aufgebraucht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The call ended: your voice minutes and credits ran out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La llamada ha terminado: se han agotado tus minutos de voz y créditos."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kõne lõppes: sinu häälminutid ja krediidid said otsa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'appel est terminé : vos minutes de voix et vos crédits sont épuisés."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "השיחה הסתיימה: דקות הקול והקרדיטים נגמרו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कॉल खत्म हो गई: आपके वॉइस मिनट और क्रेडिट खत्म हो गए।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poziv je završio: potrošili ste glasovne minute i kredite."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A hívás véget ért: elfogytak a hangperceid és a kreditjeid."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Զանգն ավարտվեց․ ձեր ձայնային րոպեներն ու կրեդիտները սպառվեցին։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panggilan berakhir: menit suara dan kredit Anda habis."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La chiamata è terminata: i tuoi minuti di voce e i crediti sono esauriti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話が終了しました：音声の残り時間とクレジットがなくなりました。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ზარი დასრულდა: თქვენი ხმოვანი წუთები და კრედიტები ამოიწურა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការហៅបានបញ្ចប់៖ នាទីសំឡេង និងក្រេឌីតរបស់អ្នកអស់ហើយ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화가 종료되었습니다: 음성 시간과 크레딧을 모두 사용했습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການໂທສິ້ນສຸດແລ້ວ: ນາທີສຽງ ແລະ ເຄຣດິດຂອງທ່ານໝົດແລ້ວ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skambutis baigėsi: baigėsi jūsų balso minutės ir kreditai."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zvans beidzās: tavas balss minūtes un kredīti ir izlietoti."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повикот заврши: твоите гласовни минути и кредити се потрошија."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дуудлага дууслаа: таны дуут минут, кредит дууссан."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कल सकियो: तपाईंका भ्वाइस मिनेट र क्रेडिट सकिए।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het gesprek is beëindigd: je spraakminuten en credits zijn op."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozmowa się zakończyła: skończyły się Twoje minuty głosowe i kredyty."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A chamada terminou: os seus minutos de voz e créditos esgotaram-se."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A chamada terminou: os seus minutos de voz e créditos esgotaram-se."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apelul s-a încheiat: minutele de voce și creditele dvs. s-au epuizat."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hovor sa skončil: minuli sa vám hlasové minúty a kredity."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klic se je končal: porabili ste glasovne minute in kredite."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thirrja përfundoi: minutat e zërit dhe kreditet tuaja u mbaruan."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poziv je završen: potrošili ste glasovne minute i kredite."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การโทรสิ้นสุดแล้ว: นาทีเสียงและเครดิตของคุณหมดแล้ว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jaň tamamlandy: ses minutlaryňyz we kreditleriňiz gutardy."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arama sona erdi: ses dakikalarınız ve kredileriniz bitti."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کال ختم ہو گئی: آپ کے وائس منٹ اور کریڈٹس ختم ہو گئے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuộc gọi đã kết thúc: phút thoại và tín dụng của bạn đã hết."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話已結束：您的語音分鐘數和點數已用完。"
+          }
+        }
+      }
+    },
+    "voice.call.ended_limit": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلغت المكالمة حدها الزمني."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zəng vaxt limitinə çatdı."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разговорът достигна лимита си на време."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কলটি তার সময়সীমায় পৌঁছেছে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La trucada ha arribat al seu límit de temps."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hovor dosáhl svého časového limitu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Anruf hat sein Zeitlimit erreicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The call reached its time limit."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La llamada ha llegado a su límite de tiempo."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kõne jõudis oma ajalimiidini."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'appel a atteint sa durée maximale."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "השיחה הגיעה למגבלת הזמן שלה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कॉल अपनी समय सीमा तक पहुँच गई।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poziv je dosegao svoje vremensko ograničenje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A hívás elérte az időkorlátját."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Զանգը հասավ իր ժամանակի սահմանաչափին։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panggilan mencapai batas waktunya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La chiamata ha raggiunto il suo limite di tempo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話が制限時間に達しました。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ზარმა თავის დროის ლიმიტს მიაღწია."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការហៅបានដល់ដែនកំណត់ពេលវេលារបស់វា។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "통화가 제한 시간에 도달했습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການໂທຮອດຂີດຈຳກັດເວລາແລ້ວ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skambutis pasiekė savo laiko limitą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zvans sasniedza savu laika limitu."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повикот го достигна својот временски лимит."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дуудлага хугацааны хязгаартаа хүрлээ."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कल आफ्नो समय सीमामा पुग्यो।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het gesprek heeft zijn tijdslimiet bereikt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozmowa osiągnęła swój limit czasu."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A chamada atingiu o seu limite de tempo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A chamada atingiu o seu limite de tempo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apelul a atins limita de timp."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hovor dosiahol svoj časový limit."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klic je dosegel svojo časovno omejitev."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thirrja arriti kufirin e saj kohor."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poziv je dostigao svoje vremensko ograničenje."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การโทรถึงขีดจำกัดเวลาแล้ว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jaň öz wagt çägine ýetdi."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arama süre sınırına ulaştı."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کال اپنی وقت کی حد تک پہنچ گئی۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuộc gọi đã đạt giới hạn thời gian."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通話已達時間上限。"
+          }
+        }
+      }
+    },
     "voice.call.line": {
       "extractionState": "manual",
       "localizations": {
@@ -761324,7 +762113,7 @@
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs مائیکروفون استعمال نہیں کر سکتا۔ اپنے taf سے بات کرنے کے لیے اپنی ڈیوائس کی سیٹنگز میں اس کی اجازت دیں۔"
+            "value": "اس ڈیوائس پر tafs مائیکروفون استعمال نہیں کر سکتا۔ اپنے taf سے بات کرنے کے لیے اپنی ڈیوائس کی سیٹنگز میں اس کی اجازت دیں۔"
           }
         },
         "vi": {
@@ -761347,259 +762136,522 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الدقائق الصوتية المتبقية اليوم: %1$@"
+            "value": "الدقائق المضمّنة المتبقية هذا الشهر: %1$@"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu gün qalan səs dəqiqələri: %1$@"
+            "value": "Bu ay qalan daxil olan dəqiqələr: %1$@"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Оставащи гласови минути за днес: %1$@"
+            "value": "Оставащи включени минути този месец: %1$@"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আজ বাকি ভয়েস মিনিট: %1$@"
+            "value": "এই মাসে বাকি অন্তর্ভুক্ত মিনিট: %1$@"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minuts de veu que queden avui: %1$@"
+            "value": "Minuts inclosos que queden aquest mes: %1$@"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zbývající hlasové minuty dnes: %1$@"
+            "value": "Zbývající zahrnuté minuty tento měsíc: %1$@"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heute verbleibende Sprachminuten: %1$@"
+            "value": "Inklusivminuten, die diesen Monat übrig sind: %1$@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voice minutes left today: %1$@"
+            "value": "Included minutes left this month: %1$@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minutos de voz que te quedan hoy: %1$@"
+            "value": "Minutos incluidos que te quedan este mes: %1$@"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Täna alles jäänud häälminutid: %1$@"
+            "value": "Sel kuul alles jäänud paketi minutid: %1$@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minutes de voix restantes aujourd'hui : %1$@"
+            "value": "Minutes incluses restantes ce mois-ci : %1$@"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "דקות קול שנותרו היום: %1$@"
+            "value": "דקות כלולות שנותרו החודש: %1$@"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आज बचे वॉइस मिनट: %1$@"
+            "value": "इस महीने बचे शामिल मिनट: %1$@"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preostale glasovne minute danas: %1$@"
+            "value": "Preostale uključene minute ovaj mjesec: %1$@"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mára megmaradt hangperc: %1$@"
+            "value": "E havi megmaradt csomagperc: %1$@"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Այսօր մնացած ձայնային րոպեներ՝ %1$@"
+            "value": "Այս ամիս մնացած ներառված րոպեներ՝ %1$@"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sisa menit suara hari ini: %1$@"
+            "value": "Sisa menit termasuk bulan ini: %1$@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minuti di voce rimasti oggi: %1$@"
+            "value": "Minuti inclusi rimasti questo mese: %1$@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "今日の音声の残り時間：%1$@分"
+            "value": "今月の残りの含まれる時間：%1$@分"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "დღეს დარჩენილი ხმოვანი წუთები: %1$@"
+            "value": "ამ თვეში დარჩენილი ჩართული წუთები: %1$@"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "នាទីសំឡេងដែលនៅសល់ថ្ងៃនេះ៖ %1$@"
+            "value": "នាទីដែលរួមបញ្ចូលនៅសល់ខែនេះ៖ %1$@"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "오늘 남은 음성 시간: %1$@분"
+            "value": "이번 달 남은 포함 시간: %1$@분"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ນາທີສຽງທີ່ເຫຼືອມື້ນີ້: %1$@"
+            "value": "ນາທີທີ່ລວມມາທີ່ເຫຼືອເດືອນນີ້: %1$@"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šiandien liko balso minučių: %1$@"
+            "value": "Šį mėnesį liko įskaičiuotų minučių: %1$@"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šodien atlikušās balss minūtes: %1$@"
+            "value": "Šomēnes atlikušās iekļautās minūtes: %1$@"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Преостанати гласовни минути денес: %1$@"
+            "value": "Преостанати вклучени минути овој месец: %1$@"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Өнөөдөр үлдсэн дуут минут: %1$@"
+            "value": "Энэ сард үлдсэн багтсан минут: %1$@"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "आज बाँकी आवाज मिनेट: %1$@"
+            "value": "यो महिना बाँकी समावेश मिनेट: %1$@"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spraakminuten over vandaag: %1$@"
+            "value": "Inbegrepen minuten over deze maand: %1$@"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pozostałe minuty głosowe na dziś: %1$@"
+            "value": "Pozostałe minuty w planie w tym miesiącu: %1$@"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minutos de voz restantes hoje: %1$@"
+            "value": "Minutos incluídos restantes este mês: %1$@"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minutos de voz restantes hoje: %1$@"
+            "value": "Minutos incluídos restantes este mês: %1$@"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minute vocale rămase azi: %1$@"
+            "value": "Minute incluse rămase luna aceasta: %1$@"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zostávajúce hlasové minúty dnes: %1$@"
+            "value": "Zostávajúce zahrnuté minúty tento mesiac: %1$@"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preostale glasovne minute danes: %1$@"
+            "value": "Preostale vključene minute ta mesec: %1$@"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minutat zanore të mbetura sot: %1$@"
+            "value": "Minutat e përfshira të mbetura këtë muaj: %1$@"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preostali glasovni minuti danas: %1$@"
+            "value": "Preostali uključeni minuti ovog meseca: %1$@"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "นาทีเสียงที่เหลือวันนี้: %1$@"
+            "value": "นาทีที่รวมในแพ็กเกจที่เหลือเดือนนี้: %1$@"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şu gün galan ses minutlary: %1$@"
+            "value": "Şu aý galan goşulan minutlar: %1$@"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bugün kalan ses dakikası: %1$@"
+            "value": "Bu ay kalan dahil dakikalar: %1$@"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "آج باقی وائس منٹ: %1$@"
+            "value": "اس ماہ باقی شامل منٹ: %1$@"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Số phút giọng nói còn lại hôm nay: %1$@"
+            "value": "Số phút đi kèm còn lại tháng này: %1$@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "今天剩餘的語音分鐘數：%1$@"
+            "value": "本月剩餘的內含分鐘數：%1$@"
+          }
+        }
+      }
+    },
+    "voice.call.no_plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المكالمات الصوتية تأتي مع خطة. اختر خطة لتتحدث إلى tafs لديك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Səsli zənglər planla gəlir. taf-larınızla danışmaq üçün plan seçin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гласовите разговори идват с план. Изберете план, за да говорите с вашите tafs."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ভয়েস কল একটি পরিকল্পনার সঙ্গে আসে। আপনার taf-এর সঙ্গে কথা বলতে একটি পরিকল্পনা বেছে নিন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les trucades de veu formen part d'un pla. Tria'n un per parlar amb els teus taf."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hlasové hovory jsou součástí tarifu. Vyberte si ho a mluvte se svými tafy."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprachanrufe gehören zu einem Tarif. Wähl einen, um mit deinen tafs zu sprechen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice calls come with a plan. Choose one to talk to your tafs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las llamadas de voz vienen con un plan. Elige uno para hablar con tus tafs."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Häälkõned kuuluvad paketti. Vali pakett, et oma tafidega rääkida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les appels vocaux sont inclus dans un forfait. Choisissez-en un pour parler à vos tafs."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שיחות קול כלולות בתוכנית. בחירת תוכנית מאפשרת לדבר עם ה-taf שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वॉइस कॉल प्लान के साथ आती हैं। अपने taf से बात करने के लिए एक प्लान चुनें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glasovni pozivi dolaze uz plan. Odaberite ga kako biste razgovarali sa svojim tafovima."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A hanghívás egy csomaggal jár. Válassz egyet, hogy beszélhess a tafjaiddal."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձայնային զանգերը տրվում են պլանի հետ։ Ընտրեք պլան՝ ձեր taf-երի հետ խոսելու համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panggilan suara tersedia dengan paket langganan. Pilih salah satu untuk berbicara dengan tafs Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le chiamate vocali sono incluse in un piano. Scegline uno per parlare con i tuoi tafs."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声通話はプランに含まれます。tafsと話すにはプランを選択してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ხმოვანი ზარები გეგმას მოყვება. აირჩიეთ გეგმა, რომ თქვენს taf-ებს ესაუბროთ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការហៅជាសំឡេងមកជាមួយគម្រោង។ ជ្រើសរើសគម្រោងមួយ ដើម្បីនិយាយជាមួយ taf របស់អ្នក។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음성 통화는 요금제에 포함됩니다. taf와 대화하려면 요금제를 선택하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການໂທດ້ວຍສຽງມາພ້ອມກັບແຜນ. ເລືອກແຜນໜຶ່ງເພື່ອລົມກັບ taf ຂອງທ່ານ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balso skambučiai suteikiami su planu. Pasirinkite planą, kad galėtumėte kalbėti su savo taf."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balss zvani ir iekļauti plānā. Izvēlies plānu, lai runātu ar saviem taf."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гласовните повици доаѓаат со план. Избери план за да разговараш со твоите tafови."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дуут дуудлага багцтай хамт ирдэг. taf-уудтайгаа ярихын тулд нэгийг сонгоно уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "भ्वाइस कल योजनासँगै आउँछन्। आफ्ना taf सँग कुरा गर्न एउटा योजना छान्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spraakgesprekken horen bij een abonnement. Kies er een om met je tafs te praten."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozmowy głosowe są częścią planu. Wybierz plan, aby rozmawiać ze swoimi tafs."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As chamadas de voz vêm com um plano. Escolha um para falar com os seus tafs."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As chamadas de voz vêm com um plano. Escolha um para falar com os seus tafs."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apelurile vocale vin cu un plan. Alegeți unul ca să vorbiți cu tafurile dvs."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hlasové hovory sú súčasťou tarifu. Vyberte si ho a hovorte so svojimi tafmi."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glasovni klici so del naročnine. Izberite jo, da se boste lahko pogovarjali s svojimi tafi."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thirrjet zanore vijnë me një plan. Zgjidhni një për të folur me tafs-et tuaj."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glasovni pozivi dolaze uz plan. Odaberite ga da biste razgovarali sa svojim tafovima."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การโทรด้วยเสียงมาพร้อมกับแพ็กเกจ เลือกแพ็กเกจเพื่อคุยกับ taf ของคุณ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesli jaňlar meýilnama bilen gelýär. tafs-laryňyz bilen gürleşmek üçin birini saýlaň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesli aramalar bir planla gelir. tafs'larınızla konuşmak için bir plan seçin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وائس کالیں پلان کے ساتھ آتی ہیں۔ اپنے taf سے بات کرنے کے لیے پلان چنیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuộc gọi thoại đi kèm với một gói đăng ký. Hãy chọn một gói để nói chuyện với các tafs của bạn."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音通話包含在方案中。選擇方案即可和您的 taf 說話。"
           }
         }
       }
@@ -762126,6 +763178,532 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在思考…"
+          }
+        }
+      }
+    },
+    "voice.call.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصوت غير متاح الآن. حاول مرة أخرى بعد قليل."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Səs hazırda mövcud deyil. Bir azdan yenidən cəhd edin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гласът не е наличен в момента. Опитайте отново след малко."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ভয়েস এখন পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La veu no està disponible ara mateix. Torna-ho a provar d'aquí a una estona."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hlas teď není k dispozici. Zkuste to za chvíli."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprache ist gerade nicht verfügbar. Versuch es gleich noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice isn't available right now. Try again in a moment."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La voz no está disponible ahora mismo. Vuelve a intentarlo en un momento."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hääl pole praegu saadaval. Proovi hetke pärast uuesti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La voix n'est pas disponible pour le moment. Réessayez dans un instant."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שיחות קול לא זמינות כרגע. יש לנסות שוב בעוד רגע."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वॉइस अभी उपलब्ध नहीं है। थोड़ी देर में फिर कोशिश करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glas trenutačno nije dostupan. Pokušajte ponovno za trenutak."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A hang most nem érhető el. Próbáld újra egy kicsit később."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձայնը հիմա հասանելի չէ։ Փորձեք մի պահ անց։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suara tidak tersedia saat ini. Coba lagi sebentar lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La voce non è disponibile in questo momento. Riprova tra un attimo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在、音声は使用できません。少し待ってからもう一度お試しください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ხმა ახლა მიუწვდომელია. სცადეთ ცოტა ხანში."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "សំឡេងមិនមានឥឡូវនេះទេ។ សូមព្យាយាមម្តងទៀតបន្តិចទៀត។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금은 음성을 사용할 수 없습니다. 잠시 후 다시 시도하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ສຽງບໍ່ມີດຽວນີ້. ລອງໃໝ່ໃນອີກຈັກໜ້ອຍ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balsas šiuo metu nepasiekiamas. Netrukus bandykite dar kartą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balss pašlaik nav pieejama. Pēc brīža mēģini vēlreiz."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гласот не е достапен во моментов. Обиди се повторно за малку."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дуу яг одоо боломжгүй байна. Түр хүлээгээд дахин оролдоно уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "भ्वाइस अहिले उपलब्ध छैन। केही बेरमा फेरि प्रयास गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spraak is nu niet beschikbaar. Probeer het zo opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Głos jest teraz niedostępny. Spróbuj ponownie za chwilę."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A voz não está disponível neste momento. Tente novamente daqui a pouco."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A voz não está disponível neste momento. Tente novamente daqui a pouco."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vocea nu este disponibilă acum. Încercați din nou peste câteva momente."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hlas teraz nie je dostupný. Skúste to o chvíľu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glas trenutno ni na voljo. Poskusite čez trenutek."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zëri nuk ofrohet tani. Provoni sërish pas pak."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glas trenutno nije dostupan. Pokušajte ponovo za trenutak."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตอนนี้ใช้เสียงไม่ได้ ลองอีกครั้งในอีกสักครู่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses häzir elýeterli däl. Birazdan täzeden synanyşyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses şu anda kullanılamıyor. Biraz sonra tekrar deneyin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وائس ابھی دستیاب نہیں۔ تھوڑی دیر میں دوبارہ کوشش کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện chưa dùng được giọng nói. Hãy thử lại sau giây lát."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前無法使用語音。請稍後再試。"
+          }
+        }
+      }
+    },
+    "voice.call.uses_credits": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تستخدم هذه المكالمة الأرصدة: %1$@ في الدقيقة."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu zəng kreditlərdən istifadə edir: dəqiqədə %1$@."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Този разговор използва кредити: %1$@ на минута."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই কলে ক্রেডিট লাগছে: প্রতি মিনিটে %1$@।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquesta trucada fa servir crèdits: %1$@ per minut."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento hovor čerpá kredity: %1$@ za minutu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Anruf nutzt Credits: %1$@ pro Minute."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This call uses credits: %1$@ a minute."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta llamada usa créditos: %1$@ por minuto."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See kõne kasutab krediite: %1$@ minutis."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet appel utilise des crédits : %1$@ par minute."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "השיחה הזו משתמשת בקרדיטים: %1$@ לדקה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह कॉल क्रेडिट इस्तेमाल करती है: हर मिनट %1$@।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj poziv troši kredite: %1$@ po minuti."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a hívás kreditet használ: percenként %1$@."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս զանգն օգտագործում է կրեդիտներ՝ րոպեում %1$@։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panggilan ini memakai kredit: %1$@ per menit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa chiamata usa crediti: %1$@ al minuto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この通話はクレジットを使います：1分あたり%1$@。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს ზარი კრედიტებს იყენებს: წუთში %1$@."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការហៅនេះប្រើក្រេឌីត៖ %1$@ ក្នុងមួយនាទី។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 통화는 크레딧을 사용합니다: 1분에 %1$@."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການໂທນີ້ໃຊ້ເຄຣດິດ: %1$@ ຕໍ່ນາທີ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis skambutis naudoja kreditus: %1$@ per minutę."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis zvans izmanto kredītus: %1$@ minūtē."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Овој повик троши кредити: %1$@ во минута."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ дуудлага кредит ашиглана: минутад %1$@."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो कलले क्रेडिट प्रयोग गर्छ: प्रति मिनेट %1$@।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit gesprek gebruikt credits: %1$@ per minuut."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta rozmowa zużywa kredyty: %1$@ za minutę."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta chamada usa créditos: %1$@ por minuto."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta chamada usa créditos: %1$@ por minuto."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest apel folosește credite: %1$@ pe minut."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento hovor čerpá kredity: %1$@ za minútu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta klic porablja kredite: %1$@ na minuto."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjo thirrje përdor kredite: %1$@ në minutë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj poziv troši kredite: %1$@ po minutu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การโทรนี้ใช้เครดิต: นาทีละ %1$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu jaň kredit ulanýar: minutda %1$@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu arama kredi kullanıyor: dakikada %1$@."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ کال کریڈٹس استعمال کرتی ہے: فی منٹ %1$@۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuộc gọi này dùng tín dụng: %1$@ mỗi phút."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這通電話使用點數：每分鐘 %1$@。"
           }
         }
       }
@@ -765545,6 +767123,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "麥克風已對 tafs 關閉。請在「系統設定」›「隱私權與安全性」›「麥克風」中開啟（macOS 12：「系統偏好設定」›「安全性與隱私權」›「隱私權」›「麥克風」）。"
+          }
+        }
+      }
+    },
+    "voice.minutes_out": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تعد هناك دقائق صوتية متبقية اليوم."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu gün səs dəqiqəsi qalmayıb."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Днес не остават гласови минути."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আজ আর কোনো ভয়েস মিনিট বাকি নেই।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avui no queden minuts de veu."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dnes už nezbývají žádné hlasové minuty."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute sind keine Sprachminuten mehr übrig."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No voice minutes left today."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy no quedan minutos de voz."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Täna pole häälminuteid enam alles."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus de minutes de voix aujourd'hui."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא נותרו היום דקות קול."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आज कोई वॉइस मिनट नहीं बचा।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danas više nema glasovnih minuta."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mára nem maradt hangperc."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այսօր ձայնային րոպեներ չեն մնացել։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada menit suara tersisa hari ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oggi non restano minuti di voce."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日の音声の残り時間はありません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დღეს ხმოვანი წუთები აღარ დარჩა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ថ្ងៃនេះមិនមាននាទីសំឡេងនៅសល់ទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오늘 남은 음성 시간이 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ມື້ນີ້ບໍ່ມີນາທີສຽງເຫຼືອແລ້ວ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šiandien balso minučių nebeliko."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šodien balss minūtes vairs nav atlikušas."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Денес не останаа гласовни минути."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өнөөдөр дуут минут үлдээгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आज कुनै भ्वाइस मिनेट बाँकी छैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vandaag geen spraakminuten meer over."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na dziś nie zostały już minuty głosowe."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não restam minutos de voz hoje."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não restam minutos de voz hoje."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu mai sunt minute de voce astăzi."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dnes už nezostali žiadne hlasové minúty."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danes ni več glasovnih minut."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sot nuk kanë mbetur më minuta zëri."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danas više nema glasovnih minuta."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วันนี้ไม่มีนาทีเสียงเหลือแล้ว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şu gün ses minutlary galmady."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugün ses dakikası kalmadı."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آج کوئی وائس منٹ باقی نہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hôm nay đã hết phút thoại."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天的語音分鐘數已用完。"
           }
         }
       }

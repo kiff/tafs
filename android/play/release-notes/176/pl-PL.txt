@@ -1,0 +1,7 @@
+Co robi tafs:
+• Coach tworzy tafa, agenta AI, do zadania, które opisujesz.
+• Każdy taf działa według Card, którą podpisujesz. Wszystko, co ważne, czeka na Twoje tak, odciskiem palca lub twarzą.
+• Blokada zatrzymuje jednego tafa albo wszystkie.
+Nowości:
+• W Plan i wykorzystanie „Poprzedni okres” jest teraz na górze Kredytów, osobno od eksportu.
+• Język wybrany w Koncie działa teraz od razu na każdym telefonie.

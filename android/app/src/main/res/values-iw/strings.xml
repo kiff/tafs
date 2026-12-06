@@ -877,7 +877,7 @@
     <string name="coach_conversation_not_loaded">לא ניתן היה לטעון את השיחה: %1$s</string>
     <string name="coach_conversations">השיחות של Coach</string>
     <string name="coach_couldnt_start">לא ניתן היה להתחיל. %1$s</string>
-    <string name="coach_details_closed">▸ פרטים</string>
+    <string name="coach_details_closed">◂ פרטים</string>
     <string name="coach_details_open">▾ פרטים</string>
     <string name="coach_did_not_go_through_nothing">זה לא עבר. שום דבר לא חובר.</string>
     <string name="coach_did_not_go_through_sign">לא עבר · כניסה</string>
@@ -1817,7 +1817,7 @@
         <item quantity="two">שניים זקוקים לך.</item>
         <item quantity="other">%1$s זקוקים לך.</item>
     </plurals>
-    <string name="needs_you_details_closed">פרטים ▸</string>
+    <string name="needs_you_details_closed">פרטים ◂</string>
     <string name="needs_you_details_open">פרטים ▾</string>
     <string name="needs_you_empty_hint">כש-taf מבקש משהו מחוץ ל-Card שלו, זה מופיע כאן ובמסך הנעילה שלך.</string>
     <string name="needs_you_expired">פג תוקף</string>
@@ -3105,16 +3105,22 @@
     <string name="voice_bubble_talk">שיחה קולית</string>
     <string name="voice_call_about">על הקול</string>
     <string name="voice_call_chat">שיחה</string>
+    <string name="voice_call_company_limit_reached">החברה הגיעה למגבלת ההוצאה החודשית שלה. מי שמנהלים את החיוב יכולים להעלות אותה.</string>
     <string name="voice_call_connecting">מתחבר…</string>
     <string name="voice_call_end">סיום</string>
     <string name="voice_call_end_call">סיום שיחה</string>
     <string name="voice_call_ended">השיחה הסתיימה.</string>
+    <string name="voice_call_ended_credits">השיחה הסתיימה: דקות הקול והקרדיטים נגמרו.</string>
+    <string name="voice_call_ended_limit">השיחה הגיעה למגבלת הזמן שלה.</string>
     <string name="voice_call_line">בזמן שמדברים, הקול והתשובות של ה-taf נשלחים דרך הממסר של tafs cloud אל Microsoft Azure באיחוד האירופי; הקול לא יכול לאשר, לדחות או לשלם, ואפשר לכבות אותו בחשבון.</string>
     <string name="voice_call_listening">האזנה…</string>
     <string name="voice_call_mic_refused">ל-tafs אין גישה למיקרופון. כדי לדבר עם ה-taf, יש לאפשר את הגישה בהגדרות המכשיר.</string>
-    <string name="voice_call_minutes_left">דקות קול שנותרו היום: %1$s</string>
+    <string name="voice_call_minutes_left">דקות כלולות שנותרו החודש: %1$s</string>
+    <string name="voice_call_no_plan">שיחות קול כלולות בתוכנית. בחירת תוכנית מאפשרת לדבר עם ה-taf שלך.</string>
     <string name="voice_call_speaking">דיבור…</string>
     <string name="voice_call_thinking">חשיבה…</string>
+    <string name="voice_call_unavailable">שיחות קול לא זמינות כרגע. יש לנסות שוב בעוד רגע.</string>
+    <string name="voice_call_uses_credits">השיחה הזו משתמשת בקרדיטים: %1$s לדקה.</string>
     <string name="voice_cancel_dictating">ביטול הכתבה</string>
     <string name="voice_cannot">הטלפון הזה לא יכול לזהות %1$s על הטלפון עצמו, ולכן המיקרופון לא עובד כאן. אפשר להקליד במקום.</string>
     <string name="voice_dictate">הכתבת הודעה</string>
@@ -3128,6 +3134,7 @@
     <string name="voice_listening_in">מאזין ב%1$s</string>
     <string name="voice_microphone_off_tafs_turn_settings">המיקרופון כבוי עבור tafs. יש להפעיל אותו בהגדרות › tafs › מיקרופון.</string>
     <string name="voice_microphone_off_tafs_turn_settings_mac">המיקרופון כבוי עבור tafs. יש להפעיל אותו בהגדרות המערכת › פרטיות ואבטחה › מיקרופון (ב-macOS 12: העדפות המערכת › אבטחה ופרטיות › פרטיות › מיקרופון).</string>
+    <string name="voice_minutes_out">לא נותרו היום דקות קול.</string>
     <string name="voice_no_microphone">יש לאפשר ל-tafs להשתמש במיקרופון כדי להכתיב. הקול שלך הופך לטקסט בטלפון הזה ולא נשלח לשום מקום.</string>
     <string name="voice_not_on_device">הטלפון הזה לא יכול לזהות דיבור על הטלפון עצמו, ולכן המיקרופון לא עובד כאן: הקול שלך היה צריך לעזוב אותו. אפשר להקליד במקום.</string>
     <string name="voice_open_settings">פתיחת ההגדרות</string>

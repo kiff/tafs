@@ -615,6 +615,8 @@ Every count line in `ar/` writes all six. A line may leave the number out in `ze
 - The two dials (the Card knob and the door dial) turn the same way in Arabic. They are physical objects drawn with screen
   angles, not a leading or trailing edge, so a swipe or drag clockwise is clockwise in either direction. Nothing in their
   code mirrors.
+- **A closed disclosure** writes "◂" where English writes "▸" (`coach.details_closed`, `needs_you.details_closed`), in
+  Arabic, Hebrew and Urdu: "▸" doesn't mirror either. "▾" (open) is the same in both directions. `test_strings` checks it.
 - **A reference number** ("#5098") written in a line is wrapped in U+2066 … U+2069 (a left-to-right isolate). After an
   Arabic letter the digits become Arabic-script digits (the bidi rule W2), which leaves the "#" outside their run and shows
   "5098#". `test_strings` checks it.

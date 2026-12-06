@@ -105,6 +105,8 @@ data class VoiceCallState(
   val ended: String = "",
   val dayLeftSeconds: Int = 0,
   val maxSeconds: Int = 0,
+  val includedSecondsLeft: Int? = null,
+  val creditsPerMinute: Int? = null,
 ) {
   enum class Phase { Connecting, Open, Ended, MicRefused }
 
@@ -120,6 +122,11 @@ data class VoiceCallState(
   }
 
   companion object {
-    fun of(start: VoiceStart) = VoiceCallState(dayLeftSeconds = start.dayLeftSeconds, maxSeconds = start.maxSeconds)
+    fun of(start: VoiceStart) = VoiceCallState(
+      dayLeftSeconds = start.dayLeftSeconds,
+      maxSeconds = start.maxSeconds,
+      includedSecondsLeft = start.includedSecondsLeft,
+      creditsPerMinute = start.creditsPerMinute,
+    )
   }
 }

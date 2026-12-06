@@ -194,6 +194,7 @@ internal fun BalancePanel(state: AppState, actions: AccountActions) {
 /** The line drawn in Raise's place when tafs cloud's raise has no figure the app can show. */
 const val USAGE_RAISE_UNDRAWN = "usage.raise-undrawn"
 const val USAGE_PLANS = "usage.plans"
+const val CREDITS_PERIOD = "usage.credits-period"
 const val USAGE_PLANS_MANAGE = "usage.plans-manage"
 const val USAGE_PLANS_ELSEWHERE = "usage.plans-billed-elsewhere"
 const val USAGE_PLANS_LEGAL = "usage.plans-legal"
@@ -416,6 +417,14 @@ private fun CreditsPanel(state: AppState, actions: AccountActions) {
   val scope = rememberCoroutineScope()
   Panel {
     Eyebrow(UsageWords.CREDITS)
+    // The other period: the one before, or back to this one. It heads the panel, as the iPhone's period picker does, so it never
+    // reads as one more Export row: those are periods too.
+    val previous = state.creditsPrevious
+    Text(
+      if (previous) UsageWords.THIS_PERIOD else UsageWords.LAST_PERIOD,
+      style = scaled(15, FontWeight.SemiBold, if (state.readingCredits) Theme.dim else Theme.amberText),
+      modifier = Modifier.heightIn(min = 44.dp).tapping(enabled = !state.readingCredits) { scope.launch { actions.showCreditsPeriod(!previous) } }.padding(vertical = 10.dp).testTag(CREDITS_PERIOD),
+    )
     credits?.let { c ->
       Text(c.words, style = scaled(17, FontWeight.SemiBold, Theme.ink))
       c.tafs.forEach { row ->
@@ -439,13 +448,6 @@ private fun CreditsPanel(state: AppState, actions: AccountActions) {
     why?.let { Text(it, style = scaled(14, color = Theme.no)) }
     // The export, for whoever tafs cloud offers it to (billing.manage), in its words: a row per period, each shared as a file.
     if (state.mode == Mode.kiff) credits?.export?.let { ExportRows(it, actions) }
-    // The other period: the one before, or back to this one.
-    val previous = state.creditsPrevious
-    Text(
-      if (previous) UsageWords.THIS_PERIOD else UsageWords.LAST_PERIOD,
-      style = scaled(15, FontWeight.SemiBold, if (state.readingCredits) Theme.dim else Theme.amberText),
-      modifier = Modifier.heightIn(min = 44.dp).tapping(enabled = !state.readingCredits) { scope.launch { actions.showCreditsPeriod(!previous) } }.padding(vertical = 10.dp),
-    )
   }
 }
 
