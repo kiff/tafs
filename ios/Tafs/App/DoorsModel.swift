@@ -20,7 +20,10 @@ final class DoorsModel: ObservableObject {
     @Published var error: String?
     /// The door's mail threads, as tafs cloud lists them (waiting on the owner first). A read that fails keeps the last list
     /// and says so (`casesError`): what a case covers shows nowhere else, so it never vanishes without a sign.
-    @Published private(set) var cases: [TafsCloud.DoorCaseRow] = []
+    @Published private(set) var cases: [TafsCloud.DoorCaseRow] = [] {
+        // A case drawn or no longer drawn changes which knocks the chat places.
+        didSet { onKnocks?(openKnocks) }
+    }
     @Published private(set) var casesError: String?
     /// The thread open on Activity, read whole when its row is tapped.
     @Published private(set) var openCase: TafsCloud.DoorCase?
@@ -44,7 +47,11 @@ final class DoorsModel: ObservableObject {
         self.sign = sign
     }
 
-    var openKnocks: [TafsCloud.Knock] { knocks.filter { $0.state == "open" } }
+    /// The open knocks to draw: one on a drawn case is on that case's thread instead (the chat, the door and Activity alike).
+    var openKnocks: [TafsCloud.Knock] { knocks.filter { $0.state == "open" && !isCovered($0.caseID) } }
+    /// The held replies and the writers it couldn't answer to draw: one on a drawn case is on that case's thread instead.
+    var shownReplies: [TafsCloud.HeldReply] { replies.filter { !isCovered($0.caseID) } }
+    var shownUnanswered: [TafsCloud.Unanswered] { unanswered.filter { !isCovered($0.caseID) } }
 
     /// The apps that can still be turned on: one door of each per taf.
     var addable: [TafsCloud.DoorApp] {
@@ -91,6 +98,8 @@ final class DoorsModel: ObservableObject {
                 unanswered = r.unanswered
                 loaded = true
                 error = nil
+                // The cases with the doors, so every screen leaves the same covered items out from the first draw.
+                await loadCases()
                 return
             } catch is CancellationError {
                 // The screen went away before the read ended: nothing went wrong.
@@ -273,9 +282,9 @@ final class DoorsModel: ObservableObject {
 
     /// Reads the threads, on Activity after the doors: none where tafs cloud keeps none (404 reads as no cases, as
     /// Android); a failed read keeps the last. A read a change from this phone overtook is dropped, as the doors' read is.
-    /// Whether an item (a knock, a held reply, a writer the taf couldn't answer) is on a case drawn from the cases list: Activity
-    /// then shows it on that case's thread only, never twice. The lists themselves stay whole, since the Doors tab and the chat
-    /// draw no thread; an item whose case leaves the list shows again at once.
+    /// Whether an item (a knock, a held reply, a writer the taf couldn't answer) is on a case drawn from the cases list: it's
+    /// drawn on that case's thread only, never twice, on every screen. The lists stay whole and are filtered when drawn, so an
+    /// item whose case leaves the list shows again at once.
     func isCovered(_ caseID: String?) -> Bool {
         guard let caseID else { return false }
         return cases.contains { $0.id == caseID }

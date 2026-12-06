@@ -476,12 +476,10 @@ struct TafKnocksPanel: View {
     @ObservedObject var doors: DoorsModel
 
     var body: some View {
-        // On Activity, an item on a drawn case is on that case's thread, not here as well.
-        let open = doors.openKnocks.filter { !$0.isLine && !doors.isCovered($0.caseID) }
+        let open = doors.openKnocks.filter { !$0.isLine }
         let waiting = open.filter { !$0.paired }, paired = open.filter(\.paired)
         let manages = model.manages(tafID)
-        let replies = manages ? doors.replies.filter { !doors.isCovered($0.caseID) } : []
-        let unanswered = manages ? doors.unanswered.filter { !doors.isCovered($0.caseID) } : []
+        let replies = manages ? doors.shownReplies : [], unanswered = manages ? doors.shownUnanswered : []
         if manages, let thread = doors.openCase {
             // A thread open, drawn whole, as on Android: only it, with Back to the list.
             VStack(alignment: .leading, spacing: 14) {
@@ -536,10 +534,7 @@ struct TafKnocksPanel: View {
             }
         }
         .task(id: tafID) {
-            if model.mode == .kiff, !model.doorsOffered.isEmpty {
-                await doors.load()
-                if model.manages(tafID) { await doors.loadCases() }
-            }
+            if model.mode == .kiff, !model.doorsOffered.isEmpty { await doors.load() }
         }
     }
 }
