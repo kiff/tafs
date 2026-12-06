@@ -527,7 +527,9 @@ struct TafKnocksPanel: View {
                     ForEach(paired) { KnockCard(knock: $0, taf: model.taf(tafID), doors: doors, compact: true) }
                 }
             }
-            if !(waiting.isEmpty && paired.isEmpty && replies.isEmpty && unanswered.isEmpty), let error = doors.error {
+            // A failed read or action says so wherever there's something it was about: threads included.
+            if !(waiting.isEmpty && paired.isEmpty && replies.isEmpty && unanswered.isEmpty && (!manages || doors.cases.isEmpty)),
+               let error = doors.error {
                 Text(error).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
             }
         }

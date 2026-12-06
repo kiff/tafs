@@ -99,6 +99,7 @@ struct CaseThreadView: View {
         let enabled = !doors.busy
             && (action.id != "reply_myself" || !replying || !own.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             && (action.id != "do_it" || !asking || !say.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            && (action.id != "send" || !editing || !edited.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         if action.isSigned {
             ApprovalGate {
                 Button(action.label) { tap(action) }
