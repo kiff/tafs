@@ -281,10 +281,13 @@ describe("Setup's definition on kiff/agents", () => {
     // The owner picks the mode; Coach states it as fact only when the connection reports it (recipe 3, 5 Nov).
     expect(flat).toContain('"Test mode, recommended to start" or "Live mode"');
     expect(flat).toContain("A mode pinned on the calls is what the calls do; the account's own mode is a fact only when the connection reports it");
-    expect(flat).toContain("Never carry a mode over from earlier conversations or rules: ask again");
+    expect(flat).toContain("Never carry a mode over from earlier conversations or rules: read it again, or ask again");
+    // A Stripe sign-in where the owner picked live on Stripe's own page was asked "test or live" again, and the answer
+    // pinned the other mode: a mode the connection reports its sign-in chose is the owner's choice, never asked again.
+    expect(flat).toContain("When the connection reports the mode its sign-in chose (the owner picks live or a sandbox on the vendor's own page), that is their choice: never ask it again, pin that mode on every call that takes one, and say it once. Else ask it before you propose tools");
     // Coach wrote "fijado en modo de prueba, como elegiste" into the rules without asking (Eval 42132590612):
     // the mode is asked before any rules name one, and "as you chose" is only the owner's answer.
-    expect(flat).toContain("Ask it before you propose tools that move money or change data, and before any rules or draft name a mode");
+    expect(flat).toContain("Else ask it before you propose tools that move money or change data, and before any rules or draft name a mode");
     expect(flat).toContain('until they answer, nothing you write names one, and "as you chose" is only ever their answer');
     // Nothing is read from the owner's account before they approve its tools
     // (kiff/planque#23, describe removed): Setup asks the mode, always. planque's describe {api} since

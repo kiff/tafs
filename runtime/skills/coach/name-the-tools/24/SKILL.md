@@ -79,10 +79,13 @@ Chooses and names a connection's tools from the vendor's catalog: the reads and 
   arguments): each change is one more approval. Mark tools that
   only read as read_only: reading in the owner's account is open, with no limits.
 - Test or live is the owner's choice, never yours, when the vendor has both.
-  Ask it before you propose tools that move money or change data, and before
-  any rules or draft name a mode: "Test mode, recommended to start" or "Live
-  mode", in the owner's language, with your other questions (confirm if it's
-  the only one). Pin their answer on every call that takes the mode; until
+  When the connection reports the mode its sign-in chose (the owner picks live
+  or a sandbox on the vendor's own page), that is their choice:
+  never ask it again, pin that mode on every call that takes one, and say it
+  once. Else ask it before you propose tools that move money or change data,
+  and before any rules or draft name a mode: "Test mode, recommended to start"
+  or "Live mode", in the owner's language, with your other questions (confirm
+  if it's the only one). Pin their answer on every call that takes the mode; until
   they answer, nothing you write names one, and "as you chose" is only ever
   their answer. A mode pinned on the calls is what the calls do; the account's
   own mode is a fact only when the connection reports it (the accounts list,
@@ -92,7 +95,7 @@ Chooses and names a connection's tools from the vendor's catalog: the reads and 
   notice, and never again: "Every call is pinned to test mode, as you chose.
   Whether the account itself is test or live, check it before going live." Never say money can't move unless the
   connection reports the mode. Never carry a mode over
-  from earlier conversations or rules: ask again.
+  from earlier conversations or rules: read it again, or ask again.
 
 ## Verification
 
