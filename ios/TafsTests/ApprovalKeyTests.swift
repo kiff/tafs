@@ -1,3 +1,4 @@
+import LocalAuthentication
 import XCTest
 @testable import Tafs
 
@@ -651,6 +652,101 @@ final class ApprovalKeyTests: XCTestCase {
         XCTAssertEqual(model.lastError, KIFFClient.notRecognized)
         XCTAssertFalse(model.approvalKeyLost)
         XCTAssertTrue(sent("POST", "/v1/me/card-exceptions/ce_1/approve-once").isEmpty)
+    }
+
+    // The approval sheet's states as the model meets them (the test-gap read of 6 Dec): approve, cancel, a prompt that
+    // fails, a hold that ran out while the prompt was open, and sign-out. Each answer KIFF could hear is checked: a
+    // cancel or a failed prompt must never reach KIFF as a refusal, and the request must still be there to answer.
+
+    /// Every answer KIFF could have heard for ce_1.
+    private func answersSent() -> [URLRequest] {
+        ["approve-once", "reject", "change-card"].flatMap { sent("POST", "/v1/me/card-exceptions/ce_1/\($0)") }
+    }
+
+    /// Approve: one Face ID on the approval key, one approve-once, and the request leaves Needs you.
+    func testApprovingSendsOneApproveOnceAndTheRequestLeaves() async throws {
+        let signer = TwoKeySigner()
+        let model = await signedIn(signer, held: Self.heldJSON)
+        StubProtocol.responses["POST /v1/me/card-exceptions/ce_1/approve-once"] = (200, #"{"id":"ce_1"}"#)
+        await model.answer(try XCTUnwrap(model.held.first), with: .approveOnce)
+        XCTAssertNil(model.lastError)
+        XCTAssertEqual(signer.approvalPrompted.count, 1)
+        XCTAssertEqual(sent("POST", "/v1/me/card-exceptions/ce_1/approve-once").count, 1)
+        XCTAssertTrue(sent("POST", "/v1/me/card-exceptions/ce_1/reject").isEmpty, "an approval is never also a refusal")
+        XCTAssertTrue(model.held.isEmpty)
+    }
+
+    /// Cancel: the person closed Face ID (or the system did). Nothing reaches KIFF, not even a refusal, and the request
+    /// stays in Needs you with words saying so. Risk: a cancel read as "refused" ends the taf's run for good.
+    func testCancellingTheFaceIDPromptSendsNothingAndKeepsTheRequest() async throws {
+        for code in [LAError.Code.userCancel, .systemCancel, .appCancel, .userFallback] {
+            let signer = TwoKeySigner()
+            let model = await signedIn(signer, held: Self.heldJSON)
+            StubProtocol.responses["POST /v1/me/card-exceptions/ce_1/approve-once"] = (200, #"{"id":"ce_1"}"#)
+            StubProtocol.responses["POST /v1/me/card-exceptions/ce_1/reject"] = (200, #"{"id":"ce_1"}"#)
+            signer.approvalThrows = LAError(code)
+            for answer in [Answer.approveOnce, .extraRoom] {
+                await model.answer(try XCTUnwrap(model.held.first), with: answer)
+                XCTAssertEqual(model.lastError, Words.Approval.cancelledNothingApprovedRequestKept, "\(code) on \(answer)")
+                XCTAssertTrue(answersSent().isEmpty, "\(code) on \(answer): KIFF hears nothing")
+                XCTAssertEqual(model.held.map(\.kiffID), ["ce_1"], "\(code) on \(answer): the request stays")
+            }
+            XCTAssertFalse(model.approvalKeyLost, "a cancel says nothing about the key")
+        }
+    }
+
+    /// A prompt that fails (a face not recognized, or the key not signing): no refusal goes either, and the request stays.
+    func testAFailedPromptSendsNoRefusalAndKeepsTheRequest() async throws {
+        let signer = TwoKeySigner()
+        let model = await signedIn(signer, held: Self.heldJSON)
+        StubProtocol.responses["POST /v1/me/card-exceptions/ce_1/reject"] = (200, #"{"id":"ce_1"}"#)
+        signer.approvalThrows = LAError(.authenticationFailed)
+        await model.answer(try XCTUnwrap(model.held.first), with: .approveOnce)
+        XCTAssertEqual(model.lastError, KIFFClient.notRecognized)
+        signer.approvalThrows = ApprovalSigner.SignerError.notAuthenticated
+        await model.answer(try XCTUnwrap(model.held.first), with: .extraRoom)
+        XCTAssertEqual(model.lastError, KIFFClient.notRecognized)
+        XCTAssertTrue(answersSent().isEmpty)
+        XCTAssertEqual(model.held.map(\.kiffID), ["ce_1"])
+        XCTAssertFalse(model.approvalKeyLost)
+    }
+
+    /// Timeout: the hold ran out at KIFF while Face ID was open, so KIFF refuses the approval. The phone says so, sends no
+    /// refusal of its own and records no approval; the next read of KIFF's held list, which no longer has it, takes it away.
+    func testAHoldThatRanOutWhileThePromptWasOpenIsNeitherApprovedNorRefused() async throws {
+        let signer = TwoKeySigner()
+        let model = await signedIn(signer, held: Self.heldJSON)
+        StubProtocol.responses["POST /v1/me/card-exceptions/ce_1/approve-once"] = (409, #"{"error":"exception_expired"}"#)
+        StubProtocol.responses["POST /v1/me/card-exceptions/ce_1/reject"] = (200, #"{"id":"ce_1"}"#)
+        await model.answer(try XCTUnwrap(model.held.first), with: .approveOnce)
+        XCTAssertNotNil(model.lastError, "never silence")
+        XCTAssertEqual(signer.approvalPrompted.count, 1)
+        XCTAssertEqual(sent("POST", "/v1/me/card-exceptions/ce_1/approve-once").count, 1)
+        XCTAssertTrue(sent("POST", "/v1/me/card-exceptions/ce_1/reject").isEmpty, "a refused approval is never sent on as a refusal")
+        XCTAssertEqual(model.held.map(\.kiffID), ["ce_1"], "not shown as approved")
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
+        await model.refresh()
+        XCTAssertTrue(model.held.isEmpty)
+        XCTAssertTrue(sent("POST", "/v1/me/card-exceptions/ce_1/reject").isEmpty)
+    }
+
+    /// Sign-out with a request on the sheet: Needs you empties, and a copy of the request kept by a screen (or a
+    /// notification's action arriving late) asks for no Face ID and sends nothing.
+    func testAfterSigningOutARequestStillOnScreenAsksAndSendsNothing() async throws {
+        let signer = TwoKeySigner()
+        let model = await signedIn(signer, held: Self.heldJSON)
+        let call = try XCTUnwrap(model.held.first)
+        StubProtocol.responses["POST /v1/auth/device/logout"] = (200, "{}")
+        StubProtocol.responses["POST /v1/me/card-exceptions/ce_1/approve-once"] = (200, #"{"id":"ce_1"}"#)
+        StubProtocol.responses["POST /v1/me/card-exceptions/ce_1/reject"] = (200, #"{"id":"ce_1"}"#)
+        let out = await model.signOut(anyway: true)
+        XCTAssertTrue(out, model.signOutError ?? "")
+        XCTAssertTrue(model.held.isEmpty)
+        for answer in [Answer.approveOnce, .refuse] {
+            await model.answer(call, with: answer, fromNotification: true)
+        }
+        XCTAssertTrue(signer.approvalPrompted.isEmpty && signer.currentPrompted.isEmpty)
+        XCTAssertTrue(answersSent().isEmpty)
     }
 
     func testTheApprovalKeyTakesTodaysBiometricsOnly() {
