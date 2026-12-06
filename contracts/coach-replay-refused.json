@@ -13,6 +13,6 @@
     { "what": "an AWS access key", "pattern": "\\bAKIA[A-Z0-9]{16}\\b" },
     { "what": "a PEM block", "pattern": "-----BEGIN " }
   ],
-  "caught": ["+33 6 12 34 56 78", "06 12 34 56 78", "0612345678", "4242 4242 4242 4242", "FR76 3000 6000 0112 3456 7890 189", "kiff_live_abc", "kiff_claim_x1", "sk_live_abcdefgh12", "ghp_abcdefghijklmnopqrstuv", "AKIAABCDEFGHIJKLMNOP", "-----BEGIN PRIVATE KEY-----"],
+  "caught": ["+33 6 12 34 56 78", "06 12 34 56 78", "0612345678", "4242 4242 4242 4242", "FR76 3000 6000 0112 3456 7890 189", "kiff_live_abc", "kiff_claim_x1", "sk_live_abcdefgh", "ghp_abcdefghijklmnopqrstuv", "AKIA0000111188889999", "-----BEGIN PRIVATE KEY-----"],
   "kept": ["taf-aaaa0000000000000000", "2026-10-16T12:00:00+00:00", "4200", "*/30 * * * *", "op_…", "run_not_there", "drf_1", "v3"]
 }
