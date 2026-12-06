@@ -3354,6 +3354,15 @@ test("the runner's payment hosts and cart words are the vector's", () => {
   assert.deepEqual(CART_PATHS, v.cart_paths);
 });
 
+test("the page reader's currency symbols are the vector's, as scripts/currency_symbols.mjs writes them from CLDR", () => {
+  const v = JSON.parse(readFileSync(new URL("../../vectors/browser-read.json", import.meta.url), "utf8"));
+  const page = readFileSync(new URL("../src/page.js", import.meta.url), "utf8");
+  const line = page.match(/^ {2}const CURRENCY_SYMBOLS = (\[.*\]);$/m);
+  assert.ok(line, "page.js has no CURRENCY_SYMBOLS list on one line");
+  assert.ok(v.currency_symbols.length > 100);
+  assert.deepEqual(JSON.parse(line[1]), v.currency_symbols);
+});
+
 test("read_page takes from only with its print, and ref or from, never both", async () => {
   const c = fakeChrome();
   const r = runner(c);

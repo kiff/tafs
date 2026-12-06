@@ -894,9 +894,15 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
      "show more" button with none of this isn't one. `aria-pressed` (Like, Follow) is no evidence.
 - **Markup, not words, allows (planque's hosted reader holds the same rules and the same vector).** A word list can only
   refuse. A price in a button's name or the item around it refuses it in any language: a currency sign or ISO 4217 code
-  next to a number, or a currency as ICU writes it in the element's, the page's or the browser's language (the `currency`
-  parts of `formatToParts`: "1299,00 zł", "499 kr", "1,200円"). ICU writes the won and the yuan only with words ("대한민국
-  원", "人民币"), so those are left to ₩, ¥ and the code.
+  next to a number; a symbol CLDR writes with letters in any language (`currency_symbols` in the shared vector: "1 299
+  лв." on an English page, "1,200 ر.س", with or without its abbreviation dot); or a currency as ICU writes it in the
+  element's, the page's or the browser's language, its long name included (the `currency` parts of `formatToParts`:
+  "1299,00 zł", "499 kr", "1,200円"). `currency_symbols` is generated from Node's ICU by `scripts/currency_symbols.mjs`,
+  never typed, and a test holds the reader's copy to it; a lone cased letter ("R", "Q") isn't in it, since the page's
+  language brings those. CLDR doesn't write the won as 원 (its symbol is ₩, and 원 is only inside "대한민국 원") or the lira
+  as TL (₺), so those two are left to the markup rule and the send fence; the vector says so. A next-page link whose
+  query key holds `token`, or a wiki's `?action=history`, is refused like any token or `action`: a key's name never
+  allows, and the vector records that cost.
 - **A form's kind** is read from the form's or its landmark's accessible name and from its fields: a password field or an
   `autocomplete` of `username`, `email`, `street-address`, `postal-code` or `cc-*` anywhere in it makes it a sign-in,
   address or checkout form, whatever its words.
