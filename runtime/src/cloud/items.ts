@@ -555,6 +555,12 @@ export function served(item: StoredItem, v: ItemViewer) {
 
 export type ServedItem = ReturnType<typeof served>;
 
+/** Whether the item holds words the taf quoted from someone outside: such an item follows a case's visibility. */
+export function quotesOutside(item: StoredItem): boolean {
+  const f = item.fields;
+  return !!(f.title.quoted || (f.preview?.type === "text" && f.preview.quoted) || f.facts?.some((x) => x.value.type === "text" && x.value.quoted));
+}
+
 /** An item's row in `list_items`: enough for the model to pick one, its title as written. */
 export function listRow(item: StoredItem) {
   return { id: item.id, kind: item.kind, title: item.fields.title.text, state: item.fields.state.code, at: item.at, updated_at: item.updated_at };

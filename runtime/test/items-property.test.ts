@@ -25,7 +25,7 @@ function rng(seed: number) {
 }
 type R = ReturnType<typeof rng>;
 
-const SCRIPTS = ["Latin words ", "كلمات عربية ", "מילים בעברית ", "日本語の言葉", "中文词语", "ข้อความไทย", "😀👨‍👩‍👧 ", "\u202e\u200f\u2066", " \t", "x"];
+const SCRIPTS = ["Latin words ", "كلمات عربية ", "מילים בעברית ", "日本語の言葉", "中文词语", "ข้อความไทย", "😀👨\u200d👩\u200d👧 ", "\u202e\u200f\u2066", " \t", "x"];
 const CURRENCIES = ["EUR", "USD", "JPY", "KWD", "GBP", "XYZ", "eur", "EURO"];
 
 function str(r: R, max: number): string {
@@ -61,7 +61,7 @@ function typedValue(r: R): unknown {
 }
 
 const FILES = ["f_png", "f_svg", "f_none"];
-const CONNECTIONS = ["conn_shop", "conn_none"];
+const CONNECTIONS = ["Shopify", "Stripe"];
 
 /** A tool input: mostly well formed, with a share broken in one of the ways a model gets it wrong. */
 function input(r: R): Record<string, unknown> {
@@ -92,7 +92,7 @@ function input(r: R): Record<string, unknown> {
   if (r.chance(0.4)) o.steps = Array.from({ length: r.int(0, ITEM_LIMITS.steps + (r.chance(0.1) ? 1 : 0)) }, () => ({ text: str(r, 80), state: { code: r.chance(0.97) ? r.pick(ITEM_STATES) : "held" }, ...(r.chance(0.3) ? { at: "2026-12-06T10:00:00Z" } : {}) }));
   if (r.chance(0.3)) {
     o.links = Array.from({ length: r.int(0, ITEM_LIMITS.links + (r.chance(0.1) ? 1 : 0)) }, () => ({
-      connection: r.chance(0.95) ? "conn_shop" : "conn_none",
+      connection: r.chance(0.95) ? "Shopify" : "Stripe",
       url: r.chance(0.9) ? r.pick(["https://admin.shopify.com/orders/1", "https://shop.admin.shopify.com/x"])
         : r.pick(["javascript:alert(1)", "https://admin.shopify.com@evil.example/", "https://1.2.3.4/", "http://admin.shopify.com/", "https://admin.shopify.com.evil.example/"]),
     }));
@@ -104,7 +104,7 @@ function input(r: R): Record<string, unknown> {
 }
 
 const ctx: ItemContext = {
-  connection: async (id) => (id === "conn_shop" ? { host: "admin.shopify.com", app: "Shopify" } : undefined),
+  connection: async (id) => (id === "Shopify" ? { host: "admin.shopify.com", app: "Shopify" } : undefined),
   file: async (id) => ({ f_png: { type: "png" as const }, f_svg: { type: "other" as const } })[id],
   item: async (id) => id === "quote:Q-1",
 };

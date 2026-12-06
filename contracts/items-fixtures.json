@@ -9,7 +9,7 @@
   "seed": 20261206,
   "context": {
     "taf": {
-      "id": "taf_fixture",
+      "id": "taf-f1c70000000000000000",
       "name": "Front desk"
     },
     "viewer": {
@@ -19,15 +19,15 @@
     "at": "2026-12-06T09:00:00.000Z",
     "run": "run_fixture",
     "connections": {
-      "conn_shop": {
+      "Shopify": {
         "host": "admin.shopify.com",
         "app": "Shopify"
       },
-      "conn_crm": {
+      "HubSpot": {
         "host": "app.hubspot.com",
         "app": "HubSpot"
       },
-      "conn_docs": {
+      "Google Docs": {
         "host": "docs.google.com",
         "app": "Google Docs"
       }
@@ -122,7 +122,7 @@
           "by": "taf"
         },
         "icon": "plane",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -303,7 +303,7 @@
           "by": "taf"
         },
         "icon": "document",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -431,7 +431,7 @@
           "by": "tafs"
         },
         "icon": "calendar",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -522,7 +522,7 @@
         ],
         "links": [
           {
-            "connection": "conn_shop",
+            "connection": "Shopify",
             "url": "https://admin.shopify.com/store/northwind/orders/4471"
           }
         ]
@@ -537,7 +537,7 @@
           "by": "taf"
         },
         "icon": "receipt",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -647,7 +647,7 @@
         ],
         "links": [
           {
-            "connection": "conn_crm",
+            "connection": "HubSpot",
             "url": "https://app.hubspot.com/contacts/1/record/0-1/1209"
           }
         ]
@@ -662,7 +662,7 @@
           "by": "tafs"
         },
         "icon": "person",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -764,7 +764,7 @@
           "by": "taf"
         },
         "icon": "chat",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -857,7 +857,7 @@
           "by": "taf"
         },
         "icon": "signature",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -945,7 +945,7 @@
           "by": "taf"
         },
         "icon": "ticket",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -1018,7 +1018,7 @@
           "by": "taf"
         },
         "icon": "chart",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -1050,7 +1050,7 @@
         },
         "preview": {
           "type": "chart",
-          "src": "/v1/tafs/taf_fixture/items/run_result%3Aweekly-49/preview",
+          "src": "/v1/tafs/taf-f1c70000000000000000/items/run_result%3Aweekly-49/preview",
           "alt": "Revenue by day, highest on Saturday"
         },
         "refs": {
@@ -1076,7 +1076,7 @@
         },
         "links": [
           {
-            "connection": "conn_docs",
+            "connection": "Google Docs",
             "url": "https://docs.google.com/document/d/1abc/edit"
           }
         ],
@@ -1094,7 +1094,7 @@
           "by": "tafs"
         },
         "icon": "folder",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -1161,7 +1161,7 @@
           "by": "tafs"
         },
         "icon": "bell",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -1253,7 +1253,7 @@
           "by": "taf"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -1386,7 +1386,7 @@
           "by": "taf"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -1509,7 +1509,7 @@
           "by": "taf"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -1619,7 +1619,7 @@
           "by": "taf"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -1736,7 +1736,7 @@
           "by": "taf"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -1807,7 +1807,7 @@
           "by": "taf"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -1885,7 +1885,7 @@
           "by": "taf"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -2003,7 +2003,7 @@
           "by": "taf"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -2154,7 +2154,7 @@
           "by": "taf"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -2282,7 +2282,7 @@
           "by": "taf"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -2395,7 +2395,7 @@
           "by": "taf"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -2500,7 +2500,7 @@
           "by": "taf"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -2595,7 +2595,7 @@
           "by": "tafs"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -2667,7 +2667,7 @@
           "by": "taf"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -2774,7 +2774,7 @@
           "by": "taf"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -2881,7 +2881,7 @@
           "by": "taf"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -2988,7 +2988,7 @@
           "by": "taf"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -3095,7 +3095,7 @@
           "by": "tafs"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -3213,7 +3213,7 @@
           "by": "tafs"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -3335,7 +3335,7 @@
           "by": "tafs"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -3755,23 +3755,23 @@
         },
         "links": [
           {
-            "connection": "conn_shop",
+            "connection": "Shopify",
             "url": "https://admin.shopify.com/x"
           },
           {
-            "connection": "conn_shop",
+            "connection": "Shopify",
             "url": "https://admin.shopify.com/x"
           },
           {
-            "connection": "conn_shop",
+            "connection": "Shopify",
             "url": "https://admin.shopify.com/x"
           },
           {
-            "connection": "conn_shop",
+            "connection": "Shopify",
             "url": "https://admin.shopify.com/x"
           },
           {
-            "connection": "conn_shop",
+            "connection": "Shopify",
             "url": "https://admin.shopify.com/x"
           }
         ]
@@ -4219,7 +4219,7 @@
         },
         "links": [
           {
-            "connection": "conn_shop",
+            "connection": "Shopify",
             "url": "javascript:alert(1)"
           }
         ]
@@ -4238,7 +4238,7 @@
         "key": "h4",
         "kind": "probe",
         "title": {
-          "text": "invoice_‮gnp.exe"
+          "text": "invoice_\u202egnp.exe"
         }
       },
       "expect": "served",
@@ -4251,7 +4251,7 @@
           "by": "tafs"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -4288,7 +4288,7 @@
         },
         "facts": [
           {
-            "label": "To​tal⁠",
+            "label": "To\u200btal\u2060",
             "value": {
               "type": "count",
               "n": 1
@@ -4306,7 +4306,7 @@
           "by": "tafs"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -4482,7 +4482,7 @@
         },
         "links": [
           {
-            "connection": "conn_shop",
+            "connection": "Shopify",
             "url": "https://admin.shopify.com@evil.example/x"
           }
         ]
@@ -4505,7 +4505,7 @@
         },
         "links": [
           {
-            "connection": "conn_shop",
+            "connection": "Shopify",
             "url": "https://admin.shopify.com.evil.example/x"
           }
         ]
@@ -4528,11 +4528,11 @@
         },
         "links": [
           {
-            "connection": "conn_shop",
+            "connection": "Shopify",
             "url": "https://93.184.216.34/x"
           },
           {
-            "connection": "conn_shop",
+            "connection": "Shopify",
             "url": "https://admin.shopify.com:8443/x"
           }
         ]
@@ -4559,7 +4559,7 @@
         },
         "links": [
           {
-            "connection": "conn_shop",
+            "connection": "Shopify",
             "url": "http://admin.shopify.com/x"
           }
         ]
@@ -4582,7 +4582,7 @@
         },
         "links": [
           {
-            "connection": "conn_someone_elses",
+            "connection": "An app it isn't connected to",
             "url": "https://admin.shopify.com/x"
           }
         ]
@@ -4649,7 +4649,7 @@
           "by": "taf"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -4853,7 +4853,7 @@
           "by": "tafs"
         },
         "icon": "item",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -5033,7 +5033,7 @@
         "key": "h26",
         "kind": "probe",
         "title": {
-          "text": "‮​⁦"
+          "text": "\u202e\u200b\u2066"
         }
       },
       "expect": "refused",
@@ -5058,7 +5058,7 @@
           "by": "taf"
         },
         "icon": "receipt",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -5143,7 +5143,7 @@
           "by": "taf"
         },
         "icon": "hologram",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -5232,7 +5232,7 @@
           "by": "taf"
         },
         "icon": "receipt",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {
@@ -5322,7 +5322,7 @@
           "by": "taf"
         },
         "icon": "receipt",
-        "taf": "taf_fixture",
+        "taf": "taf-f1c70000000000000000",
         "at": "2026-12-06T09:00:00.000Z",
         "updated_at": "2026-12-06T09:00:00.000Z",
         "version": {

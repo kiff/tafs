@@ -5,12 +5,12 @@ import {
 } from "../src/cloud/items.js";
 
 const ctx: ItemContext = {
-  connection: async (id) => (id === "conn_shop" ? { host: "admin.shopify.com", app: "Shopify" } : undefined),
+  connection: async (id) => (id === "Shopify" ? { host: "admin.shopify.com", app: "Shopify" } : undefined),
   file: async (id) => ({ f_png: { type: "png" as const }, f_svg: { type: "other" as const } })[id],
   item: async (id) => id === "quote:Q-1",
 };
 
-const viewer = { lang: "en" as const, zone: "Europe/Paris", taf: "Returns desk", apps: (c: string) => (c === "conn_shop" ? "Shopify" : undefined) };
+const viewer = { lang: "en" as const, zone: "Europe/Paris", taf: "Returns desk", apps: (c: string) => (c === "Shopify" ? "Shopify" : undefined) };
 
 function stored(id: string, kind: string, key: string, fields: StoredItem["fields"]): StoredItem {
   return { id, kind, key, taf: "taf_1", version: 1, fields, at: "2026-12-06T10:00:00Z", updated_at: "2026-12-06T10:00:00Z" };
@@ -24,7 +24,7 @@ describe("a taf's item, checked", () => {
       state: { code: "done", note: "Refunded" },
       headline: { label: "Amount", value: { type: "money", amount_minor: 4200, currency: "EUR" } },
       facts: [{ label: "Order", value: { type: "text", text: "#4471" } }, { label: "Customer", value: { type: "text", text: "Ana L.", quoted: true } }],
-      links: [{ connection: "conn_shop", url: "https://admin.shopify.com/store/x/orders/4471" }],
+      links: [{ connection: "Shopify", url: "https://admin.shopify.com/store/x/orders/4471" }],
     }, ctx);
     if (!("ok" in got)) throw new Error(JSON.stringify(got));
     expect(got.ok.id).toBe("refund:r_9f2");
@@ -41,15 +41,15 @@ describe("a taf's item, checked", () => {
   it("refuses a hostile item whole, with every problem at once and nothing half-kept", async () => {
     const got = await checkCreate({
       key: "x", kind: "purchase", look: "purchase", display: "€10", actions: [{ id: "pay_now" }],
-      title: { text: "‮gnp.exe" },
+      title: { text: "\u202egnp.exe" },
       state: { code: "waiting_on_you", label: "Paid in full" },
       headline: { label: "Total", value: "€10" },
       facts: [{ label: "Paid", value: { type: "text", text: "€1,000" } }, { label: "Fee", value: { type: "money", amount_minor: 1.5, currency: "EUR" } }],
       links: [
-        { connection: "conn_shop", url: "javascript:alert(1)" },
-        { connection: "conn_shop", url: "https://admin.shopify.com@evil.example/x" },
-        { connection: "conn_shop", url: "https://admin.shopify.com.evil.example/x" },
-        { connection: "conn_shop", url: "https://admin.shopify.com:8443/x" },
+        { connection: "Shopify", url: "javascript:alert(1)" },
+        { connection: "Shopify", url: "https://admin.shopify.com@evil.example/x" },
+        { connection: "Shopify", url: "https://admin.shopify.com.evil.example/x" },
+        { connection: "Shopify", url: "https://admin.shopify.com:8443/x" },
       ],
       preview: { type: "image", file: "f_svg", alt: "chart" },
     }, ctx);
@@ -65,7 +65,7 @@ describe("a taf's item, checked", () => {
   });
 
   it("strips direction controls from a title and keeps it plain", async () => {
-    const got = await checkCreate({ key: "a", kind: "note", title: { text: "‮gnp.exe‏" } }, ctx);
+    const got = await checkCreate({ key: "a", kind: "note", title: { text: "\u202egnp.exe\u200f" } }, ctx);
     if (!("ok" in got)) throw new Error(JSON.stringify(got));
     expect(got.ok.fields.title.text).toBe("gnp.exe");
     expect(got.ok.fields.state).toEqual({ code: "in_progress" });
@@ -113,7 +113,7 @@ describe("a taf's item, checked", () => {
   it("refuses a link to another connection's host, an unknown connection and a ref to another taf's item", async () => {
     const got = await checkCreate({
       key: "a", kind: "note", title: { text: "t" },
-      links: [{ connection: "conn_other", url: "https://admin.shopify.com/x" }, { connection: "conn_shop", url: "https://shopify.evil.example/x" }],
+      links: [{ connection: "Stripe", url: "https://admin.shopify.com/x" }, { connection: "Shopify", url: "https://shopify.evil.example/x" }],
       refs: { from: ["quote:Q-1", "quote:Q-2", "note:a"] },
     }, ctx);
     expect("refused" in got && got.refused.map((r) => `${r.path} ${r.reason}`)).toEqual([

@@ -63,6 +63,9 @@ import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
+import { ITEM_ID, ITEM_STATES, type ItemViewer, quotesOutside, served, type StoredItem } from "./items.js";
+import { serveItemsMCP } from "./items-mcp.js";
+import { allItems, getItem, listItems, removeItems } from "./items-store.js";
 import { libraryAnswer } from "./doors/library.js";
 import { markWelcomeSeen, welcomeOf } from "./welcome.js";
 import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent } from "./consent.js";
@@ -382,6 +385,11 @@ export interface Deps {
   doors?: DoorsDeps;
   /** Voice calls with a taf (voice.ts): the switch, the relay, and the calls' records. None: no call starts. */
   voice?: VoiceDeps;
+  /**
+   * A taf's items (items.ts): off until every app draws them and their privacy words are live. Off, or missing: the
+   * item tools and routes answer not found.
+   */
+  items?: { on: boolean };
   /** What happens in tafs itself, for the app's Activity (kiff/tafs#236). Missing: not kept. */
   events?: EventLog;
   /** Where a person's report of an answer is kept and sent (reports.ts). Missing: reports aren't taken here. */
@@ -757,6 +765,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
   try {
     if (event.rawPath === "/v1/mcp") return await mcpRoute(event, deps);
     if (event.rawPath === "/v1/doors/mcp") return await doorMCPRoute(event, deps);
+    if (event.rawPath === "/v1/items/mcp") return await itemsMCPRoute(event, deps);
     // An account deleted from KIFF's dashboard: KIFF's server alone, with its signed step (kiffdeletion.ts).
     if (event.rawPath.startsWith("/v1/kiff-deletion/")) {
       if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
@@ -1201,6 +1210,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   }
   if (action === "doors") return doorRoute(event, method, parts, me, taf, deps);
   if (action === "cases") return caseRoute(event, method, parts, me, taf, deps);
+  if (action === "items") return itemsRoute(event, method, parts, me, taf, deps);
   if (parts.length === 4 && action === "halt") return haltRoute(event, method, me, taf, deps);
   if (parts.length === 4 && method === "POST" && action === "ai-consent") {
     // Someone who manages the taf takes its runs over with their own consent, which they've given (consent.ts).
@@ -3054,6 +3064,13 @@ async function remove(taf: Taf, me: { tenantID: string }, deps: Deps, token = ""
   }
   // Its doors' addresses and numbers stop being its, and their sign-ins go.
   if (failed.length === 0 && deps.doors) await step(["doors"], () => removeTafDoors(doorContext(deps), me.tenantID, taf.id));
+  // Its items go with it. A failure stops here, as any step's: asked again, the removal goes on.
+  if (failed.length === 0 && deps.coach) {
+    try { await removeItems(deps.coach, me.tenantID, taf.id); } catch (err) {
+      console.error(`remove ${taf.id}: items: ${errorKind(err)}`);
+      failed.push("items");
+    }
+  }
   // Only this taf's own claim: if a newer start holds the name, it keeps it.
   if (failed.length === 0) await step(["name"], () => deps.names.release(me.tenantID, taf.name, taf.nameClaim));
   // Kept before its row goes, so the Record still shows its calls, named as removed (record.ts). A failure stops here:
@@ -5094,20 +5111,25 @@ async function exportChats(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Prom
     // Read first, so a taf with none asks KIFF nothing; then only for someone who manages the taf.
     const kept = deps.doors ? await exportedCases(doorContext(deps), me.tenantID, taf.id) : [];
     const doorCases = kept.length && await manages(taf) ? kept : [];
+    // The taf's items as kept, each with its earlier versions; one quoting someone outside only for who manages the taf, as a case.
+    const allKept = deps.coach ? await allItems(deps.coach, me.tenantID, taf.id, deps.now?.() ?? new Date()) : [];
+    const items = [];
+    for (const k of allKept) if (!quotesOutside(k.item) || await manages(taf)) items.push({ ...k.item, earlier: k.earlier });
     return {
       id: taf.id, name: taf.job === SETUP_JOB ? "Coach" : taf.name, chats: chats.sort((a, b) => a.started.localeCompare(b.started)), notes,
       ...(doorCases.length ? { door_cases: doorCases } : {}),
+      ...(items.length ? { items } : {}),
     };
   }));
   const data = {
     exported_at: (deps.now?.() ?? new Date()).toISOString(), account: me.tenantID, person: me.subject,
-    tafs: out.filter((t) => t.chats.length || t.notes.length || t.door_cases?.length),
+    tafs: out.filter((t) => t.chats.length || t.notes.length || t.door_cases?.length || t.items?.length),
   };
   return { ...data, readable: readableExport(data) };
 }
 
 /** The export as text a person reads: each taf, its chats in order, then their notes. */
-export function readableExport(data: { exported_at: string; tafs: Array<{ name: string; chats: ExportedChat[]; notes: Array<{ name: string; text: string; updated: string }>; door_cases?: ExportedCase[] }> }): string {
+export function readableExport(data: { exported_at: string; tafs: Array<{ name: string; chats: ExportedChat[]; notes: Array<{ name: string; text: string; updated: string }>; door_cases?: ExportedCase[]; items?: Array<StoredItem & { earlier: StoredItem[] }> }> }): string {
   const lines = [`Your tafs chats, exported ${data.exported_at}`, ""];
   if (!data.tafs.length) lines.push("You have no chats or notes in tafs.");
   for (const taf of data.tafs) {
@@ -5135,6 +5157,10 @@ export function readableExport(data: { exported_at: string; tafs: Array<{ name: 
         lines.push("");
       }
       if (c.proposal) lines.push(`${taf.name} proposed: ${c.proposal.kind}${c.proposal.reason ? `, ${c.proposal.reason}` : ""} (${c.proposal.at})`, "");
+    }
+    if (taf.items?.length) {
+      lines.push(`## Items ${taf.name} keeps`, "");
+      for (const i of taf.items) lines.push(`${i.id}, version ${i.version} (updated ${i.updated_at}):`, JSON.stringify(i.fields), "");
     }
   }
   return lines.join("\n");
@@ -12966,6 +12992,99 @@ async function doorMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
     now: deps.now ?? (() => new Date()), log: (msg, err) => console.error(`${msg}:`, errorKind(err)),
   });
   return r.body === undefined ? { statusCode: r.status, headers: { "cache-control": "no-store" }, body: "" } : json(r.status, r.body);
+}
+
+/**
+ * POST /v1/items/mcp: a taf's item tools (items-mcp.ts), reached only through KIFF's gateway, each call with KIFF's
+ * permit. The permit's agent is a live taf of the account, and every call reaches only that taf's items.
+ */
+async function itemsMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
+  const host = event.headers?.host ?? event.headers?.Host;
+  const self = deps.publicURL ?? (host ? `https://${host}` : "");
+  if (!deps.items?.on || !deps.coach || !self || event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
+  // The gateway's transport first: a call that didn't come through KIFF learns nothing, not even whether items are on.
+  await fromGateway(event, deps);
+  const issuer = deps.kiffBase ?? KIFF_API;
+  kiffPermitKeys ??= publishedKeys(`${issuer}/.well-known/kiff-permit-keys.json`, deps.fetch);
+  const headers: Record<string, string | undefined> = {};
+  for (const [k, v] of Object.entries(event.headers ?? {})) headers[k.toLowerCase()] = v;
+  const r = await serveItemsMCP(rawBody(event), headers, {
+    audience: `${self}/v1/items/mcp`, issuer, keys: deps.permitKeys ?? kiffPermitKeys, store: deps.coach,
+    tafOf: async (tenant, agent) => {
+      const taf = (await deps.tafs.list(tenant)).find((t) => t.kiffAgent === agent && !t.removing);
+      if (!taf) return undefined;
+      return {
+        id: taf.id, name: taf.name,
+        // A link names one of the taf's connections, which tafs cloud reads only with a person's session: until it can
+        // read them for the taf alone, every link is refused as not found, never kept unchecked.
+        context: { connection: async () => undefined, file: (id) => tafFile(deps, tenant, taf.id, id) },
+        apps: () => undefined,
+      };
+    },
+    now: deps.now ?? (() => new Date()),
+  });
+  return r.body === undefined ? { statusCode: r.status, headers: { "cache-control": "no-store" }, body: "" } : json(r.status, r.body);
+}
+
+/** A file the taf delivered, by id, with its type as its first bytes show: never its name or the type it was given. */
+async function tafFile(deps: Deps, tenant: string, taf: string, id: string): Promise<{ type: "png" | "jpeg" | "webp" | "other" } | undefined> {
+  if (!DELIVERED_ID.test(id)) return undefined;
+  try {
+    const f = await deps.agents.downloadDeliveredFile(tenant, id, `taf:${taf}`);
+    if (f.taf !== taf) return undefined;
+    const res = await (deps.fetch ?? fetch)(f.url, { headers: { range: "bytes=0-15" }, signal: AbortSignal.timeout(5000) });
+    if (!res.ok) return { type: "other" };
+    return { type: rasterType(new Uint8Array(await res.arrayBuffer())) };
+  } catch {
+    return undefined;
+  }
+}
+
+/** PNG, JPEG or WebP by their signatures; anything else, an SVG or an HTML page among them, is "other". */
+export function rasterType(b: Uint8Array): "png" | "jpeg" | "webp" | "other" {
+  const at = (i: number, ...xs: number[]) => xs.every((x, j) => b[i + j] === x);
+  if (at(0, 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return "png";
+  if (at(0, 0xff, 0xd8, 0xff)) return "jpeg";
+  if (at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50)) return "webp";
+  return "other";
+}
+
+/**
+ * A taf's items, as the apps read them: GET /v1/tafs/{id}/items (?kind=, ?state=, ?cursor=) and GET
+ * /v1/tafs/{id}/items/{item}, with the access of the taf's page. Only people who manage the taf get an item holding
+ * words the taf quoted from someone outside, as for a case. Every word and value is served in the viewer's language.
+ */
+async function itemsRoute(event: HTTPEvent, method: string, parts: string[], me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
+  if (!deps.items?.on || !deps.coach || method !== "GET" || parts.length > 6 || (parts.length === 6 && parts[5] !== "preview")) throw new HTTPError(404, "not found");
+  const access = await readAccess(bearer(event), deps.fetch, deps.kiffBase);
+  if (!listable(access, taf.kiffAgent)) throw new HTTPError(404, "no such taf");
+  const manages = access.get(taf.kiffAgent)?.manage === true;
+  const conns = deps.planqueBase ? await accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [] as AccountConnection[]) : [];
+  const viewer: ItemViewer = {
+    lang: langOf(event), zone: me.timeZone ?? "UTC", taf: taf.name,
+    apps: (c) => conns.find((x) => x.agent === taf.kiffAgent && x.vendor === c)?.vendor,
+  };
+  const shown = (item: StoredItem) => manages || !quotesOutside(item);
+  const now = deps.now?.() ?? new Date();
+  if (parts.length >= 5) {
+    const id = decodeURIComponent(parts[4] ?? "");
+    const kept = ITEM_ID.test(id) ? await getItem(deps.coach, me.tenantID, taf.id, id) : undefined;
+    if (!kept || !shown(kept.item)) throw new HTTPError(404, "no such item");
+    if (parts.length === 5) return served(kept.item, viewer);
+    // The preview's bytes, from the file the taf produced, for a minute: never a URL the taf named.
+    const p = kept.item.fields.preview;
+    if (p?.type !== "image" && p?.type !== "chart") throw new HTTPError(404, "no preview");
+    const f = await agentsCall(() => deps.agents.downloadDeliveredFile(me.tenantID, p.file, `member:${me.subject}`));
+    if (f.taf !== taf.id) throw new HTTPError(404, "no preview");
+    return { url: f.url, url_expires: f.url_expires };
+  }
+  const q = new URLSearchParams(event.rawQueryString ?? "");
+  const kind = q.get("kind") ?? undefined, state = q.get("state") ?? undefined, cursor = q.get("cursor") ?? undefined;
+  if (kind !== undefined && !/^[a-z][a-z0-9_]{0,31}$/.test(kind)) throw new HTTPError(400, "kind is an item's kind");
+  if (state !== undefined && !(ITEM_STATES as readonly string[]).includes(state)) throw new HTTPError(400, "state is an item's state");
+  if (cursor !== undefined && !ITEM_ID.test(cursor)) throw new HTTPError(400, "cursor is an item's id");
+  const page = await listItems(deps.coach, me.tenantID, taf.id, { kind, state, cursor }, now);
+  return { items: page.items.filter(shown).map((i) => served(i, viewer)), ...(page.next ? { next: page.next } : {}) };
 }
 
 /**

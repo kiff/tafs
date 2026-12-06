@@ -1,0 +1,118 @@
+/**
+ * Where a taf's items are kept: one record per item, with its last versions, and one index per taf, newest change first.
+ * Every key is under the account's prefix, so deleting the account erases them. An item is kept for its days after its
+ * last change; the index drops what's past them.
+ *
+ * Writes are conditional on the version read (putAt), so two writers never lose each other's change: the loser reads
+ * again. The index holds no words of the taf's, only ids, codes and times, so a thousand items stay one small record.
+ */
+import type { CoachStore } from "./coach.js";
+import { ITEM_LIMITS, type ItemFields, type ItemStateCode, type StoredItem } from "./items.js";
+
+export const itemKeys = {
+  item: (tenant: string, taf: string, id: string) => `${tenant}#item#${taf}#${id}`,
+  index: (tenant: string, taf: string) => `${tenant}#items#${taf}`,
+  runWrites: (tenant: string, taf: string, run: string) => `${tenant}#items-run#${taf}#${run}`,
+  minuteWrites: (tenant: string, taf: string, minute: number) => `${tenant}#items-min#${taf}#${minute}`,
+};
+
+/** An item as kept: the current version and up to the 9 before it, oldest first. */
+export interface KeptItem { version: number; item: StoredItem; earlier: StoredItem[] }
+export interface IndexRow { id: string; kind: string; state: ItemStateCode; at: string; updated_at: string }
+interface KeptIndex { version: number; rows: IndexRow[] }
+
+const DAY_MS = 24 * 3600_000;
+const keepUntil = (now: Date) => new Date(now.getTime() + ITEM_LIMITS.keep_days * DAY_MS);
+const live = (r: { updated_at: string }, now: Date) => Date.parse(r.updated_at) + ITEM_LIMITS.keep_days * DAY_MS > now.getTime();
+/** How many times a conditional write is tried again after another writer changed the record first. */
+const TRIES = 8;
+
+export type Kept = { ok: KeptItem } | { refused: "exists" | "limit" | "changed" };
+
+async function readIndex(store: CoachStore, tenant: string, taf: string): Promise<KeptIndex> {
+  const kept = await store.get(itemKeys.index(tenant, taf)) as Partial<KeptIndex> | undefined;
+  return { version: typeof kept?.version === "number" ? kept.version : 0, rows: Array.isArray(kept?.rows) ? kept.rows : [] };
+}
+
+/** Puts the item's row first in the taf's index, dropping rows past their days, again until no other writer is in between. */
+async function indexed(store: CoachStore, tenant: string, taf: string, row: IndexRow, now: Date): Promise<void> {
+  for (let i = 0; i < TRIES; i++) {
+    const idx = await readIndex(store, tenant, taf);
+    const rows = [row, ...idx.rows.filter((r) => r.id !== row.id && live(r, now))];
+    if (await store.putAt(itemKeys.index(tenant, taf), { version: idx.version + 1, rows }, keepUntil(now), idx.version)) return;
+  }
+  throw new Error("items index: too many writers at once");
+}
+
+/** Adds one to a counter kept until `until`; false, and nothing counted, when it's at `max` already. */
+async function counted(store: CoachStore, key: string, max: number, until: Date): Promise<boolean> {
+  for (let i = 0; i < TRIES; i++) {
+    const kept = await store.get(key) as { version?: number; n?: number } | undefined;
+    const version = typeof kept?.version === "number" ? kept.version : 0, n = typeof kept?.n === "number" ? kept.n : 0;
+    if (n >= max) return false;
+    if (await store.putAt(key, { version: version + 1, n: n + 1 }, until, version)) return true;
+  }
+  return false;
+}
+
+/** Counts one write of the taf's, in its run and in this minute: false when either is at its limit. */
+export async function countWrite(store: CoachStore, tenant: string, taf: string, run: string, now: Date): Promise<boolean> {
+  const minute = Math.floor(now.getTime() / 60_000);
+  return await counted(store, itemKeys.minuteWrites(tenant, taf, minute), ITEM_LIMITS.minute_writes, new Date((minute + 2) * 60_000))
+    && await counted(store, itemKeys.runWrites(tenant, taf, run), ITEM_LIMITS.run_writes, new Date(now.getTime() + DAY_MS));
+}
+
+export async function getItem(store: CoachStore, tenant: string, taf: string, id: string): Promise<KeptItem | undefined> {
+  const kept = await store.get(itemKeys.item(tenant, taf, id)) as KeptItem | undefined;
+  return kept && typeof kept.version === "number" && kept.item ? kept : undefined;
+}
+
+const rowOf = (item: StoredItem): IndexRow => ({ id: item.id, kind: item.kind, state: item.fields.state.code, at: item.at, updated_at: item.updated_at });
+
+/** Keeps a new item: refused `exists` when its id is kept already, `limit` when the taf keeps as many as it may. */
+export async function createItem(store: CoachStore, tenant: string, taf: string, run: string, made: { id: string; key: string; kind: string; fields: ItemFields }, now: Date): Promise<Kept> {
+  const idx = await readIndex(store, tenant, taf);
+  if (idx.rows.filter((r) => live(r, now)).length >= ITEM_LIMITS.items) return { refused: "limit" };
+  const at = now.toISOString();
+  const item: StoredItem = { ...made, taf, version: 1, run, at, updated_at: at };
+  const kept: KeptItem = { version: 1, item, earlier: [] };
+  if (!(await store.putAt(itemKeys.item(tenant, taf, made.id), kept, keepUntil(now), 0))) return { refused: "exists" };
+  await indexed(store, tenant, taf, rowOf(item), now);
+  return { ok: kept };
+}
+
+/** Keeps the next version of an item read as `from`: refused `changed` when another write came in between. */
+export async function updateItem(store: CoachStore, tenant: string, from: KeptItem, run: string, fields: ItemFields, now: Date): Promise<Kept> {
+  const item: StoredItem = { ...from.item, fields, version: from.version + 1, run, updated_at: now.toISOString() };
+  const kept: KeptItem = { version: item.version, item, earlier: [...from.earlier, from.item].slice(-(ITEM_LIMITS.versions - 1)) };
+  if (!(await store.putAt(itemKeys.item(tenant, from.item.taf, item.id), kept, keepUntil(now), from.version))) return { refused: "changed" };
+  await indexed(store, tenant, from.item.taf, rowOf(item), now);
+  return { ok: kept };
+}
+
+export interface ItemQuery { kind?: string; state?: string; cursor?: string; limit?: number }
+
+/** A page of the taf's items, newest change first, and the cursor of the next page when there is one. */
+export async function listItems(store: CoachStore, tenant: string, taf: string, q: ItemQuery, now: Date): Promise<{ items: StoredItem[]; next?: string }> {
+  const rows = (await readIndex(store, tenant, taf)).rows
+    .filter((r) => live(r, now) && (!q.kind || r.kind === q.kind) && (!q.state || r.state === q.state));
+  const start = q.cursor ? rows.findIndex((r) => r.id === q.cursor) + 1 : 0;
+  const limit = Math.min(Math.max(q.limit ?? ITEM_LIMITS.page, 1), ITEM_LIMITS.page);
+  const page = start > 0 || !q.cursor ? rows.slice(start, start + limit) : [];
+  const items = (await Promise.all(page.map((r) => getItem(store, tenant, taf, r.id)))).flatMap((k) => (k ? [k.item] : []));
+  const more = start + limit < rows.length && page.length === limit;
+  return { items, ...(more ? { next: page.at(-1)!.id } : {}) };
+}
+
+/** Every item of the taf, for the person's data export. */
+export async function allItems(store: CoachStore, tenant: string, taf: string, now: Date): Promise<KeptItem[]> {
+  const rows = (await readIndex(store, tenant, taf)).rows.filter((r) => live(r, now));
+  return (await Promise.all(rows.map((r) => getItem(store, tenant, taf, r.id)))).flatMap((k) => (k ? [k] : []));
+}
+
+/** Removes every item of a taf being deleted, then its index. */
+export async function removeItems(store: CoachStore, tenant: string, taf: string): Promise<void> {
+  const rows = (await readIndex(store, tenant, taf)).rows;
+  await Promise.all(rows.map((r) => store.remove(itemKeys.item(tenant, taf, r.id))));
+  await store.remove(itemKeys.index(tenant, taf));
+}
