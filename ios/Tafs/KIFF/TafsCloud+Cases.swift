@@ -76,7 +76,9 @@ extension TafsCloud {
             let label: String
             var signed: Bool? = nil
             var prompt: String? = nil
-            var isSigned: Bool { signed == true }
+            /// Signed when tafs cloud marks it, and always for Send and Reply myself, whatever the mark says: a send never
+            /// goes unsigned (as Android and Linux read it).
+            var isSigned: Bool { signed == true || id == "send" || id == "reply_myself" }
         }
     }
 
@@ -92,8 +94,6 @@ extension TafsCloud {
         }
     }
 
-    private struct OneCase: Decodable { let `case`: DoorCase }
-
     func casesPath(_ taf: String) -> String { "/v1/tafs/\(escaped(taf))/cases" }
     func casePath(_ taf: String, case id: String) -> String { casesPath(taf) + "/\(escaped(id))" }
     func caseActionsPath(_ taf: String, case id: String) -> String { casePath(taf, case: id) + "/actions" }
@@ -104,18 +104,20 @@ extension TafsCloud {
         return list.cases
     }
 
-    /// One case with its messages and the taf's proposal.
+    /// One case with its messages and the taf's proposal, served bare (the contract file's `answer.case` is the file's own
+    /// wrapping, not the route's).
     func doorCase(_ taf: String, case id: String) async throws -> DoorCase {
-        let one: OneCase = try await send("GET", casePath(taf, case: id))
-        return one.case
+        try await send("GET", casePath(taf, case: id))
     }
 
-    /// An action's body, the exact bytes sent (and, for a signed one, signed): the action, and for Send or Reply myself the
-    /// text and the hash of its exact UTF-8 bytes. Send with the draft as drawn names only its hash.
-    nonisolated static func caseActionBody(action: String, text: String? = nil, textSHA256 hash: String? = nil) -> Data {
+    /// An action's body, the exact bytes sent (and, for a signed one, signed): the action, for Send or Reply myself the text
+    /// and the hash of its exact UTF-8 bytes (Send with the draft as drawn names only its hash), and for Do it what the
+    /// owner says to do (`say`).
+    nonisolated static func caseActionBody(action: String, text: String? = nil, textSHA256 hash: String? = nil, say: String? = nil) -> Data {
         var fields: [(String, String)] = [("action", action)]
         if let text { fields.append(("text", text)) }
         if let hash { fields.append(("text_sha256", hash)) }
+        if let say { fields.append(("say", say)) }
         return signedBody(fields)
     }
 

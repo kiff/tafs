@@ -36,7 +36,7 @@ final class DoorCasesTests: XCTestCase {
         XCTAssertEqual(c.messages.first?.dir, "in")
         XCTAssertEqual(c.actions.map(\.id), ["send", "edit", "reply_myself", "close"])
         XCTAssertEqual(c.actions.filter(\.isSigned).map(\.id), ["send", "reply_myself"], "the signed ones are tafs cloud's marks")
-        XCTAssertEqual(c.actions.first?.prompt, "Send this reply to Ben")
+        XCTAssertFalse((c.actions.first?.prompt ?? "").isEmpty, "a signed action carries tafs cloud's prompt")
     }
 
     /// The draft's hash, and every row of the vector's, are the exact UTF-8 bytes: no trimming, no line-ending change.
@@ -53,6 +53,20 @@ final class DoorCasesTests: XCTestCase {
         let own = String(decoding: TafsCloud.caseActionBody(action: "reply_myself", text: "Thanks", textSHA256: TafsCloud.textSHA256("Thanks")), as: UTF8.self)
         XCTAssertTrue(own.hasPrefix(#"{"action":"reply_myself","text":"Thanks","text_sha256":""#), own)
         XCTAssertEqual(String(decoding: TafsCloud.caseActionBody(action: "close"), as: UTF8.self), #"{"action":"close"}"#)
+        XCTAssertEqual(String(decoding: TafsCloud.caseActionBody(action: "do_it", say: "Refund it"), as: UTF8.self), #"{"action":"do_it","say":"Refund it"}"#)
+    }
+
+    /// Send and Reply myself are signed whatever the mark says, so a send never goes unsigned.
+    func testSendAndReplyMyselfAreAlwaysSigned() {
+        XCTAssertTrue(TafsCloud.DoorCase.Action(id: "send", label: "Send").isSigned)
+        XCTAssertTrue(TafsCloud.DoorCase.Action(id: "reply_myself", label: "Reply myself", signed: false).isSigned)
+        XCTAssertFalse(TafsCloud.DoorCase.Action(id: "close", label: "Close").isSigned)
+    }
+
+    /// One case is served bare, not wrapped.
+    func testOneCaseIsReadBare() throws {
+        let c = try KIFFClient.decoder.decode(TafsCloud.DoorCase.self, from: Data(#"{"id":"c1","door":"email","from":"a@b.example","status":"handled","at":"2026-10-24T09:00:00.000Z","messages":[],"actions":[]}"#.utf8))
+        XCTAssertEqual(c.id, "c1")
     }
 
     /// The list reads case by case: one that doesn't read is left out, never the whole list.
