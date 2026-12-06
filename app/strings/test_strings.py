@@ -23,6 +23,19 @@ NEEDS = {lang: set(forms) for lang, forms in generate.PLURALS.items()}
 with open(os.path.join(HERE, "same_as_english.json"), encoding="utf-8") as f:
     SAME_AS_ENGLISH = json.load(f)
 
+# The Latin words a language not written in Latin letters may write, each read and kept on purpose: under "all", the names
+# and examples any of them writes (tafs, KIFF, Card, Face ID, maria@example.com); under a language, the few more it writes as
+# its own users read them (Greek "email" and "online", Hindi's iPhone settings as the phone shows them). Any other Latin word
+# in one of these languages is English left in a line. The lists may only shrink.
+with open(os.path.join(HERE, "latin_words.json"), encoding="utf-8") as f:
+    LATIN_WORDS = json.load(f)
+LATIN_WORD = re.compile(r"[A-Za-z][A-Za-z'’]*")
+
+
+def latin_words(text):
+    return set(LATIN_WORD.findall(re.sub(r"\{[^}]*\}", "", text)))
+
+
 # A line that is exactly a glossary term but names a group, where the language says the term in the plural:
 # the Record's "Done" filter sits beside "Held" and "Refused", plural as tafs cloud's filters are.
 TERM_AS_PLURAL = {"record.filter.done": {"fr": "terminés", "es": "hechas", "it": "fatte", "pt": "concluídas"}}
@@ -269,6 +282,17 @@ class SharedWords(unittest.TestCase):
                 if "←" in english:
                     self.assertIn("→", "".join(generate.forms_of(line)), f"{lang} {key}: English has ←, so this line writes →")
 
+    def test_a_right_to_left_language_writes_menu_chevrons_as_english_does(self):
+        # "›" and "‹" mirror with the text direction, so a right-to-left line writes each one where English does: a path
+        # such as Account › Devices keeps "›", and a Back keeps "‹". The apps that don't mirror them swap them as they draw.
+        for lang in ("ar", "he", "ur"):
+            for key, line in self.lines[lang].items():
+                english = "".join(generate.forms_of(self.source[key]))
+                text = "".join(generate.forms_of(line))
+                for mark in ("›", "‹"):
+                    if mark not in english:
+                        self.assertNotIn(mark, text, f"{lang} {key}: write the chevron English writes")
+
     def test_a_right_to_left_language_points_a_closed_disclosure_along_its_line(self):
         # "▸" doesn't mirror with the text direction either, so where English's closed disclosure writes "▸", a right-to-left
         # line writes "◂", which points along the line from its start. "▾" (open) points down in both directions.
@@ -336,6 +360,26 @@ class SharedWords(unittest.TestCase):
             same = [k for k, line in self.lines[lang].items()
                     if line == self.source[k] and k not in SAME_AS_ENGLISH.get(lang, SAME_AS_ENGLISH.get(lang.split("-")[0], ()))]
             self.assertEqual(same, [], lang)
+
+    def test_a_language_not_written_in_latin_letters_leaves_no_english_word_in_a_line(self):
+        # A line that isn't the same as English can still keep one English word ("key", "card", "inbox"). Where a language
+        # isn't written in Latin letters, every Latin word in its lines is a kept name or one of its own kept words.
+        for lang in sorted(set(LATIN_WORDS) - {"all"}):
+            kept = set(LATIN_WORDS["all"]) | set(LATIN_WORDS[lang])
+            for key, line in self.lines[lang].items():
+                for text in generate.forms_of(line):
+                    left = sorted(latin_words(text) - kept)
+                    self.assertEqual(left, [], f"{lang} {key}: write {left} in {lang}, or keep it in latin_words.json on purpose")
+
+    def test_every_kept_latin_word_is_still_written(self):
+        written = {lang: set().union(*(latin_words(text) for line in self.lines[lang].values() for text in generate.forms_of(line)))
+                   for lang in set(LATIN_WORDS) - {"all"}}
+        for lang, words in LATIN_WORDS.items():
+            self.assertEqual(words, sorted(set(words)), f"latin_words.json {lang}: sorted, once each")
+            if lang == "all":
+                self.assertEqual([w for w in words if not any(w in seen for seen in written.values())], [], "all")
+            else:
+                self.assertEqual(sorted(set(words) - written[lang]), [], f"{lang}: take a word no line writes out of latin_words.json")
 
     def test_every_line_kept_as_english_still_is(self):
         # A line kept as English that is then translated, or removed, comes off same_as_english.json.
