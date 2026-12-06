@@ -347,8 +347,10 @@ final class DoorsModel: ObservableObject {
             await loadCases()
             return true
         } catch {
-            self.error = Self.words(error)
+            // Read again first, then say why: the re-read clears the error, so the refusal's words are set after it.
+            let why = Self.words(error)
             await open(case: view.id)
+            self.error = why
             return false
         }
     }

@@ -35,7 +35,7 @@ struct CaseThreadView: View {
     @State private var replying = false
     @State private var own = ""
     @State private var asking = false
-    @State private var say = ""
+    @State private var say = Words.Door.DoIt.`default`
     @State private var connect = false
 
     var body: some View {
