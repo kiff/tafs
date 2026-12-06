@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.Icon
@@ -102,6 +103,8 @@ fun SettingsSheet(
   onLoadAIConsent: () -> Unit = {},
   onAllowAI: () -> Unit = {},
   onWithdrawAI: () -> Unit = {},
+  /** Talking to your tafs (docs/voice.md): Account's Voice switch, shown where tafs cloud turned calls on. */
+  voice: bot.tafs.app.app.VoiceCalls? = null,
   /** The section a route asked for (AppModel.open), scrolled to once; then [onFocused]. */
   focus: AppRoute? = null,
   onFocused: () -> Unit = {},
@@ -133,7 +136,9 @@ fun SettingsSheet(
   var zoneQuery by remember { mutableStateOf("") }
   var answeringTafs by remember { mutableStateOf(false) }
   val version = remember(context) { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).let { versionWords(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it), it.versionName) } }.getOrNull() ?: "–" }
-  LaunchedEffect(state.mode) { if (state.mode == Mode.kiff) { onLoadAlerts(); onLoadSuggestions(); onLoadAIConsent(); onLoadChromes(); onLoadBrand() } }
+  LaunchedEffect(state.mode) { if (state.mode == Mode.kiff) { onLoadAlerts(); onLoadSuggestions(); onLoadAIConsent(); onLoadChromes(); onLoadBrand(); voice?.load() } }
+  val voiceUi = voice?.ui?.collectAsState()?.value
+  val voiceScope = rememberCoroutineScope()
   // Read when Account opens, and again back from KIFF's page (turning code sign-in on happens there).
   androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { if (state.mode == Mode.kiff) onLoadCodeSignIn() }
   if (zonePicker) LaunchedEffect(zoneQuery) { kotlinx.coroutines.delay(250); onLoadTimeZones(zoneQuery) }
@@ -238,6 +243,18 @@ fun SettingsSheet(
                 if (!state.aiConsentBusy) Action(consent.words.allow, Theme.amberText, onAllowAI)
               }
               state.aiConsentError?.let { Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.padding(12.dp)) }
+            }
+          }
+          // Voice: on while consent A is given; off withdraws it at tafs cloud, which ends a call at once (docs/voice.md).
+          if (state.mode == Mode.kiff && voice != null && voiceUi?.talkable == true) {
+            Section(Words.Account.Voice.title) {
+              AccountSwitch(Words.Account.Voice.switch, Words.Account.Voice.about, voiceUi.read?.given == true, !voiceUi.busy) { on ->
+                if (on) voice.askFromAccount() else voiceScope.launch { voice.withdraw() }
+              }
+              voiceUi.error?.takeIf { voiceUi.asking == null }?.let { Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.padding(12.dp)) }
+            }
+            voiceUi.read?.takeIf { voiceUi.asking == bot.tafs.app.app.VoiceCalls.ACCOUNT }?.let { read ->
+              VoiceConsentSheet(read, voiceUi.busy, voiceUi.error, onAllow = { voiceScope.launch { voice.allow() } }, onNotNow = voice::notNow)
             }
           }
           // The app's taps, on this phone: on until turned off here (docs/android-app.md, "Haptics").

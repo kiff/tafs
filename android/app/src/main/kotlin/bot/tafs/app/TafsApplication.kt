@@ -124,6 +124,8 @@ class TafsApplication : Application() {
       // question itself is asked in the app, behind the phone's lock, never in the notification. The ask is kept, so a process
       // the system ends before the person opens tafs still asks it.
       model.watchSignInKeep = bot.tafs.app.app.PreferencesWatchSignInKeep(this)
+      // A voice call's microphone and speaker (docs/voice.md).
+      model.voiceAudio = { bot.tafs.app.kiff.AndroidVoiceAudio(this) }
       model.watchSignInAsked = { watchSignInNotice() }
       // Their answer goes to the watch, for that ask alone.
       model.watchSignInAnswered = { ask, allowed, mark ->

@@ -153,6 +153,9 @@ dependencies {
   implementation(libs.play.services.code.scanner)
   // Signing in with your other phone: this phone draws its own pairing QR. The encoder alone, pure Java.
   implementation(libs.zxing.core)
+  // A voice call's socket to tafs cloud's relay (docs/voice.md): OkHttp's WebSocket only, pinned exactly, with the platform's TLS.
+  // The app's other requests stay on HttpURLConnection.
+  implementation(libs.okhttp)
   // A kiff.dev passkey made on the phone, through Android's Credential Manager; Play services carries it on Android 11 to 13.
   implementation(libs.androidx.credentials)
   implementation(libs.androidx.credentials.play.services.auth)
