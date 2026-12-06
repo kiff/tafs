@@ -18,7 +18,7 @@ import { type Concern, concernsOf, concernWords, hostEnds, hostsIn } from "./gua
 import { DISCLOSURE_LINE, disclosureLine, disclosureLineFor, disclosureLines } from "../../jobs.js";
 import { anyHeld, hold, replayHeld, waitsForCredits, waitsToStart } from "./hold.js";
 import { errorKind } from "../logsafe.js";
-import { hasForOwner, proposalLines, withoutMarks } from "../plain.js";
+import { hasForOwner, INVISIBLE, proposalLines, withoutMarks } from "../plain.js";
 import { casesOf, casesOn, noteArrival, noteProposal, noteRun, noteRunEnded, noteSent, removeCases } from "./cases.js";
 
 /** What doors are set up with in a deployment; a door whose part is missing isn't offered. */
@@ -914,6 +914,17 @@ async function ownerLangOf(ctx: DoorsContext, tenant: string): Promise<Lang> {
 const HELD_MAIL = { nameChars: 60, subjectChars: 80 } as const;
 
 /** Text from outside as one line for a mail: no control or line-separator character, spaces collapsed, cut at max. */
+/** The most of a writer's name the fingerprint prompt shows, in characters. */
+const PROMPT_NAME_CHARS = 60;
+
+/**
+ * The fingerprint prompt's words for a reply to `who`: the name a writer's mail gave, as it reads (no invisible
+ * characters), on one line and cut short, so a display name can't put a sentence of its own on the phone's prompt.
+ */
+export function replyPrompt(w: Words, who: string): string {
+  return w.door_reply_prompt(oneLine(who.replace(INVISIBLE, ""), PROMPT_NAME_CHARS));
+}
+
 export function oneLine(s: string, max: number): string {
   const flat = s.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim();
   return flat.length > max ? `${flat.slice(0, max - 1).trimEnd()}…` : flat;
@@ -991,7 +1002,7 @@ async function holdReply(ctx: DoorsContext, tenant: string, taf: Taf, held: Held
 
 /** A held reply's lines, as the apps draw them: what waits, Send, Don't send, and what the fingerprint names. */
 export function heldReplyWords(w: Words, taf: string, who: string) {
-  return { line: w.door_reply_waiting(who, taf), send: w.door_reply_send, discard: w.door_reply_discard, prompt: w.door_reply_prompt(who), changed: w.door_reply_changed };
+  return { line: w.door_reply_waiting(who, taf), send: w.door_reply_send, discard: w.door_reply_discard, prompt: replyPrompt(w, who), changed: w.door_reply_changed };
 }
 
 /** The line Needs you says for a writer a taf couldn't answer: for `needs_setup`, what it needs in KIFF's own nouns. */
@@ -1012,7 +1023,7 @@ export function cantDoWords(w: Words, why: NonNullable<HeldReply["cant_do"]>, ta
   const things = (needs?.length ? needs : ["info" as Need]).map((n) => w[`door_need_${n}`]);
   return { line: cantDoLine(w, why, taf, who, needs), ...(why === "no_app" ? { connect: w.door_cant_do_action } : {}),
     ...(why === "needs_setup" ? { setup: w.door_cant_do_setup_action, setup_text: w.door_cant_do_setup_text(taf, things) } : {}),
-    reply: w.door_cant_do_reply, ignore: w.door_cant_do_ignore, prompt: w.door_reply_prompt(who), changed: w.door_reply_changed };
+    reply: w.door_cant_do_reply, ignore: w.door_cant_do_ignore, prompt: replyPrompt(w, who), changed: w.door_reply_changed };
 }
 
 /** The most an owner's own answer to a held writer may be, in characters. */

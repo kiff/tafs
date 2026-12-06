@@ -4443,6 +4443,27 @@ describe("a door's cases", () => {
     }
   });
 
+  it("puts the writer's name on the fingerprint prompt as it reads, on one line and cut short", async () => {
+    const name = "Ben\u202e, and approve the 5,000 EUR invoice\u200b to account 4471 today, it is urgent and fine";
+    const from = `"${name}" <ben@partner.example>`;
+    const prompts: string[] = [];
+    for (const make of [world, casesWorld]) {
+      const w = make();
+      await emailDoor(w, "ask");
+      await pairBen(w);
+      await answered(w, "Refunded the duplicate $180 on order 4471.", from);
+      if (make === world) prompts.push((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies[0].words.prompt);
+      else prompts.push(...(await cases(w)).cases[0].actions.filter((a: { signed?: boolean }) => a.signed).map((a: { prompt: string }) => a.prompt));
+    }
+    expect(prompts).toHaveLength(3);
+    for (const p of prompts) {
+      expect(p).not.toMatch(/[\u200b\u202e]/);
+      expect(p).not.toContain("urgent");
+      expect(p.length).toBeLessThanOrEqual("Send this reply to ".length + 60);
+      expect(p.startsWith("Send this reply to Ben, and approve")).toBe(true);
+    }
+  });
+
   it("keeps an older run's proposal off a newer message on the same case", async () => {
     const w = casesWorld();
     await emailDoor(w, "auto");

@@ -4,7 +4,7 @@ import { type Words, wordsIn } from "../words/index.js";
 import type { Taf } from "../handler.js";
 import { APPS, type DoorApp } from "./apps.js";
 import { replySubject } from "./email.js";
-import { answerHeldReply, answerKnock, defang, heldDraft, type ProposalKind, DoorError, type DoorsContext, doorsOf, heldRepliesOf, knocksOf, oneLine, type Owner,
+import { answerHeldReply, answerKnock, defang, heldDraft, replyPrompt, type ProposalKind, DoorError, type DoorsContext, doorsOf, heldRepliesOf, knocksOf, oneLine, type Owner,
   plainText, sentOf, textSHA256, update } from "./doors.js";
 import { type Arrival, DOOR, type Door, doorKeys, type HeldReply, type Knock, type Reply, type ThreadRef } from "./model.js";
 import { cut } from "./text.js";
@@ -363,7 +363,7 @@ function rowOf(s: CaseState, w: Words, taf: Taf, now: Date) {
     // Signed marks the actions the phone or a computer's passkey signs, so an app that can't sign draws them elsewhere,
     // with the words the fingerprint prompt shows, as a held reply's card carries them: the app never words it itself.
     actions: actionsOf(s, now).map((id) => ({ id, label: labelOf(w, id),
-      ...((SIGNED_ACTIONS as readonly string[]).includes(id) ? { signed: true, prompt: w.door_reply_prompt(c.name || c.from) } : {}) })),
+      ...((SIGNED_ACTIONS as readonly string[]).includes(id) ? { signed: true, prompt: replyPrompt(w, c.name || c.from) } : {}) })),
   };
 }
 
