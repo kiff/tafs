@@ -4,12 +4,12 @@ import { fcmMessage } from "../src/cloud/fcm.js";
 import { membersOf } from "../src/cloud/kiff.js";
 import { balanceView } from "../src/cloud/credits.js";
 import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
-import { FULL_LANGUAGES, LANGUAGES, withLanguage, wordsIn } from "../src/cloud/words/index.js";
+import { FULL_LANGUAGES, type Lang, LANGUAGES, withLanguage, wordsIn } from "../src/cloud/words/index.js";
 import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { AgentsError, type SessionEvent } from "../src/cloud/agents.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
-import { START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy } from "../src/cloud/handler.js";
+import { START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords } from "../src/cloud/handler.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, keys as coachKeys, REPLACES_LINE, TOOLS } from "../src/cloud/coach.js";
@@ -4500,6 +4500,47 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect((r.body.versions as Array<{ n: number; live: boolean }>).map((v) => [v.n, v.live])).toEqual([[1, true], [2, false]]);
     // Who made each, in words: the apps keep no copy.
     expect((r.body.versions as Array<{ by_words?: string }>).map((v) => v.by_words)).toEqual(["By Coach mode", "By Coach mode"]);
+  });
+
+  // On an Arabic screen the versions sheet read "As it was set up" and "By Coach mode" in English: tafs cloud served
+  // its own English words, and version 1's line was the text kiff/agents stored with it. Each is now tafs cloud's line in the
+  // person's language, and version 1 that kiff/agents wrote itself is worded here, whatever text it was stored with.
+  it("serves who made each version, version 1's line and why a switch waits in the person's language", async () => {
+    const en = { by: "By Coach mode", first: "As it was set up" };
+    for (const lang of ["ar", "he", "ur", "de", "ja"]) {
+      const w = world();
+      w.agents.versions.set(`t_acme|${RAE}`, [
+        { n: 1, note: "As it was set up", by: "", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+        { n: 2, note: "Reads a charge before refunding it", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false, revisions: ["rev_2"], draft: "drf_v2" },
+      ]);
+      const r = await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", headers: { "Accept-Language": lang } });
+      const [first, second] = r.body.versions as Array<{ note: string; by_words?: string }>;
+      expect(first!.note, lang).not.toBe(en.first);
+      expect(first!.note, lang).toBe(wordsIn(lang as Lang).version_first_note);
+      expect(second!.by_words, lang).not.toBe(en.by);
+      // A note someone wrote stays theirs: only version 1 that kiff/agents wrote itself is worded here.
+      expect(second!.note, lang).toBe("Reads a charge before refunding it");
+      w.account.drafts = { drf_v2: "draft" };
+      w.agents.runs.unshift({ tenant: "t_acme", id: "run_p", agent: RAE, session: "sess_p", trigger: "owner", status: "PAUSED", cost_micro_usd: 0, turns: 1, created: "2026-10-20T09:00:00Z", updated: "2026-10-20T09:00:00Z" });
+      const blocked = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana", headers: { "Accept-Language": lang } });
+      expect(blocked.status).toBe(409);
+      expect(blocked.body.words, lang).toBe(wordsIn(lang as Lang).version_blocked_one_waiting(2));
+      expect(blocked.body.words, lang).not.toBe(wordsIn("en").version_blocked_one_waiting(2));
+    }
+  });
+
+  it("gives every way a switch is in the way its own whole line (two tasks that haven't stopped say so in the plural)", () => {
+    const run = (status: string, trigger = "owner") => ({ status, trigger });
+    expect(blockedWords(2, [run("PAUSED")], false)).toBe("Version 2 can't go live while a task waits on your answer. Stop it and install, or wait until it's done. Stopping it withdraws the call it's waiting on, and its message won't run.");
+    expect(blockedWords(2, [run("RUNNING", "schedule")], false)).toBe("Version 2 can't go live while its scheduled run is at work. Stop it and install, or wait until it's done.");
+    expect(blockedWords(2, [run("RUNNING")], false)).toBe("Version 2 can't go live while a task is at work. Stop it and install, or wait until it's done.");
+    expect(blockedWords(3, [run("RUNNING"), run("PAUSED")], false)).toBe("Version 3 can't go live while 2 tasks are going, one waiting on your answer. Stop it and install, or wait until it's done. Stopping it withdraws the call it's waiting on, and its message won't run.");
+    expect(blockedWords(3, [run("RUNNING"), run("RUNNING")], false)).toBe("Version 3 can't go live while 2 tasks are at work. Stop it and install, or wait until it's done.");
+    expect(blockedWords(2, [run("RUNNING", "schedule")], true)).toBe("Version 2 isn't installed yet: its scheduled run is at work and hasn't stopped. Try again in a moment.");
+    expect(blockedWords(2, [run("PAUSED")], true)).toBe("Version 2 isn't installed yet: a task waits on your answer and hasn't stopped. Try again in a moment.");
+    expect(blockedWords(2, [run("RUNNING")], true)).toBe("Version 2 isn't installed yet: a task is at work and hasn't stopped. Try again in a moment.");
+    expect(blockedWords(2, [run("RUNNING"), run("PAUSED")], true)).toBe("Version 2 isn't installed yet: 2 tasks are going, one waiting on your answer, and they haven't stopped. Try again in a moment.");
+    expect(blockedWords(2, [run("RUNNING"), run("RUNNING")], true)).toBe("Version 2 isn't installed yet: 2 tasks are at work and haven't stopped. Try again in a moment.");
   });
 
   // 2 Dec: Try it on a version that changed no Card answered a bare 409, and the app could only say "It changed in the
