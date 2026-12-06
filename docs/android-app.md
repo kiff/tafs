@@ -2381,6 +2381,23 @@ Illustrations):
 `IllustrationsTest` draws each in light and dark (written with `-PphoneScreenshots` for a look beside its board), and
 `IllustrationPlacementTest` checks that each screen draws its board and that the drawings hold no text, string or image.
 
+## The mascot
+
+`design/Mascot.kt` draws the mascot in one of its five states (Idle, Calling, Working, Needs you, Success), each state's
+still from `docs/brand/mascot/` (copied byte for byte into `res/drawable-nodpi/mascot_<state>.png`). How it moves is tafs
+cloud's: Home's `look.mascot_motion` (docs/api.md), kept as the last read said and `simple` before the first (`AppModel.mascotMotion`, a flow of its own), and any value
+this build doesn't know is `simple`. `rich` isn't built on Android yet, so it moves as `simple`; with the device's animations
+off (Remove animations) it's always the still, followed live.
+
+`simple` moves one picture's position and scale in its graphics layer, plus the state's own ring, dots or glow, with the
+timing in `vectors/mascot-motion.json` (`MascotTiming` holds the same numbers, and `MascotMotionTest` checks each against the
+file): a float and a 3% breath every 4 s, sized by the drawn face (3 at the 56 dp button's 46 dp face, 8 at the call's 200);
+two cyan rings for Calling (d across at scale 1, from 0.9 to 1.25, stroke max(1, d / 60)), six turning violet dots for
+Working, an amber glow for Needs you (1.1 × d, a radial gradient solid to 0.55 of its radius, never a blur), and one bounce
+for Success, only on a change to it and only while seen (350 ms up on the vector's bezier, 350 ms down on `.42,0,1,1`). It moves only while the app is resumed (off screen, in the background or locked it rests on its still), and
+Idle rests on its still after three floats. Screen readers skip it. No screen draws it yet: the Talk button and the call
+screen come with the voice route.
+
 ## Right to left
 
 The app is laid out right to left in a right-to-left language (`supportsRtl`), for Arabic and Hebrew as the global launch adds

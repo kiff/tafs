@@ -1,0 +1,1 @@
+- **iPhone and iPad (groundwork, nothing shown yet):** the app reads a door's cases (one per mail thread) as tafs cloud serves them, ready for the thread view.

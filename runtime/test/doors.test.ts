@@ -4641,4 +4641,43 @@ describe("a door's cases", () => {
     contract("door-case-reason", "The taf's one-line reason as every app receives it (cases.ts reasonText): each input as the taf wrote it, and the text tafs cloud serves. Apps draw it as given, as plain text under its label, nothing tappable.",
       inputs.map((input) => ({ input, text: reasonText(input) })));
   });
+
+  it("keeps the list's rows, a replied and archived case and a can't-do case as a contract for the apps", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/email/keys`, { token: "ana", body: { id: "cara@shop.example", name: "Cara" } })).status).toBe(200);
+    // Ben's: the taf's draft, sent by the owner as drawn, then archived.
+    // Fixed message ids, so the cases' ids don't depend on the tests before this one.
+    await emailHook(w, mail(w, { from: BEN, messageID: "<list-1@partner.example>" }));
+    const benRun = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    await finish(w, benRun, "Refunded the duplicate $180 on order 4471.\nTAFS_PROPOSAL reply: Ben was charged twice for order 4471.");
+    const [ben] = (await cases(w)).cases;
+    const draft = (await one(w, ben.id)).body.proposal.draft;
+    expect((await signing(w)("POST", `/v1/tafs/${REFUNDS}/cases/${ben.id}/actions`, { action: "send", text_sha256: draft.text_sha256 })).body.state).toBe("sent");
+    expect(ids((await one(w, ben.id)).body)).toContain("archive");
+    expect((await act(w, ben.id, { action: "archive" })).status).toBe(200);
+    // Cara's: the taf can't do it with no app connected, and drafts the owner's own reply.
+    await emailHook(w, mail(w, { from: "Cara <cara@shop.example>", messageID: "<list-2@shop.example>", subject: "Order 88", text: "Where is my order 88?" }));
+    const caraRun = w.agents.runs.find((x) => x.agent === REFUNDS && x.id !== benRun.id)!;
+    await finish(w, caraRun, "TAFS_CANT_DO no_app\nHi Cara, we can't look that up right now. We'll come back to you.\nTAFS_PROPOSAL needs_you: the shop app isn't connected.");
+    const list = await cases(w);
+    expect(list.cases).toHaveLength(2);
+    const [open, archived] = list.cases;
+    // A row is not a case: its proposal is the kind, its messages a count, and closed is {at, how, undo_until?}.
+    expect(open).toMatchObject({ from: "cara@shop.example", status: "waiting_on_you", proposal: "draft", messages: 1 });
+    expect(open.closed).toBeUndefined();
+    expect(archived).toMatchObject({ id: ben.id, closed: { how: "archive" }, messages: 2 });
+    expect(archived.proposal).toBeUndefined();
+    expect(typeof archived.closed.at).toBe("string");
+    expect(typeof archived.closed.undo_until).toBe("string");
+    const replied = (await one(w, archived.id)).body;
+    const cantDo = (await one(w, open.id)).body;
+    // A reply sent is kept with no message id of its own.
+    expect(replied.messages.at(-1)).toMatchObject({ dir: "out", by: "owner" });
+    expect(replied.messages.at(-1).id).toBeUndefined();
+    expect(cantDo.proposal).toMatchObject({ kind: "draft", cant_do: "no_app" });
+    contract("door-cases", "GET /v1/tafs/{id}/cases (list) and GET /v1/tafs/{id}/cases/{case} (cases): the list's rows are not cases (proposal is the proposal's kind, messages a count), closed is {at, how, undo_until?}, a reply sent has no message id, and a key with nothing in it may be missing. cases holds the archived case with the owner's reply and a can't-do case with the reply the taf drafted.",
+      { list, cases: [replied, cantDo] });
+  });
 });

@@ -34,7 +34,12 @@
         "rings": 2,
         "stagger_ms": 800,
         "color": "#41e0ff",
-        "voice_level": "period follows the voice level: 1600 ms at rest, 900 ms at full; change the period only at the end of a cycle, in at most three steps (1600, 1250, 900)"
+        "voice_level": "period follows the voice level: 1600 ms at rest, 900 ms at full; change the period only at the end of a cycle, in at most three steps (1600, 1250, 900)",
+        "base_diameter": "the drawn mascot's width d: a ring at scale 1 is d across, centred on the mascot, so it runs from 0.9 x d to 1.25 x d",
+        "stroke_pt": "max(1, d / 60)",
+        "base_of_d": 1,
+        "stroke_d_divisor": 60,
+        "min_stroke_pt": 1
       }
     },
     "working": {
@@ -55,7 +60,11 @@
         "from_opacity": 0.25,
         "to_opacity": 0.5,
         "period_ms": 3000,
-        "color": "#ffb347"
+        "color": "#ffb347",
+        "diameter": "1.1 x d, centred on the mascot, behind it",
+        "fill": "a radial gradient, never a blur (not every app's platform has one): color at the given opacity from the centre to 0.55 of the radius, then fading linearly to clear at the edge",
+        "diameter_of_d": 1.1,
+        "solid_to_radius": 0.55
       }
     },
     "success": {
@@ -64,7 +73,12 @@
         "duration_ms": 700,
         "times": 1,
         "easing": "cubic-bezier(.3,1.6,.5,1)",
-        "scale": "px_at_220 is at the call screen's 200 pt drawn mascot; at drawn size d it is 14 x d / 200"
+        "scale": "px_at_220 is at the call screen's 200 pt drawn mascot; at drawn size d it is 14 x d / 200",
+        "up": "the first half (duration_ms / 2) rises px_at_220's height with easing, which overshoots a little and settles",
+        "down_easing": "cubic-bezier(.42,0,1,1)",
+        "down": "the second half falls back to rest with down_easing; both curves are given as beziers so every app draws the same bounce, not its platform's own ease-in or ease-out",
+        "up_ms": 350,
+        "down_ms": 350
       }
     }
   },

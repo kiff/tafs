@@ -1,0 +1,1 @@
+- **Android 1.74.0 (174):** Play's internal track gets spend limits with each currency's own decimals (ISO 4217's, none for a code with no minor unit), with release notes in 11 languages. It also carries the mail-thread view and the mascot's motion, which no screen shows until tafs cloud turns them on.
