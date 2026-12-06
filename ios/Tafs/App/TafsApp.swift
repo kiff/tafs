@@ -57,9 +57,8 @@ struct TafsApp: App {
                 .environmentObject(model)
                 .tint(Theme.amber)
                 // The Mac's window never goes narrower than the sidebar and a screen (docs/mac-app.md).
-                .onAppear { MacWindow.apply(); Self.matchUIKitDirection(language) }
+                .onAppear { MacWindow.apply() }
                 // UIKit's own direction follows the language picked in the app, so SwiftUI's never disagrees with it.
-                .onChange(of: language) { Self.matchUIKitDirection($0) }
                 // The screen locked: the approval window this phone holds closes at once.
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataWillBecomeUnavailableNotification)) { _ in
                     model.screenLocked()
