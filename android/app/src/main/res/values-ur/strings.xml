@@ -3031,7 +3031,7 @@
     <string name="voice_call_ended">کال ختم ہو گئی۔</string>
     <string name="voice_call_line">جب آپ بات کرتے ہیں تو آپ کی آواز اور آپ کے taf کے جوابات tafs cloud کے ریلے کے ذریعے یورپی یونین میں Microsoft Azure کو جاتے ہیں؛ آواز سے نہ منظوری دی جا سکتی ہے، نہ انکار کیا جا سکتا ہے، نہ ادائیگی، اور آپ اسے اکاؤنٹ میں جا کر بند کر سکتے ہیں۔</string>
     <string name="voice_call_listening">سن رہا ہے…</string>
-    <string name="voice_call_mic_refused">tafs مائیکروفون استعمال نہیں کر سکتا۔ اپنے taf سے بات کرنے کے لیے اپنی ڈیوائس کی سیٹنگز میں اس کی اجازت دیں۔</string>
+    <string name="voice_call_mic_refused">اس ڈیوائس پر tafs مائیکروفون استعمال نہیں کر سکتا۔ اپنے taf سے بات کرنے کے لیے اپنی ڈیوائس کی سیٹنگز میں اس کی اجازت دیں۔</string>
     <string name="voice_call_minutes_left">آج باقی وائس منٹ: %1$s</string>
     <string name="voice_call_speaking">بول رہا ہے…</string>
     <string name="voice_call_thinking">سوچ رہا ہے…</string>
