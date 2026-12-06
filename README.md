@@ -2,8 +2,8 @@
 
 # tafs
 
-An app where AI agents ("tafs") do routine business work: refunds, card
-disputes, overdue invoices, new leads. Each taf works under a Card you sign.
+An app where AI agents ("tafs") do routine business work: refunds, overdue
+invoices, new leads, receipts. Each taf works under a Card you sign.
 Anything over its limits waits for your approval on your phone.
 
 <p align="center">
@@ -27,20 +27,22 @@ Paid in credits, used only when a taf works. There's no free trial. Prices:
 ## Jobs
 
 Each job comes with the words for Coach and a Card you can change before you
-sign. All of them, in 8 languages: [recipes/](recipes/README.md). Or say the
+sign. All of them, in 11 languages: [recipes/](recipes/README.md). Or say the
 job to Coach in your own words.
 
 | | What the taf does |
 |---|---|
 | Money | [Answers refund requests and refunds within the Card](recipes/refunds-within-a-limit.md) |
-| Money | [Answers card disputes with evidence before the deadline](recipes/chargebacks-with-evidence.md) |
 | Money | [Reminds customers of overdue invoices; moves no money](recipes/chase-overdue-invoices.md) |
-| Money | [Offers a cancelling subscriber a free month or a discount](recipes/save-a-customer-who-cancels.md) |
 | Customers | [Answers order questions from the shop; passes money to you](recipes/answer-questions-about-orders.md) |
 | Customers | [Adds each new lead to the CRM and replies within the hour](recipes/follow-up-new-leads.md) |
 | Operations | [Books and moves appointments; cancelling always asks](recipes/book-and-move-appointments.md) |
 | Operations | [Ships green, approved changes and rolls back a failing one](recipes/ship-when-green.md) |
 | Errands | [Files receipts from the mailbox into a folder and a sheet](recipes/file-receipts.md) |
+
+Not offered yet: [answering card disputes with evidence](recipes/chargebacks-with-evidence.md)
+and [offering a cancelling subscriber a free month or a discount](recipes/save-a-customer-who-cancels.md).
+Their words and Cards are written, but the payment provider can't do their part in tafs today.
 
 ## The Card
 
