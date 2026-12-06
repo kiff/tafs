@@ -4762,6 +4762,19 @@ describe("a door's cases", () => {
     expect(JSON.stringify(theirs)).not.toContain("ben@partner.example");
   });
 
+  it("gives no export at all when KIFF can't say who manages a taf with cases, never one short of its cases", async () => {
+    const w = casesWorld();
+    await twoCases(w);
+    const base = depsOf(w);
+    const deps: Deps = { ...base, fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/access")) return new Response("{}", { status: 503 });
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    const r = await handle({ rawPath: "/v1/me/chats/export", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
+    expect(r.statusCode).toBeGreaterThanOrEqual(500);
+    expect(r.body).not.toContain("ben@partner.example");
+  });
+
   it("gives no cases in the export with the switch off, or once the taf's doors are removed", async () => {
     const off = casesWorld();
     await twoCases(off);

@@ -5039,6 +5039,11 @@ interface ExportedChat {
  */
 async function exportChats(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<unknown> {
   const mine = ownerKey(me);
+  // Who manages which taf (as managesTaf reads it), from KIFF once and only if a taf has cases. A read that fails fails
+  // the export, as a chat that can't be read does: an export is complete or it isn't given, never short of a taf's cases.
+  let access: ReturnType<typeof readAccess> | undefined;
+  const manages = async (taf: Taf) => !taf.kiffAgent ? me.capabilities.includes("cards.manage")
+    : (await (access ??= readAccess(bearer(event), deps.fetch, deps.kiffBase))).get(taf.kiffAgent)?.manage === true;
   const tafs = (await deps.tafs.list(me.tenantID)).filter((t) => !t.removing);
   const out = await Promise.all(tafs.map(async (taf) => {
     // The person's own sessions alone, so a taf's job runs never crowd their chats out of the list.
@@ -5063,7 +5068,7 @@ async function exportChats(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Prom
       .filter((n) => n.scope).map((n) => ({ name: n.name, text: n.text, updated: iso(n.updated) }));
     // Read first, so a taf with none asks KIFF nothing; then only for someone who manages the taf.
     const kept = deps.doors ? await exportedCases(doorContext(deps), me.tenantID, taf.id) : [];
-    const doorCases = kept.length && await managesTaf(event, me, taf, deps) ? kept : [];
+    const doorCases = kept.length && await manages(taf) ? kept : [];
     return {
       id: taf.id, name: taf.job === SETUP_JOB ? "Coach" : taf.name, chats: chats.sort((a, b) => a.started.localeCompare(b.started)), notes,
       ...(doorCases.length ? { door_cases: doorCases } : {}),
