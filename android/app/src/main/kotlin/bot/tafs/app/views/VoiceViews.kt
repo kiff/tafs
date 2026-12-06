@@ -29,7 +29,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import bot.tafs.app.app.VoiceUi
 import bot.tafs.app.design.OutlineButton
@@ -37,6 +36,7 @@ import bot.tafs.app.design.PrimaryButton
 import bot.tafs.app.design.Theme
 import bot.tafs.app.design.scaled
 import bot.tafs.app.design.tapping
+import bot.tafs.app.drive.DriveDialog
 import bot.tafs.app.drive.DriveSheet
 import bot.tafs.app.kiff.VoiceCallState
 import bot.tafs.app.kiff.VoiceConsentRead
@@ -94,7 +94,7 @@ fun TalkButton(tafName: String?, onTalk: () -> Unit) {
 fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onHangUp: () -> Unit, onChat: () -> Unit, onClose: () -> Unit) {
   val call = ui.call ?: return
   val over = call.phase == VoiceCallState.Phase.Ended || call.phase == VoiceCallState.Phase.MicRefused
-  Dialog(
+  DriveDialog(
     onDismissRequest = { if (over) onClose() else onHangUp() },
     properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
   ) {
