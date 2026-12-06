@@ -19,7 +19,7 @@ import { DISCLOSURE_LINE, disclosureLine, disclosureLineFor, disclosureLines } f
 import { anyHeld, hold, replayHeld, waitsForCredits, waitsToStart } from "./hold.js";
 import { errorKind } from "../logsafe.js";
 import { FOR_OWNER_ANY } from "../plain.js";
-import { noteArrival, noteRun, noteSent, removeCases } from "./cases.js";
+import { noteArrival, noteRun, noteRunEnded, noteSent, removeCases } from "./cases.js";
 
 /** What doors are set up with in a deployment; a door whose part is missing isn't offered. */
 export interface DoorsConfig {
@@ -400,7 +400,7 @@ export async function startDoorRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: 
   const reply: Reply = {
     taf: taf.id, door: door.id, run: "", to: a.from, ...(a.name ? { name: a.name } : {}),
     ...(a.subject ? { subject: a.subject } : {}), thread: a.thread, attachments: a.attachments, cut: wasCut, at: a.at,
-    ...(caseOf ? { case: caseOf } : {}),
+    ...(caseOf ? { case: caseOf.id } : {}),
   };
   await store.put(doorKeys.reply(tenant, ref), reply, addDays(ctx.now, DOOR.replyDays));
   await update<{ refs: string[] }>(store, doorKeys.pending(tenant, taf.id),
@@ -436,7 +436,7 @@ export async function startDoorRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: 
   }
   await update<Reply>(store, doorKeys.reply(tenant, ref), (read) => (read ? { ...read, run: run.id } : undefined), addDays(ctx.now, DOOR.replyDays))
     .catch((err) => console.error("door reply not tied to its run:", errorKind(err)));
-  if (caseOf) await noteRun(ctx, tenant, taf.id, caseOf, run.id).catch((err) => console.error("door case not tied to its run:", errorKind(err)));
+  if (caseOf) await noteRun(ctx, tenant, taf.id, caseOf.id, caseOf.message, run.id).catch((err) => console.error("door case not tied to its run:", errorKind(err)));
 }
 
 async function addKnock(ctx: DoorsContext, tenant: string, taf: Taf, door: Door, app: DoorApp, a: Arrival): Promise<void> {
@@ -795,6 +795,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       await store.put(doorKeys.unsent(tenant, reply.taf, runID), { ref, reply: { ...reply, run: runID } }, addDays(ctx.now, DOOR.replyDays));
     }
   }
+  if (reply.case) await noteRunEnded(ctx, tenant, reply.taf, reply.case, runID).catch((err) => console.error("door case not told its run ended:", errorKind(err)));
   await forgetReply(ctx, tenant, reply.taf, ref);
 }
 
@@ -986,13 +987,14 @@ export async function answerHeldReply(ctx: DoorsContext, owner: Owner, taf: Taf,
   let text = held.text;
   // The owner's own words: theirs for a writer the taf couldn't answer, or the taf's draft as they edited it, or their
   // own reply in its place (cases.ts). Sent as theirs, with no AI line.
-  const own = action === "send" && (Boolean(held.cant_do) || typeof body.text === "string");
+  const own = action === "send" && (Boolean(held.cant_do) || (typeof body.text === "string" && body.text !== held.text));
   if (own) {
     // The text as the owner typed it, hashed and sent as is.
     const own = typeof body.text === "string" ? body.text : "";
     if (!own.trim() || own.length > MAX_OWN_REPLY) throw new DoorError(400, `text is your own answer, at most ${MAX_OWN_REPLY} characters`);
     if (body.text_sha256 !== textSHA256(own)) throw new DoorError(409, wordsIn(ctx.lang ?? "en").door_reply_changed, "reply_changed");
-    text = own;
+    // An edited draft can still hold the taf's AI line: the owner's own mail doesn't carry it.
+    text = withoutDisclosure(own, taf.writesFor);
   } else if (action === "send" && body.text_sha256 !== textSHA256(held.text)) {
     throw new DoorError(409, wordsIn(ctx.lang ?? "en").door_reply_changed, "reply_changed");
   }

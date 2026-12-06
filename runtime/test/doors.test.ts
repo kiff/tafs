@@ -4121,6 +4121,94 @@ describe("a door's cases", () => {
     expect(c.messages.at(-1).text).toContain("Refunded.");
   });
 
+  it("an edited draft that still holds the AI line goes out without it, and an unchanged one keeps it", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await heldDraft(w);
+    const [row] = (await cases(w)).cases;
+    const draft = (await one(w, row.id)).body.proposal.draft;
+    const edited = draft.text.replace("Refunded the duplicate $180", "Refunded the duplicate $185");
+    const call = signing(w);
+    const sent = await call("POST", `/v1/tafs/${REFUNDS}/cases/${row.id}/actions`, { action: "send", text: edited, text_sha256: createHash("sha256").update(edited).digest("hex") });
+    expect(sent.body.state).toBe("sent");
+    expect(w.outbox[0]!.text).toBe("Refunded the duplicate $185 on order 4471.");
+    expect((await one(w, row.id)).body.messages.at(-1)).toMatchObject({ dir: "out", by: "owner" });
+    // The same text sent back unchanged is the taf's draft, sent as drawn, AI line first.
+    const w2 = world();
+    await emailDoor(w2, "ask");
+    await pairBen(w2);
+    await heldDraft(w2);
+    const [row2] = (await cases(w2)).cases;
+    const d2 = (await one(w2, row2.id)).body.proposal.draft;
+    const call2 = signing(w2);
+    await call2("POST", `/v1/tafs/${REFUNDS}/cases/${row2.id}/actions`, { action: "send", text: d2.text, text_sha256: d2.text_sha256 });
+    expect(w2.outbox[0]!.text).toBe(d2.text);
+    expect(w2.outbox[0]!.text.startsWith("Written by an AI agent.")).toBe(true);
+  });
+
+  it("a taf that doesn't answer through its door leaves the case handled once its run is over, never working for good", async () => {
+    const w = world();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    expect((await send(w, "PUT", `/v1/tafs/${REFUNDS}/results`, { token: "ana", body: { places: ["app"] } })).status).toBe(200);
+    await emailHook(w, mail(w, { from: BEN }));
+    const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    expect((await cases(w)).cases[0]).toMatchObject({ status: "working", actions: [] });
+    await finish(w, run, "Refunded.");
+    const [row] = (await cases(w)).cases;
+    expect(row.status).toBe("handled");
+    expect(ids(row)).toEqual(["archive"]);
+    // The run is tied to the message it answers.
+    expect((await one(w, row.id)).body.messages[0]).toMatchObject({ dir: "in", run: run.id });
+  });
+
+  it("a message taken again goes on its case once, tied to the run that answers it", async () => {
+    const { noteArrival, noteRun } = await import("../src/cloud/doors/cases.js");
+    const w = world();
+    const door = await emailDoor(w, "ask");
+    const ctx = { doors: depsOf(w).doors!, tafs: w.tafs, agents: w.agents.api, push: depsOf(w).push, apns: depsOf(w).apns, now: w.now() } as never;
+    const app = APPS.find((a) => a.id === "email")!;
+    const arrival = (id: string) => ({ route: "r", from: "ben@partner.example", name: "Ben", id, at: NOW.toISOString(), text: "hi", attachments: 0, threadKey: "root-1", thread: {}, proven: true }) as never;
+    const first = await noteArrival(ctx, "t_acme", REFUNDS, { ...door, address: "refunds@tafs.example" }, app, arrival("m1"), {});
+    const again = await noteArrival(ctx, "t_acme", REFUNDS, { ...door, address: "refunds@tafs.example" }, app, arrival("m1"), {});
+    const second = await noteArrival(ctx, "t_acme", REFUNDS, { ...door, address: "refunds@tafs.example" }, app, arrival("m2"), {});
+    expect(again).toEqual(first);
+    expect(second.id).toBe(first.id);
+    // The first message's run lands after the second message: it's still the first's.
+    await noteRun(ctx, "t_acme", REFUNDS, first.id, first.message, "run-1");
+    const kept = w.store.held.get(doorKeys.case("t_acme", REFUNDS, first.id))!.value as { messages: Array<{ id: string; run?: string }> };
+    expect(kept.messages.map((m) => [m.id === first.message, m.run])).toEqual([[true, "run-1"], [false, undefined]]);
+  });
+
+  it("offers nothing that would write back on a door the taf posts to itself", async () => {
+    const { actionsOf } = await import("../src/cloud/doors/cases.js");
+    const c = { id: "c-1", door: "slack", app: "slack", from: "U1", thread: {}, messages: [], runs: ["r1"], knocks: [], at: NOW.toISOString() };
+    const reply = { taf: REFUNDS, door: "slack", run: "r1", to: "U1", thread: {}, attachments: 0, cut: false, at: NOW.toISOString() };
+    const slack = { id: "slack", kind: "slack" } as never;
+    const email = { id: "email", kind: "email" } as never;
+    const draft = { ref: "x", reply, text: "Done.", at: NOW.toISOString() } as never;
+    const cantDo = { ref: "x", reply, text: "", at: NOW.toISOString(), cant_do: "other" } as never;
+    expect(actionsOf({ c, held: draft, working: false, door: slack } as never, NOW)).toEqual(["close"]);
+    expect(actionsOf({ c, held: cantDo, working: false, door: slack } as never, NOW)).toEqual(["close"]);
+    expect(actionsOf({ c, held: draft, working: false, door: email } as never, NOW)).toEqual(["send", "edit", "reply_myself", "close"]);
+  });
+
+  it("keeps at most its newest cases, and a case off the list is gone with it", async () => {
+    const { noteArrival, CASES_KEPT } = await import("../src/cloud/doors/cases.js");
+    const w = world();
+    const door = await emailDoor(w, "ask");
+    const ctx = { doors: depsOf(w).doors!, tafs: w.tafs, agents: w.agents.api, push: depsOf(w).push, apns: depsOf(w).apns, now: w.now() } as never;
+    const app = APPS.find((a) => a.id === "email")!;
+    for (let i = 0; i <= CASES_KEPT; i++) {
+      await noteArrival(ctx, "t_acme", REFUNDS, { ...door, address: "refunds@tafs.example" }, app,
+        { route: "r", from: `w${i}@example.com`, id: `m${i}`, at: NOW.toISOString(), text: "hi", attachments: 0, threadKey: `t${i}`, thread: {} } as never, {});
+    }
+    const kept = [...w.store.held.keys()].filter((k) => k.includes("#door-case#"));
+    expect(kept).toHaveLength(CASES_KEPT);
+    expect((await cases(w)).cases).toHaveLength(CASES_KEPT);
+  });
+
   it("is for the people who manage the taf, and goes with its doors", async () => {
     const w = world();
     await emailDoor(w, "ask");

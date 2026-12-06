@@ -616,3 +616,37 @@ taf's setup, never a missing app), **Answer them yourself** (the owner's own
 words, sent with Send, which signs the SHA-256 of the text exactly as typed), and **Ignore** (discard). The owner's
 phones are told at once; Needs you's count and the door's `reply_line` leave it out until the apps draw `unanswered`,
 so the count never differs from the list. The writer gets nothing until the owner acts.
+
+## Cases
+
+Each mail thread that comes through a door is one case (`doors/cases.ts`), served the same way to every app. A case is
+grouped by its door, its sender and its thread's root, as the thread's chat is: a stranger's knock, the run that answers
+a paired sender's message and the reply sent all go on one timeline. The owner's own mail to their door goes on in their
+chat and makes no case. Only the people who manage the taf read or act on its cases; someone it's only shared with
+reads `{cases: []}`.
+
+- **Status**, from the case's state only: `waiting_on_you` (a held draft, a writer the taf couldn't answer, or an open
+  knock), `working` (the taf's run is on it), `handled`, `waiting_on_them` (from the proposal step on) and `closed`.
+- **The proposal:** `draft` (the taf's held reply: `to`, the thread's sender only, `subject`, `text` and its
+  `text_sha256`) or `needs_you` (what the taf couldn't do, or a knock). The taf's own one-line reason, once it writes one,
+  comes as `reason: {by: "taf", label, text}`: plain text on one line, with no control, line-separator or direction
+  character, no Markdown and nothing live, cut at 200 characters, labelled as the taf's ("Note from Refunds"). It never
+  decides an action.
+- **Actions**, as `{id, label}`, the only buttons an app draws, from the state alone:
+  - a draft: `send`, `edit` (the app's editor; the edited text goes with `send`), `reply_myself`, `close`;
+  - a writer the taf couldn't answer: `connect_app` (for `no_app`), `reply_myself`, `close`;
+  - a knock: `pair` (only a sender the door proved, not yet paired), `do_it` (a knock with text), `close`;
+  - handled: `archive`; archived, within 30 days: `undo`.
+  Send, Edit and Reply myself are offered only on doors tafs cloud sends through (email, WhatsApp).
+- **Taking one:** `POST /v1/tafs/{id}/cases/{case}/actions` with `{action, text?, text_sha256?, say?}`. An action the
+  case doesn't offer now is 409 `action_not_offered`, so a stale screen never sends. `send` and `reply_myself` are signed
+  on the phone, as a held reply's Send is, and bound to the SHA-256 of the text sent: the draft as drawn, or the owner's
+  text. Text that differs from the draft is the owner's own and goes out with no AI line, the taf's line taken off if
+  the edit kept it. `archive` answers `undo_until`. Send, Reply myself, Pair and Do it are 409 `drive_on` while Coach
+  drives the app.
+- **What a case keeps:** who wrote, the subject, each message's direction, time, attachment count and sender check,
+  which knock or run it went with, each reply's recipient and who sent it, and how it was closed. The mail itself (an
+  incoming message's text and attachment names, each reply as sent) only where `DOORS_KEEP_CASES` is `on`, which waits for
+  the privacy page, the doors' impact assessment and the account export to name it; until then a knock's text is read
+  from the knock. A case is kept 30 days after its latest change, the newest 100 per taf, and goes with the taf's doors
+  ([data.md](data.md)).

@@ -43,6 +43,8 @@ export const REASON_CHARS = 200;
 const ATTACHMENT_NAMES = { most: 20, chars: 120 } as const;
 
 export interface CaseMessage {
+  /** Incoming: the message's own id, hashed, so a message taken again goes on its case once. */
+  id?: string;
   dir: "in" | "out";
   from: string;
   name?: string;
@@ -75,6 +77,8 @@ export interface Case {
   thread: ThreadRef;
   messages: CaseMessage[];
   runs: string[];
+  /** The runs whose answer tafs cloud settled: their work is over, whatever became of the reply. */
+  ended?: string[];
   knocks: string[];
   closed?: { at: string; how: "close" | "archive"; undo_until?: string };
   at: string;
@@ -97,7 +101,14 @@ async function writeCase(ctx: DoorsContext, tenant: string, taf: string, id: str
   const until = addDays(ctx.now, DOOR.threadDays);
   const next = await update<Case>(store, doorKeys.case(tenant, taf, id), change, until);
   if (next) {
-    await update<{ ids: string[] }>(store, doorKeys.cases(tenant, taf), (read) => ({ ids: [id, ...(read?.ids ?? []).filter((x) => x !== id)].slice(0, CASES_KEPT) }), until);
+    let dropped: string[] = [];
+    await update<{ ids: string[] }>(store, doorKeys.cases(tenant, taf), (read) => {
+      const ids = [id, ...(read?.ids ?? []).filter((x) => x !== id)];
+      dropped = ids.slice(CASES_KEPT);
+      return { ids: ids.slice(0, CASES_KEPT) };
+    }, until);
+    // A case that falls off the list goes with it, so the list names every case kept and removing the taf removes all.
+    for (const old of dropped) await store.remove(doorKeys.case(tenant, taf, old));
   }
   return next;
 }
@@ -106,12 +117,13 @@ async function writeCase(ctx: DoorsContext, tenant: string, taf: string, id: str
  * A message that came through a door goes on its case, made if it's the thread's first: as a knock (`knock`), or as a
  * key's message whose run answers it (`run`, added once the run started). A new message opens a closed case again.
  */
-export async function noteArrival(ctx: DoorsContext, tenant: string, taf: string, door: Door, app: DoorApp, a: Arrival, link: { knock?: string; run?: string }): Promise<string> {
+export async function noteArrival(ctx: DoorsContext, tenant: string, taf: string, door: Door, app: DoorApp, a: Arrival, link: { knock?: string; run?: string }): Promise<{ id: string; message: string }> {
   const id = caseID(door.id, a.from, a.threadKey);
+  const messageID = createHash("sha256").update(["case-message", a.route, a.from, a.id].join("\u0000")).digest("base64url").slice(0, 16);
   const keep = await keepsMail(ctx);
   const names = keep ? (a.attachmentNames ?? []).slice(0, ATTACHMENT_NAMES.most).map((n) => oneLine(n, ATTACHMENT_NAMES.chars)).filter(Boolean) : [];
   const message: CaseMessage = {
-    dir: "in", from: a.from, ...(a.name ? { name: a.name } : {}), to: door.address,
+    id: messageID, dir: "in", from: a.from, ...(a.name ? { name: a.name } : {}), to: door.address,
     // tafs cloud's own mail keeps no subject or text anywhere (a sign-in code is in one of them).
     ...(a.subject && !a.ours ? { subject: a.subject } : {}),
     ...(keep && !a.ours && a.text ? { text: cut(a.text).text } : {}),
@@ -124,7 +136,8 @@ export async function noteArrival(ctx: DoorsContext, tenant: string, taf: string
   await writeCase(ctx, tenant, taf, id, (read) => {
     const c: Case = read ?? { id, door: door.id, app: app.id, from: a.from, ...(a.name ? { name: a.name } : {}), ...(a.subject && !a.ours ? { subject: a.subject } : {}),
       thread: a.thread, messages: [], runs: [], knocks: [], at: message.at };
-    c.messages = [...c.messages, message].slice(-CASE_MESSAGES);
+    // A message taken again (a provider's retry, a message held for credits and replayed) is the same message.
+    if (!c.messages.some((m) => m.id === messageID)) c.messages = [...c.messages, message].slice(-CASE_MESSAGES);
     if (link.knock && !c.knocks.includes(link.knock)) c.knocks = [...c.knocks, link.knock];
     if (link.run && !c.runs.includes(link.run)) c.runs = [...c.runs, link.run];
     c.thread = a.thread;
@@ -132,16 +145,25 @@ export async function noteArrival(ctx: DoorsContext, tenant: string, taf: string
     c.at = message.at;
     return c;
   });
-  return id;
+  return { id, message: messageID };
 }
 
-/** The run started for a case's message, once kiff/agents named it. */
-export async function noteRun(ctx: DoorsContext, tenant: string, taf: string, id: string, run: string): Promise<void> {
+/** The run started for a case's message, once kiff/agents named it: tied to that message, by its id. */
+export async function noteRun(ctx: DoorsContext, tenant: string, taf: string, id: string, message: string, run: string): Promise<void> {
   await writeCase(ctx, tenant, taf, id, (c) => {
     if (!c) return undefined;
     if (!c.runs.includes(run)) c.runs = [...c.runs, run];
-    const last = c.messages.at(-1);
-    if (last?.dir === "in" && !last.run && !last.knock) last.run = run;
+    const m = c.messages.find((x) => x.id === message);
+    if (m) m.run = run;
+    return c;
+  });
+}
+
+/** tafs cloud settled a case's run (its reply sent, held, said not sent, or none due): its work is over. */
+export async function noteRunEnded(ctx: DoorsContext, tenant: string, taf: string, id: string, run: string): Promise<void> {
+  await writeCase(ctx, tenant, taf, id, (c) => {
+    if (!c) return undefined;
+    if (!(c.ended ?? []).includes(run)) c.ended = [...(c.ended ?? []), run].slice(-CASE_MESSAGES);
     return c;
   });
 }
@@ -203,14 +225,33 @@ interface CaseState {
   door?: Door;
 }
 
-async function stateOf(ctx: DoorsContext, tenant: string, taf: string, c: Case): Promise<CaseState> {
+/** What a taf's cases are read against, read once for all of them. */
+interface DoorState {
+  held: HeldReply[];
+  knocks: Knock[];
+  sent: Awaited<ReturnType<typeof sentOf>>;
+  doors: Door[];
+}
+
+async function doorStateOf(ctx: DoorsContext, tenant: string, taf: string): Promise<DoorState> {
   const { store } = ctx.doors;
   const [held, knocks, sent, doors] = await Promise.all([heldRepliesOf(store, tenant, taf), knocksOf(store, tenant, taf), sentOf(store, tenant, taf), doorsOf(store, tenant, taf)]);
-  const h = held.filter((x) => c.runs.includes(x.reply.run)).at(-1);
-  const knock = knocks.filter((k) => c.knocks.includes(k.id) && k.state === "open").at(-1);
+  return { held, knocks, sent, doors };
+}
+
+function stateOf(d: DoorState, c: Case): CaseState {
+  const h = d.held.filter((x) => c.runs.includes(x.reply.run)).at(-1);
+  const knock = d.knocks.filter((k) => c.knocks.includes(k.id) && k.state === "open").at(-1);
   const last = c.runs.at(-1);
-  const working = !!last && !h && !sent.some((s) => s.run === last && s.status !== "held");
-  return { c, ...(h ? { held: h } : {}), ...(knock ? { knock } : {}), working, ...(doors.find((d) => d.id === c.door) ? { door: doors.find((d) => d.id === c.door)! } : {}) };
+  // At work until tafs cloud settled the run's answer, or a reply of it went or was said not sent.
+  const working = !!last && !h && !(c.ended ?? []).includes(last) && !d.sent.some((s) => s.run === last && s.status !== "held");
+  const door = d.doors.find((x) => x.id === c.door);
+  return { c, ...(h ? { held: h } : {}), ...(knock ? { knock } : {}), working, ...(door ? { door } : {}) };
+}
+
+/** Whether tafs cloud itself sends through this door, so the owner's words can go back through it. */
+function sendsThrough(door: Door | undefined): boolean {
+  return door?.kind === "email" || door?.kind === "whatsapp";
 }
 
 /**
@@ -220,8 +261,11 @@ async function stateOf(ctx: DoorsContext, tenant: string, taf: string, c: Case):
 export function actionsOf(s: CaseState, now: Date): CaseActionID[] {
   const { c, held, knock } = s;
   if (c.closed) return c.closed.how === "archive" && c.closed.undo_until && Date.parse(c.closed.undo_until) > now.getTime() ? ["undo"] : [];
-  if (held && !held.cant_do) return ["send", "edit", "reply_myself", "close"];
-  if (held?.cant_do) return [...(held.cant_do === "no_app" ? ["connect_app" as const] : []), "reply_myself", "close"];
+  // Send, Edit and Reply myself only where tafs cloud sends through the door; on a door the taf posts to itself (Slack,
+  // Telegram), nothing of the owner's would reach the writer.
+  const writes = sendsThrough(s.door);
+  if (held && !held.cant_do) return writes ? ["send", "edit", "reply_myself", "close"] : ["close"];
+  if (held?.cant_do) return [...(held.cant_do === "no_app" ? ["connect_app" as const] : []), ...(writes ? ["reply_myself" as const] : []), "close"];
   if (knock) {
     return [
       ...(knock.proof === "pass" && !knock.ours && !knock.paired ? ["pair" as const] : []),
@@ -284,7 +328,8 @@ function rowOf(s: CaseState, w: Words, taf: Taf, now: Date) {
 /** The taf's cases for Activity: waiting on the owner first, then the rest by their latest activity. */
 export async function listCases(ctx: DoorsContext, owner: Owner, taf: Taf) {
   const w = wordsIn(ctx.lang ?? "en");
-  const states = await Promise.all((await casesOf(ctx, owner.tenant, taf.id)).map((c) => stateOf(ctx, owner.tenant, taf.id, c)));
+  const [all, d] = await Promise.all([casesOf(ctx, owner.tenant, taf.id), doorStateOf(ctx, owner.tenant, taf.id)]);
+  const states = all.map((c) => stateOf(d, c));
   const rows = states.map((s) => rowOf(s, w, taf, ctx.now));
   const order: Record<CaseStatus, number> = { waiting_on_you: 0, working: 1, waiting_on_them: 2, handled: 3, closed: 4 };
   rows.sort((a, b) => order[a.status] - order[b.status] || b.at.localeCompare(a.at));
@@ -296,8 +341,9 @@ export async function doorCaseView(ctx: DoorsContext, owner: Owner, taf: Taf, id
   const c = (await ctx.doors.store.get(doorKeys.case(owner.tenant, taf.id, id))) as Case | undefined;
   if (!c) throw new DoorError(404, "no such case");
   const w = wordsIn(ctx.lang ?? "en");
-  const s = await stateOf(ctx, owner.tenant, taf.id, c);
-  const knocks = await knocksOf(ctx.doors.store, owner.tenant, taf.id);
+  const d = await doorStateOf(ctx, owner.tenant, taf.id);
+  const s = stateOf(d, c);
+  const knocks = d.knocks;
   // A knock already keeps its text: its message reads it from there.
   const messages = c.messages.map((m) => {
     const k = m.knock && !m.text ? knocks.find((x) => x.id === m.knock) : undefined;
@@ -320,7 +366,7 @@ export async function actOnCase(ctx: DoorsContext, owner: Owner, taf: Taf, id: s
   if (typeof action !== "string" || !(CASE_ACTIONS as readonly string[]).includes(action)) throw new DoorError(400, `action is one of ${CASE_ACTIONS.join(", ")}`);
   if (action === "edit") throw new DoorError(400, "edit is the app's: send the edited text with send");
   if (action === "connect_app") throw new DoorError(400, "connect_app opens Coach's add-app flow in the app");
-  const s = await stateOf(ctx, owner.tenant, taf.id, c);
+  const s = stateOf(await doorStateOf(ctx, owner.tenant, taf.id), c);
   if (!actionsOf(s, ctx.now).includes(action as CaseActionID)) throw new DoorError(409, "this case doesn't offer that now: read it again", "action_not_offered");
   const close = (how: "close" | "archive") => writeCase(ctx, owner.tenant, taf.id, id, (x) => (x ? {
     ...x, closed: { at: ctx.now.toISOString(), how, ...(how === "archive" ? { undo_until: addDays(ctx.now, CASE_UNDO_DAYS).toISOString() } : {}) },

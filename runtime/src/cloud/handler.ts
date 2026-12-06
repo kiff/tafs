@@ -14459,7 +14459,9 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
 /**
  * A door's cases (doors/cases.ts): for the people who manage the taf, as its doors are. The actions are taken only as
  * the case offers them now. Send and Reply myself write to someone outside, so they take the phone's signature, as a
- * held reply's Send does, and every tap but closing or archiving is the person's own, never while Coach drives.
+ * held reply's Send does. Send, Reply myself, Pair and Do it are the person's own taps, never while Coach drives; Close
+ * (which sends nothing: it discards a held reply or ignores a knock, as those routes allow during a drive), Archive and
+ * Undo stay open.
  */
 async function caseRoute(event: HTTPEvent, method: string, parts: string[], me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
   if (!deps.doors) throw new HTTPError(404, "not found");
