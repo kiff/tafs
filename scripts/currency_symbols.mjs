@@ -7,6 +7,9 @@
 // Signs alone ("€", "₩") are already a price by their Unicode class, and codes ("PLN") by ICU's list, so neither is here.
 // A lone cased letter ("R", "Q", "P.") is left out: the page's own language already brings the narrow ones every
 // language has (`symbolsIn`), and taken from every other language too it would refuse more sizes and pages than prices.
+// So is a symbol that is a whole word in the app's own shipped words (app/strings, every language): "Le" (the leone, and
+// French's "Le 5 décembre"), "den" (the denar, and German's "Montag, den 5. Mai"), "lei", "din". On a page in its own
+// currency's language it still counts (`symbolsIn`); taken from every other language it would refuse dates, not prices.
 //
 // The list goes into vectors/browser-read.json (`currency_symbols`) and into the Chrome reader (chrome/src/page.js); the
 // hosted reader keeps a byte-identical copy of both, and a test in each fails when its copy isn't the vector's.
@@ -14,14 +17,33 @@
 //   node scripts/currency_symbols.mjs          write both
 //   node scripts/currency_symbols.mjs --check  fail if either differs from what this ICU gives
 //
-// Run it again when Node's ICU moves to a newer CLDR.
+// Run it again when Node's ICU moves to a newer CLDR, or when the shipped words gain or lose such a word.
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 
 const root = new URL("..", import.meta.url);
 const VECTOR = new URL("vectors/browser-read.json", root);
 const PAGE = new URL("chrome/src/page.js", root);
 const BIDI_MARKS = /[\u200e\u200f\u061c\u2066-\u2069]/g;
+const STRINGS = new URL("app/strings/", root);
+
+/** Every whole word in the app's shipped words, in every language, as written and without a final dot. */
+function shippedWords() {
+  const words = new Set();
+  const add = (value) => {
+    if (typeof value === "string") {
+      for (const word of value.split(/[^\p{L}\p{M}.]+/u)) for (const w of [word, word.replace(/\.+$/, "")]) if (w) words.add(w);
+    } else if (value && typeof value === "object") {
+      for (const v of Object.values(value)) add(v);
+    }
+  };
+  for (const lang of readdirSync(STRINGS)) {
+    if (!statSync(new URL(lang, STRINGS)).isDirectory()) continue;
+    const dir = new URL(`${lang}/`, STRINGS);
+    for (const file of readdirSync(dir)) if (file.endsWith(".json")) add(JSON.parse(readFileSync(new URL(file, dir), "utf8")));
+  }
+  return words;
+}
 
 /** Every language ICU formats numbers in, by its two-letter code. */
 function languages() {
@@ -46,6 +68,7 @@ function speaks(sym) {
 export function currencySymbols() {
   const codes = Intl.supportedValuesOf("currency");
   const langs = languages();
+  const words = shippedWords();
   const found = new Set();
   for (const currency of codes) {
     const region = currency.slice(0, 2);
@@ -62,7 +85,7 @@ export function currencySymbols() {
           }
           sym = (sym || "").replace(BIDI_MARKS, "").trim();
           if (!sym || sym === currency || !/\p{L}/u.test(sym)) continue;
-          for (const s of [sym, sym.replace(/\.$/, "")]) if (s && speaks(s)) found.add(s);
+          for (const s of [sym, sym.replace(/\.$/, "")]) if (s && speaks(s) && !words.has(s)) found.add(s);
         }
       }
     }

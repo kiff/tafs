@@ -898,8 +898,11 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
   лв." on an English page, "1,200 ر.س", with or without its abbreviation dot); or a currency as ICU writes it in the
   element's, the page's or the browser's language, its long name included (the `currency` parts of `formatToParts`:
   "1299,00 zł", "499 kr", "1,200円"). `currency_symbols` is generated from Node's ICU by `scripts/currency_symbols.mjs`,
-  never typed, and a test holds the reader's copy to it; a lone cased letter ("R", "Q") isn't in it, since the page's
-  language brings those. CLDR doesn't write the won as 원 (its symbol is ₩, and 원 is only inside "대한민국 원") or the lira
+  never typed, and a test holds the reader's copy to it. A lone cased letter ("R", "Q") isn't in it, since the page's
+  language brings those, and neither is a symbol that is a whole word in the app's shipped words (`app/strings`, every
+  language): "Le" (the leone; French's "Le 5 décembre"), "den" (the denar; German's "Montag, den 5. Mai"), "lei", "din",
+  "ден". Each still counts on a page in its own currency's language. Run the script again when CLDR or the shipped words
+  change. CLDR doesn't write the won as 원 (its symbol is ₩, and 원 is only inside "대한민국 원") or the lira
   as TL (₺), so those two are left to the markup rule and the send fence; the vector says so. A next-page link whose
   query key holds `token`, or a wiki's `?action=history`, is refused like any token or `action`: a key's name never
   allows, and the vector records that cost.
