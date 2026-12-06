@@ -109,7 +109,50 @@ export function silencing(sender: Sender): Sender {
 export function sendNotification(sender: Sender, device: Device, n: Notification): Promise<"sent" | "gone" | "failed"> {
   // Nothing shows on a phone that turned the kind off, or registered for background pushes only.
   if (n.kind === "alert" && (device.alerts === false || (n.preference && device.kinds?.[n.preference] === false))) return Promise.resolve("sent");
-  return sender.send(device, quietFor(device, n));
+  return sender.send(device, inDirectionFor(device, quietFor(device, n)));
+}
+
+/**
+ * Direction marks that may already open a line: they're taken out before the line's own mark goes in, so it's never
+ * doubled. An isolate or embedding stays whole, with its closing character: the mark before it decides the direction.
+ */
+const LEADING_MARKS = /^[\u061c\u200e\u200f]+/u;
+
+/** A letter of a script written right to left: only a line that has one is marked, so a taf named "Refunds!" alone keeps its "!" at the end. */
+const RIGHT_TO_LEFT_LETTER = /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Samaritan}\p{Script=Mandaic}\p{Script=Adlam}\p{Script=Hanifi_Rohingya}]/u;
+
+/** Whether a language is written right to left, from CLDR's own data (Intl.Locale's text info), not a list of ours. */
+export function rightToLeft(lang: string): boolean {
+  try {
+    const l = new Intl.Locale(lang) as Intl.Locale & { getTextInfo?: () => { direction?: string }; textInfo?: { direction?: string } };
+    return (l.getTextInfo?.() ?? l.textInfo)?.direction === "rtl";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * `n` as it reaches `device`: on an iPhone, iPad or Mac whose language runs right to left, an alert's title, subtitle and
+ * body each start with U+200F when they hold a right-to-left letter. iOS lays a notification out by its first strong
+ * letter, and no app code runs in between (only a held call's push passes through the app's extension), so "taf بانتظارك"
+ * or a line that starts with a taf's name would read left to right. A line with no right-to-left letter, such as a title
+ * that is a taf's English name alone, is left as it is. Android builds its notifications in the app, which sets their
+ * direction itself.
+ */
+export function inDirectionFor(device: Device, n: Notification): Notification {
+  const aps = n.payload.aps as Record<string, unknown> | undefined;
+  if (device.platform === "android" || n.kind !== "alert" || !aps || !rightToLeft(deviceLang(device))) return n;
+  const mark = (s: unknown) => {
+    if (typeof s !== "string" || !RIGHT_TO_LEFT_LETTER.test(s)) return s;
+    return `\u200f${s.replace(LEADING_MARKS, "")}`;
+  };
+  const a = aps.alert;
+  const alert = typeof a === "string"
+    ? mark(a)
+    : a && typeof a === "object"
+      ? { ...(a as Record<string, unknown>), ...Object.fromEntries((["title", "subtitle", "body"] as const).filter((k) => k in (a as object)).map((k) => [k, mark((a as Record<string, unknown>)[k])])) }
+      : a;
+  return { ...n, payload: { ...n.payload, aps: { ...aps, alert } } };
 }
 
 /** `n` as it reaches `device`: as sent, or quiet where the phone asked for no sound. */
