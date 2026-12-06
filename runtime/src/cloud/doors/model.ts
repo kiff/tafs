@@ -255,7 +255,7 @@ export interface HeldReply {
   /** For `needs_setup`, what the taf needs from the owner, from a closed list: never its own words. */
   needs?: Need[];
   /**
-   * The taf's one-line reason for what it proposes, in its own words (work#358 §5.2): written after reading a stranger's
+   * The taf's one-line reason for what it proposes, in its own words: written after reading a stranger's
    * mail, so served only as the taf's, as plain text, and never deciding which actions a case offers (cases.ts).
    */
   reason?: string;

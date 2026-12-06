@@ -10,13 +10,13 @@ import { type Arrival, DOOR, type Door, doorKeys, type HeldReply, type Knock, ty
 import { cut } from "./text.js";
 
 /**
- * A door's cases (work#358): each mail conversation that came through a door, as one thread the apps draw the same way
+ * A door's cases: each mail conversation that came through a door, as one thread the apps draw the same way
  * for every taf. A case is grouped by its door, its sender and its thread's root, as the thread's chat is: a stranger's
  * knock, the run that answers a key's message and the reply sent all go on one timeline. Its status and its actions
  * are tafs cloud's: the apps draw buttons only from `actions`, never from the status, and never from the taf's words.
  *
  * What a case keeps of the mail itself (the text, attachment names, a reply as sent) is kept only where cases keep mail
- * (DoorsConfig.keepCases), once the privacy page, the door's DPIA and the account export name it (work#358 §6). Until
+ * (DoorsConfig.keepCases), once the privacy page, the door's DPIA and the account export name it. Until
  * then a case keeps who wrote, the subject and what happened, and its timeline reads the text from the knock that
  * already keeps it.
  */
@@ -175,7 +175,7 @@ export async function removeCases(ctx: DoorsContext, tenant: string, taf: string
 }
 
 /**
- * The taf's one-line reason, as every app shows it (qa-kiff's three guards, work#358 §5.2): plain text on one line, no
+ * The taf's one-line reason, as every app shows it (its three guards): plain text on one line, no
  * control, line-separator or direction character, no Markdown, and no link, domain or address left live, cut at
  * REASON_CHARS. It is served apart, as the taf's, and never read to decide anything.
  */

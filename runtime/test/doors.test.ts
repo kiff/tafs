@@ -4080,7 +4080,7 @@ describe("a door's cases", () => {
     expect((await act(w, "c-nope", { action: "close" })).status).toBe(404);
   });
 
-  // qa-kiff's three guards on the taf's reason (work#358 §5.2).
+  // The three guards on the taf's reason: plain text on one line, labelled the taf's, never deciding the actions.
   it("shows the taf's reason as plain text on one line, labelled the taf's, and never lets it decide the actions", async () => {
     const w = world();
     await emailDoor(w, "ask");
