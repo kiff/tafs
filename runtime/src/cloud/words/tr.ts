@@ -66,6 +66,7 @@ export const tr: Words = {
   doing_connection: "Bağlantı üzerinde çalışıyorum…",
   step_connection_not_yet: (vendor: string) => vendor ? `Coach ${vendor} uygulamasını henüz bağlayamadı` : "Coach uygulamayı henüz bağlayamadı",
   step_connection_why_cant: (vendor: string) => vendor ? `${vendor}, verilen erişimle buna izin vermiyor.` : "Uygulama, verilen erişimle buna izin vermiyor.",
+  step_connection_why_not_served: (vendor: string) => vendor ? `tafs bu adımı ${vendor} ile yapmıyor. Hiçbir şey gönderilmedi ve yeniden oturum açmak bunu değiştirmez.` : "tafs bu adımı uygulamayla yapmıyor. Hiçbir şey gönderilmedi ve yeniden oturum açmak bunu değiştirmez.",
   step_connection_why_sign_in: (vendor: string) => vendor ? `${vendor} oturum açma işlemi tamamlanmadı.` : "Oturum açma işlemi tamamlanmadı.",
   step_connection_why_draft: (vendor: string) => vendor ? `tafs bunu ${vendor} uygulamasında yalnızca taslak olarak oluşturur: tamamlamak veya göndermek size kalır.` : "tafs bunu yalnızca taslak olarak oluşturur: tamamlamak veya göndermek uygulamada size kalır.",
   step_connection_why_later: (vendor: string) => vendor ? `${vendor} zamanında yanıt vermedi.` : "Uygulama zamanında yanıt vermedi.",

@@ -70,6 +70,7 @@ export const de: Words = {
   doing_connection: "Ich arbeite an der Verbindung…",
   step_connection_not_yet: (vendor: string) => vendor ? `Coach konnte ${vendor} noch nicht verbinden` : "Coach konnte die App noch nicht verbinden",
   step_connection_why_cant: (vendor: string) => vendor ? `${vendor} erlaubt das mit dem gewährten Zugriff nicht.` : "Die App erlaubt das mit dem gewährten Zugriff nicht.",
+  step_connection_why_not_served: (vendor: string) => vendor ? `tafs macht diesen Schritt mit ${vendor} nicht. Es wurde nichts gesendet, und eine neue Anmeldung ändert daran nichts.` : "tafs macht diesen Schritt mit der App nicht. Es wurde nichts gesendet, und eine neue Anmeldung ändert daran nichts.",
   step_connection_why_sign_in: (vendor: string) => vendor ? `Die Anmeldung bei ${vendor} wurde nicht abgeschlossen.` : "Die Anmeldung wurde nicht abgeschlossen.",
   step_connection_why_draft: (vendor: string) => vendor ? `tafs erstellt das in ${vendor} nur als Entwurf: Abschließen oder Senden bleibt bei dir, in ${vendor}.` : "tafs erstellt das nur als Entwurf: Abschließen oder Senden bleibt bei dir, in der App.",
   step_connection_why_later: (vendor: string) => vendor ? `${vendor} hat nicht rechtzeitig geantwortet.` : "Die App hat nicht rechtzeitig geantwortet.",

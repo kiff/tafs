@@ -76,7 +76,7 @@
   "coach.conversation_not_loaded": "לא ניתן היה לטעון את השיחה: {why}",
   "coach.conversations": "השיחות של Coach",
   "coach.couldnt_start": "לא ניתן היה להתחיל. {why}",
-  "coach.details_closed": "▸ פרטים",
+  "coach.details_closed": "◂ פרטים",
   "coach.details_open": "▾ פרטים",
   "coach.did_not_go_through_nothing": "זה לא עבר. שום דבר לא חובר.",
   "coach.did_not_go_through_sign": "לא עבר · כניסה",
