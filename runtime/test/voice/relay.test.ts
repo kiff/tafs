@@ -1,0 +1,205 @@
+import { afterEach, test } from "vitest";
+import assert from "node:assert/strict";
+import type { AddressInfo } from "node:net";
+import type http from "node:http";
+import { liveConfig, type LiveConfig } from "../../src/voice/live.js";
+import { contract } from "../contract.js";
+import { relayServer, type OpenVoice, type RelayDeps } from "../../src/voice/relay.js";
+import type { LiveEvent } from "../../src/voice/responses.js";
+
+const live = liveConfig({ host: "kiff-voice.services.ai.azure.com" }) as LiveConfig;
+const servers: http.Server[] = [];
+afterEach(() => servers.splice(0).forEach((s) => s.close()));
+
+const until = async (ok: () => boolean, ms = 3000) => {
+  const end = Date.now() + ms;
+  while (!ok()) {
+    if (Date.now() > end) throw new Error("timed out");
+    await new Promise((r) => setTimeout(r, 10));
+  }
+};
+
+/** A fake tafs cloud and KIFF: each request recorded by path, with the headers that matter. */
+function fakeAPIs(over: { redeem?: number; check?: (n: number) => Response } = {}) {
+  const calls: { path: string; auth: string; credential: string; body: Record<string, unknown> }[] = [];
+  let checks = 0;
+  const f = (async (url: string | URL, init: RequestInit = {}) => {
+    const u = new URL(String(url));
+    const h = new Headers(init.headers);
+    const body = init.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : {};
+    calls.push({ path: u.pathname, auth: h.get("authorization") ?? "", credential: h.get("tafs-voice-call") ?? "", body });
+    const json = (status: number, j: unknown) => new Response(JSON.stringify(j), { status, headers: { "content-type": "application/json" } });
+    if (u.pathname === "/v1/voice/redeem") {
+      if (over.redeem) return json(over.redeem, { code: "ticket_unknown" });
+      return json(200, { call: "call1", taf: "taf1", agent: "a1", lang: "en-GB", car: false, credential: "call1.secret", max_seconds: 600, expires_at: "", check_every_seconds: 15 });
+    }
+    if (u.pathname.endsWith("/conversation")) return json(200, { results: [] });
+    if (u.pathname.endsWith("/check")) return over.check ? over.check(++checks) : json(200, { left_seconds: 500, seconds: 1 });
+    if (u.pathname.endsWith("/end")) return json(200, { ended: true });
+    if (u.pathname.endsWith("/messages/stream")) {
+      const sse = 'event: session\ndata: {"session":"s1","run":"r1"}\n\nevent: text\ndata: {"text":"Done."}\n\nevent: end\ndata: {"status":"COMPLETED"}\n\n';
+      return new Response(sse, { status: 200, headers: { "content-type": "text/event-stream" } });
+    }
+    return json(200, {});
+  }) as typeof fetch;
+  return { f, calls };
+}
+
+/** A fake Voice Live: it confirms the session, records what it's sent, and can speak events back. */
+function fakeVoice() {
+  const sent: LiveEvent[] = [];
+  const opened: { url: string; token: string }[] = [];
+  let emit: ((ev: LiveEvent) => void) | null = null;
+  const open: OpenVoice = async (url, token, on) => {
+    opened.push({ url, token });
+    emit = on.event;
+    return {
+      send: (ev) => {
+        sent.push(ev);
+        if (ev.type === "session.update") setTimeout(() => on.event({ type: "session.updated" }), 0);
+      },
+      close: () => undefined,
+    };
+  };
+  return { open, sent, opened, emit: (ev: LiveEvent) => emit?.(ev) };
+}
+
+async function relay(over: Partial<RelayDeps> & { apis?: ReturnType<typeof fakeAPIs> } = {}) {
+  const apis = over.apis ?? fakeAPIs();
+  const voice = fakeVoice();
+  const logs: Record<string, string | number>[] = [];
+  const server = relayServer({
+    endpoints: { tafs: "https://tafs.test", stream: "https://stream.test", kiff: "https://kiff.test" },
+    live,
+    relayToken: async () => "relay-token",
+    voiceToken: async () => "voice-token",
+    openVoice: voice.open,
+    fetch: apis.f,
+    log: (x) => logs.push(x),
+    timing: { helloMs: 200, cancelWindowMs: 50, checkMs: 100 },
+    ...over,
+  });
+  servers.push(server);
+  await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
+  const port = (server.address() as AddressInfo).port;
+  const ws = new WebSocket(`ws://127.0.0.1:${port}/v1/call`);
+  ws.binaryType = "arraybuffer";
+  const got: unknown[] = [];
+  let closed: number | null = null;
+  ws.onmessage = (m) => got.push(typeof m.data === "string" ? JSON.parse(m.data) : { binary: (m.data as ArrayBuffer).byteLength });
+  ws.onclose = (e) => (closed = e.code);
+  await new Promise<void>((ok, no) => ((ws.onopen = () => ok()), (ws.onerror = () => no(new Error("no socket")))));
+  return { ws, got, closed: () => closed, apis, voice, logs };
+}
+
+const hello = JSON.stringify({ type: "hello", ticket: "tk", voice_session: "vs" });
+
+test("no hello in time: the socket closes, and nothing is redeemed or opened at Azure", async () => {
+  const r = await relay();
+  await until(() => r.closed() !== null);
+  assert.equal(r.closed(), 1008);
+  assert.equal(r.apis.calls.length, 0);
+  assert.equal(r.voice.opened.length, 0);
+});
+
+test("a first message that isn't a hello closes the socket before Azure", async () => {
+  const r = await relay();
+  r.ws.send(JSON.stringify({ type: "audio" }));
+  await until(() => r.closed() !== null);
+  assert.equal(r.voice.opened.length, 0);
+});
+
+test("a ticket tafs cloud won't redeem never reaches Azure", async () => {
+  const r = await relay({ apis: fakeAPIs({ redeem: 401 }) });
+  r.ws.send(hello);
+  await until(() => r.closed() !== null);
+  assert.equal(r.closed(), 1008);
+  assert.equal(r.apis.calls[0]!.auth, "Bearer relay-token");
+  assert.equal(r.voice.opened.length, 0);
+});
+
+test("a call: redeemed with the relay's token, Voice Live opened with its own, the session set, audio through, a spoken send with the call's credential, then the hang-up", async () => {
+  // The call's own send window, so the contract shows what an app gets.
+  const r = await relay({ timing: { helloMs: 200, checkMs: 100 } });
+  r.ws.send(hello);
+  await until(() => r.voice.sent.some((e) => e.type === "session.update"));
+  assert.deepEqual(r.apis.calls[0]!.body, { ticket: "tk", voice_session: "vs" });
+  assert.equal(r.voice.opened[0]!.token, "voice-token");
+  assert.match(r.voice.opened[0]!.url, /^wss:\/\/kiff-voice\.services\.ai\.azure\.com\/voice-live\/realtime\?/);
+  await until(() => r.got.some((m) => (m as { state?: string }).state === "listening"));
+
+  r.ws.send(new Uint8Array(960));
+  await until(() => r.voice.sent.some((e) => e.type === "input_audio_buffer.append"));
+
+  r.voice.emit({ type: "input_audio_buffer.speech_started" });
+  r.voice.emit({ type: "input_audio_buffer.speech_stopped", item_id: "i1" });
+  r.voice.emit({ type: "conversation.item.input_audio_transcription.completed", item_id: "i1", transcript: "Book the dentist" });
+  r.voice.emit({ type: "response.function_call_arguments.done", name: "send_to_taf", call_id: "c1", arguments: JSON.stringify({ request: "note" }) });
+  await until(() => r.apis.calls.some((c) => c.path.endsWith("/messages/stream")), 6000);
+  const send = r.apis.calls.find((c) => c.path === "/v1/tafs/taf1/messages/stream")!;
+  assert.equal(send.auth, "Bearer vs");
+  assert.equal(send.credential, "call1.secret");
+  assert.equal(send.body.text, "Book the dentist");
+  assert.equal(send.body.spoken, true);
+  await until(() => r.got.some((m) => (m as { type?: string }).type === "sent"));
+  assert.ok(!JSON.stringify(r.got).includes("call1.secret"), "the call's credential never reaches the app");
+
+  r.ws.send(JSON.stringify({ type: "hangup" }));
+  await until(() => r.apis.calls.some((c) => c.path === "/v1/auth/device/logout"));
+  const end = r.apis.calls.find((c) => c.path === "/v1/voice/calls/call1/end")!;
+  assert.equal(end.body.reason, "hangup");
+  assert.ok(r.got.some((m) => (m as { type?: string; reason?: string }).type === "ended" && (m as { reason: string }).reason === "hangup"));
+  for (const l of r.logs) assert.doesNotMatch(JSON.stringify(l), /dentist|vs|tk|secret|token/);
+  // The messages the app got, in order; each message id fixed with its shape kept.
+  const fromRelay = r.got.map((m) => ((m as { type?: string }).type === "sent" ? { ...(m as object), message: "<uuid>" } : m));
+  contract("voice-call-socket", "A voice call's socket between an app and the relay (/v1/call): from the app, {type: hello, ticket, voice_session} first within 5 s, then binary frames of 16-bit PCM at 24 kHz mono (at most 16 KB each, an even size), and {type: stop} (the tap: cancels the send in its window, or stops the run) or {type: hangup}. From the relay, binary frames of the voice (16-bit PCM, 24 kHz), and the messages below, from one call: one spoken request sent, then the hang-up. `state` is listening, heard, holding, sending (with window_ms), working or speaking; `flush` means stop playing now; `words` is the person's words as heard; `note` the voice's own note, shown labelled, never sent; `sent` the message that went to the taf; `cancelled`; `held` a card's id; `ended` its reason: hangup, quiet, time, day, credits, consent, signed_out or error. The app decides nothing, masks nothing and holds no key.", {
+    from_app: [{ type: "hello", ticket: "<the start's ticket>", voice_session: "<the start's voice_session>" }, { type: "stop" }, { type: "hangup" }],
+    from_relay: fromRelay,
+  });
+});
+
+test("a check refused for a withdrawn consent ends the call with that reason", async () => {
+  const apis = fakeAPIs({ check: () => new Response(JSON.stringify({ code: "consent_a" }), { status: 403 }) });
+  const r = await relay({ apis });
+  r.ws.send(hello);
+  await until(() => r.got.some((m) => (m as { type?: string }).type === "ended"));
+  assert.equal((r.got.find((m) => (m as { type?: string }).type === "ended") as { reason: string }).reason, "consent");
+  assert.equal(apis.calls.find((c) => c.path.endsWith("/end"))!.body.reason, "consent");
+});
+
+test("an audio frame of an odd size ends the call", async () => {
+  const r = await relay();
+  r.ws.send(hello);
+  await until(() => r.got.some((m) => (m as { state?: string }).state === "listening"));
+  r.ws.send(new Uint8Array(3));
+  await until(() => r.got.some((m) => (m as { type?: string }).type === "ended"));
+});
+
+test("a hang-up while Voice Live is opening closes it, and the call's end is still reported", async () => {
+  let closed = 0;
+  let letOpen: () => void = () => undefined;
+  const openVoice: OpenVoice = async () => {
+    await new Promise<void>((ok) => (letOpen = ok));
+    return { send: () => undefined, close: () => void closed++ };
+  };
+  const r = await relay({ openVoice });
+  r.ws.send(hello);
+  await until(() => r.apis.calls.some((c) => c.path === "/v1/voice/redeem"));
+  r.ws.close();
+  await until(() => r.apis.calls.some((c) => c.path.endsWith("/end")));
+  letOpen();
+  await until(() => closed === 1);
+});
+
+test("a failed opening of Voice Live logs a fixed code, never the error's own words", async () => {
+  const words = "token for tenant secret-tenant refused at https://login.example/abc";
+  const noToken = await relay({ voiceToken: async () => { throw new Error(words); } });
+  noToken.ws.send(hello);
+  await until(() => noToken.logs.some((l) => l.event === "voice_failed"));
+  assert.equal(noToken.logs.find((l) => l.event === "voice_failed")?.code, "voice_auth");
+  const noSocket = await relay({ openVoice: async () => { throw new Error(words); } });
+  noSocket.ws.send(hello);
+  await until(() => noSocket.logs.some((l) => l.event === "voice_failed"));
+  assert.equal(noSocket.logs.find((l) => l.event === "voice_failed")?.code, "voice_connect");
+  for (const l of [...noToken.logs, ...noSocket.logs]) assert.doesNotMatch(JSON.stringify(l), /secret|login\.example|refused at/);
+});
