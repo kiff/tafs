@@ -27,7 +27,7 @@ import type { AccountEvent } from "../src/cloud/events.js";
 import { RECIPES } from "../src/recipes.js";
 import { contract } from "./contract.js";
 import { stepWhyKey } from "../src/cloud/steps.js";
-import { connectsToday } from "../src/cloud/recipes.js";
+import { connectsToday, servedToday } from "../src/cloud/recipes.js";
 import { COACH_SKILLS } from "../src/coach-skills.js";
 
 const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"], approval_mode: "key" };
@@ -538,7 +538,7 @@ describe("tafs cloud", () => {
     process.env.TAFS_PROVED_FROM_CATALOG = "on";
     try {
       const read = await ids();
-      expect(read).toEqual(expect.arrayContaining(["answer-questions-about-orders", "refunds-within-a-limit", "save-a-customer-who-cancels"]));
+      expect(read).toEqual(expect.arrayContaining(["answer-questions-about-orders", "refunds-within-a-limit", "chase-overdue-invoices"]));
       expect(read).not.toContain("ship-when-green");
       // The proofs are tafs cloud's to read: Connect apps never serves them to the phones.
       const rows = await handle({ rawPath: "/v1/connect/apps", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
@@ -573,7 +573,7 @@ describe("tafs cloud", () => {
 
     // No taf yet: every job whose apps connect today (rule 13), and no strip (Home leads with them all).
     const first = (await get("/v1/recipes/gallery", "ana")).body;
-    expect(first.recipes.map((r: { id: string }) => r.id)).toEqual(RECIPES.filter((r) => connectsToday(r)).map((r) => r.id));
+    expect(first.recipes.map((r: { id: string }) => r.id)).toEqual(RECIPES.filter((r) => connectsToday(r) && servedToday(r)).map((r) => r.id));
     expect(first.filtered).toBe(true);
     expect(first.strip).toEqual({ shown: false, title: "More jobs to hand off", ids: [] });
     // Home leads with every job, so "Explore jobs" would open the same list again: it isn't offered (finding 2 on Android 76).
@@ -602,7 +602,7 @@ describe("tafs cloud", () => {
     // A live taf built from refunds: the gallery still lists every job; /v1/recipes keeps its meaning (empty).
     await w.tafs.put("t_acme", { id: "taf-aaaaaaaaaaaaaaaaaaaa", name: "Refunds", job: "custom", kiffAgent: "rae", nameClaim: "c", created: "2026-11-10T09:00:00Z", recipe: "refunds-within-a-limit" });
     const live = (await get("/v1/recipes/gallery", "ana")).body;
-    expect(live.recipes).toHaveLength(RECIPES.filter((r) => connectsToday(r)).length);
+    expect(live.recipes).toHaveLength(RECIPES.filter((r) => connectsToday(r) && servedToday(r)).length);
     expect(live.recipes.find((r: { id: string }) => r.id === "refunds-within-a-limit").running).toBe(true);
     // Home no longer leads with the jobs, so "Explore jobs" is back, in every language.
     expect(live.words.explore).toBe("Explore jobs");
@@ -624,7 +624,7 @@ describe("tafs cloud", () => {
 
     // Someone who doesn't manage the tafs: every job, no strip, and nothing about which tafs exist.
     const viewer = (await get("/v1/recipes/gallery", "viewer")).body;
-    expect(viewer.recipes).toHaveLength(RECIPES.filter((r) => connectsToday(r)).length);
+    expect(viewer.recipes).toHaveLength(RECIPES.filter((r) => connectsToday(r) && servedToday(r)).length);
     expect(viewer.strip.shown).toBe(false);
     expect(viewer.recipes.some((r: Record<string, unknown>) => "running" in r)).toBe(false);
     expect(viewer.words.explore).toBe("Explore jobs");
@@ -632,7 +632,7 @@ describe("tafs cloud", () => {
     // Suggestions off: the gallery stays, the strip goes.
     await coach.put("t_acme#suggestions", { show: false }, new Date(Date.now() + 86_400_000));
     const off = (await get("/v1/recipes/gallery", "ana")).body;
-    expect(off.recipes).toHaveLength(RECIPES.filter((r) => connectsToday(r)).length);
+    expect(off.recipes).toHaveLength(RECIPES.filter((r) => connectsToday(r) && servedToday(r)).length);
     expect(off.strip).toMatchObject({ shown: false, ids: [] });
     expect(off.words.explore).toBe("Explore jobs");
 

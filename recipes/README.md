@@ -46,6 +46,10 @@ Handle refund requests from my help desk. Refund in my payment provider up to 15
   line, separated by `|`, where one vendor stands in for another. A vendor is named as the
   catalog names it: the slug after `connector:<provider>:` or before `@` in its entry (`gmail`,
   `stripe`), lower case.
+- `unserved` (optional, English only) lists the vendors among its `connections` whose part of this job isn't served
+  yet: the reads or writes its Card needs that planque refuses as not served. A connection none of whose vendors
+  is served can't be done, so the recipe stays out of every list until the line goes: a job that would sign a
+  person in only to be refused isn't offered. Take the vendor out once planque serves its part.
 - `card` says in plain words what the Card allows, what waits for the person (`holds`) and
   what is refused outright (`never`). These are the owner's choices; the words to Coach carry
   the same limits, and the person edits them before sending.
@@ -85,7 +89,7 @@ whose Card lists don't match, fails the script and the test.
 ## Serving
 
 tafs cloud serves them at `GET /v1/recipes`, in the person's language (`Accept-Language`),
-filtered to those whose every connection has at least one vendor the account's catalog lists
+filtered to those whose every connection has at least one vendor the account's catalog lists, and served (not in `unserved`)
 ([docs/api.md](../docs/api.md#recipes), [docs/coach.md](../docs/coach.md#recipes)). The files are
 read at build time into `runtime/src/recipes.ts`: after changing one, run
 
