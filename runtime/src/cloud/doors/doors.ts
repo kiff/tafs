@@ -993,8 +993,9 @@ export async function answerHeldReply(ctx: DoorsContext, owner: Owner, taf: Taf,
     const own = typeof body.text === "string" ? body.text : "";
     if (!own.trim() || own.length > MAX_OWN_REPLY) throw new DoorError(400, `text is your own answer, at most ${MAX_OWN_REPLY} characters`);
     if (body.text_sha256 !== textSHA256(own)) throw new DoorError(409, wordsIn(ctx.lang ?? "en").door_reply_changed, "reply_changed");
-    // An edited draft can still hold the taf's AI line: the owner's own mail doesn't carry it.
-    text = withoutDisclosure(own, taf.writesFor);
+    // An edited draft can still hold the taf's AI line: the owner's own mail doesn't carry it. Words written from nothing
+    // go exactly as typed.
+    text = held.cant_do ? own : withoutDisclosure(own, taf.writesFor);
   } else if (action === "send" && body.text_sha256 !== textSHA256(held.text)) {
     throw new DoorError(409, wordsIn(ctx.lang ?? "en").door_reply_changed, "reply_changed");
   }
