@@ -3981,7 +3981,7 @@ describe("a door's cases", () => {
     const row = list.cases[0];
     expect(row).toMatchObject({ door: "email", app: "email", from: "ben@partner.example", name: "Ben", subject: "Order 4471", status: "waiting_on_you", proposal: "draft" });
     // Actions come as {id, label}, labelled in the person's words.
-    expect(row.actions).toEqual([{ id: "send", label: "Send", signed: true }, { id: "edit", label: "Edit" }, { id: "reply_myself", label: "Reply myself", signed: true }, { id: "close", label: "Close" }]);
+    expect(row.actions).toEqual([{ id: "send", label: "Send", signed: true, prompt: "Send this reply to Ben" }, { id: "edit", label: "Edit" }, { id: "reply_myself", label: "Reply myself", signed: true, prompt: "Send this reply to Ben" }, { id: "close", label: "Close" }]);
     const c = (await one(w, row.id)).body;
     expect(c.messages).toEqual([expect.objectContaining({ dir: "in", from: "ben@partner.example", subject: "Order 4471", proof: "pass", run: run.id })]);
     // The draft goes to the thread's sender only, with the hash Send must name.

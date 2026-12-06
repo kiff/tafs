@@ -45,7 +45,8 @@
         {
           "id": "send",
           "label": "Send",
-          "signed": true
+          "signed": true,
+          "prompt": "Send this reply to Ben"
         },
         {
           "id": "edit",
@@ -54,7 +55,8 @@
         {
           "id": "reply_myself",
           "label": "Reply myself",
-          "signed": true
+          "signed": true,
+          "prompt": "Send this reply to Ben"
         },
         {
           "id": "close",

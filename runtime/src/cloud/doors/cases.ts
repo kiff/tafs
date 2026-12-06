@@ -360,8 +360,10 @@ function rowOf(s: CaseState, w: Words, taf: Taf, now: Date) {
     from: c.from, ...(c.name ? { name: c.name } : {}), ...(c.subject ? { subject: c.subject } : {}),
     status: statusOf(s), ...(proposal ? { proposal: proposal.kind } : {}),
     ...(c.closed ? { closed: c.closed } : {}), at: c.at, messages: c.messages.length,
-    // Signed marks the actions the phone or a computer's passkey signs, so an app that can't sign draws them elsewhere.
-    actions: actionsOf(s, now).map((id) => ({ id, label: labelOf(w, id), ...((SIGNED_ACTIONS as readonly string[]).includes(id) ? { signed: true } : {}) })),
+    // Signed marks the actions the phone or a computer's passkey signs, so an app that can't sign draws them elsewhere,
+    // with the words the fingerprint prompt shows, as a held reply's card carries them: the app never words it itself.
+    actions: actionsOf(s, now).map((id) => ({ id, label: labelOf(w, id),
+      ...((SIGNED_ACTIONS as readonly string[]).includes(id) ? { signed: true, prompt: w.door_reply_prompt(c.name || c.from) } : {}) })),
   };
 }
 

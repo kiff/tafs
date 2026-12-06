@@ -641,7 +641,8 @@ reads `{cases: []}`.
   - an archive proposal: `archive`, `keep` (it stands handled); handled: `archive`; archived, within 30 days: `undo`.
   Send, Edit and Reply myself are offered only on doors tafs cloud sends through (email, WhatsApp). `signed: true` marks
   the actions the route takes a device signature or a computer's passkey for (`send`, `reply_myself`), so an app that
-  can't sign shows them as done on the phone instead of drawing a button that would fail.
+  can't sign shows them as done on the phone instead of drawing a button that would fail; each carries `prompt`, the words
+  the fingerprint prompt shows, as a held reply's card does.
 - **Taking one:** `POST /v1/tafs/{id}/cases/{case}/actions` with `{action, text?, text_sha256?, say?}`. An action the
   case doesn't offer now is 409 `action_not_offered`, so a stale screen never sends. `send` and `reply_myself` are signed
   on the phone, as a held reply's Send is, and bound to the SHA-256 of the text sent: the draft as drawn, or the owner's
