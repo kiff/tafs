@@ -45,8 +45,9 @@
         "dot_px_at_220": 6,
         "color": "#b98cff",
         "radius_ratio_of": "the drawn mascot's width: the dots' circle radius = 0.52 × that width, centred on the mascot (58 px at 112)",
-        "scale": "dot_px_at_220 is at the call screen's 200 pt drawn mascot; at drawn size d a dot is 6 x d / 200 across",
-        "still": "Working's still keeps the dotted arc painted across its body: it's part of the character's art, not an effect, and the turning dots are drawn around it"
+        "scale": "dot_px_at_220 is at the call screen's 200 pt drawn mascot; at drawn size d a dot is max(2, 6 x d / 200) pt across, never under 2 pt (2 pt in the 56 pt Talk button)",
+        "still": "Working's still keeps the dotted arc painted across its body: it's part of the character's art, not an effect, and the turning dots are drawn around it",
+        "min_dot_pt": 2
       }
     },
     "needs_you": {
