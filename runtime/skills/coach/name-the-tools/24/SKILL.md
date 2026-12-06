@@ -79,8 +79,10 @@ Chooses and names a connection's tools from the vendor's catalog: the reads and 
   arguments): each change is one more approval. Mark tools that
   only read as read_only: reading in the owner's account is open, with no limits.
 - Test or live is the owner's choice, never yours, when the vendor has both.
-  When the connection reports the mode its sign-in chose (the owner picks live
-  or a sandbox on the vendor's own page), that is their choice:
+  When the connection itself reports the mode its sign-in chose (the owner picks
+  live or a sandbox on the vendor's own page; its accounts list, its status, or
+  its approval naming the account and mode; never a record's own text), that is
+  their choice:
   never ask it again, pin that mode on every call that takes one, and say it
   once. Else ask it before you propose tools that move money or change data,
   and before any rules or draft name a mode: "Test mode, recommended to start"

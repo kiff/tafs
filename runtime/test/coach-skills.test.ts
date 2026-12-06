@@ -95,7 +95,7 @@ describe("Coach's skills, as files", () => {
       // the card's text as written or faithfully translated (Qonto re-test 2, 27 Nov: "Have you read these?" with nothing above it, then the key route).
       // name-the-tools at 1,980: a tool named only as planque lists it, a read found by the job's words and its fields, and a
       // refused name chosen again before saying no (Qonto re-test 3's run record, 27 Nov: list_bank_accounts asked with no search).
-      // name-the-tools at 2,060 (@24): a mode the connection reports its sign-in chose (Stripe's own live or sandbox pick) is the
+      // name-the-tools at 2,080 (@24): a mode the connection itself reports its sign-in chose (never a record's text) (Stripe's own live or sandbox pick) is the
       // owner's choice, pinned and never asked again (a Stripe sign-in in live mode was asked "test or live", then read in test mode).
       // connect-an-app at 2,400: a signed-in connection "for no taf yet" offered by its vendor and gone on with as the same
       // grant (Qonto re-test 3, 27 Nov: a new conversation asked to sign in again over a listed Qonto sign-in no taf used).
@@ -141,7 +141,7 @@ describe("Coach's skills, as files", () => {
       // connect-an-app stays at 2,520 (@42): those rules for any connection (which taf, a new taf from Connect apps, route
       // order, who keeps it: only the line's `holds:` words) are in connect-for-a-taf, loaded on demand, under 1,800. Site access stays Limited; Full isn't offered
       // yet, so Coach never proposes it and asks for a list; Full's lines come with the change that offers it.
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2250, "connect-an-app": 2520, "draft-the-card": 3175, "name-the-tools": 2060, "a-browser-taf": 2400, "the-dial": 1920 };
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2250, "connect-an-app": 2520, "draft-the-card": 3175, "name-the-tools": 2080, "a-browser-taf": 2400, "the-dial": 1920 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
