@@ -85,6 +85,8 @@ export interface Case {
   /** The runs whose answer tafs cloud settled: their work is over, whatever became of the reply. */
   ended?: string[];
   knocks: string[];
+  /** The case's knocks the owner answered (Do it or Ignore): one that falls off the taf's newest knocks stays answered. */
+  answered?: string[];
   closed?: { at: string; how: "close" | "archive"; undo_until?: string };
   /**
    * The taf's proposal on the case's latest message (doors.ts PROPOSAL): its kind and its own reason, kept as written and
@@ -216,6 +218,20 @@ export async function noteProposal(ctx: DoorsContext, tenant: string, taf: strin
   });
 }
 
+/**
+ * The owner answered a knock (Do it or Ignore): its case keeps that, so once the knock falls off the taf's newest knocks
+ * the case still reads as answered, never as a message nobody answered. Nothing when no case covers the knock.
+ */
+export async function noteKnockAnswered(ctx: DoorsContext, tenant: string, taf: string, knock: string): Promise<void> {
+  const id = (await onCases(ctx, tenant, taf)).knocks.get(knock);
+  if (!id) return;
+  await writeCase(ctx, tenant, taf, id, (c) => {
+    if (!c) return undefined;
+    if (!(c.answered ?? []).includes(knock)) c.answered = [...(c.answered ?? []), knock].slice(-CASE_MESSAGES);
+    return c;
+  });
+}
+
 /** A reply that went out through the door goes on its case, as sent. */
 export async function noteSent(ctx: DoorsContext, tenant: string, taf: string, door: Door, reply: Reply, text: string, by: "taf" | "owner"): Promise<void> {
   if (!reply.case) return;
@@ -317,7 +333,8 @@ function stateOf(d: DoorState, c: Case): CaseState {
   const working = !!last && !h && !(c.ended ?? []).includes(last) && !d.sent.some((s) => s.run === last && s.status !== "held");
   const door = d.doors.find((x) => x.id === c.door);
   const lastIn = [...c.messages].reverse().find((m) => m.dir === "in");
-  const knockGone = !knock && !h && !!lastIn?.knock && !lastIn.run && !d.knocks.some((k) => k.id === lastIn.knock);
+  const knockGone = !knock && !h && !!lastIn?.knock && !lastIn.run && !(c.answered ?? []).includes(lastIn.knock)
+    && !d.knocks.some((k) => k.id === lastIn.knock);
   const unrecorded = d.sent.filter((x) => x.unrecorded && c.runs.includes(x.run)).map((x) => x.at).sort();
   return { c, ...(h ? { held: h } : {}), ...(knock ? { knock } : {}), working, ...(door ? { door } : {}), ...(knockGone ? { knockGone: true as const } : {}), unrecorded };
 }

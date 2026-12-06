@@ -67,7 +67,8 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   counted by tafs cloud as it sends, with a conditional add, days in UTC): a reply to a proven sender who isn't paired
   waits for the owner whatever the door's `replies`, and so does one past the day's 20, held, never dropped. A reply to
   the owner's own address and the owner's own sends count toward none, and a try again after the provider didn't take
-  a reply was counted on its first try. The content check still holds one that names the setup. One message, one reply. Set both with `PATCH /v1/tafs/{taf}/doors/{door}` `{replies?: "ask"|"auto", proven_senders?:
+  a reply was counted on its first try. The count is taken before the send, so a reply the provider refuses for good
+  still uses one of the day's 20: it errs toward holding. The content check still holds one that names the setup. One message, one reply. Set both with `PATCH /v1/tafs/{taf}/doors/{door}` `{replies?: "ask"|"auto", proven_senders?:
   boolean}`, by someone who manages the taf: turning either on is signed on the phone, as an `api` door's
   steps are; turning either off isn't. The doors list carries both on each door, and an email door that proves
   who writes carries each one's lines in `words.proven_senders` and `words.replies` (`{title, line, on_prompt}`,
@@ -638,8 +639,9 @@ reads `{cases: []}`.
 - **Status**, from the case's state only: `waiting_on_you` (a held draft, a writer the taf couldn't answer, an open
   knock, or a knock gone from the taf's newest 50 that nobody answered), `working` (the taf's run is on it), `handled`,
   `waiting_on_them` (from the proposal step on) and `closed`. A case whose latest message knocked and whose knock is no
-  longer kept carries `knock_gone: true`, proposes `needs_you` and offers `close` only: Pair and Do it went with the knock,
-  and the message's text stays on the case.
+  longer kept, and that nobody answered, carries `knock_gone: true`, proposes `needs_you` and offers `close` only: Pair and
+  Do it went with the knock, and the message's text stays on the case. A knock the owner answered (Do it or Ignore) is
+  kept on its case as answered, so the case reads as before once the knock falls off the newest 50.
 - **When it isn't the whole conversation:** `messages_cut` counts the older messages the case no longer keeps (past its
   newest 50), from tafs cloud's own count, never a message's words; `unrecorded: [{at}]` lists replies that went through
   the door but couldn't be written to the case (the chat's stamp marks them `unrecorded`), so the case never reads as if

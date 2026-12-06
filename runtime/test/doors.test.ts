@@ -4907,6 +4907,24 @@ describe("a door's cases", () => {
       expect((await act(w, row.id, { action: "close" })).status).toBe(200);
       expect((await cases(w)).cases[0].status).toBe("closed");
     });
+
+    it("stays answered when a knock the owner ignored or did is gone from the newest knocks", async () => {
+      for (const body of [{ action: "ignore" }, { action: "do", say: "Answer her." }]) {
+        const w = casesWorld();
+        await emailDoor(w, "ask");
+        await emailHook(w, mail(w, { from: "Lea <lea@customer.example>", text: "Can you change my order?" }));
+        const knock = ((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.knocks as Array<{ id: string }>)[0]!;
+        expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/knocks/${knock.id}`, { token: "ana", body })).status, body.action).toBe(200);
+        const before = (await cases(w)).cases[0];
+        // Newer knocks pushed the answered one off the taf's kept knocks: the case reads as it did, never "Nobody answered".
+        await w.store.put(doorKeys.knocks("t_acme", REFUNDS), { knocks: [] });
+        const row = (await cases(w)).cases[0];
+        expect(row, body.action).not.toHaveProperty("knock_gone");
+        expect(row, body.action).not.toHaveProperty("knock_gone_line");
+        expect(row.status, body.action).toBe(before.status);
+        expect(ids(row), body.action).toEqual(ids(before));
+      }
+    });
   });
 });
 
