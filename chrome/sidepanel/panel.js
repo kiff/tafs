@@ -12,6 +12,10 @@ import { startsDay, timeLabel, dayLabel, workLine, workRows, pluralKey, canRepor
 const t = (key, ...subs) => chrome.i18n.getMessage(key, subs) || key;
 // The panel's language, for each message's time and a day's header (chatrow.js), as its words are.
 const LANG = chrome.i18n.getUILanguage();
+// Its direction is the language's own, as Chrome gives it for the extension's words (`@@bidi_dir`); the layout is logical
+// (start and end), so Arabic, Hebrew, Persian and Urdu read right to left with their words.
+document.documentElement.lang = LANG;
+document.documentElement.dir = chrome.i18n.getMessage("@@bidi_dir") || "ltr";
 
 /**
  * A message's words, in their own box: the person's as they typed them; a taf's or Coach's with their Markdown drawn, opening

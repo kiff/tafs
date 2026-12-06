@@ -1,0 +1,1 @@
+- **Chrome extension:** the side panel and the floating bar read right to left in Arabic, Hebrew, Persian and Urdu, as the apps do, with their language named on the page.

@@ -42,7 +42,7 @@
     const style = document.createElement("style");
     style.textContent =
       ":host{all:initial;position:fixed;inset:0;z-index:2147483647;pointer-events:none;display:block}" +
-      ".pill{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);pointer-events:auto;display:flex;align-items:center;gap:8px;max-width:min(92vw,560px);padding:6px 6px 6px 12px;" +
+      ".pill{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);pointer-events:auto;display:flex;align-items:center;gap:8px;max-width:min(92vw,560px);padding:6px;padding-inline-start:12px;" +
       "border-radius:999px;background:#1b1b1f;color:#fff;font:600 13px/1.2 system-ui,sans-serif;border:1.5px solid #F29A2E;" +
       "box-shadow:0 6px 24px rgba(0,0,0,.35)}" +
       ".pill.top{top:12px;bottom:auto}" +
@@ -58,6 +58,14 @@
     const pill = document.createElement("div");
     pill.className = "pill";
     pill.setAttribute("role", "status");
+    // The bar is in the extension's language, not the page's: its direction and language are the extension's (`:host` resets
+    // them, and a right-to-left page with a left-to-right language, or the other way round, must not turn it).
+    try {
+      pill.dir = chrome.i18n.getMessage("@@bidi_dir") || "ltr";
+      pill.lang = chrome.i18n.getUILanguage();
+    } catch {
+      // the extension is reloading: the bar is about to go
+    }
     const dot = document.createElement("span");
     dot.className = "dot";
     const words = document.createElement("span");

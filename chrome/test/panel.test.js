@@ -276,3 +276,16 @@ test("the tafs are read again once the KIFF session is claimed, not only when th
   assert.match(js, /tafsNoSession = r\.error === "no_session";/);
   assert.match(js, /if \(state\.paired && \(connections !== lastConnections \|\| tafsNoSession\)\) \{\n    lastConnections = connections;\n    loadTafs\(\);/);
 });
+
+test("the panel and the page's bar read in the extension's direction, and their layout is start and end, never left and right", () => {
+  assert.match(js, /document\.documentElement\.dir = chrome\.i18n\.getMessage\("@@bidi_dir"\) \|\| "ltr";/);
+  assert.match(js, /document\.documentElement\.lang = LANG;/);
+  const bar = readFileSync(new URL("../src/bar.js", import.meta.url), "utf8");
+  assert.match(bar, /pill\.dir = chrome\.i18n\.getMessage\("@@bidi_dir"\) \|\| "ltr";/);
+  // A side of the box (padding, margin, border, text-align, float) is named by its start or end. A centred thing may still
+  // sit at left: 50%.
+  const sided = /\b(?:padding|margin|border)-(?:left|right)\b|\btext-align:\s*(?:left|right)\b|\bfloat:\s*(?:left|right)\b/;
+  assert.doesNotMatch(css, sided);
+  assert.doesNotMatch(bar, sided);
+  assert.doesNotMatch(bar, /(?:padding|margin):\s*[\w.-]+ [\w.-]+ [\w.-]+ [\w.-]+[;}"]/, "no four-sided padding, whose sides are physical");
+});
