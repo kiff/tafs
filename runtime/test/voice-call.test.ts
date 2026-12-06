@@ -423,18 +423,24 @@ describe("the call's hold", () => {
     // KIFF's session can't be used: unavailable.
     w.mintAnswer(() => new Response("{}", { status: 500 }));
     expect(await start("ja")).toMatchObject({ code: "voice_unavailable", line: VOICE_REFUSAL_LINES.ja!.unavailable });
-    // A refusal with no approved words keeps only its English error.
-    expect(await w.call("POST", `/v1/tafs/${COACH}/voice/session`, { token: "ana", body: {}, language: "fr" })).toMatchObject({ body: { code: "coach" } });
-    expect((await w.call("POST", `/v1/tafs/${COACH}/voice/session`, { token: "ana", body: {}, language: "fr" })).body.line).toBeUndefined();
+    // Coach isn't on voice calls: its own line, in the app's language, beside the English error.
+    expect(await w.call("POST", `/v1/tafs/${COACH}/voice/session`, { token: "ana", body: {}, language: "fr" })).toMatchObject({ body: { code: "coach", line: VOICE_REFUSAL_LINES.fr!.coach, error: expect.stringContaining("Coach") } });
+    expect((await w.call("POST", `/v1/tafs/${COACH}/voice/session`, { token: "ana", body: {}, language: "he" })).body.line).toBe(VOICE_REFUSAL_LINES.he!.coach);
     // Today's minutes are used: the same words the bubble says.
     await w.store.put("t_acme#voice-day#2026-12-06", VOICE.daySeconds - 30);
     expect(await start("de")).toMatchObject({ code: "voice_day_used", line: VOICE_REFUSAL_LINES.de!.day_used });
     // Consent A keeps its words as they are: no line.
     expect(voiceRefusalLine("consent_a", "fr")).toBeUndefined();
+    // Each refusal that had none has its line now, by its code, with a region reading its base language.
+    for (const [code, key] of [["voice_open", "open_elsewhere"], ["session_ended", "sign_in_again"], ["voice_off", "voice_off"], ["coach", "coach"], ["not_your_taf", "not_ready"], ["device_session_required", "device_only"]] as const) {
+      expect(voiceRefusalLine(code, "pt-BR"), code).toBe(VOICE_REFUSAL_LINES["pt-BR"]![key]);
+      expect(voiceRefusalLine(code, "es-MX"), code).toBe(VOICE_REFUSAL_LINES.es![key]);
+      expect(voiceRefusalLine(code, "xx"), code).toBe(VOICE_REFUSAL_LINES.en![key]);
+    }
   });
 
   it("has every refusal line in every language the call's words are written in", () => {
-    const keys = ["no_plan", "company_limit", "unavailable", "day_used", "no_credits"];
+    const keys = ["no_plan", "company_limit", "unavailable", "day_used", "no_credits", "open_elsewhere", "sign_in_again", "voice_off", "coach", "not_ready", "device_only"];
     expect(Object.keys(VOICE_REFUSAL_LINES).length).toBeGreaterThanOrEqual(44);
     for (const [lang, lines] of Object.entries(VOICE_REFUSAL_LINES)) {
       expect(Object.keys(lines).sort(), lang).toEqual([...keys].sort());

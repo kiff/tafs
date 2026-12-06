@@ -243,7 +243,8 @@ export interface MintInput {
 /** Which line each start refusal says (VOICE_REFUSAL_LINES). */
 const REFUSAL_LINE: Readonly<Record<string, keyof VoiceRefusalLines>> = {
   no_plan: "no_plan", company_limit: "company_limit", voice_unavailable: "unavailable", voice_day_used: "day_used",
-  voice_credits: "no_credits",
+  voice_credits: "no_credits", voice_open: "open_elsewhere", session_ended: "sign_in_again", voice_off: "voice_off", coach: "coach",
+  not_your_taf: "not_ready", device_session_required: "device_only",
 };
 
 /**

@@ -60,11 +60,13 @@
       },
       {
         "status": 403,
-        "code": "coach"
+        "code": "coach",
+        "line": "Coach isn't on voice calls. Talk to one of your tafs."
       },
       {
         "status": 409,
-        "code": "voice_open"
+        "code": "voice_open",
+        "line": "A voice call is already open on this account. End it first, then try again."
       },
       {
         "status": 402,

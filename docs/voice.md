@@ -55,7 +55,9 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
    these, and `voice_unavailable` and `429 voice_day_used`, also carries `line`: its sentence in the app's language
    (`Accept-Language`, its base language, else English), for the app to show as it is. On `voice_credits` it's the same
    on every plan: the minutes and credits are used; add a pack or wait for the plan to renew.
-   Other refusals carry only their code and English error. A session with no hold starts no call. It answers the relay's address, a one-time ticket (60 s), that session, how
+   So do `409 voice_open` (a call already open on the account), `401 session_ended` (sign in again), `403 voice_off`,
+   `403 coach`, `403 not_your_taf` (the taf isn't ready for a call yet) and `403 device_session_required` (a call starts
+   from the app on a signed-in phone or computer). Other refusals carry only their code and English error. A session with no hold starts no call. It answers the relay's address, a one-time ticket (60 s), that session, how
    long the call may last, the included seconds left and the credits a minute. It keeps only hashes of the ticket
    and the session, and the hold's key in the call's record, never in an answer or a log.
 2. **The socket:** the app opens the relay's socket and sends the ticket and the session first, within 5 s. The relay
