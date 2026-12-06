@@ -10,6 +10,7 @@
 // So is a symbol that is a whole word in the app's own shipped words (app/strings, every language): "Le" (the leone, and
 // French's "Le 5 décembre"), "den" (the denar, and German's "Montag, den 5. Mai"), "lei", "din". On a page in its own
 // currency's language it still counts (`symbolsIn`); taken from every other language it would refuse dates, not prices.
+// And so is a symbol that is a unit's symbol in CLDR, in any case and any language: "Ft" (feet), "KM", "Kg".
 //
 // The list goes into vectors/browser-read.json (`currency_symbols`) and into the Chrome reader (chrome/src/page.js); the
 // hosted reader keeps a byte-identical copy of both, and a test in each fails when its copy isn't the vector's.
@@ -26,6 +27,25 @@ const VECTOR = new URL("vectors/browser-read.json", root);
 const PAGE = new URL("chrome/src/page.js", root);
 const BIDI_MARKS = /[\u200e\u200f\u061c\u2066-\u2069]/g;
 const STRINGS = new URL("app/strings/", root);
+
+/** Every unit symbol CLDR writes, short and narrow, in every language, folded to lower case. */
+function unitSymbols(langs) {
+  const found = new Set();
+  for (const unit of Intl.supportedValuesOf("unit")) {
+    for (const lang of langs) {
+      for (const unitDisplay of ["short", "narrow"]) {
+        try {
+          for (const part of new Intl.NumberFormat(lang, { style: "unit", unit, unitDisplay }).formatToParts(5)) {
+            if (part.type === "unit") found.add(part.value.replace(BIDI_MARKS, "").trim().toLocaleLowerCase("und"));
+          }
+        } catch {
+          // A unit this ICU can't format in that language: nothing to add.
+        }
+      }
+    }
+  }
+  return found;
+}
 
 /** Every whole word in the app's shipped words, in every language, as written and without a final dot. */
 function shippedWords() {
@@ -69,6 +89,7 @@ export function currencySymbols() {
   const codes = Intl.supportedValuesOf("currency");
   const langs = languages();
   const words = shippedWords();
+  const units = unitSymbols(langs);
   const found = new Set();
   for (const currency of codes) {
     const region = currency.slice(0, 2);
@@ -85,7 +106,7 @@ export function currencySymbols() {
           }
           sym = (sym || "").replace(BIDI_MARKS, "").trim();
           if (!sym || sym === currency || !/\p{L}/u.test(sym)) continue;
-          for (const s of [sym, sym.replace(/\.$/, "")]) if (s && speaks(s) && !words.has(s)) found.add(s);
+          for (const s of [sym, sym.replace(/\.$/, "")]) if (s && speaks(s) && !words.has(s) && !units.has(s.toLocaleLowerCase("und"))) found.add(s);
         }
       }
     }
