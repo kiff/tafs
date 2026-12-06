@@ -1,0 +1,79 @@
+{
+  "about": "GET /v1/tafs/{id}/cases/{case} with Accept-Language fr and en: a held draft's proposal with concerns, why the reply was held, worded in the person's language exactly as the doors read words a held reply's. Apps draw each concern as plain text above Send, and never draw Send without them. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "fr": {
+      "proposal": {
+        "kind": "draft",
+        "draft": {
+          "to": "ben@partner.example",
+          "name": "Ben",
+          "subject": "Re: Order 4471",
+          "text": "I filed your receipt in Google Drive.",
+          "text_sha256": "c5e1748205179ff5cbd424ed00b51f51b9a9f2645b36f5ac38ef182401b37c80"
+        },
+        "concerns": [
+          "elle nomme google drive"
+        ]
+      },
+      "actions": [
+        {
+          "id": "send",
+          "label": "Envoyer",
+          "signed": true,
+          "prompt": "Envoyer cette réponse à Ben (ben@partner.example)"
+        },
+        {
+          "id": "edit",
+          "label": "Modifier"
+        },
+        {
+          "id": "reply_myself",
+          "label": "Répondre moi-même",
+          "signed": true,
+          "prompt": "Envoyer cette réponse à Ben (ben@partner.example)"
+        },
+        {
+          "id": "close",
+          "label": "Fermer"
+        }
+      ]
+    },
+    "en": {
+      "proposal": {
+        "kind": "draft",
+        "draft": {
+          "to": "ben@partner.example",
+          "name": "Ben",
+          "subject": "Re: Order 4471",
+          "text": "I filed your receipt in Google Drive.",
+          "text_sha256": "c5e1748205179ff5cbd424ed00b51f51b9a9f2645b36f5ac38ef182401b37c80"
+        },
+        "concerns": [
+          "it names google drive"
+        ]
+      },
+      "actions": [
+        {
+          "id": "send",
+          "label": "Send",
+          "signed": true,
+          "prompt": "Send this reply to Ben (ben@partner.example)"
+        },
+        {
+          "id": "edit",
+          "label": "Edit"
+        },
+        {
+          "id": "reply_myself",
+          "label": "Reply myself",
+          "signed": true,
+          "prompt": "Send this reply to Ben (ben@partner.example)"
+        },
+        {
+          "id": "close",
+          "label": "Close"
+        }
+      ]
+    }
+  }
+}

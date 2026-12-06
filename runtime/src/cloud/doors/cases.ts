@@ -8,6 +8,7 @@ import { answerHeldReply, answerKnock, defang, heldDraft, replyPrompt, type Prop
   plainText, sentOf, textSHA256, update } from "./doors.js";
 import { type Arrival, DOOR, type Door, doorKeys, type HeldReply, type Knock, type Reply, type ThreadRef } from "./model.js";
 import { cut, writerName } from "./text.js";
+import { concernWords } from "./guard.js";
 import { INVISIBLE } from "../plain.js";
 
 /**
@@ -354,10 +355,14 @@ function proposalOf(s: CaseState, w: Words, taf: Taf): Proposal | undefined {
     const text = heldDraft(h, taf.writesFor);
     return { to: r.to, ...(writerName(r.name) ? { name: writerName(r.name) } : {}), subject: replySubject(r.subject), text, text_sha256: textSHA256(text) };
   };
+  // Why the reply was held (guard.ts: a link off the door's list, another address, an app named), in the person's
+  // language, exactly as the doors read serves a held reply's: the thread draws them above Send, as its card does.
+  const concerns = (h: HeldReply) =>
+    h.concern_codes?.length ? { concerns: h.concern_codes.map((c) => concernWords(w, c)) } : h.concerns?.length ? { concerns: h.concerns } : {};
   const { held } = s;
-  if (held && !held.cant_do) return { kind: "draft", ...said(held.reason), draft: draftOf(held) };
+  if (held && !held.cant_do) return { kind: "draft", ...said(held.reason), draft: draftOf(held), ...concerns(held) };
   if (held?.cant_do) {
-    const why = { cant_do: held.cant_do, ...(held.needs?.length ? { needs: held.needs } : {}) };
+    const why = { cant_do: held.cant_do, ...(held.needs?.length ? { needs: held.needs } : {}), ...concerns(held) };
     // A writer the taf couldn't answer, with the reply it drafted for the owner to send as their own, or none.
     return held.text ? { kind: "draft", ...said(held.reason), draft: draftOf(held), ...why } : { kind: "needs_you", ...said(held.reason), ...why };
   }

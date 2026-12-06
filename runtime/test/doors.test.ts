@@ -4722,6 +4722,27 @@ describe("a door's cases", () => {
     expect(w.outbox).toHaveLength(0);
   });
 
+  it("puts why a reply was held on its case's proposal, worded as the doors read words it, so Send is never shown without it", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await send(w, "PUT", `/v1/tafs/${REFUNDS}/results`, { token: "ana", body: { places: ["door_reply", "owner_email"] } });
+    await emailHook(w, mail(w, { from: BEN, messageID: "<held@mail.acme.example>" }));
+    await finish(w, w.agents.runs.find((x) => x.agent === REFUNDS)!, "I filed your receipt in Google Drive.");
+    const shown: Record<string, unknown> = {};
+    for (const lang of ["fr", "en"]) {
+      const headers = { "Accept-Language": lang };
+      const reply = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", headers })).body.replies[0];
+      expect(reply.concerns, lang).toEqual([wordsIn(lang).door_concern_names("google drive")]);
+      const c = (await send(w, "GET", `/v1/tafs/${REFUNDS}/cases/${reply.case}`, { token: "ana", headers })).body;
+      expect(c.proposal.kind, lang).toBe("draft");
+      expect(c.proposal.concerns, lang).toEqual(reply.concerns);
+      expect(ids(c)).toContain("send");
+      shown[lang] = { proposal: c.proposal, actions: c.actions };
+    }
+    contract("door-case-concerns", "GET /v1/tafs/{id}/cases/{case} with Accept-Language fr and en: a held draft's proposal with concerns, why the reply was held, worded in the person's language exactly as the doors read words a held reply's. Apps draw each concern as plain text above Send, and never draw Send without them.", shown);
+  });
+
   /** Ben's thread with the taf's proposal and an attachment, and a stranger's knock: two cases. */
   async function twoCases(w: World) {
     await emailDoor(w, "ask");
