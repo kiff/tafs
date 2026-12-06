@@ -24,6 +24,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -97,6 +98,11 @@ fun SignInSheet(
 
   // Back from approving in the browser: ask KIFF at once.
   LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.nudgeSignIn() }
+
+  // "You're connected." the moment the session is taken, as Home draws under it: the account's own loads (its tafs, AI
+  // consent, the approval key, alerts) go on behind it, never before it (the owner, 6 Dec: it came seconds late).
+  val signedInToKiff = model.state.collectAsState().value.mode == bot.tafs.app.app.Mode.kiff
+  LaunchedEffect(signedInToKiff) { if (signedInToKiff) connected = true }
 
   LaunchedEffect(attempt, pairing) {
     // While the other phone adds this one, the KIFF sign-in waits: its code isn't asked about.

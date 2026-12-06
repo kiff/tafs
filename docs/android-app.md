@@ -2209,6 +2209,9 @@ brings the QR back and forgets that code, so one sign-in runs at a time. A token
 person switches ways, or leaves, is ended at KIFF with its own bearer and never kept (`AppModel.takeSession`), on both ways. Signed in either way, the sheet shows
 **You're connected.**, "Let's build great things together." and **Let's go**, under the mascot (no words in the
 image), before it closes onto the app (`SignedInCelebration`). Let's go is then the one way on: the sheet's Cancel is gone.
+It turns to "You're connected." the moment the session is taken (`AppState.mode` becomes `kiff`), as Home draws under it;
+the account's own reads (its tafs, AI consent, the approval key, alerts) go on behind it, never before it. It still shows
+on every sign-in: once per account waits on tafs cloud's field.
 
 1. **The offer** (`kiff/Pairing.kt`, `PairOffer.make`): the same `kiff.pair.v1` QR as a computer, with
    `platform: "android"`, `kind: "keystore"`, `device_kind` (`android_phone` or `android_tablet`),
