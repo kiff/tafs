@@ -158,6 +158,8 @@ struct RootView: View {
     /// orientation, with the sidebar's foot and ✦ placed for it (kiff/tafs#138, item 47).
     @State private var laidOut: CGSize = .zero
     @State private var layoutEpoch = 0
+    /// The language picked in the app: a pick rebuilds the screens in its direction, on the tab the person was on.
+    @AppStorage(AppLanguage.key) private var language = ""
 
     /// Whether Coach mode is offered (`AppModel.coachAvailable`).
     private var coachAvailable: Bool { model.coachAvailable }
@@ -357,6 +359,12 @@ struct RootView: View {
             Button(Words.Common.ok, role: .cancel) {}
         } message: {
             Text(model.lastError ?? "")
+        }
+        // A language picked in the app: UIKit's direction first, then the whole screen built again in it, on the same tab
+        // (Settings stays open), as Linux redraws its window on Account. Built fresh, nothing keeps the old direction.
+        .onChange(of: language) { picked in
+            TafsApp.matchUIKitDirection(picked)
+            layoutEpoch += 1
         }
         // The whole screen, ✦ and the panels with it, when it's laid out again.
         .id(layoutEpoch)
