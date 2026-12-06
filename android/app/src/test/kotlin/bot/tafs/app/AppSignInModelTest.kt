@@ -57,7 +57,7 @@ class AppSignInModelTest {
 
   /**
    * Signed in the moment the session is taken, before the account's own reads come back: the sign-in sheet turns to "You're
-   * connected." on it, as Home draws, not seconds later once those reads end (the owner, 6 Dec).
+   * connected." on it, as Home draws, never seconds later once those reads end.
    */
   @Test fun signedInBeforeTheAccountsReadsComeBack() = runTest {
     signedIn()

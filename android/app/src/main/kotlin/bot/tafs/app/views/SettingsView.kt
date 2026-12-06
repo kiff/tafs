@@ -1,6 +1,7 @@
 package bot.tafs.app.views
 
 import bot.tafs.app.design.tapping
+import bot.tafs.app.design.tappingWhileSettling
 import bot.tafs.app.model.Words
 import bot.tafs.app.drive.driveTyped
 import bot.tafs.app.drive.DriveSheet
@@ -304,12 +305,13 @@ fun SettingsSheet(
             Action(bot.tafs.app.model.Legal.label(Words.Settings.privacyPolicy), Theme.amberText) { uri.openUri(bot.tafs.app.model.Legal.privacy()) }
           }
           Section(Words.Settings.about) { Value(Words.Settings.version, version); Text(Words.Home.tagline, style = scaled(15, color = Theme.dim), modifier = Modifier.padding(12.dp)) }
-          if (state.canDeleteAccount) Section(Words.Settings.DeleteAccount.title) { Action(Words.Settings.DeleteAccount.row, Theme.no, onDeleteAccount) }
+          if (state.canDeleteAccount) Section(Words.Settings.DeleteAccount.title) { Action(Words.Settings.DeleteAccount.row, Theme.no, asksFirst = true, onClick = onDeleteAccount) }
           Section(Words.Settings.accountActions) {
             // One account per phone: another account is signing out, then signing in with it.
-            Action(if (state.mode == Mode.kiff) Words.Settings.signOut else Words.Settings.clearSample, Theme.no) {
+            // Sign out asks first, so its tap counts even while the list settles; clearing the sample acts at once, so it doesn't.
+            Action(if (state.mode == Mode.kiff) Words.Settings.signOut else Words.Settings.clearSample, Theme.no, asksFirst = state.mode == Mode.kiff, onClick = {
               if (state.mode == Mode.kiff) confirming = SignOut.SignOut else scope.launch { if (onSignOut()) onClose() }
-            }
+            })
             state.signOutError?.let { Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.padding(12.dp)) }
           }
         }
@@ -388,6 +390,9 @@ private fun AccountSwitch(title: String, words: String, checked: Boolean, enable
 }
 
 /** The ways out of KIFF this phone offers, each confirmed first. */
+/** Account rows whose tap opens a confirm (Delete account…, Sign out). */
+internal const val ASKS_FIRST = "settings.asks-first"
+
 enum class SignOut {
   SignOut, SignInAgain;
 
@@ -457,11 +462,17 @@ private fun Value(label: String, value: String) {
 }
 
 @Composable
-private fun Action(label: String, color: Color, onClick: () -> Unit) {
+private fun Action(label: String, color: Color, onClick: () -> Unit) = Action(label, color, asksFirst = false, onClick = onClick)
+
+/** A row of Account; [asksFirst] for one whose tap opens a confirm, which then counts even while the list settles. */
+@Composable
+private fun Action(label: String, color: Color, asksFirst: Boolean, onClick: () -> Unit) {
   Text(
     label,
     style = scaled(16, color = color),
-    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).tapping(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
+    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+      .then(if (asksFirst) Modifier.tappingWhileSettling(onClick).testTag(ASKS_FIRST) else Modifier.tapping(onClick = onClick))
+      .padding(horizontal = 12.dp, vertical = 8.dp),
   )
   HorizontalDivider(color = Theme.line, modifier = Modifier.padding(start = 12.dp))
 }

@@ -1,6 +1,12 @@
 package bot.tafs.app.design
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 
 import android.content.Context
 import android.os.Build
@@ -109,3 +115,30 @@ fun androidx.compose.ui.Modifier.tapping(
   onClick: () -> Unit,
 ): androidx.compose.ui.Modifier =
   this.then(androidx.compose.ui.Modifier.clickable(enabled = enabled, onClickLabel = onClickLabel, role = role) { Haptics.tap(); onClick() })
+
+/**
+ * A tappable for a row that asks first (a confirm follows, never an act at once): its tap counts even when it lands while the list
+ * under it is still settling after a fling. Compose, like UIKit, takes that tap to stop the scroll and drops it, so "scroll down,
+ * tap Sign out" did nothing until a second tap. A tap meant to stop the scroll costs a Cancel here, never an act. A press that moves
+ * past the touch slop is a scroll, never a tap. TalkBack hears a button, as [tapping].
+ */
+fun androidx.compose.ui.Modifier.tappingWhileSettling(onClick: () -> Unit): androidx.compose.ui.Modifier =
+  this
+    .then(androidx.compose.ui.Modifier.semantics {
+      role = androidx.compose.ui.semantics.Role.Button
+      onClick { Haptics.tap(); onClick(); true }
+    })
+    .then(androidx.compose.ui.Modifier.pointerInput(onClick) {
+      awaitEachGesture {
+        // The Initial pass, unconsumed or not: the scrolling list above takes the down to stop its fling before a clickable sees it.
+        val down = awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+        while (true) {
+          val change = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
+          if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) return@awaitEachGesture
+          if (!change.pressed) {
+            if (change.position.x in 0f..size.width.toFloat() && change.position.y in 0f..size.height.toFloat()) { Haptics.tap(); onClick() }
+            return@awaitEachGesture
+          }
+        }
+      }
+    })

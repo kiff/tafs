@@ -698,7 +698,10 @@ screen, so the wait itself is what's bounded, and only for Resume.
 **One account per phone, and signing out asks first.** Account ends with **Sign out**: another
 account is signing out, then signing in with it. Sign out, and Sign in again on the line shown
 when the phone can't approve, each open a confirmation (`ConfirmSignOut`), so one stray tap
-never ends the session. Account › About › Version names the build, e.g. "1.0 (26)"
+never ends the session. Because they ask first, Sign out and Delete account… take the first tap even while
+Account's list still settles after a fling (`tappingWhileSettling`); Compose otherwise spends that tap stopping
+the scroll, so a fling down to Sign out needed a second tap. Every other row keeps that platform rule, and clearing
+the sample, which acts at once, does too. Account › About › Version names the build, e.g. "1.0 (26)"
 (`versionWords`).
 
 The status and navigation bars follow the app's own Light/Dark/System choice from the first

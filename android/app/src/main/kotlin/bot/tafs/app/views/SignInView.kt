@@ -100,7 +100,7 @@ fun SignInSheet(
   LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.nudgeSignIn() }
 
   // "You're connected." the moment the session is taken, as Home draws under it: the account's own loads (its tafs, AI
-  // consent, the approval key, alerts) go on behind it, never before it (the owner, 6 Dec: it came seconds late).
+  // consent, the approval key, alerts) go on behind it, never before it.
   val signedInToKiff = model.state.collectAsState().value.mode == bot.tafs.app.app.Mode.kiff
   LaunchedEffect(signedInToKiff) { if (signedInToKiff) connected = true }
 
