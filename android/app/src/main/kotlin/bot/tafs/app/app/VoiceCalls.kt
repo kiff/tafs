@@ -8,7 +8,6 @@ import bot.tafs.app.kiff.VoiceConsentRead
 import bot.tafs.app.kiff.VoiceDialer
 import bot.tafs.app.kiff.VoiceRefusal
 import bot.tafs.app.kiff.VoiceSession
-import bot.tafs.app.model.Words
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -46,8 +45,6 @@ class VoiceCalls(
   private val dialer: VoiceDialer,
   /** The language the person speaks: the one the app's screens are drawn in (BCP 47), never the phone's when they differ. */
   private val language: () -> String,
-  /** The app's words for a refusal tafs cloud sends no `line` for yet, by its code; null keeps tafs cloud's message. */
-  private val refusalWords: (String) -> String? = ::voiceRefusalWords,
 ) {
   private val _ui = MutableStateFlow(VoiceUi())
   val ui: StateFlow<VoiceUi> = _ui.asStateFlow()
@@ -172,8 +169,8 @@ class VoiceCalls(
         load()
         _ui.update { it.copy(busy = false, asking = tafId.takeIf { _ui.value.read?.drawable == true }, error = e.words) }
       } else {
-        // tafs cloud's `line` in the app's language first; the app's own line only where it sends none yet.
-        _ui.update { it.copy(busy = false, error = e.words ?: e.field("line") ?: e.code?.let(refusalWords) ?: e.message) }
+        // tafs cloud's `line`, in the app's language (docs/voice.md); a tafs cloud from before it sent only its message.
+        _ui.update { it.copy(busy = false, error = e.words ?: e.field("line") ?: e.message) }
       }
       return
     } catch (e: Exception) {
@@ -192,16 +189,4 @@ class VoiceCalls(
     _ui.update { it.copy(busy = false, tafId = tafId, call = call.state.value) }
     call.open()
   }
-}
-
-/**
- * The app's own words for a refused start whose answer carries no `words` yet, only where the code alone says what to tell the
- * person. `voice_credits` isn't here: its line depends on the plan and the period's end, which is tafs cloud's to word, so it keeps
- * tafs cloud's message until tafs cloud sends words for it.
- */
-fun voiceRefusalWords(code: String): String? = when (code) {
-  VoiceRefusal.NO_PLAN -> Words.Voice.Call.noPlan
-  VoiceRefusal.COMPANY_LIMIT -> Words.Voice.Call.companyLimitReached
-  VoiceRefusal.VOICE_UNAVAILABLE -> Words.Voice.Call.unavailable
-  else -> null
 }

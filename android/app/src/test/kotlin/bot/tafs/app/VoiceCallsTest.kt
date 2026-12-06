@@ -108,14 +108,14 @@ class VoiceCallsTest {
     assertNull(listener)
   }
 
-  @Test fun aRefusalWithNoWordsGetsTheAppsLineForItsCodeOrKeepsTafsCloudsMessage() {
+  @Test fun aRefusedStartShowsTafsCloudsLineElseItsMessage() {
     transport.answer("GET /v1/me/voice", 200, given())
     kotlinx.coroutines.runBlocking { voice.load() }
+    // A tafs cloud from before `line`: its message, never an app line of its own for the code.
     transport.answer("POST /v1/tafs/taf_1/voice/session", 402, """{"code":"no_plan","error":"a voice call needs a plan"}""")
     voice.talk("taf_1")
     scope.runCurrent()
-    assertEquals("Voice calls come with a plan. Choose one to talk to your tafs.", voice.ui.value.error)
-    // Out of minutes and credits: the line depends on the plan and the period's end, so it stays tafs cloud's.
+    assertEquals("a voice call needs a plan", voice.ui.value.error)
     transport.answer("POST /v1/tafs/taf_1/voice/session", 402, """{"code":"voice_credits","error":"there aren't enough voice minutes or credits left for a call"}""")
     voice.talk("taf_1")
     scope.runCurrent()

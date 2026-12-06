@@ -2437,8 +2437,8 @@ on the left.
 - **Each line reads in its own words' direction** (`TextDirection.Content` in `scaled` and the type scale), as Android's own
   text does: an English name, a ticket number or a chat in English stays in order on a right-to-left screen, and lines in
   the screen's language follow it. Such an English line sits at its own start (the left), as on the web with `dir="auto"`.
-  Home's headline and its Needs you line are the exception (`inScreenDirection`: the layout's direction, `TextDirection.Rtl` or `Ltr`): they're tafs
-  cloud's lines in the app's language, and one may start with a figure or "taf" ("1 taf يعمل."), which would otherwise lay
+  Home's headline, its Needs you line and its "+ New taf" are the exception (`inScreenDirection`: the layout's direction, `TextDirection.Rtl` or `Ltr`): they're
+  lines in the app's language, and one may start with a figure, "+" or "taf" ("1 taf يعمل."), which would otherwise lay
   an Arabic line out left to right.
 - **A closed disclosure points along the line** (`disclosure`, `Directions.disclosure`): bidi doesn't mirror a text arrow, so
   the "worked" line, Coach's details, a key's details and how a Card counts draw "▸" left to right and "◂" right to left, as

@@ -89,7 +89,5 @@ object VoiceRefusal {
   const val COMPANY_LIMIT = "company_limit"
   /** The account has no plan, so no call. */
   const val NO_PLAN = "no_plan"
-  /** KIFF didn't start the call's session, or its minutes couldn't be opened. */
-  const val VOICE_UNAVAILABLE = "voice_unavailable"
   const val CONSENT_CHANGED = "consent_changed"
 }

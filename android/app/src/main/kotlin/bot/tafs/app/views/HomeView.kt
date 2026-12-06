@@ -184,7 +184,8 @@ fun HomeView(
               if (onNewTaf != null && state.mayUseCoach) {
                 Text(
                   "+ " + HomeWords.newTaf(state.gallery),
-                  style = scaled(15, FontWeight.SemiBold, Theme.amberText),
+                  // "+ taf …" starts with a Latin word: drawn in the screen's direction, the + leads an Arabic line too.
+                  style = scaled(15, FontWeight.SemiBold, Theme.amberText).inScreenDirection(),
                   modifier = Modifier.heightIn(min = 44.dp).tapping(onClick = onNewTaf).padding(horizontal = 4.dp, vertical = 10.dp),
                 )
               }
