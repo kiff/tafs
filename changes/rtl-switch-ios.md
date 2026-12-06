@@ -1,1 +1,1 @@
-- **iPhone and iPad:** switching the app's language from Arabic or Urdu back to a left-to-right language draws the screens the right way round at once, and every label follows the new language without a relaunch.
+- **iPhone and iPad:** a language picked in the app changes every label at once, with no relaunch. When the new language reads the other way round (Arabic or Urdu, or back from them), the layout turns the next time you open tafs, and the language screen says so.
