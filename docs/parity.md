@@ -2,7 +2,7 @@
 
 One row per feature, one column per device: **done**, **partial** (what's missing is named), **not started**, or **not for it** (and why); a watch row reads **built** while its code has merged but the owner hasn't seen it work ([Watches](#watches)). The iPad's view files are the feature list for the apps with screens; the phones, the watches and the Chrome extension have their own tables below. A PR that moves a row updates this page, and the desktop columns follow each repo's `docs/port-checklist.md`.
 
-**Read from:** kiff/tafs main `ab36368` (iOS, Android, Wear OS, Apple Watch, the extension, docs); kiff/tafs-macos `56da6cf`, kiff/tafs-windows `e5441d8` and kiff/tafs-linux `2f80ca8` (tafs-linux#151, against the iPad at tafs `f72a945`), each `docs/port-checklist.md` (judged against the iPad at the pin `9843655`). Phone gaps were checked in the code, not only in the docs; a doc note that the code contradicts is listed under [Docs that say otherwise](#docs-that-say-otherwise).
+**Read from:** kiff/tafs main `ab36368` (iOS, Android, Wear OS, Apple Watch, the extension, docs); kiff/tafs-macos `56da6cf`, kiff/tafs-windows `e5441d8` and kiff/tafs-linux `2f80ca8` (tafs-linux#151, against the iPad at tafs `f72a945`), each `docs/port-checklist.md` (judged against the iPad at the pin `9843655`). The table's 12 newest rows (the iPad files it lacked) were read in each repository's code at kiff/tafs `dc082ec`, kiff/tafs-macos `260a9a8`, kiff/tafs-windows `2aad994` and kiff/tafs-linux `4e0c417`. Phone gaps were checked in the code, not only in the docs; a doc note that the code contradicts is listed under [Docs that say otherwise](#docs-that-say-otherwise).
 
 - **Mac 13+** is the iPad app built with Mac Catalyst ([mac-app.md](mac-app.md)): it follows the iPad unless that page says it differs.
 - **macOS 12, Windows, Linux** are native ports ([kiff/tafs-macos](https://github.com/kiff/tafs-macos), [kiff/tafs-windows](https://github.com/kiff/tafs-windows), [kiff/tafs-linux](https://github.com/kiff/tafs-linux)).
@@ -14,18 +14,18 @@ One row per feature, one column per device: **done**, **partial** (what's missin
 
 | Device | Totals | Counted over |
 | :- | :- | :- |
-| iPhone/iPad | done 59 | the 59 iPad view files |
-| Mac 13+ | done 57, partial 2 | the 59 iPad view files |
-| macOS 12 | done 50, not started 1, not for it 8 | the 59 iPad view files |
-| Windows | done 50, not started 1, not for it 8 | the 59 iPad view files |
-| Linux | done 34, partial 19, not for it 5, not started 1 | the 59 iPad view files (and 8 new since `f72a945`, not started) |
-| Android | done 55, not started 1, not for it 3 | the 59 iPad view files |
+| iPhone/iPad | done 71 | the 71 iPad view files |
+| Mac 13+ | done 69, partial 2 | the 71 iPad view files |
+| macOS 12 | done 60, partial 1, not started 2, not for it 8 | the 71 iPad view files |
+| Windows | done 54, partial 5, not started 4, not for it 8 | the 71 iPad view files |
+| Linux | done 38, partial 22, not started 6, not for it 5 | the 71 iPad view files |
+| Android | done 67, not started 1, not for it 3 | the 71 iPad view files |
 | Wear OS | built 20, partial 3, broken 7, not for it 4 | the [Watches](#watches) table |
 | Apple Watch | built 25, partial 4, not started 1, not for it 4 | the [Watches](#watches) table |
 | Chrome extension | done 11, partial 2, not for it 2 | the [Chrome extension](#chrome-extension) table |
 
 **The three biggest gaps**
-1. **macOS 12 and Windows are level with the iPad; Linux isn't, since its pin moved.** macOS 12 has 50 screens done and 8 not for it: its last three, the alerts, count as done since a signed `PUSH=1` build showed a held call's alert with tafs closed (tafs-macos#262). Windows has 50 done and 8 not for it, each with its reason. **Linux isn't level any more:** its pin moved to tafs `f72a945` (tafs-linux#151), and since it ported nothing after 27 Nov, 19 of its 53 are partial, each naming the tafs PRs it lacks, with 7 new iPad files not started there.
+1. **The desktops are behind the iPad's newest screens.** The table had 59 of the iPad's 71 view files; the other 12 are in it now. **macOS 12** has 60 done and 8 not for it: the held mail card and RunWatchView aren't started, and the alerts prompt is partial. **Windows** has 54 done and 8 not for it: Account › Brand, its mail preview and RunWatchView aren't started, and five are partial (the alerts prompt, Connect's routes, the held mail card, a held reply's unread reason, the link question). **Linux** has 38 done: 22 are partial, each naming what it lacks, and 6 aren't started (Account › Brand and its preview, the held mail card, the link question, and RunWatchView).
 2. **Mac 13+ and the Chrome extension** are what's partial on a computer: Mac 13+'s 2 wait on the owner's check on a signed Mac ([mac-app.md](mac-app.md#the-owners-check-on-a-signed-mac)), and the extension's 2 are named in its [table](#chrome-extension).
 3. **The watches wait on the owner's own checks**: every merged row reads built until the owner has seen it work, and Wear OS's 7 broken rows are the owner's findings on 0.4.9, each rebuilt in 0.4.10 and waiting on their check. **Apple Watch is behind Wear OS** ([Watches](#watches)): the complication's count, and two switches built but off until the owner's yes or the privacy page (the brief, and the phone making the text). (iPhone/iPad and Android are level: the loop card landed last, tafs#1861.)
 
@@ -38,17 +38,23 @@ Each cell is the device's state; "Missing" lines below the table name what a par
 | AIConsentView | The AI-data consent screen, and Account's row for it | done | done | done | done | done | done |
 | APIDoorViews | A door "From another application": its count and cap, last request, keys, New key, Revoke, the instructions | done | done | done | done | partial | done |
 | AccountPreferencesView | Account's theme and time zone pickers | done | done | done | done | done | done |
+| AlertsPrompts | Alerts blocked in the system's settings, said over any screen with the way to tafs's own switch and a check on return; once per phone, that its watch is using tafs | done | done | partial | partial | partial | done |
 | AllowSheetView | "Allow this from now on" | done | done | done | done | done | done |
 | AppEventApprovalSheet | An app event's filters before signing a subscription | done | done | done | done | done | done |
+| AppEventCard | Coach's app event card: an app event a live version waits on, approved where the person is | done | done | done | done | done | done |
 | ApprovalSetupView | This device's approval readiness, and the gate in place of an approval's button | done | partial | done | done | done | done |
 | AttachViews | Attaching photos and files in a chat | done | done | done | done | done | done |
+| BrandEditView | Account › Brand's editor: the kit's fields, tafs cloud's check, and the normalised form signed | done | done | done | not started | not started | done |
+| BrandView | Account › Brand: the signed brand kit as tafs cloud reads it, in its words | done | done | done | not started | not started | done |
 | BriefView | "Your brief": decisions first with Coach's recommendation, the next move, what got done | done | done | done | done | done | done |
+| BrowserWaysViews | A saved sign-in that needs the owner (Sign in again, Later or Skip this run, Why?), and the two browser ways at the account level | done | done | done | done | done | done |
 | CalendarView | Calendar: Day, Week, Month | done | done | done | done | done | done |
 | ChromeShotView | Screenshots of a run's acts in the owner's Chrome | done | done | done | done | done | done |
 | ChromeViews | Account › Chrome: paired Chromes, Pair a Chrome, Unpair, once planque offers it | done | done | done | done | partial | done |
 | CoachMode | Coach mode over the app: the panel, its toolbar, the phone's sheet | done | done | done | done | done | done |
 | CoachToolsStep | Coach's tools still to give, and what's given as Start's screen draws it | done | done | done | done | done | done |
 | ConnectAppsView | Connect apps, a connected app's detail, connecting's approval | done | done | done | done | partial | done |
+| ConnectScreen | Connect an app: tafs cloud's chosen route first (a sign-in before a key), then the other ways, in its order | done | done | done | partial | partial | done |
 | CreditsViews | The credits the account's tafs used, and one taf's runs | done | done | done | done | done | done |
 | DeleteAccountView | Deleting the account | done | done | not for it | done | done | done |
 | DevicesView | Account › Devices | done | done | done | done | done | done |
@@ -58,18 +64,24 @@ Each cell is the device's state; "Missing" lines below the table name what a par
 | ExportChatsView | Export my chats | done | done | done | done | done | done |
 | FilesViews | Files: the account's or a taf's, newest first, the list beside the open file | done | done | done | done | done | done |
 | HaltScreen | A halt of one taf or every taf | done | done | done | done | done | done |
+| HeldMailViews | A held mail send as it will leave (To, Cc, Bcc, From, the subject, the body, each file), and Change in the person's own words | done | done | not started | partial | not started | done |
+| HeldReplyViews | A reply to someone outside held for the owner (Send signed over tafs cloud's hash, Don't send), and a writer the taf couldn't help | done | done | done | partial | partial | done |
 | HomeRecipes | Home with no taf: the recipes | done | done | done | done | done | done |
 | HomeSplitView | The sidebar for the whole app and what it opens | done | done | done | done | partial | done |
 | HomeView | The phone's Home. A wide window uses HomeSplitView. Its first Home (lines 137–152: Ask Coach and How tafs work… | done | done | not for it | not for it | not for it | done |
+| MailPreviewView | A brand kit's draft drawn as the real mail, in a view that runs no script and loads nothing | done | done | done | not started | not started | done |
 | MicButton | The iPad's promise is that recognition runs on the device only… | done | done | done | not for it | not for it | done |
 | NeedsYouView | Needs you: held calls, "Did this happen?", steps, Coach's waits, knocks, alerts | done | done | done | done | partial | done |
 | NotificationSettingsView | Account › Alerts | done | done | done | done | done | done |
 | OnboardingCards | The three cards on how tafs works, after sign-in and from How tafs works | done | done | done | done | partial | done |
 | OnboardingView | The welcome: what tafs is, the tick for both Terms with the privacy links and the age line… | done | done | done | done | done | done |
+| PageLinks | Links in an answer: one that isn't a clean `https` address opens nothing ("This link won't open"), and a clean one asks first | done | done | done | partial | not started | done |
 | PairComputerView | The phone's side of pairing: the camera reads a computer's code. | done | done | not for it | not for it | not for it | done |
 | PairSignInView | Signing in from another phone | done | partial | done | done | done | done |
 | PeopleViews | People & groups, naming a group, adding someone (adding someone or naming a manager is approved as sharing is) | done | done | done | done | done | done |
+| PlanCards | The plans as one column of full-width cards: name, who it's for, price and period, one button, what it adds | done | done | done | done | done | done |
 | PlanViews | Buying credits and Solo, asking an admin, declining a request | done | done | done | done | partial | done |
+| PurchaseReceiptPanel | A purchase's receipt in its Record line, under this device's check of KIFF's signature | done | done | done | done | done | done |
 | QuestionsCard | Several questions Coach asks at once: each question's choices, Something else…, Send answers… | done | done | done | done | done | done |
 | RecipeGallery | The jobs' gallery | done | done | done | done | done | done |
 | RecordSearchViews | The Record's search, its results and a case | done | done | done | done | done | done |
@@ -101,12 +113,25 @@ Per file, each device that isn't done. The desktop lines are short forms of the 
 
 - **APIDoorViews**
   - **Linux** (partial): A drafted API door is signed only when every key of its body is drawn (tafs#2602).
+- **AlertsPrompts**
+  - **macOS 12** (partial): Account › Alerts says when macOS's setting for tafs is off; nothing says so over any screen, and nothing checks on return. The watch line is the phone's.
+  - **Windows** (partial): Account › Alerts says when Windows' setting for tafs is off; nothing says so over any screen, and nothing checks on return. The watch line is the phone's.
+  - **Linux** (partial): Account › Alerts, with no read of the desktop's own setting for tafs. The watch line is the phone's.
 - **ApprovalSetupView**
   - **Mac 13+** (partial): Touch ID approval not yet checked on a real signed Mac (CI only); a Mac signed in through the browser is view-only. The owner's check, steps 2 to 4 ([mac-app.md](mac-app.md#the-owners-check-on-a-signed-mac))
+- **BrandEditView**
+  - **Windows** (not started): No Account › Brand.
+  - **Linux** (not started): No Account › Brand.
+- **BrandView**
+  - **Windows** (not started): No Account › Brand.
+  - **Linux** (not started): No Account › Brand.
 - **ChromeViews**
   - **Linux** (partial): A paired Chrome's name drawn with no direction character (tafs#2526). Pairing from the code Chrome shows, with the match question first (tafs#2429), is the phone's side: not for Linux.
 - **ConnectAppsView**
   - **Linux** (partial): Google Sheets reaching only the spreadsheets the owner picks (tafs#2529); a connection's words read with no direction character (tafs#2525); tafs cloud's line when removed tafs couldn't be read (tafs#2440); the browser ways' rows (tafs#2349).
+- **ConnectScreen**
+  - **Windows** (partial): One way per app: tafs cloud's routes (a sign-in or a key, its own app or a provider's, then the other ways) aren't read.
+  - **Linux** (partial): One way per app: tafs cloud's routes (a sign-in or a key, its own app or a provider's, then the other ways) aren't read.
 - **DeleteAccountView**
   - **macOS 12** (not for it): KIFF takes a deletion only when its intent (`tafs.delete-account.v2`) is signed by the session's approval key (`acceptDeletion`), with no security-key path…
 - **DoorsView**
@@ -116,12 +141,22 @@ Per file, each device that isn't done. The desktop lines are short forms of the 
   - **Windows** (not for it): The phone's: Coach drives the phone's own screen (docs/drive.md is the iOS and Android contract), so there's nothing on Windows for it to drive.
 - **HaltScreen**
   - **Mac 13+** (done): no Siri tip (`SiriTipView` isn't on Mac Catalyst)
+- **HeldMailViews**
+  - **macOS 12** (not started): No held mail card.
+  - **Windows** (partial): KIFF's mail is checked whole before a held call is drawn (`KiffHeld.Mail`), but no card shows its To, Cc, Bcc, body and files, and there's no Change.
+  - **Linux** (not started): No held mail card.
+- **HeldReplyViews**
+  - **Windows** (partial): No line for a held reason tafs cloud couldn't read (`door.held_reason_unread`).
+  - **Linux** (partial): No line for a held reason tafs cloud couldn't read (`door.held_reason_unread`).
 - **HomeSplitView**
   - **Linux** (partial): The first-run v2 and the first taf from tafs cloud (tafs#2255); a sidebar item with no count carries no badge (tafs#2305); one click on Plan & usage opens it (tafs#2289).
 - **HomeView**
   - **macOS 12** (not for it): The phone's compact home (`TafsTab` draws it only below regular width, HomeSplitView.swift:10-14). This Mac always has the sidebar: its Overview is `ShareViews`' `OverviewView`…
   - **Windows** (not for it): The phone's Home. A wide window uses HomeSplitView. Its first Home (lines 137–152: Ask Coach and How tafs works over an empty Home) is every desktop's, and is on Windows (`OverviewPage`…
   - **Linux** (not for it): The phone's Home. A wide screen uses HomeSplitView. Its first Home (Ask Coach and How tafs works with no taf, lines 137–152) is on Linux's Overview, as on every desktop: `overview.rs` › `first_home`.
+- **MailPreviewView**
+  - **Windows** (not started): No Account › Brand, so no preview.
+  - **Linux** (not started): No Account › Brand, so no preview.
 - **MicButton**
   - **Windows** (not for it): The iPad's promise is that recognition runs on the device only, so no audio leaves it (`Dictation.swift`: "no audio leaves the phone"; `voice.voice_becomes_text_device_not`)…
   - **Linux** (not for it): The iPad's dictation is on the device only (`requiresOnDeviceRecognition`), and a Linux desktop has no on-device speech recognition: no mic, as the iPad draws none where no on-device locale exists…
@@ -129,6 +164,9 @@ Per file, each device that isn't done. The desktop lines are short forms of the 
   - **Linux** (partial): Held replies (tafs#2381); the held purchase's seller, Card and statement line (tafs#2484); a saved sign-in that needs the owner (tafs#2349); sending invoices (tafs#2348); Card windows and tool names read right to left (tafs#2399).
 - **OnboardingCards**
   - **Linux** (partial): The first-run v2 cards (tafs#2255).
+- **PageLinks**
+  - **Windows** (partial): No line for a link to tafs's own services, and the question has one wording, not the plain, live and taf's ones.
+  - **Linux** (not started): No question or refusal for a link in an answer.
 - **PairComputerView**
   - **macOS 12** (not for it): The phone's side of pairing: its camera reads a computer's code. This Mac is the computer being added.
   - **Windows** (not for it): The phone's side of pairing: the camera reads a computer's code.
