@@ -1,0 +1,24 @@
+{
+  "about": "A row of GET /v1/tafs/{id}/cases whose stranger's knock nobody answered is gone from the newest knocks: knock_gone, the one action left (close), and knock_gone_line, the sentence the apps draw as given. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "id": "c-z56Gyl8sG_SUbhYwMs5-kF",
+    "door": "email",
+    "app": "email",
+    "label": "Email",
+    "from": "lea@customer.example",
+    "name": "Lea",
+    "subject": "Order 4471",
+    "status": "waiting_on_you",
+    "proposal": "needs_you",
+    "at": "2026-10-24T09:00:00.000Z",
+    "messages": 1,
+    "knock_gone": true,
+    "knock_gone_line": "Nobody answered this message, and it can no longer be paired or acted on from here. You can close it.",
+    "actions": [
+      {
+        "id": "close",
+        "label": "Close"
+      }
+    ]
+  }
+}
