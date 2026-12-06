@@ -206,7 +206,8 @@ it beside the words, read once on Send ([chrome.md](chrome.md), "Coach reads the
       `?…` for a query, at most 64 characters (`ChatLinks.shown`). That's for display only: what opens is the address
       exactly as written.
     - Words that name another site get the real one after them, in brackets: `[otto.de](https://evil.example/…)` reads
-      "otto.de (evil.example)".
+      "otto.de (evil.example)". A character the reader can't see in the words (a default-ignorable code point, a format
+      character, a control that isn't a space) is left out first, so it never hides the real site.
     - Links are underlined.
     - Every link carries its address sealed (`x-tafs-answer-link:`, `ChatLinks.sealed`), never the address itself. So
       the system has nothing to preview, prefetch or open on a long-press, and only a tap reaches the question.
