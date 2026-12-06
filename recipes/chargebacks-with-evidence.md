@@ -9,6 +9,8 @@ today: A dispute nobody answers before the deadline is lost, with the money and 
 connections:
   - stripe
   - shopify | gorgias
+unserved:
+  - stripe
 card:
   allows:
     - Evidence submitted for disputes up to 500 EUR

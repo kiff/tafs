@@ -278,6 +278,9 @@ export const RECIPES = [
         "A message to the customer or their bank"
       ]
     },
+    "unserved": [
+      "stripe"
+    ],
     "languages": {
       "de": {
         "title": "Chargebacks mit Belegen",
@@ -993,6 +996,9 @@ export const RECIPES = [
         "A plan change the customer didn't ask for"
       ]
     },
+    "unserved": [
+      "stripe"
+    ],
     "languages": {
       "de": {
         "title": "Kunden halten, die kündigen",
