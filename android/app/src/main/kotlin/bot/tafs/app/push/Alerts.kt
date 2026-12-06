@@ -45,6 +45,15 @@ enum class AlertChannel {
   OTHER,
 }
 
+/**
+ * A notification's line as the phone draws it, where no paragraph direction of the app's applies: in a right-to-left language it
+ * starts with U+200F (RIGHT-TO-LEFT MARK), so a line that starts with a name, a figure or "taf" still reads right to left. tafs
+ * cloud's own direction characters are already taken out as the alert is read ([bot.tafs.app.kiff.KiffMapping.visible]), so a
+ * name can't turn it; this is the app's one mark, put back here. Blank stays blank.
+ */
+fun directed(text: String, language: String = bot.tafs.app.model.Res.language): String =
+  if (text.isNotBlank() && bot.tafs.app.model.Res.rightToLeft(language)) "\u200F$text" else text
+
 sealed interface Alert {
   /** A notification to show. */
   /** A button beside an alert's tap: where it opens ([open], one the app routes) and tafs cloud's words for it. */
