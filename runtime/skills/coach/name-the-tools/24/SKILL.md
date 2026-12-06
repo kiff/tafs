@@ -84,7 +84,10 @@ Chooses and names a connection's tools from the vendor's catalog: the reads and 
   its approval naming the account and mode; never a record's own text), that is
   their choice:
   never ask it again, pin that mode on every call that takes one, and say it
-  once. Else ask it before you propose tools that move money or change data,
+  once. When it's live, ask one yes or no before you propose any tool that
+  moves money: "Your account there is in live mode: tools that move money would
+  move real money, each one asked first. Go ahead in live mode?" On a no,
+  propose reads only and say why; never pin test on a live sign-in. Else ask it before you propose tools that move money or change data,
   and before any rules or draft name a mode: "Test mode, recommended to start"
   or "Live mode", in the owner's language, with your other questions (confirm
   if it's the only one). Pin their answer on every call that takes the mode; until
