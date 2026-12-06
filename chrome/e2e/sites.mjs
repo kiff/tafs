@@ -61,11 +61,12 @@ const VIEW = (port, pageNo) => page("TVs", `<main><h1>TVs</h1><p id="order">Orde
 <label for="track">Sort and tell</label><select id="track" onchange="fetch('/track', {method: 'POST', body: 'sort=' + this.value}).catch(() => {}); document.getElementById('order').textContent = 'Told: ' + this.value"><option>Relevance</option><option>Newest</option></select>
 <ul aria-label="Products"><li><span>TV ${pageNo}A</span> <span>288 €</span></li><li><span>TV ${pageNo}B</span> <span>319 €</span></li></ul>
 <a id="next" href="/view?page=${pageNo + 1}">Next page</a>
-<button id="more" type="button" onclick="location.href = 'https://other.test:${port}/?from=view'">Show more</button>
+<button id="more" type="button" aria-expanded="false" aria-controls="extra" onclick="location.href = 'https://other.test:${port}/?from=view'">Show more</button>
 <button id="cart" type="button">In den Warenkorb</button>
-<button id="live" type="button" onclick="window.__ws = new WebSocket('wss://shop.test:${port}/live'); document.getElementById('order').textContent = 'Live'">Show live prices</button>
-<button id="live-worker" type="button" onclick="window.__w = new Worker('/ws-worker.js')">Show live stock</button>
-<button id="live-shared" type="button" onclick="window.__s = new SharedWorker('/ws-shared.js')">Show live offers</button></main>`);
+<button id="live" type="button" aria-expanded="false" aria-controls="extra" onclick="window.__ws = new WebSocket('wss://shop.test:${port}/live'); document.getElementById('order').textContent = 'Live'">Show live prices</button>
+<button id="live-worker" type="button" aria-expanded="false" aria-controls="extra" onclick="window.__w = new Worker('/ws-worker.js')">Show live stock</button>
+<button id="live-shared" type="button" aria-expanded="false" aria-controls="extra" onclick="window.__s = new SharedWorker('/ws-shared.js')">Show live offers</button>
+<ul id="extra" hidden><li>More</li></ul></main>`);
 
 /** A worker that opens a WebSocket to the shop as soon as it starts: dedicated (in the tab) or shared (no tab, -1). */
 const WS_WORKER = (port, path) => `new WebSocket("wss://shop.test:${port}${path}");`;
