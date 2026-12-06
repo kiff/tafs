@@ -86,9 +86,10 @@ fun TalkButton(tafName: String?, onTalk: () -> Unit) {
 }
 
 /**
- * A call with a taf, full screen: the taf's name, the line on where the voice goes, what the relay says it's doing, the words as
- * heard, and the day's minutes left as tafs cloud counted them. Tapping the middle is the stop; End hangs up; Chat ends the call and
- * goes back to the chat, where the results are. Once the call is over its screen says so and closes.
+ * A call with a taf, full screen: the taf's name, the line on where the voice goes, what the relay says it's doing, and the words
+ * as heard. Tapping the middle is the stop; End hangs up; Chat ends the call and goes back to the chat, where the results are. Once
+ * the call is over its screen says so and closes. No minutes are drawn: the start's `day_left_seconds` is the day's safety cap, not
+ * the plan's minutes, which come once tafs cloud's start answer carries them.
  */
 @Composable
 fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onHangUp: () -> Unit, onChat: () -> Unit, onClose: () -> Unit) {
@@ -117,10 +118,6 @@ fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onHangUp:
       if (call.heard.isNotBlank()) Text(call.heard, style = scaled(17, color = Theme.ink), textAlign = TextAlign.Center)
       if (call.note.isNotBlank()) Text(call.note, style = scaled(14, color = Theme.soft), textAlign = TextAlign.Center)
       Spacer(Modifier.weight(1f))
-      if (!over && call.dayLeftSeconds > 0) {
-        Text(Words.Voice.Call.minutesLeft(call.minutesLeft.toString()), style = scaled(13, color = Theme.dim))
-        Spacer(Modifier.height(16.dp))
-      }
       if (over) {
         PrimaryButton(Words.Voice.Call.chat, onClose, Modifier.fillMaxWidth())
       } else {

@@ -119,9 +119,6 @@ data class VoiceCallState(
     is RelayEvent.Ended -> copy(phase = Phase.Ended, ended = event.reason, windowMs = 0)
   }
 
-  /** The day's minutes left, whole, as tafs cloud counted them at the start. */
-  val minutesLeft: Int get() = dayLeftSeconds / 60
-
   companion object {
     fun of(start: VoiceStart) = VoiceCallState(dayLeftSeconds = start.dayLeftSeconds, maxSeconds = start.maxSeconds)
   }

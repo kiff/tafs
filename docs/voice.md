@@ -32,7 +32,7 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   it, or its message, above the box; a microphone refused on the phone says so in the app's words, and nothing starts.
 - **The call** (`views/VoiceViews.kt`, `kiff/VoiceSession.kt`): a full screen with the taf's name, the line on where the
   voice goes, what the relay says it's doing (connecting, listening, thinking, speaking), the words as heard and the voice's
-  note, and the day's minutes left as tafs cloud counted them at the start. Tapping the middle is the stop; End hangs up;
+  note. Tapping the middle is the stop; End hangs up;
   Chat hangs up and goes back to the chat, where the results are. An ended call says so and closes.
 - **The socket** is OkHttp's WebSocket (pinned at 4.12.0), used for nothing else: the platform's TLS as it is, no
   interceptor, cache or redirect, `wss://` only, and one client for the app. The hello goes first with the ticket and session, or the call ends after 5 s; the
@@ -43,8 +43,8 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   cancelling and noise suppression where it has them, on the loudspeaker unless a headset is connected. Nothing is kept.
 - **Account › Voice:** a switch, on while consent A is given. Turning it off withdraws consent A, which ends a call at once;
   turning it on shows consent A, with no call after it. Signing out hangs up.
-- The month's included minutes, then credits, aren't drawn yet: the start's answer carries only the day's seconds left.
-  They follow once tafs cloud sends them.
+- No minutes are drawn yet. The start's `day_left_seconds` is the day's safety cap, not the plan's included minutes, so it's
+  never shown as minutes left. The included minutes, then credits a minute, follow once the start's answer carries them.
 
 ## A call
 

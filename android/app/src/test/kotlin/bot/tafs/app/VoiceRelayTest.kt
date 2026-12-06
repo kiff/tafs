@@ -58,7 +58,7 @@ class VoiceRelayTest {
     assertEquals(VoiceCallState.Phase.Ended, call.phase)
     assertEquals("hangup", call.ended)
     assertEquals(listOf("Book the dentist"), call.sent)
-    assertEquals(30, call.minutesLeft)
+    assertEquals(1800, call.dayLeftSeconds)
     assertEquals(600, call.maxSeconds)
     // A send cancelled in its window clears what was heard.
     val cancelled = VoiceCallState().on(RelayEvent.Words("i2", "Cancel that")).on(RelayEvent.Cancelled)
