@@ -297,13 +297,13 @@ final class PurchasesTests: XCTestCase {
     static let atTheLimit = #"""
     {"balance":{"state":"waiting","why":"limit_reached","meter_pct":100,"words":"Company · 4 seats · the spend limit is reached",
                 "detail":"The plan's included credits are used.","warning":"Your tafs are waiting: the spend limit is reached. Raise it to let them go on.",
-                "raise":{"words":"Raise the spend limit by one step","from_cents":8000},"buy":null},
+                "raise":{"words":"Raise the spend limit by one step","from_cents":8000,"currency":"EUR"},"buy":null},
      "plan_line":"Company · waiting: the spend limit is reached","plan_tone":"waiting","home_line":"Your tafs are waiting: the spend limit is reached"}
     """#
 
     static let raised = #"""
     {"balance":{"state":"ok","why":null,"meter_pct":62,"words":"Company · 4 seats · 62% of the spend limit used",
-                "raise":{"words":"Raise the spend limit by one step","from_cents":13000}},
+                "raise":{"words":"Raise the spend limit by one step","from_cents":13000,"currency":"EUR"}},
      "plan_line":"Company · 4 seats · 62% of the spend limit used","plan_tone":"ok","home_line":null}
     """#
 
