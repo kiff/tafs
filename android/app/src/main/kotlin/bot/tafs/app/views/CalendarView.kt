@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import bot.tafs.app.R
 import bot.tafs.app.app.AppState
@@ -283,7 +284,9 @@ private fun DayCell(c: Ctx, day: String, large: Boolean, modifier: Modifier) {
 private fun WeekStrip(c: Ctx) {
   val days = CalendarMath.monthGrid(c.state.selected)
   val list = rememberLazyListState()
-  LaunchedEffect(c.state.selected) { list.animateScrollToItem(days.indexOf(CalendarMath.weekStart(c.state.selected)).coerceAtLeast(0)) }
+  // The selected day in view, near the middle, never cut off at an edge: seven pills don't fit every phone's width, so scrolling
+  // to the week's first day hid the week's last (today on a Sunday), on whichever side a language's week ends.
+  LaunchedEffect(c.state.selected) { list.animateScrollToItem(stripScrollIndex(days.indexOf(c.state.selected))) }
   LazyRow(state = list, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("calendar.strip")) {
     items(days, key = { it }) { day ->
       val selected = day == c.state.selected
@@ -335,7 +338,7 @@ private fun TimeGrid(c: Ctx, days: List<String>) {
       (0 until 24).forEach { hour ->
         Box(Modifier.fillMaxWidth().height(1.dp).background(Theme.line))
         Row(Modifier.heightIn(min = HOUR_HEIGHT), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-          Text("%02d:00".format(hour), style = scaled(11, color = Theme.dim, mono = true), modifier = Modifier.width(48.dp).padding(top = 3.dp))
+          Text(hourLabel(hour), style = scaled(11, color = Theme.dim, mono = true).copy(textDirection = TextDirection.Ltr), modifier = Modifier.width(48.dp).padding(top = 3.dp))
           days.forEach { day ->
             Column(Modifier.weight(1f).padding(top = 3.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
               byDay[day]?.get(hour)?.forEach { SlotChip(c, it, compact = days.size > 1) }
@@ -417,3 +420,12 @@ private fun EventRow(c: Ctx, e: CalendarEvent) {
 private fun Empty(words: String) {
   Text(words, style = scaled(13, color = Theme.dim), modifier = Modifier.padding(vertical = 6.dp))
 }
+
+/** The strip's first item for the day at [selected]: three days before it, so it sits near the middle; the start when near it. */
+internal fun stripScrollIndex(selected: Int): Int = (selected - 3).coerceAtLeast(0)
+
+/**
+ * An hour's label in one set of figures, the header's (Latin), read left to right: formatted in the language's own locale, the
+ * hour came out in Arabic-Indic figures beside a Latin ":00", and the mixed run read "00:١٨".
+ */
+internal fun hourLabel(hour: Int): String = String.format(java.util.Locale.ROOT, "%02d:00", hour)

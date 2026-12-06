@@ -129,6 +129,16 @@ fun scaled(
 )
 
 /**
+ * A line written in the screen's own language (tafs cloud's Home lines, in the app's language), read in the screen's direction
+ * rather than its first strong character's: "1 taf يعمل." starts with a figure and a Latin product word, which would lay an
+ * Arabic line out left to right.
+ */
+@androidx.compose.runtime.Composable
+fun TextStyle.inScreenDirection(): TextStyle = copy(
+  textDirection = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) TextDirection.Rtl else TextDirection.Ltr,
+)
+
+/**
  * The base type: each size a screen names (iOS's point sizes) is drawn at this share of it, so the screens are as dense as
  * apps like LinkedIn. It sets the base sizes only: they are sp, so text still grows when the person raises their font size.
  */

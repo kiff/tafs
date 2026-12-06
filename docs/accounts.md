@@ -293,8 +293,9 @@ schedule", "From its chat", "By email", "Handed by Coach", "Retried by tafs", "A
 "Run now". "Run now" is only for a run nothing else names.
 
 **The Credits panel** in Plan & usage, below the balance: the period's `words`, each taf's row,
-Coach's row when there is one, then `not_counted` and `note`, with **Last period** and **This
-period** to switch. The period's numbers are the account's, but a taf the person doesn't use or
+Coach's row when there is one, then `not_counted` and `note`. **Last period** and **This period**
+switch between the two at the top of the panel (a segmented picker on iPhone and iPad, a link on
+Android), above the Export rows, which name periods too. The period's numbers are the account's, but a taf the person doesn't use or
 oversee isn't named: it goes on the one row with `taf: null`, "Other tafs" (or "Removed tafs" when
 that's all it holds), which doesn't open. A taf's list holds the person's own runs, and everyone's
 on a taf they manage. A taf's row opens its runs (the second read), 50 at a time with **More
