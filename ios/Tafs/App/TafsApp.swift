@@ -35,6 +35,8 @@ struct TafsApp: App {
         // Every view already drawn too (the sidebar, the bars), not only new ones: each is laid out again in the new direction.
         func apply(_ view: UIView) {
             view.semanticContentAttribute = attribute
+            // A list (a Form's rows) keeps its layout worked out in the old direction until it's invalidated.
+            (view as? UICollectionView)?.collectionViewLayout.invalidateLayout()
             view.subviews.forEach(apply)
             view.setNeedsLayout()
         }
@@ -44,7 +46,10 @@ struct TafsApp: App {
             if #available(iOS 17.0, *) {
                 scene.traitOverrides.layoutDirection = attribute == .forceRightToLeft ? .rightToLeft : .leftToRight
             }
-            scene.windows.forEach(apply)
+            scene.windows.forEach { window in
+                apply(window)
+                window.layoutIfNeeded()
+            }
         }
     }
 
