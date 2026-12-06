@@ -91,6 +91,7 @@
   "settings.find_time_zone": "Βρες ζώνη ώρας",
   "settings.kiff_account": "Λογαριασμός KIFF",
   "settings.language_device": "Όπως σε αυτό το {device}",
+  "settings.language_direction_next_open": "Οι λέξεις αλλάζουν τώρα. Η διάταξη θα αντιστραφεί την επόμενη φορά που θα ανοίξεις το tafs.",
   "settings.language_title": "Γλώσσα",
   "settings.legal": "Νομικά",
   "settings.legal_in_english": "{label} (στα αγγλικά)",

@@ -91,6 +91,7 @@
   "settings.find_time_zone": "尋找時區",
   "settings.kiff_account": "KIFF 帳號",
   "settings.language_device": "這部{device}的語言",
+  "settings.language_direction_next_open": "文字會立即變更。版面方向會在下次開啟 tafs 時變更。",
   "settings.language_title": "語言",
   "settings.legal": "法律資訊",
   "settings.legal_in_english": "{label}（英文）",

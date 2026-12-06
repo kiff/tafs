@@ -2678,6 +2678,7 @@
     <string name="settings_find_time_zone">Nájsť časové pásmo</string>
     <string name="settings_kiff_account">Účet KIFF</string>
     <string name="settings_language_device">Jazyk tohto zariadenia (%1$s)</string>
+    <string name="settings_language_direction_next_open">Texty sa zmenia hneď. Rozloženie sa otočí, keď tafs nabudúce otvoríte.</string>
     <string name="settings_language_title">Jazyk</string>
     <string name="settings_legal">Právne informácie</string>
     <string name="settings_legal_in_english">%1$s (v angličtine)</string>

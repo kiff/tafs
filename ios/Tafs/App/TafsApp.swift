@@ -20,45 +20,26 @@ struct TafsApp: App {
         Task.detached(priority: .utility) { WatchAmount.warmUp() }
     }
 
-    /// The direction UIKit draws in for a language: right to left for Arabic, Urdu…, else left to right. Empty is the device's.
-    static func semanticAttribute(for language: String) -> UISemanticContentAttribute {
-        AppLanguage.isRightToLeft(language.isEmpty ? Words.locale.identifier : language) ? .forceRightToLeft : .forceLeftToRight
+    /// The direction UIKit drew in at launch, from the app's language then (iOS reads it once, at launch). A language picked
+    /// since changes it at the next open: iOS gives an app no way to turn a window's direction in place, and three tries
+    /// (the views' attribute, the scene's trait, a rebuild) still drew the old one.
+    @MainActor static var launchDirection: LayoutDirection {
+        UIApplication.shared.userInterfaceLayoutDirection == .rightToLeft ? .rightToLeft : .leftToRight
     }
 
-    /// UIKit's own direction, matched to the language picked in the app. UIKit reads it from `AppleLanguages` once, at launch,
-    /// while SwiftUI's `.layoutDirection` follows the pick at once: after a launch in Arabic, Spanish put a left-to-right
-    /// SwiftUI inside a right-to-left window, and the screens drew mirrored. Matching both, every switch draws the same as a
-    /// fresh launch in that language, both ways, with no relaunch.
-    @MainActor static func matchUIKitDirection(_ language: String) {
-        let attribute = semanticAttribute(for: language)
-        UIView.appearance().semanticContentAttribute = attribute
-        // Every view already drawn too (the sidebar, the bars), not only new ones: each is laid out again in the new direction.
-        func apply(_ view: UIView) {
-            view.semanticContentAttribute = attribute
-            // A list (a Form's rows) keeps its layout worked out in the old direction until it's invalidated.
-            (view as? UICollectionView)?.collectionViewLayout.invalidateLayout()
-            view.subviews.forEach(apply)
-            view.setNeedsLayout()
-        }
-        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
-            // The scene's own layout direction (iOS 17+): every view controller in it, the iPad's split view and its
-            // sidebar column included, reads its direction from this trait, which the views' attribute alone doesn't reach.
-            if #available(iOS 17.0, *) {
-                scene.traitOverrides.layoutDirection = attribute == .forceRightToLeft ? .rightToLeft : .leftToRight
-            }
-            scene.windows.forEach { window in
-                apply(window)
-                window.layoutIfNeeded()
-            }
-        }
+    /// Whether a language picked in the app draws in another direction than this launch: its layout waits for the next open.
+    @MainActor static func directionWaits(for language: String) -> Bool {
+        let picked = AppLanguage.isRightToLeft(language.isEmpty ? AppLanguage.deviceLanguage(preferred: Locale.preferredLanguages) : language)
+        return picked != (launchDirection == .rightToLeft)
     }
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(\.locale, language.isEmpty ? Words.locale : Words.locale(for: language))
-                // Right to left at once for a language picked in the app (Arabic, Urdu…), not only after a relaunch.
-                .environment(\.layoutDirection, AppLanguage.isRightToLeft(language.isEmpty ? Words.locale.identifier : language) ? .rightToLeft : .leftToRight)
+                // The direction UIKit drew in at launch, always: a language picked in the app switches the words at once, and
+                // its direction at the next open, so SwiftUI and UIKit never disagree and nothing draws mirrored.
+                .environment(\.layoutDirection, Self.launchDirection)
                 // The route walk's hook (RouteWalk.swift): a debug build's, with `-routeWalk YES`.
                 .routeWalk()
                 .preferredColorScheme(ThemePreference(rawValue: theme)?.scheme)
@@ -67,9 +48,7 @@ struct TafsApp: App {
                 .environmentObject(model)
                 .tint(Theme.amber)
                 // The Mac's window never goes narrower than the sidebar and a screen (docs/mac-app.md).
-                .onAppear { MacWindow.apply(); Self.matchUIKitDirection(language) }
-                // UIKit's own direction follows the language picked in the app, so SwiftUI's never disagrees with it.
-                .onChange(of: language) { Self.matchUIKitDirection($0) }
+                .onAppear { MacWindow.apply() }
                 // The screen locked: the approval window this phone holds closes at once.
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataWillBecomeUnavailableNotification)) { _ in
                     model.screenLocked()
@@ -360,12 +339,9 @@ struct RootView: View {
         } message: {
             Text(model.lastError ?? "")
         }
-        // A language picked in the app: UIKit's direction first, then the whole screen built again in it, on the same tab
-        // (Settings stays open), as Linux redraws its window on Account. Built fresh, nothing keeps the old direction.
-        .onChange(of: language) { picked in
-            TafsApp.matchUIKitDirection(picked)
-            layoutEpoch += 1
-        }
+        // A language picked in the app: the whole screen built again in its words, on the same tab (Settings stays open), so
+        // no control keeps the old language's titles.
+        .onChange(of: language) { _ in layoutEpoch += 1 }
         // The whole screen, ✦ and the panels with it, when it's laid out again.
         .id(layoutEpoch)
     }

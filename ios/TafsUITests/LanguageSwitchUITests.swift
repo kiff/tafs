@@ -1,14 +1,15 @@
 import XCTest
 
-/// A language picked in the app draws the screens the way a fresh launch in it would, both ways, with no relaunch: launched in
-/// Arabic (the device and the app, as the owner's iPad was), a switch to Spanish draws left to right, never mirrored, and a
-/// switch back to Arabic draws right to left again. Checked on Settings' Change language row: its words sit at the row's
-/// leading side, the left in Spanish and the right in Arabic. A mirrored screen puts them on the wrong side.
+/// A language picked in the app switches the words at once and its direction at the next open, never drawing mirrored:
+/// launched in Arabic (the device and the app, as the owner's iPad was), a switch to Spanish shows the Spanish words in the
+/// launch's right-to-left layout, with the line under Change language saying the layout changes at the next open. Opened
+/// again, Spanish is left to right and the line is gone. Checked on Settings' Change language row: its words sit at the
+/// row's leading side. The Theme picker's titles follow the pick at once too.
 final class LanguageSwitchUITests: TafsUITestCase {
     private var iPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
     @MainActor
-    func testArabicToSpanishAndBackDrawsTheRightWayRound() throws {
+    func testArabicToSpanishSwitchesTheWordsNowAndTheDirectionAtTheNextOpen() throws {
         let app = XCUIApplication()
         // Arabic from the device's languages, not as the app's pick: a launch argument would hold the pick fixed for this run
         // (the argument domain wins over what the app saves), so picking Spanish would never reach the screens.
@@ -26,18 +27,24 @@ final class LanguageSwitchUITests: TafsUITestCase {
         }
         launch(app)
         openSettings(app)
-
         XCTAssertTrue(wordsSitAtTheRight(of: changeLanguageRow(app)), "launched in Arabic: right to left")
+        XCTAssertFalse(app.descendants(matching: .any)["settings.language-direction-next-open"].exists, "no line: nothing waits")
+
         pick("es", in: app)
-        XCTAssertFalse(wordsSitAtTheRight(of: changeLanguageRow(app)), "Spanish after Arabic: left to right, not mirrored")
-        if iPad {
-            // The sidebar, drawn before the switch, follows it too: on the left in Spanish.
-            let sidebar = app.collectionViews.firstMatch
-            XCTAssertTrue(sidebar.exists, "the sidebar")
-            XCTAssertLessThan(sidebar.frame.midX, app.windows.firstMatch.frame.midX, "the sidebar on the left in Spanish")
-        }
-        pick("ar", in: app)
-        XCTAssertTrue(wordsSitAtTheRight(of: changeLanguageRow(app)), "and back to Arabic: right to left")
+        // The words now, the layout as launched: never mirrored, and the line says the layout changes at the next open.
+        XCTAssertTrue(wordsSitAtTheRight(of: changeLanguageRow(app)), "Spanish keeps the launch's layout until the next open")
+        XCTAssertTrue(app.descendants(matching: .any)["settings.language-direction-next-open"].waitForExistence(timeout: 10),
+                      "the line under Change language")
+        XCTAssertFalse(arabic(app.descendants(matching: .any)["settings.theme"].firstMatch.label), "the Theme picker's titles in Spanish")
+
+        // Opened again, without the launch's Arabic: Spanish, left to right, nothing waits.
+        app.terminate()
+        let again = XCUIApplication()
+        again.launchArguments = ["-screenshots", "YES", "-signedIn", "YES", "-tab", "account", "-reduceMotion", "YES"]
+        again.launch()
+        openSettings(again)
+        XCTAssertFalse(wordsSitAtTheRight(of: changeLanguageRow(again)), "opened again in Spanish: left to right")
+        XCTAssertFalse(again.descendants(matching: .any)["settings.language-direction-next-open"].exists, "the line is gone")
     }
 
     // MARK: Helpers
@@ -79,8 +86,7 @@ final class LanguageSwitchUITests: TafsUITestCase {
         choice.tap()
     }
 
-    /// Whether the row's words sit nearer its right edge than its left: right to left. The row spans the list's width, and its
-    /// words take only part of it, so the side they sit on is the side the screen reads from.
+    /// Whether the row's words sit nearer its right edge than its left: right to left.
     @MainActor
     private func wordsSitAtTheRight(of row: XCUIElement) -> Bool {
         let words = row.staticTexts.firstMatch
@@ -88,5 +94,10 @@ final class LanguageSwitchUITests: TafsUITestCase {
         let toLeft = words.frame.minX - row.frame.minX
         let toRight = row.frame.maxX - words.frame.maxX
         return toRight < toLeft
+    }
+
+    /// Whether a label holds Arabic letters.
+    private func arabic(_ text: String) -> Bool {
+        text.unicodeScalars.contains { (0x0600...0x06FF).contains($0.value) }
     }
 }

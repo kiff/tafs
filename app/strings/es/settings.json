@@ -91,6 +91,7 @@
   "settings.find_time_zone": "Buscar una zona horaria",
   "settings.kiff_account": "Cuenta de KIFF",
   "settings.language_device": "El idioma de este {device}",
+  "settings.language_direction_next_open": "Las palabras cambian ahora. El diseño se girará la próxima vez que abras tafs.",
   "settings.language_title": "Idioma",
   "settings.legal": "Legal",
   "settings.legal_in_english": "{label} (en inglés)",

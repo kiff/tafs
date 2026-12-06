@@ -6,6 +6,9 @@ struct ThemePicker: View {
         Picker(Words.Settings.themeTitle, selection: $choice) {
             ForEach(ThemePreference.allCases) { theme in Label(theme.title, systemImage: theme.icon).tag(theme.rawValue) }
         }.pickerStyle(.segmented)
+        // A segmented control keeps its first titles: built again in a newly picked language.
+        .id(Words.locale.identifier)
+        .accessibilityIdentifier("settings.theme")
     }
 }
 

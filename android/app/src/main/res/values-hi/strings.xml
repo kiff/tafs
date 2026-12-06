@@ -2534,6 +2534,7 @@
     <string name="settings_find_time_zone">समय क्षेत्र खोजें</string>
     <string name="settings_kiff_account">KIFF खाता</string>
     <string name="settings_language_device">इस %1$s की भाषा</string>
+    <string name="settings_language_direction_next_open">शब्द अभी बदल जाते हैं। अगली बार tafs खोलने पर लेआउट पलट जाएगा।</string>
     <string name="settings_language_title">भाषा</string>
     <string name="settings_legal">कानूनी</string>
     <string name="settings_legal_in_english">%1$s (अंग्रेज़ी में)</string>
