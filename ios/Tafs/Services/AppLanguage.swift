@@ -64,6 +64,13 @@ enum AppLanguage {
         return "en"
     }
 
+    /// Whether a language is written right to left (Arabic, Urdu, Hebrew, Persian), from the system's own data for it, never
+    /// a list of ours. The screens follow it at once when the language is picked in the app: SwiftUI takes its layout
+    /// direction from the system's language, not from the locale the app sets, so the words alone would change.
+    static func isRightToLeft(_ identifier: String) -> Bool {
+        Locale.Language(identifier: identifier).characterDirection == .rightToLeft
+    }
+
     /// A shipped language's catalog. One the app doesn't hold reads as the system's pick.
     static func bundle(for code: String) -> Bundle {
         guard let path = Bundle.main.path(forResource: code, ofType: "lproj"), let found = Bundle(path: path) else { return .main }

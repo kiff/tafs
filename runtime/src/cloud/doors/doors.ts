@@ -19,6 +19,7 @@ import { DISCLOSURE_LINE, disclosureLine, disclosureLineFor, disclosureLines } f
 import { anyHeld, hold, replayHeld, waitsForCredits, waitsToStart } from "./hold.js";
 import { errorKind } from "../logsafe.js";
 import { FOR_OWNER_ANY } from "../plain.js";
+import { noteArrival, noteRun, noteRunEnded, noteSent, removeCases } from "./cases.js";
 
 /** What doors are set up with in a deployment; a door whose part is missing isn't offered. */
 export interface DoorsConfig {
@@ -46,6 +47,12 @@ export interface DoorsConfig {
   secretsPrefix: string;
   /** The secret planque signs Slack messages with when it hands them over (POST /v1/doors/planque): the Slack door's. */
   planqueHandoffSecret?: string;
+  /**
+   * Whether doors keep cases at all (DOORS_KEEP_CASES, cases.ts). Off until the privacy page, the doors' impact
+   * assessment and the account export name what a case keeps: until then no door message makes one, and the case
+   * routes list none.
+   */
+  keepCases?: boolean;
 }
 
 export interface DoorsDeps {
@@ -99,7 +106,7 @@ export async function doorsOf(store: DoorStore, tenant: string, taf: string): Pr
  * Changes one item read-modify-write without losing a change made at the same
  * time: written only if it's still what was read, else read again.
  */
-async function update<T>(store: DoorStore, key: string, change: (read: T | undefined) => T | undefined, expiresAt?: Date): Promise<T | undefined> {
+export async function update<T>(store: DoorStore, key: string, change: (read: T | undefined) => T | undefined, expiresAt?: Date): Promise<T | undefined> {
   for (let i = 0; i < 6; i++) {
     const read = (await store.get(key)) as T | undefined;
     const next = change(read === undefined ? undefined : structuredClone(read));
@@ -385,9 +392,15 @@ export async function startDoorRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: 
   const ref = `${Buffer.from(tenant).toString("base64url")}.${createHash("sha256").update(`door-ref|${key}`).digest("base64url").slice(0, 24)}`;
   const notify = { url: `${cfg.publicURL}/v1/runs/ended`, ref };
   // Owed before the run starts, so a run that ends at once still finds where its answer goes.
+  // A writer's message goes on its case (cases.ts); the owner's own mail is theirs, in their chat, and makes none.
+  const caseOf = owner ? undefined : await noteArrival(ctx, tenant, taf.id, door, app, a, {}).catch((err) => {
+    console.error("door case not noted:", errorKind(err));
+    return undefined;
+  });
   const reply: Reply = {
     taf: taf.id, door: door.id, run: "", to: a.from, ...(a.name ? { name: a.name } : {}),
     ...(a.subject ? { subject: a.subject } : {}), thread: a.thread, attachments: a.attachments, cut: wasCut, at: a.at,
+    ...(caseOf ? { case: caseOf.id } : {}),
   };
   await store.put(doorKeys.reply(tenant, ref), reply, addDays(ctx.now, DOOR.replyDays));
   await update<{ refs: string[] }>(store, doorKeys.pending(tenant, taf.id),
@@ -423,6 +436,7 @@ export async function startDoorRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: 
   }
   await update<Reply>(store, doorKeys.reply(tenant, ref), (read) => (read ? { ...read, run: run.id } : undefined), addDays(ctx.now, DOOR.replyDays))
     .catch((err) => console.error("door reply not tied to its run:", errorKind(err)));
+  if (caseOf) await noteRun(ctx, tenant, taf.id, caseOf.id, caseOf.message, run.id).catch((err) => console.error("door case not tied to its run:", errorKind(err)));
 }
 
 async function addKnock(ctx: DoorsContext, tenant: string, taf: Taf, door: Door, app: DoorApp, a: Arrival): Promise<void> {
@@ -437,6 +451,7 @@ async function addKnock(ctx: DoorsContext, tenant: string, taf: Taf, door: Door,
     ...(a.ours ? { ours: true as const } : {}),
   };
   await changeKnocks(ctx.doors.store, tenant, taf.id, ctx.now, (knocks) => [knock, ...knocks]);
+  await noteArrival(ctx, tenant, taf.id, door, app, a, { knock: knock.id }).catch((err) => console.error("door case not noted:", errorKind(err)));
   await logEvent(eventLog(ctx.doors.store), tenant, { kind: "knocked", taf: taf.id, name: taf.name, app: app.id, from: a.name }, ctx.now);
   await tellOwner(ctx, tenant, taf, (w) => w.door_knock(a.name ?? a.from, w.door_name(app.id, app.label), Boolean(a.spoofed)), knock.id);
   // Every phone of the account reads the taf's thread again, so the knock shows in an open chat.
@@ -780,6 +795,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       await store.put(doorKeys.unsent(tenant, reply.taf, runID), { ref, reply: { ...reply, run: runID } }, addDays(ctx.now, DOOR.replyDays));
     }
   }
+  if (reply.case) await noteRunEnded(ctx, tenant, reply.taf, reply.case, runID).catch((err) => console.error("door case not told its run ended:", errorKind(err)));
   await forgetReply(ctx, tenant, reply.taf, ref);
 }
 
@@ -968,14 +984,20 @@ export async function answerHeldReply(ctx: DoorsContext, owner: Owner, taf: Taf,
   if (action !== "send" && action !== "discard") throw new DoorError(400, "action is send or discard");
   // Send binds the text the owner read: the hash of the held text, signed with the request, or nothing goes. A
   // writer the taf couldn't answer has no held text: Send takes the owner's own words, bound the same way.
-  let text = held.text;
-  if (action === "send" && held.cant_do) {
+  // Whatever the owner sends is their own mail, with no AI line: the taf's draft as it was drawn, as they edited it, or
+  // their own words in its place (cases.ts). Only a reply the taf sends on its own carries the line.
+  const draft = heldDraft(held, taf.writesFor);
+  let text = draft;
+  const own = action === "send" && (Boolean(held.cant_do) || (typeof body.text === "string" && body.text !== held.text && body.text !== draft));
+  if (own) {
     // The text as the owner typed it, hashed and sent as is.
     const own = typeof body.text === "string" ? body.text : "";
     if (!own.trim() || own.length > MAX_OWN_REPLY) throw new DoorError(400, `text is your own answer, at most ${MAX_OWN_REPLY} characters`);
     if (body.text_sha256 !== textSHA256(own)) throw new DoorError(409, wordsIn(ctx.lang ?? "en").door_reply_changed, "reply_changed");
-    text = own;
-  } else if (action === "send" && body.text_sha256 !== textSHA256(held.text)) {
+    // An edited draft can still hold the taf's AI line: it goes. Words written from nothing go exactly as typed.
+    text = held.cant_do ? own : withoutDisclosure(own, taf.writesFor);
+  } else if (action === "send" && body.text_sha256 !== textSHA256(held.text) && body.text_sha256 !== textSHA256(draft)) {
+    // The hash of the held text (a held reply's card) or of the draft as the case route draws it.
     throw new DoorError(409, wordsIn(ctx.lang ?? "en").door_reply_changed, "reply_changed");
   }
   const cfg = await ctx.doors.config();
@@ -991,7 +1013,7 @@ export async function answerHeldReply(ctx: DoorsContext, owner: Owner, taf: Taf,
   } else {
     if (!door || !app) throw new DoorError(409, "the door this reply goes through was removed");
     // A fresh idempotency key: this send is the owner's, made once, now.
-    const out = await sendReply(ctx, cfg, owner.tenant, taf, door, held.reply, text, `${held.ref}:sent`);
+    const out = await sendReply(ctx, cfg, owner.tenant, taf, door, held.reply, text, `${held.ref}:sent`, "owner");
     state = out.sent.status;
     if (out.retry) { await stamp(out.sent); throw new DoorError(503, "the door's provider didn't take it just now; try again"); }
     if (held.partial && !held.cant_do && out.sent.status === "sent") {
@@ -1146,8 +1168,31 @@ export function withoutDisclosure(answer: string, writesFor: string | undefined)
   return parts.join("\n").trim() || answer.trim();
 }
 
+/**
+ * A held draft as the owner reads and sends it: the taf's words without its AI line, since a draft the owner sends,
+ * edited or not, is their own mail.
+ */
+export function heldDraft(held: HeldReply, writesFor: string | undefined): string {
+  return held.cant_do ? held.text : withoutDisclosure(held.text, writesFor);
+}
+
+/**
+ * Who a reply is: the taf's own, sent within its Card, with its AI line first ("taf"); or the owner's ("owner"): their
+ * own words or a draft they sent, edited or not, with no AI line.
+ */
+type ReplyBy = "taf" | "owner";
+
 /** Sends through the door. `retry`: the provider didn't take it for now (it was down, or refused for a while). */
-async function sendReply(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: Taf, door: Door, reply: Reply, text: string, ref: string): Promise<{ sent: Sent; retry?: boolean }> {
+async function sendReply(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: Taf, door: Door, reply: Reply, text: string, ref: string, by: ReplyBy = "taf"): Promise<{ sent: Sent; retry?: boolean }> {
+  const out = await sendThrough(ctx, cfg, tenant, taf, door, reply, text, ref, by);
+  if (out.sent.status === "sent") {
+    await noteSent(ctx, tenant, taf.id, door, reply, text, by)
+      .catch((err) => console.error("door case not told of its reply:", errorKind(err)));
+  }
+  return out;
+}
+
+async function sendThrough(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: Taf, door: Door, reply: Reply, text: string, ref: string, by: ReplyBy): Promise<{ sent: Sent; retry?: boolean }> {
   const base = { run: reply.run, door: door.id, app: door.app, at: ctx.now.toISOString() };
   const notSent = (why: string, retry = false) => ({ sent: { ...base, status: "not_sent" as const, why }, ...(retry ? { retry } : {}) });
   try {
@@ -1156,7 +1201,8 @@ async function sendReply(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, ta
       // In the account's brand kit when it has one: the AI line first, the words as the reply check judged them, links
       // only to the owner's own site (mail.ts). Without one, the text as it is.
       const brand = await brandOf(ctx, tenant);
-      const [disclosure = "", ...rest] = text.split("\n\n");
+      // The owner's own words have no AI line: none of their paragraphs is drawn as one.
+      const [disclosure = "", ...rest] = by === "owner" ? ["", text] : text.split("\n\n");
       const drawn = brand
         ? replyMail(brand.kit, await ownerLangOf(ctx, tenant), { disclosure, body: rest.join("\n\n"), live: await ownerHosts(ctx.doors.store, tenant, taf.id, door) })
         : { text };
@@ -1318,12 +1364,13 @@ export async function listDoors(ctx: DoorsContext, owner: Owner, taf: Taf) {
   const doors = await doorsOf(store, owner.tenant, taf.id);
   const counts = await Promise.all(doors.map((d) => todayOf(store, owner.tenant, taf.id, d.id, ctx.now)));
   const knocks = (await knocksOf(store, owner.tenant, taf.id)).filter((k) => k.state === "open");
-  // The replies waiting for the owner to send them, each with the exact text that would go.
+  // The replies waiting for the owner to send them, each with the exact text that would go: the owner's own mail once
+  // sent, so with no AI line.
   const w = wordsIn(ctx.lang ?? "en");
   const held = await heldRepliesOf(store, owner.tenant, taf.id);
-  const replies = held.filter((h) => !h.cant_do).map((h) => ({
-    run: h.reply.run, door: h.reply.door, to: h.reply.name || h.reply.to, ...(h.reply.subject ? { subject: h.reply.subject } : {}), text: h.text, at: h.at,
-    text_sha256: textSHA256(h.text),
+  const replies = held.filter((h) => !h.cant_do).map((h) => ({ h, text: heldDraft(h, taf.writesFor) })).map(({ h, text }) => ({
+    run: h.reply.run, door: h.reply.door, to: h.reply.name || h.reply.to, ...(h.reply.subject ? { subject: h.reply.subject } : {}), text, at: h.at,
+    text_sha256: textSHA256(text),
     // Every line the apps draw for it, in the person's language, the notification's own among them.
     words: heldReplyWords(w, taf.name, h.reply.name || h.reply.to),
     // Why it waits, in the person's language; a reply held before the codes were kept, as it was kept.
@@ -1549,6 +1596,7 @@ async function closeDoor(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, do
 export async function removeTafDoors(ctx: DoorsContext, tenant: string, tafID: string): Promise<void> {
   const cfg = await ctx.doors.config();
   for (const door of await doorsOf(ctx.doors.store, tenant, tafID)) await closeDoor(ctx, cfg, tenant, door, { retire: true });
+  await removeCases(ctx, tenant, tafID);
   for (const key of [doorKeys.doors(tenant, tafID), doorKeys.knocks(tenant, tafID), doorKeys.sent(tenant, tafID), doorKeys.pending(tenant, tafID)]) await ctx.doors.store.remove(key);
 }
 
