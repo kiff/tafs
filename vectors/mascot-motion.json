@@ -44,7 +44,9 @@
         "radius_ratio": 0.52,
         "dot_px_at_220": 6,
         "color": "#b98cff",
-        "radius_ratio_of": "the drawn mascot's width: the dots' circle radius = 0.52 × that width, centred on the mascot (58 px at 112)"
+        "radius_ratio_of": "the drawn mascot's width: the dots' circle radius = 0.52 × that width, centred on the mascot (58 px at 112)",
+        "scale": "dot_px_at_220 is at the call screen's 200 pt drawn mascot; at drawn size d a dot is 6 x d / 200 across",
+        "still": "Working's still keeps the dotted arc painted across its body: it's part of the character's art, not an effect, and the turning dots are drawn around it"
       }
     },
     "needs_you": {
@@ -60,7 +62,8 @@
         "px_at_220": 14,
         "duration_ms": 700,
         "times": 1,
-        "easing": "cubic-bezier(.3,1.6,.5,1)"
+        "easing": "cubic-bezier(.3,1.6,.5,1)",
+        "scale": "px_at_220 is at the call screen's 200 pt drawn mascot; at drawn size d it is 14 x d / 200"
       }
     }
   },
@@ -106,7 +109,8 @@
     "idle": "docs/brand/mascot/idle.png",
     "calling": "docs/brand/mascot/calling.png",
     "working": "docs/brand/mascot/working.png",
-    "needs-you": "docs/brand/mascot/needs-you.png",
+    "needs_you": "docs/brand/mascot/needs-you.png",
     "success": "docs/brand/mascot/success.png"
-  }
+  },
+  "keys": "State keys are idle, calling, working, needs_you and success everywhere in this file; only the file name of Needs you's still has a dash."
 }
