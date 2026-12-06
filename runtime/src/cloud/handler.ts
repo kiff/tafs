@@ -5,7 +5,7 @@ import { checkMisfitSeen } from "./checkseen.js";
 import { anotherConnectionsTool, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, mintCall, redeemTicket, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
+import { checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, mintCall, redeemTicket, relayCall, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
 import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
@@ -1093,8 +1093,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
 
   // A voice call with this taf starts here (voice.ts): every check first, and an answer only the call can use.
   if (parts.length === 5 && parts[3] === "voice" && parts[4] === "session" && method === "POST") {
-    if (!deps.voice || me.voice) throw new HTTPError(403, "voice calls aren't on", { code: "voice_off" });
-    const voice = deps.voice;
+    const voice = voiceDeps(deps);
+    if (!voice || me.voice) throw new HTTPError(403, "voice calls aren't on", { code: "voice_off" });
     const found = await owned(me, parts[2] ?? "", deps).catch(() => undefined);
     if (!found) throw new HTTPError(403, "this isn't one of your tafs", { code: "not_your_taf" });
     const body = parseBody(event);
@@ -1647,10 +1647,16 @@ async function person(event: HTTPEvent, deps: Deps, deleting = false): Promise<K
   if (!deleting && deps.deletions && await deps.deletions.get(me.tenantID)) throw new HTTPError(410, "this account is being deleted");
   // A voice call's session reaches only its call's routes, with the call's credential, while the call is open.
   if (me.voice) {
-    const call = await voiced(() => voiceGate(deps.voice, me, event.requestContext.http.method.toUpperCase(), event.rawPath, header(event, VOICE_CALL_HEADER), bearer(event), deps.now?.() ?? new Date()));
+    const call = await voiced(() => voiceGate(voiceDeps(deps), me, event.requestContext.http.method.toUpperCase(), event.rawPath, header(event, VOICE_CALL_HEADER), bearer(event), deps.now?.() ?? new Date()));
     voiceCalls.set(me, call);
   }
   return me;
+}
+
+/** The voice calls' deps, with KIFF for each call's hold (the deps' own, unless set). */
+function voiceDeps(deps: Deps): VoiceDeps | undefined {
+  if (!deps.voice) return undefined;
+  return deps.voice.kiff ? deps.voice : { ...deps.voice, kiff: { fetch: deps.fetch ?? fetch, base: deps.kiffBase ?? KIFF_API } };
 }
 
 /** The open call each voice session's request was checked against (person), for the call's own routes. */
@@ -1672,16 +1678,20 @@ async function voiced<T>(f: () => Promise<T>): Promise<T> {
  */
 async function voiceRoutes(event: HTTPEvent, method: string, parts: string[], deps: Deps): Promise<unknown> {
   const now = deps.now?.() ?? new Date();
-  if (!deps.voice) throw new HTTPError(403, "voice calls aren't on", { code: "voice_off" });
-  const voice = deps.voice;
+  const voice = voiceDeps(deps);
+  if (!voice) throw new HTTPError(403, "voice calls aren't on", { code: "voice_off" });
   if (parts[1] === "voice" && parts[2] === "redeem" && parts.length === 3 && method === "POST") {
     return voiced(() => redeemTicket(voice, bearer(event), parseBody(event), now));
   }
-  if (parts[1] === "voice" && parts[2] === "calls" && parts.length === 5 && method === "POST" && (parts[4] === "check" || parts[4] === "end")) {
+  // The relay ends a call with its own token and the call's credential, so a call whose session is gone still ends.
+  if (parts[1] === "voice" && parts[2] === "calls" && parts.length === 5 && method === "POST" && parts[4] === "end") {
+    return voiced(async () => endVoiceCall(voice, await relayCall(voice, bearer(event), header(event, VOICE_CALL_HEADER), parts[3] ?? "", now), parseBody(event), now));
+  }
+  if (parts[1] === "voice" && parts[2] === "calls" && parts.length === 5 && method === "POST" && parts[4] === "check") {
     const me = await person(event, deps);
     const call = voiceCalls.get(me);
-    if (!me.voice || !call || call.call !== parts[3]) throw new HTTPError(403, "only a voice call's own session checks or ends it", { code: "voice_call_scope" });
-    return voiced<unknown>(() => (parts[4] === "check" ? checkVoiceCall(voice, call, parseBody(event), now) : endVoiceCall(voice, call, parseBody(event), now)));
+    if (!me.voice || !call || call.call !== parts[3]) throw new HTTPError(403, "only a voice call's own session checks it", { code: "voice_call_scope" });
+    return voiced<unknown>(() => checkVoiceCall(voice, call, parseBody(event), now));
   }
   if (parts[1] === "me" && parts[2] === "voice") {
     const me = await person(event, deps);

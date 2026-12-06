@@ -153443,7 +153443,7 @@
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@-a yazın"
+            "value": "%1$@ üçün mesaj"
           }
         },
         "bg": {
@@ -153671,7 +153671,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ taf'ına mesaj"
+            "value": "%1$@ için mesaj"
           }
         },
         "ur": {
