@@ -96,8 +96,9 @@ export interface Door {
   route: string;
   /**
    * Whether its replies wait for the owner: "ask" (or none set, the default) holds each reply to someone
-   * outside until the owner sends it; "auto" sends a reply to a paired sender on its own. A reply to the
-   * owner's own address is never held.
+   * outside until the owner sends it; "auto" sends a reply to a paired sender on its own, at most
+   * `DOOR.autoRepliesPerDay` a day, counted by tafs cloud; past that, and to anyone who isn't paired, it's held as on
+   * "ask". A reply to the owner's own address is never held.
    */
   replies?: "ask" | "auto";
   /**
@@ -227,6 +228,8 @@ export interface Sent {
   at: string;
   /** Sent, and part of what was asked still waits for the owner (the taf said FOR_OWNER): the case isn't done. */
   waits?: true;
+  /** Sent, and its case couldn't be told: the case shows that a reply went that it doesn't keep (cases.ts). */
+  unrecorded?: true;
 }
 
 /**
@@ -301,6 +304,11 @@ export const DOOR = {
   /** On a door that answers any proven sender: runs a day (UTC) from one such sender, and from all of them; past either, a knock. */
   provenPerSender: 3,
   provenPerDay: 30,
+  /**
+   * Replies a door set to auto sends on its own in a day (UTC), counted by tafs cloud as it sends them: past it, a reply
+   * waits for the owner as on "ask". Replies to the owner's own address, and the owner's own sends, count toward none.
+   */
+  autoRepliesPerDay: 20,
   /** A message longer than this is cut, and the reply says so. */
   maxChars: 20_000,
   /** And never more than this many bytes, inside what a run takes. */
@@ -332,7 +340,7 @@ export const doorKeys = {
   apiDraft: (tenant: string, taf: string, id: string) => `${tenant}#door-api-draft#${taf}#${id}`,
   doors: (tenant: string, taf: string) => `${tenant}#doors#${taf}`,
   seen: (tenant: string, hash: string) => `${tenant}#door-seen#${hash}`,
-  day: (tenant: string, taf: string, door: string, day: string, who: "keys" | "others" | "proven") => `${tenant}#door-day#${taf}#${door}#${day}#${who}`,
+  day: (tenant: string, taf: string, door: string, day: string, who: "keys" | "others" | "proven" | "replies") => `${tenant}#door-day#${taf}#${door}#${day}#${who}`,
   /** One proven sender's runs on a door that answers any proven sender, that day: by the address's hash. */
   daySender: (tenant: string, taf: string, door: string, day: string, sender: string) => `${tenant}#door-day-sender#${taf}#${door}#${day}#${sender}`,
   thread: (tenant: string, taf: string, door: string, hash: string) => `${tenant}#door-thread#${taf}#${door}#${hash}`,
