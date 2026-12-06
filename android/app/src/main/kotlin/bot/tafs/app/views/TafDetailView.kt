@@ -687,7 +687,7 @@ private fun HowCounted(counted: List<bot.tafs.app.kiff.CountedTool>) {
   var open by rememberSaveable { mutableStateOf(false) }
   Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
     Text(
-      (if (open) "▾ " else "▸ ") + bot.tafs.app.model.CardWords.HOW_COUNTED,
+      bot.tafs.app.design.disclosure(open) + bot.tafs.app.model.CardWords.HOW_COUNTED,
       style = scaled(14, FontWeight.SemiBold, Theme.ink),
       modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping { open = !open }.padding(vertical = 12.dp),
     )

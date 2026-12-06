@@ -1288,6 +1288,40 @@ class PlanqueTest {
     assertNull(m.state.value.connecting)
   }
 
+  /**
+   * A fingerprint that didn't happen is never an answer: closed (Cancel, back, the app sent behind, the system closing it) or timed
+   * out inside the Card's confirm, nothing is reported to tafs cloud and no answer is sent, so Coach never hears "failed" and
+   * never tells it as a refusal. The card says so and waits; Approve again asks for a fresh fingerprint and goes on.
+   */
+  @Test fun aFingerprintThatDidntHappenReportsNothingAndApproveAgainSignsAnew() = runTest {
+    for (didnt in listOf<Exception>(bot.tafs.app.signing.PromptClosed(), bot.tafs.app.signing.ConfirmationTimedOut())) {
+      transport.reset()
+      auth.asked.clear()
+      reads()
+      transport.answer(grants, 200, """{"grants":[]}""")
+      transport.answer(askRoute, 200, """{"outcome":"sign","ask":{"id":"ask_1","step":"cards","message":"tafs.cards.v1|t_01|dr_1|v3","reason":"Set up Mail echo to work only from its door, with no app or Card","kiff":{"draft":"dr_1","version":"v3"}}}""")
+      transport.answer("POST /v1/me/agent-drafts/dr_1/confirm", 200, """{"id":"dr_1","agent_id":"mail-echo","status":"confirmed","version":"v3","cards":[]}""")
+      transport.answer(reportRoute, 200, """{"outcome":"answered","answer":"approved","session":"s1","run":"r1"}""")
+      val m = model()
+      coachWithCard(m)
+      readNoAppDraft(m)
+      auth.fails = didnt
+      m.approveCoach(noAppCard("""{"card":true,"takes":"fingerprint"}"""), null, "v3")
+      val name = didnt::class.simpleName
+      assertEquals("$name: the fingerprint was asked", 1, auth.asked.size)
+      assertTrue("$name: nothing confirmed at KIFF", transport.requestsTo("POST /v1/me/agent-drafts/dr_1/confirm").isEmpty())
+      assertTrue("$name: no report, so no failed", transport.requestsTo(reportRoute).isEmpty())
+      assertTrue("$name: no answer, so no declined", transport.requestsTo(answerRoute).isEmpty())
+      assertEquals("$name: the card says why", didnt.message, m.state.value.coachNotes["a1"])
+      assertNull(m.state.value.connecting)
+      // Approve again: a fresh fingerprint, then the confirm and its report.
+      auth.fails = null
+      m.approveCoach(noAppCard("""{"card":true,"takes":"fingerprint"}"""), null, "v3")
+      assertEquals("$name: asked anew", 2, auth.asked.size)
+      assertEquals("confirmed", bodyOf(transport.requestsTo(reportRoute).single()).getValue("result").jsonPrimitive.content)
+    }
+  }
+
   /** Without tafs cloud's mark that it signs the Card, a card that only lacks a grant is never approved: nothing is asked or signed. */
   @Test fun aNoAppCardWithoutTheMarkAsksNothing() = runTest {
     for (signs in listOf(null, """{"card":false,"takes":"none"}""", """{"card":false}""")) {

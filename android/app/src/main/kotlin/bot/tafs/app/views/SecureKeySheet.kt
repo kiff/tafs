@@ -162,7 +162,7 @@ fun SecureKeyContent(
   // Details, collapsed: the technical lines and the connection server's own words, verbatim.
   sheet.details?.let { details ->
     Text(
-      (if (detailsOpen) "▾ " else "▸ ") + details.title,
+      bot.tafs.app.design.disclosure(detailsOpen) + details.title,
       style = scaled(14, FontWeight.SemiBold, Theme.soft),
       modifier = Modifier.heightIn(min = 44.dp).tapping { detailsOpen = !detailsOpen }.padding(top = 10.dp),
     )

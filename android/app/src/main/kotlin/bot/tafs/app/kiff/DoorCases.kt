@@ -92,6 +92,11 @@ data class CaseProposal(
   val reason: CaseReason? = null,
   val draft: CaseDraft? = null,
   @SerialName("cant_do") val cantDo: String? = null,
+  /**
+   * Why a held draft was held, in tafs cloud's words and the person's language, read as a held reply's are
+   * (`contracts/door-case-concerns.json`): drawn above Send, which is never drawn without them; what isn't a line is marked unread.
+   */
+  @SerialName("concerns") @Serializable(with = HeldConcernsReader::class) val heldConcerns: HeldConcerns = HeldConcerns(),
 )
 
 /**

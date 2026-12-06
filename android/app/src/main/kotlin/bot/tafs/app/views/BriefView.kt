@@ -1,5 +1,6 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.forward
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -343,7 +344,7 @@ private fun ColumnScope.DoneCases(brief: Brief, onOpenLog: (Brief.Done) -> Unit)
           Box(Modifier.weight(1f))
           group.log?.let { mission ->
             Text(
-              brief.words.evidenceShown + " ›",
+              brief.words.evidenceShown + " " + forward(),
               style = scaled(13, FontWeight.SemiBold, Theme.blue),
               modifier = Modifier.heightIn(min = 44.dp).tapping { onOpenLog(group) }.padding(vertical = 12.dp).testTag("brief.evidence.$mission"),
             )
@@ -376,7 +377,7 @@ private fun CoachWaiting(brief: Brief, actions: BriefActions) {
   Panel(Modifier.tapping(onClick = actions.openNeedsYou).testTag("brief.coach_waiting")) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       Text(waiting.words, style = scaled(14, color = Theme.ink), modifier = Modifier.weight(1f))
-      Text("›", style = scaled(18, FontWeight.SemiBold, Theme.dim))
+      Text(forward(), style = scaled(18, FontWeight.SemiBold, Theme.dim))
     }
   }
 }
@@ -396,7 +397,7 @@ private fun Rest(state: AppState, brief: Brief, actions: BriefActions) {
         rest?.let { Text(it.words, style = scaled(14, color = Theme.ink)) }
         count?.let { Text(it, style = scaled(13, FontWeight.SemiBold, if (rest == null) Theme.ink else Theme.dim)) }
       }
-      Text("›", style = scaled(18, FontWeight.SemiBold, Theme.dim))
+      Text(forward(), style = scaled(18, FontWeight.SemiBold, Theme.dim))
     }
   }
 }

@@ -866,7 +866,7 @@ private fun WorkSummary(work: Work) {
   val steps = Chat.steps(work)
   Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
     Text(
-      (if (steps.isEmpty()) "" else if (open) "▾ " else "▸ ") + Chat.workLine(work),
+      (if (steps.isEmpty()) "" else bot.tafs.app.design.disclosure(open)) + Chat.workLine(work),
       style = scaled(12, FontWeight.Medium, Theme.dim),
       modifier = Modifier.heightIn(min = 28.dp).tapping(enabled = steps.isNotEmpty()) { open = !open }.padding(vertical = 4.dp),
     )

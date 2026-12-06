@@ -75,6 +75,12 @@ fun CaseThread(view: CaseView, busy: Boolean, error: String?, act: suspend (Case
     }
     view.proposal?.draft?.let { draft ->
       Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag("case-draft")) {
+        // Why it was held, in tafs cloud's words, above the text and Send (contracts/door-case-concerns.json): Send is never drawn
+        // without them. A reason this build couldn't read is said, as on the doors' held-reply card.
+        view.proposal?.heldConcerns?.let { held ->
+          held.lines.forEach { Text(it, style = scaled(13, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag("case-concern")) }
+          if (held.unread) Text(Words.Door.heldReasonUnread, style = scaled(13, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag("case-concern-unread"))
+        }
         draft.subject.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, FontWeight.Medium, Theme.soft)) }
         if (editing) {
           OutlinedTextField(edited, driveTyped({ edited = it }), Modifier.fillMaxWidth().testTag("case-draft-edit"), textStyle = scaled(14, color = Theme.ink))

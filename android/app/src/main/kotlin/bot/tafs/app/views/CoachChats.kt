@@ -1,5 +1,6 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.forward
 import bot.tafs.app.design.tapping
 import bot.tafs.app.model.Words
 import bot.tafs.app.drive.confirms
@@ -315,7 +316,7 @@ fun CoachToolsRow(state: AppState, onOpen: () -> Unit) {
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Text(tools.step?.row?.ifBlank { null } ?: Words.Coach.Tools.title, style = scaled(14, FontWeight.SemiBold, Theme.amberText), maxLines = 1, modifier = Modifier.weight(1f))
-    Text("›", style = scaled(20, color = Theme.dim))
+    Text(forward(), style = scaled(20, color = Theme.dim))
   }
 }
 

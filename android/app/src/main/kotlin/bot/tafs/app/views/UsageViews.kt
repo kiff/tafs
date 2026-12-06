@@ -1,5 +1,6 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.forward
 import bot.tafs.app.design.tapping
 import bot.tafs.app.model.Words
 import bot.tafs.app.drive.confirms
@@ -119,7 +120,7 @@ fun UsageSheet(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(planRowLabel(planAndReady.offering), style = scaled(16, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.weight(1f))
-        Text("›", style = scaled(20, color = Theme.dim))
+        Text(forward(), style = scaled(20, color = Theme.dim))
       }
     } else if (state.mode == Mode.kiff && (kiffPlans == null || !state.managesBilling)) usage?.let { PlansPanel(it, state.managesBilling, state, actions) }
     // Only whoever manages billing buys here: KIFF credits a Google purchase only for them (anyone else's would be charged by
@@ -435,7 +436,7 @@ private fun CreditsPanel(state: AppState, actions: AccountActions) {
           verticalAlignment = Alignment.CenterVertically,
         ) {
           Text(row.words, style = scaled(15, color = Theme.ink), modifier = Modifier.weight(1f))
-          if (taf != null) Text("›", style = scaled(20, color = Theme.dim))
+          if (taf != null) Text(forward(), style = scaled(20, color = Theme.dim))
         }
       }
       c.coach?.let { Text(it.words, style = scaled(15, color = Theme.ink)) }
@@ -468,7 +469,7 @@ fun CreditsRunsSheet(open: bot.tafs.app.kiff.TafCredits, state: AppState, action
             Text(run.words, style = scaled(15, color = if (run.counted) Theme.ink else Theme.soft))
             Text(shortTime(run.at), style = scaled(12, color = Theme.dim))
           }
-          if (run.opens) Text("›", style = scaled(20, color = Theme.dim))
+          if (run.opens) Text(forward(), style = scaled(20, color = Theme.dim))
         }
       }
     }
@@ -486,7 +487,7 @@ fun UsageRow(onClick: () -> Unit) {
   Panel(Modifier.tapping(onClick = onClick)) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       Text(Words.Usage.label, style = scaled(15, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.weight(1f))
-      Text("›", style = scaled(20, color = Theme.dim))
+      Text(forward(), style = scaled(20, color = Theme.dim))
     }
   }
 }

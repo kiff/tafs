@@ -1,6 +1,9 @@
 package bot.tafs.app.design
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.pointerInput
 
 import android.content.Context
 import android.os.Build
@@ -109,3 +112,31 @@ fun androidx.compose.ui.Modifier.tapping(
   onClick: () -> Unit,
 ): androidx.compose.ui.Modifier =
   this.then(androidx.compose.ui.Modifier.clickable(enabled = enabled, onClickLabel = onClickLabel, role = role) { Haptics.tap(); onClick() })
+
+/**
+ * A tappable for a row that asks first (a confirm follows, never an act at once): its tap counts even when it lands while the list
+ * under it is still settling after a fling. Compose, like UIKit, spends that tap stopping the scroll: the list consumes the down
+ * before the row sees it, so a clickable drops it, and scrolling down to the row then tapping it did nothing until a second tap. Here the row is
+ * [tapping] as any other (focus, Enter and D-pad, TalkBack, its ripple), and only a down that arrives consumed is taken as well:
+ * at rest the clickable takes the tap, during a fling this does, never both. A press that moves past the touch slop is a scroll,
+ * and a lift outside the row is nothing. A tap meant to stop the scroll costs a Cancel here, never an act.
+ */
+fun androidx.compose.ui.Modifier.tappingWhileSettling(onClick: () -> Unit): androidx.compose.ui.Modifier =
+  this
+    .then(androidx.compose.ui.Modifier.pointerInput(onClick) {
+      awaitEachGesture {
+        // The Initial pass, consumed or not: the scrolling list above takes the down to stop its fling before the row sees it.
+        val down = awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+        // Unconsumed, the list was at rest: the clickable takes this tap itself.
+        if (!down.isConsumed) return@awaitEachGesture
+        while (true) {
+          val change = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
+          if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) return@awaitEachGesture
+          if (!change.pressed) {
+            if (change.position.x in 0f..size.width.toFloat() && change.position.y in 0f..size.height.toFloat()) { Haptics.tap(); onClick() }
+            return@awaitEachGesture
+          }
+        }
+      }
+    })
+    .tapping(onClick = onClick)

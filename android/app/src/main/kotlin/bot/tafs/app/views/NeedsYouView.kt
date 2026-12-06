@@ -1,5 +1,6 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.forward
 import bot.tafs.app.design.tapping
 import bot.tafs.app.model.Words
 import bot.tafs.app.drive.confirms
@@ -715,7 +716,7 @@ private fun KnockedRow(
         Text(taf.name, style = scaled(14, FontWeight.SemiBold, Theme.ink))
         Text(line, style = scaled(14, color = Theme.soft))
       }
-      Text("›", style = scaled(15, FontWeight.SemiBold, Theme.dim))
+      Text(forward(), style = scaled(15, FontWeight.SemiBold, Theme.dim))
     }
   }
 }
