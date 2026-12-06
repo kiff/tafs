@@ -1,0 +1,1 @@
+- **iPhone and iPad (groundwork, nothing shown yet):** once tafs cloud keeps mail threads, a knock, a held reply or a writer on a thread shows only on that thread, never twice.

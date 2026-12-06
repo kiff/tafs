@@ -36,7 +36,9 @@ extension TafsCloud {
         /// so, so it never looks like a reply held only because its door holds every reply.
         var concernsUnread: Bool { concernList?.unread ?? false }
 
-        enum CodingKeys: String, CodingKey { case run, door, to, subject, text, at, words, textSHA256 = "text_sha256", concernList = "concerns" }
+        /// The case this reply is on, when tafs cloud keeps cases (`case`): an app that draws that case leaves the reply out.
+        var caseID: String? = nil
+        enum CodingKeys: String, CodingKey { case run, door, to, subject, text, at, words, textSHA256 = "text_sha256", concernList = "concerns", caseID = "case" }
     }
 
     /// A held reply's reasons, read leniently: anything but a list of lines is none, and never loses the reply itself.
@@ -82,7 +84,9 @@ extension TafsCloud {
         let words: Words
         var id: String { run }
 
-        enum CodingKeys: String, CodingKey { case run, door, to, subject, at, needs, words, cantDo = "cant_do" }
+        /// The case this writer is on, when tafs cloud keeps cases (`case`): an app that draws that case leaves it out.
+        var caseID: String? = nil
+        enum CodingKeys: String, CodingKey { case run, door, to, subject, at, needs, words, cantDo = "cant_do", caseID = "case" }
     }
 
     /// The hex SHA-256 of a text's UTF-8 bytes: what Send names, so only the text drawn (or typed) goes.
