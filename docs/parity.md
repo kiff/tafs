@@ -18,16 +18,16 @@ One row per feature, one column per device: **done**, **partial** (what's missin
 | Mac 13+ | done 57, partial 2 | the 59 iPad view files |
 | macOS 12 | done 50, not started 1, not for it 8 | the 59 iPad view files |
 | Windows | done 50, not started 1, not for it 8 | the 59 iPad view files |
-| Linux | done 34, partial 19, not for it 5 | the 59 iPad view files (and 8 new since `f72a945`, not started) |
+| Linux | done 34, partial 19, not for it 5, not started 1 | the 59 iPad view files (and 8 new since `f72a945`, not started) |
 | Android | done 55, not started 1, not for it 3 | the 59 iPad view files |
-| Wear OS | built 27, partial 3, not for it 4 | the [Watches](#watches) table |
+| Wear OS | built 20, partial 3, broken 7, not for it 4 | the [Watches](#watches) table |
 | Apple Watch | built 25, partial 4, not started 1, not for it 4 | the [Watches](#watches) table |
 | Chrome extension | done 11, partial 2, not for it 2 | the [Chrome extension](#chrome-extension) table |
 
 **The three biggest gaps**
 1. **macOS 12 and Windows are level with the iPad; Linux isn't, since its pin moved.** macOS 12 has 50 screens done and 8 not for it: its last three, the alerts, count as done since a signed `PUSH=1` build showed a held call's alert with tafs closed (tafs-macos#262). Windows has 50 done and 8 not for it, each with its reason. **Linux isn't level any more:** its pin moved to tafs `f72a945` (tafs-linux#151), and since it ported nothing after 27 Nov, 19 of its 53 are partial, each naming the tafs PRs it lacks, with 7 new iPad files not started there.
 2. **Mac 13+ and the Chrome extension** are what's partial on a computer: Mac 13+'s 2 wait on the owner's check on a signed Mac ([mac-app.md](mac-app.md#the-owners-check-on-a-signed-mac)), and the extension's 2 are named in its [table](#chrome-extension).
-3. **The watches wait on the owner's own checks**: every merged row reads built until the owner has seen it work. **Apple Watch is behind Wear OS** ([Watches](#watches)): the complication's count, and two switches built but off until the owner's yes or the privacy page (the brief, and the phone making the text). (iPhone/iPad and Android are level: the loop card landed last, tafs#1861.)
+3. **The watches wait on the owner's own checks**: every merged row reads built until the owner has seen it work, and Wear OS's 7 broken rows are the owner's findings on 0.4.9, each rebuilt in 0.4.10 and waiting on their check. **Apple Watch is behind Wear OS** ([Watches](#watches)): the complication's count, and two switches built but off until the owner's yes or the privacy page (the brief, and the phone making the text). (iPhone/iPad and Android are level: the loop card landed last, tafs#1861.)
 
 ## The iPad's screens
 
