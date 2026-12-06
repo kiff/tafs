@@ -13,4 +13,4 @@ card:
     - Eine Erstattung
     - Ein gekündigtes Abo
 ---
-Wenn bei meinem Zahlungsanbieter eine Kartenzahlung fehlschlägt, schreib der Kundschaft mit dem Link, um die Karte zu aktualisieren und zu bezahlen, einmal pro fehlgeschlagener Rechnung. Höchstens 20 Nachrichten am Tag; schick sie, oder lass sie als Entwurf, wo meine E-Mail nicht senden kann. Alles darüber wartet auf mich. Buche nie ab, versuche nie erneut eine Zahlung, erstatte nichts und kündige kein Abo.
+Wenn bei meinem Zahlungsanbieter die Kartenzahlung einer Rechnung fehlschlägt, schreib der Kundschaft mit dem Link, um die Karte zu aktualisieren und zu bezahlen, einmal pro fehlgeschlagener Rechnung. Höchstens 20 Nachrichten am Tag; schick sie, oder lass sie als Entwurf, wo meine E-Mail nicht senden kann. Alles darüber wartet auf mich. Buche nie ab, versuche nie erneut eine Zahlung, erstatte nichts und kündige kein Abo.
