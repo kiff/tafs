@@ -1,0 +1,1 @@
+- **Android:** a door's cases list answered 404 shows no cases rather than an error, and a message on a thread says how many attachments it had while no names are kept, as the Windows and Linux apps do. See [docs/doors.md](../docs/doors.md#cases).
