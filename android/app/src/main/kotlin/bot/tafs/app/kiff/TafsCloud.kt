@@ -143,6 +143,32 @@ class TafsCloud(
   /** The person withdraws it: from then on, nothing they write reaches the model until they allow it again. */
   suspend fun withdrawAIConsent(): AIConsent = KiffClient.json.decodeFromString<AIConsentAnswer>(String(send("DELETE", "/v1/me/ai-consent"))).consent
 
+  /** Voice calls (docs/voice.md, Consent A): whether they're on, consent A as given, and its words in the app's language. */
+  suspend fun voiceConsent(): VoiceConsentRead = get("/v1/me/voice")
+
+  /**
+   * The person's yes to consent A, naming the [version] and [sha256] of the words they were shown. tafs cloud takes it only for the
+   * words in force: any other is 409 `consent_changed`, and the app reads the words again.
+   */
+  suspend fun giveVoiceConsent(version: String, sha256: String): VoiceConsentRead = KiffClient.json.decodeFromString(
+    String(sendJson("POST", "/v1/me/voice/consent", kotlinx.serialization.json.JsonObject(mapOf(
+      "version" to kotlinx.serialization.json.JsonPrimitive(version),
+      "sha256" to kotlinx.serialization.json.JsonPrimitive(sha256),
+    )))),
+  )
+
+  /** Withdraws consent A. tafs cloud ends an open call at once. */
+  suspend fun withdrawVoiceConsent(): VoiceConsentRead = KiffClient.json.decodeFromString(String(send("DELETE", "/v1/me/voice/consent")))
+
+  /**
+   * Starts a call with taf [id] (docs/voice.md, A call), in the BCP 47 [lang] the person speaks. tafs cloud checks the switch,
+   * consent A, that the taf is theirs and isn't Coach, the day's minutes and that no call is open; a refusal throws with its code
+   * ([VoiceRefusal]).
+   */
+  suspend fun startVoice(id: String, lang: String): VoiceStart = KiffClient.json.decodeFromString(
+    String(sendJson("POST", "/v1/tafs/${escaped(id)}/voice/session", kotlinx.serialization.json.JsonObject(mapOf("lang" to kotlinx.serialization.json.JsonPrimitive(lang))))),
+  )
+
   /**
    * Told when tafs cloud refuses a model turn until the person allows AI use (`ai_consent_required`), with the consent screen it
    * sent, so the app shows it there and then. The refusal still throws, as any other.
