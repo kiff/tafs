@@ -51,6 +51,14 @@ extension TafsCloud {
         /// Who wrote, as the screen names them: their name, else how the door has them.
         var who: String { name.flatMap { $0.isEmpty ? nil : $0 } ?? from }
 
+        /// The buttons this case draws, in tafs cloud's order: only ones this build can take, each with a label; a signed one
+        /// only with tafs cloud's prompt words (nothing is signed under the app's own); Edit only beside Send (as Android).
+        var drawnActions: [Action] {
+            let blank = { (s: String?) in (s ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            let shown = actions.filter { TafsCloud.caseActionsKnown.contains($0.id) && !blank($0.label) && (!$0.isSigned || !blank($0.prompt)) }
+            return shown.filter { $0.id != "edit" || shown.contains { $0.id == "send" } }
+        }
+
         /// How the case was closed (`close` or `archive`), when, and until when Undo brings it back.
         struct Closed: Decodable, Equatable {
             let at: String
@@ -106,12 +114,17 @@ extension TafsCloud {
             var subject: String? = nil
             var text: String? = nil
             var attachments: Int? = nil
+            /// The attachments by name only, as tafs cloud keeps them; none means only the count is drawn.
+            var attachmentNames: [String]? = nil
             /// The door's sender check: `pass` when it proved who wrote.
             var proof: String? = nil
             /// A reply's sender: `taf` (sent on its own) or `owner`.
             var by: String? = nil
             let at: String
             var run: String? = nil
+            enum CodingKeys: String, CodingKey {
+                case id, dir, from, name, to, subject, text, attachments, attachmentNames = "attachment_names", proof, by, at, run
+            }
         }
 
         /// One button: its id (what's sent), its words, and for `send` and `reply_myself` that it's signed, with the
@@ -125,6 +138,16 @@ extension TafsCloud {
             /// goes unsigned (as Android and Linux read it).
             var isSigned: Bool { signed == true || id == "send" || id == "reply_myself" }
         }
+    }
+
+    /// The actions this build can take: anything tafs cloud offers later isn't drawn, never guessed at (as Android).
+    nonisolated static let caseActionsKnown: Set<String> = ["send", "edit", "reply_myself", "close", "archive", "keep", "undo", "pair", "do_it", "connect_app"]
+
+    /// Send's body: the draft as drawn (its hash only, and only when this device's hash of the text is tafs cloud's), or the
+    /// owner's edit of it (the text and its own hash). Nil means nothing is signed: the case is read again.
+    nonisolated static func sendBody(_ draft: DoorCase.Draft, edited: String?) -> Data? {
+        guard let edited, edited != draft.text else { return sendDraftBody(draft) }
+        return caseActionBody(action: "send", text: edited, textSHA256: textSHA256(edited))
     }
 
     /// The list, read whole: a case that doesn't read fails the read, so the screen keeps its last list and says it wasn't
