@@ -1,0 +1,115 @@
+{
+  "flow": "approval",
+  "about": "How an approval card is approved, in every app. `cards`: the step tafs cloud asks a device to sign and the key KIFF names for a Card's draft (`confirm_key`; absent when the draft wasn't read in time), what the card then carries as `signs.takes`, and how a phone approves it. `reports`: the key the ask took and what KIFF says of the signed report, and whether tafs cloud takes it or refuses it with a code, and what a phone does next.",
+  "rule": "A phone taps only when the card says `takes: \"tap\"`; anything else, `takes` absent included, is its fingerprint. A computer (macOS, Windows, Linux) never taps: every case is its approval key, a security key or Windows Hello. A report signed inside an approval window is refused for an ask that takes the approval key (`critical_key_required`), and for a window that has ended (`window_required`); after `critical_key_required` a phone signs again with its fingerprint.",
+  "cards": [
+    {
+      "id": "connecting-an-app-is-a-tap",
+      "given": { "step": "connect" },
+      "expect": { "takes": "tap", "phone": "tap" }
+    },
+    {
+      "id": "a-card-kiff-says-widens-nothing-is-a-tap",
+      "given": { "step": "cards", "confirm_key": "window" },
+      "expect": { "takes": "tap", "phone": "tap" }
+    },
+    {
+      "id": "a-card-kiff-says-is-critical-takes-the-fingerprint",
+      "given": { "step": "cards", "confirm_key": "critical" },
+      "expect": { "takes": "fingerprint", "phone": "fingerprint" }
+    },
+    {
+      "id": "a-card-kiff-names-no-key-for-takes-the-fingerprint",
+      "given": { "step": "cards", "confirm_key": null },
+      "expect": { "takes": "fingerprint", "phone": "fingerprint" }
+    },
+    {
+      "id": "a-card-whose-draft-was-not-read-says-nothing-and-a-phone-uses-its-fingerprint",
+      "given": { "step": "cards" },
+      "expect": { "takes": null, "phone": "fingerprint" }
+    },
+    {
+      "id": "the-key-and-its-card-together-take-the-fingerprint",
+      "given": { "step": "key_and_cards" },
+      "expect": { "takes": "fingerprint", "phone": "fingerprint" }
+    },
+    {
+      "id": "added-tools-and-their-card-together-take-the-fingerprint",
+      "given": { "step": "tools_and_cards" },
+      "expect": { "takes": "fingerprint", "phone": "fingerprint" }
+    }
+  ],
+  "reports": [
+    {
+      "id": "a-tap-inside-an-open-window",
+      "given": { "asked": "window", "kiff": { "status": 200, "answer": { "signed": true, "key": "device", "window": { "open": true } } } },
+      "expect": { "code": null }
+    },
+    {
+      "id": "a-tap-after-the-window-ended",
+      "given": { "asked": "window", "kiff": { "status": 200, "answer": { "signed": true, "key": "device", "window": { "open": false } } } },
+      "expect": { "code": "window_required" }
+    },
+    {
+      "id": "a-fingerprint-for-a-window-ask",
+      "given": { "asked": "window", "kiff": { "status": 200, "answer": { "signed": true, "key": "critical" } } },
+      "expect": { "code": null }
+    },
+    {
+      "id": "a-critical-ask-signed-inside-a-window",
+      "given": { "asked": "critical", "kiff": { "status": 200, "answer": { "signed": true, "key": "device", "window": { "open": true } } } },
+      "expect": { "code": "critical_key_required", "phone": "fingerprint" }
+    },
+    {
+      "id": "a-critical-ask-signed-with-the-fingerprint",
+      "given": { "asked": "critical", "kiff": { "status": 200, "answer": { "signed": true, "key": "critical" } } },
+      "expect": { "code": null }
+    },
+    {
+      "id": "a-coach-drive-started-with-the-approval-key",
+      "given": { "asked": "approval", "kiff": { "status": 200, "answer": { "signed": true, "key": "critical" } } },
+      "expect": { "code": null }
+    },
+    {
+      "id": "a-coach-drive-started-with-the-device-key",
+      "given": { "asked": "approval", "kiff": { "status": 200, "answer": { "signed": true, "key": "device" } } },
+      "expect": { "code": "critical_key_required", "phone": "fingerprint" }
+    },
+    {
+      "id": "a-signature-and-a-passkey-together",
+      "given": { "asked": "window", "sent": "both" },
+      "expect": { "code": "signature_twice" }
+    },
+    {
+      "id": "neither-a-signature-nor-a-passkey",
+      "given": { "asked": "window", "sent": "neither" },
+      "expect": { "code": "signature_missing" }
+    },
+    {
+      "id": "a-computer-passkey-for-a-critical-ask",
+      "given": { "asked": "critical", "sent": "passkey", "kiff": { "status": 200, "answer": { "signed": true, "key": "critical" } } },
+      "expect": { "code": null }
+    },
+    {
+      "id": "a-report-kiff-took-already",
+      "given": { "asked": "window", "kiff": { "status": 409, "answer": {} } },
+      "expect": { "code": "signature_taken" }
+    },
+    {
+      "id": "a-signature-kiff-did-not-check",
+      "given": { "asked": "window", "kiff": { "status": 200, "answer": { "signed": false } } },
+      "expect": { "code": "signature_invalid" }
+    },
+    {
+      "id": "a-view-only-device",
+      "given": { "asked": "window", "kiff": { "status": 403, "answer": { "error": "view_only" } } },
+      "expect": { "code": "view_only" }
+    }
+  ],
+  "open": [
+    {
+      "id": "what-a-phone-does-after-window-required",
+      "question": "After `window_required` (the window ended before the report), does a phone sign again with its fingerprint, as after `critical_key_required`, or ask the owner to open the card again? No app's answer is written down yet."
+    }
+  ]
+}
