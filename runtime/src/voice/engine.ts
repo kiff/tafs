@@ -167,7 +167,7 @@ export class VoiceCall {
   private reading: Reading | null = null;
   private idleTimer?: NodeJS.Timeout;
   private quietSince = 0;
-  private state: AppState = "listening";
+  private state: AppState | null = null;
   private ended = false;
 
   constructor(private readonly d: EngineDeps) {
