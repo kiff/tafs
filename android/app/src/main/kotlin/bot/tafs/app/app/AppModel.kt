@@ -9234,7 +9234,10 @@ class AppModel(
         // The mail threads beside them: a read that fails leaves the last list and says so, and the doors read stands on its own.
         // While cases are kept the doors read leaves out what a case covers, so a silent failure would hide those mails.
         var casesError: String? = null
-        val cases = try { cloud.cases(cloudId).cases } catch (e: CancellationException) { throw e } catch (e: Exception) { casesError = ErrorWords.of(e); null }
+        // A 404 is tafs cloud saying this person has no cases here, as Windows and Linux read it: no cases, and nothing to say.
+        val cases = try { cloud.cases(cloudId).cases } catch (e: CancellationException) { throw e } catch (e: bot.tafs.app.kiff.CloudError) {
+          if (e.status == 404) emptyList() else { casesError = ErrorWords.of(e); null }
+        } catch (e: Exception) { casesError = ErrorWords.of(e); null }
         if (generation != accountGeneration || (doorChanges[tafId] ?: 0) != changes) return
         updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, cases = cases ?: it.cases, casesError = casesError, sendConnect = read.sendConnect, loaded = true, error = null) }
         return
