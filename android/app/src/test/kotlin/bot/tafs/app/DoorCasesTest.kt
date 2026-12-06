@@ -1,0 +1,101 @@
+package bot.tafs.app
+
+import bot.tafs.app.kiff.CaseAction
+import bot.tafs.app.kiff.CaseDraft
+import bot.tafs.app.kiff.CaseList
+import bot.tafs.app.kiff.CaseView
+import bot.tafs.app.kiff.DoorCases
+import bot.tafs.app.kiff.KiffClient
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * A door's mail threads as tafs cloud serves them (docs/doors.md#cases): the list and one case read as sent, the buttons drawn
+ * only from `actions`, the taf's reason shown only as the taf's, and Send's body bound to the exact text this phone drew.
+ */
+class DoorCasesTest {
+  private val list = """
+    {"cases":[
+      {"id":"c-1","door":"d-1","app":"email","label":"Email","from":"ana@example.com","name":"Ana","subject":"Refund",
+       "status":"waiting_on_you","proposal":"draft","at":"2026-12-06T00:10:00Z","messages":2,
+       "actions":[{"id":"send","label":"Send"},{"id":"edit","label":"Edit"},{"id":"reply_myself","label":"Reply myself"},{"id":"close","label":"Close without reply"}]},
+      {"id":"c-2","door":"d-1","app":"email","label":"Email","from":"bo@example.com","status":"handled","at":"2026-12-05T23:00:00Z",
+       "messages":1,"actions":[{"id":"archive","label":"Archive"}],"later":"a field this build doesn't know"}
+    ]}
+  """.trimIndent()
+
+  private val view = """
+    {"id":"c-1","door":"d-1","app":"email","label":"Email","from":"ana@example.com","name":"Ana","subject":"Refund",
+     "status":"waiting_on_you","at":"2026-12-06T00:10:00Z",
+     "messages":[{"dir":"in","from":"ana@example.com","to":"door@example.com","subject":"Refund","text":"Can I get a refund?","attachments":1,
+                  "attachment_names":["receipt.pdf"],"proof":"pass","at":"2026-12-06T00:09:00Z"}],
+     "proposal":{"kind":"draft","reason":{"by":"taf","label":"Note from Refunds","text":"The order is within 30 days."},
+                 "draft":{"to":"ana@example.com","name":"Ana","subject":"Re: Refund","text":"Hello Ana, yes.","text_sha256":"${DoorCases.textSha256("Hello Ana, yes.")}"}},
+     "actions":[{"id":"send","label":"Send"},{"id":"close","label":"Close without reply"},{"id":"teleport","label":"A later action"}]}
+  """.trimIndent()
+
+  @Test fun theListReadsAsTafsCloudSendsItAndKeepsItsOrder() {
+    val cases = KiffClient.json.decodeFromString(CaseList.serializer(), list).cases
+    assertEquals(listOf("c-1", "c-2"), cases.map { it.id })
+    assertEquals("Ana", cases[0].who)
+    assertEquals("bo@example.com", cases[1].who)
+    assertTrue(cases[0].waitsOnYou)
+    assertEquals(listOf("send", "edit", "reply_myself", "close"), DoorCases.drawn(cases[0].actions).map { it.id })
+  }
+
+  @Test fun aCaseReadsItsMessagesProposalAndTheTafsReason() {
+    val c = KiffClient.json.decodeFromString(CaseView.serializer(), view)
+    assertEquals(1, c.messages.size)
+    assertTrue(c.messages[0].incoming)
+    assertEquals(listOf("receipt.pdf"), c.messages[0].attachmentNames)
+    val reason = DoorCases.reasonShown(c.proposal)!!
+    assertEquals("Note from Refunds", reason.label)
+    assertEquals("The order is within 30 days.", reason.text)
+    assertTrue(DoorCases.drawnAsServed(c.proposal!!.draft!!))
+  }
+
+  @Test fun onlyTheActionsThisBuildCanTakeAreDrawnInTafsCloudsOrder() {
+    val c = KiffClient.json.decodeFromString(CaseView.serializer(), view)
+    // An action tafs cloud adds later isn't drawn: never a button this build can't take.
+    assertEquals(listOf("send", "close"), DoorCases.drawn(c.actions).map { it.id })
+    // No label, no button.
+    assertEquals(emptyList<String>(), DoorCases.drawn(listOf(CaseAction("send", " "))).map { it.id })
+  }
+
+  @Test fun aReasonIsShownOnlyAsTheTafsWithItsLabelAndText() {
+    val c = KiffClient.json.decodeFromString(CaseView.serializer(), view)
+    assertNull(DoorCases.reasonShown(c.proposal!!.copy(reason = c.proposal!!.reason!!.copy(by = "kiff"))))
+    assertNull(DoorCases.reasonShown(c.proposal!!.copy(reason = c.proposal!!.reason!!.copy(label = ""))))
+    assertNull(DoorCases.reasonShown(c.proposal!!.copy(reason = null)))
+    assertNull(DoorCases.reasonShown(null))
+  }
+
+  @Test fun theHashIsSha256OfTheExactUtf8BytesSoSpacesAndLineEndsCount() {
+    assertEquals("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", DoorCases.textSha256(""))
+    // A trailing space, a CRLF and an accent each change the hash: nothing is trimmed or normalised.
+    val base = DoorCases.textSha256("Merci")
+    for (other in listOf("Merci ", "Merci\r\n", "Merci\n", "Mercí")) assertFalse(other, base == DoorCases.textSha256(other))
+  }
+
+  @Test fun sendSignsTheTextThisPhoneDrewOrTheOwnersEditWithItsOwnHash() {
+    val d = CaseDraft(to = "ana@example.com", subject = "Re: Refund", text = "Hello Ana, yes.", textSha256 = DoorCases.textSha256("Hello Ana, yes."))
+    assertEquals("""{"action":"send","text_sha256":"${DoorCases.textSha256(d.text)}"}""", String(DoorCases.sendBody(d, null)))
+    assertEquals(String(DoorCases.sendBody(d, null)), String(DoorCases.sendBody(d, d.text)))
+    val edited = "Hello Ana,\nyes, refunded."
+    assertEquals("""{"action":"send","text":"Hello Ana,\nyes, refunded.","text_sha256":"${DoorCases.textSha256(edited)}"}""", String(DoorCases.sendBody(d, edited)))
+  }
+
+  @Test fun aDraftWhoseHashIsntTheTextDrawnIsNeverSigned() {
+    val d = CaseDraft(to = "ana@example.com", subject = "", text = "Hello Ana, yes.", textSha256 = DoorCases.textSha256("Hello Ana, no."))
+    assertFalse(DoorCases.drawnAsServed(d))
+  }
+
+  @Test fun onlySendAndReplyMyselfAreSigned() {
+    assertEquals(setOf("send", "reply_myself"), DoorCases.SIGNED)
+    assertEquals("""{"action":"archive"}""", String(DoorCases.body("archive")))
+    assertEquals("""{"action":"do_it","say":"Yes, go ahead"}""", String(DoorCases.body("do_it", say = "Yes, go ahead")))
+  }
+}

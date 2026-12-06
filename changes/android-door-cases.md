@@ -1,0 +1,1 @@
+- **Android:** reads a door's mail threads from tafs cloud's case route (the list, one case, its actions), drawing buttons only from what tafs cloud offers and binding Send to the exact text shown. The screens follow; nothing shows while tafs cloud keeps no cases. See [docs/doors.md](../docs/doors.md#cases).
