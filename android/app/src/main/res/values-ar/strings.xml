@@ -1882,11 +1882,11 @@
     <string name="home_try_with_coach">جرّبه مع Coach</string>
     <plurals name="home_working">
         <item quantity="zero">لا taf يعمل.</item>
-        <item quantity="one">taf واحد يعمل.</item>
-        <item quantity="two">taf اثنان يعملان.</item>
-        <item quantity="few">%1$s tafs تعمل.</item>
-        <item quantity="many">%1$s taf يعمل.</item>
-        <item quantity="other">%1$s taf يعمل.</item>
+        <item quantity="one">هناك taf واحد يعمل.</item>
+        <item quantity="two">هناك اثنان من الـ tafs يعملان.</item>
+        <item quantity="few">هناك %1$s tafs تعمل.</item>
+        <item quantity="many">هناك %1$s taf يعمل.</item>
+        <item quantity="other">هناك %1$s taf يعمل.</item>
     </plurals>
     <string name="home_your_tafs">tafs لديك</string>
     <string name="kiff_asking_kiff">جارٍ سؤال KIFF: %1$s…</string>

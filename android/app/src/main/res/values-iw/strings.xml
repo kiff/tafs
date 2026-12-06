@@ -1710,9 +1710,9 @@
     <string name="home_title">Taf</string>
     <string name="home_try_with_coach">לנסות עם Coach</string>
     <plurals name="home_working">
-        <item quantity="one">taf אחד עובד.</item>
-        <item quantity="two">שני taf עובדים.</item>
-        <item quantity="other">%1$s taf עובדים.</item>
+        <item quantity="one">יש taf אחד שעובד.</item>
+        <item quantity="two">יש שני taf שעובדים.</item>
+        <item quantity="other">יש %1$s taf שעובדים.</item>
     </plurals>
     <string name="home_your_tafs">ה-taf שלך</string>
     <string name="kiff_asking_kiff">שואל את KIFF: %1$s…</string>

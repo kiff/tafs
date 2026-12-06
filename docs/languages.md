@@ -618,6 +618,13 @@ Every count line in `ar/` writes all six. A line may leave the number out in `ze
 - **A reference number** ("#5098") written in a line is wrapped in U+2066 … U+2069 (a left-to-right isolate). After an
   Arabic letter the digits become Arabic-script digits (the bidi rule W2), which leaves the "#" outside their run and shows
   "5098#". `test_strings` checks it.
+- **A headline starts with a word in its own language**, not with "taf", "tafs" or a figure followed by one. A paragraph
+  takes its direction from its first strong letter unless the app sets it, and digits are weak, so "1 taf يعمل." is laid
+  out left to right on a right-to-left screen while "1 يحتاجك." isn't. The Home headlines (`home_working`, `home_ready`,
+  `brief_rest_line` in tafs cloud, `home.working` here) read "هناك taf واحد يعمل.", and the same rule holds for Hebrew
+  ("יש taf אחד שעובד.") and Urdu ("اس وقت ایک taf کام کر رہا ہے۔"). `rtl-first-letter.test.ts` checks it. Wording
+  can't cover a line that starts with a name, so each app also lays out a right-to-left screen's paragraphs in the
+  screen's direction.
 - **Figures are Western digits (0–9), and dates are Gregorian**: the legal pages write "30 days" and
   "16" so, and their tests require every figure to match the English page. The iOS app formats with the locale
   `ar-u-ca-gregory-nu-latn` for Arabic (`IOS_LOCALE` in `generate.py`, `Words.locale(for:)`), so a time, a count and a date
