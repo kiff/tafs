@@ -728,11 +728,11 @@ async function readRelayKeys(url: string): Promise<JsonWebKey[]> {
 
 /**
  * Voice calls (voice.ts), off unless TAFS_VOICE is "on", and then only for the accounts in TAFS_VOICE_TENANTS when it's
- * set. The relay's address and its Entra identity (issuers, tafs cloud's audience, the managed identity's object id and
+ * set (";" between them). The relay's address and its Entra identity (issuers, tafs cloud's audience, the managed identity's object id and
  * the tenant's keys) are settings, never secrets: a ticket is redeemed only by a token Entra signed for that identity.
  */
 function readVoiceConfig(): VoiceConfig {
-  const list = (v: string | undefined) => (v ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  const list = (v: string | undefined) => (v ?? "").split(";").map((x) => x.trim()).filter(Boolean);
   const relayURL = process.env.TAFS_VOICE_RELAY_URL ?? "";
   const issuers = list(process.env.TAFS_VOICE_RELAY_ISSUERS), audience = process.env.TAFS_VOICE_RELAY_AUDIENCE ?? "";
   const objectID = process.env.TAFS_VOICE_RELAY_OBJECT_ID ?? "", keysURL = process.env.TAFS_VOICE_RELAY_KEYS_URL ?? "";
