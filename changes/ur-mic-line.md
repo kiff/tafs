@@ -1,0 +1,1 @@
+- **Urdu: the microphone line starts in Urdu (every app).** The line asking to allow the microphone began with "tafs", a Latin word, so where an app takes direction from the text it laid out left to right. It now starts "اس ڈیوائس پر" ("on this device"). See [Languages](docs/languages.md).
