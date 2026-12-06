@@ -76,7 +76,7 @@
   "coach.conversation_not_loaded": "گفتگو لوڈ نہیں ہو سکی: {why}",
   "coach.conversations": "Coach کی گفتگوئیں",
   "coach.couldnt_start": "شروع نہیں ہو سکا۔ {why}",
-  "coach.details_closed": "▸ تفصیل",
+  "coach.details_closed": "◂ تفصیل",
   "coach.details_open": "▾ تفصیل",
   "coach.did_not_go_through_nothing": "یہ مکمل نہیں ہوا۔ کچھ نہیں جڑا۔",
   "coach.did_not_go_through_sign": "مکمل نہیں ہوا · سائن اِن کریں",

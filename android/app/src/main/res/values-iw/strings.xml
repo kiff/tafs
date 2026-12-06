@@ -877,7 +877,7 @@
     <string name="coach_conversation_not_loaded">לא ניתן היה לטעון את השיחה: %1$s</string>
     <string name="coach_conversations">השיחות של Coach</string>
     <string name="coach_couldnt_start">לא ניתן היה להתחיל. %1$s</string>
-    <string name="coach_details_closed">▸ פרטים</string>
+    <string name="coach_details_closed">◂ פרטים</string>
     <string name="coach_details_open">▾ פרטים</string>
     <string name="coach_did_not_go_through_nothing">זה לא עבר. שום דבר לא חובר.</string>
     <string name="coach_did_not_go_through_sign">לא עבר · כניסה</string>
@@ -1817,7 +1817,7 @@
         <item quantity="two">שניים זקוקים לך.</item>
         <item quantity="other">%1$s זקוקים לך.</item>
     </plurals>
-    <string name="needs_you_details_closed">פרטים ▸</string>
+    <string name="needs_you_details_closed">פרטים ◂</string>
     <string name="needs_you_details_open">פרטים ▾</string>
     <string name="needs_you_empty_hint">כש-taf מבקש משהו מחוץ ל-Card שלו, זה מופיע כאן ובמסך הנעילה שלך.</string>
     <string name="needs_you_expired">פג תוקף</string>

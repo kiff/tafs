@@ -34,7 +34,7 @@
     "one": "{count} کو آپ کی ضرورت ہے۔",
     "other": "{count} کو آپ کی ضرورت ہے۔"
   },
-  "needs_you.details_closed": "تفصیل ▸",
+  "needs_you.details_closed": "تفصیل ◂",
   "needs_you.details_open": "تفصیل ▾",
   "needs_you.empty_hint": "جب کوئی taf اپنے Card سے باہر کچھ مانگتا ہے تو وہ یہاں اور آپ کی لاک اسکرین پر دکھائی دیتا ہے۔",
   "needs_you.expired": "ختم ہو گیا",

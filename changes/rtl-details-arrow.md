@@ -1,0 +1,1 @@
+- **The Details toggle points the right way in Hebrew and Urdu (every app).** A closed toggle wrote "▸", which doesn't turn with the text, so on a right-to-left screen it pointed away from its line. Hebrew and Urdu now write "◂", as Arabic already did, and a strings test keeps every right-to-left language from writing "▸". See [Languages](docs/languages.md).
