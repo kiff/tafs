@@ -1763,7 +1763,7 @@ export async function answerKnock(ctx: DoorsContext, owner: Owner, taf: Taf, kno
   }
   await changeKnocks(store, owner.tenant, taf.id, ctx.now, (now) => now.map((k) => (k.id === knock.id ? { ...k, state: next } : k)));
   // Its case keeps that it was answered, for when the knock falls off the newest knocks. The answer stands if that fails.
-  await noteKnockAnswered(ctx, owner.tenant, taf.id, knock.id).catch((err) => console.error(`doors: case of knock ${knock.id}:`, (err as Error).name));
+  await noteKnockAnswered(ctx, owner.tenant, taf.id, knock.id).catch((err) => console.error("knock's case not noted:", errorKind(err)));
   await logEvent(eventLog(store), owner.tenant, { kind: next === "done" ? "knock_done" : "knock_ignored", taf: taf.id, name: taf.name, app: knock.app, from: knock.name }, ctx.now);
   return { knock: knock.id, state: next, ...(started && typeof started === "object" ? started as object : {}) };
 }
