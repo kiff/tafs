@@ -70,17 +70,38 @@ function world(config: Partial<VoiceConfig> = {}) {
   // KIFF: the person's session, and each voice session it minted, by token.
   const sessions = new Map<string, Record<string, unknown>>();
   const kiffCalls: Array<{ url: string; token: string; body?: unknown }> = [];
-  let kiffMint: (body: { taf: string; agent: string }) => Response = (body) => {
+  // KIFF's holds, one per call's session: its key, whether it opened, its last count, and its settle.
+  const holds = new Map<string, { key: string; max: number; opened: boolean; last: number; settled?: number }>();
+  /** How KIFF answers a use of a hold, when a test changes it: the status; undefined, as KIFF would. */
+  let holdAnswer: (op: string, id: string) => number | undefined = () => undefined;
+  let kiffMint: (body: { taf: string; agent: string; max_seconds?: number }) => Response = (body) => {
     const token = `vs-${sessions.size + 1}`;
     sessions.set(token, { ...ME, session_purpose: "voice", session_taf: body.taf, session_agent: body.agent });
+    const id = `vh_${holds.size + 1}`, key = `kvh_${"k".repeat(42)}${holds.size + 1}`, max = Math.min(600, body.max_seconds || 600);
+    holds.set(id, { key, max, opened: false, last: 0 });
     return new Response(JSON.stringify({ access_token: token, token_type: "Bearer", session_id: `s${sessions.size}`, expires_in: 660,
-      expires_at: new Date(now().getTime() + 11 * 60_000).toISOString(), taf: body.taf, agent: body.agent }), { status: 201 });
+      expires_at: new Date(now().getTime() + 11 * 60_000).toISOString(), taf: body.taf, agent: body.agent,
+      hold: { id, key, max_seconds: max, included_seconds: max, held_credits: 0, included_seconds_left: 600, period_ends: "2027-01-01T00:00:00Z", credits_per_minute: 20 } }), { status: 201 });
   };
   const fetch = (async (url: string, init?: RequestInit) => {
     const token = String((init?.headers as Record<string, string>)?.authorization ?? "").replace("Bearer ", "");
     const body = init?.body ? JSON.parse(String(init.body)) : undefined;
     kiffCalls.push({ url: String(url), token, body });
     if (String(url).endsWith("/v1/me/sessions/voice")) return token === "ana" ? kiffMint(body) : new Response("{}", { status: 401 });
+    const used = /\/v1\/voice\/holds\/([^/]+)\/(open|check|settle)$/.exec(String(url));
+    if (used) {
+      const [, id, op] = used as unknown as [string, string, string];
+      const h = holds.get(id);
+      const forced = holdAnswer(op, id);
+      if (forced) return new Response("{}", { status: forced });
+      if (!h || h.key !== token) return new Response("{}", { status: token.startsWith("kvh_") ? 404 : 401 });
+      if (op === "settle") h.settled ??= Math.max(h.last, Math.min(h.max, body.seconds));
+      else if (h.settled !== undefined) return new Response("{}", { status: 409 });
+      else if (op === "open") h.opened = true;
+      else if (!h.opened) return new Response("{}", { status: 409 });
+      else h.last = Math.max(h.last, Math.min(h.max, body.seconds));
+      return new Response(JSON.stringify({ id, settled: h.settled !== undefined }), { status: 200 });
+    }
     const me = token === "ana" ? ME : token === "odd" ? { ...ME, session_purpose: "export" } : sessions.get(token);
     if (me && String(url).endsWith("/v1/me/access")) return new Response(JSON.stringify({ agents: { rae: { use: true, oversee: false, manage: true } } }), { status: 200 });
     return me ? new Response(JSON.stringify(me), { status: 200 }) : new Response("{}", { status: 401 });
@@ -128,8 +149,12 @@ function world(config: Partial<VoiceConfig> = {}) {
     expect(redeemed.status).toBe(200);
     return { minted: minted.body, credential: redeemed.body.credential as string, session: minted.body.voice_session as string, call: minted.body.call as string };
   };
+  /** The relay's end of a call: its own token and the call's credential. */
+  const end = (c: { call: string; credential: string }, body: unknown) =>
+    call("POST", `/v1/voice/calls/${c.call}/end`, { token: relayToken({}, {}, now()), credential: c.credential, body });
   return {
-    agents, store, kiffCalls, call, allow, open, voiceConfig, now,
+    agents, store, kiffCalls, call, allow, open, end, voiceConfig, now, holds, sessions,
+    holdAnswers: (f: typeof holdAnswer) => { holdAnswer = f; },
     at: (d: Date) => { clock = d; },
     later: (ms: number) => { clock = new Date(clock.getTime() + ms); },
     mintAnswer: (f: typeof kiffMint) => { kiffMint = f; },
@@ -207,9 +232,10 @@ describe("starting a voice call", () => {
     await w.allow();
     const r = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: { car: true } });
     expect(r.status).toBe(200);
-    expect(r.body).toMatchObject({ url: "wss://voice.example.test", max_seconds: 600, day_left_seconds: VOICE.daySeconds, voice_session: "vs-1" });
+    expect(r.body).toMatchObject({ url: "wss://voice.example.test", max_seconds: 600, day_left_seconds: VOICE.daySeconds, voice_session: "vs-1", included_seconds_left: 600, credits_per_minute: 20 });
     expect(r.body.ticket).toMatch(/^[A-Za-z0-9_-]{43}$/);
-    expect(w.kiffCalls.filter((c) => c.url.endsWith("/v1/me/sessions/voice"))).toEqual([{ url: expect.any(String), token: "ana", body: { taf: RAE, agent: "rae" } }]);
+    expect(JSON.stringify(r.body)).not.toContain("kvh_");
+    expect(w.kiffCalls.filter((c) => c.url.endsWith("/v1/me/sessions/voice"))).toEqual([{ url: expect.any(String), token: "ana", body: { taf: RAE, agent: "rae", max_seconds: 600 } }]);
     const kept = JSON.stringify([...w.store.held.entries()]);
     expect(kept).not.toContain(r.body.ticket);
     expect(kept).not.toContain("vs-1");
@@ -348,12 +374,147 @@ describe("the call's session", () => {
     expect(check).toMatchObject({ status: 200, body: { seconds: 35, left_seconds: 565 } });
     expect(await w.store.get("t_acme#voice-day#2026-12-06")).toBe(35);
     w.later(30_000);
-    const end = await w.call("POST", `/v1/voice/calls/${c.call}/end`, { token: c.session, credential: c.credential, body: { seconds: 48, reason: "hangup" } });
+    const end = await w.end(c, { seconds: 48, reason: "hangup" });
     expect(end.body).toEqual({ ended: true, seconds: 48, reason: "hangup" });
     expect(await w.store.get("t_acme#voice-day#2026-12-06")).toBe(48);
     expect((await w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: 60 } })).body.code).toBe("voice_call_ended");
     expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).status).toBe(200);
     expect((await w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: "ana", body: { seconds: 1 } })).body.code).toBe("voice_call_scope");
+  });
+});
+
+describe("the call's hold", () => {
+  const holdOps = (w: ReturnType<typeof world>) => w.kiffCalls.filter((c) => c.url.includes("/v1/voice/holds/")).map((c) => `${c.url.split("/").slice(-1)[0]} ${JSON.stringify(c.body)}`);
+
+  it("starts a call only on a hold its own start made, and maps KIFF's refusals for minutes and plans", async () => {
+    const w = world();
+    await w.allow();
+    // KIFF answers a session with no hold: no call, and the account is free.
+    w.mintAnswer(() => new Response(JSON.stringify({ access_token: "vs-x", expires_at: new Date(T0.getTime() + 660_000).toISOString() }), { status: 201 }));
+    expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_unavailable");
+    expect(await w.store.get("t_acme#voice-open")).toBeUndefined();
+    w.mintAnswer(() => new Response(JSON.stringify({ error: "voice_credits" }), { status: 402 }));
+    expect(await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).toMatchObject({ status: 402, body: { code: "voice_credits" } });
+    w.mintAnswer(() => new Response(JSON.stringify({ error: "no_plan" }), { status: 402 }));
+    expect(await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).toMatchObject({ status: 402, body: { code: "no_plan" } });
+    w.mintAnswer(() => new Response(JSON.stringify({ error: "company_limit" }), { status: 402 }));
+    expect(await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).toMatchObject({ status: 402, body: { code: "company_limit" } });
+    expect(await w.store.get("t_acme#voice-open")).toBeUndefined();
+  });
+
+  it("says what caps the call: the hold's minutes and credits only when they cut it short, else the day, else the call's own limit", async () => {
+    const redeemed = async (w: ReturnType<typeof world>) => {
+      const minted = (await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body;
+      return (await w.call("POST", "/v1/voice/redeem", { token: relayToken({}, {}, w.now()), body: { ticket: minted.ticket, voice_session: minted.voice_session } })).body;
+    };
+    const full = world();
+    await full.allow();
+    expect(await redeemed(full)).toMatchObject({ max_seconds: 600, max_reason: "time" });
+    const day = world();
+    await day.allow();
+    await day.store.put("t_acme#voice-day#2026-12-06", VOICE.daySeconds - 200);
+    expect(await redeemed(day)).toMatchObject({ max_seconds: 200, max_reason: "day" });
+    // 4 included minutes and 19 credits: a 297 s call, cut short by them.
+    const short = world();
+    await short.allow();
+    short.mintAnswer((body) => {
+      const token = "vs-short";
+      short.sessions.set(token, { ...ME, session_purpose: "voice", session_taf: body.taf, session_agent: body.agent });
+      short.holds.set("vh_9", { key: `kvh_${"k".repeat(43)}`, max: 297, opened: false, last: 0 });
+      return new Response(JSON.stringify({ access_token: token, expires_at: new Date(T0.getTime() + 660_000).toISOString(),
+        hold: { id: "vh_9", key: `kvh_${"k".repeat(43)}`, max_seconds: 297, included_seconds_left: 240, credits_per_minute: 20 } }), { status: 201 });
+    });
+    expect(await redeemed(short)).toMatchObject({ max_seconds: 297, max_reason: "credits" });
+  });
+
+  it("asks for the day's minutes left, and calls last no longer than the hold", async () => {
+    const w = world();
+    await w.allow();
+    await w.store.put("t_acme#voice-day#2026-12-06", VOICE.daySeconds - 200);
+    const r = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} });
+    expect(r.body.max_seconds).toBe(200);
+    expect(w.kiffCalls.find((c) => c.url.endsWith("/v1/me/sessions/voice"))?.body).toMatchObject({ max_seconds: 200 });
+  });
+
+  it("opens the hold at the redemption; a hold that won't open ends the call before the relay gets its credential", async () => {
+    const w = world();
+    await w.allow();
+    const c = await w.open();
+    expect(w.holds.get("vh_1")).toMatchObject({ opened: true });
+    expect(c.credential).toBeTruthy();
+
+    for (const status of [409, 503]) {
+      const x = world();
+      await x.allow();
+      x.holdAnswers((op) => (op === "open" ? status : undefined));
+      const minted = (await x.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body;
+      const r = await x.call("POST", "/v1/voice/redeem", { token: relayToken({}, {}, x.now()), body: { ticket: minted.ticket, voice_session: minted.voice_session } });
+      expect(r).toMatchObject({ status: 503, body: { code: "voice_unavailable" } });
+      expect(r.body).not.toHaveProperty("credential");
+      expect(await x.store.get(`t_acme#voice-call#${minted.call}`)).toMatchObject({ state: "ended", reason: "error", seconds: 0 });
+      expect(await x.store.get("t_acme#voice-open")).toBeUndefined();
+      expect(holdOps(x)).toEqual(["open {}", 'settle {"seconds":0}']);
+    }
+  });
+
+  it("sends each count to the hold; a settled hold ends the call, and one KIFF didn't answer isn't acknowledged", async () => {
+    const w = world();
+    await w.allow();
+    const c = await w.open();
+    w.later(20_000);
+    expect((await w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: 20 } })).status).toBe(200);
+    expect(w.holds.get("vh_1")?.last).toBe(20);
+    w.holdAnswers((op) => (op === "check" ? 503 : undefined));
+    w.later(15_000);
+    expect(await w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: 35 } })).toMatchObject({ status: 503, body: { code: "voice_busy" } });
+    // KIFF settled the hold (it heard nothing for 90 s): the call ends, settled at its count.
+    w.holdAnswers((op) => (op === "check" ? 409 : undefined));
+    w.later(15_000);
+    expect((await w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: 50 } })).body.code).toBe("voice_call_ended");
+    expect(await w.store.get(`t_acme#voice-call#${c.call}`)).toMatchObject({ state: "ended", reason: "credits", seconds: 50 });
+    expect(holdOps(w).at(-1)).toBe('settle {"seconds":50}');
+    expect(await w.store.get("t_acme#voice-open")).toBeUndefined();
+  });
+
+  it("settles once at the call's end with the relay's own token, also after a sign-out, and forgets the key", async () => {
+    const w = world();
+    await w.allow();
+    const c = await w.open();
+    w.later(40_000);
+    await w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: 40 } });
+    // The call's session can't end it, and neither can the person's.
+    expect((await w.call("POST", `/v1/voice/calls/${c.call}/end`, { token: c.session, credential: c.credential, body: { seconds: 1, reason: "hangup" } })).status).toBe(401);
+    expect((await w.call("POST", `/v1/voice/calls/${c.call}/end`, { token: relayToken({}, {}, w.now()), credential: `${c.call}.wrong`, body: { seconds: 1 } })).body.code).toBe("voice_call_ended");
+    // The person signs out: the session is gone, and the relay still ends the call.
+    w.sessions.delete(c.session);
+    w.later(10_000);
+    expect((await w.end(c, { seconds: 50, reason: "signed_out" })).body).toEqual({ ended: true, seconds: 50, reason: "signed_out" });
+    expect(w.holds.get("vh_1")?.settled).toBe(50);
+    const record = await w.store.get(`t_acme#voice-call#${c.call}`);
+    expect(record).toMatchObject({ state: "ended", hold: "vh_1" });
+    expect(record).not.toHaveProperty("hold_key");
+    expect(JSON.stringify([...w.store.held.entries()])).not.toContain("kvh_");
+    // Ended again: the same end, and no second settle.
+    expect((await w.end(c, { seconds: 90, reason: "hangup" })).body).toEqual({ ended: true, seconds: 50, reason: "signed_out" });
+    expect(holdOps(w).filter((o) => o.startsWith("settle"))).toHaveLength(1);
+  });
+
+  it("settles at 0 a call whose ticket ran out unredeemed, and a call ended by a withdrawn consent at its count", async () => {
+    const w = world();
+    await w.allow();
+    await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} });
+    w.later(VOICE.ticketMs + 1000);
+    expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).status).toBe(200);
+    expect(w.holds.get("vh_1")?.settled).toBe(0);
+
+    const x = world();
+    await x.allow();
+    const c = await x.open();
+    x.later(30_000);
+    await x.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: 30 } });
+    await x.call("DELETE", "/v1/me/voice/consent", { token: "ana" });
+    await x.call("POST", `/v1/tafs/${RAE}/messages`, { token: c.session, credential: c.credential, body: { text: "Refund order 42", spoken: true } });
+    expect(x.holds.get("vh_1")?.settled).toBe(30);
   });
 });
 
@@ -387,14 +548,22 @@ describe("the call's contract", () => {
     const coach = await w.call("POST", `/v1/tafs/${COACH}/voice/session`, { token: "ana", body: { lang: "en-GB" } });
     const minted = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: { lang: "en-GB" } });
     const open = await w.call("POST", `/v1/tafs/${SAM}/voice/session`, { token: "ana", body: { lang: "en-GB" } });
+    const poor = world();
+    await poor.allow();
+    poor.mintAnswer(() => new Response(JSON.stringify({ error: "voice_credits" }), { status: 402 }));
+    const noMinutes = await poor.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: { lang: "en-GB" } });
+    poor.mintAnswer(() => new Response(JSON.stringify({ error: "no_plan" }), { status: 402 }));
+    const noPlan = await poor.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: { lang: "en-GB" } });
+    poor.mintAnswer(() => new Response(JSON.stringify({ error: "company_limit" }), { status: 402 }));
+    const companyLimit = await poor.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: { lang: "en-GB" } });
     // The ticket and the call's id are random each time: fixed here, with their shape kept.
     const fixed = { ...minted.body, call: "<call id>", ticket: "<ticket: 43 base64url characters, once, within 60 s>" };
-    contract("voice-call", "A voice call with a taf, as every app starts it: consent A read in the app's language and given (409 consent_changed when the words or version aren't the ones in force), the start (POST /v1/tafs/{id}/voice/session) and its refusals by code. The app opens the relay's socket at `url` and sends {type: hello, ticket, voice_session} first, within 5 s; contracts/voice-call-socket.json has the socket's messages.", {
+    contract("voice-call", "A voice call with a taf, as every app starts it: consent A read in the app's language and given (409 consent_changed when the words or version aren't the ones in force), the start (POST /v1/tafs/{id}/voice/session) and its refusals by code. The start says how long the call may last (`max_seconds`), the plan's included voice seconds left this period before it (`included_seconds_left`) and the credits a minute past them (`credits_per_minute`); 402 voice_credits when there aren't enough for a minute's call, 402 company_limit when a Company account's calls go past its credits and its monthly spend limit is reached, 402 no_plan without a plan. The app opens the relay's socket at `url` and sends {type: hello, ticket, voice_session} first, within 5 s; contracts/voice-call-socket.json has the socket's messages.", {
       consent_read: consentRead.body,
       consent_given: given.body,
       consent_changed: { status: changed.status, code: changed.body.code },
       start: { request: { lang: "en-GB" }, status: minted.status, answer: fixed },
-      refused: [noConsent, coach, open].map((r) => ({ status: r.status, code: r.body.code })),
+      refused: [noConsent, coach, open, noMinutes, companyLimit, noPlan].map((r) => ({ status: r.status, code: r.body.code })),
     });
     expect(minted.status).toBe(200);
   });

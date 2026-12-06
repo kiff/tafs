@@ -13,6 +13,11 @@ import { VOICE_CONSENT, VOICE_CONSENT_VERSION, type VoiceConsentText } from "./v
  * that credential together, and every use is checked against the call's record (voiceGate): a hang-up, a withdrawn
  * consent or the call's end refuses the next use at once. tafs cloud keeps only hashes of the ticket, the session and
  * the credential, never one of them.
+ *
+ * KIFF makes the call's hold with its session: the included voice seconds and credits the call may use. Its key comes
+ * to tafs cloud alone, which keeps it in the call's record (never in an answer, never logged) and uses it to open the
+ * hold at the redemption, to send each count, and to settle it once at the end; the key goes with the settle. A call
+ * starts only on a hold its own start made, and any failure of the hold ends the call rather than runs it unmetered.
  */
 
 /** A published signing key, as a JWKS lists it. */
@@ -65,6 +70,8 @@ export interface VoiceConfig {
 export interface VoiceDeps {
   store: DoorStore;
   config: () => Promise<VoiceConfig>;
+  /** KIFF, for the call's hold. None: a call can't start, and nothing is held. */
+  kiff?: { fetch: Fetch; base: string };
 }
 
 /** A refusal with its code, which the handler answers as is. */
@@ -91,10 +98,15 @@ export interface VoiceCall {
   /** The seconds the relay last reported, already counted in the day. */
   seconds: number;
   max_seconds: number;
+  /** What set max_seconds: the hold's minutes and credits, the day's minutes, or the call's own limit. */
+  max_reason?: "credits" | "day" | "time";
   expires_at: string;
   ticket_sha256: string;
   session_sha256: string;
   credential_sha256?: string;
+  /** KIFF's hold for the call: its id, and its key until the call is settled. */
+  hold?: string;
+  hold_key?: string;
 }
 
 interface ConsentRecord {
@@ -121,6 +133,7 @@ const keys = {
   open: (tenant: string) => `${tenant}#voice-open`,
   call: (tenant: string, call: string) => `${tenant}#voice-call#${call}`,
   ticket: (hash: string) => `voice-ticket#${hash}`,
+  credential: (hash: string) => `voice-credential#${hash}`,
   day: (tenant: string, day: string) => `${tenant}#voice-day#${day}`,
 };
 
@@ -246,34 +259,46 @@ export async function mintCall(deps: VoiceDeps, input: MintInput) {
     && !(await endUnredeemed(deps, me.tenantID, now) && await deps.store.create(keys.open(me.tenantID), slot, expires))) {
     throw new VoiceRefusal(409, "voice_open", "a voice call is already open on this account; end it first");
   }
-  let session: { access_token?: unknown; expires_at?: unknown };
+  let session: KIFFVoiceSession;
   try {
-    session = await kiffVoiceSession(input, taf.kiffAgent);
+    if (!deps.kiff) throw new VoiceRefusal(403, "voice_off", "voice calls aren't on for this account");
+    session = await kiffVoiceSession(input, taf.kiffAgent, Math.min(VOICE.callSeconds, dayLeft));
   } catch (err) {
     await deps.store.remove(keys.open(me.tenantID));
     throw err;
   }
   const token = typeof session.access_token === "string" ? session.access_token : "";
   const ends = typeof session.expires_at === "string" ? Date.parse(session.expires_at) : Number.NaN;
-  if (!token || Number.isNaN(ends)) {
+  const hold = holdOf(session.hold);
+  if (!token || Number.isNaN(ends) || !hold) {
+    // No hold, no call: it never runs unmetered. A hold made with a session that can't be used is settled at 0.
+    if (hold) await settleHold(deps, hold.id, hold.key, 0);
     await deps.store.remove(keys.open(me.tenantID));
     throw new VoiceRefusal(502, "voice_unavailable", "KIFF didn't start the call's session");
   }
   if (ends < expires.getTime()) expires = new Date(ends);
-  const maxSeconds = Math.max(0, Math.min(VOICE.callSeconds, dayLeft, Math.floor((expires.getTime() - now.getTime()) / 1000) - 60));
+  const sessionSeconds = Math.floor((expires.getTime() - now.getTime()) / 1000) - 60;
+  const others = Math.min(VOICE.callSeconds, dayLeft, sessionSeconds);
+  const maxSeconds = Math.max(0, Math.min(others, hold.max_seconds));
+  // Why the call can't last longer, so its end says so: the hold's minutes and credits only when they cut it short.
+  const maxReason: VoiceCall["max_reason"] = hold.max_seconds < others ? "credits" : dayLeft < VOICE.callSeconds && dayLeft <= sessionSeconds ? "day" : "time";
   if (maxSeconds < VOICE.minSeconds) {
+    await settleHold(deps, hold.id, hold.key, 0);
     await deps.store.remove(keys.open(me.tenantID));
     throw new VoiceRefusal(401, "session_ended", "your session ends too soon for a call: sign in again");
   }
   const ticket = randomBytes(32).toString("base64url");
   const record: VoiceCall = {
     call, tenant: me.tenantID, subject: me.subject, taf: taf.id, agent: taf.kiffAgent, lang: input.lang, car: input.car,
-    state: "minted", minted_at: now.toISOString(), seconds: 0, max_seconds: maxSeconds, expires_at: expires.toISOString(),
-    ticket_sha256: sha256(ticket), session_sha256: sha256(token),
+    state: "minted", minted_at: now.toISOString(), seconds: 0, max_seconds: maxSeconds, max_reason: maxReason, expires_at: expires.toISOString(),
+    ticket_sha256: sha256(ticket), session_sha256: sha256(token), hold: hold.id, hold_key: hold.key,
   };
   await deps.store.put(keys.call(me.tenantID, call), record, expires);
   await deps.store.put(keys.ticket(record.ticket_sha256), { tenant: me.tenantID, call }, new Date(now.getTime() + VOICE.ticketMs));
-  return { call, url: config.relayURL, ticket, voice_session: token, max_seconds: maxSeconds, day_left_seconds: dayLeft, expires_at: record.expires_at };
+  return {
+    call, url: config.relayURL, ticket, voice_session: token, max_seconds: maxSeconds, day_left_seconds: dayLeft, expires_at: record.expires_at,
+    included_seconds_left: hold.included_seconds_left, credits_per_minute: hold.credits_per_minute,
+  };
 }
 
 /**
@@ -291,22 +316,75 @@ async function endUnredeemed(deps: VoiceDeps, tenant: string, now: Date): Promis
   const record = (await deps.store.get(key)) as VoiceCall | undefined;
   if (record) {
     if (record.state !== "minted") return false;
-    const ended: VoiceCall = { ...record, state: "ended", ended_at: now.toISOString(), reason: "not_redeemed", seconds: 0 };
+    const ended: VoiceCall = { ...withoutKey(record), state: "ended", ended_at: now.toISOString(), reason: "not_redeemed", seconds: 0 };
     if (!await deps.store.swap(key, record, ended, new Date(record.expires_at))) return false;
+    if (record.hold && record.hold_key) await settleHold(deps, record.hold, record.hold_key, 0);
   }
   await freeOpen(deps, tenant, open.call);
   return true;
 }
 
-/** KIFF's call session (POST /v1/me/sessions/voice), asked on the person's own session; its refusals keep their codes. */
-async function kiffVoiceSession(input: MintInput, agent: string): Promise<{ access_token?: unknown; expires_at?: unknown }> {
+/** The hold in KIFF's answer, as tafs cloud keeps and uses it; undefined when it's missing or not a hold. */
+interface Hold { id: string; key: string; max_seconds: number; included_seconds_left: number; credits_per_minute: number }
+function holdOf(h: Record<string, unknown> | undefined): Hold | undefined {
+  if (!h || typeof h.id !== "string" || !h.id.startsWith("vh_") || typeof h.key !== "string" || !h.key.startsWith("kvh_")) return undefined;
+  if (typeof h.max_seconds !== "number" || !Number.isFinite(h.max_seconds)) return undefined;
+  const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+  return { id: h.id, key: h.key, max_seconds: h.max_seconds, included_seconds_left: n(h.included_seconds_left), credits_per_minute: n(h.credits_per_minute) };
+}
+
+/** A record without its hold's key: what's kept once the call has ended. */
+function withoutKey(record: VoiceCall): VoiceCall {
+  const { hold_key: _key, ...rest } = record;
+  return rest;
+}
+
+/** How KIFF answered a use of the call's hold: done, refused (the hold is settled or isn't this call's), or unreachable. */
+type HoldAnswer = "ok" | "refused" | "unavailable";
+
+/** One use of the call's hold, with its key: open, a count, or the settle. The key is never logged. */
+async function useHold(deps: VoiceDeps, hold: string, key: string, op: "open" | "check" | "settle", seconds?: number): Promise<HoldAnswer> {
+  if (!deps.kiff) return "unavailable";
+  try {
+    const res = await deps.kiff.fetch(`${deps.kiff.base}/v1/voice/holds/${encodeURIComponent(hold)}/${op}`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify(seconds === undefined ? {} : { seconds: Math.max(0, Math.floor(seconds)) }),
+      signal: AbortSignal.timeout(5000),
+    });
+    await res.body?.cancel().catch(() => undefined);
+    if (res.ok) return "ok";
+    return res.status >= 400 && res.status < 500 ? "refused" : "unavailable";
+  } catch {
+    return "unavailable";
+  }
+}
+
+/**
+ * The call's settle: once, at its counted seconds. If it doesn't reach KIFF, KIFF settles the hold itself when it has
+ * heard nothing for 90 seconds, at its last count plus 15 seconds, so the call is never left unsettled.
+ */
+async function settleHold(deps: VoiceDeps, hold: string, key: string, seconds: number): Promise<void> {
+  await useHold(deps, hold, key, "settle", seconds);
+}
+
+type KIFFVoiceSession = { access_token?: unknown; expires_at?: unknown; hold?: Record<string, unknown> };
+
+/**
+ * KIFF's call session (POST /v1/me/sessions/voice), asked on the person's own session, with the call's hold for at
+ * most maxSeconds; its refusals keep their codes.
+ */
+async function kiffVoiceSession(input: MintInput, agent: string, maxSeconds: number): Promise<KIFFVoiceSession> {
   const res = await input.fetch(`${input.kiffBase}/v1/me/sessions/voice`, {
     method: "POST",
     headers: { authorization: `Bearer ${input.bearer}`, "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ taf: input.taf.id, agent }),
+    body: JSON.stringify({ taf: input.taf.id, agent, max_seconds: maxSeconds }),
   });
-  if (res.ok) return (await res.json()) as { access_token?: unknown; expires_at?: unknown };
+  if (res.ok) return (await res.json()) as KIFFVoiceSession;
   const code = await res.json().then((b: { error?: unknown }) => (typeof b?.error === "string" ? b.error : ""), () => "");
+  if (res.status === 402 && code === "no_plan") throw new VoiceRefusal(402, "no_plan", "a voice call needs a plan");
+  if (res.status === 402 && code === "company_limit") throw new VoiceRefusal(402, "company_limit", "the company's monthly spend limit is reached");
+  if (res.status === 402) throw new VoiceRefusal(402, "voice_credits", "there aren't enough voice minutes or credits left for a call");
   if (res.status === 409) throw new VoiceRefusal(409, "voice_open", "a voice call is already open on another device; end it first");
   if (res.status === 401) throw new VoiceRefusal(401, "session_ended", "sign in again to start a call");
   if (res.status === 403 && code === "device_session_required") throw new VoiceRefusal(403, "device_session_required", "a voice call starts from the app on a signed-in phone or computer");
@@ -368,9 +446,16 @@ export async function redeemTicket(deps: VoiceDeps, relayToken: string, body: Re
   const secret = randomBytes(32).toString("base64url");
   const next: VoiceCall = { ...record, state: "open", opened_at: now.toISOString(), credential_sha256: sha256(secret) };
   if (!await deps.store.swap(key, record, next, new Date(record.expires_at))) throw unknown();
+  // The hold opens with the call: its clock starts here. A hold that won't open (KIFF unreachable, or settled already
+  // because nothing opened it in time) ends the call before the relay gets its credential.
+  if (!record.hold || !record.hold_key || await useHold(deps, record.hold, record.hold_key, "open") !== "ok") {
+    await endRecord(deps, record.tenant, record.call, "error", 0, now);
+    throw new VoiceRefusal(503, "voice_unavailable", "the call's minutes couldn't be opened; start the call again");
+  }
+  await deps.store.put(keys.credential(sha256(secret)), { tenant: record.tenant, call: record.call }, new Date(record.expires_at));
   return {
     call: record.call, taf: record.taf, agent: record.agent, lang: record.lang, car: record.car,
-    credential: `${record.call}.${secret}`, max_seconds: record.max_seconds, expires_at: record.expires_at,
+    credential: `${record.call}.${secret}`, max_seconds: record.max_seconds, max_reason: record.max_reason ?? "time", expires_at: record.expires_at,
     check_every_seconds: VOICE.checkSeconds,
   };
 }
@@ -386,7 +471,7 @@ function voiceRoute(method: string, path: string): { taf?: string; call?: string
     if (method === "GET" && (p.length === 4 || p.length === 5) && action === "conversation") return { taf };
     return undefined;
   }
-  if (p[1] === "voice" && p[2] === "calls" && p.length === 5 && method === "POST" && (p[4] === "check" || p[4] === "end")) return { call: p[3]! };
+  if (p[1] === "voice" && p[2] === "calls" && p.length === 5 && method === "POST" && p[4] === "check") return { call: p[3]! };
   return undefined;
 }
 
@@ -431,8 +516,9 @@ async function endRecord(deps: VoiceDeps, tenant: string, call: string, reason: 
     if (!record) break;
     if (record.state === "ended") return record;
     const seconds = record.state === "open" ? countable(record, reported, now) : 0;
-    const next: VoiceCall = { ...record, state: "ended", ended_at: now.toISOString(), reason, seconds };
+    const next: VoiceCall = { ...withoutKey(record), state: "ended", ended_at: now.toISOString(), reason, seconds };
     if (await deps.store.swap(key, record, next, new Date(record.expires_at))) {
+      if (record.hold && record.hold_key) await settleHold(deps, record.hold, record.hold_key, seconds);
       await addToDay(deps, tenant, seconds - record.seconds, now);
       await freeOpen(deps, tenant, call);
       return next;
@@ -459,6 +545,14 @@ export async function checkCall(deps: VoiceDeps, record: VoiceCall, body: Record
     const seconds = countable(current, body.seconds, now);
     if (await deps.store.swap(key, current, { ...current, seconds }, new Date(current.expires_at))) {
       await addToDay(deps, record.tenant, seconds - current.seconds, now);
+      // The count reaches the hold too. A hold KIFF refuses (settled: it heard nothing for 90 s) ends the call; one
+      // KIFF didn't answer isn't acknowledged, and the relay ends a call with no acknowledged check for 30 s.
+      const held = current.hold && current.hold_key ? await useHold(deps, current.hold, current.hold_key, "check", seconds) : "refused";
+      if (held === "refused") {
+        await endRecord(deps, record.tenant, record.call, "credits", seconds, now);
+        throw new VoiceRefusal(403, "voice_call_ended", "this voice call has ended");
+      }
+      if (held === "unavailable") throw new VoiceRefusal(503, "voice_busy", "try the check again");
       const config = await deps.config();
       const dayLeft = (config.daySeconds ?? VOICE.daySeconds) - await dayUsed(deps, record.tenant, now);
       return { left_seconds: Math.max(0, Math.min(current.max_seconds - seconds, dayLeft)), seconds };
@@ -468,6 +562,25 @@ export async function checkCall(deps: VoiceDeps, record: VoiceCall, body: Record
 }
 
 const END_REASONS = new Set(["hangup", "quiet", "time", "day", "credits", "consent", "signed_out", "error"]);
+
+/**
+ * The relay's end of a call, with its own Entra token and the call's credential: it ends the call whatever became of
+ * the call's session (a sign-out, a removed device), so the call is settled at once and the account freed.
+ */
+export async function relayCall(deps: VoiceDeps, relayToken: string, credential: string, call: string, now: Date): Promise<VoiceCall> {
+  const config = await deps.config();
+  if (!config.relay) throw new VoiceRefusal(403, "voice_off", "voice calls aren't on");
+  await verifyRelayToken(relayToken, config.relay, now);
+  const ended = () => new VoiceRefusal(403, "voice_call_ended", "this voice call has ended");
+  const dot = credential.indexOf(".");
+  if (dot <= 0 || credential.slice(0, dot) !== call) throw ended();
+  const secretHash = sha256(credential.slice(dot + 1));
+  const found = (await deps.store.get(keys.credential(secretHash))) as { tenant?: string; call?: string } | undefined;
+  if (!found?.tenant || found.call !== call) throw ended();
+  const record = (await deps.store.get(keys.call(found.tenant, call))) as VoiceCall | undefined;
+  if (!record || !sameHash(record.credential_sha256, secretHash)) throw ended();
+  return record;
+}
 
 /** POST /v1/voice/calls/{call}/end {seconds, reason}: the call's last count, and the account's open call freed. */
 export async function endCall(deps: VoiceDeps, record: VoiceCall, body: Record<string, unknown>, now: Date) {

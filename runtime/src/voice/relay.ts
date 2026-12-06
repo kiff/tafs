@@ -11,8 +11,10 @@ import { CallLink, endReasonOf, redeem, Refused, type Endpoints, type Redeemed }
  *   ticket tafs cloud won't redeem, closes the socket before Azure is called.
  * - The relay redeems the ticket with its own identity's token, opens Voice Live with its own token, and sets the
  *   session itself. The app never holds a key or the call's credential.
- * - Every 15 s it reports the call's seconds; a refusal (a withdrawn consent, a sign-out, the day used) ends the call.
- * - At the call's end it reports the last count, then signs the voice session out.
+ * - Every 15 s it reports the call's seconds; a refusal (a withdrawn consent, a sign-out, the day used) ends the call,
+ *   and so do 30 s with no check acknowledged: a call is never left running past what's been counted.
+ * - At the call's end it reports the last count with its own token, then signs the voice session out. The end's log
+ *   line carries the call's seconds and Voice Live's token counts, the call's cost.
  * Its logs carry codes and counts only: no audio, no word anyone said, no header.
  */
 
@@ -20,8 +22,33 @@ export const HELLO_MS = 5000;
 export const VOICE_OPEN_MS = 10000;
 /** The codes a failed opening of Voice Live logs: the session never set up, the relay's token refused, or the socket. */
 const OPEN_CODES = new Set(["voice_session", "voice_auth", "voice_connect"]);
-/** The longest audio frame from the app: 100 ms at 24 kHz, 16-bit, with room to spare. */
+/** The longest audio frame either way: 100 ms at 24 kHz, 16-bit, with room to spare. */
 export const MAX_AUDIO = 16 << 10;
+
+/** The voice's audio as the app takes it: frames of at most MAX_AUDIO bytes, whole samples each. */
+export function audioFrames(pcm: Buffer): Buffer[] {
+  const out: Buffer[] = [];
+  for (let at = 0; at < pcm.length; at += MAX_AUDIO) out.push(pcm.subarray(at, Math.min(pcm.length, at + MAX_AUDIO)));
+  return out;
+}
+/** A call with no check acknowledged for this long ends: what's been counted is never far behind the call. */
+export const NO_ACK_MS = 30_000;
+
+/** Voice Live's token counts over a call, from each response's usage: text, audio and cached input; text and audio output. */
+interface Tokens { in_text: number; in_audio: number; in_cached: number; out_text: number; out_audio: number }
+
+/** Adds one response.done's usage to the call's counts; anything that isn't a count adds nothing. */
+export function addUsage(t: Tokens, ev: LiveEvent): void {
+  const u = (ev.response as { usage?: Record<string, unknown> } | undefined)?.usage;
+  if (!u || typeof u !== "object") return;
+  const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+  const i = (u.input_token_details ?? {}) as Record<string, unknown>, o = (u.output_token_details ?? {}) as Record<string, unknown>;
+  t.in_text += n(i.text_tokens);
+  t.in_audio += n(i.audio_tokens);
+  t.in_cached += n(i.cached_tokens);
+  t.out_text += n(o.text_tokens);
+  t.out_audio += n(o.audio_tokens);
+}
 
 /** Voice Live, as the relay holds it: send an event, hear events, close. */
 export interface VoiceSocket {
@@ -42,7 +69,7 @@ export interface RelayDeps {
   /** Codes and counts only. */
   log?(fields: Record<string, string | number>): void;
   /** Tests only: shorter waits. */
-  timing?: Partial<Timing> & { helloMs?: number; checkMs?: number };
+  timing?: Partial<Timing> & { helloMs?: number; checkMs?: number; noAckMs?: number };
 }
 
 /** Voice Live over Node's own WebSocket client; the token goes in a header, never in the URL. */
@@ -91,6 +118,10 @@ export class RelayCall {
   private engine?: VoiceCall;
   private readonly far = responses();
   private openedAt = 0;
+  /** When a check was last acknowledged (the call's opening, before any), and whether one is on its way. */
+  private ackedAt = 0;
+  private checking = false;
+  private readonly tokens: Tokens = { in_text: 0, in_audio: 0, in_cached: 0, out_text: 0, out_audio: 0 };
   private timers: NodeJS.Timeout[] = [];
   private ended = false;
   private hello = false;
@@ -155,9 +186,9 @@ export class RelayCall {
     } catch (err) {
       return this.refuse(err instanceof Refused ? `redeem_${err.status}` : "redeem");
     }
-    if (this.ended) return void new CallLink(this.d.endpoints, voiceSession, this.call, f).end("hangup", 0);
+    if (this.ended) return void new CallLink(this.d.endpoints, voiceSession, this.call, this.d.relayToken, f).end("hangup", 0);
     const call = this.call;
-    this.link = new CallLink(this.d.endpoints, voiceSession, call, f);
+    this.link = new CallLink(this.d.endpoints, voiceSession, call, this.d.relayToken, f);
     try {
       const open = this.d.openVoice ?? openVoiceLive;
       const updated = new Promise<void>((ok) => (this.ready = ok));
@@ -183,39 +214,54 @@ export class RelayCall {
       return void this.end("error");
     }
     if (this.ended) return;
-    this.openedAt = Date.now();
+    this.openedAt = this.ackedAt = Date.now();
     this.engine = new VoiceCall({
       lang: call.lang,
       car: call.car,
       taf: this.link,
       toVoice: (ev) => this.voice && toFar(this.far, ev, (out) => this.voice?.send(out)),
       toApp: (m) => this.toApp(m),
-      audioToApp: (pcm) => !this.app.closed && this.app.sendBinary(pcm),
+      // Voice Live's deltas have no size limit; the app takes frames of at most 16 KB.
+      audioToApp: (pcm) => { for (const frame of audioFrames(pcm)) if (!this.app.closed) this.app.sendBinary(frame); },
       end: (reason) => void this.end(reason),
       log: (code) => this.log({ event: code }),
       timing: this.d.timing,
     });
-    this.timers.push(setTimeout(() => void this.end("time"), call.max_seconds * 1000));
+    this.timers.push(setTimeout(() => void this.end(call.max_reason), call.max_seconds * 1000));
     this.timers.push(setInterval(() => void this.check(), this.d.timing?.checkMs ?? call.check_every_seconds * 1000));
     this.log({ event: "open", max_seconds: call.max_seconds });
     await this.engine.start();
   }
 
   private fromVoice(ev: LiveEvent) {
+    if (ev.type === "response.done") addUsage(this.tokens, ev);
     if (this.ended) return;
     fromFar(this.far, ev, (out) => this.voice?.send(out));
     const h = heard(ev);
     if (h && this.engine) this.engine.onHeard(h);
   }
 
+  /** The call has gone this long without an acknowledged check (tafs cloud or KIFF unreachable): it ends. */
+  private unacknowledged(): boolean {
+    return Date.now() - this.ackedAt >= (this.d.timing?.noAckMs ?? NO_ACK_MS);
+  }
+
   private async check() {
     if (this.ended || !this.link) return;
+    // A check still on its way (one that hangs) isn't sent again; the call ends once 30 s pass with no acknowledgement.
+    if (this.checking) return void (this.unacknowledged() && this.end("error"));
+    this.checking = true;
     try {
       const { left_seconds } = await this.link.check(this.seconds());
-      if (left_seconds <= 0) void this.end(this.seconds() >= (this.call?.max_seconds ?? 0) ? "time" : "day");
+      this.ackedAt = Date.now();
+      if (left_seconds <= 0) void this.end(this.seconds() >= (this.call?.max_seconds ?? 0) ? (this.call?.max_reason ?? "time") : "day");
     } catch (err) {
       if (err instanceof Refused && err.status >= 400 && err.status < 500) void this.end(endReasonOf(err.code));
-      // A check that didn't reach tafs cloud counts at the next one; the call's record ends it at 11 minutes anyway.
+      // A check that didn't reach tafs cloud is tried again at the next one; the call ends when a check fails 30 s
+      // or more after the last acknowledged one (the second failure, at a check every 15 s).
+      else if (this.unacknowledged()) void this.end("error");
+    } finally {
+      this.checking = false;
     }
   }
 
@@ -232,7 +278,7 @@ export class RelayCall {
     try {
       this.voice?.close();
     } catch { /* already closed */ }
-    this.log({ event: "ended", reason, seconds });
+    this.log({ event: "ended", reason, seconds, ...this.tokens });
     await this.link?.end(reason, seconds);
   }
 }

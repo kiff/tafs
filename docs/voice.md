@@ -29,11 +29,14 @@ Talk button and the call follow once the call's words are in `app/strings`.
 
 1. **The start** (`POST /v1/tafs/{id}/voice/session`): tafs cloud checks the switch, consent A, that the taf is the
    person's and isn't Coach, the day's minutes and that no call is open, then asks KIFF for the call's own session,
-   which reaches only this taf. It answers the relay's address, a one-time ticket (60 s) and that session. It keeps
-   only their hashes.
+   which reaches only this taf, with the call's hold for the day's minutes left: the plan's included voice seconds
+   first, then credits at 20 a minute (`402 voice_credits` or `402 no_plan` when a minute's call isn't covered, and `402 company_limit` when a Company account's calls go past its credits and its monthly spend limit is reached). A
+   session with no hold starts no call. It answers the relay's address, a one-time ticket (60 s), that session, how
+   long the call may last, the included seconds left and the credits a minute. It keeps only hashes of the ticket
+   and the session, and the hold's key in the call's record, never in an answer or a log.
 2. **The socket:** the app opens the relay's socket and sends the ticket and the session first, within 5 s. The relay
-   redeems the ticket with its own identity; only then does it get the call's credential, which never reaches the
-   app. A ticket that isn't redeemed never reaches Azure, and once it has run out its call no longer holds the
+   redeems the ticket with its own identity; tafs cloud opens the call's hold, and only then does the relay get the
+   call's credential, which never reaches the app. A hold that won't open ends the call there. A ticket that isn't redeemed never reaches Azure, and once it has run out its call no longer holds the
    account: the next start ends it as not redeemed.
 3. **The voice:** the relay opens Azure Voice Live (EU Data Zone) with its own identity and sets what the voice is
    told. The voice hands requests over and does no work itself.
@@ -45,7 +48,14 @@ Talk button and the call follow once the call's words are in `app/strings`.
    the car). The addresses an answer or a held mail shows are read back whole, as written. A held send is said from
    KIFF's own record of it, and approving stays on the phone.
 6. **The end:** a hang-up, 30 s with nobody speaking, 10 minutes, the day's 30 minutes, a withdrawn consent or a
-   sign-out. The relay reports the call's seconds every 15 s and at its end, then signs the call's session out.
+   sign-out. A call that reaches its length ends saying what set it: `credits` when the hold's minutes and credits cut
+   it short, `day` for the day's minutes, `time` otherwise. The relay reports the call's seconds every 15 s, and tafs
+   cloud sends each count to the hold; a hold KIFF has settled ends the call. A check that fails is tried again at the
+   next one, and the call ends when one fails 30 s or more after the last acknowledged count, or hangs that long. At the end the relay reports the last count
+   with its own identity, so a call whose session is gone still ends; tafs cloud settles the hold once at that count,
+   never below one already sent, and forgets its key. A settle that doesn't reach KIFF is done by KIFF itself after
+   90 s of silence, at the last count plus 15 s. Then the relay signs the call's session out and logs the call's
+   seconds and Voice Live's token counts.
 
 ## What is kept
 
