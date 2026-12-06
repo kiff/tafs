@@ -1,0 +1,1 @@
+- **iPhone and iPad:** picking Arabic, Urdu, Hebrew or Persian in Account › Language turns the layout right to left at once, not only after the app is opened again.
