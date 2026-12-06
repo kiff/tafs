@@ -111,8 +111,9 @@ export class RelayCall {
   private engine?: VoiceCall;
   private readonly far = responses();
   private openedAt = 0;
-  /** When a check was last acknowledged (the call's opening, before any). */
+  /** When a check was last acknowledged (the call's opening, before any), and whether one is on its way. */
   private ackedAt = 0;
+  private checking = false;
   private readonly tokens: Tokens = { in_text: 0, in_audio: 0, in_cached: 0, out_text: 0, out_audio: 0 };
   private timers: NodeJS.Timeout[] = [];
   private ended = false;
@@ -218,7 +219,7 @@ export class RelayCall {
       log: (code) => this.log({ event: code }),
       timing: this.d.timing,
     });
-    this.timers.push(setTimeout(() => void this.end("time"), call.max_seconds * 1000));
+    this.timers.push(setTimeout(() => void this.end(call.max_reason), call.max_seconds * 1000));
     this.timers.push(setInterval(() => void this.check(), this.d.timing?.checkMs ?? call.check_every_seconds * 1000));
     this.log({ event: "open", max_seconds: call.max_seconds });
     await this.engine.start();
@@ -232,17 +233,27 @@ export class RelayCall {
     if (h && this.engine) this.engine.onHeard(h);
   }
 
+  /** The call has gone this long without an acknowledged check (tafs cloud or KIFF unreachable): it ends. */
+  private unacknowledged(): boolean {
+    return Date.now() - this.ackedAt >= (this.d.timing?.noAckMs ?? NO_ACK_MS);
+  }
+
   private async check() {
     if (this.ended || !this.link) return;
-    // No check acknowledged for 30 s (tafs cloud or KIFF unreachable, or a check that hangs): the call ends here.
-    if (Date.now() - this.ackedAt >= (this.d.timing?.noAckMs ?? NO_ACK_MS)) return void this.end("error");
+    // A check still on its way (one that hangs) isn't sent again; the call ends once 30 s pass with no acknowledgement.
+    if (this.checking) return void (this.unacknowledged() && this.end("error"));
+    this.checking = true;
     try {
       const { left_seconds } = await this.link.check(this.seconds());
       this.ackedAt = Date.now();
-      if (left_seconds <= 0) void this.end(this.seconds() >= (this.call?.max_seconds ?? 0) ? "time" : "day");
+      if (left_seconds <= 0) void this.end(this.seconds() >= (this.call?.max_seconds ?? 0) ? (this.call?.max_reason ?? "time") : "day");
     } catch (err) {
       if (err instanceof Refused && err.status >= 400 && err.status < 500) void this.end(endReasonOf(err.code));
-      // A check that didn't reach tafs cloud counts at the next one, unless none is acknowledged for 30 s.
+      // A check that didn't reach tafs cloud is tried again at the next one; the call ends when a check fails 30 s
+      // or more after the last acknowledged one (the second failure, at a check every 15 s).
+      else if (this.unacknowledged()) void this.end("error");
+    } finally {
+      this.checking = false;
     }
   }
 

@@ -98,6 +98,8 @@ export interface VoiceCall {
   /** The seconds the relay last reported, already counted in the day. */
   seconds: number;
   max_seconds: number;
+  /** What set max_seconds: the hold's minutes and credits, the day's minutes, or the call's own limit. */
+  max_reason?: "credits" | "day" | "time";
   expires_at: string;
   ticket_sha256: string;
   session_sha256: string;
@@ -275,7 +277,11 @@ export async function mintCall(deps: VoiceDeps, input: MintInput) {
     throw new VoiceRefusal(502, "voice_unavailable", "KIFF didn't start the call's session");
   }
   if (ends < expires.getTime()) expires = new Date(ends);
-  const maxSeconds = Math.max(0, Math.min(VOICE.callSeconds, dayLeft, hold.max_seconds, Math.floor((expires.getTime() - now.getTime()) / 1000) - 60));
+  const sessionSeconds = Math.floor((expires.getTime() - now.getTime()) / 1000) - 60;
+  const others = Math.min(VOICE.callSeconds, dayLeft, sessionSeconds);
+  const maxSeconds = Math.max(0, Math.min(others, hold.max_seconds));
+  // Why the call can't last longer, so its end says so: the hold's minutes and credits only when they cut it short.
+  const maxReason: VoiceCall["max_reason"] = hold.max_seconds < others ? "credits" : dayLeft < VOICE.callSeconds && dayLeft <= sessionSeconds ? "day" : "time";
   if (maxSeconds < VOICE.minSeconds) {
     await settleHold(deps, hold.id, hold.key, 0);
     await deps.store.remove(keys.open(me.tenantID));
@@ -284,7 +290,7 @@ export async function mintCall(deps: VoiceDeps, input: MintInput) {
   const ticket = randomBytes(32).toString("base64url");
   const record: VoiceCall = {
     call, tenant: me.tenantID, subject: me.subject, taf: taf.id, agent: taf.kiffAgent, lang: input.lang, car: input.car,
-    state: "minted", minted_at: now.toISOString(), seconds: 0, max_seconds: maxSeconds, expires_at: expires.toISOString(),
+    state: "minted", minted_at: now.toISOString(), seconds: 0, max_seconds: maxSeconds, max_reason: maxReason, expires_at: expires.toISOString(),
     ticket_sha256: sha256(ticket), session_sha256: sha256(token), hold: hold.id, hold_key: hold.key,
   };
   await deps.store.put(keys.call(me.tenantID, call), record, expires);
@@ -448,7 +454,7 @@ export async function redeemTicket(deps: VoiceDeps, relayToken: string, body: Re
   await deps.store.put(keys.credential(sha256(secret)), { tenant: record.tenant, call: record.call }, new Date(record.expires_at));
   return {
     call: record.call, taf: record.taf, agent: record.agent, lang: record.lang, car: record.car,
-    credential: `${record.call}.${secret}`, max_seconds: record.max_seconds, expires_at: record.expires_at,
+    credential: `${record.call}.${secret}`, max_seconds: record.max_seconds, max_reason: record.max_reason ?? "time", expires_at: record.expires_at,
     check_every_seconds: VOICE.checkSeconds,
   };
 }

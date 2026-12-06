@@ -20,7 +20,7 @@ const until = async (ok: () => boolean, ms = 3000) => {
 };
 
 /** A fake tafs cloud and KIFF: each request recorded by path, with the headers that matter. */
-function fakeAPIs(over: { redeem?: number; check?: (n: number) => Response } = {}) {
+function fakeAPIs(over: { redeem?: number; redeemed?: Record<string, unknown>; check?: (n: number) => Response } = {}) {
   const calls: { path: string; auth: string; credential: string; body: Record<string, unknown> }[] = [];
   let checks = 0;
   const f = (async (url: string | URL, init: RequestInit = {}) => {
@@ -31,7 +31,7 @@ function fakeAPIs(over: { redeem?: number; check?: (n: number) => Response } = {
     const json = (status: number, j: unknown) => new Response(JSON.stringify(j), { status, headers: { "content-type": "application/json" } });
     if (u.pathname === "/v1/voice/redeem") {
       if (over.redeem) return json(over.redeem, { code: "ticket_unknown" });
-      return json(200, { call: "call1", taf: "taf1", agent: "a1", lang: "en-GB", car: false, credential: "call1.secret", max_seconds: 600, expires_at: "", check_every_seconds: 15 });
+      return json(200, { call: "call1", taf: "taf1", agent: "a1", lang: "en-GB", car: false, credential: "call1.secret", max_seconds: 600, max_reason: "time", expires_at: "", check_every_seconds: 15, ...over.redeemed });
     }
     if (u.pathname.endsWith("/conversation")) return json(200, { results: [] });
     if (u.pathname.endsWith("/check")) return over.check ? over.check(++checks) : json(200, { left_seconds: 500, seconds: 1 });
@@ -238,4 +238,23 @@ test("the call's end logs Voice Live's token counts with its seconds, and nothin
   r.ws.send(JSON.stringify({ type: "hangup" }));
   await until(() => r.logs.some((l) => l.event === "ended"));
   assert.deepEqual(r.logs.find((l) => l.event === "ended"), { call: "call1", event: "ended", reason: "hangup", seconds: 1, in_text: 40, in_audio: 200, in_cached: 80, out_text: 20, out_audio: 100 });
+});
+
+test("a check that fails once is tried again, and the call goes on when it's acknowledged", async () => {
+  const apis = fakeAPIs({ check: (n) => (n === 1 ? new Response(JSON.stringify({ code: "voice_busy" }), { status: 503 }) : new Response(JSON.stringify({ left_seconds: 500 }), { status: 200 })) });
+  const r = await relay({ apis, timing: { helloMs: 200, cancelWindowMs: 50, checkMs: 100, noAckMs: 150 } });
+  r.ws.send(hello);
+  await until(() => apis.calls.filter((c) => c.path.endsWith("/check")).length >= 4, 4000);
+  assert.ok(!r.got.some((m) => (m as { type?: string }).type === "ended"), "the call ended after one failed check");
+  r.ws.send(JSON.stringify({ type: "hangup" }));
+  await until(() => r.got.some((m) => (m as { type?: string }).type === "ended"));
+});
+
+test("a call capped by its minutes and credits ends saying so", async () => {
+  const apis = fakeAPIs({ redeemed: { max_seconds: 1, max_reason: "credits" } });
+  const r = await relay({ apis });
+  r.ws.send(hello);
+  await until(() => r.got.some((m) => (m as { type?: string }).type === "ended"), 4000);
+  assert.equal((r.got.find((m) => (m as { type?: string }).type === "ended") as { reason: string }).reason, "credits");
+  assert.equal(apis.calls.find((c) => c.path.endsWith("/end"))!.body.reason, "credits");
 });

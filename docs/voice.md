@@ -48,8 +48,10 @@ Talk button and the call follow once the call's words are in `app/strings`.
    the car). The addresses an answer or a held mail shows are read back whole, as written. A held send is said from
    KIFF's own record of it, and approving stays on the phone.
 6. **The end:** a hang-up, 30 s with nobody speaking, 10 minutes, the day's 30 minutes, a withdrawn consent or a
-   sign-out. The relay reports the call's seconds every 15 s, and tafs cloud sends each count to the hold; a hold KIFF
-   has settled ends the call, and so do 30 s with no count acknowledged. At the end the relay reports the last count
+   sign-out. A call that reaches its length ends saying what set it: `credits` when the hold's minutes and credits cut
+   it short, `day` for the day's minutes, `time` otherwise. The relay reports the call's seconds every 15 s, and tafs
+   cloud sends each count to the hold; a hold KIFF has settled ends the call. A check that fails is tried again at the
+   next one, and the call ends when one fails 30 s or more after the last acknowledged count, or hangs that long. At the end the relay reports the last count
    with its own identity, so a call whose session is gone still ends; tafs cloud settles the hold once at that count,
    never below one already sent, and forgets its key. A settle that doesn't reach KIFF is done by KIFF itself after
    90 s of silence, at the last count plus 15 s. Then the relay signs the call's session out and logs the call's

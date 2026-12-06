@@ -400,6 +400,31 @@ describe("the call's hold", () => {
     expect(await w.store.get("t_acme#voice-open")).toBeUndefined();
   });
 
+  it("says what caps the call: the hold's minutes and credits only when they cut it short, else the day, else the call's own limit", async () => {
+    const redeemed = async (w: ReturnType<typeof world>) => {
+      const minted = (await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body;
+      return (await w.call("POST", "/v1/voice/redeem", { token: relayToken({}, {}, w.now()), body: { ticket: minted.ticket, voice_session: minted.voice_session } })).body;
+    };
+    const full = world();
+    await full.allow();
+    expect(await redeemed(full)).toMatchObject({ max_seconds: 600, max_reason: "time" });
+    const day = world();
+    await day.allow();
+    await day.store.put("t_acme#voice-day#2026-12-06", VOICE.daySeconds - 200);
+    expect(await redeemed(day)).toMatchObject({ max_seconds: 200, max_reason: "day" });
+    // 4 included minutes and 19 credits: a 297 s call, cut short by them.
+    const short = world();
+    await short.allow();
+    short.mintAnswer((body) => {
+      const token = "vs-short";
+      short.sessions.set(token, { ...ME, session_purpose: "voice", session_taf: body.taf, session_agent: body.agent });
+      short.holds.set("vh_9", { key: `kvh_${"k".repeat(43)}`, max: 297, opened: false, last: 0 });
+      return new Response(JSON.stringify({ access_token: token, expires_at: new Date(T0.getTime() + 660_000).toISOString(),
+        hold: { id: "vh_9", key: `kvh_${"k".repeat(43)}`, max_seconds: 297, included_seconds_left: 240, credits_per_minute: 20 } }), { status: 201 });
+    });
+    expect(await redeemed(short)).toMatchObject({ max_seconds: 297, max_reason: "credits" });
+  });
+
   it("asks for the day's minutes left, and calls last no longer than the hold", async () => {
     const w = world();
     await w.allow();
