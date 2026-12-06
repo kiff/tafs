@@ -55,7 +55,8 @@ describe("contracts/flows/approval.json, as tafs cloud marks a card and checks i
       // `confirm_key` absent is a draft KIFF's answer didn't reach in time: undefined, never null.
       const key = "confirm_key" in c.given ? c.given.confirm_key : undefined;
       expect(takesOf(c.given.step, key) ?? null).toBe(c.expect.takes);
-      // A phone taps only on "tap"; the file's phone column says the same of each card.
+      // Not a check of tafs cloud's code: the `phone` column is for the apps' runners, and this only keeps it in step with the
+      // file's own rule (a phone taps only on "tap").
       expect(c.expect.phone).toBe(c.expect.takes === "tap" ? "tap" : "fingerprint");
     });
   }
