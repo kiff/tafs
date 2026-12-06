@@ -32,6 +32,10 @@ describe("a managed app's tool, named for the person", () => {
       expect(servedToolName(`${send}${suffix}`, "fr")).toBe(names.fr);
     }
     expect(servedToolName(send, "ar")).toBe(names.ar);
+    expect(servedToolName(send, "he")).toBe(names.he);
+    expect(servedToolName(send, "ur")).toBe(names.ur);
+    // Every write tool has its Hebrew and Urdu name; the read tools have none in any language yet.
+    for (const n of Object.values(TOOL_NAMES)) if (n.de) expect([n.he, n.ur].every(Boolean)).toBe(true);
     expect(servedToolName(send, "pt-BR")).toBe(names.pt);
     expect(servedToolName(send, "ja")).toBe(names.en);
     expect(servedToolName(send, "en")).toBe(names.en);
