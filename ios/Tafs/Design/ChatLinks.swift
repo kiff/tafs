@@ -151,9 +151,16 @@ enum ChatLinks {
         return out.count > cap ? String(out.prefix(cap - 1)) + "…" : out
     }
 
-    /// Words that read as an address or a host (`otto.de`, `https://otto.de/x`), and the host they name.
+    /// Words that read as an address or a host (`otto.de`, `https://otto.de/x`), and the host they name. A character the
+    /// reader can't see (a default-ignorable code point, a format character, a control that isn't a space) is left out
+    /// first, so it can't stop the host being read and the real site's note with it: `paypal<soft hyphen>.com` names
+    /// paypal.com.
     static func namedHost(_ words: String) -> String? {
-        let w = words.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let seen = String(String.UnicodeScalarView(words.unicodeScalars.filter { s in
+            let p = s.properties
+            return !p.isDefaultIgnorableCodePoint && p.generalCategory != .format && !(p.generalCategory == .control && !p.isWhitespace)
+        }))
+        let w = seen.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard let m = MarkdownBlock.groups(w, #"^(?:[a-z][a-z0-9+.-]*://)?(?:[^@/\s]+@)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)\.?(?::\d+)?(?:[/?#]\S*)?$"#) else { return nil }
         let host = m[0]
         return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
