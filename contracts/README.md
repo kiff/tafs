@@ -7,6 +7,7 @@ read it: in CI, in seconds, never first on a phone or in an Eval.
 | File | Written by | Read by |
 |---|---|---|
 | `ai-consent.json` | `runtime/test/contract_apps.test.ts` (tafs cloud's handler) | `ios/TafsTests/ContractTests.swift`, `android/app/src/test/kotlin/bot/tafs/app/ContractAppsTest.kt` |
+| `welcome.json` | `runtime/test/welcome.test.ts` (`/v1/me/welcome`: a person who hasn't seen the first-run welcome, their Let's go, and a later read) | every app's first-run welcome, as each reads it instead of a flag on the device |
 | `setup-start.json`, `setup-start-draft-alone.json` | `runtime/test/cloud.test.ts` (Coach's first start) | the same two |
 | `setup-time-zone.json` | `runtime/test/cloud.test.ts` (a new account's zone) | the same two |
 | `recipes-home.json` | `runtime/test/cloud.test.ts` (Home's part of the recipes) | the same two |
