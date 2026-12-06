@@ -1,0 +1,8 @@
+Qué hace tafs:
+• Coach crea un taf, un agente de IA, para una tarea que tú describes.
+• Cada taf trabaja con una Card que tú firmas. Todo lo importante espera tu sí, con tu huella o tu cara.
+• Bloquear detiene un taf, o todos.
+Novedades:
+• Una huella cancelada ya no cuenta como un rechazo: el paso espera a que vuelvas a aprobar.
+• Cerrar sesión se hace con un toque.
+• Idiomas de derecha a izquierda: las flechas y más líneas van ahora en el sentido correcto.

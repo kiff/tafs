@@ -1,0 +1,8 @@
+O que o tafs faz:
+• O Coach cria um taf, um agente de IA, para uma tarefa que você descreve.
+• Cada taf trabalha com um Card que você assina. Tudo o que é importante espera seu sim, com sua digital ou seu rosto.
+• Bloquear para um taf, ou todos.
+Novidades:
+• Uma digital cancelada não conta mais como recusa: a etapa espera você aprovar de novo.
+• Sair da conta leva um toque.
+• Idiomas da direita para a esquerda: setas e mais linhas agora seguem o sentido certo.

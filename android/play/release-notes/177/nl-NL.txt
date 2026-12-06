@@ -1,0 +1,8 @@
+Wat tafs doet:
+• Coach bouwt een taf, een AI-agent, voor een taak die jij beschrijft.
+• Elk taf werkt met een Card die jij ondertekent. Alles wat groot is, wacht op jouw ja, met je vingerafdruk of gezicht.
+• Stilzetten stopt één taf, of allemaal.
+Nieuw:
+• Een geannuleerde vingerafdruk telt niet meer als weigering: de stap wacht tot je opnieuw goedkeurt.
+• Uitloggen kan met één tik.
+• Talen van rechts naar links: pijlen en meer regels lopen nu de goede kant op.
