@@ -66,6 +66,7 @@ export const zhHant: Words = {
   doing_connection: "正在處理連線…",
   step_connection_not_yet: (vendor: string) => vendor ? `Coach 尚無法連接 ${vendor}` : "Coach 尚無法連接該應用程式",
   step_connection_why_cant: (vendor: string) => vendor ? `${vendor} 不允許以所給的存取權限執行此操作。` : "該應用程式不允許以所給的存取權限執行此操作。",
+  step_connection_why_not_served: (vendor: string) => vendor ? `tafs 不會在 ${vendor} 執行此步驟。未傳送任何內容，重新登入也不會改變這一點。` : "tafs 不會在該應用程式執行此步驟。未傳送任何內容，重新登入也不會改變這一點。",
   step_connection_why_sign_in: (vendor: string) => vendor ? `登入 ${vendor} 尚未完成。` : "登入尚未完成。",
   step_connection_why_draft: (vendor: string) => vendor ? `tafs 在 ${vendor} 中只會將此建立為草稿：完成或傳送仍由你在 ${vendor} 中親自進行。` : "tafs 只會將此建立為草稿：完成或傳送仍由你在應用程式中親自進行。",
   step_connection_why_later: (vendor: string) => vendor ? `${vendor} 未及時回應。` : "該應用程式未及時回應。",

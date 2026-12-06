@@ -477,7 +477,35 @@ describe("a refusal's kind from planque's own code, never its words", () => {
   it("tells the person a tool planque never serves there, so a payment or a closed bill isn't counted on", () => {
     const why = "planque answered 400: void_invoice is never served: it moves money or closes a bill for good (voiding, deleting, finalizing, paying or writing off), so planque refuses it on this app; leave it out";
     expect(coachGuard("tool_not_served")).toBe(false);
-    expect(refusalKind(why, "tool_not_served")).toBe("cant");
+    expect(refusalKind(why, "tool_not_served")).toBe("not_served");
+  });
+
+  it("says a step tafs doesn't serve is tafs's, never the app's refusal, and sends the person nowhere to sign in again", () => {
+    // A read with no reviewed row on a money app (a Stripe sandbox, 6 Dec): the app was never called, yet the card said it
+    // "doesn't allow this with the access it gave", which sent the owner back to its page for nothing.
+    const s = new Steps();
+    s.call("planque", { action: "request", server: "https://mcp.stripe.com" }, "c1");
+    const why = "planque answered 400: GetPaymentIntents has no reviewed row on this server; on a vendor's own server planque serves only reviewed tools for now";
+    const card = s.connectionRefusal("c1", why, "tool_not_served");
+    expect(card).toMatchObject({
+      reason: "tafs doesn't do this step with Stripe. Nothing was sent, and signing in again won't change it.",
+      next: "Next: ask Coach what Stripe can do instead, or to use another app.",
+    });
+    expect(JSON.stringify(card)).not.toMatch(/allow|reviewed|planque|GetPaymentIntents/);
+    // A real lack of access is still the app's: the same server's 403 with no code.
+    expect(s.connectionRefusal("c1", "planque answered 403: Stripe refused it (it answered 403): permission denied")).toMatchObject({ reason: "Stripe doesn't allow this with the access it gave." });
+    // Every language that writes the "can't" line writes this one, with the vendor's name in it.
+    for (const lang of LANGUAGES) {
+      const w = wordsIn(lang);
+      expect(w.step_connection_why_not_served("Stripe"), lang).toContain("Stripe");
+      expect(w.step_connection_why_not_served(""), lang).not.toMatch(/\$\{|undefined/);
+    }
+    for (const lang of FULL_LANGUAGES) if (lang !== "en") expect(wordsIn(lang).step_connection_why_not_served("Stripe"), lang).not.toBe(wordsIn("en").step_connection_why_not_served("Stripe"));
+    // A right-to-left line opens with its own script, never "tafs": the first strong letter sets the line's direction where
+    // an app doesn't.
+    for (const lang of ["ar", "he", "ur"] as const) for (const v of ["Stripe", ""]) {
+      expect(wordsIn(lang).step_connection_why_not_served(v), lang).toMatch(/^[^\p{L}]*[\p{Script=Arabic}\p{Script=Hebrew}]/u);
+    }
   });
 
   it("never takes a vendor's body as planque's code: in its text, or in a code's wrong shape", () => {
