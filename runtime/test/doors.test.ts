@@ -4424,6 +4424,25 @@ describe("a door's cases", () => {
     expect(off.outbox[0]!.text).not.toMatch(/proposal/i);
   });
 
+  it("leaves what a case covers out of the doors read while cases are kept, so each item is drawn in one place", async () => {
+    const doorsRead = async (w: World) => (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body;
+    for (const make of [world, casesWorld]) {
+      const w = make();
+      await emailDoor(w, "ask");
+      await pairBen(w);
+      await answered(w, "Refunded the duplicate $180 on order 4471.");
+      await emailHook(w, mail(w, { from: BEN, text: "And order 4472?" }));
+      await finish(w, w.agents.runs.find((x) => x.agent === REFUNDS)!, "TAFS_CANT_DO no_app");
+      await emailHook(w, mail(w, { from: "Ana Lima <ana@northwind.example>", text: "Refund my order 4471 now." }));
+      const read = await doorsRead(w);
+      const n = make === world ? 1 : 0;
+      expect(read.replies, make.name).toHaveLength(n);
+      expect(read.unanswered, make.name).toHaveLength(n);
+      expect(read.knocks, make.name).toHaveLength(n);
+      if (make === casesWorld) expect((await cases(w)).cases).toHaveLength(3);
+    }
+  });
+
   it("keeps an older run's proposal off a newer message on the same case", async () => {
     const w = casesWorld();
     await emailDoor(w, "auto");
