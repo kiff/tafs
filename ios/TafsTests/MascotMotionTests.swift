@@ -30,12 +30,14 @@ final class MascotMotionTests: XCTestCase {
         XCTAssertEqual(try home(#","look":"rich""#).look?.mascotMotion, .simple)
     }
 
-    /// `simple`'s sizes in proportion to the mascot, as the shared timing gives them at 56 and 220 points.
+    /// `simple`'s sizes by the drawn face, as the shared timing gives them at the button's 46 and the call's 200.
     func testTheTimingScalesWithTheMascotsSize() {
-        XCTAssertEqual(MascotTiming.floatPoints(56), 3, accuracy: 0.001)
-        XCTAssertEqual(MascotTiming.floatPoints(220), 8, accuracy: 0.001)
-        XCTAssertEqual(MascotTiming.bouncePoints(220), 14, accuracy: 0.001)
-        XCTAssertEqual(MascotTiming.dotPoints(220), 6, accuracy: 0.001)
+        // By the drawn face: 46 in the 56-point button, 200 in the 220-point call.
+        XCTAssertEqual(MascotTiming.floatPoints(MascotTiming.buttonFace), 3, accuracy: 0.001)
+        XCTAssertEqual(MascotTiming.floatPoints(MascotTiming.callFace), 8, accuracy: 0.001)
+        XCTAssertEqual(MascotTiming.floatPoints(112), 5.143, accuracy: 0.01, "a drawn 112 floats by its face")
+        XCTAssertEqual(MascotTiming.bouncePoints(MascotTiming.callFace), 14, accuracy: 0.001)
+        XCTAssertEqual(MascotTiming.dotPoints(MascotTiming.callFace), 6, accuracy: 0.001)
         XCTAssertEqual(MascotTiming.idleSettleLoops, 3)
         XCTAssertEqual(MascotState.allCases.map(\.rawValue), ["idle", "calling", "working", "needs-you", "success"])
     }
