@@ -55,6 +55,9 @@
       "text": 2000,
       "trial_idle_days": 7
     },
+    "look": {
+      "mascot_motion": "simple"
+    },
     "sign_ins": [
       {
         "kind": "sign_in_stopped",

@@ -15,7 +15,7 @@ import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, keys as coachKeys, REPLACES_LINE, TOOLS } from "../src/cloud/coach.js";
 import { definition, digest, instructions, KIFF_GATEWAY, MODEL, ownerNotesIn } from "../src/cloud/tafdef.js";
 import type { Held, Mandate } from "../src/cloud/home.js";
-import { headlineOf, windowWords } from "../src/cloud/home.js";
+import { headlineOf, mascotMotionOf, windowWords } from "../src/cloud/home.js";
 import { coachWaitingClear } from "../src/cloud/coachwaiting.js";
 import type { Device, Notification } from "../src/cloud/push.js";
 import { firings } from "../src/cloud/calendar.js";
@@ -2110,6 +2110,17 @@ describe("tafs cloud", () => {
 });
 
 describe("countedLine", () => {
+  it("tells every app how to move the mascot, simple unless tafs cloud is set otherwise", async () => {
+    const w = world();
+    expect((await call(w, "GET", "/v1/home", { token: "ana" })).body.look).toEqual({ mascot_motion: "simple" });
+    for (const motion of ["rich", "still"] as const) {
+      const r = await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, { ...depsOf(w), mascotMotion: motion });
+      expect(JSON.parse(r.body).look).toEqual({ mascot_motion: motion });
+    }
+    // The setting as configured: unset, empty or anything else is simple.
+    expect([undefined, "", "video", "RICH", " still "].map(mascotMotionOf)).toEqual(["simple", "simple", "simple", "rich", "still"]);
+  });
+
   it("sums the run's count over its tools, leaves out each part at 0, and says nothing for nothing counted", () => {
     expect(countedLine({ tally: { a: { sent: 2, failed: 1 }, b: { sent: 1, unknown: 1 } } })).toBe("From the Record — done: 3 · failed: 1 · sent, outcome unknown: 1");
     expect(countedLine({ tally: { a: {} } })).toBeUndefined();
