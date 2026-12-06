@@ -46,7 +46,7 @@ struct TafDetailView: View {
     static let chatAtLeast: CGFloat = 430
 
     /// Under a Card total with no currency: Coach connects the tool again.
-    static let reconnect = Words.Connect.reconnectInCoach
+    static var reconnect: String { Words.Connect.reconnectInCoach }
 
     /// Reconnecting is offered to whoever manages the taf and may use Coach, signed in.
     static func offersReconnect(manages: Bool, mayUseCoach: Bool, mode: AppModel.Mode) -> Bool {
@@ -1486,7 +1486,7 @@ struct CardStack: View {
 /// approved, KIFF's words for how it's counted, the same lines approved, under the tool's
 /// title. The app adds no words of its own.
 struct CountedView: View {
-    static let title = Words.Card.howCounted
+    static var title: String { Words.Card.howCounted }
     let card: String
     let counted: [CardCounted]
 

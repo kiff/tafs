@@ -19,7 +19,7 @@ import { DISCLOSURE_LINE, disclosureLine, disclosureLineFor, disclosureLines } f
 import { anyHeld, hold, replayHeld, waitsForCredits, waitsToStart } from "./hold.js";
 import { errorKind } from "../logsafe.js";
 import { hasForOwner, proposalLines, withoutMarks } from "../plain.js";
-import { casesOn, noteArrival, onCases, noteProposal, noteRun, noteRunEnded, noteSent, removeCases } from "./cases.js";
+import { casesOn, noteArrival, noteKnockAnswered, onCases, noteProposal, noteRun, noteRunEnded, noteSent, removeCases } from "./cases.js";
 
 /** What doors are set up with in a deployment; a door whose part is missing isn't offered. */
 export interface DoorsConfig {
@@ -769,7 +769,9 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
         break;
       }
       if (proposal && reply.case) await noteProposal(ctx, tenant, taf.id, reply.case, runID, proposal).catch((err) => console.error("door case not told its proposal:", errorKind(err)));
-      if (holdsReply(door, reply) || concerns.length > 0 || needsYou) {
+      // Past the door's day of automatic replies, a reply waits for the owner as on "ask": counted last, so a reply held
+      // for anything else counts toward nothing.
+      if (holdsReply(door, reply) || concerns.length > 0 || needsYou || !(await withinAutoReplies(ctx, tenant, taf.id, door, reply))) {
         await holdReply(ctx, tenant, taf, { ref, reply: { ...reply, run: runID }, text, at: ctx.now.toISOString(), ...reason,
           ...(concerns.length ? { concerns: concerns.map((c) => concernWords(wordsIn("en"), c)), concern_codes: concerns } : {}),
           ...(partial ? { partial: true as const } : {}) });
@@ -998,10 +1000,28 @@ export function plainText(s: string): string {
     .replace(/(?<![\p{L}\p{N}_])__(?=\S)([^\n]*?\S)__(?![\p{L}\p{N}_])/gu, "$1");
 }
 
-/** Whether a door holds this reply for the owner: every reply but one to the owner's own address, unless set to auto. */
+/**
+ * Whether a door holds this reply for the owner: every reply but one to the owner's own address, unless set to auto; and
+ * on auto, every reply to someone who isn't paired (a proven sender the door lets run), whatever its content.
+ */
 export function holdsReply(door: Door, reply: Pick<Reply, "to">): boolean {
+  const key = door.keys.find((k) => k.id === reply.to);
+  if (!key) return true;
   if ((door.replies ?? "ask") === "auto") return false;
-  return !door.keys.some((k) => k.auto && k.id === reply.to);
+  return !key.auto;
+}
+
+/**
+ * Whether a reply a door would send on its own is within the door's day of automatic replies (`DOOR.autoRepliesPerDay`),
+ * counting it if so. Only replies that go because the door is set to auto count: one to the owner's own address doesn't,
+ * nor a post the taf made itself (Slack, Telegram), which tafs cloud doesn't send. A try again after the provider didn't
+ * take it was counted on its first try.
+ */
+async function withinAutoReplies(ctx: DoorsContext, tenant: string, taf: string, door: Door, reply: Reply): Promise<boolean> {
+  if (door.kind !== "email" && door.kind !== "whatsapp") return true;
+  if (door.keys.some((k) => k.auto && k.id === reply.to)) return true;
+  if (reply.tries) return true;
+  return ctx.doors.store.bump(doorKeys.day(tenant, taf, door.id, day(ctx.now), "replies"), DOOR.autoRepliesPerDay, addDays(ctx.now, 2));
 }
 
 /**
@@ -1275,9 +1295,14 @@ type ReplyBy = "taf" | "owner";
 /** Sends through the door. `retry`: the provider didn't take it for now (it was down, or refused for a while). */
 async function sendReply(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: Taf, door: Door, reply: Reply, text: string, ref: string, by: ReplyBy = "taf"): Promise<{ sent: Sent; retry?: boolean }> {
   const out = await sendThrough(ctx, cfg, tenant, taf, door, reply, text, ref, by);
-  if (out.sent.status === "sent") {
-    await noteSent(ctx, tenant, taf.id, door, reply, text, by)
-      .catch((err) => console.error("door case not told of its reply:", errorKind(err)));
+  if (out.sent.status === "sent" && reply.case) {
+    // The reply went whatever becomes of its case: one the case couldn't be told of is marked on the chat's stamp, so
+    // the case shows that a reply went that it doesn't keep, rather than reading as if none had.
+    const told = await noteSent(ctx, tenant, taf.id, door, reply, text, by).then(() => true, (err) => {
+      console.error("door case not told of its reply:", errorKind(err));
+      return false;
+    });
+    if (!told) return { ...out, sent: { ...out.sent, unrecorded: true } };
   }
   return out;
 }
@@ -1406,7 +1431,7 @@ export function doorWords(d: Door, app: DoorApp | undefined, today = { keys: 0, 
     // with these lines, never their own, since each lets the taf write to people outside by itself.
     ...(d.kind === "email" && app?.proof === "proven" ? {
       proven_senders: { title: w.door_proven_title, line: w.door_proven_line, on_prompt: w.door_proven_prompt },
-      replies: { title: w.door_replies_title, line: w.door_replies_line, on_prompt: w.door_replies_prompt },
+      replies: { title: w.door_replies_title, line: w.door_replies_line(DOOR.autoRepliesPerDay), on_prompt: w.door_replies_prompt },
     } : {}),
   };
 }
@@ -1737,6 +1762,8 @@ export async function answerKnock(ctx: DoorsContext, owner: Owner, taf: Taf, kno
     throw new DoorError(400, "action is do, pair or ignore");
   }
   await changeKnocks(store, owner.tenant, taf.id, ctx.now, (now) => now.map((k) => (k.id === knock.id ? { ...k, state: next } : k)));
+  // Its case keeps that it was answered, for when the knock falls off the newest knocks. The answer stands if that fails.
+  await noteKnockAnswered(ctx, owner.tenant, taf.id, knock.id).catch((err) => console.error("knock's case not noted:", errorKind(err)));
   await logEvent(eventLog(store), owner.tenant, { kind: next === "done" ? "knock_done" : "knock_ignored", taf: taf.id, name: taf.name, app: knock.app, from: knock.name }, ctx.now);
   return { knock: knock.id, state: next, ...(started && typeof started === "object" ? started as object : {}) };
 }

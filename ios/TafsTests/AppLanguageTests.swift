@@ -133,4 +133,25 @@ final class AppLanguageTests: XCTestCase {
         XCTAssertTrue(AppLanguage.isRightToLeft("ar-u-ca-gregory-nu-latn"))
         XCTAssertFalse(AppLanguage.isRightToLeft("en-US-u-ca-gregory"))
     }
+
+    /// Arabic → Spanish → Arabic with no relaunch: the screens' own words follow each pick (none is kept from the first
+    /// read), and the direction UIKit draws in follows it too, so SwiftUI's left to right never sits inside a right-to-left
+    /// window (the owner's iPad test of 1.3: Spanish drawn mirrored after Arabic).
+    @MainActor
+    func testSwitchingArabicToSpanishAndBackFollowsEachPick() {
+        AppLanguage.choose("ar", defaults: defaults)
+        let arabic = (ConnectAppsView.title, UsageView.title, CalendarMath.monthNames)
+        XCTAssertEqual(arabic.0, Words.Connect.Apps.title)
+        // The test host launched left to right: Arabic's layout waits for the next open, Spanish's doesn't.
+        if TafsApp.launchDirection == .leftToRight { XCTAssertTrue(TafsApp.directionWaits(for: "ar")) }
+        AppLanguage.choose("es", defaults: defaults)
+        XCTAssertEqual(ConnectAppsView.title, Words.Connect.Apps.title, "read again in Spanish")
+        XCTAssertNotEqual(ConnectAppsView.title, arabic.0, "never the Arabic read first")
+        XCTAssertNotEqual(UsageView.title, arabic.1)
+        XCTAssertNotEqual(CalendarMath.monthNames, arabic.2)
+        if TafsApp.launchDirection == .leftToRight { XCTAssertFalse(TafsApp.directionWaits(for: "es")) }
+        AppLanguage.choose("ar", defaults: defaults)
+        XCTAssertEqual(ConnectAppsView.title, arabic.0, "and back")
+        if TafsApp.launchDirection == .leftToRight { XCTAssertTrue(TafsApp.directionWaits(for: "ur")) }
+    }
 }

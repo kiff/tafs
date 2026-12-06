@@ -99,7 +99,8 @@ Sets up a new taf from the owner's words: understanding the job, the plan, check
   was created, renamed or started. Its draft is confirmed and unclaimed:
   never submit a second draft for that agent.
   Name taken: show result again, same agent and draft.
-  For any other reason, say what failed and ask
+  Card not approved yet: not refused; say you wait for their approval, and
+  offer it again (a new card if theirs was answered). For any other reason, say what failed and ask
   the owner what to do; show result again only once they answer. Only after a failed result does a confirmed, unclaimed draft mean the taf didn't start.
 
 ## Verification

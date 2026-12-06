@@ -114,7 +114,7 @@ jobs:
           # What the iPad's list and sidebar are drawn from: the split view,
           # the bar (a rail on the iPad), the list, the root, the tests
           # themselves. And this workflow.
-          ipad='^(ios/Tafs/Views/(HomeSplitView|HomeView|TafsBar|UsageView|PlanViews|PlanCards)\.swift$|ios/Tafs/App/TafsApp\.swift$|ios/TafsUITests/(ListTapUITests|PlanScreenUITests)\.swift$|\.github/workflows/ios\.yml$)'
+          ipad='^(ios/Tafs/Views/(HomeSplitView|HomeView|TafsBar|UsageView|PlanViews|PlanCards)\.swift$|ios/Tafs/App/TafsApp\.swift$|ios/TafsUITests/(ListTapUITests|PlanScreenUITests|LanguageSwitchUITests)\.swift$|\.github/workflows/ios\.yml$)'
           # What draws the screens: the views, the design system, the assets,
           # the root (TafsApp.swift), the mascot. And this workflow.
           ui='^(ios/Tafs/(Views|Design|Assets\.xcassets)/|ios/Tafs/App/TafsApp\.swift$|ios/Shared/Mascot\.xcassets/|\.github/workflows/ios\.yml$)'
@@ -176,7 +176,7 @@ jobs:
         run: |
           app='^(ios/|app/strings/|app/routes\.json$|app/map/|contracts/|vectors/|\.github/workflows/ios\.yml$)'
           uitests='^(ios/Tafs/(Views|Design|Assets\.xcassets)/|ios/Tafs/App/TafsApp\.swift$|ios/Shared/Mascot\.xcassets/|ios/TafsUITests/|\.github/workflows/ios\.yml$)'
-          ipad='^(ios/Tafs/Views/(HomeSplitView|HomeView|TafsBar|UsageView|PlanViews|PlanCards)\.swift$|ios/Tafs/App/TafsApp\.swift$|ios/TafsUITests/(ListTapUITests|PlanScreenUITests)\.swift$|\.github/workflows/ios\.yml$)'
+          ipad='^(ios/Tafs/Views/(HomeSplitView|HomeView|TafsBar|UsageView|PlanViews|PlanCards)\.swift$|ios/Tafs/App/TafsApp\.swift$|ios/TafsUITests/(ListTapUITests|PlanScreenUITests|LanguageSwitchUITests)\.swift$|\.github/workflows/ios\.yml$)'
           tested=false; ui_tested=false; ipad_tested=false
           runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ios.yml/runs?branch=main&status=success&per_page=40" \
             --jq ".workflow_runs[] | select(.id != $RUN) | \"\(.id) \(.head_sha)\"") || runs=""
@@ -478,6 +478,7 @@ jobs:
               -destination "id=$DEVICE_ID" \
               -only-testing:TafsUITests/ListTapUITests \
               -only-testing:TafsUITests/PlanScreenUITests \
+              -only-testing:TafsUITests/LanguageSwitchUITests \
               -resultBundlePath "$RUNNER_TEMP/ipad-list-$1.xcresult" \
               CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/ipad-list-$1.log"
           }

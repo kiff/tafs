@@ -66,7 +66,8 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
    So do `409 voice_open` (a call already open on the account), `401 session_ended` (sign in again), `403 voice_off`,
    `403 coach`, `403 not_your_taf` (the taf isn't ready for a call yet) and `403 device_session_required` (a call starts
    from the app on a signed-in phone or computer). Other refusals carry only their code and English error. A session with no hold starts no call. It answers the relay's address, a one-time ticket (60 s), that session, how
-   long the call may last, the included seconds left and the credits a minute. It keeps only hashes of the ticket
+   long the call may last, the included seconds left and the credits a minute. Where a call in the app's language may
+   go badly, it also answers `language_line` (below). It keeps only hashes of the ticket
    and the session, and the hold's key in the call's record, never in an answer or a log.
 2. **The socket:** the app opens the relay's socket and sends the ticket and the session first, within 5 s. The relay
    redeems the ticket with its own identity; tafs cloud opens the call's hold, and only then does the relay get the
@@ -74,6 +75,21 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
    account: the next start ends it as not redeemed.
 3. **The voice:** the relay opens Azure Voice Live (EU Data Zone) with its own identity and sets what the voice is
    told. The voice hands requests over and does no work itself.
+
+## Languages
+
+Each language the apps speak has its call data in `runtime/src/voice/languages.ts`, from Microsoft's own pages (the
+speech model's languages, and the Speech to text locales):
+
+- **The transcript's locale.** The relay asks Voice Live to transcribe in the app language's locale, then English
+  (`"pl-PL,en-US"`), so a person who speaks English with a Polish app is still transcribed. The locale is the
+  language's likely one (CLDR, `Intl.Locale.maximize()`), except where Microsoft's list or our language differs: our
+  `pt` is `pt-PT`, Bengali and Urdu are `bn-IN` and `ur-IN`. Serbian in Latin letters and Turkmen have none, so their
+  language is detected. An English app sends English alone. Nothing is guessed from the device or where it is.
+- **Where a call may go badly.** The speech model doesn't list Albanian, Georgian, Bengali, Mongolian, Khmer, Lao and
+  Turkmen ("the quality will be low"). A call in those still starts, and its start carries `language_line`: a sentence
+  in that language saying the taf may not understand or speak it well yet, that English works best, or Chat. The app
+  shows it as it is, before the call. Every language has its line written, so a language the data moves is covered.
 4. **A send:** only the person's own transcribed words go, never the voice's note of them; each turn once, and never a
    turn from before the taf's last answer or the voice's last reply. It waits 2.5 s (longer while they're still
    talking, 8 s at most) so a stop can cancel it. Words that aren't a request yet are held, read back after 7 s of

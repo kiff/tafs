@@ -2681,6 +2681,7 @@
     <string name="settings_find_time_zone">Rasti laiko juostą</string>
     <string name="settings_kiff_account">KIFF paskyra</string>
     <string name="settings_language_device">Šio įrenginio (%1$s) kalba</string>
+    <string name="settings_language_direction_next_open">Žodžiai pasikeičia dabar. Išdėstymas apsivers, kai kitą kartą atidarysite tafs.</string>
     <string name="settings_language_title">Kalba</string>
     <string name="settings_legal">Teisinė informacija</string>
     <string name="settings_legal_in_english">%1$s (anglų kalba)</string>

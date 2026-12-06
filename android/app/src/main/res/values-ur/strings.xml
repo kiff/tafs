@@ -2537,6 +2537,7 @@
     <string name="settings_find_time_zone">ٹائم زون تلاش کریں</string>
     <string name="settings_kiff_account">KIFF اکاؤنٹ</string>
     <string name="settings_language_device">اس %1$s کی زبان</string>
+    <string name="settings_language_direction_next_open">الفاظ ابھی بدل جاتے ہیں۔ لے آؤٹ اگلی بار tafs کھولنے پر پلٹے گا۔</string>
     <string name="settings_language_title">زبان</string>
     <string name="settings_legal">قانونی</string>
     <string name="settings_legal_in_english">%1$s (انگریزی میں)</string>

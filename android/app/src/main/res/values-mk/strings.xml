@@ -2537,6 +2537,7 @@
     <string name="settings_find_time_zone">Најди временска зона</string>
     <string name="settings_kiff_account">Сметка на KIFF</string>
     <string name="settings_language_device">Јазикот на овој %1$s</string>
+    <string name="settings_language_direction_next_open">Зборовите се менуваат сега. Распоредот ќе се сврти следниот пат кога ќе го отвориш tafs.</string>
     <string name="settings_language_title">Јазик</string>
     <string name="settings_legal">Правно</string>
     <string name="settings_legal_in_english">%1$s (на англиски)</string>

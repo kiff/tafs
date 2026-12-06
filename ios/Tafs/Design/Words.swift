@@ -5027,6 +5027,8 @@ enum Words {
         static var kiffAccount: String { Words.line("settings.kiff_account") }
         /// This {device|possessive} language
         static func languageDevice(device: String) -> String { Words.line("settings.language_device", device, Words.possessive(device), Words.demonstrative(device)) }
+        /// The words change now. The layout turns the next time you open tafs.
+        static var languageDirectionNextOpen: String { Words.line("settings.language_direction_next_open") }
         /// Language
         static var languageTitle: String { Words.line("settings.language_title") }
         /// Legal

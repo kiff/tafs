@@ -91,6 +91,7 @@
   "settings.find_time_zone": "Намиране на часова зона",
   "settings.kiff_account": "Акаунт в KIFF",
   "settings.language_device": "Езикът на този {device}",
+  "settings.language_direction_next_open": "Думите се сменят сега. Подредбата ще се обърне следващия път, когато отворите tafs.",
   "settings.language_title": "Език",
   "settings.legal": "Правна информация",
   "settings.legal_in_english": "{label} (на английски)",

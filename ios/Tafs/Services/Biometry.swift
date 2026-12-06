@@ -16,7 +16,7 @@ enum ApprovalReadiness: Equatable {
     /// No Face ID or Touch ID on this device: approvals need another one.
     case unsupported
 
-    static let title = Words.Approval.title
+    static var title: String { Words.Approval.title }
 
     /// The state, from what `canEvaluatePolicy` said: no error is ready. `mac` is the Mac
     /// build (docs/mac-app.md).
@@ -110,7 +110,7 @@ enum ApprovalReadiness: Equatable {
     var opensSettings: Bool { self == .offForTafs }
 
     /// Said on the setup screen: a new face or fingerprint ends the approval key.
-    static let newBiometricsNote = Words.Approval.addingFaceFingerprintLaterEnds
+    static var newBiometricsNote: String { Words.Approval.addingFaceFingerprintLaterEnds }
 
     /// The words for a prompt the person closed, nil for any other error.
     static func cancelled(_ error: Error) -> String? {

@@ -91,6 +91,7 @@
   "settings.find_time_zone": "Znajdź strefę czasową",
   "settings.kiff_account": "Konto KIFF",
   "settings.language_device": "Język tego urządzenia ({device})",
+  "settings.language_direction_next_open": "Słowa zmieniają się od razu. Układ odwróci się przy następnym otwarciu tafs.",
   "settings.language_title": "Język",
   "settings.legal": "Informacje prawne",
   "settings.legal_in_english": "{label} (po angielsku)",

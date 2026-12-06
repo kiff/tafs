@@ -1,3 +1,4 @@
+import { speechLocale } from "./languages.js";
 import { forModel } from "./mask.js";
 import { resultNote, type VoiceResult } from "./results.js";
 import type { LiveEvent } from "./responses.js";
@@ -86,18 +87,20 @@ export function liveURL(c: LiveConfig): string {
 }
 
 /**
- * A transcription hint from the person's app language: only a language and a region (ko-KR, pt-BR). A bare language,
- * or anything else, gives none: Voice Live then detects the language itself, and no region is ever guessed.
+ * The transcription's languages, from the app's language (languages.ts): its locale, then English, which Voice Live
+ * takes as a list, so a person whose app is in Polish and who speaks English is still transcribed. English alone for an
+ * English app; none for a language with no locale, which Voice Live then detects itself. Never guessed from a device.
  */
-export function speechHint(tag: string | undefined): string | undefined {
-  const m = /^([A-Za-z]{2,3})-([A-Za-z]{2})$/.exec(String(tag ?? ""));
-  return m ? `${m[1]!.toLowerCase()}-${m[2]!.toUpperCase()}` : undefined;
+export function speechHint(lang: string | undefined): string | undefined {
+  const locale = speechLocale(lang);
+  if (!locale) return undefined;
+  return locale.startsWith("en-") ? locale : `${locale},en-US`;
 }
 
 /** The session the call opens: the operator, the tools, audio only, 24 kHz PCM, Voice Live's own speech to text. */
 export function liveSession(c: LiveConfig, lang: string | undefined): LiveEvent {
   const hint = speechHint(lang);
-  const english = !hint || /^en-/.test(hint);
+  const english = !!hint && /^en-[A-Z]{2}$/.test(hint);
   const voice = /^[a-z]{2}-[A-Z]{2}-/.test(c.voice) ? { name: c.voice, type: "azure-standard" } : { name: c.voice, type: "openai" };
   return {
     type: "session.update",
@@ -111,7 +114,7 @@ export function liveSession(c: LiveConfig, lang: string | undefined): LiveEvent 
       input_audio_sampling_rate: 24000,
       // Its own speech to text works only with its semantic turn detection, which also waits out a pause mid-sentence.
       turn_detection: {
-        type: hint && english ? "azure_semantic_vad" : "azure_semantic_vad_multilingual",
+        type: english ? "azure_semantic_vad" : "azure_semantic_vad_multilingual",
         prefix_padding_ms: 300, silence_duration_ms: c.pauseMs, create_response: true, interrupt_response: true,
       },
       input_audio_transcription: { model: "azure-speech", ...(hint ? { language: hint } : {}) },
