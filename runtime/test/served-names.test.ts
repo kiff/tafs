@@ -26,8 +26,11 @@ describe("a managed app's tool, named for the person", () => {
   it("in the person's language, then its base language, then English, then the catalog's English; never a code", () => {
     const send = connectorAlias("gmail", "GMAIL_SEND_EMAIL");
     const names = TOOL_NAMES[send]!;
-    // A grant's tool carries its grant's four letters after KIFF's name.
-    expect(servedToolName(`${send}_ab12`, "fr")).toBe(names.fr);
+    // A grant's tool carries its grant's four letters after KIFF's name, as planque's toolKey makes them (grant
+    // "grt_-_Ab9-xYz" gives "_ab9x"), and a number after them when that name was taken (numberedKey: "_ab9x2").
+    for (const suffix of ["_ab12", "_ab9x", "_ab9x2", "_ab9x12", "_a1", "_"]) {
+      expect(servedToolName(`${send}${suffix}`, "fr")).toBe(names.fr);
+    }
     expect(servedToolName(send, "ar")).toBe(names.ar);
     expect(servedToolName(send, "pt-BR")).toBe(names.pt);
     expect(servedToolName(send, "ja")).toBe(names.en);
