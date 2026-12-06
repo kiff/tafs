@@ -13,7 +13,7 @@ import { START_TARGET, appRow, sweepBriefs, approvalWaits, cardNeverApproved, CO
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, keys as coachKeys, REPLACES_LINE, TOOLS } from "../src/cloud/coach.js";
-import { definition, digest, instructions, KIFF_GATEWAY, MODEL, ownerNotesIn } from "../src/cloud/tafdef.js";
+import { BOT_POSTS, definition, digest, instructions, KIFF_GATEWAY, MODEL, ownerNotesIn } from "../src/cloud/tafdef.js";
 import type { Held, Mandate } from "../src/cloud/home.js";
 import { headlineOf, mascotMotionOf, windowWords } from "../src/cloud/home.js";
 import { coachWaitingClear } from "../src/cloud/coachwaiting.js";
@@ -327,6 +327,10 @@ const START = { name: "Bo", job: "refunds", agent_key: "key_rae" };
 /** The read a scheduled taf of its own checks first (kiff/agents' check), and the result's tools that hold it. */
 const WORK_TOOL = "list_requests_k3f9";
 const WORK_CHECK = { tool: WORK_TOOL, arguments: { status: "open" }, items: "data", cursor: "created" };
+
+
+/** The door bots' posts every definition's disclosure names after the taf's own sending tools. */
+const botPosts = () => BOT_POSTS.map((b) => ({ tool: b.tool, fields: [...b.fields] }));
 
 describe("tafs cloud", () => {
   it("lists the jobs without signing in", async () => {
@@ -3624,7 +3628,7 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
       tools: ["list_invoices_k3f9", "send_message_k3f9"] };
     expect((await call(w, "POST", "/v1/tafs", { token: "ana", body: own })).status).toBe(200);
     expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ disclose });
-    expect(w.agents.agents.get(`t_acme|${NEW}`)!.disclose).toEqual({ line: DISCLOSURE_LINE, lines: disclosureLines({}), in: disclose });
+    expect(w.agents.agents.get(`t_acme|${NEW}`)!.disclose).toEqual({ line: DISCLOSURE_LINE, lines: disclosureLines({}), in: [...disclose, ...botPosts()] });
     // As stored, it's the same job every time it's built again (an Upgrade, a new version).
     expect(jobOf(w.tafs.held.get(`t_acme#${NEW}`)!).disclose).toEqual(disclose);
     w.agents.setupDrafts.set("drf_s2", { tenant: "t_acme", agent: "leads-x" });
@@ -7833,7 +7837,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.agents.access.set("u_ana", { cards_manage: true });
     await note();
     expect(answer()).toEqual({ answer: { taf_id: NEW }, answered_by: "tafs cloud" });
-    expect(w.agents.agents.get(`t_acme|${NEW}`)!.disclose).toEqual({ line: DISCLOSURE_LINE, lines: disclosureLines({}), in: disclose });
+    expect(w.agents.agents.get(`t_acme|${NEW}`)!.disclose).toEqual({ line: DISCLOSURE_LINE, lines: disclosureLines({}), in: [...disclose, ...botPosts()] });
   });
 
   // Gaps 16 and 18: who the messages come from, as the owner answered Coach, names the disclosure, in each
@@ -7845,7 +7849,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await note();
     expect(answer()).toEqual({ answer: { taf_id: NEW }, answered_by: "tafs cloud" });
     const def = w.agents.agents.get(`t_acme|${NEW}`)!;
-    expect(def.disclose).toEqual({ line: "Written by an AI agent on behalf of Kiff Agents OÜ.", lines: disclosureLines({ writesFor: "Kiff Agents OÜ" }), in: [{ tool: "send_message_k3f9", fields: ["text"] }, { tool: "file_evidence_k3f9", fields: ["note"] }] });
+    expect(def.disclose).toEqual({ line: "Written by an AI agent on behalf of Kiff Agents OÜ.", lines: disclosureLines({ writesFor: "Kiff Agents OÜ" }), in: [{ tool: "send_message_k3f9", fields: ["text"] }, { tool: "file_evidence_k3f9", fields: ["note"] }, ...botPosts()] });
     expect(def.disclose!.lines!.es).toBe("Escrito por un agente de IA en nombre de Kiff Agents OÜ.");
     expect(def).not.toHaveProperty("credit");
     expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ writesFor: "Kiff Agents OÜ" });

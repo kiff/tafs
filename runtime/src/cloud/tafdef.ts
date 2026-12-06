@@ -291,7 +291,8 @@ export function definition(tafID: string, job: Job, opts: { budgetCents?: number
     // The AI disclosure at the top of the job's outbound calls, by the runtime, never left to the model,
     // naming who they come from (gap 18), in the message's language when it's one of disclosureLines'.
     // No credit line: no message carries "Built with tafs." any more (the owner's call, 7 Nov).
-    ...(job.disclose?.length ? { disclose: { line: disclosureLine(job), ...linesOf(job), in: job.disclose.map((d) => ({ tool: d.tool, fields: [...d.fields] })) } } : {}),
+    // A Slack or Telegram door's bot posts carry it too, whatever the Card setup named (BOT_POSTS).
+    disclose: { line: disclosureLine(job), ...linesOf(job), in: discloseIn(job) },
     // Its one card: a setting's request for Coach, with Coach's button (kiff/tafs#476, gap 15).
     show: true, show_types: ["ask_coach"],
     // A note it says it kept is one its run wrote (taf-wording.ts): never said unbacked.
@@ -309,6 +310,33 @@ export function definition(tafID: string, job: Job, opts: { budgetCents?: number
  */
 export function yourStepOn(): boolean {
   return process.env.TAFS_YOUR_STEP === "on";
+}
+
+/**
+ * The door bots' tools that post words others see, each with the text field the words go in (planque's tool lists for the
+ * Slack bot and the Telegram bot; one that only forwards or sends a location carries no words of the taf's). A Slack or Telegram door's answer is the
+ * taf's own post through its bot, which tafs cloud neither sends nor sees, so the line can't be left to each Card setup:
+ * every definition names them, and kiff/agents puts the line first in each such post. A post that brings no text field
+ * gets one with the line alone.
+ */
+export const BOT_POSTS: ReadonlyArray<{ tool: string; fields: readonly string[] }> = [
+  { tool: "SLACKBOT_SEND_MESSAGE", fields: ["markdown_text"] },
+  { tool: "SLACKBOT_SEND_EPHEMERAL_MESSAGE", fields: ["markdown_text"] },
+  { tool: "SLACKBOT_SCHEDULE_MESSAGE", fields: ["markdown_text"] },
+  { tool: "SLACKBOT_UPDATES_A_MESSAGE", fields: ["markdown_text"] },
+  { tool: "SLACKBOT_SEND_ME_MESSAGE", fields: ["text"] },
+  { tool: "SLACKBOT_UPLOAD_OR_CREATE_A_FILE_IN_SLACK", fields: ["initial_comment"] },
+  { tool: "TELEGRAM_SEND_MESSAGE", fields: ["text"] },
+  { tool: "TELEGRAM_EDIT_MESSAGE", fields: ["text"] },
+  { tool: "TELEGRAM_SEND_PHOTO", fields: ["caption"] },
+  { tool: "TELEGRAM_SEND_DOCUMENT", fields: ["caption"] },
+  { tool: "TELEGRAM_SEND_POLL", fields: ["question"] },
+];
+
+/** Where the disclosure goes: the job's own sending tools, then each door bot's send tool the job doesn't already name. */
+export function discloseIn(job: Pick<Job, "disclose">): Array<{ tool: string; fields: string[] }> {
+  const own = (job.disclose ?? []).map((d) => ({ tool: d.tool, fields: [...d.fields] }));
+  return [...own, ...BOT_POSTS.filter((b) => !own.some((d) => d.tool === b.tool)).map((b) => ({ tool: b.tool, fields: [...b.fields] }))];
 }
 
 /** The disclosure's lines in other languages, left out when none fits (a long name stored before the cap). */

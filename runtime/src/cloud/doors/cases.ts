@@ -79,6 +79,8 @@ export interface Case {
   /** Where a reply goes back, in the same thread. */
   thread: ThreadRef;
   messages: CaseMessage[];
+  /** Older messages no longer on the timeline (past CASE_MESSAGES), counted so the case says so. */
+  cut?: number;
   runs: string[];
   /** The runs whose answer tafs cloud settled: their work is over, whatever became of the reply. */
   ended?: string[];
@@ -104,17 +106,41 @@ export async function casesOn(ctx: DoorsContext): Promise<boolean> {
   return (await ctx.doors.config()).keepCases === true;
 }
 
+/** A timeline kept to its newest CASE_MESSAGES, with the count of older ones it no longer has. */
+function keptMessages(c: Case, messages: CaseMessage[]): void {
+  const over = messages.length - CASE_MESSAGES;
+  c.messages = over > 0 ? messages.slice(over) : messages;
+  if (over > 0) c.cut = (c.cut ?? 0) + over;
+}
+
+/**
+ * The cases past the newest CASES_KEPT that may go: each one's runs read, and one with a reply waiting for the owner
+ * (a held draft) stays, however old. Only cases read here can go: one the list gained since is kept until the next write.
+ */
+async function mayDrop(ctx: DoorsContext, tenant: string, taf: string, id: string): Promise<Set<string>> {
+  const { store } = ctx.doors;
+  const ids = [id, ...(((await store.get(doorKeys.cases(tenant, taf))) as { ids?: string[] } | undefined)?.ids ?? []).filter((x) => x !== id)];
+  const past = ids.slice(CASES_KEPT);
+  if (!past.length) return new Set();
+  const waiting = new Set((await heldRepliesOf(store, tenant, taf)).map((h) => h.reply.run));
+  const read = await Promise.all(past.map((x) => store.get(doorKeys.case(tenant, taf, x)) as Promise<Case | undefined>));
+  return new Set(past.filter((x, i) => !(read[i]?.runs ?? []).some((r) => waiting.has(r))));
+}
+
 async function writeCase(ctx: DoorsContext, tenant: string, taf: string, id: string, change: (c: Case | undefined) => Case | undefined): Promise<Case | undefined> {
   if (!(await casesOn(ctx))) return undefined;
   const { store } = ctx.doors;
   const until = addDays(ctx.now, DOOR.threadDays);
   const next = await update<Case>(store, doorKeys.case(tenant, taf, id), change, until);
   if (next) {
+    const droppable = await mayDrop(ctx, tenant, taf, id);
     let dropped: string[] = [];
     await update<{ ids: string[] }>(store, doorKeys.cases(tenant, taf), (read) => {
       const ids = [id, ...(read?.ids ?? []).filter((x) => x !== id)];
-      dropped = ids.slice(CASES_KEPT);
-      return { ids: ids.slice(0, CASES_KEPT) };
+      // The newest CASES_KEPT stay; of the older ones, a case with a draft waiting for the owner stays too, and so does
+      // one not read above. The rest go.
+      dropped = ids.slice(CASES_KEPT).filter((x) => droppable.has(x));
+      return { ids: ids.filter((x) => !dropped.includes(x)) };
     }, until);
     // A case that falls off the list goes with it, so the list names every case kept and removing the taf removes all.
     for (const old of dropped) await store.remove(doorKeys.case(tenant, taf, old));
@@ -146,7 +172,7 @@ export async function noteArrival(ctx: DoorsContext, tenant: string, taf: string
     const c: Case = read ?? { id, door: door.id, app: app.id, from: a.from, ...(writerName(a.name) ? { name: writerName(a.name) } : {}), ...(a.subject && !a.ours ? { subject: a.subject } : {}),
       thread: a.thread, messages: [], runs: [], knocks: [], at: message.at };
     // A message taken again (a provider's retry, a message held for credits and replayed) is the same message.
-    if (!c.messages.some((m) => m.id === messageID)) c.messages = [...c.messages, message].slice(-CASE_MESSAGES);
+    if (!c.messages.some((m) => m.id === messageID)) keptMessages(c, [...c.messages, message]);
     if (link.knock && !c.knocks.includes(link.knock)) c.knocks = [...c.knocks, link.knock];
     if (link.run && !c.runs.includes(link.run)) c.runs = [...c.runs, link.run];
     c.thread = a.thread;
@@ -195,10 +221,10 @@ export async function noteSent(ctx: DoorsContext, tenant: string, taf: string, d
   if (!reply.case) return;
   await writeCase(ctx, tenant, taf, reply.case, (c) => {
     if (!c) return undefined;
-    c.messages = [...c.messages, {
+    keptMessages(c, [...c.messages, {
       dir: "out" as const, from: door.address, to: reply.to, subject: replySubject(reply.subject), text,
       attachments: 0, by, ...(reply.run ? { run: reply.run } : {}), at: ctx.now.toISOString(),
-    }].slice(-CASE_MESSAGES);
+    }]);
     c.at = ctx.now.toISOString();
     return c;
   });
@@ -260,6 +286,13 @@ interface CaseState {
   /** The case's latest run has neither ended with a reply held nor been answered. */
   working: boolean;
   door?: Door;
+  /**
+   * The case's latest message knocked, and its knock is gone from the taf's kept knocks (past the newest
+   * DOOR.knocksKept): nobody answered it, and Pair and Do it went with the knock. It waits for the owner, never handled.
+   */
+  knockGone?: true;
+  /** When replies went through the door that the case couldn't be told of (Sent.unrecorded), oldest first. */
+  unrecorded: string[];
 }
 
 /** What a taf's cases are read against, read once for all of them. */
@@ -283,7 +316,10 @@ function stateOf(d: DoorState, c: Case): CaseState {
   // At work until tafs cloud settled the run's answer, or a reply of it went or was said not sent.
   const working = !!last && !h && !(c.ended ?? []).includes(last) && !d.sent.some((s) => s.run === last && s.status !== "held");
   const door = d.doors.find((x) => x.id === c.door);
-  return { c, ...(h ? { held: h } : {}), ...(knock ? { knock } : {}), working, ...(door ? { door } : {}) };
+  const lastIn = [...c.messages].reverse().find((m) => m.dir === "in");
+  const knockGone = !knock && !h && !!lastIn?.knock && !lastIn.run && !d.knocks.some((k) => k.id === lastIn.knock);
+  const unrecorded = d.sent.filter((x) => x.unrecorded && c.runs.includes(x.run)).map((x) => x.at).sort();
+  return { c, ...(h ? { held: h } : {}), ...(knock ? { knock } : {}), working, ...(door ? { door } : {}), ...(knockGone ? { knockGone: true as const } : {}), unrecorded };
 }
 
 /** Whether tafs cloud itself sends through this door, so the owner's words can go back through it. */
@@ -315,6 +351,8 @@ export function actionsOf(s: CaseState, now: Date): CaseActionID[] {
       "close",
     ];
   }
+  // Its knock is gone: nothing left to pair or run, so the owner closes it once they've seen it.
+  if (s.knockGone) return ["close"];
   if (s.working) return [];
   // The taf proposed archiving it: Archive, or Keep it as handled. Archive is still the owner's tap.
   return s.c.proposed?.kind === "archive" ? ["archive", "keep"] : ["archive"];
@@ -322,7 +360,7 @@ export function actionsOf(s: CaseState, now: Date): CaseActionID[] {
 
 function statusOf(s: CaseState): CaseStatus {
   if (s.c.closed) return "closed";
-  if (s.held || s.knock) return "waiting_on_you";
+  if (s.held || s.knock || s.knockGone) return "waiting_on_you";
   if (s.working) return "working";
   return s.c.proposed?.kind === "archive" ? "waiting_on_you" : "handled";
 }
@@ -366,7 +404,7 @@ function proposalOf(s: CaseState, w: Words, taf: Taf): Proposal | undefined {
     // A writer the taf couldn't answer, with the reply it drafted for the owner to send as their own, or none.
     return held.text ? { kind: "draft", ...said(held.reason), draft: draftOf(held), ...why } : { kind: "needs_you", ...said(held.reason), ...why };
   }
-  if (s.knock) return { kind: "needs_you" };
+  if (s.knock || s.knockGone) return { kind: "needs_you" };
   if (!s.working && !s.c.closed && s.c.proposed?.kind === "archive") return { kind: "archive", ...said(s.c.proposed.reason) };
   return undefined;
 }
@@ -380,6 +418,11 @@ function rowOf(s: CaseState, w: Words, taf: Taf, now: Date) {
     from: c.from, ...(writerName(c.name) ? { name: writerName(c.name) } : {}), ...(c.subject ? { subject: c.subject } : {}),
     status: statusOf(s), ...(proposal ? { proposal: proposal.kind } : {}),
     ...(c.closed ? { closed: c.closed } : {}), at: c.at, messages: c.messages.length,
+    // Older messages the case no longer keeps, and replies that went that it couldn't be told of: the case says both,
+    // so it never reads as the whole conversation when it isn't.
+    ...(c.cut ? { messages_cut: c.cut } : {}),
+    ...(s.unrecorded.length ? { unrecorded: s.unrecorded.map((at) => ({ at })) } : {}),
+    ...(s.knockGone ? { knock_gone: true } : {}),
     // Signed marks the actions the phone or a computer's passkey signs, so an app that can't sign draws them elsewhere,
     // with the words the fingerprint prompt shows, as a held reply's card carries them: the app never words it itself.
     actions: actionsOf(s, now).map((id) => ({ id, label: labelOf(w, id),
@@ -412,6 +455,8 @@ export interface ExportedCase {
     dir: "in" | "out"; from: string; name?: string; to: string; subject?: string; text?: string; attachments: number;
     attachment_names?: string[]; proof?: "pass" | "fail" | "none"; ours?: true; by?: "taf" | "owner"; at: string;
   }>;
+  /** Older messages the case no longer keeps. */
+  messages_cut?: number;
   proposal?: { kind: ProposalKind; reason?: string; at: string };
   closed?: { at: string; how: "close" | "archive"; undo_until?: string };
 }
@@ -432,6 +477,7 @@ export async function exportedCases(ctx: DoorsContext, tenant: string, taf: stri
     ...(writerName(c.name) ? { name: writerName(c.name) } : {}),
     ...(c.subject ? { subject: c.subject } : {}),
     at: c.at,
+    ...(c.cut ? { messages_cut: c.cut } : {}),
     messages: c.messages.map((m) => {
       const k = m.knock && !m.text ? knocks.find((x) => x.id === m.knock) : undefined;
       const text = m.text ?? (k?.text && !k.ours ? k.text : undefined);
