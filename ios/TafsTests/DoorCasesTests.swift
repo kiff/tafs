@@ -71,7 +71,7 @@ final class DoorCasesTests: XCTestCase {
 
     /// The list reads whole: one case that doesn't read fails the read, so the screen says it wasn't read rather than drop it.
     func testACaseThatDoesntReadFailsTheList() throws {
-        XCTAssertThrowsError(try KIFFClient.decoder.decode(TafsCloud.DoorCases.self, from: Data(#"{"cases":[{"id":"c1","door":"email","from":"a@b.example","status":"handled","at":"2026-10-24T09:00:00.000Z","messages":[],"actions":[]},{"id":"bad"}]}"#.utf8)))
+        XCTAssertThrowsError(try KIFFClient.decoder.decode(TafsCloud.DoorCases.self, from: Data(#"{"cases":[{"id":"c1","door":"email","from":"a@b.example","status":"handled","at":"2026-10-24T09:00:00.000Z","messages":2,"actions":[]},{"id":"bad"}]}"#.utf8)))
         XCTAssertEqual(try KIFFClient.decoder.decode(TafsCloud.DoorCases.self, from: Data(#"{"cases":[]}"#.utf8)).cases, [])
     }
 
@@ -100,5 +100,28 @@ final class DoorCasesTests: XCTestCase {
             XCTAssertFalse(row.text.contains("\n"), row.text)
             XCTAssertTrue(Reason(by: "taf", label: "Note", text: row.text).shown, row.text)
         }
+    }
+
+    /// The list's rows and a case as tafs cloud's cases.ts serves them: the row's proposal a kind and its messages a count,
+    /// closed a record, a reply sent with no id, and lists left out read as empty.
+    func testRowsAndACaseReadAsServed() throws {
+        let list = #"{"cases":[{"id":"c1","door":"email","app":"gmail","label":"Gmail","from":"ben@example.com","name":"Ben","status":"waiting_on_you","proposal":"draft","at":"2026-12-06T01:00:00.000Z","messages":3,"actions":[{"id":"send","label":"Send","signed":true,"prompt":"Send to Ben?"},{"id":"close","label":"Close"}]},{"id":"c2","door":"email","app":"gmail","label":"Gmail","from":"ann@example.com","status":"closed","closed":{"at":"2026-12-05T10:00:00.000Z","how":"archive","undo_until":"2027-01-04T10:00:00.000Z"},"at":"2026-12-05T09:00:00.000Z","messages":1,"actions":[{"id":"undo","label":"Undo"}]}]}"#
+        let rows = try KIFFClient.decoder.decode(TafsCloud.DoorCases.self, from: Data(list.utf8)).cases
+        XCTAssertEqual(rows.map(\.id), ["c1", "c2"])
+        XCTAssertEqual(rows[0].proposal, "draft")
+        XCTAssertEqual(rows[0].messages, 3)
+        XCTAssertEqual(rows[0].who, "Ben")
+        XCTAssertEqual(rows[1].closed, TafsCloud.DoorCase.Closed(at: "2026-12-05T10:00:00.000Z", how: "archive", undoUntil: "2027-01-04T10:00:00.000Z"))
+        let one = #"{"id":"c3","door":"email","app":"gmail","from":"cy@example.com","status":"waiting_on_you","proposal":{"kind":"needs_you","cant_do":"no_app","needs":["calendar"]},"closed":{"at":"2026-12-05T10:00:00.000Z","how":"close"},"at":"2026-12-06T01:00:00.000Z","messages":[{"id":"m1","dir":"in","from":"cy@example.com","to":"desk@example.com","attachments":0,"proof":"pass","at":"2026-12-06T00:00:00.000Z"},{"dir":"out","from":"desk@example.com","to":"cy@example.com","text":"On it.","attachments":0,"by":"owner","at":"2026-12-06T00:30:00.000Z"}],"actions":[{"id":"connect_app","label":"Connect"}]}"#
+        let c = try KIFFClient.decoder.decode(TafsCloud.DoorCase.self, from: Data(one.utf8))
+        XCTAssertEqual(c.messages.map(\.id), ["m1", nil])
+        XCTAssertEqual(c.messages.last?.by, "owner")
+        XCTAssertEqual(c.proposal?.cantDo, "no_app")
+        XCTAssertEqual(c.proposal?.needs, ["calendar"])
+        XCTAssertEqual(c.closed?.how, "close")
+        let lean = try KIFFClient.decoder.decode(TafsCloud.DoorCase.self, from: Data(#"{"id":"c4","door":"email","from":"a@b.example","status":"working","at":"2026-12-06T01:00:00.000Z"}"#.utf8))
+        XCTAssertEqual(lean.messages, [])
+        XCTAssertEqual(lean.actions, [])
+        XCTAssertEqual(try KIFFClient.decoder.decode(TafsCloud.DoorCases.self, from: Data("{}".utf8)).cases, [])
     }
 }
