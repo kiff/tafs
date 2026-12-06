@@ -2537,6 +2537,7 @@
     <string name="settings_find_time_zone">Zeitzone suchen</string>
     <string name="settings_kiff_account">KIFF-Konto</string>
     <string name="settings_language_device">Sprache dieses %2$s</string>
+    <string name="settings_language_direction_next_open">Die Wörter wechseln sofort. Das Layout dreht sich, wenn du tafs das nächste Mal öffnest.</string>
     <string name="settings_language_title">Sprache</string>
     <string name="settings_legal">Rechtliches</string>
     <string name="settings_legal_in_english">%1$s (auf Englisch)</string>

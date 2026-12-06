@@ -2609,6 +2609,7 @@
     <string name="settings_find_time_zone">Pronađite vremensku zonu</string>
     <string name="settings_kiff_account">KIFF račun</string>
     <string name="settings_language_device">Jezik ovog uređaja (%1$s)</string>
+    <string name="settings_language_direction_next_open">Riječi se mijenjaju odmah. Raspored će se okrenuti kad sljedeći put otvorite tafs.</string>
     <string name="settings_language_title">Jezik</string>
     <string name="settings_legal">Pravne informacije</string>
     <string name="settings_legal_in_english">%1$s (na engleskom)</string>

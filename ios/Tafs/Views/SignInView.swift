@@ -305,6 +305,8 @@ enum SignInArt {
 
 /// The bar's Account tab: the plan, the account and its settings.
 struct SettingsView: View {
+    /// The language picked in the app, so the line about its direction shows as soon as it's picked.
+    @AppStorage(AppLanguage.key) private var chosenLanguage = ""
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var signingIn = false
@@ -382,6 +384,13 @@ struct SettingsView: View {
                         .accessibilityIdentifier("settings.language")
                     NavigationLink { LanguagePicker() } label: { Text(Words.Settings.changeLanguage).foregroundColor(Theme.amberText) }
                         .accessibilityIdentifier("settings.change-language")
+                    // A language that draws the other way (Arabic, Urdu… or back): its words are here now, its layout at the
+                    // next open, and this says so.
+                    if TafsApp.directionWaits(for: chosenLanguage) {
+                        Text(Words.Settings.languageDirectionNextOpen).scaledFont(13).foregroundColor(Theme.soft)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("settings.language-direction-next-open")
+                    }
                 }
                 // The AI-data consent: given, with Withdraw; not given, its screen. tafs cloud's words.
                 if model.mode == .kiff, model.aiConsent?.drawable == true {

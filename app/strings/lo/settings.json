@@ -91,6 +91,7 @@
   "settings.find_time_zone": "ຊອກຫາເຂດເວລາ",
   "settings.kiff_account": "ບັນຊີ KIFF",
   "settings.language_device": "ພາສາຂອງ {device} ນີ້",
+  "settings.language_direction_next_open": "ຄຳສັບປ່ຽນດຽວນີ້. ໂຄງຮ່າງຈະປ່ຽນທິດໃນຄັ້ງຕໍ່ໄປທີ່ທ່ານເປີດ tafs.",
   "settings.language_title": "ພາສາ",
   "settings.legal": "ກົດໝາຍ",
   "settings.legal_in_english": "{label} (ເປັນພາສາອັງກິດ)",

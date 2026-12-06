@@ -2537,6 +2537,7 @@
     <string name="settings_find_time_zone">Leia ajavöönd</string>
     <string name="settings_kiff_account">KIFFi konto</string>
     <string name="settings_language_device">Seadme keel (%1$s)</string>
+    <string name="settings_language_direction_next_open">Sõnad muutuvad kohe. Paigutus pöördub, kui avad tafsi järgmine kord.</string>
     <string name="settings_language_title">Keel</string>
     <string name="settings_legal">Õigusalane teave</string>
     <string name="settings_legal_in_english">%1$s (inglise keeles)</string>

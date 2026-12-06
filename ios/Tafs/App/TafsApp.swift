@@ -20,12 +20,26 @@ struct TafsApp: App {
         Task.detached(priority: .utility) { WatchAmount.warmUp() }
     }
 
+    /// The direction UIKit drew in at launch, from the app's language then (iOS reads it once, at launch). A language picked
+    /// since changes it at the next open: iOS gives an app no way to turn a window's direction in place, and three tries
+    /// (the views' attribute, the scene's trait, a rebuild) still drew the old one.
+    @MainActor static var launchDirection: LayoutDirection {
+        UIApplication.shared.userInterfaceLayoutDirection == .rightToLeft ? .rightToLeft : .leftToRight
+    }
+
+    /// Whether a language picked in the app draws in another direction than this launch: its layout waits for the next open.
+    @MainActor static func directionWaits(for language: String) -> Bool {
+        let picked = AppLanguage.isRightToLeft(language.isEmpty ? AppLanguage.deviceLanguage(preferred: Locale.preferredLanguages) : language)
+        return picked != (launchDirection == .rightToLeft)
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(\.locale, language.isEmpty ? Words.locale : Words.locale(for: language))
-                // Right to left at once for a language picked in the app (Arabic, Urdu…), not only after a relaunch.
-                .environment(\.layoutDirection, AppLanguage.isRightToLeft(language.isEmpty ? Words.locale.identifier : language) ? .rightToLeft : .leftToRight)
+                // The direction UIKit drew in at launch, always: a language picked in the app switches the words at once, and
+                // its direction at the next open, so SwiftUI and UIKit never disagree and nothing draws mirrored.
+                .environment(\.layoutDirection, Self.launchDirection)
                 // The route walk's hook (RouteWalk.swift): a debug build's, with `-routeWalk YES`.
                 .routeWalk()
                 .preferredColorScheme(ThemePreference(rawValue: theme)?.scheme)
@@ -123,6 +137,8 @@ struct RootView: View {
     /// orientation, with the sidebar's foot and ✦ placed for it (kiff/tafs#138, item 47).
     @State private var laidOut: CGSize = .zero
     @State private var layoutEpoch = 0
+    /// The language picked in the app: a pick rebuilds the screens in its direction, on the tab the person was on.
+    @AppStorage(AppLanguage.key) private var language = ""
 
     /// Whether Coach mode is offered (`AppModel.coachAvailable`).
     private var coachAvailable: Bool { model.coachAvailable }
@@ -323,6 +339,9 @@ struct RootView: View {
         } message: {
             Text(model.lastError ?? "")
         }
+        // A language picked in the app: the whole screen built again in its words, on the same tab (Settings stays open), so
+        // no control keeps the old language's titles.
+        .onChange(of: language) { _ in layoutEpoch += 1 }
         // The whole screen, ✦ and the panels with it, when it's laid out again.
         .id(layoutEpoch)
     }

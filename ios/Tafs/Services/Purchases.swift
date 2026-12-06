@@ -263,11 +263,11 @@ final class Purchases: ObservableObject {
     }
 
     /// What the person reads when KIFF refused a test purchase.
-    static let testPurchase = Words.Billing.testPurchaseCredits
+    static var testPurchase: String { Words.Billing.testPurchaseCredits }
     /// What the person reads when the purchase is another tafs account's.
-    static let anotherAccount = Words.Billing.anotherAccountAppleId
+    static var anotherAccount: String { Words.Billing.anotherAccountAppleId }
     /// What the person reads when KIFF can't add what they paid for.
-    static let contactSupport = Words.Billing.contactSupport
+    static var contactSupport: String { Words.Billing.contactSupport }
 
     /// Opens the App Store's page for this Apple account's subscriptions.
     static func manageSubscriptions() async {

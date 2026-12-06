@@ -3,7 +3,7 @@ import SwiftUI
 /// Settings, Devices: the devices signed in as this person on the account,
 /// each with when it was last used, and Sign out for any but this one.
 struct DevicesView: View {
-    static let title = Words.Settings.Devices.title
+    static var title: String { Words.Settings.Devices.title }
     @EnvironmentObject private var model: AppModel
     @Environment(\.scenePhase) private var scenePhase
     @State private var removing: KIFFClient.Device?

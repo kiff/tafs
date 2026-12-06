@@ -602,3 +602,57 @@ export const VOICE_REFUSAL_LINES: Readonly<Record<string, VoiceRefusalLines>> = 
     "device_only": "語音通話須從已登入的手機或電腦上的 tafs app 開始。"
   }
 };
+
+/**
+ * What a call's start says where the call may go badly in the app's language (languages.ts says `low`): that the taf
+ * may not understand or speak it well yet, that English works best, or Chat. Each language's line names its own
+ * language; English's says "this language" and is the fallback. Sent as the start's `language_line`, for the app to
+ * show as it is before the call. Written in every language the apps speak, so a language the data moves to `low`
+ * already has its line.
+ */
+export const VOICE_LANGUAGE_LOW_LINES: Readonly<Record<string, string>> = {
+  "ar": "في المكالمة، قد لا يفهم taf لديك العربية أو يتحدثها جيدًا بعد. تعمل الإنجليزية بشكل أفضل، أو انتقل إلى المحادثة.",
+  "az": "Zəng zamanı taf-ınız Azərbaycan dilini hələ yaxşı başa düşməyə və ya danışmaya bilər. Ən yaxşı ingilis dili işləyir, ya da Söhbətə keçin.",
+  "bg": "По време на разговор вашият taf може все още да не разбира или да не говори добре български. Английският работи най-добре, или преминете към Чат.",
+  "bn": "কলে আপনার taf হয়তো এখনও বাংলা ভালোভাবে বুঝতে বা বলতে পারবে না। ইংরেজিতে সবচেয়ে ভালো কাজ করে, অথবা চ্যাটে চলে যান।",
+  "ca": "En una trucada, és possible que el teu taf encara no entengui ni parli bé el català. L'anglès funciona millor, o canvia al Xat.",
+  "cs": "Během hovoru nemusí váš taf zatím dobře rozumět češtině ani česky mluvit. Nejlépe funguje angličtina, nebo přejděte na Chat.",
+  "de": "Bei einem Anruf versteht oder spricht dein taf Deutsch vielleicht noch nicht gut. Englisch funktioniert am besten, oder wechsle zum Chat.",
+  "el": "Σε μια κλήση, το taf σου μπορεί να μην καταλαβαίνει ή να μη μιλά ακόμη καλά ελληνικά. Τα αγγλικά λειτουργούν καλύτερα, ή πήγαινε στη Συνομιλία.",
+  "en": "On a call, your taf may not understand or speak this language well yet. English works best, or switch to Chat.",
+  "es": "En una llamada, puede que tu taf aún no entienda ni hable bien el español. El inglés funciona mejor, o cambia al Chat.",
+  "et": "Kõne ajal ei pruugi su taf eesti keelt veel hästi mõista ega rääkida. Inglise keel toimib kõige paremini, või mine üle Vestlusele.",
+  "fr": "Pendant un appel, votre taf risque de ne pas encore bien comprendre ou parler le français. L'anglais fonctionne le mieux, ou passez au Chat.",
+  "he": "בשיחת קול, ייתכן שה-taf עדיין לא יבין עברית או לא ידבר בה היטב. אנגלית עובדת הכי טוב, או אפשר להקיש על שיחה ולכתוב.",
+  "hi": "कॉल पर हो सकता है कि आपका taf अभी हिंदी ठीक से न समझे या न बोल पाए। अंग्रेज़ी सबसे अच्छी चलती है, या चैट पर जाएँ।",
+  "hr": "Tijekom poziva vaš taf možda još ne razumije ili ne govori dobro hrvatski. Najbolje radi engleski, ili prijeđite na Razgovor.",
+  "hu": "Hívás közben a tafod talán még nem érti vagy beszéli jól a magyart. Az angol működik a legjobban, vagy válts a Csevegésre.",
+  "hy": "Զանգի ժամանակ ձեր taf-ը կարող է դեռ լավ չհասկանալ կամ չխոսել հայերեն։ Անգլերենը լավագույնս է աշխատում, կամ անցեք Զրույցին։",
+  "id": "Saat panggilan, taf Anda mungkin belum bisa memahami atau berbicara bahasa Indonesia dengan baik. Bahasa Inggris paling baik, atau beralih ke Obrolan.",
+  "it": "Durante una chiamata, il tuo taf potrebbe non capire o parlare ancora bene l'italiano. L'inglese funziona meglio, oppure passa alla Chat.",
+  "ja": "通話では、tafがまだ日本語をうまく聞き取れなかったり話せなかったりすることがあります。英語がいちばん確実です。チャットに切り替えることもできます。",
+  "ka": "ზარის დროს თქვენმა taf-მა შეიძლება ქართული ჯერ კარგად ვერ გაიგოს ან ვერ ილაპარაკოს. ინგლისური საუკეთესოდ მუშაობს, ან გადადით ჩატზე.",
+  "km": "ក្នុងការហៅ taf របស់អ្នកប្រហែលជាមិនទាន់យល់ ឬនិយាយភាសាខ្មែរបានល្អនៅឡើយទេ។ ភាសាអង់គ្លេសដំណើរការល្អបំផុត ឬប្ដូរទៅការសន្ទនា។",
+  "ko": "통화 중에는 taf가 아직 한국어를 잘 알아듣거나 말하지 못할 수 있습니다. 영어가 가장 잘 작동하며, 채팅으로 전환할 수도 있습니다.",
+  "lo": "ໃນການໂທ, taf ຂອງທ່ານອາດຍັງບໍ່ເຂົ້າໃຈ ຫຼື ເວົ້າພາສາລາວໄດ້ດີ. ພາສາອັງກິດໃຊ້ໄດ້ດີທີ່ສຸດ, ຫຼື ປ່ຽນໄປທີ່ ສົນທະນາ.",
+  "lt": "Skambučio metu jūsų taf gali dar ne itin gerai suprasti ar kalbėti lietuviškai. Geriausiai veikia anglų kalba, arba pereikite į Pokalbį.",
+  "lv": "Zvana laikā tavs taf, iespējams, vēl labi nesaprot vai nerunā latviski. Vislabāk darbojas angļu valoda, vai pārej uz Sarunu.",
+  "mk": "Во повик, твојот taf можеби сѐ уште не разбира или не зборува добро македонски. Најдобро работи англискиот, или премини на Разговор.",
+  "mn": "Дуудлагын үеэр таны taf монгол хэлийг хараахан сайн ойлгохгүй эсвэл ярихгүй байж магадгүй. Англи хэл хамгийн сайн ажиллана, эсвэл Чат руу шилжээрэй.",
+  "ne": "कलमा, तपाईंको taf ले अझै नेपाली राम्रोसँग बुझ्न वा बोल्न नसक्न सक्छ। अंग्रेजी सबैभन्दा राम्रो चल्छ, वा च्याटमा जानुहोस्।",
+  "nl": "Tijdens een gesprek verstaat of spreekt je taf misschien nog niet goed Nederlands. Engels werkt het best, of schakel over naar Chat.",
+  "pl": "Podczas rozmowy głosowej Twój taf może jeszcze słabo rozumieć i mówić po polsku. Najlepiej działa angielski. Możesz też przejść do Czatu.",
+  "pt": "Numa chamada, o seu taf pode ainda não compreender nem falar bem português. O inglês funciona melhor, ou mude para o Chat.",
+  "pt-BR": "Em uma ligação, seu taf talvez ainda não entenda nem fale bem português. O inglês funciona melhor, ou mude para o Chat.",
+  "ro": "În timpul unui apel, taful dvs. s-ar putea să nu înțeleagă sau să nu vorbească încă bine limba română. Engleza funcționează cel mai bine sau treceți la Conversație.",
+  "sk": "Počas hovoru váš taf zatiaľ nemusí dobre rozumieť slovenčine ani po slovensky hovoriť. Najlepšie funguje angličtina, alebo prejdite na Chat.",
+  "sl": "Med klicem vaš taf slovenščine morda še ne razume ali govori dobro. Najbolje deluje angleščina, ali pa preklopite na Klepet.",
+  "sq": "Gjatë një telefonate, taf-i juaj mund të mos e kuptojë ose ta flasë ende mirë shqipen. Anglishtja funksionon më mirë, ose kaloni te Biseda.",
+  "sr-Latn": "Tokom poziva vaš taf možda još ne razume ili ne govori dobro srpski. Najbolje radi engleski, ili pređite na Razgovor.",
+  "th": "ระหว่างการโทร taf ของคุณอาจยังฟังหรือพูดภาษาไทยได้ไม่ดีนัก ภาษาอังกฤษใช้ได้ดีที่สุด หรือเปลี่ยนไปที่แชต",
+  "tk": "Jaň wagtynda taf-yňyz türkmen dilini entek gowy düşünmezligi ýa-da gowy gürläp bilmezligi mümkin. Iňlis dili iň gowy işleýär, ýa-da Söhbetdeşlige geçiň.",
+  "tr": "Bir aramada tafınız Türkçeyi henüz iyi anlamayabilir veya konuşamayabilir. En iyi sonucu İngilizce verir; isterseniz Sohbet'e geçin.",
+  "ur": "کال پر ہو سکتا ہے کہ آپ کا taf ابھی اردو ٹھیک سے نہ سمجھے یا نہ بول سکے۔ انگریزی سب سے بہتر چلتی ہے، یا چیٹ پر جائیں۔",
+  "vi": "Trong cuộc gọi, taf có thể chưa hiểu hoặc nói tiếng Việt tốt. Tiếng Anh hoạt động tốt nhất, hoặc hãy chuyển sang Trò chuyện.",
+  "zh-Hant": "taf 在通話中可能還聽不太懂中文，也說得不太好。英文效果最好，或改用「對話」。"
+};

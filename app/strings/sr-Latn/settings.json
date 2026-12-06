@@ -91,6 +91,7 @@
   "settings.find_time_zone": "Pronađite vremensku zonu",
   "settings.kiff_account": "KIFF nalog",
   "settings.language_device": "Jezik ovog uređaja ({device})",
+  "settings.language_direction_next_open": "Reči se menjaju odmah. Raspored će se okrenuti kada sledeći put otvorite tafs.",
   "settings.language_title": "Jezik",
   "settings.legal": "Pravne informacije",
   "settings.legal_in_english": "{label} (na engleskom)",
