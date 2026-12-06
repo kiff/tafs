@@ -1,0 +1,1 @@
+- **Android: the welcome once per person.** "You're connected." and Let's go now show only when tafs cloud says it's the person's first sign-in (`GET /v1/me/welcome`), on any device, and Let's go tells tafs cloud so it doesn't show again; an older tafs cloud, an error or no answer within 5 seconds shows no sheet ([docs/onboarding.md](../docs/onboarding.md)).

@@ -454,7 +454,13 @@ fun RootView(model: AppModel) {
     model, onClose = { signingInWithPhone = false; phoneTerms = null }, phoneOnly = true,
     termsVersion = phoneTerms, onTermsChanged = { phoneTermsChanged += 1 },
   )
-  if (celebrating && state.signedIn) bot.tafs.app.views.InAppSignedIn(onGo = { celebrating = false })
+  // Signed in inside tafs: the celebration only when tafs cloud says it's this person's first (docs/onboarding.md).
+  val welcome by model.welcome.collectAsState()
+  LaunchedEffect(celebrating, state.signedIn) { if (celebrating && state.signedIn) model.loadWelcome() }
+  LaunchedEffect(celebrating, welcome) { if (celebrating && welcome == AppModel.Welcome.Skip) celebrating = false }
+  if (celebrating && state.signedIn && welcome == AppModel.Welcome.Show) {
+    bot.tafs.app.views.InAppSignedIn(onGo = { model.welcomeSeen(); celebrating = false })
+  }
   // A version a plain tap installs (tafs cloud's `change`): what it changes and its note, with Install and Cancel, no fingerprint.
   // Dismissed any other way, it's Cancel, and the switch it began is dropped.
   val tapInstall by model.tapInstall.collectAsState()

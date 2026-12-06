@@ -1670,6 +1670,8 @@ class AppModel(
     cloud.token = token
     kiff.tenant = tenant
     accountGeneration += 1
+    // The welcome is asked again for the new session: tafs cloud keeps it per person.
+    _welcome.value = Welcome.Unread
     // A tap install asked for the last account is answered Cancel: its dialog never stays over the next one.
     answerTapInstall(false)
     // An approval window is the last session's: a new sign-in opens its own.
@@ -2253,6 +2255,7 @@ class AppModel(
     kiff.tenant = null
     kiffTenant = null
     accountGeneration += 1
+    _welcome.value = Welcome.Unread
     // A tap install still on screen is answered Cancel: nothing of it stays after sign-out.
     answerTapInstall(false)
     eventReceipts.clear()
@@ -4017,6 +4020,41 @@ class AppModel(
     val generation = accountGeneration
     val read = attempt { cloud.aiConsent() }?.takeIf { it.drawable } ?: return
     if (generation == accountGeneration) _state.update { it.copy(aiConsent = read, aiConsentAsked = if (ask) !read.given else it.aiConsentAsked && !read.given) }
+  }
+
+  /** The first-run welcome for this session, as tafs cloud says ([loadWelcome]). */
+  enum class Welcome { Unread, Show, Skip }
+
+  /**
+   * Whether this session shows "You're connected." and Let's go (docs/onboarding.md): [Welcome.Unread] until tafs cloud answers,
+   * then its answer. Kept per person by tafs cloud, never by the phone. Beside [state]: AppState's constructor is at the JVM's limit.
+   */
+  private val _welcome = MutableStateFlow(Welcome.Unread)
+  val welcome: StateFlow<Welcome> = _welcome.asStateFlow()
+
+  /**
+   * Asks tafs cloud, as soon as the session is taken and apart from the other sign-in reads, whether to show the welcome. Only
+   * its `show: true` shows it. No answer, an error, or none within [WELCOME_WAIT_MS], and it's skipped: missing the sheet once
+   * is better than showing it to someone who has seen it.
+   */
+  suspend fun loadWelcome() {
+    if (_state.value.mode != Mode.kiff || _welcome.value != Welcome.Unread) return
+    val generation = accountGeneration
+    val show = kotlinx.coroutines.withTimeoutOrNull(WELCOME_WAIT_MS) { attempt { cloud.welcome() } }
+    if (generation == accountGeneration) _welcome.value = if (show == true) Welcome.Show else Welcome.Skip
+  }
+
+  /**
+   * Let's go: the sheet goes at once, and tafs cloud keeps that this person has seen it, for every device. Not kept (a 503,
+   * no connection), it shows once more at their next sign-in, which is said in the diagnostics.
+   */
+  fun welcomeSeen() {
+    if (_welcome.value != Welcome.Show) return
+    _welcome.value = Welcome.Skip
+    if (_state.value.mode != Mode.kiff) return
+    scope.launch {
+      if (attempt { cloud.welcomeSeen() } == null) bot.tafs.app.drive.DriveDiagnostics.error("welcome: Let's go not kept by tafs cloud")
+    }
   }
 
   /** The person allows AI use, for the version of the words on their screen. Words changed since come back to read again. */
@@ -11555,6 +11593,8 @@ class AppModel(
     const val STALE_LIVE_MS = 15_000L
     /** How often the thread is read while a stream is open, for a run that ended without the stream saying so. */
     const val STREAM_CHECK_MS = 30_000L
+    /** How long the sign-in sheet waits for tafs cloud's welcome answer before going on without the sheet. */
+    const val WELCOME_WAIT_MS = 5_000L
     /** After the fast reads, one every [CHAT_SLOW_POLL_MS] while the run still works: about 25 minutes more. */
     const val CHAT_SLOW_POLL_MS = 15_000L
     const val CHAT_SLOW_POLL_BUDGET = 100

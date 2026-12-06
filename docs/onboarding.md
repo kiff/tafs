@@ -49,6 +49,14 @@ back (`AppSignIn.Failure.refused("unsupported_client")`). The sign-up's email co
    `tafs.connected-seen`, and `tafs.onboarding-cards-seen` for a device that saw the cards before that mark). They're
    raised in the same step that shows Home (`AppModel.useSession`), before anything loads, so they never come up later
    over a Home already in use. How tafs works reopens the cards any time.
+
+   **Once per person, on Android.** "You're connected." and Let's go show only when tafs cloud's `GET /v1/me/welcome`
+   answers `show: true` ([api.md](api.md)): read the moment the session is taken (`AppModel.loadWelcome`), with a wait in
+   the sheet until it answers. Let's go closes the sheet at once and sends `POST /v1/me/welcome` (`AppModel.welcomeSeen`);
+   if tafs cloud couldn't keep it, it shows once more at the next sign-in. `show: false`, no `welcome` (an older tafs
+   cloud), an error, or no answer within 5 seconds (`WELCOME_WAIT_MS`): the sheet closes onto the app with no
+   celebration. The phone keeps nothing, and a sign-out asks again at the next sign-in. The same holds in the sign-in
+   sheet and in a sign-in inside tafs (`InAppSignedIn`). iPhone and iPad still keep it per device until they read it too.
 4. **The first Home** (the iPhone's Home, and the iPad's and Mac's wide Overview, which is where a wide layout opens: `FirstHome`, one block for both): with no taf, for anyone who may use Coach: board 2, tafs cloud's own empty line when it sends
    one (else the app's "No tafs yet" and what Coach does), Ask Coach, and How tafs works, which reopens the cards with
    the privacy and terms links (also in Account). Where tafs cloud lists recipes instead, Home is as it ships.
