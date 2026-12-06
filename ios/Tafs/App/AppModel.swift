@@ -5165,7 +5165,8 @@ final class AppModel: ObservableObject {
         // The last raise went through, and the balance it changed hasn't been read since:
         // another tap would raise it again for a balance the screen no longer shows.
         guard !balanceStale else { return Self.readBalanceFirst }
-        guard let from = balance?.balance.raise?.fromCents else { return Self.noRaise }
+        // Only with the limit now drawn: the signature covers `from_cents`, never signed unseen.
+        guard let raise = balance?.balance.raise, raise.drawn, let from = raise.fromCents else { return Self.noRaise }
         // One raise at a time, from the tap: a fast second tap asks for no second Face ID.
         guard !raising else { return "" }
         raising = true

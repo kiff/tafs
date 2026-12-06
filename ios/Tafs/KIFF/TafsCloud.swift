@@ -600,6 +600,10 @@ final class TafsCloud {
             /// ISO gives no digits, or doesn't list: the limit isn't drawn, never at a guessed 2.
             static func minorDigits(_ currency: String) -> Int? { CurrencyDigits.of(currency) }
 
+            /// Raise is offered, and signed, only with the limit now drawn, as Windows and Linux: the signature covers
+            /// `from_cents`, so it's never signed without the line that shows it.
+            var drawn: Bool { limitNow != nil }
+
             /// "The spend limit is €1,200.00 now.", when tafs cloud names the currency.
             var limitNowLine: String? {
                 limitNow.map { Words.Usage.RaiseLimit.from(amount: $0.figure) }
