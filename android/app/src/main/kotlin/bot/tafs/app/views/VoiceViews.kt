@@ -88,8 +88,8 @@ fun TalkButton(tafName: String?, onTalk: () -> Unit) {
 /**
  * A call with a taf, full screen: the taf's name, the line on where the voice goes, what the relay says it's doing, and the words
  * as heard. Tapping the middle is the stop; End hangs up; Chat ends the call and goes back to the chat, where the results are. Once
- * the call is over its screen says so and closes. No minutes are drawn: the start's `day_left_seconds` is the day's safety cap, not
- * the plan's minutes, which come once tafs cloud's start answer carries them.
+ * the call is over its screen says so, and why, and closes. The minutes line is the start's: the plan's included minutes left this
+ * month, or, with none left, the credits a minute; never the start's `day_left_seconds`, the day's safety cap.
  */
 @Composable
 fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onHangUp: () -> Unit, onChat: () -> Unit, onClose: () -> Unit) {
@@ -106,6 +106,10 @@ fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onHangUp:
       Text(tafName.orEmpty(), style = scaled(24, FontWeight.Bold, Theme.ink, display = true), textAlign = TextAlign.Center)
       Spacer(Modifier.height(6.dp))
       Text(Words.Voice.Call.line, style = scaled(12, color = Theme.dim), textAlign = TextAlign.Center)
+      minutesLine(call)?.takeIf { !over }?.let {
+        Spacer(Modifier.height(6.dp))
+        Text(it, style = scaled(13, color = Theme.soft), textAlign = TextAlign.Center)
+      }
       Spacer(Modifier.weight(1f))
       Box(
         Modifier.size(160.dp).clip(CircleShape).background(Theme.amber.copy(alpha = if (call.state == "speaking") 0.32f else 0.16f))
@@ -133,11 +137,33 @@ fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onHangUp:
 /** What the call is doing, in the app's words for the relay's state; an ended call says so, and a refused microphone why. */
 private fun stateWords(call: VoiceCallState): String = when (call.phase) {
   VoiceCallState.Phase.Connecting -> Words.Voice.Call.connecting
-  VoiceCallState.Phase.Ended -> Words.Voice.Call.ended
+  VoiceCallState.Phase.Ended -> endedWords(call.ended)
   VoiceCallState.Phase.MicRefused -> Words.Voice.Call.micRefused
   VoiceCallState.Phase.Open -> when (call.state) {
     "listening" -> Words.Voice.Call.listening
     "speaking" -> Words.Voice.Call.speaking
     else -> Words.Voice.Call.thinking
   }
+}
+
+/**
+ * The call's minutes, from the start: the included minutes left this month while a whole one is left (rounded down, never up),
+ * else the credits a minute when tafs cloud says what a minute costs; nothing from a tafs cloud from before them.
+ */
+internal fun minutesLine(call: VoiceCallState): String? {
+  val included = call.includedSecondsLeft
+  val perMinute = call.creditsPerMinute
+  return when {
+    included != null && included >= 60 -> Words.Voice.Call.minutesLeft((included / 60).toString())
+    perMinute != null && perMinute > 0 -> Words.Voice.Call.usesCredits(perMinute.toString())
+    else -> null
+  }
+}
+
+/** Why the call ended, in the app's words for the relay's reason; any other reason is the plain "The call ended." */
+internal fun endedWords(reason: String): String = when (reason) {
+  "credits" -> Words.Voice.Call.endedCredits
+  "time" -> Words.Voice.Call.endedLimit
+  "day" -> Words.Voice.minutesOut
+  else -> Words.Voice.Call.ended
 }

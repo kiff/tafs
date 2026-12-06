@@ -1,5 +1,5 @@
 {
-  "about": "A voice call with a taf, as every app starts it: consent A read in the app's language and given (409 consent_changed when the words or version aren't the ones in force), the start (POST /v1/tafs/{id}/voice/session) and its refusals by code. The start says how long the call may last (`max_seconds`), the plan's included voice seconds left this period before it (`included_seconds_left`) and the credits a minute past them (`credits_per_minute`); 402 voice_credits when there aren't enough for a minute's call, 402 company_limit when a Company account's calls go past its credits and its monthly spend limit is reached, 402 no_plan without a plan. The app opens the relay's socket at `url` and sends {type: hello, ticket, voice_session} first, within 5 s; contracts/voice-call-socket.json has the socket's messages. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "about": "A voice call with a taf, as every app starts it: consent A read in the app's language and given (409 consent_changed when the words or version aren't the ones in force), the start (POST /v1/tafs/{id}/voice/session) and its refusals by code. The start says how long the call may last (`max_seconds`), the plan's included voice seconds left this period before it (`included_seconds_left`) and the credits a minute past them (`credits_per_minute`); 402 voice_credits when there aren't enough for a minute's call, 402 company_limit when a Company account's calls go past its credits and its monthly spend limit is reached, 402 no_plan without a plan. A refusal that has its words (no_plan, company_limit, voice_credits, voice_unavailable, voice_day_used) also carries `line`, its sentence in the app's language (Accept-Language, its base language, else English), for the app to show as it is. The app opens the relay's socket at `url` and sends {type: hello, ticket, voice_session} first, within 5 s; contracts/voice-call-socket.json has the socket's messages. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
   "answer": {
     "consent_read": {
       "on": true,
@@ -60,23 +60,28 @@
       },
       {
         "status": 403,
-        "code": "coach"
+        "code": "coach",
+        "line": "Coach isn't on voice calls. Talk to one of your tafs."
       },
       {
         "status": 409,
-        "code": "voice_open"
+        "code": "voice_open",
+        "line": "A voice call is already open on this account. End it first, then try again."
       },
       {
         "status": 402,
-        "code": "voice_credits"
+        "code": "voice_credits",
+        "line": "No voice minutes or credits left for a call. Add a pack, or wait for your plan to renew."
       },
       {
         "status": 402,
-        "code": "company_limit"
+        "code": "company_limit",
+        "line": "Your company reached its monthly spend limit. Whoever manages billing can raise it."
       },
       {
         "status": 402,
-        "code": "no_plan"
+        "code": "no_plan",
+        "line": "Voice calls come with a plan. Choose one to talk to your tafs."
       }
     ]
   }

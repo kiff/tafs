@@ -1,0 +1,7 @@
+Ce que fait tafs :
+• Coach construit un taf, un agent IA, pour une tâche que vous décrivez.
+• Chaque taf travaille avec une Card que vous signez. Tout ce qui est important attend votre oui, avec votre empreinte ou votre visage.
+• Bloquer arrête un taf, ou tous.
+Nouveau :
+• Dans Forfait et utilisation, « Période précédente » est maintenant en haut des Crédits, à part des exports.
+• Une langue choisie dans Compte s’applique maintenant tout de suite, sur tous les téléphones.

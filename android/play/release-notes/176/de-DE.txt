@@ -1,0 +1,7 @@
+Was tafs macht:
+• Coach baut einen taf, einen KI-Agenten, für eine Aufgabe, die du beschreibst.
+• Jeder taf arbeitet mit einer Card, die du unterschreibst. Alles Große wartet auf dein Ja, mit deinem Fingerabdruck oder Gesicht.
+• Anhalten stoppt einen taf oder alle.
+Neu:
+• In „Tarif & Nutzung“ steht „Letzter Zeitraum“ jetzt oben bei den Credits, getrennt vom Export.
+• Eine im Konto gewählte Sprache gilt jetzt auf jedem Telefon sofort.

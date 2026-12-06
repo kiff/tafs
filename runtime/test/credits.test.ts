@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { csvCell, creditsCSV, creditsView, type KIFFCreditDays, type KIFFCredits, type KIFFRun, NOTE, opens, periodWords, runWords, tafCreditsView, UNREADABLE } from "../src/cloud/credits.js";
 import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { paySource } from "../src/cloud/payoutcome.js";
+import { handoffSource, retrySource } from "../src/cloud/runsource.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"] };
@@ -121,6 +123,11 @@ describe("a run, in words", () => {
     expect(runWords(run({ trigger: "owner", requester_kind: "member", credits: 1 }))).toBe("From its chat · 1 credit");
     expect(runWords(run({ trigger: "event", requester_kind: "door", source: "email" }))).toBe("By email · 6 credits");
     expect(runWords(run({ trigger: "owner" }))).toBe("Run now · 6 credits");
+    // Usage has no taf names for a hand-off, Coach's task, a delivery tried again or a purchase's outcome: none says Run now.
+    expect(runWords(run({ trigger: "api", source: handoffSource("taf-0123456789abcdef0123", "k") }))).toBe("Handed by another taf · 6 credits");
+    expect(runWords(run({ trigger: "api", requester_kind: "agent" }))).toBe("Handed by Coach · 6 credits");
+    expect(runWords(run({ trigger: "api", source: retrySource("run_1", "drive:Invoices") }))).toBe("Retried by tafs · 6 credits");
+    expect(runWords(run({ trigger: "api", source: paySource("prop_1") }))).toBe("After a purchase · 6 credits");
   });
 
   it("says what was blocked beside what it used, which it doesn't change", () => {
