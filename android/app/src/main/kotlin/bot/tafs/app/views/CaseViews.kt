@@ -115,12 +115,18 @@ fun CaseThread(view: CaseView, busy: Boolean, error: String?, act: suspend (Case
   }
 }
 
-/** One message on the thread: who wrote it and when, its text as kept, and its attachments by name only. */
+/**
+ * One message on the thread: who wrote it and when, its text as kept, and its attachments by name only, or, while tafs cloud keeps
+ * no names, how many there were, in the knock's words.
+ */
 @Composable
 private fun CaseMessageCard(m: CaseMessage) {
   Panel(modifier = Modifier.testTag(if (m.incoming) "case-message-in" else "case-message-out")) {
     Text(m.name?.takeIf { it.isNotBlank() } ?: m.from, style = scaled(13, FontWeight.SemiBold, Theme.ink), maxLines = 1)
     m.text?.takeIf { it.isNotBlank() }?.let { SelectionContainer { Text(it, style = scaled(14, color = Theme.ink)) } }
     m.attachmentNames.forEach { Text(it, style = scaled(12, color = Theme.soft), maxLines = 1) }
+    if (m.attachmentNames.isEmpty() && m.attachments > 0) {
+      Text(Words.Door.Knock.attachments(m.attachments), style = scaled(12, color = Theme.soft), modifier = Modifier.testTag("case-attachments"))
+    }
   }
 }

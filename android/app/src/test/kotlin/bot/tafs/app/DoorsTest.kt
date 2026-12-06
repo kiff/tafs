@@ -836,4 +836,32 @@ class DoorsTest {
     val plain = ChatMessage(t0, ChatMessage.From.taf, "Done.", "s1")
     assertEquals(plain.id, plain.copy(door = DoorMark("email", reply = "sent")).id)
   }
+
+  // MARK: The mail threads beside the doors (docs/doors.md#cases)
+
+  @Test fun aCasesReadAnswered404IsNoCasesAndSaysNothing() = runTest {
+    reads()
+    transport.answer(doors, 200, doorsBody())
+    transport.answer("GET /v1/tafs/taf_1/cases", 404, """{"error":"not_found"}""")
+    val m = model()
+    m.loadDoors("refunds-1")
+    val d = m.state.value.doors["refunds-1"]!!
+    assertTrue(d.loaded)
+    assertTrue(d.cases.isEmpty())
+    assertNull(d.casesError)
+  }
+
+  @Test fun aCasesReadThatFailsKeepsTheLastListAndSaysSo() = runTest {
+    reads()
+    transport.answer(doors, 200, doorsBody())
+    transport.answer("GET /v1/tafs/taf_1/cases", 200, """{"cases":[{"id":"c-1","door":"d-1","from":"ana@example.com","status":"waiting_on_you","at":"2026-12-06T00:10:00Z"}]}""")
+    transport.answer("GET /v1/tafs/taf_1/cases", 503, """{"error":"asleep"}""")
+    val m = model()
+    m.loadDoors("refunds-1")
+    assertNull(m.state.value.doors["refunds-1"]!!.casesError)
+    m.loadDoors("refunds-1")
+    val d = m.state.value.doors["refunds-1"]!!
+    assertEquals(listOf("c-1"), d.cases.map { it.id })
+    assertNotNull(d.casesError)
+  }
 }
