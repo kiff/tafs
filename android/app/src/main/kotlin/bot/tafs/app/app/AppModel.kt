@@ -328,6 +328,8 @@ data class AppState(
   /** The account's labels and the filter row's words, from Home: the list filters by them, and nothing else does. */
   val labels: List<bot.tafs.app.kiff.HomeLabel> = emptyList(),
   val labelsAll: String? = null,
+  /** How the mascot moves, as Home's `look` last said: `simple` until the first read, kept when a read leaves it out. */
+  val mascotMotion: bot.tafs.app.design.MascotMotion = bot.tafs.app.design.MascotMotion.simple,
   /**
    * "Your brief" (Missions design v2.1 §7), in Needs you's place once there is one: tafs cloud's (`GET /v1/brief`), or the
    * sample's for the store's screenshots. Null: Needs you, as today.
@@ -1886,6 +1888,7 @@ class AppModel(
         headline = read.home.headline?.words?.takeIf { it.isNotBlank() },
         labels = bot.tafs.app.views.usableLabels(read.home.labels),
         labelsAll = read.home.labelsWords?.all?.takeIf { it.isNotBlank() },
+        mascotMotion = read.home.look?.let { bot.tafs.app.design.MascotMotion.of(it.mascotMotion) } ?: s.mascotMotion,
         // What the tafs did, as KIFF records it (kiff/tafs#102), not only the answers given on this device.
         record = read.activity?.let { withDecisions(KiffMapping.record(it, holders)) } ?: s.record,
         // What this person may do with each agent, as KIFF says: a read that failed leaves what was known.

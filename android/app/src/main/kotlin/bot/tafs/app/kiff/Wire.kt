@@ -352,7 +352,13 @@ data class Home(
   @SerialName("coach_waiting") val coachWaiting: List<CoachWaiting>? = null,
   /** "Set all aside", when two or more Coach chats wait: drawn only when sent. */
   @SerialName("coach_waiting_clear") val coachWaitingClear: CoachWaitingClear? = null,
+  /** How every app moves the mascot (`look.mascot_motion`), so it changes without a release; absent from a tafs cloud from before it. */
+  val look: HomeLook? = null,
 )
+
+/** Home's `look`: `mascot_motion` is `simple`, `rich` or `still`, read through [bot.tafs.app.design.MascotMotion.of]. */
+@Serializable
+data class HomeLook(@SerialName("mascot_motion") val mascotMotion: String? = null)
 
 /**
  * A Coach chat paused on a card its person answers, as tafs cloud lists it: the chat to open and tafs cloud's words for the row

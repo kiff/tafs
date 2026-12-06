@@ -1,0 +1,212 @@
+package bot.tafs.app.design
+
+import android.provider.Settings
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import bot.tafs.app.R
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.sin
+
+/** The mascot's states, each its own still (docs/brand/mascot/): what a taf is doing, or the call. */
+enum class MascotState(val key: String, @DrawableRes val still: Int) {
+  Idle("idle", R.drawable.mascot_idle),
+  Calling("calling", R.drawable.mascot_calling),
+  Working("working", R.drawable.mascot_working),
+  NeedsYou("needs_you", R.drawable.mascot_needs_you),
+  Success("success", R.drawable.mascot_success),
+}
+
+/**
+ * How the app moves the mascot, as tafs cloud serves it on Home (`look.mascot_motion`, docs/api.md): `simple` (each state's still
+ * moved by the app's own code, the default), `rich` (the video loops, on top of simple) or `still`. Anything else, or nothing, is
+ * `simple`, so a value added later never breaks this build.
+ */
+enum class MascotMotion {
+  simple, rich, still;
+
+  /** What's drawn: `still` when the device's animations are off. `rich` isn't built in this app yet, so it moves as `simple`, its floor. */
+  fun shown(reduceMotion: Boolean): MascotMotion = if (reduceMotion || this == still) still else simple
+
+  companion object {
+    fun of(served: String?): MascotMotion = entries.firstOrNull { it.name == served?.trim()?.lowercase() } ?: simple
+  }
+}
+
+/**
+ * `simple`'s timing, the values every app shares, as `vectors/mascot-motion.json` says them (MascotMotionTest reads the file and
+ * checks each). Only one picture's position, scale and alpha move, in the graphics layer, plus the state's own ring, dots or glow.
+ */
+object MascotTiming {
+  const val FLOAT_PERIOD_MS = 4000
+  const val IDLE_SETTLE_LOOPS = 3
+  const val BREATHE_SCALE = 1.03f
+  const val RING_FROM = 0.9f
+  const val RING_TO = 1.25f
+  const val RING_OPACITY = 0.55f
+  const val RING_PERIOD_MS = 1600
+  const val RINGS = 2
+  const val RING_STAGGER_MS = 800
+  val RING_COLOR = Color(0xFF41E0FF)
+  const val DOTS = 6
+  const val DOTS_TURN_MS = 2400
+  const val DOTS_RADIUS = 0.52f
+  const val DOT_MIN = 2f
+  val DOT_COLOR = Color(0xFFB98CFF)
+  const val GLOW_FROM = 0.25f
+  const val GLOW_TO = 0.5f
+  const val GLOW_PERIOD_MS = 3000
+  val GLOW_COLOR = Color(0xFFFFB347)
+  const val BOUNCE_MS = 700
+  /** The bounce's curve, `cubic-bezier(.3,1.6,.5,1)`: it overshoots, then settles. */
+  val BOUNCE_EASING = CubicBezierEasing(0.3f, 1.6f, 0.5f, 1f)
+
+  /** The drawn face in each frame: 46 in the 56 button, 200 in the 220 call. Every size below is by the drawn face. */
+  const val BUTTON_FRAME = 56f
+  const val BUTTON_FACE = 46f
+  const val CALL_FRAME = 220f
+  const val CALL_FACE = 200f
+
+  /** The float's height for a face [drawn] wide: 3 at 46, 8 at 200, linear between; in proportion below 46 and above 200. */
+  fun floatPx(drawn: Float): Float = when {
+    drawn < BUTTON_FACE -> 3f * drawn / BUTTON_FACE
+    drawn > CALL_FACE -> 8f * drawn / CALL_FACE
+    else -> 3f + (drawn - BUTTON_FACE) * 5f / (CALL_FACE - BUTTON_FACE)
+  }
+
+  /** The bounce's height: 14 at the call's 200 face, in proportion. */
+  fun bouncePx(drawn: Float): Float = 14f * drawn / CALL_FACE
+
+  /** A dot's size: 6 at the call's face, in proportion, never under 2. */
+  fun dotPx(drawn: Float): Float = max(DOT_MIN, 6f * drawn / CALL_FACE)
+}
+
+/** Whether the device's animations are off (Settings › Accessibility › Remove animations): the mascot is then always its still. */
+@Composable
+fun reducedMotion(): Boolean {
+  val context = LocalContext.current
+  return remember(context) { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+}
+
+/**
+ * One mascot in a state, [frame] wide with its face [face] wide, moved as [motion] says. It moves only while it's composed and the
+ * app is resumed (off screen, in the background or locked it stops), and Idle rests on its still after three floats. Success bounces
+ * once, only on a change to it, never on appear. The taf list, notifications and widgets draw it with `MascotMotion.still`, so at
+ * most one moves at a time. Decorative: screen readers skip it.
+ */
+@Composable
+fun Mascot(state: MascotState, modifier: Modifier = Modifier, frame: Dp = MascotTiming.BUTTON_FRAME.dp, face: Dp = MascotTiming.BUTTON_FACE.dp, motion: MascotMotion = MascotMotion.simple) {
+  val shown = motion.shown(reducedMotion())
+  val lifecycle = LocalLifecycleOwner.current.lifecycle
+  val density = LocalDensity.current
+  val facePt = face.value
+  val floatPx = with(density) { MascotTiming.floatPx(facePt).dp.toPx() }
+  val bouncePx = with(density) { MascotTiming.bouncePx(facePt).dp.toPx() }
+  // The float and breathing (0 → 1 → 0 each period), the ring, dots and glow, and the bounce: each runs only while resumed.
+  val float = remember { Animatable(0f) }
+  val effect = remember { Animatable(0f) }
+  val bounce = remember { Animatable(0f) }
+  var previous by remember { mutableStateOf(state) }
+  val bounces = state == MascotState.Success && previous != MascotState.Success
+  LaunchedEffect(state, shown) {
+    float.snapTo(0f); effect.snapTo(0f); bounce.snapTo(0f)
+    if (shown != MascotMotion.simple) { previous = state; return@LaunchedEffect }
+    if (bounces) {
+      bounce.animateTo(1f, tween(MascotTiming.BOUNCE_MS / 2, easing = MascotTiming.BOUNCE_EASING))
+      bounce.animateTo(0f, tween(MascotTiming.BOUNCE_MS / 2, easing = FastOutSlowInEasing))
+    }
+    previous = state
+    if (state == MascotState.Success) return@LaunchedEffect
+    lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+      coroutineScope {
+        val half = tween<Float>(MascotTiming.FLOAT_PERIOD_MS / 2, easing = FastOutSlowInEasing)
+        launch {
+          if (state == MascotState.Idle) {
+            // Idle settles: three floats after a change, then its still until the next change.
+            repeat(MascotTiming.IDLE_SETTLE_LOOPS) { float.animateTo(1f, half); float.animateTo(0f, half) }
+          } else {
+            float.animateTo(1f, infiniteRepeatable(half, RepeatMode.Reverse))
+          }
+        }
+        when (state) {
+          MascotState.Calling -> launch { effect.animateTo(1f, infiniteRepeatable(tween(MascotTiming.RING_PERIOD_MS, easing = LinearEasing), RepeatMode.Restart)) }
+          MascotState.Working -> launch { effect.animateTo(1f, infiniteRepeatable(tween(MascotTiming.DOTS_TURN_MS, easing = LinearEasing), RepeatMode.Restart)) }
+          MascotState.NeedsYou -> launch { effect.animateTo(1f, infiniteRepeatable(tween(MascotTiming.GLOW_PERIOD_MS / 2, easing = FastOutSlowInEasing), RepeatMode.Reverse)) }
+          else -> Unit
+        }
+      }
+    }
+    // Back from the background: rest on the still until the next resume restarts it.
+    float.snapTo(0f); effect.snapTo(0f)
+  }
+  Box(modifier.size(frame).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
+    if (shown == MascotMotion.simple) MascotEffect(state, face, effect.value)
+    Image(
+      painterResource(state.still), contentDescription = null,
+      modifier = Modifier.size(face).graphicsLayer {
+        val breathe = 1f + (MascotTiming.BREATHE_SCALE - 1f) * float.value
+        scaleX = breathe; scaleY = breathe
+        translationY = -(floatPx * float.value) - bouncePx * bounce.value
+      },
+    )
+  }
+}
+
+/** The state's own effect behind the still: Calling's two rings, Working's six turning dots, Needs you's glow. [t] runs 0 → 1. */
+@Composable
+private fun MascotEffect(state: MascotState, face: Dp, t: Float) {
+  if (state != MascotState.Calling && state != MascotState.Working && state != MascotState.NeedsYou) return
+  Canvas(Modifier.size(face)) {
+    val r = size.minDimension / 2
+    when (state) {
+      MascotState.Calling -> repeat(MascotTiming.RINGS) { i ->
+        // Each ring grows and fades over one period, the second half a period behind.
+        val p = (t + i * MascotTiming.RING_STAGGER_MS.toFloat() / MascotTiming.RING_PERIOD_MS) % 1f
+        val scale = MascotTiming.RING_FROM + (MascotTiming.RING_TO - MascotTiming.RING_FROM) * p
+        drawCircle(MascotTiming.RING_COLOR.copy(alpha = MascotTiming.RING_OPACITY * (1f - p)), radius = r * 0.88f * scale, style = Stroke(max(1f, size.minDimension / 60f)))
+      }
+      MascotState.Working -> {
+        val dot = MascotTiming.dotPx(face.value) * density / 2
+        repeat(MascotTiming.DOTS) { i ->
+          val a = 2 * PI * (i.toFloat() / MascotTiming.DOTS + t) - PI / 2
+          drawCircle(MascotTiming.DOT_COLOR, radius = dot, center = Offset(center.x + (size.width * MascotTiming.DOTS_RADIUS * cos(a)).toFloat(), center.y + (size.width * MascotTiming.DOTS_RADIUS * sin(a)).toFloat()))
+        }
+      }
+      else -> drawCircle(MascotTiming.GLOW_COLOR.copy(alpha = MascotTiming.GLOW_FROM + (MascotTiming.GLOW_TO - MascotTiming.GLOW_FROM) * t), radius = r * 0.84f)
+    }
+  }
+}
