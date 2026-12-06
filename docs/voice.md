@@ -20,8 +20,9 @@ record keeps the version and the times, never a name or an address.
 
 On Android, `TafsCloud.voiceConsent`, `giveVoiceConsent`, `withdrawVoiceConsent` and `startVoice` make these calls
 (`kiff/VoiceCall.kt`). Consent A is drawn only whole: its title, body, Allow and Not now, the version in force and a
-SHA-256 (`VoiceConsentRead.drawable`). The yes sends that version and hash. A call opens only on a `wss://` address with a
-ticket and a session (`VoiceStart.openable`). The start's refusals are read by their code. No screen draws them yet; the
+SHA-256 that the phone checks is the hash of exactly those words, hashed as tafs cloud does (`VoiceConsentRead.drawable`).
+The yes sends that version and hash, so it always names the words on the screen. A call opens only on a `wss://` address
+with a ticket and a session (`VoiceStart.openable`); the ticket and the session are never printed (`VoiceStart.toString`). The start's refusals are read by their code. No screen draws them yet; the
 Talk button and the call follow once the call's words are in `app/strings`.
 
 ## A call

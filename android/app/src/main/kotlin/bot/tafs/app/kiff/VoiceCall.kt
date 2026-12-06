@@ -20,15 +20,13 @@ data class VoiceConsentRead(
   val given: Boolean get() = consent != null && consent.version.isNotBlank() && consent.version == versionInForce
 
   /**
-   * tafs cloud sent consent A whole, for the version in force: a title, the body, Allow and Not now, and a SHA-256. Without them
-   * nothing is drawn and no yes can be sent, never a blank sheet.
+   * tafs cloud sent consent A whole, for the version in force: a title, the body, Allow and Not now, and a SHA-256 that is the
+   * hash of exactly those words ([VoiceConsentWords.drawnSha256]). Without them nothing is drawn and no yes can be sent, never a
+   * blank sheet, so a yes always names the words on the screen.
    */
   val drawable: Boolean get() = words.version.isNotBlank() && words.version == versionInForce && words.title.isNotBlank() &&
-    words.body.isNotBlank() && words.allow.isNotBlank() && words.notNow.isNotBlank() && VOICE_SHA256.matches(words.sha256)
+    words.body.isNotBlank() && words.allow.isNotBlank() && words.notNow.isNotBlank() && words.sha256 == words.drawnSha256
 }
-
-/** A SHA-256 as tafs cloud writes it: 64 lowercase hex digits. */
-private val VOICE_SHA256 = Regex("[0-9a-f]{64}")
 
 /** Consent A as the person gave it: the version they said yes to and when. */
 @Serializable
@@ -47,7 +45,10 @@ data class VoiceConsentWords(
   val allow: String = "",
   @SerialName("not_now") val notNow: String = "",
   val sha256: String = "",
-)
+) {
+  /** The SHA-256 of the words as drawn, the way tafs cloud hashes them: `title\nbody\n[allow] [not_now]\n`, UTF-8. */
+  val drawnSha256: String get() = PlanqueClient.sha256Hex("$title\n$body\n[$allow] [$notNow]\n".toByteArray(Charsets.UTF_8))
+}
 
 /**
  * A call's start, as `POST /v1/tafs/{id}/voice/session` answers it: the relay's socket ([url]), the one-time [ticket] and the
@@ -66,6 +67,11 @@ data class VoiceStart(
 ) {
   /** Whole enough to open: a `wss://` address, a ticket and a session. Anything else isn't opened. */
   val openable: Boolean get() = url.startsWith("wss://") && ticket.isNotBlank() && voiceSession.isNotBlank() && call.isNotBlank()
+
+  /** The ticket and the session are the call's credentials: never in a log line, an error or a crash report. */
+  override fun toString(): String =
+    "VoiceStart(call=$call, host=${url.substringAfter("://").substringBefore('/').substringBefore('?')}, maxSeconds=$maxSeconds, " +
+      "dayLeftSeconds=$dayLeftSeconds, expiresAt=$expiresAt)"
 }
 
 /** tafs cloud's codes for a call that doesn't start (contracts/voice-call.json, `refused`), and for a yes to words no longer in force. */

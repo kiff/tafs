@@ -74,6 +74,24 @@ class VoiceCallTest {
     assertFalse(read.copy(words = read.words.copy(notNow = " ")).drawable)
   }
 
+  @Test fun consentAIsDrawnOnlyWhenItsHashIsTheHashOfTheWordsDrawn() {
+    val read = KiffClient.json.decodeFromString<VoiceConsentRead>(answer("consent_read"))
+    // tafs cloud's own hash of its words is the one the phone computes over what it draws.
+    assertEquals(read.words.sha256, read.words.drawnSha256)
+    // A served hash that isn't the hash of the served words draws nothing, so a yes never names words not on the screen.
+    assertFalse(read.copy(words = read.words.copy(title = "Talk to your taf")).drawable)
+    assertFalse(read.copy(words = read.words.copy(allow = "Allow")).drawable)
+    assertFalse(read.copy(words = read.words.copy(sha256 = "0".repeat(64))).drawable)
+  }
+
+  @Test fun aCallsTicketAndSessionNeverPrint() {
+    val start = KiffClient.json.decodeFromString<VoiceStart>(contract["start"]!!.jsonObject["answer"]!!.toString())
+    val printed = start.toString()
+    assertFalse(printed.contains(start.ticket))
+    assertFalse(printed.contains(start.voiceSession))
+    assertTrue(printed.contains(start.call))
+  }
+
   @Test fun theStartSendsTheSpokenLanguageAndAnswersTheSocketTicketAndSession() = runTest {
     val start = contract["start"]!!.jsonObject
     transport.answer("POST /v1/tafs/taf_1/voice/session", start["status"]!!.jsonPrimitive.int, start["answer"]!!.toString())
