@@ -201,7 +201,7 @@
   "stop": { "message": "Dayandırın" },
   "taf_choose": { "message": "Danış:" },
   "taf_error": { "message": "Bu, $TAF$-a çatmadı. Yenidən cəhd edin.", "placeholders": { "taf": { "content": "$1" } } },
-  "taf_placeholder": { "message": "$TAF$-a yazın", "placeholders": { "taf": { "content": "$1" } } },
+  "taf_placeholder": { "message": "$TAF$ üçün mesaj", "placeholders": { "taf": { "content": "$1" } } },
   "taf_remove": { "message": "Bu taf-ı silin" },
   "taf_remove_on_phone": { "message": "Taf telefonunuzda silinir: onu tafs tətbiqində açın, sonra Silin. Silinmə orada təsdiqlənir." },
   "tafs_not_read": { "message": "taf-larınız oxuna bilmədi. Yenidən cəhd edin." },

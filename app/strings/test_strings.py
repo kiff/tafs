@@ -26,6 +26,10 @@ with open(os.path.join(HERE, "same_as_english.json"), encoding="utf-8") as f:
 # A line that is exactly a glossary term but names a group, where the language says the term in the plural:
 # the Record's "Done" filter sits beside "Held" and "Refused", plural as tafs cloud's filters are.
 TERM_AS_PLURAL = {"record.filter.done": {"fr": "terminés", "es": "hechas", "it": "fatte", "pt": "concluídas"}}
+# A line that is exactly a glossary term but says what just happened, where the language writes the event and not the state:
+# the Chrome extension's step log ("Paused", "Stopped" after a step), past tense in Japanese and Polish.
+TERM_AS_EVENT = {"extension.step_paused": {"ja": "一時停止しました", "pl": "Wstrzymano"},
+                 "extension.step_stopped": {"ja": "中止しました", "pl": "Zatrzymano"}}
 
 
 def glossary():
@@ -345,7 +349,7 @@ class SharedWords(unittest.TestCase):
             for lang in self.langs["shipped"]:
                 lines = self.lines[lang]
                 if key in lines and lang in terms[english]:
-                    want = TERM_AS_PLURAL.get(key, {}).get(lang, terms[english][lang])
+                    want = {**TERM_AS_PLURAL, **TERM_AS_EVENT}.get(key, {}).get(lang, terms[english][lang])
                     self.assertEqual(lines[key].lower(), want.lower(), f"{lang} {key}")
 
     def test_the_generated_files_are_what_the_generator_writes(self):

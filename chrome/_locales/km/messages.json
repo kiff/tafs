@@ -90,7 +90,7 @@
   "hand_show_unanswered": { "message": "ទំព័រមិនបានឆ្លើយតបទេ។ ស្វែងរកវាដូចដែល taf និយាយ។" },
   "hand_title": { "message": "វេនរបស់អ្នក" },
   "idle": { "message": "ឥឡូវនេះគ្មាន taf ណាធ្វើការនៅទីនេះទេ។" },
-  "menu_label": { "message": "ច្រើនជាង" },
+  "menu_label": { "message": "ច្រើនទៀត" },
   "name": { "message": "tafs សម្រាប់ Chrome៖ ភ្នាក់ងារ AI របស់អ្នក ជាមួយកម្មវិធី tafs" },
   "no_taf_here": { "message": "មិនទាន់មាន taf ធ្វើការក្នុង Chrome នេះនៅឡើយទេ។" },
   "page_consent_allow": { "message": "អនុញ្ញាត" },

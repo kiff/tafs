@@ -171,7 +171,7 @@
   "settings_reads_title": { "message": "Coach, taf ຂອງທ່ານ ແລະ ໜ້າທີ່ທ່ານຢູ່" },
   "settings_title": { "message": "ການຕັ້ງຄ່າ" },
   "setup_taf": { "message": "ຕັ້ງ taf ໃໝ່ສຳລັບເວັບໄຊນີ້" },
-  "step_act_back": { "message": "ກັບຄືນ" },
+  "step_act_back": { "message": "ກັບຄືນແລ້ວ" },
   "step_act_check": { "message": "ຕິກຊ່ອງແລ້ວ" },
   "step_act_click": { "message": "ຄລິກແລ້ວ" },
   "step_act_fill": { "message": "ຕື່ມຊ່ອງແລ້ວ" },

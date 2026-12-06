@@ -201,7 +201,7 @@
   "stop": { "message": "Durdur" },
   "taf_choose": { "message": "Şununla konuş:" },
   "taf_error": { "message": "Bu, $TAF$ hedefine ulaşmadı. Tekrar deneyin.", "placeholders": { "taf": { "content": "$1" } } },
-  "taf_placeholder": { "message": "$TAF$ taf'ına mesaj", "placeholders": { "taf": { "content": "$1" } } },
+  "taf_placeholder": { "message": "$TAF$ için mesaj", "placeholders": { "taf": { "content": "$1" } } },
   "taf_remove": { "message": "Bu taf'ı kaldır" },
   "taf_remove_on_phone": { "message": "Bir taf telefonunuzda kaldırılır: tafs uygulamasında açın, sonra Kaldır. Kaldırma orada onaylanır." },
   "tafs_not_read": { "message": "tafs'leriniz okunamadı. Tekrar deneyin." },

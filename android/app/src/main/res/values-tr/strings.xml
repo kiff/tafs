@@ -627,7 +627,7 @@
     <string name="chat_link_confirm_open">Aç</string>
     <string name="chat_link_confirm_title">Bu bağlantı açılsın mı?</string>
     <string name="chat_message_carries_most_files">Bir mesaj en fazla %1$s dosya taşır.</string>
-    <string name="chat_message_taf">%1$s taf\'ına mesaj</string>
+    <string name="chat_message_taf">%1$s için mesaj</string>
     <string name="chat_message_your_taf">Taf\'ınıza mesaj</string>
     <string name="chat_needs_you">"Sizi bekliyor · "</string>
     <string name="chat_no_chats">%1$s: henüz sohbet yok.</string>
