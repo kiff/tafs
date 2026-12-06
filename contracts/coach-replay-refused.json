@@ -32,8 +32,8 @@
       "pattern": "\\(\\d{2,4}\\)[ .-]?\\d{3}[ .-]?\\d{3,4}"
     },
     {
-      "what": "a Stripe account, customer or other object id, or a webhook secret",
-      "pattern": "\\b(?:acct|cus|pi|ch|pm|sub|in|whsec)_[A-Za-z0-9]{8,}"
+      "what": "a Stripe account, customer, dispute or other object id, or a webhook secret",
+      "pattern": "\\b(?:acct|cus|pi|ch|pm|sub|in|dp|whsec)_[A-Za-z0-9]{8,}"
     },
     {
       "what": "an Anthropic key",
@@ -49,7 +49,7 @@
     },
     {
       "what": "a GitHub token",
-      "pattern": "\\bgh[pousr]_[A-Za-z0-9]{20,}"
+      "pattern": "\\bgh[pousr]_[A-Za-z0-9]{20,}|\\bgithub_pat_[A-Za-z0-9_]{8,}"
     },
     {
       "what": "an AWS access key",
@@ -78,7 +78,9 @@
     "cus_AbCdEfGh12",
     "whsec_abcdefgh",
     "sk-ant-abcdefgh",
-    "AIzaabcdefghijklmnopqrst"
+    "AIzaabcdefghijklmnopqrst",
+    "dp_1AbCdEfGh",
+    "github_pat_abcdefgh"
   ],
   "kept": [
     "taf-aaaa0000000000000000",
@@ -88,6 +90,7 @@
     "op_…",
     "run_not_there",
     "drf_1",
-    "v3"
+    "v3",
+    "dp_2003"
   ]
 }
