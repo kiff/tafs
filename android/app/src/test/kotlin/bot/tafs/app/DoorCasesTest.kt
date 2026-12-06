@@ -93,6 +93,21 @@ class DoorCasesTest {
     assertFalse(DoorCases.drawnAsServed(d))
   }
 
+  @Test fun aSignedActionIsDrawnOnlyWithTafsCloudsPromptWordsAndEditOnlyBesideSend() {
+    val base = KiffClient.json.decodeFromString(CaseView.serializer(), view)
+    fun with(vararg a: CaseAction) = base.copy(actions = a.toList())
+    // tafs cloud marks Send signed, with its prompt: drawn.
+    assertEquals(listOf("send", "edit", "close"), DoorCases.drawn(with(CaseAction("send", "Send", signed = true, prompt = "Send this reply?"), CaseAction("edit", "Edit"), CaseAction("close", "Close"))).map { it.id })
+    // No prompt words for a signed action: neither it nor Edit, which only leads to it.
+    assertEquals(listOf("close"), DoorCases.drawn(with(CaseAction("send", "Send", signed = true), CaseAction("edit", "Edit"), CaseAction("close", "Close"))).map { it.id })
+    // Send is signed even when tafs cloud's flag is missing: never sent unsigned for want of it.
+    assertTrue(CaseAction("send", "Send").signs)
+    assertTrue(CaseAction("later_signed", "Later", signed = true).signs)
+    assertFalse(CaseAction("archive", "Archive").signs)
+    // An archive proposal offers Archive and Keep.
+    assertEquals(listOf("archive", "keep"), DoorCases.drawn(with(CaseAction("archive", "Archive"), CaseAction("keep", "Keep"))).map { it.id })
+  }
+
   @Test fun onlySendAndReplyMyselfAreSigned() {
     assertEquals(setOf("send", "reply_myself"), DoorCases.SIGNED)
     assertEquals("""{"action":"archive"}""", String(DoorCases.body("archive")))

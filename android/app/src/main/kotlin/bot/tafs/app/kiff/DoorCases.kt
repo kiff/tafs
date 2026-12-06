@@ -85,7 +85,7 @@ data class CaseMessage(
 @Serializable
 data class CaseClosed(val at: String = "", val how: String = "", @SerialName("undo_until") val undoUntil: String? = null)
 
-/** The taf's proposal: a draft held for the owner, or what it needs from them. */
+/** The taf's proposal: a draft held for the owner (`draft`), what it needs from them (`needs_you`), or nothing to answer (`archive`). */
 @Serializable
 data class CaseProposal(
   val kind: String,
@@ -111,9 +111,15 @@ data class CaseDraft(
   @SerialName("text_sha256") val textSha256: String,
 )
 
-/** A button tafs cloud offers now: its id and its label in the person's language. */
+/**
+ * A button tafs cloud offers now: its id and its label in the person's language. [signed] marks one the route takes the approval
+ * key's signature for (Send, Reply myself), and [prompt] is the fingerprint prompt's words for it, as a held reply's card has.
+ */
 @Serializable
-data class CaseAction(val id: String, val label: String)
+data class CaseAction(val id: String, val label: String, val signed: Boolean = false, val prompt: String? = null) {
+  /** Signed when tafs cloud marks it so, or when it's one this build always signs: never sent unsigned by a missing flag. */
+  val signs: Boolean get() = signed || id in DoorCases.SIGNED
+}
 
 /** What tafs cloud answered an action: Archive says until when Undo is offered. */
 @Serializable
@@ -125,7 +131,7 @@ data class CaseActed(
 
 object DoorCases {
   /** The actions this build can take: anything else tafs cloud offers later isn't drawn, never guessed at. */
-  val KNOWN = setOf("send", "edit", "reply_myself", "close", "archive", "undo", "pair", "do_it", "connect_app")
+  val KNOWN = setOf("send", "edit", "reply_myself", "close", "archive", "keep", "undo", "pair", "do_it", "connect_app")
 
   /** Signed with the approval key (the fingerprint) and bound to the text's hash: an outside mail goes. */
   val SIGNED = setOf("send", "reply_myself")
@@ -135,6 +141,15 @@ object DoorCases {
    * `connect_app` Coach's add-app flow; the rest go to tafs cloud as they are.
    */
   fun drawn(actions: List<CaseAction>): List<CaseAction> = actions.filter { it.id in KNOWN && it.label.isNotBlank() }
+
+  /**
+   * The buttons one case draws: [drawn], less a signed action tafs cloud sent no prompt words for (nothing is signed under words of
+   * the app's own), and less Edit when Send isn't drawn, since Edit only leads to Send.
+   */
+  fun drawn(view: CaseView): List<CaseAction> {
+    val shown = drawn(view.actions).filter { !it.signs || !it.prompt.isNullOrBlank() }
+    return shown.filter { it.id != "edit" || shown.any { a -> a.id == "send" } }
+  }
 
   /** The reason to show: only one tafs cloud marks as the taf's, with both its label and its text. */
   fun reasonShown(p: CaseProposal?): CaseReason? = p?.reason?.takeIf { it.by == "taf" && it.label.isNotBlank() && it.text.isNotBlank() }

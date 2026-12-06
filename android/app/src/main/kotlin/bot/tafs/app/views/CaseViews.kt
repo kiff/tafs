@@ -1,0 +1,114 @@
+package bot.tafs.app.views
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import bot.tafs.app.design.OutlineButton
+import bot.tafs.app.design.Panel
+import bot.tafs.app.design.PrimaryButton
+import bot.tafs.app.design.Theme
+import bot.tafs.app.design.scaled
+import bot.tafs.app.drive.confirms
+import bot.tafs.app.kiff.CaseAction
+import bot.tafs.app.kiff.CaseMessage
+import bot.tafs.app.kiff.CaseRow
+import bot.tafs.app.kiff.CaseView
+import bot.tafs.app.kiff.DoorCases
+import kotlinx.coroutines.launch
+
+/**
+ * One row of a taf's mail threads on Activity: who wrote, the subject, and where it stands, all as tafs cloud sends them. A
+ * thread waiting on the owner is drawn with the amber edge every "needs you" has; a tap opens [CaseThread].
+ */
+@Composable
+fun CaseRowCard(row: CaseRow, open: () -> Unit) {
+  Panel(stroke = if (row.waitsOnYou) Theme.amber.copy(alpha = 0.45f) else Theme.line, modifier = Modifier.testTag("case-" + row.id).clickable(onClick = open)) {
+    Text(row.who, style = scaled(14, FontWeight.SemiBold, Theme.ink), maxLines = 1)
+    row.subject?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, color = Theme.soft), maxLines = 1) }
+  }
+}
+
+/**
+ * One case's thread, as tafs cloud serves it: each message as mail, then the taf's proposal (its reason, labelled as the
+ * taf's, and the draft that would go), then the buttons tafs cloud offers now and no others. Edit opens the draft in a field;
+ * Send then goes with the edited text and its own hash. Send and Reply myself sit behind the fingerprint ([ApprovalGate]).
+ * [act] returns whether tafs cloud took it; a refused one leaves the screen to be read again.
+ */
+@Composable
+fun CaseThread(view: CaseView, busy: Boolean, error: String?, act: suspend (CaseAction, String?) -> Boolean) {
+  val scope = rememberCoroutineScope()
+  var editing by rememberSaveable(view.id) { mutableStateOf(false) }
+  var edited by rememberSaveable(view.id) { mutableStateOf(view.proposal?.draft?.text ?: "") }
+  var own by rememberSaveable(view.id) { mutableStateOf("") }
+  var replying by rememberSaveable(view.id) { mutableStateOf(false) }
+  Column(Modifier.fillMaxWidth().testTag("case-thread"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Text(view.who, style = scaled(16, FontWeight.Bold, Theme.ink))
+    view.subject?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(14, color = Theme.soft)) }
+    view.messages.forEach { CaseMessageCard(it) }
+    // The taf's own one-line reason: its words, under its label, plain, never the app's voice and never deciding a button.
+    DoorCases.reasonShown(view.proposal)?.let { reason ->
+      Panel(modifier = Modifier.testTag("case-reason")) {
+        Text(reason.label, style = scaled(12, FontWeight.SemiBold, Theme.soft))
+        Text(reason.text, style = scaled(14, color = Theme.ink))
+      }
+    }
+    view.proposal?.draft?.let { draft ->
+      Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag("case-draft")) {
+        draft.subject.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, FontWeight.Medium, Theme.soft)) }
+        if (editing) {
+          OutlinedTextField(edited, { edited = it }, Modifier.fillMaxWidth().testTag("case-draft-edit"), textStyle = scaled(14, color = Theme.ink))
+        } else {
+          // The exact text Send signs the hash of, and all that goes.
+          SelectionContainer { Text(draft.text, style = scaled(14, color = Theme.ink), modifier = Modifier.testTag("case-draft-text")) }
+        }
+      }
+    }
+    if (replying) {
+      OutlinedTextField(own, { own = it }, Modifier.fillMaxWidth().testTag("case-own-reply"), textStyle = scaled(14, color = Theme.ink))
+    }
+    error?.let { Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("case-error")) }
+    DoorCases.drawn(view).forEach { action ->
+      val text = when (action.id) {
+        "send" -> if (editing) edited else null
+        "reply_myself" -> own
+        else -> null
+      }
+      val tap: () -> Unit = when (action.id) {
+        "edit" -> ({ editing = !editing })
+        "reply_myself" -> ({ if (!replying) replying = true else scope.launch { if (act(action, own)) { replying = false; own = "" } } })
+        else -> ({ scope.launch { if (act(action, text)) editing = false } })
+      }
+      val enabled = !busy && (action.id != "reply_myself" || !replying || own.isNotBlank())
+      val modifier = Modifier.fillMaxWidth().testTag("case-action-" + action.id)
+      if (action.signs) {
+        ApprovalGate { PrimaryButton(action.label, tap, modifier.confirms(), enabled = enabled) }
+      } else {
+        OutlineButton(action.label, tap, modifier, enabled = enabled)
+      }
+    }
+  }
+}
+
+/** One message on the thread: who wrote it and when, its text as kept, and its attachments by name only. */
+@Composable
+private fun CaseMessageCard(m: CaseMessage) {
+  Panel(modifier = Modifier.testTag(if (m.incoming) "case-message-in" else "case-message-out")) {
+    Text(m.name?.takeIf { it.isNotBlank() } ?: m.from, style = scaled(13, FontWeight.SemiBold, Theme.ink), maxLines = 1)
+    m.text?.takeIf { it.isNotBlank() }?.let { SelectionContainer { Text(it, style = scaled(14, color = Theme.ink)) } }
+    m.attachmentNames.forEach { Text(it, style = scaled(12, color = Theme.soft), maxLines = 1) }
+  }
+}
