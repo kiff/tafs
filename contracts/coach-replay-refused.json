@@ -28,6 +28,22 @@
       "pattern": "\\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{8,}"
     },
     {
+      "what": "a phone number with its area code in parentheses",
+      "pattern": "\\(\\d{2,4}\\)[ .-]?\\d{3}[ .-]?\\d{3,4}"
+    },
+    {
+      "what": "a Stripe account, customer or other object id, or a webhook secret",
+      "pattern": "\\b(?:acct|cus|pi|ch|pm|sub|in|whsec)_[A-Za-z0-9]{8,}"
+    },
+    {
+      "what": "an Anthropic key",
+      "pattern": "\\bsk-ant-[A-Za-z0-9_-]{8,}"
+    },
+    {
+      "what": "a Google API key",
+      "pattern": "\\bAIza[0-9A-Za-z_-]{20,}"
+    },
+    {
       "what": "a JWT",
       "pattern": "\\bey[A-Za-z0-9_-]{20,}\\.[A-Za-z0-9_-]{20,}"
     },
@@ -56,7 +72,13 @@
     "ghp_abcdefghijklmnopqrstuv",
     "AKIA0000111188889999",
     "-----BEGIN PRIVATE KEY-----",
-    "3f2b8c1e-9d4a-4e6b-8a1f-2c3d4e5f6a7b"
+    "3f2b8c1e-9d4a-4e6b-8a1f-2c3d4e5f6a7b",
+    "(415) 555-0132",
+    "acct_1AbCdEfGh",
+    "cus_AbCdEfGh12",
+    "whsec_abcdefgh",
+    "sk-ant-abcdefgh",
+    "AIzaabcdefghijklmnopqrst"
   ],
   "kept": [
     "taf-aaaa0000000000000000",
