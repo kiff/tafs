@@ -39,6 +39,17 @@ class RtlTest {
   }
 
   /** A slide's or a drag's pixels don't mirror, so each goes through [Directions]: a bare `{ it }` slides in from the right always. */
+  /** A closed disclosure's text arrow points along the line, towards its end: bidi doesn't mirror "▸", so right to left is "◂". */
+  @Test fun aClosedDisclosurePointsAlongTheLine() {
+    assertEquals("▸ ", bot.tafs.app.design.Directions.disclosure(open = false, rtl = false))
+    assertEquals("◂ ", bot.tafs.app.design.Directions.disclosure(open = false, rtl = true))
+    assertEquals("▾ ", bot.tafs.app.design.Directions.disclosure(open = true, rtl = true))
+    // No view writes the arrow itself any more: each goes through disclosure().
+    val found = java.io.File("src/main/kotlin").walk().filter { it.extension == "kt" && it.name != "Directions.kt" }
+      .filter { "\"▸ \"" in it.readText() }.map { it.name }.toList()
+    assertTrue("Use disclosure() for these: $found", found.isEmpty())
+  }
+
   @Test fun noSlideOrDragFixedToTheRight() {
     val fixed = Regex("""slide(In|Out)Horizontally(\([^)]*\))?\s*\{\s*(it|-it)\s*\}|\{\s*_,\s*amount\s*->\s*drag\s*\+=\s*amount\s*\}""")
     val found = sources.walkTopDown().filter { it.isFile && it.extension == "kt" }.flatMap { f ->
