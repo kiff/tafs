@@ -5,8 +5,8 @@ import { T, world } from "./coach-world.js";
 
 /**
  * Coach chats replayed with no model (the owner: stability from tests that cost nothing, the paid Eval kept for the
- * model itself). Each file in contracts/coach-replays is one chat: its turns, each turn's tool calls as Coach made them,
- * and what tafs cloud answered. Every call is sent again, in order, through the real /v1/mcp handler on a test store
+ * model itself). Each file in contracts/coach-replays is one chat: its turns (the person's words, Coach's own words),
+ * each turn's tool calls as Coach made them, and what tafs cloud answered. Every call is sent again, in order, through the real /v1/mcp handler on a test store
  * seeded from the file's state, and must be answered exactly as recorded. kiff/agents replays the same files for its
  * own side of each turn. A new file is a new test, with no new code. UPDATE_REPLAYS=1 writes the answers again, so a
  * change that moves one shows in review.
@@ -20,7 +20,8 @@ interface Replay {
   about: string;
   source: "recorded" | "hand-written";
   state: { tafs: Array<{ id: string; name: string; job: string; kiff_agent: string }> };
-  turns: Array<{ text: string; calls: Call[] }>;
+  /** Each turn: the person's words it answers (`owner`), what Coach said before its calls (`text`), and the calls. */
+  turns: Array<{ owner?: string; text?: string; calls: Call[] }>;
 }
 
 /** What a replay may never hold, shared with the agents service's replay check (contracts/coach-replay-refused.json). */
@@ -48,7 +49,7 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
       expect(Array.isArray(r.state?.tafs), f).toBe(true);
       expect(r.turns.length, f).toBeGreaterThan(0);
       for (const t of r.turns) {
-        expect(typeof t.text, f).toBe("string");
+        expect(typeof (t.owner ?? t.text), f).toBe("string");
         for (const c of t.calls) expect(Object.keys(c).sort(), f).toEqual(expect.arrayContaining(["input", "tool"]));
       }
     }
@@ -86,7 +87,7 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
           const got = await w.tool(c.tool, c.input);
           const result = steady(got.json ?? got.text);
           if (UPDATE) { c.result = result; c.is_error = got.isError; continue; }
-          const where = `${f} turn ${ti + 1} ("${turn.text}") call ${ci + 1} (${c.tool})`;
+          const where = `${f} turn ${ti + 1} ("${turn.owner ?? turn.text}") call ${ci + 1} (${c.tool})`;
           expect(got.isError, where).toBe(c.is_error ?? false);
           expect(result, where).toEqual(c.result);
         }

@@ -6,7 +6,8 @@
   },
   "turns": [
     {
-      "text": "What are my tafs doing?",
+      "owner": "What are my tafs doing?",
+      "text": "I'll read your tafs.",
       "calls": [
         {
           "tool": "tafs_state",
@@ -62,7 +63,8 @@
       ]
     },
     {
-      "text": "Why didn't Refunds run this morning?",
+      "owner": "Why didn't Refunds run this morning?",
+      "text": "I'll check Refunds' runs.",
       "calls": [
         {
           "tool": "taf_check",
@@ -89,7 +91,8 @@
       ]
     },
     {
-      "text": "And the one called Payroll?",
+      "owner": "And the one called Payroll?",
+      "text": "Let me look for Payroll.",
       "calls": [
         {
           "tool": "taf_check",
