@@ -1,0 +1,77 @@
+package bot.tafs.app.kiff
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+/**
+ * Voice calls with a taf (docs/voice.md, contracts/voice-call.json), as tafs cloud answers `GET /v1/me/voice`: whether calls are
+ * [on] for this person, consent A as they gave it ([consent], none until they do), the version in force, and consent A's words in
+ * the person's language with their SHA-256. The app draws the words as sent and sends the yes with the version and hash it showed;
+ * tafs cloud decides whether a call may start.
+ */
+@Serializable
+data class VoiceConsentRead(
+  val on: Boolean = false,
+  val consent: VoiceConsentGiven? = null,
+  @SerialName("version_in_force") val versionInForce: String = "",
+  val words: VoiceConsentWords = VoiceConsentWords(),
+) {
+  /** Consent A is given for the words in force: anything older asks again. */
+  val given: Boolean get() = consent != null && consent.version.isNotBlank() && consent.version == versionInForce
+
+  /**
+   * tafs cloud sent consent A whole, for the version in force: a title, the body, Allow and Not now, and a SHA-256. Without them
+   * nothing is drawn and no yes can be sent, never a blank sheet.
+   */
+  val drawable: Boolean get() = words.version.isNotBlank() && words.version == versionInForce && words.title.isNotBlank() &&
+    words.body.isNotBlank() && words.allow.isNotBlank() && words.notNow.isNotBlank() && VOICE_SHA256.matches(words.sha256)
+}
+
+/** A SHA-256 as tafs cloud writes it: 64 lowercase hex digits. */
+private val VOICE_SHA256 = Regex("[0-9a-f]{64}")
+
+/** Consent A as the person gave it: the version they said yes to and when. */
+@Serializable
+data class VoiceConsentGiven(
+  val version: String = "",
+  @SerialName("given_at") val givenAt: String = "",
+)
+
+/** Consent A's words, in [lang], for [version], with their [sha256] as tafs cloud signs them. */
+@Serializable
+data class VoiceConsentWords(
+  val lang: String = "",
+  val version: String = "",
+  val title: String = "",
+  val body: String = "",
+  val allow: String = "",
+  @SerialName("not_now") val notNow: String = "",
+  val sha256: String = "",
+)
+
+/**
+ * A call's start, as `POST /v1/tafs/{id}/voice/session` answers it: the relay's socket ([url]), the one-time [ticket] and the
+ * call's [voiceSession], sent first on the socket (contracts/voice-call-socket.json); the call's own limit and the day's seconds
+ * left, as tafs cloud counts them.
+ */
+@Serializable
+data class VoiceStart(
+  val call: String = "",
+  val url: String = "",
+  val ticket: String = "",
+  @SerialName("voice_session") val voiceSession: String = "",
+  @SerialName("max_seconds") val maxSeconds: Int = 0,
+  @SerialName("day_left_seconds") val dayLeftSeconds: Int = 0,
+  @SerialName("expires_at") val expiresAt: String = "",
+) {
+  /** Whole enough to open: a `wss://` address, a ticket and a session. Anything else isn't opened. */
+  val openable: Boolean get() = url.startsWith("wss://") && ticket.isNotBlank() && voiceSession.isNotBlank() && call.isNotBlank()
+}
+
+/** tafs cloud's codes for a call that doesn't start (contracts/voice-call.json, `refused`), and for a yes to words no longer in force. */
+object VoiceRefusal {
+  const val CONSENT_A = "consent_a"
+  const val COACH = "coach"
+  const val VOICE_OPEN = "voice_open"
+  const val CONSENT_CHANGED = "consent_changed"
+}

@@ -18,6 +18,12 @@ words and their SHA-256. A yes (`POST /v1/me/voice/consent {version, sha256}`) i
 any other is 409 `consent_changed`. Withdrawing it (`DELETE /v1/me/voice/consent`) ends an open call at once. The
 record keeps the version and the times, never a name or an address.
 
+On Android, `TafsCloud.voiceConsent`, `giveVoiceConsent`, `withdrawVoiceConsent` and `startVoice` make these calls
+(`kiff/VoiceCall.kt`). Consent A is drawn only whole: its title, body, Allow and Not now, the version in force and a
+SHA-256 (`VoiceConsentRead.drawable`). The yes sends that version and hash. A call opens only on a `wss://` address with a
+ticket and a session (`VoiceStart.openable`). The start's refusals are read by their code. No screen draws them yet; the
+Talk button and the call follow once the call's words are in `app/strings`.
+
 ## A call
 
 1. **The start** (`POST /v1/tafs/{id}/voice/session`): tafs cloud checks the switch, consent A, that the taf is the
