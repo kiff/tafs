@@ -173,18 +173,26 @@ internal fun BalancePanel(state: AppState, actions: AccountActions) {
       Text(UsageWords.RAISED_UNREAD, style = scaled(15, color = Theme.ink))
       OutlineButton(if (state.readingBalance) Words.Usage.reading else Words.Usage.readAgain, { scope.launch { actions.readBalance() } }, Modifier.fillMaxWidth(), enabled = !state.readingBalance)
     } else b?.raise?.let { raise ->
-      // The limit now, before the tap, formatted by the app from tafs cloud's figure and currency; none when either is missing.
-      raise.limitNow?.let { Text(Words.Usage.RaiseLimit.from(it.figure), style = scaled(13, color = Theme.dim)) }
-      // Raising lets the tafs spend more, so it waits on the phone being able to approve, as Go on did. KIFF takes it signed by
-      // the device key, once the person confirms.
-      ApprovalGate {
-        PrimaryButton(if (state.raising) Words.Usage.raising else raise.words, { scope.launch { actions.raiseLimit() } }, enabled = !state.raising)
+      // The limit now, before the tap, formatted by the app from tafs cloud's figure and currency. Without both there's no figure
+      // to show, so no Raise either: what's signed names the limit it raises from, and the person sees it first.
+      val now = raise.limitNow
+      if (now == null) {
+        Text(Words.Card.limitCanNotRaisedRight, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(USAGE_RAISE_UNDRAWN))
+      } else {
+        Text(Words.Usage.RaiseLimit.from(now.figure), style = scaled(13, color = Theme.dim))
+        // Raising lets the tafs spend more, so it waits on the phone being able to approve, as Go on did. KIFF takes it signed by
+        // the device key, once the person confirms.
+        ApprovalGate {
+          PrimaryButton(if (state.raising) Words.Usage.raising else raise.words, { scope.launch { actions.raiseLimit() } }, enabled = !state.raising)
+        }
       }
       state.raiseError?.let { Text(it, style = scaled(13, color = Theme.no)) }
     }
   }
 }
 
+/** The line drawn in Raise's place when tafs cloud's raise has no figure the app can show. */
+const val USAGE_RAISE_UNDRAWN = "usage.raise-undrawn"
 const val USAGE_PLANS = "usage.plans"
 const val USAGE_PLANS_MANAGE = "usage.plans-manage"
 const val USAGE_PLANS_ELSEWHERE = "usage.plans-billed-elsewhere"
