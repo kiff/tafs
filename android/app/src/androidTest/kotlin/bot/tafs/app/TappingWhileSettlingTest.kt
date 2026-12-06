@@ -9,8 +9,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
-import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsFocused
@@ -32,13 +32,14 @@ import org.junit.Test
  * account…); any other row keeps the platform's way, where that tap only stops the scroll.
  */
 class TappingWhileSettlingTest {
-  @get:Rule val rule = createComposeRule()
+  @get:Rule(order = 0) val awake = AwakeDevice()
+  @get:Rule(order = 1) val rule = createStableComposeRule()
 
   private var asksFirst = 0
   private var plain = 0
   private var inputMode: androidx.compose.ui.input.InputModeManager? = null
 
-  private fun list() = rule.setContent {
+  private fun list() = rule.setShown {
     inputMode = androidx.compose.ui.platform.LocalInputModeManager.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("list")) {
       repeat(30) { Text("row $it", Modifier.fillMaxWidth().height(56.dp)) }
@@ -52,7 +53,8 @@ class TappingWhileSettlingTest {
   private fun flingThenTap(tag: String) {
     rowsMidScreen()
     rule.mainClock.autoAdvance = false
-    rule.onNodeWithTag("list").performTouchInput { swipeUp(startY = bottom - 10f, endY = bottom - 410f, durationMillis = 40) }
+    // A short fast flick, a quarter of the list's height: the rows move up but stay on screen when the tap lands.
+    rule.onNodeWithTag("list").performTouchInput { swipeUp(startY = bottom - 10f, endY = bottom - 10f - height * 0.25f, durationMillis = 40) }
     rule.mainClock.advanceTimeBy(48)
     rule.onNodeWithTag(tag, useUnmergedTree = true).performTouchInput { click(center) }
     rule.mainClock.autoAdvance = true
@@ -62,8 +64,11 @@ class TappingWhileSettlingTest {
   /** The two rows on screen, about mid-way, with the list at rest. */
   private fun rowsMidScreen() {
     rule.onNodeWithTag("asks", useUnmergedTree = true).performScrollTo()
-    rule.onNodeWithTag("list").performTouchInput { swipeUp(startY = centerY + 300f, endY = centerY - 300f, durationMillis = 1500) }
+    // A fifth of the list's height each way, whatever the emulator's screen: the rows end up about mid-way, on screen.
+    rule.onNodeWithTag("list").performTouchInput { swipeUp(startY = centerY + height * 0.2f, endY = centerY - height * 0.2f, durationMillis = 1500) }
     rule.waitForIdle()
+    rule.onNodeWithTag("asks", useUnmergedTree = true).assertIsDisplayed()
+    rule.onNodeWithTag("plain", useUnmergedTree = true).assertIsDisplayed()
   }
 
   @Test fun aRowThatAsksFirstTakesTheTapThatStopsAFling() {

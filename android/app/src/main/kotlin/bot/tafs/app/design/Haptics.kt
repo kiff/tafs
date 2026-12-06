@@ -116,7 +116,7 @@ fun androidx.compose.ui.Modifier.tapping(
 /**
  * A tappable for a row that asks first (a confirm follows, never an act at once): its tap counts even when it lands while the list
  * under it is still settling after a fling. Compose, like UIKit, spends that tap stopping the scroll: the list consumes the down
- * before the row sees it, so a clickable drops it and "scroll down, tap Sign out" did nothing until a second tap. Here the row is
+ * before the row sees it, so a clickable drops it, and scrolling down to the row then tapping it did nothing until a second tap. Here the row is
  * [tapping] as any other (focus, Enter and D-pad, TalkBack, its ripple), and only a down that arrives consumed is taken as well:
  * at rest the clickable takes the tap, during a fling this does, never both. A press that moves past the touch slop is a scroll,
  * and a lift outside the row is nothing. A tap meant to stop the scroll costs a Cancel here, never an act.

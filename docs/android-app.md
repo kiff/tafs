@@ -2457,8 +2457,9 @@ on the left.
   the right-to-left languages' own words do; open, it's "▾". `RtlTest` refuses a "▸" written in a view.
 - **A row's chevron points towards the line's end** (`forward`, `Directions.forward`/`back`): "›" left to right, "‹" right to
   left, for every row and line that opens something (Files, a brief's evidence, a record's case, Home's jobs) and the split
-  view's fold handle. `RtlTest` refuses a chevron written in code; the shared words' own "›" (a path such as "Account ›
-  Devices") are the words' to set.
+  view's fold handle. `RtlTest` refuses a chevron written in code. The shared words keep "›" as written ("3 tafs ›", "Account ›
+  Devices"), since the other apps' text stacks mirror it; Android's draws it unmirrored (seen on the emulator), so in a
+  right-to-left language `Res.s`/`Res.p` trade "›" and "‹" in the words themselves (`Res.chevrons`), never in a value set into them.
 - **Account's rows read in the screen's direction** (`Action`, `Value`): a row that is a Latin name alone ("Chrome") starts at
   the start of a right-to-left list, and a short value ("متوقف") never breaks mid-word beside a long label: the label wraps.
 - **What's drawn, slid or dragged by hand mirrors too** (`design/Directions`): Compose mirrors a layout, but not a

@@ -62,6 +62,15 @@ class RtlTest {
     assertTrue("Use forward() or Directions for these: $found", found.isEmpty())
   }
 
+  /** The words' own chevrons point towards the line's end too: in a right-to-left language "›" and "‹" trade places, never elsewhere. */
+  @Test fun theWordsChevronsPointTowardsTheLinesEndInARightToLeftLanguage() {
+    assertEquals("3 tafs ‹", bot.tafs.app.model.Res.chevrons("3 tafs ›", "ar"))
+    assertEquals("الحساب ‹ الأجهزة", bot.tafs.app.model.Res.chevrons("الحساب › الأجهزة", "ar"))
+    assertEquals("›", bot.tafs.app.model.Res.chevrons("‹", "he"))
+    assertEquals("Account › Devices", bot.tafs.app.model.Res.chevrons("Account › Devices", "en"))
+    assertEquals("no chevron", bot.tafs.app.model.Res.chevrons("no chevron", "ur"))
+  }
+
   /** A slide's or a drag's pixels don't mirror, so each goes through [Directions]: a bare `{ it }` slides in from the right always. */
 
   @Test fun noSlideOrDragFixedToTheRight() {
