@@ -66,6 +66,7 @@ import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doo
 import { libraryAnswer } from "./doors/library.js";
 import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent } from "./consent.js";
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
+import { servedTitles } from "./served-names.js";
 import { attachWhys, coachGuard, CONNECTION_TOOL, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { withoutMarks } from "./plain.js";
@@ -3462,9 +3463,12 @@ function attachmentsOf(body: unknown): AttachmentRef[] {
  * kept: the owner's messages and the taf's. A run's first owner message is
  * the job's instruction, shown as such.
  */
-/** KIFF's titles for the taf's tools, as the person reads its Cards: what its steps say (stepWords). */
-function titlesOf(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<Map<string, string>> {
-  return toolTitles(bearer(event), me.tenantID, me.subject, taf.kiffAgent, deps.fetch, deps.kiffBase);
+/**
+ * KIFF's titles for the taf's tools, as the person reads its Cards: what its steps say (stepWords). A managed app's
+ * tool is named in the person's language from the tool names file (served-names.ts); any other keeps KIFF's title.
+ */
+async function titlesOf(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<Map<string, string>> {
+  return servedTitles(await toolTitles(bearer(event), me.tenantID, me.subject, taf.kiffAgent, deps.fetch, deps.kiffBase), langOf(event));
 }
 
 /**
@@ -12058,10 +12062,10 @@ async function coachTaf(tenant: string, ref: unknown, deps: Deps): Promise<Taf> 
   return taf;
 }
 
-/** What a run waits on, as Coach reads it: each held call, its arguments and deadline; a sent call whose outcome comes later, the event it waits for. */
-function waitsOn(r: Run) {
+/** What a run waits on, as Coach reads it: each held call, its arguments and deadline (in `zone`); a sent call whose outcome comes later, the event it waits for. */
+function waitsOn(r: Run, zone = "UTC") {
   return (r.requirements ?? []).filter((q) => !q.answered).map((q) => ({
-    tool: q.tool, arguments: q.input, deadline: iso(q.expires), ...(q.exception ? { held_call: q.exception } : {}),
+    tool: q.tool, arguments: q.input, deadline: zoned(q.expires, zone), ...(q.exception ? { held_call: q.exception } : {}),
     ...(q.wait ? { waiting_for: q.wait.words ?? `the ${q.wait.event} event`, event: q.wait.event } : {}),
   }));
 }
@@ -12107,7 +12111,7 @@ function runSummary(r: Run, zone = "UTC") {
     run: r.id, status: r.status, trigger: r.trigger, started: zoned(r.created, zone), updated: zoned(r.updated, zone),
     ...(r.output ? { answer: r.output } : {}), ...(r.error ? { error: r.error } : {}),
     ...(runFailure(r) ? { code: runFailure(r)!.code } : {}),
-    ...(r.status === "PAUSED" ? { waits_on: waitsOn(r) } : {}),
+    ...(r.status === "PAUSED" ? { waits_on: waitsOn(r, zone) } : {}),
   };
 }
 
@@ -12565,7 +12569,8 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       if (err instanceof HTTPError) throw new ToolRefusal(err.message);
       throw err;
     }
-    return { taf: taf.name, schedule: on ? "on" : "paused", ...(s?.next ? { next: iso(s.next) } : {}) };
+    // Next as tafs_state gives it: in the schedule's own zone, with that moment's offset.
+    return { taf: taf.name, schedule: on ? "on" : "paused", ...(s?.next ? { next: zoned(s.next, s.time_zone || "UTC") } : {}) };
   }
   if (name === "taf_results") {
     if (may && !may.manage) throw new ToolRefusal(`where ${taf.name}'s results go is for the people who manage it`);

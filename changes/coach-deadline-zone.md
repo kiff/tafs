@@ -1,0 +1,1 @@
+- **Coach gives every time of a taf in your own time.** What a paused run waits on now carries its deadline in the account's zone, and a schedule Coach resumes gives its next run in the schedule's zone, each with that moment's offset written in, like the rest of Coach's times.

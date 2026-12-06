@@ -1,0 +1,1 @@
+- **Android: voice calls' consent A and a call's start, as tafs cloud serves them (no screen yet).** The app reads consent A in its language, sends a yes that names the version and SHA-256 it was shown, withdraws it, and starts a call with a taf, reading each refusal by its code. Nothing is drawn until the call's words are in `app/strings` ([docs/voice.md](../docs/voice.md)).

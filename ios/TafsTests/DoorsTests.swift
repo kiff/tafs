@@ -611,4 +611,19 @@ final class DoorsTests: XCTestCase {
             XCTAssertEqual(APIDoorText.example(endpoint: c.endpoint), v.examplePrefix + c.endpoint + v.exampleSuffix, c.address)
         }
     }
+
+    /// A case action tafs cloud refuses (409, not offered now) reads the case again and keeps the refusal's words on
+    /// screen: the re-read never clears them.
+    func testARefusedCaseActionKeepsItsWordsAfterTheCaseIsReadAgain() async throws {
+        let cloud = stubbedCloud()
+        let model = DoorsModel(cloud: cloud, tafID: "taf_r")
+        let lean = #"{"id":"c1","door":"email","from":"a@b.example","status":"handled","at":"2026-12-06T01:00:00.000Z","actions":[{"id":"archive","label":"Archive"}]}"#
+        StubProtocol.responses["POST /v1/tafs/taf_r/cases/c1/actions"] = (409, #"{"error":"action_not_offered","words":"That can't be done on this thread now."}"#)
+        StubProtocol.responses["GET /v1/tafs/taf_r/cases/c1"] = (200, lean)
+        let view = try KIFFClient.decoder.decode(TafsCloud.DoorCase.self, from: Data(lean.utf8))
+        let taken = await model.act(view, view.actions[0], text: nil)
+        XCTAssertFalse(taken)
+        XCTAssertEqual(model.openCase?.id, "c1", "the case read again")
+        XCTAssertNotNil(model.error, "the refusal's words stay")
+    }
 }

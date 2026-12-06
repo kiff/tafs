@@ -18,6 +18,12 @@ final class DoorsModel: ObservableObject {
     @Published private(set) var loaded = false
     @Published private(set) var busy = false
     @Published var error: String?
+    /// The door's mail threads, as tafs cloud lists them (waiting on the owner first). A read that fails keeps the last list
+    /// and says so (`casesError`): what a case covers shows nowhere else, so it never vanishes without a sign.
+    @Published private(set) var cases: [TafsCloud.DoorCaseRow] = []
+    @Published private(set) var casesError: String?
+    /// The thread open on Activity, read whole when its row is tapped.
+    @Published private(set) var openCase: TafsCloud.DoorCase?
 
     private let cloud: TafsCloud
     /// tafs cloud's id for the taf.
@@ -260,6 +266,92 @@ final class DoorsModel: ObservableObject {
             self.error = Words.Door.Knock.tooMany
         } catch {
             self.error = error.localizedDescription
+        }
+    }
+
+    // MARK: - Mail threads (docs/doors.md, "Cases")
+
+    /// Reads the threads, on Activity after the doors: none where tafs cloud keeps none (404 reads as no cases, as
+    /// Android); a failed read keeps the last. A read a change from this phone overtook is dropped, as the doors' read is.
+    func loadCases() async {
+        if Screenshots.enabled { return }
+        let begun = changes
+        do {
+            let rows = try await cloud.cases(tafID)
+            guard changes == begun else { return }
+            cases = rows
+            casesError = nil
+        } catch let e as TafsCloud.CloudError where e.status == 404 {
+            guard changes == begun else { return }
+            cases = []
+            casesError = nil
+        } catch is CancellationError {
+            return
+        } catch {
+            guard changes == begun else { return }
+            casesError = Words.Door.notRead
+        }
+    }
+
+    /// Opens a thread: read whole, its messages and the taf's proposal, with the buttons tafs cloud offers now.
+    func open(case id: String) async {
+        do {
+            openCase = try await cloud.doorCase(tafID, case: id)
+            error = nil
+        } catch is CancellationError {
+        } catch {
+            self.error = Self.words(error)
+        }
+    }
+
+    /// Back to the list.
+    func closeCase() { openCase = nil }
+
+    /// Takes one of the case's actions, as tafs cloud offers it. Send and Reply myself are signed behind tafs cloud's prompt
+    /// over the exact body; Send of the draft only when this phone's hash of the text drawn is tafs cloud's, else the case is
+    /// read again and nothing is signed. A refusal (409, not offered now) reads the case again. True when it was taken.
+    @discardableResult
+    func act(_ view: TafsCloud.DoorCase, _ action: TafsCloud.DoorCase.Action, text: String?) async -> Bool {
+        let body: Data
+        switch action.id {
+        case "send":
+            guard let draft = view.proposal?.draft else { return false }
+            // An edit cleared to nothing sends nothing.
+            if let text, text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return false }
+            guard draft.drawnAsServed, let b = TafsCloud.sendBody(draft, edited: text) else { await open(case: view.id); return false }
+            body = b
+        case "reply_myself":
+            guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+            body = TafsCloud.caseActionBody(action: "reply_myself", text: text, textSHA256: TafsCloud.textSHA256(text))
+        case "do_it":
+            body = TafsCloud.caseActionBody(action: "do_it", say: text)
+        default:
+            body = TafsCloud.caseActionBody(action: action.id)
+        }
+        var signature: String?
+        if action.isSigned {
+            guard let sign, let prompt = action.prompt else { return false }
+            do {
+                signature = try await sign("POST", cloud.caseActionsPath(tafID, case: view.id), body, prompt)
+            } catch {
+                return false // Face ID closed: nothing went.
+            }
+        }
+        changing()
+        busy = true
+        defer { busy = false }
+        do {
+            try await sending { try await cloud.takeCaseAction(tafID, case: view.id, body: body, signature: signature) }
+            error = nil
+            await open(case: view.id)
+            await loadCases()
+            return true
+        } catch {
+            // Read again first, then say why: the re-read clears the error, so the refusal's words are set after it.
+            let why = Self.words(error)
+            await open(case: view.id)
+            self.error = why
+            return false
         }
     }
 
