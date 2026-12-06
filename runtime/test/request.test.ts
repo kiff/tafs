@@ -1,8 +1,9 @@
 import { wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it } from "vitest";
 import type { Run, SessionEvent } from "../src/cloud/agents.js";
-import { ANSWER_MAX, forEveryone, fromOf, requestDetail } from "../src/cloud/request.js";
-import { handoffSource, retrySource } from "../src/cloud/runsource.js";
+import { ANSWER_MAX, forEveryone, fromOf, fromWords, requestDetail } from "../src/cloud/request.js";
+import { handoffSource, isPaySource, retrySource } from "../src/cloud/runsource.js";
+import { paySource } from "../src/cloud/payoutcome.js";
 
 const now = new Date("2026-11-02T22:50:00Z");
 const run: Run = { id: "run_1", agent: "rae", session: "s1", trigger: "api", source: "email", requester: { kind: "door", id: "h" }, status: "COMPLETED",
@@ -110,6 +111,31 @@ describe("a request, step by step", () => {
     expect(fromOf({ ...run, source: undefined, requester: undefined, trigger: "schedule" })).toBe("Its schedule");
     expect(fromOf({ ...run, source: undefined, requester: { kind: "member", id: "ana" } })).toBe("From its chat");
     expect(fromOf({ ...run, source: undefined, requester: undefined, trigger: "api" })).toBe("Run now");
+  });
+
+  // Coach's task for a taf, tafs trying a delivery again and a purchase's outcome turn read "Run now" in a run's detail and
+  // on Usage, though nobody tapped Run now: each says what started it.
+  it("never says Run now for Coach's task, a delivery tried again or a purchase's outcome", () => {
+    const none = { ...run, source: undefined, requester: undefined, trigger: "api" };
+    expect(fromOf({ ...none, requester: { kind: "agent", id: "coach" } })).toBe("Handed by Coach");
+    expect(fromOf({ ...none, source: retrySource("run_bo", "drive:Invoices") })).toBe("Retried by tafs");
+    expect(fromOf({ ...none, source: paySource("prop_1") })).toBe("After a purchase");
+    expect(isPaySource(paySource("Prop:With/Anything"))).toBe(true);
+    expect(isPaySource("pay.short")).toBe(false);
+    // Usage reads KIFF's run record the same way.
+    expect(fromWords("api", undefined, "agent", "fr")).toBe("Transmis par Coach");
+    expect(fromWords("api", paySource("prop_1"), undefined, "de")).toBe("Nach einem Kauf");
+    // A person's chat still reads as their chat, and a schedule as its schedule.
+    expect(fromWords("api", undefined, "member")).toBe("From its chat");
+    expect(fromWords("schedule", undefined, "agent")).toBe("Its schedule");
+  });
+
+  it("in a right-to-left language, each new line opens with its own script, so it lays out right to left", () => {
+    const rtl = /^[^\p{L}]*[\p{Script=Arabic}\p{Script=Hebrew}]/u;
+    for (const lang of ["ar", "he", "ur"] as const) {
+      const w = wordsIn(lang);
+      for (const line of [w.from_coach, w.from_retry, w.from_pay]) expect(line, `${lang}: ${line}`).toMatch(rtl);
+    }
   });
 });
 

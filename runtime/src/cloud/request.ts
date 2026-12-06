@@ -9,7 +9,7 @@ import type { DeliveryView } from "./delivery.js";
 import type { Sent } from "./doors/model.js";
 import { foldRetried, stepWords, type ToolTitles } from "./steps.js";
 import { failedLine, requestOf, type RequestView, timeIn, whenIn } from "./work.js";
-import { handoffTaf, isHandoffSource } from "./runsource.js";
+import { handoffTaf, isHandoffSource, isPaySource, isRetrySource } from "./runsource.js";
 import { answerOf } from "./plain.js";
 
 /** One step of a request: what happened, and a line under it with its time, written in the account's zone. */
@@ -75,6 +75,11 @@ export function fromWords(trigger: string | undefined, source: string | undefine
   if (requesterKind === "door" || (source && DOOR[source])) return w.from_door(source === "email" ? w.door_name("email", "email") : DOOR[source ?? ""]);
   if (trigger === "schedule" || trigger === "cron") return w.from_schedule;
   if (requesterKind === "member") return w.from_chat;
+  // Coach's task for the taf (handler.ts start_run, asked as an agent), tafs cloud trying a delivery again (delivery.ts),
+  // and a pay's turn saying a purchase's outcome (payoutcome.ts): none of them is a Run now nobody tapped.
+  if (requesterKind === "agent") return w.from_coach;
+  if (isRetrySource(source)) return w.from_retry;
+  if (isPaySource(source)) return w.from_pay;
   return w.from_run_now;
 }
 
