@@ -1759,6 +1759,22 @@ class AppModel(
    */
   suspend fun refresh(retry: Boolean = false) = withContext(NonCancellable) { refreshNow(retry) }
 
+  /** The language tafs cloud's lines on screen were read in; null before the first screen. */
+  private var linesLanguage: String? = null
+
+  /**
+   * The screen's language, each time a screen is made: tafs cloud words its lines (Home's headline, Needs you) in the language a
+   * request names, so after a change of language they're read again in the new one, never left in the old one (signed in to
+   * KIFF; the sample's lines are the app's own). True when the language changed.
+   */
+  fun screenLanguage(language: String): Boolean {
+    val was = linesLanguage
+    linesLanguage = language
+    if (was == null || was == language) return false
+    if (_state.value.mode == Mode.kiff) viewModelScope.launch { refresh() }
+    return true
+  }
+
   private suspend fun refreshNow(retry: Boolean) {
     if (_state.value.mode != Mode.kiff) return
     // Any refresh but the app's own try again (back in the app, a pull) starts the tries over.

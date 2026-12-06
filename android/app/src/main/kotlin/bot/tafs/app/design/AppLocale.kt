@@ -101,12 +101,35 @@ object AppLocale {
       runCatching { stored(preferences(context)) }.getOrNull()
     }
 
-  /** [base] in the kept language on Android 11 and 12; as it is on 13+, where Android does this, or with none kept. */
+  /**
+   * [base] in the kept language: on Android 11 and 12 the one kept here; on 13+ Android's per-app language, which Android
+   * normally applies itself, so [base] comes back as it is. Some phones (an OPPO on Android 15) keep the per-app language
+   * without making the app's contexts in it, so where [base] isn't in it, it's made so here. None kept: [base] as it is.
+   */
   fun wrap(base: Context): Context {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return base
-    val tag = runCatching { stored(preferences(base)) }.getOrNull() ?: return base
+    val tag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      runCatching { fromLocales(base.getSystemService(LocaleManager::class.java)?.applicationLocales?.toLanguageTags().orEmpty()) }.getOrNull()
+    } else {
+      runCatching { stored(preferences(base)) }.getOrNull()
+    } ?: return base
+    if (!differs(base.resources.configuration.locales.toLanguageTags(), tag)) return base
     return base.createConfigurationContext(Configuration(base.resources.configuration).apply { setLocales(LocaleList.forLanguageTags(tag)) })
   }
+
+  /** Whether a context in [shown] (`LocaleList.toLanguageTags`) isn't in [tag], as tafs ships it. */
+  internal fun differs(shown: String, tag: String): Boolean = known(shown.split(',').firstOrNull()) != known(tag)
+
+  /**
+   * After a pick on Android 13+, whether the screen still shows another language than [next] (null: the phone's, [phone]), so
+   * Android didn't recreate it and the app does. A phone language tafs doesn't ship is never a reason to recreate.
+   */
+  internal fun stale(shown: String, next: String?, phone: String?): Boolean {
+    val expected = next ?: known(phone) ?: return false
+    return differs(shown, expected)
+  }
+
+  /** How long Android gets to recreate the screen after a pick before the app does it itself. */
+  private const val RECREATE_CHECK_MS = 600L
 
   /**
    * A choice kept on Android 11 or 12 before the phone moved to 13: handed to Android's per-app language once, so the app keeps
@@ -135,6 +158,12 @@ object AppLocale {
       Res.install(words(activity, next))
       // Android keeps it, and recreates the screen in it: MainActivity installs the words again from its own configuration.
       activity.getSystemService(LocaleManager::class.java)?.applicationLocales = next?.let { LocaleList.forLanguageTags(it) } ?: LocaleList.getEmptyLocaleList()
+      // Some phones keep it without recreating the screen (an OPPO on Android 15): then the app does. Where Android did, this
+      // screen is gone by now and nothing happens twice.
+      activity.window?.decorView?.postDelayed({
+        val phone = Resources.getSystem().configuration.locales.takeIf { !it.isEmpty }?.get(0)?.toLanguageTag()
+        if (!activity.isFinishing && !activity.isDestroyed && stale(activity.resources.configuration.locales.toLanguageTags(), next, phone)) activity.recreate()
+      }, RECREATE_CHECK_MS)
     } else {
       keep(preferences(activity), next)
       Res.install(words(activity, next))
