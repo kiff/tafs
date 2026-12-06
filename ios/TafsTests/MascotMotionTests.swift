@@ -20,6 +20,7 @@ final class MascotMotionTests: XCTestCase {
     }
 
     /// Home's look: absent is no look (the app moves it simple); one of another shape is no look either, never a failed Home.
+    @MainActor
     func testHomesLookIsReadWithoutEverFailingHome() throws {
         func home(_ look: String) throws -> TafsCloud.Home {
             try KIFFClient.decoder.decode(TafsCloud.Home.self, from: Data(#"{"tafs":[],"others":[],"removing":[]\#(look)}"#.utf8))
