@@ -174,3 +174,19 @@ test("an audio frame of an odd size ends the call", async () => {
   r.ws.send(new Uint8Array(3));
   await until(() => r.got.some((m) => (m as { type?: string }).type === "ended"));
 });
+
+test("a hang-up while Voice Live is opening closes it, and the call's end is still reported", async () => {
+  let closed = 0;
+  let letOpen: () => void = () => undefined;
+  const openVoice: OpenVoice = async () => {
+    await new Promise<void>((ok) => (letOpen = ok));
+    return { send: () => undefined, close: () => void closed++ };
+  };
+  const r = await relay({ openVoice });
+  r.ws.send(hello);
+  await until(() => r.apis.calls.some((c) => c.path === "/v1/voice/redeem"));
+  r.ws.close();
+  await until(() => r.apis.calls.some((c) => c.path.endsWith("/end")));
+  letOpen();
+  await until(() => closed === 1);
+});

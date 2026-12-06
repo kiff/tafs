@@ -92,6 +92,8 @@ export class RelayCall {
   private timers: NodeJS.Timeout[] = [];
   private ended = false;
   private hello = false;
+  /** Frees the wait for Voice Live's session, also when the call ends first. */
+  private ready: () => void = () => undefined;
 
   constructor(private readonly app: Socket, private readonly d: RelayDeps) {
     this.timers.push(setTimeout(() => {
@@ -156,11 +158,10 @@ export class RelayCall {
     this.link = new CallLink(this.d.endpoints, voiceSession, call, f);
     try {
       const open = this.d.openVoice ?? openVoiceLive;
-      let ready!: () => void;
-      const updated = new Promise<void>((ok) => (ready = ok));
-      this.voice = await open(liveURL(this.d.live), await this.d.voiceToken(), {
+      const updated = new Promise<void>((ok) => (this.ready = ok));
+      const voice = await open(liveURL(this.d.live), await this.d.voiceToken(), {
         event: (ev) => {
-          if (ev.type === "session.updated") ready();
+          if (ev.type === "session.updated") this.ready();
           this.fromVoice(ev);
         },
         closed: (code) => {
@@ -168,6 +169,9 @@ export class RelayCall {
           void this.end("error");
         },
       });
+      // The call ended while Voice Live was opening: its socket closes here, never left open.
+      if (this.ended) return void voice.close();
+      this.voice = voice;
       this.voice.send(liveSession(this.d.live, call.lang));
       await Promise.race([updated, new Promise((_, no) => this.timers.push(setTimeout(() => no(new Error("voice_session")), VOICE_OPEN_MS)))]);
     } catch (err) {
@@ -216,6 +220,7 @@ export class RelayCall {
     if (this.ended) return;
     this.ended = true;
     this.timers.forEach((t) => clearTimeout(t));
+    this.ready();
     this.engine?.close();
     const seconds = this.seconds();
     this.toApp({ type: "ended", reason });

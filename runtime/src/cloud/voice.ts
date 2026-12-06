@@ -103,6 +103,8 @@ interface ConsentRecord {
   lang: string;
   given_at: string;
   withdrawn_at?: string;
+  /** When a later yes took its place without a withdrawal (a new version's words, or the same again). */
+  superseded_at?: string;
   earlier?: ConsentRecord[];
 }
 
@@ -166,9 +168,13 @@ export async function giveVoiceConsent(deps: VoiceDeps, me: KIFFIdentity, body: 
   if (body.version !== VOICE_CONSENT_VERSION || !shown) {
     throw new VoiceRefusal(409, "consent_changed", "the voice consent's words changed: read them again", { words: voiceConsentWords(lang) });
   }
-  // Each earlier yes is kept with when it was withdrawn: who allowed what, and from when to when.
+  // Every earlier yes is kept with when it ended, withdrawn or replaced by this one: who allowed what, and from when to when.
   const before = await consentOf(deps, me);
-  const earlier = before ? [...(before.earlier ?? []), { ...before, earlier: undefined }].filter((c) => c.withdrawn_at).map(({ earlier: _, ...c }) => c) : [];
+  const earlier: ConsentRecord[] = [];
+  if (before) {
+    const { earlier: kept, ...last } = before;
+    earlier.push(...(kept ?? []), last.withdrawn_at ? last : { ...last, superseded_at: now.toISOString() });
+  }
   await deps.store.put(keys.consent(me.tenantID, me.subject), {
     version: VOICE_CONSENT_VERSION, sha256: shown.sha256, lang: shown.lang, given_at: now.toISOString(), ...(earlier.length ? { earlier } : {}),
   } satisfies ConsentRecord);

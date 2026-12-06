@@ -167,6 +167,19 @@ describe("consent A for voice calls", () => {
       earlier: [{ version: VOICE_CONSENT_VERSION, sha256: words.sha256, lang: "de", given_at: T0.toISOString(), withdrawn_at: "2026-12-06T09:01:00.000Z" }],
     });
   });
+
+  it("keeps a yes that was never withdrawn when a later one takes its place, with when", async () => {
+    const w = world();
+    const de = voiceConsentWords("de");
+    const fr = voiceConsentWords("fr");
+    await w.call("POST", "/v1/me/voice/consent", { token: "ana", body: { version: de.version, sha256: de.sha256 } });
+    w.later(60_000);
+    await w.call("POST", "/v1/me/voice/consent", { token: "ana", body: { version: fr.version, sha256: fr.sha256 } });
+    expect(await w.store.get("t_acme#voice-consent#u_ana")).toEqual({
+      version: VOICE_CONSENT_VERSION, sha256: fr.sha256, lang: "fr", given_at: "2026-12-06T09:01:00.000Z",
+      earlier: [{ version: VOICE_CONSENT_VERSION, sha256: de.sha256, lang: "de", given_at: T0.toISOString(), superseded_at: "2026-12-06T09:01:00.000Z" }],
+    });
+  });
 });
 
 describe("starting a voice call", () => {
