@@ -240,18 +240,19 @@ export interface MintInput {
   now: Date;
 }
 
-/** Which line each start refusal says (VOICE_REFUSAL_LINES); voice_credits is picked by the account's kind. */
+/** Which line each start refusal says (VOICE_REFUSAL_LINES). */
 const REFUSAL_LINE: Readonly<Record<string, keyof VoiceRefusalLines>> = {
   no_plan: "no_plan", company_limit: "company_limit", voice_unavailable: "unavailable", voice_day_used: "day_used",
+  voice_credits: "no_credits",
 };
 
 /**
  * A start refusal's sentence in the app's language (its base language, else English), or undefined for a refusal with no
- * approved words, which keeps only its English error. A Company account's voice_credits says that its calls stop at its
- * credits and who can let them use the spend limit; anyone else's, that their minutes and credits are used.
+ * approved words, which keeps only its English error. voice_credits says the minutes and credits are used, on every plan:
+ * Company's line names the setting that lets calls use the spend limit, which no screen offers yet.
  */
-export function voiceRefusalLine(code: string, lang: string, company: boolean): string | undefined {
-  const key = code === "voice_credits" ? (company ? "no_credits_company" : "no_credits") : REFUSAL_LINE[code];
+export function voiceRefusalLine(code: string, lang: string): string | undefined {
+  const key = REFUSAL_LINE[code];
   if (!key) return undefined;
   const pick = (l: string) => (Object.hasOwn(VOICE_REFUSAL_LINES, l) ? l : undefined);
   const chosen = pick(lang) ?? pick(lang.split("-")[0] ?? "") ?? "en";
@@ -268,7 +269,7 @@ export async function mintCall(deps: VoiceDeps, input: MintInput) {
     return await mintChecked(deps, input);
   } catch (err) {
     if (!(err instanceof VoiceRefusal) || err.extra?.line !== undefined) throw err;
-    const line = voiceRefusalLine(err.code, input.lang, input.me.accountKind === "company");
+    const line = voiceRefusalLine(err.code, input.lang);
     throw line ? new VoiceRefusal(err.status, err.code, err.message, { ...err.extra, line }) : err;
   }
 }

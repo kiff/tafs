@@ -412,10 +412,10 @@ describe("the call's hold", () => {
       w.mintAnswer(() => new Response(JSON.stringify({ error }), { status: 402 }));
       for (const lang of ["en", "fr", "ar"]) expect(await start(lang)).toMatchObject({ code, line: VOICE_REFUSAL_LINES[lang]![line] });
     }
-    // A Company account's voice stops at its credits, and who manages billing can let it use the spend limit.
+    // The account's kind is the dashboard's choice, not the plan: a company-kind account reads the same line as anyone, which
+    // offers no setting its plan may not have.
     w.mintAnswer(() => new Response(JSON.stringify({ error: "voice_credits" }), { status: 402 }));
-    expect(await start("fr", "co")).toMatchObject({ code: "voice_credits", line: VOICE_REFUSAL_LINES.fr!.no_credits_company });
-    expect(VOICE_REFUSAL_LINES.fr!.no_credits_company).not.toBe(VOICE_REFUSAL_LINES.fr!.no_credits);
+    expect(await start("fr", "co")).toMatchObject({ code: "voice_credits", line: VOICE_REFUSAL_LINES.fr!.no_credits });
     // A region reads its base language; one with no lines reads English; the English error stays beside it.
     expect(await start("pt-BR")).toMatchObject({ line: VOICE_REFUSAL_LINES["pt-BR"]!.no_credits });
     expect(await start("de-AT")).toMatchObject({ line: VOICE_REFUSAL_LINES.de!.no_credits });
@@ -430,11 +430,11 @@ describe("the call's hold", () => {
     await w.store.put("t_acme#voice-day#2026-12-06", VOICE.daySeconds - 30);
     expect(await start("de")).toMatchObject({ code: "voice_day_used", line: VOICE_REFUSAL_LINES.de!.day_used });
     // Consent A keeps its words as they are: no line.
-    expect(voiceRefusalLine("consent_a", "fr", false)).toBeUndefined();
+    expect(voiceRefusalLine("consent_a", "fr")).toBeUndefined();
   });
 
   it("has every refusal line in every language the call's words are written in", () => {
-    const keys = ["no_plan", "company_limit", "unavailable", "day_used", "no_credits", "no_credits_company"];
+    const keys = ["no_plan", "company_limit", "unavailable", "day_used", "no_credits"];
     expect(Object.keys(VOICE_REFUSAL_LINES).length).toBeGreaterThanOrEqual(44);
     for (const [lang, lines] of Object.entries(VOICE_REFUSAL_LINES)) {
       expect(Object.keys(lines).sort(), lang).toEqual([...keys].sort());
@@ -598,7 +598,7 @@ describe("the call's contract", () => {
     const companyLimit = await poor.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: { lang: "en-GB" } });
     // The ticket and the call's id are random each time: fixed here, with their shape kept.
     const fixed = { ...minted.body, call: "<call id>", ticket: "<ticket: 43 base64url characters, once, within 60 s>" };
-    contract("voice-call", "A voice call with a taf, as every app starts it: consent A read in the app's language and given (409 consent_changed when the words or version aren't the ones in force), the start (POST /v1/tafs/{id}/voice/session) and its refusals by code. The start says how long the call may last (`max_seconds`), the plan's included voice seconds left this period before it (`included_seconds_left`) and the credits a minute past them (`credits_per_minute`); 402 voice_credits when there aren't enough for a minute's call, 402 company_limit when a Company account's calls go past its credits and its monthly spend limit is reached, 402 no_plan without a plan. A refusal that has its words (no_plan, company_limit, voice_credits, voice_unavailable, voice_day_used) also carries `line`, its sentence in the app's language (Accept-Language, its base language, else English), for the app to show as it is; voice_credits says a Company account's or anyone else's. The app opens the relay's socket at `url` and sends {type: hello, ticket, voice_session} first, within 5 s; contracts/voice-call-socket.json has the socket's messages.", {
+    contract("voice-call", "A voice call with a taf, as every app starts it: consent A read in the app's language and given (409 consent_changed when the words or version aren't the ones in force), the start (POST /v1/tafs/{id}/voice/session) and its refusals by code. The start says how long the call may last (`max_seconds`), the plan's included voice seconds left this period before it (`included_seconds_left`) and the credits a minute past them (`credits_per_minute`); 402 voice_credits when there aren't enough for a minute's call, 402 company_limit when a Company account's calls go past its credits and its monthly spend limit is reached, 402 no_plan without a plan. A refusal that has its words (no_plan, company_limit, voice_credits, voice_unavailable, voice_day_used) also carries `line`, its sentence in the app's language (Accept-Language, its base language, else English), for the app to show as it is. The app opens the relay's socket at `url` and sends {type: hello, ticket, voice_session} first, within 5 s; contracts/voice-call-socket.json has the socket's messages.", {
       consent_read: consentRead.body,
       consent_given: given.body,
       consent_changed: { status: changed.status, code: changed.body.code },

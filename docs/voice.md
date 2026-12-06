@@ -32,8 +32,8 @@ Talk button and the call follow once the call's words are in `app/strings`.
    which reaches only this taf, with the call's hold for the day's minutes left: the plan's included voice seconds
    first, then credits at 20 a minute (`402 voice_credits` or `402 no_plan` when a minute's call isn't covered, and `402 company_limit` when a Company account's calls go past its credits and its monthly spend limit is reached). Each of
    these, and `voice_unavailable` and `429 voice_day_used`, also carries `line`: its sentence in the app's language
-   (`Accept-Language`, its base language, else English), for the app to show as it is. On `voice_credits` it's a Company
-   account's (its calls stop at its credits; whoever manages billing can let them use the spend limit) or anyone else's.
+   (`Accept-Language`, its base language, else English), for the app to show as it is. On `voice_credits` it's the same
+   on every plan: the minutes and credits are used; add a pack or wait for the plan to renew.
    Other refusals carry only their code and English error. A session with no hold starts no call. It answers the relay's address, a one-time ticket (60 s), that session, how
    long the call may last, the included seconds left and the credits a minute. It keeps only hashes of the ticket
    and the session, and the hold's key in the call's record, never in an answer or a log.
