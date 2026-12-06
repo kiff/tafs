@@ -70,8 +70,8 @@ import { servedTitles } from "./served-names.js";
 import { attachWhys, coachGuard, CONNECTION_TOOL, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { withoutMarks } from "./plain.js";
-import { actOnCase, doorCaseView, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
-import { addAPIDoor, addDoor, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, placesOf, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair } from "./doors/doors.js";
+import { actOnCase, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
+import { addAPIDoor, addDoor, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, placesOf, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
 import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn } from "./doors/api.js";
 import { type APIDraft, doorKeys } from "./doors/model.js";
@@ -1026,7 +1026,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     return { consent: pageConsentView(await pageConsentOf(deps.coach, me.tenantID, me.subject)) };
   }
   if (parts[1] === "me" && parts.length === 4 && parts[2] === "chats" && parts[3] === "export" && method === "GET") {
-    return exportChats(await person(event, deps), deps);
+    return exportChats(event, await person(event, deps), deps);
   }
   if (parts[1] !== "tafs" && parts[1] !== "setup") throw new HTTPError(404, "not found");
 
@@ -5041,12 +5041,19 @@ interface ExportedChat {
  * portability (GDPR Articles 15 and 20). Their own chats and trials with
  * every taf of the account, Coach's included, archived ones too, with what kiff/agents
  * still keeps of them (30 days), the names of the files they attached, and their own
- * notes. Never another person's chats, a door's, or a taf's job runs: only the person
- * reads their own, and an admin can't export it for them. Answers the data as JSON, and
- * `readable`, the same as text.
+ * notes. Never another person's chats or a taf's job runs: only the person reads their own,
+ * and an admin can't export it for them. With them, for each taf the person manages (an
+ * admin, every one), its doors' cases (doors/cases.ts exportedCases): a stranger's mail,
+ * kept for the people who manage the taf, so never in another member's export. Answers the
+ * data as JSON, and `readable`, the same as text.
  */
-async function exportChats(me: KIFFIdentity, deps: Deps): Promise<unknown> {
+async function exportChats(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<unknown> {
   const mine = ownerKey(me);
+  // Who manages which taf (as managesTaf reads it), from KIFF once and only if a taf has cases. A read that fails fails
+  // the export, as a chat that can't be read does: an export is complete or it isn't given, never short of a taf's cases.
+  let access: ReturnType<typeof readAccess> | undefined;
+  const manages = async (taf: Taf) => !taf.kiffAgent ? me.capabilities.includes("cards.manage")
+    : (await (access ??= readAccess(bearer(event), deps.fetch, deps.kiffBase))).get(taf.kiffAgent)?.manage === true;
   const tafs = (await deps.tafs.list(me.tenantID)).filter((t) => !t.removing);
   const out = await Promise.all(tafs.map(async (taf) => {
     // The person's own sessions alone, so a taf's job runs never crowd their chats out of the list.
@@ -5069,14 +5076,23 @@ async function exportChats(me: KIFFIdentity, deps: Deps): Promise<unknown> {
     }
     const notes = (await agentsCall(() => deps.agents.memories(me.tenantID, taf.id, mine)))
       .filter((n) => n.scope).map((n) => ({ name: n.name, text: n.text, updated: iso(n.updated) }));
-    return { id: taf.id, name: taf.job === SETUP_JOB ? "Coach" : taf.name, chats: chats.sort((a, b) => a.started.localeCompare(b.started)), notes };
+    // Read first, so a taf with none asks KIFF nothing; then only for someone who manages the taf.
+    const kept = deps.doors ? await exportedCases(doorContext(deps), me.tenantID, taf.id) : [];
+    const doorCases = kept.length && await manages(taf) ? kept : [];
+    return {
+      id: taf.id, name: taf.job === SETUP_JOB ? "Coach" : taf.name, chats: chats.sort((a, b) => a.started.localeCompare(b.started)), notes,
+      ...(doorCases.length ? { door_cases: doorCases } : {}),
+    };
   }));
-  const data = { exported_at: (deps.now?.() ?? new Date()).toISOString(), account: me.tenantID, person: me.subject, tafs: out.filter((t) => t.chats.length || t.notes.length) };
+  const data = {
+    exported_at: (deps.now?.() ?? new Date()).toISOString(), account: me.tenantID, person: me.subject,
+    tafs: out.filter((t) => t.chats.length || t.notes.length || t.door_cases?.length),
+  };
   return { ...data, readable: readableExport(data) };
 }
 
 /** The export as text a person reads: each taf, its chats in order, then their notes. */
-export function readableExport(data: { exported_at: string; tafs: Array<{ name: string; chats: ExportedChat[]; notes: Array<{ name: string; text: string; updated: string }> }> }): string {
+export function readableExport(data: { exported_at: string; tafs: Array<{ name: string; chats: ExportedChat[]; notes: Array<{ name: string; text: string; updated: string }>; door_cases?: ExportedCase[] }> }): string {
   const lines = [`Your tafs chats, exported ${data.exported_at}`, ""];
   if (!data.tafs.length) lines.push("You have no chats or notes in tafs.");
   for (const taf of data.tafs) {
@@ -5092,6 +5108,18 @@ export function readableExport(data: { exported_at: string; tafs: Array<{ name: 
     if (taf.notes.length) {
       lines.push(`## Your notes with ${taf.name}`, "");
       for (const n of taf.notes) lines.push(`${n.name} (updated ${n.updated}):`, n.text, "");
+    }
+    for (const c of taf.door_cases ?? []) {
+      const writer = c.name ? `${c.name} <${c.from}>` : c.from;
+      lines.push(`## Mail thread with ${writer}${c.subject ? `: ${c.subject}` : ""}${c.closed ? ` (${c.closed.how === "archive" ? "archived" : "closed"} ${c.closed.at})` : ""}`, "");
+      for (const m of c.messages) {
+        const who = m.dir === "in" ? (m.name ? `${m.name} <${m.from}>` : m.from) : m.by === "owner" ? "You" : taf.name;
+        lines.push(`${m.at} ${who} to ${m.to}:`, ...(m.subject ? [`Subject: ${m.subject}`] : []), m.text ?? "(no text kept)");
+        for (const a of m.attachment_names ?? []) lines.push(`[attached: ${a}]`);
+        if (m.attachments > (m.attachment_names?.length ?? 0)) lines.push(`[${m.attachments} attachments, not kept]`);
+        lines.push("");
+      }
+      if (c.proposal) lines.push(`${taf.name} proposed: ${c.proposal.kind}${c.proposal.reason ? `, ${c.proposal.reason}` : ""} (${c.proposal.at})`, "");
     }
   }
   return lines.join("\n");
@@ -15299,9 +15327,9 @@ async function logoRoute(key: string, deps: Deps): Promise<PageResponse> {
 /** The taf's open knocks, for its thread: someone without a key wrote, and waits for the owner. */
 async function openKnocks(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<{ knocks?: unknown[] }> {
   if (!deps.doors) return {};
-  // A knock a case covers is on its case only, as in the doors read (cases.ts onCases).
-  const covered = await onCases(doorContext(deps), me.tenantID, taf.id).catch(() => ({ knocks: new Set<string>() }));
-  const knocks = (await knocksOf(deps.doors.store, me.tenantID, taf.id).catch(() => [])).filter((k) => k.state === "open" && !covered.knocks.has(k.id));
+  // A knock a case covers is marked with its case, as in the doors read (doors.ts withCase).
+  const covered = await onCases(doorContext(deps), me.tenantID, taf.id).catch(() => ({ knocks: new Map<string, string>() }));
+  const knocks = (await knocksOf(deps.doors.store, me.tenantID, taf.id).catch(() => [])).filter((k) => k.state === "open").map((k) => withCase(k, covered.knocks.get(k.id)));
   return knocks.length ? { knocks } : {};
 }
 
