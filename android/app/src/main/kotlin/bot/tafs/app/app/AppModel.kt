@@ -194,6 +194,8 @@ data class TafDoors(
   val cases: List<bot.tafs.app.kiff.CaseRow> = emptyList(),
   /** The case open on Activity, read whole: its messages, the taf's proposal and the actions allowed now. */
   val openCase: bot.tafs.app.kiff.CaseView? = null,
+  /** Why the mail threads couldn't be read: the last list stays, and this says it may be out of date. Null once a read goes. */
+  val casesError: String? = null,
   /** The door tools and their Cards still to give (`send_connect`), as tafs cloud last read them; null when nothing's to give. */
   val sendConnect: bot.tafs.app.kiff.DoorSendConnect? = null,
   /** Why giving them didn't go, in the app's or tafs cloud's words. */
@@ -9229,10 +9231,12 @@ class AppModel(
         if (generation != accountGeneration) return
         // A change sent since this read began: its answer is newer than this read. Drop the read; nothing is wiped.
         if ((doorChanges[tafId] ?: 0) != changes) return
-        // The mail threads beside them: a read that fails leaves the last list, and the doors read stands on its own.
-        val cases = try { cloud.cases(cloudId).cases } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+        // The mail threads beside them: a read that fails leaves the last list and says so, and the doors read stands on its own.
+        // While cases are kept the doors read leaves out what a case covers, so a silent failure would hide those mails.
+        var casesError: String? = null
+        val cases = try { cloud.cases(cloudId).cases } catch (e: CancellationException) { throw e } catch (e: Exception) { casesError = ErrorWords.of(e); null }
         if (generation != accountGeneration || (doorChanges[tafId] ?: 0) != changes) return
-        updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, cases = cases ?: it.cases, sendConnect = read.sendConnect, loaded = true, error = null) }
+        updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, cases = cases ?: it.cases, casesError = casesError, sendConnect = read.sendConnect, loaded = true, error = null) }
         return
       } catch (e: CancellationException) {
         throw e
@@ -9626,6 +9630,8 @@ class AppModel(
         val own = text?.takeIf { it.isNotBlank() } ?: return false
         bot.tafs.app.kiff.DoorCases.body("reply_myself", text = own, textSha256 = bot.tafs.app.kiff.DoorCases.textSha256(own))
       }
+      // The owner's words for the taf, as a knock's Do it carries them.
+      "do_it" -> bot.tafs.app.kiff.DoorCases.body("do_it", say = text?.trim())
       else -> bot.tafs.app.kiff.DoorCases.body(action.id)
     }
     val signature = if (action.signs) {

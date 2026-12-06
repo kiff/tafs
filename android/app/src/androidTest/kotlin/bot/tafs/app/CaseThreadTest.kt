@@ -13,6 +13,7 @@ import bot.tafs.app.kiff.DoorCases
 import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.views.CaseThread
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -77,5 +78,18 @@ class CaseThreadTest {
     rule.onNodeWithTag("case-action-edit").performScrollTo().performClick()
     rule.onNodeWithTag("case-draft-edit").performScrollTo().assertIsDisplayed()
     rule.onAllNodesWithTag("case-draft-text").assertCountEquals(0)
+  }
+
+  @Test fun doItOpensTheOwnersWordsFirstThenSendsThem() {
+    val taken = mutableListOf<Pair<String, String?>>()
+    rule.setContent { TafsTheme { CaseThread(view("""[{"id":"do_it","label":"Do it"}]"""), busy = false, error = null) { a, t -> taken += a.id to t; true } } }
+    rule.onAllNodesWithTag("case-say").assertCountEquals(0)
+    rule.onNodeWithTag("case-action-do_it").performScrollTo().performClick()
+    rule.onNodeWithTag("case-say").performScrollTo().assertIsDisplayed()
+    assertEquals(emptyList<Pair<String, String?>>(), taken)
+    rule.onNodeWithTag("case-action-do_it").performScrollTo().performClick()
+    rule.waitForIdle()
+    assertEquals(listOf("do_it"), taken.map { it.first })
+    assertTrue(!taken[0].second.isNullOrBlank())
   }
 }

@@ -285,6 +285,8 @@ fun KnocksPanel(taf: Taf, state: AppState, actions: DoorActions) {
     }
     return
   }
+  // A failed read of the threads keeps the last list and says so: what a case covers shows nowhere else.
+  doors.casesError?.let { Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("cases-error")) }
   doors.cases.forEach { row -> CaseRowCard(row) { scope.launch { actions.openCase(taf.id, row.id) } } }
   // Replies the taf wrote to someone outside, held for the owner: the exact text that would go, then Send or Don't send, in
   // tafs cloud's words. One from a tafs cloud that sends no words isn't drawn: the app has none of its own for it.

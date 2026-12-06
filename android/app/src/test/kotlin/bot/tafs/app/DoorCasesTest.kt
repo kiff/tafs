@@ -1,13 +1,21 @@
 package bot.tafs.app
 
 import bot.tafs.app.kiff.CaseAction
+import bot.tafs.app.kiff.CaseProposal
+import bot.tafs.app.kiff.CaseReason
 import bot.tafs.app.kiff.CaseDraft
 import bot.tafs.app.kiff.CaseList
 import bot.tafs.app.kiff.CaseView
 import bot.tafs.app.kiff.DoorCases
 import bot.tafs.app.kiff.KiffClient
+import java.io.File
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -112,5 +120,41 @@ class DoorCasesTest {
     assertEquals(setOf("send", "reply_myself"), DoorCases.SIGNED)
     assertEquals("""{"action":"archive"}""", String(DoorCases.body("archive")))
     assertEquals("""{"action":"do_it","say":"Yes, go ahead"}""", String(DoorCases.body("do_it", say = "Yes, go ahead")))
+  }
+
+  /** A contract tafs cloud's own tests write (runtime/test/contract.ts), its `answer`. */
+  private fun contract(name: String) = KiffClient.json.parseToJsonElement(File("../../contracts/$name").readText()).jsonObject["answer"]!!
+
+  @Test fun theCaseContractReadsWholeAndDrawsEveryActionItOffers() {
+    val answer = contract("door-case.json").jsonObject
+    val c = KiffClient.json.decodeFromJsonElement(CaseView.serializer(), answer["case"]!!)
+    assertTrue(c.messages.isNotEmpty())
+    assertNotNull(DoorCases.reasonShown(c.proposal))
+    // The draft as served is the draft this phone hashes: Send can sign it.
+    assertTrue(DoorCases.drawnAsServed(c.proposal!!.draft!!))
+    // Every action the contract offers is one this build draws, in its order; the signed ones carry their prompt.
+    assertEquals(c.actions.map { it.id }, DoorCases.drawn(c).map { it.id })
+    assertTrue(c.actions.filter { it.signs }.all { !it.prompt.isNullOrBlank() })
+  }
+
+  @Test fun everyHashInTheContractIsThisPhonesHashOfThatText() {
+    val rows = contract("door-case.json").jsonObject["text_sha256"]!!.jsonArray
+    assertTrue(rows.isNotEmpty())
+    for (row in rows) {
+      val o = row as JsonObject
+      val text = o["text"]!!.jsonPrimitive.content
+      assertEquals(text, o["text_sha256"]!!.jsonPrimitive.content, DoorCases.textSha256(text))
+    }
+  }
+
+  @Test fun theTafsReasonIsShownExactlyAsTafsCloudServesIt() {
+    val rows = contract("door-case-reason.json").jsonArray
+    assertTrue(rows.isNotEmpty())
+    for (row in rows) {
+      val text = row.jsonObject["text"]!!.jsonPrimitive.content
+      val p = CaseProposal(kind = "draft", reason = CaseReason(by = "taf", label = "Note from Refunds", text = text))
+      // Drawn as given: the app neither cleans nor rewrites it (an empty one isn't drawn at all).
+      assertEquals(text.ifBlank { null }, DoorCases.reasonShown(p)?.text)
+    }
   }
 }

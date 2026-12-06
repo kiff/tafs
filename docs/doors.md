@@ -683,5 +683,7 @@ reads `{cases: []}`.
   its label (only one marked `by: "taf"`), then the draft, and only the buttons in `actions` that this build can take. An
   action it doesn't know isn't drawn. A signed action is drawn only with its `prompt`, and Edit only beside Send. Send signs
   the phone's own SHA-256 of the exact text it drew, and nothing when that isn't `text_sha256`, or the owner's edit and its
-  hash. Edit opens the draft in a field, and Connect an app opens Connect apps. After an action, or a refusal, the thread and
-  the list are read again.
+  hash. Edit opens the draft in a field, and Connect an app opens Connect apps. Do it opens the owner's words for the taf
+  first, as a knock's Do it does, and sends them as `say`. After an action, or a refusal, the thread and the list are read
+  again. A cases read that fails keeps the last list and says it couldn't be read, since what a case covers shows nowhere
+  else.
