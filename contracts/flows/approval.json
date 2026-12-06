@@ -109,7 +109,7 @@
   "open": [
     {
       "id": "what-a-phone-does-after-window-required",
-      "question": "When tafs cloud refuses a report with `window_required` (the window ended before the report), does a phone sign the report again with its fingerprint, or ask the owner to open the card again? Known so far, on the iPhone: KIFF's own `window_required` during a running step is signed again once with Face ID, outside the window, and with no step running the owner opens the card again; planque's is never signed again. tafs cloud's report route isn't written down for any phone yet."
+      "question": "When tafs cloud refuses a report with `window_required` (the window ended before the report), does a phone sign the report again with its fingerprint, or ask the owner to open the card again? Known so far, on the iPhone: KIFF's own `window_required` during a running step is signed again once with Face ID, outside the window, and with no step running the owner opens the card again; planque's is never signed again. On Android: the window is forgotten and the approval key signs once more, behind the fingerprint; the owner isn't asked to open the card again. tafs cloud's report route isn't written down for the iPhone yet."
     }
   ]
 }
