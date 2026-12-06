@@ -608,7 +608,7 @@ export const ko: Words = {
   case_close: "닫기",
   case_archive: "보관",
   case_undo: "실행 취소",
-  case_pair: "연결",
+  case_pair: "등록",
   case_do_it: "처리하기",
   case_says: (taf: string) => `${taf}의 메모`,
   door_cant_do: (taf: string, who: string) => `${taf}이(가) ${who}의 요청을 처리할 수 없어요: 필요한 앱이 연결되어 있지 않아요. 메시지는 여기서 기다리고 있으며 아직 답장하지 않았어요.`,

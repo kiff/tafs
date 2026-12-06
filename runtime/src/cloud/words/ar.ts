@@ -649,7 +649,7 @@ export const ar: Partial<Words> = {
   case_archive: "أرشفة",
   case_undo: "تراجع",
   case_pair: "إقران",
-  case_do_it: "نفّذ",
+  case_do_it: "تنفيذ",
   case_says: (taf: string) => `ملاحظة ${taf}`,
   door_cant_do: (taf, who) => `لا يمكن لـ ${taf} تنفيذ ما طلبه ${who}: التطبيق الذي يحتاجه غير متصل. رسالته تنتظر هنا، ولم يُرد عليه.`,
   door_cant_finish: (taf, who) => `تعذّر على ${taf} إنهاء ما طلبه ${who}. رسالته تنتظر هنا، ولم يُرد عليه.`,

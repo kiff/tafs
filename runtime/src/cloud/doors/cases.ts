@@ -4,7 +4,7 @@ import { type Words, wordsIn } from "../words/index.js";
 import type { Taf } from "../handler.js";
 import { APPS, type DoorApp } from "./apps.js";
 import { replySubject } from "./email.js";
-import { answerHeldReply, answerKnock, defang, DoorError, type DoorsContext, doorsOf, heldRepliesOf, knocksOf, oneLine, type Owner,
+import { answerHeldReply, answerKnock, defang, heldDraft, DoorError, type DoorsContext, doorsOf, heldRepliesOf, knocksOf, oneLine, type Owner,
   plainText, sentOf, textSHA256, update } from "./doors.js";
 import { type Arrival, DOOR, type Door, doorKeys, type HeldReply, type Knock, type Reply, type ThreadRef } from "./model.js";
 import { cut } from "./text.js";
@@ -15,10 +15,8 @@ import { cut } from "./text.js";
  * knock, the run that answers a key's message and the reply sent all go on one timeline. Its status and its actions
  * are tafs cloud's: the apps draw buttons only from `actions`, never from the status, and never from the taf's words.
  *
- * What a case keeps of the mail itself (the text, attachment names, a reply as sent) is kept only where cases keep mail
- * (DoorsConfig.keepCases), once the privacy page, the door's DPIA and the account export name it. Until
- * then a case keeps who wrote, the subject and what happened, and its timeline reads the text from the knock that
- * already keeps it.
+ * Cases are kept only where they're switched on (DoorsConfig.keepCases), once the privacy page, the door's DPIA and
+ * the account export name what a case keeps. Until then no door message makes a case, and the case routes list none.
  */
 
 /**
@@ -50,7 +48,7 @@ export interface CaseMessage {
   name?: string;
   to: string;
   subject?: string;
-  /** The text, only where cases keep mail; an incoming knock's text is read from the knock. */
+  /** The text: of a message in, cut as a knock's is (none of tafs cloud's own mail); of a reply, as sent. */
   text?: string;
   attachments: number;
   attachment_names?: string[];
@@ -91,12 +89,13 @@ export function caseID(door: string, from: string, threadKey: string): string {
   return `c-${createHash("sha256").update(["case", door, from.toLowerCase(), threadKey].join("\u0000")).digest("base64url").slice(0, 22)}`;
 }
 
-/** Whether cases keep mail here (the text, attachment names, a reply as sent). */
-async function keepsMail(ctx: DoorsContext): Promise<boolean> {
+/** Whether cases are kept here at all: off, no door message makes or changes a case, and the routes list none. */
+export async function casesOn(ctx: DoorsContext): Promise<boolean> {
   return (await ctx.doors.config()).keepCases === true;
 }
 
 async function writeCase(ctx: DoorsContext, tenant: string, taf: string, id: string, change: (c: Case | undefined) => Case | undefined): Promise<Case | undefined> {
+  if (!(await casesOn(ctx))) return undefined;
   const { store } = ctx.doors;
   const until = addDays(ctx.now, DOOR.threadDays);
   const next = await update<Case>(store, doorKeys.case(tenant, taf, id), change, until);
@@ -117,16 +116,16 @@ async function writeCase(ctx: DoorsContext, tenant: string, taf: string, id: str
  * A message that came through a door goes on its case, made if it's the thread's first: as a knock (`knock`), or as a
  * key's message whose run answers it (`run`, added once the run started). A new message opens a closed case again.
  */
-export async function noteArrival(ctx: DoorsContext, tenant: string, taf: string, door: Door, app: DoorApp, a: Arrival, link: { knock?: string; run?: string }): Promise<{ id: string; message: string }> {
+export async function noteArrival(ctx: DoorsContext, tenant: string, taf: string, door: Door, app: DoorApp, a: Arrival, link: { knock?: string; run?: string }): Promise<{ id: string; message: string } | undefined> {
+  if (!(await casesOn(ctx))) return undefined;
   const id = caseID(door.id, a.from, a.threadKey);
   const messageID = createHash("sha256").update(["case-message", a.route, a.from, a.id].join("\u0000")).digest("base64url").slice(0, 16);
-  const keep = await keepsMail(ctx);
-  const names = keep ? (a.attachmentNames ?? []).slice(0, ATTACHMENT_NAMES.most).map((n) => oneLine(n, ATTACHMENT_NAMES.chars)).filter(Boolean) : [];
+  const names = (a.attachmentNames ?? []).slice(0, ATTACHMENT_NAMES.most).map((n) => oneLine(n, ATTACHMENT_NAMES.chars)).filter(Boolean);
   const message: CaseMessage = {
     id: messageID, dir: "in", from: a.from, ...(a.name ? { name: a.name } : {}), to: door.address,
     // tafs cloud's own mail keeps no subject or text anywhere (a sign-in code is in one of them).
     ...(a.subject && !a.ours ? { subject: a.subject } : {}),
-    ...(keep && !a.ours && a.text ? { text: cut(a.text).text } : {}),
+    ...(!a.ours && a.text ? { text: cut(a.text).text } : {}),
     attachments: a.attachments, ...(names.length ? { attachment_names: names } : {}),
     proof: a.spoofed ? "fail" : app.proof === "proven" && a.proven ? "pass" : "none",
     ...(a.ours ? { ours: true as const } : {}),
@@ -168,14 +167,13 @@ export async function noteRunEnded(ctx: DoorsContext, tenant: string, taf: strin
   });
 }
 
-/** A reply that went out through the door goes on its case: as sent, where cases keep mail. */
+/** A reply that went out through the door goes on its case, as sent. */
 export async function noteSent(ctx: DoorsContext, tenant: string, taf: string, door: Door, reply: Reply, text: string, by: "taf" | "owner"): Promise<void> {
   if (!reply.case) return;
-  const keep = await keepsMail(ctx);
   await writeCase(ctx, tenant, taf, reply.case, (c) => {
     if (!c) return undefined;
     c.messages = [...c.messages, {
-      dir: "out" as const, from: door.address, to: reply.to, subject: replySubject(reply.subject), ...(keep ? { text } : {}),
+      dir: "out" as const, from: door.address, to: reply.to, subject: replySubject(reply.subject), text,
       attachments: 0, by, ...(reply.run ? { run: reply.run } : {}), at: ctx.now.toISOString(),
     }].slice(-CASE_MESSAGES);
     c.at = ctx.now.toISOString();
@@ -198,11 +196,11 @@ export async function removeCases(ctx: DoorsContext, tenant: string, taf: string
 
 /**
  * The taf's one-line reason, as every app shows it (its three guards): plain text on one line, no
- * control, line-separator or direction character, no Markdown, and no link, domain or address left live, cut at
+ * control, line-separator, direction or zero-width character, no Markdown, and no link, domain or address left live, cut at
  * REASON_CHARS. It is served apart, as the taf's, and never read to decide anything.
  */
 export function reasonText(s: string): string {
-  const flat = oneLine(plainText(s).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\u061c]/g, ""), REASON_CHARS);
+  const flat = oneLine(plainText(s).replace(/[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g, ""), REASON_CHARS);
   return defang(flat);
 }
 
@@ -303,9 +301,11 @@ function proposalOf(s: CaseState, w: Words, taf: Taf): Proposal | undefined {
   };
   if (s.held && !s.held.cant_do) {
     const r = s.held.reply;
+    // The draft as the owner will send it: their own mail, with no AI line.
+    const draft = heldDraft(s.held, taf.writesFor);
     return { kind: "draft", ...reason(s.held),
       // To is only the thread's sender: no Cc, and no address the mail names.
-      draft: { to: r.to, ...(r.name ? { name: r.name } : {}), subject: replySubject(r.subject), text: s.held.text, text_sha256: textSHA256(s.held.text) } };
+      draft: { to: r.to, ...(r.name ? { name: r.name } : {}), subject: replySubject(r.subject), text: draft, text_sha256: textSHA256(draft) } };
   }
   if (s.held?.cant_do) return { kind: "needs_you", ...reason(s.held), cant_do: s.held.cant_do, ...(s.held.needs?.length ? { needs: s.held.needs } : {}) };
   if (s.knock) return { kind: "needs_you" };
@@ -327,6 +327,7 @@ function rowOf(s: CaseState, w: Words, taf: Taf, now: Date) {
 
 /** The taf's cases for Activity: waiting on the owner first, then the rest by their latest activity. */
 export async function listCases(ctx: DoorsContext, owner: Owner, taf: Taf) {
+  if (!(await casesOn(ctx))) return { cases: [] };
   const w = wordsIn(ctx.lang ?? "en");
   const [all, d] = await Promise.all([casesOf(ctx, owner.tenant, taf.id), doorStateOf(ctx, owner.tenant, taf.id)]);
   const states = all.map((c) => stateOf(d, c));
@@ -338,7 +339,7 @@ export async function listCases(ctx: DoorsContext, owner: Owner, taf: Taf) {
 
 /** One case's thread: its messages as mail, the taf's proposal, and the actions allowed now. */
 export async function doorCaseView(ctx: DoorsContext, owner: Owner, taf: Taf, id: string) {
-  const c = (await ctx.doors.store.get(doorKeys.case(owner.tenant, taf.id, id))) as Case | undefined;
+  const c = !(await casesOn(ctx)) ? undefined : (await ctx.doors.store.get(doorKeys.case(owner.tenant, taf.id, id))) as Case | undefined;
   if (!c) throw new DoorError(404, "no such case");
   const w = wordsIn(ctx.lang ?? "en");
   const d = await doorStateOf(ctx, owner.tenant, taf.id);
@@ -360,7 +361,7 @@ export async function doorCaseView(ctx: DoorsContext, owner: Owner, taf: Taf, id
  */
 export async function actOnCase(ctx: DoorsContext, owner: Owner, taf: Taf, id: string, body: Record<string, unknown>) {
   const key = doorKeys.case(owner.tenant, taf.id, id);
-  const c = (await ctx.doors.store.get(key)) as Case | undefined;
+  const c = !(await casesOn(ctx)) ? undefined : (await ctx.doors.store.get(key)) as Case | undefined;
   if (!c) throw new DoorError(404, "no such case");
   const action = body.action;
   if (typeof action !== "string" || !(CASE_ACTIONS as readonly string[]).includes(action)) throw new DoorError(400, `action is one of ${CASE_ACTIONS.join(", ")}`);

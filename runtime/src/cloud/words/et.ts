@@ -606,7 +606,7 @@ export const et: Words = {
   case_undo: "Võta tagasi",
   case_pair: "Seo",
   case_do_it: "Tee ära",
-  case_says: (taf: string) => `${taf} märkus`,
+  case_says: (taf: string) => `Märkus: ${taf}`,
   door_cant_do: (taf: string, who: string) => `${taf} ei saa teha seda, mida ${who} palus: vajalik rakendus pole ühendatud. Sõnum ootab siin ja neile pole veel vastatud.`,
   door_cant_finish: (taf: string, who: string) => `${taf} ei saanud lõpetada seda, mida ${who} palus. Sõnum ootab siin ja neile pole veel vastatud.`,
   door_cant_do_other: (taf: string, who: string) => `${taf} ei saa teha seda, mida ${who} palus. Sõnum ootab siin ja neile pole veel vastatud.`,

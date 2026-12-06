@@ -647,7 +647,7 @@ export const he: Partial<Words> = {
   case_archive: "העברה לארכיון",
   case_undo: "ביטול",
   case_pair: "צימוד",
-  case_do_it: "בצע",
+  case_do_it: "ביצוע",
   case_says: (taf: string) => `הערה של ${taf}`,
   door_cant_do: (taf, who) => `${taf} לא יכול לעשות את מה ש-${who} ביקש: האפליקציה שהוא צריך לא מחוברת. ההודעה ממתינה כאן, ועדיין לא נענתה.`,
   door_cant_finish: (taf, who) => `${taf} לא הצליח לסיים את מה ש-${who} ביקש. ההודעה ממתינה כאן, ועדיין לא נענתה.`,

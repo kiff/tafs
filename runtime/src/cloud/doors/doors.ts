@@ -48,9 +48,9 @@ export interface DoorsConfig {
   /** The secret planque signs Slack messages with when it hands them over (POST /v1/doors/planque): the Slack door's. */
   planqueHandoffSecret?: string;
   /**
-   * Whether a door's cases keep the mail itself (DOORS_KEEP_CASES): an incoming message's text and attachment names,
-   * and each reply as sent (cases.ts). Off until the privacy page, the doors' impact assessment and the account export
-   * name what's kept; until then a case keeps who wrote, the subject and what happened.
+   * Whether doors keep cases at all (DOORS_KEEP_CASES, cases.ts). Off until the privacy page, the doors' impact
+   * assessment and the account export name what a case keeps: until then no door message makes one, and the case
+   * routes list none.
    */
   keepCases?: boolean;
 }
@@ -984,19 +984,20 @@ export async function answerHeldReply(ctx: DoorsContext, owner: Owner, taf: Taf,
   if (action !== "send" && action !== "discard") throw new DoorError(400, "action is send or discard");
   // Send binds the text the owner read: the hash of the held text, signed with the request, or nothing goes. A
   // writer the taf couldn't answer has no held text: Send takes the owner's own words, bound the same way.
-  let text = held.text;
-  // The owner's own words: theirs for a writer the taf couldn't answer, or the taf's draft as they edited it, or their
-  // own reply in its place (cases.ts). Sent as theirs, with no AI line.
-  const own = action === "send" && (Boolean(held.cant_do) || (typeof body.text === "string" && body.text !== held.text));
+  // Whatever the owner sends is their own mail, with no AI line: the taf's draft as it was drawn, as they edited it, or
+  // their own words in its place (cases.ts). Only a reply the taf sends on its own carries the line.
+  const draft = heldDraft(held, taf.writesFor);
+  let text = draft;
+  const own = action === "send" && (Boolean(held.cant_do) || (typeof body.text === "string" && body.text !== held.text && body.text !== draft));
   if (own) {
     // The text as the owner typed it, hashed and sent as is.
     const own = typeof body.text === "string" ? body.text : "";
     if (!own.trim() || own.length > MAX_OWN_REPLY) throw new DoorError(400, `text is your own answer, at most ${MAX_OWN_REPLY} characters`);
     if (body.text_sha256 !== textSHA256(own)) throw new DoorError(409, wordsIn(ctx.lang ?? "en").door_reply_changed, "reply_changed");
-    // An edited draft can still hold the taf's AI line: the owner's own mail doesn't carry it. Words written from nothing
-    // go exactly as typed.
+    // An edited draft can still hold the taf's AI line: it goes. Words written from nothing go exactly as typed.
     text = held.cant_do ? own : withoutDisclosure(own, taf.writesFor);
-  } else if (action === "send" && body.text_sha256 !== textSHA256(held.text)) {
+  } else if (action === "send" && body.text_sha256 !== textSHA256(held.text) && body.text_sha256 !== textSHA256(draft)) {
+    // The hash of the held text (a held reply's card) or of the draft as the case route draws it.
     throw new DoorError(409, wordsIn(ctx.lang ?? "en").door_reply_changed, "reply_changed");
   }
   const cfg = await ctx.doors.config();
@@ -1012,7 +1013,7 @@ export async function answerHeldReply(ctx: DoorsContext, owner: Owner, taf: Taf,
   } else {
     if (!door || !app) throw new DoorError(409, "the door this reply goes through was removed");
     // A fresh idempotency key: this send is the owner's, made once, now.
-    const out = await sendReply(ctx, cfg, owner.tenant, taf, door, held.reply, text, `${held.ref}:sent`, own ? "owner" : "owner_sent_draft");
+    const out = await sendReply(ctx, cfg, owner.tenant, taf, door, held.reply, text, `${held.ref}:sent`, "owner");
     state = out.sent.status;
     if (out.retry) { await stamp(out.sent); throw new DoorError(503, "the door's provider didn't take it just now; try again"); }
     if (held.partial && !held.cant_do && out.sent.status === "sent") {
@@ -1167,18 +1168,25 @@ export function withoutDisclosure(answer: string, writesFor: string | undefined)
   return parts.join("\n").trim() || answer.trim();
 }
 
-/** Sends through the door. `retry`: the provider didn't take it for now (it was down, or refused for a while). */
 /**
- * Who a reply is: the taf's own, sent within its Card, with its AI line first ("taf"); the taf's draft the owner read
- * and sent as is, AI line kept ("owner_sent_draft"); or the owner's own words ("owner"), sent as they typed them, with
- * no AI line.
+ * A held draft as the owner reads and sends it: the taf's words without its AI line, since a draft the owner sends,
+ * edited or not, is their own mail.
  */
-type ReplyBy = "taf" | "owner_sent_draft" | "owner";
+export function heldDraft(held: HeldReply, writesFor: string | undefined): string {
+  return held.cant_do ? held.text : withoutDisclosure(held.text, writesFor);
+}
 
+/**
+ * Who a reply is: the taf's own, sent within its Card, with its AI line first ("taf"); or the owner's ("owner"): their
+ * own words or a draft they sent, edited or not, with no AI line.
+ */
+type ReplyBy = "taf" | "owner";
+
+/** Sends through the door. `retry`: the provider didn't take it for now (it was down, or refused for a while). */
 async function sendReply(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: Taf, door: Door, reply: Reply, text: string, ref: string, by: ReplyBy = "taf"): Promise<{ sent: Sent; retry?: boolean }> {
   const out = await sendThrough(ctx, cfg, tenant, taf, door, reply, text, ref, by);
   if (out.sent.status === "sent") {
-    await noteSent(ctx, tenant, taf.id, door, reply, text, by === "taf" ? "taf" : "owner")
+    await noteSent(ctx, tenant, taf.id, door, reply, text, by)
       .catch((err) => console.error("door case not told of its reply:", errorKind(err)));
   }
   return out;
@@ -1356,12 +1364,13 @@ export async function listDoors(ctx: DoorsContext, owner: Owner, taf: Taf) {
   const doors = await doorsOf(store, owner.tenant, taf.id);
   const counts = await Promise.all(doors.map((d) => todayOf(store, owner.tenant, taf.id, d.id, ctx.now)));
   const knocks = (await knocksOf(store, owner.tenant, taf.id)).filter((k) => k.state === "open");
-  // The replies waiting for the owner to send them, each with the exact text that would go.
+  // The replies waiting for the owner to send them, each with the exact text that would go: the owner's own mail once
+  // sent, so with no AI line.
   const w = wordsIn(ctx.lang ?? "en");
   const held = await heldRepliesOf(store, owner.tenant, taf.id);
-  const replies = held.filter((h) => !h.cant_do).map((h) => ({
-    run: h.reply.run, door: h.reply.door, to: h.reply.name || h.reply.to, ...(h.reply.subject ? { subject: h.reply.subject } : {}), text: h.text, at: h.at,
-    text_sha256: textSHA256(h.text),
+  const replies = held.filter((h) => !h.cant_do).map((h) => ({ h, text: heldDraft(h, taf.writesFor) })).map(({ h, text }) => ({
+    run: h.reply.run, door: h.reply.door, to: h.reply.name || h.reply.to, ...(h.reply.subject ? { subject: h.reply.subject } : {}), text, at: h.at,
+    text_sha256: textSHA256(text),
     // Every line the apps draw for it, in the person's language, the notification's own among them.
     words: heldReplyWords(w, taf.name, h.reply.name || h.reply.to),
     // Why it waits, in the person's language; a reply held before the codes were kept, as it was kept.

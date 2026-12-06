@@ -606,7 +606,7 @@ export const it: Words = {
   door_reply_prompt: (who: string) => `Invia questa risposta a ${who}`,
   door_reply_changed: "Questa risposta è cambiata da quando l'hai letta. Rileggila prima di inviarla.",
   case_edit: "Modifica",
-  case_reply_myself: "Rispondi tu",
+  case_reply_myself: "Rispondo io",
   case_close: "Chiudi",
   case_archive: "Archivia",
   case_undo: "Annulla",

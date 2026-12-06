@@ -611,7 +611,7 @@ export const ja: Words = {
   case_close: "閉じる",
   case_archive: "アーカイブ",
   case_undo: "元に戻す",
-  case_pair: "ペアにする",
+  case_pair: "登録",
   case_do_it: "実行する",
   case_says: (taf: string) => `${taf}のメモ`,
   door_cant_do: (taf: string, who: string) => `${taf}は${who}の依頼に対応できません：必要なアプリが接続されていません。メッセージはここで待っていて、まだ返信していません。`,
