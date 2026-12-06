@@ -60,6 +60,10 @@ class VoiceRelayTest {
     assertEquals(listOf("Book the dentist"), call.sent)
     assertEquals(1800, call.dayLeftSeconds)
     assertEquals(600, call.maxSeconds)
+    // The plan's minutes and a minute's credits are the start's, as tafs cloud sends them.
+    assertEquals(start.includedSecondsLeft, call.includedSecondsLeft)
+    assertEquals(start.creditsPerMinute, call.creditsPerMinute)
+    assertTrue(start.includedSecondsLeft != null && start.creditsPerMinute != null)
     // A send cancelled in its window clears what was heard.
     val cancelled = VoiceCallState().on(RelayEvent.Words("i2", "Cancel that")).on(RelayEvent.Cancelled)
     assertEquals("", cancelled.heard)

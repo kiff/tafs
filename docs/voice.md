@@ -29,11 +29,15 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 - **Talk:** a taf's chat, never Coach's, shows Talk beside the box once tafs cloud says calls are on (`on`) and consent A is
   given or can be drawn whole (`app/VoiceCalls.kt`, `VoiceUi.talkable`). The first tap asks for the microphone, then shows
   consent A if it isn't given; Allow sends the yes and then starts the call. A refused start shows tafs cloud's words for
-  it, or its message, above the box; a microphone refused on the phone says so in the app's words, and nothing starts.
+  it, above the box: its `line` in the app's language. Where tafs cloud sends no `line` yet, the app's own line stands in
+  for the codes that say it alone (`no_plan`, `company_limit`, `voice_unavailable`); any other code, `voice_credits`
+  included, shows tafs cloud's message; a microphone refused on the phone says so in the app's words, and nothing starts.
 - **The call** (`views/VoiceViews.kt`, `kiff/VoiceSession.kt`): a full screen with the taf's name, the line on where the
   voice goes, what the relay says it's doing (connecting, listening, thinking, speaking), the words as heard and the voice's
   note. Tapping the middle is the stop; End hangs up;
-  Chat hangs up and goes back to the chat, where the results are. An ended call says so and closes.
+  Chat hangs up and goes back to the chat, where the results are. An ended call says why and closes: the relay's `credits`
+  is "your voice minutes and credits ran out", `time` the call's time limit, `day` no voice minutes left today, and any other
+  reason "The call ended."
 - **The socket** is OkHttp's WebSocket (pinned at 4.12.0), used for nothing else: the platform's TLS as it is, no
   interceptor, cache or redirect, `wss://` only, and one client for the app. The hello goes first with the ticket and session, or the call ends after 5 s; the
   microphone streams only after it. A text the contract doesn't name ends the call; audio that isn't whole 16-bit PCM of at
@@ -43,8 +47,10 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   cancelling and noise suppression where it has them, on the loudspeaker unless a headset is connected. Nothing is kept.
 - **Account › Voice:** a switch, on while consent A is given. Turning it off withdraws consent A, which ends a call at once;
   turning it on shows consent A, with no call after it. Signing out hangs up.
-- No minutes are drawn yet. The start's `day_left_seconds` is the day's safety cap, not the plan's included minutes, so it's
-  never shown as minutes left. The included minutes, then credits a minute, follow once the start's answer carries them.
+- The minutes line, under the line on where the voice goes, is the start's: "Included minutes left this month" from
+  `included_seconds_left` while a whole minute is left (rounded down), else "This call uses credits: N a minute" from
+  `credits_per_minute`. A start without them draws no line. The start's `day_left_seconds`, the day's safety cap, is never
+  shown as minutes left.
 
 ## A call
 

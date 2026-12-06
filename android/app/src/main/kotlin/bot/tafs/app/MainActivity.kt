@@ -154,6 +154,8 @@ class MainActivity : FragmentActivity() {
     // The words in this screen's language, which follows the app's own when the person picked one: a language changed while
     // the app was away recreates the screen, and with it this (docs/languages.md).
     bot.tafs.app.model.Res.install(bot.tafs.app.design.AndroidWords.of(this))
+    // tafs cloud's lines come in the language a request names: after a change, they're read again in this one.
+    app.model.screenLanguage(bot.tafs.app.model.Res.language)
     // The app's taps, behind Haptics in Settings: on this window (docs/android-app.md, "Haptics").
     bot.tafs.app.design.Haptics.load(this)
     bot.tafs.app.design.Haptics.performer = bot.tafs.app.design.Haptics.on(window.decorView)
