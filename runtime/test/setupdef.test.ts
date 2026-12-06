@@ -290,7 +290,8 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("never a record's own text");
     // A live account is a fact about the account, not the owner's yes to let this taf act live: one yes or no first, and a
     // no keeps it to reads, never a test pin on a live sign-in.
-    expect(flat).toContain("When it's live, ask one yes or no before you propose any tool that moves money");
+    // The old question also covered tools that change data, so the confirm does too, in the owner's language.
+    expect(flat).toContain("When it's live, ask one yes or no, in the owner's language, before you propose any tool that moves money or changes data");
     expect(flat).toContain("On a no, propose reads only and say why; never pin test on a live sign-in.");
     // Coach wrote "fijado en modo de prueba, como elegiste" into the rules without asking (Eval 42132590612):
     // the mode is asked before any rules name one, and "as you chose" is only the owner's answer.
