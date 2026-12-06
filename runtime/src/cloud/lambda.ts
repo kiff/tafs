@@ -26,6 +26,7 @@ import type { DoorsConfig, DoorsDeps } from "./doors/doors.js";
 import { emailAPIBase, emailProvider } from "./doors/email.js";
 import type { DoorSecrets, DoorStore } from "./doors/model.js";
 import { whatsappClient } from "./doors/whatsapp.js";
+import { type JsonWebKey, type VoiceConfig, type VoiceDeps } from "./voice.js";
 import { eventLog } from "./events.js";
 import type { ReportsDeps } from "./reports.js";
 import { errorKind } from "./logsafe.js";
@@ -713,6 +714,38 @@ const reports: ReportsDeps = {
 /** Doors run only where the deployment says where it is: its runs must be able to announce they ended. */
 const doors: DoorsDeps | undefined = process.env.DOORS_PUBLIC_URL ? { store: doorStore, secrets: doorSecrets, config: readDoorsConfig } : undefined;
 
+/** The relay's signing keys, read from its tenant's published set at most hourly. */
+let relayKeys: { at: number; keys: JsonWebKey[] } | undefined;
+async function readRelayKeys(url: string): Promise<JsonWebKey[]> {
+  if (relayKeys && Date.now() - relayKeys.at < 3600_000) return relayKeys.keys;
+  const res = await fetch(url, { headers: { accept: "application/json" } });
+  if (!res.ok) throw new Error(`relay keys: ${res.status}`);
+  const keys = ((await res.json()) as { keys?: unknown }).keys;
+  if (!Array.isArray(keys)) throw new Error("relay keys: no keys");
+  relayKeys = { at: Date.now(), keys: keys as JsonWebKey[] };
+  return relayKeys.keys;
+}
+
+/**
+ * Voice calls (voice.ts), off unless TAFS_VOICE is "on", and then only for the accounts in TAFS_VOICE_TENANTS when it's
+ * set. The relay's address and its Entra identity (issuers, tafs cloud's audience, the managed identity's object id and
+ * the tenant's keys) are settings, never secrets: a ticket is redeemed only by a token Entra signed for that identity.
+ */
+function readVoiceConfig(): VoiceConfig {
+  const list = (v: string | undefined) => (v ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  const relayURL = process.env.TAFS_VOICE_RELAY_URL ?? "";
+  const issuers = list(process.env.TAFS_VOICE_RELAY_ISSUERS), audience = process.env.TAFS_VOICE_RELAY_AUDIENCE ?? "";
+  const objectID = process.env.TAFS_VOICE_RELAY_OBJECT_ID ?? "", keysURL = process.env.TAFS_VOICE_RELAY_KEYS_URL ?? "";
+  const tenants = list(process.env.TAFS_VOICE_TENANTS);
+  return {
+    on: process.env.TAFS_VOICE === "on",
+    ...(tenants.length ? { tenants } : {}),
+    ...(relayURL.startsWith("wss://") ? { relayURL } : {}),
+    ...(issuers.length && audience && objectID && keysURL.startsWith("https://") ? { relay: { issuers, audience, objectID, keys: () => readRelayKeys(keysURL) } } : {}),
+  };
+}
+const voice: VoiceDeps = { store: doorStore, config: async () => readVoiceConfig() };
+
 /** tafs cloud's own address behind CloudFront (TAFS_PUBLIC_URL); unset, each request's host. */
 const publicURL = (process.env.TAFS_PUBLIC_URL ?? "").replace(/\/+$/, "");
 
@@ -793,7 +826,7 @@ function deps(): Deps {
   // The control transport KIFF's gateway sends (ownKeys part `control_transport`): required on POST /v1/mcp and
   // /v1/doors/mcp once the part holds one; read once, again after a failed read.
   const controlTransport = ownKeys.configured("control_transport") ? async () => (await ownKeys.text("control_transport"))?.trim() || undefined : undefined;
-  return { ...(controlTransport ? { controlTransport } : {}), agents: agents(), aiConsent: true, offerUnused: true, watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), mascotMotion: mascotMotionOf(process.env.TAFS_MASCOT_MOTION), keys, accounts, tafs, forward, names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, ...(doors ? { doors } : {}), ...(publicURL ? { publicURL } : {}) };
+  return { ...(controlTransport ? { controlTransport } : {}), agents: agents(), aiConsent: true, offerUnused: true, watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), mascotMotion: mascotMotionOf(process.env.TAFS_MASCOT_MOTION), keys, accounts, tafs, forward, names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, ...(doors ? { doors } : {}), voice, ...(publicURL ? { publicURL } : {}) };
 }
 
 /**

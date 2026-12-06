@@ -1,0 +1,337 @@
+import { generateKeyPairSync, sign } from "node:crypto";
+import { describe, expect, it } from "vitest";
+import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { AI_CONSENT_VERSION } from "../src/cloud/consent.js";
+import type { DoorStore } from "../src/cloud/doors/model.js";
+import { type JsonWebKey, VOICE, VOICE_CALL_HEADER, type VoiceConfig, voiceConsentWords } from "../src/cloud/voice.js";
+import { VOICE_CONSENT, VOICE_CONSENT_SIGNED_SHA256, VOICE_CONSENT_VERSION } from "../src/cloud/voice-consent.js";
+import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+
+// A voice call with a taf: consent A, the call's start, the relay's redemption with its own identity, and the call's
+// session, which reaches only its own taf's chat while the call is open. Synthetic accounts and ids throughout.
+const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage", "holds.answer"], device_session: true };
+const T0 = new Date("2026-12-06T09:00:00Z");
+const RAE = "taf-aaaa0000000000000000";
+const SAM = "taf-bbbb0000000000000000";
+const COACH = "taf-cccc0000000000000000";
+const RELAY = { issuer: "https://login.example.test/tenant-1/v2.0", audience: "api://tafs-cloud-test", oid: "oid-relay-1" };
+const relayKeys = generateKeyPairSync("rsa", { modulusLength: 2048 });
+const otherKeys = generateKeyPairSync("rsa", { modulusLength: 2048 });
+const JWKS: JsonWebKey[] = [{ ...(relayKeys.publicKey.export({ format: "jwk" }) as JsonWebKey), kid: "k1", alg: "RS256", use: "sig" }];
+
+function memoryStore(now: () => Date): DoorStore & { held: Map<string, { value: unknown; until?: number }> } {
+  const held = new Map<string, { value: unknown; until?: number }>();
+  const live = (k: string) => {
+    const v = held.get(k);
+    return v && (v.until === undefined || v.until > now().getTime()) ? v : undefined;
+  };
+  return {
+    held,
+    async get(k) { return structuredClone(live(k)?.value); },
+    async put(k, value, at) { held.set(k, { value: structuredClone(value), ...(at ? { until: at.getTime() } : {}) }); },
+    async create(k, value, at) {
+      if (live(k)) return false;
+      held.set(k, { value: structuredClone(value), ...(at ? { until: at.getTime() } : {}) });
+      return true;
+    },
+    async remove(k) { held.delete(k); },
+    async swap(k, prev, next, at) {
+      const cur = live(k);
+      if (prev === undefined ? cur !== undefined : JSON.stringify(cur?.value) !== JSON.stringify(prev)) return false;
+      held.set(k, { value: structuredClone(next), ...(at ? { until: at.getTime() } : {}) });
+      return true;
+    },
+    async bump() { return true; },
+  };
+}
+
+/** A relay token as Entra would sign it; each claim can be changed to see it refused. */
+function relayToken(over: Record<string, unknown> = {}, opts: { key?: typeof relayKeys.privateKey; kid?: string; alg?: string } = {}, now = T0): string {
+  const t = Math.floor(now.getTime() / 1000);
+  const head = Buffer.from(JSON.stringify({ alg: opts.alg ?? "RS256", kid: opts.kid ?? "k1", typ: "JWT" })).toString("base64url");
+  const body = Buffer.from(JSON.stringify({ iss: RELAY.issuer, aud: RELAY.audience, oid: RELAY.oid, iat: t, nbf: t, exp: t + 3600, ...over })).toString("base64url");
+  const sig = sign("RSA-SHA256", Buffer.from(`${head}.${body}`), opts.key ?? relayKeys.privateKey).toString("base64url");
+  return `${head}.${body}.${sig}`;
+}
+
+function world(config: Partial<VoiceConfig> = {}) {
+  let clock = T0;
+  const now = () => clock;
+  const agents = fakeAgents(now);
+  const tafs = memoryTafs();
+  for (const [id, name, job] of [[RAE, "Rae", "refunds"], [SAM, "Sam", "refunds"], [COACH, "Coach", "setup"]] as const) {
+    const taf: Taf = { id, name, job, kiffAgent: name.toLowerCase(), nameClaim: "c", created: "2026-11-01T09:00:00Z" };
+    tafs.held.set(`t_acme#${id}`, taf);
+    void agents.api.putAgent("t_acme", id, {} as never);
+  }
+  agents.calls.length = 0;
+  const store = memoryStore(now);
+  // KIFF: the person's session, and each voice session it minted, by token.
+  const sessions = new Map<string, Record<string, unknown>>();
+  const kiffCalls: Array<{ url: string; token: string; body?: unknown }> = [];
+  let kiffMint: (body: { taf: string; agent: string }) => Response = (body) => {
+    const token = `vs-${sessions.size + 1}`;
+    sessions.set(token, { ...ME, session_purpose: "voice", session_taf: body.taf, session_agent: body.agent });
+    return new Response(JSON.stringify({ access_token: token, token_type: "Bearer", session_id: `s${sessions.size}`, expires_in: 660,
+      expires_at: new Date(now().getTime() + 11 * 60_000).toISOString(), taf: body.taf, agent: body.agent }), { status: 201 });
+  };
+  const fetch = (async (url: string, init?: RequestInit) => {
+    const token = String((init?.headers as Record<string, string>)?.authorization ?? "").replace("Bearer ", "");
+    const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+    kiffCalls.push({ url: String(url), token, body });
+    if (String(url).endsWith("/v1/me/sessions/voice")) return token === "ana" ? kiffMint(body) : new Response("{}", { status: 401 });
+    const me = token === "ana" ? ME : token === "odd" ? { ...ME, session_purpose: "export" } : sessions.get(token);
+    if (me && String(url).endsWith("/v1/me/access")) return new Response(JSON.stringify({ agents: { rae: { use: true, oversee: false, manage: true } } }), { status: 200 });
+    return me ? new Response(JSON.stringify(me), { status: 200 }) : new Response("{}", { status: 401 });
+  }) as typeof globalThis.fetch;
+  const voiceConfig: VoiceConfig = {
+    on: true, relayURL: "wss://voice.example.test",
+    relay: { issuers: [RELAY.issuer], audience: RELAY.audience, objectID: RELAY.oid, keys: async () => JWKS },
+    ...config,
+  };
+  const coach = memoryCoach(now);
+  const deps = (voice = true) => ({
+    agents: agents.api, aiConsent: true, keys: memoryKeys(), accounts: memoryAccounts(), tafs,
+    names: memoryNames(), slots: memorySlots(), claims: memoryClaims(), removals: memoryRemovals(), archived: memoryArchived(), coach,
+    push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
+    apns: { send: async () => "sent" as const },
+    forward: async () => undefined,
+    fetch,
+    now,
+    ...(voice ? { voice: { store, config: async () => voiceConfig } } : {}),
+  });
+  const call = async (method: string, path: string, opts: { token?: string; body?: unknown; language?: string; credential?: string; voice?: boolean } = {}) => {
+    const event: HTTPEvent = {
+      rawPath: path,
+      requestContext: { http: { method } },
+      headers: {
+        ...(opts.token ? { Authorization: `Bearer ${opts.token}` } : {}),
+        ...(opts.language ? { "Accept-Language": opts.language } : {}),
+        ...(opts.credential ? { [VOICE_CALL_HEADER]: opts.credential } : {}),
+      },
+      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+    };
+    const r = await handle(event, deps(opts.voice ?? true));
+    return { status: r.statusCode, body: JSON.parse(r.body) };
+  };
+  const allow = async () => {
+    const words = voiceConsentWords("en");
+    await call("POST", "/v1/me/voice/consent", { token: "ana", body: { version: words.version, sha256: words.sha256 } });
+    await call("POST", "/v1/me/ai-consent", { token: "ana", body: { version: AI_CONSENT_VERSION } });
+  };
+  /** A started call, redeemed by the relay: what the relay holds. */
+  const open = async (taf = RAE) => {
+    const minted = await call("POST", `/v1/tafs/${taf}/voice/session`, { token: "ana", body: {} });
+    expect(minted.status).toBe(200);
+    const redeemed = await call("POST", "/v1/voice/redeem", { token: relayToken({}, {}, now()), body: { ticket: minted.body.ticket, voice_session: minted.body.voice_session } });
+    expect(redeemed.status).toBe(200);
+    return { minted: minted.body, credential: redeemed.body.credential as string, session: minted.body.voice_session as string, call: minted.body.call as string };
+  };
+  return {
+    agents, store, kiffCalls, call, allow, open, voiceConfig,
+    at: (d: Date) => { clock = d; },
+    later: (ms: number) => { clock = new Date(clock.getTime() + ms); },
+    mintAnswer: (f: typeof kiffMint) => { kiffMint = f; },
+  };
+}
+
+const started = (w: ReturnType<typeof world>) => w.agents.calls.filter((c) => /^(startRun|streamRun|trigger)/.test(c));
+
+describe("consent A for voice calls", () => {
+  it("serves the signed words in the app's language, and English is the signed text word for word", async () => {
+    expect(voiceConsentWords("en").sha256).toBe(VOICE_CONSENT_SIGNED_SHA256);
+    expect(Object.keys(VOICE_CONSENT)).toHaveLength(44);
+    const w = world();
+    const r = await w.call("GET", "/v1/me/voice", { token: "ana", language: "fr" });
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ on: true, consent: null, version_in_force: VOICE_CONSENT_VERSION, words: { lang: "fr", version: VOICE_CONSENT_VERSION, title: VOICE_CONSENT.fr!.title } });
+    expect(r.body.words.sha256).toBe(voiceConsentWords("fr").sha256);
+    expect((await w.call("GET", "/v1/me/voice", { token: "ana", language: "pt-BR" })).body.words.lang).toBe("pt-BR");
+    expect((await w.call("GET", "/v1/me/voice", { token: "ana", language: "xx" })).body.words.lang).toBe("en");
+  });
+
+  it("takes a yes only to the words in force, keeps a withdrawal with its time, and keeps each earlier yes", async () => {
+    const w = world();
+    const words = voiceConsentWords("de");
+    expect((await w.call("POST", "/v1/me/voice/consent", { token: "ana", body: { version: words.version, sha256: "0".repeat(64) } })).body.code).toBe("consent_changed");
+    expect((await w.call("POST", "/v1/me/voice/consent", { token: "ana", body: { version: "2026-12-05", sha256: words.sha256 } })).status).toBe(409);
+    const given = await w.call("POST", "/v1/me/voice/consent", { token: "ana", body: { version: words.version, sha256: words.sha256 } });
+    expect(given.body.consent).toEqual({ version: VOICE_CONSENT_VERSION, given_at: T0.toISOString() });
+    w.later(60_000);
+    expect((await w.call("DELETE", "/v1/me/voice/consent", { token: "ana" })).body.consent).toBeNull();
+    w.later(60_000);
+    await w.call("POST", "/v1/me/voice/consent", { token: "ana", body: { version: words.version, sha256: words.sha256 } });
+    expect(await w.store.get("t_acme#voice-consent#u_ana")).toEqual({
+      version: VOICE_CONSENT_VERSION, sha256: words.sha256, lang: "de", given_at: "2026-12-06T09:02:00.000Z",
+      earlier: [{ version: VOICE_CONSENT_VERSION, sha256: words.sha256, lang: "de", given_at: T0.toISOString(), withdrawn_at: "2026-12-06T09:01:00.000Z" }],
+    });
+  });
+});
+
+describe("starting a voice call", () => {
+  it("refuses before calling KIFF: the switch, another account, Coach, a taf not theirs, no consent, a used day", async () => {
+    const off = world({ on: false });
+    await off.allow();
+    expect((await off.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_off");
+    expect((await off.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {}, voice: false })).body.code).toBe("voice_off");
+    const elsewhere = world({ tenants: ["t_other"] });
+    await elsewhere.allow();
+    expect((await elsewhere.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_off");
+    const w = world();
+    expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("consent_a");
+    await w.allow();
+    expect((await w.call("POST", `/v1/tafs/${COACH}/voice/session`, { token: "ana", body: {} })).body.code).toBe("coach");
+    expect((await w.call("POST", "/v1/tafs/taf-ffff0000000000000000/voice/session", { token: "ana", body: {} })).body.code).toBe("not_your_taf");
+    await w.store.put("t_acme#voice-day#2026-12-06", VOICE.daySeconds - 30);
+    const used = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} });
+    expect(used).toMatchObject({ status: 429, body: { code: "voice_day_used" } });
+    for (const x of [off, elsewhere, w]) expect(x.kiffCalls.filter((c) => c.url.endsWith("/sessions/voice"))).toEqual([]);
+  });
+
+  it("asks KIFF for the call's session on the person's own, and keeps only hashes of the ticket and the session", async () => {
+    const w = world();
+    await w.allow();
+    const r = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: { car: true } });
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ url: "wss://voice.example.test", max_seconds: 600, day_left_seconds: VOICE.daySeconds, voice_session: "vs-1" });
+    expect(r.body.ticket).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(w.kiffCalls.filter((c) => c.url.endsWith("/v1/me/sessions/voice"))).toEqual([{ url: expect.any(String), token: "ana", body: { taf: RAE, agent: "rae" } }]);
+    const kept = JSON.stringify([...w.store.held.entries()]);
+    expect(kept).not.toContain(r.body.ticket);
+    expect(kept).not.toContain("vs-1");
+    expect(await w.store.get(`t_acme#voice-call#${r.body.call}`)).toMatchObject({ state: "minted", taf: RAE, agent: "rae", car: true, subject: "u_ana" });
+  });
+
+  it("opens one call per account: a second is 409, and so is KIFF's own refusal, which frees the account again", async () => {
+    const w = world();
+    await w.allow();
+    expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).status).toBe(200);
+    expect((await w.call("POST", `/v1/tafs/${SAM}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_open");
+    const other = world();
+    await other.allow();
+    other.mintAnswer(() => new Response(JSON.stringify({ error: "voice_session_open" }), { status: 409 }));
+    expect((await other.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_open");
+    other.mintAnswer(() => new Response(JSON.stringify({ error: "device_session_required" }), { status: 403 }));
+    expect((await other.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("device_session_required");
+    expect(await other.store.get("t_acme#voice-open")).toBeUndefined();
+  });
+});
+
+describe("the relay's redemption", () => {
+  it("refuses any token but the relay's own, signed by the tenant's key, in its times, for tafs cloud", async () => {
+    const w = world();
+    await w.allow();
+    const minted = (await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body;
+    const body = { ticket: minted.ticket, voice_session: minted.voice_session };
+    const t = Math.floor(T0.getTime() / 1000);
+    for (const token of [
+      relayToken({}, { key: otherKeys.privateKey }),
+      relayToken({ aud: "api://someone-else" }),
+      relayToken({ oid: "oid-someone-else" }),
+      relayToken({ iss: "https://login.example.test/tenant-2/v2.0" }),
+      relayToken({ exp: t - 120 }),
+      relayToken({ nbf: t + 600 }),
+      relayToken({}, { kid: "k2" }),
+      relayToken({}, { alg: "none" }),
+      "ana",
+      "",
+    ]) {
+      const r = await w.call("POST", "/v1/voice/redeem", { token, body });
+      expect(r).toMatchObject({ status: 401, body: { code: "relay_unknown" } });
+      expect(r.body).not.toHaveProperty("credential");
+    }
+    expect((await w.call("POST", "/v1/voice/redeem", { token: relayToken(), body })).status).toBe(200);
+  });
+
+  it("redeems a ticket once, within its minute, with the call's own session, and answers the credential only there", async () => {
+    const w = world();
+    await w.allow();
+    const minted = (await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body;
+    expect(minted).not.toHaveProperty("credential");
+    expect((await w.call("POST", "/v1/voice/redeem", { token: relayToken(), body: { ticket: minted.ticket, voice_session: "vs-9" } })).body.code).toBe("ticket_unknown");
+    // A wrong session spends the ticket: it's tried once.
+    expect((await w.call("POST", "/v1/voice/redeem", { token: relayToken(), body: { ticket: minted.ticket, voice_session: minted.voice_session } })).status).toBe(401);
+    const w2 = world();
+    await w2.allow();
+    const m2 = (await w2.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body;
+    w2.later(VOICE.ticketMs + 1000);
+    expect((await w2.call("POST", "/v1/voice/redeem", { token: relayToken({}, {}, new Date(T0.getTime() + VOICE.ticketMs + 1000)), body: { ticket: m2.ticket, voice_session: m2.voice_session } })).status).toBe(401);
+    const w3 = world();
+    await w3.allow();
+    const m3 = (await w3.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body;
+    const ok = await w3.call("POST", "/v1/voice/redeem", { token: relayToken(), body: { ticket: m3.ticket, voice_session: m3.voice_session } });
+    expect(ok.body).toMatchObject({ call: m3.call, taf: RAE, agent: "rae", max_seconds: 600, check_every_seconds: 15 });
+    expect(ok.body.credential).toMatch(new RegExp(`^${m3.call}\\.[A-Za-z0-9_-]{43}$`));
+    expect(JSON.stringify([...w3.store.held.entries()])).not.toContain(ok.body.credential.split(".")[1]);
+    expect((await w3.call("POST", "/v1/voice/redeem", { token: relayToken(), body: { ticket: m3.ticket, voice_session: m3.voice_session } })).body.code).toBe("ticket_unknown");
+  });
+});
+
+describe("the call's session", () => {
+  it("sends the person's spoken words to its own taf with the credential, and reaches nothing else", async () => {
+    const w = world();
+    await w.allow();
+    const c = await w.open();
+    const send = (path: string, opts: { credential?: string; body?: unknown; method?: string } = {}) =>
+      w.call(opts.method ?? "POST", path, { token: c.session, credential: "credential" in opts ? opts.credential : c.credential, body: "body" in opts ? opts.body : { text: "Refund order 42", spoken: true } });
+    expect((await send(`/v1/tafs/${RAE}/messages`)).status).toBe(200);
+    expect(started(w)).toHaveLength(1);
+    expect((await send(`/v1/tafs/${RAE}/messages`, { credential: undefined })).body.code).toBe("voice_call_ended");
+    expect((await send(`/v1/tafs/${RAE}/messages`, { credential: `${c.call}.wrong` })).body.code).toBe("voice_call_ended");
+    expect((await send(`/v1/tafs/${SAM}/messages`)).body.code).toBe("voice_call_scope");
+    expect((await send(`/v1/tafs/${RAE}/messages`, { body: { text: "typed" } })).body.code).toBe("voice_call_scope");
+    expect((await send("/v1/tafs", { method: "GET", body: undefined })).body.code).toBe("voice_call_scope");
+    expect((await send("/v1/me/voice", { method: "GET", body: undefined })).body.code).toBe("voice_call_scope");
+    expect((await send(`/v1/tafs/${RAE}/voice/session`, { body: {} })).body.code).toBe("voice_call_scope");
+    expect((await send(`/v1/tafs/${RAE}/conversation`, { method: "GET", body: undefined })).status).toBe(200);
+    expect(started(w)).toHaveLength(1);
+  });
+
+  it("is refused at its next use once the call ends or the person withdraws consent, and the account is free again", async () => {
+    const w = world();
+    await w.allow();
+    const c = await w.open();
+    const words = { text: "Refund order 42", spoken: true };
+    await w.call("DELETE", "/v1/me/voice/consent", { token: "ana" });
+    expect((await w.call("POST", `/v1/tafs/${RAE}/messages`, { token: c.session, credential: c.credential, body: words })).body.code).toBe("voice_call_ended");
+    expect(await w.store.get(`t_acme#voice-call#${c.call}`)).toMatchObject({ state: "ended", reason: "consent" });
+    expect(await w.store.get("t_acme#voice-open")).toBeUndefined();
+    expect(started(w)).toEqual([]);
+  });
+
+  it("counts the seconds the relay reports, never more than the call could have lasted, and frees the account at its end", async () => {
+    const w = world();
+    await w.allow();
+    const c = await w.open();
+    w.later(20_000);
+    const check = await w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: 500 } });
+    // 20 s since it opened, plus one check's worth.
+    expect(check).toMatchObject({ status: 200, body: { seconds: 35, left_seconds: 565 } });
+    expect(await w.store.get("t_acme#voice-day#2026-12-06")).toBe(35);
+    w.later(30_000);
+    const end = await w.call("POST", `/v1/voice/calls/${c.call}/end`, { token: c.session, credential: c.credential, body: { seconds: 48, reason: "hangup" } });
+    expect(end.body).toEqual({ ended: true, seconds: 48, reason: "hangup" });
+    expect(await w.store.get("t_acme#voice-day#2026-12-06")).toBe(48);
+    expect((await w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: c.session, credential: c.credential, body: { seconds: 60 } })).body.code).toBe("voice_call_ended");
+    expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).status).toBe(200);
+    expect((await w.call("POST", `/v1/voice/calls/${c.call}/check`, { token: "ana", body: { seconds: 1 } })).body.code).toBe("voice_call_scope");
+  });
+});
+
+describe("spoken words", () => {
+  it("come only from a call where voice is on; with it off, a spoken send goes as before", async () => {
+    const w = world();
+    await w.allow();
+    const r = await w.call("POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Refund order 42", spoken: true } });
+    expect(r).toMatchObject({ status: 403, body: { code: "voice_call_only" } });
+    expect((await w.call("POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Refund order 42" } })).status).toBe(200);
+    const off = world({ on: false });
+    await off.allow();
+    expect((await off.call("POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Refund order 42", spoken: true } })).status).toBe(200);
+  });
+
+  it("refuses a session for a purpose tafs cloud doesn't know", async () => {
+    const w = world();
+    expect((await w.call("GET", "/v1/tafs", { token: "odd" })).body.code).toBe("session_scope");
+  });
+});
