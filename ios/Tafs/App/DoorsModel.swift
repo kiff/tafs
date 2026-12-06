@@ -21,8 +21,8 @@ final class DoorsModel: ObservableObject {
     /// The door's mail threads, as tafs cloud lists them (waiting on the owner first). A read that fails keeps the last list
     /// and says so (`casesError`): what a case covers shows nowhere else, so it never vanishes without a sign.
     @Published private(set) var cases: [TafsCloud.DoorCaseRow] = [] {
-        // A case drawn or no longer drawn changes which knocks the chat places.
-        didSet { onKnocks?(openKnocks) }
+        // A case drawn or no longer drawn changes which knocks the chat places; a read that gives the same cases tells it nothing.
+        didSet { if oldValue.map(\.id) != cases.map(\.id) { onKnocks?(openKnocks) } }
     }
     @Published private(set) var casesError: String?
     /// The thread open on Activity, read whole when its row is tapped.
