@@ -1,80 +1,131 @@
 {
   "flow": "rtl-lines",
-  "about": "When a line of words starts with U+200F so it reads right to left. In a right-to-left language, a line that holds a right-to-left letter gets U+200F, replacing any direction marks it already opens with (U+200E, U+200F, U+061C). A line with no such letter is read as written, so a taf's English name alone keeps its '!' at the end. In a left-to-right language nothing changes. Every app that sets a line's direction itself runs these cases: tafs cloud for iPhone, iPad and Mac alerts, and each app's own drawn lines.",
-  "rule": "rtl-language && has-right-to-left-letter(line) ? U+200F + line without leading U+200E/U+200F/U+061C : line",
+  "about": "Whether each paragraph of a line of words opens with U+200F, so it reads right to left. In a right-to-left language, each paragraph that holds a right-to-left letter (bidi class R or AL) opens with U+200F, a newline or any other paragraph separator (bidi class B) starting a new paragraph; a paragraph with no such letter is read as written, so a taf's English name alone keeps its '!' at the end. In a left-to-right language nothing changes. Besides direction marks (U+200E, U+200F, U+061C), nothing in the line changes. How an app tidies marks a line already had is its own, as long as the line opens with U+200F when it should. Every app that sets a line's direction itself runs these cases: tafs cloud for iPhone, iPad and Mac alerts, and each app's own drawn lines.",
+  "rule": "for each paragraph (split at bidi class B): mark = rtl-language && has-right-to-left-letter(paragraph); it opens with U+200F exactly when mark; without direction marks, the result is the line. `marks` lists each paragraph's mark, in order",
   "cases": [
     {
       "id": "arabic-after-a-latin-name",
       "lang": "ar",
       "line": "taf بانتظارك",
-      "expect": "‏taf بانتظارك",
-      "found": "a notification starting with a taf's name read left to right"
+      "found": "a notification starting with a taf's name read left to right",
+      "marks": [
+        true
+      ]
     },
     {
       "id": "hebrew-after-a-latin-word",
       "lang": "he",
       "line": "taf בהמתנה",
-      "expect": "‏taf בהמתנה"
+      "marks": [
+        true
+      ]
     },
     {
       "id": "urdu-after-a-latin-name",
       "lang": "ur",
       "line": "Invoice-bot: منظوری",
-      "expect": "‏Invoice-bot: منظوری"
+      "marks": [
+        true
+      ]
     },
     {
       "id": "latin-alone-is-left-as-written",
       "lang": "ar",
       "line": "Refunds!",
-      "expect": "Refunds!"
+      "marks": [
+        false
+      ]
     },
     {
       "id": "latin-with-western-digits",
       "lang": "he",
       "line": "Order 4471 shipped",
-      "expect": "Order 4471 shipped"
+      "marks": [
+        false
+      ]
     },
     {
-      "id": "a-mark-already-there-is-replaced",
+      "id": "a-left-to-right-mark-already-there",
       "lang": "ar",
       "line": "‎taf بانتظارك",
-      "expect": "‏taf بانتظارك"
+      "marks": [
+        true
+      ]
     },
     {
-      "id": "marks-are-never-doubled",
+      "id": "marks-already-there-then-arabic",
       "lang": "ar",
       "line": "‏‏‎شكرا",
-      "expect": "‏شكرا"
+      "marks": [
+        true
+      ]
     },
     {
       "id": "an-isolate-stays-whole",
       "lang": "ar",
       "line": "⁦Refunds⁩ بانتظارك",
-      "expect": "‏⁦Refunds⁩ بانتظارك"
+      "marks": [
+        true
+      ]
     },
     {
       "id": "an-empty-line-stays-empty",
       "lang": "ar",
       "line": "",
-      "expect": ""
+      "marks": [
+        false
+      ]
     },
     {
       "id": "a-left-to-right-language-changes-nothing",
       "lang": "en",
       "line": "taf بانتظارك",
-      "expect": "taf بانتظارك"
+      "marks": [
+        false
+      ]
     },
     {
       "id": "french-changes-nothing",
       "lang": "fr",
       "line": "مرحبا",
-      "expect": "مرحبا"
+      "marks": [
+        false
+      ]
     },
     {
       "id": "already-marked-is-unchanged",
       "lang": "he",
       "line": "‏שלום",
-      "expect": "‏שלום"
+      "marks": [
+        true
+      ]
+    },
+    {
+      "id": "latin-paragraph-then-arabic-paragraph",
+      "lang": "ar",
+      "line": "Refunds!\nشكرا",
+      "marks": [
+        false,
+        true
+      ]
+    },
+    {
+      "id": "arabic-paragraph-then-latin-paragraph",
+      "lang": "he",
+      "line": "תודה\nOrder 4471",
+      "marks": [
+        true,
+        false
+      ]
+    },
+    {
+      "id": "two-paragraphs-each-with-a-right-to-left-letter",
+      "lang": "ur",
+      "line": "taf منتظر Invoice-bot: منظوری",
+      "marks": [
+        true,
+        true
+      ]
     }
   ],
   "open": [
