@@ -525,14 +525,16 @@ describe("the call's contract", () => {
     await poor.allow();
     poor.mintAnswer(() => new Response(JSON.stringify({ error: "voice_credits" }), { status: 402 }));
     const noMinutes = await poor.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: { lang: "en-GB" } });
+    poor.mintAnswer(() => new Response(JSON.stringify({ error: "no_plan" }), { status: 402 }));
+    const noPlan = await poor.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: { lang: "en-GB" } });
     // The ticket and the call's id are random each time: fixed here, with their shape kept.
     const fixed = { ...minted.body, call: "<call id>", ticket: "<ticket: 43 base64url characters, once, within 60 s>" };
-    contract("voice-call", "A voice call with a taf, as every app starts it: consent A read in the app's language and given (409 consent_changed when the words or version aren't the ones in force), the start (POST /v1/tafs/{id}/voice/session) and its refusals by code. The start says how long the call may last (`max_seconds`), the plan's included voice seconds left this period before it (`included_seconds_left`) and the credits a minute past them (`credits_per_minute`); 402 voice_credits when there aren't enough for a minute's call. The app opens the relay's socket at `url` and sends {type: hello, ticket, voice_session} first, within 5 s; contracts/voice-call-socket.json has the socket's messages.", {
+    contract("voice-call", "A voice call with a taf, as every app starts it: consent A read in the app's language and given (409 consent_changed when the words or version aren't the ones in force), the start (POST /v1/tafs/{id}/voice/session) and its refusals by code. The start says how long the call may last (`max_seconds`), the plan's included voice seconds left this period before it (`included_seconds_left`) and the credits a minute past them (`credits_per_minute`); 402 voice_credits when there aren't enough for a minute's call, 402 no_plan without a plan. The app opens the relay's socket at `url` and sends {type: hello, ticket, voice_session} first, within 5 s; contracts/voice-call-socket.json has the socket's messages.", {
       consent_read: consentRead.body,
       consent_given: given.body,
       consent_changed: { status: changed.status, code: changed.body.code },
       start: { request: { lang: "en-GB" }, status: minted.status, answer: fixed },
-      refused: [noConsent, coach, open, noMinutes].map((r) => ({ status: r.status, code: r.body.code })),
+      refused: [noConsent, coach, open, noMinutes, noPlan].map((r) => ({ status: r.status, code: r.body.code })),
     });
     expect(minted.status).toBe(200);
   });
