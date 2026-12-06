@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Yüklənir…" },
   "bar_go": { "message": "Onun sekməsinə keçin" },
   "bar_paused": { "message": "$TAF$ fasilədədir", "placeholders": { "taf": { "content": "$1" } } },
+  "catalog_lang": { "message": "az" },
   "chat_copied": { "message": "Kopyalandı" },
   "chat_copy": { "message": "Kopyalayın" },
   "chat_copy_answer": { "message": "Bu cavabı kopyalayın" },

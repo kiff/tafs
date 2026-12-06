@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Байршуулж байна…" },
   "bar_go": { "message": "Түүний таб руу очих" },
   "bar_paused": { "message": "$TAF$ түр зогссон", "placeholders": { "taf": { "content": "$1" } } },
+  "catalog_lang": { "message": "mn" },
   "chat_copied": { "message": "Хуулсан" },
   "chat_copy": { "message": "Хуулах" },
   "chat_copy_answer": { "message": "Энэ хариуг хуулах" },

@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "កំពុងផ្ទុកឡើង…" },
   "bar_go": { "message": "ទៅកាន់ផ្ទាំងរបស់វា" },
   "bar_paused": { "message": "$TAF$ បានផ្អាក", "placeholders": { "taf": { "content": "$1" } } },
+  "catalog_lang": { "message": "km" },
   "chat_copied": { "message": "បានចម្លង" },
   "chat_copy": { "message": "ចម្លង" },
   "chat_copy_answer": { "message": "ចម្លងចម្លើយនេះ" },

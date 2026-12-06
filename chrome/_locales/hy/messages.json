@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Վերբեռնվում է…" },
   "bar_go": { "message": "Անցնել նրա ներդիրին" },
   "bar_paused": { "message": "$TAF$-ը դադարեցված է", "placeholders": { "taf": { "content": "$1" } } },
+  "catalog_lang": { "message": "hy" },
   "chat_copied": { "message": "Պատճենվեց" },
   "chat_copy": { "message": "Պատճենեք" },
   "chat_copy_answer": { "message": "Պատճենեք այս պատասխանը" },

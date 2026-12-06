@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "업로드 중…" },
   "bar_go": { "message": "해당 탭으로 이동" },
   "bar_paused": { "message": "$TAF$ 일시 중지됨", "placeholders": { "taf": { "content": "$1" } } },
+  "catalog_lang": { "message": "ko" },
   "chat_copied": { "message": "복사됨" },
   "chat_copy": { "message": "복사" },
   "chat_copy_answer": { "message": "이 답변 복사" },

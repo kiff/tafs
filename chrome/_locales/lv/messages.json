@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Augšupielādē…" },
   "bar_go": { "message": "Pāriet uz tā cilni" },
   "bar_paused": { "message": "$TAF$ ir iepauzēts", "placeholders": { "taf": { "content": "$1" } } },
+  "catalog_lang": { "message": "lv" },
   "chat_copied": { "message": "Nokopēts" },
   "chat_copy": { "message": "Kopēt" },
   "chat_copy_answer": { "message": "Kopēt šo atbildi" },

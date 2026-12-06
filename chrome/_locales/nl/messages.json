@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Uploaden…" },
   "bar_go": { "message": "Naar zijn tabblad" },
   "bar_paused": { "message": "$TAF$ is gepauzeerd", "placeholders": { "taf": { "content": "$1" } } },
+  "catalog_lang": { "message": "nl" },
   "chat_copied": { "message": "Gekopieerd" },
   "chat_copy": { "message": "Kopiëren" },
   "chat_copy_answer": { "message": "Dit antwoord kopiëren" },

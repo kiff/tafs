@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Pujant…" },
   "bar_go": { "message": "Ves a la seva pestanya" },
   "bar_paused": { "message": "$TAF$ està en pausa", "placeholders": { "taf": { "content": "$1" } } },
+  "catalog_lang": { "message": "ca" },
   "chat_copied": { "message": "Copiat" },
   "chat_copy": { "message": "Copia" },
   "chat_copy_answer": { "message": "Copia aquesta resposta" },

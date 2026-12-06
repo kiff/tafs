@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Качване…" },
   "bar_go": { "message": "Към раздела му" },
   "bar_paused": { "message": "$TAF$ е на пауза", "placeholders": { "taf": { "content": "$1" } } },
+  "catalog_lang": { "message": "bg" },
   "chat_copied": { "message": "Копирано" },
   "chat_copy": { "message": "Копиране" },
   "chat_copy_answer": { "message": "Копиране на този отговор" },

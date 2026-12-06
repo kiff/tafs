@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "अपलोड हो रहा है…" },
   "bar_go": { "message": "इसके टैब पर जाएँ" },
   "bar_paused": { "message": "$TAF$ थमा हुआ है", "placeholders": { "taf": { "content": "$1" } } },
+  "catalog_lang": { "message": "hi" },
   "chat_copied": { "message": "कॉपी हुआ" },
   "chat_copy": { "message": "कॉपी करें" },
   "chat_copy_answer": { "message": "इस उत्तर की कॉपी करें" },

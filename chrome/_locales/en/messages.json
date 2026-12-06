@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Uploading…" },
   "bar_go": { "message": "Go to its tab", "description": "Button on the floating bar shown on the page in front while a taf works in this Chrome: brings the tab the taf is working in to the front." },
   "bar_paused": { "message": "$TAF$ is paused", "description": "The floating bar's words while the person has paused the taf's work in this Chrome.", "placeholders": { "taf": { "content": "$1" } } },
+  "catalog_lang": { "message": "en", "description": "The language of these lines, as a language tag. Generated from the folder; not translated." },
   "chat_copied": { "message": "Copied" },
   "chat_copy": { "message": "Copy" },
   "chat_copy_answer": { "message": "Copy this answer" },

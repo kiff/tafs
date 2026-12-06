@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Po ngarkohet…" },
   "bar_go": { "message": "Shko te skeda e tij" },
   "bar_paused": { "message": "$TAF$ është pezulluar", "placeholders": { "taf": { "content": "$1" } } },
+  "catalog_lang": { "message": "sq" },
   "chat_copied": { "message": "U kopjua" },
   "chat_copy": { "message": "Kopjoni" },
   "chat_copy_answer": { "message": "Kopjoni këtë përgjigje" },

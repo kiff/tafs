@@ -17,6 +17,7 @@
   "attach_uploading": { "message": "Otpremanje…" },
   "bar_go": { "message": "Idi na njegovu karticu" },
   "bar_paused": { "message": "Pauzirano: $TAF$", "placeholders": { "taf": { "content": "$1" } } },
+  "catalog_lang": { "message": "sr-Latn" },
   "chat_copied": { "message": "Kopirano" },
   "chat_copy": { "message": "Kopirajte" },
   "chat_copy_answer": { "message": "Kopirajte ovaj odgovor" },
