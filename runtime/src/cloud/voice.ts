@@ -2,6 +2,7 @@ import { createHash, createPublicKey, type JsonWebKeyInput, randomBytes, randomU
 import type { DoorStore } from "./doors/model.js";
 import type { Fetch, KIFFIdentity } from "./kiff.js";
 import { VOICE_CONSENT, VOICE_CONSENT_VERSION, type VoiceConsentText } from "./voice-consent.js";
+import { VOICE_REFUSAL_LINES, type VoiceRefusalLines } from "./voice-lines.js";
 
 /**
  * A voice call with a taf (docs/voice-call.md, contracts/voice-call.json).
@@ -239,11 +240,42 @@ export interface MintInput {
   now: Date;
 }
 
+/** Which line each start refusal says (VOICE_REFUSAL_LINES). */
+const REFUSAL_LINE: Readonly<Record<string, keyof VoiceRefusalLines>> = {
+  no_plan: "no_plan", company_limit: "company_limit", voice_unavailable: "unavailable", voice_day_used: "day_used",
+  voice_credits: "no_credits", voice_open: "open_elsewhere", session_ended: "sign_in_again", voice_off: "voice_off", coach: "coach",
+  not_your_taf: "not_ready", device_session_required: "device_only",
+};
+
+/**
+ * A start refusal's sentence in the app's language (its base language, else English), or undefined for a refusal with no
+ * approved words, which keeps only its English error. voice_credits says the minutes and credits are used, on every plan:
+ * Company's line names the setting that lets calls use the spend limit, which no screen offers yet.
+ */
+export function voiceRefusalLine(code: string, lang: string): string | undefined {
+  const key = REFUSAL_LINE[code];
+  if (!key) return undefined;
+  const pick = (l: string) => (Object.hasOwn(VOICE_REFUSAL_LINES, l) ? l : undefined);
+  const chosen = pick(lang) ?? pick(lang.split("-")[0] ?? "") ?? "en";
+  return VOICE_REFUSAL_LINES[chosen]![key];
+}
+
 /**
  * POST /v1/tafs/{id}/voice/session {lang, car?}: every check, then the call's KIFF session, then the ticket. One call
- * is open per account at a time: a conditional write, so two at once open one.
+ * is open per account at a time: a conditional write, so two at once open one. A refusal carries its sentence in the
+ * app's language as `line` where it has one (voiceRefusalLine), beside its code and English error.
  */
 export async function mintCall(deps: VoiceDeps, input: MintInput) {
+  try {
+    return await mintChecked(deps, input);
+  } catch (err) {
+    if (!(err instanceof VoiceRefusal) || err.extra?.line !== undefined) throw err;
+    const line = voiceRefusalLine(err.code, input.lang);
+    throw line ? new VoiceRefusal(err.status, err.code, err.message, { ...err.extra, line }) : err;
+  }
+}
+
+async function mintChecked(deps: VoiceDeps, input: MintInput) {
   const { me, taf, now } = input;
   const config = await deps.config();
   if (!voiceOn(config, me.tenantID) || !config.relayURL || !config.relay) throw new VoiceRefusal(403, "voice_off", "voice calls aren't on for this account");
