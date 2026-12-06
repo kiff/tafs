@@ -26,6 +26,10 @@ with open(os.path.join(HERE, "same_as_english.json"), encoding="utf-8") as f:
 # A line that is exactly a glossary term but names a group, where the language says the term in the plural:
 # the Record's "Done" filter sits beside "Held" and "Refused", plural as tafs cloud's filters are.
 TERM_AS_PLURAL = {"record.filter.done": {"fr": "terminés", "es": "hechas", "it": "fatte", "pt": "concluídas"}}
+# A line that is exactly a glossary term but says what just happened, where the language writes the event and not the state:
+# the Chrome extension's step log ("Paused", "Stopped" after a step), past tense in Japanese and Polish.
+TERM_AS_EVENT = {"extension.step_paused": {"ja": "一時停止しました", "pl": "Wstrzymano"},
+                 "extension.step_stopped": {"ja": "中止しました", "pl": "Zatrzymano"}}
 
 
 def glossary():
@@ -172,6 +176,19 @@ class SharedWords(unittest.TestCase):
         for lang in self.langs["shipped"]:
             self.assertEqual(sorted(set(self.source) - set(self.lines[lang])), [], lang)
 
+    def test_every_phone_line_the_chrome_extension_shows_is_here(self):
+        # The extension carries its own area and these lines of the phones' (chrome.py); a key renamed or removed here would
+        # otherwise just drop out of its catalogs, and the extension would show the line's name.
+        import chrome
+        self.assertEqual([k for k in chrome.EXTENSION_KEYS.values() if k not in self.source], [])
+        self.assertEqual([k for k in chrome.EXTENSION_KEYS.values() if chrome.is_chromes(k)], [])
+
+    def test_every_extension_note_names_a_line_it_carries(self):
+        import chrome
+        with open(chrome.NOTES, encoding="utf-8") as f:
+            notes = json.load(f)
+        self.assertEqual(sorted(set(notes) - set(chrome.names(self.source))), [])
+
     def test_every_phone_line_the_watch_shows_is_here(self):
         # The Wear OS watch carries its own area and these lines of the phone's (android.py); a key renamed or removed
         # here would otherwise just drop out of the watch's files.
@@ -236,14 +253,21 @@ class SharedWords(unittest.TestCase):
                 self.assertFalse(any("០" <= c <= "៩" for c in text), f"km {key}: write 0–9, not Khmer digits")
 
     def test_a_right_to_left_language_writes_its_menu_arrows_pointing_left(self):
-        # "→" doesn't mirror with the text direction, so an Arabic or Hebrew line writes "←" where English writes "→".
+        # "→" and "←" don't mirror with the text direction, so an Arabic or Hebrew line writes each arrow the other way
+        # round: "←" where English writes "→" (a menu's way on), "→" where English writes "←" (the extension's Back).
         # "‹" and "›" do mirror, and stay as English writes them.
         for lang in ("ar", "he"):
             for key, line in self.lines[lang].items():
+                english = "".join(generate.forms_of(self.source[key]))
                 for text in generate.forms_of(line):
-                    self.assertNotIn("→", text, f"{lang} {key}: write ← in a right-to-left language")
-                if "→" in "".join(generate.forms_of(self.source[key])):
+                    if "←" not in english:
+                        self.assertNotIn("→", text, f"{lang} {key}: write ← in a right-to-left language")
+                    if "→" not in english:
+                        self.assertNotIn("←", text, f"{lang} {key}: English's ← is → in a right-to-left language")
+                if "→" in english:
                     self.assertIn("←", "".join(generate.forms_of(line)), f"{lang} {key}: English has →, so this line writes ←")
+                if "←" in english:
+                    self.assertIn("→", "".join(generate.forms_of(line)), f"{lang} {key}: English has ←, so this line writes →")
 
     def test_a_right_to_left_language_keeps_a_reference_number_in_its_own_left_to_right_run(self):
         # After an Arabic letter the digits of "#5098" become Arabic-script digits (bidi rule W2), which leaves the "#" outside
@@ -325,7 +349,7 @@ class SharedWords(unittest.TestCase):
             for lang in self.langs["shipped"]:
                 lines = self.lines[lang]
                 if key in lines and lang in terms[english]:
-                    want = TERM_AS_PLURAL.get(key, {}).get(lang, terms[english][lang])
+                    want = {**TERM_AS_PLURAL, **TERM_AS_EVENT}.get(key, {}).get(lang, terms[english][lang])
                     self.assertEqual(lines[key].lower(), want.lower(), f"{lang} {key}")
 
     def test_the_generated_files_are_what_the_generator_writes(self):

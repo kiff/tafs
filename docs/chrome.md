@@ -29,8 +29,8 @@ it changes all three.
 | `chrome/src/page.js`, `mask.js` | The content script: reads a page as the taf sees it, masks, does one act. |
 | `chrome/src/dialogs.js` | In a run's tabs only: the page's dialogs stop blocking, and a confirm is never accepted. |
 | `chrome/src/store.js` | What's kept in IndexedDB: the key pair, the pairing, the KIFF session and the begun Coach chats; and this profile's random id in `chrome.storage.local` ("What's kept"). |
-| `chrome/sidepanel/` | Pairing, and while a taf works: what it's doing, Pause, Resume and Stop. |
-| `chrome/_locales/` | The words: English, and de, es, fr, it, nl, pl, pt_PT, pt_BR, ko and ja, in the app's own terms. `core.test.js` checks every locale has English's keys and placeholders, and a description of at most 132 characters, Chrome's limit. |
+| `chrome/sidepanel/` | Pairing, and while a taf works: what it's doing, Pause, Resume and Stop. It reads in its words' language and direction: the page takes `lang` from the catalog Chrome serves (`catalog_lang`, English for a language the extension doesn't ship) and `dir` from that language's CLDR data (`src/direction.js`), and its layout names sides by start and end. The page's floating bar (`src/bar.js`) does the same. |
+| `chrome/_locales/` | The words, in the 43 languages the apps ship, generated from the apps' shared words by `app/strings/chrome.py` (`app/strings/README.md`): the extension's own lines are `extension.*` there, and the lines it shares with the phones are theirs. Nobody edits these files by hand; `generate.py --check` fails when one differs. `core.test.js` checks every locale has English's keys and placeholders, and a description of at most 132 characters, Chrome's limit. |
 
 ## Crypto
 

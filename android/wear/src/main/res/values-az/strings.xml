@@ -15,7 +15,7 @@
     <string name="card_its_card">Onun Card-ı</string>
     <string name="chat_day_yesterday">Dünən</string>
     <string name="chat_delete">Silin</string>
-    <string name="chat_message_taf">%1$s-a yazın</string>
+    <string name="chat_message_taf">%1$s üçün mesaj</string>
     <string name="chat_stop">Dayandırın</string>
     <string name="chat_taf_is_answering">%1$s cavab verir</string>
     <string name="chat_waiting_for_you">Sizi gözləyir</string>

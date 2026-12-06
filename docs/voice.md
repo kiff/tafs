@@ -18,15 +18,46 @@ words and their SHA-256. A yes (`POST /v1/me/voice/consent {version, sha256}`) i
 any other is 409 `consent_changed`. Withdrawing it (`DELETE /v1/me/voice/consent`) ends an open call at once. The
 record keeps the version and the times, never a name or an address.
 
+On Android, `TafsCloud.voiceConsent`, `giveVoiceConsent`, `withdrawVoiceConsent` and `startVoice` make these calls
+(`kiff/VoiceCall.kt`). Consent A is drawn only whole: its title, body, Allow and Not now, the version in force and a
+SHA-256 that the phone checks is the hash of exactly those words, hashed as tafs cloud does (`VoiceConsentRead.drawable`).
+The yes sends that version and hash, so it always names the words on the screen. A call opens only on a `wss://` address
+with a ticket and a session (`VoiceStart.openable`); the ticket and the session are never printed (`VoiceStart.toString`).
+
+### On Android
+
+- **Talk:** a taf's chat, never Coach's, shows Talk beside the box once tafs cloud says calls are on (`on`) and consent A is
+  given or can be drawn whole (`app/VoiceCalls.kt`, `VoiceUi.talkable`). The first tap asks for the microphone, then shows
+  consent A if it isn't given; Allow sends the yes and then starts the call. A refused start shows tafs cloud's words for
+  it, or its message, above the box; a microphone refused on the phone says so in the app's words, and nothing starts.
+- **The call** (`views/VoiceViews.kt`, `kiff/VoiceSession.kt`): a full screen with the taf's name, the line on where the
+  voice goes, what the relay says it's doing (connecting, listening, thinking, speaking), the words as heard and the voice's
+  note. Tapping the middle is the stop; End hangs up;
+  Chat hangs up and goes back to the chat, where the results are. An ended call says so and closes.
+- **The socket** is OkHttp's WebSocket (pinned at 4.12.0), used for nothing else: the platform's TLS as it is, no
+  interceptor, cache or redirect, `wss://` only, and one client for the app. The hello goes first with the ticket and session, or the call ends after 5 s; the
+  microphone streams only after it. A text the contract doesn't name ends the call; audio that isn't whole 16-bit PCM of at
+  most 16 KB is dropped. A failure is logged as a fixed code, never its text. Every end closes the socket, stops the
+  microphone and the speaker, and lets go of the ticket and session.
+- **Audio** (`kiff/AndroidVoiceAudio.kt`): 16-bit PCM, mono, 24 kHz both ways, in communication mode with the phone's echo
+  cancelling and noise suppression where it has them, on the loudspeaker unless a headset is connected. Nothing is kept.
+- **Account › Voice:** a switch, on while consent A is given. Turning it off withdraws consent A, which ends a call at once;
+  turning it on shows consent A, with no call after it. Signing out hangs up.
+- No minutes are drawn yet. The start's `day_left_seconds` is the day's safety cap, not the plan's included minutes, so it's
+  never shown as minutes left. The included minutes, then credits a minute, follow once the start's answer carries them.
+
 ## A call
 
 1. **The start** (`POST /v1/tafs/{id}/voice/session`): tafs cloud checks the switch, consent A, that the taf is the
    person's and isn't Coach, the day's minutes and that no call is open, then asks KIFF for the call's own session,
-   which reaches only this taf. It answers the relay's address, a one-time ticket (60 s) and that session. It keeps
-   only their hashes.
+   which reaches only this taf, with the call's hold for the day's minutes left: the plan's included voice seconds
+   first, then credits at 20 a minute (`402 voice_credits` or `402 no_plan` when a minute's call isn't covered, and `402 company_limit` when a Company account's calls go past its credits and its monthly spend limit is reached). A
+   session with no hold starts no call. It answers the relay's address, a one-time ticket (60 s), that session, how
+   long the call may last, the included seconds left and the credits a minute. It keeps only hashes of the ticket
+   and the session, and the hold's key in the call's record, never in an answer or a log.
 2. **The socket:** the app opens the relay's socket and sends the ticket and the session first, within 5 s. The relay
-   redeems the ticket with its own identity; only then does it get the call's credential, which never reaches the
-   app. A ticket that isn't redeemed never reaches Azure, and once it has run out its call no longer holds the
+   redeems the ticket with its own identity; tafs cloud opens the call's hold, and only then does the relay get the
+   call's credential, which never reaches the app. A hold that won't open ends the call there. A ticket that isn't redeemed never reaches Azure, and once it has run out its call no longer holds the
    account: the next start ends it as not redeemed.
 3. **The voice:** the relay opens Azure Voice Live (EU Data Zone) with its own identity and sets what the voice is
    told. The voice hands requests over and does no work itself.
@@ -38,7 +69,14 @@ record keeps the version and the times, never a name or an address.
    the car). The addresses an answer or a held mail shows are read back whole, as written. A held send is said from
    KIFF's own record of it, and approving stays on the phone.
 6. **The end:** a hang-up, 30 s with nobody speaking, 10 minutes, the day's 30 minutes, a withdrawn consent or a
-   sign-out. The relay reports the call's seconds every 15 s and at its end, then signs the call's session out.
+   sign-out. A call that reaches its length ends saying what set it: `credits` when the hold's minutes and credits cut
+   it short, `day` for the day's minutes, `time` otherwise. The relay reports the call's seconds every 15 s, and tafs
+   cloud sends each count to the hold; a hold KIFF has settled ends the call. A check that fails is tried again at the
+   next one, and the call ends when one fails 30 s or more after the last acknowledged count, or hangs that long. At the end the relay reports the last count
+   with its own identity, so a call whose session is gone still ends; tafs cloud settles the hold once at that count,
+   never below one already sent, and forgets its key. A settle that doesn't reach KIFF is done by KIFF itself after
+   90 s of silence, at the last count plus 15 s. Then the relay signs the call's session out and logs the call's
+   seconds and Voice Live's token counts.
 
 ## What is kept
 

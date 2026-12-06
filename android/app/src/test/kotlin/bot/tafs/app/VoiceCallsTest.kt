@@ -1,0 +1,148 @@
+package bot.tafs.app
+
+import bot.tafs.app.app.COACH_CHAT
+import bot.tafs.app.app.VoiceCalls
+import bot.tafs.app.kiff.KiffClient
+import bot.tafs.app.kiff.TafsCloud
+import bot.tafs.app.kiff.VoiceAudio
+import bot.tafs.app.kiff.VoiceCallState
+import bot.tafs.app.kiff.VoiceDialer
+import bot.tafs.app.kiff.VoiceLine
+import bot.tafs.app.kiff.VoiceLineListener
+import java.io.File
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * Talking to a taf (docs/voice.md), as the app drives it against tafs cloud's own answers: consent A is asked only for words drawn
+ * whole, the yes then calls the taf, Coach is never called, Account's switch withdraws and hangs up, and sign-out leaves nothing.
+ */
+class VoiceCallsTest {
+  private val contract = KiffClient.json.parseToJsonElement(File("../../contracts/voice-call.json").readText()).jsonObject["answer"]!!.jsonObject
+  private fun answer(key: String) = contract[key]!!.toString()
+  private val start = contract["start"]!!.jsonObject["answer"]!!.toString()
+  private val transport = FakeTransport()
+  private val cloud = TafsCloud(transport, token = "at_1")
+  private val scope = TestScope()
+
+  private class Line : VoiceLine {
+    val texts = mutableListOf<String>()
+    var closed = false
+    override fun text(message: String) = (!closed).also { if (it) texts += message }
+    override fun audio(pcm: ByteArray) = !closed
+    override fun close() { closed = true }
+  }
+
+  private class Sound : VoiceAudio {
+    override fun startMic(onPcm: (ByteArray, Int) -> Unit) = true
+    override fun play(pcm: ByteArray) {}
+    override fun flush() {}
+    override fun stop() {}
+  }
+
+  private val line = Line()
+  private var listener: VoiceLineListener? = null
+  private val voice = VoiceCalls(cloud, scope, audio = { Sound() }, dialer = VoiceDialer { _, l -> listener = l; line }, language = { "fr" })
+
+  private fun given(): String {
+    val read = contract["consent_read"]!!.jsonObject
+    return JsonObject(read + ("consent" to contract["consent_given"]!!.jsonObject["consent"]!!)).toString()
+  }
+
+  @Test fun consentAIsAskedFirstThenTheYesCallsTheTaf() {
+    transport.answer("GET /v1/me/voice", 200, answer("consent_read"))
+    scope.runCurrent()
+    kotlinx.coroutines.runBlocking { voice.load() }
+    assertTrue(voice.ui.value.talkable)
+    voice.talk("taf_1")
+    assertEquals("taf_1", voice.ui.value.asking)
+    assertTrue(transport.requestsTo("POST /v1/tafs/taf_1/voice/session").isEmpty())
+    transport.answer("POST /v1/me/voice/consent", 200, answer("consent_given"))
+    transport.answer("POST /v1/tafs/taf_1/voice/session", 200, start)
+    kotlinx.coroutines.runBlocking { voice.allow() }
+    assertNull(voice.ui.value.asking)
+    val sent = KiffClient.json.parseToJsonElement(String(transport.requestsTo("POST /v1/tafs/taf_1/voice/session").single().body!!)).jsonObject
+    // The start speaks the language it's given: the app's own, wired in AppModel.
+    assertEquals("fr", sent["lang"]!!.jsonPrimitive.content)
+    assertEquals("taf_1", voice.ui.value.tafId)
+    listener!!.onOpen()
+    scope.runCurrent()
+    assertTrue(line.texts.first().contains("\"hello\""))
+    assertEquals(VoiceCallState.Phase.Connecting, voice.ui.value.call?.phase)
+  }
+
+  @Test fun theBubbleIsntOfferedUntilTafsCloudTurnsCallsOn() {
+    val off = JsonObject(contract["consent_read"]!!.jsonObject + ("on" to JsonPrimitive(false))).toString()
+    transport.answer("GET /v1/me/voice", 200, off)
+    kotlinx.coroutines.runBlocking { voice.load() }
+    assertFalse(voice.ui.value.talkable)
+    voice.talk("taf_1")
+    assertNull(voice.ui.value.asking)
+  }
+
+  @Test fun coachIsNeverCalled() {
+    transport.answer("GET /v1/me/voice", 200, given())
+    kotlinx.coroutines.runBlocking { voice.load() }
+    voice.talk(COACH_CHAT)
+    scope.runCurrent()
+    assertTrue(transport.requests.none { it.url.contains("/voice/session") })
+  }
+
+  @Test fun aRefusedStartShowsTafsCloudsWordsAndOpensNothing() {
+    transport.answer("GET /v1/me/voice", 200, given())
+    kotlinx.coroutines.runBlocking { voice.load() }
+    transport.answer("POST /v1/tafs/taf_1/voice/session", 409, """{"code":"voice_open","error":"A call is already open.","words":"A call is already open."}""")
+    voice.talk("taf_1")
+    scope.runCurrent()
+    assertEquals("A call is already open.", voice.ui.value.error)
+    assertNull(voice.ui.value.call)
+    assertNull(listener)
+  }
+
+  @Test fun accountsSwitchOffWithdrawsAndHangsUp() {
+    transport.answer("GET /v1/me/voice", 200, given())
+    kotlinx.coroutines.runBlocking { voice.load() }
+    transport.answer("POST /v1/tafs/taf_1/voice/session", 200, start)
+    voice.talk("taf_1")
+    scope.runCurrent()
+    listener!!.onOpen()
+    transport.answer("DELETE /v1/me/voice/consent", 200, answer("consent_read"))
+    kotlinx.coroutines.runBlocking { voice.withdraw() }
+    assertTrue(line.texts.last().contains("\"hangup\""))
+    assertTrue(line.closed)
+    assertFalse(voice.ui.value.read!!.given)
+  }
+
+  @Test fun accountsSwitchOnAsksConsentAAndCallsNoTaf() {
+    transport.answer("GET /v1/me/voice", 200, answer("consent_read"))
+    kotlinx.coroutines.runBlocking { voice.load() }
+    voice.askFromAccount()
+    assertEquals(VoiceCalls.ACCOUNT, voice.ui.value.asking)
+    transport.answer("POST /v1/me/voice/consent", 200, answer("consent_given"))
+    kotlinx.coroutines.runBlocking { voice.allow() }
+    assertTrue(voice.ui.value.read!!.given)
+    assertTrue(transport.requests.none { it.url.contains("/voice/session") })
+  }
+
+  @Test fun signingOutHangsUpAndLeavesNothing() {
+    transport.answer("GET /v1/me/voice", 200, given())
+    kotlinx.coroutines.runBlocking { voice.load() }
+    transport.answer("POST /v1/tafs/taf_1/voice/session", 200, start)
+    voice.talk("taf_1")
+    scope.runCurrent()
+    listener!!.onOpen()
+    voice.signedOut()
+    assertTrue(line.closed)
+    assertNull(voice.ui.value.read)
+    assertNull(voice.ui.value.call)
+  }
+}

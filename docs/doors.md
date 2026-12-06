@@ -629,7 +629,9 @@ reads `{cases: []}`.
   knock), `working` (the taf's run is on it), `handled`, `waiting_on_them` (from the proposal step on) and `closed`.
 - **The proposal:** `draft` (the taf's held reply: `to`, the thread's sender only, `subject`, `text` and its
   `text_sha256`; with `cant_do` when it's the reply the taf drafted for a writer it couldn't answer), `needs_you` (what
-  the taf couldn't do, or a knock) or `archive` (the taf found nothing to answer, and nothing was sent). The taf's own one-line reason, once it writes one,
+  the taf couldn't do, or a knock) or `archive` (the taf found nothing to answer, and nothing was sent). A held reply's
+  `concerns` (why it was held: a link off the door's list, another address, an app named) come with it, worded in the
+  person's language exactly as the doors read words them, and an app draws them above Send. The taf's own one-line reason, once it writes one,
   comes as `reason: {by: "taf", label, text}`: plain text on one line, with no control, line-separator, direction or
   zero-width character, no Markdown and nothing live, cut at 200 characters, labelled as the taf's ("Note from Refunds"). It never
   decides an action.
@@ -660,9 +662,11 @@ reads `{cases: []}`.
 - **Needs you opens the case:** while cases are kept, Home's door light carries `reply_case` beside `reply_line` when
   the newest held reply is on a case, so the row opens that case rather than the doors list.
 - **One place for each item:** while cases are kept, the doors read (`GET /v1/tafs/{id}/doors`) and the taf's chat
-  (`GET /v1/tafs/{id}/conversation`, its `knocks`) leave out a held reply,
-  a writer the taf couldn't answer or a knock that a case covers: it is on its case only. The apps draw the cases, then
-  what the doors read still lists, as served, and none of them works out which card a case covers.
+  (`GET /v1/tafs/{id}/conversation`, its `knocks`) still list a held reply, a writer the taf couldn't answer or a knock
+  that a case covers, marked with that case's id (`case`, `contracts/doors-covered.json`). An app that draws cases
+  leaves out an item whose `case` names a case it drew from the cases list, and shows any other; a build that draws no
+  cases ignores the mark and shows every item as before. Answered either way, it's one answer: once its case closed it,
+  its own route finds it gone.
 - **The taf's proposal:** where cases are kept, a door's message asks the taf to end its answer with one line,
   `TAFS_PROPOSAL <kind>: <reason>`, the kind one of `reply`, `archive` or `needs_you` and the reason one sentence in its
   own words for the owner. The last such line counts; every such line is cut, wherever it is, from the reply and from the
@@ -676,9 +680,12 @@ reads `{cases: []}`.
   with its reason, or, with none written, the message waits as one left for a person. A writer the taf couldn't answer may
   get a draft: the lines it writes under `TAFS_CANT_DO`, held as the owner's own reply, sent only by the owner and with no
   AI line. The reason is kept on the held reply or the case and served only through the reason's guards.
-- **Off until it's switched on:** cases are kept only where `DOORS_KEEP_CASES` is `on`, which waits for the privacy
-  page, the doors' impact assessment and the account export to name them, and for every app build in use to draw cases:
-  once on, the doors read leaves out what a case covers, so a build that doesn't read cases can't see or answer it. Off, no door message makes or changes a case,
+- **Off until it's switched on:** cases are kept only where `DOORS_KEEP_CASES` is `on` (kept across a rerun of
+  `infra/aws.sh`), which waits for the privacy page and the doors' impact assessment to name them, and for each app
+  (Android, iPhone and iPad, Mac, Windows, Linux) to draw a proposal's `concerns` above Send on the thread, with a
+  contract test. The account export
+  gives them to the people who manage the taf (*Export my chats*, [data.md](data.md#your-own-copy)), and a build that
+  draws no cases still sees what they cover (above). Off, no door message makes or changes a case,
   the list is `{cases: []}` and a case reads 404; held replies and knocks work as they did, through their own routes.
 - **What a case keeps:** who wrote, the subject, each message's direction, time, attachment count and sender check,
   which knock or run it went with, each incoming message's text (cut as a knock's is) and attachment names, each reply

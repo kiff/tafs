@@ -1445,6 +1445,11 @@ export interface Owner {
   say: (text: string) => Promise<unknown>;
 }
 
+/** An item a case covers, marked with that case's id (`case`), for the apps that draw cases to leave to it. */
+export function withCase<T extends object>(item: T, id: string | undefined): T & { case?: string } {
+  return id ? { ...item, case: id } : item;
+}
+
 /** The taf's doors, what can be added, and its open knocks. */
 export async function listDoors(ctx: DoorsContext, owner: Owner, taf: Taf) {
   const cfg = await ctx.doors.config();
@@ -1453,29 +1458,31 @@ export async function listDoors(ctx: DoorsContext, owner: Owner, taf: Taf) {
   await keepOwnSubject(store, owner, taf.id);
   const doors = await doorsOf(store, owner.tenant, taf.id);
   const counts = await Promise.all(doors.map((d) => todayOf(store, owner.tenant, taf.id, d.id, ctx.now)));
-  // While cases are kept, what a case covers (its held reply, its writer, its knock) is on the case only, not here too:
-  // every app draws the threads and then what this read still lists, and none works out for itself which is which.
+  // While cases are kept, what a case covers (its held reply, its writer, its knock) is still listed here, marked with
+  // its case's id: an app that draws cases leaves a marked item to its case, and a build that draws none sees it as
+  // before. Answering it either way is the same answer, taken once.
   const onCase = await onCases(ctx, owner.tenant, taf.id);
-  const knocks = (await knocksOf(store, owner.tenant, taf.id)).filter((k) => k.state === "open" && !onCase.knocks.has(k.id));
+  const knocks = (await knocksOf(store, owner.tenant, taf.id)).filter((k) => k.state === "open").map((k) => withCase(k, onCase.knocks.get(k.id)));
   // The replies waiting for the owner to send them, each with the exact text that would go: the owner's own mail once
   // sent, so with no AI line.
   const w = wordsIn(ctx.lang ?? "en");
-  const held = (await heldRepliesOf(store, owner.tenant, taf.id)).filter((h) => !onCase.runs.has(h.reply.run) && !(h.reply.case && onCase.ids.has(h.reply.case)));
-  const replies = held.filter((h) => !h.cant_do).map((h) => ({ h, text: heldDraft(h, taf.writesFor) })).map(({ h, text }) => ({
+  const held = await heldRepliesOf(store, owner.tenant, taf.id);
+  const caseOf = (h: HeldReply) => onCase.runs.get(h.reply.run) ?? (h.reply.case && onCase.ids.has(h.reply.case) ? h.reply.case : undefined);
+  const replies = held.filter((h) => !h.cant_do).map((h) => ({ h, text: heldDraft(h, taf.writesFor) })).map(({ h, text }) => withCase({
     run: h.reply.run, door: h.reply.door, to: whoOf(h.reply.name, h.reply.to), ...(h.reply.subject ? { subject: h.reply.subject } : {}), text, at: h.at,
     text_sha256: textSHA256(text),
     // Every line the apps draw for it, in the person's language, the notification's own among them.
     words: heldReplyWords(w, taf.name, h.reply.name, h.reply.to),
     // Why it waits, in the person's language; a reply held before the codes were kept, as it was kept.
     ...(h.concern_codes?.length ? { concerns: h.concern_codes.map((c) => concernWords(w, c)) } : h.concerns?.length ? { concerns: h.concerns } : {}),
-  }));
+  }, caseOf(h)));
   // The writers the taf couldn't answer, apart from the replies (whose every item has a text to send): nothing
   // drafted, so the owner answers in their own words (Send signs their text's hash) or ignores it, and connects an
   // app when one is missing. Not counted in Needs you until the apps draw them.
-  const unanswered = held.filter((h) => h.cant_do).map((h) => ({
+  const unanswered = held.filter((h) => h.cant_do).map((h) => withCase({
     run: h.reply.run, door: h.reply.door, to: whoOf(h.reply.name, h.reply.to), ...(h.reply.subject ? { subject: h.reply.subject } : {}), at: h.at,
     cant_do: h.cant_do!, ...(h.needs?.length ? { needs: h.needs } : {}), words: cantDoWords(w, h.cant_do!, taf.name, h.reply.name, h.reply.to, h.needs),
-  }));
+  }, caseOf(h)));
   return {
     doors: doors.map((d, i) => doorView(d, appOf(cfg, d.app), counts[i], ctx.lang)),
     apps: offered(cfg, ctx.lang),

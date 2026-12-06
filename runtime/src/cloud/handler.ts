@@ -5,7 +5,7 @@ import { checkMisfitSeen } from "./checkseen.js";
 import { anotherConnectionsTool, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, mintCall, redeemTicket, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
+import { checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, mintCall, redeemTicket, relayCall, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
 import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
@@ -66,11 +66,12 @@ import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doo
 import { libraryAnswer } from "./doors/library.js";
 import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent } from "./consent.js";
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
+import { servedTitles } from "./served-names.js";
 import { attachWhys, coachGuard, CONNECTION_TOOL, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { withoutMarks } from "./plain.js";
-import { actOnCase, doorCaseView, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
-import { addAPIDoor, addDoor, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, placesOf, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair } from "./doors/doors.js";
+import { actOnCase, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
+import { addAPIDoor, addDoor, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, placesOf, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
 import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn } from "./doors/api.js";
 import { type APIDraft, doorKeys } from "./doors/model.js";
@@ -1025,7 +1026,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     return { consent: pageConsentView(await pageConsentOf(deps.coach, me.tenantID, me.subject)) };
   }
   if (parts[1] === "me" && parts.length === 4 && parts[2] === "chats" && parts[3] === "export" && method === "GET") {
-    return exportChats(await person(event, deps), deps);
+    return exportChats(event, await person(event, deps), deps);
   }
   if (parts[1] !== "tafs" && parts[1] !== "setup") throw new HTTPError(404, "not found");
 
@@ -1092,8 +1093,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
 
   // A voice call with this taf starts here (voice.ts): every check first, and an answer only the call can use.
   if (parts.length === 5 && parts[3] === "voice" && parts[4] === "session" && method === "POST") {
-    if (!deps.voice || me.voice) throw new HTTPError(403, "voice calls aren't on", { code: "voice_off" });
-    const voice = deps.voice;
+    const voice = voiceDeps(deps);
+    if (!voice || me.voice) throw new HTTPError(403, "voice calls aren't on", { code: "voice_off" });
     const found = await owned(me, parts[2] ?? "", deps).catch(() => undefined);
     if (!found) throw new HTTPError(403, "this isn't one of your tafs", { code: "not_your_taf" });
     const body = parseBody(event);
@@ -1646,10 +1647,16 @@ async function person(event: HTTPEvent, deps: Deps, deleting = false): Promise<K
   if (!deleting && deps.deletions && await deps.deletions.get(me.tenantID)) throw new HTTPError(410, "this account is being deleted");
   // A voice call's session reaches only its call's routes, with the call's credential, while the call is open.
   if (me.voice) {
-    const call = await voiced(() => voiceGate(deps.voice, me, event.requestContext.http.method.toUpperCase(), event.rawPath, header(event, VOICE_CALL_HEADER), bearer(event), deps.now?.() ?? new Date()));
+    const call = await voiced(() => voiceGate(voiceDeps(deps), me, event.requestContext.http.method.toUpperCase(), event.rawPath, header(event, VOICE_CALL_HEADER), bearer(event), deps.now?.() ?? new Date()));
     voiceCalls.set(me, call);
   }
   return me;
+}
+
+/** The voice calls' deps, with KIFF for each call's hold (the deps' own, unless set). */
+function voiceDeps(deps: Deps): VoiceDeps | undefined {
+  if (!deps.voice) return undefined;
+  return deps.voice.kiff ? deps.voice : { ...deps.voice, kiff: { fetch: deps.fetch ?? fetch, base: deps.kiffBase ?? KIFF_API } };
 }
 
 /** The open call each voice session's request was checked against (person), for the call's own routes. */
@@ -1671,16 +1678,20 @@ async function voiced<T>(f: () => Promise<T>): Promise<T> {
  */
 async function voiceRoutes(event: HTTPEvent, method: string, parts: string[], deps: Deps): Promise<unknown> {
   const now = deps.now?.() ?? new Date();
-  if (!deps.voice) throw new HTTPError(403, "voice calls aren't on", { code: "voice_off" });
-  const voice = deps.voice;
+  const voice = voiceDeps(deps);
+  if (!voice) throw new HTTPError(403, "voice calls aren't on", { code: "voice_off" });
   if (parts[1] === "voice" && parts[2] === "redeem" && parts.length === 3 && method === "POST") {
     return voiced(() => redeemTicket(voice, bearer(event), parseBody(event), now));
   }
-  if (parts[1] === "voice" && parts[2] === "calls" && parts.length === 5 && method === "POST" && (parts[4] === "check" || parts[4] === "end")) {
+  // The relay ends a call with its own token and the call's credential, so a call whose session is gone still ends.
+  if (parts[1] === "voice" && parts[2] === "calls" && parts.length === 5 && method === "POST" && parts[4] === "end") {
+    return voiced(async () => endVoiceCall(voice, await relayCall(voice, bearer(event), header(event, VOICE_CALL_HEADER), parts[3] ?? "", now), parseBody(event), now));
+  }
+  if (parts[1] === "voice" && parts[2] === "calls" && parts.length === 5 && method === "POST" && parts[4] === "check") {
     const me = await person(event, deps);
     const call = voiceCalls.get(me);
-    if (!me.voice || !call || call.call !== parts[3]) throw new HTTPError(403, "only a voice call's own session checks or ends it", { code: "voice_call_scope" });
-    return voiced<unknown>(() => (parts[4] === "check" ? checkVoiceCall(voice, call, parseBody(event), now) : endVoiceCall(voice, call, parseBody(event), now)));
+    if (!me.voice || !call || call.call !== parts[3]) throw new HTTPError(403, "only a voice call's own session checks it", { code: "voice_call_scope" });
+    return voiced<unknown>(() => checkVoiceCall(voice, call, parseBody(event), now));
   }
   if (parts[1] === "me" && parts[2] === "voice") {
     const me = await person(event, deps);
@@ -3462,9 +3473,12 @@ function attachmentsOf(body: unknown): AttachmentRef[] {
  * kept: the owner's messages and the taf's. A run's first owner message is
  * the job's instruction, shown as such.
  */
-/** KIFF's titles for the taf's tools, as the person reads its Cards: what its steps say (stepWords). */
-function titlesOf(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<Map<string, string>> {
-  return toolTitles(bearer(event), me.tenantID, me.subject, taf.kiffAgent, deps.fetch, deps.kiffBase);
+/**
+ * KIFF's titles for the taf's tools, as the person reads its Cards: what its steps say (stepWords). A managed app's
+ * tool is named in the person's language from the tool names file (served-names.ts); any other keeps KIFF's title.
+ */
+async function titlesOf(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<Map<string, string>> {
+  return servedTitles(await toolTitles(bearer(event), me.tenantID, me.subject, taf.kiffAgent, deps.fetch, deps.kiffBase), langOf(event));
 }
 
 /**
@@ -5027,12 +5041,19 @@ interface ExportedChat {
  * portability (GDPR Articles 15 and 20). Their own chats and trials with
  * every taf of the account, Coach's included, archived ones too, with what kiff/agents
  * still keeps of them (30 days), the names of the files they attached, and their own
- * notes. Never another person's chats, a door's, or a taf's job runs: only the person
- * reads their own, and an admin can't export it for them. Answers the data as JSON, and
- * `readable`, the same as text.
+ * notes. Never another person's chats or a taf's job runs: only the person reads their own,
+ * and an admin can't export it for them. With them, for each taf the person manages (an
+ * admin, every one), its doors' cases (doors/cases.ts exportedCases): a stranger's mail,
+ * kept for the people who manage the taf, so never in another member's export. Answers the
+ * data as JSON, and `readable`, the same as text.
  */
-async function exportChats(me: KIFFIdentity, deps: Deps): Promise<unknown> {
+async function exportChats(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<unknown> {
   const mine = ownerKey(me);
+  // Who manages which taf (as managesTaf reads it), from KIFF once and only if a taf has cases. A read that fails fails
+  // the export, as a chat that can't be read does: an export is complete or it isn't given, never short of a taf's cases.
+  let access: ReturnType<typeof readAccess> | undefined;
+  const manages = async (taf: Taf) => !taf.kiffAgent ? me.capabilities.includes("cards.manage")
+    : (await (access ??= readAccess(bearer(event), deps.fetch, deps.kiffBase))).get(taf.kiffAgent)?.manage === true;
   const tafs = (await deps.tafs.list(me.tenantID)).filter((t) => !t.removing);
   const out = await Promise.all(tafs.map(async (taf) => {
     // The person's own sessions alone, so a taf's job runs never crowd their chats out of the list.
@@ -5055,14 +5076,23 @@ async function exportChats(me: KIFFIdentity, deps: Deps): Promise<unknown> {
     }
     const notes = (await agentsCall(() => deps.agents.memories(me.tenantID, taf.id, mine)))
       .filter((n) => n.scope).map((n) => ({ name: n.name, text: n.text, updated: iso(n.updated) }));
-    return { id: taf.id, name: taf.job === SETUP_JOB ? "Coach" : taf.name, chats: chats.sort((a, b) => a.started.localeCompare(b.started)), notes };
+    // Read first, so a taf with none asks KIFF nothing; then only for someone who manages the taf.
+    const kept = deps.doors ? await exportedCases(doorContext(deps), me.tenantID, taf.id) : [];
+    const doorCases = kept.length && await manages(taf) ? kept : [];
+    return {
+      id: taf.id, name: taf.job === SETUP_JOB ? "Coach" : taf.name, chats: chats.sort((a, b) => a.started.localeCompare(b.started)), notes,
+      ...(doorCases.length ? { door_cases: doorCases } : {}),
+    };
   }));
-  const data = { exported_at: (deps.now?.() ?? new Date()).toISOString(), account: me.tenantID, person: me.subject, tafs: out.filter((t) => t.chats.length || t.notes.length) };
+  const data = {
+    exported_at: (deps.now?.() ?? new Date()).toISOString(), account: me.tenantID, person: me.subject,
+    tafs: out.filter((t) => t.chats.length || t.notes.length || t.door_cases?.length),
+  };
   return { ...data, readable: readableExport(data) };
 }
 
 /** The export as text a person reads: each taf, its chats in order, then their notes. */
-export function readableExport(data: { exported_at: string; tafs: Array<{ name: string; chats: ExportedChat[]; notes: Array<{ name: string; text: string; updated: string }> }> }): string {
+export function readableExport(data: { exported_at: string; tafs: Array<{ name: string; chats: ExportedChat[]; notes: Array<{ name: string; text: string; updated: string }>; door_cases?: ExportedCase[] }> }): string {
   const lines = [`Your tafs chats, exported ${data.exported_at}`, ""];
   if (!data.tafs.length) lines.push("You have no chats or notes in tafs.");
   for (const taf of data.tafs) {
@@ -5078,6 +5108,18 @@ export function readableExport(data: { exported_at: string; tafs: Array<{ name: 
     if (taf.notes.length) {
       lines.push(`## Your notes with ${taf.name}`, "");
       for (const n of taf.notes) lines.push(`${n.name} (updated ${n.updated}):`, n.text, "");
+    }
+    for (const c of taf.door_cases ?? []) {
+      const writer = c.name ? `${c.name} <${c.from}>` : c.from;
+      lines.push(`## Mail thread with ${writer}${c.subject ? `: ${c.subject}` : ""}${c.closed ? ` (${c.closed.how === "archive" ? "archived" : "closed"} ${c.closed.at})` : ""}`, "");
+      for (const m of c.messages) {
+        const who = m.dir === "in" ? (m.name ? `${m.name} <${m.from}>` : m.from) : m.by === "owner" ? "You" : taf.name;
+        lines.push(`${m.at} ${who} to ${m.to}:`, ...(m.subject ? [`Subject: ${m.subject}`] : []), m.text ?? "(no text kept)");
+        for (const a of m.attachment_names ?? []) lines.push(`[attached: ${a}]`);
+        if (m.attachments > (m.attachment_names?.length ?? 0)) lines.push(`[${m.attachments} attachments, not kept]`);
+        lines.push("");
+      }
+      if (c.proposal) lines.push(`${taf.name} proposed: ${c.proposal.kind}${c.proposal.reason ? `, ${c.proposal.reason}` : ""} (${c.proposal.at})`, "");
     }
   }
   return lines.join("\n");
@@ -12058,10 +12100,10 @@ async function coachTaf(tenant: string, ref: unknown, deps: Deps): Promise<Taf> 
   return taf;
 }
 
-/** What a run waits on, as Coach reads it: each held call, its arguments and deadline; a sent call whose outcome comes later, the event it waits for. */
-function waitsOn(r: Run) {
+/** What a run waits on, as Coach reads it: each held call, its arguments and deadline (in `zone`); a sent call whose outcome comes later, the event it waits for. */
+function waitsOn(r: Run, zone = "UTC") {
   return (r.requirements ?? []).filter((q) => !q.answered).map((q) => ({
-    tool: q.tool, arguments: q.input, deadline: iso(q.expires), ...(q.exception ? { held_call: q.exception } : {}),
+    tool: q.tool, arguments: q.input, deadline: zoned(q.expires, zone), ...(q.exception ? { held_call: q.exception } : {}),
     ...(q.wait ? { waiting_for: q.wait.words ?? `the ${q.wait.event} event`, event: q.wait.event } : {}),
   }));
 }
@@ -12107,7 +12149,7 @@ function runSummary(r: Run, zone = "UTC") {
     run: r.id, status: r.status, trigger: r.trigger, started: zoned(r.created, zone), updated: zoned(r.updated, zone),
     ...(r.output ? { answer: r.output } : {}), ...(r.error ? { error: r.error } : {}),
     ...(runFailure(r) ? { code: runFailure(r)!.code } : {}),
-    ...(r.status === "PAUSED" ? { waits_on: waitsOn(r) } : {}),
+    ...(r.status === "PAUSED" ? { waits_on: waitsOn(r, zone) } : {}),
   };
 }
 
@@ -12565,7 +12607,8 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       if (err instanceof HTTPError) throw new ToolRefusal(err.message);
       throw err;
     }
-    return { taf: taf.name, schedule: on ? "on" : "paused", ...(s?.next ? { next: iso(s.next) } : {}) };
+    // Next as tafs_state gives it: in the schedule's own zone, with that moment's offset.
+    return { taf: taf.name, schedule: on ? "on" : "paused", ...(s?.next ? { next: zoned(s.next, s.time_zone || "UTC") } : {}) };
   }
   if (name === "taf_results") {
     if (may && !may.manage) throw new ToolRefusal(`where ${taf.name}'s results go is for the people who manage it`);
@@ -15284,9 +15327,9 @@ async function logoRoute(key: string, deps: Deps): Promise<PageResponse> {
 /** The taf's open knocks, for its thread: someone without a key wrote, and waits for the owner. */
 async function openKnocks(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<{ knocks?: unknown[] }> {
   if (!deps.doors) return {};
-  // A knock a case covers is on its case only, as in the doors read (cases.ts onCases).
-  const covered = await onCases(doorContext(deps), me.tenantID, taf.id).catch(() => ({ knocks: new Set<string>() }));
-  const knocks = (await knocksOf(deps.doors.store, me.tenantID, taf.id).catch(() => [])).filter((k) => k.state === "open" && !covered.knocks.has(k.id));
+  // A knock a case covers is marked with its case, as in the doors read (doors.ts withCase).
+  const covered = await onCases(doorContext(deps), me.tenantID, taf.id).catch(() => ({ knocks: new Map<string, string>() }));
+  const knocks = (await knocksOf(deps.doors.store, me.tenantID, taf.id).catch(() => [])).filter((k) => k.state === "open").map((k) => withCase(k, covered.knocks.get(k.id)));
   return knocks.length ? { knocks } : {};
 }
 

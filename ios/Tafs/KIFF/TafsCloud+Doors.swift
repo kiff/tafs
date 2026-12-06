@@ -130,8 +130,10 @@ extension TafsCloud {
         var dropped: Int = 0
         /// Its sender was paired from it; the message still waits (kiff/tafs#236, item 18).
         var paired = false
+        /// The case this knock is on, when tafs cloud keeps cases (`case`): an app that draws that case leaves the knock out.
+        var caseID: String? = nil
 
-        enum CodingKeys: String, CodingKey { case id, door, app, from, name, proof, subject, text, attachments, at, state, rest, dropped, paired }
+        enum CodingKeys: String, CodingKey { case id, door, app, from, name, proof, subject, text, attachments, at, state, rest, dropped, paired, caseID = "case" }
         init(id: String, door: String, app: String, from: String, name: String? = nil, proof: String, subject: String? = nil,
              text: String, attachments: Int = 0, at: Date, state: String = "open", rest: String? = nil, dropped: Int = 0) {
             self.id = id; self.door = door; self.app = app; self.from = from; self.name = name; self.proof = proof
@@ -156,6 +158,7 @@ extension TafsCloud {
             rest = try? c.decodeIfPresent(String.self, forKey: .rest)
             dropped = (try? c.decode(Int.self, forKey: .dropped)) ?? 0
             paired = (try? c.decode(Bool.self, forKey: .paired)) ?? false
+            caseID = try? c.decodeIfPresent(String.self, forKey: .caseID)
         }
 
         /// Who wrote, as the owner reads it.

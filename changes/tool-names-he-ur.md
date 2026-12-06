@@ -1,0 +1,1 @@
+- **Gmail, Outlook and Google Calendar tools named in Hebrew and Urdu.** tafs cloud serves each write tool's name in Hebrew and Urdu too, from the same tool names table as the other languages, so every app shows the same name for it.

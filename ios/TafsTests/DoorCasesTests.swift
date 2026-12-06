@@ -124,4 +124,59 @@ final class DoorCasesTests: XCTestCase {
         XCTAssertEqual(lean.actions, [])
         XCTAssertEqual(try KIFFClient.decoder.decode(TafsCloud.DoorCases.self, from: Data("{}".utf8)).cases, [])
     }
+
+    /// The buttons a case draws: tafs cloud's, in its order, only ones this build takes, each with a label; a signed one only
+    /// with tafs cloud's prompt; Edit only beside Send (as Android's `DoorCases.drawn`).
+    func testOnlyTheOfferedButtonsThisBuildTakesAreDrawn() throws {
+        typealias A = TafsCloud.DoorCase.Action
+        var c = TafsCloud.DoorCase(id: "c1", door: "email", from: "a@b.example", status: "waiting_on_you", at: "2026-12-06T01:00:00.000Z")
+        c.actions = [A(id: "send", label: "Send", signed: true, prompt: "Send to A?"), A(id: "edit", label: "Edit"),
+                     A(id: "reply_myself", label: "Reply myself", signed: true), A(id: "later", label: "Later"),
+                     A(id: "close", label: " "), A(id: "archive", label: "Archive")]
+        XCTAssertEqual(c.drawnActions.map(\.id), ["send", "edit", "archive"], "no prompt, unknown, or blank label: not drawn")
+        c.actions = [A(id: "edit", label: "Edit"), A(id: "close", label: "Close")]
+        XCTAssertEqual(c.drawnActions.map(\.id), ["close"], "Edit only beside Send")
+    }
+
+    /// Send of the draft as drawn names only its hash, and only when this device's hash is tafs cloud's; an edit sends the
+    /// edited text with its own hash.
+    func testSendIsTheDraftAsDrawnOrTheOwnersEdit() throws {
+        let text = "Hi Cara, we'll come back to you."
+        let draft = TafsCloud.DoorCase.Draft(to: "cara@shop.example", subject: "Re: Order 88", text: text, textSHA256: TafsCloud.textSHA256(text))
+        XCTAssertEqual(TafsCloud.sendBody(draft, edited: nil), TafsCloud.caseActionBody(action: "send", textSHA256: draft.textSHA256))
+        XCTAssertEqual(TafsCloud.sendBody(draft, edited: text), TafsCloud.caseActionBody(action: "send", textSHA256: draft.textSHA256))
+        let edit = text + " Thanks."
+        XCTAssertEqual(TafsCloud.sendBody(draft, edited: edit), TafsCloud.caseActionBody(action: "send", text: edit, textSHA256: TafsCloud.textSHA256(edit)))
+        let stale = TafsCloud.DoorCase.Draft(to: draft.to, subject: draft.subject, text: text, textSHA256: String(repeating: "0", count: 64))
+        XCTAssertNil(TafsCloud.sendBody(stale, edited: nil), "not drawn as served: nothing is signed")
+    }
+
+    /// A message's attachments read by name, and a list left out is none (only the count is drawn).
+    func testAttachmentNamesRead() throws {
+        let m = try KIFFClient.decoder.decode(TafsCloud.DoorCase.Message.self, from: Data(#"{"dir":"in","from":"a@b.example","attachments":2,"attachment_names":["invoice.pdf","photo.jpg"],"at":"2026-12-06T00:00:00.000Z"}"#.utf8))
+        XCTAssertEqual(m.attachmentNames, ["invoice.pdf", "photo.jpg"])
+        let bare = try KIFFClient.decoder.decode(TafsCloud.DoorCase.Message.self, from: Data(#"{"dir":"in","from":"a@b.example","attachments":1,"at":"2026-12-06T00:00:00.000Z"}"#.utf8))
+        XCTAssertNil(bare.attachmentNames)
+        XCTAssertEqual(bare.attachments, 1)
+    }
+
+    /// tafs cloud's list contract (`contracts/door-cases.json`, written by its own tests): the rows, and each case whole.
+    func testTheListContractReads() throws {
+        struct Cases: Decodable { struct Answer: Decodable { let list: TafsCloud.DoorCases; let cases: [TafsCloud.DoorCase] }; let answer: Answer }
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("contracts/door-cases.json")
+        let c = try KIFFClient.decoder.decode(Cases.self, from: Data(contentsOf: url)).answer
+        XCTAssertEqual(c.list.cases.count, 2)
+        let open = try XCTUnwrap(c.list.cases.first { $0.status == "waiting_on_you" })
+        XCTAssertEqual(open.proposal, "draft")
+        XCTAssertGreaterThan(open.messages, 0)
+        let archived = try XCTUnwrap(c.list.cases.first { $0.status == "closed" })
+        XCTAssertEqual(archived.closed?.how, "archive")
+        XCTAssertNotNil(archived.closed?.undoUntil)
+        XCTAssertTrue(c.cases.contains { $0.messages.contains { $0.dir == "out" && $0.id == nil } }, "a reply sent has no id")
+        let noApp = try XCTUnwrap(c.cases.first { $0.proposal?.cantDo == "no_app" })
+        XCTAssertNotNil(noApp.proposal?.draft)
+        XCTAssertEqual(noApp.drawnActions.map(\.id), noApp.actions.map(\.id), "every offered button is one this build draws")
+        XCTAssertEqual(noApp.actions.filter(\.isSigned).map(\.id), ["send", "reply_myself"])
+    }
 }

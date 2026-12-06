@@ -62,7 +62,7 @@
   "chat.link_confirm_open": "Aç",
   "chat.link_confirm_title": "Bu bağlantı açılsın mı?",
   "chat.message_carries_most_files": "Bir mesaj en fazla {per_message} dosya taşır.",
-  "chat.message_taf": "{taf} taf'ına mesaj",
+  "chat.message_taf": "{taf} için mesaj",
   "chat.message_your_taf": "Taf'ınıza mesaj",
   "chat.needs_you": "Sizi bekliyor · ",
   "chat.no_chats": "{name}: henüz sohbet yok.",
