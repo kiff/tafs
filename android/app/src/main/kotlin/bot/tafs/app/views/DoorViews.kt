@@ -113,6 +113,10 @@ class DoorActions(
   /** A held reply: Send (signed over the text's hash, behind the fingerprint) and Don't send (taf, reply). */
   val sendReply: suspend (String, bot.tafs.app.kiff.HeldReply) -> Boolean = { _, _ -> false },
   val discardReply: suspend (String, bot.tafs.app.kiff.HeldReply) -> Boolean = { _, _ -> false },
+  /** A door's mail threads (docs/doors.md#cases): open one (taf, case), back to the list (taf), and take an action it offers. */
+  val openCase: suspend (String, String) -> Unit = { _, _ -> },
+  val closeCase: (String) -> Unit = {},
+  val actOnCase: suspend (String, bot.tafs.app.kiff.CaseView, bot.tafs.app.kiff.CaseAction, String?) -> Boolean = { _, _, _, _ -> false },
   /** A writer the taf couldn't answer: the owner's own answer (signed over its hash), Ignore, and Connect an app. */
   val answerUnanswered: suspend (String, bot.tafs.app.kiff.Unanswered, String) -> Boolean = { _, _, _ -> false },
   val ignoreUnanswered: suspend (String, bot.tafs.app.kiff.Unanswered) -> Boolean = { _, _ -> false },
@@ -271,6 +275,19 @@ fun KnocksPanel(taf: Taf, state: AppState, actions: DoorActions) {
   val doors = state.doors[taf.id] ?: return
   val scope = rememberCoroutineScope()
   val (paired, waiting) = doors.openKnocks.filter { !it.isLine }.partition { it.paired }
+  // The door's mail threads first, as tafs cloud lists them (waiting on the owner first); an open one drawn whole. tafs cloud
+  // leaves out of the lists below whatever a case covers, so nothing shows twice and the app sorts nothing out itself.
+  doors.openCase?.let { open ->
+    OutlineButton(Words.Common.back, { actions.closeCase(taf.id) }, Modifier.testTag("case-back"))
+    CaseThread(open, doors.busy, doors.error) { action, text ->
+      if (action.id == "connect_app") { actions.connectApp?.takeIf { state.canManageCards }?.invoke(); false }
+      else actions.actOnCase(taf.id, open, action, text)
+    }
+    return
+  }
+  // A failed read of the threads keeps the last list and says so: what a case covers shows nowhere else.
+  doors.casesError?.let { Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("cases-error")) }
+  doors.cases.forEach { row -> CaseRowCard(row) { scope.launch { actions.openCase(taf.id, row.id) } } }
   // Replies the taf wrote to someone outside, held for the owner: the exact text that would go, then Send or Don't send, in
   // tafs cloud's words. One from a tafs cloud that sends no words isn't drawn: the app has none of its own for it.
   doors.replies.filter { it.words != null }.forEach { reply -> HeldReplyCard(reply, doors.busy, { actions.sendReply(taf.id, reply) }, { actions.discardReply(taf.id, reply) }) }
