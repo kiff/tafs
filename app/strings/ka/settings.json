@@ -91,6 +91,7 @@
   "settings.find_time_zone": "იპოვეთ დროის სარტყელი",
   "settings.kiff_account": "KIFF ანგარიში",
   "settings.language_device": "ამ მოწყობილობის ენა ({device})",
+  "settings.language_direction_next_open": "სიტყვები ახლავე იცვლება. განლაგება შეტრიალდება, როცა tafs-ს შემდეგ ჯერზე გახსნით.",
   "settings.language_title": "ენა",
   "settings.legal": "სამართლებრივი",
   "settings.legal_in_english": "{label} (ინგლისურად)",

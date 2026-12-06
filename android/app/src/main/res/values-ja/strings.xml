@@ -2462,6 +2462,7 @@
     <string name="settings_find_time_zone">タイムゾーンを検索</string>
     <string name="settings_kiff_account">KIFFアカウント</string>
     <string name="settings_language_device">この%1$sの言語</string>
+    <string name="settings_language_direction_next_open">文言はすぐに切り替わります。レイアウトは次にtafsを開いたときに切り替わります。</string>
     <string name="settings_language_title">言語</string>
     <string name="settings_legal">法的情報</string>
     <string name="settings_legal_in_english">%1$s（英語）</string>

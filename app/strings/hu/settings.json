@@ -91,6 +91,7 @@
   "settings.find_time_zone": "Időzóna keresése",
   "settings.kiff_account": "KIFF-fiók",
   "settings.language_device": "Ennek az eszköznek ({device}) a nyelve",
+  "settings.language_direction_next_open": "A szövegek most változnak. Az elrendezés akkor fordul meg, amikor legközelebb megnyitod a tafst.",
   "settings.language_title": "Nyelv",
   "settings.legal": "Jogi információk",
   "settings.legal_in_english": "{label} (angolul)",

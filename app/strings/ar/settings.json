@@ -91,6 +91,7 @@
   "settings.find_time_zone": "ابحث عن منطقة زمنية",
   "settings.kiff_account": "حساب KIFF",
   "settings.language_device": "لغة هذا الجهاز ({device})",
+  "settings.language_direction_next_open": "تتغيّر الكلمات الآن. ويتغيّر اتجاه التخطيط في المرة القادمة التي تفتح فيها tafs.",
   "settings.language_title": "اللغة",
   "settings.legal": "قانوني",
   "settings.legal_in_english": "{label} (بالإنجليزية)",

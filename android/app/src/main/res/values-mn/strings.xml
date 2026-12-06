@@ -2534,6 +2534,7 @@
     <string name="settings_find_time_zone">Цагийн бүс хайх</string>
     <string name="settings_kiff_account">KIFF бүртгэл</string>
     <string name="settings_language_device">Энэ %1$s-ийн хэл</string>
+    <string name="settings_language_direction_next_open">Үгс одоо солигдоно. Дараагийн удаа tafs-ыг нээхэд байршлын чиглэл солигдоно.</string>
     <string name="settings_language_title">Хэл</string>
     <string name="settings_legal">Хууль зүй</string>
     <string name="settings_legal_in_english">%1$s (англиар)</string>

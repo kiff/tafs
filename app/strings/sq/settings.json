@@ -91,6 +91,7 @@
   "settings.find_time_zone": "Gjeni një zonë kohore",
   "settings.kiff_account": "Llogaria KIFF",
   "settings.language_device": "Gjuha e kësaj pajisjeje ({device})",
+  "settings.language_direction_next_open": "Fjalët ndryshojnë tani. Paraqitja do të kthehet herën tjetër që hapni tafs.",
   "settings.language_title": "Gjuha",
   "settings.legal": "Ligjore",
   "settings.legal_in_english": "{label} (në anglisht)",

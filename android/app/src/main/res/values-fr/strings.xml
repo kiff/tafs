@@ -2534,6 +2534,7 @@
     <string name="settings_find_time_zone">Rechercher un fuseau horaire</string>
     <string name="settings_kiff_account">Compte KIFF</string>
     <string name="settings_language_device">La langue de %3$s</string>
+    <string name="settings_language_direction_next_open">Les mots changent maintenant. La mise en page s\'inversera la prochaine fois que vous ouvrirez tafs.</string>
     <string name="settings_language_title">Langue</string>
     <string name="settings_legal">Mentions légales</string>
     <string name="settings_legal_in_english">%1$s (en anglais)</string>

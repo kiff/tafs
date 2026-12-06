@@ -2606,6 +2606,7 @@
     <string name="settings_find_time_zone">Găsiți un fus orar</string>
     <string name="settings_kiff_account">Cont KIFF</string>
     <string name="settings_language_device">Limba acestui dispozitiv (%1$s)</string>
+    <string name="settings_language_direction_next_open">Cuvintele se schimbă acum. Aspectul se va întoarce data viitoare când deschideți tafs.</string>
     <string name="settings_language_title">Limbă</string>
     <string name="settings_legal">Informații juridice</string>
     <string name="settings_legal_in_english">%1$s (în engleză)</string>

@@ -2534,6 +2534,7 @@
     <string name="settings_find_time_zone">Gjeni një zonë kohore</string>
     <string name="settings_kiff_account">Llogaria KIFF</string>
     <string name="settings_language_device">Gjuha e kësaj pajisjeje (%1$s)</string>
+    <string name="settings_language_direction_next_open">Fjalët ndryshojnë tani. Paraqitja do të kthehet herën tjetër që hapni tafs.</string>
     <string name="settings_language_title">Gjuha</string>
     <string name="settings_legal">Ligjore</string>
     <string name="settings_legal_in_english">%1$s (në anglisht)</string>
