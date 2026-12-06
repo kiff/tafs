@@ -8,6 +8,7 @@ import { answerHeldReply, answerKnock, defang, heldDraft, type ProposalKind, Doo
   plainText, sentOf, textSHA256, update } from "./doors.js";
 import { type Arrival, DOOR, type Door, doorKeys, type HeldReply, type Knock, type Reply, type ThreadRef } from "./model.js";
 import { cut } from "./text.js";
+import { INVISIBLE } from "../plain.js";
 
 /**
  * A door's cases: each mail conversation that came through a door, as one thread the apps draw the same way
@@ -181,6 +182,8 @@ export async function noteRunEnded(ctx: DoorsContext, tenant: string, taf: strin
 export async function noteProposal(ctx: DoorsContext, tenant: string, taf: string, id: string, run: string, p: { kind: ProposalKind; reason: string }): Promise<void> {
   await writeCase(ctx, tenant, taf, id, (c) => {
     if (!c) return undefined;
+    // Only the run of the case's latest message proposes: an older run's proposal never covers a newer message.
+    if ([...c.messages].reverse().find((m) => m.dir === "in")?.run !== run) return c;
     c.proposed = { kind: p.kind, ...(p.reason ? { reason: p.reason } : {}), run, at: ctx.now.toISOString() };
     return c;
   });
@@ -219,7 +222,7 @@ export async function removeCases(ctx: DoorsContext, tenant: string, taf: string
  * REASON_CHARS. It is served apart, as the taf's, and never read to decide anything.
  */
 export function reasonText(s: string): string {
-  const flat = oneLine(plainText(s).replace(/[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g, ""), REASON_CHARS);
+  const flat = oneLine(plainText(s).replace(INVISIBLE, ""), REASON_CHARS);
   return defang(flat);
 }
 

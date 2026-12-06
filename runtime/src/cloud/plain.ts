@@ -18,21 +18,51 @@ export function line(s: string): string {
 }
 
 /**
+ * The characters a reader can't see (a soft hyphen, zero-width characters, bidi controls). A mark is matched as it reads,
+ * without them, so one placed inside the word still counts.
+ */
+export const INVISIBLE = /[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g;
+
+/** What may stand between a mark's words: up to three characters that aren't letters, digits or a line end (`_`, `\_`, a dash, a dot). */
+const MARK_GAP = "[^a-z0-9\\n]{0,3}";
+
+/**
  * The line a door's taf ends an answer with when it leaves part of it for a person (doors.ts FOR_OWNER), in any case or
  * spacing. It's tafs's own mark, so the person never sees it: not in the reply, and not in the taf's chat.
  */
-export const FOR_OWNER_ANY = /tafs[\s_-]*for[\s_-]*owner/gi;
+export const FOR_OWNER_ANY = new RegExp(`tafs${MARK_GAP}for${MARK_GAP}owner`, "gi");
 
 /**
  * The line a door's taf ends an answer with to propose what becomes of the message (doors.ts PROPOSAL), in any case or
  * spacing, wherever it is and however often: the whole line is tafs's own, so the person never sees it, not in the reply
  * and not in the taf's chat.
  */
-export const PROPOSAL_LINE_ANY = /^[^\n]*tafs[\s_-]*proposal[^\n]*(?:\n|$)/gim;
+export const PROPOSAL_LINE_ANY = new RegExp(`^[^\\n]*tafs${MARK_GAP}proposal[^\\n]*(?:\\n|$)`, "gim");
+const PROPOSAL_IN_LINE = new RegExp(`tafs${MARK_GAP}proposal`, "i");
+const FOR_OWNER_IN = new RegExp(FOR_OWNER_ANY.source, "i");
 
-/** A door run's answer without tafs's own marks: every proposal line, and the owner's mark. */
+/** The answer's proposal lines, each as it reads (without INVISIBLE), in order. */
+export function proposalLines(s: string): string[] {
+  return s.split("\n").map((l) => l.replace(INVISIBLE, "")).filter((l) => PROPOSAL_IN_LINE.test(l));
+}
+
+/** Whether the answer carries the owner's mark (FOR_OWNER), as it reads. */
+export function hasForOwner(s: string): boolean {
+  return FOR_OWNER_IN.test(s.replace(INVISIBLE, ""));
+}
+
+/**
+ * A door run's answer without tafs's own marks: every proposal line, and the owner's mark, each matched as it reads. Only
+ * a line with a mark changes; every other line goes exactly as written, invisible characters (an emoji's joiner) and all.
+ */
 export function withoutMarks(s: string): string {
-  return s.replace(PROPOSAL_LINE_ANY, "").replace(FOR_OWNER_ANY, "");
+  const out: string[] = [];
+  for (const l of s.split("\n")) {
+    const reads = l.replace(INVISIBLE, "");
+    if (PROPOSAL_IN_LINE.test(reads)) continue;
+    out.push(FOR_OWNER_IN.test(reads) ? reads.replace(FOR_OWNER_ANY, "") : l);
+  }
+  return out.join("\n");
 }
 
 /**

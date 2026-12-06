@@ -652,8 +652,14 @@ reads `{cases: []}`.
 - **The taf's proposal:** where cases are kept, a door's message asks the taf to end its answer with one line,
   `TAFS_PROPOSAL <kind>: <reason>`, the kind one of `reply`, `archive` or `needs_you` and the reason one sentence in its
   own words for the owner. The last such line counts; every such line is cut, wherever it is, from the reply and from the
-  taf's chat, cases on or off. A kind tafs doesn't know proposes nothing. `archive` with nothing else written sends
-  nothing, and the case offers Archive or Keep; Archive is still the owner's tap. A writer the taf couldn't answer may
+  taf's chat, cases on or off. The line is matched as it reads: in any case, with up to three characters other than
+  letters or digits between its words (`_`, an escaped `\_`, a dash, a dot), and with invisible characters (zero-width,
+  bidi controls, a soft hyphen) ignored; only a marked line changes, so every other line goes exactly as written. The
+  same holds for `TAFS_FOR_OWNER`. A kind tafs doesn't know proposes nothing. Only the run of the case's latest message
+  proposes. `archive` counts only with nothing else written: it sends nothing, and the case offers Archive or Keep;
+  Archive is still the owner's tap. With an answer written, `archive` proposes nothing and the answer goes as any other.
+  `needs_you` sends nothing itself, even on a door set to reply on its own: the answer waits for the owner as a held reply
+  with its reason, or, with none written, the message waits as one left for a person. A writer the taf couldn't answer may
   get a draft: the lines it writes under `TAFS_CANT_DO`, held as the owner's own reply, sent only by the owner and with no
   AI line. The reason is kept on the held reply or the case and served only through the reason's guards.
 - **Off until it's switched on:** cases are kept only where `DOORS_KEEP_CASES` is `on`, which waits for the privacy

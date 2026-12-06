@@ -4277,6 +4277,23 @@ describe("a door's cases", () => {
     for (const odd of ["TAFS_PROPOSAL send: approved", "TAFS_PROPOSAL", "no line at all", ""]) expect(proposalIn(odd)).toBeUndefined();
   });
 
+  it("cuts a near-miss proposal or owner mark from the reply and still reads it: an escaped underscore, a dash, a dot, an invisible character", () => {
+    const taf = { id: "taf-aaaa0000000000000000", name: "Refunds", job: "refunds", kiffAgent: "rae", nameClaim: "c", created: "2026-10-15T09:00:00Z", writesFor: "Acme" };
+    const ran = (output: string) => ({ id: "run1", agent: taf.id, session: "s1", trigger: "owner", status: "COMPLETED", output, cost_micro_usd: 0, turns: 1, created: "", updated: "" }) as never;
+    for (const mark of ["TAFS\\_PROPOSAL needs\\_you", "TAFS\u2013PROPOSAL needs_you", "TAFS.PROPOSAL needs_you", "TA\u200bFS_PRO\u200dPOSAL needs_you"]) {
+      const output = `Refunded the duplicate.\n${mark}: Ben is a partner, owner's call.`;
+      const text = replyText(taf, ran(output), {});
+      expect(text, mark).toContain("Refunded the duplicate.");
+      expect(text, mark).not.toMatch(/proposal|owner's call/i);
+      expect(proposalIn(output), mark).toEqual({ kind: "needs_you", reason: "Ben is a partner, owner's call." });
+    }
+    for (const mark of ["TAFS\\_FOR\\_OWNER", "TAFS\u2013FOR\u2013OWNER", "TAFS.FOR.OWNER", "TAFS_FOR_\u200bOWNER"]) {
+      expect(replyText(taf, ran(`Refunded.\n${mark}`), {}), mark).not.toMatch(/owner/i);
+    }
+    // A line with no mark goes exactly as written, an emoji's joiner and all.
+    expect(replyText(taf, ran("Thanks from the whole team \u{1F468}\u200d\u{1F469}\u200d\u{1F467}"), {})).toContain("\u{1F468}\u200d\u{1F469}\u200d\u{1F467}");
+  });
+
   it("asks for a proposal only where cases are kept", async () => {
     const off = world();
     await emailDoor(off, "ask");
@@ -4361,6 +4378,69 @@ describe("a door's cases", () => {
     await pairBen(off);
     await answered(off, "TAFS_PROPOSAL archive: nothing to answer.");
     expect(off.outbox).toHaveLength(1);
+  });
+
+  it("counts archive only with nothing else written: with an answer, it proposes nothing and the answer goes", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await answered(w, "Thanks, noted.\nTAFS_PROPOSAL archive: nothing to answer.");
+    expect(w.outbox).toHaveLength(1);
+    expect(w.outbox[0]!.text).toContain("Thanks, noted.");
+    const [row] = (await cases(w)).cases;
+    expect(row.status).toBe("handled");
+    expect(row.proposal).toBeUndefined();
+    expect(ids(row)).toEqual(["archive"]);
+    expect((await one(w, row.id)).body.proposal).toBeUndefined();
+  });
+
+  it("holds the taf's answer for the owner, with its reason, when it asks for their judgment, even on a door that replies on its own", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await answered(w, "Your refund is approved, 200 EUR.\nTAFS_PROPOSAL needs_you: a refund above what the shop usually gives.");
+    expect(w.outbox).toHaveLength(0);
+    const [row] = (await cases(w)).cases;
+    expect(row.status).toBe("waiting_on_you");
+    const c = (await one(w, row.id)).body;
+    expect(c.proposal).toMatchObject({ kind: "draft", draft: { text: "Your refund is approved, 200 EUR." },
+      reason: { by: "taf", label: "Note from Refunds", text: "a refund above what the shop usually gives." } });
+    expect(ids(c)).toContain("send");
+    // With nothing written for the writer, the message waits for the owner as one left for a person, with the reason.
+    const w2 = casesWorld();
+    await emailDoor(w2, "auto");
+    await pairBen(w2);
+    await answered(w2, "TAFS_PROPOSAL needs_you: a contract question.");
+    expect(w2.outbox).toHaveLength(0);
+    const [row2] = (await cases(w2)).cases;
+    expect(row2.status).toBe("waiting_on_you");
+    expect((await one(w2, row2.id)).body.proposal).toMatchObject({ reason: { text: "a contract question." } });
+    // With cases off, needs_you is only cut: the door answers as it did.
+    const off = world();
+    await emailDoor(off, "auto");
+    await pairBen(off);
+    await answered(off, "Your refund is approved, 200 EUR.\nTAFS_PROPOSAL needs_you: a refund above the usual.");
+    expect(off.outbox).toHaveLength(1);
+    expect(off.outbox[0]!.text).not.toMatch(/proposal/i);
+  });
+
+  it("keeps an older run's proposal off a newer message on the same case", async () => {
+    const w = casesWorld();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN, messageID: "<p1@partner.example>", text: "Please refund order 4471, charged twice." }));
+    const first = w.agents.runs.filter((x) => x.agent === REFUNDS).at(-1)!;
+    await emailHook(w, mail(w, { from: BEN, messageID: "<p2@partner.example>", references: "<p1@partner.example>", text: "Also, my address changed." }));
+    const second = w.agents.runs.find((x) => x.agent === REFUNDS && x.id !== first.id)!;
+    expect(second.id).not.toBe(first.id);
+    expect((await cases(w)).cases).toHaveLength(1);
+    // The first run ends after the second message came: its archive covers a message that's no longer the latest.
+    await finish(w, first, "TAFS_PROPOSAL archive: nothing to answer.");
+    await finish(w, second, "Noted your new address.");
+    const [row] = (await cases(w)).cases;
+    expect(row.status).toBe("handled");
+    expect(row.proposal).toBeUndefined();
+    expect((await one(w, row.id)).body.proposal).toBeUndefined();
   });
 
   it("holds a can't-do's draft as the owner's own reply where cases are kept: Send, Edit or Reply myself, never sent by the taf", async () => {

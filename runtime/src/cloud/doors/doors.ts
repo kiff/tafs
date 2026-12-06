@@ -18,7 +18,7 @@ import { type Concern, concernsOf, concernWords, hostEnds, hostsIn } from "./gua
 import { DISCLOSURE_LINE, disclosureLine, disclosureLineFor, disclosureLines } from "../../jobs.js";
 import { anyHeld, hold, replayHeld, waitsForCredits, waitsToStart } from "./hold.js";
 import { errorKind } from "../logsafe.js";
-import { FOR_OWNER_ANY, PROPOSAL_LINE_ANY, withoutMarks } from "../plain.js";
+import { hasForOwner, proposalLines, withoutMarks } from "../plain.js";
 import { casesOn, noteArrival, noteProposal, noteRun, noteRunEnded, noteSent, removeCases } from "./cases.js";
 
 /** What doors are set up with in a deployment; a door whose part is missing isn't offered. */
@@ -166,7 +166,7 @@ export const FOR_OWNER = "TAFS_FOR_OWNER";
  * The line a door's taf ends its answer with, where cases are kept, to propose what becomes of the message: its kind,
  * then one short sentence in its own words for the owner. The kinds are the proposal's shape, never a reading of the
  * mail: `reply` (the answer above is for the writer), `archive` (nothing to answer) or `needs_you` (it needs the owner's
- * judgment). Never sent to the writer, wherever it is (plain.ts PROPOSAL_LINE_ANY).
+ * judgment). Never sent to the writer, wherever it is (plain.ts withoutMarks).
  */
 export const PROPOSAL = "TAFS_PROPOSAL";
 export const PROPOSAL_KINDS = ["reply", "archive", "needs_you"] as const;
@@ -177,11 +177,12 @@ export type ProposalKind = (typeof PROPOSAL_KINDS)[number];
  * through cases.ts reasonText). A line with no kind tafs knows proposes nothing, so nothing changes.
  */
 export function proposalIn(output: string | undefined): { kind: ProposalKind; reason: string } | undefined {
-  const last = ((output ?? "").match(PROPOSAL_LINE_ANY) ?? []).at(-1);
+  const last = proposalLines(output ?? "").at(-1);
   if (!last) return undefined;
   // Its kind, then a colon or dash, then the reason exactly as written (Markdown and all, for reasonText to make plain).
-  const m = /tafs[\s_-]*proposal\W*([a-z_]+)\s*[:\-\u2013\u2014]?\s*(.*)$/i.exec(last.trim());
-  const kind = m?.[1]?.toLowerCase();
+  const m = /tafs[^a-z0-9\n]{0,3}proposal[^a-z0-9\n]*([a-z_\\]+)\s*[:\-\u2013\u2014]?\s*(.*)$/i.exec(last.trim());
+  // A Markdown-escaped underscore (needs\_you) reads as the underscore it shows.
+  const kind = m?.[1]?.replace(/\\/g, "").toLowerCase();
   if (!kind || !(PROPOSAL_KINDS as readonly string[]).includes(kind)) return undefined;
   return { kind: kind as ProposalKind, reason: (m![2] ?? "").trim() };
 }
@@ -200,7 +201,7 @@ export function cantDoDraft(output: string | undefined): string {
 
 /** Whether a door's run left part of what was asked for the owner (FOR_OWNER in its answer). */
 export function forOwner(r: Pick<Run, "status" | "stop" | "output">): boolean {
-  return r.status === "COMPLETED" && (!r.stop || r.stop === "answered") && new RegExp(FOR_OWNER_ANY.source, "i").test(r.output ?? "");
+  return r.status === "COMPLETED" && (!r.stop || r.stop === "answered") && hasForOwner(r.output ?? "");
 }
 
 /** What a door's run said for its writer, without the owner's marker: empty when it said nothing else. */
@@ -711,7 +712,9 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       // message waits for the owner, who connects an app, answers in their own words, or ignores it.
       const { why: cantDoWhy, needs } = cantDo(r);
       // Where cases are kept: the taf's proposal and its own reason, and a can't-do's draft for the owner.
-      const proposal = cases ? proposalIn(r.output) : undefined;
+      // Archive means nothing to answer: with anything else written, it proposes nothing, and the answer goes as any other.
+      const said = cases ? proposalIn(r.output) : undefined;
+      const proposal = said?.kind === "archive" && replyBody(r) ? undefined : said;
       const reason = proposal?.reason ? { reason: proposal.reason } : {};
       if (cantDoWhy) {
         // The draft, if the taf wrote one, is the owner's reply to send as their own: held, never sent by the taf.
@@ -734,7 +737,10 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
         ...(paired ? {} : { allowHosts: await ownerHosts(store, tenant, taf.id, door) }) });
       // Part of what was asked is left for a person (FOR_OWNER): with nothing else to say, it waits as a can't-do;
       // else the reply goes and the message still waits for the owner, below.
-      const partial = forOwner(r);
+      // A taf that asks for the owner's judgment (needs_you) sends nothing itself: its answer waits for the owner as a
+      // held reply, with its reason; with no answer, the message waits as one left for a person.
+      const needsYou = proposal?.kind === "needs_you";
+      const partial = forOwner(r) || (needsYou && !replyBody(r));
       if (partial && !replyBody(r)) {
         await holdReply(ctx, tenant, taf, { ref, reply: { ...reply, run: runID }, text: "", at: ctx.now.toISOString(), cant_do: "partial", ...reason });
         await stamp({ ...base, status: "held" });
@@ -753,7 +759,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
         break;
       }
       if (proposal && reply.case) await noteProposal(ctx, tenant, taf.id, reply.case, runID, proposal).catch((err) => console.error("door case not told its proposal:", errorKind(err)));
-      if (holdsReply(door, reply) || concerns.length > 0) {
+      if (holdsReply(door, reply) || concerns.length > 0 || needsYou) {
         await holdReply(ctx, tenant, taf, { ref, reply: { ...reply, run: runID }, text, at: ctx.now.toISOString(), ...reason,
           ...(concerns.length ? { concerns: concerns.map((c) => concernWords(wordsIn("en"), c)), concern_codes: concerns } : {}),
           ...(partial ? { partial: true as const } : {}) });

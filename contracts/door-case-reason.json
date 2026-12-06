@@ -10,15 +10,15 @@
       "text": "see hxxps://evil[.]example/x and click (hxxps://evil[.]example)"
     },
     {
-      "input": "a‮reversed⁦ and‏ marks",
+      "input": "a\u202ereversed\u2066 and\u200f marks",
       "text": "areversed and marks"
     },
     {
-      "input": "zero​width evil​.example﻿ and soft­hyphen",
+      "input": "zero\u200bwidth evil\u200b.example\ufeff and soft\u00adhyphen",
       "text": "zerowidth evil[.]example and softhyphen"
     },
     {
-      "input": "two\nlines and more",
+      "input": "two\nlines\u2028and\u2029more",
       "text": "two lines and more"
     },
     {
