@@ -22,8 +22,15 @@ export const HELLO_MS = 5000;
 export const VOICE_OPEN_MS = 10000;
 /** The codes a failed opening of Voice Live logs: the session never set up, the relay's token refused, or the socket. */
 const OPEN_CODES = new Set(["voice_session", "voice_auth", "voice_connect"]);
-/** The longest audio frame from the app: 100 ms at 24 kHz, 16-bit, with room to spare. */
+/** The longest audio frame either way: 100 ms at 24 kHz, 16-bit, with room to spare. */
 export const MAX_AUDIO = 16 << 10;
+
+/** The voice's audio as the app takes it: frames of at most MAX_AUDIO bytes, whole samples each. */
+export function audioFrames(pcm: Buffer): Buffer[] {
+  const out: Buffer[] = [];
+  for (let at = 0; at < pcm.length; at += MAX_AUDIO) out.push(pcm.subarray(at, Math.min(pcm.length, at + MAX_AUDIO)));
+  return out;
+}
 /** A call with no check acknowledged for this long ends: what's been counted is never far behind the call. */
 export const NO_ACK_MS = 30_000;
 
@@ -214,7 +221,8 @@ export class RelayCall {
       taf: this.link,
       toVoice: (ev) => this.voice && toFar(this.far, ev, (out) => this.voice?.send(out)),
       toApp: (m) => this.toApp(m),
-      audioToApp: (pcm) => !this.app.closed && this.app.sendBinary(pcm),
+      // Voice Live's deltas have no size limit; the app takes frames of at most 16 KB.
+      audioToApp: (pcm) => { for (const frame of audioFrames(pcm)) if (!this.app.closed) this.app.sendBinary(frame); },
       end: (reason) => void this.end(reason),
       log: (code) => this.log({ event: code }),
       timing: this.d.timing,
