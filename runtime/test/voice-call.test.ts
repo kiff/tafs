@@ -4,9 +4,10 @@ import { contract } from "./contract.js";
 import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { AI_CONSENT_VERSION } from "../src/cloud/consent.js";
 import type { DoorStore } from "../src/cloud/doors/model.js";
-import { type JsonWebKey, VOICE, VOICE_CALL_HEADER, type VoiceConfig, voiceConsentWords, voiceRefusalLine } from "../src/cloud/voice.js";
+import { type JsonWebKey, VOICE, VOICE_CALL_HEADER, type VoiceConfig, voiceConsentWords, voiceLanguageLine, voiceRefusalLine } from "../src/cloud/voice.js";
 import { VOICE_CONSENT, VOICE_CONSENT_SIGNED_SHA256, VOICE_CONSENT_VERSION } from "../src/cloud/voice-consent.js";
-import { VOICE_REFUSAL_LINES } from "../src/cloud/voice-lines.js";
+import { VOICE_LANGUAGE_LOW_LINES, VOICE_REFUSAL_LINES } from "../src/cloud/voice-lines.js";
+import { LANGUAGES } from "../src/cloud/words/index.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 // A voice call with a taf: consent A, the call's start, the relay's redemption with its own identity, and the call's
@@ -612,13 +613,38 @@ describe("the call's contract", () => {
     const companyLimit = await poor.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: { lang: "en-GB" } });
     // The ticket and the call's id are random each time: fixed here, with their shape kept.
     const fixed = { ...minted.body, call: "<call id>", ticket: "<ticket: 43 base64url characters, once, within 60 s>" };
-    contract("voice-call", "A voice call with a taf, as every app starts it: consent A read in the app's language and given (409 consent_changed when the words or version aren't the ones in force), the start (POST /v1/tafs/{id}/voice/session) and its refusals by code. The start says how long the call may last (`max_seconds`), the plan's included voice seconds left this period before it (`included_seconds_left`) and the credits a minute past them (`credits_per_minute`); 402 voice_credits when there aren't enough for a minute's call, 402 company_limit when a Company account's calls go past its credits and its monthly spend limit is reached, 402 no_plan without a plan. A refusal that has its words (no_plan, company_limit, voice_credits, voice_unavailable, voice_day_used) also carries `line`, its sentence in the app's language (Accept-Language, its base language, else English), for the app to show as it is. The app opens the relay's socket at `url` and sends {type: hello, ticket, voice_session} first, within 5 s; contracts/voice-call-socket.json has the socket's messages.", {
+    // A call in a language the speech model doesn't list: the start says so, in that language.
+    const khmer = world();
+    await khmer.allow();
+    const low = await khmer.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {}, language: "km" });
+    contract("voice-call", "A voice call with a taf, as every app starts it: consent A read in the app's language and given (409 consent_changed when the words or version aren't the ones in force), the start (POST /v1/tafs/{id}/voice/session) and its refusals by code. The start says how long the call may last (`max_seconds`), the plan's included voice seconds left this period before it (`included_seconds_left`) and the credits a minute past them (`credits_per_minute`); 402 voice_credits when there aren't enough for a minute's call, 402 company_limit when a Company account's calls go past its credits and its monthly spend limit is reached, 402 no_plan without a plan. A refusal that has its words (no_plan, company_limit, voice_credits, voice_unavailable, voice_day_used) also carries `line`, its sentence in the app's language (Accept-Language, its base language, else English), for the app to show as it is. Where a call in the app's language may go badly (the speech model doesn't list it), the start also carries `language_line`, a sentence in that language saying so, for the app to show as it is before the call; elsewhere there's none. The app opens the relay's socket at `url` and sends {type: hello, ticket, voice_session} first, within 5 s; contracts/voice-call-socket.json has the socket's messages.", {
       consent_read: consentRead.body,
       consent_given: given.body,
       consent_changed: { status: changed.status, code: changed.body.code },
       start: { request: { lang: "en-GB" }, status: minted.status, answer: fixed },
+      start_language_line: { accept_language: "km", status: low.status, language_line: low.body.language_line },
       refused: [noConsent, coach, open, noMinutes, companyLimit, noPlan].map((r) => ({ status: r.status, code: r.body.code, ...(r.body.line ? { line: r.body.line } : {}) })),
     });
     expect(minted.status).toBe(200);
+  });
+});
+
+describe("a call in a language the speech model may not handle well", () => {
+  it("starts, and its start says so in the app's language, only where the data says low", async () => {
+    const lineIn = async (language: string) => {
+      const w = world();
+      await w.allow();
+      const r = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {}, language });
+      expect(r.status).toBe(200);
+      return r.body.language_line as string | undefined;
+    };
+    expect(await lineIn("km")).toBe(VOICE_LANGUAGE_LOW_LINES.km);
+    expect(await lineIn("km-KH")).toBe(VOICE_LANGUAGE_LOW_LINES.km);
+    expect(await lineIn("tk")).toBe(VOICE_LANGUAGE_LOW_LINES.tk);
+    for (const language of ["en", "fr", "pl", "ar", "pt-BR"]) expect(await lineIn(language)).toBeUndefined();
+    // The seven the data marks low, each with its own line, and every language the apps speak has one written.
+    expect(LANGUAGES.filter((l) => voiceLanguageLine(l))).toEqual(["sq", "ka", "bn", "mn", "km", "lo", "tk"]);
+    for (const l of LANGUAGES) expect(VOICE_LANGUAGE_LOW_LINES[l]).toBeTruthy();
+    expect(Object.keys(VOICE_LANGUAGE_LOW_LINES).sort()).toEqual([...LANGUAGES].sort());
   });
 });
