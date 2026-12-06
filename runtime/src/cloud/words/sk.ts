@@ -66,7 +66,7 @@ export const sk: Words = {
   doing_connection: "Pracujem na pripojení…",
   step_connection_not_yet: (vendor: string) => vendor ? `Coach zatiaľ nemohol pripojiť ${vendor}` : "Coach zatiaľ nemohol pripojiť aplikáciu",
   step_connection_why_cant: (vendor: string) => vendor ? `${vendor} to s daným prístupom nedovoľuje.` : "Aplikácia to s daným prístupom nedovoľuje.",
-  step_connection_why_not_served: (vendor: string) => vendor ? `tafs tento krok s aplikáciou ${vendor} nevykonáva. Nič nebolo odoslané a prihlásenie je v poriadku.` : "tafs tento krok s aplikáciou nevykonáva. Nič nebolo odoslané a prihlásenie je v poriadku.",
+  step_connection_why_not_served: (vendor: string) => vendor ? `tafs tento krok s aplikáciou ${vendor} nevykonáva. Nič nebolo odoslané a opätovné prihlásenie na tom nič nezmení.` : "tafs tento krok s aplikáciou nevykonáva. Nič nebolo odoslané a opätovné prihlásenie na tom nič nezmení.",
   step_connection_why_sign_in: (vendor: string) => vendor ? `Prihlásenie k ${vendor} nebolo dokončené.` : "Prihlásenie nebolo dokončené.",
   step_connection_why_draft: (vendor: string) => vendor ? `tafs to v aplikácii ${vendor} vytvorí len ako koncept: dokončenie alebo odoslanie zostáva na vás.` : "tafs to vytvorí len ako koncept: dokončenie alebo odoslanie zostáva na vás, v aplikácii.",
   step_connection_why_later: (vendor: string) => vendor ? `${vendor} neodpovedal včas.` : "Aplikácia neodpovedala včas.",

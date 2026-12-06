@@ -220,7 +220,7 @@ export const he: Partial<Words> = {
   doing_connection: "עובד על החיבור…",
   step_connection_not_yet: (vendor) => (vendor ? `Coach עוד לא הצליח לחבר את ${vendor}` : "Coach עוד לא הצליח לחבר את האפליקציה"),
   step_connection_why_cant: (vendor) => (vendor ? `${vendor} לא מאפשר זאת עם הגישה שנתן.` : "האפליקציה לא מאפשרת זאת עם הגישה שנתנה."),
-  step_connection_why_not_served: (vendor) => (vendor ? `tafs לא מבצע את השלב הזה עם ${vendor}. שום דבר לא נשלח, וההתחברות תקינה.` : "tafs לא מבצע את השלב הזה עם האפליקציה. שום דבר לא נשלח, וההתחברות תקינה."),
+  step_connection_why_not_served: (vendor) => (vendor ? `השלב הזה לא מתבצע ב-tafs עם ${vendor}. שום דבר לא נשלח, והתחברות מחדש לא תשנה את זה.` : "השלב הזה לא מתבצע ב-tafs עם האפליקציה. שום דבר לא נשלח, והתחברות מחדש לא תשנה את זה."),
   step_connection_why_sign_in: (vendor) => (vendor ? `ההתחברות ל-${vendor} לא הסתיימה.` : "ההתחברות לא הסתיימה."),
   step_connection_why_draft: (vendor) => (vendor ? `tafs יוצר את זה ב-${vendor} רק כטיוטה: ההשלמה או השליחה נשארות אצלך, ב-${vendor}.` : "tafs יוצר את זה רק כטיוטה: ההשלמה או השליחה נשארות אצלך, באפליקציה."),
   step_connection_why_later: (vendor) => (vendor ? `${vendor} לא ענה בזמן.` : "האפליקציה לא ענתה בזמן."),

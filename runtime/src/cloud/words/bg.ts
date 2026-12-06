@@ -66,7 +66,7 @@ export const bg: Words = {
   doing_connection: "Работя по връзката…",
   step_connection_not_yet: (vendor: string) => vendor ? `Coach още не успя да свърже ${vendor}` : "Coach още не успя да свърже приложението",
   step_connection_why_cant: (vendor: string) => vendor ? `${vendor} не позволява това с дадения достъп.` : "Приложението не позволява това с дадения достъп.",
-  step_connection_why_not_served: (vendor: string) => vendor ? `tafs не изпълнява тази стъпка с ${vendor}. Нищо не е изпратено, а влизането е наред.` : "tafs не изпълнява тази стъпка с приложението. Нищо не е изпратено, а влизането е наред.",
+  step_connection_why_not_served: (vendor: string) => vendor ? `tafs не изпълнява тази стъпка с ${vendor}. Нищо не е изпратено и повторното влизане няма да промени това.` : "tafs не изпълнява тази стъпка с приложението. Нищо не е изпратено и повторното влизане няма да промени това.",
   step_connection_why_sign_in: (vendor: string) => vendor ? `Влизането в ${vendor} не приключи.` : "Влизането не приключи.",
   step_connection_why_draft: (vendor: string) => vendor ? `tafs създава това в ${vendor} само като чернова: финализирането или изпращането остава за вас, в ${vendor}.` : "tafs създава това само като чернова: финализирането или изпращането остава за вас, в приложението.",
   step_connection_why_later: (vendor: string) => vendor ? `${vendor} не отговори навреме.` : "Приложението не отговори навреме.",

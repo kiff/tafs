@@ -66,7 +66,7 @@ export const sl: Words = {
   doing_connection: "Delam na povezavi…",
   step_connection_not_yet: (vendor: string) => vendor ? `Coach še ni mogel povezati ${vendor}` : "Coach še ni mogel povezati aplikacije",
   step_connection_why_cant: (vendor: string) => vendor ? `${vendor} tega z dano dostopnostjo ne dovoljuje.` : "Aplikacija tega z dano dostopnostjo ne dovoljuje.",
-  step_connection_why_not_served: (vendor: string) => vendor ? `tafs tega koraka z aplikacijo ${vendor} ne izvaja. Nič ni bilo poslano, prijava pa je v redu.` : "tafs tega koraka z aplikacijo ne izvaja. Nič ni bilo poslano, prijava pa je v redu.",
+  step_connection_why_not_served: (vendor: string) => vendor ? `tafs tega koraka z aplikacijo ${vendor} ne izvaja. Nič ni bilo poslano, ponovna prijava pa tega ne bo spremenila.` : "tafs tega koraka z aplikacijo ne izvaja. Nič ni bilo poslano, ponovna prijava pa tega ne bo spremenila.",
   step_connection_why_sign_in: (vendor: string) => vendor ? `Prijava v ${vendor} ni bila dokončana.` : "Prijava ni bila dokončana.",
   step_connection_why_draft: (vendor: string) => vendor ? `tafs to v aplikaciji ${vendor} ustvari le kot osnutek: dokončanje ali pošiljanje ostane vam.` : "tafs to ustvari le kot osnutek: dokončanje ali pošiljanje ostane vam, v aplikaciji.",
   step_connection_why_later: (vendor: string) => vendor ? `${vendor} ni odgovoril pravočasno.` : "Aplikacija ni odgovorila pravočasno.",

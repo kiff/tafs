@@ -66,7 +66,7 @@ export const lt: Words = {
   doing_connection: "Dirbu su ryšiu…",
   step_connection_not_yet: (vendor: string) => vendor ? `Coach dar nepavyko prijungti (${vendor})` : "Coach dar nepavyko prijungti programėlės",
   step_connection_why_cant: (vendor: string) => vendor ? `${vendor} to neleidžia su suteikta prieiga.` : "Programėlė to neleidžia su suteikta prieiga.",
-  step_connection_why_not_served: (vendor: string) => vendor ? `tafs šio veiksmo su programėle ${vendor} neatlieka. Nieko neišsiųsta, o prisijungimas tvarkingas.` : "tafs šio veiksmo su programėle neatlieka. Nieko neišsiųsta, o prisijungimas tvarkingas.",
+  step_connection_why_not_served: (vendor: string) => vendor ? `tafs šio veiksmo su programėle ${vendor} neatlieka. Nieko neišsiųsta, o prisijungus iš naujo tai nepasikeis.` : "tafs šio veiksmo su programėle neatlieka. Nieko neišsiųsta, o prisijungus iš naujo tai nepasikeis.",
   step_connection_why_sign_in: (vendor: string) => vendor ? `Prisijungimas prie ${vendor} nebaigtas.` : "Prisijungimas nebaigtas.",
   step_connection_why_draft: (vendor: string) => vendor ? `tafs tai sukuria programėlėje ${vendor} tik kaip juodraštį: užbaigti ar išsiųsti turite patys.` : "tafs tai sukuria tik kaip juodraštį: užbaigti ar išsiųsti turite patys, programėlėje.",
   step_connection_why_later: (vendor: string) => vendor ? `${vendor} neatsakė laiku.` : "Programėlė neatsakė laiku.",

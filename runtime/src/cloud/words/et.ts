@@ -66,7 +66,7 @@ export const et: Words = {
   doing_connection: "Töötan ühendusega…",
   step_connection_not_yet: (vendor: string) => vendor ? `Coach ei saanud ühendust (${vendor}) veel luua` : "Coach ei saanud rakendust veel ühendada",
   step_connection_why_cant: (vendor: string) => vendor ? `${vendor} ei luba seda antud juurdepääsuga.` : "Rakendus ei luba seda antud juurdepääsuga.",
-  step_connection_why_not_served: (vendor: string) => vendor ? `tafs ei tee seda sammu rakendusega ${vendor}. Midagi ei saadetud ja sisselogimine on korras.` : "tafs ei tee seda sammu rakendusega. Midagi ei saadetud ja sisselogimine on korras.",
+  step_connection_why_not_served: (vendor: string) => vendor ? `tafs ei tee seda sammu rakendusega ${vendor}. Midagi ei saadetud ja uuesti sisselogimine seda ei muuda.` : "tafs ei tee seda sammu rakendusega. Midagi ei saadetud ja uuesti sisselogimine seda ei muuda.",
   step_connection_why_sign_in: (vendor: string) => vendor ? `Sisselogimine (${vendor}) ei lõppenud.` : "Sisselogimine ei lõppenud.",
   step_connection_why_draft: (vendor: string) => vendor ? `tafs teeb selle rakenduses ${vendor} ainult mustandina: lõpetamine või saatmine jääb sinule.` : "tafs teeb selle ainult mustandina: lõpetamine või saatmine jääb sinule, rakenduses.",
   step_connection_why_later: (vendor: string) => vendor ? `${vendor} ei vastanud õigel ajal.` : "Rakendus ei vastanud õigel ajal.",

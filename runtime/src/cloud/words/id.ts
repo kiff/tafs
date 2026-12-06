@@ -66,7 +66,7 @@ export const id: Words = {
   doing_connection: "Mengerjakan koneksi…",
   step_connection_not_yet: (vendor: string) => vendor ? `Coach belum bisa menghubungkan ${vendor}` : "Coach belum bisa menghubungkan aplikasinya",
   step_connection_why_cant: (vendor: string) => vendor ? `${vendor} tidak mengizinkan ini dengan akses yang diberikan.` : "Aplikasi tidak mengizinkan ini dengan akses yang diberikan.",
-  step_connection_why_not_served: (vendor: string) => vendor ? `tafs tidak menjalankan langkah ini dengan ${vendor}. Tidak ada yang dikirim, dan proses masuk tidak bermasalah.` : "tafs tidak menjalankan langkah ini dengan aplikasi. Tidak ada yang dikirim, dan proses masuk tidak bermasalah.",
+  step_connection_why_not_served: (vendor: string) => vendor ? `tafs tidak menjalankan langkah ini dengan ${vendor}. Tidak ada yang dikirim, dan masuk lagi tidak akan mengubahnya.` : "tafs tidak menjalankan langkah ini dengan aplikasi. Tidak ada yang dikirim, dan masuk lagi tidak akan mengubahnya.",
   step_connection_why_sign_in: (vendor: string) => vendor ? `Proses masuk ke ${vendor} tidak selesai.` : "Proses masuk tidak selesai.",
   step_connection_why_draft: (vendor: string) => vendor ? `tafs hanya membuat ini di ${vendor} sebagai draf: menyelesaikan atau mengirimnya tetap tugas Anda, di ${vendor}.` : "tafs hanya membuat ini sebagai draf: menyelesaikan atau mengirimnya tetap tugas Anda, di aplikasi.",
   step_connection_why_later: (vendor: string) => vendor ? `${vendor} tidak menjawab tepat waktu.` : "Aplikasi tidak menjawab tepat waktu.",

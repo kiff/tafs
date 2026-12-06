@@ -66,7 +66,7 @@ export const lv: Words = {
   doing_connection: "Strādāju ar savienojumu…",
   step_connection_not_yet: (vendor: string) => vendor ? `Coach vēl nevarēja pievienot ${vendor}` : "Coach vēl nevarēja pievienot lietotni",
   step_connection_why_cant: (vendor: string) => vendor ? `${vendor} to neatļauj ar doto piekļuvi.` : "Lietotne to neatļauj ar doto piekļuvi.",
-  step_connection_why_not_served: (vendor: string) => vendor ? `tafs šo darbību ar lietotni ${vendor} neveic. Nekas netika nosūtīts, un pierakstīšanās ir kārtībā.` : "tafs šo darbību ar lietotni neveic. Nekas netika nosūtīts, un pierakstīšanās ir kārtībā.",
+  step_connection_why_not_served: (vendor: string) => vendor ? `tafs šo darbību ar lietotni ${vendor} neveic. Nekas netika nosūtīts, un atkārtota pierakstīšanās to nemainīs.` : "tafs šo darbību ar lietotni neveic. Nekas netika nosūtīts, un atkārtota pierakstīšanās to nemainīs.",
   step_connection_why_sign_in: (vendor: string) => vendor ? `Pierakstīšanās ${vendor} netika pabeigta.` : "Pierakstīšanās netika pabeigta.",
   step_connection_why_draft: (vendor: string) => vendor ? `tafs to lietotnē ${vendor} izveido tikai kā melnrakstu: pabeigšana vai nosūtīšana paliek tev.` : "tafs to izveido tikai kā melnrakstu: pabeigšana vai nosūtīšana paliek tev, lietotnē.",
   step_connection_why_later: (vendor: string) => vendor ? `${vendor} neatbildēja laikā.` : "Lietotne neatbildēja laikā.",

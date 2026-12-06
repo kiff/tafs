@@ -70,7 +70,7 @@ export const ko: Words = {
   doing_connection: "연결 작업 중…",
   step_connection_not_yet: (vendor: string) => vendor ? `Coach가 아직 ${vendor}을(를) 연결하지 못했습니다` : "Coach가 아직 앱을 연결하지 못했습니다",
   step_connection_why_cant: (vendor: string) => vendor ? `${vendor}에서 부여한 접근 권한으로는 이 작업이 허용되지 않습니다.` : "앱에서 부여한 접근 권한으로는 이 작업이 허용되지 않습니다.",
-  step_connection_why_not_served: (vendor: string) => vendor ? `tafs는 ${vendor}에서 이 단계를 수행하지 않습니다. 아무것도 보내지 않았으며, 로그인에는 문제가 없습니다.` : "tafs는 앱에서 이 단계를 수행하지 않습니다. 아무것도 보내지 않았으며, 로그인에는 문제가 없습니다.",
+  step_connection_why_not_served: (vendor: string) => vendor ? `tafs는 ${vendor}에서 이 단계를 수행하지 않습니다. 아무것도 보내지 않았으며, 다시 로그인해도 달라지지 않습니다.` : "tafs는 앱에서 이 단계를 수행하지 않습니다. 아무것도 보내지 않았으며, 다시 로그인해도 달라지지 않습니다.",
   step_connection_why_sign_in: (vendor: string) => vendor ? `${vendor} 로그인이 끝나지 않았습니다.` : "로그인이 끝나지 않았습니다.",
   step_connection_why_draft: (vendor: string) => vendor ? `tafs는 ${vendor}에서 이 작업을 초안으로만 만듭니다. 확정하거나 보내는 것은 ${vendor}에서 직접 하세요.` : "tafs는 이 작업을 초안으로만 만듭니다. 확정하거나 보내는 것은 앱에서 직접 하세요.",
   step_connection_why_later: (vendor: string) => vendor ? `${vendor}이(가) 제때 응답하지 않았습니다.` : "앱이 제때 응답하지 않았습니다.",

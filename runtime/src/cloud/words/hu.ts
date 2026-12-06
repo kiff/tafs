@@ -66,7 +66,7 @@ export const hu: Words = {
   doing_connection: "A kapcsolaton dolgozom…",
   step_connection_not_yet: (vendor: string) => vendor ? `A Coach még nem tudta csatlakoztatni: ${vendor}` : "A Coach még nem tudta csatlakoztatni az alkalmazást",
   step_connection_why_cant: (vendor: string) => vendor ? `A(z) ${vendor} a megadott hozzáféréssel ezt nem engedi.` : "Az alkalmazás a megadott hozzáféréssel ezt nem engedi.",
-  step_connection_why_not_served: (vendor: string) => vendor ? `A tafs ezt a lépést nem végzi el a(z) ${vendor} alkalmazással. Semmi nem lett elküldve, és a bejelentkezés rendben van.` : "A tafs ezt a lépést nem végzi el az alkalmazással. Semmi nem lett elküldve, és a bejelentkezés rendben van.",
+  step_connection_why_not_served: (vendor: string) => vendor ? `A tafs ezt a lépést nem végzi el a(z) ${vendor} alkalmazással. Semmi nem lett elküldve, és az újbóli bejelentkezés ezen nem változtat.` : "A tafs ezt a lépést nem végzi el az alkalmazással. Semmi nem lett elküldve, és az újbóli bejelentkezés ezen nem változtat.",
   step_connection_why_sign_in: (vendor: string) => vendor ? `A bejelentkezés (${vendor}) nem fejeződött be.` : "A bejelentkezés nem fejeződött be.",
   step_connection_why_draft: (vendor: string) => vendor ? `A tafs ezt a(z) ${vendor} alkalmazásban csak piszkozatként készíti el: a véglegesítés vagy az elküldés rád marad.` : "A tafs ezt csak piszkozatként készíti el: a véglegesítés vagy az elküldés rád marad, az alkalmazásban.",
   step_connection_why_later: (vendor: string) => vendor ? `A(z) ${vendor} nem válaszolt időben.` : "Az alkalmazás nem válaszolt időben.",

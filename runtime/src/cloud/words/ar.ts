@@ -222,7 +222,7 @@ export const ar: Partial<Words> = {
   doing_connection: "يعمل على الاتصال…",
   step_connection_not_yet: (vendor) => (vendor ? `لم يتمكن Coach من توصيل ${vendor} بعد` : "لم يتمكن Coach من توصيل التطبيق بعد"),
   step_connection_why_cant: (vendor) => (vendor ? `لا يسمح ${vendor} بهذا مع الوصول الذي منحه.` : "لا يسمح التطبيق بهذا مع الوصول الذي منحه."),
-  step_connection_why_not_served: (vendor) => (vendor ? `لا يقوم tafs بهذه الخطوة مع ${vendor}. لم يُرسل أي شيء، وتسجيل الدخول سليم.` : "لا يقوم tafs بهذه الخطوة مع التطبيق. لم يُرسل أي شيء، وتسجيل الدخول سليم."),
+  step_connection_why_not_served: (vendor) => (vendor ? `لا يقوم tafs بهذه الخطوة مع ${vendor}. لم يُرسل أي شيء، ولن يغيّر تسجيل الدخول مرة أخرى ذلك.` : "لا يقوم tafs بهذه الخطوة مع التطبيق. لم يُرسل أي شيء، ولن يغيّر تسجيل الدخول مرة أخرى ذلك."),
   step_connection_why_sign_in: (vendor) => (vendor ? `لم يكتمل تسجيل الدخول في ${vendor}.` : "لم يكتمل تسجيل الدخول."),
   step_connection_why_draft: (vendor) => (vendor ? `ينشئ tafs هذا في ${vendor} كمسودة فقط: إكماله أو إرساله يبقى لك، في ${vendor}.` : "ينشئ tafs هذا كمسودة فقط: إكماله أو إرساله يبقى لك، في التطبيق."),
   step_connection_why_later: (vendor) => (vendor ? `لم يردّ ${vendor} في الوقت المحدد.` : "لم يردّ التطبيق في الوقت المحدد."),

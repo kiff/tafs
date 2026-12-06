@@ -70,7 +70,7 @@ export const fr: Words = {
   doing_connection: "Je travaille sur la connexion…",
   step_connection_not_yet: (vendor: string) => vendor ? `Coach n'a pas encore pu connecter ${vendor}` : "Coach n'a pas encore pu connecter l'app",
   step_connection_why_cant: (vendor: string) => vendor ? `${vendor} ne permet pas cela avec l'accès accordé.` : "L'app ne permet pas cela avec l'accès accordé.",
-  step_connection_why_not_served: (vendor: string) => vendor ? `tafs ne fait pas cette étape avec ${vendor}. Rien n'a été envoyé, et la connexion est en ordre.` : "tafs ne fait pas cette étape avec l'app. Rien n'a été envoyé, et la connexion est en ordre.",
+  step_connection_why_not_served: (vendor: string) => vendor ? `tafs ne fait pas cette étape avec ${vendor}. Rien n'a été envoyé, et se reconnecter n'y changera rien.` : "tafs ne fait pas cette étape avec l'app. Rien n'a été envoyé, et se reconnecter n'y changera rien.",
   step_connection_why_sign_in: (vendor: string) => vendor ? `La connexion à ${vendor} n'a pas abouti.` : "La connexion n'a pas abouti.",
   step_connection_why_draft: (vendor: string) => vendor ? `tafs ne crée cela dans ${vendor} que sous forme de brouillon : le finaliser ou l'envoyer reste à vous, dans ${vendor}.` : "tafs ne crée cela que sous forme de brouillon : le finaliser ou l'envoyer reste à vous, dans l'app.",
   step_connection_why_later: (vendor: string) => vendor ? `${vendor} n'a pas répondu à temps.` : "L'app n'a pas répondu à temps.",
