@@ -522,7 +522,7 @@ Read against kiff/tafs main and each desktop repo's main. **done** means merged 
 - **Voice calls:** Android is on main. iPhone, iPad and the desktops follow.
 - **Mail on its thread:** Android is in review (tafs#2967). macOS 12 is still to build.
 - **Sign out on a shared computer.** With the device key kept, a later "Forget this computer" action covers a computer that is handed on. A Mac that pairs again after a sign-out offers its kept key; whether KIFF takes it is asked.
-- **A row's chevron in a right-to-left line.** "›" is mirrored by bidi, so it is written as "›" in every language and every app; only an arrow bidi doesn't mirror ("▸", "→") is swapped by hand.
+- **A row's chevron in a right-to-left line.** The words keep "›" in every language. Android's text drew it unmirrored in an Arabic line (pointing right, towards the line's start), so Android draws its own chevrons with `Directions.forward` (tafs#2967), and the words' "›" are to be mapped the same way when drawn. iPhone and iPad, macOS 12, Windows and Linux are to be checked on screen. An arrow bidi never mirrors ("▸", "→") is swapped by hand on every app.
 
 ## Counting checks
 
