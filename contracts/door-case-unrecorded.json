@@ -1,0 +1,27 @@
+{
+  "about": "A row of GET /v1/tafs/{id}/cases whose reply went out but couldn't be saved to the case: unrecorded lists when, and unrecorded_line is the sentence the apps draw as given. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "id": "c-dCfbywDLO9DtdH6JLfG3-w",
+    "door": "email",
+    "app": "email",
+    "label": "Email",
+    "from": "ben@partner.example",
+    "name": "Ben",
+    "subject": "Order 4471",
+    "status": "handled",
+    "at": "2026-10-24T09:00:00.000Z",
+    "messages": 1,
+    "unrecorded": [
+      {
+        "at": "2026-10-24T09:00:00.000Z"
+      }
+    ],
+    "unrecorded_line": "A reply went out that couldn't be saved to this case, so it isn't shown here.",
+    "actions": [
+      {
+        "id": "archive",
+        "label": "Archive"
+      }
+    ]
+  }
+}

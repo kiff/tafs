@@ -1,0 +1,23 @@
+{
+  "about": "A row of GET /v1/tafs/{id}/cases whose oldest messages are no longer kept: messages_cut counts them, from the case's own count, and messages_cut_line is the sentence the apps draw as given. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "id": "c-xnoHIUgc2DYKdoXRlNl76N",
+    "door": "email",
+    "app": "email",
+    "label": "Email",
+    "from": "ben@partner.example",
+    "name": "Ben",
+    "subject": "Order 4471",
+    "status": "handled",
+    "at": "2026-10-24T09:00:00.000Z",
+    "messages": 50,
+    "messages_cut": 1,
+    "messages_cut_line": "Older messages no longer kept on this case: 1",
+    "actions": [
+      {
+        "id": "archive",
+        "label": "Archive"
+      }
+    ]
+  }
+}
