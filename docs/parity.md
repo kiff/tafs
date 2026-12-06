@@ -2,7 +2,7 @@
 
 One row per feature, one column per device: **done**, **partial** (what's missing is named), **not started**, or **not for it** (and why); a watch row reads **built** while its code has merged but the owner hasn't seen it work ([Watches](#watches)). The iPad's view files are the feature list for the apps with screens; the phones, the watches and the Chrome extension have their own tables below. A PR that moves a row updates this page, and the desktop columns follow each repo's `docs/port-checklist.md`.
 
-**Read from:** kiff/tafs main `ab36368` (iOS, Android, Wear OS, Apple Watch, the extension, docs); kiff/tafs-macos `56da6cf`, kiff/tafs-windows `e5441d8` and kiff/tafs-linux `2f80ca8` (tafs-linux#151, against the iPad at tafs `f72a945`), each `docs/port-checklist.md` (judged against the iPad at the pin `9843655`). The table's 12 newest rows (the iPad files it lacked) were read in each repository's code at kiff/tafs `dc082ec`, kiff/tafs-macos `260a9a8`, kiff/tafs-windows `2aad994` and kiff/tafs-linux `4e0c417`. Phone gaps were checked in the code, not only in the docs; a doc note that the code contradicts is listed under [Docs that say otherwise](#docs-that-say-otherwise).
+**Read from:** kiff/tafs main `ab36368` (iOS, Android, Wear OS, Apple Watch, the extension, docs); kiff/tafs-macos `56da6cf`, kiff/tafs-windows `e5441d8` and kiff/tafs-linux `2f80ca8` (tafs-linux#151, against the iPad at tafs `f72a945`), each `docs/port-checklist.md` (judged against the iPad at the pin `9843655`). The table's 12 newest rows (the iPad files it lacked) were read in each repository's code at kiff/tafs `dc082ec`, kiff/tafs-macos `260a9a8`, kiff/tafs-windows `2aad994` and kiff/tafs-linux `4e0c417`. Linux's lines for how a taf uses websites (tafs#2349) and for Plan were read again in its code at kiff/tafs-linux `8a6cc85`: the ways, the saved sign-ins and their health, and the sign-in needs are drawn (tafs-linux#154, tafs-linux#156), and Choose a plan buys on kiff.dev (tafs-linux#159). Phone gaps were checked in the code, not only in the docs; a doc note that the code contradicts is listed under [Docs that say otherwise](#docs-that-say-otherwise).
 
 - **Mac 13+** is the iPad app built with Mac Catalyst ([mac-app.md](mac-app.md)): it follows the iPad unless that page says it differs.
 - **macOS 12, Windows, Linux** are native ports ([kiff/tafs-macos](https://github.com/kiff/tafs-macos), [kiff/tafs-windows](https://github.com/kiff/tafs-windows), [kiff/tafs-linux](https://github.com/kiff/tafs-linux)).
@@ -128,7 +128,7 @@ Per file, each device that isn't done. The desktop lines are short forms of the 
 - **ChromeViews**
   - **Linux** (partial): A paired Chrome's name drawn with no direction character (tafs#2526). Pairing from the code Chrome shows, with the match question first (tafs#2429), is the phone's side: not for Linux.
 - **ConnectAppsView**
-  - **Linux** (partial): Google Sheets reaching only the spreadsheets the owner picks (tafs#2529); a connection's words read with no direction character (tafs#2525); tafs cloud's line when removed tafs couldn't be read (tafs#2440); the browser ways' rows (tafs#2349).
+  - **Linux** (partial): Google Sheets reaching only the spreadsheets the owner picks (tafs#2529); a connection's words read with no direction character (tafs#2525); tafs cloud's line when removed tafs couldn't be read (tafs#2440).
 - **ConnectScreen**
   - **Windows** (partial): One way per app: tafs cloud's routes (a sign-in or a key, its own app or a provider's, then the other ways) aren't read.
   - **Linux** (partial): One way per app: tafs cloud's routes (a sign-in or a key, its own app or a provider's, then the other ways) aren't read.
@@ -161,7 +161,7 @@ Per file, each device that isn't done. The desktop lines are short forms of the 
   - **Windows** (not for it): The iPad's promise is that recognition runs on the device only, so no audio leaves it (`Dictation.swift`: "no audio leaves the phone"; `voice.voice_becomes_text_device_not`)…
   - **Linux** (not for it): The iPad's dictation is on the device only (`requiresOnDeviceRecognition`), and a Linux desktop has no on-device speech recognition: no mic, as the iPad draws none where no on-device locale exists…
 - **NeedsYouView**
-  - **Linux** (partial): Held replies (tafs#2381); the held purchase's seller, Card and statement line (tafs#2484); a saved sign-in that needs the owner (tafs#2349); sending invoices (tafs#2348); Card windows and tool names read right to left (tafs#2399).
+  - **Linux** (partial): Held replies (tafs#2381); the held purchase's seller, Card and statement line (tafs#2484); sending invoices (tafs#2348); Card windows and tool names read right to left (tafs#2399).
 - **OnboardingCards**
   - **Linux** (partial): The first-run v2 cards (tafs#2255).
 - **PageLinks**
@@ -174,7 +174,7 @@ Per file, each device that isn't done. The desktop lines are short forms of the 
 - **PairSignInView**
   - **Mac 13+** (partial): built (the iPad's "from another phone"); not yet tried on a real Mac. The owner's check, step 2 ([mac-app.md](mac-app.md#the-owners-check-on-a-signed-mac))
 - **PlanViews**
-  - **Linux** (partial): Solo, Solo Plus and Solo Max as KIFF lists them (`kiff-usage-plans.json`), with no buy control; purchase confirming and 12/24-hour times (tafs#2280). Subscribing at the App Store's price (tafs#2578) is the App Store's: not for Linux.
+  - **Linux** (partial): 12/24-hour times (tafs#2280): Linux writes every time as 24-hour (`account_time::short_time`). Solo, Solo Plus and Solo Max are on Linux's Choose a plan, from KIFF's offering and bought on kiff.dev (tafs-linux#159, tafs-linux#163). Confirming a store purchase (tafs#2280) and subscribing at the App Store's price (tafs#2578) are the App Store's: not for Linux.
 - **RecordView**
   - **Linux** (partial): A purchase's receipt in its Record line, checked against KIFF's pinned key (tafs#2339; `PurchaseReceiptPanel`).
 - **SetupChatView**
@@ -182,11 +182,11 @@ Per file, each device that isn't done. The desktop lines are short forms of the 
 - **ShareViews**
   - **Linux** (partial): The first-run v2's share line (tafs#2255).
 - **SignInView**
-  - **Linux** (partial): Account's Brand row (tafs#2542) and browser ways row (tafs#2349).
+  - **Linux** (partial): Account's Brand row (tafs#2542).
 - **TafChatView**
   - **Linux** (partial): A link in a taf's answer opening on one click, and a bare address not a link (tafs#2384, `PageLinks`).
 - **TafDetailView**
-  - **Linux** (partial): A taf with no schedule reads tafs cloud's line (tafs#2521); the Card in force in KIFF's words (tafs#2473); why an install didn't finish, next to Finish (tafs#2379); where a version's check moves on Install (tafs#2375); browser ways (tafs#2349).
+  - **Linux** (partial): A taf with no schedule reads tafs cloud's line (tafs#2521); the Card in force in KIFF's words (tafs#2473); why an install didn't finish, next to Finish (tafs#2379); where a version's check moves on Install (tafs#2375).
 - **TafDialPanel**
   - **Android** (not for it): not reachable on the iPad at the pin (it opens `DoorsView` only as `.only(door.id)`)
   - **macOS 12** (not for it): Not reachable on the iPad at the pin: it opens `DoorsView` only as `.only(door.id)`, so the remote never shows. To reopen if the iPad turns it on. As Windows (tafs-windows#242).
@@ -201,7 +201,7 @@ Per file, each device that isn't done. The desktop lines are short forms of the 
   - **macOS 12** (not for it): The same as `TafDialPanel` (only `TafKnobView.color` is reused, by Coach's chat). As Windows (tafs-windows#242).
   - **Windows** (not for it): Not reachable at the pin, as `TafDialPanel` (only `TafKnobView.color` is reused, by Coach's chat). Reopen it if the iPad turns it on.
 - **TafPresentationViews**
-  - **Linux** (partial): Held replies (tafs#2381); Remove access says what stops (tafs#2380); a removed connection no longer Connected (tafs#2371); browser ways (tafs#2349).
+  - **Linux** (partial): Held replies (tafs#2381); Remove access says what stops (tafs#2380); a removed connection no longer Connected (tafs#2371).
 - **TafsBar**
   - **macOS 12** (not for it): The phone's bar along the foot. The Mac has the sidebar (`HomeSplitView`).
   - **Windows** (not for it): The phone's bar along the foot. A wide window has the sidebar.
