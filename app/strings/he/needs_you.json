@@ -35,7 +35,7 @@
     "two": "שניים זקוקים לך.",
     "other": "{count} זקוקים לך."
   },
-  "needs_you.details_closed": "פרטים ▸",
+  "needs_you.details_closed": "פרטים ◂",
   "needs_you.details_open": "פרטים ▾",
   "needs_you.empty_hint": "כש-taf מבקש משהו מחוץ ל-Card שלו, זה מופיע כאן ובמסך הנעילה שלך.",
   "needs_you.expired": "פג תוקף",

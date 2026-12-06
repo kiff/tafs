@@ -75,7 +75,12 @@ extension TafsCloud {
             /// Why the taf couldn't answer (`no_app`, …), in tafs cloud's word, and what it needs.
             var cantDo: String? = nil
             var needs: [String]? = nil
-            enum CodingKeys: String, CodingKey { case kind, reason, draft, cantDo = "cant_do", needs }
+            /// Why a held draft was held (a link off the door's list, another address, an app named), in tafs cloud's words,
+            /// read as a held reply's are: anything that isn't a list of lines with words is drawn as the unread line, above Send.
+            var concernList: ConcernList? = nil
+            enum CodingKeys: String, CodingKey { case kind, reason, draft, cantDo = "cant_do", needs, concernList = "concerns" }
+            var concerns: [String] { concernList?.lines ?? [] }
+            var concernsUnread: Bool { concernList?.unread ?? false }
         }
 
         /// The taf's one line for the owner, labelled as the taf's ("Note from Refunds"), plain text. It decides nothing.

@@ -179,4 +179,43 @@ final class DoorCasesTests: XCTestCase {
         XCTAssertEqual(noApp.drawnActions.map(\.id), noApp.actions.map(\.id), "every offered button is one this build draws")
         XCTAssertEqual(noApp.actions.filter(\.isSigned).map(\.id), ["send", "reply_myself"])
     }
+
+    /// A held draft's reasons (`proposal.concerns`, contracts/door-case-concerns.json's shape) are read as a held reply's: each
+    /// line drawn above Send; a list that doesn't read, or a blank entry, is drawn as the unread line, with Send kept below it.
+    func testAHeldDraftsReasonsComeBeforeSendAndUnreadOnesAreSaidSo() throws {
+        func view(_ concerns: String) throws -> TafsCloud.DoorCase {
+            let json = #"{"id":"c1","door":"email","from":"ben@partner.example","status":"waiting_on_you","at":"2026-12-06T10:00:00.000Z","proposal":{"kind":"draft","draft":{"to":"ben@partner.example","subject":"Re: Order 4471","text":"Hi","text_sha256":"h"}"# + concerns + #"},"actions":[{"id":"send","label":"Send","signed":true,"prompt":"Send to Ben?"},{"id":"edit","label":"Edit"},{"id":"close","label":"Close"}]}"#
+            return try KIFFClient.decoder.decode(TafsCloud.DoorCase.self, from: Data(json.utf8))
+        }
+        let read = try view(#","concerns":["It links a site this door doesn't allow (kiff-login.example)."]"#)
+        XCTAssertEqual(read.proposal?.concerns, ["It links a site this door doesn't allow (kiff-login.example)."])
+        XCTAssertFalse(read.proposal?.concernsUnread ?? true)
+        XCTAssertEqual(read.drawnActions.map(\.id), ["send", "edit", "close"], "Send is drawn with its reasons, Edit beside it")
+        for bad in [#","concerns":"a link""#, #","concerns":["ok"," "]"#, #","concerns":[7]"#] {
+            let held = try view(bad)
+            XCTAssertTrue(held.proposal?.concernsUnread ?? false, bad)
+            XCTAssertEqual(held.drawnActions.map(\.id), ["send", "edit", "close"], "Send stays, under the unread line: \(bad)")
+        }
+        XCTAssertEqual(try view("").drawnActions.map(\.id), ["send", "edit", "close"], "no reasons, nothing held back")
+    }
+
+    /// tafs cloud's held draft with its reasons (contracts/door-case-concerns.json), in French and English: each reason read
+    /// exactly as worded, and Send drawn with them.
+    func testTheContractsHeldDraftReadsItsReasonsInEachLanguage() throws {
+        let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let file = try Data(contentsOf: repo.appendingPathComponent("contracts/door-case-concerns.json"))
+        let answer = try XCTUnwrap((JSONSerialization.jsonObject(with: file) as? [String: Any])?["answer"] as? [String: Any])
+        XCTAssertEqual(Set(answer.keys), ["fr", "en"])
+        for (lang, value) in answer {
+            var body = try XCTUnwrap(value as? [String: Any], lang)
+            // The contract keeps the proposal and actions; a case's own fields are filled in to read it as one.
+            body.merge(["id": "c1", "door": "email", "from": "ben@partner.example", "status": "waiting_on_you", "at": "2026-12-06T10:00:00.000Z"]) { kept, _ in kept }
+            let read = try KIFFClient.decoder.decode(TafsCloud.DoorCase.self, from: JSONSerialization.data(withJSONObject: body))
+            let concerns = try XCTUnwrap((body["proposal"] as? [String: Any])?["concerns"] as? [String], lang)
+            XCTAssertFalse(concerns.isEmpty, lang)
+            XCTAssertEqual(read.proposal?.concerns, concerns, lang)
+            XCTAssertFalse(read.proposal?.concernsUnread ?? true, lang)
+            XCTAssertTrue(read.drawnActions.contains { $0.id == "send" }, "with its reasons read, Send is drawn: \(lang)")
+        }
+    }
 }

@@ -207495,7 +207495,7 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "▸ פרטים"
+            "value": "◂ פרטים"
           }
         },
         "hi": {
@@ -207669,7 +207669,7 @@
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "▸ تفصیل"
+            "value": "◂ تفصیل"
           }
         },
         "vi": {
@@ -434527,7 +434527,7 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "פרטים ▸"
+            "value": "פרטים ◂"
           }
         },
         "hi": {
@@ -434701,7 +434701,7 @@
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "تفصیل ▸"
+            "value": "تفصیل ◂"
           }
         },
         "vi": {
