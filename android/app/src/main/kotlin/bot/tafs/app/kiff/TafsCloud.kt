@@ -1019,6 +1019,28 @@ class TafsCloud(
     send("POST", heldReplyPath(id, run), body, mapOf("KIFF-Device-Signature" to signature))
   }
 
+  // MARK: A door's mail threads, one case each (docs/doors.md#cases): read and acted on as tafs cloud offers
+
+  /** The taf's cases for Activity, waiting on the owner first; `{cases: []}` for someone it's only shared with, or while off. */
+  suspend fun cases(id: String): CaseList =
+    KiffClient.json.decodeFromString(CaseList.serializer(), String(send("GET", "/v1/tafs/${escaped(id)}/cases")))
+
+  /** One case's thread: its messages, the taf's proposal and the actions allowed now. */
+  suspend fun case(id: String, case: String): CaseView =
+    KiffClient.json.decodeFromString(CaseView.serializer(), String(send("GET", "/v1/tafs/${escaped(id)}/cases/${escaped(case)}")))
+
+  /** The path an action on a case goes to: what a signed action's signature covers, with its body. */
+  fun caseActionPath(id: String, case: String) = "/v1/tafs/${escaped(id)}/cases/${escaped(case)}/actions"
+
+  /**
+   * Takes one of a case's actions: [body] from [DoorCases.body] or [DoorCases.sendBody], the exact bytes sent. Send and Reply
+   * myself carry the approval key's [signature]; the rest go unsigned. 409 `action_not_offered` (the case moved on) and
+   * `reply_changed` send nothing.
+   */
+  suspend fun actOnCase(id: String, case: String, body: ByteArray, signature: String? = null): CaseActed =
+    KiffClient.json.decodeFromString(CaseActed.serializer(),
+      String(send("POST", caseActionPath(id, case), body, signature?.let { mapOf("KIFF-Device-Signature" to it) } ?: emptyMap())))
+
   /** Doesn't send a held reply: nothing goes, so nothing is signed. */
   suspend fun discardHeldReply(id: String, run: String) {
     send("POST", heldReplyPath(id, run), KiffClient.json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(),

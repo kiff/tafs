@@ -458,6 +458,20 @@ final class TafsCloud {
         /// The saved sign-ins that need the person, soon or stopped (docs/api.md, "Needs you, and the run that waits"),
         /// each read on its own; absent from a tafs cloud before them, or with none.
         var signIns: SignInNeeds? = nil
+        /// How the apps move the mascot (`look.mascot_motion`), the same for every account: absent from a tafs cloud before
+        /// it, and the app moves it `simple`.
+        var look: Look? = nil
+
+        /// Home's look: only how the mascot moves. Read leniently, so a look of another shape is no look, never a failed Home.
+        struct Look: Decodable, Equatable {
+            var mascotMotion: MascotMotion = .simple
+            init(mascotMotion: MascotMotion = .simple) { self.mascotMotion = mascotMotion }
+            enum CodingKeys: String, CodingKey { case mascotMotion = "mascot_motion" }
+            init(from decoder: Decoder) throws {
+                guard let c = try? decoder.container(keyedBy: CodingKeys.self) else { return }
+                mascotMotion = MascotMotion(served: (try? c.decodeIfPresent(String.self, forKey: .mascotMotion)) ?? nil)
+            }
+        }
 
         /// tafs cloud's line for Home, drawn as sent.
         struct Headline: Decodable, Equatable {
@@ -542,6 +556,7 @@ final class TafsCloud {
             case headline, labels
             case labelsWords = "labels_words"
             case signIns = "sign_ins"
+            case look
         }
     }
 

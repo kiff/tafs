@@ -642,8 +642,8 @@ reads `{cases: []}`.
   Send, Edit and Reply myself are offered only on doors tafs cloud sends through (email, WhatsApp). `signed: true` marks
   the actions the route takes a device signature or a computer's passkey for (`send`, `reply_myself`), so an app that
   can't sign shows them as done on the phone instead of drawing a button that would fail; each carries `prompt`, the words
-  the fingerprint prompt shows, as a held reply's card does. The writer's name there is as it reads (no invisible
-  characters), on one line and at most 60 characters, on the case and on the held reply's card alike.
+  the fingerprint prompt shows, as a held reply's card does. The prompt names the writer and the address the
+  reply goes to ("Send this reply to Ben (ben@partner.example)"), on the case and on the held reply's card alike.
 - **Taking one:** `POST /v1/tafs/{id}/cases/{case}/actions` with `{action, text?, text_sha256?, say?}`. An action the
   case doesn't offer now is 409 `action_not_offered`, so a stale screen never sends. `send` and `reply_myself` are signed
   on the phone, as a held reply's Send is, and bound to the SHA-256 of the text sent: the draft as drawn, or the owner's
@@ -651,6 +651,14 @@ reads `{cases: []}`.
   no AI line: the draft is drawn without it, and the taf's line is taken off if an edit typed it back. A held reply's
   Send in the doors list does the same, and takes the hash of the text drawn there or of the held text. `archive` answers `undo_until`. Send, Reply myself, Pair and Do it are 409 `drive_on` while Coach
   drives the app.
+- **A writer's name:** tafs keeps and shows the name a message gave, on any door (an email's display name, a WhatsApp
+  profile name), as it reads (no invisible characters), on one line and at most 60 characters, in every line, card,
+  case, knock, paired key and prompt, and quoted in what a knock tells the taf. A name with an `@` in it (a fullwidth or
+  small one too) is never shown as a name: the line names the writer's real address instead, so a name can't pass for another address. An address with a
+  character a reader can't see (a control, format or direction character) is no address: that mail never arrives, as
+  if its From had none, so the address shown is always the one a reply goes to.
+- **Needs you opens the case:** while cases are kept, Home's door light carries `reply_case` beside `reply_line` when
+  the newest held reply is on a case, so the row opens that case rather than the doors list.
 - **One place for each item:** while cases are kept, the doors read (`GET /v1/tafs/{id}/doors`) and the taf's chat
   (`GET /v1/tafs/{id}/conversation`, its `knocks`) leave out a held reply,
   a writer the taf couldn't answer or a knock that a case covers: it is on its case only. The apps draw the cases, then
@@ -678,3 +686,13 @@ reads `{cases: []}`.
   tafs cloud's own mail's subject or text. Case items are encrypted at rest with the table, not sealed per account. A
   case is kept 30 days after its latest change, the newest 100 per taf, and goes with the taf's doors
   ([data.md](data.md)).
+- **On Android** (`kiff/DoorCases.kt`, `views/CaseViews.kt`): the taf's Activity lists its cases first, as tafs cloud orders
+  them, above its knocks and held replies; a tap opens the thread. The thread draws each message, then the taf's reason under
+  its label (only one marked `by: "taf"`), then the draft, and only the buttons in `actions` that this build can take. An
+  action it doesn't know isn't drawn. A signed action is drawn only with its `prompt`, and Edit only beside Send. Send signs
+  the phone's own SHA-256 of the exact text it drew, and nothing when that isn't `text_sha256`, or the owner's edit and its
+  hash. Edit opens the draft in a field, and Connect an app opens Connect apps. Do it opens the owner's words for the taf
+  first, as a knock's Do it does, and sends them as `say`. After an action, or a refusal, the thread and the list are read
+  again. A cases read that fails keeps the last list and says it couldn't be read, since what a case covers shows nowhere
+  else; a 404 is no cases, with nothing to say. While cases keep no attachment names, a message says how many it had, in
+  the knock's words (`door.knock.attachments`).

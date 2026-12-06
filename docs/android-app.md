@@ -904,7 +904,7 @@ one that has used the most of its limit; the app sorts none (`Taf.shownCards`). 
 
 The Activity tab of a taf on tafs cloud (`TafActivityList`) shows, for whoever manages it, its
 doors' knocks first (`KnocksPanel`: strangers' knocks with Do it, Pair them and Ignore, then paired
-senders), so a knock Needs you counts is on the taf's page too. Before the knocks, **a reply the taf wrote to someone outside and tafs cloud held for the owner** (`HeldReplyCard`): tafs cloud's line, the subject, the exact text that would go, and **Send** and **Don't send**, every word tafs cloud's (`replies[].words`). Send is the approval key behind the fingerprint, whose prompt is tafs cloud's ("Send this reply to Ben"), signed over `{action: "send", text_sha256}`, the phone's own SHA-256 of the text drawn, which must equal tafs cloud's `text_sha256` before the fingerprint is even asked (else nothing is asked, and the reply is read again), so only that text goes; a reply that changed since (409 `reply_changed`) is read again and says so in tafs cloud's words. Don't send signs nothing. A reply from a tafs cloud that sends no words isn't drawn. Needs you lists the taf with the newest reply's line (Home's `doors[].reply_line`), opening it on Activity (`AppModel.sendHeldReply`, `discardHeldReply`). After them, **a writer the taf couldn't answer** (`unanswered[]`, `UnansweredCard`): tafs cloud's line and the subject, no text, since nothing was drafted. **Connect an app** shows only when tafs cloud sends it (`no_app`), and only to someone who manages the account's Cards (KIFF's `cards.manage`); it opens the account's Connect apps. **Add to the setup** shows only when tafs cloud sends it with `setup_text`
+senders), so a knock Needs you counts is on the taf's page too. Before the knocks, **a reply the taf wrote to someone outside and tafs cloud held for the owner** (`HeldReplyCard`): tafs cloud's line, the subject, the exact text that would go, and **Send** and **Don't send**, every word tafs cloud's (`replies[].words`). Send is the approval key behind the fingerprint, whose prompt is tafs cloud's ("Send this reply to Ben (ben@partner.example)"), signed over `{action: "send", text_sha256}`, the phone's own SHA-256 of the text drawn, which must equal tafs cloud's `text_sha256` before the fingerprint is even asked (else nothing is asked, and the reply is read again), so only that text goes; a reply that changed since (409 `reply_changed`) is read again and says so in tafs cloud's words. Don't send signs nothing. A reply from a tafs cloud that sends no words isn't drawn. Needs you lists the taf with the newest reply's line (Home's `doors[].reply_line`), opening it on Activity (`AppModel.sendHeldReply`, `discardHeldReply`). After them, **a writer the taf couldn't answer** (`unanswered[]`, `UnansweredCard`): tafs cloud's line and the subject, no text, since nothing was drafted. **Connect an app** shows only when tafs cloud sends it (`no_app`), and only to someone who manages the account's Cards (KIFF's `cards.manage`); it opens the account's Connect apps. **Add to the setup** shows only when tafs cloud sends it with `setup_text`
 (`needs_setup`: a folder or a sheet, never a missing app), and only to someone who may ask Coach about the taf; it opens the
 taf's Improve in Coach with `setup_text` in the message box (`AppModel.askCoachAbout`), for the owner to read and send.
 Nothing is sent on the tap. **Answer them yourself** opens a field for the owner's own words, and **Send** (the app's own word: tafs cloud sends none for it yet), behind the fingerprint with tafs cloud's prompt, signs `{action: "send", text, text_sha256}`: the text exactly as typed and the phone's SHA-256 of it. **Ignore** signs nothing. A refusal (an answer too long, say) keeps the writer and says why; one from a tafs cloud that sends no words isn't drawn (`AppModel.answerUnanswered`, `ignoreUnanswered`). Then come its held calls, then where its
@@ -2380,6 +2380,23 @@ Illustrations):
 
 `IllustrationsTest` draws each in light and dark (written with `-PphoneScreenshots` for a look beside its board), and
 `IllustrationPlacementTest` checks that each screen draws its board and that the drawings hold no text, string or image.
+
+## The mascot
+
+`design/Mascot.kt` draws the mascot in one of its five states (Idle, Calling, Working, Needs you, Success), each state's
+still from `docs/brand/mascot/` (copied byte for byte into `res/drawable-nodpi/mascot_<state>.png`). How it moves is tafs
+cloud's: Home's `look.mascot_motion` (docs/api.md), kept as the last read said and `simple` before the first (`AppModel.mascotMotion`, a flow of its own), and any value
+this build doesn't know is `simple`. `rich` isn't built on Android yet, so it moves as `simple`; with the device's animations
+off (Remove animations) it's always the still, followed live.
+
+`simple` moves one picture's position and scale in its graphics layer, plus the state's own ring, dots or glow, with the
+timing in `vectors/mascot-motion.json` (`MascotTiming` holds the same numbers, and `MascotMotionTest` checks each against the
+file): a float and a 3% breath every 4 s, sized by the drawn face (3 at the 56 dp button's 46 dp face, 8 at the call's 200);
+two cyan rings for Calling (d across at scale 1, from 0.9 to 1.25, stroke max(1, d / 60)), six turning violet dots for
+Working, an amber glow for Needs you (1.1 × d, a radial gradient solid to 0.55 of its radius, never a blur), and one bounce
+for Success, only on a change to it and only while seen (350 ms up on the vector's bezier, 350 ms down on `.42,0,1,1`). It moves only while the app is resumed (off screen, in the background or locked it rests on its still), and
+Idle rests on its still after three floats. Screen readers skip it. No screen draws it yet: the Talk button and the call
+screen come with the voice route.
 
 ## Right to left
 
