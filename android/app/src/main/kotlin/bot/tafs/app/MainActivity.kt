@@ -769,6 +769,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   }
   val actions = remember(model) {
     TafActions(
+      voice = model.voice,
       answer = { call, answer -> model.answer(call, answer) },
       togglePause = model::togglePause,
       revoke = model::revoke,
@@ -1179,6 +1180,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         onLoadAIConsent = { scope.launch { model.loadAIConsent() } },
         onAllowAI = { scope.launch { model.allowAI() } },
         onWithdrawAI = { scope.launch { model.withdrawAI() } },
+        voice = model.voice,
         onOpenAlertTaf = { cloudId ->
           state.tafs.firstOrNull { it.cloudId == cloudId }?.let {
             showingSettings = false; tab = Tab.Tafs; coachOpen = false; openTaf = it.id

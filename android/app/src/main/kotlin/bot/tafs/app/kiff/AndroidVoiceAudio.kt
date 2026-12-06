@@ -1,0 +1,193 @@
+package bot.tafs.app.kiff
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
+import android.media.AudioFormat
+import android.media.AudioManager
+import android.media.AudioRecord
+import android.media.AudioTrack
+import android.media.MediaRecorder
+import android.media.audiofx.AcousticEchoCanceler
+import android.media.audiofx.NoiseSuppressor
+import android.os.Build
+import androidx.core.content.ContextCompat
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.concurrent.thread
+
+/**
+ * The phone's microphone and speaker for a voice call (docs/voice.md): 16-bit PCM, mono, at 24 kHz both ways, as the relay takes
+ * and sends it. The phone is in communication mode for the call, with the platform's echo cancelling and noise suppression where it
+ * has them, and plays through the loudspeaker unless a headset is connected. Nothing is kept: audio goes to the socket or the
+ * speaker and nowhere else.
+ */
+class AndroidVoiceAudio(private val context: Context) : VoiceAudio {
+  private val audioManager = context.getSystemService(AudioManager::class.java)
+  private var record: AudioRecord? = null
+  private var track: AudioTrack? = null
+  private var effects: List<android.media.audiofx.AudioEffect> = emptyList()
+  private val player = Executors.newSingleThreadExecutor { Thread(it, "tafs-voice-speaker") }
+  private val generation = AtomicInteger()
+  private var previousMode = AudioManager.MODE_NORMAL
+
+  @Volatile private var running = false
+
+  override fun startMic(onPcm: (ByteArray, Int) -> Unit): Boolean {
+    if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return false
+    val min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+    if (min <= 0) return false
+    val chunk = maxOf(min, TENTH_OF_A_SECOND)
+    val mic = try {
+      AudioRecord(MediaRecorder.AudioSource.VOICE_COMMUNICATION, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, chunk * 2)
+    } catch (_: SecurityException) {
+      return false
+    } catch (_: IllegalArgumentException) {
+      return false
+    }
+    if (mic.state != AudioRecord.STATE_INITIALIZED) {
+      mic.release()
+      return false
+    }
+    effects = listOfNotNull(
+      if (AcousticEchoCanceler.isAvailable()) AcousticEchoCanceler.create(mic.audioSessionId) else null,
+      if (NoiseSuppressor.isAvailable()) NoiseSuppressor.create(mic.audioSessionId) else null,
+    ).onEach { it.enabled = true }
+    enterCall()
+    try {
+      mic.startRecording()
+    } catch (_: IllegalStateException) {
+      release(mic)
+      return false
+    }
+    if (mic.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
+      release(mic)
+      return false
+    }
+    record = mic
+    running = true
+    thread(name = "tafs-voice-mic") {
+      val buffer = ByteArray(chunk)
+      while (running) {
+        val n = mic.read(buffer, 0, buffer.size)
+        if (n > 0 && running) onPcm(buffer, n) else if (n < 0) break
+      }
+    }
+    return true
+  }
+
+  override fun play(pcm: ByteArray) {
+    val at = generation.get()
+    speak {
+      if (at != generation.get() || !running) return@speak
+      speaker()?.write(pcm, 0, pcm.size, AudioTrack.WRITE_BLOCKING)
+    }
+  }
+
+  override fun flush() {
+    generation.incrementAndGet()
+    speak {
+      track?.let {
+        it.pause()
+        it.flush()
+        it.play()
+      }
+    }
+  }
+
+  /** On the speaker's own thread; after [stop] it's gone, and a frame that arrives late is dropped. */
+  private fun speak(work: () -> Unit) {
+    try {
+      player.execute(work)
+    } catch (_: java.util.concurrent.RejectedExecutionException) {
+    }
+  }
+
+  override fun stop() {
+    running = false
+    generation.incrementAndGet()
+    record?.let { release(it) }
+    record = null
+    if (player.isShutdown) return
+    speak {
+      track?.let {
+        runCatching { it.stop() }
+        it.release()
+      }
+      track = null
+    }
+    player.shutdown()
+    leaveCall()
+  }
+
+  private fun speaker(): AudioTrack? = track ?: run {
+    val min = AudioTrack.getMinBufferSize(RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
+    if (min <= 0) return null
+    val t = AudioTrack.Builder()
+      .setAudioAttributes(
+        AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build(),
+      )
+      .setAudioFormat(
+        AudioFormat.Builder().setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build(),
+      )
+      .setTransferMode(AudioTrack.MODE_STREAM)
+      .setBufferSizeInBytes(min * 4)
+      .build()
+    if (t.state != AudioTrack.STATE_INITIALIZED) {
+      t.release()
+      return null
+    }
+    t.play()
+    track = t
+    t
+  }
+
+  private fun release(mic: AudioRecord) {
+    runCatching { mic.stop() }
+    effects.forEach { it.release() }
+    effects = emptyList()
+    mic.release()
+  }
+
+  /** Communication mode for the call, on the loudspeaker unless a headset is connected. */
+  private fun enterCall() {
+    val am = audioManager ?: return
+    previousMode = am.mode
+    am.mode = AudioManager.MODE_IN_COMMUNICATION
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      val devices = am.availableCommunicationDevices
+      if (devices.none { it.type in HEADSETS }) devices.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }?.let { am.setCommunicationDevice(it) }
+    } else {
+      @Suppress("DEPRECATION")
+      am.isSpeakerphoneOn = !am.isWiredHeadsetOn && !am.isBluetoothScoOn
+    }
+  }
+
+  private fun leaveCall() {
+    val am = audioManager ?: return
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      am.clearCommunicationDevice()
+    } else {
+      @Suppress("DEPRECATION")
+      am.isSpeakerphoneOn = false
+    }
+    am.mode = previousMode
+  }
+
+  private companion object {
+    const val RATE = VoiceRelay.SAMPLE_RATE
+
+    /** A tenth of a second of 16-bit mono at 24 kHz: 4,800 bytes. */
+    const val TENTH_OF_A_SECOND = RATE / 10 * 2
+
+    val HEADSETS = setOf(
+      AudioDeviceInfo.TYPE_WIRED_HEADSET,
+      AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+      AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+      AudioDeviceInfo.TYPE_USB_HEADSET,
+      AudioDeviceInfo.TYPE_BLE_HEADSET,
+    )
+  }
+}
