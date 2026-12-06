@@ -9095,6 +9095,15 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(paris.calls_not_done.map((c) => c.at)).toEqual(["2026-11-06T11:23:00+01:00", "2026-11-06T11:21:00+01:00"]);
     // Each moment with its own offset: the run began in summer time (+02:00), its calls after it ended (+01:00).
     expect(paris.started).toBe("2026-10-16T14:00:00+02:00");
+    // What a paused run waits on: its deadline there too, with that moment's offset.
+    Object.assign(w.agents.runs.find((x) => x.id === run.id)!, { status: "PAUSED",
+      requirements: [{ kind: "card", call_id: "h1", tool: "send_reminder_k3f9", input: {}, operation: "", answered: false, expires: "2026-11-06T17:00:00Z" }] });
+    const held = await coachTool("taf_run", { taf: RAE, run: run.id }, callOf, deps) as { waits_on: Array<{ deadline: string }> };
+    expect(held.waits_on.map((q) => q.deadline)).toEqual(["2026-11-06T18:00:00+01:00"]);
+    w.agents.runs.find((x) => x.id === run.id)!.status = "COMPLETED";
+    // A schedule resumed gives its next firing as tafs_state does: in the schedule's own zone, with its offset.
+    w.agents.schedules.set(`t_acme|${RAE}`, { tenant: "t_acme", id: RAE, agent: RAE, cron: "30 14 * * *", time_zone: "Europe/Paris", input: "Go", enabled: false });
+    expect(await coachTool("taf_pause", { taf: RAE, action: "resume" }, callOf, deps)).toEqual({ taf: "Rae", schedule: "on", next: "2026-10-16T14:30:00+02:00" });
     // The taf as its runs found it: one line a tool, the latest; a run with nothing failed adds nothing.
     const clean = await w.agents.api.startRun("t_acme", RAE, "Again", {});
     w.agents.runs.find((x) => x.id === clean.id)!.status = "COMPLETED";

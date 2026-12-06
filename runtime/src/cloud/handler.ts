@@ -12058,10 +12058,10 @@ async function coachTaf(tenant: string, ref: unknown, deps: Deps): Promise<Taf> 
   return taf;
 }
 
-/** What a run waits on, as Coach reads it: each held call, its arguments and deadline; a sent call whose outcome comes later, the event it waits for. */
-function waitsOn(r: Run) {
+/** What a run waits on, as Coach reads it: each held call, its arguments and deadline (in `zone`); a sent call whose outcome comes later, the event it waits for. */
+function waitsOn(r: Run, zone = "UTC") {
   return (r.requirements ?? []).filter((q) => !q.answered).map((q) => ({
-    tool: q.tool, arguments: q.input, deadline: iso(q.expires), ...(q.exception ? { held_call: q.exception } : {}),
+    tool: q.tool, arguments: q.input, deadline: zoned(q.expires, zone), ...(q.exception ? { held_call: q.exception } : {}),
     ...(q.wait ? { waiting_for: q.wait.words ?? `the ${q.wait.event} event`, event: q.wait.event } : {}),
   }));
 }
@@ -12107,7 +12107,7 @@ function runSummary(r: Run, zone = "UTC") {
     run: r.id, status: r.status, trigger: r.trigger, started: zoned(r.created, zone), updated: zoned(r.updated, zone),
     ...(r.output ? { answer: r.output } : {}), ...(r.error ? { error: r.error } : {}),
     ...(runFailure(r) ? { code: runFailure(r)!.code } : {}),
-    ...(r.status === "PAUSED" ? { waits_on: waitsOn(r) } : {}),
+    ...(r.status === "PAUSED" ? { waits_on: waitsOn(r, zone) } : {}),
   };
 }
 
@@ -12565,7 +12565,8 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       if (err instanceof HTTPError) throw new ToolRefusal(err.message);
       throw err;
     }
-    return { taf: taf.name, schedule: on ? "on" : "paused", ...(s?.next ? { next: iso(s.next) } : {}) };
+    // Next as tafs_state gives it: in the schedule's own zone, with that moment's offset.
+    return { taf: taf.name, schedule: on ? "on" : "paused", ...(s?.next ? { next: zoned(s.next, s.time_zone || "UTC") } : {}) };
   }
   if (name === "taf_results") {
     if (may && !may.manage) throw new ToolRefusal(`where ${taf.name}'s results go is for the people who manage it`);
