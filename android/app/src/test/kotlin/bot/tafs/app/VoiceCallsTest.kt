@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -50,7 +51,7 @@ class VoiceCallsTest {
 
   private val line = Line()
   private var listener: VoiceLineListener? = null
-  private val voice = VoiceCalls(cloud, scope, audio = { Sound() }, dialer = VoiceDialer { _, l -> listener = l; line }, language = { "en-GB" })
+  private val voice = VoiceCalls(cloud, scope, audio = { Sound() }, dialer = VoiceDialer { _, l -> listener = l; line }, language = { "fr" })
 
   private fun given(): String {
     val read = contract["consent_read"]!!.jsonObject
@@ -69,7 +70,9 @@ class VoiceCallsTest {
     transport.answer("POST /v1/tafs/taf_1/voice/session", 200, start)
     kotlinx.coroutines.runBlocking { voice.allow() }
     assertNull(voice.ui.value.asking)
-    assertEquals(1, transport.requestsTo("POST /v1/tafs/taf_1/voice/session").size)
+    val sent = KiffClient.json.parseToJsonElement(String(transport.requestsTo("POST /v1/tafs/taf_1/voice/session").single().body!!)).jsonObject
+    // The start speaks the language it's given: the app's own, wired in AppModel.
+    assertEquals("fr", sent["lang"]!!.jsonPrimitive.content)
     assertEquals("taf_1", voice.ui.value.tafId)
     listener!!.onOpen()
     scope.runCurrent()

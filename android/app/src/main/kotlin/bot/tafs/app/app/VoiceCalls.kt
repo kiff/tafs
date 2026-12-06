@@ -43,7 +43,7 @@ class VoiceCalls(
   private val scope: CoroutineScope,
   private val audio: () -> VoiceAudio?,
   private val dialer: VoiceDialer,
-  /** The language the person speaks: the app's own (BCP 47). */
+  /** The language the person speaks: the one the app's screens are drawn in (BCP 47), never the phone's when they differ. */
   private val language: () -> String,
 ) {
   private val _ui = MutableStateFlow(VoiceUi())

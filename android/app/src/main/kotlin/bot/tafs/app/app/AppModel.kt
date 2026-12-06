@@ -1271,7 +1271,9 @@ class AppModel(
     viewModelScope,
     audio = { voiceAudio() },
     dialer = bot.tafs.app.kiff.VoiceDialer { url, listener -> voiceDialer.dial(url, listener) },
-    language = { java.util.Locale.getDefault().toLanguageTag() },
+    // The language the app's screens are drawn in (Res.language, as KiffClient.screenLanguage starts from), not the phone's:
+    // on Android 11 and 12 a language picked in Settings changes the resources only.
+    language = { bot.tafs.app.model.Res.language },
   )
 
   private val _state = MutableStateFlow(AppState())
