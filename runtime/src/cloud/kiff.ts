@@ -36,6 +36,11 @@ export interface KIFFIdentity {
   deviceID?: string;
   /** That device's platform as KIFF stored it at pairing (`device_platform`): "chrome" for the browser extension. */
   devicePlatform?: string;
+  /**
+   * A voice call's own session (KIFF's `session_purpose` "voice"): short-lived and view-only, minted for one taf and
+   * its agent when the call starts. tafs cloud lets it reach only that call's routes (voice.ts, voiceGate).
+   */
+  voice?: { taf: string; agent: string };
 }
 
 export class KIFFError extends Error {
@@ -85,8 +90,16 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     approval_mode?: string;
     device_id?: string;
     device_platform?: string;
+    session_purpose?: string;
+    session_taf?: string;
+    session_agent?: string;
   };
   if (!me.tenant_id) throw new KIFFError(502, "KIFF did not say which account this is");
+  // A session for a purpose tafs cloud doesn't know reaches nothing; a voice session names its taf and agent.
+  const purpose = typeof me.session_purpose === "string" ? me.session_purpose : "";
+  if (purpose && (purpose !== "voice" || typeof me.session_taf !== "string" || !me.session_taf || typeof me.session_agent !== "string" || !me.session_agent)) {
+    throw new KIFFError(403, "this session can't be used here", "session_scope");
+  }
   return {
     tenantID: me.tenant_id,
     subject: me.subject ?? "",
@@ -102,6 +115,7 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     ...(typeof me.approval_mode === "string" && me.approval_mode ? { approvalMode: me.approval_mode } : {}),
     ...(typeof me.device_id === "string" && me.device_id ? { deviceID: me.device_id } : {}),
     ...(typeof me.device_platform === "string" && me.device_platform ? { devicePlatform: me.device_platform } : {}),
+    ...(purpose === "voice" ? { voice: { taf: me.session_taf!, agent: me.session_agent! } } : {}),
   };
 }
 

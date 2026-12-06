@@ -1,0 +1,47 @@
+# Talking to a taf
+
+A person can talk to one of their tafs: a call from the taf's chat. What they ask goes to the taf as their own words,
+a message in that chat like a typed one, and the taf's answer is spoken back. Voice calls are off until consent A is
+signed and the switch (`TAFS_VOICE`) is on for the account.
+
+Code: in tafs cloud, `runtime/src/cloud/voice.ts` (consent A, a call's start, the relay's redemption, the call's
+record and its checks) and the voice routes in `runtime/src/cloud/handler.ts`. The relay is `runtime/src/voice/`:
+`relay.ts` (the app's socket, Voice Live and tafs cloud), `engine.ts` (the call's conversation), `live.ts` (what the
+voice is told and may call), `stream.ts` and `mask.ts` (the run's stream, masked before the voice hears it), and
+`results.ts` (the taf's results, heard). The apps read `contracts/voice-call.json` and
+`contracts/voice-call-socket.json`.
+
+## Consent A
+
+Before the microphone first opens, the app shows consent A in the person's language (`GET /v1/me/voice`): the signed
+words and their SHA-256. A yes (`POST /v1/me/voice/consent {version, sha256}`) is taken only for the words in force;
+any other is 409 `consent_changed`. Withdrawing it (`DELETE /v1/me/voice/consent`) ends an open call at once. The
+record keeps the version and the times, never a name or an address.
+
+## A call
+
+1. **The start** (`POST /v1/tafs/{id}/voice/session`): tafs cloud checks the switch, consent A, that the taf is the
+   person's and isn't Coach, the day's minutes and that no call is open, then asks KIFF for the call's own session,
+   which reaches only this taf. It answers the relay's address, a one-time ticket (60 s) and that session. It keeps
+   only their hashes.
+2. **The socket:** the app opens the relay's socket and sends the ticket and the session first, within 5 s. The relay
+   redeems the ticket with its own identity; only then does it get the call's credential, which never reaches the
+   app. A ticket that isn't redeemed never reaches Azure, and once it has run out its call no longer holds the
+   account: the next start ends it as not redeemed.
+3. **The voice:** the relay opens Azure Voice Live (EU Data Zone) with its own identity and sets what the voice is
+   told. The voice hands requests over and does no work itself.
+4. **A send:** only the person's own transcribed words go, never the voice's note of them; each turn once, and never a
+   turn from before the taf's last answer or the voice's last reply. It waits 2.5 s (longer while they're still
+   talking, 8 s at most) so a stop can cancel it. Words that aren't a request yet are held, read back after 7 s of
+   quiet and dropped after that, on a stop, or 60 s from the first word; dropped words are never sent.
+5. **The answer:** links, addresses, ids, codes and long numbers are masked before the voice hears it (amounts too in
+   the car). The addresses an answer or a held mail shows are read back whole, as written. A held send is said from
+   KIFF's own record of it, and approving stays on the phone.
+6. **The end:** a hang-up, 30 s with nobody speaking, 10 minutes, the day's 30 minutes, a withdrawn consent or a
+   sign-out. The relay reports the call's seconds every 15 s and at its end, then signs the call's session out.
+
+## What is kept
+
+No audio, anywhere. Words that were sent are the taf's message, kept as a typed one is. Words not sent live in the
+relay's memory for the call only. The relay's logs carry codes and counts, never a word anyone said, and never an
+error's own text.

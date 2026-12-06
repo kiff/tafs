@@ -5,6 +5,7 @@ import { checkMisfitSeen } from "./checkseen.js";
 import { anotherConnectionsTool, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
+import { checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, mintCall, redeemTicket, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
 import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
@@ -376,6 +377,8 @@ export interface Deps {
   controlTransport?: () => Promise<string | undefined>;
   /** A taf's doors: where work reaches it from outside the app. Missing: no doors here. */
   doors?: DoorsDeps;
+  /** Voice calls with a taf (voice.ts): the switch, the relay, and the calls' records. None: no call starts. */
+  voice?: VoiceDeps;
   /** What happens in tafs itself, for the app's Activity (kiff/tafs#236). Missing: not kept. */
   events?: EventLog;
   /** Where a person's report of an answer is kept and sent (reports.ts). Missing: reports aren't taken here. */
@@ -776,7 +779,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 const ROUTE_WORDS = new Set(("v1 actions account ai alerts answer apps archive archived attachments calls chats coach components connect continue conversation drive " +
   "activity api delete deletions deliveries doors door email whatsapp ended estimate events follow-ups halt holds home improve install jobs keys kiff knob knocks live mcp " +
   "logos gallery recipes memory messages time-zones pause push requests results resume run runs send setup steer stop stream switch switching tafs trial trials try " +
-  "unarchive usage versions work webhooks record cases receipts brief decisions later files download ready planque pictures kiff-deletion erase").split(" "));
+  "unarchive usage versions work webhooks record cases receipts brief decisions later files download ready planque pictures kiff-deletion erase voice redeem session check end consent").split(" "));
 
 /**
  * One line per request, so a check can be confirmed from tafs cloud's own logs: the method, the route
@@ -829,6 +832,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     return planquePictures(event, parts[3], deps);
   }
   if (parts[1] === "push") return push(event, method, parts, deps);
+  if (parts[1] === "voice" || (parts[1] === "me" && parts[2] === "voice")) return voiceRoutes(event, method, parts, deps);
   if (parts[1] === "alerts" && parts.length === 2) return alerts(event, method, await person(event, deps), deps);
   if (parts[1] === "home" && parts.length === 2 && method === "GET") return home(event, await person(event, deps), deps);
   if (parts[1] === "ready" && parts.length === 2 && method === "GET") return ready(event, await person(event, deps), deps);
@@ -1086,6 +1090,17 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     return { taf: id, name: left.name, kiff_agent: null, done: true, removed: [], failed: [] };
   }
 
+  // A voice call with this taf starts here (voice.ts): every check first, and an answer only the call can use.
+  if (parts.length === 5 && parts[3] === "voice" && parts[4] === "session" && method === "POST") {
+    if (!deps.voice || me.voice) throw new HTTPError(403, "voice calls aren't on", { code: "voice_off" });
+    const voice = deps.voice;
+    const found = await owned(me, parts[2] ?? "", deps).catch(() => undefined);
+    if (!found) throw new HTTPError(403, "this isn't one of your tafs", { code: "not_your_taf" });
+    const body = parseBody(event);
+    if ("car" in body && typeof body.car !== "boolean") throw new HTTPError(400, "car is true or false");
+    return voiced(() => mintCall(voice, { me, taf: found, coach: found.job === SETUP_JOB, lang: langOf(event), car: body.car === true,
+      bearer: bearer(event), fetch: deps.fetch ?? fetch, kiffBase: deps.kiffBase ?? KIFF_API, now: deps.now?.() ?? new Date() }));
+  }
   const taf = await owned(me, parts[2] ?? "", deps);
   const action = parts[3];
   // A Chrome sees the chats begun in it (chrome-chats.ts): its lists, its live thread, a chat by its id, and where its
@@ -1629,7 +1644,52 @@ async function person(event: HTTPEvent, deps: Deps, deleting = false): Promise<K
   if (chromeOf(me) && !chromeMayCall(event.requestContext.http.method.toUpperCase(), event.rawPath)) throw new HTTPError(404, "not found");
   // From a deletion's acceptance on, the account can't be used: only the deletion itself goes on.
   if (!deleting && deps.deletions && await deps.deletions.get(me.tenantID)) throw new HTTPError(410, "this account is being deleted");
+  // A voice call's session reaches only its call's routes, with the call's credential, while the call is open.
+  if (me.voice) {
+    const call = await voiced(() => voiceGate(deps.voice, me, event.requestContext.http.method.toUpperCase(), event.rawPath, header(event, VOICE_CALL_HEADER), bearer(event), deps.now?.() ?? new Date()));
+    voiceCalls.set(me, call);
+  }
   return me;
+}
+
+/** The open call each voice session's request was checked against (person), for the call's own routes. */
+const voiceCalls = new WeakMap<KIFFIdentity, VoiceCall>();
+
+/** A voice refusal answered with its code, as every other refusal. */
+async function voiced<T>(f: () => Promise<T>): Promise<T> {
+  try {
+    return await f();
+  } catch (err) {
+    if (err instanceof VoiceRefusal) throw new HTTPError(err.status, err.message, { code: err.code, ...err.extra });
+    throw err;
+  }
+}
+
+/**
+ * Voice calls (voice.ts): the person's consent, a call's start, the relay's redemption, and the relay's checks and end.
+ * The redemption is the relay's own identity, never a person's session; the checks and end, the call's session.
+ */
+async function voiceRoutes(event: HTTPEvent, method: string, parts: string[], deps: Deps): Promise<unknown> {
+  const now = deps.now?.() ?? new Date();
+  if (!deps.voice) throw new HTTPError(403, "voice calls aren't on", { code: "voice_off" });
+  const voice = deps.voice;
+  if (parts[1] === "voice" && parts[2] === "redeem" && parts.length === 3 && method === "POST") {
+    return voiced(() => redeemTicket(voice, bearer(event), parseBody(event), now));
+  }
+  if (parts[1] === "voice" && parts[2] === "calls" && parts.length === 5 && method === "POST" && (parts[4] === "check" || parts[4] === "end")) {
+    const me = await person(event, deps);
+    const call = voiceCalls.get(me);
+    if (!me.voice || !call || call.call !== parts[3]) throw new HTTPError(403, "only a voice call's own session checks or ends it", { code: "voice_call_scope" });
+    return voiced<unknown>(() => (parts[4] === "check" ? checkVoiceCall(voice, call, parseBody(event), now) : endVoiceCall(voice, call, parseBody(event), now)));
+  }
+  if (parts[1] === "me" && parts[2] === "voice") {
+    const me = await person(event, deps);
+    const lang = langOf(event);
+    if (parts.length === 3 && method === "GET") return voiceStatus(voice, me, lang);
+    if (parts.length === 4 && parts[3] === "consent" && method === "POST") return voiced(() => giveVoiceConsent(voice, me, parseBody(event), lang, now));
+    if (parts.length === 4 && parts[3] === "consent" && method === "DELETE") return withdrawVoiceConsent(voice, me, lang, now);
+  }
+  throw new HTTPError(404, "not found");
 }
 
 /**
@@ -4807,6 +4867,19 @@ function gatesStay(r: Run, now: Date, steered: string | undefined): boolean {
   return gatesOf(r, now).every((q) => q.kind === undefined || (q.kind === "card" && cardType(q) === "approval" && r.id === steered));
 }
 
+/**
+ * Where voice calls are on, `spoken: true` comes only from a call, with the call's own session and credential: an
+ * app's own session sending it is 403. A call's session sends only spoken words. Off, a spoken send goes as today.
+ */
+async function spokenOnlyOnACall(me: KIFFIdentity, spoken: boolean, deps: Deps): Promise<void> {
+  if (me.voice) {
+    if (!spoken) throw new HTTPError(403, "a voice call sends only what the person said", { code: "voice_call_scope" });
+    return;
+  }
+  if (!spoken || !deps.voice) return;
+  if (voiceOn(await deps.voice.config(), me.tenantID)) throw new HTTPError(403, "spoken words come only from a voice call", { code: "voice_call_only" });
+}
+
 /** A spoken answer refused: the person answers it on their phone. Nothing was sent. */
 function needsYourPhone(what: "message" | "card"): HTTPError {
   console.log(JSON.stringify({ event: "spoken_gate_refused", what }));
@@ -4832,7 +4905,9 @@ function needsYourPhone(what: "message" | "card"): HTTPError {
  */
 async function refuseSpokenGatingAnswer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: string, deps: Deps): Promise<void> {
   const body = parseBody(event);
-  if (!spokenOf(body)) return;
+  const spoken = spokenOf(body);
+  await spokenOnlyOnACall(me, spoken, deps);
+  if (!spoken) return;
   const old = oldFormCard(text);
   if (old && old.type !== "questions") throw needsYourPhone("message");
   if (body.new_chat === true) return;
@@ -5026,6 +5101,7 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
   // Only tafs cloud answers in its own name (a result's hand-over), never a person's request.
   if ("answered_by" in body) throw new HTTPError(400, "a person's answer is their own: answered_by is tafs cloud's alone");
   const spoken = spokenOf(body);
+  await spokenOnlyOnACall(me, spoken, deps);
   const card = await shownCard(me, taf, component, undefined, str(body.session).trim(), deps);
   if (!card) throw new HTTPError(404, "no card of yours by that id");
   // Spoken, only plain questions are answered: any other card gates an action, and needs the phone.

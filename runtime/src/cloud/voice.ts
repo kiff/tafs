@@ -1,0 +1,477 @@
+import { createHash, createPublicKey, type JsonWebKeyInput, randomBytes, randomUUID, timingSafeEqual, verify } from "node:crypto";
+import type { DoorStore } from "./doors/model.js";
+import type { Fetch, KIFFIdentity } from "./kiff.js";
+import { VOICE_CONSENT, VOICE_CONSENT_VERSION, type VoiceConsentText } from "./voice-consent.js";
+
+/**
+ * A voice call with a taf (docs/voice-call.md, contracts/voice-call.json).
+ *
+ * The app asks tafs cloud for a call (mintCall): every check runs first, then KIFF mints the call's own short-lived,
+ * view-only session for this taf and its agent, and the app gets a ticket, that session and the relay's address. It
+ * opens one socket to the relay and hands both over. The relay redeems the ticket (redeemTicket) with its own
+ * service identity, and only then gets the call's credential. From there the relay acts with the call's session and
+ * that credential together, and every use is checked against the call's record (voiceGate): a hang-up, a withdrawn
+ * consent or the call's end refuses the next use at once. tafs cloud keeps only hashes of the ticket, the session and
+ * the credential, never one of them.
+ */
+
+/** A published signing key, as a JWKS lists it. */
+export type JsonWebKey = { kty?: string; kid?: string; [field: string]: unknown };
+
+export const VOICE = {
+  /** A call's longest length. */
+  callSeconds: 600,
+  /** A call's record, the call's KIFF session and its credential last this long: a crashed relay can't lock an account. */
+  recordMs: 11 * 60_000,
+  /** A ticket works once, for this long. */
+  ticketMs: 60_000,
+  /** An account's minutes in a day (UTC), unless the switch's config says otherwise. */
+  daySeconds: 1800,
+  /** A call is started only when it can last this long. */
+  minSeconds: 60,
+  /** The relay reports a call's seconds at least this often, so an unreported end costs at most this much. */
+  checkSeconds: 15,
+  /** How far a relay token's times may be off. */
+  skewMs: 60_000,
+} as const;
+
+/** The header the relay sends the call's credential in, beside the call's session as its bearer. */
+export const VOICE_CALL_HEADER = "tafs-voice-call";
+
+/** Who may redeem a ticket: the relay's managed identity, as Entra signs it. */
+export interface RelayIdentity {
+  /** The issuers Entra signs the relay's tokens as. */
+  issuers: string[];
+  /** tafs cloud's own app registration, the tokens' audience. */
+  audience: string;
+  /** The relay's managed identity's object id. */
+  objectID: string;
+  /** The tenant's published signing keys. */
+  keys: () => Promise<JsonWebKey[]>;
+}
+
+export interface VoiceConfig {
+  /** The switch (TAFS_VOICE). Off, no call starts and every call's credential is refused. */
+  on: boolean;
+  /** When set, only these accounts. */
+  tenants?: string[];
+  /** The relay's address the app opens. */
+  relayURL?: string;
+  relay?: RelayIdentity;
+  /** An account's call seconds in a day, VOICE.daySeconds by default. */
+  daySeconds?: number;
+}
+
+export interface VoiceDeps {
+  store: DoorStore;
+  config: () => Promise<VoiceConfig>;
+}
+
+/** A refusal with its code, which the handler answers as is. */
+export class VoiceRefusal extends Error {
+  constructor(readonly status: number, readonly code: string, message: string, readonly extra?: Record<string, unknown>) {
+    super(message);
+  }
+}
+
+/** What a call's record keeps: who, which taf, its state and seconds, and hashes. Never audio or words. */
+export interface VoiceCall {
+  call: string;
+  tenant: string;
+  subject: string;
+  taf: string;
+  agent: string;
+  lang: string;
+  car: boolean;
+  state: "minted" | "open" | "ended";
+  minted_at: string;
+  opened_at?: string;
+  ended_at?: string;
+  reason?: string;
+  /** The seconds the relay last reported, already counted in the day. */
+  seconds: number;
+  max_seconds: number;
+  expires_at: string;
+  ticket_sha256: string;
+  session_sha256: string;
+  credential_sha256?: string;
+}
+
+interface ConsentRecord {
+  version: string;
+  sha256: string;
+  lang: string;
+  given_at: string;
+  withdrawn_at?: string;
+  /** When a later yes took its place without a withdrawal (a new version's words, or the same again). */
+  superseded_at?: string;
+  earlier?: ConsentRecord[];
+}
+
+interface OpenCall {
+  call: string;
+  subject: string;
+  taf: string;
+  /** When the call was started, so one whose ticket ran out unredeemed frees the account at the next start. */
+  at?: string;
+}
+
+const keys = {
+  consent: (tenant: string, subject: string) => `${tenant}#voice-consent#${subject}`,
+  open: (tenant: string) => `${tenant}#voice-open`,
+  call: (tenant: string, call: string) => `${tenant}#voice-call#${call}`,
+  ticket: (hash: string) => `voice-ticket#${hash}`,
+  day: (tenant: string, day: string) => `${tenant}#voice-day#${day}`,
+};
+
+const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
+
+/** Two hex hashes compared in constant time; false for anything else. */
+function sameHash(a: string | undefined, b: string): boolean {
+  if (!a || a.length !== b.length || !/^[0-9a-f]{64}$/.test(a) || !/^[0-9a-f]{64}$/.test(b)) return false;
+  return timingSafeEqual(Buffer.from(a, "hex"), Buffer.from(b, "hex"));
+}
+
+/** Whether calls may start for the account. */
+export function voiceOn(config: VoiceConfig, tenant: string): boolean {
+  return config.on && (!config.tenants || config.tenants.includes(tenant));
+}
+
+/** The consent's words in the app's language (its base language, else English), with the SHA-256 a yes names. */
+export function voiceConsentWords(lang: string): VoiceConsentText & { lang: string; version: string; sha256: string } {
+  const pick = (l: string) => (Object.hasOwn(VOICE_CONSENT, l) ? l : undefined);
+  const chosen = pick(lang) ?? pick(lang.split("-")[0] ?? "") ?? "en";
+  const words = VOICE_CONSENT[chosen]!;
+  return { lang: chosen, version: VOICE_CONSENT_VERSION, ...words, sha256: sha256(`${words.title}\n${words.body}\n[${words.allow}] [${words.not_now}]\n`) };
+}
+
+function inForce(c: ConsentRecord | undefined): boolean {
+  return Boolean(c && !c.withdrawn_at && c.version === VOICE_CONSENT_VERSION);
+}
+
+async function consentOf(deps: VoiceDeps, me: KIFFIdentity): Promise<ConsentRecord | undefined> {
+  return (await deps.store.get(keys.consent(me.tenantID, me.subject))) as ConsentRecord | undefined;
+}
+
+/** GET /v1/me/voice: whether calls are on for the account, the person's consent, and the words in force. */
+export async function voiceStatus(deps: VoiceDeps, me: KIFFIdentity, lang: string) {
+  const [config, consent] = await Promise.all([deps.config(), consentOf(deps, me)]);
+  return {
+    on: voiceOn(config, me.tenantID),
+    consent: inForce(consent) ? { version: consent!.version, given_at: consent!.given_at } : null,
+    version_in_force: VOICE_CONSENT_VERSION,
+    words: voiceConsentWords(lang),
+  };
+}
+
+/** POST /v1/me/voice/consent {version, sha256}: a yes to the words shown, at the version in force; 409 otherwise. */
+export async function giveVoiceConsent(deps: VoiceDeps, me: KIFFIdentity, body: Record<string, unknown>, lang: string, now: Date) {
+  const shown = Object.keys(VOICE_CONSENT).map((l) => voiceConsentWords(l)).find((w) => w.sha256 === body.sha256);
+  if (body.version !== VOICE_CONSENT_VERSION || !shown) {
+    throw new VoiceRefusal(409, "consent_changed", "the voice consent's words changed: read them again", { words: voiceConsentWords(lang) });
+  }
+  // Every earlier yes is kept with when it ended, withdrawn or replaced by this one: who allowed what, and from when to when.
+  const before = await consentOf(deps, me);
+  const earlier: ConsentRecord[] = [];
+  if (before) {
+    const { earlier: kept, ...last } = before;
+    earlier.push(...(kept ?? []), last.withdrawn_at ? last : { ...last, superseded_at: now.toISOString() });
+  }
+  await deps.store.put(keys.consent(me.tenantID, me.subject), {
+    version: VOICE_CONSENT_VERSION, sha256: shown.sha256, lang: shown.lang, given_at: now.toISOString(), ...(earlier.length ? { earlier } : {}),
+  } satisfies ConsentRecord);
+  return voiceStatus(deps, me, lang);
+}
+
+/** DELETE /v1/me/voice/consent: withdrawn, kept with when; the person's open call ends at once. */
+export async function withdrawVoiceConsent(deps: VoiceDeps, me: KIFFIdentity, lang: string, now: Date) {
+  const consent = await consentOf(deps, me);
+  if (consent && !consent.withdrawn_at) await deps.store.put(keys.consent(me.tenantID, me.subject), { ...consent, withdrawn_at: now.toISOString() });
+  const open = (await deps.store.get(keys.open(me.tenantID))) as OpenCall | undefined;
+  if (open && open.subject === me.subject) await endRecord(deps, me.tenantID, open.call, "consent", undefined, now);
+  return voiceStatus(deps, me, lang);
+}
+
+const utcDay = (now: Date) => now.toISOString().slice(0, 10);
+
+async function dayUsed(deps: VoiceDeps, tenant: string, now: Date): Promise<number> {
+  const n = await deps.store.get(keys.day(tenant, utcDay(now)));
+  return typeof n === "number" ? n : 0;
+}
+
+/** Adds seconds to the account's day, read and written as one change. */
+async function addToDay(deps: VoiceDeps, tenant: string, seconds: number, now: Date): Promise<void> {
+  if (seconds <= 0) return;
+  const key = keys.day(tenant, utcDay(now));
+  const expires = new Date(now.getTime() + 2 * 86_400_000);
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const prev = await deps.store.get(key);
+    const used = typeof prev === "number" ? prev : 0;
+    if (await deps.store.swap(key, prev === undefined ? undefined : prev, used + seconds, expires)) return;
+  }
+  throw new Error("voice day: too many concurrent changes");
+}
+
+export interface MintInput {
+  me: KIFFIdentity;
+  taf: { id: string; kiffAgent?: string };
+  /** Coach: never on a call. */
+  coach: boolean;
+  lang: string;
+  car: boolean;
+  /** The person's own session, which KIFF mints the call's session on. */
+  bearer: string;
+  fetch: Fetch;
+  kiffBase: string;
+  now: Date;
+}
+
+/**
+ * POST /v1/tafs/{id}/voice/session {lang, car?}: every check, then the call's KIFF session, then the ticket. One call
+ * is open per account at a time: a conditional write, so two at once open one.
+ */
+export async function mintCall(deps: VoiceDeps, input: MintInput) {
+  const { me, taf, now } = input;
+  const config = await deps.config();
+  if (!voiceOn(config, me.tenantID) || !config.relayURL || !config.relay) throw new VoiceRefusal(403, "voice_off", "voice calls aren't on for this account");
+  if (input.coach) throw new VoiceRefusal(403, "coach", "Coach isn't on voice calls: talk to one of your tafs");
+  if (!taf.kiffAgent) throw new VoiceRefusal(403, "not_your_taf", "this taf isn't ready for a call");
+  if (!inForce(await consentOf(deps, me))) throw new VoiceRefusal(403, "consent_a", "allow voice first", { words: voiceConsentWords(input.lang) });
+  const dayLeft = (config.daySeconds ?? VOICE.daySeconds) - await dayUsed(deps, me.tenantID, now);
+  if (dayLeft < VOICE.minSeconds) throw new VoiceRefusal(429, "voice_day_used", "today's voice minutes are used");
+  const call = randomUUID();
+  let expires = new Date(now.getTime() + VOICE.recordMs);
+  const slot: OpenCall = { call, subject: me.subject, taf: taf.id, at: now.toISOString() };
+  if (!await deps.store.create(keys.open(me.tenantID), slot, expires)
+    && !(await endUnredeemed(deps, me.tenantID, now) && await deps.store.create(keys.open(me.tenantID), slot, expires))) {
+    throw new VoiceRefusal(409, "voice_open", "a voice call is already open on this account; end it first");
+  }
+  let session: { access_token?: unknown; expires_at?: unknown };
+  try {
+    session = await kiffVoiceSession(input, taf.kiffAgent);
+  } catch (err) {
+    await deps.store.remove(keys.open(me.tenantID));
+    throw err;
+  }
+  const token = typeof session.access_token === "string" ? session.access_token : "";
+  const ends = typeof session.expires_at === "string" ? Date.parse(session.expires_at) : Number.NaN;
+  if (!token || Number.isNaN(ends)) {
+    await deps.store.remove(keys.open(me.tenantID));
+    throw new VoiceRefusal(502, "voice_unavailable", "KIFF didn't start the call's session");
+  }
+  if (ends < expires.getTime()) expires = new Date(ends);
+  const maxSeconds = Math.max(0, Math.min(VOICE.callSeconds, dayLeft, Math.floor((expires.getTime() - now.getTime()) / 1000) - 60));
+  if (maxSeconds < VOICE.minSeconds) {
+    await deps.store.remove(keys.open(me.tenantID));
+    throw new VoiceRefusal(401, "session_ended", "your session ends too soon for a call: sign in again");
+  }
+  const ticket = randomBytes(32).toString("base64url");
+  const record: VoiceCall = {
+    call, tenant: me.tenantID, subject: me.subject, taf: taf.id, agent: taf.kiffAgent, lang: input.lang, car: input.car,
+    state: "minted", minted_at: now.toISOString(), seconds: 0, max_seconds: maxSeconds, expires_at: expires.toISOString(),
+    ticket_sha256: sha256(ticket), session_sha256: sha256(token),
+  };
+  await deps.store.put(keys.call(me.tenantID, call), record, expires);
+  await deps.store.put(keys.ticket(record.ticket_sha256), { tenant: me.tenantID, call }, new Date(now.getTime() + VOICE.ticketMs));
+  return { call, url: config.relayURL, ticket, voice_session: token, max_seconds: maxSeconds, day_left_seconds: dayLeft, expires_at: record.expires_at };
+}
+
+/**
+ * A started call whose ticket ran out before the relay redeemed it (the app dropped before its hello) can never open,
+ * so it doesn't hold the account: its record ends as not redeemed, in one conditional write that a redemption racing
+ * it would fail, and the account's open call is freed. False when the open call is any other: one being started, or
+ * one the relay has.
+ */
+async function endUnredeemed(deps: VoiceDeps, tenant: string, now: Date): Promise<boolean> {
+  const open = (await deps.store.get(keys.open(tenant))) as OpenCall | undefined;
+  if (!open) return true;
+  const startedAt = Date.parse(open.at ?? "");
+  if (Number.isNaN(startedAt) || now.getTime() - startedAt < VOICE.ticketMs) return false;
+  const key = keys.call(tenant, open.call);
+  const record = (await deps.store.get(key)) as VoiceCall | undefined;
+  if (record) {
+    if (record.state !== "minted") return false;
+    const ended: VoiceCall = { ...record, state: "ended", ended_at: now.toISOString(), reason: "not_redeemed", seconds: 0 };
+    if (!await deps.store.swap(key, record, ended, new Date(record.expires_at))) return false;
+  }
+  await freeOpen(deps, tenant, open.call);
+  return true;
+}
+
+/** KIFF's call session (POST /v1/me/sessions/voice), asked on the person's own session; its refusals keep their codes. */
+async function kiffVoiceSession(input: MintInput, agent: string): Promise<{ access_token?: unknown; expires_at?: unknown }> {
+  const res = await input.fetch(`${input.kiffBase}/v1/me/sessions/voice`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${input.bearer}`, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({ taf: input.taf.id, agent }),
+  });
+  if (res.ok) return (await res.json()) as { access_token?: unknown; expires_at?: unknown };
+  const code = await res.json().then((b: { error?: unknown }) => (typeof b?.error === "string" ? b.error : ""), () => "");
+  if (res.status === 409) throw new VoiceRefusal(409, "voice_open", "a voice call is already open on another device; end it first");
+  if (res.status === 401) throw new VoiceRefusal(401, "session_ended", "sign in again to start a call");
+  if (res.status === 403 && code === "device_session_required") throw new VoiceRefusal(403, "device_session_required", "a voice call starts from the app on a signed-in phone or computer");
+  throw new VoiceRefusal(502, "voice_unavailable", `KIFF answered ${res.status}`);
+}
+
+const b64urlJSON = (part: string): Record<string, unknown> => {
+  const v = JSON.parse(Buffer.from(part, "base64url").toString("utf8")) as unknown;
+  if (!v || typeof v !== "object" || Array.isArray(v)) throw new Error("not an object");
+  return v as Record<string, unknown>;
+};
+
+/**
+ * The relay's Entra token, checked: RS256 signed by one of the tenant's published keys, inside its times, from a
+ * known issuer, for tafs cloud's own registration, and from the relay's own managed identity. Anything else is 401.
+ */
+export async function verifyRelayToken(token: string, relay: RelayIdentity, now: Date): Promise<void> {
+  const refused = () => new VoiceRefusal(401, "relay_unknown", "only the voice relay redeems a ticket");
+  const parts = token.split(".");
+  if (parts.length !== 3) throw refused();
+  let header: Record<string, unknown>, claims: Record<string, unknown>;
+  try { header = b64urlJSON(parts[0]!); claims = b64urlJSON(parts[1]!); } catch { throw refused(); }
+  if (header.alg !== "RS256" || typeof header.kid !== "string") throw refused();
+  const jwk = (await relay.keys()).find((k) => k.kid === header.kid && k.kty === "RSA");
+  if (!jwk) throw refused();
+  let ok = false;
+  try {
+    ok = verify("RSA-SHA256", Buffer.from(`${parts[0]}.${parts[1]}`), createPublicKey({ key: jwk as JsonWebKeyInput["key"], format: "jwk" }), Buffer.from(parts[2]!, "base64url"));
+  } catch { ok = false; }
+  if (!ok) throw refused();
+  const t = now.getTime();
+  if (typeof claims.exp !== "number" || claims.exp * 1000 + VOICE.skewMs <= t) throw refused();
+  if (claims.nbf !== undefined && (typeof claims.nbf !== "number" || claims.nbf * 1000 - VOICE.skewMs > t)) throw refused();
+  if (typeof claims.iss !== "string" || !relay.issuers.includes(claims.iss)) throw refused();
+  const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+  if (!aud.includes(relay.audience)) throw refused();
+  if (claims.oid !== relay.objectID) throw refused();
+}
+
+/**
+ * POST /v1/voice/redeem {ticket, voice_session}, with the relay's Entra token: the ticket once, for the call it was
+ * minted for, with the call's own session. The call's credential is answered here and nowhere else.
+ */
+export async function redeemTicket(deps: VoiceDeps, relayToken: string, body: Record<string, unknown>, now: Date) {
+  const config = await deps.config();
+  if (!config.on || !config.relay) throw new VoiceRefusal(403, "voice_off", "voice calls aren't on");
+  await verifyRelayToken(relayToken, config.relay, now);
+  const unknown = () => new VoiceRefusal(401, "ticket_unknown", "no such ticket, or it was used");
+  if (typeof body.ticket !== "string" || typeof body.voice_session !== "string" || !body.ticket || !body.voice_session) throw unknown();
+  const ticketHash = sha256(body.ticket);
+  const ticket = (await deps.store.get(keys.ticket(ticketHash))) as { tenant?: string; call?: string } | undefined;
+  if (!ticket?.tenant || !ticket.call) throw unknown();
+  await deps.store.remove(keys.ticket(ticketHash));
+  const key = keys.call(ticket.tenant, ticket.call);
+  const record = (await deps.store.get(key)) as VoiceCall | undefined;
+  if (!record || record.state !== "minted" || Date.parse(record.expires_at) <= now.getTime() || !voiceOn(config, record.tenant)) throw unknown();
+  if (now.getTime() - Date.parse(record.minted_at) > VOICE.ticketMs) throw unknown();
+  if (!sameHash(record.ticket_sha256, ticketHash) || !sameHash(record.session_sha256, sha256(body.voice_session))) throw unknown();
+  const secret = randomBytes(32).toString("base64url");
+  const next: VoiceCall = { ...record, state: "open", opened_at: now.toISOString(), credential_sha256: sha256(secret) };
+  if (!await deps.store.swap(key, record, next, new Date(record.expires_at))) throw unknown();
+  return {
+    call: record.call, taf: record.taf, agent: record.agent, lang: record.lang, car: record.car,
+    credential: `${record.call}.${secret}`, max_seconds: record.max_seconds, expires_at: record.expires_at,
+    check_every_seconds: VOICE.checkSeconds,
+  };
+}
+
+/** The routes a call's session reaches, each only for its own taf or its own call. Everything else is refused. */
+function voiceRoute(method: string, path: string): { taf?: string; call?: string } | undefined {
+  const p = path.split("/").filter(Boolean);
+  if (p[0] !== "v1") return undefined;
+  if (p[1] === "tafs" && p.length >= 4) {
+    const taf = p[2]!, action = p[3];
+    if (method === "POST" && p.length === 4 && (action === "messages" || action === "stop" || action === "steer")) return { taf };
+    if (method === "POST" && p.length === 5 && action === "messages" && p[4] === "stream") return { taf };
+    if (method === "GET" && (p.length === 4 || p.length === 5) && action === "conversation") return { taf };
+    return undefined;
+  }
+  if (p[1] === "voice" && p[2] === "calls" && p.length === 5 && method === "POST" && (p[4] === "check" || p[4] === "end")) return { call: p[3]! };
+  return undefined;
+}
+
+/**
+ * Every use of a call's session: only the call's routes, for its own taf, with the call's credential, against the
+ * call's record while it's open, with the person's consent still given. A refusal here is the relay's cue to end.
+ */
+export async function voiceGate(deps: VoiceDeps | undefined, me: KIFFIdentity, method: string, path: string, credential: string, sessionToken: string, now: Date): Promise<VoiceCall> {
+  const scope = () => new VoiceRefusal(403, "voice_call_scope", "a voice call reaches only its own taf's chat");
+  const ended = () => new VoiceRefusal(403, "voice_call_ended", "this voice call has ended");
+  if (!deps || !me.voice) throw scope();
+  const route = voiceRoute(method, path);
+  if (!route || (route.taf !== undefined && route.taf !== me.voice.taf)) throw scope();
+  const dot = credential.indexOf(".");
+  const call = dot > 0 ? credential.slice(0, dot) : "";
+  if (!call || (route.call !== undefined && route.call !== call)) throw ended();
+  const config = await deps.config();
+  const record = (await deps.store.get(keys.call(me.tenantID, call))) as VoiceCall | undefined;
+  if (!record || record.state !== "open" || Date.parse(record.expires_at) <= now.getTime() || !voiceOn(config, me.tenantID)) throw ended();
+  if (record.subject !== me.subject || record.taf !== me.voice.taf || record.agent !== me.voice.agent) throw ended();
+  if (!sameHash(record.credential_sha256, sha256(credential.slice(dot + 1))) || !sameHash(record.session_sha256, sha256(sessionToken))) throw ended();
+  if (!inForce(await consentOf(deps, me))) {
+    await endRecord(deps, me.tenantID, call, "consent", undefined, now);
+    throw new VoiceRefusal(403, "consent_a", "voice was turned off");
+  }
+  return record;
+}
+
+/** The seconds to count: never fewer than reported before, nor more than the call could have lasted. */
+function countable(record: VoiceCall, reported: unknown, now: Date): number {
+  const asked = typeof reported === "number" && Number.isFinite(reported) ? Math.floor(reported) : record.seconds;
+  const opened = Date.parse(record.opened_at ?? record.minted_at);
+  const lasted = Math.floor((now.getTime() - opened) / 1000) + VOICE.checkSeconds;
+  return Math.max(record.seconds, Math.min(asked, record.max_seconds, lasted));
+}
+
+/** Ends a call's record (the given seconds counted first), and frees the account's open call if it's this one. */
+async function endRecord(deps: VoiceDeps, tenant: string, call: string, reason: string, reported: unknown, now: Date): Promise<VoiceCall | undefined> {
+  const key = keys.call(tenant, call);
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const record = (await deps.store.get(key)) as VoiceCall | undefined;
+    if (!record) break;
+    if (record.state === "ended") return record;
+    const seconds = record.state === "open" ? countable(record, reported, now) : 0;
+    const next: VoiceCall = { ...record, state: "ended", ended_at: now.toISOString(), reason, seconds };
+    if (await deps.store.swap(key, record, next, new Date(record.expires_at))) {
+      await addToDay(deps, tenant, seconds - record.seconds, now);
+      await freeOpen(deps, tenant, call);
+      return next;
+    }
+  }
+  await freeOpen(deps, tenant, call);
+  return undefined;
+}
+
+async function freeOpen(deps: VoiceDeps, tenant: string, call: string): Promise<void> {
+  const open = (await deps.store.get(keys.open(tenant))) as OpenCall | undefined;
+  if (open?.call === call) await deps.store.remove(keys.open(tenant));
+}
+
+/**
+ * POST /v1/voice/calls/{call}/check {seconds}: the relay's report every VOICE.checkSeconds. The seconds since its last
+ * report count in the day; it answers how long the call may still last. A refusal (in voiceGate) ends the call.
+ */
+export async function checkCall(deps: VoiceDeps, record: VoiceCall, body: Record<string, unknown>, now: Date) {
+  const key = keys.call(record.tenant, record.call);
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const current = (await deps.store.get(key)) as VoiceCall | undefined;
+    if (!current || current.state !== "open") throw new VoiceRefusal(403, "voice_call_ended", "this voice call has ended");
+    const seconds = countable(current, body.seconds, now);
+    if (await deps.store.swap(key, current, { ...current, seconds }, new Date(current.expires_at))) {
+      await addToDay(deps, record.tenant, seconds - current.seconds, now);
+      const config = await deps.config();
+      const dayLeft = (config.daySeconds ?? VOICE.daySeconds) - await dayUsed(deps, record.tenant, now);
+      return { left_seconds: Math.max(0, Math.min(current.max_seconds - seconds, dayLeft)), seconds };
+    }
+  }
+  throw new VoiceRefusal(503, "voice_busy", "try the check again");
+}
+
+const END_REASONS = new Set(["hangup", "quiet", "time", "day", "credits", "consent", "signed_out", "error"]);
+
+/** POST /v1/voice/calls/{call}/end {seconds, reason}: the call's last count, and the account's open call freed. */
+export async function endCall(deps: VoiceDeps, record: VoiceCall, body: Record<string, unknown>, now: Date) {
+  const reason = typeof body.reason === "string" && END_REASONS.has(body.reason) ? body.reason : "error";
+  const ended = await endRecord(deps, record.tenant, record.call, reason, body.seconds, now);
+  return { ended: true, seconds: ended?.seconds ?? record.seconds, reason: ended?.reason ?? reason };
+}
