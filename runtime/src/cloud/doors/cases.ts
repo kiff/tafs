@@ -203,6 +203,15 @@ export async function noteSent(ctx: DoorsContext, tenant: string, taf: string, d
   });
 }
 
+/**
+ * What the taf's cases cover while they're kept: their runs, knocks and ids. Every read that also lists held replies,
+ * writers or knocks (the doors read, the taf's chat) leaves these out, so each item is drawn in one place. Empty when off.
+ */
+export async function onCases(ctx: DoorsContext, tenant: string, taf: string): Promise<{ runs: Set<string>; knocks: Set<string>; ids: Set<string> }> {
+  const kept = await casesOn(ctx) ? await casesOf(ctx, tenant, taf) : [];
+  return { runs: new Set(kept.flatMap((c) => c.runs)), knocks: new Set(kept.flatMap((c) => c.knocks)), ids: new Set(kept.map((c) => c.id)) };
+}
+
 /** A taf's cases, newest activity first. */
 export async function casesOf(ctx: DoorsContext, tenant: string, taf: string): Promise<Case[]> {
   const ids = ((await ctx.doors.store.get(doorKeys.cases(tenant, taf))) as { ids?: string[] } | undefined)?.ids ?? [];

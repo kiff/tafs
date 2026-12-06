@@ -68,7 +68,7 @@ import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { attachWhys, coachGuard, CONNECTION_TOOL, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { withoutMarks } from "./plain.js";
-import { actOnCase, doorCaseView, listCases, SIGNED_ACTIONS } from "./doors/cases.js";
+import { actOnCase, doorCaseView, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
 import { addAPIDoor, addDoor, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, placesOf, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
 import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn } from "./doors/api.js";
@@ -15203,7 +15203,9 @@ async function logoRoute(key: string, deps: Deps): Promise<PageResponse> {
 /** The taf's open knocks, for its thread: someone without a key wrote, and waits for the owner. */
 async function openKnocks(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<{ knocks?: unknown[] }> {
   if (!deps.doors) return {};
-  const knocks = (await knocksOf(deps.doors.store, me.tenantID, taf.id).catch(() => [])).filter((k) => k.state === "open");
+  // A knock a case covers is on its case only, as in the doors read (cases.ts onCases).
+  const covered = await onCases(doorContext(deps), me.tenantID, taf.id).catch(() => ({ knocks: new Set<string>() }));
+  const knocks = (await knocksOf(deps.doors.store, me.tenantID, taf.id).catch(() => [])).filter((k) => k.state === "open" && !covered.knocks.has(k.id));
   return knocks.length ? { knocks } : {};
 }
 

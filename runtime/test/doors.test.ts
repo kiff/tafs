@@ -4439,6 +4439,10 @@ describe("a door's cases", () => {
       expect(read.replies, make.name).toHaveLength(n);
       expect(read.unanswered, make.name).toHaveLength(n);
       expect(read.knocks, make.name).toHaveLength(n);
+      // The taf's chat lists open knocks too: the same rule.
+      const chat = await send(w, "GET", `/v1/tafs/${REFUNDS}/conversation`, { token: "ana" });
+      expect(chat.status).toBe(200);
+      expect(chat.body.knocks ?? [], make.name).toHaveLength(n);
       if (make === casesWorld) expect((await cases(w)).cases).toHaveLength(3);
     }
   });

@@ -19,7 +19,7 @@ import { DISCLOSURE_LINE, disclosureLine, disclosureLineFor, disclosureLines } f
 import { anyHeld, hold, replayHeld, waitsForCredits, waitsToStart } from "./hold.js";
 import { errorKind } from "../logsafe.js";
 import { hasForOwner, INVISIBLE, proposalLines, withoutMarks } from "../plain.js";
-import { casesOf, casesOn, noteArrival, noteProposal, noteRun, noteRunEnded, noteSent, removeCases } from "./cases.js";
+import { casesOn, noteArrival, onCases, noteProposal, noteRun, noteRunEnded, noteSent, removeCases } from "./cases.js";
 
 /** What doors are set up with in a deployment; a door whose part is missing isn't offered. */
 export interface DoorsConfig {
@@ -1438,8 +1438,7 @@ export async function listDoors(ctx: DoorsContext, owner: Owner, taf: Taf) {
   const counts = await Promise.all(doors.map((d) => todayOf(store, owner.tenant, taf.id, d.id, ctx.now)));
   // While cases are kept, what a case covers (its held reply, its writer, its knock) is on the case only, not here too:
   // every app draws the threads and then what this read still lists, and none works out for itself which is which.
-  const kept = await casesOn(ctx) ? await casesOf(ctx, owner.tenant, taf.id) : [];
-  const onCase = { runs: new Set(kept.flatMap((c) => c.runs)), knocks: new Set(kept.flatMap((c) => c.knocks)), ids: new Set(kept.map((c) => c.id)) };
+  const onCase = await onCases(ctx, owner.tenant, taf.id);
   const knocks = (await knocksOf(store, owner.tenant, taf.id)).filter((k) => k.state === "open" && !onCase.knocks.has(k.id));
   // The replies waiting for the owner to send them, each with the exact text that would go: the owner's own mail once
   // sent, so with no AI line.

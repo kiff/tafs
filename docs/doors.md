@@ -651,7 +651,8 @@ reads `{cases: []}`.
   no AI line: the draft is drawn without it, and the taf's line is taken off if an edit typed it back. A held reply's
   Send in the doors list does the same, and takes the hash of the text drawn there or of the held text. `archive` answers `undo_until`. Send, Reply myself, Pair and Do it are 409 `drive_on` while Coach
   drives the app.
-- **One place for each item:** while cases are kept, the doors read (`GET /v1/tafs/{id}/doors`) leaves out a held reply,
+- **One place for each item:** while cases are kept, the doors read (`GET /v1/tafs/{id}/doors`) and the taf's chat
+  (`GET /v1/tafs/{id}/conversation`, its `knocks`) leave out a held reply,
   a writer the taf couldn't answer or a knock that a case covers: it is on its case only. The apps draw the cases, then
   what the doors read still lists, as served, and none of them works out which card a case covers.
 - **The taf's proposal:** where cases are kept, a door's message asks the taf to end its answer with one line,
