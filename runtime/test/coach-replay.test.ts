@@ -23,6 +23,12 @@ interface Replay {
   turns: Array<{ text: string; calls: Call[] }>;
 }
 
+/** What a replay may never hold, shared with the agents service's replay check (contracts/coach-replay-refused.json). */
+const SHAPES = JSON.parse(readFileSync(new URL("../../contracts/coach-replay-refused.json", import.meta.url), "utf8")) as {
+  address: string; address_allowed: string; refused: Array<{ what: string; pattern: string }>; caught: string[]; kept: string[];
+};
+const REAL = SHAPES.refused.map((r) => new RegExp(r.pattern));
+
 const files = readdirSync(DIR).filter((f) => f.endsWith(".json")).sort();
 
 /** What an answer carries that changes from run to run: the operation id KIFF gave the call. */
@@ -52,10 +58,18 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
   it("holds no real address, phone number or secret", () => {
     for (const f of files) {
       const text = readFileSync(new URL(f, DIR), "utf8");
-      for (const m of text.matchAll(/[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})/g)) expect(m[1], `${f}: ${m[0]}`).toMatch(/(^|\.)example\.(com|org|net)$/);
-      expect(text, f).not.toMatch(/\+\d[\d ()-]{7,}\d/);
-      expect(text, f).not.toMatch(/\b(sk|rk|pk)_(live|test)_[A-Za-z0-9]{8,}|\bey[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}|\bgh[pousr]_[A-Za-z0-9]{20,}|\bAKIA[A-Z0-9]{16}\b|-----BEGIN /);
+      for (const m of text.matchAll(new RegExp(SHAPES.address, "g"))) expect(m[1], `${f}: ${m[0]}`).toMatch(new RegExp(SHAPES.address_allowed));
+      for (const re of REAL) expect(text, `${f}: ${re}`).not.toMatch(re);
     }
+  });
+
+  // The check above catches what it names: each of these, dropped into a replay, would fail it.
+  it("knows a real-looking value when it sees one", () => {
+    const caught = (s: string) => REAL.some((re) => re.test(s));
+    for (const s of SHAPES.caught) expect(caught(s), s).toBe(true);
+    // What a replay does hold: ids, times, amounts and counts.
+    for (const s of SHAPES.kept) expect(caught(s), s).toBe(false);
+    expect(new RegExp(SHAPES.address_allowed).test("example.com") && !new RegExp(SHAPES.address_allowed).test("gmail.com")).toBe(true);
   });
 
   for (const f of files) {

@@ -1,0 +1,18 @@
+{
+  "about": "What a Coach replay (contracts/coach-replays) may never hold, since it lands in a public tree: one shared list, read by tafs cloud's replay test and by the agents service's replay check, so both refuse the same shapes. Each pattern is written for both JavaScript and Go (RE2: no lookbehind). An address is refused unless its domain is example.com, example.org or example.net. `caught` and `kept` are checked against the patterns on both sides.",
+  "address": "[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\\.[A-Za-z]{2,})",
+  "address_allowed": "(^|\\.)example\\.(com|org|net)$",
+  "refused": [
+    { "what": "a phone number with its +", "pattern": "\\+\\d[\\d ()-]{7,}\\d" },
+    { "what": "nine digits or more in a row, spaces, dots and dashes allowed, not part of an id or a word: a phone number without its +, a card number", "pattern": "(?:^|[^\\w-])\\d(?:[ .-]?\\d){8,18}(?:[^\\w-]|$)" },
+    { "what": "an IBAN", "pattern": "\\b[A-Z]{2}\\d{2}(?: ?[A-Z0-9]){11,30}\\b" },
+    { "what": "KIFF's own keys and claims", "pattern": "\\bkiff_(?:live|dev|oat|ort|claim)_\\w+" },
+    { "what": "a Stripe key", "pattern": "\\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]{8,}" },
+    { "what": "a JWT", "pattern": "\\bey[A-Za-z0-9_-]{20,}\\.[A-Za-z0-9_-]{20,}" },
+    { "what": "a GitHub token", "pattern": "\\bgh[pousr]_[A-Za-z0-9]{20,}" },
+    { "what": "an AWS access key", "pattern": "\\bAKIA[A-Z0-9]{16}\\b" },
+    { "what": "a PEM block", "pattern": "-----BEGIN " }
+  ],
+  "caught": ["+33 6 12 34 56 78", "06 12 34 56 78", "0612345678", "4242 4242 4242 4242", "FR76 3000 6000 0112 3456 7890 189", "kiff_live_abc", "kiff_claim_x1", "sk_live_abcdefgh12", "ghp_abcdefghijklmnopqrstuv", "AKIAABCDEFGHIJKLMNOP", "-----BEGIN PRIVATE KEY-----"],
+  "kept": ["taf-aaaa0000000000000000", "2026-10-16T12:00:00+00:00", "4200", "*/30 * * * *", "op_…", "run_not_there", "drf_1", "v3"]
+}
