@@ -1,0 +1,1 @@
+- **iPhone and iPad:** switching the app's language from Arabic or Urdu back to a left-to-right language draws the screens the right way round at once, and every label follows the new language without a relaunch.

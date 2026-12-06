@@ -20,6 +20,26 @@ struct TafsApp: App {
         Task.detached(priority: .utility) { WatchAmount.warmUp() }
     }
 
+    /// The direction UIKit draws in for a language: right to left for Arabic, Urdu…, else left to right. Empty is the device's.
+    static func semanticAttribute(for language: String) -> UISemanticContentAttribute {
+        AppLanguage.isRightToLeft(language.isEmpty ? Words.locale.identifier : language) ? .forceRightToLeft : .forceLeftToRight
+    }
+
+    /// UIKit's own direction, matched to the language picked in the app. UIKit reads it from `AppleLanguages` once, at launch,
+    /// while SwiftUI's `.layoutDirection` follows the pick at once: after a launch in Arabic, Spanish put a left-to-right
+    /// SwiftUI inside a right-to-left window, and the screens drew mirrored. Matching both, every switch draws the same as a
+    /// fresh launch in that language, both ways, with no relaunch.
+    @MainActor static func matchUIKitDirection(_ language: String) {
+        let attribute = semanticAttribute(for: language)
+        UIView.appearance().semanticContentAttribute = attribute
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            for window in scene.windows {
+                window.semanticContentAttribute = attribute
+                window.rootViewController?.view.semanticContentAttribute = attribute
+            }
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()
@@ -34,7 +54,9 @@ struct TafsApp: App {
                 .environmentObject(model)
                 .tint(Theme.amber)
                 // The Mac's window never goes narrower than the sidebar and a screen (docs/mac-app.md).
-                .onAppear { MacWindow.apply() }
+                .onAppear { MacWindow.apply(); Self.matchUIKitDirection(language) }
+                // UIKit's own direction follows the language picked in the app, so SwiftUI's never disagrees with it.
+                .onChange(of: language) { Self.matchUIKitDirection($0) }
                 // The screen locked: the approval window this phone holds closes at once.
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataWillBecomeUnavailableNotification)) { _ in
                     model.screenLocked()

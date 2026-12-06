@@ -4695,7 +4695,7 @@ final class AppModel: ObservableObject {
         }
     }
 
-    static let notEveryStartPaused = Words.Setup.notEveryPaused
+    static var notEveryStartPaused: String { Words.Setup.notEveryPaused }
 
     /// The places tafs cloud delivers its results to itself, set at once (`PUT …/results`).
     @discardableResult
@@ -4951,7 +4951,7 @@ final class AppModel: ObservableObject {
                                  note: Self.sampleCreditsNote)
     }
 
-    static let sampleCreditsNote = Words.Sample.Credits.note
+    static var sampleCreditsNote: String { Words.Sample.Credits.note }
 
     /// The sample's balance, as tafs cloud words it, the same as Android's: Solo, about half the
     /// period's credits left.
@@ -5202,10 +5202,10 @@ final class AppModel: ObservableObject {
         return nil
     }
 
-    static let readBalanceFirst = Words.Card.limitRaisedReadBalanceAgain
-    static let noRaise = Words.Card.limitCanNotRaisedRight
-    static let limitChanged = Words.Usage.limitChanged
-    static let limitCeiling = Words.Usage.limitCeiling
+    static var readBalanceFirst: String { Words.Card.limitRaisedReadBalanceAgain }
+    static var noRaise: String { Words.Card.limitCanNotRaisedRight }
+    static var limitChanged: String { Words.Usage.limitChanged }
+    static var limitCeiling: String { Words.Usage.limitCeiling }
 
     /// KIFF's code for a 409 refusal of a raise (`limit_changed`, `limit_ceiling`), as its
     /// `reason` or its `error`.
@@ -11208,7 +11208,7 @@ final class AppModel: ObservableObject {
     }
 
     /// tafs cloud asked this phone to sign a message that isn't this card's: refused, nothing signed.
-    static let askNotThisCards = Words.Coach.askNotThisCards
+    static var askNotThisCards: String { Words.Coach.askNotThisCards }
 
     /// The message this card's approval may sign, rebuilt from what the phone holds: its own account, the
     /// card's grant and the digest the person was shown for the connect step; the card's draft and the
@@ -11546,7 +11546,7 @@ final class AppModel: ObservableObject {
     }
 
     /// An approval signed earlier: connected, its Card confirmed in KIFF.
-    static let alreadyApproved = Words.Coach.alreadyApproved
+    static var alreadyApproved: String { Words.Coach.alreadyApproved }
 
     /// Whether this approval, as it reads now, was refused for the request itself: sent
     /// again unchanged it fails the same way (kiff/tafs#138). A grant planque failed can't

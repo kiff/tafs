@@ -8,7 +8,7 @@ import UIKit
 /// connection. A connection is a taf's: opened from Settings, Connect asks which taf first,
 /// unless only one can have it. An app nobody listed goes to Coach.
 struct ConnectAppsView: View {
-    static let title = Words.Connect.Apps.title
+    static var title: String { Words.Connect.Apps.title }
     @EnvironmentObject private var model: AppModel
     /// The taf the apps connect for, when opened from one.
     var taf: UUID?
@@ -484,13 +484,13 @@ struct ConnectRow: Equatable {
 /// How a connection is fixed, and a sign-in that never came back cancelled (gap 13), the same
 /// as Android's words.
 enum ConnectionFixWords {
-    static let replaceKey = Words.Connect.replaceKey
-    static let signInAgain = Words.Connect.signInAgain
+    static var replaceKey: String { Words.Connect.replaceKey }
+    static var signInAgain: String { Words.Connect.signInAgain }
     /// In place of Sign in again on a provider's connection, as planque says it.
     static func throughProvider(_ vendor: String) -> String {
         Words.Connect.throughProvider(vendor: "\(vendor)")
     }
-    static let cancel = Words.Common.cancel
+    static var cancel: String { Words.Common.cancel }
     static func waiting(_ vendor: String) -> String { Words.Connect.Status.waitingSignIn(vendor: "\(vendor)") }
     /// What's cancelled, asked first: the request nobody answered, or the sign-in that never came back.
     static func cancelTitle(_ g: PlanqueClient.Grant) -> String {
@@ -509,7 +509,7 @@ enum ConnectionFixWords {
 }
 
 enum DisconnectWords {
-    static let footer = Words.Connect.Apps.disconnectWhy
+    static var footer: String { Words.Connect.Apps.disconnectWhy }
 
     /// The footer speaks of "that taf": shown only to whoever manages Cards, and only when a
     /// connection here is a taf's. With no taf, it applies to nothing.
@@ -546,15 +546,15 @@ enum ConnectionGroupWords {
     /// The last group: connections whose taf the app can't name and tafs cloud doesn't name as
     /// removed. That may be a taf this person doesn't see, an agent that isn't a taf, or a taf
     /// removed before tafs cloud named them, so the words claim none of them.
-    static let others = Words.Connect.otherConnections
+    static var others: String { Words.Connect.otherConnections }
 
     // The connections of tafs tafs cloud names as removed (`removed_tafs`), under their own
     // heading, cleared at once.
-    static let fromRemoved = Words.Connect.fromRemoved
-    static let clearRemoved = Words.Connect.ClearRemoved.button
+    static var fromRemoved: String { Words.Connect.fromRemoved }
+    static var clearRemoved: String { Words.Connect.ClearRemoved.button }
     static func clearTitle(_ n: Int) -> String { Words.Connect.ClearRemoved.title(count: n) }
-    static let clearBody = Words.Connect.ClearRemoved.body
-    static let clear = Words.Connect.ClearRemoved.clear
+    static var clearBody: String { Words.Connect.ClearRemoved.body }
+    static var clear: String { Words.Connect.ClearRemoved.clear }
 
     /// How clearing went: "Cleared 2. Kept 1 for Chargebacks, whose Card uses it.", and what
     /// couldn't be, to try again. `kept` connections were kept for `keptFor`, the tafs whose
