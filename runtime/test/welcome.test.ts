@@ -83,7 +83,24 @@ describe("the first-run welcome shows once per person, kept on their record", ()
     const w = world();
     await w.coach.put(welcomeKey("t_acme", "u_ana"), { at: 7 }, new Date(NOW.getTime() + 86_400_000));
     expect(await w.call("GET")).toMatchObject({ status: 200, body: { welcome: { show: true } } });
+    const get = w.coach.get;
     w.coach.get = async () => { throw new Error("store down"); };
     expect(await w.call("GET")).toMatchObject({ status: 200, body: { welcome: { show: false } } });
+    // A Let's go while the read fails is never answered "seen" without being kept: a 503, and the app tries again.
+    let puts = 0;
+    const put = w.coach.put;
+    w.coach.put = async (...a: Parameters<typeof put>) => { puts++; return put(...a); };
+    expect(await w.call("POST")).toMatchObject({ status: 503 });
+    expect(puts).toBe(0);
+    // Once the store reads again, the same tap is kept.
+    w.coach.get = get;
+    expect(await w.call("POST")).toMatchObject({ status: 200, body: { welcome: { show: false, seen_at: NOW.toISOString() } } });
+    expect(await w.call("GET")).toMatchObject({ status: 200, body: { welcome: { show: false, seen_at: NOW.toISOString() } } });
+  });
+
+  it("is never answered seen when keeping it fails", async () => {
+    const w = world();
+    w.coach.put = async () => { throw new Error("store down"); };
+    expect(await w.call("POST")).toMatchObject({ status: 503 });
   });
 });

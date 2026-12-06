@@ -129,7 +129,7 @@ export const DRAW_AGAIN = "Draft it again now and show a new approval.";
 export const NOT_FINISHED = "Not refused: the owner's approval didn't finish on their device, so nothing was approved and nothing was refused, and the Card draft still waits. Say it's waiting for their approval, never that they refused or declined, and show the approval again as a new card with the same draft.";
 /** NOT_FINISHED after the reason the device gave, as its own sentence. */
 function notFinished(why: string): string {
-  return `${/[.!?]$/.test(why.trim()) ? "" : "."} ${NOT_FINISHED}`;
+  return `${/\p{Sentence_Terminal}$/u.test(why.trim()) ? "" : "."} ${NOT_FINISHED}`;
 }
 export const AGREE_FIRST = "Show the rules for the owner to agree first, then draft it again and show a new approval.";
 

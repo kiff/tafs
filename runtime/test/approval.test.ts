@@ -1653,6 +1653,10 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     const again = await asked(s, { draft: "drf_1" }, { grant: "g_1", draft: "drf_1", shown_draft: "v3" });
     s.drafts.drf_1 = { status: "confirmed", version: "v3" };
     expect((await again.report({ result: "confirmed" })).body).toMatchObject({ answer: "approved" });
+    // A reason that ends in another script's full stop gets no second one.
+    s.drafts.drf_3 = { status: "draft", version: "v1", agent_id: "refunds-x", cards: ONE_CARD };
+    const ja = await asked(s, { draft: "drf_3" }, { grant: "g_1", draft: "drf_3", shown_draft: "v1" });
+    expect((await ja.report({ result: "failed", why: "指紋の確認が閉じられました。" })).body).toMatchObject({ answer: expect.stringContaining(`閉じられました。 ${NOT_FINISHED}`) });
     // A draft that no longer waits: no word of waiting.
     s.drafts.drf_2 = { status: "draft", version: "v1", agent_id: "refunds-x", cards: ONE_CARD };
     const gone = await asked(s, { draft: "drf_2" }, { grant: "g_1", draft: "drf_2", shown_draft: "v1" });

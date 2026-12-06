@@ -33,10 +33,13 @@ export async function welcomeOf(store: CoachStore | undefined, tenant: string, s
   return typeof kept?.at === "string" ? { show: false, seen_at: kept.at } : { show: true };
 }
 
-/** Records that this person has seen it. The first time stays: seeing it again changes nothing. */
+/**
+ * Records that this person has seen it. The first time stays: seeing it again changes nothing. A read that fails throws,
+ * so the route answers an error and the app tries again: never "seen" without it kept, or the sheet would show again.
+ */
 export async function markWelcomeSeen(store: CoachStore, tenant: string, subject: string, now: Date): Promise<WelcomeView> {
-  const seen = await welcomeOf(store, tenant, subject);
-  if (!seen.show) return seen;
+  const kept = await store.get(welcomeKey(tenant, subject)) as { at?: unknown } | undefined;
+  if (typeof kept?.at === "string") return { show: false, seen_at: kept.at };
   await store.put(welcomeKey(tenant, subject), { at: now.toISOString() }, new Date(now.getTime() + WELCOME_KEPT_MS));
   return { show: false, seen_at: now.toISOString() };
 }

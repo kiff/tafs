@@ -1033,7 +1033,12 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const me = await person(event, deps);
     if (method === "GET") return { welcome: await welcomeOf(deps.coach, me.tenantID, me.subject) };
     if (!deps.coach) throw new HTTPError(503, "the welcome can't be kept here");
-    return { welcome: await markWelcomeSeen(deps.coach, me.tenantID, me.subject, deps.now?.() ?? new Date()) };
+    try {
+      return { welcome: await markWelcomeSeen(deps.coach, me.tenantID, me.subject, deps.now?.() ?? new Date()) };
+    } catch {
+      // Not kept, so never answered as seen: the app tries again.
+      throw new HTTPError(503, "the welcome couldn't be kept just now: try again");
+    }
   }
   if (parts[1] === "me" && parts.length === 4 && parts[2] === "chats" && parts[3] === "export" && method === "GET") {
     return exportChats(event, await person(event, deps), deps);

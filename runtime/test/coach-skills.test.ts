@@ -838,7 +838,7 @@ describe("Coach's core", () => {
   // confirm that agrees to it (draft-the-card@55).
   it("shows the rules notice's confirm right after it, and nothing else until the owner agrees", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("The confirm comes once show answered its notice shown, in the same turn; then nothing until the owner taps Agree: no planque request, no tools, no draft, no approval.");
+    expect(body).toContain("The confirm comes after show answered that its notice was shown, in the same turn; then nothing until the owner taps Agree: no planque request, no tools, no draft, no approval.");
   });
 
   // The same Eval (Replay, run 3): Coach asked for the sheet's key alone to read its columns, then the sheet's tools in a
@@ -856,7 +856,7 @@ describe("Coach's core", () => {
     expect(connect).toContain("setup_reads: your reads' names, approved with sign-in. Before and during a sign-in, never say what it covers, in a message or an option: the card shows it.");
     expect(connect).toContain("never in a message alone. After the sign-in, make one read through them, before the rules: they're yours.");
     const draft = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(draft).toContain("Before the notice, a sign-in's setup reads are done. The confirm comes once show answered its notice shown, in the same turn; then nothing until the owner taps Agree: no planque request, no tools, no draft, no approval.");
+    expect(draft).toContain("Before the notice, a sign-in's setup reads are done. The confirm comes after show answered that its notice was shown, in the same turn; then nothing until the owner taps Agree: no planque request, no tools, no draft, no approval.");
   });
 
   // connect-an-app@35 said a sign-in's setup reads in the key paragraph, and draft-the-card@51 "your setup reads are done"
