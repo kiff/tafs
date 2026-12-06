@@ -69,10 +69,36 @@ final class DoorCasesTests: XCTestCase {
         XCTAssertEqual(c.id, "c1")
     }
 
-    /// The list reads case by case: one that doesn't read is left out, never the whole list.
-    func testTheListLeavesOutACaseThatDoesntRead() throws {
-        let list = try KIFFClient.decoder.decode(TafsCloud.DoorCases.self, from: Data(#"{"cases":[{"id":"c1","door":"email","from":"a@b.example","status":"handled","at":"2026-10-24T09:00:00.000Z","messages":[],"actions":[]},{"id":"bad"}]}"#.utf8))
-        XCTAssertEqual(list.cases.map(\.id), ["c1"])
+    /// The list reads whole: one case that doesn't read fails the read, so the screen says it wasn't read rather than drop it.
+    func testACaseThatDoesntReadFailsTheList() throws {
+        XCTAssertThrowsError(try KIFFClient.decoder.decode(TafsCloud.DoorCases.self, from: Data(#"{"cases":[{"id":"c1","door":"email","from":"a@b.example","status":"handled","at":"2026-10-24T09:00:00.000Z","messages":[],"actions":[]},{"id":"bad"}]}"#.utf8)))
         XCTAssertEqual(try KIFFClient.decoder.decode(TafsCloud.DoorCases.self, from: Data(#"{"cases":[]}"#.utf8)).cases, [])
+    }
+
+    /// Send of the draft as drawn is offered and signed only when this device's hash of the text is tafs cloud's.
+    func testSendIsOnlyForADraftDrawnAsServed() throws {
+        let draft = try XCTUnwrap(try contract().answer.case.proposal?.draft)
+        XCTAssertTrue(draft.drawnAsServed)
+        XCTAssertNotNil(TafsCloud.sendDraftBody(draft))
+        let changed = TafsCloud.DoorCase.Draft(to: draft.to, subject: draft.subject, text: draft.text + " ", textSHA256: draft.textSHA256)
+        XCTAssertFalse(changed.drawnAsServed)
+        XCTAssertNil(TafsCloud.sendDraftBody(changed), "nothing is signed for a text that isn't the one held")
+    }
+
+    /// The reason is drawn only as the taf's, with a label and a text; each text tafs cloud serves (`door-case-reason.json`)
+    /// is one plain line, drawn as given.
+    func testTheReasonIsDrawnOnlyAsTheTafsAndAsServed() throws {
+        typealias Reason = TafsCloud.DoorCase.Reason
+        XCTAssertTrue(Reason(by: "taf", label: "Note from Refunds", text: "Charged twice.").shown)
+        XCTAssertFalse(Reason(by: "someone", label: "Note", text: "Hi").shown)
+        XCTAssertFalse(Reason(by: "taf", label: " ", text: "Hi").shown)
+        XCTAssertFalse(Reason(by: "taf", label: "Note", text: "").shown)
+        struct Rows: Decodable { struct Row: Decodable { let input: String; let text: String }; let answer: [Row] }
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("contracts/door-case-reason.json")
+        for row in try JSONDecoder().decode(Rows.self, from: Data(contentsOf: url)).answer {
+            XCTAssertFalse(row.text.contains("\n"), row.text)
+            XCTAssertTrue(Reason(by: "taf", label: "Note", text: row.text).shown, row.text)
+        }
     }
 }

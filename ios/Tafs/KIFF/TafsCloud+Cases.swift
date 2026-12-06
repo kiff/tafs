@@ -41,6 +41,11 @@ extension TafsCloud {
             var by: String? = nil
             let label: String
             let text: String
+            /// Drawn only as the taf's, with a label and a text that aren't blank, as every app draws it (`reasonShown`).
+            var shown: Bool {
+                by == "taf" && !label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            }
         }
 
         /// The taf's held reply: to the thread's sender only, with tafs cloud's hash of its exact text.
@@ -51,6 +56,9 @@ extension TafsCloud {
             let text: String
             let textSHA256: String
             enum CodingKeys: String, CodingKey { case to, name, subject, text, textSHA256 = "text_sha256" }
+            /// The text drawn here is the text tafs cloud holds: this device's hash of it equals `text_sha256`. Only then is
+            /// Send of the draft as drawn offered and signed (`drawnAsServed`, as the other apps).
+            var drawnAsServed: Bool { TafsCloud.textSHA256(text) == textSHA256 }
         }
 
         struct Message: Decodable, Equatable, Identifiable {
@@ -82,16 +90,10 @@ extension TafsCloud {
         }
     }
 
-    /// The list, read one case at a time: a case that doesn't read is left out, never the whole list unread.
+    /// The list, read whole: a case that doesn't read fails the read, so the screen keeps its last list and says it wasn't
+    /// read, never drops a case waiting on the owner without a sign (as Android and Linux read it).
     struct DoorCases: Decodable, Equatable {
         var cases: [DoorCase] = []
-        enum CodingKeys: String, CodingKey { case cases }
-        init(cases: [DoorCase] = []) { self.cases = cases }
-        init(from decoder: Decoder) throws {
-            let c = try decoder.container(keyedBy: CodingKeys.self)
-            struct One: Decodable { let value: DoorCase?; init(from decoder: Decoder) throws { value = try? DoorCase(from: decoder) } }
-            cases = (try c.decodeIfPresent([One].self, forKey: .cases) ?? []).compactMap(\.value)
-        }
     }
 
     func casesPath(_ taf: String) -> String { "/v1/tafs/\(escaped(taf))/cases" }
@@ -113,6 +115,11 @@ extension TafsCloud {
     /// An action's body, the exact bytes sent (and, for a signed one, signed): the action, for Send or Reply myself the text
     /// and the hash of its exact UTF-8 bytes (Send with the draft as drawn names only its hash), and for Do it what the
     /// owner says to do (`say`).
+    /// Send of the draft as drawn: its body only when the draft is drawn as served, nil otherwise, so nothing is signed.
+    nonisolated static func sendDraftBody(_ draft: DoorCase.Draft) -> Data? {
+        draft.drawnAsServed ? caseActionBody(action: "send", textSHA256: draft.textSHA256) : nil
+    }
+
     nonisolated static func caseActionBody(action: String, text: String? = nil, textSHA256 hash: String? = nil, say: String? = nil) -> Data {
         var fields: [(String, String)] = [("action", action)]
         if let text { fields.append(("text", text)) }
