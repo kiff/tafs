@@ -46,15 +46,39 @@ enum class AlertChannel {
 }
 
 /**
- * A notification's line as the phone draws it, where no paragraph direction of the app's applies: in a right-to-left language, a
- * line holding a right-to-left letter (bidi class R or AL) starts with U+200F (RIGHT-TO-LEFT \u200F), so one that starts with a
- * name, a figure or "taf" still reads right to left. A line with none, such as a taf's English name alone ("Refunds!"), stays
- * as it is, as tafs cloud marks the iPhone's, iPad's and Mac's alerts (`inDirectionFor`, docs/languages.md). tafs cloud's own
- * direction characters are already taken out as the alert is read ([bot.tafs.app.kiff.KiffMapping.visible]), so a name can't
- * turn it; this is the app's one mark, put back here. Blank stays blank.
+ * A notification's line as the phone draws it, where no paragraph direction of the app's applies: in a right-to-left language,
+ * each paragraph holding a right-to-left letter (bidi class R or AL) starts with U+200F (RIGHT-TO-LEFT \u200F), so one that starts
+ * with a name, a figure or "taf" still reads right to left. A paragraph ends at a character of bidi class B (a newline, a carriage
+ * return, U+2029 …, as `Character.getDirectionality` gives it), so a body's English line and its Arabic line each read their own
+ * way. A paragraph with none, such as a taf's English name alone ("Refunds!"), stays as it is, as tafs cloud marks the iPhone's,
+ * iPad's and Mac's alerts (`inDirectionFor`, docs/languages.md) and as the shared flow `contracts/flows/rtl-lines.json` says
+ * every app does. tafs cloud's own direction characters are already taken out as the alert is read
+ * ([bot.tafs.app.kiff.KiffMapping.visible]), so a name can't turn it; this is the app's one mark per paragraph, put back here.
+ * Blank stays blank.
  */
-fun directed(text: String, language: String = bot.tafs.app.model.Res.language): String =
-  if (bot.tafs.app.model.Res.rightToLeft(language) && hasRightToLeftLetter(text)) "\u200F$text" else text
+fun directed(text: String, language: String = bot.tafs.app.model.Res.language): String {
+  if (!bot.tafs.app.model.Res.rightToLeft(language)) return text
+  val out = StringBuilder(text.length + 1)
+  var start = 0
+  var at = 0
+  fun paragraph(end: Int) {
+    val p = text.substring(start, end)
+    if (hasRightToLeftLetter(p)) out.append('\u200F')
+    out.append(p)
+  }
+  while (at < text.length) {
+    val c = text.codePointAt(at)
+    val next = at + Character.charCount(c)
+    if (Character.getDirectionality(c) == Character.DIRECTIONALITY_PARAGRAPH_SEPARATOR) {
+      paragraph(at)
+      out.appendCodePoint(c)
+      start = next
+    }
+    at = next
+  }
+  paragraph(text.length)
+  return out.toString()
+}
 
 internal fun hasRightToLeftLetter(text: String): Boolean = text.codePoints().anyMatch {
   val d = Character.getDirectionality(it)
