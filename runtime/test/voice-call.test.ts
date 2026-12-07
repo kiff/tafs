@@ -105,7 +105,7 @@ function world(config: Partial<VoiceConfig> = {}) {
       return new Response(JSON.stringify({ id, settled: h.settled !== undefined }), { status: 200 });
     }
     const me = token === "ana" ? ME : token === "co" ? { ...ME, account_kind: "company" } : token === "odd" ? { ...ME, session_purpose: "export" } : sessions.get(token);
-    if (me && String(url).endsWith("/v1/me/access")) return new Response(JSON.stringify({ agents: { rae: { use: true, oversee: false, manage: true } } }), { status: 200 });
+    if (me && String(url).endsWith("/v1/me/access")) return new Response(JSON.stringify({ agents: { rae: { use: true, oversee: false, manage: true }, sam: { use: true, oversee: false, manage: true } } }), { status: 200 });
     return me ? new Response(JSON.stringify(me), { status: 200 }) : new Response("{}", { status: 401 });
   }) as typeof globalThis.fetch;
   const voiceConfig: VoiceConfig = {

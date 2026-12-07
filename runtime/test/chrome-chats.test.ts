@@ -4,7 +4,7 @@ import { CHROME_ROUTES, chromeMayCall, chromeOf } from "../src/cloud/chrome-chat
 import { handle, type HTTPEvent, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
 import { givePageConsent, PAGE_CONSENT_VERSION } from "../src/cloud/consent.js";
 import { whoIs } from "../src/cloud/kiff.js";
-import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 const NOW = new Date("2026-11-24T18:00:00Z");
 const COACH = "taf-c0ac4000000000000000";
@@ -48,14 +48,14 @@ function deps(w: World) {
     apns: { send: async () => "sent" as const },
     forward: async () => undefined,
     // KIFF answers each token as who it is; the request's own headers never say which device it comes from.
-    fetch: (async (url: unknown, init?: RequestInit) => {
+    fetch: withAccess((async (url: unknown, init?: RequestInit) => {
       const auth = new Headers(init?.headers).get("authorization") ?? "";
       if (String(url) === "https://planque.test/v1/accounts/t_acme/chromes/self/runs") {
         planqueAsked++;
         return new Response(JSON.stringify({ runs: PLANQUE?.[auth.replace("Bearer ", "")] ?? [] }), { status: 200 });
       }
       return new Response(JSON.stringify(WHO[auth.replace("Bearer ", "")] ?? WHO.phone), { status: 200 });
-    }) as typeof fetch,
+    }) as typeof fetch, ["rae"]),
     now: () => NOW,
   };
 }

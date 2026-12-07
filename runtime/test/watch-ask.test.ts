@@ -4,7 +4,7 @@ import { coachTool, type Deps, handle, type HTTPEvent, type Taf } from "../src/c
 import { watchAskOn } from "../src/cloud/watch-ask.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { type Ask, checkedLine, dayTurns, LINE_MAX, shownAsk, watchCoachLine, watchKeys } from "../src/cloud/watch-ask.js";
-import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 /**
  * A request from the watch (docs/watch-ask.md): the paired phone signs it with its device key, and only this
@@ -51,6 +51,7 @@ function world(opts: { on?: boolean | string[]; signed?: boolean } = {}) {
       const who = String(((init?.headers ?? {}) as Record<string, string>).authorization ?? "").replace("Bearer ", "");
       const subject = who === "bo" ? BO : ANA;
       if (url.endsWith("/v1/me")) return new Response(JSON.stringify({ tenant_id: T, subject, api_key: false, capabilities: ["read"] }));
+      if (url.endsWith("/v1/me/access")) return new Response(JSON.stringify({ agents: { agent_cal: { use: true, oversee: false, manage: false }, agent_inbox: { use: true, oversee: false, manage: false } } }));
       if (url.endsWith("/v1/me/device-signature")) {
         signs.push(JSON.parse(String(init?.body)).signature);
         return opts.signed === false ? new Response(JSON.stringify({ error: { code: "signature_invalid" } }), { status: 403 }) : new Response(JSON.stringify({ signed: true, key: "device" }));

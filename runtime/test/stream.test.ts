@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AgentsError, readEvents } from "../src/cloud/agents.js";
 import { handle, handleStream, heldLine, type HTTPEvent, MAX_NOTE, noteWords, preToolLines, SETUP_JOB, type Taf, waitsOf, withLine, wordsOverAnsweredCards } from "../src/cloud/handler.js";
 import { stepWhyKey, type StepWhys } from "../src/cloud/steps.js";
-import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"] };
 const VIEWER = { ...ME, capabilities: ["read"] };
@@ -50,7 +50,7 @@ async function stream(w: World, path: string, opts: { token?: string; body?: unk
     push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
     apns: { send: async () => "sent" as const },
     forward: async () => undefined,
-    fetch: opts.fetch ?? kiff({ ana: ME, viewer: VIEWER, luis: { ...ME, subject: "u_luis" } }),
+    fetch: withAccess(opts.fetch ?? kiff({ ana: ME, viewer: VIEWER, luis: { ...ME, subject: "u_luis" } }), ["rae", "max"]),
     now: () => NOW,
     ...(opts.publicURL ? { publicURL: opts.publicURL } : {}),
   });
@@ -414,7 +414,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
       push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
       apns: { send: async () => "sent" as const },
       forward: async () => undefined,
-      fetch: fetchFn, planqueBase: "https://planque.test",
+      fetch: withAccess(fetchFn, ["rae"]), planqueBase: "https://planque.test",
       now: () => NOW,
     });
     const line = logged.mock.calls.map((c) => String(c[0])).find((l) => l.includes("chat_connections_ended"));

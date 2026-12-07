@@ -980,3 +980,13 @@ export function memoryCoach(now: () => Date = () => new Date("2026-10-16T12:00:0
     async remove(key) { held.delete(key); },
   };
 }
+
+/**
+ * A KIFF fake that also answers GET /v1/me/access, sharing each named agent with the person to use and manage, as a
+ * test that isn't about access needs: every route under /v1/tafs/{id} reads it (the taf's page access).
+ */
+export function withAccess(f: typeof fetch, agents: readonly string[]): typeof fetch {
+  const body = JSON.stringify({ agents: Object.fromEntries(agents.map((a) => [a, { use: true, oversee: false, manage: true }])) });
+  return (async (url: RequestInfo | URL, init?: RequestInit) =>
+    String(url).endsWith("/v1/me/access") ? new Response(body, { status: 200 }) : f(url as never, init)) as typeof fetch;
+}

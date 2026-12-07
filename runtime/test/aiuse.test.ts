@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { view } from "../src/cloud/aiuse.js";
 import { handle, handleStream, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
-import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"] };
 const RAE = "taf-aaaa0000000000000000";
@@ -45,7 +45,7 @@ function world(kiffUsage: object | undefined, capabilities = ME.capabilities) {
     push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
     apns: { send: async () => "sent" as const },
     forward: async () => undefined,
-    fetch: kiff(kiffUsage, capabilities),
+    fetch: withAccess(kiff(kiffUsage, capabilities), ["rae"]),
     now: () => NOW,
   };
   return { agents, deps };

@@ -20,7 +20,7 @@ import { alertChoices } from "./alert-preferences.js";
 import { apsFor, levelOf, presenceKey, presentUntil } from "./levels.js";
 import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.js";
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
-import { avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, type MascotMotion, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readUnsure, relevantNow, stateOf, summary } from "./home.js";
+import { type Access, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, type MascotMotion, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readUnsure, relevantNow, stateOf, summary } from "./home.js";
 import { AGENTS_MAX_INPUT, heldCards, improveContext, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
 import { failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
 import { isoIn, offsetIn } from "./zonetime.js";
@@ -1127,6 +1127,9 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     if (!voice || me.voice) throw new HTTPError(403, "voice calls aren't on", { code: "voice_off" });
     const found = await owned(me, parts[2] ?? "", deps).catch(() => undefined);
     if (!found) throw new HTTPError(403, "this isn't one of your tafs", { code: "not_your_taf" });
+    // A call works with the taf, so it needs the taf shared with the person to use, as a message does.
+    const may = await tafAccess(event, me, found, deps).catch((err) => { if (err instanceof HTTPError && err.status === 404) return null; throw err; });
+    if (may === null || (may && !may.get(found.kiffAgent)?.use)) throw new HTTPError(403, "this isn't one of your tafs", { code: "not_your_taf" });
     const body = parseBody(event);
     if ("car" in body && typeof body.car !== "boolean") throw new HTTPError(400, "car is true or false");
     return voiced(() => mintCall(voice, { me, taf: found, coach: found.job === SETUP_JOB, lang: langOf(event), car: body.car === true,
@@ -1134,6 +1137,10 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   }
   const taf = await owned(me, parts[2] ?? "", deps);
   const action = parts[3];
+  // Every route under the taf has the access of the taf's page (tafAccess): one KIFF doesn't share with the person is 404,
+  // and one they may only oversee is read-only.
+  const access = await tafAccess(event, me, taf, deps);
+  if (access && startsWork(method, parts) && !access.get(taf.kiffAgent)?.use) throw notShared(taf);
   // A Chrome sees the chats begun in it (chrome-chats.ts): its lists, its live thread, a chat by its id, and where its
   // messages go; and, of a chat whose run worked in it (planque's record), only those runs' turns, which it reads and
   // reports from but never writes to. Any other chat is 404, as one that isn't there.
@@ -1199,9 +1206,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       return out;
     }
   }
-  if (method === "GET" && ((parts.length === 4 && (action === "activity" || action === "setup")) || (parts.length === 5 && action === "work" && parts[4] === "runs"))) {
-    const access = await readAccess(bearer(event), deps.fetch, deps.kiffBase);
-    if (!listable(access, taf.kiffAgent)) throw new HTTPError(404, "no such taf");
+  if (access && method === "GET" && ((parts.length === 4 && (action === "activity" || action === "setup")) || (parts.length === 5 && action === "work" && parts[4] === "runs"))) {
     if (action === "activity") {
       let unitExceptions: Awaited<ReturnType<typeof readExceptions>> = [], unitExceptionsNotice: string | undefined;
       try { unitExceptions = await readExceptions(bearer(event), deps.fetch, deps.kiffBase); }
@@ -2837,6 +2842,34 @@ function newTafID(): string {
 }
 
 /** The caller's taf. Someone else's answers exactly like a missing one; a taf being removed is gone but for finishing that. */
+/**
+ * A taf's access for a route under /v1/tafs/{id}, as its page has it: KIFF's answer for the person (GET /v1/me/access,
+ * read with their session). One KIFF doesn't say they may use or oversee is "no such taf", whatever the route. A KIFF
+ * that can't be read refuses (its error), never a taf served on no answer. Coach (Setup) is the account's own and isn't
+ * one of KIFF's shared agents: undefined, its routes keep their own checks, and Coach's tools check each call.
+ */
+async function tafAccess(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<Map<string, Access> | undefined> {
+  if (taf.job === SETUP_JOB) return undefined;
+  const access = await readAccess(bearer(event), deps.fetch, deps.kiffBase);
+  if (!listable(access, taf.kiffAgent)) throw new HTTPError(404, "no such taf");
+  return access;
+}
+
+/**
+ * The routes that start the taf's work or write into its chat: a message, a steer, a file for a message, an answer to a
+ * component or an approval in the chat, a held run continued. They need the taf shared with the person to use; overseeing
+ * is read-only, as Coach's tools have it.
+ */
+function startsWork(method: string, parts: string[]): boolean {
+  if (method !== "POST") return false;
+  const [action, , sub] = [parts[3], parts[4], parts[5]];
+  if (parts.length === 4) return action === "messages" || action === "steer" || action === "attachments";
+  if (parts.length === 6) return (action === "components" && (sub === "answer" || sub === "approval")) || (action === "holds" && sub === "continue");
+  return parts.length === 7 && action === "components" && sub === "approval";
+}
+
+const notShared = (taf: Taf) => new HTTPError(403, `${taf.name} isn't shared with you to use: ask an admin to share it`, { code: "not_shared" });
+
 async function owned(me: KIFFIdentity, id: string, deps: Deps, opts: { removing?: boolean } = {}): Promise<Taf> {
   if (!TAF_ID.test(id)) throw new HTTPError(404, "no such taf");
   const taf = await deps.tafs.get(me.tenantID, id);
