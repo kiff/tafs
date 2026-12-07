@@ -1045,6 +1045,158 @@
     return true;
   }
 
+  // ---- The look (docs/chrome.md, "The look"; vectors/page-look.json): the facts its stops are decided on, and the boxes the
+  // picture covers. Nothing is drawn in the page: the boxes are painted onto the image (shot.js), measured here before the capture
+  // and again after it, so a box that moved means no picture.
+  const LOOK_SKIP = new Set(["hidden", "submit", "button", "image", "reset", "file"]);
+  const LOOK_MAX_TEXT = 6000;
+  let lookCovers = [];
+
+  /** A field or frame the browser draws: in the layout with a box. One with visibility: hidden still counts. */
+  function drawn(el) {
+    if (!el.isConnected || getComputedStyle(el).display === "none") return false;
+    return Array.from(el.getClientRects()).some((r) => r.width > 0 && r.height > 0);
+  }
+
+  /** `doc` and every shadow root in it, open or closed (chrome.dom reads a closed one); null past the cap. */
+  function lookRoots(doc) {
+    const out = [doc];
+    const dom = globalThis.chrome && globalThis.chrome.dom;
+    for (let i = 0; i < out.length; i++) {
+      for (const el of out[i].querySelectorAll("*")) {
+        let sr = el.shadowRoot;
+        if (!sr && dom && typeof dom.openOrClosedShadowRoot === "function") {
+          try {
+            sr = dom.openOrClosedShadowRoot(el);
+          } catch {
+            sr = null;
+          }
+        }
+        if (!sr) continue;
+        if (out.length >= MAX_ROOTS) return null;
+        out.push(sr);
+      }
+    }
+    return out;
+  }
+
+  function lookAttrs(el) {
+    const type = (el.getAttribute("type") || (el.tagName === "INPUT" ? "text" : el.tagName.toLowerCase())).toLowerCase();
+    if (type === "password") SEEN_PASSWORD.add(el);
+    return {
+      type, autocomplete: el.getAttribute("autocomplete"), name: el.getAttribute("name"), id: el.getAttribute("id"),
+      "aria-label": el.getAttribute("aria-label"), placeholder: el.getAttribute("placeholder"), "data-elements": el.getAttribute("data-elements"),
+      labels: el.labels, was_password: SEEN_PASSWORD.has(el),
+    };
+  }
+
+  /** A box in the tab's viewport, in CSS pixels: `el`'s border box moved by the frames it sits in. */
+  function boxOf({ el, dx, dy }) {
+    if (!el.isConnected) return null;
+    const r = el.getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0)) return null;
+    return { x: r.left + dx, y: r.top + dy, w: r.width, h: r.height };
+  }
+
+  /**
+   * What a look's stops read (vectors/page-look.json `pages`): whether the page has loaded, takes a payment (a checkout, a control
+   * that places an order, a payment frame, a card field), shows a code field or secret text, and the boxes a picture covers (every
+   * drawn password field and every frame of another origin), in the tab's viewport. Fields and text are read in the page, in every
+   * shadow root, open or closed, and in every frame of the page's own origin; a frame of another origin is never read inside.
+   */
+  function lookFacts() {
+    lookCovers = [];
+    const fields = [];
+    const frames = [];
+    const texts = [];
+    let complete = true;
+    let seen = 0;
+    const docs = [{ doc: document, dx: 0, dy: 0 }];
+    for (let d = 0; d < docs.length && complete; d++) {
+      const { doc, dx, dy } = docs[d];
+      const rs = lookRoots(doc);
+      if (!rs) {
+        complete = false;
+        break;
+      }
+      for (const r of rs) {
+        for (const el of r.querySelectorAll("input, select, textarea")) {
+          const type = (el.getAttribute("type") || "").toLowerCase();
+          if (el.tagName === "INPUT" && LOOK_SKIP.has(type)) continue;
+          if (!drawn(el)) continue;
+          const kind = M.fieldKind(lookAttrs(el));
+          fields.push({ kind });
+          if (kind === "password") lookCovers.push({ el, dx, dy });
+          else if (el.tagName !== "SELECT" && el.value) texts.push(String(el.value));
+        }
+        for (const el of r.querySelectorAll("iframe, frame, embed, object")) {
+          if (!drawn(el)) continue;
+          const src = String(el.src || el.data || el.getAttribute("src") || el.getAttribute("data") || "");
+          const frame = { src, name: String(el.getAttribute("name") || ""), title: String(el.getAttribute("title") || "") };
+          let inner = null;
+          try {
+            inner = el.contentDocument;
+          } catch {
+            inner = null;
+          }
+          const sameOrigin = !!inner && (el.tagName === "IFRAME" || el.tagName === "FRAME");
+          frames.push({ ...frame, same_origin: sameOrigin, payment: M.paymentFrame(frame) });
+          if (sameOrigin) {
+            const b = el.getBoundingClientRect();
+            docs.push({ doc: inner, dx: dx + b.left + el.clientLeft, dy: dy + b.top + el.clientTop });
+          } else {
+            lookCovers.push({ el, dx, dy });
+          }
+        }
+        const body = r === doc ? doc.body || doc.documentElement : r;
+        if (!body) continue;
+        const walker = doc.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (++seen > LOOK_MAX_TEXT) {
+            complete = false;
+            break;
+          }
+          const parent = node.parentElement;
+          if (!parent || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(parent.tagName)) continue;
+          const t = node.nodeValue || "";
+          if (t.trim()) texts.push(t);
+        }
+      }
+    }
+    // Text joined across elements both ways: a number split over two elements is found joined, and two words aren't run together
+    // where a space stood between them.
+    const textSecret = M.secretInText(texts.join(" ")) || M.secretInText(texts.join(""));
+    let placesOrderNow = false;
+    for (const el of document.querySelectorAll(CONTROLS)) {
+      if (!visible(el)) continue;
+      const submits = (el.tagName === "BUTTON" && (el.type || "submit") === "submit" && !!el.form) || (el.tagName === "INPUT" && el.type === "submit");
+      if (placesOrder(el, submits)) {
+        placesOrderNow = true;
+        break;
+      }
+    }
+    const boxes = lookCovers.map(boxOf);
+    return {
+      url: location.href,
+      loaded: document.readyState === "complete",
+      checkout: !!checkoutOf(),
+      places_order: placesOrderNow,
+      fields,
+      frames,
+      text_secret: textSecret,
+      measured: complete && boxes.every(Boolean),
+      boxes: boxes.filter(Boolean),
+      width: innerWidth,
+      height: innerHeight,
+    };
+  }
+
+  /** The look's boxes measured again, after the capture: null when one is gone or has no box. */
+  function lookMeasure() {
+    const boxes = lookCovers.map(boxOf);
+    return boxes.every(Boolean) ? { boxes, width: innerWidth, height: innerHeight, url: location.href } : null;
+  }
+
   let outlineTimer = null;
   // Where the pointer was put before an act (`aim`): the ref, its read, the element and the middle the pointer went to.
   let aimed = null;
@@ -1812,6 +1964,6 @@
     return { ok: true };
   }
 
-  root.TafsPage = { read, act, kindOf, listen, maskForShot, unmaskShot, outline, aim, unoutline, offFence, readPage, find, viewAct,
+  root.TafsPage = { read, act, kindOf, listen, maskForShot, unmaskShot, lookFacts, lookMeasure, outline, aim, unoutline, offFence, readPage, find, viewAct,
     viewWords: { refused: REFUSED_WORDS, sortFilter: SORT_FILTER_WORDS } };
 })(globalThis);

@@ -1,0 +1,112 @@
+// End to end: the look (docs/chrome.md, "The look"), taken by the real extension in real Chromium. planque sends a `look`
+// after a read; the extension checks the page against the look's stops (vectors/page-look.json), and only when none
+// applies captures the run's tab, paints a box over each password field and each other site's frame on the image itself,
+// and uploads the WebP signed under tafs-chrome/look/v1 over {chrome_id, step, sha256}. Its answer is inside the signed page:
+// {look: "", sha256, url}, or {look: "<why>"} with nothing uploaded. Unit tests stand in for the capture and the canvas;
+// this one checks what only Chrome does: that the capture is allowed, and that the box lands on the password in the picture.
+
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { playwright, start, tabAt, newRun, until } from "./harness.mjs";
+import { PASSWORD } from "./sites.mjs";
+import { MAX_BYTES } from "../src/shot.js";
+
+const skip = !playwright;
+let h;
+
+before(async () => {
+  if (!skip) h = await start({ pictures: true });
+});
+
+after(async () => {
+  if (h) await h.close();
+});
+
+async function send(fields) {
+  const r = await h.planque.sendStep(fields);
+  assert.equal(r.verified, true, "signed by the paired extension's key");
+  return r;
+}
+
+/** The colour at (x, y) of a WebP, decoded by Chromium itself. */
+async function pixel(bytes, x, y) {
+  const p = await h.context.newPage();
+  try {
+    return await p.evaluate(async ({ b64, x, y }) => {
+      const img = new Image();
+      img.src = "data:image/webp;base64," + b64;
+      await img.decode();
+      const c = new OffscreenCanvas(img.naturalWidth, img.naturalHeight);
+      const g = c.getContext("2d");
+      g.drawImage(img, 0, 0);
+      const [r, gr, b] = g.getImageData(x, y, 1, 1).data;
+      return { width: img.naturalWidth, rgb: [r, gr, b] };
+    }, { b64: Buffer.from(bytes).toString("base64"), x, y });
+  } finally {
+    await p.close();
+  }
+}
+
+test("a look at a page with a password field uploads one WebP with the field painted over, and answers its hash and address", { skip }, async () => {
+  const run = newRun("look");
+  const url = h.sites.url("shop.test", "/form");
+  let r = await send({ op: "open", run, url });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  const tab = await until(() => tabAt(h, url), "the form's tab");
+  await tab.bringToFront();
+  r = await send({ op: "read", run });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  const box = await tab.locator("#pw").boundingBox();
+  const cssWidth = await tab.evaluate(() => innerWidth);
+  const before = h.planque.uploads.length;
+  const sent = await h.planque.step({ op: "look", run });
+  const uploaded = h.planque.next("upload", (u) => u.step === sent.step.id, 20_000);
+  r = await h.planque.sendRaw(sent);
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  const got = await uploaded;
+  assert.equal(got.kind, "look");
+  assert.equal(got.chrome_id, h.planque.chromeId);
+  assert.equal(got.verified, true, "signed under tafs-chrome/look/v1 over {chrome_id, step, sha256}");
+  const b = Buffer.from(got.bytes);
+  assert.equal(b.toString("latin1", 8, 12), "WEBP");
+  assert.ok(b.length <= MAX_BYTES, `${b.length} bytes, at most ${MAX_BYTES}`);
+  assert.ok(!b.includes(Buffer.from(PASSWORD)), "no password's text in the picture's bytes");
+  // The answer, inside the signed page: the picture's hash, as planque re-hashes the bytes it was sent, and the page's address.
+  assert.deepEqual(r.page, { look: "", sha256: createHash("sha256").update(b).digest("hex"), url });
+  assert.equal(h.planque.uploads.length - before, 1, "one picture for one look");
+  // The password field's middle, in the picture: painted black, whatever the field showed.
+  const mid = await pixel(b, 0, 0).then(({ width }) => width / cssWidth).then((scale) => pixel(b, Math.round((box.x + box.width / 2) * scale), Math.round((box.y + box.height / 2) * scale)));
+  assert.ok(mid.rgb.every((c) => c < 24), "the password field is covered: " + JSON.stringify(mid.rgb));
+});
+
+test("a look at a page with a card number in its text stops, says why, and uploads nothing", { skip }, async () => {
+  const run = newRun("look-stop");
+  const url = h.sites.url("shop.test", "/huge");
+  let r = await send({ op: "open", run, url });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  const tab = await until(() => h.context.pages().filter((p) => p.url() === url).at(-1), "the page's tab");
+  await tab.bringToFront();
+  const before = h.planque.uploads.length;
+  r = await send({ op: "look", run });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  assert.deepEqual(r.page, { look: "look_secret_text" });
+  await new Promise((done) => setTimeout(done, 1500));
+  assert.equal(h.planque.uploads.length, before, "a stop sends no picture");
+});
+
+test("a look while the run's tab is behind the person's stops, and the person's tab is never pictured", { skip }, async () => {
+  const run = newRun("look-behind");
+  const url = h.sites.url("shop.test", "/form");
+  let r = await send({ op: "open", run, url });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  await until(() => h.context.pages().filter((p) => p.url() === url).at(-1), "the form's tab");
+  await h.context.pages()[0].bringToFront();
+  const before = h.planque.uploads.length;
+  r = await send({ op: "look", run });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  assert.equal(typeof r.page.look, "string");
+  assert.notEqual(r.page.look, "", "no picture of a tab that isn't in front");
+  await new Promise((done) => setTimeout(done, 1500));
+  assert.equal(h.planque.uploads.length, before);
+});

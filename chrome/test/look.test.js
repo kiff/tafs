@@ -1,0 +1,192 @@
+// The look (src/look.js, docs/chrome.md "The look"): its stops and covers are vectors/page-look.json's, the same as planque's
+// hosted browser, and every row of the vector is run here: each field's kind, each frame, each text, and each page. Then the
+// Looks class against a fake Chrome: what leaves this Chrome on a stop (nothing), and what a picture's answer and upload carry.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import "../src/mask.js";
+import { WHY, lookWhy, sameBoxes, Looks } from "../src/look.js";
+import { sensitive, SENSITIVE } from "../src/sites.js";
+import { LABEL, verify, newKeyPair, b64u, fromB64u, publicSPKI } from "../src/crypto.js";
+import { result } from "../src/protocol.js";
+import { createHash } from "node:crypto";
+
+const V = JSON.parse(readFileSync(new URL("../../vectors/page-look.json", import.meta.url), "utf8"));
+const S = JSON.parse(readFileSync(new URL("../../vectors/chrome-sensitive.json", import.meta.url), "utf8"));
+const M = globalThis.TafsMask;
+
+test("the stops are the vector's, in its order", () => {
+  assert.deepEqual([...WHY], V.why);
+  assert.equal(V.sensitive, "chrome-sensitive.json");
+  assert.deepEqual(SENSITIVE.sites, S.sites, "the sensitive stop reads the shared list");
+});
+
+test("the look's lists are the vector's, entry for entry", () => {
+  const L = M.LOOK_LISTS;
+  for (const k of ["card_autocomplete", "card_names", "code_autocomplete", "code_names"]) assert.equal(L[k], new RegExp(V.kinds[k], "i").source, k);
+  for (const k of ["card_words", "code_words"]) assert.deepEqual([...L[k]], V.kinds[k], k);
+  assert.equal(L.payment_frames, new RegExp(V.payment_frames, "i").source);
+});
+
+test("every field row reads as its kind", () => {
+  for (const f of V.fields) assert.equal(M.fieldKind(f.attrs), f.expect.kind, f.name);
+});
+
+test("every frame row is a payment frame or not, as the vector says", () => {
+  for (const f of V.frames) assert.equal(M.paymentFrame(f.frame), f.expect.payment, f.name);
+});
+
+test("every text row holds a secret or not, as the vector says", () => {
+  for (const t of V.texts) assert.equal(M.secretInText(t.text), t.expect.secret, t.name);
+});
+
+test("every page row stops where the vector stops, or is pictured with exactly its covers", () => {
+  for (const c of V.pages) {
+    const p = c.page;
+    const page = {
+      ...p,
+      fields: p.fields.map((f) => ({ ref: f.ref, kind: M.fieldKind(f.attrs) })),
+      frames: p.frames.map((f) => ({ ref: f.ref, same_origin: f.same_origin, payment: M.paymentFrame(f) })),
+    };
+    assert.deepEqual(lookWhy(page), c.expect, c.name);
+  }
+});
+
+test("every sample host of the shared list is a look_sensitive stop exactly when the list marks it", () => {
+  const page = (host) => ({ host, hidden: false, loaded: true, checkout: false, places_order: false, fields: [], frames: [], text_secret: false, measured: true });
+  let stopped = 0;
+  for (const [host, marked] of Object.entries(S.hosts)) {
+    assert.equal(lookWhy(page(host)).look === "look_sensitive", marked, host);
+    if (marked) stopped++;
+  }
+  assert.ok(stopped > 0);
+  for (const site of S.sites) assert.equal(lookWhy(page("www." + site)).look, "look_sensitive", site);
+});
+
+test("two measures match within a pixel, and a box that moved, appeared or went doesn't", () => {
+  const a = [{ x: 10, y: 20, w: 100, h: 30 }];
+  assert.equal(sameBoxes(a, [{ x: 10.6, y: 19.5, w: 100, h: 30.9 }]), true);
+  assert.equal(sameBoxes(a, [{ x: 12, y: 20, w: 100, h: 30 }]), false);
+  assert.equal(sameBoxes(a, []), false);
+  assert.equal(sameBoxes([], []), true);
+});
+
+test("a look's answer is signed inside its page: a stop's code, or a picture's hash and address", async () => {
+  const keys = await newKeyPair();
+  const spki = b64u(await publicSPKI(keys.publicKey));
+  const step = { id: "op_1", nonce: "n1" };
+  const stop = await result(keys.privateKey, step, "chr_1", { page: { look: "look_code" } });
+  assert.deepEqual(stop.page, { look: "look_code" });
+  assert.equal("look" in stop, false); // planque drops top-level fields before it checks the signature
+  const { type, sig, ...body } = stop; // eslint-disable-line no-unused-vars
+  assert.equal(await verify(spki, LABEL.result, body, sig), true);
+  const seen = await result(keys.privateKey, step, "chr_1", { page: { look: "", sha256: "ab".repeat(32), url: "https://shop.example/p" } });
+  assert.deepEqual([seen.page, seen.ok, "sha256" in seen], [{ look: "", sha256: "ab".repeat(32), url: "https://shop.example/p" }, true, false]);
+  const { type: t2, sig: sig2, ...body2 } = seen; // eslint-disable-line no-unused-vars
+  assert.equal(await verify(spki, LABEL.result, body2, sig2), true);
+});
+
+/** A fake Chrome and page for Looks: one tab, the page's facts, and a capture that's a tiny picture. */
+function fakes({ tab = { active: true, windowId: 1, url: "https://shop.example/p" }, facts = {}, again, upload = 204 } = {}) {
+  const calls = { captures: 0, posts: [] };
+  const baseFacts = { url: tab.url, loaded: true, checkout: false, places_order: false, fields: [], frames: [], text_secret: false, measured: true, boxes: [], width: 800, height: 600, ...facts };
+  const chrome = {
+    tabs: {
+      get: async () => tab,
+      captureVisibleTab: async () => {
+        calls.captures++;
+        return "data:image/png;base64,AAAA";
+      },
+    },
+  };
+  let n = 0;
+  const inTab = async () => (n++ === 0 ? baseFacts : again !== undefined ? again : { boxes: baseFacts.boxes, width: baseFacts.width, height: baseFacts.height, url: tab.url });
+  const fetch = async (url, init) => {
+    if (String(url).startsWith("data:")) return { blob: async () => new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }) };
+    calls.posts.push({ url, body: JSON.parse(init.body) });
+    return { ok: upload >= 200 && upload < 300 };
+  };
+  const painted = [];
+  const deps = {
+    createImageBitmap: async () => ({ width: 1600, height: 1200, close() {} }),
+    OffscreenCanvas: class {
+      constructor(w, h) {
+        Object.assign(this, { w, h });
+      }
+      getContext() {
+        return { drawImage() {}, set fillStyle(v) {}, fillRect: (...r) => painted.push(r) };
+      }
+      async convertToBlob() {
+        return new Blob([new Uint8Array([82, 73, 70, 70, 0, 0, 0, 0, 87, 69, 66, 80])], { type: "image/webp" });
+      }
+    },
+  };
+  return { chrome, inTab, fetch, deps, calls, painted };
+}
+
+async function looks(f) {
+  const keys = await newKeyPair();
+  const spki = b64u(await publicSPKI(keys.publicKey));
+  const l = new Looks({ chrome: f.chrome, inTab: f.inTab, keys: () => keys, pairing: () => ({ chromeId: "chr_1" }), base: "https://planque.example", fetch: f.fetch, deps: f.deps });
+  return { l, spki };
+}
+
+test("a look of a plain page uploads one covered WebP under the look's label and answers its hash and address", async () => {
+  const f = fakes({ facts: { fields: [{ kind: "password" }], boxes: [{ x: 10, y: 20, w: 100, h: 30 }] } });
+  const { l, spki } = await looks(f);
+  const out = await l.take({ tabId: 7, windowId: 1, stepId: "op_9" });
+  assert.equal(out.look, "");
+  assert.equal(out.url, "https://shop.example/p");
+  assert.equal(f.calls.posts.length, 1);
+  const post = f.calls.posts[0];
+  assert.equal(post.url, "https://planque.example/v1/extension/steps/op_9/look");
+  const bytes = fromB64u(post.body.image);
+  const sha = createHash("sha256").update(bytes).digest("hex");
+  assert.equal(out.sha256, sha);
+  assert.equal(await verify(spki, LABEL.look, { chrome_id: "chr_1", step: "op_9", sha256: sha }, post.body.sig), true);
+  assert.equal(await verify(spki, LABEL.screenshot, { chrome_id: "chr_1", step: "op_9", sha256: sha }, post.body.sig), false, "never a kept screenshot's");
+  // The password's box, 2 CSS px past it, scaled to the encoded width (1280 of an 800 px viewport): painted on the image.
+  assert.deepEqual(f.painted, [[12, 28, 168, 56]]);
+});
+
+test("on every stop nothing is captured and nothing leaves this Chrome", async () => {
+  const cases = [
+    ["look_hidden", { tab: { active: false, windowId: 1, url: "https://shop.example/p" } }],
+    ["look_hidden", { tab: { active: true, windowId: 2, url: "https://shop.example/p" } }],
+    ["look_sensitive", { tab: { active: true, windowId: 1, url: "https://www.paypal.com/myaccount" } }],
+    ["look_uncovered", { facts: { loaded: false } }],
+    ["look_payment", { facts: { checkout: true } }],
+    ["look_payment", { facts: { fields: [{ kind: "card" }] } }],
+    ["look_payment", { facts: { frames: [{ same_origin: false, payment: true }] } }],
+    ["look_code", { facts: { fields: [{ kind: "code" }] } }],
+    ["look_secret_text", { facts: { text_secret: true } }],
+    ["look_uncovered", { facts: { measured: false } }],
+    ["look_uncovered", { facts: { url: "https://shop.example/other" } }],
+  ];
+  for (const [want, opts] of cases) {
+    const f = fakes(opts);
+    const { l } = await looks(f);
+    const out = await l.take({ tabId: 7, windowId: 1, stepId: "op_1" });
+    assert.deepEqual(out, { look: want }, want + " " + JSON.stringify(opts));
+    assert.equal(f.calls.captures, 0, want);
+    assert.equal(f.calls.posts.length, 0, want);
+  }
+});
+
+test("a box that moved after the capture, a page that moved, or a refused upload: no picture is named", async () => {
+  const boxes = [{ x: 10, y: 20, w: 100, h: 30 }];
+  for (const again of [{ boxes: [{ x: 40, y: 20, w: 100, h: 30 }], width: 800, height: 600, url: "https://shop.example/p" }, null, { boxes, width: 800, height: 600, url: "https://shop.example/q" }]) {
+    const f = fakes({ facts: { fields: [{ kind: "password" }], boxes }, again });
+    const { l } = await looks(f);
+    assert.deepEqual(await l.take({ tabId: 7, windowId: 1, stepId: "op_1" }), { look: "look_uncovered" });
+    assert.equal(f.calls.posts.length, 0);
+  }
+  const f = fakes({ upload: 404 });
+  const { l } = await looks(f);
+  assert.deepEqual(await l.take({ tabId: 7, windowId: 1, stepId: "op_1" }), { look: "look_uncovered" }, "planque took no picture: none is named");
+});
+
+test("the sensitive stop is the list's: a sensitive site is never pictured, whatever the page shows", () => {
+  for (const site of S.sites) assert.equal(sensitive(site), true, site);
+});

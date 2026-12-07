@@ -1549,6 +1549,37 @@ A taf's Chrome steps are kept as pictures for the record: one WebP (quality 0.6,
 
 Limits: a step held for the owner and then refused is not pictured; a secret written in a way these rules don't recognise (a card number split across elements, a code in an image, a key in a short form, anything in a closed shadow root) may still show.
 
+
+## The look
+
+A picture of the run's page for the taf to see, once, when planque asks for it after a read (`look.js`; planque checks and keeps
+its half). It is not one of the kept screenshots above: nothing of it is kept but its hash.
+
+- **Asked as a step.** planque signs `{op: "look"}` like any step, after a read of the same run. The runner refuses it while a
+  step is handed to the person (`hand_open`), after a Done on a paying page (`payment_page`), after the run was given back
+  (`given_back`), and in a build without looks (`bad_step`, detail `look`).
+- **The stops first**, in `vectors/page-look.json`'s order, planque's too: `look_hidden` (the run's tab isn't in front of its
+  window: it's never brought forward for a look), `look_sensitive` (a site on the sensitive list, `sites.js`),
+  `look_uncovered` (not https, the page still loading, or its facts can't be read or measured), `look_payment` (a checkout, a page that places an order, a
+  card field or a payment frame), `look_code` (a one-time-code field), and `look_secret_text` (a card number or a secret in the
+  page's text, read through invisible characters, full-width digits and spaced IBANs: `TafsMask.secretInText`). A stop sends no
+  picture.
+- **Covered on the image, never in the page.** `TafsPage.lookFacts()` measures every password field and every frame from
+  another origin, through same-origin frames and shadow roots (closed ones too, through `chrome.dom`); the picture is taken,
+  then each box is painted black onto the image, 2 CSS pixels past its edge (`shot.js` `encode`). The page itself never
+  changes, so the person's tab never flickers.
+- **No picture when it can't be sure.** After the capture the tab, its window and its address are read again, and the boxes
+  measured again: a tab switched, a page changed or a box moved by more than a pixel gives `look_uncovered`, as does a capture
+  past 3 seconds, an encoding that fails or an upload planque refuses.
+- **Sent over HTTPS:** `POST /v1/extension/steps/<step>/look` with `{chrome_id, image, sig}`: a WebP within the screenshot
+  limits, `sig` under `tafs-chrome/look/v1` over `{chrome_id, step, sha256}` (`vectors/chrome-relay.json` `look_uploads`).
+- **The answer is in the signed page:** `{look: "", sha256, url}` for a picture, planque checking the hash against the bytes it
+  was sent and the address against the read's; `{look: "<why>"}` for a stop. planque drops anything outside `page` before it
+  checks the signature.
+- **Taken in real Chromium.** `e2e/look.e2e.test.js`: a look at a form uploads one WebP whose password field's middle is
+  black in the picture, and answers its hash and address; a page with a card number in its text stops with
+  `look_secret_text` and uploads nothing; a run's tab behind the person's stops and uploads nothing.
+
 ## Tests
 
 - `cd chrome && node --test test/*.test.js` runs every test. CI's `chrome.yml` runs them on every change to `chrome/`
