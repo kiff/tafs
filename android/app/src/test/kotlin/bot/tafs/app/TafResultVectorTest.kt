@@ -65,7 +65,6 @@ class TafResultVectorTest {
     }
   }
 
-  /** No result served (tafs cloud refused it): the card is the run's plain answer. */
   /** Plant: ▶ on a working run's result, or on a plain answer, fails here. */
   @Test fun readAloudFollowsTheVectorsByStateAndResult() {
     val file = KiffClient.json.parseToJsonElement(File("../../vectors/taf-result.json").readText()).jsonObject
@@ -83,6 +82,7 @@ class TafResultVectorTest {
     }
   }
 
+  /** No result served (tafs cloud refused it): the card is the run's plain answer. */
   @Test fun noServedResultIsNoCard() {
     val none = cases.filter { it["served"] is JsonNull }
     assertTrue("the vector has refused results", none.isNotEmpty())

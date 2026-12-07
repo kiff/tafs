@@ -122,7 +122,7 @@ fun ResultCard(item: RunResult, voice: ReadAloud? = LocalReadAloud.current) {
         item.state == RunResult.State.stopped -> Text(Words.Coach.stoppedPartWayBeforeFinished, style = scaled(14, color = Theme.dim))
       }
       // "Want more?" reads what the taf wrote past its first line, only when it wrote more.
-      if (result?.more != null && voice != null && item.state != RunResult.State.working) {
+      if (result?.more != null && voice != null && item.readsAloud) {
         Text(
           Words.Result.wantMore,
           style = scaled(14, FontWeight.SemiBold, Theme.amberText),
