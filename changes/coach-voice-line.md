@@ -1,1 +1,1 @@
-- **Coach says how to reach a taf by voice (tafs cloud).** Every taf has Talk on its chat in the tafs app, on every account. Coach no longer says that reaching a taf by voice depends on its doors.
+- **Coach says how to reach a taf by voice (tafs cloud).** Every taf has Talk on its chat in the Android app, on every account. Coach no longer says that reaching a taf by voice depends on its doors.

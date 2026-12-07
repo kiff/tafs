@@ -166,9 +166,10 @@ describe("Coach's skills, as files", () => {
 describe("Coach's core", () => {
   // 7 Dec, account A: with nothing about Talk, Coach fit voice into doors and told the owner "Whether you can reach it by
   // voice depends on its doors in tafs, which are yours to turn on." Talk is on every taf's chat, with no door.
-  it("says every taf is reached by voice with Talk on its chat, never through its doors", () => {
+  // Talk is the Android app's alone (docs/voice.md, "On Android"): the line names it, so no other app's owner looks for it.
+  it("says every taf is reached by voice with Talk on its chat in the Android app, never through its doors", () => {
     const core = SETUP_CORE.replace(/\s+/g, " ");
-    expect(core).toContain("Every taf is reached by voice with Talk on its chat in the tafs app, on every account: never say voice depends on its doors.");
+    expect(core).toContain("Every taf takes calls with Talk on its chat in the Android app, on every account: never say voice depends on its doors.");
   });
 
   it("is about 2,000 tokens, with the map of its skills and the rules that hold whatever is loaded", () => {
