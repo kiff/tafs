@@ -595,8 +595,9 @@ run goes on; `vectors/taf-result.json` pins the shape.
   file (its short line and the file's name, with Open, which goes to Files' own sheet). A kind the app doesn't know shows its title
   and short line.
 - **Read aloud:** ▶ reads `spoken.short` with the phone's own voice in the app's language, never the title; then a list's items one
-  by one, or for a file "It's in the taf's chat as a file."; a table is its short line alone, never a cell. "Want more?" shows only when the taf wrote `spoken.more`, and reads only it. No ▶ while the run works, or
-  where the phone has no voice for the language; a new tap stops what was being read. Nothing read is acted on.
+  by one, or for a file "It's in the taf's chat as a file."; a table is its short line alone, never a cell. "Want more?" shows only when the taf wrote `spoken.more`, and reads only it. No ▶ while the run works (a
+  waiting, done or stopped run's result has it; `vectors/taf-result.json`'s `read_aloud`), or where the phone has no voice for
+  the language; a new tap stops what was being read. Nothing read is acted on.
 - **Plain text only:** every word may be a stranger's (an email's sender). Each is drawn as plain text: no link is made, no markup
   drawn, nothing it names loaded. The only thing a card opens is the file tafs cloud made.
 - **Checked once, by tafs cloud:** the app reads what it's served and doesn't check the caps again (`result.ts`, `checkedResult`);

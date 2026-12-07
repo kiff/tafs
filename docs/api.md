@@ -636,6 +636,8 @@ on, and a task Coach hands the taf in a person's chat that person's words, so no
     otherwise on the person, as Needs you says), `done` or `stopped` (failed, stopped or cut short).
   - `result` once the run kept one; with none, or one that doesn't check, a `done` run carries `answer` (the run's
     plain answer, at most 20,000 characters, with `answer_cut` when longer), as a request does.
+  - **▶ (read aloud):** an app with a voice offers it on a card with a `result` whose `state` isn't `working`, so a
+    waiting, done or stopped run's result can be read; a plain `answer` has none (`read_aloud` in the vectors).
 - **`result`:** `{kind: "summary" | "list" | "table" | "file", of?, title, spoken: {short, more?}, body?, file?}`, the
   taf's own words, written with kiff/agents' `result` tool and checked there and again here:
   - `title` 1 to 80 characters on one line; `spoken.short` 1 to 280 on one line; `spoken.more` at most 1,200.

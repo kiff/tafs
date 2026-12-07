@@ -101,7 +101,7 @@ fun ResultCard(item: RunResult, voice: ReadAloud? = LocalReadAloud.current) {
       Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) { eyebrow(result)?.let { Eyebrow(it) } }
         // ▶ reads what the taf said first (then a list's items, or where a file is); not while it's working, never with no voice.
-        if (result != null && voice != null && item.state != RunResult.State.working) {
+        if (result != null && voice != null && item.readsAloud) {
           Text(
             "▶",
             style = scaled(18, FontWeight.SemiBold, Theme.amberText),
@@ -122,7 +122,7 @@ fun ResultCard(item: RunResult, voice: ReadAloud? = LocalReadAloud.current) {
         item.state == RunResult.State.stopped -> Text(Words.Coach.stoppedPartWayBeforeFinished, style = scaled(14, color = Theme.dim))
       }
       // "Want more?" reads what the taf wrote past its first line, only when it wrote more.
-      if (result?.more != null && voice != null && item.state != RunResult.State.working) {
+      if (result?.more != null && voice != null && item.readsAloud) {
         Text(
           Words.Result.wantMore,
           style = scaled(14, FontWeight.SemiBold, Theme.amberText),
