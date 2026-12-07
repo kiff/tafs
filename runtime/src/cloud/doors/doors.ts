@@ -1738,7 +1738,7 @@ export async function removeTafDoors(ctx: DoorsContext, tenant: string, tafID: s
   const cfg = await ctx.doors.config();
   for (const door of await doorsOf(ctx.doors.store, tenant, tafID)) await closeDoor(ctx, cfg, tenant, door, { retire: true });
   await removeCases(ctx, tenant, tafID);
-  for (const key of [doorKeys.doors(tenant, tafID), doorKeys.knocks(tenant, tafID), doorKeys.sent(tenant, tafID), doorKeys.pending(tenant, tafID)]) await ctx.doors.store.remove(key);
+  for (const key of [doorKeys.doors(tenant, tafID), doorKeys.knocks(tenant, tafID), doorKeys.sent(tenant, tafID), doorKeys.pending(tenant, tafID), doorKeys.hadDoor(tenant, tafID)]) await ctx.doors.store.remove(key);
 }
 
 /**

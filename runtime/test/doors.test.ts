@@ -5009,6 +5009,11 @@ describe("a taf that has had a door", () => {
     expect(await itemsReach(taf, "t_acme", store)).toBe("outside");
   });
 
+  it("reads a door store it can't read as a door had", async () => {
+    const down = { get: async () => { throw new Error("down"); } } as never;
+    expect(await hadDoor(down, "t_acme", "taf_x")).toBe(true);
+  });
+
   it("marks a door the taf has when its items' reach is read, so removing it later still counts", async () => {
     const store = memoryDoorStore(() => new Date("2026-12-07T09:00:00Z"));
     await store.put("t_acme#doors#taf_w", { doors: [{ id: "d1", kind: "email", app: "email", open: true }] });

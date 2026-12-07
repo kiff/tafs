@@ -389,6 +389,14 @@ describe("who sees a taf's items: default-deny for who doesn't manage it", () =>
     expect(await store.get(itemKeys.outside(TENANT, TAF.id))).toBeUndefined();
   });
 
+  it("writes outside when the ever-outside mark can't be read", async () => {
+    const store = memoryCoach(() => NOW);
+    const failing = { ...store, get: async (key: string) => { if (key === itemKeys.outside(TENANT, TAF.id)) throw new Error("down"); return store.get(key); } } as typeof store;
+    const made = { id: "probe:f", key: "f", kind: "probe", fields: { title: { text: "t" }, state: { code: "open" } } } as never;
+    const kept = await createItem(failing, TENANT, TAF.id, "r1", made, NOW, "inside");
+    expect("ok" in kept && kept.ok.item.reach).toBe("outside");
+  });
+
   it("reads a taf's history: a version that woke on anything but a timed schedule, or a check it once had", () => {
     expect(tafReach({ tools: [], doors: 0, wakes: [{ kind: "schedule" }] }, () => true)).toBe("inside");
     expect(tafReach({ tools: [], doors: 0, wakes: [{ kind: "schedule" }, { kind: "door" }] }, () => true)).toBe("outside");
