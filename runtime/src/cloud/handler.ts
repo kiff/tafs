@@ -63,7 +63,7 @@ import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
-import { ITEM_ID, ITEM_STATES, type ItemViewer, quotesOutside, served, type StoredItem } from "./items.js";
+import { ITEM_ID, ITEM_STATES, type ItemViewer, served, shownToMembers, type StoredItem, tafReach } from "./items.js";
 import { serveItemsMCP } from "./items-mcp.js";
 import { allItems, getItem, listItems, removeItems } from "./items-store.js";
 import { libraryAnswer } from "./doors/library.js";
@@ -5111,11 +5111,11 @@ async function exportChats(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Prom
     // Read first, so a taf with none asks KIFF nothing; then only for someone who manages the taf.
     const kept = deps.doors ? await exportedCases(doorContext(deps), me.tenantID, taf.id) : [];
     const doorCases = kept.length && await manages(taf) ? kept : [];
-    // The taf's items as kept, each with its earlier versions; one quoting someone outside, now or in any version it
-    // keeps, only for who manages the taf, as a case.
+    // The taf's items as kept, each with its earlier versions; one written while the taf could read someone else's
+    // words, or quoting them, now or in any version it keeps, only for who manages the taf, as a case.
     const allKept = deps.coach ? await allItems(deps.coach, me.tenantID, taf.id, deps.now?.() ?? new Date()) : [];
     const items = [];
-    for (const k of allKept) if (![k.item, ...k.earlier].some(quotesOutside) || await manages(taf)) items.push({ ...k.item, earlier: k.earlier });
+    for (const k of allKept) if (shownToMembers([...k.earlier, k.item]) || await manages(taf)) items.push({ ...k.item, earlier: k.earlier });
     return {
       id: taf.id, name: taf.job === SETUP_JOB ? "Coach" : taf.name, chats: chats.sort((a, b) => a.started.localeCompare(b.started)), notes,
       ...(doorCases.length ? { door_cases: doorCases } : {}),
@@ -13023,8 +13023,12 @@ async function itemsMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> 
     tafOf: async (tenant, agent) => {
       const taf = (await deps.tafs.list(tenant)).find((t) => t.kiffAgent === agent && !t.removing);
       if (!taf) return undefined;
+      // What it can read as it writes, kept on the version: a door it has, or one that can't be read, is outside.
+      const doors = deps.doors ? await doorsOf(deps.doors.store, tenant, taf.id).then((ds) => ds.length, () => 1) : 0;
       return {
         id: taf.id, name: taf.name,
+        // No tool is placed as reading no one else's words until reviewed data says so: every tool counts as outside.
+        reach: tafReach({ tools: taf.tools, appEvents: taf.appEvents, check: taf.check, doors }, () => false),
         // A link names one of the taf's connections, which tafs cloud reads only with a person's session: until it can
         // read them for the taf alone, every link is refused as not found, never kept unchecked.
         context: { connection: async () => undefined, file: (id) => tafFile(deps, tenant, taf.id, id) },
@@ -13074,12 +13078,13 @@ async function itemsRoute(event: HTTPEvent, method: string, parts: string[], me:
     lang: langOf(event), zone: me.timeZone ?? "UTC", taf: taf.name,
     apps: (c) => conns.find((x) => x.agent === taf.kiffAgent && x.vendor === c)?.vendor,
   };
-  const shown = (item: StoredItem) => manages || !quotesOutside(item);
+  // Default-deny for who doesn't manage the taf: only an item every kept version of which was written inside.
+  const shown = (versions: StoredItem[]) => manages || shownToMembers(versions);
   const now = deps.now?.() ?? new Date();
   if (parts.length >= 5) {
     const id = decodeURIComponent(parts[4] ?? "");
     const kept = ITEM_ID.test(id) ? await getItem(deps.coach, me.tenantID, taf.id, id) : undefined;
-    if (!kept || !shown(kept.item)) throw new HTTPError(404, "no such item");
+    if (!kept || !shown([...kept.earlier, kept.item])) throw new HTTPError(404, "no such item");
     if (parts.length === 5) return served(kept.item, viewer);
     // The preview's bytes, from the file the taf produced, for a minute: never a URL the taf named.
     const p = kept.item.fields.preview;
@@ -13094,7 +13099,8 @@ async function itemsRoute(event: HTTPEvent, method: string, parts: string[], me:
   if (state !== undefined && !(ITEM_STATES as readonly string[]).includes(state)) throw new HTTPError(400, "state is an item's state");
   if (cursor !== undefined && !ITEM_ID.test(cursor)) throw new HTTPError(400, "cursor is an item's id");
   const page = await listItems(deps.coach, me.tenantID, taf.id, { kind, state, cursor }, now);
-  return { items: page.items.filter(shown).map((i) => served(i, viewer)), ...(page.next ? { next: page.next } : {}) };
+  // A page holds current versions; a kept version's reach sticks to the next (keptReach), so the current one carries it.
+  return { items: page.items.filter((i) => shown([i])).map((i) => served(i, viewer)), ...(page.next ? { next: page.next } : {}) };
 }
 
 /**

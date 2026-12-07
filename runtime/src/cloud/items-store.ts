@@ -7,7 +7,7 @@
  * again. The index holds no words of the taf's, only ids, codes and times, so a thousand items stay one small record.
  */
 import type { CoachStore } from "./coach.js";
-import { ITEM_LIMITS, type ItemFields, type ItemStateCode, type StoredItem } from "./items.js";
+import { ITEM_LIMITS, type ItemFields, type ItemStateCode, type Reach, type StoredItem } from "./items.js";
 
 export const itemKeys = {
   item: (tenant: string, taf: string, id: string) => `${tenant}#item#${taf}#${id}`,
@@ -18,7 +18,7 @@ export const itemKeys = {
 
 /** An item as kept: the current version and up to the 9 before it, oldest first. */
 export interface KeptItem { version: number; item: StoredItem; earlier: StoredItem[] }
-export interface IndexRow { id: string; kind: string; state: ItemStateCode; at: string; updated_at: string }
+export interface IndexRow { id: string; kind: string; state: ItemStateCode; at: string; updated_at: string; reach?: Reach }
 interface KeptIndex { version: number; rows: IndexRow[] }
 
 const DAY_MS = 24 * 3600_000;
@@ -67,15 +67,22 @@ export async function getItem(store: CoachStore, tenant: string, taf: string, id
   return kept && typeof kept.version === "number" && kept.item ? kept : undefined;
 }
 
-const rowOf = (item: StoredItem): IndexRow => ({ id: item.id, kind: item.kind, state: item.fields.state.code, at: item.at, updated_at: item.updated_at });
+const rowOf = (item: StoredItem): IndexRow => ({ id: item.id, kind: item.kind, state: item.fields.state.code, at: item.at, updated_at: item.updated_at, ...(item.reach ? { reach: item.reach } : {}) });
+
+/**
+ * The reach a write keeps: inside only when the taf is inside now and every item it keeps (which it can read back and
+ * copy from) was written inside too. So outside sticks to a taf's items once any of them is.
+ */
+const keptReach = (now: Reach, rows: readonly IndexRow[], at: Date): Reach =>
+  now === "inside" && rows.filter((r) => live(r, at)).every((r) => r.reach === "inside") ? "inside" : "outside";
 
 /** Keeps a new item: refused `exists` when its id is kept already, `limit` when the taf keeps as many as it may. */
-export async function createItem(store: CoachStore, tenant: string, taf: string, run: string, made: { id: string; key: string; kind: string; fields: ItemFields }, now: Date): Promise<Kept> {
+export async function createItem(store: CoachStore, tenant: string, taf: string, run: string, made: { id: string; key: string; kind: string; fields: ItemFields }, now: Date, reach: Reach = "outside"): Promise<Kept> {
   const idx = await readIndex(store, tenant, taf);
   if (idx.rows.filter((r) => live(r, now)).length >= ITEM_LIMITS.items) return { refused: "limit" };
   if (await getItem(store, tenant, taf, made.id)) return { refused: "exists" };
   const at = now.toISOString();
-  const item: StoredItem = { ...made, taf, version: 1, run, at, updated_at: at };
+  const item: StoredItem = { ...made, taf, version: 1, run, reach: keptReach(reach, idx.rows, now), at, updated_at: at };
   const kept: KeptItem = { version: 1, item, earlier: [] };
   // The index row first, then the item: removing the taf finds every item it ever kept. A row whose item never came
   // reads as nothing and is removed with the rest.
@@ -90,8 +97,9 @@ export async function createItem(store: CoachStore, tenant: string, taf: string,
 }
 
 /** Keeps the next version of an item read as `from`: refused `changed` when another write came in between. */
-export async function updateItem(store: CoachStore, tenant: string, from: KeptItem, run: string, fields: ItemFields, now: Date): Promise<Kept> {
-  const item: StoredItem = { ...from.item, fields, version: from.version + 1, run, updated_at: now.toISOString() };
+export async function updateItem(store: CoachStore, tenant: string, from: KeptItem, run: string, fields: ItemFields, now: Date, reach: Reach = "outside"): Promise<Kept> {
+  const rows = (await readIndex(store, tenant, from.item.taf)).rows;
+  const item: StoredItem = { ...from.item, fields, version: from.version + 1, run, reach: keptReach(reach, rows, now), updated_at: now.toISOString() };
   const kept: KeptItem = { version: item.version, item, earlier: [...from.earlier, from.item].slice(-(ITEM_LIMITS.versions - 1)) };
   if (!(await store.putAt(itemKeys.item(tenant, from.item.taf, item.id), kept, keepUntil(now), from.version))) return { refused: "changed" };
   await indexed(store, tenant, from.item.taf, rowOf(item), now);

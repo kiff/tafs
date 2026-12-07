@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { CoachStore } from "../src/cloud/coach.js";
 import { CONTROL_TRANSPORT_HEADER, type Deps, handle, rasterType, type Taf } from "../src/cloud/handler.js";
-import { ITEM_LIMITS } from "../src/cloud/items.js";
+import { ITEM_LIMITS, type Reach, shownToMembers, tafReach } from "../src/cloud/items.js";
 import { ITEM_TOOLS, type ItemsMCPConfig, serveItemsMCP } from "../src/cloud/items-mcp.js";
 import { allItems, createItem, itemKeys, removeItems } from "../src/cloud/items-store.js";
 import { sha256 } from "../src/cloud/jcs.js";
@@ -39,7 +39,8 @@ const TAF: Taf = { id: C.taf.id, name: C.taf.name, job: "custom", kiffAgent: AGE
 const OWNER = { tenant_id: TENANT, subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"], time_zone: C.viewer.zone };
 const VIEWER = { ...OWNER, subject: "u_vi", capabilities: ["read"] };
 
-function world() {
+function world(reach: Reach = "inside") {
+  const can = { reach };
   const store = memoryCoach(() => NOW);
   const tafs = memoryTafs();
   tafs.held.set(`${TENANT}#${TAF.id}`, TAF);
@@ -48,7 +49,7 @@ function world() {
   const cfg: ItemsMCPConfig = {
     audience: AUD, issuer: ISSUER, keys, store, now: () => NOW,
     tafOf: async (tenant, agent) => (tenant === TENANT && agent === AGENT ? {
-      id: TAF.id, name: TAF.name,
+      id: TAF.id, name: TAF.name, reach: can.reach,
       context: {
         connection: async (id) => C.connections[id],
         file: async (id) => (C.files[id] ? { type: C.files[id] } : undefined),
@@ -83,7 +84,7 @@ function world() {
     const r = await handle({ rawPath: path, ...(query ? { rawQueryString: query } : {}), requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}`, ...(lang ? { "Accept-Language": lang } : {}) } }, deps(on));
     return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
   };
-  return { store, call, get, cfg, deps };
+  return { store, call, get, cfg, deps, can };
 }
 
 /** The data inside a framed answer: what's between its two fence lines. */
@@ -302,5 +303,71 @@ describe("a taf's items, round trip: tool call, store, then the apps' route", ()
     expect(rasterType(new TextEncoder().encode("<svg xmlns="))).toBe("other");
     expect(rasterType(new TextEncoder().encode("<!doctype html>"))).toBe("other");
     expect(rasterType(new TextEncoder().encode("%PDF-1.7"))).toBe("other");
+  });
+});
+
+describe("who sees a taf's items: default-deny for who doesn't manage it", () => {
+  const items = async (w: ReturnType<typeof world>, who: string) =>
+    ((await w.get(`/v1/tafs/${TAF.id}/items`, who)).body.items as Array<{ id: string }>).map((i) => i.id);
+
+  it("places a taf inside only with no door, no app event, no check, and every tool placed as reading no one else's words", () => {
+    const placed = (t: string) => t === "calendar_create_event"; // a reviewed place, as KIFF's data would give it
+    // (1) only a calendar write, placed: inside.
+    expect(tafReach({ tools: ["calendar_create_event"], doors: 0 }, placed)).toBe("inside");
+    // (2) the same taf with a mail read added: outside, with no quoted mark anywhere.
+    expect(tafReach({ tools: ["calendar_create_event", "gmail_list_messages"], doors: 0 }, placed)).toBe("outside");
+    // (3) a door: outside.
+    expect(tafReach({ tools: ["calendar_create_event"], doors: 1 }, placed)).toBe("outside");
+    // An app event or a check reads a connected app: outside.
+    expect(tafReach({ tools: [], appEvents: [{}], doors: 0 }, placed)).toBe("outside");
+    expect(tafReach({ tools: [], check: {}, doors: 0 }, placed)).toBe("outside");
+    // (6) a tool nothing places, and a taf whose tools aren't known: outside.
+    expect(tafReach({ tools: ["new_vendor_tool"], doors: 0 }, placed)).toBe("outside");
+    expect(tafReach({ doors: 0 }, placed)).toBe("outside");
+    // As shipped, nothing is placed yet: any tool is outside.
+    expect(tafReach({ tools: ["calendar_create_event"], doors: 0 }, () => false)).toBe("outside");
+  });
+
+  it("(2, 4) hides an outside taf's items from a member with no quoted mark anywhere, and shows them all to a manager", async () => {
+    const w = world("outside");
+    await w.call("create_item", { key: "a", kind: "probe", title: { text: "A summary the taf wrote" } });
+    expect(await items(w, "vi")).toEqual([]);
+    expect((await w.get(`/v1/tafs/${TAF.id}/items/${encodeURIComponent("probe:a")}`, "vi")).status).toBe(404);
+    expect(await items(w, "ana")).toEqual(["probe:a"]);
+    // The plant: the taf's own quoted mark alone would have shown it.
+    const kept = (await w.store.get(itemKeys.item(TENANT, TAF.id, "probe:a"))) as { item: { fields: unknown } };
+    expect(shownToMembers([{ ...(kept.item as never), reach: "inside" }])).toBe(true);
+  });
+
+  it("(1) shows an inside taf's items to a member, unless an item marks words as quoted", async () => {
+    const w = world("inside");
+    await w.call("create_item", { key: "a", kind: "probe", title: { text: "Ours" } });
+    await w.call("create_item", { key: "q", kind: "probe", title: { text: "Theirs", quoted: true } });
+    expect(await items(w, "vi")).toEqual(["probe:a"]);
+    expect((await items(w, "ana")).sort()).toEqual(["probe:a", "probe:q"]);
+  });
+
+  it("(5) keeps an item written while the taf had a door hidden after the door is gone, and every item the taf writes after", async () => {
+    const w = world("outside");
+    await w.call("create_item", { key: "d", kind: "probe", title: { text: "From the door's run" } });
+    w.can.reach = "inside"; // the door is removed
+    await w.call("update_item", { id: "probe:d", set: { title: { text: "Rewritten later" } } });
+    await w.call("create_item", { key: "n", kind: "probe", title: { text: "New, but the taf can read the old one" } });
+    expect(await items(w, "vi")).toEqual([]);
+    expect((await w.get(`/v1/tafs/${TAF.id}/items/${encodeURIComponent("probe:d")}`, "vi")).status).toBe(404);
+    const exp = await w.get("/v1/me/chats/export", "vi");
+    expect(exp.body.tafs.find((t: { id: string }) => t.id === TAF.id)?.items ?? []).toEqual([]);
+    expect((await items(w, "ana")).sort()).toEqual(["probe:d", "probe:n"]);
+  });
+
+  it("hides an item kept from before, with no reach recorded", async () => {
+    const w = world("inside");
+    await w.call("create_item", { key: "old", kind: "probe", title: { text: "Before" } });
+    const key = itemKeys.item(TENANT, TAF.id, "probe:old");
+    const kept = (await w.store.get(key)) as { version: number; item: Record<string, unknown>; earlier: unknown[] };
+    const { reach: _, ...item } = kept.item;
+    await w.store.put(key, { ...kept, item }, new Date(NOW.getTime() + 86_400_000));
+    expect(await items(w, "vi")).toEqual([]);
+    expect(await items(w, "ana")).toEqual(["probe:old"]);
   });
 });

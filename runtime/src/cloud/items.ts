@@ -104,8 +104,44 @@ export interface StoredItem {
   fields: ItemFields;
   /** The run that made this version. */
   run?: string;
+  /**
+   * What the taf could read when it wrote this version (tafReach): "inside" only when the code could tell it had no
+   * way to read anyone else's words. Absent on a version from before, which counts as outside.
+   */
+  reach?: Reach;
   at: string;
   updated_at: string;
+}
+
+/** Whether a taf could read someone else's words when it wrote: outside unless the code can tell it couldn't. */
+export type Reach = "inside" | "outside";
+
+/** What tafReach reads of a taf, as it is when it writes. */
+export interface ReachOf {
+  /** Its tools in KIFF; absent (a taf from before) is unknown, so outside. */
+  tools?: readonly string[];
+  appEvents?: readonly unknown[];
+  /** The read its schedules make first: a connected app's read. */
+  check?: unknown;
+  /** How many doors it has, open or not. */
+  doors: number;
+}
+
+/**
+ * Default-deny: a taf is "inside" only with no door, no app event, no check and every tool placed by reviewed data as
+ * reading no one else's words (\`placedInside\`). A tool that can't be placed counts as reading outside.
+ */
+export function tafReach(t: ReachOf, placedInside: (tool: string) => boolean): Reach {
+  if (t.doors > 0 || (t.appEvents?.length ?? 0) > 0 || t.check !== undefined || !t.tools) return "outside";
+  return t.tools.every(placedInside) ? "inside" : "outside";
+}
+
+/**
+ * Whether someone who doesn't manage the taf may see an item: only when every version kept was written while the taf
+ * could read no one else's words, and none marks words as quoted. Everything else follows a case's visibility.
+ */
+export function shownToMembers(versions: readonly StoredItem[]): boolean {
+  return versions.length > 0 && versions.every((v) => v.reach === "inside" && !quotesOutside(v));
 }
 
 /** What a check needs to know of the taf: its connections, its files and its items, each its own and nothing else. */
