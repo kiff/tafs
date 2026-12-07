@@ -96,12 +96,11 @@ private val DIRECTION_MARKS = setOf(0x200E, 0x200F, 0x061C)
 /** U+200E, the one direction mark of class L. */
 private const val LEFT_TO_RIGHT_MARK = 0x200E
 
-/** Whether [text] holds a character of bidi class R or AL, letter or not (؟ counts), leaving out the direction marks. */
-internal fun holdsStrongRightToLeft(text: String): Boolean = text.codePoints().anyMatch {
-  if (it in DIRECTION_MARKS) return@anyMatch false
-  val d = Character.getDirectionality(it)
-  d == Character.DIRECTIONALITY_RIGHT_TO_LEFT || d == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC
-}
+/**
+ * Whether [text] holds a character of bidi class R or AL, letter or not (؟ counts), leaving out the direction marks: read from
+ * the shared table ([BidiRAl]), never the phone's own Unicode data, which is older on older Androids.
+ */
+internal fun holdsStrongRightToLeft(text: String): Boolean = text.codePoints().anyMatch { it !in DIRECTION_MARKS && BidiRAl.contains(it) }
 
 sealed interface Alert {
   /** A notification to show. */
