@@ -24,8 +24,8 @@ export const README_EN = [
   "tafs/items.json   the items you can see, each with its earlier versions",
   "tafs/doors/   the cases at the doors of the tafs you manage",
   "",
-  "Not in this download: keys, tokens and secrets; service logs, kept 30 days; and our AI provider's own copy, kept under",
-  "its own terms (see /subprocessors).",
+  "Not in this download: keys, tokens and secrets; what a chat only read, kept encrypted for at most four hours; service",
+  "logs, kept 30 days; and our AI provider's own copy, kept under its own terms (see /subprocessors).",
   "For anything not in this download, write to the privacy contact on kiff.dev/privacy.",
 ].join("\n");
 
