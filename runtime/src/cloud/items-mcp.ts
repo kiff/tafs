@@ -146,7 +146,7 @@ export function itemCardsRefusal(cards: readonly unknown[], agent: string, ready
   if (!ready) return "the account's item tools aren't connected here, or items are off";
   const seen = new Set<string>();
   for (const raw of touching) {
-    const c = raw as { id?: unknown; subject?: unknown; domain?: unknown; on_exceed?: unknown; hold_expiry?: unknown; grants?: unknown; aggregates?: unknown };
+    const c = raw as { id?: unknown; subject?: unknown; domain?: unknown; on_exceed?: unknown; hold_expiry?: unknown; grants?: unknown; aggregates?: unknown; revises?: unknown; unchanged?: unknown };
     // Its own id, or that id under the draft's own agent (`<agent>-items-write`): a Card id is the account's in KIFF, so a
     // second item taf's Card is drafted again under its agent's name (kiff/agents' underAgent). Never another agent's.
     const want = ITEM_CARDS.find((w) => w.id === c.id || (agent !== "" && c.id === `${agent}-${w.id}`));
@@ -164,7 +164,11 @@ export function itemCardsRefusal(cards: readonly unknown[], agent: string, ready
     // Exactly its own keys: nothing beside them (no opening, condition or anything KIFF would read), the draft's own agent
     // and domain aside, and only the three of its count.
     const only = (o: unknown, keys: readonly string[]) => !!o && typeof o === "object" && Object.keys(o).every((k) => keys.includes(k));
-    const exact = only(c, ["id", "on_exceed", "grants", "aggregates", "subject", "domain", "lines"]) &&
+    // A revision (the agent already holds Cards) shows each Card it revises with `revises` (its own id), `current` (the
+    // Card in force, shown) and `unchanged`: KIFF's words about the Card in force, which grant the draft nothing.
+    const revisesOwn = c.revises === undefined || c.revises === c.id;
+    const exact = revisesOwn && (c.unchanged === undefined || typeof c.unchanged === "boolean") &&
+      only(c, ["id", "on_exceed", "grants", "aggregates", "subject", "domain", "lines", "revises", "current", "unchanged"]) &&
       only(agg, ["quantity", "limit", "window", "quantity_of", "unit", "scale", "pending_text"]);
     // KIFF shows a draft's Cards with the draft's agent and the gateway domain; one naming any other is refused.
     const right = exact && (c.subject === undefined || c.subject === agent) && (c.domain === undefined || c.domain === "gateway") && c.on_exceed === "refuse" && c.hold_expiry === undefined && plain

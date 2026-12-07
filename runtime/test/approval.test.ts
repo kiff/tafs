@@ -4222,6 +4222,18 @@ describe("a taf with no app and its item Cards", () => {
     const c = (chat.body.components as Array<{ component: Record<string, unknown> }>).find((x) => x.component.id === "a1")!.component;
     expect(c).toMatchObject({ title: "Set up Kettle cleaning reminder", signs: { card: true } });
     expect(await ask(real())).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    // A revision of the same item Cards, as KIFF shows it (revises, current, unchanged): signable and signed the same way.
+    const rev = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-revision-view.json", import.meta.url), "utf8")) as { agent_id: string; cards: unknown[] };
+    const revised = () => {
+      const s = services();
+      s.drafts.drf_items = { status: "draft", version: "v1", agent_id: rev.agent_id, label: view.label, cards: rev.cards };
+      s.connections = OURS;
+      return s;
+    };
+    const rw = await world(revised(), CARD, { items: true });
+    const rchat = await rw.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    expect((rchat.body.components as Array<{ component: Record<string, unknown> }>).find((x) => x.component.id === "a1")!.component).toMatchObject({ signs: { card: true } });
+    expect(await ask(revised())).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
   });
 
   it("marks its card signable from the same read, with what the item Cards let it do, and never the no-Card words", async () => {
