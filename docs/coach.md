@@ -585,6 +585,18 @@ taken once: a second signed report of the same ask finds nothing waiting. On
 Android: `AppModel.approveCoach`; on iOS, `AppModel.approve`. A sign-in card's **Sign in
 again**, and Connect apps' sheet, still approve on the phone as before.
 
+**Which sign-in card a sign-in answers (Android).** A sign-in can outlive its card: a vendor's page waits up to an hour.
+Meanwhile the card can be answered ("Not now"), and Coach can show a new one for the same connection. So the sign-in's answer
+("signed in" or "failed: …") goes to the newest card still waiting for that connection, and Open again starts from that card,
+never the one the sign-in began on (`AppModel.liveSignInCard`). An answer refused because its card no longer waits (409)
+reads the conversation again. A card it still shows waiting says "Your answer wasn't sent." with tafs cloud's words, never a
+silent return to its buttons. On 7 Dec a sign-in that worked answered an older card already answered "Not now", was refused,
+and left the new card on "Sign in". The iPhone follows.
+
+**The tools row after the first start (Android).** Once the one-fingerprint start has made Coach, the start's own tools no
+longer stand for Coach's: the tools row draws only from `/v1/setup` read after the start, and a read that fails draws none. On
+7 Dec "Coach's tools are waiting for you · Give them" stayed for two minutes after a start that had given them.
+
 
 **A message during an approval waits.** Once tafs cloud asks the phone to sign, the person is approving
 (a fingerprint, perhaps a vendor's sign-in), and the card's run waits for the report. A message they send

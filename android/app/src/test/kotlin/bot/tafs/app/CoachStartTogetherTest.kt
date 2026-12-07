@@ -41,7 +41,7 @@ class CoachStartTogetherTest {
   }
 
   /** The account's reads; [setups] are `GET /v1/setup`'s answers in turn, then Coach with its tools given. */
-  private fun reads(vararg setups: String) {
+  private fun reads(vararg setups: String, afterStart: Int = 200) {
     transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","capabilities":["members.manage","cards.manage"]}""")
     transport.answer("GET /v1/home", 200, """{"tafs":[],"others":[],"removing":[]}""")
     transport.answer("GET /v1/me/card-exceptions", 200, """{"exceptions":[]}""")
@@ -49,7 +49,8 @@ class CoachStartTogetherTest {
     transport.answer("GET /v1/me/access", 200, """{"agents":{}}""")
     transport.answer("GET /v1/me/devices", 200, """{"devices":[{"id":"dev_1","name":"tafs on Android phone","this_device":true}]}""")
     setups.forEach { transport.answer("GET /v1/setup", 200, it) }
-    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":{"state":"given"}}""")
+    if (afterStart == 200) transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":{"state":"given"}}""")
+    else transport.answer("GET /v1/setup", afterStart, """{"error":"internal"}""")
     transport.answer("GET /v1/accounts/t_01/grants", 403, """{"error":"this device is not enrolled"}""")
     transport.answer("GET /v1/accounts/t_01/grants", 200, """{"grants":[]}""")
     transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[]}""")
@@ -174,6 +175,23 @@ class CoachStartTogetherTest {
     assertEquals("sha256:$batchHash", draft.getValue("with"))
     // The enrolment is signed under the same confirmation: no second prompt.
     assertNotNull(transport.requestsTo("POST /v1/keys").single().headers["KIFF-Device-Signature"])
+  }
+
+  /**
+   * After the one-fingerprint start, the tools row comes only from a read made after it (7 Dec: "Coach's tools are waiting for
+   * you · Give them" stayed for 2 minutes after a start that gave them). A read that fails leaves no row, never the start's own
+   * `to_give`. Fails when the start's tools stand (plant: `coachTools = null` dropped from the start's update).
+   */
+  @Test fun afterTheStartTheStartsOwnToolsNeverDrawTheToolsRow() = runTest {
+    reads("""{"setup":null,"tools":null,"start":${start()}}""", afterStart = 500)
+    val m = model()
+    m.loadCoach()
+    assertEquals(true, m.state.value.coachTools?.toGive)
+    startAnswers()
+    assertTrue(m.startCoach())
+    assertEquals("setup_1", m.state.value.coachCloudId)
+    // The read after the start failed: nothing stands for Coach's tools, so no row says to give them again.
+    assertNull(m.state.value.coachTools)
   }
 
   @Test fun anEnrolmentPlanqueRefusesSendsNothingToKiff() = runTest {
