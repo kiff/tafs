@@ -1,0 +1,6 @@
+Cosa fa tafs:
+• Coach crea un taf, un agente IA, per un'attività che descrivi.
+• Ogni taf lavora con una Card che firmi tu. Tutto ciò che conta aspetta il tuo sì, con la tua impronta o il tuo volto.
+• Blocca ferma un taf, o tutti.
+Novità:
+• Una chiamata a un taf dalla sua chat parte di nuovo.
