@@ -198,8 +198,8 @@
     <string name="attachment_too_large">%1$s הוא %2$s; המקסימום הוא %3$s.</string>
     <string name="attachment_wrong_kind">לא ניתן לצרף את %1$s. אפשר לצרף תמונות, קובצי PDF, טקסט, CSV, Markdown, Word ו-Excel.</string>
     <string name="billing_admin_adds_tasks">רק מנהל החשבון מוסיף משימות.</string>
-    <string name="billing_almost_app_store">App Store קיבל את התשלום שלך. התוכנית שלך תתחיל ברגע ש-KIFF תוסיף אותה.</string>
-    <string name="billing_almost_play">Google Play קיבל את התשלום שלך. התוכנית שלך תתחיל ברגע ש-KIFF תוסיף אותה.</string>
+    <string name="billing_almost_app_store">App Store קיבל את התשלום שלך. התוכנית שלך תתחיל ברגע ש-KIFF יוסיף אותה.</string>
+    <string name="billing_almost_play">Google Play קיבל את התשלום שלך. התוכנית שלך תתחיל ברגע ש-KIFF יוסיף אותה.</string>
     <string name="billing_almost_title">כמעט סיימנו</string>
     <string name="billing_another_account">הרכישה הזו שייכת לחשבון tafs אחר בחשבון Google הזה, ולכן שום דבר לא נוסף כאן.</string>
     <string name="billing_another_account_apple_id">הרכישה הזו שייכת לחשבון tafs אחר ב-Apple ID הזה, ולכן שום דבר לא נוסף כאן.</string>

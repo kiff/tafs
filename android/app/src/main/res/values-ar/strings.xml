@@ -207,8 +207,8 @@
     <string name="attachment_too_large">حجم %1$s هو %2$s؛ والحد الأقصى %3$s.</string>
     <string name="attachment_wrong_kind">تعذّر إرفاق %1$s. يمكن إرفاق الصور وملفات PDF والنصوص وCSV وMarkdown وملفات Word وExcel.</string>
     <string name="billing_admin_adds_tasks">لا يضيف المهام إلا مسؤول الحساب.</string>
-    <string name="billing_almost_app_store">استلم App Store دفعتك. تبدأ خطتك بمجرد أن تضيفها KIFF.</string>
-    <string name="billing_almost_play">استلم Google Play دفعتك. تبدأ خطتك بمجرد أن تضيفها KIFF.</string>
+    <string name="billing_almost_app_store">استلم App Store دفعتك. تبدأ خطتك بمجرد أن يضيفها KIFF.</string>
+    <string name="billing_almost_play">استلم Google Play دفعتك. تبدأ خطتك بمجرد أن يضيفها KIFF.</string>
     <string name="billing_almost_title">أوشكنا على الانتهاء</string>
     <string name="billing_another_account">هذه العملية تخص حساب tafs آخر على حساب Google هذا، لذا لم تتم إضافة شيء هنا.</string>
     <string name="billing_another_account_apple_id">هذه العملية تخص حساب tafs آخر على معرّف Apple هذا، لذا لم تتم إضافة شيء هنا.</string>
