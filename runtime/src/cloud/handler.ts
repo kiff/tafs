@@ -2049,6 +2049,11 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   const cron = body.cron === undefined ? job.cron || "0 9 * * 1-5" : str(body.cron).trim();
   if (!calmEnough(cron)) throw new HTTPError(400, "a taf runs at most every 15 minutes");
   if (timed && (body.cron === undefined || !timedEnough(cron))) throw new HTTPError(400, "a timed job says its times (cron), at most once an hour: one minute in its cron, such as 0 9 * * 1-5");
+  if (job.id !== CUSTOM && body.cron !== undefined) {
+    const cap = checklessCap({ job: job.id, unscheduled });
+    const day = firingsADay([cron]);
+    if (cap !== undefined && (day === undefined || day > cap)) throw new HTTPError(400, checklessRefusal({}, cap));
+  }
   const timezone = body.timezone === undefined ? me.timeZone ?? "UTC" : str(body.timezone).trim();
   const notesText = body.notes === undefined ? undefined : str(body.notes).trim();
   if (notesText !== undefined && notesText.length > MEMORY.maxNotes) {
@@ -7979,13 +7984,14 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   const busy = (when.busy ?? body.busy) === "latest" ? "latest" : "skip";
   // A timed taf checks nothing first, so every firing wakes its AI: refused here, when the dial is asked, past its daily
   // firings (applyKnob holds the same when a version goes live).
-  if (taf.timed && body.check === undefined && !taf.check) {
+  // A starter job checks nothing first either: its dial never wakes it more often than its job does, nor past 24 a day.
+  const cap = checklessCap(taf);
+  if (cap !== undefined && body.check === undefined && !taf.check) {
+    // Wakes that don't plan are refused below, in their own words; a cron that plans but isn't understood is refused here.
     let crons: string[] | undefined;
     try { crons = plannedOf(wakes, busy).flatMap((p) => (p.cron ? [p.cron] : [])); } catch { crons = undefined; }
-    const day = crons ? firingsADay(crons) : undefined;
-    if (day === undefined || day > TIMED_FIRINGS_A_DAY) {
-      throw new HTTPError(400, `a timed taf wakes at most ${TIMED_FIRINGS_A_DAY} times a day across its timetables: choose times at most once an hour`);
-    }
+    const day = crons ? firingsADay(crons) : 0;
+    if (day === undefined || day > cap) throw new HTTPError(400, checklessRefusal(taf, cap));
   }
   // The read its schedules make first: the one asked for, else the last version's or the taf's, so a tap that
   // changes the times never drops it. A taf from before has none until Coach names one.
@@ -8158,12 +8164,11 @@ async function applyKnob(me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Pro
     planned = plannedOf(k.wakes, k.busy);
   }
   // A timed taf checks nothing first, so every firing wakes its AI: a dial never takes it past its daily firings.
-  if (taf.timed && !(k.check ?? taf.check)) {
-    const crons = planned.flatMap((p) => (p.cron ? [p.cron] : []));
-    const day = firingsADay(crons);
-    if (day === undefined || day > TIMED_FIRINGS_A_DAY) {
-      throw new HTTPError(400, `a timed taf wakes at most ${TIMED_FIRINGS_A_DAY} times a day across its timetables: choose times at most once an hour`);
-    }
+  // So does a starter job's: never more often than its job, nor past 24 a day.
+  const cap = checklessCap(taf);
+  if (cap !== undefined && !(k.check ?? taf.check)) {
+    const day = firingsADay(planned.flatMap((p) => (p.cron ? [p.cron] : [])));
+    if (day === undefined || day > cap) throw new HTTPError(400, checklessRefusal(taf, cap));
   }
   const ids = planned.map((_, i) => (i === 0 ? taf.id : `${taf.id}-t${i + 1}`));
   for (const [i, p] of planned.entries()) {
@@ -12262,6 +12267,25 @@ export function firingsADay(crons: string[]): number | undefined {
 
 /** The most times a day a timed taf wakes, across all its timetables: its AI runs at every firing. */
 export const TIMED_FIRINGS_A_DAY = 24;
+
+/**
+ * The most times a day a taf that checks nothing first may wake, across its timetables: its AI runs at every firing.
+ * A timed taf: 24. A starter job (it has no check): its job's own timetable, or 24 when that is fewer, so a dial or a
+ * start never wakes it more often than the job was made to. Undefined for any other taf: its check reads first.
+ */
+export function checklessCap(taf: Pick<Taf, "timed" | "job" | "unscheduled">): number | undefined {
+  if (taf.timed) return TIMED_FIRINGS_A_DAY;
+  if (taf.unscheduled || taf.job === CUSTOM) return undefined;
+  let own: number | undefined;
+  try { own = firingsADay([jobById(taf.job).cron]); } catch { own = undefined; }
+  return Math.max(TIMED_FIRINGS_A_DAY, own ?? TIMED_FIRINGS_A_DAY);
+}
+
+function checklessRefusal(taf: Pick<Taf, "timed">, cap: number): string {
+  return taf.timed
+    ? `a timed taf wakes at most ${cap} times a day across its timetables: choose times at most once an hour`
+    : `a starter job checks nothing first, so it wakes at most ${cap} times a day across its timetables, as its job does: choose times no more often`;
+}
 
 function minutes(field: string): number[] | undefined {
   const out = new Set<number>();
