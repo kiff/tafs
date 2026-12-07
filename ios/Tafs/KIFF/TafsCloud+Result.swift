@@ -303,6 +303,17 @@ extension TafsCloud {
             }
         }
 
+        /// One item per run id, as the Mac keeps them: a later item with an id already seen replaces the earlier one in its
+        /// place, so a run goes on in one card.
+        static func unique(_ items: [RunResult]) -> [RunResult] {
+            var at: [String: Int] = [:]
+            var out: [RunResult] = []
+            for item in items {
+                if let i = at[item.id] { out[i] = item } else { at[item.id] = out.count; out.append(item) }
+            }
+            return out
+        }
+
         private static func date(_ raw: String) -> Date? {
             let precise = ISO8601DateFormatter()
             precise.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
@@ -363,7 +374,7 @@ extension TafsCloud {
                     body = .table(columns: columns, rows: rows)
                 case .file(_, let file):
                     head = Words.Result.Kind.file
-                    body = .file(short: res.spoken.short, file: file, line: "\(file.name) · \(FileSize.words(file.size))")
+                    body = .file(short: res.spoken.short, file: file, line: "\(file.name) · \(ByteCountFormatter.string(fromByteCount: Int64(file.size), countStyle: .file))")
                 case .other:
                     head = nil
                     body = .short(res.spoken.short)

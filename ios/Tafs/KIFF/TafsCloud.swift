@@ -1513,7 +1513,7 @@ final class TafsCloud {
         return Thread(messages: r.messages, working: r.working?.session, workingRun: r.working?.run, steering: r.steering?.steering,
                       capped: r.stopped?.capped ?? r.capped?.capped, askCoach: (r.components ?? []).compactMap(\.askCoach),
                       loopCards: (r.components ?? []).compactMap(\.loop), failed: r.failed?.failed,
-                      results: (r.results ?? []).compactMap(RunResult.read))
+                      results: RunResult.unique((r.results ?? []).compactMap(RunResult.read)))
     }
 
     /// What tafs cloud did with a message written to the run at work.

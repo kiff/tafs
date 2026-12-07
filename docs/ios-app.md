@@ -1499,7 +1499,8 @@ word stays the screen's own shared key. Every drawing is hidden from VoiceOver (
 A run that no person's chat, agent or door started (an app's event, its timetable, Run now) brings its result back to the
 taf's chat as a card, never as a notification, as on Android, Linux and Windows (docs/chat.md, "A run's result"). tafs cloud serves
 each run's card in `GET /v1/tafs/{id}/conversation`'s `results[]`, one per run, replaced in place by its id as the run goes on;
-`vectors/taf-result.json` pins the shape (`TafResultTests`).
+`vectors/taf-result.json` pins the shape (`TafResultTests`). An id read twice keeps one card, the later item in the earlier one's place,
+as the Mac keeps them (`RunResult.unique`).
 
 - **Read and checked** (`TafsCloud.TafResult`, `RunResult`, in `TafsCloud+Result.swift`): as Linux's `taf_result`, the result is
   checked again as tafs cloud checks it (`checkedResult`): its kind, each cap, and plain text only (every control, format or

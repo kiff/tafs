@@ -142,4 +142,24 @@ final class TafResultTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(Run.read(try item("working"))).toCome)
         XCTAssertFalse(try XCTUnwrap(Run.read(try item("stopped"))).toCome)
     }
+
+    /// A done run whose answer is blank, or only marks a person can't see, has nothing to show: no card.
+    func testABlankAnswerDrawsNoCard() throws {
+        for answer in [#"" \n\t ""#, #""\u200E\u2066""#] {
+            let r = try XCTUnwrap(Run.read(try item("done", #"{"answer": "# + answer + #"}"#)))
+            XCTAssertNil(r.answer)
+            XCTAssertNil(Card(r))
+        }
+    }
+
+    /// A run's id read twice gives one card: the later item, in the earlier one's place, as the Mac keeps them.
+    func testARepeatedRunIdGivesOneCardInItsFirstPlace() throws {
+        let first = try XCTUnwrap(Run.read(try item("working")))
+        let other = try XCTUnwrap(Run.read(try item("done", #"{"id": "result.run_2", "answer": "Other"}"#)))
+        let later = try XCTUnwrap(Run.read(try item("done", #"{"answer": "Later"}"#)))
+        let kept = Run.unique([first, other, later])
+        XCTAssertEqual(kept.map(\.id), ["result.run_1", "result.run_2"])
+        XCTAssertEqual(kept.first?.state, .done)
+        XCTAssertEqual(kept.first?.answer, "Later")
+    }
 }
