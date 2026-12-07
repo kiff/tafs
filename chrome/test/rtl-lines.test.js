@@ -9,11 +9,21 @@ import { appendParagraphs, paragraphDir, paragraphs } from "../src/paragraphs.js
 
 const flow = JSON.parse(readFileSync(new URL("../../contracts/flows/rtl-lines.json", import.meta.url), "utf8"));
 
-test("each paragraph of a line reads as the rule marks it, in every case", () => {
+/** A bare document, enough for appendParagraphs: what the panel draws, as elements with their `dir`. */
+const node = (tag) => ({ tag, className: "", dir: "", children: [], append(...kids) { this.children.push(...kids); } });
+const doc = { createElement: node, createTextNode: (text) => ({ text }) };
+
+test("each paragraph of a line reads as the rule marks it, in every case, as the panel draws it", () => {
   assert.ok(flow.cases.length >= 20, "the flow has its cases");
   for (const c of flow.cases) {
     const screen = direction(c.lang);
-    const dirs = paragraphs(c.line).map((p) => paragraphDir(p, screen));
+    // On a right-to-left screen, the `dir` of each line element the panel draws; on a left-to-right one, the panel draws the
+    // text as it is, in the screen's direction, so each paragraph's is "".
+    const box = node("div");
+    appendParagraphs(doc, box, c.line, screen);
+    const lines = box.children.filter((n) => n.className === "line");
+    const dirs = screen === "rtl" ? lines.map((l) => l.dir) : paragraphs(c.line).map((p) => paragraphDir(p, screen));
+    if (screen !== "rtl") assert.equal(lines.length, 0, `${c.id}: a left-to-right screen draws the text as it is`);
     assert.equal(dirs.length, c.marks.length, `${c.id}: one paragraph per mark`);
     dirs.forEach((dir, i) => {
       // A marked paragraph reads right to left; on a right-to-left screen, any other reads as written; on a left-to-right
@@ -32,10 +42,8 @@ test("a line sits on the screen's side, whatever its own letters", () => {
   const css = readFileSync(new URL("../sidepanel/panel.css", import.meta.url), "utf8");
   const align = (dir) => css.match(new RegExp(`\\.line\\[dir="${dir}"\\]\\s*\\{[^}]*text-align:\\s*(\\w+)`))?.[1];
   const side = { rtl: { start: "right", end: "left" }, ltr: { start: "left", end: "right" } };
-  // What the panel draws for a line (appendParagraphs, as panel.js calls it), into a bare document: on a right-to-left
+  // What the panel draws for a line (appendParagraphs, as panel.js calls it), into the bare document: on a right-to-left
   // screen a block `span.line` per paragraph with its own `dir`, on a left-to-right one the text in the screen's direction.
-  const node = (tag) => ({ tag, className: "", dir: "", children: [], append(...kids) { this.children.push(...kids); } });
-  const doc = { createElement: node, createTextNode: (text) => ({ text }) };
   for (const c of flow.align.cases) {
     const screen = direction(c.lang);
     const box = node("div");
