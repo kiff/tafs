@@ -44,8 +44,8 @@
   "home.title": "Tafs",
   "home.try_with_coach": "Coach کے ساتھ آزمائیں",
   "home.working": {
-    "one": "{count} taf کام کر رہا ہے۔",
-    "other": "{count} tafs کام کر رہے ہیں۔"
+    "one": "اس وقت {count} taf کام کر رہا ہے۔",
+    "other": "اس وقت {count} tafs کام کر رہے ہیں۔"
   },
   "home.your_tafs": "آپ کے tafs"
 }

@@ -238,8 +238,11 @@ describe("Home's first line", () => {
     for (const lang of LANGUAGES) {
       for (const n of [0, 1, 2, 5]) {
         const line = headlineOf(Array(n).fill(working), lang).words;
-        // Korean and Japanese count after the noun, with their counter ("taf 0개 작동 중.", "taf0件が作業中。").
-        expect(line, lang).toMatch(new RegExp(lang === "ko" ? `^taf ${n}개` : lang === "ja" ? `^taf${n}件` : `^${n} taf`));
+        // Korean and Japanese count after the noun, with their counter ("taf 0개 작동 중.", "taf0件が作業中。"). Arabic, Hebrew
+        // and Urdu start with a word in their own language, so the line reads right to left ("هناك taf واحد يعمل.";
+        // rtl-first-letter.test.ts), and Arabic and Urdu write 1 and 2 as words.
+        if (lang === "ar" || lang === "he" || lang === "ur") expect(line, lang).toMatch(/^[\p{Script=Arabic}\p{Script=Hebrew}][^]* taf/u);
+        else expect(line, lang).toMatch(new RegExp(lang === "ko" ? `^taf ${n}개` : lang === "ja" ? `^taf${n}件` : `^${n} taf`));
         // One full stop at the end: Japanese and Traditional Chinese write their own (。), and Urdu its own (۔).
         expect(line, lang).toMatch(lang === "ja" || lang === "zh-Hant" ? /[^。]。$/ : lang === "ur" ? /[^۔]۔$/ : /[^.]\.$/);
       }
