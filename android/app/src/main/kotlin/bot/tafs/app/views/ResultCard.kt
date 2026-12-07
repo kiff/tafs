@@ -1,7 +1,6 @@
 package bot.tafs.app.views
 
 import android.speech.tts.TextToSpeech
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -36,6 +34,7 @@ import bot.tafs.app.design.Eyebrow
 import bot.tafs.app.design.Panel
 import bot.tafs.app.design.Theme
 import bot.tafs.app.design.scaled
+import bot.tafs.app.design.tapping
 import bot.tafs.app.kiff.RunResult
 import bot.tafs.app.kiff.TafResult
 import bot.tafs.app.model.Words
@@ -106,7 +105,7 @@ fun ResultCard(item: RunResult, voice: ReadAloud? = LocalReadAloud.current) {
             style = scaled(18, FontWeight.SemiBold, Theme.amberText),
             modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag(RESULT_READ)
               .semantics { contentDescription = Words.Result.readAloud }
-              .clickable(role = Role.Button) { voice.read(spoken(result)) }
+              .tapping { voice.read(spoken(result)) }
               .padding(12.dp),
           )
         }
@@ -125,7 +124,7 @@ fun ResultCard(item: RunResult, voice: ReadAloud? = LocalReadAloud.current) {
         Text(
           Words.Result.wantMore,
           style = scaled(14, FontWeight.SemiBold, Theme.amberText),
-          modifier = Modifier.sizeIn(minHeight = 48.dp).testTag(RESULT_MORE).clickable(role = Role.Button) { voice.read(listOf(result.more)) }
+          modifier = Modifier.sizeIn(minHeight = 48.dp).testTag(RESULT_MORE).tapping { voice.read(listOf(result.more)) }
             .padding(vertical = 12.dp),
         )
       }
@@ -208,7 +207,7 @@ private fun FileRow(file: bot.tafs.app.kiff.ResultFile) {
       Text(
         Words.Setup.open,
         style = scaled(14, FontWeight.SemiBold, Theme.amberText),
-        modifier = Modifier.sizeIn(minHeight = 48.dp).testTag(RESULT_OPEN_FILE).clickable(role = Role.Button) { scope.launch { files.open(file.id) } }
+        modifier = Modifier.sizeIn(minHeight = 48.dp).testTag(RESULT_OPEN_FILE).tapping { scope.launch { files.open(file.id) } }
           .padding(vertical = 12.dp),
       )
     }
