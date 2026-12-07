@@ -57,13 +57,13 @@ class NoAppCardTest {
     AppState(mode = Mode.kiff, ready = true, planqueReady = true, cardsNotRead = notRead,
       setupDrafts = draft?.let { mapOf("dr_1" to it) } ?: emptyMap())
 
-  private fun draw(c: SetupComponent, state: AppState = state(), onApprove: (String?) -> Unit = {}) {
+  private fun draw(c: SetupComponent, state: AppState = state(), onApprove: (String?) -> Unit = {}, onAnswer: (String) -> Unit = {}) {
     Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
     compose.setContent {
       TafsTheme {
         CoachCard(
           ShownComponent(java.time.Instant.EPOCH, "s", "r", c, null, "k"), state,
-          CoachActions(answer = { _, _, _ -> }, approve = { _, _, draft -> onApprove(draft) }, cancelSignIn = {}),
+          CoachActions(answer = { _, _, value -> onAnswer(value) }, approve = { _, _, draft -> onApprove(draft) }, cancelSignIn = {}),
         )
       }
     }
@@ -80,6 +80,28 @@ class NoAppCardTest {
     compose.onNodeWithTag("no-app-approve-ap1").performClick()
     compose.waitForIdle()
     assertEquals("v7", shownDraft)
+  }
+
+  /**
+   * The card after a fingerprint that didn't happen (the prompt closed, or it timed out): its line under it, Approve offered again
+   * and taking a new tap, and no answer sent. Only Decline answers no. The risk it covers: a card left on "not approved" with no
+   * way to approve again, or one that reads as a refusal (the owner's OPPO, 176).
+   */
+  @Test fun afterAClosedPromptTheCardSaysSoAndOffersApproveAgain() = afterAFingerprintThatDidntHappen(Words.Approval.cancelled)
+
+  @Test fun afterATimedOutPromptTheCardSaysSoAndOffersApproveAgain() =
+    afterAFingerprintThatDidntHappen(bot.tafs.app.signing.ConfirmationTimedOut().message!!)
+
+  private fun afterAFingerprintThatDidntHappen(line: String) {
+    var approved = 0
+    val answers = mutableListOf<String>()
+    draw(card(""","title":"$title","text":"$text","draft_version":"v7""""),
+      state = state().copy(coachNotes = mapOf("ap1" to line)), onApprove = { approved += 1 }, onAnswer = { answers += it })
+    compose.onNodeWithText(line).assertExists()
+    compose.onNodeWithTag("no-app-approve-ap1").performClick()
+    compose.waitForIdle()
+    assertEquals(1, approved)
+    assertEquals(emptyList<String>(), answers)
   }
 
   /** The card customer zero met on 163: no words to draw. It offers no fingerprint, only Decline. */

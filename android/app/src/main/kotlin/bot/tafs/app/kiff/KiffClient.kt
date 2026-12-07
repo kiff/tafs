@@ -1000,7 +1000,9 @@ class KiffClient(
     // Inside a held approval window, what the approval key would sign goes with the device key and the window's id: a tap
     // (kiff/tafs#494). Opening a window is never signed in one, and neither is adding someone to a group: KIFF would take a
     // window-named signature on that route as the device key's, so it's the approval key's, behind its fingerprint, always.
-    // A Card's authority (a draft created or confirmed) is never granted in a window: always the approval key, behind its fingerprint.
+    // A Card's confirm rides the window only where KIFF's draft says `confirm_key: "window"` (it widens nothing, for the taf whose
+    // step opened the window) and tafs cloud's ask says so; otherwise KIFF answers `critical_key_required` or `window_scope`, and
+    // the approval key signs it again, behind its fingerprint (below).
     val held = window?.id?.takeIf { inWindow && signsInWindow && authority && path != WINDOW && !(method == "PUT" && isGroupMember(path)) }
     val signer = if (held != null) plain else if (authority) approvalSigner ?: plain else plain
     val account = tenant

@@ -1725,13 +1725,26 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     w.at(new Date(NOW.getTime() + ASK_KEPT_MS + 1000));
     expect((await w.report({ result: "connected" })).status).toBe(404);
     expect(w.told()).toBeUndefined();
+    // A lapsed ask is never a refusal: the card still waits, Approve asks again, and that one approves.
+    s.grants = [grant()];
+    const again = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
+    expect(again.body).toMatchObject({ outcome: "sign", ask: { step: "connect" } });
+    const id = (again.body.ask as { id: string }).id;
+    s.grants = [grant({ status: "connected" })];
+    expect((await w.call("POST", `${ASK}/${id}`, { result: "connected" }, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" })).body).toMatchObject({ answer: "approved" });
+    expect(w.told()).toMatchObject({ answer: "approved" });
   });
 
-  it("refuses a report that says nothing tafs cloud takes", async () => {
+  it("refuses a report that says nothing tafs cloud takes, and the ask still waits for one that does", async () => {
     const s = services();
     const w = await asked(s);
+    // An app that sends what it saw on screen ("cancelled") instead of a result: refused, and Coach hears nothing.
     expect((await w.report({ result: "maybe" })).status).toBe(400);
+    expect((await w.report({ result: "cancelled" })).status).toBe(400);
     expect((await w.report({})).status).toBe(400);
+    expect(w.told()).toBeUndefined();
+    s.grants = [grant({ status: "connected" })];
+    expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
   });
 });
 

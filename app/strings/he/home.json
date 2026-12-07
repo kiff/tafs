@@ -44,9 +44,9 @@
   "home.title": "Taf",
   "home.try_with_coach": "לנסות עם Coach",
   "home.working": {
-    "one": "taf אחד עובד.",
-    "two": "שני taf עובדים.",
-    "other": "{count} taf עובדים."
+    "one": "יש taf אחד שעובד.",
+    "two": "יש שני taf שעובדים.",
+    "other": "יש {count} taf שעובדים."
   },
   "home.your_tafs": "ה-taf שלך"
 }
