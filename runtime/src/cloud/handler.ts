@@ -5984,11 +5984,11 @@ async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | 
       .filter((s) => phoneChat(s) && !s.archived).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, CHAT.chatsInThread);
   let found: { session: string; run: string; time: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; stop?: AppEventStop } | undefined;
   // Each card's answer as kiff/agents recorded it (an answered event, by run and id), so a card already answered reads so.
-  const answeredAt = new Map<string, { session: string; seq: number }>();
+  const answeredAt = new Map<string, number>();
   for (const s of picked) {
     const read = await deps.agents.session(me.tenantID, s.id, ownerKey(me)).catch(() => undefined);
     for (const e of read?.events ?? []) {
-      if (e.kind === "answered" && (e.body as { id?: unknown } | undefined)?.id === id) answeredAt.set(e.run, { session: s.id, seq: e.seq });
+      if (e.kind === "answered" && (e.body as { id?: unknown } | undefined)?.id === id) answeredAt.set(e.run, e.seq);
       const c = (e.kind === "component" ? e.body : undefined) as { id?: unknown; type?: unknown; agrees?: unknown; draft?: unknown; grant?: unknown } | undefined;
       if (c?.id !== id || (type && c.type !== type)) continue;
       if (!found || e.time >= found.time) {
@@ -6000,9 +6000,9 @@ async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | 
       }
     }
   }
-  // Answered after it was shown, in the same chat's order (seq): a card shown again after an answer waits again.
+  // Answered after it was shown, in its run's order (seq; a run lives in one chat): a card shown again after an answer waits again.
   const last = found ? answeredAt.get(found.run) : undefined;
-  const answered = found && last !== undefined && last.session === found.session && last.seq > found.seq;
+  const answered = found && last !== undefined && last > found.seq;
   return found && { session: found.session, run: found.run, ...(found.type ? { type: found.type } : {}), ...(found.agrees ? { agrees: found.agrees } : {}),
     ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}), ...(found.stop ? { stop: found.stop } : {}),
     ...(answered ? { answered: true as const } : {}) };
