@@ -120,11 +120,27 @@ export async function update<T>(store: DoorStore, key: string, change: (read: T 
 }
 
 export async function changeDoors(store: DoorStore, tenant: string, taf: string, change: (doors: Door[]) => Door[]): Promise<Door[]> {
+  let before = 0;
   const out = await update<{ doors: Door[] }>(store, doorKeys.doors(tenant, taf), (read) => {
-    const next = change(Array.isArray(read?.doors) ? read.doors : []);
+    const was = Array.isArray(read?.doors) ? read.doors : [];
+    before = was.length;
+    const next = change(was);
     return next.length ? { doors: next } : undefined;
   });
+  // Once a taf has a door, it has read someone else's words: that stays known after the door goes, a door kept from
+  // before the mark existed included (the list before the change counts as well as the one after).
+  if (before > 0 || out?.doors?.length) await markHadDoor(store, tenant, taf);
   return out?.doors ?? [];
+}
+
+/** Keeps that the taf has had a door (doorKeys.hadDoor), for good. */
+export async function markHadDoor(store: DoorStore, tenant: string, taf: string): Promise<void> {
+  await store.put(doorKeys.hadDoor(tenant, taf), { had: true });
+}
+
+/** Whether the taf has ever had a door (changeDoors keeps it); a store that can't be read says yes. */
+export async function hadDoor(store: DoorStore, tenant: string, taf: string): Promise<boolean> {
+  return store.get(doorKeys.hadDoor(tenant, taf)).then((v) => v !== undefined, () => true);
 }
 
 export async function knocksOf(store: DoorStore, tenant: string, taf: string): Promise<Knock[]> {
@@ -1722,7 +1738,7 @@ export async function removeTafDoors(ctx: DoorsContext, tenant: string, tafID: s
   const cfg = await ctx.doors.config();
   for (const door of await doorsOf(ctx.doors.store, tenant, tafID)) await closeDoor(ctx, cfg, tenant, door, { retire: true });
   await removeCases(ctx, tenant, tafID);
-  for (const key of [doorKeys.doors(tenant, tafID), doorKeys.knocks(tenant, tafID), doorKeys.sent(tenant, tafID), doorKeys.pending(tenant, tafID)]) await ctx.doors.store.remove(key);
+  for (const key of [doorKeys.doors(tenant, tafID), doorKeys.knocks(tenant, tafID), doorKeys.sent(tenant, tafID), doorKeys.pending(tenant, tafID), doorKeys.hadDoor(tenant, tafID)]) await ctx.doors.store.remove(key);
 }
 
 /**
