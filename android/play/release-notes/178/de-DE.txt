@@ -1,0 +1,7 @@
+Was tafs macht:
+• Coach baut einen taf, einen KI-Agenten, für eine Aufgabe, die du beschreibst.
+• Jeder taf arbeitet mit einer Card, die du unterschreibst. Alles Große wartet auf dein Ja, mit deinem Fingerabdruck oder Gesicht.
+• Anhalten stoppt einen taf oder alle.
+Neu:
+• „Du bist verbunden.“ erscheint direkt nach deiner ersten Anmeldung, und nur dann.
+• Rechts-nach-links-Sprachen: Zurück und die Pfeile in den Zeilen zeigen nach links, und die Zeilen in Coach beginnen rechts.
