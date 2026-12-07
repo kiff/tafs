@@ -488,6 +488,12 @@ export interface Taf {
   disclose?: Job["disclose"];
   /** Who its messages come from, as the owner answered Coach (gaps 16 and 18): its disclosure line names it. */
   writesFor?: string;
+  /**
+   * Where writesFor came from when tafs cloud filled it: "account", from the account's names (its shown name, else its
+   * company's), so an Upgrade takes the account's names as they are then. Absent: the owner named it for this taf (or a
+   * taf from before, which is left as it is), and tafs cloud never changes it.
+   */
+  writesForFrom?: "account";
   /** Its owner's language when it isn't English (docs/languages.md): the account's, as kept when it was built or upgraded. */
   ownerLang?: Lang;
   /** What it does in one word, for its dial's face ("Refund"), as Coach's result said it. */
@@ -1979,8 +1985,13 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   let tools: string[] = [];
   let writesFor: string | undefined;
   try { writesFor = writesForOf(body.writes_for); } catch (err) { throw new HTTPError(400, (err as Error).message); }
-  // No one named: the account's company, as KIFF names it (gap 18), never "for the company".
-  writesFor ??= me.companyName ?? await companyOf(me.tenantID, deps);
+  // No one named: the account's shown name, else its company, as KIFF names them (gap 18), never "for the company".
+  let writesForFrom: Taf["writesForFrom"];
+  if (writesFor === undefined) {
+    writesFor = me.shownName ?? me.companyName ?? await accountNameKept(me.tenantID, deps);
+    // Marked even when the account has no name yet, so one set later reaches it.
+    writesForFrom = "account";
+  }
   // How it browses, as Coach picked it: a way and a reason from the closed list (browse.ts), refused otherwise.
   let browse: Browse | undefined;
   try { browse = browseOf(body.browse); } catch (err) { throw new HTTPError(400, (err as Error).message); }
@@ -2118,7 +2129,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     id: tafID, name, job: job.id, kiffAgent: agentID, nameClaim, created: (deps.now?.() ?? new Date()).toISOString(),
     budgetCents: def.max_cost_micro_usd / 10_000, ...(notesText ? { ownerNotes: notesText } : {}), definition: digest(def), color,
     ...(unscheduled ? { unscheduled: true } : {}), ...(summary ? { summary } : {}), ...(work ? { work } : {}), ...(disclose?.length ? { disclose } : {}),
-    ...(writesFor ? { writesFor } : {}), ...(ownerLang !== "en" ? { ownerLang } : {}), ...(workCheck ? { check: workCheck } : {}),
+    ...(writesFor ? { writesFor } : {}), ...(writesForFrom ? { writesForFrom } : {}), ...(ownerLang !== "en" ? { ownerLang } : {}), ...(workCheck ? { check: workCheck } : {}),
     ...(tools.length ? { tools } : {}), ...(recipe ? { recipe } : {}), ...(browse ? { browse } : {}),
   };
   try {
@@ -6022,7 +6033,7 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
     // The skills at the versions Coach's live definition names: kiff/agents loads no other (asNamed).
     deps.agents.getAgent(me.tenantID, taf.id).catch(() => undefined),
     // Beside the start's reads, never after them: a chat's first words wait on none of it (#574).
-    me.companyName ? keepCompany(me.tenantID, me.companyName, deps) : undefined, keepLanguage(me.tenantID, lang, deps)]);
+    keepAccountNames(me, deps), keepLanguage(me.tenantID, lang, deps)]);
   const skills = asNamed(startSkills(entry, state), live?.skills);
   if (skills.length) at.skills = skills;
   // Room is kept for the lines that go in after it (the language, the time zone): the whole start fits kiff/agents' bound.
@@ -6036,13 +6047,84 @@ const COMPANY_KEPT_MS = 90 * 24 * 60 * 60 * 1000;
  * Keeps the account's company name, as KIFF gave it with a person's session, for what runs without one: a
  * result's hand-over and an Upgrade name a taf's sender by it (gaps 16 and 18). Written only when it changed.
  */
-async function keepCompany(tenant: string, name: string, deps: Deps): Promise<void> {
-  if (!deps.coach) return;
+async function keepCompany(tenant: string, name: string, deps: Deps): Promise<boolean> {
+  if (!deps.coach) return false;
   try {
-    if ((await deps.coach.get(companyKey(tenant))) !== name) await deps.coach.put(companyKey(tenant), name, new Date((deps.now?.() ?? new Date()).getTime() + COMPANY_KEPT_MS));
+    if ((await deps.coach.get(companyKey(tenant))) === name) return false;
+    await deps.coach.put(companyKey(tenant), name, new Date((deps.now?.() ?? new Date()).getTime() + COMPANY_KEPT_MS));
+    return true;
   } catch (err) {
     console.error(`company: ${tenant}:`, errorKind(err));
+    return false;
   }
+}
+
+const shownNameKey = (tenant: string) => `${tenant}#shown-name`;
+
+/**
+ * Keeps the account's shown name as KIFF gave it with a person's session, for what's built without one (an Upgrade):
+ * written when it changed, and removed when the account has none now, so a cleared name stops being used. Kept a
+ * quarter, as the company name.
+ */
+async function keepShownName(tenant: string, name: string | undefined, deps: Deps): Promise<boolean> {
+  if (!deps.coach) return false;
+  try {
+    const kept = await deps.coach.get(shownNameKey(tenant));
+    if (name === undefined) {
+      if (kept === undefined) return false;
+      await deps.coach.remove(shownNameKey(tenant));
+      return true;
+    }
+    if (kept === name) return false;
+    await deps.coach.put(shownNameKey(tenant), name, new Date((deps.now?.() ?? new Date()).getTime() + COMPANY_KEPT_MS));
+    return true;
+  } catch (err) {
+    console.error(`shown name: ${tenant}:`, errorKind(err));
+    return false;
+  }
+}
+
+/**
+ * Keeps the account's names as KIFF gave them with a person's session (keepShownName, keepCompany) and, when one
+ * changed, gives each taf whose sender is the account's that name at once (renameAccountSenders), so a shown name set,
+ * changed or cleared in KIFF's Settings reaches every taf's line from the next Home read or Coach chat on.
+ */
+async function keepAccountNames(me: KIFFIdentity, deps: Deps): Promise<void> {
+  const [shown, company] = await Promise.all([keepShownName(me.tenantID, me.shownName, deps),
+    me.companyName ? keepCompany(me.tenantID, me.companyName, deps) : Promise.resolve(false)]);
+  if (shown || company) await renameAccountSenders(me.tenantID, deps).catch((err) => console.error(`senders: ${me.tenantID}:`, errorKind(err)));
+}
+
+/**
+ * Gives each of the account's tafs whose sender is the account's (writesForFrom "account") the account's name as kept
+ * now: only its line, in its record and in its live definition's `disclose` (line and languages), nothing else of the
+ * definition, so it's never an Upgrade. A name its owner gave it is never touched.
+ */
+export async function renameAccountSenders(tenant: string, deps: Deps): Promise<number> {
+  const name = await accountNameKept(tenant, deps);
+  let renamed = 0;
+  for (const taf of await deps.tafs.list(tenant)) {
+    // The account's: marked so, or naming no one at all (no owner ever named it). A name its owner gave is skipped.
+    const accounts = taf.writesForFrom === "account" || !taf.writesFor;
+    if (taf.removing || taf.job === SETUP_JOB || !accounts || taf.writesFor === name) continue;
+    const stored = await deps.agents.getAgent(tenant, taf.id);
+    if (!stored?.disclose) continue;
+    const lines = disclosureLines({ writesFor: name });
+    const { lines: _old, ...kept } = stored.disclose;
+    const def: AgentDefinition = { ...stored, disclose: { ...kept, line: disclosureLine({ writesFor: name }), ...(Object.keys(lines).length ? { lines } : {}) } };
+    await deps.agents.putAgent(tenant, taf.id, def);
+    // Cleared, it names no one but stays the account's, so a name set again reaches it.
+    const { writesFor: _was, ...rest } = taf;
+    await deps.tafs.put(tenant, { ...rest, ...(name ? { writesFor: name } : {}), writesForFrom: "account", definition: digest(def) });
+    renamed++;
+  }
+  return renamed;
+}
+
+/** The account's name a taf writes for when its owner named none, as tafs cloud keeps it: the shown name, else the company's. */
+async function accountNameKept(tenant: string, deps: Deps): Promise<string | undefined> {
+  const shown = await deps.coach?.get(shownNameKey(tenant)).catch(() => undefined);
+  return typeof shown === "string" && shown ? shown : companyOf(tenant, deps);
 }
 
 /** The account's company name tafs cloud keeps, or undefined. */
@@ -8075,6 +8157,8 @@ async function keepNotes(me: Pick<KIFFIdentity, "tenantID">, taf: Taf, n: number
     const writesFor = live.disclose ? writesForIn(live.disclose.line) : taf.writesFor;
     const named: Taf = { ...taf };
     if (writesFor) named.writesFor = writesFor; else delete named.writesFor;
+    // A name the installed version brings that isn't the account's is the owner's own now: tafs cloud leaves it be.
+    if (writesFor !== taf.writesFor) delete named.writesForFrom;
     // What it does now is the live version's, when Coach said so for it: before its definition is built, which opens with it.
     const said = taf.summaries?.[String(n)];
     if (said) named.summary = said; else if (said === "") delete named.summary;
@@ -10264,10 +10348,16 @@ export async function upgradeDefinitions(deps: Deps, opts: { dryRun: boolean; te
           const notes = ownerNotesIn(stored.instructions);
           record = { ...record, budgetCents: stored.max_cost_micro_usd / 10_000, ...(notes ? { ownerNotes: notes } : {}) };
         }
-        // A taf from before gap 18 names no sender: the account's company, as kept, when there is one.
-        if (record.job !== SETUP_JOB && !record.writesFor) {
-          const company = await companyOf(tenant, deps);
-          if (company) record = { ...record, writesFor: company };
+        // A taf whose sender is the account's (or names none, from before gap 18) takes the account's name as kept now:
+        // its shown name, else its company. A name its owner gave it is left as it is.
+        if (record.job !== SETUP_JOB && (!record.writesFor || record.writesForFrom === "account")) {
+          const name = await accountNameKept(tenant, deps);
+          if (name) record = { ...record, writesFor: name, writesForFrom: "account" };
+          else {
+            // No name now: it names no one, and stays the account's for the next one.
+            const { writesFor: _was, ...rest } = record;
+            record = { ...rest, writesForFrom: "account" };
+          }
         }
         // What's for its owner goes in the account's language as kept now: a change reaches each taf at its next Upgrade.
         if (record.job !== SETUP_JOB) {
@@ -10532,6 +10622,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // A plan bought since a taf was made: its owed first run starts now, as Home is read after the purchase, rather than at the
   // next sweep. One read of the store when nothing is owed.
   await settleFirstRuns(me.tenantID, deps).catch((err) => console.error(`first runs: ${errorKind(err)}`));
+  // The account's names as KIFF gives them now: a shown name set or cleared in Settings reaches the tafs' lines from here.
+  await keepAccountNames(me, deps);
   // "Did this happen?" is read with the rest, not after: a KIFF that can't give it leaves only the Needs you count out.
   const [records, removing, kiff, access, unsure] = await Promise.all([
     deps.tafs.list(me.tenantID),

@@ -3,6 +3,8 @@
  * phone sends its KIFF session, and KIFF answers who that is and what they
  * may do on which account.
  */
+import { WRITES_FOR_MAX_BYTES } from "../jobs.js";
+
 export interface KIFFIdentity {
   tenantID: string;
   subject: string;
@@ -21,6 +23,12 @@ export interface KIFFIdentity {
    * account's, whose name can be an email.
    */
   companyName?: string;
+  /**
+   * The name the account's tafs write on behalf of, as its owner or an admin set it in KIFF (`shown_name`): on Solo,
+   * often the person's own or a trading name. Absent when none is set, or when what KIFF sent isn't a plain one-line
+   * name (shownNameOf).
+   */
+  shownName?: string;
   /** The account's kind, as KIFF gives it: a company's, shared by its people, or one person's own. */
   accountKind?: "company" | "personal";
   /**
@@ -85,6 +93,7 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     email?: string;
     time_zone?: string;
     tenant_display_name?: string;
+    shown_name?: string;
     account_kind?: string;
     device_session?: boolean;
     approval_mode?: string;
@@ -109,6 +118,7 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     ...(typeof me.email === "string" && me.email ? { email: me.email } : {}),
     ...(typeof me.time_zone === "string" && me.time_zone ? { timeZone: me.time_zone } : {}),
     ...(companyNameOf(me.account_kind, me.tenant_display_name) ? { companyName: companyNameOf(me.account_kind, me.tenant_display_name) } : {}),
+    ...(shownNameOf(me.shown_name) ? { shownName: shownNameOf(me.shown_name) } : {}),
     ...(me.account_kind === "company" || me.account_kind === "personal" ? { accountKind: me.account_kind } : {}),
     ...(me.account_kind === undefined || me.account_kind === null || me.account_kind === "" ? { accountKindUnset: true } : {}),
     ...(me.device_session === true ? { deviceSession: true } : {}),
@@ -124,6 +134,23 @@ export function companyNameOf(kind: unknown, name: unknown): string | undefined 
   if (kind !== "company" || typeof name !== "string") return;
   const one = name.replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ").replace(/\s+/g, " ").trim();
   return one && [...one].length <= 100 && Buffer.byteLength(one) <= 272 ? one : undefined;
+}
+
+/**
+ * The account's shown name as KIFF sent it, checked again as KIFF checks it (kiff/cloud `ParseShownName`): one line of
+ * 1 to 80 characters that fit the AI line (WRITES_FOR_MAX_BYTES), nothing a reader can't see (a control, a line or paragraph separator, a format character or any
+ * other default-ignorable one, by Unicode's own property, other than the two joiners and the variation selectors), and at least one letter, number, symbol or
+ * punctuation that isn't the Braille blank. Anything else is no name: it's quoted to people outside the account.
+ */
+export function shownNameOf(v: unknown): string | undefined {
+  if (typeof v !== "string") return;
+  const name = v.trim();
+  const n = [...name].length;
+  // KIFF caps it at 80 characters; past what the AI line takes in bytes (four-byte characters), it would name no one.
+  if (n < 1 || n > 80 || Buffer.byteLength(name) > WRITES_FOR_MAX_BYTES) return;
+  if (/[\p{Cc}\u2028\u2029]|(?![\u200C\u200D])\p{Cf}|(?![\u200C\u200D\u180B-\u180D\u180F\uFE00-\uFE0F\u{E0100}-\u{E01EF}])\p{Default_Ignorable_Code_Point}/u.test(name)) return;
+  if (!/(?!\u2800)[\p{L}\p{N}\p{S}\p{P}]/u.test(name)) return;
+  return name;
 }
 
 /**
