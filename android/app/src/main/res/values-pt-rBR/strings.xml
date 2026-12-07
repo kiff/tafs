@@ -195,8 +195,8 @@
     <string name="attachment_too_large">%1$s tem %2$s; o máximo é %3$s.</string>
     <string name="attachment_wrong_kind">Não é possível anexar %1$s. Pode anexar fotografias, PDF, texto, CSV, Markdown, Word e Excel.</string>
     <string name="billing_admin_adds_tasks">Só o administrador da conta adiciona tarefas.</string>
-    <string name="billing_almost_app_store">A App Store recebeu o seu pagamento. O seu plano começa assim que a KIFF o adicionar.</string>
-    <string name="billing_almost_play">O Google Play recebeu o seu pagamento. O seu plano começa assim que a KIFF o adicionar.</string>
+    <string name="billing_almost_app_store">A App Store recebeu o seu pagamento. O seu plano começa assim que o KIFF o adicionar.</string>
+    <string name="billing_almost_play">O Google Play recebeu o seu pagamento. O seu plano começa assim que o KIFF o adicionar.</string>
     <string name="billing_almost_title">Quase lá</string>
     <string name="billing_another_account">Esta compra pertence a outra conta tafs nesta conta Google, por isso nada foi adicionado aqui.</string>
     <string name="billing_another_account_apple_id">Esta compra pertence a outra conta tafs neste ID Apple, por isso nada foi adicionado aqui.</string>

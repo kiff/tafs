@@ -1,7 +1,7 @@
 {
   "billing.admin_adds_tasks": "Só o administrador da conta adiciona tarefas.",
-  "billing.almost_app_store": "A App Store tem o seu pagamento. O seu plano começa assim que a KIFF o adicionar.",
-  "billing.almost_play": "O Google Play tem o seu pagamento. O seu plano começa assim que a KIFF o adicionar.",
+  "billing.almost_app_store": "A App Store tem o seu pagamento. O seu plano começa assim que o KIFF o adicionar.",
+  "billing.almost_play": "O Google Play tem o seu pagamento. O seu plano começa assim que o KIFF o adicionar.",
   "billing.almost_title": "Quase pronto",
   "billing.another_account": "Esta compra pertence a outra conta tafs nesta conta Google, por isso nada foi adicionado aqui.",
   "billing.another_account_apple_id": "Esta compra pertence a outra conta tafs neste ID Apple, por isso nada foi adicionado aqui.",
