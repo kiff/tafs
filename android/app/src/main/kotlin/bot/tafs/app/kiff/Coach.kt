@@ -549,26 +549,59 @@ object CardStepCheck {
   private val connectionKeys = setOf("name", "url", "tool", "mode", "audience", "control", "idempotency_argument", "read_only", "replace")
 
   /**
+   * The account's four item tools (contracts/taf-item.json), as tafs cloud connects them: each under its own name, its upstream
+   * tool beside it, and whether it is a read (`read_only: true`, the two reads only). No other name is an item tool.
+   */
+  internal val ITEM_TOOLS: Map<String, Pair<String, Boolean>> = mapOf(
+    "tafs_create_item" to ("create_item" to false),
+    "tafs_update_item" to ("update_item" to false),
+    "tafs_list_items" to ("list_items" to true),
+    "tafs_read_item" to ("read_item" to true),
+  )
+
+  /** tafs cloud's items server, beside Coach's own at [mcp] (`…/v1/mcp` → `…/v1/items/mcp`); null when [mcp] isn't that shape. */
+  internal fun itemsMcp(mcp: String): String? = mcp.takeIf { it.endsWith("/v1/mcp") }?.let { it.removeSuffix("/v1/mcp") + "/v1/items/mcp" }
+
+  /**
    * The tools batch the same approval signs (`POST /v1/connections/batch`), held to the step: each connection is one of the
-   * step's tools (its `name` the tool's), connected as Coach's own control server at this app's tafs cloud (`url` and
-   * `audience` both [mcp], `control: true`, `mode: verify`), with only the keys tafs cloud writes (`read_only` and `replace`
-   * only as true). Anything else, a tool twice, or an empty batch is a mismatch, and nothing is signed. The iPhone holds the
-   * same rule (`TafsCloud.CardStepCheck.batchMatches`).
+   * step's tools. Coach's tools are connected as Coach's own control server at this app's tafs cloud (`name` the tool's,
+   * `url` and `audience` both [mcp]). The account's four item tools ([ITEM_TOOLS]) are connected exactly as tafs cloud names
+   * them, at its items server beside [mcp] ([itemsMcp]), and nowhere else: an item tool at Coach's server, a Coach tool at
+   * the items server, or a fifth item name is a mismatch. Every one is `control: true`, `mode: verify`, with only the keys tafs
+   * cloud writes (`replace` only as true; `read_only` as true, and on an item tool exactly when it is a read). Anything else,
+   * a tool twice, or an empty batch is a mismatch, and nothing is signed. The iPhone holds the same rule
+   * (`TafsCloud.CardStepCheck.batchMatches`).
    */
   fun batchMatches(step: CoachToolsStep, batch: kotlinx.serialization.json.JsonObject, mcp: String): Boolean {
     val tools = step.groups.flatMap { g -> g.tools.mapNotNull { it.tool?.lowercase() } }.toSet()
     if (tools.isEmpty() || mcp.isEmpty() || batch.keys != setOf("connections")) return false
     val connections = batch["connections"] as? kotlinx.serialization.json.JsonArray ?: return false
     if (connections.isEmpty()) return false
+    val items = itemsMcp(mcp)
     val seen = mutableSetOf<String>()
-    for (item in connections) {
-      val c = item as? kotlinx.serialization.json.JsonObject ?: return false
+    for (entry in connections) {
+      val c = entry as? kotlinx.serialization.json.JsonObject ?: return false
       if (!connectionKeys.containsAll(c.keys)) return false
       val tool = str(c["tool"]) ?: return false
-      if (str(c["name"]) != tool || tool.lowercase() !in tools || !seen.add(tool.lowercase())) return false
-      if (str(c["url"]) != mcp || str(c["audience"]) != mcp || str(c["mode"]) != "verify" || flag(c["control"]) != true) return false
+      val name = str(c["name"]) ?: return false
+      val item = ITEM_TOOLS[name]
+      val at = if (item != null) {
+        // An item tool: its own upstream tool, read_only exactly on the reads, at the items server only.
+        if (tool != item.first || items == null) return false
+        if (item.second) { if (flag(c["read_only"]) != true) return false } else if (c.containsKey("read_only")) return false
+        items
+      } else {
+        // A Coach tool: named as its tool, at Coach's own server. Never an item tool's name in another letter case: the step's names
+        // and the once-only check ignore case, so `TAFS_CREATE_ITEM` would otherwise reach Coach's server as a Coach tool.
+        if (ITEM_TOOLS.keys.any { it.equals(name, ignoreCase = true) }) return false
+        if (name != tool) return false
+        if (c.containsKey("read_only") && flag(c["read_only"]) != true) return false
+        mcp
+      }
+      if (name.lowercase() !in tools || !seen.add(name.lowercase())) return false
+      if (str(c["url"]) != at || str(c["audience"]) != at || str(c["mode"]) != "verify" || flag(c["control"]) != true) return false
       if (str(c["idempotency_argument"]).isNullOrEmpty()) return false
-      for (key in listOf("read_only", "replace")) if (c.containsKey(key) && flag(c[key]) != true) return false
+      if (c.containsKey("replace") && flag(c["replace"]) != true) return false
     }
     return true
   }

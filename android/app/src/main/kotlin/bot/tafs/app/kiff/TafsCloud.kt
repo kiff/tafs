@@ -94,18 +94,24 @@ class TafsCloud(
   data class RunFailed(val run: String, val words: String, val code: String? = null, val retry: Boolean = false, val retryLabel: String? = null)
 
   /** The account's Setup (Coach), or null before it is started. */
-  suspend fun setup(): CloudSetup? = get<SetupResponse>("/v1/setup").setup
+  suspend fun setup(): CloudSetup? = readSetup().setup
 
   /** Coach's tools as KIFF has them, read each time (`GET /v1/setup`'s `tools`): what's still to give, in bodies to sign as they come. */
-  suspend fun coachTools(): CoachTools? = get<SetupResponse>("/v1/setup").tools
+  suspend fun coachTools(): CoachTools? = readSetup().tools
 
   /** The account's Coach, its tools and, before Coach exists, its first start under one fingerprint, from one read. */
   suspend fun setupRead(): SetupRead {
     // This phone's zone, so tafs cloud sets a new account's from it once, and the app asks nothing (docs/accounts.md).
-    val bytes = send("GET", "/v1/setup", extra = mapOf("X-Time-Zone" to java.time.ZoneId.systemDefault().id))
-    val r = KiffClient.json.decodeFromString(SetupResponse.serializer(), String(bytes))
+    val r = readSetup(mapOf("X-Time-Zone" to java.time.ZoneId.systemDefault().id))
     return SetupRead(r.setup, r.tools, if (r.setup == null) CoachStart.read(r.start) else null, r.timeZone?.takeIf { it.isNotBlank() })
   }
+
+  /**
+   * `GET /v1/setup`, saying this app checks the account's item tools ([SETUP_HEADERS]): tafs cloud adds them to the batch and to
+   * the step's group only for an app that says so, since [CardStepCheck.batchMatches] holds them to tafs cloud's items server.
+   */
+  private suspend fun readSetup(extra: Map<String, String> = emptyMap()): SetupResponse =
+    KiffClient.json.decodeFromString(SetupResponse.serializer(), String(send("GET", "/v1/setup", extra = SETUP_HEADERS + extra)))
 
   /** What `GET /v1/setup` answers; [timeZone] once tafs cloud set a new account's zone from this phone's. */
   data class SetupRead(val setup: CloudSetup?, val tools: CoachTools?, val start: CoachStart?, val timeZone: String? = null)
@@ -1538,6 +1544,12 @@ class TafsCloud(
 
   companion object {
     const val DEFAULT_URL = "https://cloud.tafs.kiff.dev"
+
+    /**
+     * What every `GET /v1/setup` says: this app checks the account's item tools as tafs cloud connects them (`batchMatches`,
+     * `ITEM_TOOLS`), so tafs cloud may add them. Only a build that holds that check sends it.
+     */
+    val SETUP_HEADERS: Map<String, String> = mapOf("X-Tafs-Item-Tools" to "1")
 
     /**
      * `GET /v1/tafs/{id}/items`, and with a cursor the page after it: the id as a path part, the cursor as a query value, each

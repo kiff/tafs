@@ -16,6 +16,9 @@ import bot.tafs.app.kiff.WordLine
 import bot.tafs.app.model.Res
 import bot.tafs.app.views.ProfileWordsLines
 import bot.tafs.app.views.QuestionsCard
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -37,16 +40,16 @@ import org.robolectric.annotation.GraphicsMode
 class RtlCardLinesTest {
   @get:Rule val compose = createComposeRule()
 
-  /** The shared file's `align` cases: the screen's language, the line, and the side it sits on. */
-  private val cases = listOf(
-    Triple("ar", "aemet.es", ResolvedTextDirection.Rtl),
-    Triple("ar", "أوافق", ResolvedTextDirection.Rtl),
-    Triple("ar", "Open a page: يفتح صفحات على aemet.es.", ResolvedTextDirection.Rtl),
-    Triple("he", "20 calls a day", ResolvedTextDirection.Rtl),
-    Triple("ur", "Invoice-bot", ResolvedTextDirection.Rtl),
-    Triple("en", "ملخص طقس مدريد", ResolvedTextDirection.Ltr),
-    Triple("fr", "aemet.es", ResolvedTextDirection.Ltr),
-  )
+  /**
+   * The shared file's `align` cases, read from contracts/flows/rtl-lines.json itself, so a case added there runs here the day it
+   * lands: the screen's language, the line, and the side every paragraph of it sits on (right is right to left).
+   */
+  private val cases: List<Triple<String, String, ResolvedTextDirection>> =
+    bot.tafs.app.kiff.KiffClient.json.parseToJsonElement(java.io.File("../../contracts/flows/rtl-lines.json").readText())
+      .jsonObject.getValue("align").jsonObject.getValue("cases").jsonArray.map { it.jsonObject }.map { c ->
+        val side = c.getValue("side").jsonPrimitive.content
+        Triple(c.getValue("lang").jsonPrimitive.content, c.getValue("line").jsonPrimitive.content, if (side == "right") ResolvedTextDirection.Rtl else ResolvedTextDirection.Ltr)
+      }
 
   private fun direction(language: String) = if (Res.rightToLeft(language)) LayoutDirection.Rtl else LayoutDirection.Ltr
 
@@ -59,29 +62,40 @@ class RtlCardLinesTest {
     compose.waitForIdle()
   }
 
-  /** How [text]'s first paragraph was laid out on screen. */
-  private fun laidOut(text: String): ResolvedTextDirection {
+  /**
+   * How every paragraph of [text] was laid out on screen, one direction each, read at each paragraph's first character (a
+   * paragraph ends at a bidi class B character, as the shared flow counts them).
+   */
+  private fun laidOut(text: String): List<ResolvedTextDirection> {
     val layouts = mutableListOf<TextLayoutResult>()
     compose.onNodeWithText(text).fetchSemanticsNode().config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
-    return layouts.single().getParagraphDirection(0)
+    val layout = layouts.single()
+    val starts = listOf(0) + text.indices.filter { Character.getDirectionality(text[it]) == Character.DIRECTIONALITY_PARAGRAPH_SEPARATOR }.map { it + 1 }
+    return starts.filter { it < text.length }.map { layout.getParagraphDirection(it) }
+  }
+
+  /** Every paragraph of [line] sits on [side], the Latin one in an Arabic line too. */
+  private fun assertSide(language: String, line: String, side: ResolvedTextDirection) {
+    val got = laidOut(line)
+    assertEquals("$language: $line (${got.size} paragraphs)", List(got.size) { side }, got)
   }
 
   /** KIFF's words on an access approval card: every case, each line in the screen's direction. */
   @Test fun anAccessCardsLinesSitOnTheScreensSide() {
     val rtl = cases.filter { direction(it.first) == LayoutDirection.Rtl }
     show(LayoutDirection.Rtl) { ProfileWordsLines(ProfileWords("p", "w", rtl.map { WordLine(op = "open_page", kind = "does", text = it.second) })) }
-    rtl.forEach { (language, line, side) -> assertEquals("$language: $line", side, laidOut(line)) }
+    rtl.forEach { (language, line, side) -> assertSide(language, line, side) }
   }
 
   @Test fun inALeftToRightLanguageTheyReadLeftToRight() {
     val ltr = cases.filter { direction(it.first) == LayoutDirection.Ltr }
     show(LayoutDirection.Ltr) { ProfileWordsLines(ProfileWords("p", "w", ltr.map { WordLine(op = "open_page", kind = "does", text = it.second) })) }
-    ltr.forEach { (language, line, side) -> assertEquals("$language: $line", side, laidOut(line)) }
+    ltr.forEach { (language, line, side) -> assertSide(language, line, side) }
   }
 
   /** A site the person typed as their answer sits at the right in Arabic, as an Arabic answer does (177 on an Arabic phone). */
   @Test fun aLatinAnswerSitsOnTheScreensSide() {
     show(LayoutDirection.Rtl) { QuestionsCard(SetupComponent(type = "questions", id = "q1"), answered = "aemet.es", error = null, onAnswer = { _, _, _ -> }) }
-    assertEquals(ResolvedTextDirection.Rtl, laidOut("aemet.es"))
+    assertSide("ar", "aemet.es", ResolvedTextDirection.Rtl)
   }
 }

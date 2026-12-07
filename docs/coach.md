@@ -897,7 +897,14 @@ tools are `to_give` (`coachToolsStep` in `coach.ts`):
   (`CardStepCheck.batchMatches`, as the iPhone's): each connection one of the step's tools (its `name` the tool's), `url` and
   `audience` both `/v1/mcp` at the address the app reads tafs cloud at (`TafsCloud.mcpUrl`), `control: true`, `mode: verify`,
   only the keys tafs cloud writes (`read_only` and `replace` only as true); anything else, a tool twice or an empty batch, and
-  Start signs nothing and says the step changed. A later Give holds its batch the same way once tafs cloud marks the step
+  Start signs nothing and says the step changed. **The account's four item tools** (`tafs_create_item`, `tafs_update_item`,
+  `tafs_list_items`, `tafs_read_item`), which tafs cloud adds to the batch and to the step's "Keep your tafs' items" group while
+  they're missing, are the one exception, and only as tafs cloud names them (`CardStepCheck.ITEM_TOOLS`): each under its own
+  name with its upstream tool beside it (`create_item`…), `url` and `audience` both tafs cloud's items server beside Coach's
+  (`/v1/mcp` → `/v1/items/mcp`, from the same address, never from the body), `read_only: true` on the two reads and on no write.
+  An item tool at Coach's server, a Coach tool at the items server, or a fifth item name is a mismatch (`CardStepTest`).
+  tafs cloud adds the item tools only for an app that says it holds this check: Android sends `X-Tafs-Item-Tools: 1` on every
+  `GET /v1/setup` (`TafsCloud.SETUP_HEADERS`, `SetupItemToolsHeaderTest`), and a build without it gets Coach's tools alone. A later Give holds its batch the same way once tafs cloud marks the step
   (`CoachTools.batchSigns`). The phone signs the very requests it read and showed, with no second
   read. **Coach's Cards are signed only as KIFF's preview words them** (`CoachCardDraft.unworded`, the iPhone's
   `KIFFClient.cardsUnworded`; `CoachStartTest`, `CoachStartTogetherTest`): Start isn't offered and Give signs nothing, the
