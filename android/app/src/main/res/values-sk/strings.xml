@@ -1056,8 +1056,8 @@
     <string name="common_copy">Kopírovať</string>
     <string name="common_could_not_read_why">%1$s sa nepodarilo načítať: %2$s</string>
     <string name="common_details">Podrobnosti</string>
-    <string name="common_didnt_go_through">%1$s neprešlo. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s neprešlo: nebolo potvrdené.</string>
+    <string name="common_didnt_go_through">„%1$s“ neprešlo. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">„%1$s“ neprešlo: nebolo potvrdené.</string>
     <string name="common_done">Hotovo</string>
     <string name="common_hide_the_list">Skryť zoznam</string>
     <string name="common_less">Menej</string>

@@ -1056,8 +1056,8 @@
     <string name="common_copy">Kopiuj</string>
     <string name="common_could_not_read_why">Nie udało się odczytać: %1$s: %2$s</string>
     <string name="common_details">Szczegóły</string>
-    <string name="common_didnt_go_through">%1$s: nie powiodło się. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s: nie powiodło się: nie zostało potwierdzone.</string>
+    <string name="common_didnt_go_through">„%1$s” nie powiodło się. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">„%1$s” nie powiodło się: nie zostało potwierdzone.</string>
     <string name="common_done">Gotowe</string>
     <string name="common_hide_the_list">Ukryj listę</string>
     <string name="common_less">Mniej</string>

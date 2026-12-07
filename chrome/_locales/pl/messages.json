@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "Nie udało się odczytać Twoich tafów. Spróbuj ponownie." },
   "unpair": { "message": "Usuń powiązanie z tym Chrome" },
   "unpair_confirm": { "message": "Usunąć powiązanie tego Chrome? Twoje tafs nie będą mogły go używać, dopóki nie powiążesz go ponownie." },
-  "unpair_not_done": { "message": "$WHAT$: nie powiodło się. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "„$WHAT$” nie powiodło się. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "Usuń powiązanie" },
   "unpaired": { "message": "Ten Chrome nie jest już powiązany. Powiąż go ponownie w aplikacji tafs na telefonie." },
   "waiting": { "message": "Czekam na tafs" },

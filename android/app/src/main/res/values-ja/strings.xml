@@ -957,8 +957,8 @@
     <string name="common_copy">コピー</string>
     <string name="common_could_not_read_why">%1$sを読み込めませんでした：%2$s</string>
     <string name="common_details">詳細</string>
-    <string name="common_didnt_go_through">%1$sは完了しませんでした。%2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$sは完了しませんでした：確認されませんでした。</string>
+    <string name="common_didnt_go_through">「%1$s」は完了しませんでした。%2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">「%1$s」は完了しませんでした：確認されませんでした。</string>
     <string name="common_done">完了</string>
     <string name="common_hide_the_list">リストを隠す</string>
     <string name="common_less">閉じる</string>

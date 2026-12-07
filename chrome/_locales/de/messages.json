@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "Deine tafs konnten nicht gelesen werden. Versuch es noch einmal." },
   "unpair": { "message": "Diesen Chrome entkoppeln" },
   "unpair_confirm": { "message": "Dieses Chrome entkoppeln? Deine tafs können es erst wieder nutzen, wenn du es erneut koppelst." },
-  "unpair_not_done": { "message": "$WHAT$ hat nicht geklappt. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "„$WHAT$“ hat nicht geklappt. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "Entkoppeln" },
   "unpaired": { "message": "Dieses Chrome ist nicht mehr gekoppelt. Kopple es erneut in der tafs-App auf deinem Handy." },
   "waiting": { "message": "Warten auf tafs" },

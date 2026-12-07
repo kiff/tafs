@@ -990,8 +990,8 @@
     <string name="common_copy">Копирај</string>
     <string name="common_could_not_read_why">%1$s не можеше да се прочита: %2$s</string>
     <string name="common_details">Детали</string>
-    <string name="common_didnt_go_through">%1$s не помина. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s не помина: не беше потврдено.</string>
+    <string name="common_didnt_go_through">„%1$s“ не помина. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">„%1$s“ не помина: не беше потврдено.</string>
     <string name="common_done">Готово</string>
     <string name="common_hide_the_list">Скриј ја листата</string>
     <string name="common_less">Помалку</string>

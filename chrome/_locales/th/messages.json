@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "อ่าน tafs ของคุณไม่ได้ ลองอีกครั้ง" },
   "unpair": { "message": "ยกเลิกการจับคู่ Chrome นี้" },
   "unpair_confirm": { "message": "เลิกจับคู่ Chrome นี้หรือไม่ taf ของคุณจะใช้ไม่ได้จนกว่าคุณจะจับคู่ใหม่" },
-  "unpair_not_done": { "message": "$WHAT$ไม่สำเร็จ $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "“$WHAT$” ไม่สำเร็จ $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "ยกเลิกการจับคู่" },
   "unpaired": { "message": "Chrome นี้ไม่ได้จับคู่อยู่แล้ว จับคู่ใหม่จากแอป tafs บนโทรศัพท์ของคุณ" },
   "waiting": { "message": "กำลังรอ tafs" },

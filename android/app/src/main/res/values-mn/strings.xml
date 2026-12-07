@@ -990,8 +990,8 @@
     <string name="common_copy">Хуулах</string>
     <string name="common_could_not_read_why">%1$s-ийг уншиж чадсангүй: %2$s</string>
     <string name="common_details">Дэлгэрэнгүй</string>
-    <string name="common_didnt_go_through">%1$s амжилтгүй болсон. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s амжилтгүй болсон: баталгаажаагүй.</string>
+    <string name="common_didnt_go_through">“%1$s” амжилтгүй болсон. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">“%1$s” амжилтгүй болсон: баталгаажаагүй.</string>
     <string name="common_done">Болсон</string>
     <string name="common_hide_the_list">Жагсаалтыг нуух</string>
     <string name="common_less">Цөөн</string>

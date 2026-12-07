@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "Вашите tafs не можеа да се прочитаат. Обидете се повторно." },
   "unpair": { "message": "Раздвои го овој Chrome" },
   "unpair_confirm": { "message": "Да се раскине ли спарувањето на овој Chrome? Вашите tafs нема да можат да го користат додека повторно не го спарите." },
-  "unpair_not_done": { "message": "$WHAT$ не помина. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "„$WHAT$“ не помина. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "Раздвои" },
   "unpaired": { "message": "Овој Chrome повеќе не е спарен. Спарете го повторно од апликацијата tafs на телефонот." },
   "waiting": { "message": "Се чека tafs" },

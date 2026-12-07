@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "לא ניתן היה לקרוא את ה-tafs שלך. נסה שוב." },
   "unpair": { "message": "ביטול הצימוד של ה-Chrome הזה" },
   "unpair_confirm": { "message": "לבטל את הצימוד של ה-Chrome הזה? ה-tafs שלך לא יוכלו להשתמש בו עד שתצמיד אותו שוב." },
-  "unpair_not_done": { "message": "$WHAT$ לא עבר. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "«⁨$WHAT$⁩» לא עבר. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "ביטול צימוד" },
   "unpaired": { "message": "ה-Chrome הזה כבר לא מצומד. צמד אותו שוב מאפליקציית tafs בטלפון." },
   "waiting": { "message": "ממתין ל-tafs" },

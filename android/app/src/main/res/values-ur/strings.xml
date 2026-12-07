@@ -990,8 +990,8 @@
     <string name="common_copy">کاپی کریں</string>
     <string name="common_could_not_read_why">%1$s پڑھا نہیں جا سکا: %2$s</string>
     <string name="common_details">تفصیل</string>
-    <string name="common_didnt_go_through">%1$s مکمل نہیں ہوا۔ %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s مکمل نہیں ہوا: اس کی تصدیق نہیں ہوئی۔</string>
+    <string name="common_didnt_go_through">«⁨%1$s⁩» مکمل نہیں ہوا۔ %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">«⁨%1$s⁩» مکمل نہیں ہوا: اس کی تصدیق نہیں ہوئی۔</string>
     <string name="common_done">ہو گیا</string>
     <string name="common_hide_the_list">فہرست چھپائیں</string>
     <string name="common_less">کم</string>

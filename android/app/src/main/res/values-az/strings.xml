@@ -990,8 +990,8 @@
     <string name="common_copy">Kopyalayın</string>
     <string name="common_could_not_read_why">%1$s oxuna bilmədi: %2$s</string>
     <string name="common_details">Təfərrüatlar</string>
-    <string name="common_didnt_go_through">%1$s alınmadı. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s alınmadı: təsdiqlənmədi.</string>
+    <string name="common_didnt_go_through">«%1$s» alınmadı. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">«%1$s» alınmadı: təsdiqlənmədi.</string>
     <string name="common_done">Hazırdır</string>
     <string name="common_hide_the_list">Siyahını gizlədin</string>
     <string name="common_less">Az</string>

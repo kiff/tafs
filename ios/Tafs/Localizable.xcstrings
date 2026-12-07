@@ -245827,259 +245827,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يتم %1$@. %2$@"
+            "value": "لم يكتمل «⁨%1$@⁩». %2$@"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ alınmadı. %2$@"
+            "value": "«%1$@» alınmadı. %2$@"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ не мина. %2$@"
+            "value": "„%1$@“ не мина. %2$@"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ সম্পন্ন হয়নি। %2$@"
+            "value": "«%1$@» সম্পন্ন হয়নি। %2$@"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ no s'ha completat. %2$@"
+            "value": "«%1$@» no s'ha completat. %2$@"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ neprošlo. %2$@"
+            "value": "„%1$@“ neprošlo. %2$@"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ hat nicht geklappt. %2$@"
+            "value": "„%1$@“ hat nicht geklappt. %2$@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ didn't go through. %2$@"
+            "value": "“%1$@” didn't go through. %2$@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ no se completó. %2$@"
+            "value": "«%1$@» no se completó. %2$@"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: ei õnnestunud. %2$@"
+            "value": "„%1$@” ei õnnestunud. %2$@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ n'a pas abouti. %2$@"
+            "value": "« %1$@ » n'a pas abouti. %2$@"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ לא עבר. %2$@"
+            "value": "«⁨%1$@⁩» לא עבר. %2$@"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ पूरा नहीं हुआ। %2$@"
+            "value": "“%1$@” पूरा नहीं हुआ। %2$@"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ nije prošlo. %2$@"
+            "value": "„%1$@“ nije prošlo. %2$@"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ nem sikerült. %2$@"
+            "value": "„%1$@” nem sikerült. %2$@"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@-ը չանցավ։ %2$@"
+            "value": "«%1$@» գործողությունը չանցավ։ %2$@"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ tidak berhasil. %2$@"
+            "value": "“%1$@” tidak berhasil. %2$@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ non è andato a buon fine. %2$@"
+            "value": "«%1$@» non è andato a buon fine. %2$@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@は完了しませんでした。%2$@"
+            "value": "「%1$@」は完了しませんでした。%2$@"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ ვერ შესრულდა. %2$@"
+            "value": "„%1$@“ ვერ შესრულდა. %2$@"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ មិនបានជោគជ័យទេ។ %2$@"
+            "value": "“%1$@” មិនបានជោគជ័យទេ។ %2$@"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@이(가) 처리되지 않았습니다. %2$@"
+            "value": "“%1$@”이(가) 처리되지 않았습니다. %2$@"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ ບໍ່ສຳເລັດ. %2$@"
+            "value": "“%1$@” ບໍ່ສຳເລັດ. %2$@"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nepavyko (%1$@). %2$@"
+            "value": "„%1$@“ nepavyko. %2$@"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ neizdevās. %2$@"
+            "value": "“%1$@” neizdevās. %2$@"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ не помина. %2$@"
+            "value": "„%1$@“ не помина. %2$@"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ амжилтгүй болсон. %2$@"
+            "value": "“%1$@” амжилтгүй болсон. %2$@"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ सम्पन्न भएन। %2$@"
+            "value": "“%1$@” सम्पन्न भएन। %2$@"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ is niet gelukt. %2$@"
+            "value": "‘%1$@’ is niet gelukt. %2$@"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: nie powiodło się. %2$@"
+            "value": "„%1$@” nie powiodło się. %2$@"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ não foi concluído. %2$@"
+            "value": "«%1$@» não foi concluído. %2$@"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ não foi concluído. %2$@"
+            "value": "«%1$@» não foi concluído. %2$@"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ nu a reușit. %2$@"
+            "value": "„%1$@” nu a reușit. %2$@"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ neprešlo. %2$@"
+            "value": "„%1$@“ neprešlo. %2$@"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ ni uspelo. %2$@"
+            "value": "»%1$@« ni uspelo. %2$@"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ nuk kaloi. %2$@"
+            "value": "“%1$@” nuk kaloi. %2$@"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ nije prošlo. %2$@"
+            "value": "„%1$@“ nije prošlo. %2$@"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ไม่สำเร็จ %2$@"
+            "value": "“%1$@” ไม่สำเร็จ %2$@"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ geçmedi. %2$@"
+            "value": "“%1$@” geçmedi. %2$@"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ gerçekleşmedi. %2$@"
+            "value": "“%1$@” gerçekleşmedi. %2$@"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ مکمل نہیں ہوا۔ %2$@"
+            "value": "«⁨%1$@⁩» مکمل نہیں ہوا۔ %2$@"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ không thành công. %2$@"
+            "value": "“%1$@” không thành công. %2$@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@未成功。%2$@"
+            "value": "「%1$@」未成功。%2$@"
           }
         }
       }
@@ -246090,259 +246090,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يتم %1$@: لم يتم التأكيد."
+            "value": "لم يكتمل «⁨%1$@⁩»: لم يتم التأكيد."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ alınmadı: təsdiqlənmədi."
+            "value": "«%1$@» alınmadı: təsdiqlənmədi."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ не мина: не беше потвърдено."
+            "value": "„%1$@“ не мина: не беше потвърдено."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ সম্পন্ন হয়নি: নিশ্চিত হয়নি।"
+            "value": "«%1$@» সম্পন্ন হয়নি: নিশ্চিত হয়নি।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ no s'ha completat: no s'ha confirmat."
+            "value": "«%1$@» no s'ha completat: no s'ha confirmat."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ neprošlo: nebylo potvrzeno."
+            "value": "„%1$@“ neprošlo: nebylo potvrzeno."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ hat nicht geklappt: Es wurde nicht bestätigt."
+            "value": "„%1$@“ hat nicht geklappt: Es wurde nicht bestätigt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ didn't go through: it wasn't confirmed."
+            "value": "“%1$@” didn't go through: it wasn't confirmed."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ no se completó: no se confirmó."
+            "value": "«%1$@» no se completó: no se confirmó."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: ei õnnestunud, seda ei kinnitatud."
+            "value": "„%1$@” ei õnnestunud: seda ei kinnitatud."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ n'a pas abouti : ce n'a pas été confirmé."
+            "value": "« %1$@ » n'a pas abouti : ce n'a pas été confirmé."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ לא עבר: הוא לא אושר."
+            "value": "«⁨%1$@⁩» לא עבר: הוא לא אושר."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ पूरा नहीं हुआ: उसकी पुष्टि नहीं हुई।"
+            "value": "“%1$@” पूरा नहीं हुआ: उसकी पुष्टि नहीं हुई।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ nije prošlo: nije potvrđeno."
+            "value": "„%1$@“ nije prošlo: nije potvrđeno."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ nem sikerült: nem lett megerősítve."
+            "value": "„%1$@” nem sikerült: nem lett megerősítve."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@-ը չանցավ․ չհաստատվեց։"
+            "value": "«%1$@» գործողությունը չանցավ․ չհաստատվեց։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ tidak berhasil: belum dikonfirmasi."
+            "value": "“%1$@” tidak berhasil: belum dikonfirmasi."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ non è andato a buon fine: non è stato confermato."
+            "value": "«%1$@» non è andato a buon fine: non è stato confermato."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@は完了しませんでした：確認されませんでした。"
+            "value": "「%1$@」は完了しませんでした：確認されませんでした。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ ვერ შესრულდა: არ დადასტურდა."
+            "value": "„%1$@“ ვერ შესრულდა: არ დადასტურდა."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ មិនបានជោគជ័យទេ៖ វាមិនត្រូវបានបញ្ជាក់ទេ។"
+            "value": "“%1$@” មិនបានជោគជ័យទេ៖ វាមិនត្រូវបានបញ្ជាក់ទេ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@이(가) 처리되지 않았습니다: 확인되지 않았습니다."
+            "value": "“%1$@”이(가) 처리되지 않았습니다: 확인되지 않았습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ ບໍ່ສຳເລັດ: ບໍ່ໄດ້ຮັບການຢືນຢັນ."
+            "value": "“%1$@” ບໍ່ສຳເລັດ: ບໍ່ໄດ້ຮັບການຢືນຢັນ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nepavyko (%1$@): nepatvirtinta."
+            "value": "„%1$@“ nepavyko: nepatvirtinta."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ neizdevās: tas netika apstiprināts."
+            "value": "“%1$@” neizdevās: tas netika apstiprināts."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ не помина: не беше потврдено."
+            "value": "„%1$@“ не помина: не беше потврдено."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ амжилтгүй болсон: баталгаажаагүй."
+            "value": "“%1$@” амжилтгүй болсон: баталгаажаагүй."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ सम्पन्न भएन: पुष्टि भएन।"
+            "value": "“%1$@” सम्पन्न भएन: पुष्टि भएन।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ is niet gelukt: het is niet bevestigd."
+            "value": "‘%1$@’ is niet gelukt: het is niet bevestigd."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@: nie powiodło się: nie zostało potwierdzone."
+            "value": "„%1$@” nie powiodło się: nie zostało potwierdzone."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ não foi concluído: não foi confirmado."
+            "value": "«%1$@» não foi concluído: não foi confirmado."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ não foi concluído: não foi confirmado."
+            "value": "«%1$@» não foi concluído: não foi confirmado."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ nu a reușit: nu a fost confirmat."
+            "value": "„%1$@” nu a reușit: nu a fost confirmat."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ neprešlo: nebolo potvrdené."
+            "value": "„%1$@“ neprešlo: nebolo potvrdené."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ ni uspelo: ni bilo potrjeno."
+            "value": "»%1$@« ni uspelo: ni bilo potrjeno."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ nuk kaloi: nuk u konfirmua."
+            "value": "“%1$@” nuk kaloi: nuk u konfirmua."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ nije prošlo: nije potvrđeno."
+            "value": "„%1$@“ nije prošlo: nije potvrđeno."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ไม่สำเร็จ: ยังไม่ได้รับการยืนยัน"
+            "value": "“%1$@” ไม่สำเร็จ: ยังไม่ได้รับการยืนยัน"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ geçmedi: ol tassyklanmady."
+            "value": "“%1$@” geçmedi: ol tassyklanmady."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ gerçekleşmedi: onaylanmadı."
+            "value": "“%1$@” gerçekleşmedi: onaylanmadı."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ مکمل نہیں ہوا: اس کی تصدیق نہیں ہوئی۔"
+            "value": "«⁨%1$@⁩» مکمل نہیں ہوا: اس کی تصدیق نہیں ہوئی۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ không thành công: chưa được xác nhận."
+            "value": "“%1$@” không thành công: chưa được xác nhận."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@未成功：尚未確認。"
+            "value": "「%1$@」未成功：尚未確認。"
           }
         }
       }

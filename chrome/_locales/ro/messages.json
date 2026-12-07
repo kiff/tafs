@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "Nu s-au putut citi tafs-urile dvs. Încercați din nou." },
   "unpair": { "message": "Disociați acest Chrome" },
   "unpair_confirm": { "message": "Dezasociați acest Chrome? tafs-urile dvs. nu îl vor putea folosi până nu îl asociați din nou." },
-  "unpair_not_done": { "message": "$WHAT$ nu a reușit. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "„$WHAT$” nu a reușit. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "Disociați" },
   "unpaired": { "message": "Acest Chrome nu mai este asociat. Asociați-l din nou din aplicația tafs de pe telefon." },
   "waiting": { "message": "Se așteaptă tafs" },

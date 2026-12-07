@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "آپ کے tafs پڑھے نہیں جا سکے۔ دوبارہ کوشش کریں۔" },
   "unpair": { "message": "اس Chrome کا جوڑ ختم کریں" },
   "unpair_confirm": { "message": "اس Chrome کا جوڑ ختم کریں؟ دوبارہ جوڑنے تک آپ کے tafs اسے استعمال نہیں کر سکیں گے۔" },
-  "unpair_not_done": { "message": "$WHAT$ مکمل نہیں ہوا۔ $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "«⁨$WHAT$⁩» مکمل نہیں ہوا۔ $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "جوڑ ختم کریں" },
   "unpaired": { "message": "یہ Chrome اب جڑا ہوا نہیں۔ اسے اپنے فون کی tafs ایپ سے دوبارہ جوڑیں۔" },
   "waiting": { "message": "tafs کا انتظار ہے" },

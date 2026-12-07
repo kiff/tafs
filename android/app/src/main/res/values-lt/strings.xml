@@ -1056,8 +1056,8 @@
     <string name="common_copy">Kopijuoti</string>
     <string name="common_could_not_read_why">Nepavyko nuskaityti (%1$s): %2$s</string>
     <string name="common_details">Išsamiau</string>
-    <string name="common_didnt_go_through">Nepavyko (%1$s). %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">Nepavyko (%1$s): nepatvirtinta.</string>
+    <string name="common_didnt_go_through">„%1$s“ nepavyko. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">„%1$s“ nepavyko: nepatvirtinta.</string>
     <string name="common_done">Atlikta</string>
     <string name="common_hide_the_list">Slėpti sąrašą</string>
     <string name="common_less">Mažiau</string>

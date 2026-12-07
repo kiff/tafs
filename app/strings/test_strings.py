@@ -314,6 +314,26 @@ class SharedWords(unittest.TestCase):
                         self.assertEqual(text[max(0, found.start() - 1):found.start()], "\u2066", f"{lang} {key}: isolate {found.group()}")
                         self.assertEqual(text[found.end():found.end() + 1], "\u2069", f"{lang} {key}: close the isolate after {found.group()}")
 
+    def test_what_didnt_go_through_is_quoted_in_each_languages_own_marks(self):
+        # {what} is the prompt the person signed or a title ("Pair Pixel 8?", "Unpair Office Chrome", a card's title), so
+        # the line names it as a quotation, whatever its grammar: never "Pair Pixel 8? didn't go through" nor an imperative
+        # as a subject. Each language uses its own marks, as its other lines do (docs/languages.md). In ar, he and ur the
+        # quoted span is a first-strong isolate, so a left-to-right name in it keeps its order.
+        marks = {"en": "“”", "de": "„“", "es": "«»", "it": "«»", "pt": "«»", "nl": "‘’", "pl": "„”", "ko": "“”",
+                 "ja": "「」", "et": "„”", "el": "«»", "lt": "„“", "lv": "“”", "cs": "„“", "sk": "„“", "sl": "»«", "hu": "„”",
+                 "ro": "„”", "bg": "„“", "hr": "„“", "tr": "“”", "id": "“”", "vi": "“”", "th": "“”", "zh-Hant": "「」",
+                 "sr-Latn": "„“", "sq": "“”", "ka": "„“", "hy": "«»", "az": "«»", "bn": "«»", "ca": "«»", "mk": "„“",
+                 "mn": "“”", "ne": "“”", "km": "“”", "lo": "“”", "tk": "“”", "hi": "“”", "ar": "«»", "he": "«»", "ur": "«»"}
+        for lang in self.langs["all"]:
+            if lang == "fr":
+                quoted = "« {what} »"
+            elif lang in ("ar", "he", "ur"):
+                quoted = marks[lang][0] + "\u2068{what}\u2069" + marks[lang][1]
+            else:
+                quoted = marks[lang][0] + "{what}" + marks[lang][1]
+            for key in ("common.didnt_go_through", "common.didnt_go_through_unconfirmed"):
+                self.assertIn(quoted, self.lines[lang][key], f"{lang} {key}: quote {{what}} as {quoted}")
+
     def test_a_macs_own_sentence_sits_beside_the_phones_and_names_the_macs_settings(self):
         # A `*_mac` line that isn't a Touch ID prompt (no "prompt" in its key) is a whole sentence for
         # the Mac: its phone line is beside it, it opens with a capital and ends with a stop, and a

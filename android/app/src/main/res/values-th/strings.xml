@@ -957,8 +957,8 @@
     <string name="common_copy">คัดลอก</string>
     <string name="common_could_not_read_why">อ่าน%1$sไม่ได้: %2$s</string>
     <string name="common_details">รายละเอียด</string>
-    <string name="common_didnt_go_through">%1$sไม่สำเร็จ %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$sไม่สำเร็จ: ยังไม่ได้รับการยืนยัน</string>
+    <string name="common_didnt_go_through">“%1$s” ไม่สำเร็จ %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">“%1$s” ไม่สำเร็จ: ยังไม่ได้รับการยืนยัน</string>
     <string name="common_done">เสร็จแล้ว</string>
     <string name="common_hide_the_list">ซ่อนรายการ</string>
     <string name="common_less">น้อยลง</string>

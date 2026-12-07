@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "tafs를 읽을 수 없습니다. 다시 시도하세요." },
   "unpair": { "message": "이 Chrome 페어링 해제" },
   "unpair_confirm": { "message": "이 Chrome의 페어링을 해제할까요? 다시 페어링할 때까지 tafs가 사용할 수 없습니다." },
-  "unpair_not_done": { "message": "$WHAT$이(가) 처리되지 않았습니다. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "“$WHAT$”이(가) 처리되지 않았습니다. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "페어링 해제" },
   "unpaired": { "message": "이 Chrome은 더 이상 페어링되어 있지 않습니다. 휴대폰의 tafs 앱에서 다시 페어링하세요." },
   "waiting": { "message": "tafs를 기다리는 중" },

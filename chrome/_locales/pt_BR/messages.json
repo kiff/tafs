@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "Não foi possível ler seus tafs. Tente de novo." },
   "unpair": { "message": "Desparear este Chrome" },
   "unpair_confirm": { "message": "Desassociar este Chrome? Seus tafs não poderão usá-lo até você associá-lo de novo." },
-  "unpair_not_done": { "message": "$WHAT$ não foi concluído. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "«$WHAT$» não foi concluído. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "Desassociar" },
   "unpaired": { "message": "Este Chrome não está mais associado. Associe de novo no app tafs no celular." },
   "waiting": { "message": "Aguardando o tafs" },

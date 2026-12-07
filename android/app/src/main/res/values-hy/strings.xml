@@ -990,8 +990,8 @@
     <string name="common_copy">Պատճենեք</string>
     <string name="common_could_not_read_why">%1$s-ը չկարողացավ կարդացվել․ %2$s</string>
     <string name="common_details">Մանրամասներ</string>
-    <string name="common_didnt_go_through">%1$s-ը չանցավ։ %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s-ը չանցավ․ չհաստատվեց։</string>
+    <string name="common_didnt_go_through">«%1$s» գործողությունը չանցավ։ %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">«%1$s» գործողությունը չանցավ․ չհաստատվեց։</string>
     <string name="common_done">Պատրաստ է</string>
     <string name="common_hide_the_list">Թաքցրեք ցանկը</string>
     <string name="common_less">Պակաս</string>

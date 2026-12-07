@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "Jūsų tafs nepavyko perskaityti. Bandykite dar kartą." },
   "unpair": { "message": "Atsieti šį Chrome" },
   "unpair_confirm": { "message": "Atsieti šį „Chrome“? Jūsų tafs negalės jo naudoti, kol vėl jo nesusiesite." },
-  "unpair_not_done": { "message": "Nepavyko ($WHAT$). $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "„$WHAT$“ nepavyko. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "Atsieti" },
   "unpaired": { "message": "Šis „Chrome“ nebėra susietas. Susiekite jį iš naujo „tafs“ programėlėje telefone." },
   "waiting": { "message": "Laukiama „tafs“" },

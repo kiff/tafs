@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "Ձեր tafs-երը չհաջողվեց կարդալ։ Կրկին փորձեք։" },
   "unpair": { "message": "Չեղարկեք այս Chrome-ի զուգակցումը" },
   "unpair_confirm": { "message": "Չեղարկե՞լ այս Chrome-ի զուգակցումը։ Ձեր taf-երը չեն կարողանա օգտագործել այն, մինչև նորից չզուգակցեք։" },
-  "unpair_not_done": { "message": "$WHAT$-ը չանցավ։ $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "«$WHAT$» գործողությունը չանցավ։ $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "Չեղարկեք զուգակցումը" },
   "unpaired": { "message": "Այս Chrome-ն այլևս զուգակցված չէ։ Նորից զուգակցեք հեռախոսի tafs հավելվածից։" },
   "waiting": { "message": "Սպասում ենք tafs-ին" },

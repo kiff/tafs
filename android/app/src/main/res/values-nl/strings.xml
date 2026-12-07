@@ -990,8 +990,8 @@
     <string name="common_copy">Kopiëren</string>
     <string name="common_could_not_read_why">%1$s kon niet worden gelezen: %2$s</string>
     <string name="common_details">Details</string>
-    <string name="common_didnt_go_through">%1$s is niet gelukt. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s is niet gelukt: het is niet bevestigd.</string>
+    <string name="common_didnt_go_through">‘%1$s’ is niet gelukt. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">‘%1$s’ is niet gelukt: het is niet bevestigd.</string>
     <string name="common_done">Klaar</string>
     <string name="common_hide_the_list">De lijst verbergen</string>
     <string name="common_less">Minder</string>
