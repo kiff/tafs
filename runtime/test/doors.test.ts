@@ -4,7 +4,7 @@ import { runInNewContext } from "node:vm";
 import { wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentsError, type Run } from "../src/cloud/agents.js";
-import { coachTool, type Deps, handle, type HTTPEvent, sweepHeld, sweepReplies, type Taf } from "../src/cloud/handler.js";
+import { coachTool, type Deps, handle, type HTTPEvent, itemsReach, sweepHeld, sweepReplies, type Taf } from "../src/cloud/handler.js";
 import type { Device } from "../src/cloud/push.js";
 import type { DoorsConfig } from "../src/cloud/doors/doors.js";
 import { CANT_DO, changeDoors, defang, hadDoor, doorMessage, heldRepliesOf, localPart, parseDoorMessage, plainText, proposalIn, replyText } from "../src/cloud/doors/doors.js";
@@ -4996,5 +4996,24 @@ describe("a taf that has had a door", () => {
     await changeDoors(store, "t_acme", "taf_x", () => []);
     expect(await hadDoor(store, "t_acme", "taf_x")).toBe(true);
     expect(await hadDoor(store, "t_acme", "taf_y")).toBe(false);
+  });
+
+  it("knows a door kept from before the mark existed, once it's removed, and its taf writes outside", async () => {
+    const store = memoryDoorStore(() => new Date("2026-12-07T09:00:00Z"));
+    // A door kept before this rule: in the taf's list, with no mark beside it.
+    await store.put("t_acme#doors#taf_z", { doors: [{ id: "d1", kind: "email", app: "email", open: true }] });
+    expect(await hadDoor(store, "t_acme", "taf_z")).toBe(false);
+    await changeDoors(store, "t_acme", "taf_z", () => []); // removeDoor's write
+    expect(await hadDoor(store, "t_acme", "taf_z")).toBe(true);
+    const taf = { id: "taf_z", name: "z", job: "custom", kiffAgent: "a", nameClaim: "c", created: "2026-12-01T09:00:00Z", tools: [] } as Taf;
+    expect(await itemsReach(taf, "t_acme", store)).toBe("outside");
+  });
+
+  it("marks a door the taf has when its items' reach is read, so removing it later still counts", async () => {
+    const store = memoryDoorStore(() => new Date("2026-12-07T09:00:00Z"));
+    await store.put("t_acme#doors#taf_w", { doors: [{ id: "d1", kind: "email", app: "email", open: true }] });
+    const taf = { id: "taf_w", name: "w", job: "custom", kiffAgent: "a", nameClaim: "c", created: "2026-12-01T09:00:00Z", tools: [] } as Taf;
+    expect(await itemsReach(taf, "t_acme", store)).toBe("outside");
+    expect(await hadDoor(store, "t_acme", "taf_w")).toBe(true);
   });
 });

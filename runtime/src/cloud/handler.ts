@@ -75,7 +75,7 @@ import { attachWhys, coachGuard, CONNECTION_TOOL, OWN_CARD_TOOL, connectsRefused
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { withoutMarks } from "./plain.js";
 import { actOnCase, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
-import { addAPIDoor, addDoor, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, hadDoor, placesOf, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase } from "./doors/doors.js";
+import { addAPIDoor, addDoor, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, hadDoor, markHadDoor, placesOf, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
 import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn } from "./doors/api.js";
 import { type APIDraft, doorKeys } from "./doors/model.js";
@@ -13012,9 +13012,10 @@ async function doorMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
  */
 export async function itemsReach(taf: Taf, tenant: string, doorStore: DoorsDeps["store"] | undefined): Promise<Reach> {
   if (taf.job === SETUP_JOB) return "outside";
-  const doors = doorStore
-    ? ((await doorsOf(doorStore, tenant, taf.id).then((ds) => ds.length, () => 1)) || (await hadDoor(doorStore, tenant, taf.id) ? 1 : 0))
-    : 0;
+  const now = doorStore ? await doorsOf(doorStore, tenant, taf.id).then((ds) => ds.length, () => 1) : 0;
+  // A door it has now is kept as had too, so one kept from before the mark existed leaves it when removed.
+  if (doorStore && now > 0) await markHadDoor(doorStore, tenant, taf.id).catch(() => undefined);
+  const doors = now || (doorStore && await hadDoor(doorStore, tenant, taf.id) ? 1 : 0);
   const versions = Object.values(taf.knobs ?? {});
   return tafReach({
     tools: taf.tools, appEvents: taf.appEvents, doors,
