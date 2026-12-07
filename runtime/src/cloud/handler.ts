@@ -5209,7 +5209,7 @@ async function reportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, message
 /** What a person's export holds: as many of their chats per taf as kiff/agents lists at once. */
 export const EXPORT = { sessionsPerTaf: 1000 } as const;
 
-interface ExportedChat {
+export interface ExportedChat {
   session: string;
   kind: "chat" | "trial";
   started: string;
@@ -5230,11 +5230,20 @@ interface ExportedChat {
  * data as JSON, and `readable`, the same as text.
  */
 async function exportChats(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<unknown> {
-  const mine = ownerKey(me);
   // Who manages which taf (as managesTaf reads it), from KIFF once and only if a taf has cases. A read that fails fails
   // the export, as a chat that can't be read does: an export is complete or it isn't given, never short of a taf's cases.
   let access: ReturnType<typeof readAccess> | undefined;
-  const accessOf = () => (access ??= readAccess(bearer(event), deps.fetch, deps.kiffBase));
+  const data = await exportData(me, () => (access ??= readAccess(bearer(event), deps.fetch, deps.kiffBase)), deps);
+  return { ...data, readable: readableExport(data) };
+}
+
+/**
+ * A person's own data in tafs cloud (exportChats' and the data download's), read with tafs cloud's own access to kiff/agents
+ * and its rows, gated by `accessOf`: what KIFF says this person may use and manage. The route reads it with their session;
+ * the data download, which runs after its request, with the answer read at the person's tap (data-export.ts).
+ */
+export async function exportData(me: KIFFIdentity, accessOf: () => Promise<Map<string, import("./home.js").Access>>, deps: Deps): Promise<ExportData> {
+  const mine = ownerKey(me);
   const manages = async (taf: Taf) => !taf.kiffAgent ? me.capabilities.includes("cards.manage")
     : (await accessOf()).get(taf.kiffAgent)?.manage === true;
   const tafs = (await deps.tafs.list(me.tenantID)).filter((t) => !t.removing);
@@ -5276,11 +5285,18 @@ async function exportChats(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Prom
       ...(items.length ? { items } : {}),
     };
   }));
-  const data = {
+  return {
     exported_at: (deps.now?.() ?? new Date()).toISOString(), account: me.tenantID, person: me.subject,
     tafs: out.filter((t) => t.chats.length || t.notes.length || t.door_cases?.length || t.items?.length),
   };
-  return { ...data, readable: readableExport(data) };
+}
+
+/** What exportData gives: each taf the person has anything with, by its id and name. */
+export interface ExportData {
+  exported_at: string;
+  account: string;
+  person: string;
+  tafs: Array<{ id: string; name: string; chats: ExportedChat[]; notes: Array<{ name: string; text: string; updated: string }>; door_cases?: ExportedCase[]; items?: Array<StoredItem & { earlier: StoredItem[] }> }>;
 }
 
 /** The export as text a person reads: each taf, its chats in order, then their notes. */
