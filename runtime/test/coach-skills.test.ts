@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fifteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@24", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@42", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@76", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@24", "set-up-a-taf@21", "the-dial@9", "the-tafs@2", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@25", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@42", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@76", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@24", "set-up-a-taf@21", "the-dial@9", "the-tafs@2", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -147,9 +147,9 @@ describe("Coach's skills, as files", () => {
       // zero B8: a hosted browser offered in a question card to an account it isn't offered to), and a job at set times on its
       // own that can't keep a schedule yet is said before the owner agrees (B9: a reminder agreed at 9:00, then "works from its chat").
       // draft-the-card at 3,490 (@76), 7 Dec: a browser taf's reads Card carries the job's own count under KIFF's, the limit its
-      // notice says (the owner: "10,000 a day ... what's the purpose at all?"; d-2026-11-29-respectful-use). a-browser-taf stays
-      // under 2,400 (@24): a failed browser call said as its error says, never a guessed cause.
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2330, "connect-an-app": 2520, "draft-the-card": 3490, "name-the-tools": 2160, "a-browser-taf": 2400, "the-dial": 1920 };
+      // notice says (the owner: "10,000 a day ... what's the purpose at all?"; d-2026-11-29-respectful-use). a-browser-taf at 2,500
+      // (@25): a failed browser call said as its error says, never a guessed cause, by Coach and in the taf's instructions, and a consent banner given the least consent.
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2330, "connect-an-app": 2520, "draft-the-card": 3490, "name-the-tools": 2160, "a-browser-taf": 2500, "the-dial": 1920 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -512,6 +512,10 @@ describe("Coach's core", () => {
     expect(card).toContain("a browser tool: the job's count below, over refuse");
     const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
     expect(browser).toContain("A failed browser call is said as its error says, never a guess why (closed, asleep, offline).");
+    // The taf's own words, in the instructions Coach writes for it (Chrome T1, 7 Dec: a pause in the extension came back as
+    // "Chrome didn't answer", then a guessed cause): the taf, not only Coach, names no cause and says a pause as a pause.
+    expect(browser).toContain("its instructions say a failed browser call is told as its answer says, never a guessed cause (busy, stuck, closed, asleep), and a pause because the owner used its tab is told as that: resume it in Chrome's tafs panel; never as \"didn't answer\".");
+    expect(browser).toContain("A cookie or consent banner gets the least consent (reject, continue without accepting), never accept all.");
   });
 
   it("offers a website as a source only in a way the start says is offered", () => {
@@ -817,7 +821,7 @@ describe("Coach's core", () => {
   // A site that refuses the hosted browser (a captcha, a bot check, an empty page) stops that route: Coach never moves the
   // taf to the owner's Chrome to get past it, nor proposes to, and a robots.txt allow isn't the site's permission.
   // 5 Dec, the owner approved the Connect apps screens (work#297): Coach says a fact the screens show in the screens' own
-  // string, or not at all (connect-an-app@42, a-browser-taf@24).
+  // string, or not at all (connect-an-app@42, a-browser-taf@25).
   it("connects for the taf the owner picks, says who keeps a sign-in in Connect apps' words, and keeps Site access Limited, with Full not offered", () => {
     // The Connect apps rules load on demand (connect-for-a-taf), so the skill every setup starts with doesn't grow: it points there.
     expect(COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body).toContain("- Before offering a connection, read_skill connect-for-a-taf.");
