@@ -79,7 +79,7 @@ class RtlCardLinesTest {
     ltr.forEach { (language, line, side) -> assertEquals("$language: $line", side, laidOut(line)) }
   }
 
-  /** A site the person typed as their answer sits at the right in Arabic, as an Arabic answer does (desktop-macos's 177 run). */
+  /** A site the person typed as their answer sits at the right in Arabic, as an Arabic answer does (177 on an Arabic phone). */
   @Test fun aLatinAnswerSitsOnTheScreensSide() {
     show(LayoutDirection.Rtl) { QuestionsCard(SetupComponent(type = "questions", id = "q1"), answered = "aemet.es", error = null, onAnswer = { _, _, _ -> }) }
     assertEquals(ResolvedTextDirection.Rtl, laidOut("aemet.es"))

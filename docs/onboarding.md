@@ -57,7 +57,7 @@ back (`AppSignIn.Failure.refused("unsupported_client")`). The sign-up's email co
    shows once more at the next sign-in. `show: false`, no `welcome` (an older tafs cloud), an error, or no answer within
    1.5 seconds (`WELCOME_WAIT_MS`, a deadline that holds even while a blocking network read hasn't returned): the sheet
    closes onto the app with no celebration. So the decision comes within 2 seconds of the session, never after the
-   account's load (177 showed "You're connected." about 20 seconds late on the owner's phone). The session itself comes as
+   account's load (177 showed "You're connected." about 20 seconds late on a real phone). The session itself comes as
    soon as KIFF allows: back from the browser, the app asks KIFF for it at once, but never sooner than KIFF's interval after
    its last ask, which KIFF would refuse (`slow_down`) and make every later wait 5 seconds longer. The phone keeps nothing, and a sign-out asks again at the next sign-in. The same holds in the sign-in
    sheet and in a sign-in inside tafs (`InAppSignedIn`). iPhone and iPad still keep it per device until they read it too.

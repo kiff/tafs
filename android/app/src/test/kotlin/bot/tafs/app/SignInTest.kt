@@ -356,7 +356,7 @@ class SignInTest {
   /**
    * Back from the browser soon after a poll: KIFF refuses a poll that comes sooner than its interval after the last one
    * (`slow_down`, and it starts its count again), and each `slow_down` adds 5 s to every wait after it. Polling at once
-   * there turned a 5 s wait into 10 s or more on the owner's phone (177: "You're connected." about 20 s after signing in).
+   * there turned a 5 s wait into 10 s or more on a real phone (177: "You're connected." about 20 s after signing in).
    * So the nudge polls as soon as the interval since the last poll allows, never sooner, and the session lands then.
    */
   @Test fun comingBackSoonAfterAPollWaitsOnlyForTheIntervalNotPastIt() = runTest {

@@ -8,7 +8,7 @@ import org.junit.Test
 
 /**
  * Right to left (docs/android-app.md): every drawable that points a way (a chevron, next, previous) mirrors itself, so it
- * points the way the reader reads, except Back (`ic_back`), which points left in every language (the owner's call, 7 Dec); and
+ * points the way the reader reads, except Back (`ic_back`), which points left in every language; and
  * no view draws a Material arrow that doesn't (`Icons.AutoMirrored` is the one that does). A `›` written as text is mirrored by
  * Unicode itself (Bidi_Mirrored): a caret alone in its own text goes through `Caret`, laid out left to right, so it shows as chosen.
  */
@@ -73,8 +73,7 @@ class RtlTest {
   }
 
   /**
-   * The words' own carets in a right-to-left language all point left, set apart: a breadcrumb's "›", a way back's "‹ Back" (the
-   * owner's call, 7 Dec), and a translator's own "‹" (Urdu's view-only line). Left to right they stay as written.
+   * The words' own carets in a right-to-left language all point left, set apart: a breadcrumb's "›", a way back's "‹ Back" and a translator's own "‹" (Urdu's view-only line). Left to right they stay as written.
    */
   @Test fun theWordsChevronsPointTowardsTheLinesEndInARightToLeftLanguage() {
     assertEquals("3 tafs ‹", bot.tafs.app.model.Res.chevrons("3 tafs ›", "ar"))
@@ -88,7 +87,7 @@ class RtlTest {
   }
 
   /**
-   * The 177 chevrons on the owner's OPPO: a "‹" alone in its own text, laid out in the screen's direction, was drawn mirrored as
+   * The 177 chevrons on an Arabic phone: a "‹" alone in its own text, laid out in the screen's direction, was drawn mirrored as
    * "›" (Home's rows). Every caret that stands alone goes through `Caret`, which lays it out left to right; none is a bare Text.
    */
   @Test fun aCaretAloneInItsTextIsLaidOutLeftToRight() {

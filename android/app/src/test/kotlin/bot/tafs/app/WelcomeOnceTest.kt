@@ -105,7 +105,7 @@ class WelcomeOnceTest {
   }
 
   /**
-   * The 177 late welcome (the owner's OPPO: "You're connected." about 20 s after signing in): on a slow network whose read blocks
+   * The 177 late welcome (177 on a real phone: "You're connected." about 20 s after signing in): on a slow network whose read blocks
    * its thread, as a real one does, the decision still lands within 2 s of the session, not when the read returns. Real time,
    * real threads: virtual time can't show a read that can't be cancelled.
    */

@@ -92,7 +92,7 @@ object Res {
 
   /**
    * The words' own carets in a right-to-left language: a breadcrumb's "›" ("Account › Devices"), a way back's "‹" ("‹ Back") and a
-   * translator's own "‹" all point left there, towards the line's end and the way back alike (the owner's call, 7 Dec). Written as
+   * translator's own "‹" all point left there, towards the line's end and the way back alike. Written as
    * a plain "‹", which Android draws as written after words on the same line ([bot.tafs.app.design.Directions.forward]). Left to
    * right they stay as written. Only the words: a value set into them is never touched.
    */

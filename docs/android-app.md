@@ -2426,7 +2426,7 @@ on the left.
 - **Every drawable that points a way mirrors itself** (`android:autoMirrored="true"`: the calendar's previous and next, a Card
   row's chevron, the tablet sidebar's fold), **except Back.** Back (`ic_back`: Calendar's way back to Tafs, Coach's close, a
   taf's page, Setup, the mission log) points left in every language, so going back reads as sliding the page away to the
-  left, right to left too (the owner's call on 177, 7 Dec). `RtlTest` keeps the rules: Back is the one directional drawable
+  left, right to left too. `RtlTest` keeps the rules: Back is the one directional drawable
   without the mirror, and no Material arrow isn't `Icons.AutoMirrored`.
 - **No direction character from a server reaches an approval** (`KiffMapping.visible`): U+202A–U+202E, U+2066–U+2069,
   U+200E/U+200F and U+061C are taken out of what KIFF, a vendor, a taf or tafs cloud sends, wherever it's drawn beside an
@@ -2460,9 +2460,9 @@ on the left.
 - **A row's chevron points towards the line's end** (`forward`, `Directions.forward`/`back`): "›" left to right, "‹" right to
   left, for every row and line that opens something (Files, a brief's evidence, a record's case, Home's jobs) and the split
   view's fold handle, written as the plain glyph. After words on the same line Android draws it as written. Alone in its own
-  text it would be laid out in the screen's direction and drawn mirrored (177's "‹" on Home's rows showed as "›" on the owner's
+  text it would be laid out in the screen's direction and drawn mirrored (177's "‹" on Home's rows showed as "›" on an Arabic
   phone), so a lone caret goes through `Caret`, which lays it out left to right. No direction marks: on the emulator a "‹"
-  between left-to-right marks, or in an isolate, was drawn as "›" after Arabic words (a probe of 15 forms, 7 Dec). A way back
+  between left-to-right marks, or in an isolate, was drawn as "›" after Arabic words (a probe of 15 forms). A way back
   written as text ("‹ Brief", `goBack`) points left in every language, as Back does; an arrow to the next thing (`arrow`) is
   "→" left to right and "←" right to left. `RtlTest` refuses a caret or an arrow written in a view's string and a lone caret
   outside `Caret`. The shared words keep their carets as written ("3 tafs ›", "Account › Devices", "‹ Back"); in a
@@ -2471,7 +2471,7 @@ on the left.
   `ProfileWordsLines`, the connection's text, what the fingerprint signs), a draft's Card lines (`DraftCardsView`), and a
   question card's lines and its answer (`QuestionsCard`) take the screen's direction, never their own first letter. So
   "Open a page: يفتح صفحات على aemet.es." reads right to left with its parts in order, and a site typed as an answer sits at the
-  right in Arabic, as an Arabic answer does (177 on an Arabic phone, 7 Dec). `RtlCardLinesTest` runs the shared rtl-lines flow's
+  right in Arabic, as an Arabic answer does (177 on an Arabic phone). `RtlCardLinesTest` runs the shared rtl-lines flow's
   `align` cases on them.
 - **Account's rows read in the screen's direction** (`Action`, `Value`): a row that is a Latin name alone ("Chrome") starts at
   the start of a right-to-left list, and a short value ("متوقف") never breaks mid-word beside a long label: the label wraps.
