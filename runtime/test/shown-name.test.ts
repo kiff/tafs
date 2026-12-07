@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { shownNameOf } from "../src/cloud/kiff.js";
 
@@ -23,5 +24,21 @@ describe("shownNameOf", () => {
     for (const v of ["", "   ", "\u200D", "\uFE0F", "\u0301\u0301", "\u2800", "a".repeat(81), 42, undefined, null]) {
       expect(shownNameOf(v)).toBeUndefined();
     }
+  });
+});
+
+// vectors/shown-name.json: the same rule as cases KIFF's tenant.ParseShownName reads too, from a byte-for-byte copy in kiff/cloud.
+const vector = JSON.parse(readFileSync(new URL("../../vectors/shown-name.json", import.meta.url), "utf8")) as {
+  cases: { id: string; in: string; shown: string | null }[];
+};
+
+describe("a shown name, as KIFF keeps it (vectors/shown-name.json)", () => {
+  it.each(vector.cases.map((c) => [c.id, c] as const))("%s", (_, c) => {
+    expect(shownNameOf(c.in) ?? null).toBe(c.shown);
+  });
+
+  it("has each id once", () => {
+    const ids = vector.cases.map((c) => c.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });
