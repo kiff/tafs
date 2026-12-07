@@ -1,5 +1,5 @@
 {
-  "export.download_about": "チャット、メモ、ファイル、承認とデバイス、そしてアカウントのtafs、Card、接続のうちあなたの役割で見られるものを、まとめて1つのダウンロードに。",
+  "export.download_about": "チャットとメモ、承認とデバイス、そしてアカウントのtafs、Card、接続のうちあなたの役割で見られるものを、まとめて1つのダウンロードに。",
   "export.download_leave": "この画面を離れてもかまいません。準備ができたらお知らせします。",
   "export.download_preparing": "データを準備しています…",
   "export.download_ready": "準備完了 · {size}",

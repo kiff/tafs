@@ -1536,7 +1536,7 @@
     <string name="error_signed_out">Von KIFF abgemeldet. Bitte erneut anmelden.</string>
     <string name="error_slow_down">KIFF wurde zu oft gefragt; es wird langsamer.</string>
     <string name="error_youre_signed_out">Du bist abgemeldet. Bitte erneut anmelden.</string>
-    <string name="export_download_about">Deine Chats, Notizen und Dateien, deine Genehmigungen und Geräte und das, was deine Rolle dich von den tafs, Cards und Verbindungen des Kontos sehen lässt, in einem Download.</string>
+    <string name="export_download_about">Deine Chats und Notizen, deine Genehmigungen und Geräte und das, was deine Rolle dich von den tafs, Cards und Verbindungen des Kontos sehen lässt, in einem Download.</string>
     <string name="export_download_leave">Du kannst diesen Bildschirm verlassen. Du erfährst es, sobald alles bereit ist.</string>
     <string name="export_download_preparing">Deine Daten werden vorbereitet…</string>
     <string name="export_download_ready">Bereit · %1$s</string>

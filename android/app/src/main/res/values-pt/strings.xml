@@ -1536,7 +1536,7 @@
     <string name="error_signed_out">Sessão do KIFF terminada. Inicie sessão novamente.</string>
     <string name="error_slow_down">Demasiados pedidos ao KIFF; a abrandar.</string>
     <string name="error_youre_signed_out">A sua sessão está terminada. Inicie sessão novamente.</string>
-    <string name="export_download_about">Os seus chats, notas e ficheiros, as suas aprovações e dispositivos, e o que a sua função lhe permite ver dos tafs, Cards e ligações da conta, numa só transferência.</string>
+    <string name="export_download_about">Os seus chats e notas, as suas aprovações e dispositivos, e o que a sua função lhe permite ver dos tafs, Cards e ligações da conta, numa só transferência.</string>
     <string name="export_download_leave">Pode sair deste ecrã. Receberá um aviso quando estiver pronto.</string>
     <string name="export_download_preparing">A preparar os seus dados…</string>
     <string name="export_download_ready">Pronto · %1$s</string>

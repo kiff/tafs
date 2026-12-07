@@ -1484,7 +1484,7 @@
     <string name="error_signed_out">已登出 KIFF。請重新登入。</string>
     <string name="error_slow_down">向 KIFF 詢問過於頻繁；正在放慢速度。</string>
     <string name="error_youre_signed_out">您已登出。請重新登入。</string>
-    <string name="export_download_about">您的對話、備註和檔案，您的核准和裝置，以及您的角色可查看的帳號 taf、Card 和連線，一次下載。</string>
+    <string name="export_download_about">您的對話和備註，您的核准和裝置，以及您的角色可查看的帳號 taf、Card 和連線，一次下載。</string>
     <string name="export_download_leave">您可以離開這個畫面。準備好時會通知您。</string>
     <string name="export_download_preparing">正在準備您的資料…</string>
     <string name="export_download_ready">已就緒 · %1$s</string>

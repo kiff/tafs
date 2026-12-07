@@ -1536,7 +1536,7 @@
     <string name="error_signed_out">Disconnesso da KIFF. Accedi di nuovo.</string>
     <string name="error_slow_down">Troppe richieste a KIFF; rallento.</string>
     <string name="error_youre_signed_out">Sei disconnesso. Accedi di nuovo.</string>
-    <string name="export_download_about">Le tue chat, note e file, le tue approvazioni e i tuoi dispositivi, e ciò che il tuo ruolo ti permette di vedere dei tafs, delle Card e dei collegamenti dell\'account, in un unico download.</string>
+    <string name="export_download_about">Le tue chat e note, le tue approvazioni e i tuoi dispositivi, e ciò che il tuo ruolo ti permette di vedere dei tafs, delle Card e dei collegamenti dell\'account, in un unico download.</string>
     <string name="export_download_leave">Puoi lasciare questa schermata. Riceverai un avviso quando sarà pronto.</string>
     <string name="export_download_preparing">Preparazione dei tuoi dati…</string>
     <string name="export_download_ready">Pronto · %1$s</string>

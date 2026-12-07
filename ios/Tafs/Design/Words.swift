@@ -2967,7 +2967,7 @@ enum Words {
         static var youreSignedOut: String { Words.line("error.youre_signed_out") }
     }
     enum Export {
-        /// Your chats, notes and files, your approvals and devices, and what your role lets you see of the account's tafs, Cards and connections, in one download.
+        /// Your chats and notes, your approvals and devices, and what your role lets you see of the account's tafs, Cards and connections, in one download.
         static var downloadAbout: String { Words.line("export.download_about") }
         /// You can leave this screen. You'll be told when it's ready.
         static var downloadLeave: String { Words.line("export.download_leave") }

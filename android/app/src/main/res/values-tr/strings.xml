@@ -1536,7 +1536,7 @@
     <string name="error_signed_out">KIFF\'te oturum kapatıldı. Tekrar oturum açın.</string>
     <string name="error_slow_down">KIFF\'e çok sık soruldu; yavaşlanıyor.</string>
     <string name="error_youre_signed_out">Oturumunuz kapalı. Tekrar oturum açın.</string>
-    <string name="export_download_about">Sohbetleriniz, notlarınız ve dosyalarınız, onaylarınız ve cihazlarınız, ayrıca rolünüzün hesabın tafs\'larından, Card\'larından ve bağlantılarından görmenize izin verdikleri, tek bir indirmede.</string>
+    <string name="export_download_about">Sohbetleriniz ve notlarınız, onaylarınız ve cihazlarınız, ayrıca rolünüzün hesabın tafs\'larından, Card\'larından ve bağlantılarından görmenize izin verdikleri, tek bir indirmede.</string>
     <string name="export_download_leave">Bu ekrandan çıkabilirsiniz. Hazır olduğunda size haber verilecek.</string>
     <string name="export_download_preparing">Verileriniz hazırlanıyor…</string>
     <string name="export_download_ready">Hazır · %1$s</string>

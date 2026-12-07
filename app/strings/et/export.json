@@ -1,5 +1,5 @@
 {
-  "export.download_about": "Sinu vestlused, märkmed ja failid, sinu kinnitused ja seadmed ning see, mida sinu roll lubab sul näha konto tafidest, Cardidest ja ühendustest, ühes allalaadimises.",
+  "export.download_about": "Sinu vestlused ja märkmed, sinu kinnitused ja seadmed ning see, mida sinu roll lubab sul näha konto tafidest, Cardidest ja ühendustest, ühes allalaadimises.",
   "export.download_leave": "Võid sellelt ekraanilt lahkuda. Sulle antakse teada, kui see on valmis.",
   "export.download_preparing": "Andmete ettevalmistamine…",
   "export.download_ready": "Valmis · {size}",

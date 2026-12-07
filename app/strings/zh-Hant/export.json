@@ -1,5 +1,5 @@
 {
-  "export.download_about": "您的對話、備註和檔案，您的核准和裝置，以及您的角色可查看的帳號 taf、Card 和連線，一次下載。",
+  "export.download_about": "您的對話和備註，您的核准和裝置，以及您的角色可查看的帳號 taf、Card 和連線，一次下載。",
   "export.download_leave": "您可以離開這個畫面。準備好時會通知您。",
   "export.download_preparing": "正在準備您的資料…",
   "export.download_ready": "已就緒 · {size}",

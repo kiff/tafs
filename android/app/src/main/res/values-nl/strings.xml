@@ -1536,7 +1536,7 @@
     <string name="error_signed_out">Uitgelogd bij KIFF. Je moet opnieuw inloggen.</string>
     <string name="error_slow_down">KIFF te vaak gevraagd; even rustiger aan.</string>
     <string name="error_youre_signed_out">Je bent uitgelogd. Je moet opnieuw inloggen.</string>
-    <string name="export_download_about">Je chats, notities en bestanden, je goedkeuringen en apparaten, en wat je rol je laat zien van de tafs, Cards en koppelingen van het account, in één download.</string>
+    <string name="export_download_about">Je chats en notities, je goedkeuringen en apparaten, en wat je rol je laat zien van de tafs, Cards en koppelingen van het account, in één download.</string>
     <string name="export_download_leave">Je kunt dit scherm verlaten. Je hoort het zodra het klaar is.</string>
     <string name="export_download_preparing">Je gegevens voorbereiden…</string>
     <string name="export_download_ready">Klaar · %1$s</string>

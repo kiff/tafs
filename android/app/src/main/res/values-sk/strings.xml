@@ -1640,7 +1640,7 @@
     <string name="error_signed_out">Ste odhlásení z KIFF. Prihláste sa znova.</string>
     <string name="error_slow_down">KIFF dostal príliš veľa otázok; spomaľujeme.</string>
     <string name="error_youre_signed_out">Ste odhlásení. Prihláste sa znova.</string>
-    <string name="export_download_about">Vaše chaty, poznámky a súbory, vaše schválenia a zariadenia a to, čo vám vaša rola dovoľuje vidieť z tafov, Card a pripojení účtu, v jednom stiahnutí.</string>
+    <string name="export_download_about">Vaše chaty a poznámky, vaše schválenia a zariadenia a to, čo vám vaša rola dovoľuje vidieť z tafov, Card a pripojení účtu, v jednom stiahnutí.</string>
     <string name="export_download_leave">Túto obrazovku môžete opustiť. Keď bude všetko pripravené, dáme vám vedieť.</string>
     <string name="export_download_preparing">Pripravujem vaše údaje…</string>
     <string name="export_download_ready">Pripravené · %1$s</string>

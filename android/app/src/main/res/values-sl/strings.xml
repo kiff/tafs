@@ -1640,7 +1640,7 @@
     <string name="error_signed_out">Odjavljeni ste iz KIFF. Prijavite se znova.</string>
     <string name="error_slow_down">KIFF smo vprašali prepogosto; upočasnjujemo.</string>
     <string name="error_youre_signed_out">Odjavljeni ste. Prijavite se znova.</string>
-    <string name="export_download_about">Vaši klepeti, zapiski in datoteke, vaše odobritve in naprave ter tisto, kar vam vaša vloga dovoli videti od tafov, Card in povezav računa, v enem prenosu.</string>
+    <string name="export_download_about">Vaši klepeti in zapiski, vaše odobritve in naprave ter tisto, kar vam vaša vloga dovoli videti od tafov, Card in povezav računa, v enem prenosu.</string>
     <string name="export_download_leave">Ta zaslon lahko zapustite. Ko bo pripravljeno, boste prejeli obvestilo.</string>
     <string name="export_download_preparing">Pripravljam vaše podatke…</string>
     <string name="export_download_ready">Pripravljeno · %1$s</string>

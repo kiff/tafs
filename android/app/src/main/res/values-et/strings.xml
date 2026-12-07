@@ -1536,7 +1536,7 @@
     <string name="error_signed_out">KIFFist välja logitud. Logi uuesti sisse.</string>
     <string name="error_slow_down">KIFFilt küsiti liiga tihti; aeglustan.</string>
     <string name="error_youre_signed_out">Oled välja logitud. Logi uuesti sisse.</string>
-    <string name="export_download_about">Sinu vestlused, märkmed ja failid, sinu kinnitused ja seadmed ning see, mida sinu roll lubab sul näha konto tafidest, Cardidest ja ühendustest, ühes allalaadimises.</string>
+    <string name="export_download_about">Sinu vestlused ja märkmed, sinu kinnitused ja seadmed ning see, mida sinu roll lubab sul näha konto tafidest, Cardidest ja ühendustest, ühes allalaadimises.</string>
     <string name="export_download_leave">Võid sellelt ekraanilt lahkuda. Sulle antakse teada, kui see on valmis.</string>
     <string name="export_download_preparing">Andmete ettevalmistamine…</string>
     <string name="export_download_ready">Valmis · %1$s</string>

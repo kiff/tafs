@@ -1536,7 +1536,7 @@
     <string name="error_signed_out">KIFF-ээс гарсан. Дахин нэвтэрнэ үү.</string>
     <string name="error_slow_down">KIFF-ээс хэт олон удаа асуусан тул удаашруулж байна.</string>
     <string name="error_youre_signed_out">Та гарсан байна. Дахин нэвтэрнэ үү.</string>
-    <string name="export_download_about">Таны чат, тэмдэглэл, файл, таны зөвшөөрөл, төхөөрөмж, мөн бүртгэлийн taf, Card, холболтоос таны үүрэг харахыг зөвшөөрсөн бүхнийг нэг таталтаар.</string>
+    <string name="export_download_about">Таны чат, тэмдэглэл, таны зөвшөөрөл, төхөөрөмж, мөн бүртгэлийн taf, Card, холболтоос таны үүрэг харахыг зөвшөөрсөн бүхнийг нэг таталтаар.</string>
     <string name="export_download_leave">Та энэ дэлгэцээс гарч болно. Бэлэн болмогц танд мэдэгдэнэ.</string>
     <string name="export_download_preparing">Таны өгөгдлийг бэлтгэж байна…</string>
     <string name="export_download_ready">Бэлэн · %1$s</string>

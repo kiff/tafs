@@ -1588,7 +1588,7 @@
     <string name="error_signed_out">Odjavljeni ste iz KIFF-a. Prijavite se ponovo.</string>
     <string name="error_slow_down">KIFF je pitan prečesto; usporavanje.</string>
     <string name="error_youre_signed_out">Odjavljeni ste. Prijavite se ponovo.</string>
-    <string name="export_download_about">Vaši razgovori, beleške i datoteke, vaša odobrenja i uređaji i ono što vam vaša uloga dozvoljava da vidite od tafova, Cardova i veza naloga, u jednom preuzimanju.</string>
+    <string name="export_download_about">Vaši razgovori i beleške, vaša odobrenja i uređaji i ono što vam vaša uloga dozvoljava da vidite od tafova, Cardova i veza naloga, u jednom preuzimanju.</string>
     <string name="export_download_leave">Možete da napustite ovaj ekran. Dobićete obaveštenje kada bude spremno.</string>
     <string name="export_download_preparing">Priprema vaših podataka…</string>
     <string name="export_download_ready">Spremno · %1$s</string>

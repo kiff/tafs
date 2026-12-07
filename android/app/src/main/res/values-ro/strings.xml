@@ -1588,7 +1588,7 @@
     <string name="error_signed_out">Deconectat de la KIFF. Conectați-vă din nou.</string>
     <string name="error_slow_down">KIFF a fost întrebat prea des; se încetinește.</string>
     <string name="error_youre_signed_out">Sunteți deconectat. Conectați-vă din nou.</string>
-    <string name="export_download_about">Conversațiile, notițele și fișierele dvs., aprobările și dispozitivele dvs., și ce vă lasă rolul să vedeți din tafurile, Cardurile și conexiunile contului, într-o singură descărcare.</string>
+    <string name="export_download_about">Conversațiile și notițele dvs., aprobările și dispozitivele dvs., și ce vă lasă rolul să vedeți din tafurile, Cardurile și conexiunile contului, într-o singură descărcare.</string>
     <string name="export_download_leave">Puteți părăsi acest ecran. Veți primi o notificare când e gata.</string>
     <string name="export_download_preparing">Se pregătesc datele…</string>
     <string name="export_download_ready">Gata · %1$s</string>
