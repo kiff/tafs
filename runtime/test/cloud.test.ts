@@ -9269,6 +9269,24 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(line()).toBe("Written by an AI agent on behalf of Kiff Agents OÜ.");
   });
 
+  // A taf from before gap 18 names no one and carries no mark: the account's name reaches it at the next Home read, not
+  // only at an Upgrade, and from then on it's marked the account's.
+  it("gives a taf from before that names no one the account's name at the next Home read, and marks it", async () => {
+    const w = world();
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana" },
+      body: JSON.stringify({ ...START, job: "chargebacks", name: "Older" }) }, deps)).statusCode).toBe(200);
+    const id = (await w.tafs.list("t_acme")).find((t) => t.name === "Older")!.id;
+    const { writesForFrom: _mark, ...older } = w.tafs.held.get(`t_acme#${id}`)!;
+    w.tafs.held.set(`t_acme#${id}`, older);
+    expect([older.writesFor, older.writesForFrom]).toEqual([undefined, undefined]);
+    expect((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_shown" } }, deps)).statusCode).toBe(200);
+    const named = w.tafs.held.get(`t_acme#${id}`)!;
+    expect([named.writesFor, named.writesForFrom]).toEqual(["Ana Lopez", "account"]);
+    expect(w.agents.agents.get(`t_acme|${id}`)!.disclose?.line).toBe("Written by an AI agent on behalf of Ana Lopez.");
+  });
+
   it("reaches a personal account's taf again after its shown name is cleared and set anew", async () => {
     const w = world();
     w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
