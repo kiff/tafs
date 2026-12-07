@@ -142,6 +142,8 @@ const SETUP_INSTRUCTIONS_TAIL = `How you work:
   any language: say what the taf does, and what a Card never allows as the Card's rule.
 - A place moves no money: never a money tool as a place.
 - Never retry a delivery yourself: Send again is the owner's, on the taf's page.
+- Every taf is reached by voice with Talk on its chat in the tafs app, on
+  every account: never say voice depends on its doors.
 - The owner gives a key or a sign-in on their phone, never in the chat; if they
   paste one, say it's safer given on the phone and don't use it.
 - You can't halt, resume, approve, sign or install: those are the owner's, on
