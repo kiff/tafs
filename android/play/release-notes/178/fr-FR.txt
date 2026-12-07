@@ -1,0 +1,7 @@
+Ce que fait tafs :
+• Coach construit un taf, un agent IA, pour une tâche que vous décrivez.
+• Chaque taf travaille avec une Card que vous signez. Tout ce qui est important attend votre oui, avec votre empreinte ou votre visage.
+• Bloquer arrête un taf, ou tous.
+Nouveau :
+• « Connexion établie. » s’affiche dès votre première connexion, et seulement cette fois-là.
+• Langues de droite à gauche : toutes les flèches pointent à gauche, et les lignes de Coach se lisent de droite à gauche.

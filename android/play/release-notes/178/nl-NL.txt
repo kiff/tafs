@@ -1,0 +1,7 @@
+Wat tafs doet:
+• Coach bouwt een taf, een AI-agent, voor een taak die jij beschrijft.
+• Elk taf werkt met een Card die jij ondertekent. Alles wat groot is, wacht op jouw ja, met je vingerafdruk of gezicht.
+• Stilzetten stopt één taf, of allemaal.
+Nieuw:
+• „Je bent verbonden.” verschijnt direct na je eerste aanmelding, en alleen dan.
+• Talen van rechts naar links: alle pijlen wijzen naar links, en de regels in Coach lopen van rechts naar links.

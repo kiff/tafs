@@ -1,0 +1,7 @@
+Cosa fa tafs:
+• Coach crea un taf, un agente IA, per un'attività che descrivi.
+• Ogni taf lavora con una Card che firmi tu. Tutto ciò che conta aspetta il tuo sì, con la tua impronta o il tuo volto.
+• Bloccare ferma un taf, o tutti.
+Novità:
+• «Connessione riuscita.» compare subito dopo il tuo primo accesso, e solo allora.
+• Lingue da destra a sinistra: tutte le frecce puntano a sinistra e le righe di Coach si leggono da destra a sinistra.
