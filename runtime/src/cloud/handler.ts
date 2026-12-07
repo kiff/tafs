@@ -2544,7 +2544,8 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps): Promise<Rec
       // Only Cards missing (Coach gained tools since its Card was signed): the row says why it asks again.
       // Which tools' Cards this answer's draft carries (`in_draft`): the missing ones when a draft is in it (`card`, or the
       // pair's), none when it carries no draft (only tools to connect, or a pair KIFF couldn't word).
-      coach_tools_step: withItemTools(coachToolsStep(langOf(event), { cardsOnly: !connect && !issued, drafted: card || together ? missingCards : new Set() }), items, langOf(event)),
+      coach_tools_step: withItemTools(coachToolsStep(langOf(event), { cardsOnly: !connect && !issued, drafted: card || together ? missingCards : new Set(),
+        newOnly: !plan.missing.length && issued && items.length > 0 }), items, langOf(event)),
     };
   } catch (err) {
     if (err instanceof KIFFError) {

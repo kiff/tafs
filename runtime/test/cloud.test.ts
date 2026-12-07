@@ -3532,6 +3532,9 @@ describe("Setup (kiff/agents#91)", () => {
     expect(old.coach_tools_step.groups.flatMap((g: { tools: Array<{ tool: string }> }) => g.tools.map((x) => x.tool))).not.toContain("tafs_create_item");
     const first = await tools();
     expect(names(first)).toEqual([...TOOLS.map((t) => t.name), ...ITEM_CONNECTIONS.map((t) => t.name)]);
+    // Coach's own tools missing too: the first ask's words, never "new tools only".
+    expect(first.coach_tools_step.title).toBe("Give Coach its tools");
+    expect(first.coach_tools_step.row).toBe("Coach's tools are waiting for you · Give them");
     expect(first.connect.body.connections.slice(TOOLS.length)).toEqual(itemConnections(ITEM_CONNECTIONS, at, "tafs_op"));
     expect(first.connect.lines).toEqual([...TOOLS.map((t) => t.line), ...ITEM_CONNECTIONS.map((t) => ITEM_LINES[t.name])]);
     // The sheet the apps draw lists them too, as their own group after Coach's, each with its taf's daily limit and in no
@@ -3554,12 +3557,26 @@ describe("Setup (kiff/agents#91)", () => {
     expect(only.state).toBe("to_give");
     expect(names(only)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
     expect(groupsOf(only).at(-1)!.tools.map((x) => x.tool)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
+    // 7 Dec, account A: the step came back as a first ask, every group listed. Now it says what's new, and lists the items
+    // group alone: nothing already given is asked again.
+    expect(groupsOf(only).map((g) => g.name)).toEqual(["Keep your tafs' items"]);
+    expect(only.coach_tools_step).toMatchObject({ title: "Give Coach its new tools", row: "Coach has new tools for your tafs' items · Give them",
+      intro: "New: tools so your tafs keep their items in your Activity. What you gave Coach before is still given." });
     expect(only.card).toBeUndefined();
+    // One of Coach's own tools missing, its Cards in force, the item tools missing: not "new tools only" either.
+    w.account.connections = coach.slice(1);
+    const oneOff = await tools();
+    expect(oneOff.coach_tools_step.title).toBe("Give Coach its tools");
+    expect(groupsOf(oneOff).length).toBe(groupsOf(first).length);
+    w.account.connections = coach;
     // Coach's tools connected, its Cards and the item tools missing: the batch, and the Cards on the read after it is
     // sent (never a standalone draft beside a batch), or with the pair under one fingerprint when that's on.
     w.account.mandates = [];
     const both = await tools();
     expect(names(both)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
+    // Coach's Cards still to sign: not "new tools only". The first ask's words, and every group.
+    expect(both.coach_tools_step.title).toBe("Give Coach its tools");
+    expect(groupsOf(both).length).toBe(groupsOf(first).length);
     expect(both.card).toBeUndefined();
     expect(both.requests).toBeUndefined();
     process.env.TAFS_COACH_START_ONE = "on";
