@@ -1157,7 +1157,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La désactiver met fin à l'appel aussitôt ; le prochain appel vous redemande d'abord."
+            "value": "La désactiver met fin à l'appel aussitôt ; le prochain appel vous redemande d'abord."
           }
         },
         "he": {
@@ -1946,7 +1946,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les alertes sont presque activées : tafs cloud n'a pas répondu (%1$@). Touchez à nouveau Activer les alertes."
+            "value": "Les alertes sont presque activées : tafs cloud n'a pas répondu (%1$@). Touchez à nouveau Activer les alertes."
           }
         },
         "he": {
@@ -9836,7 +9836,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrez tafs pour y répondre : KIFF n'a pas indiqué quelle version vous avez vue."
+            "value": "Ouvrez tafs pour y répondre : KIFF n'a pas indiqué quelle version vous avez vue."
           }
         },
         "he": {
@@ -10099,7 +10099,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrez tafs pour y répondre : ce téléphone ne peut pas signer depuis la notification."
+            "value": "Ouvrez tafs pour y répondre : ce téléphone ne peut pas signer depuis la notification."
           }
         },
         "he": {
@@ -10888,7 +10888,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reconnectez-vous avec KIFF pour activer les alertes : cette connexion ne peut pas signer pour le téléphone."
+            "value": "Reconnectez-vous avec KIFF pour activer les alertes : cette connexion ne peut pas signer pour le téléphone."
           }
         },
         "he": {
@@ -17268,7 +17268,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un remboursement, un renvoi de colis, une réponse qui promet de l'argent : vous êtes prévenu dès qu'il faut votre accord. Sans réponse, c'est non, et la tâche attend."
+            "value": "Un remboursement, un renvoi de colis, une réponse qui promet de l'argent : vous êtes prévenu dès qu'il faut votre accord. Sans réponse, c'est non, et la tâche attend."
           }
         },
         "he": {
@@ -17794,7 +17794,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une app ne répond plus ou une connexion expire : vous le savez en premier."
+            "value": "Une app ne répond plus ou une connexion expire : vous le savez en premier."
           }
         },
         "he": {
@@ -18583,7 +18583,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre montre affiche ce qui vous attend ; vous approuvez sur votre téléphone. Sans alertes, elle reste à jour, mais ne peut pas vous alerter."
+            "value": "Votre montre affiche ce qui vous attend ; vous approuvez sur votre téléphone. Sans alertes, elle reste à jour, mais ne peut pas vous alerter."
           }
         },
         "he": {
@@ -19109,7 +19109,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajoutez d'abord Face ID ou une empreinte dans Réglages : %2$@ approuve avec l'un des deux."
+            "value": "Ajoutez d'abord Face ID ou une empreinte dans Réglages : %2$@ approuve avec l'un des deux."
           }
         },
         "he": {
@@ -19372,7 +19372,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajouter plus tard un visage ou une empreinte met fin à la clé d'approbation de cet appareil : vous devrez alors approuver à nouveau cet appareil."
+            "value": "Ajouter plus tard un visage ou une empreinte met fin à la clé d'approbation de cet appareil : vous devrez alors approuver à nouveau cet appareil."
           }
         },
         "he": {
@@ -22265,7 +22265,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ : délai dépassé. Réessayez."
+            "value": "%1$@ : délai dépassé. Réessayez."
           }
         },
         "he": {
@@ -23054,7 +23054,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Annulé : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt."
+            "value": "Annulé : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt."
           }
         },
         "he": {
@@ -25421,7 +25421,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ ne vous a pas reconnu : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt."
+            "value": "%1$@ ne vous a pas reconnu : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt."
           }
         },
         "he": {
@@ -26210,7 +26210,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configurer un taf nécessite des approbations : Coach vous demande d'approuver ses outils et la Card du taf."
+            "value": "Configurer un taf nécessite des approbations : Coach vous demande d'approuver ses outils et la Card du taf."
           }
         },
         "he": {
@@ -26473,7 +26473,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$@ n'a ni Face ID ni Touch ID : il ne peut pas approuver. Approuvez sur un autre iPhone, iPad ou téléphone Android connecté à votre compte."
+            "value": "%2$@ n'a ni Face ID ni Touch ID : il ne peut pas approuver. Approuvez sur un autre iPhone, iPad ou téléphone Android connecté à votre compte."
           }
         },
         "he": {
@@ -26999,7 +26999,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approbation : %1$@. Windows Hello demande votre code PIN, votre visage ou votre empreinte."
+            "value": "Approbation : %1$@. Windows Hello demande votre code PIN, votre visage ou votre empreinte."
           }
         },
         "he": {
@@ -27788,7 +27788,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vos empreintes ont changé ou n'ont pas été reconnues : ce téléphone ne peut plus approuver tant que vous ne l'approuvez pas à nouveau dans votre navigateur."
+            "value": "Vos empreintes ont changé ou n'ont pas été reconnues : ce téléphone ne peut plus approuver tant que vous ne l'approuvez pas à nouveau dans votre navigateur."
           }
         },
         "he": {
@@ -28051,7 +28051,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre %1$@ a changé ou n'a pas été reconnu : cet appareil ne peut plus approuver tant que vous ne l'approuvez pas à nouveau dans votre navigateur."
+            "value": "Votre %1$@ a changé ou n'a pas été reconnu : cet appareil ne peut plus approuver tant que vous ne l'approuvez pas à nouveau dans votre navigateur."
           }
         },
         "he": {
@@ -28314,7 +28314,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vos empreintes ont changé ou n'ont pas été reconnues : ce téléphone ne peut plus approuver tant que vous ne vous reconnectez pas."
+            "value": "Vos empreintes ont changé ou n'ont pas été reconnues : ce téléphone ne peut plus approuver tant que vous ne vous reconnectez pas."
           }
         },
         "he": {
@@ -29103,7 +29103,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toujours pas ? Écrivez à support@kiff.dev."
+            "value": "Toujours pas ? Écrivez à support@kiff.dev."
           }
         },
         "he": {
@@ -31470,7 +31470,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt."
+            "value": "Rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt."
           }
         },
         "he": {
@@ -33311,7 +33311,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous pourrez ajouter une clé plus tard : associez de nouveau cet ordinateur depuis votre téléphone, dans Compte › Appareils."
+            "value": "Vous pourrez ajouter une clé plus tard : associez de nouveau cet ordinateur depuis votre téléphone, dans Compte › Appareils."
           }
         },
         "he": {
@@ -34100,7 +34100,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas de clé ? Approuvez plutôt sur votre téléphone : quand cet ordinateur a besoin de votre accord, votre téléphone vous demande votre empreinte digitale ou votre visage."
+            "value": "Pas de clé ? Approuvez plutôt sur votre téléphone : quand cet ordinateur a besoin de votre accord, votre téléphone vous demande votre empreinte digitale ou votre visage."
           }
         },
         "he": {
@@ -34889,7 +34889,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il faut votre clé de sécurité : %1$@. Branchez-la, touchez-la, puis saisissez son code PIN."
+            "value": "Il faut votre clé de sécurité : %1$@. Branchez-la, touchez-la, puis saisissez son code PIN."
           }
         },
         "he": {
@@ -35415,7 +35415,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La clé de sécurité n'a pas pu signer : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt."
+            "value": "La clé de sécurité n'a pas pu signer : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt."
           }
         },
         "he": {
@@ -35678,7 +35678,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette clé de sécurité est verrouillée après trop de codes PIN incorrects : elle ne peut pas approuver. Approuvez sur votre téléphone. Réinitialiser la clé l'efface : pour approuver de nouveau avec une clé, associez de nouveau cet ordinateur."
+            "value": "Cette clé de sécurité est verrouillée après trop de codes PIN incorrects : elle ne peut pas approuver. Approuvez sur votre téléphone. Réinitialiser la clé l'efface : pour approuver de nouveau avec une clé, associez de nouveau cet ordinateur."
           }
         },
         "he": {
@@ -36204,7 +36204,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cet ordinateur ne peut pas utiliser de clé de sécurité tant que libfido2 1.14 ou plus récent n'est pas installé (sous Ubuntu, le paquet libfido2-1) : rien n'a donc été approuvé. Installez-le, puis approuvez à nouveau. La demande est conservée."
+            "value": "Cet ordinateur ne peut pas utiliser de clé de sécurité tant que libfido2 1.14 ou plus récent n'est pas installé (sous Ubuntu, le paquet libfido2-1) : rien n'a donc été approuvé. Installez-le, puis approuvez à nouveau. La demande est conservée."
           }
         },
         "he": {
@@ -36730,7 +36730,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette clé de sécurité n'a pas de code PIN : elle ne peut pas approuver. Branchez celle liée à cet ordinateur. Si elle a été réinitialisée, approuvez sur votre téléphone, et associez de nouveau cet ordinateur pour approuver avec une clé."
+            "value": "Cette clé de sécurité n'a pas de code PIN : elle ne peut pas approuver. Branchez celle liée à cet ordinateur. Si elle a été réinitialisée, approuvez sur votre téléphone, et associez de nouveau cet ordinateur pour approuver avec une clé."
           }
         },
         "he": {
@@ -36993,7 +36993,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cet ordinateur n'a pas encore de clé de sécurité. Une clé de sécurité est une petite clé USB que vous touchez pour approuver ; une clé USB ordinaire ne fonctionne pas."
+            "value": "Cet ordinateur n'a pas encore de clé de sécurité. Une clé de sécurité est une petite clé USB que vous touchez pour approuver ; une clé USB ordinaire ne fonctionne pas."
           }
         },
         "he": {
@@ -37256,7 +37256,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La clé de sécurité ne l'a pas autorisé : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt."
+            "value": "La clé de sécurité ne l'a pas autorisé : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt."
           }
         },
         "he": {
@@ -37519,7 +37519,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette clé de sécurité ne peut pas vérifier un code PIN : elle ne peut pas approuver. Branchez celle liée à cet ordinateur."
+            "value": "Cette clé de sécurité ne peut pas vérifier un code PIN : elle ne peut pas approuver. Branchez celle liée à cet ordinateur."
           }
         },
         "he": {
@@ -39886,7 +39886,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La clé de sécurité n'a pas été touchée à temps : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt."
+            "value": "La clé de sécurité n'a pas été touchée à temps : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt."
           }
         },
         "he": {
@@ -41269,7 +41269,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La clé de sécurité a été débranchée : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt."
+            "value": "La clé de sécurité a été débranchée : rien n'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt."
           }
         },
         "he": {
@@ -46860,7 +46860,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce Mac peut seulement consulter. Pour approuver ici, ajoutez-le depuis votre téléphone : Compte › Appareils › Ajouter un appareil."
+            "value": "Ce Mac peut seulement consulter. Pour approuver ici, ajoutez-le depuis votre téléphone : Compte › Appareils › Ajouter un appareil."
           }
         },
         "he": {
@@ -48701,7 +48701,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs ne peut pas joindre ce fichier : son type ou sa taille n'est pas accepté. Choisissez-en un autre."
+            "value": "tafs ne peut pas joindre ce fichier : son type ou sa taille n'est pas accepté. Choisissez-en un autre."
           }
         },
         "he": {
@@ -49753,7 +49753,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ fait %2$@ ; le maximum est %3$@."
+            "value": "%1$@ fait %2$@ ; le maximum est %3$@."
           }
         },
         "he": {
@@ -50542,7 +50542,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cet achat appartient à un autre compte tafs sur ce compte Google : rien n'a été ajouté ici."
+            "value": "Cet achat appartient à un autre compte tafs sur ce compte Google : rien n'a été ajouté ici."
           }
         },
         "he": {
@@ -50805,7 +50805,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cet achat appartient à un autre compte tafs sur cet identifiant Apple : rien n'a été ajouté ici."
+            "value": "Cet achat appartient à un autre compte tafs sur cet identifiant Apple : rien n'a été ajouté ici."
           }
         },
         "he": {
@@ -52383,7 +52383,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un administrateur a refusé : %1$@"
+            "value": "Un administrateur a refusé : %1$@"
           }
         },
         "he": {
@@ -54224,7 +54224,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acheté. KIFF ne l'a pas encore ajouté : tafs réessaie à son ouverture."
+            "value": "Acheté. KIFF ne l'a pas encore ajouté : tafs réessaie à son ouverture."
           }
         },
         "he": {
@@ -56328,7 +56328,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF ne peut pas ajouter cet achat à ce compte. Vous l'avez payé : contactez l'assistance à support@kiff.dev et nous réglerons le problème."
+            "value": "KIFF ne peut pas ajouter cet achat à ce compte. Vous l'avez payé : contactez l'assistance à support@kiff.dev et nous réglerons le problème."
           }
         },
         "he": {
@@ -56854,7 +56854,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les crédits paient les exécutions de vos tafs ; une vérification calme, quand rien n'est nouveau, n'en utilise aucun. Solo inclut Coach pour mettre en place environ 4 nouvelles tâches par mois."
+            "value": "Les crédits paient les exécutions de vos tafs ; une vérification calme, quand rien n'est nouveau, n'en utilise aucun. Solo inclut Coach pour mettre en place environ 4 nouvelles tâches par mois."
           }
         },
         "he": {
@@ -59493,7 +59493,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'achat n'a pas abouti : %1$@"
+            "value": "L'achat n'a pas abouti : %1$@"
           }
         },
         "he": {
@@ -59756,7 +59756,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les achats n'ont pas pu être restaurés : %1$@"
+            "value": "Les achats n'ont pas pu être restaurés : %1$@"
           }
         },
         "he": {
@@ -60545,7 +60545,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour une personne : 500 crédits chaque mois pour les exécutions de vos tafs, avec Coach inclus pour mettre en place environ 4 nouvelles tâches par mois. Les crédits d'un mois ne sont pas reportés ; les packs en ajoutent quand vous en manquez, et n'expirent jamais."
+            "value": "Pour une personne : 500 crédits chaque mois pour les exécutions de vos tafs, avec Coach inclus pour mettre en place environ 4 nouvelles tâches par mois. Les crédits d'un mois ne sont pas reportés ; les packs en ajoutent quand vous en manquez, et n'expirent jamais."
           }
         },
         "he": {
@@ -61860,7 +61860,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le forfait n'a pas pu être lu depuis KIFF : %1$@"
+            "value": "Le forfait n'a pas pu être lu depuis KIFF : %1$@"
           }
         },
         "he": {
@@ -62386,7 +62386,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les forfaits n'ont pas pu être lus : %1$@"
+            "value": "Les forfaits n'ont pas pu être lus : %1$@"
           }
         },
         "he": {
@@ -62649,7 +62649,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Google Play ne peut pas vendre sur ce téléphone : rien ne peut être acheté ici."
+            "value": "Google Play ne peut pas vendre sur ce téléphone : rien ne peut être acheté ici."
           }
         },
         "he": {
@@ -64753,7 +64753,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Refuser la demande de %1$@ ?"
+            "value": "Refuser la demande de %1$@ ?"
           }
         },
         "he": {
@@ -65279,7 +65279,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Refuser la demande de relever le plafond de dépenses ?"
+            "value": "Refuser la demande de relever le plafond de dépenses ?"
           }
         },
         "he": {
@@ -66594,7 +66594,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restauré. KIFF n'a pas encore tout ajouté : tafs réessaie à son ouverture."
+            "value": "Restauré. KIFF n'a pas encore tout ajouté : tafs réessaie à son ouverture."
           }
         },
         "he": {
@@ -67646,7 +67646,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo est actif : 500 crédits chaque mois pour les exécutions de vos tafs, Coach inclus."
+            "value": "Solo est actif : 500 crédits chaque mois pour les exécutions de vos tafs, Coach inclus."
           }
         },
         "he": {
@@ -68435,7 +68435,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour une personne : 500 crédits par mois, Coach inclus."
+            "value": "Pour une personne : 500 crédits par mois, Coach inclus."
           }
         },
         "he": {
@@ -71065,7 +71065,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En attendant :"
+            "value": "En attendant :"
           }
         },
         "he": {
@@ -80007,7 +80007,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saisissez le numéro avec + et l'indicatif du pays : 8 à 15 chiffres."
+            "value": "Saisissez le numéro avec + et l'indicatif du pays : 8 à 15 chiffres."
           }
         },
         "he": {
@@ -82637,7 +82637,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quelqu'un a modifié ceci pendant que vous l'éditiez. Le voici tel qu'il est maintenant : refaites votre modification."
+            "value": "Quelqu'un a modifié ceci pendant que vous l'éditiez. Le voici tel qu'il est maintenant : refaites votre modification."
           }
         },
         "he": {
@@ -109218,7 +109218,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ : vous demande toujours"
+            "value": "%1$@ : vous demande toujours"
           }
         },
         "he": {
@@ -109481,7 +109481,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ : jamais autorisé"
+            "value": "%1$@ : jamais autorisé"
           }
         },
         "he": {
@@ -114232,7 +114232,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ appel %2$@%3$@ : ce serait le %4$@%5$@"
+            "value": "%1$@ appel %2$@%3$@ : ce serait le %4$@%5$@"
           }
         },
         "he": {
@@ -114447,7 +114447,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ appels %2$@%3$@ : ce serait le %4$@%5$@"
+            "value": "%1$@ appels %2$@%3$@ : ce serait le %4$@%5$@"
           }
         },
         "he": {
@@ -115878,7 +115878,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Au-delà de sa limite de %1$@ appel : ce serait le %2$@"
+            "value": "Au-delà de sa limite de %1$@ appel : ce serait le %2$@"
           }
         },
         "he": {
@@ -116093,7 +116093,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Au-delà de sa limite de %1$@ appels : ce serait le %2$@"
+            "value": "Au-delà de sa limite de %1$@ appels : ce serait le %2$@"
           }
         },
         "he": {
@@ -121461,7 +121461,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF n'a pas révoqué %1$@ de ses Cards : révoquez-les dans KIFF."
+            "value": "KIFF n'a pas révoqué %1$@ de ses Cards : révoquez-les dans KIFF."
           }
         },
         "he": {
@@ -127120,7 +127120,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hors Card : retenu pour vous"
+            "value": "Hors Card : retenu pour vous"
           }
         },
         "he": {
@@ -127383,7 +127383,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hors Card : refusé"
+            "value": "Hors Card : refusé"
           }
         },
         "he": {
@@ -127646,7 +127646,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Au-delà de sa limite de %1$@ appels : ce serait le %2$@"
+            "value": "Au-delà de sa limite de %1$@ appels : ce serait le %2$@"
           }
         },
         "he": {
@@ -131201,7 +131201,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "jusqu'à %1$@ chacun ; au-delà, il vous demande d'abord"
+            "value": "jusqu'à %1$@ chacun ; au-delà, il vous demande d'abord"
           }
         },
         "he": {
@@ -139159,7 +139159,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ fait %2$@ ; le maximum est %3$@."
+            "value": "%1$@ fait %2$@ ; le maximum est %3$@."
           }
         },
         "he": {
@@ -139948,7 +139948,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ s'est arrêté : cette tâche coûterait plus que sa limite pour une tâche. Demandez quelque chose de plus ciblé, ou une personne qui gère %1$@ peut relever la limite."
+            "value": "%1$@ s'est arrêté : cette tâche coûterait plus que sa limite pour une tâche. Demandez quelque chose de plus ciblé, ou une personne qui gère %1$@ peut relever la limite."
           }
         },
         "he": {
@@ -140211,7 +140211,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ s'est arrêté : cette tâche a pris plus d'étapes que sa limite pour une tâche. Demandez quelque chose de plus ciblé."
+            "value": "%1$@ s'est arrêté : cette tâche a pris plus d'étapes que sa limite pour une tâche. Demandez quelque chose de plus ciblé."
           }
         },
         "he": {
@@ -140737,7 +140737,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vos chats n'ont pas été exportés : %2$@ n'a pas pu enregistrer les fichiers."
+            "value": "Vos chats n'ont pas été exportés : %2$@ n'a pas pu enregistrer les fichiers."
           }
         },
         "he": {
@@ -143104,7 +143104,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ s'est arrêté en cours de route, après que ceci a abouti : %2$@."
+            "value": "%1$@ s'est arrêté en cours de route, après que ceci a abouti : %2$@."
           }
         },
         "he": {
@@ -143367,7 +143367,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ s'est arrêté en cours de route, après que ceux-ci ont abouti : %2$@."
+            "value": "%1$@ s'est arrêté en cours de route, après que ceux-ci ont abouti : %2$@."
           }
         },
         "he": {
@@ -143893,7 +143893,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ Ceci a abouti : %2$@."
+            "value": "%1$@ Ceci a abouti : %2$@."
           }
         },
         "he": {
@@ -144495,7 +144495,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Joindre : un message contient au plus %1$@ fichier"
+            "value": "Joindre : un message contient au plus %1$@ fichier"
           }
         },
         "he": {
@@ -144710,7 +144710,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Joindre : un message contient au plus %1$@ fichiers"
+            "value": "Joindre : un message contient au plus %1$@ fichiers"
           }
         },
         "he": {
@@ -146065,7 +146065,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La caméra est désactivée pour tafs. Activez-la dans Réglages Système › Confidentialité et sécurité › Caméra (sous macOS 12 : Préférences Système › Sécurité et confidentialité › Confidentialité › Caméra)."
+            "value": "La caméra est désactivée pour tafs. Activez-la dans Réglages Système › Confidentialité et sécurité › Caméra (sous macOS 12 : Préférences Système › Sécurité et confidentialité › Confidentialité › Caméra)."
           }
         },
         "he": {
@@ -150867,7 +150867,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Depuis un chat, tafs n'ouvre que des pages web sécurisées. Ce lien mène à : %1$@"
+            "value": "Depuis un chat, tafs n'ouvre que des pages web sécurisées. Ce lien mène à : %1$@"
           }
         },
         "he": {
@@ -151130,7 +151130,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un lien d'un chat n'ouvre jamais tafs lui-même. Ce lien mène à : %1$@"
+            "value": "Un lien d'un chat n'ouvre jamais tafs lui-même. Ce lien mène à : %1$@"
           }
         },
         "he": {
@@ -151656,7 +151656,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il vient d'une page que Coach a lue. Il mène à : %1$@"
+            "value": "Il vient d'une page que Coach a lue. Il mène à : %1$@"
           }
         },
         "he": {
@@ -151919,7 +151919,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette réponse est encore en cours d'écriture. Ce lien mène à : %1$@"
+            "value": "Cette réponse est encore en cours d'écriture. Ce lien mène à : %1$@"
           }
         },
         "he": {
@@ -152182,7 +152182,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce lien s'ouvre dans votre navigateur. Il mène à : %1$@"
+            "value": "Ce lien s'ouvre dans votre navigateur. Il mène à : %1$@"
           }
         },
         "he": {
@@ -152445,7 +152445,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il vient d'une page que ce taf a lue. Il mène à : %1$@"
+            "value": "Il vient d'une page que ce taf a lue. Il mène à : %1$@"
           }
         },
         "he": {
@@ -152971,7 +152971,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrir ce lien ?"
+            "value": "Ouvrir ce lien ?"
           }
         },
         "he": {
@@ -154286,7 +154286,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ : aucun chat pour l'instant."
+            "value": "%1$@ : aucun chat pour l'instant."
           }
         },
         "he": {
@@ -154812,7 +154812,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce taf ne tourne pas sur tafs cloud : on ne peut pas lui écrire."
+            "value": "Ce taf ne tourne pas sur tafs cloud : on ne peut pas lui écrire."
           }
         },
         "he": {
@@ -155864,7 +155864,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ : approuvé par vous, terminé"
+            "value": "%1$@ : approuvé par vous, terminé"
           }
         },
         "he": {
@@ -156127,7 +156127,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ : approuvé, terminé"
+            "value": "%1$@ : approuvé, terminé"
           }
         },
         "he": {
@@ -156390,7 +156390,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ : %2$@"
+            "value": "%1$@ : %2$@"
           }
         },
         "he": {
@@ -156653,7 +156653,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ : refusé, non envoyé"
+            "value": "%1$@ : refusé, non envoyé"
           }
         },
         "he": {
@@ -156916,7 +156916,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ : envoyé, en attente de l'app"
+            "value": "%1$@ : envoyé, en attente de l'app"
           }
         },
         "he": {
@@ -157179,7 +157179,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ : résultat inconnu"
+            "value": "%1$@ : résultat inconnu"
           }
         },
         "he": {
@@ -162439,7 +162439,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ s'est arrêté : l'IA a refusé de continuer. Essayez de demander autrement."
+            "value": "%1$@ s'est arrêté : l'IA a refusé de continuer. Essayez de demander autrement."
           }
         },
         "he": {
@@ -162702,7 +162702,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ s'est arrêté : sa réponse a manqué de place. Demandez quelque chose de plus court, ou une partie à la fois."
+            "value": "%1$@ s'est arrêté : sa réponse a manqué de place. Demandez quelque chose de plus court, ou une partie à la fois."
           }
         },
         "he": {
@@ -173299,7 +173299,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vos Chrome n'ont pas pu être lus : %1$@"
+            "value": "Vos Chrome n'ont pas pu être lus : %1$@"
           }
         },
         "he": {
@@ -173825,7 +173825,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Associer ce Chrome ?"
+            "value": "Associer ce Chrome ?"
           }
         },
         "he": {
@@ -175666,7 +175666,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrez le panneau latéral tafs dans votre Chrome. Affiche-t-il %1$@ ?"
+            "value": "Ouvrez le panneau latéral tafs dans votre Chrome. Affiche-t-il %1$@ ?"
           }
         },
         "he": {
@@ -176192,7 +176192,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'association n'a pas pu commencer : %1$@"
+            "value": "L'association n'a pas pu commencer : %1$@"
           }
         },
         "he": {
@@ -181715,7 +181715,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remplir un identifiant enregistré ?"
+            "value": "Remplir un identifiant enregistré ?"
           }
         },
         "he": {
@@ -183030,7 +183030,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce qui passe à ce Chrome a changé : rien n'a été associé. Vérifiez et associez à nouveau."
+            "value": "Ce qui passe à ce Chrome a changé : rien n'a été associé. Vérifiez et associez à nouveau."
           }
         },
         "he": {
@@ -183293,7 +183293,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Passe à ce Chrome : %1$@"
+            "value": "Passe à ce Chrome : %1$@"
           }
         },
         "he": {
@@ -186449,7 +186449,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dissocier met fin aux connexions qui l'utilisent : %1$@. Elles ne reviennent que si vous les reconnectez."
+            "value": "Dissocier met fin aux connexions qui l'utilisent : %1$@. Elles ne reviennent que si vous les reconnectez."
           }
         },
         "he": {
@@ -193287,7 +193287,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cela n'a pas abouti : %1$@"
+            "value": "Cela n'a pas abouti : %1$@"
           }
         },
         "he": {
@@ -193550,7 +193550,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avec vos mots : « %1$@ »"
+            "value": "Avec vos mots : « %1$@ »"
           }
         },
         "he": {
@@ -200914,7 +200914,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Archiver cette conversation ?"
+            "value": "Archiver cette conversation ?"
           }
         },
         "he": {
@@ -206700,7 +206700,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La conversation n'a pas pu être chargée : %1$@"
+            "value": "La conversation n'a pas pu être chargée : %1$@"
           }
         },
         "he": {
@@ -208804,7 +208804,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette demande ne correspond pas à ce qu'elle demande : elle ne peut pas être approuvée. Demandez à Coach de la proposer à nouveau."
+            "value": "Cette demande ne correspond pas à ce qu'elle demande : elle ne peut pas être approuvée. Demandez à Coach de la proposer à nouveau."
           }
         },
         "he": {
@@ -209330,7 +209330,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach ne peut pas piloter : %1$@"
+            "value": "Coach ne peut pas piloter : %1$@"
           }
         },
         "he": {
@@ -209593,7 +209593,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non démarré : ce n'a pas été confirmé."
+            "value": "Non démarré : ce n'a pas été confirmé."
           }
         },
         "he": {
@@ -211171,7 +211171,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comment ça se passe ?"
+            "value": "Comment ça se passe ?"
           }
         },
         "he": {
@@ -211434,7 +211434,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pourquoi quelque chose a-t-il été refusé ou retenu ?"
+            "value": "Pourquoi quelque chose a-t-il été refusé ou retenu ?"
           }
         },
         "he": {
@@ -211960,7 +211960,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les fichiers partent avec votre prochain message : envoyez d'abord celui-ci, puis joignez-les."
+            "value": "Les fichiers partent avec votre prochain message : envoyez d'abord celui-ci, puis joignez-les."
           }
         },
         "he": {
@@ -215642,7 +215642,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La connexion à %1$@ n'a pas abouti : rien n'a été connecté. Reconnectez-vous."
+            "value": "La connexion à %1$@ n'a pas abouti : rien n'a été connecté. Reconnectez-vous."
           }
         },
         "he": {
@@ -215905,7 +215905,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La nouvelle version de %1$@ n'a pas été créée : %2$@."
+            "value": "La nouvelle version de %1$@ n'a pas été créée : %2$@."
           }
         },
         "he": {
@@ -216168,7 +216168,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas maintenant : aucune connexion à %1$@"
+            "value": "Pas maintenant : aucune connexion à %1$@"
           }
         },
         "he": {
@@ -216957,7 +216957,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ n'a pas été configuré : %2$@."
+            "value": "%1$@ n'a pas été configuré : %2$@."
           }
         },
         "he": {
@@ -217483,7 +217483,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ est déjà connecté. Il n'y a rien de nouveau à approuver : rien n'a été approuvé."
+            "value": "%1$@ est déjà connecté. Il n'y a rien de nouveau à approuver : rien n'a été approuvé."
           }
         },
         "he": {
@@ -223532,7 +223532,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre propre réponse à : %1$@"
+            "value": "Votre propre réponse à : %1$@"
           }
         },
         "he": {
@@ -228529,7 +228529,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La Configuration a modifié cette demande : voir ci-dessous"
+            "value": "La Configuration a modifié cette demande : voir ci-dessous"
           }
         },
         "he": {
@@ -235630,7 +235630,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach ne peut pas encore avoir ses outils : un autre outil dans KIFF s'appelle %1$@. Renommez-le ou supprimez-le dans KIFF."
+            "value": "Coach ne peut pas encore avoir ses outils : un autre outil dans KIFF s'appelle %1$@. Renommez-le ou supprimez-le dans KIFF."
           }
         },
         "he": {
@@ -235893,7 +235893,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach ne peut pas encore avoir ses outils : un autre outil dans KIFF porte le nom de l'un d'eux. Renommez-le ou supprimez-le dans KIFF."
+            "value": "Coach ne peut pas encore avoir ses outils : un autre outil dans KIFF porte le nom de l'un d'eux. Renommez-le ou supprimez-le dans KIFF."
           }
         },
         "he": {
@@ -245361,7 +245361,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ n'a pas pu être lu : %2$@"
+            "value": "%1$@ n'a pas pu être lu : %2$@"
           }
         },
         "he": {
@@ -245887,7 +245887,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« %1$@ » n'a pas abouti. %2$@"
+            "value": "« %1$@ » n'a pas abouti. %2$@"
           }
         },
         "he": {
@@ -246150,7 +246150,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« %1$@ » n'a pas abouti : ce n'a pas été confirmé."
+            "value": "« %1$@ » n'a pas abouti : ce n'a pas été confirmé."
           }
         },
         "he": {
@@ -248254,7 +248254,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non effectué : ce n'a pas été confirmé."
+            "value": "Non effectué : ce n'a pas été confirmé."
           }
         },
         "he": {
@@ -248780,7 +248780,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non envoyé : ce n'a pas été confirmé."
+            "value": "Non envoyé : ce n'a pas été confirmé."
           }
         },
         "he": {
@@ -257196,7 +257196,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas dans la liste ? Demander à Coach"
+            "value": "Pas dans la liste ? Demander à Coach"
           }
         },
         "he": {
@@ -259826,7 +259826,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Annuler la demande pour %1$@ ?"
+            "value": "Annuler la demande pour %1$@ ?"
           }
         },
         "he": {
@@ -260878,7 +260878,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Annuler la connexion à %1$@ ?"
+            "value": "Annuler la connexion à %1$@ ?"
           }
         },
         "he": {
@@ -263983,7 +263983,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer %1$@ connexion de tafs supprimés ?"
+            "value": "Supprimer %1$@ connexion de tafs supprimés ?"
           }
         },
         "he": {
@@ -264198,7 +264198,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer %1$@ connexions de tafs supprimés ?"
+            "value": "Supprimer %1$@ connexions de tafs supprimés ?"
           }
         },
         "he": {
@@ -266342,7 +266342,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette connexion est %1$@ : %2$@"
+            "value": "Cette connexion est %1$@ : %2$@"
           }
         },
         "he": {
@@ -266605,7 +266605,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": " L'accès à %1$@ de ses apps n'a pas pu être retiré : retirez-le dans Connecter des apps."
+            "value": " L'accès à %1$@ de ses apps n'a pas pu être retiré : retirez-le dans Connecter des apps."
           }
         },
         "he": {
@@ -267394,7 +267394,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ n'a pas pu être connecté : %2$@"
+            "value": "%1$@ n'a pas pu être connecté : %2$@"
           }
         },
         "he": {
@@ -269761,7 +269761,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La Card de %1$@ utilise aussi ces outils : elle s'arrête aussi."
+            "value": "La Card de %1$@ utilise aussi ces outils : elle s'arrête aussi."
           }
         },
         "he": {
@@ -270024,7 +270024,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les Cards de %1$@ utilisent aussi ces outils : elles s'arrêtent aussi."
+            "value": "Les Cards de %1$@ utilisent aussi ces outils : elles s'arrêtent aussi."
           }
         },
         "he": {
@@ -271407,7 +271407,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ ne nous offre aucun moyen de révoquer l'identifiant : retirez l'accès de tafs dans %1$@ pour y mettre fin là aussi."
+            "value": "%1$@ ne nous offre aucun moyen de révoquer l'identifiant : retirez l'accès de tafs dans %1$@ pour y mettre fin là aussi."
           }
         },
         "he": {
@@ -271670,7 +271670,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les autres tafs qui utilisent %1$@ gardent leur accès. Si aucun autre taf n'utilise le même compte, l'identifiant est révoqué chez %1$@ ; sinon, quand le dernier est retiré. Utiliser %1$@ à nouveau vous demande d'approuver et de vous reconnecter."
+            "value": "Les autres tafs qui utilisent %1$@ gardent leur accès. Si aucun autre taf n'utilise le même compte, l'identifiant est révoqué chez %1$@ ; sinon, quand le dernier est retiré. Utiliser %1$@ à nouveau vous demande d'approuver et de vous reconnecter."
           }
         },
         "he": {
@@ -271933,7 +271933,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les autres tafs qui utilisent %1$@ gardent leur accès. Si aucun autre taf n'utilise le même compte, l'identifiant est supprimé de tafs ; sinon, quand le dernier est retiré. Utiliser %1$@ à nouveau vous demande d'approuver et de vous reconnecter."
+            "value": "Les autres tafs qui utilisent %1$@ gardent leur accès. Si aucun autre taf n'utilise le même compte, l'identifiant est supprimé de tafs ; sinon, quand le dernier est retiré. Utiliser %1$@ à nouveau vous demande d'approuver et de vous reconnecter."
           }
         },
         "he": {
@@ -272459,7 +272459,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les autres tafs qui utilisent %1$@ gardent leur accès. Si aucun autre taf n'utilise le même compte, l'identifiant est désactivé aussitôt et %1$@ est invité à le révoquer ; sinon, quand le dernier est retiré. Utiliser %1$@ à nouveau vous demande d'approuver et de vous reconnecter."
+            "value": "Les autres tafs qui utilisent %1$@ gardent leur accès. Si aucun autre taf n'utilise le même compte, l'identifiant est désactivé aussitôt et %1$@ est invité à le révoquer ; sinon, quand le dernier est retiré. Utiliser %1$@ à nouveau vous demande d'approuver et de vous reconnecter."
           }
         },
         "he": {
@@ -272985,7 +272985,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retirer l'accès à %1$@ ?"
+            "value": "Retirer l'accès à %1$@ ?"
           }
         },
         "he": {
@@ -273248,7 +273248,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retirer l'accès à %1$@ pour %2$@ ?"
+            "value": "Retirer l'accès à %1$@ pour %2$@ ?"
           }
         },
         "he": {
@@ -273774,7 +273774,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retirer l'accès à %1$@ ?"
+            "value": "Retirer l'accès à %1$@ ?"
           }
         },
         "he": {
@@ -277668,7 +277668,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre connexion %2$@ est conservée : %3$@ l'utilise."
+            "value": "Votre connexion %2$@ est conservée : %3$@ l'utilise."
           }
         },
         "he": {
@@ -277883,7 +277883,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre connexion %2$@ est conservée : %3$@ l'utilisent."
+            "value": "Votre connexion %2$@ est conservée : %3$@ l'utilisent."
           }
         },
         "he": {
@@ -279501,7 +279501,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dernier échec : %1$@ · %2$@"
+            "value": "Dernier échec : %1$@ · %2$@"
           }
         },
         "he": {
@@ -280553,7 +280553,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'adresse e-mail avec laquelle vous vous connectez à %1$@. La clé agit en tant que cette personne dans %1$@ : utilisez donc la vôtre."
+            "value": "L'adresse e-mail avec laquelle vous vous connectez à %1$@. La clé agit en tant que cette personne dans %1$@ : utilisez donc la vôtre."
           }
         },
         "he": {
@@ -281342,7 +281342,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les autres apps n'ont pas pu être listées : %1$@"
+            "value": "Les autres apps n'ont pas pu être listées : %1$@"
           }
         },
         "he": {
@@ -281868,7 +281868,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucune page de connexion à %1$@ ne s'est ouverte : rien n'a été connecté. Réessayez."
+            "value": "Aucune page de connexion à %1$@ ne s'est ouverte : rien n'a été connecté. Réessayez."
           }
         },
         "he": {
@@ -282394,7 +282394,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Créez d'abord un taf : une app est connectée pour qu'un taf l'utilise."
+            "value": "Créez d'abord un taf : une app est connectée pour qu'un taf l'utilise."
           }
         },
         "he": {
@@ -285024,7 +285024,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": " Les autres tafs qui utilisent %1$@ gardent leur accès. Si aucun autre taf n'utilise le même compte, l'identifiant est révoqué chez %2$@ ; sinon, quand le dernier est retiré."
+            "value": " Les autres tafs qui utilisent %1$@ gardent leur accès. Si aucun autre taf n'utilise le même compte, l'identifiant est révoqué chez %2$@ ; sinon, quand le dernier est retiré."
           }
         },
         "he": {
@@ -286339,7 +286339,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "N'accède qu'à : %1$@"
+            "value": "N'accède qu'à : %1$@"
           }
         },
         "he": {
@@ -286602,7 +286602,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autoriser %1$@ à n'accéder qu'à : %2$@"
+            "value": "Autoriser %1$@ à n'accéder qu'à : %2$@"
           }
         },
         "he": {
@@ -290547,7 +290547,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette demande ne correspond pas à ce qu'elle affiche : elle ne peut pas être approuvée."
+            "value": "Cette demande ne correspond pas à ce qu'elle affiche : elle ne peut pas être approuvée."
           }
         },
         "he": {
@@ -292388,7 +292388,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La fenêtre de connexion ne s'est pas ouverte : elle n'était pas sur l'adresse propre à la connexion."
+            "value": "La fenêtre de connexion ne s'est pas ouverte : elle n'était pas sur l'adresse propre à la connexion."
           }
         },
         "he": {
@@ -295544,7 +295544,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce taf n'est pas encore sur tafs cloud : aucune app ne peut être connectée pour lui."
+            "value": "Ce taf n'est pas encore sur tafs cloud : aucune app ne peut être connectée pour lui."
           }
         },
         "he": {
@@ -296596,7 +296596,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conservée : les Cards de %1$@ l'utilisent"
+            "value": "Conservée : les Cards de %1$@ l'utilisent"
           }
         },
         "he": {
@@ -296859,7 +296859,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conservée : la Card de %1$@ l'utilise"
+            "value": "Conservée : la Card de %1$@ l'utilise"
           }
         },
         "he": {
@@ -307973,7 +307973,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un site par ligne. Un site inclut ses sous-domaines ; *.example.com fonctionne aussi."
+            "value": "Un site par ligne. Un site inclut ses sous-domaines ; *.example.com fonctionne aussi."
           }
         },
         "he": {
@@ -309882,7 +309882,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour quel taf est-ce ?"
+            "value": "Pour quel taf est-ce ?"
           }
         },
         "he": {
@@ -313827,7 +313827,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elle reçoit l'un de ces résultats : %1$@, et le nombre d'appels effectués."
+            "value": "Elle reçoit l'un de ces résultats : %1$@, et le nombre d'appels effectués."
           }
         },
         "he": {
@@ -315473,7 +315473,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce que fait %1$@ : %2$@"
+            "value": "Ce que fait %1$@ : %2$@"
           }
         },
         "he": {
@@ -322116,7 +322116,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ses clés cessent de fonctionner et %1$@ ne peut plus confier de travail à %2$@. Les requêtes qui n'ont pas commencé sont annulées ; celle en cours se termine. Rien de ce qui est déjà fait n'est annulé."
+            "value": "Ses clés cessent de fonctionner et %1$@ ne peut plus confier de travail à %2$@. Les requêtes qui n'ont pas commencé sont annulées ; celle en cours se termine. Rien de ce qui est déjà fait n'est annulé."
           }
         },
         "he": {
@@ -322379,7 +322379,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les requêtes qu'elle a envoyées et qui n'ont pas commencé sont annulées. Celle en cours se termine. Pour l'arrêter tout de suite, bloquez le taf. Une clé révoquée ne peut pas être récupérée : une nouvelle clé est une nouvelle clé."
+            "value": "Les requêtes qu'elle a envoyées et qui n'ont pas commencé sont annulées. Celle en cours se termine. Pour l'arrêter tout de suite, bloquez le taf. Une clé révoquée ne peut pas être récupérée : une nouvelle clé est une nouvelle clé."
           }
         },
         "he": {
@@ -322642,7 +322642,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Révoquer « %1$@ »"
+            "value": "Révoquer « %1$@ »"
           }
         },
         "he": {
@@ -322905,7 +322905,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Révoquer « %1$@ » ?"
+            "value": "Révoquer « %1$@ » ?"
           }
         },
         "he": {
@@ -323762,7 +323762,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sélectionnée : copiez-la avec votre clavier."
+            "value": "Sélectionnée : copiez-la avec votre clavier."
           }
         },
         "he": {
@@ -326460,7 +326460,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le bot écoute toujours : la porte reste. %1$@"
+            "value": "Le bot écoute toujours : la porte reste. %1$@"
           }
         },
         "he": {
@@ -327588,7 +327588,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$@ sur %1$@ de vous et des expéditeurs associés aujourd'hui. Texte uniquement : les pièces jointes ne sont pas ouvertes, et la réponse le précise."
+            "value": "%2$@ sur %1$@ de vous et des expéditeurs associés aujourd'hui. Texte uniquement : les pièces jointes ne sont pas ouvertes, et la réponse le précise."
           }
         },
         "he": {
@@ -327803,7 +327803,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$@ sur %1$@ de vous et des expéditeurs associés aujourd'hui. Texte uniquement : les pièces jointes ne sont pas ouvertes, et la réponse le précise."
+            "value": "%2$@ sur %1$@ de vous et des expéditeurs associés aujourd'hui. Texte uniquement : les pièces jointes ne sont pas ouvertes, et la réponse le précise."
           }
         },
         "he": {
@@ -333765,7 +333765,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@. Un message n'est considéré comme le sien que si c'est le cas ; toute autre personne fait une demande d'accès."
+            "value": "%1$@. Un message n'est considéré comme le sien que si c'est le cas ; toute autre personne fait une demande d'accès."
           }
         },
         "he": {
@@ -334291,7 +334291,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ : personne ici ne peut donc donner du travail à %2$@. Tout ce qui arrive est une demande d'accès."
+            "value": "%1$@ : personne ici ne peut donc donner du travail à %2$@. Tout ce qui arrive est une demande d'accès."
           }
         },
         "he": {
@@ -337515,7 +337515,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il prétend venir de %1$@, mais n'a pas passé la vérification de l'expéditeur : il est traité comme celui d'un inconnu."
+            "value": "Il prétend venir de %1$@, mais n'a pas passé la vérification de l'expéditeur : il est traité comme celui d'un inconnu."
           }
         },
         "he": {
@@ -339229,7 +339229,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cela fait beaucoup de messages en quelques minutes. Patientez un peu, puis renvoyez-le : rien n'a été envoyé."
+            "value": "Cela fait beaucoup de messages en quelques minutes. Patientez un peu, puis renvoyez-le : rien n'a été envoyé."
           }
         },
         "he": {
@@ -339755,7 +339755,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ a écrit au sujet de « %2$@ ». Rien n'a été fait."
+            "value": "%1$@ a écrit au sujet de « %2$@ ». Rien n'a été fait."
           }
         },
         "he": {
@@ -340807,7 +340807,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucune app nommée « %1$@ » ici pour l'instant."
+            "value": "Aucune app nommée « %1$@ » ici pour l'instant."
           }
         },
         "he": {
@@ -341596,7 +341596,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non ajoutée : ce n'a pas été confirmé."
+            "value": "Non ajoutée : ce n'a pas été confirmé."
           }
         },
         "he": {
@@ -345015,7 +345015,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ sur %2$@ de vous et des expéditeurs associés aujourd'hui. Texte uniquement : les pièces jointes ne sont pas ouvertes, et la réponse le précise."
+            "value": "%1$@ sur %2$@ de vous et des expéditeurs associés aujourd'hui. Texte uniquement : les pièces jointes ne sont pas ouvertes, et la réponse le précise."
           }
         },
         "he": {
@@ -347645,7 +347645,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer la porte %1$@ ?"
+            "value": "Supprimer la porte %1$@ ?"
           }
         },
         "he": {
@@ -350801,7 +350801,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour quelle connexion Slack est-ce ?"
+            "value": "Pour quelle connexion Slack est-ce ?"
           }
         },
         "he": {
@@ -351064,7 +351064,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dans quel canal répond-il ? Les nouveaux messages qui y arrivent lanceront le travail."
+            "value": "Dans quel canal répond-il ? Les nouveaux messages qui y arrivent lanceront le travail."
           }
         },
         "he": {
@@ -351853,7 +351853,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les canaux Slack n'ont pas pu être lus : %1$@"
+            "value": "Les canaux Slack n'ont pas pu être lus : %1$@"
           }
         },
         "he": {
@@ -352116,7 +352116,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slack n'a pas abonné %1$@ : %2$@"
+            "value": "Slack n'a pas abonné %1$@ : %2$@"
           }
         },
         "he": {
@@ -352905,7 +352905,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le bot Slack écoute toujours ce canal : la porte reste. %1$@"
+            "value": "Le bot Slack écoute toujours ce canal : la porte reste. %1$@"
           }
         },
         "he": {
@@ -353168,7 +353168,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'abonnement Slack n'a pas été arrêté : la porte reste. %1$@"
+            "value": "L'abonnement Slack n'a pas été arrêté : la porte reste. %1$@"
           }
         },
         "he": {
@@ -357113,7 +357113,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Que doit-il faire ?"
+            "value": "Que doit-il faire ?"
           }
         },
         "he": {
@@ -357639,7 +357639,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les portes WhatsApp s'ajoutent pour l'instant depuis tafs sur un iPhone ; une fois ajoutées, elles s'affichent ici."
+            "value": "Les portes WhatsApp s'ajoutent pour l'instant depuis tafs sur un iPhone ; une fois ajoutées, elles s'affichent ici."
           }
         },
         "he": {
@@ -358691,7 +358691,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Laisser Coach piloter l'app : %1$@"
+            "value": "Laisser Coach piloter l'app : %1$@"
           }
         },
         "he": {
@@ -359480,7 +359480,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach pilote : %1$@"
+            "value": "Coach pilote : %1$@"
           }
         },
         "he": {
@@ -360795,7 +360795,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas maintenant : Coach n'a pas piloté l'app"
+            "value": "Pas maintenant : Coach n'a pas piloté l'app"
           }
         },
         "he": {
@@ -365003,7 +365003,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "A regardé : %1$@ n'est pas arrivé à temps"
+            "value": "A regardé : %1$@ n'est pas arrivé à temps"
           }
         },
         "he": {
@@ -375786,7 +375786,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rien à faire de votre côté ; nous nous en occupons."
+            "value": "Rien à faire de votre côté ; nous nous en occupons."
           }
         },
         "he": {
@@ -378153,7 +378153,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF a été sollicité trop souvent ; ralentissement."
+            "value": "KIFF a été sollicité trop souvent ; ralentissement."
           }
         },
         "he": {
@@ -379731,7 +379731,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prêt : %1$@. Partager à nouveau"
+            "value": "Prêt : %1$@. Partager à nouveau"
           }
         },
         "he": {
@@ -382692,7 +382692,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer « %1$@ » maintenant ?"
+            "value": "Supprimer « %1$@ » maintenant ?"
           }
         },
         "he": {
@@ -394205,7 +394205,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blocage de vos tafs : aucune exécution ne démarre. KIFF n'a pas encore tout confirmé ; tafs l'indique dès que c'est fait."
+            "value": "Blocage de vos tafs : aucune exécution ne démarre. KIFF n'a pas encore tout confirmé ; tafs l'indique dès que c'est fait."
           }
         },
         "he": {
@@ -394544,7 +394544,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blocage de %1$@ taf : aucune exécution ne démarre. KIFF n'a pas encore tout confirmé ; tafs l'indique dès que c'est fait."
+            "value": "Blocage de %1$@ taf : aucune exécution ne démarre. KIFF n'a pas encore tout confirmé ; tafs l'indique dès que c'est fait."
           }
         },
         "he": {
@@ -394759,7 +394759,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blocage de %1$@ tafs : aucune exécution ne démarre. KIFF n'a pas encore tout confirmé ; tafs l'indique dès que c'est fait."
+            "value": "Blocage de %1$@ tafs : aucune exécution ne démarre. KIFF n'a pas encore tout confirmé ; tafs l'indique dès que c'est fait."
           }
         },
         "he": {
@@ -397429,7 +397429,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sous Linux, ou sur un Mac sous macOS 12, approuver sur cet ordinateur demande une clé de sécurité FIDO2 : une petite clé USB que vous touchez, avec son propre code PIN. Une clé USB de stockage ordinaire ne convient pas. Sans elle, cet ordinateur ne fait qu'afficher, et vous approuvez sur votre téléphone."
+            "value": "Sous Linux, ou sur un Mac sous macOS 12, approuver sur cet ordinateur demande une clé de sécurité FIDO2 : une petite clé USB que vous touchez, avec son propre code PIN. Une clé USB de stockage ordinaire ne convient pas. Sans elle, cet ordinateur ne fait qu'afficher, et vous approuvez sur votre téléphone."
           }
         },
         "he": {
@@ -397955,7 +397955,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajoutez-la quand vous associez cet ordinateur. Ensuite, chaque approbation montre ce que vous approuvez et vous demande de brancher la clé, de la toucher et de saisir son code PIN ; tafs n'enregistre jamais le code PIN. Sur un Mac sous macOS 12, Touch ID ne peut pas approuver."
+            "value": "Ajoutez-la quand vous associez cet ordinateur. Ensuite, chaque approbation montre ce que vous approuvez et vous demande de brancher la clé, de la toucher et de saisir son code PIN ; tafs n'enregistre jamais le code PIN. Sur un Mac sous macOS 12, Touch ID ne peut pas approuver."
           }
         },
         "he": {
@@ -410647,7 +410647,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Question à KIFF : %1$@…"
+            "value": "Question à KIFF : %1$@…"
           }
         },
         "he": {
@@ -411173,7 +411173,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF ne peut pas encore le faire : reconnectez-vous depuis Réglages pour approuver depuis %2$@."
+            "value": "KIFF ne peut pas encore le faire : reconnectez-vous depuis Réglages pour approuver depuis %2$@."
           }
         },
         "he": {
@@ -413277,7 +413277,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quand : ce qui le lance. Quoi : ce qu'il fait, dans l'ordre. Où : où va le résultat."
+            "value": "Quand : ce qui le lance. Quoi : ce qu'il fait, dans l'ordre. Où : où va le résultat."
           }
         },
         "he": {
@@ -414329,7 +414329,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La molette n'a pas pu être lue : %1$@"
+            "value": "La molette n'a pas pu être lue : %1$@"
           }
         },
         "he": {
@@ -414592,7 +414592,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La molette n'a pas changé : %1$@"
+            "value": "La molette n'a pas changé : %1$@"
           }
         },
         "he": {
@@ -415644,7 +415644,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cet événement a changé. Il s'affiche à nouveau tel qu'il est maintenant : approuvez celui-ci."
+            "value": "Cet événement a changé. Il s'affiche à nouveau tel qu'il est maintenant : approuvez celui-ci."
           }
         },
         "he": {
@@ -416433,7 +416433,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La relance n'a pas été supprimée : %1$@"
+            "value": "La relance n'a pas été supprimée : %1$@"
           }
         },
         "he": {
@@ -422550,7 +422550,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Affichage : %1$@"
+            "value": "Affichage : %1$@"
           }
         },
         "he": {
@@ -430508,7 +430508,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ demande : %2$@. %3$@. Expire à %4$@. %5$@"
+            "value": "%1$@ demande : %2$@. %3$@. Expire à %4$@. %5$@"
           }
         },
         "he": {
@@ -431560,7 +431560,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non ignorée : ce n'a pas été confirmé."
+            "value": "Non ignorée : ce n'a pas été confirmé."
           }
         },
         "he": {
@@ -432086,7 +432086,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Refuser celle-ci et dire au taf : « %1$@ »"
+            "value": "Refuser celle-ci et dire au taf : « %1$@ »"
           }
         },
         "he": {
@@ -435573,7 +435573,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Expiré. Personne n'a répondu à temps : KIFF l'a donc refusé et rien n'a été envoyé."
+            "value": "Expiré. Personne n'a répondu à temps : KIFF l'a donc refusé et rien n'a été envoyé."
           }
         },
         "he": {
@@ -436964,7 +436964,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Appels retenus qui ne peuvent pas s'afficher ici : %1$@. Rien de ce qui est retenu ne se fait sans votre accord."
+            "value": "Appels retenus qui ne peuvent pas s'afficher ici : %1$@. Rien de ce qui est retenu ne se fait sans votre accord."
           }
         },
         "he": {
@@ -437179,7 +437179,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Appels retenus qui ne peuvent pas s'afficher ici : %1$@. Rien de ce qui est retenu ne se fait sans votre accord."
+            "value": "Appels retenus qui ne peuvent pas s'afficher ici : %1$@. Rien de ce qui est retenu ne se fait sans votre accord."
           }
         },
         "he": {
@@ -437482,7 +437482,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installez-la depuis sa fiche : la version est mise en service, puis Coach est prévenu."
+            "value": "Installez-la depuis sa fiche : la version est mise en service, puis Coach est prévenu."
           }
         },
         "he": {
@@ -439128,7 +439128,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Joint par le taf : %1$@"
+            "value": "Joint par le taf : %1$@"
           }
         },
         "he": {
@@ -439391,7 +439391,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fichier envoyé : %1$@"
+            "value": "Fichier envoyé : %1$@"
           }
         },
         "he": {
@@ -444125,7 +444125,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Indiquer que ce n'est pas arrivé : %1$@"
+            "value": "Indiquer que ce n'est pas arrivé : %1$@"
           }
         },
         "he": {
@@ -444388,7 +444388,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Indiquer que c'est arrivé : %1$@"
+            "value": "Indiquer que c'est arrivé : %1$@"
           }
         },
         "he": {
@@ -445177,7 +445177,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous avez modifié la Card par rapport à laquelle ceci a été retenu : un autre approbateur y répond donc."
+            "value": "Vous avez modifié la Card par rapport à laquelle ceci a été retenu : un autre approbateur y répond donc."
           }
         },
         "he": {
@@ -445703,7 +445703,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF n'a pas accepté la réponse : %1$@"
+            "value": "KIFF n'a pas accepté la réponse : %1$@"
           }
         },
         "he": {
@@ -446229,7 +446229,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous l'avez demandé : quelqu'un d'autre sur le compte l'approuve donc. Vous pouvez toujours le refuser."
+            "value": "Vous l'avez demandé : quelqu'un d'autre sur le compte l'approuve donc. Vous pouvez toujours le refuser."
           }
         },
         "he": {
@@ -447018,7 +447018,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette demande n'a pas pu être lue : son taf n'est pas sur ce téléphone."
+            "value": "Cette demande n'a pas pu être lue : son taf n'est pas sur ce téléphone."
           }
         },
         "he": {
@@ -447281,7 +447281,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La marge supplémentaire a été accordée. Cet appel est à nouveau retenu pour une limite qui lui est propre : %1$@. Approuvez-le une fois pour le laisser passer, ou refusez-le."
+            "value": "La marge supplémentaire a été accordée. Cet appel est à nouveau retenu pour une limite qui lui est propre : %1$@. Approuvez-le une fois pour le laisser passer, ou refusez-le."
           }
         },
         "he": {
@@ -451226,7 +451226,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas de réponse envoyée : cela n'a pas été confirmé."
+            "value": "Pas de réponse envoyée : cela n'a pas été confirmé."
           }
         },
         "he": {
@@ -452278,7 +452278,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chaque taf travaille dans le cadre d'une Card que vous émettez : ce qu'il peut faire, avec quelle app et pour combien. Au-delà, il vous demande."
+            "value": "Chaque taf travaille dans le cadre d'une Card que vous émettez : ce qu'il peut faire, avec quelle app et pour combien. Au-delà, il vous demande."
           }
         },
         "he": {
@@ -453330,7 +453330,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quand un taf a besoin de vous, il attend dans « Vous attend » et, si vous en avez une, sur votre montre. Vous approuvez avec Face ID ou Touch ID, ou vous refusez."
+            "value": "Quand un taf a besoin de vous, il attend dans « Vous attend » et, si vous en avez une, sur votre montre. Vous approuvez avec Face ID ou Touch ID, ou vous refusez."
           }
         },
         "he": {
@@ -453593,7 +453593,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quand un taf a besoin de vous, il attend dans « Vous attend » et, si vous en avez une, sur votre montre. Vous approuvez avec votre empreinte digitale ou votre visage, ou vous refusez."
+            "value": "Quand un taf a besoin de vous, il attend dans « Vous attend » et, si vous en avez une, sur votre montre. Vous approuvez avec votre empreinte digitale ou votre visage, ou vous refusez."
           }
         },
         "he": {
@@ -453856,7 +453856,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quand un taf a besoin de vous, il attend dans « Vous attend ». Vous approuvez sur votre téléphone, ou sur cet ordinateur si vous l'avez connecté avec une clé d'accès ou une clé de sécurité, ou vous refusez."
+            "value": "Quand un taf a besoin de vous, il attend dans « Vous attend ». Vous approuvez sur votre téléphone, ou sur cet ordinateur si vous l'avez connecté avec une clé d'accès ou une clé de sécurité, ou vous refusez."
           }
         },
         "he": {
@@ -454119,7 +454119,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quand un taf a besoin de vous, il attend dans « Vous attend ». Vous approuvez avec Touch ID ou sur votre téléphone, ou vous refusez."
+            "value": "Quand un taf a besoin de vous, il attend dans « Vous attend ». Vous approuvez avec Touch ID ou sur votre téléphone, ou vous refusez."
           }
         },
         "he": {
@@ -456223,7 +456223,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comment nous traitons vos données : %1$@ · %2$@"
+            "value": "Comment nous traitons vos données : %1$@ · %2$@"
           }
         },
         "he": {
@@ -460431,7 +460431,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre téléphone vous demande si votre %1$@ affiche ce code :"
+            "value": "Votre téléphone vous demande si votre %1$@ affiche ce code :"
           }
         },
         "he": {
@@ -461220,7 +461220,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%3$@ n'a pas été ajouté : %2$@. Affichez un nouveau code et réessayez."
+            "value": "%3$@ n'a pas été ajouté : %2$@. Affichez un nouveau code et réessayez."
           }
         },
         "he": {
@@ -461483,7 +461483,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous utilisez déjà tafs sur votre téléphone ? Ajoutez %2$@ avec lui."
+            "value": "Vous utilisez déjà tafs sur votre téléphone ? Ajoutez %2$@ avec lui."
           }
         },
         "he": {
@@ -462009,7 +462009,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cet ordinateur n'a pas pu enregistrer sa connexion, il n'a donc pas été ajouté : il lui faut un trousseau actif et déverrouillé, comme GNOME Keyring, KWallet ou KeePassXC. Configurez-en un ou déverrouillez-le, puis affichez un nouveau code et réessayez."
+            "value": "Cet ordinateur n'a pas pu enregistrer sa connexion, il n'a donc pas été ajouté : il lui faut un trousseau actif et déverrouillé, comme GNOME Keyring, KWallet ou KeePassXC. Configurez-en un ou déverrouillez-le, puis affichez un nouveau code et réessayez."
           }
         },
         "he": {
@@ -470230,7 +470230,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer %1$@ ?"
+            "value": "Supprimer %1$@ ?"
           }
         },
         "he": {
@@ -470493,7 +470493,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer ce groupe ?"
+            "value": "Supprimer ce groupe ?"
           }
         },
         "he": {
@@ -472334,7 +472334,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ utilise %2$@ : %3$@."
+            "value": "%1$@ utilise %2$@ : %3$@."
           }
         },
         "he": {
@@ -479172,7 +479172,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seul le nom change : ses membres et ses tafs restent."
+            "value": "Seul le nom change : ses membres et ses tafs restent."
           }
         },
         "he": {
@@ -483906,7 +483906,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qui utilise %1$@ ?"
+            "value": "Qui utilise %1$@ ?"
           }
         },
         "he": {
@@ -487588,7 +487588,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tout ce qu'inclut %1$@, et en plus :"
+            "value": "Tout ce qu'inclut %1$@, et en plus :"
           }
         },
         "he": {
@@ -492585,7 +492585,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre helpdesk, boutique, messagerie ou CRM : là où est le travail."
+            "value": "Votre helpdesk, boutique, messagerie ou CRM : là où est le travail."
           }
         },
         "he": {
@@ -494426,7 +494426,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Facultatif : ajoutez Chrome, votre ordinateur ou votre montre"
+            "value": "Facultatif : ajoutez Chrome, votre ordinateur ou votre montre"
           }
         },
         "he": {
@@ -514151,7 +514151,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@, et envoyé, mais la réponse de l'app a été perdue : vérifiez les registres de l'app"
+            "value": "%1$@, et envoyé, mais la réponse de l'app a été perdue : vérifiez les registres de l'app"
           }
         },
         "he": {
@@ -518885,7 +518885,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réponse : non, ce n'est pas arrivé"
+            "value": "Réponse : non, ce n'est pas arrivé"
           }
         },
         "he": {
@@ -519148,7 +519148,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réponse : oui, c'est arrivé"
+            "value": "Réponse : oui, c'est arrivé"
           }
         },
         "he": {
@@ -520200,7 +520200,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Est-ce arrivé ?"
+            "value": "Est-ce arrivé ?"
           }
         },
         "he": {
@@ -520726,7 +520726,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sa réponse a été perdue : KIFF ne peut pas savoir s'il a abouti."
+            "value": "Sa réponse a été perdue : KIFF ne peut pas savoir s'il a abouti."
           }
         },
         "he": {
@@ -520989,7 +520989,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "C'est l'un des premiers appels d'une nouvelle opération financière : KIFF vous demande donc ce qui s'est passé."
+            "value": "C'est l'un des premiers appels d'une nouvelle opération financière : KIFF vous demande donc ce qui s'est passé."
           }
         },
         "he": {
@@ -524408,7 +524408,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Par %1$@ : rien n'a été fait"
+            "value": "Par %1$@ : rien n'a été fait"
           }
         },
         "he": {
@@ -524934,7 +524934,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non associé : rien n'a donc été fait"
+            "value": "Non associé : rien n'a donc été fait"
           }
         },
         "he": {
@@ -526775,7 +526775,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Expiré : %1$@"
+            "value": "Expiré : %1$@"
           }
         },
         "he": {
@@ -531645,7 +531645,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retenu : %1$@"
+            "value": "Retenu : %1$@"
           }
         },
         "he": {
@@ -532960,7 +532960,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@, mais l'exécution par l'app n'a pas été enregistrée : vérifiez les registres de l'app"
+            "value": "%1$@, mais l'exécution par l'app n'a pas été enregistrée : vérifiez les registres de l'app"
           }
         },
         "he": {
@@ -533749,7 +533749,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@, mais cela n'a pas pu être envoyé : rien n'a atteint l'app"
+            "value": "%1$@, mais cela n'a pas pu être envoyé : rien n'a atteint l'app"
           }
         },
         "he": {
@@ -534012,7 +534012,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@, mais cela n'a pas pu être envoyé : rien n'a atteint l'app%2$@"
+            "value": "%1$@, mais cela n'a pas pu être envoyé : rien n'a atteint l'app%2$@"
           }
         },
         "he": {
@@ -536447,7 +536447,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Refusé : %1$@"
+            "value": "Refusé : %1$@"
           }
         },
         "he": {
@@ -537236,7 +537236,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Refusé, avec une étape suivante pour le taf : %1$@"
+            "value": "Refusé, avec une étape suivante pour le taf : %1$@"
           }
         },
         "he": {
@@ -537499,7 +537499,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Refusé, avec vos mots pour le taf : « %1$@ »"
+            "value": "Refusé, avec vos mots pour le taf : « %1$@ »"
           }
         },
         "he": {
@@ -537762,7 +537762,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Planning, mémoire et clé supprimés ; nom libre"
+            "value": "Planning, mémoire et clé supprimés ; nom libre"
           }
         },
         "he": {
@@ -539077,7 +539077,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Signalez un paiement que vous n'attendiez pas : %1$@ a payé %2$@ le %3$@. Nous bloquons %1$@ jusqu'à ce que vous ayez vérifié."
+            "value": "Signalez un paiement que vous n'attendiez pas : %1$@ a payé %2$@ le %3$@. Nous bloquons %1$@ jusqu'à ce que vous ayez vérifié."
           }
         },
         "he": {
@@ -542827,7 +542827,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@, et envoyé : en attente de la réponse de l'app"
+            "value": "%1$@, et envoyé : en attente de la réponse de l'app"
           }
         },
         "he": {
@@ -548350,7 +548350,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non envoyé : %1$@"
+            "value": "Non envoyé : %1$@"
           }
         },
         "he": {
@@ -550980,7 +550980,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quel est le problème ?"
+            "value": "Quel est le problème ?"
           }
         },
         "he": {
@@ -554272,7 +554272,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voulez-vous la suite ?"
+            "value": "Voulez-vous la suite ?"
           }
         },
         "he": {
@@ -554535,7 +554535,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voulez-vous l'écouter ?"
+            "value": "Voulez-vous l'écouter ?"
           }
         },
         "he": {
@@ -565844,7 +565844,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "le renvoi est retenu ; rien n'est envoyé."
+            "value": "le renvoi est retenu ; rien n'est envoyé."
           }
         },
         "he": {
@@ -566107,7 +566107,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Envoyer un nouveau colis pour la commande #5098 avant la fin du délai de réclamation du transporteur à 12:00 ?"
+            "value": "Envoyer un nouveau colis pour la commande #5098 avant la fin du délai de réclamation du transporteur à 12:00 ?"
           }
         },
         "he": {
@@ -566370,7 +566370,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Perdu en transit, 10 jours sans scan ; %1$@ a vérifié auprès du transporteur ce matin."
+            "value": "Perdu en transit, 10 jours sans scan ; %1$@ a vérifié auprès du transporteur ce matin."
           }
         },
         "he": {
@@ -567948,7 +567948,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rédiger une deuxième relance pour ces 3 prospects sans réponse après 7 jours ?"
+            "value": "Rédiger une deuxième relance pour ces 3 prospects sans réponse après 7 jours ?"
           }
         },
         "he": {
@@ -569000,7 +569000,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "les autres messages continuent ; ces trois-là attendent."
+            "value": "les autres messages continuent ; ces trois-là attendent."
           }
         },
         "he": {
@@ -569263,7 +569263,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« Envoyer les 3 » ouvre trois approbations, l'une après l'autre."
+            "value": "« Envoyer les 3 » ouvre trois approbations, l'une après l'autre."
           }
         },
         "he": {
@@ -569526,7 +569526,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Envoyer 3 messages de retard pour des colis attendus vendredi ?"
+            "value": "Envoyer 3 messages de retard pour des colis attendus vendredi ?"
           }
         },
         "he": {
@@ -570315,7 +570315,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "l'offre est retenue ; rien n'est envoyé."
+            "value": "l'offre est retenue ; rien n'est envoyé."
           }
         },
         "he": {
@@ -570578,7 +570578,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Proposer 15 % de remise à Lumen & Co sur leur devis ?"
+            "value": "Proposer 15 % de remise à Lumen & Co sur leur devis ?"
           }
         },
         "he": {
@@ -575117,7 +575117,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comment s'est passée cette matinée ?"
+            "value": "Comment s'est passée cette matinée ?"
           }
         },
         "he": {
@@ -577484,7 +577484,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utiliser ces règles ?"
+            "value": "Utiliser ces règles ?"
           }
         },
         "he": {
@@ -580114,7 +580114,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Période précédente : 2 310 crédits utilisés · du 1er oct. au 31 oct."
+            "value": "Période précédente : 2 310 crédits utilisés · du 1er oct. au 31 oct."
           }
         },
         "he": {
@@ -580377,7 +580377,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non comptées : 9 exécutions"
+            "value": "Non comptées : 9 exécutions"
           }
         },
         "he": {
@@ -582481,7 +582481,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette période : 1 240 crédits utilisés · se termine le 30 nov."
+            "value": "Cette période : 1 240 crédits utilisés · se termine le 30 nov."
           }
         },
         "he": {
@@ -585900,7 +585900,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bonjour, je suis %1$@. Je m'en occupe : %2$@. Demandez-moi ce que j'ai fait, ou dites-moi quoi faire autrement. Je reste dans ma Card dans tous les cas."
+            "value": "Bonjour, je suis %1$@. Je m'en occupe : %2$@. Demandez-moi ce que j'ai fait, ou dites-moi quoi faire autrement. Je reste dans ma Card dans tous les cas."
           }
         },
         "he": {
@@ -591949,7 +591949,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« Colis en retard » ne s'est pas lancé à 07:00 : sa connexion au transporteur a besoin de vous."
+            "value": "« Colis en retard » ne s'est pas lancé à 07:00 : sa connexion au transporteur a besoin de vous."
           }
         },
         "he": {
@@ -602206,7 +602206,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dernièrement :\n%1$@"
+            "value": "Dernièrement :\n%1$@"
           }
         },
         "he": {
@@ -602732,7 +602732,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je ne peux pas me donner plus de marge : vous seul le pouvez, en modifiant ma Card. Tout ce qui la dépasse vous attend dans Vous attend."
+            "value": "Je ne peux pas me donner plus de marge : vous seul le pouvez, en modifiant ma Card. Tout ce qui la dépasse vous attend dans Vous attend."
           }
         },
         "he": {
@@ -606219,7 +606219,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Demande où en est la commande ; suivi joint"
+            "value": "Demande où en est la commande ; suivi joint"
           }
         },
         "he": {
@@ -611742,7 +611742,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le fuseau horaire du compte a changé. Ses plannings n'ont pas encore pu être mis à jour : %1$@"
+            "value": "Le fuseau horaire du compte a changé. Ses plannings n'ont pas encore pu être mis à jour : %1$@"
           }
         },
         "he": {
@@ -620158,7 +620158,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajouter cet appareil à votre compte. Uniquement cet appareil ; rien d'autre ne change."
+            "value": "Ajouter cet appareil à votre compte. Uniquement cet appareil ; rien d'autre ne change."
           }
         },
         "he": {
@@ -620421,7 +620421,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre ordinateur affiche-t-il %1$@ ?"
+            "value": "Votre ordinateur affiche-t-il %1$@ ?"
           }
         },
         "he": {
@@ -620684,7 +620684,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre nouveau téléphone ou tablette affiche-t-il %1$@ ?"
+            "value": "Votre nouveau téléphone ou tablette affiche-t-il %1$@ ?"
           }
         },
         "he": {
@@ -623840,7 +623840,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Associer %1$@ ?"
+            "value": "Associer %1$@ ?"
           }
         },
         "he": {
@@ -624892,7 +624892,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Associer %1$@ : il pourra approuver des actions"
+            "value": "Associer %1$@ : il pourra approuver des actions"
           }
         },
         "he": {
@@ -627785,7 +627785,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avec une clé d'accès sur ce téléphone, un ordinateur peut approuver par son biais : l'ordinateur affiche un code QR, et vous le scannez avec ce téléphone."
+            "value": "Avec une clé d'accès sur ce téléphone, un ordinateur peut approuver par son biais : l'ordinateur affiche un code QR, et vous le scannez avec ce téléphone."
           }
         },
         "he": {
@@ -628837,7 +628837,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer %1$@ ?"
+            "value": "Supprimer %1$@ ?"
           }
         },
         "he": {
@@ -630678,7 +630678,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déconnecter %1$@ ?"
+            "value": "Déconnecter %1$@ ?"
           }
         },
         "he": {
@@ -631467,7 +631467,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déconnecter cet appareil ?"
+            "value": "Déconnecter cet appareil ?"
           }
         },
         "he": {
@@ -639883,7 +639883,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se reconnecter ?"
+            "value": "Se reconnecter ?"
           }
         },
         "he": {
@@ -644091,7 +644091,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se déconnecter de KIFF ?"
+            "value": "Se déconnecter de KIFF ?"
           }
         },
         "he": {
@@ -647247,7 +647247,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utiliser %1$@ pour les heures dans tafs ?"
+            "value": "Utiliser %1$@ pour les heures dans tafs ?"
           }
         },
         "he": {
@@ -648299,7 +648299,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utiliser celui de %4$@ : %2$@"
+            "value": "Utiliser celui de %4$@ : %2$@"
           }
         },
         "he": {
@@ -650403,7 +650403,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approuver signe sur ce téléphone ; l'app ne commence à prévenir le taf qu'ensuite."
+            "value": "Approuver signe sur ce téléphone ; l'app ne commence à prévenir le taf qu'ensuite."
           }
         },
         "he": {
@@ -650666,7 +650666,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approuver signe sur %2$@ ; l'app ne commence à prévenir le taf qu'ensuite."
+            "value": "Approuver signe sur %2$@ ; l'app ne commence à prévenir le taf qu'ensuite."
           }
         },
         "he": {
@@ -655663,7 +655663,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non approuvé : ce n'a pas été confirmé."
+            "value": "Non approuvé : ce n'a pas été confirmé."
           }
         },
         "he": {
@@ -659345,7 +659345,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sa réponse à %1$@ ; pas quand c'est vous qui avez écrit le message"
+            "value": "Sa réponse à %1$@ ; pas quand c'est vous qui avez écrit le message"
           }
         },
         "he": {
@@ -659608,7 +659608,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sa réponse à votre adresse e-mail ; pas quand c'est vous qui avez écrit le message"
+            "value": "Sa réponse à votre adresse e-mail ; pas quand c'est vous qui avez écrit le message"
           }
         },
         "he": {
@@ -661712,7 +661712,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La destination de ses résultats n'a pas changé : %1$@"
+            "value": "La destination de ses résultats n'a pas changé : %1$@"
           }
         },
         "he": {
@@ -664342,7 +664342,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reconnectez-vous avec KIFF : cette connexion ne peut pas signer pour le téléphone."
+            "value": "Reconnectez-vous avec KIFF : cette connexion ne peut pas signer pour le téléphone."
           }
         },
         "he": {
@@ -664605,7 +664605,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reconnectez-vous avec KIFF : cette connexion ne peut pas signer pour %2$@."
+            "value": "Reconnectez-vous avec KIFF : cette connexion ne peut pas signer pour %2$@."
           }
         },
         "he": {
@@ -665920,7 +665920,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de terminer : %1$@. Réessayez."
+            "value": "Impossible de terminer : %1$@. Réessayez."
           }
         },
         "he": {
@@ -666183,7 +666183,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de démarrer : %1$@. Réessayez."
+            "value": "Impossible de démarrer : %1$@. Réessayez."
           }
         },
         "he": {
@@ -668024,7 +668024,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOS n'a pas ouvert la page de connexion (erreur %1$@ ; %2$@). Réessayez avec tafs ouvert."
+            "value": "iOS n'a pas ouvert la page de connexion (erreur %1$@ ; %2$@). Réessayez avec tafs ouvert."
           }
         },
         "he": {
@@ -669076,7 +669076,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas encore déconnecté de KIFF : %1$@. Réessayez, ou déconnectez %3$@ depuis Appareils sur un autre appareil."
+            "value": "Pas encore déconnecté de KIFF : %1$@. Réessayez, ou déconnectez %3$@ depuis Appareils sur un autre appareil."
           }
         },
         "he": {
@@ -669602,7 +669602,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ou ouvrez ce lien dans un autre navigateur :"
+            "value": "Ou ouvrez ce lien dans un autre navigateur :"
           }
         },
         "he": {
@@ -683015,7 +683015,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non repris : ce n'a pas été confirmé."
+            "value": "Non repris : ce n'a pas été confirmé."
           }
         },
         "he": {
@@ -686960,7 +686960,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chaque exécution et chaque chat commencent par celles-ci. Elles façonnent sa manière de travailler, jamais ce que sa Card autorise. Oublier supprime cette note et ses versions antérieures ; les anciens chats et rapports d'exécution restent jusqu'à la suppression du taf."
+            "value": "Chaque exécution et chaque chat commencent par celles-ci. Elles façonnent sa manière de travailler, jamais ce que sa Card autorise. Oublier supprime cette note et ses versions antérieures ; les anciens chats et rapports d'exécution restent jusqu'à la suppression du taf."
           }
         },
         "he": {
@@ -687486,7 +687486,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« %1$@ »\n\nC'est irréversible : le taf cesse de l'utiliser dès sa prochaine exécution ou son prochain chat. Les autres notes restent."
+            "value": "« %1$@ »\n\nC'est irréversible : le taf cesse de l'utiliser dès sa prochaine exécution ou son prochain chat. Les autres notes restent."
           }
         },
         "he": {
@@ -687749,7 +687749,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oublier : %1$@"
+            "value": "Oublier : %1$@"
           }
         },
         "he": {
@@ -688012,7 +688012,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oublier cette note ?"
+            "value": "Oublier cette note ?"
           }
         },
         "he": {
@@ -689853,7 +689853,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Absent de la Card de la version en service : le taf ne l'utilise pas actuellement. Une version antérieure peut en avoir besoin si vous y revenez."
+            "value": "Absent de la Card de la version en service : le taf ne l'utilise pas actuellement. Une version antérieure peut en avoir besoin si vous y revenez."
           }
         },
         "he": {
@@ -691168,7 +691168,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arrêté : Card révoquée"
+            "value": "Arrêté : Card révoquée"
           }
         },
         "he": {
@@ -695189,7 +695189,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF n'a pas révoqué %1$@ de ses Cards : révoquez-la dans KIFF."
+            "value": "KIFF n'a pas révoqué %1$@ de ses Cards : révoquez-la dans KIFF."
           }
         },
         "he": {
@@ -695404,7 +695404,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF n'a pas révoqué %1$@ de ses Cards : révoquez-les dans KIFF."
+            "value": "KIFF n'a pas révoqué %1$@ de ses Cards : révoquez-les dans KIFF."
           }
         },
         "he": {
@@ -695970,7 +695970,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ tafs cloud n'a pas répondu (%2$@). Si la suppression a commencé, tafs la termine à la prochaine actualisation ; sinon, touchez à nouveau Supprimer."
+            "value": "%1$@ tafs cloud n'a pas répondu (%2$@). Si la suppression a commencé, tafs la termine à la prochaine actualisation ; sinon, touchez à nouveau Supprimer."
           }
         },
         "he": {
@@ -696572,7 +696572,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'accès à %1$@ de ses apps n'a pas pu être retiré : retirez-le dans Connecter des apps."
+            "value": "L'accès à %1$@ de ses apps n'a pas pu être retiré : retirez-le dans Connecter des apps."
           }
         },
         "he": {
@@ -696787,7 +696787,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'accès à %1$@ de ses apps n'a pas pu être retiré : retirez-le dans Connecter des apps."
+            "value": "L'accès à %1$@ de ses apps n'a pas pu être retiré : retirez-le dans Connecter des apps."
           }
         },
         "he": {
@@ -697879,7 +697879,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non terminé : éléments non supprimés : %1$@. tafs réessaie à chaque actualisation."
+            "value": "Non terminé : éléments non supprimés : %1$@. tafs réessaie à chaque actualisation."
           }
         },
         "he": {
@@ -698142,7 +698142,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ Non terminé : éléments non supprimés : %2$@. tafs réessaie à chaque actualisation."
+            "value": "%1$@ Non terminé : éléments non supprimés : %2$@. tafs réessaie à chaque actualisation."
           }
         },
         "he": {
@@ -700772,7 +700772,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer définitivement %1$@ ?"
+            "value": "Supprimer définitivement %1$@ ?"
           }
         },
         "he": {
@@ -703665,7 +703665,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Révoquer la Card de %1$@ ?"
+            "value": "Révoquer la Card de %1$@ ?"
           }
         },
         "he": {
@@ -711029,7 +711029,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il travaille quand vous le lui demandez, dans son chat : aucun planning ne le lance."
+            "value": "Il travaille quand vous le lui demandez, dans son chat : aucun planning ne le lance."
           }
         },
         "he": {
@@ -717409,7 +717409,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La limite a changé entre-temps. La voici maintenant : relevez-la à nouveau si c'est encore nécessaire."
+            "value": "La limite a changé entre-temps. La voici maintenant : relevez-la à nouveau si c'est encore nécessaire."
           }
         },
         "he": {
@@ -733588,7 +733588,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La Card de la version %1$@ n'est plus à jour : une Card a changé depuis sa préparation. Préparez-la à nouveau, puis lisez-la avant d'approuver."
+            "value": "La Card de la version %1$@ n'est plus à jour : une Card a changé depuis sa préparation. Préparez-la à nouveau, puis lisez-la avant d'approuver."
           }
         },
         "he": {
@@ -736481,7 +736481,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Revenir à la version en service ?"
+            "value": "Revenir à la version en service ?"
           }
         },
         "he": {
@@ -737007,7 +737007,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installer en fait la version en service ; Revenir en arrière met fin à l'essai."
+            "value": "Installer en fait la version en service ; Revenir en arrière met fin à l'essai."
           }
         },
         "he": {
@@ -737796,7 +737796,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Essayez avec : %1$@"
+            "value": "Essayez avec : %1$@"
           }
         },
         "he": {
@@ -738059,7 +738059,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nouveautés : %1$@"
+            "value": "Nouveautés : %1$@"
           }
         },
         "he": {
@@ -739374,7 +739374,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installer la version %1$@ ?"
+            "value": "Installer la version %1$@ ?"
           }
         },
         "he": {
@@ -739637,7 +739637,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'installation de la version %1$@ n'a pas abouti : KIFF n'a pas confirmé sa Card. %2$@ Votre taf ne s'exécute pas tant que vous ne la terminez pas ou ne l'annulez pas."
+            "value": "L'installation de la version %1$@ n'a pas abouti : KIFF n'a pas confirmé sa Card. %2$@ Votre taf ne s'exécute pas tant que vous ne la terminez pas ou ne l'annulez pas."
           }
         },
         "he": {
@@ -742267,7 +742267,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "KIFF n'a pas lancé d'essai : il a émis ces Cards comme celles du taf. Vérifiez son onglet Card, ou installez la version que vous aviez."
+            "value": "KIFF n'a pas lancé d'essai : il a émis ces Cards comme celles du taf. Vérifiez son onglet Card, ou installez la version que vous aviez."
           }
         },
         "he": {
@@ -744108,7 +744108,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Version %1$@ : %2$@"
+            "value": "Version %1$@ : %2$@"
           }
         },
         "he": {
@@ -756147,7 +756147,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Essayer la version %1$@ : %2$@"
+            "value": "Essayer la version %1$@ : %2$@"
           }
         },
         "he": {
@@ -758251,7 +758251,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La version en service continue de tourner ; sur une journée, les limites des deux Cards peuvent être dépensées."
+            "value": "La version en service continue de tourner ; sur une journée, les limites des deux Cards peuvent être dépensées."
           }
         },
         "he": {
@@ -761144,7 +761144,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'appel est terminé : vos minutes de voix et vos crédits sont épuisés."
+            "value": "L'appel est terminé : vos minutes de voix et vos crédits sont épuisés."
           }
         },
         "he": {
@@ -761670,7 +761670,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pendant que vous parlez, votre voix et les réponses de votre taf partent, via le relais de tafs cloud, vers Microsoft Azure dans l'Union européenne ; la voix ne peut ni approuver, ni refuser, ni payer, et vous pouvez la désactiver dans Compte."
+            "value": "Pendant que vous parlez, votre voix et les réponses de votre taf partent, via le relais de tafs cloud, vers Microsoft Azure dans l'Union européenne ; la voix ne peut ni approuver, ni refuser, ni payer, et vous pouvez la désactiver dans Compte."
           }
         },
         "he": {
@@ -762459,7 +762459,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minutes incluses restantes ce mois-ci : %1$@"
+            "value": "Minutes incluses restantes ce mois-ci : %1$@"
           }
         },
         "he": {
@@ -763774,7 +763774,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cet appel utilise des crédits : %1$@ par minute."
+            "value": "Cet appel utilise des crédits : %1$@ par minute."
           }
         },
         "he": {
@@ -764300,7 +764300,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce téléphone ne peut pas reconnaître le %1$@ sur l'appareil même : le micro ne fonctionne donc pas ici. Vous pouvez écrire à la place."
+            "value": "Ce téléphone ne peut pas reconnaître le %1$@ sur l'appareil même : le micro ne fonctionne donc pas ici. Vous pouvez écrire à la place."
           }
         },
         "he": {
@@ -764826,7 +764826,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La dictée n'a pas pu démarrer : %1$@"
+            "value": "La dictée n'a pas pu démarrer : %1$@"
           }
         },
         "he": {
@@ -765615,7 +765615,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La dictée n'est pas encore activée sur ce Mac. Activez-la dans Réglages Système › Clavier › Dictée (sous macOS 12 : Préférences Système › Clavier › Dictée), attendez le téléchargement de sa langue, puis réessayez."
+            "value": "La dictée n'est pas encore activée sur ce Mac. Activez-la dans Réglages Système › Clavier › Dictée (sous macOS 12 : Préférences Système › Clavier › Dictée), attendez le téléchargement de sa langue, puis réessayez."
           }
         },
         "he": {
@@ -766141,7 +766141,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dictée arrêtée : %1$@ Touchez le micro pour recommencer."
+            "value": "Dictée arrêtée : %1$@ Touchez le micro pour recommencer."
           }
         },
         "he": {
@@ -767193,7 +767193,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le micro est désactivé pour tafs. Activez-le dans Réglages Système › Confidentialité et sécurité › Micro (sous macOS 12 : Préférences Système › Sécurité et confidentialité › Confidentialité › Micro)."
+            "value": "Le micro est désactivé pour tafs. Activez-le dans Réglages Système › Confidentialité et sécurité › Micro (sous macOS 12 : Préférences Système › Sécurité et confidentialité › Confidentialité › Micro)."
           }
         },
         "he": {
@@ -767982,7 +767982,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce téléphone ne peut pas reconnaître la parole sur l'appareil même : le micro ne fonctionne donc pas ici, car votre voix devrait le quitter. Vous pouvez écrire à la place."
+            "value": "Ce téléphone ne peut pas reconnaître la parole sur l'appareil même : le micro ne fonctionne donc pas ici, car votre voix devrait le quitter. Vous pouvez écrire à la place."
           }
         },
         "he": {
@@ -769297,7 +769297,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La reconnaissance vocale est désactivée pour tafs. Activez-la dans Réglages Système › Confidentialité et sécurité › Reconnaissance vocale (sous macOS 12 : Préférences Système › Sécurité et confidentialité › Confidentialité › Reconnaissance vocale)."
+            "value": "La reconnaissance vocale est désactivée pour tafs. Activez-la dans Réglages Système › Confidentialité et sécurité › Reconnaissance vocale (sous macOS 12 : Préférences Système › Sécurité et confidentialité › Confidentialité › Reconnaissance vocale)."
           }
         },
         "he": {
@@ -769560,7 +769560,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La reconnaissance vocale est restreinte sur cet appareil : la dictée ne peut pas fonctionner."
+            "value": "La reconnaissance vocale est restreinte sur cet appareil : la dictée ne peut pas fonctionner."
           }
         },
         "he": {
@@ -777187,7 +777187,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bloquer tous vos tafs ?"
+            "value": "Bloquer tous vos tafs ?"
           }
         },
         "he": {
@@ -780555,7 +780555,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non lus dans la boîte de réception : %1$@"
+            "value": "Non lus dans la boîte de réception : %1$@"
           }
         },
         "he": {
@@ -780770,7 +780770,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non lus dans la boîte de réception : %1$@"
+            "value": "Non lus dans la boîte de réception : %1$@"
           }
         },
         "he": {
@@ -786401,7 +786401,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En pause : son planning est arrêté. Il répond quand même à ce que vous envoyez."
+            "value": "En pause : son planning est arrêté. Il répond quand même à ce que vous envoyez."
           }
         },
         "he": {
@@ -788505,7 +788505,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qu'est-ce qui m'attend aujourd'hui ?"
+            "value": "Qu'est-ce qui m'attend aujourd'hui ?"
           }
         },
         "he": {
@@ -796200,7 +796200,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connecter cette montre à votre compte ?"
+            "value": "Connecter cette montre à votre compte ?"
           }
         },
         "he": {
@@ -796463,7 +796463,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se déconnecter sur cette montre ?"
+            "value": "Se déconnecter sur cette montre ?"
           }
         },
         "he": {
@@ -798830,7 +798830,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette montre ne garde ni mot de passe ni clé, et n'approuve rien : ce qui demande votre accord attend votre téléphone. Vos tafs ne font que ce que leurs Cards permettent."
+            "value": "Cette montre ne garde ni mot de passe ni clé, et n'approuve rien : ce qui demande votre accord attend votre téléphone. Vos tafs ne font que ce que leurs Cards permettent."
           }
         },
         "he": {
@@ -806398,7 +806398,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il ne s'est pas arrêté : %1$@"
+            "value": "Il ne s'est pas arrêté : %1$@"
           }
         },
         "he": {
