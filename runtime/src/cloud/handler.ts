@@ -21,7 +21,7 @@ import { apsFor, levelOf, presenceKey, presentUntil } from "./levels.js";
 import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.js";
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
 import { type Access, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, type MascotMotion, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readUnsure, relevantNow, stateOf, summary } from "./home.js";
-import { AGENTS_MAX_INPUT, heldCards, improveContext, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
+import { AGENTS_MAX_INPUT, heldCards, improveContext, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
 import { failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
 import { isoIn, offsetIn } from "./zonetime.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
@@ -47,7 +47,7 @@ import { logoFor, type LogoDeps, nameLogos, reencode as reencodeLogo } from "./l
 import { BRAND, brandKeys, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, kitShape, type KitSlots, URL_SLOTS, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
 import { late, lateAlert, oldestWaiting, PROMISE_MAX_HOURS, waitingView } from "./waiting.js";
 import { extensionOrigin, extensionPreflight, withExtensionCORS } from "./extension-cors.js";
-import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, TRIGGER_KEYS, TriggerError, type Trigger } from "./triggers.js";
+import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, TRIGGER_KEYS, TriggerError, type Trigger, triggerOf, triggerWords } from "./triggers.js";
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./calendar.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
@@ -8560,6 +8560,15 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
     deps.agents.versions(me.tenantID, taf.id).catch(() => undefined),
     deps.agents.openedTrial(me.tenantID, taf.id).catch(() => undefined),
   ]);
+  // When it runs, as kiff/agents holds it, so Coach never says from memory that a schedule isn't set up (or is).
+  const schedule: ImproveInput["schedule"] = taf.unscheduled ? "chat" : taf.untimed ? "untimed"
+    // Every timetable it has (a dial with several writes <taf>-t2, -t3…), never its own one-off follow-ups, each said as the
+    // apps say it (the last day of each month, once on a date), the raw cron only when no words fit.
+    : await deps.agents.listSchedules(me.tenantID, taf.id).then((all) => all.filter((s) => !s.follow_up).map((s) => {
+      const zone = s.time_zone || "UTC";
+      const t = triggerOf(s, zone);
+      return { when: t ? triggerWords(t, "en") : `cron "${s.cron}"`, zone, on: s.enabled, ...(s.next ? { next: s.next } : {}) };
+    }), () => "unread" as const);
   const card = summary(byHolder(kiff.mandates, kiff.held).cards.get(taf.kiffAgent) ?? []);
   const versions = state?.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => ({ n: v.n, note: v.note, live: v.live }));
   const trying = trial && !taf.withdrawn?.includes(trial.n) ? trial.n : undefined;
@@ -8576,7 +8585,7 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
   }), () => undefined)))).filter((v): v is NonNullable<typeof v> => !!v && !!(v.how || v.notes));
   const context = (max?: number) => improveContext({ id: taf.id, name: taf.name, job: taf.job, kiffAgent: taf.kiffAgent, ownerNotes: taf.ownerNotes,
     ...(taf.job === CUSTOM && taf.work?.instructions ? { how: taf.work.instructions } : {}), ...(versions ? { versions } : {}), ...(trying ? { trying } : {}),
-    ...(newer.length ? { newer } : {}) }, card, calls, text,
+    ...(newer.length ? { newer } : {}), schedule }, card, calls, text,
     heldCards(kiff.mandates, taf.kiffAgent), max);
   const input = context();
   const ai = await aiBound(event, deps);

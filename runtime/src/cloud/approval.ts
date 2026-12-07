@@ -1599,7 +1599,7 @@ function itemsUnread(W: ReturnType<typeof approvalWords>): Decision {
 }
 
 function itemCardsRefused(why: string, W: ReturnType<typeof approvalWords>): Decision {
-  return { outcome: "answered", answer: `failed: ${why}, so the draft isn't signed. Draft it again without the item Cards, or with them exactly as tafs cloud gives them.`, note: W.stray(ITEM_ACTIONS[0]!), code: "item_cards" };
+  return { outcome: "answered", answer: `failed: ${why}, so the draft isn't signed. Draft it again with the item Cards exactly as tafs cloud gives them; never without them while the agreed rules say the taf keeps something. If it can't have them yet, say so and show no approval.`, note: W.stray(ITEM_ACTIONS[0]!), code: "item_cards" };
 }
 
 /**
