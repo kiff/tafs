@@ -65,6 +65,23 @@ class TafResultVectorTest {
     }
   }
 
+  /** Plant: ▶ on a working run's result, or on a plain answer, fails here. */
+  @Test fun readAloudFollowsTheVectorsByStateAndResult() {
+    val file = KiffClient.json.parseToJsonElement(File("../../vectors/taf-result.json").readText()).jsonObject
+    val rows = file.getValue("read_aloud").jsonObject.getValue("cases").jsonArray.map { it.jsonObject }
+    assertEquals("every state, with and without a result", RunResult.State.entries.size * 2, rows.size)
+    val served = cases.first { it["served"] is JsonObject }.getValue("served")
+    for (r in rows) {
+      val state = r.getValue("state").jsonPrimitive.content
+      val withResult = r.getValue("result").jsonPrimitive.content.toBooleanStrict()
+      val item = assertNotNullAnd(state, RunResult.read(buildJsonObject {
+        put("id", "result.r"); put("at", "2026-12-07T08:00:00Z"); put("state", state)
+        if (withResult) put("result", served) else put("answer", "Done.")
+      }))
+      assertEquals("$state, result $withResult", r.getValue("read_aloud").jsonPrimitive.content.toBooleanStrict(), item.readsAloud)
+    }
+  }
+
   /** No result served (tafs cloud refused it): the card is the run's plain answer. */
   @Test fun noServedResultIsNoCard() {
     val none = cases.filter { it["served"] is JsonNull }

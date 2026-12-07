@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { AgentsError, type AIBound, type Run } from "../agents.js";
 import { refTenant, type Note } from "../coach.js";
-import { type Device, deviceLang, type PushStore, type Sender, sendNotification, tellChange } from "../push.js";
+import { type PushAudience, type Device, deviceLang, type PushStore, type Sender, sendNotification, tellChange } from "../push.js";
 import { type Lang, type Words, wordsIn } from "../words/index.js";
 import type { AgentsAPI, ResultPlace, Taf, Tafs } from "../handler.js";
 import { APPS, type DoorApp } from "./apps.js";
@@ -68,6 +68,8 @@ export interface DoorsContext {
   agents: Pick<AgentsAPI, "startRun" | "getRun" | "runs" | "answerWait"> & Partial<Pick<AgentsAPI, "halted">>;
   push: PushStore;
   apns: Sender;
+  /** Who may hear a taf's id in a change push (push.ts PushAudience); none: every phone, as before. */
+  pushAudience?: PushAudience;
   now: Date;
   /** The person's language, when a request names one (docs/languages.md): a door's page is written in it. */
   lang?: Lang;
@@ -493,7 +495,7 @@ export async function startDoorRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: 
   }
   started();
   // The phones of the account read the taf again, so the message shows in an open chat.
-  await tellChange(tenant, "taf", taf.id, { push: ctx.push, apns: ctx.apns });
+  await tellChange(tenant, "taf", taf.id, { push: ctx.push, apns: ctx.apns, pushAudience: ctx.pushAudience });
   // The run is going: what follows only helps, and its failure never starts it again.
   // The owner's mail goes on in their live chat, so it keeps no thread of its own.
   if (!owner) {
@@ -521,7 +523,7 @@ async function addKnock(ctx: DoorsContext, tenant: string, taf: Taf, door: Door,
   await logEvent(eventLog(ctx.doors.store), tenant, { kind: "knocked", taf: taf.id, name: taf.name, app: app.id, from: a.name }, ctx.now);
   await tellOwner(ctx, tenant, taf, (w) => w.door_knock(a.name ?? a.from, w.door_name(app.id, app.label), Boolean(a.spoofed)), knock.id);
   // Every phone of the account reads the taf's thread again, so the knock shows in an open chat.
-  await tellChange(tenant, "knock", taf.id, { push: ctx.push, apns: ctx.apns });
+  await tellChange(tenant, "knock", taf.id, { push: ctx.push, apns: ctx.apns, pushAudience: ctx.pushAudience });
 }
 
 /**
@@ -872,7 +874,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
     return;
   }
   // The phones read the taf again: the reply's stamp shows in an open chat.
-  if (taf) await tellChange(tenant, "taf", taf.id, { push: ctx.push, apns: ctx.apns });
+  if (taf) await tellChange(tenant, "taf", taf.id, { push: ctx.push, apns: ctx.apns, pushAudience: ctx.pushAudience });
   // Given up on: the chat says the door's reply wasn't sent, and it's kept for Send again.
   if (sent && !done.has("door_reply")) {
     await stamp(sent);
@@ -1147,14 +1149,14 @@ export async function answerHeldReply(ctx: DoorsContext, owner: Owner, taf: Taf,
       // waits, as it would have had it gone on its own.
       await stamp({ ...out.sent, waits: true });
       await store.put(key, { ref: held.ref, reply: held.reply, text: "", at: ctx.now.toISOString(), cant_do: "partial" } satisfies HeldReply, addDays(ctx.now, DOOR.replyDays));
-      await tellChange(owner.tenant, "taf", taf.id, { push: ctx.push, apns: ctx.apns });
+      await tellChange(owner.tenant, "taf", taf.id, { push: ctx.push, apns: ctx.apns, pushAudience: ctx.pushAudience });
       return { run, state };
     }
     await stamp(out.sent);
   }
   await store.remove(key);
   await update<{ runs: string[] }>(store, doorKeys.heldReplies(owner.tenant, taf.id), (read) => ({ runs: (read?.runs ?? []).filter((r) => r !== run) }), addDays(ctx.now, DOOR.replyDays));
-  await tellChange(owner.tenant, "taf", taf.id, { push: ctx.push, apns: ctx.apns });
+  await tellChange(owner.tenant, "taf", taf.id, { push: ctx.push, apns: ctx.apns, pushAudience: ctx.pushAudience });
   return { run, state };
 }
 

@@ -588,6 +588,6 @@ export async function actOnCase(ctx: DoorsContext, owner: Owner, taf: Taf, id: s
       out = await answerKnock(ctx, owner, taf, s.knock!.id, { action: action === "pair" ? "pair" : "do", ...(typeof body.say === "string" ? { say: body.say } : {}) });
       break;
   }
-  await tellChange(owner.tenant, "taf", taf.id, { push: ctx.push, apns: ctx.apns });
+  await tellChange(owner.tenant, "taf", taf.id, { push: ctx.push, apns: ctx.apns, pushAudience: ctx.pushAudience });
   return { case: id, action, ...out };
 }

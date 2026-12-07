@@ -1,0 +1,1 @@
+- **A card's answer that comes too late says so by code (tafs cloud).** When a card no longer waits for an answer (already answered, or its run went on), tafs cloud's 409 carries `code: "card_not_waiting"`, so an app can tell it from other refusals and read the conversation again to offer the card that does wait.

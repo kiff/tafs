@@ -110,6 +110,12 @@ data class RunResult(
 ) {
   enum class State { working, waiting, done, stopped }
 
+  /**
+   * Whether its card offers ▶ (read aloud): a result, on a run that isn't working, so a waiting, done or stopped run's result can
+   * be read, and a plain answer never is (`vectors/taf-result.json`'s `read_aloud`).
+   */
+  val readsAloud: Boolean get() = result != null && state != State.working
+
   /** A done run that brought back neither a result nor an answer: it has nothing to show, so it draws no card. */
   val empty: Boolean get() = state == State.done && result == null && answer == null
 

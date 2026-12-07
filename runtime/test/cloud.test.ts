@@ -1292,6 +1292,34 @@ describe("tafs cloud", () => {
     w.account.accessStatus = undefined;
   });
 
+  it("keeps a person's push audience from their own reads of their access, and names a taf in a change push only to them", async () => {
+    const w = world();
+    const coach = memoryCoach(() => w.now);
+    (w as { extra?: Partial<Deps> }).extra = { coach };
+    w.phones.push({ token: "a".repeat(64), environment: "production", subject: "u_ana", answers: true, at: "" },
+      { token: "b".repeat(64), environment: "production", subject: "u_bo", answers: true, at: "" });
+    const kept = async (subject: string) => (await coach.get(`push-audience#t_acme#${subject}`)) as { agents: string[] } | undefined;
+    // Ana's own read of her tafs keeps hers, under her alone; Bo has read nothing, so nothing is kept for him.
+    expect((await call(w, "GET", "/v1/tafs", { token: "ana" })).status).toBe(200);
+    expect((await kept("u_ana"))?.agents).toContain("rae");
+    expect(await kept("u_bo")).toBeUndefined();
+    // An agent's key is refused before any read of access (403); keepPushAudience's own guard is tested in push.test.ts.
+    expect((await call(w, "GET", "/v1/tafs", { token: "key_rae" })).status).toBe(403);
+    // A change of Rae: Ana's phone hears Rae's id; Bo's, with no audience kept, hears the account changed, never the id.
+    w.pushed.length = 0;
+    // Past the few seconds tellChange waits between the same change, which an earlier test told for Rae.
+    const later = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 60_000);
+    try { expect((await call(w, "PUT", `/v1/tafs/${RAE}/promise`, { token: "ana", body: { hours: 2 } })).status).toBe(200); }
+    finally { later.mockRestore(); }
+    const changes = w.pushed.filter((p) => (p.n.payload as { change?: string }).change === "taf");
+    expect(changes.map((p) => [p.token[0], (p.n.payload as { taf_id?: string }).taf_id])).toEqual(expect.arrayContaining([["a", RAE], ["b", undefined]]));
+    // Rae no longer shared with Ana: her next read writes it at once, without Rae.
+    w.account.access = { rae: { use: false, oversee: false, manage: false } };
+    await call(w, "GET", "/v1/tafs", { token: "ana" });
+    expect((await kept("u_ana"))?.agents).not.toContain("rae");
+    w.account.access = undefined;
+  });
+
   // "Connect again" once sent them to every connected app, "abstract and bad UX". One job per view: the
   // taf names its own signed-out connection, and the app signs that same grant in again.
   it("carries the taf's own Connect again, naming its signed-out connection, in the reader's language", async () => {
@@ -9214,7 +9242,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete(`t_acme#${RAE}`);
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@75,name-the-tools@24,set-up-a-taf@20,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@75,name-the-tools@24,set-up-a-taf@21,usage-and-plans@9`);
     // The same chat goes on with what the session holds: nothing is sent again.
     const again = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "and remind them twice", session: free.body.session } });
     expect(again.status).toBe(200);
@@ -9222,18 +9250,18 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account's state joins the start: a call held for the owner brings the holds, a halt brings halting.
     w.account.held = [{ id: "x1", subject: "rae", status: "held", action_name: "refund", created_at: w.now.toISOString() } as unknown as Held];
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "why is it stuck?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@75,name-the-tools@24,set-up-a-taf@20,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@75,name-the-tools@24,set-up-a-taf@21,usage-and-plans@9`);
     w.account.held = [];
     await w.agents.api.halt("t_acme", undefined, "ana");
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "is everything stopped?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@75,halting@1,name-the-tools@24,set-up-a-taf@20,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@75,halting@1,name-the-tools@24,set-up-a-taf@21,usage-and-plans@9`);
     await w.agents.api.resume("t_acme");
     // An account with a taf of its own: every Coach start has the holds and the halting, whatever its state.
     // "Refunds hasn't done anything" and "stop everything" never name a skill, and the model left to read
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@75,halting@1,name-the-tools@24,set-up-a-taf@20,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@75,halting@1,name-the-tools@24,set-up-a-taf@21,usage-and-plans@9`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
@@ -9269,7 +9297,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // Once the Upgrade names the lock's versions, a new chat asks for those.
     await w.agents.api.putAgent("t_acme", COACH, live);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Another one", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toContain("set-up-a-taf@20");
+    expect(w.agents.calls.at(-1)).toContain("set-up-a-taf@21");
   });
 
   // On #574, the owner's call (11:32): with no one named, a taf writes for the account's company,

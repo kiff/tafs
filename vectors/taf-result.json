@@ -73,5 +73,19 @@
       "kept": { "kind": "summary", "title": "t", "spoken": { "short": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss" }, "body": { "text": "x" } },
       "served": null
     }
-  ]
+  ],
+  "read_aloud": {
+    "about": "Whether a run's card in the taf's chat offers ▶ (read aloud), by the item's `state` and whether it has a `result`. Every app with a voice draws ▶ the same way; an app with no voice draws none. docs/api.md, \"A run's result\".",
+    "rule": "read_aloud = result present && state != working",
+    "cases": [
+      { "state": "working", "result": true, "read_aloud": false, "why": "a result kept while the run still works can still change: no ▶ until the run waits or ends" },
+      { "state": "working", "result": false, "read_aloud": false, "why": "no result, nothing to read" },
+      { "state": "waiting", "result": true, "read_aloud": true, "why": "a run that waits (on the person, or on an app's event) with a result kept reads it now" },
+      { "state": "waiting", "result": false, "read_aloud": false, "why": "no result, nothing to read" },
+      { "state": "done", "result": true, "read_aloud": true, "why": "the usual card: the run ended and kept a result" },
+      { "state": "done", "result": false, "read_aloud": false, "why": "a plain answer has no spoken words: nothing to read" },
+      { "state": "stopped", "result": true, "read_aloud": true, "why": "a run that failed or was stopped still reads what it kept" },
+      { "state": "stopped", "result": false, "read_aloud": false, "why": "no result, nothing to read" }
+    ]
+  }
 }
