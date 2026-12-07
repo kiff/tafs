@@ -593,6 +593,13 @@ was done.
   waiting for it** (planque waits 20 s of the 30 s a step's signature lives) **is never run**: it's answered `step_expired`.
   So pages a taf sent at once, and that timed out while they waited in line, don't keep opening in the person's Chrome one
   by one after the taf has moved on. A taf's browser calls should go one at a time anyway (one in flight per grant).
+- **A step answers while planque still waits for it.** The relay gives the runner the time planque stops waiting (`startBy`). A page
+  that is still loading when only `ANSWER_RESERVE_MS` (5 s) of that is left is read as far as it got, so a heavy page (a shop
+  behind its cookie banner) is never told to the taf as "Chrome didn't answer", which would end the run and open a new tab
+  on the next try. **A Pause or Stop while an open's page loads** ends the wait at once: the step is answered `paused_by_owner`
+  or `stopped`, and nothing of the page the person took over is read for the taf.
+- **A tab of the run's own still on its blank page closes when the run ends.** It shows nothing the taf did, so it doesn't stay
+  in the "· done" group loading nothing.
 - **A page Chrome restores from its back-forward cache commits with no request,** so the network fence never sees it. A
   committed main-frame page off the run's sites that the run's own work brought is sent to a blank page and recorded, as a
   navigation is. One the person brought (their Back, in a tab of the run's own or one of theirs it joined) moves nothing: the tab
@@ -784,7 +791,8 @@ gone, still open), and goes on in a tab of the run's own; the run can't join one
   (`bar_go`), Pause and Stop, for the first live run. It's one control, not two: the "working here" pill and the bar are the
   same element. It follows the
   tab in front (a tab or window change, a page that loads again) and goes from every tab when the last run ends. Only https
-  tabs, which the extension may reach; Chrome's own pages are left alone. Nothing is read from those tabs: the bar is drawn
+  tabs, which the extension may reach; Chrome's own pages are left alone. **A tab a finished run left** (in its "· done" group)
+  shows no bar, so another run's Pause and Stop never read as that old run's. Nothing is read from those tabs: the bar is drawn
   in them, and that's all. No new permission: `scripting` on `https://*/*` was already granted.
 - **Its buttons are the panel's.** Go to its tab brings the run's tab to the front in its window (`Runner.goTo`). Pause holds
   the run (the next step is answered `paused_by_owner`), and Resume lets it go on. **Stop ends the run's browser work at

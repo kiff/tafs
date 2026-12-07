@@ -111,6 +111,12 @@ const BLANK_WAIT_MS = 10_000;
 const NAV_WAIT_MS = 1000;
 const NAV_LOOK_MS = 100;
 const STEP_TIMEOUT_MS = 20_000;
+/**
+ * What a step keeps of planque's wait for the read after its page wait, signing and the relay: a page still loading when only
+ * this is left is read as far as it got (`loaded`), so the step answers while planque still waits for it. A heavy page used to
+ * keep an open past planque's 20 s, and the taf heard "Chrome didn't answer" while the page was there.
+ */
+export const ANSWER_RESERVE_MS = 5_000;
 const FAILURES_TO_PAUSE = 3;
 // A run nobody has sent a step to for this long has ended (its turn is over, a lost close, a call that timed out): it ends as Stop
 // does, its tabs kept. planque keeps a taf's run for the turn's next call only within 2 minutes of the last one (chromeRunIdle), so
@@ -238,6 +244,7 @@ export class Runner {
     this.fenceIds = new Map(); // tab id → the first of its FENCE_RULES fence rule ids
     this.nextFence = 1;
     this.tails = new Map(); // run id → the step now running, so a run's steps never overlap
+    this.answerBy = new Map(); // run id → when planque stops waiting for the step now running (relay.js `startBy`)
     this.greying = new Map(); // doneKey → the mark of its finished run whose group turns grey after DONE_GRACE_MS (greyLater)
     this.listen();
     // A worker that stopped left its fences in Chrome, a joined tab's among them: every session rule goes now (only this runner adds
@@ -651,11 +658,15 @@ export class Runner {
     const live = [...this.runs.values()].filter((r) => !r.stopped && r.tab != null);
     const want = new Map();
     if (live.length) {
+      // A tab a finished run left (its "· done" group) shows no run's bar: under another run's Pause and Stop, it read as if the
+      // run it showed were still working there.
+      const left = new Set(Object.values(await this.doneTabs()).flatMap((d) => (d && d.tabs ? d.tabs : []).map((t) => (typeof t === "number" ? t : t.id))));
       const wins = await (async () => this.chrome.windows.getAll({ windowTypes: ["normal"] }))().catch(() => []);
       for (const w of wins || []) {
         const [tab] = await (async () => this.chrome.tabs.query({ active: true, windowId: w.id }))().catch(() => []);
         if (!tab || typeof tab.id !== "number" || !/^https:\/\//.test(tab.url || "")) continue;
         const own = this.runOfTab(tab.id);
+        if (!own && left.has(tab.id)) continue;
         const run = own && !own.stopped ? own : live[0];
         want.set(tab.id, this.barState(run, run.tabs.has(tab.id)));
       }
@@ -909,10 +920,15 @@ export class Runner {
     await this.closeDone(key, true);
     const done = await this.doneTabs();
     const tabs = [];
+    const blank = [];
     for (const id of run.tabs) {
       const url = ((await this.chrome.tabs.get(id).catch(() => null)) || {}).url || null;
-      tabs.push(run.joined.has(id) ? { id, url, joined: true } : { id, url });
+      // A tab of the run's own that never got past its blank page shows the person nothing the taf did: it closes with the run,
+      // rather than stay in the "· done" group, loading nothing.
+      if (!run.joined.has(id) && (url == null || url === "about:blank")) blank.push(id);
+      else tabs.push(run.joined.has(id) ? { id, url, joined: true } : { id, url });
     }
+    if (blank.length) await Promise.resolve(this.chrome.tabs.remove(blank)).catch(() => {});
     done[key] = { name: run.taf || "taf", tabs, window: run.ownWindow && run.windowId != null ? run.windowId : null, group: run.groupId ?? null };
     if (this.doneStore) await this.doneStore.set(done);
   }
@@ -1010,7 +1026,7 @@ export class Runner {
     const mine = prior.then(() =>
       startBy != null && this.now() > startBy
         ? { error: { code: "step_expired", detail: "its turn came after planque stopped waiting: another step of this run was running" } }
-        : this.handleOne(step));
+        : this.handleOne(step, startBy));
     const tail = mine.catch(() => {});
     this.tails.set(step.run, tail);
     tail.then(() => {
@@ -1019,8 +1035,14 @@ export class Runner {
     return mine;
   }
 
-  async handleOne(step) {
-    const out = await this.handleStep(step);
+  async handleOne(step, startBy = null) {
+    if (startBy != null) this.answerBy.set(step.run, startBy);
+    let out;
+    try {
+      out = await this.handleStep(step);
+    } finally {
+      this.answerBy.delete(step.run);
+    }
     const run = this.runs.get(step.run);
     if (run) run.at = this.now();
     return out;
@@ -1413,6 +1435,10 @@ export class Runner {
         if (run.stepping === tabId) run.stepping = null;
       }
     }
+    // A Stop, or a Pause (the person's own click or key in the tab), while the page loaded: the step says so at once, in the
+    // run's own words, and the taf waits for Resume. Read on, it would have answered a page the person had taken over.
+    if (run.stopped) return { error: { code: "stopped" } };
+    if (run.paused) return { error: { code: PAUSE_CODES[run.paused] || "paused_by_owner" } };
     return this.read(run);
   }
 
@@ -1585,8 +1611,13 @@ export class Runner {
    */
   async loaded(tabId, from) {
     const c = this.chrome;
+    // The wait ends early for a run that's paused or stopped, and once only ANSWER_RESERVE_MS of planque's wait is left.
+    const run = this.runOfTab(tabId);
+    const by = run ? this.answerBy.get(run.id) : undefined;
+    const over = () => !!(run && (run.paused || run.stopped)) || (by != null && this.now() > by - ANSWER_RESERVE_MS);
     if (from !== undefined) {
       for (let waited = 0; waited < NAV_WAIT_MS; waited += NAV_LOOK_MS) {
+        if (over()) break;
         const now = await c.tabs.get(tabId).catch(() => null);
         if (!now || now.status !== "complete" || (now.url || "") !== from) break;
         await this.sleep(NAV_LOOK_MS);
@@ -1596,7 +1627,7 @@ export class Runner {
     for (;;) {
       const tab = await c.tabs.get(tabId);
       if (tab.status === "complete") break;
-      if (Date.now() - started > LOAD_TIMEOUT_MS) break;
+      if (Date.now() - started > LOAD_TIMEOUT_MS || over()) break;
       await this.sleep(200);
     }
     await this.sleep(SETTLE_MS);
