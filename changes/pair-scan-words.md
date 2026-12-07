@@ -1,1 +1,0 @@
-- **The Chrome pairing scan says what it read (words).** Two new app lines, in every app language: "Code read. Checking it with your Chrome…" once the scanner returns a code, and "The camera didn't read a code. Scan again, or type the code instead." when it returns with none (`chrome.pair_code_read`, `chrome.pair_no_code_read`). The apps' scan fix shows them.
