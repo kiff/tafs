@@ -565,6 +565,46 @@ describe("a drive's end holds, and its record is the app's", () => {
     expect(w.events.filter((e) => e.kind === "drive_started")).toHaveLength(2);
   });
 
+  /** The chat's events as kiff/agents might hand them back in another order: the check reads them by seq, never by place. */
+  const reversed = (w: Awaited<ReturnType<typeof world>>) => {
+    const read = w.agents.api.session.bind(w.agents.api);
+    w.agents.api.session = (async (...a: Parameters<typeof read>) => { const r = await read(...a); return r && { ...r, events: [...r.events].reverse() }; }) as typeof read;
+  };
+
+  it("D4r: shown again after its answer, it starts again whatever order the chat's events come back in", async () => {
+    const w = await world();
+    expect((await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks", component: "d1" }, SIGNED)).status).toBe(200);
+    w.agents.ask(w.stored, { type: "drive", id: "d1", text: "Run Chargebacks again" });
+    reversed(w);
+    const again = await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks again", component: "d1" }, SIGNED);
+    expect(again.status).toBe(200);
+  });
+
+  it("D5r: shown again and answered again, it doesn't start a third time whatever order the chat's events come back in", async () => {
+    const w = await world();
+    expect((await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks", component: "d1" }, SIGNED)).status).toBe(200);
+    w.agents.ask(w.stored, { type: "drive", id: "d1", text: "Run Chargebacks again" });
+    expect((await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks again", component: "d1" }, SIGNED)).status).toBe(200);
+    reversed(w);
+    const third = await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks again", component: "d1" }, SIGNED);
+    expect(third).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
+    expect(w.events.filter((e) => e.kind === "drive_started")).toHaveLength(2);
+  });
+
+  it("D6: the same card id answered on an earlier run never stops a newer run's showing", async () => {
+    const w = await world();
+    // A newer run in the same chat shows d1 while the first run's d1 still waits; then the first run's d1 is answered.
+    const next = await w.agents.api.startRun(T, COACH, "Run it again", { session: w.session, requester: { kind: "member", id: ANA } });
+    const newer = w.agents.runs.find((r) => r.id === next.id)!;
+    w.agents.ask(newer, { type: "drive", id: "d1", text: "Run Chargebacks again" });
+    w.stored.status = "PAUSED";
+    await w.agents.api.answerCard(T, COACH, w.stored.id, "d1", "go", { kind: "member", id: ANA });
+    newer.status = "PAUSED";
+    const r = await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks again", component: "d1" }, SIGNED);
+    expect(r.status).toBe(200);
+    expect(w.events.filter((e) => e.kind === "drive_started")).toHaveLength(1);
+  });
+
   it("the race: a card answered between the check and Coach's answer is refused by its code", async () => {
     const w = await world();
     // kiff/agents holds the card answered, with no answered event in the chat yet: the check passes, Coach's answer doesn't.
