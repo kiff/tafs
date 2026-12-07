@@ -1,0 +1,1 @@
+- **tafs cloud:** when Coach connects the item tools, the phone names each in your language: your tafs keep, update, list and read their own items, in the 28 languages tafs cloud speaks in full ([languages](../docs/languages.md)).
