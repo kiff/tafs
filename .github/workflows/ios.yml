@@ -626,7 +626,7 @@ jobs:
                       return {}
               h = read("profile.plist").get("mainScreenHeight")
               if not h:
-                  # Xcode 27's device types keep the size in capabilities.plist only.
+                  # Xcode 27 device types keep the size in capabilities.plist only.
                   dims = read("capabilities.plist").get("capabilities", {}).get("ScreenDimensionsCapability", {})
                   h = dims.get("main-screen-height")
               return int(h) if h else None
