@@ -94,12 +94,13 @@ test("a look's answer is signed inside its page: a stop's code, or a picture's h
 });
 
 /** A fake Chrome and page for Looks: one tab, the page's facts, and a capture that's a tiny picture. */
-function fakes({ tab = { active: true, windowId: 1, url: "https://shop.example/p" }, facts = {}, again, upload = 204, aimed = { ok: true } } = {}) {
+function fakes({ tab = { active: true, windowId: 1, url: "https://shop.example/p" }, tabAfter, facts = {}, again, upload = 204, aimed = { ok: true } } = {}) {
   const calls = { captures: 0, posts: [], aims: [] };
   const baseFacts = { url: tab.url, loaded: true, checkout: false, places_order: false, fields: [], frames: [], text_secret: false, measured: true, boxes: [], width: 800, height: 600, ...facts };
   const chrome = {
     tabs: {
-      get: async () => tab,
+      // The tab as read before the capture, then as read again after it (`tabAfter`, when the test changes it in between).
+      get: async () => (calls.captures && tabAfter !== undefined ? tabAfter : tab),
       captureVisibleTab: async () => {
         calls.captures++;
         return "data:image/png;base64,AAAA";
@@ -238,6 +239,30 @@ test("a look's picture goes sealed only to a P-256 key planque sent: none, or a 
     assert.equal(f.calls.captures + f.calls.posts.length, 0, String(lookKey));
   }
   assert.notEqual(await lookKeyOf(LOOK_KEY), null);
+});
+
+test("a look's key is the 65-byte point only: the same key compressed (33 bytes), which WebCrypto would import, is refused before any capture", async () => {
+  const raw = fromB64u(LOOK_KEY);
+  const compressed = new Uint8Array([2 + (raw[64] & 1), ...raw.slice(1, 33)]);
+  await crypto.subtle.importKey("raw", compressed, { name: "ECDH", namedCurve: "P-256" }, false, []); // the browser alone would take it
+  assert.equal(await lookKeyOf(b64u(compressed)), null);
+  const f = fakes();
+  const { l } = await looks(f);
+  assert.deepEqual(await l.take({ tabId: 7, windowId: 1, stepId: "op_1", lookKey: b64u(compressed) }), { look: "look_uncovered" });
+  assert.equal(f.calls.captures + f.calls.posts.length, 0);
+});
+
+test("the tab is read again after the capture: moved to another address or window, sent behind, or closed, and nothing is sent", async () => {
+  const tab = { active: true, windowId: 1, url: "https://shop.example/p" };
+  for (const tabAfter of [{ ...tab, url: "https://shop.example/q" }, { ...tab, windowId: 2 }, { ...tab, active: false }, null]) {
+    const f = fakes({ tab, tabAfter });
+    const { l } = await looks(f);
+    assert.deepEqual(await l.take({ tabId: 7, windowId: 1, lookKey: LOOK_KEY, stepId: "op_1" }), { look: "look_uncovered" }, JSON.stringify(tabAfter));
+    assert.equal(f.calls.captures, 1, "the capture happened: it's the second read that stops it");
+    assert.equal(f.calls.posts.length, 0, JSON.stringify(tabAfter));
+  }
+  const same = fakes({ tab, tabAfter: { ...tab } });
+  assert.equal((await (await looks(same)).l.take({ tabId: 7, windowId: 1, lookKey: LOOK_KEY, stepId: "op_1" })).look, "");
 });
 
 test("a sealed picture opens only with its step's key, for its Chrome and step, untouched", async () => {
