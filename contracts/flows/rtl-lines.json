@@ -175,7 +175,7 @@
   ],
   "open": [],
   "align": {
-    "about": "Which side a line laid out at its start sits on: a card's lines, a list row, an answer. The screen's language decides, never the line's own letters, so in a right-to-left language a Latin-only line (a site, a taf's English name) sits at the right with the Arabic lines around it, and in a left-to-right language an Arabic line sits at the left. The marks above decide the order inside the line; this decides where the line sits. A centred line (a button's title) is the app's own. Each app runs these cases on the lines it draws; tafs cloud sends no layout, so it only checks the file.",
+    "about": "Which side a line laid out at its start sits on: a card's lines, a list row, an answer. The screen's language decides, never the line's own letters, so in a right-to-left language a Latin-only line (a site, a taf's English name) sits at the right with the Arabic lines around it, and in a left-to-right language an Arabic line sits at the left. A line of several paragraphs sits there whole: every paragraph on that side, whichever way each one reads. The marks above decide the order inside the line; this decides where the line sits. A centred line (a button's title) is the app's own. Each app runs these cases on the lines it draws; tafs cloud sends no layout, so it only checks the file.",
     "rule": "side = right when the screen's language is written right to left (its CLDR character order), else left; the line itself never changes it",
     "cases": [
       {
@@ -220,6 +220,20 @@
         "id": "a-site-in-french",
         "lang": "fr",
         "line": "aemet.es",
+        "side": "left"
+      },
+      {
+        "id": "a-latin-paragraph-then-an-arabic-one-in-arabic",
+        "lang": "ar",
+        "line": "Refunds!\u2029تم الاسترداد",
+        "found": "a two-paragraph Coach answer on Linux drew its Arabic second paragraph at the left, under a first paragraph at the right",
+        "side": "right"
+      },
+      {
+        "id": "a-latin-paragraph-then-an-arabic-one-in-english",
+        "lang": "en",
+        "line": "Refunds!\u2029تم الاسترداد",
+        "found": "the same label on an English screen drew its Arabic second paragraph at the right",
         "side": "left"
       }
     ]

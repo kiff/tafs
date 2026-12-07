@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { direction } from "../src/direction.js";
-import { paragraphDir, paragraphs } from "../src/paragraphs.js";
+import { appendParagraphs, paragraphDir, paragraphs } from "../src/paragraphs.js";
 
 const flow = JSON.parse(readFileSync(new URL("../../contracts/flows/rtl-lines.json", import.meta.url), "utf8"));
 
@@ -32,12 +32,19 @@ test("a line sits on the screen's side, whatever its own letters", () => {
   const css = readFileSync(new URL("../sidepanel/panel.css", import.meta.url), "utf8");
   const align = (dir) => css.match(new RegExp(`\\.line\\[dir="${dir}"\\]\\s*\\{[^}]*text-align:\\s*(\\w+)`))?.[1];
   const side = { rtl: { start: "right", end: "left" }, ltr: { start: "left", end: "right" } };
+  // What the panel draws for a line (appendParagraphs, as panel.js calls it), into a bare document: on a right-to-left
+  // screen a block `span.line` per paragraph with its own `dir`, on a left-to-right one the text in the screen's direction.
+  const node = (tag) => ({ tag, className: "", dir: "", children: [], append(...kids) { this.children.push(...kids); } });
+  const doc = { createElement: node, createTextNode: (text) => ({ text }) };
   for (const c of flow.align.cases) {
     const screen = direction(c.lang);
-    const dir = paragraphDir(c.line, screen);
-    // On a left-to-right screen a line keeps the panel's own start.
-    const drawn = dir ? side[dir][align(dir)] : "left";
-    assert.equal(drawn, c.side, c.id);
+    const box = node("div");
+    appendParagraphs(doc, box, c.line, screen);
+    const lines = box.children.filter((n) => n.className === "line");
+    if (screen === "rtl") assert.equal(lines.length, paragraphs(c.line).length, `${c.id}: a line element per paragraph`);
+    // Each paragraph's element sits on its own: every one on the case's side. Text outside a line keeps the screen's start.
+    const drawn = lines.length ? lines.map((l) => side[l.dir][align(l.dir)]) : [side[screen].start];
+    drawn.forEach((at, i) => assert.equal(at, c.side, `${c.id}, paragraph ${i + 1}`));
   }
 });
 
