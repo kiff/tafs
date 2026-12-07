@@ -1137,12 +1137,17 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       console.error(`voice session: ${errorKind(err)}`);
       throw new HTTPError(503, "the taf couldn't be read just now: try the call again in a moment", { code: "voice_unread" });
     };
+    // Which "not yours" it was, in the log (names only): no taf by that id here, or one KIFF doesn't show this person.
+    const notYours = (why: "no_taf" | "not_listed", id: string, agent?: string): never => {
+      console.log(JSON.stringify({ event: "voice_not_your_taf", why, tenant: me.tenantID, taf: id, ...(agent ? { agent } : {}) }));
+      throw new HTTPError(403, "this isn't one of your tafs", { code: "not_your_taf" });
+    };
     const found = await owned(me, parts[2] ?? "", deps).catch((err) => (err instanceof HTTPError && err.status === 404 ? undefined : unread(err)));
-    if (!found) throw new HTTPError(403, "this isn't one of your tafs", { code: "not_your_taf" });
+    if (!found) return notYours("no_taf", TAF_ID.test(parts[2] ?? "") ? parts[2]! : "(not a taf id)");
     // A call works with the taf, so it needs the taf shared with the person to use, as a message does, and says so as a
     // message does (not_shared) when they may see it but not use it.
     const may = await tafAccess(event, me, found, deps).catch((err) => (err instanceof HTTPError && err.status === 404 ? null : unread(err)));
-    if (may === null) throw new HTTPError(403, "this isn't one of your tafs", { code: "not_your_taf" });
+    if (may === null) return notYours("not_listed", found.id, found.kiffAgent);
     if (may && !may.get(found.kiffAgent)?.use) throw notShared(found);
     const body = parseBody(event);
     if ("car" in body && typeof body.car !== "boolean") throw new HTTPError(400, "car is true or false");
