@@ -83,6 +83,8 @@ class TafsCloud(
     val steering: WireSteering? = null,
     /** The latest run ended without an answer: tafs cloud's words for it, drawn as the chat's last line. */
     val failed: RunFailed? = null,
+    /** Each run's result card, for the runs no person's chat, agent or door started, one per run (docs/api.md, "A run's result"). */
+    val results: List<RunResult> = emptyList(),
   )
 
   /**
@@ -272,6 +274,8 @@ class TafsCloud(
       failed = wire.failed?.let { runCatching { KiffClient.json.decodeFromJsonElement(WireRunFailed.serializer(), it) }.getOrNull() }
         ?.takeIf { it.words.isNotBlank() }
         ?.let { RunFailed(it.run, it.words.trim(), it.code, it.retry, it.retryLabel?.trim()?.takeIf { label -> it.retry && label.isNotEmpty() }) },
+      // One per run, the latest by id: tafs cloud replaces a run's card in place as the run goes on.
+      results = wire.results.orEmpty().mapNotNull { RunResult.read(it) }.associateBy { it.id }.values.toList(),
     )
   }
 
