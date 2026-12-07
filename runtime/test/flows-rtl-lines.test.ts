@@ -10,8 +10,6 @@ type Open = { id: string; lang: string; line: string; question: string };
 // The cases tafs cloud doesn't send as the file says yet, each with why. Each must still fail here, so the fix that closes one
 // also takes it off this list.
 const GAPS: Record<string, string> = {
-  "latin-paragraph-then-arabic-paragraph": "inDirectionFor marks the start of an alert's whole line, not each paragraph",
-  "two-paragraphs-each-with-a-right-to-left-letter": "the same: the second paragraph isn't marked",
 };
 const flow = JSON.parse(readFileSync(new URL("../../contracts/flows/rtl-lines.json", import.meta.url), "utf8")) as { flow: string; cases: Case[]; open: Open[] };
 
