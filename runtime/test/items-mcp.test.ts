@@ -599,6 +599,20 @@ describe("the item tools' connection", () => {
     expect(itemCardsRefusal([], "refunds-x", false)).toBeUndefined();
   });
 
+  // A Card id is the account's in KIFF: a second item taf's item Cards are drafted again under its agent's name
+  // (kiff/agents' underAgent, after KIFF's 409), and are the same item Cards; under another agent's name they aren't.
+  it("takes an item Card under its draft's own agent name, never another agent's", () => {
+    const named = (agent: string) => ITEM_CARD_BODIES.map((c) => ({ ...c, id: `${agent}-${c.id}` }));
+    expect(itemCardsRefusal(named("coffee-k3x9"), "coffee-k3x9", true)).toBeUndefined();
+    expect(itemCardsRefusal([named("coffee-k3x9")[0]!, ITEM_CARD_BODIES[1]!], "coffee-k3x9", true)).toBeUndefined();
+    expect(itemCardsRefusal(named("other-taf"), "coffee-k3x9", true)).toMatch(/isn't an item Card/);
+    expect(itemCardsRefusal([{ ...ITEM_CARD_BODIES[0]!, id: "coffee-k3x9-items-writes" }], "coffee-k3x9", true)).toMatch(/isn't an item Card/);
+    // Both forms of one Card in one draft are the same Card twice.
+    expect(itemCardsRefusal([ITEM_CARD_BODIES[0]!, named("coffee-k3x9")[0]!], "coffee-k3x9", true)).toMatch(/there twice/);
+    // Changed in any other way, it's refused as before.
+    expect(itemCardsRefusal([{ ...named("coffee-k3x9")[0]!, on_exceed: "owner" }], "coffee-k3x9", true)).toMatch(/isn't the one tafs cloud gives/);
+  });
+
   it("marks read_only on exactly the two reads, by name", () => {
     const byName = Object.fromEntries((itemConnections(ITEM_CONNECTIONS, URL_, "op") as Array<{ name: string; read_only?: boolean }>).map((c) => [c.name, c.read_only]));
     expect(byName).toEqual({ tafs_create_item: undefined, tafs_update_item: undefined, tafs_list_items: true, tafs_read_item: true });
