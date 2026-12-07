@@ -2,7 +2,7 @@
 
 Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs's files at the commit named below, and each cell names the test files that read the file, at its repository's commit named below. "—" means no test there names it: the client's lane says whether that's a gap or **not for it** (then `NOT_FOR` in the script says why, and the cell shows it). "not yet" means the only test naming it is the client's own list of files it doesn't read yet (`NOT_YET_LISTS`): a gap the lane has named. A file is named as `name.json`, or, when its name has a hyphen, as the quoted name alone in a test that names its folder or calls `contract(`/`vector(`. "not at its pin" means the file is newer than the kiff/tafs commit that client's repository pins, so its pin moves first. A test that walks a whole folder without naming a file isn't counted, so its file shows "—" here. A flow file (`contracts/flows/`) is named with its folder (`flows/approval.json`), or by its name in a test that names `contracts/flows`; it says what every app does, so planque and KIFF are not for it.
 
-**Read at:** kiff/cloud `68825b9`, kiff/planque `07b2010`, kiff/tafs `21bf6eb`, kiff/tafs-linux `4778561` (pins kiff/tafs `8409e56`), kiff/tafs-macos `d29c2ac` (pins kiff/tafs `c64e238`), kiff/tafs-windows `a725f8e` (pins kiff/tafs `8409e56`).
+**Read at:** kiff/cloud `c30a16a`, kiff/planque `5b8b81b`, kiff/tafs `72428d7`, kiff/tafs-linux `672865b` (pins kiff/tafs `8409e56`), kiff/tafs-macos `53acf65` (pins kiff/tafs `c64e238`), kiff/tafs-windows `95e7b86` (pins kiff/tafs `2c76c4b`).
 
 ## vectors/
 
@@ -56,7 +56,7 @@ Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs
 | `chrome-welcome.json` | — | not yet (`ContractTests.swift`) | — | — | — | `planque-contracts.mjs` | — | `chrome_relay_connections_test.go` | — |
 | `coach-chats.json` | `ContractTests.swift` | not yet (`ContractTests.swift`) | `ChatDeleteTests.cs`<br>`CoachContractTests.cs` | `coach.rs` | — | — | `cloud.test.ts` | — | — |
 | `coach-conversation.json` | `ContractTests.swift` | `ApprovalTests.swift`<br>`CardTests.swift`<br>`ContractTests.swift` | `CoachContractTests.cs`<br>`CoachShapeTests.cs` | `coach.rs`<br>`coach_lines.rs`<br>`coach_send.rs`<br>`at_the_pin.rs` | — | — | `cloud.test.ts` | — | — |
-| `coach-replay-refused.json` | — | not yet (`ContractTests.swift`) | not at its pin | not at its pin | — | — | `coach-replay.test.ts` | — | — |
+| `coach-replay-refused.json` | — | not yet (`ContractTests.swift`) | — | not at its pin | — | — | `coach-replay.test.ts` | — | — |
 | `coach-result-fields.json` | — | not yet (`ContractTests.swift`) | — | — | — | — | `cloud.test.ts` | — | — |
 | `coach-wider.json` | `ContractTests.swift` | `ContractTests.swift` | `CoachContractTests.cs` | `coach.rs`<br>`at_the_pin.rs` | `ContractAppsTest.kt` | — | `approval.test.ts` | — | — |
 | `coach-wording.json` | — | not yet (`ContractTests.swift`) | — | — | — | — | `coach-wording.test.ts` | — | — |
@@ -87,7 +87,7 @@ Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs
 | `home-paused.json` | `ContractTests.swift` | `ContractTests.swift` | `HomeListTests.cs` | `contracts.rs` | — | — | `cloud.test.ts` | — | — |
 | `home-sign-ins.json` | — | not yet (`ContractTests.swift`) | `SignInNeedsTests.cs` | `home.rs`<br>`sign_in_needs.rs` | — | — | `cloud.test.ts` | — | — |
 | `home.json` | `ContractTests.swift`<br>`WatchRelayTests.swift` | `CoachWaitingTests.swift`<br>`ContractTests.swift`<br>`HomeTests.swift`<br>`ListOrderTests.swift`<br>`OverviewScreenTests.swift` | `ContractTests.cs`<br>`HomeListTests.cs`<br>`TafCardsTests.cs`<br>`TafKnobTests.cs`<br>`TafRemovalTests.cs` | `home.rs`<br>`receipts.rs`<br>`contracts.rs` | `ContractAppsTest.kt` | — | `rtl-first-letter.test.ts` | — | — |
-| `items-fixtures.json` | — | `ContractTests.swift`<br>`TafItemsTests.swift`<br>`TafItemScreenTests.swift` | not at its pin | not at its pin | — | — | `items-mcp.test.ts` | — | — |
+| `items-fixtures.json` | — | `ContractTests.swift`<br>`TafItemsTests.swift`<br>`TafItemScreenTests.swift` | — | not at its pin | — | — | `items-mcp.test.ts` | — | — |
 | `kiff-agent-draft-from-hold.json` | `AllowFromNowOnTests.swift` | `HoldAllowTests.swift`<br>`ContractTests.swift` | `HoldAllowKeysTests.cs` | `allow_keys.rs` | `AllowFromNowOnTest.kt` | — | — | — | — |
 | `kiff-offering-apple-billed-elsewhere.json` | — | not yet (`ContractTests.swift`) | — | — | `OfferingReadyTest.kt`<br>`PlanCardsTest.kt` | — | — | — | — |
 | `kiff-offering-apple.json` | — | not yet (`ContractTests.swift`) | — | — | `OfferingReadyTest.kt` | — | — | — | — |
@@ -109,7 +109,7 @@ Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs
 | `sign-in-view-signing-in.json` | — | not yet (`ContractTests.swift`) | `SiteSignInTests.cs` | — | — | — | — | `browser_signin_test.go` | — |
 | `sign-in-view.json` | — | not yet (`ContractTests.swift`) | `SiteSignInTests.cs` | — | — | — | — | `browser_signin_test.go` | — |
 | `taf-activity.json` | `ContractTests.swift` | `ContractTests.swift`<br>`RecordReadsTests.swift`<br>`TafPageScreenTests.swift`<br>`TafScreenTests.swift` | `ActivityPagesTests.cs`<br>`TafActivityTests.cs` | `activity.rs`<br>`record.rs`<br>`contracts.rs` | — | — | `activity.test.ts` | — | — |
-| `taf-item.json` | — | `ContractTests.swift`<br>`TafItemsTests.swift` | not at its pin | not at its pin | — | — | `items-fixtures.test.ts`<br>`items-property.test.ts` | — | — |
+| `taf-item.json` | — | `ContractTests.swift`<br>`TafItemsTests.swift` | — | not at its pin | — | — | `items-fixtures.test.ts`<br>`items-property.test.ts` | — | — |
 | `taf-run-report-running.json` | `ContractTests.swift` | `ContractTests.swift` | `TafRunsTests.cs` | — | — | — | `cloud.test.ts` | — | — |
 | `taf-run-report-terminated.json` | `ContractTests.swift` | `ContractTests.swift` | `TafRunsTests.cs` | — | — | — | `cloud.test.ts` | — | — |
 | `taf-run-report.json` | `ContractTests.swift` | `ContractTests.swift` | `TafRunsTests.cs` | `contracts.rs` | — | — | `cloud.test.ts` | — | — |
@@ -135,21 +135,21 @@ Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs
 
 | File | iPhone, iPad, Mac 13+ | macOS 12 | Windows | Linux | Android | Chrome | tafs cloud | planque | KIFF |
 | :- | :- | :- | :- | :- | :- | :- | :- | :- | :- |
-| `approval.json` | — | — | `CoachApprovalTests.cs` | `coach.rs`<br>`flow_approval.rs` | — | not for it: the extension approves nothing: approvals stay on the phone, and it signs no card | `flows-approval.test.ts` | not for it: a flow file says what every app does; planque plays no part in one, and its side is in its own contracts | not for it: a flow file says what every app does; KIFF's answers in it are its own contracts, which it runs |
-| `rtl-lines.json` | — | `WordsTests.swift` | — | `flows.rs` | — | — | `flows-rtl-lines.test.ts` | not for it: a flow file says what every app does; planque plays no part in one, and its side is in its own contracts | not for it: a flow file says what every app does; KIFF's answers in it are its own contracts, which it runs |
-| `sign-out.json` | — | — | — | `flows.rs` | — | — | — | not for it: a flow file says what every app does; planque plays no part in one, and its side is in its own contracts | not for it: a flow file says what every app does; KIFF's answers in it are its own contracts, which it runs |
-| `welcome.json` | — | not at its pin | not at its pin | not at its pin | — | not for it: the extension shows no first-run welcome and never asks tafs cloud for one; its pairing is its first run | `flows-welcome.test.ts` | not for it: a flow file says what every app does; planque plays no part in one, and its side is in its own contracts | not for it: a flow file says what every app does; KIFF's answers in it are its own contracts, which it runs |
+| `approval.json` | `ApprovalFlowTests.swift` | — | `CoachApprovalTests.cs` | `coach.rs`<br>`flow_approval.rs` | — | not for it: the extension approves nothing: approvals stay on the phone, and it signs no card | `flows-approval.test.ts` | not for it: a flow file says what every app does; planque plays no part in one, and its side is in its own contracts | not for it: a flow file says what every app does; KIFF's answers in it are its own contracts, which it runs |
+| `rtl-lines.json` | — | `WordsTests.swift` | `FlowsTests.cs` | `flows.rs` | `RtlLinesFlowTest.kt` | — | `flows-rtl-lines.test.ts` | not for it: a flow file says what every app does; planque plays no part in one, and its side is in its own contracts | not for it: a flow file says what every app does; KIFF's answers in it are its own contracts, which it runs |
+| `sign-out.json` | `SignOutFlowTests.swift` | — | `FlowsTests.cs` | `flows.rs` | — | `signout-flow.test.js` | — | not for it: a flow file says what every app does; planque plays no part in one, and its side is in its own contracts | not for it: a flow file says what every app does; KIFF's answers in it are its own contracts, which it runs |
+| `welcome.json` | — | not at its pin | — | not at its pin | `WelcomeOnceTest.kt` | not for it: the extension shows no first-run welcome and never asks tafs cloud for one; its pairing is its first run | `flows-welcome.test.ts` | not for it: a flow file says what every app does; planque plays no part in one, and its side is in its own contracts | not for it: a flow file says what every app does; KIFF's answers in it are its own contracts, which it runs |
 
 ## Files with no test, by client
 
 | Client | — |
 | :- | -: |
-| iPhone, iPad, Mac 13+ | 55 |
+| iPhone, iPad, Mac 13+ | 53 |
 | macOS 12 | 61 |
-| Windows | 45 |
+| Windows | 43 |
 | Linux | 52 |
-| Android | 67 |
-| Chrome | 100 |
+| Android | 65 |
+| Chrome | 99 |
 | tafs cloud | 17 |
 | planque | 99 |
 | KIFF | 107 |
@@ -160,6 +160,6 @@ What changed in kiff/tafs's `vectors/` and `contracts/` between each pin and the
 
 | Repository | Pins | Commits behind | Shared files changed since |
 | :- | :- | -: | :- |
-| kiff/tafs-linux | `8409e56` | 16 | `contracts/coach-replay-refused.json` (new)<br>`contracts/coach-replays/read-then-check.json` (new)<br>`contracts/flows/rtl-lines.json` (changed)<br>`contracts/flows/welcome.json` (new)<br>`contracts/items-fixtures.json` (new)<br>`contracts/taf-item.json` (new) |
-| kiff/tafs-macos | `c64e238` | 9 | `contracts/flows/welcome.json` (new) |
-| kiff/tafs-windows | `8409e56` | 16 | `contracts/coach-replay-refused.json` (new)<br>`contracts/coach-replays/read-then-check.json` (new)<br>`contracts/flows/rtl-lines.json` (changed)<br>`contracts/flows/welcome.json` (new)<br>`contracts/items-fixtures.json` (new)<br>`contracts/taf-item.json` (new) |
+| kiff/tafs-linux | `8409e56` | 27 | `contracts/coach-replay-refused.json` (new)<br>`contracts/coach-replays/read-then-check.json` (new)<br>`contracts/flows/rtl-lines.json` (changed)<br>`contracts/flows/welcome.json` (new)<br>`contracts/items-fixtures.json` (new)<br>`contracts/taf-item.json` (new) |
+| kiff/tafs-macos | `c64e238` | 20 | `contracts/flows/welcome.json` (new) |
+| kiff/tafs-windows | `2c76c4b` | 6 | none |
