@@ -272,259 +272,259 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs turns your voice into text on this device. Your voice isn't sent anywhere."
+            "value": "When you dictate, tafs turns your voice into text on this device. When you talk to a taf, what you say goes through tafs cloud's relay to Microsoft Azure in the European Union."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يحوّل tafs صوتك إلى نص على هذا الجهاز. لا يُرسل صوتك إلى أي مكان."
+            "value": "عند الإملاء، يحوّل tafs صوتك إلى نص على هذا الجهاز. وعند التحدث إلى taf، يُرسَل كلامك عبر مُرحِّل tafs cloud إلى Microsoft Azure في الاتحاد الأوروبي."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs səsinizi bu cihazda mətnə çevirir. Səsiniz heç yerə göndərilmir."
+            "value": "Səsli yazma zamanı tafs səsinizi bu cihazda mətnə çevirir. taf ilə danışarkən dediyiniz tafs cloud-un ötürücüsü vasitəsilə Avropa İttifaqındakı Microsoft Azure-a göndərilir."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs превръща гласа ви в текст на това устройство. Гласът ви не се изпраща никъде."
+            "value": "При диктовка tafs превръща гласа ви в текст на това устройство. Когато говорите с taf, казаното от вас минава през ретранслатора на tafs cloud до Microsoft Azure в Европейския съюз."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs আপনার কণ্ঠ এই ডিভাইসেই লেখায় রূপান্তরিত করে। আপনার কণ্ঠ কোথাও পাঠানো হয় না।"
+            "value": "বলে লেখার সময় tafs আপনার কণ্ঠ এই ডিভাইসেই লেখায় রূপান্তরিত করে। কোনো taf-এর সঙ্গে কথা বললে আপনি যা বলেন তা tafs cloud-এর রিলের মাধ্যমে ইউরোপীয় ইউনিয়নে Microsoft Azure-এ যায়।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs converteix la teva veu en text en aquest dispositiu. La teva veu no s'envia enlloc."
+            "value": "Quan dictes, tafs converteix la teva veu en text en aquest dispositiu. Quan parles amb un taf, el que dius passa pel relé de tafs cloud cap a Microsoft Azure a la Unió Europea."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs mění váš hlas na text přímo v tomto zařízení. Váš hlas se nikam neodesílá."
+            "value": "Při diktování mění tafs váš hlas na text přímo v tomto zařízení. Když mluvíte s tafem, to, co říkáte, jde přes přenosový server tafs cloud do Microsoft Azure v Evropské unii."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs wandelt deine Stimme auf diesem Gerät in Text um. Deine Stimme wird nirgendwohin gesendet."
+            "value": "Beim Diktieren wandelt tafs deine Stimme auf diesem Gerät in Text um. Wenn du mit einem taf sprichst, geht, was du sagst, über das Relay von tafs cloud an Microsoft Azure in der Europäischen Union."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs convierte tu voz en texto en este dispositivo. Tu voz no se envía a ningún sitio."
+            "value": "Al dictar, tafs convierte tu voz en texto en este dispositivo. Cuando hablas con un taf, lo que dices pasa por el relé de tafs cloud hasta Microsoft Azure en la Unión Europea."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs muudab sinu hääle selles seadmes tekstiks. Sinu häält ei saadeta kuhugi."
+            "value": "Dikteerimisel muudab tafs sinu hääle selles seadmes tekstiks. Kui räägid tafiga, läheb see, mida ütled, tafs cloudi releeserveri kaudu Microsoft Azure'i Euroopa Liidus."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs transforme votre voix en texte sur cet appareil. Votre voix n'est envoyée nulle part."
+            "value": "Pour la dictée, tafs transforme votre voix en texte sur cet appareil. Quand vous parlez à un taf, ce que vous dites passe par le relais de tafs cloud vers Microsoft Azure dans l'Union européenne."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs הופך את הקול שלך לטקסט בהתקן הזה. הקול שלך לא נשלח לשום מקום."
+            "value": "בזמן הכתבה, tafs הופך את הקול לטקסט בהתקן הזה. בשיחה עם taf, מה שנאמר עובר דרך הממסר של tafs cloud אל Microsoft Azure באיחוד האירופי."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs आपकी आवाज़ को इस डिवाइस पर टेक्स्ट में बदलता है। आपकी आवाज़ कहीं नहीं भेजी जाती।"
+            "value": "बोलकर लिखते समय tafs आपकी आवाज़ को इस डिवाइस पर टेक्स्ट में बदलता है। किसी taf से बात करते समय आप जो कहते हैं, वह tafs cloud के रिले के ज़रिए यूरोपीय संघ में Microsoft Azure को जाता है।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs pretvara vaš glas u tekst na ovom uređaju. Vaš glas ne šalje se nikamo."
+            "value": "Pri diktiranju tafs pretvara vaš glas u tekst na ovom uređaju. Kad razgovarate s tafom, ono što kažete ide preko releja tafs clouda u Microsoft Azure u Europskoj uniji."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A tafs ezen az eszközön alakítja szöveggé a hangodat. A hangod sehová sem kerül el."
+            "value": "Diktáláskor a tafs ezen az eszközön alakítja szöveggé a hangodat. Ha egy taffal beszélsz, amit mondasz, a tafs cloud továbbító szerverén át a Microsoft Azure-hoz kerül az Európai Unióban."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs-ը ձեր ձայնը վերածում է տեքստի այս սարքում։ Ձեր ձայնը ոչ մի տեղ չի ուղարկվում։"
+            "value": "Թելադրելիս tafs-ը ձեր ձայնը վերածում է տեքստի այս սարքում։ Երբ խոսում եք taf-ի հետ, ձեր ասածը tafs cloud-ի ռելեի միջոցով ուղարկվում է Microsoft Azure Եվրոպական միությունում։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs mengubah suara Anda menjadi teks di perangkat ini. Suara Anda tidak dikirim ke mana pun."
+            "value": "Saat mendikte, tafs mengubah suara Anda menjadi teks di perangkat ini. Saat Anda berbicara dengan taf, apa yang Anda katakan dikirim melalui relai tafs cloud ke Microsoft Azure di Uni Eropa."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs trasforma la tua voce in testo su questo dispositivo. La tua voce non viene inviata da nessuna parte."
+            "value": "Quando detti, tafs trasforma la tua voce in testo su questo dispositivo. Quando parli con un taf, quello che dici passa dal relay di tafs cloud a Microsoft Azure nell'Unione europea."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafsはこのデバイス上で声をテキストに変換します。声はどこにも送信されません。"
+            "value": "音声入力では、tafsはこのデバイス上で声をテキストに変換します。tafと話すときは、話した内容がtafs cloudの中継サーバーを経由して欧州連合（EU）のMicrosoft Azureに送られます。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs თქვენს ხმას ტექსტად აქცევს ამ მოწყობილობაზე. თქვენი ხმა არსად იგზავნება."
+            "value": "კარნახისას tafs თქვენს ხმას ტექსტად აქცევს ამ მოწყობილობაზე. როცა taf-ს ელაპარაკებით, რასაც ამბობთ, tafs cloud-ის რელეს გავლით იგზავნება Microsoft Azure-ში ევროკავშირში."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs បំប្លែងសំឡេងរបស់អ្នកជាអត្ថបទនៅលើឧបករណ៍នេះ។ សំឡេងរបស់អ្នកមិនត្រូវបានផ្ញើទៅកន្លែងណាទេ។"
+            "value": "ពេលនិយាយឱ្យវាយ tafs បំប្លែងសំឡេងរបស់អ្នកជាអត្ថបទនៅលើឧបករណ៍នេះ។ ពេលអ្នកនិយាយជាមួយ taf អ្វីដែលអ្នកនិយាយត្រូវបានផ្ញើតាមរយៈម៉ាស៊ីនបញ្ជូនបន្តរបស់ tafs cloud ទៅ Microsoft Azure នៅសហភាពអឺរ៉ុប។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs는 이 기기에서 음성을 텍스트로 바꿉니다. 음성은 어디에도 보내지 않습니다."
+            "value": "받아쓰기를 할 때 tafs는 이 기기에서 음성을 텍스트로 바꿉니다. taf와 대화할 때는 내가 하는 말이 tafs cloud의 중계 서버를 거쳐 유럽연합(EU)에 있는 Microsoft Azure로 전송됩니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs ປ່ຽນສຽງຂອງທ່ານເປັນຂໍ້ຄວາມໃນອຸປະກອນນີ້. ສຽງຂອງທ່ານບໍ່ຖືກສົ່ງໄປບ່ອນໃດ."
+            "value": "ເມື່ອເວົ້າໃຫ້ພິມ, tafs ປ່ຽນສຽງຂອງທ່ານເປັນຂໍ້ຄວາມໃນອຸປະກອນນີ້. ເມື່ອທ່ານລົມກັບ taf, ສິ່ງທີ່ທ່ານເວົ້າຈະຖືກສົ່ງຜ່ານເຄື່ອງສົ່ງຕໍ່ຂອງ tafs cloud ໄປ Microsoft Azure ໃນສະຫະພາບເອີຣົບ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs paverčia jūsų balsą tekstu šiame įrenginyje. Jūsų balsas niekur nesiunčiamas."
+            "value": "Diktuojant tafs paverčia jūsų balsą tekstu šiame įrenginyje. Kai kalbate su taf, tai, ką sakote, per tafs cloud perdavimo serverį siunčiama į Microsoft Azure Europos Sąjungoje."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs šajā ierīcē pārvērš tavu balsi tekstā. Tava balss netiek nekur sūtīta."
+            "value": "Diktējot tafs šajā ierīcē pārvērš tavu balsi tekstā. Kad tu runā ar taf, tas, ko tu saki, caur tafs cloud retranslatoru tiek nosūtīts uz Microsoft Azure Eiropas Savienībā."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs го претвора твојот глас во текст на овој уред. Твојот глас не се испраќа никаде."
+            "value": "При диктирање tafs го претвора твојот глас во текст на овој уред. Кога зборуваш со taf, она што го кажуваш оди преку релејот на tafs cloud во Microsoft Azure во Европската Унија."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs таны дуу хоолойг энэ төхөөрөмж дээр текст болгодог. Таны дуу хоолой хаашаа ч илгээгдэхгүй."
+            "value": "Хэлж бичих үед tafs таны дуу хоолойг энэ төхөөрөмж дээр текст болгодог. Таныг taf-тай ярихад таны хэлсэн зүйл tafs cloud-ын дамжуулагчаар дамжин Европын холбоон дахь Microsoft Azure руу очно."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs ले तपाईंको आवाजलाई यस उपकरणमा पाठमा बदल्छ। तपाईंको आवाज कहीँ पठाइँदैन।"
+            "value": "बोलेर लेख्दा tafs ले तपाईंको आवाजलाई यस उपकरणमा पाठमा बदल्छ। तपाईं कुनै taf सँग कुरा गर्दा तपाईंले भनेको कुरा tafs cloud को रिले हुँदै युरोपेली संघमा रहेको Microsoft Azure मा जान्छ।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs zet je stem op dit apparaat om in tekst. Je stem wordt nergens heen gestuurd."
+            "value": "Bij dicteren zet tafs je stem op dit apparaat om in tekst. Als je met een taf praat, gaat wat je zegt via de relay van tafs cloud naar Microsoft Azure in de Europese Unie."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs zamienia Twój głos w tekst na tym urządzeniu. Twój głos nie jest nigdzie wysyłany."
+            "value": "Podczas dyktowania tafs zamienia Twój głos w tekst na tym urządzeniu. Gdy rozmawiasz z tafem, to, co mówisz, trafia przez serwer pośredniczący tafs cloud do Microsoft Azure w Unii Europejskiej."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O tafs transforma a sua voz em texto neste dispositivo. A sua voz não é enviada para lado nenhum."
+            "value": "Ao ditar, o tafs transforma a sua voz em texto neste dispositivo. Quando fala com um taf, o que diz passa pelo relé do tafs cloud para a Microsoft Azure na União Europeia."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O tafs transforma a sua voz em texto neste dispositivo. A sua voz não é enviada para lado nenhum."
+            "value": "Ao ditar, o tafs transforma sua voz em texto neste dispositivo. Quando você fala com um taf, o que você diz passa pelo relay do tafs cloud até a Microsoft Azure na União Europeia."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs transformă vocea dvs. în text pe acest dispozitiv. Vocea nu este trimisă nicăieri."
+            "value": "La dictare, tafs transformă vocea dvs. în text pe acest dispozitiv. Când vorbiți cu un taf, ce spuneți ajunge prin releul tafs cloud la Microsoft Azure în Uniunea Europeană."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs mení váš hlas na text priamo v tomto zariadení. Váš hlas sa nikam neposiela."
+            "value": "Pri diktovaní mení tafs váš hlas na text priamo v tomto zariadení. Keď hovoríte s tafom, to, čo poviete, ide cez prenosový server tafs cloud do Microsoft Azure v Európskej únii."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs vaš glas spremeni v besedilo na tej napravi. Vaš glas se nikamor ne pošlje."
+            "value": "Pri narekovanju tafs vaš glas spremeni v besedilo na tej napravi. Ko govorite s tafom, gre to, kar rečete, prek posredniškega strežnika tafs cloud v Microsoft Azure v Evropski uniji."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs e kthen zërin tuaj në tekst në këtë pajisje. Zëri juaj nuk dërgohet askund."
+            "value": "Kur diktoni, tafs e kthen zërin tuaj në tekst në këtë pajisje. Kur flisni me një taf, ajo që thoni kalon përmes rele-së së tafs cloud te Microsoft Azure në Bashkimin Evropian."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs pretvara vaš glas u tekst na ovom uređaju. Vaš glas ne šalje se nikamo."
+            "value": "Pri diktiranju tafs pretvara vaš glas u tekst na ovom uređaju. Kad razgovarate sa tafom, ono što kažete ide preko releja tafs clouda u Microsoft Azure u Evropskoj uniji."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs เปลี่ยนเสียงของคุณเป็นข้อความบนอุปกรณ์นี้ เสียงของคุณไม่ถูกส่งไปที่ไหน"
+            "value": "ขณะเขียนตามคำบอก tafs จะเปลี่ยนเสียงของคุณเป็นข้อความบนอุปกรณ์นี้ เมื่อคุณคุยกับ taf สิ่งที่คุณพูดจะถูกส่งผ่านเซิร์ฟเวอร์ส่งต่อของ tafs cloud ไปยัง Microsoft Azure ในสหภาพยุโรป"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs sesiňizi bu enjamda tekste öwürýär. Sesiňiz hiç ýere iberilmeýär."
+            "value": "Diktowka wagtynda tafs sesiňizi bu enjamda tekste öwürýär. taf bilen gürleşeniňizde aýdýanlaryňyz tafs cloud-yň relesi arkaly Ýewropa Bileleşigindäki Microsoft Azure-a iberilýär."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs sesinizi bu cihazda metne dönüştürür. Sesiniz hiçbir yere gönderilmez."
+            "value": "Dikte sırasında tafs sesinizi bu cihazda metne dönüştürür. Bir taf ile konuştuğunuzda söyledikleriniz tafs cloud'un aktarıcısı üzerinden Avrupa Birliği'ndeki Microsoft Azure'a gider."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs آپ کی آواز کو اس ڈیوائس پر متن میں بدلتا ہے۔ آپ کی آواز کہیں نہیں بھیجی جاتی۔"
+            "value": "بول کر لکھتے وقت tafs آپ کی آواز کو اس ڈیوائس پر متن میں بدلتا ہے۔ جب آپ کسی taf سے بات کرتے ہیں تو آپ جو کہتے ہیں وہ tafs cloud کے ریلے کے ذریعے یورپی یونین میں Microsoft Azure کو جاتا ہے۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs chuyển giọng nói của bạn thành văn bản trên thiết bị này. Giọng nói của bạn không được gửi đi đâu."
+            "value": "Khi đọc chính tả, tafs chuyển giọng nói của bạn thành văn bản trên thiết bị này. Khi bạn nói chuyện với taf, những gì bạn nói được gửi qua máy chủ chuyển tiếp của tafs cloud đến Microsoft Azure ở Liên minh châu Âu."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs 在這部裝置上將您的語音轉成文字。您的語音不會傳送到任何地方。"
+            "value": "使用聽寫時，tafs 會在這部裝置上將您的語音轉成文字。您和 taf 說話時，您說的內容會經由 tafs cloud 的中繼伺服器，傳送到位於歐盟的 Microsoft Azure。"
           }
         }
       }
