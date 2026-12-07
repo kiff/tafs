@@ -340,9 +340,9 @@ extension TafsCloud {
         let head: String?
         let title: String?
         let body: ResultCardBody
-        /// What ▶ reads, in order; nil without a result.
+        /// What ▶ reads, in order; nil without a result, or while the run is working.
         let readAloud: [String]?
-        /// What "Want more?" reads: when the taf wrote more.
+        /// What "Want more?" reads: when the taf wrote more, once the run is no longer working.
         let more: String?
 
         /// The card's lines, in the app's language. Nil for a done run with neither a result nor an answer: nothing to show.
@@ -388,8 +388,11 @@ extension TafsCloud {
             self.head = head
             self.title = r.result?.title
             self.body = body
-            self.readAloud = r.result?.readAloud
-            self.more = r.result?.spoken.more
+            // Nothing is read aloud while the run is still working, even with a result already in (the stream's `result`, before
+            // the run ends), as Android and the Mac: ▶ and "Want more?" come once it's no longer working.
+            let speaks = r.state != .working
+            self.readAloud = speaks ? r.result?.readAloud : nil
+            self.more = speaks ? r.result?.spoken.more : nil
         }
 
         /// What a screen reader says for the card as a whole: where it came from, its kind, its title.

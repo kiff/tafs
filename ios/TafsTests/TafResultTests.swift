@@ -109,6 +109,20 @@ final class TafResultTests: XCTestCase {
         XCTAssertEqual(file.readAloud, ["21 refunds.", Words.Result.inChatAsFile])
     }
 
+    /// A working run that already carries a result draws it, but offers neither ▶ nor "Want more?" until it's no longer working.
+    func testNothingIsReadAloudWhileTheRunIsWorking() throws {
+        let result = #""result": {"kind": "list", "title": "t", "spoken": {"short": "Three emails.", "more": "All answered."}, "body": {"items": ["a"]}}"#
+        let working = try XCTUnwrap(Card(try XCTUnwrap(Run.read(try item("working", "{\(result)}")))))
+        XCTAssertEqual(working.body, .list(["a"]))
+        XCTAssertNil(working.readAloud)
+        XCTAssertNil(working.more)
+        for state in ["waiting", "done", "stopped"] {
+            let card = try XCTUnwrap(Card(try XCTUnwrap(Run.read(try item(state, "{\(result)}")))), state)
+            XCTAssertEqual(card.readAloud, ["Three emails.", "a"], state)
+            XCTAssertEqual(card.more, "All answered.", state)
+        }
+    }
+
     func testALongResultShowsItsShortLineAndItsFile() throws {
         let r = try XCTUnwrap(Run.read(try item("done", #"{"result": {"kind": "file", "of": "table", "title": "Refunds, week 49", "spoken": {"short": "21 refunds this week."}, "file": {"id": "fil_1", "name": "Refunds, week 49.csv", "type": "text/csv", "size": 1204}}}"#)))
         let l = try XCTUnwrap(Card(r))

@@ -1516,8 +1516,8 @@ each run's card in `GET /v1/tafs/{id}/conversation`'s `results[]`, one per run, 
   kind the app doesn't know shows its title and short line.
 - **▶ and "Want more?":** ▶ reads `spoken.short` with the device's own voice in the app's language, never the title; then a list's
   items one by one, or for a file "It's in the taf's chat as a file."; a table is its short line alone. "Want more?" shows only when
-  the taf wrote `spoken.more`, and reads only it. Neither shows where the device has no voice for the language; a new tap stops
-  what was being read. Nothing read is acted on.
+  the taf wrote `spoken.more`, and reads only it. Neither shows while the run is working, or where the device has no voice for
+  the language; a new tap stops what was being read. Nothing read is acted on.
 - **Plain text only:** every word may be a stranger's. Each is drawn with `Text(verbatim:)`: no link made, no Markdown, nothing
   it names loaded. The only thing a card opens is the file tafs cloud made.
 
