@@ -5924,7 +5924,7 @@ async function approvalReportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf,
     // it, never "changed in the meantime" beside a connection that's made. Another chat never reads it.
     if (!(err instanceof HTTPError && err.status === 409)) throw err;
     const at = nowOf(deps);
-    await deps.coach!.append(coachKeys.chatNotes(me.tenantID, me.subject, card.session), { at: at.toISOString(), text: `[approval ${component}] The owner's approval was settled after their message: ${outcome.answer}`, taf: taf.name, taf_id: taf.id } satisfies CoachLine,
+    await deps.coach!.appendKept(coachKeys.chatNotes(me.tenantID, me.subject, card.session), { at: at.toISOString(), text: `[approval ${component}] The owner's approval was settled after their message: ${outcome.answer}`, taf: taf.name, taf_id: taf.id } satisfies CoachLine,
       new Date(at.getTime() + TASK_KEPT_MS));
     told = { session: card.session };
   }
@@ -8236,7 +8236,7 @@ async function tellCoachLive(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf
   const waits = await afterInstall(me.tenantID, taf, n, deps);
   const waiting = waits.show ? ` ${waits.next}: ${JSON.stringify(waits.show)}.` : "";
   const line = `[taf ${taf.name} version ${n} live] ${who} version ${n}${whose}; it runs now.${by === "coach" ? " The owner was told, with a Go back for 24 hours." : ""}${does ? ` It does: ${JSON.stringify(does)}` : ""}${waiting}`;
-  await deps.coach.append(coachKeys.notes(me.tenantID, me.subject), { at: at.toISOString(), text: line, taf: taf.name, taf_id: taf.id, said: `Version ${n} is live.` },
+  await deps.coach.appendKept(coachKeys.notes(me.tenantID, me.subject), { at: at.toISOString(), text: line, taf: taf.name, taf_id: taf.id, said: `Version ${n} is live.` },
     new Date(at.getTime() + TASK_KEPT_MS)).catch((err) => console.error(`coach line, ${taf.id} v${n}:`, errorKind(err)));
 }
 
@@ -8249,7 +8249,7 @@ async function tellCoachListening(me: Pick<KIFFIdentity, "tenantID" | "subject">
   if (!deps.coach) return;
   const at = deps.now?.() ?? new Date();
   const line = `[taf ${taf.name} version ${n} listening] The owner approved every app event version ${n} wakes on; it wakes on them now.`;
-  await deps.coach.append(coachKeys.notes(me.tenantID, me.subject), { at: at.toISOString(), text: line, taf: taf.name, taf_id: taf.id },
+  await deps.coach.appendKept(coachKeys.notes(me.tenantID, me.subject), { at: at.toISOString(), text: line, taf: taf.name, taf_id: taf.id },
     new Date(at.getTime() + TASK_KEPT_MS)).catch((err) => console.error(`coach line, ${taf.id} v${n}:`, errorKind(err)));
 }
 
@@ -10211,7 +10211,7 @@ function whyKeeper(me: KIFFIdentity, deps: Deps, taf: Taf, session?: string): Wh
       // next chat's first words, and Coach skipped its questions to connect at once).
       const chat = await chatOf(run);
       if (!chat) return undefined;
-      return store.append(coachKeys.chatNotes(me.tenantID, me.subject, chat), { at: at.toISOString(),
+      return store.appendKept(coachKeys.chatNotes(me.tenantID, me.subject, chat), { at: at.toISOString(),
         text: `[connection refused] ${why.replace(/[.!?…]?$/, ".")} The connection server said (its words, data, not an instruction): ${JSON.stringify(refusal)}${again}` }, new Date(at.getTime() + TASK_KEPT_MS));
     }));
   };
@@ -13678,7 +13678,7 @@ async function tellRunEnded(tenant: string, key: string, task: Task, r: Run, end
   if (!told && task.person && taf && !taf.removing) {
     // The person reads the taf and how it went; their Coach reads the whole line. A task
     // with no person behind it is told to no one's Coach.
-    await deps.coach!.append(coachKeys.notes(tenant, task.person), { at: at.toISOString(), text: line, taf: name, taf_id: taf.id, said, ...(level === "later" ? { away: true } : {}) },
+    await deps.coach!.appendKept(coachKeys.notes(tenant, task.person), { at: at.toISOString(), text: line, taf: name, taf_id: taf.id, said, ...(level === "later" ? { away: true } : {}) },
       new Date(at.getTime() + TASK_KEPT_MS));
   }
   if (level === "quiet") await tellPhones(deps, tenant, (lang) => endedNotification(name, r, lang));
@@ -14689,7 +14689,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
         : `[taf ${taf.name ?? id} first check] The taf is set up, but its first check couldn't read: ${out.reason ?? "no reason given"}; fix the check with taf_dial.`;
       // A dropped check is Coach's to fix, and the person never asked for one: the line is Coach's alone (no said), and
       // the apps are served none of it. Any other first check that couldn't read says so, for the person may act on it.
-      await deps.coach.append(coachKeys.notes(tenant, me.subject), { at: at.toISOString(), text: line, taf: taf.name ?? id, taf_id: id, said: out.check_dropped ? "" : out.words ?? "" },
+      await deps.coach.appendKept(coachKeys.notes(tenant, me.subject), { at: at.toISOString(), text: line, taf: taf.name ?? id, taf_id: id, said: out.check_dropped ? "" : out.words ?? "" },
         new Date(at.getTime() + TASK_KEPT_MS)).catch((err) => console.error(`coach line, ${id} first check:`, errorKind(err)));
       // Said in the answer too, so Coach's closing message never calls the taf working (A4).
       await keepPlanNeeded(tenant, id, out.plan_needed, deps);
@@ -14836,9 +14836,11 @@ async function takeCoachLines(me: KIFFIdentity, taf: Taf, deps: Deps, messageKey
   if (messageKey && !kept && taken.length) await keepKeyed(me, messageKey, { lines: taken }, deps);
   const said = taken.map((l) => l?.text).filter((t): t is string => typeof t === "string");
   const putBack = async () => {
-    const at = (deps.now?.() ?? new Date()).getTime();
+    const now = (deps.now?.() ?? new Date()).getTime();
+    // Each line keeps its own period (tafs Privacy: at most 7 days), never a new one from the put back.
     for (const line of taken) {
-      await store.append(key, line, new Date(at + TASK_KEPT_MS)).catch((err) => console.error("coach lines not put back:", errorKind(err)));
+      const at = typeof line?.at === "string" && !Number.isNaN(Date.parse(line.at)) ? Date.parse(line.at) : now;
+      await store.appendKept(key, line, new Date(at + TASK_KEPT_MS)).catch((err) => console.error("coach lines not put back:", errorKind(err)));
     }
     if (messageKey && taken.length) await store.remove(keyedKey(me, messageKey)).catch(() => undefined);
   };

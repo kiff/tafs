@@ -1330,11 +1330,11 @@ describe("a run's note acts at most once (kiff/agents sends it at least once)", 
     const task = await w.tool("taf_task", { taf: RAE, text: "Refund order 42" }, { act: "u_ana" });
     const ref = w.agents.notified.get(task.json.run)!.ref;
     Object.assign(w.agents.runs.find((r) => r.id === task.json.run)!, { status: "ERROR", error: "Stripe said no." });
-    const append = w.coach.append;
-    w.coach.append = async () => { throw new Error("the store is down"); };
+    const appendKept = w.coach.appendKept;
+    w.coach.appendKept = async () => { throw new Error("the store is down"); };
     const note = { run: task.json.run, agent: RAE, status: "ERROR", ref };
     expect((await w.send("POST", "/v1/runs/ended", note)).status).toBeGreaterThanOrEqual(500);
-    w.coach.append = append;
+    w.coach.appendKept = appendKept;
     expect((await w.send("POST", "/v1/runs/ended", note)).body).toEqual({ taken: true });
     expect((await w.send("GET", `/v1/tafs/${SETUP}/conversation`, undefined, "ana")).body.coach_lines).toHaveLength(1);
   });

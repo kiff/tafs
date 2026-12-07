@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { EARLY_EVENT_KEPT_MS } from "../src/cloud/doors/doors.js";
 import { HOLD, keptUntil } from "../src/cloud/doors/hold.js";
 import { DOOR } from "../src/cloud/doors/model.js";
-import { freshNotes, TASK_KEPT_MS } from "../src/cloud/coach.js";
+import { readFileSync } from "node:fs";
+import { appendKeptUpdate, freshNotes, TASK_KEPT_MS } from "../src/cloud/coach.js";
+import { memoryCoach } from "./fakes.js";
 import { CONSENT_KEPT_MS } from "../src/cloud/consent.js";
 import { DELIVERY } from "../src/cloud/delivery.js";
 import { REPORTS } from "../src/cloud/reports.js";
@@ -59,5 +61,35 @@ describe("the periods tafs Privacy states: Coach's short notes", () => {
     const ago = (ms: number) => new Date(now.getTime() - ms).toISOString();
     const lines = [{ at: ago(7 * DAY_MS), text: "old" }, { at: ago(7 * DAY_MS - 60_000), text: "inside" }, { at: ago(0), text: "new" }];
     expect(freshNotes(lines, now).map((l) => l.text)).toEqual(["inside", "new"]);
+  });
+
+  it("are stored no longer: a newer note never moves the list's ttl, in DynamoDB's write", () => {
+    const at = new Date("2026-12-07T12:00:00.000Z");
+    const u = appendKeptUpdate("t", "k", { text: "n" }, new Date(at.getTime() + TASK_KEPT_MS), at);
+    // The ttl is set only where none is, so the list's first note sets it; a list past it is put again, not added to.
+    expect(u.UpdateExpression).toContain("#ttl = if_not_exists(#ttl, :ttl)");
+    expect(u.UpdateExpression).not.toMatch(/#ttl = :ttl/);
+    expect(u.ConditionExpression).toBe("attribute_not_exists(#ttl) OR #ttl > :now");
+    expect(u.ExpressionAttributeValues[":ttl"].N).toBe(String((at.getTime() + TASK_KEPT_MS) / 1000));
+  });
+
+  it("are stored no longer: a list started 6 days ago is gone at its 7th, with the note added since", async () => {
+    let clock = new Date("2026-12-01T12:00:00.000Z");
+    const store = memoryCoach(() => clock);
+    const add = (text: string) => store.appendKept("k", { at: clock.toISOString(), text }, new Date(clock.getTime() + TASK_KEPT_MS));
+    await add("first");
+    clock = new Date(clock.getTime() + 6 * DAY_MS);
+    await add("sixth day");
+    expect(store.held.get("k")?.until).toBe(Date.parse("2026-12-08T12:00:00.000Z"));
+    clock = new Date("2026-12-08T12:00:00.000Z");
+    expect(await store.get("k")).toBeUndefined();
+  });
+
+  it("are written with appendKept wherever tafs cloud keeps them, and put back with each note's own period", () => {
+    const src = readFileSync(new URL("../src/cloud/handler.ts", import.meta.url), "utf8");
+    expect(src).not.toMatch(/\.append\(coachKeys\.(notes|chatNotes)\(/);
+    expect(src.match(/\.appendKept\(coachKeys\.(notes|chatNotes)\(/g)?.length).toBe(6);
+    // takeCoachLines' put back: the line's own time, never the put back's.
+    expect(src).toMatch(/Date\.parse\(line\.at\) : now;\s*await store\.appendKept\(key, line, new Date\(at \+ TASK_KEPT_MS\)\)/);
   });
 });

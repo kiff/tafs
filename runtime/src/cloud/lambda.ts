@@ -21,7 +21,7 @@ import { PLANQUE } from "./setupdef.js";
 import { forwardAlert, type ReadyRun } from "./forward.js";
 import { type AccountData, type Accounts, type Archived, type Claims, type Deps, handle, handleStream, sweepConsent, type HTTPEvent, type HTTPResult, type Keys, type Names, type Removals, type Slots, type Taf, type Tafs, type UpgradeOutcome, upgradeDefinitions, upgradeFailure, upgradeTenants } from "./handler.js";
 import { routing, silencing, type Device, type PushStore } from "./push.js";
-import type { CoachStore } from "./coach.js";
+import { appendKeptUpdate, type CoachStore } from "./coach.js";
 import type { DoorsConfig, DoorsDeps } from "./doors/doors.js";
 import { emailAPIBase, emailProvider } from "./doors/email.js";
 import type { DoorSecrets, DoorStore } from "./doors/model.js";
@@ -551,6 +551,18 @@ const coach: CoachStore = {
         ":ttl": { N: String(Math.floor(expiresAt.getTime() / 1000)) },
       },
     }));
+  },
+  async appendKept(key, item, expiresAt) {
+    try {
+      await dynamo.send(new UpdateItemCommand(appendKeptUpdate(TABLE, key, item, expiresAt, new Date())));
+    } catch (err) {
+      if (!(err instanceof ConditionalCheckFailedException)) throw err;
+      // The kept list is past its ttl, not yet deleted: it starts again with this item.
+      await dynamo.send(new PutItemCommand({
+        TableName: TABLE,
+        Item: { id: { S: key }, list: { L: [{ S: JSON.stringify(item) }] }, ttl: { N: String(Math.floor(expiresAt.getTime() / 1000)) } },
+      }));
+    }
   },
   async take(key) {
     const out = await dynamo.send(new DeleteItemCommand({ TableName: TABLE, Key: { id: { S: key } }, ReturnValues: "ALL_OLD" }));

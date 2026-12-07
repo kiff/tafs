@@ -554,6 +554,11 @@ export interface CoachStore {
   putAt(key: string, value: unknown, expiresAt: Date, from: number): Promise<boolean>;
   /** Adds item to the list at key; the list's ttl moves to expiresAt. */
   append(key: string, item: unknown, expiresAt: Date): Promise<void>;
+  /**
+   * Adds item to the list at key, whose ttl is set by its first item and never moved, so nothing in the list is kept
+   * past the period its first item was given (Coach's notes: at most 7 days). A list past its ttl starts again.
+   */
+  appendKept(key: string, item: unknown, expiresAt: Date): Promise<void>;
   /** The list at key, removed. */
   take(key: string): Promise<unknown[]>;
   remove(key: string): Promise<void>;
@@ -567,14 +572,34 @@ const OP_KEPT_MS = 60 * 60_000;
 export const TASK_KEPT_MS = 7 * 24 * 3600_000;
 
 /**
- * The notes still inside their period (tafs Privacy: Coach's short notes, at most 7 days). A new note keeps the whole
- * list a further period, so a line older than that is dropped when the list is read. A line with no time is kept.
+ * The notes still inside their period (tafs Privacy: Coach's short notes, at most 7 days). Their lists are kept with
+ * appendKept, so storage never holds one longer; a line read inside the list's last second is dropped here too. A line
+ * with no time is kept.
  */
 export function freshNotes<T extends { at?: unknown }>(lines: T[], now: Date): T[] {
   return lines.filter((l) => {
     const at = typeof l?.at === "string" ? Date.parse(l.at) : NaN;
     return Number.isNaN(at) || now.getTime() - at < TASK_KEPT_MS;
   });
+}
+
+/**
+ * appendKept's write in DynamoDB: the item joins the list and the ttl is set only if none is, while the kept list is
+ * still inside its ttl. When that condition fails the list has expired (or is gone), and the caller puts a new one.
+ */
+export function appendKeptUpdate(table: string, key: string, item: unknown, expiresAt: Date, now: Date) {
+  return {
+    TableName: table,
+    Key: { id: { S: key } },
+    UpdateExpression: "SET #l = list_append(if_not_exists(#l, :empty), :item), #ttl = if_not_exists(#ttl, :ttl)",
+    ConditionExpression: "attribute_not_exists(#ttl) OR #ttl > :now",
+    ExpressionAttributeNames: { "#l": "list", "#ttl": "ttl" },
+    ExpressionAttributeValues: {
+      ":empty": { L: [] }, ":item": { L: [{ S: JSON.stringify(item) }] },
+      ":ttl": { N: String(Math.floor(expiresAt.getTime() / 1000)) },
+      ":now": { N: String(Math.floor(now.getTime() / 1000)) },
+    },
+  };
 }
 
 export const keys = {
