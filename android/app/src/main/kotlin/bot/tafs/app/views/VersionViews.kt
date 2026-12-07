@@ -576,7 +576,7 @@ fun VersionsRow(onClick: () -> Unit, title: String = Words.Version.changesRow, s
   Panel(Modifier.tapping(onClick = onClick)) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       Column(Modifier.weight(1f)) { Text(title, style = scaled(15, FontWeight.SemiBold, Theme.amberText)); summary?.let { Text(it, style = scaled(13, color = Theme.soft)) } }
-      Text(forward(), style = scaled(20, color = Theme.dim))
+      bot.tafs.app.design.Caret(forward(), scaled(20, color = Theme.dim))
     }
   }
 }

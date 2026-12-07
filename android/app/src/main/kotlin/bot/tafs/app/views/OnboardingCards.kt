@@ -225,7 +225,7 @@ fun HowTafsWorksSheet(chrome: Boolean = false, code: Boolean = false, onClose: (
           Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping { opened = page }.padding(vertical = 10.dp).testTag("how_it_works.${page.name}"),
             verticalAlignment = Alignment.CenterVertically) {
             Text(page.title, style = scaled(16, color = Theme.ink), modifier = Modifier.weight(1f))
-            Text(forward(), style = scaled(16, color = Theme.dim))
+            bot.tafs.app.design.Caret(forward(), scaled(16, color = Theme.dim))
           }
         }
       }

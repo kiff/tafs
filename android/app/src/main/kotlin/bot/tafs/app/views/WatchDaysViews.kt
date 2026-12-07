@@ -90,7 +90,7 @@ internal fun WatchDaysSection(store: WatchDaysStore?, onOpen: (WatchDay, LocalDa
     ) {
       Text(watchDayTitle(day.date, shown.today), style = scaled(15, FontWeight.SemiBold, Theme.ink), maxLines = 2, modifier = Modifier.weight(1f))
       Text(day.count.toString(), style = scaled(15, color = Theme.dim), modifier = Modifier.testTag("watch.day.count"))
-      Text(forward(), style = scaled(20, color = Theme.dim))
+      bot.tafs.app.design.Caret(forward(), scaled(20, color = Theme.dim))
     }
   }
 }

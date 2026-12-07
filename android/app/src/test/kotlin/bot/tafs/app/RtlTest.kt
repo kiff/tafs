@@ -7,9 +7,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Right to left (docs/android-app.md): every drawable that points a way (a chevron, Back, next, previous) mirrors itself, so it
- * points the way the reader reads; and no view draws a Material arrow that doesn't (`Icons.AutoMirrored` is the one that does).
- * A `›` written as text is mirrored by Unicode itself (Bidi_Mirrored) in a right-to-left line, so it needs nothing.
+ * Right to left (docs/android-app.md): every drawable that points a way (a chevron, next, previous) mirrors itself, so it
+ * points the way the reader reads, except Back (`ic_back`), which points left in every language (the owner's call, 7 Dec); and
+ * no view draws a Material arrow that doesn't (`Icons.AutoMirrored` is the one that does). A `›` written as text is mirrored by
+ * Unicode itself (Bidi_Mirrored): a caret alone in its own text goes through `Caret`, laid out left to right, so it shows as chosen.
  */
 class RtlTest {
   private val res = File("src/main/res")
@@ -20,7 +21,8 @@ class RtlTest {
       Regex("(^|_)(left|right|back|forward|next|previous|prev)(_|$)", RegexOption.IGNORE_CASE).containsMatchIn(it.nameWithoutExtension) }.toList()
     assertTrue("the chevrons are found", directional.any { it.name == "ic_chevron_left.xml" } && directional.any { it.name == "ic_chevron_right.xml" })
     val fixed = directional.filter { "android:autoMirrored=\"true\"" !in it.readText() }.map { it.name }
-    assertTrue("These point a way but don't mirror in right to left: $fixed", fixed.isEmpty())
+    // Back points left in every language: going back slides the page away to the left, right to left too.
+    assertEquals("only Back keeps its way in right to left", listOf("ic_back.xml"), fixed)
   }
 
   @Test fun whatIsDrawnOrDraggedByHandMirrors() {
@@ -54,21 +56,49 @@ class RtlTest {
     assertEquals("›", bot.tafs.app.design.Directions.forward(rtl = false))
     assertEquals("‹", bot.tafs.app.design.Directions.forward(rtl = true))
     assertEquals("›", bot.tafs.app.design.Directions.back(rtl = true))
+    assertEquals("‹", bot.tafs.app.design.Directions.back(rtl = false))
+    // Any caret or arrow inside a string a view writes, wherever it sits in the string ("‹ Brief", "→ the new limit").
     val written = Regex(""""[^"
-]*[›‹]"""")
+]*[›‹→←][^"
+]*"""")
     val found = java.io.File("src/main/kotlin").walk().filter { it.extension == "kt" && it.name != "Directions.kt" }
       .flatMap { f -> f.readLines().mapIndexedNotNull { i, line -> if (!line.trimStart().startsWith("*") && !line.trimStart().startsWith("/") && written.containsMatchIn(line)) "${f.name}:${i + 1}" else null } }
       .toList()
-    assertTrue("Use forward() or Directions for these: $found", found.isEmpty())
+    assertTrue("Use forward(), goBack(), arrow() or Directions for these: $found", found.isEmpty())
+    // A way back points left in every language; an arrow to the next thing points the way the line reads.
+    assertEquals("‹", bot.tafs.app.design.Directions.goBack(rtl = false))
+    assertEquals("‹", bot.tafs.app.design.Directions.goBack(rtl = true))
+    assertEquals("→", bot.tafs.app.design.Directions.arrow(rtl = false))
+    assertEquals("←", bot.tafs.app.design.Directions.arrow(rtl = true))
   }
 
-  /** The words' own chevrons point towards the line's end too: in a right-to-left language "›" and "‹" trade places, never elsewhere. */
+  /**
+   * The words' own carets in a right-to-left language all point left, set apart: a breadcrumb's "›", a way back's "‹ Back" (the
+   * owner's call, 7 Dec), and a translator's own "‹" (Urdu's view-only line). Left to right they stay as written.
+   */
   @Test fun theWordsChevronsPointTowardsTheLinesEndInARightToLeftLanguage() {
     assertEquals("3 tafs ‹", bot.tafs.app.model.Res.chevrons("3 tafs ›", "ar"))
     assertEquals("الحساب ‹ الأجهزة", bot.tafs.app.model.Res.chevrons("الحساب › الأجهزة", "ar"))
-    assertEquals("›", bot.tafs.app.model.Res.chevrons("‹", "he"))
+    assertEquals("‹", bot.tafs.app.model.Res.chevrons("‹", "he"))
+    assertEquals("‹ رجوع", bot.tafs.app.model.Res.chevrons("‹ رجوع", "ar"))
+    assertEquals("اکاؤنٹ ‹ آلات", bot.tafs.app.model.Res.chevrons("اکاؤنٹ ‹ آلات", "ur"))
+    assertEquals("‹ Back", bot.tafs.app.model.Res.chevrons("‹ Back", "en"))
     assertEquals("Account › Devices", bot.tafs.app.model.Res.chevrons("Account › Devices", "en"))
     assertEquals("no chevron", bot.tafs.app.model.Res.chevrons("no chevron", "ur"))
+  }
+
+  /**
+   * The 177 chevrons on the owner's OPPO: a "‹" alone in its own text, laid out in the screen's direction, was drawn mirrored as
+   * "›" (Home's rows). Every caret that stands alone goes through `Caret`, which lays it out left to right; none is a bare Text.
+   */
+  @Test fun aCaretAloneInItsTextIsLaidOutLeftToRight() {
+    val bare = Regex("""\bText\(\s*(forward\(\)|bot\.tafs\.app\.design\.forward\(\)|bot\.tafs\.app\.design\.Directions\.(forward|back)\(|Directions\.(forward|back)\()""")
+    val found = java.io.File("src/main/kotlin").walk().filter { it.extension == "kt" }
+      .flatMap { f -> f.readLines().mapIndexedNotNull { i, line -> if (bare.containsMatchIn(line)) "${f.name}:${i + 1}" else null } }
+      .toList()
+    assertTrue("A lone caret goes through Caret: $found", found.isEmpty())
+    val caret = java.io.File("src/main/kotlin/bot/tafs/app/design/Directions.kt").readText()
+    assertTrue("Caret lays it out left to right", Regex("""fun Caret\([^\n]*\n[^\n]*TextDirection\.Ltr""").containsMatchIn(caret))
   }
 
   /** A slide's or a drag's pixels don't mirror, so each goes through [Directions]: a bare `{ it }` slides in from the right always. */

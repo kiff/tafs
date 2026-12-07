@@ -7,6 +7,7 @@ import bot.tafs.app.kiff.KiffClient
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -101,6 +102,46 @@ class WelcomeOnceTest {
     assertEquals(Welcome.Unread, m.welcome.value)
     advanceTimeBy(2)
     assertEquals(Welcome.Skip, m.welcome.value)
+  }
+
+  /**
+   * The 177 late welcome (the owner's OPPO: "You're connected." about 20 s after signing in): on a slow network whose read blocks
+   * its thread, as a real one does, the decision still lands within 2 s of the session, not when the read returns. Real time,
+   * real threads: virtual time can't show a read that can't be cancelled.
+   */
+  @Test fun onASlowNetworkTheDecisionLandsWithinTwoSecondsOfTheSession() {
+    val slow = FakeTransport()
+    slow.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","capabilities":["cards.manage"]}""")
+    slow.answer(route, 200, case("a person who hasn't seen it"))
+    slow.blockFor(route, 3_000)
+    val keep = InMemorySecretStore().apply { save("at_1", AppModel.TOKEN); save("t_01", AppModel.TENANT); save("1", AppModel.KEYED) }
+    val real = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
+    try {
+      kotlinx.coroutines.runBlocking {
+        val m = testModel(transport = slow, secrets = keep, start = false, scope = real).also { it.restore() }
+        val began = System.nanoTime()
+        m.loadWelcome()
+        val tookMs = (System.nanoTime() - began) / 1_000_000
+        assertTrue("decided in $tookMs ms", tookMs < 2_000)
+        assertEquals(Welcome.Skip, m.welcome.value)
+      }
+    } finally {
+      real.cancel()
+    }
+  }
+
+  /** The session taken by a sign-in starts the read itself, before the account's other reads, so the sheet finds it under way. */
+  @Test fun aSignInStartsTheReadAsTheSessionIsTaken() = runTest {
+    transport.answer(route, 200, case("a person who hasn't seen it"))
+    transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","capabilities":["cards.manage"]}""")
+    val m = testModel(transport = transport, secrets = secrets, clock = { t0.plusMillis(currentTime) }, start = false, scope = backgroundScope)
+    m.useSession("at_1", "t_01")
+    runCurrent()
+    assertEquals(1, transport.requestsTo(route).size)
+    assertEquals(Welcome.Show, m.welcome.value)
+    // The sheet's own ask shares it: no second read.
+    m.loadWelcome()
+    assertEquals(1, transport.requestsTo(route).size)
   }
 
   /** Not kept by tafs cloud (a 503): the sheet still goes; it shows once more at the next sign-in, as tafs cloud says then. */

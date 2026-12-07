@@ -353,6 +353,33 @@ class SignInTest {
     assertEquals(Mode.kiff, m.state.value.mode)
   }
 
+  /**
+   * Back from the browser soon after a poll: KIFF refuses a poll that comes sooner than its interval after the last one
+   * (`slow_down`, and it starts its count again), and each `slow_down` adds 5 s to every wait after it. Polling at once
+   * there turned a 5 s wait into 10 s or more on the owner's phone (177: "You're connected." about 20 s after signing in).
+   * So the nudge polls as soon as the interval since the last poll allows, never sooner, and the session lands then.
+   */
+  @Test fun comingBackSoonAfterAPollWaitsOnlyForTheIntervalNotPastIt() = runTest {
+    transport.answer("POST /v1/auth/device/token", 400, """{"error":"authorization_pending"}""")
+    transport.answer("POST /v1/auth/device/token", 200, token)
+    transport.answer("GET /v1/me", 200, me)
+    val m = model()
+    backgroundScope.launch { m.finishSignIn(start.copy(interval = 5)) }
+    advanceTimeBy(5_001)
+    assertEquals("the first poll, at 5 s", 1, transport.requestsTo("POST /v1/auth/device/token").size)
+    // The person approves in the browser and comes back 2 s after that poll.
+    advanceTimeBy(2_000)
+    m.nudgeSignIn()
+    // Past the next half-second slice, where the nudge used to poll at once.
+    advanceTimeBy(1_000)
+    assertEquals("not polled 2-3 s after the last: KIFF would answer slow_down", 1, transport.requestsTo("POST /v1/auth/device/token").size)
+    // 5 s after the last poll, not 10: the session lands then.
+    advanceTimeBy(2_100)
+    runCurrent()
+    assertEquals(2, transport.requestsTo("POST /v1/auth/device/token").size)
+    assertEquals(Mode.kiff, m.state.value.mode)
+  }
+
   // MARK: Restoring
 
   @Test fun aKeptSessionIsShownAtOnceNotAfterTheNetwork() = runTest {

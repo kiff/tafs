@@ -395,7 +395,12 @@ fun RootView(model: AppModel) {
         onSignIn = { signingIn = true },
         onSample = model::startSample,
         // The new onboarding (docs/onboarding.md, off): Continue signs in inside tafs, then the celebration.
-        signInInApp = { shown -> model.signInInApp(shown ?: model.appTermsVersion()); celebrating = true },
+        // Celebrating from the start, so the sheet comes as soon as the session is taken (state.signedIn), not after the account's
+        // whole load, which signInInApp waits for; a sign-in that fails ends it.
+        signInInApp = { shown ->
+          celebrating = true
+          try { model.signInInApp(shown ?: model.appTermsVersion()) } catch (e: Throwable) { if (!model.state.value.signedIn) celebrating = false; throw e }
+        },
         termsVersion = model::appTermsVersion,
         onSignInWithPhone = if (bot.tafs.app.views.offersPairSignIn(bot.tafs.app.model.ThisDevice.tablet)) ({ version ->
           phoneTerms = version
@@ -1454,7 +1459,7 @@ internal fun TabBar(tab: Tab, state: bot.tafs.app.app.AppState, onTab: (Tab) -> 
 private fun FoldHandle(folded: Boolean, onToggle: () -> Unit) {
   Box(Modifier.width(24.dp).fillMaxHeight()) {
     Box(Modifier.align(Alignment.Center).width(1.dp).fillMaxHeight().background(Theme.line))
-    Text(
+    bot.tafs.app.design.Caret(
       // Folded, it points the way the list comes back out; open, back towards the start it folds to.
       (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl).let { rtl ->
         if (folded) bot.tafs.app.design.Directions.forward(rtl) else bot.tafs.app.design.Directions.back(rtl)

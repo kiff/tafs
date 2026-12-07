@@ -224,7 +224,7 @@ private fun CoachHeader(
         Modifier.size(44.dp).tapping(onClickLabel = Words.Common.back, onClick = onBack).semantics { contentDescription = Words.Common.back },
         contentAlignment = Alignment.Center,
       ) {
-        androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(bot.tafs.app.R.drawable.ic_chevron_left), contentDescription = null, tint = Theme.coach, modifier = Modifier.size(20.dp))
+        androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(bot.tafs.app.R.drawable.ic_back), contentDescription = null, tint = Theme.coach, modifier = Modifier.size(20.dp))
       }
     }
     Text(Words.Coach.title, style = scaled(17, FontWeight.SemiBold, Theme.ink), maxLines = 1)

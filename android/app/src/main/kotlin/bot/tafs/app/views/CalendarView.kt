@@ -110,7 +110,7 @@ fun CalendarView(
     ) {
       if (onBack != null) {
         Row(Modifier.tapping(onClick = onBack).semantics { contentDescription = Words.Common.back }, verticalAlignment = Alignment.CenterVertically) {
-          Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = null, tint = Theme.amber, modifier = Modifier.size(20.dp))
+          Icon(painterResource(R.drawable.ic_back), contentDescription = null, tint = Theme.amber, modifier = Modifier.size(20.dp))
           Text(Words.Home.title, style = scaled(16, color = Theme.amber))
         }
       }

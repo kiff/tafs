@@ -318,7 +318,7 @@ internal fun ExploreRow(words: String, onClick: () -> Unit) {
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Text(words, style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.weight(1f))
-    Text(forward(), style = scaled(17, FontWeight.SemiBold, Theme.dim))
+    bot.tafs.app.design.Caret(forward(), scaled(17, FontWeight.SemiBold, Theme.dim))
   }
 }
 
