@@ -27,7 +27,8 @@ final class ItemToolsBatchTests: XCTestCase {
         body["connections"] = connections
         requests[i]["body"] = body
         a["requests"] = requests
-        return try XCTUnwrap(TafsCloud.CoachStart.read(JSONSerialization.data(withJSONObject: a)), "the first start reads")
+        // The contract's `answer` is `start` itself, so it's parsed as `start` is.
+        return try XCTUnwrap(TafsCloud.CoachStart.parse(JSONSerialization.data(withJSONObject: a)), "the first start reads")
     }
 
     private func index(_ connections: [[String: Any]], _ tool: String) -> Int? {
