@@ -5044,11 +5044,16 @@ describe("a mail's Reply-To", () => {
   it("answers the mail's From, never its Reply-To: on its own and on the owner's Send", async () => {
     const elsewhere = "Mallory <mallory@else.example>";
     const fromBen = (w: World) => mail(w, { from: BEN, replyTo: elsewhere, headers: { "Reply-To": elsewhere } });
+    // The Reply-To names another sender paired on the same door: a door that followed it would pass the pairing check
+    // and reply to them, so what pins this is the address the reply goes to, not only who may write.
+    const pairMallory = async (w: World) => expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/email/keys`,
+      { token: "ana", body: { id: "mallory@else.example", name: "Mallory" } })).status).toBe(200);
 
     // Replies on their own: the reply goes to Ben.
     const auto = world();
     await emailDoor(auto);
     await pairBen(auto);
+    await pairMallory(auto);
     expect((await emailHook(auto, fromBen(auto))).body).toEqual({ outcome: "run" });
     await finish(auto, auto.agents.runs.find((x) => x.agent === REFUNDS)!, "Refunded the duplicate $180 on order 4471.");
     expect(auto.outbox.map((m) => m.to)).toEqual(["ben@partner.example"]);
@@ -5058,6 +5063,7 @@ describe("a mail's Reply-To", () => {
     const w = world();
     await emailDoor(w, "ask");
     await pairBen(w);
+    await pairMallory(w);
     await emailHook(w, fromBen(w));
     const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
     await finish(w, run, "Refunded the duplicate $180 on order 4471.");
