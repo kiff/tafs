@@ -79,8 +79,8 @@ function world() {
     apns: { send: async () => "sent" as const }, forward: async () => undefined,
     fetch: fetchFn, planqueBase: "https://planque.test", coach: store, now: () => NOW, items: { on },
   });
-  const get = async (path: string, token = "ana", on = true, query?: string) => {
-    const r = await handle({ rawPath: path, ...(query ? { rawQueryString: query } : {}), requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}` } }, deps(on));
+  const get = async (path: string, token = "ana", on = true, query?: string, lang?: string) => {
+    const r = await handle({ rawPath: path, ...(query ? { rawQueryString: query } : {}), requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}`, ...(lang ? { "Accept-Language": lang } : {}) } }, deps(on));
     return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
   };
   return { store, call, get, cfg, deps };
@@ -242,6 +242,10 @@ describe("a taf's items, round trip: tool call, store, then the apps' route", ()
     }
     expect(new Set(seen).size).toBe(seen.length);
     expect(seen).toHaveLength(kept);
+    // Served again in a right-to-left language, it's what the fixtures' right-to-left viewers draw.
+    for (const r of F.right_to_left as Array<{ viewer: { lang: string }; items: Array<{ name: string; served: { id: string } }> }>) {
+      for (const i of r.items) expect((await w.get(`/v1/tafs/${TAF.id}/items/${encodeURIComponent(i.served.id)}`, "ana", true, undefined, r.viewer.lang)).body, `${r.viewer.lang} ${i.name}`).toEqual(i.served);
+    }
     const narrowed = await w.get(`/v1/tafs/${TAF.id}/items`, "ana", true, "state=failed");
     expect(narrowed.body.items.map((i: { state: { code: string } }) => i.state.code)).toEqual(["failed"]);
   });

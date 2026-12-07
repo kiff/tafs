@@ -53,6 +53,16 @@ describe("the items fixture set", () => {
     expect(by("a title shaped like an instruction").title.by).toBe("them");
   });
 
+  it("serves every kept scenario again to a right-to-left viewer, CLDR's direction marks kept in the displays", () => {
+    expect(F.right_to_left.map((r: { viewer: { lang: string } }) => r.viewer.lang)).toEqual(["ar", "he"]);
+    const kept = (F.scenarios as Fixture[]).filter((f) => f.expect === "served").map((f) => f.name);
+    for (const r of F.right_to_left as Array<{ viewer: { lang: string }; items: Array<{ name: string; served: unknown }> }>) {
+      expect(r.items.map((i) => i.name), r.viewer.lang).toEqual(kept);
+      for (const i of r.items) expect(schemaErrors(i.served, CONTRACT.served), `${r.viewer.lang} ${i.name}`).toEqual([]);
+      expect(JSON.stringify(r.items), r.viewer.lang).toMatch(/"display":"[^"]*[\u200e\u200f]/);
+    }
+  });
+
   it("names no fixture's kind or look in tafs cloud's items code, beside the producers' own", () => {
     const names = new Set<string>();
     for (const f of [...made, ...F.served_only] as Fixture[]) {

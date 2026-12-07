@@ -18,6 +18,8 @@ export const SEED = 20261206;
 export const CONTEXT = {
   taf: { id: "taf-f1c70000000000000000", name: "Front desk" },
   viewer: { lang: "en", zone: "Europe/Paris" },
+  /** The viewers each kept scenario is served to again, in a right-to-left language: tafs cloud's words and CLDR's displays, marks and all. */
+  right_to_left: [{ lang: "ar", zone: "Europe/Paris" }, { lang: "he", zone: "Europe/Paris" }],
   at: "2026-12-06T09:00:00.000Z",
   run: "run_fixture",
   connections: {
@@ -209,6 +211,19 @@ export async function fixtures(engine) {
   };
   const all = async (xs) => { const out = []; for (const x of xs) out.push(await work(x)); return out; };
   const base = await work(SCENARIOS[3]);
+  const scenarios = await all(SCENARIOS);
+  // The same kept items, served to a right-to-left viewer: the taf's Latin text under right-to-left words and displays.
+  const again = async (v) => {
+    const items = [];
+    for (const [name, input] of SCENARIOS) {
+      const got = await engine.checkCreate(input, ctx);
+      if ("refused" in got) continue;
+      const { id, key, kind, fields } = got.ok;
+      const item = { id, key, kind, taf: c.taf.id, version: 1, fields, run: c.run, at: c.at, updated_at: c.at };
+      items.push({ name, served: JSON.parse(JSON.stringify(engine.served(item, { ...v, taf: c.taf.name, apps: viewer.apps }))) });
+    }
+    return { viewer: v, items };
+  };
   return {
     about: [
       "The one fixture set of a taf's items (contracts/taf-item.json). Each is a create_item call and what tafs cloud makes of it for the viewer below: `served` with the item as every app gets it, or `refused` with its reasons.",
@@ -216,13 +231,15 @@ export async function fixtures(engine) {
       "Every app draws every `served` item with the generic card, and again with `kind` and `look` swapped for a random name made at test time, which must draw the same.",
       "`served_only` items are what a newer tafs cloud might send an older app: each must draw as the generic card's fallback.",
       "The scenarios are tests, not the list of what's supported: their kinds may appear in no app's drawing code nor in tafs cloud's items code.",
+      "`right_to_left` serves every kept scenario again to an Arabic and a Hebrew viewer. Every app draws those too, each `display` exactly as served with its direction marks.",
     ],
     seed: SEED,
     context: c,
-    scenarios: await all(SCENARIOS),
+    scenarios,
     generated: await all(generated(rng(SEED))),
     hostile: await all(HOSTILE),
     served_only: SERVED_ONLY.map(([name, change]) => ({ name, expect: "generic", served: { ...base.served, ...change } })),
+    right_to_left: await Promise.all(c.right_to_left.map(again)),
   };
 }
 

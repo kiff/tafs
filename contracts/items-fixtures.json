@@ -4,7 +4,8 @@
     "Written by runtime/scripts/items-fixtures.mjs from a fixed seed, with the engine's own answers; never edit it by hand.",
     "Every app draws every `served` item with the generic card, and again with `kind` and `look` swapped for a random name made at test time, which must draw the same.",
     "`served_only` items are what a newer tafs cloud might send an older app: each must draw as the generic card's fallback.",
-    "The scenarios are tests, not the list of what's supported: their kinds may appear in no app's drawing code nor in tafs cloud's items code."
+    "The scenarios are tests, not the list of what's supported: their kinds may appear in no app's drawing code nor in tafs cloud's items code.",
+    "`right_to_left` serves every kept scenario again to an Arabic and a Hebrew viewer. Every app draws those too, each `display` exactly as served with its direction marks."
   ],
   "seed": 20261206,
   "context": {
@@ -16,6 +17,16 @@
       "lang": "en",
       "zone": "Europe/Paris"
     },
+    "right_to_left": [
+      {
+        "lang": "ar",
+        "zone": "Europe/Paris"
+      },
+      {
+        "lang": "he",
+        "zone": "Europe/Paris"
+      }
+    ],
     "at": "2026-12-06T09:00:00.000Z",
     "run": "run_fixture",
     "connections": {
@@ -5404,6 +5415,1566 @@
           }
         ]
       }
+    }
+  ],
+  "right_to_left": [
+    {
+      "viewer": {
+        "lang": "ar",
+        "zone": "Europe/Paris"
+      },
+      "items": [
+        {
+          "name": "trip",
+          "served": {
+            "schema": 1,
+            "id": "trip:LIS-2026-12",
+            "kind": "trip",
+            "kind_label": {
+              "text": "Trip",
+              "by": "taf"
+            },
+            "icon": "plane",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Lisbon, 12–15 December",
+              "by": "taf"
+            },
+            "state": {
+              "code": "done",
+              "label": "تم",
+              "tone": "done",
+              "note": {
+                "text": "Booked",
+                "by": "taf"
+              }
+            },
+            "source": {
+              "line": "من Front desk"
+            },
+            "headline": {
+              "label": {
+                "text": "Total",
+                "by": "taf"
+              },
+              "value": {
+                "type": "money",
+                "amount_minor": 61240,
+                "currency": "EUR"
+              },
+              "display": "\u200f612.40 €"
+            },
+            "facts": [
+              {
+                "label": {
+                  "text": "Depart",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "datetime",
+                  "at": "2026-12-12T07:40:00+01:00"
+                },
+                "display": "12\u200f/12\u200f/2026، 7:40 ص"
+              },
+              {
+                "label": {
+                  "text": "Return",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "date",
+                  "date": "2026-12-15"
+                },
+                "display": "15\u200f/12\u200f/2026"
+              },
+              {
+                "label": {
+                  "text": "Travellers",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "count",
+                  "n": 2
+                },
+                "display": "2"
+              }
+            ],
+            "steps": [
+              {
+                "text": "Flight held",
+                "by": "taf",
+                "state": {
+                  "code": "done",
+                  "label": "تم",
+                  "tone": "done"
+                }
+              },
+              {
+                "text": "Hotel held",
+                "by": "taf",
+                "state": {
+                  "code": "done",
+                  "label": "تم",
+                  "tone": "done"
+                }
+              },
+              {
+                "text": "Tickets sent",
+                "by": "taf",
+                "state": {
+                  "code": "done",
+                  "label": "تم",
+                  "tone": "done"
+                },
+                "at": "2026-12-06T08:55:00Z",
+                "at_display": "06\u200f/12\u200f/2026، 9:55 ص"
+              }
+            ],
+            "steps_line": "تم 3 من 3",
+            "refs": {
+              "run": "run_fixture"
+            },
+            "open": {
+              "route": "item",
+              "id": "trip:LIS-2026-12"
+            }
+          }
+        },
+        {
+          "name": "quote",
+          "served": {
+            "schema": 1,
+            "id": "quote_doc:Q-0043",
+            "kind": "quote_doc",
+            "kind_label": {
+              "text": "Quote",
+              "by": "taf"
+            },
+            "icon": "document",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Quote for 40 chairs, Northwind",
+              "by": "taf"
+            },
+            "state": {
+              "code": "in_progress",
+              "label": "قيد التنفيذ",
+              "tone": "in_progress",
+              "note": {
+                "text": "Sent",
+                "by": "taf"
+              }
+            },
+            "source": {
+              "line": "من Front desk"
+            },
+            "headline": {
+              "label": {
+                "text": "Amount",
+                "by": "taf"
+              },
+              "value": {
+                "type": "money",
+                "amount_minor": 384000,
+                "currency": "GBP"
+              },
+              "display": "\u200f3,840.00 UK£"
+            },
+            "facts": [
+              {
+                "label": {
+                  "text": "Valid until",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "date",
+                  "date": "2027-01-06"
+                },
+                "display": "06\u200f/01\u200f/2027"
+              },
+              {
+                "label": {
+                  "text": "Customer",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "text",
+                  "text": "Northwind Ltd",
+                  "quoted": true
+                },
+                "display": "Northwind Ltd",
+                "by": "them"
+              }
+            ],
+            "preview": {
+              "type": "table",
+              "columns": [
+                "Item",
+                "Qty",
+                "Price"
+              ],
+              "rows": [
+                [
+                  "Chair, oak",
+                  "40",
+                  "£96.00 each"
+                ]
+              ],
+              "by": "taf"
+            },
+            "refs": {
+              "run": "run_fixture",
+              "from": [
+                "quote_doc:Q-0042"
+              ],
+              "file": "file_png"
+            },
+            "open": {
+              "route": "item",
+              "id": "quote_doc:Q-0043"
+            }
+          }
+        },
+        {
+          "name": "meeting",
+          "served": {
+            "schema": 1,
+            "id": "meeting:cal-77",
+            "kind": "meeting",
+            "kind_label": {
+              "text": "عنصر",
+              "by": "tafs"
+            },
+            "icon": "calendar",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Call with Ana about the renewal",
+              "by": "taf"
+            },
+            "state": {
+              "code": "neutral",
+              "tone": "neutral"
+            },
+            "source": {
+              "line": "من Front desk"
+            },
+            "facts": [
+              {
+                "label": {
+                  "text": "When",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "datetime",
+                  "at": "2026-12-09T15:00:00Z"
+                },
+                "display": "09\u200f/12\u200f/2026، 4:00 م"
+              },
+              {
+                "label": {
+                  "text": "Length",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "duration",
+                  "seconds": 1800
+                },
+                "display": "30 د"
+              }
+            ],
+            "refs": {
+              "run": "run_fixture"
+            },
+            "open": {
+              "route": "item",
+              "id": "meeting:cal-77"
+            }
+          }
+        },
+        {
+          "name": "refund",
+          "served": {
+            "schema": 1,
+            "id": "refund:r_9f2",
+            "kind": "refund",
+            "kind_label": {
+              "text": "Refund",
+              "by": "taf"
+            },
+            "icon": "receipt",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Refunded the duplicate charge on order 4471",
+              "by": "taf"
+            },
+            "state": {
+              "code": "done",
+              "label": "تم",
+              "tone": "done",
+              "note": {
+                "text": "Refunded",
+                "by": "taf"
+              }
+            },
+            "source": {
+              "line": "من Front desk"
+            },
+            "headline": {
+              "label": {
+                "text": "Amount",
+                "by": "taf"
+              },
+              "value": {
+                "type": "money",
+                "amount_minor": 4200,
+                "currency": "EUR"
+              },
+              "display": "\u200f42.00 €"
+            },
+            "facts": [
+              {
+                "label": {
+                  "text": "Order",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "text",
+                  "text": "#4471"
+                },
+                "display": "#4471",
+                "by": "taf"
+              },
+              {
+                "label": {
+                  "text": "Customer",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "text",
+                  "text": "Ana L.",
+                  "quoted": true
+                },
+                "display": "Ana L.",
+                "by": "them"
+              }
+            ],
+            "refs": {
+              "run": "run_fixture"
+            },
+            "open": {
+              "route": "item",
+              "id": "refund:r_9f2"
+            },
+            "links": [
+              {
+                "text": "فتح في Shopify",
+                "host": "admin.shopify.com",
+                "url": "https://admin.shopify.com/store/northwind/orders/4471"
+              }
+            ]
+          }
+        },
+        {
+          "name": "lead",
+          "served": {
+            "schema": 1,
+            "id": "lead:hs-1209",
+            "kind": "lead",
+            "kind_label": {
+              "text": "عنصر",
+              "by": "tafs"
+            },
+            "icon": "person",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Marta Ruiz, Acme Robotics",
+              "by": "them"
+            },
+            "state": {
+              "code": "in_progress",
+              "label": "قيد التنفيذ",
+              "tone": "in_progress",
+              "note": {
+                "text": "Qualified",
+                "by": "taf"
+              }
+            },
+            "source": {
+              "line": "من Front desk"
+            },
+            "facts": [
+              {
+                "label": {
+                  "text": "Deal size",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "money",
+                  "amount_minor": 1200000,
+                  "currency": "USD"
+                },
+                "display": "\u200f12,000.00 US$"
+              },
+              {
+                "label": {
+                  "text": "Source",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "text",
+                  "text": "Website form"
+                },
+                "display": "Website form",
+                "by": "taf"
+              }
+            ],
+            "refs": {
+              "run": "run_fixture"
+            },
+            "open": {
+              "route": "item",
+              "id": "lead:hs-1209"
+            },
+            "links": [
+              {
+                "text": "فتح في HubSpot",
+                "host": "app.hubspot.com",
+                "url": "https://app.hubspot.com/contacts/1/record/0-1/1209"
+              }
+            ]
+          }
+        },
+        {
+          "name": "post",
+          "served": {
+            "schema": 1,
+            "id": "social_post:li-3",
+            "kind": "social_post",
+            "kind_label": {
+              "text": "Post",
+              "by": "taf"
+            },
+            "icon": "chat",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Our December opening hours",
+              "by": "taf"
+            },
+            "state": {
+              "code": "done",
+              "label": "تم",
+              "tone": "done",
+              "note": {
+                "text": "Published",
+                "by": "taf"
+              }
+            },
+            "source": {
+              "line": "من Front desk"
+            },
+            "facts": [
+              {
+                "label": {
+                  "text": "Reactions",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "count",
+                  "n": 148
+                },
+                "display": "148"
+              }
+            ],
+            "preview": {
+              "type": "text",
+              "text": "We're open every day until the 23rd, then from the 2nd of January.",
+              "by": "taf"
+            },
+            "refs": {
+              "run": "run_fixture"
+            },
+            "open": {
+              "route": "item",
+              "id": "social_post:li-3"
+            }
+          }
+        },
+        {
+          "name": "signature",
+          "served": {
+            "schema": 1,
+            "id": "signature_request:env-55",
+            "kind": "signature_request",
+            "kind_label": {
+              "text": "Signature",
+              "by": "taf"
+            },
+            "icon": "signature",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Lease renewal, 2 of 3 signed",
+              "by": "taf"
+            },
+            "state": {
+              "code": "in_progress",
+              "label": "قيد التنفيذ",
+              "tone": "in_progress"
+            },
+            "source": {
+              "line": "من Front desk"
+            },
+            "steps": [
+              {
+                "text": "Landlord",
+                "by": "taf",
+                "state": {
+                  "code": "done",
+                  "label": "تم",
+                  "tone": "done"
+                }
+              },
+              {
+                "text": "Tenant",
+                "by": "taf",
+                "state": {
+                  "code": "done",
+                  "label": "تم",
+                  "tone": "done"
+                }
+              },
+              {
+                "text": "Guarantor",
+                "by": "taf",
+                "state": {
+                  "code": "in_progress",
+                  "label": "قيد التنفيذ",
+                  "tone": "in_progress"
+                }
+              }
+            ],
+            "steps_line": "تم 2 من 3",
+            "refs": {
+              "run": "run_fixture"
+            },
+            "open": {
+              "route": "item",
+              "id": "signature_request:env-55"
+            }
+          }
+        },
+        {
+          "name": "ticket",
+          "served": {
+            "schema": 1,
+            "id": "support_ticket:T-881",
+            "kind": "support_ticket",
+            "kind_label": {
+              "text": "Ticket",
+              "by": "taf"
+            },
+            "icon": "ticket",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Printer on floor 2 jams",
+              "by": "them"
+            },
+            "state": {
+              "code": "failed",
+              "label": "فشل",
+              "tone": "failed",
+              "note": {
+                "text": "Escalated",
+                "by": "taf"
+              }
+            },
+            "source": {
+              "line": "من Front desk"
+            },
+            "preview": {
+              "type": "text",
+              "text": "It jams on every second page since Monday.",
+              "by": "them"
+            },
+            "refs": {
+              "run": "run_fixture"
+            },
+            "open": {
+              "route": "item",
+              "id": "support_ticket:T-881"
+            }
+          }
+        },
+        {
+          "name": "result",
+          "served": {
+            "schema": 1,
+            "id": "run_result:weekly-49",
+            "kind": "run_result",
+            "kind_label": {
+              "text": "Weekly sales",
+              "by": "taf"
+            },
+            "icon": "chart",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Sales, week 49",
+              "by": "taf"
+            },
+            "state": {
+              "code": "done",
+              "label": "تم",
+              "tone": "done"
+            },
+            "source": {
+              "line": "من Front desk"
+            },
+            "headline": {
+              "label": {
+                "text": "Revenue",
+                "by": "taf"
+              },
+              "value": {
+                "type": "money",
+                "amount_minor": 1834550,
+                "currency": "EUR"
+              },
+              "display": "\u200f18,345.50 €"
+            },
+            "preview": {
+              "type": "chart",
+              "src": "/v1/tafs/taf-f1c70000000000000000/items/run_result%3Aweekly-49/preview",
+              "alt": "Revenue by day, highest on Saturday"
+            },
+            "refs": {
+              "run": "run_fixture"
+            },
+            "open": {
+              "route": "item",
+              "id": "run_result:weekly-49"
+            }
+          }
+        },
+        {
+          "name": "document",
+          "served": {
+            "schema": 1,
+            "id": "shared_document:doc-1",
+            "kind": "shared_document",
+            "kind_label": {
+              "text": "عنصر",
+              "by": "tafs"
+            },
+            "icon": "folder",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Board pack, December",
+              "by": "taf"
+            },
+            "state": {
+              "code": "done",
+              "label": "تم",
+              "tone": "done"
+            },
+            "source": {
+              "line": "من Front desk"
+            },
+            "refs": {
+              "run": "run_fixture",
+              "file": "file_jpeg"
+            },
+            "open": {
+              "route": "item",
+              "id": "shared_document:doc-1"
+            },
+            "links": [
+              {
+                "text": "فتح في Google Docs",
+                "host": "docs.google.com",
+                "url": "https://docs.google.com/document/d/1abc/edit"
+              }
+            ]
+          }
+        },
+        {
+          "name": "reminder",
+          "served": {
+            "schema": 1,
+            "id": "reminder:rem-4",
+            "kind": "reminder",
+            "kind_label": {
+              "text": "عنصر",
+              "by": "tafs"
+            },
+            "icon": "bell",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Renew the domain",
+              "by": "taf"
+            },
+            "state": {
+              "code": "neutral",
+              "tone": "neutral"
+            },
+            "source": {
+              "line": "من Front desk"
+            },
+            "facts": [
+              {
+                "label": {
+                  "text": "Due",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "date",
+                  "date": "2027-02-01"
+                },
+                "display": "01\u200f/02\u200f/2027"
+              }
+            ],
+            "refs": {
+              "run": "run_fixture"
+            },
+            "open": {
+              "route": "item",
+              "id": "reminder:rem-4"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "viewer": {
+        "lang": "he",
+        "zone": "Europe/Paris"
+      },
+      "items": [
+        {
+          "name": "trip",
+          "served": {
+            "schema": 1,
+            "id": "trip:LIS-2026-12",
+            "kind": "trip",
+            "kind_label": {
+              "text": "Trip",
+              "by": "taf"
+            },
+            "icon": "plane",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Lisbon, 12–15 December",
+              "by": "taf"
+            },
+            "state": {
+              "code": "done",
+              "label": "בוצע",
+              "tone": "done",
+              "note": {
+                "text": "Booked",
+                "by": "taf"
+              }
+            },
+            "source": {
+              "line": "מאת Front desk"
+            },
+            "headline": {
+              "label": {
+                "text": "Total",
+                "by": "taf"
+              },
+              "value": {
+                "type": "money",
+                "amount_minor": 61240,
+                "currency": "EUR"
+              },
+              "display": "\u200f612.40 \u200f€"
+            },
+            "facts": [
+              {
+                "label": {
+                  "text": "Depart",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "datetime",
+                  "at": "2026-12-12T07:40:00+01:00"
+                },
+                "display": "12 בדצמ׳ 2026, 7:40"
+              },
+              {
+                "label": {
+                  "text": "Return",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "date",
+                  "date": "2026-12-15"
+                },
+                "display": "15 בדצמ׳ 2026"
+              },
+              {
+                "label": {
+                  "text": "Travellers",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "count",
+                  "n": 2
+                },
+                "display": "2"
+              }
+            ],
+            "steps": [
+              {
+                "text": "Flight held",
+                "by": "taf",
+                "state": {
+                  "code": "done",
+                  "label": "בוצע",
+                  "tone": "done"
+                }
+              },
+              {
+                "text": "Hotel held",
+                "by": "taf",
+                "state": {
+                  "code": "done",
+                  "label": "בוצע",
+                  "tone": "done"
+                }
+              },
+              {
+                "text": "Tickets sent",
+                "by": "taf",
+                "state": {
+                  "code": "done",
+                  "label": "בוצע",
+                  "tone": "done"
+                },
+                "at": "2026-12-06T08:55:00Z",
+                "at_display": "6 בדצמ׳ 2026, 9:55"
+              }
+            ],
+            "steps_line": "בוצעו 3 מתוך 3",
+            "refs": {
+              "run": "run_fixture"
+            },
+            "open": {
+              "route": "item",
+              "id": "trip:LIS-2026-12"
+            }
+          }
+        },
+        {
+          "name": "quote",
+          "served": {
+            "schema": 1,
+            "id": "quote_doc:Q-0043",
+            "kind": "quote_doc",
+            "kind_label": {
+              "text": "Quote",
+              "by": "taf"
+            },
+            "icon": "document",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Quote for 40 chairs, Northwind",
+              "by": "taf"
+            },
+            "state": {
+              "code": "in_progress",
+              "label": "בתהליך",
+              "tone": "in_progress",
+              "note": {
+                "text": "Sent",
+                "by": "taf"
+              }
+            },
+            "source": {
+              "line": "מאת Front desk"
+            },
+            "headline": {
+              "label": {
+                "text": "Amount",
+                "by": "taf"
+              },
+              "value": {
+                "type": "money",
+                "amount_minor": 384000,
+                "currency": "GBP"
+              },
+              "display": "\u200f3,840.00 \u200f£"
+            },
+            "facts": [
+              {
+                "label": {
+                  "text": "Valid until",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "date",
+                  "date": "2027-01-06"
+                },
+                "display": "6 בינו׳ 2027"
+              },
+              {
+                "label": {
+                  "text": "Customer",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "text",
+                  "text": "Northwind Ltd",
+                  "quoted": true
+                },
+                "display": "Northwind Ltd",
+                "by": "them"
+              }
+            ],
+            "preview": {
+              "type": "table",
+              "columns": [
+                "Item",
+                "Qty",
+                "Price"
+              ],
+              "rows": [
+                [
+                  "Chair, oak",
+                  "40",
+                  "£96.00 each"
+                ]
+              ],
+              "by": "taf"
+            },
+            "refs": {
+              "run": "run_fixture",
+              "from": [
+                "quote_doc:Q-0042"
+              ],
+              "file": "file_png"
+            },
+            "open": {
+              "route": "item",
+              "id": "quote_doc:Q-0043"
+            }
+          }
+        },
+        {
+          "name": "meeting",
+          "served": {
+            "schema": 1,
+            "id": "meeting:cal-77",
+            "kind": "meeting",
+            "kind_label": {
+              "text": "פריט",
+              "by": "tafs"
+            },
+            "icon": "calendar",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Call with Ana about the renewal",
+              "by": "taf"
+            },
+            "state": {
+              "code": "neutral",
+              "tone": "neutral"
+            },
+            "source": {
+              "line": "מאת Front desk"
+            },
+            "facts": [
+              {
+                "label": {
+                  "text": "When",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "datetime",
+                  "at": "2026-12-09T15:00:00Z"
+                },
+                "display": "9 בדצמ׳ 2026, 16:00"
+              },
+              {
+                "label": {
+                  "text": "Length",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "duration",
+                  "seconds": 1800
+                },
+                "display": "30 דק׳"
+              }
+            ],
+            "refs": {
+              "run": "run_fixture"
+            },
+            "open": {
+              "route": "item",
+              "id": "meeting:cal-77"
+            }
+          }
+        },
+        {
+          "name": "refund",
+          "served": {
+            "schema": 1,
+            "id": "refund:r_9f2",
+            "kind": "refund",
+            "kind_label": {
+              "text": "Refund",
+              "by": "taf"
+            },
+            "icon": "receipt",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Refunded the duplicate charge on order 4471",
+              "by": "taf"
+            },
+            "state": {
+              "code": "done",
+              "label": "בוצע",
+              "tone": "done",
+              "note": {
+                "text": "Refunded",
+                "by": "taf"
+              }
+            },
+            "source": {
+              "line": "מאת Front desk"
+            },
+            "headline": {
+              "label": {
+                "text": "Amount",
+                "by": "taf"
+              },
+              "value": {
+                "type": "money",
+                "amount_minor": 4200,
+                "currency": "EUR"
+              },
+              "display": "\u200f42.00 \u200f€"
+            },
+            "facts": [
+              {
+                "label": {
+                  "text": "Order",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "text",
+                  "text": "#4471"
+                },
+                "display": "#4471",
+                "by": "taf"
+              },
+              {
+                "label": {
+                  "text": "Customer",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "text",
+                  "text": "Ana L.",
+                  "quoted": true
+                },
+                "display": "Ana L.",
+                "by": "them"
+              }
+            ],
+            "refs": {
+              "run": "run_fixture"
+            },
+            "open": {
+              "route": "item",
+              "id": "refund:r_9f2"
+            },
+            "links": [
+              {
+                "text": "פתיחה ב-Shopify",
+                "host": "admin.shopify.com",
+                "url": "https://admin.shopify.com/store/northwind/orders/4471"
+              }
+            ]
+          }
+        },
+        {
+          "name": "lead",
+          "served": {
+            "schema": 1,
+            "id": "lead:hs-1209",
+            "kind": "lead",
+            "kind_label": {
+              "text": "פריט",
+              "by": "tafs"
+            },
+            "icon": "person",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Marta Ruiz, Acme Robotics",
+              "by": "them"
+            },
+            "state": {
+              "code": "in_progress",
+              "label": "בתהליך",
+              "tone": "in_progress",
+              "note": {
+                "text": "Qualified",
+                "by": "taf"
+              }
+            },
+            "source": {
+              "line": "מאת Front desk"
+            },
+            "facts": [
+              {
+                "label": {
+                  "text": "Deal size",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "money",
+                  "amount_minor": 1200000,
+                  "currency": "USD"
+                },
+                "display": "\u200f12,000.00 \u200f$"
+              },
+              {
+                "label": {
+                  "text": "Source",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "text",
+                  "text": "Website form"
+                },
+                "display": "Website form",
+                "by": "taf"
+              }
+            ],
+            "refs": {
+              "run": "run_fixture"
+            },
+            "open": {
+              "route": "item",
+              "id": "lead:hs-1209"
+            },
+            "links": [
+              {
+                "text": "פתיחה ב-HubSpot",
+                "host": "app.hubspot.com",
+                "url": "https://app.hubspot.com/contacts/1/record/0-1/1209"
+              }
+            ]
+          }
+        },
+        {
+          "name": "post",
+          "served": {
+            "schema": 1,
+            "id": "social_post:li-3",
+            "kind": "social_post",
+            "kind_label": {
+              "text": "Post",
+              "by": "taf"
+            },
+            "icon": "chat",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Our December opening hours",
+              "by": "taf"
+            },
+            "state": {
+              "code": "done",
+              "label": "בוצע",
+              "tone": "done",
+              "note": {
+                "text": "Published",
+                "by": "taf"
+              }
+            },
+            "source": {
+              "line": "מאת Front desk"
+            },
+            "facts": [
+              {
+                "label": {
+                  "text": "Reactions",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "count",
+                  "n": 148
+                },
+                "display": "148"
+              }
+            ],
+            "preview": {
+              "type": "text",
+              "text": "We're open every day until the 23rd, then from the 2nd of January.",
+              "by": "taf"
+            },
+            "refs": {
+              "run": "run_fixture"
+            },
+            "open": {
+              "route": "item",
+              "id": "social_post:li-3"
+            }
+          }
+        },
+        {
+          "name": "signature",
+          "served": {
+            "schema": 1,
+            "id": "signature_request:env-55",
+            "kind": "signature_request",
+            "kind_label": {
+              "text": "Signature",
+              "by": "taf"
+            },
+            "icon": "signature",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Lease renewal, 2 of 3 signed",
+              "by": "taf"
+            },
+            "state": {
+              "code": "in_progress",
+              "label": "בתהליך",
+              "tone": "in_progress"
+            },
+            "source": {
+              "line": "מאת Front desk"
+            },
+            "steps": [
+              {
+                "text": "Landlord",
+                "by": "taf",
+                "state": {
+                  "code": "done",
+                  "label": "בוצע",
+                  "tone": "done"
+                }
+              },
+              {
+                "text": "Tenant",
+                "by": "taf",
+                "state": {
+                  "code": "done",
+                  "label": "בוצע",
+                  "tone": "done"
+                }
+              },
+              {
+                "text": "Guarantor",
+                "by": "taf",
+                "state": {
+                  "code": "in_progress",
+                  "label": "בתהליך",
+                  "tone": "in_progress"
+                }
+              }
+            ],
+            "steps_line": "בוצעו 2 מתוך 3",
+            "refs": {
+              "run": "run_fixture"
+            },
+            "open": {
+              "route": "item",
+              "id": "signature_request:env-55"
+            }
+          }
+        },
+        {
+          "name": "ticket",
+          "served": {
+            "schema": 1,
+            "id": "support_ticket:T-881",
+            "kind": "support_ticket",
+            "kind_label": {
+              "text": "Ticket",
+              "by": "taf"
+            },
+            "icon": "ticket",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Printer on floor 2 jams",
+              "by": "them"
+            },
+            "state": {
+              "code": "failed",
+              "label": "נכשל",
+              "tone": "failed",
+              "note": {
+                "text": "Escalated",
+                "by": "taf"
+              }
+            },
+            "source": {
+              "line": "מאת Front desk"
+            },
+            "preview": {
+              "type": "text",
+              "text": "It jams on every second page since Monday.",
+              "by": "them"
+            },
+            "refs": {
+              "run": "run_fixture"
+            },
+            "open": {
+              "route": "item",
+              "id": "support_ticket:T-881"
+            }
+          }
+        },
+        {
+          "name": "result",
+          "served": {
+            "schema": 1,
+            "id": "run_result:weekly-49",
+            "kind": "run_result",
+            "kind_label": {
+              "text": "Weekly sales",
+              "by": "taf"
+            },
+            "icon": "chart",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Sales, week 49",
+              "by": "taf"
+            },
+            "state": {
+              "code": "done",
+              "label": "בוצע",
+              "tone": "done"
+            },
+            "source": {
+              "line": "מאת Front desk"
+            },
+            "headline": {
+              "label": {
+                "text": "Revenue",
+                "by": "taf"
+              },
+              "value": {
+                "type": "money",
+                "amount_minor": 1834550,
+                "currency": "EUR"
+              },
+              "display": "\u200f18,345.50 \u200f€"
+            },
+            "preview": {
+              "type": "chart",
+              "src": "/v1/tafs/taf-f1c70000000000000000/items/run_result%3Aweekly-49/preview",
+              "alt": "Revenue by day, highest on Saturday"
+            },
+            "refs": {
+              "run": "run_fixture"
+            },
+            "open": {
+              "route": "item",
+              "id": "run_result:weekly-49"
+            }
+          }
+        },
+        {
+          "name": "document",
+          "served": {
+            "schema": 1,
+            "id": "shared_document:doc-1",
+            "kind": "shared_document",
+            "kind_label": {
+              "text": "פריט",
+              "by": "tafs"
+            },
+            "icon": "folder",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Board pack, December",
+              "by": "taf"
+            },
+            "state": {
+              "code": "done",
+              "label": "בוצע",
+              "tone": "done"
+            },
+            "source": {
+              "line": "מאת Front desk"
+            },
+            "refs": {
+              "run": "run_fixture",
+              "file": "file_jpeg"
+            },
+            "open": {
+              "route": "item",
+              "id": "shared_document:doc-1"
+            },
+            "links": [
+              {
+                "text": "פתיחה ב-Google Docs",
+                "host": "docs.google.com",
+                "url": "https://docs.google.com/document/d/1abc/edit"
+              }
+            ]
+          }
+        },
+        {
+          "name": "reminder",
+          "served": {
+            "schema": 1,
+            "id": "reminder:rem-4",
+            "kind": "reminder",
+            "kind_label": {
+              "text": "פריט",
+              "by": "tafs"
+            },
+            "icon": "bell",
+            "taf": "taf-f1c70000000000000000",
+            "at": "2026-12-06T09:00:00.000Z",
+            "updated_at": "2026-12-06T09:00:00.000Z",
+            "version": {
+              "n": 1
+            },
+            "title": {
+              "text": "Renew the domain",
+              "by": "taf"
+            },
+            "state": {
+              "code": "neutral",
+              "tone": "neutral"
+            },
+            "source": {
+              "line": "מאת Front desk"
+            },
+            "facts": [
+              {
+                "label": {
+                  "text": "Due",
+                  "by": "taf"
+                },
+                "value": {
+                  "type": "date",
+                  "date": "2027-02-01"
+                },
+                "display": "1 בפבר׳ 2027"
+              }
+            ],
+            "refs": {
+              "run": "run_fixture"
+            },
+            "open": {
+              "route": "item",
+              "id": "reminder:rem-4"
+            }
+          }
+        }
+      ]
     }
   ]
 }
