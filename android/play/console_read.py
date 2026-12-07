@@ -95,7 +95,10 @@ def main(argv: list) -> int:
             print(f"the commit {sha[:7]} isn't one merged pull request's ({len(pulls)} found), so no console read counts", file=sys.stderr)
             return 0
         pr = pulls[0]
-        comments = get(f"{api}/issues/{pr['number']}/comments?per_page=100", token)
+        # Only comments written or edited inside the window (`since`, by updated_at): an older one can't count, and a long
+        # pull request's first page of 100 would miss a recent read.
+        since = (datetime.datetime.now(datetime.timezone.utc) - MAX_AGE).strftime("%Y-%m-%dT%H:%M:%SZ")
+        comments = get(f"{api}/issues/{pr['number']}/comments?per_page=100&since={since}", token)
     except Exception as e:  # noqa: BLE001: any failure reading GitHub is a "no"
         print(f"couldn't read the pull request's console read: {e}", file=sys.stderr)
         return 0
