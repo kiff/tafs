@@ -3,4 +3,4 @@ Was tafs macht:
 • Jeder taf arbeitet mit einer Card, die du unterschreibst. Alles Große wartet auf dein Ja, mit deinem Fingerabdruck oder Gesicht.
 • Anhalten stoppt einen taf oder alle.
 Neu:
-• Ein Anruf bei einem taf aus seinem Chat startet wieder.
+• Einen taf aus seinem Chat anzurufen funktioniert jetzt.

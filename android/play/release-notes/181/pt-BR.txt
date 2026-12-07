@@ -3,4 +3,4 @@ O que o tafs faz:
 • Cada taf trabalha com um Card que você assina. Tudo o que é importante espera seu sim, com sua digital ou seu rosto.
 • Bloquear para um taf, ou todos.
 Novidades:
-• Uma chamada para um taf a partir do chat dele volta a começar.
+• Ligar para um taf pelo chat dele agora funciona.

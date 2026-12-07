@@ -3,4 +3,4 @@ Qué hace tafs:
 • Cada taf trabaja con una Card que tú firmas. Todo lo importante espera tu sí, con tu huella o tu cara.
 • Bloquear detiene un taf, o todos.
 Novedades:
-• Una llamada a un taf desde su chat vuelve a iniciarse.
+• Llamar a un taf desde su chat ya funciona.

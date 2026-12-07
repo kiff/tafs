@@ -3,4 +3,4 @@ Co robi tafs:
 • Każdy taf działa według Card, którą podpisujesz. Wszystko, co ważne, czeka na Twoje tak, odciskiem palca lub twarzą.
 • „Zablokuj” zatrzymuje jednego tafa albo wszystkie.
 Nowości:
-• Połączenie z tafem z jego czatu znów się rozpoczyna.
+• Dzwonienie do tafa z jego czatu już działa.

@@ -3,4 +3,4 @@ Ce que fait tafs :
 • Chaque taf travaille avec une Card que vous signez. Tout ce qui est important attend votre oui, avec votre empreinte ou votre visage.
 • Bloquer arrête un taf, ou tous.
 Nouveau :
-• Un appel à un taf depuis son chat démarre de nouveau.
+• Appeler un taf depuis son chat fonctionne désormais.
