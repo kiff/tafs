@@ -2456,7 +2456,10 @@ on the left.
   paragraph direction of the app's, so in a right-to-left language each that holds a right-to-left letter (bidi class R or
   AL) starts with a right-to-left mark (U+200F), put back after tafs cloud's own direction characters are taken out. A line
   that starts with a name, a figure or "taf" then still reads right to left, as tafs cloud does for an iPhone's alert
-  (`inDirectionFor`); a line with no such letter, such as a taf's English name alone ("Refunds!"), stays as it is.
+  (`inDirectionFor`); a line with no such letter, such as a taf's English name alone ("Refunds!"), stays as it is. It goes
+  paragraph by paragraph: a body with a newline, or any other paragraph separator (bidi class B), marks each paragraph by its
+  own letters, so an English first line and an Arabic second line in `bigText` each read their way. `RtlLinesFlowTest` runs
+  the shared cases (contracts/flows/rtl-lines.json) against it; their `open` cases aren't decided yet.
 - **A value inside a right-to-left line is set apart** (`Res.isolated`): in Arabic, Hebrew and the other right-to-left
   languages, each text value `Res.s` and `Res.p` fill in is wrapped in U+2068 … U+2069 with its own direction characters
   taken out, so a Latin name or an amount keeps its direction without turning the sentence (as iOS's #1557). Left to

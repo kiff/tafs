@@ -52,9 +52,37 @@ enum class AlertChannel {
  * as it is, as tafs cloud marks the iPhone's, iPad's and Mac's alerts (`inDirectionFor`, docs/languages.md). tafs cloud's own
  * direction characters are already taken out as the alert is read ([bot.tafs.app.kiff.KiffMapping.visible]), so a name can't
  * turn it; this is the app's one mark, put back here. Blank stays blank.
+ *
+ * Paragraph by paragraph (contracts/flows/rtl-lines.json): a body with a newline, or any other paragraph separator (bidi class
+ * B), gives each paragraph its own mark, by its own letters. So an English first paragraph stays as written and an Arabic second
+ * one still reads right to left, as `bigText` draws them.
  */
-fun directed(text: String, language: String = bot.tafs.app.model.Res.language): String =
-  if (bot.tafs.app.model.Res.rightToLeft(language) && hasRightToLeftLetter(text)) "\u200F$text" else text
+fun directed(text: String, language: String = bot.tafs.app.model.Res.language): String {
+  if (!bot.tafs.app.model.Res.rightToLeft(language)) return text
+  val out = StringBuilder(text.length + 2)
+  var start = 0
+  var i = 0
+  fun paragraph(end: Int) {
+    val p = text.substring(start, end)
+    if (hasRightToLeftLetter(p)) out.append(RIGHT_TO_LEFT_MARK)
+    out.append(p)
+  }
+  while (i < text.length) {
+    val cp = text.codePointAt(i)
+    val n = Character.charCount(cp)
+    if (Character.getDirectionality(cp) == Character.DIRECTIONALITY_PARAGRAPH_SEPARATOR) {
+      paragraph(i)
+      out.append(text, i, i + n)
+      start = i + n
+    }
+    i += n
+  }
+  paragraph(text.length)
+  return out.toString()
+}
+
+/** U+200F, written as its code so no raw direction character sits in the source. */
+private val RIGHT_TO_LEFT_MARK = String(Character.toChars(0x200F))
 
 internal fun hasRightToLeftLetter(text: String): Boolean = text.codePoints().anyMatch {
   val d = Character.getDirectionality(it)

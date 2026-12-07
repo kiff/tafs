@@ -139,9 +139,12 @@ class TafsCloud(
    */
   suspend fun welcome(): Boolean? = get<WelcomeAnswer>("/v1/me/welcome").welcome?.show
 
-  /** The person's first Let's go, kept by tafs cloud for every device they sign in on: a 503 when it couldn't be kept. */
+  /**
+   * The person's first Let's go, kept by tafs cloud for every device they sign in on: a 503 when it couldn't be kept. Sent with
+   * `{}` as every app sends it (contracts/flows/welcome.json, `lets_go`).
+   */
   suspend fun welcomeSeen() {
-    send("POST", "/v1/me/welcome")
+    send("POST", "/v1/me/welcome", "{}".toByteArray())
   }
 
   /** The person's AI-data consent, with the screen's words in their language (docs/accounts.md, "Your data and the AI"). */
