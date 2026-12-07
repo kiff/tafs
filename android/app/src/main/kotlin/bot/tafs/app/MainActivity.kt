@@ -456,7 +456,7 @@ fun RootView(model: AppModel) {
   )
   // Signed in inside tafs: the celebration only when tafs cloud says it's this person's first (docs/onboarding.md).
   val welcome by model.welcome.collectAsState()
-  LaunchedEffect(celebrating, state.signedIn) { if (celebrating && state.signedIn) model.loadWelcome() }
+  LaunchedEffect(celebrating, state.signedIn, welcome) { if (celebrating && state.signedIn && welcome == AppModel.Welcome.Unread) model.loadWelcome() }
   LaunchedEffect(celebrating, welcome) { if (celebrating && welcome == AppModel.Welcome.Skip) celebrating = false }
   if (celebrating && state.signedIn && welcome == AppModel.Welcome.Show) {
     bot.tafs.app.views.InAppSignedIn(onGo = { model.welcomeSeen(); celebrating = false })

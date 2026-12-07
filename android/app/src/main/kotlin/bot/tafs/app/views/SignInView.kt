@@ -106,7 +106,8 @@ fun SignInSheet(
   // Whether that celebration is this person's first (docs/onboarding.md): tafs cloud says, once per person, read the moment the
   // session is taken. Until it answers the sheet shows a wait; told no, the sheet closes onto the app with no celebration.
   val welcome = model.welcome.collectAsState().value
-  LaunchedEffect(signedInToKiff) { if (signedInToKiff) model.loadWelcome() }
+  // Asked again whenever it's back to unread, such as a new session taken while already signed in, so the wait always ends.
+  LaunchedEffect(signedInToKiff, welcome) { if (signedInToKiff && welcome == AppModel.Welcome.Unread) model.loadWelcome() }
   LaunchedEffect(connected, welcome) { if (connected && welcome == AppModel.Welcome.Skip) close() }
 
   LaunchedEffect(attempt, pairing) {
