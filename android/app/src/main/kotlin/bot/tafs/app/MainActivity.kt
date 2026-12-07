@@ -807,6 +807,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       routeLeft = model::routeLeft,
       loadReport = model::loadReport,
       loadWork = model::loadWork,
+      loadItems = model::loadItems,
       setDraft = model::setDraft,
       sendAgain = model::sendAgain,
       askCoachAbout = model::askCoachAbout,
@@ -1001,10 +1002,13 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   // The watch's days reach Coach's earlier conversations the same way, through LocalWatchDays.
   // A taf's run result cards reach its chat through LocalChatResults, and the phone's own voice reads them through LocalReadAloud.
   val chatResults by model.chatResults.collectAsState()
+  // A taf's items reach its Activity through LocalTafItems.
+  val tafItems by model.tafItems.collectAsState()
   val readAloud = bot.tafs.app.views.rememberReadAloud(bot.tafs.app.model.Res.locale)
   androidx.compose.runtime.CompositionLocalProvider(
     bot.tafs.app.views.LocalFiles provides files, bot.tafs.app.views.LocalWatchDays provides watchDays,
     bot.tafs.app.views.LocalChatResults provides chatResults, bot.tafs.app.views.LocalReadAloud provides readAloud,
+    bot.tafs.app.views.LocalTafItems provides tafItems,
   ) {
   Box(Modifier.fillMaxSize()) {
   Row(Modifier.fillMaxSize().background(Theme.background).imePadding()) {

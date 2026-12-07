@@ -243,6 +243,9 @@ internal fun TafActivityList(taf: Taf, state: AppState, actions: TafActions, sel
     val latest = cache?.pages?.lastOrNull()
     items(latest?.cardUnitExceptions.orEmpty(), key = { "cu|" + it.id }) { ask -> CardUnitExceptionPanel(ask, state) }
     latest?.cardUnitExceptionsNotice?.let { notice -> item { Text(notice, style = scaled(13, color = Theme.dim)) } }
+    // What it made and keeps up to date (contracts/taf-item.json), one generic card each, as on the other apps: nothing where tafs
+    // cloud keeps none.
+    if (state.mode == Mode.kiff && taf.cloudId != null) item(key = "items") { TafItemsPanel(taf.id, actions.loadItems) }
     // Where its work stands, as tafs cloud says it: its health with its fixes, its oldest waiting case, Answer within, its requests.
     item(key = "work") { WorkPanel(taf, state, actions) }
     // When it runs, with Run now and Pause, ahead of what it did.

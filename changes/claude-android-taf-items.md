@@ -1,0 +1,1 @@
+- Android: a taf's Activity draws what it made and keeps up to date, its items, one generic card each, as the iPhone, Mac and Windows do. More reads the next page. Nothing is drawn while tafs cloud keeps none.
