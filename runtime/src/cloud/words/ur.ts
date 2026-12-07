@@ -513,6 +513,13 @@ export const ur: Partial<Words> = {
   suggestions_live: "اکاؤنٹ میں ایک فعال taf ہے، اس لیے Coach کے ساتھ نئی گفتگو خالی کھلتی ہے۔ تجاویز ہمیشہ کے لیے بند کی جا سکتی ہیں۔",
   refusal_halted_taf: "یہ taf روکا ہوا ہے: دوبارہ شروع ہونے تک اس کا کچھ نہیں چلتا۔",
   refusal_halted_account: "آپ کا اکاؤنٹ روکا ہوا ہے: دوبارہ شروع ہونے تک آپ کا کوئی taf نہیں چلتا، Coach بھی نہیں۔",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "مکمل",
+  item_state_in_progress: "جاری ہے",
+  item_state_failed: "ناکام",
+  item_kind_label: "آئٹم",
+  item_source: (taf) => `منجانب ${taf}`,
+  item_steps_line: (done, count, _form) => `مکمل: ${count} میں سے ${done}`,
   work_paused: "موقوف",
   work_from_chat: "اپنی گفتگو سے کام کرتا ہے",
   work_from_doors: "اپنے دروازوں اور گفتگو سے کام کرتا ہے",

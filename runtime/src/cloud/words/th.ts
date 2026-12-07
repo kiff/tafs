@@ -442,6 +442,13 @@ export const th: Words = {
   suggestions_live: "บัญชีมี taf ที่ทำงานอยู่ การสนทนาใหม่กับ Coach จึงเปิดขึ้นว่างเปล่า ปิดคำแนะนำถาวรได้",
   refusal_halted_taf: "taf นี้ถูกหยุดไว้: ไม่มีอะไรของมันทำงานจนกว่าจะเปิดต่อ",
   refusal_halted_account: "บัญชีของคุณถูกหยุดไว้: ไม่มี taf ของคุณทำงานเลย รวมถึง Coach จนกว่าจะเปิดต่อ",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "เสร็จแล้ว",
+  item_state_in_progress: "กำลังดำเนินการ",
+  item_state_failed: "ล้มเหลว",
+  item_kind_label: "รายการ",
+  item_source: (taf) => `โดย ${taf}`,
+  item_steps_line: (done, count, _form) => `เสร็จแล้ว ${done} จาก ${count}`,
   work_paused: "หยุดชั่วคราวแล้ว",
   work_from_chat: "ทำงานจากแชตของมัน",
   work_from_doors: "ทำงานจากประตูและแชตของมัน",

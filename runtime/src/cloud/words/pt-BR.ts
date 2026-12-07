@@ -278,6 +278,8 @@ export const ptBR: Words = {
   recipes_proved_receipts: "Testado em uma caixa de e-mail, uma pasta e uma planilha de teste.",
   suggestions_on: "As sugestões aparecem em uma nova conversa com o Coach até a conta ter o primeiro taf.",
   refusal_halted_account: "Sua conta está bloqueada: nenhum dos seus tafs é executado, Coach incluído, até ser retomada.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_in_progress: "Em andamento",
   code_ai_unavailable: "O nosso fornecedor de IA não está nos servindo neste momento, por isso isto parou e não usou nenhum dos seus créditos. O problema é nosso, não seu: tente novamente um pouco mais tarde.",
   code_ai_unavailable_partway: "O nosso fornecedor de IA deixou de nos servir no meio, por isso isto parou. O problema é nosso, não seu: tente novamente um pouco mais tarde.",
   code_ai_limit_account: (t: When) => `Esta conta atingiu o limite de IA de hoje, por isso isto parou e não usou nenhum dos seus créditos. Volta ${at(t)}.`,

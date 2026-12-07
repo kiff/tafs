@@ -448,6 +448,13 @@ export const it: Words = {
   suggestions_live: "L'account ha già un taf, quindi una nuova conversazione con Coach si apre vuota. I suggerimenti si possono disattivare per sempre.",
   refusal_halted_taf: "Questo taf è bloccato: nulla viene eseguito finché non viene ripreso.",
   refusal_halted_account: "Il tuo account è bloccato: nessuno dei tuoi tafs viene eseguito, Coach compreso, finché non viene ripreso.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "Fatto",
+  item_state_in_progress: "In corso",
+  item_state_failed: "Non riuscito",
+  item_kind_label: "Elemento",
+  item_source: (taf) => `da ${taf}`,
+  item_steps_line: (done, count, _form) => `${done} di ${count} ${done === 1 ? "fatto" : "fatti"}`,
   work_paused: "In pausa",
   work_from_chat: "Lavora dalla sua chat",
   work_from_doors: "Lavora dalle sue porte e dalla sua chat",

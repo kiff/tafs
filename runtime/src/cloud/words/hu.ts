@@ -442,6 +442,13 @@ export const hu: Words = {
   suggestions_live: "A fióknak van élő tafja, ezért az új Coach-beszélgetés üresen nyílik meg. A javaslatok végleg kikapcsolhatók.",
   refusal_halted_taf: "Ez a taf le van állítva: semmi sem fut belőle, amíg újra nem engedélyezed.",
   refusal_halted_account: "A fiókod le van állítva: egyik tafod sem fut, a Coach sem, amíg újra nem engedélyezed.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "Kész",
+  item_state_in_progress: "Folyamatban",
+  item_state_failed: "Sikertelen",
+  item_kind_label: "Elem",
+  item_source: (taf) => `készítette: ${taf}`,
+  item_steps_line: (done, count, _form) => `kész: ${done}/${count}`,
   work_paused: "Szüneteltetve",
   work_from_chat: "A csevegéséből dolgozik",
   work_from_doors: "Az ajtóiból és a csevegéséből dolgozik",

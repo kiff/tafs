@@ -448,6 +448,13 @@ export const de: Words = {
   suggestions_live: "Das Konto hat schon einen taf, daher beginnt ein neues Gespräch mit Coach leer. Vorschläge lassen sich dauerhaft ausschalten.",
   refusal_halted_taf: "Dieser taf ist angehalten: nichts davon läuft, bis er fortgesetzt wird.",
   refusal_halted_account: "Dein Konto ist angehalten: keiner deiner tafs läuft, auch Coach nicht, bis es fortgesetzt wird.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "Erledigt",
+  item_state_in_progress: "In Bearbeitung",
+  item_state_failed: "Fehlgeschlagen",
+  item_kind_label: "Element",
+  item_source: (taf) => `von ${taf}`,
+  item_steps_line: (done, count, _form) => `${done} von ${count} erledigt`,
   work_paused: "Pausiert",
   work_from_chat: "Arbeitet über seinen Chat",
   work_from_doors: "Arbeitet über seine Türen und seinen Chat",

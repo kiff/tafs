@@ -513,6 +513,13 @@ export const he: Partial<Words> = {
   suggestions_live: "בחשבון יש taf פעיל, ולכן שיחה חדשה עם Coach נפתחת ריקה. אפשר לכבות את ההצעות לתמיד.",
   refusal_halted_taf: "ה-taf הזה מושבת: שום דבר שלו לא רץ עד שיחודש.",
   refusal_halted_account: "החשבון שלך מושבת: אף אחד מה-tafs שלך לא רץ, כולל Coach, עד שיחודש.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "בוצע",
+  item_state_in_progress: "בתהליך",
+  item_state_failed: "נכשל",
+  item_kind_label: "פריט",
+  item_source: (taf) => `מאת ${taf}`,
+  item_steps_line: (done, count, _form) => `בוצעו ${done} מתוך ${count}`,
   work_paused: "מושהה",
   work_from_chat: "עובד מהשיחה שלו",
   work_from_doors: "עובד מהדלתות ומהשיחה שלו",

@@ -449,6 +449,13 @@ export const ja: Words = {
   suggestions_live: "アカウントに適用中のtafがあるため、Coachとの新しい会話は空白で開きます。提案は完全にオフにできます。",
   refusal_halted_taf: "このtafは遮断されています：再開するまで何も実行されません。",
   refusal_halted_account: "アカウントが遮断されています：再開するまで、Coachを含め、どのtafも実行されません。",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "完了",
+  item_state_in_progress: "進行中",
+  item_state_failed: "失敗",
+  item_kind_label: "項目",
+  item_source: (taf) => `${taf}による`,
+  item_steps_line: (done, count, _form) => `${count}件中${done}件完了`,
   work_paused: "一時停止中",
   work_from_chat: "チャットから動作",
   work_from_doors: "窓口とチャットから動作",

@@ -448,6 +448,13 @@ export const fr: Words = {
   suggestions_live: "Le compte a déjà un taf : une nouvelle conversation avec Coach s'ouvre vide. Les suggestions peuvent être désactivées définitivement.",
   refusal_halted_taf: "Ce taf est bloqué : rien ne tourne jusqu'à ce qu'il soit repris.",
   refusal_halted_account: "Votre compte est bloqué : aucun de vos tafs ne tourne, Coach compris, jusqu'à ce qu'il soit repris.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "Terminé",
+  item_state_in_progress: "En cours",
+  item_state_failed: "Échec",
+  item_kind_label: "Élément",
+  item_source: (taf) => `par ${taf}`,
+  item_steps_line: (done, count, _form) => `${done} sur ${count} ${done > 1 ? "terminées" : "terminée"}`,
   work_paused: "En pause",
   work_from_chat: "Travaille depuis son chat",
   work_from_doors: "Travaille depuis ses portes et son chat",

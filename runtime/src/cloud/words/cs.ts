@@ -442,6 +442,13 @@ export const cs: Words = {
   suggestions_live: "Účet má živý taf, takže nová konverzace s Coachem se otevře prázdná. Návrhy lze vypnout natrvalo.",
   refusal_halted_taf: "Tento taf je zastaven: nic z něj neběží, dokud se nepovolí.",
   refusal_halted_account: "Tvůj účet je zastaven: žádný z tvých tafů, včetně Coache, neběží, dokud se nepovolí.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "Hotovo",
+  item_state_in_progress: "Probíhá",
+  item_state_failed: "Selhalo",
+  item_kind_label: "Položka",
+  item_source: (taf) => `vytvořil ${taf}`,
+  item_steps_line: (done, count, _form) => `hotovo ${done} z ${count}`,
   work_paused: "Pozastaveno",
   work_from_chat: "Pracuje ze svého chatu",
   work_from_doors: "Pracuje ze svých dveří a svého chatu",

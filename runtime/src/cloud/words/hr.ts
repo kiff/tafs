@@ -442,6 +442,13 @@ export const hr: Words = {
   suggestions_live: "Račun ima aktivan taf pa se novi razgovor s Coachem otvara prazan. Prijedlozi se mogu trajno isključiti.",
   refusal_halted_taf: "Ovaj taf je zaustavljen: ništa od njega ne radi dok se ne nastavi.",
   refusal_halted_account: "Vaš je račun zaustavljen: nijedan vaš taf, uključujući Coacha, ne radi dok se ne nastavi.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "Gotovo",
+  item_state_in_progress: "U tijeku",
+  item_state_failed: "Nije uspjelo",
+  item_kind_label: "Stavka",
+  item_source: (taf) => `stvorio ${taf}`,
+  item_steps_line: (done, count, _form) => `gotovo ${done} od ${count}`,
   work_paused: "Pauzirano",
   work_from_chat: "Radi iz svojeg razgovora",
   work_from_doors: "Radi iz svojih vrata i svojeg razgovora",

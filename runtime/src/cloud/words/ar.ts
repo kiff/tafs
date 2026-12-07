@@ -515,6 +515,13 @@ export const ar: Partial<Words> = {
   suggestions_live: "لدى الحساب taf قيد التشغيل، لذا تُفتح المحادثة الجديدة مع Coach فارغة. يمكن إيقاف الاقتراحات نهائيًا.",
   refusal_halted_taf: "هذا الـ taf موقوف: لا يعمل منه أي شيء حتى يُستأنف.",
   refusal_halted_account: "حسابك موقوف: لا يعمل أي من الـ tafs الخاصة بك، ولا Coach، حتى يُستأنف.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "تم",
+  item_state_in_progress: "قيد التنفيذ",
+  item_state_failed: "فشل",
+  item_kind_label: "عنصر",
+  item_source: (taf) => `من ${taf}`,
+  item_steps_line: (done, count, _form) => `تم ${done} من ${count}`,
   work_paused: "متوقف مؤقتًا",
   work_from_chat: "يعمل من محادثته",
   work_from_doors: "يعمل من أبوابه ومحادثته",

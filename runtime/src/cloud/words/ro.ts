@@ -442,6 +442,13 @@ export const ro: Words = {
   suggestions_live: "Contul are un taf activ, așa că o conversație nouă cu Coach se deschide goală. Sugestiile pot fi oprite definitiv.",
   refusal_halted_taf: "Acest taf este oprit: nimic din el nu rulează până nu este reluat.",
   refusal_halted_account: "Contul dvs. este oprit: niciunul dintre tafurile dvs., Coach inclus, nu rulează până nu este reluat.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "Gata",
+  item_state_in_progress: "În curs",
+  item_state_failed: "Eșuat",
+  item_kind_label: "Element",
+  item_source: (taf) => `de ${taf}`,
+  item_steps_line: (done, count, _form) => `${done} din ${count} gata`,
   work_paused: "Întrerupt",
   work_from_chat: "Lucrează din conversația lui",
   work_from_doors: "Lucrează din ușile și conversația lui",
