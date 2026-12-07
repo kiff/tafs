@@ -61,7 +61,8 @@ jobs:
     # On the PC runner (pc-ci, docs/android-app.md "The PC runner") when PC_CI is on, only for a pull request from a branch
     # of this repository that a person opened. A push to main always stays on GitHub's own runner: main's caches, which the
     # release jobs restore, are never written on pc-ci. So do a fork's and Dependabot's pull requests. pc-ci takes
-    # only this job and the UI shards: its job-started hook refuses any other job, workflow, event or repository.
+    # only this job and `release-build`: its job-started hook (ci/pc-ci/job-started.sh) refuses any other job, workflow,
+    # event or repository.
     runs-on: ${{ vars.PC_CI == 'on' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'kiff/tafs' && github.event.pull_request.user.login != 'dependabot[bot]' && fromJSON('["self-hosted","pc-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
@@ -121,7 +122,11 @@ jobs:
   # The release build, unsigned, with the release's shrinking, beside the unit tests rather than after them. Its APK is
   # the one started on an emulator (release-start): built once, tested as built.
   release-build:
-    runs-on: ubuntu-latest
+    # On pc-ci under the same rule as `test` (a same-repository pull request a person opened, PC_CI on), so a pull
+    # request's two build jobs leave GitHub's free runners to main and the UI shards. Unsigned, and it reads only
+    # GOOGLE_SERVICES_JSON, as `test` does there; on a pull request its Gradle cache is read-only, so nothing it does
+    # reaches main. Its APK goes up as a run artifact for `release-start`, which stays on GitHub's runners.
+    runs-on: ${{ vars.PC_CI == 'on' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'kiff/tafs' && github.event.pull_request.user.login != 'dependabot[bot]' && fromJSON('["self-hosted","pc-ci"]') || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -1,8 +1,8 @@
 # Shared vectors and contracts: which client runs each
 
-Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs's files at the commit named below, and each cell names the test files that read the file, at its repository's commit named below. "—" means no test there names it: the client's lane says whether that's a gap or **not for it** (then `NOT_FOR` in the script says why, and the cell shows it). "not yet" means the only test naming it is the client's own list of files it doesn't read yet (`NOT_YET_LISTS`): a gap the lane has named. A file is named as `name.json`, or, when its name has a hyphen, as the quoted name alone in a test that names its folder or calls `contract(`/`vector(`. "not at its pin" means the file is newer than the kiff/tafs commit that client's repository pins, so its pin moves first. A test that walks a whole folder without naming a file isn't counted, so its file shows "—" here.
+Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs's files at the commit named below, and each cell names the test files that read the file, at its repository's commit named below. "—" means no test there names it: the client's lane says whether that's a gap or **not for it** (then `NOT_FOR` in the script says why, and the cell shows it). "not yet" means the only test naming it is the client's own list of files it doesn't read yet (`NOT_YET_LISTS`): a gap the lane has named. A file is named as `name.json`, or, when its name has a hyphen, as the quoted name alone in a test that names its folder or calls `contract(`/`vector(`. "not at its pin" means the file is newer than the kiff/tafs commit that client's repository pins, so its pin moves first. A test that walks a whole folder without naming a file isn't counted, so its file shows "—" here. A flow file (`contracts/flows/`) is named with its folder (`flows/approval.json`), or by its name in a test that names `contracts/flows`; it says what every app does, so planque and KIFF are not for it.
 
-**Read at:** kiff/cloud `7a068ff`, kiff/planque `07b2010`, kiff/tafs `d43e4ec`, kiff/tafs-linux `8991dcd` (pins kiff/tafs `8409e56`), kiff/tafs-macos `f6e00a6` (pins kiff/tafs `c64e238`), kiff/tafs-windows `7ffc900` (pins kiff/tafs `8409e56`).
+**Read at:** kiff/cloud `68825b9`, kiff/planque `07b2010`, kiff/tafs `21bf6eb`, kiff/tafs-linux `4778561` (pins kiff/tafs `8409e56`), kiff/tafs-macos `d29c2ac` (pins kiff/tafs `c64e238`), kiff/tafs-windows `a725f8e` (pins kiff/tafs `8409e56`).
 
 ## vectors/
 
@@ -70,10 +70,10 @@ Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs
 | `disconnect-check-in-use.json` | — | not yet (`ContractTests.swift`) | `UnusedConnectionTests.cs` | `disconnect_check.rs` | — | — | `cloud.test.ts` | — | — |
 | `disconnect-check.json` | — | not yet (`ContractTests.swift`) | `UnusedConnectionTests.cs` | `disconnect_check.rs` | — | — | `cloud.test.ts` | — | — |
 | `door-case-concerns.json` | `DoorCasesTests.swift` | `ContractTests.swift`<br>`DoorCasesTests.swift` | `DoorCasesTests.cs` | `door_cases.rs`<br>`contracts.rs` | `CaseThreadTest.kt`<br>`DoorsCoveredTest.kt` | — | `doors.test.ts` | — | — |
-| `door-case-knock-gone.json` | — | not yet (`ContractTests.swift`) | — | — | — | — | `doors.test.ts` | — | — |
-| `door-case-messages-cut.json` | — | not yet (`ContractTests.swift`) | — | — | — | — | `doors.test.ts` | — | — |
+| `door-case-knock-gone.json` | — | `ContractTests.swift`<br>`DoorCasesTests.swift`<br>`CaseRowScreenTests.swift` | — | — | — | — | `doors.test.ts` | — | — |
+| `door-case-messages-cut.json` | — | `ContractTests.swift`<br>`DoorCasesTests.swift`<br>`CaseRowScreenTests.swift` | — | — | — | — | `doors.test.ts` | — | — |
 | `door-case-reason.json` | `DoorCasesTests.swift` | `ContractTests.swift`<br>`DoorCasesTests.swift` | `DoorCasesTests.cs` | `contracts.rs` | `DoorCasesTest.kt` | — | `doors.test.ts` | — | — |
-| `door-case-unrecorded.json` | — | not yet (`ContractTests.swift`) | — | — | — | — | `doors.test.ts` | — | — |
+| `door-case-unrecorded.json` | — | `ContractTests.swift`<br>`DoorCasesTests.swift`<br>`CaseRowScreenTests.swift` | — | — | — | — | `doors.test.ts` | — | — |
 | `door-case.json` | `DoorCasesTests.swift` | `ContractTests.swift`<br>`DoorCasesTests.swift` | `DoorCasesTests.cs` | `contracts.rs` | `DoorCasesTest.kt` | — | `doors.test.ts` | — | — |
 | `door-cases.json` | `DoorCasesTests.swift` | `ContractTests.swift`<br>`DoorCasesTests.swift` | `DoorCasesTests.cs` | `contracts.rs` | — | — | `doors.test.ts` | — | — |
 | `doors-api-draft.json` | `ContractTests.swift`<br>`DoorsTests.swift` | `ContractTests.swift`<br>`APIDoorTests.swift` | `ApiDoorDraftTests.cs` | — | `DoorsTest.kt` | — | `doors.test.ts` | — | — |
@@ -131,17 +131,26 @@ Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs
 | `voice-call.json` | — | not yet (`ContractTests.swift`) | — | — | `VoiceCallTest.kt`<br>`VoiceCallsTest.kt`<br>`VoiceRelayTest.kt`<br>`VoiceSessionTest.kt` | — | `voice-call.test.ts` | — | — |
 | `welcome.json` | — | not yet (`ContractTests.swift`) | `WelcomeTests.cs` | — | `WelcomeOnceTest.kt` | `planque-contracts.mjs` | `flows-welcome.test.ts`<br>`welcome.test.ts` | `chrome_relay_connections_test.go` | — |
 
+## contracts/flows/
+
+| File | iPhone, iPad, Mac 13+ | macOS 12 | Windows | Linux | Android | Chrome | tafs cloud | planque | KIFF |
+| :- | :- | :- | :- | :- | :- | :- | :- | :- | :- |
+| `approval.json` | — | — | `CoachApprovalTests.cs` | `coach.rs`<br>`flow_approval.rs` | — | — | `flows-approval.test.ts` | not for it: a flow file says what every app does; planque plays no part in one, and its side is in its own contracts | not for it: a flow file says what every app does; KIFF's answers in it are its own contracts, which it runs |
+| `rtl-lines.json` | — | `WordsTests.swift` | — | `flows.rs` | — | — | `flows-rtl-lines.test.ts` | not for it: a flow file says what every app does; planque plays no part in one, and its side is in its own contracts | not for it: a flow file says what every app does; KIFF's answers in it are its own contracts, which it runs |
+| `sign-out.json` | — | — | — | `flows.rs` | — | — | — | not for it: a flow file says what every app does; planque plays no part in one, and its side is in its own contracts | not for it: a flow file says what every app does; KIFF's answers in it are its own contracts, which it runs |
+| `welcome.json` | — | not at its pin | not at its pin | not at its pin | — | — | `flows-welcome.test.ts` | not for it: a flow file says what every app does; planque plays no part in one, and its side is in its own contracts | not for it: a flow file says what every app does; KIFF's answers in it are its own contracts, which it runs |
+
 ## Files with no test, by client
 
 | Client | — |
 | :- | -: |
-| iPhone, iPad, Mac 13+ | 51 |
+| iPhone, iPad, Mac 13+ | 55 |
 | macOS 12 | 61 |
-| Windows | 42 |
-| Linux | 51 |
-| Android | 63 |
-| Chrome | 98 |
-| tafs cloud | 16 |
+| Windows | 45 |
+| Linux | 52 |
+| Android | 67 |
+| Chrome | 102 |
+| tafs cloud | 17 |
 | planque | 99 |
 | KIFF | 107 |
 
@@ -151,6 +160,6 @@ What changed in kiff/tafs's `vectors/` and `contracts/` between each pin and the
 
 | Repository | Pins | Commits behind | Shared files changed since |
 | :- | :- | -: | :- |
-| kiff/tafs-linux | `8409e56` | 11 | `contracts/coach-replay-refused.json` (new)<br>`contracts/coach-replays/read-then-check.json` (new)<br>`contracts/flows/rtl-lines.json` (changed)<br>`contracts/flows/welcome.json` (new)<br>`contracts/items-fixtures.json` (new)<br>`contracts/taf-item.json` (new) |
-| kiff/tafs-macos | `c64e238` | 4 | `contracts/flows/welcome.json` (new) |
-| kiff/tafs-windows | `8409e56` | 11 | `contracts/coach-replay-refused.json` (new)<br>`contracts/coach-replays/read-then-check.json` (new)<br>`contracts/flows/rtl-lines.json` (changed)<br>`contracts/flows/welcome.json` (new)<br>`contracts/items-fixtures.json` (new)<br>`contracts/taf-item.json` (new) |
+| kiff/tafs-linux | `8409e56` | 16 | `contracts/coach-replay-refused.json` (new)<br>`contracts/coach-replays/read-then-check.json` (new)<br>`contracts/flows/rtl-lines.json` (changed)<br>`contracts/flows/welcome.json` (new)<br>`contracts/items-fixtures.json` (new)<br>`contracts/taf-item.json` (new) |
+| kiff/tafs-macos | `c64e238` | 9 | `contracts/flows/welcome.json` (new) |
+| kiff/tafs-windows | `8409e56` | 16 | `contracts/coach-replay-refused.json` (new)<br>`contracts/coach-replays/read-then-check.json` (new)<br>`contracts/flows/rtl-lines.json` (changed)<br>`contracts/flows/welcome.json` (new)<br>`contracts/items-fixtures.json` (new)<br>`contracts/taf-item.json` (new) |

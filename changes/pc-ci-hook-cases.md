@@ -1,0 +1,1 @@
+- **CI: the PC runner's hook has a test case for each of its refusals.** Three more cases: a job Dependabot re-ran for someone else, a pull request with no event file, and one whose author can't be read. The hook already refused all three; without these cases, dropping any of those checks went unnoticed.

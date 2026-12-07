@@ -295,7 +295,7 @@ function depsOf(w: World): Deps {
     apns: { send: async (d, n) => { w.pushed.push({ token: d.token, n }); return "sent" as const; } },
     forward: async () => undefined,
     sleep: async () => undefined,
-    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_device: { ...ME, device_session: true }, ana_view: { ...ME, device_session: true, approval_mode: "view", device_id: "dev_ipad", device_platform: "ios" }, ana_nomode: { ...ME, approval_mode: undefined }, ana_passkey: { ...ME, device_session: true, approval_mode: "passkey" }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, ana_odd: { ...ME, account_kind: "partnership" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
+    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_device: { ...ME, device_session: true }, ana_view: { ...ME, device_session: true, approval_mode: "view", device_id: "dev_ipad", device_platform: "ios" }, ana_nomode: { ...ME, approval_mode: undefined }, ana_passkey: { ...ME, device_session: true, approval_mode: "passkey" }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, ana_shown: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal", shown_name: "Ana Lopez" }, ana_co_shown: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company", shown_name: "Kiff Trading" }, ana_bad_shown: { ...ME, account_kind: "personal", shown_name: "Ana\u202ELopez" }, ana_odd: { ...ME, account_kind: "partnership" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
       () => [...[...w.tafs.held.values()].map((t) => t.kiffAgent), ...w.account.mandates.map((m) => m.subject), ...w.account.held.map((h) => h.subject)]),
     newID: () => w.newIDs.shift() ?? "taf-ffffffffffffffffffff",
     events: {
@@ -9160,6 +9160,107 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(out.find((o) => o.taf === before.id)?.outcome).toBe("written");
     expect(w.tafs.held.get(`t_acme#${before.id}`)!.writesFor).toBe("Kiff Agents OÜ");
     expect(w.agents.agents.get(`t_acme|${before.id}`)!.disclose?.line).toBe("Written by an AI agent on behalf of Kiff Agents OÜ.");
+  });
+
+  // The order the owner's 21:51 words set (a shown name such as a trading name, in the account's settings): the owner's
+  // name for the taf, else the account's shown name, else its company, else no one; never a personal display name.
+  it("names the account's shown name before its company, and marks a name the account gave", async () => {
+    const w = world();
+    const make = async (token: string, name: string, extra: Record<string, unknown> = {}) => {
+      expect((await call(w, "POST", "/v1/tafs", { token, body: { ...START, job: "chargebacks", name, ...extra } })).status).toBe(200);
+      return (await w.tafs.list("t_acme")).find((t) => t.name === name)!;
+    };
+    const solo = await make("ana_shown", "Solo");
+    expect([solo.writesFor, solo.writesForFrom]).toEqual(["Ana Lopez", "account"]);
+    expect(w.agents.agents.get(`t_acme|${solo.id}`)!.disclose?.line).toBe("Written by an AI agent on behalf of Ana Lopez.");
+    const co = await make("ana_co_shown", "Trading");
+    expect([co.writesFor, co.writesForFrom]).toEqual(["Kiff Trading", "account"]);
+    const company = await make("ana_co", "Company");
+    expect([company.writesFor, company.writesForFrom]).toEqual(["Kiff Agents OÜ", "account"]);
+    // The owner's own name for the taf comes first, and isn't marked: tafs cloud never changes it.
+    const own = await make("ana_co_shown", "Own", { writes_for: "Acme Retail" });
+    expect([own.writesFor, own.writesForFrom]).toEqual(["Acme Retail", undefined]);
+    // A shown name with a hidden character is no name: a personal account then names no one.
+    const bad = await make("ana_bad_shown", "Bad");
+    expect([bad.writesFor, bad.writesForFrom]).toEqual([undefined, "account"]);
+  });
+
+  it("keeps the shown name for the Upgrade, removes it once cleared, and moves only the tafs the account named", async () => {
+    const w = world();
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    const start = (token: string, name: string, extra: Record<string, unknown> = {}) => handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } },
+      headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ ...START, job: "chargebacks", name, ...extra }) }, deps);
+    const chat = (token: string) => handle({ rawPath: `/v1/tafs/${COACH}/messages`, requestContext: { http: { method: "POST" } },
+      headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ text: "Hi", new_chat: true }) }, deps);
+    expect((await start("ana_co", "ByAccount")).statusCode).toBe(200);
+    expect((await start("ana_co", "ByOwner", { writes_for: "Acme Retail" })).statusCode).toBe(200);
+    const byAccount = (await w.tafs.list("t_acme")).find((t) => t.name === "ByAccount")!;
+    const byOwner = (await w.tafs.list("t_acme")).find((t) => t.name === "ByOwner")!;
+    expect(byAccount.writesFor).toBe("Kiff Agents OÜ");
+    // The account sets a shown name: kept at the next chat, and the Upgrade moves only the taf the account named.
+    expect((await chat("ana_co_shown")).statusCode).toBe(200);
+    expect(await coach.get("t_acme#shown-name")).toBe("Kiff Trading");
+    await upgradeDefinitions(deps, { dryRun: false });
+    expect(w.tafs.held.get(`t_acme#${byAccount.id}`)!.writesFor).toBe("Kiff Trading");
+    expect(w.agents.agents.get(`t_acme|${byAccount.id}`)!.disclose?.line).toBe("Written by an AI agent on behalf of Kiff Trading.");
+    expect(w.tafs.held.get(`t_acme#${byOwner.id}`)!.writesFor).toBe("Acme Retail");
+    // A name set in Settings reaches the account's tafs from the next Home read, without an Upgrade: only their line.
+    const before = w.agents.agents.get(`t_acme|${byAccount.id}`)!;
+    expect((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_shown" } }, deps)).statusCode).toBe(200);
+    expect(await coach.get("t_acme#shown-name")).toBe("Ana Lopez");
+    expect(w.tafs.held.get(`t_acme#${byAccount.id}`)!.writesFor).toBe("Ana Lopez");
+    const after = w.agents.agents.get(`t_acme|${byAccount.id}`)!;
+    expect(after.disclose?.line).toBe("Written by an AI agent on behalf of Ana Lopez.");
+    expect({ ...after, disclose: undefined }).toEqual({ ...before, disclose: undefined });
+    expect(w.tafs.held.get(`t_acme#${byOwner.id}`)!.writesFor).toBe("Acme Retail");
+    // Cleared: the kept name goes at the next chat, and the Upgrade falls back to the company.
+    expect((await chat("ana_co")).statusCode).toBe(200);
+    expect(await coach.get("t_acme#shown-name")).toBeUndefined();
+    await upgradeDefinitions(deps, { dryRun: false });
+    expect(w.tafs.held.get(`t_acme#${byAccount.id}`)!.writesFor).toBe("Kiff Agents OÜ");
+    expect(w.tafs.held.get(`t_acme#${byOwner.id}`)!.writesFor).toBe("Acme Retail");
+  });
+
+  it("gives an account-named taf the account's kept name at the Upgrade alone, with no Home read or chat", async () => {
+    const w = world();
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_co" },
+      body: JSON.stringify({ ...START, job: "chargebacks", name: "ByAccount" }) }, deps)).statusCode).toBe(200);
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_co" },
+      body: JSON.stringify({ ...START, job: "chargebacks", name: "ByOwner", writes_for: "Acme Retail" }) }, deps)).statusCode).toBe(200);
+    const byAccount = (await w.tafs.list("t_acme")).find((t) => t.name === "ByAccount")!;
+    const byOwner = (await w.tafs.list("t_acme")).find((t) => t.name === "ByOwner")!;
+    expect(byAccount.writesFor).toBe("Kiff Agents OÜ");
+    // Kept the way a chat keeps it, but no Home read or chat runs the rename: only the Upgrade can move the line.
+    await coach.put("t_acme#shown-name", "Kiff Trading", new Date(w.now.getTime() + 86_400_000));
+    await upgradeDefinitions(deps, { dryRun: false });
+    expect(w.tafs.held.get(`t_acme#${byAccount.id}`)!.writesFor).toBe("Kiff Trading");
+    expect(w.agents.agents.get(`t_acme|${byAccount.id}`)!.disclose?.line).toBe("Written by an AI agent on behalf of Kiff Trading.");
+    expect(w.tafs.held.get(`t_acme#${byOwner.id}`)!.writesFor).toBe("Acme Retail");
+  });
+
+  it("reaches a personal account's taf again after its shown name is cleared and set anew", async () => {
+    const w = world();
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    const homeAs = async (token: string) => expect((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}` } }, deps)).statusCode).toBe(200);
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_shown" },
+      body: JSON.stringify({ ...START, job: "chargebacks", name: "Solo" }) }, deps)).statusCode).toBe(200);
+    const id = (await w.tafs.list("t_acme")).find((t) => t.name === "Solo")!.id;
+    const line = () => w.agents.agents.get(`t_acme|${id}`)!.disclose?.line;
+    await homeAs("ana_shown");
+    expect(line()).toBe("Written by an AI agent on behalf of Ana Lopez.");
+    await homeAs("ana_me"); // cleared: a personal account with no shown name
+    expect(line()).toBe(DISCLOSURE_LINE);
+    expect(w.tafs.held.get(`t_acme#${id}`)!.writesForFrom).toBe("account");
+    await homeAs("ana_shown"); // set again
+    expect(line()).toBe("Written by an AI agent on behalf of Ana Lopez.");
   });
 
   // kiff/tafs#476, gap 10: a taf couldn't say why a call failed ("my tool results from earlier runs aren't
