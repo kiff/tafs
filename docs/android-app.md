@@ -2437,8 +2437,10 @@ screen come with the voice route.
 The app is laid out right to left in a right-to-left language (`supportsRtl`), for Arabic and Hebrew as the global launch adds
 them. Compose mirrors the layout itself: the tablet's sidebar is on the right, rows read from the right, and a switch's on is
 on the left.
-- **Every drawable that points a way mirrors itself** (`android:autoMirrored="true"`: the calendar's previous and next, a Card
-  row's chevron, the tablet sidebar's fold), **except Back.** Back (`ic_back`: Calendar's way back to Tafs, Coach's close, a
+- **Every drawable that points a way mirrors itself** (`android:autoMirrored="true"`: the calendar's previous and next, the
+  tablet sidebar's fold), **except Back.** A row's chevron isn't a drawable: it's a text caret (next point), since the mirrored
+  drawable after a taf's version line still pointed right on one Arabic phone (178, an OPPO, also after a fresh start), where
+  every text caret pointed left. Back (`ic_back`: Calendar's way back to Tafs, Coach's close, a
   taf's page, Setup, the mission log) points left in every language, so going back reads as sliding the page away to the
   left, right to left too. `RtlTest` keeps the rules: Back is the one directional drawable
   without the mirror, and no Material arrow isn't `Icons.AutoMirrored`.
@@ -2472,8 +2474,9 @@ on the left.
   the "worked" line, Coach's details, a key's details and how a Card counts draw "▸" left to right and "◂" right to left, as
   the right-to-left languages' own words do; open, it's "▾". `RtlTest` refuses a "▸" written in a view.
 - **A row's chevron points towards the line's end** (`forward`, `Directions.forward`/`back`): "›" left to right, "‹" right to
-  left, for every row and line that opens something (Files, a brief's evidence, a record's case, Home's jobs) and the split
-  view's fold handle, written as the plain glyph. After words on the same line Android draws it as written. Alone in its own
+  left, for every row and line that opens something (Files, a brief's evidence, a record's case, Home's jobs, a taf's version
+  line and its Card line) and the split view's fold handle, written as the plain glyph and chosen from the screen's direction
+  as it's drawn, so it turns when the language changes on an open page (`TafHeadTest`). After words on the same line Android draws it as written. Alone in its own
   text it would be laid out in the screen's direction and drawn mirrored (177's "‹" on Home's rows showed as "›" on an Arabic
   phone), so a lone caret goes through `Caret`, which lays it out left to right. No direction marks: on the emulator a "‹"
   between left-to-right marks, or in an isolate, was drawn as "›" after Arabic words (a probe of 15 forms). A way back

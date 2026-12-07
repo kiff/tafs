@@ -4,6 +4,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performClick
@@ -62,6 +63,7 @@ class TafHeadTest {
   private fun show(
     mode: Mode = Mode.kiff, manage: Boolean = true, versions: List<Version> = emptyList(), tablet: Boolean = true,
     activity: Map<String, bot.tafs.app.app.SourcePages<bot.tafs.app.kiff.TafActivityPage>> = emptyMap(),
+    direction: androidx.compose.runtime.State<androidx.compose.ui.unit.LayoutDirection>? = null,
   ) {
     RuntimeEnvironment.setQualifiers("en-w1366dp-h1024dp-land-xhdpi")
     Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
@@ -74,12 +76,38 @@ class TafHeadTest {
     )
     compose.setContent {
       TafsTheme {
-        CompositionLocalProvider(LocalBiometry provides "your fingerprint") {
+        val layout = direction?.value ?: androidx.compose.ui.platform.LocalLayoutDirection.current
+        CompositionLocalProvider(LocalBiometry provides "your fingerprint", androidx.compose.ui.platform.LocalLayoutDirection provides layout) {
           TafDetailView("refunds-1", state, actions, onBack = {}, onHalt = {}, onUsage = {}, onVersions = { opened += it }, showBack = !tablet)
         }
       }
     }
     compose.waitForIdle()
+  }
+
+  private fun versionCaret() = compose.onNode(androidx.compose.ui.test.hasTestTag(bot.tafs.app.views.VERSION_CARET), useUnmergedTree = true)
+
+  private val live = listOf(Version(2, created = Instant.EPOCH, live = true))
+
+  /** The version line's caret points towards the line's end: "›" left to right, "‹" right to left. */
+  @Test fun theVersionCaretPointsTowardsTheLinesEnd() {
+    show(versions = live, direction = androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.LayoutDirection.Ltr))
+    versionCaret().assertTextEquals("›")
+  }
+
+  @Test fun rightToLeftTheVersionCaretPointsLeft() {
+    show(versions = live, direction = androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.LayoutDirection.Rtl))
+    versionCaret().assertTextEquals("‹")
+  }
+
+  /** The direction changing on an open page (a language picked in the app): the caret turns with it, chosen as it's drawn. */
+  @Test fun theVersionCaretTurnsWhenTheDirectionChangesOnAnOpenPage() {
+    val direction = androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.LayoutDirection.Ltr)
+    show(versions = live, direction = direction)
+    versionCaret().assertTextEquals("›")
+    direction.value = androidx.compose.ui.unit.LayoutDirection.Rtl
+    compose.waitForIdle()
+    versionCaret().assertTextEquals("‹")
   }
 
   @Test fun theLiveVersionIsUnderTheNameAndOpensVersions() {
