@@ -162,4 +162,22 @@ final class TafResultTests: XCTestCase {
         XCTAssertEqual(kept.first?.state, .done)
         XCTAssertEqual(kept.first?.answer, "Later")
     }
+
+    /// ▶ on a run's card follows the pinned rule (vectors/taf-result.json `read_aloud`): only with a result, and only once the
+    /// run isn't working. The same cases Android runs.
+    func testReadAloudFollowsTheVectorsByStateAndResult() throws {
+        let data = try Data(contentsOf: Self.repo.appendingPathComponent("vectors/taf-result.json"))
+        let block = try XCTUnwrap(JSONDecoder().decode(JSONValue.self, from: data).object?["read_aloud"]?.object)
+        XCTAssertEqual(block["rule"]?.string, "read_aloud = result present && state != working")
+        let all = try XCTUnwrap(block["cases"]?.array)
+        XCTAssertGreaterThanOrEqual(all.count, 8)
+        let result = #""result": {"kind": "list", "title": "t", "spoken": {"short": "Three emails."}, "body": {"items": ["a"]}}"#
+        for c in all {
+            let o = try XCTUnwrap(c.object)
+            let state = try XCTUnwrap(o["state"]?.string)
+            guard case .bool(let has)? = o["result"], case .bool(let reads)? = o["read_aloud"] else { return XCTFail("\(state): result and read_aloud are true or false") }
+            let run = try XCTUnwrap(Run.read(try item(state, has ? "{\(result)}" : "{}")), state)
+            XCTAssertEqual(Card(run)?.readAloud != nil, reads, "\(state), result \(has): \(o["why"]?.string ?? "")")
+        }
+    }
 }
