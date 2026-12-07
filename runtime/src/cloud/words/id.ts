@@ -442,6 +442,13 @@ export const id: Words = {
   suggestions_live: "Akun ini punya taf yang aktif, jadi percakapan baru dengan Coach terbuka kosong. Saran bisa dimatikan selamanya.",
   refusal_halted_taf: "Taf ini dihentikan: tidak ada yang berjalan sampai dilanjutkan.",
   refusal_halted_account: "Akun Anda dihentikan: tidak ada taf Anda yang berjalan, termasuk Coach, sampai dilanjutkan.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "Selesai",
+  item_state_in_progress: "Sedang berjalan",
+  item_state_failed: "Gagal",
+  item_kind_label: "Butir",
+  item_source: (taf) => `oleh ${taf}`,
+  item_steps_line: (done, count, _form) => `${done} dari ${count} selesai`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Taf ini sedang berganti versi: taf berjalan lagi setelah pergantian selesai atau dibatalkan.",
   refusal_run_changed: "Obrolan ini berubah sementara itu. Baca lagi, lalu kirim pesan Anda sekali lagi.",

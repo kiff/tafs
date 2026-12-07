@@ -122,7 +122,7 @@ fun OverviewView(
         ) {
           Dot(Theme.amber, 8.dp)
           Text(state.needsYouWords, style = scaled(14, FontWeight.SemiBold, Theme.ink), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-          Text(forward(), style = scaled(16, FontWeight.SemiBold, Theme.soft))
+          bot.tafs.app.design.Caret(forward(), scaled(16, FontWeight.SemiBold, Theme.soft))
         }
       }
     }

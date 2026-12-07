@@ -297,7 +297,8 @@ fun CoachLines(lines: List<TafsCloud.CoachLine>) {
         away.forEach { Text("${it.taf}: ${it.said}", style = scaled(14, color = Theme.ink)) }
       }
     }
-    here.forEach { Text("→ ${it.taf}: ${it.said}", style = scaled(14, color = Theme.soft)) }
+    val to = bot.tafs.app.design.arrow()
+    here.forEach { Text("$to ${it.taf}: ${it.said}", style = scaled(14, color = Theme.soft)) }
   }
 }
 
@@ -316,7 +317,7 @@ fun CoachToolsRow(state: AppState, onOpen: () -> Unit) {
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Text(tools.step?.row?.ifBlank { null } ?: Words.Coach.Tools.title, style = scaled(14, FontWeight.SemiBold, Theme.amberText), maxLines = 1, modifier = Modifier.weight(1f))
-    Text(forward(), style = scaled(20, color = Theme.dim))
+    bot.tafs.app.design.Caret(forward(), scaled(20, color = Theme.dim))
   }
 }
 

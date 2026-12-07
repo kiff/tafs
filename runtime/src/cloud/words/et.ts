@@ -442,6 +442,13 @@ export const et: Words = {
   suggestions_live: "Kontol on töötav taf, seega avaneb uus vestlus Coachiga tühjana. Soovitused saab jäädavalt välja lülitada.",
   refusal_halted_taf: "See taf on peatatud: midagi sellest ei tööta, kuni see jätkub.",
   refusal_halted_account: "Sinu konto on peatatud: ükski sinu tafidest ei tööta, Coach kaasa arvatud, kuni see jätkub.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "Tehtud",
+  item_state_in_progress: "Töös",
+  item_state_failed: "Ebaõnnestus",
+  item_kind_label: "Kirje",
+  item_source: (taf) => `tafilt ${taf}`,
+  item_steps_line: (done, count, _form) => `${done} ${count}-st tehtud`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "See taf vahetab versiooni: see töötab uuesti, kui vahetus on lõppenud või tühistatud.",
   refusal_run_changed: "See vestlus muutus vahepeal. Loe see uuesti läbi ja saada oma sõnum veel kord.",

@@ -448,6 +448,13 @@ export const pt: Words = {
   suggestions_live: "A conta já tem um taf, por isso uma nova conversa com o Coach abre em branco. As sugestões podem ser desativadas de vez.",
   refusal_halted_taf: "Este taf está bloqueado: nada dele é executado até ser retomado.",
   refusal_halted_account: "A sua conta está bloqueada: nenhum dos seus tafs é executado, Coach incluído, até ser retomada.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "Concluído",
+  item_state_in_progress: "Em curso",
+  item_state_failed: "Falhou",
+  item_kind_label: "Elemento",
+  item_source: (taf) => `por ${taf}`,
+  item_steps_line: (done, count, _form) => `${done} de ${count} ${done === 1 ? "concluído" : "concluídos"}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Este taf está a mudar de versão: volta a funcionar quando a mudança terminar ou for cancelada.",
   refusal_run_changed: "Esta conversa mudou entretanto. Leia-a outra vez e envie a sua mensagem de novo.",

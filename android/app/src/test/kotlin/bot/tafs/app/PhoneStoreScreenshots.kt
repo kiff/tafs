@@ -288,6 +288,8 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
     transport.answer("POST /v1/auth/device/token", 200, token)
     transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"sample","tenant_display_name":"Sample"}""")
     transport.answer("POST /v1/me/device/approval-key", 200, """{"fingerprint":"${bot.tafs.app.kiff.KiffClient.fingerprint(signer.approvalPublicKeyDER)}"}""")
+    // A first sign-in, as tafs cloud says (docs/onboarding.md): the celebration shows only on its `show: true`.
+    transport.answer("GET /v1/me/welcome", 200, """{"welcome":{"show":true}}""")
     signIn { phoneTheme { SignInSheet(it, onClose = {}) } }
     compose.mainClock.advanceTimeBy(10_000)
     compose.waitUntil(5_000) { compose.onAllNodes(hasText(Words.SignIn.connected)).fetchSemanticsNodes().isNotEmpty() }

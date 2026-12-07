@@ -278,6 +278,8 @@ export const ptBR: Words = {
   recipes_proved_receipts: "Testado em uma caixa de e-mail, uma pasta e uma planilha de teste.",
   suggestions_on: "As sugestões aparecem em uma nova conversa com o Coach até a conta ter o primeiro taf.",
   refusal_halted_account: "Sua conta está bloqueada: nenhum dos seus tafs é executado, Coach incluído, até ser retomada.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_in_progress: "Em andamento",
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Este taf está mudando de versão: ele volta a funcionar quando a mudança terminar ou for cancelada.",
   refusal_run_changed: "Esta conversa mudou nesse meio-tempo. Leia de novo e envie sua mensagem outra vez.",

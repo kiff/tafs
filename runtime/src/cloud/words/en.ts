@@ -487,6 +487,14 @@ export const en = {
   // A run or chat refused because it's halted: the taf on its own, or the whole account (Coach's included).
   refusal_halted_taf: "This taf is halted: nothing of it runs until it's resumed.",
   refusal_halted_account: "Your account is halted: none of your tafs runs, Coach included, until it's resumed.",
+  // A taf's item, as every app draws it: tafs cloud's word for its state, "Item" when the taf names no kind, whose words
+  // the card holds, and how many of its steps are done.
+  item_state_done: "Done",
+  item_state_in_progress: "In progress",
+  item_state_failed: "Failed",
+  item_kind_label: "Item",
+  item_source: (taf: string) => `by ${taf}`,
+  item_steps_line: (done: number, count: number, _form: Intl.LDMLPluralRule) => `${done} of ${count} done`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "This taf is switching versions: it runs again once the switch is done or cancelled.",
   refusal_run_changed: "This chat changed meanwhile. Read it again and send your message once more.",

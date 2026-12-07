@@ -442,6 +442,13 @@ export const lt: Words = {
   suggestions_live: "Paskyroje yra veikiantis taf, todėl naujas pokalbis su Coach atsidaro tuščias. Pasiūlymus galima išjungti visam laikui.",
   refusal_halted_taf: "Šis taf sustabdytas: nieko iš jo nevyksta, kol jis neatnaujintas.",
   refusal_halted_account: "Tavo paskyra sustabdyta: nė vienas tavo taf, įskaitant Coach, neveikia, kol ji neatnaujinta.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "Atlikta",
+  item_state_in_progress: "Vykdoma",
+  item_state_failed: "Nepavyko",
+  item_kind_label: "Elementas",
+  item_source: (taf) => `sukūrė ${taf}`,
+  item_steps_line: (done, count, _form) => `atlikta ${done} iš ${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Šis taf keičia versiją: jis vėl veiks, kai keitimas baigsis arba bus atšauktas.",
   refusal_run_changed: "Šis pokalbis tuo metu pasikeitė. Perskaitykite jį dar kartą ir išsiųskite žinutę iš naujo.",

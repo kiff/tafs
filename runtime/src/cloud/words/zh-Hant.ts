@@ -442,6 +442,13 @@ export const zhHant: Words = {
   suggestions_live: "帳號已有上線的 taf，所以與 Coach 的新對話會以空白開啟。建議可以永久關閉。",
   refusal_halted_taf: "這個 taf 已停止：在恢復之前，它的任何東西都不會執行。",
   refusal_halted_account: "您的帳號已停止：在恢復之前，您的任何 taf 都不會執行，包括 Coach。",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "完成",
+  item_state_in_progress: "進行中",
+  item_state_failed: "失敗",
+  item_kind_label: "項目",
+  item_source: (taf) => `來自 ${taf}`,
+  item_steps_line: (done, count, _form) => `已完成 ${done}/${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "這個 taf 正在切換版本：切換完成或取消後就會再次執行。",
   refusal_run_changed: "這段對話在此期間有變動。請再讀一次，然後重新傳送您的訊息。",

@@ -513,6 +513,13 @@ export const he: Partial<Words> = {
   suggestions_live: "בחשבון יש taf פעיל, ולכן שיחה חדשה עם Coach נפתחת ריקה. אפשר לכבות את ההצעות לתמיד.",
   refusal_halted_taf: "ה-taf הזה מושבת: שום דבר שלו לא רץ עד שיחודש.",
   refusal_halted_account: "החשבון שלך מושבת: אף אחד מה-tafs שלך לא רץ, כולל Coach, עד שיחודש.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "בוצע",
+  item_state_in_progress: "בתהליך",
+  item_state_failed: "נכשל",
+  item_kind_label: "פריט",
+  item_source: (taf) => `מאת ${taf}`,
+  item_steps_line: (done, count, _form) => `בוצעו ${done} מתוך ${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "ה-taf הזה מחליף גרסה: הוא יפעל שוב כשההחלפה תסתיים או תבוטל.",
   refusal_run_changed: "הצ'אט הזה השתנה בינתיים. יש לקרוא אותו שוב ולשלוח את ההודעה פעם נוספת.",
