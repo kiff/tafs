@@ -525,6 +525,8 @@ export interface Taf {
    * off: that's no pause, and a resume never switches on a timetable the dial dropped (5 Dec). Only said when so.
    */
   untimed?: boolean;
+  /** A job at set times on its own, with no check (makeTaf's timed): every firing wakes its AI, so it fires at most 24 times a day, whatever its dial. */
+  timed?: boolean;
   /** The schedules its live dial keeps in kiff/agents, beyond the first (its own id). */
   scheduleIds?: string[];
   /**
@@ -2141,7 +2143,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   const taf: Taf = {
     id: tafID, name, job: job.id, kiffAgent: agentID, nameClaim, created: (deps.now?.() ?? new Date()).toISOString(),
     budgetCents: def.max_cost_micro_usd / 10_000, ...(notesText ? { ownerNotes: notesText } : {}), definition: digest(def), color,
-    ...(unscheduled ? { unscheduled: true } : {}), ...(summary ? { summary } : {}), ...(work ? { work } : {}), ...(disclose?.length ? { disclose } : {}),
+    ...(unscheduled ? { unscheduled: true } : {}), ...(timed ? { timed: true } : {}), ...(summary ? { summary } : {}), ...(work ? { work } : {}), ...(disclose?.length ? { disclose } : {}),
     ...(writesFor ? { writesFor } : {}), ...(writesForFrom ? { writesForFrom } : {}), ...(ownerLang !== "en" ? { ownerLang } : {}), ...(workCheck ? { check: workCheck } : {}),
     ...(tools.length ? { tools } : {}), ...(recipe ? { recipe } : {}), ...(browse ? { browse } : {}),
   };
@@ -7931,6 +7933,16 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   // `when.busy`, or `busy` at the top as a knob's `setting` and each size choice carry it, so a choice is sent back as it is.
   const when = (body.when ?? {}) as { busy?: unknown };
   const busy = (when.busy ?? body.busy) === "latest" ? "latest" : "skip";
+  // A timed taf checks nothing first, so every firing wakes its AI: refused here, when the dial is asked, past its daily
+  // firings (applyKnob holds the same when a version goes live).
+  if (taf.timed && body.check === undefined && !taf.check) {
+    let crons: string[] | undefined;
+    try { crons = plannedOf(wakes, busy).flatMap((p) => (p.cron ? [p.cron] : [])); } catch { crons = undefined; }
+    const day = crons ? firingsADay(crons) : undefined;
+    if (day === undefined || day > TIMED_FIRINGS_A_DAY) {
+      throw new HTTPError(400, `a timed taf wakes at most ${TIMED_FIRINGS_A_DAY} times a day across its timetables: choose times at most once an hour`);
+    }
+  }
   // The read its schedules make first: the one asked for, else the last version's or the taf's, so a tap that
   // changes the times never drops it. A taf from before has none until Coach names one.
   // The latest version, even a draft not yet live: the next version builds on the one being edited.
@@ -8100,6 +8112,14 @@ async function applyKnob(me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Pro
   try { planned = plannedOf(k.wakes, k.busy, k.check ?? taf.check); } catch (err) {
     if (!(err instanceof TriggerError) || k.check) throw err;
     planned = plannedOf(k.wakes, k.busy);
+  }
+  // A timed taf checks nothing first, so every firing wakes its AI: a dial never takes it past its daily firings.
+  if (taf.timed && !(k.check ?? taf.check)) {
+    const crons = planned.flatMap((p) => (p.cron ? [p.cron] : []));
+    const day = firingsADay(crons);
+    if (day === undefined || day > TIMED_FIRINGS_A_DAY) {
+      throw new HTTPError(400, `a timed taf wakes at most ${TIMED_FIRINGS_A_DAY} times a day across its timetables: choose times at most once an hour`);
+    }
   }
   const ids = planned.map((_, i) => (i === 0 ? taf.id : `${taf.id}-t${i + 1}`));
   for (const [i, p] of planned.entries()) {
@@ -12159,6 +12179,37 @@ export function calmEnough(cron: string): boolean {
 }
 
 /** The minutes a cron minute field fires at, sorted; undefined when not understood. */
+/** The hours a cron hour field fires at, sorted: "*" every hour, lists, ranges and steps; undefined when not understood. */
+function hoursOf(field: string): number[] | undefined {
+  const out = new Set<number>();
+  for (const part of field.split(",")) {
+    const m = /^(\*|\d{1,2})(?:-(\d{1,2}))?(?:\/(\d{1,2}))?$/.exec(part);
+    if (!m) return undefined;
+    const from = m[1] === "*" ? 0 : Number(m[1]);
+    const to = m[1] === "*" ? 23 : m[2] !== undefined ? Number(m[2]) : m[3] !== undefined ? 23 : from;
+    const by = m[3] !== undefined ? Number(m[3]) : 1;
+    if (by < 1 || from > 23 || to > 23 || to < from) return undefined;
+    for (let h = from; h <= to; h += by) out.add(h);
+  }
+  return [...out].sort((a, b) => a - b);
+}
+
+/** The most times a day these crons fire together (minutes × hours each); undefined when one isn't understood. */
+export function firingsADay(crons: string[]): number | undefined {
+  let total = 0;
+  for (const cron of crons) {
+    const f = cron.trim().split(/\s+/);
+    const m = f.length === 5 ? minutes(f[0]!) : undefined;
+    const h = f.length === 5 ? hoursOf(f[1]!) : undefined;
+    if (!m || !h) return undefined;
+    total += m.length * h.length;
+  }
+  return total;
+}
+
+/** The most times a day a timed taf wakes, across all its timetables: its AI runs at every firing. */
+export const TIMED_FIRINGS_A_DAY = 24;
+
 function minutes(field: string): number[] | undefined {
   const out = new Set<number>();
   for (const part of field.split(",")) {

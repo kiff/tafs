@@ -3787,6 +3787,15 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(r.body.taf).not.toHaveProperty("unscheduled");
     expect(w.agents.calls).toContain(`createSchedule ${NEW} 0 9 * * 1-5 UTC`);
     expect(w.tafs.held.get(`t_acme#${NEW}`)?.unscheduled).toBeUndefined();
+    expect(w.tafs.held.get(`t_acme#${NEW}`)?.timed).toBe(true);
+    // Its dial never takes it past 24 wakes a day: every 15 minutes, or timetables adding up to more, refused when asked.
+    const dial = (wakes: unknown[]) => call(w, "PUT", `/v1/tafs/${NEW}/knob`, { token: "ana", body: { wakes, results: ["app"] } });
+    for (const wakes of [[{ kind: "schedule", form: "every", every_minutes: 15 }], [{ kind: "schedule", form: "every", every_minutes: 30 }]]) {
+      const refused = await dial(wakes);
+      expect(refused.status, JSON.stringify(wakes)).toBe(400);
+      expect(refused.body.error).toContain("at most 24 times a day");
+    }
+    expect((await dial([{ kind: "schedule", form: "times_a_day", times: ["09:00", "17:00"] }])).status).toBe(200);
   });
 
   it("starts a taf whose tools can't find its work with no running schedule and no first run (kiff/tafs#138)", async () => {
