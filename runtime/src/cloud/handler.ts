@@ -1131,6 +1131,9 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     // "Not yours" only for a taf that isn't there, or that KIFF doesn't show this person: a read that failed is said as one
     // (voice_unread), never as "not yours" (7 Dec: the owner's own new taf on A was refused not_your_taf, the cause unread).
     const unread = (err: unknown): never => {
+      // KIFF's own refusal of the session (401: sign in again; 403 with its code) goes to the app as it is, as the receipt
+      // route has it: it isn't a read that failed, and "try again" can't fix it.
+      if (err instanceof KIFFError && (err.status === 401 || err.status === 403)) throw err;
       console.error(`voice session: ${errorKind(err)}`);
       throw new HTTPError(503, "the taf couldn't be read just now: try the call again in a moment", { code: "voice_unread" });
     };

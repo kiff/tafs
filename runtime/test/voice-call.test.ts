@@ -86,7 +86,7 @@ function world(config: Partial<VoiceConfig> = {}) {
       hold: { id, key, max_seconds: max, included_seconds: max, held_credits: 0, included_seconds_left: 600, period_ends: "2027-01-01T00:00:00Z", credits_per_minute: 20 } }), { status: 201 });
   };
   // Reads a test makes fail: KIFF's access answer, and tafs cloud's own store of tafs.
-  const failing = { access: false, tafs: false };
+  const failing: { access: false | number | { status: number; body: unknown }; tafs: boolean } = { access: false, tafs: false };
   // The person's access per agent (GET /v1/me/access): both tafs shared to use, unless a test says otherwise.
   const access: Record<string, { use: boolean; oversee: boolean; manage: boolean }> = { rae: { use: true, oversee: false, manage: true }, sam: { use: true, oversee: false, manage: true } };
   const fetch = (async (url: string, init?: RequestInit) => {
@@ -109,7 +109,11 @@ function world(config: Partial<VoiceConfig> = {}) {
       return new Response(JSON.stringify({ id, settled: h.settled !== undefined }), { status: 200 });
     }
     const me = token === "ana" ? ME : token === "co" ? { ...ME, account_kind: "company" } : token === "odd" ? { ...ME, session_purpose: "export" } : sessions.get(token);
-    if (me && String(url).endsWith("/v1/me/access")) return failing.access ? new Response("{}", { status: 503 }) : new Response(JSON.stringify({ agents: access }), { status: 200 });
+    if (me && String(url).endsWith("/v1/me/access")) {
+      if (failing.access === false) return new Response(JSON.stringify({ agents: access }), { status: 200 });
+      const f = typeof failing.access === "number" ? { status: failing.access, body: {} } : failing.access;
+      return new Response(JSON.stringify(f.body), { status: f.status });
+    }
     return me ? new Response(JSON.stringify(me), { status: 200 }) : new Response("{}", { status: 401 });
   }) as typeof globalThis.fetch;
   const voiceConfig: VoiceConfig = {
@@ -236,8 +240,13 @@ describe("starting a voice call", () => {
     expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("not_your_taf");
     w.access.rae = { use: true, oversee: false, manage: true };
     // 7 Dec, account A: a read that failed was said as "not yours". It's said as a read that failed, and nothing starts.
-    w.failing.access = true;
+    w.failing.access = 503;
     expect(await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).toMatchObject({ status: 503, body: { code: "voice_unread" } });
+    // KIFF refusing the session itself isn't a failed read: it reaches the app as KIFF said it (sign in again, or its code).
+    w.failing.access = 401;
+    expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).status).toBe(401);
+    w.failing.access = { status: 403, body: { error: "session_scope" } };
+    expect(await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).toMatchObject({ status: 403, body: { code: "session_scope" } });
     w.failing.access = false;
     w.failing.tafs = true;
     expect(await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).toMatchObject({ status: 503, body: { code: "voice_unread" } });
