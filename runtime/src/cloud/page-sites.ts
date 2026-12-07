@@ -25,6 +25,30 @@ export const SENSITIVE = Object.freeze({
   labels: /(^|[.-])(bank|banking|banque|bancaire|banca|banco|bancario|sparkasse|volksbank|bausparkasse|credit-?union|tresor|impots|irs|hmrc|gov|gouv|gob|bund|gc|nic|health|sante|gesundheit|salud|saude|patient|medicare|medicaid)([.-]|$)/,
 });
 
+/**
+ * The mail sites the page consent's earlier words ("2") named among the sites never read: by name (each with its subdomains),
+ * and a host's own label that says it's mail. The extension of those builds never sends one; tafs cloud still refuses one under
+ * a "2" yes (consent.ts PAGE_CONSENT_EARLIER), and the list goes when "2" does.
+ */
+export const EARLIER_MAIL = Object.freeze({
+  sites: [
+    "mail.google.com", "gmail.com",
+    "outlook.live.com", "outlook.office.com", "outlook.office365.com",
+    "mail.yahoo.com", "mail.aol.com", "icloud.com",
+    "tuta.com", "tutanota.com", "fastmail.com",
+    "mail.zoho.com", "mail.zoho.eu",
+    "gmx.net", "gmx.de", "gmx.com", "web.de",
+    "mail.ru", "mail.yandex.ru", "laposte.net",
+    "outlook.cloud.microsoft", "hey.com", "freemail.hu",
+  ],
+  labels: /(^|\.)(mail|webmail|owa|email|correo|correio|posta|poczta|messagerie|levelezes)\./,
+});
+
+/** Whether `host` (normalised) is a mail site by the earlier words' list. */
+export function earlierMailSite(host: string): boolean {
+  return EARLIER_MAIL.sites.some((s) => within(host, s)) || EARLIER_MAIL.labels.test(host);
+}
+
 /** A host as a browser reads it, as the extension's `hostOf`: lower case, ideographic dots as dots, no trailing dot. */
 export function normalHost(hostname: string): string {
   return hostname.toLowerCase().replace(IDEOGRAPHIC_DOTS, ".").replace(/\.$/, "");

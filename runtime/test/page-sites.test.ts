@@ -52,6 +52,18 @@ describe("the sites Coach never reads a page from, at tafs cloud", () => {
   });
 
   // Invariant: a path segment shaped like a key or a one-time token never reaches the AI; a name, a slug, a number or an id does
+  // Invariant: a yes to the page consent's earlier words ("2") keeps their promise: the mail sites they named, by name and by label
+  it("know the mail sites the earlier words named, by name, subdomain and label, and nothing else", () => {
+    for (const host of ["mail.google.com", "gmail.com", "icloud.com", "www.icloud.com", "outlook.office.com", "webmail.example.org", "posta.example.it"]) {
+      expect(pageSites.earlierMailSite(host), host).toBe(true);
+    }
+    for (const host of ["shop.example", "mailchimp.com", "google.com", "notgmail.com", "drive.google.com", "email-me.example"]) {
+      expect(pageSites.earlierMailSite(host), host).toBe(false);
+    }
+    // They're not refused for anyone else: a "3" yes reads them.
+    expect(pageSiteRefused("mail.google.com", "/")).toBeNull();
+  });
+
   it("mask a path segment shaped like a token, and keep names, slugs, numbers and ids", () => {
     const hex = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08";
     for (const t of [hex, "Xk3pQz9LmN2rT8vW5yB7cD1e", "AbC123dEf456GhI789jKl012MnO_-x", "k3j4h5g6f7d8s9a0q1w2e3r4t5y6u7i8"]) {

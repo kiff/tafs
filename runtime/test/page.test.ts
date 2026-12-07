@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { readEvents } from "../src/cloud/agents.js";
 import { PAGE_TOOLS, TOOLS } from "../src/cloud/coach.js";
 import { handle, handleStream, type HTTPEvent, PAGE, pageReadsKey, SETUP_JOB, TAF_PAGE_TOOLS, type Taf } from "../src/cloud/handler.js";
-import { givePageConsent, PAGE_CONSENT_VERSION, pageConsentKey } from "../src/cloud/consent.js";
+import { givePageConsent, PAGE_CONSENT_EARLIER, PAGE_CONSENT_VERSION, pageConsentKey } from "../src/cloud/consent.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"] };
@@ -304,6 +304,24 @@ describe("Coach reads the page the person has open, with their message", () => {
     }
   });
 
+  // Invariant: a secret written in the page (a key, a token, a password, a sign-in link) never reaches the AI, whatever build sent it
+  it("a secret in the page's text or title is masked in the run's aside as the shared vectors mask it, on both routes", async () => {
+    const w = await world();
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const key = "Qm9vZ2xlS2V5MTIzNDU2Nzg5MGFiY2RlZg";
+    for (const via of [send, stream]) {
+      const r = await via(w, COACH, { text: "What do I do here?", page: { ...PAGE_SENT, title: "Key sk_live_51Habcdefghijklmnop",
+        text: `Sign in with this link: https://shop.example/login/${key}?token=${key}&lang=en\n` +
+          "Your temporary password is Xy7kq2Lm\nAPI_KEY=ghp_16C7e42F292c6912E7710c838347Ae178B4a\nRefunds within 30 days." } });
+      expect(r.status).toBe(200);
+      const sent = w.agents.asides.get(w.agents.runs.at(-1)!.id)!;
+      expect(sent.aside).toContain("Title: Key [masked]\n");
+      expect(sent.aside).toContain("Sign in with this link: https://shop.example/login/%5Bmasked%5D?token=%5Bmasked%5D&lang=en\n");
+      expect(sent.aside).toContain("Your temporary password is [masked]\nAPI_KEY=[masked]\nRefunds within 30 days.");
+      for (const secret of [key, "Xy7kq2Lm", "ghp_16C7", "sk_live_51H"]) expect(sent.aside).not.toContain(secret);
+    }
+  });
+
   // Invariant: Coach's answers from a turn that read a page carry page_turn, so the apps ask before opening a link in them; no other answer does
   it("marks Coach's answers from a page turn with page_turn, in the thread and on the stream, and no other", async () => {
     const w = await world();
@@ -517,17 +535,38 @@ describe("a taf reads the page the person sends it, only on its own sites", () =
     expect(await keptHost(w, r.body.run as string)).toBeUndefined();
   });
 
-  // Invariant: a consent given to words that still promised no mail page (version 2) doesn't cover reading one: everyone is asked again
-  it("a page consent to the words that named mail (version 2) drops the page, to Coach and to a taf, and the words go alone", async () => {
+  // Invariant: a yes to the words that named mail (version 2) means what they said: it counts until the stores carry the build that
+  // asks for "3", and a mail page is never read under it, to Coach or to a taf; a yes to "3" reads one
+  it("a page consent to the words that named mail (version 2) still counts, and refuses a mail page, to Coach and to a taf", async () => {
     expect(PAGE_CONSENT_VERSION).toBe("3");
+    expect(PAGE_CONSENT_EARLIER).toBe("2");
     const w = await world();
-    await w.coach.put(pageConsentKey("t_acme", "u_ana"), { at: NOW.toISOString(), version: "2" }, new Date(NOW.getTime() + 86_400_000));
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const consent = (method: string, body?: unknown) => handle(event(method, "/v1/me/page-consent", body), deps(w)).then((r) => ({ status: r.statusCode, body: JSON.parse(r.body) }));
+    // An earlier build's yes is kept at "2", and the view says "2", so that build counts it and a "3" build asks again.
+    expect((await consent("POST", { version: "2" })).body).toEqual({ consent: { given: true, at: NOW.toISOString(), version: "2" } });
+    expect((await consent("GET")).body.consent).toEqual({ given: true, at: NOW.toISOString(), version: "2" });
+    // Under it, a page that isn't mail goes.
+    const shop = await send(w, COACH, { text: "Refunds?", page: PAGE_SENT });
+    expect(shop.status).toBe(200);
+    expect((shop.body.message as { reading?: string }).reading).toBe("shop.example");
+    // A mail page doesn't, by name or by its label, to Coach or to a taf signed for it: nothing starts.
+    const runs = w.agents.runs.length;
     const mail = { ...PAGE_SENT, url: "https://mail.google.com/mail/u/0/" };
-    for (const r of [await send(w, COACH, { text: "What's this?", page: mail }), await sendTo(withConnections(w, { sites: ["mail.google.com"] }), { text: "Lis ce mail", page: mail })]) {
-      expect(r.status).toBe(200);
-      expect((r.body.message as { reading?: string }).reading).toBeUndefined();
-      expect(await keptHost(w, r.body.run as string)).toBeUndefined();
+    for (const r of [await send(w, COACH, { text: "What's this?", page: mail }),
+      await send(w, COACH, { text: "What's this?", page: { ...mail, url: "https://webmail.example.org/inbox" } }),
+      await sendTo(withConnections(w, { sites: ["mail.google.com"] }), { text: "Lis ce mail", page: mail })]) {
+      expect(r.status).toBe(400);
+      expect(r.body.code).toBe("page_refused");
     }
-    expect(w.agents.asides.size).toBe(0);
+    expect(w.agents.runs.length).toBe(runs);
+    // A yes to "3" reads it.
+    expect((await consent("POST", { version: "3" })).body.consent).toEqual({ given: true, at: NOW.toISOString(), version: "3" });
+    const read = await send(w, COACH, { text: "What's this?", page: mail });
+    expect(read.status).toBe(200);
+    expect((read.body.message as { reading?: string }).reading).toBe("mail.google.com");
+    // Any other version is stale, and changes nothing.
+    for (const version of ["1", "4", 3, null]) expect((await consent("POST", { version })).status).toBe(409);
+    expect((await consent("GET")).body.consent.version).toBe("3");
   });
 });

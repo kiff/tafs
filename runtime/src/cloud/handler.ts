@@ -52,8 +52,9 @@ import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./cal
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
 import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, accountConnectionsAndChromes, grantTools, browserLine, chromeLine, qontoLine, tafPageSites } from "./connections.js";
-import { maskedPath, normalHost, onSites, pageSiteRefused } from "./page-sites.js";
+import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
+import { maskSecrets } from "./page-secrets.js";
 import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
 import { COACH_CARDS, COACH_LINES, coachCardsDraft, coachConnect, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
 import { decide, decideUntold, GrantError, grantFor, grantOf, type InstallWait, keepGrant, liveGrant, logStep, REFUSAL_WORDS as GRANT_REFUSAL_WORDS, stepsOf, stopGrant, TOOL_REACH, unattendedInstall } from "./grant.js";
@@ -68,7 +69,7 @@ import { ITEM_CONNECTIONS, itemToolsGroup, itemToolsPlan, serveItemsMCP, withIte
 import { allItems, getItem, listItems, removeItems } from "./items-store.js";
 import { libraryAnswer } from "./doors/library.js";
 import { markWelcomeSeen, welcomeOf } from "./welcome.js";
-import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent } from "./consent.js";
+import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent, PAGE_CONSENT_EARLIER, PAGE_CONSENT_VERSION } from "./consent.js";
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { servedTitles } from "./served-names.js";
 import { attachWhys, coachGuard, CONNECTION_TOOL, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
@@ -8964,8 +8965,9 @@ async function pageFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
   if (raw === undefined || raw === null) return undefined;
   // Without the person's page consent the page is dropped here: never checked, read, kept or logged, and the message
   // goes alone, on their AI consent as ever (consent.ts).
-  if (!await pageConsentOf(deps.coach, me.tenantID, me.subject)) return undefined;
-  return pageOf(event, taf, taf.job === SETUP_JOB ? undefined : await tafSites(event, me, taf, deps));
+  const consent = await pageConsentOf(deps.coach, me.tenantID, me.subject);
+  if (!consent) return undefined;
+  return pageOf(event, taf, taf.job === SETUP_JOB ? undefined : await tafSites(event, me, taf, deps), consent.version);
 }
 
 /**
@@ -8979,7 +8981,7 @@ async function tafSites(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps
   return tafPageSites(conns, taf.kiffAgent);
 }
 
-function pageOf(event: HTTPEvent, taf: Taf, sites?: string[]): { host: string; aside: string } | undefined {
+function pageOf(event: HTTPEvent, taf: Taf, sites?: string[], consented = PAGE_CONSENT_VERSION): { host: string; aside: string } | undefined {
   const raw = parseBody(event).page;
   if (raw === undefined || raw === null) return undefined;
   const bad = (why: string) => new HTTPError(400, why, { code: "page_refused" });
@@ -9004,11 +9006,14 @@ function pageOf(event: HTTPEvent, taf: Taf, sites?: string[]): { host: string; a
   if (taf.job !== SETUP_JOB && !onSites(host, sites ?? [])) throw bad("a taf reads only a page on one of its own sites");
   // Never a bank, payment or health site, nor the Web Store: the extension never sends one, and this holds whatever does.
   if (pageSiteRefused(host, u.pathname)) throw bad("Coach never reads a bank, payment or health site, or Chrome's Web Store");
-  const title = maskedCodes((p.title ?? "").replace(/\s+/g, " ").trim().slice(0, PAGE.title));
-  // A path segment shaped like a key or a one-time token (a reset or sign-in link) never reaches the AI, nor does a one-time
-  // code written in the page (page-codes.ts), whatever build sent it.
+  // A yes to the earlier words, which named mail among the sites never read, keeps them (consent.ts PAGE_CONSENT_EARLIER).
+  if (consented === PAGE_CONSENT_EARLIER && earlierMailSite(host)) throw bad("under the page consent you gave, Coach never reads a mail site");
+  const title = maskedCodes(maskSecrets((p.title ?? "").replace(/\s+/g, " ").trim().slice(0, PAGE.title)));
+  // A path segment shaped like a key or a one-time token (a reset or sign-in link) never reaches the AI, nor does a secret
+  // written in the page (a key, a token, a password, an address carrying one: page-secrets.ts) or a one-time code
+  // (page-codes.ts), whatever build sent it.
   const aside = `Address: ${u.origin}${maskedPath(u.pathname)}\n` + (title ? `Title: ${title}\n` : "") +
-    (p.truncated ? "Only the start of the page is here: it goes on past it.\n" : "") + "\n" + maskedCodes(p.text);
+    (p.truncated ? "Only the start of the page is here: it goes on past it.\n" : "") + "\n" + maskedCodes(maskSecrets(p.text));
   if (Buffer.byteLength(aside, "utf8") > PAGE.bytes) throw bad(`a page goes with a message at most ${PAGE.bytes} bytes`);
   return { host, aside };
 }

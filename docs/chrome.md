@@ -1479,7 +1479,9 @@ The side panel talks to Coach: the same chat the apps use, through tafs cloud's 
     same list in `runtime/src/cloud/page-sites.ts`, held equal to this one by a test), so a change to `SENSITIVE` here is a
     change there. **A mail site is read as any other**: the person decides what they send, and what they don't
     want read they switch off. Its page is masked as every page is, and the consent's words no longer name mail, so their
-    version is `"3"`, here and at tafs cloud together, and everyone is asked again once. **Never a site the person switched off** with
+    version is `"3"`, and everyone is asked again once. tafs cloud counts a yes to `"2"` too until the stores carry the
+    build that asks for `"3"`: its view says the version the yes was given to, so a build counts only its own and asks
+    again for any other, and a mail page is refused under a `"2"` yes, as those words promised. **Never a site the person switched off** with
     **Not on this site**, kept in this Chrome (`chrome.storage.local`, `aside_off`) and checked before any read; **Read this
     site** turns it back on.
   - **Masked as a run's read is:** the page's text with every editable region (a textarea, `contenteditable`, a
