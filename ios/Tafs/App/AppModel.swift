@@ -416,7 +416,7 @@ final class AppModel: ObservableObject {
             guard gen == accountGeneration else { return }
             kiffAccount = account
             presentationGeneration += 1
-            activityPages = [:]; runPages = [:]; tafSetups = [:]; knobs = [:]; works = [:]
+            activityPages = [:]; runPages = [:]; tafSetups = [:]; knobs = [:]; works = [:]; tafItems = [:]
             try await cloud.syncTimeZone()
             guard gen == accountGeneration else { return }
         } catch {
@@ -1074,7 +1074,7 @@ final class AppModel: ObservableObject {
         forgetWindow()
         kiff.token = token
         cloud.token = token
-        doorModels = [:]; chatKnocks = [:]; works = [:]; workErrors = [:]; sendingAgain = []; knobs = [:]; knobChanges = [:]; eventSubscriptionReceipts = [:]; eventApprovals = []; runNowWords = [:]
+        doorModels = [:]; chatKnocks = [:]; works = [:]; tafItems = [:]; workErrors = [:]; sendingAgain = []; knobs = [:]; knobChanges = [:]; eventSubscriptionReceipts = [:]; eventApprovals = []; runNowWords = [:]
         holderIDs = [:]; halts = [:]; chats = [:]; chatErrors = [:]; memories = [:]; memoryErrors = [:]; versions = [:]; versionErrors = [:]; openTrials = [:]; trialChats = [:]; trialErrors = [:]; cardlessTries = [:]; switches = [:]; trialChecks = [:]; checksNotMoved = [:]; changedVersionCards = [:]; staleVersionCards = [:]; versionsRead = []
         listLoaded = false; listUnread = false
         remembered?.removeObject(forKey: Self.listKey) // an earlier session's tafs never show in this one
@@ -2175,7 +2175,7 @@ final class AppModel: ObservableObject {
         cloudTafs = [:]; halts = [:]
         chats = [:]; chatErrors = [:]; memories = [:]; memoryErrors = [:]; versions = [:]; versionErrors = [:]; openTrials = [:]; trialChats = [:]; trialErrors = [:]; cardlessTries = [:]; switches = [:]; trialChecks = [:]; checksNotMoved = [:]; changedVersionCards = [:]; staleVersionCards = [:]; versionsRead = []
         holderIDs = [:]
-        doorModels = [:]; chatKnocks = [:]; works = [:]; workErrors = [:]; sendingAgain = []; knobs = [:]; knobChanges = [:]; eventSubscriptionReceipts = [:]; eventApprovals = []; runNowWords = [:]
+        doorModels = [:]; chatKnocks = [:]; works = [:]; tafItems = [:]; workErrors = [:]; sendingAgain = []; knobs = [:]; knobChanges = [:]; eventSubscriptionReceipts = [:]; eventApprovals = []; runNowWords = [:]
         listLoaded = false; listUnread = false
         remembered?.removeObject(forKey: Self.listKey)
         unfinishedRemovals = []
@@ -7947,6 +7947,16 @@ final class AppModel: ObservableObject {
     @Published private(set) var workErrors: [UUID: String] = [:]
     @Published private(set) var sendingAgain: Set<String> = []
 
+    /// What each taf made and keeps up to date (contracts/taf-item.json), once read: every page read so far, newest
+    /// change first, and the cursor of the next while tafs cloud has one. A taf whose items aren't kept (a 404) has
+    /// none, and nothing is drawn.
+    struct TafItems: Equatable {
+        var items: [TafsCloud.TafItem] = []
+        var next: String?
+        var loading = false
+    }
+    @Published private(set) var tafItems: [UUID: TafItems] = [:]
+
     /// Reads where the taf's work stands: its requests and skipped firings, in tafs cloud's words.
     func loadWork(_ tafID: UUID) async {
         guard mode == .kiff, let c = cloudTaf(for: tafID) else { return }
@@ -7962,6 +7972,28 @@ final class AppModel: ObservableObject {
             guard gen == accountGeneration, presentation == presentationGeneration else { return }
             workErrors[tafID] = Words.Work.notRead(why: "\(error.localizedDescription)")
         }
+    }
+
+    /// Reads a taf's items: the first page again, or with `more` the next. A failure keeps what's drawn, as the Mac's and
+    /// Windows'; More stays while tafs cloud names a next page.
+    func loadItems(_ tafID: UUID, more: Bool = false) async {
+        guard mode == .kiff, let c = cloudTaf(for: tafID) else { return }
+        var kept = tafItems[tafID] ?? TafItems()
+        guard !kept.loading else { return }
+        let cursor = more ? kept.next : nil
+        if more && cursor == nil { return }
+        kept.loading = true
+        tafItems[tafID] = kept
+        let gen = accountGeneration, presentation = presentationGeneration
+        let page = try? await cloud.items(c.id, after: cursor)
+        guard gen == accountGeneration, presentation == presentationGeneration else { return }
+        var now = tafItems[tafID] ?? TafItems()
+        now.loading = false
+        if let page {
+            now.items = more ? now.items + page.items : page.items
+            now.next = page.next
+        }
+        tafItems[tafID] = now
     }
 
     /// Answer within: the owner's promise for a taf, whole hours or nil to clear it. tafs cloud

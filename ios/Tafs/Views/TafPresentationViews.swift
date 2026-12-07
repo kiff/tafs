@@ -325,14 +325,15 @@ struct TafActivityList: View {
     /// What a taf's Activity draws above its record, in order, as on Android: what needs the owner
     /// first, then how it's doing, then its runs. This is the Activity a taf on tafs cloud uses
     /// (`TafDetailView.pane`), so its work (health and its fixes, its oldest waiting case, Answer
-    /// within, skipped firings, requests) and its runs (when it runs next, Run now) are drawn here;
+    /// within, skipped firings, requests) and its runs (when it runs next, Run now) are drawn here, with what it made
+    /// (its items, one generic card each, `TafItemsPanel`) between its Card unit requests and its work, as on the Mac;
     /// the runs it kept stand for its latest run's report. The older `activity(_:)` view is the
     /// sample's alone. For whoever manages the taf, its doors' knocks come first (Do it, Pair them,
     /// Ignore), as Needs you counts them; they're in its chat too, at their times.
-    enum Part: Hashable { case knocks, held, cardUnits, work, runs, retainedRuns }
+    enum Part: Hashable { case knocks, held, cardUnits, items, work, runs, retainedRuns }
     static func parts(cloud: Bool, manages: Bool = false) -> [Part] {
         guard cloud else { return [.held, .cardUnits, .retainedRuns] }
-        let all: [Part] = [.held, .cardUnits, .work, .runs, .retainedRuns]
+        let all: [Part] = [.held, .cardUnits, .items, .work, .runs, .retainedRuns]
         return manages ? [Part.knocks] + all : all
     }
 
@@ -349,6 +350,8 @@ struct TafActivityList: View {
                     case .cardUnits:
                         ForEach(cache.pages.last?.card_unit_exceptions ?? model.cardUnitExceptions.filter { $0.taf == model.cloudTaf(for: tafID)?.id }) { exception in CardUnitExceptionPanel(ask: exception) }
                         if let notice = cache.pages.last?.card_unit_exceptions_notice { Text(notice).scaledFont(13).foregroundColor(Theme.dim) }
+                    case .items:
+                        TafItemsPanel(tafID: tafID)
                     case .work:
                         WorkPanel(tafID: tafID)
                     case .runs:

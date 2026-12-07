@@ -1,0 +1,201 @@
+import SwiftUI
+
+/// What a taf made and keeps up to date, on its Activity (`TafActivityList`'s `.items`): one generic card each
+/// (`TafItemCard`), newest change first, drawn from what tafs cloud served and nothing else, as the Mac's
+/// `TafItemsPanel`; More while tafs cloud names a next page. Where tafs cloud keeps none, nothing is drawn.
+struct TafItemsPanel: View {
+    @EnvironmentObject private var model: AppModel
+    let tafID: UUID
+
+    var body: some View {
+        let kept = model.tafItems[tafID]
+        Group {
+            if let kept, !kept.items.isEmpty || kept.next != nil {
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(kept.items) { TafItemCardView(card: TafsCloud.TafItemCard($0)) }
+                    // A short or empty page that still names a next keeps More: the cursor decides, never a count.
+                    if kept.next != nil {
+                        Button(Words.Common.more) { Task { await model.loadItems(tafID, more: true) } }
+                            .buttonStyle(.bordered).tint(Theme.soft).disabled(kept.loading)
+                            .accessibilityIdentifier("items.more")
+                    }
+                }
+            }
+        }
+        .task(id: tafID) { await model.loadItems(tafID) }
+    }
+}
+
+/// One item as the generic card, in the Mac's order: its icon, kind and state pill; its title; the state's note; the
+/// headline; the facts; the preview; the steps; the links; and the line saying where it comes from, last. Every word is
+/// tafs cloud's, drawn as the iPhone draws tafs cloud's words (`KIFFMapping.visible`); each value's `display` is drawn
+/// exactly as served, the marks tafs cloud put inside a date or an amount kept. Words the taf quoted from someone else
+/// (`by: them`) are set apart by a bar, in italics.
+struct TafItemCardView: View {
+    @Environment(\.openURL) private var openURL
+    let card: TafsCloud.TafItemCard
+
+    var body: some View {
+        Panel {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image(systemName: Self.symbol(card.icon)).scaledFont(13, weight: .semibold)
+                    .foregroundColor(Self.color(card.tone)).accessibilityHidden(true)
+                Text(verbatim: KIFFMapping.visible(card.kindLabel.text)).scaledFont(12, weight: .semibold).foregroundColor(Theme.dim)
+                Spacer(minLength: 8)
+                if let label = card.stateLabel {
+                    Text(verbatim: KIFFMapping.visible(label)).scaledFont(12, weight: .semibold).foregroundColor(Self.color(card.tone))
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(Capsule().fill(Self.color(card.tone).opacity(0.14)))
+                }
+            }
+            said(card.title, size: 16, weight: .semibold)
+            if let note = card.note { said(note, size: 13, weight: .regular, color: Theme.soft) }
+            if let headline = card.headline { valueRow(headline, size: 18, weight: .bold) }
+            ForEach(Array(card.facts.enumerated()), id: \.offset) { _, fact in valueRow(fact, size: 13, weight: .regular) }
+            if let preview = card.preview { previewView(preview) }
+            if !card.steps.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    if let line = card.stepsLine {
+                        Text(verbatim: KIFFMapping.visible(line)).scaledFont(12, weight: .semibold).foregroundColor(Theme.dim)
+                    }
+                    ForEach(Array(card.steps.enumerated()), id: \.offset) { _, step in
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Circle().fill(Self.color(TafsCloud.TafItem.drawnTone(step.state.tone))).frame(width: 7, height: 7)
+                                .accessibilityHidden(true)
+                            said(TafsCloud.TafItem.Said(text: step.text, by: step.by), size: 13, weight: .regular)
+                            Spacer(minLength: 8)
+                            if let at = step.atDisplay { Text(verbatim: at).scaledFont(12).foregroundColor(Theme.dim) }
+                        }
+                    }
+                }
+            }
+            ForEach(Array(card.links.enumerated()), id: \.offset) { _, link in
+                // https only, to the host the item names, and what opens is the address as it was checked: anything else
+                // draws as text, never opens.
+                if let url = TafsCloud.TafItem.opened(link) {
+                    Button { openURL(url) } label: {
+                        Label(KIFFMapping.visible(link.text), systemImage: "arrow.up.forward.square").scaledFont(13)
+                    }
+                    .accessibilityHint(Text(verbatim: link.host))
+                } else {
+                    Text(verbatim: KIFFMapping.visible(link.text)).scaledFont(13).foregroundColor(Theme.soft)
+                }
+            }
+            Text(verbatim: KIFFMapping.visible(card.source)).scaledFont(12).foregroundColor(Theme.dim)
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    /// A labelled value: the label at the start, the `display` at the end exactly as served, as a quotation when the
+    /// taf quoted it.
+    private func valueRow(_ value: TafsCloud.TafItem.Value, size: CGFloat, weight: Font.Weight) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            said(value.label, size: 13, weight: .regular, color: Theme.soft)
+            Spacer(minLength: 8)
+            quotation(value.quoted) {
+                Text(verbatim: value.display).italic(value.quoted).scaledFont(size, weight: weight).foregroundColor(Theme.ink)
+                    .multilineTextAlignment(.trailing)
+            }
+        }
+    }
+
+    /// Someone else's words, set apart by a bar; anything else as it is.
+    @ViewBuilder
+    private func quotation<Content: View>(_ quoted: Bool, @ViewBuilder _ content: () -> Content) -> some View {
+        if quoted {
+            HStack(alignment: .top, spacing: 8) {
+                RoundedRectangle(cornerRadius: 1).fill(Theme.line).frame(width: 2).accessibilityHidden(true)
+                content()
+            }
+        } else {
+            content()
+        }
+    }
+
+    /// A line as its words are: the taf's own plainly, someone else's (`them`) as a quotation.
+    private func said(_ line: TafsCloud.TafItem.Said, size: CGFloat, weight: Font.Weight, color: Color = Theme.ink) -> some View {
+        quotation(line.quoted) {
+            Text(verbatim: KIFFMapping.visible(line.text)).italic(line.quoted).scaledFont(size, weight: weight).foregroundColor(color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder
+    private func previewView(_ preview: TafsCloud.TafItem.Preview) -> some View {
+        switch preview {
+        case .text(let line):
+            said(line, size: 13, weight: .regular, color: Theme.soft)
+        case .table(let columns, let rows, let by):
+            quotation(by == "them") {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        ForEach(Array(columns.enumerated()), id: \.offset) { _, c in
+                            Text(verbatim: KIFFMapping.visible(c)).scaledFont(12, weight: .semibold).foregroundColor(Theme.dim)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                    ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                        HStack {
+                            ForEach(Array(row.enumerated()), id: \.offset) { _, cell in
+                                Text(verbatim: KIFFMapping.visible(cell)).scaledFont(13).foregroundColor(Theme.ink)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        }
+                    }
+                }
+            }
+        case .picture(_, let alt):
+            // The picture's bytes come through tafs cloud's preview route; until it's read here, its words stand for it.
+            Label(KIFFMapping.visible(alt), systemImage: "photo").scaledFont(13).foregroundColor(Theme.soft)
+        case .unknown:
+            EmptyView()
+        }
+    }
+
+    /// The contract's icons as SF Symbols, as the Mac's; the generic one for any other (the card's fallback).
+    static func symbol(_ icon: String) -> String {
+        switch icon {
+        case "receipt": return "doc.text"
+        case "cart": return "cart"
+        case "plane": return "airplane"
+        case "train": return "tram"
+        case "car": return "car"
+        case "bed": return "bed.double"
+        case "calendar": return "calendar"
+        case "clock": return "clock"
+        case "document": return "doc"
+        case "signature": return "signature"
+        case "person": return "person"
+        case "people": return "person.2"
+        case "chat": return "bubble.left"
+        case "mail": return "envelope"
+        case "phone": return "phone"
+        case "ticket": return "ticket"
+        case "chart": return "chart.bar"
+        case "image": return "photo"
+        case "money": return "banknote"
+        case "box": return "shippingbox"
+        case "truck": return "box.truck"
+        case "pin": return "mappin"
+        case "star": return "star"
+        case "bell": return "bell"
+        case "check": return "checkmark.circle"
+        case "flag": return "flag"
+        case "tag": return "tag"
+        case "link": return "link"
+        case "folder": return "folder"
+        default: return "square.stack"
+        }
+    }
+
+    /// The contract's tones as the app's colours, as the Mac's; `neutral` (dim) for any other.
+    static func color(_ tone: String) -> Color {
+        switch tone {
+        case "done": return Theme.ok
+        case "waiting_on_you": return Theme.amberText
+        case "in_progress": return Theme.blue
+        case "failed": return Theme.no
+        default: return Theme.dim
+        }
+    }
+}

@@ -143,6 +143,18 @@ steps, the first in the failure colour. A blank line is left out, and with none 
 ("34 credits", or why it used none; `TafWork.Request.creditsLine`). A run KIFF hasn't counted has no line, and the phone
 counts nothing.
 
+**What a taf made:** between its Card unit requests and its work, the Activity of a taf on tafs cloud draws its
+items (`GET /v1/tafs/{id}/items`, contracts/taf-item.json; `TafItemsPanel`, `AppModel.loadItems`,
+`TafsCloud+Items.swift`), one generic card each, as the Mac's `TafItemsPanel`: its icon and kind, its state as a pill in
+its tone, the title, the note, the headline and facts, the preview, the steps, the links, and the source line last. No
+drawing is chosen by an item's kind or look (`TafItemsTests` reads the sources). Each value's `display` is drawn exactly
+as served; tafs cloud's other words go through `KIFFMapping.visible`, as everywhere on the iPhone. Words the taf quoted
+(`by: them`) are set apart by a bar, in italics. An icon or tone the contract doesn't name is `item` and `neutral`, a
+preview of a type the app doesn't know is left out, and an action it doesn't know draws no button (none yet). A link
+opens only over https to the host the item names, and what opens is the address as it was checked. **More**
+(`common.more`) reads the next page while tafs cloud names one. A 404 is no items and nothing is drawn; any other failure
+keeps what's drawn; an item missing its id, title, state or source line is left out, never the page.
+
 **A taf's work:** the Activity tab of a taf on tafs cloud (`TafActivityList`, chosen by
 `TafDetailView.pane`) shows the taf's Needs you items, then `GET /v1/tafs/{id}/work`
 ([reliability.md](reliability.md#the-tafs-view); `WorkPanel`, `AppModel.loadWork`): tafs
@@ -165,7 +177,7 @@ call, the line quotes the app's own reason only when it's a short plain sentence
 one line, 160 characters at most, not JSON, no email address). Otherwise it says only who refused it, so a
 vendor's raw body never reaches anyone the taf is shared with; "Last failed" in Connect apps reuses that
 line. What needs the owner
-comes first, then the work, then the runs, as on Android (`TafActivityList.parts`). Under the health lines, the work shows its **oldest waiting case**
+comes first, then what it made, then the work, then the runs (`TafActivityList.parts`). Under the health lines, the work shows its **oldest waiting case**
 (`oldest_waiting.words`, tafs cloud's line, amber once `late`) and, for whoever manages the taf,
 **Answer within** (`PromiseRow`): the promise as tafs cloud keeps it (`promise.hours`) or Not set,
 and a menu of None, 1, 2, 4 or 8 hours, or 1, 2 or 7 days (whole days read as days, `PromiseRow.label`),
