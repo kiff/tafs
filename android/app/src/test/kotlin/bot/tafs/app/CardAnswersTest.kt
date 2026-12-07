@@ -175,7 +175,12 @@ class CardAnswersTest {
     assertEquals("""{"answer":{"cur":{"value":"EUR"}},"session":"s1"}""", String(transport.requestsTo("POST /v1/tafs/setup_1/components/q1/answer").single().body!!))
   }
 
-  @Test fun aCardThatNoLongerWaitsIsReadAgainAndOneNotTakenSaysWhyInTheAppsWords() = runTest {
+  /**
+   * A card refused as no longer waiting (409) is read again. Still shown waiting, it says its answer wasn't sent, never a silent
+   * return to its buttons (7 Dec: a sign-in that worked left its card on "Sign in" with nothing said). Fails when a 409 says
+   * nothing (plant: the `gone` branch in `answerCard` removed).
+   */
+  @Test fun aCardThatNoLongerWaitsIsReadAgainAndOneStillShownWaitingSaysItWasntSent() = runTest {
     reads()
     val confirm = cards.first().second
     transport.answer(conversation, 200, """{"messages":[],"components":[${shown("c1", confirm)}]}""")
@@ -187,9 +192,24 @@ class CardAnswersTest {
     val reads = transport.requestsTo(conversation).size
     assertFalse(m.answerCard("confirm", "c1", "agree"))
     assertTrue(transport.requestsTo(conversation).size > reads)
-    assertNull(m.state.value.cardErrors[CoachWords.cardKey("s1", "c1")])
+    assertTrue(m.state.value.cardErrors[CoachWords.cardKey("s1", "c1")].orEmpty().startsWith("Your answer wasn't sent."))
     assertFalse(m.answerCard("confirm", "c1", "agree"))
     assertEquals("Your answer wasn't sent. " + bot.tafs.app.model.ErrorWords.DOWN, m.state.value.cardErrors[CoachWords.cardKey("s1", "c1")])
+  }
+
+  /** A 409 whose card the thread read again shows answered says nothing: the card shows its own answer. */
+  @Test fun aCardThatNoLongerWaitsAndShowsItsAnswerSaysNothingMore() = runTest {
+    reads()
+    val confirm = cards.first().second
+    transport.answer(conversation, 200, """{"messages":[],"components":[${shown("c1", confirm)}]}""")
+    val answered = shown("c1", confirm, """{"state":"answered","words":"Agree","answer":"agree"}""")
+    transport.answer("POST /v1/tafs/setup_1/components/c1/answer", 409, """{"error":"the card doesn't wait for an answer any more: read the conversation"}""")
+    val m = model()
+    m.loadCoach()
+    m.loadChat(COACH_CHAT)
+    transport.answer(conversation, 200, """{"messages":[],"components":[$answered]}""")
+    assertFalse(m.answerCard("confirm", "c1", "agree"))
+    assertNull(m.state.value.cardErrors[CoachWords.cardKey("s1", "c1")])
   }
 
   @Test fun afterTheCardsApprovalCoachsRunIsFollowedToItsEndAndItsNextWordsShow() = runTest {

@@ -889,6 +889,36 @@ class CoachStartTest {
     assertNull(m.state.value.connectStep)
   }
 
+  /**
+   * A sign-in that outlived its card answers the card waiting now for that grant (7 Dec): the first card was answered "Not now"
+   * while its vendor's page still waited, and Coach showed a new one for the same grant. The "signed in" goes to the new card,
+   * never the answered one, which tafs cloud refuses (409) and which left the new card on "Sign in". Fails when the answer goes to
+   * the card the attempt began on (plant: `c` in place of `liveSignInCard(c)` in `signInAgain`).
+   */
+  @Test fun aSignInThatOutlivedItsCardAnswersTheNewCardForItsGrant() = runTest {
+    reads()
+    coachThread(signInCard)
+    val newer = """{"type":"sign_in","id":"s1-2","grant":"g1","service":"mcp.stripe.com"}"""
+    transport.answer(
+      "GET /v1/tafs/setup_1/conversation", 200,
+      """{"messages":[],"components":[""" +
+        """{"at":"2026-10-28T08:00:00Z","session":"s1","run":"r1","component":$signInCard,"answer":{"state":"answered","words":"Not now","answer":"not now"}},""" +
+        """{"at":"2026-10-28T08:05:00Z","session":"s1","run":"r1","component":$newer}]}""",
+    )
+    transport.answer("POST /v1/tafs/setup_1/components/s1-2/answer", 200, """{"session":"s1","run":"r1","status":"running"}""")
+    transport.answer("GET /v1/accounts/t_01/grants", 200, """{"grants":[${grant("approved")}]}""")
+    transport.answer("POST /v1/accounts/t_01/grants/g1/approve", 200, """{"status":"approved","sign_in_url":"https://mcp.stripe.com/oauth"}""")
+    transport.answer("POST /v1/accounts/t_01/grants/g1/confirm", 200, grant("listed"))
+    val m = model(FakeSignIn(back = "tafs://planque/signed-in?tenant=t_01&grant=g1&confirm=c0de"))
+    m.loadCoach()
+    m.loadChat(COACH_CHAT)
+    assertEquals("a restart starts from the waiting card", "s1-2", m.liveSignInCard(KiffClient.json.decodeFromString(signInCard)).id)
+    // Started from the first card, as the attempt that waited on the vendor's page was.
+    m.signInAgain(KiffClient.json.decodeFromString(signInCard))
+    assertEquals("signed in", answered("s1-2"))
+    assertTrue("the answered card is never answered again", transport.requestsTo("POST /v1/tafs/setup_1/components/s1/answer").isEmpty())
+  }
+
   @Test fun aSignInThatCameBackListedIsSignedInNeverTheRedError() = runTest {
     reads()
     coachThread(signInCard)

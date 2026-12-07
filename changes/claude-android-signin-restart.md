@@ -1,0 +1,2 @@
+- Android: a sign-in answers the sign-in card still waiting for its connection, not an older card answered since, and a refused answer on a card still waiting says it wasn't sent.
+- Android: after Coach's first start, the tools row is drawn only from a read made after it, never the start's own.

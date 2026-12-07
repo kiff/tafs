@@ -4272,7 +4272,9 @@ class AppModel(
       }
       val started = setup ?: return false
       if (generation != accountGeneration) return false
-      _state.update { it.copy(coachCloudId = started.id, coachAgent = started.kiffAgent, coachChecked = true) }
+      // Coach exists now: the first start's own tools no longer stand for Coach's, and only a read made after the start may draw
+      // its tools row (a stale "Give them" stayed for 2 minutes after a start that gave them, 7 Dec).
+      _state.update { it.copy(coachCloudId = started.id, coachAgent = started.kiffAgent, coachChecked = true, coachTools = null) }
       // Coach's tools are given in one place only, their own step, in tafs cloud's words, behind their own fingerprint: never
       // inside another confirmation. Still to give, the step is asked: at the end of a first Start, or on a phone that just
       // enrolled for a Coach already there.
@@ -4443,7 +4445,8 @@ class AppModel(
       if (generation == accountGeneration) _state.update { it.copy(startingCoach = false) }
     }
     if (generation != accountGeneration) return false
-    _state.update { it.copy(coachCloudId = started.id, coachAgent = started.kiffAgent, coachChecked = true, coachStart = null, coachToolsAsked = false) }
+    // The start's own tools no longer stand for Coach's: only the read below may draw the tools row, never what the start showed.
+    _state.update { it.copy(coachCloudId = started.id, coachAgent = started.kiffAgent, coachChecked = true, coachStart = null, coachToolsAsked = false, coachTools = null) }
     loadCoachTools()
     refreshConnections()
     readThread(COACH_CHAT)
@@ -6580,7 +6583,22 @@ class AppModel(
 
   /** The sign-in card's Sign in again, run by the model for the same reason as [startApproval]. */
   fun startSignInAgain(c: SetupComponent) {
-    scope.launch { restartable({ startSignInAgain(c) }) { signInAgain(c) } }
+    // Started again from the card waiting now, never the one this attempt began on: that one may be answered since.
+    scope.launch { restartable({ startSignInAgain(liveSignInCard(c)) }) { signInAgain(c) } }
+  }
+
+  /**
+   * The sign-in card a sign-in for [c]'s grant answers: the newest one in Coach's thread still waiting for that grant, else [c].
+   * A sign-in can outlive its card, since a vendor's page waits up to an hour. Meanwhile the card can be answered ("Not now") and
+   * Coach can show a new one for the same grant, and an answer to the old card is refused (409), which left the new card on
+   * "Sign in" after a sign-in that worked (seen on 7 Dec).
+   */
+  internal fun liveSignInCard(c: SetupComponent): SetupComponent {
+    val grant = c.grant ?: return c
+    val taken = _state.value.cardsTaken
+    return _state.value.coachComponents.lastOrNull {
+      it.component.type == "sign_in" && it.component.grant == grant && it.answer == null && it.ref !in taken
+    }?.component ?: c
   }
 
   /** A taf page's Sign in again (a connection its vendor signed out), run by the model for the same reason. */
@@ -7168,16 +7186,19 @@ class AppModel(
     val grantId = c.grant ?: return
     // The sign-in card shows no terms: it approves the grant as the app last showed it.
     note(c.id, null)
-    when (val result = connect(c.id, grantId, _state.value.grants.firstOrNull { it.id == grantId }?.digest)) {
-      is Connected.Done -> answerCard("sign_in", c.id, "signed in")
+    val result = connect(c.id, grantId, _state.value.grants.firstOrNull { it.id == grantId }?.digest)
+    // Answered on the card waiting now for this grant: Coach may have shown a new one while the vendor's page was open.
+    val card = liveSignInCard(c)
+    when (result) {
+      is Connected.Done -> answerCard("sign_in", card.id, "signed in")
       // Only an approval with a Card to confirm comes back already approved; a sign-in has none.
       is Connected.AlreadyApproved -> Unit
       is Connected.Failed -> {
         // A connection that takes no approval now (signed in already, or past approving): tafs cloud answers the card in the
         // person's words, never planque's status ("This connection is listed."). Where it can't be asked, the app's line stands.
-        if (result.notApprovable && notApprovableAnswered(c, grantId)) return
-        note(c.id, result.why)
-        answerCard("sign_in", c.id, "failed: " + result.told)
+        if (result.notApprovable && notApprovableAnswered(card, grantId)) return
+        note(card.id, result.why)
+        answerCard("sign_in", card.id, "failed: " + result.told)
       }
       Connected.Stopped -> Unit
     }
@@ -7720,6 +7741,15 @@ class AppModel(
       if (!gone && !needsConsent) _state.update { it.copy(cardErrors = it.cardErrors + (key to Words.Coach.cardAnswerNotSent(why = ErrorWords.of(e)))) }
       _state.update { it.copy(cardsAnswering = it.cardsAnswering - key) }
       readThread(chat)
+      // Refused as no longer waiting (409): the thread read again shows the card's own answer. A card it still shows waiting says
+      // its answer wasn't sent, in tafs cloud's words, never a silent return to its buttons (a sign-in that worked left the card on
+      // "Sign in" with nothing said, 7 Dec).
+      if (gone && generation == accountGeneration) {
+        val now = if (coach) _state.value.coachComponents else _state.value.tafCards[chat].orEmpty()
+        if (now.any { it.ref == key && it.answer == null }) {
+          _state.update { it.copy(cardErrors = it.cardErrors + (key to Words.Coach.cardAnswerNotSent(why = ErrorWords.of(e)))) }
+        }
+      }
       return false
     } finally {
       // Whatever comes after (the thread read, following the run), the answer is no longer on its way once tafs cloud has
