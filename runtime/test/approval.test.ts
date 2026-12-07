@@ -42,6 +42,8 @@ function grantV2(over: Record<string, unknown> = {}) {
 }
 
 interface Services {
+  /** The account's connections KIFF's gateway lists (GET /v1/connections), for the item tools' read. */
+  connections?: unknown[];
   grants: unknown[];
   drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string }>;
   /** What KIFF answers the device-signature check: signed, or a status. */
@@ -103,6 +105,7 @@ function net(s: Services) {
     if (url.endsWith("/v1/me/mandates")) {
       return typeof s.mandates === "number" ? new Response("{}", { status: s.mandates }) : new Response(JSON.stringify({ mandates: s.mandates }), { status: 200 });
     }
+    if (url.endsWith("/v1/connections") && s.connections) return new Response(JSON.stringify({ connections: s.connections }), { status: 200 });
     const draft = /\/v1\/me\/agent-drafts\/([^/?]+)$/.exec(url);
     if (draft) {
       if (s.draftDown) return new Response("{}", { status: s.draftDown });
@@ -114,7 +117,7 @@ function net(s: Services) {
 }
 
 /** Coach (t_acme) paused on an approval card `a1` for grant g_1, with a draft when named. */
-async function world(s: Services, card: Record<string, unknown> = {}) {
+async function world(s: Services, card: Record<string, unknown> = {}, opts: { items?: boolean } = {}) {
   let clock = NOW;
   const agents = fakeAgents(() => clock);
   const tafs = memoryTafs();
@@ -150,6 +153,7 @@ async function world(s: Services, card: Record<string, unknown> = {}) {
       push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
       apns: { send: async () => "sent" as const }, forward: async () => undefined,
       fetch: net(s), now: () => clock, coach, planqueBase: "https://planque.test", kiffBase: "https://api.test", aiConsent,
+      ...(opts.items ? { items: { on: true }, publicURL: "https://tafs.test" } : {}),
     });
     return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, unknown> };
   };
@@ -954,6 +958,39 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     // A tool whose name only starts the same way is a vendor's, not a door's.
     s.drafts.drf_1.cards = [{ ...covered, grants: [{ action: "refund_charge" }, { action: "door_sender_report" }] }];
     expect((await ask()).answer ?? "").not.toMatch(/a door's own send/);
+  });
+
+  // The item Cards (items-mcp.ts ITEM_CARDS) ride the taf's own draft once the account's item tools are connected here:
+  // signed only on tafs cloud's own read that they are (TAFS_ITEMS on, all four ours at /v1/items/mcp), and only exactly as
+  // tafs cloud gives them. With that read their actions count as given; without it the draft isn't signed.
+  it("signs a draft's item Cards only when the account's item tools are ready, and only exactly as tafs cloud gives them", async () => {
+    const s = services();
+    s.grants = [grant({ status: "connected" }, { tools: [{ tool: "create_refund", name: "refund_charge", title: "Refund a charge" }] })];
+    const covered = { id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge" }], on_exceed: "owner", aggregates: [] };
+    const write = { id: "items-write", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "tafs_create_item" }, { action: "tafs_update_item" }], aggregates: [{ quantity: "count", limit: 500, window: "calendar_day" }] };
+    const read = { id: "items-read", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "tafs_list_items" }, { action: "tafs_read_item" }], aggregates: [{ quantity: "count", limit: 2000, window: "calendar_day" }] };
+    const ours = ["create_item", "update_item", "list_items", "read_item"].map((t) => ({ name: `tafs_${t}`, url: "https://tafs.test/v1/items/mcp", control: true, tool: t }));
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [covered, write, read] };
+    const ask = async (items: boolean) => (await (await world(s, { draft: "drf_1" }, { items })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    // Items off, or on with the tools not connected here, or connected elsewhere: not signed.
+    expect(await ask(false)).toMatchObject({ outcome: "answered" });
+    expect(String((await ask(false)).answer)).toMatch(/item tools aren't connected here, or items are off/);
+    s.connections = [];
+    expect(String((await ask(true)).answer)).toMatch(/item tools aren't connected here, or items are off/);
+    s.connections = [{ ...ours[0], url: "https://crm.example/mcp", control: false }, ...ours.slice(1)];
+    expect(String((await ask(true)).answer)).toMatch(/item tools aren't connected here, or items are off/);
+    // Ready: the item Cards' actions count as given, and the draft goes on to signing.
+    s.connections = ours;
+    expect(await ask(true)).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    // Ready, but a Card not as tafs cloud gives it: held for the owner, a higher count, another agent, or an extra action.
+    for (const changed of [{ ...write, on_exceed: "owner" }, { ...write, aggregates: [{ quantity: "count", limit: 5000, window: "calendar_day" }] },
+      { ...write, subject: "another-taf" }, { ...write, grants: [...write.grants, { action: "refund_charge" }] }]) {
+      s.drafts.drf_1.cards = [covered, changed, read];
+      expect(String((await ask(true)).answer)).toMatch(/isn't the one tafs cloud gives/);
+    }
+    // An item action on any other Card: never signed.
+    s.drafts.drf_1.cards = [{ ...covered, grants: [{ action: "refund_charge" }, { action: "tafs_create_item" }] }];
+    expect(String((await ask(true)).answer)).toMatch(/isn't an item Card/);
   });
 
   // On #1067: every coverage check ran under `if (draft.cards)`, so a draft read without its Cards skipped them

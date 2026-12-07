@@ -1,3 +1,4 @@
+import { ITEM_ACTIONS, itemCardsRefusal } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { grantSuffix, isCheckoutPay, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection } from "./rules.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
@@ -244,7 +245,15 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     if (renamed) {
       return { outcome: "answered", answer: `failed: the Card covers "${renamed.action}", but this taf's connection gives that tool as "${renamed.name}": "${renamed.action}" is another connection's name in KIFF, so it isn't signed. Draft it again with "${renamed.name}" in its place.`, note: W.registeredName(renamed.action, renamed.name), code: "vendor_name" };
     }
-    const stray = strayAction(grant, others, draft.cards, inForce);
+    // The item Cards (items-mcp.ts): signed only on tafs cloud's own read that the account's item tools are ready, and
+    // only exactly as tafs cloud gives them, for this draft's own agent. With that read, their actions count as given.
+    const itemsReady = ctx.itemsReady ? await ctx.itemsReady().catch(() => false) : false;
+    const items = itemCardsRefusal(draft.cards, draft.agent, itemsReady);
+    if (items) {
+      const first = ITEM_ACTIONS[0]!;
+      return { outcome: "answered", answer: `failed: ${items}, so the draft isn't signed. Draft it again without the item Cards, or with them exactly as tafs cloud gives them.`, note: W.stray(first), code: "item_cards" };
+    }
+    const stray = strayAction(grant, others, draft.cards, itemsReady ? new Set([...inForce, ...ITEM_ACTIONS]) : inForce);
     if (stray) {
       return { outcome: "answered", answer: `failed: the Card covers "${stray}", which no connection of this taf gives it, so it isn't signed. Draft it again over the taf's connected tools only.`, note: W.stray(stray), code: "stray" };
     }
@@ -1182,6 +1191,11 @@ export interface DecideContext {
    * AI pictures of websites (planque's `look`) is approved only then. Unset, or a read that fails, reads as no.
    */
   pictures?: () => Promise<boolean>;
+  /**
+   * Whether the account's item tools are ready (TAFS_ITEMS on, and itemToolsPlan on tafs cloud's own read of KIFF's
+   * connections clean): a draft's item Cards are signed only then. Unset, or a read that fails, reads as not ready.
+   */
+  itemsReady?: () => Promise<boolean>;
   /**
    * Whether a connected grant's added tools with the Card's draft over them are asked as one signature
    * (`tools_and_cards`): on once planque takes the paired approve and declares an addition's tools to KIFF while they wait.

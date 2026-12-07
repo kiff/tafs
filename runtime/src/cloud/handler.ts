@@ -51,7 +51,7 @@ import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAp
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./calendar.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
-import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, accountConnectionsAndChromes, grantTools, browserLine, chromeLine, qontoLine, tafPageSites } from "./connections.js";
+import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, accountConnectionsAndChromes, grantTools, browserLine, chromeLine, qontoLine, tafPageSites } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
 import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
@@ -64,7 +64,7 @@ import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, shownToMembers, type StoredItem, tafReach } from "./items.js";
-import { serveItemsMCP } from "./items-mcp.js";
+import { itemToolsPlan, serveItemsMCP } from "./items-mcp.js";
 import { allItems, getItem, listItems, removeItems } from "./items-store.js";
 import { libraryAnswer } from "./doors/library.js";
 import { markWelcomeSeen, welcomeOf } from "./welcome.js";
@@ -5398,6 +5398,20 @@ async function coachGoesOn(event: HTTPEvent, me: KIFFIdentity, session: string, 
   return run ? { run: run.id, session: run.session } : undefined;
 }
 
+/**
+ * Whether the account's item tools are ready, on tafs cloud's own read: TAFS_ITEMS on, and every one of the four
+ * connected at this server's /v1/items/mcp, control-marked, for its own tool (itemToolsPlan: none missing, none taken).
+ * A read that fails reads as not ready.
+ */
+async function itemsReadyFor(event: HTTPEvent, deps: Deps): Promise<boolean> {
+  if (!deps.items?.on) return false;
+  const host = event.headers?.host ?? event.headers?.Host;
+  const self = deps.publicURL ?? (host ? `https://${host}` : "");
+  if (!self) return false;
+  const plan = itemToolsPlan(await gatewayConnections(bearer(event), deps.fetch, deps.kiffGateway), `${self}/v1/items/mcp`);
+  return !plan.taken && plan.missing.length === 0;
+}
+
 /** An approval's decision and report (kiff/tafs#413) need the ask store, planque and the phone's read proof. */
 function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component: string, deps: Deps): import("./approval.js").DecideContext {
   if (!deps.coach) throw new HTTPError(503, "approvals aren't set up here");
@@ -5412,6 +5426,8 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     toolsAndCards: process.env.TAFS_TOOLS_AND_CARDS === "on",
     // A browser connection that takes pictures is approved only under the account's picture yes (consent version 3).
     pictures: async () => (await accountPicturesYes(deps.coach, me.tenantID)) !== undefined,
+    // A draft's item Cards are signed only when items are on and the account's item tools are ours at this server.
+    itemsReady: async () => itemsReadyFor(event, deps),
     // The prompt names the taf being set up, by its name: the card is Coach's, so not `taf`'s.
     tafName: async (agent) => (agent ? (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent)?.name : undefined),
     // A removed taf's agent is never approved over (connections.ts removedAgent), read with the person's session.
@@ -6029,15 +6045,17 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
     }
   }
   const entry = entryOf(text);
-  const [state, held, live] = await Promise.all([coachStartState(me, event, deps), entry === "door" ? { lines: [], guides: [] } : startConnections(me, event, deps),
+  const [state, held, live, , , itemsReady] = await Promise.all([coachStartState(me, event, deps), entry === "door" ? { lines: [], guides: [] } : startConnections(me, event, deps),
     // The skills at the versions Coach's live definition names: kiff/agents loads no other (asNamed).
     deps.agents.getAgent(me.tenantID, taf.id).catch(() => undefined),
     // Beside the start's reads, never after them: a chat's first words wait on none of it (#574).
-    keepAccountNames(me, deps), keepLanguage(me.tenantID, lang, deps)]);
+    keepAccountNames(me, deps), keepLanguage(me.tenantID, lang, deps),
+    // Whether the account's item tools are ready, on tafs cloud's own read: only then is Coach told so (ITEM_TOOLS_LINE).
+    deps.items?.on ? itemsReadyFor(event, deps).catch(() => false) : Promise.resolve(false)]);
   const skills = asNamed(startSkills(entry, state), live?.skills);
   if (skills.length) at.skills = skills;
   // Room is kept for the lines that go in after it (the language, the time zone): the whole start fits kiff/agents' bound.
-  return withConnections(text, held.lines, me.companyName, held.guides, START_TARGET - START_LINES_ROOM);
+  return withConnections(text, held.lines, me.companyName, held.guides, START_TARGET - START_LINES_ROOM, itemsReady ? [ITEM_TOOLS_LINE] : []);
 }
 
 /** How long tafs cloud keeps an account's company name, read from KIFF with a person's session: a quarter. */

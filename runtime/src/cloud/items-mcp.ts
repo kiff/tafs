@@ -76,7 +76,69 @@ export const ITEM_TOOLS = [
  * Card line naming one can never name a vendor's tool of the bare name; the upstream tool stays this server's own. One
  * set per account: each call is bound to its taf by KIFF's permit (its subject), never by the name.
  */
-export const ITEM_CONNECTIONS = ITEM_TOOLS.map((t) => ({ name: `tafs_${t.name}`, tool: t.name, read: "annotations" in t }));
+export function itemConnectionOf(t: { name: string; annotations?: { readOnlyHint?: boolean } }): { name: string; tool: string; read: boolean } {
+  // A read by its own read-only hint, never by having any annotation: a write given another hint stays a write.
+  return { name: `tafs_${t.name}`, tool: t.name, read: t.annotations?.readOnlyHint === true };
+}
+export const ITEM_CONNECTIONS = ITEM_TOOLS.map((t) => itemConnectionOf(t as { name: string; annotations?: { readOnlyHint?: boolean } }));
+
+/** The item tools' actions in KIFF: what an item Card grants, and nothing else does. */
+export const ITEM_ACTIONS: readonly string[] = ITEM_CONNECTIONS.map((t) => t.name);
+
+/**
+ * The item Cards a taf's own draft carries once the account's item tools are connected (draft-the-card): the writes
+ * and the reads apart, so reads never use up the writes' count, each refused past its count and never held for the owner.
+ * tafs cloud's own limits (ITEM_LIMITS: per run, per minute, per taf) bind first.
+ */
+export const ITEM_CARDS = [
+  { id: "items-write", actions: ["tafs_create_item", "tafs_update_item"], limit: 500 },
+  { id: "items-read", actions: ["tafs_list_items", "tafs_read_item"], limit: 2000 },
+] as const;
+
+/**
+ * Each item Card as draft-the-card writes it into a taf's draft, the one shape both it and itemCardsRefusal read: no
+ * `subject` or `domain`, since a KIFF draft is one agent's and KIFF shows its Cards with the draft's agent.
+ */
+export const ITEM_CARD_BODIES = ITEM_CARDS.map((c) => ({
+  id: c.id, on_exceed: "refuse", grants: c.actions.map((action) => ({ action })),
+  aggregates: [{ quantity: "count", limit: c.limit, window: "calendar_day" }],
+}));
+
+/**
+ * Why a taf's draft can't be signed for its item Cards, or nothing when it carries none or they're right. A draft that
+ * names an item action or an item Card is signed only when tafs cloud's own read says the account's item tools are
+ * ready (`ready`: items on, itemToolsPlan clean), and only with each item Card exactly as ITEM_CARDS has it, for the
+ * draft's own agent: no other grant, no condition, no hold, one daily count. An item action on any other Card is refused.
+ */
+export function itemCardsRefusal(cards: readonly unknown[], agent: string, ready: boolean): string | undefined {
+  const isItem = (a: unknown) => typeof a === "string" && ITEM_ACTIONS.includes(a.trim().toLowerCase());
+  const ids = new Set<string>(ITEM_CARDS.map((c) => c.id));
+  const touching = cards.filter((raw) => {
+    const c = raw as { id?: unknown; grants?: unknown };
+    return (typeof c.id === "string" && ids.has(c.id)) || (Array.isArray(c.grants) && c.grants.some((g) => isItem((g as { action?: unknown })?.action)));
+  });
+  if (!touching.length) return undefined;
+  if (!ready) return "the account's item tools aren't connected here, or items are off";
+  const seen = new Set<string>();
+  for (const raw of touching) {
+    const c = raw as { id?: unknown; subject?: unknown; domain?: unknown; on_exceed?: unknown; hold_expiry?: unknown; grants?: unknown; aggregates?: unknown };
+    const want = ITEM_CARDS.find((w) => w.id === c.id);
+    if (!want) return "an item action is on a Card that isn't an item Card";
+    if (seen.has(want.id)) return `the item Card ${want.id} is there twice`;
+    seen.add(want.id);
+    const grants = Array.isArray(c.grants) ? c.grants : [];
+    const actions = grants.map((g) => (g as { action?: unknown })?.action);
+    const plain = grants.every((g) => g && typeof g === "object" && Object.keys(g as object).every((k) => k === "action"));
+    const aggs = Array.isArray(c.aggregates) ? c.aggregates : [];
+    const agg = aggs[0] as { quantity?: unknown; limit?: unknown; window?: unknown } | undefined;
+    // KIFF shows a draft's Cards with the draft's agent and the gateway domain; one naming any other is refused.
+    const right = (c.subject === undefined || c.subject === agent) && (c.domain === undefined || c.domain === "gateway") && c.on_exceed === "refuse" && c.hold_expiry === undefined && plain
+      && actions.length === want.actions.length && want.actions.every((a) => actions.includes(a))
+      && aggs.length === 1 && agg?.quantity === "count" && agg.limit === want.limit && agg.window === "calendar_day";
+    if (!right) return `the item Card ${want.id} isn't the one tafs cloud gives`;
+  }
+  return undefined;
+}
 
 /**
  * What connecting the item tools at `url` (this server's /v1/items/mcp) still needs, from the account's connections:
