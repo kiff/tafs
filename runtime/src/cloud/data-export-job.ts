@@ -59,7 +59,7 @@ export interface DataExportStatus {
 }
 
 const isJob = (v: unknown): v is DataExportJob =>
-  typeof v === "object" && v !== null && typeof (v as DataExportJob).id === "string" && typeof (v as DataExportJob).subject === "string" && typeof (v as DataExportJob).at === "string";
+  typeof v === "object" && v !== null && typeof (v as DataExportJob).id === "string" && typeof (v as DataExportJob).subject === "string" && typeof (v as DataExportJob).at === "string" && typeof (v as DataExportJob).version === "number";
 
 /**
  * The person's tap (POST /v1/me/data-export): `access` is KIFF's answer, read now with their own session. One in progress
@@ -67,20 +67,26 @@ const isJob = (v: unknown): v is DataExportJob =>
  */
 export async function startDataExport(me: KIFFIdentity, access: Map<string, Access>, deps: DataExportDeps): Promise<DataExportStatus> {
   const now = deps.now?.() ?? new Date();
-  const kept = await deps.store.get(jobKey(me.tenantID, me.subject));
+  const key = jobKey(me.tenantID, me.subject);
+  const kept = await deps.store.get(key);
   if (isJob(kept) && kept.status === "preparing" && now.getTime() - Date.parse(kept.at) < DATA_EXPORT_STALE_MS) return { status: "preparing", at: kept.at };
+  const from = isJob(kept) ? kept.version : 0;
   const job: DataExportJob = {
     id: randomUUID(), tenant: me.tenantID, subject: me.subject, capabilities: [...me.capabilities],
     access: [...access].map(([agent, a]) => [agent, { use: a.use === true, oversee: a.oversee === true, manage: a.manage === true }]),
-    at: now.toISOString(), status: "preparing",
+    at: now.toISOString(), status: "preparing", version: from + 1,
   };
   const until = new Date(now.getTime() + DATA_EXPORT_KEPT_MS);
+  // One job per person: of two taps at once, one writes the record and the other answers that one.
+  if (!await deps.store.putAt(key, job, until, from)) {
+    const won = await deps.store.get(key);
+    return isJob(won) ? { status: won.status === "preparing" ? "preparing" : won.status, at: won.at } : { status: "none" };
+  }
   await deps.store.put(jobIdKey(job.tenant, job.id), { subject: job.subject }, until);
-  await deps.store.put(jobKey(job.tenant, job.subject), job, until);
   try {
     await deps.invoke({ data_export_job: { tenant: job.tenant, id: job.id } });
   } catch (err) {
-    await deps.store.put(jobKey(job.tenant, job.subject), { ...job, status: "failed", failed: "read" }, until);
+    await deps.store.putAt(key, { ...job, status: "failed", failed: "read", version: job.version + 1 }, until, job.version);
     throw err;
   }
   return { status: "preparing", at: job.at };
@@ -118,7 +124,7 @@ export async function runDataExport(payload: DataExportPayload, deps: DataExport
   if (!await deps.store.once(jobRunKey(tenant, id), until)) return refuse("ran");
   const fail = async (why: NonNullable<DataExportJob["failed"]>) => {
     log({ event: "data_export_failed", why });
-    await deps.store.put(jobKey(tenant, subject), { ...job, status: "failed", failed: why }, until);
+    await deps.store.putAt(jobKey(tenant, subject), { ...job, status: "failed", failed: why, version: job.version + 1 }, until, job.version);
     return { failed: why } as const;
   };
   let bytes: Buffer;
@@ -138,7 +144,7 @@ export async function runDataExport(payload: DataExportPayload, deps: DataExport
       method: made.upload.method ?? "PUT", headers: made.upload.headers ?? { "content-type": "application/zip" }, body: new Uint8Array(bytes),
     });
     if (!res.ok) return fail("store");
-    await deps.store.put(jobKey(tenant, subject), { ...job, status: "ready", export: made.export.id, size: bytes.length }, until);
+    await deps.store.putAt(jobKey(tenant, subject), { ...job, status: "ready", export: made.export.id, size: bytes.length, version: job.version + 1 }, until, job.version);
   } catch {
     return fail("store");
   }

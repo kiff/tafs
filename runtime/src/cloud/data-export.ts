@@ -75,6 +75,8 @@ export interface DataExportJob {
   /** The tap: nothing newer is exported. */
   at: string;
   status: "preparing" | "ready" | "failed";
+  /** Every write is conditional on it (CoachStore.putAt), so two taps at once make one job. */
+  version: number;
   /** kiff/agents' export, once its upload is done. */
   export?: string;
   size?: number;

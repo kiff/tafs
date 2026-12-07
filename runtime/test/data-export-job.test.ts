@@ -124,6 +124,20 @@ describe("Download my data: the job", () => {
     void second;
   });
 
+  it("makes one job of two taps at once, so one person never has two exports made", async () => {
+    const t = setup();
+    const both = await Promise.all([startDataExport(ana, new Map(), t.deps), startDataExport(ana, new Map(), t.deps)]);
+    expect(both).toEqual([{ status: "preparing", at: TAP }, { status: "preparing", at: TAP }]);
+    expect(t.invoked).toHaveLength(1);
+    // And again after a job is done: two new taps at once, still one more job.
+    await runDataExport(t.invoked[0] as never, t.deps);
+    t.later(60_000);
+    await Promise.all([startDataExport(ana, new Map(), t.deps), startDataExport(ana, new Map(), t.deps)]);
+    expect(t.invoked).toHaveLength(2);
+    await Promise.all(t.invoked.map((p) => runDataExport(p as never, t.deps)));
+    expect(t.createExport).toHaveBeenCalledTimes(2);
+  });
+
   it("takes only Lambda's own invoke: an event from the function URL with the job's body is refused", () => {
     const body = { data_export_job: { tenant: "t_acme", id: "00000000-0000-4000-8000-000000000000" } };
     expect(isDataExportJob(body)).toBe(true);
