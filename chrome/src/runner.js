@@ -454,8 +454,8 @@ export class Runner {
    * priority order, the highest winning (0.2.19):
    *   1. block every page and frame;
    *   2. allow the grant's sites, as `refuseURL` takes them (`fenceDomains`: one site each, never a local name or an address);
-   *   3. block the sensitive ones: `SENSITIVE.sites` by domain, and any host with a label that names a bank, a government or a
-   *      health account (`SENSITIVE_LABELS_URLS`, the same words `sensitive()` tests, over a few patterns Chrome can hold);
+   *   3. block the sensitive ones: `SENSITIVE.sites` by domain, and any host with a label that names a bank or adult content
+   *      (`SENSITIVE_LABELS_URLS`, the same words `sensitive()` tests, over a few patterns Chrome can hold);
    *   4. allow the sensitive sites the phone allowed by name, only within the grant's;
    *   5. block Chrome's own pages and the Web Store, which no grant opens, plain http, and any address with user info
    *      (`x@` before the host), which `refuseURL` refuses outright.

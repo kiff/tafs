@@ -298,7 +298,7 @@ const JOINED_CODE = { not_https: CODE.badURL, store: CODE.siteBlocked, incognito
 /**
  * Why the person's tab, joined to a run (docs/chrome.md, "A taf works where you are"), may not be worked on now: a step's code, or
  * null. Both gates at once: the run's own (`refuseURL`: the phone's signed sites, the sensitive sites it allowed) and Coach's
- * (`asideRefusal`: never a private tab, the store, a bank, payment or health site, even one the phone allowed, nor a site the
+ * (`asideRefusal`: never a private tab, the store, or a sensitive site, even one the phone allowed, nor a site the
  * person switched off).
  */
 export function joinedRefusal(tab, { sites, allowed = [], off = [] } = {}) {
