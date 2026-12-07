@@ -868,6 +868,12 @@
     <string name="chrome_pair_type_body">اكتب الأحرف الـ 25 التي تعرضها اللوحة الجانبية.</string>
     <string name="chrome_pair_type_instead">اكتب الرمز بدلًا من ذلك</string>
     <string name="chrome_paired">تم إقران %1$s.</string>
+    <string name="chrome_paired_setup">تم إقران Chrome الخاص بك. تستطيع tafs الخاصة بك العمل هناك على المواقع التي توافق عليها. لا تحتاج إلى تغيير أي شيء في Chrome.</string>
+    <string name="chrome_pictures_not_yet">لا تلتقط tafs الخاصة بك صورًا في Chrome بعد.</string>
+    <string name="chrome_pictures_off">صور الصفحات: متوقفة</string>
+    <string name="chrome_pictures_on">صور الصفحات: مفعّلة</string>
+    <string name="chrome_pictures_stop">لإيقافها، اسحب موافقتك في %1$s. يوقف ذلك أيضًا كل استخدام للذكاء الاصطناعي.</string>
+    <string name="chrome_pictures_turn_on">لتفعيلها، انتقل إلى %1$s.</string>
     <string name="chrome_profile_note">يعمل tafs في ملف Chrome خاص به. سجّل الدخول هناك فقط إلى المواقع التي تريد أن تستخدمها tafs لديك.</string>
     <string name="chrome_refused">استخدم Chrome آخر هذا الرمز فلم يتم إقران شيء. ابدأ من جديد.</string>
     <string name="chrome_release_allow">السماح بهذا الملء</string>
@@ -1145,6 +1151,7 @@
     <string name="common_show_the_list">عرض القائمة</string>
     <string name="common_starting">جارٍ البدء…</string>
     <string name="common_try_again">حاول مرة أخرى</string>
+    <string name="common_whats_next">الخطوات التالية:</string>
     <string name="common_you">أنت</string>
     <string name="common_you_signed_out">لقد سجّلت الخروج.</string>
     <string name="connect_another_approval">تجري موافقة أخرى الآن. وافق على هذه عندما تنتهي.</string>

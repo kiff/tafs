@@ -802,6 +802,12 @@
     <string name="chrome_pair_type_body">Zadajte 25 znakov, ktoré zobrazuje bočný panel.</string>
     <string name="chrome_pair_type_instead">Zadať kód</string>
     <string name="chrome_paired">%1$s je spárovaný.</string>
+    <string name="chrome_paired_setup">Váš Chrome je spárovaný. Vaše tafy v ňom môžu pracovať na weboch, ktoré schválite. V Chrome nemusíte nič meniť.</string>
+    <string name="chrome_pictures_not_yet">Vaše tafy v Chrome zatiaľ obrázky nerobia.</string>
+    <string name="chrome_pictures_off">Obrázky stránok: vypnuté</string>
+    <string name="chrome_pictures_on">Obrázky stránok: zapnuté</string>
+    <string name="chrome_pictures_stop">Ak ich chcete zastaviť, odvolajte súhlas v %1$s. Tým sa zastaví aj všetko používanie AI.</string>
+    <string name="chrome_pictures_turn_on">Zapnete ich v %1$s.</string>
     <string name="chrome_profile_note">tafs pracuje vo vlastnom profile Chromu. Prihláste sa v ňom len na weby, ktoré majú vaše tafy používať.</string>
     <string name="chrome_refused">Tento kód použil iný Chrome, takže sa nič nespárovalo. Začnite znova.</string>
     <string name="chrome_release_allow">Povoliť toto vyplnenie</string>
@@ -1079,6 +1085,7 @@
     <string name="common_show_the_list">Zobraziť zoznam</string>
     <string name="common_starting">Spúšťam…</string>
     <string name="common_try_again">Skúsiť znova</string>
+    <string name="common_whats_next">Čo ďalej:</string>
     <string name="common_you">Vy</string>
     <string name="common_you_signed_out">Odhlásili ste sa.</string>
     <string name="connect_another_approval">Prebieha iné schválenie. Toto schváľte, keď skončí.</string>

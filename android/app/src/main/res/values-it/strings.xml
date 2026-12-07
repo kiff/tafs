@@ -736,6 +736,12 @@
     <string name="chrome_pair_type_body">Inserisci i 25 caratteri che mostra il pannello laterale.</string>
     <string name="chrome_pair_type_instead">Inserisci il codice</string>
     <string name="chrome_paired">%1$s è associato.</string>
+    <string name="chrome_paired_setup">Il tuo Chrome è associato. I tuoi taf possono lavorarci sui siti che approvi. Non devi cambiare nulla in Chrome.</string>
+    <string name="chrome_pictures_not_yet">I tuoi taf non scattano ancora immagini in Chrome.</string>
+    <string name="chrome_pictures_off">Immagini delle pagine: disattivate</string>
+    <string name="chrome_pictures_on">Immagini delle pagine: attive</string>
+    <string name="chrome_pictures_stop">Per fermarle, ritira il tuo consenso in %1$s. Questo ferma anche ogni uso dell\'IA.</string>
+    <string name="chrome_pictures_turn_on">Per attivarle, vai in %1$s.</string>
     <string name="chrome_profile_note">tafs lavora in un proprio profilo di Chrome. Lì accedi solo ai siti che vuoi far usare ai tuoi tafs.</string>
     <string name="chrome_refused">Un altro Chrome ha usato questo codice, quindi non è stato associato nulla. Ricomincia.</string>
     <string name="chrome_release_allow">Consenti questa compilazione</string>
@@ -1013,6 +1019,7 @@
     <string name="common_show_the_list">Mostra l\'elenco</string>
     <string name="common_starting">Avvio…</string>
     <string name="common_try_again">Riprova</string>
+    <string name="common_whats_next">Prossimi passi:</string>
     <string name="common_you">Tu</string>
     <string name="common_you_signed_out">Sei uscito dall\'account.</string>
     <string name="connect_another_approval">Un\'altra approvazione è in corso. Approva questa quando è terminata.</string>
