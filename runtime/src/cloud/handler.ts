@@ -9073,19 +9073,28 @@ async function needTaf(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
   if (!(await managesTaf(event, me, taf, deps))) throw new HTTPError(403, "you can change only the tafs you manage: an editor, the ones they made");
 }
 
-/** Account events as the person sees them: who wrote to a door only for the tafs they manage. */
+/**
+ * Account events as the person sees them, as the taf's page has it: a taf's events only for someone KIFF says may use
+ * or oversee it (an account-wide event, Coach's, one of a taf being set up or of one since removed, for everyone), and
+ * who wrote to a door only for the tafs they manage. A KIFF that can't be read leaves the account-wide ones alone.
+ */
 async function doorEventsFor(event: HTTPEvent, me: KIFFIdentity, events: AccountEvent[], deps: Deps): Promise<AccountEvent[]> {
-  if (!events.some((e) => e.from !== undefined)) return events;
+  if (!events.some((e) => e.taf !== undefined || e.from !== undefined)) return events;
   const [tafs, access] = await Promise.all([
     deps.tafs.list(me.tenantID),
     readAccess(bearer(event), deps.fetch, deps.kiffBase).catch(() => undefined),
   ]);
-  const agentOf = new Map(tafs.map((t) => [t.id, t.kiffAgent]));
-  const manages = (taf?: string) => {
-    const agent = taf ? agentOf.get(taf) : undefined;
+  const byId = new Map(tafs.map((t) => [t.id, t]));
+  const sees = (id?: string) => {
+    const t = id ? byId.get(id) : undefined;
+    if (!t || t.job === SETUP_JOB || !t.kiffAgent) return true;
+    return access !== undefined && listable(access, t.kiffAgent);
+  };
+  const manages = (id?: string) => {
+    const agent = id ? byId.get(id)?.kiffAgent : undefined;
     return agent ? access?.get(agent)?.manage === true : me.capabilities.includes("cards.manage");
   };
-  return events.map((e) => (e.from === undefined || manages(e.taf) ? e : (({ from: _, ...rest }) => rest)(e)));
+  return events.filter((e) => sees(e.taf)).map((e) => (e.from === undefined || manages(e.taf) ? e : (({ from: _, ...rest }) => rest)(e)));
 }
 
 /** Who a session is read as: the person, except a door's chat, which the thread shows as tafs cloud. */
