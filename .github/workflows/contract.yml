@@ -12,9 +12,9 @@ name: Contract
 on:
   push:
     branches: [main]
-    paths: ["contracts/**", "scripts/vector_coverage.py", "scripts/test_vector_coverage.py", "scripts/bidi_rtl_table.py", "chrome/src/bidi-r-al.js", ".github/workflows/contract.yml"]
+    paths: ["contracts/**", "scripts/vector_coverage.py", "scripts/test_vector_coverage.py", "scripts/bidi_rtl_table.py", "scripts/test_bidi_rtl_table.py", "chrome/src/bidi-r-al.js", ".github/workflows/contract.yml"]
   pull_request:
-    paths: ["contracts/**", "scripts/vector_coverage.py", "scripts/test_vector_coverage.py", "scripts/bidi_rtl_table.py", "chrome/src/bidi-r-al.js", ".github/workflows/contract.yml"]
+    paths: ["contracts/**", "scripts/vector_coverage.py", "scripts/test_vector_coverage.py", "scripts/bidi_rtl_table.py", "scripts/test_bidi_rtl_table.py", "chrome/src/bidi-r-al.js", ".github/workflows/contract.yml"]
   schedule:
     - cron: "41 2 * * *"
   workflow_dispatch:
@@ -49,6 +49,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -I scripts/bidi_rtl_table.py --check
+      - run: python3 -m unittest scripts/test_bidi_rtl_table.py
 
   coach-result-fields:
     runs-on: ubuntu-latest

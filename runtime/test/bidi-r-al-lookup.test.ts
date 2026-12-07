@@ -11,7 +11,9 @@ const inTable = (cp: number) => table.ranges.some(([first, last]) => first <= cp
 
 describe("the bidi class R and AL lookup (push.ts), at every range's ends", () => {
   it("reads the table's ranges as sorted and apart", () => {
-    expect(table.ranges.length).toBeGreaterThan(100);
+    // 55 at Unicode 15.1: the right-to-left blocks are whole, their unassigned code points in them by @missing.
+    expect(table.ranges.length).toBeGreaterThan(40);
+    expect(inTable(0x05d0) && inTable(0x0627) && inTable(0x05c8) && !inTable(0x0660)).toBe(true);
     table.ranges.forEach(([first, last], i) => {
       expect(first).toBeLessThanOrEqual(last);
       if (i > 0) expect(first).toBeGreaterThan((table.ranges[i - 1] as [number, number])[1] + 1);
