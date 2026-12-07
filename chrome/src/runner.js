@@ -1306,7 +1306,7 @@ export class Runner {
     try {
       // Without what is in the fields, and without the text of an editable region: what the person typed is not the taf's.
       run.handedOver = true; // every structured read from now on leaves editables out
-      const read = await this.read(run, 0, { withoutEditable: true });
+      const read = await this.read(run, 0, { withoutEditable: true, ran: true });
       // On a page that takes a payment, only the checkout's facts go back: no text at all, since a card preview can redraw what
       // the person typed (the expiry, the security code) as the page's own text. That's a checkout read, a payment frame, a
       // card field on the page itself (a checkout with no single total still has one), or a hand-over that began on any of those.
@@ -1435,10 +1435,6 @@ export class Runner {
         if (run.stepping === tabId) run.stepping = null;
       }
     }
-    // A Stop, or a Pause (the person's own click or key in the tab), while the page loaded: the step says so at once, in the
-    // run's own words, and the taf waits for Resume. Read on, it would have answered a page the person had taken over.
-    if (run.stopped) return { error: { code: "stopped" } };
-    if (run.paused) return { error: { code: PAUSE_CODES[run.paused] || "paused_by_owner" } };
     return this.read(run);
   }
 
@@ -1655,7 +1651,23 @@ export class Runner {
     return res && res.result;
   }
 
+  /**
+   * A Stop, or a Pause (the person's own click or key in the tab, or their Pause), that came while a step loaded its page: the
+   * step says so at once, in the run's own words, and the taf waits for Resume. Read on, it would answer a page the person had
+   * taken over. That's for the steps that change nothing (open, read, read_page, find): tried again on Resume, they do the same.
+   * Not after an act, a back or a view act (or the person's own Done on a hand-over): its effect happened, and a pause answer
+   * would tell planque it didn't (chromeNotRun), so a taf could click, go back or sort again; it answers the page as it is.
+   */
+  heldNow(run, ran) {
+    if (ran) return null;
+    if (run.stopped) return { error: { code: "stopped" } };
+    if (run.paused) return { error: { code: PAUSE_CODES[run.paused] || "paused_by_owner" } };
+    return null;
+  }
+
   async read(run, offset = 0, opts = {}) {
+    const held = this.heldNow(run, opts.ran);
+    if (held) return held;
     if (run.tab == null) return { error: { code: "no_page" } };
     const tab = await this.chrome.tabs.get(run.tab);
     const refused = refuseURL(tab.url || "", run.sites, run.allowed);
@@ -1742,7 +1754,7 @@ export class Runner {
     } finally {
       run.backing = null;
     }
-    return this.read(run);
+    return this.read(run, 0, { ran: true });
   }
 
   async act(run, step) {
@@ -1802,7 +1814,7 @@ export class Runner {
       run.stepping = null;
       run.stepError = null;
     }
-    return this.read(run);
+    return this.read(run, 0, { ran: true });
   }
 
   /**
@@ -1810,6 +1822,8 @@ export class Runner {
    * `{find}`. Checked as a read is: a tab, on the run's sites, still the run's. The latest is kept for a view act.
    */
   async readTree(run, o) {
+    const held = this.heldNow(run, o.ran);
+    if (held) return held;
     if (run.tab == null) return { error: { code: "no_page" } };
     const tab = await this.chrome.tabs.get(run.tab);
     const refused = refuseURL(tab.url || "", run.sites, run.allowed);
@@ -1911,7 +1925,7 @@ export class Runner {
       const after = await this.chrome.tabs.get(tabId).catch(() => null);
       const moved = !!after && !sameAddress(after.url || "", before.url || "");
       if (moved && v.kind !== "link" && cartPath(after.url || "")) return { error: { code: "refused_word" } };
-      const read = await this.readTree(run, {});
+      const read = await this.readTree(run, { ran: true });
       if (sent) return { error: { code: "sent_data" } };
       if (read.error) return read;
       return { page: { ...read.page, in_address: moved } };

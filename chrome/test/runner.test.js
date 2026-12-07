@@ -3457,6 +3457,7 @@ test("a pause while an open's page loads answers paused_by_owner at once, and no
     return t;
   };
   assert.deepEqual(await s.r.handle(step()), { error: { code: "stopped" } });
+  assert.ok(s.polls() < 10, "the page wait ended at the Stop; polls: " + s.polls());
 });
 
 test("a run that ends leaves no tab of its own still on its blank page; a tab that loaded the taf's page stays, done", async () => {
@@ -3496,4 +3497,115 @@ test("a tab a finished run left shows no bar while another run works; a tab of t
   bars.length = 0;
   await r.queueBars();
   assert.deepEqual([...new Set(bars)].sort(), [working, 501].sort(), "the run's own tab and the person's page show it; the left tab doesn't");
+});
+
+// A pause that comes while a step that acted loads its page (a click, a back, a view act) is no answer for that step: the act
+// happened, and planque reads a pause code as a step that didn't run (chromeNotRun), so the taf would click, go back or sort
+// again on Resume. That step answers its page; only the steps that change nothing answer the pause.
+// A runner whose step timeouts (20 s) never come due here, as the act tests' (actOn).
+const patient = (c) => new Runner({ chrome: c, sleep: (ms) => (ms >= 15_000 ? new Promise(() => {}) : Promise.resolve()), paired: () => paired });
+
+function pausedMidLoad(c, r, starts) {
+  let loading = 0;
+  let begun = false;
+  const get = c.tabs.get;
+  c.tabs.get = async (id) => {
+    const t = await get(id);
+    if (!begun) return t;
+    loading++;
+    if (loading === 2) r.ownerInput(id);
+    return loading < 6 ? { ...t, status: "loading" } : t;
+  };
+  const exec = c.scripting.executeScript;
+  c.scripting.executeScript = async (o) => {
+    if (String(o.func || "").includes(starts)) begun = true;
+    return exec(o);
+  };
+  return () => loading;
+}
+
+test("a click whose page is still loading when the person pauses answers its page, never a pause the taf would click again on", async () => {
+  const c = fakeChrome({ page: PLAIN });
+  const r = patient(c);
+  await r.handle(step());
+  pausedMidLoad(c, r, "TafsPage.act");
+  const out = await r.handle(step({ id: "op2", op: "act", read_id: "rd_x", act: { kind: "click", ref: "c1" } }));
+  assert.equal(r.runs.get("run_1").paused, "owner", "the run is paused");
+  assert.ok(out.page, "the click happened: it answers the page, " + JSON.stringify(out));
+  // The run's next step is told the pause, as before.
+  assert.equal((await r.handle(step({ id: "op3", op: "read" }))).error.code, "paused_by_owner");
+});
+
+test("a back whose page is still loading when the person pauses answers its page, never a pause the taf would go back again on", async () => {
+  const c = fakeChrome();
+  const r = patient(c);
+  const A = "https://shop.example/a";
+  c.net = () => ({ status: 200, loads: [] }); // each page commits, so the run's trail holds A then B
+  await r.handle(step({ url: A }));
+  const b = await r.handle(step({ id: "op2", url: "https://shop.example/b" }));
+  c.tabs.goBack = async (id) => {
+    c.calls.push(["tabs.goBack", id]);
+    c.tabsMap.set(id, A);
+  };
+  let loading = 0;
+  const get = c.tabs.get;
+  c.tabs.get = async (id) => {
+    const t = await get(id);
+    if (!c.calls.some((x) => x[0] === "tabs.goBack")) return t;
+    loading++;
+    if (loading === 2) r.ownerInput(id);
+    return loading < 6 ? { ...t, status: "loading" } : t;
+  };
+  const out = await r.handle(step({ id: "op3", op: "act", read_id: b.page.read_id, act: { kind: "back" } }));
+  assert.equal(r.runs.get("run_1").paused, "owner", JSON.stringify(out));
+  assert.equal(out.page && out.page.url, A, JSON.stringify(out));
+});
+
+test("a view act whose page is still loading when the person pauses answers its page, never a pause the taf would sort again on", async () => {
+  const c = fakeChrome();
+  const r = patient(c);
+  await r.handle(step());
+  const read = (await r.handle(step({ id: "rp", op: "read_page" }))).page;
+  pausedMidLoad(c, r, "TafsPage.viewAct");
+  const out = await r.handle(view(read, { ref: "e0", kind: "select", choose: "Price" }));
+  assert.equal(r.runs.get("run_1").paused, "owner");
+  assert.equal(out.error, undefined, JSON.stringify(out.error));
+  assert.ok(out.page);
+});
+
+test("a structured read or a find on a run paused or stopped meanwhile answers that, and reads nothing", async () => {
+  const c = fakeChrome();
+  const r = runner(c);
+  await r.handle(step());
+  const run = r.runs.get("run_1");
+  r.pause("run_1");
+  const before = c.calls.filter((x) => x[0] === "page").length;
+  assert.deepEqual(await r.readTree(run, {}), { error: { code: "paused_by_owner" } });
+  assert.deepEqual(await r.readTree(run, { find: "Save" }), { error: { code: "paused_by_owner" } });
+  assert.deepEqual(await r.read(run), { error: { code: "paused_by_owner" } });
+  assert.equal(c.calls.filter((x) => x[0] === "page").length, before, "nothing of the page is read");
+  await r.stop("run_1");
+  assert.deepEqual(await r.readTree(run, {}), { error: { code: "stopped" } });
+  assert.deepEqual(await r.read(run), { error: { code: "stopped" } });
+});
+
+test("a tab of the person's that the run joined stays at the run's end, even on a blank page", async () => {
+  const { c, r } = await joining();
+  await r.handle(started());
+  assert.ok(r.runs.get("run_1").joined.has(THEIRS));
+  c.tabsMap.set(THEIRS, "about:blank");
+  await r.handle(started({ id: "op9", op: "close" }));
+  assert.ok(!c.calls.some((x) => x[0] === "tabs.remove" && [].concat(x[1]).includes(THEIRS)), "the person's tab is never closed");
+});
+
+test("an act with planque's wait nearly over reads its page at once: no look for a navigation past the reserve", async () => {
+  const c = fakeChrome({ page: PLAIN });
+  const clock = { at: 1_000_000 };
+  const waits = [];
+  const r = new Runner({ chrome: c, sleep: (ms) => (ms >= 15_000 ? new Promise(() => {}) : (waits.push(ms), Promise.resolve())), now: () => clock.at, paired: () => paired });
+  await r.handle(step());
+  waits.length = 0;
+  const out = await r.handle(step({ id: "op2", op: "act", read_id: "rd_x", act: { kind: "click", ref: "c1" } }), { startBy: clock.at + 3_000 });
+  assert.ok(out.page, JSON.stringify(out));
+  assert.equal(waits.filter((ms) => ms === 100).length, 0, "no 100 ms look once only the reserve is left");
 });

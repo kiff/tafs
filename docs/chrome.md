@@ -596,8 +596,11 @@ was done.
 - **A step answers while planque still waits for it.** The relay gives the runner the time planque stops waiting (`startBy`). A page
   that is still loading when only `ANSWER_RESERVE_MS` (5 s) of that is left is read as far as it got, so a heavy page (a shop
   behind its cookie banner) is never told to the taf as "Chrome didn't answer", which would end the run and open a new tab
-  on the next try. **A Pause or Stop while an open's page loads** ends the wait at once: the step is answered `paused_by_owner`
-  or `stopped`, and nothing of the page the person took over is read for the taf.
+  on the next try. **A Pause or Stop while a step loads its page** ends the wait at once. A step that changes nothing (an open, a
+  read, a structured read, a find) is then answered `paused_by_owner` or `stopped`, and nothing of the page the person took over
+  is read for the taf; tried again on Resume, it does the same. **A step that acted** (a click or other act, a back, a view act)
+  answers its page as it is: its effect happened, and a pause answer would tell planque it didn't, so the taf could click, go
+  back or sort again.
 - **A tab of the run's own still on its blank page closes when the run ends.** It shows nothing the taf did, so it doesn't stay
   in the "· done" group loading nothing.
 - **A page Chrome restores from its back-forward cache commits with no request,** so the network fence never sees it. A
