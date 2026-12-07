@@ -116,18 +116,26 @@ export function leftInEnglish(own: unknown, english: unknown, lang: string, path
 
 describe("a translated catalog leaves no line in English", () => {
   const english = wordsIn("en");
+  // Each language's lines left in English, worked out once and shared by both checks below.
+  const leftCache = new Map<string, string[]>();
+  const leftIn = (lang: string): string[] => {
+    let left = leftCache.get(lang);
+    if (!left) leftCache.set(lang, (left = leftInEnglish(writtenIn(lang as never), english, lang)));
+    return left;
+  };
   for (const lang of [...FULL_LANGUAGES, ...WHOLE_PARTIAL_LANGUAGES].filter((l) => l !== "en")) {
     it(`${lang} says each line in its own words`, () => {
       const allowed = SAME_AS_ENGLISH[lang] ?? {};
-      const left = leftInEnglish(writtenIn(lang), english, lang).filter((k) => !(k in allowed));
+      const left = leftIn(lang).filter((k) => !(k in allowed));
       expect(left, `${lang}: write these in ${lang}, or list them in SAME_AS_ENGLISH with the reason`).toEqual([]);
     });
   }
   it("lists only lines that are still the same as English", () => {
     const stale = Object.entries(SAME_AS_ENGLISH).flatMap(([lang, keys]) => {
-      const left = new Set(leftInEnglish(writtenIn(lang as never), english, lang));
+      const left = new Set(leftIn(lang));
       return Object.keys(keys).filter((k) => !left.has(k)).map((k) => `${lang} ${k}`);
     });
     expect(stale).toEqual([]);
-  });
+    // Run on its own (-t), it works out every listed language itself, so it gets more than vitest's 5 s.
+  }, 20_000);
 });
