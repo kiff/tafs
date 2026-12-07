@@ -64,7 +64,7 @@ final class TafResultTests: XCTestCase {
     }
 
     func testAnItemReadsLenientlyAndAResultThatDoesntCheckLeavesItsAnswer() throws {
-        let done = try XCTUnwrap(Run.read(try item("done", #"{"result": {"kind": "summary", "title": "", "spoken": {"short": "s"}, "body": {"text": "x"}}, "answer": "Plain‮ answer", "answer_cut": true}"#)))
+        let done = try XCTUnwrap(Run.read(try item("done", #"{"result": {"kind": "summary", "title": "", "spoken": {"short": "s"}, "body": {"text": "x"}}, "answer": "Plain\u202E answer", "answer_cut": true}"#)))
         XCTAssertNil(done.result)
         XCTAssertEqual(done.answer, "Plain answer")
         XCTAssertTrue(done.answerCut)
