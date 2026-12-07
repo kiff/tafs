@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s fait %2$s ; le maximum est %3$s.</string>
     <string name="attachment_wrong_kind">%1$s ne peut pas être joint. Seuls les photos, PDF, fichiers texte, CSV, Markdown, Word et Excel peuvent l\'être.</string>
     <string name="billing_admin_adds_tasks">Seul l\'administrateur du compte ajoute des tâches.</string>
+    <string name="billing_almost_app_store">L\'App Store a reçu votre paiement. Votre forfait commence dès que KIFF l\'ajoute.</string>
+    <string name="billing_almost_play">Google Play a reçu votre paiement. Votre forfait commence dès que KIFF l\'ajoute.</string>
+    <string name="billing_almost_title">Presque fini</string>
     <string name="billing_another_account">Cet achat appartient à un autre compte tafs sur ce compte Google : rien n\'a été ajouté ici.</string>
     <string name="billing_another_account_apple_id">Cet achat appartient à un autre compte tafs sur cet identifiant Apple : rien n\'a été ajouté ici.</string>
     <string name="billing_app_store_could_not_confirm">L\'App Store n\'a pas pu confirmer l\'achat.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Facturé par Google Play</string>
     <string name="billing_by_kiff">Facturé par KIFF</string>
     <string name="billing_cancel_any_time_least_day">Annulez à tout moment, au moins un jour avant le renouvellement, dans les Abonnements de votre compte Apple.</string>
+    <string name="billing_confirmed_start">Les crédits commencent aujourd\'hui.</string>
+    <string name="billing_confirmed_title">Vous avez maintenant %1$s</string>
     <string name="billing_confirming_purchase">Confirmation de l\'achat…</string>
     <string name="billing_contact_support">KIFF ne peut pas ajouter cet achat à ce compte. Vous l\'avez payé : contactez l\'assistance à support@kiff.dev et nous réglerons le problème.</string>
     <string name="billing_conversation_goes_plan_tools_being">Au fil de la conversation, le plan, les apps en cours de connexion et la Card du taf s\'affichent ici.</string>
@@ -958,6 +963,7 @@
     <string name="coach_the_vendor">le fournisseur</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Donner ses outils à Coach</string>
+    <string name="coach_tools_give_elsewhere">Donnez-les depuis votre téléphone</string>
     <string name="coach_tools_giving">Attribution…</string>
     <string name="coach_tools_title">Outils de Coach</string>
     <string name="coach_tools_write_after">Approuvez d\'abord les outils de Coach, puis vous pourrez écrire.</string>

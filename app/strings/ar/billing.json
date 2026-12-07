@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "لا يضيف المهام إلا مسؤول الحساب.",
+  "billing.almost_app_store": "استلم App Store دفعتك. تبدأ خطتك بمجرد أن تضيفها KIFF.",
+  "billing.almost_play": "استلم Google Play دفعتك. تبدأ خطتك بمجرد أن تضيفها KIFF.",
+  "billing.almost_title": "أوشكنا على الانتهاء",
   "billing.another_account": "هذه العملية تخص حساب tafs آخر على حساب Google هذا، لذا لم تتم إضافة شيء هنا.",
   "billing.another_account_apple_id": "هذه العملية تخص حساب tafs آخر على معرّف Apple هذا، لذا لم تتم إضافة شيء هنا.",
   "billing.app_store_could_not_confirm": "تعذّر على App Store تأكيد عملية الشراء.",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "تتم المحاسبة عبر Google Play",
   "billing.by_kiff": "تتم المحاسبة عبر KIFF",
   "billing.cancel_any_time_least_day": "يمكنك الإلغاء في أي وقت، قبل التجديد بيوم على الأقل، من «الاشتراكات» في حساب Apple الخاص بك.",
+  "billing.confirmed_start": "تبدأ أرصدتك اليوم.",
+  "billing.confirmed_title": "أنت الآن على خطة {plan}",
   "billing.confirming_purchase": "جارٍ تأكيد عملية الشراء…",
   "billing.contact_support": "لا يستطيع KIFF إضافة هذه العملية إلى هذا الحساب. لقد دفعت ثمنها، فتواصل مع الدعم على support@kiff.dev وسنحل الأمر.",
   "billing.conversation_goes_plan_tools_being": "مع تقدّم المحادثة، تظهر هنا الخطة والتطبيقات التي يجري ربطها وCard الخاصة بالـ taf.",

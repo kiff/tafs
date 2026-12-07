@@ -192,6 +192,9 @@
     <string name="attachment_too_large">%1$s berukuran %2$s; batas maksimalnya %3$s.</string>
     <string name="attachment_wrong_kind">%1$s tidak dapat dilampirkan. Yang bisa dilampirkan: foto, PDF, teks, CSV, Markdown, serta file Word dan Excel.</string>
     <string name="billing_admin_adds_tasks">Hanya admin akun yang menambahkan tugas.</string>
+    <string name="billing_almost_app_store">App Store sudah menerima pembayaran Anda. Paket Anda mulai begitu KIFF menambahkannya.</string>
+    <string name="billing_almost_play">Google Play sudah menerima pembayaran Anda. Paket Anda mulai begitu KIFF menambahkannya.</string>
+    <string name="billing_almost_title">Hampir selesai</string>
     <string name="billing_another_account">Pembelian ini milik akun tafs lain di akun Google ini, jadi tidak ada yang ditambahkan di sini.</string>
     <string name="billing_another_account_apple_id">Pembelian ini milik akun tafs lain di Apple ID ini, jadi tidak ada yang ditambahkan di sini.</string>
     <string name="billing_app_store_could_not_confirm">App Store tidak dapat mengonfirmasi pembelian.</string>
@@ -213,6 +216,8 @@
     <string name="billing_by_google_play">Ditagih oleh Google Play</string>
     <string name="billing_by_kiff">Ditagih oleh KIFF</string>
     <string name="billing_cancel_any_time_least_day">Batalkan kapan saja, minimal sehari sebelum diperpanjang, di Langganan akun Apple Anda.</string>
+    <string name="billing_confirmed_start">Kredit mulai hari ini.</string>
+    <string name="billing_confirmed_title">Anda kini memakai paket %1$s</string>
     <string name="billing_confirming_purchase">Mengonfirmasi pembelian…</string>
     <string name="billing_contact_support">KIFF tidak dapat menambahkan pembelian ini ke akun ini. Anda sudah membayarnya, jadi hubungi dukungan di support@kiff.dev dan kami akan menyelesaikannya.</string>
     <string name="billing_conversation_goes_plan_tools_being">Seiring percakapan berjalan, paket, aplikasi yang sedang dihubungkan, dan Card taf muncul di sini.</string>
@@ -925,6 +930,7 @@
     <string name="coach_the_vendor">vendor</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Beri Coach alatnya</string>
+    <string name="coach_tools_give_elsewhere">Berikan di ponsel Anda</string>
     <string name="coach_tools_giving">Memberikan…</string>
     <string name="coach_tools_title">Alat Coach</string>
     <string name="coach_tools_write_after">Setujui alat Coach dulu, lalu Anda bisa menulis.</string>

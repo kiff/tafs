@@ -230,6 +230,9 @@ object Words {
   }
   object Billing {
     val adminAddsTasks: String get() = Res.s(R.string.billing_admin_adds_tasks)
+    val almostAppStore: String get() = Res.s(R.string.billing_almost_app_store)
+    val almostPlay: String get() = Res.s(R.string.billing_almost_play)
+    val almostTitle: String get() = Res.s(R.string.billing_almost_title)
     val anotherAccount: String get() = Res.s(R.string.billing_another_account)
     val anotherAccountAppleId: String get() = Res.s(R.string.billing_another_account_apple_id)
     val appStoreCouldNotConfirm: String get() = Res.s(R.string.billing_app_store_could_not_confirm)
@@ -253,6 +256,8 @@ object Words {
     val byGooglePlay: String get() = Res.s(R.string.billing_by_google_play)
     val byKiff: String get() = Res.s(R.string.billing_by_kiff)
     val cancelAnyTimeLeastDay: String get() = Res.s(R.string.billing_cancel_any_time_least_day)
+    val confirmedStart: String get() = Res.s(R.string.billing_confirmed_start)
+    fun confirmedTitle(plan: String): String = Res.s(R.string.billing_confirmed_title, plan)
     val confirmingPurchase: String get() = Res.s(R.string.billing_confirming_purchase)
     val contactSupport: String get() = Res.s(R.string.billing_contact_support)
     val conversationGoesPlanToolsBeing: String get() = Res.s(R.string.billing_conversation_goes_plan_tools_being)
@@ -1000,6 +1005,7 @@ object Words {
     val title: String get() = Res.s(R.string.coach_title)
     object Tools {
       val give: String get() = Res.s(R.string.coach_tools_give)
+      val giveElsewhere: String get() = Res.s(R.string.coach_tools_give_elsewhere)
       val giving: String get() = Res.s(R.string.coach_tools_giving)
       val title: String get() = Res.s(R.string.coach_tools_title)
       val writeAfter: String get() = Res.s(R.string.coach_tools_write_after)

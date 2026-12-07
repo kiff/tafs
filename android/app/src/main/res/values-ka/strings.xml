@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s არის %2$s; მაქსიმუმია %3$s.</string>
     <string name="attachment_wrong_kind">%1$s ვერ მიმაგრდება. შეიძლება ფოტოების, PDF-ების, ტექსტის, CSV-ის, Markdown-ის, Word-ისა და Excel-ის ფაილების მიმაგრება.</string>
     <string name="billing_admin_adds_tasks">ამოცანებს მხოლოდ ანგარიშის ადმინისტრატორი ამატებს.</string>
+    <string name="billing_almost_app_store">App Store-მა მიიღო თქვენი გადახდა. თქვენი გეგმა დაიწყება, როგორც კი KIFF მას დაამატებს.</string>
+    <string name="billing_almost_play">Google Play-მ მიიღო თქვენი გადახდა. თქვენი გეგმა დაიწყება, როგორც კი KIFF მას დაამატებს.</string>
+    <string name="billing_almost_title">თითქმის მზადაა</string>
     <string name="billing_another_account">ეს შეძენა ეკუთვნის სხვა tafs ანგარიშს ამ Google ანგარიშზე, ამიტომ აქ არაფერი დამატებულა.</string>
     <string name="billing_another_account_apple_id">ეს შეძენა ეკუთვნის სხვა tafs ანგარიშს ამ Apple ID-ზე, ამიტომ აქ არაფერი დამატებულა.</string>
     <string name="billing_app_store_could_not_confirm">App Store-მა შეძენა ვერ დაადასტურა.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">ანგარიშს უწერს Google Play</string>
     <string name="billing_by_kiff">ანგარიშს უწერს KIFF</string>
     <string name="billing_cancel_any_time_least_day">გააუქმეთ ნებისმიერ დროს, განახლებამდე მინიმუმ ერთი დღით ადრე, თქვენი Apple ანგარიშის გამოწერებში.</string>
+    <string name="billing_confirmed_start">კრედიტები დღეს იწყება.</string>
+    <string name="billing_confirmed_title">ახლა თქვენ გაქვთ %1$s გეგმა</string>
     <string name="billing_confirming_purchase">შესყიდვა დასტურდება…</string>
     <string name="billing_contact_support">KIFF-ს ამ შეძენის ამ ანგარიშზე დამატება არ შეუძლია. თქვენ გადაიხადეთ, ამიტომ მიმართეთ მხარდაჭერას support@kiff.dev-ზე და გადავწყვეტთ.</string>
     <string name="billing_conversation_goes_plan_tools_being">საუბრის მიმდინარეობისას აქ ჩანს გეგმა, დასაკავშირებელი აპები და taf-ის Card.</string>
@@ -958,6 +963,7 @@
     <string name="coach_the_vendor">მომწოდებელი</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">მიეცით Coach-ს მისი ინსტრუმენტები</string>
+    <string name="coach_tools_give_elsewhere">მიეცით ისინი ტელეფონიდან</string>
     <string name="coach_tools_giving">ეძლევა…</string>
     <string name="coach_tools_title">Coach-ის ინსტრუმენტები</string>
     <string name="coach_tools_write_after">ჯერ დაამტკიცეთ Coach-ის ინსტრუმენტები, შემდეგ შეძლებთ წერას.</string>

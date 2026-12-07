@@ -198,6 +198,9 @@
     <string name="attachment_too_large">%1$s izmērs ir %2$s; maksimums ir %3$s.</string>
     <string name="attachment_wrong_kind">%1$s nevar pievienot. Var pievienot fotoattēlus, PDF, teksta, CSV, Markdown, Word un Excel failus.</string>
     <string name="billing_admin_adds_tasks">Uzdevumus pievieno tikai konta administrators.</string>
+    <string name="billing_almost_app_store">App Store ir saņēmis tavu maksājumu. Tavs plāns sāksies, tiklīdz KIFF to pievienos.</string>
+    <string name="billing_almost_play">Google Play ir saņēmis tavu maksājumu. Tavs plāns sāksies, tiklīdz KIFF to pievienos.</string>
+    <string name="billing_almost_title">Gandrīz gatavs</string>
     <string name="billing_another_account">Šis pirkums pieder citam tafs kontam šajā Google kontā, tāpēc šeit nekas netika pievienots.</string>
     <string name="billing_another_account_apple_id">Šis pirkums pieder citam tafs kontam šajā Apple ID, tāpēc šeit nekas netika pievienots.</string>
     <string name="billing_app_store_could_not_confirm">App Store nevarēja apstiprināt pirkumu.</string>
@@ -219,6 +222,8 @@
     <string name="billing_by_google_play">Rēķinu izraksta Google Play</string>
     <string name="billing_by_kiff">Rēķinu izraksta KIFF</string>
     <string name="billing_cancel_any_time_least_day">Atcel jebkurā laikā, vismaz dienu pirms atjaunošanas, sava Apple konta sadaļā Abonementi.</string>
+    <string name="billing_confirmed_start">Kredīti sākas šodien.</string>
+    <string name="billing_confirmed_title">Tagad tev ir plāns %1$s</string>
     <string name="billing_confirming_purchase">Pirkums tiek apstiprināts…</string>
     <string name="billing_contact_support">KIFF nevar pievienot šo pirkumu šim kontam. Tu par to samaksāji, tāpēc sazinies ar atbalstu: support@kiff.dev, un mēs to atrisināsim.</string>
     <string name="billing_conversation_goes_plan_tools_being">Sarunas gaitā šeit parādās plāns, pievienojamās lietotnes un taf Card.</string>
@@ -991,6 +996,7 @@
     <string name="coach_the_vendor">nodrošinātājs</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Dot Coach tā rīkus</string>
+    <string name="coach_tools_give_elsewhere">Dod tos savā tālrunī</string>
     <string name="coach_tools_giving">Nodod…</string>
     <string name="coach_tools_title">Coach rīki</string>
     <string name="coach_tools_write_after">Vispirms apstiprini Coach rīkus, tad varēsi rakstīt.</string>

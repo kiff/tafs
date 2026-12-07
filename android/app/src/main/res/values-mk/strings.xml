@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s е %2$s; најмногу е %3$s.</string>
     <string name="attachment_wrong_kind">%1$s не може да се прикачи. Може фотографии, PDF, текст, CSV, Markdown, Word и Excel датотеки.</string>
     <string name="billing_admin_adds_tasks">Само администраторот на сметката додава задачи.</string>
+    <string name="billing_almost_app_store">App Store ја има твојата уплата. Твојот план почнува штом KIFF го додаде.</string>
+    <string name="billing_almost_play">Google Play ја има твојата уплата. Твојот план почнува штом KIFF го додаде.</string>
+    <string name="billing_almost_title">Речиси готово</string>
     <string name="billing_another_account">Ова купување припаѓа на друга сметка на tafs на овој Google профил, па тука ништо не е додадено.</string>
     <string name="billing_another_account_apple_id">Ова купување припаѓа на друга сметка на tafs на овој Apple ID, па тука ништо не е додадено.</string>
     <string name="billing_app_store_could_not_confirm">App Store не можеше да го потврди купувањето.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Наплатено од Google Play</string>
     <string name="billing_by_kiff">Наплатено од KIFF</string>
     <string name="billing_cancel_any_time_least_day">Откажи во кое било време, најмалку еден ден пред да се обнови, во Претплатите на твојата Apple сметка.</string>
+    <string name="billing_confirmed_start">Кредитите почнуваат денес.</string>
+    <string name="billing_confirmed_title">Сега го имаш планот %1$s</string>
     <string name="billing_confirming_purchase">Купувањето се потврдува…</string>
     <string name="billing_contact_support">KIFF не може да го додаде ова купување на оваа сметка. Го плати, па јави се на поддршката на support@kiff.dev и ќе го средиме.</string>
     <string name="billing_conversation_goes_plan_tools_being">Како тече разговорот, тука се прикажуваат планот, апликациите што се поврзуваат и Card на tafот.</string>
@@ -958,6 +963,7 @@
     <string name="coach_the_vendor">давателот</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Дај му на Coach неговите алатки</string>
+    <string name="coach_tools_give_elsewhere">Дај ги од телефонот</string>
     <string name="coach_tools_giving">Се дава…</string>
     <string name="coach_tools_title">Алатки на Coach</string>
     <string name="coach_tools_write_after">Прво одобри ги алатките на Coach, потоа ќе можеш да пишуваш.</string>

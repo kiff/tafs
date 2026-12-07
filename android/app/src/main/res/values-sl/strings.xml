@@ -201,6 +201,9 @@
     <string name="attachment_too_large">%1$s ima %2$s; največ je %3$s.</string>
     <string name="attachment_wrong_kind">%1$s ni mogoče priložiti. Priložite lahko fotografije, PDF-je, besedilo, CSV, Markdown ter datoteke Word in Excel.</string>
     <string name="billing_admin_adds_tasks">Opravila dodaja samo skrbnik računa.</string>
+    <string name="billing_almost_app_store">App Store ima vaše plačilo. Vaš paket začne veljati, takoj ko ga KIFF doda.</string>
+    <string name="billing_almost_play">Google Play ima vaše plačilo. Vaš paket začne veljati, takoj ko ga KIFF doda.</string>
+    <string name="billing_almost_title">Skoraj končano</string>
     <string name="billing_another_account">Ta nakup pripada drugemu računu tafs v tem Googlovem računu, zato tu ni bilo nič dodano.</string>
     <string name="billing_another_account_apple_id">Ta nakup pripada drugemu računu tafs v tem Apple ID-ju, zato tu ni bilo nič dodano.</string>
     <string name="billing_app_store_could_not_confirm">App Store nakupa ni mogel potrditi.</string>
@@ -222,6 +225,8 @@
     <string name="billing_by_google_play">Zaračunava Google Play</string>
     <string name="billing_by_kiff">Zaračunava KIFF</string>
     <string name="billing_cancel_any_time_least_day">Prekličete lahko kadar koli, vsaj dan pred podaljšanjem, v Naročninah svojega računa Apple.</string>
+    <string name="billing_confirmed_start">Krediti začnejo veljati danes.</string>
+    <string name="billing_confirmed_title">Zdaj imate paket %1$s</string>
     <string name="billing_confirming_purchase">Nakup se potrjuje…</string>
     <string name="billing_contact_support">KIFF tega nakupa ne more dodati temu računu. Plačali ste zanj, zato pišite podpori na support@kiff.dev in uredili bomo.</string>
     <string name="billing_conversation_goes_plan_tools_being">Med pogovorom se tu prikažejo načrt, aplikacije, ki se povezujejo, in Card tafa.</string>
@@ -1024,6 +1029,7 @@
     <string name="coach_the_vendor">ponudnik</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Daj Coachu njegova orodja</string>
+    <string name="coach_tools_give_elsewhere">Dajte jih v telefonu</string>
     <string name="coach_tools_giving">Predajam…</string>
     <string name="coach_tools_title">Orodja Coacha</string>
     <string name="coach_tools_write_after">Najprej odobrite orodja Coacha, nato lahko pišete.</string>

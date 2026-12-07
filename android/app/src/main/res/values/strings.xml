@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s is %2$s; the most is %3$s.</string>
     <string name="attachment_wrong_kind">%1$s can\'t be attached. Photos, PDFs, text, CSV, Markdown, Word and Excel files can.</string>
     <string name="billing_admin_adds_tasks">Only the account\'s admin adds tasks.</string>
+    <string name="billing_almost_app_store">The App Store has your payment. Your plan starts as soon as KIFF adds it.</string>
+    <string name="billing_almost_play">Google Play has your payment. Your plan starts as soon as KIFF adds it.</string>
+    <string name="billing_almost_title">Almost there</string>
     <string name="billing_another_account">This purchase belongs to another tafs account on this Google account, so nothing was added here.</string>
     <string name="billing_another_account_apple_id">This purchase belongs to another tafs account on this Apple ID, so nothing was added here.</string>
     <string name="billing_app_store_could_not_confirm">The App Store couldn\'t confirm the purchase.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Billed by Google Play</string>
     <string name="billing_by_kiff">Billed by KIFF</string>
     <string name="billing_cancel_any_time_least_day">Cancel any time, at least a day before it renews, in your Apple account\'s Subscriptions.</string>
+    <string name="billing_confirmed_start">They start today.</string>
+    <string name="billing_confirmed_title">You\'re on %1$s</string>
     <string name="billing_confirming_purchase">Confirming the purchase…</string>
     <string name="billing_contact_support">KIFF can\'t add this purchase to this account. You paid for it, so contact support at support@kiff.dev and we\'ll sort it out.</string>
     <string name="billing_conversation_goes_plan_tools_being">As the conversation goes, the plan, the apps being connected and the taf\'s Card show here.</string>
@@ -958,6 +963,7 @@
     <string name="coach_the_vendor">the vendor</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Give Coach its tools</string>
+    <string name="coach_tools_give_elsewhere">Give them on your phone</string>
     <string name="coach_tools_giving">Giving…</string>
     <string name="coach_tools_title">Coach\'s tools</string>
     <string name="coach_tools_write_after">Approve Coach\'s tools first, then you can write.</string>

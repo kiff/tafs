@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s pesa %2$s; il massimo è %3$s.</string>
     <string name="attachment_wrong_kind">%1$s non può essere allegato. Si possono allegare foto, PDF, testo, CSV, Markdown, file Word ed Excel.</string>
     <string name="billing_admin_adds_tasks">Solo l\'amministratore dell\'account aggiunge attività.</string>
+    <string name="billing_almost_app_store">L\'App Store ha il tuo pagamento. Il tuo piano parte appena KIFF lo aggiunge.</string>
+    <string name="billing_almost_play">Google Play ha il tuo pagamento. Il tuo piano parte appena KIFF lo aggiunge.</string>
+    <string name="billing_almost_title">Ci siamo quasi</string>
     <string name="billing_another_account">Questo acquisto appartiene a un altro account tafs su questo account Google, quindi qui non è stato aggiunto nulla.</string>
     <string name="billing_another_account_apple_id">Questo acquisto appartiene a un altro account tafs su questo ID Apple, quindi qui non è stato aggiunto nulla.</string>
     <string name="billing_app_store_could_not_confirm">L\'App Store non ha potuto confermare l\'acquisto.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Fatturato da Google Play</string>
     <string name="billing_by_kiff">Fatturato da KIFF</string>
     <string name="billing_cancel_any_time_least_day">Annulla quando vuoi, almeno un giorno prima del rinnovo, negli Abbonamenti del tuo account Apple.</string>
+    <string name="billing_confirmed_start">I crediti partono oggi.</string>
+    <string name="billing_confirmed_title">Ora hai il piano %1$s</string>
     <string name="billing_confirming_purchase">Conferma dell\'acquisto in corso…</string>
     <string name="billing_contact_support">KIFF non può aggiungere questo acquisto a questo account. L\'hai pagato, quindi contatta l\'assistenza a support@kiff.dev e lo risolveremo.</string>
     <string name="billing_conversation_goes_plan_tools_being">Man mano che la conversazione procede, qui compaiono il piano, le app da collegare e la Card del taf.</string>
@@ -958,6 +963,7 @@
     <string name="coach_the_vendor">il fornitore</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Dai a Coach i suoi strumenti</string>
+    <string name="coach_tools_give_elsewhere">Daglieli dal telefono</string>
     <string name="coach_tools_giving">Assegnazione…</string>
     <string name="coach_tools_title">Gli strumenti di Coach</string>
     <string name="coach_tools_write_after">Approva prima gli strumenti di Coach, poi potrai scrivere.</string>

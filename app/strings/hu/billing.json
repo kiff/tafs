@@ -1,5 +1,8 @@
 {
   "billing.admin_adds_tasks": "Feladatokat csak a fiók adminja adhat hozzá.",
+  "billing.almost_app_store": "Az App Store-nál van a fizetésed. A csomagod akkor indul, amint a KIFF hozzáadja.",
+  "billing.almost_play": "A Google Playnél van a fizetésed. A csomagod akkor indul, amint a KIFF hozzáadja.",
+  "billing.almost_title": "Mindjárt kész",
   "billing.another_account": "Ez a vásárlás egy másik tafs-fiókhoz tartozik ezen a Google-fiókon, ezért itt semmi sem lett hozzáadva.",
   "billing.another_account_apple_id": "Ez a vásárlás egy másik tafs-fiókhoz tartozik ezen az Apple ID-n, ezért itt semmi sem lett hozzáadva.",
   "billing.app_store_could_not_confirm": "Az App Store nem tudta megerősíteni a vásárlást.",
@@ -21,6 +24,8 @@
   "billing.by_google_play": "Számlázó: Google Play",
   "billing.by_kiff": "Számlázó: KIFF",
   "billing.cancel_any_time_least_day": "Bármikor lemondhatod, legalább egy nappal a megújulás előtt, az Apple-fiókod Előfizetések részében.",
+  "billing.confirmed_start": "A kreditek ma indulnak.",
+  "billing.confirmed_title": "Most már a(z) {plan} csomagod van",
   "billing.confirming_purchase": "A vásárlás megerősítése…",
   "billing.contact_support": "A KIFF nem tudja hozzáadni ezt a vásárlást ehhez a fiókhoz. Kifizetted, ezért írj az ügyfélszolgálatnak: support@kiff.dev, és elrendezzük.",
   "billing.conversation_goes_plan_tools_being": "A beszélgetés során itt jelenik meg a terv, a csatlakoztatott alkalmazások és a taf Cardja.",

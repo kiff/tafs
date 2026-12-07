@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s %2$s; সর্বোচ্চ %3$s।</string>
     <string name="attachment_wrong_kind">%1$s সংযুক্ত করা যায় না। ছবি, PDF, টেক্সট, CSV, Markdown, Word ও Excel ফাইল যায়।</string>
     <string name="billing_admin_adds_tasks">শুধু অ্যাকাউন্টের অ্যাডমিন টাস্ক যোগ করেন।</string>
+    <string name="billing_almost_app_store">App Store আপনার পেমেন্ট পেয়েছে। KIFF যোগ করলেই আপনার পরিকল্পনা শুরু হবে।</string>
+    <string name="billing_almost_play">Google Play আপনার পেমেন্ট পেয়েছে। KIFF যোগ করলেই আপনার পরিকল্পনা শুরু হবে।</string>
+    <string name="billing_almost_title">প্রায় হয়ে গেছে</string>
     <string name="billing_another_account">এই কেনাকাটা এই Google অ্যাকাউন্টের অন্য একটি tafs অ্যাকাউন্টের, তাই এখানে কিছু যোগ হয়নি।</string>
     <string name="billing_another_account_apple_id">এই কেনাকাটা এই Apple ID-র অন্য একটি tafs অ্যাকাউন্টের, তাই এখানে কিছু যোগ হয়নি।</string>
     <string name="billing_app_store_could_not_confirm">App Store কেনাকাটা নিশ্চিত করতে পারেনি।</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Google Play বিল করে</string>
     <string name="billing_by_kiff">KIFF বিল করে</string>
     <string name="billing_cancel_any_time_least_day">যেকোনো সময়, নবায়নের অন্তত একদিন আগে, আপনার Apple অ্যাকাউন্টের সাবস্ক্রিপশনে বাতিল করুন।</string>
+    <string name="billing_confirmed_start">ক্রেডিট আজ থেকে শুরু।</string>
+    <string name="billing_confirmed_title">আপনি এখন %1$s পরিকল্পনায় আছেন</string>
     <string name="billing_confirming_purchase">কেনাকাটা নিশ্চিত করা হচ্ছে…</string>
     <string name="billing_contact_support">KIFF এই কেনাকাটা এই অ্যাকাউন্টে যোগ করতে পারছে না। আপনি এর জন্য টাকা দিয়েছেন, তাই support@kiff.dev-এ সাপোর্টে যোগাযোগ করুন, আমরা সমাধান করব।</string>
     <string name="billing_conversation_goes_plan_tools_being">কথোপকথন এগোলে পরিকল্পনা, সংযুক্ত হওয়া অ্যাপ এবং taf-এর Card এখানে দেখা যায়।</string>
@@ -958,6 +963,7 @@
     <string name="coach_the_vendor">বিক্রেতা</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Coach-কে তার টুল দিন</string>
+    <string name="coach_tools_give_elsewhere">আপনার ফোন থেকে দিন</string>
     <string name="coach_tools_giving">দেওয়া হচ্ছে…</string>
     <string name="coach_tools_title">Coach-এর টুল</string>
     <string name="coach_tools_write_after">আগে Coach-এর টুল অনুমোদন করুন, তারপর লিখতে পারবেন।</string>

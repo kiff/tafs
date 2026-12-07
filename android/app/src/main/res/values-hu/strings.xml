@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s mérete %2$s; legfeljebb %3$s lehet.</string>
     <string name="attachment_wrong_kind">%1$s nem csatolható. Fotók, PDF-ek, szövegek, CSV, Markdown, Word- és Excel-fájlok csatolhatók.</string>
     <string name="billing_admin_adds_tasks">Feladatokat csak a fiók adminja adhat hozzá.</string>
+    <string name="billing_almost_app_store">Az App Store-nál van a fizetésed. A csomagod akkor indul, amint a KIFF hozzáadja.</string>
+    <string name="billing_almost_play">A Google Playnél van a fizetésed. A csomagod akkor indul, amint a KIFF hozzáadja.</string>
+    <string name="billing_almost_title">Mindjárt kész</string>
     <string name="billing_another_account">Ez a vásárlás egy másik tafs-fiókhoz tartozik ezen a Google-fiókon, ezért itt semmi sem lett hozzáadva.</string>
     <string name="billing_another_account_apple_id">Ez a vásárlás egy másik tafs-fiókhoz tartozik ezen az Apple ID-n, ezért itt semmi sem lett hozzáadva.</string>
     <string name="billing_app_store_could_not_confirm">Az App Store nem tudta megerősíteni a vásárlást.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Számlázó: Google Play</string>
     <string name="billing_by_kiff">Számlázó: KIFF</string>
     <string name="billing_cancel_any_time_least_day">Bármikor lemondhatod, legalább egy nappal a megújulás előtt, az Apple-fiókod Előfizetések részében.</string>
+    <string name="billing_confirmed_start">A kreditek ma indulnak.</string>
+    <string name="billing_confirmed_title">Most már a(z) %1$s csomagod van</string>
     <string name="billing_confirming_purchase">A vásárlás megerősítése…</string>
     <string name="billing_contact_support">A KIFF nem tudja hozzáadni ezt a vásárlást ehhez a fiókhoz. Kifizetted, ezért írj az ügyfélszolgálatnak: support@kiff.dev, és elrendezzük.</string>
     <string name="billing_conversation_goes_plan_tools_being">A beszélgetés során itt jelenik meg a terv, a csatlakoztatott alkalmazások és a taf Cardja.</string>
@@ -958,6 +963,7 @@
     <string name="coach_the_vendor">a szolgáltató</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Eszközök megadása a Coachnak</string>
+    <string name="coach_tools_give_elsewhere">Add meg őket a telefonodon</string>
     <string name="coach_tools_giving">Megadás…</string>
     <string name="coach_tools_title">A Coach eszközei</string>
     <string name="coach_tools_write_after">Előbb hagyd jóvá a Coach eszközeit, utána írhatsz.</string>

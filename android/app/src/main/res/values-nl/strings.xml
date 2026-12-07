@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s is %2$s; het maximum is %3$s.</string>
     <string name="attachment_wrong_kind">%1$s kan niet worden bijgevoegd. Foto\'s, pdf\'s, tekst, CSV, Markdown, Word- en Excel-bestanden wel.</string>
     <string name="billing_admin_adds_tasks">Alleen de beheerder van het account voegt taken toe.</string>
+    <string name="billing_almost_app_store">De App Store heeft je betaling. Je abonnement gaat in zodra KIFF het toevoegt.</string>
+    <string name="billing_almost_play">Google Play heeft je betaling. Je abonnement gaat in zodra KIFF het toevoegt.</string>
+    <string name="billing_almost_title">Bijna klaar</string>
     <string name="billing_another_account">Deze aankoop hoort bij een ander tafs-account op dit Google-account, dus hier is niets toegevoegd.</string>
     <string name="billing_another_account_apple_id">Deze aankoop hoort bij een ander tafs-account op deze Apple ID, dus hier is niets toegevoegd.</string>
     <string name="billing_app_store_could_not_confirm">De App Store kon de aankoop niet bevestigen.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Gefactureerd door Google Play</string>
     <string name="billing_by_kiff">Gefactureerd door KIFF</string>
     <string name="billing_cancel_any_time_least_day">Je kunt altijd opzeggen, minstens een dag voor de verlenging, in Abonnementen van je Apple-account.</string>
+    <string name="billing_confirmed_start">De credits gaan vandaag in.</string>
+    <string name="billing_confirmed_title">Je hebt nu %1$s</string>
     <string name="billing_confirming_purchase">De aankoop wordt bevestigd…</string>
     <string name="billing_contact_support">KIFF kan deze aankoop niet aan dit account toevoegen. Je hebt ervoor betaald, dus neem contact op met support via support@kiff.dev en we lossen het op.</string>
     <string name="billing_conversation_goes_plan_tools_being">Naarmate het gesprek vordert, verschijnen hier het plan, de apps die worden gekoppeld en de Card van het taf.</string>
@@ -958,6 +963,7 @@
     <string name="coach_the_vendor">de leverancier</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Coach zijn tools geven</string>
+    <string name="coach_tools_give_elsewhere">Geef ze op je telefoon</string>
     <string name="coach_tools_giving">Geven…</string>
     <string name="coach_tools_title">Tools van Coach</string>
     <string name="coach_tools_write_after">Keur eerst de tools van Coach goed, dan kun je schrijven.</string>

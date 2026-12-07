@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s нь %2$s; дээд хэмжээ нь %3$s.</string>
     <string name="attachment_wrong_kind">%1$s-ийг хавсаргах боломжгүй. Зураг, PDF, текст, CSV, Markdown, Word болон Excel файлыг хавсаргаж болно.</string>
     <string name="billing_admin_adds_tasks">Зөвхөн бүртгэлийн админ даалгавар нэмнэ.</string>
+    <string name="billing_almost_app_store">App Store таны төлбөрийг авсан. KIFF нэмэнгүүт таны багц эхэлнэ.</string>
+    <string name="billing_almost_play">Google Play таны төлбөрийг авсан. KIFF нэмэнгүүт таны багц эхэлнэ.</string>
+    <string name="billing_almost_title">Бараг боллоо</string>
     <string name="billing_another_account">Энэ худалдан авалт энэ Google бүртгэл дээрх өөр tafs бүртгэлийнх тул энд юу ч нэмэгдсэнгүй.</string>
     <string name="billing_another_account_apple_id">Энэ худалдан авалт энэ Apple ID дээрх өөр tafs бүртгэлийнх тул энд юу ч нэмэгдсэнгүй.</string>
     <string name="billing_app_store_could_not_confirm">App Store худалдан авалтыг баталгаажуулж чадсангүй.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Google Play нэхэмжилдэг</string>
     <string name="billing_by_kiff">KIFF нэхэмжилдэг</string>
     <string name="billing_cancel_any_time_least_day">Сунгагдахаас дор хаяж нэг өдрийн өмнө Apple бүртгэлийнхээ Захиалгууд хэсгээс хэдийд ч цуцлаж болно.</string>
+    <string name="billing_confirmed_start">Кредит өнөөдрөөс эхэлнэ.</string>
+    <string name="billing_confirmed_title">Та одоо %1$s багцтай боллоо</string>
     <string name="billing_confirming_purchase">Худалдан авалтыг баталгаажуулж байна…</string>
     <string name="billing_contact_support">KIFF энэ худалдан авалтыг энэ бүртгэлд нэмж чадахгүй. Та үүний төлбөрийг төлсөн тул support@kiff.dev хаягаар дэмжлэгтэй холбогдоно уу, бид шийднэ.</string>
     <string name="billing_conversation_goes_plan_tools_being">Яриа үргэлжлэх тусам төлөвлөгөө, холбож буй аппууд болон taf-ын Card энд харагдана.</string>
@@ -958,6 +963,7 @@
     <string name="coach_the_vendor">үйлчилгээ үзүүлэгч</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Coach-д хэрэгслүүдийг нь өгөх</string>
+    <string name="coach_tools_give_elsewhere">Утсаасаа өгнө үү</string>
     <string name="coach_tools_giving">Өгч байна…</string>
     <string name="coach_tools_title">Coach-ийн хэрэгслүүд</string>
     <string name="coach_tools_write_after">Эхлээд Coach-ийн хэрэгслүүдийг зөвшөөрнө үү, дараа нь бичих боломжтой.</string>

@@ -198,6 +198,9 @@
     <string name="attachment_too_large">%1$s הוא %2$s; המקסימום הוא %3$s.</string>
     <string name="attachment_wrong_kind">לא ניתן לצרף את %1$s. אפשר לצרף תמונות, קובצי PDF, טקסט, CSV, Markdown, Word ו-Excel.</string>
     <string name="billing_admin_adds_tasks">רק מנהל החשבון מוסיף משימות.</string>
+    <string name="billing_almost_app_store">App Store קיבל את התשלום שלך. התוכנית שלך תתחיל ברגע ש-KIFF תוסיף אותה.</string>
+    <string name="billing_almost_play">Google Play קיבל את התשלום שלך. התוכנית שלך תתחיל ברגע ש-KIFF תוסיף אותה.</string>
+    <string name="billing_almost_title">כמעט סיימנו</string>
     <string name="billing_another_account">הרכישה הזו שייכת לחשבון tafs אחר בחשבון Google הזה, ולכן שום דבר לא נוסף כאן.</string>
     <string name="billing_another_account_apple_id">הרכישה הזו שייכת לחשבון tafs אחר ב-Apple ID הזה, ולכן שום דבר לא נוסף כאן.</string>
     <string name="billing_app_store_could_not_confirm">ה-App Store לא הצליח לאשר את הרכישה.</string>
@@ -219,6 +222,8 @@
     <string name="billing_by_google_play">החיוב דרך Google Play</string>
     <string name="billing_by_kiff">החיוב דרך KIFF</string>
     <string name="billing_cancel_any_time_least_day">אפשר לבטל בכל עת, לפחות יום לפני החידוש, במנויים של חשבון Apple שלך.</string>
+    <string name="billing_confirmed_start">הקרדיטים מתחילים היום.</string>
+    <string name="billing_confirmed_title">עכשיו יש לך את %1$s</string>
     <string name="billing_confirming_purchase">מאשרים את הרכישה…</string>
     <string name="billing_contact_support">KIFF לא יכול להוסיף את הרכישה הזו לחשבון הזה. שילמת עליה, ולכן יש לפנות לתמיכה ב-support@kiff.dev ונסדר את זה.</string>
     <string name="billing_conversation_goes_plan_tools_being">ככל שהשיחה מתקדמת, התוכנית, האפליקציות שמתחברות וה-Card של ה-taf מוצגים כאן.</string>
@@ -991,6 +996,7 @@
     <string name="coach_the_vendor">הספק</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">מתן הכלים ל-Coach</string>
+    <string name="coach_tools_give_elsewhere">אפשר לתת אותם בטלפון</string>
     <string name="coach_tools_giving">נותן…</string>
     <string name="coach_tools_title">הכלים של Coach</string>
     <string name="coach_tools_write_after">יש לאשר קודם את הכלים של Coach, ואז אפשר לכתוב.</string>

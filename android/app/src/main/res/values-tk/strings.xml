@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s %2$s; iň köp %3$s.</string>
     <string name="attachment_wrong_kind">%1$s goşulyp bilinmeýär. Suratlar, PDF-ler, tekst, CSV, Markdown, Word we Excel faýllary goşulyp bilner.</string>
     <string name="billing_admin_adds_tasks">Diňe hasabyň admini iş goşup biler.</string>
+    <string name="billing_almost_app_store">App Store tölegiňizi aldy. KIFF ony goşan badyna meýilnamaňyz başlaýar.</string>
+    <string name="billing_almost_play">Google Play tölegiňizi aldy. KIFF ony goşan badyna meýilnamaňyz başlaýar.</string>
+    <string name="billing_almost_title">Az galdy</string>
     <string name="billing_another_account">Bu satyn alma bu Google hasabyndaky başga tafs hasabyna degişli, şonuň üçin bu ýerde hiç zat goşulmady.</string>
     <string name="billing_another_account_apple_id">Bu satyn alma bu Apple ID-däki başga tafs hasabyna degişli, şonuň üçin bu ýerde hiç zat goşulmady.</string>
     <string name="billing_app_store_could_not_confirm">App Store satyn almany tassyklap bilmedi.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Google Play tarapyndan hasaba goýulýar</string>
     <string name="billing_by_kiff">KIFF tarapyndan hasaba goýulýar</string>
     <string name="billing_cancel_any_time_least_day">Islendik wagt, täzelenmeden azyndan bir gün öň, Apple hasabyňyzyň Abunalarynda ýatyryň.</string>
+    <string name="billing_confirmed_start">Kreditler şu gün başlaýar.</string>
+    <string name="billing_confirmed_title">Indi siz %1$s meýilnamasynda</string>
     <string name="billing_confirming_purchase">Satyn alyş tassyklanýar…</string>
     <string name="billing_contact_support">KIFF bu satyn almany bu hasaba goşup bilmeýär. Siz ony tölediňiz, şonuň üçin support@kiff.dev salgysynda goldaw bilen habarlaşyň, biz ony çözeris.</string>
     <string name="billing_conversation_goes_plan_tools_being">Gürrüň dowam edende, meýilnama, birikdirilýän programmalar we taf-yň Card-y bu ýerde görünýär.</string>
@@ -958,6 +963,7 @@
     <string name="coach_the_vendor">üpjün ediji</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Coach-a gurallaryny beriň</string>
+    <string name="coach_tools_give_elsewhere">Olary telefonyňyzda beriň</string>
     <string name="coach_tools_giving">Berilýär…</string>
     <string name="coach_tools_title">Coach-yň gurallary</string>
     <string name="coach_tools_write_after">Ilki bilen Coach-yň gurallaryny tassyklaň, soňra ýazyp bilersiňiz.</string>

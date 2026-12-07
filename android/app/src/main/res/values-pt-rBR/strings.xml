@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s tem %2$s; o máximo é %3$s.</string>
     <string name="attachment_wrong_kind">Não é possível anexar %1$s. Pode anexar fotografias, PDF, texto, CSV, Markdown, Word e Excel.</string>
     <string name="billing_admin_adds_tasks">Só o administrador da conta adiciona tarefas.</string>
+    <string name="billing_almost_app_store">A App Store recebeu o seu pagamento. O seu plano começa assim que a KIFF o adicionar.</string>
+    <string name="billing_almost_play">O Google Play recebeu o seu pagamento. O seu plano começa assim que a KIFF o adicionar.</string>
+    <string name="billing_almost_title">Quase lá</string>
     <string name="billing_another_account">Esta compra pertence a outra conta tafs nesta conta Google, por isso nada foi adicionado aqui.</string>
     <string name="billing_another_account_apple_id">Esta compra pertence a outra conta tafs neste ID Apple, por isso nada foi adicionado aqui.</string>
     <string name="billing_app_store_could_not_confirm">A App Store não conseguiu confirmar a compra.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Faturado pelo Google Play</string>
     <string name="billing_by_kiff">Faturado pelo KIFF</string>
     <string name="billing_cancel_any_time_least_day">Cancele quando quiser, pelo menos um dia antes da renovação, em Assinaturas na sua conta Apple.</string>
+    <string name="billing_confirmed_start">Os créditos começam hoje.</string>
+    <string name="billing_confirmed_title">Agora você está no plano %1$s</string>
     <string name="billing_confirming_purchase">Confirmando a compra…</string>
     <string name="billing_contact_support">O KIFF não consegue adicionar esta compra a esta conta. Você pagou por ela, então entre em contato com o suporte em support@kiff.dev e resolveremos isso.</string>
     <string name="billing_conversation_goes_plan_tools_being">À medida que a conversa avança, o plano, os apps a conectar e o Card do taf aparecem aqui.</string>
@@ -958,6 +963,7 @@
     <string name="coach_the_vendor">o fornecedor</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Dar ao Coach as suas ferramentas</string>
+    <string name="coach_tools_give_elsewhere">Dê-as pelo seu celular</string>
     <string name="coach_tools_giving">Dando…</string>
     <string name="coach_tools_title">Ferramentas do Coach</string>
     <string name="coach_tools_write_after">Aprove primeiro as ferramentas do Coach e depois poderá escrever.</string>

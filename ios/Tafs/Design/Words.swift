@@ -411,6 +411,12 @@ enum Words {
     enum Billing {
         /// Only the account's admin adds tasks.
         static var adminAddsTasks: String { Words.line("billing.admin_adds_tasks") }
+        /// The App Store has your payment. Your plan starts as soon as KIFF adds it.
+        static var almostAppStore: String { Words.line("billing.almost_app_store") }
+        /// Google Play has your payment. Your plan starts as soon as KIFF adds it.
+        static var almostPlay: String { Words.line("billing.almost_play") }
+        /// Almost there
+        static var almostTitle: String { Words.line("billing.almost_title") }
         /// This purchase belongs to another tafs account on this Google account, so nothing was added here.
         static var anotherAccount: String { Words.line("billing.another_account") }
         /// This purchase belongs to another tafs account on this Apple ID, so nothing was added here.
@@ -455,6 +461,10 @@ enum Words {
         static var byKiff: String { Words.line("billing.by_kiff") }
         /// Cancel any time, at least a day before it renews, in your Apple account's Subscriptions.
         static var cancelAnyTimeLeastDay: String { Words.line("billing.cancel_any_time_least_day") }
+        /// They start today.
+        static var confirmedStart: String { Words.line("billing.confirmed_start") }
+        /// You're on {plan}
+        static func confirmedTitle(plan: String) -> String { Words.line("billing.confirmed_title", plan) }
         /// Confirming the purchase…
         static var confirmingPurchase: String { Words.line("billing.confirming_purchase") }
         /// KIFF can't add this purchase to this account. You paid for it, so contact support at support@kiff.dev and we'll sort it out.
@@ -1854,6 +1864,8 @@ enum Words {
         enum Tools {
             /// Give Coach its tools
             static var give: String { Words.line("coach.tools.give") }
+            /// Give them on your phone
+            static var giveElsewhere: String { Words.line("coach.tools.give_elsewhere") }
             /// Giving…
             static var giving: String { Words.line("coach.tools.giving") }
             /// Coach's tools

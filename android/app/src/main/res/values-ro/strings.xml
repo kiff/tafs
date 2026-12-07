@@ -198,6 +198,9 @@
     <string name="attachment_too_large">%1$s are %2$s; maximul este %3$s.</string>
     <string name="attachment_wrong_kind">%1$s nu poate fi atașat. Se pot atașa fotografii, PDF-uri, text, CSV, Markdown și fișiere Word și Excel.</string>
     <string name="billing_admin_adds_tasks">Doar administratorul contului adaugă sarcini.</string>
+    <string name="billing_almost_app_store">App Store are plata dvs. Planul dvs. începe imediat ce KIFF îl adaugă.</string>
+    <string name="billing_almost_play">Google Play are plata dvs. Planul dvs. începe imediat ce KIFF îl adaugă.</string>
+    <string name="billing_almost_title">Aproape gata</string>
     <string name="billing_another_account">Această achiziție aparține altui cont tafs de pe acest cont Google, așa că nu s-a adăugat nimic aici.</string>
     <string name="billing_another_account_apple_id">Această achiziție aparține altui cont tafs de pe acest ID Apple, așa că nu s-a adăugat nimic aici.</string>
     <string name="billing_app_store_could_not_confirm">App Store nu a putut confirma achiziția.</string>
@@ -219,6 +222,8 @@
     <string name="billing_by_google_play">Facturat de Google Play</string>
     <string name="billing_by_kiff">Facturat de KIFF</string>
     <string name="billing_cancel_any_time_least_day">Puteți anula oricând, cu cel puțin o zi înainte de reînnoire, în Abonamentele contului Apple.</string>
+    <string name="billing_confirmed_start">Creditele încep astăzi.</string>
+    <string name="billing_confirmed_title">Acum aveți planul %1$s</string>
     <string name="billing_confirming_purchase">Se confirmă achiziția…</string>
     <string name="billing_contact_support">KIFF nu poate adăuga această achiziție la acest cont. Ați plătit-o, așa că scrieți-ne la support@kiff.dev și rezolvăm.</string>
     <string name="billing_conversation_goes_plan_tools_being">Pe măsură ce conversația avansează, aici apar planul, aplicațiile care se conectează și Cardul tafului.</string>
@@ -991,6 +996,7 @@
     <string name="coach_the_vendor">furnizorul</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Dați-i lui Coach instrumentele</string>
+    <string name="coach_tools_give_elsewhere">Dați-le de pe telefon</string>
     <string name="coach_tools_giving">Se dau…</string>
     <string name="coach_tools_title">Instrumentele lui Coach</string>
     <string name="coach_tools_write_after">Aprobați mai întâi instrumentele lui Coach, apoi puteți scrie.</string>

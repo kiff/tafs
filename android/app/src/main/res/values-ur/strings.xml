@@ -195,6 +195,9 @@
     <string name="attachment_too_large">%1$s %2$s کی ہے؛ زیادہ سے زیادہ %3$s ہے۔</string>
     <string name="attachment_wrong_kind">%1$s منسلک نہیں کی جا سکتی۔ تصاویر، PDF، ٹیکسٹ، CSV، Markdown، Word اور Excel فائلیں منسلک کی جا سکتی ہیں۔</string>
     <string name="billing_admin_adds_tasks">صرف اکاؤنٹ کا ایڈمن کام شامل کر سکتا ہے۔</string>
+    <string name="billing_almost_app_store">App Store کو آپ کی ادائیگی مل گئی ہے۔ KIFF کے شامل کرتے ہی آپ کا پلان شروع ہو جائے گا۔</string>
+    <string name="billing_almost_play">Google Play کو آپ کی ادائیگی مل گئی ہے۔ KIFF کے شامل کرتے ہی آپ کا پلان شروع ہو جائے گا۔</string>
+    <string name="billing_almost_title">بس تھوڑا سا باقی</string>
     <string name="billing_another_account">یہ خریداری اس Google اکاؤنٹ پر کسی اور tafs اکاؤنٹ کی ہے، اس لیے یہاں کچھ شامل نہیں ہوا۔</string>
     <string name="billing_another_account_apple_id">یہ خریداری اس Apple ID پر کسی اور tafs اکاؤنٹ کی ہے، اس لیے یہاں کچھ شامل نہیں ہوا۔</string>
     <string name="billing_app_store_could_not_confirm">App Store خریداری کی تصدیق نہیں کر سکا۔</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Google Play کی طرف سے بل</string>
     <string name="billing_by_kiff">KIFF کی طرف سے بل</string>
     <string name="billing_cancel_any_time_least_day">کسی بھی وقت، تجدید سے کم از کم ایک دن پہلے، اپنے Apple اکاؤنٹ کی سبسکرپشنز میں منسوخ کریں۔</string>
+    <string name="billing_confirmed_start">کریڈٹس آج سے شروع۔</string>
+    <string name="billing_confirmed_title">اب آپ %1$s پلان پر ہیں</string>
     <string name="billing_confirming_purchase">خریداری کی تصدیق ہو رہی ہے…</string>
     <string name="billing_contact_support">KIFF اس خریداری کو اس اکاؤنٹ میں شامل نہیں کر سکتا۔ آپ نے اس کی ادائیگی کی ہے، اس لیے support@kiff.dev پر سپورٹ سے رابطہ کریں اور ہم اسے حل کریں گے۔</string>
     <string name="billing_conversation_goes_plan_tools_being">بات چیت کے ساتھ، پلان، جوڑی جانے والی ایپس اور taf کا Card یہاں دکھائی دیتے ہیں۔</string>
@@ -958,6 +963,7 @@
     <string name="coach_the_vendor">وینڈر</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Coach کو اس کے ٹولز دیں</string>
+    <string name="coach_tools_give_elsewhere">اپنے فون سے دیں</string>
     <string name="coach_tools_giving">دیا جا رہا ہے…</string>
     <string name="coach_tools_title">Coach کے ٹولز</string>
     <string name="coach_tools_write_after">پہلے Coach کے ٹولز منظور کریں، پھر آپ لکھ سکتے ہیں۔</string>

@@ -195,6 +195,9 @@
     <string name="attachment_too_large">Fail %1$s on %2$s; suurim lubatud on %3$s.</string>
     <string name="attachment_wrong_kind">Faili %1$s ei saa lisada. Lisada saab fotosid, PDF-e, teksti-, CSV-, Markdowni-, Wordi- ja Exceli faile.</string>
     <string name="billing_admin_adds_tasks">Ülesandeid lisab ainult konto administraator.</string>
+    <string name="billing_almost_app_store">App Store\'il on sinu makse. Sinu pakett algab kohe, kui KIFF selle lisab.</string>
+    <string name="billing_almost_play">Google Play\'l on sinu makse. Sinu pakett algab kohe, kui KIFF selle lisab.</string>
+    <string name="billing_almost_title">Peaaegu valmis</string>
     <string name="billing_another_account">See ost kuulub selle Google\'i konto teisele tafsi kontole, seega siia ei lisatud midagi.</string>
     <string name="billing_another_account_apple_id">See ost kuulub selle Apple ID teisele tafsi kontole, seega siia ei lisatud midagi.</string>
     <string name="billing_app_store_could_not_confirm">App Store ei saanud ostu kinnitada.</string>
@@ -216,6 +219,8 @@
     <string name="billing_by_google_play">Arveldab Google Play</string>
     <string name="billing_by_kiff">Arveldab KIFF</string>
     <string name="billing_cancel_any_time_least_day">Tühista igal ajal, vähemalt päev enne uuenemist, oma Apple\'i konto tellimustes (Subscriptions).</string>
+    <string name="billing_confirmed_start">Krediidid algavad täna.</string>
+    <string name="billing_confirmed_title">Sul on nüüd pakett %1$s</string>
     <string name="billing_confirming_purchase">Ostu kinnitatakse…</string>
     <string name="billing_contact_support">KIFF ei saa seda ostu sellele kontole lisada. Sa maksid selle eest, seega kirjuta toele aadressil support@kiff.dev ja me lahendame selle.</string>
     <string name="billing_conversation_goes_plan_tools_being">Vestluse käigus kuvatakse siin plaan, ühendatavad rakendused ja tafi Card.</string>
@@ -958,6 +963,7 @@
     <string name="coach_the_vendor">pakkuja</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Anna Coachile selle tööriistad</string>
+    <string name="coach_tools_give_elsewhere">Anna need oma telefonis</string>
     <string name="coach_tools_giving">Andmine…</string>
     <string name="coach_tools_title">Coachi tööriistad</string>
     <string name="coach_tools_write_after">Kinnita kõigepealt Coachi tööriistad, siis saad kirjutada.</string>

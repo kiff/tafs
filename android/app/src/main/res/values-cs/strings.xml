@@ -201,6 +201,9 @@
     <string name="attachment_too_large">%1$s má %2$s; nejvíc lze %3$s.</string>
     <string name="attachment_wrong_kind">%1$s nelze přiložit. Přiložit lze fotky, PDF, text, CSV, Markdown a soubory Word a Excel.</string>
     <string name="billing_admin_adds_tasks">Úkoly přidává jen správce účtu.</string>
+    <string name="billing_almost_app_store">App Store má vaši platbu. Tarif začne, jakmile ho KIFF přidá.</string>
+    <string name="billing_almost_play">Google Play má vaši platbu. Tarif začne, jakmile ho KIFF přidá.</string>
+    <string name="billing_almost_title">Skoro hotovo</string>
     <string name="billing_another_account">Tento nákup patří jinému účtu tafs v tomto účtu Google, takže se sem nic nepřidalo.</string>
     <string name="billing_another_account_apple_id">Tento nákup patří jinému účtu tafs v tomto Apple ID, takže se sem nic nepřidalo.</string>
     <string name="billing_app_store_could_not_confirm">App Store nemohl nákup potvrdit.</string>
@@ -222,6 +225,8 @@
     <string name="billing_by_google_play">Účtuje Google Play</string>
     <string name="billing_by_kiff">Účtuje KIFF</string>
     <string name="billing_cancel_any_time_least_day">Zrušit můžete kdykoli, nejpozději den před obnovením, v Předplatných svého účtu Apple.</string>
+    <string name="billing_confirmed_start">Kredity začínají dnes.</string>
+    <string name="billing_confirmed_title">Teď máte tarif %1$s</string>
     <string name="billing_confirming_purchase">Nákup se potvrzuje…</string>
     <string name="billing_contact_support">KIFF nemůže tento nákup přidat k tomuto účtu. Zaplatili jste za něj, takže napište podpoře na support@kiff.dev a vyřešíme to.</string>
     <string name="billing_conversation_goes_plan_tools_being">Jak rozhovor pokračuje, zobrazuje se tu plán, připojované aplikace a Card tafu.</string>
@@ -1024,6 +1029,7 @@
     <string name="coach_the_vendor">dodavatel</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">Dát Coachovi jeho nástroje</string>
+    <string name="coach_tools_give_elsewhere">Dejte mu je v telefonu</string>
     <string name="coach_tools_giving">Předávám…</string>
     <string name="coach_tools_title">Nástroje Coache</string>
     <string name="coach_tools_write_after">Nejdřív schvalte nástroje Coache, pak můžete psát.</string>

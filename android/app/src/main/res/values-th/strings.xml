@@ -192,6 +192,9 @@
     <string name="attachment_too_large">%1$s มีขนาด %2$s ใหญ่สุดคือ %3$s</string>
     <string name="attachment_wrong_kind">แนบ %1$s ไม่ได้ แนบได้เฉพาะรูปภาพ PDF ข้อความ CSV Markdown ไฟล์ Word และ Excel</string>
     <string name="billing_admin_adds_tasks">เฉพาะผู้ดูแลระบบของบัญชีเท่านั้นที่เพิ่มงานได้</string>
+    <string name="billing_almost_app_store">App Store ได้รับการชำระเงินของคุณแล้ว แพ็กเกจของคุณจะเริ่มทันทีที่ KIFF เพิ่มให้</string>
+    <string name="billing_almost_play">Google Play ได้รับการชำระเงินของคุณแล้ว แพ็กเกจของคุณจะเริ่มทันทีที่ KIFF เพิ่มให้</string>
+    <string name="billing_almost_title">ใกล้เสร็จแล้ว</string>
     <string name="billing_another_account">การซื้อนี้เป็นของบัญชี tafs อื่นบนบัญชี Google นี้ จึงยังไม่มีอะไรถูกเพิ่มที่นี่</string>
     <string name="billing_another_account_apple_id">การซื้อนี้เป็นของบัญชี tafs อื่นบน Apple ID นี้ จึงยังไม่มีอะไรถูกเพิ่มที่นี่</string>
     <string name="billing_app_store_could_not_confirm">App Store ยืนยันการซื้อไม่ได้</string>
@@ -213,6 +216,8 @@
     <string name="billing_by_google_play">เรียกเก็บโดย Google Play</string>
     <string name="billing_by_kiff">เรียกเก็บโดย KIFF</string>
     <string name="billing_cancel_any_time_least_day">ยกเลิกได้ทุกเมื่ออย่างน้อยหนึ่งวันก่อนต่ออายุ ในการสมัครใช้งานของบัญชี Apple ของคุณ</string>
+    <string name="billing_confirmed_start">เครดิตเริ่มวันนี้</string>
+    <string name="billing_confirmed_title">ตอนนี้คุณใช้แพ็กเกจ %1$s แล้ว</string>
     <string name="billing_confirming_purchase">กำลังยืนยันการซื้อ…</string>
     <string name="billing_contact_support">KIFF เพิ่มการซื้อนี้ในบัญชีนี้ไม่ได้ คุณชำระเงินแล้ว โปรดติดต่อฝ่ายสนับสนุนที่ support@kiff.dev แล้วเราจะแก้ไขให้</string>
     <string name="billing_conversation_goes_plan_tools_being">เมื่อการสนทนาดำเนินไป แพ็กเกจ แอปที่กำลังเชื่อมต่อ และ Card ของ taf จะแสดงที่นี่</string>
@@ -925,6 +930,7 @@
     <string name="coach_the_vendor">ผู้ให้บริการ</string>
     <string name="coach_title">Coach</string>
     <string name="coach_tools_give">มอบเครื่องมือให้ Coach</string>
+    <string name="coach_tools_give_elsewhere">มอบให้จากโทรศัพท์ของคุณ</string>
     <string name="coach_tools_giving">กำลังมอบ…</string>
     <string name="coach_tools_title">เครื่องมือของ Coach</string>
     <string name="coach_tools_write_after">อนุมัติเครื่องมือของ Coach ก่อน แล้วจึงพิมพ์ได้</string>
