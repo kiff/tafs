@@ -3,6 +3,7 @@
 
 import { FRESH, chosen, sendOptions, afterSend, chatTitle, pollDelay, idleDelay, tafOfTab, runOfTab, tafsAtWork, switchDraft, turnOver, stillPending, lapsed, turnFailed, retryOf, failedKey, whyLine } from "../src/coachchat.js";
 import { render as renderWords } from "../src/chatmd.js";
+import { appendParagraphs, paragraphDir, setWords } from "../src/paragraphs.js";
 import { groupCode } from "../src/pairing.js";
 import { qrCode, qrPath } from "../src/qr.js";
 import { qrNext } from "../src/qrpair.js";
@@ -18,6 +19,8 @@ const LANG = chrome.i18n.getUILanguage();
 // doesn't ship (direction.js). The layout is logical (start and end), so Arabic, Hebrew and Urdu read right to left.
 document.documentElement.lang = wordsLanguage(chrome.i18n.getMessage);
 document.documentElement.dir = direction(document.documentElement.lang);
+/** [text] into `el` by the one right-to-left rule (paragraphs.js): words from outside the catalog, such as a taf's name or a site. */
+const drawn = (el, text) => setWords(document, el, text, document.documentElement.dir);
 
 /**
  * A message's words, in their own box: the person's as they typed them; a taf's or Coach's with their Markdown drawn, opening
@@ -27,8 +30,9 @@ function words(li, m) {
   if (m.from === "taf" && m.work) li.append(workFold(m));
   const box = document.createElement("div");
   box.className = "words";
-  if (m.from === "taf") box.append(renderWords(document, m.text));
-  else box.textContent = m.text;
+  // Each paragraph reads by the one right-to-left rule, whoever wrote it (paragraphs.js).
+  if (m.from === "taf") box.append(renderWords(document, m.text, document.documentElement.dir));
+  else appendParagraphs(document, box, m.text, document.documentElement.dir);
   li.append(box);
 }
 
@@ -92,7 +96,7 @@ function hostOf(url) {
 function drawCheckout(box, card) {
   box.hidden = !card;
   if (!card) return;
-  box.querySelector(".handShop").textContent = card.host;
+  drawn(box.querySelector(".handShop"), card.host);
   const total = box.querySelector(".handTotal");
   const list = box.querySelector(".handLines");
   list.replaceChildren();
@@ -102,7 +106,7 @@ function drawCheckout(box, card) {
     total.textContent = t("hand_checkout_total", money(card.total, card.currency));
     for (const line of card.lines) {
       const li = document.createElement("li");
-      li.textContent = (line.quantity > 1 ? line.item + " \u00d7 " + line.quantity : line.item) + " \u00b7 " + money(line.price, card.currency);
+      drawn(li, (line.quantity > 1 ? line.item + " \u00d7 " + line.quantity : line.item) + " \u00b7 " + money(line.price, card.currency));
       list.append(li);
     }
   }
@@ -197,7 +201,7 @@ function draw(state) {
     // The template's words: a template's content isn't part of the document, so the page-wide pass above doesn't reach them.
     for (const el of node.querySelectorAll("[data-m]")) el.textContent = t(el.dataset.m);
     node.querySelector(".taf").textContent = t("working", run.taf || "taf");
-    node.querySelector(".where").textContent = run.site || "";
+    drawn(node.querySelector(".where"), run.site || "");
     const paused = node.querySelector(".paused");
     if (run.paused) {
       paused.hidden = false;
@@ -207,7 +211,7 @@ function draw(state) {
     const hand = node.querySelector(".hand");
     if (run.hand) {
       hand.hidden = false;
-      node.querySelector(".handWords").textContent = run.hand.words;
+      drawn(node.querySelector(".handWords"), run.hand.words);
       drawCheckout(node.querySelector(".handCheckout"), run.hand.checkout);
       // Show me says what it did when it couldn't point to the field: kept per hand-over, so a redraw keeps the line.
       const shown = node.querySelector(".handShown");
@@ -226,7 +230,7 @@ function draw(state) {
     const list = node.querySelector(".steps");
     for (const s of run.steps.slice(-12)) {
       const li = document.createElement("li");
-      li.textContent = stepLine(s);
+      drawn(li, stepLine(s));
       if (s.error) li.className = "refused";
       list.append(li);
     }
@@ -297,7 +301,7 @@ function follow() {
   if (!id || id === tafId) return;
   switchTaf(id);
   $("tafPick").value = id;
-  $("tafName").textContent = tafName();
+  drawn($("tafName"), tafName());
   $("tafWords").placeholder = t("taf_placeholder", tafName());
   $("tafThread").textContent = "";
   tafIdle = 0;
@@ -315,7 +319,7 @@ function drawAtWork() {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "chip quiet" + (w.waiting ? " waiting" : "") + (hereTaf && hereTaf.id === w.id ? " here" : "");
-    b.textContent = w.name;
+    drawn(b, w.name);
     b.setAttribute("aria-label", t("go_to_taf", w.name));
     b.onclick = () => quietly({ type: "go_to_run", run: w.run });
     list.append(b);
@@ -626,7 +630,7 @@ async function drawChats({ archived, list, note, none, failed }) {
     b.className = "quiet chat";
     const name = document.createElement("span");
     name.className = "chatTitle";
-    name.textContent = title;
+    drawn(name, title);
     b.append(name);
     const when = whenShown(c.updated);
     if (when) {
@@ -877,6 +881,7 @@ async function loadTafs() {
     const o = document.createElement("option");
     o.value = x.id;
     o.textContent = x.name;
+    o.dir = paragraphDir(x.name, document.documentElement.dir);
     pick.append(o);
   }
   if (!tafs.some((x) => x.id === tafId)) switchTaf(tafs.length ? tafs[0].id : null);
@@ -886,7 +891,7 @@ async function loadTafs() {
   $("tafForm").hidden = !tafId;
   $("tafRemove").hidden = !tafId;
   $("tafRemoveWhy").hidden = true;
-  $("tafName").textContent = tafName();
+  drawn($("tafName"), tafName());
   $("tafWords").placeholder = tafId ? t("taf_placeholder", tafName()) : "";
   $("tafNote").textContent = r.error ? t(r.error === "no_session" ? "unpaired" : "tafs_not_read") : "";
   if (!tafId) $("tafThread").textContent = "";
@@ -981,7 +986,7 @@ function switchTaf(id) {
 
 $("tafPick").onchange = () => {
   switchTaf($("tafPick").value || null);
-  $("tafName").textContent = tafName();
+  drawn($("tafName"), tafName());
   $("tafWords").placeholder = tafId ? t("taf_placeholder", tafName()) : "";
   tafIdle = 0;
   readTaf();
@@ -1356,7 +1361,7 @@ function workFold(m) {
   if (!rows.length) {
     const p = document.createElement("span");
     p.className = "workLine";
-    p.textContent = line;
+    drawn(p, line);
     box.append(p);
     return box;
   }
@@ -1382,14 +1387,18 @@ function workFold(m) {
     if (r.why) {
       const why = document.createElement("small");
       why.className = "why";
-      why.textContent = r.why;
+      drawn(why, r.why);
       li.append(why);
     }
     list.append(li);
   }
   const set = (open) => {
     list.hidden = !open;
-    b.textContent = (open ? "\u25BE " : "\u25B8 ") + line;
+    // The arrow on the screen's side; the line in its own direction.
+    b.textContent = open ? "\u25BE " : "\u25B8 ";
+    const words = document.createElement("span");
+    drawn(words, line);
+    b.append(words);
     b.setAttribute("aria-expanded", String(open));
     if (key && open) opened.add(key);
     else if (key) opened.delete(key);
@@ -1492,7 +1501,7 @@ function failedLine(f, messages, retry) {
   const li = document.createElement("li");
   li.className = "taf failed";
   const p = document.createElement("p");
-  p.textContent = f.words;
+  drawn(p, f.words);
   li.append(p);
   const again = retryOf(f, messages);
   const label = f.retryLabel || chrome.i18n.getMessage("turn_failed_retry");
@@ -1501,7 +1510,7 @@ function failedLine(f, messages, retry) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "quiet small retry";
-    b.textContent = label;
+    drawn(b, label);
     b.onclick = () => {
       if (retried.has(key)) return;
       retried.add(key);
@@ -1541,7 +1550,7 @@ function showPending(list, words) {
   li.className = "owner pending";
   const box = document.createElement("div");
   box.className = "words";
-  box.textContent = words;
+  drawn(box, words);
   li.append(box);
   list.append(li);
 }
@@ -1618,7 +1627,7 @@ function drawTray(target) {
     li.className = f.state;
     const name = document.createElement("span");
     name.className = "fileName";
-    name.textContent = f.name;
+    drawn(name, f.name);
     li.append(name);
     const state = f.state === "uploading" ? t("attach_uploading") : f.state === "refused" ? f.why : f.state === "failed" ? t("attach_failed") : "";
     if (state) {

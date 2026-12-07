@@ -1494,6 +1494,34 @@ word stays the screen's own shared key. Every drawing is hidden from VoiceOver (
 | 9. Coach starting | `Illustration.coachStarting` | Coach's start, before its first message (`SetupChatView`'s intro), at a regular width only. |
 | 10. Overview | `Illustration.overview` | The Overview's header (`OverviewView`), at a regular width only. |
 
+## A run's result in the taf's chat
+
+A run that no person's chat, agent or door started (an app's event, its timetable, Run now) brings its result back to the
+taf's chat as a card, never as a notification, as on Android, Linux and Windows (docs/chat.md, "A run's result"). tafs cloud serves
+each run's card in `GET /v1/tafs/{id}/conversation`'s `results[]`, one per run, replaced in place by its id as the run goes on;
+`vectors/taf-result.json` pins the shape (`TafResultTests`). An id read twice keeps one card, the later item in the earlier one's place,
+as the Mac keeps them (`RunResult.unique`).
+
+- **Read and checked** (`TafsCloud.TafResult`, `RunResult`, in `TafsCloud+Result.swift`): as Linux's `taf_result`, the result is
+  checked again as tafs cloud checks it (`checkedResult`): its kind, each cap, and plain text only (every control, format or
+  direction character out but line breaks, tabs and the joiners). One that doesn't check leaves the run's plain answer; an item the
+  app can't read is left out, never the thread.
+- **Where:** at the run's start among the chat's messages (`AppModel.ChatItem.result`), under where it came from in tafs cloud's
+  words ("By Outlook · new email") and its time. While a result is still to come (working or waiting), the chat reads its thread
+  again as it does for an answer (`resultToCome`, in `followChat`).
+- **By state,** in the shared words: working, "Reading it…"; waiting on an app's event, `taf.state.waiting`; on the person,
+  `chat.waiting_for_you`; done or stopped with no result, the plain answer ("…" when cut); stopped with nothing,
+  `coach.stopped_part_way_before_finished`. A done run with neither shows no card.
+- **By kind** (`ResultCardView`): a summary (its text, then its fields), a list (numbered), a table (its columns in full, then its
+  rows, scrolled sideways), or a file (its short line, then the file's name and size, which opens the file in Files by its id). A
+  kind the app doesn't know shows its title and short line.
+- **▶ and "Want more?":** ▶ reads `spoken.short` with the device's own voice in the app's language, never the title; then a list's
+  items one by one, or for a file "It's in the taf's chat as a file."; a table is its short line alone. "Want more?" shows only when
+  the taf wrote `spoken.more`, and reads only it. Neither shows while the run is working, or where the device has no voice for
+  the language; a new tap stops what was being read. Nothing read is acted on.
+- **Plain text only:** every word may be a stranger's. Each is drawn with `Text(verbatim:)`: no link made, no Markdown, nothing
+  it names loaded. The only thing a card opens is the file tafs cloud made.
+
 ## Tests and CI
 
 - **Unit tests** (`TafsTests`) sit by feature: `ChatTests`, `WorkLogTests`,

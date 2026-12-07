@@ -12,9 +12,9 @@ name: Contract
 on:
   push:
     branches: [main]
-    paths: ["contracts/**", "scripts/vector_coverage.py", "scripts/test_vector_coverage.py", "scripts/bidi_rtl_table.py", ".github/workflows/contract.yml"]
+    paths: ["contracts/**", "scripts/vector_coverage.py", "scripts/test_vector_coverage.py", "scripts/bidi_rtl_table.py", "chrome/src/bidi-r-al.js", ".github/workflows/contract.yml"]
   pull_request:
-    paths: ["contracts/**", "scripts/vector_coverage.py", "scripts/test_vector_coverage.py", "scripts/bidi_rtl_table.py", ".github/workflows/contract.yml"]
+    paths: ["contracts/**", "scripts/vector_coverage.py", "scripts/test_vector_coverage.py", "scripts/bidi_rtl_table.py", "chrome/src/bidi-r-al.js", ".github/workflows/contract.yml"]
   schedule:
     - cron: "41 2 * * *"
   workflow_dispatch:
@@ -40,6 +40,7 @@ jobs:
 
   # The bidi R/AL table the apps with no lookup read (contracts/unicode/bidi-r-al.json) is what the Unicode Character
   # Database says: regenerated, it's the same file; under another Unicode version, only unassigned code points differ.
+  # The Chrome extension's copy (chrome/src/bidi-r-al.js) is the same table, as the script writes it.
   bidi-r-al:
     runs-on: ubuntu-latest
     timeout-minutes: 5
