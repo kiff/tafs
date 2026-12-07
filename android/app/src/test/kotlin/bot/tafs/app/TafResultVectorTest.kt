@@ -92,6 +92,8 @@ class TafResultVectorTest {
     assertEquals("Two emails, one refund.", read.answer)
     assertTrue(read.answerCut)
     assertNull(read.result)
+    // `answer_cut` is a boolean: the word "true" isn't one.
+    assertTrue(!RunResult.read(buildJsonObject { put("id", "result.r"); put("at", "2026-12-07T08:00:00Z"); put("state", "done"); put("answer", "x"); put("answer_cut", "true") })!!.answerCut)
     // A state this app doesn't know, or no id: left out.
     assertNull(RunResult.read(buildJsonObject { put("id", "result.r"); put("at", "2026-12-07T08:00:00Z"); put("state", "paused") }))
     assertNull(RunResult.read(buildJsonObject { put("at", "2026-12-07T08:00:00Z"); put("state", "done") }))
