@@ -1020,6 +1020,10 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     // Items off, or on with the tools not connected here, or connected elsewhere: not signed.
     expect(await ask(false)).toMatchObject({ outcome: "answered" });
     expect(String((await ask(false)).answer)).toMatch(/item tools aren't connected here, or items are off/);
+    // Coach is never told it may draft the taf again without them (customer zero: it did, and offered a taf that couldn't keep
+    // the reminder its rules promised): fixed and drafted again with them, or no approval.
+    expect(String((await ask(false)).answer)).toContain("Draft it again with the item Cards exactly as tafs cloud gives them; never without them while the agreed rules say the taf keeps something. If it can't have them yet, say so and show no approval.");
+    expect(String((await ask(false)).answer)).not.toMatch(/again without the item Cards/);
     s.connections = [];
     expect(String((await ask(true)).answer)).toMatch(/item tools aren't connected here, or items are off/);
     s.connections = [{ ...ours[0], url: "https://crm.example/mcp", control: false }, ...ours.slice(1)];
