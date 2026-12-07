@@ -141,6 +141,55 @@ class CardStepTest {
     assertTrue("replacing an earlier connection, as tafs cloud marks it", CardStepCheck.batchMatches(step, second { it.with("replace", JsonPrimitive(true)) }, mcp))
   }
 
+  /**
+   * The account's four item tools ride in the same batch, as tafs cloud connects them: each under its own name, at tafs cloud's
+   * items server beside Coach's (`…/v1/items/mcp`), `read_only` on the two reads only. Nowhere else: an item tool at Coach's
+   * server, a Coach tool at the items server, a fifth item name or a read mark on a write fails closed. The iPhone's
+   * `CardStepTests` has the same cases. Fails when the items server is taken from the body (plant: `at` read from `url`).
+   */
+  @Test fun theItemToolsConnectOnlyAtThisAppsItemsServerAsTafsCloudNamesThem() {
+    val mcp = "https://tafs.test/v1/mcp"
+    val items = "https://tafs.test/v1/items/mcp"
+    val itemTools = listOf("tafs_create_item" to "create_item", "tafs_update_item" to "update_item", "tafs_list_items" to "list_items", "tafs_read_item" to "read_item")
+    val reads = setOf("tafs_list_items", "tafs_read_item")
+    val step = start.step!!.let { s ->
+      s.copy(groups = s.groups + bot.tafs.app.kiff.CoachToolsStep.Group(
+        name = "Keep your tafs' items",
+        tools = itemTools.map { (name, _) ->
+          bot.tafs.app.kiff.CoachToolsStep.Tool(name = name, tool = name, card = if (name in reads) "items-read" else "items-write", limit = if (name in reads) 2000 else 500, asks = false, inDraft = false)
+        },
+      ))
+    }
+    fun item(name: String, tool: String, at: String = items) = JsonObject(buildMap {
+      put("name", JsonPrimitive(name)); put("url", JsonPrimitive(at)); put("tool", JsonPrimitive(tool)); put("mode", JsonPrimitive("verify"))
+      put("audience", JsonPrimitive(at)); put("control", JsonPrimitive(true)); put("idempotency_argument", JsonPrimitive("tafs_op"))
+      if (name in reads) put("read_only", JsonPrimitive(true))
+    })
+    val coach = start.connect!!.body["connections"]!!.jsonArray.map { it.jsonObject }
+    fun batch(list: List<JsonObject>) = JsonObject(mapOf("connections" to JsonArray(list)))
+    val sent = batch(coach + itemTools.map { (n, t) -> item(n, t) })
+    assertTrue("Coach's tools and the four item tools, as tafs cloud sends them", CardStepCheck.batchMatches(step, sent, mcp))
+    assertTrue("the four item tools alone", CardStepCheck.batchMatches(step, batch(itemTools.map { (n, t) -> item(n, t) }), mcp))
+    fun withItem(i: Int, f: (JsonObject) -> JsonObject) = batch(coach + itemTools.mapIndexed { j, (n, t) -> if (j == i) f(item(n, t)) else item(n, t) })
+    val changes: Map<String, JsonObject> = mapOf(
+      "an item tool at Coach's server" to withItem(0) { it.with("url", JsonPrimitive(mcp)).with("audience", JsonPrimitive(mcp)) },
+      "a Coach tool at the items server" to batch(coach.mapIndexed { j, c -> if (j == 0) c.with("url", JsonPrimitive(items)).with("audience", JsonPrimitive(items)) else c } + itemTools.map { (n, t) -> item(n, t) }),
+      "an item tool at another tafs cloud's items server" to withItem(1) { it.with("url", JsonPrimitive("https://tafs.other/v1/items/mcp")).with("audience", JsonPrimitive("https://tafs.other/v1/items/mcp")) },
+      "an item tool whose audience isn't its url" to withItem(1) { it.with("audience", JsonPrimitive(mcp)) },
+      "an item name with another tool" to withItem(0) { it.with("tool", JsonPrimitive("update_item")) },
+      "an item tool named as its upstream tool" to withItem(0) { it.with("name", JsonPrimitive("create_item")) },
+      "a fifth item name" to batch(coach + itemTools.map { (n, t) -> item(n, t) } + item("tafs_delete_item", "delete_item")),
+      "a read without its read mark" to withItem(2) { it.with("read_only", null) },
+      "a write marked as a read" to withItem(0) { it.with("read_only", JsonPrimitive(true)) },
+      "an item tool not in the control" to withItem(3) { it.with("control", JsonPrimitive(false)) },
+      "an item tool in another mode" to withItem(3) { it.with("mode", JsonPrimitive("trust")) },
+      "an item tool twice" to batch(coach + itemTools.map { (n, t) -> item(n, t) } + item("tafs_read_item", "read_item")),
+    )
+    for ((what, body) in changes) assertFalse("$what must fail closed", CardStepCheck.batchMatches(step, body, mcp))
+    assertFalse("item tools the step doesn't show", CardStepCheck.batchMatches(start.step!!, batch(itemTools.map { (n, t) -> item(n, t) }), mcp))
+    assertFalse("a Coach server that isn't …/v1/mcp has no items server", CardStepCheck.batchMatches(step, batch(itemTools.map { (n, t) -> item(n, t) }), "https://tafs.test/mcp"))
+  }
+
   /** A later Give holds its batch to the step once tafs cloud marks it (`in_draft`); before that, as it did. */
   @Test fun aLaterGivesBatchIsHeldToAMarkedStep() {
     val mcp = "https://tafs.test/v1/mcp"
