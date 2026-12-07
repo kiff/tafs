@@ -124,7 +124,7 @@ final class RemoveTafTests: XCTestCase {
         StubProtocol.sent = []
         let message = await model.removeTaf(rae)
         // Never silent: a key that couldn't sign says why.
-        XCTAssertEqual(message?.hasPrefix(Words.Taf.Remove.button + " didn't go through."), true, message ?? "")
+        XCTAssertEqual(message?.hasPrefix("“" + Words.Taf.Remove.button + "” didn't go through."), true, message ?? "")
         XCTAssertTrue(sent("DELETE", "/v1/tafs/depl_1").isEmpty)
         XCTAssertTrue(StubProtocol.sent.filter { $0.url?.path.hasSuffix("/revoke") == true }.isEmpty)
     }

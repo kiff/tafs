@@ -91,7 +91,7 @@ class PeopleTest {
     transport.answer("PUT /v1/groups/g_sup/members/u_ana", 403, """{"error":"forbidden"}""")
     val m = model()
     assertFalse(m.changePeople("Make ana@acme.com a manager of support") { it.setGroupMember("g_sup", "u_ana", "manager") })
-    assertTrue(m.state.value.peopleError!!.startsWith("Make ana@acme.com a manager of support didn't go through"))
+    assertTrue(m.state.value.peopleError!!.startsWith("“Make ana@acme.com a manager of support” didn't go through"))
   }
 
   @Test fun sharingAddsAndRemovesUnderOneConfirmation() = runTest {
