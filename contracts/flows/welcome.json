@@ -69,6 +69,23 @@
       }
     },
     {
+      "id": "a-refusal-that-says-show",
+      "given": {
+        "answer": {
+          "status": 503,
+          "body": {
+            "welcome": {
+              "show": true
+            }
+          }
+        },
+        "same_session": true
+      },
+      "expect": {
+        "next": "app"
+      }
+    },
+    {
       "id": "an-answer-without-show",
       "given": {
         "answer": {

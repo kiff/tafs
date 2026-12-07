@@ -58,6 +58,9 @@ NOT_FOR: dict[tuple[str, str], str] = {
        "checks these bytes" for f in ("chrome-grant.json", "chrome-pairing.json", "chrome-qr-pairing.json", "chrome-relay.json",
                                       "chrome-release.json")},
     ("passkey-registration.json", "tafs cloud"): "between an app and KIFF; tafs cloud takes no part in registering a passkey",
+    **{("coach-replay-refused.json", c): "what a Coach replay may never hold, read by tafs cloud's replay test and the agents "
+       "service's replay check (the file's `about`); no app, planque or KIFF writes or checks a replay"
+       for c in ("iPhone, iPad, Mac 13+", "macOS 12", "Windows", "Linux", "Android", "Chrome", "planque", "KIFF")},
 }
 
 # A flow file (contracts/flows/) says what every app does, with tafs cloud's part in it (each file's `about`): planque and
