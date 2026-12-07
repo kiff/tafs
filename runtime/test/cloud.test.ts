@@ -2281,6 +2281,22 @@ describe("the home list", () => {
     expect(Date.parse(home.last_change)).not.toBeNaN();
   });
 
+  // A taf that never had a Card (a taf with no app) and one whose Cards were all revoked both list no live Card and read
+  // `active: false`; only `issued` tells them apart, so no app draws the first as revoked and the second keeps "Revoked".
+  it("says whether a taf ever had a Card, so one that never did isn't drawn as revoked", async () => {
+    const w = world();
+    const card = async () => (await call(w, "GET", "/v1/home", { token: "ana" })).body.tafs[0].card;
+    // Never issued: KIFF lists no Card for it at all.
+    w.account.mandates = [];
+    expect(await card()).toMatchObject({ ids: [], active: false, issued: false });
+    // Its only Card revoked: still listed by KIFF, none in force.
+    w.account.mandates = [{ id: "card_gone", subject: "rae", active: false, revoked_at: "2026-10-19T10:00:00Z", grants: [{ action: "list_invoices" }] } as never];
+    expect(await card()).toMatchObject({ ids: [], active: false, issued: true });
+    // A Card in force.
+    w.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_invoices" }] } as never];
+    expect(await card()).toMatchObject({ ids: ["card_live"], active: true, issued: true });
+  });
+
   // A taf's kept tools (Taf.tools) are read with its view, by name, by those who manage the account's Cards alone: the
   // check that a connection approved for the taf added its tools (kiff/agents' weekly proof) reads them here.
   it("shows a taf's kept tools to those who manage Cards, by name, and to no one else", async () => {
@@ -2340,6 +2356,8 @@ describe("the home list", () => {
           // KIFF sent no use for the count, so it's unknown, never zero.
           calls: { limit: 20, used: null, window: "calendar_day", window_words: { each: "a day", now: "today" } },
         }],
+        // KIFF lists a Card for it, so it was issued (a taf that never had one says false).
+        issued: true,
       },
     }]);
     expect(r.body.others).toEqual([]);

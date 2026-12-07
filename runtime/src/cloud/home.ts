@@ -81,6 +81,12 @@ export interface CardSummary {
   usage_unknown: string[];
   /** Each Card on its own (kiff/tafs#211), the live ones first. */
   cards: CardView[];
+  /**
+   * Whether KIFF lists any Card for this holder at all, revoked or ended included (Home sets it): `false` for a taf that
+   * never had one (a taf with no app), so no app reads its empty, inactive summary as a revoked Card. `true` with
+   * `active: false` is a taf whose Cards were all revoked or ended. Left out where tafs cloud doesn't read KIFF's whole list.
+   */
+  issued?: boolean;
 }
 
 /** A Card's total for a window and what it has used; used is null when KIFF couldn't read it. */
