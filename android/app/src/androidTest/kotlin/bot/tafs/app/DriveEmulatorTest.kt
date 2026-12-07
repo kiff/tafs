@@ -333,15 +333,25 @@ class DriveEmulatorTest {
 
   @Test fun thePersonsBackTakesOver() {
     show(); driving()
-    // The test's own screen has nowhere to go back to: its back is recorded instead of leaving.
-    var wentBack = false
-    DriveInput.personsBack = { wentBack = true }
+    // The test's own screen has nowhere to go back to: its back is recorded instead of leaving. Set on the main thread, read
+    // here: atomic.
+    val wentBack = java.util.concurrent.atomic.AtomicBoolean(false)
+    DriveInput.personsBack = { wentBack.set(true) }
     try {
       instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
       rule.waitForIdle()
       assertEquals(listOf("owner_took_over"), ends.distinct())
-      // Either the back was recorded, or it closed the screen: finishing, or already destroyed (no activity left to read).
-      assertTrue("the back was the person's: it went back", wentBack || runCatching { rule.activity.isFinishing }.getOrDefault(true))
+      // Either the back was recorded, or it closed the screen: finishing, or already destroyed (no activity left to read). The
+      // key's down ends the drive at once; from Android 13 the back itself reaches the window's back dispatcher later, and can
+      // land after the app is idle (it failed once at 0.665 s with the takeover recorded and the back not yet in), so it's
+      // waited for, up to 5 s.
+      val back = { wentBack.get() || runCatching { rule.activity.isFinishing }.getOrDefault(true) }
+      val until = SystemClock.uptimeMillis() + 5_000
+      while (!back() && SystemClock.uptimeMillis() < until) {
+        SystemClock.sleep(50)
+        rule.waitForIdle()
+      }
+      assertTrue("the back was the person's: it went back", back())
     } finally {
       DriveInput.personsBack = {}
     }
