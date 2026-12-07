@@ -15,6 +15,7 @@
   "settings.delete_account.confirm_with": "אתה מאשר באמצעות {biometry}. התקנים אחרים יוצאים גם הם.",
   "settings.delete_account.connections_left": "ה-taf שלך נמחקו, אבל החיבורים שלך עדיין לא. {why}",
   "settings.delete_account.deleting": "מוחק…",
+  "settings.delete_account.download_first": "אחרי מחיקת החשבון אי אפשר להוריד את הנתונים שלך. בכל דבר שאינו בהורדה הזו, יש לכתוב לאיש הקשר לפרטיות שב-kiff.dev/privacy.",
   "settings.delete_account.export_first": "אחרי מחיקת החשבון אי אפשר לייצא את השיחות וההערות שלך.",
   "settings.delete_account.goes_cards": "Card ומפתחות",
   "settings.delete_account.goes_records": "רשומות KIFF, אחרי 30 יום",

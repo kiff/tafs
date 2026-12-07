@@ -1536,6 +1536,11 @@
     <string name="error_signed_out">Dolët nga KIFF. Hyni sërish.</string>
     <string name="error_slow_down">I kërkuat KIFF shumë shpesh; po ngadalësohet.</string>
     <string name="error_youre_signed_out">Keni dalë nga llogaria. Hyni sërish.</string>
+    <string name="export_download_about">Bisedat, shënimet dhe skedarët tuaj, miratimet dhe pajisjet tuaja, dhe çfarë ju lejon roli juaj të shihni nga tafs-et, Card-et dhe lidhjet e llogarisë, në një shkarkim të vetëm.</string>
+    <string name="export_download_leave">Mund ta lini këtë ekran. Do të njoftoheni kur të jetë gati.</string>
+    <string name="export_download_preparing">Po përgatiten të dhënat tuaja…</string>
+    <string name="export_download_ready">Gati · %1$s</string>
+    <string name="export_download_row">Shkarkoni të dhënat e mia</string>
     <string name="export_kiff_export">Card-et, vendimet dhe regjistrat janë në eksportin e KIFF. Një administrator e shkarkon te %1$s.</string>
     <string name="export_not_exported">Bisedat tuaja nuk u eksportuan. %1$s</string>
     <string name="export_not_offered">Skedarët nuk u ruajtën dot në këtë telefon. Lironi pak hapësirë, pastaj provoni sërish.</string>
@@ -2470,6 +2475,7 @@
     <string name="settings_delete_account_confirm_with">Konfirmoni me: %1$s. Edhe pajisjet e tjera dalin.</string>
     <string name="settings_delete_account_connections_left">Tafs-et tuaj u fshinë, por lidhjet tuaja ende jo. %1$s</string>
     <string name="settings_delete_account_deleting">Po fshihet…</string>
+    <string name="settings_delete_account_download_first">Pasi llogaria fshihet, të dhënat tuaja nuk mund të shkarkohen më. Për çdo gjë që nuk është në këtë shkarkim, shkruani te kontakti i privatësisë në kiff.dev/privacy.</string>
     <string name="settings_delete_account_export_first">Pasi llogaria fshihet, bisedat dhe shënimet tuaja nuk mund të eksportohen më.</string>
     <string name="settings_delete_account_goes_cards">Card-et dhe çelësat</string>
     <string name="settings_delete_account_goes_records">Regjistrat e KIFF, pas 30 ditësh</string>

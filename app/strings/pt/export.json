@@ -1,4 +1,9 @@
 {
+  "export.download_about": "Os seus chats, notas e ficheiros, as suas aprovações e dispositivos, e o que a sua função lhe permite ver dos tafs, Cards e ligações da conta, numa só transferência.",
+  "export.download_leave": "Pode sair deste ecrã. Receberá um aviso quando estiver pronto.",
+  "export.download_preparing": "A preparar os seus dados…",
+  "export.download_ready": "Pronto · {size}",
+  "export.download_row": "Transferir os meus dados",
   "export.kiff_export": "Os Cards, as decisões e os registos estão na exportação do KIFF. Um administrador descarrega-a em {page}.",
   "export.not_exported": "Os seus chats não foram exportados. {why}",
   "export.not_offered": "Não foi possível guardar os ficheiros neste telefone. Liberte algum espaço e tente novamente.",

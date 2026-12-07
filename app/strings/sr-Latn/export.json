@@ -1,4 +1,9 @@
 {
+  "export.download_about": "Vaši razgovori, beleške i datoteke, vaša odobrenja i uređaji i ono što vam vaša uloga dozvoljava da vidite od tafova, Cardova i veza naloga, u jednom preuzimanju.",
+  "export.download_leave": "Možete da napustite ovaj ekran. Dobićete obaveštenje kada bude spremno.",
+  "export.download_preparing": "Priprema vaših podataka…",
+  "export.download_ready": "Spremno · {size}",
+  "export.download_row": "Preuzmi moje podatke",
   "export.kiff_export": "Cardovi, odluke i zapisi nalaze se u KIFF-ovom izvozu. Administrator ga preuzima na {page}.",
   "export.not_exported": "Vaši razgovori nisu izvezeni. {why}",
   "export.not_offered": "Datoteke nije bilo moguće sačuvati na ovaj telefon. Oslobodite malo prostora pa pokušajte ponovo.",

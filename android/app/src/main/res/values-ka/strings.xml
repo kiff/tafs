@@ -1536,6 +1536,11 @@
     <string name="error_signed_out">KIFF-იდან გახვედით. შედით ხელახლა.</string>
     <string name="error_slow_down">KIFF-ს ძალიან ხშირად მოვთხოვეთ; ვანელებთ.</string>
     <string name="error_youre_signed_out">გამოხვედით. შედით ხელახლა.</string>
+    <string name="export_download_about">თქვენი ჩატები, ჩანაწერები და ფაილები, თქვენი დამტკიცებები და მოწყობილობები, და ის, რისი ნახვის უფლებასაც თქვენი როლი გაძლევთ ანგარიშის taf-ებიდან, Card-ებიდან და კავშირებიდან, ერთ ჩამოტვირთვაში.</string>
+    <string name="export_download_leave">შეგიძლიათ დატოვოთ ეს ეკრანი. როცა მზად იქნება, შეგატყობინებთ.</string>
+    <string name="export_download_preparing">თქვენი მონაცემები მზადდება…</string>
+    <string name="export_download_ready">მზადაა · %1$s</string>
+    <string name="export_download_row">ჩემი მონაცემების ჩამოტვირთვა</string>
     <string name="export_kiff_export">Card-ები, გადაწყვეტილებები და ჩანაწერები KIFF-ის ექსპორტშია. ადმინისტრატორი მას %1$s-დან ჩამოტვირთავს.</string>
     <string name="export_not_exported">თქვენი ჩატები არ ექსპორტირდა. %1$s</string>
     <string name="export_not_offered">ფაილები ამ ტელეფონზე ვერ შეინახა. გაათავისუფლეთ ადგილი და სცადეთ ხელახლა.</string>
@@ -2470,6 +2475,7 @@
     <string name="settings_delete_account_confirm_with">ადასტურებთ: %1$s. სხვა მოწყობილობებიც გამოდის.</string>
     <string name="settings_delete_account_connections_left">თქვენი taf-ები წაიშალა, მაგრამ თქვენი კავშირები ჯერ არა. %1$s</string>
     <string name="settings_delete_account_deleting">იშლება…</string>
+    <string name="settings_delete_account_download_first">ანგარიშის წაშლის შემდეგ თქვენი მონაცემების ჩამოტვირთვა შეუძლებელია. ყველაფრისთვის, რაც ამ ჩამოტვირთვაში არ არის, მისწერეთ კონფიდენციალურობის კონტაქტს kiff.dev/privacy-ზე.</string>
     <string name="settings_delete_account_export_first">ანგარიშის წაშლის შემდეგ თქვენი ჩატებისა და ჩანაწერების ექსპორტი შეუძლებელია.</string>
     <string name="settings_delete_account_goes_cards">Card-ები და გასაღებები</string>
     <string name="settings_delete_account_goes_records">KIFF-ის ჩანაწერები, 30 დღის შემდეგ</string>

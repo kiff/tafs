@@ -1,4 +1,9 @@
 {
+  "export.download_about": "Je chats, notities en bestanden, je goedkeuringen en apparaten, en wat je rol je laat zien van de tafs, Cards en koppelingen van het account, in één download.",
+  "export.download_leave": "Je kunt dit scherm verlaten. Je hoort het zodra het klaar is.",
+  "export.download_preparing": "Je gegevens voorbereiden…",
+  "export.download_ready": "Klaar · {size}",
+  "export.download_row": "Mijn gegevens downloaden",
   "export.kiff_export": "Cards, beslissingen en gegevens staan in de export van KIFF. Een beheerder downloadt die op {page}.",
   "export.not_exported": "Je chats zijn niet geëxporteerd. {why}",
   "export.not_offered": "De bestanden konden niet op deze telefoon worden opgeslagen. Maak wat ruimte vrij en probeer het opnieuw.",

@@ -1536,6 +1536,11 @@
     <string name="error_signed_out">KIFF سے سائن آؤٹ ہو گئے۔ دوبارہ سائن اِن کریں۔</string>
     <string name="error_slow_down">KIFF سے بہت بار پوچھا؛ رفتار کم کی جا رہی ہے۔</string>
     <string name="error_youre_signed_out">آپ سائن آؤٹ ہیں۔ دوبارہ سائن اِن کریں۔</string>
+    <string name="export_download_about">آپ کی چیٹس، نوٹس اور فائلیں، آپ کی منظوریاں اور ڈیوائسز، اور اکاؤنٹ کے tafs، Cards اور کنکشنز میں سے جو کچھ آپ کا کردار آپ کو دیکھنے دیتا ہے، سب ایک ڈاؤن لوڈ میں۔</string>
+    <string name="export_download_leave">آپ یہ اسکرین چھوڑ سکتے ہیں۔ تیار ہونے پر آپ کو بتا دیا جائے گا۔</string>
+    <string name="export_download_preparing">آپ کا ڈیٹا تیار ہو رہا ہے…</string>
+    <string name="export_download_ready">تیار · %1$s</string>
+    <string name="export_download_row">میرا ڈیٹا ڈاؤن لوڈ کریں</string>
     <string name="export_kiff_export">Cards، فیصلے اور ریکارڈز KIFF کے ایکسپورٹ میں ہیں۔ کوئی ایڈمن اسے %1$s سے ڈاؤن لوڈ کرتا ہے۔</string>
     <string name="export_not_exported">آپ کی چیٹس ایکسپورٹ نہیں ہوئیں۔ %1$s</string>
     <string name="export_not_offered">فائلیں اس فون میں محفوظ نہیں ہو سکیں۔ کچھ جگہ خالی کریں، پھر دوبارہ کوشش کریں۔</string>
@@ -2470,6 +2475,7 @@
     <string name="settings_delete_account_confirm_with">آپ %1$s سے تصدیق کرتے ہیں۔ دوسری ڈیوائسز بھی سائن آؤٹ ہو جاتی ہیں۔</string>
     <string name="settings_delete_account_connections_left">آپ کے tafs مٹا دیے گئے، مگر آپ کے کنکشنز ابھی نہیں۔ %1$s</string>
     <string name="settings_delete_account_deleting">حذف ہو رہا ہے…</string>
+    <string name="settings_delete_account_download_first">اکاؤنٹ حذف ہونے کے بعد آپ کا ڈیٹا ڈاؤن لوڈ نہیں کیا جا سکتا۔ جو کچھ اس ڈاؤن لوڈ میں نہیں ہے، اس کے لیے kiff.dev/privacy پر دیے گئے پرائیویسی رابطے کو لکھیں۔</string>
     <string name="settings_delete_account_export_first">اکاؤنٹ حذف ہونے کے بعد آپ کی چیٹس اور نوٹس ایکسپورٹ نہیں کیے جا سکتے۔</string>
     <string name="settings_delete_account_goes_cards">Cards اور کلیدیں</string>
     <string name="settings_delete_account_goes_records">KIFF ریکارڈز، 30 دن بعد</string>

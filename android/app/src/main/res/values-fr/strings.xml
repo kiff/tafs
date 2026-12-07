@@ -1536,6 +1536,11 @@
     <string name="error_signed_out">Déconnecté de KIFF. Reconnectez-vous.</string>
     <string name="error_slow_down">KIFF a été sollicité trop souvent ; ralentissement.</string>
     <string name="error_youre_signed_out">Vous êtes déconnecté. Reconnectez-vous.</string>
+    <string name="export_download_about">Vos chats, notes et fichiers, vos approbations et vos appareils, et ce que votre rôle vous permet de voir des tafs, des Cards et des connexions du compte, en un seul téléchargement.</string>
+    <string name="export_download_leave">Vous pouvez quitter cet écran. On vous préviendra quand ce sera prêt.</string>
+    <string name="export_download_preparing">Préparation de vos données…</string>
+    <string name="export_download_ready">Prêt · %1$s</string>
+    <string name="export_download_row">Télécharger mes données</string>
     <string name="export_kiff_export">Les Cards, les décisions et les registres sont dans l\'export de KIFF. Un administrateur le télécharge sur %1$s.</string>
     <string name="export_not_exported">Vos chats n\'ont pas été exportés. %1$s</string>
     <string name="export_not_offered">Les fichiers n\'ont pas pu être enregistrés sur ce téléphone. Libérez de l\'espace, puis réessayez.</string>
@@ -2470,6 +2475,7 @@
     <string name="settings_delete_account_confirm_with">Vous confirmez avec %1$s. Les autres appareils sont aussi déconnectés.</string>
     <string name="settings_delete_account_connections_left">Vos tafs sont effacés, mais pas encore vos connexions. %1$s</string>
     <string name="settings_delete_account_deleting">Suppression…</string>
+    <string name="settings_delete_account_download_first">Une fois le compte supprimé, vos données ne peuvent plus être téléchargées. Pour tout ce qui n\'est pas dans ce téléchargement, écrivez au contact confidentialité indiqué sur kiff.dev/privacy.</string>
     <string name="settings_delete_account_export_first">Une fois le compte supprimé, vos chats et vos notes ne peuvent plus être exportés.</string>
     <string name="settings_delete_account_goes_cards">Cards et clés</string>
     <string name="settings_delete_account_goes_records">Registres de KIFF, après 30 jours</string>

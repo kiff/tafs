@@ -1,4 +1,9 @@
 {
+  "export.download_about": "Els teus xats, notes i fitxers, les teves aprovacions i dispositius, i el que el teu rol et deixa veure dels taf, les Card i les connexions del compte, en una sola baixada.",
+  "export.download_leave": "Pots sortir d'aquesta pantalla. Se t'avisarà quan estigui a punt.",
+  "export.download_preparing": "Preparant les teves dades…",
+  "export.download_ready": "A punt · {size}",
+  "export.download_row": "Baixa les meves dades",
   "export.kiff_export": "Les Card, les decisions i els registres són a l'exportació de KIFF. Un administrador la baixa a {page}.",
   "export.not_exported": "No s'han exportat els teus xats. {why}",
   "export.not_offered": "No s'han pogut desar els fitxers en aquest telèfon. Allibera una mica d'espai i torna-ho a provar.",

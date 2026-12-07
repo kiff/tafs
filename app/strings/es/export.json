@@ -1,4 +1,9 @@
 {
+  "export.download_about": "Tus chats, notas y archivos, tus aprobaciones y dispositivos, y lo que tu rol te deja ver de los tafs, las Cards y las conexiones de la cuenta, en una sola descarga.",
+  "export.download_leave": "Puedes salir de esta pantalla. Se te avisará cuando esté listo.",
+  "export.download_preparing": "Preparando tus datos…",
+  "export.download_ready": "Listo · {size}",
+  "export.download_row": "Descargar mis datos",
   "export.kiff_export": "Las Cards, las decisiones y los registros están en la exportación de KIFF. Un administrador la descarga en {page}.",
   "export.not_exported": "Tus chats no se exportaron. {why}",
   "export.not_offered": "No se pudieron guardar los archivos en este teléfono. Libera espacio y vuelve a intentarlo.",

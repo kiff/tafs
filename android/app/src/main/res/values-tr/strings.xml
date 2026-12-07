@@ -1536,6 +1536,11 @@
     <string name="error_signed_out">KIFF\'te oturum kapatıldı. Tekrar oturum açın.</string>
     <string name="error_slow_down">KIFF\'e çok sık soruldu; yavaşlanıyor.</string>
     <string name="error_youre_signed_out">Oturumunuz kapalı. Tekrar oturum açın.</string>
+    <string name="export_download_about">Sohbetleriniz, notlarınız ve dosyalarınız, onaylarınız ve cihazlarınız, ayrıca rolünüzün hesabın tafs\'larından, Card\'larından ve bağlantılarından görmenize izin verdikleri, tek bir indirmede.</string>
+    <string name="export_download_leave">Bu ekrandan çıkabilirsiniz. Hazır olduğunda size haber verilecek.</string>
+    <string name="export_download_preparing">Verileriniz hazırlanıyor…</string>
+    <string name="export_download_ready">Hazır · %1$s</string>
+    <string name="export_download_row">Verilerimi indir</string>
     <string name="export_kiff_export">Card\'lar, kararlar ve kayıtlar KIFF\'in dışa aktarımındadır. Bir yönetici bunu %1$s üzerinden indirir.</string>
     <string name="export_not_exported">Sohbetleriniz dışa aktarılmadı. %1$s</string>
     <string name="export_not_offered">Dosyalar bu telefona kaydedilemedi. Biraz yer açıp tekrar deneyin.</string>
@@ -2470,6 +2475,7 @@
     <string name="settings_delete_account_confirm_with">Onaylarsınız: %1$s. Diğer cihazların oturumu da kapanır.</string>
     <string name="settings_delete_account_connections_left">tafs\'larınız silindi ama bağlantılarınız henüz silinmedi. %1$s</string>
     <string name="settings_delete_account_deleting">Siliniyor…</string>
+    <string name="settings_delete_account_download_first">Hesap silindikten sonra verileriniz indirilemez. Bu indirmede olmayan her şey için kiff.dev/privacy adresindeki gizlilik iletişim adresine yazın.</string>
     <string name="settings_delete_account_export_first">Hesap silindikten sonra sohbetleriniz ve notlarınız dışa aktarılamaz.</string>
     <string name="settings_delete_account_goes_cards">Card\'lar ve anahtarlar</string>
     <string name="settings_delete_account_goes_records">KIFF kayıtları, 30 gün sonra</string>

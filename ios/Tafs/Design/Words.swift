@@ -2967,6 +2967,16 @@ enum Words {
         static var youreSignedOut: String { Words.line("error.youre_signed_out") }
     }
     enum Export {
+        /// Your chats, notes and files, your approvals and devices, and what your role lets you see of the account's tafs, Cards and connections, in one download.
+        static var downloadAbout: String { Words.line("export.download_about") }
+        /// You can leave this screen. You'll be told when it's ready.
+        static var downloadLeave: String { Words.line("export.download_leave") }
+        /// Preparing your data…
+        static var downloadPreparing: String { Words.line("export.download_preparing") }
+        /// Ready · {size}
+        static func downloadReady(size: String) -> String { Words.line("export.download_ready", size) }
+        /// Download my data
+        static var downloadRow: String { Words.line("export.download_row") }
         /// Cards, decisions and records are in KIFF's export. An admin downloads it at {page}.
         static func kiffExport(page: String) -> String { Words.line("export.kiff_export", page) }
         /// Your chats weren't exported. {why}
@@ -4890,6 +4900,8 @@ enum Words {
             static func connectionsLeft(why: String) -> String { Words.line("settings.delete_account.connections_left", why) }
             /// Deleting…
             static var deleting: String { Words.line("settings.delete_account.deleting") }
+            /// Your data can't be downloaded once the account is deleted. For anything not in this download, write to the privacy contact on kiff.dev/privacy.
+            static var downloadFirst: String { Words.line("settings.delete_account.download_first") }
             /// Your chats and notes can't be exported once the account is deleted.
             static var exportFirst: String { Words.line("settings.delete_account.export_first") }
             /// Cards and keys

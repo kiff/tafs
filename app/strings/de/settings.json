@@ -15,6 +15,7 @@
   "settings.delete_account.confirm_with": "Du bestätigst mit {biometry}. Andere Geräte werden auch abgemeldet.",
   "settings.delete_account.connections_left": "Deine tafs sind gelöscht, deine Verbindungen aber noch nicht. {why}",
   "settings.delete_account.deleting": "Wird gelöscht…",
+  "settings.delete_account.download_first": "Nach dem Löschen des Kontos können deine Daten nicht mehr heruntergeladen werden. Für alles, was nicht in diesem Download ist, schreib an den Datenschutzkontakt auf kiff.dev/privacy.",
   "settings.delete_account.export_first": "Nach dem Löschen des Kontos können deine Chats und Notizen nicht mehr exportiert werden.",
   "settings.delete_account.goes_cards": "Cards und Schlüssel",
   "settings.delete_account.goes_records": "KIFFs Aufzeichnungen, nach 30 Tagen",

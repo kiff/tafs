@@ -1,4 +1,9 @@
 {
+  "export.download_about": "Sinu vestlused, märkmed ja failid, sinu kinnitused ja seadmed ning see, mida sinu roll lubab sul näha konto tafidest, Cardidest ja ühendustest, ühes allalaadimises.",
+  "export.download_leave": "Võid sellelt ekraanilt lahkuda. Sulle antakse teada, kui see on valmis.",
+  "export.download_preparing": "Andmete ettevalmistamine…",
+  "export.download_ready": "Valmis · {size}",
+  "export.download_row": "Laadi minu andmed alla",
   "export.kiff_export": "Cardid, otsused ja kirjed on KIFFi ekspordis. Administraator laadib selle alla aadressilt {page}.",
   "export.not_exported": "Sinu vestlusi ei eksporditud. {why}",
   "export.not_offered": "Faile ei õnnestunud selles telefonis salvestada. Vabasta ruumi ja proovi uuesti.",

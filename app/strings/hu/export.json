@@ -1,4 +1,9 @@
 {
+  "export.download_about": "A csevegéseid, jegyzeteid és fájljaid, a jóváhagyásaid és eszközeid, valamint mindaz, amit a szereped megenged látnod a fiók tafjaiból, Cardjaiból és kapcsolataiból, egyetlen letöltésben.",
+  "export.download_leave": "Elhagyhatod ezt a képernyőt. Szólunk, amikor elkészült.",
+  "export.download_preparing": "Az adataid előkészítése…",
+  "export.download_ready": "Kész · {size}",
+  "export.download_row": "Adataim letöltése",
   "export.kiff_export": "A Cardok, a döntések és a nyilvántartás a KIFF exportjában vannak. Egy adminisztrátor tölti le: {page}.",
   "export.not_exported": "A csevegéseid exportálása nem sikerült. {why}",
   "export.not_offered": "A fájlokat nem sikerült menteni erre a telefonra. Szabadíts fel helyet, majd próbáld újra.",

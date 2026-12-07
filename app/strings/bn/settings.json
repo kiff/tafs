@@ -15,6 +15,7 @@
   "settings.delete_account.confirm_with": "আপনি {biometry} দিয়ে নিশ্চিত করেন। অন্য ডিভাইসও সাইন আউট হয়।",
   "settings.delete_account.connections_left": "আপনার taf মুছে ফেলা হয়েছে, কিন্তু আপনার সংযোগ এখনও মোছা হয়নি। {why}",
   "settings.delete_account.deleting": "মুছে ফেলা হচ্ছে…",
+  "settings.delete_account.download_first": "অ্যাকাউন্ট মুছে ফেলার পরে আপনার ডেটা ডাউনলোড করা যায় না। এই ডাউনলোডে নেই এমন কিছুর জন্য kiff.dev/privacy-তে দেওয়া গোপনীয়তা যোগাযোগে লিখুন।",
   "settings.delete_account.export_first": "অ্যাকাউন্ট মুছে ফেলার পরে আপনার চ্যাট ও নোট এক্সপোর্ট করা যায় না।",
   "settings.delete_account.goes_cards": "Card ও কী",
   "settings.delete_account.goes_records": "KIFF রেকর্ড, ৩০ দিন পরে",

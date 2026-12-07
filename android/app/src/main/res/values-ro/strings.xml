@@ -1588,6 +1588,11 @@
     <string name="error_signed_out">Deconectat de la KIFF. Conectați-vă din nou.</string>
     <string name="error_slow_down">KIFF a fost întrebat prea des; se încetinește.</string>
     <string name="error_youre_signed_out">Sunteți deconectat. Conectați-vă din nou.</string>
+    <string name="export_download_about">Conversațiile, notițele și fișierele dvs., aprobările și dispozitivele dvs., și ce vă lasă rolul să vedeți din tafurile, Cardurile și conexiunile contului, într-o singură descărcare.</string>
+    <string name="export_download_leave">Puteți părăsi acest ecran. Veți primi o notificare când e gata.</string>
+    <string name="export_download_preparing">Se pregătesc datele…</string>
+    <string name="export_download_ready">Gata · %1$s</string>
+    <string name="export_download_row">Descărcați datele mele</string>
     <string name="export_kiff_export">Cardurile, deciziile și evidențele sunt în exportul KIFF. Un administrator îl descarcă din %1$s.</string>
     <string name="export_not_exported">Conversațiile dvs. nu au fost exportate. %1$s</string>
     <string name="export_not_offered">Fișierele nu au putut fi salvate pe acest telefon. Eliberați spațiu, apoi încercați din nou.</string>
@@ -2542,6 +2547,7 @@
     <string name="settings_delete_account_confirm_with">Confirmați cu %1$s. Și celelalte dispozitive se deconectează.</string>
     <string name="settings_delete_account_connections_left">Tafurile dvs. sunt șterse, dar conexiunile încă nu. %1$s</string>
     <string name="settings_delete_account_deleting">Se șterge…</string>
+    <string name="settings_delete_account_download_first">După ștergerea contului, datele dvs. nu mai pot fi descărcate. Pentru orice nu se află în această descărcare, scrieți persoanei de contact pentru confidențialitate de pe kiff.dev/privacy.</string>
     <string name="settings_delete_account_export_first">După ștergerea contului, conversațiile și notițele dvs. nu mai pot fi exportate.</string>
     <string name="settings_delete_account_goes_cards">Carduri și chei</string>
     <string name="settings_delete_account_goes_records">Evidențele KIFF, după 30 de zile</string>

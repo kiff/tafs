@@ -1,4 +1,9 @@
 {
+  "export.download_about": "Sohbetleriniz, notlarınız ve dosyalarınız, onaylarınız ve cihazlarınız, ayrıca rolünüzün hesabın tafs'larından, Card'larından ve bağlantılarından görmenize izin verdikleri, tek bir indirmede.",
+  "export.download_leave": "Bu ekrandan çıkabilirsiniz. Hazır olduğunda size haber verilecek.",
+  "export.download_preparing": "Verileriniz hazırlanıyor…",
+  "export.download_ready": "Hazır · {size}",
+  "export.download_row": "Verilerimi indir",
   "export.kiff_export": "Card'lar, kararlar ve kayıtlar KIFF'in dışa aktarımındadır. Bir yönetici bunu {page} üzerinden indirir.",
   "export.not_exported": "Sohbetleriniz dışa aktarılmadı. {why}",
   "export.not_offered": "Dosyalar bu telefona kaydedilemedi. Biraz yer açıp tekrar deneyin.",

@@ -1,4 +1,9 @@
 {
+  "export.download_about": "Obrolan, catatan, dan file Anda, persetujuan dan perangkat Anda, serta apa yang boleh Anda lihat sesuai peran Anda dari tafs, Card, dan koneksi akun, dalam satu unduhan.",
+  "export.download_leave": "Anda boleh meninggalkan layar ini. Anda akan diberi tahu saat sudah siap.",
+  "export.download_preparing": "Menyiapkan data Anda…",
+  "export.download_ready": "Siap · {size}",
+  "export.download_row": "Unduh data saya",
   "export.kiff_export": "Card, keputusan, dan catatan ada di ekspor KIFF. Admin mengunduhnya di {page}.",
   "export.not_exported": "Obrolan Anda tidak diekspor. {why}",
   "export.not_offered": "File tidak dapat disimpan di ponsel ini. Kosongkan sedikit ruang, lalu coba lagi.",

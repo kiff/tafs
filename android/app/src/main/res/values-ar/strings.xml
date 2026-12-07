@@ -1744,6 +1744,11 @@
     <string name="error_signed_out">تم تسجيل الخروج من KIFF. سجّل الدخول مرة أخرى.</string>
     <string name="error_slow_down">تم سؤال KIFF كثيرًا؛ جارٍ التباطؤ.</string>
     <string name="error_youre_signed_out">لقد سجّلت الخروج. سجّل الدخول مرة أخرى.</string>
+    <string name="export_download_about">محادثاتك وملاحظاتك وملفاتك، وموافقاتك وأجهزتك، وما يتيح لك دورك رؤيته من tafs الحساب والـ Cards والاتصالات، في تنزيل واحد.</string>
+    <string name="export_download_leave">يمكنك مغادرة هذه الشاشة. سيتم إعلامك عندما تصبح جاهزة.</string>
+    <string name="export_download_preparing">جارٍ تجهيز بياناتك…</string>
+    <string name="export_download_ready">جاهز · %1$s</string>
+    <string name="export_download_row">تنزيل بياناتي</string>
     <string name="export_kiff_export">الـ Cards والقرارات والسجلات في تصدير KIFF. يحمّله مسؤول من %1$s.</string>
     <string name="export_not_exported">لم يتم تصدير محادثاتك. %1$s</string>
     <string name="export_not_offered">تعذّر حفظ الملفات على هذا الهاتف. حرّر بعض المساحة ثم حاول مرة أخرى.</string>
@@ -2758,6 +2763,7 @@
     <string name="settings_delete_account_confirm_with">تؤكد بـ %1$s. وتُسجَّل الخروج من الأجهزة الأخرى أيضًا.</string>
     <string name="settings_delete_account_connections_left">حُذفت tafs لديك، لكن اتصالاتك لم تُحذف بعد. %1$s</string>
     <string name="settings_delete_account_deleting">جارٍ الحذف…</string>
+    <string name="settings_delete_account_download_first">لا يمكن تنزيل بياناتك بعد حذف الحساب. راسل جهة الاتصال الخاصة بالخصوصية على kiff.dev/privacy بشأن أي شيء ليس في هذا التنزيل.</string>
     <string name="settings_delete_account_export_first">لا يمكن تصدير محادثاتك وملاحظاتك بعد حذف الحساب.</string>
     <string name="settings_delete_account_goes_cards">الـ Cards والمفاتيح</string>
     <string name="settings_delete_account_goes_records">سجلات KIFF، بعد 30 يومًا</string>

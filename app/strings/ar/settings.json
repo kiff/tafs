@@ -15,6 +15,7 @@
   "settings.delete_account.confirm_with": "تؤكد بـ {biometry}. وتُسجَّل الخروج من الأجهزة الأخرى أيضًا.",
   "settings.delete_account.connections_left": "حُذفت tafs لديك، لكن اتصالاتك لم تُحذف بعد. {why}",
   "settings.delete_account.deleting": "جارٍ الحذف…",
+  "settings.delete_account.download_first": "لا يمكن تنزيل بياناتك بعد حذف الحساب. راسل جهة الاتصال الخاصة بالخصوصية على kiff.dev/privacy بشأن أي شيء ليس في هذا التنزيل.",
   "settings.delete_account.export_first": "لا يمكن تصدير محادثاتك وملاحظاتك بعد حذف الحساب.",
   "settings.delete_account.goes_cards": "الـ Cards والمفاتيح",
   "settings.delete_account.goes_records": "سجلات KIFF، بعد 30 يومًا",

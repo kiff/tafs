@@ -15,6 +15,7 @@
   "settings.delete_account.confirm_with": "Confirmați cu {biometry}. Și celelalte dispozitive se deconectează.",
   "settings.delete_account.connections_left": "Tafurile dvs. sunt șterse, dar conexiunile încă nu. {why}",
   "settings.delete_account.deleting": "Se șterge…",
+  "settings.delete_account.download_first": "După ștergerea contului, datele dvs. nu mai pot fi descărcate. Pentru orice nu se află în această descărcare, scrieți persoanei de contact pentru confidențialitate de pe kiff.dev/privacy.",
   "settings.delete_account.export_first": "După ștergerea contului, conversațiile și notițele dvs. nu mai pot fi exportate.",
   "settings.delete_account.goes_cards": "Carduri și chei",
   "settings.delete_account.goes_records": "Evidențele KIFF, după 30 de zile",

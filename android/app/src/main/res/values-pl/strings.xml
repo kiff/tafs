@@ -1640,6 +1640,11 @@
     <string name="error_signed_out">Wylogowano z KIFF. Zaloguj się ponownie.</string>
     <string name="error_slow_down">Zbyt częste zapytania do KIFF; zwalniamy.</string>
     <string name="error_youre_signed_out">Nastąpiło wylogowanie. Zaloguj się ponownie.</string>
+    <string name="export_download_about">Twoje czaty, notatki i pliki, Twoje zatwierdzenia i urządzenia oraz to, co Twoja rola pozwala Ci widzieć z tafs, Card i połączeń konta, w jednym pobraniu.</string>
+    <string name="export_download_leave">Możesz opuścić ten ekran. Damy Ci znać, gdy będzie gotowe.</string>
+    <string name="export_download_preparing">Przygotowywanie Twoich danych…</string>
+    <string name="export_download_ready">Gotowe · %1$s</string>
+    <string name="export_download_row">Pobierz moje dane</string>
     <string name="export_kiff_export">Card, decyzje i rejestry są w eksporcie KIFF. Pobiera go administrator na %1$s.</string>
     <string name="export_not_exported">Twoje czaty nie zostały wyeksportowane. %1$s</string>
     <string name="export_not_offered">Nie udało się zapisać plików na tym telefonie. Zwolnij trochę miejsca, a potem spróbuj ponownie.</string>
@@ -2614,6 +2619,7 @@
     <string name="settings_delete_account_confirm_with">Potwierdzasz przez %1$s. Inne urządzenia też zostaną wylogowane.</string>
     <string name="settings_delete_account_connections_left">Twoje tafs zostały usunięte, ale Twoje połączenia jeszcze nie. %1$s</string>
     <string name="settings_delete_account_deleting">Usuwanie…</string>
+    <string name="settings_delete_account_download_first">Po usunięciu konta nie można już pobrać Twoich danych. W sprawie wszystkiego, czego nie ma w tym pobraniu, napisz do kontaktu ds. prywatności podanego na kiff.dev/privacy.</string>
     <string name="settings_delete_account_export_first">Po usunięciu konta nie można już wyeksportować Twoich czatów i notatek.</string>
     <string name="settings_delete_account_goes_cards">Card i klucze</string>
     <string name="settings_delete_account_goes_records">Rejestry KIFF, po 30 dniach</string>

@@ -1,4 +1,9 @@
 {
+  "export.download_about": "محادثاتك وملاحظاتك وملفاتك، وموافقاتك وأجهزتك، وما يتيح لك دورك رؤيته من tafs الحساب والـ Cards والاتصالات، في تنزيل واحد.",
+  "export.download_leave": "يمكنك مغادرة هذه الشاشة. سيتم إعلامك عندما تصبح جاهزة.",
+  "export.download_preparing": "جارٍ تجهيز بياناتك…",
+  "export.download_ready": "جاهز · {size}",
+  "export.download_row": "تنزيل بياناتي",
   "export.kiff_export": "الـ Cards والقرارات والسجلات في تصدير KIFF. يحمّله مسؤول من {page}.",
   "export.not_exported": "لم يتم تصدير محادثاتك. {why}",
   "export.not_offered": "تعذّر حفظ الملفات على هذا الهاتف. حرّر بعض المساحة ثم حاول مرة أخرى.",

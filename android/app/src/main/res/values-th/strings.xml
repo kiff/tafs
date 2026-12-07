@@ -1484,6 +1484,11 @@
     <string name="error_signed_out">ออกจากระบบ KIFF แล้ว เข้าสู่ระบบอีกครั้ง</string>
     <string name="error_slow_down">ถาม KIFF บ่อยเกินไป กำลังชะลอ</string>
     <string name="error_youre_signed_out">คุณออกจากระบบแล้ว เข้าสู่ระบบอีกครั้ง</string>
+    <string name="export_download_about">แชต บันทึก และไฟล์ของคุณ การอนุมัติและอุปกรณ์ของคุณ และสิ่งที่บทบาทของคุณให้ดูได้จาก taf, Card และการเชื่อมต่อของบัญชี ในการดาวน์โหลดครั้งเดียว</string>
+    <string name="export_download_leave">คุณออกจากหน้าจอนี้ได้ เราจะแจ้งให้ทราบเมื่อพร้อม</string>
+    <string name="export_download_preparing">กำลังเตรียมข้อมูลของคุณ…</string>
+    <string name="export_download_ready">พร้อมแล้ว · %1$s</string>
+    <string name="export_download_row">ดาวน์โหลดข้อมูลของฉัน</string>
     <string name="export_kiff_export">Card การตัดสินใจ และบันทึก อยู่ในข้อมูลส่งออกของ KIFF ผู้ดูแลระบบดาวน์โหลดได้ที่ %1$s</string>
     <string name="export_not_exported">ยังไม่ได้ส่งออกแชตของคุณ %1$s</string>
     <string name="export_not_offered">บันทึกไฟล์บนโทรศัพท์เครื่องนี้ไม่ได้ ลองเพิ่มพื้นที่ว่างแล้วลองอีกครั้ง</string>
@@ -2398,6 +2403,7 @@
     <string name="settings_delete_account_confirm_with">คุณยืนยันด้วย %1$s อุปกรณ์อื่นจะออกจากระบบด้วย</string>
     <string name="settings_delete_account_connections_left">ลบ taf ของคุณแล้ว แต่ยังไม่ได้ลบการเชื่อมต่อ %1$s</string>
     <string name="settings_delete_account_deleting">กำลังลบ…</string>
+    <string name="settings_delete_account_download_first">เมื่อลบบัญชีแล้ว จะดาวน์โหลดข้อมูลของคุณไม่ได้ หากต้องการสิ่งที่ไม่อยู่ในการดาวน์โหลดนี้ ให้เขียนถึงผู้ติดต่อด้านความเป็นส่วนตัวที่ kiff.dev/privacy</string>
     <string name="settings_delete_account_export_first">เมื่อลบบัญชีแล้ว จะส่งออกแชตและบันทึกของคุณไม่ได้</string>
     <string name="settings_delete_account_goes_cards">Card และกุญแจ</string>
     <string name="settings_delete_account_goes_records">บันทึกของ KIFF หลังจาก 30 วัน</string>

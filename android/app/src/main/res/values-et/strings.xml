@@ -1536,6 +1536,11 @@
     <string name="error_signed_out">KIFFist välja logitud. Logi uuesti sisse.</string>
     <string name="error_slow_down">KIFFilt küsiti liiga tihti; aeglustan.</string>
     <string name="error_youre_signed_out">Oled välja logitud. Logi uuesti sisse.</string>
+    <string name="export_download_about">Sinu vestlused, märkmed ja failid, sinu kinnitused ja seadmed ning see, mida sinu roll lubab sul näha konto tafidest, Cardidest ja ühendustest, ühes allalaadimises.</string>
+    <string name="export_download_leave">Võid sellelt ekraanilt lahkuda. Sulle antakse teada, kui see on valmis.</string>
+    <string name="export_download_preparing">Andmete ettevalmistamine…</string>
+    <string name="export_download_ready">Valmis · %1$s</string>
+    <string name="export_download_row">Laadi minu andmed alla</string>
     <string name="export_kiff_export">Cardid, otsused ja kirjed on KIFFi ekspordis. Administraator laadib selle alla aadressilt %1$s.</string>
     <string name="export_not_exported">Sinu vestlusi ei eksporditud. %1$s</string>
     <string name="export_not_offered">Faile ei õnnestunud selles telefonis salvestada. Vabasta ruumi ja proovi uuesti.</string>
@@ -2470,6 +2475,7 @@
     <string name="settings_delete_account_confirm_with">Kinnitad %1$s abil. Ka teised seadmed logitakse välja.</string>
     <string name="settings_delete_account_connections_left">Sinu tafid on kustutatud, kuid sinu ühendused veel mitte. %1$s</string>
     <string name="settings_delete_account_deleting">Kustutamine…</string>
+    <string name="settings_delete_account_download_first">Pärast konto kustutamist ei saa sinu andmeid enam alla laadida. Kõige kohta, mida selles allalaadimises pole, kirjuta privaatsuskontaktile aadressil kiff.dev/privacy.</string>
     <string name="settings_delete_account_export_first">Pärast konto kustutamist ei saa sinu vestlusi ja märkmeid enam eksportida.</string>
     <string name="settings_delete_account_goes_cards">Cardid ja võtmed</string>
     <string name="settings_delete_account_goes_records">KIFFi kirjed, 30 päeva pärast</string>

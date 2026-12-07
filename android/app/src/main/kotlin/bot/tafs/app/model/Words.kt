@@ -1592,6 +1592,11 @@ object Words {
     val youreSignedOut: String get() = Res.s(R.string.error_youre_signed_out)
   }
   object Export {
+    val downloadAbout: String get() = Res.s(R.string.export_download_about)
+    val downloadLeave: String get() = Res.s(R.string.export_download_leave)
+    val downloadPreparing: String get() = Res.s(R.string.export_download_preparing)
+    fun downloadReady(size: String): String = Res.s(R.string.export_download_ready, size)
+    val downloadRow: String get() = Res.s(R.string.export_download_row)
     fun kiffExport(page: String): String = Res.s(R.string.export_kiff_export, page)
     fun notExported(why: String): String = Res.s(R.string.export_not_exported, why)
     val notOffered: String get() = Res.s(R.string.export_not_offered)
@@ -2641,6 +2646,7 @@ object Words {
       fun confirmWith(biometry: String): String = Res.s(R.string.settings_delete_account_confirm_with, biometry)
       fun connectionsLeft(why: String): String = Res.s(R.string.settings_delete_account_connections_left, why)
       val deleting: String get() = Res.s(R.string.settings_delete_account_deleting)
+      val downloadFirst: String get() = Res.s(R.string.settings_delete_account_download_first)
       val exportFirst: String get() = Res.s(R.string.settings_delete_account_export_first)
       val goesCards: String get() = Res.s(R.string.settings_delete_account_goes_cards)
       val goesRecords: String get() = Res.s(R.string.settings_delete_account_goes_records)

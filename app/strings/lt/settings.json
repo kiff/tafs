@@ -15,6 +15,7 @@
   "settings.delete_account.confirm_with": "Patvirtinate: {biometry}. Kiti įrenginiai taip pat atjungiami.",
   "settings.delete_account.connections_left": "Jūsų taf ištrinti, bet ryšiai dar ne. {why}",
   "settings.delete_account.deleting": "Trinama…",
+  "settings.delete_account.download_first": "Ištrynus paskyrą, jūsų duomenų atsisiųsti nebegalima. Dėl visko, ko nėra šiame atsisiuntime, rašykite privatumo kontaktui, nurodytam kiff.dev/privacy.",
   "settings.delete_account.export_first": "Ištrynus paskyrą, jūsų pokalbių ir pastabų eksportuoti nebegalima.",
   "settings.delete_account.goes_cards": "Card ir raktai",
   "settings.delete_account.goes_records": "KIFF įrašai, po 30 dienų",

@@ -1484,6 +1484,11 @@
     <string name="error_signed_out">ອອກຈາກ KIFF ແລ້ວ. ເຂົ້າສູ່ລະບົບອີກ.</string>
     <string name="error_slow_down">ຖາມ KIFF ຖີ່ເກີນໄປ; ກຳລັງຊ້າລົງ.</string>
     <string name="error_youre_signed_out">ທ່ານອອກຈາກລະບົບແລ້ວ. ເຂົ້າສູ່ລະບົບອີກ.</string>
+    <string name="export_download_about">ການສົນທະນາ, ບັນທຶກ ແລະ ໄຟລ໌ຂອງທ່ານ, ການອະນຸມັດ ແລະ ອຸປະກອນຂອງທ່ານ, ແລະ ສິ່ງທີ່ບົດບາດຂອງທ່ານອະນຸຍາດໃຫ້ເຫັນຈາກ taf, Card ແລະ ການເຊື່ອມຕໍ່ຂອງບັນຊີ, ໃນການດາວໂຫຼດດຽວ.</string>
+    <string name="export_download_leave">ທ່ານອອກຈາກໜ້າຈໍນີ້ໄດ້. ທ່ານຈະໄດ້ຮັບແຈ້ງເມື່ອພ້ອມແລ້ວ.</string>
+    <string name="export_download_preparing">ກຳລັງກະກຽມຂໍ້ມູນຂອງທ່ານ…</string>
+    <string name="export_download_ready">ພ້ອມແລ້ວ · %1$s</string>
+    <string name="export_download_row">ດາວໂຫຼດຂໍ້ມູນຂອງຂ້ອຍ</string>
     <string name="export_kiff_export">Card, ການຕັດສິນໃຈ ແລະ ບັນທຶກ ຢູ່ໃນການສົ່ງອອກຂອງ KIFF. ຜູ້ດູແລຈະດາວໂຫຼດມັນທີ່ %1$s.</string>
     <string name="export_not_exported">ສົ່ງອອກການສົນທະນາຂອງທ່ານບໍ່ສຳເລັດ. %1$s</string>
     <string name="export_not_offered">ບັນທຶກໄຟລ໌ໃນໂທລະສັບນີ້ບໍ່ໄດ້. ກະລຸນາເຮັດພື້ນທີ່ວ່າງ ແລ້ວລອງໃໝ່.</string>
@@ -2398,6 +2403,7 @@
     <string name="settings_delete_account_confirm_with">ທ່ານຢືນຢັນດ້ວຍ %1$s. ອຸປະກອນອື່ນອອກຈາກລະບົບນຳ.</string>
     <string name="settings_delete_account_connections_left">taf ຂອງທ່ານຖືກລຶບແລ້ວ ແຕ່ການເຊື່ອມຕໍ່ຍັງບໍ່ທັນ. %1$s</string>
     <string name="settings_delete_account_deleting">ກຳລັງລຶບ…</string>
+    <string name="settings_delete_account_download_first">ຫຼັງຈາກລຶບບັນຊີແລ້ວ, ຂໍ້ມູນຂອງທ່ານຈະດາວໂຫຼດບໍ່ໄດ້. ສຳລັບສິ່ງໃດທີ່ບໍ່ມີໃນການດາວໂຫຼດນີ້, ໃຫ້ຂຽນຫາຜູ້ຕິດຕໍ່ດ້ານຄວາມເປັນສ່ວນຕົວທີ່ kiff.dev/privacy.</string>
     <string name="settings_delete_account_export_first">ຫຼັງຈາກລຶບບັນຊີແລ້ວ, ການສົນທະນາ ແລະ ບັນທຶກຂອງທ່ານຈະສົ່ງອອກບໍ່ໄດ້.</string>
     <string name="settings_delete_account_goes_cards">Card ແລະ ກຸນແຈ</string>
     <string name="settings_delete_account_goes_records">ບັນທຶກ KIFF, ຫຼັງ 30 ວັນ</string>

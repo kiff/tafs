@@ -1536,6 +1536,11 @@
     <string name="error_signed_out">KIFF-den çykyldy. Täzeden giriň.</string>
     <string name="error_slow_down">KIFF-den gaty köp soraldy; haýallaşýar.</string>
     <string name="error_youre_signed_out">Siz çykdyňyz. Täzeden giriň.</string>
+    <string name="export_download_about">Söhbetdeşlikleriňiz, bellikleriňiz we faýllaryňyz, tassyklamalaryňyz we enjamlaryňyz, şeýle hem rolüňiziň hasabyň tafs-laryndan, Card-laryndan we birikmelerinden görmäge rugsat berýän zatlary, bir ýüklemede.</string>
+    <string name="export_download_leave">Bu ekrandan çykyp bilersiňiz. Taýýar bolanda size habar beriler.</string>
+    <string name="export_download_preparing">Maglumatlaryňyz taýýarlanýar…</string>
+    <string name="export_download_ready">Taýýar · %1$s</string>
+    <string name="export_download_row">Maglumatlarymy ýükläp al</string>
     <string name="export_kiff_export">Card-lar, kararlar we ýazgylar KIFF-iň eksportynda. Ony admin %1$s salgysyndan ýükläp alýar.</string>
     <string name="export_not_exported">Söhbetdeşlikleriňiz eksport edilmedi. %1$s</string>
     <string name="export_not_offered">Faýllar bu telefonda saklanyp bilinmedi. Birneme ýer boşadyň, soňra täzeden synanyşyň.</string>
@@ -2470,6 +2475,7 @@
     <string name="settings_delete_account_confirm_with">Siz %1$s bilen tassyklaýarsyňyz. Beýleki enjamlar hem çykýar.</string>
     <string name="settings_delete_account_connections_left">Tafs-laryňyz pozuldy, ýöne birikmeleriňiz heniz däl. %1$s</string>
     <string name="settings_delete_account_deleting">Pozulýar…</string>
+    <string name="settings_delete_account_download_first">Hasap pozulandan soň maglumatlaryňyzy ýükläp bolmaýar. Bu ýüklemede ýok zatlar üçin kiff.dev/privacy salgysyndaky gizlinlik boýunça aragatnaşyga ýazyň.</string>
     <string name="settings_delete_account_export_first">Hasap pozulandan soň söhbetdeşlikleriňizi we bellikleriňizi eksport edip bolmaýar.</string>
     <string name="settings_delete_account_goes_cards">Card-lar we açarlar</string>
     <string name="settings_delete_account_goes_records">KIFF ýazgylary, 30 günden soň</string>

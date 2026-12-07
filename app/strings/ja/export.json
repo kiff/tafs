@@ -1,4 +1,9 @@
 {
+  "export.download_about": "チャット、メモ、ファイル、承認とデバイス、そしてアカウントのtafs、Card、接続のうちあなたの役割で見られるものを、まとめて1つのダウンロードに。",
+  "export.download_leave": "この画面を離れてもかまいません。準備ができたらお知らせします。",
+  "export.download_preparing": "データを準備しています…",
+  "export.download_ready": "準備完了 · {size}",
+  "export.download_row": "データをダウンロード",
   "export.kiff_export": "Card、決定、記録はKIFFのエクスポートに含まれます。管理者が {page} からダウンロードします。",
   "export.not_exported": "チャットはエクスポートされませんでした。{why}",
   "export.not_offered": "このスマートフォンにファイルを保存できませんでした。空き容量を増やしてから、もう一度お試しください。",

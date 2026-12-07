@@ -1484,6 +1484,11 @@
     <string name="error_signed_out">Keluar dari KIFF. Masuk lagi.</string>
     <string name="error_slow_down">KIFF ditanya terlalu sering; melambat.</string>
     <string name="error_youre_signed_out">Anda sudah keluar. Masuk lagi.</string>
+    <string name="export_download_about">Obrolan, catatan, dan file Anda, persetujuan dan perangkat Anda, serta apa yang boleh Anda lihat sesuai peran Anda dari tafs, Card, dan koneksi akun, dalam satu unduhan.</string>
+    <string name="export_download_leave">Anda boleh meninggalkan layar ini. Anda akan diberi tahu saat sudah siap.</string>
+    <string name="export_download_preparing">Menyiapkan data Anda…</string>
+    <string name="export_download_ready">Siap · %1$s</string>
+    <string name="export_download_row">Unduh data saya</string>
     <string name="export_kiff_export">Card, keputusan, dan catatan ada di ekspor KIFF. Admin mengunduhnya di %1$s.</string>
     <string name="export_not_exported">Obrolan Anda tidak diekspor. %1$s</string>
     <string name="export_not_offered">File tidak dapat disimpan di ponsel ini. Kosongkan sedikit ruang, lalu coba lagi.</string>
@@ -2398,6 +2403,7 @@
     <string name="settings_delete_account_confirm_with">Anda mengonfirmasi dengan %1$s. Perangkat lain juga keluar.</string>
     <string name="settings_delete_account_connections_left">tafs Anda dihapus, tetapi koneksi Anda belum. %1$s</string>
     <string name="settings_delete_account_deleting">Menghapus…</string>
+    <string name="settings_delete_account_download_first">Setelah akun dihapus, data Anda tidak dapat diunduh. Untuk apa pun yang tidak ada dalam unduhan ini, tulis ke kontak privasi di kiff.dev/privacy.</string>
     <string name="settings_delete_account_export_first">Setelah akun dihapus, obrolan dan catatan Anda tidak dapat diekspor.</string>
     <string name="settings_delete_account_goes_cards">Card dan kunci</string>
     <string name="settings_delete_account_goes_records">Catatan KIFF, setelah 30 hari</string>

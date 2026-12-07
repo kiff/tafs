@@ -1,4 +1,9 @@
 {
+  "export.download_about": "השיחות, ההערות והקבצים שלך, האישורים וההתקנים שלך, ומה שהתפקיד שלך מאפשר לך לראות מה-taf, ה-Card והחיבורים של החשבון, בהורדה אחת.",
+  "export.download_leave": "אפשר לצאת מהמסך הזה. תישלח הודעה כשזה יהיה מוכן.",
+  "export.download_preparing": "מכין את הנתונים שלך…",
+  "export.download_ready": "מוכן · {size}",
+  "export.download_row": "הורדת הנתונים שלי",
   "export.kiff_export": "ה-Card, ההחלטות והרשומות נמצאים בייצוא של KIFF. מנהל מוריד אותו ב-{page}.",
   "export.not_exported": "השיחות שלך לא יוצאו. {why}",
   "export.not_offered": "לא ניתן היה לשמור את הקבצים בטלפון הזה. יש לפנות קצת מקום ולנסות שוב.",

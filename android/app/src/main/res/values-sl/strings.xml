@@ -1640,6 +1640,11 @@
     <string name="error_signed_out">Odjavljeni ste iz KIFF. Prijavite se znova.</string>
     <string name="error_slow_down">KIFF smo vprašali prepogosto; upočasnjujemo.</string>
     <string name="error_youre_signed_out">Odjavljeni ste. Prijavite se znova.</string>
+    <string name="export_download_about">Vaši klepeti, zapiski in datoteke, vaše odobritve in naprave ter tisto, kar vam vaša vloga dovoli videti od tafov, Card in povezav računa, v enem prenosu.</string>
+    <string name="export_download_leave">Ta zaslon lahko zapustite. Ko bo pripravljeno, boste prejeli obvestilo.</string>
+    <string name="export_download_preparing">Pripravljam vaše podatke…</string>
+    <string name="export_download_ready">Pripravljeno · %1$s</string>
+    <string name="export_download_row">Prenesi moje podatke</string>
     <string name="export_kiff_export">Card, odločitve in zapisi so v izvozu KIFF. Skrbnik ga prenese na %1$s.</string>
     <string name="export_not_exported">Vaši klepeti niso bili izvoženi. %1$s</string>
     <string name="export_not_offered">Datotek ni bilo mogoče shraniti v ta telefon. Sprostite nekaj prostora in poskusite znova.</string>
@@ -2614,6 +2619,7 @@
     <string name="settings_delete_account_confirm_with">Potrdite z %1$s. Odjavijo se tudi druge naprave.</string>
     <string name="settings_delete_account_connections_left">Vaši tafi so izbrisani, vaše povezave pa še ne. %1$s</string>
     <string name="settings_delete_account_deleting">Brišem…</string>
+    <string name="settings_delete_account_download_first">Ko je račun izbrisan, podatkov ni več mogoče prenesti. Za vse, česar ni v tem prenosu, pišite kontaktu za zasebnost na kiff.dev/privacy.</string>
     <string name="settings_delete_account_export_first">Ko je račun izbrisan, klepetov in zapiskov ni več mogoče izvoziti.</string>
     <string name="settings_delete_account_goes_cards">Card in ključi</string>
     <string name="settings_delete_account_goes_records">Zapisi KIFF, po 30 dneh</string>

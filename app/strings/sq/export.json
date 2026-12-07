@@ -1,4 +1,9 @@
 {
+  "export.download_about": "Bisedat, shënimet dhe skedarët tuaj, miratimet dhe pajisjet tuaja, dhe çfarë ju lejon roli juaj të shihni nga tafs-et, Card-et dhe lidhjet e llogarisë, në një shkarkim të vetëm.",
+  "export.download_leave": "Mund ta lini këtë ekran. Do të njoftoheni kur të jetë gati.",
+  "export.download_preparing": "Po përgatiten të dhënat tuaja…",
+  "export.download_ready": "Gati · {size}",
+  "export.download_row": "Shkarkoni të dhënat e mia",
   "export.kiff_export": "Card-et, vendimet dhe regjistrat janë në eksportin e KIFF. Një administrator e shkarkon te {page}.",
   "export.not_exported": "Bisedat tuaja nuk u eksportuan. {why}",
   "export.not_offered": "Skedarët nuk u ruajtën dot në këtë telefon. Lironi pak hapësirë, pastaj provoni sërish.",

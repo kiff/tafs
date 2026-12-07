@@ -1640,6 +1640,11 @@
     <string name="error_signed_out">Atsijungta nuo KIFF. Prisijunkite dar kartą.</string>
     <string name="error_slow_down">Per dažnai kreiptasi į KIFF; lėtinama.</string>
     <string name="error_youre_signed_out">Esate atsijungę. Prisijunkite dar kartą.</string>
+    <string name="export_download_about">Jūsų pokalbiai, pastabos ir failai, jūsų patvirtinimai ir įrenginiai bei tai, ką jūsų vaidmuo leidžia matyti iš paskyros taf, Card ir ryšių, viename atsisiuntime.</string>
+    <string name="export_download_leave">Galite išeiti iš šio ekrano. Kai bus paruošta, jums bus pranešta.</string>
+    <string name="export_download_preparing">Ruošiami jūsų duomenys…</string>
+    <string name="export_download_ready">Paruošta · %1$s</string>
+    <string name="export_download_row">Atsisiųsti mano duomenis</string>
     <string name="export_kiff_export">Card, sprendimai ir įrašai yra KIFF eksporte. Administratorius jį atsisiunčia %1$s.</string>
     <string name="export_not_exported">Jūsų pokalbiai neeksportuoti. %1$s</string>
     <string name="export_not_offered">Failų nepavyko išsaugoti šiame telefone. Atlaisvinkite vietos ir bandykite dar kartą.</string>
@@ -2614,6 +2619,7 @@
     <string name="settings_delete_account_confirm_with">Patvirtinate: %1$s. Kiti įrenginiai taip pat atjungiami.</string>
     <string name="settings_delete_account_connections_left">Jūsų taf ištrinti, bet ryšiai dar ne. %1$s</string>
     <string name="settings_delete_account_deleting">Trinama…</string>
+    <string name="settings_delete_account_download_first">Ištrynus paskyrą, jūsų duomenų atsisiųsti nebegalima. Dėl visko, ko nėra šiame atsisiuntime, rašykite privatumo kontaktui, nurodytam kiff.dev/privacy.</string>
     <string name="settings_delete_account_export_first">Ištrynus paskyrą, jūsų pokalbių ir pastabų eksportuoti nebegalima.</string>
     <string name="settings_delete_account_goes_cards">Card ir raktai</string>
     <string name="settings_delete_account_goes_records">KIFF įrašai, po 30 dienų</string>
