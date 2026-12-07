@@ -30,13 +30,20 @@ mk someone/fork someone
 run refuse GITHUB_EVENT_NAME=pull_request GITHUB_JOB=release-build
 mk kiff/tafs 'dependabot[bot]'
 run refuse GITHUB_EVENT_NAME=pull_request GITHUB_JOB=test
-# Each refusal has its own case, so dropping any one of them fails here (each was a surviving plant without it).
+# Each refusal has its own case, so dropping any one of them fails here (each was a surviving plant without it). These also
+# check the refusal's reason, so a case pins the line that refuses, not some later failure that refuses too (a missing event
+# file would still be refused by jq failing under set -e).
+runsay() {
+  said=$1; shift
+  run "$@"
+  case "$out" in *"$said"*) ;; *) echo "FAIL want \"$said\" in: $out"; fail=1 ;; esac
+}
 mk kiff/tafs someone
 # Dependabot re-running someone's job: the triggering actor, not the actor.
-run refuse GITHUB_EVENT_NAME=pull_request GITHUB_JOB=test GITHUB_TRIGGERING_ACTOR='dependabot[bot]'
+runsay "a job Dependabot started" refuse GITHUB_EVENT_NAME=pull_request GITHUB_JOB=test GITHUB_TRIGGERING_ACTOR='dependabot[bot]'
 # No event file to read the pull request's head and author from.
-run refuse GITHUB_EVENT_NAME=pull_request GITHUB_JOB=test GITHUB_EVENT_PATH=/nonexistent/event.json
+runsay "no event file" refuse GITHUB_EVENT_NAME=pull_request GITHUB_JOB=test GITHUB_EVENT_PATH=/nonexistent/event.json
 # A pull request whose author can't be read.
 mk kiff/tafs ''
-run refuse GITHUB_EVENT_NAME=pull_request GITHUB_JOB=test
+runsay "a pull request by an unknown author" refuse GITHUB_EVENT_NAME=pull_request GITHUB_JOB=test
 exit $fail
