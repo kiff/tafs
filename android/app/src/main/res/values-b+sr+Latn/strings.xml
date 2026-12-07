@@ -753,11 +753,13 @@
     <string name="chrome_only_yours">Uparite samo Chrome na računaru za kojim sedite.</string>
     <string name="chrome_pair">Uparite Chrome</string>
     <string name="chrome_pair_code_gone">Chrome više ne prikazuje taj kod. Prikažite novi, zatim ga skenirajte.</string>
+    <string name="chrome_pair_code_read">Kod je pročitan. Proverava se sa vašim Chrome-om…</string>
     <string name="chrome_pair_ended">Ništa nije upareno. Da biste pokušali ponovo, prikažite novi kod u Chrome-u.</string>
     <string name="chrome_pair_match_no">Ne</string>
     <string name="chrome_pair_match_not_page">Veb-stranica koja prikazuje kod nije vaš bočni panel.</string>
     <string name="chrome_pair_match_question">U svom Chrome-u otvorite bočni panel tafs. Da li prikazuje %1$s?</string>
     <string name="chrome_pair_match_yes">Da, prikazuje</string>
+    <string name="chrome_pair_no_code_read">Kamera nije pročitala kod. Skenirajte ponovo ili umesto toga unesite kod.</string>
     <string name="chrome_pair_not_started">Uparivanje nije moglo da počne: %1$s</string>
     <string name="chrome_pair_prompt">Uparite %1$s sa svojim tafsom</string>
     <string name="chrome_pair_proof_failed">Ovaj kod nije napravio Chrome koji možete da uparite. Ništa nije upareno.</string>

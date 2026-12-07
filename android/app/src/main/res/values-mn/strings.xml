@@ -720,11 +720,13 @@
     <string name="chrome_only_yours">Зөвхөн таны ажиллаж буй компьютер дээрх Chrome-ыг хослуулна уу.</string>
     <string name="chrome_pair">Chrome хослуулах</string>
     <string name="chrome_pair_code_gone">Chrome тэр кодыг харуулахаа больсон. Шинийг харуулаад уншуулна уу.</string>
+    <string name="chrome_pair_code_read">Кодыг уншлаа. Таны Chrome-той тулгаж байна…</string>
     <string name="chrome_pair_ended">Юу ч хослуулаагүй. Дахин оролдохын тулд Chrome-д шинэ код харуулна уу.</string>
     <string name="chrome_pair_match_no">Үгүй</string>
     <string name="chrome_pair_match_not_page">Код харуулж буй вэб хуудас бол таны хажуугийн самбар биш.</string>
     <string name="chrome_pair_match_question">Chrome-доо tafs-ын хажуугийн самбарыг нээнэ үү. Энэ %1$s-г харуулж байна уу?</string>
     <string name="chrome_pair_match_yes">Тийм, харуулж байна</string>
+    <string name="chrome_pair_no_code_read">Камер код уншсангүй. Дахин уншуулах эсвэл оронд нь кодыг бичнэ үү.</string>
     <string name="chrome_pair_not_started">Хослуулалтыг эхлүүлж чадсангүй: %1$s</string>
     <string name="chrome_pair_prompt">%1$s-ийг таны taf-уудтай хослуулах</string>
     <string name="chrome_pair_proof_failed">Энэ кодыг таны хослуулж болох Chrome үүсгээгүй. Юу ч хослуулаагүй.</string>
