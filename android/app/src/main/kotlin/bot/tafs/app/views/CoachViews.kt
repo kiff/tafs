@@ -146,7 +146,7 @@ fun CoachScreen(
               Column {
                 // Coach's tools, a Needs you card above the conversation and its suggestions, never among them. The box keeps its
                 // own locked line: the card says what's asked, the box why it waits.
-                CoachToolsCard(state, chats) { toolsOpen = true }
+                CoachToolsCard(state) { toolsOpen = true }
                 // Beside the conversation, the plan is in the panel.
                 if (!shaping) CoachWords.plan(state.coachComponents)?.let { PlanPanel(it.component, Modifier.padding(horizontal = 12.dp, vertical = 2.dp)) }
               }

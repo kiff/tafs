@@ -408,14 +408,16 @@ object CoachWords {
    * Where a card sits so the words written with it lead to it: after the replies of its session written once it appeared, up to
    * the owner's next message; once answered, up to its answer, so the words written after the answer stay below it. A reply is
    * dated when it was written, after the card it names appeared. An answer with no time (from a tafs cloud before it said), or
-   * no such reply: at its own time. Coach's waiting cards ([items]) and a taf's own cards in its chat (its Ask Coach) both.
+   * no such reply: at its own time. Coach's waiting cards ([items]) take the last such reply. A taf's own cards in its chat (its
+   * Ask Coach) take the first ([first]): a taf's session can hold later runs (a schedule's kickoff and report) with no owner
+   * message between, and the card belongs under the reply of the run that showed it, never under a later run's.
    */
-  fun afterItsWords(c: ShownComponent, messages: List<ChatMessage>): java.time.Instant {
+  fun afterItsWords(c: ShownComponent, messages: List<ChatMessage>, first: Boolean = false): java.time.Instant {
     if (c.answer != null && c.answer.at == null) return c.firstAt
     val nextOwner = messages.firstOrNull { it.from == ChatMessage.From.owner && it.at > c.firstAt }?.at
     val end = listOfNotNull(nextOwner, c.answer?.at).minOrNull()
-    val after = messages.filter { it.from == ChatMessage.From.taf && it.kind != ChatMessage.Kind.note && it.session == c.session && it.at >= c.firstAt && (end == null || it.at < end) }
-    return after.lastOrNull()?.at ?: c.firstAt
+    val after = messages.filter { it.from == ChatMessage.From.taf && it.kind != ChatMessage.Kind.note && (!first || it.kind != ChatMessage.Kind.kickoff) && it.session == c.session && it.at >= c.firstAt && (end == null || it.at < end) }
+    return (if (first) after.firstOrNull() else after.lastOrNull())?.at ?: c.firstAt
   }
 
   /** The step the plan is at: the active one, else the first not yet done, else the last (as iOS's SetupPlan.current). */

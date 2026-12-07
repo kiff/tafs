@@ -920,13 +920,14 @@ tools are `to_give` (`coachToolsStep` in `coach.ts`):
 - **Buttons:** `give` and `not_now`. After **Not now**, the iPhone's Coach screen keeps one line, `row`, which
   opens the same step. When only Cards for tools Coach gained since are missing (every tool connected), `row` says so:
   "Coach has new tools: approve their limits". `row` stays served for apps that draw it.
-- **Coach's tools as a needs-you card (Android, the owner's yes to work#536 on 7 Dec).** While `state` isn't `given`, Android
-  draws a Needs you card at the top of Coach, above the conversation and its suggestions, never among them
-  (`CoachToolsCard`, `CoachToolsCardTest`). It shows the app's own "Needs you", then the step's `title`, `intro`, `give` as a
-  filled button and `details`, which opens the step with every tool and Coach's Card in KIFF's words. It needs no new served
-  words. The button gives in place, behind the one confirmation, where the step itself would give (`state` `to_give` with
-  the connections' batch). Otherwise, when only Cards for newer tools are missing, it opens the step. It doesn't depend on a
-  plan, and no purchase screen opens it. The box's locked line stays as it is. The iPhone and the desktops follow.
+- **Coach's tools as a needs-you card (Android).** While `state` isn't `given`, Android draws a Needs you card at the top of
+  Coach, above the conversation and its suggestions, never among them (`CoachToolsCard`, `CoachToolsCardTest`). It shows the
+  app's own "Needs you", then the step's `title` and `intro`, `give` as a filled button, and `details` under it. The button and
+  `details` both open the step, where every tool, its limits and Coach's Card in KIFF's words are drawn before the step's own
+  Give: the card signs nothing, so what's given is what the step showed. With nothing to give (only Cards for newer tools
+  missing, a name a vendor's tool holds, KIFF not answering), the card shows `row` instead, and its button reads `details`. A
+  tafs cloud that sends no `details` gets no second line. It needs no new served words, doesn't depend on a plan, and no
+  purchase screen opens it. The box's locked line stays as it is. The iPhone and the desktops follow.
 - **An account that has Coach, with tools and Cards missing** (`TAFS_COACH_START_ONE=on`): `tools` also
   carries `scheme: "kiff.requests.v1"` and `requests`, the tools batch (`connect`) and the Cards' draft
   for Coach's own agent (`draft`), worded by KIFF's gateway over the tools the batch would connect and
@@ -1197,8 +1198,9 @@ A taf hands setting changes to Coach (gap 15): a connection or its key, its Card
 It says so in one line and shows an `ask_coach` card with the owner's request; the apps' Ask Coach
 button opens Coach on that taf with it written in. A taf's definition shows that card alone
 (`show_types: ["ask_coach"]`). The card appears while the run works, before the reply that names it, so Android draws it
-under that reply (the run's replies in its session written once it appeared, up to the owner's next message), as Coach's
-own waiting cards sit after Coach's words (`CoachWords.afterItsWords`); with no such reply, at its own time. iPhone and
+under the first reply written once it appeared, in its session, before the person's next message, never under a later
+run's report, as Coach's own waiting cards sit after Coach's words (`CoachWords.afterItsWords`); with no such reply, at
+its own time. iPhone and
 iPad still draw it at its own time, above the reply: they follow.
 
 ## Skills

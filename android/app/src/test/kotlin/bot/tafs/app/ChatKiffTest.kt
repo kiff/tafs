@@ -179,14 +179,16 @@ class ChatKiffTest {
 
   /**
    * A run shows its Ask Coach card while it works, then writes the reply that names it ("I've shown a card that opens Coach…"). The
-   * card sits under that reply, so the words lead to it, never above it, off screen; a card no reply came with stays at its time.
+   * card sits under that reply, so the words lead to it, never above it, off screen, and never under a later run's report in the
+   * same session; a card no reply came with stays at its time.
    */
   @Test fun aTafsAskCoachCardSitsUnderTheReplyThatNamesIt() = runTest {
     readsOf()
     val ask = """{"at":"2026-10-28T08:00:03Z","session":"s1","run":"r1","component":{"type":"ask_coach","id":"ask-1","text":"Give the taf a Card that adds items."}}"""
-    val alone = """{"at":"2026-10-28T08:10:00Z","session":"s2","run":"r2","component":{"type":"ask_coach","id":"ask-2","text":"Connect the sheet."}}"""
+    val alone = """{"at":"2026-10-28T09:10:00Z","session":"s2","run":"r3","component":{"type":"ask_coach","id":"ask-2","text":"Connect the sheet."}}"""
     transport.answer(conversation, 200, """{"messages":[${owner("Add the reminder now.", "2026-10-28T08:00:00Z")},""" +
-      """${taf("I did not add it. I have shown a card that opens Coach.", "2026-10-28T08:00:08Z")},${owner("thanks", "2026-10-28T08:05:00Z")}],"components":[$ask,$alone]}""")
+      """${taf("I did not add it. I have shown a card that opens Coach.", "2026-10-28T08:00:08Z")},""" +
+      """${taf("The 9:00 run found nothing new.", "2026-10-28T09:00:00Z")},${owner("thanks", "2026-10-28T09:05:00Z")}],"components":[$ask,$alone]}""")
     val m = model()
     m.loadChat("refunds-1")
     val order = m.state.value.chatItems("refunds-1").map {
@@ -197,7 +199,7 @@ class ChatKiffTest {
       }
     }
     assertEquals(
-      listOf("Add the reminder now.", "I did not add it. I have shown a card that opens Coach.", "ask-1", "thanks", "ask-2"),
+      listOf("Add the reminder now.", "I did not add it. I have shown a card that opens Coach.", "ask-1", "The 9:00 run found nothing new.", "thanks", "ask-2"),
       order,
     )
   }

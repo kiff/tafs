@@ -16,7 +16,6 @@ import bot.tafs.app.model.Res
 import bot.tafs.app.model.Words
 import bot.tafs.app.views.COACH_TOOLS_CARD
 import bot.tafs.app.views.COACH_TOOLS_DETAILS
-import bot.tafs.app.views.CoachChatActions
 import bot.tafs.app.views.CoachToolsCard
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
@@ -31,8 +30,9 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Coach's tools as a Needs you card (docs/coach.md, "Coach's tools as a needs-you card"): tafs cloud's title, intro, give and
- * details under the app's own Needs you, the button giving where the step itself would, Each tool and its limits opening the
- * step, and nothing once the tools are given.
+ * details under the app's own Needs you, the button and Each tool and its limits both opening the step, where the tools are read
+ * before its Give (shown = signed: the card signs nothing), tafs cloud's own line when there's nothing to give, and nothing once
+ * the tools are given.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -47,40 +47,38 @@ class CoachToolsCardTest {
 
   private val step = CoachToolsStep(
     title = "Coach's tools, still to give", intro = "Coach needs these to look after your tafs.",
-    give = "Give them now", details = "Each tool and its limits",
+    give = "Give them now", details = "Each tool and its limits", row = "Coach has new tools: approve their limits",
   )
-  private var gave = 0
   private var opened = 0
 
   private fun card(tools: CoachTools?) {
     compose.setContent {
       TafsTheme {
-        CoachToolsCard(AppState(mode = Mode.kiff, ready = true, coachTools = tools), CoachChatActions(giveTools = { gave++; true })) { opened++ }
+        CoachToolsCard(AppState(mode = Mode.kiff, ready = true, coachTools = tools)) { opened++ }
       }
     }
   }
 
-  @Test fun toolsStillToGiveShowAsANeedsYouCardInTafsCloudsWords() {
+  @Test fun toolsStillToGiveShowAsANeedsYouCardThatOpensTheStep() {
     card(CoachTools(state = "to_give", connect = CoachConnect(JsonObject(emptyMap())), step = step))
     compose.onNodeWithTag(COACH_TOOLS_CARD).assertIsDisplayed()
     compose.onNodeWithText(Words.Chat.needsYou, ignoreCase = true).assertIsDisplayed()
     compose.onNodeWithText(step.title).assertIsDisplayed()
     compose.onNodeWithText(step.intro).assertIsDisplayed()
-    compose.onNodeWithText(step.details).assertIsDisplayed()
+    // Give opens the step, where every tool and the Card are read before its own Give: the card signs nothing.
     compose.onNodeWithText(step.give).performClick()
     compose.waitForIdle()
-    assertEquals("the button gives the tools in place", 1, gave)
-    assertEquals("and opens nothing", 0, opened)
+    assertEquals(1, opened)
     compose.onNodeWithTag(COACH_TOOLS_DETAILS).performClick()
-    assertEquals("Each tool and its limits opens the step", 1, opened)
+    assertEquals("Each tool and its limits opens the step too", 2, opened)
   }
 
-  @Test fun withNothingToSignHereTheButtonOpensTheStepAndGivesNothing() {
-    // Only newer tools' Cards missing: no connections' batch to sign from the card, so the step itself opens.
+  @Test fun withOnlyACardToApproveTheCardSaysTafsCloudsLineAndOpensTheStep() {
     card(CoachTools(state = "missing_cards", step = step))
-    compose.onNodeWithText(step.give).performClick()
+    compose.onNodeWithText(step.row).assertIsDisplayed()
+    compose.onNodeWithText(step.give).assertDoesNotExist()
+    compose.onNodeWithText(step.details).performClick()
     compose.waitForIdle()
-    assertEquals(0, gave)
     assertEquals(1, opened)
   }
 
@@ -89,8 +87,10 @@ class CoachToolsCardTest {
     compose.onNodeWithTag(COACH_TOOLS_CARD).assertDoesNotExist()
   }
 
-  @Test fun aTafsCloudFromBeforeTheStepsWordsShowsTheAppsOwn() {
+  @Test fun aTafsCloudFromBeforeTheStepsWordsShowsTheAppsOwnOnce() {
     card(CoachTools(state = "to_give", connect = CoachConnect(JsonObject(emptyMap()))))
     compose.onNodeWithText(Words.Coach.Tools.give).assertIsDisplayed()
+    // No details from tafs cloud: no second line repeating the heading.
+    compose.onNodeWithTag(COACH_TOOLS_DETAILS).assertDoesNotExist()
   }
 }
