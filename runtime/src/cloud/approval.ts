@@ -90,7 +90,7 @@ export interface ApprovalGrant {
  */
 export const REDRAFT_CODES: ReadonlySet<string> = new Set(["rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "on_demand", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
   "rules_on_exceed", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
-  "pay_purchase", "pay_total", "pay_rules_unheld", "pay_within_limits", "pay_line_kept", "door_tool"]);
+  "pay_purchase", "pay_total", "pay_rules_unheld", "pay_within_limits", "pay_line_kept", "door_tool", "browse_act_opens"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
 /**
  * Said with every refusal for rules not agreed: nothing waits for the owner until Coach shows the rules, so Coach shows
@@ -218,6 +218,10 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   // owner read there holds. A Card here over a door tool, even one in force, isn't signed, whatever else it covers.
   const door = coveredDoorTool(draft.cards);
   if (door) return { outcome: "answered", answer: `failed: a Card in the draft covers "${door}", a door's own send. Its Cards are only the ones the owner gives on the taf's doors in tafs, never a draft's, so it isn't signed. Draft it again without "${door}".`, note: W.stray(door), code: "door_tool" };
+  // A browser's fill and click is irreversible to KIFF until its class is reviewed, so it runs only where its grant opens
+  // that class, and KIFF still asks for each call: the Card says so (every call asks), so what the owner signs is what runs.
+  const act = browseOpensOff(draft.cards);
+  if (act) return { outcome: "answered", answer: `failed: ${BROWSE_OPENS_OFF[act.kind](act.tool)} Draft it again that way, and change nothing else.`, note: W.browseActOpens(act.tool), code: "browse_act_opens" };
   // An app set up on demand (kiff/planque#87) asks for every change: a draft that lets one of its writes run outright
   // isn't signed, and Coach hears why, so the default holds here, not only in its words. Any other app's writes are the
   // owner's choice on the Card, per write.
@@ -544,6 +548,40 @@ export function lifetimeSumOnWrite(grant: ApprovalGrant, cards: unknown[]): { to
  * for the owner only when every Card covering it holds past 0 calls. The first tool the draft
  * lets run outright is named, so Coach redrafts; a tool no Card covers can't run at all.
  */
+/** What a browser grant's openings lack or have too many of, said to Coach (browseOpensOff). */
+export const BROWSE_OPENS_OFF: Record<BrowseOpensOff["kind"], (tool: string) => string> = {
+  act: (tool) => `"${tool}" fills in and clicks on pages, which KIFF refuses unless its grant opens irreversible calls, and then asks the owner on the phone for each one. Its grant carries opens [{class: "irreversible"}] and nothing else, on a Card that asks for every call (a count of 0 a calendar day, past which it asks the owner), beside KIFF's own count: never a count that lets fills run on their own.`,
+  stray: (tool) => `"${tool}" opens nothing on a Card: only a browser's fill and click opens irreversible calls, and only a browser's pay opens money.`,
+};
+
+export interface BrowseOpensOff { tool: string; kind: "act" | "stray" }
+
+/**
+ * A drafted Card's browser grants against what KIFF lets them do (kiff/cloud class.go): browse_act is irreversible as a
+ * class no rule knows, so its grant opens exactly irreversible, and its Card asks for every call, since KIFF holds each one
+ * for the owner whatever a Card counts; browse_pay opens money and nothing else; every other browser tool opens nothing.
+ */
+export function browseOpensOff(cards: unknown[]): BrowseOpensOff | undefined {
+  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  for (const raw of cards) {
+    const card = raw as { on_exceed?: unknown; grants?: unknown; aggregates?: unknown };
+    const asksEach = card.on_exceed === "owner" && Array.isArray(card.aggregates)
+      && card.aggregates.some((a) => fold((a as { quantity?: unknown }).quantity) === "count" && (a as { limit?: unknown }).limit === 0);
+    for (const g of Array.isArray(card.grants) ? card.grants : []) {
+      const action = fold((g as { action?: unknown }).action);
+      if (!/^browse_[a-z]/.test(action)) continue;
+      const opens = Array.isArray((g as { opens?: unknown }).opens) ? (g as { opens: unknown[] }).opens as Array<{ class?: unknown; argument?: unknown; value?: unknown }> : [];
+      const only = (cls: string) => opens.length === 1 && fold(opens[0]!.class) === cls && !opens[0]!.argument && !opens[0]!.value;
+      if (/^browse_act(_[a-z0-9]+)?$/.test(action)) {
+        if (!only("irreversible") || !asksEach) return { tool: action, kind: "act" };
+      } else if (opens.length && !(isCheckoutPay({ tool: action }) && only("money"))) {
+        return { tool: action, kind: "stray" };
+      }
+    }
+  }
+  return undefined;
+}
+
 export function onDemandLetsRun(grant: ApprovalGrant, cards: unknown[]): string | undefined {
   if (grant.on_demand !== true) return undefined;
   const writes = (grant.request.tools ?? []).filter((t) => !t.read_only && !t.setup_reads);
@@ -887,6 +925,7 @@ export function approvalWords(lang: Lang = "en") {
     cardsUnread: w.approval_cards_unread,
     uncovered: w.approval_uncovered,
     stray: w.approval_stray,
+    browseActOpens: w.approval_browse_act_opens,
     noCard: w.approval_no_card,
     registeredName: w.approval_registered_name,
     lifetimeCap: w.approval_lifetime_cap,

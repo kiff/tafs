@@ -1,0 +1,1 @@
+- **iPhone and iPad: Coach's tools step can give the item tools.** The app tells tafs cloud it checks them (`X-Tafs-Item-Tools: 1` on `GET /v1/setup`), and signs a batch only when Coach's tools are at Coach's server and the four item tools alone are at the items server (`/v1/items/mcp`), each as tafs cloud writes it. Anything else is refused and nothing is signed (docs/coach.md).

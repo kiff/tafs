@@ -140,6 +140,7 @@ export const lv: Words = {
   approval_cards_unread: "Card vēl nevarēja pārbaudīt. Izlasi to vēlreiz un tad apstiprini.",
   approval_uncovered: (tool: string) => `Šī Card neaptver rīku „${tool}”, kas taf tika dots, tāpēc katrs tā izsaukums tiktu noraidīts. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
   approval_stray: (tool: string) => `Šī Card ļautu taf izmantot arī rīku „${tool}”, ko nedod neviens tā savienojums. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
+  approval_browse_act_opens: (tool: string) => `Šī Card neteiktu, ka „${tool}” pirms katras aizpildīšanas vai klikšķa jautā jūsu tālrunī, kā to dara KIFF. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
   approval_no_card: "Šajā Card melnrakstā nav Card, tāpēc tas neaptver nevienu taf rīku. Nekas netika apstiprināts. Coach sagatavo to no jauna.",
   approval_registered_name: (asked: string, given: string) => `Šī Card min „${asked}”, bet savienojums šo rīku taf dod kā „${given}”. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
   approval_lifetime_cap: (tool: string) => `Šī Card ļautu rīku „${tool}” izmantot tikai noteiktu reižu skaitu kopumā, visiem ierakstiem kopā, nevis katram atsevišķi. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,

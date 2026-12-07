@@ -2622,6 +2622,9 @@ final class TafsCloud {
         return r.suggestions
     }
 
+    /// The header that tells tafs cloud this app checks the item tools in Coach's batch (contracts/setup-start-items.json).
+    nonisolated static let itemToolsHeader = "X-Tafs-Item-Tools"
+
     /// The account's Setup, or nil before it is started.
     func setup() async throws -> CloudTaf? { try await setupRead().setup }
 
@@ -2634,8 +2637,10 @@ final class TafsCloud {
             let timeZone: String?
             enum CodingKeys: String, CodingKey { case setup, timeZone = "time_zone" }
         }
+        // `X-Tafs-Item-Tools: 1`: this app checks the item tools' connections (`CardStepCheck.batchMatches`), so tafs cloud
+        // may add them to Coach's batch and step. Without it, the batch is Coach's tools alone.
         let data = try await sendData("GET", "/v1/setup", body: Optional<[String: String]>.none,
-                                      headers: ["X-Time-Zone": TimeZone.current.identifier])
+                                      headers: ["X-Time-Zone": TimeZone.current.identifier, Self.itemToolsHeader: "1"])
         let r = try KIFFClient.decoder.decode(Response.self, from: data)
         let zone = r.timeZone.flatMap { TimeZone(identifier: $0) == nil ? nil : $0 }
         return (r.setup, CoachTools.read(data), r.setup == nil ? CoachStart.read(data) : nil, zone)
@@ -2821,10 +2826,24 @@ final class TafsCloud {
 
         private static let connectionKeys: Set<String> = ["name", "url", "tool", "mode", "audience", "control", "idempotency_argument", "read_only", "replace"]
 
+        /// The four item tools, the only ones connected at tafs cloud's items server (`/v1/items/mcp`), and the two of them
+        /// that only read.
+        static let itemTools: Set<String> = ["tafs_create_item", "tafs_update_item", "tafs_list_items", "tafs_read_item"]
+        static let itemReads: Set<String> = ["tafs_list_items", "tafs_read_item"]
+
+        /// tafs cloud's items server, from its Coach server: the same base, `/v1/mcp` → `/v1/items/mcp`; nil for any other shape.
+        static func itemsURL(mcp: String) -> String? {
+            guard mcp.hasSuffix("/v1/mcp") else { return nil }
+            return String(mcp.dropLast("/v1/mcp".count)) + "/v1/items/mcp"
+        }
+
         /// The tools batch the same approval signs (`POST /v1/connections/batch`), held to the step: each connection is one of
         /// the step's tools (its `name` the tool's), connected as Coach's own control server at this app's tafs cloud (`url` and
         /// `audience` both `mcp`, `control: true`, `mode: verify`), with only the keys tafs cloud writes (`read_only` and
-        /// `replace` only as true). Anything else, a tool twice, or an empty batch is a mismatch, and nothing is signed.
+        /// `replace` only as true). The four item tools alone are connected at the items server instead (`itemsURL`, url =
+        /// audience), with `idempotency_argument: "tafs_op"`, and `read_only` on the two reads only; any other tool there, or an
+        /// item tool at Coach's server, is a mismatch. Anything else, a tool twice, or an empty batch is a mismatch, and nothing
+        /// is signed.
         static func batchMatches(step: CoachTools.Step, batch: Data, mcp: String) -> Bool {
             let tools = Set(step.groups.flatMap { $0.tools.compactMap { $0.tool?.lowercased() } })
             guard !tools.isEmpty, !mcp.isEmpty,
@@ -2832,12 +2851,22 @@ final class TafsCloud {
                   let connections = body["connections"] as? [Any], !connections.isEmpty else { return false }
             var seen = Set<String>()
             for item in connections {
+                // A connection is known by its `name`, the tool's name in the step. Coach's tools are their own `tool` at Coach's
+                // server; an item tool's `tool` is its name without "tafs_", at the items server.
                 guard let c = item as? [String: Any], Set(c.keys).isSubset(of: connectionKeys),
-                      let tool = c["tool"] as? String, c["name"] as? String == tool, tools.contains(tool.lowercased()),
-                      seen.insert(tool.lowercased()).inserted,
-                      c["url"] as? String == mcp, c["audience"] as? String == mcp,
+                      let named = c["name"] as? String, let tool = c["tool"] as? String, tools.contains(named.lowercased()),
+                      seen.insert(named.lowercased()).inserted,
                       c["mode"] as? String == "verify", flag(c["control"]) == true,
                       let op = c["idempotency_argument"] as? String, !op.isEmpty else { return false }
+                let name = named.lowercased()
+                if itemTools.contains(name) {
+                    // Written exactly as tafs cloud writes it, as Android checks: an item tool in other letters is a mismatch.
+                    guard named == name, tool == String(named.dropFirst("tafs_".count)), let items = itemsURL(mcp: mcp),
+                          c["url"] as? String == items, c["audience"] as? String == items,
+                          op == "tafs_op", (flag(c["read_only"]) == true) == itemReads.contains(name) else { return false }
+                } else {
+                    guard tool == named, c["url"] as? String == mcp, c["audience"] as? String == mcp else { return false }
+                }
                 for key in ["read_only", "replace"] where c[key] != nil {
                     guard flag(c[key]) == true else { return false }
                 }

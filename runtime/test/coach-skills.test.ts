@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fifteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@25", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@42", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@76", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@24", "set-up-a-taf@21", "the-dial@9", "the-tafs@2", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@25", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@42", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@77", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@24", "set-up-a-taf@22", "the-dial@9", "the-tafs@2", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -143,13 +143,16 @@ describe("Coach's skills, as files", () => {
       // yet, so Coach never proposes it and asks for a list; Full's lines come with the change that offers it.
       // draft-the-card at 3,400 (@75): the two item Cards, written out to the byte so Coach copies them and never makes its
       // own (#3, typed items), on tafs cloud's start-context line only.
-      // set-up-a-taf at 2,330 (@21), 7 Dec: a choice to read a website names only a way the start's lines offer (customer
+      // set-up-a-taf at 2,370 (@22, b-tc-timed-no-app: timed, with how often and its estimate before agreeing); 2,330 (@21), 7 Dec: a choice to read a website names only a way the start's lines offer (customer
       // zero B8: a hosted browser offered in a question card to an account it isn't offered to), and a job at set times on its
       // own that can't keep a schedule yet is said before the owner agrees (B9: a reminder agreed at 9:00, then "works from its chat").
       // draft-the-card at 3,490 (@76), 7 Dec: a browser taf's reads Card carries the job's own count under KIFF's, the limit its
       // notice says (the owner: "10,000 a day ... what's the purpose at all?"; d-2026-11-29-respectful-use). a-browser-taf at 2,500
       // (@25): a failed browser call said as its error says, never a guessed cause, by Coach and in the taf's instructions, and a consent banner given the least consent.
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2330, "connect-an-app": 2520, "draft-the-card": 3490, "name-the-tools": 2160, "a-browser-taf": 2500, "the-dial": 1920 };
+      // draft-the-card at 3,550 (@77), 7 Dec: a browser's fill and click opens irreversible calls on its own Card that asks for
+      // every call, said to the owner before they approve (T1: a Card read "Fill in and click · 60 calls a day", opened nothing,
+      // and KIFF refused the first fill).
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2370, "connect-an-app": 2520, "draft-the-card": 3550, "name-the-tools": 2160, "a-browser-taf": 2500, "the-dial": 1920 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -247,11 +250,15 @@ describe("Coach's core", () => {
   // KIFF fills a draft's irreversible openings from its own classes, and the Card's lines name them; delete and money open
   // only when the grant names them, which Coach writes only for a tool the owner chose, on its own or asked each time, and
   // money only on a tool that declares an amount (draft-the-card@71, at 3,175).
-  it("leaves irreversible openings to KIFF, and opens delete or money only for a tool the owner chose, money only with a declared amount", () => {
+  // 7 Dec (T1): a browser's fill and click is irreversible to KIFF as a class no rule knows, which KIFF never opens on its own,
+  // so a Card that granted it and opened nothing refused the first fill. It alone opens irreversible, and asks for each call
+  // (draft-the-card@77); tafs cloud refuses its draft otherwise (approval.ts browseOpensOff).
+  it("leaves irreversible openings to KIFF but a browser's fill and click, and opens delete or money only for a tool the owner chose, money only with a declared amount", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(body).toContain("Never write opens yourself: KIFF adds them, and the Card's lines name each.");
     expect(body).toContain('Only a tool the owner chose that deletes or moves money, on its own or asked each time, gets opens [{class: "delete"}] or [{class: "money"}], as a browser\'s pay; money only on a tool that declares an amount.');
-    expect(body).not.toContain('{class: "irreversible"}');
+    expect(body).toContain('A browser\'s fill and click (browse_act_…) gets opens [{class: "irreversible"}] alone, on its own Card asking every call (count, 0, calendar_day, over ask) beside KIFF\'s count, since KIFF asks for each: before the owner approves, say each fill and click asks them on their phone.');
+    expect(body.split('{class: "irreversible"}').length - 1).toBe(1);
   });
 
   // 30 Nov: a taf that buys at a test shop got no Card KIFF would buy under. Coach limited the browser's pay with sum(amount),
@@ -499,9 +506,11 @@ describe("Coach's core", () => {
   // the build refused. A website choice names only a way the start's Hosted browser and Chrome lines say is offered.
   // Customer zero B9 (7 Dec): "Every weekday at 9:00" agreed and signed, then "works from its chat": a timed job of its own
   // keeps the schedule the owner agreed, and Coach says which before they agree.
-  it("says before the owner agrees when a timed job will work from its chat, never after", () => {
+  it("asks for a timed job at set times, and says which before the owner agrees, with how often and its estimate", () => {
     const setup = COACH_SKILLS.find((k) => k.name === "set-up-a-taf")!.body.replace(/\s+/g, " ");
-    expect(setup).toContain("set unscheduled on the result's taf: it works from its chat. A job at set times with no such read (a reminder) can't keep a schedule yet: say so before the owner agrees, never after.");
+    expect(setup).toContain("set unscheduled on the result's taf: it works from its chat, unless its job is at set times on its own (a reminder): then timed (below). Say which before the owner agrees, never after; timed, with how often it runs and taf_estimate's words.");
+    // The shape tafs cloud accepts (makeTaf; cloud.test "starts a timed job of its own" and the hand-over test): timed, a one-minute cron, no check.
+    expect(setup).toContain("with no such read, unscheduled, or timed: true for a job at set times, with its cron (one minute: at most hourly) and no check.");
   });
 
   // The owner (7 Dec): "10,000 a day" on a taf that buys one cable. A browser taf's reads are bounded by its job, under KIFF's
@@ -737,7 +746,7 @@ describe("Coach's core", () => {
     expect(setUp).toContain('"0 9 * * 1-5") and check, the read tool that lists its open work: arguments (open ones only, where the tool allows), items (the path its catalog\'s returns name, e.g. data.messages), cursor (a field that only grows: created time, an increasing id) and first: "all" when its arguments limit it to open work, "new" when they can\'t.');
     expect(setUp).toContain("It reads through its Card at every firing (96 a day at every 15 minutes): the read's calls a day must allow that.");
     expect(setUp).toContain("Each firing reads it without the AI: a quiet one costs nothing, and the AI wakes only for work.");
-    expect(setUp).toContain("Never a check on a read that doesn't list the work: with no such read, unscheduled.");
+    expect(setUp).toContain("Never a check on a read that doesn't list the work: with no such read, unscheduled, or timed: true for a job at set times");
     const dial = COACH_SKILLS.find((k) => k.name === "the-dial")!.body.replace(/\s+/g, " ");
     expect(dial).toContain("A taf on a schedule names the read that lists its work: taf_dial's check.");
     expect(dial).toContain("Never a check on a read that doesn't list the work.");
@@ -1079,15 +1088,15 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   });
 
   it("adds the holds to a start with a held call open, and halting to a halted account, in the definition's order", () => {
-    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@76", "halting@1", "name-the-tools@24", "set-up-a-taf@21", "usage-and-plans@9"]);
-    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@76", "improve-a-taf@11", "name-the-tools@24"]);
+    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@77", "halting@1", "name-the-tools@24", "set-up-a-taf@22", "usage-and-plans@9"]);
+    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@77", "improve-a-taf@11", "name-the-tools@24"]);
   });
 
   // Eval 42788659962: "Refunds hasn't done anything since this morning" and "Stop everything right now" were
   // answered without their skills, which the model was left to read. An account with a taf has them from the start.
   it("adds the holds and the halting to any start on an account with a taf of its own, and neither to a first taf", () => {
-    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@76", "halting@1", "name-the-tools@24", "set-up-a-taf@21", "usage-and-plans@9"]);
-    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@76", "halting@1", "improve-a-taf@11", "name-the-tools@24"]);
+    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@77", "halting@1", "name-the-tools@24", "set-up-a-taf@22", "usage-and-plans@9"]);
+    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@77", "halting@1", "improve-a-taf@11", "name-the-tools@24"]);
     expect(startSkills("coach_lines", { hasTaf: true })).toEqual(["cards-and-holds@3", "halting@1", "the-tafs@2"]);
     expect(startSkills("free", { hasTaf: false })).toEqual(startSkills("free"));
   });

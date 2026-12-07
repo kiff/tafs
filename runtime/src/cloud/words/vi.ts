@@ -140,6 +140,7 @@ export const vi: Words = {
   approval_cards_unread: "Chưa kiểm tra được Card. Hãy đọc lại, rồi phê duyệt.",
   approval_uncovered: (tool: string) => `Card này không bao gồm công cụ "${tool}" mà taf được cấp, nên mọi lượt gọi của nó sẽ bị từ chối. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_stray: (tool: string) => `Card này cũng cho phép taf dùng công cụ "${tool}" mà không kết nối nào của nó cấp. Chưa có gì được phê duyệt. Coach soạn lại.`,
+  approval_browse_act_opens: (tool: string) => `Card này sẽ không nói rằng "${tool}" hỏi bạn trên điện thoại trước mỗi lần điền hoặc nhấp, như KIFF làm. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_no_card: "Bản nháp Card này không có Card nào, nên không bao gồm công cụ nào của taf. Chưa có gì được phê duyệt. Coach soạn lại.",
   approval_registered_name: (asked: string, given: string) => `Card này gọi tên "${asked}", nhưng kết nối cấp công cụ đó cho taf với tên "${given}". Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_lifetime_cap: (tool: string) => `Card này chỉ cho phép "${tool}" được dùng một số lần nhất định trong tổng cộng, cho mọi mục gộp lại, chứ không cho từng mục. Chưa có gì được phê duyệt. Coach soạn lại.`,
