@@ -88,8 +88,8 @@ test("a look's answer is signed inside its page: a stop's code, or a picture's h
 });
 
 /** A fake Chrome and page for Looks: one tab, the page's facts, and a capture that's a tiny picture. */
-function fakes({ tab = { active: true, windowId: 1, url: "https://shop.example/p" }, facts = {}, again, upload = 204 } = {}) {
-  const calls = { captures: 0, posts: [] };
+function fakes({ tab = { active: true, windowId: 1, url: "https://shop.example/p" }, facts = {}, again, upload = 204, aimed = { ok: true } } = {}) {
+  const calls = { captures: 0, posts: [], aims: [] };
   const baseFacts = { url: tab.url, loaded: true, checkout: false, places_order: false, fields: [], frames: [], text_secret: false, measured: true, boxes: [], width: 800, height: 600, ...facts };
   const chrome = {
     tabs: {
@@ -101,7 +101,14 @@ function fakes({ tab = { active: true, windowId: 1, url: "https://shop.example/p
     },
   };
   let n = 0;
-  const inTab = async () => (n++ === 0 ? baseFacts : again !== undefined ? again : { boxes: baseFacts.boxes, width: baseFacts.width, height: baseFacts.height, url: tab.url });
+  const inTab = async (_tabId, func, args) => {
+    if (String(func).includes("lookAt")) {
+      calls.aims.push(args);
+      return aimed;
+    }
+    return inPage();
+  };
+  const inPage = async () => (n++ === 0 ? baseFacts : again !== undefined ? again : { boxes: baseFacts.boxes, width: baseFacts.width, height: baseFacts.height, url: tab.url });
   const fetch = async (url, init) => {
     if (String(url).startsWith("data:")) return { blob: async () => new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }) };
     calls.posts.push({ url, body: JSON.parse(init.body) });
@@ -189,4 +196,24 @@ test("a box that moved after the capture, a page that moved, or a refused upload
 
 test("the sensitive stop is the list's: a sensitive site is never pictured, whatever the page shows", () => {
   for (const site of S.sites) assert.equal(sensitive(site), true, site);
+});
+
+test("a look at one element brings it into view first, and one the page no longer has is refused with the act's code", async () => {
+  const keys = await newKeyPair();
+  const make = (f) => new Looks({ chrome: f.chrome, inTab: f.inTab, keys: () => keys, pairing: () => ({ chromeId: "chr_1" }), base: "https://planque.example", fetch: f.fetch, deps: f.deps });
+  const f = fakes();
+  const seen = await make(f).take({ tabId: 7, windowId: 1, stepId: "op_1", ref: "f12" });
+  assert.deepEqual(f.calls.aims, [["f12"]]);
+  assert.equal(seen.look, "");
+  assert.equal(f.calls.posts.length, 1);
+  const g = fakes({ aimed: { ok: false, code: "ref_unknown" } });
+  assert.deepEqual(await make(g).take({ tabId: 7, windowId: 1, stepId: "op_2", ref: "f99" }), { error: { code: "ref_unknown" } });
+  assert.equal(g.calls.captures + g.calls.posts.length, 0, "nothing taken, nothing sent");
+  const h = fakes();
+  await make(h).take({ tabId: 7, windowId: 1, stepId: "op_3" });
+  assert.deepEqual(h.calls.aims, [], "no ref: the view as it is");
+  // Hidden or sensitive tabs stop before anything is scrolled.
+  const hid = fakes({ tab: { active: false, windowId: 1, url: "https://shop.example/p" } });
+  assert.deepEqual(await make(hid).take({ tabId: 7, windowId: 1, stepId: "op_4", ref: "f1" }), { look: "look_hidden" });
+  assert.deepEqual(hid.calls.aims, []);
 });

@@ -51,7 +51,8 @@ export class Looks {
     Object.assign(this, { chrome, inTab, keys, pairing, base, fetch, deps, timeout });
   }
 
-  async take({ tabId, windowId, stepId }) {
+  /** The look: `{look: why}` for a stop, `{look: "", sha256, url}` for a picture, or `{error}` when `ref` isn't on the page. */
+  async take({ tabId, windowId, stepId, ref }) {
     try {
       const tab = await this.chrome.tabs.get(tabId);
       // It's never brought forward to take one: a tab that isn't in front of the run's window isn't shown.
@@ -60,6 +61,11 @@ export class Looks {
       if (hidden) return { look: "look_hidden" };
       if (sensitive(host)) return { look: "look_sensitive" };
       if (!tab.url || new URL(tab.url).protocol !== "https:") return { look: "look_uncovered" };
+      // A look at one element (planque's `ref`, as its hosted browser takes one): scrolled into view first, as an act would.
+      if (ref !== undefined) {
+        const aimed = await this.inTab(tabId, (r) => globalThis.TafsPage.lookAt(r), [ref]);
+        if (!aimed || !aimed.ok) return { error: { code: (aimed && aimed.code) || "page_changed" } };
+      }
       const facts = await this.inTab(tabId, () => globalThis.TafsPage.lookFacts());
       if (!facts || facts.url !== tab.url) return { look: "look_uncovered" };
       const why = lookWhy({ ...facts, host, hidden: false, fields: facts.fields.map((f, i) => ({ ...f, ref: "f" + i })), frames: facts.frames.map((f, i) => ({ ...f, ref: "x" + i })) });

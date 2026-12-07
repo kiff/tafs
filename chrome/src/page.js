@@ -1202,6 +1202,17 @@
   let aimed = null;
 
   /** The element a ref names in read `readId`, as an act finds it, or why not. */
+  /**
+   * A look at `ref`, a field, control or link of the latest read (planque sends no read id with a look): brings it into view, as an
+   * act would, so the picture shows it. Its code when it's gone is the act's own (`page_changed`, `ref_unknown`).
+   */
+  function lookAt(ref) {
+    const found = elementOf(ref, current && current.read_id);
+    if (!found.el) return { ok: false, code: found.code };
+    found.el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+    return { ok: true };
+  }
+
   function elementOf(ref, readId) {
     if (!current || current.read_id !== readId || current.href !== location.href) return { code: "page_changed" };
     const el = refs.get(ref);
@@ -1964,6 +1975,6 @@
     return { ok: true };
   }
 
-  root.TafsPage = { read, act, kindOf, listen, maskForShot, unmaskShot, lookFacts, lookMeasure, outline, aim, unoutline, offFence, readPage, find, viewAct,
+  root.TafsPage = { read, act, kindOf, listen, maskForShot, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
     viewWords: { refused: REFUSED_WORDS, sortFilter: SORT_FILTER_WORDS } };
 })(globalThis);

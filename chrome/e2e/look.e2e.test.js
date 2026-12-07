@@ -8,7 +8,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { playwright, start, tabAt, newRun, until } from "./harness.mjs";
+import { playwright, start, tabAt, newRun, ref, until } from "./harness.mjs";
 import { PASSWORD } from "./sites.mjs";
 import { MAX_BYTES } from "../src/shot.js";
 
@@ -109,4 +109,27 @@ test("a look while the run's tab is behind the person's stops, and the person's 
   assert.notEqual(r.page.look, "", "no picture of a tab that isn't in front");
   await new Promise((done) => setTimeout(done, 1500));
   assert.equal(h.planque.uploads.length, before);
+});
+
+test("a look at one field of the latest read takes it in view; a ref the read never gave is refused, and nothing is sent", { skip }, async () => {
+  const run = newRun("look-ref");
+  const url = h.sites.url("shop.test", "/form");
+  let r = await send({ op: "open", run, url });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  const tab = await until(() => h.context.pages().filter((p) => p.url() === url).at(-1), "the form's tab");
+  await tab.bringToFront();
+  const read = await send({ op: "read", run });
+  assert.equal(read.ok, true, JSON.stringify(read.error));
+  const before = h.planque.uploads.length;
+  r = await send({ op: "look", run, ref: ref(read.page, "Full name") });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  assert.equal(r.page.look, "");
+  assert.equal(h.planque.uploads.length - before, 1);
+  r = await send({ op: "look", run, ref: "f999" });
+  assert.equal(r.ok, false);
+  assert.equal(r.error.code, "ref_unknown");
+  r = await send({ op: "look", run, ref: "x1" });
+  assert.deepEqual([r.ok, r.error.code], [false, "bad_step"]);
+  await new Promise((done) => setTimeout(done, 1000));
+  assert.equal(h.planque.uploads.length - before, 1, "no picture for a refused look");
 });

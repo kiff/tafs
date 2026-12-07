@@ -1558,6 +1558,9 @@ its half). It is not one of the kept screenshots above: nothing of it is kept bu
 - **Asked as a step.** planque signs `{op: "look"}` like any step, after a read of the same run. The runner refuses it while a
   step is handed to the person (`hand_open`), after a Done on a paying page (`payment_page`), after the run was given back
   (`given_back`), and in a build without looks (`bad_step`, detail `look`).
+- **One element, when asked.** A look may name `ref`, a field, control or link of the latest read (`f12`, `c3`, `l7`): the
+  page scrolls it into view first, as an act would (`TafsPage.lookAt`). A ref the read never gave, or one gone from the page,
+  is refused with the act's own code (`ref_unknown`, `page_changed`); a ref of another shape is `bad_step`.
 - **The stops first**, in `vectors/page-look.json`'s order, planque's too: `look_hidden` (the run's tab isn't in front of its
   window: it's never brought forward for a look), `look_sensitive` (a site on the sensitive list, `sites.js`),
   `look_uncovered` (not https, the page still loading, or its facts can't be read or measured), `look_payment` (a checkout, a page that places an order, a
@@ -1578,7 +1581,8 @@ its half). It is not one of the kept screenshots above: nothing of it is kept bu
   checks the signature.
 - **Taken in real Chromium.** `e2e/look.e2e.test.js`: a look at a form uploads one WebP whose password field's middle is
   black in the picture, and answers its hash and address; a page with a card number in its text stops with
-  `look_secret_text` and uploads nothing; a run's tab behind the person's stops and uploads nothing.
+  `look_secret_text` and uploads nothing; a run's tab behind the person's stops and uploads nothing; a look at one field takes it in view, and an unknown ref is
+  refused with nothing sent.
 
 ## Tests
 
