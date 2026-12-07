@@ -9182,7 +9182,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect([own.writesFor, own.writesForFrom]).toEqual(["Acme Retail", undefined]);
     // A shown name with a hidden character is no name: a personal account then names no one.
     const bad = await make("ana_bad_shown", "Bad");
-    expect([bad.writesFor, bad.writesForFrom]).toEqual([undefined, undefined]);
+    expect([bad.writesFor, bad.writesForFrom]).toEqual([undefined, "account"]);
   });
 
   it("keeps the shown name for the Upgrade, removes it once cleared, and moves only the tafs the account named", async () => {
@@ -9222,6 +9222,26 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await upgradeDefinitions(deps, { dryRun: false });
     expect(w.tafs.held.get(`t_acme#${byAccount.id}`)!.writesFor).toBe("Kiff Agents OÜ");
     expect(w.tafs.held.get(`t_acme#${byOwner.id}`)!.writesFor).toBe("Acme Retail");
+  });
+
+  it("reaches a personal account's taf again after its shown name is cleared and set anew", async () => {
+    const w = world();
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    const homeAs = async (token: string) => expect((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}` } }, deps)).statusCode).toBe(200);
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_shown" },
+      body: JSON.stringify({ ...START, job: "chargebacks", name: "Solo" }) }, deps)).statusCode).toBe(200);
+    const id = (await w.tafs.list("t_acme")).find((t) => t.name === "Solo")!.id;
+    const line = () => w.agents.agents.get(`t_acme|${id}`)!.disclose?.line;
+    await homeAs("ana_shown");
+    expect(line()).toBe("Written by an AI agent on behalf of Ana Lopez.");
+    await homeAs("ana_me"); // cleared: a personal account with no shown name
+    expect(line()).toBe(DISCLOSURE_LINE);
+    expect(w.tafs.held.get(`t_acme#${id}`)!.writesForFrom).toBe("account");
+    await homeAs("ana_shown"); // set again
+    expect(line()).toBe("Written by an AI agent on behalf of Ana Lopez.");
   });
 
   // kiff/tafs#476, gap 10: a taf couldn't say why a call failed ("my tool results from earlier runs aren't

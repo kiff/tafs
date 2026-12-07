@@ -17,6 +17,9 @@ describe("shownNameOf", () => {
     for (const cp of [0x202e, 0x2066, 0x061c, 0x200b, 0xfeff, 0x2060, 0x00ad, 0xe0041, 0x115f, 0x3164, 0xffa0, 0x034f, 0x0a, 0x7f, 0x2028, 0x17b4, 0x17b5, 0xfff0, 0xfff8, 0xe0000, 0xe0fff]) {
       expect(shownNameOf(`Ana${String.fromCodePoint(cp)}Lopez`)).toBeUndefined();
     }
+    // 80 four-byte characters fit KIFF's cap but not the AI line: no name, so the company comes next.
+    expect(shownNameOf(String.fromCodePoint(0x20000).repeat(80))).toBeUndefined();
+    expect(shownNameOf(String.fromCodePoint(0x20000).repeat(48))).toBe(String.fromCodePoint(0x20000).repeat(48)); // 192 bytes, within WRITES_FOR_MAX_BYTES (195)
     for (const v of ["", "   ", "\u200D", "\uFE0F", "\u0301\u0301", "\u2800", "a".repeat(81), 42, undefined, null]) {
       expect(shownNameOf(v)).toBeUndefined();
     }

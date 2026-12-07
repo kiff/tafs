@@ -1989,7 +1989,8 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   let writesForFrom: Taf["writesForFrom"];
   if (writesFor === undefined) {
     writesFor = me.shownName ?? me.companyName ?? await accountNameKept(me.tenantID, deps);
-    if (writesFor) writesForFrom = "account";
+    // Marked even when the account has no name yet, so one set later reaches it.
+    writesForFrom = "account";
   }
   // How it browses, as Coach picked it: a way and a reason from the closed list (browse.ts), refused otherwise.
   let browse: Browse | undefined;
@@ -6103,15 +6104,18 @@ export async function renameAccountSenders(tenant: string, deps: Deps): Promise<
   const name = await accountNameKept(tenant, deps);
   let renamed = 0;
   for (const taf of await deps.tafs.list(tenant)) {
-    if (taf.removing || taf.job === SETUP_JOB || taf.writesForFrom !== "account" || taf.writesFor === name) continue;
+    // The account's: marked so, or naming no one at all (no owner ever named it). A name its owner gave is skipped.
+    const accounts = taf.writesForFrom === "account" || !taf.writesFor;
+    if (taf.removing || taf.job === SETUP_JOB || !accounts || taf.writesFor === name) continue;
     const stored = await deps.agents.getAgent(tenant, taf.id);
     if (!stored?.disclose) continue;
     const lines = disclosureLines({ writesFor: name });
     const { lines: _old, ...kept } = stored.disclose;
     const def: AgentDefinition = { ...stored, disclose: { ...kept, line: disclosureLine({ writesFor: name }), ...(Object.keys(lines).length ? { lines } : {}) } };
     await deps.agents.putAgent(tenant, taf.id, def);
-    const { writesFor: _was, writesForFrom: _from, ...rest } = taf;
-    await deps.tafs.put(tenant, { ...rest, ...(name ? { writesFor: name, writesForFrom: "account" as const } : {}), definition: digest(def) });
+    // Cleared, it names no one but stays the account's, so a name set again reaches it.
+    const { writesFor: _was, ...rest } = taf;
+    await deps.tafs.put(tenant, { ...rest, ...(name ? { writesFor: name } : {}), writesForFrom: "account", definition: digest(def) });
     renamed++;
   }
   return renamed;
@@ -10349,9 +10353,10 @@ export async function upgradeDefinitions(deps: Deps, opts: { dryRun: boolean; te
         if (record.job !== SETUP_JOB && (!record.writesFor || record.writesForFrom === "account")) {
           const name = await accountNameKept(tenant, deps);
           if (name) record = { ...record, writesFor: name, writesForFrom: "account" };
-          else if (record.writesForFrom === "account") {
-            const { writesFor: _was, writesForFrom: _from, ...rest } = record;
-            record = rest;
+          else {
+            // No name now: it names no one, and stays the account's for the next one.
+            const { writesFor: _was, ...rest } = record;
+            record = { ...rest, writesForFrom: "account" };
           }
         }
         // What's for its owner goes in the account's language as kept now: a change reaches each taf at its next Upgrade.
