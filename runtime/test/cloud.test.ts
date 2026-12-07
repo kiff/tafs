@@ -7010,6 +7010,17 @@ describe("halting", () => {
     // Each halt and resume is in Activity, newest first (kiff/tafs#236, item 15).
     const events = (await call(w, "GET", "/v1/events", { token: "ana" })).body.events;
     expect(events.map((e: { kind: string; name?: string }) => [e.kind, e.name])).toEqual([["resumed", "Rae"], ["halted", undefined], ["halted", "Rae"]]);
+    // A taf's events only for someone KIFF says may use or oversee it, as its page: the account-wide one for everyone.
+    const kinds = async () => (await call(w, "GET", "/v1/events", { token: "ana" })).body.events.map((e: { kind: string; taf?: string }) => [e.kind, e.taf]);
+    w.account.access = { rae: { use: false, oversee: false, manage: false } };
+    expect(await kinds()).toEqual([["halted", undefined]]);
+    w.account.access = { rae: { use: false, oversee: true, manage: false } };
+    expect(await kinds()).toEqual([["resumed", RAE], ["halted", undefined], ["halted", RAE]]);
+    // KIFF's answer can't be read: only the account-wide ones, never a taf's on no answer.
+    w.account.accessStatus = 503;
+    expect(await kinds()).toEqual([["halted", undefined]]);
+    w.account.accessStatus = undefined;
+    w.account.access = undefined;
   });
 
   it("says a halt and a resume of every taf in the plural, in a language whose words agree in number", async () => {
