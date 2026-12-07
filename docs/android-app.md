@@ -411,10 +411,23 @@ it opens no edit and says so, and the next run reads.
 console for review and restarted production's. Play's managed publishing is on since then, and with it on Play refuses that
 parameter (400, "Changes are sent for review automatically. The query parameter changesNotSentForReview must not be set.",
 21 Nov). A plain commit then sends every change saved in the console for review with the release (on 29 Nov, 155's
-upload sent a saved production change for 154), so on those words the script commits nothing and says why, **unless the
-run was started by hand with `console_clear` ticked** (`PLAY_CONSOLE_CLEAR=yes`, never set on a merge's run): whoever
-ticks it has checked Publishing overview's "Changes not yet submitted for review" holds nothing but this release. Then
-the edit is committed plainly (`commit`). The internal release has reached testers without Publish when committed (146 on
+upload sent a saved production change for 154), so on those words the script commits nothing and says why, **unless a
+person checked Publishing overview's "Changes not yet submitted for review" holds nothing but this release**
+(`PLAY_CONSOLE_CLEAR=yes`). That check is made one of two ways:
+  - **Before the release's merge (the usual way, from 179).** A login the `PLAY_CONSOLE_READERS` repository variable
+    names comments on the release's pull request, first line exactly `Play Console clear for versionCode N`. The merge's
+    own run reads it (`android/play/console_read.py`) and commits when the comment is for the `versionCode` this commit
+    releases, wasn't edited, and is under 2 hours old. Anything else, or no reader named, commits nothing and says why.
+    No run by hand follows: the merge's run builds, tests and commits once, about 15 minutes from the merge. Only the one
+    pull request whose merge into main the commit is counts: none or two, or an unmerged one, count no read. A read posted
+    after the merge, while the run still builds, counts too, being only fresher. A reader is a login, and a login can be
+    shared, so the read proves the login that posted it, as `console_clear` does on a run by hand.
+  - **By hand,** a run started with `console_clear` ticked, as before: the way out when the merge's run committed
+    nothing.
+
+  Then the edit is committed plainly (`commit`). Every test runs before either: the release job needs the unit and UI
+  tests of the same run. A release is one pull request: the batch carries its `versionCode`, `versionName` and Play
+  notes, so it is reviewed once. The internal release has reached testers without Publish when committed (146 on
 25 Nov, 149 on 27 Nov, seen on a tester's phone). Any other refusal commits nothing. While a production review is in
 flight, no internal upload runs until the review ends (row 44's 0.4.4-timing waited for 128). **Before merging a pull
 request that raises either `versionCode`**, Play Console's Publishing overview must list nothing saved and not yet sent for
