@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { direction } from "../src/direction.js";
-import { paragraphDir, paragraphs } from "../src/paragraphs.js";
+import { PARAGRAPH_END, paragraphDir, paragraphs } from "../src/paragraphs.js";
 
 const flow = JSON.parse(readFileSync(new URL("../../contracts/flows/rtl-lines.json", import.meta.url), "utf8"));
 
@@ -34,10 +34,13 @@ test("a line sits on the screen's side, whatever its own letters", () => {
   const side = { rtl: { start: "right", end: "left" }, ltr: { start: "left", end: "right" } };
   for (const c of flow.align.cases) {
     const screen = direction(c.lang);
-    const dir = paragraphDir(c.line, screen);
-    // On a left-to-right screen a line keeps the panel's own start.
-    const drawn = dir ? side[dir][align(dir)] : "left";
-    assert.equal(drawn, c.side, c.id);
+    // Each paragraph is its own element, so each one sits on its own: every one of them on the case's side.
+    paragraphs(c.line).forEach((p, i) => {
+      const dir = paragraphDir(p.replace(PARAGRAPH_END, ""), screen);
+      // On a left-to-right screen a line keeps the panel's own start.
+      const drawn = dir ? side[dir][align(dir)] : "left";
+      assert.equal(drawn, c.side, `${c.id}, paragraph ${i + 1}`);
+    });
   }
 });
 
