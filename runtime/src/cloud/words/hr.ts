@@ -140,6 +140,7 @@ export const hr: Words = {
   approval_cards_unread: "Card se još nije mogao provjeriti. Pročitajte ga ponovno, pa odobrite.",
   approval_uncovered: (tool: string) => `Ovaj Card ne pokriva alat „${tool}“, koji je taf dobio, pa bi svaki njegov poziv bio odbijen. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
   approval_stray: (tool: string) => `Ovaj Card bi tafu dopustio i alat „${tool}“, koji ne daje nijedna njegova veza. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
+  approval_browse_act_opens: (tool: string) => `Ovaj Card ne bi rekao da vas „${tool}“ pita na telefonu prije svakog popunjavanja ili klika, kao što to čini KIFF. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
   approval_no_card: "Ovaj nacrt Carda nema Card, pa ne pokriva nijedan alat tafa. Ništa nije odobreno. Coach ga ponovno sastavlja.",
   approval_registered_name: (asked: string, given: string) => `Ovaj Card navodi „${asked}“, ali veza tafu taj alat daje kao „${given}“. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
   approval_lifetime_cap: (tool: string) => `Ovaj Card bi alat „${tool}“ dopustio koristiti samo određeni broj puta ukupno, za sve stavke zajedno, a ne za svaku. Ništa nije odobreno. Coach ga ponovno sastavlja.`,

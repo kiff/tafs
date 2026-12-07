@@ -144,6 +144,7 @@ export const ko: Words = {
   approval_cards_unread: "아직 Card를 확인하지 못했습니다. 다시 읽은 뒤 승인하세요.",
   approval_uncovered: (tool: string) => `이 Card는 taf에 주어진 "${tool}"을(를) 포함하지 않아, 그 호출이 모두 거절됩니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_stray: (tool: string) => `이 Card는 taf의 어떤 연결도 제공하지 않는 "${tool}"까지 taf가 사용하게 합니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
+  approval_browse_act_opens: (tool: string) => `이 Card에는 KIFF가 그러듯 "${tool}"이(가) 입력이나 클릭마다 휴대폰으로 물어본다는 내용이 없습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_no_card: `이 Card 초안에는 Card가 없어 taf의 도구를 하나도 포함하지 않습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_registered_name: (asked: string, given: string) => `이 Card에는 "${asked}"(으)로 적혀 있지만, 연결은 그 도구를 taf에 "${given}"(으)로 제공합니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_lifetime_cap: (tool: string) => `이 Card는 "${tool}"을(를) 항목마다가 아니라 모든 항목을 통틀어 전체 기간 동안 정해진 횟수만 사용하게 합니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
