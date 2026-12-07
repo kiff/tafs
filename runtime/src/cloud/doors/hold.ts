@@ -72,7 +72,8 @@ interface Waiting { id: string; at: string; key?: string; tries?: number }
 export interface Unanswered { id: string; kind: "door" | "app_event"; door?: string; grant?: string; event?: string; at: string }
 
 const hours = (n: number) => n * 3600_000;
-const keptUntil = (at: string) => new Date(Date.parse(at) + hours(HOLD.hours) + hours(24));
+/** When a held item is deleted: its 48 hours, then a day (tafs Privacy, "App events"). */
+export const keptUntil = (at: string) => new Date(Date.parse(at) + hours(HOLD.hours) + hours(24));
 
 /** Changes one item read-modify-write, written only if it's still what was read. */
 async function change<T>(ctx: DoorsContext, key: string, f: (read: T | undefined) => T | undefined, until?: Date): Promise<T | undefined> {
