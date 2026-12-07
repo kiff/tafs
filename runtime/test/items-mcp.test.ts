@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { CoachStore } from "../src/cloud/coach.js";
 import { CONTROL_TRANSPORT_HEADER, type Deps, handle, itemsReach, rasterType, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
 import { ITEM_LIMITS, type Reach, shownToMembers, tafReach } from "../src/cloud/items.js";
-import { ITEM_TOOLS, type ItemsMCPConfig, serveItemsMCP } from "../src/cloud/items-mcp.js";
+import { ITEM_CONNECTIONS, ITEM_TOOLS, itemConnections, itemToolsPlan, type ItemsMCPConfig, serveItemsMCP } from "../src/cloud/items-mcp.js";
 import { allItems, createItem, getItem, itemKeys, removeItems, updateItem } from "../src/cloud/items-store.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -121,6 +121,11 @@ describe("a taf's item tools, through KIFF's permit", () => {
     await w.store.put(itemKeys.item(TENANT, "taf-00000000000000000000", "probe:x"), { version: 1, item: {}, earlier: [] }, new Date(NOW.getTime() + 1e9));
     const other = await w.call("read_item", { id: "probe:x" });
     expect(JSON.parse(other.text)).toEqual({ refused: [{ path: "id", reason: "not_found" }] });
+    // Nor can it change one: the other taf's item is not found, and stays exactly as it was.
+    const before = await w.store.get(itemKeys.item(TENANT, "taf-00000000000000000000", "probe:x"));
+    const changed = await w.call("update_item", { id: "probe:x", set: { title: { text: "mine now" } } });
+    expect(JSON.parse(changed.text)).toEqual({ refused: [{ path: "id", reason: "not_found" }] });
+    expect(await w.store.get(itemKeys.item(TENANT, "taf-00000000000000000000", "probe:x"))).toEqual(before);
   });
 
   it("refuses a key used already, naming its id so the model updates it", async () => {
@@ -447,5 +452,67 @@ describe("who sees a taf's items: default-deny for who doesn't manage it", () =>
       expect(await itemsReach({ ...bare, work: { kickoff: "k", sources: [{ kind: "form", name: "F", id: "f1" }] } } as Taf, TENANT, doorStore({}))).toBe("outside");
       expect(await itemsReach({ ...bare, job: SETUP_JOB }, TENANT, doorStore({}))).toBe("outside");
     });
+  });
+});
+
+// How the item tools reach an account: under names no vendor's connector uses, read back on every plan, and refused
+// at this server whenever items are off. Each call's taf is its permit's subject, never the name.
+describe("the item tools' connection", () => {
+  const URL_ = "https://tafs.test/v1/items/mcp";
+  const ours = ITEM_CONNECTIONS.map((t) => ({ name: t.name, url: URL_, control: true, tool: t.tool }));
+
+  it("marks the two reads read-only and leaves the two writes unmarked, none destructive", () => {
+    const hint = (name: string) => (ITEM_TOOLS.find((t) => t.name === name) as { annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean } }).annotations;
+    expect(hint("list_items")?.readOnlyHint).toBe(true);
+    expect(hint("read_item")?.readOnlyHint).toBe(true);
+    expect(hint("create_item")).toBeUndefined();
+    expect(hint("update_item")).toBeUndefined();
+    for (const t of ITEM_TOOLS) expect((t as { annotations?: { destructiveHint?: boolean } }).annotations?.destructiveHint).toBeUndefined();
+  });
+
+  it("names each tool tafs_ plus its own name, the upstream tool unchanged", () => {
+    expect(ITEM_CONNECTIONS).toEqual([
+      { name: "tafs_create_item", tool: "create_item", read: false }, { name: "tafs_update_item", tool: "update_item", read: false },
+      { name: "tafs_list_items", tool: "list_items", read: true }, { name: "tafs_read_item", tool: "read_item", read: true },
+    ]);
+  });
+
+  it("plans the missing ones, and counts one there as ours only at this server, control-marked, for its own tool", () => {
+    expect(itemToolsPlan([], URL_).missing.map((t) => t.name)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
+    expect(itemToolsPlan(ours, URL_)).toEqual({ missing: [] });
+    expect(itemToolsPlan(ours.slice(1), URL_).missing.map((t) => t.name)).toEqual(["tafs_create_item"]);
+    // A vendor's connection under the same name, or ours in any other form, is taken: nothing is drafted over it.
+    for (const [what, row] of [
+      ["a vendor's connector", { name: "tafs_create_item", url: "https://crm.example/mcp", control: false, tool: "create_item" }],
+      ["another address", { name: "tafs_create_item", url: "https://old.tafs.test/v1/items/mcp", control: true, tool: "create_item" }],
+      ["another tool", { name: "tafs_create_item", url: URL_, control: true, tool: "update_item" }],
+      ["no control mark", { name: "tafs_create_item", url: URL_, tool: "create_item" }],
+    ] as const) {
+      expect(itemToolsPlan([row, ...ours.slice(1)], URL_), what).toEqual({ missing: [], taken: "tafs_create_item" });
+    }
+    // A bare name a vendor holds (a CRM's create_item) is no concern of ours: ours are never named so.
+    expect(itemToolsPlan([{ name: "create_item", url: "https://crm.example/mcp", tool: "create_item" }], URL_).missing).toHaveLength(4);
+  });
+
+  it("connects them in verify mode at this server, as its control server, the reads marked read-only", () => {
+    expect(itemConnections(ITEM_CONNECTIONS, URL_, "op")).toEqual(ITEM_CONNECTIONS.map((t) => ({
+      name: t.name, url: URL_, tool: t.tool, mode: "verify", audience: URL_, control: true, idempotency_argument: "op", ...(t.read ? { read_only: true } : {}),
+    })));
+  });
+
+  it("refuses each of the four tools while items are off, with a permit or without", async () => {
+    const w = world();
+    for (const tool of ITEM_TOOLS.map((t) => t.name)) {
+      const args = tool === "list_items" ? {} : tool === "read_item" ? { id: "probe:a" } : { key: "a", kind: "probe", title: { text: "t" } };
+      const body = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: tool, arguments: args } });
+      for (const withPermit of [true, false]) {
+        const r = await handle({
+          rawPath: "/v1/items/mcp", body, requestContext: { http: { method: "POST" } },
+          headers: { host: "tafs.test", [CONTROL_TRANSPORT_HEADER]: "transport-value", ...(withPermit ? { "kiff-permit": permit(tool, args) } : {}) },
+        }, { ...w.deps(false), controlTransport: async () => "transport-value" });
+        expect(r.statusCode, `${tool}, permit ${withPermit}`).toBe(404);
+      }
+    }
+    expect(await allItems(w.store, TENANT, TAF.id, NOW)).toEqual([]);
   });
 });
