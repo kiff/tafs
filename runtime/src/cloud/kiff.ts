@@ -136,8 +136,8 @@ export function companyNameOf(kind: unknown, name: unknown): string | undefined 
 
 /**
  * The account's shown name as KIFF sent it, checked again as KIFF checks it (kiff/cloud `ParseShownName`): one line of
- * 1 to 80 characters, nothing a reader can't see (a control, a line or paragraph separator, a format character other
- * than the two joiners, a Hangul filler or the combining grapheme joiner), and at least one letter, number, symbol or
+ * 1 to 80 characters, nothing a reader can't see (a control, a line or paragraph separator, a format character or any
+ * other default-ignorable one, by Unicode's own property, other than the two joiners and the variation selectors), and at least one letter, number, symbol or
  * punctuation that isn't the Braille blank. Anything else is no name: it's quoted to people outside the account.
  */
 export function shownNameOf(v: unknown): string | undefined {
@@ -145,7 +145,7 @@ export function shownNameOf(v: unknown): string | undefined {
   const name = v.trim();
   const n = [...name].length;
   if (n < 1 || n > 80) return;
-  if (/[\p{Cc}\u2028\u2029\u115F\u1160\u3164\uFFA0\u034F]|(?![\u200C\u200D])\p{Cf}/u.test(name)) return;
+  if (/[\p{Cc}\u2028\u2029]|(?![\u200C\u200D])\p{Cf}|(?![\u200C\u200D\u180B-\u180D\u180F\uFE00-\uFE0F\u{E0100}-\u{E01EF}])\p{Default_Ignorable_Code_Point}/u.test(name)) return;
   if (!/(?!\u2800)[\p{L}\p{N}\p{S}\p{P}]/u.test(name)) return;
   return name;
 }
