@@ -47,7 +47,7 @@ import { logoFor, type LogoDeps, nameLogos, reencode as reencodeLogo } from "./l
 import { BRAND, brandKeys, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, kitShape, type KitSlots, URL_SLOTS, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
 import { late, lateAlert, oldestWaiting, PROMISE_MAX_HOURS, waitingView } from "./waiting.js";
 import { extensionOrigin, extensionPreflight, withExtensionCORS } from "./extension-cors.js";
-import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, TRIGGER_KEYS, TriggerError, type Trigger } from "./triggers.js";
+import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, TRIGGER_KEYS, TriggerError, type Trigger, triggerOf, triggerWords } from "./triggers.js";
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./calendar.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
@@ -8556,8 +8556,14 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
     deps.agents.openedTrial(me.tenantID, taf.id).catch(() => undefined),
   ]);
   // When it runs, as kiff/agents holds it, so Coach never says from memory that a schedule isn't set up (or is).
-  const schedule: ImproveInput["schedule"] = taf.unscheduled || taf.untimed ? "chat"
-    : await deps.agents.getSchedule(me.tenantID, taf.id).then((s) => (s ? { cron: s.cron, zone: s.time_zone ?? "", on: s.enabled, ...(s.next ? { next: s.next } : {}) } : "chat" as const), () => "unread" as const);
+  const schedule: ImproveInput["schedule"] = taf.unscheduled ? "chat" : taf.untimed ? "untimed"
+    // Every timetable it has (a dial with several writes <taf>-t2, -t3…), never its own one-off follow-ups, each said as the
+    // apps say it (the last day of each month, once on a date), the raw cron only when no words fit.
+    : await deps.agents.listSchedules(me.tenantID, taf.id).then((all) => all.filter((s) => !s.follow_up).map((s) => {
+      const zone = s.time_zone || "UTC";
+      const t = triggerOf(s, zone);
+      return { when: t ? triggerWords(t, "en") : `cron "${s.cron}"`, zone, on: s.enabled, ...(s.next ? { next: s.next } : {}) };
+    }), () => "unread" as const);
   const card = summary(byHolder(kiff.mandates, kiff.held).cards.get(taf.kiffAgent) ?? []);
   const versions = state?.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => ({ n: v.n, note: v.note, live: v.live }));
   const trying = trial && !taf.withdrawn?.includes(trial.n) ? trial.n : undefined;

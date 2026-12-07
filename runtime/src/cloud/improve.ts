@@ -61,7 +61,7 @@ export interface ImprovedTaf {
    * from its chat (no schedule runs it), or "unread" when the read failed. Coach says what's set up only from this line,
    * never from memory (customer zero, 7 Dec: "I haven't set up the 9:00 schedule" while it was set up for Tuesday 09:00).
    */
-  schedule?: { cron: string; zone: string; on: boolean; next?: string } | "chat" | "unread";
+  schedule?: ReadonlyArray<{ when: string; zone: string; on: boolean; next?: string }> | "chat" | "untimed" | "unread";
 }
 
 /**
@@ -160,12 +160,27 @@ const CALL_MESSAGE_FIT = 200;
 
 const bytes = (s: string) => Buffer.byteLength(s, "utf8");
 
+/** An instant as the taf's zone reads it ("2026-12-08 09:00"), as the apps show it, so Coach repeats it without converting. */
+function localTime(iso: string, zone: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  try {
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+      .formatToParts(d).map((x) => [x.type, x.value]));
+    return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
+  } catch { return iso; }
+}
+
 /** What Coach is told of when the taf runs: only what kiff/agents holds, so it never says a schedule is or isn't set up from memory. */
 export function scheduleLines(s: ImprovedTaf["schedule"]): string[] {
   if (s === undefined) return [];
   if (s === "chat") return ["It works from its chat: no schedule runs it."];
+  if (s === "untimed") return ["It has no timetable: it wakes on its app's events or at its door, never on a clock."];
   if (s === "unread") return ["Its schedule couldn't be read just now: never say whether it has one or when it runs."];
-  return [`Its schedule, as kiff/agents holds it: cron "${s.cron}" in ${s.zone || "UTC"}, ${s.on ? `on, next run ${s.next ?? "not set"} (UTC)` : "off (paused)"}. It is set up: never say it isn't.`];
+  if (!s.length) return ["No schedule is held for it: never say when it runs."];
+  return [`Its schedule, as kiff/agents holds it (every timetable it has; none other runs it):`,
+    ...s.map((t) => `- ${t.when} (${t.zone || "UTC"}): ${t.on ? `on, next run ${t.next ? localTime(t.next, t.zone || "UTC") : "not set"}` : "off (paused): it doesn't run until it's resumed"}`),
+    "That is what's set up: say it as it is, never that a timetable here isn't set up, nor one that isn't here."];
 }
 
 /**

@@ -4482,13 +4482,49 @@ describe("improving a taf (kiff/tafs#107)", () => {
       return (w.agents.events.get(r.body.session)?.[0]?.body as { text: string }).text;
     };
     const held = await first();
-    expect(held).toMatch(/Its schedule, as kiff\/agents holds it: cron "\*\/30 \* \* \* \*" in UTC, on, next run \S+ \(UTC\)\. It is set up: never say it isn't\./);
+    expect(held).toContain("Its schedule, as kiff/agents holds it (every timetable it has; none other runs it):");
+    expect(held).toMatch(/- Every 30 minutes \(UTC\): on, next run \d{4}-\d{2}-\d{2} \d{2}:\d{2}$/m);
     expect(held.indexOf("Its schedule")).toBeLessThan(held.indexOf("The owner says: "));
+    // Said as the apps say it, never a raw cron that reads otherwise: the last day of each month isn't "0 9 * * *" daily,
+    // and a one-off has no cron at all.
+    const own = (await w.agents.api.getSchedule("t_acme", RAE))!;
+    await w.agents.api.updateSchedule("t_acme", { ...own, kind: "monthly_last_day", cron: "0 9 * * *", time_zone: "Europe/Paris" });
+    const monthly = await first();
+    expect(monthly).toContain("- On the last day of each month at 09:00 (Europe/Paris): on");
+    expect(monthly).not.toContain("cron");
+    await w.agents.api.updateSchedule("t_acme", { ...own, kind: "once", cron: "", at: "2026-12-10T08:00:00Z", time_zone: "Europe/Paris" });
+    expect(await first()).toContain("- Once, on 2026-12-10 at 09:00 (Europe/Paris): on");
+    // Every timetable it has (a dial's second writes <taf>-t2), and never its own one-off follow-ups.
+    await w.agents.api.updateSchedule("t_acme", { ...own, kind: "cron", cron: "0 9 * * 1-5", time_zone: "Europe/Paris" });
+    await w.agents.api.createSchedule("t_acme", { id: `${RAE}-t2`, agent: RAE, cron: "0 10 * * 6", time_zone: "Europe/Paris", input: own.input, enabled: true });
+    await w.agents.api.createSchedule("t_acme", { id: "fu-check", agent: RAE, cron: "0 12 * * *", input: "Check again.", enabled: true, follow_up: true });
+    const two = await first();
+    expect(two).toContain("- Weekdays at 09:00 (Europe/Paris): on");
+    expect(two).toContain("- Saturday at 10:00 (Europe/Paris): on");
+    expect(two).not.toContain("12:00");
+    // Paused: off, never "on".
+    await w.agents.api.updateSchedule("t_acme", { ...own, kind: "cron", cron: "0 9 * * 1-5", time_zone: "Europe/Paris", enabled: false });
+    const paused = await first();
+    expect(paused).toContain("- Weekdays at 09:00 (Europe/Paris): off (paused): it doesn't run until it's resumed");
+    expect(paused).not.toMatch(/Weekdays at 09:00 \(Europe\/Paris\): on/);
+    // No schedule held, for a taf that should have one: never "works from its chat".
+    await w.agents.api.deleteSchedule("t_acme", RAE);
+    await w.agents.api.deleteSchedule("t_acme", `${RAE}-t2`);
+    const none = await first();
+    expect(none).toContain("No schedule is held for it: never say when it runs.");
+    expect(none).not.toContain("works from its chat");
     // A read that fails: Coach is told it doesn't know, never that there's none.
-    const read = w.agents.api.getSchedule.bind(w.agents.api);
-    w.agents.api.getSchedule = (async () => { throw new Error("unavailable"); }) as typeof read;
+    const read = w.agents.api.listSchedules.bind(w.agents.api);
+    w.agents.api.listSchedules = (async () => { throw new Error("unavailable"); }) as typeof read;
     expect(await first()).toContain("Its schedule couldn't be read just now: never say whether it has one or when it runs.");
-    w.agents.api.getSchedule = read;
+    w.agents.api.listSchedules = read;
+    // A taf with no timetable that wakes on its door or an app event: never told as a chat-only taf.
+    const untimedTaf = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...untimedTaf, untimed: true });
+    const untimed = await first();
+    expect(untimed).toContain("It has no timetable: it wakes on its app's events or at its door, never on a clock.");
+    expect(untimed).not.toContain("works from its chat");
+    w.tafs.held.set(`t_acme#${RAE}`, untimedTaf);
     // A taf that works from its chat.
     const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
     w.tafs.held.set(`t_acme#${RAE}`, { ...rae, unscheduled: true });
