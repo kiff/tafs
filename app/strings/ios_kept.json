@@ -134,5 +134,9 @@
   },
   "KIFF/ChromeQRPairing.swift": {
     "TAFS-PAIR:1:": "the pairing QR's protocol prefix, matched and never shown"
+  },
+  "KIFF/VoiceCall.swift": {
+    "VoiceStart(call: \\(call), host: \\(host), maxSeconds: \\(maxSeconds), dayLeftSeconds: \\(dayLeftSeconds), ": "a log-safe description of a call's start, never shown: its ticket and session left out",
+    "includedSecondsLeft: \\(includedSecondsLeft.map(String.init) ?? \"nil\"), creditsPerMinute: \\(creditsPerMinute.map(String.init) ?? \"nil\"), expiresAt: \\(expiresAt))": "a log-safe description of a call's start, never shown: its ticket and session left out"
   }
 }

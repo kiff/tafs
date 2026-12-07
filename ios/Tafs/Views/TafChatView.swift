@@ -56,7 +56,7 @@ struct TafChatView: View {
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.bottom, 4)
                 } else {
                     // A call that didn't start says why, in tafs cloud's words (docs/voice.md).
-                    VoiceErrorLine(voice: model.voice)
+                    VoiceErrorLine(voice: model.voice, cloudID: model.cloudTaf(for: tafID)?.id)
                 }
                 composer
                 DictationBar(dictation: model.dictation)

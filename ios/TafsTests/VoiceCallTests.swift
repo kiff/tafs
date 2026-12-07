@@ -140,6 +140,7 @@ final class VoiceCallTests: XCTestCase {
         await voice.load()
         await voice.talk(cloudID: "taf_1", name: "Day assistant")
         XCTAssertEqual(voice.error, "No voice minutes or credits left for a call. Add a pack, or wait for your plan to renew.")
+        XCTAssertEqual(voice.errorTaf, "taf_1", "the line shows on that taf's chat only, never on the next taf's opened")
         XCTAssertNil(voice.call)
         XCTAssertTrue(dialer.dialed.isEmpty)
     }

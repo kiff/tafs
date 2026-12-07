@@ -12,8 +12,10 @@ final class VoiceCalls: ObservableObject {
     /// Consent A asked for, for a taf's call (its tafs cloud id) or from Account.
     @Published private(set) var asking: Asking?
     @Published private(set) var busy = false
-    /// tafs cloud's words for a refusal, or the app's own for the microphone; shown above the message box.
+    /// tafs cloud's words for a refusal, or the app's own for the microphone; shown above the message box of the taf
+    /// it's about (`errorTaf`, its tafs cloud id), or in Account when that's nil, never on another taf's chat.
     @Published private(set) var error: String?
+    @Published private(set) var errorTaf: String?
     /// The call on screen: its taf's name and its state, until it's closed.
     @Published private(set) var call: Call?
 
@@ -60,6 +62,7 @@ final class VoiceCalls: ObservableObject {
     func talk(cloudID: String, name: String) async {
         guard !busy, call == nil, let read, read.on else { return }
         error = nil
+        errorTaf = cloudID
         guard await microphone() else {
             error = Words.Voice.Call.micRefused
             return
@@ -75,6 +78,7 @@ final class VoiceCalls: ObservableObject {
     func askFromAccount() {
         guard !busy, let read, read.on, !read.given, read.drawable else { return }
         error = nil
+        errorTaf = nil
         asking = .account
     }
 
@@ -85,6 +89,7 @@ final class VoiceCalls: ObservableObject {
         let asked = asking
         busy = true
         error = nil
+        if case .taf(let cloudID, _)? = asked { errorTaf = cloudID } else { errorTaf = nil }
         do {
             let now = try await cloud().giveVoiceConsent(version: words.version, sha256: words.sha256)
             self.read = now
@@ -114,6 +119,7 @@ final class VoiceCalls: ObservableObject {
         hangUp()
         busy = true
         error = nil
+        errorTaf = nil
         do {
             read = try await cloud().withdrawVoiceConsent()
         } catch let refused as TafsCloud.CloudError {
@@ -138,7 +144,7 @@ final class VoiceCalls: ObservableObject {
     }
 
     /// Clears a refusal shown above the box.
-    func clearError() { error = nil }
+    func clearError() { error = nil; errorTaf = nil }
 
     /// Signed out, or another account: hang up, and nothing of the account stays.
     func signedOut() {
@@ -148,6 +154,7 @@ final class VoiceCalls: ObservableObject {
         asking = nil
         busy = false
         error = nil
+        errorTaf = nil
         call = nil
     }
 
@@ -155,6 +162,7 @@ final class VoiceCalls: ObservableObject {
         guard !cloudID.isEmpty else { return }
         busy = true
         error = nil
+        errorTaf = cloudID
         let started: VoiceStart
         do {
             started = try await cloud().startVoice(cloudID: cloudID, lang: language())

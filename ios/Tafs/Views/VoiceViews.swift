@@ -30,12 +30,15 @@ struct TalkButton: View {
     }
 }
 
-/// tafs cloud's words for a call that didn't start, or the app's for the microphone, above the message box.
+/// tafs cloud's words for a call that didn't start, or the app's for the microphone, above the message box: only on the
+/// chat of the taf it's about.
 struct VoiceErrorLine: View {
     @ObservedObject var voice: VoiceCalls
+    /// tafs cloud's id for this chat's taf.
+    let cloudID: String?
 
     var body: some View {
-        if let error = voice.error, voice.asking == nil, voice.call == nil {
+        if let error = voice.error, cloudID != nil, voice.errorTaf == cloudID, voice.asking == nil, voice.call == nil {
             Text(error).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.bottom, 4)
@@ -185,7 +188,7 @@ struct VoiceAccountSection: View {
                     .disabled(voice.busy)
                     .accessibilityIdentifier("settings.voice")
                     Text(Words.Account.Voice.about).scaledFont(13).foregroundColor(Theme.soft)
-                    if let why = voice.error, voice.asking == nil {
+                    if let why = voice.error, voice.errorTaf == nil, voice.asking == nil {
                         Text(why).scaledFont(13).foregroundColor(Theme.no)
                     }
                 }
