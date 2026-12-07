@@ -9,7 +9,7 @@ import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { AgentsError, type SessionEvent } from "../src/cloud/agents.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
-import { START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords } from "../src/cloud/handler.js";
+import { START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords } from "../src/cloud/handler.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, keys as coachKeys, REPLACES_LINE, TOOLS } from "../src/cloud/coach.js";
@@ -3762,6 +3762,65 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(w.claims.held.size).toBe(0);
   });
 
+  // Customer zero B9 (7 Dec): "Every weekday at 9:00" came out "works from its chat". A job at set times on its own (a
+  // reminder, a summary of what it reads) is timed: it runs at its times with no read to check first, at most once an hour.
+  // How a timed taf's firings a day are counted (minutes × hours for each cron, summed): hour lists, ranges and steps read
+  // as cron does, and one not understood counts as too many.
+  it("counts a cron's firings a day from its minutes and hours, lists, ranges and steps", () => {
+    expect(firingsADay(["0 9 * * 1-5"])).toBe(1);
+    expect(firingsADay(["0 9-17 * * *"])).toBe(9);
+    expect(firingsADay(["0 */6 * * *"])).toBe(4);
+    expect(firingsADay(["0 8/4 * * *"])).toBe(4);
+    expect(firingsADay(["0 8,12,18 * * *"])).toBe(3);
+    expect(firingsADay(["0 * * * *"])).toBe(24);
+    expect(firingsADay(["0,30 * * * *"])).toBe(48);
+    expect(firingsADay(["0 * * * *", "30 9 * * *"])).toBe(25);
+    expect(firingsADay(["0 9-17/2 * * *"])).toBe(5);
+    expect(firingsADay(["0 MON * * *"])).toBeUndefined();
+    expect(firingsADay(["0 25 * * *"])).toBeUndefined();
+    expect(firingsADay(["0 17-9 * * *"])).toBeUndefined();
+    expect(TIMED_FIRINGS_A_DAY).toBe(24);
+  });
+
+  it("starts a timed job of its own on its schedule with no check, at most once an hour", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
+    const { check: _check, tools: _tools, ...base } = BODY;
+    // As set-up-a-taf@22 asks for it: timed, its agreed cron, no check, no tools that list work.
+    const reminder = { ...base, name: "Reminder", kickoff: "Post the day's reminder in your chat.", cron: "0 9 * * 1-5", timed: true };
+    for (const [bad, words] of [
+      [{ ...reminder, check: WORK_CHECK, tools: [WORK_TOOL] }, "checks nothing first"],
+      [{ ...reminder, unscheduled: true }, "leave unscheduled out"],
+      [{ ...reminder, cron: "*/30 * * * *" }, "at most once an hour"],
+      [{ ...reminder, cron: "0,30 9 * * *" }, "at most once an hour"],
+      [(({ cron: _c, ...r }) => r)(reminder), "says when it runs (cron)"],
+    ] as const) {
+      const refused = await call(w, "POST", "/v1/tafs", { token: "ana", body: bad });
+      expect(refused.status, JSON.stringify(bad)).toBe(400);
+      expect(refused.body.error, JSON.stringify(bad)).toContain(words);
+    }
+    expect(w.agents.calls).toEqual([]);
+    const r = await call(w, "POST", "/v1/tafs", { token: "ana", body: reminder });
+    expect(r.status).toBe(200);
+    expect(r.body.taf).not.toHaveProperty("unscheduled");
+    expect(w.agents.calls).toContain(`createSchedule ${NEW} 0 9 * * 1-5 UTC`);
+    expect(w.tafs.held.get(`t_acme#${NEW}`)?.unscheduled).toBeUndefined();
+    expect(w.tafs.held.get(`t_acme#${NEW}`)?.timed).toBe(true);
+    // Its dial never takes it past 24 wakes a day: every 15 minutes, or timetables adding up to more, refused when asked.
+    const dial = (wakes: unknown[]) => call(w, "PUT", `/v1/tafs/${NEW}/knob`, { token: "ana", body: { wakes, results: ["app"] } });
+    for (const wakes of [[{ kind: "schedule", form: "every", every_minutes: 15 }], [{ kind: "schedule", form: "every", every_minutes: 30 }]]) {
+      const refused = await dial(wakes);
+      expect(refused.status, JSON.stringify(wakes)).toBe(400);
+      expect(refused.body.error).toContain("at most 24 times a day");
+    }
+    expect((await dial([{ kind: "schedule", form: "times_a_day", times: ["09:00", "17:00"] }])).status).toBe(200);
+    // At the boundary: every hour on the hour is 24 a day, accepted; one more timetable makes 25, refused.
+    expect((await dial([{ kind: "schedule", form: "every", every_minutes: 60 }])).status).toBe(200);
+    const over = await dial([{ kind: "schedule", form: "every", every_minutes: 60 }, { kind: "schedule", form: "daily", at: "09:30" }]);
+    expect(over.status).toBe(400);
+    expect(over.body.error).toContain("at most 24 times a day");
+  });
+
   it("starts a taf whose tools can't find its work with no running schedule and no first run (kiff/tafs#138)", async () => {
     const w = world();
     w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
@@ -4410,6 +4469,68 @@ describe("improving a taf (kiff/tafs#107)", () => {
     expect(first.text.indexOf("owner_required")).toBeLessThan(first.text.indexOf("allowed, done"));
     expect(first.text).not.toContain("payout");
     expect(first.text.endsWith("The owner says: It can't find the payments to refund.")).toBe(true);
+  });
+
+  // Customer zero (7 Dec): in the plant taf's improve chat Coach said "I haven't set up the weekday 9:00 schedule", while the
+  // taf was set up for Tuesday 09:00. Its context named no schedule, so Coach answered from nothing: now it names what
+  // kiff/agents holds, a taf that works from its chat as such, and a read that failed as unknown.
+  it("tells Setup the taf's schedule as kiff/agents holds it, never leaving it to guess", async () => {
+    const w = withSetup();
+    const first = async () => {
+      const r = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "Is it set to run?" } });
+      expect(r.status).toBe(200);
+      return (w.agents.events.get(r.body.session)?.[0]?.body as { text: string }).text;
+    };
+    const held = await first();
+    expect(held).toContain("Its schedule, as kiff/agents holds it (every timetable it has; none other runs it):");
+    expect(held).toMatch(/- Every 30 minutes \(UTC\): on, next run \d{4}-\d{2}-\d{2} \d{2}:\d{2}$/m);
+    expect(held.indexOf("Its schedule")).toBeLessThan(held.indexOf("The owner says: "));
+    // Said as the apps say it, never a raw cron that reads otherwise: the last day of each month isn't "0 9 * * *" daily,
+    // and a one-off has no cron at all.
+    const own = (await w.agents.api.getSchedule("t_acme", RAE))!;
+    await w.agents.api.updateSchedule("t_acme", { ...own, kind: "monthly_last_day", cron: "0 9 * * *", time_zone: "Europe/Paris" });
+    const monthly = await first();
+    expect(monthly).toContain("- On the last day of each month at 09:00 (Europe/Paris): on");
+    expect(monthly).not.toContain("cron");
+    await w.agents.api.updateSchedule("t_acme", { ...own, kind: "once", cron: "", at: "2026-12-10T08:00:00Z", time_zone: "Europe/Paris" });
+    expect(await first()).toContain("- Once, on 2026-12-10 at 09:00 (Europe/Paris): on");
+    // Every timetable it has (a dial's second writes <taf>-t2), and never its own one-off follow-ups.
+    await w.agents.api.updateSchedule("t_acme", { ...own, kind: "cron", cron: "0 9 * * 1-5", time_zone: "Europe/Paris" });
+    await w.agents.api.createSchedule("t_acme", { id: `${RAE}-t2`, agent: RAE, cron: "0 10 * * 6", time_zone: "Europe/Paris", input: own.input, enabled: true });
+    await w.agents.api.createSchedule("t_acme", { id: "fu-check", agent: RAE, cron: "0 12 * * *", input: "Check again.", enabled: true, follow_up: true });
+    const two = await first();
+    expect(two).toContain("- Weekdays at 09:00 (Europe/Paris): on");
+    expect(two).toContain("- Saturday at 10:00 (Europe/Paris): on");
+    expect(two).not.toContain("12:00");
+    // Paused: off, never "on".
+    await w.agents.api.updateSchedule("t_acme", { ...own, kind: "cron", cron: "0 9 * * 1-5", time_zone: "Europe/Paris", enabled: false });
+    const paused = await first();
+    expect(paused).toContain("- Weekdays at 09:00 (Europe/Paris): off (paused): it doesn't run until it's resumed");
+    expect(paused).not.toMatch(/Weekdays at 09:00 \(Europe\/Paris\): on/);
+    // No schedule held, for a taf that should have one: never "works from its chat".
+    await w.agents.api.deleteSchedule("t_acme", RAE);
+    await w.agents.api.deleteSchedule("t_acme", `${RAE}-t2`);
+    const none = await first();
+    expect(none).toContain("No schedule is held for it: never say when it runs.");
+    expect(none).not.toContain("works from its chat");
+    // A read that fails: Coach is told it doesn't know, never that there's none.
+    const read = w.agents.api.listSchedules.bind(w.agents.api);
+    w.agents.api.listSchedules = (async () => { throw new Error("unavailable"); }) as typeof read;
+    expect(await first()).toContain("Its schedule couldn't be read just now: never say whether it has one or when it runs.");
+    w.agents.api.listSchedules = read;
+    // A taf with no timetable that wakes on its door or an app event: never told as a chat-only taf.
+    const untimedTaf = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...untimedTaf, untimed: true });
+    const untimed = await first();
+    expect(untimed).toContain("It has no timetable: it wakes on its app's events or at its door, never on a clock.");
+    expect(untimed).not.toContain("works from its chat");
+    w.tafs.held.set(`t_acme#${RAE}`, untimedTaf);
+    // A taf that works from its chat.
+    const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, unscheduled: true });
+    const chat = await first();
+    expect(chat).toContain("It works from its chat: no schedule runs it.");
+    expect(chat).not.toContain("Its schedule, as kiff/agents holds it");
   });
 
   it("gives Setup the taf's instructions and its Cards as KIFF holds them, to revise under the same ids", async () => {
@@ -5715,6 +5836,25 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${m}/live`, { token: "ana" })).status).toBe(200);
     expect(w.tafs.held.get(`t_acme#${RAE}`)!.untimed).toBeUndefined();
     expect((await call(w, "GET", "/v1/tafs", { token: "ana" })).body.tafs.find((t: { id: string }) => t.id === RAE)).toMatchObject({ status: "active" });
+  });
+
+  // A timed taf's backstop (applyKnob): a version past 24 wakes a day, however it was written, never goes live, and the
+  // schedule stays as it was.
+  it("never makes live a timed taf's version past 24 wakes a day", async () => {
+    const w = twoVersions();
+    const t = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...t, timed: true, check: undefined } as never);
+    const put = await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "daily", at: "09:00" }], results: ["app"] } });
+    expect(put.status).toBe(200);
+    const n = put.body.version as number;
+    // The same version, as if written some other way, now at every 15 minutes.
+    const held = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...held, knobs: { ...held.knobs, [String(n)]: { ...held.knobs![String(n)]!, wakes: [{ kind: "schedule", form: "every", every_minutes: 15 }] } } } as never);
+    const before = w.agents.calls.filter((c) => c.includes("Schedule")).length;
+    const live = await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" });
+    expect(live.status).toBe(400);
+    expect(live.body.error).toContain("at most 24 times a day");
+    expect(w.agents.calls.filter((c) => c.includes("Schedule")).length).toBe(before);
   });
 
   it("a dial change is the next version, and only going live writes its triggers and places", async () => {
@@ -7444,7 +7584,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // What tafs cloud reads of each kind of result: a field added to the reader without the contract, or the other way
     // round, fails here.
     const READS = {
-      new_taf: ["agent", "name", "job", "draft", "unscheduled", "kickoff", "instructions", "summary", "recipe", "browse", "sources", "disclose", "writes_for"],
+      new_taf: ["agent", "name", "job", "draft", "unscheduled", "timed", "kickoff", "instructions", "summary", "recipe", "browse", "sources", "disclose", "writes_for"],
       improvement: ["agent", "name", "job", "improves", "draft", "note", "notes", "how", "try", "summary", "browse", "keep_both", "sources", "disclose", "writes_for"],
       repoint: ["agent", "name", "job", "improves", "draft", "note", "repoints", "withdraws"],
     };
@@ -7459,6 +7599,20 @@ describe("Coach's result, handed over by tafs cloud", () => {
         tools: ["browse_open_aaa1", "browse_read_aaa1"], work: { kickoff: "Find what the owner asks for.", instructions: "Only public pages of the listed sites." } } as never);
       return id;
     };
+
+    // A timed job of its own (b-tc-timed-no-app): the result's timed, its cron and no check, through the real hand-over, as
+    // set-up-a-taf asks for it, so the skill and makeTaf can't drift apart again.
+    it("makes a timed taf from a result with timed, its cron and no check, on its schedule", async () => {
+      const { unscheduled: _u, timed: _t, ...rest } = (contract.new_taf as { taf: Record<string, unknown> }).taf;
+      const p = await paused({ ...(contract.new_taf as Record<string, unknown>), taf: { ...rest, timed: true, cron: "0 9 * * 1-5" } });
+      p.w.agents.access.set("u_ana", { cards_manage: true });
+      p.w.agents.setupDrafts.set("drf_01", { tenant: "t_acme", agent: "scout-aaa1" });
+      await p.note();
+      const made = [...p.w.tafs.held.values()].find((t) => t.kiffAgent === "scout-aaa1");
+      expect(p.answer(), JSON.stringify(p.answer())).toMatchObject({ answer: { taf_id: made?.id } });
+      expect(made?.unscheduled).toBeUndefined();
+      expect(p.w.agents.calls.find((c) => c.startsWith("createSchedule"))).toMatch(/0 9 \* \* 1-5/);
+    });
 
     it("makes a new taf from the contract's new_taf, every field kept", async () => {
       const p = await paused(contract.new_taf as Record<string, unknown>);
@@ -9242,7 +9396,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete(`t_acme#${RAE}`);
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@77,name-the-tools@24,set-up-a-taf@21,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@78,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
     // The same chat goes on with what the session holds: nothing is sent again.
     const again = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "and remind them twice", session: free.body.session } });
     expect(again.status).toBe(200);
@@ -9250,23 +9404,23 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account's state joins the start: a call held for the owner brings the holds, a halt brings halting.
     w.account.held = [{ id: "x1", subject: "rae", status: "held", action_name: "refund", created_at: w.now.toISOString() } as unknown as Held];
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "why is it stuck?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@77,name-the-tools@24,set-up-a-taf@21,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@78,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
     w.account.held = [];
     await w.agents.api.halt("t_acme", undefined, "ana");
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "is everything stopped?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@77,halting@1,name-the-tools@24,set-up-a-taf@21,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@78,halting@1,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
     await w.agents.api.resume("t_acme");
     // An account with a taf of its own: every Coach start has the holds and the halting, whatever its state.
     // "Refunds hasn't done anything" and "stop everything" never name a skill, and the model left to read
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@77,halting@1,name-the-tools@24,set-up-a-taf@21,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@78,halting@1,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@77,halting@1,improve-a-taf@11,name-the-tools@24`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@78,halting@1,improve-a-taf@11,name-the-tools@24`);
     // A taf's own chat loads nothing: the skills are Coach's.
     await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "refund ch_1", new_chat: true } });
     expect(w.agents.calls.at(-1)).toBe(`startRun ${RAE} new`);
@@ -9284,7 +9438,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await w.agents.api.putAgent("t_acme", COACH, { ...live, skills: live.skills!.flatMap(before) });
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@77,halting@1,name-the-tools@24,set-up-a-taf@2,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@78,halting@1,name-the-tools@24,set-up-a-taf@2,usage-and-plans@9`);
     // A tool's add: the live version of its skill, and none for a skill the definition doesn't name yet.
     w.agents.access.set("u_ana", { cards_manage: true });
     const run = await w.agents.api.startRun("t_acme", COACH, "Set up refunds", { requester: { kind: "member", id: "u_ana" } });
@@ -9297,7 +9451,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // Once the Upgrade names the lock's versions, a new chat asks for those.
     await w.agents.api.putAgent("t_acme", COACH, live);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Another one", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toContain("set-up-a-taf@21");
+    expect(w.agents.calls.at(-1)).toContain("set-up-a-taf@22");
   });
 
   // On #574, the owner's call (11:32): with no one named, a taf writes for the account's company,

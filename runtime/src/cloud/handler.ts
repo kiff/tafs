@@ -21,7 +21,7 @@ import { apsFor, levelOf, presenceKey, presentUntil } from "./levels.js";
 import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.js";
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
 import { type Access, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, type MascotMotion, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readUnsure, relevantNow, stateOf, summary } from "./home.js";
-import { AGENTS_MAX_INPUT, heldCards, improveContext, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
+import { AGENTS_MAX_INPUT, heldCards, improveContext, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
 import { failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
 import { isoIn, offsetIn } from "./zonetime.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
@@ -47,7 +47,7 @@ import { logoFor, type LogoDeps, nameLogos, reencode as reencodeLogo } from "./l
 import { BRAND, brandKeys, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, kitShape, type KitSlots, URL_SLOTS, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
 import { late, lateAlert, oldestWaiting, PROMISE_MAX_HOURS, waitingView } from "./waiting.js";
 import { extensionOrigin, extensionPreflight, withExtensionCORS } from "./extension-cors.js";
-import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, TRIGGER_KEYS, TriggerError, type Trigger } from "./triggers.js";
+import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, TRIGGER_KEYS, TriggerError, type Trigger, triggerOf, triggerWords } from "./triggers.js";
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./calendar.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
@@ -65,7 +65,7 @@ import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, shownToMembers, type StoredItem, tafReach } from "./items.js";
-import { ITEM_CONNECTIONS, itemToolsGroup, itemToolsPlan, serveItemsMCP, withItemConnections } from "./items-mcp.js";
+import { ITEM_CARDS, ITEM_CONNECTIONS, itemCardsRefusal, itemToolsGroup, itemToolsPlan, onlyItemCards, serveItemsMCP, withItemConnections } from "./items-mcp.js";
 import { allItems, getItem, listItems, removeItems } from "./items-store.js";
 import { libraryAnswer } from "./doors/library.js";
 import { markWelcomeSeen, welcomeOf } from "./welcome.js";
@@ -526,6 +526,8 @@ export interface Taf {
    * off: that's no pause, and a resume never switches on a timetable the dial dropped (5 Dec). Only said when so.
    */
   untimed?: boolean;
+  /** A job at set times on its own, with no check (makeTaf's timed): every firing wakes its AI, so it fires at most 24 times a day, whatever its dial. */
+  timed?: boolean;
   /** The schedules its live dial keeps in kiff/agents, beyond the first (its own id). */
   scheduleIds?: string[];
   /**
@@ -1981,6 +1983,10 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // Setup's word that the taf's tools can't find its work (kiff/tafs#138): no
   // running schedule and no first run; the owner hands it work in its chat.
   const unscheduled = body.unscheduled === true;
+  // A job at set times on its own (a reminder, a summary of what it reads): it runs at each time it was agreed, with no
+  // read that lists work to check first, so the AI wakes at every firing, at most once an hour (timedEnough).
+  const timed = body.timed === true;
+  if (timed && unscheduled) throw new HTTPError(400, "a timed job runs at its times: leave unscheduled out");
   // What it does, from Coach's result: one line, never a reason to refuse the taf.
   const summary = body.summary === undefined ? undefined : oneLine(str(body.summary), MAX_SUMMARY);
   // Its job: its own, as Coach drafted it (kiff/tafs#476), with no `job` or `job: "custom"`,
@@ -2022,6 +2028,8 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     // runs only when there is something new. The first check hands it the queue that's there (`first: "all"`).
     if (unscheduled) {
       if (body.check !== undefined) throw new HTTPError(400, "a taf that works from its chat checks nothing on a schedule: leave check out");
+    } else if (timed) {
+      if (body.check !== undefined) throw new HTTPError(400, "a timed job wakes at its times and checks nothing first: leave check out");
     } else {
       if (body.check === undefined) throw new HTTPError(400, CHECK_NEEDED);
       try { workCheck = checkOf(body.check, tools); } catch (err) { throw new HTTPError(400, (err as Error).message); }
@@ -2041,6 +2049,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // A taf that works from its chat keeps a schedule that is off; one of its own with none is given a calm one.
   const cron = body.cron === undefined ? job.cron || "0 9 * * 1-5" : str(body.cron).trim();
   if (!calmEnough(cron)) throw new HTTPError(400, "a taf runs at most every 15 minutes");
+  if (timed && (body.cron === undefined || !timedEnough(cron))) throw new HTTPError(400, "a timed job says its times (cron), at most once an hour: one minute in its cron, such as 0 9 * * 1-5");
   const timezone = body.timezone === undefined ? me.timeZone ?? "UTC" : str(body.timezone).trim();
   const notesText = body.notes === undefined ? undefined : str(body.notes).trim();
   if (notesText !== undefined && notesText.length > MEMORY.maxNotes) {
@@ -2135,7 +2144,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   const taf: Taf = {
     id: tafID, name, job: job.id, kiffAgent: agentID, nameClaim, created: (deps.now?.() ?? new Date()).toISOString(),
     budgetCents: def.max_cost_micro_usd / 10_000, ...(notesText ? { ownerNotes: notesText } : {}), definition: digest(def), color,
-    ...(unscheduled ? { unscheduled: true } : {}), ...(summary ? { summary } : {}), ...(work ? { work } : {}), ...(disclose?.length ? { disclose } : {}),
+    ...(unscheduled ? { unscheduled: true } : {}), ...(timed ? { timed: true } : {}), ...(summary ? { summary } : {}), ...(work ? { work } : {}), ...(disclose?.length ? { disclose } : {}),
     ...(writesFor ? { writesFor } : {}), ...(writesForFrom ? { writesForFrom } : {}), ...(ownerLang !== "en" ? { ownerLang } : {}), ...(workCheck ? { check: workCheck } : {}),
     ...(tools.length ? { tools } : {}), ...(recipe ? { recipe } : {}), ...(browse ? { browse } : {}),
   };
@@ -4380,7 +4389,7 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   noApp.splice(0, noApp.length, ...noApp.filter((c) => !named.includes(c)));
   // Each connected grant's note takes its words now (planque's, as the cards name the app), so a stale one heals.
   if (deps.coach) await refreshConnected(deps.coach, me.tenantID, grants.filter((g) => [...waiting, ...signIns].some((c) => (c.component as { grant: string }).grant === g.id)), deps.now?.() ?? new Date());
-  await markNoApp(event, noApp, grants, deps);
+  await markNoApp(event, me, noApp, grants, deps);
   markWider([...waiting, ...signIns], grants, langOf(event));
   const can = (new URLSearchParams(event.rawQueryString ?? "").get("can") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
   const flags = readFlags();
@@ -4472,21 +4481,43 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
  * current one. A title or text the card came with is dropped whatever it says; a draft that can't be read, or has a Card
  * or a grant, leaves the card with no words at all.
  */
-async function markNoApp(event: HTTPEvent, cards: ThreadComponent[], grants: ApprovalGrant[], deps: Deps): Promise<void> {
-  const w = wordsIn(langOf(event));
+async function markNoApp(event: HTTPEvent, me: KIFFIdentity, cards: ThreadComponent[], grants: ApprovalGrant[], deps: Deps): Promise<void> {
+  const lang = langOf(event);
+  const w = wordsIn(lang);
   for (const c of cards) {
     const { title: _title, text: _text, ...card } = c.component as { draft: string; title?: unknown; text?: unknown };
     const info = await within(draftInfo(bearer(event), card.draft, deps.fetch, deps.kiffBase), SIGNS_READ_MS).catch(() => undefined);
-    const signs = !!info && info.status === "draft" && !!info.version && !!info.agent && Array.isArray(info.cards) && info.cards.length === 0 &&
+    const base = !!info && info.status === "draft" && !!info.version && !!info.agent && Array.isArray(info.cards) &&
       !grants.some((g) => g.request?.agent === info.agent);
+    // With Cards, only the item Cards, exactly as decideNoApp would sign them (onlyItemCards, itemCardsRefusal). A read of
+    // the item tools that fails leaves the card with nothing to sign, logged, and a tap reads it again.
+    const items = base && info!.cards!.length > 0 && onlyItemCards(info!.cards!) &&
+      itemCardsRefusal(info!.cards!, info!.agent!, await itemsReadyForAgent(event, me, info!.agent!, deps).catch((err) => {
+        console.error(JSON.stringify({ event: "items_ready_unread", kind: errorKind(err) }));
+        return false;
+      })) === undefined;
+    const signs = base && (info!.cards!.length === 0 || items);
     const takes = signs ? takesOf("cards", info!.confirmKey ?? "critical") : "none";
     const label = shownLabel(info?.label);
     // Only tafs cloud's checked words are drawn over the fingerprint: any title or text the card came with (the model's) goes.
     const words = signs
-      ? { title: label ? w.approval_no_app_title(label) : w.approval_no_app_title_unnamed, text: w.approval_no_app_text, draft_version: info!.version }
+      ? { title: label ? w.approval_no_app_title(label) : w.approval_no_app_title_unnamed, text: items ? noAppItemsText(w, lang) : w.approval_no_app_text, draft_version: info!.version }
       : {};
     c.component = { ...card, ...words, signs: { card: signs, takes } } as ThreadComponent["component"];
   }
+}
+
+/**
+ * What a taf with no app's approval says when its draft carries the item Cards: the catalog's own lines for them (as
+ * Coach's tools step draws them, itemToolsGroup), each Card's tools with its count, so the person reads what they sign.
+ */
+function noAppItemsText(w: ReturnType<typeof wordsIn>, lang: Lang): string {
+  const group = itemToolsGroup(ITEM_CONNECTIONS, w as unknown as Record<string, unknown>, lang);
+  const lines = ITEM_CARDS.map((card) => {
+    const tools = group.tools.filter((t) => t.card === card.id);
+    return `${tools.map((t) => t.name).join("; ")}: ${tools[0]!.does}`;
+  });
+  return [group.line, ...lines, group.tools[0]!.why].join(" ");
 }
 
 /**
@@ -5551,6 +5582,19 @@ async function itemsReadyFor(event: HTTPEvent, deps: Deps): Promise<boolean> {
   return !plan.taken && plan.missing.length === 0;
 }
 
+/**
+ * Whether a draft's item Cards may be signed for this agent: the account's item tools ready (itemsReadyFor), and the agent
+ * a live taf's (itemCardsTaf), or a new taf's draft that has no taf yet (set up with no app: its taf is made once it's
+ * approved). Never Coach's (Setup is a taf) nor a taf being removed; a removed taf's agent is refused by the approval
+ * itself (agentRefusal, removedOrUnread). A read that fails throws, so the approval answers it as unread.
+ */
+async function itemsReadyForAgent(event: HTTPEvent, me: KIFFIdentity, agent: string, deps: Deps): Promise<boolean> {
+  if (!agent) return false;
+  const taf = (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent);
+  if (taf && !itemCardsTaf(taf)) return false;
+  return itemsReadyFor(event, deps);
+}
+
 /** An approval's decision and report (kiff/tafs#413) need the ask store, planque and the phone's read proof. */
 function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component: string, deps: Deps): import("./approval.js").DecideContext {
   if (!deps.coach) throw new HTTPError(503, "approvals aren't set up here");
@@ -5567,10 +5611,7 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     pictures: async () => (await accountPicturesYes(deps.coach, me.tenantID)) !== undefined,
     // A draft's item Cards are signed only when items are on and the account's item tools are ours at this server.
     // Only for a live taf's own agent, never Coach's (Setup's) or a taf being removed.
-    itemsReady: async (agent) => {
-      const taf = agent ? (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent) : undefined;
-      return itemCardsTaf(taf) && await itemsReadyFor(event, deps);
-    },
+    itemsReady: (agent) => itemsReadyForAgent(event, me, agent, deps),
     // The prompt names the taf being set up, by its name: the card is Coach's, so not `taf`'s.
     tafName: async (agent) => (agent ? (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent)?.name : undefined),
     // A removed taf's agent is never approved over (connections.ts removedAgent), read with the person's session.
@@ -7937,6 +7978,16 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   // `when.busy`, or `busy` at the top as a knob's `setting` and each size choice carry it, so a choice is sent back as it is.
   const when = (body.when ?? {}) as { busy?: unknown };
   const busy = (when.busy ?? body.busy) === "latest" ? "latest" : "skip";
+  // A timed taf checks nothing first, so every firing wakes its AI: refused here, when the dial is asked, past its daily
+  // firings (applyKnob holds the same when a version goes live).
+  if (taf.timed && body.check === undefined && !taf.check) {
+    let crons: string[] | undefined;
+    try { crons = plannedOf(wakes, busy).flatMap((p) => (p.cron ? [p.cron] : [])); } catch { crons = undefined; }
+    const day = crons ? firingsADay(crons) : undefined;
+    if (day === undefined || day > TIMED_FIRINGS_A_DAY) {
+      throw new HTTPError(400, `a timed taf wakes at most ${TIMED_FIRINGS_A_DAY} times a day across its timetables: choose times at most once an hour`);
+    }
+  }
   // The read its schedules make first: the one asked for, else the last version's or the taf's, so a tap that
   // changes the times never drops it. A taf from before has none until Coach names one.
   // The latest version, even a draft not yet live: the next version builds on the one being edited.
@@ -8106,6 +8157,14 @@ async function applyKnob(me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Pro
   try { planned = plannedOf(k.wakes, k.busy, k.check ?? taf.check); } catch (err) {
     if (!(err instanceof TriggerError) || k.check) throw err;
     planned = plannedOf(k.wakes, k.busy);
+  }
+  // A timed taf checks nothing first, so every firing wakes its AI: a dial never takes it past its daily firings.
+  if (taf.timed && !(k.check ?? taf.check)) {
+    const crons = planned.flatMap((p) => (p.cron ? [p.cron] : []));
+    const day = firingsADay(crons);
+    if (day === undefined || day > TIMED_FIRINGS_A_DAY) {
+      throw new HTTPError(400, `a timed taf wakes at most ${TIMED_FIRINGS_A_DAY} times a day across its timetables: choose times at most once an hour`);
+    }
   }
   const ids = planned.map((_, i) => (i === 0 ? taf.id : `${taf.id}-t${i + 1}`));
   for (const [i, p] of planned.entries()) {
@@ -8497,6 +8556,15 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
     deps.agents.versions(me.tenantID, taf.id).catch(() => undefined),
     deps.agents.openedTrial(me.tenantID, taf.id).catch(() => undefined),
   ]);
+  // When it runs, as kiff/agents holds it, so Coach never says from memory that a schedule isn't set up (or is).
+  const schedule: ImproveInput["schedule"] = taf.unscheduled ? "chat" : taf.untimed ? "untimed"
+    // Every timetable it has (a dial with several writes <taf>-t2, -t3…), never its own one-off follow-ups, each said as the
+    // apps say it (the last day of each month, once on a date), the raw cron only when no words fit.
+    : await deps.agents.listSchedules(me.tenantID, taf.id).then((all) => all.filter((s) => !s.follow_up).map((s) => {
+      const zone = s.time_zone || "UTC";
+      const t = triggerOf(s, zone);
+      return { when: t ? triggerWords(t, "en") : `cron "${s.cron}"`, zone, on: s.enabled, ...(s.next ? { next: s.next } : {}) };
+    }), () => "unread" as const);
   const card = summary(byHolder(kiff.mandates, kiff.held).cards.get(taf.kiffAgent) ?? []);
   const versions = state?.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => ({ n: v.n, note: v.note, live: v.live }));
   const trying = trial && !taf.withdrawn?.includes(trial.n) ? trial.n : undefined;
@@ -8513,7 +8581,7 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
   }), () => undefined)))).filter((v): v is NonNullable<typeof v> => !!v && !!(v.how || v.notes));
   const context = (max?: number) => improveContext({ id: taf.id, name: taf.name, job: taf.job, kiffAgent: taf.kiffAgent, ownerNotes: taf.ownerNotes,
     ...(taf.job === CUSTOM && taf.work?.instructions ? { how: taf.work.instructions } : {}), ...(versions ? { versions } : {}), ...(trying ? { trying } : {}),
-    ...(newer.length ? { newer } : {}) }, card, calls, text,
+    ...(newer.length ? { newer } : {}), schedule }, card, calls, text,
     heldCards(kiff.mandates, taf.kiffAgent), max);
   const input = context();
   const ai = await aiBound(event, deps);
@@ -12149,6 +12217,15 @@ function zoned(t: string, zone: string): string {
  * between the minutes it fires at, including the one across the hour, is at
  * least 15. Steps and lists are expanded first, so equivalent forms agree.
  */
+/**
+ * Whether a timed job's cron fires at most once an hour (one minute in its minute field): with no check first, its AI wakes at
+ * every firing, so it fires at most 24 times a day.
+ */
+export function timedEnough(cron: string): boolean {
+  const fields = cron.trim().split(/\s+/);
+  return fields.length === 5 && minutes(fields[0] ?? "")?.length === 1;
+}
+
 export function calmEnough(cron: string): boolean {
   const fields = cron.trim().split(/\s+/);
   if (fields.length !== 5) return false;
@@ -12160,6 +12237,37 @@ export function calmEnough(cron: string): boolean {
 }
 
 /** The minutes a cron minute field fires at, sorted; undefined when not understood. */
+/** The hours a cron hour field fires at, sorted: "*" every hour, lists, ranges and steps; undefined when not understood. */
+function hoursOf(field: string): number[] | undefined {
+  const out = new Set<number>();
+  for (const part of field.split(",")) {
+    const m = /^(\*|\d{1,2})(?:-(\d{1,2}))?(?:\/(\d{1,2}))?$/.exec(part);
+    if (!m) return undefined;
+    const from = m[1] === "*" ? 0 : Number(m[1]);
+    const to = m[1] === "*" ? 23 : m[2] !== undefined ? Number(m[2]) : m[3] !== undefined ? 23 : from;
+    const by = m[3] !== undefined ? Number(m[3]) : 1;
+    if (by < 1 || from > 23 || to > 23 || to < from) return undefined;
+    for (let h = from; h <= to; h += by) out.add(h);
+  }
+  return [...out].sort((a, b) => a - b);
+}
+
+/** The most times a day these crons fire together (minutes × hours each); undefined when one isn't understood. */
+export function firingsADay(crons: string[]): number | undefined {
+  let total = 0;
+  for (const cron of crons) {
+    const f = cron.trim().split(/\s+/);
+    const m = f.length === 5 ? minutes(f[0]!) : undefined;
+    const h = f.length === 5 ? hoursOf(f[1]!) : undefined;
+    if (!m || !h) return undefined;
+    total += m.length * h.length;
+  }
+  return total;
+}
+
+/** The most times a day a timed taf wakes, across all its timetables: its AI runs at every firing. */
+export const TIMED_FIRINGS_A_DAY = 24;
+
 function minutes(field: string): number[] | undefined {
   const out = new Set<number>();
   for (const part of field.split(",")) {
@@ -14496,7 +14604,7 @@ async function sendingCheck(tenant: string, agent: string | undefined, tools: st
  * (kiff/tafs#476): `summary`, `kickoff`, `instructions`, and `cron` with the `check` its schedule reads first, or `unscheduled`. A `job` naming
  * one of the five starter jobs is refused (makeTaf), and Coach is told why.
  */
-interface NewTaf { agent?: string; name?: string; job?: string; draft?: string; unscheduled?: boolean; summary?: string; kickoff?: string; instructions?: string; sources?: unknown; cron?: string; check?: unknown; disclose?: unknown; writes_for?: unknown; browse?: unknown; tools?: string[]; recipe?: unknown }
+interface NewTaf { agent?: string; name?: string; job?: string; draft?: string; unscheduled?: boolean; timed?: boolean; summary?: string; kickoff?: string; instructions?: string; sources?: unknown; cron?: string; check?: unknown; disclose?: unknown; writes_for?: unknown; browse?: unknown; tools?: string[]; recipe?: unknown }
 
 async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, tafs: Taf[], deps: Deps): Promise<ResultOutcome> {
   // Made already, by an app from before this or an earlier try: the same taf, never a second.
@@ -14521,7 +14629,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
   const me: KIFFIdentity = { tenantID: tenant, subject: access.requester.id, apiKey: false, agentID: "", capabilities: ["cards.manage"], ...(zone ? { timeZone: zone } : {}) };
   try {
     const out = await makeTaf({
-      name: taf.name, from_setup: true, draft_id: taf.draft, ...(taf.unscheduled ? { unscheduled: true } : {}),
+      name: taf.name, from_setup: true, draft_id: taf.draft, ...(taf.unscheduled ? { unscheduled: true } : {}), ...(taf.timed === true ? { timed: true } : {}),
       ...(typeof taf.job === "string" ? { job: taf.job } : {}),
       ...(typeof taf.summary === "string" ? { summary: taf.summary } : {}),
       ...(typeof taf.kickoff === "string" ? { kickoff: taf.kickoff } : {}),

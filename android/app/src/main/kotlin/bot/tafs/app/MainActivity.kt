@@ -69,6 +69,7 @@ import bot.tafs.app.signing.Biometry
 import bot.tafs.app.views.AccountActions
 import bot.tafs.app.views.BriefActions
 import bot.tafs.app.views.BriefTab
+import bot.tafs.app.views.RunWatchActions
 import bot.tafs.app.views.Beside
 import bot.tafs.app.views.TabletSidebar
 import bot.tafs.app.views.CoachActions
@@ -783,6 +784,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val actions = remember(model) {
     TafActions(
       voice = model.voice,
+      runWatch = RunWatchActions(start = model::startRunWatch, frame = model::runWatchFrame),
       answer = { call, answer -> model.answer(call, answer) },
       togglePause = model::togglePause,
       revoke = model::revoke,
