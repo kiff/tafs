@@ -1289,6 +1289,8 @@ class AppModel(
     // The language the app's screens are drawn in (Res.language, as KiffClient.screenLanguage starts from), not the phone's:
     // on Android 11 and 12 a language picked in Settings changes the resources only.
     language = { bot.tafs.app.model.Res.language },
+    // The call goes to tafs cloud's id for the taf, as the chat's reads do, never the KIFF agent the app keys it by.
+    cloudId = { _state.value.taf(it)?.cloudId },
   )
 
   private val _state = MutableStateFlow(AppState())

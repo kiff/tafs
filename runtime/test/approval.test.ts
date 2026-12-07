@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { wordsIn } from "../src/cloud/words/index.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -1031,6 +1032,18 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     // Ready: the item Cards' actions count as given, and the draft goes on to signing.
     s.connections = ours;
     expect(await ask(true)).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    // As KIFF really shows a draft (agent_drafts.go draftViewFor): each Card with its lines, each grant with its tool's
+    // title, each count with its words. Words are no authority: still signed (7 Dec, account B: every item card was left
+    // unsigned by these, and its approval read "Couldn't read what to approve").
+    const shown = (c: typeof write) => ({ ...c, lines: ["Up to 500 a day, then refused."], grants: c.grants.map((g) => ({ ...g, title: "Add an item" })),
+      aggregates: c.aggregates.map((a) => ({ ...a, quantity_of: "calls", unit: "", scale: 0, pending_text: "" })) });
+    s.drafts.drf_1.cards = [covered, shown(write), shown(read)];
+    expect(await ask(true)).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    // A word key never carries authority past it: a grant's cap beside its title is still refused.
+    s.drafts.drf_1.cards = [covered, { ...shown(write), grants: [{ action: "tafs_create_item", title: "Add an item", per_action_max: 1 }, { action: "tafs_update_item" }] }, shown(read)];
+    expect(String((await ask(true)).answer)).toMatch(/isn't the one tafs cloud gives/);
+    s.drafts.drf_1.cards = [covered, write, read];
+
     // Ready, but a Card not as tafs cloud gives it: held for the owner, a higher count, another agent, or an extra action.
     for (const changed of [{ ...write, on_exceed: "owner" }, { ...write, aggregates: [{ quantity: "count", limit: 5000, window: "calendar_day" }] },
       { ...write, subject: "another-taf" }, { ...write, grants: [...write.grants, { action: "refund_charge" }] }]) {
@@ -4191,6 +4204,36 @@ describe("a taf with no app and its item Cards", () => {
     const r = await ask(ready());
     expect(r).toMatchObject({ outcome: "sign", ask: { step: "cards", message: "tafs.cards.v1|t_acme|drf_items|v1", kiff: { draft: "drf_items", version: "v1" } } });
     expect((r.ask as { reason: string }).reason).toBe("Set up Water filter");
+  });
+
+  // KIFF's real answer for such a draft (fixtures/kiff-item-draft-view.json, from KIFF's own handlers): its Cards come with
+  // KIFF's words on them (lines, a count's quantity_of, a grant's title). 7 Dec, account B: those words left the card with
+  // nothing to sign ("Couldn't read what to approve"). The card has its words, and the tap goes to signing.
+  it("marks the card signable and signs it from the draft exactly as KIFF answers it", async () => {
+    const view = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-view.json", import.meta.url), "utf8")) as { agent_id: string; version: string; label: string; cards: unknown[] };
+    const real = () => {
+      const s = services();
+      s.drafts.drf_items = { status: "draft", version: "v1", agent_id: view.agent_id, label: view.label, cards: view.cards };
+      s.connections = OURS;
+      return s;
+    };
+    const w = await world(real(), CARD, { items: true });
+    const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    const c = (chat.body.components as Array<{ component: Record<string, unknown> }>).find((x) => x.component.id === "a1")!.component;
+    expect(c).toMatchObject({ title: "Set up Kettle cleaning reminder", signs: { card: true } });
+    expect(await ask(real())).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    // A revision of the same item Cards, as KIFF shows it (revises, current, unchanged): signable and signed the same way.
+    const rev = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-revision-view.json", import.meta.url), "utf8")) as { agent_id: string; cards: unknown[] };
+    const revised = () => {
+      const s = services();
+      s.drafts.drf_items = { status: "draft", version: "v1", agent_id: rev.agent_id, label: view.label, cards: rev.cards };
+      s.connections = OURS;
+      return s;
+    };
+    const rw = await world(revised(), CARD, { items: true });
+    const rchat = await rw.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    expect((rchat.body.components as Array<{ component: Record<string, unknown> }>).find((x) => x.component.id === "a1")!.component).toMatchObject({ signs: { card: true } });
+    expect(await ask(revised())).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
   });
 
   it("marks its card signable from the same read, with what the item Cards let it do, and never the no-Card words", async () => {
