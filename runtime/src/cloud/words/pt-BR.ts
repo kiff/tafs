@@ -123,6 +123,7 @@ export const ptBR: Words = {
   check_dropped: "A verificação não conseguiu ler o app, por isso, por enquanto, roda nas horas definidas sem verificação. O Coach pode corrigi-la.",
   check_dropped_hourly: "A verificação não conseguiu ler o app, por isso, por enquanto, roda sem verificação, no máximo uma vez por hora. O Coach pode corrigi-la.",
   approval_stray: (tool: string) => `Este Card também deixaria o taf usar «${tool}», que nenhuma conexão sua lhe dá. Nada foi aprovado. O Coach volta a redigi-lo.`,
+  approval_browse_act_opens: (tool: string) => `Este Card não diria que «${tool}» pergunta no seu celular antes de cada preenchimento ou clique, como o KIFF faz. Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_registered_name: (asked: string, given: string) => `Este Card nomeia «${asked}», mas a conexão dá essa ferramenta ao taf como «${given}». Nada foi aprovado. O Coach volta a redigi-lo.`,
   approval_rules_missing: (tool: string) => `As regras que você aceitou não dizem o que «${tool}» faz acima do limite. Nada foi aprovado. O Coach mostra as regras outra vez.`,
   approval_rules_unpinned: (tool: string) => `As regras que você aceitou dizem que a conexão garante uma regra para «${tool}», mas não é o caso. Nada foi aprovado. O Coach mostra as regras outra vez.`,

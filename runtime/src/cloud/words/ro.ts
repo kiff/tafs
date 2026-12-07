@@ -140,6 +140,7 @@ export const ro: Words = {
   approval_cards_unread: "Cardul nu a putut fi verificat încă. Citiți-l din nou, apoi aprobați.",
   approval_uncovered: (tool: string) => `Acest Card nu acoperă instrumentul „${tool}”, pe care taful l-a primit, așa că fiecare apel al lui ar fi refuzat. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
   approval_stray: (tool: string) => `Acest Card ar lăsa tafului și instrumentul „${tool}”, pe care nu îl oferă nicio conexiune a lui. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
+  approval_browse_act_opens: (tool: string) => `Acest Card nu ar spune că „${tool}” vă întreabă pe telefon înainte de fiecare completare sau clic, așa cum face KIFF. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
   approval_no_card: "Această ciornă de Card nu are niciun Card, așa că nu acoperă niciun instrument al tafului. Nu s-a aprobat nimic. Coach o redactează din nou.",
   approval_registered_name: (asked: string, given: string) => `Acest Card numește „${asked}”, dar conexiunea îi dă tafului acest instrument ca „${given}”. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
   approval_lifetime_cap: (tool: string) => `Acest Card ar permite folosirea instrumentului „${tool}” doar de un număr stabilit de ori în total, pentru toate elementele la un loc, nu pentru fiecare. Nu s-a aprobat nimic. Coach îl redactează din nou.`,

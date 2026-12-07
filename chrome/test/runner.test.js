@@ -3483,6 +3483,25 @@ test("a run that ends leaves no tab of its own still on its blank page; a tab th
   assert.deepEqual((await r.doneTabs())["grant:g_1"].tabs.map((t) => t.id), [shop], "the page the taf worked on stays, in the done group");
 });
 
+test("a run stopped while its first page still loads keeps that tab: Chrome's pendingUrl is the page the taf opened", async () => {
+  const c = fakeChrome({ ownerWindow: OWNER_WINDOW });
+  const r = runner(c);
+  await r.handle(step());
+  const shop = r.runs.get("run_1").tab;
+  await r.moreTab(r.runs.get("run_1"));
+  const loading = r.runs.get("run_1").tab;
+  await r.moreTab(r.runs.get("run_1"));
+  const blank = r.runs.get("run_1").tab;
+  // The second tab is still on about:blank, with the shop's page on its way in; the third goes nowhere.
+  const get = c.tabs.get;
+  c.tabs.get = async (id) => (id === loading ? { ...(await get(id)), url: "about:blank", pendingUrl: "https://shop.example/cart" } : id === blank ? { ...(await get(id)), url: "about:blank", pendingUrl: "about:blank" } : get(id));
+  await r.stop("run_1");
+  const removed = c.calls.filter((x) => x[0] === "tabs.remove").flatMap((x) => [].concat(x[1]));
+  assert.ok(!removed.includes(loading), "the loading tab stays");
+  assert.ok(!removed.includes(shop), "the tab the taf worked on stays");
+  assert.ok(removed.includes(blank), "a tab going only to about:blank still closes");
+});
+
 test("a tab a finished run left shows no bar while another run works; a tab of the person's still does", async () => {
   const c = fakeChrome({ ownerWindow: OWNER_WINDOW });
   const bars = [];

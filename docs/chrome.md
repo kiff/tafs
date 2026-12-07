@@ -602,7 +602,8 @@ was done.
   answers its page as it is: its effect happened, and a pause answer would tell planque it didn't, so the taf could click, go
   back or sort again.
 - **A tab of the run's own still on its blank page closes when the run ends.** It shows nothing the taf did, so it doesn't stay
-  in the "· done" group loading nothing.
+  in the "· done" group loading nothing. A tab whose first page is still loading (Chrome's `pendingUrl` is the page the taf
+  opened) stays, so a Stop during that load leaves the person the page the taf went to.
 - **A page Chrome restores from its back-forward cache commits with no request,** so the network fence never sees it. A
   committed main-frame page off the run's sites that the run's own work brought is sent to a blank page and recorded, as a
   navigation is. One the person brought (their Back, in a tab of the run's own or one of theirs it joined) moves nothing: the tab

@@ -140,6 +140,7 @@ export const et: Words = {
   approval_cards_unread: "Cardi ei saanud veel kontrollida. Loe see uuesti läbi ja kinnita siis.",
   approval_uncovered: (tool: string) => `See Card ei kata tööriista „${tool}”, mis tafile anti, seega iga selle kutse lükataks tagasi. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_stray: (tool: string) => `See Card lubaks tafil kasutada ka tööriista „${tool}”, mida ükski tema ühendus ei anna. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
+  approval_browse_act_opens: (tool: string) => `See Card ei ütleks, et „${tool}” küsib enne iga täitmist või klõpsu sinu telefonis, nagu KIFF seda teeb. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_no_card: "Sellel Cardi mustandil pole Cardi, seega see ei kata ühtegi tafi tööriista. Midagi ei kinnitatud. Coach koostab selle uuesti.",
   approval_registered_name: (asked: string, given: string) => `See Card nimetab „${asked}”, aga ühendus annab tafile selle tööriista nimega „${given}”. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_lifetime_cap: (tool: string) => `See Card lubaks tööriista „${tool}” kasutada ainult kindel arv kordi kokku, kõigi kirjete peale, mitte iga kirje kohta. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
