@@ -4512,6 +4512,16 @@ async function markNoApp(event: HTTPEvent, me: KIFFIdentity, cards: ThreadCompon
         return false;
       })) === undefined;
     const signs = base && (info!.cards!.length === 0 || items);
+    // Why a card has nothing to sign, names only: the one place a no-app card is left with no words (7 Dec: KIFF's words on
+    // the item Cards left every such card unsigned, and nothing said why).
+    if (!signs) {
+      // A fixed code, never a refusal's words.
+      const why: "draft_unread" | "draft_status" | "draft_incomplete" | "has_grant" | "not_item_cards" | "item_cards_refused" | "items_not_ready" =
+        !info ? "draft_unread" : info.status !== "draft" ? "draft_status" : !info.version || !info.agent || !Array.isArray(info.cards) ? "draft_incomplete"
+          : grants.some((g) => g.request?.agent === info.agent) ? "has_grant" : !onlyItemCards(info.cards) ? "not_item_cards"
+          : itemCardsRefusal(info.cards, info.agent, true) ? "item_cards_refused" : "items_not_ready";
+      console.log(JSON.stringify({ event: "no_app_card_unsigned", why }));
+    }
     const takes = signs ? takesOf("cards", info!.confirmKey ?? "critical") : "none";
     const label = shownLabel(info?.label);
     // Only tafs cloud's checked words are drawn over the fingerprint: any title or text the card came with (the model's) goes.
