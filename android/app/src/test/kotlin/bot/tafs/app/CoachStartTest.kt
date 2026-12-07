@@ -921,6 +921,84 @@ class CoachStartTest {
     assertTrue("the answered card is never answered again", transport.requestsTo("POST /v1/tafs/setup_1/components/s1/answer").isEmpty())
   }
 
+  /**
+   * A sign-in for one grant never answers another grant's card: with a newer sign-in card waiting for another grant, the
+   * sign-in answers its own grant's card. Fails when the grant isn't matched (plant: `it.component.grant == grant` dropped from
+   * `liveSignInCard`).
+   */
+  @Test fun aSignInNeverAnswersAnotherGrantsWaitingCard() = runTest {
+    reads()
+    transport.answer("GET /v1/setup", 200, """{"setup":{"id":"setup_1","name":"Coach","kiff_agent":"setup-acme"}}""")
+    transport.answer("POST /v1/tafs/setup_1/messages", 200, """{"session":"s1","new_session":false}""")
+    val other = """{"type":"sign_in","id":"s2","grant":"g2","service":"mcp.notion.com"}"""
+    transport.answer(
+      "GET /v1/tafs/setup_1/conversation", 200,
+      """{"messages":[],"components":[""" +
+        """{"at":"2026-10-28T08:00:00Z","session":"s1","run":"r1","component":$signInCard},""" +
+        """{"at":"2026-10-28T08:05:00Z","session":"s1","run":"r1","component":$other}]}""",
+    )
+    transport.answer("POST /v1/tafs/setup_1/components/s1/answer", 200, """{"session":"s1","run":"r1","status":"running"}""")
+    transport.answer("GET /v1/accounts/t_01/grants", 200, """{"grants":[${grant("approved")}]}""")
+    transport.answer("POST /v1/accounts/t_01/grants/g1/approve", 200, """{"status":"approved","sign_in_url":"https://mcp.stripe.com/oauth"}""")
+    transport.answer("POST /v1/accounts/t_01/grants/g1/confirm", 200, grant("listed"))
+    val m = model(FakeSignIn(back = "tafs://planque/signed-in?tenant=t_01&grant=g1&confirm=c0de"))
+    m.loadCoach()
+    m.loadChat(COACH_CHAT)
+    assertEquals("its own grant's card", "s1", m.liveSignInCard(KiffClient.json.decodeFromString(signInCard)).id)
+    m.signInAgain(KiffClient.json.decodeFromString(signInCard))
+    assertEquals("signed in", answered("s1"))
+    assertTrue("the other grant's card is never answered", transport.requestsTo("POST /v1/tafs/setup_1/components/s2/answer").isEmpty())
+  }
+
+  /** Coach's thread with the first card answered "not now" and a newer one for the same grant waiting, as on 7 Dec. */
+  private fun outlivedThread() {
+    transport.answer("GET /v1/setup", 200, """{"setup":{"id":"setup_1","name":"Coach","kiff_agent":"setup-acme"}}""")
+    transport.answer("POST /v1/tafs/setup_1/messages", 200, """{"session":"s1","new_session":false}""")
+    val newer = """{"type":"sign_in","id":"s1-2","grant":"g1","service":"mcp.stripe.com"}"""
+    transport.answer(
+      "GET /v1/tafs/setup_1/conversation", 200,
+      """{"messages":[],"components":[""" +
+        """{"at":"2026-10-28T08:00:00Z","session":"s1","run":"r1","component":$signInCard,"answer":{"state":"answered","words":"Not now","answer":"not now"}},""" +
+        """{"at":"2026-10-28T08:05:00Z","session":"s1","run":"r1","component":$newer}]}""",
+    )
+    transport.answer("POST /v1/tafs/setup_1/components/s1-2/answer", 200, """{"session":"s1","run":"r1","status":"running"}""")
+  }
+
+  /**
+   * A sign-in that outlived its card and then failed says so on the card waiting now, never the answered one. Fails when the
+   * failed branch keys on the card the attempt began on (plant: `c` in place of `card` there).
+   */
+  @Test fun aSignInThatOutlivedItsCardAndFailedSaysSoOnTheNewCard() = runTest {
+    reads()
+    outlivedThread()
+    transport.answer("GET /v1/accounts/t_01/grants", 200, """{"grants":[${grant("approved")}]}""")
+    transport.answer("POST /v1/accounts/t_01/grants/g1/approve", 200, """{"status":"approved","sign_in_url":"https://mcp.stripe.com/oauth"}""")
+    transport.answer("POST /v1/accounts/t_01/grants/g1/confirm", 200, grant("needs_reconnect"))
+    val m = model(FakeSignIn(back = "tafs://planque/signed-in?tenant=t_01&grant=g1&confirm=c0de"))
+    m.loadCoach()
+    m.loadChat(COACH_CHAT)
+    m.signInAgain(KiffClient.json.decodeFromString(signInCard))
+    assertTrue(answered("s1-2").startsWith("failed: "))
+    assertEquals(CoachWords.notConnected("mcp.stripe.com"), m.state.value.coachNotes["s1-2"])
+    assertTrue("the answered card is never answered again", transport.requestsTo("POST /v1/tafs/setup_1/components/s1/answer").isEmpty())
+  }
+
+  /**
+   * A newer card this phone already answered, which the thread doesn't show answered yet, isn't the one a sign-in (or its
+   * restart, which starts from the same card) answers. Fails when taken cards count as waiting (plant: `&& it.ref !in taken`
+   * dropped from `liveSignInCard`).
+   */
+  @Test fun aCardAlreadyAnsweredHereIsNotTheOneASignInAnswers() = runTest {
+    reads()
+    outlivedThread()
+    val m = model(FakeSignIn(back = null))
+    m.loadCoach()
+    m.loadChat(COACH_CHAT)
+    // Answered "not now" here; the thread read again still shows it waiting.
+    assertTrue(m.answerCard("sign_in", "s1-2", "not now"))
+    assertEquals("the card the attempt began on, not the one taken", "s1", m.liveSignInCard(KiffClient.json.decodeFromString(signInCard)).id)
+  }
+
   @Test fun aSignInThatCameBackListedIsSignedInNeverTheRedError() = runTest {
     reads()
     coachThread(signInCard)

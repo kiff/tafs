@@ -4272,9 +4272,7 @@ class AppModel(
       }
       val started = setup ?: return false
       if (generation != accountGeneration) return false
-      // Coach exists now: the first start's own tools no longer stand for Coach's, and only a read made after the start may draw
-      // its tools row (a stale "Give them" stayed for 2 minutes after a start that gave them, 7 Dec).
-      _state.update { it.copy(coachCloudId = started.id, coachAgent = started.kiffAgent, coachChecked = true, coachTools = null) }
+      _state.update { it.copy(coachCloudId = started.id, coachAgent = started.kiffAgent, coachChecked = true) }
       // Coach's tools are given in one place only, their own step, in tafs cloud's words, behind their own fingerprint: never
       // inside another confirmation. Still to give, the step is asked: at the end of a first Start, or on a phone that just
       // enrolled for a Coach already there.
