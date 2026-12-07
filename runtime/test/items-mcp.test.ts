@@ -65,13 +65,15 @@ function world(reach: Reach = "inside") {
     return { isError: result.isError, text: result.content[0]!.text };
   };
   const conns = Object.entries(C.connections as Record<string, { app: string }>).map(([, c]) => ({ agent: AGENT, vendor: c.app, kind: "vendor_sign_in", status: "connected" }));
+  const unlisted = new Set<string>();
   const fetchFn = (async (url: string, init?: RequestInit) => {
     const token = String((init?.headers as Record<string, string>).authorization).replace("Bearer ", "");
     const me = ({ ana: OWNER, vi: VIEWER } as Record<string, object>)[token];
     if (String(url).startsWith("https://planque.test/")) return new Response(JSON.stringify({ connections: conns }));
     if (me && String(url).endsWith("/v1/me/access")) {
       const manage = (me as { capabilities: string[] }).capabilities.includes("cards.manage");
-      return new Response(JSON.stringify({ agents: { [AGENT]: { use: true, oversee: false, manage } } }));
+      // A person in `unlisted` can't list the taf: neither use nor oversee (its page answers 404 to them).
+      return new Response(JSON.stringify({ agents: { [AGENT]: { use: !unlisted.has(token), oversee: false, manage } } }));
     }
     return me ? new Response(JSON.stringify(me)) : new Response("{}", { status: 401 });
   }) as typeof fetch;
@@ -86,7 +88,7 @@ function world(reach: Reach = "inside") {
     const r = await handle({ rawPath: path, ...(query ? { rawQueryString: query } : {}), requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}`, ...(lang ? { "Accept-Language": lang } : {}) } }, deps(on));
     return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
   };
-  return { store, call, get, cfg, deps, can };
+  return { store, call, get, cfg, deps, can, unlisted };
 }
 
 /** The data inside a framed answer: what's between its two fence lines. */
@@ -291,6 +293,15 @@ describe("a taf's items, round trip: tool call, store, then the apps' route", ()
     expect(again.body.tafs.find((t: { id: string }) => t.id === TAF.id).items.map((i: { id: string }) => i.id)).toEqual([trip.served.id]);
     const owner = await w.get("/v1/me/chats/export", "ana");
     expect(owner.body.tafs.find((t: { id: string }) => t.id === TAF.id).items.map((i: { id: string }) => i.id)).toContain("probe:q1");
+    // A member who can't list the taf (neither use nor oversee) gets none of its items in their copy, even the ones
+    // shown to members: the export keeps only the items of tafs the person can list, as the page does.
+    w.unlisted.add("vi");
+    expect((await w.get(`/v1/tafs/${TAF.id}/items`, "vi")).status).toBe(404);
+    const unlistedExport = await w.get("/v1/me/chats/export", "vi");
+    expect(unlistedExport.status).toBe(200);
+    expect(unlistedExport.body.tafs.find((t: { id: string }) => t.id === TAF.id)?.items).toBeUndefined();
+    expect(unlistedExport.body.readable).not.toContain(`## Items ${TAF.name} keeps`);
+    w.unlisted.delete("vi");
     await removeItems(w.store, TENANT, TAF.id);
     expect(await allItems(w.store, TENANT, TAF.id, NOW)).toEqual([]);
     expect(await w.store.get(itemKeys.item(TENANT, TAF.id, trip.served.id))).toBeUndefined();

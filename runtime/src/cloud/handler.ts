@@ -5099,8 +5099,9 @@ async function exportChats(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Prom
   // Who manages which taf (as managesTaf reads it), from KIFF once and only if a taf has cases. A read that fails fails
   // the export, as a chat that can't be read does: an export is complete or it isn't given, never short of a taf's cases.
   let access: ReturnType<typeof readAccess> | undefined;
+  const accessOf = () => (access ??= readAccess(bearer(event), deps.fetch, deps.kiffBase));
   const manages = async (taf: Taf) => !taf.kiffAgent ? me.capabilities.includes("cards.manage")
-    : (await (access ??= readAccess(bearer(event), deps.fetch, deps.kiffBase))).get(taf.kiffAgent)?.manage === true;
+    : (await accessOf()).get(taf.kiffAgent)?.manage === true;
   const tafs = (await deps.tafs.list(me.tenantID)).filter((t) => !t.removing);
   const out = await Promise.all(tafs.map(async (taf) => {
     // The person's own sessions alone, so a taf's job runs never crowd their chats out of the list.
@@ -5126,11 +5127,14 @@ async function exportChats(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Prom
     // Read first, so a taf with none asks KIFF nothing; then only for someone who manages the taf.
     const kept = deps.doors ? await exportedCases(doorContext(deps), me.tenantID, taf.id) : [];
     const doorCases = kept.length && await manages(taf) ? kept : [];
-    // The taf's items as kept, each with its earlier versions; one written while the taf could read someone else's
+    // The taf's items as kept, each with its earlier versions, only for someone who can list the taf (its page's gate,
+    // as itemsRoute has it): never a taf the person can't open. One written while the taf could read someone else's
     // words, or quoting them, now or in any version it keeps, only for who manages the taf, as a case.
     const allKept = deps.coach ? await allItems(deps.coach, me.tenantID, taf.id, deps.now?.() ?? new Date()) : [];
     const items = [];
-    for (const k of allKept) if (shownToMembers([...k.earlier, k.item]) || await manages(taf)) items.push({ ...k.item, earlier: k.earlier });
+    if (allKept.length && listable(await accessOf(), taf.kiffAgent)) {
+      for (const k of allKept) if (shownToMembers([...k.earlier, k.item]) || await manages(taf)) items.push({ ...k.item, earlier: k.earlier });
+    }
     return {
       id: taf.id, name: taf.job === SETUP_JOB ? "Coach" : taf.name, chats: chats.sort((a, b) => a.started.localeCompare(b.started)), notes,
       ...(doorCases.length ? { door_cases: doorCases } : {}),
