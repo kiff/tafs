@@ -93,4 +93,35 @@ final class ItemCardsTests: XCTestCase {
         let wider = try changed { c in c["lines"] = ["500 calls a day"]; var a = self.count(c); a["limit"] = 1_000_000; c["aggregates"] = [a] }
         XCTAssertEqual(ItemCards.refusal(try cards(wider), agent: agent), "count", "a wider count is refused whatever its lines say")
     }
+
+    /// The read every no-app approval is judged on: `KIFFClient.draft(id:)` keeps the draft's Cards whole.
+    func testTheDraftReadKeepsKIFFsCardsWholeAndIsApprovable() async throws {
+        StubProtocol.responses = [:]
+        StubProtocol.sent = []
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        let kiff = KIFFClient(baseURL: URL(string: "https://api.test")!, gatewayURL: URL(string: "https://mcp.test")!, token: "kiff_dev_x",
+                              session: URLSession(configuration: config))
+        StubProtocol.responses["GET /v1/me/agent-drafts/drf_01KETTLE"] = (200, try String(contentsOf: Self.fixture, encoding: .utf8))
+        let read = try await kiff.draft(id: "drf_01KETTLE")
+        XCTAssertEqual(read.rawCards?.count, 2)
+        XCTAssertEqual(read.cards?.count, 2)
+        let card = try SetupTests.component(#"{"type":"approval","id":"set-up","draft":"drf_01KETTLE","signs":{"card":true,"takes":"fingerprint"},"draft_version":"v1","title":"Set up Kettle cleaning reminder","text":"Words."}"#)
+        XCTAssertTrue(SetupApproval.offersApprove(card, kiffDraft: read))
+    }
+
+    /// Cards read two ways that disagree, or not read whole at all, are never approvable, and the diagnostics say which.
+    func testCardsReadDifferentlyOrNotWholeAreRefused() throws {
+        let card = try SetupTests.component(#"{"type":"approval","id":"set-up","draft":"drf_01KETTLE","signs":{"card":true,"takes":"fingerprint"},"draft_version":"v1","title":"Set up Kettle cleaning reminder","text":"Words."}"#)
+        var fewer = try draft(try view())
+        fewer.cards = Array((fewer.cards ?? []).prefix(1))
+        XCTAssertEqual(SetupComponent.cardsRefusal(fewer), "cards_read_differently")
+        XCTAssertFalse(SetupApproval.offersApprove(card, kiffDraft: fewer))
+        XCTAssertTrue(card.notDrawnWhy(listed: [], draft: fewer).hasSuffix("cards_read_differently"))
+        var unread = try draft(try view())
+        unread.rawCards = nil
+        XCTAssertEqual(SetupComponent.cardsRefusal(unread), "no_cards")
+        XCTAssertFalse(SetupApproval.offersApprove(card, kiffDraft: unread))
+        XCTAssertTrue(card.notDrawnWhy(listed: [], draft: unread).hasSuffix("no_cards"))
+    }
 }
