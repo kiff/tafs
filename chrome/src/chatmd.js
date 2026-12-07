@@ -304,17 +304,24 @@ function runsByParagraph(doc, parent, text, screen) {
     parent.append(line);
     pieces = [];
   };
+  let lines = 0;
   for (const r of inline(text)) {
     const parts = paragraphs(r.text);
     parts.forEach((part, i) => {
       const last = i === parts.length - 1;
-      const words = last ? part : part.replace(PARAGRAPH_END, "");
+      // Every part but the last ends at a separator; the last does too when a bold or a link closes right after one.
+      const ends = PARAGRAPH_END.test(part);
+      const words = part.replace(PARAGRAPH_END, "");
       // A link cut by a separator shows its address once, after its last words.
       if (words || (last && r.link)) pieces.push({ ...r, text: words, addressAfter: last });
-      if (!last) close();
+      if (ends) {
+        close();
+        lines++;
+      }
     });
   }
-  close();
+  // The paragraph after the last separator, unless the text ended at one.
+  if (pieces.length || !lines) close();
 }
 
 /**

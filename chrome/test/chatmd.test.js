@@ -183,3 +183,16 @@ test("on a right-to-left screen, Markdown that runs across a paragraph separator
     "<p><span.line[ltr]><span.linkWords>Receipt</span></span><span.line[rtl]><span.linkWords>\u0627\u0644\u0625\u064a\u0635\u0627\u0644</span><span.linkAddress[ltr]> (https://shop.example/r)</span></span></p>",
   );
 });
+
+test("on a right-to-left screen, a bold or a link that closes right at a paragraph separator ends its paragraph there", () => {
+  assert.equal(
+    show(render(fakeDoc(), "**\u062a\u0645\u2029**Refunds!", "rtl")),
+    "<p><span.line[rtl]><strong>\u062a\u0645</strong></span><span.line[ltr]>Refunds!</span></p>",
+  );
+  assert.equal(
+    show(render(fakeDoc(), "[\u062a\u0645\u2029](https://shop.example/r)Refunds!", "rtl")),
+    "<p><span.line[rtl]><span.linkWords>\u062a\u0645</span><span.linkAddress[ltr]> (https://shop.example/r)</span></span><span.line[ltr]>Refunds!</span></p>",
+  );
+  // A text that ends at a separator draws no empty line after it.
+  assert.equal(show(render(fakeDoc(), "\u062a\u0645\u2029", "rtl")), "<p><span.line[rtl]>\u062a\u0645</span></p>");
+});
