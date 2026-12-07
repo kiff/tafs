@@ -10852,7 +10852,7 @@ final class AppModel: ObservableObject {
                     // approves without the Face ID the card promised (the owner's emulator pass, 21 Nov).
                     // A grant for the owner's own Chrome always takes Face ID: its sites are signed under it.
                     let ownChrome = grants.first { $0.id == ask.planque?.grant }?.request.browser?.driver == "extension"
-                    let takesWindow = !ownChrome && ask.key == "window" && component.signs?.tap == true && windowAvailable
+                    let takesWindow = Self.approveIsTap(askKey: ask.key, signs: component.signs, windowAvailable: windowAvailable, ownChrome: ownChrome)
                     // The window is the taf's whose step opened it: another taf's is closed, and this step's Face ID
                     // opens this taf's own.
                     if takesWindow, kiff.window != nil, windowTaf != s.id { await closeWindow() }
@@ -11303,6 +11303,14 @@ final class AppModel: ObservableObject {
     /// How long an approval window is asked for: KIFF takes five minutes at most, and restarts it with
     /// each approval in it.
     nonisolated static let windowSeconds: TimeInterval = 300
+
+    /// Whether Approve on a card goes as a tap inside an approval window, with no Face ID: only when tafs cloud's card says
+    /// so (`signs.takes == "tap"`), its step hints the window, this phone may hold one, and the grant isn't the owner's own
+    /// Chrome. Anything else, `takes` absent included, asks Face ID (contracts/flows/approval.json, `rule`).
+    nonisolated static func approveIsTap(askKey: String?, signs: SetupComponent.Signs?, windowAvailable: Bool, ownChrome: Bool) -> Bool {
+        !ownChrome && askKey == "window" && signs?.tap == true && windowAvailable
+    }
+
     /// Whether an approval may take a window at all: not while Coach drives the app (every confirming
     /// signature asks for Face ID then, docs/drive.md), and only with the approval key KIFF holds for
     /// this session. Otherwise the step signs as it did.
