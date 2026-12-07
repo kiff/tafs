@@ -1303,6 +1303,8 @@ describe("tafs cloud", () => {
     expect((await call(w, "GET", "/v1/tafs", { token: "ana" })).status).toBe(200);
     expect((await kept("u_ana"))?.agents).toContain("rae");
     expect(await kept("u_bo")).toBeUndefined();
+    // An agent's key is refused before any read of access (403); keepPushAudience's own guard is tested in push.test.ts.
+    expect((await call(w, "GET", "/v1/tafs", { token: "key_rae" })).status).toBe(403);
     // A change of Rae: Ana's phone hears Rae's id; Bo's, with no audience kept, hears the account changed, never the id.
     w.pushed.length = 0;
     // Past the few seconds tellChange waits between the same change, which an earlier test told for Rae.

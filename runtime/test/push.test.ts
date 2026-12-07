@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
 import { providerToken } from "../src/cloud/apns.js";
 import { NotPausedYet, type ReadyRun } from "../src/cloud/forward.js";
-import { FORWARD_TRIES, handle, type HTTPEvent, type Slots } from "../src/cloud/handler.js";
+import { FORWARD_TRIES, handle, type HTTPEvent, keepPushAudience, type Slots } from "../src/cloud/handler.js";
 import { changeNotification, type Device, type PushAudience, tellChange, heldWaitsForBrief, sendNotification, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, UNOWNED_DEVICE_DAYS, type Notification, type PushStore, inDirectionFor, quietFor, receiveAlert, registration, routing, signedByKIFF, silencing } from "../src/cloud/push.js";
 
 const NOW = new Date("2026-10-15T09:00:00Z");
@@ -1152,11 +1152,36 @@ describe("a change push names a taf only to the phones whose person may see it",
     expect(none.out.map((o) => o.to)).toEqual(["u_ana", "u_bo", "u_cy"]);
   });
 
+  it("gives a taf that can't be read to no phone: every one gets the change without its taf", async () => {
+    const s = sent();
+    await tellChange(tenant(), "taf", "taf-rae", { push: store, apns: s.apns, pushAudience: { ...audience, agentOf: async () => { throw new Error("store down"); } } });
+    expect(s.out.map((o) => [o.to, o.payload.taf_id])).toEqual([["u_ana", undefined], ["u_bo", undefined], ["u_cy", undefined]]);
+  });
+
   it("reads each phone's own person's audience: another person's never counts for it", async () => {
     const s = sent();
     const asked: string[] = [];
     await tellChange(tenant(), "knock", "taf-rae", { push: store, apns: s.apns, pushAudience: { ...audience, audience: async (t, subject) => { asked.push(subject); return audience.audience(t, subject); } } });
     expect(asked.sort()).toEqual(["u_ana", "u_bo", "u_cy"]);
     expect(s.out.find((o) => o.to === "u_bo")).toBeUndefined();
+  });
+});
+
+describe("a person's push audience is kept only from their own session", () => {
+  const access = new Map([["rae", { use: true, oversee: false, manage: false }], ["max", { use: false, oversee: false, manage: false }]]);
+  const person = { tenantID: "t_a", subject: "u_ana", apiKey: false, agentID: "" } as never;
+  it("keeps the agents a person may see, under their own subject", async () => {
+    const kept = new Map<string, unknown>();
+    const coach = { get: async (k: string) => kept.get(k), put: async (k: string, v: unknown) => { kept.set(k, v); } } as never;
+    await keepPushAudience(person, access, { coach } as never);
+    expect((kept.get("push-audience#t_a#u_ana") as { agents: string[] }).agents).toEqual(["rae"]);
+  });
+  it("never from an agent's key, whose answer is the agent's", async () => {
+    for (const me of [{ tenantID: "t_a", subject: "k_1", apiKey: true, agentID: "rae" }, { tenantID: "t_a", subject: "k_2", apiKey: false, agentID: "rae" }, { tenantID: "t_a", subject: "k_3", apiKey: true, agentID: "" }]) {
+      const kept = new Map<string, unknown>();
+      const coach = { get: async (k: string) => kept.get(k), put: async (k: string, v: unknown) => { kept.set(k, v); } } as never;
+      await keepPushAudience(me as never, access, { coach } as never);
+      expect([me.subject, kept.size]).toEqual([me.subject, 0]);
+    }
   });
 });

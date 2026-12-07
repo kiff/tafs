@@ -2858,7 +2858,7 @@ function pushAudienceOf(deps: Deps): PushAudience | undefined {
   if (!store) return undefined;
   return {
     agentOf: async (tenant, id) => {
-      const taf = await deps.tafs.get(tenant, id).catch(() => undefined);
+      const taf = await deps.tafs.get(tenant, id);
       return taf && taf.job !== SETUP_JOB && taf.kiffAgent ? taf.kiffAgent : undefined;
     },
     audience: async (tenant, subject) => {
@@ -2880,7 +2880,7 @@ const pushAudienceWritten = new WeakMap<CoachStore, Map<string, { agents: string
  * Keeps the agents KIFF just said the person may use or oversee, for the change pushes (pushAudienceOf): from every read
  * of their access that a taf's page, the taf list and the account's events already make. Never in the way of the answer.
  */
-async function keepPushAudience(me: KIFFIdentity, access: Map<string, Access>, deps: Deps): Promise<void> {
+export async function keepPushAudience(me: KIFFIdentity, access: Map<string, Access>, deps: Deps): Promise<void> {
   // Only from the person's own session: never an agent's key, whose answer is the agent's, not a person's.
   if (!deps.coach || !me.subject || me.apiKey || me.agentID) return;
   const agents = [...access.keys()].filter((a) => listable(access, a)).sort();

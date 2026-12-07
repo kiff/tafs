@@ -782,13 +782,6 @@ const told = new Map<string, number>();
 const TELL_EVERY_MS = 3000;
 
 /**
- * A silent push to every phone of the account saying what changed (docs/approvals.md, "Live updates"):
- * each phone reads it again with its own session, so a person who may not see the taf learns only that
- * something changed on a taf of the account, never what.
- * Told at most once every few seconds per account, kind and taf. A push that fails is logged, never
- * in the way of the change itself.
- */
-/**
  * Where a person's push audience is kept: the agents KIFF last said they may use or oversee, by account and person. For
  * the change pushes alone: no route, tool or check reads it to decide what anyone may see or do (those read GET
  * /v1/me/access with the person's own session).
@@ -803,10 +796,18 @@ export const PUSH_AUDIENCE_MS = 24 * 3600_000;
  * or oversee. A taf with no agent, or Coach's, is the account's: told to every phone as before.
  */
 export interface PushAudience {
+  /** The taf's KIFF agent; undefined for the account's own (Coach's, one being set up, or one no longer kept); throws when it can't be read. */
   agentOf(tenant: string, taf: string): Promise<string | undefined>;
   audience(tenant: string, subject: string): Promise<readonly string[] | undefined>;
 }
 
+/**
+ * A silent push to the account's phones saying what changed (docs/approvals.md, "Live updates"): each phone reads it
+ * again with its own session. A taf's id goes only to the phones of people who may see the taf (their push audience);
+ * a person who may not gets nothing for it, and a phone whose person's audience isn't kept, or a taf that can't be read,
+ * gets the change without its taf. Told at most once every few seconds per account, kind and taf. A push that fails is
+ * logged, never in the way of the change itself.
+ */
 export async function tellChange(tenant: string, change: Change, taf: string | undefined, deps: { push: PushStore; apns: Sender; pushAudience?: PushAudience }): Promise<void> {
   const key = `${tenant}|${change}|${taf ?? ""}`;
   const now = Date.now();
@@ -818,8 +819,14 @@ export async function tellChange(tenant: string, change: Change, taf: string | u
     const n = changeNotification(change, taf);
     // A taf's id only to a phone whose person may see the taf, as its page: none to one who may not, and the change without
     // its taf (the account changed) to one whose access isn't kept, so no phone learns the id of a taf not shared with it.
-    const agent = taf && deps.pushAudience ? await deps.pushAudience.agentOf(tenant, taf).catch(() => undefined) : undefined;
+    // A taf that can't be read is unknown, never the account's: every phone gets the change without its taf.
+    let agent: string | undefined;
+    let unknown = false;
+    if (taf && deps.pushAudience) {
+      try { agent = await deps.pushAudience.agentOf(tenant, taf); } catch { unknown = true; }
+    }
     const sends = await Promise.all(devices.map(async (d) => {
+      if (unknown) return { d, n: changeNotification(change, undefined) };
       if (!agent) return { d, n };
       const kept = await deps.pushAudience!.audience(tenant, d.subject).catch(() => undefined);
       if (!kept) return { d, n: changeNotification(change, undefined) };
