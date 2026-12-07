@@ -131,6 +131,8 @@ class TafActions(
   val openPlan: () -> Unit = {},
   /** Talking to a taf (docs/voice.md): consent A and a call; none where calls aren't drawn. */
   val voice: bot.tafs.app.app.VoiceCalls? = null,
+  /** Watching a run in planque's hosted browser (Coach step 4b); none where the watch isn't drawn. */
+  val runWatch: RunWatchActions? = null,
   /** Puts away a chat's Choose a plan prompt (Not now). */
   val dismissPlanPrompt: (String) -> Unit = {},
   /** Sets how long a case may wait, in whole hours, or clears it (null). */

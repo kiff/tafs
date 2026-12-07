@@ -113,6 +113,27 @@ export const ITEM_CARD_BODIES = ITEM_CARDS.map((c) => ({
   aggregates: [{ quantity: "count", limit: c.limit, window: "calendar_day" }],
 }));
 
+/** Whether a Card is an item Card by its id, or names an item action on any grant (itemCardsRefusal reads each such one). */
+function touchesItems(raw: unknown): boolean {
+  const c = raw as { id?: unknown; grants?: unknown } | null;
+  if (!c || typeof c !== "object") return false;
+  const isItem = (a: unknown) => typeof a === "string" && ITEM_ACTIONS.includes(a.trim().toLowerCase());
+  return (typeof c.id === "string" && ITEM_CARDS.some((w) => w.id === c.id)) || (Array.isArray(c.grants) && c.grants.some((g) => isItem((g as { action?: unknown })?.action)));
+}
+
+/** Whether any of a draft's Cards is an item Card or names an item action. */
+export function hasItemCards(cards: readonly unknown[]): boolean {
+  return cards.some(touchesItems);
+}
+
+/**
+ * Whether a draft's Cards are item Cards and nothing else: a taf with no app (decideNoApp) may carry these, and only
+ * these, once itemCardsRefusal passes them. Any other Card still makes it a taf with an app.
+ */
+export function onlyItemCards(cards: readonly unknown[]): boolean {
+  return cards.length > 0 && cards.every(touchesItems);
+}
+
 /**
  * Why a taf's draft can't be signed for its item Cards, or nothing when it carries none or they're right. A draft that
  * names an item action or an item Card is signed only when tafs cloud's own read says the account's item tools are
@@ -120,12 +141,7 @@ export const ITEM_CARD_BODIES = ITEM_CARDS.map((c) => ({
  * draft's own agent: no other grant, no condition, no hold, one daily count. An item action on any other Card is refused.
  */
 export function itemCardsRefusal(cards: readonly unknown[], agent: string, ready: boolean): string | undefined {
-  const isItem = (a: unknown) => typeof a === "string" && ITEM_ACTIONS.includes(a.trim().toLowerCase());
-  const ids = new Set<string>(ITEM_CARDS.map((c) => c.id));
-  const touching = cards.filter((raw) => {
-    const c = raw as { id?: unknown; grants?: unknown };
-    return (typeof c.id === "string" && ids.has(c.id)) || (Array.isArray(c.grants) && c.grants.some((g) => isItem((g as { action?: unknown })?.action)));
-  });
+  const touching = cards.filter(touchesItems);
   if (!touching.length) return undefined;
   if (!ready) return "the account's item tools aren't connected here, or items are off";
   const seen = new Set<string>();

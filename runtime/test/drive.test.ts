@@ -605,6 +605,27 @@ describe("a drive's end holds, and its record is the app's", () => {
     expect(w.events.filter((e) => e.kind === "drive_started")).toHaveLength(1);
   });
 
+  it("D7: two chats showing the same card at the same time: the chat read first keeps it, whatever the other's order", async () => {
+    const w = await world();
+    // Both chats with Coach show the confirm q1 at the same time (the clock doesn't move). Chats are read newest first, so
+    // the second chat's q1 is found first; the first chat shows it after another card, so its q1's seq is the higher. seq
+    // counts within a chat and never orders two chats.
+    const card = { type: "confirm", id: "q1", text: "Go on?", options: [{ label: "Yes", value: "yes" }] };
+    w.agents.ask(w.stored, { type: "confirm", id: "c9", text: "Which one?", options: [{ label: "This", value: "this" }] });
+    w.agents.ask(w.stored, card);
+    const next = await w.agents.api.startRun(T, COACH, "Another job", { requester: { kind: "member", id: ANA } });
+    const newer = w.agents.runs.find((r) => r.id === next.id)!;
+    expect(newer.session).not.toBe(w.session);
+    w.agents.ask(newer, card);
+    w.stored.status = "PAUSED";
+    newer.status = "PAUSED";
+    // An answer that names no chat: the card is the one in the chat read first, the newer one.
+    const r = await w.call("POST", `/v1/tafs/${COACH}/components/q1/answer`, { answer: "yes" });
+    expect(r, JSON.stringify(r.body)).toMatchObject({ status: 200 });
+    const q1 = (run: typeof newer) => (run.requirements ?? []).find((q) => (q.input as { id?: string }).id === "q1");
+    expect([q1(newer)?.answered !== undefined, q1(w.stored)?.answered !== undefined]).toEqual([true, false]);
+  });
+
   it("the race: a card answered between the check and Coach's answer is refused by its code", async () => {
     const w = await world();
     // kiff/agents holds the card answered, with no answered event in the chat yet: the check passes, Coach's answer doesn't.

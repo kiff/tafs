@@ -1,5 +1,6 @@
-import { ITEM_ACTIONS, itemCardsRefusal } from "./items-mcp.js";
+import { hasItemCards, ITEM_ACTIONS, itemCardsRefusal, onlyItemCards } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
+import { errorKind } from "./logsafe.js";
 import { grantSuffix, isCheckoutPay, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection } from "./rules.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
 /**
@@ -251,12 +252,11 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     }
     // The item Cards (items-mcp.ts): signed only on tafs cloud's own read that the account's item tools are ready, and
     // only exactly as tafs cloud gives them, for this draft's own agent. With that read, their actions count as given.
-    const itemsReady = ctx.itemsReady ? await ctx.itemsReady(draft.agent).catch(() => false) : false;
+    const ready = await itemsReadyOf(ctx, draft.agent, draft.cards);
+    if (ready === ITEMS_UNREAD) return itemsUnread(W);
+    const itemsReady = ready;
     const items = itemCardsRefusal(draft.cards, draft.agent, itemsReady);
-    if (items) {
-      const first = ITEM_ACTIONS[0]!;
-      return { outcome: "answered", answer: `failed: ${items}, so the draft isn't signed. Draft it again without the item Cards, or with them exactly as tafs cloud gives them.`, note: W.stray(first), code: "item_cards" };
-    }
+    if (items) return itemCardsRefused(items, W);
     const stray = strayAction(grant, others, draft.cards, itemsReady ? new Set([...inForce, ...ITEM_ACTIONS]) : inForce);
     if (stray) {
       return { outcome: "answered", answer: `failed: the Card covers "${stray}", which no connection of this taf gives it, so it isn't signed. Draft it again over the taf's connected tools only.`, note: W.stray(stray), code: "stray" };
@@ -1576,6 +1576,32 @@ export async function checkDraft(ask: { grant: string; draft: string; shown_draf
   return { outcome: "ok", version: checked.draft.version };
 }
 
+/** An item read that failed: not "no items", which would pass a draft without them or refuse one for a wrong reason. */
+const ITEMS_UNREAD = Symbol("items unread");
+
+/**
+ * Whether the account's item tools are ready for this agent (ctx.itemsReady), read only when the draft carries an item
+ * Card or names an item action. A read that fails is logged and answered as unread (itemsUnread), never as not ready.
+ */
+async function itemsReadyOf(ctx: DecideContext, agent: string, cards: readonly unknown[]): Promise<boolean | typeof ITEMS_UNREAD> {
+  if (!ctx.itemsReady || !hasItemCards(cards)) return false;
+  try {
+    return await ctx.itemsReady(agent);
+  } catch (err) {
+    console.error(JSON.stringify({ event: "items_ready_unread", kind: errorKind(err) }));
+    return ITEMS_UNREAD;
+  }
+}
+
+/** Coach hears that the item tools couldn't be read, so it shows the same approval again later, never one without them. */
+function itemsUnread(W: ReturnType<typeof approvalWords>): Decision {
+  return { outcome: "answered", answer: "failed: tafs cloud couldn't read whether the account's item tools are ready, so the item Cards aren't signed and nothing was approved. Show the same approval again in a moment; never draft it again without the item Cards.", note: W.cardsUnread, code: "items_unread" };
+}
+
+function itemCardsRefused(why: string, W: ReturnType<typeof approvalWords>): Decision {
+  return { outcome: "answered", answer: `failed: ${why}, so the draft isn't signed. Draft it again with the item Cards exactly as tafs cloud gives them; never without them while the agreed rules say the taf keeps something. If it can't have them yet, say so and show no approval.`, note: W.stray(ITEM_ACTIONS[0]!), code: "item_cards" };
+}
+
 /**
  * The approval of a taf with no app (a door-only taf): its draft is an agent with no Card (KIFF's no_tools), which the
  * owner confirms as it is, signed like any Card draft (`tafs.cards.v1|tenant|draft|version`). Signed only when KIFF
@@ -1603,8 +1629,17 @@ async function decideNoApp(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
   if (removed) {
     return { outcome: "answered", answer: "failed: this draft is for a taf that was removed, so it can't be approved: draft the new taf under a new agent id", note: W.outOfDate, code: "removed_taf" };
   }
+  // A taf with no app may carry the item Cards and nothing else (its own items, in the person's Activity), on the same
+  // checks as the grant path's: tafs cloud's own read that the account's item tools are ready for this agent, and each
+  // Card exactly as tafs cloud gives it. Any other Card makes it a taf with an app, approved with its grant.
   if (draft.cards.length) {
-    return { outcome: "answered", answer: `failed: the draft ${ask.draft} has Cards, so it's a taf with an app: show its approval with its connection (grant), never as a taf with no app.`, note: W.noGrant, code: "no_app_has_cards" };
+    if (!onlyItemCards(draft.cards)) {
+      return { outcome: "answered", answer: `failed: the draft ${ask.draft} has Cards, so it's a taf with an app: show its approval with its connection (grant), never as a taf with no app.`, note: W.noGrant, code: "no_app_has_cards" };
+    }
+    const ready = await itemsReadyOf(ctx, draft.agent, draft.cards);
+    if (ready === ITEMS_UNREAD) return itemsUnread(W);
+    const items = itemCardsRefusal(draft.cards, draft.agent, ready);
+    if (items) return itemCardsRefused(items, W);
   }
   // A taf with an app is approved with its grant: an agent planque holds a grant for is never approved with no app.
   let grants: ApprovalGrant[];
