@@ -591,7 +591,9 @@ object CardStepCheck {
         if (item.second) { if (flag(c["read_only"]) != true) return false } else if (c.containsKey("read_only")) return false
         items
       } else {
-        // A Coach tool: named as its tool, at Coach's own server.
+        // A Coach tool: named as its tool, at Coach's own server. Never an item tool's name in another letter case: the step's names
+        // and the once-only check ignore case, so `TAFS_CREATE_ITEM` would otherwise reach Coach's server as a Coach tool.
+        if (ITEM_TOOLS.keys.any { it.equals(name, ignoreCase = true) }) return false
         if (name != tool) return false
         if (c.containsKey("read_only") && flag(c["read_only"]) != true) return false
         mcp

@@ -144,7 +144,7 @@ class CardStepTest {
   /**
    * The account's four item tools ride in the same batch, as tafs cloud connects them: each under its own name, at tafs cloud's
    * items server beside Coach's (`…/v1/items/mcp`), `read_only` on the two reads only. Nowhere else: an item tool at Coach's
-   * server, a Coach tool at the items server, a fifth item name or a read mark on a write fails closed. The iPhone's
+   * server (its name in any letter case), a Coach tool at the items server, a fifth item name or a read mark on a write fails closed. The iPhone's
    * `CardStepTests` has the same cases. Fails when the items server is taken from the body (plant: `at` read from `url`).
    */
   @Test fun theItemToolsConnectOnlyAtThisAppsItemsServerAsTafsCloudNamesThem() {
@@ -184,6 +184,9 @@ class CardStepTest {
       "an item tool not in the control" to withItem(3) { it.with("control", JsonPrimitive(false)) },
       "an item tool in another mode" to withItem(3) { it.with("mode", JsonPrimitive("trust")) },
       "an item tool twice" to batch(coach + itemTools.map { (n, t) -> item(n, t) } + item("tafs_read_item", "read_item")),
+      // Named and tooled as an item tool in another letter case, at Coach's server: never a Coach tool.
+      "an item tool's name in capitals at Coach's server" to batch(coach + itemTools.drop(1).map { (n, t) -> item(n, t) } + item("TAFS_CREATE_ITEM", "TAFS_CREATE_ITEM", at = mcp)),
+      "an item tool's name in mixed case at Coach's server" to batch(coach + itemTools.dropLast(1).map { (n, t) -> item(n, t) } + item("Tafs_Read_Item", "Tafs_Read_Item", at = mcp)),
     )
     for ((what, body) in changes) assertFalse("$what must fail closed", CardStepCheck.batchMatches(step, body, mcp))
     assertFalse("item tools the step doesn't show", CardStepCheck.batchMatches(start.step!!, batch(itemTools.map { (n, t) -> item(n, t) }), mcp))
