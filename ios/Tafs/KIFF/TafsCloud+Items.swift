@@ -254,7 +254,7 @@ extension TafsCloud {
 
     /// `GET /v1/tafs/{id}/items`, and with a cursor the page after it: the id as a path part, the cursor as a query
     /// value.
-    static func itemsPath(_ taf: String, after cursor: String? = nil) -> String {
+    nonisolated static func itemsPath(_ taf: String, after cursor: String? = nil) -> String {
         let id = taf.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))) ?? taf
         return "/v1/tafs/\(id)/items" + (cursor.map {
             "?cursor=" + ($0.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&=+:/?#"))) ?? $0)
