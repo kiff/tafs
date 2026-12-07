@@ -252,6 +252,15 @@ test("a look's key is the 65-byte point only: the same key compressed (33 bytes)
   assert.equal(f.calls.captures + f.calls.posts.length, 0);
 });
 
+test("a plain-http tab is never pictured: look_uncovered before any capture", async () => {
+  for (const url of ["http://shop.example/p", "ftp://shop.example/p", "not an address"]) {
+    const f = fakes({ tab: { active: true, windowId: 1, url } });
+    const { l } = await looks(f);
+    assert.deepEqual(await l.take({ tabId: 7, windowId: 1, lookKey: LOOK_KEY, stepId: "op_1" }), { look: "look_uncovered" }, url);
+    assert.equal(f.calls.captures + f.calls.posts.length, 0, url);
+  }
+});
+
 test("the tab is read again after the capture: moved to another address or window, sent behind, or closed, and nothing is sent", async () => {
   const tab = { active: true, windowId: 1, url: "https://shop.example/p" };
   for (const tabAfter of [{ ...tab, url: "https://shop.example/q" }, { ...tab, windowId: 2 }, { ...tab, active: false }, null]) {

@@ -8,6 +8,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { playwright, start, tabAt, newRun, ref, until } from "./harness.mjs";
 import { PASSWORD } from "./sites.mjs";
 import { MAX_BYTES } from "../src/shot.js";
@@ -132,4 +133,71 @@ test("a look at one field of the latest read takes it in view; a ref the read ne
   assert.deepEqual([r.ok, r.error.code], [false, "bad_step"]);
   await new Promise((done) => setTimeout(done, 1000));
   assert.equal(h.planque.uploads.length - before, 1, "no picture for a refused look");
+});
+
+/** Opens `path` on shop.test in a new run, brings its tab to the front and reads it: the run, the tab and the read. */
+async function opened(name, path) {
+  const run = newRun(name);
+  const url = h.sites.url("shop.test", path);
+  let r = await send({ op: "open", run, url });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  const tab = await until(() => h.context.pages().filter((p) => p.url() === url).at(-1), "the page's tab");
+  await tab.bringToFront();
+  r = await send({ op: "read", run });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  return { run, url, tab };
+}
+
+/** A look that must stop with `why`, and upload nothing. */
+async function stops(run, why) {
+  const before = h.planque.uploads.length;
+  const r = await send({ op: "look", run });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  assert.deepEqual(r.page, { look: why });
+  await new Promise((done) => setTimeout(done, 1000));
+  assert.equal(h.planque.uploads.length, before, "a stop sends no picture");
+}
+
+test("a password inside a frame of the page's own origin is covered on the picture; a card field inside one stops the look", { skip }, async () => {
+  const { run, url, tab } = await opened("look-frame-pw", "/look-frame-pw");
+  // The field's box in the tab: the frame's box, its border, then the field's box in the frame.
+  const box = await tab.evaluate(() => {
+    const f = document.getElementById("f");
+    const r = f.getBoundingClientRect();
+    const p = f.contentDocument.getElementById("pw").getBoundingClientRect();
+    return { x: r.left + f.clientLeft + p.left, y: r.top + f.clientTop + p.top, width: p.width, height: p.height, css: innerWidth };
+  });
+  const sent = await h.planque.step({ op: "look", run });
+  const uploaded = h.planque.next("upload", (u) => u.step === sent.step.id, 20_000);
+  const r = await h.planque.sendRaw(sent);
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  assert.equal(r.page.look, "", "a framed password is covered, not a stop");
+  assert.equal(r.page.url, url);
+  const b = Buffer.from((await uploaded).bytes);
+  assert.ok(!b.includes(Buffer.from(PASSWORD)));
+  const scale = (await pixel(b, 0, 0)).width / box.css;
+  const mid = await pixel(b, Math.round((box.x + box.width / 2) * scale), Math.round((box.y + box.height / 2) * scale));
+  assert.ok(mid.rgb.every((c) => c < 24), "the framed password field is covered: " + JSON.stringify(mid.rgb));
+
+  const card = await opened("look-frame-card", "/look-frame-card");
+  await stops(card.run, "look_payment");
+});
+
+test("a secret typed into a plain text field stops the look: the field's value is read, as the page's text is", { skip }, async () => {
+  const { run, tab } = await opened("look-typed", "/form");
+  // A secret row of vectors/page-look.json, typed where the page shows no such text.
+  const rows = JSON.parse(readFileSync(new URL("../../vectors/page-look.json", import.meta.url), "utf8")).texts;
+  const secret = rows.find((x) => x.name === "A Stripe secret key");
+  assert.equal(secret.expect.secret, true);
+  await tab.fill("#name", secret.text);
+  await stops(run, "look_secret_text");
+});
+
+test("a page past the look's text cap is never judged on part of it: look_uncovered, and nothing is sent", { skip }, async () => {
+  const { run } = await opened("look-many", "/look-many");
+  await stops(run, "look_uncovered");
+  // The same page under the cap is pictured: it's the count that stops it, not the page.
+  const few = await opened("look-few", "/look-few");
+  const r = await send({ op: "look", run: few.run });
+  assert.equal(r.page.look, "", JSON.stringify(r.page));
 });
