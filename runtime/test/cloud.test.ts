@@ -9,7 +9,7 @@ import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { AgentsError, type SessionEvent } from "../src/cloud/agents.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
-import { START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords } from "../src/cloud/handler.js";
+import { START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords } from "../src/cloud/handler.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, keys as coachKeys, REPLACES_LINE, TOOLS } from "../src/cloud/coach.js";
@@ -5854,6 +5854,39 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${m}/live`, { token: "ana" })).status).toBe(200);
     expect(w.tafs.held.get(`t_acme#${RAE}`)!.untimed).toBeUndefined();
     expect((await call(w, "GET", "/v1/tafs", { token: "ana" })).body.tafs.find((t: { id: string }) => t.id === RAE)).toMatchObject({ status: "active" });
+  });
+
+  // A starter job checks nothing first, so every firing wakes its AI: a start or a dial never wakes it more often than
+  // its job does (refunds every 30 minutes: 48 a day), nor fewer than 24 a day are refused.
+  it("never wakes a starter job more often than its job does, at its start, on its dial or when a version goes live", async () => {
+    expect(checklessCap({ job: "refunds" })).toBe(48);
+    expect(checklessCap({ job: "deploys" })).toBe(96);
+    expect(checklessCap({ job: "billpay" })).toBe(24);
+    expect(checklessCap({ job: "custom" })).toBeUndefined();
+    expect(checklessCap({ job: "refunds", unscheduled: true })).toBeUndefined();
+    expect(checklessCap({ job: "custom", timed: true })).toBe(24);
+    const w = world();
+    const fast = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...START, cron: "*/15 * * * *" } });
+    expect(fast.status).toBe(400);
+    expect(fast.body.error).toContain("at most 48 times a day");
+    expect(w.agents.calls.filter((c) => c.startsWith("createSchedule"))).toEqual([]);
+    const dial = (wakes: unknown[]) => call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes, results: ["app"] } });
+    const refused = await dial([{ kind: "schedule", form: "every", every_minutes: 15 }]);
+    expect(refused.status).toBe(400);
+    expect(refused.body.error).toContain("a starter job checks nothing first, so it wakes at most 48 times a day");
+    expect((await dial([{ kind: "schedule", form: "every", every_minutes: 30 }])).status).toBe(200);
+    const over = await dial([{ kind: "schedule", form: "every", every_minutes: 30 }, { kind: "schedule", form: "daily", at: "09:10" }]);
+    expect(over.status).toBe(400);
+    // The backstop: a version past it, however it was written, never goes live, and the schedule stays as it was.
+    const put = await dial([{ kind: "schedule", form: "daily", at: "09:00" }]);
+    const n = put.body.version as number;
+    const held = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...held, knobs: { ...held.knobs, [String(n)]: { ...held.knobs![String(n)]!, wakes: [{ kind: "schedule", form: "every", every_minutes: 15 }] } } } as never);
+    const before = w.agents.calls.filter((c) => c.includes("Schedule")).length;
+    const live = await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" });
+    expect(live.status).toBe(400);
+    expect(live.body.error).toContain("at most 48 times a day");
+    expect(w.agents.calls.filter((c) => c.includes("Schedule")).length).toBe(before);
   });
 
   // A timed taf's backstop (applyKnob): a version past 24 wakes a day, however it was written, never goes live, and the
