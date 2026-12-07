@@ -1,7 +1,7 @@
 import { generateKeyPairSync, sign } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { CoachStore } from "../src/cloud/coach.js";
+import { coachConnect, type CoachStore, OP_ARG, serveMCP, TOOLS as COACH_TOOLS } from "../src/cloud/coach.js";
 import { CONTROL_TRANSPORT_HEADER, type Deps, handle, itemsReach, rasterType, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
 import { ITEM_LIMITS, type Reach, shownToMembers, tafReach } from "../src/cloud/items.js";
 import { itemCardsTaf } from "../src/cloud/handler.js";
@@ -104,6 +104,39 @@ describe("a taf's item tools, through KIFF's permit", () => {
     const r = await serveItemsMCP(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }), {}, w.cfg);
     expect((r.body as { result: { tools: Array<{ name: string }> } }).result.tools.map((t) => t.name)).toEqual(["create_item", "update_item", "list_items", "read_item"]);
     expect(ITEM_TOOLS[0].inputSchema).toHaveProperty("$defs");
+  });
+
+  // KIFF connects a tool only when the connection's idempotency_argument is a string argument of the tool as its server
+  // lists it (kiff/cloud contract/check.go CheckArgs), so a batch tafs cloud sends with an argument the listing lacks is
+  // refused whole: on 7 Dec every item-tools batch was, since the items server listed the contract's shapes without it.
+  it("lists each tool with the idempotency argument its connection names, as a string, as KIFF requires, and Coach's too", async () => {
+    const w = world();
+    const listedBy = async (serve: () => Promise<{ body?: unknown }>) => ((await serve()).body as { result: { tools: Array<{ name: string; inputSchema: { properties?: Record<string, { type?: unknown }> } }> } }).result.tools;
+    const takes = (tools: Awaited<ReturnType<typeof listedBy>>, connections: unknown[]) => connections.map((c) => {
+      const { tool, idempotency_argument: idem } = c as { tool: string; idempotency_argument: string };
+      const listed = tools.find((t) => t.name === tool);
+      return `${tool}: ${listed ? String(listed.inputSchema.properties?.[idem]?.type) : "not listed"}`;
+    });
+    const items = await listedBy(() => serveItemsMCP(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }), {}, w.cfg));
+    const itemBatch = itemConnections(ITEM_CONNECTIONS, AUD, OP_ARG);
+    expect(takes(items, itemBatch)).toEqual(ITEM_CONNECTIONS.map((t) => `${t.tool}: string`));
+    const coach = await listedBy(() => serveMCP(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }), {}, {} as never));
+    const coachBatch = coachConnect(COACH_TOOLS, "https://tafs.test/v1/mcp").body.connections;
+    expect(takes(coach, coachBatch)).toEqual(COACH_TOOLS.map((t) => `${t.name}: string`));
+  });
+
+  it("takes KIFF's operation id with a call and keeps it out of the item, and refuses one that isn't the permit's", async () => {
+    const w = world();
+    const args = { key: "a", kind: "probe", title: { text: "t" } };
+    // KIFF sets tafs_op on every call to the permit's operation (op_<jti>), and the permit covers it with the rest.
+    const withOp = { ...args, [OP_ARG]: `op_${jti + 1}` };
+    const kept = await w.call("create_item", withOp, permit("create_item", withOp));
+    expect(kept.isError, kept.text).toBe(false);
+    expect(unframe(kept.text).item).not.toHaveProperty(OP_ARG);
+    const read = { id: unframe(kept.text).id, [OP_ARG]: `op_${jti + 1}` };
+    expect((await w.call("read_item", read, permit("read_item", read))).isError).toBe(false);
+    const wrong = { ...args, key: "b", [OP_ARG]: "op_someone_elses" };
+    expect((await w.call("create_item", wrong, permit("create_item", wrong))).text).toMatch(/permit's operation is not this call's tafs_op/);
   });
 
   it("refuses a call without a permit for exactly its arguments, and a permit used twice", async () => {
