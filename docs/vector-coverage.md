@@ -2,7 +2,7 @@
 
 Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs's files at the commit named below, and each cell names the test files that read the file, at its repository's commit named below. "—" means no test there names it: the client's lane says whether that's a gap or **not for it** (then `NOT_FOR` in the script says why, and the cell shows it). "not yet" means the only test naming it is the client's own list of files it doesn't read yet (`NOT_YET_LISTS`): a gap the lane has named. A file is named as `name.json`, or, when its name has a hyphen, as the quoted name alone in a test that names its folder or calls `contract(`/`vector(`. "not at its pin" means the file is newer than the kiff/tafs commit that client's repository pins, so its pin moves first. A test that walks a whole folder without naming a file isn't counted, so its file shows "—" here. A flow file (`contracts/flows/`) is named with its folder (`flows/approval.json`), or by its name in a test that names `contracts/flows`; it says what every app does, so planque and KIFF are not for it.
 
-**Read at:** kiff/cloud `c30a16a`, kiff/planque `5b8b81b`, kiff/tafs `72428d7`, kiff/tafs-linux `672865b` (pins kiff/tafs `8409e56`), kiff/tafs-macos `53acf65` (pins kiff/tafs `c64e238`), kiff/tafs-windows `95e7b86` (pins kiff/tafs `2c76c4b`).
+**Read at:** kiff/cloud `91a1e70`, kiff/planque `5b8b81b`, kiff/tafs `76b1dd3`, kiff/tafs-linux `672865b` (pins kiff/tafs `8409e56`), kiff/tafs-macos `53acf65` (pins kiff/tafs `c64e238`), kiff/tafs-windows `95e7b86` (pins kiff/tafs `2c76c4b`).
 
 ## vectors/
 
@@ -56,7 +56,7 @@ Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs
 | `chrome-welcome.json` | — | not yet (`ContractTests.swift`) | — | — | — | `planque-contracts.mjs` | — | `chrome_relay_connections_test.go` | — |
 | `coach-chats.json` | `ContractTests.swift` | not yet (`ContractTests.swift`) | `ChatDeleteTests.cs`<br>`CoachContractTests.cs` | `coach.rs` | — | — | `cloud.test.ts` | — | — |
 | `coach-conversation.json` | `ContractTests.swift` | `ApprovalTests.swift`<br>`CardTests.swift`<br>`ContractTests.swift` | `CoachContractTests.cs`<br>`CoachShapeTests.cs` | `coach.rs`<br>`coach_lines.rs`<br>`coach_send.rs`<br>`at_the_pin.rs` | — | — | `cloud.test.ts` | — | — |
-| `coach-replay-refused.json` | — | not yet (`ContractTests.swift`) | — | not at its pin | — | — | `coach-replay.test.ts` | — | — |
+| `coach-replay-refused.json` | not for it: what a Coach replay may never hold, read by tafs cloud's replay test and the agents service's replay check (the file's `about`); no app, planque or KIFF writes or checks a replay | not yet (`ContractTests.swift`) | not for it: what a Coach replay may never hold, read by tafs cloud's replay test and the agents service's replay check (the file's `about`); no app, planque or KIFF writes or checks a replay | not at its pin | not for it: what a Coach replay may never hold, read by tafs cloud's replay test and the agents service's replay check (the file's `about`); no app, planque or KIFF writes or checks a replay | not for it: what a Coach replay may never hold, read by tafs cloud's replay test and the agents service's replay check (the file's `about`); no app, planque or KIFF writes or checks a replay | `coach-replay.test.ts` | not for it: what a Coach replay may never hold, read by tafs cloud's replay test and the agents service's replay check (the file's `about`); no app, planque or KIFF writes or checks a replay | not for it: what a Coach replay may never hold, read by tafs cloud's replay test and the agents service's replay check (the file's `about`); no app, planque or KIFF writes or checks a replay |
 | `coach-result-fields.json` | — | not yet (`ContractTests.swift`) | — | — | — | — | `cloud.test.ts` | — | — |
 | `coach-wider.json` | `ContractTests.swift` | `ContractTests.swift` | `CoachContractTests.cs` | `coach.rs`<br>`at_the_pin.rs` | `ContractAppsTest.kt` | — | `approval.test.ts` | — | — |
 | `coach-wording.json` | — | not yet (`ContractTests.swift`) | — | — | — | — | `coach-wording.test.ts` | — | — |
@@ -144,15 +144,15 @@ Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs
 
 | Client | — |
 | :- | -: |
-| iPhone, iPad, Mac 13+ | 53 |
+| iPhone, iPad, Mac 13+ | 52 |
 | macOS 12 | 61 |
-| Windows | 43 |
+| Windows | 42 |
 | Linux | 52 |
-| Android | 65 |
-| Chrome | 99 |
+| Android | 64 |
+| Chrome | 98 |
 | tafs cloud | 17 |
-| planque | 99 |
-| KIFF | 107 |
+| planque | 98 |
+| KIFF | 106 |
 
 ## Pin drift
 
@@ -160,6 +160,6 @@ What changed in kiff/tafs's `vectors/` and `contracts/` between each pin and the
 
 | Repository | Pins | Commits behind | Shared files changed since |
 | :- | :- | -: | :- |
-| kiff/tafs-linux | `8409e56` | 27 | `contracts/coach-replay-refused.json` (new)<br>`contracts/coach-replays/read-then-check.json` (new)<br>`contracts/flows/rtl-lines.json` (changed)<br>`contracts/flows/welcome.json` (new)<br>`contracts/items-fixtures.json` (new)<br>`contracts/taf-item.json` (new) |
-| kiff/tafs-macos | `c64e238` | 20 | `contracts/flows/welcome.json` (new) |
-| kiff/tafs-windows | `2c76c4b` | 6 | none |
+| kiff/tafs-linux | `8409e56` | 29 | `contracts/coach-replay-refused.json` (new)<br>`contracts/coach-replays/read-then-check.json` (new)<br>`contracts/flows/rtl-lines.json` (changed)<br>`contracts/flows/welcome.json` (new)<br>`contracts/items-fixtures.json` (new)<br>`contracts/taf-item.json` (new) |
+| kiff/tafs-macos | `c64e238` | 22 | `contracts/flows/welcome.json` (new) |
+| kiff/tafs-windows | `2c76c4b` | 8 | `contracts/flows/welcome.json` (changed) |
