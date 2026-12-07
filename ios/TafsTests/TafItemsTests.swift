@@ -76,6 +76,17 @@ final class TafItemsTests: XCTestCase {
             renamed["kind"] = "k\(i)x7q2"
             if served["look"] != nil { renamed["look"] = "l\(i)x7q2" }
             XCTAssertEqual(Card(try item(renamed)), Card(try item(served)), name)
+            // A look set on every item, of any length, or taken off every one, changes nothing: a read keyed on whether a
+            // look is there would show here, not only in the source scan.
+            let card = Card(try item(served))
+            for look in ["x", "look-" + String(repeating: "z", count: 40)] {
+                var with = served
+                with["look"] = look
+                XCTAssertEqual(Card(try item(with)), card, "\(name): with a look")
+            }
+            var without = served
+            without.removeValue(forKey: "look")
+            XCTAssertEqual(Card(try item(without)), card, "\(name): with no look")
         }
     }
 
@@ -111,6 +122,22 @@ final class TafItemsTests: XCTestCase {
         XCTAssertTrue(quoted.allSatisfy(\.quoted))
     }
 
+    /// Someone else's words the taf quoted stay marked wherever the card draws them: the title, the note, a step and a
+    /// text preview, as served.
+    func testWordsTheTafQuotedStayMarkedInEveryPartTheCardDraws() throws {
+        func them(_ v: Any?) -> Bool { (v as? [String: Any])?["by"] as? String == "them" }
+        var titles = 0
+        for (name, served, _) in try fixtures() {
+            let card = Card(try item(served))
+            XCTAssertEqual(card.title.quoted, them(served["title"]), "\(name): title")
+            if card.title.quoted { titles += 1 }
+            if let note = card.note { XCTAssertEqual(note.quoted, them((served["state"] as? [String: Any])?["note"]), "\(name): note") }
+            for (s, step) in zip(served["steps"] as? [Any] ?? [], card.steps) { XCTAssertEqual(step.by == "them", them(s), "\(name): step") }
+            if case .text(let line)? = card.preview { XCTAssertEqual(line.quoted, them(served["preview"]), "\(name): preview") }
+        }
+        XCTAssertGreaterThan(titles, 0, "a scenario whose title the taf quoted")
+    }
+
     func testARightToLeftViewersDisplaysKeepTheirMarksAsServed() throws {
         var checked = 0
         for viewer in try json("items-fixtures.json")["right_to_left"] as? [[String: Any]] ?? [] {
@@ -136,6 +163,9 @@ final class TafItemsTests: XCTestCase {
     func testALinkOpensOnlyOverHttpsToTheHostTheItemNames() throws {
         func link(_ url: String) -> Item.Link { Item.Link(text: "Open", host: "admin.shopify.com", url: url) }
         XCTAssertTrue(Item.opens(link("https://admin.shopify.com/store/x/orders/1")))
+        // The host is compared as a host, whatever its case on either side.
+        XCTAssertTrue(Item.opens(Item.Link(text: "Open", host: "Booking.example.com", url: "https://booking.example.com/x")))
+        XCTAssertTrue(Item.opens(link("https://ADMIN.Shopify.com/x")))
         for refused in ["http://admin.shopify.com/store", "https://evil.example/admin.shopify.com", "https://user@admin.shopify.com/",
                         "https://admin.shopify.com:8443/", "not a url"] {
             XCTAssertFalse(Item.opens(link(refused)), refused)
