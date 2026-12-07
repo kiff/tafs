@@ -33,12 +33,16 @@ final class LanguageSwitchUITests: TafsUITestCase {
         pick("es", in: app)
         XCTAssertTrue(settles(app, rightToLeft: false), "Spanish: Settings left to right at once, still open")
         XCTAssertFalse(rootRunsRightToLeft(app), "Spanish: the root left to right at once")
+        keepScreenshot(app, "after Spanish")
+        if iPad { XCTAssertFalse(sidebarDrawnMirrored(app, rightToLeft: false), "Spanish: the sidebar's rows drawn as written, not mirrored") }
         XCTAssertFalse(app.descendants(matching: .any)["settings.language-direction-next-open"].exists, "no line to reopen")
         XCTAssertFalse(arabic(app.descendants(matching: .any)["settings.theme"].firstMatch.label), "the Theme picker's titles in Spanish")
 
         pick("ar", in: app)
         XCTAssertTrue(settles(app, rightToLeft: true), "back to Arabic: Settings right to left at once")
         XCTAssertTrue(rootRunsRightToLeft(app), "back to Arabic: the root right to left at once")
+        keepScreenshot(app, "back to Arabic")
+        if iPad { XCTAssertFalse(sidebarDrawnMirrored(app, rightToLeft: true), "back to Arabic: the sidebar's rows drawn as written, not mirrored") }
         XCTAssertFalse(app.descendants(matching: .any)["settings.language-direction-next-open"].exists, "no line to reopen")
     }
 
@@ -116,6 +120,33 @@ final class LanguageSwitchUITests: TafsUITestCase {
         XCTAssertTrue(tabs.firstMatch.waitForExistence(timeout: 10), "the tab bar")
         XCTAssertGreaterThan(tabs.count, 1, "more than one tab")
         return tabs.element(boundBy: 0).frame.midX > tabs.element(boundBy: tabs.count - 1).frame.midX
+    }
+
+    /// Whether the iPad sidebar's first screen row is drawn mirrored for the direction wanted: a row's icon comes before its
+    /// words, so it sits to their left when the layout runs left to right and to their right when it runs right to left. A
+    /// sidebar drawn mirrored (SwiftUI and UIKit set apart, CI's iPad recording at 386f8db) has them the other way round.
+    @MainActor
+    private func sidebarDrawnMirrored(_ app: XCUIApplication, rightToLeft: Bool) -> Bool {
+        let rows = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH 'sidebar.' AND identifier != 'sidebar.brand'"))
+        let row = rows.firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "a sidebar row")
+        let icon = row.images.firstMatch, words = row.staticTexts.firstMatch
+        guard icon.exists, words.exists else {
+            XCTFail("the sidebar row's icon and words: \(row.debugDescription)")
+            return true
+        }
+        let iconFirst = rightToLeft ? icon.frame.midX > words.frame.midX : icon.frame.midX < words.frame.midX
+        return !iconFirst
+    }
+
+    /// The screen as it is now, kept with the test's result whatever happens: CI's run shows what was drawn.
+    @MainActor
+    private func keepScreenshot(_ app: XCUIApplication, _ name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
     }
 
     /// Whether a label holds Arabic letters.
