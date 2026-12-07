@@ -15,6 +15,7 @@
   "settings.delete_account.confirm_with": "Potwierdzasz przez {biometry}. Inne urządzenia też zostaną wylogowane.",
   "settings.delete_account.connections_left": "Twoje tafs zostały usunięte, ale Twoje połączenia jeszcze nie. {why}",
   "settings.delete_account.deleting": "Usuwanie…",
+  "settings.delete_account.export_first": "Po usunięciu konta nie można już wyeksportować Twoich czatów i notatek.",
   "settings.delete_account.goes_cards": "Card i klucze",
   "settings.delete_account.goes_records": "Rejestry KIFF, po 30 dniach",
   "settings.delete_account.goes_sign_ins": "Logowania aplikacji",

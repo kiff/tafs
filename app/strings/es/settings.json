@@ -15,6 +15,7 @@
   "settings.delete_account.confirm_with": "Confirmas con {biometry}. También se cierra la sesión en otros dispositivos.",
   "settings.delete_account.connections_left": "Tus tafs se borraron, pero tus conexiones aún no. {why}",
   "settings.delete_account.deleting": "Eliminando…",
+  "settings.delete_account.export_first": "Una vez eliminada la cuenta, tus chats y notas ya no se pueden exportar.",
   "settings.delete_account.goes_cards": "Cards y claves",
   "settings.delete_account.goes_records": "Registros de KIFF, a los 30 días",
   "settings.delete_account.goes_sign_ins": "Inicios de sesión de apps",

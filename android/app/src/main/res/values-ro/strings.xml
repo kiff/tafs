@@ -1588,6 +1588,7 @@
     <string name="error_signed_out">Deconectat de la KIFF. Conectați-vă din nou.</string>
     <string name="error_slow_down">KIFF a fost întrebat prea des; se încetinește.</string>
     <string name="error_youre_signed_out">Sunteți deconectat. Conectați-vă din nou.</string>
+    <string name="export_kiff_export">Cardurile, deciziile și evidențele sunt în exportul KIFF. Un administrator îl descarcă din %1$s.</string>
     <string name="export_not_exported">Conversațiile dvs. nu au fost exportate. %1$s</string>
     <string name="export_not_offered">Fișierele nu au putut fi salvate pe acest telefon. Eliberați spațiu, apoi încercați din nou.</string>
     <string name="export_own_chats_each_taf_coach">Propriile conversații cu fiecare taf, inclusiv cu Coach, numele fișierelor atașate și notițele dvs., ca fișier lizibil și ca JSON. Doar dvs. le puteți exporta.</string>
@@ -2541,6 +2542,7 @@
     <string name="settings_delete_account_confirm_with">Confirmați cu %1$s. Și celelalte dispozitive se deconectează.</string>
     <string name="settings_delete_account_connections_left">Tafurile dvs. sunt șterse, dar conexiunile încă nu. %1$s</string>
     <string name="settings_delete_account_deleting">Se șterge…</string>
+    <string name="settings_delete_account_export_first">După ștergerea contului, conversațiile și notițele dvs. nu mai pot fi exportate.</string>
     <string name="settings_delete_account_goes_cards">Carduri și chei</string>
     <string name="settings_delete_account_goes_records">Evidențele KIFF, după 30 de zile</string>
     <string name="settings_delete_account_goes_sign_ins">Conectări la aplicații</string>

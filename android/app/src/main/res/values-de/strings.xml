@@ -1536,6 +1536,7 @@
     <string name="error_signed_out">Von KIFF abgemeldet. Bitte erneut anmelden.</string>
     <string name="error_slow_down">KIFF wurde zu oft gefragt; es wird langsamer.</string>
     <string name="error_youre_signed_out">Du bist abgemeldet. Bitte erneut anmelden.</string>
+    <string name="export_kiff_export">Cards, Entscheidungen und Aufzeichnungen sind in KIFFs Export. Ein Admin lädt ihn unter %1$s herunter.</string>
     <string name="export_not_exported">Deine Chats wurden nicht exportiert. %1$s</string>
     <string name="export_not_offered">Die Dateien konnten auf diesem Telefon nicht gespeichert werden. Schaffe etwas Platz und versuch es dann erneut.</string>
     <string name="export_own_chats_each_taf_coach">Deine eigenen Chats mit jedem taf, die mit Coach eingeschlossen, die Namen der Dateien, die du angehängt hast, und deine Notizen, als lesbare Datei und als JSON. Nur du kannst sie exportieren.</string>
@@ -2469,6 +2470,7 @@
     <string name="settings_delete_account_confirm_with">Du bestätigst mit %1$s. Andere Geräte werden auch abgemeldet.</string>
     <string name="settings_delete_account_connections_left">Deine tafs sind gelöscht, deine Verbindungen aber noch nicht. %1$s</string>
     <string name="settings_delete_account_deleting">Wird gelöscht…</string>
+    <string name="settings_delete_account_export_first">Nach dem Löschen des Kontos können deine Chats und Notizen nicht mehr exportiert werden.</string>
     <string name="settings_delete_account_goes_cards">Cards und Schlüssel</string>
     <string name="settings_delete_account_goes_records">KIFFs Aufzeichnungen, nach 30 Tagen</string>
     <string name="settings_delete_account_goes_sign_ins">App-Anmeldungen</string>

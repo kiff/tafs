@@ -1,4 +1,5 @@
 {
+  "export.kiff_export": "Card'lar, kararlar ve kayıtlar KIFF'in dışa aktarımındadır. Bir yönetici bunu {page} üzerinden indirir.",
   "export.not_exported": "Sohbetleriniz dışa aktarılmadı. {why}",
   "export.not_offered": "Dosyalar bu telefona kaydedilemedi. Biraz yer açıp tekrar deneyin.",
   "export.own_chats_each_taf_coach": "Her taf'la olan kendi sohbetleriniz (Coach'unkiler dahil), eklediğiniz dosyaların adları ve notlarınız; okunabilir bir dosya ve JSON olarak. Bunları yalnızca siz dışa aktarabilirsiniz.",

@@ -1588,6 +1588,7 @@
     <string name="error_signed_out">Izrakstīts no KIFF. Pieraksties vēlreiz.</string>
     <string name="error_slow_down">KIFF tika vaicāts pārāk bieži; palēninām.</string>
     <string name="error_youre_signed_out">Tu esi izrakstījies. Pieraksties vēlreiz.</string>
+    <string name="export_kiff_export">Card, lēmumi un ieraksti ir KIFF eksportā. Administrators to lejupielādē %1$s.</string>
     <string name="export_not_exported">Tavas sarunas netika eksportētas. %1$s</string>
     <string name="export_not_offered">Failus nevarēja saglabāt šajā tālrunī. Atbrīvo vietu, tad mēģini vēlreiz.</string>
     <string name="export_own_chats_each_taf_coach">Tavas sarunas ar katru taf, arī ar Coach, tevis pievienoto failu nosaukumi un tavas piezīmes, kā lasāms fails un kā JSON. Tās vari eksportēt tikai tu.</string>
@@ -2541,6 +2542,7 @@
     <string name="settings_delete_account_confirm_with">Tu apstiprini ar %1$s. Arī citas ierīces tiek izrakstītas.</string>
     <string name="settings_delete_account_connections_left">Tavi taf ir izdzēsti, bet tavi savienojumi vēl ne. %1$s</string>
     <string name="settings_delete_account_deleting">Dzēš…</string>
+    <string name="settings_delete_account_export_first">Pēc konta dzēšanas tavas sarunas un piezīmes vairs nevar eksportēt.</string>
     <string name="settings_delete_account_goes_cards">Card un atslēgas</string>
     <string name="settings_delete_account_goes_records">KIFF ieraksti, pēc 30 dienām</string>
     <string name="settings_delete_account_goes_sign_ins">Lietotņu pierakstīšanās dati</string>

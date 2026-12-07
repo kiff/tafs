@@ -1640,6 +1640,7 @@
     <string name="error_signed_out">Wylogowano z KIFF. Zaloguj się ponownie.</string>
     <string name="error_slow_down">Zbyt częste zapytania do KIFF; zwalniamy.</string>
     <string name="error_youre_signed_out">Nastąpiło wylogowanie. Zaloguj się ponownie.</string>
+    <string name="export_kiff_export">Card, decyzje i rejestry są w eksporcie KIFF. Pobiera go administrator na %1$s.</string>
     <string name="export_not_exported">Twoje czaty nie zostały wyeksportowane. %1$s</string>
     <string name="export_not_offered">Nie udało się zapisać plików na tym telefonie. Zwolnij trochę miejsca, a potem spróbuj ponownie.</string>
     <string name="export_own_chats_each_taf_coach">Twoje własne czaty z każdym tafem, w tym z Coachem, nazwy załączonych plików i Twoje notatki, jako czytelny plik i jako JSON. Tylko Ty możesz je wyeksportować.</string>
@@ -2613,6 +2614,7 @@
     <string name="settings_delete_account_confirm_with">Potwierdzasz przez %1$s. Inne urządzenia też zostaną wylogowane.</string>
     <string name="settings_delete_account_connections_left">Twoje tafs zostały usunięte, ale Twoje połączenia jeszcze nie. %1$s</string>
     <string name="settings_delete_account_deleting">Usuwanie…</string>
+    <string name="settings_delete_account_export_first">Po usunięciu konta nie można już wyeksportować Twoich czatów i notatek.</string>
     <string name="settings_delete_account_goes_cards">Card i klucze</string>
     <string name="settings_delete_account_goes_records">Rejestry KIFF, po 30 dniach</string>
     <string name="settings_delete_account_goes_sign_ins">Logowania aplikacji</string>

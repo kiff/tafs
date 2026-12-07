@@ -15,6 +15,7 @@
   "settings.delete_account.confirm_with": "ທ່ານຢືນຢັນດ້ວຍ {biometry}. ອຸປະກອນອື່ນອອກຈາກລະບົບນຳ.",
   "settings.delete_account.connections_left": "taf ຂອງທ່ານຖືກລຶບແລ້ວ ແຕ່ການເຊື່ອມຕໍ່ຍັງບໍ່ທັນ. {why}",
   "settings.delete_account.deleting": "ກຳລັງລຶບ…",
+  "settings.delete_account.export_first": "ຫຼັງຈາກລຶບບັນຊີແລ້ວ, ການສົນທະນາ ແລະ ບັນທຶກຂອງທ່ານຈະສົ່ງອອກບໍ່ໄດ້.",
   "settings.delete_account.goes_cards": "Card ແລະ ກຸນແຈ",
   "settings.delete_account.goes_records": "ບັນທຶກ KIFF, ຫຼັງ 30 ວັນ",
   "settings.delete_account.goes_sign_ins": "ການເຂົ້າສູ່ລະບົບແອັບ",

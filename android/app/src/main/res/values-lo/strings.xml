@@ -1484,6 +1484,7 @@
     <string name="error_signed_out">ອອກຈາກ KIFF ແລ້ວ. ເຂົ້າສູ່ລະບົບອີກ.</string>
     <string name="error_slow_down">ຖາມ KIFF ຖີ່ເກີນໄປ; ກຳລັງຊ້າລົງ.</string>
     <string name="error_youre_signed_out">ທ່ານອອກຈາກລະບົບແລ້ວ. ເຂົ້າສູ່ລະບົບອີກ.</string>
+    <string name="export_kiff_export">Card, ການຕັດສິນໃຈ ແລະ ບັນທຶກ ຢູ່ໃນການສົ່ງອອກຂອງ KIFF. ຜູ້ດູແລຈະດາວໂຫຼດມັນທີ່ %1$s.</string>
     <string name="export_not_exported">ສົ່ງອອກການສົນທະນາຂອງທ່ານບໍ່ສຳເລັດ. %1$s</string>
     <string name="export_not_offered">ບັນທຶກໄຟລ໌ໃນໂທລະສັບນີ້ບໍ່ໄດ້. ກະລຸນາເຮັດພື້ນທີ່ວ່າງ ແລ້ວລອງໃໝ່.</string>
     <string name="export_own_chats_each_taf_coach">ການສົນທະນາຂອງທ່ານເອງກັບແຕ່ລະ taf ລວມທັງ Coach, ຊື່ໄຟລ໌ທີ່ທ່ານແນບ ແລະ ບັນທຶກຂອງທ່ານ, ເປັນໄຟລ໌ທີ່ອ່ານໄດ້ ແລະ ເປັນ JSON. ມີແຕ່ທ່ານເທົ່ານັ້ນທີ່ສົ່ງອອກໄດ້.</string>
@@ -2397,6 +2398,7 @@
     <string name="settings_delete_account_confirm_with">ທ່ານຢືນຢັນດ້ວຍ %1$s. ອຸປະກອນອື່ນອອກຈາກລະບົບນຳ.</string>
     <string name="settings_delete_account_connections_left">taf ຂອງທ່ານຖືກລຶບແລ້ວ ແຕ່ການເຊື່ອມຕໍ່ຍັງບໍ່ທັນ. %1$s</string>
     <string name="settings_delete_account_deleting">ກຳລັງລຶບ…</string>
+    <string name="settings_delete_account_export_first">ຫຼັງຈາກລຶບບັນຊີແລ້ວ, ການສົນທະນາ ແລະ ບັນທຶກຂອງທ່ານຈະສົ່ງອອກບໍ່ໄດ້.</string>
     <string name="settings_delete_account_goes_cards">Card ແລະ ກຸນແຈ</string>
     <string name="settings_delete_account_goes_records">ບັນທຶກ KIFF, ຫຼັງ 30 ວັນ</string>
     <string name="settings_delete_account_goes_sign_ins">ການເຂົ້າສູ່ລະບົບແອັບ</string>

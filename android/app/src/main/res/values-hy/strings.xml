@@ -1536,6 +1536,7 @@
     <string name="error_signed_out">KIFF-ից դուրս եկաք։ Մուտք գործեք նորից։</string>
     <string name="error_slow_down">KIFF-ին չափազանց հաճախ հարցրինք․ դանդաղեցնում ենք։</string>
     <string name="error_youre_signed_out">Դուք դուրս եկաք։ Մուտք գործեք նորից։</string>
+    <string name="export_kiff_export">Card-երը, որոշումները և գրառումները KIFF-ի արտահանման մեջ են։ Ադմինիստրատորն այն ներբեռնում է %1$s էջից։</string>
     <string name="export_not_exported">Ձեր զրույցները չարտահանվեցին։ %1$s</string>
     <string name="export_not_offered">Ֆայլերը չկարողացան պահվել այս հեռախոսում։ Ազատեք տեղ, ապա նորից փորձեք։</string>
     <string name="export_own_chats_each_taf_coach">Ձեր սեփական զրույցները յուրաքանչյուր taf-ի հետ, ներառյալ Coach-ինը, ձեր կցած ֆայլերի անունները և ձեր նշումները՝ ընթեռնելի ֆայլով և որպես JSON։ Միայն դուք կարող եք դրանք արտահանել։</string>
@@ -2469,6 +2470,7 @@
     <string name="settings_delete_account_confirm_with">Հաստատում եք՝ %1$s։ Մյուս սարքերը նույնպես դուրս են գալիս։</string>
     <string name="settings_delete_account_connections_left">Ձեր taf-երը ջնջվեցին, բայց ձեր կապերը դեռ ոչ։ %1$s</string>
     <string name="settings_delete_account_deleting">Ջնջվում է…</string>
+    <string name="settings_delete_account_export_first">Հաշիվը ջնջելուց հետո ձեր զրույցներն ու նշումները հնարավոր չէ արտահանել։</string>
     <string name="settings_delete_account_goes_cards">Card-երը և բանալիները</string>
     <string name="settings_delete_account_goes_records">KIFF-ի գրառումները՝ 30 օր հետո</string>
     <string name="settings_delete_account_goes_sign_ins">Հավելվածների մուտքերը</string>

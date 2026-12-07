@@ -15,6 +15,7 @@
   "settings.delete_account.confirm_with": "Anda mengonfirmasi dengan {biometry}. Perangkat lain juga keluar.",
   "settings.delete_account.connections_left": "tafs Anda dihapus, tetapi koneksi Anda belum. {why}",
   "settings.delete_account.deleting": "Menghapus…",
+  "settings.delete_account.export_first": "Setelah akun dihapus, obrolan dan catatan Anda tidak dapat diekspor.",
   "settings.delete_account.goes_cards": "Card dan kunci",
   "settings.delete_account.goes_records": "Catatan KIFF, setelah 30 hari",
   "settings.delete_account.goes_sign_ins": "Proses masuk aplikasi",

@@ -1,4 +1,5 @@
 {
+  "export.kiff_export": "Cardid, otsused ja kirjed on KIFFi ekspordis. Administraator laadib selle alla aadressilt {page}.",
   "export.not_exported": "Sinu vestlusi ei eksporditud. {why}",
   "export.not_offered": "Faile ei õnnestunud selles telefonis salvestada. Vabasta ruumi ja proovi uuesti.",
   "export.own_chats_each_taf_coach": "Sinu enda vestlused iga tafiga, ka Coachiga, sinu lisatud failide nimed ja sinu märkmed, loetava failina ja JSON-ina. Eksportida saad neid ainult sina.",

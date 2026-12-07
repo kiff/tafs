@@ -1536,6 +1536,7 @@
     <string name="error_signed_out">Has tancat la sessió de KIFF. Torna a iniciar-la.</string>
     <string name="error_slow_down">S\'ha demanat a KIFF massa vegades; ho prenem amb calma.</string>
     <string name="error_youre_signed_out">Has tancat la sessió. Torna a iniciar-la.</string>
+    <string name="export_kiff_export">Les Card, les decisions i els registres són a l\'exportació de KIFF. Un administrador la baixa a %1$s.</string>
     <string name="export_not_exported">No s\'han exportat els teus xats. %1$s</string>
     <string name="export_not_offered">No s\'han pogut desar els fitxers en aquest telèfon. Allibera una mica d\'espai i torna-ho a provar.</string>
     <string name="export_own_chats_each_taf_coach">Els teus propis xats amb cada taf, també els de Coach, els noms dels fitxers que has adjuntat i les teves notes, com a fitxer llegible i com a JSON. Només tu els pots exportar.</string>
@@ -2469,6 +2470,7 @@
     <string name="settings_delete_account_confirm_with">Confirmes amb %1$s. Els altres dispositius també tanquen la sessió.</string>
     <string name="settings_delete_account_connections_left">Els teus taf s\'han esborrat, però les teves connexions encara no. %1$s</string>
     <string name="settings_delete_account_deleting">Eliminant…</string>
+    <string name="settings_delete_account_export_first">Un cop eliminat el compte, els teus xats i notes no es poden exportar.</string>
     <string name="settings_delete_account_goes_cards">Card i claus</string>
     <string name="settings_delete_account_goes_records">Registres de KIFF, als 30 dies</string>
     <string name="settings_delete_account_goes_sign_ins">Inicis de sessió d\'aplicacions</string>

@@ -1640,6 +1640,7 @@
     <string name="error_signed_out">Jste odhlášeni z KIFF. Přihlaste se znovu.</string>
     <string name="error_slow_down">KIFF dostal příliš mnoho dotazů; zpomalujeme.</string>
     <string name="error_youre_signed_out">Jste odhlášeni. Přihlaste se znovu.</string>
+    <string name="export_kiff_export">Card, rozhodnutí a záznamy jsou v exportu KIFF. Stáhne ho správce na %1$s.</string>
     <string name="export_not_exported">Vaše chaty se nevyexportovaly. %1$s</string>
     <string name="export_not_offered">Soubory nešlo v tomto telefonu uložit. Uvolněte místo a zkuste to znovu.</string>
     <string name="export_own_chats_each_taf_coach">Vaše vlastní chaty s každým tafem, včetně Coache, názvy souborů, které jste přiložili, a vaše poznámky, jako čitelný soubor a jako JSON. Exportovat je můžete jen vy.</string>
@@ -2613,6 +2614,7 @@
     <string name="settings_delete_account_confirm_with">Potvrdíte přes %1$s. Odhlásí se i ostatní zařízení.</string>
     <string name="settings_delete_account_connections_left">Vaše tafy jsou vymazané, ale vaše připojení zatím ne. %1$s</string>
     <string name="settings_delete_account_deleting">Mažu…</string>
+    <string name="settings_delete_account_export_first">Po smazání účtu už chaty a poznámky exportovat nejde.</string>
     <string name="settings_delete_account_goes_cards">Card a klíče</string>
     <string name="settings_delete_account_goes_records">Záznamy KIFF, po 30 dnech</string>
     <string name="settings_delete_account_goes_sign_ins">Přihlášení do aplikací</string>

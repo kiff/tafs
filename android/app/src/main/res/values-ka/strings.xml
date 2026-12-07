@@ -1536,6 +1536,7 @@
     <string name="error_signed_out">KIFF-იდან გახვედით. შედით ხელახლა.</string>
     <string name="error_slow_down">KIFF-ს ძალიან ხშირად მოვთხოვეთ; ვანელებთ.</string>
     <string name="error_youre_signed_out">გამოხვედით. შედით ხელახლა.</string>
+    <string name="export_kiff_export">Card-ები, გადაწყვეტილებები და ჩანაწერები KIFF-ის ექსპორტშია. ადმინისტრატორი მას %1$s-დან ჩამოტვირთავს.</string>
     <string name="export_not_exported">თქვენი ჩატები არ ექსპორტირდა. %1$s</string>
     <string name="export_not_offered">ფაილები ამ ტელეფონზე ვერ შეინახა. გაათავისუფლეთ ადგილი და სცადეთ ხელახლა.</string>
     <string name="export_own_chats_each_taf_coach">თქვენი საკუთარი ჩატები თითოეულ taf-თან, Coach-ის ჩათვლით, თქვენ მიერ მიმაგრებული ფაილების სახელები და თქვენი ჩანაწერები, წასაკითხი ფაილის სახით და JSON-ად. მათი ექსპორტი მხოლოდ თქვენ შეგიძლიათ.</string>
@@ -2469,6 +2470,7 @@
     <string name="settings_delete_account_confirm_with">ადასტურებთ: %1$s. სხვა მოწყობილობებიც გამოდის.</string>
     <string name="settings_delete_account_connections_left">თქვენი taf-ები წაიშალა, მაგრამ თქვენი კავშირები ჯერ არა. %1$s</string>
     <string name="settings_delete_account_deleting">იშლება…</string>
+    <string name="settings_delete_account_export_first">ანგარიშის წაშლის შემდეგ თქვენი ჩატებისა და ჩანაწერების ექსპორტი შეუძლებელია.</string>
     <string name="settings_delete_account_goes_cards">Card-ები და გასაღებები</string>
     <string name="settings_delete_account_goes_records">KIFF-ის ჩანაწერები, 30 დღის შემდეგ</string>
     <string name="settings_delete_account_goes_sign_ins">აპების შესვლები</string>

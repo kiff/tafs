@@ -1536,6 +1536,7 @@
     <string name="error_signed_out">KIFF-den çykyldy. Täzeden giriň.</string>
     <string name="error_slow_down">KIFF-den gaty köp soraldy; haýallaşýar.</string>
     <string name="error_youre_signed_out">Siz çykdyňyz. Täzeden giriň.</string>
+    <string name="export_kiff_export">Card-lar, kararlar we ýazgylar KIFF-iň eksportynda. Ony admin %1$s salgysyndan ýükläp alýar.</string>
     <string name="export_not_exported">Söhbetdeşlikleriňiz eksport edilmedi. %1$s</string>
     <string name="export_not_offered">Faýllar bu telefonda saklanyp bilinmedi. Birneme ýer boşadyň, soňra täzeden synanyşyň.</string>
     <string name="export_own_chats_each_taf_coach">Her taf bilen, Coach bilen hem, öz söhbetdeşlikleriňiz, goşan faýllaryňyzyň atlary we bellikleriňiz, okalýan faýl we JSON görnüşinde. Olary diňe siz eksport edip bilersiňiz.</string>
@@ -2469,6 +2470,7 @@
     <string name="settings_delete_account_confirm_with">Siz %1$s bilen tassyklaýarsyňyz. Beýleki enjamlar hem çykýar.</string>
     <string name="settings_delete_account_connections_left">Tafs-laryňyz pozuldy, ýöne birikmeleriňiz heniz däl. %1$s</string>
     <string name="settings_delete_account_deleting">Pozulýar…</string>
+    <string name="settings_delete_account_export_first">Hasap pozulandan soň söhbetdeşlikleriňizi we bellikleriňizi eksport edip bolmaýar.</string>
     <string name="settings_delete_account_goes_cards">Card-lar we açarlar</string>
     <string name="settings_delete_account_goes_records">KIFF ýazgylary, 30 günden soň</string>
     <string name="settings_delete_account_goes_sign_ins">Programma girişleri</string>

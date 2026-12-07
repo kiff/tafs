@@ -15,6 +15,7 @@
   "settings.delete_account.confirm_with": "{biometry}(으)로 확인합니다. 다른 기기도 로그아웃됩니다.",
   "settings.delete_account.connections_left": "tafs는 삭제되었지만 연결은 아직 삭제되지 않았습니다. {why}",
   "settings.delete_account.deleting": "삭제하는 중…",
+  "settings.delete_account.export_first": "계정을 삭제하면 채팅과 메모를 내보낼 수 없습니다.",
   "settings.delete_account.goes_cards": "Card와 키",
   "settings.delete_account.goes_records": "KIFF 기록(30일 후)",
   "settings.delete_account.goes_sign_ins": "앱 로그인 정보",

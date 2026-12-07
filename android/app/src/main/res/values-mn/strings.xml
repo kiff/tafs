@@ -1536,6 +1536,7 @@
     <string name="error_signed_out">KIFF-ээс гарсан. Дахин нэвтэрнэ үү.</string>
     <string name="error_slow_down">KIFF-ээс хэт олон удаа асуусан тул удаашруулж байна.</string>
     <string name="error_youre_signed_out">Та гарсан байна. Дахин нэвтэрнэ үү.</string>
+    <string name="export_kiff_export">Card, шийдвэр, бүртгэл нь KIFF-ийн экспортод байдаг. Админ үүнийг %1$s-аас татаж авна.</string>
     <string name="export_not_exported">Таны чатыг экспортолсонгүй. %1$s</string>
     <string name="export_not_offered">Файлуудыг энэ утсанд хадгалж чадсангүй. Зай чөлөөлөөд дахин оролдоно уу.</string>
     <string name="export_own_chats_each_taf_coach">Таны taf бүртэй, Coach-тай хийсэн өөрийн чат, хавсаргасан файлуудын нэр, таны тэмдэглэл, уншихад амар файл болон JSON хэлбэрээр. Зөвхөн та экспортолж чадна.</string>
@@ -2469,6 +2470,7 @@
     <string name="settings_delete_account_confirm_with">Та %1$s-ээр баталгаажуулна. Бусад төхөөрөмж ч гарна.</string>
     <string name="settings_delete_account_connections_left">Таны taf-ууд устсан боловч холболтууд хараахан устаагүй. %1$s</string>
     <string name="settings_delete_account_deleting">Устгаж байна…</string>
+    <string name="settings_delete_account_export_first">Бүртгэлийг устгасны дараа таны чат, тэмдэглэлийг экспортлох боломжгүй.</string>
     <string name="settings_delete_account_goes_cards">Card ба түлхүүрүүд</string>
     <string name="settings_delete_account_goes_records">KIFF-ийн бүртгэл, 30 хоногийн дараа</string>
     <string name="settings_delete_account_goes_sign_ins">Аппуудын нэвтрэлт</string>

@@ -1536,6 +1536,7 @@
     <string name="error_signed_out">KIFFist välja logitud. Logi uuesti sisse.</string>
     <string name="error_slow_down">KIFFilt küsiti liiga tihti; aeglustan.</string>
     <string name="error_youre_signed_out">Oled välja logitud. Logi uuesti sisse.</string>
+    <string name="export_kiff_export">Cardid, otsused ja kirjed on KIFFi ekspordis. Administraator laadib selle alla aadressilt %1$s.</string>
     <string name="export_not_exported">Sinu vestlusi ei eksporditud. %1$s</string>
     <string name="export_not_offered">Faile ei õnnestunud selles telefonis salvestada. Vabasta ruumi ja proovi uuesti.</string>
     <string name="export_own_chats_each_taf_coach">Sinu enda vestlused iga tafiga, ka Coachiga, sinu lisatud failide nimed ja sinu märkmed, loetava failina ja JSON-ina. Eksportida saad neid ainult sina.</string>
@@ -2469,6 +2470,7 @@
     <string name="settings_delete_account_confirm_with">Kinnitad %1$s abil. Ka teised seadmed logitakse välja.</string>
     <string name="settings_delete_account_connections_left">Sinu tafid on kustutatud, kuid sinu ühendused veel mitte. %1$s</string>
     <string name="settings_delete_account_deleting">Kustutamine…</string>
+    <string name="settings_delete_account_export_first">Pärast konto kustutamist ei saa sinu vestlusi ja märkmeid enam eksportida.</string>
     <string name="settings_delete_account_goes_cards">Cardid ja võtmed</string>
     <string name="settings_delete_account_goes_records">KIFFi kirjed, 30 päeva pärast</string>
     <string name="settings_delete_account_goes_sign_ins">Rakenduste sisselogimised</string>

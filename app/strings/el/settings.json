@@ -15,6 +15,7 @@
   "settings.delete_account.confirm_with": "Επιβεβαιώνεις με {biometry}. Αποσυνδέονται και οι άλλες συσκευές.",
   "settings.delete_account.connections_left": "Τα tafs σου διαγράφηκαν, αλλά οι συνδέσεις σου όχι ακόμα. {why}",
   "settings.delete_account.deleting": "Διαγραφή…",
+  "settings.delete_account.export_first": "Μετά τη διαγραφή του λογαριασμού, οι συνομιλίες και οι σημειώσεις σου δεν μπορούν να εξαχθούν.",
   "settings.delete_account.goes_cards": "Cards και κλειδιά",
   "settings.delete_account.goes_records": "Αρχεία της KIFF, μετά από 30 ημέρες",
   "settings.delete_account.goes_sign_ins": "Συνδέσεις εφαρμογών",

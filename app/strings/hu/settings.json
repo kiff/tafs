@@ -15,6 +15,7 @@
   "settings.delete_account.confirm_with": "Ezzel erősíted meg: {biometry}. A többi eszköz is kijelentkezik.",
   "settings.delete_account.connections_left": "A tafjaid törölve, de a kapcsolataid még nem. {why}",
   "settings.delete_account.deleting": "Törlés…",
+  "settings.delete_account.export_first": "A fiók törlése után a csevegéseid és jegyzeteid már nem exportálhatók.",
   "settings.delete_account.goes_cards": "Cardok és kulcsok",
   "settings.delete_account.goes_records": "KIFF-nyilvántartás, 30 nap után",
   "settings.delete_account.goes_sign_ins": "Alkalmazás-bejelentkezések",

@@ -15,6 +15,7 @@
   "settings.delete_account.confirm_with": "Siz təsdiq edirsiniz: {biometry}. Digər cihazlar da çıxış edir.",
   "settings.delete_account.connections_left": "Taf-larınız silindi, amma qoşulmalarınız hələ silinməyib. {why}",
   "settings.delete_account.deleting": "Silinir…",
+  "settings.delete_account.export_first": "Hesab silindikdən sonra söhbətlərinizi və qeydlərinizi ixrac etmək mümkün deyil.",
   "settings.delete_account.goes_cards": "Card-lar və açarlar",
   "settings.delete_account.goes_records": "KIFF qeydləri, 30 gündən sonra",
   "settings.delete_account.goes_sign_ins": "Tətbiq girişləri",

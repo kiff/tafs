@@ -2967,6 +2967,8 @@ enum Words {
         static var youreSignedOut: String { Words.line("error.youre_signed_out") }
     }
     enum Export {
+        /// Cards, decisions and records are in KIFF's export. An admin downloads it at {page}.
+        static func kiffExport(page: String) -> String { Words.line("export.kiff_export", page) }
         /// Your chats weren't exported. {why}
         static func notExported(why: String) -> String { Words.line("export.not_exported", why) }
         /// The files couldn't be saved on this phone. Free up some space, then try again.
@@ -4888,6 +4890,8 @@ enum Words {
             static func connectionsLeft(why: String) -> String { Words.line("settings.delete_account.connections_left", why) }
             /// Deleting…
             static var deleting: String { Words.line("settings.delete_account.deleting") }
+            /// Your chats and notes can't be exported once the account is deleted.
+            static var exportFirst: String { Words.line("settings.delete_account.export_first") }
             /// Cards and keys
             static var goesCards: String { Words.line("settings.delete_account.goes_cards") }
             /// KIFF records, after 30 days

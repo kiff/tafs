@@ -1,4 +1,5 @@
 {
+  "export.kiff_export": "Card, rozhodnutí a záznamy jsou v exportu KIFF. Stáhne ho správce na {page}.",
   "export.not_exported": "Vaše chaty se nevyexportovaly. {why}",
   "export.not_offered": "Soubory nešlo v tomto telefonu uložit. Uvolněte místo a zkuste to znovu.",
   "export.own_chats_each_taf_coach": "Vaše vlastní chaty s každým tafem, včetně Coache, názvy souborů, které jste přiložili, a vaše poznámky, jako čitelný soubor a jako JSON. Exportovat je můžete jen vy.",

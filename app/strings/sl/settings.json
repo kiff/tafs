@@ -15,6 +15,7 @@
   "settings.delete_account.confirm_with": "Potrdite z {biometry}. Odjavijo se tudi druge naprave.",
   "settings.delete_account.connections_left": "Vaši tafi so izbrisani, vaše povezave pa še ne. {why}",
   "settings.delete_account.deleting": "Brišem…",
+  "settings.delete_account.export_first": "Ko je račun izbrisan, klepetov in zapiskov ni več mogoče izvoziti.",
   "settings.delete_account.goes_cards": "Card in ključi",
   "settings.delete_account.goes_records": "Zapisi KIFF, po 30 dneh",
   "settings.delete_account.goes_sign_ins": "Prijave v aplikacije",

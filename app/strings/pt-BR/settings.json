@@ -4,6 +4,7 @@
   "settings.delete_account.confirm_with": "Você confirma com {biometry}. A sessão também é encerrada nos outros dispositivos.",
   "settings.delete_account.connections_left": "Os seus tafs foram apagados, mas as suas conexões ainda não. {why}",
   "settings.delete_account.deleting": "Excluindo…",
+  "settings.delete_account.export_first": "Depois que a conta for excluída, seus chats e notas não podem mais ser exportados.",
   "settings.delete_account.goes_records": "Registros do KIFF, após 30 dias",
   "settings.delete_account.goes_sign_ins": "Logins dos apps",
   "settings.delete_account.kiff_not_deleted": "Os seus tafs e conexões foram apagados, mas o KIFF não excluiu a conta. {why}",

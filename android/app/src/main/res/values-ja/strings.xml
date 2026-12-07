@@ -1484,6 +1484,7 @@
     <string name="error_signed_out">KIFFからサインアウトされました。もう一度サインインしてください。</string>
     <string name="error_slow_down">KIFFへの問い合わせが多すぎるため、間隔を空けています。</string>
     <string name="error_youre_signed_out">サインアウトしています。もう一度サインインしてください。</string>
+    <string name="export_kiff_export">Card、決定、記録はKIFFのエクスポートに含まれます。管理者が %1$s からダウンロードします。</string>
     <string name="export_not_exported">チャットはエクスポートされませんでした。%1$s</string>
     <string name="export_not_offered">このスマートフォンにファイルを保存できませんでした。空き容量を増やしてから、もう一度お試しください。</string>
     <string name="export_own_chats_each_taf_coach">各tafとのあなたのチャット（Coachを含む）、添付したファイルの名前、あなたのメモを、読めるファイルとJSONで書き出します。エクスポートできるのはあなただけです。</string>
@@ -2397,6 +2398,7 @@
     <string name="settings_delete_account_confirm_with">%1$sで確認します。他のデバイスもサインアウトされます。</string>
     <string name="settings_delete_account_connections_left">tafsは消去されましたが、接続はまだ消去されていません。%1$s</string>
     <string name="settings_delete_account_deleting">削除しています…</string>
+    <string name="settings_delete_account_export_first">アカウントを削除すると、チャットとメモはエクスポートできなくなります。</string>
     <string name="settings_delete_account_goes_cards">Cardとキー</string>
     <string name="settings_delete_account_goes_records">KIFFの記録（30日後）</string>
     <string name="settings_delete_account_goes_sign_ins">アプリのサインイン</string>

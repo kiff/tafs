@@ -15,6 +15,7 @@
   "settings.delete_account.confirm_with": "Potvrdíte přes {biometry}. Odhlásí se i ostatní zařízení.",
   "settings.delete_account.connections_left": "Vaše tafy jsou vymazané, ale vaše připojení zatím ne. {why}",
   "settings.delete_account.deleting": "Mažu…",
+  "settings.delete_account.export_first": "Po smazání účtu už chaty a poznámky exportovat nejde.",
   "settings.delete_account.goes_cards": "Card a klíče",
   "settings.delete_account.goes_records": "Záznamy KIFF, po 30 dnech",
   "settings.delete_account.goes_sign_ins": "Přihlášení do aplikací",

@@ -1536,6 +1536,7 @@
     <string name="error_signed_out">KIFF-dən çıxış etdiniz. Yenidən daxil olun.</string>
     <string name="error_slow_down">KIFF-dən çox tez-tez soruşduq; yavaşlayırıq.</string>
     <string name="error_youre_signed_out">Çıxış etmisiniz. Yenidən daxil olun.</string>
+    <string name="export_kiff_export">Card-lar, qərarlar və qeydlər KIFF-in ixracındadır. Onu admin %1$s ünvanından endirir.</string>
     <string name="export_not_exported">Söhbətləriniz ixrac edilmədi. %1$s</string>
     <string name="export_not_offered">Fayllar bu telefonda saxlanıla bilmədi. Bir az yer boşaldın, sonra yenidən cəhd edin.</string>
     <string name="export_own_chats_each_taf_coach">Hər taf-la, o cümlədən Coach-la öz söhbətləriniz, əlavə etdiyiniz faylların adları və qeydləriniz, oxunaqlı fayl və JSON şəklində. Onları yalnız siz ixrac edə bilərsiniz.</string>
@@ -2469,6 +2470,7 @@
     <string name="settings_delete_account_confirm_with">Siz təsdiq edirsiniz: %1$s. Digər cihazlar da çıxış edir.</string>
     <string name="settings_delete_account_connections_left">Taf-larınız silindi, amma qoşulmalarınız hələ silinməyib. %1$s</string>
     <string name="settings_delete_account_deleting">Silinir…</string>
+    <string name="settings_delete_account_export_first">Hesab silindikdən sonra söhbətlərinizi və qeydlərinizi ixrac etmək mümkün deyil.</string>
     <string name="settings_delete_account_goes_cards">Card-lar və açarlar</string>
     <string name="settings_delete_account_goes_records">KIFF qeydləri, 30 gündən sonra</string>
     <string name="settings_delete_account_goes_sign_ins">Tətbiq girişləri</string>

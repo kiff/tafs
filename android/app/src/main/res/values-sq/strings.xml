@@ -1536,6 +1536,7 @@
     <string name="error_signed_out">Dolët nga KIFF. Hyni sërish.</string>
     <string name="error_slow_down">I kërkuat KIFF shumë shpesh; po ngadalësohet.</string>
     <string name="error_youre_signed_out">Keni dalë nga llogaria. Hyni sërish.</string>
+    <string name="export_kiff_export">Card-et, vendimet dhe regjistrat janë në eksportin e KIFF. Një administrator e shkarkon te %1$s.</string>
     <string name="export_not_exported">Bisedat tuaja nuk u eksportuan. %1$s</string>
     <string name="export_not_offered">Skedarët nuk u ruajtën dot në këtë telefon. Lironi pak hapësirë, pastaj provoni sërish.</string>
     <string name="export_own_chats_each_taf_coach">Bisedat tuaja me secilin taf, përfshirë ato të Coach, emrat e skedarëve që keni bashkëngjitur dhe shënimet tuaja, si skedar i lexueshëm dhe si JSON. Vetëm ju mund t\'i eksportoni.</string>
@@ -2469,6 +2470,7 @@
     <string name="settings_delete_account_confirm_with">Konfirmoni me: %1$s. Edhe pajisjet e tjera dalin.</string>
     <string name="settings_delete_account_connections_left">Tafs-et tuaj u fshinë, por lidhjet tuaja ende jo. %1$s</string>
     <string name="settings_delete_account_deleting">Po fshihet…</string>
+    <string name="settings_delete_account_export_first">Pasi llogaria fshihet, bisedat dhe shënimet tuaja nuk mund të eksportohen më.</string>
     <string name="settings_delete_account_goes_cards">Card-et dhe çelësat</string>
     <string name="settings_delete_account_goes_records">Regjistrat e KIFF, pas 30 ditësh</string>
     <string name="settings_delete_account_goes_sign_ins">Hyrjet e aplikacioneve</string>

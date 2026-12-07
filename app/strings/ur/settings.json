@@ -15,6 +15,7 @@
   "settings.delete_account.confirm_with": "آپ {biometry} سے تصدیق کرتے ہیں۔ دوسری ڈیوائسز بھی سائن آؤٹ ہو جاتی ہیں۔",
   "settings.delete_account.connections_left": "آپ کے tafs مٹا دیے گئے، مگر آپ کے کنکشنز ابھی نہیں۔ {why}",
   "settings.delete_account.deleting": "حذف ہو رہا ہے…",
+  "settings.delete_account.export_first": "اکاؤنٹ حذف ہونے کے بعد آپ کی چیٹس اور نوٹس ایکسپورٹ نہیں کیے جا سکتے۔",
   "settings.delete_account.goes_cards": "Cards اور کلیدیں",
   "settings.delete_account.goes_records": "KIFF ریکارڈز، 30 دن بعد",
   "settings.delete_account.goes_sign_ins": "ایپ سائن اِنز",

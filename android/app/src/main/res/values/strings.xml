@@ -1536,6 +1536,7 @@
     <string name="error_signed_out">Signed out of KIFF. Sign in again.</string>
     <string name="error_slow_down">Asked KIFF too often; slowing down.</string>
     <string name="error_youre_signed_out">You\'re signed out. Sign in again.</string>
+    <string name="export_kiff_export">Cards, decisions and records are in KIFF\'s export. An admin downloads it at %1$s.</string>
     <string name="export_not_exported">Your chats weren\'t exported. %1$s</string>
     <string name="export_not_offered">The files couldn\'t be saved on this phone. Free up some space, then try again.</string>
     <string name="export_own_chats_each_taf_coach">Your own chats with each taf, Coach\'s included, the names of the files you attached, and your notes, as a readable file and as JSON. Only you can export them.</string>
@@ -2469,6 +2470,7 @@
     <string name="settings_delete_account_confirm_with">You confirm with %1$s. Other devices sign out too.</string>
     <string name="settings_delete_account_connections_left">Your tafs are erased, but your connections aren\'t yet. %1$s</string>
     <string name="settings_delete_account_deleting">Deleting…</string>
+    <string name="settings_delete_account_export_first">Your chats and notes can\'t be exported once the account is deleted.</string>
     <string name="settings_delete_account_goes_cards">Cards and keys</string>
     <string name="settings_delete_account_goes_records">KIFF records, after 30 days</string>
     <string name="settings_delete_account_goes_sign_ins">App sign-ins</string>

@@ -1536,6 +1536,7 @@
     <string name="error_signed_out">Sessão do KIFF encerrada. Entre novamente.</string>
     <string name="error_slow_down">Demasiados pedidos ao KIFF; a abrandar.</string>
     <string name="error_youre_signed_out">A sua sessão foi encerrada. Entre novamente.</string>
+    <string name="export_kiff_export">Os Cards, as decisões e os registros estão na exportação do KIFF. Um administrador a baixa em %1$s.</string>
     <string name="export_not_exported">Os seus chats não foram exportados. %1$s</string>
     <string name="export_not_offered">Não foi possível salvar os arquivos neste telefone. Libere algum espaço e tente novamente.</string>
     <string name="export_own_chats_each_taf_coach">Os seus chats com cada taf, incluindo os do Coach, os nomes dos arquivos que anexou e as suas notas, em um arquivo legível e em JSON. Só você os pode exportar.</string>
@@ -2469,6 +2470,7 @@
     <string name="settings_delete_account_confirm_with">Você confirma com %1$s. A sessão também é encerrada nos outros dispositivos.</string>
     <string name="settings_delete_account_connections_left">Os seus tafs foram apagados, mas as suas conexões ainda não. %1$s</string>
     <string name="settings_delete_account_deleting">Excluindo…</string>
+    <string name="settings_delete_account_export_first">Depois que a conta for excluída, seus chats e notas não podem mais ser exportados.</string>
     <string name="settings_delete_account_goes_cards">Cards e chaves</string>
     <string name="settings_delete_account_goes_records">Registros do KIFF, após 30 dias</string>
     <string name="settings_delete_account_goes_sign_ins">Logins dos apps</string>

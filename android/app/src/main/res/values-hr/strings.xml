@@ -1588,6 +1588,7 @@
     <string name="error_signed_out">Odjavljeni ste iz KIFF-a. Prijavite se ponovno.</string>
     <string name="error_slow_down">KIFF je pitan prečesto; usporavanje.</string>
     <string name="error_youre_signed_out">Odjavljeni ste. Prijavite se ponovno.</string>
+    <string name="export_kiff_export">Cardovi, odluke i zapisi nalaze se u KIFF-ovu izvozu. Administrator ga preuzima na %1$s.</string>
     <string name="export_not_exported">Vaši razgovori nisu izvezeni. %1$s</string>
     <string name="export_not_offered">Datoteke nije bilo moguće spremiti na ovaj telefon. Oslobodite malo prostora pa pokušajte ponovno.</string>
     <string name="export_own_chats_each_taf_coach">Vaši razgovori sa svakim tafom, uključujući Coachove, nazivi datoteka koje ste priložili i vaše bilješke, kao čitljiva datoteka i kao JSON. Samo ih vi možete izvesti.</string>
@@ -2541,6 +2542,7 @@
     <string name="settings_delete_account_confirm_with">Potvrđujete: %1$s. Ostali se uređaji također odjavljuju.</string>
     <string name="settings_delete_account_connections_left">Vaši su tafovi izbrisani, ali vaše veze još nisu. %1$s</string>
     <string name="settings_delete_account_deleting">Brisanje…</string>
+    <string name="settings_delete_account_export_first">Nakon brisanja računa vaši se razgovori i bilješke više ne mogu izvesti.</string>
     <string name="settings_delete_account_goes_cards">Cardovi i ključevi</string>
     <string name="settings_delete_account_goes_records">KIFF-ovi zapisi, nakon 30 dana</string>
     <string name="settings_delete_account_goes_sign_ins">Prijave u aplikacije</string>

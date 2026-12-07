@@ -1536,6 +1536,7 @@
     <string name="error_signed_out">Kijelentkeztél a KIFF-ből. Jelentkezz be újra.</string>
     <string name="error_slow_down">Túl gyakran kérdeztük a KIFF-et; lassítunk.</string>
     <string name="error_youre_signed_out">Kijelentkeztél. Jelentkezz be újra.</string>
+    <string name="export_kiff_export">A Cardok, a döntések és a nyilvántartás a KIFF exportjában vannak. Egy adminisztrátor tölti le: %1$s.</string>
     <string name="export_not_exported">A csevegéseid exportálása nem sikerült. %1$s</string>
     <string name="export_not_offered">A fájlokat nem sikerült menteni erre a telefonra. Szabadíts fel helyet, majd próbáld újra.</string>
     <string name="export_own_chats_each_taf_coach">A saját csevegéseid minden taffal, a Coach-csal is, a csatolt fájlok nevei és a jegyzeteid, olvasható fájlként és JSON-ként. Csak te exportálhatod őket.</string>
@@ -2469,6 +2470,7 @@
     <string name="settings_delete_account_confirm_with">Ezzel erősíted meg: %1$s. A többi eszköz is kijelentkezik.</string>
     <string name="settings_delete_account_connections_left">A tafjaid törölve, de a kapcsolataid még nem. %1$s</string>
     <string name="settings_delete_account_deleting">Törlés…</string>
+    <string name="settings_delete_account_export_first">A fiók törlése után a csevegéseid és jegyzeteid már nem exportálhatók.</string>
     <string name="settings_delete_account_goes_cards">Cardok és kulcsok</string>
     <string name="settings_delete_account_goes_records">KIFF-nyilvántartás, 30 nap után</string>
     <string name="settings_delete_account_goes_sign_ins">Alkalmazás-bejelentkezések</string>

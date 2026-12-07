@@ -1,4 +1,5 @@
 {
+  "export.kiff_export": "Card、決定、記録はKIFFのエクスポートに含まれます。管理者が {page} からダウンロードします。",
   "export.not_exported": "チャットはエクスポートされませんでした。{why}",
   "export.not_offered": "このスマートフォンにファイルを保存できませんでした。空き容量を増やしてから、もう一度お試しください。",
   "export.own_chats_each_taf_coach": "各tafとのあなたのチャット（Coachを含む）、添付したファイルの名前、あなたのメモを、読めるファイルとJSONで書き出します。エクスポートできるのはあなただけです。",

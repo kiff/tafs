@@ -1484,6 +1484,7 @@
     <string name="error_signed_out">ออกจากระบบ KIFF แล้ว เข้าสู่ระบบอีกครั้ง</string>
     <string name="error_slow_down">ถาม KIFF บ่อยเกินไป กำลังชะลอ</string>
     <string name="error_youre_signed_out">คุณออกจากระบบแล้ว เข้าสู่ระบบอีกครั้ง</string>
+    <string name="export_kiff_export">Card การตัดสินใจ และบันทึก อยู่ในข้อมูลส่งออกของ KIFF ผู้ดูแลระบบดาวน์โหลดได้ที่ %1$s</string>
     <string name="export_not_exported">ยังไม่ได้ส่งออกแชตของคุณ %1$s</string>
     <string name="export_not_offered">บันทึกไฟล์บนโทรศัพท์เครื่องนี้ไม่ได้ ลองเพิ่มพื้นที่ว่างแล้วลองอีกครั้ง</string>
     <string name="export_own_chats_each_taf_coach">แชตของคุณเองกับแต่ละ taf รวมถึง Coach ชื่อไฟล์ที่คุณแนบ และบันทึกของคุณ ในรูปแบบไฟล์ที่อ่านได้และ JSON มีเพียงคุณเท่านั้นที่ส่งออกได้</string>
@@ -2397,6 +2398,7 @@
     <string name="settings_delete_account_confirm_with">คุณยืนยันด้วย %1$s อุปกรณ์อื่นจะออกจากระบบด้วย</string>
     <string name="settings_delete_account_connections_left">ลบ taf ของคุณแล้ว แต่ยังไม่ได้ลบการเชื่อมต่อ %1$s</string>
     <string name="settings_delete_account_deleting">กำลังลบ…</string>
+    <string name="settings_delete_account_export_first">เมื่อลบบัญชีแล้ว จะส่งออกแชตและบันทึกของคุณไม่ได้</string>
     <string name="settings_delete_account_goes_cards">Card และกุญแจ</string>
     <string name="settings_delete_account_goes_records">บันทึกของ KIFF หลังจาก 30 วัน</string>
     <string name="settings_delete_account_goes_sign_ins">การเข้าสู่ระบบของแอป</string>

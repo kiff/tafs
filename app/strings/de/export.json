@@ -1,4 +1,5 @@
 {
+  "export.kiff_export": "Cards, Entscheidungen und Aufzeichnungen sind in KIFFs Export. Ein Admin lädt ihn unter {page} herunter.",
   "export.not_exported": "Deine Chats wurden nicht exportiert. {why}",
   "export.not_offered": "Die Dateien konnten auf diesem Telefon nicht gespeichert werden. Schaffe etwas Platz und versuch es dann erneut.",
   "export.own_chats_each_taf_coach": "Deine eigenen Chats mit jedem taf, die mit Coach eingeschlossen, die Namen der Dateien, die du angehängt hast, und deine Notizen, als lesbare Datei und als JSON. Nur du kannst sie exportieren.",

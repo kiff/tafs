@@ -15,6 +15,7 @@
   "settings.delete_account.confirm_with": "Konfirmoni me: {biometry}. Edhe pajisjet e tjera dalin.",
   "settings.delete_account.connections_left": "Tafs-et tuaj u fshinë, por lidhjet tuaja ende jo. {why}",
   "settings.delete_account.deleting": "Po fshihet…",
+  "settings.delete_account.export_first": "Pasi llogaria fshihet, bisedat dhe shënimet tuaja nuk mund të eksportohen më.",
   "settings.delete_account.goes_cards": "Card-et dhe çelësat",
   "settings.delete_account.goes_records": "Regjistrat e KIFF, pas 30 ditësh",
   "settings.delete_account.goes_sign_ins": "Hyrjet e aplikacioneve",

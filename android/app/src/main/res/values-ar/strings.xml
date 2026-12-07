@@ -1744,6 +1744,7 @@
     <string name="error_signed_out">تم تسجيل الخروج من KIFF. سجّل الدخول مرة أخرى.</string>
     <string name="error_slow_down">تم سؤال KIFF كثيرًا؛ جارٍ التباطؤ.</string>
     <string name="error_youre_signed_out">لقد سجّلت الخروج. سجّل الدخول مرة أخرى.</string>
+    <string name="export_kiff_export">الـ Cards والقرارات والسجلات في تصدير KIFF. يحمّله مسؤول من %1$s.</string>
     <string name="export_not_exported">لم يتم تصدير محادثاتك. %1$s</string>
     <string name="export_not_offered">تعذّر حفظ الملفات على هذا الهاتف. حرّر بعض المساحة ثم حاول مرة أخرى.</string>
     <string name="export_own_chats_each_taf_coach">محادثاتك مع كل taf، بما فيها محادثات Coach، وأسماء الملفات التي أرفقتها، وملاحظاتك، كملف مقروء وبصيغة JSON. لا يستطيع تصديرها غيرك.</string>
@@ -2757,6 +2758,7 @@
     <string name="settings_delete_account_confirm_with">تؤكد بـ %1$s. وتُسجَّل الخروج من الأجهزة الأخرى أيضًا.</string>
     <string name="settings_delete_account_connections_left">حُذفت tafs لديك، لكن اتصالاتك لم تُحذف بعد. %1$s</string>
     <string name="settings_delete_account_deleting">جارٍ الحذف…</string>
+    <string name="settings_delete_account_export_first">لا يمكن تصدير محادثاتك وملاحظاتك بعد حذف الحساب.</string>
     <string name="settings_delete_account_goes_cards">الـ Cards والمفاتيح</string>
     <string name="settings_delete_account_goes_records">سجلات KIFF، بعد 30 يومًا</string>
     <string name="settings_delete_account_goes_sign_ins">تسجيلات الدخول إلى التطبيقات</string>

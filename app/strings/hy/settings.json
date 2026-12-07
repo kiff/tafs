@@ -15,6 +15,7 @@
   "settings.delete_account.confirm_with": "Հաստատում եք՝ {biometry}։ Մյուս սարքերը նույնպես դուրս են գալիս։",
   "settings.delete_account.connections_left": "Ձեր taf-երը ջնջվեցին, բայց ձեր կապերը դեռ ոչ։ {why}",
   "settings.delete_account.deleting": "Ջնջվում է…",
+  "settings.delete_account.export_first": "Հաշիվը ջնջելուց հետո ձեր զրույցներն ու նշումները հնարավոր չէ արտահանել։",
   "settings.delete_account.goes_cards": "Card-երը և բանալիները",
   "settings.delete_account.goes_records": "KIFF-ի գրառումները՝ 30 օր հետո",
   "settings.delete_account.goes_sign_ins": "Հավելվածների մուտքերը",

@@ -1592,6 +1592,7 @@ object Words {
     val youreSignedOut: String get() = Res.s(R.string.error_youre_signed_out)
   }
   object Export {
+    fun kiffExport(page: String): String = Res.s(R.string.export_kiff_export, page)
     fun notExported(why: String): String = Res.s(R.string.export_not_exported, why)
     val notOffered: String get() = Res.s(R.string.export_not_offered)
     val ownChatsEachTafCoach: String get() = Res.s(R.string.export_own_chats_each_taf_coach)
@@ -2640,6 +2641,7 @@ object Words {
       fun confirmWith(biometry: String): String = Res.s(R.string.settings_delete_account_confirm_with, biometry)
       fun connectionsLeft(why: String): String = Res.s(R.string.settings_delete_account_connections_left, why)
       val deleting: String get() = Res.s(R.string.settings_delete_account_deleting)
+      val exportFirst: String get() = Res.s(R.string.settings_delete_account_export_first)
       val goesCards: String get() = Res.s(R.string.settings_delete_account_goes_cards)
       val goesRecords: String get() = Res.s(R.string.settings_delete_account_goes_records)
       val goesSignIns: String get() = Res.s(R.string.settings_delete_account_goes_sign_ins)
