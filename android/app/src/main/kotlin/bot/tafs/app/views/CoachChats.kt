@@ -303,23 +303,46 @@ fun CoachLines(lines: List<TafsCloud.CoachLine>) {
 }
 
 /**
- * Coach's tools still to give, as tafs cloud reads them from KIFF (docs/coach.md): each connection's line and Coach's Card in
- * KIFF's own words, read before the one confirmation that gives them. A name a vendor's tool holds, or KIFF not answering,
- * says so instead. Nothing shows once they're given.
+ * Coach's tools still to give, as a Needs you card at the top of Coach (docs/coach.md, "Coach's tools as a needs-you card"):
+ * the step's title and intro in tafs cloud's words, Give Coach its tools behind its own fingerprint, and Each tool and its
+ * limits, which opens the step with every tool and Coach's Card in KIFF's words. It shows whenever the tools aren't given,
+ * with or without a plan, and nothing in a purchase opens it. Nothing shows once they're given.
  */
 @Composable
-fun CoachToolsRow(state: AppState, onOpen: () -> Unit) {
+fun CoachToolsCard(state: AppState, actions: CoachChatActions, onOpen: () -> Unit) {
   val tools = state.coachTools ?: return
   if (tools.state == "given") return
-  // One line above the conversation, never the step itself: the box keeps its room, keyboard open or not.
-  Row(
-    Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping(onClickLabel = Words.Coach.Tools.title, onClick = onOpen).padding(horizontal = 16.dp),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Text(tools.step?.row?.ifBlank { null } ?: Words.Coach.Tools.title, style = scaled(14, FontWeight.SemiBold, Theme.amberText), maxLines = 1, modifier = Modifier.weight(1f))
-    bot.tafs.app.design.Caret(forward(), scaled(20, color = Theme.dim))
+  val step = tools.step
+  fun said(server: String?, own: String) = server?.ifBlank { null } ?: own
+  val scope = rememberCoroutineScope()
+  var giving by remember { mutableStateOf(false) }
+  bot.tafs.app.design.Panel(Modifier.padding(horizontal = 12.dp, vertical = 4.dp).testTag(COACH_TOOLS_CARD), stroke = Theme.amber.copy(alpha = 0.45f)) {
+    bot.tafs.app.design.Eyebrow(Words.Chat.needsYou, Theme.amberText)
+    Text(said(step?.title, Words.Coach.Tools.title), style = scaled(17, FontWeight.SemiBold, Theme.ink))
+    step?.intro?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(14, color = Theme.soft)) }
+    // The button gives where the step itself would (the connections' batch is there to sign); otherwise it opens the step.
+    val givesHere = tools.toGive && tools.connect != null
+    bot.tafs.app.design.PrimaryButton(
+      if (giving) Words.Coach.Tools.giving else said(step?.give, Words.Coach.Tools.give),
+      {
+        if (!givesHere) onOpen() else {
+          giving = true
+          scope.launch { actions.giveTools(); giving = false }
+        }
+      },
+      enabled = !giving, modifier = Modifier.fillMaxWidth().padding(top = 6.dp).confirms(),
+    )
+    Text(
+      said(step?.details, Words.Coach.Tools.title),
+      style = scaled(14, FontWeight.SemiBold, Theme.amberText),
+      modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping(onClick = onOpen).padding(vertical = 10.dp).testTag(COACH_TOOLS_DETAILS),
+    )
+    state.coachToolsError?.let { Text(it, style = scaled(13, color = Theme.no)) }
   }
 }
+
+const val COACH_TOOLS_CARD = "coach.tools.card"
+const val COACH_TOOLS_DETAILS = "coach.tools.details"
 
 /**
  * Coach's tools as a step of their own (docs/coach.md): what tafs cloud says is still to give, the connections in its words and

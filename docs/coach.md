@@ -593,8 +593,8 @@ reads the conversation again. A card it still shows waiting says "Your answer wa
 silent return to its buttons. On 7 Dec a sign-in that worked answered an older card already answered "Not now", was refused,
 and left the new card on "Sign in". The iPhone follows.
 
-**The tools row after the first start (Android).** Once the one-fingerprint start has made Coach, the start's own tools no
-longer stand for Coach's: the tools row draws only from `/v1/setup` read after the start, and a read that fails draws none. On
+**The tools card after the first start (Android).** Once the one-fingerprint start has made Coach, the start's own tools no
+longer stand for Coach's: the tools card draws only from `/v1/setup` read after the start, and a read that fails draws none. On
 7 Dec "Coach's tools are waiting for you · Give them" stayed for two minutes after a start that had given them.
 
 
@@ -917,9 +917,16 @@ tools are `to_give` (`coachToolsStep` in `coach.ts`):
   strong biometric never reaches the step: Coach says it can't approve yet, with Open Settings and Check again.
 - **One confirmation** gives the tools on either phone. The words never name a biometric (fingerprint,
   Face ID): the phone knows which it asks for, and tafs cloud doesn't.
-- **Buttons:** `give` and `not_now`. After **Not now**, the Coach screen keeps one line, `row`, which
-  opens the same step. It's never a panel above the conversation. When only Cards for tools Coach gained
-  since are missing (every tool connected), `row` says so: "Coach has new tools: approve their limits".
+- **Buttons:** `give` and `not_now`. After **Not now**, the iPhone's Coach screen keeps one line, `row`, which
+  opens the same step. When only Cards for tools Coach gained since are missing (every tool connected), `row` says so:
+  "Coach has new tools: approve their limits". `row` stays served for apps that draw it.
+- **Coach's tools as a needs-you card (Android, the owner's yes to work#536 on 7 Dec).** While `state` isn't `given`, Android
+  draws a Needs you card at the top of Coach, above the conversation and its suggestions, never among them
+  (`CoachToolsCard`, `CoachToolsCardTest`). It shows the app's own "Needs you", then the step's `title`, `intro`, `give` as a
+  filled button and `details`, which opens the step with every tool and Coach's Card in KIFF's words. It needs no new served
+  words. The button gives in place, behind the one confirmation, where the step itself would give (`state` `to_give` with
+  the connections' batch). Otherwise, when only Cards for newer tools are missing, it opens the step. It doesn't depend on a
+  plan, and no purchase screen opens it. The box's locked line stays as it is. The iPhone and the desktops follow.
 - **An account that has Coach, with tools and Cards missing** (`TAFS_COACH_START_ONE=on`): `tools` also
   carries `scheme: "kiff.requests.v1"` and `requests`, the tools batch (`connect`) and the Cards' draft
   for Coach's own agent (`draft`), worded by KIFF's gateway over the tools the batch would connect and
