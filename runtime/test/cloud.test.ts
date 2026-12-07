@@ -9,7 +9,7 @@ import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { AgentsError, type SessionEvent } from "../src/cloud/agents.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
-import { START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords } from "../src/cloud/handler.js";
+import { START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords } from "../src/cloud/handler.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, keys as coachKeys, REPLACES_LINE, TOOLS } from "../src/cloud/coach.js";
@@ -3764,6 +3764,24 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
 
   // Customer zero B9 (7 Dec): "Every weekday at 9:00" came out "works from its chat". A job at set times on its own (a
   // reminder, a summary of what it reads) is timed: it runs at its times with no read to check first, at most once an hour.
+  // How a timed taf's firings a day are counted (minutes × hours for each cron, summed): hour lists, ranges and steps read
+  // as cron does, and one not understood counts as too many.
+  it("counts a cron's firings a day from its minutes and hours, lists, ranges and steps", () => {
+    expect(firingsADay(["0 9 * * 1-5"])).toBe(1);
+    expect(firingsADay(["0 9-17 * * *"])).toBe(9);
+    expect(firingsADay(["0 */6 * * *"])).toBe(4);
+    expect(firingsADay(["0 8/4 * * *"])).toBe(4);
+    expect(firingsADay(["0 8,12,18 * * *"])).toBe(3);
+    expect(firingsADay(["0 * * * *"])).toBe(24);
+    expect(firingsADay(["0,30 * * * *"])).toBe(48);
+    expect(firingsADay(["0 * * * *", "30 9 * * *"])).toBe(25);
+    expect(firingsADay(["0 9-17/2 * * *"])).toBe(5);
+    expect(firingsADay(["0 MON * * *"])).toBeUndefined();
+    expect(firingsADay(["0 25 * * *"])).toBeUndefined();
+    expect(firingsADay(["0 17-9 * * *"])).toBeUndefined();
+    expect(TIMED_FIRINGS_A_DAY).toBe(24);
+  });
+
   it("starts a timed job of its own on its schedule with no check, at most once an hour", async () => {
     const w = world();
     w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
@@ -3796,6 +3814,11 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
       expect(refused.body.error).toContain("at most 24 times a day");
     }
     expect((await dial([{ kind: "schedule", form: "times_a_day", times: ["09:00", "17:00"] }])).status).toBe(200);
+    // At the boundary: every hour on the hour is 24 a day, accepted; one more timetable makes 25, refused.
+    expect((await dial([{ kind: "schedule", form: "every", every_minutes: 60 }])).status).toBe(200);
+    const over = await dial([{ kind: "schedule", form: "every", every_minutes: 60 }, { kind: "schedule", form: "daily", at: "09:30" }]);
+    expect(over.status).toBe(400);
+    expect(over.body.error).toContain("at most 24 times a day");
   });
 
   it("starts a taf whose tools can't find its work with no running schedule and no first run (kiff/tafs#138)", async () => {
