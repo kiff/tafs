@@ -99,5 +99,19 @@ class TafResultVectorTest {
     assertNull(RunResult.read(buildJsonObject { put("at", "2026-12-07T08:00:00Z"); put("state", "done") }))
   }
 
+  /** A done run with neither a result nor an answer has nothing to show; any other state, or an answer, does. */
+  @Test fun aDoneRunWithNothingIsEmpty() {
+    fun run(state: String, answer: String? = null) = RunResult.read(buildJsonObject {
+      put("id", "result.r"); put("at", "2026-12-07T08:00:00Z"); put("state", state); answer?.let { put("answer", it) }
+    })!!
+    assertTrue(run("done").empty)
+    assertTrue(!run("done", answer = "Two emails.").empty)
+    // A blank answer is none: the reader trims it away.
+    assertTrue(run("done", answer = "   ").empty)
+    assertTrue(!run("stopped").empty)
+    assertTrue(!run("working").empty)
+    assertTrue(!run("waiting").empty)
+  }
+
   private fun <T> assertNotNullAnd(what: String, value: T?): T { assertNotNull(what, value); return value!! }
 }

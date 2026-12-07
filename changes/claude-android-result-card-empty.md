@@ -1,0 +1,1 @@
+- **Android: a finished run with nothing to show draws no card in the chat**, rather than an empty one.
