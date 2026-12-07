@@ -15,7 +15,7 @@ export function fileNameOf(name: string): string {
   return [...cleaned].slice(0, 80).join("").trim() || "taf";
 }
 
-/** What README.txt says, in English until its words are written in every language (legal-i18n). */
+/** What README.txt says, in English until its words are written in every language. It says no more than tafs Privacy does. */
 export const README_EN = [
   "Your tafs data",
   "",
@@ -24,8 +24,8 @@ export const README_EN = [
   "tafs/items.json   the items you can see, each with its earlier versions",
   "tafs/doors/   the cases at the doors of the tafs you manage",
   "",
-  "Not in this download: keys, tokens and secrets; sealed chat reads, which end within 4 hours; logs, kept 30 days with no",
-  "message bodies; and our AI provider's own copy, kept under its own terms (see /subprocessors).",
+  "Not in this download: keys, tokens and secrets; service logs, kept 30 days; and our AI provider's own copy, kept under",
+  "its own terms (see /subprocessors).",
   "For anything not in this download, write to the privacy contact on kiff.dev/privacy.",
 ].join("\n");
 
