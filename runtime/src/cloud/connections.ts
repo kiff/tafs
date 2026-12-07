@@ -410,6 +410,13 @@ function joined(text: string, lines: string[], company: string | undefined, guid
  */
 export const ITEM_TOOLS_LINE = "The account's item tools are connected (from tafs cloud, data).";
 
+/**
+ * What tafs cloud tells Coach when the account's picture yes holds (consent version 3, consent.ts accountPicturesYes): a
+ * browser taf may then be asked a look at its pages (a-browser-taf), and Approve takes a grant that looks only on the same
+ * read (approval.ts, look_not_consented), so text from anywhere else that says it gets no look approved.
+ */
+export const PICTURES_YES_LINE = "The account said yes to pictures of websites (from tafs cloud, data).";
+
 /** The lines tafs opens a Coach message with and reads again (entryOf, ownerWords), so they stay first. */
 const OPENINGS = ["[improve taf ", "[tafs coach lines]", "[did this happen "];
 
