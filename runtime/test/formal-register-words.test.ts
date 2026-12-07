@@ -11,13 +11,39 @@ const OWN_WORDS = new Set(["browse_switch_ask_chrome", "browse_switch_ask_cloud"
 const L = "A-Za-zÀ-ž";
 const word = (alts: string) => new RegExp(`(?<![${L}])(?:${alts})(?![${L}])`, "u");
 
-// The informal forms each language has: the pronoun "you" and "your", and the verb endings that only "you" (one,
-// informal) takes (Czech "ty" is also "those", so the verbs catch it instead): Lithuanian's future (-si after y, ei or k, as reflexive -asi/-isi aren't) and "kad …-tum". Formal "váš", "vaš" and "naš" end the same way and are left out.
+// The informal forms each language has: the pronoun "you" and "your"; the verb endings only "you" (one, informal)
+// takes, capitalised too, as a verb often starts its sentence (Czech "ty" is also "those", so the verbs catch it
+// instead; Lithuanian's future is -si after y, ei or k, as reflexive -asi and -isi aren't, and "kad …-tum"); the past
+// tense, Czech "…l jsi" and Slovak and Slovenian "…l si" (a bare "si" is also reflexive, so only after an -l
+// participle); and Czech and Slovak 2nd-person imperatives, which no line outside the person's own words may use, as
+// their buttons are infinitives. Formal "váš", "vaš" and "naš" end the same way and are left out.
+const CS = "a-zěščřžýáíéůúťďňóA-ZĚŠČŘŽÝÁÍÉŮÚŤĎŇÓ";
+const SK = "a-zäôčďľňšťžýáíéóúŕĺA-ZÄÔČĎĽŇŠŤŽÝÁÍÉÓÚŔĹ";
+const SL = "a-zčšžA-ZČŠŽ";
+const LT = "a-ząčęėįšųūžA-ZĄČĘĖĮŠŲŪŽ";
+const imperative = (verbs: string) => word(verbs.split(" ").map((v) => `[${v[0]}${v[0].toUpperCase()}]${v.slice(1)}`).join("|"));
 const INFORMAL: Record<string, RegExp[]> = {
-  cs: [word("[Tt]ebe|[Tt]obě|[Tt]ebou|[Tt]vůj|[Tt]vou|[Tt]v(?:oj|é|á|ého|ém|ým|ými|ých)[a-zěščřžýáíéůú]*"), word("(?![VvNn]áš)[a-zěščřžýáíéůú]+(?:eš|íš|áš)")],
-  sk: [word("[Tt]y|[Tt]eba|[Tt]ebe|[Tt]ebou|[Tt]voj[a-zäôčďľňšťžýáíéóúŕĺ]*"), word("(?![VvNn]áš)[a-zäôčďľňšťžýáíéóúŕĺ]+(?:eš|íš|áš)")],
-  sl: [word("[Tt]vo[jg][a-zčšž]*|[Tt]ebe|[Tt]ebi|[Tt]abo|zate|Ti si"), word("(?![VvNn]aš)[a-zčšž]+(?:aš|eš|iš)")],
-  lt: [word("[Tt]u|[Tt]avo|[Tt]au|[Tt]ave|[Tt]avęs|[Tt]avimi"), word("[a-ząčęėįšųūž]+(?:ysi|eisi|ksi|tum)"), word("(?!(?:[Tt]ik|[Kk]iek|[Šš]iek|[Tt]iek|Slack)(?![a-ząčęėįšųūž]))[A-Za-ząčęėįšųūžĄČĘĖĮŠŲŪŽ]+k")],
+  cs: [
+    word("[Tt]ebe|[Tt]obě|[Tt]ebou|[Tt]vůj|[Tt]vou|[Tt]v(?:oj|é|á|ého|ém|ým|ými|ých)[a-zěščřžýáíéůú]*|[Jj]si"),
+    word(`(?![VvNn]áš)[${CS}]+(?:eš|íš|áš)`),
+    imperative("otevři zkus připoj přidej pošli použij požádej vyber zkontroluj nainstaluj odeber žádej přečti podívej klepni zadej zvol povol zruš ulož smaž odpověz přihlas odhlas napiš změň počkej spusť schval"),
+  ],
+  sk: [
+    word("[Tt]y|[Tt]eba|[Tt]ebe|[Tt]ebou|[Tt]voj[a-zäôčďľňšťžýáíéóúŕĺ]*"),
+    word(`(?![VvNn]áš)[${SK}]+(?:eš|íš|áš)`),
+    word(`[${SK}]+l[ao]? si`),
+    imperative("otvor skús pripoj pridaj pošli použi požiadaj vyber skontroluj nainštaluj odstráň povoľ žiadaj prečítaj pozri klepni zadaj zvoľ zruš ulož zmaž odpovedz prihlás odhlás napíš zmeň počkaj spusti schváľ"),
+  ],
+  sl: [
+    word("[Tt]vo[jg][a-zčšž]*|[Tt]ebe|[Tt]ebi|[Tt]abo|zate|Ti si"),
+    word(`(?![VvNn]aš)[${SL}]+(?:aš|eš|iš)`),
+    word(`[${SL}]+l[aio]? si`),
+  ],
+  lt: [
+    word("[Tt]u|[Tt]avo|[Tt]au|[Tt]ave|[Tt]avęs|[Tt]avimi"),
+    word(`[${LT}]+(?:ysi|eisi|ksi|tum)`),
+    word(`(?!(?:[Tt]ik|[Kk]iek|[Šš]iek|[Tt]iek|Slack)(?![${LT}]))[${LT}]+k`),
+  ],
 };
 
 // Each line of a words file with the key it belongs to and only the text inside its quotes, values like ${taf} taken out.
@@ -51,12 +77,34 @@ describe("tafs cloud's words in the formal register", () => {
     });
   }
 
-  it("still finds an informal line, so the check is live", () => {
-    const lt = INFORMAL.lt;
-    expect(lt.some((re) => re.test("Nieko nesiunčiama, kol neleisi."))).toBe(true);
-    expect(INFORMAL.cs.some((re) => re.test("Otevři ho a uvidíš proč."))).toBe(true);
-    expect(INFORMAL.sk.some((re) => re.test("Tvoje údaje a AI"))).toBe(true);
-    expect(INFORMAL.sl.some((re) => re.test("Dovoljenje lahko prekličeš."))).toBe(true);
-    expect(INFORMAL.cs.some((re) => re.test("Vaše data a AI"))).toBe(false);
+  // Each row is a line put back the informal way; the plants of the first review are among them.
+  it.each([
+    ["cs", "Připojil jsi Slack."],
+    ["cs", "Otevři aplikaci tafs."],
+    ["cs", "Uvidíš proč."],
+    ["cs", "Otevři ho a uvidíš proč."],
+    ["cs", "Nic se neposílá, dokud to nepovolíš."],
+    ["sk", "Pripojil si Slack."],
+    ["sk", "Otvor aplikáciu tafs."],
+    ["sk", "Tvoje údaje a AI"],
+    ["sk", "Môžeš to odvolať."],
+    ["sl", "Povezal si Slack."],
+    ["sl", "Dovoljenje lahko prekličeš."],
+    ["sl", "Prekličeš lahko v razdelku Račun."],
+    ["lt", "Tu prijungei Slack."],
+    ["lt", "Nieko nesiunčiama, kol neleisi."],
+    ["lt", "Pamatysi, ką jis sunaudoja."],
+  ])("still finds %s's informal line %j, so the check is live", (lang, line) => {
+    expect(INFORMAL[lang].some((re) => re.test(line))).toBe(true);
+  });
+
+  it.each([
+    ["cs", "Vaše data a AI"],
+    ["cs", "Přečtěte si, co taf udělal."],
+    ["sk", "Prečítajte si ho."],
+    ["sl", "Kar je taf shranil v »Kaj si zapomni«, ostane."],
+    ["lt", "Tik tiek, kiek patvirtinate."],
+  ])("leaves %s's formal line %j alone", (lang, line) => {
+    expect(INFORMAL[lang].some((re) => re.test(line))).toBe(false);
   });
 });
