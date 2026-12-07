@@ -446,9 +446,14 @@ private fun VersionLine(live: Int?, onOpen: () -> Unit) {
   ) {
     Icon(painterResource(R.drawable.ic_history), contentDescription = null, tint = Theme.soft, modifier = Modifier.size(15.dp))
     Text(words, style = scaled(13, FontWeight.SemiBold, Theme.soft), maxLines = 1)
-    Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = Theme.dim, modifier = Modifier.size(12.dp))
+    // The text caret every row uses, chosen from this screen's direction as it's drawn. The auto-mirrored drawable here still
+    // drew "›" after Arabic words on one phone (178, an OPPO, also after a fresh start), where every text caret drew "‹".
+    bot.tafs.app.design.Caret(bot.tafs.app.design.forward(), scaled(13, FontWeight.SemiBold, Theme.dim), Modifier.testTag(VERSION_CARET))
   }
 }
+
+/** The version line's caret, for tests: it points towards the line's end in both directions. */
+internal const val VERSION_CARET = "version-caret"
 
 /**
  * The Activity of a taf tafs cloud doesn't run (the sample's, or an agent with Cards only): what waits for you, then its Record by

@@ -202,6 +202,46 @@ class WelcomeOnceTest {
     assertEquals(1, transport.requestsTo(seen).size)
   }
 
+  /**
+   * A new sign-in straight over a session, with no sign-out between: tafs cloud is asked again, for whoever signed in now.
+   * Fails when a sign-in keeps the last session's answer (plant: the sign-in's reset to Unread removed).
+   */
+  @Test fun aNewSignInOverASessionAsksAgain() = runTest {
+    transport.answer(route, 200, case("a later sign-in, on any device"))
+    transport.answer(route, 200, case("a person who hasn't seen it"))
+    val m = model()
+    m.loadWelcome()
+    assertEquals(Welcome.Skip, m.welcome.value)
+    m.useSession("at_2", "t_01")
+    runCurrent()
+    assertEquals(2, transport.requestsTo(route).size)
+    assertEquals(Welcome.Show, m.welcome.value)
+  }
+
+  /**
+   * The last account's answer, coming back after a new sign-in, never decides the new account's welcome: the sign-in cancels
+   * that decision, and a decision for an earlier account changes nothing. Fails when both guards are gone (plant: the
+   * sign-in's cancel and the account check removed); either one alone holds it.
+   */
+  @Test fun theLastAccountsLateAnswerDoesntDecideTheNextOnes() = runTest {
+    // In the order the reads come back: the last account's (show), then the new one's (not again).
+    transport.answer(route, 200, case("a person who hasn't seen it"))
+    transport.answer(route, 200, case("a later sign-in, on any device"))
+    val lastAccounts = transport.holdNext(route)
+    val m = model()
+    backgroundScope.launch { m.loadWelcome() }
+    runCurrent()
+    transport.hold(route)
+    backgroundScope.launch { m.useSession("at_2", "t_01") }
+    runCurrent()
+    lastAccounts.complete(Unit)
+    runCurrent()
+    assertEquals(Welcome.Unread, m.welcome.value)
+    transport.release(route)
+    runCurrent()
+    assertEquals(Welcome.Skip, m.welcome.value)
+  }
+
   /** Signing out forgets this session's answer: the next sign-in, maybe someone else's, asks tafs cloud again. */
   @Test fun signingOutAsksAgainAtTheNextSignIn() = runTest {
     transport.answer(route, 200, case("a later sign-in, on any device"))

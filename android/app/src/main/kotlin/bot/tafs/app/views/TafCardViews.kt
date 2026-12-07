@@ -239,9 +239,13 @@ fun CardBar(card: TafCard, count: Int, color: Color, revoked: Boolean = false, o
       )
       Text(details(card, count), style = scaled(12, color = Theme.dim), maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
-    Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = Theme.dim, modifier = Modifier.size(16.dp))
+    // The same text caret as every row's, not the auto-mirrored drawable (the version line's "›" on an Arabic phone).
+    bot.tafs.app.design.Caret(bot.tafs.app.design.forward(), scaled(18, FontWeight.SemiBold, Theme.dim), Modifier.testTag(CARD_BAR_CARET))
   }
 }
+
+/** The Card line's caret, for tests. */
+internal const val CARD_BAR_CARET = "card-bar-caret"
 
 /** The mark on a Card bar's small Card. */
 internal const val CARD_BAR_MARK = "card.bar.mark"

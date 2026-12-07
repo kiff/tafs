@@ -228,6 +228,26 @@ class TabletAccessibilityTest {
     compose.onNode(hasText(long.title, substring = true), useUnmergedTree = true).assertExists()
   }
 
+  /**
+   * A Card line's caret points towards the line's end: "›" left to right, "‹" right to left. Fails when it's a fixed glyph or goes
+   * back to the auto-mirrored drawable (plant: `Directions.forward(false)` in `CardBar`).
+   */
+  @Test fun aCardBarsCaretPointsTowardsTheLinesEnd() {
+    words()
+    val direction = androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.LayoutDirection.Ltr)
+    compose.setContent {
+      CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides direction.value) {
+        Column(Modifier.width(320.dp)) { bot.tafs.app.views.CardBar(card, 3, androidx.compose.ui.graphics.Color.Blue) {} }
+      }
+    }
+    val caret = { compose.onNode(hasTestTag(bot.tafs.app.views.CARD_BAR_CARET), useUnmergedTree = true) }
+    compose.waitForIdle()
+    caret().assert(hasText("›"))
+    direction.value = androidx.compose.ui.unit.LayoutDirection.Rtl
+    compose.waitForIdle()
+    caret().assert(hasText("‹"))
+  }
+
   /** The usual face, the face at twice the text size and a stack at twice: each Card's face, and the stack's foot below its front Card's. */
   private fun cards(): Triple<androidx.compose.ui.geometry.Rect, androidx.compose.ui.geometry.Rect, Float> {
     words()
