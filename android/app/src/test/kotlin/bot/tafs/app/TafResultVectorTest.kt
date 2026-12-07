@@ -106,6 +106,8 @@ class TafResultVectorTest {
     })!!
     assertTrue(run("done").empty)
     assertTrue(!run("done", answer = "Two emails.").empty)
+    // A blank answer is none: the reader trims it away.
+    assertTrue(run("done", answer = "   ").empty)
     assertTrue(!run("stopped").empty)
     assertTrue(!run("working").empty)
     assertTrue(!run("waiting").empty)
