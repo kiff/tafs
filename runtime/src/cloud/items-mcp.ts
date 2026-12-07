@@ -172,6 +172,36 @@ export function itemConnections(missing: typeof ITEM_CONNECTIONS, url: string, o
   }));
 }
 
+/**
+ * What the owner reads for each item tool when the phone connects it, in English until the words catalogs carry
+ * `ct_<name>` (then those, in their language). The tools are the account's, shared by its tafs, each reaching only its
+ * own items through KIFF's permit, so the lines speak for all its tafs.
+ */
+export const ITEM_LINES: Readonly<Record<string, string>> = {
+  tafs_create_item: "Let your tafs keep a new item, such as a purchase or a result",
+  tafs_update_item: "Let your tafs update their own items",
+  tafs_list_items: "Let your tafs list their own items",
+  tafs_read_item: "Let your tafs read one of their own items",
+};
+
+/** A connect batch: the body the phone signs and sends as it is, and the lines the owner reads. */
+export type ConnectBatch = { body: { connections: unknown[] }; lines: string[] };
+
+/**
+ * The missing item tools added to Coach's connect batch (its body and its lines, as `coachConnect` gives them), so the
+ * owner connects them with Coach's under the same one confirmation. `words` is the owner's catalog, read by key.
+ */
+export function withItemConnections(
+  connect: ConnectBatch | undefined, missing: typeof ITEM_CONNECTIONS, url: string, opArg: string, words: Readonly<Record<string, unknown>>,
+): ConnectBatch | undefined {
+  if (!missing.length) return connect;
+  const lineOf = (name: string) => (typeof words[`ct_${name}`] === "string" ? words[`ct_${name}`] as string : ITEM_LINES[name]!);
+  return {
+    body: { connections: [...(connect?.body.connections ?? []), ...itemConnections(missing, url, opArg)] },
+    lines: [...(connect?.lines ?? []), ...missing.map((t) => lineOf(t.name))],
+  };
+}
+
 const text = (value: string, isError = false) => ({ content: [{ type: "text", text: value }], isError });
 const refusedAnswer = (refused: Refusal[]) => text(JSON.stringify({ refused }), true);
 const plainRefusal = (why: string) => text(`Refused by tafs: ${why}. Nothing was kept.`, true);
