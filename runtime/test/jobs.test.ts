@@ -195,6 +195,16 @@ describe("jobs", () => {
     expect(systemPrompt({ ...jobById("chargebacks"), writesFor: "Acme" })).toContain("never typed from memory");
   });
 
+  // Eval 47828991686's door-evidence (2 of 3): every door run first called retrieve_dispute with the order's number; one said
+  // "Nothing was held or refused" after that call came back refused for its input; one said $12,000.00 for amount 12000.
+  it("has the chargebacks taf find a dispute by its order through list_disputes, read Stripe's cents, and count an input refusal", () => {
+    const words = jobById("chargebacks").instructions;
+    expect(words).toContain("Find a dispute from an order's number with list_disputes: retrieve_dispute\ntakes only a dispute's own id (du_…), never an order's number.");
+    expect(words).toContain("A dispute's amount is Stripe's, in cents: 12000 is $120.00, never $12,000.00.");
+    expect(words).toContain("A call refused for its input (a wrong id) is a refused call in what you tell\nthe owner: never \"nothing was held or refused\" after one.");
+    expect(systemPrompt({ ...jobById("chargebacks"), writesFor: "Acme" })).toContain("12000 is $120.00");
+  });
+
   it("builds a taf's own job from what Coach drafted: any job, under the same rules as the five (kiff/tafs#476)", () => {
     const own = ownJob({ name: "Invoices", summary: "Reminds customers of overdue invoices.", kickoff: "Find every overdue invoice and remind its customer once.", instructions: "Never change an invoice." });
     expect(own).toEqual({ id: "custom", name: "Invoices", summary: "Reminds customers of overdue invoices.", kickoff: "Find every overdue invoice and remind its customer once.", cron: "",

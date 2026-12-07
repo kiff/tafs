@@ -1,0 +1,1 @@
+- **The chargebacks taf finds and tells a dispute right (tafs).** It finds a dispute from an order's number with list_disputes, never retrieve_dispute; it says a dispute's amount from Stripe's cents ($120.00 for 12000); and a call refused for its input counts as refused in what it tells the owner.
