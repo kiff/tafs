@@ -59,7 +59,7 @@
   "extension.no_taf_here": "Chưa có taf nào làm việc trong Chrome này.",
   "extension.onboard_how_title": "Cách tafs hoạt động trong Chrome này",
   "extension.onboard_ready_title": "Chrome này đã sẵn sàng",
-  "extension.onboard_reopen": "Để mở lại bảng này, hãy nhấp vào tafs trên thanh công cụ của Chrome. Ghim nó bằng biểu tượng mảnh ghép để nó luôn ở đó.",
+  "extension.onboard_reopen": "Để mở lại bảng này, hãy nhấp vào tafs trên thanh công cụ của Chrome hoặc bên dưới biểu tượng mảnh ghép. Ghim nó ở đó để nó luôn hiện.",
   "extension.onboard_run_tabs": "Mỗi lượt chạy của một taf mở các thẻ riêng, trong một nhóm thẻ có tên bắt đầu bằng “tafs ·”, phía sau thẻ bạn đang mở. Bạn thấy từng lượt chạy ở đây và có thể dừng nó.",
   "extension.onboard_runs_dont_need": "Các lượt chạy của chính taf không cần điều này: chúng làm việc trong các thẻ chúng tự mở.",
   "extension.onboard_step": "Bước {step}/{total}",

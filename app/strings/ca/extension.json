@@ -62,7 +62,7 @@
   "extension.no_taf_here": "Encara no hi ha cap taf que treballi en aquest Chrome.",
   "extension.onboard_how_title": "Com funciona tafs en aquest Chrome",
   "extension.onboard_ready_title": "Aquest Chrome està a punt",
-  "extension.onboard_reopen": "Per tornar a obrir aquest tauler, feu clic a tafs a la barra d'eines de Chrome. Fixeu-lo amb la peça de trencaclosques perquè s'hi quedi.",
+  "extension.onboard_reopen": "Per tornar a obrir aquest tauler, feu clic a tafs a la barra d'eines de Chrome o sota la peça de trencaclosques. Fixeu-lo allà perquè s'hi quedi.",
   "extension.onboard_run_tabs": "Una execució d'un taf obre pestanyes pròpies, en un grup de pestanyes el nom del qual comença per «tafs ·», darrere de la pestanya on sou. Aquí veieu cada execució i la podeu aturar.",
   "extension.onboard_runs_dont_need": "Les execucions pròpies d'un taf no ho necessiten: treballen a les pestanyes que obren.",
   "extension.onboard_step": "Pas {step} de {total}",

@@ -105,7 +105,7 @@
   "onboard_how_title": { "message": "Como o tafs funciona neste Chrome" },
   "onboard_next": { "message": "Seguinte" },
   "onboard_ready_title": { "message": "Este Chrome está pronto" },
-  "onboard_reopen": { "message": "Para voltar a abrir este painel, clique em tafs na barra de ferramentas do Chrome. Afixe-o com a peça de puzzle para que fique lá." },
+  "onboard_reopen": { "message": "Para voltar a abrir este painel, clique em tafs na barra de ferramentas do Chrome ou sob a peça de puzzle. Afixe-o lá para que fique." },
   "onboard_run_tabs": { "message": "Uma execução de um taf abre separadores próprios, num grupo de separadores cujo nome começa por «tafs ·», atrás do separador em que está. Vê aqui cada execução e pode pará-la." },
   "onboard_runs_dont_need": { "message": "As execuções próprias de um taf não precisam disto: trabalham nos separadores que abrem." },
   "onboard_skip": { "message": "Ignorar" },

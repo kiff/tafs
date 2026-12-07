@@ -68,7 +68,7 @@
   "extension.no_taf_here": "W tym Chrome nie pracuje jeszcze żaden taf.",
   "extension.onboard_how_title": "Jak tafs działa w tym Chrome",
   "extension.onboard_ready_title": "Ten Chrome jest gotowy",
-  "extension.onboard_reopen": "Aby ponownie otworzyć ten panel, kliknij tafs na pasku narzędzi Chrome. Przypnij go ikoną puzzla, żeby tam został.",
+  "extension.onboard_reopen": "Aby ponownie otworzyć ten panel, kliknij tafs na pasku narzędzi Chrome lub pod ikoną puzzla. Przypnij go tam, żeby został.",
   "extension.onboard_run_tabs": "Uruchomienie tafa otwiera własne karty, w grupie kart o nazwie zaczynającej się od „tafs ·”, za kartą, na której jesteś. Każde uruchomienie widzisz tutaj i możesz je zatrzymać.",
   "extension.onboard_runs_dont_need": "Własne uruchomienia tafa tego nie potrzebują: działają w kartach, które otwierają.",
   "extension.onboard_step": "Krok {step} z {total}",

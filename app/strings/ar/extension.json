@@ -74,7 +74,7 @@
   "extension.no_taf_here": "لا يعمل أي taf في هذا المتصفح بعد.",
   "extension.onboard_how_title": "كيف يعمل tafs في هذا الـ Chrome",
   "extension.onboard_ready_title": "هذا الـ Chrome جاهز",
-  "extension.onboard_reopen": "لفتح هذه اللوحة مرة أخرى، انقر على tafs في شريط أدوات Chrome. ثبّتها بأيقونة قطعة الأحجية لتبقى هناك.",
+  "extension.onboard_reopen": "لفتح هذه اللوحة مرة أخرى، انقر على tafs في شريط أدوات Chrome أو تحت أيقونة قطعة الأحجية. ثبّتها هناك لتبقى.",
   "extension.onboard_run_tabs": "يفتح تشغيل الـ taf علامات تبويب خاصة به، في مجموعة علامات تبويب يبدأ اسمها بـ «⁨tafs ·⁩»، خلف علامة التبويب التي أنت عليها. ترى كل تشغيل هنا، ويمكنك إيقافه.",
   "extension.onboard_runs_dont_need": "لا تحتاج عمليات تشغيل الـ taf نفسه إلى هذا: فهي تعمل في علامات التبويب التي تفتحها.",
   "extension.onboard_step": "الخطوة {step} من {total}",

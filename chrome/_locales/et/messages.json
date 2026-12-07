@@ -105,7 +105,7 @@
   "onboard_how_title": { "message": "Kuidas tafs selles Chrome'is töötab" },
   "onboard_next": { "message": "Järgmine" },
   "onboard_ready_title": { "message": "See Chrome on valmis" },
-  "onboard_reopen": { "message": "Selle paneeli uuesti avamiseks klõpsake Chrome'i tööriistaribal tafs. Kinnitage see pusletüki ikooniga, et see jääks sinna." },
+  "onboard_reopen": { "message": "Selle paneeli uuesti avamiseks klõpsake tafs Chrome'i tööriistaribal või pusletüki ikooni all. Kinnitage see seal, et see jääks." },
   "onboard_run_tabs": { "message": "Tafi käivitus avab oma vahekaardid vahekaartide rühmas, mille nimi algab „tafs ·”, selle vahekaardi taga, millel olete. Iga käivitust näete siin ja saate selle peatada." },
   "onboard_runs_dont_need": { "message": "Tafi enda käivitused ei vaja seda: need töötavad vahekaartidel, mille nad ise avavad." },
   "onboard_skip": { "message": "Jäta vahele" },

@@ -105,7 +105,7 @@
   "onboard_how_title": { "message": "tafs bu Chrome-da nähili işleýär" },
   "onboard_next": { "message": "Indiki" },
   "onboard_ready_title": { "message": "Bu Chrome taýýar" },
-  "onboard_reopen": { "message": "Bu paneli täzeden açmak üçin Chrome-yň gural setirinde tafs-a basyň. Şol ýerde galar ýaly ony bulmaça bölejiginiň nyşany bilen berkidiň." },
+  "onboard_reopen": { "message": "Bu paneli täzeden açmak üçin Chrome-yň gural setirinde ýa-da bulmaça bölejiginiň nyşanynyň aşagynda tafs-a basyň. Galar ýaly ony şol ýerde berkidiň." },
   "onboard_run_tabs": { "message": "Bir taf-yň işlemesi öz goýmalaryny, ady “tafs ·” bilen başlaýan goýma toparynda, siziň duran goýmaňyzyň aňyrsynda açýar. Her işlemäni şu ýerde görýärsiňiz we ony saklap bilýärsiňiz." },
   "onboard_runs_dont_need": { "message": "Taf-yň öz işlemelerine munuň geregi ýok: olar özleriniň açan goýmalarynda işleýärler." },
   "onboard_skip": { "message": "Geçiň" },

@@ -62,7 +62,7 @@
   "extension.no_taf_here": "Ainda não há nenhum taf a trabalhar neste Chrome.",
   "extension.onboard_how_title": "Como o tafs funciona neste Chrome",
   "extension.onboard_ready_title": "Este Chrome está pronto",
-  "extension.onboard_reopen": "Para voltar a abrir este painel, clique em tafs na barra de ferramentas do Chrome. Afixe-o com a peça de puzzle para que fique lá.",
+  "extension.onboard_reopen": "Para voltar a abrir este painel, clique em tafs na barra de ferramentas do Chrome ou sob a peça de puzzle. Afixe-o lá para que fique.",
   "extension.onboard_run_tabs": "Uma execução de um taf abre separadores próprios, num grupo de separadores cujo nome começa por «tafs ·», atrás do separador em que está. Vê aqui cada execução e pode pará-la.",
   "extension.onboard_runs_dont_need": "As execuções próprias de um taf não precisam disto: trabalham nos separadores que abrem.",
   "extension.onboard_step": "Passo {step} de {total}",

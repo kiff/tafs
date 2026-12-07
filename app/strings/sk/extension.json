@@ -65,7 +65,7 @@
   "extension.no_taf_here": "V tomto Chrome zatiaľ nepracuje žiadny taf.",
   "extension.onboard_how_title": "Ako tafs funguje v tomto Chrome",
   "extension.onboard_ready_title": "Tento Chrome je pripravený",
-  "extension.onboard_reopen": "Tento panel znova otvoríte kliknutím na tafs na paneli nástrojov Chrome. Pripnite ho ikonou dielika skladačky, aby tam zostal.",
+  "extension.onboard_reopen": "Tento panel znova otvoríte kliknutím na tafs na paneli nástrojov Chrome alebo pod ikonou dielika skladačky. Pripnite ho tam, aby zostal.",
   "extension.onboard_run_tabs": "Beh tafu otvára vlastné karty v skupine kariet, ktorej názov začína „tafs ·“, za kartou, na ktorej ste. Každý beh vidíte tu a môžete ho zastaviť.",
   "extension.onboard_runs_dont_need": "Vlastné behy tafu to nepotrebujú: pracujú v kartách, ktoré si samy otvoria.",
   "extension.onboard_step": "Krok {step} z {total}",

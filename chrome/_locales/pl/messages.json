@@ -105,7 +105,7 @@
   "onboard_how_title": { "message": "Jak tafs działa w tym Chrome" },
   "onboard_next": { "message": "Dalej" },
   "onboard_ready_title": { "message": "Ten Chrome jest gotowy" },
-  "onboard_reopen": { "message": "Aby ponownie otworzyć ten panel, kliknij tafs na pasku narzędzi Chrome. Przypnij go ikoną puzzla, żeby tam został." },
+  "onboard_reopen": { "message": "Aby ponownie otworzyć ten panel, kliknij tafs na pasku narzędzi Chrome lub pod ikoną puzzla. Przypnij go tam, żeby został." },
   "onboard_run_tabs": { "message": "Uruchomienie tafa otwiera własne karty, w grupie kart o nazwie zaczynającej się od „tafs ·”, za kartą, na której jesteś. Każde uruchomienie widzisz tutaj i możesz je zatrzymać." },
   "onboard_runs_dont_need": { "message": "Własne uruchomienia tafa tego nie potrzebują: działają w kartach, które otwierają." },
   "onboard_skip": { "message": "Pomiń" },

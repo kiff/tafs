@@ -105,7 +105,7 @@
   "onboard_how_title": { "message": "このChromeでのtafsのしくみ" },
   "onboard_next": { "message": "次へ" },
   "onboard_ready_title": { "message": "このChromeの準備ができました" },
-  "onboard_reopen": { "message": "このパネルをもう一度開くには、Chromeのツールバーのtafsをクリックします。パズルピースのアイコンから固定すると、ツールバーに残ります。" },
+  "onboard_reopen": { "message": "このパネルをもう一度開くには、Chromeのツールバー、またはパズルピースのアイコンの中のtafsをクリックします。そこで固定すると、ツールバーに残ります。" },
   "onboard_run_tabs": { "message": "tafの実行は専用のタブを開きます。タブは名前が「tafs ·」で始まるタブグループにまとめられ、今見ているタブの後ろで開きます。各実行はここに表示され、停止できます。" },
   "onboard_runs_dont_need": { "message": "taf自身の実行にはこの設定は不要です。実行は自分で開いたタブで作業します。" },
   "onboard_skip": { "message": "スキップ" },

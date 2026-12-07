@@ -105,7 +105,7 @@
   "onboard_how_title": { "message": "tafs bu Chrome'da nasıl çalışır" },
   "onboard_next": { "message": "İleri" },
   "onboard_ready_title": { "message": "Bu Chrome hazır" },
-  "onboard_reopen": { "message": "Bu paneli yeniden açmak için Chrome araç çubuğunda tafs'a tıklayın. Orada kalması için yapboz parçası simgesiyle sabitleyin." },
+  "onboard_reopen": { "message": "Bu paneli yeniden açmak için Chrome araç çubuğunda veya yapboz parçası simgesinin altında tafs'a tıklayın. Kalması için onu orada sabitleyin." },
   "onboard_run_tabs": { "message": "Bir taf'ın çalıştırması kendi sekmelerini, adı “tafs ·” ile başlayan bir sekme grubunda, bulunduğunuz sekmenin arkasında açar. Her çalıştırmayı burada görür ve durdurabilirsiniz." },
   "onboard_runs_dont_need": { "message": "Bir taf'ın kendi çalıştırmalarının buna ihtiyacı yoktur: açtıkları sekmelerde çalışırlar." },
   "onboard_skip": { "message": "Atla" },

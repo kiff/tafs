@@ -105,7 +105,7 @@
   "onboard_how_title": { "message": "Jak tafs funguje v tomto Chromu" },
   "onboard_next": { "message": "Další" },
   "onboard_ready_title": { "message": "Tento Chrome je připravený" },
-  "onboard_reopen": { "message": "Tento panel znovu otevřete kliknutím na tafs na liště nástrojů Chromu. Připněte ho ikonou dílku skládačky, aby tam zůstal." },
+  "onboard_reopen": { "message": "Tento panel znovu otevřete kliknutím na tafs na liště nástrojů Chromu nebo pod ikonou dílku skládačky. Připněte ho tam, aby zůstal." },
   "onboard_run_tabs": { "message": "Běh tafu otevírá vlastní karty ve skupině karet, jejíž název začíná „tafs ·“, za kartou, na které jste. Každý běh vidíte tady a můžete ho zastavit." },
   "onboard_runs_dont_need": { "message": "Vlastní běhy tafu tohle nepotřebují: pracují v kartách, které si samy otevřou." },
   "onboard_skip": { "message": "Přeskočit" },

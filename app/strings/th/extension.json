@@ -59,7 +59,7 @@
   "extension.no_taf_here": "ยังไม่มี taf ทำงานใน Chrome นี้",
   "extension.onboard_how_title": "tafs ทำงานอย่างไรใน Chrome นี้",
   "extension.onboard_ready_title": "Chrome นี้พร้อมแล้ว",
-  "extension.onboard_reopen": "หากต้องการเปิดแผงนี้อีกครั้ง ให้คลิก tafs ในแถบเครื่องมือของ Chrome ปักหมุดไว้ด้วยไอคอนชิ้นจิ๊กซอว์เพื่อให้อยู่ที่นั่นตลอด",
+  "extension.onboard_reopen": "หากต้องการเปิดแผงนี้อีกครั้ง ให้คลิก tafs ในแถบเครื่องมือของ Chrome หรือใต้ไอคอนชิ้นจิ๊กซอว์ แล้วปักหมุดไว้ที่นั่นเพื่อให้อยู่ตลอด",
   "extension.onboard_run_tabs": "การทำงานของ taf จะเปิดแท็บของตัวเองในกลุ่มแท็บที่ชื่อขึ้นต้นด้วย “tafs ·” ไว้ด้านหลังแท็บที่คุณเปิดอยู่ คุณเห็นการทำงานแต่ละครั้งได้ที่นี่ และหยุดได้",
   "extension.onboard_runs_dont_need": "การทำงานของ taf เองไม่ต้องใช้สิ่งนี้ เพราะทำงานในแท็บที่เปิดเอง",
   "extension.onboard_step": "ขั้นตอนที่ {step} จาก {total}",

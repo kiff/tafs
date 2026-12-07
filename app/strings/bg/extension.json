@@ -62,7 +62,7 @@
   "extension.no_taf_here": "В този Chrome още не работи taf.",
   "extension.onboard_how_title": "Как работи tafs в този Chrome",
   "extension.onboard_ready_title": "Този Chrome е готов",
-  "extension.onboard_reopen": "За да отворите отново този панел, щракнете върху tafs в лентата с инструменти на Chrome. Закачете го чрез иконата с пъзел, за да остане там.",
+  "extension.onboard_reopen": "За да отворите отново този панел, щракнете върху tafs в лентата с инструменти на Chrome или под иконата с пъзел. Закачете го там, за да остане.",
   "extension.onboard_run_tabs": "Изпълнението на taf отваря собствени раздели в група раздели, чието име започва с „tafs ·“, зад раздела, в който сте. Тук виждате всяко изпълнение и можете да го спрете.",
   "extension.onboard_runs_dont_need": "Собствените изпълнения на taf нямат нужда от това: те работят в разделите, които сами отварят.",
   "extension.onboard_step": "Стъпка {step} от {total}",

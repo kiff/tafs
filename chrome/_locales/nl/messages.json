@@ -105,7 +105,7 @@
   "onboard_how_title": { "message": "Zo werkt tafs in deze Chrome" },
   "onboard_next": { "message": "Volgende" },
   "onboard_ready_title": { "message": "Deze Chrome is klaar" },
-  "onboard_reopen": { "message": "Om dit paneel weer te openen, klik je op tafs in de werkbalk van Chrome. Zet het vast met het puzzelstukje, zodat het daar blijft." },
+  "onboard_reopen": { "message": "Om dit paneel weer te openen, klik je op tafs in de werkbalk van Chrome of onder het puzzelstukje. Zet het daar vast, zodat het blijft." },
   "onboard_run_tabs": { "message": "Een run van een taf opent eigen tabbladen, in een tabbladgroep waarvan de naam begint met ‘tafs ·’, achter het tabblad waarop je bent. Je ziet hier elke run en kunt hem stoppen." },
   "onboard_runs_dont_need": { "message": "De eigen runs van een taf hebben dit niet nodig: ze werken in de tabbladen die ze openen." },
   "onboard_skip": { "message": "Overslaan" },

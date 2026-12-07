@@ -62,7 +62,7 @@
   "extension.no_taf_here": "Selles Chrome'is ei tööta veel ühtegi tafi.",
   "extension.onboard_how_title": "Kuidas tafs selles Chrome'is töötab",
   "extension.onboard_ready_title": "See Chrome on valmis",
-  "extension.onboard_reopen": "Selle paneeli uuesti avamiseks klõpsake Chrome'i tööriistaribal tafs. Kinnitage see pusletüki ikooniga, et see jääks sinna.",
+  "extension.onboard_reopen": "Selle paneeli uuesti avamiseks klõpsake tafs Chrome'i tööriistaribal või pusletüki ikooni all. Kinnitage see seal, et see jääks.",
   "extension.onboard_run_tabs": "Tafi käivitus avab oma vahekaardid vahekaartide rühmas, mille nimi algab „tafs ·”, selle vahekaardi taga, millel olete. Iga käivitust näete siin ja saate selle peatada.",
   "extension.onboard_runs_dont_need": "Tafi enda käivitused ei vaja seda: need töötavad vahekaartidel, mille nad ise avavad.",
   "extension.onboard_step": "Samm {step}/{total}",

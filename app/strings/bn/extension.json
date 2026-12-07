@@ -62,7 +62,7 @@
   "extension.no_taf_here": "এই Chrome-এ এখনও কোনো taf কাজ করে না।",
   "extension.onboard_how_title": "এই Chrome-এ tafs কীভাবে কাজ করে",
   "extension.onboard_ready_title": "এই Chrome প্রস্তুত",
-  "extension.onboard_reopen": "এই প্যানেল আবার খুলতে Chrome-এর টুলবারে tafs-এ ক্লিক করুন। ধাঁধার টুকরোর আইকন দিয়ে এটি পিন করুন, যাতে এটি সেখানেই থাকে।",
+  "extension.onboard_reopen": "এই প্যানেল আবার খুলতে Chrome-এর টুলবারে বা ধাঁধার টুকরোর আইকনের নিচে tafs-এ ক্লিক করুন। এটি সেখানে পিন করুন, যাতে থেকে যায়।",
   "extension.onboard_run_tabs": "একটি taf-এর রান নিজের ট্যাব খোলে, এমন একটি ট্যাব গ্রুপে যার নাম «tafs ·» দিয়ে শুরু হয়, আপনি যে ট্যাবে আছেন তার পেছনে। প্রতিটি রান আপনি এখানে দেখেন, এবং থামাতে পারেন।",
   "extension.onboard_runs_dont_need": "taf-এর নিজের রানের এটি দরকার নেই: সেগুলো নিজেদের খোলা ট্যাবে কাজ করে।",
   "extension.onboard_step": "ধাপ {step}/{total}",

@@ -105,7 +105,7 @@
   "onboard_how_title": { "message": "Kā tafs darbojas šajā Chrome" },
   "onboard_next": { "message": "Tālāk" },
   "onboard_ready_title": { "message": "Šis Chrome ir gatavs" },
-  "onboard_reopen": { "message": "Lai šo paneli atvērtu vēlreiz, Chrome rīkjoslā noklikšķiniet uz tafs. Piespraudiet to ar puzles gabaliņa ikonu, lai tas tur paliktu." },
+  "onboard_reopen": { "message": "Lai šo paneli atvērtu vēlreiz, noklikšķiniet uz tafs Chrome rīkjoslā vai zem puzles gabaliņa ikonas. Piespraudiet to tur, lai tas paliktu." },
   "onboard_run_tabs": { "message": "Tafa palaišana atver savas cilnes ciļņu grupā, kuras nosaukums sākas ar “tafs ·”, aiz cilnes, kurā esat. Katru palaišanu redzat šeit un varat to apturēt." },
   "onboard_runs_dont_need": { "message": "Tafa paša palaišanām tas nav vajadzīgs: tās strādā cilnēs, ko pašas atver." },
   "onboard_skip": { "message": "Izlaist" },

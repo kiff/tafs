@@ -65,7 +65,7 @@
   "extension.no_taf_here": "U ovom Chromeu još ne radi nijedan taf.",
   "extension.onboard_how_title": "Kako tafs radi u ovom Chromeu",
   "extension.onboard_ready_title": "Ovaj Chrome je spreman",
-  "extension.onboard_reopen": "Da biste ponovno otvorili ovu ploču, kliknite tafs na alatnoj traci Chromea. Prikvačite je ikonom komadića slagalice da ostane ondje.",
+  "extension.onboard_reopen": "Da biste ponovno otvorili ovu ploču, kliknite tafs na alatnoj traci Chromea ili ispod ikone komadića slagalice. Prikvačite je ondje da ostane.",
   "extension.onboard_run_tabs": "Izvođenje tafa otvara vlastite kartice, u grupi kartica čiji naziv počinje s „tafs ·“, iza kartice na kojoj ste. Svako izvođenje vidite ovdje i možete ga zaustaviti.",
   "extension.onboard_runs_dont_need": "Vlastitim izvođenjima tafa to ne treba: rade u karticama koje sami otvore.",
   "extension.onboard_step": "Korak {step} od {total}",

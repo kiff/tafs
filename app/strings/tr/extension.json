@@ -62,7 +62,7 @@
   "extension.no_taf_here": "Bu Chrome'da henüz çalışan bir taf yok.",
   "extension.onboard_how_title": "tafs bu Chrome'da nasıl çalışır",
   "extension.onboard_ready_title": "Bu Chrome hazır",
-  "extension.onboard_reopen": "Bu paneli yeniden açmak için Chrome araç çubuğunda tafs'a tıklayın. Orada kalması için yapboz parçası simgesiyle sabitleyin.",
+  "extension.onboard_reopen": "Bu paneli yeniden açmak için Chrome araç çubuğunda veya yapboz parçası simgesinin altında tafs'a tıklayın. Kalması için onu orada sabitleyin.",
   "extension.onboard_run_tabs": "Bir taf'ın çalıştırması kendi sekmelerini, adı “tafs ·” ile başlayan bir sekme grubunda, bulunduğunuz sekmenin arkasında açar. Her çalıştırmayı burada görür ve durdurabilirsiniz.",
   "extension.onboard_runs_dont_need": "Bir taf'ın kendi çalıştırmalarının buna ihtiyacı yoktur: açtıkları sekmelerde çalışırlar.",
   "extension.onboard_step": "Adım {step}/{total}",

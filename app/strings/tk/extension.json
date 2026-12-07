@@ -62,7 +62,7 @@
   "extension.no_taf_here": "Bu Chrome-da heniz hiç bir taf işlemeýär.",
   "extension.onboard_how_title": "tafs bu Chrome-da nähili işleýär",
   "extension.onboard_ready_title": "Bu Chrome taýýar",
-  "extension.onboard_reopen": "Bu paneli täzeden açmak üçin Chrome-yň gural setirinde tafs-a basyň. Şol ýerde galar ýaly ony bulmaça bölejiginiň nyşany bilen berkidiň.",
+  "extension.onboard_reopen": "Bu paneli täzeden açmak üçin Chrome-yň gural setirinde ýa-da bulmaça bölejiginiň nyşanynyň aşagynda tafs-a basyň. Galar ýaly ony şol ýerde berkidiň.",
   "extension.onboard_run_tabs": "Bir taf-yň işlemesi öz goýmalaryny, ady “tafs ·” bilen başlaýan goýma toparynda, siziň duran goýmaňyzyň aňyrsynda açýar. Her işlemäni şu ýerde görýärsiňiz we ony saklap bilýärsiňiz.",
   "extension.onboard_runs_dont_need": "Taf-yň öz işlemelerine munuň geregi ýok: olar özleriniň açan goýmalarynda işleýärler.",
   "extension.onboard_step": "Ädim {step}/{total}",

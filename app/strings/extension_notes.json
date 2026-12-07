@@ -47,7 +47,7 @@
   "onboard_how_title": "The first-run walkthrough's first heading, and the Settings row that opens the walkthrough again. tafs is the product's name.",
   "onboard_next": "Button: the walkthrough's next step.",
   "onboard_ready_title": "Step 3's heading, once pairing and the walkthrough are done.",
-  "onboard_reopen": "Step 1: how to find the side panel again. tafs is the extension's button in Chrome's toolbar; the puzzle piece is Chrome's own Extensions button, where an extension is pinned.",
+  "onboard_reopen": "Step 1: how to find the side panel again. tafs is the extension's button, in Chrome's toolbar once pinned, and until then under the puzzle piece, Chrome's own Extensions button, where it is pinned.",
   "onboard_run_tabs": "Step 1: where a taf's run works. The run's own tabs sit in one Chrome tab group whose name starts with “tafs ·” (then the taf's name), never brought to the front. Quote “tafs ·” as the language quotes a name.",
   "onboard_runs_dont_need": "Step 2, under the page question: letting the page in front go with a message isn't needed for a taf's runs.",
   "onboard_skip": "Button: close the walkthrough for good; Settings opens it again.",

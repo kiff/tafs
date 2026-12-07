@@ -105,7 +105,7 @@
   "onboard_how_title": { "message": "tafs 在這個 Chrome 中如何運作" },
   "onboard_next": { "message": "下一步" },
   "onboard_ready_title": { "message": "這個 Chrome 已準備就緒" },
-  "onboard_reopen": { "message": "若要再次開啟這個面板，請按一下 Chrome 工具列中的 tafs。用拼圖圖示將它固定，它就會一直留在那裡。" },
+  "onboard_reopen": { "message": "若要再次開啟這個面板，請按一下 Chrome 工具列中或拼圖圖示下的 tafs。在那裡將它固定，它就會一直留著。" },
   "onboard_run_tabs": { "message": "taf 的每次執行都會開啟自己的分頁，放在名稱以「tafs ·」開頭的分頁群組中，位於您目前分頁的後方。您可以在這裡看到每次執行，並可停止它。" },
   "onboard_runs_dont_need": { "message": "taf 自己的執行不需要這項設定：它們會在自己開啟的分頁中作業。" },
   "onboard_skip": { "message": "略過" },

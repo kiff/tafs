@@ -62,7 +62,7 @@
   "extension.no_taf_here": "No taf works in this Chrome yet.",
   "extension.onboard_how_title": "How tafs works in this Chrome",
   "extension.onboard_ready_title": "This Chrome is ready",
-  "extension.onboard_reopen": "To open this panel again, click tafs in Chrome's toolbar. Pin it with the puzzle piece so it stays there.",
+  "extension.onboard_reopen": "To open this panel again, click tafs in Chrome's toolbar, or under the puzzle piece. Pin it there so it stays.",
   "extension.onboard_run_tabs": "A taf's run opens tabs of its own, in a tab group whose name starts with “tafs ·”, behind the tab you're on. You see each run here, and can stop it.",
   "extension.onboard_runs_dont_need": "A taf's own runs don't need this: they work in the tabs they open.",
   "extension.onboard_step": "Step {step} of {total}",

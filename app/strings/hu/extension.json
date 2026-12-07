@@ -62,7 +62,7 @@
   "extension.no_taf_here": "Ebben a Chrome-ban még nem dolgozik taf.",
   "extension.onboard_how_title": "Így működik a tafs ebben a Chrome-ban",
   "extension.onboard_ready_title": "Ez a Chrome készen áll",
-  "extension.onboard_reopen": "A panel újbóli megnyitásához kattints a tafs ikonra a Chrome eszköztárán. Rögzítsd a puzzle-darab ikonnal, hogy ott maradjon.",
+  "extension.onboard_reopen": "A panel újbóli megnyitásához kattints a tafs ikonra a Chrome eszköztárán vagy a puzzle-darab ikon alatt. Rögzítsd ott, hogy ott maradjon.",
   "extension.onboard_run_tabs": "Egy taf futása saját lapokat nyit egy olyan lapcsoportban, amelynek neve „tafs ·” kezdetű, a lap mögött, amelyen vagy. Minden futást itt látsz, és le is állíthatod.",
   "extension.onboard_runs_dont_need": "A taf saját futásainak erre nincs szükségük: azokon a lapokon dolgoznak, amelyeket megnyitnak.",
   "extension.onboard_step": "{step}/{total}. lépés",

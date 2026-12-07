@@ -105,7 +105,7 @@
   "onboard_how_title": { "message": "Kaip tafs veikia šiame „Chrome“" },
   "onboard_next": { "message": "Toliau" },
   "onboard_ready_title": { "message": "Šis „Chrome“ paruoštas" },
-  "onboard_reopen": { "message": "Kad vėl atidarytumėte šį skydelį, „Chrome“ įrankių juostoje spustelėkite tafs. Prisekite jį dėlionės detalės piktograma, kad jis ten liktų." },
+  "onboard_reopen": { "message": "Kad vėl atidarytumėte šį skydelį, spustelėkite tafs „Chrome“ įrankių juostoje arba po dėlionės detalės piktograma. Prisekite jį ten, kad liktų." },
   "onboard_run_tabs": { "message": "Taf paleidimas atidaro savo skirtukus skirtukų grupėje, kurios pavadinimas prasideda „tafs ·“, už skirtuko, kuriame esate. Kiekvieną paleidimą matote čia ir galite jį sustabdyti." },
   "onboard_runs_dont_need": { "message": "Paties taf paleidimams to nereikia: jie dirba skirtukuose, kuriuos patys atidaro." },
   "onboard_skip": { "message": "Praleisti" },

@@ -105,7 +105,7 @@
   "onboard_how_title": { "message": "Si funksionon tafs në këtë Chrome" },
   "onboard_next": { "message": "Tjetri" },
   "onboard_ready_title": { "message": "Ky Chrome është gati" },
-  "onboard_reopen": { "message": "Për ta hapur sërish këtë panel, klikoni tafs në shiritin e veglave të Chrome. Fiksojeni me ikonën e pjesës së enigmës që të mbetet aty." },
+  "onboard_reopen": { "message": "Për ta hapur sërish këtë panel, klikoni tafs në shiritin e veglave të Chrome ose nën ikonën e pjesës së enigmës. Fiksojeni aty që të mbetet." },
   "onboard_run_tabs": { "message": "Ekzekutimi i një tafi hap skedat e veta, në një grup skedash, emri i të cilit fillon me “tafs ·”, pas skedës ku ndodheni. Çdo ekzekutim e shihni këtu dhe mund ta ndaloni." },
   "onboard_runs_dont_need": { "message": "Ekzekutimet e vetë tafit nuk kanë nevojë për këtë: ato punojnë në skedat që hapin vetë." },
   "onboard_skip": { "message": "Kapërceni" },

@@ -105,7 +105,7 @@
   "onboard_how_title": { "message": "Kako tafs deluje v tem Chromu" },
   "onboard_next": { "message": "Naprej" },
   "onboard_ready_title": { "message": "Ta Chrome je pripravljen" },
-  "onboard_reopen": { "message": "Če želite to ploščo znova odpreti, v orodni vrstici Chroma kliknite tafs. Pripnite jo z ikono koščka sestavljanke, da ostane tam." },
+  "onboard_reopen": { "message": "Če želite to ploščo znova odpreti, kliknite tafs v orodni vrstici Chroma ali pod ikono koščka sestavljanke. Tam jo pripnite, da ostane." },
   "onboard_run_tabs": { "message": "Zagon tafa odpre lastne zavihke v skupini zavihkov, katere ime se začne z »tafs ·«, za zavihkom, na katerem ste. Vsak zagon vidite tukaj in ga lahko ustavite." },
   "onboard_runs_dont_need": { "message": "Lastni zagoni tafa tega ne potrebujejo: delajo v zavihkih, ki jih odprejo sami." },
   "onboard_skip": { "message": "Preskoči" },

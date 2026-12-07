@@ -62,7 +62,7 @@
   "extension.no_taf_here": "In diesem Chrome arbeitet noch kein taf.",
   "extension.onboard_how_title": "So funktioniert tafs in diesem Chrome",
   "extension.onboard_ready_title": "Dieses Chrome ist bereit",
-  "extension.onboard_reopen": "Um diese Seitenleiste wieder zu öffnen, klicke in der Symbolleiste von Chrome auf tafs. Hefte sie mit dem Puzzleteil an, damit sie dort bleibt.",
+  "extension.onboard_reopen": "Um diese Seitenleiste wieder zu öffnen, klicke in der Symbolleiste von Chrome auf tafs oder unter dem Puzzleteil. Hefte sie dort an, damit sie bleibt.",
   "extension.onboard_run_tabs": "Ein Lauf eines tafs öffnet eigene Tabs, in einer Tabgruppe, deren Name mit „tafs ·“ beginnt, hinter dem Tab, auf dem du bist. Du siehst hier jeden Lauf und kannst ihn stoppen.",
   "extension.onboard_runs_dont_need": "Die eigenen Läufe eines tafs brauchen das nicht: Sie arbeiten in den Tabs, die sie öffnen.",
   "extension.onboard_step": "Schritt {step} von {total}",

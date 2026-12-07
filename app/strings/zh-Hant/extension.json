@@ -59,7 +59,7 @@
   "extension.no_taf_here": "這個 Chrome 中還沒有 taf 在工作。",
   "extension.onboard_how_title": "tafs 在這個 Chrome 中如何運作",
   "extension.onboard_ready_title": "這個 Chrome 已準備就緒",
-  "extension.onboard_reopen": "若要再次開啟這個面板，請按一下 Chrome 工具列中的 tafs。用拼圖圖示將它固定，它就會一直留在那裡。",
+  "extension.onboard_reopen": "若要再次開啟這個面板，請按一下 Chrome 工具列中或拼圖圖示下的 tafs。在那裡將它固定，它就會一直留著。",
   "extension.onboard_run_tabs": "taf 的每次執行都會開啟自己的分頁，放在名稱以「tafs ·」開頭的分頁群組中，位於您目前分頁的後方。您可以在這裡看到每次執行，並可停止它。",
   "extension.onboard_runs_dont_need": "taf 自己的執行不需要這項設定：它們會在自己開啟的分頁中作業。",
   "extension.onboard_step": "第 {step} 步，共 {total} 步",

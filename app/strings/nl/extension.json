@@ -62,7 +62,7 @@
   "extension.no_taf_here": "Er werkt nog geen taf in deze Chrome.",
   "extension.onboard_how_title": "Zo werkt tafs in deze Chrome",
   "extension.onboard_ready_title": "Deze Chrome is klaar",
-  "extension.onboard_reopen": "Om dit paneel weer te openen, klik je op tafs in de werkbalk van Chrome. Zet het vast met het puzzelstukje, zodat het daar blijft.",
+  "extension.onboard_reopen": "Om dit paneel weer te openen, klik je op tafs in de werkbalk van Chrome of onder het puzzelstukje. Zet het daar vast, zodat het blijft.",
   "extension.onboard_run_tabs": "Een run van een taf opent eigen tabbladen, in een tabbladgroep waarvan de naam begint met ‘tafs ·’, achter het tabblad waarop je bent. Je ziet hier elke run en kunt hem stoppen.",
   "extension.onboard_runs_dont_need": "De eigen runs van een taf hebben dit niet nodig: ze werken in de tabbladen die ze openen.",
   "extension.onboard_step": "Stap {step} van {total}",

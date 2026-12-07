@@ -105,7 +105,7 @@
   "onboard_how_title": { "message": "Így működik a tafs ebben a Chrome-ban" },
   "onboard_next": { "message": "Tovább" },
   "onboard_ready_title": { "message": "Ez a Chrome készen áll" },
-  "onboard_reopen": { "message": "A panel újbóli megnyitásához kattints a tafs ikonra a Chrome eszköztárán. Rögzítsd a puzzle-darab ikonnal, hogy ott maradjon." },
+  "onboard_reopen": { "message": "A panel újbóli megnyitásához kattints a tafs ikonra a Chrome eszköztárán vagy a puzzle-darab ikon alatt. Rögzítsd ott, hogy ott maradjon." },
   "onboard_run_tabs": { "message": "Egy taf futása saját lapokat nyit egy olyan lapcsoportban, amelynek neve „tafs ·” kezdetű, a lap mögött, amelyen vagy. Minden futást itt látsz, és le is állíthatod." },
   "onboard_runs_dont_need": { "message": "A taf saját futásainak erre nincs szükségük: azokon a lapokon dolgoznak, amelyeket megnyitnak." },
   "onboard_skip": { "message": "Kihagyás" },

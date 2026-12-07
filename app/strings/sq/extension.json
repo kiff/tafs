@@ -62,7 +62,7 @@
   "extension.no_taf_here": "Ende nuk punon asnjë taf në këtë Chrome.",
   "extension.onboard_how_title": "Si funksionon tafs në këtë Chrome",
   "extension.onboard_ready_title": "Ky Chrome është gati",
-  "extension.onboard_reopen": "Për ta hapur sërish këtë panel, klikoni tafs në shiritin e veglave të Chrome. Fiksojeni me ikonën e pjesës së enigmës që të mbetet aty.",
+  "extension.onboard_reopen": "Për ta hapur sërish këtë panel, klikoni tafs në shiritin e veglave të Chrome ose nën ikonën e pjesës së enigmës. Fiksojeni aty që të mbetet.",
   "extension.onboard_run_tabs": "Ekzekutimi i një tafi hap skedat e veta, në një grup skedash, emri i të cilit fillon me “tafs ·”, pas skedës ku ndodheni. Çdo ekzekutim e shihni këtu dhe mund ta ndaloni.",
   "extension.onboard_runs_dont_need": "Ekzekutimet e vetë tafit nuk kanë nevojë për këtë: ato punojnë në skedat që hapin vetë.",
   "extension.onboard_step": "Hapi {step} nga {total}",

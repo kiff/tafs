@@ -105,7 +105,7 @@
   "onboard_how_title": { "message": "איך tafs עובד ב-Chrome הזה" },
   "onboard_next": { "message": "הבא" },
   "onboard_ready_title": { "message": "ה-Chrome הזה מוכן" },
-  "onboard_reopen": { "message": "כדי לפתוח שוב את החלונית הזו, יש ללחוץ על tafs בסרגל הכלים של Chrome. אפשר להצמיד אותה בעזרת סמל חלק הפאזל כדי שתישאר שם." },
+  "onboard_reopen": { "message": "כדי לפתוח שוב את החלונית הזו, יש ללחוץ על tafs בסרגל הכלים של Chrome או מתחת לסמל חלק הפאזל. אפשר להצמיד אותה שם כדי שתישאר." },
   "onboard_run_tabs": { "message": "ריצה של taf פותחת לשוניות משלה, בקבוצת לשוניות ששמה מתחיל ב-«⁨tafs ·⁩», מאחורי הלשונית שבה אתם נמצאים. כל ריצה מופיעה כאן, ואפשר לעצור אותה." },
   "onboard_runs_dont_need": { "message": "הריצות של ה-taf עצמו לא צריכות את זה: הן עובדות בלשוניות שהן פותחות." },
   "onboard_skip": { "message": "דילוג" },

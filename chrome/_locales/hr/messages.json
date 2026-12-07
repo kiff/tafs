@@ -105,7 +105,7 @@
   "onboard_how_title": { "message": "Kako tafs radi u ovom Chromeu" },
   "onboard_next": { "message": "Dalje" },
   "onboard_ready_title": { "message": "Ovaj Chrome je spreman" },
-  "onboard_reopen": { "message": "Da biste ponovno otvorili ovu ploču, kliknite tafs na alatnoj traci Chromea. Prikvačite je ikonom komadića slagalice da ostane ondje." },
+  "onboard_reopen": { "message": "Da biste ponovno otvorili ovu ploču, kliknite tafs na alatnoj traci Chromea ili ispod ikone komadića slagalice. Prikvačite je ondje da ostane." },
   "onboard_run_tabs": { "message": "Izvođenje tafa otvara vlastite kartice, u grupi kartica čiji naziv počinje s „tafs ·“, iza kartice na kojoj ste. Svako izvođenje vidite ovdje i možete ga zaustaviti." },
   "onboard_runs_dont_need": { "message": "Vlastitim izvođenjima tafa to ne treba: rade u karticama koje sami otvore." },
   "onboard_skip": { "message": "Preskočite" },

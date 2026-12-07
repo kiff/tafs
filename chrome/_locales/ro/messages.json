@@ -105,7 +105,7 @@
   "onboard_how_title": { "message": "Cum funcționează tafs în acest Chrome" },
   "onboard_next": { "message": "Înainte" },
   "onboard_ready_title": { "message": "Acest Chrome este gata" },
-  "onboard_reopen": { "message": "Ca să redeschideți acest panou, dați clic pe tafs în bara de instrumente Chrome. Fixați-l cu piesa de puzzle, ca să rămână acolo." },
+  "onboard_reopen": { "message": "Ca să redeschideți acest panou, dați clic pe tafs în bara de instrumente Chrome sau sub piesa de puzzle. Fixați-l acolo, ca să rămână." },
   "onboard_run_tabs": { "message": "O rulare a unui taf deschide file proprii, într-un grup de file al cărui nume începe cu „tafs ·”, în spatele filei pe care vă aflați. Vedeți aici fiecare rulare și o puteți opri." },
   "onboard_runs_dont_need": { "message": "Rulările proprii ale unui taf nu au nevoie de asta: lucrează în filele pe care le deschid." },
   "onboard_skip": { "message": "Omiteți" },

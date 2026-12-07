@@ -105,7 +105,7 @@
   "onboard_how_title": { "message": "Come funziona tafs in questo Chrome" },
   "onboard_next": { "message": "Avanti" },
   "onboard_ready_title": { "message": "Questo Chrome è pronto" },
-  "onboard_reopen": { "message": "Per riaprire questo pannello, fai clic su tafs nella barra degli strumenti di Chrome. Fissalo con il pezzo di puzzle perché resti lì." },
+  "onboard_reopen": { "message": "Per riaprire questo pannello, fai clic su tafs nella barra degli strumenti di Chrome o sotto il pezzo di puzzle. Fissalo lì perché resti." },
   "onboard_run_tabs": { "message": "Un'esecuzione di un taf apre schede proprie, in un gruppo di schede il cui nome inizia con «tafs ·», dietro la scheda in cui sei. Qui vedi ogni esecuzione e puoi fermarla." },
   "onboard_runs_dont_need": { "message": "Le esecuzioni di un taf non ne hanno bisogno: lavorano nelle schede che aprono." },
   "onboard_skip": { "message": "Salta" },
