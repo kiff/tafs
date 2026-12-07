@@ -1,5 +1,5 @@
 import { generateKeyPairSync, sign } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { contract } from "./contract.js";
 import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { AI_CONSENT_VERSION } from "../src/cloud/consent.js";
@@ -231,13 +231,19 @@ describe("starting a voice call", () => {
     expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("consent_a");
     await w.allow();
     expect((await w.call("POST", `/v1/tafs/${COACH}/voice/session`, { token: "ana", body: {} })).body.code).toBe("coach");
+    // Each "not yours" says which in the log, names only: no taf by that id here, or one KIFF doesn't show this person.
+    const logged = vi.spyOn(console, "log");
+    const lines = () => logged.mock.calls.map((c) => String(c[0])).filter((l) => l.includes("voice_not_your_taf")).map((l) => JSON.parse(l) as { why: string; taf: string; agent?: string });
     expect((await w.call("POST", "/v1/tafs/taf-ffff0000000000000000/voice/session", { token: "ana", body: {} })).body.code).toBe("not_your_taf");
+    expect(lines().at(-1)).toMatchObject({ why: "no_taf", taf: "taf-ffff0000000000000000" });
     // A taf the person only oversees: no call, as no message, and said as a message says it (not_shared, never "not yours").
     w.access.rae = { use: false, oversee: true, manage: false };
     expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body).toMatchObject({ code: "not_shared", error: expect.stringContaining("isn't shared with you to use") });
     // One KIFF doesn't show them at all: not theirs.
     w.access.rae = { use: false, oversee: false, manage: false };
     expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("not_your_taf");
+    expect(lines().at(-1)).toMatchObject({ why: "not_listed", taf: RAE, agent: "rae" });
+    logged.mockRestore();
     w.access.rae = { use: true, oversee: false, manage: true };
     // 7 Dec, account A: a read that failed was said as "not yours". It's said as a read that failed, and nothing starts.
     w.failing.access = 503;
