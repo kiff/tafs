@@ -3554,6 +3554,11 @@ describe("Setup (kiff/agents#91)", () => {
     expect(only.state).toBe("to_give");
     expect(names(only)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
     expect(groupsOf(only).at(-1)!.tools.map((x) => x.tool)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
+    // 7 Dec, account A: the step came back as a first ask, every group listed. Now it says what's new, and lists the items
+    // group alone: nothing already given is asked again.
+    expect(groupsOf(only).map((g) => g.name)).toEqual(["Keep your tafs' items"]);
+    expect(only.coach_tools_step).toMatchObject({ title: "Give Coach its new tools", row: "Coach has new tools for your tafs' items · Give them",
+      intro: "New: tools so your tafs keep their items in your Activity. What you gave Coach before is still given." });
     expect(only.card).toBeUndefined();
     // Coach's tools connected, its Cards and the item tools missing: the batch, and the Cards on the read after it is
     // sent (never a standalone draft beside a batch), or with the pair under one fingerprint when that's on.

@@ -382,7 +382,7 @@ export interface CoachToolsStep {
  * the other tools on the same Card, and "waits for you" only where the Card holds past its limit or
  * holds every call. It never names a biometric: the phone knows which it asks for, not tafs cloud.
  */
-export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; drafted?: ReadonlySet<string> } = {}): CoachToolsStep {
+export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; drafted?: ReadonlySet<string>; newOnly?: boolean } = {}): CoachToolsStep {
   const w = wordsIn(lang);
   const all = w as unknown as Record<string, string | undefined>;
   const word = (key: string) => all[key] ?? "";
@@ -395,6 +395,11 @@ export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; d
     if (card.asks) return w.cts_up_to_asks(n(card.limit));
     return other ? w.cts_up_to_shared(n(card.limit), word(`cts_${other}`)) : w.cts_up_to(n(card.limit));
   };
+  // Coach's own tools all given, and only new ones (the item tools) to give: the step says what's new, and lists none of
+  // what was given before (7 Dec, account A: the whole step came back as a first ask for one new group).
+  if (opts.newOnly) {
+    return { title: w.cts_title_new, intro: w.cts_intro_new, details: w.cts_details, give: w.cts_give, not_now: w.cts_not_now, row: w.cts_row_new, groups: [] };
+  }
   return {
     title: w.cts_title, intro: w.cts_intro, details: w.cts_details, give: w.cts_give, not_now: w.cts_not_now, row: opts.cardsOnly ? w.cts_row_cards : w.cts_row,
     groups: COACH_TOOL_GROUPS.map((g) => ({
