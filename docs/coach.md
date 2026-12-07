@@ -1196,7 +1196,10 @@ provider's tool counts only once its profile says it sends outside.
 A taf hands setting changes to Coach (gap 15): a connection or its key, its Card, tools or schedule.
 It says so in one line and shows an `ask_coach` card with the owner's request; the apps' Ask Coach
 button opens Coach on that taf with it written in. A taf's definition shows that card alone
-(`show_types: ["ask_coach"]`).
+(`show_types: ["ask_coach"]`). The card appears while the run works, before the reply that names it, so Android draws it
+under that reply (the run's replies in its session written once it appeared, up to the owner's next message), as Coach's
+own waiting cards sit after Coach's words (`CoachWords.afterItsWords`); with no such reply, at its own time. iPhone and
+iPad still draw it at its own time, above the reply: they follow.
 
 ## Skills
 

@@ -1206,8 +1206,9 @@ data class AppState(
     val items = mutableListOf<ChatItem>()
     items += messages.map { ChatItem.Message(it) }
     items += heldCalls(tafId).map { ChatItem.Held(it) }
-    // The settings it handed to Coach, each at its time (kiff/tafs#476, gap 15).
-    items += tafCards[tafId].orEmpty().map { ChatItem.Card(it, it.firstAt) }
+    // The settings it handed to Coach (kiff/tafs#476, gap 15), each after the reply written with it, so "I've shown a card"
+    // leads to the card below it, never to one above, off screen; with no such reply, at its own time.
+    items += tafCards[tafId].orEmpty().map { ChatItem.Card(it, CoachWords.afterItsWords(it, messages)) }
     messages.firstOrNull()?.at?.let { first ->
       // What became of a call the owner approved shows too, done or not (kiff/tafs#115).
       items += entries(tafId).filter {
