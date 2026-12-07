@@ -8,29 +8,48 @@ package bot.tafs.watchlink
  */
 object Bidi {
   private val written = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+  private val scripts = java.util.concurrent.ConcurrentHashMap<Character.UnicodeScript, Boolean>()
 
   /**
-   * Whether [language] is written right to left: the direction of CLDR's name for the language in the language itself
-   * ("العربية", "עברית", "اردو"), read from its first letter's bidi class. That's CLDR's data as the JDK and Android both
-   * carry it, never a list of ours, and for every language the apps ship it is Apple's `Locale.characterDirection` too (the
-   * Mac's `Words.writesRightToLeft`). A language CLDR has no name of its own for here (Divehi on the JDK), or a script CLDR
-   * doesn't name a language in (Azerbaijani in Arabic letters), reads left to right. Android's codes and `languages.json`'s
-   * alike: "iw" is Hebrew, "pt_BR" is "pt-BR".
+   * Whether [language] is written right to left, from Unicode's and CLDR's data, never a list of ours:
+   *  - a tag that names its script ("ms-Arab", "sd-Deva") reads as that script's letters do, by their bidi class;
+   *  - otherwise, as CLDR's name for the language in the language itself reads ("العربية", "עברית", "اردو"), by its first
+   *    letter's bidi class, as the JDK and Android both carry it.
+   * For every language the apps ship this is Apple's `Locale.characterDirection` too (the Mac's `Words.writesRightToLeft`), and
+   * a device test checks it against Android's own layout direction for each language the app offers. A bare language CLDR
+   * has no name of its own for here (Divehi on the JDK) reads left to right. Android's codes and `languages.json`'s alike:
+   * "iw" is Hebrew, "pt_BR" is "pt-BR". Kept per language and script, so the answers stay as few as the languages.
    */
-  fun rightToLeft(language: String): Boolean = written.getOrPut(language) {
+  fun rightToLeft(language: String): Boolean {
     val locale = java.util.Locale.forLanguageTag(language.replace('_', '-'))
-    val name = locale.getDisplayLanguage(locale)
-    var i = 0
-    var direction = Character.DIRECTIONALITY_LEFT_TO_RIGHT
-    while (i < name.length) {
-      val d = Character.getDirectionality(name.codePointAt(i))
-      if (d == Character.DIRECTIONALITY_LEFT_TO_RIGHT || d == Character.DIRECTIONALITY_RIGHT_TO_LEFT || d == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC) {
-        direction = d
-        break
-      }
-      i += Character.charCount(name.codePointAt(i))
+    return written.getOrPut("${locale.language}-${locale.script}") {
+      scriptRightToLeft(locale.script) ?: firstLetterRightToLeft(locale.getDisplayLanguage(locale))
     }
-    direction != Character.DIRECTIONALITY_LEFT_TO_RIGHT
+  }
+
+  /** Whether the script an ISO 15924 code names ("Arab", "Thaa") is written right to left, as its letters are; null for none. */
+  private fun scriptRightToLeft(code: String): Boolean? {
+    if (code.isEmpty()) return null
+    val script = try { Character.UnicodeScript.forName(code) } catch (e: IllegalArgumentException) { return null }
+    return scripts.getOrPut(script) {
+      var c = 0
+      while (c <= Character.MAX_CODE_POINT && !(Character.isLetter(c) && Character.UnicodeScript.of(c) == script)) c++
+      c <= Character.MAX_CODE_POINT && firstLetterRightToLeft(String(Character.toChars(c)))
+    }
+  }
+
+  /** Whether the first letter with a strong direction in [text] is a right-to-left one (bidi class R or AL). */
+  private fun firstLetterRightToLeft(text: String): Boolean {
+    var i = 0
+    while (i < text.length) {
+      val c = text.codePointAt(i)
+      when (Character.getDirectionality(c)) {
+        Character.DIRECTIONALITY_LEFT_TO_RIGHT -> return false
+        Character.DIRECTIONALITY_RIGHT_TO_LEFT, Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> return true
+      }
+      i += Character.charCount(c)
+    }
+    return false
   }
 
   /**

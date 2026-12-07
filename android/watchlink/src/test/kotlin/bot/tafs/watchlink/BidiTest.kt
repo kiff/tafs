@@ -25,6 +25,16 @@ class BidiTest {
     }
   }
 
+  @Test fun aTagThatNamesItsScriptReadsAsThatScript() {
+    for (language in listOf("ms-Arab", "ku-Arab", "ha-Arab", "az-Arab", "pa-Arab", "dv-Thaa", "syr-Syrc", "nqo-Nkoo", "ff-Adlm")) {
+      assertTrue(language, Bidi.rightToLeft(language))
+    }
+    // Sindhi and Kashmiri in Devanagari read left to right, though their Arabic-letter forms don't.
+    for (language in listOf("sd-Deva", "ks-Deva", "sr-Cyrl", "uz-Latn")) {
+      assertFalse(language, Bidi.rightToLeft(language))
+    }
+  }
+
   @Test fun leftToRightValuesAreAsPassed() {
     for (language in listOf("en", "de", "ja", "et", "lt", "lv", "cs", "pt-BR")) {
       val args = arrayOf<Any?>("Rae", "€150.00", 3)
