@@ -2497,7 +2497,7 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps): Promise<Rec
     if (plan.taken) return { state: "taken", taken: plan.taken };
     const missingCards = new Set(COACH_CARDS.filter((c) => !active.has(c.id)).map((c) => c.id));
     const issued = missingCards.size === 0;
-    const items = itemToolsMissing(there, deps);
+    const items = itemToolsMissing(event, there, deps);
     if (!plan.missing.length && issued && !items.length) return { state: "given" };
     // Coach's Cards it doesn't hold in force, with KIFF's own words for them: never tafs cloud's copy.
     // Only once every tool is connected: KIFF refuses a Card naming an action no tool declares yet, so
@@ -2705,7 +2705,7 @@ async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): 
     const there = await gatewayConnections(token, deps.fetch, deps.kiffGateway);
     const plan = coachToolsPlan(there, mcp);
     if (plan.taken) return { start: { state: "taken", taken: plan.taken } };
-    const items = itemToolsMissing(there, deps);
+    const items = itemToolsMissing(event, there, deps);
     const connect = connectWithItems(plan.missing.length ? coachConnect(plan.missing, mcp, plan.replace, lang) : undefined, items, lang, deps);
     const body = coachCardsDraft(COACH_AGENT_ID);
     // The person signs Coach's Cards in KIFF's own words, never tafs cloud's copy: the draft alone is previewed as
@@ -5451,10 +5451,23 @@ export function itemCardsTaf(taf: Pick<Taf, "removing" | "job"> | undefined): bo
  * one of their names (then items stay off for the account, as \`itemsReadyFor\` reads it, and Coach's own tools are
  * still given).
  */
-function itemToolsMissing(there: Parameters<typeof itemToolsPlan>[0], deps: Deps): typeof ITEM_CONNECTIONS {
-  if (!deps.items?.on || !deps.publicURL) return [];
+function itemToolsMissing(event: HTTPEvent, there: Parameters<typeof itemToolsPlan>[0], deps: Deps): typeof ITEM_CONNECTIONS {
+  if (!deps.items?.on || !deps.publicURL || !checksItemTools(event)) return [];
   const plan = itemToolsPlan(there, `${deps.publicURL}/v1/items/mcp`);
   return plan.taken ? [] : plan.missing;
+}
+
+/** The header an app sends once its batch check accepts the item tools at this server's items address. */
+export const ITEM_TOOLS_HEADER = "x-tafs-item-tools";
+
+/**
+ * Whether the app asking checks the item tools before signing (\`X-Tafs-Item-Tools: 1\`): its batch check takes the four
+ * item tools at exactly \`/v1/items/mcp\`. An app that doesn't say so is given Coach's tools as before items: its check
+ * would refuse the whole batch, and the person couldn't give Coach anything. Items then stay off for the account until an
+ * app that checks them gives them; nothing is signed that the app didn't show.
+ */
+function checksItemTools(event: HTTPEvent): boolean {
+  return Object.entries(event.headers ?? {}).some(([k, v]) => k.toLowerCase() === ITEM_TOOLS_HEADER && v?.trim() === "1");
 }
 
 /** Coach's connect batch with the missing item tools added, under the same one confirmation. */

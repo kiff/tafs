@@ -3482,7 +3482,9 @@ describe("Setup (kiff/agents#91)", () => {
     await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP });
     const mcp = "https://tafs.test/v1/mcp";
     const at = "https://tafs.test/v1/items/mcp";
-    const tools = async () => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test" } })).body.tools;
+    // An app that checks the item tools says so (X-Tafs-Item-Tools: 1); one that doesn't is read by \`older\`.
+    const tools = async () => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test", "x-tafs-item-tools": "1" } })).body.tools;
+    const older = async () => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test" } })).body.tools;
     const names = (t: { connect: { body: { connections: Array<{ name: string }> } } }) => t.connect.body.connections.map((c) => c.name);
     const extra = (d: Partial<Deps>) => { (w as { extra?: Partial<Deps> }).extra = d; };
     // Items off, or on with no configured address (never a request's Host header): Coach's tools alone.
@@ -3495,6 +3497,11 @@ describe("Setup (kiff/agents#91)", () => {
     expect(off.coach_tools_step.groups.flatMap((g: { tools: Array<{ tool: string }> }) => g.tools.map((x) => x.tool))).not.toContain("tafs_create_item");
     // On: the four item tools after Coach's, under the same one confirmation, at the items server, with their lines.
     extra({ items: { on: true }, publicURL: "https://tafs.test" });
+    // An app that doesn't check them gets Coach's tools as before items, step and batch alike: its check would refuse the
+    // whole batch, and the person couldn't give Coach anything.
+    const old = await older();
+    expect(names(old)).toEqual(TOOLS.map((t) => t.name));
+    expect(old.coach_tools_step.groups.flatMap((g: { tools: Array<{ tool: string }> }) => g.tools.map((x) => x.tool))).not.toContain("tafs_create_item");
     const first = await tools();
     expect(names(first)).toEqual([...TOOLS.map((t) => t.name), ...ITEM_CONNECTIONS.map((t) => t.name)]);
     expect(first.connect.body.connections.slice(TOOLS.length)).toEqual(itemConnections(ITEM_CONNECTIONS, at, "tafs_op"));
@@ -3513,6 +3520,8 @@ describe("Setup (kiff/agents#91)", () => {
     const coach = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true }));
     w.account.connections = coach;
     w.account.mandates = COACH_CARDS.map((c) => ({ id: c.id, subject: "setup-acme", active: true }) as Mandate);
+    // Coach's own all given: an app that doesn't check the item tools reads "given", and items stay off for the account.
+    expect(await older()).toEqual({ state: "given" });
     const only = await tools();
     expect(only.state).toBe("to_give");
     expect(names(only)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
@@ -3551,6 +3560,29 @@ describe("Setup (kiff/agents#91)", () => {
     extra({});
     w.account.connections = coach;
     expect(await tools()).toEqual({ state: "given" });
+  });
+
+  it("gives a first start the item tools with Coach's, under one signature, only to an app that checks them", async () => {
+    const w = world();
+    (w as { extra?: Partial<Deps> }).extra = { items: { on: true }, publicURL: "https://tafs.test" };
+    const read = async (headers: Record<string, string>) => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test", ...headers } })).body.start;
+    process.env.TAFS_COACH_START_ONE = "on";
+    try {
+      // An app that checks them: the connect request carries the four item tools after Coach's, and the step lists them.
+      const start = await read({ "x-tafs-item-tools": "1" });
+      expect(start.requests.map((r: { id: string }) => r.id)).toEqual(["connect", "draft"]);
+      const connect = start.requests[0];
+      expect(connect.body.connections.map((c: { name: string }) => c.name)).toEqual([...TOOLS.map((t) => t.name), ...ITEM_CONNECTIONS.map((t) => t.name)]);
+      expect(connect.body.connections.slice(TOOLS.length)).toEqual(itemConnections(ITEM_CONNECTIONS, "https://tafs.test/v1/items/mcp", "tafs_op"));
+      expect(connect.lines.slice(TOOLS.length)).toEqual(ITEM_CONNECTIONS.map((t) => ITEM_LINES[t.name]));
+      const group = start.coach_tools_step.groups.at(-1);
+      expect(group.tools.map((t: { tool: string; in_draft: boolean }) => [t.tool, t.in_draft])).toEqual(ITEM_CONNECTIONS.map((t) => [t.name, false]));
+      contract("setup-start-items", "GET /v1/setup's first start with TAFS_ITEMS on, for an app that sends X-Tafs-Item-Tools: 1: Coach's tools and the four item tools in one connect request (the item tools at /v1/items/mcp, url = audience), the step listing them as their own group, and Coach's draft.", start);
+      // An app that doesn't: the first start as before items, so a new account still gets Coach.
+      const before = await read({});
+      expect(before.requests[0].body.connections.map((c: { name: string }) => c.name)).toEqual(TOOLS.map((t) => t.name));
+      expect(before.coach_tools_step.groups.flatMap((g: { tools: Array<{ tool: string }> }) => g.tools.map((t) => t.tool))).not.toContain("tafs_create_item");
+    } finally { delete process.env.TAFS_COACH_START_ONE; }
   });
 
   it("says what giving Coach its tools still needs, from KIFF", async () => {
