@@ -9,7 +9,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { playwright, start, tabAt, newRun, ref, until } from "./harness.mjs";
+import { playwright, start, tabAt, tabIdAt, inWorker, newRun, ref, until } from "./harness.mjs";
 import { PASSWORD } from "./sites.mjs";
 import { MAX_BYTES } from "../src/shot.js";
 
@@ -200,4 +200,48 @@ test("a page past the look's text cap is never judged on part of it: look_uncove
   const few = await opened("look-few", "/look-few");
   const r = await send({ op: "look", run: few.run });
   assert.equal(r.page.look, "", JSON.stringify(r.page));
+});
+
+/** The framed password's box in the tab, measured by the page itself: the frame's box, its border and its padding, then the field. */
+function framedBox(tab) {
+  return tab.evaluate(() => {
+    const f = document.getElementById("f");
+    const r = f.getBoundingClientRect();
+    const cs = getComputedStyle(f);
+    const p = f.contentDocument.getElementById("pw").getBoundingClientRect();
+    const x = r.left + f.clientLeft + parseFloat(cs.paddingLeft) + p.left;
+    const y = r.top + f.clientTop + parseFloat(cs.paddingTop) + p.top;
+    return { x, y, width: p.width, height: p.height, css: innerWidth };
+  });
+}
+
+test("a password inside a padded frame is covered where it is: its middle and its far corner are black", { skip }, async () => {
+  const { run, tab } = await opened("look-frame-pad", "/look-frame-pad");
+  const box = await framedBox(tab);
+  const sent = await h.planque.step({ op: "look", run });
+  const uploaded = h.planque.next("upload", (u) => u.step === sent.step.id, 20_000);
+  const r = await h.planque.sendRaw(sent);
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  assert.equal(r.page.look, "", JSON.stringify(r.page));
+  const b = Buffer.from((await uploaded).bytes);
+  const scale = (await pixel(b, 0, 0)).width / box.css;
+  // A cover off by the padding (20 px up and left) still darkens the middle, but not the far corner.
+  for (const [px, py] of [[box.x + box.width / 2, box.y + box.height / 2], [box.x + box.width - 6, box.y + box.height - 6]]) {
+    const at = await pixel(b, Math.round(px * scale), Math.round(py * scale));
+    assert.ok(at.rgb.every((c) => c < 24), `covered at (${Math.round(px)}, ${Math.round(py)}): ${JSON.stringify(at.rgb)}`);
+  }
+});
+
+test("a frame that moved after the look read the page is measured where it went: the boxes differ, so no picture would go up", { skip }, async () => {
+  const { url, tab } = await opened("look-frame-scroll", "/look-frame-pad");
+  const tabId = await until(() => tabIdAt(h, url), "the run's tab id");
+  // In the extension's own world, as a look runs them: the facts, then the page scrolls, then the measure the capture is checked by.
+  const got = await inWorker(h, (id) => chrome.scripting.executeScript({ target: { tabId: id }, func: () => {
+    const facts = globalThis.TafsPage.lookFacts();
+    scrollBy(0, 50);
+    return { facts: facts.boxes, again: globalThis.TafsPage.lookMeasure().boxes };
+  } }).then(([r]) => r.result), tabId);
+  assert.equal(got.facts.length, 1, "the framed password is one box");
+  assert.ok(Math.abs(got.facts[0].y - got.again[0].y - 50) < 1, "measured again, it's 50 px higher: " + JSON.stringify(got));
+  await tab.evaluate(() => scrollTo(0, 0));
 });

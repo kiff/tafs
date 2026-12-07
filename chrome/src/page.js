@@ -1090,12 +1090,32 @@
     };
   }
 
-  /** A box in the tab's viewport, in CSS pixels: `el`'s border box moved by the frames it sits in. */
-  function boxOf({ el, dx, dy }) {
+  /**
+   * Where a frame's document starts in the tab's viewport: each frame of `chain` (the outermost first) moves it by the frame's
+   * box in its own parent, its border and its padding (a frame's document starts at its content box). Read when asked, never
+   * kept, so a frame that moved since (the page scrolled) is measured where it is now. Null when a frame of the chain is gone.
+   */
+  function frameOffset(chain) {
+    let dx = 0;
+    let dy = 0;
+    for (const f of chain) {
+      if (!f.isConnected) return null;
+      const b = f.getBoundingClientRect();
+      const cs = f.ownerDocument.defaultView.getComputedStyle(f);
+      dx += b.left + f.clientLeft + (parseFloat(cs.paddingLeft) || 0);
+      dy += b.top + f.clientTop + (parseFloat(cs.paddingTop) || 0);
+    }
+    return { dx, dy };
+  }
+
+  /** A box in the tab's viewport, in CSS pixels: `el`'s border box moved by the frames it sits in (`chain`), as they are now. */
+  function boxOf({ el, chain }) {
     if (!el.isConnected) return null;
+    const at = frameOffset(chain);
+    if (!at) return null;
     const r = el.getBoundingClientRect();
     if (!(r.width > 0 && r.height > 0)) return null;
-    return { x: r.left + dx, y: r.top + dy, w: r.width, h: r.height };
+    return { x: r.left + at.dx, y: r.top + at.dy, w: r.width, h: r.height };
   }
 
   /**
@@ -1111,9 +1131,9 @@
     const texts = [];
     let complete = true;
     let seen = 0;
-    const docs = [{ doc: document, dx: 0, dy: 0 }];
+    const docs = [{ doc: document, chain: [] }];
     for (let d = 0; d < docs.length && complete; d++) {
-      const { doc, dx, dy } = docs[d];
+      const { doc, chain } = docs[d];
       const rs = lookRoots(doc);
       if (!rs) {
         complete = false;
@@ -1126,7 +1146,7 @@
           if (!drawn(el)) continue;
           const kind = M.fieldKind(lookAttrs(el));
           fields.push({ kind });
-          if (kind === "password") lookCovers.push({ el, dx, dy });
+          if (kind === "password") lookCovers.push({ el, chain });
           else if (el.tagName !== "SELECT" && el.value) texts.push(String(el.value));
         }
         for (const el of r.querySelectorAll("iframe, frame, embed, object")) {
@@ -1141,12 +1161,8 @@
           }
           const sameOrigin = !!inner && (el.tagName === "IFRAME" || el.tagName === "FRAME");
           frames.push({ ...frame, same_origin: sameOrigin, payment: M.paymentFrame(frame) });
-          if (sameOrigin) {
-            const b = el.getBoundingClientRect();
-            docs.push({ doc: inner, dx: dx + b.left + el.clientLeft, dy: dy + b.top + el.clientTop });
-          } else {
-            lookCovers.push({ el, dx, dy });
-          }
+          if (sameOrigin) docs.push({ doc: inner, chain: [...chain, el] });
+          else lookCovers.push({ el, chain });
         }
         const body = r === doc ? doc.body || doc.documentElement : r;
         if (!body) continue;
