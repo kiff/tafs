@@ -89,32 +89,6 @@ function within(host, site) {
   return host === site || host.endsWith("." + site);
 }
 
-/**
- * Mail: never read for Coach (`asideRefusal`), as the panel's words and the privacy answers promise ("a bank, payment, mail or
- * health site"). The web mail hosts by name, and any host whose own label says it's mail. Runs aren't changed by this.
- */
-export const MAIL = Object.freeze({
-  sites: [
-    "mail.google.com", "gmail.com",
-    "outlook.live.com", "outlook.office.com", "outlook.office365.com",
-    "mail.yahoo.com", "mail.aol.com", "icloud.com",
-    "tuta.com", "tutanota.com", "fastmail.com",
-    "mail.zoho.com", "mail.zoho.eu",
-    "gmx.net", "gmx.de", "gmx.com", "web.de",
-    "mail.ru", "mail.yandex.ru", "laposte.net",
-    "outlook.cloud.microsoft", "hey.com", "freemail.hu",
-  ],
-  // The word for mail as a host's own label, in the extension's languages: mail, webmail, Outlook Web Access (owa), email
-  // (Seznam, T-Online), correo, correio, posta, poczta (Onet, WP, Interia), messagerie, levelezes.
-  labels: /(^|\.)(mail|webmail|owa|email|correo|correio|posta|poczta|messagerie|levelezes)\./,
-});
-
-/** Whether [host] is a mail site, for Coach's read: by name (and its subdomains), or by a label that says so. */
-export function mailHost(host) {
-  const h = String(host || "").toLowerCase();
-  return MAIL.sites.some((s) => within(h, s)) || MAIL.labels.test(h);
-}
-
 export function sensitive(host) {
   return SENSITIVE.sites.some((s) => within(host, s)) || SENSITIVE.labels.test(host);
 }
@@ -220,19 +194,19 @@ export function asideRefusal(tab, { windowId, off = [] } = {}) {
   const host = hostOf(tab.url);
   if (!host) return "not_https";
   if (WEB_STORE({ hostname: host, pathname: u.pathname })) return "store";
-  if (sensitive(host) || mailHost(host)) return "sensitive";
+  if (sensitive(host)) return "sensitive";
   if ((off || []).includes(host)) return "off";
   return null;
 }
 
 // A step's code for why the person's own tab may not be a run's (asideRefusal's reasons): a page that isn't https is a bad URL;
-// Chrome's store, a private tab, a sensitive or mail site, or a site the person switched off is blocked.
+// Chrome's store, a private tab, a sensitive site, or a site the person switched off is blocked.
 const JOINED_CODE = { not_https: CODE.badURL, store: CODE.siteBlocked, incognito: CODE.siteBlocked, sensitive: CODE.siteBlocked, off: CODE.siteBlocked };
 
 /**
  * Why the person's tab, joined to a run (docs/chrome.md, "A taf works where you are"), may not be worked on now: a step's code, or
  * null. Both gates at once: the run's own (`refuseURL`: the phone's signed sites, the sensitive sites it allowed) and Coach's
- * (`asideRefusal`: never a private tab, the store, a bank, payment, mail or health site, even one the phone allowed, nor a site the
+ * (`asideRefusal`: never a private tab, the store, a bank, payment or health site, even one the phone allowed, nor a site the
  * person switched off).
  */
 export function joinedRefusal(tab, { sites, allowed = [], off = [] } = {}) {

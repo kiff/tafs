@@ -689,7 +689,7 @@ gone, still open), and goes on in a tab of the run's own; the run can't join one
   of the panel's window (never another window's, so a tab dragged elsewhere since the send doesn't join), not pinned, not in a
   group of the person's own, held by no other run, and its page and the address the open asks for must pass both gates: the run's
   (`refuseURL`: the phone's signed sites, https only) and Coach's (`asideRefusal`: never a private tab, Chrome's pages or the Web
-  Store, a bank, payment, mail or health site, even one the phone allowed for the run, nor a site the person switched off). Any
+  Store, a bank, payment or health site, even one the phone allowed for the run, nor a site the person switched off). Any
   of these failing, the run opens its own tab, as above.
 - **Checked again on every step** (`Runner.joinedNow`): the person may have moved the tab or switched its site off since. A read,
   an act or a hand-over in a joined tab whose page no longer passes is refused with the gate's code (`site_not_listed`,
@@ -1463,13 +1463,12 @@ The side panel talks to Coach: the same chat the apps use, through tafs cloud's 
     and everyone is asked again once. The screen's words are reworded for Coach and a taf in their own change.
   - **Only the tab in front, only on Send:** never on a timer, never another tab or window. **Only https;** never Chrome's own
     pages, the Web Store or an incognito tab. **Never a sensitive site** (`sensitive()`, the list a run needs the phone's
-    signed allowance for) **or a mail site** (`mailHost()`: Gmail, Outlook (its `outlook.cloud.microsoft` address too), iCloud,
-    Yahoo, Tuta, HEY, GMX and the like by name, and any host labelled `mail.`, `webmail.`, `owa.`, `email.`, `correo.`,
-    `correio.`, `posta.`, `poczta.`, `messagerie.` or `levelezes.`, which takes in Proton's `mail.proton.me`). Every host is
-    taken as `hostOf` normalises it, so a trailing dot (`paypal.com.`) gets past no list: the panel says why, and Coach gets
-    the words alone. Runs aren't changed by the mail list. tafs cloud refuses such a page too (`page_refused`, from the same
-    lists in `runtime/src/cloud/page-sites.ts`, held equal to these by a test), so a change to `SENSITIVE` or `MAIL` here
-    is a change there. **Never a site the person switched off** with
+    signed allowance for). Every host is taken as `hostOf` normalises it, so a trailing dot (`paypal.com.`) gets past no
+    list: the panel says why, and Coach gets the words alone. tafs cloud refuses such a page too (`page_refused`, from the
+    same list in `runtime/src/cloud/page-sites.ts`, held equal to this one by a test), so a change to `SENSITIVE` here is a
+    change there. **A mail site is read as any other**: the person decides what they send, and what they don't
+    want read they switch off. Its page is masked as every page is, and the consent's words no longer name mail, so their
+    version is `"3"`, here and at tafs cloud together, and everyone is asked again once. **Never a site the person switched off** with
     **Not on this site**, kept in this Chrome (`chrome.storage.local`, `aside_off`) and checked before any read; **Read this
     site** turns it back on.
   - **Masked as a run's read is:** the page's text with every editable region (a textarea, `contenteditable`, a

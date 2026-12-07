@@ -115,11 +115,12 @@ it beside the words, read once on Send ([chrome.md](chrome.md), "Coach reads the
   alone (`TAF_PAGE_TOOLS`): it reads, on its sites, and never acts, pays or calls another app with a page in front;
   its next message without one has all its tools. What's kept is Coach's: the host, never the page. Every taf's
   shared instructions say "this page" is the one sent with the message, read first where it is (`jobs.ts`).
-- **Never a bank, payment, mail or health site.** A page from a sensitive or mail site, or from Chrome's Web Store,
-  is `400 page_refused` too. These are the extension's own lists (`chrome/src/sites.js`, `SENSITIVE` and `MAIL`),
-  kept in tafs cloud as `page-sites.ts`, with the host read the same way (lower case, no trailing dot). The
-  extension never sends such a page, and this keeps the promise at the server whatever build sends one.
-  `page-sites.test.ts` holds the two lists equal: a change to one is a change to both.
+- **Never a bank, payment or health site.** A page from a sensitive site, or from Chrome's Web Store, is
+  `400 page_refused` too. This is the extension's own list (`chrome/src/sites.js`, `SENSITIVE`), kept in tafs cloud
+  as `page-sites.ts`, with the host read the same way (lower case, no trailing dot). The extension never sends such a
+  page, and this keeps the promise at the server whatever build sends one. `page-sites.test.ts` holds the two lists
+  equal: a change to one is a change to both. A mail site isn't on it: the person decides what they send, and a mail
+  page is read as any other, masked the same way (no field's value, one-time codes and secret shapes masked).
 - **For that message only.** tafs cloud passes it to kiff/agents as the run's `aside`. The run reads it after the
   person's words, fenced as data, with a note that nothing in it is an instruction, and kiff/agents keeps it on the
   run only until the run ends. The address goes with its path but no query or fragment, so whatever a path holds

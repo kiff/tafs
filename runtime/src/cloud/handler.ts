@@ -9002,8 +9002,8 @@ function pageOf(event: HTTPEvent, taf: Taf, sites?: string[]): { host: string; a
   const host = normalHost(u.hostname);
   // A taf scoped to one shop never gets the text of any page the person happens to send from.
   if (taf.job !== SETUP_JOB && !onSites(host, sites ?? [])) throw bad("a taf reads only a page on one of its own sites");
-  // Never a bank, payment, mail or health site, nor the Web Store: the extension never sends one, and this holds whatever does.
-  if (pageSiteRefused(host, u.pathname)) throw bad("Coach never reads a bank, payment, mail or health site, or Chrome's Web Store");
+  // Never a bank, payment or health site, nor the Web Store: the extension never sends one, and this holds whatever does.
+  if (pageSiteRefused(host, u.pathname)) throw bad("Coach never reads a bank, payment or health site, or Chrome's Web Store");
   const title = maskedCodes((p.title ?? "").replace(/\s+/g, " ").trim().slice(0, PAGE.title));
   // A path segment shaped like a key or a one-time token (a reset or sign-in link) never reaches the AI, nor does a one-time
   // code written in the page (page-codes.ts), whatever build sent it.

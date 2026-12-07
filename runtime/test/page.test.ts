@@ -183,9 +183,6 @@ describe("Coach reads the page the person has open, with their message", () => {
       ["a title that isn't text", COACH, { ...PAGE_SENT, title: 5 }],
       ["past the bound", COACH, { ...PAGE_SENT, text: "x".repeat(PAGE.bytes) }],
       ["no words", COACH, PAGE_SENT],
-      ["a mail site", COACH, { ...PAGE_SENT, url: "https://mail.google.com/mail/u/0/" }],
-      ["a mail site with a trailing dot", COACH, { ...PAGE_SENT, url: "https://MAIL.GOOGLE.COM./mail/" }],
-      ["Outlook's new address", COACH, { ...PAGE_SENT, url: "https://outlook.cloud.microsoft/mail/" }],
       ["a payment site", COACH, { ...PAGE_SENT, url: "https://www.paypal.com./myaccount" }],
       ["a bank by its label", COACH, { ...PAGE_SENT, url: "https://online.bank.example/" }],
       ["a health site", COACH, { ...PAGE_SENT, url: "https://www.nhs.uk/" }],
@@ -470,6 +467,23 @@ describe("a taf reads the page the person sends it, only on its own sites", () =
     expect(thread.body).not.toContain("evil.example");
   });
 
+  // Invariant: the person decides what they send. A mail page goes as any other, to Coach or to a taf whose signed sites name
+  // it, with the same masking (a one-time code written in it never reaches the AI)
+  it("a mail page goes as any other, to Coach and to a taf on its own mail site, a code in it masked", async () => {
+    const w = await world();
+    const MAIL_PAGE = { ...PAGE_SENT, url: "https://mail.google.com/mail/u/0/#inbox", title: "Inbox", text: "Your verification code is 482913." };
+    const toCoach = await send(w, COACH, { text: "What's this mail about?", page: MAIL_PAGE });
+    expect(toCoach.status).toBe(200);
+    expect((toCoach.body.message as { reading?: string }).reading).toBe("mail.google.com");
+    const aside = w.agents.asides.get(toCoach.body.run as string)!.aside;
+    expect(aside).toContain("Address: https://mail.google.com/mail/u/0/\n");
+    expect(aside).not.toContain("482913");
+    const d = withConnections(w, { sites: ["mail.google.com"] });
+    const toTaf = await sendTo(d, { text: "Lis ce mail", page: { ...MAIL_PAGE, url: "https://MAIL.GOOGLE.COM./mail/u/0/" } });
+    expect(toTaf.status).toBe(200);
+    expect(await keptHost(w, toTaf.body.run as string)).toBe("mail.google.com");
+  });
+
   it("refuses the page off its sites, for any public site, with no connection or planque unread, on both routes, and starts nothing", async () => {
     const w = await world();
     const cases: Array<[string, Record<string, unknown> | "down", unknown]> = [
@@ -480,7 +494,7 @@ describe("a taf reads the page the person sends it, only on its own sites", () =
       ["planque unread", "down", PAGE_SENT],
       ["a connection waiting for the owner's approval", { sites: ["shop.example"], status: "waiting" }, PAGE_SENT],
       ["a connection that failed", { sites: ["shop.example"], status: "failed" }, PAGE_SENT],
-      ["a mail site, even if signed", { sites: ["mail.google.com"] }, { ...PAGE_SENT, url: "https://mail.google.com/mail/u/0/" }],
+      ["a mail site the taf's sites don't name", { sites: ["shop.example"] }, { ...PAGE_SENT, url: "https://mail.google.com/mail/u/0/" }],
     ];
     for (const [name, conn, page] of cases) {
       for (const via of ["send", "stream"] as const) {
@@ -501,5 +515,19 @@ describe("a taf reads the page the person sends it, only on its own sites", () =
     expect((r.body.message as { reading?: string }).reading).toBeUndefined();
     expect(w.agents.asides.size).toBe(0);
     expect(await keptHost(w, r.body.run as string)).toBeUndefined();
+  });
+
+  // Invariant: a consent given to words that still promised no mail page (version 2) doesn't cover reading one: everyone is asked again
+  it("a page consent to the words that named mail (version 2) drops the page, to Coach and to a taf, and the words go alone", async () => {
+    expect(PAGE_CONSENT_VERSION).toBe("3");
+    const w = await world();
+    await w.coach.put(pageConsentKey("t_acme", "u_ana"), { at: NOW.toISOString(), version: "2" }, new Date(NOW.getTime() + 86_400_000));
+    const mail = { ...PAGE_SENT, url: "https://mail.google.com/mail/u/0/" };
+    for (const r of [await send(w, COACH, { text: "What's this?", page: mail }), await sendTo(withConnections(w, { sites: ["mail.google.com"] }), { text: "Lis ce mail", page: mail })]) {
+      expect(r.status).toBe(200);
+      expect((r.body.message as { reading?: string }).reading).toBeUndefined();
+      expect(await keptHost(w, r.body.run as string)).toBeUndefined();
+    }
+    expect(w.agents.asides.size).toBe(0);
   });
 });

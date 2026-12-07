@@ -152,9 +152,10 @@ function history(kept: Kept | undefined): Kept["earlier"] {
  * taf carries the page too (Chrome 0.2.14, `chrome/src/pageconsent.js` in step), so everyone is asked again. It's raised
  * when its words change, not when the company running the model does: its words name only "the Claude AI model", and the
  * AI consent points to who may run it. A page only ever goes with a turn, and every turn needs the AI consent at its
- * exact version (requireAIConsent), so no one's page reaches a company the AI consent doesn't cover.
+ * exact version (requireAIConsent), so no one's page reaches a company the AI consent doesn't cover. "3": its words no longer
+ * name mail among the sites never read (a mail page is read as any other, `page-sites.ts`), so everyone is asked again.
  */
-export const PAGE_CONSENT_VERSION = "2";
+export const PAGE_CONSENT_VERSION = "3";
 
 /** Where one person's page consent is kept. */
 export const pageConsentKey = (tenant: string, subject: string) => `${tenant}#page-consent#${subject}`;
