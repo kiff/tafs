@@ -57,3 +57,57 @@ export function exportEntries(data: ExportData, readable: (data: ExportData) => 
   for (const e of out) if (!safeName(e.name)) throw new Error(`data export: not a safe name: ${e.name}`);
   return out;
 }
+
+/** What may be exported, read at the person's tap with their own session: KIFF's answer for each agent. */
+export type ExportAccess = Array<[agent: string, access: { use: boolean; oversee: boolean; manage: boolean }]>;
+
+/**
+ * A person's data download, as tafs cloud keeps it (Coach's store), and the only authority its job reads:
+ * made only by the person's own tap, with who they are, what they may export and when they tapped. The job's payload names
+ * its id alone, never a token.
+ */
+export interface DataExportJob {
+  id: string;
+  tenant: string;
+  subject: string;
+  capabilities: string[];
+  access: ExportAccess;
+  /** The tap: nothing newer is exported. */
+  at: string;
+  status: "preparing" | "ready" | "failed";
+  /** kiff/agents' export, once its upload is done. */
+  export?: string;
+  size?: number;
+  /** A fixed code, never words: why it failed. */
+  failed?: "read" | "too_big" | "store";
+}
+
+/** How long a download is kept: kiff/agents ends it then too. */
+export const DATA_EXPORT_KEPT_MS = 24 * 3600_000;
+/** A job not started within this of its tap is refused, and the person taps again. */
+export const DATA_EXPORT_START_MS = 10 * 60_000;
+/** A preparing job older than this is taken as dead: a new tap starts another. */
+export const DATA_EXPORT_STALE_MS = 20 * 60_000;
+
+/** Under the account's prefix, so deleting the account erases them (account.ts). */
+export const jobKey = (tenant: string, subject: string) => `${tenant}#data-export#${subject}`;
+/** The job's id to its person: the run's payload names the id, and this names whose record to read. */
+export const jobIdKey = (tenant: string, id: string) => `${tenant}#data-export-job#${id}`;
+/** Claimed by the one run a job gets. */
+export const jobRunKey = (tenant: string, id: string) => `${tenant}#data-export-run#${id}`;
+
+/** Only what existed at the tap: chats and messages, notes and items no newer than it. */
+export function asAtTap(data: ExportData, at: string): ExportData {
+  const t = Date.parse(at);
+  const before = (s: string | undefined) => !s || Number.isNaN(Date.parse(s)) || Date.parse(s) <= t;
+  return {
+    ...data,
+    tafs: data.tafs.map((taf) => ({
+      ...taf,
+      chats: taf.chats.filter((c) => before(c.started)).map((c) => ({ ...c, messages: c.messages.filter((m) => before(m.at)) })),
+      notes: taf.notes.filter((n) => before(n.updated)),
+      ...(taf.items ? { items: taf.items.filter((i) => before((i as { created?: string }).created)) } : {}),
+      ...(taf.door_cases ? { door_cases: taf.door_cases.filter((c) => before((c as { at?: string; created?: string }).created ?? (c as { at?: string }).at)) } : {}),
+    })),
+  };
+}

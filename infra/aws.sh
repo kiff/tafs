@@ -185,12 +185,12 @@ done
 # address, or unset; TAFS_MASCOT_MOTION, how the apps move the mascot: simple, rich, still, or unset for simple; and voice
 # calls: TAFS_VOICE, "on" or unset, TAFS_VOICE_TENANTS, the accounts it's on for, separated by ";", TAFS_VOICE_RELAY_URL,
 # the relay's wss address, and the relay's Entra identity, TAFS_VOICE_RELAY_ISSUERS (";"), TAFS_VOICE_RELAY_AUDIENCE,
-# TAFS_VOICE_RELAY_OBJECT_ID and TAFS_VOICE_RELAY_KEYS_URL, settings and never secrets; and a taf's items, TAFS_ITEMS,
+# TAFS_VOICE_RELAY_OBJECT_ID and TAFS_VOICE_RELAY_KEYS_URL, settings and never secrets; and a taf's items, TAFS_ITEMS, and "Download my data", TAFS_DATA_EXPORT,
 # "on" or unset), kept
 # from tafs-cloud on a rerun like the doors' settings, so a rerun never turns one off. runtime/test checks every
 # TAFS_ flag the code reads is named here.
 FLAGS_ENV=""
-for v in TAFS_KEY_AND_CARDS TAFS_TOOLS_AND_CARDS TAFS_SIGNED_REMOVE TAFS_SIGNED_VERSION TAFS_YOUR_STEP TAFS_COACH_START_ONE TAFS_SWEEP_LEFTOVERS TAFS_RULES_REQUIRED TAFS_RULES_PER TAFS_PAY_WITHIN_LIMITS TAFS_BRIEF_PUSH TAFS_BRIEF_HELD_WAIT TAFS_PROVED_FROM_CATALOG TAFS_WATCH_ASK TAFS_WATCH_TAF_CHAT TAFS_API_DOORS TAFS_HOSTED_HANDS TAFS_NOTE_CLAIMS TAFS_COACH_GRANT TAFS_QONTO_ACCOUNTS TAFS_WELCOME_VIDEO_URL TAFS_MASCOT_MOTION TAFS_VOICE TAFS_VOICE_TENANTS TAFS_VOICE_RELAY_URL TAFS_VOICE_RELAY_ISSUERS TAFS_VOICE_RELAY_AUDIENCE TAFS_VOICE_RELAY_OBJECT_ID TAFS_VOICE_RELAY_KEYS_URL TAFS_ITEMS; do
+for v in TAFS_KEY_AND_CARDS TAFS_TOOLS_AND_CARDS TAFS_SIGNED_REMOVE TAFS_SIGNED_VERSION TAFS_YOUR_STEP TAFS_COACH_START_ONE TAFS_SWEEP_LEFTOVERS TAFS_RULES_REQUIRED TAFS_RULES_PER TAFS_PAY_WITHIN_LIMITS TAFS_BRIEF_PUSH TAFS_BRIEF_HELD_WAIT TAFS_PROVED_FROM_CATALOG TAFS_WATCH_ASK TAFS_WATCH_TAF_CHAT TAFS_API_DOORS TAFS_HOSTED_HANDS TAFS_NOTE_CLAIMS TAFS_COACH_GRANT TAFS_QONTO_ACCOUNTS TAFS_WELCOME_VIDEO_URL TAFS_MASCOT_MOTION TAFS_VOICE TAFS_VOICE_TENANTS TAFS_VOICE_RELAY_URL TAFS_VOICE_RELAY_ISSUERS TAFS_VOICE_RELAY_AUDIENCE TAFS_VOICE_RELAY_OBJECT_ID TAFS_VOICE_RELAY_KEYS_URL TAFS_ITEMS TAFS_DATA_EXPORT; do
   if [ -z "${!v:-}" ]; then
     kept=$(aws lambda get-function-configuration --function-name "$FN" --query "Environment.Variables.$v" --output text 2>/dev/null || true)
     [ "$kept" = None ] && kept=""
@@ -223,6 +223,7 @@ if [ -n "$FCM_SECRET_ID" ]; then
   FCM_READ=",
     {\"Effect\": \"Allow\", \"Action\": \"secretsmanager:GetSecretValue\", \"Resource\": [\"$FCM_SECRET_ARN\"]}"
 fi
+# The function invoking itself, for "Download my data"'s job (runtime/src/cloud/data-export-job.ts): its own ARN only.
 aws iam put-role-policy --role-name "$LAMBDA_ROLE" --policy-name tafs-cloud-access --policy-document "{
   \"Version\": \"2012-10-17\",
   \"Statement\": [$APNS_READ
@@ -231,6 +232,7 @@ aws iam put-role-policy --role-name "$LAMBDA_ROLE" --policy-name tafs-cloud-acce
      \"Condition\": {\"StringEquals\": {\"lambda:FunctionUrlAuthType\": \"AWS_IAM\"}}},
     {\"Effect\": \"Allow\", \"Action\": \"lambda:InvokeFunction\", \"Resource\": \"$AGENTS_FN_ARN\",
      \"Condition\": {\"Bool\": {\"lambda:InvokedViaFunctionUrl\": \"true\"}}},
+    {\"Effect\": \"Allow\", \"Action\": \"lambda:InvokeFunction\", \"Resource\": \"arn:aws:lambda:$REGION:$ACCOUNT:function:$FN\"},
     {\"Effect\": \"Allow\", \"Action\": [\"secretsmanager:CreateSecret\", \"secretsmanager:PutSecretValue\", \"secretsmanager:DeleteSecret\", \"secretsmanager:DescribeSecret\"],
      \"Resource\": [\"$AGENTS_SECRETS:agents/*\", \"$AGENTS_SECRETS:agents-accounts/*\"]}$DOORS_READ$FCM_READ$TAFS_SECRET_READ
   ]
