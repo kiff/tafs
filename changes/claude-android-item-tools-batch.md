@@ -1,1 +1,1 @@
-- Android: Coach's tools step can give the account's four item tools. The phone signs them only at tafs cloud's own items server, under the names tafs cloud gives them, and refuses any other shape.
+- Android: Coach's tools step can give the account's four item tools. The app says it can check them, and signs them only at tafs cloud's own items server, under the names tafs cloud gives them; any other shape is refused.
