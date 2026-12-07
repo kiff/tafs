@@ -5,7 +5,8 @@ import os
 /// A call's open socket, as the session uses it: text and audio out, and closing.
 @MainActor
 protocol VoiceLine: AnyObject {
-    func text(_ message: String)
+    /// Sends a text; `failed` is called on the main actor when the send fails.
+    func text(_ message: String, failed: (@MainActor @Sendable () -> Void)?)
     func audio(_ pcm: Data)
     func close()
 }
@@ -93,7 +94,12 @@ private final class VoiceSocket: NSObject, VoiceLine, URLSessionWebSocketDelegat
         }
     }
 
-    func text(_ message: String) { task?.send(.string(message)) { _ in } }
+    func text(_ message: String, failed: (@MainActor @Sendable () -> Void)?) {
+        task?.send(.string(message)) { error in
+            guard error != nil, let failed else { return }
+            Task { @MainActor in failed() }
+        }
+    }
     func audio(_ pcm: Data) { task?.send(.data(pcm)) { _ in } }
 
     func close() {
@@ -155,11 +161,12 @@ final class VoiceSession: VoiceLineListener {
         self.state = .of(start)
     }
 
-    /// Dials the relay; a start that isn't whole is never opened.
+    /// Dials the relay; a start that isn't whole is never opened. A socket that hasn't opened within the connect limit
+    /// ends the call; the hello's own 5 s count from the open, as the relay counts them.
     func open() {
         guard let call = start, call.openable, let url = URL(string: call.url) else { return end() }
         helloTimer = Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: UInt64(VoiceRelay.helloWithin * 1_000_000_000))
+            try? await Task.sleep(nanoseconds: UInt64(VoiceRelay.connectWithin * 1_000_000_000))
             guard let self, !Task.isCancelled, !self.opened else { return }
             self.end()
         }
@@ -169,19 +176,21 @@ final class VoiceSession: VoiceLineListener {
     /// The person's tap: cancels a send in its window, or stops the run.
     func stop() {
         guard !over else { return }
-        line?.text(VoiceRelay.stop)
+        line?.text(VoiceRelay.stop, failed: nil)
     }
 
     /// The person's hang-up, or anything else on the phone that ends the call (Account's switch, sign-out, leaving).
     func hangUp() {
         guard !over else { return }
-        line?.text(VoiceRelay.hangup)
+        line?.text(VoiceRelay.hangup, failed: nil)
         end()
     }
 
     func lineOpened() {
         guard let call = start, !over else { return }
-        line?.text(VoiceRelay.hello(call))
+        // A hello that doesn't go ends the call (Android's onOpen does the same): the microphone never runs without it.
+        line?.text(VoiceRelay.hello(call), failed: { [weak self] in self?.end() })
+        guard !over else { return }
         opened = true
         helloTimer?.cancel()
         let mic = audio.startMic { [weak self] pcm in
@@ -192,7 +201,7 @@ final class VoiceSession: VoiceLineListener {
             audio.stop()
         } else if !mic {
             state.phase = .micRefused
-            line?.text(VoiceRelay.hangup)
+            line?.text(VoiceRelay.hangup, failed: nil)
             end()
         }
     }

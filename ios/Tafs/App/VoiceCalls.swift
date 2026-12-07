@@ -36,6 +36,9 @@ final class VoiceCalls: ObservableObject {
     private let microphone: () async -> Bool
     private let language: () -> String
     private var session: VoiceSession?
+    /// Which account's calls these are: a sign-out moves it on, so an answer that comes back after it (a start, a yes, a
+    /// read) is dropped, never opened or kept for the next person.
+    private var generation = 0
 
     init(cloud: @escaping () -> TafsCloud, dialer: @escaping @MainActor () -> VoiceDialer = { URLSessionVoiceDialer() },
          audio: @escaping @MainActor () -> VoiceAudio = { PhoneVoiceAudio() }, microphone: @escaping () async -> Bool = { await PhoneVoiceAudio.microphoneAllowed() },
@@ -53,7 +56,8 @@ final class VoiceCalls: ObservableObject {
     /// Reads whether calls are on and consent A, as tafs cloud serves it in the person's language. A failed read keeps
     /// what was read before.
     func load() async {
-        guard let read = try? await cloud().voiceConsent() else { return }
+        let gen = generation
+        guard let read = try? await cloud().voiceConsent(), gen == generation else { return }
         self.read = read
     }
 
@@ -63,7 +67,10 @@ final class VoiceCalls: ObservableObject {
         guard !busy, call == nil, let read, read.on else { return }
         error = nil
         errorTaf = cloudID
-        guard await microphone() else {
+        let gen = generation
+        let allowed = await microphone()
+        guard gen == generation else { return }
+        guard allowed else {
             error = Words.Voice.Call.micRefused
             return
         }
@@ -90,18 +97,22 @@ final class VoiceCalls: ObservableObject {
         busy = true
         error = nil
         if case .taf(let cloudID, _)? = asked { errorTaf = cloudID } else { errorTaf = nil }
+        let gen = generation
         do {
             let now = try await cloud().giveVoiceConsent(version: words.version, sha256: words.sha256)
+            guard gen == generation else { return }
             self.read = now
             asking = nil
             busy = false
             if now.given, case .taf(let cloudID, let name)? = asked { await start(cloudID: cloudID, name: name) }
         } catch let refused as TafsCloud.CloudError {
+            guard gen == generation else { return }
             busy = false
             // Words that changed since come back to be read again, never a yes to words not drawn.
             if refused.code == VoiceRefusal.consentChanged { await load() }
             error = refused.line ?? refused.words ?? refused.message
         } catch {
+            guard gen == generation else { return }
             busy = false
             self.error = error.localizedDescription
         }
@@ -120,11 +131,16 @@ final class VoiceCalls: ObservableObject {
         busy = true
         error = nil
         errorTaf = nil
+        let gen = generation
         do {
-            read = try await cloud().withdrawVoiceConsent()
+            let now = try await cloud().withdrawVoiceConsent()
+            guard gen == generation else { return }
+            read = now
         } catch let refused as TafsCloud.CloudError {
+            guard gen == generation else { return }
             error = refused.line ?? refused.words ?? refused.message
         } catch {
+            guard gen == generation else { return }
             self.error = error.localizedDescription
         }
         busy = false
@@ -148,6 +164,7 @@ final class VoiceCalls: ObservableObject {
 
     /// Signed out, or another account: hang up, and nothing of the account stays.
     func signedOut() {
+        generation += 1
         session?.hangUp()
         session = nil
         read = nil
@@ -163,10 +180,12 @@ final class VoiceCalls: ObservableObject {
         busy = true
         error = nil
         errorTaf = cloudID
+        let gen = generation
         let started: VoiceStart
         do {
             started = try await cloud().startVoice(cloudID: cloudID, lang: language())
         } catch let refused as TafsCloud.CloudError {
+            guard gen == generation else { return }
             busy = false
             if refused.code == VoiceRefusal.consentA {
                 // Consent A no longer in force: read it again, and ask for it before any call.
@@ -177,10 +196,13 @@ final class VoiceCalls: ObservableObject {
             error = refused.line ?? refused.words ?? refused.message
             return
         } catch {
+            guard gen == generation else { return }
             busy = false
             self.error = error.localizedDescription
             return
         }
+        // Signed out, or another account, while the start was on its way: its call is never opened.
+        guard gen == generation else { return }
         busy = false
         guard started.openable else { return }
         let session = VoiceSession(start: started, dialer: dialer(), audio: audio())

@@ -35,7 +35,12 @@ final class VoiceCallTests: XCTestCase {
         var texts: [String] = []
         var frames: [Data] = []
         var closed = false
-        func text(_ message: String) { texts.append(message) }
+        /// Sends that fail, by their message: the line answers `failed` for them, as a socket whose send errored.
+        var failing: Set<String> = []
+        func text(_ message: String, failed: (@MainActor @Sendable () -> Void)?) {
+            texts.append(message)
+            if failing.contains(where: { message.contains($0) }) { failed?() }
+        }
         func audio(_ pcm: Data) { frames.append(pcm) }
         func close() { closed = true }
     }
@@ -129,6 +134,9 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(chat.contains("let cloudTaf = model.cloudTaf(for: tafID)"))
         XCTAssertTrue(chat.contains("TalkButton(voice: model.voice, cloudID: cloudTaf.id, name: name)"))
         XCTAssertFalse(chat.contains("cloudID: cloudTaf.kiffAgent"))
+        // Coach's chat has no Talk: Coach isn't on voice calls.
+        let coach = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/SetupChatView.swift"), encoding: .utf8)
+        XCTAssertFalse(coach.contains("TalkButton"))
     }
 
     func testARefusedStartShowsTafsCloudsLineAndOpensNothing() async throws {
@@ -143,6 +151,28 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(voice.errorTaf, "taf_1", "the line shows on that taf's chat only, never on the next taf's opened")
         XCTAssertNil(voice.call)
         XCTAssertTrue(dialer.dialed.isEmpty)
+    }
+
+    /// A start answered after a sign-out is never opened: the next person never gets the last one's call.
+    func testAStartAnsweredAfterASignOutOpensNothing() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        let dialer = Dialer()
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { dialer }, audio: { Sound() }, microphone: { true }, language: { "en" })
+        await voice.load()
+        StubProtocol.holdOnce = "POST /v1/tafs/taf_1/voice/session"
+        let talking = Task { await voice.talk(cloudID: "taf_1", name: "Day assistant") }
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            DispatchQueue.global().async { StubProtocol.arrived.wait(); done.resume() }
+        }
+        voice.signedOut()
+        StubProtocol.release.signal()
+        await talking.value
+        XCTAssertTrue(dialer.dialed.isEmpty, "the old account's call is never dialled")
+        XCTAssertNil(voice.call)
+        XCTAssertNil(voice.read)
+        XCTAssertFalse(voice.busy)
     }
 
     func testAMicrophoneRefusedStartsNothing() async throws {
@@ -186,6 +216,17 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertTrue(session.over)
         XCTAssertTrue(dialer.line.closed)
         XCTAssertFalse(sound.micOn)
+    }
+
+    func testAHelloThatDoesntGoEndsTheCallBeforeTheMicrophone() {
+        let dialer = Dialer(), sound = Sound()
+        dialer.line.failing = ["hello"]
+        let session = VoiceSession(start: start, dialer: dialer, audio: sound)
+        session.open()
+        session.lineOpened()
+        XCTAssertTrue(session.over)
+        XCTAssertFalse(sound.micOn, "no microphone without the hello")
+        XCTAssertTrue(dialer.line.closed)
     }
 
     func testAMicrophoneThatWontStartHangsUpAndSaysSo() {

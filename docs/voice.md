@@ -64,9 +64,11 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   A refused start shows tafs cloud's `line` above the box, else its words or message.
 - **Consent A** (`KIFF/VoiceCall.swift`, `VoiceConsentRead.drawable`): drawn only whole, with the SHA-256 checked over
   exactly the words shown (`title\nbody\n[allow] [not_now]\n`); the sheet and the call's screen are presented once,
-  for the whole app (`TafsApp`, `VoiceSurfaces`).
+  for the whole app (`TafsApp`, `VoiceSurfaces`). An answer that comes back after a sign-out (a start, a yes, a read)
+  is dropped: the next person never gets the last one's call. A refused call's line shows on that taf's chat only.
 - **The call** (`Views/VoiceViews.swift`, `Services/VoiceSession.swift`): the same screen and the same rules as
-  Android's: the hello first within 5 s, then the microphone; a text the contract doesn't name ends the call; audio
+  Android's: the hello sent as the socket opens (the relay's 5 s count from the open; the socket itself has 15 s to
+  open, a slow network's TLS included), then the microphone, and a hello that fails to send ends the call; a text the contract doesn't name ends the call; audio
   that isn't whole 16-bit PCM of at most 16 KB is dropped; every end closes the socket and stops the microphone and the
   speaker. The socket is URLSession's WebSocket on its own ephemeral session, `wss://` only, no redirect followed, no
   cache or cookies. Audio is `AVAudioEngine` in `.voiceChat` mode with voice processing, converted to and from 16-bit
