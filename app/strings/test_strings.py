@@ -326,13 +326,24 @@ class SharedWords(unittest.TestCase):
                  "mn": "“”", "ne": "“”", "km": "“”", "lo": "“”", "tk": "“”", "hi": "“”", "ar": "«»", "he": "«»", "ur": "«»"}
         for lang in self.langs["all"]:
             if lang == "fr":
-                quoted = "« {what} »"
+                quoted = "«\u202f{what}\u202f»"
             elif lang in ("ar", "he", "ur"):
                 quoted = marks[lang][0] + "\u2068{what}\u2069" + marks[lang][1]
             else:
                 quoted = marks[lang][0] + "{what}" + marks[lang][1]
             for key in ("common.didnt_go_through", "common.didnt_go_through_unconfirmed"):
                 self.assertIn(quoted, self.lines[lang][key], f"{lang} {key}: quote {{what}} as {quoted}")
+
+    def test_french_spaces_before_its_high_marks_never_break(self):
+        # French puts a space before : ; ? ! and inside « », and that space must never break: a plain one lets a line
+        # end on "réessayer" and start the next on a lone "?". The colon takes a no-break space (U+00A0); ; ? ! and the
+        # guillemets a narrow no-break space (U+202F), as French typesetting has it (docs/languages.md).
+        import re
+        for key, line in self.lines["fr"].items():
+            for text in generate.forms_of(line):
+                self.assertNotRegex(text, r"(?<=\S)[ \u202f]:(?!\d)", f"fr {key}: a no-break space (U+00A0) before :")
+                self.assertNotRegex(text, r"(?<=\S)[ \u00a0][;?!]", f"fr {key}: a narrow no-break space (U+202F) before ; ? !")
+                self.assertNotRegex(text, r"«[ \u00a0]|[ \u00a0]»", f"fr {key}: a narrow no-break space (U+202F) inside « »")
 
     def test_a_macs_own_sentence_sits_beside_the_phones_and_names_the_macs_settings(self):
         # A `*_mac` line that isn't a Touch ID prompt (no "prompt" in its key) is a whole sentence for

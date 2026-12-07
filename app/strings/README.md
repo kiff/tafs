@@ -105,6 +105,8 @@ fails when one differs from what the generator writes, and CI runs it.
   word ("key", "card") left in a translated line fails; a kept word no line writes any more leaves the list;
 - `common.didnt_go_through` and its `_unconfirmed` line quote `{what}` in the language's own marks (the prompt or title
   that didn't go through, whatever its grammar), isolated in ar, he and ur;
+- in fr, the space before `:` is a no-break space (U+00A0), and the one before `;`, `?` and `!` and inside « » a narrow
+  no-break space (U+202F), so a line never breaks before its mark or strands a «;
 - in ar, he and ur, a line writes "›" or "‹" only where English writes it: "›" and "‹" mirror with the text, so a
   path stays "Account › Devices" and a Back stays "‹ Back";
 - a line that is exactly a glossary term is that term in every language
