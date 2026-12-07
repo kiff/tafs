@@ -991,6 +991,18 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     // An item action on any other Card: never signed.
     s.drafts.drf_1.cards = [{ ...covered, grants: [{ action: "refund_charge" }, { action: "tafs_create_item" }] }];
     expect(String((await ask(true)).answer)).toMatch(/isn't an item Card/);
+    // A grant with anything beside its action (a per-action cap): not the one tafs cloud gives.
+    s.drafts.drf_1.cards = [covered, { ...write, grants: [{ action: "tafs_create_item", per_action_max: 1 }, { action: "tafs_update_item" }] }, read];
+    expect(String((await ask(true)).answer)).toMatch(/isn't the one tafs cloud gives/);
+    // Only a live taf's own draft: a taf being removed gets no item Card, even with the exact ones and the tools ready.
+    // (Coach's own draft never reaches here: it isn't the grant's taf's, and is refused before as another agent's.)
+    s.drafts.drf_1.cards = [covered, write, read];
+    const w = await world(s, { draft: "drf_1" }, { items: true });
+    const askIn = async () => (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    expect(await askIn()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    const t = w.tafs.held.get("t_acme#taf-rrrr0000000000000000")!;
+    w.tafs.held.set("t_acme#taf-rrrr0000000000000000", { ...t, removing: true } as never);
+    expect(String((await askIn()).answer)).toMatch(/item tools aren't connected here, or items are off/);
   });
 
   // On #1067: every coverage check ran under `if (draft.cards)`, so a draft read without its Cards skipped them

@@ -247,7 +247,7 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     }
     // The item Cards (items-mcp.ts): signed only on tafs cloud's own read that the account's item tools are ready, and
     // only exactly as tafs cloud gives them, for this draft's own agent. With that read, their actions count as given.
-    const itemsReady = ctx.itemsReady ? await ctx.itemsReady().catch(() => false) : false;
+    const itemsReady = ctx.itemsReady ? await ctx.itemsReady(draft.agent).catch(() => false) : false;
     const items = itemCardsRefusal(draft.cards, draft.agent, itemsReady);
     if (items) {
       const first = ITEM_ACTIONS[0]!;
@@ -1192,10 +1192,11 @@ export interface DecideContext {
    */
   pictures?: () => Promise<boolean>;
   /**
-   * Whether the account's item tools are ready (TAFS_ITEMS on, and itemToolsPlan on tafs cloud's own read of KIFF's
-   * connections clean): a draft's item Cards are signed only then. Unset, or a read that fails, reads as not ready.
+   * Whether the account's item tools are ready for this draft's agent (TAFS_ITEMS on, itemToolsPlan on tafs cloud's own
+   * read of KIFF's connections clean, and the agent a live taf's, never Coach's): a draft's item Cards are signed only
+   * then. Unset, or a read that fails, reads as not ready.
    */
-  itemsReady?: () => Promise<boolean>;
+  itemsReady?: (agent: string) => Promise<boolean>;
   /**
    * Whether a connected grant's added tools with the Card's draft over them are asked as one signature
    * (`tools_and_cards`): on once planque takes the paired approve and declares an addition's tools to KIFF while they wait.

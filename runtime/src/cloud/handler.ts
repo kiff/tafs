@@ -5425,7 +5425,11 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     // A browser connection that takes pictures is approved only under the account's picture yes (consent version 3).
     pictures: async () => (await accountPicturesYes(deps.coach, me.tenantID)) !== undefined,
     // A draft's item Cards are signed only when items are on and the account's item tools are ours at this server.
-    itemsReady: async () => itemsReadyFor(event, deps),
+    // Only for a live taf's own agent, never Coach's (Setup's) or a taf being removed.
+    itemsReady: async (agent) => {
+      const taf = agent ? (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent) : undefined;
+      return !!taf && !taf.removing && taf.job !== SETUP_JOB && await itemsReadyFor(event, deps);
+    },
     // The prompt names the taf being set up, by its name: the card is Coach's, so not `taf`'s.
     tafName: async (agent) => (agent ? (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent)?.name : undefined),
     // A removed taf's agent is never approved over (connections.ts removedAgent), read with the person's session.
