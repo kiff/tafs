@@ -409730,7 +409730,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ tafs تعمل."
+            "value": "هناك %1$@ tafs تعمل."
           }
         },
         "cs": {
@@ -409789,7 +409789,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ taf يعمل."
+            "value": "هناك %1$@ taf يعمل."
           }
         },
         "pl": {
@@ -409806,7 +409806,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "taf واحد يعمل."
+            "value": "هناك taf واحد يعمل."
           }
         },
         "az": {
@@ -409872,7 +409872,7 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "taf אחד עובד."
+            "value": "יש taf אחד שעובד."
           }
         },
         "hi": {
@@ -410010,7 +410010,7 @@
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ taf کام کر رہا ہے۔"
+            "value": "اس وقت %1$@ taf کام کر رہا ہے۔"
           }
         }
       }
@@ -410021,7 +410021,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ taf يعمل."
+            "value": "هناك %1$@ taf يعمل."
           }
         },
         "az": {
@@ -410087,7 +410087,7 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ taf עובדים."
+            "value": "יש %1$@ taf שעובדים."
           }
         },
         "hi": {
@@ -410261,7 +410261,7 @@
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ tafs کام کر رہے ہیں۔"
+            "value": "اس وقت %1$@ tafs کام کر رہے ہیں۔"
           }
         },
         "vi": {
@@ -410284,13 +410284,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "taf اثنان يعملان."
+            "value": "هناك اثنان من الـ tafs يعملان."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "שני taf עובדים."
+            "value": "יש שני taf שעובדים."
           }
         },
         "sl": {

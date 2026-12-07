@@ -1656,8 +1656,8 @@
     <string name="home_title">Tafs</string>
     <string name="home_try_with_coach">Coach کے ساتھ آزمائیں</string>
     <plurals name="home_working">
-        <item quantity="one">%1$s taf کام کر رہا ہے۔</item>
-        <item quantity="other">%1$s tafs کام کر رہے ہیں۔</item>
+        <item quantity="one">اس وقت %1$s taf کام کر رہا ہے۔</item>
+        <item quantity="other">اس وقت %1$s tafs کام کر رہے ہیں۔</item>
     </plurals>
     <string name="home_your_tafs">آپ کے tafs</string>
     <string name="kiff_asking_kiff">KIFF سے پوچھا جا رہا ہے: %1$s…</string>
