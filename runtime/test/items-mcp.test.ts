@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { CoachStore } from "../src/cloud/coach.js";
 import { CONTROL_TRANSPORT_HEADER, type Deps, handle, itemsReach, rasterType, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
 import { ITEM_LIMITS, type Reach, shownToMembers, tafReach } from "../src/cloud/items.js";
+import { itemCardsTaf } from "../src/cloud/handler.js";
 import { ITEM_CARD_BODIES, ITEM_CONNECTIONS, ITEM_TOOLS, itemCardsRefusal, itemConnectionOf, itemConnections, ITEM_LINES, itemToolsPlan, type ItemsMCPConfig, serveItemsMCP, withItemConnections } from "../src/cloud/items-mcp.js";
 import { ITEM_TOOLS_LINE, withConnections } from "../src/cloud/connections.js";
 import { allItems, createItem, getItem, itemKeys, removeItems, updateItem } from "../src/cloud/items-store.js";
@@ -493,6 +494,14 @@ describe("the item tools' connection", () => {
     }
     // A bare name a vendor holds (a CRM's create_item) is no concern of ours: ours are never named so.
     expect(itemToolsPlan([{ name: "create_item", url: "https://crm.example/mcp", tool: "create_item" }], URL_).missing).toHaveLength(4);
+  });
+
+  it("gives item Cards only to a live taf: never one being removed, never Setup (Coach's own)", () => {
+    expect(itemCardsTaf({ job: "refunds" })).toBe(true);
+    expect(itemCardsTaf({ job: "refunds", removing: false })).toBe(true);
+    expect(itemCardsTaf({ job: "refunds", removing: true } as never)).toBe(false);
+    expect(itemCardsTaf({ job: "setup" })).toBe(false);
+    expect(itemCardsTaf(undefined)).toBe(false);
   });
 
   it("adds the missing item tools to a connect batch, each line in the owner's words when the catalog has them", () => {

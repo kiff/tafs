@@ -3458,6 +3458,8 @@ describe("Setup (kiff/agents#91)", () => {
     expect(names(await tools())).toEqual(TOOLS.map((t) => t.name));
     extra({ items: { on: true } });
     expect(names(await tools())).toEqual(TOOLS.map((t) => t.name));
+    extra({ items: { on: false }, publicURL: "https://tafs.test" });
+    expect(names(await tools())).toEqual(TOOLS.map((t) => t.name));
     // On: the four item tools after Coach's, under the same one confirmation, at the items server, with their lines.
     extra({ items: { on: true }, publicURL: "https://tafs.test" });
     const first = await tools();
@@ -3472,6 +3474,23 @@ describe("Setup (kiff/agents#91)", () => {
     expect(only.state).toBe("to_give");
     expect(names(only)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
     expect(only.card).toBeUndefined();
+    // Coach's tools connected, its Cards and the item tools missing: the batch, and the Cards on the read after it is
+    // sent (never a standalone draft beside a batch), or with the pair under one fingerprint when that's on.
+    w.account.mandates = [];
+    const both = await tools();
+    expect(names(both)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
+    expect(both.card).toBeUndefined();
+    expect(both.requests).toBeUndefined();
+    process.env.TAFS_COACH_START_ONE = "on";
+    try {
+      const paired = await tools();
+      expect(paired.card).toBeUndefined();
+      const reqs = paired.requests as Array<{ id: string; body: { connections?: Array<{ name: string }>; cards?: Array<{ id: string }> } }>;
+      expect(reqs.map((r) => r.id)).toEqual(["connect", "draft"]);
+      expect(reqs[0]!.body.connections!.map((c) => c.name)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
+      expect(reqs[1]!.body.cards!.map((c) => c.id)).toEqual(COACH_CARDS.map((c) => c.id));
+    } finally { delete process.env.TAFS_COACH_START_ONE; }
+    w.account.mandates = COACH_CARDS.map((c) => ({ id: c.id, subject: "setup-acme", active: true }) as Mandate);
     // One connected already: the other three.
     const ours = itemConnections(ITEM_CONNECTIONS, at, "tafs_op") as Array<{ name: string }>;
     w.account.connections = [...coach, ours[0]!];

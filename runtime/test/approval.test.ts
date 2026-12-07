@@ -1003,6 +1003,10 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const t = w.tafs.held.get("t_acme#taf-rrrr0000000000000000")!;
     w.tafs.held.set("t_acme#taf-rrrr0000000000000000", { ...t, removing: true } as never);
     expect(String((await askIn()).answer)).toMatch(/item tools aren't connected here, or items are off/);
+    w.tafs.held.set("t_acme#taf-rrrr0000000000000000", t as never);
+    expect(await askIn()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    // Setup's own draft (Coach's) is refused before, as another agent's or as Coach's own card; the item check refuses
+    // it too, on its own (itemCardsTaf, pinned in items-mcp.test.ts).
   });
 
   // On #1067: every coverage check ran under `if (draft.cards)`, so a draft read without its Cards skipped them

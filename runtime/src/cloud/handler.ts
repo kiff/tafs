@@ -2497,13 +2497,15 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps): Promise<Rec
     // Coach's Cards it doesn't hold in force, with KIFF's own words for them: never tafs cloud's copy.
     // Only once every tool is connected: KIFF refuses a Card naming an action no tool declares yet, so
     // with tools missing the phone gets the batch alone, and the Cards on its next read.
+    const connect = connectWithItems(plan.missing.length ? coachConnect(plan.missing, mcp, plan.replace, langOf(event)) : undefined, items, langOf(event), deps);
+    // The Cards alone only when there's no batch to give: with one (Coach's tools, or only the item tools), they come
+    // as the pair below when it's on, else on the read after the batch is sent, never twice in one answer.
     let card: Record<string, unknown> | undefined;
-    if (!issued && !plan.missing.length) {
+    if (!issued && !connect) {
       const body = coachCardsDraft(setup.kiffAgent, missingCards);
       const signed = signedDraft(body, await previewDraft(token, body, deps.fetch, deps.kiffBase));
       card = { body: signed.body, ...signed.preview };
     }
-    const connect = connectWithItems(plan.missing.length ? coachConnect(plan.missing, mcp, plan.replace, langOf(event)) : undefined, items, langOf(event), deps);
     // Tools and Cards both missing: the pair under one fingerprint, as a first start has it (`kiff.requests.v1`).
     const together = connect && !issued ? await coachToolsTogether(token, setup, connect, missingCards, deps) : undefined;
     return {
@@ -5400,11 +5402,11 @@ async function coachGoesOn(event: HTTPEvent, me: KIFFIdentity, session: string, 
   return run ? { run: run.id, session: run.session } : undefined;
 }
 
-/**
- * Whether the account's item tools are ready, on tafs cloud's own read: TAFS_ITEMS on, and every one of the four
- * connected at this server's /v1/items/mcp, control-marked, for its own tool (itemToolsPlan: none missing, none taken).
- * A read that fails reads as not ready.
- */
+/** Whether a taf may carry item Cards: a live taf of the account, never one being removed, never Setup (Coach's own). */
+export function itemCardsTaf(taf: Pick<Taf, "removing" | "job"> | undefined): boolean {
+  return !!taf && !taf.removing && taf.job !== SETUP_JOB;
+}
+
 /**
  * The item tools the account still lacks, from its connections, for Coach's connect batch: none with items off, with
  * no configured address (TAFS_PUBLIC_URL, never a request's Host header), or when a connection that isn't ours holds
@@ -5422,6 +5424,11 @@ function connectWithItems(connect: ReturnType<typeof coachConnect> | undefined, 
   return withItemConnections(connect, items, `${deps.publicURL}/v1/items/mcp`, OP_ARG, wordsIn(lang) as unknown as Record<string, unknown>);
 }
 
+/**
+ * Whether the account's item tools are ready, on tafs cloud's own read: TAFS_ITEMS on, and every one of the four
+ * connected at this server's /v1/items/mcp, control-marked, for its own tool (itemToolsPlan: none missing, none taken).
+ * A read that fails reads as not ready.
+ */
 async function itemsReadyFor(event: HTTPEvent, deps: Deps): Promise<boolean> {
   // This server's address from its configuration alone (TAFS_PUBLIC_URL), never a request's Host header.
   if (!deps.items?.on || !deps.publicURL) return false;
@@ -5447,7 +5454,7 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     // Only for a live taf's own agent, never Coach's (Setup's) or a taf being removed.
     itemsReady: async (agent) => {
       const taf = agent ? (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent) : undefined;
-      return !!taf && !taf.removing && taf.job !== SETUP_JOB && await itemsReadyFor(event, deps);
+      return itemCardsTaf(taf) && await itemsReadyFor(event, deps);
     },
     // The prompt names the taf being set up, by its name: the card is Coach's, so not `taf`'s.
     tafName: async (agent) => (agent ? (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent)?.name : undefined),
