@@ -12,6 +12,7 @@ import contract from "../../../contracts/taf-item.json" with { type: "json" };
 import type { CoachStore } from "./coach.js";
 import {
   checkCreate, checkUpdate, framed, ITEM_ID, ITEM_STATES, type ItemContext, type ItemViewer, listRow, type Refusal, served,
+  type Reach,
 } from "./items.js";
 import { countWrite, createItem, getItem, listItems, updateItem } from "./items-store.js";
 import { type Keys, PERMIT_HEADER, type Permit, PermitError, verifyPermit } from "./permit.js";
@@ -22,6 +23,8 @@ const VERSIONS = ["2024-11-05", "2025-03-26", "2025-06-18"];
 export interface ItemsTaf {
   id: string;
   name: string;
+  /** What it can read now (tafReach): kept on each version it writes. */
+  reach: Reach;
   context: Omit<ItemContext, "item">;
   apps: ItemViewer["apps"];
 }
@@ -127,7 +130,7 @@ async function call(name: unknown, rawArgs: unknown, token: string | undefined, 
       const checked = await checkCreate(a, ctx);
       if ("refused" in checked) return refusedAnswer(checked.refused);
       if (!(await countWrite(cfg.store, p.tenant, taf.id, run, now))) return limited();
-      const kept = await createItem(cfg.store, p.tenant, taf.id, run, checked.ok, now);
+      const kept = await createItem(cfg.store, p.tenant, taf.id, run, checked.ok, now, taf.reach);
       if ("refused" in kept) {
         return kept.refused === "exists"
           ? text(JSON.stringify({ refused: [{ path: "key", reason: "exists" }], id: checked.ok.id }), true)
@@ -145,7 +148,7 @@ async function call(name: unknown, rawArgs: unknown, token: string | undefined, 
         const checked = await checkUpdate(a, from.item, ctx);
         if ("refused" in checked) return refusedAnswer(checked.refused);
         if (i === 0 && !(await countWrite(cfg.store, p.tenant, taf.id, run, now))) return limited();
-        const kept = await updateItem(cfg.store, p.tenant, from, run, checked.ok, now);
+        const kept = await updateItem(cfg.store, p.tenant, from, run, checked.ok, now, taf.reach);
         if ("ok" in kept) return text(framed("item", { id, version: kept.ok.version, item: served(kept.ok.item, viewer) }, fence()));
       }
       return plainRefusal("the item changed while this call was being kept: read it and call again");

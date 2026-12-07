@@ -104,6 +104,7 @@ jobs:
           python3 play/play_internal.py --check
           python3 play/play_internal.py --wear --check
           python3 -m unittest play/test_play_internal.py
+          python3 -m unittest play/test_console_read.py
           python3 -m unittest play/test_play_status.py
           python3 -m unittest play/test_play_prices.py
           python3 -m unittest play/test_play_images.py
@@ -414,6 +415,9 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      # To read the merged pull request's console read (play/console_read.py), and nothing else.
+      pull-requests: read
+      issues: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -481,12 +485,26 @@ jobs:
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/androidpublisher
           create_credentials_file: false
+      # A merge's run commits under managed publishing only on the console read made before the merge: a comment on the
+      # release's pull request, "Play Console clear for versionCode N", by a login PLAY_CONSOLE_READERS names, unedited and
+      # under 2 hours old (play/console_read.py). Anything else commits nothing, and a run by hand with console_clear is the
+      # way out.
+      - id: console
+        name: The console read before the merge
+        if: vars.PLAY_UPLOAD == 'on' && github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PLAY_CONSOLE_READERS: ${{ vars.PLAY_CONSOLE_READERS }}
+        run: |
+          code=$(grep -oE '^ *versionCode = [0-9]+$' app/build.gradle.kts | grep -oE '[0-9]+')
+          echo "clear=$(python3 play/console_read.py "$GITHUB_SHA" "$code")" >> "$GITHUB_OUTPUT"
       - name: To Play's internal track
         if: vars.PLAY_UPLOAD == 'on'
         env:
           PLAY_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
-          # Only a run started by hand with console_clear ticked: never a merge's run, never a default.
-          PLAY_CONSOLE_CLEAR: ${{ github.event_name == 'workflow_dispatch' && inputs.console_clear && 'yes' || '' }}
+          # A run started by hand with console_clear ticked, or a merge's run with a valid console read before the merge.
+          # Never a default.
+          PLAY_CONSOLE_CLEAR: ${{ ((github.event_name == 'workflow_dispatch' && inputs.console_clear) || (github.event_name == 'push' && steps.console.outputs.clear == 'yes')) && 'yes' || '' }}
         run: python3 play/play_internal.py --upload app/build/outputs/bundle/release/app-release.aab
 
   # The watch's signed release bundle, by hand (form: wear) or on a merge to main that raised the watch's versionCode, once
