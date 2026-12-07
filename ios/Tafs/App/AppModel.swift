@@ -7979,6 +7979,8 @@ final class AppModel: ObservableObject {
     func loadItems(_ tafID: UUID, more: Bool = false) async {
         guard mode == .kiff, let c = cloudTaf(for: tafID) else { return }
         var kept = tafItems[tafID] ?? TafItems()
+        // One read at a time: a first page asked while More is on its way is dropped, not queued; the More's answer
+        // still lands, and the next opening reads the first page again.
         guard !kept.loading else { return }
         let cursor = more ? kept.next : nil
         if more && cursor == nil { return }
@@ -7990,7 +7992,7 @@ final class AppModel: ObservableObject {
         var now = tafItems[tafID] ?? TafItems()
         now.loading = false
         if let page {
-            now.items = more ? now.items + page.items : page.items
+            now.items = more ? page.after(now.items) : page.items
             now.next = page.next
         }
         tafItems[tafID] = now

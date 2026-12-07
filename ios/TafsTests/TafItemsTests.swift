@@ -194,6 +194,18 @@ final class TafItemsTests: XCTestCase {
         XCTAssertEqual(try page([String: Any]()), TafsCloud.TafItemPage(), "no items is an empty page")
     }
 
+    /// More adds the next page under what's drawn; an item that changed between the reads and comes back on it is drawn
+    /// once, where it already was.
+    func testMoreLeavesOutAnItemAlreadyDrawn() throws {
+        let all = try fixtures().filter { $0.name.hasPrefix("scenarios") }.prefix(3).map { try item($0.served) }
+        XCTAssertEqual(all.count, 3)
+        let first = TafsCloud.TafItemPage(items: [all[0], all[1]], next: "c")
+        let second = TafsCloud.TafItemPage(items: [all[1], all[2]])
+        let drawn = second.after(first.items)
+        XCTAssertEqual(drawn.map(\.id), [all[0].id, all[1].id, all[2].id])
+        XCTAssertEqual(Set(drawn.map(\.id)).count, drawn.count, "no id twice")
+    }
+
     func testAnItemMissingWhatEveryCardNeedsIsLeftOutNeverThePage() throws {
         let good = try XCTUnwrap(try fixtures().first).served
         var noTitle = good

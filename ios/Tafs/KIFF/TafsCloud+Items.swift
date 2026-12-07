@@ -204,6 +204,14 @@ extension TafsCloud {
             next = ((try? c.decodeIfPresent(String.self, forKey: .next)) ?? nil).flatMap { $0.isEmpty ? nil : $0 }
         }
         enum CodingKeys: String, CodingKey { case items, next }
+
+        /// The items to draw once this page, the next, is read after `drawn`: those already drawn, then this page's
+        /// others. Items come newest change first, so one that changed between the reads can come back here though it's
+        /// drawn: it's left out, as on the Mac, so no id is drawn twice.
+        func after(_ drawn: [TafItem]) -> [TafItem] {
+            let ids = Set(drawn.map(\.id))
+            return drawn + items.filter { !ids.contains($0.id) }
+        }
     }
 
     /// What the generic card draws, in order, made from a served item and nothing else: the one place an item becomes
