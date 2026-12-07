@@ -4164,6 +4164,111 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
   });
 });
 
+// A taf with no app may carry the item Cards (its own items, in the person's Activity) and nothing else: at set-up, when
+// it has no taf yet, and when Coach adds them to a taf that has one. The same checks as the grant path's: tafs cloud's own
+// read that the account's item tools are ready, each Card exactly as tafs cloud gives it, never Coach's or a taf being
+// removed; and a read of the item tools that fails is said, never taken as "no items" (customer zero, 7 Dec: a reminder
+// taf's two item Cards were refused as "a taf with an app", and Coach drafted it again without them).
+describe("a taf with no app and its item Cards", () => {
+  const WRITE = { id: "items-write", on_exceed: "refuse", grants: [{ action: "tafs_create_item" }, { action: "tafs_update_item" }], aggregates: [{ quantity: "count", limit: 500, window: "calendar_day" }] };
+  const READ = { id: "items-read", on_exceed: "refuse", grants: [{ action: "tafs_list_items" }, { action: "tafs_read_item" }], aggregates: [{ quantity: "count", limit: 2000, window: "calendar_day" }] };
+  const OURS = ["create_item", "update_item", "list_items", "read_item"].map((t) => ({ name: `tafs_${t}`, url: "https://tafs.test/v1/items/mcp", control: true, tool: t }));
+  const REMINDER = { status: "draft", version: "v1", agent_id: "filter-reminder", label: "Water filter", cards: [WRITE, READ] as unknown[] };
+  const CARD = { grant: undefined, draft: "drf_items" };
+  const ready = () => {
+    const s = services();
+    s.drafts.drf_items = { ...REMINDER, cards: [...REMINDER.cards] };
+    s.connections = OURS;
+    return s;
+  };
+  const ask = async (s: Services, items = true) => (await (await world(s, CARD, { items })).call("POST", ASK, { draft: "drf_items", shown_draft: "v1" })).body;
+
+  it("signs a new taf's draft with exactly the two item Cards, once the account's item tools are ready", async () => {
+    const r = await ask(ready());
+    expect(r).toMatchObject({ outcome: "sign", ask: { step: "cards", message: "tafs.cards.v1|t_acme|drf_items|v1", kiff: { draft: "drf_items", version: "v1" } } });
+    expect((r.ask as { reason: string }).reason).toBe("Set up Water filter");
+  });
+
+  it("marks its card signable from the same read, with what the item Cards let it do, and never the no-Card words", async () => {
+    const w = await world(ready(), CARD, { items: true });
+    const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    const c = (chat.body.components as Array<{ component: Record<string, unknown> }>).find((x) => x.component.id === "a1")!.component;
+    expect(c).toMatchObject({ title: "Set up Water filter", draft_version: "v1", signs: { card: true } });
+    expect(String(c.text)).toMatch(/Up to 500 a day for each taf, then refused\..*Up to 2,000 a day for each taf, then refused\./);
+    expect(String(c.text)).not.toMatch(/no Card/);
+    // Items off: nothing to sign, and none of the words.
+    const off = await world(ready(), CARD);
+    const offChat = await off.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    const oc = (offChat.body.components as Array<{ component: Record<string, unknown> }>).find((x) => x.component.id === "a1")!.component;
+    expect(oc.signs).toEqual({ card: false, takes: "none" });
+    expect(oc.text).toBeUndefined();
+  });
+
+  it("signs them for a live taf's own agent, added later, and never for a taf being removed or Coach's own", async () => {
+    const w = await world(ready(), CARD, { items: true });
+    const askIn = async () => (await w.call("POST", ASK, { draft: "drf_items", shown_draft: "v1" })).body;
+    const taf = { id: "taf-ffff0000000000000000", name: "Water filter", job: "custom", kiffAgent: "filter-reminder", nameClaim: "f", created: "2026-12-07T17:00:00Z" };
+    w.tafs.held.set(`t_acme#${taf.id}`, taf as never);
+    expect(await askIn()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    const removing = await world(ready(), CARD, { items: true });
+    removing.tafs.held.set(`t_acme#${taf.id}`, { ...taf, removing: true } as never);
+    expect(String((await removing.call("POST", ASK, { draft: "drf_items", shown_draft: "v1" })).body.answer)).toMatch(/item tools aren't connected here, or items are off/);
+    // Coach's own agent (Setup is a taf): never.
+    const coach = ready();
+    coach.drafts.drf_items = { ...REMINDER, agent_id: "setup-acme" };
+    expect(String((await ask(coach)).answer)).toMatch(/item tools aren't connected here, or items are off/);
+  });
+
+  it("never signs a third Card, item Cards not as tafs cloud gives them, or item Cards while the tools aren't ready", async () => {
+    const other = { id: "c1", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: [] };
+    for (const [name, cards, code] of [
+      ["a third Card", [WRITE, READ, other], /^failed: the draft drf_items has Cards, so it's a taf with an app/],
+      ["an item action on another Card", [WRITE, READ, { ...other, grants: [{ action: "tafs_create_item" }] }], /isn't an item Card/],
+      ["a higher count", [{ ...WRITE, aggregates: [{ quantity: "count", limit: 5000, window: "calendar_day" }] }, READ], /isn't the one tafs cloud gives/],
+      ["held for the owner", [{ ...WRITE, on_exceed: "owner" }, READ], /isn't the one tafs cloud gives/],
+      ["another agent", [{ ...WRITE, subject: "another-taf" }, READ], /isn't the one tafs cloud gives/],
+      ["twice", [WRITE, WRITE], /is there twice/],
+    ] as const) {
+      const s = ready();
+      s.drafts.drf_items = { ...REMINDER, cards: [...cards] };
+      const r = await ask(s);
+      expect(r.outcome, name).toBe("answered");
+      expect(String(r.answer), name).toMatch(code);
+    }
+    expect(String((await ask(ready(), false)).answer)).toMatch(/item tools aren't connected here, or items are off/);
+    const none = ready();
+    none.connections = [];
+    expect(String((await ask(none)).answer)).toMatch(/item tools aren't connected here, or items are off/);
+    const elsewhere = ready();
+    elsewhere.connections = [{ ...OURS[0], url: "https://crm.example/mcp", control: false }, ...OURS.slice(1)];
+    expect(String((await ask(elsewhere)).answer)).toMatch(/item tools aren't connected here, or items are off/);
+  });
+
+  it("says a failed read of the item tools, on this path and the grant's, and never takes it as no items", async () => {
+    const errors: string[] = [];
+    const spy = vi.spyOn(console, "error").mockImplementation((line: unknown) => { errors.push(String(line)); });
+    try {
+      const s = ready();
+      s.connections = undefined;
+      const r = await ask(s);
+      expect(r).toMatchObject({ outcome: "answered", answer: expect.stringMatching(/^failed: tafs cloud couldn't read whether the account's item tools are ready/) });
+      expect(String(r.answer)).toMatch(/never draft it again without the item Cards/);
+      expect(errors.some((l) => l.includes("items_ready_unread"))).toBe(true);
+      // The grant path: the same.
+      const g = services();
+      g.grants = [grant({ status: "connected" }, { tools: [{ tool: "create_refund", name: "refund_charge", title: "Refund a charge" }] })];
+      g.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [{ id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge" }], on_exceed: "owner", aggregates: [] }, WRITE, READ] };
+      const gr = (await (await world(g, { draft: "drf_1" }, { items: true })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+      expect(String(gr.answer)).toMatch(/^failed: tafs cloud couldn't read whether the account's item tools are ready/);
+      // A draft with no item Card never reads them, so their read can't refuse it.
+      g.drafts.drf_1.cards = [{ id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge" }], on_exceed: "owner", aggregates: [] }];
+      expect((await (await world(g, { draft: "drf_1" }, { items: true })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "sign" });
+    } finally {
+      spy.mockRestore();
+    }
+  });
+});
+
 // A removed taf's agent is never approved over, and a read of KIFF's archived agents that fails is never "not removed":
 // on either path (a grant's, or a taf with no app) nothing is signed until it reads; the card is read again.
 describe("a failed read of the archived agents never lets an approval through", () => {
