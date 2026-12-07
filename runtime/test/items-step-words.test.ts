@@ -24,7 +24,9 @@ describe("the items group of Coach's tools step", () => {
       expect(group.name).not.toBe(english.name);
       expect(group.line).not.toBe(english.line);
       const big = new Intl.NumberFormat(lang).format(2000);
-      for (const tool of group.tools) {
+      for (const [i, tool] of group.tools.entries()) {
+        expect(tool.name).toBe((w as unknown as Record<string, string>)[`ct_${tool.tool}`]);
+        expect(tool.name).not.toBe(english.tools[i]!.name);
         expect(tool.does).toBe(w.cts_items_limit(new Intl.NumberFormat(lang).format(tool.limit)));
         expect(tool.why).not.toBe(english.tools[0]!.why);
         expect(tool.why).toContain("Card");
