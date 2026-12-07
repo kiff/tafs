@@ -68,6 +68,7 @@ class RunWatchTest {
     assertFalse("deeper", p.ownsRunWatchLink("https://planque.kiff.dev/browser/watch/abc/frame"))
     assertFalse("a dot token leaves the watch route", p.ownsRunWatchLink("https://planque.kiff.dev/browser/watch/.."))
     assertFalse("a dot token", p.ownsRunWatchLink("https://planque.kiff.dev/browser/watch/."))
+    assertFalse("user info", p.ownsRunWatchLink("https://x@planque.kiff.dev/browser/watch/abc"))
   }
 
   @Test fun aLinkNotPlanquesIsNeverPolled() = runBlocking {

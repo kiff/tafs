@@ -780,14 +780,14 @@ class PlanqueClient(
   private val TOKEN = Regex("[A-Za-z0-9_-]+")
 
   /**
-   * planque's own watch link: its scheme, host and port, the path `/browser/watch/{token}`, no query and no fragment, and a token
+   * planque's own watch link: its scheme, host and port, the path `/browser/watch/{token}`, no user info, no query and no fragment, and a token
    * of letters, digits, `-` and `_` only, so `.` or `..` can never take the poll outside the watch route.
    */
   fun ownsRunWatchLink(link: String): Boolean {
     val url = runCatching { java.net.URI(link) }.getOrNull() ?: return false
     val base = runCatching { java.net.URI(baseUrl) }.getOrNull() ?: return false
     val parts = url.path.orEmpty().split('/')
-    return url.scheme == base.scheme && url.host == base.host && url.port == base.port && url.rawQuery == null && url.rawFragment == null &&
+    return url.scheme == base.scheme && url.host == base.host && url.port == base.port && url.rawUserInfo == null && url.rawQuery == null && url.rawFragment == null &&
       parts.size == 4 && parts[0].isEmpty() && parts[1] == "browser" && parts[2] == "watch" && TOKEN.matches(parts[3])
   }
 

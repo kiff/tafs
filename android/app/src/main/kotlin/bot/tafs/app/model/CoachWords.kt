@@ -409,14 +409,15 @@ object CoachWords {
    * the owner's next message; once answered, up to its answer, so the words written after the answer stay below it. A reply is
    * dated when it was written, after the card it names appeared. An answer with no time (from a tafs cloud before it said), or
    * no such reply: at its own time. Coach's waiting cards ([items]) take the last such reply. A taf's own cards in its chat (its
-   * Ask Coach) take the first ([first]): a taf's session can hold later runs (a schedule's kickoff and report) with no owner
-   * message between, and the card belongs under the reply of the run that showed it, never under a later run's.
+   * Ask Coach) take the first ([first]): the card belongs under the reply of the run that showed it. A later run in the same
+   * session starts with its kickoff, which tafs cloud sends as the owner's message, so it ends the window too, and a card whose
+   * run wrote no reply stays at its own time, never under a later run's report.
    */
   fun afterItsWords(c: ShownComponent, messages: List<ChatMessage>, first: Boolean = false): java.time.Instant {
     if (c.answer != null && c.answer.at == null) return c.firstAt
     val nextOwner = messages.firstOrNull { it.from == ChatMessage.From.owner && it.at > c.firstAt }?.at
     val end = listOfNotNull(nextOwner, c.answer?.at).minOrNull()
-    val after = messages.filter { it.from == ChatMessage.From.taf && it.kind != ChatMessage.Kind.note && (!first || it.kind != ChatMessage.Kind.kickoff) && it.session == c.session && it.at >= c.firstAt && (end == null || it.at < end) }
+    val after = messages.filter { it.from == ChatMessage.From.taf && it.kind != ChatMessage.Kind.note && it.session == c.session && it.at >= c.firstAt && (end == null || it.at < end) }
     return (if (first) after.firstOrNull() else after.lastOrNull())?.at ?: c.firstAt
   }
 
