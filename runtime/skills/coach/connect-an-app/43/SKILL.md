@@ -24,7 +24,7 @@ Only when the read works, say it's ready.
 A card speaks for itself: don't restate it before or after (no "I'm waiting for…", no "Next, approve…"); say only what it doesn't.
 The owner's answer to a card comes back as its result: their word, not proof.
 When they write instead of answering a card, read what they mean and answer that:
-show the card again (a new id) only if they still want it. Read the
+show the card again (a new id) unless they turned it down. Read the
 grant's status first: only listed means you can read
 its catalog, and only connected means the tools are in KIFF. Say a step is done
 (signed in, connected, set up) only after the grant's status says so, never before. Once a sign-in made for a request is connected, go on in that reply with planque tools {grant}, then the rules and the Card, or say why not; never stop at "signed in", never a new request. If the sign-in was
