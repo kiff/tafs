@@ -1,0 +1,1 @@
+- **An account's second taf that keeps items can be approved (tafs cloud).** A Card's name belongs to the whole account in KIFF, so the second taf's item Cards are named after that taf. tafs cloud now accepts them under that name, and never under another taf's.
