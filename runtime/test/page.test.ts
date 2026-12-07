@@ -185,7 +185,9 @@ describe("Coach reads the page the person has open, with their message", () => {
       ["no words", COACH, PAGE_SENT],
       ["a payment site", COACH, { ...PAGE_SENT, url: "https://www.paypal.com./myaccount" }],
       ["a bank by its label", COACH, { ...PAGE_SENT, url: "https://online.bank.example/" }],
-      ["a health site", COACH, { ...PAGE_SENT, url: "https://www.nhs.uk/" }],
+      ["an investment site", COACH, { ...PAGE_SENT, url: "https://app.robinhood.com/" }],
+      ["an adult site", COACH, { ...PAGE_SENT, url: "https://www.pornhub.com/" }],
+      ["a pirated site", COACH, { ...PAGE_SENT, url: "https://thepiratebay.org/" }],
       ["the Web Store", COACH, { ...PAGE_SENT, url: "https://chromewebstore.google.com/detail/x" }],
     ];
     for (const [name, taf, page] of cases) {

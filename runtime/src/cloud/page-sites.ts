@@ -2,27 +2,31 @@
  * The sites Coach never reads a page from (docs/chat.md, "Coach reads the page you're on"): tafs cloud's own gate, beside
  * the Chrome extension's (`chrome/src/sites.js`, `asideRefusal`). The extension already never sends such a page; this
  * keeps the promise at the server too, whatever build sends one. The lists are the extension's own, word for word
- * (`page-sites.test.ts` holds them equal): a bank, a wallet, a password manager, a payment, health or government
- * account, and Chrome's Web Store.
+ * (`page-sites.test.ts` holds them equal): a bank, a wallet, a password manager, a payment or investment
+ * account, an adult or a pirated site, and Chrome's Web Store. Mail, health and government sites are read like any site.
  */
 
 const IDEOGRAPHIC_DOTS = /[。．｡]/g;
 
-/** Sensitive sites by name (each with its subdomains), and the labels that name a bank, a government or health. */
+/** Sensitive sites by name (each with its subdomains), and the labels that name a bank or adult content. */
 export const SENSITIVE = Object.freeze({
   sites: [
-    // password managers
+    // password managers: no sign-in, ever
     "1password.com", "lastpass.com", "bitwarden.com", "dashlane.com", "keepersecurity.com", "nordpass.com", "proton.me",
-    // wallets and exchanges
+    // crypto: wallets and exchanges
     "coinbase.com", "binance.com", "kraken.com", "metamask.io", "blockchain.com", "crypto.com", "ledger.com", "bitstamp.net",
     // payments and money accounts
     "paypal.com", "wise.com", "revolut.com", "n26.com", "venmo.com", "cash.app", "klarna.com", "payoneer.com",
     // merchant consoles: where a business refunds, pays out and moves its money, outside any Card
     "stripe.com", "paddle.com", "adyen.com", "squareup.com", "braintreegateway.com", "gocardless.com",
-    // health
-    "ameli.fr", "nhs.uk", "mychart.com", "healthcare.gov",
+    // investment
+    "robinhood.com", "etoro.com", "interactivebrokers.com", "schwab.com", "fidelity.com", "vanguard.com", "degiro.com", "trading212.com",
+    // adult content
+    "pornhub.com", "xvideos.com", "xnxx.com", "xhamster.com", "onlyfans.com", "chaturbate.com", "stripchat.com", "youporn.com",
+    // pirated content
+    "thepiratebay.org", "1337x.to", "rarbg.to", "yts.mx", "fitgirl-repacks.site", "z-lib.org", "libgen.is", "nyaa.si",
   ],
-  labels: /(^|[.-])(bank|banking|banque|bancaire|banca|banco|bancario|sparkasse|volksbank|bausparkasse|credit-?union|tresor|impots|irs|hmrc|gov|gouv|gob|bund|gc|nic|health|sante|gesundheit|salud|saude|patient|medicare|medicaid)([.-]|$)/,
+  labels: /(^|[.-])(bank|banking|banque|bancaire|banca|banco|bancario|sparkasse|volksbank|bausparkasse|credit-?union|porn|xxx)([.-]|$)/,
 });
 
 /**
@@ -65,7 +69,7 @@ export function onSites(host: string, sites: readonly string[]): boolean {
 
 /**
  * Why Coach never reads a page at `host` (normalised) and `path`: "store" for Chrome's Web Store, "sensitive" for a bank,
- * wallet, password manager, payment, health or government site; else null.
+ * wallet, password manager, payment, investment, adult or pirated site; else null.
  */
 export function pageSiteRefused(host: string, path: string): "store" | "sensitive" | null {
   if (host === "chromewebstore.google.com" || (host === "chrome.google.com" && path.startsWith("/webstore"))) return "store";

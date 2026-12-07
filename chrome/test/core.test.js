@@ -99,11 +99,45 @@ test("Chrome's own pages are never opened, and sensitive sites only when allowed
   assert.equal(refuseURL("https://dashboard.stripe.com/payments", ["stripe.com"], ["stripe.com"]), null, "allowed by name");
   assert.equal(sensitive("vendors.paddle.com"), true);
   assert.equal(sensitive("notstripe.com"), false);
-  assert.equal(sensitive("www.impots.gouv.fr"), true);
   assert.equal(sensitive("bank.example.com"), true);
-  assert.equal(sensitive("www.gov.uk"), true);
   assert.equal(sensitive("shop.example"), false);
   assert.equal(sensitive("bankside-coffee.example"), false, "a word that only starts with bank");
+});
+
+// The owner's list (7 Dec, as Claude in Chrome blocks): each blocked category by two hosts, by name or by label, and the three that
+// are open under the Card. vectors/chrome-sensitive.json holds the list itself; tafs cloud's copy has the same test.
+const BLOCKED = {
+  "banking and financial services": ["online.bank.example", "www.sparkasse.de", "secure.credit-union.example"],
+  payments: ["www.paypal.com", "dashboard.stripe.com", "wise.com"],
+  investment: ["app.robinhood.com", "www.fidelity.com", "www.etoro.com"],
+  "crypto and wallets": ["pro.coinbase.com", "metamask.io", "www.ledger.com"],
+  adult: ["www.pornhub.com", "onlyfans.com", "free-porn.example"],
+  pirated: ["thepiratebay.org", "z-lib.org", "nyaa.si"],
+  "password managers": ["vault.bitwarden.com", "my.1password.com", "www.lastpass.com"],
+};
+const OPEN_UNDER_THE_CARD = {
+  mail: ["mail.google.com", "outlook.office.com"],
+  health: ["www.nhs.uk", "ameli.fr", "mychart.com", "health.example"],
+  government: ["impots.gouv.fr", "www.gov.uk", "www.irs.gov", "service.gouv.fr"],
+};
+
+test("each blocked category stays shut unless the phone allows that one site; mail, health and government open only on a grant's sites", () => {
+  for (const [category, hosts] of Object.entries(BLOCKED)) {
+    for (const host of hosts) {
+      assert.equal(sensitive(host), true, `${category}: ${host}`);
+      const site = host.split(".").slice(-2).join(".");
+      assert.equal(refuseURL(`https://${host}/`, [site]).code, "site_blocked", `${category}: ${host} on the grant`);
+      assert.equal(refuseURL(`https://${host}/`, [site], [host]), null, `${category}: ${host} allowed by name`);
+    }
+  }
+  for (const [category, hosts] of Object.entries(OPEN_UNDER_THE_CARD)) {
+    for (const host of hosts) {
+      assert.equal(sensitive(host), false, `${category}: ${host}`);
+      const site = host.split(".").slice(-2).join(".");
+      assert.equal(refuseURL(`https://${host}/`, [site === "gov.uk" ? host : site]), null, `${category}: ${host} on the grant`);
+      assert.equal(refuseURL(`https://${host}/`, ["shop.example"]).code, "site_not_listed", `${category}: ${host} off the grant`);
+    }
+  }
 });
 
 test("a grant's site is never a public suffix, which would reach every site under it", () => {

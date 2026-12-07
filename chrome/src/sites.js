@@ -1,7 +1,8 @@
 // Where a run may go, enforced in the extension itself, whatever a step says (docs/chrome.md, "Sites"). planque checks the
 // same rules first (internal/browser Allowed); either alone stops a step that leaves the grant's sites. On top of planque's
 // rules, the extension never opens Chrome's own pages, the Web Store, or a sensitive site (a bank, a wallet, a password
-// manager, a payment, health or government account) unless the owner allowed that one site by name on the phone.
+// manager, a payment, investment or crypto account, an adult or a pirated site) unless the owner allowed that one site by name on the
+// phone. Mail, health and government sites aren't sensitive: a run opens one only when its grant lists it, as any site.
 
 export const CODE = Object.freeze({
   badURL: "bad_url",
@@ -27,19 +28,23 @@ const ALWAYS_BLOCKED = ["chrome.google.com", "chromewebstore.google.com", "accou
  */
 export const SENSITIVE = Object.freeze({
   sites: [
-    // password managers
+    // password managers: no sign-in, ever
     "1password.com", "lastpass.com", "bitwarden.com", "dashlane.com", "keepersecurity.com", "nordpass.com", "proton.me",
-    // wallets and exchanges
+    // crypto: wallets and exchanges
     "coinbase.com", "binance.com", "kraken.com", "metamask.io", "blockchain.com", "crypto.com", "ledger.com", "bitstamp.net",
     // payments and money accounts
     "paypal.com", "wise.com", "revolut.com", "n26.com", "venmo.com", "cash.app", "klarna.com", "payoneer.com",
     // merchant consoles: where a business refunds, pays out and moves its money, outside any Card
     "stripe.com", "paddle.com", "adyen.com", "squareup.com", "braintreegateway.com", "gocardless.com",
-    // health
-    "ameli.fr", "nhs.uk", "mychart.com", "healthcare.gov",
+    // investment
+    "robinhood.com", "etoro.com", "interactivebrokers.com", "schwab.com", "fidelity.com", "vanguard.com", "degiro.com", "trading212.com",
+    // adult content
+    "pornhub.com", "xvideos.com", "xnxx.com", "xhamster.com", "onlyfans.com", "chaturbate.com", "stripchat.com", "youporn.com",
+    // pirated content
+    "thepiratebay.org", "1337x.to", "rarbg.to", "yts.mx", "fitgirl-repacks.site", "z-lib.org", "libgen.is", "nyaa.si",
   ],
-  // A label of the host, or its public suffix, that names a bank, a government or a health account.
-  labels: /(^|[.-])(bank|banking|banque|bancaire|banca|banco|bancario|sparkasse|volksbank|bausparkasse|credit-?union|tresor|impots|irs|hmrc|gov|gouv|gob|bund|gc|nic|health|sante|gesundheit|salud|saude|patient|medicare|medicaid)([.-]|$)/,
+  // A label of the host that names a bank or adult content.
+  labels: /(^|[.-])(bank|banking|banque|bancaire|banca|banco|bancario|sparkasse|volksbank|bausparkasse|credit-?union|porn|xxx)([.-]|$)/,
 });
 
 /** The host a URL's browser reads, lower case, or "" when it isn't a URL. */
@@ -95,7 +100,7 @@ export function sensitive(host) {
 
 /**
  * `SENSITIVE.labels` as patterns Chrome's fence can hold on a request's address (declarativeNetRequest `regexFilter`s, RE2): the
- * host, from just after `://`, has a label that names a bank, a government or a health account, exactly as `sensitive()` tests the
+ * host, from just after `://`, has a label that names a bank or adult content, exactly as `sensitive()` tests the
  * host (a label ends at a dot, a hyphen, the port, the path or the end). Built from the label words of that one regex, so the two
  * never drift; a test checks they agree. Chrome holds a pattern only within a small memory budget (one with every word is refused,
  * `memoryLimitExceeded`), so the words are split over a few patterns, each well inside it; any one matching blocks.
@@ -153,7 +158,7 @@ export function refuseURL(raw, sites, allowed = []) {
     return { code: CODE.siteNotListed, why: host + " isn't one of this run's sites" };
   }
   if (sensitive(host) && !allowed.some((s) => within(host, s))) {
-    return { code: CODE.siteBlocked, why: host + " looks like a bank, wallet, password, payment, health or government site" };
+    return { code: CODE.siteBlocked, why: host + " looks like a bank, wallet, password, payment, investment, adult or pirated site" };
   }
   return null;
 }

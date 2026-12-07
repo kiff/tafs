@@ -115,7 +115,8 @@ it beside the words, read once on Send ([chrome.md](chrome.md), "Coach reads the
   alone (`TAF_PAGE_TOOLS`): it reads, on its sites, and never acts, pays or calls another app with a page in front;
   its next message without one has all its tools. What's kept is Coach's: the host, never the page. Every taf's
   shared instructions say "this page" is the one sent with the message, read first where it is (`jobs.ts`).
-- **Never a bank, payment or health site.** A page from a sensitive site, or from Chrome's Web Store, is
+- **Never a sensitive site.** A page from a sensitive site (a bank or financial service, a payment, investment or crypto account, an
+  adult or a pirated site, or a password manager: the owner's list of 7 Dec, vectors/chrome-sensitive.json), or from Chrome's Web Store, is
   `400 page_refused` too. This is the extension's own list (`chrome/src/sites.js`, `SENSITIVE`), kept in tafs cloud
   as `page-sites.ts`, with the host read the same way (lower case, no trailing dot). The extension never sends such a
   page, and this keeps the promise at the server whatever build sends one. `page-sites.test.ts` holds the two lists

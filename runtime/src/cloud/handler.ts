@@ -9008,7 +9008,7 @@ function pageOf(event: HTTPEvent, taf: Taf, sites?: string[], consented = PAGE_C
   // A taf scoped to one shop never gets the text of any page the person happens to send from.
   if (taf.job !== SETUP_JOB && !onSites(host, sites ?? [])) throw bad("a taf reads only a page on one of its own sites");
   // Never a bank, payment or health site, nor the Web Store: the extension never sends one, and this holds whatever does.
-  if (pageSiteRefused(host, u.pathname)) throw bad("Coach never reads a bank, payment or health site, or Chrome's Web Store");
+  if (pageSiteRefused(host, u.pathname)) throw bad("Coach never reads a bank, payment, investment, crypto, adult or pirated site, a password manager, or Chrome's Web Store");
   // A yes to the earlier words, which named mail among the sites never read, keeps them (consent.ts PAGE_CONSENT_EARLIER).
   if (consented === PAGE_CONSENT_EARLIER && earlierMailSite(host)) throw bad("under the page consent you gave, Coach never reads a mail site");
   const title = maskedCodes(maskSecrets((p.title ?? "").replace(/\s+/g, " ").trim().slice(0, PAGE.title)));

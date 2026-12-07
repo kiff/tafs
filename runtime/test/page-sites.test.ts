@@ -26,12 +26,33 @@ describe("the sites Coach never reads a page from, at tafs cloud", () => {
     for (const [host, sensitive] of Object.entries(vector.hosts)) expect(pageSiteRefused(host, "/") === "sensitive", host).toBe(sensitive);
   });
 
+  // The owner's list (7 Dec, as Claude in Chrome blocks), category by category; chrome/test/core.test.js holds the extension to it.
+  it("refuse each blocked category, and read mail, health and government pages like any other", () => {
+    const blocked: Record<string, string[]> = {
+      "banking and financial services": ["online.bank.example", "www.sparkasse.de"],
+      payments: ["www.paypal.com", "dashboard.stripe.com"],
+      investment: ["app.robinhood.com", "www.fidelity.com"],
+      "crypto and wallets": ["pro.coinbase.com", "metamask.io"],
+      adult: ["www.pornhub.com", "free-porn.example"],
+      pirated: ["thepiratebay.org", "z-lib.org"],
+      "password managers": ["vault.bitwarden.com", "my.1password.com"],
+    };
+    const open: Record<string, string[]> = {
+      mail: ["mail.google.com", "outlook.office.com"],
+      health: ["www.nhs.uk", "ameli.fr", "mychart.com"],
+      government: ["impots.gouv.fr", "www.gov.uk", "www.irs.gov"],
+    };
+    for (const [category, hosts] of Object.entries(blocked)) for (const h of hosts) expect(pageSiteRefused(h, "/"), `${category}: ${h}`).toBe("sensitive");
+    for (const [category, hosts] of Object.entries(open)) for (const h of hosts) expect(pageSiteRefused(h, "/"), `${category}: ${h}`).toBeNull();
+  });
+
   it("refuse what the extension's asideRefusal refuses, and only that, for every host form", () => {
     const tab = (url: string) => ({ id: 7, active: true, windowId: 2, incognito: false, url });
     for (const url of [
       "https://mail.google.com/mail/u/0/", "https://MAIL.GOOGLE.COM./mail/", "https://outlook.cloud.microsoft/mail/",
       "https://owa.example.com/owa/", "https://poczta.onet.pl/", "https://www.paypal.com./", "https://online.bank.example/",
       "https://impots.gouv.fr/", "https://www.nhs.uk/", "https://chromewebstore.google.com/detail/x",
+      "https://app.robinhood.com/", "https://www.pornhub.com/", "https://thepiratebay.org/", "https://vault.bitwarden.com/",
       "https://chrome.google.com/webstore/x", "https://mail。google。com/",
       "https://dashboard.stripe.com/payments", "https://ca-live.adyen.com/", "https://stripe.example/",
       "https://shop.example/", "https://shop.example./orders", "https://mailchimp.com/", "https://www.royalmail.com/",

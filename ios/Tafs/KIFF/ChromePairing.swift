@@ -255,13 +255,33 @@ enum ChromePairing {
         "squareup.com",
         "braintreegateway.com",
         "gocardless.com",
-        "ameli.fr",
-        "nhs.uk",
-        "mychart.com",
-        "healthcare.gov"
+        "robinhood.com",
+        "etoro.com",
+        "interactivebrokers.com",
+        "schwab.com",
+        "fidelity.com",
+        "vanguard.com",
+        "degiro.com",
+        "trading212.com",
+        "pornhub.com",
+        "xvideos.com",
+        "xnxx.com",
+        "xhamster.com",
+        "onlyfans.com",
+        "chaturbate.com",
+        "stripchat.com",
+        "youporn.com",
+        "thepiratebay.org",
+        "1337x.to",
+        "rarbg.to",
+        "yts.mx",
+        "fitgirl-repacks.site",
+        "z-lib.org",
+        "libgen.is",
+        "nyaa.si"
     ]
-    /// A host with one of these labels names a bank, a government or a health account.
-    static let sensitiveLabels = try! NSRegularExpression(pattern: #"(^|[.-])(bank|banking|banque|bancaire|banca|banco|bancario|sparkasse|volksbank|bausparkasse|credit-?union|tresor|impots|irs|hmrc|gov|gouv|gob|bund|gc|nic|health|sante|gesundheit|salud|saude|patient|medicare|medicaid)([.-]|$)"#)
+    /// A host with one of these labels names a bank or adult content.
+    static let sensitiveLabels = try! NSRegularExpression(pattern: #"(^|[.-])(bank|banking|banque|bancaire|banca|banco|bancario|sparkasse|volksbank|bausparkasse|credit-?union|porn|xxx)([.-]|$)"#)
 
     /// Whether the extension treats `host` as sensitive, as `sites.sensitive` does.
     static func isSensitive(_ host: String) -> Bool {
