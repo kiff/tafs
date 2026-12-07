@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Which client runs each shared vector and contract: the coverage table in docs/vector-coverage.md.
 
-For each file in vectors/ and contracts/, and each client, it lists the test files that name it, read with `git grep` at
+For each file in vectors/, contracts/ and contracts/flows/, and each client, it lists the test files that name it, read with `git grep` at
 one commit per repository, so the table says what was read and where. A client whose tests name none shows "—"; where
 that's by design, NOT_FOR says why and the cell shows "not for it". Anything else at "—" is a gap for that client's lane.
 
@@ -60,6 +60,14 @@ NOT_FOR: dict[tuple[str, str], str] = {
     ("passkey-registration.json", "tafs cloud"): "between an app and KIFF; tafs cloud takes no part in registering a passkey",
 }
 
+# A flow file (contracts/flows/) says what every app does, with tafs cloud's part in it (each file's `about`): planque and
+# KIFF play no part in one, and their side of each is in their own contracts.
+FLOWS = "contracts/flows"
+FLOW_NOT_FOR = {
+    "planque": "a flow file says what every app does; planque plays no part in one, and its side is in its own contracts",
+    "KIFF": "a flow file says what every app does; KIFF's answers in it are its own contracts, which it runs",
+}
+
 # Where a repository pins the kiff/tafs commit it reads vectors/ and contracts/ at: a JSON file's "commit", or a file
 # holding the commit alone. A file that isn't in kiff/tafs at that pin shows "not at its pin": the pin moves first.
 PINS = {
@@ -104,7 +112,21 @@ def tests_naming(repo: pathlib.Path, commit: str, paths: list[str], name: str, k
             sys.exit(f"git grep in {repo}: {out.stderr.strip()}")
         return {line.split(":", 1)[1] for line in out.stdout.splitlines() if ":" in line}
 
-    found = grep(name, where=paths)
+    def text(path: str) -> str:
+        out = subprocess.run(["git", "-C", str(repo), "show", f"{commit}:{path}"], capture_output=True, text=True)
+        if out.returncode != 0:
+            sys.exit(f"git show in {repo}: {out.stderr.strip()}")
+        return out.stdout
+
+    if kind == FLOWS:
+        # Named with its folder (`flows/approval.json`), or by its name alone in a test that reads the folder itself
+        # (`flow("rtl-lines.json")` beside `contracts/flows`). The name alone, anywhere else, is a contract of the same name
+        # (contracts/welcome.json beside contracts/flows/welcome.json).
+        found = grep(f"flows/{name}", where=paths) | (grep(name, where=paths) & grep(FLOWS, where=paths))
+        return [f for f in sorted(found) if is_test(f)]
+    # A test that names the file only as a shared flow (`flows/welcome.json`) runs the flow, not this file of the same
+    # name: it doesn't count.
+    found = {f for f in grep(name, where=paths) if name in text(f).replace(f"flows/{name}", "")}
     stem = name.removesuffix(".json")
     if "-" in stem:
         bare = grep(f'"{stem}"', f"'{stem}'", where=paths) - found
@@ -197,7 +219,7 @@ def main() -> int:
                              capture_output=True, text=True, check=True)
         return sorted(n for n in out.stdout.splitlines() if n.endswith(".json"))
 
-    rows = {kind: listed(kind) for kind in ("vectors", "contracts")}
+    rows = {kind: listed(kind) for kind in ("vectors", "contracts", FLOWS)}
     print("# Shared vectors and contracts: which client runs each\n")
     print("Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs's files at the commit named below, and "
           "each cell names the test files that read the file, at its repository's commit named below. \"—\" means no test there names it: the client's lane says whether that's a gap or "
@@ -205,7 +227,9 @@ def main() -> int:
           "it is the client's own list of files it doesn't read yet (`NOT_YET_LISTS`): a gap the lane has named. A file is named "
           "as `name.json`, or, when its name has a hyphen, as the quoted name alone in a test that names its folder or calls `contract(`/`vector(`. \"not at its pin\" means the file is newer "
           "than the kiff/tafs commit that client's repository pins, so its pin moves first. A test that walks a whole folder "
-          "without naming a file isn't counted, so its file shows \"—\" here.\n")
+          "without naming a file isn't counted, so its file shows \"—\" here. A flow file (`contracts/flows/`) is named with "
+          "its folder (`flows/approval.json`), or by its name in a test that names `contracts/flows`; it says what every app does, "
+          "so planque and KIFF are not for it.\n")
     pins = {name: pin_of(*r, PINS[name]) for name, r in repos.items() if r and name in PINS}
 
     def read_at(name: str, r: tuple[pathlib.Path, str] | None) -> str:
@@ -232,9 +256,10 @@ def main() -> int:
                     cells.append("not at its pin")
                     continue
                 found = tests_naming(r[0], r[1], paths, f, kind)
-                why = NOT_FOR.get((f, client))
+                why = FLOW_NOT_FOR.get(client) if kind == FLOWS else NOT_FOR.get((f, client))
                 listed = waiting.get(client)
-                listed_in = listed[0] if listed and f in listed[1] else None
+                # A not-yet list names a flow file with its folder; its bare name there is the contract of that name.
+                listed_in = listed[0] if listed and (f"flows/{f}" if kind == FLOWS else f) in listed[1] else None
                 c = cell(found, why, listed_in)
                 if (not found and not why) or c.startswith("not yet"):
                     gaps[client] += 1
