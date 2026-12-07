@@ -114,7 +114,9 @@ class ChromePairingTest {
   @Test fun aSensitiveHostIsReadAsTheExtensionReadsIt() {
     assertTrue(ChromePairing.isSensitive("PayPal.com."))
     assertTrue(ChromePairing.isSensitive("www。paypal。com"))
-    assertTrue(ChromePairing.isSensitive("impots．gouv．fr"))
+    assertTrue(ChromePairing.isSensitive("bnpparibas．fr"))
+    // A government site isn't on the owner's list: a run opens one only when its grant names it.
+    assertFalse(ChromePairing.isSensitive("impots．gouv．fr"))
     assertFalse(ChromePairing.isSensitive("notpaypal.com."))
   }
 
