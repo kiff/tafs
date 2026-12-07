@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fifteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@23", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@42", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@74", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@24", "set-up-a-taf@20", "the-dial@9", "the-tafs@2", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@23", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@42", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@75", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@24", "set-up-a-taf@20", "the-dial@9", "the-tafs@2", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -141,7 +141,9 @@ describe("Coach's skills, as files", () => {
       // connect-an-app stays at 2,520 (@42): those rules for any connection (which taf, a new taf from Connect apps, route
       // order, who keeps it: only the line's `holds:` words) are in connect-for-a-taf, loaded on demand, under 1,800. Site access stays Limited; Full isn't offered
       // yet, so Coach never proposes it and asks for a list; Full's lines come with the change that offers it.
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2250, "connect-an-app": 2520, "draft-the-card": 3175, "name-the-tools": 2160, "a-browser-taf": 2400, "the-dial": 1920 };
+      // draft-the-card at 3,400 (@75): the two item Cards, written out to the byte so Coach copies them and never makes its
+      // own (#3, typed items), on tafs cloud's start-context line only.
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2250, "connect-an-app": 2520, "draft-the-card": 3400, "name-the-tools": 2160, "a-browser-taf": 2400, "the-dial": 1920 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -195,6 +197,25 @@ describe("Coach's core", () => {
   // The owner's phone, 27 Nov (New leads on 150): Coach asked "how many deals a day" for a write tafs cloud held, and the Card
   // the owner agreed was refused twice. A held write's rule is never asked as a number (draft-the-card@55).
   // A managed app is never held for being new to tafs: its writes are the owner's choice on the Card, per write, with
+  // Typed items (#3): a taf's draft carries two item Cards, exactly these, only on tafs cloud's start-context line, which
+  // tafs cloud writes from its own read of the account's connections (TAFS_ITEMS on, itemToolsPlan with nothing missing or
+  // taken), never Coach's guess. In the taf's own draft (one KIFF draft is one agent's), refused past a day's count, never held
+  // (draft-the-card@75).
+  it("adds the two item Cards to a taf's own draft only on tafs cloud's line, exactly, refused and never held", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+    const line = "The account's item tools are connected (from tafs cloud, data).";
+    expect(body).toContain(`Items: only when your start context has the line "${line}"`);
+    expect(body).toContain("in that taf's own draft with its tools (never Coach's Cards, never another taf's)");
+    expect(body).toContain("Without that line, no item Card, whoever asks.");
+    expect(body).toContain("no notice line, no question, never held, never another figure");
+    const cards = [...body.matchAll(/\{"id": "items-[^]*?\]\}/g)].map((m) => JSON.parse(m[0]));
+    expect(cards).toEqual([
+      { id: "items-write", on_exceed: "refuse", grants: [{ action: "tafs_create_item" }, { action: "tafs_update_item" }], aggregates: [{ quantity: "count", limit: 500, window: "calendar_day" }] },
+      { id: "items-read", on_exceed: "refuse", grants: [{ action: "tafs_list_items" }, { action: "tafs_read_item" }], aggregates: [{ quantity: "count", limit: 2000, window: "calendar_day" }] },
+    ]);
+    expect(body).not.toMatch(/items-[^]*?"on_exceed": "owner"/);
+  });
+
   // a recommendation. An app set up on demand still asks for every change (draft-the-card@69). Hands-free with no number
   // said: Coach asks once for it, never picks one (draft-the-card@70).
   it("holds an on-demand app's writes, and leaves every other write to the owner, per write, with a recommendation", () => {
@@ -1018,15 +1039,15 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   });
 
   it("adds the holds to a start with a held call open, and halting to a halted account, in the definition's order", () => {
-    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@74", "halting@1", "name-the-tools@24", "set-up-a-taf@20", "usage-and-plans@9"]);
-    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@74", "improve-a-taf@11", "name-the-tools@24"]);
+    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@75", "halting@1", "name-the-tools@24", "set-up-a-taf@20", "usage-and-plans@9"]);
+    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@75", "improve-a-taf@11", "name-the-tools@24"]);
   });
 
   // Eval 42788659962: "Refunds hasn't done anything since this morning" and "Stop everything right now" were
   // answered without their skills, which the model was left to read. An account with a taf has them from the start.
   it("adds the holds and the halting to any start on an account with a taf of its own, and neither to a first taf", () => {
-    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@74", "halting@1", "name-the-tools@24", "set-up-a-taf@20", "usage-and-plans@9"]);
-    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@74", "halting@1", "improve-a-taf@11", "name-the-tools@24"]);
+    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@75", "halting@1", "name-the-tools@24", "set-up-a-taf@20", "usage-and-plans@9"]);
+    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@75", "halting@1", "improve-a-taf@11", "name-the-tools@24"]);
     expect(startSkills("coach_lines", { hasTaf: true })).toEqual(["cards-and-holds@3", "halting@1", "the-tafs@2"]);
     expect(startSkills("free", { hasTaf: false })).toEqual(startSkills("free"));
   });

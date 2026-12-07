@@ -1,0 +1,1 @@
+- **Coach drafts the item Cards:** draft-the-card@75 puts two Cards in a taf's own draft, `items-write` (create and update, 500 a day) and `items-read` (list and read, 2,000 a day). Both are refused past their count and never held. They're added only when tafs cloud's start context says the account's item tools are connected. Without that line, no item Card is drafted.
