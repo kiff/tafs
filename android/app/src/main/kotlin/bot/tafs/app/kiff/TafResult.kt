@@ -110,6 +110,9 @@ data class RunResult(
 ) {
   enum class State { working, waiting, done, stopped }
 
+  /** A done run that brought back neither a result nor an answer: it has nothing to show, so it draws no card. */
+  val empty: Boolean get() = state == State.done && result == null && answer == null
+
   companion object {
     /** One of `results[]`, or null when the app can't read it: it's left out, never the thread with it. */
     fun read(element: JsonElement): RunResult? {

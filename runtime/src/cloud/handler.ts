@@ -51,11 +51,11 @@ import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAp
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./calendar.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
-import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, accountConnectionsAndChromes, grantTools, browserLine, chromeLine, qontoLine, tafPageSites } from "./connections.js";
+import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, accountConnectionsAndChromes, grantTools, browserLine, chromeLine, qontoLine, tafPageSites } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
 import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
-import { COACH_CARDS, COACH_LINES, coachCardsDraft, coachConnect, coachToolsPlan, coachToolsStep, type CoachCall, type CoachStore, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
+import { COACH_CARDS, COACH_LINES, coachCardsDraft, coachConnect, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
 import { decide, decideUntold, GrantError, grantFor, grantOf, type InstallWait, keepGrant, liveGrant, logStep, REFUSAL_WORDS as GRANT_REFUSAL_WORDS, stepsOf, stopGrant, TOOL_REACH, unattendedInstall } from "./grant.js";
 import { cardsPayOrBuy, keepGoBack, lineBOn, lineBTools, revisionsOf, takeGoBack } from "./install-line-b.js";
 import { keepSettings, SettingsError, settingsFor, settingsOf, settingsView } from "./coach-settings.js";
@@ -64,7 +64,7 @@ import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, shownToMembers, type StoredItem, tafReach } from "./items.js";
-import { serveItemsMCP } from "./items-mcp.js";
+import { ITEM_CONNECTIONS, itemToolsPlan, serveItemsMCP, withItemConnections } from "./items-mcp.js";
 import { allItems, getItem, listItems, removeItems } from "./items-store.js";
 import { libraryAnswer } from "./doors/library.js";
 import { markWelcomeSeen, welcomeOf } from "./welcome.js";
@@ -2492,17 +2492,20 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps): Promise<Rec
     if (plan.taken) return { state: "taken", taken: plan.taken };
     const missingCards = new Set(COACH_CARDS.filter((c) => !active.has(c.id)).map((c) => c.id));
     const issued = missingCards.size === 0;
-    if (!plan.missing.length && issued) return { state: "given" };
+    const items = itemToolsMissing(there, deps);
+    if (!plan.missing.length && issued && !items.length) return { state: "given" };
     // Coach's Cards it doesn't hold in force, with KIFF's own words for them: never tafs cloud's copy.
     // Only once every tool is connected: KIFF refuses a Card naming an action no tool declares yet, so
     // with tools missing the phone gets the batch alone, and the Cards on its next read.
+    const connect = connectWithItems(plan.missing.length ? coachConnect(plan.missing, mcp, plan.replace, langOf(event)) : undefined, items, langOf(event), deps);
+    // The Cards alone only when there's no batch to give: with one (Coach's tools, or only the item tools), they come
+    // as the pair below when it's on, else on the read after the batch is sent, never twice in one answer.
     let card: Record<string, unknown> | undefined;
-    if (!issued && !plan.missing.length) {
+    if (!issued && !connect) {
       const body = coachCardsDraft(setup.kiffAgent, missingCards);
       const signed = signedDraft(body, await previewDraft(token, body, deps.fetch, deps.kiffBase));
       card = { body: signed.body, ...signed.preview };
     }
-    const connect = plan.missing.length ? coachConnect(plan.missing, mcp, plan.replace, langOf(event)) : undefined;
     // Tools and Cards both missing: the pair under one fingerprint, as a first start has it (`kiff.requests.v1`).
     const together = connect && !issued ? await coachToolsTogether(token, setup, connect, missingCards, deps) : undefined;
     return {
@@ -2694,9 +2697,10 @@ async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): 
   const lang = langOf(event);
   const token = bearer(event);
   try {
-    const plan = coachToolsPlan(await gatewayConnections(token, deps.fetch, deps.kiffGateway), mcp);
+    const there = await gatewayConnections(token, deps.fetch, deps.kiffGateway);
+    const plan = coachToolsPlan(there, mcp);
     if (plan.taken) return { start: { state: "taken", taken: plan.taken } };
-    const connect = plan.missing.length ? coachConnect(plan.missing, mcp, plan.replace, lang) : undefined;
+    const connect = connectWithItems(plan.missing.length ? coachConnect(plan.missing, mcp, plan.replace, lang) : undefined, itemToolsMissing(there, deps), lang, deps);
     const body = coachCardsDraft(COACH_AGENT_ID);
     // The person signs Coach's Cards in KIFF's own words, never tafs cloud's copy: the draft alone is previewed as
     // ever; the pair is worded by the gateway over the tools the batch would connect, checked as the batch checks
@@ -5398,6 +5402,40 @@ async function coachGoesOn(event: HTTPEvent, me: KIFFIdentity, session: string, 
   return run ? { run: run.id, session: run.session } : undefined;
 }
 
+/** Whether a taf may carry item Cards: a live taf of the account, never one being removed, never Setup (Coach's own). */
+export function itemCardsTaf(taf: Pick<Taf, "removing" | "job"> | undefined): boolean {
+  return !!taf && !taf.removing && taf.job !== SETUP_JOB;
+}
+
+/**
+ * The item tools the account still lacks, from its connections, for Coach's connect batch: none with items off, with
+ * no configured address (TAFS_PUBLIC_URL, never a request's Host header), or when a connection that isn't ours holds
+ * one of their names (then items stay off for the account, as \`itemsReadyFor\` reads it, and Coach's own tools are
+ * still given).
+ */
+function itemToolsMissing(there: Parameters<typeof itemToolsPlan>[0], deps: Deps): typeof ITEM_CONNECTIONS {
+  if (!deps.items?.on || !deps.publicURL) return [];
+  const plan = itemToolsPlan(there, `${deps.publicURL}/v1/items/mcp`);
+  return plan.taken ? [] : plan.missing;
+}
+
+/** Coach's connect batch with the missing item tools added, under the same one confirmation. */
+function connectWithItems(connect: ReturnType<typeof coachConnect> | undefined, items: typeof ITEM_CONNECTIONS, lang: Lang, deps: Deps) {
+  return withItemConnections(connect, items, `${deps.publicURL}/v1/items/mcp`, OP_ARG, wordsIn(lang) as unknown as Record<string, unknown>);
+}
+
+/**
+ * Whether the account's item tools are ready, on tafs cloud's own read: TAFS_ITEMS on, and every one of the four
+ * connected at this server's /v1/items/mcp, control-marked, for its own tool (itemToolsPlan: none missing, none taken).
+ * A read that fails reads as not ready.
+ */
+async function itemsReadyFor(event: HTTPEvent, deps: Deps): Promise<boolean> {
+  // This server's address from its configuration alone (TAFS_PUBLIC_URL), never a request's Host header.
+  if (!deps.items?.on || !deps.publicURL) return false;
+  const plan = itemToolsPlan(await gatewayConnections(bearer(event), deps.fetch, deps.kiffGateway), `${deps.publicURL}/v1/items/mcp`);
+  return !plan.taken && plan.missing.length === 0;
+}
+
 /** An approval's decision and report (kiff/tafs#413) need the ask store, planque and the phone's read proof. */
 function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component: string, deps: Deps): import("./approval.js").DecideContext {
   if (!deps.coach) throw new HTTPError(503, "approvals aren't set up here");
@@ -5412,6 +5450,12 @@ function approvalContext(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     toolsAndCards: process.env.TAFS_TOOLS_AND_CARDS === "on",
     // A browser connection that takes pictures is approved only under the account's picture yes (consent version 3).
     pictures: async () => (await accountPicturesYes(deps.coach, me.tenantID)) !== undefined,
+    // A draft's item Cards are signed only when items are on and the account's item tools are ours at this server.
+    // Only for a live taf's own agent, never Coach's (Setup's) or a taf being removed.
+    itemsReady: async (agent) => {
+      const taf = agent ? (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent) : undefined;
+      return itemCardsTaf(taf) && await itemsReadyFor(event, deps);
+    },
     // The prompt names the taf being set up, by its name: the card is Coach's, so not `taf`'s.
     tafName: async (agent) => (agent ? (await deps.tafs.list(me.tenantID)).find((t) => t.kiffAgent === agent)?.name : undefined),
     // A removed taf's agent is never approved over (connections.ts removedAgent), read with the person's session.
@@ -6029,15 +6073,17 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
     }
   }
   const entry = entryOf(text);
-  const [state, held, live] = await Promise.all([coachStartState(me, event, deps), entry === "door" ? { lines: [], guides: [] } : startConnections(me, event, deps),
+  const [state, held, live, , , itemsReady] = await Promise.all([coachStartState(me, event, deps), entry === "door" ? { lines: [], guides: [] } : startConnections(me, event, deps),
     // The skills at the versions Coach's live definition names: kiff/agents loads no other (asNamed).
     deps.agents.getAgent(me.tenantID, taf.id).catch(() => undefined),
     // Beside the start's reads, never after them: a chat's first words wait on none of it (#574).
-    keepAccountNames(me, deps), keepLanguage(me.tenantID, lang, deps)]);
+    keepAccountNames(me, deps), keepLanguage(me.tenantID, lang, deps),
+    // Whether the account's item tools are ready, on tafs cloud's own read: only then is Coach told so (ITEM_TOOLS_LINE).
+    deps.items?.on ? itemsReadyFor(event, deps).catch(() => false) : Promise.resolve(false)]);
   const skills = asNamed(startSkills(entry, state), live?.skills);
   if (skills.length) at.skills = skills;
   // Room is kept for the lines that go in after it (the language, the time zone): the whole start fits kiff/agents' bound.
-  return withConnections(text, held.lines, me.companyName, held.guides, START_TARGET - START_LINES_ROOM);
+  return withConnections(text, held.lines, me.companyName, held.guides, START_TARGET - START_LINES_ROOM, itemsReady ? [ITEM_TOOLS_LINE] : []);
 }
 
 /** How long tafs cloud keeps an account's company name, read from KIFF with a person's session: a quarter. */

@@ -1301,6 +1301,15 @@ class AppModel(
   val chatResults: StateFlow<Map<String, List<bot.tafs.app.kiff.RunResult>>> = _chatResults
 
   /**
+   * What each taf made and keeps up to date (contracts/taf-item.json), once read, by the taf's id: every page read so far, newest
+   * change first, and the cursor of the next while tafs cloud has one. A taf whose items aren't kept (a 404) has none, and nothing
+   * is drawn. Its own flow, as the chat's results.
+   */
+  data class TafItems(val items: List<bot.tafs.app.kiff.TafItem> = emptyList(), val next: String? = null, val loading: Boolean = false)
+  private val _tafItems = MutableStateFlow<Map<String, TafItems>>(emptyMap())
+  val tafItems: StateFlow<Map<String, TafItems>> = _tafItems
+
+  /**
    * The way back from a version Coach installed itself (install line B), by the taf's id in tafs cloud: kept when its alert's Go
    * back was tapped, until it's used, refused or ends, and dropped with the session. Kept beside [state], not in it: AppState's
    * constructor is at the JVM's limit on arguments.
@@ -1684,8 +1693,9 @@ class AppModel(
     accountGeneration += 1
     // The welcome is asked again for the new session: tafs cloud keeps it per person.
     _welcome.value = Welcome.Unread
-    // Another session's run results are never shown to this one.
+    // Another session's run results and items are never shown to this one.
     _chatResults.value = emptyMap()
+    _tafItems.value = emptyMap()
     welcomeDecision?.cancel()
     welcomeDecision = null
     // A tap install asked for the last account is answered Cancel: its dialog never stays over the next one.
@@ -2275,6 +2285,7 @@ class AppModel(
     accountGeneration += 1
     _welcome.value = Welcome.Unread
     _chatResults.value = emptyMap()
+    _tafItems.value = emptyMap()
     welcomeDecision?.cancel()
     welcomeDecision = null
     // A tap install still on screen is answered Cancel: nothing of it stays after sign-out.
@@ -2907,6 +2918,34 @@ class AppModel(
       return
     }
     if (generation == shownGeneration()) _state.update { it.copy(works = it.works + (tafId to work), workErrors = it.workErrors - tafId) }
+  }
+
+  /**
+   * Reads a taf's items: the first page again, or with [more] the next. One read at a time: a first page asked while More is on its
+   * way is dropped, not queued; the More's answer still lands, and the next opening reads the first page again. A failure keeps
+   * what's drawn, as on the other apps; More stays while tafs cloud names a next page.
+   */
+  suspend fun loadItems(tafId: String, more: Boolean = false) {
+    val cloudId = _state.value.taf(tafId)?.cloudId ?: return
+    if (_state.value.mode != Mode.kiff) return
+    val kept = _tafItems.value[tafId] ?: TafItems()
+    if (kept.loading) return
+    val cursor = if (more) kept.next ?: return else null
+    _tafItems.update { it + (tafId to kept.copy(loading = true)) }
+    val generation = shownGeneration()
+    val page = try {
+      cloud.items(cloudId, cursor)
+    } catch (e: CancellationException) {
+      if (generation == shownGeneration()) _tafItems.update { all -> all[tafId]?.let { all + (tafId to it.copy(loading = false)) } ?: all }
+      throw e
+    } catch (e: Exception) {
+      null
+    }
+    if (generation != shownGeneration()) return
+    _tafItems.update { all ->
+      val now = (all[tafId] ?: TafItems()).copy(loading = false)
+      all + (tafId to if (page == null) now else now.copy(items = if (more) page.after(now.items) else page.items, next = page.next))
+    }
   }
 
   /**

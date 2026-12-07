@@ -915,6 +915,45 @@ do next. Android draws them under the taf's words, never folded into its steps, 
 colour (`ChatMessage.refused`, `RefusedLines`). A blank line is left out, and with none sent nothing is
 drawn: the phone decides nothing about the connection.
 
+## A taf's items
+
+Between its Card unit requests and its work, the Activity of a taf on tafs cloud draws what it made and keeps up to date: its
+items (`GET /v1/tafs/{id}/items`, contracts/taf-item.json; `TafItemsPanel`, `AppModel.loadItems`, `kiff/TafItem.kt`), one
+generic card each, newest change first, as the iPhone, Mac and Windows draw them. The card shows, in order:
+
+- its icon and kind, and its state as a pill in its tone;
+- the title, then the state's note;
+- the headline and the facts;
+- the preview, the steps (with `steps_line`) and the links;
+- the source line, last.
+
+No drawing is chosen by an item's kind or look (`TafItemsTest` reads the sources). Each value's `display`, and a step's
+`at_display`, is drawn exactly as served, the marks tafs cloud put inside it kept. tafs cloud's other words go through
+`KiffMapping.visible`. Words the taf quoted (`by: them`) are set apart by a bar, in italics, wherever the card draws them.
+
+The fallbacks:
+- An icon the contract doesn't name is drawn as `item`, a tone it doesn't name as `neutral`.
+- A preview of a type the app doesn't know is left out; a picture is its `alt` until its bytes are read.
+- An action the app doesn't know draws no button. None are known yet.
+
+The icons are the app's own stroke drawables (`ic_item_*`, and the existing bell, calendar, chart, doc, person, photo and
+stack).
+
+**A link opens only as checked** (`TafItem.opened`): https, no port and no user info, to exactly the host the item names
+(case aside). What opens is the address rebuilt from those checked parts. Anything else is drawn as its words alone, and a
+string `java.net.URI` doesn't parse (a backslash, a space, a tab) never opens.
+
+**More** (`common.more`) reads the next page while tafs cloud names one, never by a count. An item already drawn that
+comes back on it is left out, so no id is drawn twice. One read runs at a time. The Activity reads the first page once as it opens (`TafActivityList`), never the panel itself: it's a lazy item, and scrolling it away and back must not read page 1 again over the pages More read.
+
+Reading is lenient:
+- A 404 is no items, and nothing is drawn.
+- Any other failure keeps what's drawn.
+- An item missing its id, title, state or source line is left out, never the page.
+- A fact, step, link or action that doesn't read is left out of its list.
+
+The items are kept in their own flow, not `AppState`, and cleared when the session changes.
+
 ## A taf's work
 
 **Its row's line** is tafs cloud's: the next run as `next_run_words` ("Next run Mon 08:00", with its day when it isn't

@@ -78,6 +78,12 @@ class ResultCardTest {
     rule.onNodeWithText("Two emails, one refund.…").assertIsDisplayed()
   }
 
+  /** A done run that brought back nothing draws no card at all: not its source line, not an empty frame. */
+  @Test fun aDoneRunWithNothingDrawsNoCard() {
+    show(item(RunResult.State.done))
+    assertTrue(rule.onAllNodes(androidx.compose.ui.test.hasText("By Outlook · new email")).fetchSemanticsNodes().isEmpty())
+  }
+
   @Test fun aStoppedRunWithNothingSaysItStopped() {
     show(item(RunResult.State.stopped))
     rule.onNodeWithText(Words.Coach.stoppedPartWayBeforeFinished).assertIsDisplayed()

@@ -199,7 +199,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
   // In the order already on screen: nothing moves while a turn streams or the thread is read again (Chat.steady).
   val shown = remember(tafId) { Chat.Shown() }
   // A run's result cards (docs/chat.md, "A run's result") at their times among the messages, each replaced in place by its id.
-  val results = LocalChatResults.current[tafId].orEmpty()
+  val results = LocalChatResults.current[tafId].orEmpty().filterNot { it.empty }
   val read = state.chatItems(tafId).let { items ->
     if (results.isEmpty()) items else (items + results.map { ChatItem.Result(it) }).sortedBy { it.at }
   }

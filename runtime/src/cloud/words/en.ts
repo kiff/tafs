@@ -1085,6 +1085,10 @@ export const en = {
   ct_version_install: "Install a version of a taf",
   ct_app_look: "See the app on your device while it drives",
   ct_app_act: "Tap, type and scroll in the app on your device while it drives",
+  ct_tafs_create_item: "Let your tafs keep a new item, such as a purchase or a result",
+  ct_tafs_update_item: "Let your tafs update their own items",
+  ct_tafs_list_items: "Let your tafs list their own items",
+  ct_tafs_read_item: "Let your tafs read one of their own items",
   ct_replaces: "replaces the earlier connection",
   // Coach's tools step, at the end of a first Start (coach.ts coachToolsStep): its groups, each tool, and their limits from Coach's Cards.
   // Coach's start and a taf made with no plan yet (the first run, 13 Nov).

@@ -726,6 +726,13 @@ class TafsCloud(
   /** Where the taf's work stands (docs/reliability.md, "The taf's view"): every line and time in tafs cloud's words. */
   suspend fun work(id: String): TafWork = get<TafWork>("/v1/tafs/${escaped(id)}/work")
 
+  /**
+   * A taf's items (contracts/taf-item.json), one page, read leniently ([TafItemPage.read]). Where tafs cloud keeps none (its switch
+   * off, an older tafs cloud) the route is 404, read as no items: the taf's Activity draws as before.
+   */
+  suspend fun items(id: String, after: String? = null): TafItemPage =
+    orNone { TafItemPage.read(KiffClient.json.parseToJsonElement(String(send("GET", itemsPathFor(id, after))))) } ?: TafItemPage()
+
   /** One request, step by step, for the dial's rim and Activity. */
   suspend fun request(id: String, run: String): RequestDetail = get("/v1/tafs/${escaped(id)}/requests/${escaped(run)}")
 
@@ -1531,6 +1538,15 @@ class TafsCloud(
 
   companion object {
     const val DEFAULT_URL = "https://cloud.tafs.kiff.dev"
+
+    /**
+     * `GET /v1/tafs/{id}/items`, and with a cursor the page after it: the id as a path part, the cursor as a query value, each
+     * escaped as every other path here is ([escaped]).
+     */
+    fun itemsPathFor(id: String, after: String? = null): String {
+      fun part(s: String) = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
+      return "/v1/tafs/${part(id)}/items" + (after?.let { "?cursor=${part(it)}" } ?: "")
+    }
 
     /** A logo's path on tafs cloud, `/v1/logos/` and its 32-hex key, and nothing else: no scheme, host, query or `..`. */
     fun isLogoPath(path: String?): Boolean = path != null && Regex("^/v1/logos/[0-9a-f]{32}$").matches(path)

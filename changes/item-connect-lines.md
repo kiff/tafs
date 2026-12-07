@@ -1,0 +1,1 @@
+- **tafs cloud:** when Coach connects the item tools, the phone names each in your language: your tafs keep, update, list and read their own items. Written in the 26 languages tafs cloud speaks in full, and in Arabic, Hebrew and Urdu ([languages](../docs/languages.md)).
