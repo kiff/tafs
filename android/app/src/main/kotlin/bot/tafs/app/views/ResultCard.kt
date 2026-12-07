@@ -92,6 +92,8 @@ fun rememberReadAloud(locale: Locale): ReadAloud? {
  */
 @Composable
 fun ResultCard(item: RunResult, voice: ReadAloud? = LocalReadAloud.current) {
+  // A done run that brought back nothing draws nothing: never an empty card.
+  if (item.empty) return
   val result = item.result
   Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
     if (item.from.isNotEmpty()) Text(item.from, style = scaled(12, color = Theme.dim))
