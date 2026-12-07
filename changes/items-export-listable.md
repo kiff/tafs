@@ -1,0 +1,1 @@
+- **A person's data export keeps only the items of tafs they can open (tafs cloud).** Before, a member who couldn't list a taf still got its member-shown items in their own copy of their data. Now the export gates items as the taf's page does: someone with neither use nor oversee of a taf gets none of its items.
