@@ -866,3 +866,29 @@ class AppIntentWords(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SensitiveSites(unittest.TestCase):
+    """The panel's two lines about the sites it never reads name the owner's list (`vectors/chrome-sensitive.json`):
+    finance (banks, payments, investment, crypto), adult and piracy sites, and password managers. Mail, health and
+    government sites are open under a taf's Card, so no line may still say they're never read."""
+
+    KEYS = ("extension.aside_sensitive", "extension.page_consent_when")
+
+    def test_english_names_the_list(self):
+        en = generate.load("en")
+        for key in self.KEYS:
+            line = en[key].lower()
+            for word in ("finance", "adult", "piracy", "password manager"):
+                self.assertIn(word, line, key)
+            for word in ("bank", "payment", "health", "mail", "government"):
+                self.assertNotIn(word, line, key)
+
+    def test_every_language_says_it_in_its_own_words(self):
+        en = generate.load("en")
+        for lang, lines in generate.load_lines().items():
+            if lang == "en":
+                continue
+            for key in self.KEYS:
+                if key in lines:  # the languages the panel ships in
+                    self.assertNotEqual(lines[key], en[key], f"{lang} {key}")
