@@ -339,6 +339,8 @@ export const doorKeys = {
   /** An api door Coach drafted for the owner's yes: kept 7 days, read back by the apps to show it. */
   apiDraft: (tenant: string, taf: string, id: string) => `${tenant}#door-api-draft#${taf}#${id}`,
   doors: (tenant: string, taf: string) => `${tenant}#doors#${taf}`,
+  /** A taf that has had a door, ever: kept past the door's removal, so items it writes later stay outside (items' reach). */
+  hadDoor: (tenant: string, taf: string) => `${tenant}#door-had#${taf}`,
   seen: (tenant: string, hash: string) => `${tenant}#door-seen#${hash}`,
   day: (tenant: string, taf: string, door: string, day: string, who: "keys" | "others" | "proven" | "replies") => `${tenant}#door-day#${taf}#${door}#${day}#${who}`,
   /** One proven sender's runs on a door that answers any proven sender, that day: by the address's hash. */

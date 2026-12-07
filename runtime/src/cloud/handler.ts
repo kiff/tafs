@@ -63,7 +63,7 @@ import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
-import { ITEM_ID, ITEM_STATES, type ItemViewer, quotesOutside, served, type StoredItem } from "./items.js";
+import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, shownToMembers, type StoredItem, tafReach } from "./items.js";
 import { serveItemsMCP } from "./items-mcp.js";
 import { allItems, getItem, listItems, removeItems } from "./items-store.js";
 import { libraryAnswer } from "./doors/library.js";
@@ -75,7 +75,7 @@ import { attachWhys, coachGuard, CONNECTION_TOOL, OWN_CARD_TOOL, connectsRefused
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { withoutMarks } from "./plain.js";
 import { actOnCase, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, SIGNED_ACTIONS } from "./doors/cases.js";
-import { addAPIDoor, addDoor, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, placesOf, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase } from "./doors/doors.js";
+import { addAPIDoor, addDoor, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, hadDoor, markHadDoor, placesOf, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair, withCase } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
 import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn } from "./doors/api.js";
 import { type APIDraft, doorKeys } from "./doors/model.js";
@@ -5122,11 +5122,11 @@ async function exportChats(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Prom
     // Read first, so a taf with none asks KIFF nothing; then only for someone who manages the taf.
     const kept = deps.doors ? await exportedCases(doorContext(deps), me.tenantID, taf.id) : [];
     const doorCases = kept.length && await manages(taf) ? kept : [];
-    // The taf's items as kept, each with its earlier versions; one quoting someone outside, now or in any version it
-    // keeps, only for who manages the taf, as a case.
+    // The taf's items as kept, each with its earlier versions; one written while the taf could read someone else's
+    // words, or quoting them, now or in any version it keeps, only for who manages the taf, as a case.
     const allKept = deps.coach ? await allItems(deps.coach, me.tenantID, taf.id, deps.now?.() ?? new Date()) : [];
     const items = [];
-    for (const k of allKept) if (![k.item, ...k.earlier].some(quotesOutside) || await manages(taf)) items.push({ ...k.item, earlier: k.earlier });
+    for (const k of allKept) if (shownToMembers([...k.earlier, k.item]) || await manages(taf)) items.push({ ...k.item, earlier: k.earlier });
     return {
       id: taf.id, name: taf.job === SETUP_JOB ? "Coach" : taf.name, chats: chats.sort((a, b) => a.started.localeCompare(b.started)), notes,
       ...(doorCases.length ? { door_cases: doorCases } : {}),
@@ -13097,6 +13097,27 @@ async function doorMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 }
 
 /**
+ * What a taf can read as it writes an item, kept on that version (items.ts `tafReach`): its doors now or ever (a door
+ * store that can't be read counts as a door), its app events, the check it has or once had, every version's wakes, its
+ * sources, and its tools, which only grow. Setup (Coach) reads the owner's whole account, so it's always outside. No
+ * tool is placed as reading no one else's words until KIFF serves reviewed data that says so: every tool is outside.
+ */
+export async function itemsReach(taf: Taf, tenant: string, doorStore: DoorsDeps["store"] | undefined): Promise<Reach> {
+  if (taf.job === SETUP_JOB) return "outside";
+  const now = doorStore ? await doorsOf(doorStore, tenant, taf.id).then((ds) => ds.length, () => 1) : 0;
+  // A door it has now is kept as had too, so one kept from before the mark existed leaves it when removed.
+  if (doorStore && now > 0) await markHadDoor(doorStore, tenant, taf.id).catch(() => undefined);
+  const doors = now || (doorStore && await hadDoor(doorStore, tenant, taf.id) ? 1 : 0);
+  const versions = Object.values(taf.knobs ?? {});
+  return tafReach({
+    tools: taf.tools, appEvents: taf.appEvents, doors,
+    check: taf.check ?? taf.checkDropped ?? versions.find((k) => k.check)?.check,
+    wakes: versions.flatMap((k) => k.wakes ?? []),
+    sources: taf.work?.sources?.length ?? 0,
+  }, () => false);
+}
+
+/**
  * POST /v1/items/mcp: a taf's item tools (items-mcp.ts), reached only through KIFF's gateway, each call with KIFF's
  * permit. The permit's agent is a live taf of the account, and every call reaches only that taf's items.
  */
@@ -13117,6 +13138,7 @@ async function itemsMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> 
       if (!taf) return undefined;
       return {
         id: taf.id, name: taf.name,
+        reach: await itemsReach(taf, tenant, deps.doors?.store),
         // A link names one of the taf's connections, which tafs cloud reads only with a person's session: until it can
         // read them for the taf alone, every link is refused as not found, never kept unchecked.
         context: { connection: async () => undefined, file: (id) => tafFile(deps, tenant, taf.id, id) },
@@ -13166,12 +13188,13 @@ async function itemsRoute(event: HTTPEvent, method: string, parts: string[], me:
     lang: langOf(event), zone: me.timeZone ?? "UTC", taf: taf.name,
     apps: (c) => conns.find((x) => x.agent === taf.kiffAgent && x.vendor === c)?.vendor,
   };
-  const shown = (item: StoredItem) => manages || !quotesOutside(item);
+  // Default-deny for who doesn't manage the taf: only an item every kept version of which was written inside.
+  const shown = (versions: StoredItem[]) => manages || shownToMembers(versions);
   const now = deps.now?.() ?? new Date();
   if (parts.length >= 5) {
     const id = decodeURIComponent(parts[4] ?? "");
     const kept = ITEM_ID.test(id) ? await getItem(deps.coach, me.tenantID, taf.id, id) : undefined;
-    if (!kept || !shown(kept.item)) throw new HTTPError(404, "no such item");
+    if (!kept || !shown([...kept.earlier, kept.item])) throw new HTTPError(404, "no such item");
     if (parts.length === 5) return served(kept.item, viewer);
     // The preview's bytes, from the file the taf produced, for a minute: never a URL the taf named.
     const p = kept.item.fields.preview;
@@ -13186,7 +13209,8 @@ async function itemsRoute(event: HTTPEvent, method: string, parts: string[], me:
   if (state !== undefined && !(ITEM_STATES as readonly string[]).includes(state)) throw new HTTPError(400, "state is an item's state");
   if (cursor !== undefined && !ITEM_ID.test(cursor)) throw new HTTPError(400, "cursor is an item's id");
   const page = await listItems(deps.coach, me.tenantID, taf.id, { kind, state, cursor }, now);
-  return { items: page.items.filter(shown).map((i) => served(i, viewer)), ...(page.next ? { next: page.next } : {}) };
+  // Judged on every kept version, as the item route judges it, so a listed item never answers 404 when opened.
+  return { items: page.kept.filter((k) => shown([...k.earlier, k.item])).map((k) => served(k.item, viewer)), ...(page.next ? { next: page.next } : {}) };
 }
 
 /**
