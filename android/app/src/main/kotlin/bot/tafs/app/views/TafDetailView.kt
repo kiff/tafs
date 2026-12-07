@@ -406,7 +406,7 @@ internal fun BackBar(onBack: () -> Unit) {
     Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping(onClick = onBack).padding(horizontal = 8.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = null, tint = Theme.amber, modifier = Modifier.size(20.dp))
+    Icon(painterResource(R.drawable.ic_back), contentDescription = null, tint = Theme.amber, modifier = Modifier.size(20.dp))
     Text(Words.Common.back, style = scaled(17, color = Theme.amber))
   }
 }
@@ -424,7 +424,7 @@ private fun Header(taf: Taf, onBack: (() -> Unit)?) {
   ) {
     if (onBack != null) {
       Box(Modifier.size(44.dp).tapping(onClickLabel = Words.Common.back, onClick = onBack), contentAlignment = Alignment.Center) {
-        Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = Words.Common.back, tint = Theme.amber, modifier = Modifier.size(20.dp))
+        Icon(painterResource(R.drawable.ic_back), contentDescription = Words.Common.back, tint = Theme.amber, modifier = Modifier.size(20.dp))
       }
     }
     // As the iPad's head: its avatar and its name, large, then its state.
@@ -446,9 +446,14 @@ private fun VersionLine(live: Int?, onOpen: () -> Unit) {
   ) {
     Icon(painterResource(R.drawable.ic_history), contentDescription = null, tint = Theme.soft, modifier = Modifier.size(15.dp))
     Text(words, style = scaled(13, FontWeight.SemiBold, Theme.soft), maxLines = 1)
-    Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = Theme.dim, modifier = Modifier.size(12.dp))
+    // The text caret every row uses, chosen from this screen's direction as it's drawn. The auto-mirrored drawable here still
+    // drew "›" after Arabic words on one phone (178, an OPPO, also after a fresh start), where every text caret drew "‹".
+    bot.tafs.app.design.Caret(bot.tafs.app.design.forward(), scaled(13, FontWeight.SemiBold, Theme.dim), Modifier.testTag(VERSION_CARET))
   }
 }
+
+/** The version line's caret, for tests: it points towards the line's end in both directions. */
+internal const val VERSION_CARET = "version-caret"
 
 /**
  * The Activity of a taf tafs cloud doesn't run (the sample's, or an agent with Cards only): what waits for you, then its Record by
@@ -687,7 +692,7 @@ private fun HowCounted(counted: List<bot.tafs.app.kiff.CountedTool>) {
   var open by rememberSaveable { mutableStateOf(false) }
   Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
     Text(
-      (if (open) "▾ " else "▸ ") + bot.tafs.app.model.CardWords.HOW_COUNTED,
+      bot.tafs.app.design.disclosure(open) + bot.tafs.app.model.CardWords.HOW_COUNTED,
       style = scaled(14, FontWeight.SemiBold, Theme.ink),
       modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping { open = !open }.padding(vertical = 12.dp),
     )

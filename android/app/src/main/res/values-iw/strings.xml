@@ -1023,8 +1023,8 @@
     <string name="common_copy">העתקה</string>
     <string name="common_could_not_read_why">לא ניתן היה לקרוא את %1$s: %2$s</string>
     <string name="common_details">פרטים</string>
-    <string name="common_didnt_go_through">%1$s לא עבר. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s לא עבר: הוא לא אושר.</string>
+    <string name="common_didnt_go_through">«⁨%1$s⁩» לא עבר. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">«⁨%1$s⁩» לא עבר: הוא לא אושר.</string>
     <string name="common_done">בוצע</string>
     <string name="common_hide_the_list">הסתרת הרשימה</string>
     <string name="common_less">פחות</string>
@@ -1713,9 +1713,9 @@
     <string name="home_title">Taf</string>
     <string name="home_try_with_coach">לנסות עם Coach</string>
     <plurals name="home_working">
-        <item quantity="one">taf אחד עובד.</item>
-        <item quantity="two">שני taf עובדים.</item>
-        <item quantity="other">%1$s taf עובדים.</item>
+        <item quantity="one">יש taf אחד שעובד.</item>
+        <item quantity="two">יש שני taf שעובדים.</item>
+        <item quantity="other">יש %1$s taf שעובדים.</item>
     </plurals>
     <string name="home_your_tafs">ה-taf שלך</string>
     <string name="kiff_asking_kiff">שואל את KIFF: %1$s…</string>
@@ -2609,6 +2609,7 @@
     <string name="settings_find_time_zone">חיפוש אזור זמן</string>
     <string name="settings_kiff_account">חשבון KIFF</string>
     <string name="settings_language_device">השפה של ההתקן הזה (%1$s)</string>
+    <string name="settings_language_direction_next_open">המילים מתחלפות עכשיו. הפריסה תתהפך בפעם הבאה שתפתח את tafs.</string>
     <string name="settings_language_title">שפה</string>
     <string name="settings_legal">משפטי</string>
     <string name="settings_legal_in_english">%1$s (באנגלית)</string>

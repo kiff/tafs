@@ -990,8 +990,8 @@
     <string name="common_copy">დააკოპირეთ</string>
     <string name="common_could_not_read_why">%1$s ვერ წაიკითხა: %2$s</string>
     <string name="common_details">დეტალები</string>
-    <string name="common_didnt_go_through">%1$s ვერ შესრულდა. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s ვერ შესრულდა: არ დადასტურდა.</string>
+    <string name="common_didnt_go_through">„%1$s“ ვერ შესრულდა. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">„%1$s“ ვერ შესრულდა: არ დადასტურდა.</string>
     <string name="common_done">მზადაა</string>
     <string name="common_hide_the_list">დამალეთ სია</string>
     <string name="common_less">ნაკლები</string>
@@ -2537,6 +2537,7 @@
     <string name="settings_find_time_zone">იპოვეთ დროის სარტყელი</string>
     <string name="settings_kiff_account">KIFF ანგარიში</string>
     <string name="settings_language_device">ამ მოწყობილობის ენა (%1$s)</string>
+    <string name="settings_language_direction_next_open">სიტყვები ახლავე იცვლება. განლაგება შეტრიალდება, როცა tafs-ს შემდეგ ჯერზე გახსნით.</string>
     <string name="settings_language_title">ენა</string>
     <string name="settings_legal">სამართლებრივი</string>
     <string name="settings_legal_in_english">%1$s (ინგლისურად)</string>

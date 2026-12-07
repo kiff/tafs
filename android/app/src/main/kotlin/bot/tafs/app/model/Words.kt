@@ -2711,6 +2711,7 @@ object Words {
     val findTimeZone: String get() = Res.s(R.string.settings_find_time_zone)
     val kiffAccount: String get() = Res.s(R.string.settings_kiff_account)
     fun languageDevice(device: String): String = Res.s(R.string.settings_language_device, device, Words.possessive(device), Words.demonstrative(device))
+    val languageDirectionNextOpen: String get() = Res.s(R.string.settings_language_direction_next_open)
     val languageTitle: String get() = Res.s(R.string.settings_language_title)
     val legal: String get() = Res.s(R.string.settings_legal)
     fun legalInEnglish(label: String): String = Res.s(R.string.settings_legal_in_english, label)

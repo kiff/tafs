@@ -82,13 +82,23 @@ object Res {
   fun number(n: Int): String = java.text.NumberFormat.getIntegerInstance(locale).format(n.toLong())
 
   /** A string with no arguments, as written. */
-  fun s(id: Int): String = source.string(id)
+  fun s(id: Int): String = source.let { chevrons(it.string(id), it.locale.language) }
 
   /** A string with its arguments (`%1$s`, `%2$d`), formatted as Android's `getString(id, args)` does. */
-  fun s(id: Int, vararg args: Any?): String = source.let { String.format(figures(it.locale), it.string(id), *isolated(args, it.locale.language)) }
+  fun s(id: Int, vararg args: Any?): String = source.let { String.format(figures(it.locale), chevrons(it.string(id), it.locale.language), *isolated(args, it.locale.language)) }
 
   /** A plural's form for [count], with its arguments: [count] itself is the first unless the words say otherwise. */
-  fun p(id: Int, count: Int, vararg args: Any?): String = source.let { String.format(figures(it.locale), it.plural(id, count), *isolated(args, it.locale.language)) }
+  fun p(id: Int, count: Int, vararg args: Any?): String = source.let { String.format(figures(it.locale), chevrons(it.plural(id, count), it.locale.language), *isolated(args, it.locale.language)) }
+
+  /**
+   * The words' own carets in a right-to-left language: a breadcrumb's "›" ("Account › Devices"), a way back's "‹" ("‹ Back") and a
+   * translator's own "‹" all point left there, towards the line's end and the way back alike. Written as
+   * a plain "‹", which Android draws as written after words on the same line ([bot.tafs.app.design.Directions.forward]). Left to
+   * right they stay as written. Only the words: a value set into them is never touched.
+   */
+  fun chevrons(words: String, language: String): String =
+    if (!rightToLeft(language) || ('\u203A' !in words && '\u2039' !in words)) words
+    else words.replace('\u203A', '\u2039')
 
   /** Whether [language] is written right to left. The rule is the watch's too: `watchlink`'s [bot.tafs.watchlink.Bidi]. */
   fun rightToLeft(language: String): Boolean = bot.tafs.watchlink.Bidi.rightToLeft(language)

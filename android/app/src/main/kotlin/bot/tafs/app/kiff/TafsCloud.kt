@@ -132,6 +132,21 @@ class TafsCloud(
     String(sendJson("PUT", "/v1/me/suggestions", kotlinx.serialization.json.JsonObject(mapOf("show" to kotlinx.serialization.json.JsonPrimitive(show))))),
   ).suggestions
 
+  /**
+   * Whether to show this person the first-run welcome ("You're connected." and Let's go, docs/onboarding.md): tafs cloud keeps
+   * it per person, not per phone, so a later sign-in or a new device doesn't show it again. Null when the answer has no
+   * `welcome` (an older tafs cloud): no sheet then.
+   */
+  suspend fun welcome(): Boolean? = get<WelcomeAnswer>("/v1/me/welcome").welcome?.show
+
+  /**
+   * The person's first Let's go, kept by tafs cloud for every device they sign in on: a 503 when it couldn't be kept. Sent with
+   * `{}` as every app sends it (contracts/flows/welcome.json, `lets_go`).
+   */
+  suspend fun welcomeSeen() {
+    send("POST", "/v1/me/welcome", "{}".toByteArray())
+  }
+
   /** The person's AI-data consent, with the screen's words in their language (docs/accounts.md, "Your data and the AI"). */
   suspend fun aiConsent(): AIConsent = get<AIConsentAnswer>("/v1/me/ai-consent").consent
 
@@ -1583,3 +1598,10 @@ val REOPEN_BODY: ByteArray = """{"open":true}""".toByteArray()
 /** The credits file's name, from tafs cloud's `Content-Disposition`, only when it's `tafs-credits-YYYY-MM-DD.csv`. */
 internal fun csvName(disposition: String?): String =
   disposition?.let { Regex("filename=\"?(tafs-credits-\\d{4}-\\d{2}-\\d{2}\\.csv)\"?(;|$)").find(it)?.groupValues?.get(1) } ?: "tafs-credits.csv"
+
+/** What `GET` and `POST /v1/me/welcome` answer: `show` is true only until the person's first Let's go. */
+@kotlinx.serialization.Serializable
+internal data class WelcomeAnswer(val welcome: WelcomeShow? = null)
+
+@kotlinx.serialization.Serializable
+internal data class WelcomeShow(val show: Boolean? = null)

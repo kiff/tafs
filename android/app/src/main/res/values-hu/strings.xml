@@ -990,8 +990,8 @@
     <string name="common_copy">Másolás</string>
     <string name="common_could_not_read_why">%1$s beolvasása nem sikerült: %2$s</string>
     <string name="common_details">Részletek</string>
-    <string name="common_didnt_go_through">%1$s nem sikerült. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s nem sikerült: nem lett megerősítve.</string>
+    <string name="common_didnt_go_through">„%1$s” nem sikerült. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">„%1$s” nem sikerült: nem lett megerősítve.</string>
     <string name="common_done">Kész</string>
     <string name="common_hide_the_list">Lista elrejtése</string>
     <string name="common_less">Kevesebb</string>
@@ -2537,6 +2537,7 @@
     <string name="settings_find_time_zone">Időzóna keresése</string>
     <string name="settings_kiff_account">KIFF-fiók</string>
     <string name="settings_language_device">Ennek az eszköznek (%1$s) a nyelve</string>
+    <string name="settings_language_direction_next_open">A szövegek most változnak. Az elrendezés akkor fordul meg, amikor legközelebb megnyitod a tafst.</string>
     <string name="settings_language_title">Nyelv</string>
     <string name="settings_legal">Jogi információk</string>
     <string name="settings_legal_in_english">%1$s (angolul)</string>

@@ -321,7 +321,7 @@ export class FakePlanque extends EventEmitter {
 /**
  * The fake tafs cloud and KIFF, for the side panel's part of a run (docs/chrome.md, "A taf works where you are"): only what a
  * send from the panel goes through. As **KIFF**, it answers the extension's claim of its view-only device at once, as if the
- * owner had approved it on the phone (`POST /v1/pair/claim`), and its logout. As **tafs cloud**, it keeps the person's page
+ * owner had approved it on the phone (`POST /v1/pair/claim`), and its logout (204 unless a test sets `logoutAnswer`). As **tafs cloud**, it keeps the person's page
  * consent (`/v1/me/page-consent`), lists the account's one taf (`GET /v1/tafs`, matched to the connection by its KIFF agent),
  * and answers a message to that taf (`POST /v1/tafs/{id}/messages`) with the agent run it starts (`run`), which planque's steps
  * then name as `agent_run`. The taf's chat (`GET …/conversation`) has the person's messages (`<run>.in`, as tafs cloud names
@@ -353,6 +353,8 @@ export class FakeCloud {
     this.failNext = null; // fields over the contract's `failed` for the next message's run
     this.session = "ses_e2e"; // the taf's chat in this Chrome, as tafs cloud names it on each of its messages
     this.reports = []; // every report: {message, body}
+    this.logouts = []; // every logout's authorization header, in order
+    this.logoutAnswer = 204; // KIFF's answer to a logout: a status, or "drop"
     // Coach's chats as a Chrome sees them (chrome-chats.ts): each by its session, `began` when this Chrome began it, else
     // listed only for a run that worked here, which takes no message from the panel.
     this.coachChats = new Map(); // session → {began, title, messages}
@@ -379,7 +381,13 @@ export class FakeCloud {
         this.claimed = true;
         return send(200, { access_token: this.token, approval_mode: "view", tenant: this.tenant, subject: this.subject, expires_in: 3600 });
       }
-      if (req.method === "POST" && url.pathname === "/v1/auth/device/logout") return send(204);
+      if (req.method === "POST" && url.pathname === "/v1/auth/device/logout") {
+        // Each logout's bearer, so a test sees which session was asked to end; answered with `logoutAnswer` (a status, or
+        // "drop": the connection is closed with no answer, as when KIFF isn't reached).
+        this.logouts.push(req.headers.authorization || "");
+        if (this.logoutAnswer === "drop") return void req.socket.destroy();
+        return send(this.logoutAnswer);
+      }
       return send(404, { error: "not_found" });
     }
     if (req.headers.authorization !== "Bearer " + this.token) return send(401, { error: "unauthorized" });

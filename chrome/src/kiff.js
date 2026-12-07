@@ -69,7 +69,42 @@ export async function claim({ fetch, base = KIFF, nonce, pub, proof }) {
   return { error: why === "expired_token" ? "expired" : why || "kiff" };
 }
 
-/** Ends this device's KIFF session with its own bearer (204, also for an unknown token). */
+/** Ends this device's KIFF session with its own bearer (204, also for an unknown token): KIFF's status. Throws when KIFF isn't reached. */
 export async function logout({ fetch, base = KIFF, token }) {
-  await fetch(base + "/v1/auth/device/logout", { method: "POST", headers: { authorization: "Bearer " + token, "content-type": "application/json" }, body: "{}" });
+  const res = await fetch(base + "/v1/auth/device/logout", { method: "POST", headers: { authorization: "Bearer " + token, "content-type": "application/json" }, body: "{}" });
+  return res.status;
+}
+
+/**
+ * Whether KIFF's answer to a sign-out ended the session, as the shared flow says (contracts/flows/sign-out.json): a 2xx, or a 401
+ * (KIFF had ended it already). Any other answer, or none (`0`: KIFF wasn't reached), leaves the session working at KIFF.
+ */
+export function signOutEnds(status) {
+  return (status >= 200 && status <= 299) || status === 401;
+}
+
+/**
+ * The person's Unpair, as far as KIFF goes: KIFF is asked to end this Chrome's session, and `ended` says whether this Chrome may
+ * forget it (signOutEnds). Not ended, the pairing stays, so a session KIFF still holds is never forgotten here while it goes on
+ * working, and `status` is KIFF's answer for the panel to say why (`0`: not reached).
+ */
+export async function signOut({ fetch, base = KIFF, token }) {
+  let status;
+  try {
+    status = await logout({ fetch, base, token });
+  } catch {
+    status = 0;
+  }
+  return { ended: signOutEnds(status), status };
+}
+
+/** The panel's words for KIFF's answer to a request that didn't go through, by its status (`0`: not reached). */
+export function kiffErrorWords(status) {
+  if (status === 0) return "kiff_error_offline";
+  if (status === 401) return "kiff_error_signed_out";
+  if (status === 403) return "kiff_error_not_allowed";
+  if (status === 409) return "kiff_error_changed";
+  if (status === 429) return "kiff_error_busy";
+  if (status >= 500 && status <= 599) return "kiff_error_down";
+  return "kiff_error_ours";
 }

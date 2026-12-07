@@ -990,8 +990,8 @@
     <string name="common_copy">Kopjoni</string>
     <string name="common_could_not_read_why">%1$s nuk u lexua dot: %2$s</string>
     <string name="common_details">Detaje</string>
-    <string name="common_didnt_go_through">%1$s nuk kaloi. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s nuk kaloi: nuk u konfirmua.</string>
+    <string name="common_didnt_go_through">“%1$s” nuk kaloi. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">“%1$s” nuk kaloi: nuk u konfirmua.</string>
     <string name="common_done">U krye</string>
     <string name="common_hide_the_list">Fshihni listën</string>
     <string name="common_less">Më pak</string>
@@ -2537,6 +2537,7 @@
     <string name="settings_find_time_zone">Gjeni një zonë kohore</string>
     <string name="settings_kiff_account">Llogaria KIFF</string>
     <string name="settings_language_device">Gjuha e kësaj pajisjeje (%1$s)</string>
+    <string name="settings_language_direction_next_open">Fjalët ndryshojnë tani. Paraqitja do të kthehet herën tjetër që hapni tafs.</string>
     <string name="settings_language_title">Gjuha</string>
     <string name="settings_legal">Ligjore</string>
     <string name="settings_legal_in_english">%1$s (në anglisht)</string>

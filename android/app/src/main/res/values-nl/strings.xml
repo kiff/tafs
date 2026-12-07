@@ -990,8 +990,8 @@
     <string name="common_copy">Kopiëren</string>
     <string name="common_could_not_read_why">%1$s kon niet worden gelezen: %2$s</string>
     <string name="common_details">Details</string>
-    <string name="common_didnt_go_through">%1$s is niet gelukt. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s is niet gelukt: het is niet bevestigd.</string>
+    <string name="common_didnt_go_through">‘%1$s’ is niet gelukt. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">‘%1$s’ is niet gelukt: het is niet bevestigd.</string>
     <string name="common_done">Klaar</string>
     <string name="common_hide_the_list">De lijst verbergen</string>
     <string name="common_less">Minder</string>
@@ -2537,6 +2537,7 @@
     <string name="settings_find_time_zone">Een tijdzone zoeken</string>
     <string name="settings_kiff_account">KIFF-account</string>
     <string name="settings_language_device">De taal van deze %1$s</string>
+    <string name="settings_language_direction_next_open">De woorden veranderen nu. De indeling draait om de volgende keer dat je tafs opent.</string>
     <string name="settings_language_title">Taal</string>
     <string name="settings_legal">Juridisch</string>
     <string name="settings_legal_in_english">%1$s (in het Engels)</string>

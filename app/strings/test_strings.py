@@ -23,6 +23,19 @@ NEEDS = {lang: set(forms) for lang, forms in generate.PLURALS.items()}
 with open(os.path.join(HERE, "same_as_english.json"), encoding="utf-8") as f:
     SAME_AS_ENGLISH = json.load(f)
 
+# The Latin words a language not written in Latin letters may write, each read and kept on purpose: under "all", the names
+# and examples any of them writes (tafs, KIFF, Card, Face ID, maria@example.com); under a language, the few more it writes as
+# its own users read them (Greek "email" and "online", Hindi's iPhone settings as the phone shows them). Any other Latin word
+# in one of these languages is English left in a line. The lists may only shrink.
+with open(os.path.join(HERE, "latin_words.json"), encoding="utf-8") as f:
+    LATIN_WORDS = json.load(f)
+LATIN_WORD = re.compile(r"[A-Za-z][A-Za-z'’]*")
+
+
+def latin_words(text):
+    return set(LATIN_WORD.findall(re.sub(r"\{[^}]*\}", "", text)))
+
+
 # A line that is exactly a glossary term but names a group, where the language says the term in the plural:
 # the Record's "Done" filter sits beside "Held" and "Refused", plural as tafs cloud's filters are.
 TERM_AS_PLURAL = {"record.filter.done": {"fr": "terminés", "es": "hechas", "it": "fatte", "pt": "concluídas"}}
@@ -269,6 +282,17 @@ class SharedWords(unittest.TestCase):
                 if "←" in english:
                     self.assertIn("→", "".join(generate.forms_of(line)), f"{lang} {key}: English has ←, so this line writes →")
 
+    def test_a_right_to_left_language_writes_menu_chevrons_as_english_does(self):
+        # "›" and "‹" mirror with the text direction, so a right-to-left line writes each one where English does: a path
+        # such as Account › Devices keeps "›", and a Back keeps "‹". The apps that don't mirror them swap them as they draw.
+        for lang in ("ar", "he", "ur"):
+            for key, line in self.lines[lang].items():
+                english = "".join(generate.forms_of(self.source[key]))
+                text = "".join(generate.forms_of(line))
+                for mark in ("›", "‹"):
+                    if mark not in english:
+                        self.assertNotIn(mark, text, f"{lang} {key}: write the chevron English writes")
+
     def test_a_right_to_left_language_points_a_closed_disclosure_along_its_line(self):
         # "▸" doesn't mirror with the text direction either, so where English's closed disclosure writes "▸", a right-to-left
         # line writes "◂", which points along the line from its start. "▾" (open) points down in both directions.
@@ -289,6 +313,37 @@ class SharedWords(unittest.TestCase):
                     for found in re.finditer(r"#\d+", text):
                         self.assertEqual(text[max(0, found.start() - 1):found.start()], "\u2066", f"{lang} {key}: isolate {found.group()}")
                         self.assertEqual(text[found.end():found.end() + 1], "\u2069", f"{lang} {key}: close the isolate after {found.group()}")
+
+    def test_what_didnt_go_through_is_quoted_in_each_languages_own_marks(self):
+        # {what} is the prompt the person signed or a title ("Pair Pixel 8?", "Unpair Office Chrome", a card's title), so
+        # the line names it as a quotation, whatever its grammar: never "Pair Pixel 8? didn't go through" nor an imperative
+        # as a subject. Each language uses its own marks, as its other lines do (docs/languages.md). In ar, he and ur the
+        # quoted span is a first-strong isolate, so a left-to-right name in it keeps its order.
+        marks = {"en": "“”", "de": "„“", "es": "«»", "it": "«»", "pt": "«»", "nl": "‘’", "pl": "„”", "ko": "“”",
+                 "ja": "「」", "et": "„”", "el": "«»", "lt": "„“", "lv": "“”", "cs": "„“", "sk": "„“", "sl": "»«", "hu": "„”",
+                 "ro": "„”", "bg": "„“", "hr": "„“", "tr": "“”", "id": "“”", "vi": "“”", "th": "“”", "zh-Hant": "「」",
+                 "sr-Latn": "„“", "sq": "“”", "ka": "„“", "hy": "«»", "az": "«»", "bn": "«»", "ca": "«»", "mk": "„“",
+                 "mn": "“”", "ne": "“”", "km": "“”", "lo": "“”", "tk": "“”", "hi": "“”", "ar": "«»", "he": "«»", "ur": "«»"}
+        for lang in self.langs["all"]:
+            if lang == "fr":
+                quoted = "«\u202f{what}\u202f»"
+            elif lang in ("ar", "he", "ur"):
+                quoted = marks[lang][0] + "\u2068{what}\u2069" + marks[lang][1]
+            else:
+                quoted = marks[lang][0] + "{what}" + marks[lang][1]
+            for key in ("common.didnt_go_through", "common.didnt_go_through_unconfirmed"):
+                self.assertIn(quoted, self.lines[lang][key], f"{lang} {key}: quote {{what}} as {quoted}")
+
+    def test_french_spaces_before_its_high_marks_never_break(self):
+        # French puts a space before : ; ? ! and inside « », and that space must never break: a plain one lets a line
+        # end on "réessayer" and start the next on a lone "?". The colon takes a no-break space (U+00A0); ; ? ! and the
+        # guillemets a narrow no-break space (U+202F), as French typesetting has it (docs/languages.md).
+        import re
+        for key, line in self.lines["fr"].items():
+            for text in generate.forms_of(line):
+                self.assertNotRegex(text, r"(?<=\S)[ \u202f]:(?!\d)", f"fr {key}: a no-break space (U+00A0) before :")
+                self.assertNotRegex(text, r"(?<=\S)[ \u00a0][;?!]", f"fr {key}: a narrow no-break space (U+202F) before ; ? !")
+                self.assertNotRegex(text, r"«[ \u00a0]|[ \u00a0]»", f"fr {key}: a narrow no-break space (U+202F) inside « »")
 
     def test_a_macs_own_sentence_sits_beside_the_phones_and_names_the_macs_settings(self):
         # A `*_mac` line that isn't a Touch ID prompt (no "prompt" in its key) is a whole sentence for
@@ -336,6 +391,26 @@ class SharedWords(unittest.TestCase):
             same = [k for k, line in self.lines[lang].items()
                     if line == self.source[k] and k not in SAME_AS_ENGLISH.get(lang, SAME_AS_ENGLISH.get(lang.split("-")[0], ()))]
             self.assertEqual(same, [], lang)
+
+    def test_a_language_not_written_in_latin_letters_leaves_no_english_word_in_a_line(self):
+        # A line that isn't the same as English can still keep one English word ("key", "card", "inbox"). Where a language
+        # isn't written in Latin letters, every Latin word in its lines is a kept name or one of its own kept words.
+        for lang in sorted(set(LATIN_WORDS) - {"all"}):
+            kept = set(LATIN_WORDS["all"]) | set(LATIN_WORDS[lang])
+            for key, line in self.lines[lang].items():
+                for text in generate.forms_of(line):
+                    left = sorted(latin_words(text) - kept)
+                    self.assertEqual(left, [], f"{lang} {key}: write {left} in {lang}, or keep it in latin_words.json on purpose")
+
+    def test_every_kept_latin_word_is_still_written(self):
+        written = {lang: set().union(*(latin_words(text) for line in self.lines[lang].values() for text in generate.forms_of(line)))
+                   for lang in set(LATIN_WORDS) - {"all"}}
+        for lang, words in LATIN_WORDS.items():
+            self.assertEqual(words, sorted(set(words)), f"latin_words.json {lang}: sorted, once each")
+            if lang == "all":
+                self.assertEqual([w for w in words if not any(w in seen for seen in written.values())], [], "all")
+            else:
+                self.assertEqual(sorted(set(words) - written[lang]), [], f"{lang}: take a word no line writes out of latin_words.json")
 
     def test_every_line_kept_as_english_still_is(self):
         # A line kept as English that is then translated, or removed, comes off same_as_english.json.

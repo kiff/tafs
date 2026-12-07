@@ -24,6 +24,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -98,6 +99,17 @@ fun SignInSheet(
   // Back from approving in the browser: ask KIFF at once.
   LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { model.nudgeSignIn() }
 
+  // "You're connected." the moment the session is taken, as Home draws under it: the account's own loads (its tafs, AI
+  // consent, the approval key, alerts) go on behind it, never before it.
+  val signedInToKiff = model.state.collectAsState().value.mode == bot.tafs.app.app.Mode.kiff
+  LaunchedEffect(signedInToKiff) { if (signedInToKiff) connected = true }
+  // Whether that celebration is this person's first (docs/onboarding.md): tafs cloud says, once per person, read the moment the
+  // session is taken. Until it answers the sheet shows a wait; told no, the sheet closes onto the app with no celebration.
+  val welcome = model.welcome.collectAsState().value
+  // Asked again whenever it's back to unread, such as a new session taken while already signed in, so the wait always ends.
+  LaunchedEffect(signedInToKiff, welcome) { if (signedInToKiff && welcome == AppModel.Welcome.Unread) model.loadWelcome() }
+  LaunchedEffect(connected, welcome) { if (connected && welcome == AppModel.Welcome.Skip) close() }
+
   LaunchedEffect(attempt, pairing) {
     // While the other phone adds this one, the KIFF sign-in waits: its code isn't asked about.
     if (pairing || connected) return@LaunchedEffect
@@ -170,7 +182,8 @@ fun SignInSheet(
         verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
         if (connected) {
-          SignedInCelebration(onGo = close)
+          if (welcome == AppModel.Welcome.Show) SignedInCelebration(onGo = { model.welcomeSeen(); close() })
+          else androidx.compose.material3.CircularProgressIndicator(Modifier.align(androidx.compose.ui.Alignment.CenterHorizontally).testTag(SIGNED_IN_WAIT), color = Theme.amber)
           return@Column
         }
         // KIFF's way: its code, Open KIFF and the wait. A phone shows only this; a tablet shows it as its left half.
@@ -287,6 +300,7 @@ internal const val PAIR_START = "sign_in.pair.start"
 internal const val SIGN_IN_AGE = "sign_in.age"
 internal const val KIFF_CONTINUE = "sign_in.kiff.continue"
 internal const val SIGNED_IN = "sign_in.connected"
+internal const val SIGNED_IN_WAIT = "sign_in.connected.wait"
 
 /**
  * Signed in, either way: the owner's celebration (16 Nov), not a sheet that just closes. The mascot, which carries no words

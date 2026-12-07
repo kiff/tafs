@@ -181,7 +181,7 @@
     <string name="approval_turned_off_tafs_open_settings">tafs کے لیے %1$s بند ہے۔ سیٹنگز کھولیں اور tafs کے لیے %2$s آن کریں۔</string>
     <string name="approval_turned_off_tafs_turn_tafs">tafs کے لیے %1$s بند ہے۔ منظور کرنے کے لیے اسے tafs کی سیٹنگز میں آن کریں۔</string>
     <string name="approval_view_only">منظور کرنے کے لیے اس فون پر دوبارہ سائن اِن کریں، یا اپنے دوسرے فون سے منظور کریں۔</string>
-    <string name="approval_view_only_mac">یہ Mac صرف دیکھ سکتا ہے۔ یہاں منظور کرنے کے لیے اسے اپنے فون سے جوڑیں: اکاؤنٹ ‹ آلات ‹ آلہ شامل کریں۔</string>
+    <string name="approval_view_only_mac">یہ Mac صرف دیکھ سکتا ہے۔ یہاں منظور کرنے کے لیے اسے اپنے فون سے جوڑیں: اکاؤنٹ › آلات › آلہ شامل کریں۔</string>
     <string name="approval_why">tafs میں آپ کی ہر منظوری، Card، کنکشن یا حد سے اوپر کی ادائیگی، اس فون پر ایک کلید سے دستخط ہوتی ہے جسے صرف آپ کا فنگر پرنٹ کھولتا ہے۔ آپ کا PIN یا پیٹرن منظور نہیں کر سکتا۔</string>
     <string name="approval_without_allows">منظوریوں کے بغیر بھی آپ سائن اِن، جائزہ، مسترد اور روک سکتے ہیں۔</string>
     <string name="approval_your_passcode">آپ کا پاس کوڈ</string>
@@ -990,8 +990,8 @@
     <string name="common_copy">کاپی کریں</string>
     <string name="common_could_not_read_why">%1$s پڑھا نہیں جا سکا: %2$s</string>
     <string name="common_details">تفصیل</string>
-    <string name="common_didnt_go_through">%1$s مکمل نہیں ہوا۔ %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s مکمل نہیں ہوا: اس کی تصدیق نہیں ہوئی۔</string>
+    <string name="common_didnt_go_through">«⁨%1$s⁩» مکمل نہیں ہوا۔ %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">«⁨%1$s⁩» مکمل نہیں ہوا: اس کی تصدیق نہیں ہوئی۔</string>
     <string name="common_done">ہو گیا</string>
     <string name="common_hide_the_list">فہرست چھپائیں</string>
     <string name="common_less">کم</string>
@@ -1097,7 +1097,7 @@
     <string name="connect_disconnect_not_revoked">%1$s ہمیں سائن اِن منسوخ کرنے کا کوئی طریقہ نہیں دیتا، اس لیے وہاں بھی ختم کرنے کے لیے %1$s میں tafs کی رسائی ہٹا دیں۔</string>
     <string name="connect_disconnect_rest">%1$s استعمال کرنے والے باقی taf اپنی رسائی رکھتے ہیں۔ اگر کوئی اور taf وہاں وہی اکاؤنٹ استعمال نہ کرے، تو سائن اِن %1$s پر منسوخ ہو جاتا ہے؛ ورنہ آخری کے ہٹنے پر۔ %1$s کو دوبارہ استعمال کرنے پر آپ سے منظور کرنے اور دوبارہ سائن اِن کرنے کو کہا جاتا ہے۔</string>
     <string name="connect_disconnect_rest_deleted">%1$s استعمال کرنے والے باقی taf اپنی رسائی رکھتے ہیں۔ اگر کوئی اور taf وہاں وہی اکاؤنٹ استعمال نہ کرے، تو سائن اِن tafs سے حذف ہو جاتا ہے؛ ورنہ آخری کے ہٹنے پر۔ %1$s کو دوبارہ استعمال کرنے پر آپ سے منظور کرنے اور دوبارہ سائن اِن کرنے کو کہا جاتا ہے۔</string>
-    <string name="connect_disconnect_rest_key">%1$s استعمال کرنے والے باقی taf اپنی رسائی رکھتے ہیں۔ کوئی taf استعمال نہ کرے تو key tafs سے ہٹ جاتی ہے۔ %1$s کو دوبارہ استعمال کرنے پر آپ سے منظور کرنے اور key دوبارہ چسپاں کرنے کو کہا جاتا ہے۔</string>
+    <string name="connect_disconnect_rest_key">%1$s استعمال کرنے والے باقی taf اپنی رسائی رکھتے ہیں۔ کوئی taf استعمال نہ کرے تو کلید tafs سے ہٹ جاتی ہے۔ %1$s کو دوبارہ استعمال کرنے پر آپ سے منظور کرنے اور کلید دوبارہ چسپاں کرنے کو کہا جاتا ہے۔</string>
     <string name="connect_disconnect_rest_requested">%1$s استعمال کرنے والے باقی taf اپنی رسائی رکھتے ہیں۔ اگر کوئی اور taf وہاں وہی اکاؤنٹ استعمال نہ کرے، تو سائن اِن فوراً بند ہو جاتا ہے اور %1$s سے اسے منسوخ کرنے کو کہا جاتا ہے؛ ورنہ آخری کے ہٹنے پر۔ %1$s کو دوبارہ استعمال کرنے پر آپ سے منظور کرنے اور دوبارہ سائن اِن کرنے کو کہا جاتا ہے۔</string>
     <string name="connect_disconnect_revoke_requested">سائن اِن بند کر دیا گیا ہے۔ %1$s سے اسے منسوخ کرنے کو کہا گیا ہے، جو تھوڑی دیر بعد مکمل ہو سکتا ہے۔</string>
     <string name="connect_disconnect_title">%1$s کی رسائی ہٹائیں؟</string>
@@ -1656,8 +1656,8 @@
     <string name="home_title">Tafs</string>
     <string name="home_try_with_coach">Coach کے ساتھ آزمائیں</string>
     <plurals name="home_working">
-        <item quantity="one">%1$s taf کام کر رہا ہے۔</item>
-        <item quantity="other">%1$s tafs کام کر رہے ہیں۔</item>
+        <item quantity="one">اس وقت %1$s taf کام کر رہا ہے۔</item>
+        <item quantity="other">اس وقت %1$s tafs کام کر رہے ہیں۔</item>
     </plurals>
     <string name="home_your_tafs">آپ کے tafs</string>
     <string name="kiff_asking_kiff">KIFF سے پوچھا جا رہا ہے: %1$s…</string>
@@ -1769,7 +1769,7 @@
         <item quantity="other">روکی گئی کالیں جو یہاں نہیں دکھائی جا سکتیں: %1$s۔ روکی گئی کوئی چیز آپ کی منظوری کے بغیر آگے نہیں بڑھتی۔</item>
     </plurals>
     <string name="needs_you_held_unreadable">یہ روکی گئی کال پڑھی نہیں جا سکتی، اس لیے اسے منظور نہیں کیا جا سکتا۔ آپ اب بھی اسے مسترد کر سکتے ہیں۔</string>
-    <string name="needs_you_install_from_card">اسے اس کے card سے انسٹال کریں: ورژن لائیو ہو جاتا ہے، پھر Coach کو پتہ چلتا ہے۔</string>
+    <string name="needs_you_install_from_card">اسے اس کے کارڈ سے انسٹال کریں: ورژن لائیو ہو جاتا ہے، پھر Coach کو پتہ چلتا ہے۔</string>
     <string name="needs_you_ios_asks_next_confirming_sets">iOS اگلے مرحلے میں پوچھتا ہے، پھر %1$s۔</string>
     <plurals name="needs_you_knocks">
         <item quantity="one">کسی نے اس کے دروازے پر دستک دی۔ کچھ نہیں کیا گیا۔</item>
@@ -2537,6 +2537,7 @@
     <string name="settings_find_time_zone">ٹائم زون تلاش کریں</string>
     <string name="settings_kiff_account">KIFF اکاؤنٹ</string>
     <string name="settings_language_device">اس %1$s کی زبان</string>
+    <string name="settings_language_direction_next_open">الفاظ ابھی بدل جاتے ہیں۔ لے آؤٹ اگلی بار tafs کھولنے پر پلٹے گا۔</string>
     <string name="settings_language_title">زبان</string>
     <string name="settings_legal">قانونی</string>
     <string name="settings_legal_in_english">%1$s (انگریزی میں)</string>

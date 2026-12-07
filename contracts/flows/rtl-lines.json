@@ -1,0 +1,201 @@
+{
+  "flow": "rtl-lines",
+  "about": "Whether each paragraph of a line of words opens with U+200F, so it reads right to left. In a right-to-left language, each paragraph that holds a right-to-left letter (bidi class R or AL) opens with U+200F, a newline or any other paragraph separator (bidi class B) starting a new paragraph; a paragraph with no such letter is read as written, so a taf's English name alone keeps its '!' at the end. In a left-to-right language nothing changes. Besides direction marks (U+200E, U+200F, U+061C), nothing in the line changes. How an app tidies marks a line already had is its own, as long as the line opens with U+200F when it should. Every app that sets a line's direction itself runs these cases: tafs cloud for iPhone, iPad and Mac alerts, and each app's own drawn lines.",
+  "rule": "for each paragraph (split at bidi class B): mark = rtl-language && has-right-to-left-letter(paragraph); it opens with U+200F exactly when mark; without direction marks, the result is the line. `marks` lists each paragraph's mark, in order",
+  "cases": [
+    {
+      "id": "arabic-after-a-latin-name",
+      "lang": "ar",
+      "line": "taf بانتظارك",
+      "found": "a notification starting with a taf's name read left to right",
+      "marks": [
+        true
+      ]
+    },
+    {
+      "id": "hebrew-after-a-latin-word",
+      "lang": "he",
+      "line": "taf בהמתנה",
+      "marks": [
+        true
+      ]
+    },
+    {
+      "id": "urdu-after-a-latin-name",
+      "lang": "ur",
+      "line": "Invoice-bot: منظوری",
+      "marks": [
+        true
+      ]
+    },
+    {
+      "id": "latin-alone-is-left-as-written",
+      "lang": "ar",
+      "line": "Refunds!",
+      "marks": [
+        false
+      ]
+    },
+    {
+      "id": "latin-with-western-digits",
+      "lang": "he",
+      "line": "Order 4471 shipped",
+      "marks": [
+        false
+      ]
+    },
+    {
+      "id": "a-left-to-right-mark-already-there",
+      "lang": "ar",
+      "line": "\u200etaf بانتظارك",
+      "marks": [
+        true
+      ]
+    },
+    {
+      "id": "marks-already-there-then-arabic",
+      "lang": "ar",
+      "line": "\u200f\u200f\u200eشكرا",
+      "marks": [
+        true
+      ]
+    },
+    {
+      "id": "an-isolate-stays-whole",
+      "lang": "ar",
+      "line": "\u2066Refunds\u2069 بانتظارك",
+      "marks": [
+        true
+      ]
+    },
+    {
+      "id": "an-empty-line-stays-empty",
+      "lang": "ar",
+      "line": "",
+      "marks": [
+        false
+      ]
+    },
+    {
+      "id": "a-left-to-right-language-changes-nothing",
+      "lang": "en",
+      "line": "taf بانتظارك",
+      "marks": [
+        false
+      ]
+    },
+    {
+      "id": "french-changes-nothing",
+      "lang": "fr",
+      "line": "مرحبا",
+      "marks": [
+        false
+      ]
+    },
+    {
+      "id": "already-marked-is-unchanged",
+      "lang": "he",
+      "line": "\u200fשלום",
+      "marks": [
+        true
+      ]
+    },
+    {
+      "id": "latin-paragraph-then-arabic-paragraph",
+      "lang": "ar",
+      "line": "Refunds!\nشكرا",
+      "marks": [
+        false,
+        true
+      ]
+    },
+    {
+      "id": "arabic-paragraph-then-latin-paragraph",
+      "lang": "he",
+      "line": "תודה\nOrder 4471",
+      "marks": [
+        true,
+        false
+      ]
+    },
+    {
+      "id": "two-paragraphs-each-with-a-right-to-left-letter",
+      "lang": "ur",
+      "line": "taf منتظر\u2029Invoice-bot: منظوری",
+      "marks": [
+        true,
+        true
+      ]
+    }
+  ],
+  "open": [
+    {
+      "id": "arabic-indic-digits-alone",
+      "lang": "ar",
+      "line": "١٢٣",
+      "question": "Digits of bidi class AN or EN, no letter. A rule by script marks it; a rule by bidi class (R or AL) doesn't."
+    },
+    {
+      "id": "arabic-question-mark-alone",
+      "lang": "ar",
+      "line": "؟",
+      "question": "U+061F is bidi class AL but script Common. A rule by bidi class marks it; a rule by script doesn't."
+    },
+    {
+      "id": "tatweel-alone",
+      "lang": "ar",
+      "line": "ـ",
+      "question": "U+0640 is bidi class AL but script Common."
+    }
+  ],
+  "align": {
+    "about": "Which side a line laid out at its start sits on: a card's lines, a list row, an answer. The screen's language decides, never the line's own letters, so in a right-to-left language a Latin-only line (a site, a taf's English name) sits at the right with the Arabic lines around it, and in a left-to-right language an Arabic line sits at the left. The marks above decide the order inside the line; this decides where the line sits. A centred line (a button's title) is the app's own. Each app runs these cases on the lines it draws; tafs cloud sends no layout, so it only checks the file.",
+    "rule": "side = right when the screen's language is written right to left (its CLDR character order), else left; the line itself never changes it",
+    "cases": [
+      {
+        "id": "a-site-alone-in-an-arabic-answer",
+        "lang": "ar",
+        "line": "aemet.es",
+        "found": "an answered question card drew a site the owner typed at the left edge, while an Arabic answer sat at the right",
+        "side": "right"
+      },
+      {
+        "id": "an-arabic-answer",
+        "lang": "ar",
+        "line": "أوافق",
+        "side": "right"
+      },
+      {
+        "id": "a-tool-line-that-opens-with-latin-words",
+        "lang": "ar",
+        "line": "Open a page: يفتح صفحات على aemet.es.",
+        "found": "an access approval card's tool line laid out left to right, its parts out of order",
+        "side": "right"
+      },
+      {
+        "id": "a-latin-limit-in-hebrew",
+        "lang": "he",
+        "line": "20 calls a day",
+        "side": "right"
+      },
+      {
+        "id": "a-latin-name-in-urdu",
+        "lang": "ur",
+        "line": "Invoice-bot",
+        "side": "right"
+      },
+      {
+        "id": "an-arabic-name-in-english",
+        "lang": "en",
+        "line": "ملخص طقس مدريد",
+        "side": "left"
+      },
+      {
+        "id": "a-site-in-french",
+        "lang": "fr",
+        "line": "aemet.es",
+        "side": "left"
+      }
+    ]
+  }
+}

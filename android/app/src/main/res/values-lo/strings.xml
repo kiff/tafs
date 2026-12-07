@@ -957,8 +957,8 @@
     <string name="common_copy">ສຳເນົາ</string>
     <string name="common_could_not_read_why">ອ່ານ %1$s ບໍ່ໄດ້: %2$s</string>
     <string name="common_details">ລາຍລະອຽດ</string>
-    <string name="common_didnt_go_through">%1$s ບໍ່ສຳເລັດ. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s ບໍ່ສຳເລັດ: ບໍ່ໄດ້ຮັບການຢືນຢັນ.</string>
+    <string name="common_didnt_go_through">“%1$s” ບໍ່ສຳເລັດ. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">“%1$s” ບໍ່ສຳເລັດ: ບໍ່ໄດ້ຮັບການຢືນຢັນ.</string>
     <string name="common_done">ສຳເລັດ</string>
     <string name="common_hide_the_list">ເຊື່ອງລາຍການ</string>
     <string name="common_less">ໜ້ອຍລົງ</string>
@@ -2465,6 +2465,7 @@
     <string name="settings_find_time_zone">ຊອກຫາເຂດເວລາ</string>
     <string name="settings_kiff_account">ບັນຊີ KIFF</string>
     <string name="settings_language_device">ພາສາຂອງ %1$s ນີ້</string>
+    <string name="settings_language_direction_next_open">ຄຳສັບປ່ຽນດຽວນີ້. ໂຄງຮ່າງຈະປ່ຽນທິດໃນຄັ້ງຕໍ່ໄປທີ່ທ່ານເປີດ tafs.</string>
     <string name="settings_language_title">ພາສາ</string>
     <string name="settings_legal">ກົດໝາຍ</string>
     <string name="settings_legal_in_english">%1$s (ເປັນພາສາອັງກິດ)</string>

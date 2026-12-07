@@ -1,5 +1,6 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.forward
 import bot.tafs.app.model.Words
 import bot.tafs.app.model.HomeWords
 import bot.tafs.app.model.TafState
@@ -184,7 +185,8 @@ fun HomeView(
               if (onNewTaf != null && state.mayUseCoach) {
                 Text(
                   "+ " + HomeWords.newTaf(state.gallery),
-                  style = scaled(15, FontWeight.SemiBold, Theme.amberText),
+                  // "+ taf …" starts with a Latin word: drawn in the screen's direction, the + leads an Arabic line too.
+                  style = scaled(15, FontWeight.SemiBold, Theme.amberText).inScreenDirection(),
                   modifier = Modifier.heightIn(min = 44.dp).tapping(onClick = onNewTaf).padding(horizontal = 4.dp, vertical = 10.dp),
                 )
               }
@@ -316,7 +318,7 @@ internal fun ExploreRow(words: String, onClick: () -> Unit) {
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Text(words, style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.weight(1f))
-    Text("›", style = scaled(17, FontWeight.SemiBold, Theme.dim))
+    bot.tafs.app.design.Caret(forward(), scaled(17, FontWeight.SemiBold, Theme.dim))
   }
 }
 

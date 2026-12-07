@@ -108,6 +108,9 @@ final class KIFFClient {
     /// KIFF's refusal of a window-signed act for another taf than the one whose step opened the window:
     /// the approval key signs it, behind Face ID, as for `critical_key_required`. The window stays.
     nonisolated static let windowScope = "window_scope"
+    /// KIFF's refusals of a call signed inside a window that the approval key signs again, once, behind a new Face ID
+    /// (contracts/flows/approval.json: after `critical_key_required` a phone signs again with its fingerprint).
+    nonisolated static let signedAgainWithApprovalKey: Set<String> = [criticalKeyRequired, windowRequired, windowScope]
 
     /// What the device key signs inside an approval window: `kiff.request.v1`'s lines under
     /// `kiff.request.v2`, with the window's id last, so the signature can't be moved to another
@@ -2277,7 +2280,7 @@ final class KIFFClient {
             let fields = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?.compactMapValues { $0 as? String }
             // Refused in the window: the act takes the approval key every time, or the window ended. The
             // approval key signs it again, once, behind a new Face ID; an ended window is forgotten.
-            if status == 403, let held, let refused = fields?["error"], refused == Self.criticalKeyRequired || refused == Self.windowRequired || refused == Self.windowScope {
+            if status == 403, let held, let refused = fields?["error"], Self.signedAgainWithApprovalKey.contains(refused) {
                 if refused == Self.windowRequired, window?.id == held { window = nil }
                 guard approvalSigner != nil, let reconfirm = windowReconfirm else { throw KIFFError.windowRefused(code: refused) }
                 try await reconfirm()

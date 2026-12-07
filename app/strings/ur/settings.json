@@ -91,6 +91,7 @@
   "settings.find_time_zone": "ٹائم زون تلاش کریں",
   "settings.kiff_account": "KIFF اکاؤنٹ",
   "settings.language_device": "اس {device} کی زبان",
+  "settings.language_direction_next_open": "الفاظ ابھی بدل جاتے ہیں۔ لے آؤٹ اگلی بار tafs کھولنے پر پلٹے گا۔",
   "settings.language_title": "زبان",
   "settings.legal": "قانونی",
   "settings.legal_in_english": "{label} (انگریزی میں)",

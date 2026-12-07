@@ -990,8 +990,8 @@
     <string name="common_copy">Copia</string>
     <string name="common_could_not_read_why">No s\'ha pogut llegir %1$s: %2$s</string>
     <string name="common_details">Detalls</string>
-    <string name="common_didnt_go_through">%1$s no s\'ha completat. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s no s\'ha completat: no s\'ha confirmat.</string>
+    <string name="common_didnt_go_through">«%1$s» no s\'ha completat. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">«%1$s» no s\'ha completat: no s\'ha confirmat.</string>
     <string name="common_done">Fet</string>
     <string name="common_hide_the_list">Amaga la llista</string>
     <string name="common_less">Menys</string>
@@ -2537,6 +2537,7 @@
     <string name="settings_find_time_zone">Troba una zona horària</string>
     <string name="settings_kiff_account">Compte de KIFF</string>
     <string name="settings_language_device">Idioma d\'aquest dispositiu (%1$s)</string>
+    <string name="settings_language_direction_next_open">Les paraules canvien ara. La disposició es girarà la propera vegada que obris tafs.</string>
     <string name="settings_language_title">Idioma</string>
     <string name="settings_legal">Legal</string>
     <string name="settings_legal_in_english">%1$s (en anglès)</string>

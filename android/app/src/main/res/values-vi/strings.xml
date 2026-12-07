@@ -957,8 +957,8 @@
     <string name="common_copy">Sao chép</string>
     <string name="common_could_not_read_why">Không thể đọc %1$s: %2$s</string>
     <string name="common_details">Chi tiết</string>
-    <string name="common_didnt_go_through">%1$s không thành công. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s không thành công: chưa được xác nhận.</string>
+    <string name="common_didnt_go_through">“%1$s” không thành công. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">“%1$s” không thành công: chưa được xác nhận.</string>
     <string name="common_done">Xong</string>
     <string name="common_hide_the_list">Ẩn danh sách</string>
     <string name="common_less">Ít hơn</string>
@@ -2465,6 +2465,7 @@
     <string name="settings_find_time_zone">Tìm múi giờ</string>
     <string name="settings_kiff_account">Tài khoản KIFF</string>
     <string name="settings_language_device">Ngôn ngữ của %1$s này</string>
+    <string name="settings_language_direction_next_open">Chữ thay đổi ngay. Bố cục sẽ đảo chiều vào lần tới bạn mở tafs.</string>
     <string name="settings_language_title">Ngôn ngữ</string>
     <string name="settings_legal">Pháp lý</string>
     <string name="settings_legal_in_english">%1$s (bằng tiếng Anh)</string>

@@ -990,8 +990,8 @@
     <string name="common_copy">Copy</string>
     <string name="common_could_not_read_why">%1$s couldn\'t be read: %2$s</string>
     <string name="common_details">Details</string>
-    <string name="common_didnt_go_through">%1$s didn\'t go through. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s didn\'t go through: it wasn\'t confirmed.</string>
+    <string name="common_didnt_go_through">“%1$s” didn\'t go through. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">“%1$s” didn\'t go through: it wasn\'t confirmed.</string>
     <string name="common_done">Done</string>
     <string name="common_hide_the_list">Hide the list</string>
     <string name="common_less">Less</string>
@@ -2537,6 +2537,7 @@
     <string name="settings_find_time_zone">Find a time zone</string>
     <string name="settings_kiff_account">KIFF account</string>
     <string name="settings_language_device">This %2$s language</string>
+    <string name="settings_language_direction_next_open">The words change now. The layout turns the next time you open tafs.</string>
     <string name="settings_language_title">Language</string>
     <string name="settings_legal">Legal</string>
     <string name="settings_legal_in_english">%1$s (in English)</string>

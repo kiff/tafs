@@ -45,6 +45,22 @@ class CaseThreadTest {
      "actions":$actions}
   """.trimIndent())
 
+  /** A held draft's concerns, in tafs cloud's words, sit above Send (contracts/door-case-concerns.json); Send never comes without them. */
+  @Test fun aHeldDraftsConcernsAreDrawnAboveSend() {
+    val held = KiffClient.json.decodeFromString(CaseView.serializer(), """
+      {"id":"c-1","door":"d-1","app":"email","label":"Email","from":"ben@partner.example","name":"Ben","subject":"Order 4471",
+       "status":"waiting_on_you","at":"2026-12-06T00:10:00Z","messages":[],
+       "proposal":{"kind":"draft","concerns":["it names google drive"],
+                   "draft":{"to":"ben@partner.example","subject":"Re: Order 4471","text":"I filed your receipt in Google Drive.","text_sha256":"${DoorCases.textSha256("I filed your receipt in Google Drive.")}"}},
+       "actions":[{"id":"send","label":"Send","signed":true,"prompt":"Send this reply to Ben (ben@partner.example)"}]}
+    """.trimIndent())
+    rule.setContent { TafsTheme { Scrolling { CaseThread(held, busy = false, error = null) { _, _ -> false } } } }
+    val concern = rule.onNodeWithTag("case-concern").performScrollTo().assertIsDisplayed().fetchSemanticsNode().positionInRoot.y
+    rule.onNodeWithText("it names google drive").assertIsDisplayed()
+    val send = rule.onNodeWithText("Send").performScrollTo().fetchSemanticsNode().positionInRoot.y
+    assertTrue(concern < send)
+  }
+
   @Test fun theThreadDrawsTheMessageTheTafsReasonAndTheDraft() {
     rule.setContent { TafsTheme { Scrolling { CaseThread(view("[]"), busy = false, error = null) { _, _ -> false } } } }
     rule.onNodeWithText("Can I get a refund?").assertIsDisplayed()

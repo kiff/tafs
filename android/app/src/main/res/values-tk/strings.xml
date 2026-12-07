@@ -990,8 +990,8 @@
     <string name="common_copy">Göçüriň</string>
     <string name="common_could_not_read_why">%1$s okalyp bilinmedi: %2$s</string>
     <string name="common_details">Jikme-jiklikler</string>
-    <string name="common_didnt_go_through">%1$s geçmedi. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s geçmedi: ol tassyklanmady.</string>
+    <string name="common_didnt_go_through">“%1$s” geçmedi. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">“%1$s” geçmedi: ol tassyklanmady.</string>
     <string name="common_done">Taýýar</string>
     <string name="common_hide_the_list">Sanawy ýaşyryň</string>
     <string name="common_less">Az</string>
@@ -2537,6 +2537,7 @@
     <string name="settings_find_time_zone">Wagt zolagyny tapyň</string>
     <string name="settings_kiff_account">KIFF hasaby</string>
     <string name="settings_language_device">Bu %1$s-iň dili</string>
+    <string name="settings_language_direction_next_open">Sözler häzir üýtgeýär. Ýerleşiş bolsa indiki gezek tafs-y açanyňyzda öwrüler.</string>
     <string name="settings_language_title">Dil</string>
     <string name="settings_legal">Hukuk</string>
     <string name="settings_legal_in_english">%1$s (iňlis dilinde)</string>

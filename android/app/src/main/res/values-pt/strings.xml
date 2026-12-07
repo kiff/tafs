@@ -990,8 +990,8 @@
     <string name="common_copy">Copiar</string>
     <string name="common_could_not_read_why">Não foi possível ler %1$s: %2$s</string>
     <string name="common_details">Detalhes</string>
-    <string name="common_didnt_go_through">%1$s não foi concluído. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s não foi concluído: não foi confirmado.</string>
+    <string name="common_didnt_go_through">«%1$s» não foi concluído. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">«%1$s» não foi concluído: não foi confirmado.</string>
     <string name="common_done">Concluído</string>
     <string name="common_hide_the_list">Ocultar a lista</string>
     <string name="common_less">Menos</string>
@@ -2537,6 +2537,7 @@
     <string name="settings_find_time_zone">Procurar um fuso horário</string>
     <string name="settings_kiff_account">Conta KIFF</string>
     <string name="settings_language_device">O idioma deste %1$s</string>
+    <string name="settings_language_direction_next_open">As palavras mudam já. O esquema inverte-se da próxima vez que abrir o tafs.</string>
     <string name="settings_language_title">Idioma</string>
     <string name="settings_legal">Informações legais</string>
     <string name="settings_legal_in_english">%1$s (em inglês)</string>

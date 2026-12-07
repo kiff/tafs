@@ -91,6 +91,7 @@
   "settings.find_time_zone": "Saat dilimi bul",
   "settings.kiff_account": "KIFF hesabı",
   "settings.language_device": "Bu {device} cihazının dili",
+  "settings.language_direction_next_open": "Sözcükler hemen değişir. Düzen, tafs'ı bir sonraki açışınızda döner.",
   "settings.language_title": "Dil",
   "settings.legal": "Yasal",
   "settings.legal_in_english": "{label} (İngilizce)",

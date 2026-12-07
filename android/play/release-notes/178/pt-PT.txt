@@ -1,0 +1,7 @@
+O que o tafs faz:
+• O Coach cria um taf, um agente de IA, para uma tarefa que descreve.
+• Cada taf trabalha com um Card que assina. Tudo o que é importante aguarda o seu sim, com a sua impressão digital ou o seu rosto.
+• Bloquear para um taf, ou todos.
+Novidades:
+• «Ligação feita.» aparece logo após o primeiro início de sessão, e só nessa altura.
+• Idiomas da direita para a esquerda: Voltar e as setas das linhas apontam para a esquerda e as linhas do Coach começam à direita.

@@ -957,8 +957,8 @@
     <string name="common_copy">コピー</string>
     <string name="common_could_not_read_why">%1$sを読み込めませんでした：%2$s</string>
     <string name="common_details">詳細</string>
-    <string name="common_didnt_go_through">%1$sは完了しませんでした。%2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$sは完了しませんでした：確認されませんでした。</string>
+    <string name="common_didnt_go_through">「%1$s」は完了しませんでした。%2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">「%1$s」は完了しませんでした：確認されませんでした。</string>
     <string name="common_done">完了</string>
     <string name="common_hide_the_list">リストを隠す</string>
     <string name="common_less">閉じる</string>
@@ -2465,6 +2465,7 @@
     <string name="settings_find_time_zone">タイムゾーンを検索</string>
     <string name="settings_kiff_account">KIFFアカウント</string>
     <string name="settings_language_device">この%1$sの言語</string>
+    <string name="settings_language_direction_next_open">文言はすぐに切り替わります。レイアウトは次にtafsを開いたときに切り替わります。</string>
     <string name="settings_language_title">言語</string>
     <string name="settings_legal">法的情報</string>
     <string name="settings_legal_in_english">%1$s（英語）</string>

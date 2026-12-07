@@ -957,8 +957,8 @@
     <string name="common_copy">拷貝</string>
     <string name="common_could_not_read_why">無法讀取%1$s：%2$s</string>
     <string name="common_details">詳細資料</string>
-    <string name="common_didnt_go_through">%1$s未成功。%2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s未成功：尚未確認。</string>
+    <string name="common_didnt_go_through">「%1$s」未成功。%2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">「%1$s」未成功：尚未確認。</string>
     <string name="common_done">完成</string>
     <string name="common_hide_the_list">隱藏清單</string>
     <string name="common_less">收合</string>
@@ -2465,6 +2465,7 @@
     <string name="settings_find_time_zone">尋找時區</string>
     <string name="settings_kiff_account">KIFF 帳號</string>
     <string name="settings_language_device">這部%1$s的語言</string>
+    <string name="settings_language_direction_next_open">文字會立即變更。版面方向會在下次開啟 tafs 時變更。</string>
     <string name="settings_language_title">語言</string>
     <string name="settings_legal">法律資訊</string>
     <string name="settings_legal_in_english">%1$s（英文）</string>

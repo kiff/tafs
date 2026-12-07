@@ -990,8 +990,8 @@
     <string name="common_copy">Kopyalayın</string>
     <string name="common_could_not_read_why">%1$s oxuna bilmədi: %2$s</string>
     <string name="common_details">Təfərrüatlar</string>
-    <string name="common_didnt_go_through">%1$s alınmadı. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s alınmadı: təsdiqlənmədi.</string>
+    <string name="common_didnt_go_through">«%1$s» alınmadı. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">«%1$s» alınmadı: təsdiqlənmədi.</string>
     <string name="common_done">Hazırdır</string>
     <string name="common_hide_the_list">Siyahını gizlədin</string>
     <string name="common_less">Az</string>
@@ -2537,6 +2537,7 @@
     <string name="settings_find_time_zone">Saat qurşağı tapın</string>
     <string name="settings_kiff_account">KIFF hesabı</string>
     <string name="settings_language_device">Bu %1$s dili</string>
+    <string name="settings_language_direction_next_open">Sözlər indi dəyişir. Düzülüş isə növbəti dəfə tafs-ı açanda dəyişəcək.</string>
     <string name="settings_language_title">Dil</string>
     <string name="settings_legal">Hüquqi</string>
     <string name="settings_legal_in_english">%1$s (ingiliscə)</string>

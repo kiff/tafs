@@ -196,6 +196,11 @@ data class TafDoors(
   val openCase: bot.tafs.app.kiff.CaseView? = null,
   /** Why the mail threads couldn't be read: the last list stays, and this says it may be out of date. Null once a read goes. */
   val casesError: String? = null,
+  /**
+   * The cases the last read of the threads drew (`contracts/doors-covered.json`): a knock, held reply or writer on one of them is
+   * shown only on its thread. Empty after a failed or 404 read, so then nothing is left out.
+   */
+  val coveredCases: Set<String> = emptySet(),
   /** The door tools and their Cards still to give (`send_connect`), as tafs cloud last read them; null when nothing's to give. */
   val sendConnect: bot.tafs.app.kiff.DoorSendConnect? = null,
   /** Why giving them didn't go, in the app's or tafs cloud's words. */
@@ -206,7 +211,16 @@ data class TafDoors(
   /** An `api` door's new key, shown once on its screen and forgotten when that screen closes ([AppModel.apiKeyShown]). */
   val issued: bot.tafs.app.kiff.IssuedKey? = null,
 ) {
-  val openKnocks: List<Knock> get() = knocks.filter { it.state == "open" }
+  val openKnocks: List<Knock> get() = knocks.filter { it.state == "open" && !covers(it.case) }
+
+  /** Held replies not on a thread drawn here (a covered one is drawn on its thread, with its concerns above Send). */
+  val shownReplies: List<bot.tafs.app.kiff.HeldReply> get() = replies.filterNot { covers(it.case) }
+
+  /** Writers the taf couldn't answer, not on a thread drawn here. */
+  val shownUnanswered: List<bot.tafs.app.kiff.Unanswered> get() = unanswered.filterNot { covers(it.case) }
+
+  /** Whether [case] is one of the threads drawn here: an item with no case, or on another, still shows. */
+  fun covers(case: String?): Boolean = case != null && case in coveredCases
 
   /** The apps that can still be turned on: one door of each per taf. */
   val addable: List<DoorApp> get() = apps.filter { app -> doors.none { it.kind == app.kind } }
@@ -1555,14 +1569,19 @@ class AppModel(
     poll: suspend () -> T,
   ): T {
     var intervalMs = maxOf(start.interval, minimumSeconds) * 1000L
+    // KIFF's own interval: a poll sooner than this after the last one is refused (slow_down), and each refusal adds 5 s to every
+    // wait after it. So coming back from the browser polls as soon as this allows since the last poll, never sooner.
+    val soonestMs = intervalMs
+    var polled = false
     while (clock() < deadline) {
       var waited = 0L
-      while (waited < intervalMs && !signInNudged) {
+      while (waited < intervalMs && !(signInNudged && (!polled || waited >= soonestMs))) {
         val slice = minOf(signInSliceMs, intervalMs - waited)
         delay(slice)
         waited += signInSliceMs
       }
       signInNudged = false
+      polled = true
       try {
         return poll()
       } catch (_: KiffError.AuthorizationPending) {
@@ -1656,6 +1675,10 @@ class AppModel(
     cloud.token = token
     kiff.tenant = tenant
     accountGeneration += 1
+    // The welcome is asked again for the new session: tafs cloud keeps it per person.
+    _welcome.value = Welcome.Unread
+    welcomeDecision?.cancel()
+    welcomeDecision = null
     // A tap install asked for the last account is answered Cancel: its dialog never stays over the next one.
     answerTapInstall(false)
     // An approval window is the last session's: a new sign-in opens its own.
@@ -1677,6 +1700,8 @@ class AppModel(
     _heldUnread.value = 0
     _state.value = AppState(mode = Mode.kiff, ready = true, sessionHasKey = tenant != null, alertsAvailable = push.available, alertSound = secrets.load(ALERT_SOUND) != "0", alertsOffered = alertsOfferedOn(tenant), watchServed = servesWatch())
     _planAndReady.value = PlanAndReady(readyHidden = readyHiddenOn(tenant))
+    // The welcome's answer first, apart from the reads below, so the celebration never waits on the account's load.
+    startWelcomeRead()
     // This sign-in, so a later one that overtook it while it read gets nothing of it: no alert registration, no notice.
     val generation = accountGeneration
     refresh()
@@ -2239,6 +2264,9 @@ class AppModel(
     kiff.tenant = null
     kiffTenant = null
     accountGeneration += 1
+    _welcome.value = Welcome.Unread
+    welcomeDecision?.cancel()
+    welcomeDecision = null
     // A tap install still on screen is answered Cancel: nothing of it stays after sign-out.
     answerTapInstall(false)
     eventReceipts.clear()
@@ -4003,6 +4031,58 @@ class AppModel(
     val generation = accountGeneration
     val read = attempt { cloud.aiConsent() }?.takeIf { it.drawable } ?: return
     if (generation == accountGeneration) _state.update { it.copy(aiConsent = read, aiConsentAsked = if (ask) !read.given else it.aiConsentAsked && !read.given) }
+  }
+
+  /** The first-run welcome for this session, as tafs cloud says ([loadWelcome]). */
+  enum class Welcome { Unread, Show, Skip }
+
+  /**
+   * Whether this session shows "You're connected." and Let's go (docs/onboarding.md): [Welcome.Unread] until tafs cloud answers,
+   * then its answer. Kept per person by tafs cloud, never by the phone. Beside [state]: AppState's constructor is at the JVM's limit.
+   */
+  private val _welcome = MutableStateFlow(Welcome.Unread)
+  val welcome: StateFlow<Welcome> = _welcome.asStateFlow()
+
+  /** The read under way and its decision, so the sign-in's start and the sheets share one `GET`. */
+  private var welcomeDecision: Job? = null
+
+  /**
+   * Asks tafs cloud whether to show the welcome, and waits for its decision. [useSession] starts the read the moment the session
+   * is taken, apart from the account's other reads, so its answer is usually in before the sheet draws; the sheets ask too, and
+   * share that read. Only `show: true` shows it. No answer, an error, or none within [WELCOME_WAIT_MS], and it's skipped: missing
+   * the sheet once is better than showing it to someone who has seen it, or keeping them waiting on a slow network.
+   */
+  suspend fun loadWelcome() {
+    startWelcomeRead()?.join()
+  }
+
+  /**
+   * The read and its deadline. The read runs on its own, so the deadline holds even while a blocking network read hasn't
+   * returned (a timeout around the read itself waits for it); an answer after the deadline changes nothing.
+   */
+  private fun startWelcomeRead(): Job? {
+    if (_state.value.mode != Mode.kiff || _welcome.value != Welcome.Unread) return null
+    welcomeDecision?.takeIf { it.isActive }?.let { return it }
+    val generation = accountGeneration
+    val read = scope.async { attempt { cloud.welcome() } }
+    return scope.launch {
+      val show = kotlinx.coroutines.withTimeoutOrNull(WELCOME_WAIT_MS) { read.await() }
+      if (read.isActive) read.cancel()
+      if (generation == accountGeneration && _welcome.value == Welcome.Unread) _welcome.value = if (show == true) Welcome.Show else Welcome.Skip
+    }.also { welcomeDecision = it }
+  }
+
+  /**
+   * Let's go: the sheet goes at once, and tafs cloud keeps that this person has seen it, for every device. Not kept (a 503,
+   * no connection), it shows once more at their next sign-in, which is said in the diagnostics.
+   */
+  fun welcomeSeen() {
+    if (_welcome.value != Welcome.Show) return
+    _welcome.value = Welcome.Skip
+    if (_state.value.mode != Mode.kiff) return
+    scope.launch {
+      if (attempt { cloud.welcomeSeen() } == null) bot.tafs.app.drive.DriveDiagnostics.error("welcome: Let's go not kept by tafs cloud")
+    }
   }
 
   /** The person allows AI use, for the version of the words on their screen. Words changed since come back to read again. */
@@ -6619,7 +6699,13 @@ class AppModel(
             // KIFF's own requests ride the window only where the button said "Approve" (a tap) or this step opened the window;
             // under "Approve with your fingerprint" every one asks for it.
             kiff.signsInWindow = windowed || shownAsTap
-            var made = makeAskedCall(asked, sitesSig)
+            var made = try {
+              makeAskedCall(asked, sitesSig)
+            } catch (e: SignerException) {
+              // The fingerprint inside the call didn't happen: the card waits, Approve again, and tafs cloud hears nothing.
+              note(c.id, notSigned(e, Words.Common.notDoneUnconfirmed))
+              return true
+            }
             // planque says the window ended before anything was done: a new one, behind the fingerprint, and the call once more.
             if (windowed && made == Came.WindowEnded) {
               kiff.window = null
@@ -6631,7 +6717,12 @@ class AppModel(
               }
               if (generation != accountGeneration) return true
               planque.window = kiff.window?.id
-              made = makeAskedCall(asked)
+              made = try {
+                makeAskedCall(asked)
+              } catch (e: SignerException) {
+                note(c.id, notSigned(e, Words.Common.notDoneUnconfirmed))
+                return true
+              }
             }
             came = made
           }
@@ -6961,6 +7052,11 @@ class AppModel(
   } catch (e: bot.tafs.app.kiff.PlanqueError.WindowRequired) {
     Came.WindowEnded
   } catch (e: CancellationException) {
+    throw e
+  } catch (e: SignerException) {
+    // A fingerprint asked inside the call (a Card's confirm signs with the approval key there) that didn't happen: closed,
+    // timed out, not recognised. Nothing was approved and nothing failed: the caller says so on the card and reports nothing,
+    // so the approval stays waiting. Never "failed", which tafs cloud would tell Coach as a refusal.
     throw e
   } catch (e: Exception) {
     Came.Of("failed", why = e.message ?: "it didn't go through")
@@ -9283,7 +9379,9 @@ class AppModel(
           if (e.status == 404) emptyList() else { casesError = ErrorWords.of(e); null }
         } catch (e: Exception) { casesError = ErrorWords.of(e); null }
         if (generation != accountGeneration || (doorChanges[tafId] ?: 0) != changes) return
-        updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, cases = cases ?: it.cases, casesError = casesError, sendConnect = read.sendConnect, loaded = true, error = null) }
+        // What the threads drew covers its items; a failed read keeps the last list on screen but covers nothing, so nothing hides.
+        val covered = cases?.map { it.id }?.toSet() ?: emptySet()
+        updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, cases = cases ?: it.cases, casesError = casesError, coveredCases = covered, sendConnect = read.sendConnect, loaded = true, error = null) }
         return
       } catch (e: CancellationException) {
         throw e
@@ -11523,6 +11621,11 @@ class AppModel(
     const val STALE_LIVE_MS = 15_000L
     /** How often the thread is read while a stream is open, for a run that ended without the stream saying so. */
     const val STREAM_CHECK_MS = 30_000L
+    /**
+     * How long the welcome waits for tafs cloud's answer after the session is taken, before going on without the sheet: the
+     * celebration comes within 2 s of signing in, or not at all.
+     */
+    const val WELCOME_WAIT_MS = 1_500L
     /** After the fast reads, one every [CHAT_SLOW_POLL_MS] while the run still works: about 25 minutes more. */
     const val CHAT_SLOW_POLL_MS = 15_000L
     const val CHAT_SLOW_POLL_BUDGET = 100

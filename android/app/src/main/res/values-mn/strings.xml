@@ -990,8 +990,8 @@
     <string name="common_copy">Хуулах</string>
     <string name="common_could_not_read_why">%1$s-ийг уншиж чадсангүй: %2$s</string>
     <string name="common_details">Дэлгэрэнгүй</string>
-    <string name="common_didnt_go_through">%1$s амжилтгүй болсон. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s амжилтгүй болсон: баталгаажаагүй.</string>
+    <string name="common_didnt_go_through">“%1$s” амжилтгүй болсон. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">“%1$s” амжилтгүй болсон: баталгаажаагүй.</string>
     <string name="common_done">Болсон</string>
     <string name="common_hide_the_list">Жагсаалтыг нуух</string>
     <string name="common_less">Цөөн</string>
@@ -2537,6 +2537,7 @@
     <string name="settings_find_time_zone">Цагийн бүс хайх</string>
     <string name="settings_kiff_account">KIFF бүртгэл</string>
     <string name="settings_language_device">Энэ %1$s-ийн хэл</string>
+    <string name="settings_language_direction_next_open">Үгс одоо солигдоно. Дараагийн удаа tafs-ыг нээхэд байршлын чиглэл солигдоно.</string>
     <string name="settings_language_title">Хэл</string>
     <string name="settings_legal">Хууль зүй</string>
     <string name="settings_legal_in_english">%1$s (англиар)</string>

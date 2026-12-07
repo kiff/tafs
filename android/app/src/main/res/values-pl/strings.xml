@@ -1056,8 +1056,8 @@
     <string name="common_copy">Kopiuj</string>
     <string name="common_could_not_read_why">Nie udało się odczytać: %1$s: %2$s</string>
     <string name="common_details">Szczegóły</string>
-    <string name="common_didnt_go_through">%1$s: nie powiodło się. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s: nie powiodło się: nie zostało potwierdzone.</string>
+    <string name="common_didnt_go_through">„%1$s” nie powiodło się. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">„%1$s” nie powiodło się: nie zostało potwierdzone.</string>
     <string name="common_done">Gotowe</string>
     <string name="common_hide_the_list">Ukryj listę</string>
     <string name="common_less">Mniej</string>
@@ -2681,6 +2681,7 @@
     <string name="settings_find_time_zone">Znajdź strefę czasową</string>
     <string name="settings_kiff_account">Konto KIFF</string>
     <string name="settings_language_device">Język tego urządzenia (%1$s)</string>
+    <string name="settings_language_direction_next_open">Słowa zmieniają się od razu. Układ odwróci się przy następnym otwarciu tafs.</string>
     <string name="settings_language_title">Język</string>
     <string name="settings_legal">Informacje prawne</string>
     <string name="settings_legal_in_english">%1$s (po angielsku)</string>

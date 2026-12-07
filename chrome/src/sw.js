@@ -18,7 +18,7 @@ import { withBegan } from "./chatrow.js";
 import { HandAnswers, handMessage } from "./hand.js";
 import { RunStates, runStateMessage } from "./runstate.js";
 import { Shots } from "./shot.js";
-import { kiffOffer, claimProof, claim, logout as kiffLogout } from "./kiff.js";
+import { kiffOffer, claimProof, claim, logout as kiffLogout, signOut as kiffSignOut } from "./kiff.js";
 import { Panels, joinFront } from "./panels.js";
 
 const WAKE = "tafs-wake";
@@ -321,15 +321,21 @@ async function claimKiffNow() {
 
 async function unpairHere() {
   await load();
-  // The KIFF session ends with its own bearer, and the planque key below: one action ends both.
+  // The KIFF session ends with its own bearer, and the planque key below: one action ends both. KIFF's answer decides first, as
+  // the shared flow says (contracts/flows/sign-out.json): unless KIFF ended the session (a 2xx, or a 401), this Chrome stays
+  // paired, with its session, and the panel says why, so a session KIFF still holds is never forgotten here while it works.
   const session = await indexedStore.get("kiff_session");
-  if (session && session.token) await kiffLogout({ fetch, token: session.token }).catch(() => {});
+  if (session && session.token) {
+    const out = await kiffSignOut({ fetch, token: session.token });
+    if (!out.ended) return { error: "not_signed_out", status: out.status };
+  }
   if (kept.pairing && kept.keys) {
     const body = { chrome_id: kept.pairing.chromeId, at: Date.now() };
     const sig = await sign(kept.keys.privateKey, LABEL.unpair, body);
     await fetch(config().api + "/v1/extension/unpair", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, sig }) }).catch(() => {});
   }
   await wipe();
+  return {};
 }
 
 // Coach in the side panel (docs/chrome.md). The session is the view-only KIFF device's, kept with the pairing and wiped

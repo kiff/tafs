@@ -68,7 +68,7 @@ describe("a door's words", () => {
       proven_senders: { title: "Answers any proven address",
         line: "Mail from someone you haven't paired runs the taf when their address is proven. Automatic mail never does, and each address gets at most 3 a day.",
         on_prompt: "Let this taf answer anyone whose address is proven" },
-      replies: { title: "Sends its replies by itself", line: "Replies go out without waiting for you. A reply that links a document, names an app or names another sender still waits.",
+      replies: { title: "Sends its replies by itself", line: "Replies to your paired senders go out without waiting for you, up to 20 a day. Replies to anyone else, and any over the day's limit, wait for you. So does a reply that links a document, names an app or names another sender.",
         on_prompt: "Let this taf send its replies by itself" },
     });
     expect(doorWords({ ...door, open: false }, app).tap).toBe("Tap to open the email door.");

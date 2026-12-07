@@ -957,8 +957,8 @@
     <string name="common_copy">Salin</string>
     <string name="common_could_not_read_why">%1$s tidak dapat dibaca: %2$s</string>
     <string name="common_details">Detail</string>
-    <string name="common_didnt_go_through">%1$s tidak berhasil. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s tidak berhasil: belum dikonfirmasi.</string>
+    <string name="common_didnt_go_through">“%1$s” tidak berhasil. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">“%1$s” tidak berhasil: belum dikonfirmasi.</string>
     <string name="common_done">Selesai</string>
     <string name="common_hide_the_list">Sembunyikan daftar</string>
     <string name="common_less">Lebih sedikit</string>
@@ -2465,6 +2465,7 @@
     <string name="settings_find_time_zone">Cari zona waktu</string>
     <string name="settings_kiff_account">Akun KIFF</string>
     <string name="settings_language_device">Bahasa %1$s ini</string>
+    <string name="settings_language_direction_next_open">Kata-kata berubah sekarang. Tata letak akan berbalik saat Anda membuka tafs berikutnya.</string>
     <string name="settings_language_title">Bahasa</string>
     <string name="settings_legal">Hukum</string>
     <string name="settings_legal_in_english">%1$s (dalam bahasa Inggris)</string>

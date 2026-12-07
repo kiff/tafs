@@ -1925,9 +1925,9 @@ enum Words {
         static func couldNotReadWhy(what: String, why: String) -> String { Words.line("common.could_not_read_why", what, why) }
         /// Details
         static var details: String { Words.line("common.details") }
-        /// {what} didn't go through. {why}
+        /// “{what}” didn't go through. {why}
         static func didntGoThrough(what: String, why: String) -> String { Words.line("common.didnt_go_through", what, why) }
-        /// {what} didn't go through: it wasn't confirmed.
+        /// “{what}” didn't go through: it wasn't confirmed.
         static func didntGoThroughUnconfirmed(what: String) -> String { Words.line("common.didnt_go_through_unconfirmed", what) }
         /// Done
         static var done: String { Words.line("common.done") }
@@ -5027,6 +5027,8 @@ enum Words {
         static var kiffAccount: String { Words.line("settings.kiff_account") }
         /// This {device|possessive} language
         static func languageDevice(device: String) -> String { Words.line("settings.language_device", device, Words.possessive(device), Words.demonstrative(device)) }
+        /// The words change now. The layout turns the next time you open tafs.
+        static var languageDirectionNextOpen: String { Words.line("settings.language_direction_next_open") }
         /// Language
         static var languageTitle: String { Words.line("settings.language_title") }
         /// Legal

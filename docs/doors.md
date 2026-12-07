@@ -63,8 +63,12 @@ deployment offers a door; WhatsApp is offered only once it's set up.
 
   The taf's message says the writer isn't paired and only their address is proven, and to answer about their
   own message only. Whether its replies wait for the owner is the door's `replies`: `ask` (the default) holds
-  each, `auto` sends each on its own (the content check still holds one that names the setup). One message,
-  one reply. Set both with `PATCH /v1/tafs/{taf}/doors/{door}` `{replies?: "ask"|"auto", proven_senders?:
+  each, `auto` sends on its own only a reply to a paired sender, at most 20 a day per door (`DOOR.autoRepliesPerDay`,
+  counted by tafs cloud as it sends, with a conditional add, days in UTC): a reply to a proven sender who isn't paired
+  waits for the owner whatever the door's `replies`, and so does one past the day's 20, held, never dropped. A reply to
+  the owner's own address and the owner's own sends count toward none, and a try again after the provider didn't take
+  a reply was counted on its first try. The count is taken before the send, so a reply the provider refuses for good
+  still uses one of the day's 20: it errs toward holding. The content check still holds one that names the setup. One message, one reply. Set both with `PATCH /v1/tafs/{taf}/doors/{door}` `{replies?: "ask"|"auto", proven_senders?:
   boolean}`, by someone who manages the taf: turning either on is signed on the phone, as an `api` door's
   steps are; turning either off isn't. The doors list carries both on each door, and an email door that proves
   who writes carries each one's lines in `words.proven_senders` and `words.replies` (`{title, line, on_prompt}`,
@@ -469,7 +473,14 @@ planque sends again only on a 5xx or no answer.
 
 **How it answers.** tafs cloud holds no Slack token, so the taf posts its answer itself, with its
 Slack bot's send-message tool, a write through KIFF inside its Card, in the channel and thread the
-message came in. The chat marks the door's reply as answered in Slack.
+message came in. The chat marks the door's reply as answered in Slack. Every taf's definition names the Slack and
+Telegram bots' tools that post words (`BOT_POSTS` in `tafdef.ts`: Slack's send, ephemeral, scheduled, update, me and
+file-upload messages and its reminders; Telegram's send, edit, photo, document and poll, and the notice after a button's tap), so kiff/agents puts the taf's disclosure line
+first in each such post, whatever its Card setup named. Its other posts through those bots carry it too. A
+Telegram post whose text runs past Telegram's own limit once the line is first (a button's notice 200 characters, a
+poll's question 300, a caption 1024) is refused by Telegram and doesn't go out: it never goes out without the line. This
+takes effect once kiff/agents matches a call by its vendor's tool code as well as its name: a bot's post is called by
+the name KIFF registered for it, which is never the code.
 
 ## Telegram
 
@@ -625,8 +636,17 @@ a paired sender's message and the reply sent all go on one timeline. The owner's
 chat and makes no case. Only the people who manage the taf read or act on its cases; someone it's only shared with
 reads `{cases: []}`.
 
-- **Status**, from the case's state only: `waiting_on_you` (a held draft, a writer the taf couldn't answer, or an open
-  knock), `working` (the taf's run is on it), `handled`, `waiting_on_them` (from the proposal step on) and `closed`.
+- **Status**, from the case's state only: `waiting_on_you` (a held draft, a writer the taf couldn't answer, an open
+  knock, or a knock gone from the taf's newest 50 that nobody answered), `working` (the taf's run is on it), `handled`,
+  `waiting_on_them` (from the proposal step on) and `closed`. A case whose latest message knocked and whose knock is no
+  longer kept, and that nobody answered, carries `knock_gone: true`, proposes `needs_you` and offers `close` only: Pair and
+  Do it went with the knock, and the message's text stays on the case. A knock the owner answered (Do it or Ignore) is
+  kept on its case as answered, so the case reads as before once the knock falls off the newest 50.
+- **When it isn't the whole conversation:** `messages_cut` counts the older messages the case no longer keeps (past its
+  newest 50), from tafs cloud's own count, never a message's words; `unrecorded: [{at}]` lists replies that went through
+  the door but couldn't be written to the case (the chat's stamp marks them `unrecorded`), so the case never reads as if
+  no reply had gone. Both are absent when there's nothing to say. Each marker, `knock_gone` too, comes with its line in
+  the person's language (`messages_cut_line`, `unrecorded_line`, `knock_gone_line`), which the apps show as it is.
 - **The proposal:** `draft` (the taf's held reply: `to`, the thread's sender only, `subject`, `text` and its
   `text_sha256`; with `cant_do` when it's the reply the taf drafted for a writer it couldn't answer), `needs_you` (what
   the taf couldn't do, or a knock) or `archive` (the taf found nothing to answer, and nothing was sent). A held reply's
@@ -692,14 +712,19 @@ reads `{cases: []}`.
   as sent with its recipient and who sent it, the taf's latest proposal and its reason, and how it was closed. Never headers, HTML or attachments, and none of
   tafs cloud's own mail's subject or text. Case items are encrypted at rest with the table, not sealed per account. A
   case is kept 30 days after its latest change, the newest 100 per taf, and goes with the taf's doors
-  ([data.md](data.md)).
+  ([data.md](data.md)). A case with a reply waiting for the owner (a held draft) is never dropped from the newest 100: an
+  older case with nothing waiting goes instead, so the list can pass 100 while drafts wait.
 - **On Android** (`kiff/DoorCases.kt`, `views/CaseViews.kt`): the taf's Activity lists its cases first, as tafs cloud orders
   them, above its knocks and held replies; a tap opens the thread. The thread draws each message, then the taf's reason under
-  its label (only one marked `by: "taf"`), then the draft, and only the buttons in `actions` that this build can take. An
+  its label (only one marked `by: "taf"`), then the draft with the proposal's `concerns` above its text and Send, in tafs
+  cloud's words, or the line that a reason couldn't be read, as on a held reply's card (`contracts/door-case-concerns.json`),
+  and only the buttons in `actions` that this build can take. An
   action it doesn't know isn't drawn. A signed action is drawn only with its `prompt`, and Edit only beside Send. Send signs
   the phone's own SHA-256 of the exact text it drew, and nothing when that isn't `text_sha256`, or the owner's edit and its
   hash. Edit opens the draft in a field, and Connect an app opens Connect apps. Do it opens the owner's words for the taf
   first, as a knock's Do it does, and sends them as `say`. After an action, or a refusal, the thread and the list are read
-  again. A cases read that fails keeps the last list and says it couldn't be read, since what a case covers shows nowhere
-  else; a 404 is no cases, with nothing to say. While cases keep no attachment names, a message says how many it had, in
+  again. A knock, held reply or writer whose `case` is one the last cases read drew is left out of the doors list and the
+  chat (`TafDoors.coveredCases`, `contracts/doors-covered.json`): it's on its thread. A cases read that fails keeps the last
+  list on screen and says it couldn't be read, but covers nothing, so every item shows; a 404 is no cases, with nothing to
+  say. While cases keep no attachment names, a message says how many it had, in
   the knock's words (`door.knock.attachments`).

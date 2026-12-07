@@ -1023,8 +1023,8 @@
     <string name="common_copy">Copiați</string>
     <string name="common_could_not_read_why">%1$s nu a putut fi citit: %2$s</string>
     <string name="common_details">Detalii</string>
-    <string name="common_didnt_go_through">%1$s nu a reușit. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s nu a reușit: nu a fost confirmat.</string>
+    <string name="common_didnt_go_through">„%1$s” nu a reușit. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">„%1$s” nu a reușit: nu a fost confirmat.</string>
     <string name="common_done">Gata</string>
     <string name="common_hide_the_list">Ascundeți lista</string>
     <string name="common_less">Mai puțin</string>
@@ -2609,6 +2609,7 @@
     <string name="settings_find_time_zone">Găsiți un fus orar</string>
     <string name="settings_kiff_account">Cont KIFF</string>
     <string name="settings_language_device">Limba acestui dispozitiv (%1$s)</string>
+    <string name="settings_language_direction_next_open">Cuvintele se schimbă acum. Aspectul se va întoarce data viitoare când deschideți tafs.</string>
     <string name="settings_language_title">Limbă</string>
     <string name="settings_legal">Informații juridice</string>
     <string name="settings_legal_in_english">%1$s (în engleză)</string>

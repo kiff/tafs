@@ -4,16 +4,16 @@ import { fcmMessage } from "../src/cloud/fcm.js";
 import { membersOf } from "../src/cloud/kiff.js";
 import { balanceView } from "../src/cloud/credits.js";
 import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
-import { FULL_LANGUAGES, LANGUAGES, withLanguage, wordsIn } from "../src/cloud/words/index.js";
+import { FULL_LANGUAGES, type Lang, LANGUAGES, withLanguage, wordsIn } from "../src/cloud/words/index.js";
 import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { AgentsError, type SessionEvent } from "../src/cloud/agents.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
-import { START_TARGET, appRow, sweepBriefs, approvalWaits, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy } from "../src/cloud/handler.js";
+import { START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy, blockedWords } from "../src/cloud/handler.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, keys as coachKeys, REPLACES_LINE, TOOLS } from "../src/cloud/coach.js";
-import { definition, digest, instructions, KIFF_GATEWAY, MODEL, ownerNotesIn } from "../src/cloud/tafdef.js";
+import { BOT_POSTS, definition, digest, instructions, KIFF_GATEWAY, MODEL, ownerNotesIn } from "../src/cloud/tafdef.js";
 import type { Held, Mandate } from "../src/cloud/home.js";
 import { headlineOf, mascotMotionOf, windowWords } from "../src/cloud/home.js";
 import { coachWaitingClear } from "../src/cloud/coachwaiting.js";
@@ -295,7 +295,7 @@ function depsOf(w: World): Deps {
     apns: { send: async (d, n) => { w.pushed.push({ token: d.token, n }); return "sent" as const; } },
     forward: async () => undefined,
     sleep: async () => undefined,
-    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_device: { ...ME, device_session: true }, ana_view: { ...ME, device_session: true, approval_mode: "view", device_id: "dev_ipad", device_platform: "ios" }, ana_nomode: { ...ME, approval_mode: undefined }, ana_passkey: { ...ME, device_session: true, approval_mode: "passkey" }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, ana_odd: { ...ME, account_kind: "partnership" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
+    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_device: { ...ME, device_session: true }, ana_view: { ...ME, device_session: true, approval_mode: "view", device_id: "dev_ipad", device_platform: "ios" }, ana_nomode: { ...ME, approval_mode: undefined }, ana_passkey: { ...ME, device_session: true, approval_mode: "passkey" }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, ana_shown: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal", shown_name: "Ana Lopez" }, ana_co_shown: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company", shown_name: "Kiff Trading" }, ana_bad_shown: { ...ME, account_kind: "personal", shown_name: "Ana\u202ELopez" }, ana_odd: { ...ME, account_kind: "partnership" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
       () => [...[...w.tafs.held.values()].map((t) => t.kiffAgent), ...w.account.mandates.map((m) => m.subject), ...w.account.held.map((h) => h.subject)]),
     newID: () => w.newIDs.shift() ?? "taf-ffffffffffffffffffff",
     events: {
@@ -327,6 +327,10 @@ const START = { name: "Bo", job: "refunds", agent_key: "key_rae" };
 /** The read a scheduled taf of its own checks first (kiff/agents' check), and the result's tools that hold it. */
 const WORK_TOOL = "list_requests_k3f9";
 const WORK_CHECK = { tool: WORK_TOOL, arguments: { status: "open" }, items: "data", cursor: "created" };
+
+
+/** The door bots' posts every definition's disclosure names after the taf's own sending tools. */
+const botPosts = () => BOT_POSTS.map((b) => ({ tool: b.tool, fields: [...b.fields] }));
 
 describe("tafs cloud", () => {
   it("lists the jobs without signing in", async () => {
@@ -3624,7 +3628,7 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
       tools: ["list_invoices_k3f9", "send_message_k3f9"] };
     expect((await call(w, "POST", "/v1/tafs", { token: "ana", body: own })).status).toBe(200);
     expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ disclose });
-    expect(w.agents.agents.get(`t_acme|${NEW}`)!.disclose).toEqual({ line: DISCLOSURE_LINE, lines: disclosureLines({}), in: disclose });
+    expect(w.agents.agents.get(`t_acme|${NEW}`)!.disclose).toEqual({ line: DISCLOSURE_LINE, lines: disclosureLines({}), in: [...disclose, ...botPosts()] });
     // As stored, it's the same job every time it's built again (an Upgrade, a new version).
     expect(jobOf(w.tafs.held.get(`t_acme#${NEW}`)!).disclose).toEqual(disclose);
     w.agents.setupDrafts.set("drf_s2", { tenant: "t_acme", agent: "leads-x" });
@@ -4496,6 +4500,47 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect((r.body.versions as Array<{ n: number; live: boolean }>).map((v) => [v.n, v.live])).toEqual([[1, true], [2, false]]);
     // Who made each, in words: the apps keep no copy.
     expect((r.body.versions as Array<{ by_words?: string }>).map((v) => v.by_words)).toEqual(["By Coach mode", "By Coach mode"]);
+  });
+
+  // On an Arabic screen the versions sheet read "As it was set up" and "By Coach mode" in English: tafs cloud served
+  // its own English words, and version 1's line was the text kiff/agents stored with it. Each is now tafs cloud's line in the
+  // person's language, and version 1 that kiff/agents wrote itself is worded here, whatever text it was stored with.
+  it("serves who made each version, version 1's line and why a switch waits in the person's language", async () => {
+    const en = { by: "By Coach mode", first: "As it was set up" };
+    for (const lang of ["ar", "he", "ur", "de", "ja"]) {
+      const w = world();
+      w.agents.versions.set(`t_acme|${RAE}`, [
+        { n: 1, note: "As it was set up", by: "", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+        { n: 2, note: "Reads a charge before refunding it", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false, revisions: ["rev_2"], draft: "drf_v2" },
+      ]);
+      const r = await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", headers: { "Accept-Language": lang } });
+      const [first, second] = r.body.versions as Array<{ note: string; by_words?: string }>;
+      expect(first!.note, lang).not.toBe(en.first);
+      expect(first!.note, lang).toBe(wordsIn(lang as Lang).version_first_note);
+      expect(second!.by_words, lang).not.toBe(en.by);
+      // A note someone wrote stays theirs: only version 1 that kiff/agents wrote itself is worded here.
+      expect(second!.note, lang).toBe("Reads a charge before refunding it");
+      w.account.drafts = { drf_v2: "draft" };
+      w.agents.runs.unshift({ tenant: "t_acme", id: "run_p", agent: RAE, session: "sess_p", trigger: "owner", status: "PAUSED", cost_micro_usd: 0, turns: 1, created: "2026-10-20T09:00:00Z", updated: "2026-10-20T09:00:00Z" });
+      const blocked = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana", headers: { "Accept-Language": lang } });
+      expect(blocked.status).toBe(409);
+      expect(blocked.body.words, lang).toBe(wordsIn(lang as Lang).version_blocked_one_waiting(2));
+      expect(blocked.body.words, lang).not.toBe(wordsIn("en").version_blocked_one_waiting(2));
+    }
+  });
+
+  it("gives every way a switch is in the way its own whole line (two tasks that haven't stopped say so in the plural)", () => {
+    const run = (status: string, trigger = "owner") => ({ status, trigger });
+    expect(blockedWords(2, [run("PAUSED")], false)).toBe("Version 2 can't go live while a task waits on your answer. Stop it and install, or wait until it's done. Stopping it withdraws the call it's waiting on, and its message won't run.");
+    expect(blockedWords(2, [run("RUNNING", "schedule")], false)).toBe("Version 2 can't go live while its scheduled run is at work. Stop it and install, or wait until it's done.");
+    expect(blockedWords(2, [run("RUNNING")], false)).toBe("Version 2 can't go live while a task is at work. Stop it and install, or wait until it's done.");
+    expect(blockedWords(3, [run("RUNNING"), run("PAUSED")], false)).toBe("Version 3 can't go live while 2 tasks are going, one waiting on your answer. Stop them and install, or wait until they're done. Stopping them withdraws the call one is waiting on, and its message won't run.");
+    expect(blockedWords(3, [run("RUNNING"), run("RUNNING")], false)).toBe("Version 3 can't go live while 2 tasks are at work. Stop them and install, or wait until they're done.");
+    expect(blockedWords(2, [run("RUNNING", "schedule")], true)).toBe("Version 2 isn't installed yet: its scheduled run is at work and hasn't stopped. Try again in a moment.");
+    expect(blockedWords(2, [run("PAUSED")], true)).toBe("Version 2 isn't installed yet: a task waits on your answer and hasn't stopped. Try again in a moment.");
+    expect(blockedWords(2, [run("RUNNING")], true)).toBe("Version 2 isn't installed yet: a task is at work and hasn't stopped. Try again in a moment.");
+    expect(blockedWords(2, [run("RUNNING"), run("PAUSED")], true)).toBe("Version 2 isn't installed yet: 2 tasks are going, one waiting on your answer, and they haven't stopped. Try again in a moment.");
+    expect(blockedWords(2, [run("RUNNING"), run("RUNNING")], true)).toBe("Version 2 isn't installed yet: 2 tasks are at work and haven't stopped. Try again in a moment.");
   });
 
   // 2 Dec: Try it on a version that changed no Card answered a bare 409, and the app could only say "It changed in the
@@ -7162,8 +7207,9 @@ describe("Coach's result, handed over by tafs cloud", () => {
     }, deps);
     const answer = () => w.agents.runs.find((r) => r.id === run.id)!.requirements![0]!.result as { answer?: unknown; answered_by?: string } | undefined;
     // An approval card waiting beside the result: the owner may be approving its Card on it now.
-    const approvalBeside = (answered = false, type = "approval") => w.agents.runs.find((r) => r.id === run.id)!.requirements!.push({
-      call_id: "s0", tool: "show", input: { type, id: "connect", grant: "grt_Desk123456", draft: "drf_s1" }, operation: "", expires: "2026-11-05T12:00:00Z", kind: "card",
+    // With `draft` null, the card asks for the connection alone: the Card may come with it, or never (13 Nov).
+    const approvalBeside = (answered = false, type = "approval", draft: string | null = "drf_s1") => w.agents.runs.find((r) => r.id === run.id)!.requirements!.push({
+      call_id: "s0", tool: "show", input: { type, id: "connect", grant: "grt_Desk123456", ...(draft ? { draft } : {}) }, operation: "", expires: "2026-11-05T12:00:00Z", kind: "card",
       ...(answered ? { answered: true } : {}),
     });
     return { w, run: run.id, note, answer, deps, approvalBeside };
@@ -7461,7 +7507,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
   // ever asked for the Card. The result waited, unlogged, for a confirm nothing would ask for.
   it("a result whose Card never comes is answered in plain words after 15 minutes, once, so Coach asks for the Card", async () => {
     const { w, note, answer, deps, approvalBeside } = await paused();
-    approvalBeside();
+    approvalBeside(false, "approval", null);
     w.agents.access.set("u_ana", { cards_manage: true });
     const notReady = () => w.agents.fail.set("claimTafDraft", new AgentsError(409, "KIFF can't give this draft's key now", undefined, "draft_not_ready"));
     const start = w.now;
@@ -7494,6 +7540,54 @@ describe("Coach's result, handed over by tafs cloud", () => {
     } finally {
       console.warn = warn;
     }
+  });
+
+  // On an Android phone, the approval card asking for this very Card still waited (the owner's fingerprint step was open) when
+  // the result was answered "not approved" 15 minutes from the run's pause, and Coach told them they had refused. A card
+  // that asks for the result's own draft decides, however long it takes; once it's answered, the result is told at once.
+  it("never answers a result for time while an approval card asking for its own draft still waits", async () => {
+    for (const beside of ["approval", "sign_in"]) {
+      const { w, note, answer, deps, approvalBeside } = await paused();
+      approvalBeside(false, beside);
+      w.agents.access.set("u_ana", { cards_manage: true });
+      const start = w.now;
+      const notReady = () => w.agents.fail.set("claimTafDraft", new AgentsError(409, "KIFF can't give this draft's key now", undefined, "draft_not_ready"));
+      const warn = console.warn;
+      console.warn = () => undefined;
+      try {
+        for (const minutes of [1, 16, 120, 24 * 60]) {
+          w.now = new Date(start.getTime() + minutes * 60_000);
+          notReady();
+          await note();
+          notReady();
+          await sweepHandOvers(deps);
+          expect([beside, minutes, answer()]).toEqual([beside, minutes, undefined]);
+        }
+        // The owner approves: the taf is made at the next try, as before.
+        await note();
+        expect([beside, answer()]).toEqual([beside, { answer: { taf_id: NEW }, answered_by: "tafs cloud" }]);
+      } finally {
+        console.warn = warn;
+      }
+      // Answered without the Card (declined, or failed on the device): nothing asks for it any more, so the result is told.
+      const second = await paused();
+      second.approvalBeside(true, beside);
+      second.w.agents.access.set("u_ana", { cards_manage: true });
+      second.w.agents.fail.set("claimTafDraft", new AgentsError(409, "KIFF can't give this draft's key now", undefined, "draft_not_ready"));
+      await second.note();
+      expect([beside, second.answer()]).toEqual([beside, { answer: { failed: "Refunds isn't set up yet: its Card wasn't approved. Approve it to finish." }, answered_by: "tafs cloud" }]);
+    }
+  });
+
+  it("knows which approval asks for a result's own draft", () => {
+    const card = (input: unknown, more: Record<string, unknown> = {}) => ({ call_id: "c", tool: "show", input, operation: "", expires: "", kind: "card", ...more });
+    expect(draftAsked({ requirements: [card({ type: "approval", grant: "g", draft: "d" })] }, "d")).toBe(true);
+    expect(draftAsked({ requirements: [card({ type: "sign_in", grant: "g", draft: "d" })] }, "d")).toBe(true);
+    expect(draftAsked({ requirements: [card({ type: "approval", grant: "g" })] }, "d")).toBe(false);
+    expect(draftAsked({ requirements: [card({ type: "approval", grant: "g", draft: "other" })] }, "d")).toBe(false);
+    expect(draftAsked({ requirements: [card({ type: "approval", grant: "g", draft: "d" }, { answered: true })] }, "d")).toBe(false);
+    expect(draftAsked({ requirements: [card({ type: "result", draft: "d" })] }, "d")).toBe(false);
+    expect(draftAsked({ requirements: [card({ type: "approval", grant: "g", draft: "d" })] }, undefined)).toBe(false);
   });
 
   // Eval 13's Refunds: its draft was refused, and Coach redrafted and showed the result with no approval between. Nothing
@@ -7598,7 +7692,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
   // from the first showing's try, which would answer it "never approved" at once while the owner approves.
   it("gives a result shown again under the same id its own wait for the Card", async () => {
     const { w, run, note, answer, approvalBeside } = await paused();
-    approvalBeside();
+    approvalBeside(false, "approval", null);
     w.agents.access.set("u_ana", { cards_manage: true });
     const notReady = () => w.agents.fail.set("claimTafDraft", new AgentsError(409, "KIFF can't give this draft's key now", undefined, "draft_not_ready"));
     const warn = console.warn;
@@ -7695,7 +7789,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
   // The owner's run waited 40 minutes before the first try after a deploy: the 15 minutes count from the pause.
   it("a result already waiting past 15 minutes is answered at its first try", async () => {
     const { w, note, answer, approvalBeside } = await paused();
-    approvalBeside();
+    approvalBeside(false, "approval", null);
     w.agents.access.set("u_ana", { cards_manage: true });
     w.now = new Date(w.now.getTime() + 20 * 60_000);
     w.agents.fail.set("claimTafDraft", new AgentsError(409, "KIFF can't give this draft's key now", undefined, "draft_not_ready"));
@@ -7706,7 +7800,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
   // No one need open the app to be told: the sweep tries a waiting hand-over every 5 minutes in its first hour.
   it("the sweep tries a waiting hand-over every 5 minutes in its first hour, and says each try", async () => {
     const { w, note, answer, deps, approvalBeside } = await paused();
-    approvalBeside();
+    approvalBeside(false, "approval", null);
     w.agents.access.set("u_ana", { cards_manage: true });
     const start = w.now;
     const notReady = () => w.agents.fail.set("claimTafDraft", new AgentsError(409, "KIFF can't give this draft's key now", undefined, "draft_not_ready"));
@@ -7833,7 +7927,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.agents.access.set("u_ana", { cards_manage: true });
     await note();
     expect(answer()).toEqual({ answer: { taf_id: NEW }, answered_by: "tafs cloud" });
-    expect(w.agents.agents.get(`t_acme|${NEW}`)!.disclose).toEqual({ line: DISCLOSURE_LINE, lines: disclosureLines({}), in: disclose });
+    expect(w.agents.agents.get(`t_acme|${NEW}`)!.disclose).toEqual({ line: DISCLOSURE_LINE, lines: disclosureLines({}), in: [...disclose, ...botPosts()] });
   });
 
   // Gaps 16 and 18: who the messages come from, as the owner answered Coach, names the disclosure, in each
@@ -7845,7 +7939,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await note();
     expect(answer()).toEqual({ answer: { taf_id: NEW }, answered_by: "tafs cloud" });
     const def = w.agents.agents.get(`t_acme|${NEW}`)!;
-    expect(def.disclose).toEqual({ line: "Written by an AI agent on behalf of Kiff Agents OÜ.", lines: disclosureLines({ writesFor: "Kiff Agents OÜ" }), in: [{ tool: "send_message_k3f9", fields: ["text"] }, { tool: "file_evidence_k3f9", fields: ["note"] }] });
+    expect(def.disclose).toEqual({ line: "Written by an AI agent on behalf of Kiff Agents OÜ.", lines: disclosureLines({ writesFor: "Kiff Agents OÜ" }), in: [{ tool: "send_message_k3f9", fields: ["text"] }, { tool: "file_evidence_k3f9", fields: ["note"] }, ...botPosts()] });
     expect(def.disclose!.lines!.es).toBe("Escrito por un agente de IA en nombre de Kiff Agents OÜ.");
     expect(def).not.toHaveProperty("credit");
     expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ writesFor: "Kiff Agents OÜ" });
@@ -8967,7 +9061,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete(`t_acme#${RAE}`);
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@73,name-the-tools@24,set-up-a-taf@19,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@74,name-the-tools@24,set-up-a-taf@20,usage-and-plans@9`);
     // The same chat goes on with what the session holds: nothing is sent again.
     const again = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "and remind them twice", session: free.body.session } });
     expect(again.status).toBe(200);
@@ -8975,23 +9069,23 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account's state joins the start: a call held for the owner brings the holds, a halt brings halting.
     w.account.held = [{ id: "x1", subject: "rae", status: "held", action_name: "refund", created_at: w.now.toISOString() } as unknown as Held];
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "why is it stuck?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@73,name-the-tools@24,set-up-a-taf@19,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@74,name-the-tools@24,set-up-a-taf@20,usage-and-plans@9`);
     w.account.held = [];
     await w.agents.api.halt("t_acme", undefined, "ana");
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "is everything stopped?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@73,halting@1,name-the-tools@24,set-up-a-taf@19,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@74,halting@1,name-the-tools@24,set-up-a-taf@20,usage-and-plans@9`);
     await w.agents.api.resume("t_acme");
     // An account with a taf of its own: every Coach start has the holds and the halting, whatever its state.
     // "Refunds hasn't done anything" and "stop everything" never name a skill, and the model left to read
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@73,halting@1,name-the-tools@24,set-up-a-taf@19,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@74,halting@1,name-the-tools@24,set-up-a-taf@20,usage-and-plans@9`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@73,halting@1,improve-a-taf@11,name-the-tools@24`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@74,halting@1,improve-a-taf@11,name-the-tools@24`);
     // A taf's own chat loads nothing: the skills are Coach's.
     await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "refund ch_1", new_chat: true } });
     expect(w.agents.calls.at(-1)).toBe(`startRun ${RAE} new`);
@@ -9009,7 +9103,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await w.agents.api.putAgent("t_acme", COACH, { ...live, skills: live.skills!.flatMap(before) });
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@73,halting@1,name-the-tools@24,set-up-a-taf@2,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@74,halting@1,name-the-tools@24,set-up-a-taf@2,usage-and-plans@9`);
     // A tool's add: the live version of its skill, and none for a skill the definition doesn't name yet.
     w.agents.access.set("u_ana", { cards_manage: true });
     const run = await w.agents.api.startRun("t_acme", COACH, "Set up refunds", { requester: { kind: "member", id: "u_ana" } });
@@ -9022,7 +9116,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // Once the Upgrade names the lock's versions, a new chat asks for those.
     await w.agents.api.putAgent("t_acme", COACH, live);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Another one", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toContain("set-up-a-taf@19");
+    expect(w.agents.calls.at(-1)).toContain("set-up-a-taf@20");
   });
 
   // On #574, the owner's call (11:32): with no one named, a taf writes for the account's company,
@@ -9066,6 +9160,176 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(out.find((o) => o.taf === before.id)?.outcome).toBe("written");
     expect(w.tafs.held.get(`t_acme#${before.id}`)!.writesFor).toBe("Kiff Agents OÜ");
     expect(w.agents.agents.get(`t_acme|${before.id}`)!.disclose?.line).toBe("Written by an AI agent on behalf of Kiff Agents OÜ.");
+  });
+
+  // A taf from before gap 18 names no one and carries no mark. The Upgrade that names it marks it as the account's, so a
+  // name the account sets later reaches it too: unmarked, a name looks like one its owner gave, and nothing moves it again.
+  it("marks a taf from before as the account's when the Upgrade names it, so the account's next name reaches it", async () => {
+    const w = world();
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana" },
+      body: JSON.stringify({ ...START, job: "chargebacks", name: "Older" }) }, deps)).statusCode).toBe(200);
+    const id = (await w.tafs.list("t_acme")).find((t) => t.name === "Older")!.id;
+    const { writesForFrom: _mark, ...older } = w.tafs.held.get(`t_acme#${id}`)!;
+    w.tafs.held.set(`t_acme#${id}`, older);
+    expect([older.writesFor, older.writesForFrom]).toEqual([undefined, undefined]);
+    const line = () => w.agents.agents.get(`t_acme|${id}`)!.disclose?.line;
+    // Kept the way a chat keeps it, with no Home read: only the Upgrade names the taf.
+    await coach.put("t_acme#shown-name", "Kiff Trading", new Date(w.now.getTime() + 86_400_000));
+    await upgradeDefinitions(deps, { dryRun: false });
+    const named = w.tafs.held.get(`t_acme#${id}`)!;
+    expect([named.writesFor, named.writesForFrom]).toEqual(["Kiff Trading", "account"]);
+    expect(line()).toBe("Written by an AI agent on behalf of Kiff Trading.");
+    // The account's shown name changes: the taf follows it, as one made with the account's name would.
+    expect((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_shown" } }, deps)).statusCode).toBe(200);
+    expect(w.tafs.held.get(`t_acme#${id}`)!.writesFor).toBe("Ana Lopez");
+    expect(line()).toBe("Written by an AI agent on behalf of Ana Lopez.");
+  });
+
+  // The order the owner's 21:51 words set (a shown name such as a trading name, in the account's settings): the owner's
+  // name for the taf, else the account's shown name, else its company, else no one; never a personal display name.
+  it("names the account's shown name before its company, and marks a name the account gave", async () => {
+    const w = world();
+    const make = async (token: string, name: string, extra: Record<string, unknown> = {}) => {
+      expect((await call(w, "POST", "/v1/tafs", { token, body: { ...START, job: "chargebacks", name, ...extra } })).status).toBe(200);
+      return (await w.tafs.list("t_acme")).find((t) => t.name === name)!;
+    };
+    const solo = await make("ana_shown", "Solo");
+    expect([solo.writesFor, solo.writesForFrom]).toEqual(["Ana Lopez", "account"]);
+    expect(w.agents.agents.get(`t_acme|${solo.id}`)!.disclose?.line).toBe("Written by an AI agent on behalf of Ana Lopez.");
+    const co = await make("ana_co_shown", "Trading");
+    expect([co.writesFor, co.writesForFrom]).toEqual(["Kiff Trading", "account"]);
+    const company = await make("ana_co", "Company");
+    expect([company.writesFor, company.writesForFrom]).toEqual(["Kiff Agents OÜ", "account"]);
+    // The owner's own name for the taf comes first, and isn't marked: tafs cloud never changes it.
+    const own = await make("ana_co_shown", "Own", { writes_for: "Acme Retail" });
+    expect([own.writesFor, own.writesForFrom]).toEqual(["Acme Retail", undefined]);
+    // A shown name with a hidden character is no name: a personal account then names no one.
+    const bad = await make("ana_bad_shown", "Bad");
+    expect([bad.writesFor, bad.writesForFrom]).toEqual([undefined, "account"]);
+  });
+
+  it("keeps the shown name for the Upgrade, removes it once cleared, and moves only the tafs the account named", async () => {
+    const w = world();
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    const start = (token: string, name: string, extra: Record<string, unknown> = {}) => handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } },
+      headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ ...START, job: "chargebacks", name, ...extra }) }, deps);
+    const chat = (token: string) => handle({ rawPath: `/v1/tafs/${COACH}/messages`, requestContext: { http: { method: "POST" } },
+      headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ text: "Hi", new_chat: true }) }, deps);
+    expect((await start("ana_co", "ByAccount")).statusCode).toBe(200);
+    expect((await start("ana_co", "ByOwner", { writes_for: "Acme Retail" })).statusCode).toBe(200);
+    const byAccount = (await w.tafs.list("t_acme")).find((t) => t.name === "ByAccount")!;
+    const byOwner = (await w.tafs.list("t_acme")).find((t) => t.name === "ByOwner")!;
+    expect(byAccount.writesFor).toBe("Kiff Agents OÜ");
+    // The account sets a shown name: kept at the next chat, and the Upgrade moves only the taf the account named.
+    expect((await chat("ana_co_shown")).statusCode).toBe(200);
+    expect(await coach.get("t_acme#shown-name")).toBe("Kiff Trading");
+    await upgradeDefinitions(deps, { dryRun: false });
+    expect(w.tafs.held.get(`t_acme#${byAccount.id}`)!.writesFor).toBe("Kiff Trading");
+    expect(w.agents.agents.get(`t_acme|${byAccount.id}`)!.disclose?.line).toBe("Written by an AI agent on behalf of Kiff Trading.");
+    expect(w.tafs.held.get(`t_acme#${byOwner.id}`)!.writesFor).toBe("Acme Retail");
+    // A name set in Settings reaches the account's tafs from the next Home read, without an Upgrade: only their line.
+    const before = w.agents.agents.get(`t_acme|${byAccount.id}`)!;
+    expect((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_shown" } }, deps)).statusCode).toBe(200);
+    expect(await coach.get("t_acme#shown-name")).toBe("Ana Lopez");
+    expect(w.tafs.held.get(`t_acme#${byAccount.id}`)!.writesFor).toBe("Ana Lopez");
+    const after = w.agents.agents.get(`t_acme|${byAccount.id}`)!;
+    expect(after.disclose?.line).toBe("Written by an AI agent on behalf of Ana Lopez.");
+    expect({ ...after, disclose: undefined }).toEqual({ ...before, disclose: undefined });
+    expect(w.tafs.held.get(`t_acme#${byOwner.id}`)!.writesFor).toBe("Acme Retail");
+    // Cleared: the kept name goes at the next chat, and the Upgrade falls back to the company.
+    expect((await chat("ana_co")).statusCode).toBe(200);
+    expect(await coach.get("t_acme#shown-name")).toBeUndefined();
+    await upgradeDefinitions(deps, { dryRun: false });
+    expect(w.tafs.held.get(`t_acme#${byAccount.id}`)!.writesFor).toBe("Kiff Agents OÜ");
+    expect(w.tafs.held.get(`t_acme#${byOwner.id}`)!.writesFor).toBe("Acme Retail");
+  });
+
+  it("gives an account-named taf the account's kept name at the Upgrade alone, with no Home read or chat", async () => {
+    const w = world();
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_co" },
+      body: JSON.stringify({ ...START, job: "chargebacks", name: "ByAccount" }) }, deps)).statusCode).toBe(200);
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_co" },
+      body: JSON.stringify({ ...START, job: "chargebacks", name: "ByOwner", writes_for: "Acme Retail" }) }, deps)).statusCode).toBe(200);
+    const byAccount = (await w.tafs.list("t_acme")).find((t) => t.name === "ByAccount")!;
+    const byOwner = (await w.tafs.list("t_acme")).find((t) => t.name === "ByOwner")!;
+    expect(byAccount.writesFor).toBe("Kiff Agents OÜ");
+    // Kept the way a chat keeps it, but no Home read or chat runs the rename: only the Upgrade can move the line.
+    await coach.put("t_acme#shown-name", "Kiff Trading", new Date(w.now.getTime() + 86_400_000));
+    await upgradeDefinitions(deps, { dryRun: false });
+    expect(w.tafs.held.get(`t_acme#${byAccount.id}`)!.writesFor).toBe("Kiff Trading");
+    expect(w.agents.agents.get(`t_acme|${byAccount.id}`)!.disclose?.line).toBe("Written by an AI agent on behalf of Kiff Trading.");
+    expect(w.tafs.held.get(`t_acme#${byOwner.id}`)!.writesFor).toBe("Acme Retail");
+  });
+
+  it("forgets the company once the account is made personal, so its tafs and the Upgrade name no one", async () => {
+    const w = world();
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    const homeAs = async (token: string) => expect((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}` } }, deps)).statusCode).toBe(200);
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_co" },
+      body: JSON.stringify({ ...START, job: "chargebacks", name: "ByAccount" }) }, deps)).statusCode).toBe(200);
+    const id = (await w.tafs.list("t_acme")).find((t) => t.name === "ByAccount")!.id;
+    const line = () => w.agents.agents.get(`t_acme|${id}`)!.disclose?.line;
+    await homeAs("ana_co");
+    expect(await coach.get("t_acme#company")).toBe("Kiff Agents OÜ");
+    expect(line()).toBe("Written by an AI agent on behalf of Kiff Agents OÜ.");
+    // Made personal in KIFF, with no shown name: the kept company goes at the next Home read, and the taf names no one.
+    await homeAs("ana_me");
+    expect(await coach.get("t_acme#company")).toBeUndefined();
+    expect(line()).toBe(DISCLOSURE_LINE);
+    expect(w.tafs.held.get(`t_acme#${id}`)!.writesForFrom).toBe("account");
+    // Nor does the Upgrade, or a taf made now, bring the old company back.
+    await upgradeDefinitions(deps, { dryRun: false });
+    expect(w.tafs.held.get(`t_acme#${id}`)!.writesFor).toBeUndefined();
+    expect(line()).toBe(DISCLOSURE_LINE);
+    // A company again: kept anew, and the account's taf names it.
+    await homeAs("ana_co");
+    expect(line()).toBe("Written by an AI agent on behalf of Kiff Agents OÜ.");
+  });
+
+  // A taf from before gap 18 names no one and carries no mark: the account's name reaches it at the next Home read, not
+  // only at an Upgrade, and from then on it's marked the account's.
+  it("gives a taf from before that names no one the account's name at the next Home read, and marks it", async () => {
+    const w = world();
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana" },
+      body: JSON.stringify({ ...START, job: "chargebacks", name: "Older" }) }, deps)).statusCode).toBe(200);
+    const id = (await w.tafs.list("t_acme")).find((t) => t.name === "Older")!.id;
+    const { writesForFrom: _mark, ...older } = w.tafs.held.get(`t_acme#${id}`)!;
+    w.tafs.held.set(`t_acme#${id}`, older);
+    expect([older.writesFor, older.writesForFrom]).toEqual([undefined, undefined]);
+    expect((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_shown" } }, deps)).statusCode).toBe(200);
+    const named = w.tafs.held.get(`t_acme#${id}`)!;
+    expect([named.writesFor, named.writesForFrom]).toEqual(["Ana Lopez", "account"]);
+    expect(w.agents.agents.get(`t_acme|${id}`)!.disclose?.line).toBe("Written by an AI agent on behalf of Ana Lopez.");
+  });
+
+  it("reaches a personal account's taf again after its shown name is cleared and set anew", async () => {
+    const w = world();
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    const homeAs = async (token: string) => expect((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}` } }, deps)).statusCode).toBe(200);
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_shown" },
+      body: JSON.stringify({ ...START, job: "chargebacks", name: "Solo" }) }, deps)).statusCode).toBe(200);
+    const id = (await w.tafs.list("t_acme")).find((t) => t.name === "Solo")!.id;
+    const line = () => w.agents.agents.get(`t_acme|${id}`)!.disclose?.line;
+    await homeAs("ana_shown");
+    expect(line()).toBe("Written by an AI agent on behalf of Ana Lopez.");
+    await homeAs("ana_me"); // cleared: a personal account with no shown name
+    expect(line()).toBe(DISCLOSURE_LINE);
+    expect(w.tafs.held.get(`t_acme#${id}`)!.writesForFrom).toBe("account");
+    await homeAs("ana_shown"); // set again
+    expect(line()).toBe("Written by an AI agent on behalf of Ana Lopez.");
   });
 
   // kiff/tafs#476, gap 10: a taf couldn't say why a call failed ("my tool results from earlier runs aren't

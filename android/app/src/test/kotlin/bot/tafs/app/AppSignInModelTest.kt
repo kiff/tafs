@@ -9,6 +9,7 @@ import bot.tafs.app.kiff.VendorSignIn
 import bot.tafs.app.app.Mode
 import java.net.URI
 import java.net.URLDecoder
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -52,6 +53,23 @@ class AppSignInModelTest {
 
   private fun tokenBodies() = transport.requestsTo("POST /v1/auth/app/token").map {
     (Json.parseToJsonElement(String(it.body!!)) as JsonObject).mapValues { v -> v.value.jsonPrimitive.content }
+  }
+
+  /**
+   * Signed in the moment the session is taken, before the account's own reads come back: the sign-in sheet turns to "You're
+   * connected." on it, as Home draws, never seconds later once those reads end.
+   */
+  @Test fun signedInBeforeTheAccountsReadsComeBack() = runTest {
+    signedIn()
+    transport.hold("GET /v1/me")
+    val m = model(Tab { state -> "dev.kiff.tafs:/oauth?code=c_1&state=$state" })
+    val signing = launch { m.signInInApp("2026-11-20") }
+    testScheduler.runCurrent()
+    assertEquals(Mode.kiff, m.state.value.mode)
+    assertTrue("the account's reads are still out", signing.isActive)
+    transport.release("GET /v1/me")
+    signing.join()
+    assertEquals(Mode.kiff, m.state.value.mode)
   }
 
   /** KIFF refuses the terms before it spends the code: ticked again within the code's minute, the same code goes with the new version. */

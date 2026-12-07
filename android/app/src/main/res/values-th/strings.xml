@@ -957,8 +957,8 @@
     <string name="common_copy">คัดลอก</string>
     <string name="common_could_not_read_why">อ่าน%1$sไม่ได้: %2$s</string>
     <string name="common_details">รายละเอียด</string>
-    <string name="common_didnt_go_through">%1$sไม่สำเร็จ %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$sไม่สำเร็จ: ยังไม่ได้รับการยืนยัน</string>
+    <string name="common_didnt_go_through">“%1$s” ไม่สำเร็จ %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">“%1$s” ไม่สำเร็จ: ยังไม่ได้รับการยืนยัน</string>
     <string name="common_done">เสร็จแล้ว</string>
     <string name="common_hide_the_list">ซ่อนรายการ</string>
     <string name="common_less">น้อยลง</string>
@@ -2465,6 +2465,7 @@
     <string name="settings_find_time_zone">ค้นหาเขตเวลา</string>
     <string name="settings_kiff_account">บัญชี KIFF</string>
     <string name="settings_language_device">ภาษาของ%1$sเครื่องนี้</string>
+    <string name="settings_language_direction_next_open">ข้อความเปลี่ยนทันที เลย์เอาต์จะกลับด้านเมื่อคุณเปิด tafs ครั้งถัดไป</string>
     <string name="settings_language_title">ภาษา</string>
     <string name="settings_legal">ข้อกฎหมาย</string>
     <string name="settings_legal_in_english">%1$s (ภาษาอังกฤษ)</string>

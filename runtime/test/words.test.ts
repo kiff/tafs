@@ -347,7 +347,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
       "coach fragen": ["coach bitten"], // "Ask Coach to …": asking Coach to do something
       "erneut versuchen": ["noch einmal"], // "Try again in a moment": "versuch es gleich noch einmal"
       klopfen: ["klopft"],
-      "gekoppelte absender": ["gekoppelten absendern"], // "von dir und gekoppelten Absendern"
+      "gekoppelte absender": ["gekoppelten absendern", "gekoppelten absender"], // "von dir und gekoppelten Absendern", "an deine gekoppelten Absender"
     },
     fr: { crédits: ["crédit"], approuver: ["approuvez"], réessayer: ["réessayez"] },
     es: {
@@ -373,7 +373,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
 
   /** Lines where the English word isn't the glossary's term (a verb where the term is a noun), by catalog key. */
   const NOT_THE_TERM: Record<string, string[]> = {
-    run: ["dial_run_tap", "card_step_allows", "dial_tap_latest", "failing_follow_up", "waited_follow_up", "cts_g_run", "cts_version_try_does", "est_never_past_solo", "approval_on_demand"], // "to run" (and "run out"): the verb, not a run
+    run: ["dial_run_tap", "card_step_allows", "dial_tap_latest", "failing_follow_up", "waited_follow_up", "cts_g_run", "cts_version_try_does", "est_never_past_solo", "approval_on_demand", "version_blocked_one_waiting", "version_blocked_many_waiting"], // "to run" (and "run out"): the verb, not a run
   };
 
   it("uses the glossary's word for each glossary term, in every line of every language", () => {

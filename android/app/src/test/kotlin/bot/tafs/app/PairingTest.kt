@@ -302,7 +302,7 @@ class PairingTest {
       transport.answer("POST /v1/me/pairings", status, """{"error":"$code"}""")
       assertNull(m.pairComputer(qr))
       val said = m.state.value.devicesError!!
-      assertTrue(said, said.startsWith("Add a device didn't go through") && said.contains(words))
+      assertTrue(said, said.startsWith("“Add a device” didn't go through") && said.contains(words))
     }
   }
 

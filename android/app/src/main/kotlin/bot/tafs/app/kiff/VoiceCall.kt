@@ -67,6 +67,8 @@ data class VoiceStart(
   @SerialName("included_seconds_left") val includedSecondsLeft: Int? = null,
   /** The credits a minute past the included seconds; null from a tafs cloud from before it. */
   @SerialName("credits_per_minute") val creditsPerMinute: Int? = null,
+  /** tafs cloud's sentence, in the app's language, where a call in that language may go badly; none elsewhere. Shown as it is. */
+  @SerialName("language_line") val languageLine: String? = null,
   @SerialName("expires_at") val expiresAt: String = "",
 ) {
   /** Whole enough to open: a `wss://` address, a ticket and a session. Anything else isn't opened. */
@@ -89,7 +91,5 @@ object VoiceRefusal {
   const val COMPANY_LIMIT = "company_limit"
   /** The account has no plan, so no call. */
   const val NO_PLAN = "no_plan"
-  /** KIFF didn't start the call's session, or its minutes couldn't be opened. */
-  const val VOICE_UNAVAILABLE = "voice_unavailable"
   const val CONSENT_CHANGED = "consent_changed"
 }

@@ -91,6 +91,7 @@
   "settings.find_time_zone": "Najít časové pásmo",
   "settings.kiff_account": "Účet KIFF",
   "settings.language_device": "Jazyk tohoto zařízení ({device})",
+  "settings.language_direction_next_open": "Texty se změní hned. Rozložení se otočí, až tafs příště otevřete.",
   "settings.language_title": "Jazyk",
   "settings.legal": "Právní informace",
   "settings.legal_in_english": "{label} (v angličtině)",

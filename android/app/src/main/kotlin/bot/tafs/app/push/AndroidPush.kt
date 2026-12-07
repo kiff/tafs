@@ -52,9 +52,10 @@ class AlertNotifier(private val context: Context) {
     val intent = PendingIntent.getActivity(context, alert.tag.hashCode(), open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     val notification = NotificationCompat.Builder(context, idOf(alert.channel))
       .setSmallIcon(R.drawable.ic_bell)
-      .setContentTitle(alert.title)
-      .setContentText(alert.body)
-      .setStyle(NotificationCompat.BigTextStyle().bigText(alert.body))
+      // Each line in the app's language's direction (directed): the phone draws them, with no direction of the app's own.
+      .setContentTitle(directed(alert.title))
+      .setContentText(directed(alert.body))
+      .setStyle(NotificationCompat.BigTextStyle().bigText(directed(alert.body)))
       .setContentIntent(intent)
       .setAutoCancel(true)
       .setCategory(if (interrupts(alert.channel)) NotificationCompat.CATEGORY_MESSAGE else NotificationCompat.CATEGORY_STATUS)
@@ -101,7 +102,7 @@ class AlertNotifier(private val context: Context) {
   private fun lockedVersion(locked: Alert.Show) =
     NotificationCompat.Builder(context, idOf(locked.channel))
       .setSmallIcon(R.drawable.ic_bell)
-      .setContentTitle(locked.title)
+      .setContentTitle(directed(locked.title))
       .setCategory(if (interrupts(locked.channel)) NotificationCompat.CATEGORY_MESSAGE else NotificationCompat.CATEGORY_STATUS)
       .build()
 

@@ -49,6 +49,19 @@ back (`AppSignIn.Failure.refused("unsupported_client")`). The sign-up's email co
    `tafs.connected-seen`, and `tafs.onboarding-cards-seen` for a device that saw the cards before that mark). They're
    raised in the same step that shows Home (`AppModel.useSession`), before anything loads, so they never come up later
    over a Home already in use. How tafs works reopens the cards any time.
+
+   **Once per person, on Android.** "You're connected." and Let's go show only when tafs cloud's `GET /v1/me/welcome`
+   answers `show: true` ([api.md](api.md)). `useSession` starts that read the moment the session is taken, before the
+   account's other reads, and the sheets share it (`AppModel.loadWelcome`), with a wait in the sheet until it decides. Let's
+   go closes the sheet at once and sends `POST /v1/me/welcome` with `{}`, as the shared flow says every app does
+   (`AppModel.welcomeSeen`, contracts/flows/welcome.json `lets_go`, checked by `WelcomeOnceTest`); if tafs cloud couldn't keep it, it
+   shows once more at the next sign-in. `show: false`, no `welcome` (an older tafs cloud), an error, or no answer within
+   1.5 seconds (`WELCOME_WAIT_MS`, a deadline that holds even while a blocking network read hasn't returned): the sheet
+   closes onto the app with no celebration. So the decision comes within 2 seconds of the session, never after the
+   account's load (177 showed "You're connected." about 20 seconds late on a real phone). The session itself comes as
+   soon as KIFF allows: back from the browser, the app asks KIFF for it at once, but never sooner than KIFF's interval after
+   its last ask, which KIFF would refuse (`slow_down`) and make every later wait 5 seconds longer. The phone keeps nothing, and a sign-out asks again at the next sign-in. The same holds in the sign-in
+   sheet and in a sign-in inside tafs (`InAppSignedIn`). iPhone and iPad still keep it per device until they read it too.
 4. **The first Home** (the iPhone's Home, and the iPad's and Mac's wide Overview, which is where a wide layout opens: `FirstHome`, one block for both): with no taf, for anyone who may use Coach: board 2, tafs cloud's own empty line when it sends
    one (else the app's "No tafs yet" and what Coach does), Ask Coach, and How tafs works, which reopens the cards with
    the privacy and terms links (also in Account). Where tafs cloud lists recipes instead, Home is as it ships.

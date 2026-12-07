@@ -990,8 +990,8 @@
     <string name="common_copy">Копиране</string>
     <string name="common_could_not_read_why">%1$s не можа да бъде прочетено: %2$s</string>
     <string name="common_details">Подробности</string>
-    <string name="common_didnt_go_through">%1$s не мина. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s не мина: не беше потвърдено.</string>
+    <string name="common_didnt_go_through">„%1$s“ не мина. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">„%1$s“ не мина: не беше потвърдено.</string>
     <string name="common_done">Готово</string>
     <string name="common_hide_the_list">Скриване на списъка</string>
     <string name="common_less">По-малко</string>
@@ -2537,6 +2537,7 @@
     <string name="settings_find_time_zone">Намиране на часова зона</string>
     <string name="settings_kiff_account">Акаунт в KIFF</string>
     <string name="settings_language_device">Езикът на този %1$s</string>
+    <string name="settings_language_direction_next_open">Думите се сменят сега. Подредбата ще се обърне следващия път, когато отворите tafs.</string>
     <string name="settings_language_title">Език</string>
     <string name="settings_legal">Правна информация</string>
     <string name="settings_legal_in_english">%1$s (на английски)</string>

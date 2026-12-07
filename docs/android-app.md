@@ -339,15 +339,16 @@ tests run in a debug-only `TestHostActivity` (`createStableComposeRule`), which 
 changes in place: on a just-booted emulator the system settles after the first test starts, and an
 ordinary activity recreated then would drop the test's screen ("No compose hierarchies found").
 
-**The PC runner (`pc-ci`).** With the repository variable `PC_CI` set to `on`, the `test` job runs on a self-hosted runner, labelled `pc-ci`, only for a pull request from a branch of this repository that a person opened. A
+**The PC runner (`pc-ci`).** With the repository variable `PC_CI` set to `on`, the `test` and `release-build` jobs run on a self-hosted runner, labelled `pc-ci`, only for a pull request from a branch of this repository that a person opened. `release-build` is unsigned and reads the same one secret as `test`, and its APK goes up as a run artifact for `release-start`, which stays on GitHub's runners. A
 push to main never runs there: main's caches (Gradle's, and the emulator's image), which `release` and `release-start`
 restore, are written only on GitHub's runners. A fork's pull request, Dependabot's (a new library nobody has read yet), a
 run by hand, every release job and every other workflow stay on GitHub's own runners too. `PC_CI` off, or unset, puts every job back
 on GitHub's runners with nothing else changed. The runner takes one job at a time and never keeps anything between jobs:
 - **Registered on this repository only**, never on the organisation, with updates off (it's updated by hand).
 - **A second lock:** its job-started hook fails the job before its first step unless it's this repository's `android.yml`,
-  job `test`, on a pull request whose head is in this repository, never a push, and never one Dependabot
-  opened or triggered.
+  job `test` or `release-build`, on a pull request whose head is in this repository, never a push, and never one Dependabot
+  opened or triggered. The reviewed copy is `ci/pc-ci/job-started.sh`, with its cases in `ci/pc-ci/test.sh` (run before
+  installing). The PC's root-owned `/opt/pc-ci/job-started.sh` is installed from it by hand, with a Record line.
 - **A fresh home per job:** a copy-on-write layer over a read-only Android SDK (platform 37.0, build-tools 37.0.0, the
   emulator and the API 34 `google_apis` x86_64 image). The layer is deleted after the job, with every process the job
   started. The next job doesn't start while one of them is alive or the old home is still mounted.
@@ -360,7 +361,7 @@ on GitHub's runners with nothing else changed. The runner takes one job at a tim
   with KVM. It runs as that user without KVM (`-accel off`), and as root with KVM. It fails the same inside or outside the
   job's network namespace, and with 1,024 or 65,536 open files. That user is in the `kvm` group and can read and write
   `/dev/kvm`, so the cause isn't found yet. The emulator wrapper hides QEMU's own error, which is where to look next.
-  Until then `ui-shard` runs on `ubuntu-latest` whatever `PC_CI` says, and the hook takes `test` only.
+  Until then `ui-shard` runs on `ubuntu-latest` whatever `PC_CI` says, and the hook takes `test` and `release-build` only.
 - **Its Gradle cache starts cold:** a pull request's jobs there restored no Gradle home ("no match found"), so `test`
   builds from nothing (about 8 minutes for the unit tests and debug builds, against 0.5–5 on GitHub's runners). Why the
   key doesn't match main's entry is the other open question.
@@ -411,10 +412,23 @@ it opens no edit and says so, and the next run reads.
 console for review and restarted production's. Play's managed publishing is on since then, and with it on Play refuses that
 parameter (400, "Changes are sent for review automatically. The query parameter changesNotSentForReview must not be set.",
 21 Nov). A plain commit then sends every change saved in the console for review with the release (on 29 Nov, 155's
-upload sent a saved production change for 154), so on those words the script commits nothing and says why, **unless the
-run was started by hand with `console_clear` ticked** (`PLAY_CONSOLE_CLEAR=yes`, never set on a merge's run): whoever
-ticks it has checked Publishing overview's "Changes not yet submitted for review" holds nothing but this release. Then
-the edit is committed plainly (`commit`). The internal release has reached testers without Publish when committed (146 on
+upload sent a saved production change for 154), so on those words the script commits nothing and says why, **unless a
+person checked Publishing overview's "Changes not yet submitted for review" holds nothing but this release**
+(`PLAY_CONSOLE_CLEAR=yes`). That check is made one of two ways:
+  - **Before the release's merge (the usual way, from 179).** A login the `PLAY_CONSOLE_READERS` repository variable
+    names comments on the release's pull request, first line exactly `Play Console clear for versionCode N`. The merge's
+    own run reads it (`android/play/console_read.py`) and commits when the comment is for the `versionCode` this commit
+    releases, wasn't edited, and is under 2 hours old. Anything else, or no reader named, commits nothing and says why.
+    No run by hand follows: the merge's run builds, tests and commits once, about 15 minutes from the merge. Only the one
+    pull request whose merge into main the commit is counts: none or two, or an unmerged one, count no read. A read posted
+    after the merge, while the run still builds, counts too, being only fresher. A reader is a login, and a login can be
+    shared, so the read proves the login that posted it, as `console_clear` does on a run by hand.
+  - **By hand,** a run started with `console_clear` ticked, as before: the way out when the merge's run committed
+    nothing.
+
+  Then the edit is committed plainly (`commit`). Every test runs before either: the release job needs the unit and UI
+  tests of the same run. A release is one pull request: the batch carries its `versionCode`, `versionName` and Play
+  notes, so it is reviewed once. The internal release has reached testers without Publish when committed (146 on
 25 Nov, 149 on 27 Nov, seen on a tester's phone). Any other refusal commits nothing. While a production review is in
 flight, no internal upload runs until the review ends (row 44's 0.4.4-timing waited for 128). **Before merging a pull
 request that raises either `versionCode`**, Play Console's Publishing overview must list nothing saved and not yet sent for
@@ -698,7 +712,10 @@ screen, so the wait itself is what's bounded, and only for Resume.
 **One account per phone, and signing out asks first.** Account ends with **Sign out**: another
 account is signing out, then signing in with it. Sign out, and Sign in again on the line shown
 when the phone can't approve, each open a confirmation (`ConfirmSignOut`), so one stray tap
-never ends the session. Account › About › Version names the build, e.g. "1.0 (26)"
+never ends the session. Because they ask first, Sign out and Delete account… take the first tap even while
+Account's list still settles after a fling (`tappingWhileSettling`); Compose otherwise spends that tap stopping
+the scroll, so a fling down to Sign out needed a second tap. Every other row keeps that platform rule, and clearing
+the sample, which acts at once, does too. Account › About › Version names the build, e.g. "1.0 (26)"
 (`versionWords`).
 
 The status and navigation bars follow the app's own Light/Dark/System choice from the first
@@ -1859,6 +1876,11 @@ prompt (`PromptClosed`); a lockout, a timeout or a sensor error is not. `AppMode
 - **Remove for good and Discard** keep their own lines, "Not removed. Nothing changed." and "Not discarded. Nothing changed."
 - **A finger not recognized** (the prompt ended without a match, the approval key still good): "Try again, or sign in again if
   your fingerprints changed." (`approval.not_recognized`). Before, a closed prompt said this too, or nothing.
+- **A Coach approval card's fingerprint asked inside its call** (a Card's confirm, signed by the approval key as KIFF takes it,
+  or a confirm after a vendor's sign-in): one that didn't happen (closed, timed out, not recognized) is a `SignerException` out
+  of `makeAskedCall`, never a `failed` result. `approveCoach` puts the line above on the card and reports nothing to tafs cloud,
+  so the approval still waits and Coach never hears a failure it could tell as a refusal; Approve again asks for a fresh
+  fingerprint. Only Decline answers an approval card no.
 
 **What the prompt says** is the last thing read before signing. Connecting an app names the app and
 the taf as the person knows them (`ConnectionWords.connectPrompt`, `giveKeyPrompt`): tafs cloud's
@@ -2209,6 +2231,9 @@ brings the QR back and forgets that code, so one sign-in runs at a time. A token
 person switches ways, or leaves, is ended at KIFF with its own bearer and never kept (`AppModel.takeSession`), on both ways. Signed in either way, the sheet shows
 **You're connected.**, "Let's build great things together." and **Let's go**, under the mascot (no words in the
 image), before it closes onto the app (`SignedInCelebration`). Let's go is then the one way on: the sheet's Cancel is gone.
+It turns to "You're connected." the moment the session is taken (`AppState.mode` becomes `kiff`), as Home draws under it;
+the account's own reads (its tafs, AI consent, the approval key, alerts) go on behind it, never before it. It still shows
+on every sign-in: once per account waits on tafs cloud's field.
 
 1. **The offer** (`kiff/Pairing.kt`, `PairOffer.make`): the same `kiff.pair.v1` QR as a computer, with
    `platform: "android"`, `kind: "keystore"`, `device_kind` (`android_phone` or `android_tablet`),
@@ -2412,9 +2437,13 @@ screen come with the voice route.
 The app is laid out right to left in a right-to-left language (`supportsRtl`), for Arabic and Hebrew as the global launch adds
 them. Compose mirrors the layout itself: the tablet's sidebar is on the right, rows read from the right, and a switch's on is
 on the left.
-- **Every drawable that points a way mirrors itself** (`android:autoMirrored="true"`: the chevrons Back, the calendar's previous
-  and next, and a Card row use). A `›` written as text needs nothing: Unicode mirrors it in a right-to-left line.
-  `RtlTest` keeps both rules: no directional drawable without the mirror, and no Material arrow that isn't `Icons.AutoMirrored`.
+- **Every drawable that points a way mirrors itself** (`android:autoMirrored="true"`: the calendar's previous and next, the
+  tablet sidebar's fold), **except Back.** A row's chevron isn't a drawable: it's a text caret (next point), since the mirrored
+  drawable after a taf's version line still pointed right on one Arabic phone (178, an OPPO, also after a fresh start), where
+  every text caret pointed left. Back (`ic_back`: Calendar's way back to Tafs, Coach's close, a
+  taf's page, Setup, the mission log) points left in every language, so going back reads as sliding the page away to the
+  left, right to left too. `RtlTest` keeps the rules: Back is the one directional drawable
+  without the mirror, and no Material arrow isn't `Icons.AutoMirrored`.
 - **No direction character from a server reaches an approval** (`KiffMapping.visible`): U+202A–U+202E, U+2066–U+2069,
   U+200E/U+200F and U+061C are taken out of what KIFF, a vendor, a taf or tafs cloud sends, wherever it's drawn beside an
   amount or an answer: a held call's summary, reason and Details (payee, IBAN…), the record's entries, a Card's title and
@@ -2423,6 +2452,14 @@ on the left.
   a connection's health line and its Why? (Connect apps, a site's row), a notification's title and body, and the watch's Needs you; and every line `KiffMapping` builds from a server
   value: a vendor's quoted message, a tool's or vendor's name in words, and a taf's name, job and status lines. So a payee name can't make an amount or an IBAN
   beside it look reordered. Any other control character is a space; right-to-left letters stay (as iOS's #1547).
+- **A notification reads in the language's direction** (`push/directed`): the phone draws its title and text with no
+  paragraph direction of the app's, so in a right-to-left language each that holds a right-to-left letter (bidi class R or
+  AL) starts with a right-to-left mark (U+200F), put back after tafs cloud's own direction characters are taken out. A line
+  that starts with a name, a figure or "taf" then still reads right to left, as tafs cloud does for an iPhone's alert
+  (`inDirectionFor`); a line with no such letter, such as a taf's English name alone ("Refunds!"), stays as it is. It goes
+  paragraph by paragraph: a body with a newline, or any other paragraph separator (bidi class B), marks each paragraph by its
+  own letters, so an English first line and an Arabic second line in `bigText` each read their way. `RtlLinesFlowTest` runs
+  the shared cases (contracts/flows/rtl-lines.json) against it; their `open` cases aren't decided yet.
 - **A value inside a right-to-left line is set apart** (`Res.isolated`): in Arabic, Hebrew and the other right-to-left
   languages, each text value `Res.s` and `Res.p` fill in is wrapped in U+2068 … U+2069 with its own direction characters
   taken out, so a Latin name or an amount keeps its direction without turning the sentence (as iOS's #1557). Left to
@@ -2433,9 +2470,31 @@ on the left.
 - **Each line reads in its own words' direction** (`TextDirection.Content` in `scaled` and the type scale), as Android's own
   text does: an English name, a ticket number or a chat in English stays in order on a right-to-left screen, and lines in
   the screen's language follow it. Such an English line sits at its own start (the left), as on the web with `dir="auto"`.
-  Home's headline and its Needs you line are the exception (`inScreenDirection`: the layout's direction, `TextDirection.Rtl` or `Ltr`): they're tafs
-  cloud's lines in the app's language, and one may start with a figure or "taf" ("1 taf يعمل."), which would otherwise lay
+  Home's headline, its Needs you line and its "+ New taf" are the exception (`inScreenDirection`: the layout's direction, `TextDirection.Rtl` or `Ltr`): they're
+  lines in the app's language, and one may start with a figure, "+" or "taf" ("1 taf يعمل."), which would otherwise lay
   an Arabic line out left to right.
+- **A closed disclosure points along the line** (`disclosure`, `Directions.disclosure`): bidi doesn't mirror a text arrow, so
+  the "worked" line, Coach's details, a key's details and how a Card counts draw "▸" left to right and "◂" right to left, as
+  the right-to-left languages' own words do; open, it's "▾". `RtlTest` refuses a "▸" written in a view.
+- **A row's chevron points towards the line's end** (`forward`, `Directions.forward`/`back`): "›" left to right, "‹" right to
+  left, for every row and line that opens something (Files, a brief's evidence, a record's case, Home's jobs, a taf's version
+  line and its Card line) and the split view's fold handle, written as the plain glyph and chosen from the screen's direction
+  as it's drawn, so it turns when the language changes on an open page (`TafHeadTest`). After words on the same line Android draws it as written. Alone in its own
+  text it would be laid out in the screen's direction and drawn mirrored (177's "‹" on Home's rows showed as "›" on an Arabic
+  phone), so a lone caret goes through `Caret`, which lays it out left to right. No direction marks: on the emulator a "‹"
+  between left-to-right marks, or in an isolate, was drawn as "›" after Arabic words (a probe of 15 forms). A way back
+  written as text ("‹ Brief", `goBack`) points left in every language, as Back does; an arrow to the next thing (`arrow`) is
+  "→" left to right and "←" right to left. `RtlTest` refuses a caret or an arrow written in a view's string and a lone caret
+  outside `Caret`. The shared words keep their carets as written ("3 tafs ›", "Account › Devices", "‹ Back"); in a
+  right-to-left language `Res.s`/`Res.p` make every one "‹", pointing left (`Res.chevrons`), never in a value set into them.
+- **A Coach card's lines sit on the screen's side** (`inScreenDirection`): an access approval card's lines (KIFF's words,
+  `ProfileWordsLines`, the connection's text, what the fingerprint signs), a draft's Card lines (`DraftCardsView`), and a
+  question card's lines and its answer (`QuestionsCard`) take the screen's direction, never their own first letter. So
+  "Open a page: يفتح صفحات على aemet.es." reads right to left with its parts in order, and a site typed as an answer sits at the
+  right in Arabic, as an Arabic answer does (177 on an Arabic phone). `RtlCardLinesTest` runs the shared rtl-lines flow's
+  `align` cases on them.
+- **Account's rows read in the screen's direction** (`Action`, `Value`): a row that is a Latin name alone ("Chrome") starts at
+  the start of a right-to-left list, and a short value ("متوقف") never breaks mid-word beside a long label: the label wraps.
 - **What's drawn, slid or dragged by hand mirrors too** (`design/Directions`): Compose mirrors a layout, but not a
   `drawBehind`'s coordinates, a slide's pixels or a drag's delta, which are always from the left. So a job's colour edge is
   on the start side, the Card's ring at the top end corner, and Coach comes in from the end edge (the left, in right to

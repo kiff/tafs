@@ -957,8 +957,8 @@
     <string name="common_copy">ចម្លង</string>
     <string name="common_could_not_read_why">មិនអាចអាន %1$s បានទេ៖ %2$s</string>
     <string name="common_details">ព័ត៌មានលម្អិត</string>
-    <string name="common_didnt_go_through">%1$s មិនបានជោគជ័យទេ។ %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s មិនបានជោគជ័យទេ៖ វាមិនត្រូវបានបញ្ជាក់ទេ។</string>
+    <string name="common_didnt_go_through">“%1$s” មិនបានជោគជ័យទេ។ %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">“%1$s” មិនបានជោគជ័យទេ៖ វាមិនត្រូវបានបញ្ជាក់ទេ។</string>
     <string name="common_done">រួចរាល់</string>
     <string name="common_hide_the_list">លាក់បញ្ជី</string>
     <string name="common_less">តិចជាង</string>
@@ -2465,6 +2465,7 @@
     <string name="settings_find_time_zone">ស្វែងរកល្វែងម៉ោង</string>
     <string name="settings_kiff_account">គណនី KIFF</string>
     <string name="settings_language_device">ភាសារបស់ %1$s នេះ</string>
+    <string name="settings_language_direction_next_open">ពាក្យផ្លាស់ប្តូរឥឡូវនេះ។ ប្លង់នឹងប្តូរទិសនៅពេលអ្នកបើក tafs លើកក្រោយ។</string>
     <string name="settings_language_title">ភាសា</string>
     <string name="settings_legal">ផ្លូវច្បាប់</string>
     <string name="settings_legal_in_english">%1$s (ជាភាសាអង់គ្លេស)</string>

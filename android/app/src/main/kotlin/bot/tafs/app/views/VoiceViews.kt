@@ -21,6 +21,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.testTag
+import bot.tafs.app.design.inScreenDirection
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -109,6 +111,11 @@ fun VoiceCallScreen(ui: VoiceUi, tafName: String?, onStop: () -> Unit, onHangUp:
       minutesLine(call)?.takeIf { !over }?.let {
         Spacer(Modifier.height(6.dp))
         Text(it, style = scaled(13, color = Theme.soft), textAlign = TextAlign.Center)
+      }
+      // tafs cloud's line where a call in the app's language may go badly, as it is (docs/voice.md).
+      call.languageLine?.takeIf { !over }?.let {
+        Spacer(Modifier.height(10.dp))
+        Text(it, style = scaled(14, color = Theme.amberText).inScreenDirection(), textAlign = TextAlign.Center, modifier = Modifier.testTag("voice-language-line"))
       }
       Spacer(Modifier.weight(1f))
       Box(

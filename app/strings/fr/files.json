@@ -9,7 +9,7 @@
   "files.by_taf": "Par taf",
   "files.delete_body": "Il disparaît de Fichiers pour tout le monde sur ce compte, tout de suite. C'est définitif.",
   "files.delete_now": "Supprimer maintenant",
-  "files.delete_question": "Supprimer « {name} » maintenant ?",
+  "files.delete_question": "Supprimer « {name} » maintenant ?",
   "files.deleted": "Supprimé pour tout le monde",
   "files.download": "Télécharger",
   "files.empty": "Rien pour l'instant. Quand un taf crée un rapport, une feuille ou un document pendant une exécution, il est conservé ici 30 jours, pour que tout le monde sur ce compte puisse l'ouvrir, l'enregistrer ou le partager.",

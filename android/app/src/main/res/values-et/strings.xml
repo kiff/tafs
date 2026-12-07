@@ -990,8 +990,8 @@
     <string name="common_copy">Kopeeri</string>
     <string name="common_could_not_read_why">%1$s: lugemine ebaõnnestus. %2$s</string>
     <string name="common_details">Üksikasjad</string>
-    <string name="common_didnt_go_through">%1$s: ei õnnestunud. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s: ei õnnestunud, seda ei kinnitatud.</string>
+    <string name="common_didnt_go_through">„%1$s” ei õnnestunud. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">„%1$s” ei õnnestunud: seda ei kinnitatud.</string>
     <string name="common_done">Valmis</string>
     <string name="common_hide_the_list">Peida loend</string>
     <string name="common_less">Vähem</string>
@@ -2537,6 +2537,7 @@
     <string name="settings_find_time_zone">Leia ajavöönd</string>
     <string name="settings_kiff_account">KIFFi konto</string>
     <string name="settings_language_device">Seadme keel (%1$s)</string>
+    <string name="settings_language_direction_next_open">Sõnad muutuvad kohe. Paigutus pöördub, kui avad tafsi järgmine kord.</string>
     <string name="settings_language_title">Keel</string>
     <string name="settings_legal">Õigusalane teave</string>
     <string name="settings_legal_in_english">%1$s (inglise keeles)</string>

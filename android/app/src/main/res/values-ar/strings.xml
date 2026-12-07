@@ -1122,8 +1122,8 @@
     <string name="common_copy">نسخ</string>
     <string name="common_could_not_read_why">تعذّرت قراءة %1$s: %2$s</string>
     <string name="common_details">التفاصيل</string>
-    <string name="common_didnt_go_through">لم يتم %1$s. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">لم يتم %1$s: لم يتم التأكيد.</string>
+    <string name="common_didnt_go_through">لم يكتمل «⁨%1$s⁩». %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">لم يكتمل «⁨%1$s⁩»: لم يتم التأكيد.</string>
     <string name="common_done">تم</string>
     <string name="common_hide_the_list">إخفاء القائمة</string>
     <string name="common_less">أقل</string>
@@ -1885,11 +1885,11 @@
     <string name="home_try_with_coach">جرّبه مع Coach</string>
     <plurals name="home_working">
         <item quantity="zero">لا taf يعمل.</item>
-        <item quantity="one">taf واحد يعمل.</item>
-        <item quantity="two">taf اثنان يعملان.</item>
-        <item quantity="few">%1$s tafs تعمل.</item>
-        <item quantity="many">%1$s taf يعمل.</item>
-        <item quantity="other">%1$s taf يعمل.</item>
+        <item quantity="one">هناك taf واحد يعمل.</item>
+        <item quantity="two">هناك اثنان من الـ tafs يعملان.</item>
+        <item quantity="few">هناك %1$s tafs تعمل.</item>
+        <item quantity="many">هناك %1$s taf يعمل.</item>
+        <item quantity="other">هناك %1$s taf يعمل.</item>
     </plurals>
     <string name="home_your_tafs">tafs لديك</string>
     <string name="kiff_asking_kiff">جارٍ سؤال KIFF: %1$s…</string>
@@ -2825,6 +2825,7 @@
     <string name="settings_find_time_zone">ابحث عن منطقة زمنية</string>
     <string name="settings_kiff_account">حساب KIFF</string>
     <string name="settings_language_device">لغة هذا الجهاز (%1$s)</string>
+    <string name="settings_language_direction_next_open">تتغيّر الكلمات الآن. ويتغيّر اتجاه التخطيط في المرة القادمة التي تفتح فيها tafs.</string>
     <string name="settings_language_title">اللغة</string>
     <string name="settings_legal">قانوني</string>
     <string name="settings_legal_in_english">%1$s (بالإنجليزية)</string>

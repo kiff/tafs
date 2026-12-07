@@ -1056,8 +1056,8 @@
     <string name="common_copy">Kopijuoti</string>
     <string name="common_could_not_read_why">Nepavyko nuskaityti (%1$s): %2$s</string>
     <string name="common_details">Išsamiau</string>
-    <string name="common_didnt_go_through">Nepavyko (%1$s). %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">Nepavyko (%1$s): nepatvirtinta.</string>
+    <string name="common_didnt_go_through">„%1$s“ nepavyko. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">„%1$s“ nepavyko: nepatvirtinta.</string>
     <string name="common_done">Atlikta</string>
     <string name="common_hide_the_list">Slėpti sąrašą</string>
     <string name="common_less">Mažiau</string>
@@ -2681,6 +2681,7 @@
     <string name="settings_find_time_zone">Rasti laiko juostą</string>
     <string name="settings_kiff_account">KIFF paskyra</string>
     <string name="settings_language_device">Šio įrenginio (%1$s) kalba</string>
+    <string name="settings_language_direction_next_open">Žodžiai pasikeičia dabar. Išdėstymas apsivers, kai kitą kartą atidarysite tafs.</string>
     <string name="settings_language_title">Kalba</string>
     <string name="settings_legal">Teisinė informacija</string>
     <string name="settings_legal_in_english">%1$s (anglų kalba)</string>

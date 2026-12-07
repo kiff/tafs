@@ -1,0 +1,40 @@
+{
+  "about": "What tafs cloud answers about the first-run welcome, written by runtime/test/welcome.test.ts from its own handler, read by the apps. Write it again with UPDATE_CONTRACTS=1; never by hand.",
+  "cases": [
+    {
+      "name": "a person who hasn't seen it",
+      "method": "GET",
+      "path": "/v1/me/welcome",
+      "status": 200,
+      "body": {
+        "welcome": {
+          "show": true
+        }
+      }
+    },
+    {
+      "name": "they tap Let's go",
+      "method": "POST",
+      "path": "/v1/me/welcome",
+      "status": 200,
+      "body": {
+        "welcome": {
+          "show": false,
+          "seen_at": "2026-12-06T21:00:00.000Z"
+        }
+      }
+    },
+    {
+      "name": "a later sign-in, on any device",
+      "method": "GET",
+      "path": "/v1/me/welcome",
+      "status": 200,
+      "body": {
+        "welcome": {
+          "show": false,
+          "seen_at": "2026-12-06T21:00:00.000Z"
+        }
+      }
+    }
+  ]
+}

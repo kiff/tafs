@@ -107,7 +107,7 @@ final class DevicesTests: XCTestCase {
         XCTAssertTrue(deletes().isEmpty)
         // Said, never silent: a key that couldn't sign says why, and a closed prompt that it wasn't confirmed.
         let what = Words.Settings.Devices.signOutPrompt(device: try XCTUnwrap(phone.name))
-        XCTAssertEqual(model.devicesError?.hasPrefix(what + " didn't go through."), true, model.devicesError ?? "")
+        XCTAssertEqual(model.devicesError?.hasPrefix("“" + what + "” didn't go through."), true, model.devicesError ?? "")
         signer.refuse = false
         signer.throwing = LAError(.userCancel)
         let cancelled = await model.removeDevice(phone)

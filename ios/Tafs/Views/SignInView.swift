@@ -305,6 +305,8 @@ enum SignInArt {
 
 /// The bar's Account tab: the plan, the account and its settings.
 struct SettingsView: View {
+    /// The language picked in the app, so the line about its direction shows as soon as it's picked.
+    @AppStorage(AppLanguage.key) private var chosenLanguage = ""
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var signingIn = false

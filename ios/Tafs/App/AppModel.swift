@@ -4695,7 +4695,7 @@ final class AppModel: ObservableObject {
         }
     }
 
-    static let notEveryStartPaused = Words.Setup.notEveryPaused
+    static var notEveryStartPaused: String { Words.Setup.notEveryPaused }
 
     /// The places tafs cloud delivers its results to itself, set at once (`PUT …/results`).
     @discardableResult
@@ -4951,7 +4951,7 @@ final class AppModel: ObservableObject {
                                  note: Self.sampleCreditsNote)
     }
 
-    static let sampleCreditsNote = Words.Sample.Credits.note
+    static var sampleCreditsNote: String { Words.Sample.Credits.note }
 
     /// The sample's balance, as tafs cloud words it, the same as Android's: Solo, about half the
     /// period's credits left.
@@ -5202,10 +5202,10 @@ final class AppModel: ObservableObject {
         return nil
     }
 
-    static let readBalanceFirst = Words.Card.limitRaisedReadBalanceAgain
-    static let noRaise = Words.Card.limitCanNotRaisedRight
-    static let limitChanged = Words.Usage.limitChanged
-    static let limitCeiling = Words.Usage.limitCeiling
+    static var readBalanceFirst: String { Words.Card.limitRaisedReadBalanceAgain }
+    static var noRaise: String { Words.Card.limitCanNotRaisedRight }
+    static var limitChanged: String { Words.Usage.limitChanged }
+    static var limitCeiling: String { Words.Usage.limitCeiling }
 
     /// KIFF's code for a 409 refusal of a raise (`limit_changed`, `limit_ceiling`), as its
     /// `reason` or its `error`.
@@ -10852,7 +10852,7 @@ final class AppModel: ObservableObject {
                     // approves without the Face ID the card promised (the owner's emulator pass, 21 Nov).
                     // A grant for the owner's own Chrome always takes Face ID: its sites are signed under it.
                     let ownChrome = grants.first { $0.id == ask.planque?.grant }?.request.browser?.driver == "extension"
-                    let takesWindow = !ownChrome && ask.key == "window" && component.signs?.tap == true && windowAvailable
+                    let takesWindow = Self.approveIsTap(askKey: ask.key, signs: component.signs, windowAvailable: windowAvailable, ownChrome: ownChrome)
                     // The window is the taf's whose step opened it: another taf's is closed, and this step's Face ID
                     // opens this taf's own.
                     if takesWindow, kiff.window != nil, windowTaf != s.id { await closeWindow() }
@@ -11208,7 +11208,7 @@ final class AppModel: ObservableObject {
     }
 
     /// tafs cloud asked this phone to sign a message that isn't this card's: refused, nothing signed.
-    static let askNotThisCards = Words.Coach.askNotThisCards
+    static var askNotThisCards: String { Words.Coach.askNotThisCards }
 
     /// The message this card's approval may sign, rebuilt from what the phone holds: its own account, the
     /// card's grant and the digest the person was shown for the connect step; the card's draft and the
@@ -11303,6 +11303,14 @@ final class AppModel: ObservableObject {
     /// How long an approval window is asked for: KIFF takes five minutes at most, and restarts it with
     /// each approval in it.
     nonisolated static let windowSeconds: TimeInterval = 300
+
+    /// Whether Approve on a card goes as a tap inside an approval window, with no Face ID: only when tafs cloud's card says
+    /// so (`signs.takes == "tap"`), its step hints the window, this phone may hold one, and the grant isn't the owner's own
+    /// Chrome. Anything else, `takes` absent included, asks Face ID (contracts/flows/approval.json, `rule`).
+    nonisolated static func approveIsTap(askKey: String?, signs: SetupComponent.Signs?, windowAvailable: Bool, ownChrome: Bool) -> Bool {
+        !ownChrome && askKey == "window" && signs?.tap == true && windowAvailable
+    }
+
     /// Whether an approval may take a window at all: not while Coach drives the app (every confirming
     /// signature asks for Face ID then, docs/drive.md), and only with the approval key KIFF holds for
     /// this session. Otherwise the step signs as it did.
@@ -11367,6 +11375,12 @@ final class AppModel: ObservableObject {
     /// tafs cloud's and KIFF's words are read again, since each request names the new language first.
     func languageChanged() {
         objectWillChange.send()
+        // The sample's tafs are named in the language they were made in: named again in the new one.
+        if mode == .sample {
+            for i in tafs.indices {
+                if let key = templateOf[tafs[i].id], let t = TafTemplates.template(key) { tafs[i].name = t.name }
+            }
+        }
         guard mode == .kiff else { return }
         Task { await refresh() }
     }
@@ -11546,7 +11560,7 @@ final class AppModel: ObservableObject {
     }
 
     /// An approval signed earlier: connected, its Card confirmed in KIFF.
-    static let alreadyApproved = Words.Coach.alreadyApproved
+    static var alreadyApproved: String { Words.Coach.alreadyApproved }
 
     /// Whether this approval, as it reads now, was refused for the request itself: sent
     /// again unchanged it fails the same way (kiff/tafs#138). A grant planque failed can't

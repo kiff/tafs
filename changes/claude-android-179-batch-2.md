@@ -1,0 +1,2 @@
+- **Android: Let's go sends `{}` with its `POST /v1/me/welcome`, as the shared welcome flow says every app does.** It sent no body before. Nothing changes on screen.
+- **Android: a notification marks each paragraph's direction.** In a right-to-left language, a body with a newline gives each paragraph its own right-to-left mark, by its own letters, as the shared right-to-left line cases say. Before, one mark for the whole body could turn an English first line.

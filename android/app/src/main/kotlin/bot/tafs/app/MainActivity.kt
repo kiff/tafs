@@ -395,7 +395,12 @@ fun RootView(model: AppModel) {
         onSignIn = { signingIn = true },
         onSample = model::startSample,
         // The new onboarding (docs/onboarding.md, off): Continue signs in inside tafs, then the celebration.
-        signInInApp = { shown -> model.signInInApp(shown ?: model.appTermsVersion()); celebrating = true },
+        // Celebrating from the start, so the sheet comes as soon as the session is taken (state.signedIn), not after the account's
+        // whole load, which signInInApp waits for; a sign-in that fails ends it.
+        signInInApp = { shown ->
+          celebrating = true
+          try { model.signInInApp(shown ?: model.appTermsVersion()) } catch (e: Throwable) { if (!model.state.value.signedIn) celebrating = false; throw e }
+        },
         termsVersion = model::appTermsVersion,
         onSignInWithPhone = if (bot.tafs.app.views.offersPairSignIn(bot.tafs.app.model.ThisDevice.tablet)) ({ version ->
           phoneTerms = version
@@ -454,7 +459,13 @@ fun RootView(model: AppModel) {
     model, onClose = { signingInWithPhone = false; phoneTerms = null }, phoneOnly = true,
     termsVersion = phoneTerms, onTermsChanged = { phoneTermsChanged += 1 },
   )
-  if (celebrating && state.signedIn) bot.tafs.app.views.InAppSignedIn(onGo = { celebrating = false })
+  // Signed in inside tafs: the celebration only when tafs cloud says it's this person's first (docs/onboarding.md).
+  val welcome by model.welcome.collectAsState()
+  LaunchedEffect(celebrating, state.signedIn, welcome) { if (celebrating && state.signedIn && welcome == AppModel.Welcome.Unread) model.loadWelcome() }
+  LaunchedEffect(celebrating, welcome) { if (celebrating && welcome == AppModel.Welcome.Skip) celebrating = false }
+  if (celebrating && state.signedIn && welcome == AppModel.Welcome.Show) {
+    bot.tafs.app.views.InAppSignedIn(onGo = { model.welcomeSeen(); celebrating = false })
+  }
   // A version a plain tap installs (tafs cloud's `change`): what it changes and its note, with Install and Cancel, no fingerprint.
   // Dismissed any other way, it's Cancel, and the switch it began is dropped.
   val tapInstall by model.tapInstall.collectAsState()
@@ -1448,8 +1459,11 @@ internal fun TabBar(tab: Tab, state: bot.tafs.app.app.AppState, onTab: (Tab) -> 
 private fun FoldHandle(folded: Boolean, onToggle: () -> Unit) {
   Box(Modifier.width(24.dp).fillMaxHeight()) {
     Box(Modifier.align(Alignment.Center).width(1.dp).fillMaxHeight().background(Theme.line))
-    Text(
-      if (folded) "›" else "‹",
+    bot.tafs.app.design.Caret(
+      // Folded, it points the way the list comes back out; open, back towards the start it folds to.
+      (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl).let { rtl ->
+        if (folded) bot.tafs.app.design.Directions.forward(rtl) else bot.tafs.app.design.Directions.back(rtl)
+      },
       style = scaled(18, androidx.compose.ui.text.font.FontWeight.SemiBold, Theme.dim),
       modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp).size(24.dp, 44.dp)
         .clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).background(Theme.panel)

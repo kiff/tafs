@@ -2,7 +2,8 @@ import { createHash, createPublicKey, type JsonWebKeyInput, randomBytes, randomU
 import type { DoorStore } from "./doors/model.js";
 import type { Fetch, KIFFIdentity } from "./kiff.js";
 import { VOICE_CONSENT, VOICE_CONSENT_VERSION, type VoiceConsentText } from "./voice-consent.js";
-import { VOICE_REFUSAL_LINES, type VoiceRefusalLines } from "./voice-lines.js";
+import { VOICE_LANGUAGE_LOW_LINES, VOICE_REFUSAL_LINES, type VoiceRefusalLines } from "./voice-lines.js";
+import { lowQuality } from "../voice/languages.js";
 
 /**
  * A voice call with a taf (docs/voice-call.md, contracts/voice-call.json).
@@ -261,6 +262,15 @@ export function voiceRefusalLine(code: string, lang: string): string | undefined
 }
 
 /**
+ * The line a call's start carries where a call in the app's language may go badly (languages.ts says `low`), in that
+ * language, else English; undefined elsewhere, and the start then carries none.
+ */
+export function voiceLanguageLine(lang: string): string | undefined {
+  if (!lowQuality(lang)) return undefined;
+  return VOICE_LANGUAGE_LOW_LINES[lang] ?? VOICE_LANGUAGE_LOW_LINES.en;
+}
+
+/**
  * POST /v1/tafs/{id}/voice/session {lang, car?}: every check, then the call's KIFF session, then the ticket. One call
  * is open per account at a time: a conditional write, so two at once open one. A refusal carries its sentence in the
  * app's language as `line` where it has one (voiceRefusalLine), beside its code and English error.
@@ -330,6 +340,7 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
   return {
     call, url: config.relayURL, ticket, voice_session: token, max_seconds: maxSeconds, day_left_seconds: dayLeft, expires_at: record.expires_at,
     included_seconds_left: hold.included_seconds_left, credits_per_minute: hold.credits_per_minute,
+    ...(voiceLanguageLine(input.lang) ? { language_line: voiceLanguageLine(input.lang) } : {}),
   };
 }
 

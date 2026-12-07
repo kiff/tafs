@@ -100,6 +100,15 @@ fails when one differs from what the generator writes, and CI runs it.
 - a count has the plural forms its language needs, and `other`;
 - a shipped language's line isn't left in English, unless `same_as_english.json` keeps it, on purpose (a name, a
   unit, a line that is only its values, a word the language shares), and a line kept there still is English;
+- in a language not written in Latin letters (ar, he, ur, hi, ja, zh-Hant and the rest in `latin_words.json`), every
+  Latin word in a line is a kept name or example (`all`) or a word that language keeps on purpose, so a single English
+  word ("key", "card") left in a translated line fails; a kept word no line writes any more leaves the list;
+- `common.didnt_go_through` and its `_unconfirmed` line quote `{what}` in the language's own marks (the prompt or title
+  that didn't go through, whatever its grammar), isolated in ar, he and ur;
+- in fr, the space before `:` is a no-break space (U+00A0), and the one before `;`, `?` and `!` and inside « » a narrow
+  no-break space (U+202F), so a line never breaks before its mark or strands a «;
+- in ar, he and ur, a line writes "›" or "‹" only where English writes it: "›" and "‹" mirror with the text, so a
+  path stays "Account › Devices" and a Back stays "‹ Back";
 - a line that is exactly a glossary term is that term in every language
   (`docs/languages.md`, Terms), or its plural where the line names a group, as the Record's
   "Done" filter does beside "Held" and "Refused" (`TERM_AS_PLURAL` in the test).

@@ -957,8 +957,8 @@
     <string name="common_copy">복사</string>
     <string name="common_could_not_read_why">%1$s을(를) 읽지 못했습니다: %2$s</string>
     <string name="common_details">자세히</string>
-    <string name="common_didnt_go_through">%1$s이(가) 처리되지 않았습니다. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s이(가) 처리되지 않았습니다: 확인되지 않았습니다.</string>
+    <string name="common_didnt_go_through">“%1$s”이(가) 처리되지 않았습니다. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">“%1$s”이(가) 처리되지 않았습니다: 확인되지 않았습니다.</string>
     <string name="common_done">완료</string>
     <string name="common_hide_the_list">목록 숨기기</string>
     <string name="common_less">간단히</string>
@@ -2465,6 +2465,7 @@
     <string name="settings_find_time_zone">시간대 찾기</string>
     <string name="settings_kiff_account">KIFF 계정</string>
     <string name="settings_language_device">이 %1$s의 언어</string>
+    <string name="settings_language_direction_next_open">문구는 지금 바뀝니다. 레이아웃은 다음에 tafs를 열 때 바뀝니다.</string>
     <string name="settings_language_title">언어</string>
     <string name="settings_legal">법적 고지</string>
     <string name="settings_legal_in_english">%1$s(영어)</string>

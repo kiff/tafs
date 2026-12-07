@@ -487,6 +487,33 @@ export const en = {
   // A run or chat refused because it's halted: the taf on its own, or the whole account (Coach's included).
   refusal_halted_taf: "This taf is halted: nothing of it runs until it's resumed.",
   refusal_halted_account: "Your account is halted: none of your tafs runs, Coach included, until it's resumed.",
+  // A taf's item, as every app draws it: tafs cloud's word for its state, "Item" when the taf names no kind, whose words
+  // the card holds, and how many of its steps are done.
+  item_state_done: "Done",
+  item_state_in_progress: "In progress",
+  item_state_failed: "Failed",
+  item_kind_label: "Item",
+  item_source: (taf: string) => `by ${taf}`,
+  item_steps_line: (done: number, count: number, _form: Intl.LDMLPluralRule) => `${done} of ${count} done`,
+  // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
+  refusal_switching: "This taf is switching versions: it runs again once the switch is done or cancelled.",
+  refusal_run_changed: "This chat changed meanwhile. Read it again and send your message once more.",
+  // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
+  version_by_coach: "By Coach mode",
+  version_by_you: "By you",
+  version_by_someone: "By someone on your account",
+  version_first_note: "As it was set up",
+  // Why version n can't go live: what's in the way, whole lines each (a waiting one says its call is withdrawn), and while it's being stopped.
+  version_blocked_one_waiting: (n: number) => `Version ${n} can't go live while a task waits on your answer. Stop it and install, or wait until it's done. Stopping it withdraws the call it's waiting on, and its message won't run.`,
+  version_blocked_one_scheduled: (n: number) => `Version ${n} can't go live while its scheduled run is at work. Stop it and install, or wait until it's done.`,
+  version_blocked_one_running: (n: number) => `Version ${n} can't go live while a task is at work. Stop it and install, or wait until it's done.`,
+  version_blocked_many_waiting: (n: number, count: number, _form: Intl.LDMLPluralRule) => `Version ${n} can't go live while ${count} tasks are going, one waiting on your answer. Stop them and install, or wait until they're done. Stopping them withdraws the call one is waiting on, and its message won't run.`,
+  version_blocked_many_running: (n: number, count: number, _form: Intl.LDMLPluralRule) => `Version ${n} can't go live while ${count} tasks are at work. Stop them and install, or wait until they're done.`,
+  version_stopping_one_waiting: (n: number) => `Version ${n} isn't installed yet: a task waits on your answer and hasn't stopped. Try again in a moment.`,
+  version_stopping_one_scheduled: (n: number) => `Version ${n} isn't installed yet: its scheduled run is at work and hasn't stopped. Try again in a moment.`,
+  version_stopping_one_running: (n: number) => `Version ${n} isn't installed yet: a task is at work and hasn't stopped. Try again in a moment.`,
+  version_stopping_many_waiting: (n: number, count: number, _form: Intl.LDMLPluralRule) => `Version ${n} isn't installed yet: ${count} tasks are going, one waiting on your answer, and they haven't stopped. Try again in a moment.`,
+  version_stopping_many_running: (n: number, count: number, _form: Intl.LDMLPluralRule) => `Version ${n} isn't installed yet: ${count} tasks are at work and haven't stopped. Try again in a moment.`,
   work_paused: "Paused",
   work_from_chat: "Works from its chat",
   // A taf with no schedule and an open door: its doors start it too.
@@ -676,6 +703,9 @@ export const en = {
   case_edit: "Edit",
   case_reply_myself: "Reply myself",
   case_close: "Close",
+  case_messages_cut: (n: number) => `Older messages no longer kept on this case: ${n}`,
+  case_unrecorded: "A reply went out that couldn't be saved to this case, so it isn't shown here.",
+  case_knock_gone: "Nobody answered this message, and it can no longer be paired or acted on from here. You can close it.",
   case_archive: "Archive",
   case_keep: "Keep",
   case_undo: "Undo",
@@ -952,7 +982,7 @@ export const en = {
   door_proven_line: "Mail from someone you haven't paired runs the taf when their address is proven. Automatic mail never does, and each address gets at most 3 a day.",
   door_proven_prompt: "Let this taf answer anyone whose address is proven",
   door_replies_title: "Sends its replies by itself",
-  door_replies_line: "Replies go out without waiting for you. A reply that links a document, names an app or names another sender still waits.",
+  door_replies_line: (n: number) => `Replies to your paired senders go out without waiting for you, up to ${n} a day. Replies to anyone else, and any over the day's limit, wait for you. So does a reply that links a document, names an app or names another sender.`,
   door_replies_prompt: "Let this taf send its replies by itself",
   // The owner's mails about a door's reply (doors.ts: answered, and held for them) and why a reply was held (guard.ts).
   // Every argument arrives one line and with its links inactive.

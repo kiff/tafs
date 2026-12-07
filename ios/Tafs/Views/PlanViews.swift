@@ -10,10 +10,10 @@ struct BuyCreditsView: View {
         BuyCreditsContent(purchases: model.purchases, done: { dismiss() }).environmentObject(model)
     }
 
-    static let title = Words.Usage.buy
-    static let explain = Words.Billing.packAddsCreditsOnceNever
+    static var title: String { Words.Usage.buy }
+    static var explain: String { Words.Billing.packAddsCreditsOnceNever }
     /// What credits buy, above what packs are for.
-    static let creditsBuy = Words.Billing.creditsBuy
+    static var creditsBuy: String { Words.Billing.creditsBuy }
 }
 
 private struct BuyCreditsContent: View {
@@ -143,8 +143,8 @@ struct AskAdminView: View {
         }
     }
 
-    static let forRaise = Words.Billing.Ask.lineRaise
-    static let forPack = Words.Billing.Ask.linePack
+    static var forRaise: String { Words.Billing.Ask.lineRaise }
+    static var forPack: String { Words.Billing.Ask.linePack }
 }
 
 /// Declining a member's request, with a note they'll read.

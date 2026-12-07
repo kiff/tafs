@@ -1,5 +1,6 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.forward
 import android.content.ClipData
 import android.content.ContentValues
 import android.content.Context
@@ -157,7 +158,7 @@ internal fun TafFilesEntry(tafCloudId: String?, modifier: Modifier = Modifier) {
 @Composable
 private fun FilesRow(meta: String, modifier: Modifier, onOpen: () -> Unit) {
   Column(modifier.fillMaxWidth().heightIn(min = 48.dp).tapping(onClick = onOpen).padding(horizontal = 12.dp, vertical = 8.dp)) {
-    Text("${Words.Files.title} ›", style = scaled(16, color = Theme.ink))
+    Text("${Words.Files.title} ${forward()}", style = scaled(16, color = Theme.ink))
     Text(meta, style = scaled(13, color = Theme.dim))
   }
 }
@@ -189,7 +190,7 @@ internal fun ChatFiles(session: String) {
           Text(shownName(file), style = scaled(14, FontWeight.SemiBold, Theme.ink), maxLines = 2)
           Text("${FileNames.type(file)} · ${sizeWords(context, file)}", style = scaled(12, color = Theme.dim))
         }
-        Text("›", style = scaled(16, color = Theme.dim))
+        bot.tafs.app.design.Caret(forward(), scaled(16, color = Theme.dim))
       }
     }
     FileGroups.keptUntil(its)?.let { Text(Words.Files.keptUntil(shownDate(it)), style = scaled(12, color = Theme.amberText)) }
@@ -390,7 +391,7 @@ private fun FileScreen(detail: FileDetail, state: FilesState, act: FilesActions,
       Detail(Words.Files.whoSees, Words.Files.everyone)
       Detail(Words.Files.goesAway, Words.Files.goesOn(shownDate(file.expires)), Theme.amberText)
     }
-    act.seeInChat?.takeIf { file.chat != null }?.let { see -> FileButton("${Words.Files.seeInChat} ›", Theme.panel, Theme.ink, Modifier.fillMaxWidth()) { see(file) } }
+    act.seeInChat?.takeIf { file.chat != null }?.let { see -> FileButton("${Words.Files.seeInChat} ${forward()}", Theme.panel, Theme.ink, Modifier.fillMaxWidth()) { see(file) } }
     // It only asks; the question's Delete now is what deletes. Both are marked, so Coach driving the app never taps either.
     FileButton(Words.Files.deleteNow, Theme.panel, Theme.no, Modifier.fillMaxWidth().padding(top = 12.dp).confirms()) { act.askDelete(file) }
   }

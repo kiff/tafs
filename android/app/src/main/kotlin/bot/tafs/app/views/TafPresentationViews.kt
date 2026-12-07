@@ -1,5 +1,6 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.forward
 import bot.tafs.app.design.tapping
 import bot.tafs.app.model.Words
 import bot.tafs.app.drive.confirms
@@ -178,7 +179,7 @@ internal fun ConnectedToolsRing(taf: Taf, state: AppState, actions: TafActions, 
           Eyebrow(Words.Taf.Workflow.title)
           Text(words, style = scaled(14, color = Theme.soft))
         }
-        TextButton({ chosen = null; onActivity(app.stats.activityQuery) }, enabled = app.actions.isNotEmpty()) { Text(app.stats.words + " ›", color = if (app.stats.complete) Theme.amberText else Theme.no) }
+        TextButton({ chosen = null; onActivity(app.stats.activityQuery) }, enabled = app.actions.isNotEmpty()) { Text(app.stats.words + " " + forward(), color = if (app.stats.complete) Theme.amberText else Theme.no) }
         if (state.manages(taf.id)) {
           improve?.let { TextButton({ chosen = null; it(taf.id) }) { Text(Words.Taf.App.addActions, color = Theme.amberText) } }
           var confirming by remember { mutableStateOf(false) }

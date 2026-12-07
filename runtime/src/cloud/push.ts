@@ -117,6 +117,8 @@ export function sendNotification(sender: Sender, device: Device, n: Notification
  * doubled. An isolate or embedding stays whole, with its closing character: the mark before it decides the direction.
  */
 const LEADING_MARKS = /^[\u061c\u200e\u200f]+/u;
+/** A paragraph separator (bidi class B), kept as a part of its own when a line is split at it. */
+const PARAGRAPH_SEPARATOR = /([\n\r\u001c-\u001e\u0085\u2029])/u;
 
 /** A letter of a script written right to left: only a line that has one is marked, so a taf named "Refunds!" alone keeps its "!" at the end. */
 const RIGHT_TO_LEFT_LETTER = /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Samaritan}\p{Script=Mandaic}\p{Script=Adlam}\p{Script=Hanifi_Rohingya}]/u;
@@ -142,10 +144,10 @@ export function rightToLeft(lang: string): boolean {
 export function inDirectionFor(device: Device, n: Notification): Notification {
   const aps = n.payload.aps as Record<string, unknown> | undefined;
   if (device.platform === "android" || n.kind !== "alert" || !aps || !rightToLeft(deviceLang(device))) return n;
-  const mark = (s: unknown) => {
-    if (typeof s !== "string" || !RIGHT_TO_LEFT_LETTER.test(s)) return s;
-    return `\u200f${s.replace(LEADING_MARKS, "")}`;
-  };
+  // Each paragraph on its own: a newline or any other paragraph separator (bidi class B) starts a new one, which iOS lays out
+  // by its own first strong letter, so a Latin first paragraph would leave an Arabic second one unmarked.
+  const paragraph = (p: string) => (RIGHT_TO_LEFT_LETTER.test(p) ? `\u200f${p.replace(LEADING_MARKS, "")}` : p);
+  const mark = (s: unknown) => (typeof s === "string" ? s.split(PARAGRAPH_SEPARATOR).map((p, i) => (i % 2 ? p : paragraph(p))).join("") : s);
   const a = aps.alert;
   const alert = typeof a === "string"
     ? mark(a)

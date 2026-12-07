@@ -990,8 +990,8 @@
     <string name="common_copy">Kopyala</string>
     <string name="common_could_not_read_why">%1$s okunamadı: %2$s</string>
     <string name="common_details">Ayrıntılar</string>
-    <string name="common_didnt_go_through">%1$s gerçekleşmedi. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s gerçekleşmedi: onaylanmadı.</string>
+    <string name="common_didnt_go_through">“%1$s” gerçekleşmedi. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">“%1$s” gerçekleşmedi: onaylanmadı.</string>
     <string name="common_done">Tamam</string>
     <string name="common_hide_the_list">Listeyi gizle</string>
     <string name="common_less">Daha az</string>
@@ -2537,6 +2537,7 @@
     <string name="settings_find_time_zone">Saat dilimi bul</string>
     <string name="settings_kiff_account">KIFF hesabı</string>
     <string name="settings_language_device">Bu %1$s cihazının dili</string>
+    <string name="settings_language_direction_next_open">Sözcükler hemen değişir. Düzen, tafs\'ı bir sonraki açışınızda döner.</string>
     <string name="settings_language_title">Dil</string>
     <string name="settings_legal">Yasal</string>
     <string name="settings_legal_in_english">%1$s (İngilizce)</string>
