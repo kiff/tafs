@@ -1980,6 +1980,10 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // Setup's word that the taf's tools can't find its work (kiff/tafs#138): no
   // running schedule and no first run; the owner hands it work in its chat.
   const unscheduled = body.unscheduled === true;
+  // A job at set times on its own (a reminder, a summary of what it reads): it runs at each time it was agreed, with no
+  // read that lists work to check first, so the AI wakes at every firing, at most once an hour (timedEnough).
+  const timed = body.timed === true;
+  if (timed && unscheduled) throw new HTTPError(400, "a timed job runs at its times: leave unscheduled out");
   // What it does, from Coach's result: one line, never a reason to refuse the taf.
   const summary = body.summary === undefined ? undefined : oneLine(str(body.summary), MAX_SUMMARY);
   // Its job: its own, as Coach drafted it (kiff/tafs#476), with no `job` or `job: "custom"`,
@@ -2021,6 +2025,8 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     // runs only when there is something new. The first check hands it the queue that's there (`first: "all"`).
     if (unscheduled) {
       if (body.check !== undefined) throw new HTTPError(400, "a taf that works from its chat checks nothing on a schedule: leave check out");
+    } else if (timed) {
+      if (body.check !== undefined) throw new HTTPError(400, "a timed job wakes at its times and checks nothing first: leave check out");
     } else {
       if (body.check === undefined) throw new HTTPError(400, CHECK_NEEDED);
       try { workCheck = checkOf(body.check, tools); } catch (err) { throw new HTTPError(400, (err as Error).message); }
@@ -2040,6 +2046,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // A taf that works from its chat keeps a schedule that is off; one of its own with none is given a calm one.
   const cron = body.cron === undefined ? job.cron || "0 9 * * 1-5" : str(body.cron).trim();
   if (!calmEnough(cron)) throw new HTTPError(400, "a taf runs at most every 15 minutes");
+  if (timed && (body.cron === undefined || !timedEnough(cron))) throw new HTTPError(400, "a timed job says its times (cron), at most once an hour: one minute in its cron, such as 0 9 * * 1-5");
   const timezone = body.timezone === undefined ? me.timeZone ?? "UTC" : str(body.timezone).trim();
   const notesText = body.notes === undefined ? undefined : str(body.notes).trim();
   if (notesText !== undefined && notesText.length > MEMORY.maxNotes) {
@@ -12132,6 +12139,15 @@ function zoned(t: string, zone: string): string {
  * between the minutes it fires at, including the one across the hour, is at
  * least 15. Steps and lists are expanded first, so equivalent forms agree.
  */
+/**
+ * Whether a timed job's cron fires at most once an hour (one minute in its minute field): with no check first, its AI wakes at
+ * every firing, so it fires at most 24 times a day.
+ */
+export function timedEnough(cron: string): boolean {
+  const fields = cron.trim().split(/\s+/);
+  return fields.length === 5 && minutes(fields[0] ?? "")?.length === 1;
+}
+
 export function calmEnough(cron: string): boolean {
   const fields = cron.trim().split(/\s+/);
   if (fields.length !== 5) return false;
@@ -14479,7 +14495,7 @@ async function sendingCheck(tenant: string, agent: string | undefined, tools: st
  * (kiff/tafs#476): `summary`, `kickoff`, `instructions`, and `cron` with the `check` its schedule reads first, or `unscheduled`. A `job` naming
  * one of the five starter jobs is refused (makeTaf), and Coach is told why.
  */
-interface NewTaf { agent?: string; name?: string; job?: string; draft?: string; unscheduled?: boolean; summary?: string; kickoff?: string; instructions?: string; sources?: unknown; cron?: string; check?: unknown; disclose?: unknown; writes_for?: unknown; browse?: unknown; tools?: string[]; recipe?: unknown }
+interface NewTaf { agent?: string; name?: string; job?: string; draft?: string; unscheduled?: boolean; timed?: boolean; summary?: string; kickoff?: string; instructions?: string; sources?: unknown; cron?: string; check?: unknown; disclose?: unknown; writes_for?: unknown; browse?: unknown; tools?: string[]; recipe?: unknown }
 
 async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, tafs: Taf[], deps: Deps): Promise<ResultOutcome> {
   // Made already, by an app from before this or an earlier try: the same taf, never a second.
@@ -14504,7 +14520,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
   const me: KIFFIdentity = { tenantID: tenant, subject: access.requester.id, apiKey: false, agentID: "", capabilities: ["cards.manage"], ...(zone ? { timeZone: zone } : {}) };
   try {
     const out = await makeTaf({
-      name: taf.name, from_setup: true, draft_id: taf.draft, ...(taf.unscheduled ? { unscheduled: true } : {}),
+      name: taf.name, from_setup: true, draft_id: taf.draft, ...(taf.unscheduled ? { unscheduled: true } : {}), ...(taf.timed === true ? { timed: true } : {}),
       ...(typeof taf.job === "string" ? { job: taf.job } : {}),
       ...(typeof taf.summary === "string" ? { summary: taf.summary } : {}),
       ...(typeof taf.kickoff === "string" ? { kickoff: taf.kickoff } : {}),
