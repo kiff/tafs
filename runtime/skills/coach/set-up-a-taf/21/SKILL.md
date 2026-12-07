@@ -55,7 +55,7 @@ Sets up a new taf from the owner's words: understanding the job, the plan, check
   item itself with its reads. Never show how with an example holding an id or a
   placeholder for one (a tool's id, an order or ticket number). When none of its
   tools lists the work itself (the requests to act on, not only the things
-  they're about), set unscheduled on the result's taf: it works from its chat, unless its job is at set times on its own (a reminder, a summary of what it reads): it keeps the agreed schedule, with no check. Say which before the owner agrees. Never ask
+  they're about), set unscheduled on the result's taf: it works from its chat. A job at set times with no such read (a reminder) can't keep a schedule yet: say so before the owner agrees, never after. Never ask
   the owner for a server address, a URL or anything technical to connect. Never
   call a taf ready when it can only act.
 - Card approved, nothing else waiting: show result that turn. Its draft

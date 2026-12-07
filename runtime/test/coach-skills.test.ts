@@ -145,7 +145,7 @@ describe("Coach's skills, as files", () => {
       // own (#3, typed items), on tafs cloud's start-context line only.
       // set-up-a-taf at 2,330 (@21), 7 Dec: a choice to read a website names only a way the start's lines offer (customer
       // zero B8: a hosted browser offered in a question card to an account it isn't offered to), and a job at set times on its
-      // own keeps its schedule, said before the owner agrees (B9: a reminder agreed at 9:00 came out "works from its chat").
+      // own that can't keep a schedule yet is said before the owner agrees (B9: a reminder agreed at 9:00, then "works from its chat").
       const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2330, "connect-an-app": 2520, "draft-the-card": 3400, "name-the-tools": 2160, "a-browser-taf": 2400, "the-dial": 1920 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
@@ -496,9 +496,9 @@ describe("Coach's core", () => {
   // the build refused. A website choice names only a way the start's Hosted browser and Chrome lines say is offered.
   // Customer zero B9 (7 Dec): "Every weekday at 9:00" agreed and signed, then "works from its chat": a timed job of its own
   // keeps the schedule the owner agreed, and Coach says which before they agree.
-  it("keeps a job at set times on its schedule, and says before the owner agrees when a taf works from its chat", () => {
+  it("says before the owner agrees when a timed job will work from its chat, never after", () => {
     const setup = COACH_SKILLS.find((k) => k.name === "set-up-a-taf")!.body.replace(/\s+/g, " ");
-    expect(setup).toContain("set unscheduled on the result's taf: it works from its chat, unless its job is at set times on its own (a reminder, a summary of what it reads): it keeps the agreed schedule, with no check. Say which before the owner agrees.");
+    expect(setup).toContain("set unscheduled on the result's taf: it works from its chat. A job at set times with no such read (a reminder) can't keep a schedule yet: say so before the owner agrees, never after.");
   });
 
   it("offers a website as a source only in a way the start says is offered", () => {
