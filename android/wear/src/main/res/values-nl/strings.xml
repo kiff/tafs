@@ -77,7 +77,7 @@
         <item quantity="other">Nu stilzetten · %1$s</item>
     </plurals>
     <string name="watch_halt_pick_title">Kies welke je stilzet</string>
-    <string name="watch_halt_this">Deze taf stilzetten</string>
+    <string name="watch_halt_this">Dit taf stilzetten</string>
     <string name="watch_halting">%1$s wordt stilgezet…</string>
     <string name="watch_halting_all">Al je tafs worden stilgezet…</string>
     <string name="watch_hear">Beluisteren</string>

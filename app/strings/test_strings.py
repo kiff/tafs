@@ -345,6 +345,21 @@ class SharedWords(unittest.TestCase):
                 self.assertNotRegex(text, r"(?<=\S)[ \u00a0][;?!]", f"fr {key}: a narrow no-break space (U+202F) before ; ? !")
                 self.assertNotRegex(text, r"«[ \u00a0]|[ \u00a0]»", f"fr {key}: a narrow no-break space (U+202F) inside « »")
 
+    def test_a_taf_is_neuter_in_dutch(self):
+        # Dutch writes "het taf" (docs/languages.md, the Dutch row): elk, dit, dat and welk taf, "een ander taf", and
+        # "dat" after it. Lines that mixed "het taf" and "de taf" put both on one screen.
+        import re
+        # "dat" after it, never "die" ("elk taf, die met Coach inbegrepen" keeps its comma: that "die" is the chats).
+        # The page consent's words are versioned (PAGE_CONSENT_VERSION): its "taf die" changes with its next version,
+        # and its article is checked as any line's is.
+        article = re.compile(r"\b(de|elke|deze|die|welke|andere|nieuwe)\s+taf\b", re.IGNORECASE)
+        relative = re.compile(r"\btaf\s+die\b", re.IGNORECASE)
+        for key, line in self.lines["nl"].items():
+            for text in generate.forms_of(line):
+                self.assertNotRegex(text, article, f"nl {key}: a taf is neuter (het, elk, dit, dat, welk taf)")
+                if not key.startswith("extension.page_consent"):
+                    self.assertNotRegex(text, relative, f"nl {key}: \"dat\" after a taf, not \"die\"")
+
     def test_a_macs_own_sentence_sits_beside_the_phones_and_names_the_macs_settings(self):
         # A `*_mac` line that isn't a Touch ID prompt (no "prompt" in its key) is a whole sentence for
         # the Mac: its phone line is beside it, it opens with a capital and ends with a stop, and a
