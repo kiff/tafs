@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "Không đọc được các taf của bạn. Hãy thử lại." },
   "unpair": { "message": "Hủy ghép đôi Chrome này" },
   "unpair_confirm": { "message": "Hủy ghép đôi Chrome này? Các taf của bạn sẽ không dùng được nó cho đến khi bạn ghép đôi lại." },
-  "unpair_not_done": { "message": "$WHAT$ không thành công. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "“$WHAT$” không thành công. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "Hủy ghép đôi" },
   "unpaired": { "message": "Chrome này không còn được ghép đôi. Hãy ghép đôi lại từ ứng dụng tafs trên điện thoại." },
   "waiting": { "message": "Đang chờ tafs" },

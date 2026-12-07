@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "មិនអាចអាន tafs របស់អ្នកបានទេ។ សូមព្យាយាមម្ដងទៀត។" },
   "unpair": { "message": "ឈប់ផ្គូផ្គង Chrome នេះ" },
   "unpair_confirm": { "message": "ឈប់ផ្គូផ្គង Chrome នេះឬ? taf របស់អ្នកនឹងមិនអាចប្រើវាបានទេ រហូតទាល់តែអ្នកផ្គូផ្គងវាម្តងទៀត។" },
-  "unpair_not_done": { "message": "$WHAT$ មិនបានជោគជ័យទេ។ $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "“$WHAT$” មិនបានជោគជ័យទេ។ $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "ឈប់ផ្គូផ្គង" },
   "unpaired": { "message": "Chrome នេះមិនត្រូវបានផ្គូផ្គងទៀតទេ។ សូមផ្គូផ្គងវាម្តងទៀតពីកម្មវិធី tafs នៅលើទូរសព្ទ។" },
   "waiting": { "message": "កំពុងរង់ចាំ tafs" },

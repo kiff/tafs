@@ -990,8 +990,8 @@
     <string name="common_copy">Kopieren</string>
     <string name="common_could_not_read_why">%1$s konnte nicht gelesen werden: %2$s</string>
     <string name="common_details">Details</string>
-    <string name="common_didnt_go_through">%1$s hat nicht geklappt. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s hat nicht geklappt: Es wurde nicht bestätigt.</string>
+    <string name="common_didnt_go_through">„%1$s“ hat nicht geklappt. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">„%1$s“ hat nicht geklappt: Es wurde nicht bestätigt.</string>
     <string name="common_done">Erledigt</string>
     <string name="common_hide_the_list">Liste ausblenden</string>
     <string name="common_less">Weniger</string>

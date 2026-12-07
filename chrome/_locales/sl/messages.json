@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "Vaših tafov ni bilo mogoče prebrati. Poskusite znova." },
   "unpair": { "message": "Prekini seznanitev tega Chroma" },
   "unpair_confirm": { "message": "Prekiniti seznanitev tega Chroma? Vaši tafi ga ne bodo mogli uporabljati, dokler ga znova ne seznanite." },
-  "unpair_not_done": { "message": "$WHAT$ ni uspelo. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "»$WHAT$« ni uspelo. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "Prekini seznanitev" },
   "unpaired": { "message": "Ta Chrome ni več seznanjen. Znova ga seznanite v aplikaciji tafs v telefonu." },
   "waiting": { "message": "Čakanje na tafs" },

@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "Tavus tafs neizdevās nolasīt. Mēģini vēlreiz." },
   "unpair": { "message": "Atvienot šo Chrome" },
   "unpair_confirm": { "message": "Atvienot šo Chrome? Tavi tafi nevarēs to izmantot, kamēr nesavienosi to pārī vēlreiz." },
-  "unpair_not_done": { "message": "$WHAT$ neizdevās. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "“$WHAT$” neizdevās. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "Atvienot" },
   "unpaired": { "message": "Šis Chrome vairs nav savienots pārī. Savieno to pārī vēlreiz tafs lietotnē tālrunī." },
   "waiting": { "message": "Gaida tafs" },

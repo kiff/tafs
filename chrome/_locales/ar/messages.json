@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "تعذّرت قراءة tafs الخاصة بك. حاول مجددًا." },
   "unpair": { "message": "إلغاء إقران هذا Chrome" },
   "unpair_confirm": { "message": "هل تريد إلغاء إقران هذا الـ Chrome؟ لن تتمكن tafs الخاصة بك من استخدامه حتى تقرنه من جديد." },
-  "unpair_not_done": { "message": "لم يتم $WHAT$. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "لم يكتمل «⁨$WHAT$⁩». $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "إلغاء الإقران" },
   "unpaired": { "message": "لم يعد هذا الـ Chrome مقرونًا. اقرنه من جديد من تطبيق tafs على هاتفك." },
   "waiting": { "message": "في انتظار tafs" },

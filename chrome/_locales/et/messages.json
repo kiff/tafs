@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "Sinu tafse ei õnnestunud lugeda. Proovi uuesti." },
   "unpair": { "message": "Tühista selle Chrome'i sidumine" },
   "unpair_confirm": { "message": "Kas lahutada see Chrome? Sinu tafid ei saa seda kasutada enne, kui selle uuesti seod." },
-  "unpair_not_done": { "message": "$WHAT$: ei õnnestunud. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "„$WHAT$” ei õnnestunud. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "Tühista sidumine" },
   "unpaired": { "message": "See Chrome pole enam seotud. Seo see uuesti telefoni tafsi rakenduses." },
   "waiting": { "message": "Ootan tafsi" },

@@ -1056,8 +1056,8 @@
     <string name="common_copy">Kopiraj</string>
     <string name="common_could_not_read_why">%1$s ni bilo mogoče prebrati: %2$s</string>
     <string name="common_details">Podrobnosti</string>
-    <string name="common_didnt_go_through">%1$s ni uspelo. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s ni uspelo: ni bilo potrjeno.</string>
+    <string name="common_didnt_go_through">»%1$s« ni uspelo. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">»%1$s« ni uspelo: ni bilo potrjeno.</string>
     <string name="common_done">Končano</string>
     <string name="common_hide_the_list">Skrij seznam</string>
     <string name="common_less">Manj</string>

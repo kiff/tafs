@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "No s'han pogut llegir els teus tafs. Torna-ho a provar." },
   "unpair": { "message": "Desaparella aquest Chrome" },
   "unpair_confirm": { "message": "Vols desaparellar aquest Chrome? Els teus tafs no el podran fer servir fins que el tornis a aparellar." },
-  "unpair_not_done": { "message": "$WHAT$ no s'ha completat. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "«$WHAT$» no s'ha completat. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "Desaparella" },
   "unpaired": { "message": "Aquest Chrome ja no està aparellat. Torna a aparellar-lo des de l'app tafs al telèfon." },
   "waiting": { "message": "Esperant tafs" },

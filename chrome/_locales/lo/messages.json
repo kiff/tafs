@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "ບໍ່ສາມາດອ່ານ tafs ຂອງທ່ານໄດ້. ລອງໃໝ່ອີກຄັ້ງ." },
   "unpair": { "message": "ເຊົາຈັບຄູ່ Chrome ນີ້" },
   "unpair_confirm": { "message": "ເລີກຈັບຄູ່ Chrome ນີ້ບໍ? taf ຂອງທ່ານຈະໃຊ້ມັນບໍ່ໄດ້ຈົນກວ່າທ່ານຈະຈັບຄູ່ໃໝ່." },
-  "unpair_not_done": { "message": "$WHAT$ ບໍ່ສຳເລັດ. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "“$WHAT$” ບໍ່ສຳເລັດ. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "ເຊົາຈັບຄູ່" },
   "unpaired": { "message": "Chrome ນີ້ບໍ່ໄດ້ຈັບຄູ່ແລ້ວ. ຈັບຄູ່ໃໝ່ຈາກແອັບ tafs ໃນໂທລະສັບ." },
   "waiting": { "message": "ກຳລັງລໍຖ້າ tafs" },

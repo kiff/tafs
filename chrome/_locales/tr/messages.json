@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "tafs'leriniz okunamadı. Tekrar deneyin." },
   "unpair": { "message": "Bu Chrome'un eşleştirmesini kaldır" },
   "unpair_confirm": { "message": "Bu Chrome'un eşleşmesi kaldırılsın mı? tafs'larınız, onu yeniden eşleştirene kadar kullanamaz." },
-  "unpair_not_done": { "message": "$WHAT$ gerçekleşmedi. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "“$WHAT$” gerçekleşmedi. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "Eşleştirmeyi kaldır" },
   "unpaired": { "message": "Bu Chrome artık eşleştirilmiş değil. Telefonunuzdaki tafs uygulamasından yeniden eşleştirin." },
   "waiting": { "message": "tafs bekleniyor" },

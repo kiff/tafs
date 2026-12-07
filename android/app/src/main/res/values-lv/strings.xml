@@ -1023,8 +1023,8 @@
     <string name="common_copy">Kopēt</string>
     <string name="common_could_not_read_why">%1$s nevarēja nolasīt: %2$s</string>
     <string name="common_details">Detaļas</string>
-    <string name="common_didnt_go_through">%1$s neizdevās. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s neizdevās: tas netika apstiprināts.</string>
+    <string name="common_didnt_go_through">“%1$s” neizdevās. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">“%1$s” neizdevās: tas netika apstiprināts.</string>
     <string name="common_done">Gatavs</string>
     <string name="common_hide_the_list">Paslēpt sarakstu</string>
     <string name="common_less">Mazāk</string>

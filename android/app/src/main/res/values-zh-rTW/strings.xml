@@ -957,8 +957,8 @@
     <string name="common_copy">拷貝</string>
     <string name="common_could_not_read_why">無法讀取%1$s：%2$s</string>
     <string name="common_details">詳細資料</string>
-    <string name="common_didnt_go_through">%1$s未成功。%2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s未成功：尚未確認。</string>
+    <string name="common_didnt_go_through">「%1$s」未成功。%2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">「%1$s」未成功：尚未確認。</string>
     <string name="common_done">完成</string>
     <string name="common_hide_the_list">隱藏清單</string>
     <string name="common_less">收合</string>

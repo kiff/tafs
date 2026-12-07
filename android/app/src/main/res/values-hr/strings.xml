@@ -1023,8 +1023,8 @@
     <string name="common_copy">Kopirajte</string>
     <string name="common_could_not_read_why">%1$s nije bilo moguće pročitati: %2$s</string>
     <string name="common_details">Pojedinosti</string>
-    <string name="common_didnt_go_through">%1$s nije prošlo. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s nije prošlo: nije potvrđeno.</string>
+    <string name="common_didnt_go_through">„%1$s“ nije prošlo. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">„%1$s“ nije prošlo: nije potvrđeno.</string>
     <string name="common_done">Gotovo</string>
     <string name="common_hide_the_list">Sakrijte popis</string>
     <string name="common_less">Manje</string>

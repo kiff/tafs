@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "Je tafs konden niet worden gelezen. Probeer het opnieuw." },
   "unpair": { "message": "Deze Chrome ontkoppelen" },
   "unpair_confirm": { "message": "Deze Chrome ontkoppelen? Je tafs kunnen hem pas weer gebruiken als je hem opnieuw koppelt." },
-  "unpair_not_done": { "message": "$WHAT$ is niet gelukt. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "‘$WHAT$’ is niet gelukt. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "Ontkoppelen" },
   "unpaired": { "message": "Deze Chrome is niet meer gekoppeld. Koppel hem opnieuw vanuit de tafs-app op je telefoon." },
   "waiting": { "message": "Wachten op tafs" },

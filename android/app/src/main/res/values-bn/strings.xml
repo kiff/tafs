@@ -990,8 +990,8 @@
     <string name="common_copy">কপি করুন</string>
     <string name="common_could_not_read_why">%1$s পড়া যায়নি: %2$s</string>
     <string name="common_details">বিবরণ</string>
-    <string name="common_didnt_go_through">%1$s সম্পন্ন হয়নি। %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s সম্পন্ন হয়নি: নিশ্চিত হয়নি।</string>
+    <string name="common_didnt_go_through">«%1$s» সম্পন্ন হয়নি। %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">«%1$s» সম্পন্ন হয়নি: নিশ্চিত হয়নি।</string>
     <string name="common_done">সম্পন্ন</string>
     <string name="common_hide_the_list">তালিকা লুকান</string>
     <string name="common_less">কম</string>

@@ -957,8 +957,8 @@
     <string name="common_copy">Salin</string>
     <string name="common_could_not_read_why">%1$s tidak dapat dibaca: %2$s</string>
     <string name="common_details">Detail</string>
-    <string name="common_didnt_go_through">%1$s tidak berhasil. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s tidak berhasil: belum dikonfirmasi.</string>
+    <string name="common_didnt_go_through">“%1$s” tidak berhasil. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">“%1$s” tidak berhasil: belum dikonfirmasi.</string>
     <string name="common_done">Selesai</string>
     <string name="common_hide_the_list">Sembunyikan daftar</string>
     <string name="common_less">Lebih sedikit</string>

@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "Tafs-at tuaj nuk mund të lexoheshin. Provoni përsëri." },
   "unpair": { "message": "Hiqni çiftimin e këtij Chrome" },
   "unpair_confirm": { "message": "Ta shkëputni këtë Chrome? Tafs tuaj nuk do ta përdorin dot derisa ta çiftoni sërish." },
-  "unpair_not_done": { "message": "$WHAT$ nuk kaloi. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "“$WHAT$” nuk kaloi. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "Hiqni çiftimin" },
   "unpaired": { "message": "Ky Chrome nuk është më i çiftuar. Çiftojeni sërish nga aplikacioni tafs në telefon." },
   "waiting": { "message": "Po pritet tafs" },

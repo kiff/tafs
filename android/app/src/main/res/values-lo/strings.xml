@@ -957,8 +957,8 @@
     <string name="common_copy">ສຳເນົາ</string>
     <string name="common_could_not_read_why">ອ່ານ %1$s ບໍ່ໄດ້: %2$s</string>
     <string name="common_details">ລາຍລະອຽດ</string>
-    <string name="common_didnt_go_through">%1$s ບໍ່ສຳເລັດ. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s ບໍ່ສຳເລັດ: ບໍ່ໄດ້ຮັບການຢືນຢັນ.</string>
+    <string name="common_didnt_go_through">“%1$s” ບໍ່ສຳເລັດ. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">“%1$s” ບໍ່ສຳເລັດ: ບໍ່ໄດ້ຮັບການຢືນຢັນ.</string>
     <string name="common_done">ສຳເລັດ</string>
     <string name="common_hide_the_list">ເຊື່ອງລາຍການ</string>
     <string name="common_less">ໜ້ອຍລົງ</string>

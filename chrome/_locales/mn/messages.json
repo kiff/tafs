@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "Таны tafs-ыг уншиж чадсангүй. Дахин оролдоно уу." },
   "unpair": { "message": "Энэ Chrome-ийн хослолыг салгах" },
   "unpair_confirm": { "message": "Энэ Chrome-ын хослуулалтыг салгах уу? Дахин хослуулах хүртэл таны tafs-ууд үүнийг ашиглаж чадахгүй." },
-  "unpair_not_done": { "message": "$WHAT$ амжилтгүй болсон. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "“$WHAT$” амжилтгүй болсон. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "Хослолыг салгах" },
   "unpaired": { "message": "Энэ Chrome одоо хослуулагдаагүй. Утасныхаа tafs аппаас дахин хослуулна уу." },
   "waiting": { "message": "tafs-ыг хүлээж байна" },

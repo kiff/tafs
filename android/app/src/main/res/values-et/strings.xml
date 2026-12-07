@@ -990,8 +990,8 @@
     <string name="common_copy">Kopeeri</string>
     <string name="common_could_not_read_why">%1$s: lugemine ebaõnnestus. %2$s</string>
     <string name="common_details">Üksikasjad</string>
-    <string name="common_didnt_go_through">%1$s: ei õnnestunud. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s: ei õnnestunud, seda ei kinnitatud.</string>
+    <string name="common_didnt_go_through">„%1$s” ei õnnestunud. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">„%1$s” ei õnnestunud: seda ei kinnitatud.</string>
     <string name="common_done">Valmis</string>
     <string name="common_hide_the_list">Peida loend</string>
     <string name="common_less">Vähem</string>

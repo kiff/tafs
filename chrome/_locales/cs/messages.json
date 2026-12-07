@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "Vaše tafs se nepodařilo načíst. Zkuste to znovu." },
   "unpair": { "message": "Zrušit spárování tohoto Chromu" },
   "unpair_confirm": { "message": "Zrušit spárování tohoto Chromu? Vaše tafy ho nebudou moci používat, dokud ho znovu nespárujete." },
-  "unpair_not_done": { "message": "$WHAT$ neprošlo. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "„$WHAT$“ neprošlo. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "Zrušit spárování" },
   "unpaired": { "message": "Tento Chrome už není spárovaný. Spárujte ho znovu v aplikaci tafs v telefonu." },
   "waiting": { "message": "Čeká se na tafs" },

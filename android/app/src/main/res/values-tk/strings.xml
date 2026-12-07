@@ -990,8 +990,8 @@
     <string name="common_copy">Göçüriň</string>
     <string name="common_could_not_read_why">%1$s okalyp bilinmedi: %2$s</string>
     <string name="common_details">Jikme-jiklikler</string>
-    <string name="common_didnt_go_through">%1$s geçmedi. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s geçmedi: ol tassyklanmady.</string>
+    <string name="common_didnt_go_through">“%1$s” geçmedi. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">“%1$s” geçmedi: ol tassyklanmady.</string>
     <string name="common_done">Taýýar</string>
     <string name="common_hide_the_list">Sanawy ýaşyryň</string>
     <string name="common_less">Az</string>

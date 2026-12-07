@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "A tafsaidat nem sikerült beolvasni. Próbáld újra." },
   "unpair": { "message": "A Chrome párosításának megszüntetése" },
   "unpair_confirm": { "message": "Megszünteted ennek a Chrome-nak a párosítását? A tafjaid nem használhatják, amíg újra nem párosítod." },
-  "unpair_not_done": { "message": "$WHAT$ nem sikerült. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "„$WHAT$” nem sikerült. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "Párosítás megszüntetése" },
   "unpaired": { "message": "Ez a Chrome már nincs párosítva. Párosítsd újra a tafs alkalmazásból a telefonodon." },
   "waiting": { "message": "Várakozás a tafs-ra" },

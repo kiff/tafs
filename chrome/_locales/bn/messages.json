@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "আপনার tafs পড়া যায়নি। আবার চেষ্টা করুন।" },
   "unpair": { "message": "এই Chrome-এর জোড়া ছাড়ান" },
   "unpair_confirm": { "message": "এই Chrome-এর জোড়া সরাবেন? আপনি আবার জোড়া না লাগানো পর্যন্ত আপনার taf এটি ব্যবহার করতে পারবে না।" },
-  "unpair_not_done": { "message": "$WHAT$ সম্পন্ন হয়নি। $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "«$WHAT$» সম্পন্ন হয়নি। $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "জোড়া ছাড়ান" },
   "unpaired": { "message": "এই Chrome আর জোড়া লাগানো নেই। ফোনের tafs অ্যাপ থেকে আবার জোড়া লাগান।" },
   "waiting": { "message": "tafs-এর অপেক্ষায়" },

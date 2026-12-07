@@ -1122,8 +1122,8 @@
     <string name="common_copy">نسخ</string>
     <string name="common_could_not_read_why">تعذّرت قراءة %1$s: %2$s</string>
     <string name="common_details">التفاصيل</string>
-    <string name="common_didnt_go_through">لم يتم %1$s. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">لم يتم %1$s: لم يتم التأكيد.</string>
+    <string name="common_didnt_go_through">لم يكتمل «⁨%1$s⁩». %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">لم يكتمل «⁨%1$s⁩»: لم يتم التأكيد.</string>
     <string name="common_done">تم</string>
     <string name="common_hide_the_list">إخفاء القائمة</string>
     <string name="common_less">أقل</string>

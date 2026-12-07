@@ -957,8 +957,8 @@
     <string name="common_copy">ចម្លង</string>
     <string name="common_could_not_read_why">មិនអាចអាន %1$s បានទេ៖ %2$s</string>
     <string name="common_details">ព័ត៌មានលម្អិត</string>
-    <string name="common_didnt_go_through">%1$s មិនបានជោគជ័យទេ។ %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s មិនបានជោគជ័យទេ៖ វាមិនត្រូវបានបញ្ជាក់ទេ។</string>
+    <string name="common_didnt_go_through">“%1$s” មិនបានជោគជ័យទេ។ %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">“%1$s” មិនបានជោគជ័យទេ៖ វាមិនត្រូវបានបញ្ជាក់ទេ។</string>
     <string name="common_done">រួចរាល់</string>
     <string name="common_hide_the_list">លាក់បញ្ជី</string>
     <string name="common_less">តិចជាង</string>

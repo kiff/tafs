@@ -990,8 +990,8 @@
     <string name="common_copy">Copier</string>
     <string name="common_could_not_read_why">%1$s n\'a pas pu être lu : %2$s</string>
     <string name="common_details">Détails</string>
-    <string name="common_didnt_go_through">%1$s n\'a pas abouti. %2$s</string>
-    <string name="common_didnt_go_through_unconfirmed">%1$s n\'a pas abouti : ce n\'a pas été confirmé.</string>
+    <string name="common_didnt_go_through">« %1$s » n\'a pas abouti. %2$s</string>
+    <string name="common_didnt_go_through_unconfirmed">« %1$s » n\'a pas abouti : ce n\'a pas été confirmé.</string>
     <string name="common_done">Terminé</string>
     <string name="common_hide_the_list">Masquer la liste</string>
     <string name="common_less">Moins</string>

@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "taf-larınız oxuna bilmədi. Yenidən cəhd edin." },
   "unpair": { "message": "Bu Chrome-un cütləşməsini ləğv edin" },
   "unpair_confirm": { "message": "Bu Chrome-un cütləşməsi ləğv edilsin? tafs-larınız onu yenidən cütləşdirənə qədər istifadə edə bilməyəcək." },
-  "unpair_not_done": { "message": "$WHAT$ alınmadı. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "«$WHAT$» alınmadı. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "Cütləşməni ləğv edin" },
   "unpaired": { "message": "Bu Chrome artıq cütləşdirilməyib. Telefonunuzdakı tafs tətbiqindən yenidən cütləşdirin." },
   "waiting": { "message": "tafs gözlənilir" },

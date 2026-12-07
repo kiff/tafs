@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "Vaši tafsi nisu mogli biti pročitani. Pokušajte ponovno." },
   "unpair": { "message": "Prekinite uparivanje ovog Chromea" },
   "unpair_confirm": { "message": "Prekinuti uparivanje ovog Chromea? Vaši tafovi ga neće moći koristiti dok ga ponovno ne uparite." },
-  "unpair_not_done": { "message": "$WHAT$ nije prošlo. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "„$WHAT$“ nije prošlo. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "Prekinite uparivanje" },
   "unpaired": { "message": "Ovaj Chrome više nije upareni. Ponovno ga uparite u aplikaciji tafs na telefonu." },
   "waiting": { "message": "Čeka se tafs" },

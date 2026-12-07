@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "तपाईंका tafs पढ्न सकिएन। फेरि प्रयास गर्नुहोस्।" },
   "unpair": { "message": "यो Chrome को जोडी हटाउनुहोस्" },
   "unpair_confirm": { "message": "यो Chrome को जोडी हटाउने? तपाईंले फेरि नजोडेसम्म तपाईंका taf हरूले यसलाई प्रयोग गर्न सक्दैनन्।" },
-  "unpair_not_done": { "message": "$WHAT$ सम्पन्न भएन। $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "“$WHAT$” सम्पन्न भएन। $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "जोडी हटाउनुहोस्" },
   "unpaired": { "message": "यो Chrome अब जोडिएको छैन। फोनको tafs एपबाट फेरि जोड्नुहोस्।" },
   "waiting": { "message": "tafs को प्रतीक्षा गर्दै" },

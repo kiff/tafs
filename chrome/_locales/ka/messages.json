@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "თქვენი tafs ვერ წაიკითხა. სცადეთ თავიდან." },
   "unpair": { "message": "ამ Chrome-ის დაწყვილების გაუქმება" },
   "unpair_confirm": { "message": "გაუქმდეს ამ Chrome-ის დაწყვილება? თქვენი taf-ები ვერ გამოიყენებენ, სანამ ხელახლა არ დააწყვილებთ." },
-  "unpair_not_done": { "message": "$WHAT$ ვერ შესრულდა. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "„$WHAT$“ ვერ შესრულდა. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "გააუქმეთ დაწყვილება" },
   "unpaired": { "message": "ეს Chrome აღარ არის დაწყვილებული. დააწყვილეთ ხელახლა ტელეფონის tafs აპიდან." },
   "waiting": { "message": "ველოდებით tafs-ს" },

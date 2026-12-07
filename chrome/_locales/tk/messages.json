@@ -215,7 +215,7 @@
   "tafs_not_read": { "message": "tafs-laryňyz okalmady. Gaýtadan synanyşyň." },
   "unpair": { "message": "Bu Chrome-yň goşalamasyny aýyryň" },
   "unpair_confirm": { "message": "Bu Chrome-yň goşalamasy aýyrylsynmy? Ony täzeden goşalaýançaňyz tafs-laryňyz ony ulanyp bilmez." },
-  "unpair_not_done": { "message": "$WHAT$ geçmedi. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_not_done": { "message": "“$WHAT$” geçmedi. $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
   "unpair_what": { "message": "Goşalamany aýyryň" },
   "unpaired": { "message": "Bu Chrome indi goşalanan däl. Ony telefonyňyzdaky tafs programmasyndan täzeden goşalaň." },
   "waiting": { "message": "tafs-a garaşylýar" },
