@@ -31,9 +31,9 @@ struct TafsApp: App {
         WindowGroup {
             RootView()
                 .environment(\.locale, language.isEmpty ? Words.locale : Words.locale(for: language))
-                // The picked language's direction, at once: UIKit's windows are turned with it (`AppLanguage.turn`) before the
-                // screens are drawn again, so SwiftUI and UIKit never disagree and nothing draws mirrored.
-                .environment(\.layoutDirection, Self.direction(for: language))
+                // No direction of SwiftUI's own: it takes UIKit's, which a pick turns (`AppLanguage.turn`). Told left to right
+                // while the split view's UIKit views still held right to left, SwiftUI drew the sidebar mirrored (CI's iPad
+                // recording at 386f8db), so the two are never set apart.
                 // The route walk's hook (RouteWalk.swift): a debug build's, with `-routeWalk YES`.
                 .routeWalk()
                 .preferredColorScheme(ThemePreference(rawValue: theme)?.scheme)
