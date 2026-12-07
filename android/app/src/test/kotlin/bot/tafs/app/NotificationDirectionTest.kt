@@ -23,4 +23,15 @@ class NotificationDirectionTest {
     assertEquals("", directed("", "ar"))
     assertEquals(" ", directed(" ", "ar"))
   }
+
+  @Test fun aLeadingLeftToRightMarkStaysWhereTheRuleMarksNothing() {
+    val lrm = '\u200E'
+    val alm = '\u061C'
+    // Figures alone: the U+200E is what keeps "10:30 – 11:00" in that order on a right-to-left phone.
+    assertEquals("${lrm}10:30 – 11:00", directed("${lrm}10:30 – 11:00", "ar"))
+    // U+200F and U+061C would turn the paragraph right to left, so they go; the U+200E stays, in its own paragraph too.
+    assertEquals("${lrm}Refunds!\nRefunds!", directed("$rlm${lrm}Refunds!\n${alm}Refunds!", "ar"))
+    // A paragraph the rule marks opens with its own U+200F alone.
+    assertEquals("${rlm}موافقة", directed("$lrm${rlm}موافقة", "ar"))
+  }
 }

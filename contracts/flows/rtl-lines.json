@@ -1,7 +1,7 @@
 {
   "flow": "rtl-lines",
-  "about": "Whether each paragraph of a line of words opens with U+200F, so it reads right to left. In a right-to-left language, each paragraph that holds a right-to-left letter (bidi class R or AL) opens with U+200F, a newline or any other paragraph separator (bidi class B) starting a new paragraph; a paragraph with no such letter is read as written, so a taf's English name alone keeps its '!' at the end. In a left-to-right language nothing changes. Besides direction marks (U+200E, U+200F, U+061C), nothing in the line changes. How an app tidies marks a line already had is its own, as long as the line opens with U+200F when it should. Every app that sets a line's direction itself runs these cases: tafs cloud for iPhone, iPad and Mac alerts, and each app's own drawn lines.",
-  "rule": "for each paragraph (split at bidi class B): mark = rtl-language && has-right-to-left-letter(paragraph); it opens with U+200F exactly when mark; without direction marks, the result is the line. `marks` lists each paragraph's mark, in order",
+  "about": "Whether each paragraph of a line of words opens with U+200F, so it reads right to left. In a right-to-left language, each paragraph that holds a character of bidi class R or AL (Unicode's strong right to left, whatever its script, letter or not) opens with U+200F; the direction marks themselves (U+200E, U+200F, U+061C) never decide, though U+200F is class R and U+061C AL, a newline or any other paragraph separator (bidi class B) starting a new paragraph; a paragraph with no such character is read as written, so a taf's English name alone keeps its '!' at the end. In a left-to-right language nothing changes. Besides direction marks (U+200E, U+200F, U+061C), nothing in the line changes. How an app tidies marks a line already had is its own, as long as the line opens with U+200F when it should. Every app that sets a line's direction itself runs these cases: tafs cloud for iPhone, iPad and Mac alerts, and each app's own drawn lines. An app whose platform has no bidi class lookup reads contracts/unicode/bidi-r-al.json, generated from the Unicode Character Database.",
+  "rule": "for each paragraph (split at bidi class B): mark = rtl-language && holds-bidi-class-R-or-AL(paragraph without direction marks); it opens with U+200F exactly when mark; without direction marks, the result is the line. `marks` lists each paragraph's mark, in order",
   "cases": [
     {
       "id": "arabic-after-a-latin-name",
@@ -126,28 +126,54 @@
         true,
         true
       ]
-    }
-  ],
-  "open": [
+    },
     {
       "id": "arabic-indic-digits-alone",
       "lang": "ar",
       "line": "١٢٣",
-      "question": "Digits of bidi class AN or EN, no letter. A rule by script marks it; a rule by bidi class (R or AL) doesn't."
+      "why": "Arabic-Indic digits are bidi class AN, not R or AL: with no other character, the line is read as written.",
+      "marks": [
+        false
+      ]
     },
     {
       "id": "arabic-question-mark-alone",
       "lang": "ar",
       "line": "؟",
-      "question": "U+061F is bidi class AL but script Common. A rule by bidi class marks it; a rule by script doesn't."
+      "why": "U+061F is bidi class AL (script Common): it marks the line.",
+      "marks": [
+        true
+      ]
     },
     {
       "id": "tatweel-alone",
       "lang": "ar",
       "line": "ـ",
-      "question": "U+0640 is bidi class AL but script Common."
+      "why": "U+0640 is bidi class AL (script Common): it marks the line.",
+      "marks": [
+        true
+      ]
+    },
+    {
+      "id": "a-right-to-left-mark-alone-does-not-decide",
+      "lang": "ar",
+      "line": "\u200fRefunds!",
+      "why": "U+200F is bidi class R, but a direction mark never decides: without it the paragraph holds no R or AL character, so it doesn't open with U+200F.",
+      "marks": [
+        false
+      ]
+    },
+    {
+      "id": "an-arabic-letter-mark-alone-does-not-decide",
+      "lang": "ar",
+      "line": "\u061cRefunds!",
+      "why": "U+061C is bidi class AL, but a direction mark never decides: without it the paragraph holds no R or AL character, so it doesn't open with U+200F.",
+      "marks": [
+        false
+      ]
     }
   ],
+  "open": [],
   "align": {
     "about": "Which side a line laid out at its start sits on: a card's lines, a list row, an answer. The screen's language decides, never the line's own letters, so in a right-to-left language a Latin-only line (a site, a taf's English name) sits at the right with the Arabic lines around it, and in a left-to-right language an Arabic line sits at the left. The marks above decide the order inside the line; this decides where the line sits. A centred line (a button's title) is the app's own. Each app runs these cases on the lines it draws; tafs cloud sends no layout, so it only checks the file.",
     "rule": "side = right when the screen's language is written right to left (its CLDR character order), else left; the line itself never changes it",
