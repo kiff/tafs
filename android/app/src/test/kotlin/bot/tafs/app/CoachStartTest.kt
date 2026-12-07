@@ -897,7 +897,9 @@ class CoachStartTest {
    */
   @Test fun aSignInThatOutlivedItsCardAnswersTheNewCardForItsGrant() = runTest {
     reads()
-    coachThread(signInCard)
+    // Coach's thread as it is now: the first card answered "not now", a new one for the same grant waiting.
+    transport.answer("GET /v1/setup", 200, """{"setup":{"id":"setup_1","name":"Coach","kiff_agent":"setup-acme"}}""")
+    transport.answer("POST /v1/tafs/setup_1/messages", 200, """{"session":"s1","new_session":false}""")
     val newer = """{"type":"sign_in","id":"s1-2","grant":"g1","service":"mcp.stripe.com"}"""
     transport.answer(
       "GET /v1/tafs/setup_1/conversation", 200,
