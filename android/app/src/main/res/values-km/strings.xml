@@ -687,11 +687,13 @@
     <string name="chrome_only_yours">ផ្គូផ្គងតែ Chrome នៅលើកុំព្យូទ័រដែលអ្នកកំពុងប្រើប៉ុណ្ណោះ។</string>
     <string name="chrome_pair">ផ្គូផ្គង Chrome</string>
     <string name="chrome_pair_code_gone">Chrome លែងបង្ហាញលេខកូដនោះហើយ។ សូមបង្ហាញលេខកូដថ្មី រួចស្កេនវា។</string>
+    <string name="chrome_pair_code_read">បានអានកូដហើយ។ កំពុងពិនិត្យជាមួយ Chrome របស់អ្នក…</string>
     <string name="chrome_pair_ended">គ្មានអ្វីត្រូវបានផ្គូផ្គងទេ។ ដើម្បីសាកម្តងទៀត សូមបង្ហាញលេខកូដថ្មីក្នុង Chrome។</string>
     <string name="chrome_pair_match_no">ទេ</string>
     <string name="chrome_pair_match_not_page">ទំព័របណ្ដាញដែលបង្ហាញលេខកូដ មិនមែនជាផ្ទាំងចំហៀងរបស់អ្នកទេ។</string>
     <string name="chrome_pair_match_question">បើកផ្ទាំងចំហៀង tafs ក្នុង Chrome របស់អ្នក។ តើវាបង្ហាញ %1$s ទេ?</string>
     <string name="chrome_pair_match_yes">បាទ/ចាស បង្ហាញ</string>
+    <string name="chrome_pair_no_code_read">កាមេរ៉ាមិនបានអានកូដទេ។ សូមស្កេនម្ដងទៀត ឬវាយកូដជំនួសវិញ។</string>
     <string name="chrome_pair_not_started">មិនអាចចាប់ផ្តើមការផ្គូផ្គងបានទេ៖ %1$s</string>
     <string name="chrome_pair_prompt">ផ្គូផ្គង %1$s ជាមួយ taf របស់អ្នក</string>
     <string name="chrome_pair_proof_failed">លេខកូដនេះមិនមែនបង្កើតដោយ Chrome ដែលអ្នកអាចផ្គូផ្គងបានទេ។ គ្មានអ្វីត្រូវបានផ្គូផ្គងទេ។</string>

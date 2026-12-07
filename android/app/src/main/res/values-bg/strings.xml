@@ -720,11 +720,13 @@
     <string name="chrome_only_yours">Сдвоявайте само Chrome на компютър, пред който сте.</string>
     <string name="chrome_pair">Сдвояване на Chrome</string>
     <string name="chrome_pair_code_gone">Chrome вече не показва този код. Покажете нов и го сканирайте.</string>
+    <string name="chrome_pair_code_read">Кодът е прочетен. Проверява се с вашия Chrome…</string>
     <string name="chrome_pair_ended">Нищо не е сдвоено. За да опитате отново, покажете нов код в Chrome.</string>
     <string name="chrome_pair_match_no">Не</string>
     <string name="chrome_pair_match_not_page">Уеб страница, която показва код, не е вашият страничен панел.</string>
     <string name="chrome_pair_match_question">Отворете страничния панел на tafs в своя Chrome. Показва ли %1$s?</string>
     <string name="chrome_pair_match_yes">Да, показва</string>
+    <string name="chrome_pair_no_code_read">Камерата не прочете код. Сканирайте отново или въведете кода.</string>
     <string name="chrome_pair_not_started">Сдвояването не можа да започне: %1$s</string>
     <string name="chrome_pair_prompt">Сдвояване на %1$s с вашите tafs</string>
     <string name="chrome_pair_proof_failed">Този код не е създаден от Chrome, който можете да сдвоите. Нищо не е сдвоено.</string>

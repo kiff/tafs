@@ -720,11 +720,13 @@
     <string name="chrome_only_yours">तपाईं बसेको कम्प्युटरको Chrome मात्र जोड्नुहोस्।</string>
     <string name="chrome_pair">Chrome जोड्नुहोस्</string>
     <string name="chrome_pair_code_gone">Chrome ले अब त्यो कोड देखाउँदैन। नयाँ कोड देखाउनुहोस्, अनि स्क्यान गर्नुहोस्।</string>
+    <string name="chrome_pair_code_read">कोड पढियो। तपाईंको Chrome सँग जाँच गर्दै…</string>
     <string name="chrome_pair_ended">केही जोडिएन। फेरि प्रयास गर्न Chrome मा नयाँ कोड देखाउनुहोस्।</string>
     <string name="chrome_pair_match_no">होइन</string>
     <string name="chrome_pair_match_not_page">कोड देखाउने वेब पेज तपाईंको साइड प्यानल होइन।</string>
     <string name="chrome_pair_match_question">आफ्नो Chrome मा tafs साइड प्यानल खोल्नुहोस्। के यसले %1$s देखाउँछ?</string>
     <string name="chrome_pair_match_yes">हो, देखाउँछ</string>
+    <string name="chrome_pair_no_code_read">क्यामेराले कुनै कोड पढेन। फेरि स्क्यान गर्नुहोस्, वा बरु कोड टाइप गर्नुहोस्।</string>
     <string name="chrome_pair_not_started">जोड्न सुरु गर्न सकिएन: %1$s</string>
     <string name="chrome_pair_prompt">%1$s लाई तपाईंका taf हरूसँग जोड्नुहोस्</string>
     <string name="chrome_pair_proof_failed">यो कोड तपाईंले जोड्न सक्ने Chrome ले बनाएको होइन। केही जोडिएन।</string>

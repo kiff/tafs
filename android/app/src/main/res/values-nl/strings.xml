@@ -720,11 +720,13 @@
     <string name="chrome_only_yours">Koppel alleen een Chrome op een computer waar je achter zit.</string>
     <string name="chrome_pair">Een Chrome koppelen</string>
     <string name="chrome_pair_code_gone">Chrome toont die code niet meer. Toon een nieuwe code en scan die.</string>
+    <string name="chrome_pair_code_read">Code gelezen. Controleren met je Chrome…</string>
     <string name="chrome_pair_ended">Er is niets gekoppeld. Toon in Chrome een nieuwe code om het opnieuw te proberen.</string>
     <string name="chrome_pair_match_no">Nee</string>
     <string name="chrome_pair_match_not_page">Een webpagina die een code toont, is niet je zijpaneel.</string>
     <string name="chrome_pair_match_question">Open het tafs-zijpaneel in je Chrome. Toont het %1$s?</string>
     <string name="chrome_pair_match_yes">Ja, dat klopt</string>
+    <string name="chrome_pair_no_code_read">De camera heeft geen code gelezen. Scan opnieuw of typ de code in plaats daarvan.</string>
     <string name="chrome_pair_not_started">Koppelen kon niet beginnen: %1$s</string>
     <string name="chrome_pair_prompt">%1$s aan je tafs koppelen</string>
     <string name="chrome_pair_proof_failed">Deze code komt niet van een Chrome die je kunt koppelen. Er is niets gekoppeld.</string>

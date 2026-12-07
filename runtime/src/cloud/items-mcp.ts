@@ -206,10 +206,12 @@ export function withItemConnections(
  * The item tools in a connect batch, as one more group of Coach's tools step (the sheet the apps draw from tafs cloud's
  * words, never the batch's lines), so the person sees every tool the batch connects before giving it. Each one's limit is
  * its item Card's, a day for each taf, which goes on that taf's own Card: none is in the step's draft (\`in_draft\`).
- * English until the words catalogs carry \`cts_g_items\`, \`cts_g_items_line\` and \`ct_<name>\`, then those.
+ * The words are the catalog's (\`cts_g_items\`, \`cts_g_items_line\`, \`ct_<name>\`, \`cts_items_limit\` with the number as the
+ * language writes it, \`cts_items_why\`); a language whose catalog has no line yet reads English's.
  */
 export function itemToolsGroup(missing: typeof ITEM_CONNECTIONS, words: Readonly<Record<string, unknown>>, lang: string) {
   const word = (key: string, fallback: string) => (typeof words[key] === "string" ? words[key] as string : fallback);
+  const limit = typeof words.cts_items_limit === "function" ? words.cts_items_limit as (n: string) => string : undefined;
   const n = (x: number) => new Intl.NumberFormat(lang === "en" ? "en-GB" : lang).format(x);
   return {
     name: word("cts_g_items", "Keep your tafs' items"),
@@ -218,8 +220,8 @@ export function itemToolsGroup(missing: typeof ITEM_CONNECTIONS, words: Readonly
       const card = ITEM_CARDS.find((c) => (c.actions as readonly string[]).includes(t.name))!;
       return {
         name: word(`ct_${t.name}`, ITEM_LINES[t.name]!),
-        does: word(`cts_${t.name}_does`, `Up to ${n(card.limit)} a day for each taf, then refused.`),
-        why: word(`cts_${t.name}_why`, "Only a taf whose own Card allows it, and only for its own items."),
+        does: limit ? limit(n(card.limit)) : `Up to ${n(card.limit)} a day for each taf, then refused.`,
+        why: word("cts_items_why", "Only a taf whose own Card allows it, and only for its own items."),
         tool: t.name, card: card.id, limit: card.limit, asks: false, in_draft: false,
       };
     }),
