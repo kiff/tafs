@@ -852,11 +852,13 @@
     <string name="chrome_only_yours">اقرن فقط Chrome على كمبيوتر أنت أمامه.</string>
     <string name="chrome_pair">إقران Chrome</string>
     <string name="chrome_pair_code_gone">لم يعد Chrome يعرض ذلك الرمز. اعرض رمزًا جديدًا، ثم امسحه.</string>
+    <string name="chrome_pair_code_read">تمت قراءة الرمز. جارٍ التحقق منه مع Chrome الخاص بك…</string>
     <string name="chrome_pair_ended">لم يُقرن شيء. لتحاول مرة أخرى، اعرض رمزًا جديدًا في Chrome.</string>
     <string name="chrome_pair_match_no">لا</string>
     <string name="chrome_pair_match_not_page">صفحة الويب التي تعرض رمزًا ليست لوحتك الجانبية.</string>
     <string name="chrome_pair_match_question">افتح لوحة tafs الجانبية في Chrome. هل تعرض %1$s؟</string>
     <string name="chrome_pair_match_yes">نعم، تعرضه</string>
+    <string name="chrome_pair_no_code_read">لم تقرأ الكاميرا أي رمز. امسح مرة أخرى، أو اكتب الرمز بدلًا من ذلك.</string>
     <string name="chrome_pair_not_started">تعذّر بدء الإقران: %1$s</string>
     <string name="chrome_pair_prompt">إقران %1$s مع tafs لديك</string>
     <string name="chrome_pair_proof_failed">لم يُنشئ هذا الرمز Chrome يمكنك إقرانه. لم يُقرن شيء.</string>

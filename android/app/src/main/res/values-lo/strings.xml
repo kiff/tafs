@@ -687,11 +687,13 @@
     <string name="chrome_only_yours">ຈັບຄູ່ສະເພາະ Chrome ໃນຄອມພິວເຕີທີ່ທ່ານຢູ່ກັບມັນ.</string>
     <string name="chrome_pair">ຈັບຄູ່ Chrome</string>
     <string name="chrome_pair_code_gone">Chrome ບໍ່ສະແດງລະຫັດນັ້ນແລ້ວ. ສະແດງລະຫັດໃໝ່ ແລ້ວສະແກນມັນ.</string>
+    <string name="chrome_pair_code_read">ອ່ານລະຫັດແລ້ວ. ກຳລັງກວດສອບກັບ Chrome ຂອງທ່ານ…</string>
     <string name="chrome_pair_ended">ບໍ່ມີຫຍັງຖືກຈັບຄູ່. ເພື່ອລອງອີກຄັ້ງ ໃຫ້ສະແດງລະຫັດໃໝ່ໃນ Chrome.</string>
     <string name="chrome_pair_match_no">ບໍ່</string>
     <string name="chrome_pair_match_not_page">ໜ້າເວັບທີ່ສະແດງລະຫັດ ບໍ່ແມ່ນແຖບດ້ານຂ້າງຂອງທ່ານ.</string>
     <string name="chrome_pair_match_question">ເປີດແຖບດ້ານຂ້າງ tafs ໃນ Chrome ຂອງທ່ານ. ມັນສະແດງ %1$s ບໍ?</string>
     <string name="chrome_pair_match_yes">ແມ່ນ, ສະແດງຢູ່</string>
+    <string name="chrome_pair_no_code_read">ກ້ອງບໍ່ໄດ້ອ່ານລະຫັດ. ສະແກນອີກຄັ້ງ ຫຼື ພິມລະຫັດແທນ.</string>
     <string name="chrome_pair_not_started">ເລີ່ມການຈັບຄູ່ບໍ່ໄດ້: %1$s</string>
     <string name="chrome_pair_prompt">ຈັບຄູ່ %1$s ກັບ taf ຂອງທ່ານ</string>
     <string name="chrome_pair_proof_failed">ລະຫັດນີ້ບໍ່ໄດ້ສ້າງໂດຍ Chrome ທີ່ທ່ານຈັບຄູ່ໄດ້. ບໍ່ມີຫຍັງຖືກຈັບຄູ່.</string>

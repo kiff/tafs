@@ -720,11 +720,13 @@
     <string name="chrome_only_yours">صرف اس کمپیوٹر کا Chrome جوڑیں جس پر آپ موجود ہوں۔</string>
     <string name="chrome_pair">Chrome جوڑیں</string>
     <string name="chrome_pair_code_gone">Chrome اب وہ کوڈ نہیں دکھا رہا۔ نیا کوڈ دکھائیں، پھر اسکین کریں۔</string>
+    <string name="chrome_pair_code_read">کوڈ پڑھ لیا گیا۔ آپ کے Chrome سے جانچا جا رہا ہے…</string>
     <string name="chrome_pair_ended">کچھ نہیں جوڑا گیا۔ دوبارہ کوشش کے لیے Chrome میں نیا کوڈ دکھائیں۔</string>
     <string name="chrome_pair_match_no">نہیں</string>
     <string name="chrome_pair_match_not_page">کوڈ دکھانے والا ویب پیج آپ کا سائیڈ پینل نہیں ہے۔</string>
     <string name="chrome_pair_match_question">اپنے Chrome میں tafs کا سائیڈ پینل کھولیں۔ کیا اس میں %1$s دکھ رہا ہے؟</string>
     <string name="chrome_pair_match_yes">ہاں، دکھ رہا ہے</string>
+    <string name="chrome_pair_no_code_read">کیمرے نے کوئی کوڈ نہیں پڑھا۔ دوبارہ اسکین کریں، یا اس کے بجائے کوڈ ٹائپ کریں۔</string>
     <string name="chrome_pair_not_started">جوڑنا شروع نہیں ہو سکا: %1$s</string>
     <string name="chrome_pair_prompt">%1$s کو اپنے tafs سے جوڑیں</string>
     <string name="chrome_pair_proof_failed">یہ کوڈ کسی ایسے Chrome نے نہیں بنایا جسے آپ جوڑ سکیں۔ کچھ نہیں جوڑا گیا۔</string>

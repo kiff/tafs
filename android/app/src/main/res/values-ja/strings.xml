@@ -687,11 +687,13 @@
     <string name="chrome_only_yours">今使っているコンピュータのChromeだけをペアリングしてください。</string>
     <string name="chrome_pair">Chromeをペアリング</string>
     <string name="chrome_pair_code_gone">Chromeにそのコードはもう表示されていません。新しいコードを表示してスキャンしてください。</string>
+    <string name="chrome_pair_code_read">コードを読み取りました。Chromeと照合しています…</string>
     <string name="chrome_pair_ended">何もペアリングされていません。もう一度試すには、Chromeで新しいコードを表示してください。</string>
     <string name="chrome_pair_match_no">いいえ</string>
     <string name="chrome_pair_match_not_page">コードを表示しているウェブページは、サイドパネルではありません。</string>
     <string name="chrome_pair_match_question">Chromeでtafsのサイドパネルを開いてください。%1$sと表示されていますか？</string>
     <string name="chrome_pair_match_yes">はい、表示されています</string>
+    <string name="chrome_pair_no_code_read">カメラがコードを読み取れませんでした。もう一度スキャンするか、代わりにコードを入力してください。</string>
     <string name="chrome_pair_not_started">ペアリングを開始できませんでした: %1$s</string>
     <string name="chrome_pair_prompt">%1$sをtafsとペアリング</string>
     <string name="chrome_pair_proof_failed">このコードは、ペアリングできるChromeで作られたものではありません。何もペアリングされていません。</string>
