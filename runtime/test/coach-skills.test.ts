@@ -164,6 +164,14 @@ describe("Coach's skills, as files", () => {
 });
 
 describe("Coach's core", () => {
+  // 7 Dec, account A: with nothing about Talk, Coach fit voice into doors and told the owner "Whether you can reach it by
+  // voice depends on its doors in tafs, which are yours to turn on." Talk is on every taf's chat, with no door.
+  // Talk is the Android app's alone (docs/voice.md, "On Android"): the line names it, so no other app's owner looks for it.
+  it("says every taf is reached by voice with Talk on its chat in the Android app, never through its doors", () => {
+    const core = SETUP_CORE.replace(/\s+/g, " ");
+    expect(core).toContain("Every taf takes calls with Talk on its chat in the Android app, on every account: never say voice depends on its doors.");
+  });
+
   it("is about 2,000 tokens, with the map of its skills and the rules that hold whatever is loaded", () => {
     // 2,520 since Eval 44128040350: the "read only" line (17 tokens) went in with the core at 2,499. 2,550 since Eval
     // 44204192951: the same line names an app's data left unchanged (an option "the sheet isn't changed" on a wide
@@ -172,7 +180,9 @@ describe("Coach's core", () => {
     // 2,605 since 21 Nov: the map's line for a-browser-taf@1 (the owner's Chrome, read only when the connections offer it).
     // 2,620 since 5 Dec: the map's line for connect-for-a-taf@1 (Connect apps' rules, read before offering a connection), with
     // connect-an-app@42 back under its own size, so a setup's start doesn't grow.
-    expect(approxTokens(SETUP_CORE)).toBeLessThanOrEqual(2620);
+    // 2,650 since 7 Dec: the voice line (Talk is on every taf's chat): with none, Coach told account A's owner that
+    // reaching a taf by voice "depends on its doors in tafs".
+    expect(approxTokens(SETUP_CORE)).toBeLessThanOrEqual(2650);
     expect(SETUP_CORE).toContain(SKILLS_MAP);
     for (const s of COACH_SKILLS) expect(SETUP_CORE.includes(`  - ${s.name}: ${s.description}`), s.name).toBe(!NAMED_ONLY.includes(s.name));
     // The watch's skill is named-only: Coach's map never names it, so no phone conversation reads it (docs/watch-ask.md).
