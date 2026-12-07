@@ -113,7 +113,16 @@ class NoAppItemCardsTest {
         put("aggregates", buildJsonArray { add(buildJsonObject { put("quantity", JsonPrimitive("count")); put("limit", JsonPrimitive(5)); put("window", JsonPrimitive("calendar_day")) }) })
       })),
     )
-    for ((why, body) in refused) assertNull(why, offered(body))
+    for ((why, body) in refused) {
+      assertNull(why, offered(body))
+      // The diagnostics line names a check for each, on the same draft.
+      runCatching { read(body) }.getOrNull()?.let { assertNotNull(why, bot.tafs.app.app.AppModel.noAppRefused(card, it)) }
+    }
+    // Named as the iPhone names them.
+    assertEquals("item Cards: count", bot.tafs.app.app.AppModel.noAppRefused(card, read(refused.getValue("the limit raised by 1"))))
+    assertEquals("item Cards: card_key", bot.tafs.app.app.AppModel.noAppRefused(card, read(refused.getValue("a hold_expiry"))))
+    assertEquals("item Cards: actions", bot.tafs.app.app.AppModel.noAppRefused(card, read(refused.getValue("the write actions on items-read"))))
+    assertEquals("item Cards: twice", bot.tafs.app.app.AppModel.noAppRefused(card, read(refused.getValue("the same id twice"))))
   }
 
   /** What the check reads is KIFF's Cards as sent: a draft with item Cards but none of them kept (not read that way) is never approvable. */
@@ -124,6 +133,9 @@ class NoAppItemCardsTest {
     val both = read(view)
     assertNotNull(bot.tafs.app.views.noAppOffered(card, both))
     assertNull(bot.tafs.app.views.noAppOffered(card, both.copy(rawCards = JsonArray(both.rawCards!!.take(1)))))
+    assertNull(bot.tafs.app.app.AppModel.noAppRefused(card, both))
+    assertEquals("cards_read_differently", bot.tafs.app.app.AppModel.noAppRefused(card, both.copy(rawCards = JsonArray(both.rawCards!!.take(1)))))
+    assertEquals("cards_read_differently", bot.tafs.app.app.AppModel.noAppRefused(card, typed))
     assertNull(bot.tafs.app.views.noAppOffered(card, both.copy(cards = both.cards!!.take(1))))
     // KiffClient.draft keeps both Cards as KIFF sent them.
     assertEquals(2, both.rawCards!!.size)

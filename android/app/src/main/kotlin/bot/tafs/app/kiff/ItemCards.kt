@@ -34,41 +34,46 @@ object ItemCards {
    * Whether every one of a no-app draft's Cards ([cards], KIFF's draft view as it came, for [agent]) is one of tafs cloud's item
    * Cards exactly, each at most once. Anything else, or anything not read, is false: the card then offers no Approve.
    */
-  fun only(cards: JsonArray?, agent: String): Boolean {
-    if (cards == null || cards.isEmpty() || agent.isBlank()) return false
+  fun only(cards: JsonArray?, agent: String): Boolean = refusal(cards, agent) == null
+
+  /** Which check refused them ("count", "card_key", …), for the diagnostics line, or none when [only] holds. */
+  fun refusal(cards: JsonArray?, agent: String): String? {
+    if (cards == null || cards.isEmpty()) return "no_cards"
+    if (agent.isBlank()) return "no_agent"
     val seen = mutableSetOf<String>()
     for (raw in cards) {
-      val card = raw as? JsonObject ?: return false
-      val want = CARDS.firstOrNull { it.id == card.text("id") || "$agent-${it.id}" == card.text("id") } ?: return false
-      if (!seen.add(want.id)) return false
-      if (!exact(card, want, agent)) return false
+      val card = raw as? JsonObject ?: return "not_a_card"
+      val want = CARDS.firstOrNull { it.id == card.text("id") || "$agent-${it.id}" == card.text("id") } ?: return "id"
+      if (!seen.add(want.id)) return "twice"
+      exact(card, want, agent)?.let { return it }
     }
-    return true
+    return null
   }
 
-  private fun exact(card: JsonObject, want: ItemCard, agent: String): Boolean {
-    if (!card.keys.all { it in CARD_KEYS }) return false
+  private fun exact(card: JsonObject, want: ItemCard, agent: String): String? {
+    if (!card.keys.all { it in CARD_KEYS }) return "card_key"
     // The draft's own agent or none, and the gateway's domain or none (KIFF fills them).
-    if ("subject" in card && card.text("subject") != agent) return false
-    if ("domain" in card && card.text("domain") != "gateway") return false
-    if (card.text("on_exceed") != "refuse") return false
+    if ("subject" in card && card.text("subject") != agent) return "subject"
+    if ("domain" in card && card.text("domain") != "gateway") return "domain"
+    if (card.text("on_exceed") != "refuse") return "on_exceed"
     // A revision shows the Card it revises under its own id, with the Card in force (`current`) and KIFF's `unchanged`.
-    if ("revises" in card && card.text("revises") != card.text("id")) return false
-    if ("unchanged" in card && (card["unchanged"] as? JsonPrimitive)?.booleanOrNull == null) return false
-    val grants = card["grants"] as? JsonArray ?: return false
+    if ("revises" in card && card.text("revises") != card.text("id")) return "revises"
+    if ("unchanged" in card && (card["unchanged"] as? JsonPrimitive)?.booleanOrNull == null) return "unchanged"
+    val grants = card["grants"] as? JsonArray ?: return "grants"
     val actions = mutableListOf<String>()
     for (g in grants) {
-      val grant = g as? JsonObject ?: return false
-      if (!grant.keys.all { it in GRANT_KEYS }) return false
-      actions += grant.text("action") ?: return false
+      val grant = g as? JsonObject ?: return "grants"
+      if (!grant.keys.all { it in GRANT_KEYS }) return "grant_key"
+      actions += grant.text("action") ?: return "grants"
     }
-    if (actions.size != want.actions.size || actions.toSet() != want.actions) return false
-    val counts = card["aggregates"] as? JsonArray ?: return false
-    if (counts.size != 1) return false
-    val count = counts[0] as? JsonObject ?: return false
-    if (!count.keys.all { it in COUNT_KEYS }) return false
-    return count.text("quantity") == "count" && (count["limit"] as? JsonPrimitive)?.takeIf { !it.isString }?.longOrNull == want.limit &&
+    if (actions.size != want.actions.size || actions.toSet() != want.actions) return "actions"
+    val counts = card["aggregates"] as? JsonArray ?: return "count"
+    if (counts.size != 1) return "count"
+    val count = counts[0] as? JsonObject ?: return "count"
+    if (!count.keys.all { it in COUNT_KEYS }) return "count_key"
+    val right = count.text("quantity") == "count" && (count["limit"] as? JsonPrimitive)?.takeIf { !it.isString }?.longOrNull == want.limit &&
       count.text("window") == "calendar_day"
+    return if (right) null else "count"
   }
 
   private fun JsonObject.text(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
