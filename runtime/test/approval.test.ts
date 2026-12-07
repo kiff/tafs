@@ -1031,6 +1031,17 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     // Ready: the item Cards' actions count as given, and the draft goes on to signing.
     s.connections = ours;
     expect(await ask(true)).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    // As KIFF really shows a draft (agent_drafts.go draftViewFor): each Card with its lines, each grant with its tool's
+    // title, each count with its words. Words are no authority: still signed (7 Dec, account B: every item card was left
+    // unsigned by these, and its approval read "Couldn't read what to approve").
+    const shown = (c: typeof write) => ({ ...c, lines: ["Up to 500 a day, then refused."], grants: c.grants.map((g) => ({ ...g, title: "Add an item" })),
+      aggregates: c.aggregates.map((a) => ({ ...a, quantity_of: "calls", unit: "", scale: 0, pending_text: "" })) });
+    s.drafts.drf_1.cards = [covered, shown(write), shown(read)];
+    expect(await ask(true)).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    // A word key never carries authority past it: a grant's cap beside its title is still refused.
+    s.drafts.drf_1.cards = [covered, { ...shown(write), grants: [{ action: "tafs_create_item", title: "Add an item", per_action_max: 1 }, { action: "tafs_update_item" }] }, shown(read)];
+    expect(String((await ask(true)).answer)).toMatch(/isn't the one tafs cloud gives/);
+    s.drafts.drf_1.cards = [covered, write, read];
     // Ready, but a Card not as tafs cloud gives it: held for the owner, a higher count, another agent, or an extra action.
     for (const changed of [{ ...write, on_exceed: "owner" }, { ...write, aggregates: [{ quantity: "count", limit: 5000, window: "calendar_day" }] },
       { ...write, subject: "another-taf" }, { ...write, grants: [...write.grants, { action: "refund_charge" }] }]) {

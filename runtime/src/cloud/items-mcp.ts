@@ -155,13 +155,17 @@ export function itemCardsRefusal(cards: readonly unknown[], agent: string, ready
     seen.add(want.id);
     const grants = Array.isArray(c.grants) ? c.grants : [];
     const actions = grants.map((g) => (g as { action?: unknown })?.action);
-    const plain = grants.every((g) => g && typeof g === "object" && Object.keys(g as object).every((k) => k === "action"));
+    // KIFF shows a draft's Cards with its own words added (agent_drafts.go draftViewFor): a grant's tool `title`, a
+    // count's `quantity_of`, `unit`, `scale` and `pending_text`, the Card's `lines`. Those are words, never authority, so
+    // they're taken; every key that grants anything still has to be exactly tafs cloud's.
+    const plain = grants.every((g) => g && typeof g === "object" && Object.keys(g as object).every((k) => k === "action" || k === "title"));
     const aggs = Array.isArray(c.aggregates) ? c.aggregates : [];
     const agg = aggs[0] as { quantity?: unknown; limit?: unknown; window?: unknown } | undefined;
     // Exactly its own keys: nothing beside them (no opening, condition or anything KIFF would read), the draft's own agent
     // and domain aside, and only the three of its count.
     const only = (o: unknown, keys: readonly string[]) => !!o && typeof o === "object" && Object.keys(o).every((k) => keys.includes(k));
-    const exact = only(c, ["id", "on_exceed", "grants", "aggregates", "subject", "domain"]) && only(agg, ["quantity", "limit", "window"]);
+    const exact = only(c, ["id", "on_exceed", "grants", "aggregates", "subject", "domain", "lines"]) &&
+      only(agg, ["quantity", "limit", "window", "quantity_of", "unit", "scale", "pending_text"]);
     // KIFF shows a draft's Cards with the draft's agent and the gateway domain; one naming any other is refused.
     const right = exact && (c.subject === undefined || c.subject === agent) && (c.domain === undefined || c.domain === "gateway") && c.on_exceed === "refuse" && c.hold_expiry === undefined && plain
       && actions.length === want.actions.length && want.actions.every((a) => actions.includes(a))
