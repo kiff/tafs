@@ -6372,10 +6372,13 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // Who made each, in words: the apps show them, never their own copy. Version 1 is the
     // taf as it was set up: kiff/agents records it only when a second is made, so it says
     // when the taf was set up, not when that record was written.
+    // Version 1 that kiff/agents wrote itself (no `by`) is the taf as it was set up: its line is tafs cloud's, in the
+    // person's language, never the text kiff/agents stored with it.
+    const w = wordsIn(langOf(event));
     const versions = state.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => {
-      const by = versionBy(v, me);
+      const by = versionBy(v, me, w);
       const created = v.n === 1 && taf.created && Date.parse(taf.created) < Date.parse(v.created) ? taf.created : v.created;
-      return { ...v, created, ...(by ? { by_words: by } : {}) };
+      return { ...v, created, ...(v.n === 1 && !v.by ? { note: w.version_first_note } : {}), ...(by ? { by_words: by } : {}) };
     });
     return { versions, ...(state.switching ? { switching: state.switching } : {}) };
   }
@@ -6454,7 +6457,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // confirmation the owner fingerprints says what it will read. Nothing is written here: going live moves it only when
     // the install carries back that same read (goLive), never silently.
     const moved = await movedFor(draft);
-    const began = await beginSwitch(me, taf, n, draft, parseBody(event).stop_blocking === true, deps);
+    const began = await beginSwitch(me, taf, n, draft, parseBody(event).stop_blocking === true, deps, langOf(event));
     // A task that waited on the owner's answer and was stopped to let the version in: said, so the apps tell the owner (and
     // offer to send its message again), never a silent stop (23 Nov, the owner's panel test).
     return { switching: began.switching, ...(began.stopped.length ? { stopped: began.stopped, words: wordsIn(langOf(event)).switch_stopped } : {}),
@@ -9518,6 +9521,8 @@ const CREDITS_CODES = ["credits_used_up", "limit_reached", "no_plan"];
 async function withRefusalWords(event: HTTPEvent, err: HTTPError, deps: Deps): Promise<Record<string, unknown> | undefined> {
   const code = err.extra?.code;
   if (code === "halted") return { ...err.extra, ...(await haltedRefusal(event, deps)) };
+  if (code === "switching") return { ...err.extra, words: wordsIn(langOf(event)).refusal_switching };
+  if (code === "run_changed") return { ...err.extra, words: wordsIn(langOf(event)).refusal_run_changed };
   if (typeof code !== "string" || !CREDITS_CODES.includes(code)) return err.extra;
   try {
     const b = await readBalance(bearer(event), deps.fetch, deps.kiffBase);
@@ -9551,8 +9556,9 @@ const REFUSAL_WORDS: Record<string, string> = {
   limit_reached: "Your tafs are waiting: the spend limit is reached. An admin of this account can raise it.",
   no_plan: "Choose a plan to start your tafs.",
   halted: "This taf is halted: nothing of it runs until it's resumed.",
-  switching: "This taf is switching versions: it runs again once the switch is done or cancelled.",
-  run_changed: "This chat changed meanwhile. Read it again and send your message once more.",
+  // English here; the error handler gives these two in the person's language (withRefusalWords).
+  switching: wordsIn("en").refusal_switching,
+  run_changed: wordsIn("en").refusal_run_changed,
 };
 
 async function* once(s: string): AsyncGenerator<string> {
@@ -9563,22 +9569,25 @@ function sse(name: string, data: unknown): string {
   return `event: ${name}\ndata: ${JSON.stringify(data)}\n\n`;
 }
 
-/** Who made a version, in words; none for one kiff/agents wrote itself (the first, or an Upgrade's). */
-export function versionBy(v: { by: string; by_kind?: "person" | "agent" }, me: { subject: string }): string | undefined {
+/** Who made a version, in the person's words; none for one kiff/agents wrote itself (the first, or an Upgrade's). */
+export function versionBy(v: { by: string; by_kind?: "person" | "agent" }, me: { subject: string }, w = wordsIn("en")): string | undefined {
   if (!v.by) return undefined;
-  if (v.by_kind === "agent" || v.by === "setup") return "By Coach mode";
-  return v.by === me.subject ? "By you" : "By someone on your account";
+  if (v.by_kind === "agent" || v.by === "setup") return w.version_by_coach;
+  return v.by === me.subject ? w.version_by_you : w.version_by_someone;
 }
 
 /** Which run is in the way of installing version n, in the owner's words. */
-export function blockedWords(n: number, runs: Array<{ status: string; trigger: string }>, stopping: boolean): string {
+export function blockedWords(n: number, runs: Array<{ status: string; trigger: string }>, stopping: boolean, lang: Lang = "en"): string {
+  const w = wordsIn(lang);
   const waiting = runs.some((r) => r.status === "PAUSED");
-  const what = runs.length === 1
-    ? (waiting ? "a task waits on your answer" : runs[0]!.trigger === "schedule" ? "its scheduled run is at work" : "a task is at work")
-    : waiting ? `${runs.length} tasks are going, one waiting on your answer` : `${runs.length} tasks are at work`;
-  return stopping
-    ? `Version ${n} isn't installed yet: ${what} and hasn't stopped. Try again in a moment.`
-    : `Version ${n} can't go live while ${what}. Stop it and install, or wait until it's done.${waiting ? " Stopping it withdraws the call it's waiting on, and its message won't run." : ""}`;
+  const count = runs.length;
+  const form = plural(lang, count);
+  if (stopping) {
+    if (count !== 1) return waiting ? w.version_stopping_many_waiting(n, count, form) : w.version_stopping_many_running(n, count, form);
+    return waiting ? w.version_stopping_one_waiting(n) : runs[0]!.trigger === "schedule" ? w.version_stopping_one_scheduled(n) : w.version_stopping_one_running(n);
+  }
+  if (count !== 1) return waiting ? w.version_blocked_many_waiting(n, count, form) : w.version_blocked_many_running(n, count, form);
+  return waiting ? w.version_blocked_one_waiting(n) : runs[0]!.trigger === "schedule" ? w.version_blocked_one_scheduled(n) : w.version_blocked_one_running(n);
 }
 
 /** How long a switch asked to stop what blocks it waits for a running run's checkpoint, and how often it looks. */
@@ -9591,7 +9600,7 @@ export const STOP_WAIT = { tries: 8, everyMs: 1500 };
  * first (a paused one's held calls withdrawn in KIFF, a running one at its
  * next checkpoint) and the switch is tried again until they have ended.
  */
-async function beginSwitch(me: KIFFIdentity, taf: Taf, n: number, draft: string | undefined, stopBlocking: boolean, deps: Deps): Promise<{ switching: Switching; stopped: Array<{ run: string; session: string }> }> {
+async function beginSwitch(me: KIFFIdentity, taf: Taf, n: number, draft: string | undefined, stopBlocking: boolean, deps: Deps, lang: Lang = "en"): Promise<{ switching: Switching; stopped: Array<{ run: string; session: string }> }> {
   const wait = deps.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
   const stopped = new Set<string>();
   // The runs that waited on the owner's answer (PAUSED) and were stopped: their held calls were withdrawn, their messages never ran.
@@ -9607,7 +9616,7 @@ async function beginSwitch(me: KIFFIdentity, taf: Taf, n: number, draft: string 
       if (!stopBlocking || tries >= STOP_WAIT.tries) {
         throw new HTTPError(409, err.message, {
           blocking: blocking.map((b) => ({ run: b.id, session: b.session, status: b.status, trigger: b.trigger })),
-          words: blockedWords(n, blocking, stopBlocking),
+          words: blockedWords(n, blocking, stopBlocking, lang),
         });
       }
     }

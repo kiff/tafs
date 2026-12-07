@@ -495,6 +495,25 @@ export const en = {
   item_kind_label: "Item",
   item_source: (taf: string) => `by ${taf}`,
   item_steps_line: (done: number, count: number, _form: Intl.LDMLPluralRule) => `${done} of ${count} done`,
+  // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
+  refusal_switching: "This taf is switching versions: it runs again once the switch is done or cancelled.",
+  refusal_run_changed: "This chat changed meanwhile. Read it again and send your message once more.",
+  // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
+  version_by_coach: "By Coach mode",
+  version_by_you: "By you",
+  version_by_someone: "By someone on your account",
+  version_first_note: "As it was set up",
+  // Why version n can't go live: what's in the way, whole lines each (a waiting one says its call is withdrawn), and while it's being stopped.
+  version_blocked_one_waiting: (n: number) => `Version ${n} can't go live while a task waits on your answer. Stop it and install, or wait until it's done. Stopping it withdraws the call it's waiting on, and its message won't run.`,
+  version_blocked_one_scheduled: (n: number) => `Version ${n} can't go live while its scheduled run is at work. Stop it and install, or wait until it's done.`,
+  version_blocked_one_running: (n: number) => `Version ${n} can't go live while a task is at work. Stop it and install, or wait until it's done.`,
+  version_blocked_many_waiting: (n: number, count: number, _form: Intl.LDMLPluralRule) => `Version ${n} can't go live while ${count} tasks are going, one waiting on your answer. Stop them and install, or wait until they're done. Stopping them withdraws the call one is waiting on, and its message won't run.`,
+  version_blocked_many_running: (n: number, count: number, _form: Intl.LDMLPluralRule) => `Version ${n} can't go live while ${count} tasks are at work. Stop them and install, or wait until they're done.`,
+  version_stopping_one_waiting: (n: number) => `Version ${n} isn't installed yet: a task waits on your answer and hasn't stopped. Try again in a moment.`,
+  version_stopping_one_scheduled: (n: number) => `Version ${n} isn't installed yet: its scheduled run is at work and hasn't stopped. Try again in a moment.`,
+  version_stopping_one_running: (n: number) => `Version ${n} isn't installed yet: a task is at work and hasn't stopped. Try again in a moment.`,
+  version_stopping_many_waiting: (n: number, count: number, _form: Intl.LDMLPluralRule) => `Version ${n} isn't installed yet: ${count} tasks are going, one waiting on your answer, and they haven't stopped. Try again in a moment.`,
+  version_stopping_many_running: (n: number, count: number, _form: Intl.LDMLPluralRule) => `Version ${n} isn't installed yet: ${count} tasks are at work and haven't stopped. Try again in a moment.`,
   work_paused: "Paused",
   work_from_chat: "Works from its chat",
   // A taf with no schedule and an open door: its doors start it too.
