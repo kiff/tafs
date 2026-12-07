@@ -140,6 +140,7 @@ export const zhHant: Words = {
   approval_cards_unread: "尚無法檢查 Card。請重新閱讀，再核准。",
   approval_uncovered: (tool: string) => `此 Card 未涵蓋 taf 取得的「${tool}」工具，因此它的每次呼叫都會被拒絕。未核准任何內容。Coach 會重新擬定。`,
   approval_stray: (tool: string) => `此 Card 也會讓 taf 使用「${tool}」工具，而它的任何連線都不提供該工具。未核准任何內容。Coach 會重新擬定。`,
+  approval_browse_act_opens: (tool: string) => `此 Card 不會說明「${tool}」在每次填寫或點按前都會在你的手機上詢問你，而 KIFF 會這樣做。未核准任何內容。Coach 會重新擬定。`,
   approval_no_card: "此 Card 草稿沒有 Card，因此不涵蓋 taf 的任何工具。未核准任何內容。Coach 會重新擬定。",
   approval_registered_name: (asked: string, given: string) => `此 Card 指名「${asked}」，但連線提供給 taf 的該工具名稱是「${given}」。未核准任何內容。Coach 會重新擬定。`,
   approval_lifetime_cap: (tool: string) => `此 Card 只允許「${tool}」總共使用固定次數，是所有項目合計，而非每個項目各自計算。未核准任何內容。Coach 會重新擬定。`,

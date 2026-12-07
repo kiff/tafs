@@ -140,6 +140,7 @@ export const sk: Words = {
   approval_cards_unread: "Card sa zatiaľ nepodarilo skontrolovať. Prečítajte si ju znova a potom schváľte.",
   approval_uncovered: (tool: string) => `Táto Card nepokrýva nástroj „${tool}“, ktorý taf dostal, takže každé jeho volanie by bolo odmietnuté. Nič nebolo schválené. Coach ju pripraví znova.`,
   approval_stray: (tool: string) => `Táto Card by tafu povolila aj nástroj „${tool}“, ktorý nedáva žiadne jeho pripojenie. Nič nebolo schválené. Coach ju pripraví znova.`,
+  approval_browse_act_opens: (tool: string) => `Táto Card by nehovorila, že sa „${tool}“ pred každým vyplnením alebo kliknutím pýta na vašom telefóne, ako to robí KIFF. Nič nebolo schválené. Coach ju pripraví znova.`,
   approval_no_card: "Tento návrh Card žiadnu Card neobsahuje, takže nepokrýva žiadny nástroj tafu. Nič nebolo schválené. Coach ju pripraví znova.",
   approval_registered_name: (asked: string, given: string) => `Táto Card uvádza „${asked}“, ale pripojenie dáva tafu tento nástroj ako „${given}“. Nič nebolo schválené. Coach ju pripraví znova.`,
   approval_lifetime_cap: (tool: string) => `Táto Card by nástroj „${tool}“ povolila len určitý početkrát celkom, naprieč všetkými položkami, nie pre každú zvlášť. Nič nebolo schválené. Coach ju pripraví znova.`,
