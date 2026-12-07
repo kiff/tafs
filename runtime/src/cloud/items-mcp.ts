@@ -147,7 +147,9 @@ export function itemCardsRefusal(cards: readonly unknown[], agent: string, ready
   const seen = new Set<string>();
   for (const raw of touching) {
     const c = raw as { id?: unknown; subject?: unknown; domain?: unknown; on_exceed?: unknown; hold_expiry?: unknown; grants?: unknown; aggregates?: unknown };
-    const want = ITEM_CARDS.find((w) => w.id === c.id);
+    // Its own id, or that id under the draft's own agent (`<agent>-items-write`): a Card id is the account's in KIFF, so a
+    // second item taf's Card is drafted again under its agent's name (kiff/agents' underAgent). Never another agent's.
+    const want = ITEM_CARDS.find((w) => w.id === c.id || (agent !== "" && c.id === `${agent}-${w.id}`));
     if (!want) return "an item action is on a Card that isn't an item Card";
     if (seen.has(want.id)) return `the item Card ${want.id} is there twice`;
     seen.add(want.id);
