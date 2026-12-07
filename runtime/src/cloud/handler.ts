@@ -64,7 +64,7 @@ import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, shownToMembers, type StoredItem, tafReach } from "./items.js";
-import { ITEM_CONNECTIONS, itemToolsPlan, serveItemsMCP, withItemConnections } from "./items-mcp.js";
+import { ITEM_CONNECTIONS, itemToolsGroup, itemToolsPlan, serveItemsMCP, withItemConnections } from "./items-mcp.js";
 import { allItems, getItem, listItems, removeItems } from "./items-store.js";
 import { libraryAnswer } from "./doors/library.js";
 import { markWelcomeSeen, welcomeOf } from "./welcome.js";
@@ -2497,7 +2497,7 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps): Promise<Rec
     if (plan.taken) return { state: "taken", taken: plan.taken };
     const missingCards = new Set(COACH_CARDS.filter((c) => !active.has(c.id)).map((c) => c.id));
     const issued = missingCards.size === 0;
-    const items = itemToolsMissing(there, deps);
+    const items = itemToolsMissing(event, there, deps);
     if (!plan.missing.length && issued && !items.length) return { state: "given" };
     // Coach's Cards it doesn't hold in force, with KIFF's own words for them: never tafs cloud's copy.
     // Only once every tool is connected: KIFF refuses a Card naming an action no tool declares yet, so
@@ -2518,7 +2518,7 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps): Promise<Rec
       // Only Cards missing (Coach gained tools since its Card was signed): the row says why it asks again.
       // Which tools' Cards this answer's draft carries (`in_draft`): the missing ones when a draft is in it (`card`, or the
       // pair's), none when it carries no draft (only tools to connect, or a pair KIFF couldn't word).
-      coach_tools_step: coachToolsStep(langOf(event), { cardsOnly: !connect && !issued, drafted: card || together ? missingCards : new Set() }),
+      coach_tools_step: withItemTools(coachToolsStep(langOf(event), { cardsOnly: !connect && !issued, drafted: card || together ? missingCards : new Set() }), items, langOf(event)),
     };
   } catch (err) {
     if (err instanceof KIFFError) {
@@ -2705,7 +2705,8 @@ async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): 
     const there = await gatewayConnections(token, deps.fetch, deps.kiffGateway);
     const plan = coachToolsPlan(there, mcp);
     if (plan.taken) return { start: { state: "taken", taken: plan.taken } };
-    const connect = connectWithItems(plan.missing.length ? coachConnect(plan.missing, mcp, plan.replace, lang) : undefined, itemToolsMissing(there, deps), lang, deps);
+    const items = itemToolsMissing(event, there, deps);
+    const connect = connectWithItems(plan.missing.length ? coachConnect(plan.missing, mcp, plan.replace, lang) : undefined, items, lang, deps);
     const body = coachCardsDraft(COACH_AGENT_ID);
     // The person signs Coach's Cards in KIFF's own words, never tafs cloud's copy: the draft alone is previewed as
     // ever; the pair is worded by the gateway over the tools the batch would connect, checked as the batch checks
@@ -2724,7 +2725,7 @@ async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): 
           ...(connect ? [{ id: "connect", method: "POST", path: "/v1/connections/batch", gateway: true, body: connect.body, lines: connect.lines }] : []),
           { id: "draft", method: "POST", path: "/v1/me/agent-drafts", body: signed, ...preview },
         ],
-        coach_tools_step: coachToolsStep(lang),
+        coach_tools_step: withItemTools(coachToolsStep(lang), items, lang),
         // One line before Start, the button, and what Start does: approvals on this phone and Coach's tools, under one
         // face or fingerprint (the first run's items 2 and 3). The apps draw these, never their own paragraphs.
         words: startWords(lang),
@@ -5450,15 +5451,33 @@ export function itemCardsTaf(taf: Pick<Taf, "removing" | "job"> | undefined): bo
  * one of their names (then items stay off for the account, as \`itemsReadyFor\` reads it, and Coach's own tools are
  * still given).
  */
-function itemToolsMissing(there: Parameters<typeof itemToolsPlan>[0], deps: Deps): typeof ITEM_CONNECTIONS {
-  if (!deps.items?.on || !deps.publicURL) return [];
+function itemToolsMissing(event: HTTPEvent, there: Parameters<typeof itemToolsPlan>[0], deps: Deps): typeof ITEM_CONNECTIONS {
+  if (!deps.items?.on || !deps.publicURL || !checksItemTools(event)) return [];
   const plan = itemToolsPlan(there, `${deps.publicURL}/v1/items/mcp`);
   return plan.taken ? [] : plan.missing;
+}
+
+/** The header an app sends once its batch check accepts the item tools at this server's items address. */
+export const ITEM_TOOLS_HEADER = "x-tafs-item-tools";
+
+/**
+ * Whether the app asking checks the item tools before signing (\`X-Tafs-Item-Tools: 1\`): its batch check takes the four
+ * item tools at exactly \`/v1/items/mcp\`. An app that doesn't say so is given Coach's tools as before items: its check
+ * would refuse the whole batch, and the person couldn't give Coach anything. Items then stay off for the account until an
+ * app that checks them gives them; nothing is signed that the app didn't show.
+ */
+function checksItemTools(event: HTTPEvent): boolean {
+  return Object.entries(event.headers ?? {}).some(([k, v]) => k.toLowerCase() === ITEM_TOOLS_HEADER && v?.trim() === "1");
 }
 
 /** Coach's connect batch with the missing item tools added, under the same one confirmation. */
 function connectWithItems(connect: ReturnType<typeof coachConnect> | undefined, items: typeof ITEM_CONNECTIONS, lang: Lang, deps: Deps) {
   return withItemConnections(connect, items, `${deps.publicURL}/v1/items/mcp`, OP_ARG, wordsIn(lang) as unknown as Record<string, unknown>);
+}
+
+/** Coach's tools step with the item tools a batch connects as one more group, so the person sees them before giving it. */
+function withItemTools<S extends { groups: unknown[] }>(step: S, items: typeof ITEM_CONNECTIONS, lang: Lang): S {
+  return items.length ? { ...step, groups: [...step.groups, itemToolsGroup(items, wordsIn(lang) as unknown as Record<string, unknown>, lang)] } : step;
 }
 
 /**
