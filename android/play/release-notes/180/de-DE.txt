@@ -1,0 +1,7 @@
+Was tafs macht:
+• Coach baut einen taf, einen KI-Agenten, für eine Aufgabe, die du beschreibst.
+• Jeder taf arbeitet mit einer Card, die du unterschreibst. Alles Große wartet auf dein Ja, mit deinem Fingerabdruck oder Gesicht.
+• Anhalten stoppt einen taf oder alle.
+Neu:
+• Wenn Coach Tools von dir braucht, öffnet eine Braucht-dich-Karte den Schritt.
+• Die Bitte eines taf an Coach steht unter seiner Antwort.
