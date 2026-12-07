@@ -1128,11 +1128,22 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   if (parts.length === 5 && parts[3] === "voice" && parts[4] === "session" && method === "POST") {
     const voice = voiceDeps(deps);
     if (!voice || me.voice) throw new HTTPError(403, "voice calls aren't on", { code: "voice_off" });
-    const found = await owned(me, parts[2] ?? "", deps).catch(() => undefined);
+    // "Not yours" only for a taf that isn't there, or that KIFF doesn't show this person: a read that failed is said as one
+    // (voice_unread), never as "not yours" (7 Dec: the owner's own new taf on A was refused not_your_taf, the cause unread).
+    const unread = (err: unknown): never => {
+      // KIFF's own refusal of the session (401: sign in again; 403 with its code) goes to the app as it is, as the receipt
+      // route has it: it isn't a read that failed, and "try again" can't fix it.
+      if (err instanceof KIFFError && (err.status === 401 || err.status === 403)) throw err;
+      console.error(`voice session: ${errorKind(err)}`);
+      throw new HTTPError(503, "the taf couldn't be read just now: try the call again in a moment", { code: "voice_unread" });
+    };
+    const found = await owned(me, parts[2] ?? "", deps).catch((err) => (err instanceof HTTPError && err.status === 404 ? undefined : unread(err)));
     if (!found) throw new HTTPError(403, "this isn't one of your tafs", { code: "not_your_taf" });
-    // A call works with the taf, so it needs the taf shared with the person to use, as a message does.
-    const may = await tafAccess(event, me, found, deps).catch((err) => { if (err instanceof HTTPError && err.status === 404) return null; throw err; });
-    if (may === null || (may && !may.get(found.kiffAgent)?.use)) throw new HTTPError(403, "this isn't one of your tafs", { code: "not_your_taf" });
+    // A call works with the taf, so it needs the taf shared with the person to use, as a message does, and says so as a
+    // message does (not_shared) when they may see it but not use it.
+    const may = await tafAccess(event, me, found, deps).catch((err) => (err instanceof HTTPError && err.status === 404 ? null : unread(err)));
+    if (may === null) throw new HTTPError(403, "this isn't one of your tafs", { code: "not_your_taf" });
+    if (may && !may.get(found.kiffAgent)?.use) throw notShared(found);
     const body = parseBody(event);
     if ("car" in body && typeof body.car !== "boolean") throw new HTTPError(400, "car is true or false");
     return voiced(() => mintCall(voice, { me, taf: found, coach: found.job === SETUP_JOB, lang: langOf(event), car: body.car === true,
