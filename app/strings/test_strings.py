@@ -460,6 +460,88 @@ class SharedWords(unittest.TestCase):
                 self.assertEqual(f.read(), text, f"{os.path.relpath(path, REPO)} is out of date: run python3 app/strings/generate.py")
 
 
+
+# Czech, Slovak, Slovenian and Lithuanian address the person formally (docs/languages.md): vy, vy, vi and jūs, with
+# the verbs to match. These are the informal forms, as runtime/test/formal-register-words.test.ts checks tafs cloud's
+# words for them: "you" and "your"; the verb endings only the informal "you" takes; the past tense ("…l jsi", "…l si");
+# and Czech and Slovak 2nd-person imperatives, as their buttons are infinitives. Formal "váš", "vaš" and "naš" are left out.
+_L = "A-Za-zÀ-ž"
+
+
+def _word(alts):
+    return re.compile(f"(?<![{_L}])(?:{alts})(?![{_L}])")
+
+
+def _imperative(verbs):
+    return _word("|".join(f"[{v[0]}{v[0].upper()}]{v[1:]}" for v in verbs.split()))
+
+
+_CS, _SK = "a-zěščřžýáíéůúťďňóA-ZĚŠČŘŽÝÁÍÉŮÚŤĎŇÓ", "a-zäôčďľňšťžýáíéóúŕĺA-ZÄÔČĎĽŇŠŤŽÝÁÍÉÓÚŔĹ"
+_SL, _LT = "a-zčšžA-ZČŠŽ", "a-ząčęėįšųūžA-ZĄČĘĖĮŠŲŪŽ"
+INFORMAL = {
+    "cs": [
+        _word("[Tt]ebe|[Tt]obě|[Tt]ebou|[Tt]vůj|[Tt]vou|[Tt]v(?:oj|é|á|ého|ém|ým|ými|ých)[a-zěščřžýáíéůú]*|[Jj]si"),
+        _word(f"(?![VvNn]áš)[{_CS}]+(?:eš|íš|áš)"),
+        _imperative("otevři zkus připoj přidej pošli použij požádej vyber zkontroluj nainstaluj odeber žádej přečti "
+                    "podívej klepni zadej zvol povol zruš ulož smaž odpověz přihlas odhlas napiš změň počkej spusť schval spáruj"),
+    ],
+    "sk": [
+        _word("[Tt]y|[Tt]eba|[Tt]ebe|[Tt]ebou|[Tt]voj[a-zäôčďľňšťžýáíéóúŕĺ]*"),
+        _word(f"(?![VvNn]áš)[{_SK}]+(?:eš|íš|áš)"),
+        _word(f"[{_SK}]+l[ao]? si"),
+        _imperative("otvor skús pripoj pridaj pošli použi požiadaj vyber skontroluj nainštaluj odstráň povoľ žiadaj "
+                    "prečítaj pozri klepni zadaj zvoľ zruš ulož zmaž odpovedz prihlás odhlás napíš zmeň počkaj spusti schváľ spáruj"),
+    ],
+    "sl": [
+        _word("[Tt]vo[jg][a-zčšž]*|[Tt]ebe|[Tt]ebi|[Tt]abo|zate|Ti si"),
+        _word(f"(?![VvNn]aš)[{_SL}]+(?:aš|eš|iš)"),
+        _word(f"[{_SL}]+l[aio]? si"),
+    ],
+    "lt": [
+        _word("[Tt]u|[Tt]avo|[Tt]au|[Tt]ave|[Tt]avęs|[Tt]avimi"),
+        _word(f"[{_LT}]+(?:ysi|eisi|ksi|tum)"),
+    ],
+}
+
+
+def informal_lines(lang, lines):
+    """The (key, form) of each line in the informal register; values like {sites} are taken out first."""
+    found = []
+    for key, text in sorted(lines.items()):
+        if not isinstance(text, str):
+            continue
+        text = re.sub(r"\{[^}]*\}", " ", text)
+        for pattern in INFORMAL[lang]:
+            m = pattern.search(text)
+            if m:
+                found.append((key, m.group(0)))
+                break
+    return found
+
+
+class FormalRegister(unittest.TestCase):
+    def test_czech_slovak_slovenian_and_lithuanian_address_the_person_formally(self):
+        for lang in INFORMAL:
+            lines = {}
+            folder = os.path.join(HERE, lang)
+            for name in sorted(os.listdir(folder)):
+                if name.endswith(".json"):
+                    with open(os.path.join(folder, name), encoding="utf-8") as f:
+                        lines.update(json.load(f))
+            with self.subTest(lang=lang):
+                self.assertEqual(informal_lines(lang, lines), [])
+
+    def test_the_check_still_finds_an_informal_line(self):
+        for lang, line in [("cs", "Zkontroluj to a spáruj znovu."), ("cs", "Vrátí se, až je znovu připojíš."),
+                           ("sk", "Setup túto žiadosť zmenil: pozri nižšie"), ("sk", "Pripojil si Slack."),
+                           ("sl", "Vrnejo se šele, ko jih znova povežeš."), ("lt", "Nieko nesiunčiama, kol neleisi.")]:
+            with self.subTest(lang=lang, line=line):
+                self.assertNotEqual(informal_lines(lang, {"k": line}), [])
+        for lang, line in [("cs", "Zkontrolujte to a spárujte znovu."), ("sk", "Prečítajte si ho."),
+                           ("sl", "Preverite in seznanite znova."), ("lt", "Patvirtinti dar kartą")]:
+            with self.subTest(lang=lang, line=line):
+                self.assertEqual(informal_lines(lang, {"k": line}), [])
+
 class Generator(unittest.TestCase):
     """What the generator writes, over a small set of its own."""
 
