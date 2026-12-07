@@ -105,8 +105,8 @@ export const ITEM_CARDS = [
 ] as const;
 
 /**
- * Each item Card as draft-the-card writes it into a taf's draft, the one shape both it and itemCardsRefusal read: no
- * `subject` or `domain`, since a KIFF draft is one agent's and KIFF shows its Cards with the draft's agent.
+ * Each item Card's own terms, the shape itemCardsRefusal checks. draft-the-card writes each with `subject`, the taf's own
+ * agent, which KIFF requires on a draft's Card (it refuses one without); no `domain`, which KIFF fills.
  */
 export const ITEM_CARD_BODIES = ITEM_CARDS.map((c) => ({
   id: c.id, on_exceed: "refuse", grants: c.actions.map((action) => ({ action })),
