@@ -30,4 +30,13 @@ mk someone/fork someone
 run refuse GITHUB_EVENT_NAME=pull_request GITHUB_JOB=release-build
 mk kiff/tafs 'dependabot[bot]'
 run refuse GITHUB_EVENT_NAME=pull_request GITHUB_JOB=test
+# Each refusal has its own case, so dropping any one of them fails here (each was a surviving plant without it).
+mk kiff/tafs someone
+# Dependabot re-running someone's job: the triggering actor, not the actor.
+run refuse GITHUB_EVENT_NAME=pull_request GITHUB_JOB=test GITHUB_TRIGGERING_ACTOR='dependabot[bot]'
+# No event file to read the pull request's head and author from.
+run refuse GITHUB_EVENT_NAME=pull_request GITHUB_JOB=test GITHUB_EVENT_PATH=/nonexistent/event.json
+# A pull request whose author can't be read.
+mk kiff/tafs ''
+run refuse GITHUB_EVENT_NAME=pull_request GITHUB_JOB=test
 exit $fail
