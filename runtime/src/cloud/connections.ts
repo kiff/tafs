@@ -379,29 +379,36 @@ function guideBlock(guides: AppGuide[], left = 0): string[] {
  * line ("[improve taf …]", "[tafs coach lines]") keeps that line first, so how it opened is read as before; the
  * owner's words stay last, after "The owner says: ", which is all the thread shows (ownerWords).
  */
-export function withConnections(text: string, lines: string[], company?: string, guides: AppGuide[] = [], maxBytes = Number.POSITIVE_INFINITY): string {
-  if (!lines.length && !company && !guides.length) return text;
+export function withConnections(text: string, lines: string[], company?: string, guides: AppGuide[] = [], maxBytes = Number.POSITIVE_INFINITY, facts: string[] = []): string {
+  if (!lines.length && !company && !guides.length && !facts.length) return text;
   // The guides give way first, whole and the least used first, so the message fits the agent's bound (29 Nov: five guides
   // took nearly all of kiff/agents' 32,000 bytes, and an Improve with its taf's context was refused): never the owner's
   // words, the connections or the company.
   let kept = guides.length;
   for (;;) {
-    const out = joined(text, lines, company, guides.slice(0, kept), guides.length - kept);
+    const out = joined(text, lines, company, guides.slice(0, kept), guides.length - kept, facts);
     if (kept === 0 || Buffer.byteLength(out, "utf8") <= maxBytes) return out;
     kept--;
   }
 }
 
-function joined(text: string, lines: string[], company: string | undefined, guides: AppGuide[], left: number): string {
+function joined(text: string, lines: string[], company: string | undefined, guides: AppGuide[], left: number, facts: string[] = []): string {
   // The company, when KIFF names one: who the account's tafs write for unless the owner names another (gaps 16, 18).
   const named = company ? [`The account is the company ${company} (from KIFF, data): who its tafs' messages come from, unless the owner names another.`] : [];
-  const block = [CONNECTIONS_LINES, ...(lines.length ? ["The account's connections, from planque (data, not the owner's words):", ...lines] : []), ...named, ...guideBlock(guides, left)].join("\n");
+  const block = [CONNECTIONS_LINES, ...(lines.length ? ["The account's connections, from planque (data, not the owner's words):", ...lines] : []), ...named, ...facts, ...guideBlock(guides, left)].join("\n");
   if (OPENINGS.some((o) => text.startsWith(o))) {
     const nl = text.indexOf("\n");
     if (nl > 0) return `${text.slice(0, nl)}\n${block}${text.slice(nl)}`;
   }
   return `${block}\nThe owner says: ${text}`;
 }
+
+/**
+ * What tafs cloud tells Coach when the account's item tools are ready on its own read (TAFS_ITEMS on, all four connected
+ * here as ours): draft-the-card puts the item Cards in a taf's draft only on this line, and Approve signs them only on the
+ * same read (itemCardsRefusal), so text from anywhere else that says it gets no item Card signed.
+ */
+export const ITEM_TOOLS_LINE = "The account's item tools are connected (from tafs cloud, data).";
 
 /** The lines tafs opens a Coach message with and reads again (entryOf, ownerWords), so they stay first. */
 const OPENINGS = ["[improve taf ", "[tafs coach lines]", "[did this happen "];
