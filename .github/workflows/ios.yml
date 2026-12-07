@@ -466,7 +466,13 @@ jobs:
           import json, sys
           devices = json.load(sys.stdin)["devices"]
           ios = sorted(k for k in devices if "iOS" in k)
-          ipads = [d for d in devices[ios[-1]] if d["name"].startswith("iPad")]
+          # The newest runtime that has an iPad: a device-only runtime (iOS-27-2-iPhone19-4) sorts last and has none.
+          for k in reversed(ios):
+              ipads = [d for d in devices[k] if d["name"].startswith("iPad")]
+              if ipads:
+                  break
+          else:
+              sys.exit("no iPad simulator in any available iOS runtime")
           print(next((d for d in ipads if "13-inch" in d["name"]), ipads[0])["udid"])
           ')
           # Booted before the tests start, so the first launch doesn't race the boot.
@@ -672,7 +678,13 @@ jobs:
           import json, sys
           devices = json.load(sys.stdin)["devices"]
           ios = sorted(k for k in devices if "iOS" in k)
-          ipads = [d for d in devices[ios[-1]] if d["name"].startswith("iPad")]
+          # The newest runtime that has an iPad: a device-only runtime (iOS-27-2-iPhone19-4) sorts last and has none.
+          for k in reversed(ios):
+              ipads = [d for d in devices[k] if d["name"].startswith("iPad")]
+              if ipads:
+                  break
+          else:
+              sys.exit("no iPad simulator in any available iOS runtime")
           print(next((d for d in ipads if "13-inch" in d["name"]), ipads[0])["udid"])
           ')
             defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
@@ -746,8 +758,17 @@ jobs:
           import json, sys
           devices = json.load(sys.stdin)["devices"]
           ios = sorted(k for k in devices if "iOS" in k)
-          ipads = [d for d in devices[ios[-1]] if d["name"].startswith("iPad")]
-          print(next(d for d in ipads if "13-inch" in d["name"])["udid"])
+          # The newest runtime that has an iPad: a device-only runtime (iOS-27-2-iPhone19-4) sorts last and has none.
+          for k in reversed(ios):
+              ipads = [d for d in devices[k] if d["name"].startswith("iPad")]
+              if ipads:
+                  break
+          else:
+              sys.exit("no iPad simulator in any available iOS runtime")
+          big = [d for d in ipads if "13-inch" in d["name"]]
+          if not big:
+              sys.exit("no 13-inch iPad simulator in " + k)
+          print(big[0]["udid"])
           ')
             xcrun simctl boot "$DEVICE_ID" || true
             xcrun simctl bootstatus "$DEVICE_ID" -b
@@ -791,8 +812,17 @@ jobs:
           import json, sys
           devices = json.load(sys.stdin)["devices"]
           ios = sorted(k for k in devices if "iOS" in k)
-          ipads = [d for d in devices[ios[-1]] if d["name"].startswith("iPad")]
-          print(next(d for d in ipads if "13-inch" in d["name"])["udid"])
+          # The newest runtime that has an iPad: a device-only runtime (iOS-27-2-iPhone19-4) sorts last and has none.
+          for k in reversed(ios):
+              ipads = [d for d in devices[k] if d["name"].startswith("iPad")]
+              if ipads:
+                  break
+          else:
+              sys.exit("no iPad simulator in any available iOS runtime")
+          big = [d for d in ipads if "13-inch" in d["name"]]
+          if not big:
+              sys.exit("no 13-inch iPad simulator in " + k)
+          print(big[0]["udid"])
           ')
             xcrun simctl boot "$DEVICE_ID" || true
             xcrun simctl bootstatus "$DEVICE_ID" -b
@@ -825,8 +855,17 @@ jobs:
           import json, sys
           devices = json.load(sys.stdin)["devices"]
           ios = sorted(k for k in devices if "iOS" in k)
-          ipads = [d for d in devices[ios[-1]] if d["name"].startswith("iPad")]
-          print(next(d for d in ipads if "13-inch" in d["name"])["udid"])
+          # The newest runtime that has an iPad: a device-only runtime (iOS-27-2-iPhone19-4) sorts last and has none.
+          for k in reversed(ios):
+              ipads = [d for d in devices[k] if d["name"].startswith("iPad")]
+              if ipads:
+                  break
+          else:
+              sys.exit("no iPad simulator in any available iOS runtime")
+          big = [d for d in ipads if "13-inch" in d["name"]]
+          if not big:
+              sys.exit("no 13-inch iPad simulator in " + k)
+          print(big[0]["udid"])
           ')
             xcrun simctl boot "$DEVICE_ID" || true
             xcrun simctl bootstatus "$DEVICE_ID" -b
@@ -952,7 +991,13 @@ jobs:
           import json, sys
           devices = json.load(sys.stdin)["devices"]
           ios = sorted(k for k in devices if "iOS" in k)
-          ipads = [d for d in devices[ios[-1]] if d["name"].startswith("iPad")]
+          # The newest runtime that has an iPad: a device-only runtime (iOS-27-2-iPhone19-4) sorts last and has none.
+          for k in reversed(ios):
+              ipads = [d for d in devices[k] if d["name"].startswith("iPad")]
+              if ipads:
+                  break
+          else:
+              sys.exit("no iPad simulator in any available iOS runtime")
           print(next((d for d in ipads if "13-inch" in d["name"]), ipads[0])["udid"])
           ')
           xcrun simctl boot "$DEVICE_ID" || true
