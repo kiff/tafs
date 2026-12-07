@@ -218,10 +218,12 @@ function emailHook(w: World, emailID: string, opts: { secret?: string; at?: Date
 
 let n = 0;
 /** An email in the provider's inbox, to the taf's address; returns its id. */
-function mail(w: World, opts: { from?: string; to?: string; text?: string | null; html?: string; dmarc?: string; dkim?: string; subject?: string; messageID?: string; references?: string; attachments?: number; headers?: Record<string, string> }) {
+function mail(w: World, opts: { from?: string; to?: string; text?: string | null; html?: string; dmarc?: string; dkim?: string; subject?: string; messageID?: string; references?: string; attachments?: number; headers?: Record<string, string>; replyTo?: string }) {
   const id = `em-${++n}`;
   w.inbox.set(id, parseReceived({
     id, from: opts.from ?? "Ana <ana@acme.example>", to: [opts.to ?? "refunds@tafs.example"], subject: opts.subject ?? "Order 4471",
+    // The provider's own field for a Reply-To, as some send it beside the header.
+    ...(opts.replyTo ? { reply_to: [opts.replyTo] } : {}),
     message_id: opts.messageID ?? `<${id}@mail.acme.example>`, text: opts.text === undefined ? "Please refund order 4471, charged twice." : opts.text,
     html: opts.html ?? null, headers: { ...(opts.references ? { references: opts.references } : {}), ...opts.headers },
     attachments: Array.from({ length: opts.attachments ?? 0 }, (_, i) => ({ id: `a${i}`, filename: `f${i}.pdf`, content_disposition: "attachment" })),
@@ -5020,5 +5022,57 @@ describe("a taf that has had a door", () => {
     const taf = { id: "taf_w", name: "w", job: "custom", kiffAgent: "a", nameClaim: "c", created: "2026-12-01T09:00:00Z", tools: [] } as Taf;
     expect(await itemsReach(taf, "t_acme", store)).toBe("outside");
     expect(await hadDoor(store, "t_acme", "taf_w")).toBe(true);
+  });
+});
+
+describe("a mail's Reply-To", () => {
+  function signing(w: World) {
+    const base = depsOf(w);
+    const deps: Deps = { ...base, fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/device-signature")) return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    return async (method: string, path: string, body: unknown, headers: Record<string, string> = {}) => {
+      const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: "Bearer ana", ...headers }, body: JSON.stringify(body) }, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
+    };
+  }
+
+  // A mail's Reply-To is never read: a reply goes only to the address the mail is from, the one the door proved. A
+  // Reply-To that names someone else, in the header or the provider's own field, redirects neither the reply sent on
+  // its own nor the one the owner sends.
+  it("answers the mail's From, never its Reply-To: on its own and on the owner's Send", async () => {
+    const elsewhere = "Mallory <mallory@else.example>";
+    const fromBen = (w: World) => mail(w, { from: BEN, replyTo: elsewhere, headers: { "Reply-To": elsewhere } });
+    // The Reply-To names another sender paired on the same door: a door that followed it would pass the pairing check
+    // and reply to them, so what pins this is the address the reply goes to, not only who may write.
+    const pairMallory = async (w: World) => expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/email/keys`,
+      { token: "ana", body: { id: "mallory@else.example", name: "Mallory" } })).status).toBe(200);
+
+    // Replies on their own: the reply goes to Ben.
+    const auto = world();
+    await emailDoor(auto);
+    await pairBen(auto);
+    await pairMallory(auto);
+    expect((await emailHook(auto, fromBen(auto))).body).toEqual({ outcome: "run" });
+    await finish(auto, auto.agents.runs.find((x) => x.agent === REFUNDS)!, "Refunded the duplicate $180 on order 4471.");
+    expect(auto.outbox.map((m) => m.to)).toEqual(["ben@partner.example"]);
+    expect(JSON.stringify(auto.outbox)).not.toContain("mallory");
+
+    // Held for the owner: the prompt names Ben, and Send mails Ben.
+    const w = world();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    await pairMallory(w);
+    await emailHook(w, fromBen(w));
+    const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    await finish(w, run, "Refunded the duplicate $180 on order 4471.");
+    const held = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies[0];
+    expect(held.words.prompt).toBe("Send this reply to Ben (ben@partner.example)");
+    const sent = await signing(w)("POST", `/v1/tafs/${REFUNDS}/doors/replies/${run.id}`, { action: "send", text_sha256: held.text_sha256 },
+      { "kiff-device-signature": "t=2026-10-24T09:00:02Z,v1=sig" });
+    expect(sent.body).toEqual({ run: run.id, state: "sent" });
+    expect(w.outbox.map((m) => m.to)).toEqual(["ben@partner.example"]);
+    expect(JSON.stringify(w.outbox)).not.toContain("mallory");
   });
 });
