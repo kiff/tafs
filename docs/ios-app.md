@@ -1732,8 +1732,8 @@ covered picture of the page the run's latest step ended on, refreshed every 1.5 
 - **The poll:** `GET {link}/frame` is a JPEG of at most 300 KB with the step in `Watch-Step`, or `{held}` (with why:
   a payment page, no consent for pictures, the worker's reason), `{idle}` or `{ended}`; three failed polls in a row say so,
   with Try again. Any other answer is never shown (`RunWatchTests`).
-- **Android follows** (the same screen from `watch_run.*`, whose words every language already has), after the store
-  images. The desktop ports haven't started ([parity.md](parity.md)).
+- **Android** has the same screen, off behind the same switch ([android-app.md](android-app.md), "Watching a run"). The
+  desktop ports haven't started ([parity.md](parity.md)).
 
 ## The app map's walk
 

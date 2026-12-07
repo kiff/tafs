@@ -19,7 +19,7 @@ One row per feature, one column per device: **done**, **partial** (what's missin
 | macOS 12 | done 60, partial 1, not started 2, not for it 8 | the 71 iPad view files |
 | Windows | done 55, partial 4, not started 4, not for it 8 | the 71 iPad view files |
 | Linux | done 40, partial 22, not started 4, not for it 5 | the 71 iPad view files |
-| Android | done 67, not started 1, not for it 3 | the 71 iPad view files |
+| Android | done 68, not for it 3 | the 71 iPad view files |
 | Wear OS | built 20, partial 3, broken 7, not for it 4 | the [Watches](#watches) table |
 | Apple Watch | built 25, partial 4, not started 1, not for it 4 | the [Watches](#watches) table |
 | Chrome extension | done 11, partial 2, not for it 2 | the [Chrome extension](#chrome-extension) table |
@@ -88,7 +88,7 @@ Each cell is the device's state; "Missing" lines below the table name what a par
 | RecordView | The Record, its rows, filters and receipts | done | done | done | done | partial | done |
 | ReportAnswerSheet | Report an answer | done | done | done | done | done | done |
 | ReportPaymentSheet | "Report this payment" from a receipt: KIFF marks it and the taf is halted | done | done | done | done | done | done |
-| RunWatchView | Watching a cloud-browser run as it goes, from the taf's setup: the covered picture of the latest step, payment pages never shown, nothing kept; behind `RunWatch.on`, off until the page masking is live | done | done | not started | not started | not started | not started (follows after row 35) |
+| RunWatchView | Watching a cloud-browser run as it goes, from the taf's setup: the covered picture of the latest step, payment pages never shown, nothing kept; behind `RunWatch.on`, off until the page masking is live | done | done | not started | not started | not started | done |
 | SetupChatView | Coach's conversation | done | done | done | done | partial | done |
 | SetupShapePanel | What Coach has made so far | done | done | done | done | done | done |
 | ShareViews | Sharing a taf (`ShareLine`, `ShareTafSheet`), and the Overview (`OverviewView`) | done | done | done | done | partial | done |

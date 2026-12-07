@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -110,6 +111,8 @@ class CoachToolsStepTest {
       }
     }
     rule.onNodeWithText("Coach needs a few tools.").assertExists()
+    // The step is open: the Needs you card isn't drawn behind it, so its words and its Give are there once.
+    rule.onAllNodesWithTag(bot.tafs.app.views.COACH_TOOLS_CARD).assertCountEquals(0)
     rule.onNodeWithText("See your tafs and their runs.").assertExists()
     rule.onNodeWithText("Give Coach these tools?").assertExists()
     rule.onNodeWithText("Give them").assertExists()
@@ -121,8 +124,9 @@ class CoachToolsStepTest {
     rule.onNodeWithText("It reads your account.").assertExists()
     rule.onNodeWithText("Later").performClick()
     rule.waitForIdle()
-    // Put off: tafs cloud's row.
+    // Put off: tafs cloud's row in the locked box, and the Needs you card back above the conversation, which opens the step.
     rule.onNodeWithText("Coach has no tools yet · Give them").assertIsDisplayed()
+    rule.onNodeWithTag(bot.tafs.app.views.COACH_TOOLS_CARD).assertExists()
   }
 
   /** A lock with no words from tafs cloud (the Card step's `locked` left out) still locks: the app's own line, no box. */

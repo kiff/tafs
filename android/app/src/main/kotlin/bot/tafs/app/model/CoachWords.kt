@@ -395,23 +395,30 @@ object CoachWords {
    * the owner's next message. Once answered, it stays after the words that asked for it, and Coach's words after its answer come below it.
    */
   fun items(messages: List<ChatMessage>, components: List<ShownComponent>, drives: List<bot.tafs.app.drive.DriveRecap> = emptyList()): List<ChatItem> {
-    fun placedAt(c: ShownComponent): java.time.Instant {
-      if (!waits(c.component)) return c.firstAt
-      // An answer with no time (from a tafs cloud before it said): at its own time, as before.
-      if (c.answer != null && c.answer.at == null) return c.firstAt
-      // After what Coach wrote with it, up to the owner's next message; once answered, up to its answer, so the words Coach
-      // wrote after the answer stay below it. Coach's message is dated when it was written, after the card appeared.
-      val nextOwner = messages.firstOrNull { it.from == ChatMessage.From.owner && it.at > c.firstAt }?.at
-      val end = listOfNotNull(nextOwner, c.answer?.at).minOrNull()
-      val after = messages.filter { it.from == ChatMessage.From.taf && it.kind != ChatMessage.Kind.note && it.session == c.session && it.at >= c.firstAt && (end == null || it.at < end) }
-      return after.lastOrNull()?.at ?: c.firstAt
-    }
+    fun placedAt(c: ShownComponent): java.time.Instant = if (!waits(c.component)) c.firstAt else afterItsWords(c, messages)
     val placed = messages.map { ChatItem.Message(it) as ChatItem to it.at } +
       components.filter { it.component.type != "steps" }.map { ChatItem.Card(it, placedAt(it)) as ChatItem to placedAt(it) } +
       // Each drive's end at the time it ended, as tafs cloud keeps it (kiff/tafs#568): Coach's words after it come below.
       drives.map { ChatItem.Drive(it) as ChatItem to ChatItem.Drive(it).at }
     // A message before a card placed at its time.
     return placed.withIndex().sortedWith(compareBy({ it.value.second }, { it.index })).map { it.value.first }
+  }
+
+  /**
+   * Where a card sits so the words written with it lead to it: after the replies of its session written once it appeared, up to
+   * the owner's next message; once answered, up to its answer, so the words written after the answer stay below it. A reply is
+   * dated when it was written, after the card it names appeared. An answer with no time (from a tafs cloud before it said), or
+   * no such reply: at its own time. Coach's waiting cards ([items]) take the last such reply. A taf's own cards in its chat (its
+   * Ask Coach) take the first ([first]): the card belongs under the reply of the run that showed it. A later run in the same
+   * session starts with its kickoff, which tafs cloud sends as the owner's message, so it ends the window too, and a card whose
+   * run wrote no reply stays at its own time, never under a later run's report.
+   */
+  fun afterItsWords(c: ShownComponent, messages: List<ChatMessage>, first: Boolean = false): java.time.Instant {
+    if (c.answer != null && c.answer.at == null) return c.firstAt
+    val nextOwner = messages.firstOrNull { it.from == ChatMessage.From.owner && it.at > c.firstAt }?.at
+    val end = listOfNotNull(nextOwner, c.answer?.at).minOrNull()
+    val after = messages.filter { it.from == ChatMessage.From.taf && it.kind != ChatMessage.Kind.note && it.session == c.session && it.at >= c.firstAt && (end == null || it.at < end) }
+    return (if (first) after.firstOrNull() else after.lastOrNull())?.at ?: c.firstAt
   }
 
   /** The step the plan is at: the active one, else the first not yet done, else the last (as iOS's SetupPlan.current). */
