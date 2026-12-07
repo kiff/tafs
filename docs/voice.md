@@ -65,7 +65,9 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
    on every plan: the minutes and credits are used; add a pack or wait for the plan to renew.
    So do `409 voice_open` (a call already open on the account), `401 session_ended` (sign in again), `403 voice_off`,
    `403 coach`, `403 not_your_taf` (the taf isn't ready for a call yet) and `403 device_session_required` (a call starts
-   from the app on a signed-in phone or computer). Other refusals carry only their code and English error. A session with no hold starts no call. It answers the relay's address, a one-time ticket (60 s), that session, how
+   from the app on a signed-in phone or computer). Other refusals carry only their code and English error, among them
+   `403 not_shared` (the person may see the taf but not use it: an admin shares it with them, as for a message) and
+   `503 voice_unread` (the taf or KIFF's answer for it couldn't be read: try again; never said as "not yours"). A session with no hold starts no call. It answers the relay's address, a one-time ticket (60 s), that session, how
    long the call may last, the included seconds left and the credits a minute. Where a call in the app's language may
    go badly, it also answers `language_line` (below). It keeps only hashes of the ticket
    and the session, and the hold's key in the call's record, never in an answer or a log.

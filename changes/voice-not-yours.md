@@ -1,0 +1,1 @@
+- **A call that can't start says why (tafs cloud).** Talk said "this isn't one of your tafs" whenever a read failed, even on the person's own taf. Now a taf they may see but not use says it isn't shared with them to use, as a message does, and a read that failed asks them to try again.
