@@ -21,7 +21,7 @@ import org.junit.Test
 
 /**
  * A run's result card in the taf's chat (docs/chat.md, "A run's result"): drawn by kind, in tafs cloud's catalog words for its
- * state, read aloud by ▶ (the title and the short line) and by "Want more?" (the rest, only when the taf wrote more). Fails when
+ * state, read aloud by ▶ (the short line, never the title) and by "Want more?" (the rest, only when the taf wrote more). Fails when
  * ▶ shows while the run is still working (plant: the working check removed), or when "Want more?" reads the short line again.
  */
 class ResultCardTest {
@@ -44,14 +44,14 @@ class ResultCardTest {
 
   private fun show(item: RunResult, withVoice: Boolean = true) = rule.setShown { TafsTheme { ResultCard(item, if (withVoice) voice else null) } }
 
-  @Test fun aSummaryShowsItsWordsAndReadsItsTitleAndShortLine() {
+  @Test fun aSummaryShowsItsWordsAndReadsItsShortLine() {
     show(item(RunResult.State.done, summary))
     rule.onNodeWithText("By Outlook · new email").assertIsDisplayed()
     rule.onNodeWithText("Refund request from Acme").assertIsDisplayed()
     rule.onNodeWithText("Ana at Acme asks for a refund of order 1042.").assertIsDisplayed()
     rule.onNodeWithText("Ana Lind").assertIsDisplayed()
     rule.onNodeWithTag(RESULT_READ).performClick()
-    assertEquals(listOf("Refund request from Acme", "One email, from Acme."), said.last())
+    assertEquals(listOf("One email, from Acme."), said.last())
     rule.onNodeWithTag(RESULT_MORE).performClick()
     assertEquals(listOf("She attached two photos."), said.last())
   }
@@ -88,19 +88,25 @@ class ResultCardTest {
     rule.onNodeWithText("Acme").assertIsDisplayed()
     rule.onNodeWithText("Lopez").assertIsDisplayed()
     rule.onNodeWithText(Words.Result.Kind.list + " · " + Words.Result.items(2), ignoreCase = true).assertIsDisplayed()
+    rule.onNodeWithTag(RESULT_READ).performClick()
+    // A list: its short line, then each item.
+    assertEquals(listOf("Two emails.", "Acme", "Lopez"), said.last())
   }
 
   @Test fun aTableShowsItsColumnsAndRows() {
     show(item(RunResult.State.done, result("""{"kind":"table","title":"Refunds","spoken":{"short":"Two refunds."},"body":{"columns":["Order","Amount"],"rows":[["1042","89"]]}}""")))
     rule.onNodeWithText("Order").assertIsDisplayed()
     rule.onNodeWithText("1042").assertIsDisplayed()
+    rule.onNodeWithTag(RESULT_READ).performClick()
+    // A table: its short line alone, never a cell.
+    assertEquals(listOf("Two refunds."), said.last())
   }
 
   @Test fun aFileReadsItsShortLineAndSaysWhereTheFileIs() {
     show(item(RunResult.State.done, result("""{"kind":"file","of":"table","title":"Refunds, week 49","spoken":{"short":"12 refunds this week."},"file":{"id":"f_1","name":"refunds-week-49.csv","type":"text/csv","size":4096}}""")))
     rule.onNodeWithText("refunds-week-49.csv").assertIsDisplayed()
     rule.onNodeWithTag(RESULT_READ).performClick()
-    assertEquals(listOf("Refunds, week 49", "12 refunds this week.", Words.Result.inChatAsFile), said.last())
+    assertEquals(listOf("12 refunds this week.", Words.Result.inChatAsFile), said.last())
   }
 
   @Test fun withNoVoiceForTheLanguageThereIsNoReadButton() {

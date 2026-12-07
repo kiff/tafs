@@ -99,14 +99,14 @@ fun ResultCard(item: RunResult, voice: ReadAloud? = LocalReadAloud.current) {
     Panel {
       Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) { eyebrow(result)?.let { Eyebrow(it) } }
-        // ▶ reads the title and what the taf said first; not while it's still working, and never with no voice.
+        // ▶ reads what the taf said first (then a list's items, or where a file is); not while it's working, never with no voice.
         if (result != null && voice != null && item.state != RunResult.State.working) {
           Text(
             "▶",
             style = scaled(18, FontWeight.SemiBold, Theme.amberText),
             modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag(RESULT_READ)
               .semantics { contentDescription = Words.Result.readAloud }
-              .clickable(role = Role.Button) { voice.read(listOfNotNull(result.title, result.short, Words.Result.inChatAsFile.takeIf { result.kind == TafResult.Kind.file })) }
+              .clickable(role = Role.Button) { voice.read(spoken(result)) }
               .padding(12.dp),
           )
         }
@@ -131,6 +131,16 @@ fun ResultCard(item: RunResult, voice: ReadAloud? = LocalReadAloud.current) {
       }
     }
   }
+}
+
+/**
+ * What ▶ reads, as every app reads it: the taf's short line, never the title; then a list's items one by one, or for a file where
+ * it is. A table is its short line alone, never cell by cell.
+ */
+internal fun spoken(result: TafResult): List<String> = when (result.kind) {
+  TafResult.Kind.list -> listOf(result.short) + result.items
+  TafResult.Kind.file -> listOf(result.short, Words.Result.inChatAsFile)
+  else -> listOf(result.short)
 }
 
 private fun eyebrow(result: TafResult?): String? = when (result?.kind) {
