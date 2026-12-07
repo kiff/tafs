@@ -78800,7 +78800,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Een andere taf"
+            "value": "Een ander taf"
           }
         },
         "pl": {
@@ -79326,7 +79326,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Welke taf"
+            "value": "Welk taf"
           }
         },
         "pl": {
@@ -80904,7 +80904,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die taf is niet meer actief. Kies een andere plek."
+            "value": "Dat taf is niet meer actief. Kies een andere plek."
           }
         },
         "pl": {
@@ -83271,7 +83271,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wat de bestellingen van een taf naast de betaling nodig hebben. Coach stelt hiermee de Card op van elke taf die inkoopt, en jij ondertekent die. Een taf kan dit niet wijzigen."
+            "value": "Wat de bestellingen van een taf naast de betaling nodig hebben. Coach stelt hiermee de Card op van elk taf dat inkoopt, en jij ondertekent die. Een taf kan dit niet wijzigen."
           }
         },
         "pl": {
@@ -85375,7 +85375,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "tafs vraagt nooit om een geboortedatum, een identiteitsbewijs of het wachtwoord van een winkel. Heeft een winkel dat nodig, dan geeft de taf de betaling aan jou."
+            "value": "tafs vraagt nooit om een geboortedatum, een identiteitsbewijs of het wachtwoord van een winkel. Heeft een winkel dat nodig, dan geeft het taf de betaling aan jou."
           }
         },
         "pl": {
@@ -86164,7 +86164,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opgeslagen. De Card van elke taf die inkoopt wordt opnieuw opgesteld, zodat jij die ondertekent."
+            "value": "Opgeslagen. De Card van elk taf dat inkoopt wordt opnieuw opgesteld, zodat jij die ondertekent."
           }
         },
         "pl": {
@@ -255989,7 +255989,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toegang intrekken haalt de tools alleen weg bij die taf, en bij elke taf waarvan de Card ze gebruikt. Andere tafs houden de hunne."
+            "value": "Toegang intrekken haalt de tools alleen weg bij dat taf, en bij elk taf waarvan de Card ze gebruikt. Andere tafs houden de hunne."
           }
         },
         "pl": {
@@ -271778,7 +271778,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Andere tafs die %1$@ gebruiken, houden hun toegang. Als geen andere taf hetzelfde account gebruikt, wordt de aanmelding bij %1$@ ingetrokken; anders pas als de laatste wordt verwijderd. Als je %1$@ weer gebruikt, word je gevraagd opnieuw goed te keuren en je aan te melden."
+            "value": "Andere tafs die %1$@ gebruiken, houden hun toegang. Als geen ander taf hetzelfde account gebruikt, wordt de aanmelding bij %1$@ ingetrokken; anders pas als de laatste wordt verwijderd. Als je %1$@ weer gebruikt, word je gevraagd opnieuw goed te keuren en je aan te melden."
           }
         },
         "pl": {
@@ -272041,7 +272041,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Andere tafs die %1$@ gebruiken, houden hun toegang. Als geen andere taf hetzelfde account gebruikt, wordt de aanmelding uit tafs verwijderd; anders pas als de laatste wordt verwijderd. Als je %1$@ weer gebruikt, word je gevraagd opnieuw goed te keuren en je aan te melden."
+            "value": "Andere tafs die %1$@ gebruiken, houden hun toegang. Als geen ander taf hetzelfde account gebruikt, wordt de aanmelding uit tafs verwijderd; anders pas als de laatste wordt verwijderd. Als je %1$@ weer gebruikt, word je gevraagd opnieuw goed te keuren en je aan te melden."
           }
         },
         "pl": {
@@ -272567,7 +272567,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Andere tafs die %1$@ gebruiken, houden hun toegang. Als geen andere taf hetzelfde account gebruikt, wordt de aanmelding meteen uitgeschakeld en wordt %1$@ gevraagd haar in te trekken; anders pas als de laatste wordt verwijderd. Als je %1$@ weer gebruikt, word je gevraagd opnieuw goed te keuren en je aan te melden."
+            "value": "Andere tafs die %1$@ gebruiken, houden hun toegang. Als geen ander taf hetzelfde account gebruikt, wordt de aanmelding meteen uitgeschakeld en wordt %1$@ gevraagd haar in te trekken; anders pas als de laatste wordt verwijderd. Als je %1$@ weer gebruikt, word je gevraagd opnieuw goed te keuren en je aan te melden."
           }
         },
         "pl": {
@@ -285132,7 +285132,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": " Andere tafs die %1$@ gebruiken, houden hun toegang. Als geen andere taf hetzelfde account gebruikt, wordt de aanmelding bij %2$@ ingetrokken; anders pas als de laatste wordt verwijderd."
+            "value": " Andere tafs die %1$@ gebruiken, houden hun toegang. Als geen ander taf hetzelfde account gebruikt, wordt de aanmelding bij %2$@ ingetrokken; anders pas als de laatste wordt verwijderd."
           }
         },
         "pl": {
@@ -316107,7 +316107,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Als dit aan staat, kan %1$@ in eigen woorden antwoorden. Die kunnen wat hij las, ook gegevens van andere mensen, terugbrengen naar %2$@."
+            "value": "Als dit aan staat, kan %1$@ in eigen woorden antwoorden. Die kunnen wat het las, ook gegevens van andere mensen, terugbrengen naar %2$@."
           }
         },
         "pl": {
@@ -322487,7 +322487,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verzoeken die hij stuurde en die nog niet begonnen zijn, worden geannuleerd. Een verzoek dat loopt, wordt afgemaakt. Om het nu te stoppen, zet je de taf stil. Een ingetrokken sleutel kan niet terug: een nieuwe sleutel is een nieuwe sleutel."
+            "value": "Verzoeken die hij stuurde en die nog niet begonnen zijn, worden geannuleerd. Een verzoek dat loopt, wordt afgemaakt. Om het nu te stoppen, zet je het taf stil. Een ingetrokken sleutel kan niet terug: een nieuwe sleutel is een nieuwe sleutel."
           }
         },
         "pl": {
@@ -395959,7 +395959,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Koppel de tafs-extensie aan je telefoon en een taf kan in je Chrome werken, alleen op de sites die je toestaat. Hij werkt in eigen tabbladen, en alles wat jouw ja nodig heeft wacht op je in %1$@."
+            "value": "Koppel de tafs-extensie aan je telefoon en een taf kan in je Chrome werken, alleen op de sites die je toestaat. Het werkt in eigen tabbladen, en alles wat jouw ja nodig heeft wacht op je in %1$@."
           }
         },
         "pl": {
@@ -452386,7 +452386,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elke taf werkt binnen een Card die jij uitgeeft: wat hij mag, met welke app en hoeveel. Daarbuiten vraagt hij het jou."
+            "value": "Elk taf werkt binnen een Card die jij uitgeeft: wat het mag, met welke app en hoeveel. Daarbuiten vraagt het jou eerst."
           }
         },
         "pl": {
@@ -453438,7 +453438,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Als een taf je nodig heeft, wacht hij in ‘Wacht op jou’ en, als je er een hebt, op je horloge. Je keurt goed met Face ID of Touch ID, of weigert."
+            "value": "Als een taf je nodig heeft, wacht het in ‘Wacht op jou’ en, als je er een hebt, op je horloge. Je keurt goed met Face ID of Touch ID, of weigert."
           }
         },
         "pl": {
@@ -453701,7 +453701,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Als een taf je nodig heeft, wacht hij in ‘Wacht op jou’ en, als je er een hebt, op je horloge. Je keurt goed met je vingerafdruk of gezicht, of weigert."
+            "value": "Als een taf je nodig heeft, wacht het in ‘Wacht op jou’ en, als je er een hebt, op je horloge. Je keurt goed met je vingerafdruk of gezicht, of weigert."
           }
         },
         "pl": {
@@ -453964,7 +453964,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Als een taf je nodig heeft, wacht hij in ‘Wacht op jou’. Je keurt goed op je telefoon, of op deze computer als je er met een toegangssleutel of beveiligingssleutel bent ingelogd, of weigert."
+            "value": "Als een taf je nodig heeft, wacht het in ‘Wacht op jou’. Je keurt goed op je telefoon, of op deze computer als je er met een toegangssleutel of beveiligingssleutel bent ingelogd, of weigert."
           }
         },
         "pl": {
@@ -454227,7 +454227,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Als een taf je nodig heeft, wacht hij in ‘Wacht op jou’. Je keurt goed met Touch ID of op je telefoon, of weigert."
+            "value": "Als een taf je nodig heeft, wacht het in ‘Wacht op jou’. Je keurt goed met Touch ID of op je telefoon, of weigert."
           }
         },
         "pl": {
@@ -455279,7 +455279,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vertel Coach in je eigen woorden wat je gedaan wilt hebben. Die zet de taf met je op en laat je de Card zien voordat er iets draait."
+            "value": "Vertel Coach in je eigen woorden wat je gedaan wilt hebben. Die zet het taf met je op en laat je de Card zien voordat er iets draait."
           }
         },
         "pl": {
@@ -493219,7 +493219,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wat de taf zelf doet, eerst vraagt en nooit doet."
+            "value": "Wat het taf zelf doet, eerst vraagt en nooit doet."
           }
         },
         "pl": {
@@ -778415,7 +778415,7 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deze taf stilzetten"
+            "value": "Dit taf stilzetten"
           }
         },
         "pl": {

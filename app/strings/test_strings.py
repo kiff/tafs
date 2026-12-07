@@ -345,6 +345,15 @@ class SharedWords(unittest.TestCase):
                 self.assertNotRegex(text, r"(?<=\S)[ \u00a0][;?!]", f"fr {key}: a narrow no-break space (U+202F) before ; ? !")
                 self.assertNotRegex(text, r"«[ \u00a0]|[ \u00a0]»", f"fr {key}: a narrow no-break space (U+202F) inside « »")
 
+    def test_a_taf_is_neuter_in_dutch(self):
+        # Dutch writes "het taf" (docs/languages.md, the Dutch row): elk, dit, dat and welk taf, "een ander taf", and
+        # "dat" after it. Lines that mixed "het taf" and "de taf" put both on one screen.
+        import re
+        common = re.compile(r"\b(de|elke|deze|die|welke|andere|nieuwe)\s+taf\b", re.IGNORECASE)
+        for key, line in self.lines["nl"].items():
+            for text in generate.forms_of(line):
+                self.assertNotRegex(text, common, f"nl {key}: a taf is neuter (het, elk, dit, dat, welk taf)")
+
     def test_a_macs_own_sentence_sits_beside_the_phones_and_names_the_macs_settings(self):
         # A `*_mac` line that isn't a Touch ID prompt (no "prompt" in its key) is a whole sentence for
         # the Mac: its phone line is beside it, it opens with a capital and ends with a stop, and a
