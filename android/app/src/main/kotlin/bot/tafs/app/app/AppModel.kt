@@ -1569,14 +1569,19 @@ class AppModel(
     poll: suspend () -> T,
   ): T {
     var intervalMs = maxOf(start.interval, minimumSeconds) * 1000L
+    // KIFF's own interval: a poll sooner than this after the last one is refused (slow_down), and each refusal adds 5 s to every
+    // wait after it. So coming back from the browser polls as soon as this allows since the last poll, never sooner.
+    val soonestMs = intervalMs
+    var polled = false
     while (clock() < deadline) {
       var waited = 0L
-      while (waited < intervalMs && !signInNudged) {
+      while (waited < intervalMs && !(signInNudged && (!polled || waited >= soonestMs))) {
         val slice = minOf(signInSliceMs, intervalMs - waited)
         delay(slice)
         waited += signInSliceMs
       }
       signInNudged = false
+      polled = true
       try {
         return poll()
       } catch (_: KiffError.AuthorizationPending) {
@@ -1670,6 +1675,10 @@ class AppModel(
     cloud.token = token
     kiff.tenant = tenant
     accountGeneration += 1
+    // The welcome is asked again for the new session: tafs cloud keeps it per person.
+    _welcome.value = Welcome.Unread
+    welcomeDecision?.cancel()
+    welcomeDecision = null
     // A tap install asked for the last account is answered Cancel: its dialog never stays over the next one.
     answerTapInstall(false)
     // An approval window is the last session's: a new sign-in opens its own.
@@ -1691,6 +1700,8 @@ class AppModel(
     _heldUnread.value = 0
     _state.value = AppState(mode = Mode.kiff, ready = true, sessionHasKey = tenant != null, alertsAvailable = push.available, alertSound = secrets.load(ALERT_SOUND) != "0", alertsOffered = alertsOfferedOn(tenant), watchServed = servesWatch())
     _planAndReady.value = PlanAndReady(readyHidden = readyHiddenOn(tenant))
+    // The welcome's answer first, apart from the reads below, so the celebration never waits on the account's load.
+    startWelcomeRead()
     // This sign-in, so a later one that overtook it while it read gets nothing of it: no alert registration, no notice.
     val generation = accountGeneration
     refresh()
@@ -2253,6 +2264,9 @@ class AppModel(
     kiff.tenant = null
     kiffTenant = null
     accountGeneration += 1
+    _welcome.value = Welcome.Unread
+    welcomeDecision?.cancel()
+    welcomeDecision = null
     // A tap install still on screen is answered Cancel: nothing of it stays after sign-out.
     answerTapInstall(false)
     eventReceipts.clear()
@@ -4017,6 +4031,58 @@ class AppModel(
     val generation = accountGeneration
     val read = attempt { cloud.aiConsent() }?.takeIf { it.drawable } ?: return
     if (generation == accountGeneration) _state.update { it.copy(aiConsent = read, aiConsentAsked = if (ask) !read.given else it.aiConsentAsked && !read.given) }
+  }
+
+  /** The first-run welcome for this session, as tafs cloud says ([loadWelcome]). */
+  enum class Welcome { Unread, Show, Skip }
+
+  /**
+   * Whether this session shows "You're connected." and Let's go (docs/onboarding.md): [Welcome.Unread] until tafs cloud answers,
+   * then its answer. Kept per person by tafs cloud, never by the phone. Beside [state]: AppState's constructor is at the JVM's limit.
+   */
+  private val _welcome = MutableStateFlow(Welcome.Unread)
+  val welcome: StateFlow<Welcome> = _welcome.asStateFlow()
+
+  /** The read under way and its decision, so the sign-in's start and the sheets share one `GET`. */
+  private var welcomeDecision: Job? = null
+
+  /**
+   * Asks tafs cloud whether to show the welcome, and waits for its decision. [useSession] starts the read the moment the session
+   * is taken, apart from the account's other reads, so its answer is usually in before the sheet draws; the sheets ask too, and
+   * share that read. Only `show: true` shows it. No answer, an error, or none within [WELCOME_WAIT_MS], and it's skipped: missing
+   * the sheet once is better than showing it to someone who has seen it, or keeping them waiting on a slow network.
+   */
+  suspend fun loadWelcome() {
+    startWelcomeRead()?.join()
+  }
+
+  /**
+   * The read and its deadline. The read runs on its own, so the deadline holds even while a blocking network read hasn't
+   * returned (a timeout around the read itself waits for it); an answer after the deadline changes nothing.
+   */
+  private fun startWelcomeRead(): Job? {
+    if (_state.value.mode != Mode.kiff || _welcome.value != Welcome.Unread) return null
+    welcomeDecision?.takeIf { it.isActive }?.let { return it }
+    val generation = accountGeneration
+    val read = scope.async { attempt { cloud.welcome() } }
+    return scope.launch {
+      val show = kotlinx.coroutines.withTimeoutOrNull(WELCOME_WAIT_MS) { read.await() }
+      if (read.isActive) read.cancel()
+      if (generation == accountGeneration && _welcome.value == Welcome.Unread) _welcome.value = if (show == true) Welcome.Show else Welcome.Skip
+    }.also { welcomeDecision = it }
+  }
+
+  /**
+   * Let's go: the sheet goes at once, and tafs cloud keeps that this person has seen it, for every device. Not kept (a 503,
+   * no connection), it shows once more at their next sign-in, which is said in the diagnostics.
+   */
+  fun welcomeSeen() {
+    if (_welcome.value != Welcome.Show) return
+    _welcome.value = Welcome.Skip
+    if (_state.value.mode != Mode.kiff) return
+    scope.launch {
+      if (attempt { cloud.welcomeSeen() } == null) bot.tafs.app.drive.DriveDiagnostics.error("welcome: Let's go not kept by tafs cloud")
+    }
   }
 
   /** The person allows AI use, for the version of the words on their screen. Words changed since come back to read again. */
@@ -11555,6 +11621,11 @@ class AppModel(
     const val STALE_LIVE_MS = 15_000L
     /** How often the thread is read while a stream is open, for a run that ended without the stream saying so. */
     const val STREAM_CHECK_MS = 30_000L
+    /**
+     * How long the welcome waits for tafs cloud's answer after the session is taken, before going on without the sheet: the
+     * celebration comes within 2 s of signing in, or not at all.
+     */
+    const val WELCOME_WAIT_MS = 1_500L
     /** After the fast reads, one every [CHAT_SLOW_POLL_MS] while the run still works: about 25 minutes more. */
     const val CHAT_SLOW_POLL_MS = 15_000L
     const val CHAT_SLOW_POLL_BUDGET = 100

@@ -190,7 +190,7 @@ internal fun ChatFiles(session: String) {
           Text(shownName(file), style = scaled(14, FontWeight.SemiBold, Theme.ink), maxLines = 2)
           Text("${FileNames.type(file)} · ${sizeWords(context, file)}", style = scaled(12, color = Theme.dim))
         }
-        Text(forward(), style = scaled(16, color = Theme.dim))
+        bot.tafs.app.design.Caret(forward(), scaled(16, color = Theme.dim))
       }
     }
     FileGroups.keptUntil(its)?.let { Text(Words.Files.keptUntil(shownDate(it)), style = scaled(12, color = Theme.amberText)) }

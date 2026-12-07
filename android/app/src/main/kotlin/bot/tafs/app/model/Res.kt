@@ -91,14 +91,14 @@ object Res {
   fun p(id: Int, count: Int, vararg args: Any?): String = source.let { String.format(figures(it.locale), chevrons(it.plural(id, count), it.locale.language), *isolated(args, it.locale.language)) }
 
   /**
-   * The words' own chevrons ("3 tafs ›", "Account › Devices") pointing towards the line's end, in a right-to-left language: the
-   * word files keep "›" as every app's text stack reads it, but Android's draws it unmirrored, pointing back (seen on the emulator),
-   * so here "›" and "‹" trade places, as the app's own chevrons do ([bot.tafs.app.design.Directions.forward]). Only the words: a
-   * value set into them (a name, a title) is never touched.
+   * The words' own carets in a right-to-left language: a breadcrumb's "›" ("Account › Devices"), a way back's "‹" ("‹ Back") and a
+   * translator's own "‹" all point left there, towards the line's end and the way back alike. Written as
+   * a plain "‹", which Android draws as written after words on the same line ([bot.tafs.app.design.Directions.forward]). Left to
+   * right they stay as written. Only the words: a value set into them is never touched.
    */
   fun chevrons(words: String, language: String): String =
     if (!rightToLeft(language) || ('\u203A' !in words && '\u2039' !in words)) words
-    else words.map { when (it) { '\u203A' -> '\u2039'; '\u2039' -> '\u203A'; else -> it } }.joinToString("")
+    else words.replace('\u203A', '\u2039')
 
   /** Whether [language] is written right to left. The rule is the watch's too: `watchlink`'s [bot.tafs.watchlink.Bidi]. */
   fun rightToLeft(language: String): Boolean = bot.tafs.watchlink.Bidi.rightToLeft(language)

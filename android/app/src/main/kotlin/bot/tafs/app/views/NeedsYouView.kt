@@ -716,7 +716,7 @@ private fun KnockedRow(
         Text(taf.name, style = scaled(14, FontWeight.SemiBold, Theme.ink))
         Text(line, style = scaled(14, color = Theme.soft))
       }
-      Text(forward(), style = scaled(15, FontWeight.SemiBold, Theme.dim))
+      bot.tafs.app.design.Caret(forward(), scaled(15, FontWeight.SemiBold, Theme.dim))
     }
   }
 }

@@ -1,5 +1,6 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.inScreenDirection
 import bot.tafs.app.design.forward
 import bot.tafs.app.design.tapping
 import bot.tafs.app.model.Words
@@ -512,7 +513,7 @@ internal fun draftCardsShown(draft: AgentDraft): List<DraftCardShown> {
 private fun NewCards(lines: List<String>) {
   Panel {
     Eyebrow(Words.Version.newCard)
-    lines.forEach { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink)) }
+    lines.forEach { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink).inScreenDirection()) }
   }
 }
 
@@ -522,7 +523,7 @@ private fun Retired(card: DraftRetired) {
   Panel {
     Eyebrow(Words.Version.removesCard)
     card.current?.lines.orEmpty().forEach { Text(it, style = scaled(14, color = Theme.soft).copy(textDecoration = TextDecoration.LineThrough)) }
-    Text(Words.Version.cantAnyMore, style = scaled(12, color = Theme.dim))
+    Text(Words.Version.cantAnyMore, style = scaled(12, color = Theme.dim).inScreenDirection())
   }
 }
 
@@ -534,17 +535,17 @@ private fun CardView(card: DraftCard, lines: List<String>) {
       // Re-issued as it is: its terms once, not a now and after.
       card.isUnchanged -> {
         Eyebrow(Words.Version.unchanged)
-        lines.forEach { Text(it, style = scaled(14, color = Theme.soft)) }
+        lines.forEach { Text(it, style = scaled(14, color = Theme.soft).inScreenDirection()) }
       }
       card.current != null -> {
         Eyebrow(Words.Version.changesCard)
-        Text(Words.Version.now, style = scaled(12, FontWeight.SemiBold, Theme.dim))
-        card.current.lines.forEach { Text(it, style = scaled(14, color = Theme.soft)) }
-        Text(Words.Version.after, style = scaled(12, FontWeight.SemiBold, Theme.dim))
+        Text(Words.Version.now, style = scaled(12, FontWeight.SemiBold, Theme.dim).inScreenDirection())
+        card.current.lines.forEach { Text(it, style = scaled(14, color = Theme.soft).inScreenDirection()) }
+        Text(Words.Version.after, style = scaled(12, FontWeight.SemiBold, Theme.dim).inScreenDirection())
       }
       else -> Eyebrow(Words.Version.newCard)
     }
-    if (!card.isUnchanged) lines.forEach { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink)) }
+    if (!card.isUnchanged) lines.forEach { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink).inScreenDirection()) }
   }
 }
 
@@ -576,7 +577,7 @@ fun VersionsRow(onClick: () -> Unit, title: String = Words.Version.changesRow, s
   Panel(Modifier.tapping(onClick = onClick)) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       Column(Modifier.weight(1f)) { Text(title, style = scaled(15, FontWeight.SemiBold, Theme.amberText)); summary?.let { Text(it, style = scaled(13, color = Theme.soft)) } }
-      Text(forward(), style = scaled(20, color = Theme.dim))
+      bot.tafs.app.design.Caret(forward(), scaled(20, color = Theme.dim))
     }
   }
 }

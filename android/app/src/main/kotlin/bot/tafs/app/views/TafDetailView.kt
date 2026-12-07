@@ -406,7 +406,7 @@ internal fun BackBar(onBack: () -> Unit) {
     Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping(onClick = onBack).padding(horizontal = 8.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = null, tint = Theme.amber, modifier = Modifier.size(20.dp))
+    Icon(painterResource(R.drawable.ic_back), contentDescription = null, tint = Theme.amber, modifier = Modifier.size(20.dp))
     Text(Words.Common.back, style = scaled(17, color = Theme.amber))
   }
 }
@@ -424,7 +424,7 @@ private fun Header(taf: Taf, onBack: (() -> Unit)?) {
   ) {
     if (onBack != null) {
       Box(Modifier.size(44.dp).tapping(onClickLabel = Words.Common.back, onClick = onBack), contentAlignment = Alignment.Center) {
-        Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = Words.Common.back, tint = Theme.amber, modifier = Modifier.size(20.dp))
+        Icon(painterResource(R.drawable.ic_back), contentDescription = Words.Common.back, tint = Theme.amber, modifier = Modifier.size(20.dp))
       }
     }
     // As the iPad's head: its avatar and its name, large, then its state.

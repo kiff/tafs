@@ -59,7 +59,7 @@ fun AllowSheet(open: AllowSheetState, actions: AllowActions) {
           offer.changes.forEach { change ->
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
               Text(change.wordsBefore, style = scaled(14, color = Theme.soft))
-              Text("→ " + change.wordsAfter, style = scaled(16, FontWeight.SemiBold, Theme.ink))
+              Text(bot.tafs.app.design.arrow() + " " + change.wordsAfter, style = scaled(16, FontWeight.SemiBold, Theme.ink))
             }
           }
           // KIFF's own lines for each Card that changes, as it keeps them: what's signed.

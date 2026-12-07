@@ -540,7 +540,7 @@ private fun SetupFrame(title: String, pushed: Boolean, onClose: () -> Unit, cont
           .semantics { contentDescription = Words.Common.back },
         contentAlignment = Alignment.Center,
       ) {
-        Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = null, tint = Theme.ink, modifier = Modifier.size(18.dp))
+        Icon(painterResource(R.drawable.ic_back), contentDescription = null, tint = Theme.ink, modifier = Modifier.size(18.dp))
       }
       Text(title, style = scaled(17, FontWeight.SemiBold, Theme.ink), maxLines = 1)
     }
