@@ -995,7 +995,7 @@ export const de: Words = {
   cts_row: "Coachs Werkzeuge warten auf dich · Geben",
   cts_row_cards: "Coach hat neue Werkzeuge: genehmige ihre Limits",
   cts_title_new: "Gib Coach seine neuen Werkzeuge",
-  cts_intro_new: "Neu: Werkzeuge, mit denen deine tafs ihre Elemente in deiner Aktivität führen. Was du Coach vorher gegeben hast, hat es weiterhin.",
+  cts_intro_new: "Neu: Werkzeuge, mit denen deine tafs ihre Elemente in deiner Aktivität führen. Was du Coach vorher gegeben hast, hat er weiterhin.",
   cts_row_new: "Coach hat neue Werkzeuge für die Elemente deiner tafs · Geben",
   cts_g_watch: "Deine tafs im Blick",
   cts_g_watch_line: "Deine tafs und jeden Lauf sehen und finden, was schiefging.",
