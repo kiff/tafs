@@ -113,7 +113,7 @@ data class TafItem(
       val title = said(o["title"]) ?: return null
       val state = state(o["state"]) ?: return null
       val sourceLine = (o["source"] as? JsonObject)?.text("line")?.ifEmpty { null } ?: return null
-      if ((o.text("kind") ?: "") !in setOf("amounts", "bare", "case", "icons", "lead", "long_text", "meeting", "over", "probe", "quote_doc", "refund", "reminder", "run_result", "shared_document", "signature_request", "social_post", "states", "support_ticket", "trip")) return null
+      if ((o.text("kind") ?: "") !in setOf("amounts", "bare", "case", "icons", "k1cav_a", "k1e5o_q9", "k1hjl_zz", "k1keg_a", "k1p6m_zz", "k1zzl_a", "k243x_zz", "k4fy_zz", "k8ny_q9", "k9up_zz", "kv56_q9", "kw4z_a", "lead", "long_text", "meeting", "over", "probe", "quote_doc", "refund", "reminder", "run_result", "shared_document", "signature_request", "social_post", "states", "support_ticket", "trip")) return null
       return TafItem(
         id = id,
         kind = o.text("kind") ?: "",
