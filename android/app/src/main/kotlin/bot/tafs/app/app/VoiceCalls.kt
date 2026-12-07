@@ -19,13 +19,16 @@ import kotlinx.coroutines.launch
 
 /**
  * Talking to a taf, as the screen draws it (docs/voice.md): tafs cloud's voice read ([read]), consent A asked for one taf
- * ([asking]), and a call with its taf and its state ([call]). [error] is tafs cloud's words for a refusal, or its message.
+ * ([asking]), and a call with its taf and its state ([call]). [error] is tafs cloud's words for a refusal, or its message, and
+ * [errorFor] is where it was asked: the taf whose chat tried the call, or [VoiceCalls.ACCOUNT]. Only that screen draws it, so a
+ * call refused on one taf never shows its line on another taf's chat.
  */
 data class VoiceUi(
   val read: VoiceConsentRead? = null,
   val asking: String? = null,
   val busy: Boolean = false,
   val error: String? = null,
+  val errorFor: String? = null,
   val tafId: String? = null,
   val call: VoiceCallState? = null,
 ) {
@@ -73,7 +76,7 @@ class VoiceCalls(
   fun askFromAccount() {
     val now = _ui.value
     if (now.busy || now.read?.on != true || now.read.given || !now.read.drawable) return
-    _ui.update { it.copy(asking = ACCOUNT, error = null) }
+    _ui.update { it.copy(asking = ACCOUNT, error = null, errorFor = null) }
   }
 
   /** The Talk bubble on a taf's chat: consent A first if it isn't given for the words in force, else the call. */
@@ -83,7 +86,7 @@ class VoiceCalls(
     if (now.read.given) {
       scope.launch { start(tafId) }
     } else if (now.read.drawable) {
-      _ui.update { it.copy(asking = tafId, error = null) }
+      _ui.update { it.copy(asking = tafId, error = null, errorFor = null) }
     }
   }
 
@@ -92,7 +95,7 @@ class VoiceCalls(
     val now = _ui.value
     val words = now.read?.takeIf { it.drawable }?.words ?: return
     if (now.busy) return
-    _ui.update { it.copy(busy = true, error = null) }
+    _ui.update { it.copy(busy = true, error = null, errorFor = null) }
     try {
       val read = cloud.giveVoiceConsent(words.version, words.sha256)
       val tafId = now.asking
@@ -103,32 +106,32 @@ class VoiceCalls(
     } catch (e: CloudError) {
       // Words that changed since come back to be read again, never a yes to words not drawn.
       if (e.code == VoiceRefusal.CONSENT_CHANGED) load()
-      _ui.update { it.copy(busy = false, error = e.words ?: e.message) }
+      _ui.update { it.copy(busy = false, error = e.words ?: e.message, errorFor = now.asking) }
     } catch (e: Exception) {
-      _ui.update { it.copy(busy = false, error = e.message) }
+      _ui.update { it.copy(busy = false, error = e.message, errorFor = now.asking) }
     }
   }
 
-  /** The microphone refused on this phone: no call starts, and the screen says why in the app's words. */
-  fun refuseMic(words: String) = _ui.update { it.copy(error = words) }
+  /** The microphone refused on this phone: no call starts, and that taf's chat says why in the app's words. */
+  fun refuseMic(tafId: String, words: String) = _ui.update { it.copy(error = words, errorFor = tafId) }
 
   /** Not now: the sheet goes, nothing is sent. */
-  fun notNow() = _ui.update { it.copy(asking = null, error = null) }
+  fun notNow() = _ui.update { it.copy(asking = null, error = null, errorFor = null) }
 
   /** Account's switch off: consent A withdrawn at tafs cloud, which ends an open call; this phone hangs up too. */
   suspend fun withdraw() {
     if (_ui.value.busy) return
     hangUp()
-    _ui.update { it.copy(busy = true, error = null) }
+    _ui.update { it.copy(busy = true, error = null, errorFor = null) }
     try {
       val read = cloud.withdrawVoiceConsent()
       _ui.update { it.copy(read = read, busy = false) }
     } catch (e: CancellationException) {
       throw e
     } catch (e: CloudError) {
-      _ui.update { it.copy(busy = false, error = e.words ?: e.message) }
+      _ui.update { it.copy(busy = false, error = e.words ?: e.message, errorFor = ACCOUNT) }
     } catch (e: Exception) {
-      _ui.update { it.copy(busy = false, error = e.message) }
+      _ui.update { it.copy(busy = false, error = e.message, errorFor = ACCOUNT) }
     }
   }
 
@@ -165,7 +168,7 @@ class VoiceCalls(
     if (tafId == COACH_CHAT) return
     // A taf tafs cloud doesn't run has no call to start (the chat shows no Talk for it).
     val id = cloudId(tafId) ?: return
-    _ui.update { it.copy(busy = true, error = null) }
+    _ui.update { it.copy(busy = true, error = null, errorFor = null) }
     val started = try {
       cloud.startVoice(id, language())
     } catch (e: CancellationException) {
@@ -174,14 +177,14 @@ class VoiceCalls(
       // Consent A no longer in force: read it again, and ask for it before any call.
       if (e.code == VoiceRefusal.CONSENT_A) {
         load()
-        _ui.update { it.copy(busy = false, asking = tafId.takeIf { _ui.value.read?.drawable == true }, error = e.words) }
+        _ui.update { it.copy(busy = false, asking = tafId.takeIf { _ui.value.read?.drawable == true }, error = e.words, errorFor = tafId) }
       } else {
         // tafs cloud's `line`, in the app's language (docs/voice.md); a tafs cloud from before it sent only its message.
-        _ui.update { it.copy(busy = false, error = e.words ?: e.field("line") ?: e.message) }
+        _ui.update { it.copy(busy = false, error = e.words ?: e.field("line") ?: e.message, errorFor = tafId) }
       }
       return
     } catch (e: Exception) {
-      _ui.update { it.copy(busy = false, error = e.message) }
+      _ui.update { it.copy(busy = false, error = e.message, errorFor = tafId) }
       return
     }
     val sound = audio()

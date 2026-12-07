@@ -32,7 +32,9 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   taf (`Taf.cloudId`, as the chat's reads do), never the KIFF agent the app keys the taf by, and a taf tafs cloud doesn't run
   starts nothing (`VoiceCalls(cloudId = …)`). A refused start shows tafs cloud's words for
   it, above the box: its `line` in the app's language; a tafs cloud from before `line` shows its message. The app keeps no
-  line of its own for any refusal code; a microphone refused on the phone says so in the app's words, and nothing starts.
+  line of its own for any refusal code; a microphone refused on the phone says so in the app's words, and nothing starts. The
+  line shows only where it was asked: on the chat of the taf that tried the call, or in Account for its switch, never on
+  another taf's chat (Android: `VoiceUi.errorFor`).
 - **The call** (`views/VoiceViews.kt`, `kiff/VoiceSession.kt`): a full screen with the taf's name, the line on where the
   voice goes, what the relay says it's doing (connecting, listening, thinking, speaking), the words as heard and the voice's
   note. Tapping the middle is the stop; End hangs up;

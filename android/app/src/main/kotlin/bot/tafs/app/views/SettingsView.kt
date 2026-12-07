@@ -254,7 +254,7 @@ fun SettingsSheet(
               AccountSwitch(Words.Account.Voice.switch, Words.Account.Voice.about, voiceUi.read?.given == true, !voiceUi.busy) { on ->
                 if (on) voice.askFromAccount() else voiceScope.launch { voice.withdraw() }
               }
-              voiceUi.error?.takeIf { voiceUi.asking == null }?.let { Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.padding(12.dp)) }
+              voiceUi.error?.takeIf { voiceUi.errorFor == bot.tafs.app.app.VoiceCalls.ACCOUNT && voiceUi.asking == null }?.let { Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.padding(12.dp)) }
             }
             voiceUi.read?.takeIf { voiceUi.asking == bot.tafs.app.app.VoiceCalls.ACCOUNT }?.let { read ->
               VoiceConsentSheet(read, voiceUi.busy, voiceUi.error, onAllow = { voiceScope.launch { voice.allow() } }, onNotNow = voice::notNow)
