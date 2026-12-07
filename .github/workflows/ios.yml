@@ -591,7 +591,8 @@ jobs:
             xcrun simctl terminate "$DEVICE_ID" bot.tafs.app || true
           }
           # The smallest iPhone any available iOS runtime supports, by its screen's height in pixels
-          # (each device type's profile.plist), made for the run with simctl create: a runner lists
+          # (each device type's profile.plist, or its capabilities.plist where Xcode keeps it there),
+          # made for the run with simctl create: a runner lists
           # no small iPhone of its own, and picking by name fell back to a 6.3-inch one. The step
           # fails if none can be made, and warns if the smallest is taller than an SE's 1334 px, so
           # a fallback is never silent. The welcome, the tafs list and Needs you, light then dark
@@ -601,7 +602,7 @@ jobs:
           # small iPhone booted as DEVICE_ID.
           small_pass() {
             xcrun simctl shutdown "$DEVICE_ID" || true
-            read -r runtime smalltype height < <(python3 -c '
+            pick=$(python3 -c '
           import json, os, plistlib, subprocess
           def listed(kind):
               return json.loads(subprocess.check_output(["xcrun", "simctl", "list", kind, "-j"]))[kind]
@@ -610,11 +611,19 @@ jobs:
               t = types.get(identifier)
               if not t:
                   return None
-              try:
-                  with open(os.path.join(t["bundlePath"], "Contents", "Resources", "profile.plist"), "rb") as f:
-                      return plistlib.load(f).get("mainScreenHeight")
-              except (OSError, KeyError):
-                  return None
+              resources = os.path.join(t["bundlePath"], "Contents", "Resources")
+              def read(name):
+                  try:
+                      with open(os.path.join(resources, name), "rb") as f:
+                          return plistlib.load(f)
+                  except (OSError, plistlib.InvalidFileException):
+                      return {}
+              h = read("profile.plist").get("mainScreenHeight")
+              if not h:
+                  # Xcode 27's device types keep the size in capabilities.plist only.
+                  dims = read("capabilities.plist").get("capabilities", {}).get("ScreenDimensionsCapability", {})
+                  h = dims.get("main-screen-height")
+              return int(h) if h else None
           best = None
           for r in listed("runtimes"):
               if r.get("platform") != "iOS" or not r.get("isAvailable"):
@@ -627,7 +636,8 @@ jobs:
                       if best is None or key < best[0]:
                           best = (key, r["identifier"], st["identifier"], h)
           print(*(best[1:] if best else ()))
-          ') || true
+          ') || { echo "::error::small_pass: the device picker failed (see the Python error above)"; exit 1; }
+            read -r runtime smalltype height <<< "$pick" || true
             if [ -z "$smalltype" ]; then
               echo "::error::small_pass: no iPhone device type with a known screen size in any available iOS runtime"
               exit 1
