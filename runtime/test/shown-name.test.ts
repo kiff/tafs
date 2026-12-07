@@ -1,0 +1,24 @@
+import { describe, expect, it } from "vitest";
+import { shownNameOf } from "../src/cloud/kiff.js";
+
+// The account's shown name is quoted at the top of messages to people outside the account: tafs cloud checks what KIFF
+// sends again, the same way KIFF does, so a name a reader can't see all of is never written.
+describe("shownNameOf", () => {
+  it("keeps a plain one-line name, trimmed", () => {
+    for (const [v, want] of [["  Ana Lopez ", "Ana Lopez"], ["Stripe (EU)", "Stripe (EU)"], ["\u05DE\u05E8\u05D9\u05D4", "\u05DE\u05E8\u05D9\u05D4"],
+      ["\u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u0645", "\u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u0645"], ["\u2764\uFE0F", "\u2764\uFE0F"], ["a".repeat(80), "a".repeat(80)]]) {
+      expect(shownNameOf(v)).toBe(want);
+    }
+  });
+
+  it("drops anything else: hidden characters, controls, separators, blanks, too long, not a string", () => {
+    // By code point: direction marks, zero-width space, BOM, word joiner, soft hyphen, a tag character, Hangul fillers,
+    // the combining grapheme joiner, controls and the line separator.
+    for (const cp of [0x202e, 0x2066, 0x061c, 0x200b, 0xfeff, 0x2060, 0x00ad, 0xe0041, 0x115f, 0x3164, 0xffa0, 0x034f, 0x0a, 0x7f, 0x2028]) {
+      expect(shownNameOf(`Ana${String.fromCodePoint(cp)}Lopez`)).toBeUndefined();
+    }
+    for (const v of ["", "   ", "\u200D", "\uFE0F", "\u0301\u0301", "\u2800", "a".repeat(81), 42, undefined, null]) {
+      expect(shownNameOf(v)).toBeUndefined();
+    }
+  });
+});
