@@ -1338,7 +1338,9 @@ describe("a card answered as data (kiff/agents' cards wait for their answer)", (
     expect((await call(w, "POST", `/v1/tafs/${RAE}/components/which/answer`, { token: "ana", body: { answer: "maybe" } })).status).toBe(400);
     expect((await call(w, "POST", `/v1/tafs/${RAE}/components/which/answer`, { token: "ana", body: {} })).status).toBe(400);
     expect((await call(w, "POST", `/v1/tafs/${RAE}/components/which/answer`, { token: "ana", body: { answer: "test" } })).status).toBe(200);
-    expect((await call(w, "POST", `/v1/tafs/${RAE}/components/which/answer`, { token: "ana", body: { answer: "live" } })).status).toBe(409);
+    // Its code says which 409 it is, so an app reads the thread again and offers the card that waits (C5, 7 Dec).
+    expect(await call(w, "POST", `/v1/tafs/${RAE}/components/which/answer`, { token: "ana", body: { answer: "live" } }))
+      .toMatchObject({ status: 409, body: { code: "card_not_waiting", error: "the card doesn't wait for an answer any more: read the conversation" } });
   });
 
   it("never answers another person's card", async () => {
