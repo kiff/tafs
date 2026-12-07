@@ -5753,6 +5753,25 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect((await call(w, "GET", "/v1/tafs", { token: "ana" })).body.tafs.find((t: { id: string }) => t.id === RAE)).toMatchObject({ status: "active" });
   });
 
+  // A timed taf's backstop (applyKnob): a version past 24 wakes a day, however it was written, never goes live, and the
+  // schedule stays as it was.
+  it("never makes live a timed taf's version past 24 wakes a day", async () => {
+    const w = twoVersions();
+    const t = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...t, timed: true, check: undefined } as never);
+    const put = await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "daily", at: "09:00" }], results: ["app"] } });
+    expect(put.status).toBe(200);
+    const n = put.body.version as number;
+    // The same version, as if written some other way, now at every 15 minutes.
+    const held = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...held, knobs: { ...held.knobs, [String(n)]: { ...held.knobs![String(n)]!, wakes: [{ kind: "schedule", form: "every", every_minutes: 15 }] } } } as never);
+    const before = w.agents.calls.filter((c) => c.includes("Schedule")).length;
+    const live = await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" });
+    expect(live.status).toBe(400);
+    expect(live.body.error).toContain("at most 24 times a day");
+    expect(w.agents.calls.filter((c) => c.includes("Schedule")).length).toBe(before);
+  });
+
   it("a dial change is the next version, and only going live writes its triggers and places", async () => {
     const w = twoVersions();
     w.agents.versions.set(`t_acme|${RAE}`, []);
