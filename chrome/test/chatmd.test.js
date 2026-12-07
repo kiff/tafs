@@ -171,3 +171,15 @@ test("on a right-to-left screen each paragraph reads by the one rule: a Latin li
   // On a left-to-right screen nothing changes: one paragraph, its lines broken, no direction set.
   assert.equal(show(render(fakeDoc(), "Refunds!\nأوافق", "ltr")), "<p>Refunds!<br></br>أوافق</p>");
 });
+
+test("on a right-to-left screen, Markdown that runs across a paragraph separator keeps its marks on both sides", () => {
+  assert.equal(
+    show(render(fakeDoc(), "**\u062a\u0645\u2029Done**", "rtl")),
+    "<p><span.line[rtl]><strong>\u062a\u0645</strong></span><span.line[ltr]><strong>Done</strong></span></p>",
+  );
+  // A link cut by a separator shows its address once, after its last words.
+  assert.equal(
+    show(render(fakeDoc(), "[Receipt\u2029\u0627\u0644\u0625\u064a\u0635\u0627\u0644](https://shop.example/r)", "rtl")),
+    "<p><span.line[ltr]><span.linkWords>Receipt</span></span><span.line[rtl]><span.linkWords>\u0627\u0644\u0625\u064a\u0635\u0627\u0644</span><span.linkAddress[ltr]> (https://shop.example/r)</span></span></p>",
+  );
+});

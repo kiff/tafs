@@ -178,18 +178,18 @@ button.quiet,
 .thread .words > :last-child {
   margin-bottom: 0;
 }
-/* A paragraph on a right-to-left screen (paragraphs.js): its own direction, by the one right-to-left rule, on the screen's
-   side, so a Latin-only line keeps its "!" at the end and still sits at the right with the Arabic lines around it. Lines
-   exist only on a right-to-left screen, so the screen's side is a right-to-left line's start and a left-to-right line's
-   end. An empty one keeps its height, as the blank line it is. */
-.thread .words .line {
+/* A paragraph on a right-to-left screen (paragraphs.js), wherever words from outside the catalog are drawn: its own
+   direction, by the one right-to-left rule, on the screen's side, so a Latin-only line keeps its "!" at the end and still
+   sits at the right with the Arabic lines around it. Lines exist only on a right-to-left screen, so the screen's side is a
+   right-to-left line's start and a left-to-right line's end. An empty one keeps its height, as the blank line it is. */
+.line {
   display: block;
   min-height: 1lh;
 }
-.thread .words .line[dir="rtl"] {
+.line[dir="rtl"] {
   text-align: start;
 }
-.thread .words .line[dir="ltr"] {
+.line[dir="ltr"] {
   text-align: end;
 }
 .thread .words ul,

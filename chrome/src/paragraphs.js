@@ -68,7 +68,7 @@ export function appendParagraphs(doc, el, text, screen, draw = (target, words) =
 }
 
 /** The separator a paragraph from `paragraphs` ends with. */
-const PARAGRAPH_END = /[\n\r\u001c-\u001e\u0085\u2029]$/u;
+export const PARAGRAPH_END = /[\n\r\u001c-\u001e\u0085\u2029]$/u;
 
 /**
  * `el`'s words set to [text], by the rule: on a right-to-left screen, one paragraph in an inline span with its own `dir` (an

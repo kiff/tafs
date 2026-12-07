@@ -129,7 +129,9 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--check"]:
         with open(PATH, encoding="utf-8") as f:
             kept = json.load(f)
-        sys.exit(check() or check_chrome(kept))
+        # Both, so one run reports every difference.
+        table_ok, chrome_ok = check(), check_chrome(kept)
+        sys.exit(table_ok or chrome_ok)
     t = table()
     with open(PATH, "w", encoding="utf-8") as f:
         f.write(text(t))

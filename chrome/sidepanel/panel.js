@@ -1208,7 +1208,7 @@ function actButton(text, key) {
   const b = document.createElement("button");
   b.type = "button";
   b.className = "act";
-  drawn(b, text);
+  b.textContent = text;
   if (key) b.dataset.key = key;
   return b;
 }

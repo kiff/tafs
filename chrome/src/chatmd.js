@@ -5,7 +5,7 @@
 // markup. A link is drawn as its words, then its address, and nothing opens on a click: a page Coach read can steer what an
 // answer links to, and the panel opens no link (docs/chrome.md).
 
-import { appendParagraphs } from "./paragraphs.js";
+import { PARAGRAPH_END, paragraphDir, paragraphs } from "./paragraphs.js";
 
 // A link's address, read just after its `](` (sticky: from that place, with no copy of the rest of the answer).
 const ADDRESS = /([^)\s]+)\)/y;
@@ -251,40 +251,70 @@ function addressRunEnd(s, from) {
 }
 
 function runs(doc, parent, text) {
-  for (const r of inline(text)) {
-    let node = doc.createTextNode(r.text);
-    if (r.code) {
-      const el = doc.createElement("code");
-      el.append(node);
-      node = el;
-    }
-    if (r.italic) {
-      const el = doc.createElement("em");
-      el.append(node);
-      node = el;
-    }
-    if (r.bold) {
-      const el = doc.createElement("strong");
-      el.append(node);
-      node = el;
-    }
-    if (r.link) {
-      // The words, then where they lead, as text: the panel opens nothing.
-      const words = doc.createElement("span");
-      words.className = "linkWords";
-      words.append(node);
-      parent.append(words);
-      if (r.link !== r.text) {
-        const addr = doc.createElement("span");
-        addr.className = "linkAddress";
-        addr.dir = "ltr";
-        addr.textContent = " (" + shownAddress(r.link) + ")";
-        parent.append(addr);
-      }
-      continue;
-    }
-    parent.append(node);
+  for (const r of inline(text)) run(doc, parent, r);
+}
+
+/** One inline run: its words, with their marks; a link's address after its words, unless `r.addressAfter` is false. */
+function run(doc, parent, r) {
+  let node = doc.createTextNode(r.text);
+  if (r.code) {
+    const el = doc.createElement("code");
+    el.append(node);
+    node = el;
   }
+  if (r.italic) {
+    const el = doc.createElement("em");
+    el.append(node);
+    node = el;
+  }
+  if (r.bold) {
+    const el = doc.createElement("strong");
+    el.append(node);
+    node = el;
+  }
+  if (r.link) {
+    // The words, then where they lead, as text: the panel opens nothing.
+    const words = doc.createElement("span");
+    words.className = "linkWords";
+    words.append(node);
+    parent.append(words);
+    if (r.link !== r.text && r.addressAfter !== false) {
+      const addr = doc.createElement("span");
+      addr.className = "linkAddress";
+      addr.dir = "ltr";
+      addr.textContent = " (" + shownAddress(r.link) + ")";
+      parent.append(addr);
+    }
+    return;
+  }
+  parent.append(node);
+}
+
+/**
+ * A line's inline runs, each paragraph of it in its own `span.line` with its own `dir` (paragraphs.js). The Markdown is read
+ * over the whole line first, so bold or a link that runs across a paragraph separator keeps its marks on both sides.
+ */
+function runsByParagraph(doc, parent, text, screen) {
+  let pieces = [];
+  const close = () => {
+    const line = doc.createElement("span");
+    line.className = "line";
+    line.dir = paragraphDir(pieces.map((r) => r.text).join(""), screen);
+    for (const r of pieces) run(doc, line, r);
+    parent.append(line);
+    pieces = [];
+  };
+  for (const r of inline(text)) {
+    const parts = paragraphs(r.text);
+    parts.forEach((part, i) => {
+      const last = i === parts.length - 1;
+      const words = last ? part : part.replace(PARAGRAPH_END, "");
+      // A link cut by a separator shows its address once, after its last words.
+      if (words || (last && r.link)) pieces.push({ ...r, text: words, addressAfter: last });
+      if (!last) close();
+    });
+  }
+  close();
 }
 
 /**
@@ -293,7 +323,7 @@ function runs(doc, parent, text) {
  * column's cells and a code block keep the screen's direction.
  */
 export function render(doc, text, screen = "ltr") {
-  const words = (parent, line) => appendParagraphs(doc, parent, line, screen, (target, p) => runs(doc, target, p));
+  const words = (parent, line) => (screen === "rtl" ? runsByParagraph(doc, parent, line, screen) : runs(doc, parent, line));
   const frag = doc.createDocumentFragment();
   for (const b of blocks(text)) {
     if (b.type === "ul" || b.type === "ol") {
