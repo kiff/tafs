@@ -199,10 +199,13 @@ describe("jobs", () => {
   // "Nothing was held or refused" after that call came back refused for its input; one said $12,000.00 for amount 12000.
   it("has the chargebacks taf find a dispute by its order through list_disputes, read Stripe's cents, and count an input refusal", () => {
     const words = jobById("chargebacks").instructions;
-    expect(words).toContain("Find a dispute from an order's number with list_disputes: retrieve_dispute\ntakes only a dispute's own id (du_…), never an order's number.");
-    expect(words).toContain("A dispute's amount is Stripe's, in cents: 12000 is $120.00, never $12,000.00.");
+    expect(words).toContain("Find a dispute from an order's number with list_disputes: retrieve_dispute\ntakes only a dispute's own id, as list_disputes returns it, never an order's\nnumber.");
+    // No id prefix named: real Stripe dispute ids start dp_, the test vendor's du_, and a prefix in the words would mislead.
+    expect(words).not.toMatch(/\b(du|dp)_/);
+    // The smallest unit of its currency, not "cents": a zero-decimal currency is whole.
+    expect(words).toContain("A dispute's amount is Stripe's, in the smallest unit of its currency: 12000 usd\nis $120.00, never $12,000.00; a currency with no decimals (jpy, krw) is whole:\n12000 jpy is ¥12,000.");
     expect(words).toContain("A call refused for its input (a wrong id) is a refused call in what you tell\nthe owner: never \"nothing was held or refused\" after one.");
-    expect(systemPrompt({ ...jobById("chargebacks"), writesFor: "Acme" })).toContain("12000 is $120.00");
+    expect(systemPrompt({ ...jobById("chargebacks"), writesFor: "Acme" })).toContain("12000 jpy is ¥12,000");
   });
 
   it("builds a taf's own job from what Coach drafted: any job, under the same rules as the five (kiff/tafs#476)", () => {
