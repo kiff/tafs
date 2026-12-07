@@ -155,6 +155,11 @@ struct TafChatView: View {
                                     LoopCardView(card: card, taken: state.loopTaken.contains(card.id)) { value in
                                         Task { await model.answerLoopCard(tafID, card: card, value: value) }
                                     }
+                                case .result(let run):
+                                    // What a run no person's chat started found: its card, replaced in place as the run goes on.
+                                    if let card = TafsCloud.ResultCard(run) {
+                                        ResultCardView(card: card, taf: model.cloudTaf(for: tafID)?.id ?? "")
+                                    }
                                 }
                             }
                             .id(item.id)

@@ -602,6 +602,13 @@ run goes on; `vectors/taf-result.json` pins the shape.
 - **Checked once, by tafs cloud:** the app reads what it's served and doesn't check the caps again (`result.ts`, `checkedResult`);
   a result it can't read leaves the run's plain answer.
 
+**iPhone and iPad** (`TafsCloud.TafResult`, `RunResult`, `ResultCard`, `ResultCardView`): the same card, states, kinds, ▶ and "Want
+more?", in the same shared words ([ios-app.md](ios-app.md#a-runs-result-in-the-tafs-chat)). Two differences, both Linux's:
+- **Checked again here:** the result is checked as tafs cloud checks it (its kind, each cap, plain text only), so one that
+  doesn't check leaves the run's plain answer.
+- **Format and direction characters are dropped first,** so an answer made of them alone is no answer. A done run with nothing to
+  show draws no card.
+
 ## Spoken sends
 
 In voice mode the app sends what the person said as an ordinary message, marked `spoken: true`, on
