@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { baseLanguage, coverage, FULL_LANGUAGES, LANGUAGES, languageFrom, ownerLanguageIn, ownerLanguageLine, PARTIAL_LANGUAGES, plural, WHOLE_PARTIAL_LANGUAGES, PRIORITY_PREFIXES, withLanguage, withZone, wordsIn, writtenIn } from "../src/cloud/words/index.js";
+import { baseLanguage, coverage, FULL_LANGUAGES, LANGUAGE_NAMES, LANGUAGES, languageFrom, ownerLanguageIn, ownerLanguageLine, PARTIAL_LANGUAGES, plural, WHOLE_PARTIAL_LANGUAGES, PRIORITY_PREFIXES, withLanguage, withZone, wordsIn, writtenIn } from "../src/cloud/words/index.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { legalLinks } from "../src/cloud/sheet.js";
 import { jobById, systemPrompt } from "../src/jobs.js";
@@ -118,6 +118,21 @@ describe("tafs cloud's words in the languages added since, partial until written
     for (const [tag, lang] of [["ar-SA", "ar"], ["he-IL", "he"], ["iw", "he"], ["ur-PK", "ur"], ["ca-ES", "ca"], ["hi-IN", "hi"]] as const) {
       expect(languageFrom(tag), tag).toBe(lang);
     }
+  });
+
+  // docs/languages.md tells a reader which languages still read English for the lines not written yet: the partial
+  // languages, less those written in full. A language written in full, or a new partial one, changes that sentence too.
+  it("names in docs/languages.md every language still being written, and no other", () => {
+    const md = readFileSync(new URL("../../docs/languages.md", import.meta.url), "utf8").replace(/\s+/g, " ");
+    const said = md.match(/tafs cloud's own lines are still being written in (\w+) of them \(([^)]*)\)/);
+    expect(said, "docs/languages.md: the sentence on the languages still being written").not.toBeNull();
+    const writing = PARTIAL_LANGUAGES.filter((l) => !(WHOLE_PARTIAL_LANGUAGES as readonly string[]).includes(l));
+    // tafs cloud's own English names, without the script ("Serbian (Latin script)" is Serbian there).
+    const names = writing.map((l) => LANGUAGE_NAMES[l].replace(/ \(.*\)$/, ""));
+    expect(said![2].split(/, | and /).sort()).toEqual([...names].sort());
+    const count = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+      "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+    expect(said![1], "the count the sentence spells").toBe(count[writing.length] ?? String(writing.length));
   });
 
   it("reads English where a line isn't written, and the line where it is", () => {
