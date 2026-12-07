@@ -118,6 +118,11 @@ export function sendNotification(sender: Sender, device: Device, n: Notification
  * doubled. An isolate or embedding stays whole, with its closing character: the mark before it decides the direction.
  */
 const LEADING_MARKS = /^[\u061c\u200e\u200f]+/u;
+/**
+ * The direction marks themselves (U+200E, U+200F, U+061C). U+200F is bidi class R and U+061C AL, but a mark never decides a
+ * paragraph's direction: the rule reads the paragraph without them (contracts/flows/rtl-lines.json).
+ */
+const DIRECTION_MARKS = /[\u061c\u200e\u200f]/gu;
 /** A paragraph separator (bidi class B), kept as a part of its own when a line is split at it. */
 const PARAGRAPH_SEPARATOR = /([\n\r\u001c-\u001e\u0085\u2029])/u;
 
@@ -171,7 +176,9 @@ export function inDirectionFor(device: Device, n: Notification): Notification {
   if (device.platform === "android" || n.kind !== "alert" || !aps || !rightToLeft(deviceLang(device))) return n;
   // Each paragraph on its own: a newline or any other paragraph separator (bidi class B) starts a new one, which iOS lays out
   // by its own first strong letter, so a Latin first paragraph would leave an Arabic second one unmarked.
-  const paragraph = (p: string) => (holdsStrongRightToLeft(p) ? `\u200f${p.replace(LEADING_MARKS, "")}` : p);
+  // A paragraph the rule doesn't mark loses the marks it opened with, so a mark it already had never decides it either.
+  const paragraph = (p: string) =>
+    holdsStrongRightToLeft(p.replace(DIRECTION_MARKS, "")) ? `\u200f${p.replace(LEADING_MARKS, "")}` : p.replace(LEADING_MARKS, "");
   const mark = (s: unknown) => (typeof s === "string" ? s.split(PARAGRAPH_SEPARATOR).map((p, i) => (i % 2 ? p : paragraph(p))).join("") : s);
   const a = aps.alert;
   const alert = typeof a === "string"
