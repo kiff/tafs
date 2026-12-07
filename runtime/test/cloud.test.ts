@@ -9340,6 +9340,9 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const said = await first("Watch a shop's prices");
     expect(said).toContain(LINE);
     expect(said.indexOf(LINE)).toBeLessThan(said.indexOf("The owner says: "));
+    // That manager withdraws their yes: the account's picture yes no longer holds, and the next chat says nothing of it.
+    await coach.put(aiConsentKey("t_acme", "u_ana"), { at: w.now.toISOString(), version: "3", withdrawn_at: w.now.toISOString() }, new Date(w.now.getTime() + 864e5));
+    expect(await first("Watch a shop's prices")).not.toContain(LINE);
   });
 
   it("tells Coach the company, keeps it for a hand-over and the Upgrade, and fills a taf from before", async () => {
