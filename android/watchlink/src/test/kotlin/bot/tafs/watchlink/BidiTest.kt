@@ -15,6 +15,16 @@ class BidiTest {
     }
   }
 
+  @Test fun aLanguagesDirectionIsCldrsNotAListOfOurs() {
+    // Kashmiri and Sorani were never on the list this replaced; CLDR writes both in Arabic letters.
+    for (language in listOf("ar", "ar-SA", "ar_EG", "he", "iw", "fa", "fa-AF", "ur", "yi", "ps", "sd", "ug", "ckb", "ks")) {
+      assertTrue(language, Bidi.rightToLeft(language))
+    }
+    for (language in listOf("en", "fr", "tr", "zh-Hant", "sr-Latn", "pt-BR", "pt_BR", "hi", "pa", "ja", "ka", "hy", "mn", "bn", "th", "xx", "")) {
+      assertFalse(language, Bidi.rightToLeft(language))
+    }
+  }
+
   @Test fun leftToRightValuesAreAsPassed() {
     for (language in listOf("en", "de", "ja", "et", "lt", "lv", "cs", "pt-BR")) {
       val args = arrayOf<Any?>("Rae", "€150.00", 3)

@@ -7,10 +7,31 @@ package bot.tafs.watchlink
  * an Arabic sentence on either screen, as iOS's `Words.isolated` (#1557).
  */
 object Bidi {
-  /** The languages written right to left (their codes as `languages.json` and Android name them). */
-  private val RIGHT_TO_LEFT = setOf("ar", "he", "iw", "fa", "ur", "yi", "ji", "ps", "sd", "ug", "dv", "ckb")
+  private val written = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
 
-  fun rightToLeft(language: String): Boolean = language.substringBefore('-').substringBefore('_').lowercase() in RIGHT_TO_LEFT
+  /**
+   * Whether [language] is written right to left: the direction of CLDR's name for the language in the language itself
+   * ("العربية", "עברית", "اردو"), read from its first letter's bidi class. That's CLDR's data as the JDK and Android both
+   * carry it, never a list of ours, and for every language the apps ship it is Apple's `Locale.characterDirection` too (the
+   * Mac's `Words.writesRightToLeft`). A language CLDR has no name of its own for here (Divehi on the JDK), or a script CLDR
+   * doesn't name a language in (Azerbaijani in Arabic letters), reads left to right. Android's codes and `languages.json`'s
+   * alike: "iw" is Hebrew, "pt_BR" is "pt-BR".
+   */
+  fun rightToLeft(language: String): Boolean = written.getOrPut(language) {
+    val locale = java.util.Locale.forLanguageTag(language.replace('_', '-'))
+    val name = locale.getDisplayLanguage(locale)
+    var i = 0
+    var direction = Character.DIRECTIONALITY_LEFT_TO_RIGHT
+    while (i < name.length) {
+      val d = Character.getDirectionality(name.codePointAt(i))
+      if (d == Character.DIRECTIONALITY_LEFT_TO_RIGHT || d == Character.DIRECTIONALITY_RIGHT_TO_LEFT || d == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC) {
+        direction = d
+        break
+      }
+      i += Character.charCount(name.codePointAt(i))
+    }
+    direction != Character.DIRECTIONALITY_LEFT_TO_RIGHT
+  }
 
   /**
    * In a right-to-left language each text value is set apart (U+2068 FIRST STRONG ISOLATE … U+2069 POP DIRECTIONAL ISOLATE),
