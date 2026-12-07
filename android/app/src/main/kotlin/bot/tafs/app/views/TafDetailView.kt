@@ -122,6 +122,8 @@ class TafActions(
   val setDraft: (String, String) -> Unit = { _, _ -> },
   /** Reads where its work stands (docs/reliability.md), and sends a delivery again by its run and place. */
   val loadWork: suspend (String) -> Unit = {},
+  /** Reads what it made (its items): the first page, or with true the next. */
+  val loadItems: suspend (String, Boolean) -> Unit = { _, _ -> },
   val sendAgain: suspend (String, String, String) -> Unit = { _, _, _ -> },
   /** Opens Coach about a taf with tafs cloud's words in the message box (taf, words). */
   val askCoachAbout: (String, String) -> Unit = { _, _ -> },
