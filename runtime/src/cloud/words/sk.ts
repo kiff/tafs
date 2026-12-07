@@ -442,6 +442,13 @@ export const sk: Words = {
   suggestions_live: "Účet má živý taf, takže nová konverzácia s Coachom sa otvorí prázdna. Návrhy sa dajú vypnúť natrvalo.",
   refusal_halted_taf: "Tento taf je zastavený: nič z neho nebeží, kým sa nepovolí.",
   refusal_halted_account: "Tvoj účet je zastavený: žiadny z tvojich tafov, vrátane Coacha, nebeží, kým sa nepovolí.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "Hotovo",
+  item_state_in_progress: "Prebieha",
+  item_state_failed: "Zlyhalo",
+  item_kind_label: "Položka",
+  item_source: (taf) => `vytvoril ${taf}`,
+  item_steps_line: (done, count, _form) => `hotovo ${done} z ${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Tento taf prepína verzie: znova pobeží, keď sa prepnutie skončí alebo zruší.",
   refusal_run_changed: "Tento chat sa medzitým zmenil. Prečítajte si ho znova a pošlite správu ešte raz.",

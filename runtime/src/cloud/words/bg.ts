@@ -442,6 +442,13 @@ export const bg: Words = {
   suggestions_live: "Акаунтът има работещ taf, затова нов разговор с Coach се отваря празен. Предложенията могат да се изключат завинаги.",
   refusal_halted_taf: "Този taf е спрян: нищо от него не работи, докато не бъде възобновен.",
   refusal_halted_account: "Вашият акаунт е спрян: никой от вашите taf, включително Coach, не работи, докато не бъде възобновен.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "Готово",
+  item_state_in_progress: "В процес",
+  item_state_failed: "Неуспешно",
+  item_kind_label: "Елемент",
+  item_source: (taf) => `от ${taf}`,
+  item_steps_line: (done, count, _form) => `готово: ${done} от ${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Този taf сменя версии: ще работи отново, когато смяната приключи или бъде отменена.",
   refusal_run_changed: "Този чат се промени междувременно. Прочетете го отново и изпратете съобщението си още веднъж.",

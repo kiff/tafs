@@ -442,6 +442,13 @@ export const tr: Words = {
   suggestions_live: "Hesabın canlı bir taf'ı var, bu yüzden Coach ile yeni bir sohbet boş açılır. Öneriler kalıcı olarak kapatılabilir.",
   refusal_halted_taf: "Bu taf durduruldu: devam ettirilene kadar hiçbir şeyi çalışmaz.",
   refusal_halted_account: "Hesabınız durduruldu: devam ettirilene kadar Coach dahil hiçbir taf'ınız çalışmaz.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "Bitti",
+  item_state_in_progress: "Devam ediyor",
+  item_state_failed: "Başarısız",
+  item_kind_label: "Öğe",
+  item_source: (taf) => `${taf} tarafından`,
+  item_steps_line: (done, count, _form) => `${count} adımdan ${done} tanesi bitti`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Bu taf sürüm değiştiriyor: değişiklik bittiğinde ya da iptal edildiğinde yeniden çalışır.",
   refusal_run_changed: "Bu sohbet bu arada değişti. Yeniden okuyun ve mesajınızı bir kez daha gönderin.",

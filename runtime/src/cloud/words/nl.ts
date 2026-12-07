@@ -448,6 +448,13 @@ export const nl: Words = {
   suggestions_live: "Het account heeft al een taf, dus een nieuw gesprek met Coach begint leeg. Suggesties kunnen voorgoed uit.",
   refusal_halted_taf: "Dit taf is stilgezet: er draait niets van tot het wordt hervat.",
   refusal_halted_account: "Je account is stilgezet: geen van je tafs draait, ook Coach niet, tot het wordt hervat.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "Klaar",
+  item_state_in_progress: "Bezig",
+  item_state_failed: "Mislukt",
+  item_kind_label: "Onderdeel",
+  item_source: (taf) => `door ${taf}`,
+  item_steps_line: (done, count, _form) => `${done} van ${count} klaar`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Deze taf wisselt van versie: hij draait weer zodra de wissel klaar of geannuleerd is.",
   refusal_run_changed: "Deze chat is intussen veranderd. Lees hem opnieuw en stuur je bericht nog een keer.",

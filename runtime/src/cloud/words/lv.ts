@@ -442,6 +442,13 @@ export const lv: Words = {
   suggestions_live: "Kontā ir darbojošs taf, tāpēc jauna saruna ar Coach atveras tukša. Ieteikumus var izslēgt uz visiem laikiem.",
   refusal_halted_taf: "Šis taf ir apturēts: nekas no tā nedarbojas, kamēr tas netiek atsākts.",
   refusal_halted_account: "Tavs konts ir apturēts: neviens tavs taf, ieskaitot Coach, nedarbojas, kamēr tas netiek atsākts.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "Gatavs",
+  item_state_in_progress: "Notiek",
+  item_state_failed: "Neizdevās",
+  item_kind_label: "Vienums",
+  item_source: (taf) => `izveidoja ${taf}`,
+  item_steps_line: (done, count, _form) => `pabeigts: ${done} no ${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Šis taf maina versiju: tas atkal darbosies, kad maiņa būs pabeigta vai atcelta.",
   refusal_run_changed: "Šī tērzēšana pa to laiku mainījās. Izlasi to vēlreiz un nosūti savu ziņu atkārtoti.",

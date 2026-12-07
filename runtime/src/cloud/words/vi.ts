@@ -442,6 +442,13 @@ export const vi: Words = {
   suggestions_live: "Tài khoản có một taf đang hoạt động, nên cuộc trò chuyện mới với Coach mở ra trống. Có thể tắt gợi ý vĩnh viễn.",
   refusal_halted_taf: "Taf này đã bị dừng: không có gì của nó chạy cho đến khi nó được tiếp tục.",
   refusal_halted_account: "Tài khoản của bạn đã bị dừng: không taf nào của bạn chạy, kể cả Coach, cho đến khi nó được tiếp tục.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "Xong",
+  item_state_in_progress: "Đang thực hiện",
+  item_state_failed: "Không thành công",
+  item_kind_label: "Mục",
+  item_source: (taf) => `bởi ${taf}`,
+  item_steps_line: (done, count, _form) => `đã xong ${done} trên ${count}`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Taf này đang chuyển phiên bản: nó chạy lại khi việc chuyển xong hoặc bị hủy.",
   refusal_run_changed: "Cuộc trò chuyện này đã thay đổi trong lúc đó. Hãy đọc lại và gửi tin nhắn của bạn một lần nữa.",

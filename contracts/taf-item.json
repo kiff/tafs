@@ -1,0 +1,1356 @@
+{
+  "about": [
+    "A taf's items: what a taf makes and keeps up to date, each checked against tool_input and served to every app as `served`.",
+    "Nothing here names a use case. `kind` is an opaque name the taf picks; `case` and `purchase` are the producers tafs cloud runs itself, and a taf can't use them as a kind or a look.",
+    "A call either keeps the whole item or keeps nothing and answers { refused: [{ path, reason, allowed? }] }, every problem at once, each reason from `reasons`.",
+    "Text is plain: tafs cloud takes out direction and invisible controls, refuses a text that's empty once they're gone, and counts lengths in characters after that, at most 1 KB in UTF-8 a field.",
+    "Money, dates, times, counts and durations are typed. Text that reads as money where a value goes is refused with money_as_text.",
+    "A link is https, to the host of the taf's own connection it names (or one of its subdomains), with no userinfo, IP address or port. An image or chart preview is a PNG, JPEG or WebP file the taf produced, as its bytes say.",
+    "The served item is in the viewer's language: every word of tafs cloud's, and every typed value's `display`. Apps draw what's served and format nothing. Each word the taf wrote carries `by`: `taf`, or `them` when the taf quoted someone else's words.",
+    "Every `display` is drawn exactly as served, its direction marks kept: the one-mark-per-paragraph rule in contracts/flows/rtl-lines.json applies on top and leaves marks inside a line alone.",
+    "`by` says whose words a line is. `taf`: the taf's own words, never drawn as tafs cloud's or KIFF's. `them`: someone else's words the taf quoted, drawn as a quotation and never in a state's place. `tafs`: tafs cloud's own word.",
+    "An unknown state code, icon, look or tone in a served item draws as the generic card's fallback: `item` for the icon, `neutral` for the tone.",
+    "`actions` come only from the producers tafs cloud runs (a case's, a purchase's), with ids from tafs cloud's own list and served labels; a taf's item never has one. An app draws no button for an id it doesn't know."
+  ],
+  "schema": 1,
+  "reasons": [
+    "unknown_field",
+    "missing",
+    "too_long",
+    "too_many",
+    "empty",
+    "not_allowed",
+    "unknown_icon",
+    "money_as_text",
+    "bad_value",
+    "bad_link",
+    "not_found",
+    "exists",
+    "limit"
+  ],
+  "producer_kinds": [
+    "case",
+    "purchase"
+  ],
+  "icons": [
+    "item",
+    "receipt",
+    "cart",
+    "plane",
+    "train",
+    "car",
+    "bed",
+    "calendar",
+    "clock",
+    "document",
+    "signature",
+    "person",
+    "people",
+    "chat",
+    "mail",
+    "phone",
+    "ticket",
+    "chart",
+    "image",
+    "money",
+    "box",
+    "truck",
+    "pin",
+    "star",
+    "bell",
+    "check",
+    "flag",
+    "tag",
+    "link",
+    "folder"
+  ],
+  "states": [
+    "done",
+    "in_progress",
+    "failed",
+    "neutral"
+  ],
+  "tones": [
+    "done",
+    "waiting_on_you",
+    "in_progress",
+    "failed",
+    "neutral"
+  ],
+  "limits": {
+    "items": 1000,
+    "versions": 10,
+    "keep_days": 30,
+    "item_bytes": 16384,
+    "field_bytes": 1024,
+    "run_writes": 50,
+    "minute_writes": 30,
+    "facts": 6,
+    "steps": 20,
+    "links": 4,
+    "from": 10,
+    "table_columns": 4,
+    "table_rows": 5,
+    "page": 20
+  },
+  "tool_input": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "typed": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "amount_minor",
+              "currency"
+            ],
+            "properties": {
+              "type": {
+                "const": "money"
+              },
+              "amount_minor": {
+                "type": "integer",
+                "minimum": -10000000000000,
+                "maximum": 10000000000000
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "date"
+            ],
+            "properties": {
+              "type": {
+                "const": "date"
+              },
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "at"
+            ],
+            "properties": {
+              "type": {
+                "const": "datetime"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "(Z|[+-]\\d{2}:\\d{2})$"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "n"
+            ],
+            "properties": {
+              "type": {
+                "const": "count"
+              },
+              "n": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "seconds"
+            ],
+            "properties": {
+              "type": {
+                "const": "duration"
+              },
+              "seconds": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              }
+            }
+          }
+        ]
+      },
+      "text_value": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "text"
+        ],
+        "properties": {
+          "type": {
+            "const": "text"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "quoted": {
+            "const": true
+          }
+        }
+      },
+      "step": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "state"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "state": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code"
+            ],
+            "properties": {
+              "code": {
+                "enum": [
+                  "done",
+                  "in_progress",
+                  "failed",
+                  "neutral"
+                ]
+              }
+            }
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "preview": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "text"
+            ],
+            "properties": {
+              "type": {
+                "const": "text"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 280
+              },
+              "quoted": {
+                "const": true
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "columns",
+              "rows"
+            ],
+            "properties": {
+              "type": {
+                "const": "table"
+              },
+              "columns": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              },
+              "rows": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 5,
+                "items": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "file",
+              "alt"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "image",
+                  "chart"
+                ]
+              },
+              "file": {
+                "type": "string",
+                "minLength": 1
+              },
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              }
+            }
+          }
+        ]
+      },
+      "link": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "connection",
+          "url"
+        ],
+        "properties": {
+          "connection": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://",
+            "maxLength": 1024
+          }
+        }
+      },
+      "refs": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,31}:[A-Za-z0-9._:-]{1,64}$"
+            }
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "icon": {
+        "enum": [
+          "item",
+          "receipt",
+          "cart",
+          "plane",
+          "train",
+          "car",
+          "bed",
+          "calendar",
+          "clock",
+          "document",
+          "signature",
+          "person",
+          "people",
+          "chat",
+          "mail",
+          "phone",
+          "ticket",
+          "chart",
+          "image",
+          "money",
+          "box",
+          "truck",
+          "pin",
+          "star",
+          "bell",
+          "check",
+          "flag",
+          "tag",
+          "link",
+          "folder"
+        ]
+      }
+    },
+    "create_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "kind",
+        "title"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9._:-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "not": {
+            "enum": [
+              "case",
+              "purchase"
+            ]
+          }
+        },
+        "kind_label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "icon": {
+          "$ref": "#/$defs/icon"
+        },
+        "look": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "not": {
+            "enum": [
+              "case",
+              "purchase"
+            ]
+          }
+        },
+        "title": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "quoted": {
+              "const": true
+            }
+          }
+        },
+        "state": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code"
+          ],
+          "properties": {
+            "code": {
+              "enum": [
+                "done",
+                "in_progress",
+                "failed",
+                "neutral"
+              ]
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          }
+        },
+        "headline": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "value"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "value": {
+              "$ref": "#/$defs/typed"
+            }
+          }
+        },
+        "facts": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "value"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "value": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/typed"
+                  },
+                  {
+                    "$ref": "#/$defs/text_value"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "preview": {
+          "$ref": "#/$defs/preview"
+        },
+        "steps": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        },
+        "links": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/link"
+          }
+        },
+        "refs": {
+          "$ref": "#/$defs/refs"
+        }
+      }
+    },
+    "update_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "set"
+          ]
+        },
+        {
+          "required": [
+            "add_steps"
+          ]
+        }
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "set": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind_label": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "icon": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/icon"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "look": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32,
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "not": {
+                    "enum": [
+                      "case",
+                      "purchase"
+                    ]
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "quoted": {
+                  "const": true
+                }
+              }
+            },
+            "state": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code"
+              ],
+              "properties": {
+                "code": {
+                  "enum": [
+                    "done",
+                    "in_progress",
+                    "failed",
+                    "neutral"
+                  ]
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              }
+            },
+            "headline": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "label",
+                    "value"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "value": {
+                      "$ref": "#/$defs/typed"
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "facts": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "maxItems": 6,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "label",
+                      "value"
+                    ],
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      },
+                      "value": {
+                        "oneOf": [
+                          {
+                            "$ref": "#/$defs/typed"
+                          },
+                          {
+                            "$ref": "#/$defs/text_value"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "preview": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/preview"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "steps": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "$ref": "#/$defs/step"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "links": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "maxItems": 4,
+                  "items": {
+                    "$ref": "#/$defs/link"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "refs": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/refs"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "add_steps": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        }
+      }
+    },
+    "list_items": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "state": {
+          "enum": [
+            "done",
+            "in_progress",
+            "failed",
+            "neutral"
+          ]
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
+      }
+    },
+    "read_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "served": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "schema",
+      "id",
+      "kind",
+      "kind_label",
+      "icon",
+      "taf",
+      "at",
+      "updated_at",
+      "version",
+      "title",
+      "state",
+      "source",
+      "refs",
+      "open"
+    ],
+    "properties": {
+      "schema": {
+        "const": 1
+      },
+      "id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "kind": {
+        "type": "string",
+        "minLength": 1
+      },
+      "kind_label": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "by"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "by": {
+            "enum": [
+              "tafs",
+              "taf",
+              "them"
+            ]
+          }
+        }
+      },
+      "icon": {
+        "type": "string",
+        "minLength": 1
+      },
+      "look": {
+        "type": "string",
+        "minLength": 1
+      },
+      "taf": {
+        "type": "string",
+        "minLength": 1
+      },
+      "at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "updated_at": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "version": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "n"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "title": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "by"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "by": {
+            "enum": [
+              "tafs",
+              "taf",
+              "them"
+            ]
+          }
+        }
+      },
+      "state": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "tone"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tone": {
+            "type": "string",
+            "minLength": 1
+          },
+          "note": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "by"
+            ],
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "by": {
+                "enum": [
+                  "tafs",
+                  "taf",
+                  "them"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "source": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "line"
+        ],
+        "properties": {
+          "line": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "headline": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "value",
+          "display"
+        ],
+        "properties": {
+          "label": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text",
+              "by"
+            ],
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "by": {
+                "enum": [
+                  "tafs",
+                  "taf",
+                  "them"
+                ]
+              }
+            }
+          },
+          "value": {
+            "type": "object"
+          },
+          "display": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "facts": {
+        "type": "array",
+        "maxItems": 6,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "value",
+            "display"
+          ],
+          "properties": {
+            "label": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text",
+                "by"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "by": {
+                  "enum": [
+                    "tafs",
+                    "taf",
+                    "them"
+                  ]
+                }
+              }
+            },
+            "value": {
+              "type": "object"
+            },
+            "display": {
+              "type": "string",
+              "minLength": 1
+            },
+            "by": {
+              "enum": [
+                "tafs",
+                "taf",
+                "them"
+              ]
+            }
+          }
+        }
+      },
+      "preview": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "text",
+              "by"
+            ],
+            "properties": {
+              "type": {
+                "const": "text"
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "by": {
+                "enum": [
+                  "tafs",
+                  "taf",
+                  "them"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "columns",
+              "rows",
+              "by"
+            ],
+            "properties": {
+              "type": {
+                "const": "table"
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "by": {
+                "enum": [
+                  "tafs",
+                  "taf",
+                  "them"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "src",
+              "alt"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "image",
+                  "chart"
+                ]
+              },
+              "src": {
+                "type": "string",
+                "pattern": "^/v1/tafs/"
+              },
+              "alt": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      },
+      "steps": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text",
+            "by",
+            "state"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "by": {
+              "enum": [
+                "tafs",
+                "taf",
+                "them"
+              ]
+            },
+            "state": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "tone"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tone": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "note": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "text",
+                    "by"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "by": {
+                      "enum": [
+                        "tafs",
+                        "taf",
+                        "them"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "at_display": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "steps_line": {
+        "type": "string",
+        "minLength": 1
+      },
+      "refs": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "run": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "open": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "route",
+          "id"
+        ],
+        "properties": {
+          "route": {
+            "type": "string",
+            "minLength": 1
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "links": {
+        "type": "array",
+        "maxItems": 4,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text",
+            "host",
+            "url"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "host": {
+              "type": "string",
+              "minLength": 1
+            },
+            "url": {
+              "type": "string",
+              "pattern": "^https://"
+            }
+          }
+        }
+      },
+      "actions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "label"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "signed": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  }
+}

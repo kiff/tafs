@@ -446,6 +446,13 @@ export const ko: Words = {
   suggestions_live: "계정에 적용된 taf가 있어 Coach와의 새 대화가 빈 상태로 열립니다. 제안은 영구적으로 끌 수 있습니다.",
   refusal_halted_taf: "이 taf는 차단되었습니다: 재개할 때까지 아무것도 실행되지 않습니다.",
   refusal_halted_account: "내 계정이 차단되었습니다: 재개할 때까지 Coach를 포함해 어떤 taf도 실행되지 않습니다.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "완료",
+  item_state_in_progress: "진행 중",
+  item_state_failed: "실패",
+  item_kind_label: "항목",
+  item_source: (taf) => `${taf}에서`,
+  item_steps_line: (done, count, _form) => `${count}개 중 ${done}개 완료`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "이 taf는 버전을 전환하는 중입니다. 전환이 끝나거나 취소되면 다시 실행됩니다.",
   refusal_run_changed: "그사이에 이 채팅이 바뀌었습니다. 다시 읽고 메시지를 한 번 더 보내세요.",

@@ -448,6 +448,13 @@ export const pl: Words = {
   suggestions_live: "Konto ma już tafa, więc nowa rozmowa z Coachem zaczyna się pusta. Sugestie można wyłączyć na stałe.",
   refusal_halted_taf: "Ten taf jest zablokowany: nic z niego nie działa, dopóki nie zostanie wznowiony.",
   refusal_halted_account: "Twoje konto jest zablokowane: żaden z Twoich tafs nie działa, łącznie z Coachem, dopóki nie zostanie wznowione.",
+  // A taf's item, as every app draws it: its state, "Item" when the taf names no kind, whose it is, and its steps done.
+  item_state_done: "Gotowe",
+  item_state_in_progress: "W toku",
+  item_state_failed: "Nie powiodło się",
+  item_kind_label: "Element",
+  item_source: (taf) => `od ${taf}`,
+  item_steps_line: (done, count, _form) => `${done} z ${count} gotowe`,
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "Ten taf zmienia wersję: zadziała znowu, gdy zmiana się skończy lub zostanie anulowana.",
   refusal_run_changed: "Ten czat w międzyczasie się zmienił. Przeczytaj go ponownie i wyślij wiadomość jeszcze raz.",
