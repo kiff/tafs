@@ -1,0 +1,1 @@
+- **Chrome: pictures of what a taf did.** After an act in the run's own tab, the extension takes one picture of the page, with password fields covered, and sends it signed to planque, which keeps it sealed under the account. Chrome's capture needs access to every site, so the extension now asks for it when installed. It still reads and acts only on the sites each grant names.
