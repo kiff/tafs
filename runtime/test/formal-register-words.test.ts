@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 
 // Czech, Slovak, Slovenian and Lithuanian address the person formally, as the apps do (docs/languages.md): vy, vy, vi
 // and jūs, with the verbs to match. tafs cloud's words are read here as text, line by line, so an informal "you" can't
-// come back in one line unnoticed. Four keys are the person's own words to Coach, which speak to Coach as "ty"/"tu",
+// come back in one line unnoticed. Five keys are the person's own words to Coach, which speak to Coach as "ty"/"tu",
 // and stay as they are. Buttons keep each language's short form: Czech and Lithuanian infinitives, Slovenian's short
 // imperative.
-const OWN_WORDS = new Set(["browse_switch_ask_chrome", "browse_switch_ask_cloud", "next_ask_message", "unit_coach"]);
+const OWN_WORDS = new Set(["browse_switch_ask_chrome", "browse_switch_ask_cloud", "next_ask_message", "unit_coach", "health_fix_narrow_say"]);
 
 const L = "A-Za-zÀ-ž";
 const word = (alts: string) => new RegExp(`(?<![${L}])(?:${alts})(?![${L}])`, "u");
@@ -26,13 +26,13 @@ const INFORMAL: Record<string, RegExp[]> = {
   cs: [
     word("[Tt]ebe|[Tt]obě|[Tt]ebou|[Tt]vůj|[Tt]vou|[Tt]v(?:oj|é|á|ého|ém|ým|ými|ých)[a-zěščřžýáíéůú]*|[Jj]si"),
     word(`(?![VvNn]áš)[${CS}]+(?:eš|íš|áš)`),
-    imperative("otevři zkus připoj přidej pošli použij požádej vyber zkontroluj nainstaluj odeber žádej přečti podívej klepni zadej zvol povol zruš ulož smaž odpověz přihlas odhlas napiš změň počkej spusť schval řekni hledej zkopíruj vlož"),
+    imperative("otevři zkus připoj přidej pošli použij požádej vyber zkontroluj nainstaluj odeber žádej přečti podívej klepni zadej zvol povol zruš ulož smaž odpověz přihlas odhlas napiš změň počkej spusť schval řekni hledej zkopíruj vlož předej"),
   ],
   sk: [
     word("[Tt]y|[Tt]eba|[Tt]ebe|[Tt]ebou|[Tt]voj[a-zäôčďľňšťžýáíéóúŕĺ]*"),
     word(`(?![VvNn]áš)[${SK}]+(?:eš|íš|áš)`),
     word(`[${SK}]+l[ao]? si`),
-    imperative("otvor skús pripoj pridaj pošli použi požiadaj vyber skontroluj nainštaluj odstráň povoľ žiadaj prečítaj pozri klepni zadaj zvoľ zruš ulož zmaž odpovedz prihlás odhlás napíš zmeň počkaj spusti schváľ povedz hľadaj skopíruj vlož"),
+    imperative("otvor skús pripoj pridaj pošli použi požiadaj vyber skontroluj nainštaluj odstráň povoľ žiadaj prečítaj pozri klepni zadaj zvoľ zruš ulož zmaž odpovedz prihlás odhlás napíš zmeň počkaj spusti schváľ povedz hľadaj skopíruj vlož odovzdaj"),
   ],
   sl: [
     word("[Tt]vo[jg][a-zčšž]*|[Tt]ebe|[Tt]ebi|[Tt]abo|zate|Ti si"),
@@ -139,6 +139,8 @@ describe("tafs cloud's words in the formal register", () => {
     ["sl", "Ključ ni pripravljen. Odpri aplikacijo tafs in poglej, zakaj."],
     ["cs", "Vlož klíč"],
     ["sk", "Vlož kľúč"],
+    ["cs", "Předej to Coachovi"],
+    ["sk", "Odovzdaj to Coachovi"],
   ])("still finds %s's informal line %j, so the check is live", (lang, line) => {
     expect(informalForm(lang, line)).not.toBeNull();
   });

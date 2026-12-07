@@ -418,7 +418,7 @@ export const cs: Words = {
   recipes_label_allows: "Dělá sám",
   recipes_label_holds: "Nejdřív se zeptá",
   recipes_label_never: "Nikdy nedělá",
-  recipes_label_hand: "Předej to Coachovi",
+  recipes_label_hand: "Předat to Coachovi",
   recipes_home_lead: "Vyberte práci pro svůj první taf.",
   recipes_home_empty_coach: "Zatím žádné tafy. Řekněte Coachovi, jakou práci má taf dělat.",
   recipes_home_empty_shared: "Zatím žádné tafy. Tafy sdílené s vámi se zobrazí tady.",
