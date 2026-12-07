@@ -73,11 +73,14 @@ class TafItemCardTest {
     rule.onNodeWithText("Window seat", useUnmergedTree = true).assertIsDisplayed()
   }
 
-  @Test fun aCheckedLinkIsALinkAndARefusedOneIsItsWordsAlone() {
+  @Test fun aCheckedLinkIsALink() {
     card(trip)
     rule.onNodeWithTag(ITEM_LINK).assertIsDisplayed()
-    val refused = trip.copy(links = listOf(TafItem.Link("Booking", "booking.example.com", "https://user@booking.example.com/x")))
-    card(refused)
+  }
+
+  /** One the check refuses (here, user info before the host) is its words alone: drawn, never a link. */
+  @Test fun aRefusedLinkIsItsWordsAlone() {
+    card(trip.copy(links = listOf(TafItem.Link("Booking", "booking.example.com", "https://user@booking.example.com/x"))))
     rule.onNodeWithText("Booking").assertIsDisplayed()
     assertEquals(0, tagCount(ITEM_LINK))
   }
