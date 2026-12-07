@@ -146,10 +146,10 @@ describe("Coach's skills, as files", () => {
       // set-up-a-taf at 2,330 (@21), 7 Dec: a choice to read a website names only a way the start's lines offer (customer
       // zero B8: a hosted browser offered in a question card to an account it isn't offered to), and a job at set times on its
       // own that can't keep a schedule yet is said before the owner agrees (B9: a reminder agreed at 9:00, then "works from its chat").
-      // draft-the-card at 3,460 (@76), 7 Dec: a browser taf's reads Card carries the job's own count under KIFF's, the limit its
+      // draft-the-card at 3,490 (@76), 7 Dec: a browser taf's reads Card carries the job's own count under KIFF's, the limit its
       // notice says (the owner: "10,000 a day ... what's the purpose at all?"; d-2026-11-29-respectful-use). a-browser-taf stays
       // under 2,400 (@24): a failed browser call said as its error says, never a guessed cause.
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2330, "connect-an-app": 2520, "draft-the-card": 3460, "name-the-tools": 2160, "a-browser-taf": 2400, "the-dial": 1920 };
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2330, "connect-an-app": 2520, "draft-the-card": 3490, "name-the-tools": 2160, "a-browser-taf": 2400, "the-dial": 1920 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -370,7 +370,7 @@ describe("Coach's core", () => {
     // A Card needs a total in KIFF: the reads' Card counts them, as KIFF's, never as the owner's limit.
     // Still drafted on Sonnet in 3 of 15 setup runs on 21 Nov, and refused (count_on_amount): the write's Card is named as
     // never getting it, its total being the agreed amount (draft-the-card@47).
-    expect(body).toContain("Reads go on a Card of their own: KIFF needs a total on every Card, so it counts 10,000 reads a day, shown as \"KIFF adds it\", never as the owner's limit. A browser taf's reads Card also carries the job's count (count, its sites × 20 page opens × its runs a day, calendar_day; never above KIFF's), the taf's limit in its notice; KIFF's isn't shown. A write's Card never gets that count, but for a held Card with no total (below).");
+    expect(body).toContain("Reads go on a Card of their own: KIFF needs a total on every Card, so it counts 10,000 reads a day, shown as \"KIFF adds it\", never as the owner's limit. A browser taf's reads Card also carries the job's count, every call on it: (its sites × 20 pages × 2, opening and reading each, plus its other reads a run) × its runs a day (its timetable's, else the owner's estimate), calendar_day, never above KIFF's; the taf's limit in its notice; KIFF's isn't shown. A write's Card never gets that count, but for a held Card with no total (below).");
     // Eval 43666453786: a held per-refund Card also got a day's total, so past it the refund waited where the rules said refuse.
     // Eval 43975057022: KIFF refuses a Card with no total, so the held Card carries KIFF's count, never the owner's.
     // E2E 45557276812: "no count: KIFF keeps its own" was drafted as no total at all; nothing adds one, so KIFF refused the
@@ -508,7 +508,7 @@ describe("Coach's core", () => {
   // ceiling, and a failed browser call names no cause it can't know.
   it("sizes a browser taf's reads to its job, under KIFF's ceiling, and never guesses why a browser call failed", () => {
     const card = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(card).toContain("A browser taf's reads Card also carries the job's count (count, its sites × 20 page opens × its runs a day, calendar_day; never above KIFF's), the taf's limit in its notice; KIFF's isn't shown.");
+    expect(card).toContain("A browser taf's reads Card also carries the job's count, every call on it: (its sites × 20 pages × 2, opening and reading each, plus its other reads a run) × its runs a day (its timetable's, else the owner's estimate), calendar_day, never above KIFF's; the taf's limit in its notice; KIFF's isn't shown.");
     expect(card).toContain("a browser tool: the job's count below, over refuse");
     const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
     expect(browser).toContain("A failed browser call is said as its error says, never a guess why (closed, asleep, offline).");
