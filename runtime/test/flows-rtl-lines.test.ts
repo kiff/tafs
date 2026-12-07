@@ -7,11 +7,12 @@ import { type Device, inDirectionFor, type Notification } from "../src/cloud/pus
 // through the alert it sends. A case added to the file fails here until tafs cloud draws it as the file says.
 type Case = { id: string; lang: string; line: string; marks: boolean[] };
 type Open = { id: string; lang: string; line: string; question: string };
+type Align = { id: string; lang: string; line: string; side: "left" | "right" };
 // The cases tafs cloud doesn't send as the file says yet, each with why. Each must still fail here, so the fix that closes one
 // also takes it off this list.
 const GAPS: Record<string, string> = {
 };
-const flow = JSON.parse(readFileSync(new URL("../../contracts/flows/rtl-lines.json", import.meta.url), "utf8")) as { flow: string; cases: Case[]; open: Open[] };
+const flow = JSON.parse(readFileSync(new URL("../../contracts/flows/rtl-lines.json", import.meta.url), "utf8")) as { flow: string; cases: Case[]; open: Open[]; align: { cases: Align[] } };
 
 const apple = (lang: string): Device => ({ token: "ab", platform: "ios", environment: "production", subject: "u", answers: true, lang, at: "2026-12-06T00:00:00Z" });
 const sent = (lang: string, line: string): string => {
@@ -25,7 +26,7 @@ const sent = (lang: string, line: string): string => {
 describe("contracts/flows/rtl-lines.json, as tafs cloud sends an alert's lines", () => {
   it("is the rtl-lines flow, and every case has an id of its own", () => {
     expect(flow.flow).toBe("rtl-lines");
-    const ids = [...flow.cases, ...flow.open].map((c) => c.id);
+    const ids = [...flow.cases, ...flow.open, ...flow.align.cases].map((c) => c.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
@@ -57,5 +58,26 @@ describe("contracts/flows/rtl-lines.json, as tafs cloud sends an alert's lines",
 
   it("leaves the open cases to the file: each names its question, and none is decided here", () => {
     for (const o of flow.open) expect(o.question.length, o.id).toBeGreaterThan(0);
+  });
+});
+
+// The align cases: which side a line laid out at its start sits on. tafs cloud sends no layout, so it only checks the file:
+// each side is the one the screen's language gives by its CLDR character order, never a list of ours, and the file holds the
+// cases that matter, a line whose own letters run the other way on each side.
+describe("contracts/flows/rtl-lines.json align, the file itself", () => {
+  const cldr = (lang: string): "left" | "right" => {
+    const l = new Intl.Locale(lang) as Intl.Locale & { getTextInfo?: () => { direction: string }; textInfo?: { direction: string } };
+    return (l.getTextInfo?.() ?? l.textInfo)?.direction === "rtl" ? "right" : "left";
+  };
+  // The line's own first letter, by script: Latin or not.
+  const latinFirst = (line: string) => /^\P{L}*\p{Script=Latin}/u.test(line);
+
+  for (const c of flow.align.cases) {
+    it(`${c.id}: ${c.lang} puts it at the ${c.side}`, () => expect(c.side).toBe(cldr(c.lang)));
+  }
+
+  it("holds a Latin line in a right-to-left screen and a right-to-left line in a left-to-right one", () => {
+    expect(flow.align.cases.some((c) => c.side === "right" && latinFirst(c.line))).toBe(true);
+    expect(flow.align.cases.some((c) => c.side === "left" && !latinFirst(c.line))).toBe(true);
   });
 });
