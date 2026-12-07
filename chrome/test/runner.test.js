@@ -3609,3 +3609,15 @@ test("an act with planque's wait nearly over reads its page at once: no look for
   assert.ok(out.page, JSON.stringify(out));
   assert.equal(waits.filter((ms) => ms === 100).length, 0, "no 100 ms look once only the reserve is left");
 });
+
+test("the person's Done on a hand-over is read back even if the run was paused meanwhile: their answer is never told as a pause", async () => {
+  const { r, answers, hand } = await handing();
+  await r.handle(step(hand()));
+  // The person pressed Pause in the panel while the step was theirs, then Done.
+  r.pause("run_1");
+  assert.equal(r.runs.get("run_1").paused, "owner");
+  assert.deepEqual(await r.answerHand("run_1", "done"), { ok: true });
+  assert.equal(answers.length, 1);
+  assert.equal(answers[0].outcome, "done");
+  assert.ok(answers[0].page, "Done answers the page: " + JSON.stringify(answers[0]));
+});
