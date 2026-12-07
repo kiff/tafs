@@ -524,9 +524,9 @@ describe("a drive's end holds, and its record is the app's", () => {
 
   // The drive start's card check, each case a plant caught (test hour 3): a run that ended, another card's answer, a card
   // shown again after an answer, and the race where kiff/agents refuses the answer after the check passed.
-  it("D2: a start for a drive card whose run has ended starts nothing", async () => {
+  it.each(["COMPLETED", "ERROR", "CANCELLED"] as const)("D2: a start for a drive card whose run has ended (%s) starts nothing", async (status) => {
     const w = await world();
-    w.stored.status = "COMPLETED";
+    w.stored.status = status;
     const r = await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks", component: "d1" }, SIGNED);
     expect(r).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
     expect(await currentDrive(w.coach, T, ANA, NOW)).toBeUndefined();
@@ -551,6 +551,17 @@ describe("a drive's end holds, and its record is the app's", () => {
     w.agents.ask(w.stored, { type: "drive", id: "d1", text: "Run Chargebacks again" });
     const again = await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks again", component: "d1" }, SIGNED);
     expect(again.status).toBe(200);
+    expect(w.events.filter((e) => e.kind === "drive_started")).toHaveLength(2);
+  });
+
+  it("D5: a card shown again and answered again doesn't start a third time", async () => {
+    const w = await world();
+    expect((await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks", component: "d1" }, SIGNED)).status).toBe(200);
+    w.agents.ask(w.stored, { type: "drive", id: "d1", text: "Run Chargebacks again" });
+    expect((await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks again", component: "d1" }, SIGNED)).status).toBe(200);
+    // Its latest answer came after its latest showing: the card no longer waits.
+    const third = await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks again", component: "d1" }, SIGNED);
+    expect(third).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
     expect(w.events.filter((e) => e.kind === "drive_started")).toHaveLength(2);
   });
 
