@@ -3,7 +3,7 @@ import { readEvents } from "../src/cloud/agents.js";
 import { PAGE_TOOLS, TOOLS } from "../src/cloud/coach.js";
 import { handle, handleStream, type HTTPEvent, PAGE, pageReadsKey, SETUP_JOB, TAF_PAGE_TOOLS, type Taf } from "../src/cloud/handler.js";
 import { givePageConsent, PAGE_CONSENT_VERSION, pageConsentKey } from "../src/cloud/consent.js";
-import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"] };
 const NOW = new Date("2026-11-24T06:00:00Z");
@@ -40,7 +40,7 @@ function deps(w: World) {
     push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
     apns: { send: async () => "sent" as const },
     forward: async () => undefined,
-    fetch: (async () => new Response(JSON.stringify(ME), { status: 200 })) as typeof fetch,
+    fetch: withAccess((async () => new Response(JSON.stringify(ME), { status: 200 })) as typeof fetch, ["rae"]),
     now: () => NOW,
   };
 }
@@ -416,13 +416,13 @@ function withConnections(w: World, conn: Record<string, unknown> | "down") {
   return {
     ...base,
     planqueBase: "https://planque.test",
-    fetch: (async (input: RequestInfo | URL) => {
+    fetch: withAccess((async (input: RequestInfo | URL) => {
       if (String(input) === "https://planque.test/v1/accounts/t_acme/connections") {
         return conn === "down" ? new Response("{}", { status: 503 })
           : new Response(JSON.stringify({ connections: [{ agent: "rae", vendor: "Websites", kind: "browser", status: "connected", ...conn }] }), { status: 200 });
       }
       return new Response(JSON.stringify(ME), { status: 200 });
-    }) as typeof fetch,
+    }) as typeof fetch, ["rae"]),
   };
 }
 

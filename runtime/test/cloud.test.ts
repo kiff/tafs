@@ -1261,6 +1261,37 @@ describe("tafs cloud", () => {
     expect((await call(w, "GET", "/v1/home", { token: "ana" })).body.card_unit_exceptions).toBeUndefined();
   });
 
+  it("gives every route under a taf the access of its page: none for someone KIFF doesn't share it with, read-only for who oversees it", async () => {
+    const w = world();
+    const at = (rest: string) => `/v1/tafs/${RAE}/${rest}`;
+    const reads = ["work", "work/runs", "runs", "runs/s_1", "memory", "calls", "knob", "conversation", "chats", "versions", "trial", "activity", "setup", "estimate"];
+    const writes: Array<[string, unknown]> = [["messages", { text: "hi" }], ["steer", { text: "go" }], ["attachments", { files: [] }],
+      ["components/c_1/answer", { value: "yes" }], ["components/c_1/approval", {}], ["components/c_1/approval/report", {}], ["holds/h_1/continue", {}]];
+    // Neither use nor oversee: every route is "no such taf", reads and writes, and nothing starts.
+    w.account.access = { rae: { use: false, oversee: false, manage: false } };
+    for (const r of reads) expect((await call(w, "GET", at(r), { token: "ana" })).status, r).toBe(404);
+    const before = w.agents.runs.length;
+    for (const [r, body] of writes) expect((await call(w, "POST", at(r), { token: "ana", body })).status, r).toBe(404);
+    expect(w.agents.runs.length).toBe(before);
+    // Oversee only: reads as the page has them; anything that starts work or writes into the chat is refused, by code.
+    w.account.access = { rae: { use: false, oversee: true, manage: false } };
+    for (const r of ["work", "conversation", "chats", "memory"]) expect((await call(w, "GET", at(r), { token: "ana" })).status, r).toBe(200);
+    for (const [r, body] of writes) {
+      const res = await call(w, "POST", at(r), { token: "ana", body });
+      expect(res.status, r).toBe(403);
+      expect(res.body.code, r).toBe("not_shared");
+    }
+    expect(w.agents.runs.length).toBe(before);
+    // Shared to use: a message starts a run again.
+    w.account.access = { rae: { use: true, oversee: false, manage: false } };
+    expect((await call(w, "POST", at("messages"), { token: "ana", body: { text: "hi" } })).status).toBe(200);
+    // KIFF's answer can't be read: refused, never a taf served on no answer.
+    w.account.accessStatus = 503;
+    expect((await call(w, "GET", at("work"), { token: "ana" })).status).toBe(502);
+    expect((await call(w, "POST", at("messages"), { token: "ana", body: { text: "hi" } })).status).toBe(502);
+    w.account.accessStatus = undefined;
+  });
+
   // "Connect again" once sent them to every connected app, "abstract and bad UX". One job per view: the
   // taf names its own signed-out connection, and the app signs that same grant in again.
   it("carries the taf's own Connect again, naming its signed-out connection, in the reader's language", async () => {
