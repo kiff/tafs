@@ -767,6 +767,37 @@ class PlanqueClient(
   }
 
   /** Forgets the account (kiff/tafs#185): every connection disconnected and its tokens revoked. Safe to ask again. */
+  /**
+   * Coach step 4b: a link to watch the runs of [grantId] in planque's hosted browser, good for 15 minutes and signed by this
+   * device (planque answers only the grant's owner), as iOS's `startRunWatch(grantID:)`. Asking again ends the link asked
+   * for before. A link anywhere but planque's own `/browser/watch/{token}` is refused, never read.
+   */
+  suspend fun startRunWatch(grantId: String): String {
+    val link = decode<RunWatchLink>(raw("POST", "grants/${escaped(grantId)}/watch", "{}".toByteArray())).watch
+    if (!ownsRunWatchLink(link)) throw PlanqueError.Server(502, Words.Error.down)
+    return link
+  }
+
+  /** planque's own watch link: its scheme, host and port, the path `/browser/watch/{token}`, no query and no fragment. */
+  fun ownsRunWatchLink(link: String): Boolean {
+    val url = runCatching { java.net.URI(link) }.getOrNull() ?: return false
+    val base = runCatching { java.net.URI(baseUrl) }.getOrNull() ?: return false
+    val parts = url.path.orEmpty().split('/')
+    return url.scheme == base.scheme && url.host == base.host && url.port == base.port && url.rawQuery == null && url.rawFragment == null &&
+      parts.size == 4 && parts[0].isEmpty() && parts[1] == "browser" && parts[2] == "watch" && parts[3].isNotEmpty()
+  }
+
+  /**
+   * One poll of a watch link from [startRunWatch] (`GET {link}/frame`). Not signed: the link's token is the proof, and it's
+   * good only while it's the grant's latest. Never cached. An answer that isn't one of [RunWatchFrame]'s is an error.
+   */
+  suspend fun runWatchFrame(link: String): RunWatchFrame {
+    if (!ownsRunWatchLink(link)) return RunWatchFrame.Ended
+    val r = transport.send(HttpRequest("GET", link.trimEnd('/') + "/frame", mapOf("User-Agent" to "tafs-android", "Cache-Control" to "no-store")))
+    return RunWatchFrame.read(r.status, r.headers["content-type"], r.headers["watch-step"], r.headers["watch-at"], r.body)
+      ?: throw PlanqueError.Server(r.status, Words.Error.down)
+  }
+
   suspend fun eraseAccount() {
     raw("DELETE", "", null)
   }
@@ -1042,6 +1073,49 @@ data class ChromePairingState(val status: String, val offer: ChromeOffer? = null
         null
       }
       return ChromePairingState(field("status").orEmpty(), offer)
+    }
+  }
+}
+
+@Serializable
+internal data class RunWatchLink(val watch: String)
+
+/**
+ * What a watch's poll answers (iOS's `RunWatchFrame`): the picture of the page the run's latest step ended on, with every
+ * password, card and code field and every other site's frame covered; why it's withheld; nothing running now; or the link is
+ * no longer good. planque's step words are drawn as sent.
+ */
+sealed class RunWatchFrame {
+  class Picture(val jpeg: ByteArray, val step: String, val at: java.time.Instant?) : RunWatchFrame()
+  /** `look_payment` for a page that takes a payment, else the worker's reason (`look_uncovered`…). */
+  data class Held(val why: String, val step: String?) : RunWatchFrame()
+  data object Idle : RunWatchFrame()
+  data object Ended : RunWatchFrame()
+
+  companion object {
+    /** The most a picture may weigh: planque sends none over 300 KB. */
+    const val LARGEST = 300 * 1024
+
+    /**
+     * planque's answer, or null when it isn't one of these: a picture that isn't a JPEG is never shown, and one too big is
+     * held (`look_too_big`), so the watch goes on to the next step's.
+     */
+    fun read(status: Int, contentType: String?, step: String?, at: String?, body: ByteArray): RunWatchFrame? {
+      if (status == 404) return Ended
+      if (status != 200) return null
+      if (contentType?.lowercase()?.startsWith("image/jpeg") == true) {
+        if (body.size < 3 || body[0] != 0xFF.toByte() || body[1] != 0xD8.toByte()) return null
+        val words = step?.let { runCatching { String(java.util.Base64.getDecoder().decode(it), Charsets.UTF_8) }.getOrNull() }.orEmpty()
+        if (body.size > LARGEST) return Held("look_too_big", words.ifEmpty { null })
+        return Picture(body, words, at?.let { runCatching { java.time.Instant.parse(it) }.getOrNull() })
+      }
+      val o = runCatching { KiffClient.json.parseToJsonElement(String(body, Charsets.UTF_8)).jsonObject }.getOrNull() ?: return null
+      fun text(k: String) = (o[k] as? JsonPrimitive)?.takeIf { it.isString }?.content
+      fun flag(k: String) = (o[k] as? JsonPrimitive)?.content == "true"
+      if (flag("ended")) return Ended
+      text("held")?.let { return Held(it, text("step")) }
+      if (flag("idle")) return Idle
+      return null
     }
   }
 }

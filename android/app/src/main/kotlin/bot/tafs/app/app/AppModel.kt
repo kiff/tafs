@@ -4864,6 +4864,12 @@ class AppModel(
    */
   suspend fun chromeShots(op: String): List<bot.tafs.app.kiff.ChromeShotRef> = chromeCall { planque.chromeShots(op) }.orEmpty()
 
+  /** Coach step 4b: a link to watch [grant]'s runs in planque's hosted browser, signed by this device ([PlanqueClient.startRunWatch]). */
+  suspend fun startRunWatch(grant: String): String = planque.startRunWatch(grant)
+
+  /** One poll of a watch link ([PlanqueClient.runWatchFrame]). */
+  suspend fun runWatchFrame(link: String): bot.tafs.app.kiff.RunWatchFrame = planque.runWatchFrame(link)
+
   /** Reads the person's code sign-in setting (Account › Sign-in). A KIFF without the route (404) leaves the section out. */
   suspend fun loadCodeSignIn() {
     if (_state.value.mode != Mode.kiff) return
