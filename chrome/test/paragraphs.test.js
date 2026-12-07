@@ -54,3 +54,19 @@ test("setWords: on a right-to-left screen, one paragraph in an isolate with its 
   appendParagraphs(doc, box, "a\n\nb", "rtl");
   assert.equal(show(box), "<div><span.line[ltr]>a</span><span.line[ltr]></span><span.line[ltr]>b</span></div>", "a blank line stays");
 });
+
+test("the lookup finds each range's first and last code point, and neither neighbour outside it", () => {
+  // holdsStrongRightToLeft searches the ranges by halves, so each range's two ends, and the code point either side, are where
+  // an off-by-one would hide. A direction mark (U+200E, U+200F, U+061C) never counts, though U+200F and U+061C are in the
+  // table. Plants: `cp >= last` or `cp <= first` in the search each fail here.
+  const marks = new Set([0x200e, 0x200f, 0x061c]);
+  const inTable = (cp) => !marks.has(cp) && STRONG_RIGHT_TO_LEFT.some(([first, last]) => first <= cp && cp <= last);
+  const wrong = [];
+  for (const [first, last] of STRONG_RIGHT_TO_LEFT) {
+    for (const cp of [first - 1, first, first + 1, last - 1, last, last + 1]) {
+      if (cp < 0 || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff)) continue;
+      if (holdsStrongRightToLeft(String.fromCodePoint(cp)) !== inTable(cp)) wrong.push(`U+${cp.toString(16).toUpperCase().padStart(4, "0")}`);
+    }
+  }
+  assert.deepEqual(wrong, []);
+});
