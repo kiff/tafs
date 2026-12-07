@@ -1,0 +1,1 @@
+- **Coach never drops a taf's item Cards (Coach).** When tafs cloud refuses a draft's item Cards, Coach fixes them as the refusal says and drafts again with them. A taf whose agreed rules say it keeps something is never offered without them; if it can't have them yet, Coach says so and shows no approval. tafs cloud's refusal no longer offers drafting again without them.
