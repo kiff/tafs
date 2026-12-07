@@ -1131,7 +1131,7 @@ in each text part the message carries (an email's text and its html), said once,
 language when it's Spanish, French, German, Portuguese or Italian (the definition's `disclose.lines`),
 English otherwise. No message carries "Built with tafs." any more, on WhatsApp, SMS or email (the
 owner's call, 7 Nov), and tafs sends no `credit`. A line has at most the 300 bytes kiff/agents takes, so a
-new `writes_for` is at most 261 bytes, which fits in every language; a name stored before, up to 272, has
+new `writes_for` is at most `WRITES_FOR_MAX_BYTES` (195 bytes, what the longest language's line leaves), which fits in every language; a name stored before, up to 272, has
 any language whose line doesn't fit left out, and English heads its messages there. With no name from Coach, a taf writes for the
 account's shown name, the name its owner or an admin sets in KIFF's Settings for its tafs to write for (`shown_name`
 on `/v1/me`, such as a trading name or, on Solo, the person's own), else, on a company account, the company's name

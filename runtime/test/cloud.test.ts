@@ -9224,6 +9224,25 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.tafs.held.get(`t_acme#${byOwner.id}`)!.writesFor).toBe("Acme Retail");
   });
 
+  it("gives an account-named taf the account's kept name at the Upgrade alone, with no Home read or chat", async () => {
+    const w = world();
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_co" },
+      body: JSON.stringify({ ...START, job: "chargebacks", name: "ByAccount" }) }, deps)).statusCode).toBe(200);
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_co" },
+      body: JSON.stringify({ ...START, job: "chargebacks", name: "ByOwner", writes_for: "Acme Retail" }) }, deps)).statusCode).toBe(200);
+    const byAccount = (await w.tafs.list("t_acme")).find((t) => t.name === "ByAccount")!;
+    const byOwner = (await w.tafs.list("t_acme")).find((t) => t.name === "ByOwner")!;
+    expect(byAccount.writesFor).toBe("Kiff Agents OÜ");
+    // Kept the way a chat keeps it, but no Home read or chat runs the rename: only the Upgrade can move the line.
+    await coach.put("t_acme#shown-name", "Kiff Trading", new Date(w.now.getTime() + 86_400_000));
+    await upgradeDefinitions(deps, { dryRun: false });
+    expect(w.tafs.held.get(`t_acme#${byAccount.id}`)!.writesFor).toBe("Kiff Trading");
+    expect(w.agents.agents.get(`t_acme|${byAccount.id}`)!.disclose?.line).toBe("Written by an AI agent on behalf of Kiff Trading.");
+    expect(w.tafs.held.get(`t_acme#${byOwner.id}`)!.writesFor).toBe("Acme Retail");
+  });
+
   it("reaches a personal account's taf again after its shown name is cleared and set anew", async () => {
     const w = world();
     w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
