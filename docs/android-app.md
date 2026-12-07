@@ -2493,7 +2493,9 @@ on the left.
   beside it look reordered. Any other control character is a space; right-to-left letters stay (as iOS's #1547).
 - **A notification reads in the language's direction** (`push/directed`): the phone draws its title and text with no
   paragraph direction of the app's, so in a right-to-left language each that holds a right-to-left letter (bidi class R or
-  AL) starts with a right-to-left mark (U+200F), put back after tafs cloud's own direction characters are taken out. A line
+  AL, read from the shared table contracts/unicode/bidi-r-al.json, copied in `push/BidiRAl.kt`, never the phone's own Unicode
+  data, which is older on older Androids; `BidiRAlTableTest` checks the copy and every code point) starts with a right-to-left
+  mark (U+200F), put back after tafs cloud's own direction characters are taken out. A line
   that starts with a name, a figure or "taf" then still reads right to left, as tafs cloud does for an iPhone's alert
   (`inDirectionFor`); a line with no such letter, such as a taf's English name alone ("Refunds!"), stays as it is. It goes
   paragraph by paragraph: a body with a newline, or any other paragraph separator (bidi class B), marks each paragraph by its
