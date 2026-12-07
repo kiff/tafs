@@ -5,7 +5,7 @@ import { AgentsError } from "../src/cloud/agents.js";
 import { providerToken } from "../src/cloud/apns.js";
 import { NotPausedYet, type ReadyRun } from "../src/cloud/forward.js";
 import { FORWARD_TRIES, handle, type HTTPEvent, keepPushAudience, type Slots } from "../src/cloud/handler.js";
-import { changeNotification, type Device, type PushAudience, tellChange, heldWaitsForBrief, sendNotification, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, UNOWNED_DEVICE_DAYS, type Notification, type PushStore, inDirectionFor, quietFor, receiveAlert, registration, routing, signedByKIFF, silencing } from "../src/cloud/push.js";
+import { changeNotification, type Device, type PushAudience, tellChange, heldWaitsForBrief, sendNotification, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, UNOWNED_DEVICE_DAYS, SESSIONLESS_DEVICE_DAYS, type Notification, type PushStore, inDirectionFor, quietFor, receiveAlert, registration, routing, signedByKIFF, silencing } from "../src/cloud/push.js";
 
 const NOW = new Date("2026-10-15T09:00:00Z");
 const T = Math.floor(NOW.getTime() / 1000);
@@ -118,7 +118,7 @@ function call(method: string, path: string, opts: { body?: string; query?: strin
     tafs: { list: async () => opts.tafs ?? [] },
     apns: opts.apns ?? fakeAPNs(),
     ...(opts.androidPush === undefined ? {} : { androidPush: opts.androidPush }),
-    fetch: kiffMe({ ana: ME, viewer: VIEWER }),
+    fetch: kiffMe({ ana: ME, viewer: VIEWER, phone: { ...ME, session_id: "ses_9" }, odd: { ...ME, session_id: "ses 9; drop" } }),
     now: () => opts.now ?? NOW,
   } as never).then((r) => ({ status: r.statusCode, body: JSON.parse(r.body) as Record<string, unknown> }));
 }
@@ -884,6 +884,57 @@ describe("an Android phone's alerts", () => {
     const bo: Device = { token: "t_bo", environment: "production", subject: "u_bo", answers: true, at: "" };
     // Without a list of capabilities Ana keeps what she has; Bo, no longer active, still goes.
     expect(reconcileDevices([ana, bo], [{ subject: "u_ana", status: "active" }, { subject: "u_bo", status: "removed" }], now)).toEqual({ remove: ["t_bo"], update: [] });
+  });
+
+  // "Sign out anyway" (contracts/flows/sign-out.json): the alerts couldn't be taken back, KIFF ended the session, and the
+  // phone kept the account's alerts, since its person is still a member. A row now names its session, and KIFF's signed
+  // session_ended removes exactly that session's rows: the account, the person and the session must all match.
+  it("removes only the rows of a session KIFF says ended, never another person's with the same session id", async () => {
+    const push = account();
+    const row = (token: string, subject: string, session?: string): Device =>
+      ({ token, environment: "production", subject, answers: true, at: "2026-10-15T09:00:00Z", ...(session ? { session } : {}) });
+    push.devices.set("t_acme", [row(TOKEN_A, "u_ana", "ses_1"), row(TOKEN_B, "u_ana", "ses_2"), row("t_bo", "u_bo", "ses_1"), row("t_old", "u_ana")]);
+    const tokens = () => (push.devices.get("t_acme") ?? []).map((d) => d.token);
+    const ended = (session: unknown, tenant = "t_acme") => JSON.stringify({ schema_version: "1", type: "kiff.session", tenant_id: tenant, outcome: "session_ended",
+      event_id: "ses-end:1", session });
+    const send = (body: string, signature = sig(body)) => call("POST", "/v1/kiff/alerts", { body, headers: { "KIFF-Signature": signature }, push });
+    // Unsigned, or signed with another secret: refused, nothing removed.
+    expect((await send(ended({ id: "ses_1", subject: "u_ana" }), "t=1,v1=00")).status).toBe(401);
+    expect(tokens()).toEqual([TOKEN_A, TOKEN_B, "t_bo", "t_old"]);
+    // Naming neither its id nor its person: refused.
+    expect((await send(ended({ id: "ses_1" }))).status).toBe(400);
+    expect((await send(ended({ subject: "u_ana" }))).status).toBe(400);
+    // Ana's session 1 ended: her row from it goes; her other phone, Bo's row with the same session id, and her row that
+    // names no session all stay.
+    const r = await send(ended({ id: "ses_1", subject: "u_ana" }));
+    expect(r.body).toEqual({ removed: 1 });
+    expect(tokens()).toEqual([TOKEN_B, "t_bo", "t_old"]);
+    // Sent again: nothing left to remove, and nothing else moves.
+    expect((await send(ended({ id: "ses_1", subject: "u_ana" }))).body).toEqual({ removed: 0 });
+    expect(tokens()).toEqual([TOKEN_B, "t_bo", "t_old"]);
+  });
+
+  // The session a row names is KIFF's own (`session_id` in /v1/me), kept as KIFF gives it: never one that isn't an id.
+  it("keeps the session a phone registered from, as KIFF names it, and replaces it when the phone registers again", async () => {
+    const push = account();
+    const accounts = new Map();
+    const rowOf = () => (push.devices.get("t_acme") ?? []).find((d) => d.token === TOKEN_A);
+    await call("POST", "/v1/push", { body: JSON.stringify({ device_token: TOKEN_A, environment: "production" }), headers: signedIn("phone"), push, accounts });
+    expect(rowOf()?.session).toBe("ses_9");
+    // A session id that isn't one KIFF would give: not kept, and the row names no session.
+    await call("POST", "/v1/push", { body: JSON.stringify({ device_token: TOKEN_A, environment: "production" }), headers: signedIn("odd"), push, accounts });
+    expect(rowOf()).not.toHaveProperty("session");
+    // A KIFF that names no session yet: the row names none, as before.
+    await call("POST", "/v1/push", { body: JSON.stringify({ device_token: TOKEN_A, environment: "production" }), headers: signedIn("ana"), push, accounts });
+    expect(rowOf()).not.toHaveProperty("session");
+  });
+
+  it("drops a person's row that names no session once it hasn't registered in 90 days, and keeps one with a session", () => {
+    expect(SESSIONLESS_DEVICE_DAYS).toBe(90);
+    const now = new Date("2026-12-07T12:00:00Z");
+    const row = (token: string, at: string, session?: string): Device => ({ token, environment: "production", subject: "u_ana", answers: true, at, ...(session ? { session } : {}) });
+    const rows = [row("t_stale", "2026-09-01T12:00:00Z"), row("t_recent", "2026-11-30T12:00:00Z"), row("t_session", "2026-09-01T12:00:00Z", "ses_1"), row("t_undated", "")];
+    expect(reconcileDevices(rows, [{ subject: "u_ana", status: "active", capabilities: ["holds.answer"] }], now)).toEqual({ remove: ["t_stale"], update: [] });
   });
 
   // macOS 12's own app (kiff/tafs-macos): an APNs token as an iPhone's, kept as `macos` so it's sent on the Mac's topic.
