@@ -389,6 +389,10 @@ struct SettingsView: View {
                 if model.mode == .kiff, model.aiConsent?.drawable == true {
                     Section { AIConsentRow() }
                 }
+                // Voice (docs/voice.md): a switch, on while consent A is given. Shown once tafs cloud says calls are on.
+                if model.mode == .kiff {
+                    VoiceAccountSection(voice: model.voice)
+                }
                 if model.mode == .kiff {
                     // How signing in keeps the taf's actions checked sits with sign-in itself (docs/parity.md, "One layout
                     // on every app"): an explanation beside its action, never a section of its own.

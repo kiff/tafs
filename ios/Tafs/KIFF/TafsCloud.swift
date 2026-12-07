@@ -25,6 +25,8 @@ final class TafsCloud {
         var consent: AIConsent? = nil
         /// For 409 `cards_in_force`: the Cards KIFF still holds in force, by id.
         var cards: [String] = []
+        /// tafs cloud's sentence for a refused voice call, in the app's language (docs/voice.md, A call), to show as it is.
+        var line: String? = nil
         /// tafs cloud's words first, on every path that shows the error (kiff/tafs#397); the
         /// app's own line for the status only without them.
         var errorDescription: String? { words ?? message }
@@ -32,7 +34,7 @@ final class TafsCloud {
 
     /// tafs cloud's refusal: its words, and the runs in the way when it names them (kiff/tafs#206).
     static func refusal(_ status: Int, _ data: Data) -> CloudError {
-        struct Body: Decodable { let error: String?; let blocking: [BlockingRun]?; let words: String?; let code: String?; let halted: String?; let cards: [String]? }
+        struct Body: Decodable { let error: String?; let blocking: [BlockingRun]?; let words: String?; let code: String?; let halted: String?; let cards: [String]?; let line: String? }
         struct Consent: Decodable { let consent: AIConsent? }
         let body = try? JSONDecoder().decode(Body.self, from: data)
         // The consent's words, read on their own, so one that doesn't read leaves the rest of the refusal:
@@ -43,7 +45,7 @@ final class TafsCloud {
         let words = body?.words ?? (body?.code == dedupKeyConflict ? Words.Error.sentWithOtherText : nil)
         let error = CloudError(status: status, message: body?.error ?? Words.Error.cloudAnswered(status: "\(status)"), blocking: body?.blocking ?? [], words: words,
                                code: body?.code, halted: body?.halted.flatMap { ["account", "taf"].contains($0) ? $0 : nil }, consent: consent,
-                               cards: body?.cards ?? [])
+                               cards: body?.cards ?? [], line: body?.line.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 })
         // Every route that would start a model turn can refuse this way: said once here, so the
         // consent screen shows wherever the person tried, with nothing wired per call.
         if body?.code == aiConsentRequired, let consent, consent.drawable {

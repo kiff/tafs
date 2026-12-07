@@ -1,0 +1,251 @@
+import XCTest
+@testable import Tafs
+
+/// Talking to a taf on the iPhone and iPad (docs/voice.md, contracts/voice-call.json and voice-call-socket.json): consent
+/// A drawn only whole and given for the words drawn, the call started with tafs cloud's id for the taf (never the KIFF
+/// agent: a call on the agent's id was refused `not_your_taf` on a real phone), a refusal said in tafs cloud's words, and
+/// the socket's rules (the hello first, an unknown message ends the call, audio only in whole frames).
+@MainActor
+final class VoiceCallTests: XCTestCase {
+    private static let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+
+    private func contract(_ name: String) throws -> [String: Any] {
+        let root = try JSONSerialization.jsonObject(with: Data(contentsOf: Self.repo.appendingPathComponent("contracts/\(name).json"))) as? [String: Any]
+        return try XCTUnwrap(root?["answer"] as? [String: Any])
+    }
+
+    /// One answer of a contract, unwrapped, as JSON text.
+    private func part(_ name: String, _ key: String) throws -> String {
+        try json(try XCTUnwrap(try contract(name)[key]))
+    }
+
+    private func json(_ object: Any) throws -> String {
+        String(decoding: try JSONSerialization.data(withJSONObject: object), as: UTF8.self)
+    }
+
+    private func stubbedCloud() -> TafsCloud {
+        StubProtocol.responses = [:]
+        StubProtocol.sent = []
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        return TafsCloud(baseURL: URL(string: "https://cloud.test")!, token: "kiff_dev_x", session: URLSession(configuration: config))
+    }
+
+    @MainActor private final class Line: VoiceLine {
+        var texts: [String] = []
+        var frames: [Data] = []
+        var closed = false
+        func text(_ message: String) { texts.append(message) }
+        func audio(_ pcm: Data) { frames.append(pcm) }
+        func close() { closed = true }
+    }
+
+    @MainActor private final class Dialer: VoiceDialer {
+        let line = Line()
+        var dialed: [URL] = []
+        weak var listener: VoiceLineListener?
+        func dial(_ url: URL, listener: VoiceLineListener) -> VoiceLine {
+            dialed.append(url)
+            self.listener = listener
+            return line
+        }
+    }
+
+    @MainActor private final class Sound: VoiceAudio {
+        var micAllowed = true
+        var micOn = false
+        var played: [Data] = []
+        var flushed = 0
+        var stopped = 0
+        func startMic(_ onPCM: @escaping @Sendable (Data) -> Void) -> Bool { micOn = micAllowed; return micAllowed }
+        func play(_ pcm: Data) { played.append(pcm) }
+        func flush() { flushed += 1 }
+        func stop() { micOn = false; stopped += 1 }
+    }
+
+    private var start: VoiceStart {
+        VoiceStart(call: "call_1", url: "wss://voice.test/v1/call", ticket: "tkt_secret", voiceSession: "vs_secret", maxSeconds: 600,
+                   dayLeftSeconds: 1800, includedSecondsLeft: 600, creditsPerMinute: 20)
+    }
+
+    // MARK: Consent A
+
+    func testConsentAFromTheContractIsDrawnWholeAndAnyChangedWordIsNot() throws {
+        let read = try JSONDecoder().decode(VoiceConsentRead.self, from: Data(try part("voice-call", "consent_read").utf8))
+        XCTAssertTrue(read.on)
+        XCTAssertFalse(read.given)
+        XCTAssertTrue(read.drawable, "the contract's words hash to their own sha256")
+        var changed = read
+        changed.words.body += " "
+        XCTAssertFalse(changed.drawable, "words that aren't the hashed ones are never drawn")
+        var older = read
+        older.words.version = "2026-01-01"
+        XCTAssertFalse(older.drawable, "words for another version than the one in force are never drawn")
+        let given = try JSONDecoder().decode(VoiceConsentRead.self, from: Data(try part("voice-call", "consent_given").utf8))
+        XCTAssertTrue(given.given)
+    }
+
+    func testAllowSendsTheVersionAndHashOfTheWordsDrawnThenStartsTheCall() async throws {
+        let cloud = stubbedCloud()
+        let read = try contract("voice-call")
+        StubProtocol.responses["GET /v1/me/voice"] = (200, try json(try XCTUnwrap(read["consent_read"])))
+        StubProtocol.responses["POST /v1/me/voice/consent"] = (200, try json(try XCTUnwrap(read["consent_given"])))
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        let dialer = Dialer()
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { dialer }, audio: { Sound() }, microphone: { true }, language: { "fr" })
+        await voice.load()
+        XCTAssertTrue(voice.talkable)
+        await voice.talk(cloudID: "taf_1", name: "Day assistant")
+        XCTAssertEqual(voice.asking, .taf(cloudID: "taf_1", name: "Day assistant"), "consent A first, not a call")
+        XCTAssertTrue(StubProtocol.sent.filter { $0.url?.path.hasSuffix("/voice/session") == true }.isEmpty)
+        await voice.allow()
+        let yes = try XCTUnwrap(StubProtocol.sent.first { $0.httpMethod == "POST" && $0.url?.path == "/v1/me/voice/consent" })
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(yes.httpBody)) as? [String: String])
+        let words = try XCTUnwrap(read["consent_read"] as? [String: Any])["words"] as? [String: Any]
+        XCTAssertEqual(body["version"], words?["version"] as? String)
+        XCTAssertEqual(body["sha256"], words?["sha256"] as? String)
+        XCTAssertNil(voice.asking)
+        XCTAssertEqual(dialer.dialed, [URL(string: "wss://voice.test/v1/call")!], "once given, the taf asked for is called")
+    }
+
+    // MARK: The start
+
+    /// The app keys a taf by its KIFF agent; tafs cloud's routes take its own id. A call on the agent's id was refused
+    /// `not_your_taf` on a real phone (Android's 1.79 and 1.80), so the call starts with tafs cloud's id.
+    func testTheCallStartsWithTafsCloudsIdForTheTafNeverItsAgent() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { Dialer() }, audio: { Sound() }, microphone: { true }, language: { "fr" })
+        await voice.load()
+        await voice.talk(cloudID: "taf_1", name: "Day assistant")
+        let starts = StubProtocol.sent.filter { $0.httpMethod == "POST" && $0.url?.path.hasSuffix("/voice/session") == true }
+        XCTAssertEqual(starts.map { $0.url?.path }, ["/v1/tafs/taf_1/voice/session"])
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: try XCTUnwrap(starts.first?.httpBody)) as? [String: String])
+        XCTAssertEqual(body, ["lang": "fr"])
+
+        // And the chat hands Talk tafs cloud's id for the taf, as its reads send it, never the agent.
+        let chat = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/TafChatView.swift"), encoding: .utf8)
+        XCTAssertTrue(chat.contains("let cloudTaf = model.cloudTaf(for: tafID)"))
+        XCTAssertTrue(chat.contains("TalkButton(voice: model.voice, cloudID: cloudTaf.id, name: name)"))
+        XCTAssertFalse(chat.contains("cloudID: cloudTaf.kiffAgent"))
+    }
+
+    func testARefusedStartShowsTafsCloudsLineAndOpensNothing() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (402, #"{"error":"no voice credits","code":"voice_credits","line":"No voice minutes or credits left for a call. Add a pack, or wait for your plan to renew."}"#)
+        let dialer = Dialer()
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { dialer }, audio: { Sound() }, microphone: { true }, language: { "en" })
+        await voice.load()
+        await voice.talk(cloudID: "taf_1", name: "Day assistant")
+        XCTAssertEqual(voice.error, "No voice minutes or credits left for a call. Add a pack, or wait for your plan to renew.")
+        XCTAssertNil(voice.call)
+        XCTAssertTrue(dialer.dialed.isEmpty)
+    }
+
+    func testAMicrophoneRefusedStartsNothing() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { Dialer() }, audio: { Sound() }, microphone: { false }, language: { "en" })
+        await voice.load()
+        await voice.talk(cloudID: "taf_1", name: "Day assistant")
+        XCTAssertEqual(voice.error, Words.Voice.Call.micRefused)
+        XCTAssertTrue(StubProtocol.sent.filter { $0.httpMethod == "POST" }.isEmpty)
+    }
+
+    func testTheContractsStartOpensAndItsCredentialsAreNeverPrinted() throws {
+        let answer = try XCTUnwrap(try XCTUnwrap(try contract("voice-call")["start"] as? [String: Any])["answer"])
+        var start = try JSONDecoder().decode(VoiceStart.self, from: Data(try json(answer).utf8))
+        start.url = "wss://voice.example.test"
+        XCTAssertTrue(start.openable)
+        XCTAssertFalse(start.description.contains(start.ticket))
+        XCTAssertFalse(start.description.contains(start.voiceSession))
+        var plain = start
+        plain.url = "ws://voice.example.test"
+        XCTAssertFalse(plain.openable, "wss:// only")
+        XCTAssertEqual(VoiceCallState.of(start).minutesLine, Words.Voice.Call.minutesLeft(minutes: "10"))
+    }
+
+    // MARK: The socket
+
+    func testTheHelloGoesFirstThenTheMicrophoneAndAnUnknownMessageEndsTheCall() {
+        let dialer = Dialer(), sound = Sound()
+        let session = VoiceSession(start: start, dialer: dialer, audio: sound)
+        session.open()
+        XCTAssertEqual(dialer.dialed.first?.absoluteString, "wss://voice.test/v1/call")
+        XCTAssertFalse(sound.micOn, "no microphone before the socket opens")
+        session.lineOpened()
+        let hello = try? JSONSerialization.jsonObject(with: Data((dialer.line.texts.first ?? "").utf8)) as? [String: String]
+        XCTAssertEqual(hello, ["type": "hello", "ticket": "tkt_secret", "voice_session": "vs_secret"])
+        XCTAssertTrue(sound.micOn)
+        session.lineText(#"{"type":"state","state":"listening"}"#)
+        XCTAssertEqual(session.state.phase, .open)
+        session.lineText(#"{"type":"surprise"}"#)
+        XCTAssertTrue(session.over)
+        XCTAssertTrue(dialer.line.closed)
+        XCTAssertFalse(sound.micOn)
+    }
+
+    func testAMicrophoneThatWontStartHangsUpAndSaysSo() {
+        let dialer = Dialer(), sound = Sound()
+        sound.micAllowed = false
+        let session = VoiceSession(start: start, dialer: dialer, audio: sound)
+        session.open()
+        session.lineOpened()
+        XCTAssertEqual(session.state.phase, .micRefused)
+        XCTAssertEqual(dialer.line.texts.last, VoiceRelay.hangup)
+        XCTAssertTrue(dialer.line.closed)
+    }
+
+    func testOnlyWholeFramesArePlayedAndAFlushStopsTheVoice() {
+        let dialer = Dialer(), sound = Sound()
+        let session = VoiceSession(start: start, dialer: dialer, audio: sound)
+        session.open()
+        session.lineOpened()
+        session.lineAudio(Data(count: 3))
+        session.lineAudio(Data(count: VoiceRelay.maxFrameBytes + 2))
+        session.lineAudio(Data(count: 480))
+        XCTAssertEqual(sound.played.map(\.count), [480])
+        session.lineText(#"{"type":"flush"}"#)
+        XCTAssertEqual(sound.flushed, 1)
+    }
+
+    func testTheRelaysEndSaysWhyAndHangingUpSendsHangupOnce() {
+        let dialer = Dialer(), sound = Sound()
+        let session = VoiceSession(start: start, dialer: dialer, audio: sound)
+        session.open()
+        session.lineOpened()
+        session.lineText(#"{"type":"ended","reason":"credits"}"#)
+        XCTAssertEqual(session.state.phase, .ended)
+        XCTAssertEqual(session.state.stateWords, Words.Voice.Call.endedCredits)
+        session.hangUp()
+        XCTAssertFalse(dialer.line.texts.contains(VoiceRelay.hangup), "a call the relay ended isn't hung up again")
+
+        let other = Dialer()
+        let open = VoiceSession(start: start, dialer: other, audio: Sound())
+        open.open()
+        open.lineOpened()
+        open.hangUp()
+        open.hangUp()
+        XCTAssertEqual(other.line.texts.filter { $0 == VoiceRelay.hangup }.count, 1)
+        XCTAssertEqual(open.state.stateWords, Words.Voice.Call.ended)
+    }
+
+    func testRecordedSoundGoesInEvenFramesOfAtMost16KB() {
+        let frames = VoiceRelay.frames(Data(count: VoiceRelay.maxFrameBytes * 2 + 3))
+        XCTAssertEqual(frames.map(\.count), [VoiceRelay.maxFrameBytes, VoiceRelay.maxFrameBytes, 2])
+        XCTAssertTrue(VoiceRelay.frames(Data(count: 1)).isEmpty)
+    }
+
+    func testEveryMessageTheContractNamesIsRead() throws {
+        let socket = try contract("voice-call-socket")
+        let fromRelay = try XCTUnwrap(socket["from_relay"] as? [[String: Any]])
+        for message in fromRelay {
+            XCTAssertNotNil(VoiceRelay.read(try json(message)), "\(message)")
+        }
+        XCTAssertEqual(VoiceRelay.read(#"{"type":"state","state":"sending","window_ms":2500}"#), .state("sending", windowMs: 2500))
+        let fromApp = try XCTUnwrap(socket["from_app"] as? [[String: String]])
+        XCTAssertEqual(Set(fromApp.compactMap { $0["type"] }), ["hello", "stop", "hangup"])
+    }
+}

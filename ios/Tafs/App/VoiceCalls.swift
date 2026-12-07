@@ -1,0 +1,187 @@
+import Foundation
+
+/// Voice calls with a taf (docs/voice.md), beside the app model as Dictation is. The app asks tafs cloud and draws what
+/// it says: whether calls are on, consent A and its yes, the start and its refusals; the relay runs the call. Consent A
+/// is asked only for words drawn whole, and a yes names the version and hash drawn. Every end, a withdrawn consent and a
+/// sign-out hang up. A call starts with tafs cloud's id for the taf, as the chat's reads send it, never the KIFF agent
+/// the app keys a taf by.
+@MainActor
+final class VoiceCalls: ObservableObject {
+    /// tafs cloud's voice read: whether calls are on, consent A as given, and its words.
+    @Published private(set) var read: VoiceConsentRead?
+    /// Consent A asked for, for a taf's call (its tafs cloud id) or from Account.
+    @Published private(set) var asking: Asking?
+    @Published private(set) var busy = false
+    /// tafs cloud's words for a refusal, or the app's own for the microphone; shown above the message box.
+    @Published private(set) var error: String?
+    /// The call on screen: its taf's name and its state, until it's closed.
+    @Published private(set) var call: Call?
+
+    enum Asking: Equatable {
+        case taf(cloudID: String, name: String)
+        case account
+    }
+
+    struct Call: Equatable {
+        let cloudID: String
+        let name: String
+        var state: VoiceCallState
+    }
+
+    private let cloud: () -> TafsCloud
+    private let dialer: @MainActor () -> VoiceDialer
+    private let audio: @MainActor () -> VoiceAudio
+    private let microphone: () async -> Bool
+    private let language: () -> String
+    private var session: VoiceSession?
+
+    init(cloud: @escaping () -> TafsCloud, dialer: @escaping @MainActor () -> VoiceDialer = { URLSessionVoiceDialer() },
+         audio: @escaping @MainActor () -> VoiceAudio = { PhoneVoiceAudio() }, microphone: @escaping () async -> Bool = { await PhoneVoiceAudio.microphoneAllowed() },
+         language: @escaping () -> String = { Words.locale.identifier.replacingOccurrences(of: "_", with: "-") }) {
+        self.cloud = cloud
+        self.dialer = dialer
+        self.audio = audio
+        self.microphone = microphone
+        self.language = language
+    }
+
+    /// Talk shows only where tafs cloud turned calls on, and consent A is given or can be drawn whole.
+    var talkable: Bool { guard let read, read.on else { return false }; return read.given || read.drawable }
+
+    /// Reads whether calls are on and consent A, as tafs cloud serves it in the person's language. A failed read keeps
+    /// what was read before.
+    func load() async {
+        guard let read = try? await cloud().voiceConsent() else { return }
+        self.read = read
+    }
+
+    /// Talk on a taf's chat: the microphone first, then consent A if it isn't given for the words in force, else the
+    /// call. `cloudID` is tafs cloud's id for the taf; Coach's chat has no Talk.
+    func talk(cloudID: String, name: String) async {
+        guard !busy, call == nil, let read, read.on else { return }
+        error = nil
+        guard await microphone() else {
+            error = Words.Voice.Call.micRefused
+            return
+        }
+        if read.given {
+            await start(cloudID: cloudID, name: name)
+        } else if read.drawable {
+            asking = .taf(cloudID: cloudID, name: name)
+        }
+    }
+
+    /// Account's switch turned on: consent A asked there, with no call after it.
+    func askFromAccount() {
+        guard !busy, let read, read.on, !read.given, read.drawable else { return }
+        error = nil
+        asking = .account
+    }
+
+    /// Allow: the yes names the version and hash of the words drawn. A taf asked for is called once consent A is given.
+    func allow() async {
+        guard !busy, let read, read.drawable else { return }
+        let words = read.words
+        let asked = asking
+        busy = true
+        error = nil
+        do {
+            let now = try await cloud().giveVoiceConsent(version: words.version, sha256: words.sha256)
+            self.read = now
+            asking = nil
+            busy = false
+            if now.given, case .taf(let cloudID, let name)? = asked { await start(cloudID: cloudID, name: name) }
+        } catch let refused as TafsCloud.CloudError {
+            busy = false
+            // Words that changed since come back to be read again, never a yes to words not drawn.
+            if refused.code == VoiceRefusal.consentChanged { await load() }
+            error = refused.line ?? refused.words ?? refused.message
+        } catch {
+            busy = false
+            self.error = error.localizedDescription
+        }
+    }
+
+    /// Not now: the sheet goes, nothing is sent.
+    func notNow() {
+        asking = nil
+        error = nil
+    }
+
+    /// Account's switch off: consent A withdrawn at tafs cloud, which ends an open call; this phone hangs up too.
+    func withdraw() async {
+        guard !busy else { return }
+        hangUp()
+        busy = true
+        error = nil
+        do {
+            read = try await cloud().withdrawVoiceConsent()
+        } catch let refused as TafsCloud.CloudError {
+            error = refused.line ?? refused.words ?? refused.message
+        } catch {
+            self.error = error.localizedDescription
+        }
+        busy = false
+    }
+
+    /// The person's tap during a call: cancels a send in its window, or stops the run.
+    func stop() { session?.stop() }
+
+    /// The person's hang-up, or leaving the call.
+    func hangUp() { session?.hangUp() }
+
+    /// The call screen closes once the call is over.
+    func close() {
+        guard let call, call.state.over else { return }
+        session = nil
+        self.call = nil
+    }
+
+    /// Clears a refusal shown above the box.
+    func clearError() { error = nil }
+
+    /// Signed out, or another account: hang up, and nothing of the account stays.
+    func signedOut() {
+        session?.hangUp()
+        session = nil
+        read = nil
+        asking = nil
+        busy = false
+        error = nil
+        call = nil
+    }
+
+    private func start(cloudID: String, name: String) async {
+        guard !cloudID.isEmpty else { return }
+        busy = true
+        error = nil
+        let started: VoiceStart
+        do {
+            started = try await cloud().startVoice(cloudID: cloudID, lang: language())
+        } catch let refused as TafsCloud.CloudError {
+            busy = false
+            if refused.code == VoiceRefusal.consentA {
+                // Consent A no longer in force: read it again, and ask for it before any call.
+                await load()
+                if read?.drawable == true { asking = .taf(cloudID: cloudID, name: name) }
+            }
+            // tafs cloud's `line`, in the app's language (docs/voice.md); a tafs cloud from before it sent its message.
+            error = refused.line ?? refused.words ?? refused.message
+            return
+        } catch {
+            busy = false
+            self.error = error.localizedDescription
+            return
+        }
+        busy = false
+        guard started.openable else { return }
+        let session = VoiceSession(start: started, dialer: dialer(), audio: audio())
+        self.session = session
+        call = Call(cloudID: cloudID, name: name, state: session.state)
+        session.onChange = { [weak self] state in
+            guard let self, self.call?.cloudID == cloudID else { return }
+            self.call?.state = state
+        }
+        session.open()
+    }
+}

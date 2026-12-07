@@ -54,6 +54,26 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
   the call screen draws it under the minutes line, as tafs cloud wrote it, until the call ends. A start without it, or
   with a blank one, draws nothing (`VoiceCallState.languageLine`).
 
+### On iPhone and iPad
+
+- **Talk:** a taf's chat (`TafChatView`), never Coach's, shows Talk beside the box once tafs cloud says calls are on and
+  consent A is given or can be drawn whole (`App/VoiceCalls.swift`, `talkable`). The call starts with **tafs cloud's id**
+  for the taf, from `cloudTaf(for:)` as the chat's reads send it, never the KIFF agent the app keys a taf by (a call on
+  the agent's id is refused `not_your_taf`); `VoiceCallTests` fails if the request or the chat names another id. The
+  first tap asks for the microphone, then shows consent A if it isn't given; Allow sends the yes and then starts the call.
+  A refused start shows tafs cloud's `line` above the box, else its words or message.
+- **Consent A** (`KIFF/VoiceCall.swift`, `VoiceConsentRead.drawable`): drawn only whole, with the SHA-256 checked over
+  exactly the words shown (`title\nbody\n[allow] [not_now]\n`); the sheet and the call's screen are presented once,
+  for the whole app (`TafsApp`, `VoiceSurfaces`).
+- **The call** (`Views/VoiceViews.swift`, `Services/VoiceSession.swift`): the same screen and the same rules as
+  Android's: the hello first within 5 s, then the microphone; a text the contract doesn't name ends the call; audio
+  that isn't whole 16-bit PCM of at most 16 KB is dropped; every end closes the socket and stops the microphone and the
+  speaker. The socket is URLSession's WebSocket on its own ephemeral session, `wss://` only, no redirect followed, no
+  cache or cookies. Audio is `AVAudioEngine` in `.voiceChat` mode with voice processing, converted to and from 16-bit
+  PCM, mono, 24 kHz.
+- **Account › Voice:** a switch, on while consent A is given; off withdraws it, which ends a call at once. Signing out,
+  or another account, hangs up.
+
 ## A call
 
 1. **The start** (`POST /v1/tafs/{id}/voice/session`): tafs cloud checks the switch, consent A, that the taf is the

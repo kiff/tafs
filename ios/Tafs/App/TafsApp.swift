@@ -312,6 +312,9 @@ struct RootView: View {
                                        set: { if $0 == nil, !celebrating { model.aiConsentAsked = nil } })) { consent in
             AIConsentView(consent: consent).environmentObject(model)
         }
+        // Talking to a taf (docs/voice.md): consent A's sheet and the call's screen, once for the whole app, so a chat
+        // and Account's switch never both present them.
+        .modifier(VoiceSurfaces(voice: model.voice))
         // The device's time zone, asked once (kiff/tafs#206 6.11).
         .alert(Words.Settings.TimeZoneOffer.title(zone: model.timeZoneOffer ?? ""), isPresented: Binding(
             get: { model.timeZoneOffer != nil && model.lastError == nil && !celebrating && model.aiConsentAsked == nil },

@@ -277,6 +277,9 @@ final class AppModel: ObservableObject {
     let dictation = Dictation()
     let kiff: KIFFClient
     let cloud: TafsCloud
+    /// Talking to a taf (docs/voice.md): Talk, consent A and the call, beside the model as Dictation is. Its calls go to
+    /// tafs cloud with tafs cloud's id for the taf (`cloudTaf(for:)`), never the KIFF agent.
+    lazy var voice = VoiceCalls(cloud: { [unowned self] in self.cloud })
     /// planque, which keeps each taf's vendor sign-ins (kiff/planque, #51).
     let planque: PlanqueClient
     /// The vendor's sign-in page, opened for a connection the owner approved.
@@ -1093,6 +1096,7 @@ final class AppModel: ObservableObject {
         groups = []; people = []; access = [:]; peopleError = nil
         planque.deviceID = nil
         forgetAIConsent()
+        voice.signedOut()
         accountGeneration += 1
         chatPlanNeeded = [:]; setupPlanNeeded = nil
         tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; otherAgents = []; held = []; heldUnread = 0; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
@@ -2194,6 +2198,7 @@ final class AppModel: ObservableObject {
         remembered?.removeObject(forKey: Self.settledKey) // nothing of the chats stays on the phone (docs/data.md)
         planque.deviceID = nil
         forgetAIConsent()
+        voice.signedOut()
         accountGeneration += 1
         kiffTenant = nil
         sessionHasKey = false

@@ -54,6 +54,9 @@ struct TafChatView: View {
                 } else if let error = model.chatErrors[tafID] {
                     Text(error).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.bottom, 4)
+                } else {
+                    // A call that didn't start says why, in tafs cloud's words (docs/voice.md).
+                    VoiceErrorLine(voice: model.voice)
                 }
                 composer
                 DictationBar(dictation: model.dictation)
@@ -68,6 +71,9 @@ struct TafChatView: View {
             if phase == .active { Task { await model.loadChat(tafID) } }
         }
         .sheet(item: $reporting) { ReportAnswerSheet(answer: $0).environmentObject(model) }
+        // Talking to the taf (docs/voice.md): whether calls are on and consent A, read as the chat opens. Consent A's sheet
+        // and the call's screen are the app's (TafsApp).
+        .task { if model.mode == .kiff { await model.voice.load() } }
     }
 
     private var thread: some View {
@@ -480,6 +486,10 @@ struct TafChatView: View {
             HStack(alignment: .center, spacing: 10) {
                 if model.filesTarget(key) != nil { AttachButton(key: key) }
                 Spacer()
+            // Talk to the taf (docs/voice.md): a call, with tafs cloud's id for the taf, as its chat's reads send it.
+            if model.mode == .kiff, let cloudTaf = model.cloudTaf(for: tafID) {
+                TalkButton(voice: model.voice, cloudID: cloudTaf.id, name: name)
+            }
             // Speak instead of typing (kiff/tafs#208): the words wait in the box, unsent.
             MicButton(dictation: model.dictation, text: $draft)
             if thinking && empty {
