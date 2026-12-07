@@ -13,4 +13,4 @@ card:
     - Un reembolso
     - Una suscripción cancelada
 ---
-Cuando falle el pago con tarjeta de un cliente en mi proveedor de pagos, escríbele con el enlace para actualizar su tarjeta y pagar, una vez por cada factura fallida. Como mucho 20 mensajes al día; envíalos, o déjalos como borrador donde mi email no pueda enviar. Cualquier cosa más me espera. Nunca cobres, reintentes un pago, reembolses ni canceles una suscripción.
+Cuando en mi proveedor de pagos falle el pago con tarjeta de la factura de un cliente, escríbele con el enlace para actualizar su tarjeta y pagar, una vez por cada factura fallida. Como mucho 20 mensajes al día; envíalos, o déjalos como borrador donde mi email no pueda enviar. Cualquier cosa más me espera. Nunca cobres, reintentes un pago, reembolses ni canceles una suscripción.

@@ -13,4 +13,4 @@ card:
     - Un remboursement
     - Un abonnement annulé
 ---
-Quand le paiement par carte d'un client échoue chez mon prestataire de paiement, écris-lui avec le lien pour mettre à jour sa carte et payer, une fois par facture échouée. Au plus 20 messages par jour ; envoie-les, ou laisse-les en brouillon là où mon e-mail ne peut pas envoyer. Au-delà, cela attend mon accord. Ne prélève jamais, ne relance jamais un paiement, ne rembourse pas et n'annule aucun abonnement.
+Quand, chez mon prestataire de paiement, le paiement par carte de la facture d'un client échoue, écris-lui avec le lien pour mettre à jour sa carte et payer, une fois par facture échouée. Au plus 20 messages par jour ; envoie-les, ou laisse-les en brouillon là où mon e-mail ne peut pas envoyer. Au-delà, cela attend mon accord. Ne prélève jamais, ne relance jamais un paiement, ne rembourse pas et n'annule aucun abonnement.

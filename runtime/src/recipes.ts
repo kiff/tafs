@@ -1210,7 +1210,7 @@ export const RECIPES = [
     "line": "When a customer's card payment fails, writes to them with the link to pay, within the Card.",
     "headline": "A failed payment doesn't turn into a lost customer.",
     "today": "A card that expires or is declined stops a subscription quietly, and the customer never hears why.",
-    "say": "When a customer's card payment fails at my payment provider, write to them with the link to update their card and pay, once for each failed invoice. At most 20 messages a day; send them, or leave them as drafts where my email can't send. Anything more waits for me. Never charge, retry a payment, refund or cancel a subscription.",
+    "say": "When a customer's card payment on an invoice fails at my payment provider, write to them with the link to update their card and pay, once for each failed invoice. At most 20 messages a day; send them, or leave them as drafts where my email can't send. Anything more waits for me. Never charge, retry a payment, refund or cancel a subscription.",
     "connections": [
       [
         "stripe"
@@ -1239,7 +1239,7 @@ export const RECIPES = [
         "headline": "Aus einer fehlgeschlagenen Zahlung wird keine verlorene Kundschaft.",
         "today": "Eine abgelaufene oder abgelehnte Karte beendet ein Abo still, und die Kundschaft erfährt nie, warum.",
         "line": "Wenn eine Kartenzahlung fehlschlägt, schreibt der Kundschaft mit dem Link zum Bezahlen, im Rahmen der Card.",
-        "say": "Wenn bei meinem Zahlungsanbieter eine Kartenzahlung fehlschlägt, schreib der Kundschaft mit dem Link, um die Karte zu aktualisieren und zu bezahlen, einmal pro fehlgeschlagener Rechnung. Höchstens 20 Nachrichten am Tag; schick sie, oder lass sie als Entwurf, wo meine E-Mail nicht senden kann. Alles darüber wartet auf mich. Buche nie ab, versuche nie erneut eine Zahlung, erstatte nichts und kündige kein Abo.",
+        "say": "Wenn bei meinem Zahlungsanbieter die Kartenzahlung einer Rechnung fehlschlägt, schreib der Kundschaft mit dem Link, um die Karte zu aktualisieren und zu bezahlen, einmal pro fehlgeschlagener Rechnung. Höchstens 20 Nachrichten am Tag; schick sie, oder lass sie als Entwurf, wo meine E-Mail nicht senden kann. Alles darüber wartet auf mich. Buche nie ab, versuche nie erneut eine Zahlung, erstatte nichts und kündige kein Abo.",
         "card": {
           "allows": [
             "Nachrichten oder Entwürfe an die Kundschaft, bis zu 20 am Tag"
@@ -1259,7 +1259,7 @@ export const RECIPES = [
         "headline": "Un paiement échoué ne devient pas un client perdu.",
         "today": "Une carte expirée ou refusée arrête un abonnement en silence, et le client ne sait jamais pourquoi.",
         "line": "Quand le paiement par carte d'un client échoue, lui écrit avec le lien pour payer, dans les limites de la Card.",
-        "say": "Quand le paiement par carte d'un client échoue chez mon prestataire de paiement, écris-lui avec le lien pour mettre à jour sa carte et payer, une fois par facture échouée. Au plus 20 messages par jour ; envoie-les, ou laisse-les en brouillon là où mon e-mail ne peut pas envoyer. Au-delà, cela attend mon accord. Ne prélève jamais, ne relance jamais un paiement, ne rembourse pas et n'annule aucun abonnement.",
+        "say": "Quand, chez mon prestataire de paiement, le paiement par carte de la facture d'un client échoue, écris-lui avec le lien pour mettre à jour sa carte et payer, une fois par facture échouée. Au plus 20 messages par jour ; envoie-les, ou laisse-les en brouillon là où mon e-mail ne peut pas envoyer. Au-delà, cela attend mon accord. Ne prélève jamais, ne relance jamais un paiement, ne rembourse pas et n'annule aucun abonnement.",
         "card": {
           "allows": [
             "Des messages ou brouillons aux clients, jusqu'à 20 par jour"
@@ -1279,7 +1279,7 @@ export const RECIPES = [
         "headline": "Un pago fallido no se convierte en un cliente perdido.",
         "today": "Una tarjeta caducada o rechazada detiene una suscripción sin ruido, y el cliente nunca sabe por qué.",
         "line": "Cuando falla el pago con tarjeta de un cliente, le escribe con el enlace para pagar, dentro de la Card.",
-        "say": "Cuando falle el pago con tarjeta de un cliente en mi proveedor de pagos, escríbele con el enlace para actualizar su tarjeta y pagar, una vez por cada factura fallida. Como mucho 20 mensajes al día; envíalos, o déjalos como borrador donde mi email no pueda enviar. Cualquier cosa más me espera. Nunca cobres, reintentes un pago, reembolses ni canceles una suscripción.",
+        "say": "Cuando en mi proveedor de pagos falle el pago con tarjeta de la factura de un cliente, escríbele con el enlace para actualizar su tarjeta y pagar, una vez por cada factura fallida. Como mucho 20 mensajes al día; envíalos, o déjalos como borrador donde mi email no pueda enviar. Cualquier cosa más me espera. Nunca cobres, reintentes un pago, reembolses ni canceles una suscripción.",
         "card": {
           "allows": [
             "Mensajes o borradores a clientes, hasta 20 al día"
@@ -1299,7 +1299,7 @@ export const RECIPES = [
         "headline": "Un pagamento non riuscito non diventa un cliente perso.",
         "today": "Una carta scaduta o rifiutata ferma un abbonamento in silenzio, e il cliente non sa mai perché.",
         "line": "Quando il pagamento con carta di un cliente non riesce, gli scrive con il link per pagare, nei limiti della Card.",
-        "say": "Quando il pagamento con carta di un cliente non riesce nel mio fornitore di pagamenti, scrivigli con il link per aggiornare la carta e pagare, una volta per ogni fattura non riuscita. Al massimo 20 messaggi al giorno; inviali, o lasciali come bozza dove la mia email non può inviare. Qualsiasi cosa in più aspetta me. Non addebitare, non ritentare un pagamento, non rimborsare e non annullare mai un abbonamento.",
+        "say": "Quando il pagamento con carta della fattura di un cliente non riesce nel mio fornitore di pagamenti, scrivigli con il link per aggiornare la carta e pagare, una volta per ogni fattura non riuscita. Al massimo 20 messaggi al giorno; inviali, o lasciali come bozza dove la mia email non può inviare. Qualsiasi cosa in più aspetta me. Non addebitare, non ritentare un pagamento, non rimborsare e non annullare mai un abbonamento.",
         "card": {
           "allows": [
             "Messaggi o bozze ai clienti, fino a 20 al giorno"
@@ -1319,7 +1319,7 @@ export const RECIPES = [
         "headline": "Um pagamento falhado não se torna um cliente perdido.",
         "today": "Um cartão expirado ou recusado para uma subscrição em silêncio, e o cliente nunca sabe porquê.",
         "line": "Quando o pagamento com cartão de um cliente falha, escreve-lhe com a ligação para pagar, dentro da Card.",
-        "say": "Quando o pagamento com cartão de um cliente falhar no meu fornecedor de pagamentos, escreve-lhe com a ligação para atualizar o cartão e pagar, uma vez por cada fatura falhada. No máximo 20 mensagens por dia; envia-as, ou deixa-as como rascunho onde o meu email não consegue enviar. Qualquer coisa a mais espera por mim. Nunca cobres, tentes de novo um pagamento, reembolses nem canceles uma subscrição.",
+        "say": "Quando o pagamento com cartão da fatura de um cliente falhar no meu fornecedor de pagamentos, escreve-lhe com a ligação para atualizar o cartão e pagar, uma vez por cada fatura falhada. No máximo 20 mensagens por dia; envia-as, ou deixa-as como rascunho onde o meu email não consegue enviar. Qualquer coisa a mais espera por mim. Nunca cobres, tentes de novo um pagamento, reembolses nem canceles uma subscrição.",
         "card": {
           "allows": [
             "Mensagens ou rascunhos a clientes, até 20 por dia"
@@ -1339,7 +1339,7 @@ export const RECIPES = [
         "headline": "Een mislukte betaling wordt geen verloren klant.",
         "today": "Een verlopen of geweigerde kaart stopt een abonnement stilletjes, en de klant hoort nooit waarom.",
         "line": "Als de kaartbetaling van een klant mislukt, schrijft de klant met de link om te betalen, binnen de Card.",
-        "say": "Als de kaartbetaling van een klant bij mijn betaalprovider mislukt, schrijf de klant met de link om de kaart bij te werken en te betalen, één keer per mislukte factuur. Hooguit 20 berichten per dag; verstuur ze, of laat ze als concept staan waar mijn e-mail niet kan versturen. Alles daarboven wacht op mij. Schrijf nooit af, probeer nooit opnieuw te betalen, betaal niets terug en zeg geen abonnement op.",
+        "say": "Als de kaartbetaling van de factuur van een klant bij mijn betaalprovider mislukt, schrijf de klant met de link om de kaart bij te werken en te betalen, één keer per mislukte factuur. Hooguit 20 berichten per dag; verstuur ze, of laat ze als concept staan waar mijn e-mail niet kan versturen. Alles daarboven wacht op mij. Schrijf nooit af, probeer nooit opnieuw te betalen, betaal niets terug en zeg geen abonnement op.",
         "card": {
           "allows": [
             "Berichten of concepten aan klanten, tot 20 per dag"
@@ -1359,7 +1359,7 @@ export const RECIPES = [
         "headline": "Nieudana płatność nie zamienia się w utraconego klienta.",
         "today": "Wygasła lub odrzucona karta po cichu zatrzymuje subskrypcję, a klient nigdy nie wie dlaczego.",
         "line": "Gdy płatność kartą klienta się nie powiedzie, pisze do niego z linkiem do zapłaty, w ramach Card.",
-        "say": "Gdy u mojego operatora płatności nie powiedzie się płatność kartą klienta, napisz do niego z linkiem do aktualizacji karty i zapłaty, raz na każdą fakturę z nieudaną płatnością. Najwyżej 20 wiadomości dziennie; wyślij je albo zostaw jako wersje robocze tam, gdzie moja poczta nie może wysyłać. Wszystko ponad to czeka na mnie. Nigdy nie obciążaj, nie ponawiaj płatności, nie zwracaj pieniędzy i nie anuluj subskrypcji.",
+        "say": "Gdy u mojego operatora płatności nie powiedzie się płatność kartą za fakturę klienta, napisz do niego z linkiem do aktualizacji karty i zapłaty, raz na każdą fakturę z nieudaną płatnością. Najwyżej 20 wiadomości dziennie; wyślij je albo zostaw jako wersje robocze tam, gdzie moja poczta nie może wysyłać. Wszystko ponad to czeka na mnie. Nigdy nie obciążaj, nie ponawiaj płatności, nie zwracaj pieniędzy i nie anuluj subskrypcji.",
         "card": {
           "allows": [
             "Wiadomości lub wersje robocze do klientów, do 20 dziennie"
@@ -1379,7 +1379,7 @@ export const RECIPES = [
         "headline": "الدفعة الفاشلة لا تتحول إلى عميل مفقود.",
         "today": "البطاقة التي تنتهي صلاحيتها أو تُرفض توقف الاشتراك بصمت، ولا يعرف العميل السبب أبدًا.",
         "line": "عندما تفشل دفعة بطاقة لعميل، يكتب إليه مع رابط الدفع، ضمن حدود الـ Card.",
-        "say": "عندما تفشل دفعة بطاقة لعميل لدى مزوّد الدفع الخاص بي، اكتب إليه مع رابط تحديث بطاقته والدفع، مرة واحدة لكل فاتورة فاشلة. 20 رسالة في اليوم على الأكثر؛ أرسلها، أو اتركها مسودات حيث لا يستطيع بريدي الإرسال. وما زاد على ذلك ينتظرني. لا تخصم أي مبلغ أبدًا، ولا تعِد محاولة الدفع، ولا تسترد، ولا تلغِ اشتراكًا.",
+        "say": "عندما تفشل دفعة بطاقة عن فاتورة لعميل لدى مزوّد الدفع الخاص بي، اكتب إليه مع رابط تحديث بطاقته والدفع، مرة واحدة لكل فاتورة فاشلة. 20 رسالة في اليوم على الأكثر؛ أرسلها، أو اتركها مسودات حيث لا يستطيع بريدي الإرسال. وما زاد على ذلك ينتظرني. لا تخصم أي مبلغ أبدًا، ولا تعِد محاولة الدفع، ولا تسترد، ولا تلغِ اشتراكًا.",
         "card": {
           "allows": [
             "رسائل أو مسودات إلى العملاء، حتى 20 في اليوم"
@@ -1399,7 +1399,7 @@ export const RECIPES = [
         "headline": "תשלום שנכשל לא הופך ללקוח שאבד.",
         "today": "כרטיס שפג תוקפו או נדחה עוצר מנוי בשקט, והלקוח אף פעם לא שומע למה.",
         "line": "כשתשלום בכרטיס של לקוח נכשל, כותב אליו עם הקישור לתשלום, במסגרת ה-Card.",
-        "say": "כשתשלום בכרטיס של לקוח נכשל אצל ספק התשלומים שלי, לכתוב אליו עם הקישור לעדכון הכרטיס ולתשלום, פעם אחת לכל חשבונית שנכשלה. לכל היותר 20 הודעות ביום; לשלוח אותן, או להשאיר אותן כטיוטות במקום שהמייל שלי לא יכול לשלוח. כל מה שמעבר לזה ממתין לי. לעולם לא לחייב, לא לנסות תשלום שוב, לא להחזיר כסף ולא לבטל מנוי.",
+        "say": "כשתשלום בכרטיס על חשבונית של לקוח נכשל אצל ספק התשלומים שלי, לכתוב אליו עם הקישור לעדכון הכרטיס ולתשלום, פעם אחת לכל חשבונית שנכשלה. לכל היותר 20 הודעות ביום; לשלוח אותן, או להשאיר אותן כטיוטות במקום שהמייל שלי לא יכול לשלוח. כל מה שמעבר לזה ממתין לי. לעולם לא לחייב, לא לנסות תשלום שוב, לא להחזיר כסף ולא לבטל מנוי.",
         "card": {
           "allows": [
             "הודעות או טיוטות ללקוחות, עד 20 ביום"
@@ -1419,7 +1419,7 @@ export const RECIPES = [
         "headline": "ناکام ادائیگی کھویا ہوا گاہک نہیں بنتی۔",
         "today": "ایکسپائر یا مسترد ہونے والا کارڈ خاموشی سے سبسکرپشن روک دیتا ہے، اور گاہک کو کبھی پتا نہیں چلتا کہ کیوں۔",
         "line": "جب کسی گاہک کی کارڈ ادائیگی ناکام ہو تو اسے ادائیگی کے لنک کے ساتھ لکھتا ہے، Card کی حدود میں۔",
-        "say": "جب میرے پیمنٹ پرووائیڈر پر کسی گاہک کی کارڈ ادائیگی ناکام ہو تو اسے کارڈ اپ ڈیٹ کرنے اور ادائیگی کے لنک کے ساتھ لکھیں، ہر ناکام انوائس کے لیے ایک بار۔ دن میں زیادہ سے زیادہ 20 پیغامات؛ انہیں بھیجیں، یا جہاں میری ای میل بھیج نہ سکے وہاں مسودوں کے طور پر چھوڑ دیں۔ اس سے زیادہ کچھ بھی میرا انتظار کرے گا۔ کبھی چارج نہ کریں، ادائیگی کی دوبارہ کوشش نہ کریں، رقم واپس نہ کریں اور سبسکرپشن منسوخ نہ کریں۔",
+        "say": "جب میرے پیمنٹ پرووائیڈر پر کسی گاہک کی انوائس کی کارڈ ادائیگی ناکام ہو تو اسے کارڈ اپ ڈیٹ کرنے اور ادائیگی کے لنک کے ساتھ لکھیں، ہر ناکام انوائس کے لیے ایک بار۔ دن میں زیادہ سے زیادہ 20 پیغامات؛ انہیں بھیجیں، یا جہاں میری ای میل بھیج نہ سکے وہاں مسودوں کے طور پر چھوڑ دیں۔ اس سے زیادہ کچھ بھی میرا انتظار کرے گا۔ کبھی چارج نہ کریں، ادائیگی کی دوبارہ کوشش نہ کریں، رقم واپس نہ کریں اور سبسکرپشن منسوخ نہ کریں۔",
         "card": {
           "allows": [
             "گاہکوں کو پیغامات یا مسودے، دن میں 20 تک"
@@ -1588,7 +1588,7 @@ export const RECIPES = [
         "headline": "اعرف أن كل تحويل وصل إلى المصرف.",
         "today": "تُطابَق التحويلات مع المصرف يدويًا، إن طوبقت أصلًا، ولا يُكتشف التحويل المفقود إلا بعد أسابيع.",
         "line": "يطابق كل يوم كل تحويل من مزوّد الدفع مع قيده الدائن في المصرف، ويخبرك بما لا يتطابق.",
-        "say": "كل صباح، طابِق كل تحويل من مزوّد الدفع الخاص بي مع قيده الدائن في حسابي المصرفي، وأخبرني بالتحويلات التي لم تصل أو لا يتطابق مبلغها. اقرأ فقط: لا تحرّك أي مال أبدًا ولا تغيّر أي شيء في أيٍّ من الحسابين.",
+        "say": "كل صباح، طابِق كل مبلغ يصرفه مزوّد الدفع الخاص بي إلى حسابي المصرفي مع قيده الدائن فيه، وأخبرني بالمبالغ التي لم تصل أو لا يتطابق مقدارها. اقرأ فقط: لا تحرّك أي مال أبدًا ولا تغيّر أي شيء في أيٍّ من الحسابين.",
         "card": {
           "allows": [
             "قراءة معاملات الحساب المصرفي وتحويلات مزوّد الدفع"
@@ -1605,7 +1605,7 @@ export const RECIPES = [
         "headline": "לדעת שכל העברה הגיעה לבנק.",
         "today": "ההעברות נבדקות מול הבנק ידנית, אם בכלל, והעברה חסרה מתגלה אחרי שבועות.",
         "line": "בכל יום, מתאים כל העברה מספק התשלומים לזיכוי שלה בבנק, ומדווח לך מה לא תואם.",
-        "say": "בכל בוקר, להתאים כל העברה מספק התשלומים שלי לזיכוי שלה בחשבון הבנק שלי, ולומר לי אילו העברות לא הגיעו או שהסכום שלהן לא תואם. לקרוא בלבד: לעולם לא להזיז כסף או לשנות משהו באף אחד מהחשבונות.",
+        "say": "בכל בוקר, להתאים כל סכום שספק התשלומים שלי משלם לחשבון הבנק שלי לזיכוי שלו בחשבון, ולומר לי אילו סכומים לא הגיעו או לא תואמים. לקרוא בלבד: לעולם לא להזיז כסף או לשנות משהו באף אחד מהחשבונות.",
         "card": {
           "allows": [
             "קריאת התנועות בחשבון הבנק וההעברות של ספק התשלומים"
@@ -1622,7 +1622,7 @@ export const RECIPES = [
         "headline": "جانیں کہ ہر ادائیگی بینک تک پہنچی۔",
         "today": "ادائیگیوں کو بینک سے ہاتھ سے ملایا جاتا ہے، اگر ملایا جائے، اور گمشدہ ادائیگی ہفتوں بعد پتا چلتی ہے۔",
         "line": "ہر روز پیمنٹ پرووائیڈر کی ہر ادائیگی کو بینک میں اس کے کریڈٹ سے ملاتا ہے، اور آپ کو بتاتا ہے کہ کیا نہیں ملتا۔",
-        "say": "ہر صبح، میرے پیمنٹ پرووائیڈر کی ہر ادائیگی کو میرے بینک اکاؤنٹ میں اس کے کریڈٹ سے ملائیں، اور مجھے بتائیں کہ کون سی ادائیگیاں نہیں پہنچیں یا ان کی رقم نہیں ملتی۔ صرف پڑھیں: کبھی کوئی رقم منتقل نہ کریں اور کسی بھی اکاؤنٹ میں کچھ نہ بدلیں۔",
+        "say": "ہر صبح، ہر وہ رقم جو میرا پیمنٹ پرووائیڈر میرے بینک اکاؤنٹ میں بھیجتا ہے، اس کے کریڈٹ سے ملائیں، اور مجھے بتائیں کہ کون سی رقمیں نہیں پہنچیں یا ان کی مقدار نہیں ملتی۔ صرف پڑھیں: کبھی کوئی رقم منتقل نہ کریں اور کسی بھی اکاؤنٹ میں کچھ نہ بدلیں۔",
         "card": {
           "allows": [
             "بینک اکاؤنٹ کی ٹرانزیکشنز اور پیمنٹ پرووائیڈر کی ادائیگیاں پڑھنا"

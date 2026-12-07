@@ -13,4 +13,4 @@ card:
     - Een terugbetaling
     - Een opgezegd abonnement
 ---
-Als de kaartbetaling van een klant bij mijn betaalprovider mislukt, schrijf de klant met de link om de kaart bij te werken en te betalen, één keer per mislukte factuur. Hooguit 20 berichten per dag; verstuur ze, of laat ze als concept staan waar mijn e-mail niet kan versturen. Alles daarboven wacht op mij. Schrijf nooit af, probeer nooit opnieuw te betalen, betaal niets terug en zeg geen abonnement op.
+Als de kaartbetaling van de factuur van een klant bij mijn betaalprovider mislukt, schrijf de klant met de link om de kaart bij te werken en te betalen, één keer per mislukte factuur. Hooguit 20 berichten per dag; verstuur ze, of laat ze als concept staan waar mijn e-mail niet kan versturen. Alles daarboven wacht op mij. Schrijf nooit af, probeer nooit opnieuw te betalen, betaal niets terug en zeg geen abonnement op.
