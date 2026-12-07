@@ -121,8 +121,6 @@ describe("Coach's skills, as files", () => {
       // pay's Card total is KIFF's count, never a count of 0 (a test purchase's redraft skipped the rules and held every pay twice).
       // draft-the-card at 2,675 (@58): a browser's pay is granted with KIFF's purchase rule, never a sum, since it declares no amount, its currency and kinds of shop the owner's, asked, never picked
       // (a buying Card limited by sum(amount) was refused, and the offer that followed put the limits in the taf's instructions, 30 Nov).
-      // connect-an-app at 2,560: words that refuse a card ("no", "I won't sign in") are its decline, a question with them
-      // too, so its sign-in is never shown again (the Eval of 7 Dec: a sign-in offered 8 times to an owner who said no).
       // connect-an-app at 2,520 and draft-the-card at 2,455: a Qonto invoice's finalise or send comes with get_client_invoice
       // and get_client, on its connection and its Card: KIFF reads both, as the taf, to show the owner what each send
       // finalises or sends and to whom, and refuses the send without them, or when the taf can also change clients.
@@ -158,7 +156,7 @@ describe("Coach's skills, as files", () => {
       // approves a taf whose agreed rules say it keeps something it then can't (customer zero, the water-filter reminder).
       // draft-the-card at 3,650 (@79), 7 Dec: a rules notice's text has a line for each rule, and a notice show refused is
       // shown again before its confirm (Eval 47828991686: 4 rules on one line, refused, and the confirm sent under nothing).
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2370, "connect-an-app": 2560, "draft-the-card": 3650, "name-the-tools": 2160, "a-browser-taf": 2500, "the-dial": 1920 };
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2370, "connect-an-app": 2520, "draft-the-card": 3650, "name-the-tools": 2160, "a-browser-taf": 2500, "the-dial": 1920 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -489,9 +487,14 @@ describe("Coach's core", () => {
     expect(body).toContain("Once a sign-in made for a request is connected, go on in that reply with planque tools {grant}, then the rules and the Card, or say why not; never stop at \"signed in\", never a new request.");
   });
 
-  it("answers a question written while a card waits, then shows the card again", () => {
+  // The Eval of 7 Dec (run 47926253029): an owner wrote that they don't use the app and asked for another way, and Coach,
+  // told that a question written instead of an answer isn't one, showed the same sign-in again, 8 times. No line teaches
+  // what an answer means (the owner, 5 Dec): Coach reads what they mean, and shows a card again only if they still want it.
+  it("reads what the owner writes instead of answering a card, and shows it again only if they still want it", () => {
     const body = COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("What they wrote instead that doesn't answer it (a question) isn't an answer: answer it, then show the card again (a new id), still waiting.");
+    expect(body).toContain("When they write instead of answering a card, read what they mean and answer that: show the card again (a new id) only if they still want it.");
+    expect(body).not.toContain("isn't an answer: answer it, then show the card again");
+    expect(body).toContain("If the owner declined, never show it again");
   });
 
   // Eval: the intros replay's sheet write was refused twice by planque (a values type it doesn't take, a row number as
