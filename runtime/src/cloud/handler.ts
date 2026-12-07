@@ -64,7 +64,7 @@ import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { ITEM_ID, ITEM_STATES, type ItemViewer, type Reach, served, shownToMembers, type StoredItem, tafReach } from "./items.js";
-import { ITEM_CONNECTIONS, itemToolsPlan, serveItemsMCP, withItemConnections } from "./items-mcp.js";
+import { ITEM_CONNECTIONS, itemToolsGroup, itemToolsPlan, serveItemsMCP, withItemConnections } from "./items-mcp.js";
 import { allItems, getItem, listItems, removeItems } from "./items-store.js";
 import { libraryAnswer } from "./doors/library.js";
 import { markWelcomeSeen, welcomeOf } from "./welcome.js";
@@ -2518,7 +2518,7 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps): Promise<Rec
       // Only Cards missing (Coach gained tools since its Card was signed): the row says why it asks again.
       // Which tools' Cards this answer's draft carries (`in_draft`): the missing ones when a draft is in it (`card`, or the
       // pair's), none when it carries no draft (only tools to connect, or a pair KIFF couldn't word).
-      coach_tools_step: coachToolsStep(langOf(event), { cardsOnly: !connect && !issued, drafted: card || together ? missingCards : new Set() }),
+      coach_tools_step: withItemTools(coachToolsStep(langOf(event), { cardsOnly: !connect && !issued, drafted: card || together ? missingCards : new Set() }), items, langOf(event)),
     };
   } catch (err) {
     if (err instanceof KIFFError) {
@@ -2705,7 +2705,8 @@ async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): 
     const there = await gatewayConnections(token, deps.fetch, deps.kiffGateway);
     const plan = coachToolsPlan(there, mcp);
     if (plan.taken) return { start: { state: "taken", taken: plan.taken } };
-    const connect = connectWithItems(plan.missing.length ? coachConnect(plan.missing, mcp, plan.replace, lang) : undefined, itemToolsMissing(there, deps), lang, deps);
+    const items = itemToolsMissing(there, deps);
+    const connect = connectWithItems(plan.missing.length ? coachConnect(plan.missing, mcp, plan.replace, lang) : undefined, items, lang, deps);
     const body = coachCardsDraft(COACH_AGENT_ID);
     // The person signs Coach's Cards in KIFF's own words, never tafs cloud's copy: the draft alone is previewed as
     // ever; the pair is worded by the gateway over the tools the batch would connect, checked as the batch checks
@@ -2724,7 +2725,7 @@ async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): 
           ...(connect ? [{ id: "connect", method: "POST", path: "/v1/connections/batch", gateway: true, body: connect.body, lines: connect.lines }] : []),
           { id: "draft", method: "POST", path: "/v1/me/agent-drafts", body: signed, ...preview },
         ],
-        coach_tools_step: coachToolsStep(lang),
+        coach_tools_step: withItemTools(coachToolsStep(lang), items, lang),
         // One line before Start, the button, and what Start does: approvals on this phone and Coach's tools, under one
         // face or fingerprint (the first run's items 2 and 3). The apps draw these, never their own paragraphs.
         words: startWords(lang),
@@ -5459,6 +5460,11 @@ function itemToolsMissing(there: Parameters<typeof itemToolsPlan>[0], deps: Deps
 /** Coach's connect batch with the missing item tools added, under the same one confirmation. */
 function connectWithItems(connect: ReturnType<typeof coachConnect> | undefined, items: typeof ITEM_CONNECTIONS, lang: Lang, deps: Deps) {
   return withItemConnections(connect, items, `${deps.publicURL}/v1/items/mcp`, OP_ARG, wordsIn(lang) as unknown as Record<string, unknown>);
+}
+
+/** Coach's tools step with the item tools a batch connects as one more group, so the person sees them before giving it. */
+function withItemTools<S extends { groups: unknown[] }>(step: S, items: typeof ITEM_CONNECTIONS, lang: Lang): S {
+  return items.length ? { ...step, groups: [...step.groups, itemToolsGroup(items, wordsIn(lang) as unknown as Record<string, unknown>, lang)] } : step;
 }
 
 /**

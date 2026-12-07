@@ -202,6 +202,30 @@ export function withItemConnections(
   };
 }
 
+/**
+ * The item tools in a connect batch, as one more group of Coach's tools step (the sheet the apps draw from tafs cloud's
+ * words, never the batch's lines), so the person sees every tool the batch connects before giving it. Each one's limit is
+ * its item Card's, a day for each taf, which goes on that taf's own Card: none is in the step's draft (\`in_draft\`).
+ * English until the words catalogs carry \`cts_g_items\`, \`cts_g_items_line\` and \`ct_<name>\`, then those.
+ */
+export function itemToolsGroup(missing: typeof ITEM_CONNECTIONS, words: Readonly<Record<string, unknown>>, lang: string) {
+  const word = (key: string, fallback: string) => (typeof words[key] === "string" ? words[key] as string : fallback);
+  const n = (x: number) => new Intl.NumberFormat(lang === "en" ? "en-GB" : lang).format(x);
+  return {
+    name: word("cts_g_items", "Keep your tafs' items"),
+    line: word("cts_g_items_line", "What your tafs make and keep up to date for you. Each taf reaches only its own."),
+    tools: missing.map((t) => {
+      const card = ITEM_CARDS.find((c) => (c.actions as readonly string[]).includes(t.name))!;
+      return {
+        name: word(`ct_${t.name}`, ITEM_LINES[t.name]!),
+        does: word(`cts_${t.name}_does`, `Up to ${n(card.limit)} a day for each taf, then refused.`),
+        why: word(`cts_${t.name}_why`, "Only a taf whose own Card allows it, and only for its own items."),
+        tool: t.name, card: card.id, limit: card.limit, asks: false, in_draft: false,
+      };
+    }),
+  };
+}
+
 const text = (value: string, isError = false) => ({ content: [{ type: "text", text: value }], isError });
 const refusedAnswer = (refused: Refusal[]) => text(JSON.stringify({ refused }), true);
 const plainRefusal = (why: string) => text(`Refused by tafs: ${why}. Nothing was kept.`, true);

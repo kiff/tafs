@@ -1,0 +1,1 @@
+- **Coach's tools step lists the item tools (tafs cloud).** When the connect batch carries the account's item tools, the step the apps draw has them as their own group, "Keep your tafs' items". Each tool shows its daily limit for each taf and its item Card, so the person sees every tool before giving it. The words are English until the other languages have theirs.

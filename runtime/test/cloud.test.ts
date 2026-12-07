@@ -3490,13 +3490,25 @@ describe("Setup (kiff/agents#91)", () => {
     extra({ items: { on: true } });
     expect(names(await tools())).toEqual(TOOLS.map((t) => t.name));
     extra({ items: { on: false }, publicURL: "https://tafs.test" });
-    expect(names(await tools())).toEqual(TOOLS.map((t) => t.name));
+    const off = await tools();
+    expect(names(off)).toEqual(TOOLS.map((t) => t.name));
+    expect(off.coach_tools_step.groups.flatMap((g: { tools: Array<{ tool: string }> }) => g.tools.map((x) => x.tool))).not.toContain("tafs_create_item");
     // On: the four item tools after Coach's, under the same one confirmation, at the items server, with their lines.
     extra({ items: { on: true }, publicURL: "https://tafs.test" });
     const first = await tools();
     expect(names(first)).toEqual([...TOOLS.map((t) => t.name), ...ITEM_CONNECTIONS.map((t) => t.name)]);
     expect(first.connect.body.connections.slice(TOOLS.length)).toEqual(itemConnections(ITEM_CONNECTIONS, at, "tafs_op"));
     expect(first.connect.lines).toEqual([...TOOLS.map((t) => t.line), ...ITEM_CONNECTIONS.map((t) => ITEM_LINES[t.name])]);
+    // The sheet the apps draw lists them too, as their own group after Coach's, each with its taf's daily limit and in no
+    // draft (they go on each taf's own Card), so the person sees every tool the batch connects before giving it.
+    const groupsOf = (t: { coach_tools_step: { groups: Array<{ name: string; tools: Array<{ tool: string; card: string; limit: number; in_draft: boolean; name: string; does: string }> }> } }) => t.coach_tools_step.groups;
+    const itemsGroup = groupsOf(first).at(-1)!;
+    expect(itemsGroup.name).toBe("Keep your tafs' items");
+    expect(itemsGroup.tools.map((x) => [x.tool, x.card, x.limit, x.in_draft])).toEqual([
+      ["tafs_create_item", "items-write", 500, false], ["tafs_update_item", "items-write", 500, false],
+      ["tafs_list_items", "items-read", 2000, false], ["tafs_read_item", "items-read", 2000, false]]);
+    expect(itemsGroup.tools[0]!.name).toBe(ITEM_LINES.tafs_create_item);
+    expect(itemsGroup.tools[0]!.does).toBe("Up to 500 a day for each taf, then refused.");
     // Coach's tools connected and its Cards in force: the item tools still to give, alone, with no Card to sign.
     const coach = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true }));
     w.account.connections = coach;
@@ -3504,6 +3516,7 @@ describe("Setup (kiff/agents#91)", () => {
     const only = await tools();
     expect(only.state).toBe("to_give");
     expect(names(only)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
+    expect(groupsOf(only).at(-1)!.tools.map((x) => x.tool)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
     expect(only.card).toBeUndefined();
     // Coach's tools connected, its Cards and the item tools missing: the batch, and the Cards on the read after it is
     // sent (never a standalone draft beside a batch), or with the pair under one fingerprint when that's on.
@@ -3525,7 +3538,9 @@ describe("Setup (kiff/agents#91)", () => {
     // One connected already: the other three.
     const ours = itemConnections(ITEM_CONNECTIONS, at, "tafs_op") as Array<{ name: string }>;
     w.account.connections = [...coach, ours[0]!];
-    expect(names(await tools())).toEqual(ITEM_CONNECTIONS.slice(1).map((t) => t.name));
+    const three = await tools();
+    expect(names(three)).toEqual(ITEM_CONNECTIONS.slice(1).map((t) => t.name));
+    expect(groupsOf(three).at(-1)!.tools.map((x) => x.tool)).toEqual(ITEM_CONNECTIONS.slice(1).map((t) => t.name));
     // All four: given.
     w.account.connections = [...coach, ...ours];
     expect(await tools()).toEqual({ state: "given" });
