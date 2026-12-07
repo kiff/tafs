@@ -1,3 +1,5 @@
+import SwiftUI
+import UIKit
 import XCTest
 @testable import Tafs
 
@@ -142,16 +144,29 @@ final class AppLanguageTests: XCTestCase {
         AppLanguage.choose("ar", defaults: defaults)
         let arabic = (ConnectAppsView.title, UsageView.title, CalendarMath.monthNames)
         XCTAssertEqual(arabic.0, Words.Connect.Apps.title)
-        // The test host launched left to right: Arabic's layout waits for the next open, Spanish's doesn't.
-        if TafsApp.launchDirection == .leftToRight { XCTAssertTrue(TafsApp.directionWaits(for: "ar")) }
         AppLanguage.choose("es", defaults: defaults)
         XCTAssertEqual(ConnectAppsView.title, Words.Connect.Apps.title, "read again in Spanish")
         XCTAssertNotEqual(ConnectAppsView.title, arabic.0, "never the Arabic read first")
         XCTAssertNotEqual(UsageView.title, arabic.1)
         XCTAssertNotEqual(CalendarMath.monthNames, arabic.2)
-        if TafsApp.launchDirection == .leftToRight { XCTAssertFalse(TafsApp.directionWaits(for: "es")) }
         AppLanguage.choose("ar", defaults: defaults)
         XCTAssertEqual(ConnectAppsView.title, arabic.0, "and back")
-        if TafsApp.launchDirection == .leftToRight { XCTAssertTrue(TafsApp.directionWaits(for: "ur")) }
+    }
+
+    /// The layout follows a pick at once, in the direction the language's own CLDR data gives (no list of ours): right to
+    /// left for Arabic, Hebrew, Urdu and Persian, left to right for English and Spanish.
+    func testEachLanguageDrawsInItsOwnDirection() {
+        for code in ["ar", "he", "ur", "fa"] { XCTAssertEqual(TafsApp.direction(for: code), .rightToLeft, code) }
+        for code in ["en", "es", "fr", "zh-Hant"] { XCTAssertEqual(TafsApp.direction(for: code), .leftToRight, code) }
+    }
+
+    /// Turning the windows sets what UIKit draws every view in from then on, both ways.
+    @MainActor
+    func testTurningSetsUIKitsDirectionBothWays() {
+        defer { AppLanguage.turn(UIApplication.shared.userInterfaceLayoutDirection == .rightToLeft ? .rightToLeft : .leftToRight) }
+        AppLanguage.turn(.rightToLeft)
+        XCTAssertEqual(UIView.appearance().semanticContentAttribute, .forceRightToLeft)
+        AppLanguage.turn(.leftToRight)
+        XCTAssertEqual(UIView.appearance().semanticContentAttribute, .forceLeftToRight)
     }
 }
