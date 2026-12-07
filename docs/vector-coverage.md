@@ -135,10 +135,10 @@ Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs
 
 | File | iPhone, iPad, Mac 13+ | macOS 12 | Windows | Linux | Android | Chrome | tafs cloud | planque | KIFF |
 | :- | :- | :- | :- | :- | :- | :- | :- | :- | :- |
-| `approval.json` | — | — | `CoachApprovalTests.cs` | `coach.rs`<br>`flow_approval.rs` | — | — | `flows-approval.test.ts` | not for it: a flow file says what every app does; planque plays no part in one, and its side is in its own contracts | not for it: a flow file says what every app does; KIFF's answers in it are its own contracts, which it runs |
+| `approval.json` | — | — | `CoachApprovalTests.cs` | `coach.rs`<br>`flow_approval.rs` | — | not for it: the extension approves nothing: approvals stay on the phone, and it signs no card | `flows-approval.test.ts` | not for it: a flow file says what every app does; planque plays no part in one, and its side is in its own contracts | not for it: a flow file says what every app does; KIFF's answers in it are its own contracts, which it runs |
 | `rtl-lines.json` | — | `WordsTests.swift` | — | `flows.rs` | — | — | `flows-rtl-lines.test.ts` | not for it: a flow file says what every app does; planque plays no part in one, and its side is in its own contracts | not for it: a flow file says what every app does; KIFF's answers in it are its own contracts, which it runs |
 | `sign-out.json` | — | — | — | `flows.rs` | — | — | — | not for it: a flow file says what every app does; planque plays no part in one, and its side is in its own contracts | not for it: a flow file says what every app does; KIFF's answers in it are its own contracts, which it runs |
-| `welcome.json` | — | not at its pin | not at its pin | not at its pin | — | — | `flows-welcome.test.ts` | not for it: a flow file says what every app does; planque plays no part in one, and its side is in its own contracts | not for it: a flow file says what every app does; KIFF's answers in it are its own contracts, which it runs |
+| `welcome.json` | — | not at its pin | not at its pin | not at its pin | — | not for it: the extension shows no first-run welcome and never asks tafs cloud for one; its pairing is its first run | `flows-welcome.test.ts` | not for it: a flow file says what every app does; planque plays no part in one, and its side is in its own contracts | not for it: a flow file says what every app does; KIFF's answers in it are its own contracts, which it runs |
 
 ## Files with no test, by client
 
@@ -149,7 +149,7 @@ Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs
 | Windows | 45 |
 | Linux | 52 |
 | Android | 67 |
-| Chrome | 102 |
+| Chrome | 100 |
 | tafs cloud | 17 |
 | planque | 99 |
 | KIFF | 107 |

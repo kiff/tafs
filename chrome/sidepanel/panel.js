@@ -8,6 +8,7 @@ import { qrCode, qrPath } from "../src/qr.js";
 import { qrNext } from "../src/qrpair.js";
 import { ACCEPT, prepare, upload, readyIDs, uploading, counted, afterSent } from "../src/attach.js";
 import { wordsLanguage, direction } from "../src/direction.js";
+import { kiffErrorWords } from "../src/kiff.js";
 import { startsDay, timeLabel, dayLabel, workLine, workRows, pluralKey, canReport, reportBody, reportOutcome, ownerActions, cardShown, REPORT_NOTE_MAX } from "../src/chatrow.js";
 
 const t = (key, ...subs) => chrome.i18n.getMessage(key, subs) || key;
@@ -490,7 +491,13 @@ $("pairForm").onsubmit = async (e) => {
 
 $("unpair").onclick = async () => {
   if (!confirm(t("unpair_confirm"))) return;
-  await quietly({ type: "unpair" });
+  $("unpairNote").hidden = true;
+  const r = await quietly({ type: "unpair" });
+  // KIFF didn't end this Chrome's session (it refused, failed or wasn't reached): it stays paired, and says why, in the app's words.
+  if (r && r.error === "not_signed_out") {
+    $("unpairNote").textContent = t("unpair_not_done", t("unpair_what"), t(kiffErrorWords(r.status)));
+    $("unpairNote").hidden = false;
+  }
 };
 
 chrome.storage.session.get("state").then(({ state }) => state && draw(state)).catch(() => {});

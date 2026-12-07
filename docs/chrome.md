@@ -140,6 +140,13 @@ to Coach (§ "Coach in the side panel") through tafs cloud's own routes. tafs ne
   `approval_mode: "view"` is ended at once with `POST /v1/auth/device/logout` and never kept.
 - **The session reads and chats only.** KIFF refuses it every approval route (`403 view_only`). It's kept in IndexedDB
   with the pairing, and unpairing ends it with its own bearer (`/v1/auth/device/logout`).
+- **Unpair waits for KIFF's answer**, as the shared flow says (`contracts/flows/sign-out.json`, `kiff.js`'s `signOut`): a 2xx, or
+  a 401 (KIFF had ended the session already), and the extension unpairs from planque and wipes itself. Any other answer (KIFF
+  refused or failed), or none (not reached), keeps this Chrome paired, with its session, and the panel says "Unpair didn't go
+  through." with KIFF's answer in the app's own words, so a session KIFF still holds is never forgotten here while it goes on
+  working (`e2e/unpair.e2e.test.js` presses Unpair against a KIFF that answers 503, 403, 204 or 401, or drops the connection).
+  An unpair from the phone (planque closes with `4410`) wipes the extension whatever KIFF answers. Approval and the
+  first-run welcome have no step here (`docs/vector-coverage.md`): approvals stay on the phone, and pairing is the first run.
 
 ## Pairing by QR: Chrome shows, the phone scans (being built)
 

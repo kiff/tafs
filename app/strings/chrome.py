@@ -56,6 +56,13 @@ EXTENSION_KEYS = {
     "coach_unarchive": "coach.chats.put_back",
     "coach_untitled": "coach.chats.untitled",
     "connected": "connect.status.connected",
+    "kiff_error_busy": "error.busy",
+    "kiff_error_changed": "error.changed",
+    "kiff_error_down": "error.down",
+    "kiff_error_not_allowed": "error.not_allowed",
+    "kiff_error_offline": "error.offline",
+    "kiff_error_ours": "error.ours",
+    "kiff_error_signed_out": "error.signed_out",
     "hand_declined": "common.not_now",
     "hand_done": "common.done",
     "hand_says": "needs_you.taf_says",
@@ -89,6 +96,8 @@ EXTENSION_KEYS = {
     "stop": "chat.stop",
     "taf_placeholder": "chat.message_taf",
     "unpair": "connect.v2.unpair_chrome",
+    "unpair_not_done": "common.didnt_go_through",
+    "unpair_what": "chrome.remove",
 }
 
 # A language's folder, as Chrome names its locales: an underscore before the region, and Portuguese always with its region.
