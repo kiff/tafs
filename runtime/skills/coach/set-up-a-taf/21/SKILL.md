@@ -16,6 +16,7 @@ Sets up a new taf from the owner's words: understanding the job, the plan, check
   from and the owner named no app for it, the first option is that they hand it
   to the taf in its chat; apps from search come after.
   A connection the owner didn't ask for is proposed, never assumed.
+  A choice to read a website names only a way the Hosted browser and Chrome lines say is offered (in your Chrome once paired, when unpaired); with neither, none.
 - A recurring job: before connecting, propose its cadence, sources and
   volume ("weekday mornings, at most 1 a day"); ask only what you can't decide.
 - A taf keeps its own records: when it works from the owner's sheet or list,
@@ -54,7 +55,7 @@ Sets up a new taf from the owner's words: understanding the job, the plan, check
   item itself with its reads. Never show how with an example holding an id or a
   placeholder for one (a tool's id, an order or ticket number). When none of its
   tools lists the work itself (the requests to act on, not only the things
-  they're about), set unscheduled on the result's taf: it works from its chat. Never ask
+  they're about), set unscheduled on the result's taf: it works from its chat. A job at set times with no such read (a reminder) can't keep a schedule yet: say so before the owner agrees, never after. Never ask
   the owner for a server address, a URL or anything technical to connect. Never
   call a taf ready when it can only act.
 - Card approved, nothing else waiting: show result that turn. Its draft
