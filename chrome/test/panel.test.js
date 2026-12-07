@@ -185,7 +185,7 @@ test("the page consent's banner sits right above the box, in Coach's chat and a 
 test("a failed run shows tafs cloud's words as text, as the chat's last line, with Try again only when offered, pressed once", () => {
   const draw = js.slice(js.indexOf("function drawMessages("), js.indexOf("function whyUnder("));
   assert.match(draw, /if \(thread\.failed\) list\.append\(failedLine\(thread\.failed, thread\.messages, chat\.retry\)\);\n\}/, "the chat's last line");
-  assert.match(draw, /p\.textContent = f\.words;/, "its words, as text, never HTML");
+  assert.match(draw, /drawn\(p, f\.words\);/, "its words, as text (setWords), never HTML");
   assert.doesNotMatch(draw, /innerHTML|f\.code ===|\.code\)/, "never by its code");
   assert.match(draw, /const again = retryOf\(f, messages\);/);
   assert.match(draw, /const label = f\.retryLabel \|\| chrome\.i18n\.getMessage\("turn_failed_retry"\);/, "tafs cloud's label, else the extension's; with neither, no button");
@@ -289,4 +289,14 @@ test("the panel and the page's bar read in their words' language and direction, 
   assert.doesNotMatch(css, sided);
   assert.doesNotMatch(bar, sided);
   assert.doesNotMatch(bar, /(?:padding|margin):\s*[\w.-]+ [\w.-]+ [\w.-]+ [\w.-]+[;}"]/, "no four-sided padding, whose sides are physical");
+});
+
+test("words from outside the catalog are drawn by the one right-to-left rule: a taf's name, a site, a step, a file", () => {
+  // paragraphs.js's setWords, through `drawn`: on a right-to-left screen a Latin-only name keeps its "!" at the end and still
+  // sits on the screen's side. Plant: a taf's name set as plain text again.
+  for (const sink of ["tafName()", "run.site", "run.hand.words", "card.host", "w.name", "f.name", "f.words", "r.why", "stepLine(s)"]) {
+    assert.doesNotMatch(js, new RegExp(`textContent = ${sink.replace(/[.()]/g, "\\$&")};`), sink);
+    assert.match(js, new RegExp(`drawn\\([^\\n]*, ${sink.replace(/[.()]/g, "\\$&")}`), sink);
+  }
+  assert.match(js, /o\.dir = paragraphDir\(x\.name, document\.documentElement\.dir\);/, "a taf's name in the picker reads by the rule too");
 });
