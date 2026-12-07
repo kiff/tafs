@@ -349,8 +349,12 @@ class SharedWords(unittest.TestCase):
         # Dutch writes "het taf" (docs/languages.md, the Dutch row): elk, dit, dat and welk taf, "een ander taf", and
         # "dat" after it. Lines that mixed "het taf" and "de taf" put both on one screen.
         import re
-        common = re.compile(r"\b(de|elke|deze|die|welke|andere|nieuwe)\s+taf\b", re.IGNORECASE)
+        # "dat" after it, never "die" ("elk taf, die met Coach inbegrepen" keeps its comma: that "die" is the chats).
+        # The page consent's words are versioned (PAGE_CONSENT_VERSION): they change only with a new version.
+        common = re.compile(r"\b(de|elke|deze|die|welke|andere|nieuwe)\s+taf\b|\btaf\s+die\b", re.IGNORECASE)
         for key, line in self.lines["nl"].items():
+            if key.startswith("extension.page_consent"):
+                continue
             for text in generate.forms_of(line):
                 self.assertNotRegex(text, common, f"nl {key}: a taf is neuter (het, elk, dit, dat, welk taf)")
 

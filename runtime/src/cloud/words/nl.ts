@@ -135,7 +135,7 @@ export const nl: Words = {
   connect_again_signed_out_words: (app: string, taf: string) => `${app} is afgemeld, dus ${taf} kan het niet gebruiken. Verbind opnieuw om je aan te melden.`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;
-    const items = list([...tafs, ...(n > 0 ? [n === 1 ? "1 taf die je niet ziet" : `${n} tafs die je niet ziet`] : [])]);
+    const items = list([...tafs, ...(n > 0 ? [n === 1 ? "1 taf dat je niet ziet" : `${n} tafs die je niet ziet`] : [])]);
     return `${app} is weer verbonden als ${account}. ${all === 1 ? "Dit taf gebruikt" : "Deze tafs gebruiken"} het nu: ${items}. Is dit niet het juiste account, trek dan de toegang in bij ‘Apps koppelen’ en koppel het juiste.`;
   },
   connect_not_needed: (taf: string) => `${taf} gebruikt deze app niet. Coach kan hem voor ${taf} instellen.`,
