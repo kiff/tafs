@@ -232,7 +232,7 @@ enum ChromePairing {
         "dashlane.com",
         "keepersecurity.com",
         "nordpass.com",
-        "proton.me",
+        "pass.proton.me",
         "coinbase.com",
         "binance.com",
         "kraken.com",

@@ -113,10 +113,11 @@ const BLOCKED = {
   "crypto and wallets": ["pro.coinbase.com", "metamask.io", "www.ledger.com"],
   adult: ["www.pornhub.com", "onlyfans.com", "free-porn.example"],
   pirated: ["thepiratebay.org", "z-lib.org", "nyaa.si"],
-  "password managers": ["vault.bitwarden.com", "my.1password.com", "www.lastpass.com"],
+  "password managers": ["vault.bitwarden.com", "my.1password.com", "www.lastpass.com", "pass.proton.me"],
 };
 const OPEN_UNDER_THE_CARD = {
-  mail: ["mail.google.com", "outlook.office.com"],
+  // Proton Mail is mail: only Proton Pass, its password manager, is on the list.
+  mail: ["mail.google.com", "outlook.office.com", "mail.proton.me"],
   health: ["www.nhs.uk", "ameli.fr", "mychart.com", "health.example"],
   government: ["impots.gouv.fr", "www.gov.uk", "www.irs.gov", "service.gouv.fr"],
 };

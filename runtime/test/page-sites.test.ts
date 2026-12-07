@@ -47,10 +47,10 @@ describe("the sites Coach never reads a page from, at tafs cloud", () => {
       "crypto and wallets": ["pro.coinbase.com", "metamask.io"],
       adult: ["www.pornhub.com", "free-porn.example"],
       pirated: ["thepiratebay.org", "z-lib.org"],
-      "password managers": ["vault.bitwarden.com", "my.1password.com"],
+      "password managers": ["vault.bitwarden.com", "my.1password.com", "pass.proton.me"],
     };
     const open: Record<string, string[]> = {
-      mail: ["mail.google.com", "outlook.office.com"],
+      mail: ["mail.google.com", "outlook.office.com", "mail.proton.me"],
       health: ["www.nhs.uk", "ameli.fr", "mychart.com"],
       government: ["impots.gouv.fr", "www.gov.uk", "www.irs.gov"],
     };

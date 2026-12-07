@@ -12,7 +12,7 @@ const IDEOGRAPHIC_DOTS = /[。．｡]/g;
 export const SENSITIVE = Object.freeze({
   sites: [
     // password managers: no sign-in, ever
-    "1password.com", "lastpass.com", "bitwarden.com", "dashlane.com", "keepersecurity.com", "nordpass.com", "proton.me",
+    "1password.com", "lastpass.com", "bitwarden.com", "dashlane.com", "keepersecurity.com", "nordpass.com", "pass.proton.me",
     // crypto: wallets and exchanges
     "coinbase.com", "binance.com", "kraken.com", "metamask.io", "blockchain.com", "crypto.com", "ledger.com", "bitstamp.net",
     // payments and money accounts
