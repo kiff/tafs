@@ -944,7 +944,7 @@ stack).
 string `java.net.URI` doesn't parse (a backslash, a space, a tab) never opens.
 
 **More** (`common.more`) reads the next page while tafs cloud names one, never by a count. An item already drawn that
-comes back on it is left out, so no id is drawn twice. One read runs at a time.
+comes back on it is left out, so no id is drawn twice. One read runs at a time. The Activity reads the first page once as it opens (`TafActivityList`), never the panel itself: it's a lazy item, and scrolling it away and back must not read page 1 again over the pages More read.
 
 Reading is lenient:
 - A 404 is no items, and nothing is drawn.

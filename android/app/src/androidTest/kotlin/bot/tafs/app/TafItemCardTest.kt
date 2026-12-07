@@ -95,8 +95,8 @@ class TafItemCardTest {
     rule.onNodeWithText("Lisbon, 12–15 December").assertIsDisplayed()
     rule.onNodeWithTag(ITEMS_MORE).performClick()
     rule.waitForIdle()
-    // The first page on opening, then the next one.
-    assertEquals(listOf(false, true), asked)
+    // The panel reads only More: the first page is the Activity's to read, once as it opens.
+    assertEquals(listOf(true), asked)
   }
 
   @Test fun noNextNoMoreAndNoItemsNothingDrawn() {

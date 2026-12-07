@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -56,11 +55,11 @@ internal const val ITEM_QUOTE = "item-quote"
 /**
  * What a taf made and keeps up to date, on its Activity: one generic card each ([TafItemCardView]), newest change first, drawn
  * from what tafs cloud served and nothing else, as the iPhone's, the Mac's and Windows' panels; More while tafs cloud names a next
- * page. Where tafs cloud keeps none, nothing is drawn.
+ * page. Where tafs cloud keeps none, nothing is drawn. It reads nothing on its own: the Activity reads the first page once as it
+ * opens ([TafActivityList]), so scrolling this lazy item away and back never reads page 1 again over the pages More read.
  */
 @Composable
 internal fun TafItemsPanel(tafId: String, load: suspend (String, Boolean) -> Unit) {
-  LaunchedEffect(tafId) { load(tafId, false) }
   val kept = LocalTafItems.current[tafId] ?: return
   if (kept.items.isEmpty() && kept.next == null) return
   val scope = rememberCoroutineScope()

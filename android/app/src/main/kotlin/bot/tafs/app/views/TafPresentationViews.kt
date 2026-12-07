@@ -222,6 +222,8 @@ internal fun TafActivityList(taf: Taf, state: AppState, actions: TafActions, sel
   val key = "${taf.id}:$filter:$selection"; val cache = state.activityPages[key]
   val list = rememberLazyListState(); val scope = rememberCoroutineScope()
   LaunchedEffect(taf.id, filter, selection) { actions.loadActivity(taf.id, filter, false, selection) }
+  // Its items' first page, once as the Activity opens: never from the lazy item, which leaves and returns as the list scrolls.
+  LaunchedEffect(taf.id) { if (state.mode == Mode.kiff && taf.cloudId != null) actions.loadItems(taf.id, false) }
   val next = cache?.pages?.lastOrNull()?.nextCursor
   val atEnd by remember { derivedStateOf { (list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= list.layoutInfo.totalItemsCount - 3 } }
   // Asked again once a load ends: reaching the end while the first page refreshes would otherwise never ask for the next one.
