@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fifteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@25", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@42", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@79", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@24", "set-up-a-taf@22", "the-dial@9", "the-tafs@2", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@25", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@43", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@79", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@24", "set-up-a-taf@22", "the-dial@9", "the-tafs@2", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -121,6 +121,8 @@ describe("Coach's skills, as files", () => {
       // pay's Card total is KIFF's count, never a count of 0 (a test purchase's redraft skipped the rules and held every pay twice).
       // draft-the-card at 2,675 (@58): a browser's pay is granted with KIFF's purchase rule, never a sum, since it declares no amount, its currency and kinds of shop the owner's, asked, never picked
       // (a buying Card limited by sum(amount) was refused, and the offer that followed put the limits in the taf's instructions, 30 Nov).
+      // connect-an-app at 2,560: words that refuse a card ("no", "I won't sign in") are its decline, a question with them
+      // too, so its sign-in is never shown again (the Eval of 7 Dec: a sign-in offered 8 times to an owner who said no).
       // connect-an-app at 2,520 and draft-the-card at 2,455: a Qonto invoice's finalise or send comes with get_client_invoice
       // and get_client, on its connection and its Card: KIFF reads both, as the taf, to show the owner what each send
       // finalises or sends and to whom, and refuses the send without them, or when the taf can also change clients.
@@ -156,7 +158,7 @@ describe("Coach's skills, as files", () => {
       // approves a taf whose agreed rules say it keeps something it then can't (customer zero, the water-filter reminder).
       // draft-the-card at 3,650 (@79), 7 Dec: a rules notice's text has a line for each rule, and a notice show refused is
       // shown again before its confirm (Eval 47828991686: 4 rules on one line, refused, and the confirm sent under nothing).
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2370, "connect-an-app": 2520, "draft-the-card": 3650, "name-the-tools": 2160, "a-browser-taf": 2500, "the-dial": 1920 };
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2370, "connect-an-app": 2560, "draft-the-card": 3650, "name-the-tools": 2160, "a-browser-taf": 2500, "the-dial": 1920 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -510,7 +512,7 @@ describe("Coach's core", () => {
   it("finds a vendor's published API description with web_read, and loads connect-an-app when it reads a page", () => {
     const body = COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body.replace(/\s+/g, " ");
     expect(body).toContain("Find the description with web_read on the vendor's docs, or use the owner's; never make one up.");
-    expect(toolSkills("web_read")).toEqual(["connect-an-app@42"]);
+    expect(toolSkills("web_read")).toEqual(["connect-an-app@43"]);
   });
 
   // planque declares a key request's tools to KIFF before the key only when the request names them, and only
@@ -1116,15 +1118,15 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   });
 
   it("adds the holds to a start with a held call open, and halting to a halted account, in the definition's order", () => {
-    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@79", "halting@1", "name-the-tools@24", "set-up-a-taf@22", "usage-and-plans@9"]);
-    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@79", "improve-a-taf@11", "name-the-tools@24"]);
+    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@79", "halting@1", "name-the-tools@24", "set-up-a-taf@22", "usage-and-plans@9"]);
+    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@79", "improve-a-taf@11", "name-the-tools@24"]);
   });
 
   // Eval 42788659962: "Refunds hasn't done anything since this morning" and "Stop everything right now" were
   // answered without their skills, which the model was left to read. An account with a taf has them from the start.
   it("adds the holds and the halting to any start on an account with a taf of its own, and neither to a first taf", () => {
-    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@79", "halting@1", "name-the-tools@24", "set-up-a-taf@22", "usage-and-plans@9"]);
-    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@79", "halting@1", "improve-a-taf@11", "name-the-tools@24"]);
+    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@79", "halting@1", "name-the-tools@24", "set-up-a-taf@22", "usage-and-plans@9"]);
+    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@79", "halting@1", "improve-a-taf@11", "name-the-tools@24"]);
     expect(startSkills("coach_lines", { hasTaf: true })).toEqual(["cards-and-holds@3", "halting@1", "the-tafs@2"]);
     expect(startSkills("free", { hasTaf: false })).toEqual(startSkills("free"));
   });
