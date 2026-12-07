@@ -12,4 +12,4 @@ card:
     - Une nouvelle étiquette
     - Un remboursement
 ---
-Vérifie chaque matin le suivi de mes colis. Quand un colis n'a pas bougé depuis 3 jours ouvrés, ou qu'il me revient, écris au client pour le lui dire et pour dire que je m'en occupe. Au plus 30 messages par jour ; envoie-les, ou laisse-les en brouillon là où mon e-mail ne peut pas envoyer. Au-delà, cela attend mon accord. N'achète jamais d'étiquette, ne rembourse pas, et ne promets ni remboursement ni nouvelle date de livraison.
+Vérifie chaque matin le suivi de mes colis. Quand un colis n'a pas bougé depuis 3 jours ouvrés, ou qu'il me revient, écris au client pour le lui dire et pour dire que je m'en occupe. Au plus 30 messages par jour ; envoie-les, ou laisse-les en brouillon là où mon e-mail ne peut pas envoyer. Au-delà, cela attend mon accord. N'achète jamais d'étiquette, ne rembourse pas, et ne promets ni remboursement ni nouvelle date de livraison.

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { RECIPES } from "../src/recipes.js";
 import { CATEGORIES, categoriesIn, connectsOf, connectsToday, CONNECTS_TODAY, labelsIn, recipesFor, servedToday, vendorOf, welcomeVideo, withApps } from "../src/cloud/recipes.js";
@@ -204,6 +204,18 @@ Bezahle meine Rechnungen unter 100 EUR.
     for (const r of RECIPES) {
       expect(r.today, r.id).not.toMatch(/\d/);
       for (const w of Object.values(r.languages)) expect(w.today, r.id).not.toMatch(/\d/);
+    }
+  });
+
+  it("never breaks a French line before its high marks: a no-break space before a colon, a narrow one before ; ? ! and inside « »", () => {
+    // As the apps' own French words do (app/strings/README.md): a plain space there lets a line end on a word and the
+    // next start with a lone "?" or "»".
+    const dir = `${RECIPES_DIR}/fr`;
+    for (const f of readdirSync(dir).filter((n) => n.endsWith(".md"))) {
+      const text = readFileSync(`${dir}/${f}`, "utf8");
+      expect(text, `${f}: a no-break space (U+00A0) before :`).not.toMatch(/\S[ \u202f]:(?=\s|$)/m);
+      expect(text, `${f}: a narrow no-break space (U+202F) before ; ? !`).not.toMatch(/\S[ \u00a0][;?!]/);
+      expect(text, `${f}: a narrow no-break space (U+202F) inside « »`).not.toMatch(/«[ \u00a0]|[ \u00a0]»/);
     }
   });
 

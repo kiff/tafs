@@ -2,7 +2,7 @@
 title: Relancer les factures impayées
 headline: Soyez payé sans relancer.
 today: Les mauvais payeurs restent en retard jusqu'à ce que quelqu'un trouve le temps de les relancer.
-line: Relance les clients pour les factures en retard selon un calendrier et indique qui n'a pas payé ; ne déplace aucun argent.
+line: Relance les clients pour les factures en retard selon un calendrier et indique qui n'a pas payé ; ne déplace aucun argent.
 sample:
   - Quatre factures sont en retard et toujours ouvertes. J'ai rédigé une relance pour chacune et je n'ai rien envoyé.
   - Personne n'a plus de 30 jours de retard. Les plus anciennes factures étaient dues il y a 22 jours.
@@ -17,10 +17,10 @@ guide:
   - - You see: La tâche ne modifie jamais une facture et ne propose jamais d'avoir ni de remise, et elle vous demande d'abord avant d'envoyer plus de 20 relances dans une journée.
   - Approuver la Card
   - - Do: Approuvez la Card.
-  - - You see: La Card : ce que la tâche fait seule, ce qu'elle vous demande d'abord et ce qu'elle ne fait jamais.
+  - - You see: La Card : ce que la tâche fait seule, ce qu'elle vous demande d'abord et ce qu'elle ne fait jamais.
   - Lancer
   - - Do: Ouvrez la conversation de la tâche et demandez-lui de se lancer.
-  - - You see: Combien de factures sont en retard, une relance rédigée pour chacune et qui a plus de 30 jours de retard. Rien n'est envoyé : aucune appli de messagerie n'est connectée.
+  - - You see: Combien de factures sont en retard, une relance rédigée pour chacune et qui a plus de 30 jours de retard. Rien n'est envoyé : aucune appli de messagerie n'est connectée.
 card:
   allows:
     - Relances jusqu'à 20 par jour, au plus une par semaine et par facture
