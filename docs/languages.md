@@ -57,7 +57,7 @@ The same as English: plain, short, specific. Say what happened and what the pers
 | Spanish | `es` | tú | Neutral Spanish, understood in Spain and Latin America. |
 | Italian | `it` | tu | Informal, as business apps in Italian do. |
 | Portuguese | `pt` | você | European Portuguese (`pt-PT`), decided: the customers are in Europe. Brazil reads its own regional variant, `pt-BR` (below, "Regional variants"). |
-| Dutch | `nl` | je | Informal, as Dutch apps do. |
+| Dutch | `nl` | je | Informal, as Dutch apps do. A taf is neuter: *het* taf, *elk*, *dit*, *dat* and *welk* taf, "een *ander* taf", and *het* or *dat* when a line refers back to it. |
 | Polish | `pl` | Ty | Buttons in the infinitive or imperative, sentences addressing Ty. |
 
 **A time with a weekday** reads as each language says "at" it: "Done at Fri 09:00", "Erledigt am Fr. um 09:00",
