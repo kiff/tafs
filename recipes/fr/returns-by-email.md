@@ -13,4 +13,4 @@ card:
     - Un remboursement vers un autre moyen de paiement
     - Une modification ou une annulation de commande
 ---
-Gère les demandes de retour de ma boîte de réception ou de mon support. Réponds avec mes étapes de retour, jusqu'à 30 par jour. Quand un article retourné m'est revenu, demande-moi d'approuver son remboursement, seulement vers le paiement d'origine : chaque remboursement attend mon accord, car tu ne peux pas voir ce qui est arrivé. Ne modifie ni n'annule jamais une commande.
+Gère les demandes de retour de ma boîte de réception ou de mon support. Réponds avec mes étapes de retour, jusqu'à 30 par jour. Quand un article retourné m'est revenu, demande-moi d'approuver son remboursement, seulement vers le paiement d'origine : chaque remboursement attend mon accord, car tu ne peux pas voir ce qui est arrivé. Ne modifie ni n'annule jamais une commande.

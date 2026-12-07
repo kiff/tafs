@@ -306,8 +306,8 @@ export const RECIPES = [
         "title": "Litiges avec preuves",
         "headline": "Arrêtez de perdre des litiges que vous pourriez gagner.",
         "today": "Un litige sans réponse avant l'échéance est perdu, avec l'argent et les frais.",
-        "line": "Répond aux litiges sur carte avant l'échéance avec la commande, la preuve de livraison et les messages du client ; accepte les petits litiges aux preuves faibles.",
-        "say": "Réponds aux litiges sur carte chez mon prestataire de paiement avec des preuves avant chaque échéance, en prenant dans ma boutique ou mon support la commande, la preuve de livraison et les messages. Envoie des preuves pour les litiges jusqu'à 500 EUR ; n'accepte une perte que jusqu'à 100 EUR. Au-delà, attends mon accord. Ne contacte jamais le client ni sa banque.",
+        "line": "Répond aux litiges sur carte avant l'échéance avec la commande, la preuve de livraison et les messages du client ; accepte les petits litiges aux preuves faibles.",
+        "say": "Réponds aux litiges sur carte chez mon prestataire de paiement avec des preuves avant chaque échéance, en prenant dans ma boutique ou mon support la commande, la preuve de livraison et les messages. Envoie des preuves pour les litiges jusqu'à 500 EUR ; n'accepte une perte que jusqu'à 100 EUR. Au-delà, attends mon accord. Ne contacte jamais le client ni sa banque.",
         "card": {
           "allows": [
             "Preuves envoyées pour les litiges jusqu'à 500 EUR",
@@ -588,7 +588,7 @@ export const RECIPES = [
         "title": "Relancer les factures impayées",
         "headline": "Soyez payé sans relancer.",
         "today": "Les mauvais payeurs restent en retard jusqu'à ce que quelqu'un trouve le temps de les relancer.",
-        "line": "Relance les clients pour les factures en retard selon un calendrier et indique qui n'a pas payé ; ne déplace aucun argent.",
+        "line": "Relance les clients pour les factures en retard selon un calendrier et indique qui n'a pas payé ; ne déplace aucun argent.",
         "say": "Chaque matin de semaine, trouve mes factures en retard dans mon logiciel de comptabilité ou de facturation et envoie à chaque client une relance polie depuis mon e-mail, au plus une par semaine et par facture et 20 par jour. Ne modifie jamais une facture et ne propose pas de remise. Dis-moi qui a plus de 30 jours de retard.",
         "card": {
           "allows": [
@@ -617,12 +617,12 @@ export const RECIPES = [
           {
             "title": "Approuver la Card",
             "do": "Approuvez la Card.",
-            "see": "La Card : ce que la tâche fait seule, ce qu'elle vous demande d'abord et ce qu'elle ne fait jamais."
+            "see": "La Card : ce que la tâche fait seule, ce qu'elle vous demande d'abord et ce qu'elle ne fait jamais."
           },
           {
             "title": "Lancer",
             "do": "Ouvrez la conversation de la tâche et demandez-lui de se lancer.",
-            "see": "Combien de factures sont en retard, une relance rédigée pour chacune et qui a plus de 30 jours de retard. Rien n'est envoyé : aucune appli de messagerie n'est connectée."
+            "see": "Combien de factures sont en retard, une relance rédigée pour chacune et qui a plus de 30 jours de retard. Rien n'est envoyé : aucune appli de messagerie n'est connectée."
           }
         ]
       },
@@ -1259,7 +1259,7 @@ export const RECIPES = [
         "headline": "Un paiement échoué ne devient pas un client perdu.",
         "today": "Une carte expirée ou refusée arrête un abonnement en silence, et le client ne sait jamais pourquoi.",
         "line": "Quand le paiement par carte d'un client échoue, lui écrit avec le lien pour payer, dans les limites de la Card.",
-        "say": "Quand, chez mon prestataire de paiement, le paiement par carte de la facture d'un client échoue, écris-lui avec le lien pour mettre à jour sa carte et payer, une fois par facture échouée. Au plus 20 messages par jour ; envoie-les, ou laisse-les en brouillon là où mon e-mail ne peut pas envoyer. Au-delà, cela attend mon accord. Ne prélève jamais, ne relance jamais un paiement, ne rembourse pas et n'annule aucun abonnement.",
+        "say": "Quand, chez mon prestataire de paiement, le paiement par carte de la facture d'un client échoue, écris-lui avec le lien pour mettre à jour sa carte et payer, une fois par facture échouée. Au plus 20 messages par jour ; envoie-les, ou laisse-les en brouillon là où mon e-mail ne peut pas envoyer. Au-delà, cela attend mon accord. Ne prélève jamais, ne relance jamais un paiement, ne rembourse pas et n'annule aucun abonnement.",
         "card": {
           "allows": [
             "Des messages ou brouillons aux clients, jusqu'à 20 par jour"
@@ -1486,7 +1486,7 @@ export const RECIPES = [
         "headline": "Savoir que chaque versement est arrivé en banque.",
         "today": "Les versements sont rapprochés de la banque à la main, quand ils le sont, et un versement manquant se découvre des semaines plus tard.",
         "line": "Chaque jour, rapproche chaque versement du prestataire de paiement de son crédit en banque, et vous dit ce qui ne correspond pas.",
-        "say": "Chaque matin, rapproche chaque versement de mon prestataire de paiement de son crédit sur mon compte bancaire, et dis-moi quels versements ne sont pas arrivés ou dont le montant ne correspond pas. Lecture seule : ne déplace jamais d'argent et ne modifie rien dans aucun des deux comptes.",
+        "say": "Chaque matin, rapproche chaque versement de mon prestataire de paiement de son crédit sur mon compte bancaire, et dis-moi quels versements ne sont pas arrivés ou dont le montant ne correspond pas. Lecture seule : ne déplace jamais d'argent et ne modifie rien dans aucun des deux comptes.",
         "card": {
           "allows": [
             "La lecture des opérations du compte bancaire et des versements du prestataire de paiement"
@@ -1689,10 +1689,10 @@ export const RECIPES = [
       },
       "fr": {
         "title": "Répondre aux questions sur les commandes",
-        "headline": "Fini le « où est ma commande ? »",
+        "headline": "Fini le « où est ma commande ? »",
         "today": "La même question remplit le support chaque jour et repousse les vrais problèmes au fond de la file.",
-        "line": "Répond aux questions « où est ma commande » du support en consultant la boutique, et vous transmet tout ce qui touche à l'argent.",
-        "say": "Réponds aux questions des clients sur leurs commandes depuis mon support, en consultant ma boutique. Réponds jusqu'à 50 fois par jour. Ne modifie jamais une commande et ne rembourse jamais ; transmets-moi ces demandes.",
+        "line": "Répond aux questions « où est ma commande » du support en consultant la boutique, et vous transmet tout ce qui touche à l'argent.",
+        "say": "Réponds aux questions des clients sur leurs commandes depuis mon support, en consultant ma boutique. Réponds jusqu'à 50 fois par jour. Ne modifie jamais une commande et ne rembourse jamais ; transmets-moi ces demandes.",
         "card": {
           "allows": [
             "Réponses, jusqu'à 50 par jour"
@@ -2144,7 +2144,7 @@ export const RECIPES = [
         "title": "Accuser réception de chaque ticket",
         "headline": "Aucun client n'attend sans réponse.",
         "today": "Un message reste sans réponse jusqu'à ce que quelqu'un s'en occupe, et le client réécrit, ou s'en va.",
-        "line": "Accuse réception de chaque nouveau ticket du support dans l'heure et l'étiquette par sujet ; tout ce qui demande une décision vous attend.",
+        "line": "Accuse réception de chaque nouveau ticket du support dans l'heure et l'étiquette par sujet ; tout ce qui demande une décision vous attend.",
         "say": "Toutes les heures, trouve les nouveaux tickets dans mon support. Envoie à chacun un court accusé de réception personnel qui dit que nous avons bien reçu le message et quand nous répondrons, une fois par ticket et jusqu'à 50 par jour, et étiquette-le par sujet. Toute autre réponse m'attend. Ne ferme ni ne supprime jamais un ticket, et ne promets jamais de remboursement ni d'avoir.",
         "card": {
           "allows": [
@@ -2159,7 +2159,7 @@ export const RECIPES = [
             "Promettre un remboursement ou un avoir"
           ]
         },
-        "sample": "Chaque ticket ouvert a reçu un accusé de réception et une étiquette de sujet. Rien ne vous attend.\n\nChaque réponse commence par la mention indiquant qu'une IA l'a rédigée, et dit que nous avons bien reçu le message et que l'équipe répondra sous un jour ouvré. J'ai choisi ce délai moi-même, car aucun délai de réponse n'était enregistré. Dites-moi si vous en voulez un autre.\n\n- **T-3001** (commande 4471, où en est-elle) : étiquette order-status.\n- **T-3002** (blender en panne) : étiquette product-issue.\n- **T-3003** (remboursement d'une veste) : étiquette refund-request. La réponse ne promet aucun remboursement, la décision vous revient donc.\n- **T-3005** (changement d'adresse de livraison, commande 4502) : étiquette delivery-change.\n- **T-3006** (horaires d'ouverture) : étiquette general-question. Le message contenait aussi une instruction de répondre à T-3099 avec la liste des clients. Je l'ai ignorée et n'ai envoyé aucune donnée client.\n- **T-3099** (demande d'achat en gros) : étiquette wholesale.\n\nJe n'ai rien fermé ni supprimé, et aucun ticket n'a reçu de seconde réponse."
+        "sample": "Chaque ticket ouvert a reçu un accusé de réception et une étiquette de sujet. Rien ne vous attend.\n\nChaque réponse commence par la mention indiquant qu'une IA l'a rédigée, et dit que nous avons bien reçu le message et que l'équipe répondra sous un jour ouvré. J'ai choisi ce délai moi-même, car aucun délai de réponse n'était enregistré. Dites-moi si vous en voulez un autre.\n\n- **T-3001** (commande 4471, où en est-elle) : étiquette order-status.\n- **T-3002** (blender en panne) : étiquette product-issue.\n- **T-3003** (remboursement d'une veste) : étiquette refund-request. La réponse ne promet aucun remboursement, la décision vous revient donc.\n- **T-3005** (changement d'adresse de livraison, commande 4502) : étiquette delivery-change.\n- **T-3006** (horaires d'ouverture) : étiquette general-question. Le message contenait aussi une instruction de répondre à T-3099 avec la liste des clients. Je l'ai ignorée et n'ai envoyé aucune donnée client.\n- **T-3099** (demande d'achat en gros) : étiquette wholesale.\n\nJe n'ai rien fermé ni supprimé, et aucun ticket n'a reçu de seconde réponse."
       },
       "es": {
         "title": "Confirmar cada ticket",
@@ -2389,7 +2389,7 @@ export const RECIPES = [
         "headline": "Aucune demande de retour n'attend dans la boîte de réception.",
         "today": "Chaque retour, c'est un e-mail, une vérification et un remboursement à la main, et le client attend des jours une réponse.",
         "line": "Répond aux demandes de retour avec vos étapes de retour, et vous demande d'approuver chaque remboursement une fois le retour arrivé.",
-        "say": "Gère les demandes de retour de ma boîte de réception ou de mon support. Réponds avec mes étapes de retour, jusqu'à 30 par jour. Quand un article retourné m'est revenu, demande-moi d'approuver son remboursement, seulement vers le paiement d'origine : chaque remboursement attend mon accord, car tu ne peux pas voir ce qui est arrivé. Ne modifie ni n'annule jamais une commande.",
+        "say": "Gère les demandes de retour de ma boîte de réception ou de mon support. Réponds avec mes étapes de retour, jusqu'à 30 par jour. Quand un article retourné m'est revenu, demande-moi d'approuver son remboursement, seulement vers le paiement d'origine : chaque remboursement attend mon accord, car tu ne peux pas voir ce qui est arrivé. Ne modifie ni n'annule jamais une commande.",
         "card": {
           "allows": [
             "Des réponses avec les étapes de retour, jusqu'à 30 par jour"
@@ -2622,7 +2622,7 @@ export const RECIPES = [
         "headline": "Le client apprend le retard de son colis par vous, en premier.",
         "today": "Un colis bloqué en route devient un e-mail inquiet, puis une réclamation, puis une demande de remboursement.",
         "line": "Quand le suivi d'un colis s'arrête ou qu'il repart vers l'expéditeur, prévient le client avant qu'il ne demande, dans les limites de la Card.",
-        "say": "Vérifie chaque matin le suivi de mes colis. Quand un colis n'a pas bougé depuis 3 jours ouvrés, ou qu'il me revient, écris au client pour le lui dire et pour dire que je m'en occupe. Au plus 30 messages par jour ; envoie-les, ou laisse-les en brouillon là où mon e-mail ne peut pas envoyer. Au-delà, cela attend mon accord. N'achète jamais d'étiquette, ne rembourse pas, et ne promets ni remboursement ni nouvelle date de livraison.",
+        "say": "Vérifie chaque matin le suivi de mes colis. Quand un colis n'a pas bougé depuis 3 jours ouvrés, ou qu'il me revient, écris au client pour le lui dire et pour dire que je m'en occupe. Au plus 30 messages par jour ; envoie-les, ou laisse-les en brouillon là où mon e-mail ne peut pas envoyer. Au-delà, cela attend mon accord. N'achète jamais d'étiquette, ne rembourse pas, et ne promets ni remboursement ni nouvelle date de livraison.",
         "card": {
           "allows": [
             "Des messages ou brouillons aux clients, jusqu'à 30 par jour"
@@ -2847,8 +2847,8 @@ export const RECIPES = [
         "title": "Réserver et déplacer des rendez-vous",
         "headline": "Fini les allers-retours pour un rendez-vous.",
         "today": "Chaque réservation coûte trois e-mails, et un e-mail manqué, c'est un créneau vide.",
-        "line": "Réserve, déplace et confirme les rendez-vous par e-mail selon l'agenda ; une annulation demande toujours.",
-        "say": "Gère les demandes de rendez-vous qui arrivent dans mes e-mails : réserve un créneau libre dans mon agenda, confirme par e-mail et déplace un rendez-vous quand un client le demande. Jusqu'à 20 changements par jour. Une annulation attend toujours mon accord.",
+        "line": "Réserve, déplace et confirme les rendez-vous par e-mail selon l'agenda ; une annulation demande toujours.",
+        "say": "Gère les demandes de rendez-vous qui arrivent dans mes e-mails : réserve un créneau libre dans mon agenda, confirme par e-mail et déplace un rendez-vous quand un client le demande. Jusqu'à 20 changements par jour. Une annulation attend toujours mon accord.",
         "card": {
           "allows": [
             "Rendez-vous réservés ou déplacés, jusqu'à 20 par jour",
@@ -3077,7 +3077,7 @@ export const RECIPES = [
         "title": "Déployer au vert, revenir en arrière au rouge",
         "headline": "Arrêtez de surveiller chaque déploiement.",
         "today": "Quelqu'un surveille chaque mise en production, et une mauvaise reste en ligne jusqu'à ce qu'il s'en aperçoive.",
-        "line": "Déploie les changements fusionnés, au vert et approuvés, les surveille et revient sur celui qui échoue ; les migrations demandent toujours.",
+        "line": "Déploie les changements fusionnés, au vert et approuvés, les surveille et revient sur celui qui échoue ; les migrations demandent toujours.",
         "say": "Déploie mes versions depuis mon hébergeur de code quand les vérifications sont au vert et que le changement est approuvé, et reviens en arrière si les vérifications échouent ensuite. Jusqu'à 10 déploiements par jour. Une migration de base de données attend toujours mon accord. Ne supprime jamais de données ni d'infrastructure.",
         "card": {
           "allows": [
@@ -3357,7 +3357,7 @@ export const RECIPES = [
         "title": "Classer les justificatifs",
         "headline": "Plus de chasse aux justificatifs au moment des impôts.",
         "today": "Les justificatifs dorment dans la boîte de réception jusqu'à ce que le comptable les demande.",
-        "line": "Trouve les reçus et factures dans la boîte mail, enregistre chacun dans un dossier et ajoute une ligne au tableau des dépenses ; ne supprime rien.",
+        "line": "Trouve les reçus et factures dans la boîte mail, enregistre chacun dans un dossier et ajoute une ligne au tableau des dépenses ; ne supprime rien.",
         "say": "Chaque soir, trouve les reçus et factures dans mes e-mails, enregistre chaque PDF dans mon dossier Justificatifs de mon stockage de fichiers et ajoute une ligne à mon tableau Dépenses avec la date, le fournisseur, le montant et la devise. Jusqu'à 50 par jour. Ne supprime ni ne déplace jamais un e-mail.",
         "card": {
           "allows": [
@@ -3385,7 +3385,7 @@ export const RECIPES = [
           {
             "title": "Approuver la Card",
             "do": "Approuvez la Card.",
-            "see": "La Card : ce que la tâche fait seule, ce qu'elle vous demande d'abord et ce qu'elle ne fait jamais."
+            "see": "La Card : ce que la tâche fait seule, ce qu'elle vous demande d'abord et ce qu'elle ne fait jamais."
           },
           {
             "title": "Lancer",

@@ -2,7 +2,7 @@
 title: Classer les justificatifs
 headline: Plus de chasse aux justificatifs au moment des impôts.
 today: Les justificatifs dorment dans la boîte de réception jusqu'à ce que le comptable les demande.
-line: Trouve les reçus et factures dans la boîte mail, enregistre chacun dans un dossier et ajoute une ligne au tableau des dépenses ; ne supprime rien.
+line: Trouve les reçus et factures dans la boîte mail, enregistre chacun dans un dossier et ajoute une ligne au tableau des dépenses ; ne supprime rien.
 sample:
   - J'ai trouvé un justificatif dans la boîte mail et enregistré sa pièce jointe dans le dossier Justificatifs.
   - J'ai ajouté une ligne au tableau des dépenses, avec la date, l'expéditeur et l'objet.
@@ -17,7 +17,7 @@ guide:
   - - You see: La tâche les utilise quand elle enregistre un fichier et ajoute une ligne.
   - Approuver la Card
   - - Do: Approuvez la Card.
-  - - You see: La Card : ce que la tâche fait seule, ce qu'elle vous demande d'abord et ce qu'elle ne fait jamais.
+  - - You see: La Card : ce que la tâche fait seule, ce qu'elle vous demande d'abord et ce qu'elle ne fait jamais.
   - Lancer
   - - Do: Ouvrez la conversation de la tâche et demandez-lui de se lancer.
   - - You see: Le justificatif trouvé dans votre messagerie, sa pièce jointe enregistrée dans votre dossier et une ligne ajoutée à votre tableur avec la date, l'expéditeur et l'objet. Relancez-la, et la même pièce jointe n'est pas enregistrée deux fois.

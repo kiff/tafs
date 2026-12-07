@@ -2,7 +2,7 @@
 title: Déployer au vert, revenir en arrière au rouge
 headline: Arrêtez de surveiller chaque déploiement.
 today: Quelqu'un surveille chaque mise en production, et une mauvaise reste en ligne jusqu'à ce qu'il s'en aperçoive.
-line: Déploie les changements fusionnés, au vert et approuvés, les surveille et revient sur celui qui échoue ; les migrations demandent toujours.
+line: Déploie les changements fusionnés, au vert et approuvés, les surveille et revient sur celui qui échoue ; les migrations demandent toujours.
 card:
   allows:
     - Déploiements, jusqu'à 10 par jour
