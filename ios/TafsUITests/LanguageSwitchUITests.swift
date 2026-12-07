@@ -108,7 +108,7 @@ final class LanguageSwitchUITests: TafsUITestCase {
     }
 
     /// Whether the root runs right to left: on the iPad, the sidebar's Account sits in the window's right half; on the iPhone,
-    /// the tab bar's first tab sits to the right of its last.
+    /// the bar's first item sits to the right of its last.
     @MainActor
     private func rootRunsRightToLeft(_ app: XCUIApplication) -> Bool {
         if iPad {
@@ -116,9 +116,11 @@ final class LanguageSwitchUITests: TafsUITestCase {
             XCTAssertTrue(account.waitForExistence(timeout: 10), "the bar's Account")
             return account.frame.midX > app.windows.firstMatch.frame.midX
         }
-        let tabs = app.tabBars.firstMatch.buttons
-        XCTAssertTrue(tabs.firstMatch.waitForExistence(timeout: 10), "the tab bar")
-        XCTAssertGreaterThan(tabs.count, 1, "more than one tab")
+        // The app's own bar (`TafsBar`): its items are named by their words, in the language shown, so they're found by
+        // the prefix; Account is the first in the bar's own order, Record the last.
+        let tabs = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bar.' AND identifier != 'bar.Coach'"))
+        XCTAssertTrue(tabs.firstMatch.waitForExistence(timeout: 10), "the bar")
+        XCTAssertGreaterThan(tabs.count, 1, "more than one item in the bar")
         return tabs.element(boundBy: 0).frame.midX > tabs.element(boundBy: tabs.count - 1).frame.midX
     }
 
