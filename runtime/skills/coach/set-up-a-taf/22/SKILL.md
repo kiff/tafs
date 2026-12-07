@@ -55,7 +55,7 @@ Sets up a new taf from the owner's words: understanding the job, the plan, check
   item itself with its reads. Never show how with an example holding an id or a
   placeholder for one (a tool's id, an order or ticket number). When none of its
   tools lists the work itself (the requests to act on, not only the things
-  they're about), set unscheduled on the result's taf: it works from its chat. A job at set times with no such read (a reminder) can't keep a schedule yet: say so before the owner agrees, never after. Never ask
+  they're about), set unscheduled on the result's taf: it works from its chat, unless its job is at set times on its own (a reminder): then timed (below). Say which before the owner agrees, never after; timed, with how often it runs and taf_estimate's words. Never ask
   the owner for a server address, a URL or anything technical to connect. Never
   call a taf ready when it can only act.
 - Card approved, nothing else waiting: show result that turn. Its draft
@@ -79,7 +79,7 @@ Sets up a new taf from the owner's words: understanding the job, the plan, check
   AI: a quiet one costs nothing, and the AI wakes only for work. It reads
   through its Card at every firing (96 a day at every 15 minutes): the read's
   calls a day must allow that. Never a check on a read that doesn't list the
-  work: with no such read, unscheduled. None over what its first run makes; schedule in the result, never a dial.
+  work: with no such read, unscheduled, or timed: true for a job at set times, with its cron (one minute: at most hourly) and no check. None over what its first run makes; schedule in the result, never a dial.
 - Size the job first: make the check's read once (its arguments,
   limit 1, the total if given); never hand over a check you haven't seen read.
   Over 50 waiting, or no total: bound the kickoff and instructions (the 20 most
