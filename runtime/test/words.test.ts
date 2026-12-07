@@ -14,6 +14,7 @@ import { END_SAID, endSaid } from "../src/cloud/drive.js";
 import { en } from "../src/cloud/words/en.js";
 import { requestOf, summaryOf, timeIn } from "../src/cloud/work.js";
 import type { Run } from "../src/cloud/agents.js";
+import { ITEM_LINES } from "../src/cloud/items-mcp.js";
 
 const NOW = new Date("2026-11-09T12:00:00Z");
 const run = (o: Partial<Run>): Run => ({ id: "r1", agent: "a", session: "s", trigger: "owner", status: "COMPLETED", cost_micro_usd: 0, turns: 1, created: "2026-11-09T10:00:00Z", updated: "2026-11-09T11:00:00Z", ...o });
@@ -184,6 +185,13 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     ja: ["cr_pct"], he: ["cr_pct"], ur: ["cr_pct"], // "80%" is written alike in Hebrew and Urdu too
     nl: ["cr_pct", "cr_credits", "cr_runs", "push_credits_title", "dial_open", "dial_app", "sheet_details", "brief_later"], // "credit", "run" are the Dutch terms in the glossary; "Open", "App", "Details" and "Later" are Dutch too
   };
+
+  it("names each item tool in English as the connect step's fallback does, so the two never drift", () => {
+    const w = en as Record<string, unknown>;
+    for (const [tool, line] of Object.entries(ITEM_LINES)) expect(w[`ct_${tool}`], tool).toBe(line);
+    const own = Object.keys(w).filter((k) => /^ct_tafs_\w+_items?$/.test(k)).map((k) => k.slice(3)).sort();
+    expect(own).toEqual(Object.keys(ITEM_LINES).sort());
+  });
 
   it("isn't English in another language: a line copied over untranslated would read the same", () => {
     // A partial language's lines not written yet read English on purpose; what it has written is checked as any other.
