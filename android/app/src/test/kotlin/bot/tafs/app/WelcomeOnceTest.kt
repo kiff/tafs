@@ -144,6 +144,21 @@ class WelcomeOnceTest {
     assertEquals(1, transport.requestsTo(route).size)
   }
 
+  /**
+   * 177's late welcome itself: the account's load (`GET /v1/me` first) takes 20 s, and the welcome is decided within 2 s of the
+   * session anyway, because its read starts before that load, not after it.
+   */
+  @Test fun aSlowAccountLoadDoesntHoldTheWelcome() = runTest {
+    transport.answer(route, 200, case("a person who hasn't seen it"))
+    transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","capabilities":["cards.manage"]}""")
+    transport.hold("GET /v1/me")
+    val m = testModel(transport = transport, secrets = secrets, clock = { t0.plusMillis(currentTime) }, start = false, scope = backgroundScope)
+    backgroundScope.launch { m.useSession("at_1", "t_01") }
+    advanceTimeBy(2_000)
+    assertEquals(Welcome.Show, m.welcome.value)
+    transport.release("GET /v1/me")
+  }
+
   /** Not kept by tafs cloud (a 503): the sheet still goes; it shows once more at the next sign-in, as tafs cloud says then. */
   @Test fun aLetsGoTafsCloudCouldntKeepStillClosesTheSheet() = runTest {
     transport.answer(route, 200, case("a person who hasn't seen it"))

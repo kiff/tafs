@@ -2467,6 +2467,12 @@ on the left.
   "→" left to right and "←" right to left. `RtlTest` refuses a caret or an arrow written in a view's string and a lone caret
   outside `Caret`. The shared words keep their carets as written ("3 tafs ›", "Account › Devices", "‹ Back"); in a
   right-to-left language `Res.s`/`Res.p` make every one "‹", pointing left (`Res.chevrons`), never in a value set into them.
+- **A Coach card's lines sit on the screen's side** (`inScreenDirection`): an access approval card's lines (KIFF's words,
+  `ProfileWordsLines`, the connection's text, what the fingerprint signs), a draft's Card lines (`DraftCardsView`), and a
+  question card's lines and its answer (`QuestionsCard`) take the screen's direction, never their own first letter. So
+  "Open a page: يفتح صفحات على aemet.es." reads right to left with its parts in order, and a site typed as an answer sits at the
+  right in Arabic, as an Arabic answer does (177 on an Arabic phone, 7 Dec). `RtlCardLinesTest` runs the shared rtl-lines flow's
+  `align` cases on them.
 - **Account's rows read in the screen's direction** (`Action`, `Value`): a row that is a Latin name alone ("Chrome") starts at
   the start of a right-to-left list, and a short value ("متوقف") never breaks mid-word beside a long label: the label wraps.
 - **What's drawn, slid or dragged by hand mirrors too** (`design/Directions`): Compose mirrors a layout, but not a

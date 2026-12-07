@@ -1,5 +1,6 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.inScreenDirection
 import bot.tafs.app.design.tapping
 import bot.tafs.app.model.Words
 import bot.tafs.app.drive.driveTyped
@@ -576,7 +577,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
   // (`rules first`), both answered by tafs cloud before any fingerprint: its line alone. Nothing was approved or failed, and
   // the grant's own text ("You're already signed in") would contradict it.
   if (answered != null && settled in CoachWords.NOTE_ALONE) {
-    Text(answered, style = scaled(14, FontWeight.Medium, Theme.dim), modifier = Modifier.testTag("asked-again-" + c.id))
+    Text(answered, style = scaled(14, FontWeight.Medium, Theme.dim).inScreenDirection(), modifier = Modifier.testTag("asked-again-" + c.id))
     return
   }
   if (answered != null) {
@@ -584,13 +585,13 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
     val signed = draft?.signedCard == true
     val line = CoachWords.answeredApproval(answered, c, grant?.text, draft?.label, cardSigned = signed)
     if (draft == null) {
-      Text(line, style = scaled(14, FontWeight.Medium, Theme.dim), maxLines = 1, overflow = TextOverflow.Ellipsis)
+      Text(line, style = scaled(14, FontWeight.Medium, Theme.dim).inScreenDirection(), maxLines = 1, overflow = TextOverflow.Ellipsis)
       return
     }
     var open by remember(c.id) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping { open = !open }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-      Text(bot.tafs.app.design.disclosure(open) + line, style = scaled(14, FontWeight.Medium, Theme.dim), maxLines = if (open) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
-      if (open) DraftCardsView(draft) else if (signed) draft.cardLines.flatten().forEach { Text(it, style = scaled(13, color = Theme.soft)) }
+      Text(bot.tafs.app.design.disclosure(open) + line, style = scaled(14, FontWeight.Medium, Theme.dim).inScreenDirection(), maxLines = if (open) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
+      if (open) DraftCardsView(draft) else if (signed) draft.cardLines.flatten().forEach { Text(it, style = scaled(13, color = Theme.soft).inScreenDirection()) }
     }
     return
   }
@@ -599,25 +600,25 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
     // A grant its vendor signed out reads as planque says it ("Signed out by Stripe · sign in again"), not as Coach titled it.
     // A taf with no app draws only tafs cloud's checked words, below: never a title the card came with.
     (grant?.takeIf { it.needsReconnect }?.statusWords ?: c.title.takeUnless { bot.tafs.app.app.AppModel.isNoAppCard(c) })
-      ?.let { Text(it, style = scaled(15, FontWeight.SemiBold, Theme.ink)) }
+      ?.let { Text(it, style = scaled(15, FontWeight.SemiBold, Theme.ink).inScreenDirection()) }
     when {
       state.approvalKeyLost -> ApprovalKeyLine()
-      !state.planqueReady -> Text(CoachWords.NOT_CONNECTABLE, style = scaled(14, color = Theme.soft))
+      !state.planqueReady -> Text(CoachWords.NOT_CONNECTABLE, style = scaled(14, color = Theme.soft).inScreenDirection())
       // A taf with no app: KIFF's draft and no grant, so there's no connection to draw, only its Card.
       bot.tafs.app.app.AppModel.isNoAppCard(c) -> NoAppApproval(c, draft, state, actions, busy, setup)
       // Still not drawable a minute after the phone began reading it again: said, with Try again, never "Reading…" for ever.
       grant == null && c.id in state.cardsNotRead ->
         DraftNotRead(Words.Connect.approveNotRead(why = state.connectionsError ?: Words.Error.onOurSide)) { actions.retryCards() }
-      grant == null -> Text(Words.Connect.readingAsks, style = scaled(14, color = Theme.soft))
+      grant == null -> Text(Words.Connect.readingAsks, style = scaled(14, color = Theme.soft).inScreenDirection())
       else -> {
         // Already connected, as tafs cloud marks it: its one line, then Its Card; the connection's text isn't asked again.
         val done = c.connection?.takeIf { it.done && it.words.isNotBlank() }
-        if (done != null) Text(done.words, style = scaled(14, FontWeight.Medium, Theme.ink))
+        if (done != null) Text(done.words, style = scaled(14, FontWeight.Medium, Theme.ink).inScreenDirection())
         // planque's own words for what it will do, never Coach's. An open approval's terms are the person's to read: blanked for
         // a drive, named only by its vendor (docs/drive.md).
         if (done == null) {
-          Text(grant.text, style = scaled(14, color = Theme.ink), modifier = Modifier.approvalTerms(grant.vendor))
-          Text(grant.vendor, style = scaled(13, color = Theme.dim, mono = true))
+          Text(grant.text, style = scaled(14, color = Theme.ink).inScreenDirection(), modifier = Modifier.approvalTerms(grant.vendor))
+          Text(grant.vendor, style = scaled(13, color = Theme.dim, mono = true).inScreenDirection())
         }
         // KIFF's words for the connection's profile, verbatim and in order (KIFF's profile contract, `kiff.words.v1`): what the owner's approval signs.
         val profiled = grant.request.profile != null
@@ -627,13 +628,13 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
           when {
             done != null -> Unit
             words != null -> ProfileWordsLines(words)
-            state.profileWordsErrors[grant.id] != null -> Text(state.profileWordsErrors.getValue(grant.id), style = scaled(13, color = Theme.no))
-            else -> Text(CoachWords.READING_KIFF_WORDS, style = scaled(13, color = Theme.soft))
+            state.profileWordsErrors[grant.id] != null -> Text(state.profileWordsErrors.getValue(grant.id), style = scaled(13, color = Theme.no).inScreenDirection())
+            else -> Text(CoachWords.READING_KIFF_WORDS, style = scaled(13, color = Theme.soft).inScreenDirection())
           }
         }
         grant.terms?.takeIf { it.isNotEmpty() && done == null }?.let { terms ->
-          Text(if (details) Words.Coach.detailsOpen else Words.Coach.detailsClosed, style = scaled(13, FontWeight.Medium, Theme.dim), modifier = Modifier.heightIn(min = 36.dp).tapping { details = !details })
-          if (details) Column(Modifier.approvalTerms(grant.vendor)) { terms.forEach { Text(it, style = scaled(12, color = Theme.soft, mono = true)) } }
+          Text(if (details) Words.Coach.detailsOpen else Words.Coach.detailsClosed, style = scaled(13, FontWeight.Medium, Theme.dim).inScreenDirection(), modifier = Modifier.heightIn(min = 36.dp).tapping { details = !details })
+          if (details) Column(Modifier.approvalTerms(grant.vendor)) { terms.forEach { Text(it, style = scaled(12, color = Theme.soft, mono = true).inScreenDirection()) } }
         }
         // What this fingerprint covers is tafs cloud's to say (`signs`): the app learns the step only after the tap.
         // - It signs the Card: KIFF's own lines (its limits, what it never does) stay on screen until the fingerprint, connected
@@ -651,23 +652,23 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
                 draft != null -> DraftCardsView(draft)
                 // KIFF didn't give the draft: why, and Try again; Approve still waits, since the fingerprint signs its lines.
                 state.draftErrors[c.draft] != null -> DraftNotRead(state.draftErrors.getValue(c.draft)) { actions.loadDraft(c.draft) }
-                else -> Text(CoachWords.READING_KIFF_WORDS, style = scaled(13, color = Theme.soft))
+                else -> Text(CoachWords.READING_KIFF_WORDS, style = scaled(13, color = Theme.soft).inScreenDirection())
               }
             }
             c.signs?.words?.isNotBlank() == true -> {
-              Text(c.signs!!.words!!, style = scaled(13, FontWeight.Medium, Theme.dim))
-              draft?.cardLines?.flatten()?.forEach { Text(it, style = scaled(13, color = Theme.dim.copy(alpha = 0.7f))) }
+              Text(c.signs!!.words!!, style = scaled(13, FontWeight.Medium, Theme.dim).inScreenDirection())
+              draft?.cardLines?.flatten()?.forEach { Text(it, style = scaled(13, color = Theme.dim.copy(alpha = 0.7f)).inScreenDirection()) }
             }
           }
         } else if (c.draft == null && c.signs?.card != true && done == null) {
           // An app's first sign-in has no draft yet (a Card is drafted over the tools it brings): tafs cloud's words still say a
           // Card comes next ("Its Card: you approve it next"), so the owner knows a second approval follows.
-          c.signs?.words?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, FontWeight.Medium, Theme.dim)) }
+          c.signs?.words?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, FontWeight.Medium, Theme.dim).inScreenDirection()) }
         }
         // A sign-in that asks for more than the job, said above the buttons, in tafs cloud's words (docs/chat.md).
         c.wider?.let { WiderLine(it) }
         if (!grant.digestMatches) {
-          Text(CoachWords.DIGEST_MISMATCH, style = scaled(13, color = Theme.no))
+          Text(CoachWords.DIGEST_MISMATCH, style = scaled(13, color = Theme.no).inScreenDirection())
         } else {
           val biometry = LocalBiometry.current
           // Approving signs with the approval key: while this phone can't, its state in the button's place. Decline still works.
@@ -697,20 +698,20 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
             OutlineButton(Words.Coach.Approval.decline, { actions.answer("approval", c.id, "declined") }, Modifier.weight(1f), color = Theme.no, enabled = !busy)
           }
           // While this phone holds an approval window, KIFF's words for the next tap (kiff/tafs#494).
-          windowWords?.takeIf { state.connecting == null }?.let { Text(it, style = scaled(12, color = Theme.dim)) }
+          windowWords?.takeIf { state.connecting == null }?.let { Text(it, style = scaled(12, color = Theme.dim).inScreenDirection()) }
           // Held by another card's approval still on its vendor's page: said, never a button that stays off unexplained.
-          if (busy && state.connecting != grant.id) Text(Words.Connect.anotherApproval, style = scaled(12, color = Theme.dim))
+          if (busy && state.connecting != grant.id) Text(Words.Connect.anotherApproval, style = scaled(12, color = Theme.dim).inScreenDirection())
           if (state.connecting == grant.id) {
             val app = bot.tafs.app.model.ConnectionWords.appName(grant, state.connectApps)
-            if (state.vendorPageOpen) Text(waitingWords(app), style = scaled(12, color = Theme.dim))
+            if (state.vendorPageOpen) Text(waitingWords(app), style = scaled(12, color = Theme.dim).inScreenDirection())
             if (state.vendorPageLeft) ReopenSignIn(app, actions)
-            Text(Words.Common.cancel, style = scaled(13, FontWeight.Medium, Theme.soft), modifier = Modifier.heightIn(min = 36.dp).tapping { actions.cancelSignIn() })
+            Text(Words.Common.cancel, style = scaled(13, FontWeight.Medium, Theme.soft).inScreenDirection(), modifier = Modifier.heightIn(min = 36.dp).tapping { actions.cancelSignIn() })
           }
         }
       }
     }
-    state.coachNotes[c.id]?.let { Text(it, style = scaled(13, color = Theme.no)) }
-    error?.let { Text(it, style = scaled(13, color = Theme.no)) }
+    state.coachNotes[c.id]?.let { Text(it, style = scaled(13, color = Theme.no).inScreenDirection()) }
+    error?.let { Text(it, style = scaled(13, color = Theme.no).inScreenDirection()) }
   }
 }
 
@@ -760,44 +761,44 @@ private fun ConfirmCard(c: SetupComponent, answered: String?, error: String?, on
 /** Several questions at once: every word is Coach's, and the owner may answer any in their own words. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun QuestionsCard(c: SetupComponent, answered: String?, error: String?, onAnswer: (String, String, String) -> Unit) {
+internal fun QuestionsCard(c: SetupComponent, answered: String?, error: String?, onAnswer: (String, String, String) -> Unit) {
   val questions = c.questions.orEmpty()
   var selection by remember(c.id) { mutableStateOf(QuestionSelection()) }
   // "Chat about this": the card folds away, and the owner talks the questions through in the chat instead (docs/coach.md).
   var chatting by remember(c.id) { mutableStateOf(false) }
   if (answered == null && chatting) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-      Text(Words.Coach.Questions.talking, style = scaled(13, color = Theme.soft), modifier = Modifier.weight(1f, fill = false))
-      Text(Words.Coach.Questions.showAgain, style = scaled(13, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.heightIn(min = 44.dp).tapping { chatting = false }.padding(top = 12.dp))
+      Text(Words.Coach.Questions.talking, style = scaled(13, color = Theme.soft).inScreenDirection(), modifier = Modifier.weight(1f, fill = false))
+      Text(Words.Coach.Questions.showAgain, style = scaled(13, FontWeight.SemiBold, Theme.amberText).inScreenDirection(), modifier = Modifier.heightIn(min = 44.dp).tapping { chatting = false }.padding(top = 12.dp))
     }
     return
   }
   Panel(stroke = Theme.amber.copy(alpha = 0.45f)) {
-    c.title?.let { Text(it, style = scaled(15, FontWeight.SemiBold, Theme.ink)) }
-    c.text?.let { Text(it, style = scaled(14, color = Theme.soft)) }
+    c.title?.let { Text(it, style = scaled(15, FontWeight.SemiBold, Theme.ink).inScreenDirection()) }
+    c.text?.let { Text(it, style = scaled(14, color = Theme.soft).inScreenDirection()) }
     if (answered != null) {
-      Text(answered, style = scaled(13, FontWeight.Medium, Theme.dim))
+      Text(answered, style = scaled(13, FontWeight.Medium, Theme.dim).inScreenDirection())
       return@Panel
     }
-    error?.let { Text(it, style = scaled(13, color = Theme.no)) }
+    error?.let { Text(it, style = scaled(13, color = Theme.no).inScreenDirection()) }
     questions.forEach { q ->
       Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(q.text, style = scaled(15, FontWeight.SemiBold, Theme.ink))
-        q.note?.let { Text(it, style = scaled(12, color = Theme.dim)) }
+        Text(q.text, style = scaled(15, FontWeight.SemiBold, Theme.ink).inScreenDirection())
+        q.note?.let { Text(it, style = scaled(12, color = Theme.dim).inScreenDirection()) }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
           q.options.forEach { option ->
             Choice(option.label, selected = option.value in selection.picked[q.id].orEmpty(), many = q.multi == true) { selection = selection.pick(q, option.value) }
           }
           Choice(Words.Coach.Questions.somethingElse, selected = q.id in selection.ownOpen, many = true) { selection = selection.toggleOwn(q) }
         }
-        q.options.firstOrNull { it.value in selection.picked[q.id].orEmpty() }?.description?.let { Text(it, style = scaled(12, color = Theme.soft)) }
+        q.options.firstOrNull { it.value in selection.picked[q.id].orEmpty() }?.description?.let { Text(it, style = scaled(12, color = Theme.soft).inScreenDirection()) }
         if (q.id in selection.ownOpen) OwnAnswer(selection.own[q.id].orEmpty()) { selection = selection.write(q, it) }
       }
     }
     PrimaryButton(Words.Coach.Questions.send, { onAnswer("questions", c.id, selection.message(questions)) }, Modifier.confirms(), enabled = selection.complete(questions))
     Text(
       Words.Coach.Questions.chatAbout,
-      style = scaled(15, FontWeight.SemiBold, Theme.amberText),
+      style = scaled(15, FontWeight.SemiBold, Theme.amberText).inScreenDirection(),
       modifier = Modifier.heightIn(min = 44.dp).tapping { chatting = true }.padding(top = 12.dp),
     )
   }
@@ -1095,7 +1096,7 @@ private fun ImprovementCard(shown: ShownComponent, state: AppState, actions: Coa
 fun ProfileWordsLines(words: bot.tafs.app.kiff.ProfileWords) {
   Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
     words.lines.forEach { line ->
-      Text(line.text, style = scaled(13, color = if (line.caution) Theme.amberText else Theme.ink))
+      Text(line.text, style = scaled(13, color = if (line.caution) Theme.amberText else Theme.ink).inScreenDirection())
     }
   }
 }
