@@ -1,0 +1,4 @@
+- **A browser taf says what happened, and gives sites the least consent (Coach).** The instructions Coach writes for a taf that works on websites now say:
+  - a step that fails is told as its answer says, never with a guessed cause such as "busy", "stuck", "closed" or "asleep";
+  - a pause because you used its tab is told as a pause, with how to resume it in Chrome's tafs panel, never as "Chrome didn't answer";
+  - a cookie or consent banner gets the least consent (reject, or continue without accepting), never "accept all".
