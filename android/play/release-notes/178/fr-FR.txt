@@ -4,4 +4,4 @@ Ce que fait tafs :
 • Bloquer arrête un taf, ou tous.
 Nouveau :
 • « Connexion établie. » s’affiche dès votre première connexion, et seulement cette fois-là.
-• Langues de droite à gauche : toutes les flèches pointent à gauche, et les lignes de Coach se lisent de droite à gauche.
+• Langues de droite à gauche : Retour et les flèches des lignes pointent à gauche, et les lignes de Coach partent de la droite.

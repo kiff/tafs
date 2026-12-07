@@ -4,4 +4,4 @@ What tafs does:
 • Halt stops one taf, or all of them.
 New:
 • “You're connected.” shows right after your first sign-in, and only then.
-• Right-to-left languages: every arrow points left, and lines in Coach read right to left.
+• Right-to-left languages: Back and the arrows on rows point left, and lines in Coach start on the right.

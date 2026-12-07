@@ -4,4 +4,4 @@ O que o tafs faz:
 • Bloquear para um taf, ou todos.
 Novidades:
 • “Conexão feita.” aparece logo depois do seu primeiro login, e só dessa vez.
-• Idiomas da direita para a esquerda: todas as setas apontam para a esquerda, e as linhas do Coach seguem da direita para a esquerda.
+• Idiomas da direita para a esquerda: Voltar e as setas das linhas apontam para a esquerda, e as linhas do Coach começam à direita.
