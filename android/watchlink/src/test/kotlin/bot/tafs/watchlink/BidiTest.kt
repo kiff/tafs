@@ -15,6 +15,26 @@ class BidiTest {
     }
   }
 
+  @Test fun aLanguagesDirectionIsCldrsNotAListOfOurs() {
+    // Kashmiri and Sorani were never on the list this replaced; CLDR writes both in Arabic letters.
+    for (language in listOf("ar", "ar-SA", "ar_EG", "he", "iw", "fa", "fa-AF", "ur", "yi", "ps", "sd", "ug", "ckb", "ks")) {
+      assertTrue(language, Bidi.rightToLeft(language))
+    }
+    for (language in listOf("en", "fr", "tr", "zh-Hant", "sr-Latn", "pt-BR", "pt_BR", "hi", "pa", "ja", "ka", "hy", "mn", "bn", "th", "xx", "")) {
+      assertFalse(language, Bidi.rightToLeft(language))
+    }
+  }
+
+  @Test fun aTagThatNamesItsScriptReadsAsThatScript() {
+    for (language in listOf("ms-Arab", "ku-Arab", "ha-Arab", "az-Arab", "pa-Arab", "dv-Thaa", "syr-Syrc", "nqo-Nkoo", "ff-Adlm")) {
+      assertTrue(language, Bidi.rightToLeft(language))
+    }
+    // Sindhi and Kashmiri in Devanagari read left to right, though their Arabic-letter forms don't.
+    for (language in listOf("sd-Deva", "ks-Deva", "sr-Cyrl", "uz-Latn")) {
+      assertFalse(language, Bidi.rightToLeft(language))
+    }
+  }
+
   @Test fun leftToRightValuesAreAsPassed() {
     for (language in listOf("en", "de", "ja", "et", "lt", "lv", "cs", "pt-BR")) {
       val args = arrayOf<Any?>("Rae", "€150.00", 3)
