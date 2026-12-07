@@ -509,6 +509,19 @@ describe("a drive's end holds, and its record is the app's", () => {
     expect(w.events).toEqual([]);
   });
 
+  // qa-review's test hour 3 (7 Dec): the same start sent again (a retry after a timeout, or a second tap) answered 409 only
+  // after it had started a new drive and ended the first as replaced. A card that no longer waits starts nothing.
+  it("N5: a start for a drive card already answered starts nothing, and the first drive stays", async () => {
+    const w = await world();
+    expect((await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks", component: "d1" }, SIGNED)).status).toBe(200);
+    const first = await currentDrive(w.coach, T, ANA, NOW);
+    const again = await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks", component: "d1" }, SIGNED);
+    expect(again).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
+    expect((await currentDrive(w.coach, T, ANA, NOW))?.id).toBe(first!.id);
+    expect((await currentDrive(w.coach, T, ANA, NOW))?.ended).toBeUndefined();
+    expect(w.events.filter((e) => e.kind === "drive_started")).toHaveLength(1);
+  });
+
   it("an answer for a request this drive never sent is refused", async () => {
     const r = rig();
     const d = await startDrive(r.store, T, ANA, "s_1", "Run Chargebacks", r.now());

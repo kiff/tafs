@@ -5388,6 +5388,10 @@ async function driveRoute(event: HTTPEvent, method: string, parts: string[], me:
     if (component) {
       const card = await shownCard(me, setup, component, "drive", str(body.session).trim(), deps);
       if (!card) throw new HTTPError(404, "no drive card of yours by that id");
+      // A card that no longer waits starts nothing: answered already (a start sent again, or a second tap), or its run ended.
+      // Checked before the drive starts, so a refusal never comes after a new drive began and the last one ended.
+      const ended = card.answered ? undefined : await deps.agents.getRun(me.tenantID, setup.id, card.run).then((r) => ["COMPLETED", "ERROR", "CANCELLED"].includes(r.status), () => false);
+      if (card.answered || ended) throw new HTTPError(409, "the card doesn't wait for an answer any more: read the conversation", { code: "card_not_waiting" });
       shown = { setup, card };
     } else {
       await ownChat(me, setup, str(body.session).trim(), deps);
@@ -5973,15 +5977,18 @@ function blindRulesRefusal(): HTTPError {
  * The card a person's chat showed with this id (and type, when given): the latest, in the
  * chat named, else in the chats the thread shows. Only their own chats are read.
  */
-async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; type?: string; agrees?: string; draft?: string; grant?: string; stop?: AppEventStop } | undefined> {
+async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; type?: string; agrees?: string; draft?: string; grant?: string; stop?: AppEventStop; answered?: true } | undefined> {
   if (!id) return undefined;
   const picked = session ? [await ownChat(me, taf, session, deps)] :
     (await agentsCall(() => deps.agents.sessions(me.tenantID, taf.id, CHAT.sessionsScanned, ownerKey(me))))
       .filter((s) => phoneChat(s) && !s.archived).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, CHAT.chatsInThread);
   let found: { session: string; run: string; time: string; type?: string; agrees?: string; draft?: string; grant?: string; stop?: AppEventStop } | undefined;
+  // Each card's answer as kiff/agents recorded it (an answered event, by run and id), so a card already answered reads so.
+  const answeredAt = new Map<string, string>();
   for (const s of picked) {
     const read = await deps.agents.session(me.tenantID, s.id, ownerKey(me)).catch(() => undefined);
     for (const e of read?.events ?? []) {
+      if (e.kind === "answered" && (e.body as { id?: unknown } | undefined)?.id === id) answeredAt.set(e.run, e.time);
       const c = (e.kind === "component" ? e.body : undefined) as { id?: unknown; type?: unknown; agrees?: unknown; draft?: unknown; grant?: unknown } | undefined;
       if (c?.id !== id || (type && c.type !== type)) continue;
       if (!found || e.time >= found.time) {
@@ -5993,8 +6000,10 @@ async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | 
       }
     }
   }
+  const answered = found && (answeredAt.get(found.run) ?? "") >= found.time;
   return found && { session: found.session, run: found.run, ...(found.type ? { type: found.type } : {}), ...(found.agrees ? { agrees: found.agrees } : {}),
-    ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}), ...(found.stop ? { stop: found.stop } : {}) };
+    ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}), ...(found.stop ? { stop: found.stop } : {}),
+    ...(answered ? { answered: true as const } : {}) };
 }
 
 /**
