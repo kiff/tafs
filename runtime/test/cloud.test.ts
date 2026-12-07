@@ -9162,6 +9162,31 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.agents.agents.get(`t_acme|${before.id}`)!.disclose?.line).toBe("Written by an AI agent on behalf of Kiff Agents OÜ.");
   });
 
+  // A taf from before gap 18 names no one and carries no mark. The Upgrade that names it marks it as the account's, so a
+  // name the account sets later reaches it too: unmarked, a name looks like one its owner gave, and nothing moves it again.
+  it("marks a taf from before as the account's when the Upgrade names it, so the account's next name reaches it", async () => {
+    const w = world();
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana" },
+      body: JSON.stringify({ ...START, job: "chargebacks", name: "Older" }) }, deps)).statusCode).toBe(200);
+    const id = (await w.tafs.list("t_acme")).find((t) => t.name === "Older")!.id;
+    const { writesForFrom: _mark, ...older } = w.tafs.held.get(`t_acme#${id}`)!;
+    w.tafs.held.set(`t_acme#${id}`, older);
+    expect([older.writesFor, older.writesForFrom]).toEqual([undefined, undefined]);
+    const line = () => w.agents.agents.get(`t_acme|${id}`)!.disclose?.line;
+    // Kept the way a chat keeps it, with no Home read: only the Upgrade names the taf.
+    await coach.put("t_acme#shown-name", "Kiff Trading", new Date(w.now.getTime() + 86_400_000));
+    await upgradeDefinitions(deps, { dryRun: false });
+    const named = w.tafs.held.get(`t_acme#${id}`)!;
+    expect([named.writesFor, named.writesForFrom]).toEqual(["Kiff Trading", "account"]);
+    expect(line()).toBe("Written by an AI agent on behalf of Kiff Trading.");
+    // The account's shown name changes: the taf follows it, as one made with the account's name would.
+    expect((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_shown" } }, deps)).statusCode).toBe(200);
+    expect(w.tafs.held.get(`t_acme#${id}`)!.writesFor).toBe("Ana Lopez");
+    expect(line()).toBe("Written by an AI agent on behalf of Ana Lopez.");
+  });
+
   // The order the owner's 21:51 words set (a shown name such as a trading name, in the account's settings): the owner's
   // name for the taf, else the account's shown name, else its company, else no one; never a personal display name.
   it("names the account's shown name before its company, and marks a name the account gave", async () => {
