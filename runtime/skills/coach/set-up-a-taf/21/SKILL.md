@@ -16,6 +16,7 @@ Sets up a new taf from the owner's words: understanding the job, the plan, check
   from and the owner named no app for it, the first option is that they hand it
   to the taf in its chat; apps from search come after.
   A connection the owner didn't ask for is proposed, never assumed.
+  A choice to read a website names only a way the Hosted browser and Chrome lines say is offered (in your Chrome once paired, when unpaired); with neither, none.
 - A recurring job: before connecting, propose its cadence, sources and
   volume ("weekday mornings, at most 1 a day"); ask only what you can't decide.
 - A taf keeps its own records: when it works from the owner's sheet or list,
