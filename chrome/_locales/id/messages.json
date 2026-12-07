@@ -106,7 +106,7 @@
   "onboard_next": { "message": "Berikutnya" },
   "onboard_ready_title": { "message": "Chrome ini siap" },
   "onboard_reopen": { "message": "Untuk membuka panel ini lagi, klik tafs di toolbar Chrome atau di bawah ikon kepingan puzzle. Sematkan di sana agar tetap ada." },
-  "onboard_run_tabs": { "message": "Eksekusi taf membuka tab sendiri, dalam grup tab yang namanya diawali “tafs ·”, di belakang tab yang sedang Anda buka. Anda melihat setiap eksekusi di sini, dan dapat menghentikannya." },
+  "onboard_run_tabs": { "message": "Eksekusi taf membuka tab sendiri dalam grup tab yang namanya diawali “tafs ·”. Eksekusi yang Anda mulai di sini bekerja di depan Anda selama panel ini terbuka: di halaman yang sedang Anda buka, atau di tabnya sendiri yang dibawa ke depan. Eksekusi yang dimulai dengan cara lain (lewat jadwal, pesan, atau dari ponsel Anda) terbuka di belakang tab yang sedang Anda buka. Anda melihat setiap eksekusi di sini, dan dapat menghentikannya." },
   "onboard_runs_dont_need": { "message": "Eksekusi taf sendiri tidak memerlukan ini: eksekusi bekerja di tab yang dibukanya sendiri." },
   "onboard_skip": { "message": "Lewati" },
   "onboard_step": { "message": "Langkah $STEP$ dari $TOTAL$", "placeholders": { "step": { "content": "$1" }, "total": { "content": "$2" } } },

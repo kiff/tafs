@@ -106,7 +106,7 @@
   "onboard_next": { "message": "Dalje" },
   "onboard_ready_title": { "message": "Ovaj Chrome je spreman" },
   "onboard_reopen": { "message": "Da biste ponovo otvorili ovaj panel, kliknite na tafs na traci s alatkama Chrome-a ili ispod ikone delića slagalice. Zakačite ga tamo da ostane." },
-  "onboard_run_tabs": { "message": "Izvršavanje tafa otvara sopstvene kartice, u grupi kartica čiji naziv počinje sa „tafs ·“, iza kartice na kojoj ste. Svako izvršavanje vidite ovde i možete ga zaustaviti." },
+  "onboard_run_tabs": { "message": "Izvršavanje tafa otvara sopstvene kartice u grupi kartica čiji naziv počinje sa „tafs ·“. Izvršavanje koje pokrenete ovde radi pred vama dok je ovaj panel otvoren: na stranici na kojoj ste ili u sopstvenoj kartici koja dolazi napred. Izvršavanje pokrenuto na drugi način (po rasporedu, porukom ili sa telefona) otvara se iza kartice na kojoj ste. Svako izvršavanje vidite ovde i možete ga zaustaviti." },
   "onboard_runs_dont_need": { "message": "Sopstvenim izvršavanjima tafa ovo nije potrebno: rade u karticama koje sami otvore." },
   "onboard_skip": { "message": "Preskočite" },
   "onboard_step": { "message": "Korak $STEP$ od $TOTAL$", "placeholders": { "step": { "content": "$1" }, "total": { "content": "$2" } } },

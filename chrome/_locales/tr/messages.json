@@ -106,7 +106,7 @@
   "onboard_next": { "message": "İleri" },
   "onboard_ready_title": { "message": "Bu Chrome hazır" },
   "onboard_reopen": { "message": "Bu paneli yeniden açmak için Chrome araç çubuğunda veya yapboz parçası simgesinin altında tafs'a tıklayın. Kalması için onu orada sabitleyin." },
-  "onboard_run_tabs": { "message": "Bir taf'ın çalıştırması kendi sekmelerini, adı “tafs ·” ile başlayan bir sekme grubunda, bulunduğunuz sekmenin arkasında açar. Her çalıştırmayı burada görür ve durdurabilirsiniz." },
+  "onboard_run_tabs": { "message": "Bir taf'ın çalıştırması kendi sekmelerini, adı “tafs ·” ile başlayan bir sekme grubunda açar. Buradan başlattığınız çalıştırma, bu panel açık olduğu sürece gözünüzün önünde çalışır: bulunduğunuz sayfada ya da öne getirilen kendi sekmesinde. Başka bir yolla (bir zamanlamayla, bir mesajla ya da telefonunuzdan) başlayan çalıştırma, bulunduğunuz sekmenin arkasında açılır. Her çalıştırmayı burada görür ve durdurabilirsiniz." },
   "onboard_runs_dont_need": { "message": "Bir taf'ın kendi çalıştırmalarının buna ihtiyacı yoktur: açtıkları sekmelerde çalışırlar." },
   "onboard_skip": { "message": "Atla" },
   "onboard_step": { "message": "Adım $STEP$/$TOTAL$", "placeholders": { "step": { "content": "$1" }, "total": { "content": "$2" } } },

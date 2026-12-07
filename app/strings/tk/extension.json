@@ -63,7 +63,7 @@
   "extension.onboard_how_title": "tafs bu Chrome-da nähili işleýär",
   "extension.onboard_ready_title": "Bu Chrome taýýar",
   "extension.onboard_reopen": "Bu paneli täzeden açmak üçin Chrome-yň gural setirinde ýa-da bulmaça bölejiginiň nyşanynyň aşagynda tafs-a basyň. Galar ýaly ony şol ýerde berkidiň.",
-  "extension.onboard_run_tabs": "Bir taf-yň işlemesi öz goýmalaryny, ady “tafs ·” bilen başlaýan goýma toparynda, siziň duran goýmaňyzyň aňyrsynda açýar. Her işlemäni şu ýerde görýärsiňiz we ony saklap bilýärsiňiz.",
+  "extension.onboard_run_tabs": "Bir taf-yň işlemesi öz goýmalaryny ady “tafs ·” bilen başlaýan goýma toparynda açýar. Şu ýerden başlan işlemäňiz bu panel açyk durka gözüňiziň öňünde işleýär: duran sahypaňyzda ýa-da öňe çykarylýan öz goýmasynda. Başga ýol bilen (meýilnama, habar ýa-da telefonyňyz arkaly) başlan işleme siziň duran goýmaňyzyň aňyrsynda açylýar. Her işlemäni şu ýerde görýärsiňiz we ony saklap bilýärsiňiz.",
   "extension.onboard_runs_dont_need": "Taf-yň öz işlemelerine munuň geregi ýok: olar özleriniň açan goýmalarynda işleýärler.",
   "extension.onboard_step": "Ädim {step}/{total}",
   "extension.page_consent_change": "Islendik wagt sahypasyz hat ugradyp we muny bu ýerde islän wagtyňyz togtadyp bilersiňiz.",

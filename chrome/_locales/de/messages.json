@@ -106,7 +106,7 @@
   "onboard_next": { "message": "Weiter" },
   "onboard_ready_title": { "message": "Dieses Chrome ist bereit" },
   "onboard_reopen": { "message": "Um diese Seitenleiste wieder zu öffnen, klicke in der Symbolleiste von Chrome auf tafs oder unter dem Puzzleteil. Hefte sie dort an, damit sie bleibt." },
-  "onboard_run_tabs": { "message": "Ein Lauf eines tafs öffnet eigene Tabs, in einer Tabgruppe, deren Name mit „tafs ·“ beginnt, hinter dem Tab, auf dem du bist. Du siehst hier jeden Lauf und kannst ihn stoppen." },
+  "onboard_run_tabs": { "message": "Ein Lauf eines tafs öffnet eigene Tabs in einer Tabgruppe, deren Name mit „tafs ·“ beginnt. Ein Lauf, den du hier startest, arbeitet vor deinen Augen, solange diese Seitenleiste offen ist: auf der Seite, auf der du bist, oder in einem eigenen Tab, der nach vorn kommt. Ein Lauf, der anders startet (nach Zeitplan, durch eine Nachricht oder vom Handy), öffnet sich hinter dem Tab, auf dem du bist. Du siehst hier jeden Lauf und kannst ihn stoppen." },
   "onboard_runs_dont_need": { "message": "Die eigenen Läufe eines tafs brauchen das nicht: Sie arbeiten in den Tabs, die sie öffnen." },
   "onboard_skip": { "message": "Überspringen" },
   "onboard_step": { "message": "Schritt $STEP$ von $TOTAL$", "placeholders": { "step": { "content": "$1" }, "total": { "content": "$2" } } },

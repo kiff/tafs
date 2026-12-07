@@ -106,7 +106,7 @@
   "onboard_next": { "message": "Avanti" },
   "onboard_ready_title": { "message": "Questo Chrome è pronto" },
   "onboard_reopen": { "message": "Per riaprire questo pannello, fai clic su tafs nella barra degli strumenti di Chrome o sotto il pezzo di puzzle. Fissalo lì perché resti." },
-  "onboard_run_tabs": { "message": "Un'esecuzione di un taf apre schede proprie, in un gruppo di schede il cui nome inizia con «tafs ·», dietro la scheda in cui sei. Qui vedi ogni esecuzione e puoi fermarla." },
+  "onboard_run_tabs": { "message": "Un'esecuzione di un taf apre schede proprie in un gruppo di schede il cui nome inizia con «tafs ·». Un'esecuzione che avvii qui lavora davanti a te finché questo pannello è aperto: sulla pagina in cui sei, o in una scheda propria portata in primo piano. Un'esecuzione avviata in un altro modo (da una pianificazione, un messaggio o dal telefono) si apre dietro la scheda in cui sei. Qui vedi ogni esecuzione e puoi fermarla." },
   "onboard_runs_dont_need": { "message": "Le esecuzioni di un taf non ne hanno bisogno: lavorano nelle schede che aprono." },
   "onboard_skip": { "message": "Salta" },
   "onboard_step": { "message": "Passaggio $STEP$ di $TOTAL$", "placeholders": { "step": { "content": "$1" }, "total": { "content": "$2" } } },

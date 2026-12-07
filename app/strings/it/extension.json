@@ -63,7 +63,7 @@
   "extension.onboard_how_title": "Come funziona tafs in questo Chrome",
   "extension.onboard_ready_title": "Questo Chrome è pronto",
   "extension.onboard_reopen": "Per riaprire questo pannello, fai clic su tafs nella barra degli strumenti di Chrome o sotto il pezzo di puzzle. Fissalo lì perché resti.",
-  "extension.onboard_run_tabs": "Un'esecuzione di un taf apre schede proprie, in un gruppo di schede il cui nome inizia con «tafs ·», dietro la scheda in cui sei. Qui vedi ogni esecuzione e puoi fermarla.",
+  "extension.onboard_run_tabs": "Un'esecuzione di un taf apre schede proprie in un gruppo di schede il cui nome inizia con «tafs ·». Un'esecuzione che avvii qui lavora davanti a te finché questo pannello è aperto: sulla pagina in cui sei, o in una scheda propria portata in primo piano. Un'esecuzione avviata in un altro modo (da una pianificazione, un messaggio o dal telefono) si apre dietro la scheda in cui sei. Qui vedi ogni esecuzione e puoi fermarla.",
   "extension.onboard_runs_dont_need": "Le esecuzioni di un taf non ne hanno bisogno: lavorano nelle schede che aprono.",
   "extension.onboard_step": "Passaggio {step} di {total}",
   "extension.page_consent_change": "Puoi inviare un messaggio senza la pagina in qualsiasi momento, e interrompere tutto questo qui quando vuoi.",

@@ -106,7 +106,7 @@
   "onboard_next": { "message": "Înainte" },
   "onboard_ready_title": { "message": "Acest Chrome este gata" },
   "onboard_reopen": { "message": "Ca să redeschideți acest panou, dați clic pe tafs în bara de instrumente Chrome sau sub piesa de puzzle. Fixați-l acolo, ca să rămână." },
-  "onboard_run_tabs": { "message": "O rulare a unui taf deschide file proprii, într-un grup de file al cărui nume începe cu „tafs ·”, în spatele filei pe care vă aflați. Vedeți aici fiecare rulare și o puteți opri." },
+  "onboard_run_tabs": { "message": "O rulare a unui taf deschide file proprii într-un grup de file al cărui nume începe cu „tafs ·”. O rulare pe care o porniți de aici lucrează sub ochii dumneavoastră cât timp acest panou este deschis: pe pagina pe care vă aflați sau într-o filă proprie, adusă în față. O rulare pornită altfel (după un program, printr-un mesaj sau de pe telefon) se deschide în spatele filei pe care vă aflați. Vedeți aici fiecare rulare și o puteți opri." },
   "onboard_runs_dont_need": { "message": "Rulările proprii ale unui taf nu au nevoie de asta: lucrează în filele pe care le deschid." },
   "onboard_skip": { "message": "Omiteți" },
   "onboard_step": { "message": "Pasul $STEP$ din $TOTAL$", "placeholders": { "step": { "content": "$1" }, "total": { "content": "$2" } } },

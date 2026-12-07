@@ -66,7 +66,7 @@
   "extension.onboard_how_title": "Cum funcționează tafs în acest Chrome",
   "extension.onboard_ready_title": "Acest Chrome este gata",
   "extension.onboard_reopen": "Ca să redeschideți acest panou, dați clic pe tafs în bara de instrumente Chrome sau sub piesa de puzzle. Fixați-l acolo, ca să rămână.",
-  "extension.onboard_run_tabs": "O rulare a unui taf deschide file proprii, într-un grup de file al cărui nume începe cu „tafs ·”, în spatele filei pe care vă aflați. Vedeți aici fiecare rulare și o puteți opri.",
+  "extension.onboard_run_tabs": "O rulare a unui taf deschide file proprii într-un grup de file al cărui nume începe cu „tafs ·”. O rulare pe care o porniți de aici lucrează sub ochii dumneavoastră cât timp acest panou este deschis: pe pagina pe care vă aflați sau într-o filă proprie, adusă în față. O rulare pornită altfel (după un program, printr-un mesaj sau de pe telefon) se deschide în spatele filei pe care vă aflați. Vedeți aici fiecare rulare și o puteți opri.",
   "extension.onboard_runs_dont_need": "Rulările proprii ale unui taf nu au nevoie de asta: lucrează în filele pe care le deschid.",
   "extension.onboard_step": "Pasul {step} din {total}",
   "extension.page_consent_change": "Puteți trimite oricând un mesaj fără pagină și puteți opri asta de aici oricând doriți.",

@@ -69,7 +69,7 @@
   "extension.onboard_how_title": "Kako tafs deluje v tem Chromu",
   "extension.onboard_ready_title": "Ta Chrome je pripravljen",
   "extension.onboard_reopen": "Če želite to ploščo znova odpreti, kliknite tafs v orodni vrstici Chroma ali pod ikono koščka sestavljanke. Tam jo pripnite, da ostane.",
-  "extension.onboard_run_tabs": "Zagon tafa odpre lastne zavihke v skupini zavihkov, katere ime se začne z »tafs ·«, za zavihkom, na katerem ste. Vsak zagon vidite tukaj in ga lahko ustavite.",
+  "extension.onboard_run_tabs": "Zagon tafa odpre lastne zavihke v skupini zavihkov, katere ime se začne z »tafs ·«. Zagon, ki ga začnete tukaj, dela pred vami, dokler je ta plošča odprta: na strani, na kateri ste, ali v lastnem zavihku, ki pride v ospredje. Zagon, začet drugače (po urniku, s sporočilom ali s telefona), se odpre za zavihkom, na katerem ste. Vsak zagon vidite tukaj in ga lahko ustavite.",
   "extension.onboard_runs_dont_need": "Lastni zagoni tafa tega ne potrebujejo: delajo v zavihkih, ki jih odprejo sami.",
   "extension.onboard_step": "Korak {step} od {total}",
   "extension.page_consent_change": "Sporočilo brez strani lahko pošljete kadar koli in to tukaj ustavite, kadar želite.",

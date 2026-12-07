@@ -106,7 +106,7 @@
   "onboard_next": { "message": "Növbəti" },
   "onboard_ready_title": { "message": "Bu Chrome hazırdır" },
   "onboard_reopen": { "message": "Bu paneli yenidən açmaq üçün Chrome alətlər panelində və ya tapmaca parçası ikonunun altında tafs-a klikləyin. Qalması üçün onu orada bərkidin." },
-  "onboard_run_tabs": { "message": "Bir taf-ın işi öz sekmələrini, adı «tafs ·» ilə başlayan sekmə qrupunda, olduğunuz sekmənin arxasında açır. Hər işi burada görürsünüz və onu dayandıra bilərsiniz." },
+  "onboard_run_tabs": { "message": "Bir taf-ın işi öz sekmələrini adı «tafs ·» ilə başlayan sekmə qrupunda açır. Buradan başlatdığınız iş bu panel açıq olduqca gözünüzün önündə işləyir: olduğunuz səhifədə və ya önə gətirilən öz sekməsində. Başqa yolla (cədvəllə, mesajla və ya telefonunuzdan) başlayan iş olduğunuz sekmənin arxasında açılır. Hər işi burada görürsünüz və onu dayandıra bilərsiniz." },
   "onboard_runs_dont_need": { "message": "Taf-ın öz işlərinə bu lazım deyil: onlar özlərinin açdığı sekmələrdə işləyir." },
   "onboard_skip": { "message": "Keçin" },
   "onboard_step": { "message": "Addım $STEP$/$TOTAL$", "placeholders": { "step": { "content": "$1" }, "total": { "content": "$2" } } },

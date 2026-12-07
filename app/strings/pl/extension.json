@@ -69,7 +69,7 @@
   "extension.onboard_how_title": "Jak tafs działa w tym Chrome",
   "extension.onboard_ready_title": "Ten Chrome jest gotowy",
   "extension.onboard_reopen": "Aby ponownie otworzyć ten panel, kliknij tafs na pasku narzędzi Chrome lub pod ikoną puzzla. Przypnij go tam, żeby został.",
-  "extension.onboard_run_tabs": "Uruchomienie tafa otwiera własne karty, w grupie kart o nazwie zaczynającej się od „tafs ·”, za kartą, na której jesteś. Każde uruchomienie widzisz tutaj i możesz je zatrzymać.",
+  "extension.onboard_run_tabs": "Uruchomienie tafa otwiera własne karty w grupie kart o nazwie zaczynającej się od „tafs ·”. Uruchomienie rozpoczęte tutaj działa na pierwszym planie, dopóki ten panel jest otwarty: na stronie, na której jesteś, albo we własnej karcie, przeniesionej na wierzch. Uruchomienie rozpoczęte inaczej (według harmonogramu, wiadomością lub z telefonu) otwiera się za kartą, na której jesteś. Każde uruchomienie widzisz tutaj i możesz je zatrzymać.",
   "extension.onboard_runs_dont_need": "Własne uruchomienia tafa tego nie potrzebują: działają w kartach, które otwierają.",
   "extension.onboard_step": "Krok {step} z {total}",
   "extension.page_consent_change": "W każdej chwili możesz wysłać wiadomość bez strony i wyłączyć to tutaj, kiedy chcesz.",

@@ -63,7 +63,7 @@
   "extension.onboard_how_title": "Így működik a tafs ebben a Chrome-ban",
   "extension.onboard_ready_title": "Ez a Chrome készen áll",
   "extension.onboard_reopen": "A panel újbóli megnyitásához kattints a tafs ikonra a Chrome eszköztárán vagy a puzzle-darab ikon alatt. Rögzítsd ott, hogy ott maradjon.",
-  "extension.onboard_run_tabs": "Egy taf futása saját lapokat nyit egy olyan lapcsoportban, amelynek neve „tafs ·” kezdetű, a lap mögött, amelyen vagy. Minden futást itt látsz, és le is állíthatod.",
+  "extension.onboard_run_tabs": "Egy taf futása saját lapokat nyit egy olyan lapcsoportban, amelynek neve „tafs ·” kezdetű. Az itt indított futás a szemed előtt dolgozik, amíg ez a panel nyitva van: azon az oldalon, ahol vagy, vagy egy saját lapon, amely előre kerül. A másképp (ütemezésre, üzenetre vagy a telefonodról) indult futás a lap mögött nyílik meg, amelyen vagy. Minden futást itt látsz, és le is állíthatod.",
   "extension.onboard_runs_dont_need": "A taf saját futásainak erre nincs szükségük: azokon a lapokon dolgoznak, amelyeket megnyitnak.",
   "extension.onboard_step": "{step}/{total}. lépés",
   "extension.page_consent_change": "Bármikor küldhetsz üzenetet az oldal nélkül, és ezt itt bármikor leállíthatod.",

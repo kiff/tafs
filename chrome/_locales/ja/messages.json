@@ -106,7 +106,7 @@
   "onboard_next": { "message": "次へ" },
   "onboard_ready_title": { "message": "このChromeの準備ができました" },
   "onboard_reopen": { "message": "このパネルをもう一度開くには、Chromeのツールバー、またはパズルピースのアイコンの中のtafsをクリックします。そこで固定すると、ツールバーに残ります。" },
-  "onboard_run_tabs": { "message": "tafの実行は専用のタブを開きます。タブは名前が「tafs ·」で始まるタブグループにまとめられ、今見ているタブの後ろで開きます。各実行はここに表示され、停止できます。" },
+  "onboard_run_tabs": { "message": "tafの実行は専用のタブを開き、名前が「tafs ·」で始まるタブグループにまとめます。ここで始めた実行は、このパネルが開いている間、目の前で動きます。今見ているページで動くか、専用のタブを前面に出して動きます。それ以外の方法（スケジュール、メッセージ、スマートフォン）で始まった実行は、今見ているタブの後ろで開きます。各実行はここに表示され、停止できます。" },
   "onboard_runs_dont_need": { "message": "taf自身の実行にはこの設定は不要です。実行は自分で開いたタブで作業します。" },
   "onboard_skip": { "message": "スキップ" },
   "onboard_step": { "message": "ステップ $STEP$/$TOTAL$", "placeholders": { "step": { "content": "$1" }, "total": { "content": "$2" } } },

@@ -60,7 +60,7 @@
   "extension.onboard_how_title": "Cách tafs hoạt động trong Chrome này",
   "extension.onboard_ready_title": "Chrome này đã sẵn sàng",
   "extension.onboard_reopen": "Để mở lại bảng này, hãy nhấp vào tafs trên thanh công cụ của Chrome hoặc bên dưới biểu tượng mảnh ghép. Ghim nó ở đó để nó luôn hiện.",
-  "extension.onboard_run_tabs": "Mỗi lượt chạy của một taf mở các thẻ riêng, trong một nhóm thẻ có tên bắt đầu bằng “tafs ·”, phía sau thẻ bạn đang mở. Bạn thấy từng lượt chạy ở đây và có thể dừng nó.",
+  "extension.onboard_run_tabs": "Mỗi lượt chạy của một taf mở các thẻ riêng trong một nhóm thẻ có tên bắt đầu bằng “tafs ·”. Lượt chạy bạn bắt đầu ở đây làm việc ngay trước mắt bạn khi bảng này còn mở: trên trang bạn đang mở, hoặc trong thẻ riêng của nó được đưa lên trước. Lượt chạy bắt đầu theo cách khác (theo lịch, từ một tin nhắn hoặc từ điện thoại của bạn) mở phía sau thẻ bạn đang mở. Bạn thấy từng lượt chạy ở đây và có thể dừng nó.",
   "extension.onboard_runs_dont_need": "Các lượt chạy của chính taf không cần điều này: chúng làm việc trong các thẻ chúng tự mở.",
   "extension.onboard_step": "Bước {step}/{total}",
   "extension.page_consent_change": "Bạn có thể gửi tin nhắn không kèm trang bất cứ lúc nào, và dừng việc này tại đây khi bạn muốn.",

@@ -106,7 +106,7 @@
   "onboard_next": { "message": "Indiki" },
   "onboard_ready_title": { "message": "Bu Chrome taýýar" },
   "onboard_reopen": { "message": "Bu paneli täzeden açmak üçin Chrome-yň gural setirinde ýa-da bulmaça bölejiginiň nyşanynyň aşagynda tafs-a basyň. Galar ýaly ony şol ýerde berkidiň." },
-  "onboard_run_tabs": { "message": "Bir taf-yň işlemesi öz goýmalaryny, ady “tafs ·” bilen başlaýan goýma toparynda, siziň duran goýmaňyzyň aňyrsynda açýar. Her işlemäni şu ýerde görýärsiňiz we ony saklap bilýärsiňiz." },
+  "onboard_run_tabs": { "message": "Bir taf-yň işlemesi öz goýmalaryny ady “tafs ·” bilen başlaýan goýma toparynda açýar. Şu ýerden başlan işlemäňiz bu panel açyk durka gözüňiziň öňünde işleýär: duran sahypaňyzda ýa-da öňe çykarylýan öz goýmasynda. Başga ýol bilen (meýilnama, habar ýa-da telefonyňyz arkaly) başlan işleme siziň duran goýmaňyzyň aňyrsynda açylýar. Her işlemäni şu ýerde görýärsiňiz we ony saklap bilýärsiňiz." },
   "onboard_runs_dont_need": { "message": "Taf-yň öz işlemelerine munuň geregi ýok: olar özleriniň açan goýmalarynda işleýärler." },
   "onboard_skip": { "message": "Geçiň" },
   "onboard_step": { "message": "Ädim $STEP$/$TOTAL$", "placeholders": { "step": { "content": "$1" }, "total": { "content": "$2" } } },

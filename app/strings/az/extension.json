@@ -63,7 +63,7 @@
   "extension.onboard_how_title": "tafs bu Chrome-da necə işləyir",
   "extension.onboard_ready_title": "Bu Chrome hazırdır",
   "extension.onboard_reopen": "Bu paneli yenidən açmaq üçün Chrome alətlər panelində və ya tapmaca parçası ikonunun altında tafs-a klikləyin. Qalması üçün onu orada bərkidin.",
-  "extension.onboard_run_tabs": "Bir taf-ın işi öz sekmələrini, adı «tafs ·» ilə başlayan sekmə qrupunda, olduğunuz sekmənin arxasında açır. Hər işi burada görürsünüz və onu dayandıra bilərsiniz.",
+  "extension.onboard_run_tabs": "Bir taf-ın işi öz sekmələrini adı «tafs ·» ilə başlayan sekmə qrupunda açır. Buradan başlatdığınız iş bu panel açıq olduqca gözünüzün önündə işləyir: olduğunuz səhifədə və ya önə gətirilən öz sekməsində. Başqa yolla (cədvəllə, mesajla və ya telefonunuzdan) başlayan iş olduğunuz sekmənin arxasında açılır. Hər işi burada görürsünüz və onu dayandıra bilərsiniz.",
   "extension.onboard_runs_dont_need": "Taf-ın öz işlərinə bu lazım deyil: onlar özlərinin açdığı sekmələrdə işləyir.",
   "extension.onboard_step": "Addım {step}/{total}",
   "extension.page_consent_change": "İstənilən vaxt səhifəsiz mesaj göndərə və bunu burada istədiyiniz zaman dayandıra bilərsiniz.",

@@ -106,7 +106,7 @@
   "onboard_next": { "message": "Suivant" },
   "onboard_ready_title": { "message": "Ce Chrome est prêt" },
   "onboard_reopen": { "message": "Pour rouvrir ce panneau, cliquez sur tafs dans la barre d'outils de Chrome, ou sous la pièce de puzzle. Épinglez-le là pour qu'il y reste." },
-  "onboard_run_tabs": { "message": "L'exécution d'un taf ouvre ses propres onglets, dans un groupe d'onglets dont le nom commence par « tafs · », derrière l'onglet où vous êtes. Vous voyez chaque exécution ici, et pouvez l'arrêter." },
+  "onboard_run_tabs": { "message": "L'exécution d'un taf ouvre ses propres onglets dans un groupe d'onglets dont le nom commence par « tafs · ». Une exécution que vous lancez ici travaille sous vos yeux tant que ce panneau est ouvert : sur la page où vous êtes, ou dans un onglet à elle, mis au premier plan. Une exécution lancée autrement (par une planification, un message ou depuis votre téléphone) s'ouvre derrière l'onglet où vous êtes. Vous voyez chaque exécution ici et pouvez l'arrêter." },
   "onboard_runs_dont_need": { "message": "Les exécutions propres d'un taf n'en ont pas besoin : elles travaillent dans les onglets qu'elles ouvrent." },
   "onboard_skip": { "message": "Passer" },
   "onboard_step": { "message": "Étape $STEP$ sur $TOTAL$", "placeholders": { "step": { "content": "$1" }, "total": { "content": "$2" } } },

@@ -32,7 +32,7 @@
   "extension.onboard_how_title": "Como o tafs funciona neste Chrome",
   "extension.onboard_ready_title": "Este Chrome está pronto",
   "extension.onboard_reopen": "Para abrir este painel de novo, clique em tafs na barra de ferramentas do Chrome ou sob a peça de quebra-cabeça. Fixe-o lá para que ele fique.",
-  "extension.onboard_run_tabs": "Uma execução de um taf abre guias próprias, em um grupo de guias cujo nome começa com «tafs ·», atrás da guia em que você está. Você vê cada execução aqui e pode interrompê-la.",
+  "extension.onboard_run_tabs": "Uma execução de um taf abre guias próprias em um grupo de guias cujo nome começa com «tafs ·». Uma execução que você inicia aqui trabalha na sua frente enquanto este painel estiver aberto: na página em que você está, ou em uma guia própria trazida para a frente. Uma execução iniciada de outro jeito (por um agendamento, uma mensagem ou pelo seu celular) abre atrás da guia em que você está. Você vê cada execução aqui e pode interrompê-la.",
   "extension.onboard_runs_dont_need": "As execuções próprias de um taf não precisam disso: elas trabalham nas guias que abrem.",
   "extension.onboard_step": "Passo {step} de {total}",
   "extension.page_consent_change": "Você pode enviar uma mensagem sem a página a qualquer momento, e parar com isso aqui quando quiser.",

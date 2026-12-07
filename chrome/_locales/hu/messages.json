@@ -106,7 +106,7 @@
   "onboard_next": { "message": "Tovább" },
   "onboard_ready_title": { "message": "Ez a Chrome készen áll" },
   "onboard_reopen": { "message": "A panel újbóli megnyitásához kattints a tafs ikonra a Chrome eszköztárán vagy a puzzle-darab ikon alatt. Rögzítsd ott, hogy ott maradjon." },
-  "onboard_run_tabs": { "message": "Egy taf futása saját lapokat nyit egy olyan lapcsoportban, amelynek neve „tafs ·” kezdetű, a lap mögött, amelyen vagy. Minden futást itt látsz, és le is állíthatod." },
+  "onboard_run_tabs": { "message": "Egy taf futása saját lapokat nyit egy olyan lapcsoportban, amelynek neve „tafs ·” kezdetű. Az itt indított futás a szemed előtt dolgozik, amíg ez a panel nyitva van: azon az oldalon, ahol vagy, vagy egy saját lapon, amely előre kerül. A másképp (ütemezésre, üzenetre vagy a telefonodról) indult futás a lap mögött nyílik meg, amelyen vagy. Minden futást itt látsz, és le is állíthatod." },
   "onboard_runs_dont_need": { "message": "A taf saját futásainak erre nincs szükségük: azokon a lapokon dolgoznak, amelyeket megnyitnak." },
   "onboard_skip": { "message": "Kihagyás" },
   "onboard_step": { "message": "$STEP$/$TOTAL$. lépés", "placeholders": { "step": { "content": "$1" }, "total": { "content": "$2" } } },

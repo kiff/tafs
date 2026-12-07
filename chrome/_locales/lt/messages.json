@@ -106,7 +106,7 @@
   "onboard_next": { "message": "Toliau" },
   "onboard_ready_title": { "message": "Šis „Chrome“ paruoštas" },
   "onboard_reopen": { "message": "Kad vėl atidarytumėte šį skydelį, spustelėkite tafs „Chrome“ įrankių juostoje arba po dėlionės detalės piktograma. Prisekite jį ten, kad liktų." },
-  "onboard_run_tabs": { "message": "Taf paleidimas atidaro savo skirtukus skirtukų grupėje, kurios pavadinimas prasideda „tafs ·“, už skirtuko, kuriame esate. Kiekvieną paleidimą matote čia ir galite jį sustabdyti." },
+  "onboard_run_tabs": { "message": "Taf paleidimas atidaro savo skirtukus skirtukų grupėje, kurios pavadinimas prasideda „tafs ·“. Čia pradėtas paleidimas dirba jūsų akyse, kol šis skydelis atidarytas: puslapyje, kuriame esate, arba savo skirtuke, iškeltame į priekį. Kitaip (pagal tvarkaraštį, žinute ar iš telefono) pradėtas paleidimas atsidaro už skirtuko, kuriame esate. Kiekvieną paleidimą matote čia ir galite jį sustabdyti." },
   "onboard_runs_dont_need": { "message": "Paties taf paleidimams to nereikia: jie dirba skirtukuose, kuriuos patys atidaro." },
   "onboard_skip": { "message": "Praleisti" },
   "onboard_step": { "message": "$STEP$ žingsnis iš $TOTAL$", "placeholders": { "step": { "content": "$1" }, "total": { "content": "$2" } } },

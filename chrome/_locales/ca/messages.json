@@ -106,7 +106,7 @@
   "onboard_next": { "message": "Següent" },
   "onboard_ready_title": { "message": "Aquest Chrome està a punt" },
   "onboard_reopen": { "message": "Per tornar a obrir aquest tauler, feu clic a tafs a la barra d'eines de Chrome o sota la peça de trencaclosques. Fixeu-lo allà perquè s'hi quedi." },
-  "onboard_run_tabs": { "message": "Una execució d'un taf obre pestanyes pròpies, en un grup de pestanyes el nom del qual comença per «tafs ·», darrere de la pestanya on sou. Aquí veieu cada execució i la podeu aturar." },
+  "onboard_run_tabs": { "message": "Una execució d'un taf obre pestanyes pròpies en un grup de pestanyes el nom del qual comença per «tafs ·». Una execució que inicieu aquí treballa davant vostre mentre aquest tauler és obert: a la pàgina on sou, o en una pestanya pròpia que passa al davant. Una execució iniciada d'una altra manera (per una programació, un missatge o el telèfon) s'obre darrere de la pestanya on sou. Aquí veieu cada execució i la podeu aturar." },
   "onboard_runs_dont_need": { "message": "Les execucions pròpies d'un taf no ho necessiten: treballen a les pestanyes que obren." },
   "onboard_skip": { "message": "Omet" },
   "onboard_step": { "message": "Pas $STEP$ de $TOTAL$", "placeholders": { "step": { "content": "$1" }, "total": { "content": "$2" } } },

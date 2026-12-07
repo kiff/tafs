@@ -106,7 +106,7 @@
   "onboard_next": { "message": "Järgmine" },
   "onboard_ready_title": { "message": "See Chrome on valmis" },
   "onboard_reopen": { "message": "Selle paneeli uuesti avamiseks klõpsake tafs Chrome'i tööriistaribal või pusletüki ikooni all. Kinnitage see seal, et see jääks." },
-  "onboard_run_tabs": { "message": "Tafi käivitus avab oma vahekaardid vahekaartide rühmas, mille nimi algab „tafs ·”, selle vahekaardi taga, millel olete. Iga käivitust näete siin ja saate selle peatada." },
+  "onboard_run_tabs": { "message": "Tafi käivitus avab oma vahekaardid vahekaartide rühmas, mille nimi algab „tafs ·”. Siit alustatud käivitus töötab teie ees, kuni see paneel on avatud: lehel, millel olete, või oma vahekaardil, mis tuuakse ette. Muul viisil (ajakava, sõnumi või telefoni kaudu) alanud käivitus avaneb selle vahekaardi taga, millel olete. Iga käivitust näete siin ja saate selle peatada." },
   "onboard_runs_dont_need": { "message": "Tafi enda käivitused ei vaja seda: need töötavad vahekaartidel, mille nad ise avavad." },
   "onboard_skip": { "message": "Jäta vahele" },
   "onboard_step": { "message": "Samm $STEP$/$TOTAL$", "placeholders": { "step": { "content": "$1" }, "total": { "content": "$2" } } },

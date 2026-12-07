@@ -106,7 +106,7 @@
   "onboard_next": { "message": "Siguiente" },
   "onboard_ready_title": { "message": "Este Chrome está listo" },
   "onboard_reopen": { "message": "Para volver a abrir este panel, haz clic en tafs en la barra de herramientas de Chrome o bajo la pieza de puzle. Fíjalo ahí para que se quede." },
-  "onboard_run_tabs": { "message": "Una ejecución de un taf abre sus propias pestañas, en un grupo de pestañas cuyo nombre empieza por «tafs ·», detrás de la pestaña en la que estás. Ves cada ejecución aquí y puedes detenerla." },
+  "onboard_run_tabs": { "message": "Una ejecución de un taf abre sus propias pestañas en un grupo de pestañas cuyo nombre empieza por «tafs ·». Una ejecución que inicias aquí trabaja delante de ti mientras este panel está abierto: en la página en la que estás, o en una pestaña propia que pasa al frente. Una ejecución que empieza de otra forma (por una programación, un mensaje o desde tu teléfono) se abre detrás de la pestaña en la que estás. Ves cada ejecución aquí y puedes detenerla." },
   "onboard_runs_dont_need": { "message": "Las ejecuciones propias de un taf no lo necesitan: trabajan en las pestañas que abren." },
   "onboard_skip": { "message": "Omitir" },
   "onboard_step": { "message": "Paso $STEP$ de $TOTAL$", "placeholders": { "step": { "content": "$1" }, "total": { "content": "$2" } } },

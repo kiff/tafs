@@ -106,7 +106,7 @@
   "onboard_next": { "message": "Ďalej" },
   "onboard_ready_title": { "message": "Tento Chrome je pripravený" },
   "onboard_reopen": { "message": "Tento panel znova otvoríte kliknutím na tafs na paneli nástrojov Chrome alebo pod ikonou dielika skladačky. Pripnite ho tam, aby zostal." },
-  "onboard_run_tabs": { "message": "Beh tafu otvára vlastné karty v skupine kariet, ktorej názov začína „tafs ·“, za kartou, na ktorej ste. Každý beh vidíte tu a môžete ho zastaviť." },
+  "onboard_run_tabs": { "message": "Beh tafu otvára vlastné karty v skupine kariet, ktorej názov začína „tafs ·“. Beh, ktorý spustíte tu, pracuje pred vami, kým je tento panel otvorený: na stránke, na ktorej ste, alebo vo vlastnej karte, ktorá sa presunie dopredu. Beh spustený inak (podľa plánu, správou alebo z telefónu) sa otvorí za kartou, na ktorej ste. Každý beh vidíte tu a môžete ho zastaviť." },
   "onboard_runs_dont_need": { "message": "Vlastné behy tafu to nepotrebujú: pracujú v kartách, ktoré si samy otvoria." },
   "onboard_skip": { "message": "Preskočiť" },
   "onboard_step": { "message": "Krok $STEP$ z $TOTAL$", "placeholders": { "step": { "content": "$1" }, "total": { "content": "$2" } } },

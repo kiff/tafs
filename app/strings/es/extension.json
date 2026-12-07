@@ -63,7 +63,7 @@
   "extension.onboard_how_title": "Cómo funciona tafs en este Chrome",
   "extension.onboard_ready_title": "Este Chrome está listo",
   "extension.onboard_reopen": "Para volver a abrir este panel, haz clic en tafs en la barra de herramientas de Chrome o bajo la pieza de puzle. Fíjalo ahí para que se quede.",
-  "extension.onboard_run_tabs": "Una ejecución de un taf abre sus propias pestañas, en un grupo de pestañas cuyo nombre empieza por «tafs ·», detrás de la pestaña en la que estás. Ves cada ejecución aquí y puedes detenerla.",
+  "extension.onboard_run_tabs": "Una ejecución de un taf abre sus propias pestañas en un grupo de pestañas cuyo nombre empieza por «tafs ·». Una ejecución que inicias aquí trabaja delante de ti mientras este panel está abierto: en la página en la que estás, o en una pestaña propia que pasa al frente. Una ejecución que empieza de otra forma (por una programación, un mensaje o desde tu teléfono) se abre detrás de la pestaña en la que estás. Ves cada ejecución aquí y puedes detenerla.",
   "extension.onboard_runs_dont_need": "Las ejecuciones propias de un taf no lo necesitan: trabajan en las pestañas que abren.",
   "extension.onboard_step": "Paso {step} de {total}",
   "extension.page_consent_change": "Puedes enviar un mensaje sin la página en cualquier momento, y dejar de hacerlo aquí cuando quieras.",

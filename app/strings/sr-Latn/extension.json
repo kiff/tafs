@@ -66,7 +66,7 @@
   "extension.onboard_how_title": "Kako tafs radi u ovom Chrome-u",
   "extension.onboard_ready_title": "Ovaj Chrome je spreman",
   "extension.onboard_reopen": "Da biste ponovo otvorili ovaj panel, kliknite na tafs na traci s alatkama Chrome-a ili ispod ikone delića slagalice. Zakačite ga tamo da ostane.",
-  "extension.onboard_run_tabs": "Izvršavanje tafa otvara sopstvene kartice, u grupi kartica čiji naziv počinje sa „tafs ·“, iza kartice na kojoj ste. Svako izvršavanje vidite ovde i možete ga zaustaviti.",
+  "extension.onboard_run_tabs": "Izvršavanje tafa otvara sopstvene kartice u grupi kartica čiji naziv počinje sa „tafs ·“. Izvršavanje koje pokrenete ovde radi pred vama dok je ovaj panel otvoren: na stranici na kojoj ste ili u sopstvenoj kartici koja dolazi napred. Izvršavanje pokrenuto na drugi način (po rasporedu, porukom ili sa telefona) otvara se iza kartice na kojoj ste. Svako izvršavanje vidite ovde i možete ga zaustaviti.",
   "extension.onboard_runs_dont_need": "Sopstvenim izvršavanjima tafa ovo nije potrebno: rade u karticama koje sami otvore.",
   "extension.onboard_step": "Korak {step} od {total}",
   "extension.page_consent_change": "Poruku bez stranice možete poslati bilo kada i ovde to zaustaviti kad god želite.",

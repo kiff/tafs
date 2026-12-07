@@ -63,7 +63,7 @@
   "extension.onboard_how_title": "Comment tafs fonctionne dans ce Chrome",
   "extension.onboard_ready_title": "Ce Chrome est prêt",
   "extension.onboard_reopen": "Pour rouvrir ce panneau, cliquez sur tafs dans la barre d'outils de Chrome, ou sous la pièce de puzzle. Épinglez-le là pour qu'il y reste.",
-  "extension.onboard_run_tabs": "L'exécution d'un taf ouvre ses propres onglets, dans un groupe d'onglets dont le nom commence par « tafs · », derrière l'onglet où vous êtes. Vous voyez chaque exécution ici, et pouvez l'arrêter.",
+  "extension.onboard_run_tabs": "L'exécution d'un taf ouvre ses propres onglets dans un groupe d'onglets dont le nom commence par « tafs · ». Une exécution que vous lancez ici travaille sous vos yeux tant que ce panneau est ouvert : sur la page où vous êtes, ou dans un onglet à elle, mis au premier plan. Une exécution lancée autrement (par une planification, un message ou depuis votre téléphone) s'ouvre derrière l'onglet où vous êtes. Vous voyez chaque exécution ici et pouvez l'arrêter.",
   "extension.onboard_runs_dont_need": "Les exécutions propres d'un taf n'en ont pas besoin : elles travaillent dans les onglets qu'elles ouvrent.",
   "extension.onboard_step": "Étape {step} sur {total}",
   "extension.page_consent_change": "Vous pouvez envoyer un message sans la page à tout moment, et arrêter ceci ici quand vous voulez.",

@@ -106,7 +106,7 @@
   "onboard_next": { "message": "Tiếp" },
   "onboard_ready_title": { "message": "Chrome này đã sẵn sàng" },
   "onboard_reopen": { "message": "Để mở lại bảng này, hãy nhấp vào tafs trên thanh công cụ của Chrome hoặc bên dưới biểu tượng mảnh ghép. Ghim nó ở đó để nó luôn hiện." },
-  "onboard_run_tabs": { "message": "Mỗi lượt chạy của một taf mở các thẻ riêng, trong một nhóm thẻ có tên bắt đầu bằng “tafs ·”, phía sau thẻ bạn đang mở. Bạn thấy từng lượt chạy ở đây và có thể dừng nó." },
+  "onboard_run_tabs": { "message": "Mỗi lượt chạy của một taf mở các thẻ riêng trong một nhóm thẻ có tên bắt đầu bằng “tafs ·”. Lượt chạy bạn bắt đầu ở đây làm việc ngay trước mắt bạn khi bảng này còn mở: trên trang bạn đang mở, hoặc trong thẻ riêng của nó được đưa lên trước. Lượt chạy bắt đầu theo cách khác (theo lịch, từ một tin nhắn hoặc từ điện thoại của bạn) mở phía sau thẻ bạn đang mở. Bạn thấy từng lượt chạy ở đây và có thể dừng nó." },
   "onboard_runs_dont_need": { "message": "Các lượt chạy của chính taf không cần điều này: chúng làm việc trong các thẻ chúng tự mở." },
   "onboard_skip": { "message": "Bỏ qua" },
   "onboard_step": { "message": "Bước $STEP$/$TOTAL$", "placeholders": { "step": { "content": "$1" }, "total": { "content": "$2" } } },

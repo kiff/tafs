@@ -106,7 +106,7 @@
   "onboard_next": { "message": "Dalej" },
   "onboard_ready_title": { "message": "Ten Chrome jest gotowy" },
   "onboard_reopen": { "message": "Aby ponownie otworzyć ten panel, kliknij tafs na pasku narzędzi Chrome lub pod ikoną puzzla. Przypnij go tam, żeby został." },
-  "onboard_run_tabs": { "message": "Uruchomienie tafa otwiera własne karty, w grupie kart o nazwie zaczynającej się od „tafs ·”, za kartą, na której jesteś. Każde uruchomienie widzisz tutaj i możesz je zatrzymać." },
+  "onboard_run_tabs": { "message": "Uruchomienie tafa otwiera własne karty w grupie kart o nazwie zaczynającej się od „tafs ·”. Uruchomienie rozpoczęte tutaj działa na pierwszym planie, dopóki ten panel jest otwarty: na stronie, na której jesteś, albo we własnej karcie, przeniesionej na wierzch. Uruchomienie rozpoczęte inaczej (według harmonogramu, wiadomością lub z telefonu) otwiera się za kartą, na której jesteś. Każde uruchomienie widzisz tutaj i możesz je zatrzymać." },
   "onboard_runs_dont_need": { "message": "Własne uruchomienia tafa tego nie potrzebują: działają w kartach, które otwierają." },
   "onboard_skip": { "message": "Pomiń" },
   "onboard_step": { "message": "Krok $STEP$ z $TOTAL$", "placeholders": { "step": { "content": "$1" }, "total": { "content": "$2" } } },
