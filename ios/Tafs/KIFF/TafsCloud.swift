@@ -1319,6 +1319,9 @@ final class TafsCloud {
         /// The latest run ended without an answer (`ai_unavailable`, or an uncoded `ERROR`): tafs
         /// cloud's words for it, drawn as the chat's last line. As Android's `Thread.failed`.
         var failed: RunFailed? = nil
+        /// What runs no person's chat started found (`results`), one item per run, replaced in place by its id as the run
+        /// goes on: each a card in the taf's chat. One the app can't read is left out, never the thread with it.
+        var results: [RunResult] = []
     }
 
     /// A run that ended without an answer, in tafs cloud's words (never the agent's).
@@ -1504,11 +1507,13 @@ final class TafsCloud {
             var stopped: LenientCap? = nil
             var components: [ThreadCard]? = nil
             var failed: RunFailed.Lenient? = nil
+            var results: [JSONValue]? = nil
         }
         let r: Response = try await send("GET", path)
         return Thread(messages: r.messages, working: r.working?.session, workingRun: r.working?.run, steering: r.steering?.steering,
                       capped: r.stopped?.capped ?? r.capped?.capped, askCoach: (r.components ?? []).compactMap(\.askCoach),
-                      loopCards: (r.components ?? []).compactMap(\.loop), failed: r.failed?.failed)
+                      loopCards: (r.components ?? []).compactMap(\.loop), failed: r.failed?.failed,
+                      results: (r.results ?? []).compactMap(RunResult.read))
     }
 
     /// What tafs cloud did with a message written to the run at work.

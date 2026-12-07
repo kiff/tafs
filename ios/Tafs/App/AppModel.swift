@@ -6231,6 +6231,7 @@ final class AppModel: ObservableObject {
             chatStates[tafID]?.askCoach = thread.askCoach
             chatStates[tafID]?.loopCards = thread.loopCards
             chatStates[tafID]?.runFailed = thread.failed
+            chatStates[tafID]?.results = thread.results
             // The thread is the source: tafs cloud says when the latest run stopped at a cap, and a
             // run at work, or one that answered since, is past it.
             chatStates[tafID]?.capped = thread.working == nil ? thread.capped?.stop : nil
@@ -6576,6 +6577,8 @@ final class AppModel: ObservableObject {
         var loopCards: [TafsCloud.LoopCard] = []
         /// Loop cards answered here, by id: they show as answered at once, until the thread's words for it come.
         var loopTaken: Set<String> = []
+        /// What runs no person's chat started found, one card per run, as the thread has them (`results`).
+        var results: [TafsCloud.RunResult] = []
         /// The latest run ended without an answer, as the thread says (`failed`): tafs cloud's words,
         /// the chat's last line. A later read with none clears it.
         var runFailed: TafsCloud.RunFailed?
@@ -7081,6 +7084,9 @@ final class AppModel: ObservableObject {
         case askCoach(TafsCloud.AskCoachCard)
         /// A run that read page after page of one list asks whether to read on (the loop card), at its time.
         case loopCard(TafsCloud.LoopCard)
+        /// What a run no person's chat started found (an app's event, its timetable, Run now), at the run's start: one card,
+        /// replaced in place by its id as the run goes on.
+        case result(TafsCloud.RunResult)
         var id: String {
             switch self {
             case .message(let m): return "m|" + m.id
@@ -7092,6 +7098,7 @@ final class AppModel: ObservableObject {
             case .knock(let k): return "d|" + k.id
             case .askCoach(let c): return "a|" + c.id
             case .loopCard(let c): return "l|" + c.id
+            case .result(let r): return "r|" + r.id
             }
         }
         var at: Date {
@@ -7106,6 +7113,7 @@ final class AppModel: ObservableObject {
             case .knock(let k): return k.at
             case .askCoach(let c): return c.at
             case .loopCard(let c): return c.at
+            case .result(let r): return r.at
             }
         }
     }
@@ -7131,6 +7139,10 @@ final class AppModel: ObservableObject {
         if mode == .kiff { items += (chatStates[tafID]?.askCoach ?? []).map(ChatItem.askCoach) }
         // A run asking whether to read on, at its time, where it waits.
         if mode == .kiff { items += (chatStates[tafID]?.loopCards ?? []).map(ChatItem.loopCard) }
+        // What runs no person's chat started found, each at its run's start; a done run with nothing to show has no card.
+        if mode == .kiff {
+            items += (chatStates[tafID]?.results ?? []).filter { TafsCloud.ResultCard($0) != nil }.map(ChatItem.result)
+        }
         if let first = messages.first?.at {
             // What became of a call the owner approved shows too, done or not (kiff/tafs#115).
             items += entries(for: tafID).filter {
@@ -7409,7 +7421,7 @@ final class AppModel: ObservableObject {
             if chatState(tafID).live != nil { continue }
             let mine = chats[tafID]?.last(where: { $0.from == .owner })?.id
             if mine != lastOwner { lastOwner = mine; since = nil }
-            guard mode == .kiff, awaitingReply(tafID) || chatThinking(tafID) else {
+            guard mode == .kiff, awaitingReply(tafID) || chatThinking(tafID) || resultToCome(tafID) else {
                 since = nil
                 try? await Task.sleep(nanoseconds: chatIdleTick)
                 continue
@@ -7425,6 +7437,12 @@ final class AppModel: ObservableObject {
             if Task.isCancelled { return }
             await loadChat(tafID)
         }
+    }
+
+    /// A run's result is still to come in this chat (working, or waiting): its thread is read again, as for an answer, until
+    /// the run is done or stopped, or the follow's limit.
+    func resultToCome(_ tafID: UUID) -> Bool {
+        chatState(tafID).results.contains(where: \.toCome)
     }
 
     /// A live answer whose run tafs cloud no longer says is at work, standing for more than 15 s: its stream went quiet
