@@ -585,7 +585,8 @@ export function freshNotes<T extends { at?: unknown }>(lines: T[], now: Date): T
 
 /**
  * appendKept's write in DynamoDB: the item joins the list and the ttl is set only if none is, while the kept list is
- * still inside its ttl. When that condition fails the list has expired (or is gone), and the caller puts a new one.
+ * still inside its ttl. When that condition fails the list has expired (or is gone), and the caller puts a new one
+ * with appendKeptPut.
  */
 export function appendKeptUpdate(table: string, key: string, item: unknown, expiresAt: Date, now: Date) {
   return {
@@ -600,6 +601,46 @@ export function appendKeptUpdate(table: string, key: string, item: unknown, expi
       ":now": { N: String(Math.floor(now.getTime() / 1000)) },
     },
   };
+}
+
+/**
+ * appendKept's fresh list, when appendKeptUpdate found the old one expired: put only while the list is still expired
+ * or gone. Another writer may have started a fresh list since; then this put fails, and the item is appended to that
+ * list instead of replacing it, so neither note is lost.
+ */
+export function appendKeptPut(table: string, key: string, item: unknown, expiresAt: Date, now: Date) {
+  return {
+    TableName: table,
+    Item: { id: { S: key }, list: { L: [{ S: JSON.stringify(item) }] }, ttl: { N: String(Math.floor(expiresAt.getTime() / 1000)) } },
+    ConditionExpression: "attribute_not_exists(#ttl) OR #ttl <= :now",
+    ExpressionAttributeNames: { "#ttl": "ttl" },
+    ExpressionAttributeValues: { ":now": { N: String(Math.floor(now.getTime() / 1000)) } },
+  };
+}
+
+/**
+ * appendKept's order of writes: append to the live list; if it has expired, start a fresh one; if another writer
+ * started one first, append to theirs. A conflict each time, past a few rounds, is thrown.
+ */
+export async function appendKeptWrites(
+  write: { update: () => Promise<unknown>; put: () => Promise<unknown> },
+  isConflict: (err: unknown) => boolean,
+  rounds = 3,
+): Promise<void> {
+  for (let i = 1; ; i++) {
+    try {
+      await write.update();
+      return;
+    } catch (err) {
+      if (!isConflict(err)) throw err;
+    }
+    try {
+      await write.put();
+      return;
+    } catch (err) {
+      if (!isConflict(err) || i >= rounds) throw err;
+    }
+  }
 }
 
 export const keys = {
