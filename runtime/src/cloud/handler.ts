@@ -5426,7 +5426,12 @@ async function driveRoute(event: HTTPEvent, method: string, parts: string[], me:
       if (!card) throw new HTTPError(404, "no drive card of yours by that id");
       // A card that no longer waits starts nothing: answered already (a start sent again, or a second tap), or its run ended.
       // Checked before the drive starts, so a refusal never comes after a new drive began and the last one ended.
-      const ended = card.answered ? undefined : await deps.agents.getRun(me.tenantID, setup.id, card.run).then((r) => ["COMPLETED", "ERROR", "CANCELLED"].includes(r.status), () => false);
+      // A run kiff/agents no longer has has ended; a read that fails is never taken as "still waiting": the start waits for
+      // a read that answers, so nothing starts on a card whose run may be over.
+      const ended = card.answered ? undefined : await deps.agents.getRun(me.tenantID, setup.id, card.run).then((r) => ["COMPLETED", "ERROR", "CANCELLED"].includes(r.status), (err) => {
+        if (err instanceof AgentsError && err.status === 404) return true;
+        throw new HTTPError(503, "Coach's conversation couldn't be read just now: start the drive again in a moment", { code: "run_unread" });
+      });
       if (card.answered || ended) throw new HTTPError(409, "the card doesn't wait for an answer any more: read the conversation", { code: "card_not_waiting" });
       shown = { setup, card };
     } else {
