@@ -5404,11 +5404,9 @@ async function coachGoesOn(event: HTTPEvent, me: KIFFIdentity, session: string, 
  * A read that fails reads as not ready.
  */
 async function itemsReadyFor(event: HTTPEvent, deps: Deps): Promise<boolean> {
-  if (!deps.items?.on) return false;
-  const host = event.headers?.host ?? event.headers?.Host;
-  const self = deps.publicURL ?? (host ? `https://${host}` : "");
-  if (!self) return false;
-  const plan = itemToolsPlan(await gatewayConnections(bearer(event), deps.fetch, deps.kiffGateway), `${self}/v1/items/mcp`);
+  // This server's address from its configuration alone (TAFS_PUBLIC_URL), never a request's Host header.
+  if (!deps.items?.on || !deps.publicURL) return false;
+  const plan = itemToolsPlan(await gatewayConnections(bearer(event), deps.fetch, deps.kiffGateway), `${deps.publicURL}/v1/items/mcp`);
   return !plan.taken && plan.missing.length === 0;
 }
 

@@ -131,8 +131,12 @@ export function itemCardsRefusal(cards: readonly unknown[], agent: string, ready
     const plain = grants.every((g) => g && typeof g === "object" && Object.keys(g as object).every((k) => k === "action"));
     const aggs = Array.isArray(c.aggregates) ? c.aggregates : [];
     const agg = aggs[0] as { quantity?: unknown; limit?: unknown; window?: unknown } | undefined;
+    // Exactly its own keys: nothing beside them (no opening, condition or anything KIFF would read), the draft's own agent
+    // and domain aside, and only the three of its count.
+    const only = (o: unknown, keys: readonly string[]) => !!o && typeof o === "object" && Object.keys(o).every((k) => keys.includes(k));
+    const exact = only(c, ["id", "on_exceed", "grants", "aggregates", "subject", "domain"]) && only(agg, ["quantity", "limit", "window"]);
     // KIFF shows a draft's Cards with the draft's agent and the gateway domain; one naming any other is refused.
-    const right = (c.subject === undefined || c.subject === agent) && (c.domain === undefined || c.domain === "gateway") && c.on_exceed === "refuse" && c.hold_expiry === undefined && plain
+    const right = exact && (c.subject === undefined || c.subject === agent) && (c.domain === undefined || c.domain === "gateway") && c.on_exceed === "refuse" && c.hold_expiry === undefined && plain
       && actions.length === want.actions.length && want.actions.every((a) => actions.includes(a))
       && aggs.length === 1 && agg?.quantity === "count" && agg.limit === want.limit && agg.window === "calendar_day";
     if (!right) return `the item Card ${want.id} isn't the one tafs cloud gives`;

@@ -516,6 +516,17 @@ describe("the item tools' connection", () => {
     expect(itemCardsRefusal(ITEM_CARD_BODIES.map((c) => ({ ...c, subject: "refunds-x", domain: "gateway" })), "refunds-x", true)).toBeUndefined();
     expect(itemCardsRefusal(ITEM_CARD_BODIES.map((c) => ({ ...c, subject: "another-taf" })), "refunds-x", true)).toMatch(/isn't the one tafs cloud gives/);
     expect(itemCardsRefusal(ITEM_CARD_BODIES.map((c) => ({ ...c, domain: "payments" })), "refunds-x", true)).toMatch(/isn't the one tafs cloud gives/);
+    // Anything beside its own keys is refused: an opening, a condition, a hold, or more on its count.
+    const write = ITEM_CARD_BODIES[0]!;
+    for (const [what, changed] of [
+      ["an opening", { ...write, opens: [{ class: "delete" }] }],
+      ["conditions", { ...write, conditions: [{ field: "x", op: "eq", value: "y" }] }],
+      ["a hold", { ...write, hold_expiry: "10m" }],
+      ["a per on its count", { ...write, aggregates: [{ ...write.aggregates[0]!, per: "resource" }] }],
+      ["a second count", { ...write, aggregates: [...write.aggregates, { quantity: "count", limit: 1, window: "hour" }] }],
+    ] as const) {
+      expect(itemCardsRefusal([changed, ITEM_CARD_BODIES[1]!], "refunds-x", true), what).toMatch(/isn't the one tafs cloud gives/);
+    }
     expect(itemCardsRefusal(ITEM_CARD_BODIES, "refunds-x", false)).toMatch(/aren't connected here/);
     expect(itemCardsRefusal([], "refunds-x", false)).toBeUndefined();
   });
