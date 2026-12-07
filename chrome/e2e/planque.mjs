@@ -40,6 +40,7 @@ export class FakePlanque extends EventEmitter {
     this.pending = new Map(); // step id → {resolve, reject, timer}
     this.messages = []; // every message the extension sent on the relay, in order
     this.requests = []; // every HTTP request, as "METHOD path"
+    this.uploads = []; // every picture posted (a kept screenshot or a look), with its bytes and whether its signature checked
   }
 
   /**
@@ -113,6 +114,20 @@ export class FakePlanque extends EventEmitter {
       return send(200, this.forge ? this.forge(answer) : answer);
     }
     if (url.pathname === "/v1/extension/unpair" && req.method === "POST") return send(204);
+    // A picture for a step: the kept screenshot of an act, or a look (docs/chrome.md). Kept here as it came, with its signature
+    // checked under its own label, so a test sees exactly what planque would be handed. planque answers 204 to one it keeps.
+    const upload = /^\/v1\/extension\/steps\/([^/]+)\/(screenshot|look)$/.exec(url.pathname);
+    if (upload && req.method === "POST") {
+      const body = JSON.parse(await readBody(req));
+      const step = decodeURIComponent(upload[1]);
+      const bytes = fromB64u(String(body.image || ""));
+      const sha = createHash("sha256").update(bytes).digest("hex");
+      const verified = !!this.extKey && (await verify(this.extKey, LABEL[upload[2]], { chrome_id: body.chrome_id, step, sha256: sha }, body.sig));
+      const got = { kind: upload[2], step, chrome_id: body.chrome_id, bytes, sha256: sha, verified };
+      this.uploads.push(got);
+      this.emit("upload", got);
+      return send(204);
+    }
     return send(404, { error: "not_found" });
   }
 
