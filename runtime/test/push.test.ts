@@ -1095,6 +1095,13 @@ describe("an alert on a right-to-left Apple device", () => {
     expect(fields(inDirectionFor(apple("ar"), out))).toEqual(fields(out));
   });
 
+  it("keeps a leading U+200E on a paragraph the rule doesn't mark, and drops a leading U+200F or U+061C there", () => {
+    // Figures alone: the U+200E is what keeps "10:30 – 11:00" in that order on a right-to-left phone.
+    const out = inDirectionFor(apple("ar"), alert("\u200e10:30 – 11:00", "\u200f\u200eRefunds!\n\u061cRefunds!", "\u200e\u200fموافقة"));
+    expect(fields(out)).toEqual({ title: "\u200e10:30 – 11:00", body: "\u200eRefunds!\nRefunds!", subtitle: "\u200fموافقة" });
+    expect(fields(inDirectionFor(apple("ar"), out))).toEqual(fields(out));
+  });
+
   it("leaves a left-to-right language, an Android phone, a background push and a phone with no language as they are", () => {
     const n = alert("taf بانتظارك", "body");
     for (const d of [apple("en"), apple("fr"), apple("ar", "android"), { ...apple("ar"), lang: undefined }, apple("fa")]) expect(inDirectionFor(d, n)).toBe(n);

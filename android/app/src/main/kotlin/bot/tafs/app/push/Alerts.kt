@@ -62,12 +62,16 @@ fun directed(text: String, language: String = bot.tafs.app.model.Res.language): 
   val out = StringBuilder(text.length + 2)
   var start = 0
   var i = 0
-  // A paragraph loses the direction marks it opened with, so it opens with U+200F exactly when the rule marks it: a mark it
-  // already had never decides it (contracts/flows/rtl-lines.json).
+  // A paragraph opens with U+200F exactly when the rule marks it: a mark it already had never decides it
+  // (contracts/flows/rtl-lines.json). A marked paragraph loses the marks it opened with, for its own. One the rule doesn't
+  // mark loses only U+200F and U+061C, which would turn it right to left; a leading U+200E stays, since in a paragraph of
+  // figures alone ("10:30 – 11:00") it's what keeps the order as written.
   fun paragraph(end: Int) {
-    val p = text.substring(start, end).trimStart { it.code in DIRECTION_MARKS }
-    if (hasRightToLeftLetter(p)) out.append(RIGHT_TO_LEFT_MARK)
-    out.append(p)
+    val p = text.substring(start, end)
+    val lead = p.takeWhile { it.code in DIRECTION_MARKS }
+    val rest = p.substring(lead.length)
+    if (holdsStrongRightToLeft(rest)) out.append(RIGHT_TO_LEFT_MARK) else lead.filter { it.code == LEFT_TO_RIGHT_MARK }.forEach(out::append)
+    out.append(rest)
   }
   while (i < text.length) {
     val cp = text.codePointAt(i)
@@ -89,8 +93,11 @@ private val RIGHT_TO_LEFT_MARK = String(Character.toChars(0x200F))
 /** U+200E, U+200F and U+061C: U+200F is bidi class R and U+061C AL, but a direction mark never decides a paragraph. */
 private val DIRECTION_MARKS = setOf(0x200E, 0x200F, 0x061C)
 
-/** Whether [text] holds a character of bidi class R or AL, leaving out the direction marks themselves. */
-internal fun hasRightToLeftLetter(text: String): Boolean = text.codePoints().anyMatch {
+/** U+200E, the one direction mark of class L. */
+private const val LEFT_TO_RIGHT_MARK = 0x200E
+
+/** Whether [text] holds a character of bidi class R or AL, letter or not (؟ counts), leaving out the direction marks. */
+internal fun holdsStrongRightToLeft(text: String): Boolean = text.codePoints().anyMatch {
   if (it in DIRECTION_MARKS) return@anyMatch false
   val d = Character.getDirectionality(it)
   d == Character.DIRECTIONALITY_RIGHT_TO_LEFT || d == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC

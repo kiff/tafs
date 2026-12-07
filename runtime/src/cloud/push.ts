@@ -114,10 +114,14 @@ export function sendNotification(sender: Sender, device: Device, n: Notification
 }
 
 /**
- * Direction marks that may already open a line: they're taken out before the line's own mark goes in, so it's never
- * doubled. An isolate or embedding stays whole, with its closing character: the mark before it decides the direction.
+ * Direction marks that may already open a paragraph. A paragraph the rule marks loses them before its own U+200F goes in,
+ * so it's never doubled. One the rule doesn't mark loses only those of class R or AL (RIGHT_TO_LEFT_MARKS), which would
+ * turn it right to left; a leading U+200E stays, since in a paragraph of figures alone ("10:30 – 11:00") it's what keeps
+ * the order as written. An isolate or embedding stays whole, with its closing character.
  */
 const LEADING_MARKS = /^[\u061c\u200e\u200f]+/u;
+/** U+200F (class R) and U+061C (class AL): the direction marks that would turn a paragraph right to left. */
+const RIGHT_TO_LEFT_MARKS = /[\u061c\u200f]/gu;
 /**
  * The direction marks themselves (U+200E, U+200F, U+061C). U+200F is bidi class R and U+061C AL, but a mark never decides a
  * paragraph's direction: the rule reads the paragraph without them (contracts/flows/rtl-lines.json).
@@ -176,9 +180,11 @@ export function inDirectionFor(device: Device, n: Notification): Notification {
   if (device.platform === "android" || n.kind !== "alert" || !aps || !rightToLeft(deviceLang(device))) return n;
   // Each paragraph on its own: a newline or any other paragraph separator (bidi class B) starts a new one, which iOS lays out
   // by its own first strong letter, so a Latin first paragraph would leave an Arabic second one unmarked.
-  // A paragraph the rule doesn't mark loses the marks it opened with, so a mark it already had never decides it either.
+  // A mark the paragraph already had never decides it: a paragraph the rule doesn't mark loses a leading U+200F or U+061C.
   const paragraph = (p: string) =>
-    holdsStrongRightToLeft(p.replace(DIRECTION_MARKS, "")) ? `\u200f${p.replace(LEADING_MARKS, "")}` : p.replace(LEADING_MARKS, "");
+    holdsStrongRightToLeft(p.replace(DIRECTION_MARKS, ""))
+      ? `\u200f${p.replace(LEADING_MARKS, "")}`
+      : p.replace(LEADING_MARKS, (lead) => lead.replace(RIGHT_TO_LEFT_MARKS, ""));
   const mark = (s: unknown) => (typeof s === "string" ? s.split(PARAGRAPH_SEPARATOR).map((p, i) => (i % 2 ? p : paragraph(p))).join("") : s);
   const a = aps.alert;
   const alert = typeof a === "string"

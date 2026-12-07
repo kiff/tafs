@@ -8,8 +8,9 @@ from the Unicode Character Database as Python carries it, with its version. No o
 Run from the repository's root:
 - `python3 scripts/bidi_rtl_table.py` writes contracts/unicode/bidi-r-al.json.
 - `python3 scripts/bidi_rtl_table.py --check` checks the file against this Python's Unicode data, and exits 1 on a
-  difference. Where this Python carries another Unicode version, a code point may differ only where one of the two
-  versions has nothing assigned (it's listed, never hidden).
+  difference. Under the same version, the file must be exactly what it writes. Where this Python carries another
+  Unicode version, a code point may differ only where one of the two versions has nothing assigned (it's listed,
+  never hidden): under an older version than the table's, every code point R/AL here must be in the table.
 """
 
 import json
@@ -55,6 +56,10 @@ def text(t: dict) -> str:
     )
 
 
+def version(v: str) -> tuple[int, ...]:
+    return tuple(int(x) for x in v.split("."))
+
+
 def points(rs: list[list[int]]) -> set[int]:
     return {cp for a, b in rs for cp in range(a, b + 1)}
 
@@ -68,21 +73,29 @@ def check() -> int:
         return 1
     now = table()
     if kept["unicode"] == now["unicode"]:
-        if kept["ranges"] != now["ranges"]:
-            print(f"{PATH} differs from Unicode {now['unicode']}: run python3 scripts/bidi_rtl_table.py")
-            return 1
+        with open(PATH, encoding="utf-8") as f:
+            if f.read() != text(now):
+                print(f"{PATH} differs from Unicode {now['unicode']}: run python3 scripts/bidi_rtl_table.py")
+                return 1
         print(f"bidi R/AL table: matches Unicode {now['unicode']} ({len(rs)} ranges)")
         return 0
     differ = sorted(points(rs) ^ points(now["ranges"]))
     # Across versions, only code points one of the two leaves unassigned may differ: here, one this Python leaves
-    # unassigned (category Cn), or one it assigns that the table's version may not have had yet.
-    bad = [cp for cp in differ if cp in points(rs) and unicodedata.category(chr(cp)) != "Cn"]
+    # unassigned (category Cn), or one it assigns that the table's version may not have had yet. Unicode only adds
+    # assignments, so when this Python's version is the older one, everything it assigns the table's version assigns too:
+    # a code point that is R/AL here must then be in the table.
+    older_here = version(now["unicode"]) < version(kept["unicode"])
+    bad = [
+        cp
+        for cp in differ
+        if (cp in points(rs) and unicodedata.category(chr(cp)) != "Cn") or (cp not in points(rs) and older_here)
+    ]
     for cp in differ:
         print(f"U+{cp:04X}: {'in the table' if cp in points(rs) else 'R/AL here'} only (Unicode {kept['unicode']} vs {now['unicode']})")
     if bad:
-        print(f"{len(bad)} assigned code point(s) are R/AL in the table but not in Unicode {now['unicode']}")
+        print(f"{len(bad)} code point(s) assigned in both versions differ: run python3 scripts/bidi_rtl_table.py")
         return 1
-    print(f"bidi R/AL table: Unicode {kept['unicode']}, checked against {now['unicode']} ({len(differ)} unassigned difference(s))")
+    print(f"bidi R/AL table: Unicode {kept['unicode']}, checked against {now['unicode']} ({len(differ)} difference(s), each where one of the two may have nothing assigned)")
     return 0
 
 
