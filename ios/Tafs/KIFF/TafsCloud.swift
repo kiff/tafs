@@ -2860,7 +2860,8 @@ final class TafsCloud {
                       let op = c["idempotency_argument"] as? String, !op.isEmpty else { return false }
                 let name = named.lowercased()
                 if itemTools.contains(name) {
-                    guard tool == String(named.dropFirst("tafs_".count)), let items = itemsURL(mcp: mcp),
+                    // Written exactly as tafs cloud writes it, as Android checks: an item tool in other letters is a mismatch.
+                    guard named == name, tool == String(named.dropFirst("tafs_".count)), let items = itemsURL(mcp: mcp),
                           c["url"] as? String == items, c["audience"] as? String == items,
                           op == "tafs_op", (flag(c["read_only"]) == true) == itemReads.contains(name) else { return false }
                 } else {

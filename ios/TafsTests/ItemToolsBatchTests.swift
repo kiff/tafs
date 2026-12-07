@@ -61,6 +61,15 @@ final class ItemToolsBatchTests: XCTestCase {
         XCTAssertFalse(s.batchSigns(mcp: mcp))
     }
 
+    func testAnItemToolNamedInAnotherCaseAtTheItemsServerIsAMismatch() throws {
+        // Even at the right server, an item tool is taken only as tafs cloud writes it.
+        let s = try start { c in
+            guard let i = self.index(c, "tafs_create_item") else { return }
+            c[i]["name"] = "TAFS_CREATE_ITEM"; c[i]["tool"] = "CREATE_ITEM"
+        }
+        XCTAssertFalse(s.batchSigns(mcp: mcp))
+    }
+
     func testACoachToolAtTheItemsServerIsAMismatch() throws {
         let s = try start { c in
             guard let i = c.firstIndex(where: { !TafsCloud.CardStepCheck.itemTools.contains(($0["name"] as? String) ?? "") }) else { return }
