@@ -922,10 +922,13 @@ export class Runner {
     const tabs = [];
     const blank = [];
     for (const id of run.tabs) {
-      const url = ((await this.chrome.tabs.get(id).catch(() => null)) || {}).url || null;
+      const tab = (await this.chrome.tabs.get(id).catch(() => null)) || {};
+      const url = tab.url || null;
       // A tab of the run's own that never got past its blank page shows the person nothing the taf did: it closes with the run,
-      // rather than stay in the "· done" group, loading nothing.
-      if (!run.joined.has(id) && (url == null || url === "about:blank")) blank.push(id);
+      // rather than stay in the "· done" group, loading nothing. One whose first page is still loading (Chrome's `pendingUrl`)
+      // stays: the person sees the page the taf opened.
+      const loading = tab.pendingUrl && !isBlank(tab.pendingUrl);
+      if (!run.joined.has(id) && (url == null || isBlank(url)) && !loading) blank.push(id);
       else tabs.push(run.joined.has(id) ? { id, url, joined: true } : { id, url });
     }
     if (blank.length) await Promise.resolve(this.chrome.tabs.remove(blank)).catch(() => {});
