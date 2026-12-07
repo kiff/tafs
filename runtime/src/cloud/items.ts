@@ -121,10 +121,14 @@ export interface ReachOf {
   /** Its tools in KIFF; absent (a taf from before) is unknown, so outside. */
   tools?: readonly string[];
   appEvents?: readonly unknown[];
-  /** The read its schedules make first: a connected app's read. */
+  /** The read its schedules make first, or the one it once had (a connected app's read). */
   check?: unknown;
-  /** How many doors it has, open or not. */
+  /** Every wake of every version it has kept: anything but a timed schedule reads from outside. */
+  wakes?: readonly { kind: string }[];
+  /** How many doors it has or has had (an ever-had door counts). */
   doors: number;
+  /** How many sources it works from (forms, sheets, folders, boards): each is a connected app's content. */
+  sources?: number;
 }
 
 /**
@@ -133,6 +137,7 @@ export interface ReachOf {
  */
 export function tafReach(t: ReachOf, placedInside: (tool: string) => boolean): Reach {
   if (t.doors > 0 || (t.appEvents?.length ?? 0) > 0 || t.check !== undefined || !t.tools) return "outside";
+  if (t.wakes?.some((w) => w.kind !== "schedule") || (t.sources ?? 0) > 0) return "outside";
   return t.tools.every(placedInside) ? "inside" : "outside";
 }
 

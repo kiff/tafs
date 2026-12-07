@@ -2,10 +2,10 @@ import { generateKeyPairSync, sign } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { CoachStore } from "../src/cloud/coach.js";
-import { CONTROL_TRANSPORT_HEADER, type Deps, handle, rasterType, type Taf } from "../src/cloud/handler.js";
+import { CONTROL_TRANSPORT_HEADER, type Deps, handle, itemsReach, rasterType, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
 import { ITEM_LIMITS, type Reach, shownToMembers, tafReach } from "../src/cloud/items.js";
 import { ITEM_TOOLS, type ItemsMCPConfig, serveItemsMCP } from "../src/cloud/items-mcp.js";
-import { allItems, createItem, itemKeys, removeItems } from "../src/cloud/items-store.js";
+import { allItems, createItem, getItem, itemKeys, removeItems, updateItem } from "../src/cloud/items-store.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -369,5 +369,75 @@ describe("who sees a taf's items: default-deny for who doesn't manage it", () =>
     await w.store.put(key, { ...kept, item }, new Date(NOW.getTime() + 86_400_000));
     expect(await items(w, "vi")).toEqual([]);
     expect(await items(w, "ana")).toEqual(["probe:old"]);
+  });
+
+  it("stays outside once any write was, after the outside item has expired", async () => {
+    const store = memoryCoach(() => NOW);
+    const later = new Date(NOW.getTime() + (ITEM_LIMITS.keep_days + 1) * 24 * 3600_000);
+    const made = { id: "probe:a", key: "a", kind: "probe", fields: { title: { text: "t" }, state: { code: "open" } } } as never;
+    await createItem(store, TENANT, TAF.id, "r1", made, NOW, "outside");
+    expect(await allItems(store, TENANT, TAF.id, later)).toEqual([]); // the outside item is past its days
+    const again = { id: "probe:b", key: "b", kind: "probe", fields: { title: { text: "t" }, state: { code: "open" } } } as never;
+    const kept = await createItem(store, TENANT, TAF.id, "r2", again, later, "inside");
+    expect("ok" in kept && kept.ok.item.reach).toBe("outside");
+    // An update of an inside item by a taf that was ever outside is outside too.
+    const k = await getItem(store, TENANT, TAF.id, "probe:b");
+    const up = await updateItem(store, TENANT, k!, "r3", { title: { text: "u" }, state: { code: "open" } } as never, later, "inside");
+    expect("ok" in up && up.ok.item.reach).toBe("outside");
+    // Removing the taf takes the mark with its items.
+    await removeItems(store, TENANT, TAF.id);
+    expect(await store.get(itemKeys.outside(TENANT, TAF.id))).toBeUndefined();
+  });
+
+  it("reads a taf's history: a version that woke on anything but a timed schedule, or a check it once had", () => {
+    expect(tafReach({ tools: [], doors: 0, wakes: [{ kind: "schedule" }] }, () => true)).toBe("inside");
+    expect(tafReach({ tools: [], doors: 0, wakes: [{ kind: "schedule" }, { kind: "door" }] }, () => true)).toBe("outside");
+    expect(tafReach({ tools: [], doors: 0, wakes: [{ kind: "app_event" }] }, () => true)).toBe("outside");
+    expect(tafReach({ tools: [], doors: 0, wakes: [{ kind: "app_check" }] }, () => true)).toBe("outside");
+  });
+
+  it("lists an item only when the item route would show it: every kept version is judged", async () => {
+    const w = world("inside");
+    await w.call("create_item", { key: "e", kind: "probe", title: { text: "Their words", quoted: true } });
+    await w.call("update_item", { id: "probe:e", set: { title: { text: "Rewritten" } } });
+    expect(await items(w, "vi")).toEqual([]);
+    expect((await w.get(`/v1/tafs/${TAF.id}/items/${encodeURIComponent("probe:e")}`, "vi")).status).toBe(404);
+    expect(await items(w, "ana")).toEqual(["probe:e"]);
+  });
+
+  describe("what production keeps (itemsReach)", () => {
+    // A door store holding only what's given; `fails` makes every read throw.
+    const doorStore = (kept: Record<string, unknown>, fails = false) => ({
+      get: async (key: string) => { if (fails) throw new Error("down"); return kept[key]; },
+    }) as never;
+    const doorsKey = `${TENANT}#doors#${TAF.id}`, hadKey = `${TENANT}#door-had#${TAF.id}`;
+    const bare: Taf = { ...TAF, tools: [] };
+
+    it("is inside only for a taf with nothing that reads from outside", async () => {
+      expect(await itemsReach(bare, TENANT, doorStore({}))).toBe("inside");
+      expect(await itemsReach(bare, TENANT, undefined)).toBe("inside");
+    });
+
+    it("places no tool as inside yet: any tool is outside (a planted placement fails here)", async () => {
+      expect(await itemsReach({ ...bare, tools: ["calendar_create_event"] }, TENANT, doorStore({}))).toBe("outside");
+      expect(await itemsReach({ ...TAF, tools: undefined }, TENANT, doorStore({}))).toBe("outside");
+    });
+
+    it("counts a door now, a door it had, and a door store it can't read", async () => {
+      expect(await itemsReach(bare, TENANT, doorStore({ [doorsKey]: { doors: [{ id: "d1" }] } }))).toBe("outside");
+      expect(await itemsReach(bare, TENANT, doorStore({ [hadKey]: { had: true } }))).toBe("outside");
+      expect(await itemsReach(bare, TENANT, doorStore({}, true))).toBe("outside");
+      // Only the doors read fails, and no door was ever had: still outside, from the doors read alone.
+      const doorsFail = { get: async (key: string) => { if (key === doorsKey) throw new Error("down"); return undefined; } } as never;
+      expect(await itemsReach(bare, TENANT, doorsFail)).toBe("outside");
+    });
+
+    it("reads its history, its sources and Setup", async () => {
+      const knobs = { "2": { wakes: [{ kind: "door" }], busy: "skip", results: [] } } as never;
+      expect(await itemsReach({ ...bare, knobs }, TENANT, doorStore({}))).toBe("outside");
+      expect(await itemsReach({ ...bare, checkDropped: { at: "x", why: "y" } } as Taf, TENANT, doorStore({}))).toBe("outside");
+      expect(await itemsReach({ ...bare, work: { kickoff: "k", sources: [{ kind: "form", name: "F", id: "f1" }] } } as Taf, TENANT, doorStore({}))).toBe("outside");
+      expect(await itemsReach({ ...bare, job: SETUP_JOB }, TENANT, doorStore({}))).toBe("outside");
+    });
   });
 });

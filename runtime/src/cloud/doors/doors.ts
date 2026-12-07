@@ -124,7 +124,14 @@ export async function changeDoors(store: DoorStore, tenant: string, taf: string,
     const next = change(Array.isArray(read?.doors) ? read.doors : []);
     return next.length ? { doors: next } : undefined;
   });
+  // Once a taf has a door, it has read someone else's words: that stays known after the door goes.
+  if (out?.doors?.length) await store.put(doorKeys.hadDoor(tenant, taf), { had: true });
   return out?.doors ?? [];
+}
+
+/** Whether the taf has ever had a door (changeDoors keeps it); a store that can't be read says yes. */
+export async function hadDoor(store: DoorStore, tenant: string, taf: string): Promise<boolean> {
+  return store.get(doorKeys.hadDoor(tenant, taf)).then((v) => v !== undefined, () => true);
 }
 
 export async function knocksOf(store: DoorStore, tenant: string, taf: string): Promise<Knock[]> {

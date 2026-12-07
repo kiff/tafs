@@ -7,7 +7,7 @@ import { AgentsError, type Run } from "../src/cloud/agents.js";
 import { coachTool, type Deps, handle, type HTTPEvent, sweepHeld, sweepReplies, type Taf } from "../src/cloud/handler.js";
 import type { Device } from "../src/cloud/push.js";
 import type { DoorsConfig } from "../src/cloud/doors/doors.js";
-import { CANT_DO, changeDoors, defang, doorMessage, heldRepliesOf, localPart, parseDoorMessage, plainText, proposalIn, replyText } from "../src/cloud/doors/doors.js";
+import { CANT_DO, changeDoors, defang, hadDoor, doorMessage, heldRepliesOf, localPart, parseDoorMessage, plainText, proposalIn, replyText } from "../src/cloud/doors/doors.js";
 import { APPS } from "../src/cloud/doors/apps.js";
 import { reasonText } from "../src/cloud/doors/cases.js";
 import { disclosureLines } from "../src/jobs.js";
@@ -4988,3 +4988,13 @@ describe("a door's automatic replies", () => {
   });
 });
 
+describe("a taf that has had a door", () => {
+  it("stays known after its last door is removed, so its later items stay outside", async () => {
+    const store = memoryDoorStore(() => new Date("2026-12-07T09:00:00Z"));
+    expect(await hadDoor(store, "t_acme", "taf_x")).toBe(false);
+    await changeDoors(store, "t_acme", "taf_x", () => [{ id: "d1", kind: "email", app: "email", open: true } as never]);
+    await changeDoors(store, "t_acme", "taf_x", () => []);
+    expect(await hadDoor(store, "t_acme", "taf_x")).toBe(true);
+    expect(await hadDoor(store, "t_acme", "taf_y")).toBe(false);
+  });
+});

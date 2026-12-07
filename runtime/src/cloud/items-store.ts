@@ -14,6 +14,8 @@ export const itemKeys = {
   index: (tenant: string, taf: string) => `${tenant}#items#${taf}`,
   runWrites: (tenant: string, taf: string, run: string) => `${tenant}#items-run#${taf}#${run}`,
   minuteWrites: (tenant: string, taf: string, minute: number) => `${tenant}#items-min#${taf}#${minute}`,
+  /** Set once any write of the taf's is outside; never cleared while the taf lives, so outside sticks past its items. */
+  outside: (tenant: string, taf: string) => `${tenant}#items-outside#${taf}`,
 };
 
 /** An item as kept: the current version and up to the 9 before it, oldest first. */
@@ -70,11 +72,18 @@ export async function getItem(store: CoachStore, tenant: string, taf: string, id
 const rowOf = (item: StoredItem): IndexRow => ({ id: item.id, kind: item.kind, state: item.fields.state.code, at: item.at, updated_at: item.updated_at, ...(item.reach ? { reach: item.reach } : {}) });
 
 /**
- * The reach a write keeps: inside only when the taf is inside now and every item it keeps (which it can read back and
- * copy from) was written inside too. So outside sticks to a taf's items once any of them is.
+ * The reach a write keeps: inside only when the taf is inside now, every item it keeps (which it can read back and copy
+ * from) was written inside, and none of its writes was ever outside (`itemKeys.outside`). So outside sticks to a taf
+ * once any write of it is, after that item is gone too.
  */
-const keptReach = (now: Reach, rows: readonly IndexRow[], at: Date): Reach =>
-  now === "inside" && rows.filter((r) => live(r, at)).every((r) => r.reach === "inside") ? "inside" : "outside";
+async function keptReach(store: CoachStore, tenant: string, taf: string, now: Reach, rows: readonly IndexRow[], at: Date): Promise<Reach> {
+  const inside = now === "inside" && rows.filter((r) => live(r, at)).every((r) => r.reach === "inside")
+    && (await store.get(itemKeys.outside(tenant, taf)).catch(() => true)) === undefined;
+  if (inside) return "inside";
+  // Kept for as long as the account, so an item that expires or is removed doesn't take its reach with it.
+  await store.put(itemKeys.outside(tenant, taf), { outside: true }, new Date(at.getTime() + 100 * 365 * DAY_MS));
+  return "outside";
+}
 
 /** Keeps a new item: refused `exists` when its id is kept already, `limit` when the taf keeps as many as it may. */
 export async function createItem(store: CoachStore, tenant: string, taf: string, run: string, made: { id: string; key: string; kind: string; fields: ItemFields }, now: Date, reach: Reach = "outside"): Promise<Kept> {
@@ -82,7 +91,7 @@ export async function createItem(store: CoachStore, tenant: string, taf: string,
   if (idx.rows.filter((r) => live(r, now)).length >= ITEM_LIMITS.items) return { refused: "limit" };
   if (await getItem(store, tenant, taf, made.id)) return { refused: "exists" };
   const at = now.toISOString();
-  const item: StoredItem = { ...made, taf, version: 1, run, reach: keptReach(reach, idx.rows, now), at, updated_at: at };
+  const item: StoredItem = { ...made, taf, version: 1, run, reach: await keptReach(store, tenant, taf, reach, idx.rows, now), at, updated_at: at };
   const kept: KeptItem = { version: 1, item, earlier: [] };
   // The index row first, then the item: removing the taf finds every item it ever kept. A row whose item never came
   // reads as nothing and is removed with the rest.
@@ -99,7 +108,7 @@ export async function createItem(store: CoachStore, tenant: string, taf: string,
 /** Keeps the next version of an item read as `from`: refused `changed` when another write came in between. */
 export async function updateItem(store: CoachStore, tenant: string, from: KeptItem, run: string, fields: ItemFields, now: Date, reach: Reach = "outside"): Promise<Kept> {
   const rows = (await readIndex(store, tenant, from.item.taf)).rows;
-  const item: StoredItem = { ...from.item, fields, version: from.version + 1, run, reach: keptReach(reach, rows, now), updated_at: now.toISOString() };
+  const item: StoredItem = { ...from.item, fields, version: from.version + 1, run, reach: await keptReach(store, tenant, from.item.taf, reach, rows, now), updated_at: now.toISOString() };
   const kept: KeptItem = { version: item.version, item, earlier: [...from.earlier, from.item].slice(-(ITEM_LIMITS.versions - 1)) };
   if (!(await store.putAt(itemKeys.item(tenant, from.item.taf, item.id), kept, keepUntil(now), from.version))) return { refused: "changed" };
   await indexed(store, tenant, from.item.taf, rowOf(item), now);
@@ -109,15 +118,15 @@ export async function updateItem(store: CoachStore, tenant: string, from: KeptIt
 export interface ItemQuery { kind?: string; state?: string; cursor?: string; limit?: number }
 
 /** A page of the taf's items, newest change first, and the cursor of the next page when there is one. */
-export async function listItems(store: CoachStore, tenant: string, taf: string, q: ItemQuery, now: Date): Promise<{ items: StoredItem[]; next?: string }> {
+export async function listItems(store: CoachStore, tenant: string, taf: string, q: ItemQuery, now: Date): Promise<{ items: StoredItem[]; kept: KeptItem[]; next?: string }> {
   const rows = (await readIndex(store, tenant, taf)).rows
     .filter((r) => live(r, now) && (!q.kind || r.kind === q.kind) && (!q.state || r.state === q.state));
   const start = q.cursor ? rows.findIndex((r) => r.id === q.cursor) + 1 : 0;
   const limit = Math.min(Math.max(q.limit ?? ITEM_LIMITS.page, 1), ITEM_LIMITS.page);
   const page = start > 0 || !q.cursor ? rows.slice(start, start + limit) : [];
-  const items = (await Promise.all(page.map((r) => getItem(store, tenant, taf, r.id)))).flatMap((k) => (k ? [k.item] : []));
+  const kept = (await Promise.all(page.map((r) => getItem(store, tenant, taf, r.id)))).flatMap((k) => (k ? [k] : []));
   const more = start + limit < rows.length && page.length === limit;
-  return { items, ...(more ? { next: page.at(-1)!.id } : {}) };
+  return { items: kept.map((k) => k.item), kept, ...(more ? { next: page.at(-1)!.id } : {}) };
 }
 
 /** Every item of the taf, for the person's data export. */
@@ -131,4 +140,5 @@ export async function removeItems(store: CoachStore, tenant: string, taf: string
   const rows = (await readIndex(store, tenant, taf)).rows;
   await Promise.all(rows.map((r) => store.remove(itemKeys.item(tenant, taf, r.id))));
   await store.remove(itemKeys.index(tenant, taf));
+  await store.remove(itemKeys.outside(tenant, taf));
 }
