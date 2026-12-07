@@ -974,6 +974,10 @@ export const it: Words = {
   ct_version_install: "Installare una versione di un taf",
   ct_app_look: "Vedere l'app sul tuo dispositivo mentre la guida",
   ct_app_act: "Toccare, scrivere e scorrere nell'app sul tuo dispositivo mentre la guida",
+  ct_tafs_create_item: "Consentire ai tuoi taf di conservare un nuovo elemento, come un acquisto o un risultato",
+  ct_tafs_update_item: "Consentire ai tuoi taf di aggiornare i propri elementi",
+  ct_tafs_list_items: "Consentire ai tuoi taf di elencare i propri elementi",
+  ct_tafs_read_item: "Consentire ai tuoi taf di leggere uno dei propri elementi",
   ct_replaces: "sostituisce il collegamento precedente",
   // Coach's tools step, at the end of a first Start (coach.ts coachToolsStep): its groups, each tool, and their limits from Coach's Cards.
   // Coach's start and a taf made with no plan yet (the first run, 13 Nov).
