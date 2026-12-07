@@ -207,6 +207,9 @@ describe("Coach's core", () => {
     expect(body).toContain(`Items: only when your start context has the line "${line}"`);
     expect(body).toContain("in that taf's own draft with its tools (never Coach's Cards, never another taf's)");
     expect(body).toContain("Without that line, no item Card, whoever asks.");
+    // The line above says every daily count carries `measure: effects`; tafs cloud's gate signs an item Card only with exactly
+    // these fields, so the item Cards say they take none.
+    expect(body).toContain("exactly as written (no `measure`, no other field)");
     expect(body).toContain("no notice line, no question, never held, never another figure");
     const cards = [...body.matchAll(/\{"id": "items-[^]*?\]\}/g)].map((m) => JSON.parse(m[0]));
     expect(cards).toEqual([
