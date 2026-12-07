@@ -60,6 +60,9 @@ class ChromeQrSheetTest {
   /** A confirm that waits until the test completes it, so a close can land while it's in flight. */
   private var confirming: kotlinx.coroutines.CompletableDeferred<Boolean>? = null
 
+  /** A claim that waits until the test completes it, so what shows while the code is checked can be read. */
+  private var checking: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+
   /** What the model answers the next claim; a test may change it between scans. */
   private var answer: AppModel.ChromeQrOutcome = AppModel.ChromeQrOutcome.Gone
 
@@ -76,7 +79,7 @@ class ChromeQrSheetTest {
           moves = { emptyList() },
           remove = {},
           onClose = {},
-          claimQr = { text, typed -> asked += text to typed; answer },
+          claimQr = { text, typed -> asked += text to typed; checking?.await(); answer },
           cancelQr = { cancelled += it.pairing },
           scan = { if (scanFails) error("no scanner") else scanned },
           abandonQr = { abandoned += it.pairing },
@@ -109,6 +112,31 @@ class ChromeQrSheetTest {
     assertEquals(listOf("pr_1"), cancelled)
     compose.onNodeWithText(Words.Chrome.pairEnded).assertIsDisplayed()
     assertEquals(0, compose.onAllNodes(androidx.compose.ui.test.hasTestTag(CHROME_CONFIRM)).fetchSemanticsNodes().size)
+  }
+
+  /**
+   * A scan that read a code says so at once, while the Chrome behind it is checked; a scan that came back with no text says
+   * that, and claims nothing (7 Dec: the scan returned and nothing showed). Fails when either says nothing (plant: the
+   * `text.isEmpty()` branch removed, or `line = Words.Chrome.pairCodeRead` dropped).
+   */
+  @Test fun aScanSaysAtOnceThatItReadACodeOrThatItReadNone() {
+    checking = kotlinx.coroutines.CompletableDeferred()
+    sheet(AppModel.ChromeQrOutcome.Claimed(claimed))
+    compose.onNodeWithTag(CHROME_QR_SCAN).performClick()
+    compose.waitForIdle()
+    compose.onNodeWithText(Words.Chrome.pairCodeRead).assertIsDisplayed()
+    checking?.complete(Unit)
+    compose.waitForIdle()
+    compose.onNodeWithTag(CHROME_QR_MATCH).assertIsDisplayed()
+    assertEquals(0, compose.onAllNodes(androidx.compose.ui.test.hasText(Words.Chrome.pairCodeRead)).fetchSemanticsNodes().size)
+  }
+
+  @Test fun aScanWithNoTextSaysTheCameraReadNoCode() {
+    sheet(AppModel.ChromeQrOutcome.Gone, scanned = "")
+    compose.onNodeWithTag(CHROME_QR_SCAN).performClick()
+    compose.waitForIdle()
+    compose.onNodeWithText(Words.Chrome.pairNoCodeRead).assertIsDisplayed()
+    assertEquals(emptyList<Pair<String, Boolean>>(), asked)
   }
 
   @Test fun eachRefusalIsSaidInItsOwnWords() {
