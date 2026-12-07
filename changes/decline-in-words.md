@@ -1,0 +1,1 @@
+- **Coach stops showing a sign-in the owner turned down in words (tafs cloud).** An owner who wrote back instead of tapping, saying they don't use the app and asking for another way, was shown the same sign-in again, since Coach took a question written instead of an answer as no answer. Coach now reads what the owner means, and shows a card again only if they still want it.
