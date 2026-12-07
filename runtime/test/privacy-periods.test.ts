@@ -3,7 +3,7 @@ import { EARLY_EVENT_KEPT_MS } from "../src/cloud/doors/doors.js";
 import { HOLD, keptUntil } from "../src/cloud/doors/hold.js";
 import { DOOR } from "../src/cloud/doors/model.js";
 import { readFileSync } from "node:fs";
-import { appendKeptUpdate, freshNotes, TASK_KEPT_MS } from "../src/cloud/coach.js";
+import { appendKeptPut, appendKeptUpdate, appendKeptWrites, freshNotes, TASK_KEPT_MS } from "../src/cloud/coach.js";
 import { memoryCoach } from "./fakes.js";
 import { CONSENT_KEPT_MS } from "../src/cloud/consent.js";
 import { DELIVERY } from "../src/cloud/delivery.js";
@@ -83,6 +83,65 @@ describe("the periods tafs Privacy states: Coach's short notes", () => {
     expect(store.held.get("k")?.until).toBe(Date.parse("2026-12-08T12:00:00.000Z"));
     clock = new Date("2026-12-08T12:00:00.000Z");
     expect(await store.get("k")).toBeUndefined();
+  });
+
+  it("are never lost when two writers find the same expired list: the second joins the first's fresh list", async () => {
+    // A small table that checks appendKeptUpdate's and appendKeptPut's conditions as DynamoDB does.
+    const now = new Date("2026-12-08T12:00:00.000Z");
+    const sec = (d: Date) => Math.floor(d.getTime() / 1000);
+    let row: { list: string[]; ttl: number } | undefined = { list: ["old"], ttl: sec(now) - 60 };
+    const conflict = new Error("conditional check failed");
+    const live = () => row !== undefined && row.ttl > sec(now);
+    const put = appendKeptPut("t", "k", { text: "x" }, new Date(now.getTime() + TASK_KEPT_MS), now);
+    expect(put.ConditionExpression).toBe("attribute_not_exists(#ttl) OR #ttl <= :now");
+    expect(put.ExpressionAttributeValues[":now"].N).toBe(String(sec(now)));
+    const writer = (text: string, gate: Promise<void>, afterUpdate: () => void) => ({
+      update: async () => {
+        if (row && !live()) {
+          afterUpdate();
+          throw conflict;
+        }
+        row = row ? { ...row, list: [...row.list, text] } : { list: [text], ttl: sec(now) + TASK_KEPT_MS / 1000 };
+      },
+      put: async () => {
+        await gate;
+        if (live()) throw conflict;
+        row = { list: [text], ttl: sec(now) + TASK_KEPT_MS / 1000 };
+      },
+    });
+    // Both writers see the expired list before either puts; A puts first, then B.
+    let failed = 0;
+    let bothFailed!: () => void;
+    const both = new Promise<void>((r) => (bothFailed = r));
+    const seen = () => ++failed === 2 && bothFailed();
+    let aPut!: () => void;
+    const aDone = new Promise<void>((r) => (aPut = r));
+    const isConflict = (e: unknown) => e === conflict;
+    await Promise.all([
+      appendKeptWrites(writer("a", both, seen), isConflict).then(aPut),
+      appendKeptWrites(writer("b", both.then(() => aDone), seen), isConflict),
+    ]);
+    expect(row?.list).toEqual(["a", "b"]);
+  });
+
+  it("keep trying a few rounds at most, and throw any other error at once", async () => {
+    const conflict = new Error("conditional check failed");
+    let calls = 0;
+    const always = { update: async () => { calls++; throw conflict; }, put: async () => { calls++; throw conflict; } };
+    await expect(appendKeptWrites(always, (e) => e === conflict)).rejects.toBe(conflict);
+    expect(calls).toBe(6);
+    const other = new Error("throttled");
+    calls = 0;
+    await expect(appendKeptWrites({ update: async () => { calls++; throw other; }, put: async () => {} }, (e) => e === conflict)).rejects.toBe(other);
+    expect(calls).toBe(1);
+  });
+
+  it("are put again in DynamoDB only with appendKeptPut's condition", () => {
+    const src = readFileSync(new URL("../src/cloud/lambda.ts", import.meta.url), "utf8");
+    const body = src.slice(src.indexOf("async appendKept("), src.indexOf("async take("));
+    expect(body).toContain("appendKeptWrites(");
+    expect(body).toContain("new PutItemCommand(appendKeptPut(");
+    expect(body).not.toMatch(/PutItemCommand\(\{/);
   });
 
   it("are written with appendKept wherever tafs cloud keeps them, and put back with each note's own period", () => {
