@@ -72,5 +72,66 @@ class ConsoleRead(unittest.TestCase):
         self.assertFalse(self.decide([])[0])
 
 
+def pull(number, merged=True, base="main"):
+    return {"number": number, "merged_at": "2026-12-07T02:40:00Z" if merged else None, "base": {"ref": base}}
+
+
+class PullRequestLookup(unittest.TestCase):
+    """Whose comments count: only the one pull request whose merge into main the commit is."""
+
+    def lookup(self, pulls, comments_by_pr=None, fail=None):
+        asked = []
+
+        def fetch(path):
+            asked.append(path)
+            if fail and fail in path:
+                raise OSError("GitHub didn't answer")
+            if path.startswith("commits/"):
+                return pulls
+            number = int(path.split("/")[1])
+            return (comments_by_pr or {}).get(number, [])
+
+        ok, why = console_read.lookup("a34d61700394", 179, READERS, fetch, NOW)
+        return ok, why, asked
+
+    def test_one_merged_pull_request_to_main_has_its_comments_read(self):
+        ok, why, asked = self.lookup([pull(7)], {7: [comment()]})
+        self.assertTrue(ok, why)
+        self.assertIn("#7", why)
+        self.assertTrue(any(p.startswith("issues/7/comments") and "since=2026-12-07T01:00:00Z" in p for p in asked), asked)
+
+    def test_two_merged_pull_requests_count_no_read(self):
+        ok, why, _ = self.lookup([pull(7), pull(8)], {7: [comment()], 8: [comment()]})
+        self.assertFalse(ok)
+        self.assertIn("2 found", why)
+
+    def test_no_pull_request_counts_no_read(self):
+        ok, why, _ = self.lookup([])
+        self.assertFalse(ok)
+        self.assertIn("0 found", why)
+
+    def test_an_unmerged_pull_request_is_skipped(self):
+        # Its comments are never read, even holding a valid read.
+        ok, _, asked = self.lookup([pull(6, merged=False)], {6: [comment()]})
+        self.assertFalse(ok)
+        self.assertFalse(any(p.startswith("issues/") for p in asked), asked)
+
+    def test_an_unmerged_one_beside_the_merged_one_doesnt_count(self):
+        ok, why, _ = self.lookup([pull(6, merged=False), pull(7)], {6: [comment()], 7: []})
+        self.assertFalse(ok)
+        self.assertIn("#7", why)
+
+    def test_a_pull_request_to_another_base_is_skipped(self):
+        ok, why, _ = self.lookup([pull(9, base="release")], {9: [comment()]})
+        self.assertFalse(ok)
+        self.assertIn("0 found", why)
+
+    def test_github_not_answering_is_a_no(self):
+        for where in ["commits/", "issues/"]:
+            ok, why, _ = self.lookup([pull(7)], {7: [comment()]}, fail=where)
+            self.assertFalse(ok, where)
+            self.assertIn("couldn't read", why)
+
+
 if __name__ == "__main__":
     unittest.main()

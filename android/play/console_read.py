@@ -2,8 +2,9 @@
 """
 Whether a merge's own release run may commit to Play's internal track under managed publishing (docs/android-app.md,
 "Releases to Play"). With managed publishing on, committing an edit sends every change saved in Play Console for review with
-it, so a person checks the console holds nothing else first. That check happens before the release's merge: a reader named in
-the PLAY_CONSOLE_READERS repository variable comments on the release's pull request
+it, so a person checks the console holds nothing else first. That check is made before the release's merge, as a rule (a read
+posted after it, while the run still builds, counts too: it's only fresher): a reader named in the PLAY_CONSOLE_READERS
+repository variable comments on the release's pull request
 
   Play Console clear for versionCode 179
 
@@ -81,6 +82,28 @@ def get(url: str, token: str):
         return json.load(r)
 
 
+def lookup(sha: str, code: int, allowed: set, fetch, now: datetime.datetime):
+    """
+    (True, why) when SHA is exactly one pull request's merge into main and that pull request holds a valid read for code; else
+    (False, why). fetch(path) is GitHub's answer for a path under the repository: `get`, or a test's.
+    """
+    try:
+        pulls = [p for p in fetch(f"commits/{sha}/pulls") if p.get("merged_at") and (p.get("base") or {}).get("ref") == "main"]
+        if len(pulls) != 1:
+            return False, f"the commit {sha[:7]} isn't one merged pull request's ({len(pulls)} found), so no console read counts"
+        pr = pulls[0]
+        # Only comments written or edited inside the window (`since`, by updated_at): an older one can't count, and a long
+        # pull request's first page of 100 would miss a recent read.
+        since = (now - MAX_AGE).strftime("%Y-%m-%dT%H:%M:%SZ")
+        comments = fetch(f"issues/{pr['number']}/comments?per_page=100&since={since}")
+    except Exception as e:  # noqa: BLE001: any failure reading GitHub is a "no"
+        return False, f"couldn't read the pull request's console read: {e}"
+    ok, said = decide(comments, allowed, code, now)
+    if ok:
+        return True, f"the console read before the commit: {said} (#{pr['number']})"
+    return False, f"#{pr['number']}: {said}"
+
+
 def main(argv: list) -> int:
     if len(argv) != 3 or not argv[2].isdigit():
         print(__doc__, file=sys.stderr)
@@ -89,25 +112,12 @@ def main(argv: list) -> int:
     repo, token = os.environ.get("GITHUB_REPOSITORY", ""), os.environ.get("GITHUB_TOKEN", "")
     allowed = readers(os.environ.get("PLAY_CONSOLE_READERS", ""))
     api = f"https://api.github.com/repos/{repo}"
-    try:
-        pulls = [p for p in get(f"{api}/commits/{sha}/pulls", token) if p.get("merged_at") and p.get("base", {}).get("ref") == "main"]
-        if len(pulls) != 1:
-            print(f"the commit {sha[:7]} isn't one merged pull request's ({len(pulls)} found), so no console read counts", file=sys.stderr)
-            return 0
-        pr = pulls[0]
-        # Only comments written or edited inside the window (`since`, by updated_at): an older one can't count, and a long
-        # pull request's first page of 100 would miss a recent read.
-        since = (datetime.datetime.now(datetime.timezone.utc) - MAX_AGE).strftime("%Y-%m-%dT%H:%M:%SZ")
-        comments = get(f"{api}/issues/{pr['number']}/comments?per_page=100&since={since}", token)
-    except Exception as e:  # noqa: BLE001: any failure reading GitHub is a "no"
-        print(f"couldn't read the pull request's console read: {e}", file=sys.stderr)
-        return 0
-    ok, said = decide(comments, allowed, code, datetime.datetime.now(datetime.timezone.utc))
+    ok, said = lookup(sha, code, allowed, lambda path: get(f"{api}/{path}", token), datetime.datetime.now(datetime.timezone.utc))
     if ok:
-        print(f"the console read before the merge: {said} (#{pr['number']})", file=sys.stderr)
+        print(said, file=sys.stderr)
         print("yes")
     else:
-        print(f"#{pr['number']}: {said}; nothing is committed, and a run by hand with console_clear stays the way out", file=sys.stderr)
+        print(f"{said}; nothing is committed, and a run by hand with console_clear stays the way out", file=sys.stderr)
     return 0
 
 

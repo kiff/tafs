@@ -418,7 +418,10 @@ person checked Publishing overview's "Changes not yet submitted for review" hold
     names comments on the release's pull request, first line exactly `Play Console clear for versionCode N`. The merge's
     own run reads it (`android/play/console_read.py`) and commits when the comment is for the `versionCode` this commit
     releases, wasn't edited, and is under 2 hours old. Anything else, or no reader named, commits nothing and says why.
-    No run by hand follows: the merge's run builds, tests and commits once, about 15 minutes from the merge.
+    No run by hand follows: the merge's run builds, tests and commits once, about 15 minutes from the merge. Only the one
+    pull request whose merge into main the commit is counts: none or two, or an unmerged one, count no read. A read posted
+    after the merge, while the run still builds, counts too, being only fresher. A reader is a login, and a login can be
+    shared, so the read proves the login that posted it, as `console_clear` does on a run by hand.
   - **By hand,** a run started with `console_clear` ticked, as before: the way out when the merge's run committed
     nothing.
 
