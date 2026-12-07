@@ -57,6 +57,9 @@ final class ItemCardsTests: XCTestCase {
         XCTAssertNil(ItemCards.refusal(try cards(own), agent: agent))
         let other = try changed { $0["id"] = "someone-else-items-write" }
         XCTAssertEqual(ItemCards.refusal(try cards(other), agent: agent), "not_an_item_card")
+        // A draft that names no agent: never approvable with item Cards, as on Android.
+        XCTAssertEqual(ItemCards.refusal(try cards(try view()), agent: ""), "no_agent")
+        XCTAssertEqual(ItemCards.refusal(try cards(try view()), agent: "  "), "no_agent")
     }
 
     /// Each condition of tafs cloud's `itemCardsRefusal`, broken one at a time: never approvable, and the check names why.

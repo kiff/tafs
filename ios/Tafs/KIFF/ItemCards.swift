@@ -34,6 +34,8 @@ enum ItemCards {
     /// `current`), which change nothing here.
     static func refusal(_ cards: [JSONValue], agent: String) -> String? {
         guard !cards.isEmpty else { return "no_cards" }
+        // The Cards are judged for the draft's own agent: a draft that names none is never approvable with them.
+        guard !agent.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return "no_agent" }
         var seen = Set<String>()
         for raw in cards {
             guard case .object(let c) = raw else { return "card_not_object" }
