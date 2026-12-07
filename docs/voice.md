@@ -28,7 +28,9 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 
 - **Talk:** a taf's chat, never Coach's, shows Talk beside the box once tafs cloud says calls are on (`on`) and consent A is
   given or can be drawn whole (`app/VoiceCalls.kt`, `VoiceUi.talkable`). The first tap asks for the microphone, then shows
-  consent A if it isn't given; Allow sends the yes and then starts the call. A refused start shows tafs cloud's words for
+  consent A if it isn't given; Allow sends the yes and then starts the call. The start goes to tafs cloud's id for the
+  taf (`Taf.cloudId`, as the chat's reads do), never the KIFF agent the app keys the taf by, and a taf tafs cloud doesn't run
+  starts nothing (`VoiceCalls(cloudId = …)`). A refused start shows tafs cloud's words for
   it, above the box: its `line` in the app's language; a tafs cloud from before `line` shows its message. The app keeps no
   line of its own for any refusal code; a microphone refused on the phone says so in the app's words, and nothing starts.
 - **The call** (`views/VoiceViews.kt`, `kiff/VoiceSession.kt`): a full screen with the taf's name, the line on where the
