@@ -6045,12 +6045,20 @@ const COMPANY_KEPT_MS = 90 * 24 * 60 * 60 * 1000;
 
 /**
  * Keeps the account's company name, as KIFF gave it with a person's session, for what runs without one: a
- * result's hand-over and an Upgrade name a taf's sender by it (gaps 16 and 18). Written only when it changed.
+ * result's hand-over and an Upgrade name a taf's sender by it (gaps 16 and 18). Written only when it changed, and
+ * removed when KIFF gives none now (the account made personal, or its name no longer one), so a personal account is
+ * never named by the company it was.
  */
-async function keepCompany(tenant: string, name: string, deps: Deps): Promise<boolean> {
+async function keepCompany(tenant: string, name: string | undefined, deps: Deps): Promise<boolean> {
   if (!deps.coach) return false;
   try {
-    if ((await deps.coach.get(companyKey(tenant))) === name) return false;
+    const kept = await deps.coach.get(companyKey(tenant));
+    if (name === undefined) {
+      if (kept === undefined) return false;
+      await deps.coach.remove(companyKey(tenant));
+      return true;
+    }
+    if (kept === name) return false;
     await deps.coach.put(companyKey(tenant), name, new Date((deps.now?.() ?? new Date()).getTime() + COMPANY_KEPT_MS));
     return true;
   } catch (err) {
@@ -6091,7 +6099,7 @@ async function keepShownName(tenant: string, name: string | undefined, deps: Dep
  */
 async function keepAccountNames(me: KIFFIdentity, deps: Deps): Promise<void> {
   const [shown, company] = await Promise.all([keepShownName(me.tenantID, me.shownName, deps),
-    me.companyName ? keepCompany(me.tenantID, me.companyName, deps) : Promise.resolve(false)]);
+    keepCompany(me.tenantID, me.companyName, deps)]);
   if (shown || company) await renameAccountSenders(me.tenantID, deps).catch((err) => console.error(`senders: ${me.tenantID}:`, errorKind(err)));
 }
 

@@ -1138,7 +1138,8 @@ on `/v1/me`, such as a trading name or, on Solo, the person's own), else, on a c
 as KIFF gives it, else no one. A personal account's display name is never used, since it can be an email. A shown
 name that isn't one plain line, or carries a character a reader can't see, is no name (`shownNameOf`). A name filled
 this way is marked `writesForFrom: "account"`. tafs cloud reads the account's names at each Home read and Coach chat,
-keeps them (removing a cleared shown name), and when one changed rewrites each marked taf's line at once
+keeps them (removing a cleared shown name, and a company name once KIFF gives none, as when the account is made
+personal), and when one changed rewrites each marked taf's line at once
 (`renameAccountSenders`): its record and only its live definition's `disclose`, never an Upgrade. So a shown name set,
 changed or cleared in Settings reaches every such taf from the next time the app or Coach is opened; the Upgrade
 gives the same name too. A name the owner gave the taf, by Coach's `writes_for` or an installed version's

@@ -9243,6 +9243,32 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.tafs.held.get(`t_acme#${byOwner.id}`)!.writesFor).toBe("Acme Retail");
   });
 
+  it("forgets the company once the account is made personal, so its tafs and the Upgrade name no one", async () => {
+    const w = world();
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    const homeAs = async (token: string) => expect((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}` } }, deps)).statusCode).toBe(200);
+    expect((await handle({ rawPath: "/v1/tafs", requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_co" },
+      body: JSON.stringify({ ...START, job: "chargebacks", name: "ByAccount" }) }, deps)).statusCode).toBe(200);
+    const id = (await w.tafs.list("t_acme")).find((t) => t.name === "ByAccount")!.id;
+    const line = () => w.agents.agents.get(`t_acme|${id}`)!.disclose?.line;
+    await homeAs("ana_co");
+    expect(await coach.get("t_acme#company")).toBe("Kiff Agents OÜ");
+    expect(line()).toBe("Written by an AI agent on behalf of Kiff Agents OÜ.");
+    // Made personal in KIFF, with no shown name: the kept company goes at the next Home read, and the taf names no one.
+    await homeAs("ana_me");
+    expect(await coach.get("t_acme#company")).toBeUndefined();
+    expect(line()).toBe(DISCLOSURE_LINE);
+    expect(w.tafs.held.get(`t_acme#${id}`)!.writesForFrom).toBe("account");
+    // Nor does the Upgrade, or a taf made now, bring the old company back.
+    await upgradeDefinitions(deps, { dryRun: false });
+    expect(w.tafs.held.get(`t_acme#${id}`)!.writesFor).toBeUndefined();
+    expect(line()).toBe(DISCLOSURE_LINE);
+    // A company again: kept anew, and the account's taf names it.
+    await homeAs("ana_co");
+    expect(line()).toBe("Written by an AI agent on behalf of Kiff Agents OÜ.");
+  });
+
   it("reaches a personal account's taf again after its shown name is cleared and set anew", async () => {
     const w = world();
     w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
