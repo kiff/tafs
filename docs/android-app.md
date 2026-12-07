@@ -339,15 +339,16 @@ tests run in a debug-only `TestHostActivity` (`createStableComposeRule`), which 
 changes in place: on a just-booted emulator the system settles after the first test starts, and an
 ordinary activity recreated then would drop the test's screen ("No compose hierarchies found").
 
-**The PC runner (`pc-ci`).** With the repository variable `PC_CI` set to `on`, the `test` job runs on a self-hosted runner, labelled `pc-ci`, only for a pull request from a branch of this repository that a person opened. A
+**The PC runner (`pc-ci`).** With the repository variable `PC_CI` set to `on`, the `test` and `release-build` jobs run on a self-hosted runner, labelled `pc-ci`, only for a pull request from a branch of this repository that a person opened. `release-build` is unsigned and reads the same one secret as `test`, and its APK goes up as a run artifact for `release-start`, which stays on GitHub's runners. A
 push to main never runs there: main's caches (Gradle's, and the emulator's image), which `release` and `release-start`
 restore, are written only on GitHub's runners. A fork's pull request, Dependabot's (a new library nobody has read yet), a
 run by hand, every release job and every other workflow stay on GitHub's own runners too. `PC_CI` off, or unset, puts every job back
 on GitHub's runners with nothing else changed. The runner takes one job at a time and never keeps anything between jobs:
 - **Registered on this repository only**, never on the organisation, with updates off (it's updated by hand).
 - **A second lock:** its job-started hook fails the job before its first step unless it's this repository's `android.yml`,
-  job `test`, on a pull request whose head is in this repository, never a push, and never one Dependabot
-  opened or triggered.
+  job `test` or `release-build`, on a pull request whose head is in this repository, never a push, and never one Dependabot
+  opened or triggered. The reviewed copy is `ci/pc-ci/job-started.sh`, with its cases in `ci/pc-ci/test.sh` (run before
+  installing). The PC's root-owned `/opt/pc-ci/job-started.sh` is installed from it by hand, with a Record line.
 - **A fresh home per job:** a copy-on-write layer over a read-only Android SDK (platform 37.0, build-tools 37.0.0, the
   emulator and the API 34 `google_apis` x86_64 image). The layer is deleted after the job, with every process the job
   started. The next job doesn't start while one of them is alive or the old home is still mounted.
@@ -360,7 +361,7 @@ on GitHub's runners with nothing else changed. The runner takes one job at a tim
   with KVM. It runs as that user without KVM (`-accel off`), and as root with KVM. It fails the same inside or outside the
   job's network namespace, and with 1,024 or 65,536 open files. That user is in the `kvm` group and can read and write
   `/dev/kvm`, so the cause isn't found yet. The emulator wrapper hides QEMU's own error, which is where to look next.
-  Until then `ui-shard` runs on `ubuntu-latest` whatever `PC_CI` says, and the hook takes `test` only.
+  Until then `ui-shard` runs on `ubuntu-latest` whatever `PC_CI` says, and the hook takes `test` and `release-build` only.
 - **Its Gradle cache starts cold:** a pull request's jobs there restored no Gradle home ("no match found"), so `test`
   builds from nothing (about 8 minutes for the unit tests and debug builds, against 0.5–5 on GitHub's runners). Why the
   key doesn't match main's entry is the other open question.

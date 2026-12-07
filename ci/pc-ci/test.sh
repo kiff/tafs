@@ -1,0 +1,33 @@
+#!/bin/bash
+# The cases ci/pc-ci/job-started.sh must decide, run before it's installed on the PC: bash ci/pc-ci/test.sh [hook].
+# Needs bash and jq, as the hook does. Prints one line per case; exits 1 if any case decides wrongly.
+set -u
+hook=${1:-$(dirname "$0")/job-started.sh}
+ev=$(mktemp)
+trap 'rm -f "$ev"' EXIT
+fail=0
+mk() { printf '{"pull_request":{"head":{"repo":{"full_name":"%s"}},"user":{"login":"%s"}}}' "$1" "$2" > "$ev"; }
+run() {
+  want=$1; shift
+  out=$(env -i PATH=/usr/bin:/bin GITHUB_REPOSITORY=kiff/tafs GITHUB_WORKFLOW_REF=kiff/tafs/.github/workflows/android.yml@refs/pull/1/merge \
+    GITHUB_EVENT_PATH="$ev" GITHUB_ACTOR=someone GITHUB_TRIGGERING_ACTOR=someone "$@" bash "$hook" 2>&1)
+  if [ $? -eq 0 ]; then got=accept; else got=refuse; fi
+  if [ "$got" = "$want" ]; then echo "ok   $want: $*"; else echo "FAIL want $want, got $got: $* :: $out"; fail=1; fi
+}
+mk kiff/tafs someone
+run accept GITHUB_EVENT_NAME=pull_request GITHUB_JOB=test
+run accept GITHUB_EVENT_NAME=pull_request GITHUB_JOB=release-build
+run refuse GITHUB_EVENT_NAME=pull_request GITHUB_JOB=release
+run refuse GITHUB_EVENT_NAME=pull_request GITHUB_JOB=ui-shard
+run refuse GITHUB_EVENT_NAME=pull_request GITHUB_JOB=release-start
+run refuse GITHUB_EVENT_NAME=push GITHUB_JOB=test
+run refuse GITHUB_EVENT_NAME=push GITHUB_JOB=release-build
+run refuse GITHUB_EVENT_NAME=workflow_dispatch GITHUB_JOB=release-build
+run refuse GITHUB_EVENT_NAME=pull_request GITHUB_JOB=release-build GITHUB_REPOSITORY=someone/tafs
+run refuse GITHUB_EVENT_NAME=pull_request GITHUB_JOB=release-build GITHUB_WORKFLOW_REF=kiff/tafs/.github/workflows/ios.yml@x
+run refuse GITHUB_EVENT_NAME=pull_request GITHUB_JOB=release-build GITHUB_ACTOR='dependabot[bot]'
+mk someone/fork someone
+run refuse GITHUB_EVENT_NAME=pull_request GITHUB_JOB=release-build
+mk kiff/tafs 'dependabot[bot]'
+run refuse GITHUB_EVENT_NAME=pull_request GITHUB_JOB=test
+exit $fail
