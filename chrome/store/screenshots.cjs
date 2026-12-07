@@ -63,8 +63,15 @@ function stub({ scene, messages }) {
   };
   window.chrome = {
     i18n: { getMessage: (k, subs) => get(k, Array.isArray(subs) ? subs : subs == null ? [] : [subs]), getUILanguage: () => "en" },
-    runtime: { sendMessage: async (m) => answer(m), onMessage: { addListener() {} }, getURL: (p) => "/" + p },
+    runtime: {
+      sendMessage: async (m) => answer(m), onMessage: { addListener() {} }, getURL: (p) => "/" + p, lastError: undefined,
+      // The panel's port to the service worker (panels.js): held open, never answered.
+      connect: () => ({ onDisconnect: { addListener() {} }, onMessage: { addListener() {} }, postMessage() {} }),
+    },
     storage: { session: { get: async () => ({ state: scene.state }) } },
+    // The panel follows the tab in front of its own window (D2): one window, the made-up site's tab in front.
+    windows: { getCurrent: async () => ({ id: 1 }) },
+    tabs: { query: async () => [{ id: 7, windowId: 1, active: true, url: "https://books.example/" }], onActivated: { addListener() {} }, onUpdated: { addListener() {} } },
   };
 }
 
@@ -110,6 +117,10 @@ const PAGE = (kind) => `<!doctype html><meta charset="utf-8"><style>
       await panel.evaluate(() => document.querySelector(".run .hand").closest(".run").scrollIntoView({ block: "end" }));
       await page.waitForTimeout(200);
     }
+    // A stand-in that falls behind the panel's calls leaves it blank, with no page error: a blank panel fails the run.
+    const panelFrame = page.frames().find((f) => f.url().endsWith("/sidepanel/index.html"));
+    const words = await panelFrame.evaluate(() => document.body.innerText.trim().length);
+    if (words < 80) throw new Error(name + ": the side panel drew " + words + " characters; the stub in this file is missing a call it makes");
     await page.screenshot({ path: path.join(OUT, `chrome-store-${name}.png`) });
     await page.close();
   }

@@ -753,11 +753,13 @@
     <string name="chrome_only_yours">Savieno pārī tikai Chrome datorā, pie kura tu tagad esi.</string>
     <string name="chrome_pair">Savienot Chrome pārī</string>
     <string name="chrome_pair_code_gone">Chrome vairs nerāda šo kodu. Parādi jaunu kodu un noskenē to.</string>
+    <string name="chrome_pair_code_read">Kods nolasīts. Pārbauda to ar tavu Chrome…</string>
     <string name="chrome_pair_ended">Nekas netika savienots pārī. Lai mēģinātu vēlreiz, parādi pārlūkā Chrome jaunu kodu.</string>
     <string name="chrome_pair_match_no">Nē</string>
     <string name="chrome_pair_match_not_page">Tīmekļa lapa, kas rāda kodu, nav tavs sānu panelis.</string>
     <string name="chrome_pair_match_question">Savā Chrome atver tafs sānu paneli. Vai tas rāda %1$s?</string>
     <string name="chrome_pair_match_yes">Jā, rāda</string>
+    <string name="chrome_pair_no_code_read">Kamera nenolasīja kodu. Skenē vēlreiz vai ieraksti kodu.</string>
     <string name="chrome_pair_not_started">Neizdevās sākt savienošanu pārī: %1$s</string>
     <string name="chrome_pair_prompt">Savienot %1$s pārī ar taviem taf</string>
     <string name="chrome_pair_proof_failed">Šo kodu neizveidoja Chrome, ko vari savienot pārī. Nekas netika savienots pārī.</string>

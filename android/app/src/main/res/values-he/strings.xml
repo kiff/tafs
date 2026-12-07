@@ -753,11 +753,13 @@
     <string name="chrome_only_yours">יש לצמד רק Chrome במחשב שאתה נמצא לידו.</string>
     <string name="chrome_pair">צימוד Chrome</string>
     <string name="chrome_pair_code_gone">Chrome כבר לא מציג את הקוד הזה. יש להציג קוד חדש ואז לסרוק אותו.</string>
+    <string name="chrome_pair_code_read">הקוד נקרא. בודקים אותו מול ה-Chrome שלך…</string>
     <string name="chrome_pair_ended">שום דבר לא צומד. כדי לנסות שוב, יש להציג קוד חדש ב-Chrome.</string>
     <string name="chrome_pair_match_no">לא</string>
     <string name="chrome_pair_match_not_page">דף אינטרנט שמציג קוד אינו החלונית הצדדית שלך.</string>
     <string name="chrome_pair_match_question">יש לפתוח את החלונית הצדדית של tafs ב-Chrome שלך. האם היא מציגה %1$s?</string>
     <string name="chrome_pair_match_yes">כן, היא מציגה</string>
+    <string name="chrome_pair_no_code_read">המצלמה לא קראה קוד. סרוק שוב, או הקלד את הקוד במקום.</string>
     <string name="chrome_pair_not_started">לא ניתן היה להתחיל את הצימוד: %1$s</string>
     <string name="chrome_pair_prompt">צימוד %1$s עם ה-tafs שלך</string>
     <string name="chrome_pair_proof_failed">הקוד הזה לא נוצר על ידי Chrome שאפשר לצמד. שום דבר לא צומד.</string>

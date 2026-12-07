@@ -509,6 +509,111 @@ describe("a drive's end holds, and its record is the app's", () => {
     expect(w.events).toEqual([]);
   });
 
+  // Found by a planted fault (7 Dec): the same start sent again (a retry after a timeout, or a second tap) answered 409 only
+  // after it had started a new drive and ended the first as replaced. A card that no longer waits starts nothing.
+  it("N5: a start for a drive card already answered starts nothing, and the first drive stays", async () => {
+    const w = await world();
+    expect((await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks", component: "d1" }, SIGNED)).status).toBe(200);
+    const first = await currentDrive(w.coach, T, ANA, NOW);
+    const again = await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks", component: "d1" }, SIGNED);
+    expect(again).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
+    expect((await currentDrive(w.coach, T, ANA, NOW))?.id).toBe(first!.id);
+    expect((await currentDrive(w.coach, T, ANA, NOW))?.ended).toBeUndefined();
+    expect(w.events.filter((e) => e.kind === "drive_started")).toHaveLength(1);
+  });
+
+  // The drive start's card check, each case a plant caught (test hour 3): a run that ended, another card's answer, a card
+  // shown again after an answer, and the race where kiff/agents refuses the answer after the check passed.
+  it.each(["COMPLETED", "ERROR", "CANCELLED"] as const)("D2: a start for a drive card whose run has ended (%s) starts nothing", async (status) => {
+    const w = await world();
+    w.stored.status = status;
+    const r = await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks", component: "d1" }, SIGNED);
+    expect(r).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
+    expect(await currentDrive(w.coach, T, ANA, NOW)).toBeUndefined();
+    expect(w.events).toEqual([]);
+  });
+
+  it("D3: another card's answer never stops this card's start", async () => {
+    const w = await world();
+    // Another card on the same run, answered after d1 was shown: d1 still waits.
+    w.agents.ask(w.stored, { type: "confirm", id: "c2", text: "Go on?", options: [{ label: "Yes", value: "yes" }] });
+    await w.agents.api.answerCard(T, COACH, w.stored.id, "c2", "yes", { kind: "member", id: ANA });
+    w.stored.status = "PAUSED";
+    const r = await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks", component: "d1" }, SIGNED);
+    expect(r.status).toBe(200);
+    expect(w.events.filter((e) => e.kind === "drive_started")).toHaveLength(1);
+  });
+
+  it("D4: a drive card shown again after its answer starts again", async () => {
+    const w = await world();
+    expect((await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks", component: "d1" }, SIGNED)).status).toBe(200);
+    // Coach shows the same card again, after the first was answered: it waits, so a start for it goes through.
+    w.agents.ask(w.stored, { type: "drive", id: "d1", text: "Run Chargebacks again" });
+    const again = await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks again", component: "d1" }, SIGNED);
+    expect(again.status).toBe(200);
+    expect(w.events.filter((e) => e.kind === "drive_started")).toHaveLength(2);
+  });
+
+  it("D5: a card shown again and answered again doesn't start a third time", async () => {
+    const w = await world();
+    expect((await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks", component: "d1" }, SIGNED)).status).toBe(200);
+    w.agents.ask(w.stored, { type: "drive", id: "d1", text: "Run Chargebacks again" });
+    expect((await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks again", component: "d1" }, SIGNED)).status).toBe(200);
+    // Its latest answer came after its latest showing: the card no longer waits.
+    const third = await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks again", component: "d1" }, SIGNED);
+    expect(third).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
+    expect(w.events.filter((e) => e.kind === "drive_started")).toHaveLength(2);
+  });
+
+  /** The chat's events as kiff/agents might hand them back in another order: the check reads them by seq, never by place. */
+  const reversed = (w: Awaited<ReturnType<typeof world>>) => {
+    const read = w.agents.api.session.bind(w.agents.api);
+    w.agents.api.session = (async (...a: Parameters<typeof read>) => { const r = await read(...a); return r && { ...r, events: [...r.events].reverse() }; }) as typeof read;
+  };
+
+  it("D4r: shown again after its answer, it starts again whatever order the chat's events come back in", async () => {
+    const w = await world();
+    expect((await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks", component: "d1" }, SIGNED)).status).toBe(200);
+    w.agents.ask(w.stored, { type: "drive", id: "d1", text: "Run Chargebacks again" });
+    reversed(w);
+    const again = await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks again", component: "d1" }, SIGNED);
+    expect(again.status).toBe(200);
+  });
+
+  it("D5r: shown again and answered again, it doesn't start a third time whatever order the chat's events come back in", async () => {
+    const w = await world();
+    expect((await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks", component: "d1" }, SIGNED)).status).toBe(200);
+    w.agents.ask(w.stored, { type: "drive", id: "d1", text: "Run Chargebacks again" });
+    expect((await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks again", component: "d1" }, SIGNED)).status).toBe(200);
+    reversed(w);
+    const third = await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks again", component: "d1" }, SIGNED);
+    expect(third).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
+    expect(w.events.filter((e) => e.kind === "drive_started")).toHaveLength(2);
+  });
+
+  it("D6: the same card id answered on an earlier run never stops a newer run's showing", async () => {
+    const w = await world();
+    // A newer run in the same chat shows d1 while the first run's d1 still waits; then the first run's d1 is answered.
+    const next = await w.agents.api.startRun(T, COACH, "Run it again", { session: w.session, requester: { kind: "member", id: ANA } });
+    const newer = w.agents.runs.find((r) => r.id === next.id)!;
+    w.agents.ask(newer, { type: "drive", id: "d1", text: "Run Chargebacks again" });
+    w.stored.status = "PAUSED";
+    await w.agents.api.answerCard(T, COACH, w.stored.id, "d1", "go", { kind: "member", id: ANA });
+    newer.status = "PAUSED";
+    const r = await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks again", component: "d1" }, SIGNED);
+    expect(r.status).toBe(200);
+    expect(w.events.filter((e) => e.kind === "drive_started")).toHaveLength(1);
+  });
+
+  it("the race: a card answered between the check and Coach's answer is refused by its code", async () => {
+    const w = await world();
+    // kiff/agents holds the card answered, with no answered event in the chat yet: the check passes, Coach's answer doesn't.
+    const q = (w.stored.requirements ?? []).find((x) => (x.input as { id?: string }).id === "d1")!;
+    q.answered = NOW.toISOString();
+    const r = await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks", component: "d1" }, SIGNED);
+    expect(r).toMatchObject({ status: 409, body: { code: "card_not_waiting", error: "the card doesn't wait for an answer any more: read the conversation" } });
+  });
+
   it("an answer for a request this drive never sent is refused", async () => {
     const r = rig();
     const d = await startDrive(r.store, T, ANA, "s_1", "Run Chargebacks", r.now());

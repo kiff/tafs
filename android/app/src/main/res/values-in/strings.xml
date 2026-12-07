@@ -687,11 +687,13 @@
     <string name="chrome_only_yours">Pasangkan hanya Chrome di komputer yang sedang Anda gunakan.</string>
     <string name="chrome_pair">Pasangkan Chrome</string>
     <string name="chrome_pair_code_gone">Chrome tidak lagi menampilkan kode itu. Tampilkan kode baru, lalu pindai.</string>
+    <string name="chrome_pair_code_read">Kode terbaca. Memeriksanya dengan Chrome Anda…</string>
     <string name="chrome_pair_ended">Tidak ada yang dipasangkan. Untuk mencoba lagi, tampilkan kode baru di Chrome.</string>
     <string name="chrome_pair_match_no">Tidak</string>
     <string name="chrome_pair_match_not_page">Halaman web yang menampilkan kode bukan panel samping Anda.</string>
     <string name="chrome_pair_match_question">Buka panel samping tafs di Chrome Anda. Apakah menampilkan %1$s?</string>
     <string name="chrome_pair_match_yes">Ya, benar</string>
+    <string name="chrome_pair_no_code_read">Kamera tidak membaca kode apa pun. Pindai lagi, atau ketik kodenya saja.</string>
     <string name="chrome_pair_not_started">Pemasangan tidak dapat dimulai: %1$s</string>
     <string name="chrome_pair_prompt">Pasangkan %1$s dengan tafs Anda</string>
     <string name="chrome_pair_proof_failed">Kode ini tidak dibuat oleh Chrome yang dapat Anda pasangkan. Tidak ada yang dipasangkan.</string>

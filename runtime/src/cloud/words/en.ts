@@ -162,6 +162,7 @@ export const en = {
   approval_cards_unread: "The Card couldn't be checked yet. Read it again, then approve.",
   approval_uncovered: (tool: string) => `This Card doesn't cover "${tool}", which the taf was given, so every call of it would be refused. Nothing was approved. Coach drafts it again.`,
   approval_stray: (tool: string) => `This Card would also let the taf use "${tool}", which no connection of it gives. Nothing was approved. Coach drafts it again.`,
+  approval_browse_act_opens: (tool: string) => `This Card wouldn't say that "${tool}" asks you on your phone before each fill or click, as KIFF does. Nothing was approved. Coach drafts it again.`,
   approval_no_card: `This Card draft has no Card, so it covers none of the taf's tools. Nothing was approved. Coach drafts it again.`,
   approval_registered_name: (asked: string, given: string) => `This Card names "${asked}", but the connection gives the taf that tool as "${given}". Nothing was approved. Coach drafts it again.`,
   approval_lifetime_cap: (tool: string) => `This Card would let "${tool}" be used only a set number of times ever, across every item, not for each one. Nothing was approved. Coach drafts it again.`,
@@ -1119,6 +1120,10 @@ export const en = {
   cts_up_to_asks: (n: string) => `Up to ${n} a day; after that, each one waits for you.`,
   cts_up_to_shared: (n: string, other: string) => `Up to ${n} a day, counted with “${other}”.`,
   cts_always_asks: "Each one waits for your approval.",
+  cts_g_items: "Keep your tafs' items",
+  cts_g_items_line: "What your tafs make and keep up to date for you. Each taf reaches only its own.",
+  cts_items_limit: (n: string) => `Up to ${n} a day for each taf, then refused.`,
+  cts_items_why: "Only a taf whose own Card allows it, and only for its own items.",
   // A taf's door tools to connect (doors/send.ts, send_connect): the step's title, intro and a line per tool.
   ds_title: (taf: string) => `Let ${taf} write from its email door`,
   ds_intro: (taf: string) => `${taf} reads what its door receives. To write first, it needs two tools, each under a Card you approve next.`,

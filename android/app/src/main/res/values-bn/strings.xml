@@ -720,11 +720,13 @@
     <string name="chrome_only_yours">শুধু আপনি যে কম্পিউটারে আছেন তার Chrome জোড়া লাগান।</string>
     <string name="chrome_pair">একটি Chrome জোড়া লাগান</string>
     <string name="chrome_pair_code_gone">Chrome আর সেই কোড দেখাচ্ছে না। নতুন কোড দেখান, তারপর স্ক্যান করুন।</string>
+    <string name="chrome_pair_code_read">কোড পড়া হয়েছে। আপনার Chrome-এর সঙ্গে মিলিয়ে দেখা হচ্ছে…</string>
     <string name="chrome_pair_ended">কিছুই জোড়া লাগানো হয়নি। আবার চেষ্টা করতে Chrome-এ নতুন কোড দেখান।</string>
     <string name="chrome_pair_match_no">না</string>
     <string name="chrome_pair_match_not_page">কোড দেখানো একটি ওয়েব পেজ আপনার সাইড প্যানেল নয়।</string>
     <string name="chrome_pair_match_question">আপনার Chrome-এ tafs সাইড প্যানেল খুলুন। এটি কি %1$s দেখাচ্ছে?</string>
     <string name="chrome_pair_match_yes">হ্যাঁ, দেখাচ্ছে</string>
+    <string name="chrome_pair_no_code_read">ক্যামেরা কোনো কোড পড়েনি। আবার স্ক্যান করুন, অথবা এর বদলে কোডটি লিখুন।</string>
     <string name="chrome_pair_not_started">জোড়া লাগানো শুরু করা যায়নি: %1$s</string>
     <string name="chrome_pair_prompt">%1$s-কে আপনার tafs-এর সঙ্গে জোড়া লাগান</string>
     <string name="chrome_pair_proof_failed">এই কোডটি এমন কোনো Chrome তৈরি করেনি যা আপনি জোড়া লাগাতে পারেন। কিছুই জোড়া লাগানো হয়নি।</string>

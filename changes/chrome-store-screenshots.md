@@ -1,0 +1,1 @@
+- **Chrome Web Store screenshots:** the script that draws the listing's screenshots gives the side panel the calls it now makes at start (its window, the tab in front, its port to the worker), so it draws the current panel again, and it fails rather than save a blank panel. The three screenshots are redrawn ([chrome.md](docs/chrome.md)).

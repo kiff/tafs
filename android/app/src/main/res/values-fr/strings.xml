@@ -720,11 +720,13 @@
     <string name="chrome_only_yours">N\'associez qu\'un Chrome sur un ordinateur devant lequel vous êtes.</string>
     <string name="chrome_pair">Associer un Chrome</string>
     <string name="chrome_pair_code_gone">Chrome n\'affiche plus ce code. Affichez un nouveau code, puis scannez-le.</string>
+    <string name="chrome_pair_code_read">Code lu. Vérification avec votre Chrome…</string>
     <string name="chrome_pair_ended">Rien n\'a été associé. Pour réessayer, affichez un nouveau code dans Chrome.</string>
     <string name="chrome_pair_match_no">Non</string>
     <string name="chrome_pair_match_not_page">Une page web qui affiche un code n\'est pas votre panneau latéral.</string>
     <string name="chrome_pair_match_question">Ouvrez le panneau latéral tafs dans votre Chrome. Affiche-t-il %1$s ?</string>
     <string name="chrome_pair_match_yes">Oui, c\'est ça</string>
+    <string name="chrome_pair_no_code_read">L\'appareil photo n\'a lu aucun code. Scannez à nouveau, ou saisissez plutôt le code.</string>
     <string name="chrome_pair_not_started">L\'association n\'a pas pu commencer : %1$s</string>
     <string name="chrome_pair_prompt">Associer %1$s à vos tafs</string>
     <string name="chrome_pair_proof_failed">Ce code ne vient pas d\'un Chrome que vous pouvez associer. Rien n\'a été associé.</string>

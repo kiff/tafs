@@ -1349,6 +1349,8 @@ enum Words {
         static var pair: String { Words.line("chrome.pair") }
         /// Chrome no longer shows that code. Show a new code, then scan it.
         static var pairCodeGone: String { Words.line("chrome.pair_code_gone") }
+        /// Code read. Checking it with your Chrome…
+        static var pairCodeRead: String { Words.line("chrome.pair_code_read") }
         /// Nothing was paired. To try again, show a new code in Chrome.
         static var pairEnded: String { Words.line("chrome.pair_ended") }
         /// No
@@ -1359,6 +1361,8 @@ enum Words {
         static func pairMatchQuestion(code: String) -> String { Words.line("chrome.pair_match_question", code) }
         /// Yes, it does
         static var pairMatchYes: String { Words.line("chrome.pair_match_yes") }
+        /// The camera didn't read a code. Scan again, or type the code instead.
+        static var pairNoCodeRead: String { Words.line("chrome.pair_no_code_read") }
         /// Pairing couldn't start: {why}
         static func pairNotStarted(why: String) -> String { Words.line("chrome.pair_not_started", why) }
         /// Pair {name} with your tafs

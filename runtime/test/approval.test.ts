@@ -1,7 +1,7 @@
 import { wordsIn } from "../src/cloud/words/index.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AGREE_FIRST, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
+import { AGREE_FIRST, BROWSE_OPENS_OFF, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
 import { unpinnedConnection } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
@@ -934,6 +934,51 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     s.mandates = [{ id: "c0", subject: "refunds-x", active: true, grants: [{ action: "list_charges_noyy" }] }];
     s.drafts.drf_1.cards = [others[0], others[1], reads("list_charges"), others[2]];
     expect(await ask()).toMatchObject({ outcome: "sign" });
+  });
+
+  // A browser's fill and click (browse_act) is irreversible to KIFF as a class no rule knows: K4 refuses it unless its grant
+  // opens irreversible, and even then KIFF asks the owner for each call. So its Card opens exactly that and asks for every
+  // call, and the owner signs what runs. T1 (7 Dec): a Card read "Fill in and click · 60 calls a day", opened nothing, and
+  // KIFF refused the first fill.
+  it("never signs a browser Card whose fill and click opens nothing, counts calls on its own, or opens anything else", async () => {
+    const s = services();
+    const tools = [{ tool: "browse_open", name: "browse_open_4vxj", title: "Open a page" }, { tool: "browse_read", name: "browse_read_4vxj", title: "Read a page" },
+      { tool: "browse_act", name: "browse_act_4vxj", title: "Fill in and click on a page" }, { tool: "browse_pay", name: "browse_pay_4vxj", title: "Pay" }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    const day = (limit: number) => [{ quantity: "count", limit, window: "calendar_day" }];
+    const reads = { id: "c1", subject: "refunds-x", grants: [{ action: "browse_open_4vxj" }, { action: "browse_read_4vxj" }], on_exceed: "refuse", aggregates: day(10000) };
+    const pay = { id: "c3", subject: "refunds-x", grants: [{ action: "browse_pay_4vxj", opens: [{ class: "money" }] }], on_exceed: "owner", aggregates: day(0) };
+    const act = (g: Record<string, unknown>, card: Record<string, unknown> = {}) => ({ id: "c2", subject: "refunds-x", grants: [{ action: "browse_act_4vxj", ...g }], on_exceed: "owner", aggregates: day(0), ...card });
+    const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    const refused = async (tool: string, kind: "act" | "stray") => {
+      const r = await ask();
+      expect(r).toMatchObject({ outcome: "answered", note: WORDS.browseActOpens(tool) });
+      expect(r.answer).toContain(BROWSE_OPENS_OFF[kind](tool));
+      expect(r.answer).toContain(REFUSAL_CLOSED);
+    };
+    expect(REDRAFT_CODES.has("browse_act_opens")).toBe(true);
+    // Opened, and every call asks: signed.
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [reads, act({ opens: [{ class: "irreversible" }] }), pay] };
+    expect(await ask()).toMatchObject({ outcome: "sign" });
+    // T1's Card as drafted: 60 fills a day, nothing opened.
+    s.drafts.drf_1.cards = [reads, act({}, { on_exceed: "refuse", aggregates: day(60) }), pay];
+    await refused("browse_act_4vxj", "act");
+    // Opened, but a count that would let fills run on their own: KIFF asks for each anyway, so the Card would say less.
+    s.drafts.drf_1.cards = [reads, act({ opens: [{ class: "irreversible" }] }, { on_exceed: "refuse", aggregates: day(60) }), pay];
+    await refused("browse_act_4vxj", "act");
+    // Every call asks, but nothing opened: KIFF refuses each before asking.
+    s.drafts.drf_1.cards = [reads, act({}), pay];
+    await refused("browse_act_4vxj", "act");
+    // Anything else opened on it: money, a second class, or an opening narrowed by an argument.
+    for (const opens of [[{ class: "money" }], [{ class: "irreversible" }, { class: "delete" }], [{ class: "irreversible", argument: "url", value: "https://shop.example/" }]]) {
+      s.drafts.drf_1.cards = [reads, act({ opens }), pay];
+      await refused("browse_act_4vxj", "act");
+    }
+    // An opening on any other browser tool: irreversible on the pay, or anything on a page's open.
+    s.drafts.drf_1.cards = [reads, act({ opens: [{ class: "irreversible" }] }), { ...pay, grants: [{ action: "browse_pay_4vxj", opens: [{ class: "irreversible" }] }] }];
+    await refused("browse_pay_4vxj", "stray");
+    s.drafts.drf_1.cards = [{ ...reads, grants: [{ action: "browse_open_4vxj", opens: [{ class: "irreversible" }] }, { action: "browse_read_4vxj" }] }, act({ opens: [{ class: "irreversible" }] }), pay];
+    await refused("browse_open_4vxj", "stray");
   });
 
   // A door's own send: its Cards are only send_connect's (doors/send.ts doorCardsDraft), so what the owner read on the
