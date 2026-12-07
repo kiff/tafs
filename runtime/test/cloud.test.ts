@@ -4534,8 +4534,8 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(blockedWords(2, [run("PAUSED")], false)).toBe("Version 2 can't go live while a task waits on your answer. Stop it and install, or wait until it's done. Stopping it withdraws the call it's waiting on, and its message won't run.");
     expect(blockedWords(2, [run("RUNNING", "schedule")], false)).toBe("Version 2 can't go live while its scheduled run is at work. Stop it and install, or wait until it's done.");
     expect(blockedWords(2, [run("RUNNING")], false)).toBe("Version 2 can't go live while a task is at work. Stop it and install, or wait until it's done.");
-    expect(blockedWords(3, [run("RUNNING"), run("PAUSED")], false)).toBe("Version 3 can't go live while 2 tasks are going, one waiting on your answer. Stop it and install, or wait until it's done. Stopping it withdraws the call it's waiting on, and its message won't run.");
-    expect(blockedWords(3, [run("RUNNING"), run("RUNNING")], false)).toBe("Version 3 can't go live while 2 tasks are at work. Stop it and install, or wait until it's done.");
+    expect(blockedWords(3, [run("RUNNING"), run("PAUSED")], false)).toBe("Version 3 can't go live while 2 tasks are going, one waiting on your answer. Stop them and install, or wait until they're done. Stopping them withdraws the call one is waiting on, and its message won't run.");
+    expect(blockedWords(3, [run("RUNNING"), run("RUNNING")], false)).toBe("Version 3 can't go live while 2 tasks are at work. Stop them and install, or wait until they're done.");
     expect(blockedWords(2, [run("RUNNING", "schedule")], true)).toBe("Version 2 isn't installed yet: its scheduled run is at work and hasn't stopped. Try again in a moment.");
     expect(blockedWords(2, [run("PAUSED")], true)).toBe("Version 2 isn't installed yet: a task waits on your answer and hasn't stopped. Try again in a moment.");
     expect(blockedWords(2, [run("RUNNING")], true)).toBe("Version 2 isn't installed yet: a task is at work and hasn't stopped. Try again in a moment.");
