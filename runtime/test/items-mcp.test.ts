@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import type { CoachStore } from "../src/cloud/coach.js";
 import { CONTROL_TRANSPORT_HEADER, type Deps, handle, itemsReach, rasterType, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
 import { ITEM_LIMITS, type Reach, shownToMembers, tafReach } from "../src/cloud/items.js";
-import { ITEM_CONNECTIONS, ITEM_TOOLS, itemConnections, itemToolsPlan, type ItemsMCPConfig, serveItemsMCP } from "../src/cloud/items-mcp.js";
+import { ITEM_CARD_BODIES, ITEM_CONNECTIONS, ITEM_TOOLS, itemCardsRefusal, itemConnectionOf, itemConnections, itemToolsPlan, type ItemsMCPConfig, serveItemsMCP } from "../src/cloud/items-mcp.js";
+import { ITEM_TOOLS_LINE, withConnections } from "../src/cloud/connections.js";
 import { allItems, createItem, getItem, itemKeys, removeItems, updateItem } from "../src/cloud/items-store.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -498,6 +499,47 @@ describe("the item tools' connection", () => {
     expect(itemConnections(ITEM_CONNECTIONS, URL_, "op")).toEqual(ITEM_CONNECTIONS.map((t) => ({
       name: t.name, url: URL_, tool: t.tool, mode: "verify", audience: URL_, control: true, idempotency_argument: "op", ...(t.read ? { read_only: true } : {}),
     })));
+  });
+
+  it("calls a tool a read only by its read-only hint, never by having some other hint", () => {
+    expect(itemConnectionOf({ name: "update_item", annotations: { idempotentHint: true } as never }).read).toBe(false);
+    expect(itemConnectionOf({ name: "update_item", annotations: { readOnlyHint: false } }).read).toBe(false);
+    expect(itemConnectionOf({ name: "read_item", annotations: { readOnlyHint: true } }).read).toBe(true);
+  });
+
+  it("takes the item Cards as the skill writes them, with the draft's agent and domain or without", () => {
+    expect(ITEM_CARD_BODIES).toEqual([
+      { id: "items-write", on_exceed: "refuse", grants: [{ action: "tafs_create_item" }, { action: "tafs_update_item" }], aggregates: [{ quantity: "count", limit: 500, window: "calendar_day" }] },
+      { id: "items-read", on_exceed: "refuse", grants: [{ action: "tafs_list_items" }, { action: "tafs_read_item" }], aggregates: [{ quantity: "count", limit: 2000, window: "calendar_day" }] },
+    ]);
+    expect(itemCardsRefusal(ITEM_CARD_BODIES, "refunds-x", true)).toBeUndefined();
+    expect(itemCardsRefusal(ITEM_CARD_BODIES.map((c) => ({ ...c, subject: "refunds-x", domain: "gateway" })), "refunds-x", true)).toBeUndefined();
+    expect(itemCardsRefusal(ITEM_CARD_BODIES.map((c) => ({ ...c, subject: "another-taf" })), "refunds-x", true)).toMatch(/isn't the one tafs cloud gives/);
+    expect(itemCardsRefusal(ITEM_CARD_BODIES.map((c) => ({ ...c, domain: "payments" })), "refunds-x", true)).toMatch(/isn't the one tafs cloud gives/);
+    // Anything beside its own keys is refused: an opening, a condition, a hold, or more on its count.
+    const write = ITEM_CARD_BODIES[0]!;
+    for (const [what, changed] of [
+      ["an opening", { ...write, opens: [{ class: "delete" }] }],
+      ["conditions", { ...write, conditions: [{ field: "x", op: "eq", value: "y" }] }],
+      ["a hold", { ...write, hold_expiry: "10m" }],
+      ["a per on its count", { ...write, aggregates: [{ ...write.aggregates[0]!, per: "resource" }] }],
+      ["a second count", { ...write, aggregates: [...write.aggregates, { quantity: "count", limit: 1, window: "hour" }] }],
+    ] as const) {
+      expect(itemCardsRefusal([changed, ITEM_CARD_BODIES[1]!], "refunds-x", true), what).toMatch(/isn't the one tafs cloud gives/);
+    }
+    expect(itemCardsRefusal(ITEM_CARD_BODIES, "refunds-x", false)).toMatch(/aren't connected here/);
+    expect(itemCardsRefusal([], "refunds-x", false)).toBeUndefined();
+  });
+
+  it("marks read_only on exactly the two reads, by name", () => {
+    const byName = Object.fromEntries((itemConnections(ITEM_CONNECTIONS, URL_, "op") as Array<{ name: string; read_only?: boolean }>).map((c) => [c.name, c.read_only]));
+    expect(byName).toEqual({ tafs_create_item: undefined, tafs_update_item: undefined, tafs_list_items: true, tafs_read_item: true });
+  });
+
+  it("tells Coach the item tools are connected only when tafs cloud passes the line", () => {
+    expect(withConnections("Hi", [], undefined, [], Number.POSITIVE_INFINITY, [ITEM_TOOLS_LINE])).toContain(ITEM_TOOLS_LINE);
+    expect(withConnections("Hi", [])).toBe("Hi");
+    expect(ITEM_TOOLS_LINE).toBe("The account's item tools are connected (from tafs cloud, data).");
   });
 
   it("refuses each of the four tools while items are off, with a permit or without", async () => {
