@@ -999,7 +999,13 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   }
   // Files reaches Account, a taf's page and a taf's chat through LocalFiles: null, and nothing of it drawn, with its switch off.
   // The watch's days reach Coach's earlier conversations the same way, through LocalWatchDays.
-  androidx.compose.runtime.CompositionLocalProvider(bot.tafs.app.views.LocalFiles provides files, bot.tafs.app.views.LocalWatchDays provides watchDays) {
+  // A taf's run result cards reach its chat through LocalChatResults, and the phone's own voice reads them through LocalReadAloud.
+  val chatResults by model.chatResults.collectAsState()
+  val readAloud = bot.tafs.app.views.rememberReadAloud(bot.tafs.app.model.Res.locale)
+  androidx.compose.runtime.CompositionLocalProvider(
+    bot.tafs.app.views.LocalFiles provides files, bot.tafs.app.views.LocalWatchDays provides watchDays,
+    bot.tafs.app.views.LocalChatResults provides chatResults, bot.tafs.app.views.LocalReadAloud provides readAloud,
+  ) {
   Box(Modifier.fillMaxSize()) {
   Row(Modifier.fillMaxSize().background(Theme.background).imePadding()) {
     // Landscape and tablets: one sidebar for the whole app, as the iPad's (docs/android-app.md, Tablets); folded away, the

@@ -198,7 +198,11 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
   val listState = rememberLazyListState()
   // In the order already on screen: nothing moves while a turn streams or the thread is read again (Chat.steady).
   val shown = remember(tafId) { Chat.Shown() }
-  val read = state.chatItems(tafId)
+  // A run's result cards (docs/chat.md, "A run's result") at their times among the messages, each replaced in place by its id.
+  val results = LocalChatResults.current[tafId].orEmpty()
+  val read = state.chatItems(tafId).let { items ->
+    if (results.isEmpty()) items else (items + results.map { ChatItem.Result(it) }).sortedBy { it.at }
+  }
   val items = remember(read) { shown.order(read) }
   // Files, behind its switch: a chat's files go under its last answer, by the chat's session.
   val filesOn = LocalFiles.current != null
@@ -479,6 +483,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
                   CoachCard(item.shown, state, CoachActions(answer = { type, id, answer -> actions.answerCard(tafId, type, id, answer) }, approve = { _, _, _ -> }, cancelSignIn = {}))
                 } else CoachCard(item.shown, state, actions.coach)
                 is ChatItem.Drive -> DriveRecapCard(item.recap)
+                is ChatItem.Result -> ResultCard(item.result)
               }
             }
           }

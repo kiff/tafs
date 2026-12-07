@@ -575,6 +575,32 @@ taf wrote before it, never by clock alone (`chatItems`, `placed`, `heldAfterItsW
   of a version's Card): tafs cloud's answer then names it (`stopped: [{run, session}]`, with `words`), and the app says so in the same
   line, with Retry on the owner's last message of that session, never silence. A switch that stopped nothing waiting says nothing.
 
+## A run's result
+
+A run that no person's chat, agent or door started (an app's event, its timetable, Run now) brings its result back to the
+taf's chat as a card, never as a notification. tafs cloud serves each run's card in
+`GET /v1/tafs/{id}/conversation`'s `results[]` ([api.md](api.md#a-runs-result)), one per run, replaced in place by its id as the
+run goes on; `vectors/taf-result.json` pins the shape.
+
+**Android** (`TafResult`, `RunResult`, `ResultCard`):
+- **Where:** at its time among the chat's messages (`ChatItem.Result`), under the line tafs cloud gives for where the run came from
+  ("By Outlook · new email"). A taf's cards are kept apart from `AppState` (`AppModel.chatResults`), and go at sign-out or a new session.
+- **By state,** in the catalog's words, none of the app's own:
+  - working: "Reading it…" (`result.reading`);
+  - waiting on an app's event: "Waiting" (`taf.state.waiting`); waiting on the person: "Waiting for you" (`chat.waiting_for_you`);
+  - done or stopped with no result: the run's plain answer, with "…" when tafs cloud cut it; stopped with nothing:
+    "This stopped part-way, before it finished." (`coach.stopped_part_way_before_finished`).
+- **By kind:** a summary (its text, then its fields), a list (numbered), a table (its columns and rows, scrolled sideways), or a
+  file (its short line and the file's name, with Open, which goes to Files' own sheet). A kind the app doesn't know shows its title
+  and short line.
+- **Read aloud:** ▶ reads the title and `spoken.short` with the phone's own voice in the app's language, and for a file adds "It's in
+  the taf's chat as a file." "Want more?" shows only when the taf wrote `spoken.more`, and reads only it. No ▶ while the run works, or
+  where the phone has no voice for the language; a new tap stops what was being read. Nothing read is acted on.
+- **Plain text only:** every word may be a stranger's (an email's sender). Each is drawn as plain text: no link is made, no markup
+  drawn, nothing it names loaded. The only thing a card opens is the file tafs cloud made.
+- **Checked once, by tafs cloud:** the app reads what it's served and doesn't check the caps again (`result.ts`, `checkedResult`);
+  a result it can't read leaves the run's plain answer.
+
 ## Spoken sends
 
 In voice mode the app sends what the person said as an ordinary message, marked `spoken: true`, on

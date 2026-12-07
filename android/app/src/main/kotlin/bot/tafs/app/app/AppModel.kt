@@ -1294,6 +1294,13 @@ class AppModel(
   val state: StateFlow<AppState> = _state
 
   /**
+   * Each taf chat's run result cards, as its thread was last read (docs/chat.md, "A run's result"), by the taf's id. Its own flow:
+   * AppState is at the JVM's limit for one class.
+   */
+  private val _chatResults = MutableStateFlow<Map<String, List<bot.tafs.app.kiff.RunResult>>>(emptyMap())
+  val chatResults: StateFlow<Map<String, List<bot.tafs.app.kiff.RunResult>>> = _chatResults
+
+  /**
    * The way back from a version Coach installed itself (install line B), by the taf's id in tafs cloud: kept when its alert's Go
    * back was tapped, until it's used, refused or ends, and dropped with the session. Kept beside [state], not in it: AppState's
    * constructor is at the JVM's limit on arguments.
@@ -1677,6 +1684,8 @@ class AppModel(
     accountGeneration += 1
     // The welcome is asked again for the new session: tafs cloud keeps it per person.
     _welcome.value = Welcome.Unread
+    // Another session's run results are never shown to this one.
+    _chatResults.value = emptyMap()
     welcomeDecision?.cancel()
     welcomeDecision = null
     // A tap install asked for the last account is answered Cancel: its dialog never stays over the next one.
@@ -2265,6 +2274,7 @@ class AppModel(
     kiffTenant = null
     accountGeneration += 1
     _welcome.value = Welcome.Unread
+    _chatResults.value = emptyMap()
     welcomeDecision?.cancel()
     welcomeDecision = null
     // A tap install still on screen is answered Cancel: nothing of it stays after sign-out.
@@ -3298,6 +3308,8 @@ class AppModel(
     // Retry or Edit takes it, never before, so a restart brings it back until then, and a second Retry finds nothing, as on iOS.
     val notSent = thread.steering?.let { st -> st.notSent.map { it to notSentKey(st.run, it) } }.orEmpty().filter { (_, key) -> key !in settledNotSent() }
     var endedQuiet = false
+    // A taf's run results, as this read has them: a run's card is replaced in place, and one tafs cloud no longer lists goes.
+    _chatResults.update { if (thread.results.isEmpty()) it - tafId else it + (tafId to thread.results) }
     _state.update { read ->
       val s = alongside?.invoke(read) ?: read
       // What the owner sent stays on screen until the thread has it (kiff/tafs#138, 48).

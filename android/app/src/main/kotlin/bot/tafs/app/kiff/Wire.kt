@@ -542,6 +542,8 @@ data class WireThread(
   val items: List<JsonElement>? = null,
   /** What tafs cloud holds of the person's words (docs/chat.md): read apart, so one the app can't read leaves the thread as it is. */
   val steering: JsonElement? = null,
+  /** Each run's result card (docs/api.md, "A run's result"), each read apart: one the app can't read is left out. */
+  val results: List<JsonElement>? = null,
 )
 
 /** What tafs cloud says of a message it took: the chat it went into. */
