@@ -17,8 +17,12 @@ class Naming(unittest.TestCase):
         "tests/test_approval_flow.py": 'flow = read("contracts/flows/approval.json")\n',
         # Names it by its name alone, in a test that reads the flows folder itself.
         "tests/flows_test.rs": 'fn flow(name: &str) { join("shared/contracts/flows") }\nflow("rtl-lines.json");\n',
+        # Names the flow file with its folder, without the contracts folder in front (a pinned path).
+        "tests/test_approval_pinned.py": 'flow = read(SHARED / "flows/approval.json")\n',
         # The contract of the same name as a flow file: never the flow.
         "tests/test_welcome.py": 'cases = contract("welcome.json")\n',
+        # The flow of the same name as a contract: never the contract.
+        "tests/test_welcome_flow.py": 'flow = read("contracts/flows/welcome.json")\n',
         # Not a test: never counted.
         "src/flows.py": 'read("contracts/flows/sign-out.json")\n',
     }
@@ -43,13 +47,15 @@ class Naming(unittest.TestCase):
         return vc.tests_naming(self.repo, "HEAD", ["tests", "src"], name, kind)
 
     def test_a_flow_file_named_with_its_folder_counts(self) -> None:
-        self.assertEqual(self.named("approval.json", vc.FLOWS), ["tests/test_approval_flow.py"])
+        self.assertEqual(self.named("approval.json", vc.FLOWS), ["tests/test_approval_flow.py", "tests/test_approval_pinned.py"])
 
     def test_a_flow_file_named_alone_counts_in_a_test_that_reads_the_flows_folder(self) -> None:
         self.assertEqual(self.named("rtl-lines.json", vc.FLOWS), ["tests/flows_test.rs"])
 
     def test_the_contract_of_the_same_name_is_not_the_flow(self) -> None:
-        self.assertEqual(self.named("welcome.json", vc.FLOWS), [])
+        self.assertEqual(self.named("welcome.json", vc.FLOWS), ["tests/test_welcome_flow.py"])
+
+    def test_the_flow_of_the_same_name_is_not_the_contract(self) -> None:
         self.assertEqual(self.named("welcome.json", "contracts"), ["tests/test_welcome.py"])
 
     def test_a_file_that_is_not_a_test_never_counts(self) -> None:

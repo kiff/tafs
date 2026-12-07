@@ -112,13 +112,21 @@ def tests_naming(repo: pathlib.Path, commit: str, paths: list[str], name: str, k
             sys.exit(f"git grep in {repo}: {out.stderr.strip()}")
         return {line.split(":", 1)[1] for line in out.stdout.splitlines() if ":" in line}
 
+    def text(path: str) -> str:
+        out = subprocess.run(["git", "-C", str(repo), "show", f"{commit}:{path}"], capture_output=True, text=True)
+        if out.returncode != 0:
+            sys.exit(f"git show in {repo}: {out.stderr.strip()}")
+        return out.stdout
+
     if kind == FLOWS:
         # Named with its folder (`flows/approval.json`), or by its name alone in a test that reads the folder itself
         # (`flow("rtl-lines.json")` beside `contracts/flows`). The name alone, anywhere else, is a contract of the same name
         # (contracts/welcome.json beside contracts/flows/welcome.json).
         found = grep(f"flows/{name}", where=paths) | (grep(name, where=paths) & grep(FLOWS, where=paths))
         return [f for f in sorted(found) if is_test(f)]
-    found = grep(name, where=paths)
+    # A test that names the file only as a shared flow (`flows/welcome.json`) runs the flow, not this file of the same
+    # name: it doesn't count.
+    found = {f for f in grep(name, where=paths) if name in text(f).replace(f"flows/{name}", "")}
     stem = name.removesuffix(".json")
     if "-" in stem:
         bare = grep(f'"{stem}"', f"'{stem}'", where=paths) - found
