@@ -11699,13 +11699,20 @@ class AppModel(
 
     /**
      * What a no-app card is approved under, or none: both checks, neither alone. tafs cloud's checked words ([noAppWords]), and
-     * KIFF's draft as this phone read it, the card's own, unsigned, holding no Card (read, not unknown) and at the words' version.
-     * So the "no Card" the fingerprint approves is never vouched for by the words' writer only. As the iPhone's `noAppApprovable`.
+     * KIFF's draft as this phone read it, the card's own, unsigned and at the words' version, holding no Card, or only tafs cloud's
+     * item Cards, each exactly as tafs cloud gives it for the draft's own agent ([bot.tafs.app.kiff.ItemCards.only], read on KIFF's
+     * Cards as sent). Read, never unknown. So what the fingerprint approves is never vouched for by the words' writer only. As
+     * the iPhone's `noAppApprovable`.
      */
     fun noAppApprovable(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft?): NoAppWords? {
       val words = noAppWords(c) ?: return null
       if (draft == null || draft.id != c.draft) return null
-      if (draft.signed || draft.cards?.isEmpty() != true || draft.version.isBlank() || draft.version != words.draftVersion) return null
+      if (draft.signed || draft.version.isBlank() || draft.version != words.draftVersion) return null
+      val cards = draft.cards ?: return null
+      if (cards.isEmpty()) return words
+      // Item Cards only: every one checked on KIFF's own Cards, and the same Cards the typed read has, one for one.
+      val raw = draft.rawCards ?: return null
+      if (raw.size != cards.size || !bot.tafs.app.kiff.ItemCards.only(raw, draft.agentId)) return null
       return words
     }
 
