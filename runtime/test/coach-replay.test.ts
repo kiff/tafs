@@ -65,6 +65,21 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     }
   });
 
+  // The list's about line says a JavaScript reader compiles with u: without it, \p{Nd} matches no digit and every
+  // pattern that uses it lets its numbers through, with no error to say so.
+  it("says the u flag is needed, and is right: without it a digit pattern catches nothing it should", () => {
+    expect(SHAPES.about).toContain("u flag");
+    const digits = SHAPES.refused.filter((r) => r.pattern.includes("\\p{Nd}"));
+    expect(digits.length).toBeGreaterThan(0);
+    for (const r of digits) {
+      const withU = new RegExp(r.pattern, "u");
+      const caught = SHAPES.caught.filter((s) => withU.test(s));
+      expect(caught.length, r.what).toBeGreaterThan(0);
+      const withoutU = new RegExp(r.pattern);
+      expect(caught.filter((s) => withoutU.test(s)), r.what).toEqual([]);
+    }
+  });
+
   // The check above catches what it names: each of these, dropped into a replay, would fail it.
   it("knows a real-looking value when it sees one", () => {
     const caught = (s: string) => REAL.some((re) => re.test(s));
