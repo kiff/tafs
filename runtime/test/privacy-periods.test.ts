@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EARLY_EVENT_KEPT_MS } from "../src/cloud/doors/doors.js";
 import { HOLD, keptUntil } from "../src/cloud/doors/hold.js";
 import { DOOR } from "../src/cloud/doors/model.js";
+import { freshNotes, TASK_KEPT_MS } from "../src/cloud/coach.js";
 import { CONSENT_KEPT_MS } from "../src/cloud/consent.js";
 import { DELIVERY } from "../src/cloud/delivery.js";
 import { REPORTS } from "../src/cloud/reports.js";
@@ -45,5 +46,18 @@ describe("the periods tafs Privacy states: what tafs keeps", () => {
 
   it("a reported answer, its reason and note are kept 180 days", () => {
     expect(REPORTS.days).toBe(180);
+  });
+});
+
+describe("the periods tafs Privacy states: Coach's short notes", () => {
+  it("are kept until Coach's next answer takes them, at most 7 days", () => {
+    expect(TASK_KEPT_MS).toBe(7 * DAY_MS);
+  });
+
+  it("drop a note older than that, though a newer note kept the list in the store", () => {
+    const now = new Date("2026-12-07T12:00:00.000Z");
+    const ago = (ms: number) => new Date(now.getTime() - ms).toISOString();
+    const lines = [{ at: ago(7 * DAY_MS), text: "old" }, { at: ago(7 * DAY_MS - 60_000), text: "inside" }, { at: ago(0), text: "new" }];
+    expect(freshNotes(lines, now).map((l) => l.text)).toEqual(["inside", "new"]);
   });
 });

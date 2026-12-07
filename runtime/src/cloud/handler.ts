@@ -55,7 +55,7 @@ import { type AccountConnection, type AppGuide, accountConnections, answeredAgen
 import { maskedPath, normalHost, onSites, pageSiteRefused } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
 import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
-import { COACH_CARDS, COACH_LINES, coachCardsDraft, coachConnect, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
+import { COACH_CARDS, COACH_LINES, coachCardsDraft, coachConnect, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, freshNotes, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
 import { decide, decideUntold, GrantError, grantFor, grantOf, type InstallWait, keepGrant, liveGrant, logStep, REFUSAL_WORDS as GRANT_REFUSAL_WORDS, stepsOf, stopGrant, TOOL_REACH, unattendedInstall } from "./grant.js";
 import { cardsPayOrBuy, keepGoBack, lineBOn, lineBTools, revisionsOf, takeGoBack } from "./install-line-b.js";
 import { keepSettings, SettingsError, settingsFor, settingsOf, settingsView } from "./coach-settings.js";
@@ -6234,7 +6234,7 @@ async function withCoachSkills(me: KIFFIdentity, taf: Taf, at: RunAt, text: stri
  */
 async function withChatNotes(me: KIFFIdentity, session: string, text: string, deps: Deps): Promise<string> {
   if (!deps.coach) return text;
-  const notes = ((await deps.coach.take(coachKeys.chatNotes(me.tenantID, me.subject, session)).catch(() => [])) ?? []) as CoachLine[];
+  const notes = freshNotes(((await deps.coach.take(coachKeys.chatNotes(me.tenantID, me.subject, session)).catch(() => [])) ?? []) as CoachLine[], nowOf(deps));
   const said = notes.map((n) => n?.text).filter((t): t is string => typeof t === "string" && t.length > 0);
   if (!said.length) return text;
   // Words that already go in tafs cloud's envelope (Coach's lines taken with them) get the notes before their owner's part.
@@ -15002,7 +15002,8 @@ type CoachLine = { at?: string; text?: string; taf?: string; taf_id?: string; sa
  * person on the account, since the lists are per person and read here. A line names its taf by id; an older one only
  * by name, kept while a taf of that name is there. A line about no taf is kept.
  */
-async function liveCoachLines(tenant: string, lines: CoachLine[], deps: Deps): Promise<CoachLine[]> {
+async function liveCoachLines(tenant: string, all: CoachLine[], deps: Deps): Promise<CoachLine[]> {
+  const lines = freshNotes(all ?? [], nowOf(deps));
   if (!lines.some((l) => typeof l?.taf_id === "string" || typeof l?.taf === "string")) return lines;
   const tafs = (await deps.tafs.list(tenant)).filter((t) => !t.removing);
   const ids = new Set(tafs.map((t) => t.id));

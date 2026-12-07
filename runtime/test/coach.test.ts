@@ -1565,5 +1565,18 @@ describe("a connection refused in a Coach chat is that chat's", () => {
     await w.send("POST", `/v1/tafs/${SETUP}/messages`, { text: "Go on" }, "ana");
     expect(sentIn(w, a)).not.toContain("the sign-in was closed");
   });
+
+  // tafs Privacy: Coach's short notes are kept at most 7 days. A newer note keeps the chat's list in the store, so an
+  // older one past its 7 days is dropped as the list is read.
+  it("never sends a refusal kept past its 7 days, though a newer one kept the chat's list", async () => {
+    const w = world();
+    const a = (await w.send("POST", `/v1/tafs/${SETUP}/messages`, { text: "Connect Google Sheets", new_chat: true }, "ana")).body.session as string;
+    for (const r of w.agents.runs) Object.assign(r, { status: "COMPLETED" });
+    await w.coach.append(coachKeys.chatNotes(T, "u_ana", a), { ...REFUSED("a refusal from 8 days ago"), at: "2026-10-08T12:00:00Z" }, new Date(Date.now() + 3600_000));
+    await w.coach.append(coachKeys.chatNotes(T, "u_ana", a), REFUSED("a refusal from today"), new Date(Date.now() + 3600_000));
+    await w.send("POST", `/v1/tafs/${SETUP}/messages`, { text: "Try again", session: a }, "ana");
+    expect(sentIn(w, a)).toContain("a refusal from today");
+    expect(sentIn(w, a)).not.toContain("a refusal from 8 days ago");
+  });
 });
 

@@ -8886,8 +8886,12 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.agents.show(stored, RESULT, at(50));
     push(60, "answered", { id: "done", type: "result", answer: { taf_id: RAE }, answered_by: "tafs cloud" });
     w.agents.say(stored, "Refunds is set up.", at(61));
-    // A line about a taf queued for Coach, read on this chat.
-    await deps.coach.put(coachKeys.notes("t_acme", "u_ana"), [{ at: at(70), taf: "Rae", taf_id: RAE, said: "Refunded $20 to order 42.", text: "Rae: Refunded $20 to order 42." }], new Date(w.now.getTime() + 3600_000));
+    // A line about a taf queued for Coach, read on this chat, an hour after the chat began; and one from 8 days before,
+    // which a newer line kept in the store: past the 7 days tafs Privacy states for Coach's notes, so never shown.
+    w.now = new Date(start + 3600_000);
+    await deps.coach.put(coachKeys.notes("t_acme", "u_ana"), [
+      { at: new Date(start - 8 * 24 * 3600_000).toISOString(), taf: "Rae", taf_id: RAE, said: "Refunded $5 to order 7.", text: "Rae: Refunded $5 to order 7." },
+      { at: at(70), taf: "Rae", taf_id: RAE, said: "Refunded $20 to order 42.", text: "Rae: Refunded $20 to order 42." }], new Date(w.now.getTime() + 3600_000));
 
     const chats = await read(`/v1/tafs/${COACH}/chats`);
     expect(chats.chats.map((c: { session: string }) => c.session)).toContain(stored.session);

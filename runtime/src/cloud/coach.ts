@@ -566,6 +566,17 @@ const OP_KEPT_MS = 60 * 60_000;
 /** A task's ref waits this long for its run to end. */
 export const TASK_KEPT_MS = 7 * 24 * 3600_000;
 
+/**
+ * The notes still inside their period (tafs Privacy: Coach's short notes, at most 7 days). A new note keeps the whole
+ * list a further period, so a line older than that is dropped when the list is read. A line with no time is kept.
+ */
+export function freshNotes<T extends { at?: unknown }>(lines: T[], now: Date): T[] {
+  return lines.filter((l) => {
+    const at = typeof l?.at === "string" ? Date.parse(l.at) : NaN;
+    return Number.isNaN(at) || now.getTime() - at < TASK_KEPT_MS;
+  });
+}
+
 export const keys = {
   jti: (tenant: string, jti: string) => `${tenant}#coach-jti#${jti}`,
   /** An operation's answer, kept for the person whose Coach chat asked it (none: Coach itself). */
