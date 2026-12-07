@@ -27,6 +27,18 @@ describe("the sites Coach never reads a page from, at tafs cloud", () => {
   });
 
   // The owner's list (7 Dec, as Claude in Chrome blocks), category by category; chrome/test/core.test.js holds the extension to it.
+  // Banks by name, one host for each country tafs is sold in that the list covers; chrome/test/core.test.js holds the extension to it.
+  it("refuse each country's banks by name, not by a word in the host", () => {
+    const vector = JSON.parse(readFileSync(new URL("../../vectors/chrome-sensitive.json", import.meta.url), "utf8")) as { bank_hosts: Record<string, string> };
+    const countries = Object.entries(vector.bank_hosts);
+    expect(countries.length).toBeGreaterThanOrEqual(80);
+    for (const [country, host] of countries) {
+      expect(pageSiteRefused(host, "/"), `${country}: ${host}`).toBe("sensitive");
+      expect(SENSITIVE.sites.some((s) => host === s || host.endsWith("." + s)), `${country}: ${host} by name`).toBe(true);
+    }
+    for (const host of ["www.chase.com", "www.hsbc.com", "mabanque.bnpparibas", "www.lcl.fr", "www.ing.com", "app.monzo.com"]) expect(pageSiteRefused(host, "/"), host).toBe("sensitive");
+  });
+
   it("refuse each blocked category, and read mail, health and government pages like any other", () => {
     const blocked: Record<string, string[]> = {
       "banking and financial services": ["online.bank.example", "www.sparkasse.de"],

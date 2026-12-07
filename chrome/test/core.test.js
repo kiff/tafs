@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { canonical } from "../src/jcs.js";
 import { LABEL, sign, verify, newKeyPair, publicSPKI, b64u, fromB64u, derToRaw, signingBytes } from "../src/crypto.js";
 import * as sitesModule from "../src/sites.js";
-import { refuseURL, bareURL, sensitive, siteOK, asideRefusal, NEVER_OPENED } from "../src/sites.js";
+import { refuseURL, bareURL, sensitive, SENSITIVE, siteOK, asideRefusal, NEVER_OPENED } from "../src/sites.js";
 import { readForCoach } from "../src/asideread.js";
 import { signedSitesOf } from "../src/protocol.js";
 import { readConnections } from "../src/relay.js";
@@ -120,6 +120,24 @@ const OPEN_UNDER_THE_CARD = {
   health: ["www.nhs.uk", "ameli.fr", "mychart.com", "health.example"],
   government: ["impots.gouv.fr", "www.gov.uk", "www.irs.gov", "service.gouv.fr"],
 };
+
+// Banks by name, country by country: a label word ("bank", "sparkasse") misses most of them (chase.com, lcl.fr, ing.com), so
+// each country where tafs is sold has its banks and card issuers on the list, and one of its hosts here, shut by that name.
+const NAMED_BANKS = ["www.chase.com", "www.hsbc.com", "mabanque.bnpparibas", "www.barclays.co.uk", "www.ing.com", "www.lcl.fr", "www.boursorama.com",
+  "www.credit-agricole.fr", "particuliers.societegenerale.fr", "www.santander.com", "connect.secure.wellsfargo.com", "secure.bankofamerica.com",
+  "global.americanexpress.com", "app.monzo.com", "www.bnpparibas.com"];
+
+test("each country's banks are shut by name, not by a word in the host", () => {
+  const vector = JSON.parse(readFileSync(new URL("../../vectors/chrome-sensitive.json", import.meta.url), "utf8"));
+  const countries = Object.entries(vector.bank_hosts);
+  assert.ok(countries.length >= 80, `${countries.length} countries`);
+  for (const [country, host] of countries) {
+    assert.equal(sensitive(host), true, `${country}: ${host}`);
+    assert.ok(SENSITIVE.sites.some((s) => host === s || host.endsWith("." + s)), `${country}: ${host} is on the list by name`);
+    assert.equal(refuseURL(`https://${host}/`, [host]).code, "site_blocked", `${country}: ${host} on the grant`);
+  }
+  for (const host of NAMED_BANKS) assert.equal(sensitive(host), true, host);
+});
 
 test("each blocked category stays shut unless the phone allows that one site; mail, health and government open only on a grant's sites", () => {
   for (const [category, hosts] of Object.entries(BLOCKED)) {
