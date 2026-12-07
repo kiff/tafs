@@ -190,6 +190,28 @@ class CardStepTest {
     assertFalse("a Coach server that isn't …/v1/mcp has no items server", CardStepCheck.batchMatches(step, batch(itemTools.map { (n, t) -> item(n, t) }), "https://tafs.test/mcp"))
   }
 
+  /**
+   * tafs cloud's own first start with items on (contracts/setup-start-items.json, written by its tests for an app that sends
+   * `X-Tafs-Item-Tools: 1`): its batch signs as it comes, Coach's tools and the four item tools together, and the step lists the
+   * item tools as their own group. Moving one item tool to Coach's server fails closed. Fails when this build and tafs cloud
+   * disagree on the batch's shape (plant: `read_only` required on every item tool).
+   */
+  @Test fun tafsCloudsFirstStartWithItemsSignsAsItComes() {
+    val mcp = "https://tafs.test/v1/mcp"
+    val items = CoachStart.read(KiffClient.json.parseToJsonElement(File("../../contracts/setup-start-items.json").readText()).jsonObject["answer"])!!
+    val step = items.step!!
+    val body = items.connect!!.body
+    val itemNames = setOf("tafs_create_item", "tafs_update_item", "tafs_list_items", "tafs_read_item")
+    val sent = body["connections"]!!.jsonArray.map { it.jsonObject }
+    assertEquals("the four item tools ride in the batch", itemNames, sent.map { (it["name"] as JsonPrimitive).content }.filter { it in itemNames }.toSet())
+    assertTrue("the step lists them", step.groups.flatMap { it.tools }.map { it.tool }.containsAll(itemNames))
+    assertTrue("tafs cloud's batch signs as it comes", CardStepCheck.batchMatches(step, body, mcp))
+    val moved = JsonObject(mapOf("connections" to JsonArray(sent.map {
+      if ((it["name"] as JsonPrimitive).content == "tafs_list_items") it.with("url", JsonPrimitive(mcp)).with("audience", JsonPrimitive(mcp)) else it
+    })))
+    assertFalse("an item tool moved to Coach's server fails closed", CardStepCheck.batchMatches(step, moved, mcp))
+  }
+
   /** A later Give holds its batch to the step once tafs cloud marks it (`in_draft`); before that, as it did. */
   @Test fun aLaterGivesBatchIsHeldToAMarkedStep() {
     val mcp = "https://tafs.test/v1/mcp"
