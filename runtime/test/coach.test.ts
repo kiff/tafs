@@ -1330,11 +1330,11 @@ describe("a run's note acts at most once (kiff/agents sends it at least once)", 
     const task = await w.tool("taf_task", { taf: RAE, text: "Refund order 42" }, { act: "u_ana" });
     const ref = w.agents.notified.get(task.json.run)!.ref;
     Object.assign(w.agents.runs.find((r) => r.id === task.json.run)!, { status: "ERROR", error: "Stripe said no." });
-    const append = w.coach.append;
-    w.coach.append = async () => { throw new Error("the store is down"); };
+    const appendKept = w.coach.appendKept;
+    w.coach.appendKept = async () => { throw new Error("the store is down"); };
     const note = { run: task.json.run, agent: RAE, status: "ERROR", ref };
     expect((await w.send("POST", "/v1/runs/ended", note)).status).toBeGreaterThanOrEqual(500);
-    w.coach.append = append;
+    w.coach.appendKept = appendKept;
     expect((await w.send("POST", "/v1/runs/ended", note)).body).toEqual({ taken: true });
     expect((await w.send("GET", `/v1/tafs/${SETUP}/conversation`, undefined, "ana")).body.coach_lines).toHaveLength(1);
   });
@@ -1564,6 +1564,19 @@ describe("a connection refused in a Coach chat is that chat's", () => {
     for (const r of w.agents.runs) Object.assign(r, { status: "COMPLETED" });
     await w.send("POST", `/v1/tafs/${SETUP}/messages`, { text: "Go on" }, "ana");
     expect(sentIn(w, a)).not.toContain("the sign-in was closed");
+  });
+
+  // tafs Privacy: Coach's short notes are kept at most 7 days. A newer note keeps the chat's list in the store, so an
+  // older one past its 7 days is dropped as the list is read.
+  it("never sends a refusal kept past its 7 days, though a newer one kept the chat's list", async () => {
+    const w = world();
+    const a = (await w.send("POST", `/v1/tafs/${SETUP}/messages`, { text: "Connect Google Sheets", new_chat: true }, "ana")).body.session as string;
+    for (const r of w.agents.runs) Object.assign(r, { status: "COMPLETED" });
+    await w.coach.append(coachKeys.chatNotes(T, "u_ana", a), { ...REFUSED("a refusal from 8 days ago"), at: "2026-10-08T12:00:00Z" }, new Date(Date.now() + 3600_000));
+    await w.coach.append(coachKeys.chatNotes(T, "u_ana", a), REFUSED("a refusal from today"), new Date(Date.now() + 3600_000));
+    await w.send("POST", `/v1/tafs/${SETUP}/messages`, { text: "Try again", session: a }, "ana");
+    expect(sentIn(w, a)).toContain("a refusal from today");
+    expect(sentIn(w, a)).not.toContain("a refusal from 8 days ago");
   });
 });
 
