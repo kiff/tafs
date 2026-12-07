@@ -73,11 +73,19 @@ const rowOf = (item: StoredItem): IndexRow => ({ id: item.id, kind: item.kind, s
 export async function createItem(store: CoachStore, tenant: string, taf: string, run: string, made: { id: string; key: string; kind: string; fields: ItemFields }, now: Date): Promise<Kept> {
   const idx = await readIndex(store, tenant, taf);
   if (idx.rows.filter((r) => live(r, now)).length >= ITEM_LIMITS.items) return { refused: "limit" };
+  if (await getItem(store, tenant, taf, made.id)) return { refused: "exists" };
   const at = now.toISOString();
   const item: StoredItem = { ...made, taf, version: 1, run, at, updated_at: at };
   const kept: KeptItem = { version: 1, item, earlier: [] };
-  if (!(await store.putAt(itemKeys.item(tenant, taf, made.id), kept, keepUntil(now), 0))) return { refused: "exists" };
+  // The index row first, then the item: removing the taf finds every item it ever kept. A row whose item never came
+  // reads as nothing and is removed with the rest.
   await indexed(store, tenant, taf, rowOf(item), now);
+  if (!(await store.putAt(itemKeys.item(tenant, taf, made.id), kept, keepUntil(now), 0))) {
+    // Another call kept the same id in between: its row, not this one, describes it.
+    const other = await getItem(store, tenant, taf, made.id);
+    if (other) await indexed(store, tenant, taf, rowOf(other.item), now);
+    return { refused: "exists" };
+  }
   return { ok: kept };
 }
 

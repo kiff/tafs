@@ -5111,10 +5111,11 @@ async function exportChats(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Prom
     // Read first, so a taf with none asks KIFF nothing; then only for someone who manages the taf.
     const kept = deps.doors ? await exportedCases(doorContext(deps), me.tenantID, taf.id) : [];
     const doorCases = kept.length && await manages(taf) ? kept : [];
-    // The taf's items as kept, each with its earlier versions; one quoting someone outside only for who manages the taf, as a case.
+    // The taf's items as kept, each with its earlier versions; one quoting someone outside, now or in any version it
+    // keeps, only for who manages the taf, as a case.
     const allKept = deps.coach ? await allItems(deps.coach, me.tenantID, taf.id, deps.now?.() ?? new Date()) : [];
     const items = [];
-    for (const k of allKept) if (!quotesOutside(k.item) || await manages(taf)) items.push({ ...k.item, earlier: k.earlier });
+    for (const k of allKept) if (![k.item, ...k.earlier].some(quotesOutside) || await manages(taf)) items.push({ ...k.item, earlier: k.earlier });
     return {
       id: taf.id, name: taf.job === SETUP_JOB ? "Coach" : taf.name, chats: chats.sort((a, b) => a.started.localeCompare(b.started)), notes,
       ...(doorCases.length ? { door_cases: doorCases } : {}),
@@ -13001,9 +13002,9 @@ async function doorMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 async function itemsMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
   const host = event.headers?.host ?? event.headers?.Host;
   const self = deps.publicURL ?? (host ? `https://${host}` : "");
-  if (!deps.items?.on || !deps.coach || !self || event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
   // The gateway's transport first: a call that didn't come through KIFF learns nothing, not even whether items are on.
   await fromGateway(event, deps);
+  if (!deps.items?.on || !deps.coach || !self || event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
   const issuer = deps.kiffBase ?? KIFF_API;
   kiffPermitKeys ??= publishedKeys(`${issuer}/.well-known/kiff-permit-keys.json`, deps.fetch);
   const headers: Record<string, string | undefined> = {};

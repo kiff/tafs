@@ -4,8 +4,8 @@
  * and every call reaches that taf's own items and nothing else. An id of another taf's item reads as not found, the
  * same as one that doesn't exist.
  *
- * What a model reads back is data a taf wrote, someone else's words maybe among it, so it comes inside a fence the
- * writer can't guess (framed).
+ * What a model reads back, an item kept or changed included, is data a taf wrote, someone else's words maybe among it,
+ * so it comes inside a fence the writer can't guess (framed). A refusal names only paths and reasons, so it comes bare.
  */
 import { randomBytes } from "node:crypto";
 import contract from "../../../contracts/taf-item.json" with { type: "json" };
@@ -66,7 +66,6 @@ export const ITEM_TOOLS = [
 ] as const;
 
 const text = (value: string, isError = false) => ({ content: [{ type: "text", text: value }], isError });
-const answer = (data: unknown) => text(JSON.stringify(data));
 const refusedAnswer = (refused: Refusal[]) => text(JSON.stringify({ refused }), true);
 const plainRefusal = (why: string) => text(`Refused by tafs: ${why}. Nothing was kept.`, true);
 
@@ -134,7 +133,7 @@ async function call(name: unknown, rawArgs: unknown, token: string | undefined, 
           ? text(JSON.stringify({ refused: [{ path: "key", reason: "exists" }], id: checked.ok.id }), true)
           : limited();
       }
-      return answer({ id: kept.ok.item.id, version: kept.ok.version, item: served(kept.ok.item, viewer) });
+      return text(framed("item", { id: kept.ok.item.id, version: kept.ok.version, item: served(kept.ok.item, viewer) }, fence()));
     }
     case "update_item": {
       const id = a.id;
@@ -147,7 +146,7 @@ async function call(name: unknown, rawArgs: unknown, token: string | undefined, 
         if ("refused" in checked) return refusedAnswer(checked.refused);
         if (i === 0 && !(await countWrite(cfg.store, p.tenant, taf.id, run, now))) return limited();
         const kept = await updateItem(cfg.store, p.tenant, from, run, checked.ok, now);
-        if ("ok" in kept) return answer({ id, version: kept.ok.version, item: served(kept.ok.item, viewer) });
+        if ("ok" in kept) return text(framed("item", { id, version: kept.ok.version, item: served(kept.ok.item, viewer) }, fence()));
       }
       return plainRefusal("the item changed while this call was being kept: read it and call again");
     }

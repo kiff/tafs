@@ -7,6 +7,8 @@
     "Money, dates, times, counts and durations are typed. Text that reads as money where a value goes is refused with money_as_text.",
     "A link is https, to the host of the taf's own connection it names (or one of its subdomains), with no userinfo, IP address or port. An image or chart preview is a PNG, JPEG or WebP file the taf produced, as its bytes say.",
     "The served item is in the viewer's language: every word of tafs cloud's, and every typed value's `display`. Apps draw what's served and format nothing. Each word the taf wrote carries `by`: `taf`, or `them` when the taf quoted someone else's words.",
+    "Every `display` is drawn exactly as served, its direction marks kept: the one-mark-per-paragraph rule in contracts/flows/rtl-lines.json applies on top and leaves marks inside a line alone.",
+    "`by` says whose words a line is. `taf`: the taf's own words, never drawn as tafs cloud's or KIFF's. `them`: someone else's words the taf quoted, drawn as a quotation and never in a state's place. `tafs`: tafs cloud's own word.",
     "An unknown state code, icon, look or tone in a served item draws as the generic card's fallback: `item` for the icon, `neutral` for the tone.",
     "`actions` come only from the producers tafs cloud runs (a case's, a purchase's), with ids from tafs cloud's own list and served labels; a taf's item never has one. An app draws no button for an id it doesn't know."
   ],
