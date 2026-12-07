@@ -13,7 +13,7 @@ import { type BalanceView, balanceView, type CreditRun, CreditsError, runCredits
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { actionsInForce, activeCards, cardRevisions, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { NotPausedYet, type ReadyRun } from "./forward.js";
-import { alertTarget, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange, type Notification, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
+import { alertTarget, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
 import { setupDefinition } from "./setupdef.js";
 import { alertChoices } from "./alert-preferences.js";
@@ -1082,6 +1082,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
 
   if (parts.length === 2 && method === "GET") {
     const [records, access] = await Promise.all([deps.tafs.list(me.tenantID), readAccess(bearer(event), deps.fetch, deps.kiffBase)]);
+    await keepPushAudience(me, access, deps);
     // Removed tafs aren't listed; ones whose removal didn't finish are, so it can be finished.
     // Only the tafs KIFF says the person may use or oversee are.
     // Newest first, as Home lists them.
@@ -2843,6 +2844,58 @@ function newTafID(): string {
 }
 
 /** The caller's taf. Someone else's answers exactly like a missing one; a taf being removed is gone but for finishing that. */
+/** A change push from a route: a taf's id only to the phones whose person may see it (push.ts tellChange). */
+function tellChange(tenant: string, change: Change, taf: string | undefined, deps: Deps): Promise<void> {
+  return tellChangeTo(tenant, change, taf, { push: deps.push, apns: deps.apns, pushAudience: pushAudienceOf(deps) });
+}
+
+/**
+ * Who may hear a taf's id in a change push: the taf's agent, none for Coach's or one being set up (the account's), and
+ * each person's access as last kept (keepPushAudience). Without a store, none: every phone hears it, as before.
+ */
+function pushAudienceOf(deps: Deps): PushAudience | undefined {
+  const store = deps.coach;
+  if (!store) return undefined;
+  return {
+    agentOf: async (tenant, id) => {
+      const taf = await deps.tafs.get(tenant, id).catch(() => undefined);
+      return taf && taf.job !== SETUP_JOB && taf.kiffAgent ? taf.kiffAgent : undefined;
+    },
+    audience: async (tenant, subject) => {
+      const v = await store.get(pushAudienceKey(tenant, subject)) as { agents?: unknown; at?: unknown } | undefined;
+      const now = (deps.now?.() ?? new Date()).getTime();
+      if (!v || !Array.isArray(v.agents) || typeof v.at !== "number" || now - v.at > PUSH_AUDIENCE_MS) return undefined;
+      return v.agents.filter((a): a is string => typeof a === "string");
+    },
+  };
+}
+
+/**
+ * The last audience written per person in this instance: a read with the same agents within the hour writes nothing, so
+ * the store isn't written on every request. A changed one (a share revoked or given) is written at once.
+ */
+const pushAudienceWritten = new WeakMap<CoachStore, Map<string, { agents: string; at: number }>>();
+
+/**
+ * Keeps the agents KIFF just said the person may use or oversee, for the change pushes (pushAudienceOf): from every read
+ * of their access that a taf's page, the taf list and the account's events already make. Never in the way of the answer.
+ */
+async function keepPushAudience(me: KIFFIdentity, access: Map<string, Access>, deps: Deps): Promise<void> {
+  // Only from the person's own session: never an agent's key, whose answer is the agent's, not a person's.
+  if (!deps.coach || !me.subject || me.apiKey || me.agentID) return;
+  const agents = [...access.keys()].filter((a) => listable(access, a)).sort();
+  const key = pushAudienceKey(me.tenantID, me.subject);
+  const now = (deps.now?.() ?? new Date()).getTime();
+  let written = pushAudienceWritten.get(deps.coach);
+  if (!written) pushAudienceWritten.set(deps.coach, written = new Map());
+  const last = written.get(key);
+  if (last && last.agents === agents.join(",") && now - last.at < 3600_000) return;
+  await deps.coach.put(key, { agents, at: now }, new Date(now + PUSH_AUDIENCE_MS)).then(() => {
+    written!.set(key, { agents: agents.join(","), at: now });
+    if (written!.size > 5000) written!.delete(written!.keys().next().value!);
+  }).catch((err) => console.warn(`access not kept: ${errorKind(err)}`));
+}
+
 /**
  * A taf's access for a route under /v1/tafs/{id}, as its page has it: KIFF's answer for the person (GET /v1/me/access,
  * read with their session). One KIFF doesn't say they may use or oversee is "no such taf", whatever the route. A KIFF
@@ -2852,6 +2905,7 @@ function newTafID(): string {
 async function tafAccess(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<Map<string, Access> | undefined> {
   if (taf.job === SETUP_JOB) return undefined;
   const access = await readAccess(bearer(event), deps.fetch, deps.kiffBase);
+  await keepPushAudience(me, access, deps);
   if (!listable(access, taf.kiffAgent)) throw new HTTPError(404, "no such taf");
   return access;
 }
@@ -14830,7 +14884,7 @@ function doorContext(deps: Deps): DoorsContext {
       return deps.agents.startRun(tenant, ...rest);
     },
   };
-  return { doors: deps.doors, tafs: deps.tafs, agents, push: deps.push, apns: deps.apns, now: deps.now?.() ?? new Date(),
+  return { doors: deps.doors, tafs: deps.tafs, agents, push: deps.push, apns: deps.apns, pushAudience: pushAudienceOf(deps), now: deps.now?.() ?? new Date(),
     ownerLang: (tenant: string) => languageKept(tenant, deps), brand: (tenant: string) => signedBrand(tenant, deps) };
 }
 

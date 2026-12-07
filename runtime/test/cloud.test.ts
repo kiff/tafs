@@ -1292,6 +1292,32 @@ describe("tafs cloud", () => {
     w.account.accessStatus = undefined;
   });
 
+  it("keeps a person's push audience from their own reads of their access, and names a taf in a change push only to them", async () => {
+    const w = world();
+    const coach = memoryCoach(() => w.now);
+    (w as { extra?: Partial<Deps> }).extra = { coach };
+    w.phones.push({ token: "a".repeat(64), environment: "production", subject: "u_ana", answers: true, at: "" },
+      { token: "b".repeat(64), environment: "production", subject: "u_bo", answers: true, at: "" });
+    const kept = async (subject: string) => (await coach.get(`push-audience#t_acme#${subject}`)) as { agents: string[] } | undefined;
+    // Ana's own read of her tafs keeps hers, under her alone; Bo has read nothing, so nothing is kept for him.
+    expect((await call(w, "GET", "/v1/tafs", { token: "ana" })).status).toBe(200);
+    expect((await kept("u_ana"))?.agents).toContain("rae");
+    expect(await kept("u_bo")).toBeUndefined();
+    // A change of Rae: Ana's phone hears Rae's id; Bo's, with no audience kept, hears the account changed, never the id.
+    w.pushed.length = 0;
+    // Past the few seconds tellChange waits between the same change, which an earlier test told for Rae.
+    const later = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 60_000);
+    try { expect((await call(w, "PUT", `/v1/tafs/${RAE}/promise`, { token: "ana", body: { hours: 2 } })).status).toBe(200); }
+    finally { later.mockRestore(); }
+    const changes = w.pushed.filter((p) => (p.n.payload as { change?: string }).change === "taf");
+    expect(changes.map((p) => [p.token[0], (p.n.payload as { taf_id?: string }).taf_id])).toEqual(expect.arrayContaining([["a", RAE], ["b", undefined]]));
+    // Rae no longer shared with Ana: her next read writes it at once, without Rae.
+    w.account.access = { rae: { use: false, oversee: false, manage: false } };
+    await call(w, "GET", "/v1/tafs", { token: "ana" });
+    expect((await kept("u_ana"))?.agents).not.toContain("rae");
+    w.account.access = undefined;
+  });
+
   // "Connect again" once sent them to every connected app, "abstract and bad UX". One job per view: the
   // taf names its own signed-out connection, and the app signs that same grant in again.
   it("carries the taf's own Connect again, naming its signed-out connection, in the reader's language", async () => {
