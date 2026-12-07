@@ -6,7 +6,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import "../src/mask.js";
-import { WHY, lookWhy, sameBoxes, Looks } from "../src/look.js";
+import { WHY, lookWhy, sameBoxes, Looks, lookKeyOf, sealLook, sealInfo } from "../src/look.js";
+import { openLook } from "../e2e/planque.mjs";
 import { sensitive, SENSITIVE } from "../src/sites.js";
 import { LABEL, verify, newKeyPair, b64u, fromB64u, publicSPKI } from "../src/crypto.js";
 import { result } from "../src/protocol.js";
@@ -15,6 +16,11 @@ import { createHash } from "node:crypto";
 const V = JSON.parse(readFileSync(new URL("../../vectors/page-look.json", import.meta.url), "utf8"));
 const S = JSON.parse(readFileSync(new URL("../../vectors/chrome-sensitive.json", import.meta.url), "utf8"));
 const M = globalThis.TafsMask;
+
+
+// planque's one-time key for a look (its chrome_look): the picture goes sealed to it, and only this test's private half opens it.
+const RECIPIENT = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+const LOOK_KEY = b64u(new Uint8Array(await crypto.subtle.exportKey("raw", RECIPIENT.publicKey)));
 
 test("the stops are the vector's, in its order", () => {
   assert.deepEqual([...WHY], V.why);
@@ -142,15 +148,19 @@ async function looks(f) {
 test("a look of a plain page uploads one covered WebP under the look's label and answers its hash and address", async () => {
   const f = fakes({ facts: { fields: [{ kind: "password" }], boxes: [{ x: 10, y: 20, w: 100, h: 30 }] } });
   const { l, spki } = await looks(f);
-  const out = await l.take({ tabId: 7, windowId: 1, stepId: "op_9" });
+  const out = await l.take({ tabId: 7, windowId: 1, lookKey: LOOK_KEY, stepId: "op_9" });
   assert.equal(out.look, "");
   assert.equal(out.url, "https://shop.example/p");
   assert.equal(f.calls.posts.length, 1);
   const post = f.calls.posts[0];
   assert.equal(post.url, "https://planque.example/v1/extension/steps/op_9/look");
-  const bytes = fromB64u(post.body.image);
+  assert.deepEqual(Object.keys(post.body.image).sort(), ["ct", "epk", "iv"], "sealed: never the picture's own bytes");
+  assert.deepEqual(Object.keys(post.body).sort(), ["chrome_id", "image", "sha256", "sig"]);
+  const bytes = await openLook(RECIPIENT.privateKey, post.body.image, "chr_1", "op_9");
+  assert.ok(bytes.length > 0, "opens with the step's key");
   const sha = createHash("sha256").update(bytes).digest("hex");
   assert.equal(out.sha256, sha);
+  assert.equal(post.body.sha256, sha, "the plain picture's hash, which the signature covers");
   assert.equal(await verify(spki, LABEL.look, { chrome_id: "chr_1", step: "op_9", sha256: sha }, post.body.sig), true);
   assert.equal(await verify(spki, LABEL.screenshot, { chrome_id: "chr_1", step: "op_9", sha256: sha }, post.body.sig), false, "never a kept screenshot's");
   // The password's box, 2 CSS px past it, scaled to the encoded width (1280 of an 800 px viewport): painted on the image.
@@ -174,7 +184,7 @@ test("on every stop nothing is captured and nothing leaves this Chrome", async (
   for (const [want, opts] of cases) {
     const f = fakes(opts);
     const { l } = await looks(f);
-    const out = await l.take({ tabId: 7, windowId: 1, stepId: "op_1" });
+    const out = await l.take({ tabId: 7, windowId: 1, lookKey: LOOK_KEY, stepId: "op_1" });
     assert.deepEqual(out, { look: want }, want + " " + JSON.stringify(opts));
     assert.equal(f.calls.captures, 0, want);
     assert.equal(f.calls.posts.length, 0, want);
@@ -186,12 +196,12 @@ test("a box that moved after the capture, a page that moved, or a refused upload
   for (const again of [{ boxes: [{ x: 40, y: 20, w: 100, h: 30 }], width: 800, height: 600, url: "https://shop.example/p" }, null, { boxes, width: 800, height: 600, url: "https://shop.example/q" }]) {
     const f = fakes({ facts: { fields: [{ kind: "password" }], boxes }, again });
     const { l } = await looks(f);
-    assert.deepEqual(await l.take({ tabId: 7, windowId: 1, stepId: "op_1" }), { look: "look_uncovered" });
+    assert.deepEqual(await l.take({ tabId: 7, windowId: 1, lookKey: LOOK_KEY, stepId: "op_1" }), { look: "look_uncovered" });
     assert.equal(f.calls.posts.length, 0);
   }
   const f = fakes({ upload: 404 });
   const { l } = await looks(f);
-  assert.deepEqual(await l.take({ tabId: 7, windowId: 1, stepId: "op_1" }), { look: "look_uncovered" }, "planque took no picture: none is named");
+  assert.deepEqual(await l.take({ tabId: 7, windowId: 1, lookKey: LOOK_KEY, stepId: "op_1" }), { look: "look_uncovered" }, "planque took no picture: none is named");
 });
 
 test("the sensitive stop is the list's: a sensitive site is never pictured, whatever the page shows", () => {
@@ -202,18 +212,70 @@ test("a look at one element brings it into view first, and one the page no longe
   const keys = await newKeyPair();
   const make = (f) => new Looks({ chrome: f.chrome, inTab: f.inTab, keys: () => keys, pairing: () => ({ chromeId: "chr_1" }), base: "https://planque.example", fetch: f.fetch, deps: f.deps });
   const f = fakes();
-  const seen = await make(f).take({ tabId: 7, windowId: 1, stepId: "op_1", ref: "f12" });
+  const seen = await make(f).take({ tabId: 7, windowId: 1, lookKey: LOOK_KEY, stepId: "op_1", ref: "f12" });
   assert.deepEqual(f.calls.aims, [["f12"]]);
   assert.equal(seen.look, "");
   assert.equal(f.calls.posts.length, 1);
   const g = fakes({ aimed: { ok: false, code: "ref_unknown" } });
-  assert.deepEqual(await make(g).take({ tabId: 7, windowId: 1, stepId: "op_2", ref: "f99" }), { error: { code: "ref_unknown" } });
+  assert.deepEqual(await make(g).take({ tabId: 7, windowId: 1, lookKey: LOOK_KEY, stepId: "op_2", ref: "f99" }), { error: { code: "ref_unknown" } });
   assert.equal(g.calls.captures + g.calls.posts.length, 0, "nothing taken, nothing sent");
   const h = fakes();
-  await make(h).take({ tabId: 7, windowId: 1, stepId: "op_3" });
+  await make(h).take({ tabId: 7, windowId: 1, lookKey: LOOK_KEY, stepId: "op_3" });
   assert.deepEqual(h.calls.aims, [], "no ref: the view as it is");
   // Hidden or sensitive tabs stop before anything is scrolled.
   const hid = fakes({ tab: { active: false, windowId: 1, url: "https://shop.example/p" } });
-  assert.deepEqual(await make(hid).take({ tabId: 7, windowId: 1, stepId: "op_4", ref: "f1" }), { look: "look_hidden" });
+  assert.deepEqual(await make(hid).take({ tabId: 7, windowId: 1, lookKey: LOOK_KEY, stepId: "op_4", ref: "f1" }), { look: "look_hidden" });
   assert.deepEqual(hid.calls.aims, []);
+});
+
+test("a look's picture goes sealed only to a P-256 key planque sent: none, or a bad one, and nothing is captured or sent", async () => {
+  const bad = [undefined, "", 7, LOOK_KEY.slice(0, 20), b64u(new Uint8Array(65)), b64u(new Uint8Array([4, ...new Uint8Array(64)])), b64u(new Uint8Array([2, ...new Uint8Array(32).fill(1)]))];
+  for (const lookKey of bad) {
+    assert.equal(await lookKeyOf(lookKey), null, String(lookKey));
+    const f = fakes();
+    const { l } = await looks(f);
+    assert.deepEqual(await l.take({ tabId: 7, windowId: 1, stepId: "op_1", lookKey }), { look: "look_uncovered" }, String(lookKey));
+    assert.equal(f.calls.captures + f.calls.posts.length, 0, String(lookKey));
+  }
+  assert.notEqual(await lookKeyOf(LOOK_KEY), null);
+});
+
+test("a sealed picture opens only with its step's key, for its Chrome and step, untouched", async () => {
+  const plain = new TextEncoder().encode("RIFF....WEBPVP8 a picture");
+  const to = await lookKeyOf(LOOK_KEY);
+  const sealed = await sealLook(plain, to, { chromeId: "chr_1", step: "op_1" });
+  assert.deepEqual(await openLook(RECIPIENT.privateKey, sealed, "chr_1", "op_1"), plain);
+  const other = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const otherEpk = (await sealLook(plain, to, { chromeId: "chr_1", step: "op_1" })).epk;
+  const flip = (s) => { const b = fromB64u(s); b[0] ^= 1; return b64u(b); };
+  const refused = {
+    "another step's key": [other.privateKey, sealed, "chr_1", "op_1"],
+    "another step": [RECIPIENT.privateKey, sealed, "chr_1", "op_2"],
+    "another Chrome": [RECIPIENT.privateKey, sealed, "chr_2", "op_1"],
+    "ct changed": [RECIPIENT.privateKey, { ...sealed, ct: flip(sealed.ct) }, "chr_1", "op_1"],
+    "iv changed": [RECIPIENT.privateKey, { ...sealed, iv: flip(sealed.iv) }, "chr_1", "op_1"],
+    "epk swapped": [RECIPIENT.privateKey, { ...sealed, epk: otherEpk }, "chr_1", "op_1"],
+  };
+  for (const [why, args] of Object.entries(refused)) assert.equal((await openLook(...args)).length, 0, why);
+  // A fresh ephemeral key and IV each time: the same picture never seals the same way twice.
+  const again = await sealLook(plain, to, { chromeId: "chr_1", step: "op_1" });
+  assert.notEqual(again.epk, sealed.epk);
+  assert.notEqual(again.iv, sealed.iv);
+  assert.equal(fromB64u(sealed.iv).length, 12);
+  assert.equal(fromB64u(sealed.ct).length, plain.length + 16);
+  assert.equal(new TextDecoder().decode(sealInfo("chr_1", "op_1")), "tafs-chrome/look/v1\u0000chr_1\u0000op_1");
+});
+
+test("vectors/chrome-look-seal.json opens with its key to the picture its hash names, and not once touched", async () => {
+  const v = JSON.parse(readFileSync(new URL("../../vectors/chrome-look-seal.json", import.meta.url), "utf8"));
+  const priv = await crypto.subtle.importKey("pkcs8", fromB64u(v.test_only_recipient_private_key), { name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
+  const pub = await lookKeyOf(v.look_key);
+  assert.notEqual(pub, null);
+  const plain = await openLook(priv, v.image, v.chrome_id, v.step);
+  assert.equal(createHash("sha256").update(plain).digest("hex"), v.sha256);
+  assert.equal(b64u(sealInfo(v.chrome_id, v.step)), v.info);
+  for (const [k, s] of Object.entries(v.image)) {
+    const b = fromB64u(s); b[b.length - 1] ^= 1;
+    assert.equal((await openLook(priv, { ...v.image, [k]: b64u(b) }, v.chrome_id, v.step)).length, 0, k);
+  }
 });

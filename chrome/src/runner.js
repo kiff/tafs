@@ -1727,7 +1727,7 @@ export class Runner {
     if (run.tab == null) return { error: { code: "no_page" } };
     // `ref`, when sent, is a field, control or link of the latest read (planque's look takes the same refs).
     if (step.ref !== undefined && (typeof step.ref !== "string" || !/^[fcl][0-9]{1,6}$/.test(step.ref))) return { error: { code: "bad_step", detail: "ref" } };
-    const got = await this.looks.take({ tabId: run.tab, windowId: run.windowId, stepId: step.id, ref: step.ref });
+    const got = await this.looks.take({ tabId: run.tab, windowId: run.windowId, stepId: step.id, ref: step.ref, lookKey: step.look_key });
     if (got.error) return { error: got.error };
     // The answer goes in the signed `page`, where planque reads it: {look: why} or {look: "", sha256, url}.
     return { page: got };

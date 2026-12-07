@@ -11,6 +11,7 @@ import { createServer } from "node:http";
 import { createHash, randomBytes } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { LABEL, b64u, fromB64u, concat, hmac, sha256, sign, verify, publicSPKI, randomId } from "../src/crypto.js";
+import { sealInfo } from "../src/look.js";
 import { ALPHABET, LOOKUP_LENGTH, SECRET_LENGTH, extensionProof, hex } from "../src/pairing.js";
 import { readFileSync } from "node:fs";
 import { welcomeAsPlanque, connectionsAsPlanque, connectionAsPlanque, stepAsPlanque } from "../test/planque-contracts.mjs";
@@ -40,6 +41,7 @@ export class FakePlanque extends EventEmitter {
     this.pending = new Map(); // step id → {resolve, reject, timer}
     this.messages = []; // every message the extension sent on the relay, in order
     this.requests = []; // every HTTP request, as "METHOD path"
+    this.lookKeys = new Map(); // step id → the one-time private key a look step was sent with, as planque holds it in the call
     this.uploads = []; // every picture posted (a kept screenshot or a look), with its bytes and whether its signature checked
   }
 
@@ -120,10 +122,14 @@ export class FakePlanque extends EventEmitter {
     if (upload && req.method === "POST") {
       const body = JSON.parse(await readBody(req));
       const step = decodeURIComponent(upload[1]);
-      const bytes = fromB64u(String(body.image || ""));
+      // A look's picture comes sealed to its step's one-time key: opened here as planque's call opens it, or kept unopened.
+      const sealed = upload[2] === "look" && body.image && typeof body.image === "object";
+      const bytes = sealed ? await openLook(this.lookKeys.get(step), body.image, body.chrome_id, step) : fromB64u(String(body.image || ""));
       const sha = createHash("sha256").update(bytes).digest("hex");
+      // Sealed, planque can't hash what it holds: it checks the signature over the body's sha256, and the opened bytes against it.
+      if (sealed && body.sha256 !== sha) return send(400, { error: "the picture isn't the one its hash names" });
       const verified = !!this.extKey && (await verify(this.extKey, LABEL[upload[2]], { chrome_id: body.chrome_id, step, sha256: sha }, body.sig));
-      const got = { kind: upload[2], step, chrome_id: body.chrome_id, bytes, sha256: sha, verified };
+      const got = { kind: upload[2], step, chrome_id: body.chrome_id, bytes, sha256: sha, verified, sealed, image: body.image };
       this.uploads.push(got);
       this.emit("upload", got);
       return send(204);
@@ -289,6 +295,12 @@ export class FakePlanque extends EventEmitter {
       sites_signed: await this.sitesSigned(signedSites, phoneKey ? { key: phoneKey } : {}),
       ...fields,
     });
+    // A look carries its one-time key (planque's chrome_look): a fresh P-256 ECDH key, its private half kept only here.
+    if (step.op === "look" && !("look_key" in fields)) {
+      const pair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+      this.lookKeys.set(step.id, pair.privateKey);
+      step.look_key = b64u(new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey)));
+    }
     return { type: "step", step, sig: await sign(key, LABEL.step, step) };
   }
 
@@ -568,5 +580,20 @@ class Socket extends EventEmitter {
   destroy() {
     this.sock.destroy();
     this.gone();
+  }
+}
+
+/** A look's sealed picture opened with the step's private key, as planque opens it; empty bytes when it doesn't open. */
+export async function openLook(privateKey, image, chromeId, step) {
+  try {
+    const subtle = crypto.subtle;
+    const epk = await subtle.importKey("raw", fromB64u(image.epk), { name: "ECDH", namedCurve: "P-256" }, false, []);
+    const shared = await subtle.deriveBits({ name: "ECDH", public: epk }, privateKey, 256);
+    const ikm = await subtle.importKey("raw", shared, "HKDF", false, ["deriveKey"]);
+    const info = sealInfo(chromeId, step);
+    const key = await subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(0), info }, ikm, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    return new Uint8Array(await subtle.decrypt({ name: "AES-GCM", iv: fromB64u(image.iv), additionalData: info }, key, fromB64u(image.ct)));
+  } catch {
+    return new Uint8Array(0);
   }
 }

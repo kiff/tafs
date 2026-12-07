@@ -5,7 +5,7 @@
 // the WebP goes to planque over HTTPS, signed over {chrome_id, step, sha256} under its own label, `tafs-chrome/look/v1`, so a
 // look can't pass as a kept screenshot. The step answers the picture's hash and the page's address, which planque checks.
 
-import { sign, LABEL, b64u } from "./crypto.js";
+import { sign, LABEL, b64u, fromB64u, bytes, concat } from "./crypto.js";
 import { hostOf, sensitive } from "./sites.js";
 import { encode, sha256Hex } from "./shot.js";
 
@@ -33,6 +33,43 @@ export function signLook(privateKey, { chromeId, step, sha256 }) {
   return sign(privateKey, LABEL.look, { chrome_id: chromeId, step, sha256 });
 }
 
+/**
+ * The look's one-time key (the step's `look_key`): a P-256 ECDH public key, raw uncompressed (65 bytes, 0x04 first), or null when
+ * the step's key is missing or isn't one. planque makes it per look and keeps its private half only in the call, so what waits in
+ * its table, and its backups, can't be opened once the call ends.
+ */
+export async function lookKeyOf(text, subtle = globalThis.crypto.subtle) {
+  try {
+    if (typeof text !== "string") return null;
+    const raw = fromB64u(text);
+    if (raw.length !== 65 || raw[0] !== 4) return null;
+    return await subtle.importKey("raw", raw, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  } catch {
+    return null;
+  }
+}
+
+/** What the seal binds: the look's label, the Chrome and the step, each after a zero byte. HKDF's info and AES-GCM's AAD. */
+export function sealInfo(chromeId, step) {
+  return concat(bytes(LABEL.look), new Uint8Array([0]), bytes(chromeId), new Uint8Array([0]), bytes(step));
+}
+
+/**
+ * The picture sealed to the look's key: a fresh ephemeral P-256 key, ECDH, HKDF-SHA256 (empty salt, `sealInfo`) to an AES-256-GCM
+ * key, a random 12-byte IV, `sealInfo` as the AAD. Answers `{epk, iv, ct}`, base64url: `epk` raw uncompressed, `ct` with its tag.
+ */
+export async function sealLook(plain, lookKey, { chromeId, step }, subtle = globalThis.crypto.subtle) {
+  const eph = await subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const shared = await subtle.deriveBits({ name: "ECDH", public: lookKey }, eph.privateKey, 256);
+  const ikm = await subtle.importKey("raw", shared, "HKDF", false, ["deriveKey"]);
+  const info = sealInfo(chromeId, step);
+  const key = await subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(0), info }, ikm, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+  const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await subtle.encrypt({ name: "AES-GCM", iv, additionalData: info }, key, plain));
+  const epk = new Uint8Array(await subtle.exportKey("raw", eph.publicKey));
+  return { epk: b64u(epk), iv: b64u(iv), ct: b64u(ct) };
+}
+
 /** Two measures of the same boxes, within a pixel: the page didn't move between them. */
 export function sameBoxes(a, b) {
   if (!a || !b || a.length !== b.length) return false;
@@ -51,8 +88,11 @@ export class Looks {
     Object.assign(this, { chrome, inTab, keys, pairing, base, fetch, deps, timeout });
   }
 
-  /** The look: `{look: why}` for a stop, `{look: "", sha256, url}` for a picture, or `{error}` when `ref` isn't on the page. */
-  async take({ tabId, windowId, stepId, ref }) {
+  /**
+   * The look: `{look: why}` for a stop, `{look: "", sha256, url}` for a picture, or `{error}` when `ref` isn't on the page. The
+   * picture goes sealed to `lookKey`, the step's one-time key (`sealLook`); its signature and hash are the plain WebP's.
+   */
+  async take({ tabId, windowId, stepId, ref, lookKey }) {
     try {
       const tab = await this.chrome.tabs.get(tabId);
       // It's never brought forward to take one: a tab that isn't in front of the run's window isn't shown.
@@ -73,6 +113,9 @@ export class Looks {
       const keys = this.keys();
       const pairing = this.pairing();
       if (!keys || !keys.privateKey || !pairing || !pairing.chromeId) return { look: "look_uncovered" };
+      // Only to a key planque sent in this signed step: none, or one that isn't a P-256 point, and nothing is taken.
+      const sealTo = await lookKeyOf(lookKey);
+      if (!sealTo) return { look: "look_uncovered" };
       let timer;
       const late = new Promise((resolve) => (timer = setTimeout(() => resolve(null), this.timeout)));
       const png = await Promise.race([this.chrome.tabs.captureVisibleTab(windowId, { format: "png" }), late]).finally(() => clearTimeout(timer));
@@ -84,13 +127,13 @@ export class Looks {
       if (!again || again.url !== tab.url || again.width !== facts.width || !sameBoxes(facts.boxes, again.boxes)) return { look: "look_uncovered" };
       const webp = await encode(await (await this.fetch(png)).blob(), this.deps, { boxes: facts.boxes, cssWidth: facts.width });
       if (!webp) return { look: "look_uncovered" };
-      const bytes = new Uint8Array(await webp.arrayBuffer());
-      const sha256 = await sha256Hex(bytes);
+      const plain = new Uint8Array(await webp.arrayBuffer());
+      const sha256 = await sha256Hex(plain);
       const sig = await signLook(keys.privateKey, { chromeId: pairing.chromeId, step: stepId, sha256 });
       const res = await this.fetch(this.base + "/v1/extension/steps/" + encodeURIComponent(stepId) + "/look", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ chrome_id: pairing.chromeId, image: b64u(bytes), sig }),
+        body: JSON.stringify({ chrome_id: pairing.chromeId, image: await sealLook(plain, sealTo, { chromeId: pairing.chromeId, step: stepId }), sha256, sig }),
       });
       // No picture reached planque: the answer names none, so planque has nothing to hand the model.
       if (!res.ok) return { look: "look_uncovered" };
