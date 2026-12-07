@@ -21,7 +21,7 @@ import { apsFor, levelOf, presenceKey, presentUntil } from "./levels.js";
 import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.js";
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
 import { type Access, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, type MascotMotion, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readUnsure, relevantNow, stateOf, summary } from "./home.js";
-import { AGENTS_MAX_INPUT, heldCards, improveContext, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
+import { AGENTS_MAX_INPUT, heldCards, improveContext, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
 import { failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
 import { isoIn, offsetIn } from "./zonetime.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
@@ -8555,6 +8555,9 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
     deps.agents.versions(me.tenantID, taf.id).catch(() => undefined),
     deps.agents.openedTrial(me.tenantID, taf.id).catch(() => undefined),
   ]);
+  // When it runs, as kiff/agents holds it, so Coach never says from memory that a schedule isn't set up (or is).
+  const schedule: ImproveInput["schedule"] = taf.unscheduled || taf.untimed ? "chat"
+    : await deps.agents.getSchedule(me.tenantID, taf.id).then((s) => (s ? { cron: s.cron, zone: s.time_zone ?? "", on: s.enabled, ...(s.next ? { next: s.next } : {}) } : "chat" as const), () => "unread" as const);
   const card = summary(byHolder(kiff.mandates, kiff.held).cards.get(taf.kiffAgent) ?? []);
   const versions = state?.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => ({ n: v.n, note: v.note, live: v.live }));
   const trying = trial && !taf.withdrawn?.includes(trial.n) ? trial.n : undefined;
@@ -8571,7 +8574,7 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
   }), () => undefined)))).filter((v): v is NonNullable<typeof v> => !!v && !!(v.how || v.notes));
   const context = (max?: number) => improveContext({ id: taf.id, name: taf.name, job: taf.job, kiffAgent: taf.kiffAgent, ownerNotes: taf.ownerNotes,
     ...(taf.job === CUSTOM && taf.work?.instructions ? { how: taf.work.instructions } : {}), ...(versions ? { versions } : {}), ...(trying ? { trying } : {}),
-    ...(newer.length ? { newer } : {}) }, card, calls, text,
+    ...(newer.length ? { newer } : {}), schedule }, card, calls, text,
     heldCards(kiff.mandates, taf.kiffAgent), max);
   const input = context();
   const ai = await aiBound(event, deps);

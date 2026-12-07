@@ -4471,6 +4471,32 @@ describe("improving a taf (kiff/tafs#107)", () => {
     expect(first.text.endsWith("The owner says: It can't find the payments to refund.")).toBe(true);
   });
 
+  // Customer zero (7 Dec): in the plant taf's improve chat Coach said "I haven't set up the weekday 9:00 schedule", while the
+  // taf was set up for Tuesday 09:00. Its context named no schedule, so Coach answered from nothing: now it names what
+  // kiff/agents holds, a taf that works from its chat as such, and a read that failed as unknown.
+  it("tells Setup the taf's schedule as kiff/agents holds it, never leaving it to guess", async () => {
+    const w = withSetup();
+    const first = async () => {
+      const r = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "Is it set to run?" } });
+      expect(r.status).toBe(200);
+      return (w.agents.events.get(r.body.session)?.[0]?.body as { text: string }).text;
+    };
+    const held = await first();
+    expect(held).toMatch(/Its schedule, as kiff\/agents holds it: cron "\*\/30 \* \* \* \*" in UTC, on, next run \S+ \(UTC\)\. It is set up: never say it isn't\./);
+    expect(held.indexOf("Its schedule")).toBeLessThan(held.indexOf("The owner says: "));
+    // A read that fails: Coach is told it doesn't know, never that there's none.
+    const read = w.agents.api.getSchedule.bind(w.agents.api);
+    w.agents.api.getSchedule = (async () => { throw new Error("unavailable"); }) as typeof read;
+    expect(await first()).toContain("Its schedule couldn't be read just now: never say whether it has one or when it runs.");
+    w.agents.api.getSchedule = read;
+    // A taf that works from its chat.
+    const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, unscheduled: true });
+    const chat = await first();
+    expect(chat).toContain("It works from its chat: no schedule runs it.");
+    expect(chat).not.toContain("Its schedule, as kiff/agents holds it");
+  });
+
   it("gives Setup the taf's instructions and its Cards as KIFF holds them, to revise under the same ids", async () => {
     const w = withSetup();
     const rec = w.tafs.held.get(`t_acme#${RAE}`)!;
