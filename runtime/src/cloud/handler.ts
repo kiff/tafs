@@ -5335,7 +5335,7 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
     const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, body.answer, member(me));
     return { session: card.session, run: run.id, status: run.status };
   } catch (err) {
-    if (refused(err, "card_not_waiting")) throw new HTTPError(409, "the card doesn't wait for an answer any more: read the conversation");
+    if (refused(err, "card_not_waiting")) throw new HTTPError(409, "the card doesn't wait for an answer any more: read the conversation", { code: "card_not_waiting" });
     if (err instanceof AgentsError && err.status === 409) throw new HTTPError(409, err.message);
     if (err instanceof AgentsError && err.status === 404) throw new HTTPError(404, "no card of yours by that id");
     throw agentsFailure(err);
@@ -5715,7 +5715,7 @@ async function tellCoach(me: KIFFIdentity, taf: Taf, card: { session: string; ru
     const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, answer, member(me));
     return { session: card.session, run: run.id, status: run.status };
   } catch (err) {
-    if (refused(err, "card_not_waiting")) throw new HTTPError(409, "the card doesn't wait for an answer any more: read the conversation");
+    if (refused(err, "card_not_waiting")) throw new HTTPError(409, "the card doesn't wait for an answer any more: read the conversation", { code: "card_not_waiting" });
     if (err instanceof AgentsError && err.status === 409) throw new HTTPError(409, err.message);
     if (err instanceof AgentsError && err.status === 404) throw new HTTPError(404, "no card of yours by that id");
     throw agentsFailure(err);

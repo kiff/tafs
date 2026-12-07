@@ -786,11 +786,13 @@
     <string name="chrome_only_yours">Seznanite samo Chrome na računalniku, za katerim ste zdaj.</string>
     <string name="chrome_pair">Seznani Chrome</string>
     <string name="chrome_pair_code_gone">Chrome te kode ne prikazuje več. Prikažite novo in jo skenirajte.</string>
+    <string name="chrome_pair_code_read">Koda je prebrana. Preverjanje z vašim Chromom…</string>
     <string name="chrome_pair_ended">Nič ni bilo seznanjeno. Za nov poskus prikažite v Chromu novo kodo.</string>
     <string name="chrome_pair_match_no">Ne</string>
     <string name="chrome_pair_match_not_page">Spletna stran, ki prikazuje kodo, ni vaša stranska plošča.</string>
     <string name="chrome_pair_match_question">V svojem Chromu odprite stransko ploščo tafs. Ali prikazuje %1$s?</string>
     <string name="chrome_pair_match_yes">Da, prikazuje</string>
+    <string name="chrome_pair_no_code_read">Kamera ni prebrala kode. Skenirajte znova ali namesto tega vpišite kodo.</string>
     <string name="chrome_pair_not_started">Seznanjanja ni bilo mogoče začeti: %1$s</string>
     <string name="chrome_pair_prompt">Seznani %1$s z vašimi tafi</string>
     <string name="chrome_pair_proof_failed">Te kode ni ustvaril Chrome, ki ga lahko seznanite. Nič ni bilo seznanjeno.</string>

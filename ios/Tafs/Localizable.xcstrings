@@ -174811,6 +174811,269 @@
         }
       }
     },
+    "chrome.pair_code_read": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت قراءة الرمز. جارٍ التحقق منه مع Chrome الخاص بك…"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod oxundu. Chrome-unuzla yoxlanılır…"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кодът е прочетен. Проверява се с вашия Chrome…"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কোড পড়া হয়েছে। আপনার Chrome-এর সঙ্গে মিলিয়ে দেখা হচ্ছে…"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codi llegit. S'està comprovant amb el teu Chrome…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kód načten. Ověřuje se s vaším Chromem…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code gelesen. Wird mit deinem Chrome geprüft…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code read. Checking it with your Chrome…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código leído. Comprobándolo con tu Chrome…"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kood loetud. Kontrollin seda sinu Chrome'iga…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code lu. Vérification avec votre Chrome…"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הקוד נקרא. בודקים אותו מול ה-Chrome שלך…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोड पढ़ लिया गया। आपके Chrome से जाँचा जा रहा है…"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod je pročitan. Provjerava se s vašim Chromeom…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kód beolvasva. Ellenőrzés a Chrome-oddal…"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Կոդը կարդացվեց։ Ստուգվում է ձեր Chrome-ի հետ…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kode terbaca. Memeriksanya dengan Chrome Anda…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codice letto. Verifica con il tuo Chrome…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コードを読み取りました。Chromeと照合しています…"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "კოდი წაკითხულია. მოწმდება თქვენს Chrome-თან…"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បានអានកូដហើយ។ កំពុងពិនិត្យជាមួយ Chrome របស់អ្នក…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "코드를 읽었습니다. Chrome과 확인하는 중…"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ອ່ານລະຫັດແລ້ວ. ກຳລັງກວດສອບກັບ Chrome ຂອງທ່ານ…"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kodas nuskaitytas. Tikrinama su jūsų „Chrome“…"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kods nolasīts. Pārbauda to ar tavu Chrome…"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кодот е прочитан. Се проверува со твојот Chrome…"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кодыг уншлаа. Таны Chrome-той тулгаж байна…"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोड पढियो। तपाईंको Chrome सँग जाँच गर्दै…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code gelezen. Controleren met je Chrome…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod odczytany. Sprawdzanie z Twoim Chrome…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código lido. A confirmar com o seu Chrome…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código lido. Conferindo com seu Chrome…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cod citit. Se verifică cu Chrome-ul dvs.…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kód načítaný. Overuje sa s vaším Chrome…"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koda je prebrana. Preverjanje z vašim Chromom…"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kodi u lexua. Po kontrollohet me Chrome-in tuaj…"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod je pročitan. Proverava se sa vašim Chrome-om…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อ่านรหัสแล้ว กำลังตรวจสอบกับ Chrome ของคุณ…"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod okaldy. Chrome-yňyz bilen barlanýar…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod okundu. Chrome'unuzla kontrol ediliyor…"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کوڈ پڑھ لیا گیا۔ آپ کے Chrome سے جانچا جا رہا ہے…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã đọc mã. Đang kiểm tra với Chrome của bạn…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已讀取代碼。正在與您的 Chrome 核對…"
+          }
+        }
+      }
+    },
     "chrome.pair_ended": {
       "extractionState": "manual",
       "localizations": {
@@ -176122,6 +176385,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "是，有顯示"
+          }
+        }
+      }
+    },
+    "chrome.pair_no_code_read": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تقرأ الكاميرا أي رمز. امسح مرة أخرى، أو اكتب الرمز بدلًا من ذلك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera kodu oxumadı. Yenidən skan edin və ya əvəzində kodu yazın."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камерата не прочете код. Сканирайте отново или въведете кода."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ক্যামেরা কোনো কোড পড়েনি। আবার স্ক্যান করুন, অথবা এর বদলে কোডটি লিখুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La càmera no ha llegit cap codi. Torna a escanejar o escriu el codi."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoaparát nenačetl žádný kód. Naskenujte ho znovu, nebo zadejte kód ručně."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Kamera hat keinen Code gelesen. Scanne noch einmal oder gib den Code stattdessen ein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The camera didn't read a code. Scan again, or type the code instead."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cámara no leyó ningún código. Vuelve a escanear o escribe el código."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaamera ei lugenud koodi. Skanni uuesti või sisesta kood käsitsi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'appareil photo n'a lu aucun code. Scannez à nouveau, ou saisissez plutôt le code."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המצלמה לא קראה קוד. סרוק שוב, או הקלד את הקוד במקום."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कैमरे ने कोई कोड नहीं पढ़ा। फिर से स्कैन करें, या इसके बजाय कोड टाइप करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera nije pročitala kod. Skenirajte ponovno ili umjesto toga upišite kod."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A kamera nem olvasott be kódot. Olvasd be újra, vagy írd be inkább a kódot."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Տեսախցիկը կոդ չկարդաց։ Սկանավորեք կրկին կամ փոխարենը մուտքագրեք կոդը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera tidak membaca kode apa pun. Pindai lagi, atau ketik kodenya saja."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fotocamera non ha letto alcun codice. Scansiona di nuovo o inserisci invece il codice."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラがコードを読み取れませんでした。もう一度スキャンするか、代わりにコードを入力してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "კამერამ კოდი ვერ წაიკითხა. ხელახლა დაასკანერეთ ან სანაცვლოდ აკრიფეთ კოდი."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "កាមេរ៉ាមិនបានអានកូដទេ។ សូមស្កេនម្ដងទៀត ឬវាយកូដជំនួសវិញ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카메라가 코드를 읽지 못했습니다. 다시 스캔하거나 대신 코드를 입력하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ກ້ອງບໍ່ໄດ້ອ່ານລະຫັດ. ສະແກນອີກຄັ້ງ ຫຼື ພິມລະຫັດແທນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera nenuskaitė kodo. Nuskaitykite dar kartą arba įveskite kodą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera nenolasīja kodu. Skenē vēlreiz vai ieraksti kodu."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камерата не прочита код. Скенирај повторно или внеси го кодот."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Камер код уншсангүй. Дахин уншуулах эсвэл оронд нь кодыг бичнэ үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "क्यामेराले कुनै कोड पढेन। फेरि स्क्यान गर्नुहोस्, वा बरु कोड टाइप गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De camera heeft geen code gelezen. Scan opnieuw of typ de code in plaats daarvan."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aparat nie odczytał kodu. Zeskanuj ponownie albo wpisz kod."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A câmara não leu nenhum código. Leia de novo ou escreva o código."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A câmera não leu nenhum código. Escaneie de novo ou digite o código."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera nu a citit niciun cod. Scanați din nou sau introduceți codul."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoaparát nenačítal žiadny kód. Naskenujte ho znova alebo zadajte kód ručne."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera ni prebrala kode. Skenirajte znova ali namesto tega vpišite kodo."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera nuk lexoi asnjë kod. Skanoni përsëri ose shkruani kodin në vend të tij."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera nije pročitala kod. Skenirajte ponovo ili umesto toga unesite kod."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กล้องไม่ได้อ่านรหัส สแกนอีกครั้ง หรือพิมพ์รหัสแทน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera kod okamady. Täzeden skanirläň ýa-da onuň ýerine kody ýazyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamera kod okumadı. Yeniden tarayın veya bunun yerine kodu yazın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کیمرے نے کوئی کوڈ نہیں پڑھا۔ دوبارہ اسکین کریں، یا اس کے بجائے کوڈ ٹائپ کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy ảnh không đọc được mã nào. Hãy quét lại, hoặc nhập mã thay thế."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相機未讀取到代碼。請重新掃描，或改為輸入代碼。"
           }
         }
       }
