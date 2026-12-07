@@ -1,0 +1,1 @@
+- **▶ on a run's card, one rule:** an app with a voice offers ▶ on a card with a result whose run isn't working, so a waiting run's result can be read too, and a plain answer never is. `vectors/taf-result.json` now lists it by state (`read_aloud`), and Android reads it from there.

@@ -10,7 +10,20 @@ import type { RequestView } from "../src/cloud/work.js";
 /** The cases every app reads too (vectors/taf-result.json): what tafs cloud serves for each result kiff/agents kept. */
 const vectors = JSON.parse(readFileSync(new URL("../../vectors/taf-result.json", import.meta.url), "utf8")) as {
   cases: Array<{ name: string; kept: unknown; served: unknown }>;
+  read_aloud: { rule: string; cases: Array<{ state: string; result: boolean; read_aloud: boolean; why: string }> };
 };
+
+describe("▶ on a run's card, which every app with a voice reads (vectors/taf-result.json's read_aloud)", () => {
+  it("names each state tafs cloud serves an item in, with and without a result, once, by the one rule", () => {
+    const states = ["working", "waiting", "done", "stopped"];
+    const rows = vectors.read_aloud.cases;
+    expect(rows.map((r) => `${r.state}/${r.result}`).sort()).toEqual(states.flatMap((s) => [`${s}/false`, `${s}/true`]).sort());
+    for (const r of rows) {
+      expect(r.read_aloud, `${r.state}, result ${r.result}`).toBe(r.result && r.state !== "working");
+      expect(r.why.length).toBeGreaterThan(0);
+    }
+  });
+});
 
 describe("a run's result, checked again (result.ts)", () => {
   for (const c of vectors.cases) {
