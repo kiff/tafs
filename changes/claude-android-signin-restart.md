@@ -1,3 +1,4 @@
 - Android: a sign-in answers the sign-in card still waiting for its connection, not an older card answered since, and a refused answer on a card still waiting says it wasn't sent.
 - Android: after Coach's first start, the tools row is drawn only from a read made after it, never the start's own.
 - Android: a notification reads right to left from the shared bidi table, the same on every Android version.
+- The Chrome pairing scan says at once that it read a code, or that it read none, in every app language.
