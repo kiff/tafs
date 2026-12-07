@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { CoachStore } from "../src/cloud/coach.js";
 import { CONTROL_TRANSPORT_HEADER, type Deps, handle, itemsReach, rasterType, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
 import { ITEM_LIMITS, type Reach, shownToMembers, tafReach } from "../src/cloud/items.js";
-import { ITEM_CARD_BODIES, ITEM_CONNECTIONS, ITEM_TOOLS, itemCardsRefusal, itemConnectionOf, itemConnections, itemToolsPlan, type ItemsMCPConfig, serveItemsMCP } from "../src/cloud/items-mcp.js";
+import { ITEM_CARD_BODIES, ITEM_CONNECTIONS, ITEM_TOOLS, itemCardsRefusal, itemConnectionOf, itemConnections, ITEM_LINES, itemToolsPlan, type ItemsMCPConfig, serveItemsMCP, withItemConnections } from "../src/cloud/items-mcp.js";
 import { ITEM_TOOLS_LINE, withConnections } from "../src/cloud/connections.js";
 import { allItems, createItem, getItem, itemKeys, removeItems, updateItem } from "../src/cloud/items-store.js";
 import { sha256 } from "../src/cloud/jcs.js";
@@ -493,6 +493,21 @@ describe("the item tools' connection", () => {
     }
     // A bare name a vendor holds (a CRM's create_item) is no concern of ours: ours are never named so.
     expect(itemToolsPlan([{ name: "create_item", url: "https://crm.example/mcp", tool: "create_item" }], URL_).missing).toHaveLength(4);
+  });
+
+  it("adds the missing item tools to a connect batch, each line in the owner's words when the catalog has them", () => {
+    const coach = { body: { connections: [{ name: "tafs_state" }] }, lines: ["See your tafs"] };
+    expect(withItemConnections(coach, [], URL_, "op", {})).toBe(coach);
+    expect(withItemConnections(undefined, [], URL_, "op", {})).toBeUndefined();
+    const two = ITEM_CONNECTIONS.slice(2);
+    expect(withItemConnections(coach, two, URL_, "op", {})).toEqual({
+      body: { connections: [{ name: "tafs_state" }, ...itemConnections(two, URL_, "op")] },
+      lines: ["See your tafs", ITEM_LINES.tafs_list_items, ITEM_LINES.tafs_read_item],
+    });
+    // A catalog's own word wins; one it lacks (or that isn't words) falls back to English.
+    expect(withItemConnections(undefined, two, URL_, "op", { ct_tafs_list_items: "Laisser vos tafs lister leurs éléments", ct_tafs_read_item: 3 })!.lines)
+      .toEqual(["Laisser vos tafs lister leurs éléments", ITEM_LINES.tafs_read_item]);
+    expect(Object.keys(ITEM_LINES)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
   });
 
   it("connects them in verify mode at this server, as its control server, the reads marked read-only", () => {

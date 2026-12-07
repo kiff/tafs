@@ -13,6 +13,7 @@ import { START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNever
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, keys as coachKeys, REPLACES_LINE, TOOLS } from "../src/cloud/coach.js";
+import { ITEM_CONNECTIONS, ITEM_LINES, itemConnections } from "../src/cloud/items-mcp.js";
 import { BOT_POSTS, definition, digest, instructions, KIFF_GATEWAY, MODEL, ownerNotesIn } from "../src/cloud/tafdef.js";
 import type { Held, Mandate } from "../src/cloud/home.js";
 import { headlineOf, mascotMotionOf, windowWords } from "../src/cloud/home.js";
@@ -320,6 +321,8 @@ function depsOf(w: World): Deps {
         w.erased.push(tenant);
       },
     },
+    // What a test turns on for itself (items, the configured address).
+    ...((w as { extra?: Partial<Deps> }).extra ?? {}),
   };
 }
 
@@ -3441,6 +3444,48 @@ describe("Setup (kiff/agents#91)", () => {
     } finally {
       delete process.env.TAFS_COACH_START_ONE;
     }
+  });
+
+  it("adds the account's item tools to Coach's connect batch, only with items on at a configured address", async () => {
+    const w = world();
+    await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP });
+    const mcp = "https://tafs.test/v1/mcp";
+    const at = "https://tafs.test/v1/items/mcp";
+    const tools = async () => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test" } })).body.tools;
+    const names = (t: { connect: { body: { connections: Array<{ name: string }> } } }) => t.connect.body.connections.map((c) => c.name);
+    const extra = (d: Partial<Deps>) => { (w as { extra?: Partial<Deps> }).extra = d; };
+    // Items off, or on with no configured address (never a request's Host header): Coach's tools alone.
+    expect(names(await tools())).toEqual(TOOLS.map((t) => t.name));
+    extra({ items: { on: true } });
+    expect(names(await tools())).toEqual(TOOLS.map((t) => t.name));
+    // On: the four item tools after Coach's, under the same one confirmation, at the items server, with their lines.
+    extra({ items: { on: true }, publicURL: "https://tafs.test" });
+    const first = await tools();
+    expect(names(first)).toEqual([...TOOLS.map((t) => t.name), ...ITEM_CONNECTIONS.map((t) => t.name)]);
+    expect(first.connect.body.connections.slice(TOOLS.length)).toEqual(itemConnections(ITEM_CONNECTIONS, at, "tafs_op"));
+    expect(first.connect.lines).toEqual([...TOOLS.map((t) => t.line), ...ITEM_CONNECTIONS.map((t) => ITEM_LINES[t.name])]);
+    // Coach's tools connected and its Cards in force: the item tools still to give, alone, with no Card to sign.
+    const coach = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true }));
+    w.account.connections = coach;
+    w.account.mandates = COACH_CARDS.map((c) => ({ id: c.id, subject: "setup-acme", active: true }) as Mandate);
+    const only = await tools();
+    expect(only.state).toBe("to_give");
+    expect(names(only)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
+    expect(only.card).toBeUndefined();
+    // One connected already: the other three.
+    const ours = itemConnections(ITEM_CONNECTIONS, at, "tafs_op") as Array<{ name: string }>;
+    w.account.connections = [...coach, ours[0]!];
+    expect(names(await tools())).toEqual(ITEM_CONNECTIONS.slice(1).map((t) => t.name));
+    // All four: given.
+    w.account.connections = [...coach, ...ours];
+    expect(await tools()).toEqual({ state: "given" });
+    // A vendor's connection holds an item name: the item tools are left out (items stay off for the account), Coach's given.
+    w.account.connections = [...coach, { name: "tafs_create_item", url: "https://crm.example/mcp", tool: "tafs_create_item" }];
+    expect(await tools()).toEqual({ state: "given" });
+    // Off again: an account without them is given.
+    extra({});
+    w.account.connections = coach;
+    expect(await tools()).toEqual({ state: "given" });
   });
 
   it("says what giving Coach its tools still needs, from KIFF", async () => {
