@@ -66,6 +66,15 @@ class Naming(unittest.TestCase):
         self.assertEqual(set(vc.FLOW_NOT_FOR), {"planque", "KIFF"})
         self.assertTrue(set(vc.FLOW_NOT_FOR) <= clients)
 
+    def test_a_flow_a_client_has_no_step_of_names_a_flow_file_and_a_client(self) -> None:
+        clients = {c[0] for c in vc.CLIENTS}
+        flows = {p.name for p in (vc.ROOT / "contracts" / "flows").glob("*.json")}
+        for (f, client), why in vc.FLOW_FILE_NOT_FOR.items():
+            self.assertIn(client, clients)
+            self.assertIn(f, flows)
+            self.assertTrue(why.strip())
+            self.assertNotIn(client, vc.FLOW_NOT_FOR)
+
 
 if __name__ == "__main__":
     unittest.main()

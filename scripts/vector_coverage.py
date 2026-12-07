@@ -68,6 +68,12 @@ FLOW_NOT_FOR = {
     "KIFF": "a flow file says what every app does; KIFF's answers in it are its own contracts, which it runs",
 }
 
+# A flow that a client has no step of: (flow file, client) -> why, as NOT_FOR is for vectors/ and contracts/.
+FLOW_FILE_NOT_FOR: dict[tuple[str, str], str] = {
+    ("approval.json", "Chrome"): "the extension approves nothing: approvals stay on the phone, and it signs no card",
+    ("welcome.json", "Chrome"): "the extension shows no first-run welcome and never asks tafs cloud for one; its pairing is its first run",
+}
+
 # Where a repository pins the kiff/tafs commit it reads vectors/ and contracts/ at: a JSON file's "commit", or a file
 # holding the commit alone. A file that isn't in kiff/tafs at that pin shows "not at its pin": the pin moves first.
 PINS = {
@@ -256,7 +262,7 @@ def main() -> int:
                     cells.append("not at its pin")
                     continue
                 found = tests_naming(r[0], r[1], paths, f, kind)
-                why = FLOW_NOT_FOR.get(client) if kind == FLOWS else NOT_FOR.get((f, client))
+                why = (FLOW_NOT_FOR.get(client) or FLOW_FILE_NOT_FOR.get((f, client))) if kind == FLOWS else NOT_FOR.get((f, client))
                 listed = waiting.get(client)
                 # A not-yet list names a flow file with its folder; its bare name there is the contract of that name.
                 listed_in = listed[0] if listed and (f"flows/{f}" if kind == FLOWS else f) in listed[1] else None
