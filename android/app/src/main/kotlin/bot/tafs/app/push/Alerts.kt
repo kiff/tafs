@@ -62,8 +62,10 @@ fun directed(text: String, language: String = bot.tafs.app.model.Res.language): 
   val out = StringBuilder(text.length + 2)
   var start = 0
   var i = 0
+  // A paragraph loses the direction marks it opened with, so it opens with U+200F exactly when the rule marks it: a mark it
+  // already had never decides it (contracts/flows/rtl-lines.json).
   fun paragraph(end: Int) {
-    val p = text.substring(start, end)
+    val p = text.substring(start, end).trimStart { it.code in DIRECTION_MARKS }
     if (hasRightToLeftLetter(p)) out.append(RIGHT_TO_LEFT_MARK)
     out.append(p)
   }
@@ -84,7 +86,12 @@ fun directed(text: String, language: String = bot.tafs.app.model.Res.language): 
 /** U+200F, written as its code so no raw direction character sits in the source. */
 private val RIGHT_TO_LEFT_MARK = String(Character.toChars(0x200F))
 
+/** U+200E, U+200F and U+061C: U+200F is bidi class R and U+061C AL, but a direction mark never decides a paragraph. */
+private val DIRECTION_MARKS = setOf(0x200E, 0x200F, 0x061C)
+
+/** Whether [text] holds a character of bidi class R or AL, leaving out the direction marks themselves. */
 internal fun hasRightToLeftLetter(text: String): Boolean = text.codePoints().anyMatch {
+  if (it in DIRECTION_MARKS) return@anyMatch false
   val d = Character.getDirectionality(it)
   d == Character.DIRECTIONALITY_RIGHT_TO_LEFT || d == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC
 }
