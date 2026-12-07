@@ -4,6 +4,7 @@ import { apsFor, levelOf } from "./levels.js";
 import { parseKinds, type AlertKind, type AlertKinds } from "./alert-preferences.js";
 import { briefTimes } from "./brief.js";
 import { errorKind } from "./logsafe.js";
+import bidiRAl from "../../../contracts/unicode/bidi-r-al.json" with { type: "json" };
 
 /**
  * Alerts that reach a closed app: KIFF tells tafs cloud when a call is held
@@ -120,8 +121,32 @@ const LEADING_MARKS = /^[\u061c\u200e\u200f]+/u;
 /** A paragraph separator (bidi class B), kept as a part of its own when a line is split at it. */
 const PARAGRAPH_SEPARATOR = /([\n\r\u001c-\u001e\u0085\u2029])/u;
 
-/** A letter of a script written right to left: only a line that has one is marked, so a taf named "Refunds!" alone keeps its "!" at the end. */
-const RIGHT_TO_LEFT_LETTER = /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Samaritan}\p{Script=Mandaic}\p{Script=Adlam}\p{Script=Hanifi_Rohingya}]/u;
+/**
+ * The code points Unicode marks strong right to left (bidi class R or AL), as sorted [first, last] ranges, generated from
+ * the Unicode Character Database (scripts/bidi_rtl_table.py): JavaScript has no lookup for a character's bidi class.
+ */
+const STRONG_RIGHT_TO_LEFT: ReadonlyArray<readonly number[]> = bidiRAl.ranges;
+
+/**
+ * Whether a paragraph holds a character of bidi class R or AL, whatever its script, letter or not (the Arabic question
+ * mark counts; Arabic-Indic digits don't): only such a paragraph is marked, so a taf named "Refunds!" alone keeps its "!"
+ * at the end (contracts/flows/rtl-lines.json).
+ */
+export function holdsStrongRightToLeft(p: string): boolean {
+  for (const ch of p) {
+    const cp = ch.codePointAt(0) as number;
+    let lo = 0;
+    let hi = STRONG_RIGHT_TO_LEFT.length - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const range = STRONG_RIGHT_TO_LEFT[mid] as readonly number[];
+      if (cp < (range[0] as number)) hi = mid - 1;
+      else if (cp > (range[1] as number)) lo = mid + 1;
+      else return true;
+    }
+  }
+  return false;
+}
 
 /** Whether a language is written right to left, from CLDR's own data (Intl.Locale's text info), not a list of ours. */
 export function rightToLeft(lang: string): boolean {
@@ -135,9 +160,9 @@ export function rightToLeft(lang: string): boolean {
 
 /**
  * `n` as it reaches `device`: on an iPhone, iPad or Mac whose language runs right to left, an alert's title, subtitle and
- * body each start with U+200F when they hold a right-to-left letter. iOS lays a notification out by its first strong
+ * body each start with U+200F when they hold a character of bidi class R or AL. iOS lays a notification out by its first strong
  * letter, and no app code runs in between (only a held call's push passes through the app's extension), so "taf بانتظارك"
- * or a line that starts with a taf's name would read left to right. A line with no right-to-left letter, such as a title
+ * or a line that starts with a taf's name would read left to right. A line with no such character, such as a title
  * that is a taf's English name alone, is left as it is. Android builds its notifications in the app, which sets their
  * direction itself.
  */
@@ -146,7 +171,7 @@ export function inDirectionFor(device: Device, n: Notification): Notification {
   if (device.platform === "android" || n.kind !== "alert" || !aps || !rightToLeft(deviceLang(device))) return n;
   // Each paragraph on its own: a newline or any other paragraph separator (bidi class B) starts a new one, which iOS lays out
   // by its own first strong letter, so a Latin first paragraph would leave an Arabic second one unmarked.
-  const paragraph = (p: string) => (RIGHT_TO_LEFT_LETTER.test(p) ? `\u200f${p.replace(LEADING_MARKS, "")}` : p);
+  const paragraph = (p: string) => (holdsStrongRightToLeft(p) ? `\u200f${p.replace(LEADING_MARKS, "")}` : p);
   const mark = (s: unknown) => (typeof s === "string" ? s.split(PARAGRAPH_SEPARATOR).map((p, i) => (i % 2 ? p : paragraph(p))).join("") : s);
   const a = aps.alert;
   const alert = typeof a === "string"
