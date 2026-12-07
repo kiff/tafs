@@ -65,6 +65,37 @@ class WelcomeOnceTest {
     assertEquals(1, transport.requestsTo(seen).size)
   }
 
+  /**
+   * Let's go sends what the shared flow says every app sends (contracts/flows/welcome.json, `lets_go`): its method, path and body,
+   * whatever tafs cloud answers. Fails when the POST goes without its `{}` (plant: no body).
+   */
+  @Test fun letsGoSendsWhatTheSharedFlowSays() = runTest {
+    val flow = KiffClient.json.parseToJsonElement(File("../../contracts/flows/welcome.json").readText()).jsonObject
+    val cases = flow.getValue("lets_go").jsonArray.map { it.jsonObject }
+    assertTrue("the flow has Let's go cases", cases.isNotEmpty())
+    for (c in cases) {
+      val sends = c.getValue("expect").jsonObject.getValue("sends").jsonObject
+      val key = "${sends.getValue("method").jsonPrimitive.content} ${sends.getValue("path").jsonPrimitive.content}"
+      assertEquals(seen, key)
+      transport.reset()
+      transport.answer(route, 200, case("a person who hasn't seen it"))
+      // tafs cloud answers as the case gives: kept (200), not kept (503), or not reached.
+      when (val answer = c.getValue("given").jsonObject.getValue("answer")) {
+        is JsonObject -> transport.answer(seen, answer.getValue("status").jsonPrimitive.content.toInt(), answer.getValue("body").toString())
+        else -> transport.drop(seen)
+      }
+      val m = model()
+      m.loadWelcome()
+      m.welcomeSeen()
+      assertEquals(Welcome.Skip, m.welcome.value)
+      runCurrent()
+      val sent = transport.requestsTo(seen).single()
+      val body = sent.body?.let { KiffClient.json.parseToJsonElement(String(it)) }
+      assertEquals(c.getValue("id").jsonPrimitive.content, sends.getValue("body"), body)
+      assertEquals("application/json", sent.headers["Content-Type"])
+    }
+  }
+
   @Test fun aLaterSignInOnAnyDeviceShowsNothingAndSendsNothing() = runTest {
     transport.answer(route, 200, case("a later sign-in, on any device"))
     val m = model()

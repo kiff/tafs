@@ -53,7 +53,8 @@ back (`AppSignIn.Failure.refused("unsupported_client")`). The sign-up's email co
    **Once per person, on Android.** "You're connected." and Let's go show only when tafs cloud's `GET /v1/me/welcome`
    answers `show: true` ([api.md](api.md)). `useSession` starts that read the moment the session is taken, before the
    account's other reads, and the sheets share it (`AppModel.loadWelcome`), with a wait in the sheet until it decides. Let's
-   go closes the sheet at once and sends `POST /v1/me/welcome` (`AppModel.welcomeSeen`); if tafs cloud couldn't keep it, it
+   go closes the sheet at once and sends `POST /v1/me/welcome` with `{}`, as the shared flow says every app does
+   (`AppModel.welcomeSeen`, contracts/flows/welcome.json `lets_go`, checked by `WelcomeOnceTest`); if tafs cloud couldn't keep it, it
    shows once more at the next sign-in. `show: false`, no `welcome` (an older tafs cloud), an error, or no answer within
    1.5 seconds (`WELCOME_WAIT_MS`, a deadline that holds even while a blocking network read hasn't returned): the sheet
    closes onto the app with no celebration. So the decision comes within 2 seconds of the session, never after the

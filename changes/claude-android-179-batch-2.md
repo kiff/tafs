@@ -1,0 +1,1 @@
+- **Android: Let's go sends `{}` with its `POST /v1/me/welcome`, as the shared welcome flow says every app does.** It sent no body before. Nothing changes on screen.
