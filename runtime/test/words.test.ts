@@ -137,11 +137,15 @@ describe("tafs cloud's words in the languages added since, partial until written
 
   // Dutch writes "het taf" (docs/languages.md, the Dutch row), as the apps' Dutch lines do (app/strings/test_strings.py).
   it("writes a taf as neuter in Dutch: het, elk, dit, dat and welk taf", () => {
-    // "dat" after it, never "die". The AI consent's words are versioned (AI_CONSENT_VERSION): they change only with a new version.
-    const common = /\b(de|elke|deze|die|welke|andere|nieuwe)\s+taf\b|\btaf\s+die\b/i;
+    // "dat" after it, never "die". The AI consent's words are versioned (AI_CONSENT_VERSION): a "taf die" there changes with
+    // its next version, and its article is checked as any line's is.
+    const article = /\b(de|elke|deze|die|welke|andere|nieuwe)\s+taf\b/i;
+    const relative = /\btaf\s+die\b/i;
     for (const [key, v] of Object.entries(writtenIn("nl") as Record<string, unknown>)) {
-      if (key.startsWith("ai_consent_")) continue;
-      for (const line of sample(v, key)) expect(line, `nl.${key}`).not.toMatch(common);
+      for (const line of sample(v, key)) {
+        expect(line, `nl.${key}`).not.toMatch(article);
+        if (!key.startsWith("ai_consent_")) expect(line, `nl.${key}: "dat" after a taf`).not.toMatch(relative);
+      }
     }
   });
 
