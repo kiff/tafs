@@ -492,7 +492,7 @@ describe("Coach's core", () => {
 
   // The Eval of 7 Dec (run 47926253029): an owner wrote that they don't use the app and asked for another way, and Coach,
   // told that a question written instead of an answer isn't one, showed the same sign-in again, 8 times. No line teaches
-  // what an answer means (the owner, 5 Dec): Coach reads what they mean, and shows a card again only if they still want it.
+  // what an answer means: Coach reads what they mean, and shows a card again only if they still want it.
   it("reads what the owner writes instead of answering a card, and shows it again only if they still want it", () => {
     const body = COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body.replace(/\s+/g, " ");
     expect(body).toContain("When they write instead of answering a card, read what they mean and answer that: show the card again (a new id) only if they still want it.");
