@@ -522,6 +522,12 @@ export interface Taf {
    */
   tools?: string[];
   /**
+   * Its tools as the owner approved them: each connection's tools from planque's grant, kept when the approval is reported
+   * (keepConnectionTools), including the setup's connection approved before the taf was made. What the skills it carries
+   * are chosen from (taf-skills.ts), never Coach's words.
+   */
+  approvedTools?: string[];
+  /**
    * The dial's rings each version made from a tap or Coach's draft sets, by version: written to
    * kiff/agents' scheduler, and its results places kept, only when that version goes live.
    */
@@ -2179,7 +2185,9 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // What's for its owner goes in the account's language, as kept from their Coach chats (docs/languages.md).
   const ownerLang = await languageKept(me.tenantID, deps);
   if (ownerLang !== "en") job = { ...job, ownerLang };
-  const skills = tafSkills(factsOf(tools));
+  // Its approved tools: the setup's connection, approved before the taf was made, kept by its agent until now.
+  const approvedTools = await approvedForLater(me.tenantID, agentID, deps);
+  const skills = tafSkills(factsOf(approvedTools));
   const def = definition(tafID, job, { budgetCents: budget, ownerNotes: notesText, skills });
   // Its colour: the first no other taf of the account has (kiff/tafs#91).
   const color = freeColor((await deps.tafs.list(me.tenantID)).filter((t) => !t.removing && t.job !== SETUP_JOB && t.color !== undefined).map((t) => t.color!));
@@ -2188,7 +2196,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     budgetCents: def.max_cost_micro_usd / 10_000, ...(notesText ? { ownerNotes: notesText } : {}), definition: digest(def), color,
     ...(unscheduled ? { unscheduled: true } : {}), ...(timed ? { timed: true } : {}), ...(summary ? { summary } : {}), ...(work ? { work } : {}), ...(disclose?.length ? { disclose } : {}),
     ...(writesFor ? { writesFor } : {}), ...(writesForFrom ? { writesForFrom } : {}), ...(ownerLang !== "en" ? { ownerLang } : {}), ...(workCheck ? { check: workCheck } : {}),
-    ...(tools.length ? { tools } : {}), ...(recipe ? { recipe } : {}), ...(browse ? { browse } : {}),
+    ...(tools.length ? { tools } : {}), ...(approvedTools.length ? { approvedTools } : {}), ...(recipe ? { recipe } : {}), ...(browse ? { browse } : {}),
   };
   try {
     await storeTafSkills(me.tenantID, skills, deps);
@@ -2201,6 +2209,10 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
       throw err;
     });
     await deps.tafs.put(me.tenantID, taf);
+    // The kept approved tools are taken once the taf is stored: read again, so one reported while it was being made
+    // joins it, and cleared, so a later taf on the same agent never inherits them.
+    const late = (await takeApprovedForLater(me.tenantID, agentID, deps)).filter((t) => !approvedTools.includes(t));
+    if (late.length) await deps.tafs.put(me.tenantID, { ...taf, approvedTools: [...approvedTools, ...late] });
     // Its runs with no person in the moment take its maker's consent (consent.ts).
     await recordMaker(deps.coach, me.tenantID, taf.id, me.subject, deps.now?.() ?? new Date());
     await tellChange(me.tenantID, "taf", tafID, deps);
@@ -2773,7 +2785,9 @@ function coachTalksFirst(): { start: Record<string, unknown> } {
 
 async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<{ start?: Record<string, unknown> }> {
   if (!me.capabilities.includes("cards.manage")) return {};
-  if (process.env.TAFS_COACH_TALKS_FIRST === "on") return coachTalksFirst();
+  // Only where KIFF takes the agent-alone draft: a session that approves. A view-only one (a phone with no fingerprint) is
+  // refused it (403 view_only), so it gets the start as before, never a box whose first Send can't start Coach.
+  if (process.env.TAFS_COACH_TALKS_FIRST === "on" && APPROVING_MODES.has(me.approvalMode ?? "")) return coachTalksFirst();
   if (process.env.TAFS_COACH_START_ONE !== "on") return {};
   const host = event.headers?.host ?? event.headers?.Host;
   const mcp = `${deps.publicURL ?? (host ? `https://${host}` : "")}/v1/mcp`;
@@ -6031,6 +6045,36 @@ async function approvalReportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf,
   return { outcome: "answered", answer: outcome.answer, ...(outcome.note ? { note: outcome.note } : {}), ...told };
 }
 
+/** How long a setup connection's approved tools wait for the taf they're for: a setup that never makes it drops them. */
+const APPROVED_WAIT_MS = 7 * 24 * 3600_000;
+const approvedLaterKey = (tenant: string, agent: string) => `${tenant}#approved-tools#${agent}`;
+
+/** A connection approved for a taf not made yet: its tools kept by the taf's agent, added to what's kept already. */
+async function keepApprovedForLater(tenant: string, c: { agent: string; tools: string[] }, deps: Deps): Promise<void> {
+  if (!deps.coach) return;
+  const key = approvedLaterKey(tenant, c.agent);
+  const kept = await deps.coach.get(key).catch(() => undefined) as { tools?: unknown } | undefined;
+  const before = Array.isArray(kept?.tools) ? kept!.tools.filter((t): t is string => typeof t === "string") : [];
+  await deps.coach.put(key, { tools: [...new Set([...before, ...c.tools])] }, new Date(nowOf(deps).getTime() + APPROVED_WAIT_MS));
+}
+
+/**
+ * Takes the approved tools kept for an agent: answers them and clears the list, so a later taf on the same agent never
+ * inherits them. The store has no delete: the list is written empty, expiring at once.
+ */
+async function takeApprovedForLater(tenant: string, agent: string, deps: Deps): Promise<string[]> {
+  const tools = await approvedForLater(tenant, agent, deps);
+  if (tools.length && deps.coach) await deps.coach.put(approvedLaterKey(tenant, agent), { tools: [] }, new Date(nowOf(deps).getTime() + 1000));
+  return tools;
+}
+
+/** The approved tools kept for a taf's agent before the taf was made; none when nothing was approved for it. */
+async function approvedForLater(tenant: string, agent: string, deps: Deps): Promise<string[]> {
+  if (!deps.coach) return [];
+  const kept = await deps.coach.get(approvedLaterKey(tenant, agent)).catch(() => undefined) as { tools?: unknown } | undefined;
+  return Array.isArray(kept?.tools) ? kept!.tools.filter((t): t is string => typeof t === "string") : [];
+}
+
 /**
  * An approved connection's tools are its taf's from now on (Taf.tools), as an improvement's are: a taf moved to a new
  * connection of an app gets that connection's tools beside the old one's, so its dial can name the new read
@@ -6041,10 +6085,14 @@ async function keepConnectionTools(tenant: string, c: { agent: string; tools: st
   try {
     for (let attempt = 0; attempt < 2; attempt++) {
       const cur = (await deps.tafs.list(tenant)).find((t) => t.kiffAgent === c.agent && !t.removing && t.job !== SETUP_JOB);
-      if (!cur) return;
+      // A taf not made yet (its setup's connection): its approved tools wait for it, by its agent, until it's made.
+      if (!cur) { await keepApprovedForLater(tenant, c, deps); return; }
+      // Any tools kept for its agent before it was made (an approval reported while it was being made) join it now.
+      const kept = await takeApprovedForLater(tenant, c.agent, deps);
       const all = [...new Set([...(cur.tools ?? []), ...c.tools])];
-      if (all.length === (cur.tools ?? []).length) return;
-      if (await deps.tafs.putIf(tenant, { ...cur, tools: all }, cur)) return;
+      const approved = [...new Set([...(cur.approvedTools ?? []), ...kept, ...c.tools])];
+      if (all.length === (cur.tools ?? []).length && approved.length === (cur.approvedTools ?? []).length) return;
+      if (await deps.tafs.putIf(tenant, { ...cur, tools: all, approvedTools: approved }, cur)) return;
     }
   } catch (err) {
     console.error("approval: the connection's tools weren't kept on the taf:", errorKind(err));
@@ -7391,7 +7439,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   try {
     // An improvement's sender name is this version's: the live taf takes it once it's installed (keepNotes).
     // A new version speaks the account's language as kept now; the live taf takes it once it's installed (keepNotes).
-    def = definition(taf.id, { ...jobOf({ ...built, ownerLang: await languageKept(me.tenantID, deps) }), ...(writesFor ? { writesFor } : {}) }, { budgetCents: taf.budgetCents, ownerNotes: notes === undefined ? taf.ownerNotes : notes || undefined, actionResults, skills: tafSkills(factsOf(taf.tools)) });
+    def = definition(taf.id, { ...jobOf({ ...built, ownerLang: await languageKept(me.tenantID, deps) }), ...(writesFor ? { writesFor } : {}) }, { budgetCents: taf.budgetCents, ownerNotes: notes === undefined ? taf.ownerNotes : notes || undefined, actionResults, skills: tafSkills(factsOf(taf.approvedTools)) });
   } catch (err) {
     throw new HTTPError(409, `its definition can't be built: ${(err as Error).message}`);
   }
@@ -10759,7 +10807,7 @@ export async function upgradeDefinitions(deps: Deps, opts: { dryRun: boolean; te
         try {
           want = record.job === SETUP_JOB
             ? setupDefinition(record.id)
-            : definition(record.id, jobOf(record), { budgetCents: record.budgetCents, ownerNotes: record.ownerNotes, actionResults: record.actionResults, skills: tafSkills(factsOf(record.tools)) });
+            : definition(record.id, jobOf(record), { budgetCents: record.budgetCents, ownerNotes: record.ownerNotes, actionResults: record.actionResults, skills: tafSkills(factsOf(record.approvedTools)) });
         } catch (err) {
           throw new UpgradeError(`its definition can't be built: ${(err as Error).message}`);
         }
