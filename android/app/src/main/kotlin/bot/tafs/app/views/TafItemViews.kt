@@ -202,7 +202,7 @@ private fun ItemPreview(preview: TafItem.Preview) {
     is TafItem.Preview.Products -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
       preview.picks.forEach { ItemPick(it) }
       // How they were picked, under the picks, as frame 2 has it.
-      preview.how?.let { ItemSaid(it, size = 12, color = Theme.dim) }
+      ItemSaid(preview.how, size = 12, color = Theme.dim)
     }
     TafItem.Preview.Unknown -> Spacer(Modifier.size(0.dp))
   }

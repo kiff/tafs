@@ -941,8 +941,9 @@ The fallbacks:
   rank and then the late finds, with its `how` under them. Each pick shows its title, the price as the shop's `display`
   ("from …" when `from` is set), the shop, and the earlier price only where the shop states one in the price's own currency
   (`commerce.price_was`). The thumbnail isn't drawn yet. A pick the contract doesn't allow (no product, title, price,
-  currency or shop; a `rank` outside 1 to 8; both a rank and `late`, or neither) is left out, as the other apps leave it
-  out; a list with none left is drawn as nothing. No pick has a buy button: buying starts with the taf's offer.
+  currency or shop; a `rank` outside 1 to 8; both a rank and `late`, or neither; a rank already drawn) is left out, as the
+  other apps leave it out. At most 12 are read (the contract's `maxItems`). A preview without its `how`, or with none left,
+  is drawn as nothing. No pick has a buy button: buying starts with the taf's offer.
 - An action the app doesn't know draws no button. None are known yet.
 
 The icons are the app's own stroke drawables (`ic_item_*`, and the existing bell, calendar, chart, doc, person, photo and

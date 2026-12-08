@@ -70,7 +70,7 @@ data class TafItem(
      * A product search's picks (`type: "products"`, the purchase companion's frame 2): the ranked picks by rank, then the late
      * finds, with how they were picked under them. Each price is the shop's `display` as served, never formatted here; no pick carries a buy action.
      */
-    data class Products(val how: Said?, val picks: List<Pick>) : Preview
+    data class Products(val how: Said, val picks: List<Pick>) : Preview
 
     /**
      * One pick: [from] when the price is a lowest-of-several ("from €429"), [was] the shop's earlier price as the shop states it,
@@ -211,8 +211,13 @@ data class TafItem(
         }
         // A pick that doesn't read is left out, never the list; a list with none that read is drawn as nothing. As the contract
         // orders them: the ranked picks by rank, then the late finds in the order served.
-        "products" -> each(o["items"], ::pick).sortedWith(compareBy({ it.rank == null }, { it.rank ?: 0 }))
-          .takeIf { it.isNotEmpty() }?.let { Preview.Products(said(o["how"]), it) } ?: Preview.Unknown
+        // As the contract has it: `how` is required, at most 12 items, and a rank drawn once (a second with it is left out).
+        "products" -> {
+          val read = (o["items"] as? JsonArray).orEmpty().take(MOST_PRODUCTS).mapNotNull(::pick)
+          val picks = read.filter { it.rank != null }.distinctBy { it.rank }.sortedBy { it.rank } + read.filter { it.rank == null }
+          val how = said(o["how"])
+          if (how != null && picks.isNotEmpty()) Preview.Products(how, picks) else Preview.Unknown
+        }
         else -> Preview.Unknown
       }
     }
@@ -222,6 +227,9 @@ data class TafItem(
      * or `late: true`. Anything else is left out, as the other apps leave it out. The earlier price is kept only in the price's
      * own currency, as the shop's claim about this price.
      */
+    /** At most this many products in a preview: 8 picks and the late finds after them (the contract's `maxItems`). */
+    const val MOST_PRODUCTS = 12
+
     private fun pick(e: JsonElement?): Preview.Pick? {
       val o = e as? JsonObject ?: return null
       val product = o.text("product")?.ifEmpty { null } ?: return null

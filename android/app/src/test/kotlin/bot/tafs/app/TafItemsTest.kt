@@ -214,6 +214,13 @@ class TafItemsTest {
     // By rank, then the late finds, whatever order they were served in.
     val lateFind = a.with("rank", null).with("late", JsonPrimitive(true)).with("product", JsonPrimitive("prd_late"))
     assertEquals(listOf("prd_ex_a1", "prd_ex_b2", "prd_ex_a3", "prd_late"), picks(lateFind, items[2], items[0], items[1]).map { it.product })
+    // A rank drawn once: a second product with it is left out.
+    assertEquals(listOf("prd_ex_a1"), picks(a, a.with("product", JsonPrimitive("prd_twin")).with("rank", JsonPrimitive(1))).map { it.product })
+    // At most 12 read, as the contract's maxItems: the 13th is never drawn.
+    val many = (1..13).map { n -> a.with("rank", null).with("late", JsonPrimitive(true)).with("product", JsonPrimitive("prd_$n")) }
+    assertEquals(12, picks(*many.toTypedArray()).size)
+    // `how` is required: without it the preview reads as unknown.
+    assertEquals(TafItem.Preview.Unknown, item(served.with("preview", preview.with("how", null))).preview)
   }
 
   @Test fun aPreviewOfATypeThisAppDoesntKnowIsDrawnAsNothingAndTheItemStillReads() {
