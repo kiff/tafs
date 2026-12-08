@@ -1244,4 +1244,15 @@ export const et: Words = {
       manage: "Brändikomplekti saavad muuta ainult need, kes haldavad konto tafe.",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "Sinu tafsi andmed",
+    chats: "iga vestlus iga tafiga, loetaval kujul (.txt) ja JSON-ina (.json)",
+    notes: "sinu märked tafide kaupa",
+    items: "kirjed, mida sa näed, igaüks koos oma varasemate versioonidega",
+    doors: "iga sinu hallatava tafi uste juhtumid",
+    not_in: "Selles allalaadimises ei ole: võtmeid, tokeneid ja saladusi; vestlustesse lisatud faile (iga vestlus loetleb nende nimed); seda, mida vestlus ainult luges, mida hoitakse krüpteeritult ja kasutatakse kõige rohkem neli tundi ning seejärel kustutatakse mõne päeva jooksul; teenuse logisid, mida hoitakse 30 päeva; ega tehisintellekti teenusepakkuja enda koopiat, mis kustutatakse 30 päeva jooksul, välja arvatud juhul, kui see märgitakse tema kasutusreeglite alusel või seadus nõuab selle säilitamist (vt kiff.dev/subprocessors).",
+    contact: "Kõige kohta, mida selles allalaadimises ei ole, kirjuta privaatsuskontaktile, mis on kirjas lehel kiff.dev/privacy.",
+    exported: "Eksporditud: {at}.",
+  },
 };

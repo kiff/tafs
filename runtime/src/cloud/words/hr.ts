@@ -1244,4 +1244,15 @@ export const hr: Words = {
       manage: "Komplet brenda mogu mijenjati samo oni koji upravljaju tafovima računa.",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "Vaši podaci u tafsu",
+    chats: "svaki razgovor sa svakim tafom, čitljivo (.txt) i kao JSON (.json)",
+    notes: "vaše bilješke, po tafu",
+    items: "stavke koje vidite, svaka sa svojim ranijim verzijama",
+    doors: "slučajevi na vratima svakog tafa kojim upravljate",
+    not_in: "Nije u ovom preuzimanju: ključevi, tokeni i tajne; datoteke priložene u razgovorima (svaki razgovor navodi njihova imena); ono što je razgovor samo pročitao, čuvano šifrirano i korišteno najviše četiri sata, zatim izbrisano u roku od nekoliko dana; zapisi usluge, čuvani 30 dana; i vlastita kopija pružatelja umjetne inteligencije, izbrisana u roku od 30 dana, osim ako je označena prema njegovim pravilima korištenja ili zakon zahtijeva da se čuva (pogledajte kiff.dev/subprocessors).",
+    contact: "Za sve što nije u ovom preuzimanju pišite kontaktu za privatnost na kiff.dev/privacy.",
+    exported: "Izvezeno: {at}.",
+  },
 };

@@ -1253,4 +1253,15 @@ export const de: Words = {
       manage: "Nur wer die tafs des Kontos verwaltet, kann sein Markenkit ändern.",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "Deine tafs-Daten",
+    chats: "jeder Chat mit jedem taf, lesbar (.txt) und als JSON (.json)",
+    notes: "deine Notizen, nach taf",
+    items: "die Elemente, die du sehen kannst, jedes mit seinen früheren Versionen",
+    doors: "die Fälle an den Türen jedes tafs, den du verwaltest",
+    not_in: "Nicht in diesem Download: Schlüssel, Tokens und Geheimnisse; die in Chats angehängten Dateien (jeder Chat nennt ihre Namen); was ein Chat nur gelesen hat, verschlüsselt aufbewahrt und höchstens vier Stunden lang genutzt, dann innerhalb weniger Tage gelöscht; die Protokolle des Dienstes, 30 Tage aufbewahrt; und die eigene Kopie des KI-Anbieters, innerhalb von 30 Tagen gelöscht, außer sie wird nach seinen Nutzungsregeln markiert oder das Gesetz verlangt, sie aufzubewahren (siehe kiff.dev/subprocessors).",
+    contact: "Für alles, was nicht in diesem Download ist, schreib an den Datenschutzkontakt auf kiff.dev/privacy.",
+    exported: "Exportiert: {at}.",
+  },
 };

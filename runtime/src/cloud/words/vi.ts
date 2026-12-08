@@ -1244,4 +1244,15 @@ export const vi: Words = {
       manage: "Chỉ những người quản lý các taf của tài khoản mới có thể thay đổi bộ thương hiệu của nó.",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "Dữ liệu tafs của bạn",
+    chats: "mỗi cuộc trò chuyện với mỗi taf, dạng đọc được (.txt) và dạng JSON (.json)",
+    notes: "ghi chú của bạn, theo taf",
+    items: "các mục bạn có thể xem, mỗi mục kèm các phiên bản trước của nó",
+    doors: "các trường hợp tại cửa của mỗi taf bạn quản lý",
+    not_in: "Không có trong bản tải xuống này: khóa, token và bí mật; tệp đính kèm trong các cuộc trò chuyện (mỗi cuộc trò chuyện liệt kê tên của chúng); những gì một cuộc trò chuyện chỉ đọc, được lưu mã hóa và dùng tối đa bốn giờ, rồi bị xóa trong vòng vài ngày; nhật ký dịch vụ, lưu 30 ngày; và bản sao riêng của nhà cung cấp AI, bị xóa trong vòng 30 ngày trừ khi bị gắn cờ theo quy tắc sử dụng của họ hoặc pháp luật yêu cầu lưu giữ (xem kiff.dev/subprocessors).",
+    contact: "Với bất cứ thứ gì không có trong bản tải xuống này, hãy viết cho đầu mối liên hệ về quyền riêng tư trên kiff.dev/privacy.",
+    exported: "Đã xuất: {at}.",
+  },
 };

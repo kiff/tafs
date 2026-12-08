@@ -1244,4 +1244,15 @@ export const ro: Words = {
       manage: "Doar persoanele care gestionează tafurile contului îi pot schimba kitul de brand.",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "Datele dvs. din tafs",
+    chats: "fiecare chat cu fiecare taf, ușor de citit (.txt) și ca JSON (.json)",
+    notes: "notele dvs., pe taf",
+    items: "elementele pe care le puteți vedea, fiecare cu versiunile sale anterioare",
+    doors: "cazurile de la ușile fiecărui taf pe care îl gestionați",
+    not_in: "Nu sunt în această descărcare: cheile, tokenurile și secretele; fișierele atașate în chaturi (fiecare chat le indică numele); ce a citit doar un chat, păstrat criptat și folosit cel mult patru ore, apoi șters în câteva zile; jurnalele serviciului, păstrate 30 de zile; și copia proprie a furnizorului de AI, ștearsă în 30 de zile, cu excepția cazului în care este semnalată conform regulilor sale de utilizare sau legea cere păstrarea ei (vedeți kiff.dev/subprocessors).",
+    contact: "Pentru orice nu este în această descărcare, scrieți persoanei de contact pentru confidențialitate de pe kiff.dev/privacy.",
+    exported: "Exportat: {at}.",
+  },
 };

@@ -56,6 +56,14 @@ FN=tafs-cloud
 APNS_SECRET=tafs/apns-key
 # The "tafs push" key (Sandbox & Production, team scoped), and the app it pushes to.
 # Its id and the Apple team come from the environment: this repository is public.
+# On a rerun (the Infra workflow's), each is kept from the function when it isn't given.
+for v in APNS_KEY_ID APNS_TEAM_ID; do
+  if [ -z "${!v:-}" ]; then
+    kept=$(command aws --region "$REGION" lambda get-function-configuration --function-name "$FN" --query "Environment.Variables.$v" --output text 2>/dev/null || true)
+    [ "$kept" = None ] && kept=""
+    printf -v "$v" '%s' "$kept"
+  fi
+done
 APNS_KEY_ID=${APNS_KEY_ID:?set APNS_KEY_ID to the tafs push key id}
 APNS_TEAM_ID=${APNS_TEAM_ID:?set APNS_TEAM_ID to the Apple team id}
 APNS_TOPIC=bot.tafs.app
@@ -69,6 +77,21 @@ REPO_SUB=repo:kiff@2176846/tafs@1418264001
 ZIP=${1:?usage: infra/aws.sh lambda.zip}
 aws() { command aws --region "$REGION" "$@"; }
 data() { command aws --region "$DATA_REGION" "$@"; }
+# A permission on a function, added only when it's missing: the Infra workflow may never add one, so a missing one is a
+# person's run, and says so.
+has_permission() {
+  aws lambda get-policy --function-name "$1" --query Policy --output text 2>/dev/null | jq -e --arg s "$2" 'any(.Statement[]; .Sid == $s)' >/dev/null
+}
+needs_person() { echo "$1 is missing: run infra/aws.sh as a person to add it (the Infra workflow can't)" >&2; exit 1; }
+# A role's boundary (infra/github-infra.sh), when a person has made it: every role made from then on carries its own.
+boundary_args() { local arn="arn:aws:iam::$ACCOUNT:policy/$1"; aws iam get-policy --policy-arn "$arn" >/dev/null 2>&1 && echo "--permissions-boundary $arn"; }
+# A role's trust, written only when it differs: the Infra workflow may never change a trust, so an unchanged one is left
+# alone, and a changed one is a person's run.
+set_trust() {
+  local have
+  have=$(aws iam get-role --role-name "$1" --query Role.AssumeRolePolicyDocument --output json)
+  [ "$(jq -S -c . <<<"$have")" = "$(jq -S -c . <<<"$2")" ] || aws iam update-assume-role-policy --role-name "$1" --policy-document "$2"
+}
 
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 OIDC_ARN=arn:aws:iam::$ACCOUNT:oidc-provider/token.actions.githubusercontent.com
@@ -129,14 +152,18 @@ TABLE_ARN=$(data dynamodb describe-table --table-name "$TABLE" --query Table.Tab
 
 # The function's role.
 if ! aws iam get-role --role-name "$LAMBDA_ROLE" >/dev/null 2>&1; then
-  aws iam create-role --role-name "$LAMBDA_ROLE" --tags Key=project,Value=tafs --assume-role-policy-document '{
+  # shellcheck disable=SC2046
+  aws iam create-role --role-name "$LAMBDA_ROLE" $(boundary_args tafs-lambda-boundary) --tags Key=project,Value=tafs --assume-role-policy-document '{
     "Version": "2012-10-17",
     "Statement": [{"Effect": "Allow", "Principal": {"Service": "lambda.amazonaws.com"}, "Action": "sts:AssumeRole"}]
   }' >/dev/null
   echo "created role $LAMBDA_ROLE"
 fi
-aws iam attach-role-policy --role-name "$LAMBDA_ROLE" \
-  --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+# Attached once: the Infra workflow may attach this one policy to this one role, and nothing else.
+BASIC=arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+if ! aws iam list-attached-role-policies --role-name "$LAMBDA_ROLE" --query "AttachedPolicies[?PolicyArn=='$BASIC'].PolicyArn" --output text | grep -q .; then
+  aws iam attach-role-policy --role-name "$LAMBDA_ROLE" --policy-arn "$BASIC"
+fi
 # kiff/agents (kiff/agents infra/aws.sh), where every taf runs: its API, called
 # with this role, and the region's secrets it reads the tafs' KIFF keys and the
 # accounts' alert secrets from. tafs cloud writes those and never reads them.
@@ -270,14 +297,14 @@ if ! URL=$(aws lambda get-function-url-config --function-name "$FN" --query Func
   URL=$(aws lambda create-function-url-config --function-name "$FN" --auth-type NONE --query FunctionUrl --output text)
   echo "created the function URL"
 fi
-aws lambda add-permission --function-name "$FN" --statement-id public-url --action lambda:InvokeFunctionUrl \
-  --principal '*' --function-url-auth-type NONE >/dev/null 2>&1 || true
+has_permission "$FN" public-url || aws lambda add-permission --function-name "$FN" --statement-id public-url --action lambda:InvokeFunctionUrl \
+  --principal '*' --function-url-auth-type NONE >/dev/null || needs_person "$FN's public-url permission"
 # Since 2025 a public URL also needs lambda:InvokeFunction, limited to calls made
 # through the URL. AWS CLI 2.31 has no --invoked-via-function-url; on an older
 # CLI, add it with the SDK's AddPermission and InvokedViaFunctionUrl: true.
-aws lambda add-permission --function-name "$FN" --statement-id public-url-invoke --action lambda:InvokeFunction \
-  --principal '*' --invoked-via-function-url >/dev/null 2>&1 \
-  || echo "add the URL-only InvokeFunction permission by hand (see the comment above)" >&2
+has_permission "$FN" public-url-invoke || aws lambda add-permission --function-name "$FN" --statement-id public-url-invoke --action lambda:InvokeFunction \
+  --principal '*' --invoked-via-function-url >/dev/null \
+  || needs_person "$FN's URL-only InvokeFunction permission (see the comment above)"
 
 # The streaming function (kiff/tafs#60): the same code and role, one route
 # (POST /v1/tafs/{id}/messages/stream), and a URL that streams. A run can take
@@ -304,11 +331,11 @@ if ! STREAM_URL=$(aws lambda get-function-url-config --function-name "$SFN" --qu
     --query FunctionUrl --output text)
   echo "created the streaming function URL"
 fi
-aws lambda add-permission --function-name "$SFN" --statement-id public-url --action lambda:InvokeFunctionUrl \
-  --principal '*' --function-url-auth-type NONE >/dev/null 2>&1 || true
-aws lambda add-permission --function-name "$SFN" --statement-id public-url-invoke --action lambda:InvokeFunction \
-  --principal '*' --invoked-via-function-url >/dev/null 2>&1 \
-  || echo "add the URL-only InvokeFunction permission to $SFN by hand (see above)" >&2
+has_permission "$SFN" public-url || aws lambda add-permission --function-name "$SFN" --statement-id public-url --action lambda:InvokeFunctionUrl \
+  --principal '*' --function-url-auth-type NONE >/dev/null || needs_person "$SFN's public-url permission"
+has_permission "$SFN" public-url-invoke || aws lambda add-permission --function-name "$SFN" --statement-id public-url-invoke --action lambda:InvokeFunction \
+  --principal '*' --invoked-via-function-url >/dev/null \
+  || needs_person "$SFN's URL-only InvokeFunction permission (see above)"
 
 # The deploy role, for kiff/tafs main only: it updates both functions' code,
 # and invokes tafs-cloud directly (never its URL) for the definitions upgrade
@@ -330,10 +357,11 @@ TRUST="{
   }]
 }"
 if ! aws iam get-role --role-name "$DEPLOY_ROLE" >/dev/null 2>&1; then
-  aws iam create-role --role-name "$DEPLOY_ROLE" --tags Key=project,Value=tafs --assume-role-policy-document "$TRUST" >/dev/null
+  # shellcheck disable=SC2046
+  aws iam create-role --role-name "$DEPLOY_ROLE" $(boundary_args tafs-deploy-boundary) --tags Key=project,Value=tafs --assume-role-policy-document "$TRUST" >/dev/null
   echo "created role $DEPLOY_ROLE"
 else
-  aws iam update-assume-role-policy --role-name "$DEPLOY_ROLE" --policy-document "$TRUST"
+  set_trust "$DEPLOY_ROLE" "$TRUST"
 fi
 aws iam put-role-policy --role-name "$DEPLOY_ROLE" --policy-name deploy-tafs-cloud --policy-document "{
   \"Version\": \"2012-10-17\",
@@ -349,6 +377,10 @@ aws iam put-role-policy --role-name "$DEPLOY_ROLE" --policy-name deploy-tafs-clo
 # each release run before it starts; the environment admits only main and
 # android-app. The key and the environment are made by hand.
 RELEASE_ROLE=tafs-android-release
+# On a rerun, the upload key the release role reads now, when none is given.
+if [ -z "${UPLOAD_KEY_SECRET_ID:-}" ]; then
+  UPLOAD_KEY_SECRET_ID=$(aws iam get-role-policy --role-name "$RELEASE_ROLE" --policy-name read-upload-key --query 'PolicyDocument.Statement[0].Resource' --output text 2>/dev/null || true)
+fi
 UPLOAD_KEY_SECRET_ID=${UPLOAD_KEY_SECRET_ID:?set UPLOAD_KEY_SECRET_ID to the secret id of the upload key}
 UPLOAD_KEY_ARN=$(aws secretsmanager describe-secret --secret-id "$UPLOAD_KEY_SECRET_ID" --query ARN --output text)
 RELEASE_TRUST="{
@@ -366,10 +398,11 @@ RELEASE_TRUST="{
   }]
 }"
 if ! aws iam get-role --role-name "$RELEASE_ROLE" >/dev/null 2>&1; then
-  aws iam create-role --role-name "$RELEASE_ROLE" --assume-role-policy-document "$RELEASE_TRUST" >/dev/null
+  # shellcheck disable=SC2046
+  aws iam create-role --role-name "$RELEASE_ROLE" $(boundary_args tafs-release-boundary) --assume-role-policy-document "$RELEASE_TRUST" >/dev/null
   echo "created role $RELEASE_ROLE"
 else
-  aws iam update-assume-role-policy --role-name "$RELEASE_ROLE" --policy-document "$RELEASE_TRUST"
+  set_trust "$RELEASE_ROLE" "$RELEASE_TRUST"
 fi
 aws iam put-role-policy --role-name "$RELEASE_ROLE" --policy-name read-upload-key --policy-document "{
   \"Version\": \"2012-10-17\",
@@ -388,8 +421,8 @@ aws iam put-role-policy --role-name "$RELEASE_ROLE" --policy-name read-upload-ke
 # would run each sweep twice.
 aws events put-rule --name tafs-cloud-deletions --schedule-expression "rate(5 minutes)" --state ENABLED >/dev/null
 RULE_ARN=$(aws events describe-rule --name tafs-cloud-deletions --query Arn --output text)
-aws lambda add-permission --function-name "$FN" --statement-id deletions-sweep --action lambda:InvokeFunction \
-  --principal events.amazonaws.com --source-arn "$RULE_ARN" >/dev/null 2>&1 || true
+has_permission "$FN" deletions-sweep || aws lambda add-permission --function-name "$FN" --statement-id deletions-sweep --action lambda:InvokeFunction \
+  --principal events.amazonaws.com --source-arn "$RULE_ARN" >/dev/null || needs_person "the tick's permission on $FN"
 TICK_TARGETS=""
 for g in tick-1 tick-2 tick-3 tick-4 tick-5; do
   TICK_TARGETS="$TICK_TARGETS${TICK_TARGETS:+,}{\"Id\":\"tafs-cloud-$g\",\"Arn\":\"$FN_ARN\",\"Input\":\"{\\\"sweep\\\":\\\"$g\\\"}\"}"

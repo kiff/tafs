@@ -1076,7 +1076,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     // Only a person's own session: an agent key never exports anyone's data.
     if (me.apiKey) throw new HTTPError(403, "a person's own session only");
     return method === "GET" ? dataExportStatus(me, job)
-      : startDataExport(me, await readAccess(bearer(event), deps.fetch, deps.kiffBase), job);
+      : startDataExport(me, await readAccess(bearer(event), deps.fetch, deps.kiffBase), job, langOf(event));
   }
   if (parts[1] !== "tafs" && parts[1] !== "setup") throw new HTTPError(404, "not found");
 

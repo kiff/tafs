@@ -17,7 +17,7 @@ function setup(at = TAP) {
   const invoked: unknown[] = [];
   const puts: Array<{ url: string; body: Uint8Array; headers: unknown }> = [];
   // kiff/agents' own answer (server/exports.go, store/s3 PresignPut): the size and checksum it signs are the job's own.
-  const createExport = vi.fn(async (_t: string, _s: string, f: { size: number; sha256: string }) => {
+  const createExport = vi.fn(async (_t: string, _s: string, f: { size: number; sha256: string; asked: string }) => {
     const real = structuredClone(AGENTS_EXPORT_CREATE);
     real.export.size = f.size;
     real.upload.headers["Content-Length"] = String(f.size);
@@ -78,6 +78,16 @@ function files(buf: Uint8Array): Map<string, string> {
 }
 
 describe("Download my data: the job", () => {
+  it("writes README.txt in the language of the tap, which the job records", async () => {
+    const t = setup();
+    expect(await startDataExport(ana, new Map(), t.deps, "fr")).toEqual({ status: "preparing", at: TAP });
+    const payload = t.invoked[0] as never;
+    expect(await runDataExport(payload, t.deps)).toEqual({ done: true });
+    const readme = files(t.puts[0]!.body).get("README.txt")!;
+    expect(readme.split("\n")[0]).toBe("Vos données tafs");
+    expect(readme).toContain(`Date de l'export : ${TAP}.`);
+  });
+
   it("runs from the tap's record: the access kept then, nothing after the tap, to the person's own export", async () => {
     const t = setup();
     const access = new Map([["agent_1", { use: true, oversee: false, manage: true }]]);
@@ -95,6 +105,8 @@ describe("Download my data: the job", () => {
     expect(t.createExport).toHaveBeenCalledWith("t_acme", "u_ana", expect.objectContaining({ size: t.puts[0]!.body.length }));
     const sha = createHash("sha256").update(t.puts[0]!.body).digest("hex");
     expect(t.createExport.mock.calls[0]![2].sha256).toBe(sha);
+    // kiff/agents counts the download's 24 hours from the tap, as the record does (its Declared.asked).
+    expect(t.createExport.mock.calls[0]![2].asked).toBe(TAP);
     // The PUT goes to agents' presigned URL with every header it signed, unchanged: S3 refuses one missing or changed.
     expect(t.puts[0]!.url).toBe(AGENTS_EXPORT_CREATE.upload.url);
     expect(t.puts[0]!.headers).toEqual({ "Content-Length": String(t.puts[0]!.body.length), "Content-Type": "application/zip",
