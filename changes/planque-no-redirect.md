@@ -1,0 +1,1 @@
+- **Download my data never follows a redirect from planque (tafs cloud, behind `TAFS_DATA_EXPORT`, off).** The phone's signature and the picture token stay with planque's own address: an answer that points elsewhere is not followed, and that part is left out, as README.txt already says. The log records why each part wasn't read, in fixed codes.
