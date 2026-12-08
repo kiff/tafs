@@ -11939,6 +11939,11 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
     // One row without an id is enough: the ids aren't taken from the rest.
     const mixed = await setup([{ chrome_id: "chr_work0001", name: "Work Mac" }, { name: "Home PC" }]);
     expect((await mixed.get()).statusCode).toBe(503);
+    // The ids are the same rows as the names: a Chrome planque lists with no name is in neither, and both stop at ten.
+    const many = Array.from({ length: 12 }, (_, i) => ({ chrome_id: `chr_m${String(i).padStart(4, "0")}`, name: `Mac ${i}` }));
+    const capped = await setup([{ chrome_id: "chr_noname01", name: "" }, ...many]);
+    const listed = JSON.parse((await capped.get()).body).chromes as Array<{ chrome_id: string }>;
+    expect(listed.map((c) => c.chrome_id)).toEqual(many.slice(0, 10).map((c) => c.chrome_id));
     // Chrome not offered to the account: no Chromes, and none to set.
     const none = await setup(undefined, false);
     expect(JSON.parse((await none.get()).body)).toEqual({ chromes: [] });

@@ -166,9 +166,11 @@ export interface AccountBrowser { pay: boolean }
 
 /** The Chromes planque lists: their names, and their ids only when every one of them carries a planque id. */
 function chromesOf(rows: Record<string, unknown>[]): AccountChromes {
-  const names = rows.map((c) => line(c && c.name, 40)).filter((n) => n).slice(0, MAX_CHROMES);
-  const ids = rows.map((c) => ({ chrome_id: typeof c?.chrome_id === "string" ? c.chrome_id : "", name: line(c && c.name, 40) }));
-  return { names, ...(rows.length && ids.every((c) => /^chr_[A-Za-z0-9_-]{1,64}$/.test(c.chrome_id)) ? { ids } : {}) };
+  // The same rows for both lists, so they never disagree: a Chrome with a name, at most MAX_CHROMES of them.
+  const named = rows.filter((c) => line(c && c.name, 40)).slice(0, MAX_CHROMES);
+  const names = named.map((c) => line(c.name, 40));
+  const ids = named.map((c) => ({ chrome_id: typeof c.chrome_id === "string" ? c.chrome_id : "", name: line(c.name, 40) }));
+  return { names, ...(named.length && ids.every((c) => /^chr_[A-Za-z0-9_-]{1,64}$/.test(c.chrome_id)) ? { ids } : {}) };
 }
 
 /**
