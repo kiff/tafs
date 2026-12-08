@@ -1162,11 +1162,17 @@ final class AppModel: ObservableObject {
         if noApprovalKeyHere { _ = signer.makeApprovalKeyIfMissing() }
         guard !noApprovalKeyHere else { return false }
         // The view-only gate stood only because this phone had no key to give: it's asked again, once.
+        let wasViewOnly = approvalViewOnly, wasLost = approvalKeyLost
         if approvalViewOnly {
             approvalViewOnly = false
             approvalKeyLost = false
         }
         await registerApprovalKey()
+        // Not taken, for any reason: the screen goes on saying what's true (KIFF still refuses approvals here).
+        if !sessionHasApprovalKey {
+            approvalViewOnly = approvalViewOnly || wasViewOnly
+            approvalKeyLost = approvalKeyLost || wasLost
+        }
         return sessionHasApprovalKey
     }
 

@@ -41,6 +41,8 @@ final class CoachTalksFirstTests: XCTestCase {
         let cases: [(String, Data)] = [
             ("the switch off", Self.setup(talksFirst: "false")),
             ("talks_first not a boolean", Self.setup(talksFirst: #""true""#)),
+            ("talks_first a number", Self.setup(talksFirst: "1")),
+            ("no_tools a number", Self.setup(body: #"{"agent_id":"setup","label":"Coach","no_tools":1}"#)),
             ("already given", Self.setup(state: "given")),
             ("the pair's scheme", Self.setup(scheme: RequestsTogether.scheme)),
             ("another agent", Self.setup(agent: "someone")),
@@ -67,6 +69,7 @@ final class CoachTalksFirstTests: XCTestCase {
         XCTAssertTrue(try tools(#","talks_first":true"#).talksFirst)
         XCTAssertFalse(try tools("").talksFirst, "absent with the switch off")
         XCTAssertFalse(try tools(#","talks_first":"yes""#).talksFirst)
+        XCTAssertFalse(try tools(#","talks_first":1"#).talksFirst, "a number is never a yes")
     }
 
     /// The talks-first start asks for no Face ID and signs only with the device key: never `sign(…)`, never the approval key.
@@ -91,6 +94,16 @@ final class CoachTalksFirstTests: XCTestCase {
     /// Signers that can't make a key (tests' stubs) make none; the app's own signer makes one only when it holds none.
     func testOnlyASignerWithNoKeyAndFaceIdEnrolledMakesOne() {
         XCTAssertFalse(RefusingSigner().makeApprovalKeyIfMissing())
+    }
+
+    /// Check again that KIFF doesn't take, for any reason, leaves the view-only words as they were (qa-kiff, tafs#3105).
+    func testCheckAgainNotTakenKeepsTheViewOnlyWords() throws {
+        let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel.swift"), encoding: .utf8)
+        let start = try XCTUnwrap(model.range(of: "func registerLaterApprovalKey() async -> Bool {"))
+        let end = try XCTUnwrap(model.range(of: "var approvalKeyUnheld: Bool", range: start.upperBound..<model.endIndex))
+        let body = String(model[start.lowerBound..<end.lowerBound])
+        XCTAssertTrue(body.contains("if !sessionHasApprovalKey {\n            approvalViewOnly = approvalViewOnly || wasViewOnly"))
+        XCTAssertTrue(body.contains("approvalKeyLost = approvalKeyLost || wasLost"))
     }
 
     /// Home on a phone with no Face ID or Touch ID: the settings path and Check again, never Sign in again (findings 1 and 5).

@@ -2729,8 +2729,9 @@ final class TafsCloud {
                   draft.method == "POST", draft.path == "/v1/me/agent-drafts", !draft.gateway, draft.cards.isEmpty,
                   agentID == coachAgent,
                   let body = (try? JSONSerialization.jsonObject(with: draft.body)) as? [String: Any] else { return false }
+            // A JSON `true`, never a `1` (`isTrue`).
             guard Set(body.keys).isSubset(of: ["agent_id", "label", "no_tools"]), body["agent_id"] as? String == coachAgent,
-                  body["no_tools"] as? Bool == true else { return false }
+                  TafsCloud.isTrue(body["no_tools"]) else { return false }
             return true
         }
 
@@ -2783,7 +2784,7 @@ final class TafsCloud {
             s.scheme = fields["scheme"] as? String ?? ""
             s.agentID = fields["agent_id"] as? String ?? ""
             s.taken = fields["taken"] as? String
-            s.talksFirst = fields["talks_first"] as? Bool == true
+            s.talksFirst = TafsCloud.isTrue(fields["talks_first"])
             if let list = RawJSON.value(of: "requests", in: raw), let items = RawJSON.elements(of: list) {
                 s.requests = items.compactMap { item in
                     guard let f = (try? JSONSerialization.jsonObject(with: item)) as? [String: Any],
@@ -3082,7 +3083,7 @@ final class TafsCloud {
             var tools = CoachTools()
             tools.state = fields["state"] as? String ?? "unknown"
             tools.taken = fields["taken"] as? String
-            tools.talksFirst = fields["talks_first"] as? Bool == true
+            tools.talksFirst = TafsCloud.isTrue(fields["talks_first"])
             if let connect = RawJSON.value(of: "connect", in: raw), let body = RawJSON.value(of: "body", in: connect) {
                 let lines = ((fields["connect"] as? [String: Any])?["lines"] as? [Any])?.compactMap { $0 as? String } ?? []
                 tools.connect = Connect(body: body, lines: lines)
