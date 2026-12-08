@@ -126,6 +126,9 @@ export function startSkills(entry: CoachEntry, state: CoachState = {}): SkillRef
   if (entry === "watch") return ordered(names);
   if (state.heldCall || state.hasTaf) names.add("cards-and-holds");
   if (state.halted || state.hasTaf) names.add("halting");
+  // An account with a taf of its own may open on one it has: its procedure (read a taf's last run before asking the
+  // owner to look) is there from the first turn, not only once a tafs tool is used (the Coach testing's run 3, 8 Dec).
+  if (state.hasTaf) names.add("the-tafs");
   return ordered(names);
 }
 
