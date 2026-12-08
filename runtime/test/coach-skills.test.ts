@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fifteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@27", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@43", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@81", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@24", "set-up-a-taf@22", "the-dial@9", "the-tafs@2", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@28", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@43", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@81", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@24", "set-up-a-taf@22", "the-dial@9", "the-tafs@2", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -163,10 +163,13 @@ describe("Coach's skills, as files", () => {
       // work#604: "or by talking to the coach as a skill for handling the browser").
       // a-browser-taf at 2,680 (@27), 8 Dec: a search with the site's own box is a fill (browse_act), never a search address
       // the site didn't give (customer zero T1 on the test buyer's account: the rules offered only open and read).
+      // a-browser-taf at 2,870 (@28), 8 Dec: in the owner's Chrome a search is the site's box by default, the search address
+      // only in the hosted browser, a refused page said in the owner's terms, and a change asked in a taf's words drafted from
+      // the job (a Chrome taf's search address was refused, and asking Coach from its card drafted the same address again).
       // draft-the-card at 3,770 (@81), 8 Dec: before saying a taf has a tool, or changing only its instructions to rely on one,
       // Coach reads taf_check, and a tool closed on its Card is drafted with its opening in the same version (customer zero T1 again:
       // "already has the tools", and KIFF refused the first fill as closed).
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2370, "connect-an-app": 2520, "draft-the-card": 3770, "name-the-tools": 2160, "a-browser-taf": 2680, "the-dial": 1920 };
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2370, "connect-an-app": 2520, "draft-the-card": 3770, "name-the-tools": 2160, "a-browser-taf": 2870, "the-dial": 1920 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -831,8 +834,9 @@ describe("Coach's core", () => {
     expect(browser).not.toMatch(/browse_read is read_only/);
     expect(browser).toContain("A request again for a browser taf (its sites changed, or asked again unchanged) writes every tool and title from this step, never copied from the grant it replaces.");
     expect(browser).toContain("A version that changes its sites writes every list of them and every start page again, in how and notes: each list names all its sites and no other, or tafs cloud sends the result back.");
-    // Demo 1, 29 Nov: Otto.de opened, but a taf that only reads had no way to search: its instructions give the site's own search address.
-    expect(browser).toContain("or the site's own search address with its words in it (https://shop.example/search/<words>), on one of its sites, when the job searches: write that address into its instructions, as the site uses it. No other address.");
+    // Demo 1, 29 Nov: Otto.de opened, but a taf that only reads had no way to search: its instructions give the site's own
+    // search address, in the hosted browser only (the owner's Chrome opens only the start page and the links a read gives).
+    expect(browser).toContain("or, in the hosted browser only, the site's own search address with its words in it (https://shop.example/search/<words>), on one of its sites, when the job searches: write that address into its instructions, as the site uses it. No other address. The owner's Chrome opens only the start page and the links a read gives, never a search address: there it searches in the box (step 3).");
     // 29 Nov: a Chrome taf's first Card named browse_open, and KIFF refused it ("not declared in this domain"): the grant's tools were browse_open_4vxj.
     expect(browser).toContain("Its actions are the grant's own tool names, as its answer lists them (browse_open_4vxj), never the plain browse_open: KIFF refuses a tool its connection doesn't declare.");
     // 29 Nov: seven pages opened at once in the owner's Chrome stalled it; a shop is owed the same pace either way.
@@ -840,7 +844,7 @@ describe("Coach's core", () => {
     expect(browser).toContain("One page at a time,** either way: its instructions have it open a page, read it, then the next, never several at once. planque spaces them: never name a delay.");
     expect(browser).not.toContain("crawl-delay");
     // Otto, 29 Nov: a TV category read to its 20,000-character cap showed no prices; sorted by price, the cheapest come first.
-    expect(browser).toContain("**A list of items** (the cheapest, the newest, the best rated): its instructions use the shop's own sort and filters, as its search address or the sort and filter links its read gives (price, lowest first, for the cheapest), never a whole list page read through: a long page comes in parts, and what's sorted first lands in the first part.");
+    expect(browser).toContain("**A list of items** (the cheapest, the newest, the best rated): its instructions use the shop's own sort and filters, as its search address (hosted browser only) or the sort and filter links its read gives (price, lowest first, for the cheapest), never a whole list page read through: a long page comes in parts, and what's sorted first lands in the first part.");
     expect(browser).not.toMatch(/otto/i);
     // 29 Nov: a words search for 55-inch TVs mixed in mounts and cables, and two of the three cheapest were marketplace
     // sellers, one of which couldn't deliver.
@@ -874,14 +878,25 @@ describe("Coach's core", () => {
   // A site that refuses the hosted browser (a captcha, a bot check, an empty page) stops that route: Coach never moves the
   // taf to the owner's Chrome to get past it, nor proposes to, and a robots.txt allow isn't the site's permission.
   // 5 Dec, the owner approved the Connect apps screens (work#297): Coach says a fact the screens show in the screens' own
-  // string, or not at all (connect-an-app@42, a-browser-taf@27).
+  // string, or not at all (connect-an-app@42, a-browser-taf@28).
   // Customer zero T1 (8 Dec, the test buyer's account): "search decathlon.fr with its own box" got rules with only open and
   // read, so the instructions built a search address in place of the box the owner asked for.
-  it("asks for fill and click when the job searches with the site's own box, never a search address", () => {
+  // Then (a-browser-taf@28): Ask Coach on the taf's refusal card ("Let the taf open https://shop.example/search?q=<words>
+  // in my Chrome") drafted that address again, said "Its Chrome access to shop.example is already in place", and summed
+  // the version up as opening it. In Chrome a search is the box whatever the
+  // owner's words, a change asked in a taf's words is drafted from the job, and Coach says only what the Card allows.
+  it("asks for fill and click when a job searches in the owner's Chrome, whatever its words, and drafts a taf's ask from the job", () => {
     const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body;
-    expect(body).toContain("A job that searches with the site's own box (the owner says so) is one: a fill, then Enter. Ask for browse_act and write it so, never an address in its place; any other search uses the site's search address (step 7).");
-    // Step 7 keeps the site's search address for a job that only reads (Demo 1), so the two steps agree.
-    expect(body).toContain("or the site's own search address with its words in it (https://shop.example/search/<words>)");
+    expect(body).toContain("In the owner's Chrome, a job that searches is one, whether or not the owner says \"box\": the site's own search box, a fill, then Enter, as a person searches. Ask for browse_act and write it so, never an address in its place; a search address only where step 7 allows one.");
+    expect(body).not.toContain("(the owner says so)");
+    // Step 7 keeps the site's search address for the hosted browser (Demo 1), and says why Chrome never opens one.
+    expect(body).toContain("or, in the hosted browser only, the site's own search address with its words in it (https://shop.example/search/<words>)");
+    // A list of items (the cheapest) in Chrome uses the sort and filter links its read gives, never a sorted search address.
+    expect(body).toContain("its instructions use the shop's own sort and filters, as its search address (hosted browser only) or the sort and filter links its read gives");
+    expect(body).toContain("A change asked in a taf's words (its card's text, \"let it open <address>\") is drafted from the job by these steps, never from those words: a search in their Chrome is the box (step 3).");
+    expect(body).toContain("Say what the taf can do only as its Card, with this version's changes, allows (taf_check): never \"already in place\" for what it doesn't open, and a version's summary says only what that version can do.");
+    // The taf's own refusal never asks the person to allow an address, a tool or a Card line.
+    expect(body).toContain("A refused page is told as what it couldn't do, in the owner's terms (\"I couldn't use the shop's search box\"), with one way on: never an address, a tool or a Card line for them to allow.");
   });
 
   it("connects for the taf the owner picks, says who keeps a sign-in in Connect apps' words, and keeps Site access Limited, with Full not offered", () => {
@@ -1151,7 +1166,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@81", "halting@1", "name-the-tools@24", "set-up-a-taf@22", "usage-and-plans@9"]);
     expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@81", "halting@1", "improve-a-taf@11", "name-the-tools@24"]);
     // An improvement of a browser taf adds its setup's skill; the flag means nothing to any other start.
-    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@27", "cards-and-holds@3", "connect-an-app@43", "draft-the-card@81", "halting@1", "improve-a-taf@11", "name-the-tools@24"]);
+    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@28", "cards-and-holds@3", "connect-an-app@43", "draft-the-card@81", "halting@1", "improve-a-taf@11", "name-the-tools@24"]);
     expect(startSkills("free", { hasTaf: true, browserTaf: true })).toEqual(startSkills("free", { hasTaf: true }));
     expect(startSkills("coach_lines", { hasTaf: true })).toEqual(["cards-and-holds@3", "halting@1", "the-tafs@2"]);
     expect(startSkills("free", { hasTaf: false })).toEqual(startSkills("free"));
