@@ -1,0 +1,1 @@
+- **Android 1.80.0 (180):** Play's internal track gets Coach's tools as a Needs you card that opens the step, and a taf's request to Coach under its reply; watching a run ships switched off, as on iOS ([docs/android-app.md](../docs/android-app.md), [docs/coach.md](../docs/coach.md)), with release notes in 11 languages.

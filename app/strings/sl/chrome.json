@@ -55,7 +55,7 @@
   "chrome.release_username": "Uporabniško ime ali e-pošta",
   "chrome.remove": "Prekini seznanitev",
   "chrome.remove_named": "Prekini seznanitev: {name}",
-  "chrome.replace_changed": "Kar preide v ta Chrome, se je spremenilo, zato ni bilo nič seznanjeno. Preveri in seznani znova.",
+  "chrome.replace_changed": "Kar preide v ta Chrome, se je spremenilo, zato ni bilo nič seznanjeno. Preverite in seznanite znova.",
   "chrome.replace_moves": "Preide v ta Chrome: {sites}",
   "chrome.replace_none": "Nov Chrome (ne nadomešča nobenega)",
   "chrome.replace_title": "Nadomešča",
@@ -68,7 +68,7 @@
   "chrome.switch": "Uporabi drug Chrome",
   "chrome.switch_prompt": "Premakni to povezavo v {name}",
   "chrome.title": "Chrome",
-  "chrome.unpair_ends": "Z odstranitvijo seznanitve se končajo povezave, ki ga uporabljajo: {sites}. Vrnejo se šele, ko jih znova povežeš.",
+  "chrome.unpair_ends": "Z odstranitvijo seznanitve se končajo povezave, ki ga uporabljajo: {sites}. Vrnejo se šele, ko jih znova povežete.",
   "chrome.used_for": "Uporablja se za {sites}",
   "chrome.waiting": "Čakam na Chrome…"
 }

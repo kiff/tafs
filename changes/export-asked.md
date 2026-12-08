@@ -1,0 +1,1 @@
+- **A data download is kept 24 hours from the tap, everywhere (tafs cloud).** tafs cloud's job now tells kiff/agents when the person asked, so the file and its record end 24 hours from the tap, as tafs Privacy says, not from when the job finished building it.

@@ -185104,7 +185104,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Co přejde do tohoto Chrome, se změnilo, takže se nic nespárovalo. Zkontroluj to a spáruj znovu."
+            "value": "Co přejde do tohoto Chrome, se změnilo, takže se nic nespárovalo. Zkontrolujte to a spárujte znovu."
           }
         },
         "de": {
@@ -185272,13 +185272,13 @@
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čo prejde do tohto Chrome, sa zmenilo, takže sa nič nespárovalo. Skontroluj to a spáruj znova."
+            "value": "Čo prejde do tohto Chrome, sa zmenilo, takže sa nič nespárovalo. Skontrolujte to a spárujte znova."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kar preide v ta Chrome, se je spremenilo, zato ni bilo nič seznanjeno. Preveri in seznani znova."
+            "value": "Kar preide v ta Chrome, se je spremenilo, zato ni bilo nič seznanjeno. Preverite in seznanite znova."
           }
         },
         "sq": {
@@ -188523,7 +188523,7 @@
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zrušením spárování skončí připojení, která ho používají: %1$@. Vrátí se, až je znovu připojíš."
+            "value": "Zrušením spárování skončí připojení, která ho používají: %1$@. Vrátí se, až je znovu připojíte."
           }
         },
         "de": {
@@ -188691,13 +188691,13 @@
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zrušením spárovania skončia pripojenia, ktoré ho používajú: %1$@. Vrátia sa, až keď ich znova pripojíš."
+            "value": "Zrušením spárovania skončia pripojenia, ktoré ho používajú: %1$@. Vrátia sa, až keď ich znova pripojíte."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Z odstranitvijo seznanitve se končajo povezave, ki ga uporabljajo: %1$@. Vrnejo se šele, ko jih znova povežeš."
+            "value": "Z odstranitvijo seznanitve se končajo povezave, ki ga uporabljajo: %1$@. Vrnejo se šele, ko jih znova povežete."
           }
         },
         "sq": {
@@ -230771,7 +230771,7 @@
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup túto žiadosť zmenil: pozri nižšie"
+            "value": "Setup túto žiadosť zmenil: pozrite nižšie"
           }
         },
         "sl": {

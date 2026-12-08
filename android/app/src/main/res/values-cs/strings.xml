@@ -825,7 +825,7 @@
     <string name="chrome_release_username">Uživatelské jméno nebo e-mail</string>
     <string name="chrome_remove">Zrušit spárování</string>
     <string name="chrome_remove_named">Zrušit spárování %1$s</string>
-    <string name="chrome_replace_changed">Co přejde do tohoto Chrome, se změnilo, takže se nic nespárovalo. Zkontroluj to a spáruj znovu.</string>
+    <string name="chrome_replace_changed">Co přejde do tohoto Chrome, se změnilo, takže se nic nespárovalo. Zkontrolujte to a spárujte znovu.</string>
     <string name="chrome_replace_moves">Přejde do tohoto Chrome: %1$s</string>
     <string name="chrome_replace_none">Nový Chrome (nic nenahrazuje)</string>
     <string name="chrome_replace_title">Nahrazuje</string>
@@ -838,7 +838,7 @@
     <string name="chrome_switch">Použít jiný Chrome</string>
     <string name="chrome_switch_prompt">Přesunout toto připojení do %1$s</string>
     <string name="chrome_title">Chrome</string>
-    <string name="chrome_unpair_ends">Zrušením spárování skončí připojení, která ho používají: %1$s. Vrátí se, až je znovu připojíš.</string>
+    <string name="chrome_unpair_ends">Zrušením spárování skončí připojení, která ho používají: %1$s. Vrátí se, až je znovu připojíte.</string>
     <string name="chrome_used_for">Používá se pro %1$s</string>
     <string name="chrome_waiting">Čekám na Chrome…</string>
     <string name="coach_activity_card">Připravuji Card…</string>

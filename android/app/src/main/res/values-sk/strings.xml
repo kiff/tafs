@@ -825,7 +825,7 @@
     <string name="chrome_release_username">Používateľské meno alebo e-mail</string>
     <string name="chrome_remove">Zrušiť spárovanie</string>
     <string name="chrome_remove_named">Zrušiť spárovanie %1$s</string>
-    <string name="chrome_replace_changed">Čo prejde do tohto Chrome, sa zmenilo, takže sa nič nespárovalo. Skontroluj to a spáruj znova.</string>
+    <string name="chrome_replace_changed">Čo prejde do tohto Chrome, sa zmenilo, takže sa nič nespárovalo. Skontrolujte to a spárujte znova.</string>
     <string name="chrome_replace_moves">Prejde do tohto Chrome: %1$s</string>
     <string name="chrome_replace_none">Nový Chrome (nič nenahrádza)</string>
     <string name="chrome_replace_title">Nahrádza</string>
@@ -838,7 +838,7 @@
     <string name="chrome_switch">Použiť iný Chrome</string>
     <string name="chrome_switch_prompt">Presunúť toto pripojenie do %1$s</string>
     <string name="chrome_title">Chrome</string>
-    <string name="chrome_unpair_ends">Zrušením spárovania skončia pripojenia, ktoré ho používajú: %1$s. Vrátia sa, až keď ich znova pripojíš.</string>
+    <string name="chrome_unpair_ends">Zrušením spárovania skončia pripojenia, ktoré ho používajú: %1$s. Vrátia sa, až keď ich znova pripojíte.</string>
     <string name="chrome_used_for">Používa sa na %1$s</string>
     <string name="chrome_waiting">Čakám na Chrome…</string>
     <string name="coach_activity_card">Pripravujem Card…</string>
@@ -998,7 +998,7 @@
     <string name="coach_rules_not_shown">Pravidlá neprišli, takže zatiaľ nie je s čím súhlasiť.</string>
     <string name="coach_send_when_answer_done">Odoslať, keď bude táto odpoveď hotová</string>
     <string name="coach_setting_up">Nastavujem %1$s…</string>
-    <string name="coach_setup_changed_request_see_below">Setup túto žiadosť zmenil: pozri nižšie</string>
+    <string name="coach_setup_changed_request_see_below">Setup túto žiadosť zmenil: pozrite nižšie</string>
     <string name="coach_setup_needs">Setup potrebuje</string>
     <string name="coach_shape_approve_named">Schváliť %1$s</string>
     <string name="coach_shape_draft_until_approved">Návrh, kým ho v rozhovore neschválite.</string>

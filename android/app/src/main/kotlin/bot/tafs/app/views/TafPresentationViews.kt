@@ -52,6 +52,8 @@ internal fun ConnectedToolsRing(taf: Taf, state: AppState, actions: TafActions, 
   val source = state.tafSetups[taf.id]
   val error = state.tafSetupErrors[taf.id]
   var chosen by rememberSaveable(taf.id) { mutableStateOf<String?>(null) }
+  // The hosted connection whose run is being watched (Coach step 4b), over the connection's sheet.
+  var watching by rememberSaveable(taf.id) { mutableStateOf<String?>(null) }
   // A connection's sheet opens on tafs cloud's words as they are now: its setup is read again each time one opens.
   LaunchedEffect(chosen) { if (chosen != null) actions.loadSetup(taf.id) }
   var showJob by remember { mutableStateOf(false) }
@@ -127,6 +129,7 @@ internal fun ConnectedToolsRing(taf: Taf, state: AppState, actions: TafActions, 
       BrowsingSection(browsing, onSwitch = if (state.mayAskCoachAbout(taf.id)) ({ ask -> actions.askCoachAbout(taf.id, ask) }) else null)
     }
   }
+  watching?.let { grant -> actions.runWatch?.let { RunWatchSheet(grant, it) { watching = null } } }
   source?.connections?.firstOrNull { it.id == chosen }?.let { app ->
     // Full height, as every sheet here: the back key closes it, rather than lowering it to half.
     DriveSheet(onDismissRequest = { chosen = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Theme.background) {
@@ -146,6 +149,11 @@ internal fun ConnectedToolsRing(taf: Taf, state: AppState, actions: TafActions, 
           }
         }
         app.sites.forEach { site -> ConnectedSiteRow(app.id, site) }
+        // Coach step 4b: the run in planque's hosted browser, as it goes, for the connection's owner (planque refuses anyone
+        // else). The owner's own Chrome isn't watched here: its tab is in their own window.
+        if (actions.runWatch != null && RunWatch.offered(app.way, state.mode, state.manages(taf.id))) {
+          TextButton({ chosen = null; watching = app.id }, Modifier.testTag("taf.site.watch")) { Text(Words.WatchRun.open, color = Theme.amberText) }
+        }
         // A browser connection: the owner signs in to a site themselves, in planque's live view (tafs cloud's words).
         app.siteSignIn?.takeIf { state.manages(taf.id) }?.let { action ->
           TextButton({ scope.launch { actions.connections.siteSignIn(app.id) } }, enabled = state.openingSiteSignIn == null) {

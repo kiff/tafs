@@ -85,6 +85,8 @@ function world(config: Partial<VoiceConfig> = {}) {
       expires_at: new Date(now().getTime() + 11 * 60_000).toISOString(), taf: body.taf, agent: body.agent,
       hold: { id, key, max_seconds: max, included_seconds: max, held_credits: 0, included_seconds_left: 600, period_ends: "2027-01-01T00:00:00Z", credits_per_minute: 20 } }), { status: 201 });
   };
+  // Reads a test makes fail: KIFF's access answer, and tafs cloud's own store of tafs.
+  const failing: { access: false | number | { status: number; body: unknown }; tafs: boolean } = { access: false, tafs: false };
   // The person's access per agent (GET /v1/me/access): both tafs shared to use, unless a test says otherwise.
   const access: Record<string, { use: boolean; oversee: boolean; manage: boolean }> = { rae: { use: true, oversee: false, manage: true }, sam: { use: true, oversee: false, manage: true } };
   const fetch = (async (url: string, init?: RequestInit) => {
@@ -107,7 +109,11 @@ function world(config: Partial<VoiceConfig> = {}) {
       return new Response(JSON.stringify({ id, settled: h.settled !== undefined }), { status: 200 });
     }
     const me = token === "ana" ? ME : token === "co" ? { ...ME, account_kind: "company" } : token === "odd" ? { ...ME, session_purpose: "export" } : sessions.get(token);
-    if (me && String(url).endsWith("/v1/me/access")) return new Response(JSON.stringify({ agents: access }), { status: 200 });
+    if (me && String(url).endsWith("/v1/me/access")) {
+      if (failing.access === false) return new Response(JSON.stringify({ agents: access }), { status: 200 });
+      const f = typeof failing.access === "number" ? { status: failing.access, body: {} } : failing.access;
+      return new Response(JSON.stringify(f.body), { status: f.status });
+    }
     return me ? new Response(JSON.stringify(me), { status: 200 }) : new Response("{}", { status: 401 });
   }) as typeof globalThis.fetch;
   const voiceConfig: VoiceConfig = {
@@ -117,7 +123,8 @@ function world(config: Partial<VoiceConfig> = {}) {
   };
   const coach = memoryCoach(now);
   const deps = (voice = true) => ({
-    agents: agents.api, aiConsent: true, keys: memoryKeys(), accounts: memoryAccounts(), tafs,
+    agents: agents.api, aiConsent: true, keys: memoryKeys(), accounts: memoryAccounts(),
+    tafs: { ...tafs, get: (...a: Parameters<typeof tafs.get>) => (failing.tafs ? Promise.reject(new Error("store down")) : tafs.get(...a)) },
     names: memoryNames(), slots: memorySlots(), claims: memoryClaims(), removals: memoryRemovals(), archived: memoryArchived(), coach,
     push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
     apns: { send: async () => "sent" as const },
@@ -157,7 +164,7 @@ function world(config: Partial<VoiceConfig> = {}) {
   const end = (c: { call: string; credential: string }, body: unknown) =>
     call("POST", `/v1/voice/calls/${c.call}/end`, { token: relayToken({}, {}, now()), credential: c.credential, body });
   return {
-    agents, store, kiffCalls, call, allow, open, end, voiceConfig, now, holds, sessions, access,
+    agents, store, kiffCalls, call, allow, open, end, voiceConfig, now, holds, sessions, access, failing,
     holdAnswers: (f: typeof holdAnswer) => { holdAnswer = f; },
     at: (d: Date) => { clock = d; },
     later: (ms: number) => { clock = new Date(clock.getTime() + ms); },
@@ -225,12 +232,25 @@ describe("starting a voice call", () => {
     await w.allow();
     expect((await w.call("POST", `/v1/tafs/${COACH}/voice/session`, { token: "ana", body: {} })).body.code).toBe("coach");
     expect((await w.call("POST", "/v1/tafs/taf-ffff0000000000000000/voice/session", { token: "ana", body: {} })).body.code).toBe("not_your_taf");
-    // A taf the person only oversees, or KIFF doesn't share with them: no call, as no message, under the same code.
+    // A taf the person only oversees: no call, as no message, and said as a message says it (not_shared, never "not yours").
     w.access.rae = { use: false, oversee: true, manage: false };
-    expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("not_your_taf");
+    expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body).toMatchObject({ code: "not_shared", error: expect.stringContaining("isn't shared with you to use") });
+    // One KIFF doesn't show them at all: not theirs.
     w.access.rae = { use: false, oversee: false, manage: false };
     expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("not_your_taf");
     w.access.rae = { use: true, oversee: false, manage: true };
+    // 7 Dec, account A: a read that failed was said as "not yours". It's said as a read that failed, and nothing starts.
+    w.failing.access = 503;
+    expect(await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).toMatchObject({ status: 503, body: { code: "voice_unread" } });
+    // KIFF refusing the session itself isn't a failed read: it reaches the app as KIFF said it (sign in again, or its code).
+    w.failing.access = 401;
+    expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).status).toBe(401);
+    w.failing.access = { status: 403, body: { error: "session_scope" } };
+    expect(await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).toMatchObject({ status: 403, body: { code: "session_scope" } });
+    w.failing.access = false;
+    w.failing.tafs = true;
+    expect(await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).toMatchObject({ status: 503, body: { code: "voice_unread" } });
+    w.failing.tafs = false;
     await w.store.put("t_acme#voice-day#2026-12-06", VOICE.daySeconds - 30);
     const used = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} });
     expect(used).toMatchObject({ status: 429, body: { code: "voice_day_used" } });

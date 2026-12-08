@@ -2056,7 +2056,6 @@ test("the tab in front never joins off the run's sites, on a refused site, priva
   for (const [what, tab, off] of [
     ["off the run's sites", { url: "https://elsewhere.example/" }],
     ["a payment site, even listed", { url: "https://www.paypal.com/" }],
-    ["mail", { url: "https://mail.shop.example/inbox" }],
     ["the Web Store", { url: "https://chromewebstore.google.com/detail/x" }],
     ["a site the person switched off", {}, ["shop.example"]],
     ["a private tab", { incognito: true }],
@@ -2070,6 +2069,15 @@ test("the tab in front never joins off the run's sites, on a refused site, priva
     assert.deepEqual(touched(c, THEIRS), [], what);
     assert.ok(c.calls.some((x) => x[0] === "tabs.create"), what + ": its own tab");
   }
+});
+
+// Invariant: a mail host on the run's own signed sites is the person's choice: the tab in front joins there, as on any of its sites.
+test("the tab in front on a mail host of the run's own sites joins: no mail rule is left", async () => {
+  const { c, r } = await joining({ tab: { url: "https://mail.shop.example/inbox" } });
+  const out = await r.handle(started({ url: "https://mail.shop.example/inbox" }));
+  assert.ok(out.page, JSON.stringify(out));
+  assert.ok(!c.calls.some((x) => x[0] === "tabs.create"), "no tab of its own");
+  assert.ok(touched(c, THEIRS).length > 0, "worked in the person's tab");
 });
 
 test("without the page consent, the worker never lets the tab in front join, and never looks at it: the run opens its own tab as today", async () => {

@@ -1,0 +1,1 @@
+- **Coach's tools step says what's new (tafs cloud).** When Coach already has its tools and only the new item tools are to give, the step says so ("Give Coach its new tools") and lists only those, instead of asking for everything again as the first time.

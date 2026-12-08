@@ -378,6 +378,14 @@ Never contact the cardholder's bank or the customer outside the dispute.
 Copy each dispute's id, and any order or ticket id, from what a tool returned,
 never typed from memory. Tell each dispute from its own calls: an attempt that
 failed on one dispute is never part of another's story.
+Find a dispute from an order's number with list_disputes: retrieve_dispute
+takes only a dispute's own id, as list_disputes returns it, never an order's
+number.
+A dispute's amount is Stripe's, in the smallest unit of its currency: 12000 usd
+is $120.00, never $12,000.00; a currency with no decimals (jpy, krw) is whole:
+12000 jpy is ¥12,000.
+A call refused for its input (a wrong id) is a refused call in what you tell
+the owner: never "nothing was held or refused" after one.
 The evidence's free text ends with the line that says an AI agent wrote it.`,
     // Evidence for a card network carries the disclosure alone: no credit line (the owner's call).
     disclose: [{ tool: "update_dispute", fields: ["evidence.uncategorized_text", "evidence.product_description"], credit: false }],

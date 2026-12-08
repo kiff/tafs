@@ -1,0 +1,1 @@
+- **A rules notice shows every rule (Coach).** Coach writes a rules notice's text one rule a line, so the app draws each rule, and when a notice isn't shown it shows it again before asking the owner to agree.
