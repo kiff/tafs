@@ -159,7 +159,7 @@ describe("Coach's skills, as files", () => {
       // draft-the-card at 3,670 (@80), 7 Dec: the item Cards carry `subject`, the taf's own agent (KIFF refuses a draft's Card
       // without one: Coach's first draft on account B).
       // draft-the-card at 3,770 (@81), 8 Dec: before saying a taf has a tool, or changing only its instructions to rely on one,
-      // Coach reads taf_check, and a tool closed on its Card is drafted open in the same version (customer zero T1 again:
+      // Coach reads taf_check, and a tool closed on its Card is drafted with its opening in the same version (customer zero T1 again:
       // "already has the tools", and KIFF refused the first fill as closed).
       const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2370, "connect-an-app": 2520, "draft-the-card": 3770, "name-the-tools": 2160, "a-browser-taf": 2500, "the-dial": 1920 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
