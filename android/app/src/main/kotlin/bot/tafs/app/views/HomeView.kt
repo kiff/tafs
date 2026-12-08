@@ -35,7 +35,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -65,7 +65,6 @@ import bot.tafs.app.drive.confirms
 import bot.tafs.app.design.StateChip
 import bot.tafs.app.design.TafAvatar
 import bot.tafs.app.design.Theme
-import bot.tafs.app.design.inScreenDirection
 import bot.tafs.app.design.scaled
 import bot.tafs.app.model.HeldCall
 import bot.tafs.app.model.Money
@@ -186,7 +185,7 @@ fun HomeView(
                 Text(
                   "+ " + HomeWords.newTaf(state.gallery),
                   // "+ taf …" starts with a Latin word: drawn in the screen's direction, the + leads an Arabic line too.
-                  style = scaled(15, FontWeight.SemiBold, Theme.amberText).inScreenDirection(),
+                  style = scaled(15, FontWeight.SemiBold, Theme.amberText),
                   modifier = Modifier.heightIn(min = 44.dp).tapping(onClick = onNewTaf).padding(horizontal = 4.dp, vertical = 10.dp),
                 )
               }
@@ -393,14 +392,14 @@ private fun Headline(state: AppState, label: bot.tafs.app.kiff.HomeLabel? = null
     }
     // Filtered to a label: tafs cloud's line for it ("2 tafs working · Money"), in place of the account's two.
     if (label != null) {
-      Text(labelHeadline(label), style = scaled(36, FontWeight.Bold, Theme.ink, display = true).inScreenDirection())
+      Text(labelHeadline(label), style = scaled(36, FontWeight.Bold, Theme.ink, display = true))
       return@Column
     }
     // tafs cloud's line, counted from the tafs it lists: a new taf with no schedule reads "1 taf ready.", never "0 tafs working."
     // Both in the screen's direction: they're in the app's language, but may start with a figure or "taf".
-    Text(state.headlineWords, style = scaled(36, FontWeight.Bold, Theme.ink, display = true).inScreenDirection())
+    Text(state.headlineWords, style = scaled(36, FontWeight.Bold, Theme.ink, display = true))
     // tafs cloud's words for what Needs you holds, else the app's for its own count.
-    Text(state.needsYouWords, style = scaled(36, FontWeight.Bold, Theme.dim, display = true).inScreenDirection())
+    Text(state.needsYouWords, style = scaled(36, FontWeight.Bold, Theme.dim, display = true))
   }
 }
 

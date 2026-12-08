@@ -1,7 +1,6 @@
 package bot.tafs.app.views
 
 import bot.tafs.app.design.forward
-import bot.tafs.app.design.inScreenDirection
 import bot.tafs.app.design.tapping
 import bot.tafs.app.design.tappingWhileSettling
 import bot.tafs.app.model.Words
@@ -39,7 +38,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -460,7 +459,7 @@ private fun LockScreenExample(how: String, words: String) {
 private fun Value(label: String, value: String) {
   Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
     // The label wraps, never the value: a short value ("Off", "متوقف") stays whole on its line beside a long label.
-    Text(label, style = scaled(16, color = Theme.ink).inScreenDirection(), modifier = Modifier.weight(1f, fill = false))
+    Text(label, style = scaled(16, color = Theme.ink), modifier = Modifier.weight(1f, fill = false))
     Text(value, style = scaled(16, color = Theme.dim), maxLines = 1, softWrap = false, modifier = Modifier.padding(start = 8.dp))
   }
   HorizontalDivider(color = Theme.line, modifier = Modifier.padding(start = 12.dp))
@@ -475,7 +474,7 @@ private fun Action(label: String, color: Color, asksFirst: Boolean, onClick: () 
   Text(
     label,
     // In the screen's direction: a row that is a Latin name alone ("Chrome") still starts at the start of a right-to-left list.
-    style = scaled(16, color = color).inScreenDirection(),
+    style = scaled(16, color = color),
     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
       .then(if (asksFirst) Modifier.tappingWhileSettling(onClick).testTag(ASKS_FIRST) else Modifier.tapping(onClick = onClick))
       .padding(horizontal = 12.dp, vertical = 8.dp),
