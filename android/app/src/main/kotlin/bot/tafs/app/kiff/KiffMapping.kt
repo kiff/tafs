@@ -160,7 +160,8 @@ object KiffMapping {
       job = h.jobSummary?.let(::visible) ?: Words.Taf.worksUnderCards(count = count),
       tools = h.card.tools,
       colorIndex = h.color,
-      card = Card(h.card.rules.map(::rule), owner, h.card.expires, revoked = !h.card.active),
+      // Revoked only when it had a Card: one that never had any (tafs cloud's `issued`) isn't (kiff/tafs: a taf with no app).
+      card = Card(h.card.rules.map(::rule), owner, h.card.expires, revoked = h.card.issued && !h.card.active, issued = h.card.issued),
     )
     taf = when {
       h.state == "waiting" -> taf.copy(state = TafState.waiting, now = Words.Taf.Now.waitingOnYou)

@@ -381,6 +381,8 @@ data class Card(
   /** When the Card ends; null when it has no end (KIFF gives no valid_until). */
   @Serializable(with = InstantAsString::class) val expires: Instant? = null,
   val revoked: Boolean = false,
+  /** False for a taf tafs cloud says never had a Card: its page draws none, and never as revoked. */
+  val issued: Boolean = true,
 )
 
 @Serializable
@@ -479,6 +481,8 @@ data class Taf(
     get() {
       // In tafs cloud's order: it puts first the Card that has used the most of its limit. The app sorts nothing itself.
       if (!kiffCards.isNullOrEmpty()) return kiffCards
+      // A taf that never had a Card (tafs cloud's `issued`) has none to draw.
+      if (!card.issued) return emptyList()
       return listOf(TafCard.merged("merged", name, card.rules, card.expires, !card.revoked, used, usageUnknown ?: emptySet(), counted))
     }
 }

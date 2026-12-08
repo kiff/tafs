@@ -736,6 +736,12 @@
     <string name="chrome_pair_type_body">Yan panelin gösterdiği 25 karakteri yazın.</string>
     <string name="chrome_pair_type_instead">Kodu yaz</string>
     <string name="chrome_paired">%1$s eşleştirildi.</string>
+    <string name="chrome_paired_setup">Chrome\'unuz eşleştirildi. tafs\'larınız orada onayladığınız sitelerde çalışabilir. Chrome\'da hiçbir şeyi değiştirmeniz gerekmez.</string>
+    <string name="chrome_pictures_not_yet">tafs\'larınız henüz Chrome\'da görüntü almıyor.</string>
+    <string name="chrome_pictures_off">Sayfa görüntüleri: kapalı</string>
+    <string name="chrome_pictures_on">Sayfa görüntüleri: açık</string>
+    <string name="chrome_pictures_stop">Durdurmak için %1$s bölümünde onayınızı geri çekin. Bu, tüm yapay zekâ kullanımını da durdurur.</string>
+    <string name="chrome_pictures_turn_on">Açmak için %1$s bölümüne gidin.</string>
     <string name="chrome_profile_note">tafs kendi Chrome profilinde çalışır. Orada yalnızca tafs\'larınızın kullanmasını istediğiniz sitelerde oturum açın.</string>
     <string name="chrome_refused">Bu kodu başka bir Chrome kullandı, bu yüzden hiçbir şey eşleştirilmedi. Baştan başlayın.</string>
     <string name="chrome_release_allow">Bu doldurmaya izin ver</string>
@@ -1013,6 +1019,7 @@
     <string name="common_show_the_list">Listeyi göster</string>
     <string name="common_starting">Başlatılıyor…</string>
     <string name="common_try_again">Tekrar dene</string>
+    <string name="common_whats_next">Sırada ne var:</string>
     <string name="common_you">Siz</string>
     <string name="common_you_signed_out">Oturumu kapattınız.</string>
     <string name="connect_another_approval">Başka bir onay sürüyor. O bitince bunu onaylayın.</string>

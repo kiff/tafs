@@ -903,6 +903,22 @@ test("on a checkout page a taf clicks nothing, and a dialog the page raised stop
   assert.equal(r2.runs.get("run_1").failures, 1);
 });
 
+test("a consent wall the page refuses an act for goes up with the banner's name, cut to 80, and nothing else of the page's answer", async () => {
+  // A run pauses after its third failure in a row: each answer gets a run of its own.
+  const refused = async (answer) => {
+    const c = fakeChrome({ page: { read_id: "rd_w", url: "https://shop.example/", title: "t", text: "", fields: [], controls: [{ ref: "c1", label: "Accept all" }], links: [] } });
+    const r = runner(c);
+    await r.handle(step());
+    c.setAct(answer);
+    return (await r.handle(step({ op: "act", read_id: "rd_w", act: { kind: "click", ref: "c1" } }))).error;
+  };
+  assert.deepEqual(await refused({ ok: false, code: "consent_wall", wall: "Your choices about cookies", text: "kept in the page" }), { code: "consent_wall", wall: "Your choices about cookies" });
+  assert.equal((await refused({ ok: false, code: "consent_wall", wall: "w".repeat(200) })).wall, "w".repeat(80));
+  assert.deepEqual(await refused({ ok: false, code: "consent_wall" }), { code: "consent_wall", wall: "" });
+  // Any other refusal carries no wall, even when the page's answer has one.
+  assert.deepEqual(await refused({ ok: false, code: "not_visible", wall: "Your choices about cookies" }), { code: "not_visible" });
+});
+
 test("a run nobody sends a step to for 150 s ends, as Stop does (its tabs stay); a paused one waits longer, and one with a step running isn't swept", async () => {
   assert.equal(RUN_IDLE_MS, 150_000, "a little over planque's 2 minutes between a turn's calls");
   let clock = 1_000_000;
@@ -3297,6 +3313,19 @@ test("a view act blocks the tab's sends, its site's worker's and new sockets whi
   const last = c.calls.filter((x) => x[0] === "dnr").at(-1)[1];
   assert.deepEqual(last.removeRuleIds, ids, "lifted once the act's read is taken");
   assert.equal(last.addRules, undefined);
+});
+
+test("a view act the page refuses for a consent wall goes up with the banner's name, and the fence is lifted", async () => {
+  const c = fakeChrome();
+  const { r, read } = await viewRun(c);
+  c.viewAnswer = { error: "consent_wall", wall: "Privacy choices", text: "kept in the page" };
+  const out = await r.handle(view(read, { ref: "e1", kind: "link" }));
+  assert.deepEqual(out.error, { code: "consent_wall", wall: "Privacy choices" });
+  c.viewAnswer = { error: "consent_wall", wall: "p".repeat(200) };
+  const [again] = [await r.handle(view((await r.handle(step({ id: "rp2", op: "read_page" }))).page, { ref: "e1", kind: "link" }))];
+  assert.equal(again.error.wall, "p".repeat(80));
+  const ids = viewRules(c).at(-1)[1].addRules.map((x) => x.id);
+  assert.deepEqual(c.calls.filter((x) => x[0] === "dnr").at(-1)[1].removeRuleIds, ids, "the fence is lifted after a refusal too");
 });
 
 test("a view act listens to blocked requests only while it runs, with no extraInfoSpec, and keeps nothing after", async () => {
