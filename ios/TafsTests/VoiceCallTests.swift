@@ -139,14 +139,14 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertFalse(coach.contains("TalkButton"))
     }
 
-    /// A taf's chat read says whether Talk can be drawn on it (`voice.available`): false hides it, absent (a tafs cloud
-    /// from before it) or unreadable leaves the account's answer to decide.
+    /// A taf's chat read says whether Talk can be drawn on it (`voice.available`): false, or sent but unreadable, hides it
+    /// (as on Android); absent (a tafs cloud from before it) leaves the account's answer to decide.
     func testTheChatReadSaysWhetherTalkCanBeDrawn() async throws {
         let cloud = stubbedCloud()
         for (body, want) in [(#"{"messages":[],"voice":{"available":false,"why":"coach"}}"#, false as Bool?),
                              (#"{"messages":[],"voice":{"available":true}}"#, true),
                              (#"{"messages":[]}"#, nil),
-                             (#"{"messages":[],"voice":"yes"}"#, nil)] {
+                             (#"{"messages":[],"voice":"yes"}"#, false)] {
             StubProtocol.responses["GET /v1/tafs/taf_1/conversation"] = (200, body)
             let thread = try await cloud.conversation("taf_1")
             XCTAssertEqual(thread.voiceAvailable, want, body)

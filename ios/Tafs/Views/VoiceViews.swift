@@ -126,26 +126,32 @@ struct VoiceConsentSheet: View {
 /// A's words; one End call hangs up and goes back to the chat, where the results are as cards.
 struct VoiceCallScreen: View {
     @ObservedObject var voice: VoiceCalls
+    @Environment(\.scenePhase) private var scenePhase
     @State private var about = false
+
+    /// The call's own dark, in every theme, as the design draws it.
+    static let ground = Color(hex: 0x11131A)
+    static let text = Color(hex: 0xE9ECF3)
+    static let status = Color(hex: 0xCFE9FF)
+    static let soft = Color(hex: 0xC9CEDE)
+    static let end = Color(hex: 0xD64545)
 
     var body: some View {
         if let call = voice.call {
             let state = call.state
             VStack(spacing: 0) {
-                Spacer(minLength: 24)
-                Text(call.name).scaledFont(26, weight: .bold, design: .rounded).foregroundColor(Theme.ink)
+                Text(call.name).scaledFont(18, weight: .semibold).foregroundColor(Self.text)
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
-                Text(Words.Voice.Call.line).scaledFont(12).foregroundColor(Theme.dim)
+                Text(Words.Voice.Call.line).scaledFont(12).foregroundColor(Self.soft)
                     .multilineTextAlignment(.center).padding(.top, 6).fixedSize(horizontal: false, vertical: true)
                 if !state.over, let minutes = state.minutesLine {
-                    Text(minutes).scaledFont(13).foregroundColor(Theme.soft).multilineTextAlignment(.center).padding(.top, 6)
+                    Text(minutes).scaledFont(12).foregroundColor(Self.soft).multilineTextAlignment(.center).padding(.top, 4)
                 }
                 if !state.over, let language = state.languageLine {
-                    Text(language).scaledFont(13).foregroundColor(Theme.soft).multilineTextAlignment(.center).padding(.top, 6)
+                    Text(language).scaledFont(12).foregroundColor(Self.soft).multilineTextAlignment(.center).padding(.top, 4)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer(minLength: 24)
                 // The mascot in its Calling state, at the call's size: tapping it is the stop.
                 Button { voice.stop() } label: {
                     MascotView(state: .calling, size: MascotTiming.callFrame, face: MascotTiming.callFace)
@@ -153,34 +159,47 @@ struct VoiceCallScreen: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(state.over)
+                .padding(.top, 26).padding(.bottom, 10)
                 .accessibilityLabel(state.stateWords)
                 .accessibilityIdentifier("voice-call.stop")
                 // The status right under the mascot, the latest words under that.
-                Text(state.stateWords).scaledFont(17, weight: .semibold).foregroundColor(Theme.ink)
-                    .multilineTextAlignment(.center).padding(.top, 12).fixedSize(horizontal: false, vertical: true)
+                Text(state.stateWords).scaledFont(15, weight: .semibold).foregroundColor(Self.status)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("voice-call.state")
                 if !state.heard.isEmpty {
-                    Text(state.heard).scaledFont(15).foregroundColor(Theme.soft).multilineTextAlignment(.center).padding(.top, 8)
+                    Text(state.heard).scaledFont(13).foregroundColor(Self.soft).multilineTextAlignment(.center).padding(.top, 6)
                 }
                 if !state.note.isEmpty {
-                    Text(state.note).italic().scaledFont(13).foregroundColor(Theme.dim).multilineTextAlignment(.center).padding(.top, 4)
+                    Text(state.note).italic().scaledFont(13).foregroundColor(Self.soft).multilineTextAlignment(.center).padding(.top, 4)
                 }
                 Spacer(minLength: 24)
                 if voice.read?.drawable == true {
-                    Button(Words.Voice.Call.about) { about = true }
-                        .scaledFont(14).foregroundColor(Theme.amberText)
-                        .padding(.bottom, 12)
-                        .accessibilityIdentifier("voice-call.about")
+                    Button { about = true } label: {
+                        Text(Words.Voice.Call.about).underline().scaledFont(14).foregroundColor(Self.soft)
+                            .frame(minHeight: 44).padding(.horizontal, 16)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("voice-call.about")
                 }
                 // One End call: it hangs up and goes back to the chat, where the results are.
-                Button(Words.Voice.Call.endCall) { voice.hangUp(); voice.close() }
-                    .buttonStyle(OutlineButtonStyle(color: Theme.no))
-                    .accessibilityIdentifier("voice-call.end")
+                Button { voice.hangUp(); voice.close() } label: {
+                    Text(Words.Voice.Call.endCall).scaledFont(16, weight: .semibold).foregroundColor(.white)
+                        .frame(maxWidth: 220, minHeight: 52)
+                        .background(Capsule().fill(Self.end))
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 12)
+                .accessibilityIdentifier("voice-call.end")
             }
-            .padding(24)
+            .padding(.horizontal, 18).padding(.top, 28).padding(.bottom, 22)
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .screenBackground()
+            .background(Self.ground.ignoresSafeArea())
+            .environment(\.colorScheme, .dark)
+            // No call runs unseen: the app leaving the screen ends it, and the chat is what's there on return.
+            .onChange(of: scenePhase) { phase in
+                if phase == .background { voice.hangUp(); voice.close() }
+            }
             .sheet(isPresented: $about) { VoiceAboutSheet(voice: voice) { about = false } }
         } else {
             Color.clear

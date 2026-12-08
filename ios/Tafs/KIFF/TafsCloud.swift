@@ -1515,12 +1515,13 @@ final class TafsCloud {
             var results: [JSONValue]? = nil
             var voice: LenientVoice? = nil
         }
-        /// `voice`: `{available: true}` or `{available: false, why}`; one the app can't read is left out.
+        /// `voice`: `{available: true}` or `{available: false, why}`. One sent but unreadable draws no Talk, as on Android;
+        /// none sent (a tafs cloud from before it) leaves it to the account's answer.
         struct LenientVoice: Decodable {
-            let available: Bool?
+            let available: Bool
             init(from decoder: Decoder) throws {
                 struct Voice: Decodable { let available: Bool }
-                available = (try? Voice(from: decoder))?.available
+                available = (try? Voice(from: decoder))?.available ?? false
             }
         }
         let r: Response = try await send("GET", path)
