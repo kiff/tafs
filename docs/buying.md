@@ -123,11 +123,11 @@ the procedure the person sees: narrow once or search at once, picks with a reaso
 offer "Want me to buy it?" once the person has settled, a shop's own MCP or API first, and each stop a pause it resumes
 from once the person's step is done.
 
-- **When:** tafs cloud names it in the taf's definition from the taf's kept tools (`Taf.tools`): a checkout tool
-  (`browse_checkout`, with or without its grant's suffix) means the purchase companion, and none otherwise
-  (`runtime/src/cloud/taf-skills.ts`). It's never the taf's model's choice. The kept tools are the ones Coach's results
-  named for the taf and each connection approved since, not a read of its Card or grant: a taf whose kept tools name a
-  checkout its grant lacks carries the words, and KIFF still refuses every checkout no Card covers.
+- **When:** tafs cloud names it in the taf's definition from the taf's approved tools (`Taf.approvedTools`): each of its
+  connections' tools from planque's grant, kept when the owner's approval is reported, including the setup's connection
+  approved before the taf was made. A checkout tool there (`browse_checkout`, with or without its grant's suffix) means
+  the purchase companion, and none otherwise (`runtime/src/cloud/taf-skills.ts`). It's never the taf's model's choice,
+  nor Coach's: a checkout Coach's result names that the owner didn't approve brings no skill.
 - **Where it's kept:** in kiff/agents, each version stored before any definition names it: when the taf is made, when a
   version is made, and when the Upgrade rewrites the definition. A stored version never changes; a change moves the text
   to a new version directory, as Coach's skills do.
