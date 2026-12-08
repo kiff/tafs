@@ -1,5 +1,10 @@
 package bot.tafs.app
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import bot.tafs.app.design.Theme
 import androidx.test.core.app.ApplicationProvider
 import bot.tafs.app.app.AppState
 import bot.tafs.app.app.Mode
@@ -108,7 +113,7 @@ class VoiceScreenshots(private val theme: String) {
   /** A taf's chat: Talk above the box, and the box's 🎙 that stays dictation. */
   @Test fun chat() {
     phone()
-    compose.setContent { TafsTheme { TafChatView("inbox-1", state, actions) } }
+    compose.setContent { TafsTheme { Box(Modifier.fillMaxSize().background(Theme.background)) { TafChatView("inbox-1", state, actions) } } }
     scope.runCurrent()
     shot("chat")
   }
@@ -117,7 +122,7 @@ class VoiceScreenshots(private val theme: String) {
   @Test fun call() {
     phone()
     transport.answer("POST /v1/tafs/taf_1/voice/session", 200, contract["start"]!!.jsonObject["answer"]!!.toString())
-    compose.setContent { TafsTheme { TafChatView("inbox-1", state, actions) } }
+    compose.setContent { TafsTheme { Box(Modifier.fillMaxSize().background(Theme.background)) { TafChatView("inbox-1", state, actions) } } }
     scope.runCurrent()
     voice.talk("inbox-1")
     scope.runCurrent()
