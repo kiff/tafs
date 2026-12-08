@@ -11965,7 +11965,8 @@ fun AppState.tafsUsing(grant: bot.tafs.app.kiff.Grant, except: String? = null): 
   val actions = (grant.tools ?: grant.request.tools.filter { it.tafs }.map { it.action }).toSet()
   if (actions.isEmpty()) return emptyList()
   return tafs.filter { t ->
-    t.id != except && t.state != TafState.revoked && !t.card.revoked &&
+    // A taf that never had a Card (`issued: false`) uses nothing, as before Home said `issued`: it was read as revoked then.
+    t.id != except && t.state != TafState.revoked && !t.card.revoked && t.card.issued &&
       (t.card.rules.any { it.action in actions } || t.tools.any { it in actions })
   }
 }

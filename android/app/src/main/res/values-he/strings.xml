@@ -769,6 +769,12 @@
     <string name="chrome_pair_type_body">יש להקליד את 25 התווים שהחלונית הצדדית מציגה.</string>
     <string name="chrome_pair_type_instead">הקלדת הקוד במקום</string>
     <string name="chrome_paired">%1$s מוצמד.</string>
+    <string name="chrome_paired_setup">ה-Chrome שלכם מוצמד. ה-tafs שלכם יכולים לעבוד בו באתרים שאתם מאשרים. אין צורך לשנות שום דבר ב-Chrome.</string>
+    <string name="chrome_pictures_not_yet">ה-tafs שלכם עדיין לא מצלמים תמונות ב-Chrome.</string>
+    <string name="chrome_pictures_off">תמונות של דפים: כבוי</string>
+    <string name="chrome_pictures_on">תמונות של דפים: מופעל</string>
+    <string name="chrome_pictures_stop">כדי לעצור אותן, יש לבטל את ההסכמה ב-%1$s. זה עוצר גם כל שימוש ב-AI.</string>
+    <string name="chrome_pictures_turn_on">כדי להפעיל אותן, יש לעבור אל %1$s.</string>
     <string name="chrome_profile_note">tafs פועל בפרופיל Chrome משלו. יש להיכנס שם רק לאתרים שרצית שה-taf שלך ישתמשו בהם.</string>
     <string name="chrome_refused">Chrome אחר השתמש בקוד הזה, ולכן שום דבר לא הוצמד. יש להתחיל מחדש.</string>
     <string name="chrome_release_allow">לאשר את המילוי הזה</string>
@@ -1046,6 +1052,7 @@
     <string name="common_show_the_list">הצגת הרשימה</string>
     <string name="common_starting">מתחיל…</string>
     <string name="common_try_again">נסה שוב</string>
+    <string name="common_whats_next">מה הלאה:</string>
     <string name="common_you">אתה</string>
     <string name="common_you_signed_out">יצאת מהחשבון.</string>
     <string name="connect_another_approval">אישור אחר מתבצע כעת. יש לאשר את זה כשהוא יסתיים.</string>
