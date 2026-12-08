@@ -175,6 +175,15 @@ final class VoiceCalls: ObservableObject {
         call = nil
     }
 
+    /// The screenshots' sample (`Screenshots.voice`): calls on and consent A given, and with `call`, a call to `name` that's
+    /// listening, with the start's minutes. Nothing is read or sent; the socket is never opened.
+    func sample(name: String, call: Bool) {
+        guard Screenshots.voice else { return }
+        read = VoiceConsentRead(on: true, consent: .init(version: "1"), versionInForce: "1")
+        guard call, self.call == nil else { return }
+        self.call = Call(cloudID: "", name: name, state: VoiceCallState(phase: .open, state: "listening", includedSecondsLeft: 600))
+    }
+
     private func start(cloudID: String, name: String) async {
         guard !cloudID.isEmpty else { return }
         busy = true

@@ -910,6 +910,9 @@ jobs:
           shoot 10c-mission-log -screenshots YES -tab needs-you -brief YES -screen mission-log
           shoot 10d-tafs-labels -screenshots YES -tab tafs -brief YES
           shoot 10e-brief-urgent -screenshots YES -tab needs-you -brief YES -briefUrgent YES
+          # Talk (the approved voice design): a taf's chat with the mascot's Talk, and its call, listening.
+          shoot 11-voice-talk -screenshots YES -tab tafs -screen chat -voice YES
+          shoot 11b-voice-call -screenshots YES -tab tafs -screen chat -voice YES -call YES
           # Each product's purchase screen, for its review screenshot in App Store Connect:
           # Solo, and the Add credits screen with one pack at a time.
           shoot iap-solo -screenshots YES -screen solo
@@ -933,6 +936,8 @@ jobs:
           for screen in taf card chat setup starts results; do
             shoot "dark-$screen" -screenshots YES -tab tafs -screen "$screen"
           done
+          shoot dark-voice-talk -screenshots YES -tab tafs -screen chat -voice YES
+          shoot dark-voice-call -screenshots YES -tab tafs -screen chat -voice YES -call YES
           xcrun simctl ui "$DEVICE_ID" appearance light
           small_pass
           # The iPad (kiff/tafs#85): the sidebar beside the open taf. The largest iPad,

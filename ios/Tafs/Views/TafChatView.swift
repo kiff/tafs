@@ -60,10 +60,10 @@ struct TafChatView: View {
                 }
                 // Talk to the taf (docs/voice.md, pick F): the mascot's bubble above the box, at its top right. The call
                 // goes to tafs cloud's id for the taf, as its chat's reads send it.
-                if model.mode == .kiff, let cloudTaf = model.cloudTaf(for: tafID) {
+                if let cloudID = model.mode == .kiff ? model.cloudTaf(for: tafID)?.id : (Screenshots.voice ? "" : nil) {
                     HStack {
                         Spacer()
-                        TalkButton(voice: model.voice, cloudID: cloudTaf.id, name: model.taf(tafID)?.name ?? Words.Chat.yourTaf,
+                        TalkButton(voice: model.voice, cloudID: cloudID, name: model.taf(tafID)?.name ?? Words.Chat.yourTaf,
                                    face: TalkButton.face(model.taf(tafID)?.state))
                     }
                     .frame(maxWidth: Self.readable)
@@ -84,7 +84,10 @@ struct TafChatView: View {
         .sheet(item: $reporting) { ReportAnswerSheet(answer: $0).environmentObject(model) }
         // Talking to the taf (docs/voice.md): whether calls are on and consent A, read as the chat opens. Consent A's sheet
         // and the call's screen are the app's (TafsApp).
-        .task { if model.mode == .kiff { await model.voice.load() } }
+        .task {
+            if model.mode == .kiff { await model.voice.load() }
+            if Screenshots.voice { model.voice.sample(name: model.taf(tafID)?.name ?? Words.Chat.yourTaf, call: Screenshots.call) }
+        }
     }
 
     private var thread: some View {

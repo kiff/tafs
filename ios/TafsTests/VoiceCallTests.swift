@@ -131,9 +131,9 @@ final class VoiceCallTests: XCTestCase {
 
         // And the chat hands Talk tafs cloud's id for the taf, as its reads send it, never the agent.
         let chat = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/TafChatView.swift"), encoding: .utf8)
-        XCTAssertTrue(chat.contains("let cloudTaf = model.cloudTaf(for: tafID)"))
-        XCTAssertTrue(chat.contains("TalkButton(voice: model.voice, cloudID: cloudTaf.id, name:"))
-        XCTAssertFalse(chat.contains("cloudID: cloudTaf.kiffAgent"))
+        XCTAssertTrue(chat.contains("model.mode == .kiff ? model.cloudTaf(for: tafID)?.id"))
+        XCTAssertTrue(chat.contains("TalkButton(voice: model.voice, cloudID: cloudID, name:"))
+        XCTAssertFalse(chat.contains("kiffAgent"), "the chat never hands Talk the KIFF agent")
         // Coach's chat has no Talk: Coach isn't on voice calls.
         let coach = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/SetupChatView.swift"), encoding: .utf8)
         XCTAssertFalse(coach.contains("TalkButton"))

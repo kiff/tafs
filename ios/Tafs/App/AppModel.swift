@@ -11784,6 +11784,10 @@ enum Screenshots {
     /// `-screen taf` opens a taf's page, `-screen card` its Cards; `-screen new` the new-taf flow; `-screen solo` and
     /// `-screen add-tasks` the purchase screens, for the products in App Store Connect.
     static var screen: String? { UserDefaults.standard.string(forKey: "screen") }
+    /// `-voice YES`, with `-screen chat`: the taf's chat with Talk drawn over the sample, as if tafs cloud said calls are on
+    /// and consent A is given (docs/voice.md). `-call YES` adds the call's screen, listening. Nothing is read or sent.
+    static var voice: Bool { enabled && UserDefaults.standard.bool(forKey: "voice") }
+    static var call: Bool { voice && UserDefaults.standard.bool(forKey: "call") }
     /// `-screen calendar` opens Calendar on today in Day mode, `-screen calendar-week` in Week mode on
     /// today's week: today is in what's shown, so the Today pill is in its "already today" state. An
     /// iPad's whole-app sidebar selects its Calendar item; the phone opens it as Home's button does.
