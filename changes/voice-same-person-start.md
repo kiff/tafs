@@ -1,0 +1,1 @@
+- **A Talk you started and left doesn't block your next one (tafs cloud).** An app that leaves the chat with a call's start on its way drops it; your next Talk now ends that unredeemed start at once and opens, instead of answering that a call is already open for its minute. Another person's start, and a call already under way, still hold the account.

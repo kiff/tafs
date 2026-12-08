@@ -93,7 +93,7 @@ function world(config: Partial<VoiceConfig> = {}) {
     const token = String((init?.headers as Record<string, string>)?.authorization ?? "").replace("Bearer ", "");
     const body = init?.body ? JSON.parse(String(init.body)) : undefined;
     kiffCalls.push({ url: String(url), token, body });
-    if (String(url).endsWith("/v1/me/sessions/voice")) return token === "ana" || token === "co" ? kiffMint(body) : new Response("{}", { status: 401 });
+    if (String(url).endsWith("/v1/me/sessions/voice")) return token === "ana" || token === "co" || token === "ben" ? kiffMint(body) : new Response("{}", { status: 401 });
     const used = /\/v1\/voice\/holds\/([^/]+)\/(open|check|settle)$/.exec(String(url));
     if (used) {
       const [, id, op] = used as unknown as [string, string, string];
@@ -108,7 +108,8 @@ function world(config: Partial<VoiceConfig> = {}) {
       else h.last = Math.max(h.last, Math.min(h.max, body.seconds));
       return new Response(JSON.stringify({ id, settled: h.settled !== undefined }), { status: 200 });
     }
-    const me = token === "ana" ? ME : token === "co" ? { ...ME, account_kind: "company" } : token === "odd" ? { ...ME, session_purpose: "export" } : sessions.get(token);
+    // ben: another person on the same account, for what one person's start does to another's.
+    const me = token === "ana" ? ME : token === "ben" ? { ...ME, subject: "u_ben" } : token === "co" ? { ...ME, account_kind: "company" } : token === "odd" ? { ...ME, session_purpose: "export" } : sessions.get(token);
     if (me && String(url).endsWith("/v1/me/access")) {
       if (failing.access === false) return new Response(JSON.stringify({ agents: access }), { status: 200 });
       const f = typeof failing.access === "number" ? { status: failing.access, body: {} } : failing.access;
@@ -147,10 +148,10 @@ function world(config: Partial<VoiceConfig> = {}) {
     const r = await handle(event, deps(opts.voice ?? true));
     return { status: r.statusCode, body: JSON.parse(r.body) };
   };
-  const allow = async () => {
+  const allow = async (token = "ana") => {
     const words = voiceConsentWords("en");
-    await call("POST", "/v1/me/voice/consent", { token: "ana", body: { version: words.version, sha256: words.sha256 } });
-    await call("POST", "/v1/me/ai-consent", { token: "ana", body: { version: AI_CONSENT_VERSION } });
+    await call("POST", "/v1/me/voice/consent", { token, body: { version: words.version, sha256: words.sha256 } });
+    await call("POST", "/v1/me/ai-consent", { token, body: { version: AI_CONSENT_VERSION } });
   };
   /** A started call, redeemed by the relay: what the relay holds. */
   const open = async (taf = RAE) => {
@@ -272,11 +273,12 @@ describe("starting a voice call", () => {
     expect(await w.store.get(`t_acme#voice-call#${r.body.call}`)).toMatchObject({ state: "minted", taf: RAE, agent: "rae", car: true, subject: "u_ana" });
   });
 
-  it("opens one call per account: a second is 409, and so is KIFF's own refusal, which frees the account again", async () => {
+  it("opens one call per account: another person's start is 409, and so is KIFF's own refusal, which frees the account again", async () => {
     const w = world();
     await w.allow();
+    await w.allow("ben");
     expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).status).toBe(200);
-    expect((await w.call("POST", `/v1/tafs/${SAM}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_open");
+    expect((await w.call("POST", `/v1/tafs/${SAM}/voice/session`, { token: "ben", body: {} })).body.code).toBe("voice_open");
     const other = world();
     await other.allow();
     other.mintAnswer(() => new Response(JSON.stringify({ error: "voice_session_open" }), { status: 409 }));
@@ -286,16 +288,17 @@ describe("starting a voice call", () => {
     expect(await other.store.get("t_acme#voice-open")).toBeUndefined();
   });
 
-  it("frees the account from a started call nobody redeemed once its ticket has run out, and never from one the relay has", async () => {
+  it("frees the account from another person's started call nobody redeemed once its ticket has run out, and never from one the relay has", async () => {
     const w = world();
     await w.allow();
+    await w.allow("ben");
     const dropped = (await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body;
-    // Its ticket still runs: the call may yet open, so it holds the account.
+    // Its ticket still runs: the call may yet open, so it holds the account for anyone else.
     w.later(VOICE.ticketMs - 1000);
-    expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_open");
+    expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ben", body: {} })).body.code).toBe("voice_open");
     // Its ticket has run out unredeemed: it ends as not redeemed, counts nothing, and the next start opens.
     w.later(2000);
-    const next = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} });
+    const next = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ben", body: {} });
     expect(next.status).toBe(200);
     expect(await w.store.get(`t_acme#voice-call#${dropped.call}`)).toMatchObject({ state: "ended", reason: "not_redeemed", seconds: 0 });
     expect(await w.store.get("t_acme#voice-open")).toMatchObject({ call: next.body.call });
@@ -309,6 +312,29 @@ describe("starting a voice call", () => {
     await held.open();
     held.later(VOICE.ticketMs * 3);
     expect((await held.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_open");
+  });
+
+  // An app that left the chat with a start on its way: the start was never redeemed, and the app
+  // can't end it (the call's credential never reaches the app). That person's next Talk ends it at once and opens.
+  it("ends the same person's own unredeemed start at once when they start again, but never a call the relay has", async () => {
+    const w = world();
+    await w.allow();
+    const dropped = (await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body;
+    w.later(5_000);
+    const next = await w.call("POST", `/v1/tafs/${SAM}/voice/session`, { token: "ana", body: {} });
+    expect(next.status).toBe(200);
+    expect(await w.store.get(`t_acme#voice-call#${dropped.call}`)).toMatchObject({ state: "ended", reason: "not_redeemed", seconds: 0 });
+    expect(await w.store.get("t_acme#voice-open")).toMatchObject({ call: next.body.call, subject: "u_ana" });
+    // Its hold settled at nothing, and its ticket no longer opens anything, though it hadn't run out.
+    expect([...w.holds.values()][0]).toMatchObject({ settled: 0 });
+    const late = await w.call("POST", "/v1/voice/redeem", { token: relayToken({}, {}, w.now()), body: { ticket: dropped.ticket, voice_session: dropped.voice_session } });
+    expect(late.status).toBe(401);
+
+    // A call the relay redeemed is the person's call in progress: their own new start doesn't end it.
+    const held = world();
+    await held.allow();
+    await held.open();
+    expect((await held.call("POST", `/v1/tafs/${SAM}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_open");
   });
 });
 
@@ -630,7 +656,9 @@ describe("the call's contract", () => {
     await w.call("POST", "/v1/me/ai-consent", { token: "ana", body: { version: AI_CONSENT_VERSION } });
     const coach = await w.call("POST", `/v1/tafs/${COACH}/voice/session`, { token: "ana", body: { lang: "en-GB" } });
     const minted = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: { lang: "en-GB" } });
-    const open = await w.call("POST", `/v1/tafs/${SAM}/voice/session`, { token: "ana", body: { lang: "en-GB" } });
+    // Another person on the account starting while that one is open.
+    await w.allow("ben");
+    const open = await w.call("POST", `/v1/tafs/${SAM}/voice/session`, { token: "ben", body: { lang: "en-GB" } });
     const poor = world();
     await poor.allow();
     poor.mintAnswer(() => new Response(JSON.stringify({ error: "voice_credits" }), { status: 402 }));

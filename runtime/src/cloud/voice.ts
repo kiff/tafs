@@ -298,7 +298,7 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
   let expires = new Date(now.getTime() + VOICE.recordMs);
   const slot: OpenCall = { call, subject: me.subject, taf: taf.id, at: now.toISOString() };
   if (!await deps.store.create(keys.open(me.tenantID), slot, expires)
-    && !(await endUnredeemed(deps, me.tenantID, now) && await deps.store.create(keys.open(me.tenantID), slot, expires))) {
+    && !(await endUnredeemed(deps, me.tenantID, now, me.subject) && await deps.store.create(keys.open(me.tenantID), slot, expires))) {
     throw new VoiceRefusal(409, "voice_open", "a voice call is already open on this account; end it first");
   }
   let session: KIFFVoiceSession;
@@ -347,14 +347,17 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
 /**
  * A started call whose ticket ran out before the relay redeemed it (the app dropped before its hello) can never open,
  * so it doesn't hold the account: its record ends as not redeemed, in one conditional write that a redemption racing
- * it would fail, and the account's open call is freed. False when the open call is any other: one being started, or
- * one the relay has.
+ * it would fail, and the account's open call is freed. The same person starting again ends their own unredeemed start
+ * at once, ticket or not: an app that left the chat dropped it and can't end it (the call's credential never reaches
+ * the app), and its newer start is the one they mean. False when the open call is any other: another person's still
+ * in its ticket, or one the relay has.
  */
-async function endUnredeemed(deps: VoiceDeps, tenant: string, now: Date): Promise<boolean> {
+async function endUnredeemed(deps: VoiceDeps, tenant: string, now: Date, subject: string): Promise<boolean> {
   const open = (await deps.store.get(keys.open(tenant))) as OpenCall | undefined;
   if (!open) return true;
   const startedAt = Date.parse(open.at ?? "");
-  if (Number.isNaN(startedAt) || now.getTime() - startedAt < VOICE.ticketMs) return false;
+  if (Number.isNaN(startedAt)) return false;
+  if (open.subject !== subject && now.getTime() - startedAt < VOICE.ticketMs) return false;
   const key = keys.call(tenant, open.call);
   const record = (await deps.store.get(key)) as VoiceCall | undefined;
   if (record) {
