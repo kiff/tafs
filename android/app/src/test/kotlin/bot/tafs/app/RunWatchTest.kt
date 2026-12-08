@@ -93,12 +93,13 @@ class RunWatchTest {
   }
 
   @Test fun offeredOnlyForAHostedConnectionOnKiffToWhoeverManagesTheTaf() {
-    assertFalse("off in every build, as on the iPhone, until the page masking is live", RunWatch.ON)
+    assertTrue("on from Android 182, as on the iPhone, on the owner's yes", RunWatch.ON)
     assertTrue(RunWatch.offered("cloud", Mode.kiff, manages = true, on = true))
     assertFalse("the owner's own Chrome", RunWatch.offered("chrome", Mode.kiff, manages = true, on = true))
     assertFalse("not managing the taf", RunWatch.offered("cloud", Mode.kiff, manages = false, on = true))
     assertFalse("the sample", RunWatch.offered("cloud", Mode.sample, manages = true, on = true))
-    assertFalse("switched off", RunWatch.offered("cloud", Mode.kiff, manages = true))
+    assertFalse("switched off", RunWatch.offered("cloud", Mode.kiff, manages = true, on = false))
+    assertTrue("on by default", RunWatch.offered("cloud", Mode.kiff, manages = true))
   }
 
   private fun sheet(frames: MutableList<RunWatchFrame>, starts: MutableList<String> = mutableListOf()) {
