@@ -2,11 +2,15 @@ import { TAF_SKILLS } from "../taf-skills.js";
 
 /**
  * The skills a taf carries (skills/taf, packed by scripts/coach-skills.mjs), named in its definition by tafs cloud from the
- * taf's own record, never by the taf's model: the purchase companion only for a taf whose tools include a checkout (`buys`, from
- * the tools tafs cloud keeps for it). Loading a skill grants nothing: what a call may do is still its Card's.
+ * taf's own record, never by the taf's model: the purchase companion only for a taf whose kept tools include a checkout
+ * (`buys`). Those tools are the ones Coach's results named for the taf and each connection approved since, not a read of
+ * its Card: loading a skill grants nothing, and what a call may do is still its Card's.
  */
 export interface TafSkillFacts {
-  /** Its browser grant holds a checkout tool (browse_checkout…), as the owner approved it. */
+  /**
+   * Its kept tools (Taf.tools: the tools Coach's results named for it, and each connection approved since) hold a checkout
+   * tool (browse_checkout…). That's not proof of the grant: KIFF refuses a checkout no Card covers, and the skill grants nothing.
+   */
   buys?: boolean;
 }
 

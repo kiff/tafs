@@ -125,7 +125,9 @@ from once the person's step is done.
 
 - **When:** tafs cloud names it in the taf's definition from the taf's kept tools (`Taf.tools`): a checkout tool
   (`browse_checkout`, with or without its grant's suffix) means the purchase companion, and none otherwise
-  (`runtime/src/cloud/taf-skills.ts`). It's never the taf's model's choice.
+  (`runtime/src/cloud/taf-skills.ts`). It's never the taf's model's choice. The kept tools are the ones Coach's results
+  named for the taf and each connection approved since, not a read of its Card or grant: a taf whose kept tools name a
+  checkout its grant lacks carries the words, and KIFF still refuses every checkout no Card covers.
 - **Where it's kept:** in kiff/agents, each version stored before any definition names it: when the taf is made, when a
   version is made, and when the Upgrade rewrites the definition. A stored version never changes; a change moves the text
   to a new version directory, as Coach's skills do.
