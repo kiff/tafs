@@ -3,6 +3,6 @@ What tafs does:
 • Each taf works within a Card you sign. Anything big waits for your yes, with your fingerprint or face.
 • Halt stops one taf, or all of them.
 New:
-• A new taf waiting for its Card no longer shows as revoked.
-• Arabic, Hebrew and Urdu read right to left throughout.
-• Clearer words about your Chrome.
+• Download my data, in Settings: your chats, notes and more in one file.
+• A slow fingerprint no longer makes an approval fail.
+• Talk shows only where a call can start.
