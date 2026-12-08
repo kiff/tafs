@@ -8945,6 +8945,16 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(before.others).toHaveLength(1);
     expect(before.others[0]).toMatchObject({ name: "Refunds", kiff_agent: "refunds-x", finish: { taf: COACH, session: stored.session, words: "Finish setting up" } });
     expect((await home("fr")).others[0]!.finish).toMatchObject({ words: "Terminer la configuration" });
+    // Its Card says whether KIFF ever issued one: here a Card in force, so issued.
+    expect(before.others[0]!.card).toMatchObject({ ids: ["card_refunds"], active: true, issued: true });
+    // Only a held call, no Card KIFF lists at all: never issued, so the apps draw no Card and never "Revoked".
+    w.account.mandates = [];
+    w.account.held = [{ subject: "refunds-x", kind: "hold" } as never];
+    const none = await home();
+    expect(none.others.map((o) => o.kiff_agent)).toEqual(["refunds-x"]);
+    expect(none.others[0]!.card).toMatchObject({ ids: [], active: false, issued: false });
+    w.account.held = [];
+    w.account.mandates = [{ id: "card_refunds", subject: "refunds-x", active: true, grants: [{ action: "lookup" }], aggregates: [] }];
     // Another manager sees it by its name too, but Ana's chat isn't theirs to open (#873): no finish.
     const other = JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } },
       headers: { Authorization: "Bearer owner" } }, deps)).body) as { others: Array<Record<string, unknown>> };
