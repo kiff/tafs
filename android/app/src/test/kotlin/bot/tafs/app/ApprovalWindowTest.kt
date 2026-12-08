@@ -11,6 +11,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Test
 
 /**
@@ -44,6 +46,20 @@ class ApprovalWindowTest {
     c.openWindow(300, null, at, c.approvalSigner!!)
     val body = String(transport.requestsTo("POST /v1/me/window").single().body!!)
     assertTrue(body, body.contains(""""expires":"2026-11-05T11:10:02Z""""))
+  }
+
+  /** Each opening draws its own nonce, inside the signer's builder: two opens never send the same one, so KIFF can't take one for a replay. */
+  @Test fun eachOpeningDrawsItsOwnNonce() = runTest {
+    val c = client().also { it.setupSigner = { "dev" }; it.approvalSigner = { built -> built(); "app" } }
+    transport.answer("POST /v1/me/window", 201, """{"window":{"id":"$window","open":true}}""")
+    c.openWindow(300, null, at, c.approvalSigner!!)
+    c.openWindow(300, null, at, c.approvalSigner!!)
+    val nonces = transport.requestsTo("POST /v1/me/window").map {
+      KiffClient.json.parseToJsonElement(String(it.body!!)).jsonObject.getValue("nonce").jsonPrimitive.content
+    }
+    assertEquals(2, nonces.size)
+    assertEquals(32, nonces[0].length)
+    assertTrue(nonces.toString(), nonces[0] != nonces[1])
   }
 
   @Test fun theWindowMessageIsKiffsRequestWithTheWindowLast() {
