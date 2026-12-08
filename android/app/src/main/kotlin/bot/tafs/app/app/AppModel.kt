@@ -6777,6 +6777,10 @@ class AppModel(
               // The grant names no Chrome or no sites: nothing is signed over an open list.
               note(c.id, VersionWords.OUT_OF_DATE_CARD)
               return true
+            } catch (e: KiffError.Server) {
+              // KIFF didn't open the window behind the fingerprint: nothing was sent, and the card stays to approve again.
+              note(c.id, windowRefused(e))
+              return true
             }
             if (generation != accountGeneration) return true
             planque.signer = sign
@@ -6798,6 +6802,9 @@ class AppModel(
                 holdWindow(asked.reason, shownSetup, stepAgent(asked))
               } catch (e: SignerException) {
                 note(c.id, notSigned(e, Words.Common.notDoneUnconfirmed))
+                return true
+              } catch (e: KiffError.Server) {
+                note(c.id, windowRefused(e))
                 return true
               }
               if (generation != accountGeneration) return true
@@ -6839,6 +6846,8 @@ class AppModel(
       throw e
     } catch (e: Exception) {
       if (generation != accountGeneration) return true
+      // Which call threw, by kind and status only, so the next one names itself in the phone's log.
+      runCatching { android.util.Log.w(AnswerLog.TAG, AnswerLog.line(e)) }
       bot.tafs.app.design.Haptics.warning()
       // A sign-in planque holds but this phone hasn't confirmed yet: tafs cloud's own line, as it is (as on iPhone and iPad).
       val confirmFirst = when (e) {
@@ -7004,10 +7013,9 @@ class AppModel(
     approvalReason = reason
     // The approval key's prompt comes up as the window is opened, whatever KIFF answers.
     windowAsked = true
-    val expires = DateTimeFormatter.ISO_INSTANT.format(clock().plusSeconds(WINDOW_SECONDS).truncatedTo(ChronoUnit.SECONDS))
-    val nonce = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+    val sign = kiff.approvalSigner ?: return false
     return try {
-      val opened = kiff.openWindow(expires, nonce, agent)
+      val opened = kiff.openWindow(WINDOW_SECONDS, agent, clock, sign)
       _state.update { it.copy(windowWords = opened.words, windowSetup = setup) }
       true
     } catch (e: KiffError.Server) {
@@ -7015,6 +7023,12 @@ class AppModel(
       if (e.status == 404 || e.status == 405) false else throw e
     }
   }
+
+  /**
+   * What a window KIFF wouldn't open says on the card: KIFF's own words where it sends them, else that it took too long and to try
+   * again. Nothing was sent, and the card stays answerable: never "didn't understand each other".
+   */
+  private fun windowRefused(e: KiffError.Server): String = e.words?.takeIf { it.isNotBlank() } ?: Words.Settings.Devices.passkeyTooSlow
 
   /**
    * The KIFF agent of the taf whose step [asked] is: its planque grant's agent, else the agent of KIFF's draft it confirms (read

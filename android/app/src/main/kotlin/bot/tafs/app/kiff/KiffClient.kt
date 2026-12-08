@@ -253,16 +253,25 @@ class KiffClient(
    * Opens an approval window with the approval key, behind its fingerprint: KIFF's `kiff.window.v1`, to [expires] at most five
    * minutes ahead, with a fresh [nonce]; KIFF takes the signer's own session and device. The window is held once KIFF answers it.
    */
-  suspend fun openWindow(expires: String, nonce: String, agent: String? = null): ApprovalWindow {
-    val body = buildJsonObject {
-      put("message", WINDOW_MESSAGE)
-      put("expires", expires)
-      put("nonce", nonce)
-      // The taf whose step opens it (its KIFF agent), signed with the rest: KIFF holds the window to that taf and confirms no
-      // other's Card in it. Left out for a window no taf's step opens, which confirms no Card.
-      agent?.takeIf { it.isNotBlank() }?.let { put("agent", it) }
+  suspend fun openWindow(seconds: Long, agent: String?, now: () -> java.time.Instant, sign: suspend (() -> ByteArray) -> String): ApprovalWindow {
+    // The body is built once the person approved, inside the prompt's success: its `expires` counts from the touch, never from
+    // when the prompt came up, so a slow touch still opens a whole window (a prompt left up five minutes sent one already past).
+    var prepared: Prepared? = null
+    val signature = sign {
+      val expires = java.time.format.DateTimeFormatter.ISO_INSTANT.format(now().plusSeconds(seconds).truncatedTo(java.time.temporal.ChronoUnit.SECONDS))
+      val nonce = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+      val body = buildJsonObject {
+        put("message", WINDOW_MESSAGE)
+        put("expires", expires)
+        put("nonce", nonce)
+        // The taf whose step opens it (its KIFF agent), signed with the rest: KIFF holds the window to that taf and confirms no
+        // other's Card in it. Left out for a window no taf's step opens, which confirms no Card.
+        agent?.takeIf { it.isNotBlank() }?.let { put("agent", it) }
+      }
+      prepare("POST", WINDOW, body, gateway = false, signedAt = signingTime.next()).also { prepared = it }.message
     }
-    val opened = json.decodeFromString<WindowRead>(String(sendJson("POST", WINDOW, body))).window ?: throw KiffError.Server(0, Words.Error.kiffOpenedNoWindow)
+    val p = prepared ?: throw KiffError.Server(0, Words.Error.kiffOpenedNoWindow)
+    val opened = json.decodeFromString<WindowRead>(String(sendSigned(p, signature))).window ?: throw KiffError.Server(0, Words.Error.kiffOpenedNoWindow)
     window = opened
     return opened
   }
