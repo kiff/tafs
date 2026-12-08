@@ -1,0 +1,44 @@
+name: Infra
+# Runs infra/aws.sh, which makes and repairs everything around tafs cloud's two
+# functions (their role and settings, the names table, the tick, the deploy and the
+# Android release roles), in place of a person's long-lived key. By hand only, on
+# main, in the GitHub environment "infra": a run waits for one of the environment's
+# reviewers, and only it holds the secret AWS_INFRA_ROLE, the role
+# infra/github-infra.sh made, which trusts that environment alone, may write each
+# role only under its own boundary, and may never change its own role, a role's
+# trust or a boundary.
+#
+# It never changes the functions' code: infra/aws.sh is given the code tafs-cloud
+# runs now, so code reaches the functions only through the Runtime workflow, with its
+# check and its rollback. The settings infra/aws.sh needs are kept from what's live.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: infra
+  cancel-in-progress: false
+jobs:
+  infra:
+    if: github.ref == 'refs/heads/main'
+    environment: infra
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ secrets.AWS_INFRA_ROLE }}
+          aws-region: eu-west-1
+      - name: The code tafs-cloud runs now
+        run: |
+          set -euo pipefail
+          curl -sfL "$(aws lambda get-function --function-name tafs-cloud --query Code.Location --output text)" -o live.zip
+          unzip -p live.zip commit > live.commit 2>/dev/null && echo "tafs-cloud runs $(cat live.commit)" || echo "tafs-cloud's code names no commit"
+      - name: infra/aws.sh
+        run: infra/aws.sh live.zip

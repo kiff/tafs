@@ -56,6 +56,14 @@ FN=tafs-cloud
 APNS_SECRET=tafs/apns-key
 # The "tafs push" key (Sandbox & Production, team scoped), and the app it pushes to.
 # Its id and the Apple team come from the environment: this repository is public.
+# On a rerun (the Infra workflow's), each is kept from tafs-cloud when it isn't given.
+for v in APNS_KEY_ID APNS_TEAM_ID; do
+  if [ -z "${!v:-}" ]; then
+    kept=$(command aws --region "$REGION" lambda get-function-configuration --function-name "$FN" --query "Environment.Variables.$v" --output text 2>/dev/null || true)
+    [ "$kept" = None ] && kept=""
+    printf -v "$v" '%s' "$kept"
+  fi
+done
 APNS_KEY_ID=${APNS_KEY_ID:?set APNS_KEY_ID to the tafs push key id}
 APNS_TEAM_ID=${APNS_TEAM_ID:?set APNS_TEAM_ID to the Apple team id}
 APNS_TOPIC=bot.tafs.app
@@ -69,6 +77,15 @@ REPO_SUB=repo:kiff@2176846/tafs@1418264001
 ZIP=${1:?usage: infra/aws.sh lambda.zip}
 aws() { command aws --region "$REGION" "$@"; }
 data() { command aws --region "$DATA_REGION" "$@"; }
+# A role's boundary (infra/github-infra.sh), when a person has made it: every role made from then on carries its own.
+boundary_args() { local arn="arn:aws:iam::$ACCOUNT:policy/$1"; aws iam get-policy --policy-arn "$arn" >/dev/null 2>&1 && echo "--permissions-boundary $arn"; }
+# A role's trust, written only when it differs: the Infra workflow may never change a trust, so an unchanged one is left
+# alone, and a changed one is a person's run.
+set_trust() {
+  local have
+  have=$(aws iam get-role --role-name "$1" --query Role.AssumeRolePolicyDocument --output json)
+  [ "$(jq -S -c . <<<"$have")" = "$(jq -S -c . <<<"$2")" ] || aws iam update-assume-role-policy --role-name "$1" --policy-document "$2"
+}
 
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 OIDC_ARN=arn:aws:iam::$ACCOUNT:oidc-provider/token.actions.githubusercontent.com
@@ -129,14 +146,18 @@ TABLE_ARN=$(data dynamodb describe-table --table-name "$TABLE" --query Table.Tab
 
 # The function's role.
 if ! aws iam get-role --role-name "$LAMBDA_ROLE" >/dev/null 2>&1; then
-  aws iam create-role --role-name "$LAMBDA_ROLE" --tags Key=project,Value=tafs --assume-role-policy-document '{
+  # shellcheck disable=SC2046
+  aws iam create-role --role-name "$LAMBDA_ROLE" $(boundary_args tafs-lambda-boundary) --tags Key=project,Value=tafs --assume-role-policy-document '{
     "Version": "2012-10-17",
     "Statement": [{"Effect": "Allow", "Principal": {"Service": "lambda.amazonaws.com"}, "Action": "sts:AssumeRole"}]
   }' >/dev/null
   echo "created role $LAMBDA_ROLE"
 fi
-aws iam attach-role-policy --role-name "$LAMBDA_ROLE" \
-  --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+# Attached once: the Infra workflow may attach this one policy to this one role, and nothing else.
+BASIC=arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+if ! aws iam list-attached-role-policies --role-name "$LAMBDA_ROLE" --query "AttachedPolicies[?PolicyArn=='$BASIC'].PolicyArn" --output text | grep -q .; then
+  aws iam attach-role-policy --role-name "$LAMBDA_ROLE" --policy-arn "$BASIC"
+fi
 # kiff/agents (kiff/agents infra/aws.sh), where every taf runs: its API, called
 # with this role, and the region's secrets it reads the tafs' KIFF keys and the
 # accounts' alert secrets from. tafs cloud writes those and never reads them.
@@ -330,10 +351,11 @@ TRUST="{
   }]
 }"
 if ! aws iam get-role --role-name "$DEPLOY_ROLE" >/dev/null 2>&1; then
-  aws iam create-role --role-name "$DEPLOY_ROLE" --tags Key=project,Value=tafs --assume-role-policy-document "$TRUST" >/dev/null
+  # shellcheck disable=SC2046
+  aws iam create-role --role-name "$DEPLOY_ROLE" $(boundary_args tafs-deploy-boundary) --tags Key=project,Value=tafs --assume-role-policy-document "$TRUST" >/dev/null
   echo "created role $DEPLOY_ROLE"
 else
-  aws iam update-assume-role-policy --role-name "$DEPLOY_ROLE" --policy-document "$TRUST"
+  set_trust "$DEPLOY_ROLE" "$TRUST"
 fi
 aws iam put-role-policy --role-name "$DEPLOY_ROLE" --policy-name deploy-tafs-cloud --policy-document "{
   \"Version\": \"2012-10-17\",
@@ -349,6 +371,10 @@ aws iam put-role-policy --role-name "$DEPLOY_ROLE" --policy-name deploy-tafs-clo
 # each release run before it starts; the environment admits only main and
 # android-app. The key and the environment are made by hand.
 RELEASE_ROLE=tafs-android-release
+# On a rerun, the upload key the release role reads now, when none is given.
+if [ -z "${UPLOAD_KEY_SECRET_ID:-}" ]; then
+  UPLOAD_KEY_SECRET_ID=$(aws iam get-role-policy --role-name "$RELEASE_ROLE" --policy-name read-upload-key --query 'PolicyDocument.Statement[0].Resource' --output text 2>/dev/null || true)
+fi
 UPLOAD_KEY_SECRET_ID=${UPLOAD_KEY_SECRET_ID:?set UPLOAD_KEY_SECRET_ID to the secret id of the upload key}
 UPLOAD_KEY_ARN=$(aws secretsmanager describe-secret --secret-id "$UPLOAD_KEY_SECRET_ID" --query ARN --output text)
 RELEASE_TRUST="{
@@ -366,10 +392,11 @@ RELEASE_TRUST="{
   }]
 }"
 if ! aws iam get-role --role-name "$RELEASE_ROLE" >/dev/null 2>&1; then
-  aws iam create-role --role-name "$RELEASE_ROLE" --assume-role-policy-document "$RELEASE_TRUST" >/dev/null
+  # shellcheck disable=SC2046
+  aws iam create-role --role-name "$RELEASE_ROLE" $(boundary_args tafs-release-boundary) --assume-role-policy-document "$RELEASE_TRUST" >/dev/null
   echo "created role $RELEASE_ROLE"
 else
-  aws iam update-assume-role-policy --role-name "$RELEASE_ROLE" --policy-document "$RELEASE_TRUST"
+  set_trust "$RELEASE_ROLE" "$RELEASE_TRUST"
 fi
 aws iam put-role-policy --role-name "$RELEASE_ROLE" --policy-name read-upload-key --policy-document "{
   \"Version\": \"2012-10-17\",
