@@ -11793,7 +11793,7 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
   async function setup(chromes: unknown = V.planque_chromes, offered = true) {
     const w = world();
     const coach = memoryCoach(() => NOW);
-    for (const [id, kept] of Object.entries(V.kept)) await coach.put(`t_acme#chrome-choices#${id}`, kept, new Date("2036-01-01T00:00:00Z"));
+    for (const [id, kept] of Object.entries(V.kept)) await coach.putAt(`t_acme#chrome-choices#${id}`, { ...(kept as object), rev: 1 }, new Date("2036-01-01T00:00:00Z"), 0);
     const signed: Array<Record<string, unknown>> = [];
     const planque: string[] = [];
     const base = depsOf(w);
@@ -11837,12 +11837,13 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
         expect(kept?.choices, c.case).toEqual((c.body as { choices: unknown }).choices);
         // What was given before stays in the record, as proof.
         if (V.kept[c.chrome_id]) expect(kept?.earlier?.[0], c.case).toEqual(V.kept[c.chrome_id]);
+        expect((kept as { rev?: number }).rev, c.case).toBe(V.kept[c.chrome_id] ? 2 : 1);
         // KIFF is asked about exactly this request, only when it widens.
         expect(s.signed.length, c.case).toBe(c.signed ? 1 : 0);
         if (c.signed) expect(s.signed[0], c.case).toMatchObject({ method: "PUT", uri: `/v1/me/chromes/${c.chrome_id}/choices`, signature: "t=2026-12-08T16:10:00Z,v1=sig" });
       } else {
         // Nothing changes on a refusal.
-        expect(kept, c.case).toEqual(V.kept[c.chrome_id]);
+        expect(kept, c.case).toEqual(V.kept[c.chrome_id] ? { ...(V.kept[c.chrome_id] as object), rev: 1 } : undefined);
       }
     }
   });
@@ -11882,7 +11883,7 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
   it("lets only someone who manages the account's tafs turn a choice on; anyone may turn one off", async () => {
     const w = world();
     const coach = memoryCoach(() => NOW);
-    for (const [id, kept] of Object.entries(V.kept)) await coach.put(`t_acme#chrome-choices#${id}`, kept, new Date("2036-01-01T00:00:00Z"));
+    for (const [id, kept] of Object.entries(V.kept)) await coach.putAt(`t_acme#chrome-choices#${id}`, { ...(kept as object), rev: 1 }, new Date("2036-01-01T00:00:00Z"), 0);
     const base = depsOf(w);
     const signed: unknown[] = [];
     const deps: Deps = { ...base, coach, now: () => NOW, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
@@ -11900,9 +11901,28 @@ describe("a paired Chrome's choices, kept with the account (vectors/chrome-choic
     expect(off.statusCode).toBe(200);
   });
 
+  it("writes only over the record it read: of two PUTs that read the same record, the second is refused", async () => {
+    const s = await setup();
+    // Both read chr_work0001 at its changed_at; the narrowing lands between the other's read and its write.
+    const putAt = s.coach.putAt.bind(s.coach);
+    let raced = false;
+    s.coach.putAt = async (k: string, v: unknown, until: Date, from: number) => {
+      if (!raced && k === "t_acme#chrome-choices#chr_work0001") {
+        raced = true;
+        await putAt(k, { choices: { refuse_cookies: false, go_on_after_you: false }, changed_at: "2026-12-08T16:09:00.000Z", at: "2026-12-08T16:00:00.000Z", version: "1", rev: 2 }, until, 1);
+      }
+      return putAt(k, v, until, from);
+    };
+    const r = await s.put("chr_work0001", { choices: { refuse_cookies: true, go_on_after_you: false }, version: "1", after: "2026-12-08T16:00:00.000Z" }, false);
+    expect(r.statusCode).toBe(409);
+    expect(JSON.parse(r.body)).toMatchObject({ code: "choices_changed", chrome: { changed_at: "2026-12-08T16:09:00.000Z", choices: { refuse_cookies: false, go_on_after_you: false } } });
+    // The narrowing stands.
+    expect(await s.coach.get("t_acme#chrome-choices#chr_work0001")).toMatchObject({ choices: { refuse_cookies: false, go_on_after_you: false }, rev: 2 });
+  });
+
   it("reads a yes given to other words as not answered, so the person is asked again", async () => {
     const s = await setup();
-    await s.coach.put("t_acme#chrome-choices#chr_work0001", { choices: { refuse_cookies: true, go_on_after_you: true }, changed_at: "2026-11-01T00:00:00.000Z", at: "2026-11-01T00:00:00.000Z", version: "0" }, new Date("2036-01-01T00:00:00Z"));
+    await s.coach.putAt("t_acme#chrome-choices#chr_work0001", { choices: { refuse_cookies: true, go_on_after_you: true }, changed_at: "2026-11-01T00:00:00.000Z", at: "2026-11-01T00:00:00.000Z", version: "0", rev: 2 }, new Date("2036-01-01T00:00:00Z"), 1);
     const work = (JSON.parse((await s.get()).body).chromes as Array<{ chrome_id: string; answered: boolean; choices: unknown }>).find((c) => c.chrome_id === "chr_work0001");
     expect(work).toMatchObject({ answered: false, choices: { refuse_cookies: false, go_on_after_you: false } });
     // And turning anything on from there widens: the old yes isn't carried over.

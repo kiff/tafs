@@ -1095,7 +1095,10 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
         signed: { method: "PUT", uri, body: rawBody(event), signature, passkey } }, "approval").catch(approvalFailure);
     }
-    return { chrome: chromeChoicesView(chrome, await keepChromeChoices(deps.coach, me.tenantID, id, before, asked.choices, !!(signature || passkey), nowOf(deps))) };
+    const kept = await keepChromeChoices(deps.coach, me.tenantID, id, before, asked.choices, !!(signature || passkey), nowOf(deps));
+    // Another change landed between the read and the write: refused, as a stale `after` is.
+    if (!kept) throw new HTTPError(409, "this Chrome's choices changed since they were read: read them again", { code: "choices_changed", chrome: chromeChoicesView(chrome, await chromeChoicesOf(deps.coach, me.tenantID, id)) });
+    return { chrome: chromeChoicesView(chrome, kept) };
   }
   if (parts.length === 3 && parts[1] === "me" && parts[2] === "welcome" && (method === "GET" || method === "POST")) {
     // The first-run welcome, once per person (welcome.ts): on their record, so a later sign-in or a new device doesn't

@@ -30,7 +30,7 @@ export function chromeIdOk(id: string): boolean { return CHROME_ID.test(id); }
  * signed yes can't be sent again after a later change. `at` and `version` are the last signed yes: only a PUT the
  * phone's approval key signed writes them, so no unsigned call records the person agreeing to words.
  */
-interface Kept { choices: Choices; changed_at: string; at?: string; version?: string; earlier?: Array<{ choices: Choices; changed_at: string; at?: string; version?: string }> }
+interface Kept { choices: Choices; changed_at: string; at?: string; version?: string; rev: number; earlier?: Array<{ choices: Choices; changed_at: string; at?: string; version?: string }> }
 
 function key(tenant: string, chrome: string): string { return `${tenant}#chrome-choices#${chrome}`; }
 
@@ -46,8 +46,8 @@ function choicesOf(v: unknown): Choices | undefined {
 export async function chromeChoicesOf(store: CoachStore, tenant: string, chrome: string): Promise<Kept | undefined> {
   const kept = await store.get(key(tenant, chrome)).catch(() => undefined) as Partial<Kept> | undefined;
   const choices = choicesOf(kept?.choices);
-  if (!kept || !choices || typeof kept.changed_at !== "string") return undefined;
-  return { choices, changed_at: kept.changed_at, ...(typeof kept.at === "string" ? { at: kept.at } : {}), ...(typeof kept.version === "string" ? { version: kept.version } : {}),
+  if (!kept || !choices || typeof kept.changed_at !== "string" || typeof kept.rev !== "number") return undefined;
+  return { choices, changed_at: kept.changed_at, rev: kept.rev, ...(typeof kept.at === "string" ? { at: kept.at } : {}), ...(typeof kept.version === "string" ? { version: kept.version } : {}),
     ...(Array.isArray(kept.earlier) ? { earlier: kept.earlier } : {}) };
 }
 
@@ -85,14 +85,16 @@ export function widens(from: Choices | undefined, to: Choices): boolean {
 }
 
 /**
- * Keeps the Chrome's new choices over `before`, the record the PUT read; the ones before stay in the record, as proof of
- * what was given when. A signed change records the yes (`at`, `version`); an unsigned one keeps the last signed yes.
+ * Keeps the Chrome's new choices over `before`, the record the PUT read, in one conditional write from its revision:
+ * undefined, and nothing written, when anything changed it since (so a narrowing racing another change is never
+ * overwritten). The ones before stay in the record, as proof of what was given when. A signed change records the yes
+ * (`at`, `version`); an unsigned one keeps the last signed yes.
  */
-export async function keepChromeChoices(store: CoachStore, tenant: string, chrome: string, before: Kept | undefined, choices: Choices, signed: boolean, now: Date): Promise<Kept> {
-  const { earlier: older, ...last } = before ?? ({} as Partial<Kept>);
+export async function keepChromeChoices(store: CoachStore, tenant: string, chrome: string, before: Kept | undefined, choices: Choices, signed: boolean, now: Date): Promise<Kept | undefined> {
+  const { earlier: older, rev: _rev, ...last } = before ?? ({} as Partial<Kept>);
   const earlier = before ? [last as NonNullable<Kept["earlier"]>[number], ...(older ?? [])].slice(0, 20) : [];
   const yes = signed ? { at: now.toISOString(), version: CHROME_CHOICES_VERSION } : { ...(before?.at ? { at: before.at } : {}), ...(before?.version ? { version: before.version } : {}) };
-  const kept: Kept = { choices, changed_at: now.toISOString(), ...yes, ...(earlier.length ? { earlier } : {}) };
-  await store.put(key(tenant, chrome), kept, new Date(now.getTime() + CONSENT_KEPT_MS));
-  return kept;
+  const from = before?.rev ?? 0;
+  const kept: Kept = { choices, changed_at: now.toISOString(), ...yes, rev: from + 1, ...(earlier.length ? { earlier } : {}) };
+  return (await store.putAt(key(tenant, chrome), kept, new Date(now.getTime() + CONSENT_KEPT_MS), from)) ? kept : undefined;
 }
