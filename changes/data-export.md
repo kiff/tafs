@@ -1,0 +1,1 @@
+- **Download my data, tafs cloud's part (behind `TAFS_DATA_EXPORT`, off).** A person taps once, and tafs cloud builds one .zip of their own chats, notes, items and the door cases of the tafs they manage, cut off at the tap, with a README saying what each folder is and what isn't in it. It's kept 24 hours for that person alone to download, then deleted.

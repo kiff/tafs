@@ -1,0 +1,1 @@
+- **A taf with no app that keeps items can be approved (tafs cloud).** KIFF shows a draft's Cards with its own words added (a tool's title, a count's words), and tafs cloud refused the item Cards over those words, so the approval had nothing to show. Words are taken now; anything that grants more is still refused.

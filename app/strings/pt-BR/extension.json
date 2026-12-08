@@ -1,7 +1,7 @@
 {
   "extension.aside_off_line": "{host} não é lido: você desativou",
   "extension.aside_reading": "Lendo: {host}",
-  "extension.aside_sensitive": "{host} não é lido: é um site de banco, pagamento, e-mail ou saúde",
+  "extension.aside_sensitive": "{host} não é lido: é um site de finanças, adulto ou de pirataria, ou um gerenciador de senhas",
   "extension.at_work": "Trabalhando neste Chrome",
   "extension.attach_failed": "Não foi enviado. Remova e tente de novo.",
   "extension.attach_files": "Anexar arquivos",
@@ -35,7 +35,7 @@
   "extension.page_consent_title": "Deixar o Coach e seus tafs lerem a página da frente quando você envia?",
   "extension.page_consent_turn_on": "Deixar o Coach e seus tafs lerem a página…",
   "extension.page_consent_what": "Quando você envia aqui uma mensagem para o Coach, ou para um taf em um dos sites dele, o texto da aba da frente desta janela vai junto: o endereço dela (sem nada depois de ? ou #), o título e as palavras. Os valores dos campos e as senhas não são lidos; os números de cartão são cortados para os quatro últimos dígitos; as chaves e os segredos identificados são mascarados. Os códigos de uso único identificados como tal em inglês, francês, espanhol ou alemão no texto da página também são mascarados. Um taf para quem você escreve aqui pode então trabalhar nessa aba, só nos sites dele, e abre qualquer outra página em uma aba própria.",
-  "extension.page_consent_when": "Só quando você envia, só essa aba, e nunca um site de banco, pagamentos, e-mail ou saúde, nem um que você desativou.",
+  "extension.page_consent_when": "Só quando você envia, só essa aba, e nunca um site de finanças, adulto ou de pirataria, um gerenciador de senhas, nem um que você desativou.",
   "extension.page_consent_withdraw": "Parar de ler páginas",
   "extension.pair_body": "No celular, abra o tafs e depois Conta › Chrome › Associar um Chrome. Digite aqui o código que aparece.",
   "extension.pair_code_label": "Código do celular",
