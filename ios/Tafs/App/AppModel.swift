@@ -489,10 +489,11 @@ final class AppModel: ObservableObject {
     private(set) var sessionHasApprovalKey = false
 
     /// Coach talks first on this phone: tafs cloud's start is exactly Coach's agent alone (`talksFirstStartable`), and
-    /// this session holds its approval key, so it isn't view-only and KIFF takes the draft. A view-only session (a phone
+    /// this session holds its approval key and isn't view-only (a `GET /v1/me` that says view-only sets `approvalViewOnly`
+    /// and leaves the key flag as it was), so KIFF takes the draft. A view-only session (a phone
     /// with no Face ID or Touch ID) keeps the wall and Check again.
     var coachTalksFirst: Bool {
-        sessionHasApprovalKey && coachStart?.talksFirstStartable(coachAgent: Self.setupAgent) == true
+        sessionHasApprovalKey && !approvalViewOnly && coachStart?.talksFirstStartable(coachAgent: Self.setupAgent) == true
     }
     /// KIFF holds an approval key for the session that isn't this phone's (it changed after
     /// registering, or another was registered): approving waits for a new sign-in.

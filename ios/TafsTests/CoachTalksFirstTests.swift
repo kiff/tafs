@@ -96,7 +96,8 @@ final class CoachTalksFirstTests: XCTestCase {
     /// asks `coachTalksFirst`, which needs the session's approval key.
     func testAViewOnlySessionIsNeverOfferedTheFreeStart() throws {
         let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel.swift"), encoding: .utf8)
-        XCTAssertTrue(model.contains("sessionHasApprovalKey && coachStart?.talksFirstStartable(coachAgent: Self.setupAgent) == true"))
+        XCTAssertTrue(model.contains("sessionHasApprovalKey && !approvalViewOnly && coachStart?.talksFirstStartable(coachAgent: Self.setupAgent) == true"),
+                      "the key held and not view-only: KIFF's me read can say view-only with the key flag still set")
         // Nowhere else decides it on the start alone.
         XCTAssertEqual(model.components(separatedBy: "talksFirstStartable(coachAgent:").count - 1, 1)
         let chat = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/SetupChatView.swift"), encoding: .utf8)
