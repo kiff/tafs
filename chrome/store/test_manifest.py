@@ -15,9 +15,12 @@ FORBIDDEN = {"debugger", "downloads", "cookies", "history", "bookmarks", "webReq
 
 
 class TheManifest(unittest.TestCase):
-    def test_asks_for_every_https_site_at_install_and_no_other_host(self):
-        # wss is the same sites' socket scheme (0.2.28): it lets the view fence see a socket it blocked. Never ws:// or http.
-        self.assertEqual(MANIFEST.get("host_permissions"), ["https://*/*", "wss://*/*"])
+    def test_asks_for_all_urls_at_install_and_nothing_else(self):
+        # `<all_urls>` (0.2.37): chrome.tabs.captureVisibleTab takes it or activeTab, and activeTab needs a click on the
+        # extension, so with `https://*/*` the picture of an act and the look are refused by Chrome (e2e/pictures.e2e.test.js).
+        # It is the capture's only reason: a run still opens, reads and acts on https sites alone (sites.js `not_https`), the
+        # fence blocks plain http in a run's tab (runner.js), and the capture itself is of https pages only (shot.js `canCapture`).
+        self.assertEqual(MANIFEST.get("host_permissions"), ["<all_urls>"])
         self.assertNotIn("optional_host_permissions", MANIFEST, "no per-site Allow any more")
         self.assertNotIn("content_scripts", MANIFEST, "no script is injected by Chrome on its own; a run's tab alone is read")
 
