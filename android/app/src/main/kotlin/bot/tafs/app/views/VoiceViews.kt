@@ -140,6 +140,25 @@ fun resultArrived(before: Map<String, bot.tafs.app.kiff.RunResult.State>, now: L
     before[it.id].let { was -> was == bot.tafs.app.kiff.RunResult.State.working || was == bot.tafs.app.kiff.RunResult.State.waiting }
 }
 
+/**
+ * The runs a taf's chat has shown, by id, for Talk's Success: [read] says whether a result arrived since the last read. The chat
+ * going out of sight ([stopped]) forgets them, so a run that finished while the app was away doesn't bounce Talk on return: the
+ * first read back only sets what's shown.
+ */
+class RunsSeen {
+  private var seen = emptyMap<String, bot.tafs.app.kiff.RunResult.State>()
+
+  fun read(now: List<bot.tafs.app.kiff.RunResult>): Boolean {
+    val arrived = resultArrived(seen, now)
+    seen = now.associate { it.id to it.state }
+    return arrived
+  }
+
+  fun stopped() {
+    seen = emptyMap()
+  }
+}
+
 /** The call's own colours: dark in either theme, as the design draws it (Theme's dark values). */
 private object CallLook {
   val ground = Color(0xFF141311)

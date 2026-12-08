@@ -167,6 +167,23 @@ class VoiceDesignTest {
     assertFalse("still working", resultArrived(working, listOf(run(RunResult.State.working))))
   }
 
+  @Test fun aResultThatCameWhileTheChatWasAwayDoesntBounceTalkOnReturn() {
+    fun run(id: String, state: RunResult.State) =
+      RunResult(id = id, at = "2026-12-08T05:00:00Z", session = "s1", run = id, from = "By hand", state = state, answer = "Three new mails.")
+    val seen = bot.tafs.app.views.RunsSeen()
+    assertFalse("first read", seen.read(listOf(run("result.r1", RunResult.State.working))))
+    // The app goes out of sight, the run finishes meanwhile, and the first read back only sets what's shown.
+    seen.stopped()
+    assertFalse("finished while away", seen.read(listOf(run("result.r1", RunResult.State.done))))
+    // On screen again, a run that finishes in view still bounces it.
+    assertFalse(seen.read(listOf(run("result.r1", RunResult.State.done), run("result.r2", RunResult.State.working))))
+    assertTrue("finished in view", seen.read(listOf(run("result.r1", RunResult.State.done), run("result.r2", RunResult.State.done))))
+    // Without the stop, the same finish would bounce it.
+    val stayed = bot.tafs.app.views.RunsSeen()
+    stayed.read(listOf(run("result.r1", RunResult.State.working)))
+    assertTrue(stayed.read(listOf(run("result.r1", RunResult.State.done))))
+  }
+
   @Test fun talkIsTheMascotJustAboveTheBoxNeverInIt() {
     chat()
     val talk = compose.onNodeWithTag(TALK_BUTTON)
