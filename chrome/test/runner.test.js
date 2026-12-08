@@ -147,6 +147,8 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
         // The structured read and view acts (page.js readPage, find, viewAct): what a test sets, or a small list.
         if (src.includes("TafsPage.readPage")) {
           calls.push(["page", "readPage"]);
+          // A send the page tries while it's read back: the listeners hear it only if the fence is still up.
+          for (const d of c.blockedOnRead || []) for (const x of c.webRequest.onErrorOccurred.added) x.f(d);
           return [{ result: c.tree || { read_id: "rt_" + calls.length, url: tabs.get(o.target.tabId), title: "t", tree: [{ ref: "e0", role: "combobox", name: "Sort", act: "select" }, { ref: "e1", role: "link", name: "Next", url: "https://shop.example/2", act: "link" }, { ref: "e2", role: "button", name: "Buy", }] } }];
         }
         if (src.includes("TafsPage.find")) return [{ result: { read_id: "rt_f" + calls.length, matches: [] } }];
@@ -159,6 +161,7 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
         }
         if (src.includes("TafsPage.read")) {
           calls.push(["page", "read"]);
+          for (const d of c.blockedOnRead || []) for (const x of c.webRequest.onErrorOccurred.added) x.f(d);
           if (shown === "unreadable") throw new Error("Frame with ID 0 was removed.");
           return [{ result: pageFor(tabs.get(o.target.tabId)) }];
         }
@@ -3340,6 +3343,15 @@ test("a view act listens to blocked requests only while it runs, with no extraIn
   assert.equal(c.webRequest.onErrorOccurred.added.length, 0, "every listener removed with the act");
 });
 
+test("a view act's fence stays up through its read-back: a send the page tries then answers sent_data", async () => {
+  const c = fakeChrome();
+  const { r, read } = await viewRun(c);
+  c.blockedOnRead = [{ url: "https://shop.example/track", method: "POST", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }];
+  const out = await r.handle(view(read, { ref: "e0", kind: "select", choose: "Price" }));
+  assert.equal(out.error && out.error.code, "sent_data");
+  assert.equal(c.webRequest.onErrorOccurred.added.length, 0, "lifted after");
+});
+
 test("a send the fence stopped, to the shop or to a payment host, answers sent_data; a tracker's beacon doesn't fail the act", async () => {
   const blocked = (url, method = "POST") => ({ url, method, error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 });
   for (const [d, code] of [
@@ -3457,6 +3469,35 @@ test("a send the fence stopped during an act fails it with sent_data; a tracker'
     const out = await r.handle(fencedAct(read, { kind: "fill", ref: "f1", value: "boots" }));
     assert.equal(out.error && out.error.code, code, d.url + " " + (d.method || d.type));
     assert.equal(c.webRequest.onErrorOccurred.added.length, 0, "lifted after a failed act too");
+  }
+});
+
+test("an act's fence ends once its page has loaded: a send the page tries while it's read back, after the lift, isn't sent_data", async () => {
+  // docs/chrome.md, "What it doesn't catch": a page that sends on a timer past the act's wait isn't fenced.
+  const c = fakeChrome();
+  const { r, read } = await actRun(c);
+  c.blockedOnRead = [{ url: "https://shop.example/suggest", method: "POST", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }];
+  const out = await r.handle(fencedAct(read, { kind: "fill", ref: "f1", value: "boots" }));
+  assert.equal(out.error, undefined, JSON.stringify(out.error));
+  assert.equal(fenceUps(c).length, 1, "the act was fenced");
+  const lifted = c.calls.findLastIndex((x) => x[0] === "dnr" && x[1].removeRuleIds && !x[1].addRules);
+  const readBack = c.calls.findLastIndex((x) => x[0] === "page" && x[1] === "read");
+  assert.ok(lifted >= 0 && lifted < readBack, "lifted before the act's page is read back");
+});
+
+test("a fence that can't be put up fails its act, and both of its listeners are removed", async () => {
+  for (const kind of ["act", "view"]) {
+    const c = fakeChrome();
+    const { r, read } = kind === "act" ? await actRun(c) : await viewRun(c);
+    const update = c.declarativeNetRequest.updateSessionRules;
+    c.declarativeNetRequest.updateSessionRules = async (o) => {
+      if (o.addRules && o.addRules.some((x) => x.priority === 10)) throw new Error("rule limit reached");
+      return update(o);
+    };
+    const out = await r.handle(kind === "act" ? fencedAct(read, { kind: "fill", ref: "f1", value: "boots" }) : view(read, { ref: "e0", kind: "select", choose: "Price" }));
+    assert.ok(out.error, kind + ": failed");
+    assert.ok(!c.calls.some((x) => x[0] === "page" && (x[1] === "act start" || x[1] === "viewAct")), kind + ": the page was never touched");
+    assert.equal(c.webRequest.onErrorOccurred.added.length, 0, kind + ": no listener left");
   }
 });
 

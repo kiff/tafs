@@ -986,8 +986,9 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
 Every act that doesn't submit runs under the send fence a view act runs under ([View acts](#view-acts): the tab's requests
 but GET and HEAD, its site's service worker's, and any new WebSocket are blocked while it runs, and a send it stopped to the
 run's sites or a payment host answers `sent_data`). So filling a search box, picking an option, ticking a box, scrolling,
-going back, or pressing an arrow key or Escape can't send anything a page's own script would send on `input` or `change`.
-A step the fence fails is never run again as one that submits. The fence is lifted when the act's page has loaded.
+going back, or pressing an arrow key or Escape can't send, while the act and its load run, anything a page's own script
+would send on `input` or `change`. A step the fence fails is never run again as one that submits. The fence is lifted when
+the act's page has loaded: about 1.6 seconds after an act that stays on its page (a view act's after its page is read back).
 
 - **What submits is the page's to say, never the step's** (vectors/browser-acts.json, which planque's hosted browser reads
   too):
@@ -1015,7 +1016,9 @@ A step the fence fails is never run again as one that submits. The fence is lift
 - **What it doesn't catch:** the submit words are English, German, French, Spanish and Japanese only. A control named
   only in another language ("Odeslat", "Wyślij") that isn't a form's submit and sends by a script's GET reads as not
   submitting, and runs fenced as a write. The fence still stops any POST, body or websocket it makes; a GET with the data
-  in its address gets through. The vector's `notes` say the same.
+  in its address gets through. And the fence covers an act and its load, not the time between steps: a page that sends
+  later, on a timer or with a delayed save of what a fill typed, isn't stopped, and the step isn't failed. The vector's
+  `notes` say both.
 
 ## Masking
 

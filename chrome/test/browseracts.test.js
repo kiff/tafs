@@ -69,6 +69,7 @@ for (const m of VECTOR.marks) {
       const control = read.controls.find((c) => c.label === m.control);
       assert.ok(control, "no control " + m.control + " in " + JSON.stringify(read.controls));
       assert.equal(control.submits, m.submits);
+      if (m.places_order !== undefined) assert.equal(control.places_order === true, m.places_order, "places_order");
     } else {
       const field = read.fields.find((f) => f.label === m.field);
       assert.ok(field, "no field " + m.field + " in " + JSON.stringify(read.fields));
