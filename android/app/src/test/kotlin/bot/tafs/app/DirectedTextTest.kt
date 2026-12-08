@@ -1,6 +1,7 @@
 package bot.tafs.app
 
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -89,5 +90,29 @@ class DirectedTextTest {
     assertEquals(listOf(TextDirection.Rtl), out.paragraphStyles.map { it.item.textDirection })
     val own = AnnotatedString("x", paragraphStyles = listOf(AnnotatedString.Range(androidx.compose.ui.text.ParagraphStyle(textAlign = TextAlign.Center), 0, 1)))
     assertEquals(own, directed(own, LayoutDirection.Rtl, TextAlign.Start))
+  }
+
+  /**
+   * Links and annotations come through whole, on both screen directions: a taf's answer links (`MarkdownText`), the welcome's
+   * Terms and Privacy, sign-in and the key sheet build linked text and draw it through the app's Text. Fails when `directed`
+   * rebuilds the string from its spans alone (every link dropped, so a tap did nothing).
+   */
+  @Test fun linksAndAnnotationsStay() {
+    val linked = AnnotatedString.Builder().apply {
+      append("اقرأ ")
+      pushLink(LinkAnnotation.Url("https://tafs.bot/terms")); append("Terms"); pop()
+      append("\n")
+      pushLink(LinkAnnotation.Clickable("answer-link") {}); append("open"); pop()
+      append(" ")
+      pushStringAnnotation("tag", "value"); append("x"); pop()
+    }.toAnnotatedString()
+    for (screen in listOf(LayoutDirection.Rtl, LayoutDirection.Ltr)) {
+      val out = directed(linked, screen, TextAlign.Start)
+      assertEquals("$screen: the text", linked.text, out.text)
+      assertEquals("$screen: links", linked.getLinkAnnotations(0, linked.length), out.getLinkAnnotations(0, out.length))
+      assertEquals("$screen: string annotations", linked.getStringAnnotations(0, linked.length), out.getStringAnnotations(0, out.length))
+      assertEquals("$screen: spans", linked.spanStyles, out.spanStyles)
+      assertEquals("$screen: one style per paragraph", 2, out.paragraphStyles.size)
+    }
   }
 }

@@ -98,7 +98,8 @@ fun Text(
 /**
  * [text] with a [ParagraphStyle] over each paragraph (split at bidi class B, as the flow counts them): its direction by the one
  * rule on a [screen] that reads right to left, and the screen's side for a line laid out at its start or end ([align]). The
- * characters, and any span, are left exactly as they are. Text that already sets its own paragraph styles is left to them.
+ * characters, and any span, link or annotation, are left exactly as they are. Text that already sets its own paragraph styles is
+ * left to them.
  */
 fun directed(text: AnnotatedString, screen: LayoutDirection, align: TextAlign): AnnotatedString {
   if (text.isEmpty() || text.paragraphStyles.isNotEmpty()) return text
@@ -130,7 +131,9 @@ fun directed(text: AnnotatedString, screen: LayoutDirection, align: TextAlign): 
     i += n
   }
   if (start < plain.length) paragraph(start, plain.length, plain.substring(start))
-  return AnnotatedString(plain, text.spanStyles, styles)
+  // The input stays whole (its spans, links, string and other annotations) and only the paragraph styles are added: a rebuilt
+  // string would keep spans alone, and a link in an answer, the welcome's Terms or sign-in would no longer open.
+  return AnnotatedString.Builder(text).apply { styles.forEach { addStyle(it.item, it.start, it.end) } }.toAnnotatedString()
 }
 
 /** U+200F, as [directed] opens a marked paragraph with it, written as its code so no raw direction character sits in the source. */
