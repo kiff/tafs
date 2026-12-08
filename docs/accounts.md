@@ -105,7 +105,8 @@ to 30 days ([data.md](data.md)). The screen asks for **Allow**, or **Not now**.
 - **Version 4, the text and pictures of websites.** Version 4's line on what's sent names the text of websites a taf
   or Coach opens, beside their pictures: the text was read under 3 too, so nothing more is sent. A yes at 3 still
   counts and still allows pictures; it is shown its own lines and `ai_consent_whats_new_v3` ("Said more clearly…")
-  once. A yes at 2 is shown version 2's lines and the pictures what's-new, as before.
+  once. A yes at 2 is shown version 2's lines and the pictures what's-new, which now ends by
+  saying the AI already reads the text of those websites.
 - **The account's picture yes.** The first yes at 3 from someone who manages its tafs is kept beside the account's
   first yes (`accountPicturesYes`). It counts while that person's yes is at 3 and they're on the account; otherwise
   the next yes at 3 a manager gives takes its place. A browser connection that sends pictures (`look` on its grant in
