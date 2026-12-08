@@ -11084,7 +11084,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     const trial = trials[i];
     const versions = versionsOf[i]?.versions ?? [];
     const together = versions.filter((x) => x.live).map((x) => (x.cards ?? []).map((c) => c.id));
-    const card = summary(cards.get(t.kiffAgent) ?? [], langOf(event), together);
+    // Whether it ever had a Card, so an app never draws a taf with no Card at all as a revoked one.
+    const card = { ...summary(cards.get(t.kiffAgent) ?? [], langOf(event), together), issued: everCarded.has(t.kiffAgent) };
     // Its last change: its newest version (a Card or a setting changes it), else when it was made.
     const lastChange = [t.created, ...versions.map((x) => x.created)].filter((x) => !Number.isNaN(Date.parse(x ?? ""))).sort().at(-1);
     const held = waiting.get(t.kiffAgent) ?? 0;
@@ -11147,7 +11148,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   });
   // Apps from before setting_up read the same tafs from others, as they drew them there (Android 77, iPhone and iPad).
   const others = settingUp.map((t) => {
-    const card = summary(cards.get(t.kiff_agent) ?? [], langOf(event));
+    const card = { ...summary(cards.get(t.kiff_agent) ?? [], langOf(event)), issued: everCarded.has(t.kiff_agent) };
     const held = waiting.get(t.kiff_agent) ?? 0;
     return { id: null, name: t.name, job: null, kiff_agent: t.kiff_agent, status: null, next_run: null, last_run: null, color: t.color, state: stateOf(card, held, null), waiting: held, card, ...(t.finish ? { finish: t.finish } : {}) };
   });

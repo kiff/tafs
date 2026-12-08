@@ -120,7 +120,8 @@
                 }
               }
             }
-          ]
+          ],
+          "issued": true
         },
         "work": {
           "status": "idle",
