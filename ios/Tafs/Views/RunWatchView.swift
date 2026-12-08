@@ -1,10 +1,10 @@
 import SwiftUI
 import UIKit
 
-/// Watching a run, behind `on` (off in every build): customers don't reach it until the page masking it relies on is live
-/// in the hosted browser and the owner's Chrome. Until then the taf's setup doesn't offer Watch the run.
+/// Watching a run, behind `on`: on, as planque's watch is (`PLANQUE_WATCH`, planque#642: the covered picture of the latest
+/// step, never a payment page, nothing kept). Off again, the taf's setup doesn't offer Watch the run.
 enum RunWatch {
-    static let on = false
+    static let on = true
 
     /// Whether the taf's setup offers Watch the run on a connection: only while `on`, only for a connection in planque's
     /// hosted browser, only on KIFF, and only to whoever manages the taf (planque refuses anyone else).
