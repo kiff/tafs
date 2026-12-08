@@ -56,6 +56,19 @@ describe("the Infra workflow's role", () => {
     expect(allows(infra, "secretsmanager:GetSecretValue")).toEqual([]);
   });
 
+  it("opens no new way into the functions, and runs no code on them but the Runtime workflow's", () => {
+    // A permission or a URL is added only in a person's run (infra/aws.sh adds one only when missing).
+    for (const a of ["lambda:AddPermission", "lambda:CreateFunctionUrlConfig", "lambda:UpdateFunctionUrlConfig"]) {
+      expect(allows(infra, a), a).toEqual([]);
+      expect(denies(infra, a), a).toBe(true);
+    }
+    // No layer on a function made or changed: code that never went through the Runtime workflow.
+    const layers = infra.Statement.find((s) => s.Sid === "NoLayers")!;
+    expect(layers.Effect).toBe("Deny");
+    expect(list(layers.Action).sort()).toEqual(["lambda:CreateFunction", "lambda:UpdateFunctionConfiguration"]);
+    expect(layers.Condition).toEqual({ "ForAnyValue:StringLike": { "lambda:Layer": "*" } });
+  });
+
   it("touches only tafs's own names", () => {
     for (const s of infra.Statement.filter((x) => x.Effect === "Allow")) {
       for (const r of list(s.Resource)) {
@@ -97,6 +110,13 @@ describe("the Infra workflow", () => {
     expect(workflow).toContain("role-to-assume: ${{ secrets.AWS_INFRA_ROLE }}");
     expect(workflow).toContain("infra/aws.sh live.zip");
     expect(workflow).not.toMatch(/npm (ci|run)/);
+  });
+  it("adds a function's permission only when it's missing, so a missing one is a person's run", () => {
+    const script = readFileSync(new URL("../../infra/aws.sh", import.meta.url), "utf8");
+    const adds = script.split("\n").filter((l) => l.includes("aws lambda add-permission"));
+    expect(adds.length).toBe(5);
+    for (const l of adds) expect(l, l).toMatch(/^has_permission "\$S?FN" [a-z-]+ \|\| aws lambda add-permission/);
+    expect(script).not.toMatch(/add-permission[^\n]*\n[^\n]*\|\| true/);
   });
   it("trusts that environment alone, from GitHub's audience", () => {
     expect(setup).toContain('"token.actions.githubusercontent.com:aud":"sts.amazonaws.com","token.actions.githubusercontent.com:sub":"$SUB:environment:infra"');

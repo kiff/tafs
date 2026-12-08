@@ -77,6 +77,12 @@ REPO_SUB=repo:kiff@2176846/tafs@1418264001
 ZIP=${1:?usage: infra/aws.sh lambda.zip}
 aws() { command aws --region "$REGION" "$@"; }
 data() { command aws --region "$DATA_REGION" "$@"; }
+# A permission on a function, added only when it's missing: the Infra workflow may never add one, so a missing one is a
+# person's run, and says so.
+has_permission() {
+  aws lambda get-policy --function-name "$1" --query Policy --output text 2>/dev/null | jq -e --arg s "$2" 'any(.Statement[]; .Sid == $s)' >/dev/null
+}
+needs_person() { echo "$1 is missing: run infra/aws.sh as a person to add it (the Infra workflow can't)" >&2; exit 1; }
 # A role's boundary (infra/github-infra.sh), when a person has made it: every role made from then on carries its own.
 boundary_args() { local arn="arn:aws:iam::$ACCOUNT:policy/$1"; aws iam get-policy --policy-arn "$arn" >/dev/null 2>&1 && echo "--permissions-boundary $arn"; }
 # A role's trust, written only when it differs: the Infra workflow may never change a trust, so an unchanged one is left
@@ -291,14 +297,14 @@ if ! URL=$(aws lambda get-function-url-config --function-name "$FN" --query Func
   URL=$(aws lambda create-function-url-config --function-name "$FN" --auth-type NONE --query FunctionUrl --output text)
   echo "created the function URL"
 fi
-aws lambda add-permission --function-name "$FN" --statement-id public-url --action lambda:InvokeFunctionUrl \
-  --principal '*' --function-url-auth-type NONE >/dev/null 2>&1 || true
+has_permission "$FN" public-url || aws lambda add-permission --function-name "$FN" --statement-id public-url --action lambda:InvokeFunctionUrl \
+  --principal '*' --function-url-auth-type NONE >/dev/null || needs_person "$FN's public-url permission"
 # Since 2025 a public URL also needs lambda:InvokeFunction, limited to calls made
 # through the URL. AWS CLI 2.31 has no --invoked-via-function-url; on an older
 # CLI, add it with the SDK's AddPermission and InvokedViaFunctionUrl: true.
-aws lambda add-permission --function-name "$FN" --statement-id public-url-invoke --action lambda:InvokeFunction \
-  --principal '*' --invoked-via-function-url >/dev/null 2>&1 \
-  || echo "add the URL-only InvokeFunction permission by hand (see the comment above)" >&2
+has_permission "$FN" public-url-invoke || aws lambda add-permission --function-name "$FN" --statement-id public-url-invoke --action lambda:InvokeFunction \
+  --principal '*' --invoked-via-function-url >/dev/null \
+  || needs_person "$FN's URL-only InvokeFunction permission (see the comment above)"
 
 # The streaming function (kiff/tafs#60): the same code and role, one route
 # (POST /v1/tafs/{id}/messages/stream), and a URL that streams. A run can take
@@ -325,11 +331,11 @@ if ! STREAM_URL=$(aws lambda get-function-url-config --function-name "$SFN" --qu
     --query FunctionUrl --output text)
   echo "created the streaming function URL"
 fi
-aws lambda add-permission --function-name "$SFN" --statement-id public-url --action lambda:InvokeFunctionUrl \
-  --principal '*' --function-url-auth-type NONE >/dev/null 2>&1 || true
-aws lambda add-permission --function-name "$SFN" --statement-id public-url-invoke --action lambda:InvokeFunction \
-  --principal '*' --invoked-via-function-url >/dev/null 2>&1 \
-  || echo "add the URL-only InvokeFunction permission to $SFN by hand (see above)" >&2
+has_permission "$SFN" public-url || aws lambda add-permission --function-name "$SFN" --statement-id public-url --action lambda:InvokeFunctionUrl \
+  --principal '*' --function-url-auth-type NONE >/dev/null || needs_person "$SFN's public-url permission"
+has_permission "$SFN" public-url-invoke || aws lambda add-permission --function-name "$SFN" --statement-id public-url-invoke --action lambda:InvokeFunction \
+  --principal '*' --invoked-via-function-url >/dev/null \
+  || needs_person "$SFN's URL-only InvokeFunction permission (see above)"
 
 # The deploy role, for kiff/tafs main only: it updates both functions' code,
 # and invokes tafs-cloud directly (never its URL) for the definitions upgrade
@@ -415,8 +421,8 @@ aws iam put-role-policy --role-name "$RELEASE_ROLE" --policy-name read-upload-ke
 # would run each sweep twice.
 aws events put-rule --name tafs-cloud-deletions --schedule-expression "rate(5 minutes)" --state ENABLED >/dev/null
 RULE_ARN=$(aws events describe-rule --name tafs-cloud-deletions --query Arn --output text)
-aws lambda add-permission --function-name "$FN" --statement-id deletions-sweep --action lambda:InvokeFunction \
-  --principal events.amazonaws.com --source-arn "$RULE_ARN" >/dev/null 2>&1 || true
+has_permission "$FN" deletions-sweep || aws lambda add-permission --function-name "$FN" --statement-id deletions-sweep --action lambda:InvokeFunction \
+  --principal events.amazonaws.com --source-arn "$RULE_ARN" >/dev/null || needs_person "the tick's permission on $FN"
 TICK_TARGETS=""
 for g in tick-1 tick-2 tick-3 tick-4 tick-5; do
   TICK_TARGETS="$TICK_TARGETS${TICK_TARGETS:+,}{\"Id\":\"tafs-cloud-$g\",\"Arn\":\"$FN_ARN\",\"Input\":\"{\\\"sweep\\\":\\\"$g\\\"}\"}"

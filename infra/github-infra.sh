@@ -64,6 +64,31 @@ boundary() {
 boundary tafs-lambda-boundary "$(tafs_lambda_boundary "$REGION" "$ACCOUNT" "$READS")"
 boundary tafs-deploy-boundary "$(tafs_deploy_boundary "$REGION" "$ACCOUNT")"
 boundary tafs-release-boundary "$(tafs_release_boundary "$REGION" "$ACCOUNT" "$UPLOAD_KEY")"
+# Every action a role's live policies allow, inline and attached (the function's role has AWS's basic execution role).
+live_actions() {
+  local r=$1 p v
+  {
+    for p in $(aws iam list-role-policies --role-name "$r" --query 'PolicyNames[]'); do
+      aws iam get-role-policy --role-name "$r" --policy-name "$p" --query PolicyDocument --output json
+    done
+    for p in $(aws iam list-attached-role-policies --role-name "$r" --query 'AttachedPolicies[].PolicyArn'); do
+      v=$(aws iam get-policy --policy-arn "$p" --query Policy.DefaultVersionId)
+      aws iam get-policy-version --policy-arn "$p" --version-id "$v" --query PolicyVersion.Document --output json
+    done
+  } | jq -s -r '[.[].Statement[] | select(.Effect == "Allow") | (.Action | if type == "array" then .[] else . end)] | unique[]'
+}
+# A boundary that would take away an action the role uses today breaks it at once: refused, with what's missing.
+for pair in tafs-cloud-lambda:tafs-lambda-boundary tafs-github-deploy:tafs-deploy-boundary tafs-android-release:tafs-release-boundary; do
+  r=${pair%%:*} b="arn:aws:iam::$ACCOUNT:policy/${pair#*:}"
+  v=$(aws iam get-policy --policy-arn "$b" --query Policy.DefaultVersionId)
+  covered=$(aws iam get-policy-version --policy-arn "$b" --version-id "$v" --query PolicyVersion.Document --output json |
+    jq -r '[.Statement[] | select(.Effect == "Allow") | (.Action | if type == "array" then .[] else . end)] | unique[]')
+  missing=$(comm -23 <(live_actions "$r" | sort -u) <(sort -u <<<"$covered"))
+  if [ -n "$missing" ]; then
+    echo "role $r uses actions ${pair#*:} doesn't allow, so it isn't put on: $(tr '\n' ' ' <<<"$missing")" >&2
+    exit 1
+  fi
+done
 for pair in tafs-cloud-lambda:tafs-lambda-boundary tafs-github-deploy:tafs-deploy-boundary tafs-android-release:tafs-release-boundary; do
   r=${pair%%:*} b="arn:aws:iam::$ACCOUNT:policy/${pair#*:}"
   if [ "$(aws iam get-role --role-name "$r" --query Role.PermissionsBoundary.PermissionsBoundaryArn)" != "$b" ]; then

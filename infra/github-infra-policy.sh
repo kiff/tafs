@@ -22,7 +22,8 @@ tafs_lambda_boundary() {
   cat <<POLICY
 {"Version":"2012-10-17","Statement":[
  {"Sid":"Logs","Effect":"Allow","Action":["logs:CreateLogGroup","logs:CreateLogStream","logs:PutLogEvents"],
-  "Resource":["arn:aws:logs:$region:$account:log-group:/aws/lambda/tafs-cloud:*","arn:aws:logs:$region:$account:log-group:/aws/lambda/tafs-cloud-stream:*"]},
+  "Resource":["arn:aws:logs:$region:$account:log-group:/aws/lambda/tafs-cloud","arn:aws:logs:$region:$account:log-group:/aws/lambda/tafs-cloud:*",
+   "arn:aws:logs:$region:$account:log-group:/aws/lambda/tafs-cloud-stream","arn:aws:logs:$region:$account:log-group:/aws/lambda/tafs-cloud-stream:*"]},
  {"Sid":"NamesTable","Effect":"Allow","Action":["dynamodb:GetItem","dynamodb:PutItem","dynamodb:UpdateItem","dynamodb:DeleteItem","dynamodb:Scan"],
   "Resource":"arn:aws:dynamodb:$region:$account:table/tafs-cloud-names"},
  {"Sid":"AgentsByItsUrl","Effect":"Allow","Action":"lambda:InvokeFunctionUrl","Resource":"arn:aws:lambda:$region:$account:function:agents",
@@ -71,7 +72,10 @@ POLICY
 # it carries its own boundary. A run may attach one managed policy, AWS's
 # AWSLambdaBasicExecutionRole, to the function's role alone. It can't change a role's
 # trust (infra/aws.sh leaves an unchanged trust alone; a changed one is a person's),
-# put or remove a boundary, write a boundary, or touch its own role. It may pass only
+# put or remove a boundary, write a boundary, or touch its own role. Nor can it open a new
+# way into the functions (a permission, a URL) or run code on them the Runtime workflow
+# didn't deploy (a layer): infra/aws.sh adds a missing permission or URL only in a
+# person's run. It may pass only
 # the function's role, and only to Lambda. GitHub's OIDC provider it may read, never
 # make or change. It reads no secret's value: it describes only the secrets infra/aws.sh
 # names in a policy (DESCRIBES, a JSON array of ARNs: the function's reads and the upload
@@ -106,8 +110,11 @@ infra_role_policy() {
    "iam:DetachRolePolicy","iam:DeleteRolePolicy","iam:DeleteRole","iam:CreateOpenIDConnectProvider","iam:UpdateOpenIDConnectProviderThumbprint",
    "iam:AddClientIDToOpenIDConnectProvider","iam:DeleteOpenIDConnectProvider"],"Resource":"*"},
  {"Sid":"TheFunctions","Effect":"Allow","Action":["lambda:GetFunction","lambda:GetFunctionConfiguration","lambda:CreateFunction","lambda:UpdateFunctionCode",
-   "lambda:UpdateFunctionConfiguration","lambda:GetFunctionUrlConfig","lambda:CreateFunctionUrlConfig","lambda:AddPermission","lambda:GetPolicy","lambda:TagResource"],
+   "lambda:UpdateFunctionConfiguration","lambda:GetFunctionUrlConfig","lambda:GetPolicy","lambda:TagResource"],
   "Resource":["$fn:tafs-cloud","$fn:tafs-cloud-stream"]},
+ {"Sid":"NoLayers","Effect":"Deny","Action":["lambda:CreateFunction","lambda:UpdateFunctionConfiguration"],"Resource":"*",
+  "Condition":{"ForAnyValue:StringLike":{"lambda:Layer":"*"}}},
+ {"Sid":"NoNewWayIn","Effect":"Deny","Action":["lambda:AddPermission","lambda:CreateFunctionUrlConfig","lambda:UpdateFunctionUrlConfig"],"Resource":"*"},
  {"Sid":"TheConsentSweepAtDeploy","Effect":"Allow","Action":"lambda:InvokeFunction","Resource":"$fn:tafs-cloud"},
  {"Sid":"AgentsUrls","Effect":"Allow","Action":"lambda:GetFunctionUrlConfig","Resource":["$fn:agents","$fn:agents-kiffalerts"]},
  {"Sid":"TheNamesTable","Effect":"Allow","Action":["dynamodb:DescribeTable","dynamodb:CreateTable","dynamodb:TagResource","dynamodb:UpdateTimeToLive",
