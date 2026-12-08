@@ -1005,6 +1005,14 @@ A step the fence fails is never run again as one that submits. The fence is lift
   another host. Spaces are folded, and case is kept. A step that names none of the three is checked by planque alone.
 - **What it costs:** a page that loads more of itself with a send (a list that posts to its own site as you scroll, a
   search that suggests by POST) fails the act with `sent_data`. The taf then reads the page as it is, or hands it over.
+  Every act kind stays fenced, scroll and back too: a send while you scroll can carry what was filled before it. The run
+  counts the steps that failed this way by act kind (`sent_data` in the run's state, for the whole run, where the step
+  log keeps its last 50), so a site where the fence hurts shows. An exception would be for that site's read, never for
+  a whole act kind.
+- **What it doesn't catch:** the submit words are English, German, French, Spanish and Japanese only. A control named
+  only in another language ("Odeslat", "Wyślij") that isn't a form's submit and sends by a script's GET reads as not
+  submitting, and runs fenced as a write. The fence still stops any POST, body or websocket it makes; a GET with the data
+  in its address gets through. The vector's `notes` say the same.
 
 ## Masking
 

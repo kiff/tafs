@@ -3490,6 +3490,28 @@ test("a step whose own words aren't the page's answers label_mismatch, and nothi
   }
 });
 
+test("the run counts each step the fence failed with sent_data by its act kind, past the step log's last 50", async () => {
+  const c = fakeChrome();
+  const { r, read } = await actRun(c);
+  const post = { url: "https://shop.example/suggest", method: "POST", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 };
+  for (const [act, sent] of [
+    // A passing act between them, as three failures in a row pause the run.
+    [{ kind: "fill", ref: "f1", value: "boots" }, true],
+    [{ kind: "fill", ref: "f1", value: "hats" }, false],
+    [{ kind: "click", ref: "c1" }, true],
+    [{ kind: "fill", ref: "f1", value: "caps" }, false],
+    [{ kind: "fill", ref: "f1", value: "shoes" }, true],
+  ]) {
+    c.blocked = sent ? [post] : [];
+    const out = await r.handle(fencedAct(read, act));
+    assert.equal(out.error && out.error.code, sent ? "sent_data" : undefined, JSON.stringify(act));
+  }
+  for (let i = 0; i < 50; i += 1) await r.handle(step({ id: "rd" + i, op: "read" }));
+  const [run] = r.state();
+  assert.deepEqual(run.sent_data, { fill: 2, click: 1 });
+  assert.ok(!run.steps.some((x) => x.error === "sent_data"), "the step log no longer holds them");
+});
+
 test("back goes under the send fence, and a send it stopped answers sent_data", async () => {
   const c = fakeChrome();
   c.net = () => ({ status: 200, loads: [] });

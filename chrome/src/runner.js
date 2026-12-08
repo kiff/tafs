@@ -585,11 +585,18 @@ export class Runner {
       stopped: r.stopped,
       hand: this.handOpen(r) ? { id: r.hand.id, words: r.hand.words, ref: r.hand.ref !== undefined, checkout: r.hand.checkout || null } : null,
       steps: r.steps.slice(-50),
+      sent_data: { ...r.sentData },
     }));
   }
 
   record(run, entry) {
     run.steps.push({ at: Date.now(), ...entry });
+    // What the send fence cost, by act kind: a step it failed with sent_data counts for its kind, the whole run long, so a
+    // site where fencing a kind hurts shows. The step log keeps only its last 50.
+    if (entry.error === "sent_data") {
+      const kind = entry.kind || entry.op;
+      run.sentData[kind] = (run.sentData[kind] || 0) + 1;
+    }
     // The run's site is the run's own page's: a step that reached one. A refused move names where the page tried to go, not
     // where the run is, so it leaves the site as it was (0.2.17).
     if (entry.url && !entry.error) {
@@ -1117,6 +1124,7 @@ export class Runner {
         last: null, // the last act, the read it was planned from and the page it answered with
         at: this.now(), // when its last step began or ended
         steps: [],
+        sentData: {}, // act kind (or op, for a view) → how many steps the send fence failed with sent_data
         site: "",
       };
       this.runs.set(run.id, run);
