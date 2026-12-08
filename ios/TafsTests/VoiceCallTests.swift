@@ -140,7 +140,7 @@ final class VoiceCallTests: XCTestCase {
     }
 
     /// A taf's chat read says whether Talk can be drawn on it (`voice.available`): false, or sent but unreadable, hides it
-    /// (as on Android); absent (a tafs cloud from before it) leaves the account's answer to decide.
+    /// (as on Android); absent reads as nil, which draws no Talk either (docs/voice.md).
     func testTheChatReadSaysWhetherTalkCanBeDrawn() async throws {
         let cloud = stubbedCloud()
         for (body, want) in [(#"{"messages":[],"voice":{"available":false,"why":"coach"}}"#, false as Bool?),
@@ -152,7 +152,9 @@ final class VoiceCallTests: XCTestCase {
             XCTAssertEqual(thread.voiceAvailable, want, body)
         }
         let chat = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/TafChatView.swift"), encoding: .utf8)
-        XCTAssertTrue(chat.contains("model.chatStates[tafID]?.voiceAvailable != false"), "Talk isn't drawn where tafs cloud says no")
+        XCTAssertTrue(chat.contains("model.chatStates[tafID]?.voiceAvailable == true || Screenshots.voice"),
+                      "Talk is drawn only where the chat's read says yes; none, or not read yet, draws none")
+        XCTAssertFalse(chat.contains("voiceAvailable != false"))
     }
 
     func testARefusedStartShowsTafsCloudsLineAndOpensNothing() async throws {
@@ -189,6 +191,31 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertNil(voice.call)
         XCTAssertNil(voice.read)
         XCTAssertFalse(voice.busy)
+    }
+
+    /// A start that lands while the app is off screen opens nothing: no socket, no microphone (Android's
+    /// `aStartThatLandsOffScreenOpensNothing`).
+    func testAStartThatLandsOffScreenOpensNothing() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/me/voice"] = (200, try part("voice-call", "consent_given"))
+        StubProtocol.responses["POST /v1/tafs/taf_1/voice/session"] = (200, #"{"call":"c1","url":"wss://voice.test/v1/call","ticket":"t","voice_session":"vs","max_seconds":600,"day_left_seconds":1800}"#)
+        let dialer = Dialer()
+        let voice = VoiceCalls(cloud: { cloud }, dialer: { dialer }, audio: { Sound() }, microphone: { true }, language: { "en" })
+        await voice.load()
+        StubProtocol.holdOnce = "POST /v1/tafs/taf_1/voice/session"
+        let talking = Task { await voice.talk(cloudID: "taf_1", name: "Day assistant") }
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            DispatchQueue.global().async { StubProtocol.arrived.wait(); done.resume() }
+        }
+        voice.onScreen = false
+        StubProtocol.release.signal()
+        await talking.value
+        XCTAssertTrue(dialer.dialed.isEmpty, "nothing dialled off screen")
+        XCTAssertNil(voice.call)
+        XCTAssertFalse(voice.busy)
+        // The app sets it from its scene phase.
+        let app = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/TafsApp.swift"), encoding: .utf8)
+        XCTAssertTrue(app.contains("model.voice.onScreen = phase == .active"))
     }
 
     func testAMicrophoneRefusedStartsNothing() async throws {
@@ -372,5 +399,9 @@ final class VoiceCallTests: XCTestCase {
         let chat = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/TafChatView.swift"), encoding: .utf8)
         XCTAssertTrue(chat.contains("face: talkSuccess ? .success : TalkButton.face("))
         XCTAssertTrue(chat.contains("MascotTiming.bounceDuration"))
+        // A result that came while the app was away shows none: nothing bounces until the first read back sets what was shown.
+        XCTAssertTrue(chat.contains("if phase != .active { awayUntilRead = true }"))
+        XCTAssertTrue(chat.contains("guard !awayUntilRead else { return }"))
+        XCTAssertTrue(chat.contains("shownResults = model.chatStates[tafID]?.results ?? []\n                    awayUntilRead = false"))
     }
 }

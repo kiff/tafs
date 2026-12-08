@@ -89,6 +89,8 @@ struct TafsApp: App {
         #endif
         .onChange(of: scenePhase) { phase in
             if phase == .background { wasAway = true }
+            // A call's start that lands while the app is away opens nothing (docs/voice.md).
+            model.voice.onScreen = phase == .active
             // The approval window this phone holds closes as the app leaves (kiff/tafs#494); back on
             // screen, KIFF's words for a window still held are read again.
             if phase == .background { model.wentToBackground() }

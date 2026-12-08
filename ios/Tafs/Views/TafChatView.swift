@@ -46,6 +46,8 @@ struct TafChatView: View {
     @State private var talkSuccess = false
     /// The results this chat last showed, to tell a result that just arrived done from one first seen done.
     @State private var shownResults: [TafsCloud.RunResult]?
+    /// The app left the screen, and the chat isn't read again yet: no result bounces Talk until it is.
+    @State private var awayUntilRead = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -64,8 +66,9 @@ struct TafChatView: View {
                 }
                 // Talk to the taf (docs/voice.md, pick F): the mascot's bubble above the box, at its top right. The call
                 // goes to tafs cloud's id for the taf, as its chat's reads send it.
-                // Not where tafs cloud says this taf can't take a call (`voice.available` false); its read decides.
-                if model.chatStates[tafID]?.voiceAvailable != false,
+                // Only where this chat's read says the taf can take a call (`voice.available` true): a read with no `voice`, or
+                // a chat not read yet, draws no Talk (docs/voice.md), as on Android, Linux and Windows.
+                if model.chatStates[tafID]?.voiceAvailable == true || Screenshots.voice,
                    let cloudID = model.mode == .kiff ? model.cloudTaf(for: tafID)?.id : (Screenshots.voice ? "" : nil) {
                     HStack {
                         Spacer()
@@ -85,7 +88,16 @@ struct TafChatView: View {
         // Back in front: the thread is read once, at once, so a run that ended while the phone was away shows now, not after the
         // next wait of the slowed-down poll.
         .onChange(of: scenePhase) { phase in
-            if phase == .active { Task { await model.loadChat(tafID) } }
+            // Away, nothing bounces: a result that came while the chat was unseen shows none (docs/voice.md). The first read
+            // back sets what was shown.
+            if phase != .active { awayUntilRead = true }
+            if phase == .active {
+                Task {
+                    await model.loadChat(tafID)
+                    shownResults = model.chatStates[tafID]?.results ?? []
+                    awayUntilRead = false
+                }
+            }
         }
         .sheet(item: $reporting) { ReportAnswerSheet(answer: $0).environmentObject(model) }
         // Talking to the taf (docs/voice.md): whether calls are on and consent A, read as the chat opens. Consent A's sheet
@@ -93,6 +105,7 @@ struct TafChatView: View {
         // Talk's Success: one bounce when a result this chat showed working or waiting comes back done, then the taf's state.
         // The first read only sets what was shown, so a result first seen done never bounces.
         .onChange(of: model.chatStates[tafID]?.results ?? []) { results in
+            guard !awayUntilRead else { return }
             if let shown = shownResults, TalkButton.succeeded(before: shown, after: results) {
                 talkSuccess = true
                 DispatchQueue.main.asyncAfter(deadline: .now() + MascotTiming.bounceDuration) { talkSuccess = false }

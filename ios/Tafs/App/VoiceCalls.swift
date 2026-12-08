@@ -39,6 +39,9 @@ final class VoiceCalls: ObservableObject {
     /// Which account's calls these are: a sign-out moves it on, so an answer that comes back after it (a start, a yes, a
     /// read) is dropped, never opened or kept for the next person.
     private var generation = 0
+    /// Whether the app is on screen (the app's scene phase): a start that lands while it's away opens no microphone, as
+    /// Android's `onScreen`. No call runs unseen.
+    var onScreen = true
 
     init(cloud: @escaping () -> TafsCloud, dialer: @escaping @MainActor () -> VoiceDialer = { URLSessionVoiceDialer() },
          audio: @escaping @MainActor () -> VoiceAudio = { PhoneVoiceAudio() }, microphone: @escaping () async -> Bool = { await PhoneVoiceAudio.microphoneAllowed() },
@@ -213,7 +216,8 @@ final class VoiceCalls: ObservableObject {
         // Signed out, or another account, while the start was on its way: its call is never opened.
         guard gen == generation else { return }
         busy = false
-        guard started.openable else { return }
+        // Left the screen while the start was on its way: nothing is opened, so no microphone runs unseen.
+        guard onScreen, started.openable else { return }
         let session = VoiceSession(start: started, dialer: dialer(), audio: audio())
         self.session = session
         call = Call(cloudID: cloudID, name: name, state: session.state)
