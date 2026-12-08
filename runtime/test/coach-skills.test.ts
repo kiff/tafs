@@ -165,8 +165,7 @@ describe("Coach's skills, as files", () => {
       // the site didn't give (customer zero T1 on the test buyer's account: the rules offered only open and read).
       // a-browser-taf at 2,870 (@28), 8 Dec: in the owner's Chrome a search is the site's box by default, the search address
       // only in the hosted browser, a refused page said in the owner's terms, and a change asked in a taf's words drafted from
-      // the job (customer zero T1, Ask Coach on the taf's card drafted the search address again; the owner after it: a person
-      // never talks that technicality).
+      // the job (a Chrome taf's search address was refused, and asking Coach from its card drafted the same address again).
       // draft-the-card at 3,770 (@81), 8 Dec: before saying a taf has a tool, or changing only its instructions to rely on one,
       // Coach reads taf_check, and a tool closed on its Card is drafted with its opening in the same version (customer zero T1 again:
       // "already has the tools", and KIFF refused the first fill as closed).
