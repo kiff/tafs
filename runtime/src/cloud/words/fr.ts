@@ -261,7 +261,7 @@ export const fr: Words = {
   approval_sign_view_only: "Cet appareil peut seulement consulter, donc rien n'a été fait. Faites-le sur un appareil qui approuve, ou ajoutez celui-ci depuis cet appareil-là.",
   approval_sign_session: "Cette connexion ne peut pas signer pour cet appareil, donc rien n'a été fait. Il faut se reconnecter sur cet appareil.",
   approval_sign_passkey: "La connexion de cet appareil n'approuve pas avec une clé d'accès, donc rien n'a été fait. Il faut se reconnecter sur cet appareil.",
-  approval_sign_clock: "L'horloge de cet appareil a plus de 5 minutes d'écart, donc rien n'a été fait. Réglez la date et l'heure sur automatique, puis réessayez.",
+  approval_sign_clock: "Cette approbation a pris plus de 5 minutes, ou l'horloge de cet appareil n'est pas à l'heure, donc rien n'a été fait. Approuvez à nouveau. Si cela se reproduit, réglez la date et l'heure de cet appareil sur automatique.",
   approval_sign_taken: "Ceci a déjà été signé et pris en compte une fois, donc rien de plus n'a été fait.",
   approval_sign_unchecked: "KIFF n'a pas pu vérifier la signature de cet appareil pour le moment, donc rien n'a été fait. Réessayez dans un instant.",
   approval_sign_in_closed: "La connexion a été fermée. Rien n'a été connecté.",

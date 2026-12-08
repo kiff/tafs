@@ -255,7 +255,7 @@ export const zhHant: Words = {
   approval_sign_view_only: "此裝置只能檢視，因此未執行任何動作。請在可核准的裝置上操作，或從該裝置新增此裝置。",
   approval_sign_session: "此登入無法為此裝置簽署，因此未執行任何動作。請在此裝置上重新登入。",
   approval_sign_passkey: "此裝置的登入不使用密碼金鑰核准，因此未執行任何動作。請在此裝置上重新登入。",
-  approval_sign_clock: "此裝置的時鐘相差超過 5 分鐘，因此未執行任何動作。請將日期與時間設為自動更新，然後再試一次。",
+  approval_sign_clock: "這次核准超過 5 分鐘，或此裝置的時鐘不準，因此未執行任何動作。請再核准一次。如果再次發生，請將此裝置的日期與時間設為自動更新。",
   approval_sign_taken: "這份內容已簽署並收下一次，因此未再執行任何動作。",
   approval_sign_unchecked: "KIFF 剛才無法檢查此裝置的簽章，因此未執行任何動作。請稍後再試。",
   approval_sign_in_closed: "登入視窗已關閉。未連接任何內容。",
