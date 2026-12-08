@@ -49,6 +49,14 @@ describe("the products item", () => {
     expect(bad((s) => { s.preview.items[0].thumb.src = "/v1/thumbs/th_1?size=big"; })).toBeGreaterThan(0);
     expect(bad((s) => { s.preview.items[0].late = true; })).toBeGreaterThan(0);
     expect(bad((s) => { delete s.preview.items[0].rank; })).toBeGreaterThan(0);
+    // An earlier price stays the shop's claim, the how line tafs's, each product's fields closed, its price typed money, and
+    // at most twelve products (eight ranked and late finds).
+    expect(bad((s) => { s.preview.items[0].was.by = "tafs"; })).toBeGreaterThan(0);
+    expect(bad((s) => { s.preview.how.by = "taf"; })).toBeGreaterThan(0);
+    expect(bad((s) => { s.preview.items[0].buy_url = "https://www.tv-shop-a.example/checkout"; })).toBeGreaterThan(0);
+    expect(bad((s) => { delete s.preview.items[0].price; })).toBeGreaterThan(0);
+    expect(bad((s) => { s.preview.items[0].price.value.type = "text"; })).toBeGreaterThan(0);
+    expect(bad((s) => { s.preview.items = Array.from({ length: 13 }, () => s.preview.items[1]); })).toBeGreaterThan(0);
   });
 
   it("needs its how line, and keeps a was price to the price's currency and the ranks in order, late finds after", () => {
