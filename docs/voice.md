@@ -28,7 +28,9 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
 
 - **Talk:** a taf's chat, never Coach's, shows Talk beside the box once tafs cloud says calls are on (`on`) and consent A is
   given or can be drawn whole (`app/VoiceCalls.kt`, `VoiceUi.talkable`). The first tap asks for the microphone, then shows
-  consent A if it isn't given; Allow sends the yes and then starts the call. A refused start shows tafs cloud's words for
+  consent A if it isn't given; Allow sends the yes and then starts the call. The start goes to tafs cloud's id for the
+  taf (`Taf.cloudId`, as the chat's reads do), never the KIFF agent the app keys the taf by, and a taf tafs cloud doesn't run
+  starts nothing (`VoiceCalls(cloudId = …)`). A refused start shows tafs cloud's words for
   it, above the box: its `line` in the app's language; a tafs cloud from before `line` shows its message. The app keeps no
   line of its own for any refusal code; a microphone refused on the phone says so in the app's words, and nothing starts.
 - **The call** (`views/VoiceViews.kt`, `kiff/VoiceSession.kt`): a full screen with the taf's name, the line on where the
@@ -65,7 +67,9 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
    on every plan: the minutes and credits are used; add a pack or wait for the plan to renew.
    So do `409 voice_open` (a call already open on the account), `401 session_ended` (sign in again), `403 voice_off`,
    `403 coach`, `403 not_your_taf` (the taf isn't ready for a call yet) and `403 device_session_required` (a call starts
-   from the app on a signed-in phone or computer). Other refusals carry only their code and English error. A session with no hold starts no call. It answers the relay's address, a one-time ticket (60 s), that session, how
+   from the app on a signed-in phone or computer). Other refusals carry only their code and English error, among them
+   `403 not_shared` (the person may see the taf but not use it: an admin shares it with them, as for a message) and
+   `503 voice_unread` (the taf or KIFF's answer for it couldn't be read: try again; never said as "not yours"). A session with no hold starts no call. It answers the relay's address, a one-time ticket (60 s), that session, how
    long the call may last, the included seconds left and the credits a minute. Where a call in the app's language may
    go badly, it also answers `language_line` (below). It keeps only hashes of the ticket
    and the session, and the hold's key in the call's record, never in an answer or a log.

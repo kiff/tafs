@@ -37,7 +37,8 @@ export function allowsPictures(consent: AIConsent | undefined): boolean {
 }
 
 /** Kept for the account's life (the store's records expire; this one far off). */
-const CONSENT_KEPT_MS = 10 * 365 * 24 * 3600_000;
+/** How long a consent record is kept from its last change (tafs Privacy: 10 years). */
+export const CONSENT_KEPT_MS = 10 * 365 * 24 * 3600_000;
 
 /** Where one person's answer is kept. */
 export const aiConsentKey = (tenant: string, subject: string) => `${tenant}#ai-consent#${subject}`;
