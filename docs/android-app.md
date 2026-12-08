@@ -964,7 +964,10 @@ again), and, when its work's summary has `attention` (a failed check, an unhealt
 that summary's `line` in place of "Working" (`KiffMapping.taf`). The same words are its next run in Setup's schedule and
 in Activity's runs panel (`RunsPanel`). Its Cards keep tafs cloud's order, which puts first the
 one that has used the most of its limit; the app sorts none (`Taf.shownCards`). **Its runs** show the first page's
-`skipped` firings in their place by time (`Chat.runRows`), so a Run now whose check couldn't read shows there.
+`skipped` firings in their place by time (`Chat.runRows`), so a Run now whose check couldn't read shows there. While its
+first page is read it shows a spinner, and read with none it says "Nothing yet" (the app's words: tafs cloud sends no line for
+an empty list). A change of the account's time zone drops what was read, and Its runs (and its All runs sheet) read again in
+the new zone, never left empty or loading (`ItsRunsReadingTest`).
 
 The Activity tab of a taf on tafs cloud (`TafActivityList`) shows, for whoever manages it, its
 doors' knocks first (`KnocksPanel`: strangers' knocks with Do it, Pair them and Ignore, then paired

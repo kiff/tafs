@@ -2282,6 +2282,22 @@ describe("the home list", () => {
     expect(Date.parse(home.last_change)).not.toBeNaN();
   });
 
+  // A taf that never had a Card (a taf with no app) and one whose Cards were all revoked both list no live Card and read
+  // `active: false`; only `issued` tells them apart, so no app draws the first as revoked and the second keeps "Revoked".
+  it("says whether a taf ever had a Card, so one that never did isn't drawn as revoked", async () => {
+    const w = world();
+    const card = async () => (await call(w, "GET", "/v1/home", { token: "ana" })).body.tafs[0].card;
+    // Never issued: KIFF lists no Card for it at all.
+    w.account.mandates = [];
+    expect(await card()).toMatchObject({ ids: [], active: false, issued: false });
+    // Its only Card revoked: still listed by KIFF, none in force.
+    w.account.mandates = [{ id: "card_gone", subject: "rae", active: false, revoked_at: "2026-10-19T10:00:00Z", grants: [{ action: "list_invoices" }] } as never];
+    expect(await card()).toMatchObject({ ids: [], active: false, issued: true });
+    // A Card in force.
+    w.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_invoices" }] } as never];
+    expect(await card()).toMatchObject({ ids: ["card_live"], active: true, issued: true });
+  });
+
   // A taf's kept tools (Taf.tools) are read with its view, by name, by those who manage the account's Cards alone: the
   // check that a connection approved for the taf added its tools (kiff/agents' weekly proof) reads them here.
   it("shows a taf's kept tools to those who manage Cards, by name, and to no one else", async () => {
@@ -2341,6 +2357,8 @@ describe("the home list", () => {
           // KIFF sent no use for the count, so it's unknown, never zero.
           calls: { limit: 20, used: null, window: "calendar_day", window_words: { each: "a day", now: "today" } },
         }],
+        // KIFF lists a Card for it, so it was issued (a taf that never had one says false).
+        issued: true,
       },
     }]);
     expect(r.body.others).toEqual([]);
@@ -3470,6 +3488,10 @@ describe("Setup (kiff/agents#91)", () => {
       // Nothing for the tools before Coach exists: no batch, no Cards, no fingerprint words.
       expect(JSON.stringify(start)).not.toMatch(/connections|cards|fingerprint/);
       expect((await read("viewer")).start).toBeUndefined();
+      // Only where KIFF takes the draft: a view-only session (a phone with no fingerprint) and one with no approval mode get
+      // the start as before, never talks-first's, whose first Send KIFF would refuse (view_only).
+      for (const token of ["ana_view", "ana_nomode"]) expect((await read(token)).start?.talks_first, token).toBeUndefined();
+      expect((await read("ana_passkey")).start?.talks_first).toBe(true);
       // Coach claimed from that draft, as ever: then its tools and Cards are the one card to give, worded by KIFF.
       expect((await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP })).status).toBe(200);
       const after = await read();
@@ -9038,6 +9060,16 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(before.others).toHaveLength(1);
     expect(before.others[0]).toMatchObject({ name: "Refunds", kiff_agent: "refunds-x", finish: { taf: COACH, session: stored.session, words: "Finish setting up" } });
     expect((await home("fr")).others[0]!.finish).toMatchObject({ words: "Terminer la configuration" });
+    // Its Card says whether KIFF ever issued one: here a Card in force, so issued.
+    expect(before.others[0]!.card).toMatchObject({ ids: ["card_refunds"], active: true, issued: true });
+    // Only a held call, no Card KIFF lists at all: never issued, so the apps draw no Card and never "Revoked".
+    w.account.mandates = [];
+    w.account.held = [{ subject: "refunds-x", kind: "hold" } as never];
+    const none = await home();
+    expect(none.others.map((o) => o.kiff_agent)).toEqual(["refunds-x"]);
+    expect(none.others[0]!.card).toMatchObject({ ids: [], active: false, issued: false });
+    w.account.held = [];
+    w.account.mandates = [{ id: "card_refunds", subject: "refunds-x", active: true, grants: [{ action: "lookup" }], aggregates: [] }];
     // Another manager sees it by its name too, but Ana's chat isn't theirs to open (#873): no finish.
     const other = JSON.parse((await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } },
       headers: { Authorization: "Bearer owner" } }, deps)).body) as { others: Array<Record<string, unknown>> };

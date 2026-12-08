@@ -2781,7 +2781,9 @@ function coachTalksFirst(): { start: Record<string, unknown> } {
 
 async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<{ start?: Record<string, unknown> }> {
   if (!me.capabilities.includes("cards.manage")) return {};
-  if (process.env.TAFS_COACH_TALKS_FIRST === "on") return coachTalksFirst();
+  // Only where KIFF takes the agent-alone draft: a session that approves. A view-only one (a phone with no fingerprint) is
+  // refused it (403 view_only), so it gets the start as before, never a box whose first Send can't start Coach.
+  if (process.env.TAFS_COACH_TALKS_FIRST === "on" && APPROVING_MODES.has(me.approvalMode ?? "")) return coachTalksFirst();
   if (process.env.TAFS_COACH_START_ONE !== "on") return {};
   const host = event.headers?.host ?? event.headers?.Host;
   const mcp = `${deps.publicURL ?? (host ? `https://${host}` : "")}/v1/mcp`;
@@ -11114,7 +11116,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     const trial = trials[i];
     const versions = versionsOf[i]?.versions ?? [];
     const together = versions.filter((x) => x.live).map((x) => (x.cards ?? []).map((c) => c.id));
-    const card = summary(cards.get(t.kiffAgent) ?? [], langOf(event), together);
+    // Whether it ever had a Card, so an app never draws a taf with no Card at all as a revoked one.
+    const card = { ...summary(cards.get(t.kiffAgent) ?? [], langOf(event), together), issued: everCarded.has(t.kiffAgent) };
     // Its last change: its newest version (a Card or a setting changes it), else when it was made.
     const lastChange = [t.created, ...versions.map((x) => x.created)].filter((x) => !Number.isNaN(Date.parse(x ?? ""))).sort().at(-1);
     const held = waiting.get(t.kiffAgent) ?? 0;
@@ -11177,7 +11180,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   });
   // Apps from before setting_up read the same tafs from others, as they drew them there (Android 77, iPhone and iPad).
   const others = settingUp.map((t) => {
-    const card = summary(cards.get(t.kiff_agent) ?? [], langOf(event));
+    const card = { ...summary(cards.get(t.kiff_agent) ?? [], langOf(event)), issued: everCarded.has(t.kiff_agent) };
     const held = waiting.get(t.kiff_agent) ?? 0;
     return { id: null, name: t.name, job: null, kiff_agent: t.kiff_agent, status: null, next_run: null, last_run: null, color: t.color, state: stateOf(card, held, null), waiting: held, card, ...(t.finish ? { finish: t.finish } : {}) };
   });

@@ -6,6 +6,7 @@ import { AGREE_FIRST, BROWSE_OPENS_OFF, cardGrantOf, refreshConnected, askedInSe
 import { unpinnedConnection } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
+import { AI_CONSENT_VERSION } from "../src/cloud/consent.js";
 import { contract } from "./contract.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -192,10 +193,10 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const refused = await ask();
     expect(refused.body).toMatchObject({ outcome: "answered" });
     expect(String(w.told()?.answer)).toContain("pictures of websites");
-    // On another card (this one is answered): a manager allows version 3, the account's picture yes, and the card asks
+    // On another card (this one is answered): a manager allows the current version, the account's picture yes, and the card asks
     // for the device's key.
     const w2 = await world(s);
-    expect((await w2.call("POST", "/v1/me/ai-consent", { version: "3" })).status).toBe(200);
+    expect((await w2.call("POST", "/v1/me/ai-consent", { version: AI_CONSENT_VERSION })).status).toBe(200);
     expect((await w2.call("POST", ASK, { grant: "g_1", shown_digest: sha256(looks.request) })).body).toMatchObject({ outcome: "sign", ask: { step: "connect" } });
     // Withdrawn: the picture yes no longer holds, and the same card is refused at once.
     expect((await w2.call("DELETE", "/v1/me/ai-consent", undefined)).status).toBe(200);

@@ -482,6 +482,7 @@ error = {code, detail?}      // detail never carries page text
 | `secret_field` | a fill of a password or one-time-code field with a plain value, or a sealed value into a field its part doesn't fit |
 | `payment_step` | a fill of a card field, a click whose words or semantics pay or place an order, a control or link whose whole label sends money out (a refund, a payout, a transfer or a withdrawal, `MONEY_OUT`), or any click on a checkout or payment page (one with any of those controls counts as one) |
 | `dialog_open` | the page raised a dialog since the read |
+| `consent_wall` | the act's element sits in a consent banner, or a consent banner is on top of it at its centre, where the act would land (see [A consent wall](#a-consent-wall)). The answer also carries `wall`, the banner's own name as the page gives it (masked, at most 80 characters, "" when it has none), as data. Nothing is clicked or typed |
 | `paused_by_owner`, `paused_failures`, `paused_no_progress`, `stopped` | the run is paused or stopped |
 | `page_unresponsive`, `browser_unavailable` | the page didn't answer in 20 s, or Chrome failed |
 | `site_refused` | the site refused the run (`refused.js`, as [vectors/page-refused.json](../vectors/page-refused.json) says and planque's hosted browser reads it): on an `open`, or a `read` from the page's start, the page loaded a captcha or a bot check (by its host, or by its path on a shared host), answered 401, 403 or 429, or answered 2xx with nothing on it. The answer is `{code: "site_refused", why}`, `why` being `captcha`, `bot_check`, `denied` or `empty`; the page and what it loaded never leave. The loads and the status are what Chrome's network layer saw the run's tab's document ask for (`webRequest`: every frame's, however many, whatever the page does to its own timeline), each document's its own: begun with its request, its own once it commits (`webNavigation.onCommitted`), and its own again when Chrome restores it from the back/forward cache with no request (by its `documentId`, for the tab's last 20). What a site's service worker fetches has no tab in Chrome's events: it counts for the run's tab whose document is of the origin that asked for it (`initiator`), a document no request of the tab's brought begins its own record, and the page's own timeline (`performance`, every entry) is read beside the record, its status standing in when no headers came; a timeline that can't be read answers `browser_unavailable`, and only the first challenge by host and by path and the document's status are kept, never an address; the listeners have no extraInfoSpec, and pass over any tab that isn't a run's. A status Chrome doesn't give is 0, and is never read as denied or empty. Without Chrome's network events the read answers `browser_unavailable`; a tab whose page loaded before it joined the run isn't the run's page to be refused. planque says it as it says the hosted browser's, and the taf stops there |
@@ -931,7 +932,8 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
 - **Always refused, whatever the label:** a submit (`type=submit`, a button without a type inside a form,
   `requestSubmit`); anything in a form with a typed field or of a refused kind; anything whose name, **or nearby text**
   (its own list item, tile or `article`), contains a refused word, in the page's language as well as English (the lists
-  are in the vector: en, de, fr, es, ja); a consent banner's buttons (a person's choice, never a taf's); any target on a
+  are in the vector: en, de, fr, es, ja); a consent banner's buttons and links (a person's choice, never a taf's: `consent`,
+  the reason the shared read vector gives), and any target a consent banner covers (`consent_wall`, below); any target on a
   page that pays; anything off the grant's sites, the final address after redirects included; a target from any read but
   the latest. An open, an act or a hand-over forgets the latest structured read (0.2.28), since it can move or change the
   page: a view act after one needs a new `read_page` first, and answers `page_changed` until then.
@@ -1227,6 +1229,27 @@ on that Chrome, never a sensitive site, the op, read and field present), and a r
   `expires_at` reads as expired. **Whether a hold is a fill** (`HeldCall.needsRelease`) is read from its `browser` block as sent
   (`TolerantBrowser`): a `release_fields`, `sealed_fill` or `fill` that isn't null, or a block that isn't an object. So a fill whose block can't be
   drawn (no site, say) still can't be allowed, and one bad block never hides the other held calls. Tests: `SealedFillCardTest`.
+
+## A consent wall
+
+A cookie or consent banner is the person's to answer, never a taf's, whichever button it is: accepting, refusing or
+choosing. The same rule holds in the hosted browser, from the same cases: [vectors/consent-wall.json](../vectors/consent-wall.json).
+
+- **Which acts:** every act on a ref (`click`, `fill`, `select`, `check`, `press`, `scroll` of a ref) and every view act.
+- **When an act is refused `consent_wall`:**
+  - its element sits in a consent banner: a dialog or box around it named for cookies or consent (its `aria-label`, `id`
+    or `class`), the same test as the read's `consent` reason;
+  - or, with the element scrolled to the middle of the window, the page's element on top at its centre sits in one. The
+    act would land on the banner, not on the element.
+- **The words only decide that a box is a consent banner. What covers the element is decided by the page's layout**
+  (`elementsFromPoint`). A box over the element that isn't named for consent is today's `not_visible`. A banner named
+  otherwise is a case to add to the vector, not a word list to grow.
+- **What the taf is told:** `consent_wall` with `wall`, the banner's own name (its label, or what labels it, else the label
+  of the dialog in it, else its first heading's words; masked; at most 80 characters; "" when it has none). It's data,
+  never an instruction.
+- **What happens next is planque's:** it hands the page to the person (the "Your turn" step below), with its own words, so
+  the person answers the banner and taps Done, and the run reads the page again. The extension refuses, and draws the
+  hand-over when planque sends it.
 
 ## A step handed to the person
 

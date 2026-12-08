@@ -736,6 +736,12 @@
     <string name="chrome_pair_type_body">Shkruani 25 karakteret që shfaq paneli anësor.</string>
     <string name="chrome_pair_type_instead">Shkruani kodin</string>
     <string name="chrome_paired">%1$s është çiftuar.</string>
+    <string name="chrome_paired_setup">Chrome juaj është çiftuar. Tafs tuaj mund të punojnë aty në sajtet që miratoni. Nuk ju duhet të ndryshoni asgjë në Chrome.</string>
+    <string name="chrome_pictures_not_yet">Tafs tuaj ende nuk bëjnë pamje në Chrome.</string>
+    <string name="chrome_pictures_off">Pamjet e faqeve: joaktive</string>
+    <string name="chrome_pictures_on">Pamjet e faqeve: aktive</string>
+    <string name="chrome_pictures_stop">Për t\'i ndalur, tërhiqni pëlqimin tuaj te %1$s. Kjo ndal edhe çdo përdorim të IA-së.</string>
+    <string name="chrome_pictures_turn_on">Për t\'i aktivizuar, shkoni te %1$s.</string>
     <string name="chrome_profile_note">tafs punon në profilin e vet të Chrome. Hyni aty vetëm në sajtet që doni t\'i përdorë tafs-i juaj.</string>
     <string name="chrome_refused">Një Chrome tjetër e përdori këtë kod, ndaj asgjë nuk u çiftua. Filloni sërish.</string>
     <string name="chrome_release_allow">Lejo këtë plotësim</string>
@@ -1013,6 +1019,7 @@
     <string name="common_show_the_list">Shfaqni listën</string>
     <string name="common_starting">Po niset…</string>
     <string name="common_try_again">Provoni sërish</string>
+    <string name="common_whats_next">Çfarë vijon:</string>
     <string name="common_you">Ju</string>
     <string name="common_you_signed_out">Dolët nga llogaria.</string>
     <string name="connect_another_approval">Një miratim tjetër po kalon. Miratojeni këtë kur të mbarojë.</string>
