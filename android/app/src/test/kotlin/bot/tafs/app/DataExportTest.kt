@@ -5,6 +5,7 @@ import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.kiff.PlanqueClient
 import bot.tafs.app.kiff.TafsCloud
 import bot.tafs.app.model.ExportWords
+import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
@@ -85,6 +86,15 @@ class DataExportTest {
     assertEquals("tafs-data-2026-12-08.zip", ExportWords.zipName("2026-12-08T17:00:00.000Z"))
     assertEquals("tafs-data.zip", ExportWords.zipName(null))
     assertEquals("never a path", "tafs-data.zip", ExportWords.zipName("../../etc/x"))
+  }
+
+  /** Before each download, and after one that stopped, every earlier download goes, whole or partial; the chats' files stay. */
+  @Test fun onlyOneDownloadStaysOnThePhone() {
+    val dir = java.nio.file.Files.createTempDirectory("exports").toFile()
+    listOf("tafs-data-2026-12-07.zip", "tafs-data-2026-12-08.zip.part", "tafs-data.zip", ExportWords.JSON_FILE, ExportWords.TEXT_FILE)
+      .forEach { File(dir, it).writeText("x") }
+    bot.tafs.app.views.clearDownloads(dir)
+    assertEquals(setOf(ExportWords.JSON_FILE, ExportWords.TEXT_FILE), dir.list()!!.toSet())
   }
 
   @Suppress("unused")

@@ -148,6 +148,8 @@ fun DataExportRow(
       val copied = withContext(Dispatchers.IO) {
         runCatching { context.contentResolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } } != null }.getOrDefault(false)
       }
+      // Saved where the person picked: the phone's own copy goes, so their whole data isn't left in the cache.
+      withContext(Dispatchers.IO) { file.delete() }
       if (!copied) error = ExportWords.NOT_OFFERED
     }
   }
@@ -185,8 +187,12 @@ fun DataExportRow(
           error = Words.Error.onOurSide
           return@launch
         }
-        val file = File(File(context.cacheDir, "exports").apply { mkdirs() }, ExportWords.zipName(fresh.at))
+        val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+        // One download on the phone at a time: an earlier one, or a stream that stopped half way, goes first.
+        clearDownloads(dir)
+        val file = File(dir, ExportWords.zipName(fresh.at))
         if (!fetch(url, file)) {
+          clearDownloads(dir)
           error = ExportWords.NOT_OFFERED
           return@launch
         }
@@ -273,6 +279,11 @@ suspend fun fetchToFile(url: String, to: File): Boolean = withContext(Dispatcher
       connection.disconnect()
     }
   }.getOrDefault(false)
+}
+
+/** Removes every download of the person's data from [dir], whole or partial; Export my chats' two files stay. */
+internal fun clearDownloads(dir: File) {
+  dir.listFiles()?.filter { it.name.startsWith(ExportWords.ZIP_PREFIX) }?.forEach { it.delete() }
 }
 
 /** Offers the .zip through the share sheet, where Files, Drive or mail can take it. */

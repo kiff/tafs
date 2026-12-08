@@ -1700,6 +1700,8 @@ class AppModel(
     _chatResults.value = emptyMap()
     _tafItems.value = emptyMap()
     _dataExport.value = null
+    // The last account's download (and its export of chats) never stays on the phone for the next one.
+    openedFiles.parentFile?.let { java.io.File(it, "exports").deleteRecursively() }
     welcomeDecision?.cancel()
     welcomeDecision = null
     // A tap install asked for the last account is answered Cancel: its dialog never stays over the next one.
