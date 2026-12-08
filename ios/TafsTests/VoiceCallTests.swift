@@ -287,7 +287,7 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(VoiceRelay.connectWithin, 30, "covers the relay's cold start")
         XCTAssertEqual(VoiceRelay.redialAfter, 1_000_000_000)
         let socket = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Services/VoiceSession.swift"), encoding: .utf8)
-        XCTAssertTrue(socket.contains("config.timeoutIntervalForRequest = 25"), "the handshake waits out a cold start")
+        XCTAssertFalse(socket.contains("timeoutIntervalForRequest"), "no idle limit that would end an open call in a quiet stretch")
         XCTAssertTrue(socket.contains("voice_socket_failed status="), "the failure's line: status, opened, after_ms")
     }
 

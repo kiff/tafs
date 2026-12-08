@@ -69,8 +69,8 @@ private final class VoiceSocket: NSObject, VoiceLine, URLSessionWebSocketDelegat
             return
         }
         let config = URLSessionConfiguration.ephemeral
-        // The handshake may wait for a relay waking from zero (about 24 s), inside the call's 30 s to open.
-        config.timeoutIntervalForRequest = 25
+        // No request timeout of its own: on URLSession it's an idle limit for the whole task, so it would end an open call
+        // after a quiet stretch. A socket that never opens is ended by the call's 30 s to open (`connectWithin`).
         config.urlCache = nil
         config.httpCookieStorage = nil
         config.httpShouldSetCookies = false
