@@ -91,6 +91,68 @@ final class CoachTalksFirstTests: XCTestCase {
         XCTAssertLessThan(talks.lowerBound, guarded.lowerBound)
     }
 
+    /// A signed-in model over stubbed KIFF and tafs cloud, as `ApprovalKeyTests.signedIn`: KIFF answers the approval key
+    /// with `registration`, `GET /v1/me` with `me`, and tafs cloud's setup read with `setup`.
+    private func signedIn(registration: (Int, String) = (200, #"{"fingerprint":""# + KIFFClient.fingerprint(Data([0x30, 0x59, 0x02])) + #""}"#),
+                          me: String = #"{"tenant_id":"t_01","tenant_slug":"acme"}"#, viewOnly: Bool = false,
+                          setup: Data = CoachTalksFirstTests.setup()) async -> AppModel {
+        StubProtocol.responses = [:]
+        StubProtocol.thenRespond = [:]
+        StubProtocol.sent = []
+        Keychain.delete(AppModel.planqueAccount)
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        let session = URLSession(configuration: config)
+        let model = AppModel(signer: TwoKeySigner(),
+                             kiff: KIFFClient(baseURL: URL(string: "https://api.test")!, session: session),
+                             cloud: TafsCloud(baseURL: URL(string: "https://cloud.test")!, session: session))
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.empty)
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
+        StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[]}"#)
+        StubProtocol.responses["GET /v1/me"] = (200, me)
+        StubProtocol.responses["POST /v1/me/device/approval-key"] = registration
+        StubProtocol.responses["GET /v1/setup"] = (200, String(decoding: setup, as: UTF8.self))
+        await model.useSession("kiff_dev_x", tenant: "t_01", viewOnly: viewOnly)
+        await model.loadSetup()
+        return model
+    }
+
+    /// The free start through the model, case by case: offered to a session that holds its approval key, never to a
+    /// view-only one, however KIFF says so.
+    func testTheFreeStartGoesOnlyToASessionThatHoldsItsKeyAndIsntViewOnly() async throws {
+        let holds = await signedIn()
+        XCTAssertTrue(holds.sessionHasApprovalKey)
+        XCTAssertTrue(holds.coachTalksFirst, "the key held, the start exactly Coach's agent alone")
+        // KIFF refuses the key: view-only (a phone with no Face ID signs in this way).
+        let refused = await signedIn(registration: (403, #"{"error":"view_only","message":"this device can't approve"}"#))
+        XCTAssertTrue(refused.approvalViewOnly)
+        XCTAssertFalse(refused.coachTalksFirst)
+        // A session KIFF made view-only at sign-in.
+        let signedView = await signedIn(viewOnly: true)
+        XCTAssertFalse(signedView.coachTalksFirst)
+        // The key held, and KIFF's me read says view-only.
+        let meView = await signedIn(me: #"{"tenant_id":"t_01","tenant_slug":"acme","approval_mode":"view"}"#)
+        XCTAssertTrue(meView.approvalViewOnly)
+        XCTAssertFalse(meView.coachTalksFirst, "KIFF's word wins over the key flag")
+        // The key held, and a start that's more than Coach's agent alone.
+        let more = await signedIn(setup: Self.setup(body: #"{"agent_id":"setup","label":"Coach","no_tools":true,"grants":[]}"#))
+        XCTAssertFalse(more.coachTalksFirst)
+    }
+
+    /// After a relaunch, a Coach that talked first reads as started from tafs cloud's read: its chat shows, not the intro.
+    func testACoachThatTalkedFirstReadsAsStartedOnTheNextRead() async throws {
+        let setupJSON = #"{"id":"taf-setup","name":"Setup","job":"setup","kiff_agent":"setup","status":"active","next_run":null,"last_run":null}"#
+        let started = await signedIn(setup: Data(#"{"setup":\#(setupJSON),"tools":{"state":"to_give","talks_first":true}}"#.utf8))
+        XCTAssertEqual(started.setupTaf?.id, "taf-setup")
+        XCTAssertTrue(started.setupStarted)
+        // Without the switch, a Coach with planque not set up reads as before.
+        let before = await signedIn(setup: Data(#"{"setup":\#(setupJSON),"tools":{"state":"to_give"}}"#.utf8))
+        XCTAssertFalse(before.setupStarted)
+        // The session forgotten (a sign-out), so is Coach's start.
+        started.forgetSession()
+        XCTAssertFalse(started.setupStarted)
+    }
+
     /// A view-only session (a phone with no Face ID or Touch ID) is never offered the free start: KIFF refuses its draft
     /// (`403 view_only`), so it keeps the wall and Check again. Every place that starts or shows it
     /// asks `coachTalksFirst`, which needs the session's approval key.
