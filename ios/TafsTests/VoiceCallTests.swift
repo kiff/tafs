@@ -306,4 +306,23 @@ final class VoiceCallTests: XCTestCase {
         let fromApp = try XCTUnwrap(socket["from_app"] as? [[String: String]])
         XCTAssertEqual(Set(fromApp.compactMap { $0["type"] }), ["hello", "stop", "hangup"])
     }
+
+    /// The mascot on Talk and on the call moves as the approved design's simple motion says, number for number: a plant
+    /// on any one of these fails here.
+    func testTheMascotsMotionIsTheDesignsSimpleMotion() {
+        XCTAssertEqual(MascotTiming.floatPeriod, 4.0, "Idle floats once every 4 s")
+        XCTAssertEqual(MascotTiming.floatPoints(MascotTiming.buttonFace), 3, accuracy: 0.001, "3 px on the 56-pt button")
+        XCTAssertEqual(MascotTiming.floatPoints(MascotTiming.callFace), 8, accuracy: 0.001, "8 px on the call")
+        XCTAssertEqual(MascotTiming.breatheScale, 1.03, accuracy: 0.0001)
+        XCTAssertEqual(MascotTiming.idleSettleLoops, 3)
+        XCTAssertEqual(MascotTiming.ringFrom, 0.9, accuracy: 0.0001)
+        XCTAssertEqual(MascotTiming.ringTo, 1.25, accuracy: 0.0001)
+        XCTAssertEqual(MascotTiming.ringStagger, 0.8, accuracy: 0.0001, "Calling's rings 800 ms apart")
+        XCTAssertEqual(MascotTiming.dots, 6)
+        XCTAssertEqual(MascotTiming.dotsTurn, 2.4, accuracy: 0.0001, "Working's dots turn in 2.4 s")
+        XCTAssertEqual(MascotTiming.glowPeriod, 3.0, accuracy: 0.0001, "Needs you's glow over 3 s")
+        XCTAssertEqual(MascotTiming.bounceDuration, 0.7, accuracy: 0.0001)
+        XCTAssertEqual(MascotTiming.bouncePoints(MascotTiming.callFace), 14, accuracy: 0.001)
+        XCTAssertEqual([MascotTiming.buttonFrame, MascotTiming.buttonFace, MascotTiming.callFrame, MascotTiming.callFace], [56, 46, 220, 200])
+    }
 }
