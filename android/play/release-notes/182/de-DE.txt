@@ -3,6 +3,6 @@ Was tafs macht:
 • Jeder taf arbeitet mit einer Card, die du unterschreibst. Alles Große wartet auf dein Ja, mit deinem Fingerabdruck oder Gesicht.
 • Anhalten stoppt einen taf oder alle.
 Neu:
-• Ein neuer taf, der auf seine Card wartet, wird nicht mehr als widerrufen angezeigt.
-• Arabisch, Hebräisch und Urdu werden durchgehend von rechts nach links gelesen.
-• Klarere Worte zu deinem Chrome.
+• Meine Daten herunterladen, unter Konto: deine Chats, Notizen und mehr in einer Datei.
+• Ein langsamer Fingerabdruck lässt eine Genehmigung nicht mehr scheitern.
+• Sprechen erscheint nur dort, wo ein Anruf starten kann.
