@@ -340,4 +340,27 @@ final class VoiceCallTests: XCTestCase {
         XCTAssertEqual(Double(MascotTiming.callFrame), try n("sizes.call_frame_pt"))
         XCTAssertEqual(Double(MascotTiming.callFace), try n("sizes.call_drawn_pt"))
     }
+
+    /// Talk's Success (the mascot brief: one bounce, then back): only a result the open chat showed working or waiting
+    /// that comes back done with something to show. One first seen done, one done with nothing, or one stopped, is none.
+    func testTalksSuccessIsAResultThatArrivedDoneWhileShown() throws {
+        func r(_ state: String, answer: String? = nil, id: String = "result.1") throws -> TafsCloud.RunResult {
+            var o: [String: JSONValue] = ["id": .string(id), "at": .string("2026-12-08T06:00:00Z"), "state": .string(state)]
+            if let answer { o["answer"] = .string(answer) }
+            return try XCTUnwrap(TafsCloud.RunResult.read(.object(o)), state)
+        }
+        XCTAssertTrue(TalkButton.succeeded(before: [try r("working")], after: [try r("done", answer: "Filed 2 invoices.")]))
+        XCTAssertTrue(TalkButton.succeeded(before: [try r("waiting")], after: [try r("done", answer: "Sent.")]))
+        XCTAssertFalse(TalkButton.succeeded(before: [], after: [try r("done", answer: "Filed.")]), "first seen done: none")
+        XCTAssertFalse(TalkButton.succeeded(before: [try r("working")], after: [try r("done")]), "done with nothing to show: none")
+        XCTAssertFalse(TalkButton.succeeded(before: [try r("working")], after: [try r("stopped", answer: "Stopped.")]))
+        XCTAssertFalse(TalkButton.succeeded(before: [try r("done", answer: "Old.")], after: [try r("done", answer: "Old.")]),
+                       "already done before: none")
+        XCTAssertFalse(TalkButton.succeeded(before: [try r("working", id: "result.a")], after: [try r("done", answer: "x", id: "result.b")]),
+                       "another result, first seen done: none")
+        // The chat shows it on Talk for the bounce's length, then the taf's state.
+        let chat = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/TafChatView.swift"), encoding: .utf8)
+        XCTAssertTrue(chat.contains("face: talkSuccess ? .success : TalkButton.face("))
+        XCTAssertTrue(chat.contains("MascotTiming.bounceDuration"))
+    }
 }

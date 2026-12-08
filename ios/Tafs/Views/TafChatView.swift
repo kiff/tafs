@@ -42,6 +42,10 @@ struct TafChatView: View {
     /// The pinned message's turn: from its top to the thread's foot, as laid out (the 845 test).
     /// The room under it is the screen less this, so the answer growing below never moves it.
     @State private var turn = PinnedTurn()
+    /// Talk's Success, for one bounce, when a result this chat showed at work arrives done (`TalkButton.succeeded`).
+    @State private var talkSuccess = false
+    /// The results this chat last showed, to tell a result that just arrived done from one first seen done.
+    @State private var shownResults: [TafsCloud.RunResult]?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -66,7 +70,7 @@ struct TafChatView: View {
                     HStack {
                         Spacer()
                         TalkButton(voice: model.voice, cloudID: cloudID, name: model.taf(tafID)?.name ?? Words.Chat.yourTaf,
-                                   face: TalkButton.face(model.taf(tafID)?.state))
+                                   face: talkSuccess ? .success : TalkButton.face(model.taf(tafID)?.state))
                     }
                     .frame(maxWidth: Self.readable)
                     .padding(.horizontal, 16).padding(.bottom, 2)
@@ -86,6 +90,16 @@ struct TafChatView: View {
         .sheet(item: $reporting) { ReportAnswerSheet(answer: $0).environmentObject(model) }
         // Talking to the taf (docs/voice.md): whether calls are on and consent A, read as the chat opens. Consent A's sheet
         // and the call's screen are the app's (TafsApp).
+        // Talk's Success: one bounce when a result this chat showed working or waiting comes back done, then the taf's state.
+        // The first read only sets what was shown, so a result first seen done never bounces.
+        .onChange(of: model.chatStates[tafID]?.results ?? []) { results in
+            if let shown = shownResults, TalkButton.succeeded(before: shown, after: results) {
+                talkSuccess = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + MascotTiming.bounceDuration) { talkSuccess = false }
+            }
+            shownResults = results
+        }
+        .onAppear { shownResults = model.chatStates[tafID]?.results ?? [] }
         .task {
             if model.mode == .kiff { await model.voice.load() }
             if Screenshots.voice { model.voice.sample(name: model.taf(tafID)?.name ?? Words.Chat.yourTaf, call: Screenshots.call) }

@@ -39,6 +39,21 @@ struct TalkButton: View {
         }
     }
 
+    /// Success, once (the mascot brief: "one bounce, then back to idle"; a missed success shows Idle): a result the open
+    /// chat already showed working or waiting is now done with something to show. A result first seen done, or one that
+    /// came while the chat wasn't on screen, is none. The same rule as Android's, from the chat read's own results, with
+    /// no new field and no clock.
+    static func succeeded(before: [TafsCloud.RunResult], after: [TafsCloud.RunResult]) -> Bool {
+        let was = Dictionary(before.map { ($0.id, $0.state) }, uniquingKeysWith: { _, last in last })
+        return after.contains { r in
+            guard r.state == .done, r.result != nil || !(r.answer ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+            switch was[r.id] {
+            case .working?, .waiting?: return true
+            default: return false
+            }
+        }
+    }
+
     /// The face for a taf in `state`: Working while it runs, Needs you while it waits, else Idle.
     static func face(_ state: TafState?) -> MascotState {
         switch state {
