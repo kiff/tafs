@@ -280,7 +280,7 @@ describe("Download my data: planque's part", () => {
     await startDataExport(ana, new Map(), unsigned.deps);
     await runDataExport(unsigned.invoked[0] as never, unsigned.deps);
     expect(unsigned.asked).toEqual([]);
-    expect(files(unsigned.puts[0]!.body).get("README.txt")).toContain("your phone didn't sign for them");
+    expect(files(unsigned.puts[0]!.body).get("README.txt")).toContain("they need your device's signature");
     // planque refused (a signature past its 5 minutes, or used already): left out, said, and the download still made.
     const refused = withPlanque({ mine: 401, account: 403 });
     await startDataExport(ana, new Map(), refused.deps, "en", { mine: SIG_MINE, account: SIG_ACCOUNT });

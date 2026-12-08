@@ -1254,5 +1254,14 @@ export const sk: Words = {
     not_in: "V tomto stiahnutí nie sú: kľúče, tokeny a tajné údaje; súbory priložené v chatoch (každý chat uvádza ich názvy); to, čo chat iba prečítal, uchovávané šifrovane a používané najviac štyri hodiny, potom vymazané v priebehu niekoľkých dní; záznamy služby, uchovávané 30 dní; a vlastná kópia poskytovateľa AI, vymazaná do 30 dní, ak nie je označená podľa jeho pravidiel používania alebo ak zákon nevyžaduje jej uchovanie (pozrite kiff.dev/subprocessors).",
     contact: "Ohľadom všetkého, čo v tomto stiahnutí nie je, napíšte na kontakt pre ochranu súkromia na kiff.dev/privacy.",
     exported: "Exportované: {at}.",
+    // planque's part (en.ts export_readme): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "pripojenia a spúšťače, ktoré ste schválili, tak ako planque uchováva vaše podpísané schválenia",
+    planque_account: "pripojenia a spúšťače účtu, s tým, čo planque pre každé z nich urobil (nie to, čo volanie odoslalo, ani to, čo aplikácia odpovedala)",
+    planque_pictures: "obrázky, ktoré vaše tafy zhotovili vo vašom Chrome, každý uchovávaný 30 dní",
+    mine_unsigned: "Vaše schválenia v planque v tomto stiahnutí nie sú: potrebujú podpis vášho zariadenia a aplikácia, z ktorej ste oň požiadali, ho nedala.",
+    mine_unread: "Vaše schválenia v planque v tomto stiahnutí nie sú: planque sa nepodarilo včas prečítať. Požiadajte o stiahnutie znova.",
+    account_unread: "Záznam účtu v planque v tomto stiahnutí nie je: planque sa nepodarilo včas prečítať. Požiadajte o stiahnutie znova.",
+    pictures_unread: "Niektoré obrázky sa nepodarilo prečítať a v tomto stiahnutí nie sú.",
+    pictures_truncated: "V tomto stiahnutí sú len najnovšie obrázky; záznam účtu uvádza všetky.",
   },
 };

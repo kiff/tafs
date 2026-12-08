@@ -99,6 +99,18 @@ describe("Download my data: README.txt in the language of the tap", () => {
     }
   });
 
+  it("says planque's facts in each language as en does: the pictures' 30 days once, no other number, and planque named", () => {
+    for (const lang of LANGUAGES) {
+      const w = wordsIn(lang).export_readme;
+      expect(w.planque_pictures.match(/30/g)?.length, `${lang}.planque_pictures`).toBe(1);
+      expect(w.planque_pictures, `${lang}.planque_pictures`).toContain("Chrom"); // cs, sl and hr inflect it
+      for (const k of ["planque_mine", "planque_account", "mine_unsigned", "mine_unread", "account_unread", "pictures_unread", "pictures_truncated"] as const)
+        expect(w[k], `${lang}.${k}`).not.toMatch(/\d/);
+      for (const k of ["planque_mine", "planque_account", "mine_unsigned", "mine_unread", "account_unread"] as const)
+        expect(w[k], `${lang}.${k}`).toContain("planque");
+    }
+  });
+
   it("is in the job's recorded language, and in English for one tafs cloud doesn't have or a job from before", () => {
     expect(readmeLang({ lang: "ja" })).toBe("ja");
     expect(readmeLang({ lang: "pt-BR" })).toBe("pt-BR");

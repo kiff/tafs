@@ -1254,5 +1254,14 @@ export const tr: Words = {
     not_in: "Bu indirmede olmayanlar: anahtarlar, belirteçler ve gizli bilgiler; sohbetlere eklenen dosyalar (her sohbet adlarını listeler); bir sohbetin yalnızca okuduğu, şifreli saklanan ve en fazla dört saat kullanılan, ardından birkaç gün içinde silinen içerik; 30 gün saklanan hizmet günlükleri; ve yapay zekâ sağlayıcısının kendi kopyası; bu kopya, kullanım kurallarına göre işaretlenmedikçe veya yasa saklanmasını gerektirmedikçe 30 gün içinde silinir (bkz. kiff.dev/subprocessors).",
     contact: "Bu indirmede olmayan her şey için kiff.dev/privacy sayfasındaki gizlilik iletişim adresine yazın.",
     exported: "Dışa aktarıldı: {at}.",
+    // planque's part (en.ts export_readme): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "onayladığınız bağlantılar ve tetikleyiciler, planque'nin imzalı onaylarınızı sakladığı şekliyle",
+    planque_account: "hesabın bağlantıları ve tetikleyicileri, planque'nin her biri için yaptıklarıyla birlikte (bir çağrının gönderdiği ya da uygulamanın verdiği yanıt değil)",
+    planque_pictures: "taf'larınızın Chrome'unuzda çektiği resimler, her biri 30 gün saklanır",
+    mine_unsigned: "planque'deki onaylarınız bu indirmede yok: cihazınızın imzasını gerektiriyorlar ve indirmeyi istediğiniz uygulama imza vermedi.",
+    mine_unread: "planque'deki onaylarınız bu indirmede yok: planque zamanında okunamadı. İndirmeyi yeniden isteyin.",
+    account_unread: "Hesabın planque'deki kaydı bu indirmede yok: planque zamanında okunamadı. İndirmeyi yeniden isteyin.",
+    pictures_unread: "Bazı resimler okunamadı ve bu indirmede yok.",
+    pictures_truncated: "Bu indirmede yalnızca en yeni resimler var; hesabın kaydı hepsini listeler.",
   },
 };

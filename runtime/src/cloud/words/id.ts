@@ -1254,5 +1254,14 @@ export const id: Words = {
     not_in: "Tidak ada dalam unduhan ini: kunci, token, dan rahasia; file yang dilampirkan dalam chat (setiap chat mencantumkan namanya); apa yang hanya dibaca oleh chat, disimpan terenkripsi dan digunakan paling lama empat jam, lalu dihapus dalam beberapa hari; log layanan, disimpan 30 hari; dan salinan milik penyedia AI sendiri, dihapus dalam 30 hari kecuali ditandai berdasarkan aturan penggunaannya atau hukum mewajibkan penyimpanannya (lihat kiff.dev/subprocessors).",
     contact: "Untuk apa pun yang tidak ada dalam unduhan ini, tulis ke kontak privasi di kiff.dev/privacy.",
     exported: "Diekspor: {at}.",
+    // planque's part (en.ts export_readme): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "koneksi dan pemicu yang Anda setujui, sebagaimana planque menyimpan persetujuan Anda yang ditandatangani",
+    planque_account: "koneksi dan pemicu akun, beserta apa yang dilakukan planque untuk masing-masing (bukan apa yang dikirim panggilan atau jawaban aplikasi)",
+    planque_pictures: "gambar yang diambil taf Anda di Chrome Anda, masing-masing disimpan 30 hari",
+    mine_unsigned: "Persetujuan Anda di planque tidak ada dalam unduhan ini: persetujuan itu memerlukan tanda tangan perangkat Anda, dan aplikasi tempat Anda memintanya tidak memberikannya.",
+    mine_unread: "Persetujuan Anda di planque tidak ada dalam unduhan ini: planque tidak dapat dibaca tepat waktu. Minta unduhan lagi.",
+    account_unread: "Catatan akun di planque tidak ada dalam unduhan ini: planque tidak dapat dibaca tepat waktu. Minta unduhan lagi.",
+    pictures_unread: "Beberapa gambar tidak dapat dibaca, dan tidak ada dalam unduhan ini.",
+    pictures_truncated: "Hanya gambar terbaru yang ada dalam unduhan ini; catatan akun mencantumkan semuanya.",
   },
 };

@@ -1259,5 +1259,14 @@ export const ko: Words = {
     not_in: "이 다운로드에 없는 것: 키, 토큰, 시크릿, 채팅에 첨부된 파일(각 채팅에 파일 이름이 나와 있습니다), 채팅이 읽기만 한 내용(암호화해 보관하고 최대 4시간 사용한 뒤 며칠 안에 삭제), 서비스 로그(30일 보관), AI 제공업체 자체 사본(30일 안에 삭제, 다만 그 업체의 이용 규칙에 따라 플래그가 지정되거나 법에 따라 보관해야 하는 경우는 제외, kiff.dev/subprocessors 참고).",
     contact: "이 다운로드에 없는 것은 kiff.dev/privacy에 있는 개인정보 보호 담당자에게 문의하세요.",
     exported: "내보낸 시각: {at}",
+    // planque's part (en.ts export_readme): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "내가 승인한 연결과 트리거(planque가 내 서명된 승인을 보관하는 그대로)",
+    planque_account: "계정의 연결과 트리거, 각각에 대해 planque가 한 일(호출이 보낸 내용이나 앱의 응답은 제외)",
+    planque_pictures: "내 taf가 내 Chrome에서 찍은 사진, 각각 30일 보관",
+    mine_unsigned: "planque의 내 승인은 이 다운로드에 없습니다: 내 기기의 서명이 필요한데, 다운로드를 요청한 앱이 서명을 주지 않았습니다.",
+    mine_unread: "planque의 내 승인은 이 다운로드에 없습니다: planque를 제때 읽지 못했습니다. 다운로드를 다시 요청하세요.",
+    account_unread: "planque의 계정 기록은 이 다운로드에 없습니다: planque를 제때 읽지 못했습니다. 다운로드를 다시 요청하세요.",
+    pictures_unread: "일부 사진을 읽지 못해 이 다운로드에 없습니다.",
+    pictures_truncated: "이 다운로드에는 최신 사진만 있습니다. 계정 기록에 모든 사진이 나와 있습니다.",
   },
 };

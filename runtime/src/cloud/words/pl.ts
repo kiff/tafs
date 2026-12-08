@@ -1263,5 +1263,14 @@ export const pl: Words = {
     not_in: "Nie ma w tym pobraniu: kluczy, tokenów i sekretów; plików załączonych w czatach (każdy czat podaje ich nazwy); tego, co czat tylko przeczytał, przechowywanego w postaci zaszyfrowanej i używanego najwyżej przez cztery godziny, a potem usuwanego w ciągu kilku dni; logów usługi, przechowywanych 30 dni; ani własnej kopii dostawcy AI, usuwanej w ciągu 30 dni, chyba że zostanie oznaczona zgodnie z jego zasadami korzystania albo prawo wymaga jej zachowania (zobacz kiff.dev/subprocessors).",
     contact: "W sprawie wszystkiego, czego nie ma w tym pobraniu, napisz do kontaktu ds. prywatności na kiff.dev/privacy.",
     exported: "Wyeksportowano: {at}.",
+    // planque's part (en.ts export_readme): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "połączenia i wyzwalacze, które zatwierdziłeś, tak jak planque przechowuje Twoje podpisane zatwierdzenia",
+    planque_account: "połączenia i wyzwalacze konta, z tym, co planque zrobił dla każdego z nich (nie to, co wysłało wywołanie, ani to, co odpowiedziała aplikacja)",
+    planque_pictures: "obrazy, które Twoje tafy wykonały w Twoim Chrome, każdy przechowywany 30 dni",
+    mine_unsigned: "Twoich zatwierdzeń w planque nie ma w tym pobraniu: wymagają podpisu Twojego urządzenia, a aplikacja, z której o nie poprosiłeś, go nie dała.",
+    mine_unread: "Twoich zatwierdzeń w planque nie ma w tym pobraniu: nie udało się na czas odczytać planque. Poproś o pobranie ponownie.",
+    account_unread: "Rejestru konta w planque nie ma w tym pobraniu: nie udało się na czas odczytać planque. Poproś o pobranie ponownie.",
+    pictures_unread: "Niektórych obrazów nie udało się odczytać i nie ma ich w tym pobraniu.",
+    pictures_truncated: "W tym pobraniu są tylko najnowsze obrazy; rejestr konta wymienia wszystkie.",
   },
 };

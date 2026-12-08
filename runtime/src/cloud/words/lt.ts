@@ -1254,5 +1254,14 @@ export const lt: Words = {
     not_in: "Šiame atsisiuntime nėra: raktų, žetonų ir paslapčių; pokalbiuose pridėtų failų (kiekviename pokalbyje nurodyti jų pavadinimai); to, ką pokalbis tik perskaitė, saugoto užšifruoto ir naudoto ne ilgiau kaip keturias valandas, o paskui per kelias dienas ištrinto; paslaugos žurnalų, saugomų 30 dienų; ir paties DI paslaugų teikėjo kopijos, ištrinamos per 30 dienų, nebent ji pažymima pagal jo naudojimo taisykles arba įstatymas reikalauja ją saugoti (žr. kiff.dev/subprocessors).",
     contact: "Dėl visko, ko nėra šiame atsisiuntime, rašykite privatumo kontaktui, nurodytam kiff.dev/privacy.",
     exported: "Eksportuota: {at}.",
+    // planque's part (en.ts export_readme): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "ryšiai ir paleidikliai, kuriuos patvirtinote, kaip planque saugo jūsų pasirašytus patvirtinimus",
+    planque_account: "paskyros ryšiai ir paleidikliai su tuo, ką planque padarė kiekvienam iš jų (ne tai, ką išsiuntė iškvietimas, ir ne tai, ką atsakė programa)",
+    planque_pictures: "vaizdai, kuriuos jūsų taf padarė jūsų Chrome, kiekvienas saugomas 30 dienų",
+    mine_unsigned: "Jūsų patvirtinimų planque šiame atsisiuntime nėra: jiems reikia jūsų įrenginio parašo, o programa, iš kurios jo paprašėte, jo nepateikė.",
+    mine_unread: "Jūsų patvirtinimų planque šiame atsisiuntime nėra: planque nepavyko laiku perskaityti. Paprašykite atsisiuntimo dar kartą.",
+    account_unread: "Paskyros įrašo planque šiame atsisiuntime nėra: planque nepavyko laiku perskaityti. Paprašykite atsisiuntimo dar kartą.",
+    pictures_unread: "Kai kurių vaizdų nepavyko perskaityti, todėl jų šiame atsisiuntime nėra.",
+    pictures_truncated: "Šiame atsisiuntime yra tik naujausi vaizdai; paskyros įraše išvardyti visi.",
   },
 };

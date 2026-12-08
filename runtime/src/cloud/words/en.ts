@@ -1406,9 +1406,9 @@ export const en = {
     exported: "Exported {at}.",
     // planque's part (data-export.ts planqueEntries): what each file holds, after its path, and what isn't there and why.
     planque_mine: "the connections and triggers you approved, as planque keeps your signed approvals",
-    planque_account: "the account's connections and triggers, with what planque did for each (no call's arguments or answer)",
-    planque_pictures: "the pictures the agent took in your Chrome, kept 30 days",
-    mine_unsigned: "Your approvals at planque aren't in this download: your phone didn't sign for them. Ask for the download again from the app.",
+    planque_account: "the account's connections and triggers, with what planque did for each (not what a call sent or what the app answered)",
+    planque_pictures: "the pictures your tafs took in your Chrome, each kept 30 days",
+    mine_unsigned: "Your approvals at planque aren't in this download: they need your device's signature, and the app you asked from didn't give one.",
     mine_unread: "Your approvals at planque aren't in this download: planque couldn't be read in time. Ask for the download again.",
     account_unread: "The account's record at planque isn't in this download: planque couldn't be read in time. Ask for the download again.",
     pictures_unread: "Some of the pictures couldn't be read, and aren't in this download.",
