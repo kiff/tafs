@@ -36,15 +36,18 @@ object ItemCards {
    */
   fun only(cards: JsonArray?, agent: String): Boolean = refusal(cards, agent) == null
 
-  /** Which check refused them ("count", "card_key", …), for the diagnostics line, or none when [only] holds. */
+  /**
+   * Which check refused them, for the diagnostics line, or none when [only] holds. The names and their order are the iPhone's
+   * (ios/Tafs/KIFF/ItemCards.swift), so one search of the logs finds a refusal on either phone.
+   */
   fun refusal(cards: JsonArray?, agent: String): String? {
     if (cards == null || cards.isEmpty()) return "no_cards"
     if (agent.isBlank()) return "no_agent"
     val seen = mutableSetOf<String>()
     for (raw in cards) {
-      val card = raw as? JsonObject ?: return "not_a_card"
-      val want = CARDS.firstOrNull { it.id == card.text("id") || "$agent-${it.id}" == card.text("id") } ?: return "id"
-      if (!seen.add(want.id)) return "twice"
+      val card = raw as? JsonObject ?: return "card_not_object"
+      val want = CARDS.firstOrNull { it.id == card.text("id") || "$agent-${it.id}" == card.text("id") } ?: return "not_an_item_card"
+      if (!seen.add(want.id)) return "item_card_twice"
       exact(card, want, agent)?.let { return it }
     }
     return null
@@ -52,24 +55,24 @@ object ItemCards {
 
   private fun exact(card: JsonObject, want: ItemCard, agent: String): String? {
     if (!card.keys.all { it in CARD_KEYS }) return "card_key"
+    // A revision shows the Card it revises under its own id, with the Card in force (`current`) and KIFF's `unchanged`.
+    if ("revises" in card && card.text("revises") != card.text("id")) return "revises_other"
+    if ("unchanged" in card && (card["unchanged"] as? JsonPrimitive)?.booleanOrNull == null) return "unchanged_not_bool"
     // The draft's own agent or none, and the gateway's domain or none (KIFF fills them).
     if ("subject" in card && card.text("subject") != agent) return "subject"
     if ("domain" in card && card.text("domain") != "gateway") return "domain"
     if (card.text("on_exceed") != "refuse") return "on_exceed"
-    // A revision shows the Card it revises under its own id, with the Card in force (`current`) and KIFF's `unchanged`.
-    if ("revises" in card && card.text("revises") != card.text("id")) return "revises"
-    if ("unchanged" in card && (card["unchanged"] as? JsonPrimitive)?.booleanOrNull == null) return "unchanged"
     val grants = card["grants"] as? JsonArray ?: return "grants"
     val actions = mutableListOf<String>()
     for (g in grants) {
-      val grant = g as? JsonObject ?: return "grants"
+      val grant = g as? JsonObject ?: return "grant_key"
       if (!grant.keys.all { it in GRANT_KEYS }) return "grant_key"
-      actions += grant.text("action") ?: return "grants"
+      actions += grant.text("action") ?: return "grant_key"
     }
     if (actions.size != want.actions.size || actions.toSet() != want.actions) return "actions"
-    val counts = card["aggregates"] as? JsonArray ?: return "count"
-    if (counts.size != 1) return "count"
-    val count = counts[0] as? JsonObject ?: return "count"
+    val counts = card["aggregates"] as? JsonArray ?: return "aggregates"
+    if (counts.size != 1) return "aggregates"
+    val count = counts[0] as? JsonObject ?: return "aggregates"
     if (!count.keys.all { it in COUNT_KEYS }) return "count_key"
     val right = count.text("quantity") == "count" && (count["limit"] as? JsonPrimitive)?.takeIf { !it.isString }?.longOrNull == want.limit &&
       count.text("window") == "calendar_day"

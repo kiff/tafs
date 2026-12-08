@@ -118,11 +118,35 @@ class NoAppItemCardsTest {
       // The diagnostics line names a check for each, on the same draft.
       runCatching { read(body) }.getOrNull()?.let { assertNotNull(why, bot.tafs.app.app.AppModel.noAppRefused(card, it)) }
     }
-    // Named as the iPhone names them.
+    // Named as the iPhone names them (ios/Tafs/KIFF/ItemCards.swift), so one search of the logs covers both phones.
+    val named = mapOf(
+      "the limit raised by 1" to "count",
+      "a hold_expiry" to "card_key",
+      "the write actions on items-read" to "actions",
+      "the same id twice" to "item_card_twice",
+      "an unknown id" to "not_an_item_card",
+      "a second aggregate" to "aggregates",
+      "no aggregate" to "aggregates",
+      "a key on the count" to "count_key",
+      "revises naming another Card" to "revises_other",
+      "unchanged not a boolean" to "unchanged_not_bool",
+      "a null unchanged" to "unchanged_not_bool",
+      "another agent as subject" to "subject",
+      "another domain" to "domain",
+      "on_exceed missing" to "on_exceed",
+      "an opens on a grant" to "grant_key",
+    )
+    // Asked of the check on the Cards as sent: some of these bodies don't even read as a typed draft, which refuses them first.
+    for ((why, name) in named) {
+      assertEquals(why, name, bot.tafs.app.kiff.ItemCards.refusal(refused.getValue(why)["cards"]!!.jsonArray, agent))
+    }
     assertEquals("item Cards: count", bot.tafs.app.app.AppModel.noAppRefused(card, read(refused.getValue("the limit raised by 1"))))
-    assertEquals("item Cards: card_key", bot.tafs.app.app.AppModel.noAppRefused(card, read(refused.getValue("a hold_expiry"))))
-    assertEquals("item Cards: actions", bot.tafs.app.app.AppModel.noAppRefused(card, read(refused.getValue("the write actions on items-read"))))
-    assertEquals("item Cards: twice", bot.tafs.app.app.AppModel.noAppRefused(card, read(refused.getValue("the same id twice"))))
+    assertEquals("item Cards: item_card_twice", bot.tafs.app.app.AppModel.noAppRefused(card, read(refused.getValue("the same id twice"))))
+    // A Card that isn't an object, and a grant that isn't one.
+    assertEquals("card_not_object", bot.tafs.app.kiff.ItemCards.refusal(JsonArray(listOf(JsonPrimitive("items-write"))), agent))
+    val grantNotObject = card(0) { c -> c.grants { listOf(JsonPrimitive("tafs_create_item"), it[1]) } }
+    assertEquals("grant_key", bot.tafs.app.kiff.ItemCards.refusal(grantNotObject["cards"]!!.jsonArray, agent))
+    assertNull(offered(grantNotObject))
   }
 
   /** What the check reads is KIFF's Cards as sent: a draft with item Cards but none of them kept (not read that way) is never approvable. */
