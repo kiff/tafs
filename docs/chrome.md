@@ -16,7 +16,7 @@ it changes all three.
 
 | File | What it does |
 |---|---|
-| `chrome/manifest.json` | MV3. Permissions at install: `storage`, `alarms`, `scripting`, `sidePanel`, `tabs`, `tabGroups`, `webNavigation`, `declarativeNetRequest` (to fence a run's tabs; it widens no access), `webRequest` (0.2.28, the first store release with it; observing only: it tells the extension that its own fence stopped a page's send during a view act, so the act answers `sent_data`; it blocks and changes nothing, reads no body or header, and Chrome shows no warning for it). **Every https site at install** (`host_permissions: ["https://*/*", "wss://*/*"]`; `wss` is the same sites' socket scheme, from 0.2.28, so the view fence can see a socket it blocked): one Chrome prompt when the extension is installed, never one per site (the owner's choice, 23 Nov; `chrome/store/test_manifest.py` pins it). No `debugger`, `downloads`, `cookies`, `history`, `webRequestBlocking`, `nativeMessaging` or `notifications`. |
+| `chrome/manifest.json` | MV3. Permissions at install: `storage`, `alarms`, `scripting`, `sidePanel`, `tabs`, `tabGroups`, `webNavigation`, `declarativeNetRequest` (to fence a run's tabs; it widens no access), `webRequest` (0.2.28, the first store release with it; observing only: it tells the extension that its own fence stopped a page's send during a view act, so the act answers `sent_data`; it blocks and changes nothing, reads no body or header, and Chrome shows no warning for it). **`<all_urls>` at install** (`host_permissions: ["<all_urls>"]`, from 0.2.37; before, `["https://*/*", "wss://*/*"]`): one Chrome prompt when the extension is installed, never one per site (the owner's choice, 23 Nov; `chrome/store/test_manifest.py` pins it). It is `<all_urls>` for the picture alone: `chrome.tabs.captureVisibleTab` needs it or `activeTab` (a click on the extension each time), and with `https://*/*` Chrome refuses every capture, so no act was pictured and no look could be taken (`chrome/e2e/pictures.e2e.test.js` takes one in real Chromium and fails on the old list). It widens no reach: runs open, read and act on https sites only (`sites.js`), a run's tab blocks plain http (the fence), and the webRequest listener still watches `https://*/*` and `wss://*/*` alone. No `debugger`, `downloads`, `cookies`, `history`, `webRequestBlocking`, `nativeMessaging` or `notifications`. |
 | `chrome/src/sw.js` | The service worker: keeps the pairing, connects to planque when paired, runs what planque sends, answers the side panel. |
 | `chrome/src/relay.js` | The one connection to planque, always opened by the extension. Nothing connects in. |
 | `chrome/src/protocol.js` | Checks each step as planque's and signs each answer. |
@@ -1545,9 +1545,54 @@ A taf's Chrome steps are kept as pictures for the record: one WebP (quality 0.6,
 - **No picture when it can't be sure.** The tab, its window and its address are read again once the picture is back: a tab switched to, moved to another window, or sent to another page during the covers or the capture means the picture may show what was never covered or never allowed, and it is dropped. The search for secrets is capped (200 shadow roots, 6000 text nodes); a page past a cap gets no picture, never a partial cover. A page with a one-time-code field to fill gets none either: it may be an authenticator's setup, whose QR code and seed are the second factor and look like nothing the covers know.
 - **Never taken** on a sensitive site, on a checkout or a payment frame, over plain http, or when the run's tab isn't in front of its window (a run in the owner's window is a background tab, so it has no pictures there while it stays in the background; one in a window of its own is in front, so it does): the browser takes the picture of a window, not of a tab, so a tab the person dragged into another window is not pictured (it would be the old window's front tab, which was never covered). A picture that can't be taken never holds the act.
 - **Sent over HTTPS, not the relay** (the relay's message limits are too small for a picture): `POST /v1/extension/steps/<step>/screenshot` with the JSON `{chrome_id, image, sig}`, `image` being the WebP bytes in unpadded base64url. `sig` is the extension's key over `tafs-chrome/screenshot/v1` and `{chrome_id, step, sha256}` (`sha256` the lower-case hex of the image bytes), so planque can tell the picture is this extension's, for this step, unaltered.
-- **Off until planque keeps them.** The build ships with `screenshots: false` (`src/config.js`); it is switched on in a release only once planque stores the pictures behind its own flag and the privacy wording is live.
+- **On from 0.2.37.** The build ships with `screenshots: true` and `look: true` (`src/config.js`): planque stores the pictures behind its own flag and the privacy wording is live. `store/package.py` prints the build's line for planque's builds list with both marks (`<build name> <version> screenshots look`, read from production's settings in `config.js`), so planque words a grant as keeping pictures only for a build that takes them.
+- **Taken in real Chromium.** `e2e/pictures.e2e.test.js` acts on a fixture site with the run's tab in front and checks the upload planque would be handed: one WebP per act, within the limits above, signed under `tafs-chrome/screenshot/v1`; an act in a background tab and a read post none. It is the test a unit test can't be: with the manifest's old `https://*/*`, Chrome refuses the capture and it fails.
 
 Limits: a step held for the owner and then refused is not pictured; a secret written in a way these rules don't recognise (a card number split across elements, a code in an image, a key in a short form, anything in a closed shadow root) may still show.
+
+
+## The look
+
+A picture of the run's page for the taf to see, once, when planque asks for it after a read (`look.js`; planque checks and keeps
+its half). It is not one of the kept screenshots above: nothing of it is kept but its hash.
+
+- **Asked as a step.** planque signs `{op: "look"}` like any step, after a read of the same run. The runner refuses it while a
+  step is handed to the person (`hand_open`), after a Done on a paying page (`payment_page`), after the run was given back
+  (`given_back`), and in a build without looks (`bad_step`, detail `look`).
+- **One element, when asked.** A look may name `ref`, a field, control or link of the latest read (`f12`, `c3`, `l7`): the
+  page scrolls it into view first, as an act would (`TafsPage.lookAt`). A ref the read never gave, or one gone from the page,
+  is refused with the act's own code (`ref_unknown`, `page_changed`); a ref of another shape is `bad_step`.
+- **The stops first**, in `vectors/page-look.json`'s order, planque's too: `look_hidden` (the run's tab isn't in front of its
+  window: it's never brought forward for a look), `look_sensitive` (a site on the sensitive list, `sites.js`),
+  `look_uncovered` (not https, the page still loading, its facts can't be read or measured, or no usable `look_key`), `look_payment` (a checkout, a page that places an order, a
+  card field or a payment frame), `look_code` (a one-time-code field), and `look_secret_text` (a card number or a secret in the
+  page's text, read through invisible characters, full-width digits and spaced IBANs: `TafsMask.secretInText`). A stop sends no
+  picture.
+- **Covered on the image, never in the page.** `TafsPage.lookFacts()` measures every password field and every frame from
+  another origin, through same-origin frames and shadow roots (closed ones too, through `chrome.dom`); the picture is taken,
+  then each box is painted black onto the image, 2 CSS pixels past its edge (`shot.js` `encode`). The page itself never
+  changes, so the person's tab never flickers.
+- **No picture when it can't be sure.** After the capture the tab, its window and its address are read again, and the boxes
+  measured again: a tab switched, a page changed or a box moved by more than a pixel gives `look_uncovered`, as does a capture
+  past 3 seconds, an encoding that fails or an upload planque refuses.
+- **Sealed to the look's own key.** The signed step carries `look_key`: a P-256 ECDH public key, raw uncompressed (65 bytes,
+  0x04 first) in base64url, that planque makes for this one look. A step without one, or with one that isn't such a key, is
+  `look_uncovered` before any capture, and nothing is sent. The picture goes sealed (`look.js` `sealLook`): ECDH from a fresh
+  ephemeral key, HKDF-SHA256 with an empty salt and `info` = `tafs-chrome/look/v1` ‖ 0x00 ‖ `chrome_id` ‖ 0x00 ‖ step (UTF-8),
+  AES-256-GCM with a random 12-byte IV and `info` as the AAD. So only the holder of that look's private key opens it, and a
+  sealed picture moved to another step or Chrome doesn't open (`vectors/chrome-look-seal.json`).
+- **Sent over HTTPS:** `POST /v1/extension/steps/<step>/look` with `{chrome_id, image: {epk, iv, ct}, sha256, sig}`
+  (base64url; `epk` the ephemeral key raw, `ct` with its 16-byte tag), the opened WebP within the screenshot limits.
+  `sha256` is the lower-case hex of the plain WebP, and `sig` is under `tafs-chrome/look/v1` over `{chrome_id, step, sha256}`
+  (`vectors/chrome-relay.json` `look_uploads`): planque checks the signature over that hash, opens the image, and checks the
+  opened bytes against it.
+- **The answer is in the signed page:** `{look: "", sha256, url}` for a picture, planque checking the hash against the bytes it
+  was sent and the address against the read's; `{look: "<why>"}` for a stop. planque drops anything outside `page` before it
+  checks the signature.
+- **Taken in real Chromium.** `e2e/look.e2e.test.js`: a look at a form uploads one WebP whose password field's middle is
+  black in the picture, and answers its hash and address; a page with a card number in its text stops with
+  `look_secret_text` and uploads nothing; a run's tab behind the person's stops and uploads nothing; a look at one field takes it in view, and an unknown ref is
+  refused with nothing sent.
 
 ## Tests
 

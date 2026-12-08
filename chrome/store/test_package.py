@@ -89,5 +89,53 @@ class BuildName(unittest.TestCase):
             package.build_name(b'{"version": "1", "x": 1.5}')
 
 
+class BuildsLine(unittest.TestCase):
+    """The line planque's builds list takes: name, version, then the marks production's config.js turns on."""
+
+    CONFIG = """export const ENVIRONMENTS = Object.freeze({
+  production: {
+    api: "https://planque.kiff.dev",
+    screenshots: %s,
+    look: %s,
+    planqueKey: "k",
+  },
+});
+"""
+    MANIFEST = b'{"version": "9.8.7", "name": "x"}'
+
+    def line(self, screenshots, look):
+        with tempfile.TemporaryDirectory() as d:
+            root = tree(d, {"src/config.js": self.CONFIG % (screenshots, look)})
+            return package.builds_line(self.MANIFEST, root)
+
+    def test_each_mark_follows_its_flag_in_order(self):
+        name = package.build_name(self.MANIFEST)
+        self.assertEqual(self.line("true", "true"), f"{name} 9.8.7 screenshots look")
+        self.assertEqual(self.line("true", "false"), f"{name} 9.8.7 screenshots")
+        self.assertEqual(self.line("false", "true"), f"{name} 9.8.7 look")
+        self.assertEqual(self.line("false", "false"), f"{name} 9.8.7")
+
+    def test_a_flag_that_is_not_plainly_true_or_false_is_refused(self):
+        for bad in ("env.on", "1", "True"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.line(bad, "true")
+
+    def test_a_missing_flag_is_refused_not_read_as_off(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = tree(d, {"src/config.js": (self.CONFIG % ("true", "true")).replace("    look: true,\n", "")})
+            with self.assertRaises(ValueError):
+                package.builds_line(self.MANIFEST, root)
+
+    def test_a_test_environment_never_sets_the_marks(self):
+        # Only production's block is read: a test environment after it (e2e/build.mjs) can't turn a mark on.
+        with tempfile.TemporaryDirectory() as d:
+            text = (self.CONFIG % ("false", "false")).replace("\n});", "\n  test: {\n    screenshots: true,\n    look: true,\n  },\n});")
+            root = tree(d, {"src/config.js": text})
+            self.assertEqual(package.builds_line(self.MANIFEST, root), f"{package.build_name(self.MANIFEST)} 9.8.7")
+
+    def test_the_build_that_ships_takes_both_pictures(self):
+        self.assertEqual(package.marks(), ["screenshots", "look"])
+
+
 if __name__ == "__main__":
     unittest.main()
