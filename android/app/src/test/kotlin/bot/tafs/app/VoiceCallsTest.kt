@@ -51,7 +51,7 @@ class VoiceCallsTest {
 
   private val line = Line()
   private var listener: VoiceLineListener? = null
-  private val voice = VoiceCalls(cloud, scope, audio = { Sound() }, dialer = VoiceDialer { _, l -> listener = l; line }, language = { "fr" })
+  private val voice = VoiceCalls(cloud, scope, audio = { Sound() }, dialer = VoiceDialer { _, l -> listener = l; line }, language = { "fr" }, cloudId = { it })
 
   private fun given(): String {
     val read = contract["consent_read"]!!.jsonObject
@@ -164,5 +164,28 @@ class VoiceCallsTest {
     assertTrue(line.closed)
     assertNull(voice.ui.value.read)
     assertNull(voice.ui.value.call)
+  }
+
+  // The app keys a taf by its KIFF agent; tafs cloud's routes take tafs cloud's own id, as the chat's reads do. The call starts
+  // with that id (a call on the agent's was refused not_your_taf on a real phone), and the app goes on keying the call by its own.
+  @Test fun theCallStartsWithTafsCloudsIdForTheTafNotItsAgent() {
+    val calls = VoiceCalls(cloud, scope, audio = { Sound() }, dialer = VoiceDialer { _, l -> listener = l; line }, language = { "fr" },
+      cloudId = { mapOf("day-assistant-agent" to "taf_1")[it] })
+    transport.answer("GET /v1/me/voice", 200, given())
+    scope.runCurrent()
+    kotlinx.coroutines.runBlocking { calls.load() }
+    transport.answer("POST /v1/tafs/taf_1/voice/session", 200, start)
+    calls.talk("day-assistant-agent")
+    scope.runCurrent()
+    assertEquals(1, transport.requestsTo("POST /v1/tafs/taf_1/voice/session").size)
+    assertTrue(transport.requests.none { it.url.contains("day-assistant-agent") })
+    assertEquals("day-assistant-agent", calls.ui.value.tafId)
+    // A taf tafs cloud doesn't run: nothing is asked.
+    calls.hangUp()
+    scope.runCurrent()
+    val before = transport.requests.size
+    calls.talk("an-agent-tafs-doesnt-run")
+    scope.runCurrent()
+    assertTrue(transport.requests.drop(before).none { it.url.contains("/voice/session") })
   }
 }

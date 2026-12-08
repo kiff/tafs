@@ -1206,8 +1206,9 @@ data class AppState(
     val items = mutableListOf<ChatItem>()
     items += messages.map { ChatItem.Message(it) }
     items += heldCalls(tafId).map { ChatItem.Held(it) }
-    // The settings it handed to Coach, each at its time (kiff/tafs#476, gap 15).
-    items += tafCards[tafId].orEmpty().map { ChatItem.Card(it, it.firstAt) }
+    // The settings it handed to Coach (kiff/tafs#476, gap 15), each under the first reply written once it appeared, so "I've
+    // shown a card" leads to the card below it, never to one above, off screen; with no such reply, at its own time.
+    items += tafCards[tafId].orEmpty().map { ChatItem.Card(it, CoachWords.afterItsWords(it, messages, first = true)) }
     messages.firstOrNull()?.at?.let { first ->
       // What became of a call the owner approved shows too, done or not (kiff/tafs#115).
       items += entries(tafId).filter {
@@ -1288,6 +1289,8 @@ class AppModel(
     // The language the app's screens are drawn in (Res.language, as KiffClient.screenLanguage starts from), not the phone's:
     // on Android 11 and 12 a language picked in Settings changes the resources only.
     language = { bot.tafs.app.model.Res.language },
+    // The call goes to tafs cloud's id for the taf, as the chat's reads do, never the KIFF agent the app keys it by.
+    cloudId = { _state.value.taf(it)?.cloudId },
   )
 
   private val _state = MutableStateFlow(AppState())
@@ -4863,6 +4866,21 @@ class AppModel(
    * this step" links. Empty when planque can't be asked yet: with no list, the receipt simply shows no link.
    */
   suspend fun chromeShots(op: String): List<bot.tafs.app.kiff.ChromeShotRef> = chromeCall { planque.chromeShots(op) }.orEmpty()
+
+  /**
+   * Coach step 4b: a link to watch [grant]'s runs in planque's hosted browser, signed by this device ([PlanqueClient.startRunWatch]),
+   * as iOS's: on KIFF with planque ready, under this account and the read signer, cleared after. Throws when planque can't be
+   * asked yet, so the sheet says so.
+   */
+  suspend fun startRunWatch(grant: String): String {
+    var asked = false
+    val link = chromeCall { asked = true; planque.startRunWatch(grant) }
+    if (!asked || link == null) throw PlanqueError.NotSigning
+    return link
+  }
+
+  /** One poll of a watch link ([PlanqueClient.runWatchFrame]). */
+  suspend fun runWatchFrame(link: String): bot.tafs.app.kiff.RunWatchFrame = planque.runWatchFrame(link)
 
   /** Reads the person's code sign-in setting (Account › Sign-in). A KIFF without the route (404) leaves the section out. */
   suspend fun loadCodeSignIn() {

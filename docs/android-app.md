@@ -2096,6 +2096,20 @@ word is tafs cloud's; the app works out nothing: not which way, not "soon", not 
   button. A `refused` in any shape but null takes the switch away, even one sent beside it, and even one with no words to
   draw (`LenientBrowsing`). A site that isn't text or is blank is left out, and direction marks are taken out of the rest.
   As the iPhone and the Mac do.
+- **Watching a run** (`views/RunWatchViews.kt`, as the iPhone's `RunWatchView`): behind `RunWatch.ON`, **off in every
+  build**, as on the iPhone, until the page masking is live for customers. Once on, a `cloud` connection's sheet on the taf's
+  setup offers **Watch the run** (`taf.site.watch`) on KIFF to whoever manages the taf (`RunWatch.offered`). It opens a
+  view-only sheet with the covered picture of the page the run's latest step ended on, polled every 1.5 s while it's open,
+  and the step's words as planque sends them. planque decides what's shown (consent, payment pages, covered fields, its
+  `PLANQUE_WATCH` switch), as [ios-app.md](ios-app.md) says under "Watching a run".
+  - **The link:** `POST grants/{id}/watch`, signed with this phone's key (`PlanqueClient.startRunWatch`). Only planque's own
+    `/browser/watch/{token}` is read: its scheme, host and port, no query and no fragment (`ownsRunWatchLink`); any other
+    link reads as ended and is never asked.
+  - **The poll:** `GET {link}/frame`, unsigned and never cached (`runWatchFrame`, read by `RunWatchFrame.read`). A JPEG of at
+    most 300 KB with its step in `Watch-Step` (base64) and its time in `Watch-At`, or `{held}` (a payment page says so in
+    its own line), `{idle}` or `{ended}`, and a 404 is ended. A picture that isn't a JPEG, or any other answer, is never
+    shown; one over 300 KB reads as held. Three failed polls in a row say so, with Try again; ended offers Watch again,
+    which asks for a new link (`RunWatchTest`).
 
 ## Help: Chrome and the emailed code (Android follows)
 

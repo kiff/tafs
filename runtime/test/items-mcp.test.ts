@@ -1,7 +1,7 @@
 import { generateKeyPairSync, sign } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { CoachStore } from "../src/cloud/coach.js";
+import { coachConnect, type CoachStore, OP_ARG, serveMCP, TOOLS as COACH_TOOLS } from "../src/cloud/coach.js";
 import { CONTROL_TRANSPORT_HEADER, type Deps, handle, itemsReach, rasterType, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
 import { ITEM_LIMITS, type Reach, shownToMembers, tafReach } from "../src/cloud/items.js";
 import { itemCardsTaf } from "../src/cloud/handler.js";
@@ -104,6 +104,39 @@ describe("a taf's item tools, through KIFF's permit", () => {
     const r = await serveItemsMCP(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }), {}, w.cfg);
     expect((r.body as { result: { tools: Array<{ name: string }> } }).result.tools.map((t) => t.name)).toEqual(["create_item", "update_item", "list_items", "read_item"]);
     expect(ITEM_TOOLS[0].inputSchema).toHaveProperty("$defs");
+  });
+
+  // KIFF connects a tool only when the connection's idempotency_argument is a string argument of the tool as its server
+  // lists it (kiff/cloud contract/check.go CheckArgs), so a batch tafs cloud sends with an argument the listing lacks is
+  // refused whole: on 7 Dec every item-tools batch was, since the items server listed the contract's shapes without it.
+  it("lists each tool with the idempotency argument its connection names, as a string, as KIFF requires, and Coach's too", async () => {
+    const w = world();
+    const listedBy = async (serve: () => Promise<{ body?: unknown }>) => ((await serve()).body as { result: { tools: Array<{ name: string; inputSchema: { properties?: Record<string, { type?: unknown }> } }> } }).result.tools;
+    const takes = (tools: Awaited<ReturnType<typeof listedBy>>, connections: unknown[]) => connections.map((c) => {
+      const { tool, idempotency_argument: idem } = c as { tool: string; idempotency_argument: string };
+      const listed = tools.find((t) => t.name === tool);
+      return `${tool}: ${listed ? String(listed.inputSchema.properties?.[idem]?.type) : "not listed"}`;
+    });
+    const items = await listedBy(() => serveItemsMCP(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }), {}, w.cfg));
+    const itemBatch = itemConnections(ITEM_CONNECTIONS, AUD, OP_ARG);
+    expect(takes(items, itemBatch)).toEqual(ITEM_CONNECTIONS.map((t) => `${t.tool}: string`));
+    const coach = await listedBy(() => serveMCP(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }), {}, {} as never));
+    const coachBatch = coachConnect(COACH_TOOLS, "https://tafs.test/v1/mcp").body.connections;
+    expect(takes(coach, coachBatch)).toEqual(COACH_TOOLS.map((t) => `${t.name}: string`));
+  });
+
+  it("takes KIFF's operation id with a call and keeps it out of the item, and refuses one that isn't the permit's", async () => {
+    const w = world();
+    const args = { key: "a", kind: "probe", title: { text: "t" } };
+    // KIFF sets tafs_op on every call to the permit's operation (op_<jti>), and the permit covers it with the rest.
+    const withOp = { ...args, [OP_ARG]: `op_${jti + 1}` };
+    const kept = await w.call("create_item", withOp, permit("create_item", withOp));
+    expect(kept.isError, kept.text).toBe(false);
+    expect(unframe(kept.text).item).not.toHaveProperty(OP_ARG);
+    const read = { id: unframe(kept.text).id, [OP_ARG]: `op_${jti + 1}` };
+    expect((await w.call("read_item", read, permit("read_item", read))).isError).toBe(false);
+    const wrong = { ...args, key: "b", [OP_ARG]: "op_someone_elses" };
+    expect((await w.call("create_item", wrong, permit("create_item", wrong))).text).toMatch(/permit's operation is not this call's tafs_op/);
   });
 
   it("refuses a call without a permit for exactly its arguments, and a permit used twice", async () => {
@@ -564,6 +597,48 @@ describe("the item tools' connection", () => {
     }
     expect(itemCardsRefusal(ITEM_CARD_BODIES, "refunds-x", false)).toMatch(/aren't connected here/);
     expect(itemCardsRefusal([], "refunds-x", false)).toBeUndefined();
+  });
+
+  // A Card id is the account's in KIFF: a second item taf's item Cards are drafted again under its agent's name
+  // (kiff/agents' underAgent, after KIFF's 409), and are the same item Cards; under another agent's name they aren't.
+  it("takes an item Card under its draft's own agent name, never another agent's", () => {
+    const named = (agent: string) => ITEM_CARD_BODIES.map((c) => ({ ...c, id: `${agent}-${c.id}` }));
+    expect(itemCardsRefusal(named("coffee-k3x9"), "coffee-k3x9", true)).toBeUndefined();
+    expect(itemCardsRefusal([named("coffee-k3x9")[0]!, ITEM_CARD_BODIES[1]!], "coffee-k3x9", true)).toBeUndefined();
+    expect(itemCardsRefusal(named("other-taf"), "coffee-k3x9", true)).toMatch(/isn't an item Card/);
+    expect(itemCardsRefusal([{ ...ITEM_CARD_BODIES[0]!, id: "coffee-k3x9-items-writes" }], "coffee-k3x9", true)).toMatch(/isn't an item Card/);
+    // Both forms of one Card in one draft are the same Card twice.
+    expect(itemCardsRefusal([ITEM_CARD_BODIES[0]!, named("coffee-k3x9")[0]!], "coffee-k3x9", true)).toMatch(/there twice/);
+    // Changed in any other way, it's refused as before.
+    expect(itemCardsRefusal([{ ...named("coffee-k3x9")[0]!, on_exceed: "owner" }], "coffee-k3x9", true)).toMatch(/isn't the one tafs cloud gives/);
+  });
+
+  // The item Cards as KIFF's GET /v1/me/agent-drafts/{id} really shows them (fixtures/kiff-item-draft-view.json, from KIFF's
+  // own handlers): with its lines, a count's quantity_of and a grant's title. Words, no authority: they pass; a field that
+  // grants more beside them doesn't (7 Dec, account B: every item card was refused over these words).
+  it("takes the item Cards as KIFF really shows a draft, and nothing that grants more beside its words", () => {
+    const view = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-view.json", import.meta.url), "utf8")) as { agent_id: string; cards: Array<Record<string, unknown>> };
+    expect(itemCardsRefusal(view.cards, view.agent_id, true)).toBeUndefined();
+    const [w, r] = view.cards as [Record<string, unknown> & { grants: Array<Record<string, unknown>>; aggregates: Array<Record<string, unknown>> }, Record<string, unknown>];
+    expect(itemCardsRefusal([{ ...w, hold_expiry: "10m" }, r], view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);
+    expect(itemCardsRefusal([{ ...w, grants: [{ ...w.grants[0], per_action_max: 1 }, w.grants[1]] }, r], view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);
+    expect(itemCardsRefusal([{ ...w, aggregates: [{ ...w.aggregates[0], per: "resource" }] }, r], view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);
+    expect(itemCardsRefusal(view.cards, "another-taf", true)).toMatch(/isn't the one tafs cloud gives/);
+    // Terms of the Card, so a later loosening fails here: a count's measure or origin, a grant's resources.
+    expect(itemCardsRefusal([{ ...w, aggregates: [{ ...w.aggregates[0], measure: "effects" }] }, r], view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);
+    expect(itemCardsRefusal([{ ...w, aggregates: [{ ...w.aggregates[0], origin: "guard" }] }, r], view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);
+    expect(itemCardsRefusal([{ ...w, grants: [{ ...w.grants[0], resources: ["x"] }, w.grants[1]] }, r], view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);
+  });
+
+  // A taf that already holds its item Cards, improved later: KIFF shows the revision with revises, current and unchanged
+  // on each Card (fixtures/kiff-item-draft-revision-view.json, from KIFF's own handlers). Still the same item Cards; a
+  // `revises` that names another Card isn't.
+  it("takes the item Cards as KIFF shows a revision of them, and never one that revises another Card", () => {
+    const view = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-revision-view.json", import.meta.url), "utf8")) as { agent_id: string; cards: Array<Record<string, unknown>> };
+    expect(itemCardsRefusal(view.cards, view.agent_id, true)).toBeUndefined();
+    const [w, r] = view.cards as [Record<string, unknown>, Record<string, unknown>];
+    expect(itemCardsRefusal([{ ...w, revises: "another-card" }, r], view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);
+    expect(itemCardsRefusal([{ ...w, unchanged: "yes" }, r], view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);
   });
 
   it("marks read_only on exactly the two reads, by name", () => {

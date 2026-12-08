@@ -144,8 +144,11 @@ fun CoachScreen(
             if (state.coachCloudId == null) StartNote(state, chats, wide = width >= WIDE_COACH)
             else androidx.compose.animation.AnimatedVisibility(visible = !folded && !keyboard) {
               Column {
-                // The box locked with the step's own line stands in for the row: the same line isn't drawn twice.
-                if (lock == null) CoachToolsRow(state) { toolsOpen = true }
+                // Coach's tools, a Needs you card above the conversation and its suggestions, never among them. The box keeps its
+                // own locked line: the card says what's asked, the box why it waits. Never behind the open step, which draws the
+                // same words and its own Give; and with no step words from tafs cloud, the locked box alone, as before, so the
+                // app's one line isn't drawn twice.
+                if (!toolsOpen && !state.coachToolsAsked && !(lock != null && tools?.step == null)) CoachToolsCard(state) { toolsOpen = true }
                 // Beside the conversation, the plan is in the panel.
                 if (!shaping) CoachWords.plan(state.coachComponents)?.let { PlanPanel(it.component, Modifier.padding(horizontal = 12.dp, vertical = 2.dp)) }
               }
