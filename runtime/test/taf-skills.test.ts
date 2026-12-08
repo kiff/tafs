@@ -28,8 +28,8 @@ describe("the skills a taf carries", () => {
       expect(s.body).toContain("## When to use");
       expect(s.body).toContain("## Procedure");
       expect(s.body).toContain("## Verification");
-      // About four characters a token: the companion's procedure stays under 1,000 tokens.
-      expect(Math.ceil(s.body.length / 4), s.name).toBeLessThanOrEqual(1000);
+      // About four characters a token: the companion's procedure stays under 1,300 tokens (its EU and route lines included).
+      expect(Math.ceil(s.body.length / 4), s.name).toBeLessThanOrEqual(1300);
     }
     expect(tafSkillFiles().map((f) => f.skillMD)).toEqual(TAF_SKILLS.map((s) => s.skill_md));
   });
@@ -39,6 +39,8 @@ describe("the skills a taf carries", () => {
     expect(body).toContain("A yes to the offer is never a yes to pay");
     expect(body).toContain("A shop's own MCP or API comes first");
     expect(body).toContain("**A stop is a pause.**");
-    expect(body).toContain("Never press Pay");
+    expect(body).toContain("Never press a Pay button on a page");
+    expect(body).toContain("Only the person's own message resumes");
+    expect(body).toContain("never a newsletter, marketing, account or data-sharing box");
   });
 });
