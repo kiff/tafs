@@ -472,8 +472,21 @@ async function kiffVoiceSession(input: MintInput, agent: string, maxSeconds: num
   if (res.status === 409) throw new VoiceRefusal(409, "voice_open", "a voice call is already open on another device; end it first");
   if (res.status === 401) throw new VoiceRefusal(401, "session_ended", "sign in again to start a call");
   if (res.status === 403 && code === "device_session_required") throw new VoiceRefusal(403, "device_session_required", "a voice call starts from the app on a signed-in phone or computer");
-  unavailable("kiff_status", res.status, code);
+  unavailable("kiff_status", res.status, kiffFailure(code) ?? code);
   throw new VoiceRefusal(502, "voice_unavailable", `KIFF answered ${res.status}`);
+}
+
+/**
+ * KIFF's voice session answers its own failures with fixed words, not codes (voiceSession, voice_session.go): each as a
+ * fixed cause for the log, so a 500 names which step failed without KIFF's logs. Any other words aren't logged.
+ */
+const KIFF_FAILURES: Readonly<Record<string, string>> = {
+  "could not mint a session": "kiff_mint",
+  "could not hold the call": "kiff_hold",
+  "could not persist the session": "kiff_persist",
+};
+function kiffFailure(words: string): string | undefined {
+  return Object.prototype.hasOwnProperty.call(KIFF_FAILURES, words) ? KIFF_FAILURES[words] : undefined;
 }
 
 /** Why a call's start said voice_unavailable, as one log line: a fixed cause, KIFF's status and its error code (an id-like word), never its message. */

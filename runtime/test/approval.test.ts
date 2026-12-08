@@ -1775,6 +1775,12 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
   });
 
+  // KIFF refuses a signed time more than 5 minutes off. A slow touch and a wrong clock look the same to it, so the words
+  // name the 5 minutes, say both, and give the way on.
+  it("a signed time KIFF refuses as out of range says it took too long or the clock is off, and to approve again", () => {
+    expect(WORDS.signClock).toBe("This approval took more than 5 minutes, or this device's clock is off, so nothing was done. Approve again. If it happens again, set this device's date and time to update automatically.");
+  });
+
   it("KIFF's refusal of a signature reaches the app with its code and words for this device, never 'this phone'", async () => {
     // A view-only Mac heard "this phone didn't sign that answer": the reason was KIFF's, and it was lost here.
     const SIG = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" };
