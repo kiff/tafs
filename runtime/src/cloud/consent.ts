@@ -16,20 +16,21 @@ import { type Lang, wordsIn } from "./words/index.js";
  * it. Moving between providers already on that list
  * is a configuration change, not a new consent; adding a provider to the list, or changing these words, raises it.
  */
-export const AI_CONSENT_VERSION = "3";
+export const AI_CONSENT_VERSION = "4";
 
 /**
- * The versions a yes still lets through: "3" names pictures of websites a taf or Coach opens, and what's never pictured.
- * A yes at "2" keeps every taf working as it did: the person is shown what's new once, and Not now keeps their yes at
- * "2" (its words: "tafs keep working without them"). Only "3" lets a browser connection take pictures.
+ * The versions a yes still lets through: "4" names the text and pictures of websites a taf or Coach opens; "3" named
+ * the pictures alone, though the text was read then too, so a yes at "3" means what "4" says. A yes at "2" keeps every
+ * taf working as it did: the person is shown what's new once, and Not now keeps their yes where it was (its words:
+ * "tafs keep working without them"). Only "3" and "4" let a browser connection take pictures.
  */
-const STILL_GIVEN: ReadonlySet<string> = new Set(["2", AI_CONSENT_VERSION]);
+const STILL_GIVEN: ReadonlySet<string> = new Set(["2", "3", AI_CONSENT_VERSION]);
 
 /**
  * The versions whose yes named pictures of websites: 3, the first to. A later version that still names them joins it, so
  * a yes at 3 keeps allowing pictures after the next version ships.
  */
-const PICTURES_GIVEN: ReadonlySet<string> = new Set(["3"]);
+const PICTURES_GIVEN: ReadonlySet<string> = new Set(["3", AI_CONSENT_VERSION]);
 
 /** Whether a yes lets a browser connection send the AI pictures of websites (planque's `look`). */
 export function allowsPictures(consent: AIConsent | undefined): boolean {
@@ -92,6 +93,21 @@ export function aiSourceLine(src: AISource | undefined, lang: Lang): string | un
   return undefined;
 }
 
+/**
+ * The lines a yes at `version` agreed to, as they were written then: each earlier version still given keeps its own, so a
+ * person is never shown another version's words as what they said yes to.
+ */
+function linesOf(w: ReturnType<typeof wordsIn>, version: string): readonly string[] {
+  if (version === "2") return w.ai_consent_lines_v2;
+  if (version === "3") return w.ai_consent_lines_v3;
+  return w.ai_consent_lines;
+}
+
+/** What's new for a yes at an earlier `version`, from where it was: "2" never named pictures, "3" named them alone. */
+function whatsNewOf(w: ReturnType<typeof wordsIn>, version: string): string {
+  return version === "2" ? w.ai_consent_whats_new : w.ai_consent_whats_new_v3;
+}
+
 /** What the apps draw. `now`, the "Right now" line (aiSourceLine), goes under the second line, which names who runs it. */
 export function aiConsentView(consent: AIConsent | undefined, lang: Lang, now?: string): AIConsentView {
   const w = wordsIn(lang);
@@ -106,9 +122,9 @@ export function aiConsentView(consent: AIConsent | undefined, lang: Lang, now?: 
     ...(consent ? { at: consent.at } : {}),
     version: AI_CONSENT_VERSION,
     ...(earlier ? { given_version: consent.version } : {}),
-    words: { title: w.ai_consent_title, lines: withNow(earlier ? w.ai_consent_lines_v2 : w.ai_consent_lines), allow: w.ai_consent_allow,
+    words: { title: w.ai_consent_title, lines: withNow(earlier ? linesOf(w, consent.version) : w.ai_consent_lines), allow: w.ai_consent_allow,
       not_now: w.ai_consent_not_now, withdraw: w.ai_consent_withdraw, given: w.ai_consent_given },
-    ...(earlier ? { upgrade: { whats_new: w.ai_consent_whats_new, lines: withNow(w.ai_consent_lines) } } : {}),
+    ...(earlier ? { upgrade: { whats_new: whatsNewOf(w, consent.version), lines: withNow(w.ai_consent_lines) } } : {}),
   };
 }
 
