@@ -56,7 +56,7 @@ FN=tafs-cloud
 APNS_SECRET=tafs/apns-key
 # The "tafs push" key (Sandbox & Production, team scoped), and the app it pushes to.
 # Its id and the Apple team come from the environment: this repository is public.
-# On a rerun (the Infra workflow's), each is kept from tafs-cloud when it isn't given.
+# On a rerun (the Infra workflow's), each is kept from the function when it isn't given.
 for v in APNS_KEY_ID APNS_TEAM_ID; do
   if [ -z "${!v:-}" ]; then
     kept=$(command aws --region "$REGION" lambda get-function-configuration --function-name "$FN" --query "Environment.Variables.$v" --output text 2>/dev/null || true)
