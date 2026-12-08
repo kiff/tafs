@@ -1244,4 +1244,15 @@ export const lv: Words = {
       manage: "Zīmola komplektu var mainīt tikai tie, kas pārvalda konta taf.",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "Tavi tafs dati",
+    chats: "katra tērzēšana ar katru taf, lasāmā veidā (.txt) un kā JSON (.json)",
+    notes: "tavas piezīmes, pa taf",
+    items: "vienumi, ko vari redzēt, katrs ar savām agrākajām versijām",
+    doors: "katra tevis pārvaldītā taf durvju gadījumi",
+    not_in: "Šajā lejupielādē nav: atslēgu, marķieru un noslēpumu; tērzēšanās pievienoto failu (katrā tērzēšanā ir to nosaukumi); tā, ko tērzēšana tikai nolasīja, kas glabāts šifrēts un izmantots ne ilgāk kā četras stundas, pēc tam dzēsts dažu dienu laikā; pakalpojuma žurnālu, kas glabāti 30 dienas; un MI nodrošinātāja paša kopijas, kas tiek dzēsta 30 dienu laikā, ja vien tā netiek atzīmēta saskaņā ar tā lietošanas noteikumiem vai likums neprasa to glabāt (skat. kiff.dev/subprocessors).",
+    contact: "Par visu, kas nav šajā lejupielādē, raksti privātuma kontaktam, kas norādīts kiff.dev/privacy.",
+    exported: "Eksportēts: {at}.",
+  },
 };

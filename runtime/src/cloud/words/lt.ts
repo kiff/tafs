@@ -1244,4 +1244,15 @@ export const lt: Words = {
       manage: "Prekės ženklo rinkinį gali keisti tik tie, kurie valdo paskyros taf.",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "Jūsų tafs duomenys",
+    chats: "kiekvienas pokalbis su kiekvienu taf, skaitomas (.txt) ir JSON formatu (.json)",
+    notes: "jūsų pastabos pagal taf",
+    items: "elementai, kuriuos matote, kiekvienas su ankstesnėmis versijomis",
+    doors: "kiekvieno jūsų valdomo taf durų atvejai",
+    not_in: "Šiame atsisiuntime nėra: raktų, žetonų ir paslapčių; pokalbiuose pridėtų failų (kiekviename pokalbyje nurodyti jų pavadinimai); to, ką pokalbis tik perskaitė, saugoto užšifruoto ir naudoto ne ilgiau kaip keturias valandas, o paskui per kelias dienas ištrinto; paslaugos žurnalų, saugomų 30 dienų; ir paties DI paslaugų teikėjo kopijos, ištrinamos per 30 dienų, nebent ji pažymima pagal jo naudojimo taisykles arba įstatymas reikalauja ją saugoti (žr. kiff.dev/subprocessors).",
+    contact: "Dėl visko, ko nėra šiame atsisiuntime, rašykite privatumo kontaktui, nurodytam kiff.dev/privacy.",
+    exported: "Eksportuota: {at}.",
+  },
 };

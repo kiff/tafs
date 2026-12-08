@@ -1253,4 +1253,15 @@ export const it: Words = {
       manage: "Solo chi gestisce i tafs dell'account può cambiare il suo kit del brand.",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "I tuoi dati tafs",
+    chats: "ogni chat con ogni taf, leggibile (.txt) e in JSON (.json)",
+    notes: "le tue note, per taf",
+    items: "gli elementi che puoi vedere, ciascuno con le sue versioni precedenti",
+    doors: "i casi alle porte di ogni taf che gestisci",
+    not_in: "Non in questo download: chiavi, token e segreti; i file allegati nelle chat (ogni chat ne riporta i nomi); ciò che una chat ha solo letto, conservato cifrato e usato al massimo per quattro ore, poi eliminato entro pochi giorni; i log del servizio, conservati 30 giorni; e la copia del fornitore di IA, eliminata entro 30 giorni a meno che non venga segnalata in base alle sue regole d'uso o la legge ne richieda la conservazione (vedi kiff.dev/subprocessors).",
+    contact: "Per tutto ciò che non è in questo download, scrivi al contatto per la privacy indicato su kiff.dev/privacy.",
+    exported: "Esportato: {at}.",
+  },
 };

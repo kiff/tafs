@@ -78,6 +78,16 @@ function files(buf: Uint8Array): Map<string, string> {
 }
 
 describe("Download my data: the job", () => {
+  it("writes README.txt in the language of the tap, which the job records", async () => {
+    const t = setup();
+    expect(await startDataExport(ana, new Map(), t.deps, "fr")).toEqual({ status: "preparing", at: TAP });
+    const payload = t.invoked[0] as never;
+    expect(await runDataExport(payload, t.deps)).toEqual({ done: true });
+    const readme = files(t.puts[0]!.body).get("README.txt")!;
+    expect(readme.split("\n")[0]).toBe("Vos données tafs");
+    expect(readme).toContain(`Date de l'export : ${TAP}.`);
+  });
+
   it("runs from the tap's record: the access kept then, nothing after the tap, to the person's own export", async () => {
     const t = setup();
     const access = new Map([["agent_1", { use: true, oversee: false, manage: true }]]);

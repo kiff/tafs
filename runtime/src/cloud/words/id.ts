@@ -1244,4 +1244,15 @@ export const id: Words = {
       manage: "Hanya orang yang mengelola taf akun ini yang bisa mengubah kit mereknya.",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "Data tafs Anda",
+    chats: "setiap chat dengan setiap taf, dapat dibaca (.txt) dan sebagai JSON (.json)",
+    notes: "catatan Anda, per taf",
+    items: "butir yang dapat Anda lihat, masing-masing dengan versi sebelumnya",
+    doors: "kasus di pintu setiap taf yang Anda kelola",
+    not_in: "Tidak ada dalam unduhan ini: kunci, token, dan rahasia; file yang dilampirkan dalam chat (setiap chat mencantumkan namanya); apa yang hanya dibaca oleh chat, disimpan terenkripsi dan digunakan paling lama empat jam, lalu dihapus dalam beberapa hari; log layanan, disimpan 30 hari; dan salinan milik penyedia AI sendiri, dihapus dalam 30 hari kecuali ditandai berdasarkan aturan penggunaannya atau hukum mewajibkan penyimpanannya (lihat kiff.dev/subprocessors).",
+    contact: "Untuk apa pun yang tidak ada dalam unduhan ini, tulis ke kontak privasi di kiff.dev/privacy.",
+    exported: "Diekspor: {at}.",
+  },
 };

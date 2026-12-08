@@ -1244,4 +1244,15 @@ export const hu: Words = {
       manage: "A fiók márkacsomagját csak azok módosíthatják, akik a fiók tafjait kezelik.",
     },
   },
+  // README.txt in "Download my data" (en.ts export_readme).
+  export_readme: {
+    title: "A tafs-adataid",
+    chats: "minden csevegés minden taffal, olvasható formában (.txt) és JSON-ként (.json)",
+    notes: "a jegyzeteid, tafonként",
+    items: "az elemek, amelyeket láthatsz, mindegyik a korábbi változataival",
+    doors: "az általad kezelt minden taf ajtóinak ügyei",
+    not_in: "Nincs ebben a letöltésben: kulcsok, tokenek és titkok; a csevegésekhez csatolt fájlok (minden csevegés felsorolja a nevüket); amit egy csevegés csak elolvasott, titkosítva tárolva és legfeljebb négy órán át használva, majd néhány napon belül törölve; a szolgáltatás naplói, 30 napig tárolva; és az MI-szolgáltató saját másolata, amelyet 30 napon belül töröl, kivéve, ha a használati szabályai alapján megjelölik, vagy a törvény előírja a megőrzését (lásd kiff.dev/subprocessors).",
+    contact: "Mindenről, ami nincs ebben a letöltésben, írj a kiff.dev/privacy oldalon megadott adatvédelmi kapcsolattartónak.",
+    exported: "Exportálva: {at}.",
+  },
 };

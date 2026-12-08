@@ -1,5 +1,5 @@
 /**
- * "Download my data"'s job (work#554): the person taps, tafs cloud keeps what the job may do and answers at once, then
+ * "Download my data"'s job: the person taps, tafs cloud keeps what the job may do and answers at once, then
  * starts itself once more to build the zip and hand it to kiff/agents' exports, where only that person can download it.
  * Its security review's four bounds, each held here:
  *   1. Cut off at the tap: nothing newer than the tap is in the zip (asAtTap).
@@ -15,7 +15,8 @@ import type { KIFFIdentity } from "./kiff.js";
 import type { CoachStore } from "./coach.js";
 import type { Access } from "./home.js";
 import type { ExportData } from "./handler.js";
-import { asAtTap, DATA_EXPORT_KEPT_MS, DATA_EXPORT_STALE_MS, DATA_EXPORT_START_MS, type DataExportJob, exportEntries, jobIdKey, jobKey, jobRunKey } from "./data-export.js";
+import { asAtTap, DATA_EXPORT_KEPT_MS, DATA_EXPORT_STALE_MS, DATA_EXPORT_START_MS, type DataExportJob, exportEntries, jobIdKey, jobKey, jobRunKey, readmeLang } from "./data-export.js";
+import type { Lang } from "./words/index.js";
 import { zip } from "./zip.js";
 
 /** kiff/agents' cap on one export (its exports kind). */
@@ -66,8 +67,9 @@ const isJob = (v: unknown): v is DataExportJob =>
 /**
  * The person's tap (POST /v1/me/data-export): `access` is KIFF's answer, read now with their own session. One in progress
  * is answered again rather than started twice; otherwise a new job, which replaces the earlier download when it's done.
+ * `lang` is the tap's language (the app's Accept-Language), which the job keeps for README.txt.
  */
-export async function startDataExport(me: KIFFIdentity, access: Map<string, Access>, deps: DataExportDeps): Promise<DataExportStatus> {
+export async function startDataExport(me: KIFFIdentity, access: Map<string, Access>, deps: DataExportDeps, lang: Lang = "en"): Promise<DataExportStatus> {
   const now = deps.now?.() ?? new Date();
   const key = jobKey(me.tenantID, me.subject);
   const kept = await deps.store.get(key);
@@ -76,7 +78,7 @@ export async function startDataExport(me: KIFFIdentity, access: Map<string, Acce
   const job: DataExportJob = {
     id: randomUUID(), tenant: me.tenantID, subject: me.subject, capabilities: [...me.capabilities],
     access: [...access].map(([agent, a]) => [agent, { use: a.use === true, oversee: a.oversee === true, manage: a.manage === true }]),
-    at: now.toISOString(), status: "preparing", version: from + 1,
+    at: now.toISOString(), lang, status: "preparing", version: from + 1,
   };
   const until = new Date(now.getTime() + DATA_EXPORT_KEPT_MS);
   // One job per person: of two taps at once, one writes the record and the other answers that one.
@@ -134,7 +136,7 @@ export async function runDataExport(payload: DataExportPayload, deps: DataExport
     const me: KIFFIdentity = { tenantID: job.tenant, subject: job.subject, apiKey: false, agentID: "", capabilities: job.capabilities };
     const access = new Map<string, Access>(job.access);
     const data = asAtTap(await deps.exportData(me, async () => access), job.at);
-    bytes = zip(exportEntries({ ...data, exported_at: job.at }, deps.readable), new Date(job.at));
+    bytes = zip(exportEntries({ ...data, exported_at: job.at }, deps.readable, readmeLang(job)), new Date(job.at));
   } catch {
     return fail("read");
   }
