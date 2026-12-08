@@ -4365,6 +4365,103 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     expect(definition(RAE, jobById("refunds"))).not.toHaveProperty("skills");
   });
 
+  it("tools approved while a taf is being made join it without overwriting a grant that landed meanwhile", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "buyer-x" });
+    const own = { name: "Buyer", draft_id: "drf_s1", from_setup: true, summary: "Finds and buys what the owner asks for.",
+      kickoff: "Find what the owner asks for.", instructions: "Ask before buying.", unscheduled: true };
+    const coach = memoryCoach(() => w.now);
+    const KEY = "t_acme#approved-tools#buyer-x";
+    await coach.put(KEY, { tools: ["browse_open_4vxj"] }, new Date(w.now.getTime() + 3600_000));
+    let reads = 0;
+    const get = coach.get.bind(coach), put = coach.put.bind(coach);
+    // The first read (while making) sees one tool; by the read after the store, an approval reported meanwhile added one.
+    coach.get = async (k: string) => (k === KEY && reads++ === 1 ? { tools: ["browse_open_4vxj", "browse_read_late"] } : get(k));
+    // Once the kept list is cleared, another approval's grant lands on the stored taf just after the join reads it.
+    let cleared = false, landed = false;
+    coach.put = async (k: string, v: unknown, until: Date) => {
+      if (k === KEY && (v as { tools?: unknown[] }).tools?.length === 0) cleared = true;
+      return put(k, v as never, until);
+    };
+    const getTaf = w.tafs.get.bind(w.tafs);
+    w.tafs.get = async (t: string, id: string) => {
+      const read = await getTaf(t, id);
+      if (cleared && !landed && read) {
+        landed = true;
+        await w.tafs.put(t, { ...read, approvedTools: [...(read.approvedTools ?? []), "browse_checkout_grant"] });
+      }
+      return read;
+    };
+    const made = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, tools: ["browse_open_4vxj"] }, deps: { ...depsOf(w), coach } });
+    expect(made.status).toBe(200);
+    expect((await w.tafs.get("t_acme", made.body.taf.id as string))?.approvedTools).toEqual(["browse_open_4vxj", "browse_checkout_grant", "browse_read_late"]);
+    // Made with no checkout tool, it names the purchase companion once a checkout tool joins it.
+    expect((await w.agents.api.getAgent("t_acme", made.body.taf.id as string))?.skills).toEqual([{ name: "purchase-companion", version: TAF_SKILLS[0]!.version }]);
+  });
+
+  it("tools approved while a taf is being made go back to the kept list when every join write loses", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "buyer-x" });
+    const own = { name: "Buyer", draft_id: "drf_s1", from_setup: true, summary: "Finds and buys what the owner asks for.",
+      kickoff: "Find what the owner asks for.", instructions: "Ask before buying.", unscheduled: true };
+    const coach = memoryCoach(() => w.now);
+    const KEY = "t_acme#approved-tools#buyer-x";
+    await coach.put(KEY, { tools: ["browse_open_4vxj"] }, new Date(w.now.getTime() + 3600_000));
+    let reads = 0;
+    const get = coach.get.bind(coach);
+    coach.get = async (k: string) => (k === KEY && reads++ === 1 ? { tools: ["browse_open_4vxj", "browse_read_late"] } : get(k));
+    w.tafs.putIf = async () => false;
+    const made = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, tools: ["browse_open_4vxj"] }, deps: { ...depsOf(w), coach } });
+    expect(made.status).toBe(200);
+    expect(await get(KEY)).toEqual({ tools: ["browse_open_4vxj", "browse_read_late"] });
+  });
+
+  it("a taf is made even when naming a late-approved skill on its definition fails", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "buyer-x" });
+    const own = { name: "Buyer", draft_id: "drf_s1", from_setup: true, summary: "Finds and buys what the owner asks for.",
+      kickoff: "Find what the owner asks for.", instructions: "Ask before buying.", unscheduled: true };
+    const coach = memoryCoach(() => w.now);
+    const KEY = "t_acme#approved-tools#buyer-x";
+    await coach.put(KEY, { tools: ["browse_open_4vxj"] }, new Date(w.now.getTime() + 3600_000));
+    let reads = 0;
+    const get = coach.get.bind(coach);
+    coach.get = async (k: string) => (k === KEY && reads++ === 1 ? { tools: ["browse_open_4vxj", "browse_checkout_late"] } : get(k));
+    // The first write makes the taf; the second, naming the skill, fails.
+    let puts = 0;
+    const putAgent = w.agents.api.putAgent.bind(w.agents.api);
+    w.agents.api.putAgent = async (t, id, d) => (puts++ >= 1 ? Promise.reject(new Error("agents down")) : putAgent(t, id, d));
+    const made = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, tools: ["browse_open_4vxj"] }, deps: { ...depsOf(w), coach } });
+    expect(made.status).toBe(200);
+    expect(puts).toBe(2);
+    expect((await w.tafs.get("t_acme", made.body.taf.id as string))?.approvedTools).toEqual(["browse_open_4vxj", "browse_checkout_late"]);
+  });
+
+  it("a taf being removed takes no tools approved while it was made", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "buyer-x" });
+    const own = { name: "Buyer", draft_id: "drf_s1", from_setup: true, summary: "Finds and buys what the owner asks for.",
+      kickoff: "Find what the owner asks for.", instructions: "Ask before buying.", unscheduled: true };
+    const coach = memoryCoach(() => w.now);
+    const KEY = "t_acme#approved-tools#buyer-x";
+    await coach.put(KEY, { tools: ["browse_open_4vxj"] }, new Date(w.now.getTime() + 3600_000));
+    let reads = 0;
+    const get = coach.get.bind(coach);
+    coach.get = async (k: string) => (k === KEY && reads++ === 1 ? { tools: ["browse_open_4vxj", "browse_checkout_late"] } : get(k));
+    // Its removal starts as the join reads it.
+    const getTaf = w.tafs.get.bind(w.tafs);
+    w.tafs.get = async (t: string, id: string) => {
+      const read = await getTaf(t, id);
+      return read && reads >= 2 ? { ...read, removing: true } as typeof read : read;
+    };
+    const made = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, tools: ["browse_open_4vxj"] }, deps: { ...depsOf(w), coach } });
+    expect(made.status).toBe(200);
+    expect((await getTaf("t_acme", made.body.taf.id as string))?.approvedTools).toEqual(["browse_open_4vxj"]);
+    expect((await w.agents.api.getAgent("t_acme", made.body.taf.id as string))?.skills).toBeUndefined();
+    // Nothing is kept for its agent either: the taf is going, and a new one on the agent asks again.
+    expect(await get(KEY)).toMatchObject({ tools: [] });
+  });
+
   it("names the purchase companion when a taf is made with an approved checkout tool, and in each new version of it, the skill stored first", async () => {
     const w = world();
     w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "buyer-x" });
@@ -9616,7 +9713,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete("t_acme#taf-shop");
     w.tafs.held.set(`t_acme#${RAE}`, { ...raeHeld, browse: { way: "chrome", reason: "occasional" } });
     await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add a second shop" } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@26,cards-and-holds@3,connect-an-app@43,draft-the-card@81,halting@1,improve-a-taf@11,name-the-tools@24`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@27,cards-and-holds@3,connect-an-app@43,draft-the-card@81,halting@1,improve-a-taf@11,name-the-tools@24`);
     // A message that only names the taf in its words isn't an improvement of it: no browser skill.
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: `can ${RAE} visit another shop?`, new_chat: true } });
     expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");

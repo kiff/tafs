@@ -2211,8 +2211,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     await deps.tafs.put(me.tenantID, taf);
     // The kept approved tools are taken once the taf is stored: read again, so one reported while it was being made
     // joins it, and cleared, so a later taf on the same agent never inherits them.
-    const late = (await takeApprovedForLater(me.tenantID, agentID, deps)).filter((t) => !approvedTools.includes(t));
-    if (late.length) await deps.tafs.put(me.tenantID, { ...taf, approvedTools: [...approvedTools, ...late] });
+    await joinApprovedLater(me.tenantID, tafID, agentID, await takeApprovedForLater(me.tenantID, agentID, deps), deps);
     // Its runs with no person in the moment take its maker's consent (consent.ts).
     await recordMaker(deps.coach, me.tenantID, taf.id, me.subject, deps.now?.() ?? new Date());
     await tellChange(me.tenantID, "taf", tafID, deps);
@@ -6068,6 +6067,51 @@ async function takeApprovedForLater(tenant: string, agent: string, deps: Deps): 
   return tools;
 }
 
+/**
+ * Adds approved tools taken from the kept list to a stored taf, written only over the entry it read (putIf), so a grant
+ * that landed in between is never overwritten. A taf removed meanwhile takes nothing.
+ */
+async function joinApprovedLater(tenant: string, id: string, agent: string, tools: string[], deps: Deps): Promise<void> {
+  if (!tools.length) return;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const cur = await deps.tafs.get(tenant, id);
+    if (!cur || cur.removing) return;
+    const approved = [...new Set([...(cur.approvedTools ?? []), ...tools])];
+    if (approved.length === (cur.approvedTools ?? []).length) return;
+    if (await deps.tafs.putIf(tenant, { ...cur, approvedTools: approved }, cur)) { await nameApprovedSkills(tenant, id, deps); return; }
+  }
+  // Every write lost to another: the tools go back to the kept list, for the taf's next approval, as keepConnectionTools does.
+  console.error("approval: the kept approved tools weren't joined to the new taf");
+  await keepApprovedForLater(tenant, { agent, tools }, deps).catch(() => undefined);
+}
+
+/**
+ * Names the skills a taf's approved tools now call for on its stored definition, right away: only its `skills` change,
+ * so an approval reaches the taf's next run, not its next version or Upgrade. Only a definition the record's digest
+ * matches is written, and the digest follows it, so the Upgrade doesn't write it again. Never fails the approval it follows: the next version or
+ * Upgrade names them either way.
+ */
+async function nameApprovedSkills(tenant: string, id: string, deps: Deps): Promise<void> {
+  try {
+    const taf = await deps.tafs.get(tenant, id);
+    if (!taf || taf.removing || taf.job === SETUP_JOB) return;
+    const want = tafSkills(factsOf(taf.approvedTools));
+    const stored = await deps.agents.getAgent(tenant, id);
+    // Only over the definition the record says it wrote: one that differs is a switch or an Upgrade under way, whose
+    // write this would replace, and the Upgrade names the skills from the same approved tools.
+    if (!stored || taf.definition !== digest(stored)) return;
+    const has = (stored.skills ?? []).map((k) => `${k.name}@${k.version}`).sort().join(",");
+    if (has === want.map((k) => `${k.name}@${k.version}`).sort().join(",")) return;
+    const { skills: _was, tenant: _t, id: _i, ...rest } = stored;
+    const next: AgentDefinition = { ...rest, ...(want.length ? { skills: want.map((k) => ({ name: k.name, version: k.version })) } : {}) };
+    await storeTafSkills(tenant, want, deps);
+    await deps.agents.putAgent(tenant, id, next);
+    await deps.tafs.putIf(tenant, { ...taf, definition: digest(next) }, taf);
+  } catch (err) {
+    console.error("approval: the taf's skills weren't named on its definition:", errorKind(err));
+  }
+}
+
 /** The approved tools kept for a taf's agent before the taf was made; none when nothing was approved for it. */
 async function approvedForLater(tenant: string, agent: string, deps: Deps): Promise<string[]> {
   if (!deps.coach) return [];
@@ -6082,20 +6126,26 @@ async function approvedForLater(tenant: string, agent: string, deps: Deps): Prom
  * the approval it follows: the approval holds either way.
  */
 async function keepConnectionTools(tenant: string, c: { agent: string; tools: string[] }, deps: Deps): Promise<void> {
+  let kept: string[] | undefined;
   try {
+    // Any tools kept for its agent before it was made (an approval reported while it was being made) join it now: taken
+    // once, before the attempts, so a second attempt still carries them.
     for (let attempt = 0; attempt < 2; attempt++) {
       const cur = (await deps.tafs.list(tenant)).find((t) => t.kiffAgent === c.agent && !t.removing && t.job !== SETUP_JOB);
       // A taf not made yet (its setup's connection): its approved tools wait for it, by its agent, until it's made.
-      if (!cur) { await keepApprovedForLater(tenant, c, deps); return; }
-      // Any tools kept for its agent before it was made (an approval reported while it was being made) join it now.
-      const kept = await takeApprovedForLater(tenant, c.agent, deps);
+      if (!cur) { await keepApprovedForLater(tenant, { agent: c.agent, tools: [...new Set([...(kept ?? []), ...c.tools])] }, deps); return; }
+      kept ??= await takeApprovedForLater(tenant, c.agent, deps);
       const all = [...new Set([...(cur.tools ?? []), ...c.tools])];
       const approved = [...new Set([...(cur.approvedTools ?? []), ...kept, ...c.tools])];
       if (all.length === (cur.tools ?? []).length && approved.length === (cur.approvedTools ?? []).length) return;
-      if (await deps.tafs.putIf(tenant, { ...cur, tools: all, approvedTools: approved }, cur)) return;
+      if (await deps.tafs.putIf(tenant, { ...cur, tools: all, approvedTools: approved }, cur)) { await nameApprovedSkills(tenant, cur.id, deps); return; }
     }
+    // Both writes lost to another: the tools it took, and this approval's own, are kept, for the taf's next approval.
+    await keepApprovedForLater(tenant, { agent: c.agent, tools: [...new Set([...(kept ?? []), ...c.tools])] }, deps);
   } catch (err) {
     console.error("approval: the connection's tools weren't kept on the taf:", errorKind(err));
+    // A write that failed rather than lost: what it took, and this approval's own tools, are kept, never dropped.
+    await keepApprovedForLater(tenant, { agent: c.agent, tools: [...new Set([...(kept ?? []), ...c.tools])] }, deps).catch(() => undefined);
   }
 }
 
