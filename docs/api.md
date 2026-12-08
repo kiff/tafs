@@ -611,6 +611,23 @@ makes no click and no write. Only the verdict is kept.
   The privacy text says when it runs: before each scheduled run of a taf in the hosted browser, at most once a day per
   site at planque.
 
+### Needs you: a refusal
+
+- **Home** (`GET /v1/home`) lists `refusals: [...]` beside `sign_ins`, each counted once in `needs_you.count`, for a taf the
+  person manages (opening its Card needs that). The first of the refusal cards: a browser's fill and click KIFF refused
+  because its class is closed on the taf's Card (`mandate_category_closed`). The others come with their words.
+- **The item:** `{id, kind: "refusal", code: "mandate_category_closed", action: "open_card", taf: {id, name}, run, tool, site,
+  since, ask: {taf, message}, words: {title, body, add}}`. `site` is one of the taf's own signed browser sites, matched to
+  the refused call's address, never the address as the model wrote it; a call no signed site covers gets no card. The
+  words are tafs cloud's, in the person's language, never KIFF's refusal text. `id` (`refusal:{run}:{tool}`) is the card's key in
+  every app, the same on each read while it shows.
+- **The button** (`words.add`) opens Coach on `ask.taf`'s chat with `ask.message` written in, for the owner to send. Coach
+  drafts the Card change from it, and nothing changes until the owner approves that Card.
+- **What it's read from:** the taf's newest run that used fill and click (its `tally`), only when every fill and click of
+  it was refused; then that run's kept record lines (one session read per taf at most). A later run whose fill and click
+  goes through, or is held for the owner, clears it. A taf signed for any public site, a list from planque that can't be
+  read, or a session that can't be read shows none.
+
 ### Words
 
 Every line above is tafs cloud's, in the person's language, through `words/*.ts`. The apps add none of their own. The words

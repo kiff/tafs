@@ -256,6 +256,10 @@ export const sl: Words = {
   approval_sign_session: "Ta prijava ne more podpisovati za to napravo, zato ni bilo nič storjeno. Na tej napravi se znova prijavite.",
   approval_sign_passkey: "Prijava te naprave ne odobrava s ključem za dostop, zato ni bilo nič storjeno. Na tej napravi se znova prijavite.",
   approval_sign_clock: "Ta odobritev je trajala več kot 5 minut ali pa ura te naprave ni pravilna, zato ni bilo nič storjeno. Odobrite znova. Če se ponovi, nastavite datum in uro te naprave na samodejno posodabljanje.",
+  // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
+  refusal_closed_title: (site) => `Na ${site} mora izpolnjevati in klikati`,
+  refusal_closed_body: "Njegov Card tega še ne dovoljuje. Coach pripravi osnutek spremembe, vi pa jo podpišete.",
+  refusal_closed_add: "Dodaj v njegov Card",
   approval_sign_taken: "To je bilo že enkrat podpisano in sprejeto, zato ni bilo nič več storjeno.",
   approval_sign_unchecked: "KIFF zdaj ni mogel preveriti podpisa te naprave, zato ni bilo nič storjeno. Poskusite znova čez trenutek.",
   approval_sign_in_closed: "Prijava je bila zaprta. Nič ni bilo povezano.",
