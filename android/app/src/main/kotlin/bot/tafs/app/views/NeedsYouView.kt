@@ -1,5 +1,6 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.forward
 import bot.tafs.app.design.tapping
 import bot.tafs.app.model.Words
 import bot.tafs.app.drive.confirms
@@ -19,7 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -72,6 +73,10 @@ import bot.tafs.app.design.pageColumn
 
 /** While a call waits: nothing the call asks for happens until someone approves it. */
 val NOTHING_SENT get() = Words.NeedsYou.nothingSent
+
+/** Needs you's line for held calls this build couldn't read. */
+internal const val HELD_UNREAD = "needs-you-held-unread"
+internal const val HELD_UNREADABLE = "needs-you-held-unreadable"
 
 /** Where a held call is answered in KIFF today, for a call KIFF holds; null for the sample's, which this phone answers. */
 val LocalAnswerPage = staticCompositionLocalOf<(HeldCall) -> String?> { { null } }
@@ -193,6 +198,8 @@ fun NeedsYouView(
   onAnswer: suspend (HeldCall, Answer) -> Unit,
   onRefresh: suspend () -> Unit = {},
   modifier: Modifier = Modifier,
+  /** Held calls KIFF listed that this build couldn't read: they still wait, so Needs you says how many, never that nothing does. */
+  heldUnread: Int = 0,
   onAnswerUnsure: (suspend (bot.tafs.app.kiff.UnsureCall, Boolean) -> Unit)? = null,
   onCheckUnsure: (suspend (bot.tafs.app.kiff.UnsureCall) -> Unit)? = null,
   onOpenCoach: ((bot.tafs.app.kiff.CoachWaiting) -> Unit)? = null,
@@ -260,7 +267,11 @@ fun NeedsYouView(
     items(state.coachWaitingShown, key = { "cw|" + it.session }) { waiting -> CoachWaitingPanel(waiting, onOpenCoach, onSetAside?.takeIf { waiting.words.setAside.isNotBlank() }) }
     // Cards asked to take another currency: tafs cloud's rows, apart from the held calls, with no Approve once.
     items(state.cardUnitExceptions, key = { "cu|" + it.id }) { ask -> CardUnitExceptionPanel(ask, state) }
-    if (state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty()) {
+    // KIFF holds calls this build couldn't read: said in one line, above the rest, in the shared words (needs_you.held_unread).
+    if (heldUnread > 0) item(key = "held-unread") {
+      Text(Words.NeedsYou.heldUnread(heldUnread), style = scaled(14, color = Theme.amberText), modifier = Modifier.testTag(HELD_UNREAD).padding(bottom = 8.dp))
+    }
+    if (heldUnread == 0 && state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty()) {
       // Nothing waiting: the owner's board 6, above the screen's own line.
       item { bot.tafs.app.design.Illustrated(Modifier.padding(bottom = 12.dp)) { bot.tafs.app.design.NeedsYouClearArt(it) } }
       item {
@@ -410,6 +421,10 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
     // What it's on, as KIFF keeps the call (kiff/tafs#102), under Details: ids and a vendor's own values aren't
     // words for the card's face (kiff/tafs#236, item 7).
     if (!call.isPurchase) call.details?.takeIf { it.isNotEmpty() }?.let { details -> Details(details) }
+    // Part of what KIFF sent for this call didn't read: listed, said so, and only Refuse is offered.
+    if (call.unreadable && !call.isPurchase) {
+      Text(Words.NeedsYou.heldUnreadable, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(HELD_UNREADABLE))
+    }
 
     val lasting = state.unanswerable[call.id]
     if (expired) {
@@ -431,7 +446,7 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
         // A purchase is approved once from this card, with the case it drew, or refused: nothing else (docs/purchases.md).
         val purchaseRefuseOnly = call.isPurchase && (purchase == null || approvePurchase == null || !call.approvableOnce)
         Answers(
-          call, state, refuseOnly = lasting != null || keyLost || fillRefused != null || fillOff || purchaseRefuseOnly, sending = sending, send = ::send,
+          call, state, refuseOnly = lasting != null || keyLost || fillRefused != null || fillOff || purchaseRefuseOnly || call.unreadable, sending = sending, send = ::send,
           install = if (installs != null) ::install else null, fill = fill != null,
           approvePurchase = purchase?.let { shown -> { approve(shown) } },
         )
@@ -533,9 +548,10 @@ private fun Answers(
         }
       }
       Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (!call.isPurchase) call.nextSteps.forEach { step -> OutlineButton(step, { send(Answer.NextStep(step)) }, Modifier.weight(1f).confirms(), enabled = !sending) }
+        // Read only in part: Refuse alone, no next step and no Change, even on a mail that read.
+        if (!call.isPurchase && !call.unreadable) call.nextSteps.forEach { step -> OutlineButton(step, { send(Answer.NextStep(step)) }, Modifier.weight(1f).confirms(), enabled = !sending) }
         // On a mail send, Change refuses it with the person's own words for the taf; it opens their box, it answers nothing yet.
-        if (call.mail != null) OutlineButton(Words.NeedsYou.change, { changing = true }, Modifier.weight(1f).testTag(HELD_MAIL_CHANGE), enabled = !sending)
+        if (call.mail != null && !call.unreadable) OutlineButton(Words.NeedsYou.change, { changing = true }, Modifier.weight(1f).testTag(HELD_MAIL_CHANGE), enabled = !sending)
         OutlineButton(Words.NeedsYou.refuse, { send(Answer.Refuse) }, Modifier.weight(1f).confirms(), color = Theme.no, enabled = !sending)
       }
       if (changing) ChangeDialog(sending, onClose = { changing = false }) { note -> changing = false; send(Answer.Change(note)) }
@@ -700,7 +716,7 @@ private fun KnockedRow(
         Text(taf.name, style = scaled(14, FontWeight.SemiBold, Theme.ink))
         Text(line, style = scaled(14, color = Theme.soft))
       }
-      Text("›", style = scaled(15, FontWeight.SemiBold, Theme.dim))
+      bot.tafs.app.design.Caret(forward(), scaled(15, FontWeight.SemiBold, Theme.dim))
     }
   }
 }

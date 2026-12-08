@@ -1,0 +1,339 @@
+import http from "node:http";
+import { VoiceCall, type EndReason, type Timing, type ToApp } from "./engine.js";
+import { audioIn, heard, liveSession, liveURL, type LiveConfig } from "./live.js";
+import { fromFar, responses, toFar, type LiveEvent } from "./responses.js";
+import { acceptUpgrade, openSocket, type Frame, type Socket } from "./ws.js";
+import { CallLink, endReasonOf, redeem, Refused, type Endpoints, type Redeemed } from "./tafs.js";
+
+/**
+ * The voice relay: one socket from the app per call, one to Azure Voice Live, and tafs cloud between them.
+ * - The app's first message, within 5 s, is its hello: the ticket and the call's voice session. Anything else, or a
+ *   ticket tafs cloud won't redeem, closes the socket before Azure is called.
+ * - The relay redeems the ticket with its own identity's token, opens Voice Live with its own token, and sets the
+ *   session itself. The app never holds a key or the call's credential.
+ * - Every 15 s it reports the call's seconds; a refusal (a withdrawn consent, a sign-out, the day used) ends the call,
+ *   and so do 30 s with no check acknowledged: a call is never left running past what's been counted.
+ * - At the call's end it reports the last count with its own token, then signs the voice session out. The end's log
+ *   line carries the call's seconds and Voice Live's token counts, the call's cost.
+ * Its logs carry codes and counts only: no audio, no word anyone said, no header.
+ */
+
+export const HELLO_MS = 5000;
+export const VOICE_OPEN_MS = 10000;
+/** The codes a failed opening of Voice Live logs: the session never set up, the relay's token refused, or the socket. */
+const OPEN_CODES = new Set(["voice_session", "voice_auth", "voice_connect"]);
+/** The longest audio frame either way: 100 ms at 24 kHz, 16-bit, with room to spare. */
+export const MAX_AUDIO = 16 << 10;
+
+/** The voice's audio as the app takes it: frames of at most MAX_AUDIO bytes, whole samples each. */
+export function audioFrames(pcm: Buffer): Buffer[] {
+  const out: Buffer[] = [];
+  for (let at = 0; at < pcm.length; at += MAX_AUDIO) out.push(pcm.subarray(at, Math.min(pcm.length, at + MAX_AUDIO)));
+  return out;
+}
+/** A call with no check acknowledged for this long ends: what's been counted is never far behind the call. */
+export const NO_ACK_MS = 30_000;
+
+/** Voice Live's token counts over a call, from each response's usage: text, audio and cached input; text and audio output. */
+interface Tokens { in_text: number; in_audio: number; in_cached: number; out_text: number; out_audio: number }
+
+/** Adds one response.done's usage to the call's counts; anything that isn't a count adds nothing. */
+export function addUsage(t: Tokens, ev: LiveEvent): void {
+  const u = (ev.response as { usage?: Record<string, unknown> } | undefined)?.usage;
+  if (!u || typeof u !== "object") return;
+  const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+  const i = (u.input_token_details ?? {}) as Record<string, unknown>, o = (u.output_token_details ?? {}) as Record<string, unknown>;
+  t.in_text += n(i.text_tokens);
+  t.in_audio += n(i.audio_tokens);
+  t.in_cached += n(i.cached_tokens);
+  t.out_text += n(o.text_tokens);
+  t.out_audio += n(o.audio_tokens);
+}
+
+/** Voice Live, as the relay holds it: send an event, hear events, close. */
+export interface VoiceSocket {
+  send(ev: LiveEvent): void;
+  close(): void;
+}
+export type OpenVoice = (url: string, token: string, on: { event(ev: LiveEvent): void; closed(code: number): void }) => Promise<VoiceSocket>;
+
+export interface RelayDeps {
+  endpoints: Endpoints;
+  live: LiveConfig;
+  /** The relay's identity token for tafs cloud (its audience), for the redemption. */
+  relayToken(): Promise<string>;
+  /** The relay's identity token for Voice Live. */
+  voiceToken(): Promise<string>;
+  openVoice?: OpenVoice;
+  fetch?: typeof fetch;
+  /** Codes and counts only. */
+  log?(fields: Record<string, string | number>): void;
+  /** Tests only: shorter waits. */
+  timing?: Partial<Timing> & { helloMs?: number; checkMs?: number; noAckMs?: number };
+}
+
+/** Voice Live over Node's own WebSocket client; the token goes in a header, never in the URL. */
+export const openVoiceLive: OpenVoice = (url, token, on) =>
+  new Promise((resolve, reject) => {
+    const WS = (globalThis as { WebSocket?: new (u: string, o: unknown) => WebSocket }).WebSocket;
+    if (!WS) return reject(new Error("no WebSocket client"));
+    const ws = new WS(url, { headers: { authorization: `Bearer ${token}` } });
+    let open = false;
+    ws.onopen = () => {
+      open = true;
+      resolve({ send: (ev) => ws.send(JSON.stringify(ev)), close: () => ws.close() });
+    };
+    ws.onerror = () => {
+      if (!open) reject(new Error("voice_connect"));
+    };
+    ws.onclose = (e) => {
+      if (open) on.closed(e.code);
+      else reject(new Error(`voice_closed_${e.code}`));
+    };
+    ws.onmessage = (m) => {
+      try {
+        const text = typeof m.data === "string" ? m.data : Buffer.from(m.data as ArrayBuffer).toString("utf8");
+        on.event(JSON.parse(text) as LiveEvent);
+      } catch { /* not an event */ }
+    };
+  });
+
+function parseHello(f: Frame): { ticket: string; voice_session: string } | null {
+  if (f.kind !== "text" || f.text.length > 8192) return null;
+  try {
+    const j = JSON.parse(f.text) as Record<string, unknown>;
+    if (j.type !== "hello" || typeof j.ticket !== "string" || typeof j.voice_session !== "string") return null;
+    if (!j.ticket || j.ticket.length > 512 || !j.voice_session || j.voice_session.length > 4096) return null;
+    return { ticket: j.ticket, voice_session: j.voice_session };
+  } catch {
+    return null;
+  }
+}
+
+/** One call, from the hello to its end. */
+export class RelayCall {
+  private call?: Redeemed;
+  private link?: CallLink;
+  private voice?: VoiceSocket;
+  private engine?: VoiceCall;
+  private readonly far = responses();
+  private openedAt = 0;
+  /** When a check was last acknowledged (the call's opening, before any), and whether one is on its way. */
+  private ackedAt = 0;
+  private checking = false;
+  private readonly tokens: Tokens = { in_text: 0, in_audio: 0, in_cached: 0, out_text: 0, out_audio: 0 };
+  private timers: NodeJS.Timeout[] = [];
+  private ended = false;
+  private hello = false;
+  /** Frees the wait for Voice Live's session, also when the call ends first. */
+  private ready: () => void = () => undefined;
+
+  constructor(private readonly app: Socket, private readonly d: RelayDeps) {
+    this.timers.push(setTimeout(() => {
+      if (!this.hello) this.refuse("hello_late");
+    }, d.timing?.helloMs ?? HELLO_MS));
+  }
+
+  private log(fields: Record<string, string | number>) {
+    this.d.log?.({ ...(this.call ? { call: this.call.call } : {}), ...fields });
+  }
+  private toApp(m: ToApp) {
+    if (!this.app.closed) this.app.sendText(JSON.stringify(m));
+  }
+  /** Before a call exists: the socket closes, and nothing reaches Azure. */
+  private refuse(code: string) {
+    if (this.ended) return;
+    this.ended = true;
+    this.timers.forEach(clearTimeout);
+    this.log({ event: "refused", code });
+    this.app.close(1008);
+  }
+  private seconds(): number {
+    return this.openedAt ? Math.min(this.call?.max_seconds ?? 0, Math.ceil((Date.now() - this.openedAt) / 1000)) : 0;
+  }
+
+  onFrame(f: Frame): void {
+    if (this.ended) return;
+    if (!this.hello) {
+      const h = parseHello(f);
+      if (!h) return this.refuse("hello_shape");
+      this.hello = true;
+      void this.begin(h.ticket, h.voice_session);
+      return;
+    }
+    if (!this.engine || !this.voice) return; // audio before the voice is open is dropped
+    if (f.kind === "binary") {
+      if (f.data.length === 0 || f.data.length > MAX_AUDIO || f.data.length % 2) return void this.end("error");
+      this.voice.send(audioIn(f.data));
+      return;
+    }
+    let type = "";
+    try {
+      type = String((JSON.parse(f.text) as { type?: unknown }).type ?? "");
+    } catch { /* not a message */ }
+    if (type === "stop") this.engine.appStop();
+    else if (type === "hangup") void this.end("hangup");
+  }
+
+  onClose(): void {
+    if (!this.ended) void this.end(this.engine ? "hangup" : "error");
+  }
+
+  private async begin(ticket: string, voiceSession: string) {
+    const f = this.d.fetch ?? fetch;
+    try {
+      this.call = await redeem(this.d.endpoints, await this.d.relayToken(), ticket, voiceSession, f);
+    } catch (err) {
+      return this.refuse(err instanceof Refused ? `redeem_${err.status}` : "redeem");
+    }
+    if (this.ended) return void new CallLink(this.d.endpoints, voiceSession, this.call, this.d.relayToken, f).end("hangup", 0);
+    const call = this.call;
+    this.link = new CallLink(this.d.endpoints, voiceSession, call, this.d.relayToken, f);
+    try {
+      const open = this.d.openVoice ?? openVoiceLive;
+      const updated = new Promise<void>((ok) => (this.ready = ok));
+      const token = await this.d.voiceToken().catch(() => { throw new Error("voice_auth"); });
+      const voice = await open(liveURL(this.d.live), token, {
+        event: (ev) => {
+          if (ev.type === "session.updated") this.ready();
+          this.fromVoice(ev);
+        },
+        closed: (code) => {
+          this.log({ event: "voice_closed", code });
+          void this.end("error");
+        },
+      });
+      // The call ended while Voice Live was opening: its socket closes here, never left open.
+      if (this.ended) return void voice.close();
+      this.voice = voice;
+      this.voice.send(liveSession(this.d.live, call.lang));
+      await Promise.race([updated, new Promise((_, no) => this.timers.push(setTimeout(() => no(new Error("voice_session")), VOICE_OPEN_MS)))]);
+    } catch (err) {
+      // A fixed code, never an error's own text.
+      this.log({ event: "voice_failed", code: err instanceof Error && OPEN_CODES.has(err.message) ? err.message : "voice_connect" });
+      return void this.end("error");
+    }
+    if (this.ended) return;
+    this.openedAt = this.ackedAt = Date.now();
+    this.engine = new VoiceCall({
+      lang: call.lang,
+      car: call.car,
+      taf: this.link,
+      toVoice: (ev) => this.voice && toFar(this.far, ev, (out) => this.voice?.send(out)),
+      toApp: (m) => this.toApp(m),
+      // Voice Live's deltas have no size limit; the app takes frames of at most 16 KB.
+      audioToApp: (pcm) => { for (const frame of audioFrames(pcm)) if (!this.app.closed) this.app.sendBinary(frame); },
+      end: (reason) => void this.end(reason),
+      log: (code) => this.log({ event: code }),
+      timing: this.d.timing,
+    });
+    this.timers.push(setTimeout(() => void this.end(call.max_reason), call.max_seconds * 1000));
+    this.timers.push(setInterval(() => void this.check(), this.d.timing?.checkMs ?? call.check_every_seconds * 1000));
+    this.log({ event: "open", max_seconds: call.max_seconds });
+    await this.engine.start();
+  }
+
+  private fromVoice(ev: LiveEvent) {
+    if (ev.type === "response.done") addUsage(this.tokens, ev);
+    if (this.ended) return;
+    fromFar(this.far, ev, (out) => this.voice?.send(out));
+    const h = heard(ev);
+    if (h && this.engine) this.engine.onHeard(h);
+  }
+
+  /** The call has gone this long without an acknowledged check (tafs cloud or KIFF unreachable): it ends. */
+  private unacknowledged(): boolean {
+    return Date.now() - this.ackedAt >= (this.d.timing?.noAckMs ?? NO_ACK_MS);
+  }
+
+  private async check() {
+    if (this.ended || !this.link) return;
+    // A check still on its way (one that hangs) isn't sent again; the call ends once 30 s pass with no acknowledgement.
+    if (this.checking) return void (this.unacknowledged() && this.end("error"));
+    this.checking = true;
+    try {
+      const { left_seconds } = await this.link.check(this.seconds());
+      this.ackedAt = Date.now();
+      if (left_seconds <= 0) void this.end(this.seconds() >= (this.call?.max_seconds ?? 0) ? (this.call?.max_reason ?? "time") : "day");
+    } catch (err) {
+      if (err instanceof Refused && err.status >= 400 && err.status < 500) void this.end(endReasonOf(err.code));
+      // A check that didn't reach tafs cloud is tried again at the next one; the call ends when a check fails 30 s
+      // or more after the last acknowledged one (the second failure, at a check every 15 s).
+      else if (this.unacknowledged()) void this.end("error");
+    } finally {
+      this.checking = false;
+    }
+  }
+
+  /** The call ends once, whatever ended it. */
+  async end(reason: EndReason): Promise<void> {
+    if (this.ended) return;
+    this.ended = true;
+    this.timers.forEach((t) => clearTimeout(t));
+    this.ready();
+    this.engine?.close();
+    const seconds = this.seconds();
+    this.toApp({ type: "ended", reason });
+    this.app.close(1000);
+    try {
+      this.voice?.close();
+    } catch { /* already closed */ }
+    this.log({ event: "ended", reason, seconds, ...this.tokens });
+    await this.link?.end(reason, seconds);
+  }
+}
+
+/** The relay's HTTP server: /healthz, and the call's socket at /v1/call. */
+export function relayServer(d: RelayDeps): http.Server {
+  const server = http.createServer((req, res) => {
+    if (req.method === "GET" && req.url === "/healthz") return void res.writeHead(200, { "content-type": "text/plain" }).end("ok");
+    res.writeHead(404).end();
+  });
+  server.on("upgrade", (req, stream) => {
+    if (new URL(req.url ?? "/", "http://relay").pathname !== "/v1/call") {
+      stream.end("HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n");
+      return;
+    }
+    const a = acceptUpgrade(req);
+    if ("status" in a) {
+      stream.end(`HTTP/1.1 ${a.status} ${http.STATUS_CODES[a.status] ?? ""}\r\nConnection: close\r\n\r\n`);
+      return;
+    }
+    let call: RelayCall | undefined;
+    const socket = openSocket(stream, a.accept, { onFrame: (f) => call?.onFrame(f), onClose: () => call?.onClose() });
+    call = new RelayCall(socket, d);
+  });
+  return server;
+}
+
+/** A managed identity's token on Azure Container Apps, for a resource. */
+export async function managedIdentityToken(resource: string, env = process.env, f: typeof fetch = fetch): Promise<string> {
+  const endpoint = env.IDENTITY_ENDPOINT, header = env.IDENTITY_HEADER;
+  if (!endpoint || !header) throw new Error("no managed identity");
+  const url = new URL(endpoint);
+  url.searchParams.set("resource", resource);
+  url.searchParams.set("api-version", "2019-08-01");
+  if (env.AZURE_CLIENT_ID) url.searchParams.set("client_id", env.AZURE_CLIENT_ID);
+  const r = await f(url, { headers: { "x-identity-header": header } });
+  if (!r.ok) throw new Error(`identity_${r.status}`);
+  const j = (await r.json()) as { access_token?: unknown };
+  if (typeof j.access_token !== "string") throw new Error("identity_shape");
+  return j.access_token;
+}
+
+/** A token kept until a minute before it expires (read from its own exp). */
+export function cachedToken(get: () => Promise<string>): () => Promise<string> {
+  let token = "";
+  let until = 0;
+  return async () => {
+    if (token && Date.now() < until) return token;
+    token = await get();
+    try {
+      const exp = (JSON.parse(Buffer.from(token.split(".")[1] ?? "", "base64url").toString("utf8")) as { exp?: number }).exp;
+      until = typeof exp === "number" ? exp * 1000 - 60_000 : Date.now() + 5 * 60_000;
+    } catch {
+      until = Date.now() + 5 * 60_000;
+    }
+    return token;
+  };
+}

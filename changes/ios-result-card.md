@@ -1,0 +1,1 @@
+- **iPhone and iPad: a taf's result comes back in its chat.** A run that an app's event, its timetable or Run now started shows its result as a card in the taf's chat, as on Android, Linux and Windows: a summary, a list, a table or a file, with ▶ to hear it and "Want more?" for the rest. Every word is drawn as plain text, and nothing in it acts (docs/ios-app.md).

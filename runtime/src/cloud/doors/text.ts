@@ -1,3 +1,4 @@
+import { INVISIBLE } from "../plain.js";
 import { DOOR } from "./model.js";
 
 /**
@@ -84,17 +85,56 @@ export function cut(text: string): { text: string; cut: boolean } {
  * An email address from "Name <a@b>" or "a@b", lowercase; "" when there is none.
  * The angle-address is the last <…>: a display name can hold one too
  * ("<owner@co>" <x@evil>), and the mailbox is the one at the end, whose domain
- * the sender check checked.
+ * the sender check checked. An address holding a character a reader can't see (a control, format or direction
+ * character) is none: the person would be shown one address and the reply would go to another.
  */
 export function address(from: string): string {
-  const angles = [...from.matchAll(/<([^<>\s]+@[^<>\s]+)>/g)];
-  const m = angles.at(-1) ?? from.match(/([^\s<>"]+@[^\s<>"]+)/);
-  return (m?.[1] ?? "").toLowerCase();
+  // Every reader here splits or indexes, never a pattern that restarts at each character:
+  // the sender writes the header, at any length, so its time stays linear.
+  const angles = from.split("<").slice(1).flatMap((part) => {
+    const end = part.indexOf(">");
+    const inner = end < 0 ? "" : part.slice(0, end);
+    return inner && !/\s/.test(inner) && /.@./.test(inner) ? [inner] : [];
+  });
+  // A bare address: the first part holding an @.
+  const bare = angles.length ? undefined : from.split(/[\s<>"]+/).find((p) => /.@./.test(p));
+  const found = angles.at(-1) ?? bare ?? "";
+  return UNSEEN.test(found) ? "" : found.toLowerCase();
 }
 
-/** The display name in "Name <a@b>", unquoted; undefined when there is none. */
+/** The characters a reader can't see in an address: every control and format character (INVISIBLE's among them) and the line and paragraph separators. */
+const UNSEEN = /[\p{Cc}\p{Cf}\u2028\u2029]/u;
+
+/** The most of a writer's name tafs keeps and shows, in characters. */
+export const NAME_CHARS = 60;
+
+/**
+ * A writer's name as tafs keeps and shows it: as it reads (no invisible characters), on one line, at most NAME_CHARS
+ * characters (code points, so a cut never splits one). The writer sets it, so it never carries a sentence of its own far.
+ */
+export function shownName(s: string): string {
+  const flat = s.replace(INVISIBLE, "").replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim();
+  const cps = [...flat];
+  return cps.length > NAME_CHARS ? `${cps.slice(0, NAME_CHARS - 1).join("").trimEnd()}\u2026` : flat;
+}
+
+/**
+ * The name tafs keeps for a writer, on every door: as it shows it (shownName), or none when nothing is left or it reads as
+ * an address (an @, a fullwidth or small one included), so a name can never pass for another address than the writer's.
+ */
+export function writerName(name: string | undefined): string | undefined {
+  const n = name ? shownName(name) : "";
+  return n && !n.normalize("NFKC").includes("@") ? n : undefined;
+}
+
+/** The display name in "Name <a@b>", unquoted, as tafs keeps it (writerName); undefined when there is none. */
 export function displayName(from: string): string | undefined {
-  const m = from.match(/^\s*"?([^"<]*?)"?\s*</);
-  const name = m?.[1]?.trim();
-  return name ? name : undefined;
+  // Cut at the first <, never matched with a pattern that rescans: the sender writes the header, at any length.
+  const at = from.indexOf("<");
+  if (at < 0) return undefined;
+  let name = from.slice(0, at).trim();
+  if (name.startsWith("\"")) name = name.slice(1);
+  if (name.endsWith("\"")) name = name.slice(0, -1);
+  const kept = writerName(name);
+  return kept && !kept.includes("\"") ? kept : undefined;
 }

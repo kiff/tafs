@@ -1,0 +1,23 @@
+{
+  "result.in_chat_as_file": "Najdete ga v klepetu tafa kot datoteko.",
+  "result.items": {
+    "one": "{count} element",
+    "two": "{count} elementa",
+    "few": "{count} elementi",
+    "other": "{count} elementov"
+  },
+  "result.kind.file": "Datoteka",
+  "result.kind.list": "Seznam",
+  "result.kind.summary": "Povzetek",
+  "result.kind.table": "Tabela",
+  "result.read_aloud": "Preberi na glas",
+  "result.reading": "Berem…",
+  "result.rows": {
+    "one": "{count} vrstica",
+    "two": "{count} vrstici",
+    "few": "{count} vrstice",
+    "other": "{count} vrstic"
+  },
+  "result.want_more": "Želite slišati več?",
+  "result.want_to_hear": "Želite to slišati?"
+}

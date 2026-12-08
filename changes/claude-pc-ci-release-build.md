@@ -1,0 +1,1 @@
+- **pc-ci builds a pull request's release APK too:** `release-build` runs on the PC runner under the same rule as `test` (a same-repository pull request, `PC_CI` on), leaving GitHub's free runners to main and the UI shards. The runner's job hook now has a reviewed copy with its cases (`ci/pc-ci/`; [docs/android-app.md](../docs/android-app.md)).

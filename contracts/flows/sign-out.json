@@ -1,0 +1,60 @@
+{
+  "flow": "sign-out",
+  "about": "What Sign out does in every app, from the iPhone's `AppModel.signOut`: alerts are taken back from tafs cloud first, while the session still holds; then KIFF ends the session. `given.alerts` is this device's alerts (`none` on an app that registers none with tafs cloud), `given.anyway` is Sign out anyway, and `kiff` is KIFF's answer to the sign-out (an HTTP status, `offline` when it wasn't reached, absent when KIFF mustn't be asked).",
+  "rule": "Alerts that can't be taken back stop the sign-out before KIFF is asked, and the app asks: Try again, or Sign out anyway. KIFF answering 2xx, or 401 (it had ended the session already), signs the device out and the app forgets the session. Any other answer, or none, leaves the device signed in, says why, and registers its alerts again.",
+  "cases": [
+    {
+      "id": "kiff-ends-the-session",
+      "given": { "alerts": "none" },
+      "kiff": 204,
+      "expect": { "signed_out": true, "kiff_asked": true }
+    },
+    {
+      "id": "kiff-had-ended-it-already",
+      "given": { "alerts": "none" },
+      "kiff": 401,
+      "expect": { "signed_out": true, "kiff_asked": true }
+    },
+    {
+      "id": "kiff-fails",
+      "given": { "alerts": "none" },
+      "kiff": 503,
+      "expect": { "signed_out": false, "kiff_asked": true, "says_why": true }
+    },
+    {
+      "id": "kiff-refuses",
+      "given": { "alerts": "none" },
+      "kiff": 403,
+      "expect": { "signed_out": false, "kiff_asked": true, "says_why": true }
+    },
+    {
+      "id": "kiff-not-reached",
+      "given": { "alerts": "none" },
+      "kiff": "offline",
+      "expect": { "signed_out": false, "kiff_asked": true, "says_why": true }
+    },
+    {
+      "id": "alerts-taken-back-then-kiff-ends-it",
+      "given": { "alerts": "taken_back" },
+      "kiff": 204,
+      "expect": { "signed_out": true, "kiff_asked": true }
+    },
+    {
+      "id": "alerts-taken-back-then-kiff-fails-so-they-come-back",
+      "given": { "alerts": "taken_back" },
+      "kiff": 503,
+      "expect": { "signed_out": false, "kiff_asked": true, "says_why": true, "alerts_registered_again": true }
+    },
+    {
+      "id": "alerts-not-taken-back-stops-before-kiff",
+      "given": { "alerts": "not_taken_back" },
+      "expect": { "signed_out": false, "kiff_asked": false, "asks": ["try_again", "sign_out_anyway"] }
+    },
+    {
+      "id": "sign-out-anyway-asks-kiff-whatever-the-alerts",
+      "given": { "alerts": "not_taken_back", "anyway": true },
+      "kiff": 204,
+      "expect": { "signed_out": true, "kiff_asked": true }
+    }
+  ]
+}

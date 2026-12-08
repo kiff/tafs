@@ -1,6 +1,7 @@
 package bot.tafs.app.views
 
 import bot.tafs.app.design.tapping
+import androidx.compose.runtime.collectAsState
 import bot.tafs.app.model.Words
 import bot.tafs.app.drive.driveTyped
 import bot.tafs.app.drive.DriveMenu
@@ -39,7 +40,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -150,6 +151,27 @@ const val COMPOSER_LOCKED = "composer_locked"
 private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, modifier: Modifier) {
   val taf = state.taf(tafId)
   LaunchedEffect(tafId) { actions.loadChat(tafId) }
+  // Talking to the taf (docs/voice.md): never Coach, and only on tafs cloud's word that calls are on.
+  val voice = actions.voice?.takeIf { tafId != COACH_CHAT && state.mode == Mode.kiff }
+  val voiceUi = voice?.ui?.collectAsState()?.value
+  LaunchedEffect(tafId, voice) { voice?.load() }
+  val voiceScope = androidx.compose.runtime.rememberCoroutineScope()
+  val askMic = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
+    if (granted) voice?.talk(tafId) else voice?.refuseMic(Words.Voice.Call.micRefused)
+  }
+  val micContext = androidx.compose.ui.platform.LocalContext.current
+  val talk: () -> Unit = {
+    if (androidx.core.content.ContextCompat.checkSelfPermission(micContext, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) voice?.talk(tafId)
+    else askMic.launch(android.Manifest.permission.RECORD_AUDIO)
+  }
+  if (voice != null && voiceUi != null) {
+    voiceUi.read?.takeIf { voiceUi.asking == tafId }?.let { read ->
+      VoiceConsentSheet(read, voiceUi.busy, voiceUi.error, onAllow = { voiceScope.launch { voice.allow() } }, onNotNow = voice::notNow)
+    }
+    if (voiceUi.tafId == tafId) {
+      VoiceCallScreen(voiceUi, taf?.name, onStop = { voice.stop() }, onHangUp = voice::hangUp, onChat = { voice.hangUp(); voice.close() }, onClose = voice::close)
+    }
+  }
   // What the owner wrote and hasn't sent, kept by the app, not the screen: leaving the chat and coming back keeps it, as iOS does.
   val draft = state.drafts[tafId].orEmpty()
   val setDraft = { text: String -> actions.setDraft(tafId, text) }
@@ -176,7 +198,11 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
   val listState = rememberLazyListState()
   // In the order already on screen: nothing moves while a turn streams or the thread is read again (Chat.steady).
   val shown = remember(tafId) { Chat.Shown() }
-  val read = state.chatItems(tafId)
+  // A run's result cards (docs/chat.md, "A run's result") at their times among the messages, each replaced in place by its id.
+  val results = LocalChatResults.current[tafId].orEmpty().filterNot { it.empty }
+  val read = state.chatItems(tafId).let { items ->
+    if (results.isEmpty()) items else (items + results.map { ChatItem.Result(it) }).sortedBy { it.at }
+  }
   val items = remember(read) { shown.order(read) }
   // Files, behind its switch: a chat's files go under its last answer, by the chat's session.
   val filesOn = LocalFiles.current != null
@@ -457,6 +483,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
                   CoachCard(item.shown, state, CoachActions(answer = { type, id, answer -> actions.answerCard(tafId, type, id, answer) }, approve = { _, _, _ -> }, cancelSignIn = {}))
                 } else CoachCard(item.shown, state, actions.coach)
                 is ChatItem.Drive -> DriveRecapCard(item.recap)
+                is ChatItem.Result -> ResultCard(item.result)
               }
             }
           }
@@ -556,6 +583,10 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     }
     val canAttach = state.canAttach(tafId)
     if (canAttach) FileTray(tafId, state, actions.files)
+    // A call that couldn't start: tafs cloud's words for its refusal, or why the microphone can't be used.
+    voiceUi?.error?.takeIf { voiceUi.asking == null && voiceUi.call == null }?.let {
+      Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp))
+    }
     Composer(
       name = taf?.name,
       draft = draft,
@@ -567,6 +598,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
       hasFiles = canAttach && state.files(tafId).any { it.ref != null },
       holdsSend = canAttach && state.holdsSend(tafId),
       attach = if (canAttach) ({ AttachButton(tafId, state, actions.files) }) else null,
+      talk = if (voiceUi?.talkable == true) ({ TalkButton(taf?.name, talk) }) else null,
       dictation = dictation,
       // Stop, in Send's place, while a run is at work in this chat (as iOS): in a taf's chat for whoever manages Cards; in
       // Coach's, for whoever is talking to it.
@@ -599,6 +631,8 @@ private fun Composer(
   holdsSend: Boolean = false,
   /** The paperclip, where the chat takes files. */
   attach: (@Composable () -> Unit)? = null,
+  /** The Talk bubble: a voice call with the taf (docs/voice.md). */
+  talk: (@Composable () -> Unit)? = null,
   /** Dictation into the box, on the phone only (docs/chat.md); sending stops it. */
   dictation: bot.tafs.app.voice.Dictation? = null,
   onStop: (() -> Unit)?,
@@ -635,6 +669,7 @@ private fun Composer(
       Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       attach?.invoke()
       androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+      talk?.invoke()
       dictation?.let { MicButton(it, draft, onDraft) }
       if (onStop != null && empty) {
         // While the taf works and the box is empty, Send is Stop: its run is cancelled.
@@ -836,7 +871,7 @@ private fun WorkSummary(work: Work) {
   val steps = Chat.steps(work)
   Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
     Text(
-      (if (steps.isEmpty()) "" else if (open) "▾ " else "▸ ") + Chat.workLine(work),
+      (if (steps.isEmpty()) "" else bot.tafs.app.design.disclosure(open)) + Chat.workLine(work),
       style = scaled(12, FontWeight.Medium, Theme.dim),
       modifier = Modifier.heightIn(min = 28.dp).tapping(enabled = steps.isNotEmpty()) { open = !open }.padding(vertical = 4.dp),
     )

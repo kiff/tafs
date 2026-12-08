@@ -382,7 +382,7 @@ export interface CoachToolsStep {
  * the other tools on the same Card, and "waits for you" only where the Card holds past its limit or
  * holds every call. It never names a biometric: the phone knows which it asks for, not tafs cloud.
  */
-export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; drafted?: ReadonlySet<string> } = {}): CoachToolsStep {
+export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; drafted?: ReadonlySet<string>; newOnly?: boolean } = {}): CoachToolsStep {
   const w = wordsIn(lang);
   const all = w as unknown as Record<string, string | undefined>;
   const word = (key: string) => all[key] ?? "";
@@ -395,6 +395,11 @@ export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; d
     if (card.asks) return w.cts_up_to_asks(n(card.limit));
     return other ? w.cts_up_to_shared(n(card.limit), word(`cts_${other}`)) : w.cts_up_to(n(card.limit));
   };
+  // Coach's own tools all given, and only new ones (the item tools) to give: the step says what's new, and lists none of
+  // what was given before (7 Dec, account A: the whole step came back as a first ask for one new group).
+  if (opts.newOnly) {
+    return { title: w.cts_title_new, intro: w.cts_intro_new, details: w.cts_details, give: w.cts_give, not_now: w.cts_not_now, row: w.cts_row_new, groups: [] };
+  }
   return {
     title: w.cts_title, intro: w.cts_intro, details: w.cts_details, give: w.cts_give, not_now: w.cts_not_now, row: opts.cardsOnly ? w.cts_row_cards : w.cts_row,
     groups: COACH_TOOL_GROUPS.map((g) => ({
@@ -411,7 +416,7 @@ export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; d
 }
 
 /** A connection in KIFF's gateway, as tafs cloud reads it: `input_schema` is the tool's schema as KIFF kept it when connected. */
-export interface GatewayConnection { name: string; url?: string; control?: boolean; input_schema?: unknown }
+export interface GatewayConnection { name: string; url?: string; control?: boolean; read_only?: unknown; input_schema?: unknown }
 
 /**
  * Whether KIFF kept a tool's schema from before it asked for its chat (SESSION_ARG): kiff/agents then never says the chat,
@@ -424,12 +429,22 @@ function keptWithoutChat(t: ToolDef, c: GatewayConnection): boolean {
 }
 
 /**
+ * Whether KIFF keeps a tool's read-only mark other than the tool's own: a read kept without it is named by its words
+ * alone, which on the universal classes makes a name with no read verb (taf_offering, tafs_state) unknown and so
+ * irreversible, refused under Coach's Cards that count no effects; a write kept with it would pass as a read. A listing
+ * that doesn't say counts as the same.
+ */
+function readMarkDiffers(t: ToolDef, c: GatewayConnection): boolean {
+  return typeof c.read_only === "boolean" && c.read_only !== (t.read === true);
+}
+
+/**
  * What giving Coach its tools still needs, from the account's connections: the tools to connect, or
  * the first of Coach's names another connection holds. One there counts as Coach's only when it's
  * this server (`mcp`) as the control server: Coach's Cards grant by name, so any other would put a
  * vendor's tool on them. One that's the control server at another address (connected before tafs
- * cloud moved), or one KIFF keeps without the chat argument it now asks for, is connected again
- * here, replacing it: `replace` names those.
+ * cloud moved), one KIFF keeps without the chat argument it now asks for, or one whose read-only mark
+ * isn't the tool's, is connected again here, replacing it: `replace` names those.
  */
 export function coachToolsPlan(there: GatewayConnection[], mcp: string): { missing: ToolDef[]; replace: string[]; taken?: string } {
   const byName = new Map(there.map((c) => [c.name, c]));
@@ -439,7 +454,7 @@ export function coachToolsPlan(there: GatewayConnection[], mcp: string): { missi
     const c = byName.get(t.name);
     if (!c) { missing.push(t); continue; }
     if (c.control !== true) return { missing: [], replace: [], taken: t.name };
-    if (c.url !== mcp || keptWithoutChat(t, c)) { missing.push(t); replace.push(t.name); }
+    if (c.url !== mcp || keptWithoutChat(t, c) || readMarkDiffers(t, c)) { missing.push(t); replace.push(t.name); }
   }
   return { missing, replace };
 }
@@ -544,6 +559,11 @@ export interface CoachStore {
   putAt(key: string, value: unknown, expiresAt: Date, from: number): Promise<boolean>;
   /** Adds item to the list at key; the list's ttl moves to expiresAt. */
   append(key: string, item: unknown, expiresAt: Date): Promise<void>;
+  /**
+   * Adds item to the list at key, whose ttl is set by its first item and never moved, so nothing in the list is kept
+   * past the period its first item was given (Coach's notes: at most 7 days). A list past its ttl starts again.
+   */
+  appendKept(key: string, item: unknown, expiresAt: Date): Promise<void>;
   /** The list at key, removed. */
   take(key: string): Promise<unknown[]>;
   remove(key: string): Promise<void>;
@@ -555,6 +575,78 @@ const JTI_KEPT_MS = 5 * 60_000;
 const OP_KEPT_MS = 60 * 60_000;
 /** A task's ref waits this long for its run to end. */
 export const TASK_KEPT_MS = 7 * 24 * 3600_000;
+
+/**
+ * The notes still inside their period (tafs Privacy: Coach's short notes, at most 7 days). Their lists are kept with
+ * appendKept, so storage never holds one longer; a line read inside the list's last second is dropped here too. A line
+ * with no time is kept.
+ */
+export function freshNotes<T extends { at?: unknown }>(lines: T[], now: Date): T[] {
+  return lines.filter((l) => {
+    const at = typeof l?.at === "string" ? Date.parse(l.at) : NaN;
+    return Number.isNaN(at) || now.getTime() - at < TASK_KEPT_MS;
+  });
+}
+
+/**
+ * appendKept's write in DynamoDB: the item joins the list and the ttl is set only if none is, while the kept list is
+ * still inside its ttl. When that condition fails the list has expired (or is gone), and the caller puts a new one
+ * with appendKeptPut.
+ */
+export function appendKeptUpdate(table: string, key: string, item: unknown, expiresAt: Date, now: Date) {
+  return {
+    TableName: table,
+    Key: { id: { S: key } },
+    UpdateExpression: "SET #l = list_append(if_not_exists(#l, :empty), :item), #ttl = if_not_exists(#ttl, :ttl)",
+    ConditionExpression: "attribute_not_exists(#ttl) OR #ttl > :now",
+    ExpressionAttributeNames: { "#l": "list", "#ttl": "ttl" },
+    ExpressionAttributeValues: {
+      ":empty": { L: [] }, ":item": { L: [{ S: JSON.stringify(item) }] },
+      ":ttl": { N: String(Math.floor(expiresAt.getTime() / 1000)) },
+      ":now": { N: String(Math.floor(now.getTime() / 1000)) },
+    },
+  };
+}
+
+/**
+ * appendKept's fresh list, when appendKeptUpdate found the old one expired: put only while the list is still expired
+ * or gone. Another writer may have started a fresh list since; then this put fails, and the item is appended to that
+ * list instead of replacing it, so neither note is lost.
+ */
+export function appendKeptPut(table: string, key: string, item: unknown, expiresAt: Date, now: Date) {
+  return {
+    TableName: table,
+    Item: { id: { S: key }, list: { L: [{ S: JSON.stringify(item) }] }, ttl: { N: String(Math.floor(expiresAt.getTime() / 1000)) } },
+    ConditionExpression: "attribute_not_exists(#ttl) OR #ttl <= :now",
+    ExpressionAttributeNames: { "#ttl": "ttl" },
+    ExpressionAttributeValues: { ":now": { N: String(Math.floor(now.getTime() / 1000)) } },
+  };
+}
+
+/**
+ * appendKept's order of writes: append to the live list; if it has expired, start a fresh one; if another writer
+ * started one first, append to theirs. A conflict each time, past a few rounds, is thrown.
+ */
+export async function appendKeptWrites(
+  write: { update: () => Promise<unknown>; put: () => Promise<unknown> },
+  isConflict: (err: unknown) => boolean,
+  rounds = 3,
+): Promise<void> {
+  for (let i = 1; ; i++) {
+    try {
+      await write.update();
+      return;
+    } catch (err) {
+      if (!isConflict(err)) throw err;
+    }
+    try {
+      await write.put();
+      return;
+    } catch (err) {
+      if (!isConflict(err) || i >= rounds) throw err;
+    }
+  }
+}
 
 export const keys = {
   jti: (tenant: string, jti: string) => `${tenant}#coach-jti#${jti}`,

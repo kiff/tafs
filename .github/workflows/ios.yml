@@ -1,9 +1,10 @@
 name: iOS
 
 # A pull request, once it's ready for review (a draft runs nothing here): the
-# unit tests on a simulator; the iPhone's UI tests when the change touches the
-# screens or the UI tests; the iPad's list tests when it touches the iPad's
-# layout; and, when it touches the screens, a key set of screenshots (a few
+# unit tests on a simulator (test); in a job of their own (ui-tests), the
+# iPhone's UI tests when the change touches the screens or the UI tests, and the
+# route walk alone when it touches only what the walk depends on; the iPad's
+# list tests when it touches the iPad's layout; and, when it touches the screens, a key set of screenshots (a few
 # screens, light and dark), beside the tests. main: the same tests on the same
 # rules, and no screenshots. Only a change to what the app
 # is built from runs here (the paths below): a tafs cloud or Android merge
@@ -94,7 +95,7 @@ jobs:
       shots: ${{ steps.diff.outputs.shots }}
       # The iPhone's UI tests (TafsUITests): a manual run's from the lookup, else the diff's.
       ui: ${{ steps.tested.outputs.ui || steps.diff.outputs.ui }}
-      # The route walk (RouteWalkUITests) beside the unit tests, when the UI tests aren't due.
+      # The route walk (RouteWalkUITests) alone in ui-tests, when the UI tests aren't due.
       walk: ${{ steps.diff.outputs.walk }}
       tested: ${{ steps.tested.outputs.tested }}
       ipad_tested: ${{ steps.tested.outputs.ipad_tested }}
@@ -114,7 +115,7 @@ jobs:
           # What the iPad's list and sidebar are drawn from: the split view,
           # the bar (a rail on the iPad), the list, the root, the tests
           # themselves. And this workflow.
-          ipad='^(ios/Tafs/Views/(HomeSplitView|HomeView|TafsBar|UsageView|PlanViews|PlanCards)\.swift$|ios/Tafs/App/TafsApp\.swift$|ios/TafsUITests/(ListTapUITests|PlanScreenUITests)\.swift$|\.github/workflows/ios\.yml$)'
+          ipad='^(ios/Tafs/Views/(HomeSplitView|HomeView|TafsBar|UsageView|PlanViews|PlanCards)\.swift$|ios/Tafs/App/TafsApp\.swift$|ios/TafsUITests/(ListTapUITests|PlanScreenUITests|LanguageSwitchUITests)\.swift$|\.github/workflows/ios\.yml$)'
           # What draws the screens: the views, the design system, the assets,
           # the root (TafsApp.swift), the mascot. And this workflow.
           ui='^(ios/Tafs/(Views|Design|Assets\.xcassets)/|ios/Tafs/App/TafsApp\.swift$|ios/Shared/Mascot\.xcassets/|\.github/workflows/ios\.yml$)'
@@ -125,7 +126,7 @@ jobs:
           watch='^(ios/(TafsWatch|TafsWatchTests|TafsWatchUITests|TafsWatchWidgets|Shared|WatchShared)/|ios/(project|watch-embed)\.yml$|ios/Tafs/Design/Words\.swift$|ios/Tafs/Localizable\.xcstrings$|\.github/workflows/ios\.yml$)'
           # What the route walk (RouteWalkUITests) depends on besides the screens: AppModel's
           # open(route:) and its hook, the routes and the map. With the UI tests it always runs;
-          # otherwise it runs beside the unit tests when one of these changes.
+          # otherwise it runs alone in ui-tests when one of these changes.
           walk='^(ios/Tafs/App/|ios/TafsUITests/RouteWalkUITests\.swift$|app/routes\.json$|app/map/)'
           case "$EVENT" in
             workflow_dispatch) echo "ipad=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; echo "watch=true" >> "$GITHUB_OUTPUT"; echo "walk=true" >> "$GITHUB_OUTPUT"; echo "shots=$SHOTS" >> "$GITHUB_OUTPUT"; exit 0 ;;
@@ -176,7 +177,7 @@ jobs:
         run: |
           app='^(ios/|app/strings/|app/routes\.json$|app/map/|contracts/|vectors/|\.github/workflows/ios\.yml$)'
           uitests='^(ios/Tafs/(Views|Design|Assets\.xcassets)/|ios/Tafs/App/TafsApp\.swift$|ios/Shared/Mascot\.xcassets/|ios/TafsUITests/|\.github/workflows/ios\.yml$)'
-          ipad='^(ios/Tafs/Views/(HomeSplitView|HomeView|TafsBar|UsageView|PlanViews|PlanCards)\.swift$|ios/Tafs/App/TafsApp\.swift$|ios/TafsUITests/(ListTapUITests|PlanScreenUITests)\.swift$|\.github/workflows/ios\.yml$)'
+          ipad='^(ios/Tafs/Views/(HomeSplitView|HomeView|TafsBar|UsageView|PlanViews|PlanCards)\.swift$|ios/Tafs/App/TafsApp\.swift$|ios/TafsUITests/(ListTapUITests|PlanScreenUITests|LanguageSwitchUITests)\.swift$|\.github/workflows/ios\.yml$)'
           tested=false; ui_tested=false; ipad_tested=false
           runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ios.yml/runs?branch=main&status=success&per_page=40" \
             --jq ".workflow_runs[] | select(.id != $RUN) | \"\(.id) \(.head_sha)\"") || runs=""
@@ -184,16 +185,19 @@ jobs:
             [ -n "$id" ] || continue
             git cat-file -e "$sha^{commit}" 2>/dev/null && git merge-base --is-ancestor "$sha" "$HEAD" || continue
             changed=$(git diff --name-only "$sha" "$HEAD")
-            # Each job's outcome, and each step of test's: "Unit and UI tests on a
-            # simulator" (and "Test on a simulator", its name before) ran both kinds.
+            # Each job's outcome, and each step of test's and ui-tests': before the UI tests had a job of their own,
+            # test's "Unit and UI tests on a simulator" (and "Test on a simulator", its name before) ran both kinds.
             done=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" \
-              --jq '.jobs[] | "\(.name)=\(.conclusion)", (select(.name == "test") | .steps[] | "step:\(.name)=\(.conclusion)")') || continue
+              --jq '.jobs[] | "\(.name)=\(.conclusion)", (select(.name == "test") | .steps[] | "step:\(.name)=\(.conclusion)"), (select(.name == "ui-tests (host-blocked)") | .steps[] | "ui-step:\(.name)=\(.conclusion)")') || continue
             if [ "$tested" = false ] && echo "$done" | grep -qx 'test=success' \
                && echo "$done" | grep -qxE 'step:(Unit tests|Unit and UI tests|Test) on a simulator=success' && ! echo "$changed" | grep -Eq "$app"; then
               tested=true; echo "The unit tests passed on main in run $id at $sha, with the same app: they're skipped."
             fi
-            if [ "$ui_tested" = false ] && echo "$done" | grep -qx 'test=success' \
-               && echo "$done" | grep -qxE 'step:(UI tests|Unit and UI tests|Test) on a simulator=success' && ! echo "$changed" | grep -Eq "$uitests"; then
+            if [ "$ui_tested" = false ] && { { echo "$done" | grep -qx 'ui-tests (host-blocked)=success' \
+                 && echo "$done" | grep -qx 'ui-step:UI tests on a simulator=success'; } \
+               || { echo "$done" | grep -qx 'test=success' \
+                 && echo "$done" | grep -qxE 'step:(UI tests|Unit and UI tests|Test) on a simulator=success'; }; } \
+               && ! echo "$changed" | grep -Eq "$uitests"; then
               ui_tested=true; echo "The iPhone's UI tests passed on main in run $id at $sha, with the same screens: they're skipped."
             fi
             if [ "$ipad_tested" = false ] && echo "$done" | grep -qx 'ipad=success' && ! echo "$changed" | grep -Eq "$ipad"; then
@@ -222,18 +226,18 @@ jobs:
             exit 1
           fi
 
-  # Built once, then the unit tests on every change to the app, and the
-  # iPhone's UI tests only when what they test changes (changes.ui). A draft
-  # runs nothing on macOS: the tests run once it's ready for review. A manual
-  # run skips what main already passed with the same app (changes.tested, ui).
+  # The unit tests (TafsTests) on every change to the app. The iPhone's UI tests (TafsUITests) are the ui-tests job's,
+  # so a UI failure never reads as a unit failure, and the other way round. A draft runs nothing on macOS: the tests
+  # run once it's ready for review. A manual run skips them when main already passed them with the same app
+  # (changes.tested).
   test:
     needs: changes
-    if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && (needs.changes.outputs.tested != 'true' || needs.changes.outputs.ui == 'true')
+    if: (github.event_name != 'pull_request' || !github.event.pull_request.draft) && needs.changes.outputs.tested != 'true'
     # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
     # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
     # "The cloud Mac"). Only pull_request, never pull_request_target.
     runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
-    # The unit and UI tests take 20 to 29 minutes on GitHub's macOS runners, so 30 cancelled a
+    # The unit and UI tests took 20 to 29 minutes together on GitHub's macOS runners, so 30 cancelled a
     # slow runner's whole release dispatch with nothing failing. 45 leaves room without hiding a hang for long.
     timeout-minutes: 45
     steps:
@@ -288,38 +292,88 @@ jobs:
             -destination "id=$DEVICE_ID" \
             CODE_SIGNING_ALLOWED=NO
 
-      # Both kinds in one run when both are due, so the app is installed and
-      # launched once (two runs cost about two minutes more); otherwise only
-      # the kind that's due. Each step's name says what passed, which a manual
-      # run's lookup (changes.tested) reads.
-      - name: Unit and UI tests on a simulator
-        if: needs.changes.outputs.tested != 'true' && needs.changes.outputs.ui == 'true'
-        run: |
-          cd ios
-          xcodebuild test-without-building \
-            -project Tafs.xcodeproj -scheme Tafs \
-            -destination "id=$DEVICE_ID" \
-            -resultBundlePath "$RUNNER_TEMP/test-all.xcresult" \
-            CODE_SIGNING_ALLOWED=NO
-
-      # With the route walk (RouteWalkUITests, one launch of the app: about two minutes)
-      # when what it depends on changed (changes.walk); the UI tests' steps run it anyway.
+      # The unit tests alone: the route walk (RouteWalkUITests) is a UI test, so it's ui-tests'. The step's name says
+      # what passed, which a manual run's lookup (changes.tested) reads.
       - name: Unit tests on a simulator
-        if: needs.changes.outputs.tested != 'true' && needs.changes.outputs.ui != 'true'
-        env:
-          WALK: ${{ needs.changes.outputs.walk }}
         run: |
           cd ios
-          walk=()
-          if [ "$WALK" = true ]; then walk=(-only-testing:TafsUITests/RouteWalkUITests); fi
           xcodebuild test-without-building \
             -project Tafs.xcodeproj -scheme Tafs \
             -destination "id=$DEVICE_ID" \
-            -only-testing:TafsTests "${walk[@]}" \
+            -only-testing:TafsTests \
+            -resultBundlePath "$RUNNER_TEMP/test-unit.xcresult" \
             CODE_SIGNING_ALLOWED=NO
 
+      # What the simulator showed, when a test fails: the run's attachments.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: test-xcresult
+          path: ${{ runner.temp }}/test-*.xcresult
+          if-no-files-found: ignore
+
+  # The iPhone's UI tests (TafsUITests, the route walk among them) when what they test changes (changes.ui); a tag
+  # and a manual run always, unless main already passed them with the same screens. Otherwise the route walk alone
+  # (RouteWalkUITests, one launch of the app: about two minutes) when what it depends on changes (changes.walk). A
+  # job of its own, after the unit tests: on the cloud Mac the UI runner can time out at start, waiting for the accessibility "loaded"
+  # notification from a desktop session the CI user doesn't have (exit 65). That failure shows here, as a failure,
+  # beside a green test, never hidden: no continue-on-error. A release (testflight) waits for this job as before.
+  ui-tests:
+    name: ui-tests (host-blocked)
+    needs: [changes, test]
+    if: >-
+      !cancelled()
+      && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+      && (needs.changes.outputs.ui == 'true' || needs.changes.outputs.walk == 'true')
+      && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.changes.outputs.tested == 'true'))
+    # The same runner as test (its comment says why).
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Generate the Xcode project
+        run: |
+          if [ "$RUNNER_ENVIRONMENT" = "self-hosted" ]; then
+            # The cloud Mac's CI user can't run brew: its admin installs a pinned xcodegen before the job.
+            command -v xcodegen >/dev/null || { echo "::error::No xcodegen on this Mac: its admin installs a pinned one"; exit 1; }
+            xcodegen --version
+          else
+            brew install xcodegen
+          fi
+          cd ios && xcodegen generate
+
+      - name: Build for testing
+        run: |
+          cd ios
+          xcodebuild -version
+          DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          ios = sorted(k for k in devices if "iOS" in k)
+          # The App Store iPhone size (kiff/tafs#185): a Pro Max, 6.9-inch, when there is one.
+          # Never a foldable ("iPhone Duo"): its layout is not an iPhone layout, so UI tests written for an iPhone
+          # fail on it. The newest runtime that has another iPhone, and a Pro Max there when there is one.
+          for k in reversed(ios):
+              iphones = [d for d in devices[k] if d["name"].startswith("iPhone") and "Duo" not in d["name"]]
+              if iphones:
+                  break
+          else:
+              sys.exit("no iPhone simulator other than a foldable")
+          print(next((d for d in iphones if "Pro Max" in d["name"]), iphones[0])["udid"])
+          ')
+          echo "DEVICE_ID=$DEVICE_ID" >> "$GITHUB_ENV"
+          xcodebuild build-for-testing \
+            -project Tafs.xcodeproj -scheme Tafs \
+            -destination "id=$DEVICE_ID" \
+            CODE_SIGNING_ALLOWED=NO
+
+      # Each step's name says what passed, which a manual run's lookup (changes.ui) reads: only "UI tests on a
+      # simulator" is the whole UI suite.
       - name: UI tests on a simulator
-        if: needs.changes.outputs.tested == 'true' && needs.changes.outputs.ui == 'true'
+        if: needs.changes.outputs.ui == 'true'
         run: |
           cd ios
           xcodebuild test-without-building \
@@ -329,12 +383,23 @@ jobs:
             -resultBundlePath "$RUNNER_TEMP/test-ui.xcresult" \
             CODE_SIGNING_ALLOWED=NO
 
+      - name: Route walk on a simulator
+        if: needs.changes.outputs.ui != 'true'
+        run: |
+          cd ios
+          xcodebuild test-without-building \
+            -project Tafs.xcodeproj -scheme Tafs \
+            -destination "id=$DEVICE_ID" \
+            -only-testing:TafsUITests/RouteWalkUITests \
+            -resultBundlePath "$RUNNER_TEMP/test-ui.xcresult" \
+            CODE_SIGNING_ALLOWED=NO
+
       # What the screen showed, when a UI test fails: the run's screenshots and attachments.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: test-xcresult
-          path: ${{ runner.temp }}/test-*.xcresult
+          name: ui-tests-xcresult
+          path: ${{ runner.temp }}/test-ui.xcresult
           if-no-files-found: ignore
 
   # The Apple Watch app (docs/watch-app.md): built and its unit tests run on a watch
@@ -466,7 +531,13 @@ jobs:
           import json, sys
           devices = json.load(sys.stdin)["devices"]
           ios = sorted(k for k in devices if "iOS" in k)
-          ipads = [d for d in devices[ios[-1]] if d["name"].startswith("iPad")]
+          # The newest runtime that has an iPad: a device-only runtime (iOS-27-2-iPhone19-4) sorts last and has none.
+          for k in reversed(ios):
+              ipads = [d for d in devices[k] if d["name"].startswith("iPad")]
+              if ipads:
+                  break
+          else:
+              sys.exit("no iPad simulator in any available iOS runtime")
           print(next((d for d in ipads if "13-inch" in d["name"]), ipads[0])["udid"])
           ')
           # Booted before the tests start, so the first launch doesn't race the boot.
@@ -478,6 +549,7 @@ jobs:
               -destination "id=$DEVICE_ID" \
               -only-testing:TafsUITests/ListTapUITests \
               -only-testing:TafsUITests/PlanScreenUITests \
+              -only-testing:TafsUITests/LanguageSwitchUITests \
               -resultBundlePath "$RUNNER_TEMP/ipad-list-$1.xcresult" \
               CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/ipad-list-$1.log"
           }
@@ -590,7 +662,8 @@ jobs:
             xcrun simctl terminate "$DEVICE_ID" bot.tafs.app || true
           }
           # The smallest iPhone any available iOS runtime supports, by its screen's height in pixels
-          # (each device type's profile.plist), made for the run with simctl create: a runner lists
+          # (each device type's profile.plist, or its capabilities.plist where Xcode keeps it there),
+          # made for the run with simctl create: a runner lists
           # no small iPhone of its own, and picking by name fell back to a 6.3-inch one. The step
           # fails if none can be made, and warns if the smallest is taller than an SE's 1334 px, so
           # a fallback is never silent. The welcome, the tafs list and Needs you, light then dark
@@ -600,7 +673,7 @@ jobs:
           # small iPhone booted as DEVICE_ID.
           small_pass() {
             xcrun simctl shutdown "$DEVICE_ID" || true
-            read -r runtime smalltype height < <(python3 -c '
+            pick=$(python3 -c '
           import json, os, plistlib, subprocess
           def listed(kind):
               return json.loads(subprocess.check_output(["xcrun", "simctl", "list", kind, "-j"]))[kind]
@@ -609,11 +682,19 @@ jobs:
               t = types.get(identifier)
               if not t:
                   return None
-              try:
-                  with open(os.path.join(t["bundlePath"], "Contents", "Resources", "profile.plist"), "rb") as f:
-                      return plistlib.load(f).get("mainScreenHeight")
-              except (OSError, KeyError):
-                  return None
+              resources = os.path.join(t["bundlePath"], "Contents", "Resources")
+              def read(name):
+                  try:
+                      with open(os.path.join(resources, name), "rb") as f:
+                          return plistlib.load(f)
+                  except (OSError, plistlib.InvalidFileException):
+                      return {}
+              h = read("profile.plist").get("mainScreenHeight")
+              if not h:
+                  # Xcode 27 device types keep the size in capabilities.plist only.
+                  dims = read("capabilities.plist").get("capabilities", {}).get("ScreenDimensionsCapability", {})
+                  h = dims.get("main-screen-height")
+              return int(h) if h else None
           best = None
           for r in listed("runtimes"):
               if r.get("platform") != "iOS" or not r.get("isAvailable"):
@@ -626,7 +707,8 @@ jobs:
                       if best is None or key < best[0]:
                           best = (key, r["identifier"], st["identifier"], h)
           print(*(best[1:] if best else ()))
-          ') || true
+          ') || { echo "::error::small_pass: the device picker failed (see the Python error above)"; exit 1; }
+            read -r runtime smalltype height <<< "$pick" || true
             if [ -z "$smalltype" ]; then
               echo "::error::small_pass: no iPhone device type with a known screen size in any available iOS runtime"
               exit 1
@@ -661,7 +743,13 @@ jobs:
           import json, sys
           devices = json.load(sys.stdin)["devices"]
           ios = sorted(k for k in devices if "iOS" in k)
-          ipads = [d for d in devices[ios[-1]] if d["name"].startswith("iPad")]
+          # The newest runtime that has an iPad: a device-only runtime (iOS-27-2-iPhone19-4) sorts last and has none.
+          for k in reversed(ios):
+              ipads = [d for d in devices[k] if d["name"].startswith("iPad")]
+              if ipads:
+                  break
+          else:
+              sys.exit("no iPad simulator in any available iOS runtime")
           print(next((d for d in ipads if "13-inch" in d["name"]), ipads[0])["udid"])
           ')
             defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
@@ -735,8 +823,17 @@ jobs:
           import json, sys
           devices = json.load(sys.stdin)["devices"]
           ios = sorted(k for k in devices if "iOS" in k)
-          ipads = [d for d in devices[ios[-1]] if d["name"].startswith("iPad")]
-          print(next(d for d in ipads if "13-inch" in d["name"])["udid"])
+          # The newest runtime that has an iPad: a device-only runtime (iOS-27-2-iPhone19-4) sorts last and has none.
+          for k in reversed(ios):
+              ipads = [d for d in devices[k] if d["name"].startswith("iPad")]
+              if ipads:
+                  break
+          else:
+              sys.exit("no iPad simulator in any available iOS runtime")
+          big = [d for d in ipads if "13-inch" in d["name"]]
+          if not big:
+              sys.exit("no 13-inch iPad simulator in " + k)
+          print(big[0]["udid"])
           ')
             xcrun simctl boot "$DEVICE_ID" || true
             xcrun simctl bootstatus "$DEVICE_ID" -b
@@ -780,8 +877,17 @@ jobs:
           import json, sys
           devices = json.load(sys.stdin)["devices"]
           ios = sorted(k for k in devices if "iOS" in k)
-          ipads = [d for d in devices[ios[-1]] if d["name"].startswith("iPad")]
-          print(next(d for d in ipads if "13-inch" in d["name"])["udid"])
+          # The newest runtime that has an iPad: a device-only runtime (iOS-27-2-iPhone19-4) sorts last and has none.
+          for k in reversed(ios):
+              ipads = [d for d in devices[k] if d["name"].startswith("iPad")]
+              if ipads:
+                  break
+          else:
+              sys.exit("no iPad simulator in any available iOS runtime")
+          big = [d for d in ipads if "13-inch" in d["name"]]
+          if not big:
+              sys.exit("no 13-inch iPad simulator in " + k)
+          print(big[0]["udid"])
           ')
             xcrun simctl boot "$DEVICE_ID" || true
             xcrun simctl bootstatus "$DEVICE_ID" -b
@@ -814,8 +920,17 @@ jobs:
           import json, sys
           devices = json.load(sys.stdin)["devices"]
           ios = sorted(k for k in devices if "iOS" in k)
-          ipads = [d for d in devices[ios[-1]] if d["name"].startswith("iPad")]
-          print(next(d for d in ipads if "13-inch" in d["name"])["udid"])
+          # The newest runtime that has an iPad: a device-only runtime (iOS-27-2-iPhone19-4) sorts last and has none.
+          for k in reversed(ios):
+              ipads = [d for d in devices[k] if d["name"].startswith("iPad")]
+              if ipads:
+                  break
+          else:
+              sys.exit("no iPad simulator in any available iOS runtime")
+          big = [d for d in ipads if "13-inch" in d["name"]]
+          if not big:
+              sys.exit("no 13-inch iPad simulator in " + k)
+          print(big[0]["udid"])
           ')
             xcrun simctl boot "$DEVICE_ID" || true
             xcrun simctl bootstatus "$DEVICE_ID" -b
@@ -941,7 +1056,13 @@ jobs:
           import json, sys
           devices = json.load(sys.stdin)["devices"]
           ios = sorted(k for k in devices if "iOS" in k)
-          ipads = [d for d in devices[ios[-1]] if d["name"].startswith("iPad")]
+          # The newest runtime that has an iPad: a device-only runtime (iOS-27-2-iPhone19-4) sorts last and has none.
+          for k in reversed(ios):
+              ipads = [d for d in devices[k] if d["name"].startswith("iPad")]
+              if ipads:
+                  break
+          else:
+              sys.exit("no iPad simulator in any available iOS runtime")
           print(next((d for d in ipads if "13-inch" in d["name"]), ipads[0])["udid"])
           ')
           xcrun simctl boot "$DEVICE_ID" || true
@@ -1042,13 +1163,14 @@ jobs:
           [[ "$LABEL" =~ ^release-[0-9a-f]{16,64}$ ]] || { echo "::error::With CLOUD_MAC on, dispatch with cloud_mac_label: release- and 16 to 64 random hex characters, made for this dispatch (docs/mac-app.md, The cloud Mac)"; exit 1; }
 
   testflight:
-    needs: [changes, test, ipad, cloud-mac-label]
+    needs: [changes, test, ui-tests, ipad, cloud-mac-label]
     # Only a v* tag, or a dispatch from main that asks to upload: a branch's run never reaches apple-release.
     if: >-
       !cancelled()
       && needs.cloud-mac-label.result != 'failure'
       && (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main'))
       && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.changes.outputs.tested == 'true'))
+      && (needs.ui-tests.result == 'success' || (needs.ui-tests.result == 'skipped' && needs.changes.outputs.ui != 'true'))
       && (needs.ipad.result == 'success' || (needs.ipad.result == 'skipped' && needs.changes.outputs.ipad_tested == 'true'))
     # The runner registered for this dispatch carries exactly this label, and only it (cloud-mac-label checks its form).
     runs-on: ${{ vars.CLOUD_MAC == 'on' && inputs.cloud_mac_label || 'macos-26' }}

@@ -1,383 +1,224 @@
 {
-  "name": {
-    "message": "Chrome के लिए tafs: आपके AI एजेंट, tafs ऐप के साथ"
-  },
-  "description": {
-    "message": "tafs ऐप का साथी। इसके लिए आपके फ़ोन पर tafs ऐप, एक tafs खाता और एक प्लान चाहिए।"
-  },
-  "pair_title": {
-    "message": "इस Chrome को अपने फ़ोन से जोड़ें"
-  },
-  "pair_qr_body": { "message": "अपने फ़ोन पर tafs खोलें, फिर खाता › Chrome › Chrome जोड़ें खोलें, और यह कोड स्कैन करें।" },
-  "pair_qr_typed_body": { "message": "अपने फ़ोन पर tafs खोलें, फिर खाता › Chrome › Chrome जोड़ें खोलें, \"इसके बजाय कोड लिखें\" चुनें, और यह कोड लिखें।" },
-  "pair_qr_label": { "message": "फ़ोन से स्कैन करने का कोड" },
-  "pair_qr_typed_button": { "message": "स्कैन नहीं हो रहा? लिखने के लिए कोड दिखाएँ" },
-  "pair_qr_show_qr": { "message": "स्कैन करने का कोड दिखाएँ" },
-  "pair_qr_new": { "message": "नया कोड दिखाएँ" },
+  "approve_on_phone": { "message": "अपने फ़ोन पर मंज़ूर करें" },
+  "aside_not_taf_site": { "message": "$HOST$ नहीं पढ़ा जाता: यह taf इस साइट पर काम नहीं करता", "placeholders": { "host": { "content": "$1" } } },
+  "aside_off": { "message": "इस साइट पर नहीं" },
+  "aside_off_line": { "message": "$HOST$ नहीं पढ़ा जाता: आपने इसे बंद किया है", "placeholders": { "host": { "content": "$1" } } },
+  "aside_on": { "message": "यह साइट पढ़ें" },
+  "aside_reading": { "message": "पढ़ रहा है: $HOST$", "placeholders": { "host": { "content": "$1" } } },
+  "aside_sensitive": { "message": "$HOST$ नहीं पढ़ा जाता: यह वित्त, वयस्क या पायरेसी साइट, या पासवर्ड मैनेजर है", "placeholders": { "host": { "content": "$1" } } },
+  "aside_will": { "message": "यह पेज आपके संदेश के साथ जाता है: $HOST$", "placeholders": { "host": { "content": "$1" } } },
+  "at_work": { "message": "इस Chrome में काम कर रहे हैं" },
+  "attach_failed": { "message": "अपलोड नहीं हुई। इसे हटाएँ और फिर कोशिश करें।" },
+  "attach_files": { "message": "फ़ाइलें अटैच करें" },
+  "attach_remove": { "message": "$NAME$ हटाएँ", "placeholders": { "name": { "content": "$1" } } },
+  "attach_too_big": { "message": "बहुत बड़ी: इस तरह की फ़ाइल के लिए ज़्यादा से ज़्यादा $SIZE$", "placeholders": { "size": { "content": "$1" } } },
+  "attach_too_many": { "message": "एक संदेश में ज़्यादा से ज़्यादा 5 फ़ाइलें।" },
+  "attach_type": { "message": "इस तरह की फ़ाइल अटैच नहीं हो सकती। सिर्फ़ फ़ोटो, PDF, टेक्स्ट, CSV, Markdown, Word या Excel।" },
+  "attach_uploading": { "message": "अपलोड हो रहा है…" },
+  "bar_go": { "message": "इसके टैब पर जाएँ" },
+  "bar_paused": { "message": "$TAF$ थमा हुआ है", "placeholders": { "taf": { "content": "$1" } } },
+  "catalog_lang": { "message": "hi" },
+  "chat_copied": { "message": "कॉपी हुआ" },
+  "chat_copy": { "message": "कॉपी करें" },
+  "chat_copy_answer": { "message": "इस उत्तर की कॉपी करें" },
+  "chat_copy_selected": { "message": "चुना गया: इसे अपने कीबोर्ड से कॉपी करें।" },
+  "chat_duration_minutes": { "message": "$MINUTES$ मिनट $SECONDS$ सेकंड", "placeholders": { "minutes": { "content": "$1" }, "seconds": { "content": "$2" } } },
+  "chat_duration_seconds": { "message": "$SECONDS$ सेकंड", "placeholders": { "seconds": { "content": "$1" } } },
+  "chat_edit_and_send": { "message": "संपादित करके भेजें" },
+  "chat_more": { "message": "और कार्रवाइयाँ" },
+  "chat_send_again": { "message": "फिर भेजें" },
+  "chat_today": { "message": "आज" },
+  "chat_work_not_made": { "message": "नहीं बना · पहले पढ़ें" },
+  "chat_work_tries_few": { "message": "$COUNT$ कोशिश", "placeholders": { "count": { "content": "$1" } } },
+  "chat_work_tries_many": { "message": "$COUNT$ कोशिश", "placeholders": { "count": { "content": "$1" } } },
+  "chat_work_tries_one": { "message": "$COUNT$ कोशिश", "placeholders": { "count": { "content": "$1" } } },
+  "chat_work_tries_other": { "message": "$COUNT$ कोशिश", "placeholders": { "count": { "content": "$1" } } },
+  "chat_work_tries_two": { "message": "$COUNT$ कोशिश", "placeholders": { "count": { "content": "$1" } } },
+  "chat_work_tries_zero": { "message": "$COUNT$ कोशिश", "placeholders": { "count": { "content": "$1" } } },
+  "chat_worked": { "message": "$TOOK$ तक काम किया", "placeholders": { "took": { "content": "$1" } } },
+  "chat_worked_steps_failed_few": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम, $FAILED$ विफल", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
+  "chat_worked_steps_failed_many": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम, $FAILED$ विफल", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
+  "chat_worked_steps_failed_one": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम, $FAILED$ विफल", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
+  "chat_worked_steps_failed_other": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम, $FAILED$ विफल", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
+  "chat_worked_steps_failed_two": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम, $FAILED$ विफल", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
+  "chat_worked_steps_failed_zero": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम, $FAILED$ विफल", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
+  "chat_worked_steps_few": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
+  "chat_worked_steps_many": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
+  "chat_worked_steps_one": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
+  "chat_worked_steps_other": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
+  "chat_worked_steps_two": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
+  "chat_worked_steps_zero": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
+  "chat_yesterday": { "message": "कल" },
+  "coach_archive": { "message": "संग्रहित करें" },
+  "coach_archive_error": { "message": "यह नहीं हो पाया। फिर कोशिश करें।" },
+  "coach_archive_named": { "message": "“$TITLE$” संग्रहित करें", "placeholders": { "title": { "content": "$1" } } },
+  "coach_archived": { "message": "संग्रहित" },
+  "coach_archived_body": { "message": "हर संदेश लिखे जाने से 30 दिन तक रखा जाता है, चाहे संग्रहित हो या नहीं।" },
+  "coach_archived_none": { "message": "कोई संग्रहित बातचीत नहीं।" },
+  "coach_back": { "message": "← वापस" },
+  "coach_empty_body_reads": { "message": "यह वही चैट है जो tafs ऐप में है। जब Coach किसी पेज पर काम करता है, तो पहले उसे पढ़ता है।" },
+  "coach_empty_title": { "message": "Coach से बात करें" },
+  "coach_error": { "message": "यह Coach तक नहीं पहुँचा। फिर कोशिश करें।" },
+  "coach_new": { "message": "नई बातचीत" },
+  "coach_not_started": { "message": "पहले अपने फ़ोन पर Coach शुरू करें।" },
+  "coach_placeholder": { "message": "Coach को संदेश लिखें" },
+  "coach_previous": { "message": "पिछली बातचीतें" },
+  "coach_previous_error": { "message": "पिछली बातचीत लोड नहीं हो सकी।" },
+  "coach_previous_none": { "message": "कोई पिछली बातचीत नहीं।" },
+  "coach_row_menu": { "message": "“$TITLE$” के लिए और", "placeholders": { "title": { "content": "$1" } } },
+  "coach_send": { "message": "भेजें" },
+  "coach_send_alone": { "message": "पेज के बिना भेजें" },
+  "coach_title": { "message": "Coach" },
+  "coach_unarchive": { "message": "वापस रखें" },
+  "coach_unarchive_named": { "message": "“$TITLE$” वापस लाएँ", "placeholders": { "title": { "content": "$1" } } },
+  "coach_untitled": { "message": "बातचीत" },
+  "coach_working": { "message": "Coach काम कर रहा है…" },
+  "connected": { "message": "जुड़ा हुआ" },
+  "description": { "message": "tafs ऐप का साथी। इसके लिए आपके फ़ोन पर tafs ऐप, एक tafs खाता और एक प्लान चाहिए।" },
+  "go_to_taf": { "message": "$TAF$ के टैब पर जाएँ", "placeholders": { "taf": { "content": "$1" } } },
+  "group_done": { "message": "$TAF$ का काम पूरा हुआ", "placeholders": { "taf": { "content": "$1" } } },
+  "hand_careful": { "message": "केवल वहीं टाइप करें जहाँ आप इस पेज पर भरोसा करते हैं।" },
+  "hand_checkout_check": { "message": "भुगतान से पहले पेज पर कुल राशि जाँच लें।" },
+  "hand_checkout_more": { "message": "और $COUNT$ अन्य", "placeholders": { "count": { "content": "$1" } } },
+  "hand_checkout_total": { "message": "इस पेज पर कुल: $TOTAL$", "placeholders": { "total": { "content": "$1" } } },
+  "hand_declined": { "message": "अभी नहीं" },
+  "hand_done": { "message": "हो गया" },
+  "hand_says": { "message": "taf कहता है" },
+  "hand_show": { "message": "मुझे दिखाएँ" },
+  "hand_show_changed": { "message": "taf के पढ़ने के बाद से पेज बदल गया है, इसलिए दिखाने को कुछ नहीं है। जैसा taf कहता है, वैसे ढूँढें।" },
+  "hand_show_hidden": { "message": "वह फ़ील्ड या बटन अभी स्क्रीन पर नहीं है। चौड़ी विंडो में दिख सकता है, या जैसा taf कहता है, वैसे ढूँढें।" },
+  "hand_show_no_field": { "message": "यही वह पेज है। taf ने दिखाने के लिए कोई फ़ील्ड या बटन नहीं बताया।" },
+  "hand_show_unanswered": { "message": "पेज ने जवाब नहीं दिया। जैसा taf कहता है, वैसे ढूँढें।" },
+  "hand_title": { "message": "आपकी बारी" },
+  "idle": { "message": "अभी यहाँ कोई taf काम नहीं कर रहा।" },
+  "kiff_error_busy": { "message": "अभी बहुत सारी कोशिशें। एक मिनट बाद फिर कोशिश करें।" },
+  "kiff_error_changed": { "message": "इस बीच यह बदल गया। अभी जो दिखता है वही उसकी स्थिति है।" },
+  "kiff_error_down": { "message": "यह अभी हमारी ओर से काम नहीं कर रहा। बाद में फिर कोशिश करें।" },
+  "kiff_error_not_allowed": { "message": "इस खाते में आपकी भूमिका इसकी अनुमति नहीं देती।" },
+  "kiff_error_offline": { "message": "यह सर्वर तक नहीं पहुँचा। ऑनलाइन होने पर फिर कोशिश करें।" },
+  "kiff_error_ours": { "message": "यह ऐप और सर्वर एक-दूसरे को समझ नहीं सके। हम इस पर काम कर रहे हैं।" },
+  "kiff_error_signed_out": { "message": "KIFF से साइन आउट हो गए। फिर साइन इन करें।" },
+  "menu_label": { "message": "और" },
+  "name": { "message": "Chrome के लिए tafs: आपके AI एजेंट, tafs ऐप के साथ" },
+  "no_taf_here": { "message": "इस Chrome में अभी कोई taf काम नहीं करता।" },
+  "page_consent_allow": { "message": "अनुमति दें" },
+  "page_consent_change": { "message": "आप किसी भी समय पेज के बिना संदेश भेज सकते हैं, और जब चाहें इसे यहाँ बंद कर सकते हैं।" },
+  "page_consent_never": { "message": "यह tafs को जाता है, जो आपको जवाब देने के लिए इसे Claude एआई मॉडल को भेजता है, जैसे आपका संदेश। tafs सिर्फ़ साइट का नाम रखता है, पेज कभी नहीं; Coach या taf के जवाब में उसका उद्धरण हो सकता है।" },
+  "page_consent_not_now": { "message": "अभी नहीं" },
+  "page_consent_off": { "message": "आप जिस पेज पर हैं, वह आपके संदेशों के साथ नहीं जाता।" },
+  "page_consent_title": { "message": "भेजते समय Coach और आपके taf सामने वाला पेज पढ़ें?" },
+  "page_consent_turn_on": { "message": "Coach और अपने taf को पेज पढ़ने दें…" },
+  "page_consent_what": { "message": "जब आप यहाँ Coach को, या किसी taf को उसकी अपनी किसी साइट पर, संदेश भेजते हैं, तो इस विंडो के सामने वाले टैब का टेक्स्ट साथ जाता है: उसका पता (? या # के बाद का कुछ भी नहीं), उसका शीर्षक और उसके शब्द। फ़ील्ड के मान और पासवर्ड नहीं पढ़े जाते; कार्ड नंबर उनके आख़िरी चार अंकों तक काट दिए जाते हैं; कुंजियाँ और लेबल वाले गुप्त मान छिपा दिए जाते हैं। पेज के पाठ में अंग्रेज़ी, फ़्रेंच, स्पैनिश या जर्मन में एक बार के कोड के रूप में बताए गए कोड भी छिपा दिए जाते हैं। जिस taf को आप यहाँ संदेश भेजते हैं, वह फिर उस टैब में काम कर सकता है, केवल अपनी साइटों पर, और कोई भी दूसरा पेज अपने टैब में खोलता है।" },
+  "page_consent_when": { "message": "सिर्फ़ भेजते समय, सिर्फ़ वही टैब, और कभी कोई वित्त, वयस्क या पायरेसी साइट या पासवर्ड मैनेजर नहीं, न ही वह साइट जिसे आपने बंद किया हो।" },
+  "page_consent_withdraw": { "message": "पेज पढ़ना बंद करें" },
+  "pair_body": { "message": "अपने फ़ोन पर tafs खोलें, फिर खाता › Chrome › Chrome जोड़ें खोलें। जो कोड दिखे उसे यहाँ लिखें।" },
+  "pair_button": { "message": "जोड़ी बनाएँ" },
+  "pair_code_label": { "message": "आपके फ़ोन का कोड" },
+  "pair_error_busy": { "message": "कम समय में बहुत सारे कोड। एक मिनट रुकें, फिर नया कोड दिखाएँ।" },
+  "pair_error_code": { "message": "यह कोड सही नहीं है, या इसकी समय-सीमा खत्म हो गई है। अपने फ़ोन पर फिर से शुरू करें।" },
+  "pair_error_expired": { "message": "कोड की समय-सीमा खत्म हो गई। अपने फ़ोन पर फिर से शुरू करें।" },
+  "pair_error_failed": { "message": "कुछ गड़बड़ हो गई। फिर कोशिश करें।" },
+  "pair_error_none": { "message": "अपने फ़ोन पर फिर से शुरू करें।" },
+  "pair_error_not_released": { "message": "एक्सटेंशन का यह बिल्ड नहीं जुड़ सकता। tafs को Chrome Web Store से इंस्टॉल करें।" },
+  "pair_error_planque": { "message": "tafs तक पहुँचा नहीं जा सका। थोड़ी देर में फिर कोशिश करें।" },
+  "pair_error_proof": { "message": "यह जुड़ाव पक्का नहीं हो सका, इसलिए कुछ नहीं जुड़ा। अपने फ़ोन पर फिर से शुरू करें।" },
+  "pair_error_qr_expired": { "message": "यह कोड समाप्त हो गया, या फ़ोन पर अस्वीकार कर दिया गया। फिर से कोशिश करने के लिए नया कोड दिखाएँ।" },
+  "pair_error_qr_proof": { "message": "इस जोड़ की पुष्टि नहीं हो सकी, इसलिए कुछ नहीं जोड़ा गया। नया कोड दिखाएँ और फिर से स्कैन करें।" },
   "pair_from_phone": { "message": "आपका फ़ोन कोड दिखा रहा है? उसे यहाँ लिखें" },
   "pair_match_lead": { "message": "आपका फ़ोन पूछ रहा है कि क्या यह Chrome यह दिखा रहा है:" },
   "pair_match_then": { "message": "अगर वही कोड है, तो फ़ोन पर हाँ पर टैप करें, फिर फ़िंगरप्रिंट या चेहरे से पुष्टि करें। अगर नहीं, तो नहीं पर टैप करें: जोड़ा जा रहा Chrome यह नहीं है।" },
-  "pair_error_qr_expired": { "message": "यह कोड समाप्त हो गया, या फ़ोन पर अस्वीकार कर दिया गया। फिर से कोशिश करने के लिए नया कोड दिखाएँ।" },
-  "pair_error_qr_proof": { "message": "इस जोड़ की पुष्टि नहीं हो सकी, इसलिए कुछ नहीं जोड़ा गया। नया कोड दिखाएँ और फिर से स्कैन करें।" },
-  "pair_error_busy": { "message": "कम समय में बहुत सारे कोड। एक मिनट रुकें, फिर नया कोड दिखाएँ।" },
+  "pair_profile": { "message": "tafs अपनी ही Chrome प्रोफ़ाइल में काम करता है। वहाँ केवल उन्हीं साइटों में साइन इन करें जिन्हें आप अपने taf से उपयोग करवाना चाहते हैं।" },
+  "pair_qr_accepted": { "message": "अब अपने फ़ोन पर पुष्टि करें।" },
   "pair_qr_account": { "message": "इस Chrome को $ACCOUNT$ से जोड़ें? केवल तभी, जब यह आपका खाता हो और आपका फ़ोन अभी ठीक इसी कोड के बारे में पूछ रहा हो।", "placeholders": { "account": { "content": "$1" } } },
   "pair_qr_account_unnamed": { "message": "इस Chrome को जोड़ें? केवल तभी, जब आपका फ़ोन अभी ठीक इसी कोड के बारे में पूछ रहा हो।" },
-  "pair_qr_pair": { "message": "जोड़ें" },
+  "pair_qr_body": { "message": "अपने फ़ोन पर tafs खोलें, फिर खाता › Chrome › Chrome जोड़ें खोलें, और यह कोड स्कैन करें।" },
   "pair_qr_cancel": { "message": "छोड़ें" },
-  "pair_qr_accepted": { "message": "अब अपने फ़ोन पर पुष्टि करें।" },
   "pair_qr_cancelled": { "message": "कुछ नहीं जोड़ा गया। फिर से कोशिश करने के लिए नया कोड दिखाएँ।" },
-  "pair_body": {
-    "message": "अपने फ़ोन पर tafs खोलें, फिर खाता › Chrome › Chrome जोड़ें खोलें। जो कोड दिखे उसे यहाँ लिखें।"
-  },
-  "pair_profile": {
-    "message": "tafs अपनी ही Chrome प्रोफ़ाइल में काम करता है। वहाँ केवल उन्हीं साइटों में साइन इन करें जिन्हें आप अपने taf से उपयोग करवाना चाहते हैं।"
-  },
-  "pair_code_label": {
-    "message": "आपके फ़ोन का कोड"
-  },
-  "pair_button": {
-    "message": "जोड़ें"
-  },
-  "pair_sending": {
-    "message": "भेजा जा रहा है…"
-  },
-  "pair_waiting": {
-    "message": "अब अपने फ़ोन पर पुष्टि करें।"
-  },
-  "pair_error_code": {
-    "message": "यह कोड सही नहीं है, या इसकी समय-सीमा खत्म हो गई है। अपने फ़ोन पर फिर से शुरू करें।"
-  },
-  "pair_error_expired": {
-    "message": "कोड की समय-सीमा खत्म हो गई। अपने फ़ोन पर फिर से शुरू करें।"
-  },
-  "pair_error_proof": {
-    "message": "यह जुड़ाव पक्का नहीं हो सका, इसलिए कुछ नहीं जुड़ा। अपने फ़ोन पर फिर से शुरू करें।"
-  },
-  "pair_error_planque": {
-    "message": "tafs तक पहुँचा नहीं जा सका। थोड़ी देर में फिर कोशिश करें।"
-  },
-  "pair_error_not_released": {
-    "message": "एक्सटेंशन का यह बिल्ड नहीं जुड़ सकता। tafs को Chrome Web Store से इंस्टॉल करें।"
-  },
-  "pair_error_none": {
-    "message": "अपने फ़ोन पर फिर से शुरू करें।"
-  },
-  "pair_error_failed": {
-    "message": "कुछ गड़बड़ हो गई। फिर कोशिश करें।"
-  },
-  "paired_title": {
-    "message": "$NAME$ के रूप में जुड़ गया",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "paired_body": {
-    "message": "आपके taf इस Chrome का उपयोग केवल उन साइटों पर कर सकते हैं जो कनेक्शन सूचीबद्ध करता है। जोखिम वाले कदम आप अपने फ़ोन पर मंज़ूर करते हैं।"
-  },
-  "idle": {
-    "message": "अभी यहाँ कोई taf काम नहीं कर रहा।"
-  },
-  "unpair": {
-    "message": "इस Chrome की जोड़ी हटाएँ"
-  },
-  "unpair_confirm": {
-    "message": "इस Chrome की जोड़ी हटाएँ? दोबारा जोड़ने तक आपके taf इसका उपयोग नहीं कर पाएँगे।"
-  },
-  "connected": {
-    "message": "जुड़ा हुआ"
-  },
-  "waiting": {
-    "message": "tafs का इंतज़ार"
-  },
-  "working": {
-    "message": "$TAF$ काम कर रहा है",
-    "placeholders": {
-      "taf": {
-        "content": "$1"
-      }
-    }
-  },
-  "paused_owner": {
-    "message": "थमा हुआ: आप यह टैब उपयोग कर रहे हैं।"
-  },
-  "paused_failures": {
-    "message": "लगातार तीन कदम न चलने पर थम गया।"
-  },
-  "paused_no_progress": {
-    "message": "थमा हुआ: एक ही कदम ने लगातार दो बार कुछ नहीं बदला।"
-  },
-  "pause": {
-    "message": "थामें"
-  },
-  "resume": {
-    "message": "फिर शुरू करें"
-  },
-  "stop": {
-    "message": "बंद करें"
-  },
-  "step_open": {
-    "message": "$SITE$ खोला गया",
-    "placeholders": {
-      "site": {
-        "content": "$1"
-      }
-    }
-  },
-  "step_read": {
-    "message": "पेज पढ़ा गया"
-  },
-  "step_act_click": {
-    "message": "क्लिक किया गया"
-  },
-  "step_act_fill": {
-    "message": "एक फ़ील्ड भरा गया"
-  },
-  "step_act_select": {
-    "message": "एक विकल्प चुना गया"
-  },
-  "step_act_check": {
-    "message": "एक बॉक्स पर निशान लगाया गया"
-  },
-  "step_act_press": {"message": "एक कुंजी दबाई गई", "description": "A step in the side panel's list: the taf pressed Enter, Escape or an arrow key in the page."},
-  "step_act_scroll": {"message": "स्क्रॉल किया गया", "description": "A step in the side panel's list: the taf scrolled the page."},
-  "step_act_back": {"message": "पीछे गया", "description": "A step in the side panel's list: the taf went back to the page before."},
-  "step_navigate": {
-    "message": "$SITE$ पर जाना रोका गया",
-    "placeholders": {
-      "site": {
-        "content": "$1"
-      }
-    }
-  },
-  "step_paused": {
-    "message": "थमा हुआ"
-  },
-  "step_paused_failures": {
-    "message": "बार-बार विफल होने पर थम गया"
-  },
-  "step_paused_no_progress": {
-    "message": "थमा हुआ: कुछ नहीं बदला"
-  },
-  "step_resumed": {
-    "message": "फिर शुरू किया गया"
-  },
-  "step_stopped": {
-    "message": "बंद किया गया"
-  },
-  "step_closed": {
-    "message": "पूरा हुआ"
-  },
-  "step_refused": {
-    "message": "नहीं हुआ ($CODE$)",
-    "placeholders": {
-      "code": {
-        "content": "$1"
-      }
-    }
-  },
-  "step_refused_given_back": { "message": "नहीं हुआ: टैब taf के बिना बदल गया, इसलिए अब यह आपका है" },
-  "step_refused_page_changed": { "message": "नहीं हुआ: पेज पहले ही बदल गया" },
-  "step_refused_no_back": { "message": "नहीं हुआ: वापस जाने के लिए कोई पेज नहीं है" },
-  "step_refused_site_not_listed": { "message": "नहीं हुआ: वह साइट इस taf की साइटों में नहीं है" },
-  "step_refused_paused_by_owner": { "message": "नहीं हुआ: जब तक आप इसे फिर शुरू नहीं करते, यह थमा हुआ है" },
-  "step_refused_no_page": { "message": "नहीं हुआ: इसके लिए कोई पेज खुला नहीं है" },
-  "step_refused_browser_unavailable": { "message": "नहीं हुआ: Chrome यह नहीं कर सका" },
-  "coach_title": {
-    "message": "Coach",
-    "description": "Side panel title"
-  },
-  "coach_placeholder": {
-    "message": "Coach को संदेश लिखें",
-    "description": "Composer placeholder"
-  },
-  "coach_send": {
-    "message": "भेजें",
-    "description": "Send button"
-  },
-  "coach_working": {
-    "message": "Coach काम कर रहा है…"
-  },
-  "coach_error": {
-    "message": "यह Coach तक नहीं पहुँचा। फिर कोशिश करें।"
-  },
-  "coach_not_started": {
-    "message": "पहले अपने फ़ोन पर Coach शुरू करें।"
-  },
-  "unpaired": {
-    "message": "यह Chrome अब जुड़ा नहीं है। अपने फ़ोन के tafs ऐप से इसे फिर जोड़ें।",
-    "description": "A request refused because the Chrome is unpaired"
-  },
-  "approve_on_phone": {
-    "message": "अपने फ़ोन पर मंज़ूर करें",
-    "description": "Where an approval waits"
-  },
-  "coach_empty_title": {
-    "message": "Coach से बात करें",
-    "description": "Empty chat: heading"
-  },
-  "coach_empty_body_reads": {"message": "यह वही चैट है जो tafs ऐप में है। जब Coach किसी पेज पर काम करता है, तो पहले उसे पढ़ता है।", "description": "Empty chat: body. There's no Share button: Coach and tafs read a page themselves."},
-  "coach_new": {
-    "message": "नई बातचीत"
-  },
-  "coach_previous": {
-    "message": "पिछली बातचीत"
-  },
-  "coach_previous_none": {
-    "message": "कोई पिछली बातचीत नहीं।"
-  },
-  "coach_previous_error": {
-    "message": "पिछली बातचीत लोड नहीं हो सकी।"
-  },
-  "coach_untitled": {
-    "message": "बातचीत"
-  },
-  "taf_choose": {
-    "message": "इससे बात करें"
-  },
-  "taf_placeholder": {
-    "message": "$TAF$ को संदेश लिखें",
-    "placeholders": {
-      "taf": {
-        "content": "$1"
-      }
-    }
-  },
-  "taf_error": {
-    "message": "यह $TAF$ तक नहीं पहुँचा। फिर कोशिश करें।",
-    "placeholders": {
-      "taf": {
-        "content": "$1"
-      }
-    }
-  },
-  "tafs_not_read": {
-    "message": "आपके taf पढ़े नहीं जा सके। फिर कोशिश करें।"
-  },
-  "no_taf_here": {
-    "message": "इस Chrome में अभी कोई taf काम नहीं करता।"
-  },
-  "setup_taf": {
-    "message": "इस साइट के लिए नया taf सेट अप करें"
-  },
-  "hand_title": { "message": "आपकी बारी", "description": "Title of the panel card where the taf asks the person to do a step themselves" },
-  "hand_checkout_total": { "message": "इस पेज पर कुल: $TOTAL$", "placeholders": { "total": { "content": "$1" } } },
-  "hand_checkout_more": { "message": "और $COUNT$ अन्य", "placeholders": { "count": { "content": "$1" } } },
-  "hand_checkout_check": { "message": "भुगतान से पहले पेज पर कुल राशि जाँच लें।" },
-  "hand_says": { "message": "taf कहता है", "description": "Label above the taf's own words on that card; it reads as the taf speaking" },
-  "hand_show": { "message": "मुझे दिखाएँ", "description": "Button on that card: brings the page to the front and outlines the field" },
-  "hand_done": { "message": "हो गया", "description": "Button on that card: the person did it" },
-  "hand_declined": { "message": "अभी नहीं", "description": "Button on that card: the person won't do it now" },
-  "hand_careful": { "message": "केवल वहीं टाइप करें जहाँ आप इस पेज पर भरोसा करते हैं।", "description": "Fixed line on that card under the taf's words" },
-  "hand_show_changed": {"message": "taf के पढ़ने के बाद से पेज बदल गया है, इसलिए दिखाने को कुछ नहीं है। जैसा taf कहता है, वैसे ढूँढें।", "description": "Under the Your turn card's buttons, after Show me: the page is no longer the one the taf read."},
-  "hand_show_hidden": {"message": "वह फ़ील्ड या बटन अभी स्क्रीन पर नहीं है। चौड़ी विंडो में दिख सकता है, या जैसा taf कहता है, वैसे ढूँढें।", "description": "Under the Your turn card's buttons, after Show me: the field the taf named is hidden or gone (a narrow window can hide a search box)."},
-  "hand_show_unanswered": {"message": "पेज ने जवाब नहीं दिया। जैसा taf कहता है, वैसे ढूँढें।", "description": "Under the Your turn card's buttons, after Show me: the page couldn't be asked to outline the field."},
-  "hand_show_no_field": {"message": "यही वह पेज है। taf ने दिखाने के लिए कोई फ़ील्ड या बटन नहीं बताया।", "description": "Under the Your turn card's buttons, after Show me: the page came to the front; the taf's words say what to do."},
-  "step_handed": {"message": "आपको सौंपा गया", "description": "Step list: the taf handed the person one thing to do in the page."},
-  "step_hand_done": {"message": "आपने कर दिया", "description": "Step list: the person pressed Done on the Your turn card."},
-  "step_hand_declined": {"message": "आपने “अभी नहीं” कहा", "description": "Step list: the person pressed Not now on the Your turn card."},
-  "at_work": {"message": "इस Chrome में काम कर रहे हैं", "description": "Label before the side panel's row of tafs at work, one button each; a button brings that taf's tab to the front."},
-  "go_to_taf": {"message": "$TAF$ के टैब पर जाएँ", "description": "Accessible name of a taf's button in that row.", "placeholders": {"taf": {"content": "$1"}}},
-  "coach_back": {"message": "← वापस"},
-  "coach_archive": {"message": "संग्रहित करें"},
-  "coach_archive_named": {"message": "“$TITLE$” संग्रहित करें", "placeholders": {"title": {"content": "$1"}}},
-  "coach_unarchive": {"message": "वापस लाएँ"},
-  "coach_unarchive_named": {"message": "“$TITLE$” वापस लाएँ", "placeholders": {"title": {"content": "$1"}}},
-  "coach_archived": {"message": "संग्रहित"},
-  "coach_archived_body": {"message": "हर संदेश लिखे जाने से 30 दिन तक रखा जाता है, चाहे संग्रहित हो या नहीं।"},
-  "coach_archived_none": {"message": "कोई संग्रहित बातचीत नहीं।"},
-  "coach_archive_error": {"message": "यह नहीं हो पाया। फिर कोशिश करें।"},
-  "taf_remove": {"message": "यह taf हटाएँ"},
-  "taf_remove_on_phone": {"message": "taf आपके फ़ोन पर हटाया जाता है: इसे tafs ऐप में खोलें, फिर हटाएँ। हटाने की मंज़ूरी वहीं दी जाती है।"},
-  "bar_go": {"message": "इसके टैब पर जाएँ"},
-  "bar_paused": {"message": "$TAF$ थमा हुआ है", "placeholders": {"taf": {"content": "$1"}}},
-  "group_done": {"message": "$TAF$ का काम पूरा हुआ", "placeholders": {"taf": {"content": "$1"}}},
-  "aside_will": {"message": "यह पेज आपके संदेश के साथ जाता है: $HOST$", "placeholders": {"host": {"content": "$1"}}},
-  "aside_reading": {"message": "पढ़ रहा है: $HOST$", "placeholders": {"host": {"content": "$1"}}},
-  "aside_off": {"message": "इस साइट पर नहीं"},
-  "aside_on": {"message": "यह साइट पढ़ें"},
-  "aside_off_line": {"message": "$HOST$ नहीं पढ़ा जाता: आपने इसे बंद किया है", "placeholders": {"host": {"content": "$1"}}},
-  "aside_sensitive": {"message": "$HOST$ नहीं पढ़ा जाता: यह बैंक, भुगतान, मेल या स्वास्थ्य साइट है", "placeholders": {"host": {"content": "$1"}}},
-  "aside_not_taf_site": {"message": "$HOST$ नहीं पढ़ा जाता: यह taf इस साइट पर काम नहीं करता", "placeholders": {"host": {"content": "$1"}}},
-  "page_consent_off": { "message": "आप जिस पेज पर हैं, वह आपके संदेशों के साथ नहीं जाता।" },
-  "page_consent_turn_on": { "message": "Coach और अपने taf को पेज पढ़ने दें…" },
-  "page_consent_title": { "message": "भेजते समय Coach और आपके taf सामने वाला पेज पढ़ें?" },
-  "page_consent_what": { "message": "जब आप यहाँ Coach को, या किसी taf को उसकी अपनी किसी साइट पर, संदेश भेजते हैं, तो इस विंडो के सामने वाले टैब का टेक्स्ट साथ जाता है: उसका पता (? या # के बाद का कुछ भी नहीं), उसका शीर्षक और उसके शब्द। फ़ील्ड के मान और पासवर्ड नहीं पढ़े जाते; कार्ड नंबर उनके आख़िरी चार अंकों तक काट दिए जाते हैं; कुंजियाँ और लेबल वाले गुप्त मान छिपा दिए जाते हैं। पेज के पाठ में अंग्रेज़ी, फ़्रेंच, स्पैनिश या जर्मन में एक बार के कोड के रूप में बताए गए कोड भी छिपा दिए जाते हैं। जिस taf को आप यहाँ संदेश भेजते हैं, वह फिर उस टैब में काम कर सकता है, केवल अपनी साइटों पर, और कोई भी दूसरा पेज अपने टैब में खोलता है।" },
-  "page_consent_when": { "message": "सिर्फ़ भेजते समय, सिर्फ़ वही टैब, और कभी कोई बैंक, भुगतान, मेल या स्वास्थ्य साइट नहीं, न ही वह साइट जिसे आपने बंद किया हो।" },
-  "page_consent_never": { "message": "यह tafs को जाता है, जो आपको जवाब देने के लिए इसे Claude एआई मॉडल को भेजता है, जैसे आपका संदेश। tafs सिर्फ़ साइट का नाम रखता है, पेज कभी नहीं; Coach या taf के जवाब में उसका उद्धरण हो सकता है।" },
-  "page_consent_change": { "message": "आप किसी भी समय पेज के बिना संदेश भेज सकते हैं, और जब चाहें इसे यहाँ बंद कर सकते हैं।" },
-  "page_consent_allow": { "message": "अनुमति दें" },
-  "page_consent_not_now": { "message": "अभी नहीं" },
-  "page_consent_withdraw": { "message": "पेज पढ़ना बंद करें" },
-  "coach_send_alone": { "message": "पेज के बिना भेजें" },
-  "menu_label": { "message": "और", "description": "Accessible name of the side panel's ⋮ menu button, top right." },
-  "settings_title": { "message": "सेटिंग", "description": "The ⋮ menu's item, and the heading of the side panel's Settings screen." },
-  "settings_reads_title": { "message": "Coach, आपके taf और वह पेज जिस पर आप हैं", "description": "Settings: the heading of the section about Coach reading the page in front." },
-  "settings_reads_on": { "message": "जब आप Coach और अपने taf को संदेश भेजते हैं, तो वे सामने वाला पेज पढ़ते हैं।", "description": "Settings: the state line while the page consent is given (page_consent_off says the other state)." },
-  "settings_chrome_title": { "message": "यह Chrome", "description": "Settings: the heading of the section about this Chrome, above Unpair." },
-  "coach_row_menu": { "message": "“$TITLE$” के लिए और", "description": "Accessible name of a conversation row's ⋯ button, which holds Archive or Put back.", "placeholders": { "title": { "content": "$1" } } },
-  "attach_files": { "message": "फ़ाइलें अटैच करें" },
-  "attach_remove": { "message": "$NAME$ हटाएँ", "placeholders": { "name": { "content": "$1" } } },
-  "attach_uploading": { "message": "अपलोड हो रहा है…" },
-  "attach_too_big": { "message": "बहुत बड़ी: इस तरह की फ़ाइल के लिए ज़्यादा से ज़्यादा $SIZE$", "placeholders": { "size": { "content": "$1" } } },
-  "attach_type": { "message": "इस तरह की फ़ाइल अटैच नहीं हो सकती। सिर्फ़ फ़ोटो, PDF, टेक्स्ट, CSV, Markdown, Word या Excel।" },
-  "attach_too_many": { "message": "एक संदेश में ज़्यादा से ज़्यादा 5 फ़ाइलें।" },
-  "attach_failed": { "message": "अपलोड नहीं हुई। इसे हटाएँ और फिर कोशिश करें।" },
-  "working_here": { "message": "$TAF$ यहाँ काम कर रहा है", "placeholders": {"taf": {"content": "$1" }}},
+  "pair_qr_label": { "message": "फ़ोन से स्कैन करने का कोड" },
+  "pair_qr_new": { "message": "नया कोड दिखाएँ" },
+  "pair_qr_pair": { "message": "जोड़ी बनाएँ" },
+  "pair_qr_show_qr": { "message": "स्कैन करने का कोड दिखाएँ" },
+  "pair_qr_typed_body": { "message": "अपने फ़ोन पर tafs खोलें, फिर खाता › Chrome › Chrome जोड़ें खोलें, \"इसके बजाय कोड लिखें\" चुनें, और यह कोड लिखें।" },
+  "pair_qr_typed_button": { "message": "स्कैन नहीं हो रहा? लिखने के लिए कोड दिखाएँ" },
+  "pair_sending": { "message": "भेजा जा रहा है…" },
+  "pair_title": { "message": "इस Chrome को अपने फ़ोन से जोड़ें" },
+  "pair_waiting": { "message": "अब अपने फ़ोन पर पुष्टि करें।" },
+  "paired_body": { "message": "आपके taf इस Chrome का उपयोग केवल उन साइटों पर कर सकते हैं जो कनेक्शन सूचीबद्ध करता है। जोखिम वाले कदम आप अपने फ़ोन पर मंज़ूर करते हैं।" },
+  "paired_title": { "message": "$NAME$ के रूप में जुड़ गया", "placeholders": { "name": { "content": "$1" } } },
+  "pause": { "message": "थामें" },
+  "paused_failures": { "message": "लगातार तीन कदम न चलने पर थम गया।" },
+  "paused_no_progress": { "message": "थमा हुआ: एक ही कदम ने लगातार दो बार कुछ नहीं बदला।" },
+  "paused_owner": { "message": "थमा हुआ: आप यह टैब उपयोग कर रहे हैं।" },
+  "pointer_check": { "message": "टिक कर रहा है" },
   "pointer_click": { "message": "क्लिक कर रहा है" },
   "pointer_fill": { "message": "टाइप कर रहा है" },
-  "pointer_select": { "message": "चुन रहा है" },
-  "pointer_check": { "message": "टिक कर रहा है" },
   "pointer_press": { "message": "कुंजी दबा रहा है" },
-  "pointer_scroll": { "message": "स्क्रॉल कर रहा है" },
   "pointer_read": { "message": "पढ़ रहा है" },
-  "chat_today": { "message": "आज" },
-  "chat_yesterday": { "message": "कल" },
-  "chat_copy": { "message": "कॉपी करें" },
-  "chat_copied": { "message": "कॉपी हुआ" },
-  "chat_copy_answer": { "message": "इस उत्तर की कॉपी करें" },
-  "chat_copy_selected": { "message": "चुना गया: इसे अपने कीबोर्ड से कॉपी करें।" },
-  "chat_more": { "message": "और कार्रवाइयाँ" },
-  "chat_send_again": { "message": "फिर भेजें" },
-  "chat_edit_and_send": { "message": "संपादित करके भेजें" },
-  "chat_worked": { "message": "$TOOK$ तक काम किया", "placeholders": { "took": { "content": "$1" } } },
-  "chat_work_not_made": { "message": "नहीं बना · पहले पढ़ें" },
-  "chat_duration_seconds": { "message": "$SECONDS$ सेकंड", "placeholders": { "seconds": { "content": "$1" } } },
-  "chat_duration_minutes": { "message": "$MINUTES$ मिनट $SECONDS$ सेकंड", "placeholders": { "minutes": { "content": "$1" }, "seconds": { "content": "$2" } } },
+  "pointer_scroll": { "message": "स्क्रॉल कर रहा है" },
+  "pointer_select": { "message": "चुन रहा है" },
+  "report_already": { "message": "आप इस उत्तर की पहले ही रिपोर्ट कर चुके हैं।" },
+  "report_answer_gone": { "message": "यह उत्तर अब tafs cloud पर नहीं है।" },
+  "report_cancel": { "message": "छोड़ें" },
+  "report_done": { "message": "हो गया" },
   "report_menu": { "message": "इस उत्तर की रिपोर्ट करें" },
-  "report_what_wrong": { "message": "इसमें क्या गलत है?" },
-  "report_reason_offensive": { "message": "आपत्तिजनक" },
-  "report_reason_harmful": { "message": "हानिकारक" },
-  "report_reason_wrong": { "message": "गलत" },
-  "report_reason_other": { "message": "अन्य" },
+  "report_not_reached": { "message": "यह KIFF तक नहीं पहुँचा। फिर कोशिश करें।" },
+  "report_not_sent_why": { "message": "नहीं भेजा गया: $FAILED$", "placeholders": { "failed": { "content": "$1" } } },
   "report_note_hint": { "message": "एक नोट जोड़ें (वैकल्पिक)" },
   "report_note_most": { "message": "नोट अधिकतम 1,000 अक्षरों का हो सकता है।" },
   "report_person_reads": { "message": "KIFF का एक व्यक्ति आपकी रिपोर्ट को उत्तर जैसा लिखा गया था वैसा पढ़ता है।" },
-  "report_thanks": { "message": "धन्यवाद। KIFF में कोई आपकी रिपोर्ट पढ़ेगा।" },
-  "report_already": { "message": "आप इस उत्तर की पहले ही रिपोर्ट कर चुके हैं।" },
-  "report_not_sent_why": { "message": "नहीं भेजा गया: $FAILED$", "placeholders": { "failed": { "content": "$1" } } },
-  "report_answer_gone": { "message": "यह उत्तर अब tafs cloud पर नहीं है।" },
-  "report_not_reached": { "message": "यह KIFF तक नहीं पहुँचा। फिर कोशिश करें।" },
+  "report_reason_harmful": { "message": "हानिकारक" },
+  "report_reason_offensive": { "message": "आपत्तिजनक" },
+  "report_reason_other": { "message": "अन्य" },
+  "report_reason_wrong": { "message": "गलत" },
   "report_send": { "message": "भेजें" },
-  "report_cancel": { "message": "छोड़ें" },
-  "report_done": { "message": "हो गया" },
-  "chat_worked_steps_zero": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
-  "chat_worked_steps_one": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
-  "chat_worked_steps_two": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
-  "chat_worked_steps_few": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
-  "chat_worked_steps_many": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
-  "chat_worked_steps_other": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" } } },
-  "chat_worked_steps_failed_zero": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम, $FAILED$ विफल", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
-  "chat_worked_steps_failed_one": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम, $FAILED$ विफल", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
-  "chat_worked_steps_failed_two": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम, $FAILED$ विफल", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
-  "chat_worked_steps_failed_few": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम, $FAILED$ विफल", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
-  "chat_worked_steps_failed_many": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम, $FAILED$ विफल", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
-  "chat_worked_steps_failed_other": { "message": "$TOOK$ तक काम किया · $COUNT$ कदम, $FAILED$ विफल", "placeholders": { "took": { "content": "$1" }, "count": { "content": "$2" }, "failed": { "content": "$3" } } },
-  "chat_work_tries_zero": { "message": "$COUNT$ कोशिश", "placeholders": { "count": { "content": "$1" } } },
-  "chat_work_tries_one": { "message": "$COUNT$ कोशिश", "placeholders": { "count": { "content": "$1" } } },
-  "chat_work_tries_two": { "message": "$COUNT$ कोशिश", "placeholders": { "count": { "content": "$1" } } },
-  "chat_work_tries_few": { "message": "$COUNT$ कोशिश", "placeholders": { "count": { "content": "$1" } } },
-  "chat_work_tries_many": { "message": "$COUNT$ कोशिश", "placeholders": { "count": { "content": "$1" } } },
-  "chat_work_tries_other": { "message": "$COUNT$ कोशिश", "placeholders": { "count": { "content": "$1" } } }
+  "report_thanks": { "message": "धन्यवाद। KIFF में कोई आपकी रिपोर्ट पढ़ेगा।" },
+  "report_what_wrong": { "message": "इसमें क्या गलत है?" },
+  "resume": { "message": "फिर शुरू करें" },
+  "settings_chrome_title": { "message": "यह Chrome" },
+  "settings_reads_on": { "message": "जब आप Coach और अपने taf को संदेश भेजते हैं, तो वे सामने वाला पेज पढ़ते हैं।" },
+  "settings_reads_title": { "message": "Coach, आपके taf और वह पेज जिस पर आप हैं" },
+  "settings_title": { "message": "सेटिंग" },
+  "setup_taf": { "message": "इस साइट के लिए नया taf सेट अप करें" },
+  "step_act_back": { "message": "वापस गया" },
+  "step_act_check": { "message": "एक बॉक्स पर निशान लगाया गया" },
+  "step_act_click": { "message": "क्लिक किया गया" },
+  "step_act_fill": { "message": "एक फ़ील्ड भरा गया" },
+  "step_act_press": { "message": "एक कुंजी दबाई गई" },
+  "step_act_scroll": { "message": "स्क्रॉल किया गया" },
+  "step_act_select": { "message": "एक विकल्प चुना गया" },
+  "step_closed": { "message": "पूरा हुआ" },
+  "step_hand_declined": { "message": "आपने “अभी नहीं” कहा" },
+  "step_hand_done": { "message": "आपने कर दिया" },
+  "step_handed": { "message": "आपको सौंपा गया" },
+  "step_navigate": { "message": "$SITE$ पर जाना रोका गया", "placeholders": { "site": { "content": "$1" } } },
+  "step_open": { "message": "$SITE$ खोला गया", "placeholders": { "site": { "content": "$1" } } },
+  "step_paused": { "message": "थमा हुआ" },
+  "step_paused_failures": { "message": "बार-बार विफल होने पर थम गया" },
+  "step_paused_no_progress": { "message": "थमा हुआ: कुछ नहीं बदला" },
+  "step_read": { "message": "पेज पढ़ा गया" },
+  "step_refused": { "message": "नहीं हुआ ($CODE$)", "placeholders": { "code": { "content": "$1" } } },
+  "step_refused_browser_unavailable": { "message": "नहीं हुआ: Chrome यह नहीं कर सका" },
+  "step_refused_given_back": { "message": "नहीं हुआ: टैब taf के बिना बदल गया, इसलिए अब यह आपका है" },
+  "step_refused_no_back": { "message": "नहीं हुआ: वापस जाने के लिए कोई पेज नहीं है" },
+  "step_refused_no_page": { "message": "नहीं हुआ: इसके लिए कोई पेज खुला नहीं है" },
+  "step_refused_page_changed": { "message": "नहीं हुआ: पेज पहले ही बदल गया" },
+  "step_refused_paused_by_owner": { "message": "नहीं हुआ: जब तक आप इसे फिर शुरू नहीं करते, यह थमा हुआ है" },
+  "step_refused_site_not_listed": { "message": "नहीं हुआ: वह साइट इस taf की साइटों में नहीं है" },
+  "step_resumed": { "message": "फिर शुरू किया गया" },
+  "step_stopped": { "message": "रुका" },
+  "stop": { "message": "रोकें" },
+  "taf_choose": { "message": "इससे बात करें" },
+  "taf_error": { "message": "यह $TAF$ तक नहीं पहुँचा। फिर कोशिश करें।", "placeholders": { "taf": { "content": "$1" } } },
+  "taf_placeholder": { "message": "$TAF$ को संदेश भेजें", "placeholders": { "taf": { "content": "$1" } } },
+  "taf_remove": { "message": "यह taf हटाएँ" },
+  "taf_remove_on_phone": { "message": "taf आपके फ़ोन पर हटाया जाता है: इसे tafs ऐप में खोलें, फिर हटाएँ। हटाने की मंज़ूरी वहीं दी जाती है।" },
+  "tafs_not_read": { "message": "आपके taf पढ़े नहीं जा सके। फिर कोशिश करें।" },
+  "unpair": { "message": "इस Chrome की जोड़ी हटाएँ" },
+  "unpair_confirm": { "message": "इस Chrome की जोड़ी हटाएँ? दोबारा जोड़ने तक आपके taf इसका उपयोग नहीं कर पाएँगे।" },
+  "unpair_not_done": { "message": "“$WHAT$” पूरा नहीं हुआ। $WHY$", "placeholders": { "what": { "content": "$1" }, "why": { "content": "$2" } } },
+  "unpair_what": { "message": "जोड़ी हटाएँ" },
+  "unpaired": { "message": "यह Chrome अब जुड़ा नहीं है। अपने फ़ोन के tafs ऐप से इसे फिर जोड़ें।" },
+  "waiting": { "message": "tafs का इंतज़ार" },
+  "working": { "message": "$TAF$ काम कर रहा है", "placeholders": { "taf": { "content": "$1" } } },
+  "working_here": { "message": "$TAF$ यहाँ काम कर रहा है", "placeholders": { "taf": { "content": "$1" } } }
 }

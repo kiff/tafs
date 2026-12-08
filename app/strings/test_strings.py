@@ -23,9 +23,26 @@ NEEDS = {lang: set(forms) for lang, forms in generate.PLURALS.items()}
 with open(os.path.join(HERE, "same_as_english.json"), encoding="utf-8") as f:
     SAME_AS_ENGLISH = json.load(f)
 
+# The Latin words a language not written in Latin letters may write, each read and kept on purpose: under "all", the names
+# and examples any of them writes (tafs, KIFF, Card, Face ID, maria@example.com); under a language, the few more it writes as
+# its own users read them (Greek "email" and "online", Hindi's iPhone settings as the phone shows them). Any other Latin word
+# in one of these languages is English left in a line. The lists may only shrink.
+with open(os.path.join(HERE, "latin_words.json"), encoding="utf-8") as f:
+    LATIN_WORDS = json.load(f)
+LATIN_WORD = re.compile(r"[A-Za-z][A-Za-z'’]*")
+
+
+def latin_words(text):
+    return set(LATIN_WORD.findall(re.sub(r"\{[^}]*\}", "", text)))
+
+
 # A line that is exactly a glossary term but names a group, where the language says the term in the plural:
 # the Record's "Done" filter sits beside "Held" and "Refused", plural as tafs cloud's filters are.
 TERM_AS_PLURAL = {"record.filter.done": {"fr": "terminés", "es": "hechas", "it": "fatte", "pt": "concluídas"}}
+# A line that is exactly a glossary term but says what just happened, where the language writes the event and not the state:
+# the Chrome extension's step log ("Paused", "Stopped" after a step), past tense in Japanese and Polish.
+TERM_AS_EVENT = {"extension.step_paused": {"ja": "一時停止しました", "pl": "Wstrzymano"},
+                 "extension.step_stopped": {"ja": "中止しました", "pl": "Zatrzymano"}}
 
 
 def glossary():
@@ -172,6 +189,19 @@ class SharedWords(unittest.TestCase):
         for lang in self.langs["shipped"]:
             self.assertEqual(sorted(set(self.source) - set(self.lines[lang])), [], lang)
 
+    def test_every_phone_line_the_chrome_extension_shows_is_here(self):
+        # The extension carries its own area and these lines of the phones' (chrome.py); a key renamed or removed here would
+        # otherwise just drop out of its catalogs, and the extension would show the line's name.
+        import chrome
+        self.assertEqual([k for k in chrome.EXTENSION_KEYS.values() if k not in self.source], [])
+        self.assertEqual([k for k in chrome.EXTENSION_KEYS.values() if chrome.is_chromes(k)], [])
+
+    def test_every_extension_note_names_a_line_it_carries(self):
+        import chrome
+        with open(chrome.NOTES, encoding="utf-8") as f:
+            notes = json.load(f)
+        self.assertEqual(sorted(set(notes) - set(chrome.names(self.source))), [])
+
     def test_every_phone_line_the_watch_shows_is_here(self):
         # The Wear OS watch carries its own area and these lines of the phone's (android.py); a key renamed or removed
         # here would otherwise just drop out of the watch's files.
@@ -236,14 +266,43 @@ class SharedWords(unittest.TestCase):
                 self.assertFalse(any("០" <= c <= "៩" for c in text), f"km {key}: write 0–9, not Khmer digits")
 
     def test_a_right_to_left_language_writes_its_menu_arrows_pointing_left(self):
-        # "→" doesn't mirror with the text direction, so an Arabic or Hebrew line writes "←" where English writes "→".
+        # "→" and "←" don't mirror with the text direction, so an Arabic or Hebrew line writes each arrow the other way
+        # round: "←" where English writes "→" (a menu's way on), "→" where English writes "←" (the extension's Back).
         # "‹" and "›" do mirror, and stay as English writes them.
         for lang in ("ar", "he"):
             for key, line in self.lines[lang].items():
+                english = "".join(generate.forms_of(self.source[key]))
                 for text in generate.forms_of(line):
-                    self.assertNotIn("→", text, f"{lang} {key}: write ← in a right-to-left language")
-                if "→" in "".join(generate.forms_of(self.source[key])):
+                    if "←" not in english:
+                        self.assertNotIn("→", text, f"{lang} {key}: write ← in a right-to-left language")
+                    if "→" not in english:
+                        self.assertNotIn("←", text, f"{lang} {key}: English's ← is → in a right-to-left language")
+                if "→" in english:
                     self.assertIn("←", "".join(generate.forms_of(line)), f"{lang} {key}: English has →, so this line writes ←")
+                if "←" in english:
+                    self.assertIn("→", "".join(generate.forms_of(line)), f"{lang} {key}: English has ←, so this line writes →")
+
+    def test_a_right_to_left_language_writes_menu_chevrons_as_english_does(self):
+        # "›" and "‹" mirror with the text direction, so a right-to-left line writes each one where English does: a path
+        # such as Account › Devices keeps "›", and a Back keeps "‹". The apps that don't mirror them swap them as they draw.
+        for lang in ("ar", "he", "ur"):
+            for key, line in self.lines[lang].items():
+                english = "".join(generate.forms_of(self.source[key]))
+                text = "".join(generate.forms_of(line))
+                for mark in ("›", "‹"):
+                    if mark not in english:
+                        self.assertNotIn(mark, text, f"{lang} {key}: write the chevron English writes")
+
+    def test_a_right_to_left_language_points_a_closed_disclosure_along_its_line(self):
+        # "▸" doesn't mirror with the text direction either, so where English's closed disclosure writes "▸", a right-to-left
+        # line writes "◂", which points along the line from its start. "▾" (open) points down in both directions.
+        for lang in ("ar", "he", "ur"):
+            for key, line in self.lines[lang].items():
+                english = "".join(generate.forms_of(self.source[key]))
+                text = "".join(generate.forms_of(line))
+                self.assertNotIn("▸", text, f"{lang} {key}: write ◂ in a right-to-left language")
+                if "▸" in english:
+                    self.assertIn("◂", text, f"{lang} {key}: English has ▸, so this line writes ◂")
 
     def test_a_right_to_left_language_keeps_a_reference_number_in_its_own_left_to_right_run(self):
         # After an Arabic letter the digits of "#5098" become Arabic-script digits (bidi rule W2), which leaves the "#" outside
@@ -254,6 +313,52 @@ class SharedWords(unittest.TestCase):
                     for found in re.finditer(r"#\d+", text):
                         self.assertEqual(text[max(0, found.start() - 1):found.start()], "\u2066", f"{lang} {key}: isolate {found.group()}")
                         self.assertEqual(text[found.end():found.end() + 1], "\u2069", f"{lang} {key}: close the isolate after {found.group()}")
+
+    def test_what_didnt_go_through_is_quoted_in_each_languages_own_marks(self):
+        # {what} is the prompt the person signed or a title ("Pair Pixel 8?", "Unpair Office Chrome", a card's title), so
+        # the line names it as a quotation, whatever its grammar: never "Pair Pixel 8? didn't go through" nor an imperative
+        # as a subject. Each language uses its own marks, as its other lines do (docs/languages.md). In ar, he and ur the
+        # quoted span is a first-strong isolate, so a left-to-right name in it keeps its order.
+        marks = {"en": "“”", "de": "„“", "es": "«»", "it": "«»", "pt": "«»", "nl": "‘’", "pl": "„”", "ko": "“”",
+                 "ja": "「」", "et": "„”", "el": "«»", "lt": "„“", "lv": "“”", "cs": "„“", "sk": "„“", "sl": "»«", "hu": "„”",
+                 "ro": "„”", "bg": "„“", "hr": "„“", "tr": "“”", "id": "“”", "vi": "“”", "th": "“”", "zh-Hant": "「」",
+                 "sr-Latn": "„“", "sq": "“”", "ka": "„“", "hy": "«»", "az": "«»", "bn": "«»", "ca": "«»", "mk": "„“",
+                 "mn": "“”", "ne": "“”", "km": "“”", "lo": "“”", "tk": "“”", "hi": "“”", "ar": "«»", "he": "«»", "ur": "«»"}
+        for lang in self.langs["all"]:
+            if lang == "fr":
+                quoted = "«\u202f{what}\u202f»"
+            elif lang in ("ar", "he", "ur"):
+                quoted = marks[lang][0] + "\u2068{what}\u2069" + marks[lang][1]
+            else:
+                quoted = marks[lang][0] + "{what}" + marks[lang][1]
+            for key in ("common.didnt_go_through", "common.didnt_go_through_unconfirmed"):
+                self.assertIn(quoted, self.lines[lang][key], f"{lang} {key}: quote {{what}} as {quoted}")
+
+    def test_french_spaces_before_its_high_marks_never_break(self):
+        # French puts a space before : ; ? ! and inside « », and that space must never break: a plain one lets a line
+        # end on "réessayer" and start the next on a lone "?". The colon takes a no-break space (U+00A0); ; ? ! and the
+        # guillemets a narrow no-break space (U+202F), as French typesetting has it (docs/languages.md).
+        import re
+        for key, line in self.lines["fr"].items():
+            for text in generate.forms_of(line):
+                self.assertNotRegex(text, r"(?<=\S)[ \u202f]:(?!\d)", f"fr {key}: a no-break space (U+00A0) before :")
+                self.assertNotRegex(text, r"(?<=\S)[ \u00a0][;?!]", f"fr {key}: a narrow no-break space (U+202F) before ; ? !")
+                self.assertNotRegex(text, r"«[ \u00a0]|[ \u00a0]»", f"fr {key}: a narrow no-break space (U+202F) inside « »")
+
+    def test_a_taf_is_neuter_in_dutch(self):
+        # Dutch writes "het taf" (docs/languages.md, the Dutch row): elk, dit, dat and welk taf, "een ander taf", and
+        # "dat" after it. Lines that mixed "het taf" and "de taf" put both on one screen.
+        import re
+        # "dat" after it, never "die" ("elk taf, die met Coach inbegrepen" keeps its comma: that "die" is the chats).
+        # The page consent's words are versioned (PAGE_CONSENT_VERSION): its "taf die" changes with its next version,
+        # and its article is checked as any line's is.
+        article = re.compile(r"\b(de|elke|deze|die|welke|andere|nieuwe)\s+taf\b", re.IGNORECASE)
+        relative = re.compile(r"\btaf\s+die\b", re.IGNORECASE)
+        for key, line in self.lines["nl"].items():
+            for text in generate.forms_of(line):
+                self.assertNotRegex(text, article, f"nl {key}: a taf is neuter (het, elk, dit, dat, welk taf)")
+                if not key.startswith("extension.page_consent"):
+                    self.assertNotRegex(text, relative, f"nl {key}: \"dat\" after a taf, not \"die\"")
 
     def test_a_macs_own_sentence_sits_beside_the_phones_and_names_the_macs_settings(self):
         # A `*_mac` line that isn't a Touch ID prompt (no "prompt" in its key) is a whole sentence for
@@ -302,6 +407,26 @@ class SharedWords(unittest.TestCase):
                     if line == self.source[k] and k not in SAME_AS_ENGLISH.get(lang, SAME_AS_ENGLISH.get(lang.split("-")[0], ()))]
             self.assertEqual(same, [], lang)
 
+    def test_a_language_not_written_in_latin_letters_leaves_no_english_word_in_a_line(self):
+        # A line that isn't the same as English can still keep one English word ("key", "card", "inbox"). Where a language
+        # isn't written in Latin letters, every Latin word in its lines is a kept name or one of its own kept words.
+        for lang in sorted(set(LATIN_WORDS) - {"all"}):
+            kept = set(LATIN_WORDS["all"]) | set(LATIN_WORDS[lang])
+            for key, line in self.lines[lang].items():
+                for text in generate.forms_of(line):
+                    left = sorted(latin_words(text) - kept)
+                    self.assertEqual(left, [], f"{lang} {key}: write {left} in {lang}, or keep it in latin_words.json on purpose")
+
+    def test_every_kept_latin_word_is_still_written(self):
+        written = {lang: set().union(*(latin_words(text) for line in self.lines[lang].values() for text in generate.forms_of(line)))
+                   for lang in set(LATIN_WORDS) - {"all"}}
+        for lang, words in LATIN_WORDS.items():
+            self.assertEqual(words, sorted(set(words)), f"latin_words.json {lang}: sorted, once each")
+            if lang == "all":
+                self.assertEqual([w for w in words if not any(w in seen for seen in written.values())], [], "all")
+            else:
+                self.assertEqual(sorted(set(words) - written[lang]), [], f"{lang}: take a word no line writes out of latin_words.json")
+
     def test_every_line_kept_as_english_still_is(self):
         # A line kept as English that is then translated, or removed, comes off same_as_english.json.
         for lang, keys in SAME_AS_ENGLISH.items():
@@ -325,7 +450,7 @@ class SharedWords(unittest.TestCase):
             for lang in self.langs["shipped"]:
                 lines = self.lines[lang]
                 if key in lines and lang in terms[english]:
-                    want = TERM_AS_PLURAL.get(key, {}).get(lang, terms[english][lang])
+                    want = {**TERM_AS_PLURAL, **TERM_AS_EVENT}.get(key, {}).get(lang, terms[english][lang])
                     self.assertEqual(lines[key].lower(), want.lower(), f"{lang} {key}")
 
     def test_the_generated_files_are_what_the_generator_writes(self):
@@ -334,6 +459,88 @@ class SharedWords(unittest.TestCase):
             with open(path, encoding="utf-8") as f:
                 self.assertEqual(f.read(), text, f"{os.path.relpath(path, REPO)} is out of date: run python3 app/strings/generate.py")
 
+
+
+# Czech, Slovak, Slovenian and Lithuanian address the person formally (docs/languages.md): vy, vy, vi and jūs, with
+# the verbs to match. These are the informal forms, as runtime/test/formal-register-words.test.ts checks tafs cloud's
+# words for them: "you" and "your"; the verb endings only the informal "you" takes; the past tense ("…l jsi", "…l si");
+# and Czech and Slovak 2nd-person imperatives, as their buttons are infinitives. Formal "váš", "vaš" and "naš" are left out.
+_L = "A-Za-zÀ-ž"
+
+
+def _word(alts):
+    return re.compile(f"(?<![{_L}])(?:{alts})(?![{_L}])")
+
+
+def _imperative(verbs):
+    return _word("|".join(f"[{v[0]}{v[0].upper()}]{v[1:]}" for v in verbs.split()))
+
+
+_CS, _SK = "a-zěščřžýáíéůúťďňóA-ZĚŠČŘŽÝÁÍÉŮÚŤĎŇÓ", "a-zäôčďľňšťžýáíéóúŕĺA-ZÄÔČĎĽŇŠŤŽÝÁÍÉÓÚŔĹ"
+_SL, _LT = "a-zčšžA-ZČŠŽ", "a-ząčęėįšųūžA-ZĄČĘĖĮŠŲŪŽ"
+INFORMAL = {
+    "cs": [
+        _word("[Tt]ebe|[Tt]obě|[Tt]ebou|[Tt]vůj|[Tt]vou|[Tt]v(?:oj|é|á|ého|ém|ým|ými|ých)[a-zěščřžýáíéůú]*|[Jj]si"),
+        _word(f"(?![VvNn]áš)[{_CS}]+(?:eš|íš|áš)"),
+        _imperative("otevři zkus připoj přidej pošli použij požádej vyber zkontroluj nainstaluj odeber žádej přečti "
+                    "podívej klepni zadej zvol povol zruš ulož smaž odpověz přihlas odhlas napiš změň počkej spusť schval spáruj"),
+    ],
+    "sk": [
+        _word("[Tt]y|[Tt]eba|[Tt]ebe|[Tt]ebou|[Tt]voj[a-zäôčďľňšťžýáíéóúŕĺ]*"),
+        _word(f"(?![VvNn]áš)[{_SK}]+(?:eš|íš|áš)"),
+        _word(f"[{_SK}]+l[ao]? si"),
+        _imperative("otvor skús pripoj pridaj pošli použi požiadaj vyber skontroluj nainštaluj odstráň povoľ žiadaj "
+                    "prečítaj pozri klepni zadaj zvoľ zruš ulož zmaž odpovedz prihlás odhlás napíš zmeň počkaj spusti schváľ spáruj"),
+    ],
+    "sl": [
+        _word("[Tt]vo[jg][a-zčšž]*|[Tt]ebe|[Tt]ebi|[Tt]abo|zate|Ti si"),
+        _word(f"(?![VvNn]aš)[{_SL}]+(?:aš|eš|iš)"),
+        _word(f"[{_SL}]+l[aio]? si"),
+    ],
+    "lt": [
+        _word("[Tt]u|[Tt]avo|[Tt]au|[Tt]ave|[Tt]avęs|[Tt]avimi"),
+        _word(f"[{_LT}]+(?:ysi|eisi|ksi|tum)"),
+    ],
+}
+
+
+def informal_lines(lang, lines):
+    """The (key, form) of each line in the informal register; values like {sites} are taken out first."""
+    found = []
+    for key, text in sorted(lines.items()):
+        if not isinstance(text, str):
+            continue
+        text = re.sub(r"\{[^}]*\}", " ", text)
+        for pattern in INFORMAL[lang]:
+            m = pattern.search(text)
+            if m:
+                found.append((key, m.group(0)))
+                break
+    return found
+
+
+class FormalRegister(unittest.TestCase):
+    def test_czech_slovak_slovenian_and_lithuanian_address_the_person_formally(self):
+        for lang in INFORMAL:
+            lines = {}
+            folder = os.path.join(HERE, lang)
+            for name in sorted(os.listdir(folder)):
+                if name.endswith(".json"):
+                    with open(os.path.join(folder, name), encoding="utf-8") as f:
+                        lines.update(json.load(f))
+            with self.subTest(lang=lang):
+                self.assertEqual(informal_lines(lang, lines), [])
+
+    def test_the_check_still_finds_an_informal_line(self):
+        for lang, line in [("cs", "Zkontroluj to a spáruj znovu."), ("cs", "Vrátí se, až je znovu připojíš."),
+                           ("sk", "Setup túto žiadosť zmenil: pozri nižšie"), ("sk", "Pripojil si Slack."),
+                           ("sl", "Vrnejo se šele, ko jih znova povežeš."), ("lt", "Nieko nesiunčiama, kol neleisi.")]:
+            with self.subTest(lang=lang, line=line):
+                self.assertNotEqual(informal_lines(lang, {"k": line}), [])
+        for lang, line in [("cs", "Zkontrolujte to a spárujte znovu."), ("sk", "Prečítajte si ho."),
+                           ("sl", "Preverite in seznanite znova."), ("lt", "Patvirtinti dar kartą")]:
+            with self.subTest(lang=lang, line=line):
+                self.assertEqual(informal_lines(lang, {"k": line}), [])
 
 class Generator(unittest.TestCase):
     """What the generator writes, over a small set of its own."""
@@ -741,3 +948,29 @@ class AppIntentWords(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SensitiveSites(unittest.TestCase):
+    """The panel's two lines about the sites it never reads name the owner's list (`vectors/chrome-sensitive.json`):
+    finance (banks, payments, investment, crypto), adult and piracy sites, and password managers. Mail, health and
+    government sites are open under a taf's Card, so no line may still say they're never read."""
+
+    KEYS = ("extension.aside_sensitive", "extension.page_consent_when")
+
+    def test_english_names_the_list(self):
+        en = generate.load("en")
+        for key in self.KEYS:
+            line = en[key].lower()
+            for word in ("finance", "adult", "piracy", "password manager"):
+                self.assertIn(word, line, key)
+            for word in ("bank", "payment", "health", "mail", "government"):
+                self.assertNotIn(word, line, key)
+
+    def test_every_language_says_it_in_its_own_words(self):
+        en = generate.load("en")
+        for lang, lines in generate.load_lines().items():
+            if lang == "en":
+                continue
+            for key in self.KEYS:
+                if key in lines:  # the languages the panel ships in
+                    self.assertNotEqual(lines[key], en[key], f"{lang} {key}")

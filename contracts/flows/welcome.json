@@ -1,0 +1,257 @@
+{
+  "flow": "welcome",
+  "about": "When an app shows the first-run welcome (\"You're connected.\" and the three cards after it), from tafs cloud's record of it (`GET`/`POST /v1/me/welcome`, contracts/welcome.json, runtime/src/cloud/welcome.ts) and Windows' `Welcome.Decide`. The welcome shows once per person, on any device, so an app asks tafs cloud and never decides by a mark of its own. `reads` are what tafs cloud answers the read: `answer` is its status and body, `offline` when it wasn't reached, `late` when it came after the app stopped waiting; `same_session` is whether the session it was asked for is still the one signed in. `lets_go` is what Let's go sends and does with tafs cloud's answer. `starts` is when the read starts.",
+  "rule": "The welcome shows only when tafs cloud answers 200 with `welcome.show` exactly true, in time, for the session still signed in. Any other answer (show false, no show, a show that isn't true, a 404 from an older tafs cloud, an error, no answer, a late one) opens the app with no welcome: missing it once is better than showing it again. An answer for a session that has ended or been replaced changes nothing. Let's go sends POST with `{}` and closes the sheet whatever tafs cloud answers; when tafs cloud didn't keep it, it shows once more at the next sign-in, as tafs cloud says then. The read starts as the session is taken, before the account's own load, so a slow account load never holds it.",
+  "reads": [
+    {
+      "id": "a-first-sign-in",
+      "given": {
+        "answer": {
+          "status": 200,
+          "body": {
+            "welcome": {
+              "show": true
+            }
+          }
+        },
+        "same_session": true
+      },
+      "expect": {
+        "next": "celebrate"
+      }
+    },
+    {
+      "id": "seen-before-on-any-device",
+      "given": {
+        "answer": {
+          "status": 200,
+          "body": {
+            "welcome": {
+              "show": false,
+              "seen_at": "2026-12-06T21:00:00.000Z"
+            }
+          }
+        },
+        "same_session": true
+      },
+      "expect": {
+        "next": "app"
+      }
+    },
+    {
+      "id": "an-older-tafs-cloud",
+      "given": {
+        "answer": {
+          "status": 404,
+          "body": {
+            "error": "not_found"
+          }
+        },
+        "same_session": true
+      },
+      "expect": {
+        "next": "app"
+      }
+    },
+    {
+      "id": "tafs-cloud-fails",
+      "given": {
+        "answer": {
+          "status": 503,
+          "body": {
+            "error": "unavailable"
+          }
+        },
+        "same_session": true
+      },
+      "expect": {
+        "next": "app"
+      }
+    },
+    {
+      "id": "a-refusal-that-says-show",
+      "given": {
+        "answer": {
+          "status": 503,
+          "body": {
+            "welcome": {
+              "show": true
+            }
+          }
+        },
+        "same_session": true
+      },
+      "expect": {
+        "next": "app"
+      }
+    },
+    {
+      "id": "an-answer-without-show",
+      "given": {
+        "answer": {
+          "status": 200,
+          "body": {
+            "welcome": {}
+          }
+        },
+        "same_session": true
+      },
+      "expect": {
+        "next": "app"
+      }
+    },
+    {
+      "id": "show-that-isnt-true",
+      "given": {
+        "answer": {
+          "status": 200,
+          "body": {
+            "welcome": {
+              "show": "true"
+            }
+          }
+        },
+        "same_session": true
+      },
+      "expect": {
+        "next": "app"
+      }
+    },
+    {
+      "id": "no-welcome-object",
+      "given": {
+        "answer": {
+          "status": 200,
+          "body": {
+            "show": true
+          }
+        },
+        "same_session": true
+      },
+      "expect": {
+        "next": "app"
+      }
+    },
+    {
+      "id": "not-reached",
+      "given": {
+        "answer": "offline",
+        "same_session": true
+      },
+      "expect": {
+        "next": "app"
+      }
+    },
+    {
+      "id": "answered-after-the-app-stopped-waiting",
+      "given": {
+        "answer": "late",
+        "same_session": true
+      },
+      "expect": {
+        "next": "app"
+      }
+    },
+    {
+      "id": "answered-after-a-sign-out-or-another-sign-in",
+      "given": {
+        "answer": {
+          "status": 200,
+          "body": {
+            "welcome": {
+              "show": true
+            }
+          }
+        },
+        "same_session": false
+      },
+      "expect": {
+        "next": "nothing"
+      }
+    }
+  ],
+  "lets_go": [
+    {
+      "id": "tafs-cloud-keeps-it",
+      "given": {
+        "answer": {
+          "status": 200,
+          "body": {
+            "welcome": {
+              "show": false,
+              "seen_at": "2026-12-06T21:00:00.000Z"
+            }
+          }
+        }
+      },
+      "expect": {
+        "sends": {
+          "method": "POST",
+          "path": "/v1/me/welcome",
+          "body": {}
+        },
+        "sheet_closes": true
+      }
+    },
+    {
+      "id": "tafs-cloud-couldnt-keep-it",
+      "given": {
+        "answer": {
+          "status": 503,
+          "body": {
+            "error": "unavailable"
+          }
+        }
+      },
+      "expect": {
+        "sends": {
+          "method": "POST",
+          "path": "/v1/me/welcome",
+          "body": {}
+        },
+        "sheet_closes": true
+      }
+    },
+    {
+      "id": "tafs-cloud-not-reached",
+      "given": {
+        "answer": "offline"
+      },
+      "expect": {
+        "sends": {
+          "method": "POST",
+          "path": "/v1/me/welcome",
+          "body": {}
+        },
+        "sheet_closes": true
+      }
+    }
+  ],
+  "starts": [
+    {
+      "id": "a-slow-account-load",
+      "given": {
+        "account_load": "held",
+        "answer": {
+          "status": 200,
+          "body": {
+            "welcome": {
+              "show": true
+            }
+          }
+        },
+        "same_session": true
+      },
+      "expect": {
+        "next": "celebrate",
+        "decided_before_account_load": true
+      }
+    }
+  ],
+  "open": [
+    {
+      "id": "how-long-an-app-waits",
+      "question": "How long after the session an app stops waiting for the read and opens with no welcome. Android waits 1.5 s, so the welcome is decided within 2 s of signing in (Android 178); Windows waits 4 s (`Welcome.Wait`). One number for every app, or each its own?"
+    }
+  ]
+}

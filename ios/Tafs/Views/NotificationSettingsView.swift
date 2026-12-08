@@ -6,7 +6,7 @@ struct NotificationSettingsView: View {
     @EnvironmentObject private var model: AppModel
     @AppStorage(Haptics.key) private var haptics = true
 
-    static let title = Words.Settings.alerts
+    static var title: String { Words.Settings.alerts }
 
     var body: some View {
         List {

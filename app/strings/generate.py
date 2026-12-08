@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Writes both apps' words from the shared files here (see README.md).
+"""Writes the apps' words from the shared files here (see README.md).
 
   python3 app/strings/generate.py           write the generated files
   python3 app/strings/generate.py --check   fail if a generated file differs from what this writes
 
 Generated for iPhone and iPad here: ios/Tafs/Localizable.xcstrings and
 ios/Tafs/Design/Words.swift. Android's files are written by android.py, beside this file, when
-it's there: it gives `generated(source, lines, languages) -> {path: text}`, as `ios` below does.
+it's there: it gives `generated(source, lines, languages) -> {path: text}`, as `ios` below does. The Chrome
+extension's catalogs (chrome/_locales/) are written by chrome.py the same way.
 Nobody edits a generated file by hand.
 """
 import json
@@ -518,21 +519,34 @@ def generated(folder=HERE, preview=()):
     # otherwise show as the key itself ("record.title"), since the app reads the language's own table.
     for lang in previewed:
         lines[lang] = {**source, **lines[lang]}
-    files = {IOS_CATALOG: ios_catalog(source, shipped, lines), IOS_SWIFT: ios_swift(source, lines, shipped),
+    # The Chrome extension's own lines (chrome.py's ONLY_CHROME) are in its catalogs only, never in a phone's files.
+    chrome = None if preview else emitter("chrome")
+    apps = phone_lines(source, chrome)
+    every = {lang: phone_lines(lang_lines, chrome) for lang, lang_lines in lines.items()}
+    files = {IOS_CATALOG: ios_catalog(apps, shipped, every), IOS_SWIFT: ios_swift(apps, every, shipped),
              IOS_AGES: ios_ages(ages(folder))}
-    android = None if preview else android_emitter()
+    android = None if preview else emitter("android")
     if android:
-        files.update(android.generated(source, lines, langs))
+        files.update(android.generated(apps, every, langs))
+    if chrome:
+        files.update(chrome.generated(source, lines, langs))
     return files
 
 
-def android_emitter():
-    """Android's emitter (android.py, beside this file), once it's there."""
-    if not os.path.exists(os.path.join(HERE, "android.py")):
+def phone_lines(lines, chrome):
+    """A language's lines without the Chrome extension's own area: the phones' and the watches' files never carry them."""
+    if not chrome:
+        return lines
+    return {key: line for key, line in lines.items() if not chrome.is_chromes(key)}
+
+
+def emitter(name):
+    """Another app's emitter beside this file (android.py, chrome.py), once it's there."""
+    if not os.path.exists(os.path.join(HERE, f"{name}.py")):
         return None
-    sys.path.insert(0, HERE)
-    import android
-    return android
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    return __import__(name)
 
 
 def resource_name(key):

@@ -1,5 +1,6 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.forward
 import bot.tafs.app.design.tapping
 import bot.tafs.app.model.Words
 import androidx.compose.foundation.background
@@ -16,7 +17,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -121,7 +122,7 @@ fun OverviewView(
         ) {
           Dot(Theme.amber, 8.dp)
           Text(state.needsYouWords, style = scaled(14, FontWeight.SemiBold, Theme.ink), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-          Text("›", style = scaled(16, FontWeight.SemiBold, Theme.soft))
+          bot.tafs.app.design.Caret(forward(), scaled(16, FontWeight.SemiBold, Theme.soft))
         }
       }
     }

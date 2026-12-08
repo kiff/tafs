@@ -1,0 +1,7 @@
+O que o tafs faz:
+• O Coach cria um taf, um agente de IA, para uma tarefa que descreve.
+• Cada taf trabalha com um Card que assina. Tudo o que é importante aguarda o seu sim, com a sua impressão digital ou o seu rosto.
+• Bloquear para um taf, ou todos.
+Novidades:
+• Quando o Coach precisa de ferramentas suas, um cartão Precisa de si abre o passo.
+• O pedido de um taf ao Coach aparece por baixo da sua resposta.

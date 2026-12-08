@@ -1,0 +1,1 @@
+- **A taf's result card is held to one card's length whatever its kind.** A list's items together, and a table's columns and cells together, count against the same 20,000 characters as a summary's text, as kiff/agents counts them, so a long list comes as a file and never as a card too long to read. tafs cloud ([docs/api.md](../docs/api.md#a-runs-result)).

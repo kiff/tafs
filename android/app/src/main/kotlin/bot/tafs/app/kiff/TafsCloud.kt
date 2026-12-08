@@ -83,6 +83,8 @@ class TafsCloud(
     val steering: WireSteering? = null,
     /** The latest run ended without an answer: tafs cloud's words for it, drawn as the chat's last line. */
     val failed: RunFailed? = null,
+    /** Each run's result card, for the runs no person's chat, agent or door started, one per run (docs/api.md, "A run's result"). */
+    val results: List<RunResult> = emptyList(),
   )
 
   /**
@@ -92,18 +94,24 @@ class TafsCloud(
   data class RunFailed(val run: String, val words: String, val code: String? = null, val retry: Boolean = false, val retryLabel: String? = null)
 
   /** The account's Setup (Coach), or null before it is started. */
-  suspend fun setup(): CloudSetup? = get<SetupResponse>("/v1/setup").setup
+  suspend fun setup(): CloudSetup? = readSetup().setup
 
   /** Coach's tools as KIFF has them, read each time (`GET /v1/setup`'s `tools`): what's still to give, in bodies to sign as they come. */
-  suspend fun coachTools(): CoachTools? = get<SetupResponse>("/v1/setup").tools
+  suspend fun coachTools(): CoachTools? = readSetup().tools
 
   /** The account's Coach, its tools and, before Coach exists, its first start under one fingerprint, from one read. */
   suspend fun setupRead(): SetupRead {
     // This phone's zone, so tafs cloud sets a new account's from it once, and the app asks nothing (docs/accounts.md).
-    val bytes = send("GET", "/v1/setup", extra = mapOf("X-Time-Zone" to java.time.ZoneId.systemDefault().id))
-    val r = KiffClient.json.decodeFromString(SetupResponse.serializer(), String(bytes))
+    val r = readSetup(mapOf("X-Time-Zone" to java.time.ZoneId.systemDefault().id))
     return SetupRead(r.setup, r.tools, if (r.setup == null) CoachStart.read(r.start) else null, r.timeZone?.takeIf { it.isNotBlank() })
   }
+
+  /**
+   * `GET /v1/setup`, saying this app checks the account's item tools ([SETUP_HEADERS]): tafs cloud adds them to the batch and to
+   * the step's group only for an app that says so, since [CardStepCheck.batchMatches] holds them to tafs cloud's items server.
+   */
+  private suspend fun readSetup(extra: Map<String, String> = emptyMap()): SetupResponse =
+    KiffClient.json.decodeFromString(SetupResponse.serializer(), String(send("GET", "/v1/setup", extra = SETUP_HEADERS + extra)))
 
   /** What `GET /v1/setup` answers; [timeZone] once tafs cloud set a new account's zone from this phone's. */
   data class SetupRead(val setup: CloudSetup?, val tools: CoachTools?, val start: CoachStart?, val timeZone: String? = null)
@@ -132,6 +140,21 @@ class TafsCloud(
     String(sendJson("PUT", "/v1/me/suggestions", kotlinx.serialization.json.JsonObject(mapOf("show" to kotlinx.serialization.json.JsonPrimitive(show))))),
   ).suggestions
 
+  /**
+   * Whether to show this person the first-run welcome ("You're connected." and Let's go, docs/onboarding.md): tafs cloud keeps
+   * it per person, not per phone, so a later sign-in or a new device doesn't show it again. Null when the answer has no
+   * `welcome` (an older tafs cloud): no sheet then.
+   */
+  suspend fun welcome(): Boolean? = get<WelcomeAnswer>("/v1/me/welcome").welcome?.show
+
+  /**
+   * The person's first Let's go, kept by tafs cloud for every device they sign in on: a 503 when it couldn't be kept. Sent with
+   * `{}` as every app sends it (contracts/flows/welcome.json, `lets_go`).
+   */
+  suspend fun welcomeSeen() {
+    send("POST", "/v1/me/welcome", "{}".toByteArray())
+  }
+
   /** The person's AI-data consent, with the screen's words in their language (docs/accounts.md, "Your data and the AI"). */
   suspend fun aiConsent(): AIConsent = get<AIConsentAnswer>("/v1/me/ai-consent").consent
 
@@ -142,6 +165,32 @@ class TafsCloud(
 
   /** The person withdraws it: from then on, nothing they write reaches the model until they allow it again. */
   suspend fun withdrawAIConsent(): AIConsent = KiffClient.json.decodeFromString<AIConsentAnswer>(String(send("DELETE", "/v1/me/ai-consent"))).consent
+
+  /** Voice calls (docs/voice.md, Consent A): whether they're on, consent A as given, and its words in the app's language. */
+  suspend fun voiceConsent(): VoiceConsentRead = get("/v1/me/voice")
+
+  /**
+   * The person's yes to consent A, naming the [version] and [sha256] of the words they were shown. tafs cloud takes it only for the
+   * words in force: any other is 409 `consent_changed`, and the app reads the words again.
+   */
+  suspend fun giveVoiceConsent(version: String, sha256: String): VoiceConsentRead = KiffClient.json.decodeFromString(
+    String(sendJson("POST", "/v1/me/voice/consent", kotlinx.serialization.json.JsonObject(mapOf(
+      "version" to kotlinx.serialization.json.JsonPrimitive(version),
+      "sha256" to kotlinx.serialization.json.JsonPrimitive(sha256),
+    )))),
+  )
+
+  /** Withdraws consent A. tafs cloud ends an open call at once. */
+  suspend fun withdrawVoiceConsent(): VoiceConsentRead = KiffClient.json.decodeFromString(String(send("DELETE", "/v1/me/voice/consent")))
+
+  /**
+   * Starts a call with taf [id] (docs/voice.md, A call), in the BCP 47 [lang] the person speaks. tafs cloud checks the switch,
+   * consent A, that the taf is theirs and isn't Coach, the day's minutes and that no call is open; a refusal throws with its code
+   * ([VoiceRefusal]).
+   */
+  suspend fun startVoice(id: String, lang: String): VoiceStart = KiffClient.json.decodeFromString(
+    String(sendJson("POST", "/v1/tafs/${escaped(id)}/voice/session", kotlinx.serialization.json.JsonObject(mapOf("lang" to kotlinx.serialization.json.JsonPrimitive(lang))))),
+  )
 
   /**
    * Told when tafs cloud refuses a model turn until the person allows AI use (`ai_consent_required`), with the consent screen it
@@ -231,6 +280,8 @@ class TafsCloud(
       failed = wire.failed?.let { runCatching { KiffClient.json.decodeFromJsonElement(WireRunFailed.serializer(), it) }.getOrNull() }
         ?.takeIf { it.words.isNotBlank() }
         ?.let { RunFailed(it.run, it.words.trim(), it.code, it.retry, it.retryLabel?.trim()?.takeIf { label -> it.retry && label.isNotEmpty() }) },
+      // One per run, the latest by id: tafs cloud replaces a run's card in place as the run goes on.
+      results = wire.results.orEmpty().mapNotNull { RunResult.read(it) }.associateBy { it.id }.values.toList(),
     )
   }
 
@@ -681,6 +732,13 @@ class TafsCloud(
   /** Where the taf's work stands (docs/reliability.md, "The taf's view"): every line and time in tafs cloud's words. */
   suspend fun work(id: String): TafWork = get<TafWork>("/v1/tafs/${escaped(id)}/work")
 
+  /**
+   * A taf's items (contracts/taf-item.json), one page, read leniently ([TafItemPage.read]). Where tafs cloud keeps none (its switch
+   * off, an older tafs cloud) the route is 404, read as no items: the taf's Activity draws as before.
+   */
+  suspend fun items(id: String, after: String? = null): TafItemPage =
+    orNone { TafItemPage.read(KiffClient.json.parseToJsonElement(String(send("GET", itemsPathFor(id, after))))) } ?: TafItemPage()
+
   /** One request, step by step, for the dial's rim and Activity. */
   suspend fun request(id: String, run: String): RequestDetail = get("/v1/tafs/${escaped(id)}/requests/${escaped(run)}")
 
@@ -1018,6 +1076,28 @@ class TafsCloud(
   suspend fun sendHeldReply(id: String, run: String, body: ByteArray, signature: String) {
     send("POST", heldReplyPath(id, run), body, mapOf("KIFF-Device-Signature" to signature))
   }
+
+  // MARK: A door's mail threads, one case each (docs/doors.md#cases): read and acted on as tafs cloud offers
+
+  /** The taf's cases for Activity, waiting on the owner first; `{cases: []}` for someone it's only shared with, or while off. */
+  suspend fun cases(id: String): CaseList =
+    KiffClient.json.decodeFromString(CaseList.serializer(), String(send("GET", "/v1/tafs/${escaped(id)}/cases")))
+
+  /** One case's thread: its messages, the taf's proposal and the actions allowed now. */
+  suspend fun case(id: String, case: String): CaseView =
+    KiffClient.json.decodeFromString(CaseView.serializer(), String(send("GET", "/v1/tafs/${escaped(id)}/cases/${escaped(case)}")))
+
+  /** The path an action on a case goes to: what a signed action's signature covers, with its body. */
+  fun caseActionPath(id: String, case: String) = "/v1/tafs/${escaped(id)}/cases/${escaped(case)}/actions"
+
+  /**
+   * Takes one of a case's actions: [body] from [DoorCases.body] or [DoorCases.sendBody], the exact bytes sent. Send and Reply
+   * myself carry the approval key's [signature]; the rest go unsigned. 409 `action_not_offered` (the case moved on) and
+   * `reply_changed` send nothing.
+   */
+  suspend fun actOnCase(id: String, case: String, body: ByteArray, signature: String? = null): CaseActed =
+    KiffClient.json.decodeFromString(CaseActed.serializer(),
+      String(send("POST", caseActionPath(id, case), body, signature?.let { mapOf("KIFF-Device-Signature" to it) } ?: emptyMap())))
 
   /** Doesn't send a held reply: nothing goes, so nothing is signed. */
   suspend fun discardHeldReply(id: String, run: String) {
@@ -1465,6 +1545,21 @@ class TafsCloud(
   companion object {
     const val DEFAULT_URL = "https://cloud.tafs.kiff.dev"
 
+    /**
+     * What every `GET /v1/setup` says: this app checks the account's item tools as tafs cloud connects them (`batchMatches`,
+     * `ITEM_TOOLS`), so tafs cloud may add them. Only a build that holds that check sends it.
+     */
+    val SETUP_HEADERS: Map<String, String> = mapOf("X-Tafs-Item-Tools" to "1")
+
+    /**
+     * `GET /v1/tafs/{id}/items`, and with a cursor the page after it: the id as a path part, the cursor as a query value, each
+     * escaped as every other path here is ([escaped]).
+     */
+    fun itemsPathFor(id: String, after: String? = null): String {
+      fun part(s: String) = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
+      return "/v1/tafs/${part(id)}/items" + (after?.let { "?cursor=${part(it)}" } ?: "")
+    }
+
     /** A logo's path on tafs cloud, `/v1/logos/` and its 32-hex key, and nothing else: no scheme, host, query or `..`. */
     fun isLogoPath(path: String?): Boolean = path != null && Regex("^/v1/logos/[0-9a-f]{32}$").matches(path)
     /** tafs cloud's streaming function, as the iPhone app reaches it. */
@@ -1535,3 +1630,10 @@ val REOPEN_BODY: ByteArray = """{"open":true}""".toByteArray()
 /** The credits file's name, from tafs cloud's `Content-Disposition`, only when it's `tafs-credits-YYYY-MM-DD.csv`. */
 internal fun csvName(disposition: String?): String =
   disposition?.let { Regex("filename=\"?(tafs-credits-\\d{4}-\\d{2}-\\d{2}\\.csv)\"?(;|$)").find(it)?.groupValues?.get(1) } ?: "tafs-credits.csv"
+
+/** What `GET` and `POST /v1/me/welcome` answer: `show` is true only until the person's first Let's go. */
+@kotlinx.serialization.Serializable
+internal data class WelcomeAnswer(val welcome: WelcomeShow? = null)
+
+@kotlinx.serialization.Serializable
+internal data class WelcomeShow(val show: Boolean? = null)

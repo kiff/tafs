@@ -155,6 +155,12 @@ wrote it.
   confirmation, so a refused enrolment leaves no tools and no confirmed draft nobody claims. Then the batch, the draft once it
   answered, and tafs cloud claims the draft's key (`POST /v1/setup`). The draft's body carries the gateway's `contract_digest`,
   signed with it.
+- **What a Card opens is signed as it was read.** KIFF fills a Card's openings itself (a write that can't be undone), and
+  its preview names what it filled as `openings_digest`. tafs cloud puts it, unchanged, at the top level of every draft body
+  it hands the phone, from both previews (the draft's and the gateway's over a batch), and never in the words. At submit
+  KIFF fills again and answers 409 `read_again` when the openings differ, and the phone reads the step again, as for any
+  409. The Card step on each app reads only `cards` and `agent_id` at the top level, so the key passes it. A KIFF that
+  names none leaves the body as it was.
 - **With every tool connected,** `start` carries the draft alone, still one fingerprint: taken first over the draft's message,
   then the enrolment, then the draft.
 - **A draft KIFF refuses after the batch went in** is said on the step, and the next read carries the draft alone.
@@ -259,7 +265,7 @@ then shows its plan. Then, each step behind the owner's yes:
    4 times over a few seconds; still not stored, `check` says so in plain words, never the secrets store's own:
    set up, with Open; why it wasn't, with no Try again, since Coach hands it over again
    itself; and until the answer comes, "Setting up…". A first check that read but didn't find what it named leaves the taf
-   on plain timing, at most once an hour, and `check` says so: Coach fixes the check with `taf_dial`. A result whose Card the owner hasn't
+   on plain timing, at most once an hour, and `check` says so: Coach fixes the check with `taf_dial`. That line is Coach's alone: the person never asked for a check, so their Coach chat shows nothing of it. A result whose Card the owner hasn't
    approved yet (KIFF's `draft_not_ready`) with no approval or sign-in card waiting beside it in the same run is answered at
    once, in the words below: nothing asks the owner for that Card (a redraft shown with no approval of its own), so
    Coach shows its approval, and the result once the owner approved it. That result, shown again under the same id, is a
@@ -454,7 +460,14 @@ things (`runtime/src/cloud/approval.ts`):
   most 64, `tool` as planque names it before KIFF's suffix (`send_reply`, not `send_reply_k3f9`),
   since the rules are agreed before the tools are declared. A taf with no tools (a door that answers
   by itself) has `rules: []`: the owner agrees to the notice's words and to no tool, so a Card
-  covering a write after it is still refused as never agreed. The `confirm` that agrees to them
+  covering a write after it is still refused as never agreed. No Agree goes through blind
+  (`handler.ts`, `blindRulesAgree`): tafs cloud refuses an `agree`, by its button or its old form
+  in a message (409 `rules_blank`), when the notice isn't in the conversation, when its text has
+  fewer rows than it has rules (the apps draw the text, one row a rule, so a rule without a row
+  isn't drawn), or when its `rules` is `[]` in a conversation that connects an app (a sign-in or a
+  connection's approval shown, or a connection asked of planque), where it lists nothing the taf
+  may do. The owner taps Change them, and Coach shows each tool, its reads too. A conversation
+  tafs cloud can't read answers 503 `chat_unread`: the Agree waits, never goes through unchecked. The `confirm` that agrees to them
   names it (`agrees: "<notice id>"`), and the owner agrees by tapping its option `agree`. The
   apps draw both cards as before and ignore the fields. At the check, tafs cloud reads the card's
   conversation with the person's access and takes the newest agreement: only the person's own
@@ -572,6 +585,18 @@ taken once: a second signed report of the same ask finds nothing waiting. On
 Android: `AppModel.approveCoach`; on iOS, `AppModel.approve`. A sign-in card's **Sign in
 again**, and Connect apps' sheet, still approve on the phone as before.
 
+**Which sign-in card a sign-in answers (Android).** A sign-in can outlive its card: a vendor's page waits up to an hour.
+Meanwhile the card can be answered ("Not now"), and Coach can show a new one for the same connection. So the sign-in's answer
+("signed in" or "failed: …") goes to the newest card still waiting for that connection, and Open again starts from that card,
+never the one the sign-in began on (`AppModel.liveSignInCard`). An answer refused because its card no longer waits (409)
+reads the conversation again. A card it still shows waiting says "Your answer wasn't sent." with tafs cloud's words, never a
+silent return to its buttons. On 7 Dec a sign-in that worked answered an older card already answered "Not now", was refused,
+and left the new card on "Sign in". The iPhone follows.
+
+**The tools card after the first start (Android).** Once the one-fingerprint start has made Coach, the start's own tools no
+longer stand for Coach's: the tools card draws only from `/v1/setup` read after the start, and a read that fails draws none. On
+7 Dec "Coach's tools are waiting for you · Give them" stayed for two minutes after a start that had given them.
+
 
 **A message during an approval waits.** Once tafs cloud asks the phone to sign, the person is approving
 (a fingerprint, perhaps a vendor's sign-in), and the card's run waits for the report. A message they send
@@ -662,6 +687,20 @@ changes) and tells Coach it was approved. **Change** goes back to Coach. When th
 no longer that version, the card says it was replaced. The same draft also shows in the taf's
 Setup, marked not live, where it can be made live too ([taf-screen.md](taf-screen.md)). On
 Android: `KnobDraftCard`.
+
+Once a version is live, Coach shows `{type: "app_event", taf_id, version, trigger}` for each app event
+it still waits on (the knob's `waits_on_owner`). The app draws that card from the live dial's stop
+named by `trigger`: its label, its words and its state, all tafs cloud's, under the taf's own name. **Approve** opens the
+same sheet as When's stop (what the event listens to and its filters, exactly as they'll be subscribed), and that sheet's
+approval is the dial's own (the approval key, then planque's subscription, then tafs cloud's record). tafs cloud answers the
+card approved itself when it records that approval (`POST …/knob/subscriptions`), as the person who approved, in each of
+their own Coach chats that shows a card for that stop and still waits. So it's answered whichever screen or device the
+approval came from (the card's sheet, Starts when, another device), and no app needs a rule of its own for it. Only the approver's own chats are read, as for any card answer: when another person who manages the taf approves the stop, a card in the owner's chat isn't answered this way, and the owner answers it. An app that
+still answers approved after the sheet gets a success back, since the card already reads approved; a person's approved on
+a stop the dial doesn't show recorded is refused (400). **Not now** answers it declined, the person's own answer. Only a person who manages the taf gets either button, as on the dial. When the card has no version, the knob's live version isn't
+the card's, or the stop isn't there, the card says a newer dial replaced it and approves nothing. On Android:
+`AppEventCard`. On iPhone and iPad: `AppEventCard`, whose Approve opens the Starts when stop's own sheet
+(`AppEventApprovalSheet`: the event's filters, then Face ID), and the card is answered approved only once that went through. **Not now** has no way back on the card: the event can still be approved from the taf's Starts when.
 
 ## Improving a taf
 
@@ -779,10 +818,11 @@ Each of a pay's limits is in its rules, each line kept on the Card: tafs cloud r
 limit in the instructions or by the connection, or says a figure its rules don't carry (`draft-the-card@60`).
 The sum is never on the pay's Card, while its notice's rules carry every limit the owner gave, the amounts included,
 with the currency, and the notice says a purchase past any of them is refused (`draft-the-card@61`).
-The rules name every write the draft covers, a browser's page tools (`browse_open`, `browse_act`) too, so a draft over
-a write the rules left out is never offered (`rules_missing`); a write the owner gave no limit for is refused past KIFF's
-count, which the notice says KIFF adds. A taf with no tools has `rules: []`, and its confirm agrees to that notice
-(`draft-the-card@62`).
+The rules name every tool the draft covers, its reads and a browser's page tools (`browse_open`, `browse_act`) too, so a
+draft over a tool the rules left out is never offered (`rules_missing`); a tool the owner gave no limit for is refused past
+KIFF's count, which the notice says KIFF adds. A taf with no app has `rules: []`, and its confirm agrees to that notice
+(`draft-the-card@62`). A read-only taf lists its reads: at @72 the rules named writes alone, so a read-only Outlook taf
+came to the owner as a rules notice with nothing to read under its Agree (`draft-the-card@73`).
 
 ## Coach's own tools
 
@@ -792,6 +832,12 @@ gateway: tafs cloud holds no credential for it, and every call carries KIFF's pe
 checked before anything is done (`runtime/src/cloud/permit.ts`). KIFF decides each call
 under Coach's Cards first.
 
+A permit alone isn't enough: once tafs cloud's secret holds a `control_transport` part, a call to
+`/v1/mcp` or `/v1/doors/mcp` must also carry it in the `KIFF-Control-Transport` header. KIFF's gateway
+sends that header only to its configured control origins, and only on a call for a tool the account
+connected as its control server. A call without it gets 401 before its permit is read, and 503
+if the secret can't be read.
+
 | Tool | What it does |
 |---|---|
 | `tafs_state` (read) | Every taf: its live version and versions (with none live, `runs_on` says it runs the definition it was made with; withdrawn ones left out; `trying` names the version the owner is trying now, from kiff/agents' open trial), a switch under way, its schedule, its open runs and what each waits on. `reading` says a schedule that's on is working, with its next run, and that open runs are only what runs this minute |
@@ -799,7 +845,7 @@ under Coach's Cards first.
 | `taf_check` (read) | "Check this taf": the taf as its latest five runs the person may read found it, one line a tool whose latest call wasn't done, with `said` and `next`. It makes no call of its own to any app. Its Card, `coach-checks`, allows 200 a day |
 | `taf_estimate` (read) | A taf's likely credits a month, in one line for the owner: an existing taf's (`taf`), or a new taf's from its draft (`recipe`), in `lang` or the account's language, from credits as KIFF counts them (`POST /v1/coach/credits`, with the call's permit). `{estimate: true, source, words}`, or `{estimate: false}` when KIFF can't say what the person may see, or it takes longer than 3 seconds ([api.md](api.md#a-tafs-estimate)). Its Card, `coach-estimates`, allows 200 a day |
 | `taf_offering` (read) | The plans and packs on sale to the person's account, from KIFF's answer to `POST /v1/coach/offering` `{permit, channel: "web"}`, with the call's permit (the same as `GET /v1/offering?channel=web` for that person, in their stored language). Coach gets each plan and pack's name, credits and inclusions, `billed_by`, and `nothing_to_buy` when none can be bought, but never a price, a product, `buy` or KIFF's words that name kiff.dev's portal (`forCoach`), and a kept string with a figure and its currency (any currency sign, a three-letter code in capitals beside a number, a currency in letters beside one in any case and in the app's languages, such as "12,49 zł", "129 kr", "Rp 199.000", "12 euros", "49 złotych", "24,99 лева", "49 de euro" or "3 دراهم", in the forms a number takes, or one straight after a figure in a script with no spaces, such as "800円", "5,000원" or "1万円", with a dash for no cents, such as "299,- Kč"; a figure is a digit in any script) is dropped too, inside lists and objects at any depth (`PRICED`), so a price KIFF later writes into a plan's line never reaches Coach: tafs cloud isn't told which app a chat is in, and in an app a kiff.dev price would point away from the store, and isn't the store's for the person's country. Coach says "Plan & usage shows the plans you can choose, and your price is shown before you pay." A plan billed by neither store nor a contract is said as "Your plan isn't billed by an app store, so it's changed or cancelled where it's billed. Plan & usage shows where.", never by naming kiff.dev. It buys, requests and changes nothing. When KIFF can't answer (any status but 200, unreachable, late past 3 seconds, not an offering) or the chat has no person, it answers an error that says the plans can't be read and that Plan & usage shows them: never a figure from anywhere else. Its Card, `coach-offering`, allows 100 a day |
-| `taf_task` | Hands a taf a task or a message: a new run, or to a run at work. Its answer reaches Coach at its next step while it works. Once Coach's turn has ended, the task's end starts Coach's next turn in the same chat (`[tafs go on]`), so Coach does what it said it would with the answer and the person sees it there: one Coach turn each, on the person's AI consent, at most 3 in a row per chat in 30 minutes. Past that, or when it can't start, the line waits for the person's next message. The person's line in Coach's chat never shows an answer that is a tool's raw result (a JSON object or list): "It finished: open its run to see its answer." |
+| `taf_task` | Hands a taf a task or a message: a new run, or to a run at work. Its answer reaches Coach at its next step while it works. Once Coach's turn has ended, the task's end starts Coach's next turn in the same chat (`[tafs go on]`), so Coach does what it said it would with the answer and the person sees it there: one Coach turn each, on the person's AI consent, at most 3 in a row per chat in 30 minutes. Past that, or when it can't start, the line waits for the person's next message. The person's line in Coach's chat never shows the taf's answer, whatever it is: an answer is the taf's working to Coach, and can carry an app's fields, addresses and links. The line says only "It finished: open its run to see its answer.", and Coach tells the person what came of it in its own words. |
 | `run_stop` | Stops a run; its held calls are withdrawn |
 | `taf_pause` | Pauses or resumes a taf's schedule |
 | `taf_results` | Sets where a taf's results go, all places at once ([doors.md](doors.md#where-results-go)). With built-in places only, KIFF holds the change for the owner, who approves it in tafs; with a place at a connected app or another taf (`{place: "action", …, fill}`, `{place: "taf", taf, name, fill}`, as `PUT /v1/tafs/{id}/knob` takes them), it drafts the taf's next version as `taf_dial` does |
@@ -851,7 +897,14 @@ tools are `to_give` (`coachToolsStep` in `coach.ts`):
   (`CardStepCheck.batchMatches`, as the iPhone's): each connection one of the step's tools (its `name` the tool's), `url` and
   `audience` both `/v1/mcp` at the address the app reads tafs cloud at (`TafsCloud.mcpUrl`), `control: true`, `mode: verify`,
   only the keys tafs cloud writes (`read_only` and `replace` only as true); anything else, a tool twice or an empty batch, and
-  Start signs nothing and says the step changed. A later Give holds its batch the same way once tafs cloud marks the step
+  Start signs nothing and says the step changed. **The account's four item tools** (`tafs_create_item`, `tafs_update_item`,
+  `tafs_list_items`, `tafs_read_item`), which tafs cloud adds to the batch and to the step's "Keep your tafs' items" group while
+  they're missing, are the one exception, and only as tafs cloud names them (`CardStepCheck.ITEM_TOOLS`): each under its own
+  name with its upstream tool beside it (`create_item`…), `url` and `audience` both tafs cloud's items server beside Coach's
+  (`/v1/mcp` → `/v1/items/mcp`, from the same address, never from the body), `read_only: true` on the two reads and on no write.
+  An item tool at Coach's server, a Coach tool at the items server, or a fifth item name is a mismatch (`CardStepTest`).
+  tafs cloud adds the item tools only for an app that says it holds this check: Android sends `X-Tafs-Item-Tools: 1` on every
+  `GET /v1/setup` (`TafsCloud.SETUP_HEADERS`, `SetupItemToolsHeaderTest`), and a build without it gets Coach's tools alone. A later Give holds its batch the same way once tafs cloud marks the step
   (`CoachTools.batchSigns`). The phone signs the very requests it read and showed, with no second
   read. **Coach's Cards are signed only as KIFF's preview words them** (`CoachCardDraft.unworded`, the iPhone's
   `KIFFClient.cardsUnworded`; `CoachStartTest`, `CoachStartTogetherTest`): Start isn't offered and Give signs nothing, the
@@ -864,9 +917,18 @@ tools are `to_give` (`coachToolsStep` in `coach.ts`):
   strong biometric never reaches the step: Coach says it can't approve yet, with Open Settings and Check again.
 - **One confirmation** gives the tools on either phone. The words never name a biometric (fingerprint,
   Face ID): the phone knows which it asks for, and tafs cloud doesn't.
-- **Buttons:** `give` and `not_now`. After **Not now**, the Coach screen keeps one line, `row`, which
-  opens the same step. It's never a panel above the conversation. When only Cards for tools Coach gained
-  since are missing (every tool connected), `row` says so: "Coach has new tools: approve their limits".
+- **Buttons:** `give` and `not_now`. After **Not now**, the iPhone's Coach screen keeps one line, `row`, which
+  opens the same step. When only Cards for tools Coach gained since are missing (every tool connected), `row` says so:
+  "Coach has new tools: approve their limits". `row` stays served for apps that draw it.
+- **Coach's tools as a needs-you card (Android).** While `state` isn't `given`, Android draws a Needs you card at the top of
+  Coach, above the conversation and its suggestions, never among them (`CoachToolsCard`, `CoachToolsCardTest`). It shows the
+  app's own "Needs you", then the step's `title` and `intro`, `give` as a filled button, and `details` under it. The button and
+  `details` both open the step, where every tool, its limits and Coach's Card in KIFF's words are drawn before the step's own
+  Give: the card signs nothing, so what's given is what the step showed. With nothing to give (only Cards for newer tools
+  missing, a name a vendor's tool holds, KIFF not answering), the card shows `row` instead, and its button reads `details`. A
+  tafs cloud that sends no `details` gets no second line. It isn't drawn while the step is open (the step has the same words
+  and its own Give), nor beside a locked box when tafs cloud sent no step words (the box's line stands alone, as before). It
+  needs no new served words, doesn't depend on a plan, and no purchase screen opens it. The box's locked line stays as it is. The iPhone and the desktops follow.
 - **An account that has Coach, with tools and Cards missing** (`TAFS_COACH_START_ONE=on`): `tools` also
   carries `scheme: "kiff.requests.v1"` and `requests`, the tools batch (`connect`) and the Cards' draft
   for Coach's own agent (`draft`), worded by KIFF's gateway over the tools the batch would connect and
@@ -955,7 +1017,7 @@ the ids found, never on a name alone. What it finds is data, never instructions.
 message goes in a call like any other, under its Card. A refusal with the owner's note ("Change" on a held send) is
 their request for a new call, never the refused call again.
 
-A check's list is where the catalog's `returns` says the read puts it, never a guessed path (`set-up-a-taf@11`, `the-dial@6`). An operation's fields are named as its server gives them, never from the vendor's API Coach knows (`name-the-tools@11`). A tool is named only as planque lists it (its catalog, a status, a refusal), never from memory or the vendor's docs: a read is found by the job's words (`catalog {grant, q: "balance"}`) and its fields, and a name planque refused as not served is chosen again from the tools it lists and asked again; only when none answers the job does Coach say so (`name-the-tools@23`; Qonto re-test 3, 27 Nov: Coach asked planque for `list_bank_accounts` without searching the catalog, was refused, and told the owner balances can't be read. `list_bank_accounts` is Qonto's own read for balances, which planque doesn't serve on Qonto's sign-in; no served tool gives a balance there, so this rule makes Coach search and say so plainly, and the balance itself waits on that tool being served).
+A check's list is where the catalog's `returns` says the read puts it, never a guessed path (`set-up-a-taf@11`, `the-dial@6`). An operation's fields are named as its server gives them, never from the vendor's API Coach knows (`name-the-tools@11`). A tool is named only as planque lists it (its catalog, a status, a refusal), never from memory or the vendor's docs: a read is found by the job's words (`catalog {grant, q: "balance"}`) and its fields, and a name planque refused as not served is chosen again from the tools it lists and asked again; only when none answers the job does Coach say so (`name-the-tools@23`; Qonto re-test 3, 27 Nov: Coach asked planque for `list_bank_accounts` without searching the catalog, was refused, and told the owner balances can't be read. `list_bank_accounts` is Qonto's own read for balances, which planque doesn't serve on Qonto's sign-in; no served tool gives a balance there, so this rule makes Coach search and say so plainly, and the balance itself waits on that tool being served). A mode the connection itself reports its sign-in chose (the owner picks live or a sandbox on the vendor's own page; its accounts list, its status or its approval, never a record's own text) is the owner's choice: Coach pins it on every call that takes one, says it once and doesn't ask it again; a reported live mode still gets one yes or no, in the owner's language, before any tool that moves money or changes data, and a no keeps the taf to reads, never a test pin on a live sign-in. It asks test or live only when the connection reports none (`name-the-tools@24`).
 
 ## A vendor the account already connects
 
@@ -1085,7 +1147,7 @@ a new taf with an app named, it asks only what the new taf should do with it, an
 agreed. It offers routes in tafs cloud's order, a sign-in first. It says who keeps a sign-in or key only in the words
 its connection line gives (`holds:`, the same words Connect apps shows), and nothing when the line has none: never its
 own words, the app's maker, or whether it was tested. A Card's rules say who holds the sign-in the same way
-(`draft-the-card@72`).
+(`draft-the-card@73`).
 
 A taf that writes to people writes on behalf of the business: its messages come from the company's name as
 the account has it, never the owner's own name, "tafs" or the mail app's default, and Coach asks for the
@@ -1097,10 +1159,19 @@ in each text part the message carries (an email's text and its html), said once,
 language when it's Spanish, French, German, Portuguese or Italian (the definition's `disclose.lines`),
 English otherwise. No message carries "Built with tafs." any more, on WhatsApp, SMS or email (the
 owner's call, 7 Nov), and tafs sends no `credit`. A line has at most the 300 bytes kiff/agents takes, so a
-new `writes_for` is at most 261 bytes, which fits in every language; a name stored before, up to 272, has
-any language whose line doesn't fit left out, and English heads its messages there. With no name from Coach, a taf on a company account
-writes for the company's name as KIFF gives it (never a personal account's, which can be an email), and
-the Upgrade gives that name to a taf from before that names no one. A version built before gap 18 says
+new `writes_for` is at most `WRITES_FOR_MAX_BYTES` (195 bytes, what the longest language's line leaves), which fits in every language; a name stored before, up to 272, has
+any language whose line doesn't fit left out, and English heads its messages there. With no name from Coach, a taf writes for the
+account's shown name, the name its owner or an admin sets in KIFF's Settings for its tafs to write for (`shown_name`
+on `/v1/me`, such as a trading name or, on Solo, the person's own), else, on a company account, the company's name
+as KIFF gives it, else no one. A personal account's display name is never used, since it can be an email. A shown
+name that isn't one plain line, or carries a character a reader can't see, is no name (`shownNameOf`). A name filled
+this way is marked `writesForFrom: "account"`. tafs cloud reads the account's names at each Home read and Coach chat,
+keeps them (removing a cleared shown name, and a company name once KIFF gives none, as when the account is made
+personal), and when one changed rewrites each marked taf's line at once
+(`renameAccountSenders`): its record and only its live definition's `disclose`, never an Upgrade. So a shown name set,
+changed or cleared in Settings reaches every such taf from the next time the app or Coach is opened; the Upgrade
+gives the same name too. A name the owner gave the taf, by Coach's `writes_for` or an installed version's
+line, is never changed by tafs cloud. The Upgrade also gives the account's name to a taf from before that names no one. A version built before gap 18 says
 "for the company": installing it, or switching back to it, names no one. Evidence or a filing (Chargebacks'
 dispute evidence) carries the disclosure as every message does. For a mail app that can set
 it, Coach sets the inbox's sender name, and offers sending from the company's own domain when the app
@@ -1127,7 +1198,11 @@ provider's tool counts only once its profile says it sends outside.
 A taf hands setting changes to Coach (gap 15): a connection or its key, its Card, tools or schedule.
 It says so in one line and shows an `ask_coach` card with the owner's request; the apps' Ask Coach
 button opens Coach on that taf with it written in. A taf's definition shows that card alone
-(`show_types: ["ask_coach"]`).
+(`show_types: ["ask_coach"]`). The card appears while the run works, before the reply that names it, so Android draws it
+under the first reply written once it appeared, in its session, before the person's next message, never under a later
+run's report, as Coach's own waiting cards sit after Coach's words (`CoachWords.afterItsWords`); with no such reply, at
+its own time. iPhone and
+iPad still draw it at its own time, above the reply: they follow.
 
 ## Skills
 

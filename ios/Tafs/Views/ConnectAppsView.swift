@@ -8,17 +8,14 @@ import UIKit
 /// connection. A connection is a taf's: opened from Settings, Connect asks which taf first,
 /// unless only one can have it. An app nobody listed goes to Coach.
 struct ConnectAppsView: View {
-    static let title = Words.Connect.Apps.title
+    static var title: String { Words.Connect.Apps.title }
     @EnvironmentObject private var model: AppModel
     /// The taf the apps connect for, when opened from one.
     var taf: UUID?
     @State private var query = ""
-    @State private var starting: String?
     @State private var loadingMore = false
-    /// The app waiting for its taf to be chosen.
-    @State private var choosing: TafsCloud.ConnectApps.App?
-    /// An app whose key goes with the owner's login, and the taf it's for: its email is asked first.
-    @State private var askingLogin: LoginAsk?
+    /// The app whose Connect screen is open: For, then Sign in, then Other ways (`ConnectScreen`).
+    @State private var connecting: TafsCloud.ConnectApps.App?
     @Environment(\.horizontalSizeClass) private var sizeClass
     /// `-screen connect-app`: the app with the most connections, opened from the list, for the reference set.
     @State private var openingApp = Screenshots.enabled && Screenshots.screen == "connect-app"
@@ -83,16 +80,8 @@ struct ConnectAppsView: View {
             guard !Task.isCancelled else { return }
             await model.loadConnectApps(query)
         }
-        .confirmationDialog(Words.Connect.whichTaf, isPresented: Binding(get: { choosing != nil }, set: { if !$0 { choosing = nil } }),
-                            titleVisibility: .visible, presenting: choosing) { app in
-            ForEach(model.connectableTafs(for: app)) { t in
-                Button(t.name) { start(app, for: t.id) }
-            }
-        } message: { app in
-            Text(Words.Connect.oneTaf(app: "\(app.name ?? (app.vendor.isEmpty ? app.title : app.vendor))"))
-        }
-        .sheet(item: $askingLogin) { ask in
-            LoginSheet(vendor: ask.vendor) { email in startNow(ask.app, for: ask.taf, login: email) }
+        .navigationDestination(isPresented: Binding(get: { connecting != nil }, set: { if !$0 { connecting = nil } })) {
+            if let app = connecting { ConnectScreen(app: app, openedFor: taf) }
         }
         .sheet(item: Binding(get: { model.connectStart.map(StartSheet.init) }, set: { if $0 == nil { model.connectStart = nil } })) { sheet in
             ConnectApprovalSheet(start: sheet.start).environmentObject(model)
@@ -184,8 +173,16 @@ struct ConnectAppsView: View {
         if AppModel.opensConnections(app, in: model.grants) {
             NavigationLink { AppConnectionsView(app: app) } label: { cells(app, said) }
                 .accessibilityIdentifier("connect.manage." + app.entry)
-        } else {
+        } else if app.needsSetup || route(app) == .noTaf || route(app) == .askCoach {
+            // Ask Coach is its button's alone, as on Android: the row's body opens nothing there.
             cells(app, said)
+        } else {
+            // The row's body opens its Connect screen too, as its Connect does: never a tap that does nothing.
+            cells(app, said)
+                .contentShape(Rectangle())
+                .onTapGesture { connect(app) }
+                .accessibilityAddTraits(.isButton)
+                .accessibilityIdentifier("connect.open." + app.entry)
         }
     }
 
@@ -279,15 +276,15 @@ struct ConnectAppsView: View {
             }
                 .buttonStyle(OutlineButtonStyle())
                 .fixedSize(horizontal: true, vertical: false)
-                .disabled(starting != nil || route(app) == .noTaf)
+                .disabled(route(app) == .noTaf)
         }
     }
 
-    /// The taf first: the one this was opened from, else the person's pick (`ConnectRow.connectFor`).
+    /// Its Connect screen, where the taf is picked (the one this was opened from is picked already), else Coach when
+    /// no taf needs it (`ConnectRow.connectFor`).
     private func connect(_ app: TafsCloud.ConnectApps.App) {
         switch route(app) {
-        case .taf(let id): start(app, for: id)
-        case .ask: choosing = app
+        case .taf, .ask: connecting = app
         case .askCoach: model.openCoach()
         case .noTaf: break
         }
@@ -295,25 +292,6 @@ struct ConnectAppsView: View {
 
     private func route(_ app: TafsCloud.ConnectApps.App) -> ConnectRow.ConnectFor {
         ConnectRow.connectFor(openedFrom: taf, connectable: model.connectableTafs(for: app), needed: app.neededBy != nil)
-    }
-
-    private func start(_ app: TafsCloud.ConnectApps.App, for tafID: UUID) {
-        choosing = nil
-        // A key that goes with the owner's login at the vendor: the email first, then the connection with it.
-        if app.login && app.takesKey {
-            askingLogin = LoginAsk(app: app, taf: tafID)
-            return
-        }
-        startNow(app, for: tafID, login: nil)
-    }
-
-    private func startNow(_ app: TafsCloud.ConnectApps.App, for tafID: UUID, login: String?) {
-        askingLogin = nil
-        starting = app.entry
-        Task {
-            await model.startConnect(app, for: tafID, login: login)
-            starting = nil
-        }
     }
 }
 
@@ -506,13 +484,13 @@ struct ConnectRow: Equatable {
 /// How a connection is fixed, and a sign-in that never came back cancelled (gap 13), the same
 /// as Android's words.
 enum ConnectionFixWords {
-    static let replaceKey = Words.Connect.replaceKey
-    static let signInAgain = Words.Connect.signInAgain
+    static var replaceKey: String { Words.Connect.replaceKey }
+    static var signInAgain: String { Words.Connect.signInAgain }
     /// In place of Sign in again on a provider's connection, as planque says it.
     static func throughProvider(_ vendor: String) -> String {
         Words.Connect.throughProvider(vendor: "\(vendor)")
     }
-    static let cancel = Words.Common.cancel
+    static var cancel: String { Words.Common.cancel }
     static func waiting(_ vendor: String) -> String { Words.Connect.Status.waitingSignIn(vendor: "\(vendor)") }
     /// What's cancelled, asked first: the request nobody answered, or the sign-in that never came back.
     static func cancelTitle(_ g: PlanqueClient.Grant) -> String {
@@ -531,7 +509,7 @@ enum ConnectionFixWords {
 }
 
 enum DisconnectWords {
-    static let footer = Words.Connect.Apps.disconnectWhy
+    static var footer: String { Words.Connect.Apps.disconnectWhy }
 
     /// The footer speaks of "that taf": shown only to whoever manages Cards, and only when a
     /// connection here is a taf's. With no taf, it applies to nothing.
@@ -568,15 +546,15 @@ enum ConnectionGroupWords {
     /// The last group: connections whose taf the app can't name and tafs cloud doesn't name as
     /// removed. That may be a taf this person doesn't see, an agent that isn't a taf, or a taf
     /// removed before tafs cloud named them, so the words claim none of them.
-    static let others = Words.Connect.otherConnections
+    static var others: String { Words.Connect.otherConnections }
 
     // The connections of tafs tafs cloud names as removed (`removed_tafs`), under their own
     // heading, cleared at once.
-    static let fromRemoved = Words.Connect.fromRemoved
-    static let clearRemoved = Words.Connect.ClearRemoved.button
+    static var fromRemoved: String { Words.Connect.fromRemoved }
+    static var clearRemoved: String { Words.Connect.ClearRemoved.button }
     static func clearTitle(_ n: Int) -> String { Words.Connect.ClearRemoved.title(count: n) }
-    static let clearBody = Words.Connect.ClearRemoved.body
-    static let clear = Words.Connect.ClearRemoved.clear
+    static var clearBody: String { Words.Connect.ClearRemoved.body }
+    static var clear: String { Words.Connect.ClearRemoved.clear }
 
     /// How clearing went: "Cleared 2. Kept 1 for Chargebacks, whose Card uses it.", and what
     /// couldn't be, to try again. `kept` connections were kept for `keptFor`, the tafs whose
@@ -653,6 +631,16 @@ struct AppConnectionsView: View {
                     ForEach(group.grants) { g in entry(g) }
                 } header: {
                     Text(group.taf)
+                }
+            }
+            // Another taf's connection to the app: its Connect screen, with nothing picked under For.
+            if !app.needsSetup, !model.connectableTafs(for: app).isEmpty {
+                Section {
+                    NavigationLink { ConnectScreen(app: app).environmentObject(model) } label: {
+                        Label(Words.Connect.V2.connectForAnother(app: app.displayName), systemImage: "plus")
+                            .scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+                    }
+                    .accessibilityIdentifier("connect.another." + app.entry)
                 }
             }
             // Removed tafs' connections, as tafs cloud names them: no sign-in again and no

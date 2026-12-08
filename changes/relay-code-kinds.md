@@ -1,0 +1,1 @@
+- **An expired permit no longer reads as a sign-in.** A connection call refused because its permit expired before it left is told as one to try again later, and the step's words ("expired") no longer decide it. A sign-in the app ended is told as a sign-in to do again, and a connection whose own description couldn't be used is told plainly, by the connection's code.

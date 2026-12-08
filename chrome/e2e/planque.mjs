@@ -11,6 +11,7 @@ import { createServer } from "node:http";
 import { createHash, randomBytes } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { LABEL, b64u, fromB64u, concat, hmac, sha256, sign, verify, publicSPKI, randomId } from "../src/crypto.js";
+import { sealInfo } from "../src/look.js";
 import { ALPHABET, LOOKUP_LENGTH, SECRET_LENGTH, extensionProof, hex } from "../src/pairing.js";
 import { readFileSync } from "node:fs";
 import { welcomeAsPlanque, connectionsAsPlanque, connectionAsPlanque, stepAsPlanque } from "../test/planque-contracts.mjs";
@@ -40,6 +41,8 @@ export class FakePlanque extends EventEmitter {
     this.pending = new Map(); // step id → {resolve, reject, timer}
     this.messages = []; // every message the extension sent on the relay, in order
     this.requests = []; // every HTTP request, as "METHOD path"
+    this.lookKeys = new Map(); // step id → the one-time private key a look step was sent with, as planque holds it in the call
+    this.uploads = []; // every picture posted (a kept screenshot or a look), with its bytes and whether its signature checked
   }
 
   /**
@@ -113,6 +116,24 @@ export class FakePlanque extends EventEmitter {
       return send(200, this.forge ? this.forge(answer) : answer);
     }
     if (url.pathname === "/v1/extension/unpair" && req.method === "POST") return send(204);
+    // A picture for a step: the kept screenshot of an act, or a look (docs/chrome.md). Kept here as it came, with its signature
+    // checked under its own label, so a test sees exactly what planque would be handed. planque answers 204 to one it keeps.
+    const upload = /^\/v1\/extension\/steps\/([^/]+)\/(screenshot|look)$/.exec(url.pathname);
+    if (upload && req.method === "POST") {
+      const body = JSON.parse(await readBody(req));
+      const step = decodeURIComponent(upload[1]);
+      // A look's picture comes sealed to its step's one-time key: opened here as planque's call opens it, or kept unopened.
+      const sealed = upload[2] === "look" && body.image && typeof body.image === "object";
+      const bytes = sealed ? await openLook(this.lookKeys.get(step), body.image, body.chrome_id, step) : fromB64u(String(body.image || ""));
+      const sha = createHash("sha256").update(bytes).digest("hex");
+      // Sealed, planque can't hash what it holds: it checks the signature over the body's sha256, and the opened bytes against it.
+      if (sealed && body.sha256 !== sha) return send(400, { error: "the picture isn't the one its hash names" });
+      const verified = !!this.extKey && (await verify(this.extKey, LABEL[upload[2]], { chrome_id: body.chrome_id, step, sha256: sha }, body.sig));
+      const got = { kind: upload[2], step, chrome_id: body.chrome_id, bytes, sha256: sha, verified, sealed, image: body.image };
+      this.uploads.push(got);
+      this.emit("upload", got);
+      return send(204);
+    }
     return send(404, { error: "not_found" });
   }
 
@@ -274,6 +295,12 @@ export class FakePlanque extends EventEmitter {
       sites_signed: await this.sitesSigned(signedSites, phoneKey ? { key: phoneKey } : {}),
       ...fields,
     });
+    // A look carries its one-time key (planque's chrome_look): a fresh P-256 ECDH key, its private half kept only here.
+    if (step.op === "look" && !("look_key" in fields)) {
+      const pair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+      this.lookKeys.set(step.id, pair.privateKey);
+      step.look_key = b64u(new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey)));
+    }
     return { type: "step", step, sig: await sign(key, LABEL.step, step) };
   }
 
@@ -321,7 +348,7 @@ export class FakePlanque extends EventEmitter {
 /**
  * The fake tafs cloud and KIFF, for the side panel's part of a run (docs/chrome.md, "A taf works where you are"): only what a
  * send from the panel goes through. As **KIFF**, it answers the extension's claim of its view-only device at once, as if the
- * owner had approved it on the phone (`POST /v1/pair/claim`), and its logout. As **tafs cloud**, it keeps the person's page
+ * owner had approved it on the phone (`POST /v1/pair/claim`), and its logout (204 unless a test sets `logoutAnswer`). As **tafs cloud**, it keeps the person's page
  * consent (`/v1/me/page-consent`), lists the account's one taf (`GET /v1/tafs`, matched to the connection by its KIFF agent),
  * and answers a message to that taf (`POST /v1/tafs/{id}/messages`) with the agent run it starts (`run`), which planque's steps
  * then name as `agent_run`. The taf's chat (`GET …/conversation`) has the person's messages (`<run>.in`, as tafs cloud names
@@ -353,6 +380,8 @@ export class FakeCloud {
     this.failNext = null; // fields over the contract's `failed` for the next message's run
     this.session = "ses_e2e"; // the taf's chat in this Chrome, as tafs cloud names it on each of its messages
     this.reports = []; // every report: {message, body}
+    this.logouts = []; // every logout's authorization header, in order
+    this.logoutAnswer = 204; // KIFF's answer to a logout: a status, or "drop"
     // Coach's chats as a Chrome sees them (chrome-chats.ts): each by its session, `began` when this Chrome began it, else
     // listed only for a run that worked here, which takes no message from the panel.
     this.coachChats = new Map(); // session → {began, title, messages}
@@ -379,7 +408,13 @@ export class FakeCloud {
         this.claimed = true;
         return send(200, { access_token: this.token, approval_mode: "view", tenant: this.tenant, subject: this.subject, expires_in: 3600 });
       }
-      if (req.method === "POST" && url.pathname === "/v1/auth/device/logout") return send(204);
+      if (req.method === "POST" && url.pathname === "/v1/auth/device/logout") {
+        // Each logout's bearer, so a test sees which session was asked to end; answered with `logoutAnswer` (a status, or
+        // "drop": the connection is closed with no answer, as when KIFF isn't reached).
+        this.logouts.push(req.headers.authorization || "");
+        if (this.logoutAnswer === "drop") return void req.socket.destroy();
+        return send(this.logoutAnswer);
+      }
       return send(404, { error: "not_found" });
     }
     if (req.headers.authorization !== "Bearer " + this.token) return send(401, { error: "unauthorized" });
@@ -545,5 +580,20 @@ class Socket extends EventEmitter {
   destroy() {
     this.sock.destroy();
     this.gone();
+  }
+}
+
+/** A look's sealed picture opened with the step's private key, as planque opens it; empty bytes when it doesn't open. */
+export async function openLook(privateKey, image, chromeId, step) {
+  try {
+    const subtle = crypto.subtle;
+    const epk = await subtle.importKey("raw", fromB64u(image.epk), { name: "ECDH", namedCurve: "P-256" }, false, []);
+    const shared = await subtle.deriveBits({ name: "ECDH", public: epk }, privateKey, 256);
+    const ikm = await subtle.importKey("raw", shared, "HKDF", false, ["deriveKey"]);
+    const info = sealInfo(chromeId, step);
+    const key = await subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(0), info }, ikm, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    return new Uint8Array(await subtle.decrypt({ name: "AES-GCM", iv: fromB64u(image.iv), additionalData: info }, key, fromB64u(image.ct)));
+  } catch {
+    return new Uint8Array(0);
   }
 }

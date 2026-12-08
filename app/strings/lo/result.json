@@ -1,0 +1,17 @@
+{
+  "result.in_chat_as_file": "ມັນຢູ່ໃນການສົນທະນາຂອງ taf ເປັນໄຟລ໌.",
+  "result.items": {
+    "other": "{count} ລາຍການ"
+  },
+  "result.kind.file": "ໄຟລ໌",
+  "result.kind.list": "ລາຍການ",
+  "result.kind.summary": "ສະຫຼຸບ",
+  "result.kind.table": "ຕາຕະລາງ",
+  "result.read_aloud": "ອ່ານອອກສຽງ",
+  "result.reading": "ກຳລັງອ່ານ…",
+  "result.rows": {
+    "other": "{count} ແຖວ"
+  },
+  "result.want_more": "ຕ້ອງການຟັງຕື່ມບໍ?",
+  "result.want_to_hear": "ຕ້ອງການຟັງບໍ?"
+}

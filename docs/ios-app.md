@@ -143,6 +143,18 @@ steps, the first in the failure colour. A blank line is left out, and with none 
 ("34 credits", or why it used none; `TafWork.Request.creditsLine`). A run KIFF hasn't counted has no line, and the phone
 counts nothing.
 
+**What a taf made:** between its Card unit requests and its work, the Activity of a taf on tafs cloud draws its
+items (`GET /v1/tafs/{id}/items`, contracts/taf-item.json; `TafItemsPanel`, `AppModel.loadItems`,
+`TafsCloud+Items.swift`), one generic card each, as the Mac's `TafItemsPanel`: its icon and kind, its state as a pill in
+its tone, the title, the note, the headline and facts, the preview, the steps, the links, and the source line last. No
+drawing is chosen by an item's kind or look (`TafItemsTests` reads the sources). Each value's `display` is drawn exactly
+as served; tafs cloud's other words go through `KIFFMapping.visible`, as everywhere on the iPhone. Words the taf quoted
+(`by: them`) are set apart by a bar, in italics. An icon or tone the contract doesn't name is `item` and `neutral`, a
+preview of a type the app doesn't know is left out, and an action it doesn't know draws no button (none yet). A link
+opens only over https to the host the item names, and what opens is the address as it was checked. **More**
+(`common.more`) reads the next page while tafs cloud names one. A 404 is no items and nothing is drawn; any other failure
+keeps what's drawn; an item missing its id, title, state or source line is left out, never the page.
+
 **A taf's work:** the Activity tab of a taf on tafs cloud (`TafActivityList`, chosen by
 `TafDetailView.pane`) shows the taf's Needs you items, then `GET /v1/tafs/{id}/work`
 ([reliability.md](reliability.md#the-tafs-view); `WorkPanel`, `AppModel.loadWork`): tafs
@@ -165,7 +177,7 @@ call, the line quotes the app's own reason only when it's a short plain sentence
 one line, 160 characters at most, not JSON, no email address). Otherwise it says only who refused it, so a
 vendor's raw body never reaches anyone the taf is shared with; "Last failed" in Connect apps reuses that
 line. What needs the owner
-comes first, then the work, then the runs, as on Android (`TafActivityList.parts`). Under the health lines, the work shows its **oldest waiting case**
+comes first, then what it made, then the work, then the runs (`TafActivityList.parts`). Under the health lines, the work shows its **oldest waiting case**
 (`oldest_waiting.words`, tafs cloud's line, amber once `late`) and, for whoever manages the taf,
 **Answer within** (`PromiseRow`): the promise as tafs cloud keeps it (`promise.hours`) or Not set,
 and a menu of None, 1, 2, 4 or 8 hours, or 1, 2 or 7 days (whole days read as days, `PromiseRow.label`),
@@ -934,7 +946,7 @@ someone who manages the taf, and every word is tafs cloud's: an item without its
 - **A reply held for the owner** (`replies[]`, `HeldReplyCard`): tafs cloud's line, the subject, the exact text that
   would go (selectable), and **Send** and **Don't send**. Send first checks that the phone's own SHA-256 of the text
   drawn equals tafs cloud's `text_sha256`; if not, nothing is asked and the doors are read again. Then the approval key,
-  behind Face ID or Touch ID with tafs cloud's `prompt` ("Send this reply to Ben"), signs `{action: "send", text_sha256}`
+  behind Face ID or Touch ID with tafs cloud's `prompt` ("Send this reply to Ben (ben@partner.example)"), signs `{action: "send", text_sha256}`
   over `POST …/doors/replies/{run}`, so only that text goes. A reply that changed since (409 `reply_changed`) is read
   again and says why, in tafs cloud's words. Closing Face ID sends nothing. Don't send signs nothing.
 - **A writer the taf couldn't answer** (`unanswered[]`, `UnansweredCard`): tafs cloud's line and the subject, no text.
@@ -1482,6 +1494,34 @@ word stays the screen's own shared key. Every drawing is hidden from VoiceOver (
 | 9. Coach starting | `Illustration.coachStarting` | Coach's start, before its first message (`SetupChatView`'s intro), at a regular width only. |
 | 10. Overview | `Illustration.overview` | The Overview's header (`OverviewView`), at a regular width only. |
 
+## A run's result in the taf's chat
+
+A run that no person's chat, agent or door started (an app's event, its timetable, Run now) brings its result back to the
+taf's chat as a card, never as a notification, as on Android, Linux and Windows (docs/chat.md, "A run's result"). tafs cloud serves
+each run's card in `GET /v1/tafs/{id}/conversation`'s `results[]`, one per run, replaced in place by its id as the run goes on;
+`vectors/taf-result.json` pins the shape (`TafResultTests`). An id read twice keeps one card, the later item in the earlier one's place,
+as the Mac keeps them (`RunResult.unique`).
+
+- **Read and checked** (`TafsCloud.TafResult`, `RunResult`, in `TafsCloud+Result.swift`): as Linux's `taf_result`, the result is
+  checked again as tafs cloud checks it (`checkedResult`): its kind, each cap, and plain text only (every control, format or
+  direction character out but line breaks, tabs and the joiners). One that doesn't check leaves the run's plain answer; an item the
+  app can't read is left out, never the thread.
+- **Where:** at the run's start among the chat's messages (`AppModel.ChatItem.result`), under where it came from in tafs cloud's
+  words ("By Outlook · new email") and its time. While a result is still to come (working or waiting), the chat reads its thread
+  again as it does for an answer (`resultToCome`, in `followChat`).
+- **By state,** in the shared words: working, "Reading it…"; waiting on an app's event, `taf.state.waiting`; on the person,
+  `chat.waiting_for_you`; done or stopped with no result, the plain answer ("…" when cut); stopped with nothing,
+  `coach.stopped_part_way_before_finished`. A done run with neither shows no card.
+- **By kind** (`ResultCardView`): a summary (its text, then its fields), a list (numbered), a table (its columns in full, then its
+  rows, scrolled sideways), or a file (its short line, then the file's name and size, which opens the file in Files by its id). A
+  kind the app doesn't know shows its title and short line.
+- **▶ and "Want more?":** ▶ reads `spoken.short` with the device's own voice in the app's language, never the title; then a list's
+  items one by one, or for a file "It's in the taf's chat as a file."; a table is its short line alone. "Want more?" shows only when
+  the taf wrote `spoken.more`, and reads only it. Neither shows while the run is working, or where the device has no voice for
+  the language; a new tap stops what was being read. Nothing read is acted on.
+- **Plain text only:** every word may be a stranger's. Each is drawn with `Text(verbatim:)`: no link made, no Markdown, nothing
+  it names loaded. The only thing a card opens is the file tafs cloud made.
+
 ## Tests and CI
 
 - **Unit tests** (`TafsTests`) sit by feature: `ChatTests`, `WorkLogTests`,
@@ -1692,8 +1732,8 @@ covered picture of the page the run's latest step ended on, refreshed every 1.5 
 - **The poll:** `GET {link}/frame` is a JPEG of at most 300 KB with the step in `Watch-Step`, or `{held}` (with why:
   a payment page, no consent for pictures, the worker's reason), `{idle}` or `{ended}`; three failed polls in a row say so,
   with Try again. Any other answer is never shown (`RunWatchTests`).
-- **Android follows** (the same screen from `watch_run.*`, whose words every language already has), after the store
-  images. The desktop ports haven't started ([parity.md](parity.md)).
+- **Android** has the same screen, off behind the same switch ([android-app.md](android-app.md), "Watching a run"). The
+  desktop ports haven't started ([parity.md](parity.md)).
 
 ## The app map's walk
 

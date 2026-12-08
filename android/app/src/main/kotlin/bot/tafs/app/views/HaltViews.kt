@@ -1,5 +1,6 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.forward
 import bot.tafs.app.design.tapping
 import bot.tafs.app.model.Words
 import bot.tafs.app.drive.confirms
@@ -18,7 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -206,7 +207,7 @@ fun HaltRow(tafId: String?, h: Halt, onClick: () -> Unit, modifier: Modifier = M
         Text(if (tafId == null) Words.Taf.Halt.titleAll else Words.Taf.Halt.title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
         Text(HaltWords.rowLine(h), style = scaled(13, color = if (h.running) Theme.dim else Theme.no))
       }
-      Text("›", style = scaled(20, color = Theme.dim))
+      bot.tafs.app.design.Caret(forward(), scaled(20, color = Theme.dim))
     }
   }
 }

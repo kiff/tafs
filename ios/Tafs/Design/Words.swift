@@ -4,6 +4,16 @@ import Foundation
 
 /// The app's own words, each by its shared key, in the app's language.
 enum Words {
+    enum Account {
+        enum Voice {
+            /// Turning it off ends a call at once; the next call asks you again first.
+            static var about: String { Words.line("account.voice.about") }
+            /// Talk to your tafs
+            static var `switch`: String { Words.line("account.voice.switch") }
+            /// Voice
+            static var title: String { Words.line("account.voice.title") }
+        }
+    }
     enum Alert {
         /// Alerts are almost on: tafs cloud didn't answer ({why}). Tap Turn on alerts again.
         static func alertsAlmostTafsCloudDid(why: String) -> String { Words.line("alert.alerts_almost_tafs_cloud_did", why) }
@@ -1339,6 +1349,8 @@ enum Words {
         static var pair: String { Words.line("chrome.pair") }
         /// Chrome no longer shows that code. Show a new code, then scan it.
         static var pairCodeGone: String { Words.line("chrome.pair_code_gone") }
+        /// Code read. Checking it with your Chrome…
+        static var pairCodeRead: String { Words.line("chrome.pair_code_read") }
         /// Nothing was paired. To try again, show a new code in Chrome.
         static var pairEnded: String { Words.line("chrome.pair_ended") }
         /// No
@@ -1349,6 +1361,8 @@ enum Words {
         static func pairMatchQuestion(code: String) -> String { Words.line("chrome.pair_match_question", code) }
         /// Yes, it does
         static var pairMatchYes: String { Words.line("chrome.pair_match_yes") }
+        /// The camera didn't read a code. Scan again, or type the code instead.
+        static var pairNoCodeRead: String { Words.line("chrome.pair_no_code_read") }
         /// Pairing couldn't start: {why}
         static func pairNotStarted(why: String) -> String { Words.line("chrome.pair_not_started", why) }
         /// Pair {name} with your tafs
@@ -1915,9 +1929,9 @@ enum Words {
         static func couldNotReadWhy(what: String, why: String) -> String { Words.line("common.could_not_read_why", what, why) }
         /// Details
         static var details: String { Words.line("common.details") }
-        /// {what} didn't go through. {why}
+        /// “{what}” didn't go through. {why}
         static func didntGoThrough(what: String, why: String) -> String { Words.line("common.didnt_go_through", what, why) }
-        /// {what} didn't go through: it wasn't confirmed.
+        /// “{what}” didn't go through: it wasn't confirmed.
         static func didntGoThroughUnconfirmed(what: String) -> String { Words.line("common.didnt_go_through_unconfirmed", what) }
         /// Done
         static var done: String { Words.line("common.done") }
@@ -3387,6 +3401,10 @@ enum Words {
         static func extraRoomWith(biometry: String) -> String { Words.line("needs_you.extra_room_with", biometry) }
         /// Get an alert when a call waits for your answer, even with tafs closed.
         static var getAlertWhenCallWaits: String { Words.line("needs_you.get_alert_when_call_waits") }
+        /// {count} held calls can't be shown here. None of them goes ahead without your approval.
+        static func heldUnread(count: Int) -> String { Words.count("needs_you.held_unread", count) }
+        /// This held call can't be read, so it can't be approved. You can still refuse it.
+        static var heldUnreadable: String { Words.line("needs_you.held_unreadable") }
         /// Install it from its card: the version goes live, then Coach hears.
         static var installFromCard: String { Words.line("needs_you.install_from_card") }
         /// iOS asks next, then {biometry}.
@@ -4312,6 +4330,32 @@ enum Words {
         /// What's wrong with it?
         static var whatWrong: String { Words.line("report.what_wrong") }
     }
+    enum Result {
+        /// It's in the taf's chat as a file.
+        static var inChatAsFile: String { Words.line("result.in_chat_as_file") }
+        /// {count} items
+        static func items(count: Int) -> String { Words.count("result.items", count) }
+        enum Kind {
+            /// File
+            static var file: String { Words.line("result.kind.file") }
+            /// List
+            static var list: String { Words.line("result.kind.list") }
+            /// Summary
+            static var summary: String { Words.line("result.kind.summary") }
+            /// Table
+            static var table: String { Words.line("result.kind.table") }
+        }
+        /// Read aloud
+        static var readAloud: String { Words.line("result.read_aloud") }
+        /// Reading it…
+        static var reading: String { Words.line("result.reading") }
+        /// {count} rows
+        static func rows(count: Int) -> String { Words.count("result.rows", count) }
+        /// Want more?
+        static var wantMore: String { Words.line("result.want_more") }
+        /// Want to hear it?
+        static var wantToHear: String { Words.line("result.want_to_hear") }
+    }
     enum Sample {
         enum Access {
             /// Make Lee an admin of the code
@@ -4987,6 +5031,8 @@ enum Words {
         static var kiffAccount: String { Words.line("settings.kiff_account") }
         /// This {device|possessive} language
         static func languageDevice(device: String) -> String { Words.line("settings.language_device", device, Words.possessive(device), Words.demonstrative(device)) }
+        /// The words change now. The layout turns the next time you open tafs.
+        static var languageDirectionNextOpen: String { Words.line("settings.language_direction_next_open") }
         /// Language
         static var languageTitle: String { Words.line("settings.language_title") }
         /// Legal
@@ -5981,6 +6027,50 @@ enum Words {
         static var working: String { Words.line("version.working") }
     }
     enum Voice {
+        enum Bubble {
+            /// Talk to {taf}
+            static func label(taf: String) -> String { Words.line("voice.bubble.label", taf) }
+            /// Talk
+            static var talk: String { Words.line("voice.bubble.talk") }
+        }
+        enum Call {
+            /// About voice
+            static var about: String { Words.line("voice.call.about") }
+            /// Chat
+            static var chat: String { Words.line("voice.call.chat") }
+            /// Your company reached its monthly spend limit. Whoever manages billing can raise it.
+            static var companyLimitReached: String { Words.line("voice.call.company_limit_reached") }
+            /// Connecting…
+            static var connecting: String { Words.line("voice.call.connecting") }
+            /// End
+            static var end: String { Words.line("voice.call.end") }
+            /// End call
+            static var endCall: String { Words.line("voice.call.end_call") }
+            /// The call ended.
+            static var ended: String { Words.line("voice.call.ended") }
+            /// The call ended: your voice minutes and credits ran out.
+            static var endedCredits: String { Words.line("voice.call.ended_credits") }
+            /// The call reached its time limit.
+            static var endedLimit: String { Words.line("voice.call.ended_limit") }
+            /// While you talk, your voice and your taf's answers go through tafs cloud's relay to Microsoft Azure in the European Union; the voice can't approve, refuse or pay, and you can turn it off in Account.
+            static var line: String { Words.line("voice.call.line") }
+            /// Listening…
+            static var listening: String { Words.line("voice.call.listening") }
+            /// tafs can't use the microphone. To talk to your taf, allow it in your device's settings.
+            static var micRefused: String { Words.line("voice.call.mic_refused") }
+            /// Included minutes left this month: {minutes}
+            static func minutesLeft(minutes: String) -> String { Words.line("voice.call.minutes_left", minutes) }
+            /// Voice calls come with a plan. Choose one to talk to your tafs.
+            static var noPlan: String { Words.line("voice.call.no_plan") }
+            /// Speaking…
+            static var speaking: String { Words.line("voice.call.speaking") }
+            /// Thinking…
+            static var thinking: String { Words.line("voice.call.thinking") }
+            /// Voice isn't available right now. Try again in a moment.
+            static var unavailable: String { Words.line("voice.call.unavailable") }
+            /// This call uses credits: {credits} a minute.
+            static func usesCredits(credits: String) -> String { Words.line("voice.call.uses_credits", credits) }
+        }
         /// Cancel dictating
         static var cancelDictating: String { Words.line("voice.cancel_dictating") }
         /// This phone can't recognise {language} on the phone itself, so the mic doesn't work here. You can type instead.
@@ -6007,6 +6097,8 @@ enum Words {
         static var microphoneOffTafsTurnSettings: String { Words.line("voice.microphone_off_tafs_turn_settings") }
         /// The microphone is off for tafs. Turn it on in System Settings › Privacy & Security › Microphone (on macOS 12: System Preferences › Security & Privacy › Privacy › Microphone).
         static var microphoneOffTafsTurnSettingsMac: String { Words.line("voice.microphone_off_tafs_turn_settings_mac") }
+        /// No voice minutes left today.
+        static var minutesOut: String { Words.line("voice.minutes_out") }
         /// Allow tafs to use the microphone to dictate. Your voice becomes text on this phone and isn't sent anywhere.
         static var noMicrophone: String { Words.line("voice.no_microphone") }
         /// This phone can't recognise speech on the phone itself, so the mic doesn't work here: your voice would have to leave it. You can type instead.

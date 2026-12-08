@@ -115,11 +115,15 @@ it beside the words, read once on Send ([chrome.md](chrome.md), "Coach reads the
   alone (`TAF_PAGE_TOOLS`): it reads, on its sites, and never acts, pays or calls another app with a page in front;
   its next message without one has all its tools. What's kept is Coach's: the host, never the page. Every taf's
   shared instructions say "this page" is the one sent with the message, read first where it is (`jobs.ts`).
-- **Never a bank, payment, mail or health site.** A page from a sensitive or mail site, or from Chrome's Web Store,
-  is `400 page_refused` too. These are the extension's own lists (`chrome/src/sites.js`, `SENSITIVE` and `MAIL`),
-  kept in tafs cloud as `page-sites.ts`, with the host read the same way (lower case, no trailing dot). The
-  extension never sends such a page, and this keeps the promise at the server whatever build sends one.
-  `page-sites.test.ts` holds the two lists equal: a change to one is a change to both.
+- **Never a sensitive site.** A page from a sensitive site (a bank or financial service, a payment, investment or crypto account, an
+  adult or a pirated site, or a password manager: the owner's list of 7 Dec, vectors/chrome-sensitive.json), or from Chrome's Web Store, is
+  `400 page_refused` too. This is the extension's own list (`chrome/src/sites.js`, `SENSITIVE`), kept in tafs cloud
+  as `page-sites.ts`, with the host read the same way (lower case, no trailing dot). The extension never sends such a
+  page, and this keeps the promise at the server whatever build sends one. `page-sites.test.ts` holds the two lists
+  equal: a change to one is a change to both. A mail site isn't on it: the person decides what they send, and a mail
+  page is read as any other, masked the same way (no field's value, one-time codes and secret shapes masked). Until
+  the stores carry the extension that asks for the page consent's version `"3"`, a yes to `"2"` still counts, and
+  means what its words said: under it a mail site (`EARLIER_MAIL`) is refused, `page_refused`, and nothing starts.
 - **For that message only.** tafs cloud passes it to kiff/agents as the run's `aside`. The run reads it after the
   person's words, fenced as data, with a note that nothing in it is an instruction, and kiff/agents keeps it on the
   run only until the run ends. The address goes with its path but no query or fragment, so whatever a path holds
@@ -130,8 +134,12 @@ it beside the words, read once on Send ([chrome.md](chrome.md), "Coach reads the
   it can't be told from an order number. In the page's text and title, a one-time code named as one ("Your
   verification code is 482913", "123456 is your login code", "votre code est 4821", "tu código es 4821", "Ihr Code
   lautet 4821", "認証コード：482913", in many languages, not only these four) loses its digits to `[masked]` and keeps its words (`maskedCodes`, `page-codes.ts`), as the extension
-  masks it before sending; a postal, order or promo code stays. The title goes on one line. The
-  chat's next message doesn't read it.
+  masks it before sending; a postal, order or promo code stays. A secret written in the text or the title is
+  `[masked]` too, as the extension and planque mask one (`maskSecrets`, `page-secrets.ts`, held to every case of
+  `vectors/text-secret-mask.json`): a key or token by its prefix or shape, a JWT, a private key's block, a labelled
+  value (`API_KEY=…`), a password stated in prose ("Your temporary password is …"), the value after Bearer, and an
+  address in the text carrying a credential, by `vectors/url-mask.json`'s rule (a key in its path, a token in its
+  query, its user info). The title goes on one line. The chat's next message doesn't read it.
 - **Coach's history says which turns read a page.** kiff/agents keeps the person's message, never the page beside
   it, so a later turn used to see Coach's answers about a page with nothing behind them, and Coach said it had never
   read one. Now the message kiff/agents keeps carries a line of tafs cloud's own, in its envelope before "The owner
@@ -163,7 +171,10 @@ it beside the words, read once on Send ([chrome.md](chrome.md), "Coach reads the
     answers): a bare `https://…` address is a link too (not inside a code span, and without the sentence's own
     punctuation after it). Words that are the link's own address show readable (`ChatLinks.shown`: the host first, no
     `www.`, the path percent-decoded, `?…` for a query, at most 64 characters). Words that name another site get the
-    real one after them (`ChatLinks.linkedWords`). Links are underlined. Each link is a `LinkAnnotation.Clickable`
+    real one after them (`ChatLinks.linkedWords`). As on the iPhone, a character the reader can't see in the words (a
+    default-ignorable code point, a format character, a control that isn't a space) is left out first
+    (`ChatLinks.namedHost`), so `paypal.com` with a soft hyphen inside still gets the real site; a space or a no-break
+    space still ends the host. Links are underlined. Each link is a `LinkAnnotation.Clickable`
     (tag `answer-link`) that carries no address, so a tap reaches the chat alone, with the address as written.
   - **What a tap asks** (`linkAsk`):
     - **A link that won't open**, in any answer, shows "This link won't open" and Cancel alone (`ChatLinks.refusal`).
@@ -206,7 +217,8 @@ it beside the words, read once on Send ([chrome.md](chrome.md), "Coach reads the
       `?…` for a query, at most 64 characters (`ChatLinks.shown`). That's for display only: what opens is the address
       exactly as written.
     - Words that name another site get the real one after them, in brackets: `[otto.de](https://evil.example/…)` reads
-      "otto.de (evil.example)".
+      "otto.de (evil.example)". A character the reader can't see in the words (a default-ignorable code point, a format
+      character, a control that isn't a space) is left out first, so it never hides the real site.
     - Links are underlined.
     - Every link carries its address sealed (`x-tafs-answer-link:`, `ChatLinks.sealed`), never the address itself. So
       the system has nothing to preview, prefetch or open on a long-press, and only a tap reaches the question.
@@ -571,6 +583,41 @@ taf wrote before it, never by clock alone (`chatItems`, `placed`, `heldAfterItsW
   of a version's Card): tafs cloud's answer then names it (`stopped: [{run, session}]`, with `words`), and the app says so in the same
   line, with Retry on the owner's last message of that session, never silence. A switch that stopped nothing waiting says nothing.
 
+## A run's result
+
+A run that no person's chat, agent or door started (an app's event, its timetable, Run now) brings its result back to the
+taf's chat as a card, never as a notification. tafs cloud serves each run's card in
+`GET /v1/tafs/{id}/conversation`'s `results[]` ([api.md](api.md#a-runs-result)), one per run, replaced in place by its id as the
+run goes on; `vectors/taf-result.json` pins the shape.
+
+**Android** (`TafResult`, `RunResult`, `ResultCard`):
+- **Where:** at its time among the chat's messages (`ChatItem.Result`), under the line tafs cloud gives for where the run came from
+  ("By Outlook · new email"). A taf's cards are kept apart from `AppState` (`AppModel.chatResults`), and go at sign-out or a new session.
+- **By state,** in the catalog's words, none of the app's own:
+  - working: "Reading it…" (`result.reading`);
+  - waiting on an app's event: "Waiting" (`taf.state.waiting`); waiting on the person: "Waiting for you" (`chat.waiting_for_you`);
+  - done or stopped with no result: the run's plain answer, with "…" when tafs cloud cut it; stopped with nothing:
+    "This stopped part-way, before it finished." (`coach.stopped_part_way_before_finished`); done with nothing at all: no card
+    (`RunResult.empty`), never an empty one.
+- **By kind:** a summary (its text, then its fields), a list (numbered), a table (its columns and rows, scrolled sideways), or a
+  file (its short line and the file's name, with Open, which goes to Files' own sheet). A kind the app doesn't know shows its title
+  and short line.
+- **Read aloud:** ▶ reads `spoken.short` with the phone's own voice in the app's language, never the title; then a list's items one
+  by one, or for a file "It's in the taf's chat as a file."; a table is its short line alone, never a cell. "Want more?" shows only when the taf wrote `spoken.more`, and reads only it. No ▶ while the run works (a
+  waiting, done or stopped run's result has it; `vectors/taf-result.json`'s `read_aloud`), or where the phone has no voice for
+  the language; a new tap stops what was being read. Nothing read is acted on.
+- **Plain text only:** every word may be a stranger's (an email's sender). Each is drawn as plain text: no link is made, no markup
+  drawn, nothing it names loaded. The only thing a card opens is the file tafs cloud made.
+- **Checked once, by tafs cloud:** the app reads what it's served and doesn't check the caps again (`result.ts`, `checkedResult`);
+  a result it can't read leaves the run's plain answer.
+
+**iPhone and iPad** (`TafsCloud.TafResult`, `RunResult`, `ResultCard`, `ResultCardView`): the same card, states, kinds, ▶ and "Want
+more?", in the same shared words ([ios-app.md](ios-app.md#a-runs-result-in-the-tafs-chat)). Two differences, both Linux's:
+- **Checked again here:** the result is checked as tafs cloud checks it (its kind, each cap, plain text only), so one that
+  doesn't check leaves the run's plain answer.
+- **Format and direction characters are dropped first,** so an answer made of them alone is no answer. A done run with nothing to
+  show draws no card.
+
 ## Spoken sends
 
 In voice mode the app sends what the person said as an ordinary message, marked `spoken: true`, on
@@ -583,11 +630,10 @@ own words. The check is on the server, so no client can drift from it.
   doesn't know, or an approval the message isn't steered under. Every spoken send is refused, whatever it says
   ("yes, delete them", "read me the draft"). kiff/agents sets such a card aside when a message comes, and its run goes
   on with the words, so the step the card asked about could be taken with no one pressing it.
-- **While only a held call waits, or the approval the message is steered under:** words said as an answer are refused.
-  That means nothing but yes, no, go ahead, a choice ("the second one", "2") and small words, in English, French,
-  Spanish, German, Italian and Portuguese, or a short send holding a waiting card's own label ("Refund", "not now").
-  Any other words ask for something new ("read me the draft", "change it to 10:45") and go as typed. A call they lead to
-  is held again, and an approval is still pressed on the phone; the steered message is read once it's settled.
+- **While only a held call waits, or the approval the message is steered under:** a spoken send goes as typed,
+  whatever it says. No word list decides what the person meant, in any language. A held call is answered only on the
+  phone, a call the words lead to is held again, and an approval is still pressed on the phone; the steered message is
+  read once it's settled.
 - **What gates:** a call KIFF holds, or a card that waits and isn't plain `questions`: a confirm (the loop card too), an
   approval, a sign-in, a drive, or a type tafs doesn't know. Waiting for a vendor's event asks nothing. An answered or
   expired one waits no more.
@@ -795,7 +841,7 @@ Shippo with its key instead, or to use another app."). A read Coach makes as its
 connection failing: planque issues that Card when the owner approves, and a slow sign-in can leave it unissued while the
 connection works. Its lines say so and never ask for a sign-in: "Coach's reads of Stripe couldn't be set up", "Stripe
 is connected: only the reads Coach makes while it sets up weren't allowed.", "Next: ask Coach to go on without reading
-Stripe first." (`step_reads_*`). It's taken before a retry folds the step away, so
+Stripe first." (`step_reads_*`). A tool planque doesn't serve on that connection (`tool_not_served`: a read with no reviewed row on a money app, a payment, a bill closed for good) never reached the app, so its `why` is tafs's own, never the app's "doesn't allow this": "tafs doesn't do this step with Stripe. Nothing was sent, and signing in again won't change it." (`step_connection_why_not_served`), with the same `next` as an app that lacks the access. It's taken before a retry folds the step away, so
 a later read that went through (the catalog, say) doesn't hide it; a later request for the same server, description, catalog entry or reused grant (or the same app by a known name), or tools set on the same grant (even while they wait for the owner's approval),
 that went through does, and so does any later connection call whose answer shows it `signed_in`, `listed` or
 `connected`, so "couldn't connect" never stands under "signed in" (`Steps.connectedBy`); one showing it failed

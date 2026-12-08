@@ -111,6 +111,12 @@ const BLANK_WAIT_MS = 10_000;
 const NAV_WAIT_MS = 1000;
 const NAV_LOOK_MS = 100;
 const STEP_TIMEOUT_MS = 20_000;
+/**
+ * What a step keeps of planque's wait for the read after its page wait, signing and the relay: a page still loading when only
+ * this is left is read as far as it got (`loaded`), so the step answers while planque still waits for it. A heavy page used to
+ * keep an open past planque's 20 s, and the taf heard "Chrome didn't answer" while the page was there.
+ */
+export const ANSWER_RESERVE_MS = 5_000;
 const FAILURES_TO_PAUSE = 3;
 // A run nobody has sent a step to for this long has ended (its turn is over, a lost close, a call that timed out): it ends as Stop
 // does, its tabs kept. planque keeps a taf's run for the turn's next call only within 2 minutes of the last one (chromeRunIdle), so
@@ -211,7 +217,7 @@ export class Runner {
    * `chrome` is the extension API (a fake in tests); `onChange(state)` hears every change the side panel shows.
    * `sleep` waits, so tests can run without real time.
    */
-  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, onHandAnswer = () => {}, onRunState = () => {}, doneStore = null, panel = null, drawnStore = null, userAgent = globalThis.navigator && globalThis.navigator.userAgent }) {
+  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, looks = null, onHandAnswer = () => {}, onRunState = () => {}, doneStore = null, panel = null, drawnStore = null, userAgent = globalThis.navigator && globalThis.navigator.userAgent }) {
     /** Chrome's own User-Agent, for the KIFF-User rule (`agentUA`). */
     this.userAgent = userAgent;
     this.chrome = chrome;
@@ -224,6 +230,7 @@ export class Runner {
     this.sleep = sleep;
     this.say = say; // the extension's own words (chrome.i18n), for the bar a run shows in its tab
     this.shots = shots; // the picture kept of each act (shot.js); null: none is taken
+    this.looks = looks; // a look planque asks for (look.js); null: this build takes none
     this.onRunState = onRunState; // a run's Pause, Resume or Stop ({run, state, at}), for planque (runstate.js); the service worker signs and keeps it
     this.onHandAnswer = onHandAnswer; // the person's answer to a hand-over, to give planque ({hand, outcome, page}); the service worker signs and keeps it
     this.now = now;
@@ -238,6 +245,7 @@ export class Runner {
     this.fenceIds = new Map(); // tab id → the first of its FENCE_RULES fence rule ids
     this.nextFence = 1;
     this.tails = new Map(); // run id → the step now running, so a run's steps never overlap
+    this.answerBy = new Map(); // run id → when planque stops waiting for the step now running (relay.js `startBy`)
     this.greying = new Map(); // doneKey → the mark of its finished run whose group turns grey after DONE_GRACE_MS (greyLater)
     this.listen();
     // A worker that stopped left its fences in Chrome, a joined tab's among them: every session rule goes now (only this runner adds
@@ -447,8 +455,8 @@ export class Runner {
    * priority order, the highest winning (0.2.19):
    *   1. block every page and frame;
    *   2. allow the grant's sites, as `refuseURL` takes them (`fenceDomains`: one site each, never a local name or an address);
-   *   3. block the sensitive ones: `SENSITIVE.sites` by domain, and any host with a label that names a bank, a government or a
-   *      health account (`SENSITIVE_LABELS_URLS`, the same words `sensitive()` tests, over a few patterns Chrome can hold);
+   *   3. block the sensitive ones: `SENSITIVE.sites` by domain, and any host with a label that names a bank or adult content
+   *      (`SENSITIVE_LABELS_URLS`, the same words `sensitive()` tests, over a few patterns Chrome can hold);
    *   4. allow the sensitive sites the phone allowed by name, only within the grant's;
    *   5. block Chrome's own pages and the Web Store, which no grant opens, plain http, and any address with user info
    *      (`x@` before the host), which `refuseURL` refuses outright.
@@ -651,11 +659,15 @@ export class Runner {
     const live = [...this.runs.values()].filter((r) => !r.stopped && r.tab != null);
     const want = new Map();
     if (live.length) {
+      // A tab a finished run left (its "· done" group) shows no run's bar: under another run's Pause and Stop, it read as if the
+      // run it showed were still working there.
+      const left = new Set(Object.values(await this.doneTabs()).flatMap((d) => (d && d.tabs ? d.tabs : []).map((t) => (typeof t === "number" ? t : t.id))));
       const wins = await (async () => this.chrome.windows.getAll({ windowTypes: ["normal"] }))().catch(() => []);
       for (const w of wins || []) {
         const [tab] = await (async () => this.chrome.tabs.query({ active: true, windowId: w.id }))().catch(() => []);
         if (!tab || typeof tab.id !== "number" || !/^https:\/\//.test(tab.url || "")) continue;
         const own = this.runOfTab(tab.id);
+        if (!own && left.has(tab.id)) continue;
         const run = own && !own.stopped ? own : live[0];
         want.set(tab.id, this.barState(run, run.tabs.has(tab.id)));
       }
@@ -909,10 +921,18 @@ export class Runner {
     await this.closeDone(key, true);
     const done = await this.doneTabs();
     const tabs = [];
+    const blank = [];
     for (const id of run.tabs) {
-      const url = ((await this.chrome.tabs.get(id).catch(() => null)) || {}).url || null;
-      tabs.push(run.joined.has(id) ? { id, url, joined: true } : { id, url });
+      const tab = (await this.chrome.tabs.get(id).catch(() => null)) || {};
+      const url = tab.url || null;
+      // A tab of the run's own that never got past its blank page shows the person nothing the taf did: it closes with the run,
+      // rather than stay in the "· done" group, loading nothing. One whose first page is still loading (Chrome's `pendingUrl`)
+      // stays: the person sees the page the taf opened.
+      const loading = tab.pendingUrl && !isBlank(tab.pendingUrl);
+      if (!run.joined.has(id) && (url == null || isBlank(url)) && !loading) blank.push(id);
+      else tabs.push(run.joined.has(id) ? { id, url, joined: true } : { id, url });
     }
+    if (blank.length) await Promise.resolve(this.chrome.tabs.remove(blank)).catch(() => {});
     done[key] = { name: run.taf || "taf", tabs, window: run.ownWindow && run.windowId != null ? run.windowId : null, group: run.groupId ?? null };
     if (this.doneStore) await this.doneStore.set(done);
   }
@@ -1010,7 +1030,7 @@ export class Runner {
     const mine = prior.then(() =>
       startBy != null && this.now() > startBy
         ? { error: { code: "step_expired", detail: "its turn came after planque stopped waiting: another step of this run was running" } }
-        : this.handleOne(step));
+        : this.handleOne(step, startBy));
     const tail = mine.catch(() => {});
     this.tails.set(step.run, tail);
     tail.then(() => {
@@ -1019,8 +1039,14 @@ export class Runner {
     return mine;
   }
 
-  async handleOne(step) {
-    const out = await this.handleStep(step);
+  async handleOne(step, startBy = null) {
+    if (startBy != null) this.answerBy.set(step.run, startBy);
+    let out;
+    try {
+      out = await this.handleStep(step);
+    } finally {
+      this.answerBy.delete(step.run);
+    }
     const run = this.runs.get(step.run);
     if (run) run.at = this.now();
     return out;
@@ -1146,17 +1172,19 @@ export class Runner {
   async dispatchStep(run, step) {
     // The person moved the tab the run was working in (one of theirs it joined, or one of its own): nothing of that page is the
     // run's. Its next read, act or hand-over is refused, until it opens a page, in a tab of its own.
-    if (run.taken.size && ["read", "act", "hand", "read_page", "find", "view"].includes(step.op)) return { error: { code: "given_back" } };
+    if (run.taken.size && ["read", "act", "hand", "read_page", "find", "view", "look"].includes(step.op)) return { error: { code: "given_back" } };
     // A step handed to the person is theirs until Done, Not now or its 30 minutes: the run reads, looks at, opens and acts on
     // nothing meanwhile, so what they type (a card's expiry and code that a checkout mirrors as text included) is never read.
     // A new hand-over (it ends the open one) and close still go.
-    if (this.handOpen(run) && ["open", "read", "act", "read_page", "find", "view"].includes(step.op)) return { error: { code: "hand_open" } };
+    if (this.handOpen(run) && ["open", "read", "act", "read_page", "find", "view", "look"].includes(step.op)) return { error: { code: "hand_open" } };
     // After the person's Done answered a page's facts only, the page may still show what they typed (a card preview's expiry
     // and code, as page text): while the tab is still at that address, a read answers the checkout's facts only, and a
     // structured read, a find or a look is refused (`payment_page`), whatever the page looks like now. Only an open, or a read
     // that worked of another address (the shop's confirmation), ends it; a read that fails keeps it.
     if (run.handedPayment) {
       if (step.op === "open") run.handedPayment = null;
+      // A look while the page may show what the person typed for a payment: never.
+      else if (step.op === "look") return { error: { code: "payment_page" } };
       else if (["read", "read_page", "find", "view"].includes(step.op)) {
         let out = null;
         try {
@@ -1203,6 +1231,8 @@ export class Runner {
         return this.readTree(run, { find: step.query });
       case "view":
         return this.view(run, step);
+      case "look":
+        return this.look(run, step);
       case "close":
         run.stopped = true;
         await this.closeRun(run, false);
@@ -1284,7 +1314,7 @@ export class Runner {
     try {
       // Without what is in the fields, and without the text of an editable region: what the person typed is not the taf's.
       run.handedOver = true; // every structured read from now on leaves editables out
-      const read = await this.read(run, 0, { withoutEditable: true });
+      const read = await this.read(run, 0, { withoutEditable: true, ran: true });
       // On a page that takes a payment, only the checkout's facts go back: no text at all, since a card preview can redraw what
       // the person typed (the expiry, the security code) as the page's own text. That's a checkout read, a payment frame, a
       // card field on the page itself (a checkout with no single total still has one), or a hand-over that began on any of those.
@@ -1585,8 +1615,13 @@ export class Runner {
    */
   async loaded(tabId, from) {
     const c = this.chrome;
+    // The wait ends early for a run that's paused or stopped, and once only ANSWER_RESERVE_MS of planque's wait is left.
+    const run = this.runOfTab(tabId);
+    const by = run ? this.answerBy.get(run.id) : undefined;
+    const over = () => !!(run && (run.paused || run.stopped)) || (by != null && this.now() > by - ANSWER_RESERVE_MS);
     if (from !== undefined) {
       for (let waited = 0; waited < NAV_WAIT_MS; waited += NAV_LOOK_MS) {
+        if (over()) break;
         const now = await c.tabs.get(tabId).catch(() => null);
         if (!now || now.status !== "complete" || (now.url || "") !== from) break;
         await this.sleep(NAV_LOOK_MS);
@@ -1596,7 +1631,7 @@ export class Runner {
     for (;;) {
       const tab = await c.tabs.get(tabId);
       if (tab.status === "complete") break;
-      if (Date.now() - started > LOAD_TIMEOUT_MS) break;
+      if (Date.now() - started > LOAD_TIMEOUT_MS || over()) break;
       await this.sleep(200);
     }
     await this.sleep(SETTLE_MS);
@@ -1624,7 +1659,23 @@ export class Runner {
     return res && res.result;
   }
 
+  /**
+   * A Stop, or a Pause (the person's own click or key in the tab, or their Pause), that came while a step loaded its page: the
+   * step says so at once, in the run's own words, and the taf waits for Resume. Read on, it would answer a page the person had
+   * taken over. That's for the steps that change nothing (open, read, read_page, find): tried again on Resume, they do the same.
+   * Not after an act, a back or a view act (or the person's own Done on a hand-over): its effect happened, and a pause answer
+   * would tell planque it didn't (chromeNotRun), so a taf could click, go back or sort again; it answers the page as it is.
+   */
+  heldNow(run, ran) {
+    if (ran) return null;
+    if (run.stopped) return { error: { code: "stopped" } };
+    if (run.paused) return { error: { code: PAUSE_CODES[run.paused] || "paused_by_owner" } };
+    return null;
+  }
+
   async read(run, offset = 0, opts = {}) {
+    const held = this.heldNow(run, opts.ran);
+    if (held) return held;
     if (run.tab == null) return { error: { code: "no_page" } };
     const tab = await this.chrome.tabs.get(run.tab);
     const refused = refuseURL(tab.url || "", run.sites, run.allowed);
@@ -1665,6 +1716,21 @@ export class Runner {
     run.pages.set(page.read_id, page);
     if (run.pages.size > 20) run.pages.delete(run.pages.keys().next().value);
     return { page };
+  }
+
+  /**
+   * A look (look.js): the run's page as a picture, once, for the step planque sent after the call's read. A build without looks
+   * refuses the op as one it doesn't take. A run with no page has nothing to look at.
+   */
+  async look(run, step) {
+    if (!this.looks) return { error: { code: "bad_step", detail: "look" } };
+    if (run.tab == null) return { error: { code: "no_page" } };
+    // `ref`, when sent, is a field, control or link of the latest read (planque's look takes the same refs).
+    if (step.ref !== undefined && (typeof step.ref !== "string" || !/^[fcl][0-9]{1,6}$/.test(step.ref))) return { error: { code: "bad_step", detail: "ref" } };
+    const got = await this.looks.take({ tabId: run.tab, windowId: run.windowId, stepId: step.id, ref: step.ref, lookKey: step.look_key });
+    if (got.error) return { error: got.error };
+    // The answer goes in the signed `page`, where planque reads it: {look: why} or {look: "", sha256, url}.
+    return { page: got };
   }
 
   /**
@@ -1711,7 +1777,7 @@ export class Runner {
     } finally {
       run.backing = null;
     }
-    return this.read(run);
+    return this.read(run, 0, { ran: true });
   }
 
   async act(run, step) {
@@ -1771,7 +1837,7 @@ export class Runner {
       run.stepping = null;
       run.stepError = null;
     }
-    return this.read(run);
+    return this.read(run, 0, { ran: true });
   }
 
   /**
@@ -1779,6 +1845,8 @@ export class Runner {
    * `{find}`. Checked as a read is: a tab, on the run's sites, still the run's. The latest is kept for a view act.
    */
   async readTree(run, o) {
+    const held = this.heldNow(run, o.ran);
+    if (held) return held;
     if (run.tab == null) return { error: { code: "no_page" } };
     const tab = await this.chrome.tabs.get(run.tab);
     const refused = refuseURL(tab.url || "", run.sites, run.allowed);
@@ -1880,7 +1948,7 @@ export class Runner {
       const after = await this.chrome.tabs.get(tabId).catch(() => null);
       const moved = !!after && !sameAddress(after.url || "", before.url || "");
       if (moved && v.kind !== "link" && cartPath(after.url || "")) return { error: { code: "refused_word" } };
-      const read = await this.readTree(run, {});
+      const read = await this.readTree(run, { ran: true });
       if (sent) return { error: { code: "sent_data" } };
       if (read.error) return read;
       return { page: { ...read.page, in_address: moved } };

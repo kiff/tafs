@@ -1,0 +1,90 @@
+{
+  "about": "GET /v1/tafs/{id}/cases/{case}: a paired sender's thread with the taf's held draft, its reason and the actions allowed now (signed marks the ones the route takes a device signature or a passkey for). text_sha256 lists texts with the lowercase hex SHA-256 of their exact UTF-8 bytes, as Send and Reply myself must name it. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "case": {
+      "id": "c-pbGMGyQJiKEpS3LIJU8n9X",
+      "door": "email",
+      "app": "email",
+      "label": "Email",
+      "from": "ben@partner.example",
+      "name": "Ben",
+      "subject": "Order 4471",
+      "status": "waiting_on_you",
+      "proposal": {
+        "kind": "draft",
+        "reason": {
+          "by": "taf",
+          "label": "Note from Refunds",
+          "text": "Ben was charged twice for order 4471."
+        },
+        "draft": {
+          "to": "ben@partner.example",
+          "name": "Ben",
+          "subject": "Re: Order 4471",
+          "text": "Refunded the duplicate $180 on order 4471.",
+          "text_sha256": "0f539a06bad8e35519a74a31e60ef5921f9d0a03a52279bdf0db0c9dff14af9d"
+        }
+      },
+      "at": "2026-10-24T09:00:00.000Z",
+      "messages": [
+        {
+          "id": "vj3ZOvPh1DZ1ctMm",
+          "dir": "in",
+          "from": "ben@partner.example",
+          "to": "refunds@tafs.example",
+          "subject": "Order 4471",
+          "text": "Please refund order 4471, charged twice.",
+          "attachments": 0,
+          "proof": "pass",
+          "at": "2026-10-24T09:00:00.000Z",
+          "run": "run2",
+          "name": "Ben"
+        }
+      ],
+      "actions": [
+        {
+          "id": "send",
+          "label": "Send",
+          "signed": true,
+          "prompt": "Send this reply to Ben (ben@partner.example)"
+        },
+        {
+          "id": "edit",
+          "label": "Edit"
+        },
+        {
+          "id": "reply_myself",
+          "label": "Reply myself",
+          "signed": true,
+          "prompt": "Send this reply to Ben (ben@partner.example)"
+        },
+        {
+          "id": "close",
+          "label": "Close"
+        }
+      ]
+    },
+    "text_sha256": [
+      {
+        "text": "Refunded.",
+        "text_sha256": "d8e8fd56ef180afc6ad0463af170fdef44ae2561d4f9637f52484031ae3b9191"
+      },
+      {
+        "text": "Refunded. ",
+        "text_sha256": "e15cffb27375fe894d451cf68b0cba418fcadd7abfad7f433ecf7d813ed058a0"
+      },
+      {
+        "text": "Refunded.\r\nThanks",
+        "text_sha256": "5c5f46ddab235079f48749fae15d44e781522f444bf2827201a7b7b0834274c0"
+      },
+      {
+        "text": "Refunded.\nThanks",
+        "text_sha256": "10e25314da5902654de9572ac99b2d06b831ff00a14420910fc90a56138722ad"
+      },
+      {
+        "text": "Remboursé — merci",
+        "text_sha256": "7716be7940721504c68a1afacf8150f72c31fb89ebb26c92bd80d9cfcdb9341e"
+      }
+    ]
+  }
+}

@@ -35,6 +35,12 @@ class TafsApplication : Application() {
     bot.tafs.app.design.AppLocale.carryOver(this)
     // The words, in the language Android resolved for tafs, before anything is shown (docs/languages.md).
     bot.tafs.app.model.Res.install(bot.tafs.app.design.AndroidWords(this))
+    // The country a short currency symbol counts for: the app locale's, else the device's (a language picked in tafs often has none).
+    bot.tafs.watchlink.Amounts.region = {
+      java.util.Locale.getDefault().country.ifEmpty { android.content.res.Resources.getSystem().configuration.locales[0].country }
+    }
+    // The platform's currency data the watch relay strips amounts with, read once in the background.
+    java.util.concurrent.ForkJoinPool.commonPool().execute { runCatching { bot.tafs.watchlink.Amounts.warmUp() } }
     // The lines that name this device say tablet on a large screen, as Android's own sw600dp does.
     bot.tafs.app.model.ThisDevice.tablet = resources.configuration.smallestScreenWidthDp >= 600
     // Times of day follow the device's 12- or 24-hour clock, as the chat's stamps do (kiff/tafs#2195).
@@ -118,6 +124,8 @@ class TafsApplication : Application() {
       // question itself is asked in the app, behind the phone's lock, never in the notification. The ask is kept, so a process
       // the system ends before the person opens tafs still asks it.
       model.watchSignInKeep = bot.tafs.app.app.PreferencesWatchSignInKeep(this)
+      // A voice call's microphone and speaker (docs/voice.md).
+      model.voiceAudio = { bot.tafs.app.kiff.AndroidVoiceAudio(this) }
       model.watchSignInAsked = { watchSignInNotice() }
       // Their answer goes to the watch, for that ask alone.
       model.watchSignInAnswered = { ask, allowed, mark ->

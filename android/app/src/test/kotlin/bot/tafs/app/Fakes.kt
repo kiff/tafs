@@ -102,6 +102,10 @@ class FakeTransport : Transport {
   /** Requests to [key] wait, unanswered, until [release]: as a slow upload. */
   fun hold(key: String) = synchronized(this) { held[key] = kotlinx.coroutines.CompletableDeferred() }
 
+  /** Requests to [key] block their thread for [ms] before answering, as a slow network's blocking read does: no cancelling it. */
+  fun blockFor(key: String, ms: Long) = synchronized(this) { blocked[key] = ms }
+  private val blocked = mutableMapOf<String, Long>()
+
   fun release(key: String) = synchronized(this) { held.remove(key) }?.complete(Unit)
 
   private val heldOnce = mutableMapOf<String, kotlinx.coroutines.CompletableDeferred<Unit>>()
@@ -114,6 +118,7 @@ class FakeTransport : Transport {
 
   override suspend fun send(request: HttpRequest): HttpResponse {
     synchronized(this) { heldOnce.remove(key(request)) ?: held[key(request)] }?.await()
+    synchronized(this) { blocked[key(request)] }?.let { Thread.sleep(it) }
     val next = synchronized(this) {
       synchronized(log) { log += request }
       val key = key(request)

@@ -14,7 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -111,9 +111,10 @@ fun ChromesSheet(
   LaunchedEffect(Unit) { refresh() }
   // What a scanned or typed code led to: the match question, or the line that says why not. The model decides; this draws.
   suspend fun claim(text: String, wasTyped: Boolean) {
-    line = null
+    // A scanned code keeps "Code read" on screen while it's checked; the outcome replaces it.
+    if (wasTyped) line = null
     when (val outcome = claimQr(text, wasTyped)) {
-      is AppModel.ChromeQrOutcome.Claimed -> { matching = outcome.claimed; typing = false; typed = "" }
+      is AppModel.ChromeQrOutcome.Claimed -> { line = null; matching = outcome.claimed; typing = false; typed = "" }
       AppModel.ChromeQrOutcome.NotACode -> line = if (wasTyped) Words.Chrome.pairTypeBody else Words.Chrome.pairProofFailed
       AppModel.ChromeQrOutcome.Gone -> line = Words.Chrome.pairCodeGone
       AppModel.ChromeQrOutcome.ProofFailed -> line = Words.Chrome.pairProofFailed
@@ -302,7 +303,16 @@ fun ChromesSheet(
                       typing = true
                       null
                     }
-                    if (text != null) claim(text, wasTyped = false)
+                    when {
+                      text == null -> Unit
+                      // The scanner came back with no text: said at once, never a scan that does nothing.
+                      text.isEmpty() -> line = Words.Chrome.pairNoCodeRead
+                      else -> {
+                        // Read: said at once, while the Chrome behind it is checked, then the match question or why not.
+                        line = Words.Chrome.pairCodeRead
+                        claim(text, wasTyped = false)
+                      }
+                    }
                     busy = false
                   }
                 }.padding(horizontal = 4.dp, vertical = 10.dp),

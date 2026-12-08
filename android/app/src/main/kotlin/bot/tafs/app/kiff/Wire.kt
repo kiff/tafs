@@ -352,7 +352,13 @@ data class Home(
   @SerialName("coach_waiting") val coachWaiting: List<CoachWaiting>? = null,
   /** "Set all aside", when two or more Coach chats wait: drawn only when sent. */
   @SerialName("coach_waiting_clear") val coachWaitingClear: CoachWaitingClear? = null,
+  /** How every app moves the mascot (`look.mascot_motion`), so it changes without a release; absent from a tafs cloud from before it. */
+  val look: HomeLook? = null,
 )
+
+/** Home's `look`: `mascot_motion` is `simple`, `rich` or `still`, read through [bot.tafs.app.design.MascotMotion.of]. */
+@Serializable
+data class HomeLook(@SerialName("mascot_motion") val mascotMotion: String? = null)
 
 /**
  * A Coach chat paused on a card its person answers, as tafs cloud lists it: the chat to open and tafs cloud's words for the row
@@ -536,6 +542,8 @@ data class WireThread(
   val items: List<JsonElement>? = null,
   /** What tafs cloud holds of the person's words (docs/chat.md): read apart, so one the app can't read leaves the thread as it is. */
   val steering: JsonElement? = null,
+  /** Each run's result card (docs/api.md, "A run's result"), each read apart: one the app can't read is left out. */
+  val results: List<JsonElement>? = null,
 )
 
 /** What tafs cloud says of a message it took: the chat it went into. */
@@ -714,6 +722,19 @@ data class CardException(
   val reason: String? = null,
   /** KIFF's own words for why it's held, in the amount's unit: "$60 is over the $50 limit for one call". */
   @SerialName("reason_text") val reasonText: String? = null,
+  /**
+   * KIFF's held words, as sent (held_words.go): what the call is (`summary`), each argument written out in full (`details`, one line
+   * each, the recipient among them) and the money (`amount_text`). Read as JSON, so one that doesn't read leaves the call listed but
+   * not approvable ([KiffMapping.held]), never unlisted.
+   */
+  val summary: JsonElement? = null,
+  val details: JsonElement? = null,
+  val amount: JsonElement? = null,
+  @SerialName("amount_text") val amountText: JsonElement? = null,
+  /** KIFF couldn't read the held gateway call's arguments: nobody can see what it would send. */
+  @SerialName("arguments_unavailable") val argumentsUnavailable: JsonElement? = null,
+  /** KIFF sent `arguments` that aren't an object, so there are none to write out ([KiffClient.heldCalls] reads it apart). */
+  @kotlinx.serialization.Transient val argumentsUnread: Boolean = false,
   /** The units the held action declares for its parameters; absent for a bare number. */
   @SerialName("parameter_units") val parameterUnits: Map<String, ParameterUnit>? = null,
   @SerialName("units_unavailable") val unitsUnavailable: Boolean? = null,
@@ -737,9 +758,9 @@ data class CardException(
    * reason. The taf's words, from text a customer wrote: never signed, never used to decide, and never in place of KIFF's amount,
    * rule or action.
    */
-  @SerialName("taf_reason") val tafReason: String? = null,
+  @SerialName("taf_reason") @Serializable(with = TafWords::class) val tafReason: String? = null,
   /** What the call is on, in the taf's words (its `kiff_about`): a business reference only, such as "Order 1042". As [tafReason]. */
-  @SerialName("taf_about") val tafAbout: String? = null,
+  @SerialName("taf_about") @Serializable(with = TafWords::class) val tafAbout: String? = null,
   /**
    * A held step in the owner's own Chrome (docs/chrome.md, "The phone approval card"): what planque read of the page the step was
    * built on, masked, kept by KIFF on the hold. Absent for any other hold, and until KIFF carries it: the card is then as any hold.
@@ -762,6 +783,18 @@ data class CardException(
    */
   val mail: JsonElement? = null,
 )
+
+/** The taf's own words on a hold (`taf_reason`, `taf_about`): text, or none when they aren't text. They count neither way. */
+object TafWords : kotlinx.serialization.KSerializer<String?> {
+  override val descriptor = JsonElement.serializer().descriptor
+
+  override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): String? =
+    ((decoder as kotlinx.serialization.json.JsonDecoder).decodeJsonElement() as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
+
+  override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: String?) {
+    (encoder as kotlinx.serialization.json.JsonEncoder).encodeJsonElement(value?.let { kotlinx.serialization.json.JsonPrimitive(it) } ?: kotlinx.serialization.json.JsonNull)
+  }
+}
 
 /**
  * A held call's `browser` block, read so one bad block never hides the account's other held calls. Whether it asks for a fill
@@ -846,6 +879,12 @@ data class HeldChrome(val id: String = "", val name: String = "")
 
 @Serializable
 data class CardExceptions(val exceptions: List<CardException> = emptyList())
+
+/**
+ * KIFF's held calls as the phone read them, each on its own: [exceptions] every one that reads, and [unread] how many KIFF listed
+ * that couldn't be read. One that can't be read never hides the others or stops the account's read.
+ */
+data class HeldRead(val exceptions: List<CardException>, val unread: Int = 0)
 
 // MARK: KIFF's activity
 

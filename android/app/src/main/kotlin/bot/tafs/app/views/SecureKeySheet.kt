@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -162,7 +162,7 @@ fun SecureKeyContent(
   // Details, collapsed: the technical lines and the connection server's own words, verbatim.
   sheet.details?.let { details ->
     Text(
-      (if (detailsOpen) "▾ " else "▸ ") + details.title,
+      bot.tafs.app.design.disclosure(detailsOpen) + details.title,
       style = scaled(14, FontWeight.SemiBold, Theme.soft),
       modifier = Modifier.heightIn(min = 44.dp).tapping { detailsOpen = !detailsOpen }.padding(top = 10.dp),
     )

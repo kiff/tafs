@@ -154,6 +154,9 @@
       "text": 2000,
       "trial_idle_days": 7
     },
+    "look": {
+      "mascot_motion": "simple"
+    },
     "needs_you": {
       "count": 0,
       "words": "Nothing needs you."

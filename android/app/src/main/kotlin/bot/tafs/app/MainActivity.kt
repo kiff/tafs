@@ -41,7 +41,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -69,6 +69,7 @@ import bot.tafs.app.signing.Biometry
 import bot.tafs.app.views.AccountActions
 import bot.tafs.app.views.BriefActions
 import bot.tafs.app.views.BriefTab
+import bot.tafs.app.views.RunWatchActions
 import bot.tafs.app.views.Beside
 import bot.tafs.app.views.TabletSidebar
 import bot.tafs.app.views.CoachActions
@@ -154,6 +155,8 @@ class MainActivity : FragmentActivity() {
     // The words in this screen's language, which follows the app's own when the person picked one: a language changed while
     // the app was away recreates the screen, and with it this (docs/languages.md).
     bot.tafs.app.model.Res.install(bot.tafs.app.design.AndroidWords.of(this))
+    // tafs cloud's lines come in the language a request names: after a change, they're read again in this one.
+    app.model.screenLanguage(bot.tafs.app.model.Res.language)
     // The app's taps, behind Haptics in Settings: on this window (docs/android-app.md, "Haptics").
     bot.tafs.app.design.Haptics.load(this)
     bot.tafs.app.design.Haptics.performer = bot.tafs.app.design.Haptics.on(window.decorView)
@@ -393,7 +396,12 @@ fun RootView(model: AppModel) {
         onSignIn = { signingIn = true },
         onSample = model::startSample,
         // The new onboarding (docs/onboarding.md, off): Continue signs in inside tafs, then the celebration.
-        signInInApp = { shown -> model.signInInApp(shown ?: model.appTermsVersion()); celebrating = true },
+        // Celebrating from the start, so the sheet comes as soon as the session is taken (state.signedIn), not after the account's
+        // whole load, which signInInApp waits for; a sign-in that fails ends it.
+        signInInApp = { shown ->
+          celebrating = true
+          try { model.signInInApp(shown ?: model.appTermsVersion()) } catch (e: Throwable) { if (!model.state.value.signedIn) celebrating = false; throw e }
+        },
         termsVersion = model::appTermsVersion,
         onSignInWithPhone = if (bot.tafs.app.views.offersPairSignIn(bot.tafs.app.model.ThisDevice.tablet)) ({ version ->
           phoneTerms = version
@@ -452,7 +460,13 @@ fun RootView(model: AppModel) {
     model, onClose = { signingInWithPhone = false; phoneTerms = null }, phoneOnly = true,
     termsVersion = phoneTerms, onTermsChanged = { phoneTermsChanged += 1 },
   )
-  if (celebrating && state.signedIn) bot.tafs.app.views.InAppSignedIn(onGo = { celebrating = false })
+  // Signed in inside tafs: the celebration only when tafs cloud says it's this person's first (docs/onboarding.md).
+  val welcome by model.welcome.collectAsState()
+  LaunchedEffect(celebrating, state.signedIn, welcome) { if (celebrating && state.signedIn && welcome == AppModel.Welcome.Unread) model.loadWelcome() }
+  LaunchedEffect(celebrating, welcome) { if (celebrating && welcome == AppModel.Welcome.Skip) celebrating = false }
+  if (celebrating && state.signedIn && welcome == AppModel.Welcome.Show) {
+    bot.tafs.app.views.InAppSignedIn(onGo = { model.welcomeSeen(); celebrating = false })
+  }
   // A version a plain tap installs (tafs cloud's `change`): what it changes and its note, with Install and Cancel, no fingerprint.
   // Dismissed any other way, it's Cancel, and the switch it began is dropped.
   val tapInstall by model.tapInstall.collectAsState()
@@ -567,6 +581,9 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val goBacks by model.goBacks.collectAsState()
   val scope = rememberCoroutineScope()
   var tab by rememberSaveable { mutableStateOf(Tab.Tafs) }
+  val heldUnread by model.heldUnread.collectAsState()
+  // Needs you is read again each time it opens, so a call KIFF held since the last read shows there (docs/approvals.md).
+  LaunchedEffect(tab) { if (tab == Tab.NeedsYou && model.state.value.mode == Mode.kiff) model.refresh() }
   // The taf open on the Tafs tab: the screens inside a tab keep its bar, as a navigation stack does.
   var openTaf by rememberSaveable { mutableStateOf<String?>(null) }
   // On a tablet with nothing picked, the taf being removed: the pane beside the list stays on it, rather than following the list's
@@ -690,6 +707,9 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       answer = { taf, knock, action, say -> model.answerKnock(taf, knock, action, say) },
       sendReply = model::sendHeldReply,
       discardReply = model::discardHeldReply,
+      openCase = model::openCase,
+      closeCase = model::closeCase,
+      actOnCase = model::actOnCase,
       answerUnanswered = model::answerUnanswered,
       ignoreUnanswered = model::ignoreUnanswered,
       // Connect an app, for a writer the taf couldn't answer because an app isn't connected: the account's Connect apps.
@@ -763,6 +783,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   }
   val actions = remember(model) {
     TafActions(
+      voice = model.voice,
+      runWatch = RunWatchActions(start = model::startRunWatch, frame = model::runWatchFrame),
       answer = { call, answer -> model.answer(call, answer) },
       togglePause = model::togglePause,
       revoke = model::revoke,
@@ -787,6 +809,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       routeLeft = model::routeLeft,
       loadReport = model::loadReport,
       loadWork = model::loadWork,
+      loadItems = model::loadItems,
       setDraft = model::setDraft,
       sendAgain = model::sendAgain,
       askCoachAbout = model::askCoachAbout,
@@ -820,6 +843,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         rereadThread = model::retryCards,
         loadKnob = model::loadKnob,
         confirmKnob = model::confirmKnobChange,
+        approveEvent = model::approveKnobEvent,
         approveDrive = model::approveDrive,
         turnOnAlerts = { scope.launch { model.turnOnAlertsFromOffer() } },
         notNowAlerts = model::notNowAlertsOffer,
@@ -978,7 +1002,16 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   }
   // Files reaches Account, a taf's page and a taf's chat through LocalFiles: null, and nothing of it drawn, with its switch off.
   // The watch's days reach Coach's earlier conversations the same way, through LocalWatchDays.
-  androidx.compose.runtime.CompositionLocalProvider(bot.tafs.app.views.LocalFiles provides files, bot.tafs.app.views.LocalWatchDays provides watchDays) {
+  // A taf's run result cards reach its chat through LocalChatResults, and the phone's own voice reads them through LocalReadAloud.
+  val chatResults by model.chatResults.collectAsState()
+  // A taf's items reach its Activity through LocalTafItems.
+  val tafItems by model.tafItems.collectAsState()
+  val readAloud = bot.tafs.app.views.rememberReadAloud(bot.tafs.app.model.Res.locale)
+  androidx.compose.runtime.CompositionLocalProvider(
+    bot.tafs.app.views.LocalFiles provides files, bot.tafs.app.views.LocalWatchDays provides watchDays,
+    bot.tafs.app.views.LocalChatResults provides chatResults, bot.tafs.app.views.LocalReadAloud provides readAloud,
+    bot.tafs.app.views.LocalTafItems provides tafItems,
+  ) {
   Box(Modifier.fillMaxSize()) {
   Row(Modifier.fillMaxSize().background(Theme.background).imePadding()) {
     // Landscape and tablets: one sidebar for the whole app, as the iPad's (docs/android-app.md, Tablets); folded away, the
@@ -1129,7 +1162,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         }
         // "Your brief" in Needs you's place once tafs cloud sends one (Missions design v2.1); Needs you, as today, otherwise.
         Tab.NeedsYou -> BriefTab(state, briefActions, onAnswerHold = { call, answer -> model.answer(call, answer) }) {
-          NeedsYouView(state, onAnswer = { call, answer -> model.answer(call, answer) }, onRefresh = { model.refresh() }, onAnswerUnsure = { call, happened -> model.answerDidThisHappen(call, happened) }, onCheckUnsure = { model.checkDidThisHappen(it) }, onOpenCoach = if (state.mode == Mode.kiff && state.mayUseCoach) ({ w -> scope.launch { model.openWaitingCoach(w) } }) else null, onSetAside = if (state.mode == Mode.kiff) model::startSetAsideCoach else null,
+          NeedsYouView(state, onAnswer = { call, answer -> model.answer(call, answer) }, onRefresh = { model.refresh() }, heldUnread = heldUnread, onAnswerUnsure = { call, happened -> model.answerDidThisHappen(call, happened) }, onCheckUnsure = { model.checkDidThisHappen(it) }, onOpenCoach = if (state.mode == Mode.kiff && state.mayUseCoach) ({ w -> scope.launch { model.openWaitingCoach(w) } }) else null, onSetAside = if (state.mode == Mode.kiff) model::startSetAsideCoach else null,
             // A taf with knocks opens on Activity, where they're answered, as a knock's alert opens it.
             onOpenKnocks = if (state.mode == Mode.kiff) ({ id -> tab = Tab.Tafs; showingSettings = false; coachOpen = false; openTaf = id; openOnActivity = id }) else null,
             onYourTurn = if (state.mode == Mode.kiff) ({ turn, open -> scope.launch { if (open) model.openYourTurn(turn) else model.declineYourTurn(turn) } }) else null,
@@ -1172,6 +1205,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         onLoadAIConsent = { scope.launch { model.loadAIConsent() } },
         onAllowAI = { scope.launch { model.allowAI() } },
         onWithdrawAI = { scope.launch { model.withdrawAI() } },
+        voice = model.voice,
         onOpenAlertTaf = { cloudId ->
           state.tafs.firstOrNull { it.cloudId == cloudId }?.let {
             showingSettings = false; tab = Tab.Tafs; coachOpen = false; openTaf = it.id
@@ -1437,8 +1471,11 @@ internal fun TabBar(tab: Tab, state: bot.tafs.app.app.AppState, onTab: (Tab) -> 
 private fun FoldHandle(folded: Boolean, onToggle: () -> Unit) {
   Box(Modifier.width(24.dp).fillMaxHeight()) {
     Box(Modifier.align(Alignment.Center).width(1.dp).fillMaxHeight().background(Theme.line))
-    Text(
-      if (folded) "›" else "‹",
+    bot.tafs.app.design.Caret(
+      // Folded, it points the way the list comes back out; open, back towards the start it folds to.
+      (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl).let { rtl ->
+        if (folded) bot.tafs.app.design.Directions.forward(rtl) else bot.tafs.app.design.Directions.back(rtl)
+      },
       style = scaled(18, androidx.compose.ui.text.font.FontWeight.SemiBold, Theme.dim),
       modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp).size(24.dp, 44.dp)
         .clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).background(Theme.panel)

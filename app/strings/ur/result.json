@@ -1,0 +1,19 @@
+{
+  "result.in_chat_as_file": "یہ taf کی چیٹ میں فائل کی صورت میں ہے۔",
+  "result.items": {
+    "one": "{count} آئٹم",
+    "other": "{count} آئٹمز"
+  },
+  "result.kind.file": "فائل",
+  "result.kind.list": "فہرست",
+  "result.kind.summary": "خلاصہ",
+  "result.kind.table": "جدول",
+  "result.read_aloud": "بلند آواز میں پڑھیں",
+  "result.reading": "پڑھا جا رہا ہے…",
+  "result.rows": {
+    "one": "{count} قطار",
+    "other": "{count} قطاریں"
+  },
+  "result.want_more": "مزید سننا چاہیں گے؟",
+  "result.want_to_hear": "سننا چاہیں گے؟"
+}

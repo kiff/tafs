@@ -1,0 +1,6 @@
+Ce que fait tafs :
+• Coach construit un taf, un agent IA, pour une tâche que vous décrivez.
+• Chaque taf travaille avec une Card que vous signez. Tout ce qui est important attend votre oui, avec votre empreinte ou votre visage.
+• Bloquer arrête un taf, ou tous.
+Nouveau :
+• Avant de relever le plafond de dépenses, vous voyez toujours le plafond actuel.

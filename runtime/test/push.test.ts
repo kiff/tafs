@@ -1,11 +1,12 @@
 import { createHmac, generateKeyPairSync, verify } from "node:crypto";
+import REAL_SESSION_ENDED from "./fixtures/kiff-session-ended-alert.json" with { type: "json" };
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
 import { providerToken } from "../src/cloud/apns.js";
 import { NotPausedYet, type ReadyRun } from "../src/cloud/forward.js";
-import { FORWARD_TRIES, handle, type HTTPEvent, type Slots } from "../src/cloud/handler.js";
-import { changeNotification, type Device, heldWaitsForBrief, sendNotification, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, UNOWNED_DEVICE_DAYS, type Notification, type PushStore, quietFor, receiveAlert, registration, routing, signedByKIFF, silencing } from "../src/cloud/push.js";
+import { FORWARD_TRIES, handle, type HTTPEvent, keepPushAudience, type Slots } from "../src/cloud/handler.js";
+import { changeNotification, type Device, type PushAudience, tellChange, heldWaitsForBrief, sendNotification, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, UNOWNED_DEVICE_DAYS, SESSIONLESS_DEVICE_DAYS, type Notification, type PushStore, inDirectionFor, quietFor, receiveAlert, registration, routing, signedByKIFF, silencing } from "../src/cloud/push.js";
 
 const NOW = new Date("2026-10-15T09:00:00Z");
 const T = Math.floor(NOW.getTime() / 1000);
@@ -118,7 +119,7 @@ function call(method: string, path: string, opts: { body?: string; query?: strin
     tafs: { list: async () => opts.tafs ?? [] },
     apns: opts.apns ?? fakeAPNs(),
     ...(opts.androidPush === undefined ? {} : { androidPush: opts.androidPush }),
-    fetch: kiffMe({ ana: ME, viewer: VIEWER }),
+    fetch: kiffMe({ ana: ME, viewer: VIEWER, phone: { ...ME, session_id: "ses_9" }, odd: { ...ME, session_id: "ses 9; drop" } }),
     now: () => opts.now ?? NOW,
   } as never).then((r) => ({ status: r.statusCode, body: JSON.parse(r.body) as Record<string, unknown> }));
 }
@@ -886,6 +887,66 @@ describe("an Android phone's alerts", () => {
     expect(reconcileDevices([ana, bo], [{ subject: "u_ana", status: "active" }, { subject: "u_bo", status: "removed" }], now)).toEqual({ remove: ["t_bo"], update: [] });
   });
 
+  // "Sign out anyway" (contracts/flows/sign-out.json): the alerts couldn't be taken back, KIFF ended the session, and the
+  // phone kept the account's alerts, since its person is still a member. A row now names its session, and KIFF's signed
+  // session_ended removes exactly that session's rows: the account, the person and the session must all match.
+  it("takes KIFF's session_ended exactly as KIFF sends it", async () => {
+    const push = account();
+    push.devices.set("t_acme", [{ token: TOKEN_A, environment: "production", subject: "u_ana", answers: true, at: "2026-10-15T09:00:00Z", session: "ses_1" }]);
+    const body = JSON.stringify(REAL_SESSION_ENDED);
+    const r = await call("POST", "/v1/kiff/alerts", { body, headers: { "KIFF-Signature": sig(body) }, push });
+    expect(r.body).toEqual({ removed: 1 });
+    expect(push.devices.get("t_acme") ?? []).toEqual([]);
+  });
+
+  it("removes only the rows of a session KIFF says ended, never another person's with the same session id", async () => {
+    const push = account();
+    const row = (token: string, subject: string, session?: string): Device =>
+      ({ token, environment: "production", subject, answers: true, at: "2026-10-15T09:00:00Z", ...(session ? { session } : {}) });
+    push.devices.set("t_acme", [row(TOKEN_A, "u_ana", "ses_1"), row(TOKEN_B, "u_ana", "ses_2"), row("t_bo", "u_bo", "ses_1"), row("t_old", "u_ana")]);
+    const tokens = () => (push.devices.get("t_acme") ?? []).map((d) => d.token);
+    // KIFF's own body (cloud api/internal/alert dispatcher.go buildPayload, kiff.session.ended), with the session swapped in.
+    const ended = (session: unknown, tenant = "t_acme") => JSON.stringify({ ...REAL_SESSION_ENDED, tenant_id: tenant, session });
+    const send = (body: string, signature = sig(body)) => call("POST", "/v1/kiff/alerts", { body, headers: { "KIFF-Signature": signature }, push });
+    // Unsigned, or signed with another secret: refused, nothing removed.
+    expect((await send(ended({ id: "ses_1", subject: "u_ana" }), "t=1,v1=00")).status).toBe(401);
+    expect(tokens()).toEqual([TOKEN_A, TOKEN_B, "t_bo", "t_old"]);
+    // Naming neither its id nor its person: refused.
+    expect((await send(ended({ id: "ses_1" }))).status).toBe(400);
+    expect((await send(ended({ subject: "u_ana" }))).status).toBe(400);
+    // Ana's session 1 ended: her row from it goes; her other phone, Bo's row with the same session id, and her row that
+    // names no session all stay.
+    const r = await send(ended({ id: "ses_1", subject: "u_ana" }));
+    expect(r.body).toEqual({ removed: 1 });
+    expect(tokens()).toEqual([TOKEN_B, "t_bo", "t_old"]);
+    // Sent again: nothing left to remove, and nothing else moves.
+    expect((await send(ended({ id: "ses_1", subject: "u_ana" }))).body).toEqual({ removed: 0 });
+    expect(tokens()).toEqual([TOKEN_B, "t_bo", "t_old"]);
+  });
+
+  // The session a row names is KIFF's own (`session_id` in /v1/me), kept as KIFF gives it: never one that isn't an id.
+  it("keeps the session a phone registered from, as KIFF names it, and replaces it when the phone registers again", async () => {
+    const push = account();
+    const accounts = new Map();
+    const rowOf = () => (push.devices.get("t_acme") ?? []).find((d) => d.token === TOKEN_A);
+    await call("POST", "/v1/push", { body: JSON.stringify({ device_token: TOKEN_A, environment: "production" }), headers: signedIn("phone"), push, accounts });
+    expect(rowOf()?.session).toBe("ses_9");
+    // A session id that isn't one KIFF would give: not kept, and the row names no session.
+    await call("POST", "/v1/push", { body: JSON.stringify({ device_token: TOKEN_A, environment: "production" }), headers: signedIn("odd"), push, accounts });
+    expect(rowOf()).not.toHaveProperty("session");
+    // A KIFF that names no session yet: the row names none, as before.
+    await call("POST", "/v1/push", { body: JSON.stringify({ device_token: TOKEN_A, environment: "production" }), headers: signedIn("ana"), push, accounts });
+    expect(rowOf()).not.toHaveProperty("session");
+  });
+
+  it("drops a person's row that names no session once it hasn't registered in 90 days, and keeps one with a session", () => {
+    expect(SESSIONLESS_DEVICE_DAYS).toBe(90);
+    const now = new Date("2026-12-07T12:00:00Z");
+    const row = (token: string, at: string, session?: string): Device => ({ token, environment: "production", subject: "u_ana", answers: true, at, ...(session ? { session } : {}) });
+    const rows = [row("t_stale", "2026-09-01T12:00:00Z"), row("t_recent", "2026-11-30T12:00:00Z"), row("t_session", "2026-09-01T12:00:00Z", "ses_1"), row("t_undated", "")];
+    expect(reconcileDevices(rows, [{ subject: "u_ana", status: "active", capabilities: ["holds.answer"] }], now)).toEqual({ remove: ["t_stale"], update: [] });
+  });
+
   // macOS 12's own app (kiff/tafs-macos): an APNs token as an iPhone's, kept as `macos` so it's sent on the Mac's topic.
   it("takes a Mac's registration as an iPhone's, kept as macos", async () => {
     expect(registration({ device_token: TOKEN_A.toUpperCase(), platform: "macos", environment: "production", sound: false }))
@@ -1063,5 +1124,125 @@ describe("a phone registered for background pushes only (alerts: false)", () => 
     const sends = files(root).flatMap((f) => readFileSync(f, "utf8").split("\n").flatMap((line, i) =>
       /\b(apns|sender|senders\.(ios|android))\.send\(/.test(line) ? [`${f.slice(root.pathname.length)}:${i + 1}`] : []));
     expect(sends.map((s) => s.split(":")[0])).toEqual(["push.ts", "push.ts", "push.ts", "push.ts"]);
+  });
+});
+
+describe("an alert on a right-to-left Apple device", () => {
+  const apple = (lang: string, platform: Device["platform"] = "ios"): Device => ({ token: "ab", platform, environment: "production", subject: "u", answers: true, lang, at: "2026-12-06T00:00:00Z" });
+  const alert = (title: string, body: string, subtitle?: string): Notification => ({
+    kind: "alert", payload: { aps: { alert: { title, body, ...(subtitle === undefined ? {} : { subtitle }) }, sound: "default" }, open: "needs-you" },
+  });
+  const fields = (n: Notification) => (n.payload.aps as { alert: Record<string, string> }).alert;
+
+  it("starts each line that has a right-to-left letter with U+200F in ar, he and ur, so iOS lays it out right to left", () => {
+    for (const lang of ["ar", "he", "ur"]) {
+      const out = inDirectionFor(apple(lang), alert("taf בהמתנה", "Invoice-bot: موافقة", "Refunds!"));
+      // A line with no right-to-left letter (a taf's English name alone) is left as it is, so its "!" stays at the end.
+      expect(fields(out), lang).toEqual({ title: "\u200ftaf בהמתנה", body: "\u200fInvoice-bot: موافقة", subtitle: "Refunds!" });
+      // Nothing else in the push changes.
+      expect((out.payload.aps as Record<string, unknown>).sound).toBe("default");
+      expect(out.payload.open).toBe("needs-you");
+    }
+    // A Mac takes the same alert.
+    expect(fields(inDirectionFor(apple("he", "macos"), alert("taf עובד", "x"))).title).toBe("\u200ftaf עובד");
+    // An alert written as one string.
+    const plain: Notification = { kind: "alert", payload: { aps: { alert: "taf بانتظارك" } } };
+    expect((inDirectionFor(apple("ar"), plain).payload.aps as Record<string, unknown>).alert).toBe("\u200ftaf بانتظارك");
+  });
+
+  it("replaces the marks a line already opens with, never doubles them, keeps an isolate whole and leaves an empty line empty", () => {
+    const out = inDirectionFor(apple("ar"), alert("\u200f\u200etaf بانتظارك", "\u2066Refunds\u2069 بانتظارك", ""));
+    expect(fields(out)).toEqual({ title: "\u200ftaf بانتظارك", body: "\u200f\u2066Refunds\u2069 بانتظارك", subtitle: "" });
+    expect(fields(inDirectionFor(apple("ar"), out))).toEqual(fields(out));
+  });
+
+  it("keeps a leading U+200E on a paragraph the rule doesn't mark, and drops a leading U+200F or U+061C there", () => {
+    // Figures alone: the U+200E is what keeps "10:30 – 11:00" in that order on a right-to-left phone.
+    const out = inDirectionFor(apple("ar"), alert("\u200e10:30 – 11:00", "\u200f\u200eRefunds!\n\u061cRefunds!", "\u200e\u200fموافقة"));
+    expect(fields(out)).toEqual({ title: "\u200e10:30 – 11:00", body: "\u200eRefunds!\nRefunds!", subtitle: "\u200fموافقة" });
+    expect(fields(inDirectionFor(apple("ar"), out))).toEqual(fields(out));
+  });
+
+  it("leaves a left-to-right language, an Android phone, a background push and a phone with no language as they are", () => {
+    const n = alert("taf بانتظارك", "body");
+    for (const d of [apple("en"), apple("fr"), apple("ar", "android"), { ...apple("ar"), lang: undefined }, apple("fa")]) expect(inDirectionFor(d, n)).toBe(n);
+    const wake: Notification = { kind: "background", payload: { aps: { "content-available": 1 } } };
+    expect(inDirectionFor(apple("ar"), wake)).toBe(wake);
+  });
+
+  it("is applied to every push the sender sends, after a quiet phone's sound is taken out", async () => {
+    const sent: Notification[] = [];
+    const sender = silencing({ async send(_d, n) { sent.push(n); return "sent"; } });
+    await sender.send({ ...apple("ur"), silent: true }, alert("taf کام کر رہا ہے", "x"));
+    await sender.send(apple("en"), alert("taf کام کر رہا ہے", "x"));
+    expect(sent.map((n) => fields(n).title)).toEqual(["\u200ftaf کام کر رہا ہے", "taf کام کر رہا ہے"]);
+    expect((sent[0]!.payload.aps as Record<string, unknown>).sound).toBeUndefined();
+  });
+});
+
+describe("a change push names a taf only to the phones whose person may see it", () => {
+  const phone = (subject: string): Device => ({ token: `t_${subject}`, environment: "production", subject, answers: true, at: "" });
+  const devices = [phone("u_ana"), phone("u_bo"), phone("u_cy")];
+  const store: PushStore = { get: async () => ({ devices, secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined };
+  // Ana may see Rae; Bo's audience is kept without Rae; Cy's isn't kept.
+  const audiences: Record<string, string[]> = { u_ana: ["rae"], u_bo: ["max"] };
+  const audience: PushAudience = {
+    agentOf: async (_t, taf) => (taf === "taf-rae" ? "rae" : undefined),
+    audience: async (_t, subject) => audiences[subject],
+  };
+  const sent = () => {
+    const out: Array<{ to: string; payload: Record<string, unknown> }> = [];
+    return { out, apns: { send: async (d: Device, n: Notification) => { out.push({ to: d.subject, payload: n.payload as Record<string, unknown> }); return "sent" as const; } } };
+  };
+  let n = 0;
+  const tenant = () => `t_push_${++n}`; // tellChange tells one change a few seconds apart at most, per account
+
+  it("gives the taf to who may see it, nothing to who may not, and the change without its taf to one with no audience kept", async () => {
+    const s = sent();
+    await tellChange(tenant(), "taf", "taf-rae", { push: store, apns: s.apns, pushAudience: audience });
+    expect(s.out.map((o) => [o.to, o.payload.taf_id])).toEqual([["u_ana", "taf-rae"], ["u_cy", undefined]]);
+    expect(s.out.every((o) => o.payload.change === "taf")).toBe(true);
+  });
+
+  it("tells every phone, as before, a change of the account's own taf (none of KIFF's agents), or with no audience to read", async () => {
+    const coach = sent();
+    await tellChange(tenant(), "taf", "taf-coach", { push: store, apns: coach.apns, pushAudience: audience });
+    expect(coach.out.map((o) => [o.to, o.payload.taf_id])).toEqual([["u_ana", "taf-coach"], ["u_bo", "taf-coach"], ["u_cy", "taf-coach"]]);
+    const none = sent();
+    await tellChange(tenant(), "halted", undefined, { push: store, apns: none.apns, pushAudience: audience });
+    expect(none.out.map((o) => o.to)).toEqual(["u_ana", "u_bo", "u_cy"]);
+  });
+
+  it("gives a taf that can't be read to no phone: every one gets the change without its taf", async () => {
+    const s = sent();
+    await tellChange(tenant(), "taf", "taf-rae", { push: store, apns: s.apns, pushAudience: { ...audience, agentOf: async () => { throw new Error("store down"); } } });
+    expect(s.out.map((o) => [o.to, o.payload.taf_id])).toEqual([["u_ana", undefined], ["u_bo", undefined], ["u_cy", undefined]]);
+  });
+
+  it("reads each phone's own person's audience: another person's never counts for it", async () => {
+    const s = sent();
+    const asked: string[] = [];
+    await tellChange(tenant(), "knock", "taf-rae", { push: store, apns: s.apns, pushAudience: { ...audience, audience: async (t, subject) => { asked.push(subject); return audience.audience(t, subject); } } });
+    expect(asked.sort()).toEqual(["u_ana", "u_bo", "u_cy"]);
+    expect(s.out.find((o) => o.to === "u_bo")).toBeUndefined();
+  });
+});
+
+describe("a person's push audience is kept only from their own session", () => {
+  const access = new Map([["rae", { use: true, oversee: false, manage: false }], ["max", { use: false, oversee: false, manage: false }]]);
+  const person = { tenantID: "t_a", subject: "u_ana", apiKey: false, agentID: "" } as never;
+  it("keeps the agents a person may see, under their own subject", async () => {
+    const kept = new Map<string, unknown>();
+    const coach = { get: async (k: string) => kept.get(k), put: async (k: string, v: unknown) => { kept.set(k, v); } } as never;
+    await keepPushAudience(person, access, { coach } as never);
+    expect((kept.get("push-audience#t_a#u_ana") as { agents: string[] }).agents).toEqual(["rae"]);
+  });
+  it("never from an agent's key, whose answer is the agent's", async () => {
+    for (const me of [{ tenantID: "t_a", subject: "k_1", apiKey: true, agentID: "rae" }, { tenantID: "t_a", subject: "k_2", apiKey: false, agentID: "rae" }, { tenantID: "t_a", subject: "k_3", apiKey: true, agentID: "" }]) {
+      const kept = new Map<string, unknown>();
+      const coach = { get: async (k: string) => kept.get(k), put: async (k: string, v: unknown) => { kept.set(k, v); } } as never;
+      await keepPushAudience(me as never, access, { coach } as never);
+      expect([me.subject, kept.size]).toEqual([me.subject, 0]);
+    }
   });
 });

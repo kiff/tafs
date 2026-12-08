@@ -1,0 +1,1 @@
+- **Chrome:** Unpair now waits for KIFF to end this Chrome's session. If KIFF refuses, fails or can't be reached, the extension stays paired and the side panel says "Unpair didn't go through." with the reason, instead of forgetting a session KIFF still holds ([docs/chrome.md](../docs/chrome.md)).

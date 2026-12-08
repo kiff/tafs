@@ -1,0 +1,17 @@
+# The voice relay (src/voice): one bundled file on Node 22, run as the image's unprivileged user. It holds no key: its
+# tokens come from its managed identity. Built by the Voice relay workflow from runtime/ as the context.
+FROM node:22-bookworm-slim AS build
+WORKDIR /src
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts
+COPY tsconfig.json ./
+COPY src ./src
+RUN npm run bundle-relay
+
+FROM node:22-bookworm-slim
+ENV NODE_ENV=production PORT=8080
+WORKDIR /relay
+COPY --from=build /src/dist-relay/main.mjs ./main.mjs
+USER node
+EXPOSE 8080
+CMD ["node", "main.mjs"]

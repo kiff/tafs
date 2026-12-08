@@ -113,16 +113,24 @@ data class TafCredits(
 @Serializable
 data class BalanceRaise(val words: String, @SerialName("from_cents") val fromCents: Long? = null, val currency: String? = null) {
   /**
-   * The limit now, for the app to format in its own language: none without both the figure and a currency the platform knows
-   * (`java.util.Currency`), never in one the app assumes. Its decimals are the currency's own: 2 for EUR, 0 for JPY, 3 for KWD.
+   * The limit now, for the app to format in its own language: none without both the figure and a currency the shared ISO 4217
+   * table lists with digits ([Iso4217]), never in one the app assumes. Its decimals are that table's: 2 for EUR, 0 for JPY, 3 for
+   * KWD and IQD, never the platform's display digits. None in a code ISO gives no digits (XAU) or doesn't list. A listed code the
+   * phone's own currency data lacks (XCG, ZWG on an older Android) is still shown, as the amount and its code.
    */
   val limitNow: bot.tafs.app.model.Money?
     get() {
       val minor = fromCents?.takeIf { it >= 0 } ?: return null
       val code = currency?.takeIf { RAISE_CURRENCY.matches(it) } ?: return null
-      val digits = runCatching { java.util.Currency.getInstance(code).defaultFractionDigits }.getOrNull()?.takeIf { it >= 0 } ?: return null
+      val digits = Iso4217.minorDigits(code) ?: return null
       return bot.tafs.app.model.Money(minor, code, digits)
     }
+
+  /**
+   * The limit a raise names, only when the person can see it: [fromCents] once [limitNow] is drawn, none otherwise. Raise is
+   * offered and signed only with this, so nothing is signed from a figure the screen didn't show.
+   */
+  val signedFrom: Long? get() = limitNow?.let { fromCents }
 }
 
 /** An ISO 4217 code as tafs cloud sends one: three capitals, nothing else. */

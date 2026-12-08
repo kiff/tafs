@@ -1,0 +1,1 @@
+- **A person's account events show only the tafs they can see (tafs cloud).** A taf's events (halted, resumed, a door's knock, a drive) are listed only for someone the taf is shared with to use or oversee, as its page. Account-wide events are for everyone. If KIFF's answer can't be read, only the account-wide events are listed.

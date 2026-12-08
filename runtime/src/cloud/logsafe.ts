@@ -19,8 +19,9 @@ export function errorKind(err: unknown): string {
     if (depth > 8 || e === undefined || e === null) return;
     if (typeof e !== "object") { add(typeof e); return; }
     const o = e as { name?: unknown; status?: unknown; code?: unknown; cause?: unknown; errors?: unknown; $metadata?: { httpStatusCode?: unknown } };
-    // A subclass that keeps Error's name is named by its class (NoRevision, AgentsError).
-    const own = typeof o.name === "string" && o.name && o.name !== "Error" ? o.name : "";
+    // A subclass that keeps Error's name is named by its class (NoRevision, AgentsError). A name is taken only
+    // when it's an identifier already: a plain object's `name` can be any text (a parsed vendor body).
+    const own = typeof o.name === "string" && /^[A-Za-z][A-Za-z0-9_]{0,59}$/.test(o.name) && o.name !== "Error" ? o.name : "";
     const name = own || (e.constructor?.name ?? "object");
     add(name);
     if (typeof o.status === "number") add(`status=${o.status}`);

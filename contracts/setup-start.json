@@ -587,7 +587,8 @@
                 ]
               }
             ],
-            "contract_digest": "cd_123"
+            "contract_digest": "cd_123",
+            "openings_digest": "sha256:op1"
           },
           "card_title": "Coach's Card",
           "cards": [

@@ -13,7 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -97,7 +97,7 @@ fun MissionLogView(
     item {
       Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 12.dp)) {
         Row(Modifier.tapping(onClick = onBack).semantics { contentDescription = Words.Common.back }, verticalAlignment = Alignment.CenterVertically) {
-          Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = null, tint = Theme.amber, modifier = Modifier.size(20.dp))
+          Icon(painterResource(R.drawable.ic_back), contentDescription = null, tint = Theme.amber, modifier = Modifier.size(20.dp))
           Text(Words.Common.back, style = scaled(16, color = Theme.amber))
         }
         Text(mission.name, style = scaled(28, FontWeight.Bold, Theme.ink, display = true))

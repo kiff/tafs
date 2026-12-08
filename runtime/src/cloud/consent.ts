@@ -37,7 +37,8 @@ export function allowsPictures(consent: AIConsent | undefined): boolean {
 }
 
 /** Kept for the account's life (the store's records expire; this one far off). */
-const CONSENT_KEPT_MS = 10 * 365 * 24 * 3600_000;
+/** How long a consent record is kept from its last change (tafs Privacy: 10 years). */
+export const CONSENT_KEPT_MS = 10 * 365 * 24 * 3600_000;
 
 /** Where one person's answer is kept. */
 export const aiConsentKey = (tenant: string, subject: string) => `${tenant}#ai-consent#${subject}`;
@@ -152,31 +153,50 @@ function history(kept: Kept | undefined): Kept["earlier"] {
  * taf carries the page too (Chrome 0.2.14, `chrome/src/pageconsent.js` in step), so everyone is asked again. It's raised
  * when its words change, not when the company running the model does: its words name only "the Claude AI model", and the
  * AI consent points to who may run it. A page only ever goes with a turn, and every turn needs the AI consent at its
- * exact version (requireAIConsent), so no one's page reaches a company the AI consent doesn't cover.
+ * exact version (requireAIConsent), so no one's page reaches a company the AI consent doesn't cover. "3": its words no longer
+ * name mail among the sites never read (a mail page is read as any other, `page-sites.ts`), so everyone is asked again.
  */
-export const PAGE_CONSENT_VERSION = "2";
+export const PAGE_CONSENT_VERSION = "3";
+
+/**
+ * The earlier version still counted until the stores carry the extension that asks for "3": every Chrome on an earlier build
+ * asks "2" and can't ask anything else. A "2" yes means what its words said: a mail page is never read under it (pageOf
+ * refuses one), as the extension of that build never sends one. Its own PR drops "2" once the stores carry that build.
+ */
+export const PAGE_CONSENT_EARLIER = "2";
+
+const PAGE_CONSENT_COUNTED: readonly string[] = [PAGE_CONSENT_VERSION, PAGE_CONSENT_EARLIER];
 
 /** Where one person's page consent is kept. */
 export const pageConsentKey = (tenant: string, subject: string) => `${tenant}#page-consent#${subject}`;
 
-/** What the extension draws: whether it's given for this version. Its words are the extension's own. */
+/**
+ * What the extension draws: whether it's given, and to which version's words. An extension counts it only for its own version,
+ * and asks again for any other. Its words are the extension's own.
+ */
 export interface PageConsentView { given: boolean; at?: string; version: string }
 
-/** The person's page consent for the current version, or undefined: none, withdrawn, older, or unreadable. */
+/** The person's page consent to a version still counted, or undefined: none, withdrawn, older, or unreadable. */
 export async function pageConsentOf(store: CoachStore | undefined, tenant: string, subject: string): Promise<AIConsent | undefined> {
   if (!store) return undefined;
   const kept = await store.get(pageConsentKey(tenant, subject)).catch(() => undefined) as Kept | undefined;
-  return kept && !kept.withdrawn_at && kept.version === PAGE_CONSENT_VERSION && typeof kept.at === "string" ? { at: kept.at, version: kept.version } : undefined;
+  return kept && !kept.withdrawn_at && typeof kept.version === "string" && PAGE_CONSENT_COUNTED.includes(kept.version) && typeof kept.at === "string"
+    ? { at: kept.at, version: kept.version }
+    : undefined;
 }
 
+/** The consent given, at the version its words were; with none, the current version, which is what's asked for. */
 export function pageConsentView(consent: AIConsent | undefined): PageConsentView {
-  return { given: consent !== undefined, ...(consent ? { at: consent.at } : {}), version: PAGE_CONSENT_VERSION };
+  return { given: consent !== undefined, ...(consent ? { at: consent.at } : {}), version: consent?.version ?? PAGE_CONSENT_VERSION };
 }
 
-/** Records the person's yes to `version`; one that isn't the current one is refused, so an old screen can't say yes. */
+/**
+ * Records the person's yes to `version`, the current one or the earlier one still counted, at the version they said yes to.
+ * Any other is refused, so an old screen can't say yes to words it never showed.
+ */
 export async function givePageConsent(store: CoachStore, tenant: string, subject: string, version: unknown, now: Date): Promise<AIConsent | "stale"> {
-  if (version !== PAGE_CONSENT_VERSION) return "stale";
-  const consent = { at: now.toISOString(), version: PAGE_CONSENT_VERSION };
+  if (typeof version !== "string" || !PAGE_CONSENT_COUNTED.includes(version)) return "stale";
+  const consent = { at: now.toISOString(), version };
   const kept = await store.get(pageConsentKey(tenant, subject)).catch(() => undefined) as Kept | undefined;
   await store.put(pageConsentKey(tenant, subject), { ...consent, earlier: history(kept) }, new Date(now.getTime() + CONSENT_KEPT_MS));
   return consent;

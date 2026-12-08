@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { baseLanguage, coverage, FULL_LANGUAGES, LANGUAGES, languageFrom, ownerLanguageIn, ownerLanguageLine, PARTIAL_LANGUAGES, plural, WHOLE_PARTIAL_LANGUAGES, PRIORITY_PREFIXES, withLanguage, withZone, wordsIn, writtenIn } from "../src/cloud/words/index.js";
+import { baseLanguage, coverage, FULL_LANGUAGES, LANGUAGE_NAMES, LANGUAGES, languageFrom, ownerLanguageIn, ownerLanguageLine, PARTIAL_LANGUAGES, plural, WHOLE_PARTIAL_LANGUAGES, PRIORITY_PREFIXES, withLanguage, withZone, wordsIn, writtenIn } from "../src/cloud/words/index.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { legalLinks } from "../src/cloud/sheet.js";
 import { jobById, systemPrompt } from "../src/jobs.js";
@@ -14,6 +14,7 @@ import { END_SAID, endSaid } from "../src/cloud/drive.js";
 import { en } from "../src/cloud/words/en.js";
 import { requestOf, summaryOf, timeIn } from "../src/cloud/work.js";
 import type { Run } from "../src/cloud/agents.js";
+import { ITEM_LINES } from "../src/cloud/items-mcp.js";
 
 const NOW = new Date("2026-11-09T12:00:00Z");
 const run = (o: Partial<Run>): Run => ({ id: "r1", agent: "a", session: "s", trigger: "owner", status: "COMPLETED", cost_micro_usd: 0, turns: 1, created: "2026-11-09T10:00:00Z", updated: "2026-11-09T11:00:00Z", ...o });
@@ -120,6 +121,35 @@ describe("tafs cloud's words in the languages added since, partial until written
     }
   });
 
+  // docs/languages.md tells a reader which languages still read English for the lines not written yet: the partial
+  // languages, less those written in full. A language written in full, or a new partial one, changes that sentence too.
+  it("names in docs/languages.md every language still being written, and no other", () => {
+    const md = readFileSync(new URL("../../docs/languages.md", import.meta.url), "utf8").replace(/\s+/g, " ");
+    const said = md.match(/tafs cloud's own lines are still being written in (\w+) of them \(([^)]*)\)/);
+    expect(said, "docs/languages.md: the sentence on the languages still being written").not.toBeNull();
+    const writing = PARTIAL_LANGUAGES.filter((l) => !(WHOLE_PARTIAL_LANGUAGES as readonly string[]).includes(l));
+    // tafs cloud's own English names, without the script ("Serbian (Latin script)" is Serbian there).
+    const names = writing.map((l) => LANGUAGE_NAMES[l].replace(/ \(.*\)$/, ""));
+    expect(said![2].split(/, | and /).sort()).toEqual([...names].sort());
+    const count = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+      "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+    expect(said![1], "the count the sentence spells").toBe(count[writing.length] ?? String(writing.length));
+  });
+
+  // Dutch writes "het taf" (docs/languages.md, the Dutch row), as the apps' Dutch lines do (app/strings/test_strings.py).
+  it("writes a taf as neuter in Dutch: het, elk, dit, dat and welk taf", () => {
+    // "dat" after it, never "die". The AI consent's words are versioned (AI_CONSENT_VERSION): a "taf die" there changes with
+    // its next version, and its article is checked as any line's is.
+    const article = /\b(de|elke|deze|die|welke|andere|nieuwe)\s+taf\b/i;
+    const relative = /\btaf\s+die\b/i;
+    for (const [key, v] of Object.entries(writtenIn("nl") as Record<string, unknown>)) {
+      for (const line of sample(v, key)) {
+        expect(line, `nl.${key}`).not.toMatch(article);
+        if (!key.startsWith("ai_consent_")) expect(line, `nl.${key}: "dat" after a taf`).not.toMatch(relative);
+      }
+    }
+  });
+
   it("reads English where a line isn't written, and the line where it is", () => {
     for (const lang of PARTIAL_LANGUAGES) {
       const own = writtenIn(lang) as Record<string, unknown>;
@@ -155,6 +185,13 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     ja: ["cr_pct"], he: ["cr_pct"], ur: ["cr_pct"], // "80%" is written alike in Hebrew and Urdu too
     nl: ["cr_pct", "cr_credits", "cr_runs", "push_credits_title", "dial_open", "dial_app", "sheet_details", "brief_later"], // "credit", "run" are the Dutch terms in the glossary; "Open", "App", "Details" and "Later" are Dutch too
   };
+
+  it("names each item tool in English as the connect step's fallback does, so the two never drift", () => {
+    const w = en as Record<string, unknown>;
+    for (const [tool, line] of Object.entries(ITEM_LINES)) expect(w[`ct_${tool}`], tool).toBe(line);
+    const own = Object.keys(w).filter((k) => /^ct_tafs_\w+_items?$/.test(k)).map((k) => k.slice(3)).sort();
+    expect(own).toEqual(Object.keys(ITEM_LINES).sort());
+  });
 
   it("isn't English in another language: a line copied over untranslated would read the same", () => {
     // A partial language's lines not written yet read English on purpose; what it has written is checked as any other.
@@ -347,7 +384,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
       "coach fragen": ["coach bitten"], // "Ask Coach to …": asking Coach to do something
       "erneut versuchen": ["noch einmal"], // "Try again in a moment": "versuch es gleich noch einmal"
       klopfen: ["klopft"],
-      "gekoppelte absender": ["gekoppelten absendern"], // "von dir und gekoppelten Absendern"
+      "gekoppelte absender": ["gekoppelten absendern", "gekoppelten absender"], // "von dir und gekoppelten Absendern", "an deine gekoppelten Absender"
     },
     fr: { crédits: ["crédit"], approuver: ["approuvez"], réessayer: ["réessayez"] },
     es: {
@@ -361,7 +398,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     },
     nl: { goedkeuren: ["keur goed"], "opnieuw proberen": ["probeer het zo opnieuw", "probeer het later opnieuw"] },
     pl: {
-      kredyty: ["kredyt"], wersja: ["wersji", "wersję"], "limit wydatków": ["limitu wydatków"], prośba: ["prośbę", "prośby", "próśb"],
+      kredyty: ["kredyt"], aktywność: ["aktywności"], wersja: ["wersji", "wersję"], "limit wydatków": ["limitu wydatków"], prośba: ["prośbę", "prośby", "próśb"],
       pukanie: ["zapuka"], "zapytaj coacha": ["poproś coacha"], "spróbuj ponownie": ["spróbuj później"],
       "powiązani nadawcy": ["powiązanych nadawców"],
       uruchomienie: ["uruchomienia", "uruchomieniu"], // "nie rozpoczęto uruchomienia", "przy następnym uruchomieniu"
@@ -373,7 +410,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
 
   /** Lines where the English word isn't the glossary's term (a verb where the term is a noun), by catalog key. */
   const NOT_THE_TERM: Record<string, string[]> = {
-    run: ["dial_run_tap", "card_step_allows", "dial_tap_latest", "failing_follow_up", "waited_follow_up", "cts_g_run", "cts_version_try_does", "est_never_past_solo", "approval_on_demand"], // "to run" (and "run out"): the verb, not a run
+    run: ["dial_run_tap", "card_step_allows", "dial_tap_latest", "failing_follow_up", "waited_follow_up", "cts_g_run", "cts_version_try_does", "est_never_past_solo", "approval_on_demand", "version_blocked_one_waiting", "version_blocked_many_waiting"], // "to run" (and "run out"): the verb, not a run
   };
 
   it("uses the glossary's word for each glossary term, in every line of every language", () => {

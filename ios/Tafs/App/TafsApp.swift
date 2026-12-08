@@ -16,12 +16,24 @@ struct TafsApp: App {
     init() {
         // The lines are read in the language picked in the app before anything is drawn.
         AppLanguage.apply()
+        // The platform's currency data the watch relay strips amounts with, read once in the background.
+        Task.detached(priority: .utility) { WatchAmount.warmUp() }
+    }
+
+    /// The direction a language draws in, from its own CLDR character order, never a list of ours: an empty pick is the
+    /// device's language as the app ships it.
+    static func direction(for language: String) -> LayoutDirection {
+        AppLanguage.isRightToLeft(language.isEmpty ? AppLanguage.deviceLanguage(preferred: Locale.preferredLanguages) : language)
+            ? .rightToLeft : .leftToRight
     }
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(\.locale, language.isEmpty ? Words.locale : Words.locale(for: language))
+                // No direction of SwiftUI's own: it takes UIKit's, which a pick turns (`AppLanguage.turn`). Told left to right
+                // while the split view's UIKit views still held right to left, SwiftUI drew the sidebar mirrored (CI's iPad
+                // recording at 386f8db), so the two are never set apart.
                 // The route walk's hook (RouteWalk.swift): a debug build's, with `-routeWalk YES`.
                 .routeWalk()
                 .preferredColorScheme(ThemePreference(rawValue: theme)?.scheme)
@@ -119,6 +131,8 @@ struct RootView: View {
     /// orientation, with the sidebar's foot and ✦ placed for it (kiff/tafs#138, item 47).
     @State private var laidOut: CGSize = .zero
     @State private var layoutEpoch = 0
+    /// The language picked in the app: a pick rebuilds the screens in its direction, on the tab the person was on.
+    @AppStorage(AppLanguage.key) private var language = ""
 
     /// Whether Coach mode is offered (`AppModel.coachAvailable`).
     private var coachAvailable: Bool { model.coachAvailable }
@@ -319,6 +333,9 @@ struct RootView: View {
         } message: {
             Text(model.lastError ?? "")
         }
+        // A language picked in the app: the whole screen built again in its words, on the same tab (Settings stays open), so
+        // no control keeps the old language's titles.
+        .onChange(of: language) { _ in layoutEpoch += 1 }
         // The whole screen, ✦ and the panels with it, when it's laid out again.
         .id(layoutEpoch)
     }

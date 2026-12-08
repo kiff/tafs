@@ -1,0 +1,131 @@
+{
+  "about": "mascot_motion = simple: the timing every app reads. Each state is its still (docs/brand/mascot/<state>.png, 512 x 512, transparent), moved by the app's own animation code: no video and no animation runtime. Reduced motion always shows the still only. simple is the default.",
+  "default": "simple",
+  "values": [
+    "simple",
+    "rich",
+    "still"
+  ],
+  "all": {
+    "float": {
+      "px_at_56": 3,
+      "px_at_220": 8,
+      "period_ms": 4000,
+      "easing": "ease-in-out",
+      "idle_settle_loops": 3,
+      "settles": "Idle only: it floats idle_settle_loops times after a change, then rests on its still. Calling, Working and Needs you move while the state lasts; Success bounces once, then shows its still.",
+      "px_rule": "By the mascot's drawn size d, in points. The anchors: the 56 pt button's 46 pt face floats 3 (px_at_56), and the call screen's 200 pt mascot (in its 220 pt frame) floats 8 (px_at_220). Between them it's linear: px = 3 + (d - 46) x 5 / 154. Below 46 it's proportional: px = 3 x d / 46. Above 200, px = 8 x d / 200. So 44 gives 2.87 and 120 gives 5.4."
+    },
+    "breathe": {
+      "scale": 1.03,
+      "period_ms": 4000,
+      "easing": "ease-in-out"
+    }
+  },
+  "states": {
+    "idle": {},
+    "calling": {
+      "ring_pulse": {
+        "from_scale": 0.9,
+        "to_scale": 1.25,
+        "from_opacity": 0.55,
+        "to_opacity": 0,
+        "period_ms": 1600,
+        "rings": 2,
+        "stagger_ms": 800,
+        "color": "#41e0ff",
+        "voice_level": "period follows the voice level: 1600 ms at rest, 900 ms at full; change the period only at the end of a cycle, in at most three steps (1600, 1250, 900)",
+        "base_diameter": "the drawn mascot's width d: a ring at scale 1 is d across, centred on the mascot, so it runs from 0.9 x d to 1.25 x d",
+        "stroke_pt": "max(1, d / 60)",
+        "base_of_d": 1,
+        "stroke_d_divisor": 60,
+        "min_stroke_pt": 1
+      }
+    },
+    "working": {
+      "dots": {
+        "count": 6,
+        "turn_ms": 2400,
+        "radius_ratio": 0.52,
+        "dot_px_at_220": 6,
+        "color": "#b98cff",
+        "radius_ratio_of": "the drawn mascot's width: the dots' circle radius = 0.52 × that width, centred on the mascot (58 px at 112)",
+        "scale": "dot_px_at_220 is at the call screen's 200 pt drawn mascot; at drawn size d a dot is max(2, 6 x d / 200) pt across, never under 2 pt (2 pt in the 56 pt Talk button)",
+        "still": "Working's still keeps the dotted arc painted across its body: it's part of the character's art, not an effect, and the turning dots are drawn around it",
+        "min_dot_pt": 2
+      }
+    },
+    "needs_you": {
+      "glow": {
+        "from_opacity": 0.25,
+        "to_opacity": 0.5,
+        "period_ms": 3000,
+        "color": "#ffb347",
+        "diameter": "1.1 x d, centred on the mascot, behind it",
+        "fill": "a radial gradient, never a blur (not every app's platform has one): color at the given opacity from the centre to 0.55 of the radius, then fading linearly to clear at the edge",
+        "diameter_of_d": 1.1,
+        "solid_to_radius": 0.55
+      }
+    },
+    "success": {
+      "bounce": {
+        "px_at_220": 14,
+        "duration_ms": 700,
+        "times": 1,
+        "easing": "cubic-bezier(.3,1.6,.5,1)",
+        "scale": "px_at_220 is at the call screen's 200 pt drawn mascot; at drawn size d it is 14 x d / 200",
+        "up": "the first half (duration_ms / 2) rises px_at_220's height with easing, which overshoots a little and settles",
+        "down_easing": "cubic-bezier(.42,0,1,1)",
+        "down": "the second half falls back to rest with down_easing; both curves are given as beziers so every app draws the same bounce, not its platform's own ease-in or ease-out",
+        "up_ms": 350,
+        "down_ms": 350
+      }
+    }
+  },
+  "reduced_motion": "still",
+  "performance": {
+    "max_moving_on_screen": 1,
+    "moving_where": "the open taf's chat (the Talk button) or the call screen",
+    "stills_where": [
+      "the taf list",
+      "notifications",
+      "widgets"
+    ],
+    "stop_when": [
+      "off screen",
+      "app in the background",
+      "screen locked"
+    ],
+    "idle_settles": "Idle only: it floats idle_settle_loops times after a change, then rests on its still. Calling, Working and Needs you move while the state lasts; Success bounces once, then shows its still.",
+    "how": "position, scale and opacity of one picture on the system compositor; no video decode, no per-frame drawing on the main thread",
+    "sign_off": "before an app ships simple, it measures CPU and frame time on one real device"
+  },
+  "served": "GET /v1/home look.mascot_motion (simple | rich | still); keep the last value, simple before the first read; an unknown value is simple",
+  "chat_button": {
+    "about": "The chat's Talk button shows the taf's state.",
+    "idle": "at rest",
+    "working": "while the taf runs",
+    "needs_you": "while it waits for the person",
+    "success": "one bounce, then back to idle",
+    "on_tap": "opens the call, where the mascot is calling",
+    "size_pt": 56,
+    "face_pt": 46,
+    "while_unseen": "a state change while the button is unseen shows the new still when it is seen again; missed motion is not replayed, and a missed success shows idle",
+    "face_rule": "the face is drawn 46 pt inside the 56 pt button, in every app"
+  },
+  "sizes": {
+    "button_pt": 56,
+    "button_face_pt": 46,
+    "call_frame_pt": 220,
+    "call_drawn_pt": 200,
+    "rule": "The call screen draws the mascot at 200 pt inside a 220 pt frame, so it floats 8. px_rule works on the drawn size, and rich uses the same drawn sizes, so simple and rich float the same at the call and in the button."
+  },
+  "stills": {
+    "idle": "docs/brand/mascot/idle.png",
+    "calling": "docs/brand/mascot/calling.png",
+    "working": "docs/brand/mascot/working.png",
+    "needs_you": "docs/brand/mascot/needs-you.png",
+    "success": "docs/brand/mascot/success.png"
+  },
+  "keys": "State keys are idle, calling, working, needs_you and success everywhere in this file; only the file name of Needs you's still has a dash."
+}

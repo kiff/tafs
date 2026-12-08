@@ -1,9 +1,9 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { RECIPES } from "../src/recipes.js";
-import { CATEGORIES, categoriesIn, connectsOf, connectsToday, CONNECTS_TODAY, labelsIn, recipesFor, vendorOf, welcomeVideo, withApps } from "../src/cloud/recipes.js";
+import { CATEGORIES, categoriesIn, connectsOf, connectsToday, CONNECTS_TODAY, labelsIn, recipesFor, servedToday, vendorOf, welcomeVideo, withApps } from "../src/cloud/recipes.js";
 import type { CatalogApp } from "../src/cloud/connect.js";
-import { baseLanguage, FULL_LANGUAGES, LANGUAGES } from "../src/cloud/words/index.js";
+import { baseLanguage, FULL_LANGUAGES, LANGUAGES, PARTIAL_LANGUAGES } from "../src/cloud/words/index.js";
 // The generator is plain JavaScript, so the script and the test parse the files the same way.
 import { LANGS, MODULE, parseRecipe, readRecipes, RECIPES_DIR, render } from "../scripts/recipes.mjs";
 
@@ -187,7 +187,9 @@ Bezahle meine Rechnungen unter 100 EUR.
     // A recipe is written per base language; a regional variant (pt-BR) reads its base's (recipesFor).
     // Korean, Japanese and the languages added since read the recipes in English until they're written in them (recipesFor falls back).
     const english = new Set(["ko", "ja", "et", "lt", "lv", "cs", "sk", "sl", "hu", "ro", "bg", "hr", "tr", "id", "vi", "th", "zh-Hant"]);
-    expect(["en", ...LANGS].sort()).toEqual(FULL_LANGUAGES.filter((l) => baseLanguage(l) === l && !english.has(l)).sort());
+    // A language still being written (Arabic, right to left first) may have its recipes ahead of its other lines.
+    const partial = new Set<string>(PARTIAL_LANGUAGES);
+    expect(["en", ...LANGS.filter((l) => !partial.has(l))].sort()).toEqual(FULL_LANGUAGES.filter((l) => baseLanguage(l) === l && !english.has(l)).sort());
     for (const r of RECIPES) {
       for (const lang of LANGS) {
         const w = r.languages[lang as keyof typeof r.languages];
@@ -202,6 +204,18 @@ Bezahle meine Rechnungen unter 100 EUR.
     for (const r of RECIPES) {
       expect(r.today, r.id).not.toMatch(/\d/);
       for (const w of Object.values(r.languages)) expect(w.today, r.id).not.toMatch(/\d/);
+    }
+  });
+
+  it("never breaks a French line before its high marks: a no-break space before a colon, a narrow one before ; ? ! and inside « »", () => {
+    // As the apps' own French words do (app/strings/README.md): a plain space there lets a line end on a word and the
+    // next start with a lone "?" or "»".
+    const dir = `${RECIPES_DIR}/fr`;
+    for (const f of readdirSync(dir).filter((n) => n.endsWith(".md"))) {
+      const text = readFileSync(`${dir}/${f}`, "utf8");
+      expect(text, `${f}: a no-break space (U+00A0) before :`).not.toMatch(/\S[ \u202f]:(?=\s|$)/m);
+      expect(text, `${f}: a narrow no-break space (U+202F) before ; ? !`).not.toMatch(/\S[ \u00a0][;?!]/);
+      expect(text, `${f}: a narrow no-break space (U+202F) inside « »`).not.toMatch(/«[ \u00a0]|[ \u00a0]»/);
     }
   });
 
@@ -243,7 +257,7 @@ Bezahle meine Rechnungen unter 100 EUR.
     // Filtered or in another language, the order holds.
     expect(recipesFor(undefined, "pl").recipes[0]!.id).toBe("refunds-within-a-limit");
     const stripeAndGmail = [{ entry: "stripe@3", vendor: "Stripe" }, { entry: "connector:composio:gmail", vendor: "Gmail" }];
-    expect(recipesFor(stripeAndGmail).recipes.map((r) => r.id)).toEqual(["refunds-within-a-limit", "chase-overdue-invoices", "save-a-customer-who-cancels", "failed-card-payments"]);
+    expect(recipesFor(stripeAndGmail).recipes.map((r) => r.id)).toEqual(["refunds-within-a-limit", "chase-overdue-invoices", "failed-card-payments"]);
   });
 
   it("leads Home with the recipes only for a person who manages tafs, and only with one to lead with", () => {
@@ -263,10 +277,30 @@ Bezahle meine Rechnungen unter 100 EUR.
     expect(vendorOf({ entry: "connector:composio:googlecalendar", vendor: "Google Calendar" })).toEqual(["googlecalendar"]);
   });
 
+  // A recipe whose job its app can't do yet signed a person in only to be refused (`tool_not_served`): its file names the
+  // vendor `unserved`, and it stays out of every list until that line goes, in every language, Home's first taf included.
+  it("never lists a recipe while a vendor it needs is unserved, and takes it back when the file no longer says so", () => {
+    const held = RECIPES.filter((r) => (r as { unserved?: readonly string[] }).unserved?.length).map((r) => r.id);
+    expect(held).toEqual(expect.arrayContaining(["chargebacks-with-evidence", "save-a-customer-who-cancels"]));
+    for (const lang of ["en", "fr", "ar"] as const) {
+      const ids = recipesFor(undefined, lang, true, null).recipes.map((r) => r.id);
+      for (const id of held) expect(ids, `${lang}: ${id}`).not.toContain(id);
+    }
+    expect(servedToday({ connections: [["stripe"], ["gmail", "outlook"]], unserved: ["stripe"] })).toBe(false);
+    // An alternative that is served still does for its connection.
+    expect(servedToday({ connections: [["stripe", "qonto"], ["gmail"]], unserved: ["stripe"] })).toBe(true);
+    expect(servedToday({ connections: [["stripe"]] })).toBe(true);
+    const file = (extra: string) => `---\nid: x\ntitle: X\ncategory: money\norder: 9\nline: L\nheadline: H\ntoday: T\nconnections:\n  - stripe\n${extra}card:\n  allows:\n    - A\n  holds:\n  never:\n---\nDo it.\n`;
+    expect(parseRecipe(file("unserved:\n  - stripe\n"), "x.md")).toMatchObject({ unserved: ["stripe"] });
+    expect(parseRecipe(file(""), "x.md")).not.toHaveProperty("unserved");
+    expect(() => parseRecipe(file("unserved:\n  - gmail\n"), "x.md")).toThrow(/unserved names one of the recipe's connections/);
+  });
+
   it("lists every recipe when the catalog wasn't read, and none when it lists nothing", () => {
     const all = recipesFor(undefined, "en", true, null);
     expect(all.filtered).toBe(false);
-    expect(all.recipes.map((r) => r.id)).toEqual(RECIPES.map((r) => r.id).sort((a, b) => {
+    // Every recipe whose parts are all served: one naming a vendor `unserved` waits for it.
+    expect(all.recipes.map((r) => r.id)).toEqual(RECIPES.filter((r) => servedToday(r)).map((r) => r.id).sort((a, b) => {
       const order = (id: string) => CATEGORIES.findIndex((c) => c.id === RECIPES.find((r) => r.id === id)!.category);
       return order(a) - order(b);
     }));
@@ -286,7 +320,7 @@ Bezahle meine Rechnungen unter 100 EUR.
     const noStripe = new Set([...CONNECTS_TODAY].filter((v) => v !== "stripe"));
     expect(recipesFor(undefined, "en", true, noStripe).recipes.map((r) => r.id)).not.toContain("chase-overdue-invoices");
     for (const id of ids) expect(connectsToday(RECIPES.find((r) => r.id === id)!), id).toBe(true);
-    expect(ids).toEqual(expect.arrayContaining(["ship-when-green", "refunds-within-a-limit", "save-a-customer-who-cancels", "acknowledge-every-ticket"]));
+    expect(ids).toEqual(expect.arrayContaining(["ship-when-green", "refunds-within-a-limit", "acknowledge-every-ticket"]));
     // Once an app is proved, its jobs come back with no other change: Typeform was proved by a sign-in on a phone
     // (16 Nov), so new leads is listed; a job whose app isn't proved yet still isn't.
     expect(ids).toContain("follow-up-new-leads");
@@ -316,7 +350,7 @@ Bezahle meine Rechnungen unter 100 EUR.
     expect(recipesFor(undefined).recipes.map((r) => r.id)).not.toContain("returns-by-email");
     const withShopify = new Set([...CONNECTS_TODAY, "shopify"]);
     const ids = recipesFor(undefined, "en", true, withShopify).recipes.map((r) => r.id);
-    expect(ids).toEqual(expect.arrayContaining(["returns-by-email", "answer-questions-about-orders", "chargebacks-with-evidence"]));
+    expect(ids).toEqual(expect.arrayContaining(["returns-by-email", "answer-questions-about-orders"]));
   });
 
   // The store app has no read of a return's state, so the taf can't see that an item came back: no refund in this
@@ -377,10 +411,11 @@ Bezahle meine Rechnungen unter 100 EUR.
   it("filters by every connection, taking any vendor that would do for it, by category", () => {
     const ids = (apps: Array<{ entry: string; vendor: string }>) => recipesFor(apps, "en", true, null).recipes.map((r) => r.id);
     const stripeAndGmail = [{ entry: "stripe@3", vendor: "Stripe" }, { entry: "connector:composio:gmail", vendor: "Gmail" }];
-    expect(ids(stripeAndGmail)).toEqual(["refunds-within-a-limit", "chase-overdue-invoices", "save-a-customer-who-cancels", "failed-card-payments"]);
-    // Gorgias instead of Gmail does as well for Refunds; Chargebacks needs Stripe and a shop or help desk; a help desk alone does for tickets.
+    expect(ids(stripeAndGmail)).toEqual(["refunds-within-a-limit", "chase-overdue-invoices", "failed-card-payments"]);
+    // Gorgias instead of Gmail does as well for Refunds; a help desk alone does for tickets. Chargebacks would need Stripe and
+    // a shop or help desk, but its Stripe part isn't served yet (its `unserved`), so it stays out.
     expect(ids([{ entry: "stripe@3", vendor: "Stripe" }, { entry: "connector:composio:gorgias", vendor: "Gorgias" }]))
-      .toEqual(["refunds-within-a-limit", "chargebacks-with-evidence", "acknowledge-every-ticket"]);
+      .toEqual(["refunds-within-a-limit", "acknowledge-every-ticket"]);
     expect(ids([{ entry: "stripe@3", vendor: "Stripe" }])).toEqual([]);
     // Only the categories with a recipe, in their order, with the title the apps show.
     const github = recipesFor([{ entry: "connector:composio:github", vendor: "GitHub" }]);

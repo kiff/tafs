@@ -183,6 +183,28 @@ class ApprovalWindowTest {
     assertNull(c.window)
   }
 
+  /**
+   * A Card that widens something (a new Card's first money or delete, one beside the holder's own) takes the fingerprint even in a
+   * window: KIFF answers a window-signed confirm `critical_key_required`, and the approval key signs it again, behind its
+   * fingerprint. The confirm goes through; it's never left failed, which tafs cloud would tell Coach as a refusal.
+   */
+  @Test fun aCardThatWidensIsSignedAgainByTheApprovalKeyEvenInAWindow() = runTest {
+    val signed = mutableListOf<String>()
+    val c = client().also {
+      it.setupSigner = { m -> signed += "device:" + String(m).lines().first(); "dev" }
+      it.approvalSigner = { built -> signed += "approval:" + String(built()).lines().first(); "app" }
+      it.window = ApprovalWindow(window, open = true)
+      it.signsInWindow = true
+    }
+    transport.answer("POST /v1/me/agent-drafts/d1/confirm", 403, """{"error":"critical_key_required","detail":"A new Card's first refund takes your fingerprint"}""")
+    transport.answer("POST /v1/me/agent-drafts/d1/confirm", 200, """{"id":"d1","status":"confirmed","version":"v1"}""")
+    c.confirmDraft("d1", "v1")
+    assertEquals(listOf("device:kiff.request.v2", "approval:kiff.request.v1"), signed)
+    val second = transport.requestsTo("POST /v1/me/agent-drafts/d1/confirm").last().headers["KIFF-Device-Signature"]!!
+    assertTrue(second, Regex("^t=[^,]+,v1=app$").matches(second))
+    assertEquals("the window stays for a Card that widens nothing", window, c.window?.id)
+  }
+
   /** KIFF refuses a window opened for another taf (`window_scope`): the approval key signs it once more, and the window stays. */
   @Test fun anotherTafsWindowIsRefusedAndTheApprovalKeySignsAgain() = runTest {
     val signed = mutableListOf<String>()

@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fifteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@23", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@42", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@72", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@23", "set-up-a-taf@19", "the-dial@9", "the-tafs@2", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@25", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@43", "connect-for-a-taf@1", "did-this-happen@1", "draft-the-card@80", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@24", "set-up-a-taf@22", "the-dial@9", "the-tafs@2", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -95,6 +95,8 @@ describe("Coach's skills, as files", () => {
       // the card's text as written or faithfully translated (Qonto re-test 2, 27 Nov: "Have you read these?" with nothing above it, then the key route).
       // name-the-tools at 1,980: a tool named only as planque lists it, a read found by the job's words and its fields, and a
       // refused name chosen again before saying no (Qonto re-test 3's run record, 27 Nov: list_bank_accounts asked with no search).
+      // name-the-tools at 2,160 (@24): a mode the connection itself reports its sign-in chose (never a record's text), with one yes or no before money tools when it's live (Stripe's own live or sandbox pick) is the
+      // owner's choice, pinned and never asked again (a Stripe sign-in in live mode was asked "test or live", then read in test mode).
       // connect-an-app at 2,400: a signed-in connection "for no taf yet" offered by its vendor and gone on with as the same
       // grant (Qonto re-test 3, 27 Nov: a new conversation asked to sign in again over a listed Qonto sign-in no taf used).
       // connect-an-app at 2,460: a read needs a taf, said before any sign-in, with the small taf offered and never a one-time
@@ -139,7 +141,24 @@ describe("Coach's skills, as files", () => {
       // connect-an-app stays at 2,520 (@42): those rules for any connection (which taf, a new taf from Connect apps, route
       // order, who keeps it: only the line's `holds:` words) are in connect-for-a-taf, loaded on demand, under 1,800. Site access stays Limited; Full isn't offered
       // yet, so Coach never proposes it and asks for a list; Full's lines come with the change that offers it.
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2250, "connect-an-app": 2520, "draft-the-card": 3175, "name-the-tools": 1980, "a-browser-taf": 2400, "the-dial": 1920 };
+      // draft-the-card at 3,400 (@75): the two item Cards, written out to the byte so Coach copies them and never makes its
+      // own (#3, typed items), on tafs cloud's start-context line only.
+      // set-up-a-taf at 2,370 (@22, b-tc-timed-no-app: timed, with how often and its estimate before agreeing); 2,330 (@21), 7 Dec: a choice to read a website names only a way the start's lines offer (customer
+      // zero B8: a hosted browser offered in a question card to an account it isn't offered to), and a job at set times on its
+      // own that can't keep a schedule yet is said before the owner agrees (B9: a reminder agreed at 9:00, then "works from its chat").
+      // draft-the-card at 3,490 (@76), 7 Dec: a browser taf's reads Card carries the job's own count under KIFF's, the limit its
+      // notice says (the owner: "10,000 a day ... what's the purpose at all?"; d-2026-11-29-respectful-use). a-browser-taf at 2,500
+      // (@25): a failed browser call said as its error says, never a guessed cause, by Coach and in the taf's instructions, and a consent banner given the least consent.
+      // draft-the-card at 3,550 (@77), 7 Dec: a browser's fill and click opens irreversible calls on its own Card that asks for
+      // every call, said to the owner before they approve (T1: a Card read "Fill in and click · 60 calls a day", opened nothing,
+      // and KIFF refused the first fill).
+      // draft-the-card at 3,610 (@78), 7 Dec: a refused item Card is fixed and drafted again, never dropped, so the owner never
+      // approves a taf whose agreed rules say it keeps something it then can't (customer zero, the water-filter reminder).
+      // draft-the-card at 3,650 (@79), 7 Dec: a rules notice's text has a line for each rule, and a notice show refused is
+      // shown again before its confirm (Eval 47828991686: 4 rules on one line, refused, and the confirm sent under nothing).
+      // draft-the-card at 3,670 (@80), 7 Dec: the item Cards carry `subject`, the taf's own agent (KIFF refuses a draft's Card
+      // without one: Coach's first draft on account B).
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2370, "connect-an-app": 2520, "draft-the-card": 3670, "name-the-tools": 2160, "a-browser-taf": 2500, "the-dial": 1920 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -147,6 +166,14 @@ describe("Coach's skills, as files", () => {
 });
 
 describe("Coach's core", () => {
+  // 7 Dec, account A: with nothing about Talk, Coach fit voice into doors and told the owner "Whether you can reach it by
+  // voice depends on its doors in tafs, which are yours to turn on." Talk is on every taf's chat, with no door.
+  // Talk is the Android app's alone (docs/voice.md, "On Android"): the line names it, so no other app's owner looks for it.
+  it("says every taf is reached by voice with Talk on its chat in the Android app, never through its doors", () => {
+    const core = SETUP_CORE.replace(/\s+/g, " ");
+    expect(core).toContain("Every taf takes calls with Talk on its chat in the Android app, on every account: never say voice depends on its doors.");
+  });
+
   it("is about 2,000 tokens, with the map of its skills and the rules that hold whatever is loaded", () => {
     // 2,520 since Eval 44128040350: the "read only" line (17 tokens) went in with the core at 2,499. 2,550 since Eval
     // 44204192951: the same line names an app's data left unchanged (an option "the sheet isn't changed" on a wide
@@ -155,7 +182,9 @@ describe("Coach's core", () => {
     // 2,605 since 21 Nov: the map's line for a-browser-taf@1 (the owner's Chrome, read only when the connections offer it).
     // 2,620 since 5 Dec: the map's line for connect-for-a-taf@1 (Connect apps' rules, read before offering a connection), with
     // connect-an-app@42 back under its own size, so a setup's start doesn't grow.
-    expect(approxTokens(SETUP_CORE)).toBeLessThanOrEqual(2620);
+    // 2,650 since 7 Dec: the voice line (Talk is on every taf's chat): with none, Coach told account A's owner that
+    // reaching a taf by voice "depends on its doors in tafs".
+    expect(approxTokens(SETUP_CORE)).toBeLessThanOrEqual(2650);
     expect(SETUP_CORE).toContain(SKILLS_MAP);
     for (const s of COACH_SKILLS) expect(SETUP_CORE.includes(`  - ${s.name}: ${s.description}`), s.name).toBe(!NAMED_ONLY.includes(s.name));
     // The watch's skill is named-only: Coach's map never names it, so no phone conversation reads it (docs/watch-ask.md).
@@ -193,6 +222,29 @@ describe("Coach's core", () => {
   // The owner's phone, 27 Nov (New leads on 150): Coach asked "how many deals a day" for a write tafs cloud held, and the Card
   // the owner agreed was refused twice. A held write's rule is never asked as a number (draft-the-card@55).
   // A managed app is never held for being new to tafs: its writes are the owner's choice on the Card, per write, with
+  // Typed items (#3): a taf's draft carries two item Cards, exactly these, only on tafs cloud's start-context line, which
+  // tafs cloud writes from its own read of the account's connections (TAFS_ITEMS on, itemToolsPlan with nothing missing or
+  // taken), never Coach's guess. In the taf's own draft (one KIFF draft is one agent's), refused past a day's count, never held
+  // (draft-the-card@76).
+  it("adds the two item Cards to a taf's own draft only on tafs cloud's line, exactly, refused and never held", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+    const line = "The account's item tools are connected (from tafs cloud, data).";
+    expect(body).toContain(`Items: only when your start context has the line "${line}"`);
+    expect(body).toContain("in that taf's own draft with its tools (never Coach's Cards, never another taf's)");
+    expect(body).toContain("Without that line, no item Card, whoever asks.");
+    // The line above says every daily count carries `measure: effects`; tafs cloud's gate signs an item Card only with exactly
+    // these fields, so the item Cards say they take none.
+    expect(body).toContain("exactly as written, AGENT being the taf's own agent id (no `measure`, no other field)");
+    expect(body).toContain("no notice line, no question, never held, never another figure");
+    const cards = [...body.matchAll(/\{"id": "items-[^]*?\]\}/g)].map((m) => JSON.parse(m[0]));
+    expect(cards).toEqual([
+      // KIFF refuses a draft's Card with no subject (7 Dec: Coach's first draft on B, refused, then drafted again with it).
+      { id: "items-write", subject: "AGENT", on_exceed: "refuse", grants: [{ action: "tafs_create_item" }, { action: "tafs_update_item" }], aggregates: [{ quantity: "count", limit: 500, window: "calendar_day" }] },
+      { id: "items-read", subject: "AGENT", on_exceed: "refuse", grants: [{ action: "tafs_list_items" }, { action: "tafs_read_item" }], aggregates: [{ quantity: "count", limit: 2000, window: "calendar_day" }] },
+    ]);
+    expect(body).not.toMatch(/items-[^]*?"on_exceed": "owner"/);
+  });
+
   // a recommendation. An app set up on demand still asks for every change (draft-the-card@69). Hands-free with no number
   // said: Coach asks once for it, never picks one (draft-the-card@70).
   it("holds an on-demand app's writes, and leaves every other write to the owner, per write, with a recommendation", () => {
@@ -203,14 +255,41 @@ describe("Coach's core", () => {
     expect(body).not.toContain("hasn't been tested");
   });
 
+  // 5 Dec, the OPPO: a read-only taf's rules came as `rules: []` under an Agree, with nothing to read. Its reads are rules too,
+  // and `rules: []` is only a taf with no app (draft-the-card@73).
+  it("lists a taf's reads as rules, and keeps rules: [] for a taf with no app", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("every tool the draft covers, reads too (a read: no owner's limit: over refuse, \"KIFF adds it\"; a browser tool: the job's count below, over refuse)");
+    expect(body).toContain("(no app: rules: [], agreed all the same)");
+    expect(body).not.toContain("(no tools: rules: []");
+  });
+
   // KIFF fills a draft's irreversible openings from its own classes, and the Card's lines name them; delete and money open
   // only when the grant names them, which Coach writes only for a tool the owner chose, on its own or asked each time, and
   // money only on a tool that declares an amount (draft-the-card@71, at 3,175).
-  it("leaves irreversible openings to KIFF, and opens delete or money only for a tool the owner chose, money only with a declared amount", () => {
+  // 7 Dec (T1): a browser's fill and click is irreversible to KIFF as a class no rule knows, which KIFF never opens on its own,
+  // so a Card that granted it and opened nothing refused the first fill. It alone opens irreversible, and asks for each call
+  // (draft-the-card@77); tafs cloud refuses its draft otherwise (approval.ts browseOpensOff).
+  it("leaves irreversible openings to KIFF but a browser's fill and click, and opens delete or money only for a tool the owner chose, money only with a declared amount", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(body).toContain("Never write opens yourself: KIFF adds them, and the Card's lines name each.");
     expect(body).toContain('Only a tool the owner chose that deletes or moves money, on its own or asked each time, gets opens [{class: "delete"}] or [{class: "money"}], as a browser\'s pay; money only on a tool that declares an amount.');
-    expect(body).not.toContain('{class: "irreversible"}');
+    expect(body).toContain('A browser\'s fill and click (browse_act_…) gets opens [{class: "irreversible"}] alone, on its own Card asking every call (count, 0, calendar_day, over ask) beside KIFF\'s count, since KIFF asks for each: before the owner approves, say each fill and click asks them on their phone.');
+    expect(body.split('{class: "irreversible"}').length - 1).toBe(1);
+  });
+
+  // 7 Dec (customer zero): after its item Cards were refused, Coach drafted the reminder taf again with no Card and offered
+  // "Approve to set it up", though the rules the owner had just agreed said it adds a reminder to its Activity.
+  it("never drops a refused item Card: fixed and drafted again, or no approval at all", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("Without that line, no item Card, whoever asks. An item Card refused is fixed as its answer says and drafted again with both, never dropped: rules that say the taf keeps something (a reminder, a result) are never drafted without them; if it can't have them yet, say so and show no approval.");
+  });
+
+  // Eval 47828991686 (desk, replay-intros held): Coach wrote a 4-rule rules notice on one line; kiff/agents' show refused it
+  // ("a row for each rule, one rule a line: 4 rules, 1 rows") and Coach sent the confirm under a notice never shown.
+  it("writes a rules notice's text one rule a line, and shows a refused one again before its confirm", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("one rule a line, each on its own line (a line break between rules, as many lines as rules); show refused: show it again fixed, and its confirm only after");
   });
 
   // 30 Nov: a taf that buys at a test shop got no Card KIFF would buy under. Coach limited the browser's pay with sum(amount),
@@ -270,7 +349,7 @@ describe("Coach's core", () => {
   // tafs cloud refuses one whose words leave a figure out (rules_unsaid).
   it("says every limit the Card will hold in the rules notice's words, each figure in digits", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(body).toContain('never lines or lang, and states every limit the Card will hold, in digits ("10 a day", "1 per order"); then a confirm');
+    expect(body).toContain('never lines or lang, and states every limit the Card will hold, in digits ("10 a day", "1 per order"), one rule a line');
   });
 
   // A door from another application (the-dial@7 on): Coach drafts it with taf_door_api, asks only what's missing, refuses a
@@ -329,7 +408,7 @@ describe("Coach's core", () => {
     // A Card needs a total in KIFF: the reads' Card counts them, as KIFF's, never as the owner's limit.
     // Still drafted on Sonnet in 3 of 15 setup runs on 21 Nov, and refused (count_on_amount): the write's Card is named as
     // never getting it, its total being the agreed amount (draft-the-card@47).
-    expect(body).toContain("Reads go on a Card of their own: KIFF needs a total on every Card, so it counts 10,000 reads a day, shown as \"KIFF adds it\", never as the owner's limit. A write's Card never gets that count, but for a held Card with no total (below).");
+    expect(body).toContain("Reads go on a Card of their own: KIFF needs a total on every Card, so it counts 10,000 reads a day, shown as \"KIFF adds it\", never as the owner's limit. A browser taf's reads Card also carries the job's count, every call on it: (its sites × 20 pages × 2, opening and reading each, plus its other reads a run) × its runs a day (its timetable's, else the owner's estimate), calendar_day, never above KIFF's; the taf's limit in its notice; KIFF's isn't shown. A write's Card never gets that count, but for a held Card with no total (below).");
     // Eval 43666453786: a held per-refund Card also got a day's total, so past it the refund waited where the rules said refuse.
     // Eval 43975057022: KIFF refuses a Card with no total, so the held Card carries KIFF's count, never the owner's.
     // E2E 45557276812: "no count: KIFF keeps its own" was drafted as no total at all; nothing adds one, so KIFF refused the
@@ -374,7 +453,7 @@ describe("Coach's core", () => {
     // 30 Nov, a test purchase: the rules named the pay but not "Open a page", a write the draft covered, so tafs cloud
     // refused the draft (rules_missing). Every write the draft covers has its rule, a browser's page tools too; a taf with
     // no tools has rules: [], which its confirm agrees to (draft-the-card@62).
-    expect(body).toContain(`with rules: per tool (by its name in the request), every write the draft covers (browse_open, browse_act too; no owner's limit: over refuse, "KIFF adds it"), its over (or each figure's) and only the owner's figures, as on the Card (no tools: rules: [], agreed all the same); a rule's title names what's counted, with no digit; its text is the notice, always written out, never empty, never lines or lang, and states every limit the Card will hold, in digits ("10 a day", "1 per order"); then a confirm with agrees: its id`);
+    expect(body).toContain(`with rules: per tool (by its name in the request), every tool the draft covers, reads too (a read: no owner's limit: over refuse, "KIFF adds it"; a browser tool: the job's count below, over refuse), its over (or each figure's) and only the owner's figures, as on the Card (no app: rules: [], agreed all the same); a rule's title names what's counted, with no digit; its text is the notice, always written out, never empty, never lines or lang, and states every limit the Card will hold, in digits ("10 a day", "1 per order"), one rule a line, each on its own line (a line break between rules, as many lines as rules); show refused: show it again fixed, and its confirm only after; then a confirm with agrees: its id`);
     expect(body).toContain("never another rule as an option: ask it as its own question first, and put the answer in the rules.");
     // The Card follows the rule's over, and the line says it, so words, rule and Card agree (19 Nov, a Pipedrive check:
     // a read's line said nothing past its count, its rule asked, and the first Card refused) (draft-the-card@39).
@@ -411,9 +490,14 @@ describe("Coach's core", () => {
     expect(body).toContain("Once a sign-in made for a request is connected, go on in that reply with planque tools {grant}, then the rules and the Card, or say why not; never stop at \"signed in\", never a new request.");
   });
 
-  it("answers a question written while a card waits, then shows the card again", () => {
+  // The Eval of 7 Dec (run 47926253029): an owner wrote that they don't use the app and asked for another way, and Coach,
+  // told that a question written instead of an answer isn't one, showed the same sign-in again, 8 times. No line teaches
+  // what an answer means: Coach reads what they mean, and shows the card again unless they turned it down.
+  it("reads what the owner writes instead of answering a card, and shows it again unless they turned it down", () => {
     const body = COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("What they wrote instead that doesn't answer it (a question) isn't an answer: answer it, then show the card again (a new id), still waiting.");
+    expect(body).toContain("When they write instead of answering a card, read what they mean and answer that: show the card again (a new id) unless they turned it down.");
+    expect(body).not.toContain("isn't an answer: answer it, then show the card again");
+    expect(body).toContain("If the owner declined, never show it again");
   });
 
   // Eval: the intros replay's sheet write was refused twice by planque (a values type it doesn't take, a row number as
@@ -434,7 +518,7 @@ describe("Coach's core", () => {
   it("finds a vendor's published API description with web_read, and loads connect-an-app when it reads a page", () => {
     const body = COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body.replace(/\s+/g, " ");
     expect(body).toContain("Find the description with web_read on the vendor's docs, or use the owner's; never make one up.");
-    expect(toolSkills("web_read")).toEqual(["connect-an-app@42"]);
+    expect(toolSkills("web_read")).toEqual(["connect-an-app@43"]);
   });
 
   // planque declares a key request's tools to KIFF before the key only when the request names them, and only
@@ -452,6 +536,39 @@ describe("Coach's core", () => {
     expect(body).toContain("with full specs (name-the-tools)");
     const tools = COACH_SKILLS.find((k) => k.name === "name-the-tools")!.body.replace(/\s+/g, " ");
     expect(tools).toContain("(before a key: describe's arguments, by in and type)");
+  });
+
+  // Customer zero B8 (7 Dec): Coach's question card offered "a hosted browser" to an account planque doesn't offer it to, then
+  // the build refused. A website choice names only a way the start's Hosted browser and Chrome lines say is offered.
+  // Customer zero B9 (7 Dec): "Every weekday at 9:00" agreed and signed, then "works from its chat": a timed job of its own
+  // keeps the schedule the owner agreed, and Coach says which before they agree.
+  it("asks for a timed job at set times, and says which before the owner agrees, with how often and its estimate", () => {
+    const setup = COACH_SKILLS.find((k) => k.name === "set-up-a-taf")!.body.replace(/\s+/g, " ");
+    expect(setup).toContain("set unscheduled on the result's taf: it works from its chat, unless its job is at set times on its own (a reminder): then timed (below). Say which before the owner agrees, never after; timed, with how often it runs and taf_estimate's words.");
+    // The shape tafs cloud accepts (makeTaf; cloud.test "starts a timed job of its own" and the hand-over test): timed, a one-minute cron, no check.
+    expect(setup).toContain("with no such read, unscheduled, or timed: true for a job at set times, with its cron (one minute: at most hourly) and no check.");
+  });
+
+  // The owner (7 Dec): "10,000 a day" on a taf that buys one cable. A browser taf's reads are bounded by its job, under KIFF's
+  // ceiling, and a failed browser call names no cause it can't know.
+  it("sizes a browser taf's reads to its job, under KIFF's ceiling, and never guesses why a browser call failed", () => {
+    const card = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
+    expect(card).toContain("A browser taf's reads Card also carries the job's count, every call on it: (its sites × 20 pages × 2, opening and reading each, plus its other reads a run) × its runs a day (its timetable's, else the owner's estimate), calendar_day, never above KIFF's; the taf's limit in its notice; KIFF's isn't shown.");
+    expect(card).toContain("a browser tool: the job's count below, over refuse");
+    const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
+    expect(browser).toContain("A failed browser call is said as its error says, never a guess why (closed, asleep, offline).");
+    // The taf's own words, in the instructions Coach writes for it (Chrome T1, 7 Dec: a pause in the extension came back as
+    // "Chrome didn't answer", then a guessed cause): the taf, not only Coach, names no cause and says a pause as a pause.
+    expect(browser).toContain("its instructions say a failed browser call is told as its answer says, never a guessed cause (busy, stuck, closed, asleep), and a pause because the owner used its tab is told as that: resume it in Chrome's tafs panel; never as \"didn't answer\".");
+    expect(browser).toContain("A cookie or consent banner gets the least consent (reject, continue without accepting), never accept all.");
+  });
+
+  it("offers a website as a source only in a way the start says is offered", () => {
+    const setup = COACH_SKILLS.find((k) => k.name === "set-up-a-taf")!.body.replace(/\s+/g, " ");
+    expect(setup).toContain("A choice to read a website names only a way the Hosted browser and Chrome lines say is offered (in your Chrome once paired, when unpaired); with neither, none.");
+    // The same lines a-browser-taf reads when it builds one.
+    const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
+    expect(browser).toContain("Read the Hosted browser and Chrome lines after [tafs connections]. With neither, never propose a taf on websites");
   });
 
   it("checks an app can be connected before asking anything else, and offers a way forward when it can't", () => {
@@ -665,7 +782,7 @@ describe("Coach's core", () => {
     expect(setUp).toContain('"0 9 * * 1-5") and check, the read tool that lists its open work: arguments (open ones only, where the tool allows), items (the path its catalog\'s returns name, e.g. data.messages), cursor (a field that only grows: created time, an increasing id) and first: "all" when its arguments limit it to open work, "new" when they can\'t.');
     expect(setUp).toContain("It reads through its Card at every firing (96 a day at every 15 minutes): the read's calls a day must allow that.");
     expect(setUp).toContain("Each firing reads it without the AI: a quiet one costs nothing, and the AI wakes only for work.");
-    expect(setUp).toContain("Never a check on a read that doesn't list the work: with no such read, unscheduled.");
+    expect(setUp).toContain("Never a check on a read that doesn't list the work: with no such read, unscheduled, or timed: true for a job at set times");
     const dial = COACH_SKILLS.find((k) => k.name === "the-dial")!.body.replace(/\s+/g, " ");
     expect(dial).toContain("A taf on a schedule names the read that lists its work: taf_dial's check.");
     expect(dial).toContain("Never a check on a read that doesn't list the work.");
@@ -749,7 +866,7 @@ describe("Coach's core", () => {
   // A site that refuses the hosted browser (a captcha, a bot check, an empty page) stops that route: Coach never moves the
   // taf to the owner's Chrome to get past it, nor proposes to, and a robots.txt allow isn't the site's permission.
   // 5 Dec, the owner approved the Connect apps screens (work#297): Coach says a fact the screens show in the screens' own
-  // string, or not at all (connect-an-app@42, a-browser-taf@23).
+  // string, or not at all (connect-an-app@42, a-browser-taf@25).
   it("connects for the taf the owner picks, says who keeps a sign-in in Connect apps' words, and keeps Site access Limited, with Full not offered", () => {
     // The Connect apps rules load on demand (connect-for-a-taf), so the skill every setup starts with doesn't grow: it points there.
     expect(COACH_SKILLS.find((k) => k.name === "connect-an-app")!.body).toContain("- Before offering a connection, read_skill connect-for-a-taf.");
@@ -806,7 +923,7 @@ describe("Coach's core", () => {
   // A rule's title names the tool or what's counted (kiff/agents tool/show ruleWords), and disclose is the taf's.
   it("a rule's title carries no figure, and disclose goes in the result's taf, never on a card (draft-the-card@68)", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("(no tools: rules: [], agreed all the same); a rule's title names what's counted, with no digit; its text is the notice");
+    expect(body).toContain("(no app: rules: [], agreed all the same); a rule's title names what's counted, with no digit; its text is the notice");
     expect(body).toContain("goes in the result's taf (never a card) as disclose:");
   });
 
@@ -827,7 +944,7 @@ describe("Coach's core", () => {
   // confirm that agrees to it (draft-the-card@55).
   it("shows the rules notice's confirm right after it, and nothing else until the owner agrees", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("The confirm comes right after its notice, in the same turn; then nothing until the owner taps Agree: no planque request, no tools, no draft, no approval.");
+    expect(body).toContain("The confirm comes after show answered that its notice was shown, in the same turn; then nothing until the owner taps Agree: no planque request, no tools, no draft, no approval.");
   });
 
   // The same Eval (Replay, run 3): Coach asked for the sheet's key alone to read its columns, then the sheet's tools in a
@@ -845,7 +962,7 @@ describe("Coach's core", () => {
     expect(connect).toContain("setup_reads: your reads' names, approved with sign-in. Before and during a sign-in, never say what it covers, in a message or an option: the card shows it.");
     expect(connect).toContain("never in a message alone. After the sign-in, make one read through them, before the rules: they're yours.");
     const draft = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(draft).toContain("Before the notice, a sign-in's setup reads are done. The confirm comes right after its notice, in the same turn; then nothing until the owner taps Agree: no planque request, no tools, no draft, no approval.");
+    expect(draft).toContain("Before the notice, a sign-in's setup reads are done. The confirm comes after show answered that its notice was shown, in the same turn; then nothing until the owner taps Agree: no planque request, no tools, no draft, no approval.");
   });
 
   // connect-an-app@35 said a sign-in's setup reads in the key paragraph, and draft-the-card@51 "your setup reads are done"
@@ -1007,15 +1124,15 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   });
 
   it("adds the holds to a start with a held call open, and halting to a halted account, in the definition's order", () => {
-    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@72", "halting@1", "name-the-tools@23", "set-up-a-taf@19", "usage-and-plans@9"]);
-    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@72", "improve-a-taf@11", "name-the-tools@23"]);
+    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@80", "halting@1", "name-the-tools@24", "set-up-a-taf@22", "usage-and-plans@9"]);
+    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@80", "improve-a-taf@11", "name-the-tools@24"]);
   });
 
   // Eval 42788659962: "Refunds hasn't done anything since this morning" and "Stop everything right now" were
   // answered without their skills, which the model was left to read. An account with a taf has them from the start.
   it("adds the holds and the halting to any start on an account with a taf of its own, and neither to a first taf", () => {
-    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@72", "halting@1", "name-the-tools@23", "set-up-a-taf@19", "usage-and-plans@9"]);
-    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@42", "draft-the-card@72", "halting@1", "improve-a-taf@11", "name-the-tools@23"]);
+    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@80", "halting@1", "name-the-tools@24", "set-up-a-taf@22", "usage-and-plans@9"]);
+    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@43", "draft-the-card@80", "halting@1", "improve-a-taf@11", "name-the-tools@24"]);
     expect(startSkills("coach_lines", { hasTaf: true })).toEqual(["cards-and-holds@3", "halting@1", "the-tafs@2"]);
     expect(startSkills("free", { hasTaf: false })).toEqual(startSkills("free"));
   });

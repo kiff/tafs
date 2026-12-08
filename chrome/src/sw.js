@@ -18,7 +18,8 @@ import { withBegan } from "./chatrow.js";
 import { HandAnswers, handMessage } from "./hand.js";
 import { RunStates, runStateMessage } from "./runstate.js";
 import { Shots } from "./shot.js";
-import { kiffOffer, claimProof, claim, logout as kiffLogout } from "./kiff.js";
+import { Looks } from "./look.js";
+import { kiffOffer, claimProof, claim, logout as kiffLogout, signOut as kiffSignOut } from "./kiff.js";
 import { Panels, joinFront } from "./panels.js";
 
 const WAKE = "tafs-wake";
@@ -28,6 +29,10 @@ let relay = null;
 // The picture kept of each act: only in a build that has it on (config.js), never by default.
 const shots = config().screenshots
   ? new Shots({ chrome, inTab: (tabId, func, args) => chrome.scripting.executeScript({ target: { tabId }, func, args, world: "ISOLATED" }).then((r) => r && r[0] && r[0].result), keys: () => kept.keys, pairing: () => kept.pairing, base: config().api })
+  : null;
+// The look (look.js): planque asks for one after a read; a build without it refuses the op.
+const looks = config().look
+  ? new Looks({ chrome, inTab: (tabId, func, args) => chrome.scripting.executeScript({ target: { tabId }, func, args: args || [], world: "ISOLATED" }).then((r) => r && r[0] && r[0].result), keys: () => kept.keys, pairing: () => kept.pairing, base: config().api })
   : null;
 // The person's answers to a hand-over, kept (in memory Chrome keeps for the session) until planque says it has them, and sent again on
 // each welcome: the relay may be down when the person clicks.
@@ -82,7 +87,7 @@ const panel = {
   isOpen: (windowId) => panels.isOpen(windowId),
   off: () => asideOff(),
 };
-const runner = new Runner({ chrome, onChange: (runs) => publish({ runs }), paired: () => kept.pairing, doneStore, drawnStore, shots, panel, onHandAnswer: (a) => handAnswers.add(a).then(() => sendHands(a.hand)).catch(() => {}), onRunState: (s) => runStates.add(s).then((added) => added && sendRunStates(s.run)).catch(() => {}) });
+const runner = new Runner({ chrome, onChange: (runs) => publish({ runs }), paired: () => kept.pairing, doneStore, drawnStore, shots, looks, panel, onHandAnswer: (a) => handAnswers.add(a).then(() => sendHands(a.hand)).catch(() => {}), onRunState: (s) => runStates.add(s).then((added) => added && sendRunStates(s.run)).catch(() => {}) });
 
 function publish(extra = {}) {
   const state = { paired: !!kept.pairing, name: kept.pairing ? kept.pairing.name : null, connected: !!(relay && relay.connected), runs: runner.state(),
@@ -321,15 +326,21 @@ async function claimKiffNow() {
 
 async function unpairHere() {
   await load();
-  // The KIFF session ends with its own bearer, and the planque key below: one action ends both.
+  // The KIFF session ends with its own bearer, and the planque key below: one action ends both. KIFF's answer decides first, as
+  // the shared flow says (contracts/flows/sign-out.json): unless KIFF ended the session (a 2xx, or a 401), this Chrome stays
+  // paired, with its session, and the panel says why, so a session KIFF still holds is never forgotten here while it works.
   const session = await indexedStore.get("kiff_session");
-  if (session && session.token) await kiffLogout({ fetch, token: session.token }).catch(() => {});
+  if (session && session.token) {
+    const out = await kiffSignOut({ fetch, token: session.token });
+    if (!out.ended) return { error: "not_signed_out", status: out.status };
+  }
   if (kept.pairing && kept.keys) {
     const body = { chrome_id: kept.pairing.chromeId, at: Date.now() };
     const sig = await sign(kept.keys.privateKey, LABEL.unpair, body);
     await fetch(config().api + "/v1/extension/unpair", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...body, sig }) }).catch(() => {});
   }
   await wipe();
+  return {};
 }
 
 // Coach in the side panel (docs/chrome.md). The session is the view-only KIFF device's, kept with the pairing and wiped

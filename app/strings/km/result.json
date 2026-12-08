@@ -1,0 +1,17 @@
+{
+  "result.in_chat_as_file": "វាមាននៅក្នុងការសន្ទនារបស់ taf ជាឯកសារ។",
+  "result.items": {
+    "other": "{count} ធាតុ"
+  },
+  "result.kind.file": "ឯកសារ",
+  "result.kind.list": "បញ្ជី",
+  "result.kind.summary": "សេចក្ដីសង្ខេប",
+  "result.kind.table": "តារាង",
+  "result.read_aloud": "អានឮៗ",
+  "result.reading": "កំពុងអាន…",
+  "result.rows": {
+    "other": "{count} ជួរ"
+  },
+  "result.want_more": "ចង់ស្តាប់បន្ថែមទេ?",
+  "result.want_to_hear": "ចង់ស្តាប់ទេ?"
+}

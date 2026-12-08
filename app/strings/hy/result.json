@@ -1,0 +1,19 @@
+{
+  "result.in_chat_as_file": "Այն taf-ի զրույցում է՝ որպես ֆայլ։",
+  "result.items": {
+    "one": "{count} տարր",
+    "other": "{count} տարր"
+  },
+  "result.kind.file": "Ֆայլ",
+  "result.kind.list": "Ցանկ",
+  "result.kind.summary": "Ամփոփում",
+  "result.kind.table": "Աղյուսակ",
+  "result.read_aloud": "Կարդալ բարձրաձայն",
+  "result.reading": "Կարդացվում է…",
+  "result.rows": {
+    "one": "{count} տող",
+    "other": "{count} տող"
+  },
+  "result.want_more": "Ցանկանո՞ւմ եք ավելին լսել",
+  "result.want_to_hear": "Ցանկանո՞ւմ եք լսել"
+}

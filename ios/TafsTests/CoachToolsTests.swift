@@ -19,7 +19,38 @@ final class CoachToolsTests: XCTestCase {
         XCTAssertEqual(call.install, VersionInstall(taf: "taf-aaaa", n: 2))
         XCTAssertNil(KIFFMapping.held(try held(action: "taf_task", arguments: #"{"taf":"taf-aaaa","text":"go"}"#), tafID: UUID(), coach: "setup-acme").install)
         XCTAssertNil(KIFFMapping.held(try held(action: "version_install", arguments: #"{"taf":"taf-aaaa","n":"two"}"#), tafID: UUID(), coach: "setup-acme").install,
-                     "no version to install: an ordinary held call")
+                     "no version to install")
+    }
+
+    /// A held install is known by its action, whatever its holder or arguments: one whose arguments don't read, or another
+    /// agent's, is still never approved once or given extra room from its card (`heldInstall`), only refused.
+    func testAHeldInstallIsKnownByItsActionEvenWhenItsArgumentsDontRead() throws {
+        for arguments in [#"{"n":2}"#, #"{"taf":"taf-aaaa","n":0}"#, #"{"taf":"taf-aaaa","n":2.5}"#, #"{"taf":"taf-aaaa","n":"two"}"#] {
+            let call = KIFFMapping.held(try held(action: "version_install", arguments: arguments), tafID: UUID(), coach: "setup-acme")
+            XCTAssertNil(call.install, arguments)
+            XCTAssertEqual(call.heldInstall, true, arguments)
+        }
+        let others = KIFFMapping.held(try held(action: "version_install", arguments: #"{"taf":"taf-aaaa","n":2}"#, subject: "someone-else"), tafID: UUID(), coach: "setup-acme")
+        XCTAssertNil(others.install, "another agent's install isn't Coach's")
+        XCTAssertEqual(others.heldInstall, true, "but it's still an install")
+        XCTAssertNil(KIFFMapping.held(try held(action: "taf_task", arguments: #"{"taf":"taf-aaaa","text":"go"}"#), tafID: UUID(), coach: "setup-acme").heldInstall)
+    }
+
+    func testInstallingAVersionFromAnywhereAnswersCoachsHeldInstallOfThatTafAndVersionOnly() throws {
+        let args = #"{"taf":"taf-aaaa","n":2,"tafs_op":"op_1"}"#
+        let coachs = KIFFMapping.held(try held(action: "version_install", arguments: args), tafID: UUID(), coach: "setup-acme")
+        XCTAssertEqual(AppModel.heldCoachInstall(in: [coachs], taf: "taf-aaaa", n: 2)?.kiffID, coachs.kiffID, "the same taf and version")
+        XCTAssertNil(AppModel.heldCoachInstall(in: [coachs], taf: "taf-bbbb", n: 2), "the same version on another taf isn't touched")
+        XCTAssertNil(AppModel.heldCoachInstall(in: [coachs], taf: "taf-aaaa", n: 3), "another version isn't touched")
+        // Matched on KIFF's record, never on a name: a taf called "taf-aaaa" by name with another id isn't it.
+        XCTAssertNil(AppModel.heldCoachInstall(in: [coachs], taf: "TAF-AAAA", n: 2), "the id exactly")
+        // Another agent's call of the same shape is an ordinary held call, never folded in.
+        let others = KIFFMapping.held(try held(action: "version_install", arguments: args, subject: "refunds-acme"), tafID: UUID(), coach: "setup-acme")
+        XCTAssertNil(AppModel.heldCoachInstall(in: [others], taf: "taf-aaaa", n: 2), "only Coach's own call")
+        // Read only in part: it stays its own item in Needs you.
+        var partly = coachs
+        partly.partlyRead = true
+        XCTAssertNil(AppModel.heldCoachInstall(in: [partly], taf: "taf-aaaa", n: 2), "a partly read install stays")
     }
 
     func testAnotherAgentsVersionInstallIsAnOrdinaryHeldCall() throws {

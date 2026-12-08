@@ -20,6 +20,8 @@ describe("errorKind", () => {
       Object.assign(new Error(MESSAGE), { code: MESSAGE }),
       MESSAGE,
       { message: MESSAGE },
+      { name: MESSAGE },
+      new Error("outer", { cause: { name: MESSAGE, message: MESSAGE } }),
     ];
     for (const err of cases) {
       const kind = errorKind(err);
@@ -72,10 +74,13 @@ describe("tafs cloud's log lines", () => {
     for (const file of sources(root)) {
       if (file.endsWith("logsafe.ts")) continue;
       for (const { at, args } of consoleCalls(readFileSync(file, "utf8"))) {
-        // What's left can't carry an error's words: errorKind's, a typed status or code, a class check, and a
-        // report's message id.
-        const rest = args.replace(/errorKind\([^()]*\)|codeOf\([^()]*\)|errorCode\(err\)|\berr instanceof \w+|\berr\.(status|code)\b|\breport\.message\b/g, "");
-        if (/\b(err|e)\b(?!:)|\.message\b|\bres\.text\(|\btext\b/.test(rest)) found.push(`${relative(root, file)}:${at}: ${args.slice(0, 120)}`);
+        // What's left can't carry an error's words: errorKind's, a typed status or code, a class check, a
+        // report's message id, and two reasons typed as fixed codes (APIRequestReason, and the alert list's
+        // "reader" or "capabilities").
+        const rest = args.replace(/errorKind\([^()]*\)|codeOf\([^()]*\)|errorCode\(err\)|\berr instanceof \w+|\berr\.(status|code)\b|\breport\.message\b|\breason: (moved\.reason|unsure)\b/g, "");
+        // A reason, detail or why is a literal, or one of the above: words renamed on their way to a log line
+        // ("reason: fired.reason") are words all the same.
+        if (/\b(err|e)\b(?!:)|\.message\b|\bres\.text\(|\btext\b|\b(reason|detail|why)\s*:(?!\s*(["'`]|[,})]|$))/.test(rest)) found.push(`${relative(root, file)}:${at}: ${args.slice(0, 120)}`);
       }
     }
     expect(found, found.join("\n")).toEqual([]);

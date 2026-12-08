@@ -1,0 +1,19 @@
+{
+  "result.in_chat_as_file": "És al xat del taf com a fitxer.",
+  "result.items": {
+    "one": "{count} element",
+    "other": "{count} elements"
+  },
+  "result.kind.file": "Fitxer",
+  "result.kind.list": "Llista",
+  "result.kind.summary": "Resum",
+  "result.kind.table": "Taula",
+  "result.read_aloud": "Llegeix en veu alta",
+  "result.reading": "Llegint-lo…",
+  "result.rows": {
+    "one": "{count} fila",
+    "other": "{count} files"
+  },
+  "result.want_more": "Vols sentir-ne més?",
+  "result.want_to_hear": "Vols escoltar-ho?"
+}

@@ -45,6 +45,63 @@ enum class AlertChannel {
   OTHER,
 }
 
+/**
+ * A notification's line as the phone draws it, where no paragraph direction of the app's applies: in a right-to-left language, a
+ * line holding a right-to-left letter (bidi class R or AL) starts with U+200F (RIGHT-TO-LEFT \u200F), so one that starts with a
+ * name, a figure or "taf" still reads right to left. A line with none, such as a taf's English name alone ("Refunds!"), stays
+ * as it is, as tafs cloud marks the iPhone's, iPad's and Mac's alerts (`inDirectionFor`, docs/languages.md). tafs cloud's own
+ * direction characters are already taken out as the alert is read ([bot.tafs.app.kiff.KiffMapping.visible]), so a name can't
+ * turn it; this is the app's one mark, put back here. Blank stays blank.
+ *
+ * Paragraph by paragraph (contracts/flows/rtl-lines.json): a body with a newline, or any other paragraph separator (bidi class
+ * B), gives each paragraph its own mark, by its own letters. So an English first paragraph stays as written and an Arabic second
+ * one still reads right to left, as `bigText` draws them.
+ */
+fun directed(text: String, language: String = bot.tafs.app.model.Res.language): String {
+  if (!bot.tafs.app.model.Res.rightToLeft(language)) return text
+  val out = StringBuilder(text.length + 2)
+  var start = 0
+  var i = 0
+  // A paragraph opens with U+200F exactly when the rule marks it: a mark it already had never decides it
+  // (contracts/flows/rtl-lines.json). A marked paragraph loses the marks it opened with, for its own. One the rule doesn't
+  // mark loses only U+200F and U+061C, which would turn it right to left; a leading U+200E stays, since in a paragraph of
+  // figures alone ("10:30 – 11:00") it's what keeps the order as written.
+  fun paragraph(end: Int) {
+    val p = text.substring(start, end)
+    val lead = p.takeWhile { it.code in DIRECTION_MARKS }
+    val rest = p.substring(lead.length)
+    if (holdsStrongRightToLeft(rest)) out.append(RIGHT_TO_LEFT_MARK) else lead.filter { it.code == LEFT_TO_RIGHT_MARK }.forEach(out::append)
+    out.append(rest)
+  }
+  while (i < text.length) {
+    val cp = text.codePointAt(i)
+    val n = Character.charCount(cp)
+    if (Character.getDirectionality(cp) == Character.DIRECTIONALITY_PARAGRAPH_SEPARATOR) {
+      paragraph(i)
+      out.append(text, i, i + n)
+      start = i + n
+    }
+    i += n
+  }
+  paragraph(text.length)
+  return out.toString()
+}
+
+/** U+200F, written as its code so no raw direction character sits in the source. */
+private val RIGHT_TO_LEFT_MARK = String(Character.toChars(0x200F))
+
+/** U+200E, U+200F and U+061C: U+200F is bidi class R and U+061C AL, but a direction mark never decides a paragraph. */
+private val DIRECTION_MARKS = setOf(0x200E, 0x200F, 0x061C)
+
+/** U+200E, the one direction mark of class L. */
+private const val LEFT_TO_RIGHT_MARK = 0x200E
+
+/**
+ * Whether [text] holds a character of bidi class R or AL, letter or not (؟ counts), leaving out the direction marks: read from
+ * the shared table ([BidiRAl]), never the phone's own Unicode data, which is older on older Androids.
+ */
+internal fun holdsStrongRightToLeft(text: String): Boolean = text.codePoints().anyMatch { it !in DIRECTION_MARKS && BidiRAl.contains(it) }
+
 sealed interface Alert {
   /** A notification to show. */
   /** A button beside an alert's tap: where it opens ([open], one the app routes) and tafs cloud's words for it. */

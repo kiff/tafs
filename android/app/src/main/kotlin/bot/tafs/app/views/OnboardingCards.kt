@@ -1,5 +1,6 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.forward
 import android.provider.Settings
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
@@ -25,7 +26,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -224,7 +225,7 @@ fun HowTafsWorksSheet(chrome: Boolean = false, code: Boolean = false, onClose: (
           Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping { opened = page }.padding(vertical = 10.dp).testTag("how_it_works.${page.name}"),
             verticalAlignment = Alignment.CenterVertically) {
             Text(page.title, style = scaled(16, color = Theme.ink), modifier = Modifier.weight(1f))
-            Text("›", style = scaled(16, color = Theme.dim))
+            bot.tafs.app.design.Caret(forward(), scaled(16, color = Theme.dim))
           }
         }
       }

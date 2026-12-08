@@ -16,7 +16,7 @@
   "door.api.draft_sends": "Ze stuurt",
   "door.api.draft_will": "Wat {taf} doet: {job}",
   "door.api.draft_words": "Ook de eigen woorden van {taf}",
-  "door.api.draft_words_risk": "Als dit aan staat, kan {taf} in eigen woorden antwoorden. Die kunnen wat hij las, ook gegevens van andere mensen, terugbrengen naar {app}.",
+  "door.api.draft_words_risk": "Als dit aan staat, kan {taf} in eigen woorden antwoorden. Die kunnen wat het las, ook gegevens van andere mensen, terugbrengen naar {app}.",
   "door.api.email_developer": "Vraag Coach dit naar een ontwikkelaar te mailen",
   "door.api.example": "Voorbeeld",
   "door.api.faceid_body": "{app} kan {taf} dan werk geven. Bevestig dat jij het bent.",
@@ -42,7 +42,7 @@
   "door.api.per_minute": "Per minuut",
   "door.api.read_how": "Lees hoe het ging",
   "door.api.remove_body": "De sleutels werken niet meer en {app} kan {taf} geen werk meer geven. Verzoeken die nog niet begonnen zijn, worden geannuleerd; een verzoek dat loopt, wordt afgemaakt. Wat al gedaan is, wordt niet teruggedraaid.",
-  "door.api.revoke_body": "Verzoeken die hij stuurde en die nog niet begonnen zijn, worden geannuleerd. Een verzoek dat loopt, wordt afgemaakt. Om het nu te stoppen, zet je de taf stil. Een ingetrokken sleutel kan niet terug: een nieuwe sleutel is een nieuwe sleutel.",
+  "door.api.revoke_body": "Verzoeken die hij stuurde en die nog niet begonnen zijn, worden geannuleerd. Een verzoek dat loopt, wordt afgemaakt. Om het nu te stoppen, zet je het taf stil. Een ingetrokken sleutel kan niet terug: een nieuwe sleutel is een nieuwe sleutel.",
   "door.api.revoke_reason": "‘{key}’ intrekken",
   "door.api.revoke_title": "‘{key}’ intrekken?",
   "door.api.row": {

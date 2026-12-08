@@ -35,7 +35,7 @@
     "two": "שניים זקוקים לך.",
     "other": "{count} זקוקים לך."
   },
-  "needs_you.details_closed": "פרטים ▸",
+  "needs_you.details_closed": "פרטים ◂",
   "needs_you.details_open": "פרטים ▾",
   "needs_you.empty_hint": "כש-taf מבקש משהו מחוץ ל-Card שלו, זה מופיע כאן ובמסך הנעילה שלך.",
   "needs_you.expired": "פג תוקף",
@@ -43,6 +43,12 @@
   "needs_you.extra_room": "מקום נוסף",
   "needs_you.extra_room_with": "מקום נוסף באמצעות {biometry}",
   "needs_you.get_alert_when_call_waits": "קבלת התראה כשקריאה ממתינה לתשובה שלך, גם כש-tafs סגור.",
+  "needs_you.held_unread": {
+    "one": "קריאות מוחזקות שאי אפשר להציג כאן: {count}. שום דבר מוחזק לא מתקדם בלי האישור שלך.",
+    "other": "קריאות מוחזקות שאי אפשר להציג כאן: {count}. שום דבר מוחזק לא מתקדם בלי האישור שלך.",
+    "two": "קריאות מוחזקות שאי אפשר להציג כאן: {count}. שום דבר מוחזק לא מתקדם בלי האישור שלך."
+  },
+  "needs_you.held_unreadable": "אי אפשר לקרוא את הקריאה המוחזקת הזאת, ולכן אי אפשר לאשר אותה. עדיין אפשר לסרב לה.",
   "needs_you.install_from_card": "יש להתקין אותה מהכרטיס שלה: הגרסה נהיית פעילה, ואז Coach מקבל הודעה.",
   "needs_you.ios_asks_next_confirming_sets": "אחר כך iOS שואל, ואז {biometry}.",
   "needs_you.knocks": {

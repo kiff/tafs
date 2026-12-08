@@ -106,7 +106,7 @@ struct UsageView: View {
                         HStack(spacing: 10) {
                             if r.kind == "raise" {
                                 // Raising answers every open request for one: only where tafs cloud offers it.
-                                if model.balance?.balance.raise != nil, !model.balanceStale {
+                                if model.balance?.balance.raise?.drawn == true, !model.balanceStale {
                                     ApprovalGate {
                                         Button(Self.raiseLimit) { Task { await model.answerRaise() } }
                                             .buttonStyle(PrimaryButtonStyle())
@@ -227,9 +227,9 @@ struct UsageView: View {
     }
 
     /// The account's screen: its plan, and what the period used.
-    static let title = Words.Usage.title
-    static let askAdmin = Words.Usage.Requests.askAdmin
-    static let raiseLimit = Words.Usage.raiseLimitButton
+    static var title: String { Words.Usage.title }
+    static var askAdmin: String { Words.Usage.Requests.askAdmin }
+    static var raiseLimit: String { Words.Usage.raiseLimitButton }
 
     /// The colour of tafs cloud's tone: `waiting` in red, `warning` in amber, else calm.
     static func color(_ tone: String, calm: Color = Theme.ink) -> Color {
@@ -360,6 +360,10 @@ struct BalancePanel: View {
                     .disabled(reading)
                     .accessibilityIdentifier("balance-read-again")
                 }
+            } else if let raise = line.raise, model.mode == .kiff, !raise.drawn {
+                // The limit now can't be drawn (no currency, or one ISO gives no digits): no Raise, as Windows and
+                // Linux, since the raise signs a `from_cents` the owner wouldn't see.
+                Text(AppModel.noRaise).scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
             } else if let raise = line.raise, model.mode == .kiff {
                 // The limit now, before the tap, beside the offer's words for the new one.
                 if let now = raise.limitNowLine {
@@ -418,9 +422,9 @@ struct BalancePanel: View {
         }
     }
 
-    static let buyCredits = Words.Usage.buy
-    static let choosePlan = Words.Usage.choosePlan
-    static let readAgain = Words.Usage.readAgain
+    static var buyCredits: String { Words.Usage.buy }
+    static var choosePlan: String { Words.Usage.choosePlan }
+    static var readAgain: String { Words.Usage.readAgain }
     /// After a raise whose read failed (docs/accounts.md › In the apps).
-    static let readSince = Words.Usage.raisedUnread
+    static var readSince: String { Words.Usage.raisedUnread }
 }

@@ -1,0 +1,1 @@
+- **iPhone and iPad:** a held version install is known by what it is, not by whether its details read: one whose details don't read, or another agent's, offers no Approve once or Extra room and says to install it from its card, as the Mac, Android, Windows and Linux do.

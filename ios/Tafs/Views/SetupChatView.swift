@@ -1157,7 +1157,9 @@ extension View {
 /// and a taf's share it, in the words Android uses.
 struct UnsentBubble: View {
     /// The bubble's own words, the same on Android (ChatWords).
-    static let notSent = Words.Setup.notSent, retryWord = Words.Chat.retry, editWord = Words.Setup.edit
+    static var notSent: String { Words.Setup.notSent }
+    static var retryWord: String { Words.Chat.retry }
+    static var editWord: String { Words.Setup.edit }
 
     let message: AppModel.UnsentMessage
     /// What the bubble shows: the owner's words for the message.
@@ -1268,7 +1270,7 @@ struct UnsentBubble: View {
 /// What the owner wrote while the chat's agent works: sent once it's done, or not.
 struct QueuedBubble: View {
     /// What waits, held by tafs cloud (docs/chat.md, `hold`): the same words on both apps.
-    static let heldWords = Words.Chat.held
+    static var heldWords: String { Words.Chat.held }
     let text: String
     /// Who it waits for: "this answer" in the setup chat, or the taf's name.
     let who: String
@@ -1472,6 +1474,7 @@ struct SetupComponentView: View {
         // where tafs cloud offers them (`TAFS_API_DOORS`): its switch alone decides, never the app.
         case .door: DoorDraftCard(component: c)
         case .drive: DriveCard(shown: shown)
+        case .appEvent: AppEventCard(component: c)
         case .steps: EmptyView()
         }
     }
@@ -2301,7 +2304,8 @@ struct KnobDraftCard: View {
         .padding(14)
         .background(Theme.raised)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .task(id: component.version) { if let tafID { await model.loadKnob(tafID) } }
+        // Keyed on the taf too: on a cold start the taf list can arrive after the chat, and the dial is read then.
+        .task(id: KnobRead(taf: tafID, version: component.version)) { if let tafID { await model.loadKnob(tafID) } }
         .sheet(item: $reading) { v in
             if let tafID { VersionCardSheet(version: v, tafID: tafID).environmentObject(model) }
         }

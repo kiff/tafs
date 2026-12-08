@@ -5,6 +5,8 @@
 // markup. A link is drawn as its words, then its address, and nothing opens on a click: a page Coach read can steer what an
 // answer links to, and the panel opens no link (docs/chrome.md).
 
+import { PARAGRAPH_END, paragraphDir, paragraphs } from "./paragraphs.js";
+
 // A link's address, read just after its `](` (sticky: from that place, with no copy of the rest of the answer).
 const ADDRESS = /([^)\s]+)\)/y;
 
@@ -249,44 +251,86 @@ function addressRunEnd(s, from) {
 }
 
 function runs(doc, parent, text) {
-  for (const r of inline(text)) {
-    let node = doc.createTextNode(r.text);
-    if (r.code) {
-      const el = doc.createElement("code");
-      el.append(node);
-      node = el;
-    }
-    if (r.italic) {
-      const el = doc.createElement("em");
-      el.append(node);
-      node = el;
-    }
-    if (r.bold) {
-      const el = doc.createElement("strong");
-      el.append(node);
-      node = el;
-    }
-    if (r.link) {
-      // The words, then where they lead, as text: the panel opens nothing.
-      const words = doc.createElement("span");
-      words.className = "linkWords";
-      words.append(node);
-      parent.append(words);
-      if (r.link !== r.text) {
-        const addr = doc.createElement("span");
-        addr.className = "linkAddress";
-        addr.dir = "ltr";
-        addr.textContent = " (" + shownAddress(r.link) + ")";
-        parent.append(addr);
-      }
-      continue;
-    }
-    parent.append(node);
-  }
+  for (const r of inline(text)) run(doc, parent, r);
 }
 
-/** [text] drawn into a fragment of `doc`: elements and text nodes only. */
-export function render(doc, text) {
+/** One inline run: its words, with their marks; a link's address after its words, unless `r.addressAfter` is false. */
+function run(doc, parent, r) {
+  let node = doc.createTextNode(r.text);
+  if (r.code) {
+    const el = doc.createElement("code");
+    el.append(node);
+    node = el;
+  }
+  if (r.italic) {
+    const el = doc.createElement("em");
+    el.append(node);
+    node = el;
+  }
+  if (r.bold) {
+    const el = doc.createElement("strong");
+    el.append(node);
+    node = el;
+  }
+  if (r.link) {
+    // The words, then where they lead, as text: the panel opens nothing.
+    const words = doc.createElement("span");
+    words.className = "linkWords";
+    words.append(node);
+    parent.append(words);
+    if (r.link !== r.text && r.addressAfter !== false) {
+      const addr = doc.createElement("span");
+      addr.className = "linkAddress";
+      addr.dir = "ltr";
+      addr.textContent = " (" + shownAddress(r.link) + ")";
+      parent.append(addr);
+    }
+    return;
+  }
+  parent.append(node);
+}
+
+/**
+ * A line's inline runs, each paragraph of it in its own `span.line` with its own `dir` (paragraphs.js). The Markdown is read
+ * over the whole line first, so bold or a link that runs across a paragraph separator keeps its marks on both sides.
+ */
+function runsByParagraph(doc, parent, text, screen) {
+  let pieces = [];
+  const close = () => {
+    const line = doc.createElement("span");
+    line.className = "line";
+    line.dir = paragraphDir(pieces.map((r) => r.text).join(""), screen);
+    for (const r of pieces) run(doc, line, r);
+    parent.append(line);
+    pieces = [];
+  };
+  let lines = 0;
+  for (const r of inline(text)) {
+    const parts = paragraphs(r.text);
+    parts.forEach((part, i) => {
+      const last = i === parts.length - 1;
+      // Every part but the last ends at a separator; the last does too when a bold or a link closes right after one.
+      const ends = PARAGRAPH_END.test(part);
+      const words = part.replace(PARAGRAPH_END, "");
+      // A link cut by a separator shows its address once, after its last words.
+      if (words || (last && r.link)) pieces.push({ ...r, text: words, addressAfter: last });
+      if (ends) {
+        close();
+        lines++;
+      }
+    });
+  }
+  // The paragraph after the last separator, unless the text ended at one.
+  if (pieces.length || !lines) close();
+}
+
+/**
+ * [text] drawn into a fragment of `doc`: elements and text nodes only. On a right-to-left `screen` ("rtl"), each paragraph of a
+ * text block, list item or cell reads by the one right-to-left rule, in its own `span.line` (paragraphs.js); a numbered
+ * column's cells and a code block keep the screen's direction.
+ */
+export function render(doc, text, screen = "ltr") {
+  const words = (parent, line) => (screen === "rtl" ? runsByParagraph(doc, parent, line, screen) : runs(doc, parent, line));
   const frag = doc.createDocumentFragment();
   for (const b of blocks(text)) {
     if (b.type === "ul" || b.type === "ol") {
@@ -295,7 +339,7 @@ export function render(doc, text) {
         const li = doc.createElement("li");
         // Each item keeps the number it was written with, as on the phones.
         if (b.type === "ol") li.value = b.numbers[n];
-        runs(doc, li, item);
+        words(li, item);
         list.append(li);
       });
       frag.append(list);
@@ -310,14 +354,15 @@ export function render(doc, text) {
       continue;
     }
     if (b.type === "table") {
-      frag.append(table(doc, b));
+      frag.append(table(doc, b, words));
       continue;
     }
     const el = doc.createElement(b.type === "h" ? "strong" : "p");
     if (b.type === "h") el.className = "heading";
     b.lines.forEach((line, n) => {
-      if (n) el.append(doc.createElement("br"));
-      runs(doc, el, line);
+      // A line break starts a new paragraph: on a right-to-left screen, its own line; else a break.
+      if (n && screen !== "rtl") el.append(doc.createElement("br"));
+      words(el, line);
     });
     frag.append(b.type === "h" ? wrap(doc, el) : el);
   }
@@ -325,7 +370,7 @@ export function render(doc, text) {
 }
 
 /** A table, as the phones draw it: the header in bold, a column of numbers to the right; a wide one scrolls sideways. */
-function table(doc, b) {
+function table(doc, b, words) {
   const box = doc.createElement("div");
   box.className = "tableWrap";
   const t = doc.createElement("table");
@@ -333,8 +378,10 @@ function table(doc, b) {
     const tr = doc.createElement("tr");
     row.forEach((cell, c) => {
       const td = doc.createElement(r === 0 ? "th" : "td");
-      if (b.numeric[c]) td.className = "num";
-      runs(doc, td, cell);
+      if (b.numeric[c]) {
+        td.className = "num";
+        runs(doc, td, cell);
+      } else words(td, cell);
       tr.append(td);
     });
     t.append(tr);

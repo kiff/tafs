@@ -1,0 +1,59 @@
+{
+  "about": "A voice call's socket between an app and the relay (/v1/call): from the app, {type: hello, ticket, voice_session} first within 5 s, then binary frames of 16-bit PCM at 24 kHz mono (at most 16 KB each, an even size), and {type: stop} (the tap: cancels the send in its window, or stops the run) or {type: hangup}. From the relay, binary frames of the voice (16-bit PCM, 24 kHz, at most 16 KB each), and the messages below, from one call: one spoken request sent, then the hang-up. `state` is listening, heard, holding, sending (with window_ms), working or speaking; `flush` means stop playing now; `words` is the person's words as heard; `note` the voice's own note, shown labelled, never sent; `sent` the message that went to the taf; `cancelled`; `held` a card's id; `ended` its reason: hangup, quiet, time, day, credits, consent, signed_out or error. The app decides nothing, masks nothing and holds no key. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "from_app": [
+      {
+        "type": "hello",
+        "ticket": "<the start's ticket>",
+        "voice_session": "<the start's voice_session>"
+      },
+      {
+        "type": "stop"
+      },
+      {
+        "type": "hangup"
+      }
+    ],
+    "from_relay": [
+      {
+        "type": "state",
+        "state": "listening"
+      },
+      {
+        "type": "state",
+        "state": "heard"
+      },
+      {
+        "type": "words",
+        "turn": "i1",
+        "text": "Book the dentist"
+      },
+      {
+        "type": "note",
+        "text": "note"
+      },
+      {
+        "type": "state",
+        "state": "sending",
+        "window_ms": 2500
+      },
+      {
+        "type": "sent",
+        "message": "<uuid>",
+        "text": "Book the dentist"
+      },
+      {
+        "type": "state",
+        "state": "working"
+      },
+      {
+        "type": "state",
+        "state": "listening"
+      },
+      {
+        "type": "ended",
+        "reason": "hangup"
+      }
+    ]
+  }
+}

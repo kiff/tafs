@@ -1,0 +1,7 @@
+What tafs does:
+• Coach builds a taf, an AI agent, for a job you describe.
+• Each taf works within a Card you sign. Anything big waits for your yes, with your fingerprint or face.
+• Halt stops one taf, or all of them.
+New:
+• “You're connected.” shows right after your first sign-in, and only then.
+• Right-to-left languages: Back and the arrows on rows point left, and lines in Coach start on the right.

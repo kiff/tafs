@@ -185,7 +185,7 @@ test("the page consent's banner sits right above the box, in Coach's chat and a 
 test("a failed run shows tafs cloud's words as text, as the chat's last line, with Try again only when offered, pressed once", () => {
   const draw = js.slice(js.indexOf("function drawMessages("), js.indexOf("function whyUnder("));
   assert.match(draw, /if \(thread\.failed\) list\.append\(failedLine\(thread\.failed, thread\.messages, chat\.retry\)\);\n\}/, "the chat's last line");
-  assert.match(draw, /p\.textContent = f\.words;/, "its words, as text, never HTML");
+  assert.match(draw, /drawn\(p, f\.words\);/, "its words, as text (setWords), never HTML");
   assert.doesNotMatch(draw, /innerHTML|f\.code ===|\.code\)/, "never by its code");
   assert.match(draw, /const again = retryOf\(f, messages\);/);
   assert.match(draw, /const label = f\.retryLabel \|\| chrome\.i18n\.getMessage\("turn_failed_retry"\);/, "tafs cloud's label, else the extension's; with neither, no button");
@@ -275,4 +275,28 @@ test("the tafs are read again once the KIFF session is claimed, not only when th
   // lands as a state with the same connections. The panel reads again on that state, so the taf's chat shows.
   assert.match(js, /tafsNoSession = r\.error === "no_session";/);
   assert.match(js, /if \(state\.paired && \(connections !== lastConnections \|\| tafsNoSession\)\) \{\n    lastConnections = connections;\n    loadTafs\(\);/);
+});
+
+test("the panel and the page's bar read in their words' language and direction, and their layout is start and end, never left and right", () => {
+  assert.match(js, /document\.documentElement\.lang = wordsLanguage\(chrome\.i18n\.getMessage\);/);
+  assert.match(js, /document\.documentElement\.dir = direction\(document\.documentElement\.lang\);/);
+  const bar = readFileSync(new URL("../src/bar.js", import.meta.url), "utf8");
+  assert.match(bar, /pill\.lang = chrome\.i18n\.getMessage\("catalog_lang"\) \|\| "en";/);
+  assert.doesNotMatch(js + bar, /@@bidi_dir|@@ui_locale/, "Chrome's interface language isn't the words' when the extension doesn't ship it");
+  // A side of the box (padding, margin, border, text-align, float) is named by its start or end. A centred thing may still
+  // sit at left: 50%.
+  const sided = /\b(?:padding|margin|border)-(?:left|right)\b|\btext-align:\s*(?:left|right)\b|\bfloat:\s*(?:left|right)\b/;
+  assert.doesNotMatch(css, sided);
+  assert.doesNotMatch(bar, sided);
+  assert.doesNotMatch(bar, /(?:padding|margin):\s*[\w.-]+ [\w.-]+ [\w.-]+ [\w.-]+[;}"]/, "no four-sided padding, whose sides are physical");
+});
+
+test("words from outside the catalog are drawn by the one right-to-left rule: a taf's name, a site, a step, a file", () => {
+  // paragraphs.js's setWords, through `drawn`: on a right-to-left screen a Latin-only name keeps its "!" at the end and still
+  // sits on the screen's side. Plant: a taf's name set as plain text again.
+  for (const sink of ["tafName()", "run.site", "run.hand.words", "card.host", "w.name", "f.name", "f.words", "r.why", "stepLine(s)"]) {
+    assert.doesNotMatch(js, new RegExp(`textContent = ${sink.replace(/[.()]/g, "\\$&")};`), sink);
+    assert.match(js, new RegExp(`drawn\\([^\\n]*, ${sink.replace(/[.()]/g, "\\$&")}`), sink);
+  }
+  assert.match(js, /o\.dir = paragraphDir\(x\.name, document\.documentElement\.dir\);/, "a taf's name in the picker reads by the rule too");
 });

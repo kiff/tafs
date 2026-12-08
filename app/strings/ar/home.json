@@ -45,11 +45,11 @@
   "home.try_with_coach": "جرّبه مع Coach",
   "home.working": {
     "zero": "لا taf يعمل.",
-    "one": "taf واحد يعمل.",
-    "two": "taf اثنان يعملان.",
-    "few": "{count} tafs تعمل.",
-    "many": "{count} taf يعمل.",
-    "other": "{count} taf يعمل."
+    "one": "هناك taf واحد يعمل.",
+    "two": "هناك اثنان من الـ tafs يعملان.",
+    "few": "هناك {count} tafs تعمل.",
+    "many": "هناك {count} taf يعمل.",
+    "other": "هناك {count} taf يعمل."
   },
   "home.your_tafs": "tafs لديك"
 }

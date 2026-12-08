@@ -1,0 +1,7 @@
+Co robi tafs:
+• Coach tworzy tafa, agenta AI, do zadania, które opisujesz.
+• Każdy taf działa według Card, którą podpisujesz. Wszystko, co ważne, czeka na Twoje tak, odciskiem palca lub twarzą.
+• „Zablokuj” zatrzymuje jednego tafa albo wszystkie.
+Nowości:
+• „Połączono.” pojawia się zaraz po pierwszym logowaniu i tylko wtedy.
+• Języki od prawej do lewej: Wstecz i strzałki w wierszach wskazują w lewo, a wiersze w Coachu zaczynają się po prawej.

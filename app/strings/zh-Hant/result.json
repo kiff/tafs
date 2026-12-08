@@ -1,0 +1,17 @@
+{
+  "result.in_chat_as_file": "已以檔案形式放在 taf 的對話中。",
+  "result.items": {
+    "other": "{count} 項"
+  },
+  "result.kind.file": "檔案",
+  "result.kind.list": "清單",
+  "result.kind.summary": "摘要",
+  "result.kind.table": "表格",
+  "result.read_aloud": "朗讀",
+  "result.reading": "正在讀取…",
+  "result.rows": {
+    "other": "{count} 列"
+  },
+  "result.want_more": "您要聽更多嗎？",
+  "result.want_to_hear": "您要聽嗎？"
+}

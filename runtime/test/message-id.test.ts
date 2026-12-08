@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { AgentsError, readEvents } from "../src/cloud/agents.js";
 import { handle, handleStream, type HTTPEvent, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
-import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"] };
 const NOW = new Date("2026-11-17T10:00:00Z");
@@ -41,7 +41,7 @@ function deps(w: World) {
     push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
     apns: { send: async () => "sent" as const },
     forward: async () => undefined,
-    fetch: kiff({ ana: ME }),
+    fetch: withAccess(kiff({ ana: ME }), ["rae"]),
     now: () => NOW,
   };
 }
@@ -238,7 +238,7 @@ describe("an app's message sent again with its client_message_id", () => {
     const w = await world();
     const ana = await send(w, RAE, { text: "Refund order 42", client_message_id: ID });
     const other = await handle({ ...event(`/v1/tafs/${RAE}/messages`, { text: "Refund order 42", client_message_id: ID }), headers: { Authorization: "Bearer luis" } },
-      { ...deps(w), fetch: kiff({ ana: ME, luis: { ...ME, subject: "u_luis" } }) });
+      { ...deps(w), fetch: withAccess(kiff({ ana: ME, luis: { ...ME, subject: "u_luis" } }), ["rae"]) });
     expect(other.statusCode).toBe(200);
     expect(JSON.parse(other.body).run).not.toBe(ana.body.run);
     expect(runsOf(w, RAE)).toHaveLength(2);

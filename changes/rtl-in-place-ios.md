@@ -1,0 +1,1 @@
+- **iPhone and iPad:** the layout now turns at once with a language picked in the app, not at the next open. A language that reads the other way round turns the screen right to left (or back) straight away, Settings stays open where you were, and the language screen no longer asks you to reopen tafs.

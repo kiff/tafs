@@ -7,6 +7,13 @@ import bot.tafs.app.R
 
 /** Every line the app shows, by its shared key (docs/languages.md), in the app's language through [Res]. */
 object Words {
+  object Account {
+    object Voice {
+      val about: String get() = Res.s(R.string.account_voice_about)
+      val switch: String get() = Res.s(R.string.account_voice_switch)
+      val title: String get() = Res.s(R.string.account_voice_title)
+    }
+  }
   object Alert {
     fun alertsAlmostTafsCloudDid(why: String): String = Res.s(R.string.alert_alerts_almost_tafs_cloud_did, why)
     val allHalted: String get() = Res.s(R.string.alert_all_halted)
@@ -726,11 +733,13 @@ object Words {
     val onlyYours: String get() = Res.s(R.string.chrome_only_yours)
     val pair: String get() = Res.s(R.string.chrome_pair)
     val pairCodeGone: String get() = Res.s(R.string.chrome_pair_code_gone)
+    val pairCodeRead: String get() = Res.s(R.string.chrome_pair_code_read)
     val pairEnded: String get() = Res.s(R.string.chrome_pair_ended)
     val pairMatchNo: String get() = Res.s(R.string.chrome_pair_match_no)
     val pairMatchNotPage: String get() = Res.s(R.string.chrome_pair_match_not_page)
     fun pairMatchQuestion(code: String): String = Res.s(R.string.chrome_pair_match_question, code)
     val pairMatchYes: String get() = Res.s(R.string.chrome_pair_match_yes)
+    val pairNoCodeRead: String get() = Res.s(R.string.chrome_pair_no_code_read)
     fun pairNotStarted(why: String): String = Res.s(R.string.chrome_pair_not_started, why)
     fun pairPrompt(name: String): String = Res.s(R.string.chrome_pair_prompt, name)
     val pairProofFailed: String get() = Res.s(R.string.chrome_pair_proof_failed)
@@ -1814,6 +1823,8 @@ object Words {
     val extraRoom: String get() = Res.s(R.string.needs_you_extra_room)
     fun extraRoomWith(biometry: String): String = Res.s(R.string.needs_you_extra_room_with, biometry)
     val getAlertWhenCallWaits: String get() = Res.s(R.string.needs_you_get_alert_when_call_waits)
+    fun heldUnread(count: Int): String = Res.p(R.plurals.needs_you_held_unread, count, Res.number(count))
+    val heldUnreadable: String get() = Res.s(R.string.needs_you_held_unreadable)
     val installFromCard: String get() = Res.s(R.string.needs_you_install_from_card)
     fun iosAsksNextConfirmingSets(biometry: String): String = Res.s(R.string.needs_you_ios_asks_next_confirming_sets, biometry)
     fun knocks(count: Int): String = Res.p(R.plurals.needs_you_knocks, count, Res.number(count))
@@ -2314,6 +2325,21 @@ object Words {
     val thanks: String get() = Res.s(R.string.report_thanks)
     val whatWrong: String get() = Res.s(R.string.report_what_wrong)
   }
+  object Result {
+    val inChatAsFile: String get() = Res.s(R.string.result_in_chat_as_file)
+    fun items(count: Int): String = Res.p(R.plurals.result_items, count, Res.number(count))
+    object Kind {
+      val file: String get() = Res.s(R.string.result_kind_file)
+      val list: String get() = Res.s(R.string.result_kind_list)
+      val summary: String get() = Res.s(R.string.result_kind_summary)
+      val table: String get() = Res.s(R.string.result_kind_table)
+    }
+    val readAloud: String get() = Res.s(R.string.result_read_aloud)
+    val reading: String get() = Res.s(R.string.result_reading)
+    fun rows(count: Int): String = Res.p(R.plurals.result_rows, count, Res.number(count))
+    val wantMore: String get() = Res.s(R.string.result_want_more)
+    val wantToHear: String get() = Res.s(R.string.result_want_to_hear)
+  }
   object Sample {
     object Access {
       val adminLee: String get() = Res.s(R.string.sample_access_admin_lee)
@@ -2687,6 +2713,7 @@ object Words {
     val findTimeZone: String get() = Res.s(R.string.settings_find_time_zone)
     val kiffAccount: String get() = Res.s(R.string.settings_kiff_account)
     fun languageDevice(device: String): String = Res.s(R.string.settings_language_device, device, Words.possessive(device), Words.demonstrative(device))
+    val languageDirectionNextOpen: String get() = Res.s(R.string.settings_language_direction_next_open)
     val languageTitle: String get() = Res.s(R.string.settings_language_title)
     val legal: String get() = Res.s(R.string.settings_legal)
     fun legalInEnglish(label: String): String = Res.s(R.string.settings_legal_in_english, label)
@@ -3221,6 +3248,30 @@ object Words {
     val working: String get() = Res.s(R.string.version_working)
   }
   object Voice {
+    object Bubble {
+      fun label(taf: String): String = Res.s(R.string.voice_bubble_label, taf)
+      val talk: String get() = Res.s(R.string.voice_bubble_talk)
+    }
+    object Call {
+      val about: String get() = Res.s(R.string.voice_call_about)
+      val chat: String get() = Res.s(R.string.voice_call_chat)
+      val companyLimitReached: String get() = Res.s(R.string.voice_call_company_limit_reached)
+      val connecting: String get() = Res.s(R.string.voice_call_connecting)
+      val end: String get() = Res.s(R.string.voice_call_end)
+      val endCall: String get() = Res.s(R.string.voice_call_end_call)
+      val ended: String get() = Res.s(R.string.voice_call_ended)
+      val endedCredits: String get() = Res.s(R.string.voice_call_ended_credits)
+      val endedLimit: String get() = Res.s(R.string.voice_call_ended_limit)
+      val line: String get() = Res.s(R.string.voice_call_line)
+      val listening: String get() = Res.s(R.string.voice_call_listening)
+      val micRefused: String get() = Res.s(R.string.voice_call_mic_refused)
+      fun minutesLeft(minutes: String): String = Res.s(R.string.voice_call_minutes_left, minutes)
+      val noPlan: String get() = Res.s(R.string.voice_call_no_plan)
+      val speaking: String get() = Res.s(R.string.voice_call_speaking)
+      val thinking: String get() = Res.s(R.string.voice_call_thinking)
+      val unavailable: String get() = Res.s(R.string.voice_call_unavailable)
+      fun usesCredits(credits: String): String = Res.s(R.string.voice_call_uses_credits, credits)
+    }
     val cancelDictating: String get() = Res.s(R.string.voice_cancel_dictating)
     fun cannot(language: String): String = Res.s(R.string.voice_cannot, language)
     val dictate: String get() = Res.s(R.string.voice_dictate)
@@ -3234,6 +3285,7 @@ object Words {
     fun listeningIn(name: String): String = Res.s(R.string.voice_listening_in, name)
     val microphoneOffTafsTurnSettings: String get() = Res.s(R.string.voice_microphone_off_tafs_turn_settings)
     val microphoneOffTafsTurnSettingsMac: String get() = Res.s(R.string.voice_microphone_off_tafs_turn_settings_mac)
+    val minutesOut: String get() = Res.s(R.string.voice_minutes_out)
     val noMicrophone: String get() = Res.s(R.string.voice_no_microphone)
     val notOnDevice: String get() = Res.s(R.string.voice_not_on_device)
     val openSettings: String get() = Res.s(R.string.voice_open_settings)

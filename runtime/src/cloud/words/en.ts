@@ -77,13 +77,18 @@ export const en = {
   doing_connection: "Working on the connection…",
   step_connection_not_yet: (vendor: string) => vendor ? `Coach couldn't connect ${vendor} yet` : "Coach couldn't connect the app yet",
   step_connection_why_cant: (vendor: string) => vendor ? `${vendor} doesn't allow this with the access it gave.` : "The app doesn't allow this with the access it gave.",
+  // tafs cloud doesn't serve the step (planque's tool_not_served: a tool with no reviewed row, or one never served): the
+  // app refused nothing, so the line never says it doesn't allow it.
+  step_connection_why_not_served: (vendor: string) => vendor ? `tafs doesn't do this step with ${vendor}. Nothing was sent, and signing in again won't change it.` : "tafs doesn't do this step with the app. Nothing was sent, and signing in again won't change it.",
   step_connection_why_sign_in: (vendor: string) => vendor ? `The sign-in to ${vendor} didn't finish.` : "The sign-in didn't finish.",
+  step_connection_why_draft: (vendor: string) => vendor ? `tafs makes this in ${vendor} only as a draft: finalizing or sending it stays yours, in ${vendor}.` : "tafs makes this only as a draft: finalizing or sending it stays yours, in the app.",
   step_connection_why_later: (vendor: string) => vendor ? `${vendor} didn't answer in time.` : "The app didn't answer in time.",
   step_connection_next_later: (vendor: string) => vendor ? `Next: ask Coach to try ${vendor} again in a few minutes, or to use another app.` : "Next: ask Coach to try again in a few minutes, or to use another app.",
   step_connection_next: (vendor: string) => vendor ? `Next: ask Coach to connect ${vendor} with its key instead, or to use another app.` : "Next: ask Coach to connect it with its key instead, or to use another app.",
   step_connection_next_sign_in: (vendor: string) => vendor ? `Next: ask Coach to sign in to ${vendor} again, or to use another app.` : "Next: ask Coach to sign in again, or to use another app.",
   step_connection_next_again: (vendor: string) => vendor ? `Next: ask Coach to connect ${vendor} again, or to use another app.` : "Next: ask Coach to connect it again, or to use another app.",
   step_connection_next_cant: (vendor: string) => vendor ? `Next: ask Coach what ${vendor} can do instead, or to use another app.` : "Next: ask Coach what the app can do instead, or to use another app.",
+  step_connection_next_draft: (vendor: string) => vendor ? `Next: open ${vendor} to finalize or send it yourself.` : "Next: open the app to finalize or send it yourself.",
   // A read of Coach's own while it sets up, refused because KIFF has no Card for those reads: the connection worked.
   step_reads_not_set_up: (vendor: string) => vendor ? `Coach's reads of ${vendor} couldn't be set up` : "Coach's reads of the app couldn't be set up",
   step_reads_why: (vendor: string) => vendor ? `${vendor} is connected: only the reads Coach makes while it sets up weren't allowed.` : "The app is connected: only the reads Coach makes while it sets up weren't allowed.",
@@ -157,6 +162,7 @@ export const en = {
   approval_cards_unread: "The Card couldn't be checked yet. Read it again, then approve.",
   approval_uncovered: (tool: string) => `This Card doesn't cover "${tool}", which the taf was given, so every call of it would be refused. Nothing was approved. Coach drafts it again.`,
   approval_stray: (tool: string) => `This Card would also let the taf use "${tool}", which no connection of it gives. Nothing was approved. Coach drafts it again.`,
+  approval_browse_act_opens: (tool: string) => `This Card wouldn't say that "${tool}" asks you on your phone before each fill or click, as KIFF does. Nothing was approved. Coach drafts it again.`,
   approval_no_card: `This Card draft has no Card, so it covers none of the taf's tools. Nothing was approved. Coach drafts it again.`,
   approval_registered_name: (asked: string, given: string) => `This Card names "${asked}", but the connection gives the taf that tool as "${given}". Nothing was approved. Coach drafts it again.`,
   approval_lifetime_cap: (tool: string) => `This Card would let "${tool}" be used only a set number of times ever, across every item, not for each one. Nothing was approved. Coach drafts it again.`,
@@ -482,6 +488,33 @@ export const en = {
   // A run or chat refused because it's halted: the taf on its own, or the whole account (Coach's included).
   refusal_halted_taf: "This taf is halted: nothing of it runs until it's resumed.",
   refusal_halted_account: "Your account is halted: none of your tafs runs, Coach included, until it's resumed.",
+  // A taf's item, as every app draws it: tafs cloud's word for its state, "Item" when the taf names no kind, whose words
+  // the card holds, and how many of its steps are done.
+  item_state_done: "Done",
+  item_state_in_progress: "In progress",
+  item_state_failed: "Failed",
+  item_kind_label: "Item",
+  item_source: (taf: string) => `by ${taf}`,
+  item_steps_line: (done: number, count: number, _form: Intl.LDMLPluralRule) => `${done} of ${count} done`,
+  // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
+  refusal_switching: "This taf is switching versions: it runs again once the switch is done or cancelled.",
+  refusal_run_changed: "This chat changed meanwhile. Read it again and send your message once more.",
+  // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
+  version_by_coach: "By Coach mode",
+  version_by_you: "By you",
+  version_by_someone: "By someone on your account",
+  version_first_note: "As it was set up",
+  // Why version n can't go live: what's in the way, whole lines each (a waiting one says its call is withdrawn), and while it's being stopped.
+  version_blocked_one_waiting: (n: number) => `Version ${n} can't go live while a task waits on your answer. Stop it and install, or wait until it's done. Stopping it withdraws the call it's waiting on, and its message won't run.`,
+  version_blocked_one_scheduled: (n: number) => `Version ${n} can't go live while its scheduled run is at work. Stop it and install, or wait until it's done.`,
+  version_blocked_one_running: (n: number) => `Version ${n} can't go live while a task is at work. Stop it and install, or wait until it's done.`,
+  version_blocked_many_waiting: (n: number, count: number, _form: Intl.LDMLPluralRule) => `Version ${n} can't go live while ${count} tasks are going, one waiting on your answer. Stop them and install, or wait until they're done. Stopping them withdraws the call one is waiting on, and its message won't run.`,
+  version_blocked_many_running: (n: number, count: number, _form: Intl.LDMLPluralRule) => `Version ${n} can't go live while ${count} tasks are at work. Stop them and install, or wait until they're done.`,
+  version_stopping_one_waiting: (n: number) => `Version ${n} isn't installed yet: a task waits on your answer and hasn't stopped. Try again in a moment.`,
+  version_stopping_one_scheduled: (n: number) => `Version ${n} isn't installed yet: its scheduled run is at work and hasn't stopped. Try again in a moment.`,
+  version_stopping_one_running: (n: number) => `Version ${n} isn't installed yet: a task is at work and hasn't stopped. Try again in a moment.`,
+  version_stopping_many_waiting: (n: number, count: number, _form: Intl.LDMLPluralRule) => `Version ${n} isn't installed yet: ${count} tasks are going, one waiting on your answer, and they haven't stopped. Try again in a moment.`,
+  version_stopping_many_running: (n: number, count: number, _form: Intl.LDMLPluralRule) => `Version ${n} isn't installed yet: ${count} tasks are at work and haven't stopped. Try again in a moment.`,
   work_paused: "Paused",
   work_from_chat: "Works from its chat",
   // A taf with no schedule and an open door: its doors start it too.
@@ -588,12 +621,16 @@ export const en = {
   cr_w_limit_admin: "Your tafs are waiting: the spend limit is reached. An admin of this account can raise it.",
   cr_w_used_pack: (again: string) => `Your tafs are waiting: this period's credits and your packs are used. A pack lets them go on, or ${again}.`,
   cr_w_used_wait: (day: string) => `Your tafs are waiting: this period's credits and your packs are used. They go on when the period starts again on ${day}.`,
-  // Where a run came from (request.ts fromWords): a door's channel ("email", "WhatsApp", …; none: its door), its schedule, its chat, Run now.
+  // Where a run came from (request.ts fromWords): a door's channel ("email", "WhatsApp", …; none: its door), its schedule, its chat,
+  // a taf's hand-off, Coach's task, tafs trying a delivery again, a purchase's outcome, and else Run now.
   from_door: (channel?: string) => `By ${channel ?? "its door"}`,
   from_schedule: "Its schedule",
   from_chat: "From its chat",
   from_run_now: "Run now",
   from_handoff: (taf?: string) => (taf ? `Handed by ${taf}` : "Handed by another taf"),
+  from_coach: "Handed by Coach",
+  from_retry: "Retried by tafs",
+  from_pay: "After a purchase",
   // Push alerts (push.ts, handler.ts): to each phone in its own language, kept from when it registered.
   push_held_title: "A taf needs you",
   push_held_body: (action: string) => `${action} waits for your answer. Nothing is sent until you approve.`,
@@ -663,6 +700,19 @@ export const en = {
   door_reply_discard: "Don't send",
   door_reply_prompt: (who: string) => `Send this reply to ${who}`,
   door_reply_changed: "This reply changed since you read it. Read it again before sending.",
+  // A door's case (cases.ts): its actions' labels, and the label over the taf's own one-line reason, always the taf's.
+  case_edit: "Edit",
+  case_reply_myself: "Reply myself",
+  case_close: "Close",
+  case_messages_cut: (n: number) => `Older messages no longer kept on this case: ${n}`,
+  case_unrecorded: "A reply went out that couldn't be saved to this case, so it isn't shown here.",
+  case_knock_gone: "Nobody answered this message, and it can no longer be paired or acted on from here. You can close it.",
+  case_archive: "Archive",
+  case_keep: "Keep",
+  case_undo: "Undo",
+  case_pair: "Pair",
+  case_do_it: "Do it",
+  case_says: (taf: string) => `Note from ${taf}`,
   // A door's writer the taf couldn't answer: held for the owner with nothing drafted (doors.ts cantDo).
   door_cant_do: (taf: string, who: string) => `${taf} can't do what ${who} asked: the app it needs isn't connected. Their message waits here, and they haven't been answered.`,
   door_cant_finish: (taf: string, who: string) => `${taf} couldn't finish what ${who} asked. Their message waits here, and they haven't been answered.`,
@@ -933,7 +983,7 @@ export const en = {
   door_proven_line: "Mail from someone you haven't paired runs the taf when their address is proven. Automatic mail never does, and each address gets at most 3 a day.",
   door_proven_prompt: "Let this taf answer anyone whose address is proven",
   door_replies_title: "Sends its replies by itself",
-  door_replies_line: "Replies go out without waiting for you. A reply that links a document, names an app or names another sender still waits.",
+  door_replies_line: (n: number) => `Replies to your paired senders go out without waiting for you, up to ${n} a day. Replies to anyone else, and any over the day's limit, wait for you. So does a reply that links a document, names an app or names another sender.`,
   door_replies_prompt: "Let this taf send its replies by itself",
   // The owner's mails about a door's reply (doors.ts: answered, and held for them) and why a reply was held (guard.ts).
   // Every argument arrives one line and with its links inactive.
@@ -996,7 +1046,7 @@ export const en = {
   check_not_moved_retry: "Move the check",
   check_not_live: (n: number) => `Version ${n} isn't live any more, so its check wasn't moved and nothing changed. Look at the versions again.`,
   install_not_a_read: (n: number) => `Version ${n} isn't installed: its scheduled check would change something, and a check may only read. Ask Coach to change the check to one that only reads, then install that version.`,
-  coach_line_raw_result: "It finished: open its run to see its answer.",
+  coach_line_answered: "It finished: open its run to see its answer.",
   runs_more: "Show all runs",
   runs_end: "Nothing older in the retained runs",
   tz_words: (zone: string) => `Times in ${zone}`,
@@ -1036,6 +1086,10 @@ export const en = {
   ct_version_install: "Install a version of a taf",
   ct_app_look: "See the app on your device while it drives",
   ct_app_act: "Tap, type and scroll in the app on your device while it drives",
+  ct_tafs_create_item: "Let your tafs keep a new item, such as a purchase or a result",
+  ct_tafs_update_item: "Let your tafs update their own items",
+  ct_tafs_list_items: "Let your tafs list their own items",
+  ct_tafs_read_item: "Let your tafs read one of their own items",
   ct_replaces: "replaces the earlier connection",
   // Coach's tools step, at the end of a first Start (coach.ts coachToolsStep): its groups, each tool, and their limits from Coach's Cards.
   // Coach's start and a taf made with no plan yet (the first run, 13 Nov).
@@ -1054,6 +1108,10 @@ export const en = {
   cts_not_now: "Not now",
   cts_row: "Coach's tools are waiting for you · Give them",
   cts_row_cards: "Coach has new tools: approve their limits",
+  /** Coach's tools step when only new tools are to give (the item tools): its title, intro and Coach screen row. */
+  cts_title_new: "Give Coach its new tools",
+  cts_intro_new: "New: tools so your tafs keep their items in your Activity. What you gave Coach before is still given.",
+  cts_row_new: "Coach has new tools for your tafs' items · Give them",
   cts_g_watch: "Watch your tafs",
   cts_g_watch_line: "See your tafs and their runs, and find what went wrong.",
   cts_g_run: "Run them for you",
@@ -1066,12 +1124,20 @@ export const en = {
   cts_up_to_asks: (n: string) => `Up to ${n} a day; after that, each one waits for you.`,
   cts_up_to_shared: (n: string, other: string) => `Up to ${n} a day, counted with “${other}”.`,
   cts_always_asks: "Each one waits for your approval.",
+  cts_g_items: "Keep your tafs' items",
+  cts_g_items_line: "What your tafs make and keep up to date for you. Each taf reaches only its own.",
+  cts_items_limit: (n: string) => `Up to ${n} a day for each taf, then refused.`,
+  cts_items_why: "Only a taf whose own Card allows it, and only for its own items.",
   // A taf's door tools to connect (doors/send.ts, send_connect): the step's title, intro and a line per tool.
   ds_title: (taf: string) => `Let ${taf} write from its email door`,
   ds_intro: (taf: string) => `${taf} reads what its door receives. To write first, it needs two tools, each under a Card you approve next.`,
   ds_door_answer: "Answer: sends one of the fixed answers you approved, by its name, only to addresses its Card lists.",
   ds_door_send: "Send: sends a message it wrote, only once you approve that message.",
   ds_other: "A message to any other address waits for you.",
+  // With door_answer, what its Card sets, drawn in place of ds_other: n is the slot "{count}", which the app fills with the
+  // count of the door_answer Card it signs. True once
+  // KIFF answers a reviewed class within its count; the addresses are listed above it, never in it.
+  ds_cards_rule: (n: string) => `Answers to these addresses, up to ${n} a day, go without asking; any other send asks you.`,
   // The guidance before Coach's first approval (its Cards): what it allows, what still waits, what the approval signs, how to stop.
   // The tools and limits under it come from the Cards themselves (coachToolsStep). The app picks the button by its biometric:
   // an approval is never signed with the screen lock or a passcode, so there is no passcode button. A computer approves with a
@@ -1325,6 +1391,28 @@ export const en = {
       signed: "A brand kit changes only with your fingerprint.",
       manage: "Only the people who manage the account's tafs can change its brand kit.",
     },
+  },
+  // README.txt in "Download my data" (data-export.ts, exportEntries), in the language of the tap: what each folder
+  // holds and what isn't in it. It says no more than tafs Privacy does (retention, "What your tools return to a taf";
+  // /subprocessors for the AI provider's copy): change one with the other. {at} is the tap's time, as recorded.
+  export_readme: {
+    title: "Your tafs data",
+    chats: "each chat with each taf, readable (.txt) and as JSON (.json)",
+    notes: "your notes, by taf",
+    items: "the items you can see, each with its earlier versions",
+    doors: "the cases at the doors of each taf you manage",
+    not_in: "Not in this download: keys, tokens and secrets; the files attached in chats (each chat lists their names); what a chat only read, kept encrypted and used for at most four hours, then deleted within a few days; service logs, kept 30 days; and the AI provider's own copy, deleted within 30 days unless it's flagged under its usage rules or the law requires keeping it (see kiff.dev/subprocessors).",
+    contact: "For anything not in this download, write to the privacy contact on kiff.dev/privacy.",
+    exported: "Exported {at}.",
+    // planque's part (data-export.ts planqueEntries): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "the connections and triggers you approved, as planque keeps your signed approvals",
+    planque_account: "the account's connections and triggers, with what planque did for each (not what a call sent or what the app answered)",
+    planque_pictures: "the pictures your tafs took in your Chrome, each kept 30 days",
+    mine_unsigned: "Your approvals at planque aren't in this download: they need your device's signature, and the app you asked from didn't give one.",
+    mine_unread: "Your approvals at planque aren't in this download: planque couldn't be read for it. Ask for the download again.",
+    account_unread: "The account's record at planque isn't in this download: planque couldn't be read for it. Ask for the download again.",
+    pictures_unread: "Some of the pictures couldn't be read, and aren't in this download.",
+    pictures_truncated: "Only the newest pictures are in this download; the account's record lists every one.",
   },
 };
 

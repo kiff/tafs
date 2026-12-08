@@ -177,6 +177,8 @@ data class Knock(
   val dropped: Int = 0,
   /** Its sender was paired from it; the message still waits. */
   val paired: Boolean = false,
+  /** The mail thread it's on, while the door keeps cases (`contracts/doors-covered.json`); null from a door that keeps none. */
+  val case: String? = null,
 ) {
   val isLine: Boolean get() = rest != null
 
@@ -208,8 +210,28 @@ data class DoorsRead(
  */
 @Serializable
 data class DoorSendConnect(val words: SendWords = SendWords(), val connect: CoachConnect? = null, val card: CoachCardDraft? = null) {
+  /**
+   * [rule], with door_answer: what its Card sets ("Answers to these addresses, up to {count} a day, go without asking; any other
+   * send asks you"), drawn in place of [other]. `{count}` is a slot the app fills from the door_answer Card it signs.
+   */
   @Serializable
-  data class SendWords(val title: String = "", val intro: String = "", val other: String = "")
+  data class SendWords(val title: String = "", val intro: String = "", val other: String = "", val rule: String = "")
+
+  /**
+   * The line under the tools or Cards: tafs cloud's [SendWords.rule] with `{count}` filled from the door_answer Card this step
+   * signs ([DoorSendCheck.answerLimit]), so the count said is the one signed. Without a rule, a Card to read the count from or
+   * the slot in the rule, tafs cloud's [SendWords.other], as before: the app never says a count it can't read from the Card.
+   */
+  val anyOtherLine: String
+    get() {
+      val count = card?.body?.let { DoorSendCheck.answerLimit(it) }
+      return if (count != null && RULE_COUNT in words.rule) words.rule.replace(RULE_COUNT, java.text.NumberFormat.getIntegerInstance().format(count)) else words.other
+    }
+
+  companion object {
+    /** The slot in [SendWords.rule] (tafs cloud's `DOOR_RULE_COUNT`). */
+    const val RULE_COUNT = "{count}"
+  }
 }
 
 /** Drawn only with its title, and either the batch or the Cards, never both: anything else reads as none. */
@@ -236,6 +258,8 @@ data class HeldReply(
    * left out and marked [HeldConcerns.unread], never the reply.
    */
   @SerialName("concerns") @Serializable(with = HeldConcernsReader::class) val heldConcerns: HeldConcerns = HeldConcerns(),
+  /** The mail thread it's on, while the door keeps cases (`contracts/doors-covered.json`); null from a door that keeps none. */
+  val case: String? = null,
 ) {
   /** The reasons as drawn: each with no direction character, blank ones left out. */
   val concerns: List<String> get() = heldConcerns.lines
@@ -289,6 +313,8 @@ data class Unanswered(
   @SerialName("cant_do") val cantDo: String,
   /** tafs cloud's words for it, in the person's language. */
   val words: UnansweredWords? = null,
+  /** The mail thread it's on, while the door keeps cases (`contracts/doors-covered.json`); null from a door that keeps none. */
+  val case: String? = null,
 )
 
 /**

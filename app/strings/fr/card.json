@@ -26,8 +26,8 @@
   "card.card_got_room_call_needed": "Sa Card a obtenu la marge dont cet appel avait besoin, jusqu'à la remise à zéro de ce total",
   "card.card_not_issued": "La Card n'a pas été émise. ",
   "card.card_revoked": "Card révoquée",
-  "card.check.always_asks": "{rule} : vous demande toujours",
-  "card.check.never_allowed": "{rule} : jamais autorisé",
+  "card.check.always_asks": "{rule} : vous demande toujours",
+  "card.check.never_allowed": "{rule} : jamais autorisé",
   "card.check.not_on_card": "Absent de la Card de ce taf",
   "card.check.over_count": {
     "one": "Au-delà de {count} {window}",
@@ -51,16 +51,16 @@
     "other": "Cards"
   },
   "card.held.count_in_window": {
-    "one": "{count} appel {window}{each} : ce serait le {nth}{item}",
-    "other": "{count} appels {window}{each} : ce serait le {nth}{item}"
+    "one": "{count} appel {window}{each} : ce serait le {nth}{item}",
+    "other": "{count} appels {window}{each} : ce serait le {nth}{item}"
   },
   "card.held.each_call_asks": "Chaque appel vous demande d'abord",
   "card.held.for_each": " pour chaque {name}",
   "card.held.for_each_join": " pour chaque ",
   "card.held.for_item": " pour {item}",
   "card.held.over_count": {
-    "one": "Au-delà de sa limite de {count} appel : ce serait le {nth}",
-    "other": "Au-delà de sa limite de {count} appels : ce serait le {nth}"
+    "one": "Au-delà de sa limite de {count} appel : ce serait le {nth}",
+    "other": "Au-delà de sa limite de {count} appels : ce serait le {nth}"
   },
   "card.held.over_one_call": "{amount} dépasse la limite de {cap} pour un appel",
   "card.held.over_total": "{amount} dépasserait le total de {cap}",
@@ -83,7 +83,7 @@
   "card.issued_by_account": "Le compte",
   "card.issued_by_named": "Émise par {who}",
   "card.its_card": "Sa Card",
-  "card.kiff_did_not_revoke_cards": "KIFF n'a pas révoqué {cards_left} de ses Cards : révoquez-les dans KIFF.",
+  "card.kiff_did_not_revoke_cards": "KIFF n'a pas révoqué {cards_left} de ses Cards : révoquez-les dans KIFF.",
   "card.left": "{amount} restants {window}",
   "card.left_extra_room": "restants {current} sur {own} + {extra} de marge supplémentaire{until}{note}",
   "card.limit_can_not_raised_right": "La limite ne peut pas être relevée d'ici pour le moment.",
@@ -108,9 +108,9 @@
   "card.outcome.outside": "Hors de la Card",
   "card.outcome.over_one_action": "Au-delà de la limite de la Card pour une action",
   "card.outcome.over_total": "Au-delà du total de la Card",
-  "card.outside_held": "Hors Card : retenu pour vous",
-  "card.outside_refused": "Hors Card : refusé",
-  "card.over_limit_calls_would": "Au-delà de sa limite de {limit} appels : ce serait le {nth}",
+  "card.outside_held": "Hors Card : retenu pour vous",
+  "card.outside_refused": "Hors Card : refusé",
+  "card.over_limit_calls_would": "Au-delà de sa limite de {limit} appels : ce serait le {nth}",
   "card.revoke_failed": "KIFF n'a pas révoqué la Card. {why}",
   "card.revoked": "Révoquée",
   "card.rule.always_asks": "vous demande toujours",
@@ -127,7 +127,7 @@
   "card.rule.in_total": "{amount} au total {window}",
   "card.rule.never": "jamais",
   "card.rule.total_then_asks": "{amount} au total {window}, puis il vous demande",
-  "card.rule.up_to_each": "jusqu'à {amount} chacun ; au-delà, il vous demande d'abord",
+  "card.rule.up_to_each": "jusqu'à {amount} chacun ; au-delà, il vous demande d'abord",
   "card.rule_line": "{rule} {summary}",
   "card.the_tafs_card": "La Card du taf",
   "card.tools": {

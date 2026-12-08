@@ -63,8 +63,12 @@ deployment offers a door; WhatsApp is offered only once it's set up.
 
   The taf's message says the writer isn't paired and only their address is proven, and to answer about their
   own message only. Whether its replies wait for the owner is the door's `replies`: `ask` (the default) holds
-  each, `auto` sends each on its own (the content check still holds one that names the setup). One message,
-  one reply. Set both with `PATCH /v1/tafs/{taf}/doors/{door}` `{replies?: "ask"|"auto", proven_senders?:
+  each, `auto` sends on its own only a reply to a paired sender, at most 20 a day per door (`DOOR.autoRepliesPerDay`,
+  counted by tafs cloud as it sends, with a conditional add, days in UTC): a reply to a proven sender who isn't paired
+  waits for the owner whatever the door's `replies`, and so does one past the day's 20, held, never dropped. A reply to
+  the owner's own address and the owner's own sends count toward none, and a try again after the provider didn't take
+  a reply was counted on its first try. The count is taken before the send, so a reply the provider refuses for good
+  still uses one of the day's 20: it errs toward holding. The content check still holds one that names the setup. One message, one reply. Set both with `PATCH /v1/tafs/{taf}/doors/{door}` `{replies?: "ask"|"auto", proven_senders?:
   boolean}`, by someone who manages the taf: turning either on is signed on the phone, as an `api` door's
   steps are; turning either off isn't. The doors list carries both on each door, and an email door that proves
   who writes carries each one's lines in `words.proven_senders` and `words.replies` (`{title, line, on_prompt}`,
@@ -355,6 +359,20 @@ Nothing here is on until the deployment sets it up. tafs cloud reads:
   must allow `<DOORS_PUBLIC_URL>/v1/runs/ended` as a notify URL.
 - `DOORS_EMAIL_DOMAIN`: the domain the email doors' addresses are on. The email
   provider receives its mail and signs each delivery to `/v1/doors/email`.
+- `DOORS_OWN_MAIL_DOMAINS`: the other domains our own mail is sent from (a sign-in
+  code, a notice), separated by `;`. The deploy refuses a `,`, which AWS's shorthand would
+  split on; a value set another way with `,` is still read as a list. A mail whose From is on one of them, on a domain under one, or on
+  `DOORS_EMAIL_DOMAIN` is never run and never paired, whatever its sender check says, and
+  neither its subject nor its body is kept. It shows as a knock with only its sender and
+  time, and it can only be ignored. Unset, only `DOORS_EMAIL_DOMAIN` counts. An entry with an
+  `@` is one sending address, matched whole: use it when our mail is sent from a domain people
+  also write from, so only that sender is muted. List every address our mail is sent from (each
+  sender of sign-in codes and notices, a sign-in provider's own included): any other address on
+  that domain is read as anyone's mail, so its mail is kept and offered to run. When a sending
+  address changes, change this setting in the same change. An entry without an `@` is a domain: list the
+  exact host the mail is sent from rather than its apex, since a listed domain covers every
+  domain under it, and a sender paired on one (a person on the company's own domain) no longer
+  runs a door by mail once it's set.
 - `DOORS_SECRET_ID`: one secret, JSON, with the providers' keys:
   `email_api_key`, `email_webhook_secret`; `whatsapp_app_id`, `whatsapp_app_secret`,
   `whatsapp_config_id`, `whatsapp_verify_token`; `planque_handoff_secret`, the value
@@ -410,14 +428,24 @@ has an open email door and a tool isn't connected at this server yet, or a Card 
 
 - **`connect`,** while a tool is missing: the batch for KIFF's gateway (`POST /v1/connections/batch`), one connection
   per missing tool, named `door_answer_<taf>` and `door_send_<taf>` (the taf's id, lowercase, letters and digits), at
-  `/v1/doors/mcp` in verify mode, with `op` as the idempotency argument and `to` as the resource argument; and
+  `/v1/doors/mcp` in verify mode, marked `control` (KIFF's gateway connects a batch only at the account's own control
+  server, and sends its control transport only to it), with `op` as the idempotency argument and `to` as the
+  resource argument; and
   `lines`, one per tool, saying what it does.
 - **`card`,** once both are connected: the draft of the Cards KIFF doesn't hold in force yet (`body`, for
   `POST /v1/me/agent-drafts`, whose submit is the confirmation), with KIFF's own words for each (`cards`,
   `card_title`). tafs cloud drafts them, never Coach, so what the step says holds: both open `irreversible` and hold
   for the owner past their room; `door_answer`'s lists exactly the door's paired addresses on `to`, up to 10 a day;
   `door_send`'s holds every call (a count of 0).
-- **`words`** (`title`, `intro`, `other`): the step's words in the person's language.
+  Because both tools are marked `control` on the account's control server, KIFF counts their class as reviewed. So
+  once KIFF answers a reviewed class within its count, `door_answer`'s Card answers sends to the paired addresses
+  within its count without asking the owner, and only the next one asks. `door_send`'s count of 0 still asks every time.
+- **`words`** (`title`, `intro`, `other`, and `rule` with door_answer): the step's words in the person's language.
+  `rule` is what door_answer's Card sets: "Answers to these addresses, up to {count} a day, go without asking; any
+  other send asks you." `{count}` is a slot: the app fills it with the count of the door_answer Card it signs
+  (`aggregates[0].limit`), so a count the owner changed before signing is the one it says. An app draws it in place of
+  `other`, with the addresses listed above it. It isn't sent once door_answer's Card is in force, since nothing is
+  signed then.
 
 `door_answer` is offered only with 1 to 100 paired addresses, which its Card can list (KIFF's most on one scope);
 otherwise only `door_send`. It's read from KIFF each time: gone once both tools are connected and both Cards are in
@@ -445,7 +473,14 @@ planque sends again only on a 5xx or no answer.
 
 **How it answers.** tafs cloud holds no Slack token, so the taf posts its answer itself, with its
 Slack bot's send-message tool, a write through KIFF inside its Card, in the channel and thread the
-message came in. The chat marks the door's reply as answered in Slack.
+message came in. The chat marks the door's reply as answered in Slack. Every taf's definition names the Slack and
+Telegram bots' tools that post words (`BOT_POSTS` in `tafdef.ts`: Slack's send, ephemeral, scheduled, update, me and
+file-upload messages and its reminders; Telegram's send, edit, photo, document and poll, and the notice after a button's tap), so kiff/agents puts the taf's disclosure line
+first in each such post, whatever its Card setup named. Its other posts through those bots carry it too. A
+Telegram post whose text runs past Telegram's own limit once the line is first (a button's notice 200 characters, a
+poll's question 300, a caption 1024) is refused by Telegram and doesn't go out: it never goes out without the line. This
+takes effect once kiff/agents matches a call by its vendor's tool code as well as its name: a bot's post is called by
+the name KIFF registered for it, which is never the code.
 
 ## Telegram
 
@@ -592,3 +627,104 @@ taf's setup, never a missing app), **Answer them yourself** (the owner's own
 words, sent with Send, which signs the SHA-256 of the text exactly as typed), and **Ignore** (discard). The owner's
 phones are told at once; Needs you's count and the door's `reply_line` leave it out until the apps draw `unanswered`,
 so the count never differs from the list. The writer gets nothing until the owner acts.
+
+## Cases
+
+Each mail thread that comes through a door is one case (`doors/cases.ts`), served the same way to every app. A case is
+grouped by its door, its sender and its thread's root, as the thread's chat is: a stranger's knock, the run that answers
+a paired sender's message and the reply sent all go on one timeline. The owner's own mail to their door goes on in their
+chat and makes no case. Only the people who manage the taf read or act on its cases; someone it's only shared with
+reads `{cases: []}`.
+
+- **Status**, from the case's state only: `waiting_on_you` (a held draft, a writer the taf couldn't answer, an open
+  knock, or a knock gone from the taf's newest 50 that nobody answered), `working` (the taf's run is on it), `handled`,
+  `waiting_on_them` (from the proposal step on) and `closed`. A case whose latest message knocked and whose knock is no
+  longer kept, and that nobody answered, carries `knock_gone: true`, proposes `needs_you` and offers `close` only: Pair and
+  Do it went with the knock, and the message's text stays on the case. A knock the owner answered (Do it or Ignore) is
+  kept on its case as answered, so the case reads as before once the knock falls off the newest 50.
+- **When it isn't the whole conversation:** `messages_cut` counts the older messages the case no longer keeps (past its
+  newest 50), from tafs cloud's own count, never a message's words; `unrecorded: [{at}]` lists replies that went through
+  the door but couldn't be written to the case (the chat's stamp marks them `unrecorded`), so the case never reads as if
+  no reply had gone. Both are absent when there's nothing to say. Each marker, `knock_gone` too, comes with its line in
+  the person's language (`messages_cut_line`, `unrecorded_line`, `knock_gone_line`), which the apps show as it is.
+- **The proposal:** `draft` (the taf's held reply: `to`, the thread's sender only, `subject`, `text` and its
+  `text_sha256`; with `cant_do` when it's the reply the taf drafted for a writer it couldn't answer), `needs_you` (what
+  the taf couldn't do, or a knock) or `archive` (the taf found nothing to answer, and nothing was sent). A held reply's
+  `concerns` (why it was held: a link off the door's list, another address, an app named) come with it, worded in the
+  person's language exactly as the doors read words them, and an app draws them above Send. The taf's own one-line reason, once it writes one,
+  comes as `reason: {by: "taf", label, text}`: plain text on one line, with no control, line-separator, direction or
+  zero-width character, no Markdown and nothing live, cut at 200 characters, labelled as the taf's ("Note from Refunds"). It never
+  decides an action.
+- **Actions**, as `{id, label}`, the only buttons an app draws, from the state alone:
+  - a draft: `send`, `edit` (the app's editor; the edited text goes with `send`), `reply_myself`, `close`;
+  - a writer the taf couldn't answer: `connect_app` (for `no_app`), then `send` and `edit` when it drafted the owner a
+    reply, `reply_myself`, `close`;
+  - a knock: `pair` (only a sender the door proved, not yet paired), `do_it` (a knock with text), `close`;
+  - an archive proposal: `archive`, `keep` (it stands handled); handled: `archive`; archived, within 30 days: `undo`.
+  Send, Edit and Reply myself are offered only on doors tafs cloud sends through (email, WhatsApp). `signed: true` marks
+  the actions the route takes a device signature or a computer's passkey for (`send`, `reply_myself`), so an app that
+  can't sign shows them as done on the phone instead of drawing a button that would fail; each carries `prompt`, the words
+  the fingerprint prompt shows, as a held reply's card does. The prompt names the writer and the address the
+  reply goes to ("Send this reply to Ben (ben@partner.example)"), on the case and on the held reply's card alike.
+- **Taking one:** `POST /v1/tafs/{id}/cases/{case}/actions` with `{action, text?, text_sha256?, say?}`. An action the
+  case doesn't offer now is 409 `action_not_offered`, so a stale screen never sends. `send` and `reply_myself` are signed
+  on the phone, as a held reply's Send is, and bound to the SHA-256 of the text sent: the draft as drawn, or the owner's
+  text. Whatever the owner sends, the draft as drawn or edited or their own words, is their own mail and goes out with
+  no AI line: the draft is drawn without it, and the taf's line is taken off if an edit typed it back. A held reply's
+  Send in the doors list does the same, and takes the hash of the text drawn there or of the held text. `archive` answers `undo_until`. Send, Reply myself, Pair and Do it are 409 `drive_on` while Coach
+  drives the app.
+- **A writer's name:** tafs keeps and shows the name a message gave, on any door (an email's display name, a WhatsApp
+  profile name), as it reads (no invisible characters), on one line and at most 60 characters, in every line, card,
+  case, knock, paired key and prompt, and quoted in what a knock tells the taf. A name with an `@` in it (a fullwidth or
+  small one too) is never shown as a name: the line names the writer's real address instead, so a name can't pass for another address. An address with a
+  character a reader can't see (a control, format or direction character) is no address: that mail never arrives, as
+  if its From had none, so the address shown is always the one a reply goes to.
+- **Needs you opens the case:** while cases are kept, Home's door light carries `reply_case` beside `reply_line` when
+  the newest held reply is on a case, so the row opens that case rather than the doors list.
+- **One place for each item:** while cases are kept, the doors read (`GET /v1/tafs/{id}/doors`) and the taf's chat
+  (`GET /v1/tafs/{id}/conversation`, its `knocks`) still list a held reply, a writer the taf couldn't answer or a knock
+  that a case covers, marked with that case's id (`case`, `contracts/doors-covered.json`). An app that draws cases
+  leaves out an item whose `case` names a case it drew from the cases list, and shows any other; a build that draws no
+  cases ignores the mark and shows every item as before. Answered either way, it's one answer: once its case closed it,
+  its own route finds it gone.
+- **The taf's proposal:** where cases are kept, a door's message asks the taf to end its answer with one line,
+  `TAFS_PROPOSAL <kind>: <reason>`, the kind one of `reply`, `archive` or `needs_you` and the reason one sentence in its
+  own words for the owner. The last such line counts; every such line is cut, wherever it is, from the reply and from the
+  taf's chat, cases on or off. The line is matched as it reads: in any case, with up to three characters other than
+  letters or digits between its words (`_`, an escaped `\_`, a dash, a dot), and with invisible characters (zero-width,
+  bidi controls, a soft hyphen) ignored; only a marked line changes, so every other line goes exactly as written. The
+  same holds for `TAFS_FOR_OWNER`. A kind tafs doesn't know proposes nothing. Only the run of the case's latest message
+  proposes. `archive` counts only with nothing else written: it sends nothing, and the case offers Archive or Keep;
+  Archive is still the owner's tap. With an answer written, `archive` proposes nothing and the answer goes as any other.
+  `needs_you` sends nothing itself, even on a door set to reply on its own: the answer waits for the owner as a held reply
+  with its reason, or, with none written, the message waits as one left for a person. A writer the taf couldn't answer may
+  get a draft: the lines it writes under `TAFS_CANT_DO`, held as the owner's own reply, sent only by the owner and with no
+  AI line. The reason is kept on the held reply or the case and served only through the reason's guards.
+- **Off until it's switched on:** cases are kept only where `DOORS_KEEP_CASES` is `on` (kept across a rerun of
+  `infra/aws.sh`), which waits for the privacy page and the doors' impact assessment to name them, and for each app
+  (Android, iPhone and iPad, Mac, Windows, Linux) to draw a proposal's `concerns` above Send on the thread, with a
+  contract test. The account export
+  gives them to the people who manage the taf (*Export my chats*, [data.md](data.md#your-own-copy)), and a build that
+  draws no cases still sees what they cover (above). Off, no door message makes or changes a case,
+  the list is `{cases: []}` and a case reads 404; held replies and knocks work as they did, through their own routes.
+- **What a case keeps:** who wrote, the subject, each message's direction, time, attachment count and sender check,
+  which knock or run it went with, each incoming message's text (cut as a knock's is) and attachment names, each reply
+  as sent with its recipient and who sent it, the taf's latest proposal and its reason, and how it was closed. Never headers, HTML or attachments, and none of
+  tafs cloud's own mail's subject or text. Case items are encrypted at rest with the table, not sealed per account. A
+  case is kept 30 days after its latest change, the newest 100 per taf, and goes with the taf's doors
+  ([data.md](data.md)). A case with a reply waiting for the owner (a held draft) is never dropped from the newest 100: an
+  older case with nothing waiting goes instead, so the list can pass 100 while drafts wait.
+- **On Android** (`kiff/DoorCases.kt`, `views/CaseViews.kt`): the taf's Activity lists its cases first, as tafs cloud orders
+  them, above its knocks and held replies; a tap opens the thread. The thread draws each message, then the taf's reason under
+  its label (only one marked `by: "taf"`), then the draft with the proposal's `concerns` above its text and Send, in tafs
+  cloud's words, or the line that a reason couldn't be read, as on a held reply's card (`contracts/door-case-concerns.json`),
+  and only the buttons in `actions` that this build can take. An
+  action it doesn't know isn't drawn. A signed action is drawn only with its `prompt`, and Edit only beside Send. Send signs
+  the phone's own SHA-256 of the exact text it drew, and nothing when that isn't `text_sha256`, or the owner's edit and its
+  hash. Edit opens the draft in a field, and Connect an app opens Connect apps. Do it opens the owner's words for the taf
+  first, as a knock's Do it does, and sends them as `say`. After an action, or a refusal, the thread and the list are read
+  again. A knock, held reply or writer whose `case` is one the last cases read drew is left out of the doors list and the
+  chat (`TafDoors.coveredCases`, `contracts/doors-covered.json`): it's on its thread. A cases read that fails keeps the last
+  list on screen and says it couldn't be read, but covers nothing, so every item shows; a 404 is no cases, with nothing to
+  say. While cases keep no attachment names, a message says how many it had, in
+  the knock's words (`door.knock.attachments`).

@@ -12,13 +12,15 @@ android {
     applicationId = "dev.kiff.tafs"
     minSdk = 30
     targetSdk = 37
-    versionCode = 170
-    versionName = "1.70.0"
+    versionCode = 181
+    versionName = "1.81.0"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
   // The committed app map (app/map/android.json) is the UI tests' asset: AppMapWalkTest's walk must match it.
   sourceSets.getByName("androidTest").assets.directories.add("../../app/map")
+  // The shared vectors too: AmountsOnDeviceTest runs watch-amounts.json on the phone's own regex engine.
+  sourceSets.getByName("androidTest").assets.directories.add("../../vectors")
 
   // The upload key, from outside this public repository: TAFS_UPLOAD_KEYSTORE (a .jks path) and its
   // passwords in TAFS_UPLOAD_STORE_PASSWORD and TAFS_UPLOAD_KEY_PASSWORD, as android/release.sh sets
@@ -151,6 +153,9 @@ dependencies {
   implementation(libs.play.services.code.scanner)
   // Signing in with your other phone: this phone draws its own pairing QR. The encoder alone, pure Java.
   implementation(libs.zxing.core)
+  // A voice call's socket to tafs cloud's relay (docs/voice.md): OkHttp's WebSocket only, pinned exactly, with the platform's TLS.
+  // The app's other requests stay on HttpURLConnection.
+  implementation(libs.okhttp)
   // A kiff.dev passkey made on the phone, through Android's Credential Manager; Play services carries it on Android 11 to 13.
   implementation(libs.androidx.credentials)
   implementation(libs.androidx.credentials.play.services.auth)

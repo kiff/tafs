@@ -3,6 +3,8 @@
  * phone sends its KIFF session, and KIFF answers who that is and what they
  * may do on which account.
  */
+import { WRITES_FOR_MAX_BYTES } from "../jobs.js";
+
 export interface KIFFIdentity {
   tenantID: string;
   subject: string;
@@ -21,6 +23,12 @@ export interface KIFFIdentity {
    * account's, whose name can be an email.
    */
   companyName?: string;
+  /**
+   * The name the account's tafs write on behalf of, as its owner or an admin set it in KIFF (`shown_name`): on Solo,
+   * often the person's own or a trading name. Absent when none is set, or when what KIFF sent isn't a plain one-line
+   * name (shownNameOf).
+   */
+  shownName?: string;
   /** The account's kind, as KIFF gives it: a company's, shared by its people, or one person's own. */
   accountKind?: "company" | "personal";
   /**
@@ -36,6 +44,13 @@ export interface KIFFIdentity {
   deviceID?: string;
   /** That device's platform as KIFF stored it at pairing (`device_platform`): "chrome" for the browser extension. */
   devicePlatform?: string;
+  /** The session's own record id, as KIFF gives it to that session alone (`session_id`): never its token or a hash of it. */
+  sessionID?: string;
+  /**
+   * A voice call's own session (KIFF's `session_purpose` "voice"): short-lived and view-only, minted for one taf and
+   * its agent when the call starts. tafs cloud lets it reach only that call's routes (voice.ts, voiceGate).
+   */
+  voice?: { taf: string; agent: string };
 }
 
 export class KIFFError extends Error {
@@ -80,13 +95,23 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     email?: string;
     time_zone?: string;
     tenant_display_name?: string;
+    shown_name?: string;
     account_kind?: string;
     device_session?: boolean;
     approval_mode?: string;
     device_id?: string;
     device_platform?: string;
+    session_id?: string;
+    session_purpose?: string;
+    session_taf?: string;
+    session_agent?: string;
   };
   if (!me.tenant_id) throw new KIFFError(502, "KIFF did not say which account this is");
+  // A session for a purpose tafs cloud doesn't know reaches nothing; a voice session names its taf and agent.
+  const purpose = typeof me.session_purpose === "string" ? me.session_purpose : "";
+  if (purpose && (purpose !== "voice" || typeof me.session_taf !== "string" || !me.session_taf || typeof me.session_agent !== "string" || !me.session_agent)) {
+    throw new KIFFError(403, "this session can't be used here", "session_scope");
+  }
   return {
     tenantID: me.tenant_id,
     subject: me.subject ?? "",
@@ -96,20 +121,43 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     ...(typeof me.email === "string" && me.email ? { email: me.email } : {}),
     ...(typeof me.time_zone === "string" && me.time_zone ? { timeZone: me.time_zone } : {}),
     ...(companyNameOf(me.account_kind, me.tenant_display_name) ? { companyName: companyNameOf(me.account_kind, me.tenant_display_name) } : {}),
+    ...(shownNameOf(me.shown_name) ? { shownName: shownNameOf(me.shown_name) } : {}),
     ...(me.account_kind === "company" || me.account_kind === "personal" ? { accountKind: me.account_kind } : {}),
     ...(me.account_kind === undefined || me.account_kind === null || me.account_kind === "" ? { accountKindUnset: true } : {}),
     ...(me.device_session === true ? { deviceSession: true } : {}),
     ...(typeof me.approval_mode === "string" && me.approval_mode ? { approvalMode: me.approval_mode } : {}),
     ...(typeof me.device_id === "string" && me.device_id ? { deviceID: me.device_id } : {}),
     ...(typeof me.device_platform === "string" && me.device_platform ? { devicePlatform: me.device_platform } : {}),
+    ...(typeof me.session_id === "string" && SESSION_ID.test(me.session_id) ? { sessionID: me.session_id } : {}),
+    ...(purpose === "voice" ? { voice: { taf: me.session_taf!, agent: me.session_agent! } } : {}),
   };
 }
+
+/** A session record's id as KIFF names it: one token of letters, digits, _ and -, at most 128. */
+const SESSION_ID = /^[A-Za-z0-9_-]{1,128}$/;
 
 /** A company account's name, one line of at most 100 characters, or undefined: never a personal account's. */
 export function companyNameOf(kind: unknown, name: unknown): string | undefined {
   if (kind !== "company" || typeof name !== "string") return;
   const one = name.replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ").replace(/\s+/g, " ").trim();
   return one && [...one].length <= 100 && Buffer.byteLength(one) <= 272 ? one : undefined;
+}
+
+/**
+ * The account's shown name as KIFF sent it, checked again as KIFF checks it (kiff/cloud `ParseShownName`): one line of
+ * 1 to 80 characters that fit the AI line (WRITES_FOR_MAX_BYTES), nothing a reader can't see (a control, a line or paragraph separator, a format character or any
+ * other default-ignorable one, by Unicode's own property, other than the two joiners and the variation selectors), and at least one letter, number, symbol or
+ * punctuation that isn't the Braille blank. Anything else is no name: it's quoted to people outside the account.
+ */
+export function shownNameOf(v: unknown): string | undefined {
+  if (typeof v !== "string") return;
+  const name = v.trim();
+  const n = [...name].length;
+  // KIFF caps it at 80 characters; past what the AI line takes in bytes (four-byte characters), it would name no one.
+  if (n < 1 || n > 80 || Buffer.byteLength(name) > WRITES_FOR_MAX_BYTES) return;
+  if (/[\p{Cc}\u2028\u2029]|(?![\u200C\u200D])\p{Cf}|(?![\u200C\u200D\u180B-\u180D\u180F\uFE00-\uFE0F\u{E0100}-\u{E01EF}])\p{Default_Ignorable_Code_Point}/u.test(name)) return;
+  if (!/(?!\u2800)[\p{L}\p{N}\p{S}\p{P}]/u.test(name)) return;
+  return name;
 }
 
 /**
@@ -373,11 +421,28 @@ export async function gatewayConnections(token: string, doFetch: Fetch = fetch, 
  * the batch would (its probe included), stores nothing, and has KIFF word the draft against the account's tools
  * plus these ones. A connection the batch would refuse is refused here, in the batch's words.
  */
-export async function previewBatchDraft(token: string, connections: unknown[], draft: unknown, doFetch: Fetch = fetch, base = KIFF_GATEWAY_API): Promise<{ card_title?: unknown; cards: unknown[]; contract_digest?: string }> {
-  const out = await ask<{ card_title?: unknown; cards?: unknown; contract_digest?: unknown }>(token, "POST", "/v1/connections/batch/preview", { connections, draft }, doFetch, base);
+export async function previewBatchDraft(token: string, connections: unknown[], draft: unknown, doFetch: Fetch = fetch, base = KIFF_GATEWAY_API): Promise<{ card_title?: unknown; cards: unknown[]; contract_digest?: string; openings_digest?: string }> {
+  const out = await ask<{ card_title?: unknown; cards?: unknown; contract_digest?: unknown; openings_digest?: unknown }>(token, "POST", "/v1/connections/batch/preview", { connections, draft }, doFetch, base);
   if (!Array.isArray(out.cards)) throw new KIFFError(502, "KIFF's preview sent no Cards");
   return { ...(out.card_title === undefined ? {} : { card_title: out.card_title }), cards: out.cards,
-    ...(typeof out.contract_digest === "string" ? { contract_digest: out.contract_digest } : {}) };
+    ...(typeof out.contract_digest === "string" ? { contract_digest: out.contract_digest } : {}), ...openingsOf(out) };
+}
+
+/** A preview's digest of the openings KIFF filled on its Cards, when it sends one. */
+function openingsOf(out: { openings_digest?: unknown }): { openings_digest?: string } {
+  return typeof out.openings_digest === "string" && out.openings_digest ? { openings_digest: out.openings_digest } : {};
+}
+
+/**
+ * A draft's body to sign, and its preview's words apart. The digest of the openings KIFF filled at preview
+ * (`openings_digest`) goes into the body unchanged, at its top level, next to `cards`: at submit KIFF fills them
+ * again and refuses (409 `read_again`) when they differ from what the owner read, so what's shown is what's signed.
+ * The Card step's check on each app reads only `cards` and `agent_id` at the top level, so the key passes it. A KIFF
+ * that sends no digest leaves the body as it was.
+ */
+export function signedDraft<B extends object, P extends { openings_digest?: string }>(body: B, preview: P): { body: B | (B & { openings_digest: string }); preview: Omit<P, "openings_digest"> } {
+  const { openings_digest, ...words } = preview;
+  return { body: openings_digest ? { ...body, openings_digest } : body, preview: words };
 }
 
 /**
@@ -410,10 +475,10 @@ export async function actionsInForce(token: string, agent: string | null, doFetc
  * card_title and each Card as the submitted draft would read, with its lines. It writes nothing and
  * needs no signature. Passed on unchanged, so no copy of how a Card reads is kept here.
  */
-export async function previewDraft(token: string, body: unknown, doFetch: Fetch = fetch, base = KIFF_API): Promise<{ card_title?: unknown; cards: unknown[] }> {
-  const out = await ask<{ card_title?: unknown; cards?: unknown }>(token, "POST", "/v1/me/agent-drafts/preview", body, doFetch, base);
+export async function previewDraft(token: string, body: unknown, doFetch: Fetch = fetch, base = KIFF_API): Promise<{ card_title?: unknown; cards: unknown[]; openings_digest?: string }> {
+  const out = await ask<{ card_title?: unknown; cards?: unknown; openings_digest?: unknown }>(token, "POST", "/v1/me/agent-drafts/preview", body, doFetch, base);
   if (!Array.isArray(out.cards)) throw new KIFFError(502, "KIFF's preview sent no Cards");
-  return { ...(out.card_title === undefined ? {} : { card_title: out.card_title }), cards: out.cards };
+  return { ...(out.card_title === undefined ? {} : { card_title: out.card_title }), cards: out.cards, ...openingsOf(out) };
 }
 
 /** How long a taf's tool titles are kept between reads of its thread, which the app reads often. */

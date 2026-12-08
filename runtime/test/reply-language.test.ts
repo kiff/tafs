@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { handle, type HTTPEvent, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { withoutTafsLines, withReplyLanguage } from "../src/cloud/words/index.js";
-import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 // A taf answers in the language of the person's message; if that isn't clear, in their app's language; never in a
 // data source's (18 Nov: an English message to "Order rows" on a phone and Google account in French came back in
@@ -32,7 +32,7 @@ function deps(w: World) {
     push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
     apns: { send: async () => "sent" as const },
     forward: async () => undefined,
-    fetch: (async (_u: string, init?: RequestInit) => String((init?.headers as Record<string, string>).authorization) === "Bearer ana" ? new Response(JSON.stringify(ME)) : new Response("{}", { status: 401 })) as typeof fetch,
+    fetch: withAccess((async (_u: string, init?: RequestInit) => String((init?.headers as Record<string, string>).authorization) === "Bearer ana" ? new Response(JSON.stringify(ME)) : new Response("{}", { status: 401 })) as typeof fetch, ["rows"]),
     now: () => NOW,
   };
 }

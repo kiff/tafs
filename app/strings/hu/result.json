@@ -1,0 +1,19 @@
+{
+  "result.in_chat_as_file": "Fájlként megtalálod a taf csevegésében.",
+  "result.items": {
+    "one": "{count} elem",
+    "other": "{count} elem"
+  },
+  "result.kind.file": "Fájl",
+  "result.kind.list": "Lista",
+  "result.kind.summary": "Összefoglaló",
+  "result.kind.table": "Táblázat",
+  "result.read_aloud": "Felolvasás",
+  "result.reading": "Olvasás…",
+  "result.rows": {
+    "one": "{count} sor",
+    "other": "{count} sor"
+  },
+  "result.want_more": "Szeretnél többet hallani?",
+  "result.want_to_hear": "Meghallgatod?"
+}

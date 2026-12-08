@@ -29,7 +29,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -143,8 +143,11 @@ fun CoachScreen(
             if (state.coachCloudId == null) StartNote(state, chats, wide = width >= WIDE_COACH)
             else androidx.compose.animation.AnimatedVisibility(visible = !folded && !keyboard) {
               Column {
-                // The box locked with the step's own line stands in for the row: the same line isn't drawn twice.
-                if (lock == null) CoachToolsRow(state) { toolsOpen = true }
+                // Coach's tools, a Needs you card above the conversation and its suggestions, never among them. The box keeps its
+                // own locked line: the card says what's asked, the box why it waits. Never behind the open step, which draws the
+                // same words and its own Give; and with no step words from tafs cloud, the locked box alone, as before, so the
+                // app's one line isn't drawn twice.
+                if (!toolsOpen && !state.coachToolsAsked && !(lock != null && tools?.step == null)) CoachToolsCard(state) { toolsOpen = true }
                 // Beside the conversation, the plan is in the panel.
                 if (!shaping) CoachWords.plan(state.coachComponents)?.let { PlanPanel(it.component, Modifier.padding(horizontal = 12.dp, vertical = 2.dp)) }
               }
@@ -224,7 +227,7 @@ private fun CoachHeader(
         Modifier.size(44.dp).tapping(onClickLabel = Words.Common.back, onClick = onBack).semantics { contentDescription = Words.Common.back },
         contentAlignment = Alignment.Center,
       ) {
-        androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(bot.tafs.app.R.drawable.ic_chevron_left), contentDescription = null, tint = Theme.coach, modifier = Modifier.size(20.dp))
+        androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(bot.tafs.app.R.drawable.ic_back), contentDescription = null, tint = Theme.coach, modifier = Modifier.size(20.dp))
       }
     }
     Text(Words.Coach.title, style = scaled(17, FontWeight.SemiBold, Theme.ink), maxLines = 1)
@@ -503,6 +506,8 @@ class CoachActions(
   /** A taf's dial, read again; and Coach's dial draft made live (the version switch), both by taf id. */
   val loadKnob: suspend (String) -> Unit = {},
   val confirmKnob: suspend (String) -> Boolean = { false },
+  /** Approves an app's event on a taf's live dial, by taf id and stop id: the dial's own approval ([AppModel.approveKnobEvent]). */
+  val approveEvent: suspend (String, String) -> Boolean = { _, _ -> false },
   /** Approves a drive card: the approval key, behind the fingerprint, signs the drive's Start (docs/drive.md). */
   val approveDrive: (SetupComponent) -> Unit = {},
   /**
@@ -548,6 +553,7 @@ fun CoachCard(shown: ShownComponent, state: AppState, actions: CoachActions) {
     "approval" -> ApprovalCard(c, shown.session.ifEmpty { null } ?: state.coachChat, state, answered, error, actions, settled = shown.answer?.answer)
     "sign_in" -> SignInCard(c, state, answered, error, actions)
     "knob" -> KnobDraftCard(c, state, answered, error, actions)
+    "app_event" -> AppEventCard(c, state, answered, error, actions)
     // Coach's drafted door "From another application" (ApiDoorViews.kt), behind its switch.
     "door" -> if (bot.tafs.app.kiff.ApiDoorFeature.on) DoorDraftCard(c, state, actions)
     "drive" -> DriveCard(shown, state, answered, error, actions)
@@ -586,7 +592,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
     }
     var open by remember(c.id) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping { open = !open }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-      Text((if (open) "▾ " else "▸ ") + line, style = scaled(14, FontWeight.Medium, Theme.dim), maxLines = if (open) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
+      Text(bot.tafs.app.design.disclosure(open) + line, style = scaled(14, FontWeight.Medium, Theme.dim), maxLines = if (open) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
       if (open) DraftCardsView(draft) else if (signed) draft.cardLines.flatten().forEach { Text(it, style = scaled(13, color = Theme.soft)) }
     }
     return
@@ -757,7 +763,7 @@ private fun ConfirmCard(c: SetupComponent, answered: String?, error: String?, on
 /** Several questions at once: every word is Coach's, and the owner may answer any in their own words. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun QuestionsCard(c: SetupComponent, answered: String?, error: String?, onAnswer: (String, String, String) -> Unit) {
+internal fun QuestionsCard(c: SetupComponent, answered: String?, error: String?, onAnswer: (String, String, String) -> Unit) {
   val questions = c.questions.orEmpty()
   var selection by remember(c.id) { mutableStateOf(QuestionSelection()) }
   // "Chat about this": the card folds away, and the owner talks the questions through in the chat instead (docs/coach.md).
@@ -1093,6 +1099,75 @@ fun ProfileWordsLines(words: bot.tafs.app.kiff.ProfileWords) {
   Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
     words.lines.forEach { line ->
       Text(line.text, style = scaled(13, color = if (line.caution) Theme.amberText else Theme.ink))
+    }
+  }
+}
+
+/**
+ * Coach's app-event card (approvals in Coach): after a version goes live, one card for each app event it waits on, so the person
+ * approves it where they are. Everything is the live dial's: the stop's label, words and state, and its Approve is the dial's own:
+ * the same sheet as When's ([EventApprovalSheet]: what it listens to and its filters, exactly as they'll be subscribed), then
+ * [CoachActions.approveEvent] (the approval key, then planque, then tafs cloud's record), so nothing is approved unseen. Only a
+ * person who manages the taf gets Approve and Not now, as on the dial. Whether it's approved is tafs cloud's answer. A card whose
+ * version is no longer the live one says a newer dial replaced it and approves nothing.
+ */
+@Composable
+private fun AppEventCard(c: SetupComponent, state: AppState, answered: String?, error: String?, actions: CoachActions) {
+  val taf = c.knobTaf?.let { id -> state.tafs.firstOrNull { it.cloudId == id || it.id == id } }
+  val scope = rememberCoroutineScope()
+  // The stop whose sheet is open: its filters shown before anything is signed.
+  var approving by remember(c.id) { mutableStateOf(false) }
+  if (taf != null) LaunchedEffect(taf.id, c.version) { actions.loadKnob(taf.id) }
+  if (answered != null) {
+    Text(answered, style = scaled(14, FontWeight.Medium, Theme.dim), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    return
+  }
+  val knob = taf?.let { state.knobs[it.id] }
+  val stop = c.trigger?.let { knob?.item(it) }?.takeIf { it.kind == "app_event" }
+  Panel(stroke = Theme.amber.copy(alpha = 0.45f)) {
+    when {
+      taf == null || knob == null -> Text(Words.Common.loading, style = scaled(14, color = Theme.soft))
+      // Not the live dial's any more, no version to check it against, or no such stop on it: nothing to approve here.
+      stop == null || c.version == null || knob.version != c.version -> Text(bot.tafs.app.model.KnobWords.REPLACED, style = scaled(14, color = Theme.soft))
+      else -> {
+        Eyebrow(stop.label, Theme.amberText)
+        // Which taf this wakes, by its own name: Coach names the taf by id, and the person sees whose event they approve.
+        Text(taf.name, style = scaled(15, FontWeight.Bold, Theme.ink))
+        Text(stop.words, style = scaled(14, color = Theme.ink))
+        if (stop.approval?.needed != true) {
+          // Approved, in tafs cloud's word for it.
+          stop.state?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, FontWeight.SemiBold, Theme.soft)) }
+        } else if (state.manages(taf.id)) {
+          error?.let { Text(it, style = scaled(13, color = Theme.no)) }
+          state.knobErrors[taf.id]?.let { Text(it, style = scaled(13, color = Theme.no)) }
+          val busy = taf.id in state.approvingEvent
+          Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            ApprovalGate {
+              OutlineButton(
+                stop.tap?.takeIf { it.isNotBlank() } ?: bot.tafs.app.model.KnobWords.APPROVE_ONCE,
+                { approving = true },
+                Modifier.weight(1f).confirms(),
+                enabled = !busy,
+              )
+            }
+            OutlineButton(Words.Common.notNow, { actions.answer("app_event", c.id, "declined") }, Modifier.weight(1f), color = Theme.soft, enabled = !busy)
+          }
+          if (approving) {
+            EventApprovalSheet(
+              stop, busy = busy, error = state.knobErrors[taf.id],
+              onApprove = {
+                scope.launch {
+                  if (actions.approveEvent(taf.id, stop.id)) {
+                    approving = false
+                    actions.answer("app_event", c.id, "approved")
+                  }
+                }
+              },
+              onClose = { approving = false },
+            )
+          }
+        }
+      }
     }
   }
 }

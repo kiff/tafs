@@ -11,4 +11,4 @@ card:
     - Un paiement, un virement ou un remboursement
     - Une modification du compte bancaire ou chez le prestataire de paiement
 ---
-Chaque matin, rapproche chaque versement de mon prestataire de paiement de son crédit sur mon compte bancaire, et dis-moi quels versements ne sont pas arrivés ou dont le montant ne correspond pas. Lecture seule : ne déplace jamais d'argent et ne modifie rien dans aucun des deux comptes.
+Chaque matin, rapproche chaque versement de mon prestataire de paiement de son crédit sur mon compte bancaire, et dis-moi quels versements ne sont pas arrivés ou dont le montant ne correspond pas. Lecture seule : ne déplace jamais d'argent et ne modifie rien dans aucun des deux comptes.

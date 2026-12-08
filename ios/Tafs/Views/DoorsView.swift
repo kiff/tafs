@@ -151,14 +151,14 @@ struct DoorsView: View {
             }
             // Before the knocks: replies the taf wrote that wait for the owner to send them, then writers it couldn't
             // do anything for. Only someone who manages the taf answers either.
-            if manages, !doors.replies.isEmpty {
+            if manages, !doors.shownReplies.isEmpty {
                 Panel(stroke: Theme.amber.opacity(0.45)) {
-                    ForEach(doors.replies) { HeldReplyCard(reply: $0, doors: doors) }
+                    ForEach(doors.shownReplies) { HeldReplyCard(reply: $0, doors: doors) }
                 }
             }
-            if manages, !doors.unanswered.isEmpty {
+            if manages, !doors.shownUnanswered.isEmpty {
                 Panel(stroke: Theme.amber.opacity(0.45)) {
-                    ForEach(doors.unanswered) { UnansweredCard(writer: $0, taf: taf, doors: doors) }
+                    ForEach(doors.shownUnanswered) { UnansweredCard(writer: $0, taf: taf, doors: doors) }
                 }
             }
             // Strangers' knocks wait on the owner; a paired sender's message, kept from its knock,

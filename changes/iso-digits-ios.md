@@ -1,0 +1,1 @@
+- **iPhone and iPad:** the spend limit in "The spend limit is … now" is read at ISO 4217's minor unit, which tafs cloud counts it in, so a limit in forints, rupiah, Colombian pesos or Iraqi dinars is no longer shown 100 or 1,000 times too large.

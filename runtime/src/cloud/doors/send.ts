@@ -281,7 +281,7 @@ export type DoorTool = (typeof DOOR_TOOL_NAMES)[number];
  * The owner's connect card's words, in English when the words have none in their language yet (keys `ds_*`). They say
  * what each tool does, never who it writes to or how often: the taf's Card, drafted next, says that in KIFF's own lines.
  */
-type ConnectWords = Pick<Words, "ds_title" | "ds_intro" | "ds_door_answer" | "ds_door_send" | "ds_other">;
+type ConnectWords = Pick<Words, "ds_title" | "ds_intro" | "ds_door_answer" | "ds_door_send" | "ds_other" | "ds_cards_rule">;
 
 /**
  * A taf's own name in KIFF for a door tool: the tool and the taf's id, so two tafs' doors never share a connection
@@ -314,6 +314,8 @@ export function coveredDoorTool(cards: readonly unknown[]): string | undefined {
 export const DOOR_SCOPE_MAX = 100;
 /** door_answer's sends a day, to start (the desk's P8): past it, each one waits for the owner. */
 export const DOOR_ANSWER_PER_DAY = 10;
+/** The slot in the door step's `rule` that the app fills with door_answer's Card count as it signs it (docs/doors.md). */
+export const DOOR_RULE_COUNT = "{count}";
 
 /** A door tool's Card id on the account, one per taf: KIFF finds an account's Cards by id. */
 export function doorCardID(tool: DoorTool, tafID: string): string {
@@ -348,20 +350,24 @@ export function doorToolsFor(paired: readonly string[]): DoorTool[] {
  * as Coach's connect step gives Coach's tools: `connect`, the batch the phone signs and sends to KIFF as it is, with a
  * line for each tool in the owner's words, while a tool isn't connected here; then, once both are, `cards`: the door
  * tools' Cards it doesn't hold in force (doorCardsDraft), whose draft the phone signs and submits, worded by KIFF. Each
- * connection is in verify mode at this server, with KIFF's operation id and `to` as its resource argument. With every
+ * connection is in verify mode at this server, as its control server (KIFF connects a batch only there, and sends its
+ * control transport only to it), with KIFF's operation id and `to` as its resource argument. With every
  * tool connected, `cards` names the tools whose Cards the caller drafts, leaving out those KIFF holds in force.
  */
-export function doorSendConnect(taf: { id: string; name: string }, url: string, there: ReadonlyArray<{ name: string; url?: string }>, paired: readonly string[], w: ConnectWords = en): { connect?: { body: { connections: unknown[] }; lines: string[] }; cards?: DoorTool[]; words: { title: string; intro: string; other: string } } | undefined {
+export function doorSendConnect(taf: { id: string; name: string }, url: string, there: ReadonlyArray<{ name: string; url?: string }>, paired: readonly string[], w: ConnectWords = en): { connect?: { body: { connections: unknown[] }; lines: string[] }; cards?: DoorTool[]; words: { title: string; intro: string; other: string; rule?: string } } | undefined {
   const tools = doorToolsFor(paired);
   const missing = tools.filter((t) => !there.some((c) => c.name === doorToolName(t, taf.id) && c.url === url));
-  const words = { title: w.ds_title(taf.name), intro: w.ds_intro(taf.name), other: w.ds_other };
+  // With door_answer, the rule its Card sets: answers to the paired addresses go within its count, any other send asks.
+  // `{count}` stays a slot: the app fills it from door_answer's Card as it signs it, so the owner's own count is what it says.
+  const words = { title: w.ds_title(taf.name), intro: w.ds_intro(taf.name), other: w.ds_other,
+    ...(tools.includes("door_answer") ? { rule: w.ds_cards_rule(DOOR_RULE_COUNT) } : {}) };
   if (!missing.length) return { cards: tools, words };
   const line = (t: DoorTool) => (t === "door_answer" ? w.ds_door_answer : w.ds_door_send);
   return {
     words,
     connect: {
       body: { connections: missing.map((t) => ({
-        name: doorToolName(t, taf.id), url, tool: t, mode: "verify", audience: url, idempotency_argument: DOOR_OP, resource_argument: "to",
+        name: doorToolName(t, taf.id), url, tool: t, mode: "verify", audience: url, control: true, idempotency_argument: DOOR_OP, resource_argument: "to",
       })) },
       lines: missing.map(line),
     },

@@ -1,0 +1,1 @@
+- **Android: talk to a taf.** A taf's chat shows Talk once voice calls are on for the account: consent A first, drawn as tafs cloud signs it, then a full-screen call with what the voice hears and what it's doing. Account › Voice turns it off. The call's words are in every language ([docs/voice.md](../docs/voice.md)).

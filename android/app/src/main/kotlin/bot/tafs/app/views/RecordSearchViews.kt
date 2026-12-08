@@ -1,5 +1,6 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.forward
 import bot.tafs.app.design.tapping
 import android.content.ClipData
 import android.content.Context
@@ -18,7 +19,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -142,7 +143,7 @@ internal fun RecordHitRow(hit: RecordHit, state: AppState, actions: TafActions?,
     }
     hit.about?.takeIf { it.isNotBlank() }?.let { about ->
       Text(
-        "$about ›",
+        "$about ${forward()}",
         style = scaled(14, FontWeight.SemiBold, Theme.amberText),
         modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping { onCase(about) }.padding(vertical = 10.dp),
       )

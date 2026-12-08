@@ -119,7 +119,7 @@ class DevicesTest {
     val m = model(approvalKey = false)
     m.refreshDevices()
     assertFalse(m.removeDevice(m.state.value.devices[1]))
-    assertTrue(m.state.value.devicesError!!.startsWith("Sign Ana's iPhone out of your account didn't go through"))
+    assertTrue(m.state.value.devicesError!!.startsWith("“Sign Ana's iPhone out of your account” didn't go through"))
   }
 
   @Test fun kiffAskingForTheApprovalKeySaysApprovingNeedsANewSignIn() = runTest {
@@ -176,6 +176,6 @@ class DevicesTest {
     val m = model()
     m.refreshDevices()
     assertFalse(m.removeDevice(m.state.value.devices[1]))
-    assertTrue(m.state.value.devicesError!!.startsWith("Sign Ana's iPhone out of your account didn't go through"))
+    assertTrue(m.state.value.devicesError!!.startsWith("“Sign Ana's iPhone out of your account” didn't go through"))
   }
 }

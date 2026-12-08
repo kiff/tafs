@@ -44,6 +44,13 @@
   "needs_you.extra_room": "Dodaten prostor",
   "needs_you.extra_room_with": "Dodaten prostor z {biometry}",
   "needs_you.get_alert_when_call_waits": "Prejmite opozorilo, ko klic čaka na vaš odgovor, tudi ko je tafs zaprt.",
+  "needs_you.held_unread": {
+    "few": "Zadržani klici, ki jih tu ni mogoče prikazati: {count}. Nič zadržanega se ne izvede brez vaše odobritve.",
+    "one": "Zadržani klici, ki jih tu ni mogoče prikazati: {count}. Nič zadržanega se ne izvede brez vaše odobritve.",
+    "other": "Zadržani klici, ki jih tu ni mogoče prikazati: {count}. Nič zadržanega se ne izvede brez vaše odobritve.",
+    "two": "Zadržani klici, ki jih tu ni mogoče prikazati: {count}. Nič zadržanega se ne izvede brez vaše odobritve."
+  },
+  "needs_you.held_unreadable": "Tega zadržanega klica ni mogoče prebrati, zato ga ni mogoče odobriti. Še vedno ga lahko zavrnete.",
   "needs_you.install_from_card": "Namestite ga s njegove kartice: različica postane aktivna, nato izve Coach.",
   "needs_you.ios_asks_next_confirming_sets": "Nato vpraša iOS, potem {biometry}.",
   "needs_you.knocks": {

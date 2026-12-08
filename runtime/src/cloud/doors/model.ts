@@ -96,8 +96,9 @@ export interface Door {
   route: string;
   /**
    * Whether its replies wait for the owner: "ask" (or none set, the default) holds each reply to someone
-   * outside until the owner sends it; "auto" sends a reply to a paired sender on its own. A reply to the
-   * owner's own address is never held.
+   * outside until the owner sends it; "auto" sends a reply to a paired sender on its own, at most
+   * `DOOR.autoRepliesPerDay` a day, counted by tafs cloud; past that, and to anyone who isn't paired, it's held as on
+   * "ask". A reply to the owner's own address is never held.
    */
   replies?: "ask" | "auto";
   /**
@@ -142,6 +143,11 @@ export interface Arrival {
    * message that isn't proven is never a key's, whatever it says it is.
    */
   proven: boolean;
+  /**
+   * From one of tafs cloud's own sending domains (a sign-in code, a notice), proven or not: never run, never paired, and
+   * neither its body nor its subject kept. It shows as a knock with its sender and time only.
+   */
+  ours?: true;
   /** The sender check failed: the message only says it's from `from`. */
   spoofed?: boolean;
   /**
@@ -153,6 +159,8 @@ export interface Arrival {
   text: string;
   /** Attachments it carried: v1 reads text only, and says so. */
   attachments: number;
+  /** Their file names, as the sender wrote them; kept on its case only where cases keep mail (cases.ts). */
+  attachmentNames?: string[];
   thread: ThreadRef;
   /** Messages with the same thread key go on in the same chat. */
   threadKey: string;
@@ -175,6 +183,8 @@ export interface Knock {
   attachments: number;
   at: string;
   state: "open" | "done" | "paired" | "ignored";
+  /** From one of tafs cloud's own sending domains (Arrival.ours): for reading only, with no body or subject; Do it and Pair are refused. */
+  ours?: true;
   /** Its sender was paired from it; the message still waits for Do it or Ignore (kiff/tafs#236, item 18). */
   paired?: boolean;
   /**
@@ -204,6 +214,8 @@ export interface Reply {
   next_at?: string;
   /** The places its result has reached, or given up on, so a later try sends only the rest. */
   done?: string[];
+  /** The case its message belongs to (cases.ts): a reply sent goes on its timeline. */
+  case?: string;
 }
 
 /** How a door's reply went, for the chat's stamp. */
@@ -216,6 +228,8 @@ export interface Sent {
   at: string;
   /** Sent, and part of what was asked still waits for the owner (the taf said FOR_OWNER): the case isn't done. */
   waits?: true;
+  /** Sent, and its case couldn't be told: the case shows that a reply went that it doesn't keep (cases.ts). */
+  unrecorded?: true;
 }
 
 /**
@@ -243,6 +257,11 @@ export interface HeldReply {
   cant_do?: "no_app" | "needs_setup" | "other" | "unfinished" | "partial";
   /** For `needs_setup`, what the taf needs from the owner, from a closed list: never its own words. */
   needs?: Need[];
+  /**
+   * The taf's one-line reason for what it proposes, in its own words: written after reading a stranger's
+   * mail, so served only as the taf's, as plain text, and never deciding which actions a case offers (cases.ts).
+   */
+  reason?: string;
 }
 
 /** What a taf may say it needs from the owner to answer a door's writer: KIFF's words name each, never the taf's. */
@@ -285,6 +304,11 @@ export const DOOR = {
   /** On a door that answers any proven sender: runs a day (UTC) from one such sender, and from all of them; past either, a knock. */
   provenPerSender: 3,
   provenPerDay: 30,
+  /**
+   * Replies a door set to auto sends on its own in a day (UTC), counted by tafs cloud as it sends them: past it, a reply
+   * waits for the owner as on "ask". Replies to the owner's own address, and the owner's own sends, count toward none.
+   */
+  autoRepliesPerDay: 20,
   /** A message longer than this is cut, and the reply says so. */
   maxChars: 20_000,
   /** And never more than this many bytes, inside what a run takes. */
@@ -315,8 +339,10 @@ export const doorKeys = {
   /** An api door Coach drafted for the owner's yes: kept 7 days, read back by the apps to show it. */
   apiDraft: (tenant: string, taf: string, id: string) => `${tenant}#door-api-draft#${taf}#${id}`,
   doors: (tenant: string, taf: string) => `${tenant}#doors#${taf}`,
+  /** A taf that has had a door, ever: kept past the door's removal, so items it writes later stay outside (items' reach). */
+  hadDoor: (tenant: string, taf: string) => `${tenant}#door-had#${taf}`,
   seen: (tenant: string, hash: string) => `${tenant}#door-seen#${hash}`,
-  day: (tenant: string, taf: string, door: string, day: string, who: "keys" | "others" | "proven") => `${tenant}#door-day#${taf}#${door}#${day}#${who}`,
+  day: (tenant: string, taf: string, door: string, day: string, who: "keys" | "others" | "proven" | "replies") => `${tenant}#door-day#${taf}#${door}#${day}#${who}`,
   /** One proven sender's runs on a door that answers any proven sender, that day: by the address's hash. */
   daySender: (tenant: string, taf: string, door: string, day: string, sender: string) => `${tenant}#door-day-sender#${taf}#${door}#${day}#${sender}`,
   thread: (tenant: string, taf: string, door: string, hash: string) => `${tenant}#door-thread#${taf}#${door}#${hash}`,
@@ -333,6 +359,10 @@ export const doorKeys = {
   unsent: (tenant: string, taf: string, run: string) => `${tenant}#door-unsent#${taf}#${run}`,
   sent: (tenant: string, taf: string) => `${tenant}#door-sent#${taf}`,
   knocks: (tenant: string, taf: string) => `${tenant}#door-knocks#${taf}`,
+  /** One case: a mail conversation through a door, its timeline and how it was closed (cases.ts). */
+  case: (tenant: string, taf: string, id: string) => `${tenant}#door-case#${taf}#${id}`,
+  /** A taf's cases, newest activity first: ids only. */
+  cases: (tenant: string, taf: string) => `${tenant}#door-cases#${taf}`,
   /** An app's event that completes a call no run waits on yet, by what the run will wait on (the slow-tools design). */
   earlyEvent: (tenant: string, grant: string, event: string, key: string) => `${tenant}#app-event-early#${grant}#${event}#${key}`,
   /** An app's event that answered a run's wait, by planque's event id: a delivery repeated answers the same, and starts no run. */

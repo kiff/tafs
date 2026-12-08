@@ -71,7 +71,7 @@
     <string name="watch_dismiss">Ignorer</string>
     <string name="watch_edit_words">Touchez le texte pour le modifier</string>
     <string name="watch_glance_description">Combien vous attendent, jamais quoi ni qui.</string>
-    <string name="watch_halt_all_q">Bloquer tous vos tafs ?</string>
+    <string name="watch_halt_all_q">Bloquer tous vos tafs ?</string>
     <plurals name="watch_halt_now_count">
         <item quantity="one">Bloquer maintenant · %1$s</item>
         <item quantity="other">Bloquer maintenant · %1$s</item>
@@ -88,8 +88,8 @@
     <string name="watch_held_channel">Appels retenus</string>
     <string name="watch_inbox_empty">Rien de nouveau. Les réponses de Coach et les alertes de vos tafs arrivent ici.</string>
     <plurals name="watch_inbox_unread">
-        <item quantity="one">Non lus dans la boîte de réception : %1$s</item>
-        <item quantity="other">Non lus dans la boîte de réception : %1$s</item>
+        <item quantity="one">Non lus dans la boîte de réception : %1$s</item>
+        <item quantity="other">Non lus dans la boîte de réception : %1$s</item>
     </plurals>
     <string name="watch_its_settings">Ses réglages</string>
     <string name="watch_keep_for_later">Garder pour plus tard</string>
@@ -113,7 +113,7 @@
     <string name="watch_opened_on_phone">Ouvert sur votre téléphone</string>
     <string name="watch_page_brief">Résumé</string>
     <string name="watch_page_inbox">Boîte de réception</string>
-    <string name="watch_paused_still_answers">En pause : son planning est arrêté. Il répond quand même à ce que vous envoyez.</string>
+    <string name="watch_paused_still_answers">En pause : son planning est arrêté. Il répond quand même à ce que vous envoyez.</string>
     <string name="watch_phone_could_not_reach_cloud">Votre téléphone n\'a pas pu joindre tafs cloud. Réessayez.</string>
     <string name="watch_phone_link_failed">La liaison avec votre téléphone a échoué. Réessayez.</string>
     <string name="watch_phone_no_answer">Votre téléphone n\'a pas répondu à temps. Réessayez.</string>
@@ -121,7 +121,7 @@
     <string name="watch_phone_not_reachable">Votre téléphone est hors de portée. Rapprochez-le, puis réessayez.</string>
     <string name="watch_phone_update_app">Mettez à jour tafs sur votre téléphone, puis réessayez.</string>
     <string name="watch_play">Lire</string>
-    <string name="watch_qr_needs_me_today">Qu\'est-ce qui m\'attend aujourd\'hui ?</string>
+    <string name="watch_qr_needs_me_today">Qu\'est-ce qui m\'attend aujourd\'hui ?</string>
     <string name="watch_qr_not_now">Pas maintenant</string>
     <string name="watch_qr_tell_me_more">Dites-m\'en plus</string>
     <string name="watch_qr_thanks">Merci</string>
@@ -152,8 +152,8 @@
     <string name="watch_sign_in_denied">Non connectée. Cette montre reste déconnectée.</string>
     <string name="watch_sign_in_deny">Refuser</string>
     <string name="watch_sign_in_on_phone">Connectez-vous d\'abord à tafs sur votre téléphone.</string>
-    <string name="watch_sign_in_watch_q">Connecter cette montre à votre compte ?</string>
-    <string name="watch_sign_out_q">Se déconnecter sur cette montre ?</string>
+    <string name="watch_sign_in_watch_q">Connecter cette montre à votre compte ?</string>
+    <string name="watch_sign_out_q">Se déconnecter sur cette montre ?</string>
     <string name="watch_sign_out_sub">Votre téléphone reste connecté. Cette montre oublie vos tafs, vos chats et votre boîte de réception.</string>
     <string name="watch_signed_in">Connecté</string>
     <string name="watch_signed_out_here">Déconnecté de cette montre. Votre téléphone reste connecté.</string>
@@ -162,7 +162,7 @@
     <string name="watch_tap_start">Touchez Démarrer, puis parlez. Vos mots s\'affichent ici pendant que vous parlez.</string>
     <string name="watch_timing">Écoute %1$s ms · accusé %2$s ms · résultat %3$s ms</string>
     <string name="watch_transcribing">Votre téléphone le transforme en texte…</string>
-    <string name="watch_trust">Cette montre ne garde ni mot de passe ni clé, et n\'approuve rien : ce qui demande votre accord attend votre téléphone. Vos tafs ne font que ce que leurs Cards permettent.</string>
+    <string name="watch_trust">Cette montre ne garde ni mot de passe ni clé, et n\'approuve rien : ce qui demande votre accord attend votre téléphone. Vos tafs ne font que ce que leurs Cards permettent.</string>
     <string name="watch_type">Écrire</string>
     <string name="watch_type_hint">Écrire à Coach…</string>
     <string name="watch_update_phone">Mettez à jour tafs sur votre téléphone, puis réessayez.</string>

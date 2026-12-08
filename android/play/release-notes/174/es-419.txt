@@ -1,0 +1,6 @@
+Qué hace tafs:
+• Coach crea un taf, un agente de IA, para una tarea que tú describes.
+• Cada taf trabaja con una Card que tú firmas. Todo lo importante espera tu sí, con tu huella o tu cara.
+• Bloquear detiene un taf, o todos.
+Novedades:
+• Los límites de gasto muestran los decimales de cada moneda, por ejemplo ninguno para el yen.

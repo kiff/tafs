@@ -517,6 +517,10 @@ struct HeldCall: Identifiable, Hashable, Codable {
     /// Coach asks to install a version (kiff/tafs#206): approving it is installing it,
     /// switch and Card first, then this answer, in one Face ID. Nil for any other call.
     var install: VersionInstall?
+    /// A held `version_install`, whatever its holder or arguments: never approved once or given extra room from its
+    /// card, since that says "installed" for a version that isn't live. Only a version going live answers one (`install`,
+    /// Coach's, read whole); any other is refused or installed from its taf's card. Optional, so a saved sample still loads.
+    var heldInstall: Bool?
     /// The taf's own words, as KIFF keeps them with the hold (wave 1 item 4): what the call is
     /// on ("Order 1042") and the customer's reason. Plain lines, drawn under the taf's name and
     /// never in place of KIFF's amount, rule or action. Nil when the taf sent none.
@@ -536,6 +540,9 @@ struct HeldCall: Identifiable, Hashable, Codable {
     var purchaseBinding: Purchase.Binding?
     /// A purchase whose words this app can't read: never approved here, and refused only when its case reads.
     var purchaseUnreadable: Bool?
+    /// Something the owner must see before saying yes was sent but can't be read here (`CardException.partlyRead`): Refuse
+    /// only, with `needs_you.held_unreadable`. Optional, so a saved sample from before it still loads.
+    var partlyRead: Bool?
     /// A held mail send as it will leave (KIFF's `mail`, read from the call's own arguments): To, Cc, Bcc, From, Subject, the
     /// body and the files, drawn in place of the reason's lines. Nil for any other call, or one KIFF couldn't name whole:
     /// then the card draws the reason as before.
@@ -676,3 +683,13 @@ struct RecordEntry: Identifiable, Hashable, Codable {
 }
 
 struct AvatarRim: Codable, Hashable { let visible: Bool; let tint: String; let length: Double }
+
+extension HeldCall {
+    /// KIFF's next steps on the card: never for a purchase, which is approved or refused only, nor for a call read only in part.
+    var offersNextSteps: Bool { purchase == nil && purchaseUnreadable != true && partlyRead != true }
+    /// Change, which refuses a held mail send with the person's words for the taf: not for a call read only in part, which is
+    /// refused only.
+    var offersChange: Bool { mail != nil && kiffID != nil && partlyRead != true }
+    /// Refuse: on every held call, a call read only in part too, except a purchase whose case can't be signed as sent.
+    var offersRefuse: Bool { (purchase == nil && purchaseUnreadable != true) || purchaseBinding != nil }
+}

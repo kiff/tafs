@@ -1,5 +1,6 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.forward
 import bot.tafs.app.design.tapping
 import bot.tafs.app.model.Words
 import bot.tafs.app.drive.confirms
@@ -19,7 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -119,7 +120,7 @@ fun UsageSheet(
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Text(planRowLabel(planAndReady.offering), style = scaled(16, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.weight(1f))
-        Text("›", style = scaled(20, color = Theme.dim))
+        bot.tafs.app.design.Caret(forward(), scaled(20, color = Theme.dim))
       }
     } else if (state.mode == Mode.kiff && (kiffPlans == null || !state.managesBilling)) usage?.let { PlansPanel(it, state.managesBilling, state, actions) }
     // Only whoever manages billing buys here: KIFF credits a Google purchase only for them (anyone else's would be charged by
@@ -173,19 +174,28 @@ internal fun BalancePanel(state: AppState, actions: AccountActions) {
       Text(UsageWords.RAISED_UNREAD, style = scaled(15, color = Theme.ink))
       OutlineButton(if (state.readingBalance) Words.Usage.reading else Words.Usage.readAgain, { scope.launch { actions.readBalance() } }, Modifier.fillMaxWidth(), enabled = !state.readingBalance)
     } else b?.raise?.let { raise ->
-      // The limit now, before the tap, formatted by the app from tafs cloud's figure and currency; none when either is missing.
-      raise.limitNow?.let { Text(Words.Usage.RaiseLimit.from(it.figure), style = scaled(13, color = Theme.dim)) }
-      // Raising lets the tafs spend more, so it waits on the phone being able to approve, as Go on did. KIFF takes it signed by
-      // the device key, once the person confirms.
-      ApprovalGate {
-        PrimaryButton(if (state.raising) Words.Usage.raising else raise.words, { scope.launch { actions.raiseLimit() } }, enabled = !state.raising)
+      // The limit now, before the tap, formatted by the app from tafs cloud's figure and currency. Without both there's no figure
+      // to show, so no Raise either: what's signed names the limit it raises from, and the person sees it first.
+      val now = raise.limitNow
+      if (now == null) {
+        Text(Words.Card.limitCanNotRaisedRight, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(USAGE_RAISE_UNDRAWN))
+      } else {
+        Text(Words.Usage.RaiseLimit.from(now.figure), style = scaled(13, color = Theme.dim))
+        // Raising lets the tafs spend more, so it waits on the phone being able to approve, as Go on did. KIFF takes it signed by
+        // the device key, once the person confirms.
+        ApprovalGate {
+          PrimaryButton(if (state.raising) Words.Usage.raising else raise.words, { scope.launch { actions.raiseLimit() } }, enabled = !state.raising)
+        }
       }
       state.raiseError?.let { Text(it, style = scaled(13, color = Theme.no)) }
     }
   }
 }
 
+/** The line drawn in Raise's place when tafs cloud's raise has no figure the app can show. */
+const val USAGE_RAISE_UNDRAWN = "usage.raise-undrawn"
 const val USAGE_PLANS = "usage.plans"
+const val CREDITS_PERIOD = "usage.credits-period"
 const val USAGE_PLANS_MANAGE = "usage.plans-manage"
 const val USAGE_PLANS_ELSEWHERE = "usage.plans-billed-elsewhere"
 const val USAGE_PLANS_LEGAL = "usage.plans-legal"
@@ -408,6 +418,14 @@ private fun CreditsPanel(state: AppState, actions: AccountActions) {
   val scope = rememberCoroutineScope()
   Panel {
     Eyebrow(UsageWords.CREDITS)
+    // The other period: the one before, or back to this one. It heads the panel, as the iPhone's period picker does, so it never
+    // reads as one more Export row: those are periods too.
+    val previous = state.creditsPrevious
+    Text(
+      if (previous) UsageWords.THIS_PERIOD else UsageWords.LAST_PERIOD,
+      style = scaled(15, FontWeight.SemiBold, if (state.readingCredits) Theme.dim else Theme.amberText),
+      modifier = Modifier.heightIn(min = 44.dp).tapping(enabled = !state.readingCredits) { scope.launch { actions.showCreditsPeriod(!previous) } }.padding(vertical = 10.dp).testTag(CREDITS_PERIOD),
+    )
     credits?.let { c ->
       Text(c.words, style = scaled(17, FontWeight.SemiBold, Theme.ink))
       c.tafs.forEach { row ->
@@ -418,7 +436,7 @@ private fun CreditsPanel(state: AppState, actions: AccountActions) {
           verticalAlignment = Alignment.CenterVertically,
         ) {
           Text(row.words, style = scaled(15, color = Theme.ink), modifier = Modifier.weight(1f))
-          if (taf != null) Text("›", style = scaled(20, color = Theme.dim))
+          if (taf != null) bot.tafs.app.design.Caret(forward(), scaled(20, color = Theme.dim))
         }
       }
       c.coach?.let { Text(it.words, style = scaled(15, color = Theme.ink)) }
@@ -431,13 +449,6 @@ private fun CreditsPanel(state: AppState, actions: AccountActions) {
     why?.let { Text(it, style = scaled(14, color = Theme.no)) }
     // The export, for whoever tafs cloud offers it to (billing.manage), in its words: a row per period, each shared as a file.
     if (state.mode == Mode.kiff) credits?.export?.let { ExportRows(it, actions) }
-    // The other period: the one before, or back to this one.
-    val previous = state.creditsPrevious
-    Text(
-      if (previous) UsageWords.THIS_PERIOD else UsageWords.LAST_PERIOD,
-      style = scaled(15, FontWeight.SemiBold, if (state.readingCredits) Theme.dim else Theme.amberText),
-      modifier = Modifier.heightIn(min = 44.dp).tapping(enabled = !state.readingCredits) { scope.launch { actions.showCreditsPeriod(!previous) } }.padding(vertical = 10.dp),
-    )
   }
 }
 
@@ -458,7 +469,7 @@ fun CreditsRunsSheet(open: bot.tafs.app.kiff.TafCredits, state: AppState, action
             Text(run.words, style = scaled(15, color = if (run.counted) Theme.ink else Theme.soft))
             Text(shortTime(run.at), style = scaled(12, color = Theme.dim))
           }
-          if (run.opens) Text("›", style = scaled(20, color = Theme.dim))
+          if (run.opens) bot.tafs.app.design.Caret(forward(), scaled(20, color = Theme.dim))
         }
       }
     }
@@ -476,7 +487,7 @@ fun UsageRow(onClick: () -> Unit) {
   Panel(Modifier.tapping(onClick = onClick)) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       Text(Words.Usage.label, style = scaled(15, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.weight(1f))
-      Text("›", style = scaled(20, color = Theme.dim))
+      bot.tafs.app.design.Caret(forward(), scaled(20, color = Theme.dim))
     }
   }
 }

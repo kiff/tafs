@@ -91,6 +91,7 @@
   "settings.find_time_zone": "Tìm múi giờ",
   "settings.kiff_account": "Tài khoản KIFF",
   "settings.language_device": "Ngôn ngữ của {device} này",
+  "settings.language_direction_next_open": "Chữ thay đổi ngay. Bố cục sẽ đảo chiều vào lần tới bạn mở tafs.",
   "settings.language_title": "Ngôn ngữ",
   "settings.legal": "Pháp lý",
   "settings.legal_in_english": "{label} (bằng tiếng Anh)",

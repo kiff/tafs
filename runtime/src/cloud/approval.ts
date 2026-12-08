@@ -1,4 +1,6 @@
+import { hasItemCards, ITEM_ACTIONS, itemCardsRefusal, onlyItemCards } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
+import { errorKind } from "./logsafe.js";
 import { grantSuffix, isCheckoutPay, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection } from "./rules.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
 /**
@@ -89,7 +91,7 @@ export interface ApprovalGrant {
  */
 export const REDRAFT_CODES: ReadonlySet<string> = new Set(["rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "on_demand", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
   "rules_on_exceed", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
-  "pay_purchase", "pay_total", "pay_rules_unheld", "pay_within_limits", "pay_line_kept", "door_tool"]);
+  "pay_purchase", "pay_total", "pay_rules_unheld", "pay_within_limits", "pay_line_kept", "door_tool", "browse_act_opens"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
 /**
  * Said with every refusal for rules not agreed: nothing waits for the owner until Coach shows the rules, so Coach shows
@@ -121,6 +123,16 @@ type CardsChecked = Decision | { waitsFor: string } | { draft: NonNullable<Await
  */
 export const REFUSAL_CLOSED = "Refused by tafs cloud's check, not by the owner: this approval is closed and nothing waits for them.";
 export const DRAW_AGAIN = "Draft it again now and show a new approval.";
+/**
+ * What Coach hears with an approval the owner's device reported failed while its Card draft still waits: the step
+ * didn't finish there (a fingerprint closed, timed out, a key that didn't sign), which is never a refusal. Only Decline
+ * refuses. On an Android phone, Coach told the owner "you refused the rules" for a fingerprint step they hadn't finished.
+ */
+export const NOT_FINISHED = "Not refused: the owner's approval didn't finish on their device, so nothing was approved and nothing was refused, and the Card draft still waits. Say it's waiting for their approval, never that they refused or declined, and show the approval again as a new card with the same draft.";
+/** NOT_FINISHED after the reason the device gave, as its own sentence. */
+function notFinished(why: string): string {
+  return `${/\p{Sentence_Terminal}$/u.test(why.trim()) ? "" : "."} ${NOT_FINISHED}`;
+}
 export const AGREE_FIRST = "Show the rules for the owner to agree first, then draft it again and show a new approval.";
 
 /**
@@ -207,6 +219,10 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   // owner read there holds. A Card here over a door tool, even one in force, isn't signed, whatever else it covers.
   const door = coveredDoorTool(draft.cards);
   if (door) return { outcome: "answered", answer: `failed: a Card in the draft covers "${door}", a door's own send. Its Cards are only the ones the owner gives on the taf's doors in tafs, never a draft's, so it isn't signed. Draft it again without "${door}".`, note: W.stray(door), code: "door_tool" };
+  // A browser's fill and click is irreversible to KIFF until its class is reviewed, so it runs only where its grant opens
+  // that class, and KIFF still asks for each call: the Card says so (every call asks), so what the owner signs is what runs.
+  const act = browseOpensOff(draft.cards);
+  if (act) return { outcome: "answered", answer: `failed: ${BROWSE_OPENS_OFF[act.kind](act.tool)} Draft it again that way, and change nothing else.`, note: W.browseActOpens(act.tool), code: "browse_act_opens" };
   // An app set up on demand (kiff/planque#87) asks for every change: a draft that lets one of its writes run outright
   // isn't signed, and Coach hears why, so the default holds here, not only in its words. Any other app's writes are the
   // owner's choice on the Card, per write.
@@ -234,7 +250,14 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
     if (renamed) {
       return { outcome: "answered", answer: `failed: the Card covers "${renamed.action}", but this taf's connection gives that tool as "${renamed.name}": "${renamed.action}" is another connection's name in KIFF, so it isn't signed. Draft it again with "${renamed.name}" in its place.`, note: W.registeredName(renamed.action, renamed.name), code: "vendor_name" };
     }
-    const stray = strayAction(grant, others, draft.cards, inForce);
+    // The item Cards (items-mcp.ts): signed only on tafs cloud's own read that the account's item tools are ready, and
+    // only exactly as tafs cloud gives them, for this draft's own agent. With that read, their actions count as given.
+    const ready = await itemsReadyOf(ctx, draft.agent, draft.cards);
+    if (ready === ITEMS_UNREAD) return itemsUnread(W);
+    const itemsReady = ready;
+    const items = itemCardsRefusal(draft.cards, draft.agent, itemsReady);
+    if (items) return itemCardsRefused(items, W);
+    const stray = strayAction(grant, others, draft.cards, itemsReady ? new Set([...inForce, ...ITEM_ACTIONS]) : inForce);
     if (stray) {
       return { outcome: "answered", answer: `failed: the Card covers "${stray}", which no connection of this taf gives it, so it isn't signed. Draft it again over the taf's connected tools only.`, note: W.stray(stray), code: "stray" };
     }
@@ -525,6 +548,40 @@ export function lifetimeSumOnWrite(grant: ApprovalGrant, cards: unknown[]): { to
  * for the owner only when every Card covering it holds past 0 calls. The first tool the draft
  * lets run outright is named, so Coach redrafts; a tool no Card covers can't run at all.
  */
+/** What a browser grant's openings lack or have too many of, said to Coach (browseOpensOff). */
+export const BROWSE_OPENS_OFF: Record<BrowseOpensOff["kind"], (tool: string) => string> = {
+  act: (tool) => `"${tool}" fills in and clicks on pages, which KIFF refuses unless its grant opens irreversible calls, and then asks the owner on the phone for each one. Its grant carries opens [{class: "irreversible"}] and nothing else, on a Card that asks for every call (a count of 0 a calendar day, past which it asks the owner), beside KIFF's own count: never a count that lets fills run on their own.`,
+  stray: (tool) => `"${tool}" opens nothing on a Card: only a browser's fill and click opens irreversible calls, and only a browser's pay opens money.`,
+};
+
+export interface BrowseOpensOff { tool: string; kind: "act" | "stray" }
+
+/**
+ * A drafted Card's browser grants against what KIFF lets them do (kiff/cloud class.go): browse_act is irreversible as a
+ * class no rule knows, so its grant opens exactly irreversible, and its Card asks for every call, since KIFF holds each one
+ * for the owner whatever a Card counts; browse_pay opens money and nothing else; every other browser tool opens nothing.
+ */
+export function browseOpensOff(cards: unknown[]): BrowseOpensOff | undefined {
+  const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+  for (const raw of cards) {
+    const card = raw as { on_exceed?: unknown; grants?: unknown; aggregates?: unknown };
+    const asksEach = card.on_exceed === "owner" && Array.isArray(card.aggregates)
+      && card.aggregates.some((a) => fold((a as { quantity?: unknown }).quantity) === "count" && (a as { limit?: unknown }).limit === 0);
+    for (const g of Array.isArray(card.grants) ? card.grants : []) {
+      const action = fold((g as { action?: unknown }).action);
+      if (!/^browse_[a-z]/.test(action)) continue;
+      const opens = Array.isArray((g as { opens?: unknown }).opens) ? (g as { opens: unknown[] }).opens as Array<{ class?: unknown; argument?: unknown; value?: unknown }> : [];
+      const only = (cls: string) => opens.length === 1 && fold(opens[0]!.class) === cls && !opens[0]!.argument && !opens[0]!.value;
+      if (/^browse_act(_[a-z0-9]+)?$/.test(action)) {
+        if (!only("irreversible") || !asksEach) return { tool: action, kind: "act" };
+      } else if (opens.length && !(isCheckoutPay({ tool: action }) && only("money"))) {
+        return { tool: action, kind: "stray" };
+      }
+    }
+  }
+  return undefined;
+}
+
 export function onDemandLetsRun(grant: ApprovalGrant, cards: unknown[]): string | undefined {
   if (grant.on_demand !== true) return undefined;
   const writes = (grant.request.tools ?? []).filter((t) => !t.read_only && !t.setup_reads);
@@ -868,6 +925,7 @@ export function approvalWords(lang: Lang = "en") {
     cardsUnread: w.approval_cards_unread,
     uncovered: w.approval_uncovered,
     stray: w.approval_stray,
+    browseActOpens: w.approval_browse_act_opens,
     noCard: w.approval_no_card,
     registeredName: w.approval_registered_name,
     lifetimeCap: w.approval_lifetime_cap,
@@ -1000,10 +1058,12 @@ export async function readGrants(base: string, tenant: string, proof: string, ne
   if (!proof || proof.length > 4096) throw new ApprovalError(503, "Connect this device to read its connected apps");
   let res: Response;
   try {
-    res = await net(`${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/grants`, { headers: { accept: "application/json", "Planque-Device-Signature": proof } });
+    // Never followed: a redirect would carry the phone's signature to wherever planque's answer pointed.
+    res = await net(`${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/grants`, { headers: { accept: "application/json", "Planque-Device-Signature": proof }, redirect: "manual" });
   } catch {
     throw new ApprovalError(502, "Connected apps could not be read; try again");
   }
+  if (res.type === "opaqueredirect" || (res.status >= 300 && res.status < 400)) throw new ApprovalError(502, "Connected apps could not be read (planque redirected); try again");
   if (!res.ok) throw new ApprovalError(502, `Connected apps could not be read (planque answered ${res.status}); try again`);
   const out = (await res.json().catch(() => ({}))) as { grants?: unknown };
   if (!Array.isArray(out.grants)) throw new ApprovalError(502, "Connected apps returned an unreadable list");
@@ -1172,6 +1232,12 @@ export interface DecideContext {
    * AI pictures of websites (planque's `look`) is approved only then. Unset, or a read that fails, reads as no.
    */
   pictures?: () => Promise<boolean>;
+  /**
+   * Whether the account's item tools are ready for this draft's agent (TAFS_ITEMS on, itemToolsPlan on tafs cloud's own
+   * read of KIFF's connections clean, and the agent a live taf's, never Coach's): a draft's item Cards are signed only
+   * then. Unset, or a read that fails, reads as not ready.
+   */
+  itemsReady?: (agent: string) => Promise<boolean>;
   /**
    * Whether a connected grant's added tools with the Card's draft over them are asked as one signature
    * (`tools_and_cards`): on once planque takes the paired approve and declares an addition's tools to KIFF while they wait.
@@ -1512,6 +1578,32 @@ export async function checkDraft(ask: { grant: string; draft: string; shown_draf
   return { outcome: "ok", version: checked.draft.version };
 }
 
+/** An item read that failed: not "no items", which would pass a draft without them or refuse one for a wrong reason. */
+const ITEMS_UNREAD = Symbol("items unread");
+
+/**
+ * Whether the account's item tools are ready for this agent (ctx.itemsReady), read only when the draft carries an item
+ * Card or names an item action. A read that fails is logged and answered as unread (itemsUnread), never as not ready.
+ */
+async function itemsReadyOf(ctx: DecideContext, agent: string, cards: readonly unknown[]): Promise<boolean | typeof ITEMS_UNREAD> {
+  if (!ctx.itemsReady || !hasItemCards(cards)) return false;
+  try {
+    return await ctx.itemsReady(agent);
+  } catch (err) {
+    console.error(JSON.stringify({ event: "items_ready_unread", kind: errorKind(err) }));
+    return ITEMS_UNREAD;
+  }
+}
+
+/** Coach hears that the item tools couldn't be read, so it shows the same approval again later, never one without them. */
+function itemsUnread(W: ReturnType<typeof approvalWords>): Decision {
+  return { outcome: "answered", answer: "failed: tafs cloud couldn't read whether the account's item tools are ready, so the item Cards aren't signed and nothing was approved. Show the same approval again in a moment; never draft it again without the item Cards.", note: W.cardsUnread, code: "items_unread" };
+}
+
+function itemCardsRefused(why: string, W: ReturnType<typeof approvalWords>): Decision {
+  return { outcome: "answered", answer: `failed: ${why}, so the draft isn't signed. Draft it again with the item Cards exactly as tafs cloud gives them; never without them while the agreed rules say the taf keeps something. If it can't have them yet, say so and show no approval.`, note: W.stray(ITEM_ACTIONS[0]!), code: "item_cards" };
+}
+
 /**
  * The approval of a taf with no app (a door-only taf): its draft is an agent with no Card (KIFF's no_tools), which the
  * owner confirms as it is, signed like any Card draft (`tafs.cards.v1|tenant|draft|version`). Signed only when KIFF
@@ -1539,8 +1631,17 @@ async function decideNoApp(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
   if (removed) {
     return { outcome: "answered", answer: "failed: this draft is for a taf that was removed, so it can't be approved: draft the new taf under a new agent id", note: W.outOfDate, code: "removed_taf" };
   }
+  // A taf with no app may carry the item Cards and nothing else (its own items, in the person's Activity), on the same
+  // checks as the grant path's: tafs cloud's own read that the account's item tools are ready for this agent, and each
+  // Card exactly as tafs cloud gives it. Any other Card makes it a taf with an app, approved with its grant.
   if (draft.cards.length) {
-    return { outcome: "answered", answer: `failed: the draft ${ask.draft} has Cards, so it's a taf with an app: show its approval with its connection (grant), never as a taf with no app.`, note: W.noGrant, code: "no_app_has_cards" };
+    if (!onlyItemCards(draft.cards)) {
+      return { outcome: "answered", answer: `failed: the draft ${ask.draft} has Cards, so it's a taf with an app: show its approval with its connection (grant), never as a taf with no app.`, note: W.noGrant, code: "no_app_has_cards" };
+    }
+    const ready = await itemsReadyOf(ctx, draft.agent, draft.cards);
+    if (ready === ITEMS_UNREAD) return itemsUnread(W);
+    const items = itemCardsRefusal(draft.cards, draft.agent, ready);
+    if (items) return itemCardsRefused(items, W);
   }
   // A taf with an app is approved with its grant: an agent planque holds a grant for is never approved with no app.
   let grants: ApprovalGrant[];
@@ -1912,7 +2013,8 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
       return { answer: `failed: ${why}`, note: why };
     }
     const why = report.result === "failed" && report.why ? report.why : draft ? W.draftIs(draft.status) : W.noDraft;
-    return { answer: `failed: ${pending.vendor} is connected; ${W.cardsNotIssued(why)}`, note: W.cardsNotIssued(why) };
+    const unfinished = report.result === "failed" && draft?.status === "draft" ? notFinished(why) : "";
+    return { answer: `failed: ${pending.vendor} is connected; ${W.cardsNotIssued(why)}${unfinished}`, note: W.cardsNotIssued(why) };
   }
   if (pending.step === "cards") {
     const draft = pending.draft ? await draftInfo(ctx.token, pending.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now) : undefined;
@@ -1924,7 +2026,8 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
     }
     if (draft && issued(draft.status)) return { answer: "approved" };
     const why = report.result === "failed" && report.why ? report.why : draft ? W.draftIs(draft.status) : W.noDraft;
-    return { answer: `failed: ${W.cardsNotIssued(why)}`, note: W.cardsNotIssued(why) };
+    const unfinished = report.result === "failed" && draft?.status === "draft" ? notFinished(why) : "";
+    return { answer: `failed: ${W.cardsNotIssued(why)}${unfinished}`, note: W.cardsNotIssued(why) };
   }
   const all = await readOnce();
   const grant = all.find((g) => g.id === pending.grant);

@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -59,7 +59,7 @@ fun AllowSheet(open: AllowSheetState, actions: AllowActions) {
           offer.changes.forEach { change ->
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
               Text(change.wordsBefore, style = scaled(14, color = Theme.soft))
-              Text("→ " + change.wordsAfter, style = scaled(16, FontWeight.SemiBold, Theme.ink))
+              Text(bot.tafs.app.design.arrow() + " " + change.wordsAfter, style = scaled(16, FontWeight.SemiBold, Theme.ink))
             }
           }
           // KIFF's own lines for each Card that changes, as it keeps them: what's signed.

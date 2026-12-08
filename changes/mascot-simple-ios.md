@@ -1,0 +1,1 @@
+- **iPhone and iPad (groundwork, nothing shown yet):** the mascot's simple motion: each state's picture moved by the app's own code, only while it's on screen, still under Reduce Motion, and read from tafs cloud's setting on Home.

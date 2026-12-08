@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -62,12 +62,18 @@ fun TaskRequests(usage: Usage, kind: String, state: AppState, actions: AccountAc
             // A raise is answered by raising the limit, which answers every open request for one; a pack by buying it through
             // Google Play, where this phone offers packs.
             val product = r.pack?.let { id -> usage.store?.repeatPacks?.firstOrNull { it.id == id }?.googleProduct }
-            if (r.isRaise && state.balance?.balance?.raise != null && !state.balanceStale) {
-              androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+            // Raise only with the limit it raises from drawn beside it, as Plan & usage draws it; without one, the line saying so.
+            val raiseFrom = state.balance?.balance?.raise?.takeIf { r.isRaise && !state.balanceStale }
+            val raiseNow = raiseFrom?.limitNow
+            if (raiseFrom != null && raiseNow != null) {
+              Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(Words.Usage.RaiseLimit.from(raiseNow.figure), style = scaled(13, color = Theme.dim))
                 ApprovalGate {
                   PrimaryButton(if (state.raising) Words.Usage.raising else UsageWords.RAISE_LIMIT, { scope.launch { actions.raiseLimit() } }, enabled = !state.raising)
                 }
               }
+            } else if (raiseFrom != null) {
+              Text(Words.Card.limitCanNotRaisedRight, style = scaled(14, color = Theme.soft), modifier = Modifier.weight(1f))
             } else if (!r.isRaise && state.offersPurchases && state.balance?.balance?.offers("packs") == true && product != null) {
               PrimaryButton(Words.Usage.Requests.approve, { scope.launch { actions.approveRequest(product, r.id) } }, Modifier.weight(1f).confirms(), enabled = state.buying == null)
             }

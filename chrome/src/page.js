@@ -1045,11 +1045,190 @@
     return true;
   }
 
+  // ---- The look (docs/chrome.md, "The look"; vectors/page-look.json): the facts its stops are decided on, and the boxes the
+  // picture covers. Nothing is drawn in the page: the boxes are painted onto the image (shot.js), measured here before the capture
+  // and again after it, so a box that moved means no picture.
+  const LOOK_SKIP = new Set(["hidden", "submit", "button", "image", "reset", "file"]);
+  const LOOK_MAX_TEXT = 6000;
+  let lookCovers = [];
+
+  /** A field or frame the browser draws: in the layout with a box. One with visibility: hidden still counts. */
+  function drawn(el) {
+    if (!el.isConnected || getComputedStyle(el).display === "none") return false;
+    return Array.from(el.getClientRects()).some((r) => r.width > 0 && r.height > 0);
+  }
+
+  /** `doc` and every shadow root in it, open or closed (chrome.dom reads a closed one); null past the cap. */
+  function lookRoots(doc) {
+    const out = [doc];
+    const dom = globalThis.chrome && globalThis.chrome.dom;
+    for (let i = 0; i < out.length; i++) {
+      for (const el of out[i].querySelectorAll("*")) {
+        let sr = el.shadowRoot;
+        if (!sr && dom && typeof dom.openOrClosedShadowRoot === "function") {
+          try {
+            sr = dom.openOrClosedShadowRoot(el);
+          } catch {
+            sr = null;
+          }
+        }
+        if (!sr) continue;
+        if (out.length >= MAX_ROOTS) return null;
+        out.push(sr);
+      }
+    }
+    return out;
+  }
+
+  function lookAttrs(el) {
+    const type = (el.getAttribute("type") || (el.tagName === "INPUT" ? "text" : el.tagName.toLowerCase())).toLowerCase();
+    if (type === "password") SEEN_PASSWORD.add(el);
+    return {
+      type, autocomplete: el.getAttribute("autocomplete"), name: el.getAttribute("name"), id: el.getAttribute("id"),
+      "aria-label": el.getAttribute("aria-label"), placeholder: el.getAttribute("placeholder"), "data-elements": el.getAttribute("data-elements"),
+      labels: el.labels, was_password: SEEN_PASSWORD.has(el),
+    };
+  }
+
+  /**
+   * Where a frame's document starts in the tab's viewport: each frame of `chain` (the outermost first) moves it by the frame's
+   * box in its own parent, its border and its padding (a frame's document starts at its content box). Read when asked, never
+   * kept, so a frame that moved since (the page scrolled) is measured where it is now. Null when a frame of the chain is gone.
+   */
+  function frameOffset(chain) {
+    let dx = 0;
+    let dy = 0;
+    for (const f of chain) {
+      if (!f.isConnected) return null;
+      const b = f.getBoundingClientRect();
+      const cs = f.ownerDocument.defaultView.getComputedStyle(f);
+      dx += b.left + f.clientLeft + (parseFloat(cs.paddingLeft) || 0);
+      dy += b.top + f.clientTop + (parseFloat(cs.paddingTop) || 0);
+    }
+    return { dx, dy };
+  }
+
+  /** A box in the tab's viewport, in CSS pixels: `el`'s border box moved by the frames it sits in (`chain`), as they are now. */
+  function boxOf({ el, chain }) {
+    if (!el.isConnected) return null;
+    const at = frameOffset(chain);
+    if (!at) return null;
+    const r = el.getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0)) return null;
+    return { x: r.left + at.dx, y: r.top + at.dy, w: r.width, h: r.height };
+  }
+
+  /**
+   * What a look's stops read (vectors/page-look.json `pages`): whether the page has loaded, takes a payment (a checkout, a control
+   * that places an order, a payment frame, a card field), shows a code field or secret text, and the boxes a picture covers (every
+   * drawn password field and every frame of another origin), in the tab's viewport. Fields and text are read in the page, in every
+   * shadow root, open or closed, and in every frame of the page's own origin; a frame of another origin is never read inside.
+   */
+  function lookFacts() {
+    lookCovers = [];
+    const fields = [];
+    const frames = [];
+    const texts = [];
+    let complete = true;
+    let seen = 0;
+    const docs = [{ doc: document, chain: [] }];
+    for (let d = 0; d < docs.length && complete; d++) {
+      const { doc, chain } = docs[d];
+      const rs = lookRoots(doc);
+      if (!rs) {
+        complete = false;
+        break;
+      }
+      for (const r of rs) {
+        for (const el of r.querySelectorAll("input, select, textarea")) {
+          const type = (el.getAttribute("type") || "").toLowerCase();
+          if (el.tagName === "INPUT" && LOOK_SKIP.has(type)) continue;
+          if (!drawn(el)) continue;
+          const kind = M.fieldKind(lookAttrs(el));
+          fields.push({ kind });
+          if (kind === "password") lookCovers.push({ el, chain });
+          else if (el.tagName !== "SELECT" && el.value) texts.push(String(el.value));
+        }
+        for (const el of r.querySelectorAll("iframe, frame, embed, object")) {
+          if (!drawn(el)) continue;
+          const src = String(el.src || el.data || el.getAttribute("src") || el.getAttribute("data") || "");
+          const frame = { src, name: String(el.getAttribute("name") || ""), title: String(el.getAttribute("title") || "") };
+          let inner = null;
+          try {
+            inner = el.contentDocument;
+          } catch {
+            inner = null;
+          }
+          const sameOrigin = !!inner && (el.tagName === "IFRAME" || el.tagName === "FRAME");
+          frames.push({ ...frame, same_origin: sameOrigin, payment: M.paymentFrame(frame) });
+          if (sameOrigin) docs.push({ doc: inner, chain: [...chain, el] });
+          else lookCovers.push({ el, chain });
+        }
+        const body = r === doc ? doc.body || doc.documentElement : r;
+        if (!body) continue;
+        const walker = doc.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (++seen > LOOK_MAX_TEXT) {
+            complete = false;
+            break;
+          }
+          const parent = node.parentElement;
+          if (!parent || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(parent.tagName)) continue;
+          const t = node.nodeValue || "";
+          if (t.trim()) texts.push(t);
+        }
+      }
+    }
+    // Text joined across elements both ways: a number split over two elements is found joined, and two words aren't run together
+    // where a space stood between them.
+    const textSecret = M.secretInText(texts.join(" ")) || M.secretInText(texts.join(""));
+    let placesOrderNow = false;
+    for (const el of document.querySelectorAll(CONTROLS)) {
+      if (!visible(el)) continue;
+      const submits = (el.tagName === "BUTTON" && (el.type || "submit") === "submit" && !!el.form) || (el.tagName === "INPUT" && el.type === "submit");
+      if (placesOrder(el, submits)) {
+        placesOrderNow = true;
+        break;
+      }
+    }
+    const boxes = lookCovers.map(boxOf);
+    return {
+      url: location.href,
+      loaded: document.readyState === "complete",
+      checkout: !!checkoutOf(),
+      places_order: placesOrderNow,
+      fields,
+      frames,
+      text_secret: textSecret,
+      measured: complete && boxes.every(Boolean),
+      boxes: boxes.filter(Boolean),
+      width: innerWidth,
+      height: innerHeight,
+    };
+  }
+
+  /** The look's boxes measured again, after the capture: null when one is gone or has no box. */
+  function lookMeasure() {
+    const boxes = lookCovers.map(boxOf);
+    return boxes.every(Boolean) ? { boxes, width: innerWidth, height: innerHeight, url: location.href } : null;
+  }
+
   let outlineTimer = null;
   // Where the pointer was put before an act (`aim`): the ref, its read, the element and the middle the pointer went to.
   let aimed = null;
 
   /** The element a ref names in read `readId`, as an act finds it, or why not. */
+  /**
+   * A look at `ref`, a field, control or link of the latest read (planque sends no read id with a look): brings it into view, as an
+   * act would, so the picture shows it. Its code when it's gone is the act's own (`page_changed`, `ref_unknown`).
+   */
+  function lookAt(ref) {
+    const found = elementOf(ref, current && current.read_id);
+    if (!found.el) return { ok: false, code: found.code };
+    found.el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+    return { ok: true };
+  }
+
   function elementOf(ref, readId) {
     if (!current || current.read_id !== readId || current.href !== location.href) return { code: "page_changed" };
     const el = refs.get(ref);
@@ -1378,6 +1557,149 @@
     }
   }
 
+  /** ISO 4217's codes as this browser's ICU has them, for a price written with its code ("1 299 PLN"). */
+  const CURRENCY_CODES = new Set(typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("currency") : []);
+  /** The currency symbols CLDR writes with letters in them, in every language ICU has ("zł", "Kč", "kr", "ر.س.", "руб.",
+   * "元"), and each without its abbreviation dot: vectors/browser-read.json `currency_symbols`, generated by kiff/tafs
+   * scripts/currency_symbols.mjs, never typed. A lone cased letter ("R", "Q") isn't in it: the page's own language brings those (`symbolsIn`). */
+  const CURRENCY_SYMBOLS = ["$ HK","$ SU","$ T","$ ZN","$A","$AR","$AU","$BM","$BN","$BZ","$C","$CA","$CL","$CO","$EC","$FJ","$HK","$LR","$MN","$MX","$NA","$NZ","$SB","$SG","$SR","$T","$TT","$U","$US","$UY","$WS","A$","AAS","ANG","AR$","AU$","AUD$","Af","Afl","Afl.","B$","BB$","BBG","BD$","BM$","BN$","BR$","BS$","BZ$","Bds$","Br","Br.","Bs","Bs.S","C$","CA$","CF","CFPF","CI$","CL$","CN¥","CO$","CU$","CUC$","Cf","Cg","Cg.","Cub$","DBB","DBM","DBZ","DIP","DO$","DT","Db","Dkr","EC$","EGPP","EG£","E£","F CFA","F$","F.G","F.G.","F.Rw","FBu","FC","FCFA","FCFP","FG","FJ$","FK£","FR","Fdj","Fl£","F CFA","G$","GHC","GHS","GHS.","GH₵","GIIP","GT Q","GY$","Gs","Gs.","HK$","HKS","HRKS","ICg","ICg.","IZWG","Ikr","Irak dinaa","J$","JM$","JP¥","KR₩","KY$","Kg.","Kn","Kr","Ksh","Kw","Kz","Kč","L$","LS","Lekë","L£","MK","MOP$","MTn","MX$","N$","NAf","NAf.","NGN","NGN.","NIS","NKr","NT$","NZ$","NZD$","Nfk","Nkr","Nu.","R$","RD$","RF","RM","Rf","Rp","Rs","Rs.","S$","SB$","SI$","SR","SR$","STD","Skr","S£","T$","TH฿","TK","TSh","TT$","UK£","UM","US$","USh","UY$","VT","Vote $","Vote Ft","Vote MDL","Vote lei","WS$","ZK","ZiG","Zł","din.","kn","kr","kr.","lej","rb","soʻm","zl","zł","£ E","£ RU","£E","£FK","£GB","£GI","£L","£LB","¥CN","Íkr","ЛСЛ","ТМТ","кр","лв","лв.","лей","руб","руб.","сом","сом.","щ.д","щ.д.","أ.م","أ.م.","ج.س","ج.س.","ج.م","ج.م.","د.أ","د.أ.","د.إ","د.إ.","د.ب","د.ب.","د.ت","د.ت.","د.ج","د.ج.","د.ع","د.ع.","د.ك","د.ك.","د.ل","د.ل.","د.م","د.م.","ر","ر.إ","ر.إ.","ر.س","ر.س.","ر.ع","ر.ع.","ر.ق","ر.ق.","ر.ي","ر.ي.","ریال","فرانک CFA","ل.س","ل.س.","ل.ل","ل.ل.","नेरू","रू","लेई","રૂ","રૂ.","රු","රු.","සිෆ්එ","ብር","ឡូទី","レイ","元"];
+  const SIGN_PRICE = /\p{Sc}\s?\p{Nd}|\p{Nd}\s?\p{Sc}/u;
+  const CODE_PRICE = /(?:^|[^\p{L}])(\p{Lu}{3})\s?\p{Nd}|\p{Nd}\s?(\p{Lu}{3})(?=$|[^\p{L}])/gu;
+  const BIDI_MARKS = /[\u200e\u200f\u061c\u2066-\u2069]/g;
+  const localSymbols = new Map();
+  /** The currency symbols and names ICU writes in a language with letters in them ("zł", "kr.", "ر.س.", "円"): the
+   * currency parts of `formatToParts` for every ISO 4217 code, as symbol, narrow symbol and name. Built once a language. */
+  function symbolsIn(lang) {
+    let tag;
+    try {
+      tag = Intl.getCanonicalLocales(lang)[0];
+    } catch {
+      return [];
+    }
+    if (!tag) return [];
+    if (!localSymbols.has(tag)) {
+      const found = new Set();
+      for (const currency of CURRENCY_CODES) {
+        for (const currencyDisplay of ["symbol", "narrowSymbol", "name"]) {
+          try {
+            for (const part of new Intl.NumberFormat(tag, { style: "currency", currency, currencyDisplay }).formatToParts(2)) {
+              const v = part.value.replace(BIDI_MARKS, "").trim();
+              if (part.type === "currency" && /\p{L}/u.test(v)) found.add(v);
+            }
+          } catch {
+            // A code this ICU can't format in that language: nothing to add.
+          }
+        }
+      }
+      localSymbols.set(tag, [...found]);
+    }
+    return localSymbols.get(tag);
+  }
+
+  /** Whether `sym` sits next to a number in `t` (one space between at most), and isn't part of a longer word. */
+  function nextToNumber(t, sym) {
+    for (let i = t.indexOf(sym); i >= 0; i = t.indexOf(sym, i + 1)) {
+      const before = t.slice(0, i).replace(/ $/, "");
+      const after = t.slice(i + sym.length).replace(/^ /, "");
+      const numberBefore = /\p{Nd}$/u.test(before) && !/^\p{L}/u.test(t.slice(i + sym.length));
+      const numberAfter = /^\p{Nd}/u.test(after) && !/\p{L}$/u.test(t.slice(0, i));
+      if (numberBefore || numberAfter) return true;
+    }
+    return false;
+  }
+
+  /** A price in text, in any language: a currency sign or code next to a number, a symbol CLDR writes in any language
+   * ("1299,00 zł" on an English page), or a currency as ICU writes it in the element's language, the page's or the
+   * browser's, its long name included ("١٬٢٠٠٫٠٠ ر.س.", "1,200円"). */
+  function hasPrice(text, el) {
+    const t = String(text || "").replace(BIDI_MARKS, "").replace(/[\u00a0\u202f]/g, " ");
+    if (!/\p{Nd}/u.test(t)) return false;
+    if (SIGN_PRICE.test(t)) return true;
+    for (const m of t.matchAll(CODE_PRICE)) if (CURRENCY_CODES.has(m[1] || m[2])) return true;
+    if (CURRENCY_SYMBOLS.some((sym) => nextToNumber(t, sym))) return true;
+    const own = el && el.closest("[lang]");
+    const langs = new Set([own && own.getAttribute("lang"), document.documentElement.lang, ...(navigator.languages || [])].filter(Boolean));
+    for (const lang of langs) if (symbolsIn(lang).some((sym) => nextToNumber(t, sym))) return true;
+    return false;
+  }
+
+  /** Markup that says a click writes, in any language: a verb for Rails' `data-method` (or Turbo's), or for htmx. */
+  function writeMarked(el) {
+    const verb = (el.getAttribute("data-method") || el.getAttribute("data-turbo-method") || "get").toLowerCase();
+    if (verb !== "get") return true;
+    return ["post", "put", "patch", "delete"].some((v) => el.hasAttribute("hx-" + v) || el.hasAttribute("data-hx-" + v));
+  }
+
+  /** A link whose markup or address says its GET writes, or whose click sends: a download, a ping, a write's markup, a
+   * token in its query (a CSRF token on a GET is a write's), Rails' `_method`, WooCommerce's `add-to-cart` or an `action`,
+   * or `rel=nofollow` on a link a script reads `data-*` from. */
+  function writingLink(el, url) {
+    // A ping is a POST on the click, to any address, off the sites included.
+    if (el.hasAttribute("download") || el.hasAttribute("ping") || writeMarked(el)) return true;
+    for (const key of url.searchParams.keys()) {
+      const k = key.toLowerCase();
+      if (k.includes("nonce") || k.includes("csrf") || k.includes("token") || k === "sig" || k === "_method" || k === "add-to-cart" || k === "action") return true;
+    }
+    const rel = (el.getAttribute("rel") || "").toLowerCase().split(/\s+/);
+    return rel.includes("nofollow") && [...el.attributes].some((a) => a.name.startsWith("data-"));
+  }
+
+  /** The elements `aria-controls` names, or null when it names none or one isn't on the page. */
+  function controlled(el) {
+    const ids = (el.getAttribute("aria-controls") || "").trim().split(/\s+/).filter(Boolean);
+    if (!ids.length) return null;
+    const els = ids.map((id) => document.getElementById(id));
+    return els.every(Boolean) ? els : null;
+  }
+
+  /** Hidden now: what a disclosure shows is already on the page, not fetched by the click. */
+  function hiddenNow(el) {
+    if (el.hidden || el.closest("[hidden]") || el.closest("[aria-hidden=true]")) return true;
+    const style = getComputedStyle(el);
+    return style.display === "none" || style.visibility === "hidden";
+  }
+
+  /** What a write would show or take: a form, a submit, a dialog. */
+  const WRITE_PARTS = "form, [role=form], button[type=submit], input[type=submit], input[type=image], dialog, [role=dialog], [role=alertdialog], [aria-modal=true]";
+  const holdsWrite = (el) => el.matches(WRITE_PARTS) || !!el.querySelector(WRITE_PARTS);
+
+  /**
+   * Whether a button or tab shows, sorts or switches what's already on the page, by its markup alone, in any language
+   * (docs/chrome.md, "View acts"): a tab of a tablist with its tabpanel, or a disclosure
+   * (`aria-expanded="false"`) whose controlled elements are on the page, hidden, and hold no form, submit or dialog. Never
+   * with a write's markup, or a price in its name or the item around it. `aria-pressed` and a switch are no evidence:
+   * Like, Follow and a setting are writes.
+   */
+  function viewEvidence(el, role) {
+    if (writeMarked(el) || hasPrice(nameOf(el, role), el) || hasPrice(nearbyText(el), el)) return false;
+    if (role === "tab") {
+      const panels = controlled(el);
+      return !!el.closest("[role=tablist]") && !!panels && panels.every((p) => roleOf(p) === "tabpanel" && !holdsWrite(p));
+    }
+    if ((el.getAttribute("aria-expanded") || "").toLowerCase() === "false") {
+      const shown = controlled(el);
+      return !!shown && shown.every((c) => hiddenNow(c) && !holdsWrite(c));
+    }
+    return false;
+  }
+
+  /** Whether a button that opens a list or menu only opens it: no write's markup, no price, and what it controls (if
+   * named) holds no form, submit or dialog. */
+  function popupOnly(el, role) {
+    if (writeMarked(el) || hasPrice(nameOf(el, role), el) || hasPrice(nearbyText(el), el)) return false;
+    const opens = (el.getAttribute("aria-controls") || "").trim() ? controlled(el) : [];
+    return !!opens && opens.every((c) => !holdsWrite(c));
+  }
+
+  /** Whether a checkbox or radio is a filter's: in a form that GETs, or controlling a part of the page that holds no
+   * write. One in a form that posts (the terms), or alone, isn't. */
+  function filterCheck(el, form) {
+    if (writeMarked(el)) return false;
+    if (form) return form.localName === "form" && (form.getAttribute("method") || "get").toLowerCase() === "get";
+    const shows = controlled(el);
+    return !!shows && shows.every((c) => !holdsWrite(c));
+  }
+
   /**
    * The view act this element allows, or why none (docs/chrome.md, "View acts"): `{act}` with link, select, check or
    * page, or `{why}`. `sites` are the grant's.
@@ -1394,23 +1716,25 @@
       const url = linkURL(el);
       if (!within(url.hostname, sites)) return { why: "off_site" };
       // A link into a cart or checkout (`/cart/add?sku=…`, a GET with a side effect) is refused before it goes.
-      return cartPath(url.href) ? { why: "refused_word" } : { act: "link" };
+      if (cartPath(url.href)) return { why: "refused_word" };
+      return writingLink(el, url) ? { why: "not_a_view" } : { act: "link" };
     }
     const form = formOf(el);
     if (form && typedForm(form)) return { why: "typed_form" };
     if (form && refusedForm(form)) return { why: "form_kind" };
     const popup = (el.getAttribute("aria-haspopup") || "").toLowerCase();
-    if (el.localName === "select" || (role === "button" && /^(listbox|menu|true)$/.test(popup))) return { act: "select" };
+    if (el.localName === "select") return { act: "select" };
+    if (role === "button" && /^(listbox|menu|true)$/.test(popup)) return popupOnly(el, role) ? { act: "select" } : { why: "not_a_view" };
     if ((role === "option" || role === "menuitemradio") && el.closest("[role=listbox], [role=menu]")) return { act: "select" };
     if (role === "menuitem" || role === "menuitemcheckbox") return sortMenu(el) ? { act: "select" } : { why: "not_a_view" };
-    if (role === "checkbox" || role === "radio" || role === "switch") return { act: "check" };
-    if (role === "button" && !form) return { act: "page" };
+    if (role === "checkbox" || role === "radio") return filterCheck(el, form) ? { act: "check" } : { why: "not_a_view" };
+    if ((role === "button" || role === "tab") && !form) return viewEvidence(el, role) ? { act: "page" } : { why: "not_a_view" };
     return { why: "not_a_view" };
   }
 
   /** Whether the element can be a view act's target at all, so a read only weighs those. */
   function targetLike(el, role) {
-    return role === "link" || role === "button" || role === "checkbox" || role === "radio" || role === "switch" ||
+    return role === "link" || role === "button" || role === "tab" || role === "checkbox" || role === "radio" || role === "switch" ||
       role === "option" || role === "menuitem" || role === "menuitemradio" || role === "menuitemcheckbox" || el.localName === "select";
   }
 
@@ -1667,6 +1991,6 @@
     return { ok: true };
   }
 
-  root.TafsPage = { read, act, kindOf, listen, maskForShot, unmaskShot, outline, aim, unoutline, offFence, readPage, find, viewAct,
+  root.TafsPage = { read, act, kindOf, listen, maskForShot, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
     viewWords: { refused: REFUSED_WORDS, sortFilter: SORT_FILTER_WORDS } };
 })(globalThis);

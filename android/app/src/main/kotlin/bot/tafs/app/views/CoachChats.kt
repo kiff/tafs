@@ -1,5 +1,6 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.forward
 import bot.tafs.app.design.tapping
 import bot.tafs.app.model.Words
 import bot.tafs.app.drive.confirms
@@ -24,7 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -296,28 +297,50 @@ fun CoachLines(lines: List<TafsCloud.CoachLine>) {
         away.forEach { Text("${it.taf}: ${it.said}", style = scaled(14, color = Theme.ink)) }
       }
     }
-    here.forEach { Text("→ ${it.taf}: ${it.said}", style = scaled(14, color = Theme.soft)) }
+    val to = bot.tafs.app.design.arrow()
+    here.forEach { Text("$to ${it.taf}: ${it.said}", style = scaled(14, color = Theme.soft)) }
   }
 }
 
 /**
- * Coach's tools still to give, as tafs cloud reads them from KIFF (docs/coach.md): each connection's line and Coach's Card in
- * KIFF's own words, read before the one confirmation that gives them. A name a vendor's tool holds, or KIFF not answering,
- * says so instead. Nothing shows once they're given.
+ * Coach's tools still to give, as a Needs you card at the top of Coach (docs/coach.md, "Coach's tools as a needs-you card"):
+ * the step's title and intro in tafs cloud's words, and a button that opens the step, where every tool, its limits and Coach's
+ * Card in KIFF's words are drawn before its Give. Shown = signed: the card itself signs nothing, so what's given is always what
+ * the step showed. Tools already connected and only a Card to approve, a name a vendor's tool holds, or KIFF not answering:
+ * tafs cloud's own line for it (`row`), and the button reads Each tool and its limits. It shows whenever the tools aren't given,
+ * with or without a plan, and nothing in a purchase opens it. Nothing shows once they're given.
  */
 @Composable
-fun CoachToolsRow(state: AppState, onOpen: () -> Unit) {
+fun CoachToolsCard(state: AppState, onOpen: () -> Unit) {
   val tools = state.coachTools ?: return
   if (tools.state == "given") return
-  // One line above the conversation, never the step itself: the box keeps its room, keyboard open or not.
-  Row(
-    Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping(onClickLabel = Words.Coach.Tools.title, onClick = onOpen).padding(horizontal = 16.dp),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Text(tools.step?.row?.ifBlank { null } ?: Words.Coach.Tools.title, style = scaled(14, FontWeight.SemiBold, Theme.amberText), maxLines = 1, modifier = Modifier.weight(1f))
-    Text("›", style = scaled(20, color = Theme.dim))
+  val step = tools.step
+  fun said(server: String?, own: String) = server?.ifBlank { null } ?: own
+  val details = step?.details?.ifBlank { null }
+  bot.tafs.app.design.Panel(Modifier.padding(horizontal = 12.dp, vertical = 4.dp).testTag(COACH_TOOLS_CARD), stroke = Theme.amber.copy(alpha = 0.45f)) {
+    bot.tafs.app.design.Eyebrow(Words.Chat.needsYou, Theme.amberText)
+    val heading = if (tools.toGive) step?.title else step?.row?.ifBlank { null } ?: step?.title
+    Text(said(heading, Words.Coach.Tools.title), style = scaled(17, FontWeight.SemiBold, Theme.ink))
+    step?.intro?.takeIf { it.isNotBlank() && tools.toGive }?.let { Text(it, style = scaled(14, color = Theme.soft)) }
+    // Give opens the step, where the tools and the Card are read before its own Give; with nothing to give, the step's details.
+    bot.tafs.app.design.PrimaryButton(
+      if (tools.toGive) said(step?.give, Words.Coach.Tools.give) else said(details, Words.Coach.Tools.title),
+      onOpen,
+      modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+    )
+    if (tools.toGive && details != null) {
+      Text(
+        details,
+        style = scaled(14, FontWeight.SemiBold, Theme.amberText),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).tapping(onClick = onOpen).padding(vertical = 10.dp).testTag(COACH_TOOLS_DETAILS),
+      )
+    }
+    state.coachToolsError?.let { Text(it, style = scaled(13, color = Theme.no)) }
   }
 }
+
+const val COACH_TOOLS_CARD = "coach.tools.card"
+const val COACH_TOOLS_DETAILS = "coach.tools.details"
 
 /**
  * Coach's tools as a step of their own (docs/coach.md): what tafs cloud says is still to give, the connections in its words and

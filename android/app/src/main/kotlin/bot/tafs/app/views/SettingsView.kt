@@ -1,6 +1,8 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.forward
 import bot.tafs.app.design.tapping
+import bot.tafs.app.design.tappingWhileSettling
 import bot.tafs.app.model.Words
 import bot.tafs.app.drive.driveTyped
 import bot.tafs.app.drive.DriveSheet
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.Icon
@@ -35,7 +38,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -102,6 +105,8 @@ fun SettingsSheet(
   onLoadAIConsent: () -> Unit = {},
   onAllowAI: () -> Unit = {},
   onWithdrawAI: () -> Unit = {},
+  /** Talking to your tafs (docs/voice.md): Account's Voice switch, shown where tafs cloud turned calls on. */
+  voice: bot.tafs.app.app.VoiceCalls? = null,
   /** The section a route asked for (AppModel.open), scrolled to once; then [onFocused]. */
   focus: AppRoute? = null,
   onFocused: () -> Unit = {},
@@ -133,7 +138,9 @@ fun SettingsSheet(
   var zoneQuery by remember { mutableStateOf("") }
   var answeringTafs by remember { mutableStateOf(false) }
   val version = remember(context) { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).let { versionWords(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it), it.versionName) } }.getOrNull() ?: "–" }
-  LaunchedEffect(state.mode) { if (state.mode == Mode.kiff) { onLoadAlerts(); onLoadSuggestions(); onLoadAIConsent(); onLoadChromes(); onLoadBrand() } }
+  LaunchedEffect(state.mode) { if (state.mode == Mode.kiff) { onLoadAlerts(); onLoadSuggestions(); onLoadAIConsent(); onLoadChromes(); onLoadBrand(); voice?.load() } }
+  val voiceUi = voice?.ui?.collectAsState()?.value
+  val voiceScope = rememberCoroutineScope()
   // Read when Account opens, and again back from KIFF's page (turning code sign-in on happens there).
   androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { if (state.mode == Mode.kiff) onLoadCodeSignIn() }
   if (zonePicker) LaunchedEffect(zoneQuery) { kotlinx.coroutines.delay(250); onLoadTimeZones(zoneQuery) }
@@ -214,7 +221,7 @@ fun SettingsSheet(
               if (preferences == null) Action(Words.Settings.readAlerts, Theme.amberText, onLoadAlerts)
               preferences?.kinds?.forEach { choice ->
                 AccountSwitch(choice.title, choice.words, choice.enabled, preferences.enabled && !state.phoneAlertsBusy) { onAlertKind(choice.id, it) }
-                if (choice.id == "answered" && preferences.answering.tafs.isNotEmpty()) Action(preferences.answering.title + " ›", Theme.amberText) { answeringTafs = true }
+                if (choice.id == "answered" && preferences.answering.tafs.isNotEmpty()) Action(preferences.answering.title + " " + forward(), Theme.amberText) { answeringTafs = true }
               }
             }
           }
@@ -238,6 +245,18 @@ fun SettingsSheet(
                 if (!state.aiConsentBusy) Action(consent.words.allow, Theme.amberText, onAllowAI)
               }
               state.aiConsentError?.let { Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.padding(12.dp)) }
+            }
+          }
+          // Voice: on while consent A is given; off withdraws it at tafs cloud, which ends a call at once (docs/voice.md).
+          if (state.mode == Mode.kiff && voice != null && voiceUi?.talkable == true) {
+            Section(Words.Account.Voice.title) {
+              AccountSwitch(Words.Account.Voice.switch, Words.Account.Voice.about, voiceUi.read?.given == true, !voiceUi.busy) { on ->
+                if (on) voice.askFromAccount() else voiceScope.launch { voice.withdraw() }
+              }
+              voiceUi.error?.takeIf { voiceUi.asking == null }?.let { Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.padding(12.dp)) }
+            }
+            voiceUi.read?.takeIf { voiceUi.asking == bot.tafs.app.app.VoiceCalls.ACCOUNT }?.let { read ->
+              VoiceConsentSheet(read, voiceUi.busy, voiceUi.error, onAllow = { voiceScope.launch { voice.allow() } }, onNotNow = voice::notNow)
             }
           }
           // The app's taps, on this phone: on until turned off here (docs/android-app.md, "Haptics").
@@ -287,12 +306,13 @@ fun SettingsSheet(
             Action(bot.tafs.app.model.Legal.label(Words.Settings.privacyPolicy), Theme.amberText) { uri.openUri(bot.tafs.app.model.Legal.privacy()) }
           }
           Section(Words.Settings.about) { Value(Words.Settings.version, version); Text(Words.Home.tagline, style = scaled(15, color = Theme.dim), modifier = Modifier.padding(12.dp)) }
-          if (state.canDeleteAccount) Section(Words.Settings.DeleteAccount.title) { Action(Words.Settings.DeleteAccount.row, Theme.no, onDeleteAccount) }
+          if (state.canDeleteAccount) Section(Words.Settings.DeleteAccount.title) { Action(Words.Settings.DeleteAccount.row, Theme.no, asksFirst = true, onClick = onDeleteAccount) }
           Section(Words.Settings.accountActions) {
             // One account per phone: another account is signing out, then signing in with it.
-            Action(if (state.mode == Mode.kiff) Words.Settings.signOut else Words.Settings.clearSample, Theme.no) {
+            // Sign out asks first, so its tap counts even while the list settles; clearing the sample acts at once, so it doesn't.
+            Action(if (state.mode == Mode.kiff) Words.Settings.signOut else Words.Settings.clearSample, Theme.no, asksFirst = state.mode == Mode.kiff, onClick = {
               if (state.mode == Mode.kiff) confirming = SignOut.SignOut else scope.launch { if (onSignOut()) onClose() }
-            }
+            })
             state.signOutError?.let { Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.padding(12.dp)) }
           }
         }
@@ -371,6 +391,9 @@ private fun AccountSwitch(title: String, words: String, checked: Boolean, enable
 }
 
 /** The ways out of KIFF this phone offers, each confirmed first. */
+/** Account rows whose tap opens a confirm (Delete account…, Sign out). */
+internal const val ASKS_FIRST = "settings.asks-first"
+
 enum class SignOut {
   SignOut, SignInAgain;
 
@@ -433,18 +456,26 @@ private fun LockScreenExample(how: String, words: String) {
 @Composable
 private fun Value(label: String, value: String) {
   Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-    Text(label, style = scaled(16, color = Theme.ink))
-    Text(value, style = scaled(16, color = Theme.dim), modifier = Modifier.padding(start = 8.dp))
+    // The label wraps, never the value: a short value ("Off", "متوقف") stays whole on its line beside a long label.
+    Text(label, style = scaled(16, color = Theme.ink), modifier = Modifier.weight(1f, fill = false))
+    Text(value, style = scaled(16, color = Theme.dim), maxLines = 1, softWrap = false, modifier = Modifier.padding(start = 8.dp))
   }
   HorizontalDivider(color = Theme.line, modifier = Modifier.padding(start = 12.dp))
 }
 
 @Composable
-private fun Action(label: String, color: Color, onClick: () -> Unit) {
+private fun Action(label: String, color: Color, onClick: () -> Unit) = Action(label, color, asksFirst = false, onClick = onClick)
+
+/** A row of Account; [asksFirst] for one whose tap opens a confirm, which then counts even while the list settles. */
+@Composable
+private fun Action(label: String, color: Color, asksFirst: Boolean, onClick: () -> Unit) {
   Text(
     label,
+    // In the screen's direction: a row that is a Latin name alone ("Chrome") still starts at the start of a right-to-left list.
     style = scaled(16, color = color),
-    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).tapping(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
+    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+      .then(if (asksFirst) Modifier.tappingWhileSettling(onClick).testTag(ASKS_FIRST) else Modifier.tapping(onClick = onClick))
+      .padding(horizontal = 12.dp, vertical = 8.dp),
   )
   HorizontalDivider(color = Theme.line, modifier = Modifier.padding(start = 12.dp))
 }

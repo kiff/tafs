@@ -1,0 +1,189 @@
+{
+  "about": "GET /v1/tafs/{id}/cases (list) and GET /v1/tafs/{id}/cases/{case} (cases): the list's rows are not cases (proposal is the proposal's kind, messages a count), closed is {at, how, undo_until?}, a reply sent has no message id, and a key with nothing in it may be missing. cases holds the archived case with the owner's reply and a can't-do case with the reply the taf drafted. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "list": {
+      "cases": [
+        {
+          "id": "c-jAfgrTu11zAywkTUeugMl3",
+          "door": "email",
+          "app": "email",
+          "label": "Email",
+          "from": "cara@shop.example",
+          "name": "Cara",
+          "subject": "Order 88",
+          "status": "waiting_on_you",
+          "proposal": "draft",
+          "at": "2026-10-24T09:00:00.000Z",
+          "messages": 1,
+          "actions": [
+            {
+              "id": "connect_app",
+              "label": "Connect an app"
+            },
+            {
+              "id": "send",
+              "label": "Send",
+              "signed": true,
+              "prompt": "Send this reply to Cara (cara@shop.example)"
+            },
+            {
+              "id": "edit",
+              "label": "Edit"
+            },
+            {
+              "id": "reply_myself",
+              "label": "Reply myself",
+              "signed": true,
+              "prompt": "Send this reply to Cara (cara@shop.example)"
+            },
+            {
+              "id": "close",
+              "label": "Close"
+            }
+          ]
+        },
+        {
+          "id": "c-BXmrDdFVi7J_KjIpVoftlw",
+          "door": "email",
+          "app": "email",
+          "label": "Email",
+          "from": "ben@partner.example",
+          "name": "Ben",
+          "subject": "Order 4471",
+          "status": "closed",
+          "closed": {
+            "at": "2026-10-24T09:00:00.000Z",
+            "how": "archive",
+            "undo_until": "2026-11-23T09:00:00.000Z"
+          },
+          "at": "2026-10-24T09:00:00.000Z",
+          "messages": 2,
+          "actions": [
+            {
+              "id": "undo",
+              "label": "Undo"
+            }
+          ]
+        }
+      ]
+    },
+    "cases": [
+      {
+        "id": "c-BXmrDdFVi7J_KjIpVoftlw",
+        "door": "email",
+        "app": "email",
+        "label": "Email",
+        "from": "ben@partner.example",
+        "name": "Ben",
+        "subject": "Order 4471",
+        "status": "closed",
+        "closed": {
+          "at": "2026-10-24T09:00:00.000Z",
+          "how": "archive",
+          "undo_until": "2026-11-23T09:00:00.000Z"
+        },
+        "at": "2026-10-24T09:00:00.000Z",
+        "messages": [
+          {
+            "id": "uqCUCT-Xg3VcJRFL",
+            "dir": "in",
+            "from": "ben@partner.example",
+            "to": "refunds@tafs.example",
+            "subject": "Order 4471",
+            "text": "Please refund order 4471, charged twice.",
+            "attachments": 0,
+            "proof": "pass",
+            "at": "2026-10-24T09:00:00.000Z",
+            "run": "run2",
+            "name": "Ben"
+          },
+          {
+            "dir": "out",
+            "from": "refunds@tafs.example",
+            "to": "ben@partner.example",
+            "subject": "Re: Order 4471",
+            "text": "Refunded the duplicate $180 on order 4471.",
+            "attachments": 0,
+            "by": "owner",
+            "run": "run2",
+            "at": "2026-10-24T09:00:00.000Z"
+          }
+        ],
+        "actions": [
+          {
+            "id": "undo",
+            "label": "Undo"
+          }
+        ]
+      },
+      {
+        "id": "c-jAfgrTu11zAywkTUeugMl3",
+        "door": "email",
+        "app": "email",
+        "label": "Email",
+        "from": "cara@shop.example",
+        "name": "Cara",
+        "subject": "Order 88",
+        "status": "waiting_on_you",
+        "proposal": {
+          "kind": "draft",
+          "reason": {
+            "by": "taf",
+            "label": "Note from Refunds",
+            "text": "the shop app isn't connected."
+          },
+          "draft": {
+            "to": "cara@shop.example",
+            "name": "Cara",
+            "subject": "Re: Order 88",
+            "text": "Hi Cara, we can't look that up right now. We'll come back to you.",
+            "text_sha256": "7135e9028de5f0649a868dc44278d745bf7adb776b40a426f9f94f294d37c131"
+          },
+          "cant_do": "no_app"
+        },
+        "at": "2026-10-24T09:00:00.000Z",
+        "messages": [
+          {
+            "id": "Fp9dgnVRTUmKRuuA",
+            "dir": "in",
+            "from": "cara@shop.example",
+            "to": "refunds@tafs.example",
+            "subject": "Order 88",
+            "text": "Where is my order 88?",
+            "attachments": 0,
+            "proof": "pass",
+            "at": "2026-10-24T09:00:00.000Z",
+            "run": "run4",
+            "name": "Cara"
+          }
+        ],
+        "actions": [
+          {
+            "id": "connect_app",
+            "label": "Connect an app"
+          },
+          {
+            "id": "send",
+            "label": "Send",
+            "signed": true,
+            "prompt": "Send this reply to Cara (cara@shop.example)"
+          },
+          {
+            "id": "edit",
+            "label": "Edit"
+          },
+          {
+            "id": "reply_myself",
+            "label": "Reply myself",
+            "signed": true,
+            "prompt": "Send this reply to Cara (cara@shop.example)"
+          },
+          {
+            "id": "close",
+            "label": "Close"
+          }
+        ]
+      }
+    ]
+  }
+}

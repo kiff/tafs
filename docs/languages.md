@@ -57,7 +57,7 @@ The same as English: plain, short, specific. Say what happened and what the pers
 | Spanish | `es` | tú | Neutral Spanish, understood in Spain and Latin America. |
 | Italian | `it` | tu | Informal, as business apps in Italian do. |
 | Portuguese | `pt` | você | European Portuguese (`pt-PT`), decided: the customers are in Europe. Brazil reads its own regional variant, `pt-BR` (below, "Regional variants"). |
-| Dutch | `nl` | je | Informal, as Dutch apps do. |
+| Dutch | `nl` | je | Informal, as Dutch apps do. A taf is neuter: *het* taf, *elk*, *dit*, *dat* and *welk* taf, "een *ander* taf", and *het* or *dat* when a line refers back to it. |
 | Polish | `pl` | Ty | Buttons in the infinitive or imperative, sentences addressing Ty. |
 
 **A time with a weekday** reads as each language says "at" it: "Done at Fri 09:00", "Erledigt am Fr. um 09:00",
@@ -615,9 +615,25 @@ Every count line in `ar/` writes all six. A line may leave the number out in `ze
 - The two dials (the Card knob and the door dial) turn the same way in Arabic. They are physical objects drawn with screen
   angles, not a leading or trailing edge, so a swipe or drag clockwise is clockwise in either direction. Nothing in their
   code mirrors.
+- **A closed disclosure** writes "◂" where English writes "▸" (`coach.details_closed`, `needs_you.details_closed`), in
+  Arabic, Hebrew and Urdu: "▸" doesn't mirror either. "▾" (open) is the same in both directions. `test_strings` checks it.
 - **A reference number** ("#5098") written in a line is wrapped in U+2066 … U+2069 (a left-to-right isolate). After an
   Arabic letter the digits become Arabic-script digits (the bidi rule W2), which leaves the "#" outside their run and shows
   "5098#". `test_strings` checks it.
+- **A headline starts with a word in its own language**, not with "taf", "tafs" or a figure followed by one. A paragraph
+  takes its direction from its first strong letter unless the app sets it, and digits are weak, so "1 taf يعمل." is laid
+  out left to right on a right-to-left screen while "1 يحتاجك." isn't. The Home headlines (`home_working`, `home_ready`,
+  `brief_rest_line` in tafs cloud, `home.working` here) read "هناك taf واحد يعمل.", and the same rule holds for Hebrew
+  ("יש taf אחד שעובד.") and Urdu ("اس وقت ایک taf کام کر رہا ہے۔"). `rtl-first-letter.test.ts` checks it. Wording
+  can't cover a line that starts with a name, so each app also lays out a right-to-left screen's paragraphs in the
+  screen's direction.
+- **A notification on an iPhone, iPad or Mac** is laid out by iOS from its first strong letter, with no app code in
+  between (only a held call's push passes through the app's extension). So tafs cloud starts an alert's title, subtitle
+  and body with U+200F when the device's language runs right to left and the line has a right-to-left letter
+  (`inDirectionFor` in `runtime/src/cloud/push.ts`, the direction from CLDR through `Intl.Locale`), after taking out any
+  marks already at their start. "taf بانتظارك" and a line that starts with a taf's name then read right to left, while a
+  title that is a taf's English name alone ("Refunds!") keeps its "!" at the end. Android builds its notifications in the
+  app, which sets their direction itself.
 - **Figures are Western digits (0–9), and dates are Gregorian**: the legal pages write "30 days" and
   "16" so, and their tests require every figure to match the English page. The iOS app formats with the locale
   `ar-u-ca-gregory-nu-latn` for Arabic (`IOS_LOCALE` in `generate.py`, `Words.locale(for:)`), so a time, a count and a date

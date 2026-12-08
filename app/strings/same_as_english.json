@@ -79,6 +79,7 @@
     "version.number",
     "version.number_note",
     "version.trial.chat_name",
+    "voice.call.chat",
     "work.duration.seconds"
   ],
   "fr": [
@@ -138,6 +139,7 @@
     "version.number",
     "version.title",
     "version.trial.chat_name",
+    "voice.call.chat",
     "watch.menu",
     "work.duration.minutes",
     "work.duration.seconds"
@@ -187,6 +189,7 @@
     "taf.section.chat",
     "usage.solo",
     "version.trial.chat_name",
+    "voice.call.chat",
     "work.duration.minutes",
     "work.duration.seconds"
   ],
@@ -232,6 +235,7 @@
     "record.did_this_happen.no",
     "record.on.short",
     "record.on.whole",
+    "result.kind.file",
     "sample.access.name",
     "sample.bill_pay.name",
     "sample.chargebacks.name",
@@ -247,6 +251,7 @@
     "taf.section.setup",
     "usage.solo",
     "version.trial.chat_name",
+    "voice.call.chat",
     "watch.menu",
     "work.duration.minutes",
     "work.duration.seconds"
@@ -296,6 +301,7 @@
     "taf.section.chat",
     "usage.solo",
     "version.trial.chat_name",
+    "voice.call.chat",
     "watch.menu",
     "work.duration.minutes",
     "work.duration.seconds"
@@ -362,6 +368,7 @@
     "receipt.label.in_tafs",
     "record.on.short",
     "record.on.whole",
+    "result.items",
     "sample.access.name",
     "sample.bill_pay.name",
     "sample.brief.label.clients",
@@ -385,6 +392,7 @@
     "usage.solo",
     "usage.week",
     "version.trial.chat_name",
+    "voice.call.chat",
     "watch.menu",
     "watch.page.inbox",
     "work.duration.minutes",
@@ -645,6 +653,7 @@
     "taf.section.setup",
     "usage.solo",
     "version.trial.chat_name",
+    "voice.call.chat",
     "work.duration.minutes",
     "work.duration.seconds"
   ],
@@ -691,6 +700,7 @@
     "taf.section.setup",
     "usage.solo",
     "version.trial.chat_name",
+    "voice.call.chat",
     "work.duration.minutes",
     "work.duration.seconds"
   ],
@@ -969,6 +979,7 @@
     "receipt.fact.taf",
     "record.on.short",
     "record.on.whole",
+    "result.kind.file",
     "sample.tool.email",
     "sample.tool.hosting",
     "settings.mode",

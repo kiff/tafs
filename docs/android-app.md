@@ -339,15 +339,16 @@ tests run in a debug-only `TestHostActivity` (`createStableComposeRule`), which 
 changes in place: on a just-booted emulator the system settles after the first test starts, and an
 ordinary activity recreated then would drop the test's screen ("No compose hierarchies found").
 
-**The PC runner (`pc-ci`).** With the repository variable `PC_CI` set to `on`, the `test` job runs on a self-hosted runner, labelled `pc-ci`, only for a pull request from a branch of this repository that a person opened. A
+**The PC runner (`pc-ci`).** With the repository variable `PC_CI` set to `on`, the `test` and `release-build` jobs run on a self-hosted runner, labelled `pc-ci`, only for a pull request from a branch of this repository that a person opened. `release-build` is unsigned and reads the same one secret as `test`, and its APK goes up as a run artifact for `release-start`, which stays on GitHub's runners. A
 push to main never runs there: main's caches (Gradle's, and the emulator's image), which `release` and `release-start`
 restore, are written only on GitHub's runners. A fork's pull request, Dependabot's (a new library nobody has read yet), a
 run by hand, every release job and every other workflow stay on GitHub's own runners too. `PC_CI` off, or unset, puts every job back
 on GitHub's runners with nothing else changed. The runner takes one job at a time and never keeps anything between jobs:
 - **Registered on this repository only**, never on the organisation, with updates off (it's updated by hand).
 - **A second lock:** its job-started hook fails the job before its first step unless it's this repository's `android.yml`,
-  job `test`, on a pull request whose head is in this repository, never a push, and never one Dependabot
-  opened or triggered.
+  job `test` or `release-build`, on a pull request whose head is in this repository, never a push, and never one Dependabot
+  opened or triggered. The reviewed copy is `ci/pc-ci/job-started.sh`, with its cases in `ci/pc-ci/test.sh` (run before
+  installing). The PC's root-owned `/opt/pc-ci/job-started.sh` is installed from it by hand, with a Record line.
 - **A fresh home per job:** a copy-on-write layer over a read-only Android SDK (platform 37.0, build-tools 37.0.0, the
   emulator and the API 34 `google_apis` x86_64 image). The layer is deleted after the job, with every process the job
   started. The next job doesn't start while one of them is alive or the old home is still mounted.
@@ -360,7 +361,7 @@ on GitHub's runners with nothing else changed. The runner takes one job at a tim
   with KVM. It runs as that user without KVM (`-accel off`), and as root with KVM. It fails the same inside or outside the
   job's network namespace, and with 1,024 or 65,536 open files. That user is in the `kvm` group and can read and write
   `/dev/kvm`, so the cause isn't found yet. The emulator wrapper hides QEMU's own error, which is where to look next.
-  Until then `ui-shard` runs on `ubuntu-latest` whatever `PC_CI` says, and the hook takes `test` only.
+  Until then `ui-shard` runs on `ubuntu-latest` whatever `PC_CI` says, and the hook takes `test` and `release-build` only.
 - **Its Gradle cache starts cold:** a pull request's jobs there restored no Gradle home ("no match found"), so `test`
   builds from nothing (about 8 minutes for the unit tests and debug builds, against 0.5–5 on GitHub's runners). Why the
   key doesn't match main's entry is the other open question.
@@ -411,10 +412,23 @@ it opens no edit and says so, and the next run reads.
 console for review and restarted production's. Play's managed publishing is on since then, and with it on Play refuses that
 parameter (400, "Changes are sent for review automatically. The query parameter changesNotSentForReview must not be set.",
 21 Nov). A plain commit then sends every change saved in the console for review with the release (on 29 Nov, 155's
-upload sent a saved production change for 154), so on those words the script commits nothing and says why, **unless the
-run was started by hand with `console_clear` ticked** (`PLAY_CONSOLE_CLEAR=yes`, never set on a merge's run): whoever
-ticks it has checked Publishing overview's "Changes not yet submitted for review" holds nothing but this release. Then
-the edit is committed plainly (`commit`). The internal release has reached testers without Publish when committed (146 on
+upload sent a saved production change for 154), so on those words the script commits nothing and says why, **unless a
+person checked Publishing overview's "Changes not yet submitted for review" holds nothing but this release**
+(`PLAY_CONSOLE_CLEAR=yes`). That check is made one of two ways:
+  - **Before the release's merge (the usual way, from 179).** A login the `PLAY_CONSOLE_READERS` repository variable
+    names comments on the release's pull request, first line exactly `Play Console clear for versionCode N`. The merge's
+    own run reads it (`android/play/console_read.py`) and commits when the comment is for the `versionCode` this commit
+    releases, wasn't edited, and is under 2 hours old. Anything else, or no reader named, commits nothing and says why.
+    No run by hand follows: the merge's run builds, tests and commits once, about 15 minutes from the merge. Only the one
+    pull request whose merge into main the commit is counts: none or two, or an unmerged one, count no read. A read posted
+    after the merge, while the run still builds, counts too, being only fresher. A reader is a login, and a login can be
+    shared, so the read proves the login that posted it, as `console_clear` does on a run by hand.
+  - **By hand,** a run started with `console_clear` ticked, as before: the way out when the merge's run committed
+    nothing.
+
+  Then the edit is committed plainly (`commit`). Every test runs before either: the release job needs the unit and UI
+  tests of the same run. A release is one pull request: the batch carries its `versionCode`, `versionName` and Play
+  notes, so it is reviewed once. The internal release has reached testers without Publish when committed (146 on
 25 Nov, 149 on 27 Nov, seen on a tester's phone). Any other refusal commits nothing. While a production review is in
 flight, no internal upload runs until the review ends (row 44's 0.4.4-timing waited for 128). **Before merging a pull
 request that raises either `versionCode`**, Play Console's Publishing overview must list nothing saved and not yet sent for
@@ -616,7 +630,9 @@ leaves the app's own count of the tafs at work.
 
 **Needs you's count** (Home's line and the tab's badge) is tafs cloud's (`needs_you`: its count and
 words, covering held calls, "Did this happen?" calls, currency requests and tafs with a knock). When
-tafs cloud leaves it out (it couldn't read all of it), the app counts what it has (`needsYouCount`). **A taf with a knock** at one of its doors is listed too, as on iOS: its name and how many knocks wait (`needs_you.knocks`), from Home's `doors[].knocks`, and the row opens the taf on Activity, where the knock is answered (`KnockedRow`).
+tafs cloud leaves it out (it couldn't read all of it), the app counts what it has (`needsYouCount`). It shows as soon as
+Home answers, before KIFF's held calls and activity come back (`refreshNow`), so a row answered or set aside and
+the count it was in drop together. The app never subtracts from tafs cloud's count itself. **A taf with a knock** at one of its doors is listed too, as on iOS: its name and how many knocks wait (`needs_you.knocks`), from Home's `doors[].knocks`, and the row opens the taf on Activity, where the knock is answered (`KnockedRow`).
 Android shows each alert on the lock screen as it comes, with no count of its own there. Locked, the phone, and any watch it bridges alerts to, show only **A taf needs you** (`alert.needs_you`): every alert is private, with that as its public version (`Alert.Show.locked`), so an amount, a merchant or a person's name waits for the unlock, as iOS's hidden previews do (`LockedAlertTest`). An app's
 sheet with no saved workflow says so once, under a Workflow line of its own (`workflow_words`).
 
@@ -696,7 +712,10 @@ screen, so the wait itself is what's bounded, and only for Resume.
 **One account per phone, and signing out asks first.** Account ends with **Sign out**: another
 account is signing out, then signing in with it. Sign out, and Sign in again on the line shown
 when the phone can't approve, each open a confirmation (`ConfirmSignOut`), so one stray tap
-never ends the session. Account › About › Version names the build, e.g. "1.0 (26)"
+never ends the session. Because they ask first, Sign out and Delete account… take the first tap even while
+Account's list still settles after a fling (`tappingWhileSettling`); Compose otherwise spends that tap stopping
+the scroll, so a fling down to Sign out needed a second tap. Every other row keeps that platform rule, and clearing
+the sample, which acts at once, does too. Account › About › Version names the build, e.g. "1.0 (26)"
 (`versionWords`).
 
 The status and navigation bars follow the app's own Light/Dark/System choice from the first
@@ -768,7 +787,13 @@ resolved it, and **Change language**, which opens the app's own list: "This phon
 named in itself, in the order of the languages table. The current choice is marked; a tap applies it at once and closes the
 list (`AppLocale`). On Android 13+ the choice is the phone's per-app language for tafs (`LocaleManager`, the same one
 Settings › Apps › tafs › Language changes, which offers the 8 because the manifest declares the generated `locales_config`):
-Android keeps it and recreates the screen in it, and "This phone's language" clears it. On Android 11 and 12, which have
+Android keeps it and recreates the screen in it, and "This phone's language" clears it. Some phones keep the per-app
+language without recreating the screen or making the app's contexts in it (an OPPO on Android 15 drew English after an
+Arabic pick), so the app covers both: a moment after the pick, a screen still in the old language is recreated by the app
+(where Android already did, that screen is gone and nothing happens twice), and every context is made in the per-app
+language as it starts when Android hasn't (`AppLocale.wrap`, `stale`). tafs cloud's lines on screen (Home's headline, Needs
+you) are read again in the new language as the screen is made in it (`AppModel.screenLanguage`), so they never stay in the
+old one. On Android 11 and 12, which have
 no per-app language, the app keeps the choice in its own preferences, makes the application's and the screen's contexts
 in it as they start (`attachBaseContext`), and recreates the screen after a change. A choice kept on 12 is handed to the
 per-app language once the phone moves to 13. Either way the words are installed again at once, so lines drawn outside the
@@ -890,6 +915,45 @@ do next. Android draws them under the taf's words, never folded into its steps, 
 colour (`ChatMessage.refused`, `RefusedLines`). A blank line is left out, and with none sent nothing is
 drawn: the phone decides nothing about the connection.
 
+## A taf's items
+
+Between its Card unit requests and its work, the Activity of a taf on tafs cloud draws what it made and keeps up to date: its
+items (`GET /v1/tafs/{id}/items`, contracts/taf-item.json; `TafItemsPanel`, `AppModel.loadItems`, `kiff/TafItem.kt`), one
+generic card each, newest change first, as the iPhone, Mac and Windows draw them. The card shows, in order:
+
+- its icon and kind, and its state as a pill in its tone;
+- the title, then the state's note;
+- the headline and the facts;
+- the preview, the steps (with `steps_line`) and the links;
+- the source line, last.
+
+No drawing is chosen by an item's kind or look (`TafItemsTest` reads the sources). Each value's `display`, and a step's
+`at_display`, is drawn exactly as served, the marks tafs cloud put inside it kept. tafs cloud's other words go through
+`KiffMapping.visible`. Words the taf quoted (`by: them`) are set apart by a bar, in italics, wherever the card draws them.
+
+The fallbacks:
+- An icon the contract doesn't name is drawn as `item`, a tone it doesn't name as `neutral`.
+- A preview of a type the app doesn't know is left out; a picture is its `alt` until its bytes are read.
+- An action the app doesn't know draws no button. None are known yet.
+
+The icons are the app's own stroke drawables (`ic_item_*`, and the existing bell, calendar, chart, doc, person, photo and
+stack).
+
+**A link opens only as checked** (`TafItem.opened`): https, no port and no user info, to exactly the host the item names
+(case aside). What opens is the address rebuilt from those checked parts. Anything else is drawn as its words alone, and a
+string `java.net.URI` doesn't parse (a backslash, a space, a tab) never opens.
+
+**More** (`common.more`) reads the next page while tafs cloud names one, never by a count. An item already drawn that
+comes back on it is left out, so no id is drawn twice. One read runs at a time. The Activity reads the first page once as it opens (`TafActivityList`), never the panel itself: it's a lazy item, and scrolling it away and back must not read page 1 again over the pages More read.
+
+Reading is lenient:
+- A 404 is no items, and nothing is drawn.
+- Any other failure keeps what's drawn.
+- An item missing its id, title, state or source line is left out, never the page.
+- A fact, step, link or action that doesn't read is left out of its list.
+
+The items are kept in their own flow, not `AppState`, and cleared when the session changes.
+
 ## A taf's work
 
 **Its row's line** is tafs cloud's: the next run as `next_run_words` ("Next run Mon 08:00", with its day when it isn't
@@ -902,7 +966,7 @@ one that has used the most of its limit; the app sorts none (`Taf.shownCards`). 
 
 The Activity tab of a taf on tafs cloud (`TafActivityList`) shows, for whoever manages it, its
 doors' knocks first (`KnocksPanel`: strangers' knocks with Do it, Pair them and Ignore, then paired
-senders), so a knock Needs you counts is on the taf's page too. Before the knocks, **a reply the taf wrote to someone outside and tafs cloud held for the owner** (`HeldReplyCard`): tafs cloud's line, the subject, the exact text that would go, and **Send** and **Don't send**, every word tafs cloud's (`replies[].words`). Send is the approval key behind the fingerprint, whose prompt is tafs cloud's ("Send this reply to Ben"), signed over `{action: "send", text_sha256}`, the phone's own SHA-256 of the text drawn, which must equal tafs cloud's `text_sha256` before the fingerprint is even asked (else nothing is asked, and the reply is read again), so only that text goes; a reply that changed since (409 `reply_changed`) is read again and says so in tafs cloud's words. Don't send signs nothing. A reply from a tafs cloud that sends no words isn't drawn. Needs you lists the taf with the newest reply's line (Home's `doors[].reply_line`), opening it on Activity (`AppModel.sendHeldReply`, `discardHeldReply`). After them, **a writer the taf couldn't answer** (`unanswered[]`, `UnansweredCard`): tafs cloud's line and the subject, no text, since nothing was drafted. **Connect an app** shows only when tafs cloud sends it (`no_app`), and only to someone who manages the account's Cards (KIFF's `cards.manage`); it opens the account's Connect apps. **Add to the setup** shows only when tafs cloud sends it with `setup_text`
+senders), so a knock Needs you counts is on the taf's page too. Before the knocks, **a reply the taf wrote to someone outside and tafs cloud held for the owner** (`HeldReplyCard`): tafs cloud's line, the subject, the exact text that would go, and **Send** and **Don't send**, every word tafs cloud's (`replies[].words`). Send is the approval key behind the fingerprint, whose prompt is tafs cloud's ("Send this reply to Ben (ben@partner.example)"), signed over `{action: "send", text_sha256}`, the phone's own SHA-256 of the text drawn, which must equal tafs cloud's `text_sha256` before the fingerprint is even asked (else nothing is asked, and the reply is read again), so only that text goes; a reply that changed since (409 `reply_changed`) is read again and says so in tafs cloud's words. Don't send signs nothing. A reply from a tafs cloud that sends no words isn't drawn. Needs you lists the taf with the newest reply's line (Home's `doors[].reply_line`), opening it on Activity (`AppModel.sendHeldReply`, `discardHeldReply`). After them, **a writer the taf couldn't answer** (`unanswered[]`, `UnansweredCard`): tafs cloud's line and the subject, no text, since nothing was drafted. **Connect an app** shows only when tafs cloud sends it (`no_app`), and only to someone who manages the account's Cards (KIFF's `cards.manage`); it opens the account's Connect apps. **Add to the setup** shows only when tafs cloud sends it with `setup_text`
 (`needs_setup`: a folder or a sheet, never a missing app), and only to someone who may ask Coach about the taf; it opens the
 taf's Improve in Coach with `setup_text` in the message box (`AppModel.askCoachAbout`), for the owner to read and send.
 Nothing is sent on the tap. **Answer them yourself** opens a field for the owner's own words, and **Send** (the app's own word: tafs cloud sends none for it yet), behind the fingerprint with tafs cloud's prompt, signs `{action: "send", text, text_sha256}`: the text exactly as typed and the phone's SHA-256 of it. **Ignore** signs nothing. A refusal (an answer too long, say) keeps the writer and says why; one from a tafs cloud that sends no words isn't drawn (`AppModel.answerUnanswered`, `ignoreUnanswered`). Then come its held calls, then where its
@@ -925,7 +989,10 @@ is the door reply's alone. A `taf` live update reads it again where the page has
 **A taf's door tools and their Cards** (`send_connect`, docs/doors.md, "Connecting them"; `SendConnectStep` under the doors in
 Setup › Starts when): while the taf has an open email door and its two door tools or their Cards aren't given yet, tafs cloud's
 step is drawn in its own words (title, why, what any other address does) with a line for each tool to connect, or each Card in
-KIFF's own lines. One button, **Approve with your fingerprint** (the app's own words: tafs cloud sends none for it yet), gives it
+KIFF's own lines. With door_answer's Card in the step, tafs cloud's `rule` ("Answers to these addresses, up to {count} a day, go
+without asking; any other send asks you") is drawn in place of what any other address does, its `{count}` filled with that Card's
+own daily count (`DoorSendConnect.anyOtherLine`, `DoorSendCheck.answerLimit`). With no rule, no Card to read it from (the batch
+step), no slot or a count that doesn't read, the other line is drawn as before: the app never says a count it can't read. One button, **Approve with your fingerprint** (the app's own words: tafs cloud sends none for it yet), gives it
 (`AppModel.giveDoorTools`). The step is read again first, and one that changed since it was drawn is drawn again with nothing
 signed. Then the phone holds it to the step's words (`DoorSendCheck`, against the shared `vectors/door-send-connect.json`, 34
 cases):
@@ -1293,6 +1360,13 @@ like this one go on their own.
 - **Coach's install** (`KiffMapping.install`, a held `version_install` of Coach's own agent) keeps KIFF's title
   ("Install a version") but isn't drawn as a call: no Details (its `n` and `taf` arguments) and no reason badge,
   since installing is asked every time by design, never something outside the Card. Its Install button says the rest.
+  Any held `version_install` that isn't Coach's readable install (its `taf` or `n` doesn't read, Coach's agent isn't known yet, or another agent holds it) is listed with Refuse only (`needs_you.held_unreadable`), never as an ordinary
+  call that Approve once could answer, which would tell Coach "approved" for a version that isn't live.
+  Installing that version from anywhere else (the dial's card in a chat, Versions) answers it too (`AppModel.coachHeldInstall`),
+  so it leaves Needs you and Coach doesn't ask again for a version that's live. With a Card, the Card's confirm names it and
+  the one fingerprint covers both. With no Card, or a KIFF that doesn't take it with the confirm, it's approved once the
+  version is live, behind a fingerprint of its own (as iOS asks after a plain-tap install). It's matched on KIFF's record of
+  the call, its `taf` (tafs cloud's id) and `n` exactly, never a name, and one read only in part stays, Refuse only.
 - **A tap** opens the sheet (`AllowSheet`) and posts tafs cloud's `…/holds/{exception}/allow`,
   which makes the draft. A `none` shows tafs cloud's words, with nothing to sign.
 - **The sheet** shows tafs cloud's change, before and after, and KIFF's own lines for each Card that
@@ -1346,7 +1420,9 @@ do the same.
 A rules notice (`type: notice`) is drawn with its title and its `text`, which holds every rule with where it's kept; its `lines`
 and `rules` are data for tafs cloud's checks and are never drawn (`NoticeCard`). A confirm that agrees to rules offers its
 options only when the newest card with the id it names in `agrees`, in the same conversation and at or before it, is that
-notice with its `text`; a confirm that offers `agree` but names no notice offers no Agree (`agreedNoticeShown`). Otherwise it
+notice with its `text`, and that notice carries a `rules` list with at least as many non-blank rows in its `text` as
+rules, and at least one (`rulesShownWhole`), as tafs cloud checks at Agree; a confirm that offers `agree` but names no notice
+offers no Agree (`agreedNoticeShown`). Otherwise it
 draws no Agree, so nothing is agreed to unseen, and says so under its question: "The rules didn't come through, so there's
 nothing to agree to yet." (`coach.rules_not_shown`). In Coach's chat a **Try again** under it reads the thread again
 (`rereadThread`, `AppModel.retryCards`), so Agree shows under the notice if it arrives; a taf's own chat has no such read and
@@ -1839,6 +1915,11 @@ prompt (`PromptClosed`); a lockout, a timeout or a sensor error is not. `AppMode
 - **Remove for good and Discard** keep their own lines, "Not removed. Nothing changed." and "Not discarded. Nothing changed."
 - **A finger not recognized** (the prompt ended without a match, the approval key still good): "Try again, or sign in again if
   your fingerprints changed." (`approval.not_recognized`). Before, a closed prompt said this too, or nothing.
+- **A Coach approval card's fingerprint asked inside its call** (a Card's confirm, signed by the approval key as KIFF takes it,
+  or a confirm after a vendor's sign-in): one that didn't happen (closed, timed out, not recognized) is a `SignerException` out
+  of `makeAskedCall`, never a `failed` result. `approveCoach` puts the line above on the card and reports nothing to tafs cloud,
+  so the approval still waits and Coach never hears a failure it could tell as a refusal; Approve again asks for a fresh
+  fingerprint. Only Decline answers an approval card no.
 
 **What the prompt says** is the last thing read before signing. Connecting an app names the app and
 the taf as the person knows them (`ConnectionWords.connectPrompt`, `giveKeyPrompt`): tafs cloud's
@@ -2015,6 +2096,20 @@ word is tafs cloud's; the app works out nothing: not which way, not "soon", not 
   button. A `refused` in any shape but null takes the switch away, even one sent beside it, and even one with no words to
   draw (`LenientBrowsing`). A site that isn't text or is blank is left out, and direction marks are taken out of the rest.
   As the iPhone and the Mac do.
+- **Watching a run** (`views/RunWatchViews.kt`, as the iPhone's `RunWatchView`): behind `RunWatch.ON`, **off in every
+  build**, as on the iPhone, until the page masking is live for customers. Once on, a `cloud` connection's sheet on the taf's
+  setup offers **Watch the run** (`taf.site.watch`) on KIFF to whoever manages the taf (`RunWatch.offered`). It opens a
+  view-only sheet with the covered picture of the page the run's latest step ended on, polled every 1.5 s while it's open,
+  and the step's words as planque sends them. planque decides what's shown (consent, payment pages, covered fields, its
+  `PLANQUE_WATCH` switch), as [ios-app.md](ios-app.md) says under "Watching a run".
+  - **The link:** `POST grants/{id}/watch`, signed with this phone's key (`PlanqueClient.startRunWatch`). Only planque's own
+    `/browser/watch/{token}` is read: its scheme, host and port, no query and no fragment (`ownsRunWatchLink`); any other
+    link reads as ended and is never asked.
+  - **The poll:** `GET {link}/frame`, unsigned and never cached (`runWatchFrame`, read by `RunWatchFrame.read`). A JPEG of at
+    most 300 KB with its step in `Watch-Step` (base64) and its time in `Watch-At`, or `{held}` (a payment page says so in
+    its own line), `{idle}` or `{ended}`, and a 404 is ended. A picture that isn't a JPEG, or any other answer, is never
+    shown; one over 300 KB reads as held. Three failed polls in a row say so, with Try again; ended offers Watch again,
+    which asks for a new link (`RunWatchTest`).
 
 ## Help: Chrome and the emailed code (Android follows)
 
@@ -2189,6 +2284,9 @@ brings the QR back and forgets that code, so one sign-in runs at a time. A token
 person switches ways, or leaves, is ended at KIFF with its own bearer and never kept (`AppModel.takeSession`), on both ways. Signed in either way, the sheet shows
 **You're connected.**, "Let's build great things together." and **Let's go**, under the mascot (no words in the
 image), before it closes onto the app (`SignedInCelebration`). Let's go is then the one way on: the sheet's Cancel is gone.
+It turns to "You're connected." the moment the session is taken (`AppState.mode` becomes `kiff`), as Home draws under it;
+the account's own reads (its tafs, AI consent, the approval key, alerts) go on behind it, never before it. It still shows
+on every sign-in: once per account waits on tafs cloud's field.
 
 1. **The offer** (`kiff/Pairing.kt`, `PairOffer.make`): the same `kiff.pair.v1` QR as a computer, with
    `platform: "android"`, `kind: "keystore"`, `device_kind` (`android_phone` or `android_tablet`),
@@ -2224,8 +2322,11 @@ the layout exactly as iOS's does, and the titles are the same words. Every
 occurrence, with its `day`, `time` and `minute` in the account's zone, is tafs
 cloud's (`TafsCloud.calendar`, `GET /v1/calendar`); the app converts no zone. What
 it shows is kept in `AppState`, so a rotation keeps it, and a new account starts
-afresh. A tap opens the taf. Read-only; no new dependency. Tests:
-`CalendarTest.kt`.
+afresh. A tap opens the taf. Read-only; no new dependency. On a phone the week strip scrolls the
+selected day to near its middle, so it's never cut off at an edge when seven days don't fit (`stripScrollIndex`), and
+each hour's label is in Latin figures read left to right in every language (`hourLabel`), as the header's date is; in
+Arabic the hour used to come out in Arabic-Indic figures beside a Latin ":00" and read "00:١٨". Tests:
+`CalendarTest.kt`, `CalendarLabelsTest.kt`.
 
 ## Files
 
@@ -2367,14 +2468,35 @@ Illustrations):
 `IllustrationsTest` draws each in light and dark (written with `-PphoneScreenshots` for a look beside its board), and
 `IllustrationPlacementTest` checks that each screen draws its board and that the drawings hold no text, string or image.
 
+## The mascot
+
+`design/Mascot.kt` draws the mascot in one of its five states (Idle, Calling, Working, Needs you, Success), each state's
+still from `docs/brand/mascot/` (copied byte for byte into `res/drawable-nodpi/mascot_<state>.png`). How it moves is tafs
+cloud's: Home's `look.mascot_motion` (docs/api.md), kept as the last read said and `simple` before the first (`AppModel.mascotMotion`, a flow of its own), and any value
+this build doesn't know is `simple`. `rich` isn't built on Android yet, so it moves as `simple`; with the device's animations
+off (Remove animations) it's always the still, followed live.
+
+`simple` moves one picture's position and scale in its graphics layer, plus the state's own ring, dots or glow, with the
+timing in `vectors/mascot-motion.json` (`MascotTiming` holds the same numbers, and `MascotMotionTest` checks each against the
+file): a float and a 3% breath every 4 s, sized by the drawn face (3 at the 56 dp button's 46 dp face, 8 at the call's 200);
+two cyan rings for Calling (d across at scale 1, from 0.9 to 1.25, stroke max(1, d / 60)), six turning violet dots for
+Working, an amber glow for Needs you (1.1 × d, a radial gradient solid to 0.55 of its radius, never a blur), and one bounce
+for Success, only on a change to it and only while seen (350 ms up on the vector's bezier, 350 ms down on `.42,0,1,1`). It moves only while the app is resumed (off screen, in the background or locked it rests on its still), and
+Idle rests on its still after three floats. Screen readers skip it. No screen draws it yet: the Talk button and the call
+screen come with the voice route.
+
 ## Right to left
 
 The app is laid out right to left in a right-to-left language (`supportsRtl`), for Arabic and Hebrew as the global launch adds
 them. Compose mirrors the layout itself: the tablet's sidebar is on the right, rows read from the right, and a switch's on is
 on the left.
-- **Every drawable that points a way mirrors itself** (`android:autoMirrored="true"`: the chevrons Back, the calendar's previous
-  and next, and a Card row use). A `›` written as text needs nothing: Unicode mirrors it in a right-to-left line.
-  `RtlTest` keeps both rules: no directional drawable without the mirror, and no Material arrow that isn't `Icons.AutoMirrored`.
+- **Every drawable that points a way mirrors itself** (`android:autoMirrored="true"`: the calendar's previous and next, the
+  tablet sidebar's fold), **except Back.** A row's chevron isn't a drawable: it's a text caret (next point), since the mirrored
+  drawable after a taf's version line still pointed right on one Arabic phone (178, an OPPO, also after a fresh start), where
+  every text caret pointed left. Back (`ic_back`: Calendar's way back to Tafs, Coach's close, a
+  taf's page, Setup, the mission log) points left in every language, so going back reads as sliding the page away to the
+  left, right to left too. `RtlTest` keeps the rules: Back is the one directional drawable
+  without the mirror, and no Material arrow isn't `Icons.AutoMirrored`.
 - **No direction character from a server reaches an approval** (`KiffMapping.visible`): U+202A–U+202E, U+2066–U+2069,
   U+200E/U+200F and U+061C are taken out of what KIFF, a vendor, a taf or tafs cloud sends, wherever it's drawn beside an
   amount or an answer: a held call's summary, reason and Details (payee, IBAN…), the record's entries, a Card's title and
@@ -2383,6 +2505,16 @@ on the left.
   a connection's health line and its Why? (Connect apps, a site's row), a notification's title and body, and the watch's Needs you; and every line `KiffMapping` builds from a server
   value: a vendor's quoted message, a tool's or vendor's name in words, and a taf's name, job and status lines. So a payee name can't make an amount or an IBAN
   beside it look reordered. Any other control character is a space; right-to-left letters stay (as iOS's #1547).
+- **A notification reads in the language's direction** (`push/directed`): the phone draws its title and text with no
+  paragraph direction of the app's, so in a right-to-left language each that holds a right-to-left letter (bidi class R or
+  AL, read from the shared table contracts/unicode/bidi-r-al.json, copied in `push/BidiRAl.kt`, never the phone's own Unicode
+  data, which is older on older Androids; `BidiRAlTableTest` checks the copy and every code point) starts with a right-to-left
+  mark (U+200F), put back after tafs cloud's own direction characters are taken out. A line
+  that starts with a name, a figure or "taf" then still reads right to left, as tafs cloud does for an iPhone's alert
+  (`inDirectionFor`); a line with no such letter, such as a taf's English name alone ("Refunds!"), stays as it is. It goes
+  paragraph by paragraph: a body with a newline, or any other paragraph separator (bidi class B), marks each paragraph by its
+  own letters, so an English first line and an Arabic second line in `bigText` each read their way. `RtlLinesFlowTest` runs
+  the shared cases (contracts/flows/rtl-lines.json) against it; their `open` cases aren't decided yet.
 - **A value inside a right-to-left line is set apart** (`Res.isolated`): in Arabic, Hebrew and the other right-to-left
   languages, each text value `Res.s` and `Res.p` fill in is wrapped in U+2068 … U+2069 with its own direction characters
   taken out, so a Latin name or an amount keeps its direction without turning the sentence (as iOS's #1557). Left to
@@ -2390,9 +2522,33 @@ on the left.
   (docs/watch-wear.md). A count (`%d`) is written in the line's language's digits, as `String.format` does: Arabic-Indic
   in Arabic (٣ for 3). An amount or a code, sent as text, stays as sent. **What the app copies** (`Res.clip`: a key, an address, a receipt, a sign-in link, a
   message, an answer) carries no direction character.
-- **Each line reads in its own words' direction** (`TextDirection.Content` in `scaled` and the type scale), as Android's own
-  text does: an English name, a ticket number or a chat in English stays in order on a right-to-left screen, and lines in
-  the screen's language follow it. Such an English line sits at its own start (the left), as on the web with `dir="auto"`.
+- **Every line follows the one right-to-left rule** (`design/Text`, in `design/DirectedText.kt`; every screen imports it, not
+  Material's `Text`): on a screen whose language reads right to left, each paragraph of a line (split at bidi class B) reads
+  right to left when it holds a right-to-left letter (bidi class R or AL, the same yes or no as a notification's mark), and is
+  read as written when it holds none. So "1 taf يعمل." and "Open a page: يفتح صفحات على aemet.es." read right to left with
+  their parts in order, and "Refunds!" alone stays left to right. A line laid out at its start sits on the screen's side, every
+  paragraph of it, whichever way each reads (the flow's `align`): a site typed as an answer sits at the right in Arabic, as an
+  Arabic answer does. A centred or justified line is its view's own. On a left-to-right screen each paragraph reads in its own
+  letters' direction (`TextDirection.Content`, as Android's own text does) and sits at the left. Nothing in the line changes:
+  the direction is a `ParagraphStyle` over each paragraph, not a mark, so what's selected or copied is what was sent.
+  `DirectedTextTest` runs the shared cases (contracts/flows/rtl-lines.json) through it, `RtlCardLinesTest` measures where a
+  Coach card's lines and a two-paragraph line sit on screen, and `RtlHomeLinesTest` lays out Home's two lines.
+- **A closed disclosure points along the line** (`disclosure`, `Directions.disclosure`): bidi doesn't mirror a text arrow, so
+  the "worked" line, Coach's details, a key's details and how a Card counts draw "▸" left to right and "◂" right to left, as
+  the right-to-left languages' own words do; open, it's "▾". `RtlTest` refuses a "▸" written in a view.
+- **A row's chevron points towards the line's end** (`forward`, `Directions.forward`/`back`): "›" left to right, "‹" right to
+  left, for every row and line that opens something (Files, a brief's evidence, a record's case, Home's jobs, a taf's version
+  line and its Card line) and the split view's fold handle, written as the plain glyph and chosen from the screen's direction
+  as it's drawn, so it turns when the language changes on an open page (`TafHeadTest`). After words on the same line Android draws it as written. Alone in its own
+  text it would be laid out in the screen's direction and drawn mirrored (177's "‹" on Home's rows showed as "›" on an Arabic
+  phone), so a lone caret goes through `Caret`, which lays it out left to right. No direction marks: on the emulator a "‹"
+  between left-to-right marks, or in an isolate, was drawn as "›" after Arabic words (a probe of 15 forms). A way back
+  written as text ("‹ Brief", `goBack`) points left in every language, as Back does; an arrow to the next thing (`arrow`) is
+  "→" left to right and "←" right to left. `RtlTest` refuses a caret or an arrow written in a view's string and a lone caret
+  outside `Caret`. The shared words keep their carets as written ("3 tafs ›", "Account › Devices", "‹ Back"); in a
+  right-to-left language `Res.s`/`Res.p` make every one "‹", pointing left (`Res.chevrons`), never in a value set into them.
+- **Account's rows read in the screen's direction** (`Action`, `Value`): a row that is a Latin name alone ("Chrome") starts at
+  the start of a right-to-left list, and a short value ("متوقف") never breaks mid-word beside a long label: the label wraps.
 - **What's drawn, slid or dragged by hand mirrors too** (`design/Directions`): Compose mirrors a layout, but not a
   `drawBehind`'s coordinates, a slide's pixels or a drag's delta, which are always from the left. So a job's colour edge is
   on the start side, the Card's ring at the top end corner, and Coach comes in from the end edge (the left, in right to

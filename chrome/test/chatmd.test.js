@@ -28,7 +28,8 @@ function show(n) {
   const inner = n.children.map(show).join("");
   if (n.tag === "#fragment") return inner;
   const cls = n.className ? `.${n.className}` : "";
-  return `<${n.tag}${cls}>${inner}</${n.tag}>`;
+  const dir = n.dir ? `[${n.dir}]` : "";
+  return `<${n.tag}${cls}${dir}>${inner}</${n.tag}>`;
 }
 
 test("the taf's list of page titles reads as a list, its bold as bold, and no asterisk shows", () => {
@@ -41,12 +42,12 @@ test("the taf's list of page titles reads as a list, its bold as bold, and no as
 
 test("a link is its words, then its address as text: nothing in the panel can open it", () => {
   const out = show(render(fakeDoc(), "See [the receipt](https://shop.example/r/1) now"));
-  assert.equal(out, "<p>See <span.linkWords>the receipt</span><span.linkAddress> (https://shop.example/r/1)</span> now</p>");
+  assert.equal(out, "<p>See <span.linkWords>the receipt</span><span.linkAddress[ltr]> (https://shop.example/r/1)</span> now</p>");
   assert.ok(!/<a[ >.]/.test(out), "no anchor is ever made");
   // A link whose words are its address shows it once.
   assert.equal(show(render(fakeDoc(), "[https://a.example/](https://a.example/)")), "<p><span.linkWords>https://a.example/</span></p>");
   // Another app's link is text too.
-  assert.match(show(render(fakeDoc(), "[Call](tel:+15550100)")), /<span\.linkAddress> \(tel:\+15550100\)<\/span>/);
+  assert.match(show(render(fakeDoc(), "[Call](tel:+15550100)")), /<span\.linkAddress\[ltr\]> \(tel:\+15550100\)<\/span>/);
 });
 
 test("markup in a taf's words stays words: nothing becomes an element but what the Markdown names", () => {
@@ -78,7 +79,7 @@ test("a format or control character in a link's address shows as U+FFFD, so the 
   const rlo = "\u202E";
   const out = show(render(fakeDoc(), `[the docs](https://shop.example/${rlo}gnp.exe)`));
   assert.ok(!out.includes(rlo), "no override reaches the panel");
-  assert.ok(out.includes("<span.linkAddress> (https://shop.example/\uFFFDgnp.exe)</span>"), out);
+  assert.ok(out.includes("<span.linkAddress[ltr]> (https://shop.example/\uFFFDgnp.exe)</span>"), out);
   for (const c of ["\u202A", "\u2066", "\u2069", "\u200B", "\u200F", "\uFEFF", "\u0007", "\u0085"]) {
     assert.equal(shownAddress("a" + c + "b"), "a\uFFFDb", "U+" + c.codePointAt(0).toString(16));
   }
@@ -151,4 +152,47 @@ test("_italic_ as the phones read it, never inside a word; a backslash writes a 
   const start = Date.now();
   assert.deepEqual(inline(text), [{ text }]);
   assert.ok(Date.now() - start < 2_000, "linear, not quadratic");
+});
+
+test("on a right-to-left screen each paragraph reads by the one rule: a Latin line as written, an Arabic one right to left", () => {
+  assert.equal(
+    show(render(fakeDoc(), "Refunds!\ntaf **بانتظارك**", "rtl")),
+    "<p><span.line[ltr]>Refunds!</span><span.line[rtl]>taf <strong>بانتظارك</strong></span></p>",
+  );
+  // A list keeps the screen's direction, so its bullets stay at the right; each item reads by its own letters.
+  assert.equal(show(render(fakeDoc(), "- aemet.es\n- أوافق", "rtl")), "<ul><li><span.line[ltr]>aemet.es</span></li><li><span.line[rtl]>أوافق</span></li></ul>");
+  // A column of numbers keeps the screen's direction; a column of words reads by each cell's letters.
+  assert.equal(
+    show(render(fakeDoc(), "| Name | Total |\n|---|---|\n| Invoice-bot | 12 |", "rtl")),
+    "<div.tableWrap><table><tr><th><span.line[ltr]>Name</span></th><th.num>Total</th></tr><tr><td><span.line[ltr]>Invoice-bot</span></td><td.num>12</td></tr></table></div>",
+  );
+  // A direction mark never decides: U+200F ahead of a Latin name leaves it as written.
+  assert.equal(show(render(fakeDoc(), "\u200fRefunds!", "rtl")), "<p><span.line[ltr]>\u200fRefunds!</span></p>");
+  // On a left-to-right screen nothing changes: one paragraph, its lines broken, no direction set.
+  assert.equal(show(render(fakeDoc(), "Refunds!\nأوافق", "ltr")), "<p>Refunds!<br></br>أوافق</p>");
+});
+
+test("on a right-to-left screen, Markdown that runs across a paragraph separator keeps its marks on both sides", () => {
+  assert.equal(
+    show(render(fakeDoc(), "**\u062a\u0645\u2029Done**", "rtl")),
+    "<p><span.line[rtl]><strong>\u062a\u0645</strong></span><span.line[ltr]><strong>Done</strong></span></p>",
+  );
+  // A link cut by a separator shows its address once, after its last words.
+  assert.equal(
+    show(render(fakeDoc(), "[Receipt\u2029\u0627\u0644\u0625\u064a\u0635\u0627\u0644](https://shop.example/r)", "rtl")),
+    "<p><span.line[ltr]><span.linkWords>Receipt</span></span><span.line[rtl]><span.linkWords>\u0627\u0644\u0625\u064a\u0635\u0627\u0644</span><span.linkAddress[ltr]> (https://shop.example/r)</span></span></p>",
+  );
+});
+
+test("on a right-to-left screen, a bold or a link that closes right at a paragraph separator ends its paragraph there", () => {
+  assert.equal(
+    show(render(fakeDoc(), "**\u062a\u0645\u2029**Refunds!", "rtl")),
+    "<p><span.line[rtl]><strong>\u062a\u0645</strong></span><span.line[ltr]>Refunds!</span></p>",
+  );
+  assert.equal(
+    show(render(fakeDoc(), "[\u062a\u0645\u2029](https://shop.example/r)Refunds!", "rtl")),
+    "<p><span.line[rtl]><span.linkWords>\u062a\u0645</span><span.linkAddress[ltr]> (https://shop.example/r)</span></span><span.line[ltr]>Refunds!</span></p>",
+  );
+  // A text that ends at a separator draws no empty line after it.
+  assert.equal(show(render(fakeDoc(), "\u062a\u0645\u2029", "rtl")), "<p><span.line[rtl]>\u062a\u0645</span></p>");
 });

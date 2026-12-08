@@ -1,5 +1,6 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.forward
 import bot.tafs.app.model.Words
 import bot.tafs.app.model.HomeWords
 import bot.tafs.app.model.TafState
@@ -34,7 +35,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -183,6 +184,7 @@ fun HomeView(
               if (onNewTaf != null && state.mayUseCoach) {
                 Text(
                   "+ " + HomeWords.newTaf(state.gallery),
+                  // "+ taf …" starts with a Latin word: drawn in the screen's direction, the + leads an Arabic line too.
                   style = scaled(15, FontWeight.SemiBold, Theme.amberText),
                   modifier = Modifier.heightIn(min = 44.dp).tapping(onClick = onNewTaf).padding(horizontal = 4.dp, vertical = 10.dp),
                 )
@@ -315,7 +317,7 @@ internal fun ExploreRow(words: String, onClick: () -> Unit) {
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Text(words, style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.weight(1f))
-    Text("›", style = scaled(17, FontWeight.SemiBold, Theme.dim))
+    bot.tafs.app.design.Caret(forward(), scaled(17, FontWeight.SemiBold, Theme.dim))
   }
 }
 
@@ -394,6 +396,7 @@ private fun Headline(state: AppState, label: bot.tafs.app.kiff.HomeLabel? = null
       return@Column
     }
     // tafs cloud's line, counted from the tafs it lists: a new taf with no schedule reads "1 taf ready.", never "0 tafs working."
+    // Both in the screen's direction: they're in the app's language, but may start with a figure or "taf".
     Text(state.headlineWords, style = scaled(36, FontWeight.Bold, Theme.ink, display = true))
     // tafs cloud's words for what Needs you holds, else the app's for its own count.
     Text(state.needsYouWords, style = scaled(36, FontWeight.Bold, Theme.dim, display = true))

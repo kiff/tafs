@@ -123,8 +123,8 @@ fun scaled(
     else -> null
   },
   letterSpacing = tracking,
-  // Each line reads in its own words' direction, as Android's own text does (first strong character), so an English name, a
-  // ticket number or a chat in English stays in order on a right-to-left screen; a line with none follows the screen.
+  // Each paragraph reads by its first strong character, after the app's Text has opened every paragraph holding a right-to-left
+  // letter with U+200F in a right-to-left language (DirectedText.kt, the one rule): an English name alone stays in order.
   textDirection = TextDirection.Content,
 )
 

@@ -34,7 +34,7 @@
     "one": "{count} کو آپ کی ضرورت ہے۔",
     "other": "{count} کو آپ کی ضرورت ہے۔"
   },
-  "needs_you.details_closed": "تفصیل ▸",
+  "needs_you.details_closed": "تفصیل ◂",
   "needs_you.details_open": "تفصیل ▾",
   "needs_you.empty_hint": "جب کوئی taf اپنے Card سے باہر کچھ مانگتا ہے تو وہ یہاں اور آپ کی لاک اسکرین پر دکھائی دیتا ہے۔",
   "needs_you.expired": "ختم ہو گیا",
@@ -42,7 +42,12 @@
   "needs_you.extra_room": "اضافی گنجائش",
   "needs_you.extra_room_with": "{biometry} سے اضافی گنجائش",
   "needs_you.get_alert_when_call_waits": "جب کوئی کال آپ کے جواب کی منتظر ہو تو الرٹ پائیں، چاہے tafs بند ہو۔",
-  "needs_you.install_from_card": "اسے اس کے card سے انسٹال کریں: ورژن لائیو ہو جاتا ہے، پھر Coach کو پتہ چلتا ہے۔",
+  "needs_you.held_unread": {
+    "one": "روکی گئی کالیں جو یہاں نہیں دکھائی جا سکتیں: {count}۔ روکی گئی کوئی چیز آپ کی منظوری کے بغیر آگے نہیں بڑھتی۔",
+    "other": "روکی گئی کالیں جو یہاں نہیں دکھائی جا سکتیں: {count}۔ روکی گئی کوئی چیز آپ کی منظوری کے بغیر آگے نہیں بڑھتی۔"
+  },
+  "needs_you.held_unreadable": "یہ روکی گئی کال پڑھی نہیں جا سکتی، اس لیے اسے منظور نہیں کیا جا سکتا۔ آپ اب بھی اسے مسترد کر سکتے ہیں۔",
+  "needs_you.install_from_card": "اسے اس کے کارڈ سے انسٹال کریں: ورژن لائیو ہو جاتا ہے، پھر Coach کو پتہ چلتا ہے۔",
   "needs_you.ios_asks_next_confirming_sets": "iOS اگلے مرحلے میں پوچھتا ہے، پھر {biometry}۔",
   "needs_you.knocks": {
     "one": "کسی نے اس کے دروازے پر دستک دی۔ کچھ نہیں کیا گیا۔",

@@ -1,0 +1,19 @@
+{
+  "result.in_chat_as_file": "C'est dans le chat du taf, sous forme de fichier.",
+  "result.items": {
+    "one": "{count} élément",
+    "other": "{count} éléments"
+  },
+  "result.kind.file": "Fichier",
+  "result.kind.list": "Liste",
+  "result.kind.summary": "Résumé",
+  "result.kind.table": "Tableau",
+  "result.read_aloud": "Lire à voix haute",
+  "result.reading": "Lecture en cours…",
+  "result.rows": {
+    "one": "{count} ligne",
+    "other": "{count} lignes"
+  },
+  "result.want_more": "Voulez-vous la suite ?",
+  "result.want_to_hear": "Voulez-vous l'écouter ?"
+}

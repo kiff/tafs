@@ -1,0 +1,19 @@
+{
+  "result.in_chat_as_file": "यो taf को च्याटमा फाइलको रूपमा छ।",
+  "result.items": {
+    "one": "{count} वस्तु",
+    "other": "{count} वस्तु"
+  },
+  "result.kind.file": "फाइल",
+  "result.kind.list": "सूची",
+  "result.kind.summary": "सारांश",
+  "result.kind.table": "तालिका",
+  "result.read_aloud": "ठूलो स्वरमा पढ्नुहोस्",
+  "result.reading": "पढ्दैछ…",
+  "result.rows": {
+    "one": "{count} पङ्क्ति",
+    "other": "{count} पङ्क्ति"
+  },
+  "result.want_more": "थप सुन्न चाहनुहुन्छ?",
+  "result.want_to_hear": "सुन्न चाहनुहुन्छ?"
+}

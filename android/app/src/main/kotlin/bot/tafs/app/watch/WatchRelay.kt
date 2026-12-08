@@ -480,7 +480,8 @@ class WatchRelay(
         }
       }
       val any = spellings.filter { it.isNotEmpty() }.sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) }
-      return Regex("""(?<![\d.,])(?:${Amounts.CURRENCY}\s?)?(?:$any)(?:\s?${Amounts.CURRENCY})?(?![.,]?\d)""", RegexOption.IGNORE_CASE)
+      // A space and a digit as Android's engine reads them (Amounts.SPACE, Unicode's digits), so the tests on the JVM agree.
+      return Regex("""(?<![\p{Nd}.,])(?:${Amounts.CURRENCY}${Amounts.SPACE}?)?(?:$any)(?:${Amounts.SPACE}?${Amounts.CURRENCY})?(?![.,]?\p{Nd})""", RegexOption.IGNORE_CASE)
     }
 
 

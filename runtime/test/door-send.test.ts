@@ -1,4 +1,4 @@
-import { wordsIn } from "../src/cloud/words/index.js";
+import { LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { sha256 } from "../src/cloud/jcs.js";
@@ -195,13 +195,30 @@ describe("a door's own send, through tafs cloud (POST /v1/doors/mcp)", () => {
         authorization_details: [{ type: "https://kiff.dev/permits/tool-call", tenant: T, tool, args_sha256: sha256(args), op: args.op, ...(tool === "door_send" ? { approval: "hold_1" } : {}) }] });
       return `${h}.${c}.${sign(null, Buffer.from(`${h}.${c}`), privateKey).toString("base64url")}`;
     };
-    const call = async (tool: string, args: Record<string, unknown>) => {
-      const r = await handle({ rawPath: "/v1/doors/mcp", requestContext: { http: { method: "POST" } }, headers: { host: HOST, "kiff-permit": mint(tool, args) },
+    const raw = async (tool: string, args: Record<string, unknown>, extra: Record<string, string> = {}) => {
+      const r = await handle({ rawPath: "/v1/doors/mcp", requestContext: { http: { method: "POST" } }, headers: { host: HOST, ...extra, "kiff-permit": mint(tool, args) },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: tool, arguments: args } }) } as HTTPEvent, deps);
-      return (JSON.parse(r.body) as { result: { content: Array<{ text: string }>; isError: boolean } }).result;
+      return { status: r.statusCode, body: JSON.parse(r.body) as { error?: string; result: { content: Array<{ text: string }>; isError: boolean } } };
     };
-    return { sent, call };
+    const call = async (tool: string, args: Record<string, unknown>, extra: Record<string, string> = {}) => (await raw(tool, args, extra)).body.result;
+    return { sent, call, raw, deps };
   }
+
+  it("is reached only through KIFF's gateway: a valid permit without its control transport sends nothing", async () => {
+    const w = handlerWorld();
+    w.deps.controlTransport = async () => "control-transport-0123456789";
+    const line = "Written by an AI agent on behalf of Kiff Agents OÜ.";
+    const mail = (op: string) => ({ to: "operator@desk.example", subject: "Votre demande", text: `${line}\n\nBonjour.`, op });
+    for (const extra of [{}, { "kiff-control-transport": "control-transport-0123456788" }]) {
+      const r = await w.raw("door_send", mail(`op_ct_${Object.keys(extra).length}`), extra);
+      expect(r.status).toBe(401);
+      expect(r.body.error).toBe("reached only through KIFF's gateway");
+    }
+    expect(w.sent).toHaveLength(0);
+    const ok = await w.call("door_send", mail("op_ct_ok"), { "KIFF-Control-Transport": "control-transport-0123456789" });
+    expect(ok.isError, ok.content[0]!.text).toBe(false);
+    expect(w.sent).toHaveLength(1);
+  });
 
   it("sends a written mail from the taf's own door, and refuses one without its AI line", async () => {
     const w = handlerWorld();
@@ -231,8 +248,8 @@ describe("a door's own send: what the owner gives to connect it (send_connect)",
   it("offers each door tool not connected at this server, in verify mode, with to as what its Card scopes", () => {
     const c = doorSendConnect(desk, URL, [], OPS)!;
     expect(c.connect!.body.connections).toEqual([
-      { name: "door_answer_de5c0000000000000000", url: URL, tool: "door_answer", mode: "verify", audience: URL, idempotency_argument: "op", resource_argument: "to" },
-      { name: "door_send_de5c0000000000000000", url: URL, tool: "door_send", mode: "verify", audience: URL, idempotency_argument: "op", resource_argument: "to" },
+      { name: "door_answer_de5c0000000000000000", url: URL, tool: "door_answer", mode: "verify", audience: URL, control: true, idempotency_argument: "op", resource_argument: "to" },
+      { name: "door_send_de5c0000000000000000", url: URL, tool: "door_send", mode: "verify", audience: URL, control: true, idempotency_argument: "op", resource_argument: "to" },
     ]);
     for (const n of (c.connect!.body.connections as Array<{ name: string }>).map((x) => x.name)) expect(n).toMatch(/^[A-Za-z][A-Za-z0-9_]{0,63}$/);
     expect(c.words.title).toBe("Let Permission desk write from its email door");
@@ -275,7 +292,26 @@ describe("a door's own send: what the owner gives to connect it (send_connect)",
   it("says it in the owner's words, the taf named in its own", () => {
     const fr = wordsIn("fr");
     const c = doorSendConnect(desk, URL, [], OPS, fr)!;
-    expect(c.words).toEqual({ title: fr.ds_title("Permission desk"), intro: fr.ds_intro("Permission desk"), other: fr.ds_other });
+    expect(c.words).toEqual({ title: fr.ds_title("Permission desk"), intro: fr.ds_intro("Permission desk"), other: fr.ds_other,
+      rule: fr.ds_cards_rule("{count}") });
     expect(c.connect!.lines).toEqual([fr.ds_door_answer, fr.ds_door_send]);
+  });
+
+  // The rule is what door_answer's Card sets, with the Card's own count: answers to the paired addresses go within it,
+  // any other send asks. Without door_answer there's no count to name, so only `other` is said.
+  it("says door_answer's rule with a {count} slot the app fills from the Card it signs, and nothing of it without door_answer", () => {
+    const c = doorSendConnect(desk, URL, [], OPS)!;
+    expect(c.words.rule).toBe("Answers to these addresses, up to {count} a day, go without asking; any other send asks you.");
+    // Filled from the Card as drafted, or as the owner set it before signing (the vector accepts another room).
+    const card = doorCardsDraft(desk, OPS, ["door_answer"]).cards[0] as { aggregates: Array<{ limit: number }> };
+    for (const limit of [card.aggregates[0]!.limit, 25]) expect(c.words.rule!.replace("{count}", String(limit))).toContain(`up to ${limit} a day`);
+    for (const ps of [[], Array.from({ length: DOOR_SCOPE_MAX + 1 }, (_, i) => `p${i}@vendor.example`)]) {
+      expect(doorSendConnect(desk, URL, [], ps)!.words.rule).toBeUndefined();
+    }
+    // Every language with door words keeps the slot exactly once, so every app can fill it.
+    for (const lang of LANGUAGES) {
+      const rule = doorSendConnect(desk, URL, [], OPS, wordsIn(lang))!.words.rule!;
+      expect(rule.split("{count}").length - 1, lang).toBe(1);
+    }
   });
 });

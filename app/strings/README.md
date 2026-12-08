@@ -1,8 +1,10 @@
 # The apps' words
 
-Every line the iPhone, iPad and Android apps write themselves is here once, by key, in each
-language. Both apps' files are generated from these, so a fix is made once and the two apps
-can't drift. The servers' lines are not here: tafs cloud and KIFF keep their own catalogs.
+Every line the apps write themselves is here once, by key, in each language: the iPhone and iPad, Android, the Apple
+Watch and Wear OS, the Chrome extension, and the Mac, Windows and Linux apps. The phones', the watches' and the
+extension's files are generated from these; the desktop apps read these files at their pin (`shared.pin`,
+`shared-pin.json`). So a fix is made once and the apps can't drift. The servers' lines are not here: tafs cloud and KIFF
+keep their own catalogs.
 The terms, the voice and the rules are in [docs/languages.md](../../docs/languages.md).
 
 ## The files
@@ -78,6 +80,11 @@ The terms, the voice and the rules are in [docs/languages.md](../../docs/languag
   generator. A key that isn't here doesn't compile there either.
 - **The Wear OS watch:** `android.py` also writes the watch's own resources and accessors, for its
   `watch.*` lines and the phone's lines it shows (`WEAR_KEYS`, docs/watch-wear.md).
+- **The Chrome extension:** `chrome.py` writes `chrome/_locales/<lang>/messages.json`, for its own
+  `extension.*` lines, under their names there without the area (`extension.pair_title` is `pair_title`), and the
+  phones' lines it shows, under its own name for each (`EXTENSION_KEYS`). A count is its six `_zero` … `_other` lines,
+  and `{name}` is Chrome's `$NAME$`. English's notes for translators are in `extension_notes.json`. The `extension.*`
+  lines are in no other app's files.
 
 **Nobody edits the generated files by hand.** `python3 app/strings/generate.py --check`
 fails when one differs from what the generator writes, and CI runs it.
@@ -93,6 +100,16 @@ fails when one differs from what the generator writes, and CI runs it.
 - a count has the plural forms its language needs, and `other`;
 - a shipped language's line isn't left in English, unless `same_as_english.json` keeps it, on purpose (a name, a
   unit, a line that is only its values, a word the language shares), and a line kept there still is English;
+- in a language not written in Latin letters (ar, he, ur, hi, ja, zh-Hant and the rest in `latin_words.json`), every
+  Latin word in a line is a kept name or example (`all`) or a word that language keeps on purpose, so a single English
+  word ("key", "card") left in a translated line fails; a kept word no line writes any more leaves the list;
+- `common.didnt_go_through` and its `_unconfirmed` line quote `{what}` in the language's own marks (the prompt or title
+  that didn't go through, whatever its grammar), isolated in ar, he and ur;
+- in fr, the space before `:` is a no-break space (U+00A0), and the one before `;`, `?` and `!` and inside « » a narrow
+  no-break space (U+202F), so a line never breaks before its mark or strands a «;
+- in nl, a taf is neuter: "het taf", "elk taf", "dit taf", "dat taf", "welk taf" and "een ander taf", never "de taf";
+- in ar, he and ur, a line writes "›" or "‹" only where English writes it: "›" and "‹" mirror with the text, so a
+  path stays "Account › Devices" and a Back stays "‹ Back";
 - a line that is exactly a glossary term is that term in every language
   (`docs/languages.md`, Terms), or its plural where the line names a group, as the Record's
   "Done" filter does beside "Held" and "Refused" (`TERM_AS_PLURAL` in the test).

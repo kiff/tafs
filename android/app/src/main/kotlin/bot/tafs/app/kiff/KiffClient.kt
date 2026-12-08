@@ -486,7 +486,19 @@ class KiffClient(
   // MARK: Held calls and activity
 
   /** The calls KIFF holds for the owner's answer. */
-  suspend fun heldCalls(): List<CardException> = call<CardExceptions>("GET", "/v1/me/card-exceptions?status=held").exceptions
+  /**
+   * KIFF's held calls, each read on its own: one that can't be read is left out and counted, never the list, so a hold of a shape
+   * this build doesn't know never hides the others from Needs you or stops the account's read (docs/approvals.md).
+   */
+  suspend fun heldCalls(): HeldRead {
+    // A reply that isn't KIFF's list fails the read, as on iPhone and iPad: never "nothing held" while KIFF holds calls.
+    val items = call<JsonObject>("GET", "/v1/me/card-exceptions?status=held")["exceptions"] as? kotlinx.serialization.json.JsonArray
+      ?: throw kotlinx.serialization.SerializationException("no held calls list")
+    val held = readHeld(items)
+    // The count to the device's log, the number only (docs/approvals.md), as iOS writes it.
+    if (held.unread > 0) runCatching { android.util.Log.i(bot.tafs.watchlink.HeldLog.TAG, "held calls left out, unread: ${held.unread}") }
+    return held
+  }
 
   /** One exception as KIFF has it now, read again before it is answered. */
   suspend fun cardException(id: String): CardException = call("GET", "/v1/me/card-exceptions/${escaped(id)}")
@@ -988,7 +1000,9 @@ class KiffClient(
     // Inside a held approval window, what the approval key would sign goes with the device key and the window's id: a tap
     // (kiff/tafs#494). Opening a window is never signed in one, and neither is adding someone to a group: KIFF would take a
     // window-named signature on that route as the device key's, so it's the approval key's, behind its fingerprint, always.
-    // A Card's authority (a draft created or confirmed) is never granted in a window: always the approval key, behind its fingerprint.
+    // A Card's confirm rides the window only where KIFF's draft says `confirm_key: "window"` (it widens nothing, for the taf whose
+    // step opened the window) and tafs cloud's ask says so; otherwise KIFF answers `critical_key_required` or `window_scope`, and
+    // the approval key signs it again, behind its fingerprint (below).
     val held = window?.id?.takeIf { inWindow && signsInWindow && authority && path != WINDOW && !(method == "PUT" && isGroupMember(path)) }
     val signer = if (held != null) plain else if (authority) approvalSigner ?: plain else plain
     val account = tenant
@@ -1044,6 +1058,20 @@ class KiffClient(
   private fun escaped(s: String): String = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 
   companion object {
+    /**
+     * KIFF's held list, leniency only inside it: each call is read on its own, and one that doesn't read is left out and counted.
+     * `arguments` that aren't an object are read apart, so that call is still listed (Refuse only), never left out.
+     */
+    internal fun readHeld(items: kotlinx.serialization.json.JsonArray): HeldRead {
+      val read = items.mapNotNull { item ->
+        val args = (item as? JsonObject)?.get("arguments")
+        val apart = args != null && args !is JsonObject && args !is kotlinx.serialization.json.JsonNull
+        val body = if (apart) JsonObject((item as JsonObject) - "arguments") else item
+        runCatching { json.decodeFromJsonElement(CardException.serializer(), body).let { if (apart) it.copy(argumentsUnread = true) else it } }.getOrNull()
+      }
+      return HeldRead(read, items.size - read.size)
+    }
+
     /** What the person reads when this phone can't approve until they sign in again. */
     val APPROVAL_KEY_LOST: String get() = Words.Approval.keyLost
 

@@ -262,6 +262,12 @@ sealed interface ChatItem {
     override val id get() = "d|" + recap.id
     override val at: Instant get() = Instant.parse(recap.at)
   }
+
+  /** A run's result card in the taf's chat, at its time, replaced in place by its id as the run goes on (docs/chat.md). */
+  data class Result(val result: bot.tafs.app.kiff.RunResult) : ChatItem {
+    override val id get() = "r|" + result.id
+    override val at: Instant get() = Instant.parse(result.at)
+  }
 }
 
 object Chat {

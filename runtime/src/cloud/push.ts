@@ -4,6 +4,7 @@ import { apsFor, levelOf } from "./levels.js";
 import { parseKinds, type AlertKind, type AlertKinds } from "./alert-preferences.js";
 import { briefTimes } from "./brief.js";
 import { errorKind } from "./logsafe.js";
+import bidiRAl from "../../../contracts/unicode/bidi-r-al.json" with { type: "json" };
 
 /**
  * Alerts that reach a closed app: KIFF tells tafs cloud when a call is held
@@ -56,6 +57,13 @@ export interface Device {
   kinds?: AlertKinds;
   /** The language its app showed when it registered (Accept-Language): its alerts come in it (docs/languages.md). */
   lang?: string;
+  /**
+   * The KIFF session that registered it (KIFF's `session_id`): the row goes when KIFF says that session ended
+   * (`session_ended`), so a phone signed out while its alerts couldn't be taken back stops getting them. Absent on a row
+   * registered before KIFF named its session: that row keeps the membership rule, and goes once it hasn't registered again
+   * in `SESSIONLESS_DEVICE_DAYS`.
+   */
+  session?: string;
   at: string;
 }
 
@@ -109,7 +117,89 @@ export function silencing(sender: Sender): Sender {
 export function sendNotification(sender: Sender, device: Device, n: Notification): Promise<"sent" | "gone" | "failed"> {
   // Nothing shows on a phone that turned the kind off, or registered for background pushes only.
   if (n.kind === "alert" && (device.alerts === false || (n.preference && device.kinds?.[n.preference] === false))) return Promise.resolve("sent");
-  return sender.send(device, quietFor(device, n));
+  return sender.send(device, inDirectionFor(device, quietFor(device, n)));
+}
+
+/**
+ * Direction marks that may already open a paragraph. A paragraph the rule marks loses them before its own U+200F goes in,
+ * so it's never doubled. One the rule doesn't mark loses only those of class R or AL (RIGHT_TO_LEFT_MARKS), which would
+ * turn it right to left; a leading U+200E stays, since in a paragraph of figures alone ("10:30 – 11:00") it's what keeps
+ * the order as written. An isolate or embedding stays whole, with its closing character.
+ */
+const LEADING_MARKS = /^[\u061c\u200e\u200f]+/u;
+/** U+200F (class R) and U+061C (class AL): the direction marks that would turn a paragraph right to left. */
+const RIGHT_TO_LEFT_MARKS = /[\u061c\u200f]/gu;
+/**
+ * The direction marks themselves (U+200E, U+200F, U+061C). U+200F is bidi class R and U+061C AL, but a mark never decides a
+ * paragraph's direction: the rule reads the paragraph without them (contracts/flows/rtl-lines.json).
+ */
+const DIRECTION_MARKS = /[\u061c\u200e\u200f]/gu;
+/** A paragraph separator (bidi class B), kept as a part of its own when a line is split at it. */
+const PARAGRAPH_SEPARATOR = /([\n\r\u001c-\u001e\u0085\u2029])/u;
+
+/**
+ * The code points Unicode marks strong right to left (bidi class R or AL), as sorted [first, last] ranges, generated from
+ * the Unicode Character Database (scripts/bidi_rtl_table.py): JavaScript has no lookup for a character's bidi class.
+ */
+const STRONG_RIGHT_TO_LEFT: ReadonlyArray<readonly number[]> = bidiRAl.ranges;
+
+/**
+ * Whether a paragraph holds a character of bidi class R or AL, whatever its script, letter or not (the Arabic question
+ * mark counts; Arabic-Indic digits don't): only such a paragraph is marked, so a taf named "Refunds!" alone keeps its "!"
+ * at the end (contracts/flows/rtl-lines.json).
+ */
+export function holdsStrongRightToLeft(p: string): boolean {
+  for (const ch of p) {
+    const cp = ch.codePointAt(0) as number;
+    let lo = 0;
+    let hi = STRONG_RIGHT_TO_LEFT.length - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const range = STRONG_RIGHT_TO_LEFT[mid] as readonly number[];
+      if (cp < (range[0] as number)) hi = mid - 1;
+      else if (cp > (range[1] as number)) lo = mid + 1;
+      else return true;
+    }
+  }
+  return false;
+}
+
+/** Whether a language is written right to left, from CLDR's own data (Intl.Locale's text info), not a list of ours. */
+export function rightToLeft(lang: string): boolean {
+  try {
+    const l = new Intl.Locale(lang) as Intl.Locale & { getTextInfo?: () => { direction?: string }; textInfo?: { direction?: string } };
+    return (l.getTextInfo?.() ?? l.textInfo)?.direction === "rtl";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * `n` as it reaches `device`: on an iPhone, iPad or Mac whose language runs right to left, an alert's title, subtitle and
+ * body each start with U+200F when they hold a character of bidi class R or AL. iOS lays a notification out by its first strong
+ * letter, and no app code runs in between (only a held call's push passes through the app's extension), so "taf بانتظارك"
+ * or a line that starts with a taf's name would read left to right. A line with no such character, such as a title
+ * that is a taf's English name alone, is left as it is. Android builds its notifications in the app, which sets their
+ * direction itself.
+ */
+export function inDirectionFor(device: Device, n: Notification): Notification {
+  const aps = n.payload.aps as Record<string, unknown> | undefined;
+  if (device.platform === "android" || n.kind !== "alert" || !aps || !rightToLeft(deviceLang(device))) return n;
+  // Each paragraph on its own: a newline or any other paragraph separator (bidi class B) starts a new one, which iOS lays out
+  // by its own first strong letter, so a Latin first paragraph would leave an Arabic second one unmarked.
+  // A mark the paragraph already had never decides it: a paragraph the rule doesn't mark loses a leading U+200F or U+061C.
+  const paragraph = (p: string) =>
+    holdsStrongRightToLeft(p.replace(DIRECTION_MARKS, ""))
+      ? `\u200f${p.replace(LEADING_MARKS, "")}`
+      : p.replace(LEADING_MARKS, (lead) => lead.replace(RIGHT_TO_LEFT_MARKS, ""));
+  const mark = (s: unknown) => (typeof s === "string" ? s.split(PARAGRAPH_SEPARATOR).map((p, i) => (i % 2 ? p : paragraph(p))).join("") : s);
+  const a = aps.alert;
+  const alert = typeof a === "string"
+    ? mark(a)
+    : a && typeof a === "object"
+      ? { ...(a as Record<string, unknown>), ...Object.fromEntries((["title", "subtitle", "body"] as const).filter((k) => k in (a as object)).map((k) => [k, mark((a as Record<string, unknown>)[k])])) }
+      : a;
+  return { ...n, payload: { ...n.payload, aps: { ...aps, alert } } };
 }
 
 /** `n` as it reaches `device`: as sent, or quiet where the phone asked for no sound. */
@@ -136,6 +226,12 @@ export function routing(senders: { ios: Sender; android?: Sender }): Sender {
 /** How long a device row registered without a person is kept: its app registers again at launch, which gives it one. */
 export const UNOWNED_DEVICE_DAYS = 30;
 
+/**
+ * How long a person's device row that names no session is kept since it last registered: KIFF's longest phone session
+ * (90 days). Its app registers again at each launch, with its session from then on; a phone never opened again goes.
+ */
+export const SESSIONLESS_DEVICE_DAYS = 90;
+
 /** The capabilities a device's alerts follow: `answers`, `addsTasks` and `manages`. */
 export const ALERT_CAPABILITIES = ["holds.answer", "billing.manage", "cards.manage"] as const;
 
@@ -145,7 +241,8 @@ export const ALERT_CAPABILITIES = ["holds.answer", "billing.manage", "cards.mana
  * (`answers`: holds.answer, `addsTasks`: billing.manage, `manages`: cards.manage): this only narrows a device, never
  * widens it, since a registration may have been given less than the role, and a member listed without capabilities
  * isn't narrowed at all. A row registered without a person is dropped once it's older than `UNOWNED_DEVICE_DAYS` (or
- * carries no date, as only the oldest rows do), and left as it is until then.
+ * carries no date, as only the oldest rows do), and left as it is until then. A person's row that names no session goes
+ * once it hasn't registered in `SESSIONLESS_DEVICE_DAYS`.
  */
 export function reconcileDevices(devices: Device[], members: Array<{ subject: string; status: string; capabilities?: string[] }>, now = new Date()): { remove: string[]; update: Device[] } {
   const active = new Map(members.filter((m) => m.status === "active").map((m) => [m.subject, m.capabilities ? new Set(m.capabilities) : undefined]));
@@ -158,6 +255,12 @@ export function reconcileDevices(devices: Device[], members: Array<{ subject: st
       continue;
     }
     if (!active.has(d.subject)) { remove.push(d.token); continue; }
+    // A row that names no session, not registered again in a session's lifetime: no session that registered it is left.
+    // Only a dated row: a person's row always carries its registration's date, and one without is never silenced on a guess.
+    if (!d.session) {
+      const at = Date.parse(d.at);
+      if (Number.isFinite(at) && now.getTime() - at > SESSIONLESS_DEVICE_DAYS * 86_400_000) { remove.push(d.token); continue; }
+    }
     const caps = active.get(d.subject);
     if (!caps) continue;
     const answers = d.answers && caps.has("holds.answer");
@@ -197,6 +300,11 @@ export const PACK_REQUESTED = "pack_requested";
 export const PACK_REQUEST_ANSWERED = "pack_request_answered";
 /** A vendor ended the sign-in planque held for a taf's connection: the owner signs in again. */
 export const CONNECTION_SIGNED_OUT = "connection_signed_out";
+/**
+ * KIFF's event that sessions ended (signed out, removed, revoked or expired): `session` names one, its id and its person.
+ * Every alert row that session registered goes, and nothing else: it only removes, never adds or moves a row.
+ */
+export const SESSION_ENDED = "session_ended";
 /** The account's tafs used 80% of what the period has, or all of it and wait: once each a period. */
 export const CREDITS_WARNING = "credits_warning";
 /**
@@ -314,6 +422,16 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
   if (!signedByKIFF(signature, raw, secrets, deps.now)) throw new PushError(401, "not signed by KIFF");
 
   const outcome = typeof body.outcome === "string" ? body.outcome : "";
+  // A session that ended: its rows go, where the account, the person and the session all match what each row recorded.
+  if (outcome === SESSION_ENDED) {
+    const ended = (body as { session?: { id?: unknown; subject?: unknown } }).session;
+    const id = typeof ended?.id === "string" ? ended.id : "", subject = typeof ended?.subject === "string" ? ended.subject : "";
+    if (!id || !subject) throw new PushError(400, "an ended session names its id and its person");
+    const gone = devices.filter((d) => d.session === id && d.subject === subject);
+    for (const d of gone) await deps.push.removeDevice(tenant, d.token);
+    console.log(JSON.stringify({ event: "alert_devices_session_ended", tenant, removed: gone.length }));
+    return { removed: gone.length };
+  }
   if (outcome !== HELD && outcome !== ANSWERED && outcome !== PACK_REQUESTED && outcome !== PACK_REQUEST_ANSWERED && outcome !== CONNECTION_SIGNED_OUT &&
     outcome !== CREDITS_WARNING && outcome !== REFUND_NOTICE) return { ignored: outcome };
   const eventID = typeof body.event_id === "string" ? body.event_id : "";
@@ -699,13 +817,33 @@ const told = new Map<string, number>();
 const TELL_EVERY_MS = 3000;
 
 /**
- * A silent push to every phone of the account saying what changed (docs/approvals.md, "Live updates"):
- * each phone reads it again with its own session, so a person who may not see the taf learns only that
- * something changed on a taf of the account, never what.
- * Told at most once every few seconds per account, kind and taf. A push that fails is logged, never
- * in the way of the change itself.
+ * Where a person's push audience is kept: the agents KIFF last said they may use or oversee, by account and person. For
+ * the change pushes alone: no route, tool or check reads it to decide what anyone may see or do (those read GET
+ * /v1/me/access with the person's own session).
  */
-export async function tellChange(tenant: string, change: Change, taf: string | undefined, deps: { push: PushStore; apns: Sender }): Promise<void> {
+export const pushAudienceKey = (tenant: string, subject: string) => `push-audience#${tenant}#${subject}`;
+/** How long a person's push audience is trusted: after it, their phones get the change without its taf. */
+export const PUSH_AUDIENCE_MS = 24 * 3600_000;
+
+/**
+ * What a change push needs to name a taf only to who may see it (GET /v1/me/access is read with a person's own session,
+ * which a push has none of): the taf's KIFF agent, and each person's kept access, the agents KIFF last said they may use
+ * or oversee. A taf with no agent, or Coach's, is the account's: told to every phone as before.
+ */
+export interface PushAudience {
+  /** The taf's KIFF agent; undefined for the account's own (Coach's, one being set up, or one no longer kept); throws when it can't be read. */
+  agentOf(tenant: string, taf: string): Promise<string | undefined>;
+  audience(tenant: string, subject: string): Promise<readonly string[] | undefined>;
+}
+
+/**
+ * A silent push to the account's phones saying what changed (docs/approvals.md, "Live updates"): each phone reads it
+ * again with its own session. A taf's id goes only to the phones of people who may see the taf (their push audience);
+ * a person who may not gets nothing for it, and a phone whose person's audience isn't kept, or a taf that can't be read,
+ * gets the change without its taf. Told at most once every few seconds per account, kind and taf. A push that fails is
+ * logged, never in the way of the change itself.
+ */
+export async function tellChange(tenant: string, change: Change, taf: string | undefined, deps: { push: PushStore; apns: Sender; pushAudience?: PushAudience }): Promise<void> {
   const key = `${tenant}|${change}|${taf ?? ""}`;
   const now = Date.now();
   if ((told.get(key) ?? 0) > now - TELL_EVERY_MS) return;
@@ -714,10 +852,25 @@ export async function tellChange(tenant: string, change: Change, taf: string | u
   try {
     const { devices } = await deps.push.get(tenant);
     const n = changeNotification(change, taf);
+    // A taf's id only to a phone whose person may see the taf, as its page: none to one who may not, and the change without
+    // its taf (the account changed) to one whose access isn't kept, so no phone learns the id of a taf not shared with it.
+    // A taf that can't be read is unknown, never the account's: every phone gets the change without its taf.
+    let agent: string | undefined;
+    let unknown = false;
+    if (taf && deps.pushAudience) {
+      try { agent = await deps.pushAudience.agentOf(tenant, taf); } catch { unknown = true; }
+    }
+    const sends = await Promise.all(devices.map(async (d) => {
+      if (unknown) return { d, n: changeNotification(change, undefined) };
+      if (!agent) return { d, n };
+      const kept = await deps.pushAudience!.audience(tenant, d.subject).catch(() => undefined);
+      if (!kept) return { d, n: changeNotification(change, undefined) };
+      return kept.includes(agent) ? { d, n } : undefined;
+    }));
     // Never in the way of the answer: the sends get a second and a half, then the request goes on.
     let timer: ReturnType<typeof setTimeout> | undefined;
     await Promise.race([
-      Promise.all(devices.map((d) => deps.apns.send(d, n).catch(() => "failed"))),
+      Promise.all(sends.flatMap((s) => (s ? [deps.apns.send(s.d, s.n).catch(() => "failed")] : []))),
       new Promise((done) => { timer = setTimeout(done, 1500); }),
     ]).finally(() => clearTimeout(timer));
   } catch (err) {

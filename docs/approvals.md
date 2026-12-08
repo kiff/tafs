@@ -18,12 +18,32 @@ card-exception routes. In tafs cloud, `runtime/src/cloud/push.ts`, `forward.ts`,
 
 The app reads the held calls from KIFF itself, with the person's session
 (`GET /v1/me/card-exceptions?status=held`), with amounts in the unit KIFF declares. tafs
-cloud never vouches for one. A held call shows:
+cloud never vouches for one. On iPhone and iPad each held call is read on its own (`KIFFClient.heldRead`): one of a
+shape the app doesn't read is left out and counted, and the others still show. One call can't empty Needs you or fail
+the whole refresh. Only a body that isn't KIFF's list fails the read. The count of calls left out goes to the device's
+log (category `held`, no call content), and Needs you says how many (`needs_you.held_unread`: "2 held calls can't be
+shown here. None of them goes ahead without your approval."), never "Nothing is waiting" while one does.
+
+A held call is approved only when everything the owner must see before saying yes reads. That's the same field list on
+every app, from what KIFF writes for the call (`withHeldWords`): its line (`summary`), the amount (`amount`,
+`amount_text`), every argument written out (`details`, and the call's own `arguments`, where a send's recipient is),
+and the mail (`mail`). When one of these was sent and doesn't read, when KIFF wrote argument lines but no arguments
+reached the app, or when KIFF couldn't read the arguments itself (`arguments_unavailable`), the card says "This held
+call can't be read, so it can't be approved. You can still refuse it." (`needs_you.held_unreadable`) and offers Refuse
+only: Refuse stays on the card, and there's no Approve once, Extra room, next step, Change or Allow, on the card, its notification or anywhere else. The taf's own
+words (`taf_about`, `taf_reason`) count neither way. On iPhone and iPad it's `CardException.partlyRead`; on Android, `HeldCall.unreadable` (`KiffMapping.unreadable`), and `AppModel.answer` takes nothing but Refuse for it. On iPhone and iPad the list is read again when the app comes back on screen, on a pull, on a
+held call's alert, and each time Needs you opens: a hold that comes while the app is open and no alert arrives still
+shows once Needs you is opened. A held call shows:
 
 - in **Needs you**, the tab of everything waiting;
 - in the taf's **chat**, where the taf made it ([chat.md](chat.md#held-calls-in-the-chat));
 - on the **lock screen**: a notification for each new one, and a Live Activity counting
   down the first one, in the Dynamic Island too (`LockScreen`).
+
+Each held call is read on its own. One the app can't read is left out and counted, and it
+never hides the others or stops the account's read. On Android the list is read again when a
+held-call push arrives with the app open, and each time Needs you opens, so a call KIFF held
+since the last read shows while it waits.
 
 Each card says what the taf asks (the action, the amount and on what), why KIFF held it,
 and how long is left before it lapses. While the call waits, the card says "Nothing is
@@ -82,6 +102,14 @@ KIFF still refuses an answer for the role (`role_forbidden`), the card says so i
 Coach's own held call to install a version is answered by installing it from its card:
 the version goes live, then Coach hears. On Android the prompt that answers it says "as Coach
 asked":
+
+Installing that same version anywhere else answers it too (iPhone and iPad): from the taf's
+dial, Setup or its page, once the version is live, Coach's held `version_install` for that taf
+and version is approved (`AppModel.heldCoachInstall`), so it leaves Needs you. The match is
+KIFF's own record of the held call (tafs cloud's id for the taf and the version, exactly, and
+Coach's own call only), never a name. It's signed with the Face ID the install just asked for;
+after a plain-tap install, the answer asks for its own. A held install read only in part
+(`partlyRead`) stays its own item, Refuse only.
 
 - **With a Card:** the draft's confirm names the held call
   (`{"version", "hold": {"id", "accounting_version"}}`), and KIFF approves it under the

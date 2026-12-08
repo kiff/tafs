@@ -1,0 +1,1 @@
+- **The recipes in Arabic, Hebrew and Urdu (tafs cloud).** A person whose app reads Arabic, Hebrew or Urdu now sees the 14 jobs, their Cards, samples and guides in their language, instead of in English ([docs/coach.md](../docs/coach.md#recipes)).

@@ -9,7 +9,8 @@ import type { DeliveryView } from "./delivery.js";
 import type { Sent } from "./doors/model.js";
 import { foldRetried, stepWords, type ToolTitles } from "./steps.js";
 import { failedLine, requestOf, type RequestView, timeIn, whenIn } from "./work.js";
-import { handoffTaf, isHandoffSource } from "./runsource.js";
+import { handoffTaf, isHandoffSource, isPaySource, isRetrySource } from "./runsource.js";
+import { answerOf } from "./plain.js";
 
 /** One step of a request: what happened, and a line under it with its time, written in the account's zone. */
 export interface RequestStep {
@@ -22,18 +23,43 @@ export interface RequestStep {
 }
 
 export interface RequestDetail extends RequestView {
-  /** Where it came from, in one line: "By email", "Its schedule", "Run now". */
+  /** Where it came from, in one line: "By email", "Its schedule", "Run now", "By Outlook · new email". */
   from: string;
+  /**
+   * What the taf answered, as it wrote it, once the run is done (its own state `done`: never a reply cut off, refused or
+   * stopped at a cap): the summary a schedule's or an app event's run made is read here, the only place it shows (5 Dec).
+   * Never on a door's run, whose answer is its reply, and a person's chat run carries it only to that person. Absent when
+   * it wrote nothing. At most ANSWER_MAX characters, with `answer_cut` when it was longer.
+   */
+  answer?: string;
+  answer_cut?: true;
   steps: RequestStep[];
 }
 
+/** The source an app's event starts its run with (doors/inbound.ts). */
+export const APP_EVENT_SOURCE = "app_event";
+
+/**
+ * Whether a run's words are for everyone who reads its taf: a run no person, agent or door asked for, started by an
+ * app's event (APP_EVENT_SOURCE) or by the taf's timetable (Run now fires the timetable too, kiff/agents' `schedule`
+ * trigger). An allow list: any other run, one with no source or a kind added later included, is no one's but its
+ * requester's, so a retry, a hand-off or a task Coach hands on in a person's chat never shows to the rest.
+ */
+export function forEveryone(r: Pick<Run, "trigger" | "source" | "requester">): boolean {
+  return !r.requester?.kind && (r.source === APP_EVENT_SOURCE || r.trigger === "schedule");
+}
+
+/** The most of a run's answer a request carries (as an app event's input is cut at 20,000): longer is cut, and says so. */
+export const ANSWER_MAX = 20_000;
+
+/** The doors a run can come in by, as its source names them, and how each is called. */
 const DOOR: Record<string, string> = { email: "email", whatsapp: "WhatsApp", slack: "Slack", telegram: "Telegram" };
 
 /** Where a run came from, in words. */
-export function fromOf(r: Run, lang: Lang = "en", handedBy?: string): string {
+export function fromOf(r: Run, lang: Lang = "en", handedBy?: string, appEvent?: string): string {
   // A hand-off from another taf (delivery.ts): by that taf's name, when it's still on the account.
   if (isHandoffSource(r.source)) return wordsIn(lang).from_handoff(handedBy);
-  return fromWords(r.trigger, r.source, r.requester?.kind, lang);
+  return fromWords(r.trigger, r.source, r.requester?.kind, lang, appEvent);
 }
 
 /** The taf that handed a run its work, from the run's source (runsource.ts handoffSource), or none. */
@@ -42,11 +68,20 @@ export function handedByOf(r: Run): string | undefined {
 }
 
 /** Where a run came from, in words, from what started it: its trigger, its source and who asked. */
-export function fromWords(trigger: string | undefined, source: string | undefined, requesterKind: string | undefined, lang: Lang = "en"): string {
+export function fromWords(trigger: string | undefined, source: string | undefined, requesterKind: string | undefined, lang: Lang = "en", appEvent?: string): string {
   const w = wordsIn(lang);
+  // A connected app's event (doors/inbound.ts starts it with this source): by the event's name, as the owner picked it.
+  if (source === APP_EVENT_SOURCE) return w.from_door(appEvent?.trim() || w.dial_an_app_event);
   if (requesterKind === "door" || (source && DOOR[source])) return w.from_door(source === "email" ? w.door_name("email", "email") : DOOR[source ?? ""]);
   if (trigger === "schedule" || trigger === "cron") return w.from_schedule;
   if (requesterKind === "member") return w.from_chat;
+  // Coach's task for the taf (handler.ts start_run, asked as an agent), tafs cloud trying a delivery again (delivery.ts),
+  // and a pay's turn saying a purchase's outcome (payoutcome.ts): none of them is a Run now nobody tapped.
+  // A hand-off read without its taf's name (Usage: KIFF's run record): by another taf. The request view names it first (fromOf).
+  if (isHandoffSource(source)) return w.from_handoff();
+  if (requesterKind === "agent") return w.from_coach;
+  if (isRetrySource(source)) return w.from_retry;
+  if (isPaySource(source)) return w.from_pay;
   return w.from_run_now;
 }
 
@@ -57,9 +92,13 @@ function callsOf(body: unknown): Array<{ tool: string; error: boolean; notMade: 
   return waited.filter((w) => typeof w?.tool === "string").map((w) => ({ tool: w.tool as string, error: w.is_error === true, notMade: w.not_made === true, ...(typeof w.input_hash === "string" && w.input_hash ? { inputHash: w.input_hash } : {}) }));
 }
 
-export function requestDetail(r: Run, events: SessionEvent[], sent: Sent[], zone: string, now: Date, titles: ToolTitles = new Map(), again = new Set<string>(), own: DeliveryView[] = [], lang: Lang = "en", handedBy?: string): RequestDetail {
+/**
+ * `reader`: the person reading. A run a person's chat started (theirs, or Coach's task for them) carries its answer only
+ * to that person: a manager who opens another member's chat run sees its steps, never what it answered them.
+ */
+export function requestDetail(r: Run, events: SessionEvent[], sent: Sent[], zone: string, now: Date, titles: ToolTitles = new Map(), again = new Set<string>(), own: DeliveryView[] = [], lang: Lang = "en", handedBy?: string, appEvent?: string, reader?: string): RequestDetail {
   const view = requestOf(r, zone, now, sent, again, own, lang);
-  const from = fromOf(r, lang, handedBy);
+  const from = fromOf(r, lang, handedBy, appEvent);
   const w = wordsIn(lang);
   const at = (t: string) => timeIn(t, zone, now, lang);
   const steps: RequestStep[] = [{ label: w.step_received, line: `${from}, ${at(r.created)}`, state: "done" }];
@@ -110,5 +149,8 @@ export function requestDetail(r: Run, events: SessionEvent[], sent: Sent[], zone
     case "stopped": steps.push({ label: w.work_stopped, line: r.status === "COMPLETED" ? view.line : at(r.updated), state: "failed" }); break;
     case "failed": steps.push({ label: w.work_failed, line: view.code ? view.line : r.error ? failedLine(r.error, lang) : at(r.updated), state: "failed" }); break;
   }
-  return { ...view, from, steps };
+  // Its answer is the person's or agent's who asked, or everyone's when the run is (forEveryone); a door's is its reply.
+  const asked = r.requester?.kind === "member" || r.requester?.kind === "agent" ? r.requester.id === reader : forEveryone(r);
+  const answers = view.state === "done" && asked;
+  return { ...view, from, ...(answers ? answerOf(r.output, ANSWER_MAX) : {}), steps };
 }

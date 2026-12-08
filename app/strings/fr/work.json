@@ -12,7 +12,7 @@
   "work.answer_within_none": "Non défini",
   "work.answer_within_not_set": "Impossible de le définir. {why}",
   "work.asking_kiff_run": "Demande à KIFF d'exécuter {tool}…",
-  "work.did_not_stop": "Il ne s'est pas arrêté : {why}",
+  "work.did_not_stop": "Il ne s'est pas arrêté : {why}",
   "work.duration.minutes": "{minutes} min {seconds} s",
   "work.duration.seconds": "{seconds} s",
   "work.its_runs": "Ses exécutions",

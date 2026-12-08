@@ -31,11 +31,11 @@ class RaiseLimitTest {
   private val waiting =
     """{"balance":{"state":"waiting","why":"limit_reached","meter_pct":100,"words":"Company · 4 seats · the spend limit is used",
        "detail":"All the included credits are used.","warning":"Your tafs are waiting: the spend limit is reached. Raise it to let them go on.",
-       "raise":{"words":"Raise the spend limit by one step","from_cents":8000},"buy":null},
+       "raise":{"words":"Raise the spend limit by one step","from_cents":8000,"currency":"EUR"},"buy":null},
        "plan_line":"Company · waiting: the spend limit is reached","plan_tone":"waiting","home_line":"Your tafs are waiting: the spend limit is reached"}"""
   private val raised =
     """{"balance":{"state":"warning","why":null,"meter_pct":62,"words":"Company · 4 seats · 62% of the spend limit used","detail":null,
-       "warning":"62% of the spend limit is used.","raise":{"words":"Raise the spend limit by one step","from_cents":13000},"buy":null},
+       "warning":"62% of the spend limit is used.","raise":{"words":"Raise the spend limit by one step","from_cents":13000,"currency":"EUR"},"buy":null},
        "plan_line":"Company · 62% of the limit used","plan_tone":"warning","home_line":null}"""
   private val notMine =
     """{"balance":{"state":"waiting","why":"limit_reached","meter_pct":100,"words":"Company · the spend limit is used",
@@ -170,6 +170,25 @@ class RaiseLimitTest {
     assertEquals("The limit is as high as it can be raised from the app. Contact KIFF to raise it further.", m.state.value.raiseError)
   }
 
+  /** A raise whose limit the screen can't show (no currency, or one ISO 4217 gives no digits) is neither offered nor signed. */
+  @Test fun aRaiseWithNoFigureToShowSignsNothingAndSendsNothing() = runTest {
+    for (raise in listOf(""""from_cents":8000""", """"from_cents":8000,"currency":"XAU"""", """"from_cents":8000,"currency":"ZZZ"""")) {
+      val m = model(waiting.replace(""""from_cents":8000,"currency":"EUR"""", raise))
+      assertNull(raise, m.state.value.balance!!.balance.raise!!.signedFrom)
+      assertFalse(raise, m.raiseLimit())
+    }
+    assertTrue(auth.asked.isEmpty())
+    assertTrue(transport.requestsTo("PUT /v1/me/usage/limit").isEmpty())
+  }
+
+  @Test fun theLimitARaiseNamesIsTheOneDrawn() {
+    fun offer(json: String) = bot.tafs.app.kiff.KiffClient.json.decodeFromString(bot.tafs.app.kiff.BalanceRaise.serializer(), json)
+    assertEquals(120000L, offer("""{"words":"Raise","from_cents":120000,"currency":"EUR"}""").signedFrom)
+    assertNull(offer("""{"words":"Raise","from_cents":120000}""").signedFrom)
+    assertNull(offer("""{"words":"Raise","from_cents":120000,"currency":"XAU"}""").signedFrom)
+    assertNull(offer("""{"words":"Raise","currency":"EUR"}""").signedFrom)
+  }
+
   @Test fun someoneWhoMayNotRaiseSendsNothingAndReadsWhoCan() = runTest {
     val m = model(notMine)
     assertFalse(m.raiseLimit())
@@ -201,10 +220,19 @@ class RaiseLimitTest {
     assertEquals(bot.tafs.app.model.Money(120000, "EUR", 2), offer("""{"words":"Raise","from_cents":120000,"currency":"EUR"}""").limitNow)
     assertEquals(0, offer("""{"words":"Raise","from_cents":5000,"currency":"JPY"}""").limitNow?.scale)
     assertEquals(3, offer("""{"words":"Raise","from_cents":5000,"currency":"KWD"}""").limitNow?.scale)
+    // ISO 4217's digits, never the platform's: Android's CLDR data writes IQD with 0, where ISO says 3, and some with 0 that ISO
+    // gives 2. A limit read at the wrong digits would be off by a power of ten.
+    // XCG and ZWG are on ISO's list but missing from older phones' currency data: the table vouches for them, so they're shown.
+    for ((code, digits) in listOf("IQD" to 3, "HUF" to 2, "IDR" to 2, "COP" to 2, "LBP" to 2, "CLF" to 4, "ISK" to 0, "XCG" to 2, "ZWG" to 2)) {
+      assertEquals(code, digits, offer("""{"words":"Raise","from_cents":5000,"currency":"$code"}""").limitNow?.scale)
+    }
     for (json in listOf(
       """{"words":"Raise","from_cents":120000}""",
       """{"words":"Raise","from_cents":120000,"currency":"euro"}""",
       """{"words":"Raise","from_cents":120000,"currency":"ZZZ"}""",
+      // A code the platform knows but ISO gives no digits (gold) or no longer lists (HRK): no limit, never one at 2.
+      """{"words":"Raise","from_cents":120000,"currency":"XAU"}""",
+      """{"words":"Raise","from_cents":120000,"currency":"HRK"}""",
       """{"words":"Raise","currency":"EUR"}""",
       """{"words":"Raise","from_cents":-1,"currency":"EUR"}""",
     )) assertNull(json, offer(json).limitNow)

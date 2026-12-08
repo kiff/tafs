@@ -1,3 +1,5 @@
+import SwiftUI
+import UIKit
 import XCTest
 @testable import Tafs
 
@@ -122,5 +124,49 @@ final class AppLanguageTests: XCTestCase {
             XCTAssertFalse(AppLanguage.name(of: code).isEmpty, code)
             XCTAssertNotEqual(AppLanguage.name(of: code), code, "a name, not the code")
         }
+    }
+
+    /// A language written right to left turns the layout right to left as soon as it's picked in the app, from the system's
+    /// own data for the language.
+    func testTheLayoutFollowsTheLanguagesDirection() {
+        for code in ["ar", "ur", "he", "fa"] { XCTAssertTrue(AppLanguage.isRightToLeft(code), code) }
+        for code in ["en", "fr", "ja", "zh-Hant", "pt-BR"] { XCTAssertFalse(AppLanguage.isRightToLeft(code), code) }
+        // With nothing picked, the device's whole locale is passed, its calendar and digits with it: still its language's direction.
+        XCTAssertTrue(AppLanguage.isRightToLeft("ar-u-ca-gregory-nu-latn"))
+        XCTAssertFalse(AppLanguage.isRightToLeft("en-US-u-ca-gregory"))
+    }
+
+    /// Arabic → Spanish → Arabic with no relaunch: the screens' own words follow each pick (none is kept from the first
+    /// read), and the direction UIKit draws in follows it too, so SwiftUI's left to right never sits inside a right-to-left
+    /// window (the owner's iPad test of 1.3: Spanish drawn mirrored after Arabic).
+    @MainActor
+    func testSwitchingArabicToSpanishAndBackFollowsEachPick() {
+        AppLanguage.choose("ar", defaults: defaults)
+        let arabic = (ConnectAppsView.title, UsageView.title, CalendarMath.monthNames)
+        XCTAssertEqual(arabic.0, Words.Connect.Apps.title)
+        AppLanguage.choose("es", defaults: defaults)
+        XCTAssertEqual(ConnectAppsView.title, Words.Connect.Apps.title, "read again in Spanish")
+        XCTAssertNotEqual(ConnectAppsView.title, arabic.0, "never the Arabic read first")
+        XCTAssertNotEqual(UsageView.title, arabic.1)
+        XCTAssertNotEqual(CalendarMath.monthNames, arabic.2)
+        AppLanguage.choose("ar", defaults: defaults)
+        XCTAssertEqual(ConnectAppsView.title, arabic.0, "and back")
+    }
+
+    /// The layout follows a pick at once, in the direction the language's own CLDR data gives (no list of ours): right to
+    /// left for Arabic, Hebrew, Urdu and Persian, left to right for English and Spanish.
+    func testEachLanguageDrawsInItsOwnDirection() {
+        for code in ["ar", "he", "ur", "fa"] { XCTAssertEqual(TafsApp.direction(for: code), .rightToLeft, code) }
+        for code in ["en", "es", "fr", "zh-Hant"] { XCTAssertEqual(TafsApp.direction(for: code), .leftToRight, code) }
+    }
+
+    /// Turning the windows sets what UIKit draws every view in from then on, both ways.
+    @MainActor
+    func testTurningSetsUIKitsDirectionBothWays() {
+        defer { AppLanguage.turn(UIApplication.shared.userInterfaceLayoutDirection == .rightToLeft ? .rightToLeft : .leftToRight) }
+        AppLanguage.turn(.rightToLeft)
+        XCTAssertEqual(UIView.appearance().semanticContentAttribute, .forceRightToLeft)
+        AppLanguage.turn(.leftToRight)
+        XCTAssertEqual(UIView.appearance().semanticContentAttribute, .forceLeftToRight)
     }
 }

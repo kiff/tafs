@@ -1,5 +1,8 @@
 import { withCommit } from "./commit.js";
+import { type DataExportPayload, isDataExportJob, runDataExport } from "./data-export-job.js";
+import { invokeSelf } from "./self-invoke.js";
 import { watchAskOn } from "./watch-ask.js";
+import { mascotMotionOf } from "./home.js";
 import { deviceItem, deviceOf } from "./push-store.js";
 import { type AttributeValue, ConditionalCheckFailedException, DeleteItemCommand, DynamoDBClient, GetItemCommand, PutItemCommand, ScanCommand, UpdateItemCommand } from "@aws-sdk/client-dynamodb";
 import { CreateSecretCommand, DeleteSecretCommand, GetSecretValueCommand, PutSecretValueCommand, ResourceExistsException, ResourceNotFoundException, SecretsManagerClient } from "@aws-sdk/client-secrets-manager";
@@ -13,17 +16,19 @@ import { agentKeys } from "./agentkeys.js";
 import { Agents, envCredentials } from "./agents.js";
 import { apnsSender, type ProviderToken, type TokenStore } from "./apns.js";
 import { type Deletion, type Deletions, httpPeer } from "./deletion.js";
+import type { DeletionHalt, DeletionHalts } from "./kiffdeletion.js";
 import { fcmSender } from "./fcm.js";
 import { KIFF_API } from "./kiff.js";
 import { PLANQUE } from "./setupdef.js";
 import { forwardAlert, type ReadyRun } from "./forward.js";
-import { type AccountData, type Accounts, type Archived, type Claims, type Deps, handle, handleStream, sweepConsent, type HTTPEvent, type HTTPResult, type Keys, type Names, type Removals, type Slots, type Taf, type Tafs, type UpgradeOutcome, upgradeDefinitions, upgradeFailure, upgradeTenants } from "./handler.js";
+import { type AccountData, type Accounts, dataExportDeps, type Archived, type Claims, type Deps, handle, handleStream, sweepConsent, type HTTPEvent, type HTTPResult, type Keys, type Names, type Removals, type Slots, type Taf, type Tafs, type UpgradeOutcome, upgradeDefinitions, upgradeFailure, upgradeTenants } from "./handler.js";
 import { routing, silencing, type Device, type PushStore } from "./push.js";
-import type { CoachStore } from "./coach.js";
+import { appendKeptPut, appendKeptUpdate, appendKeptWrites, type CoachStore } from "./coach.js";
 import type { DoorsConfig, DoorsDeps } from "./doors/doors.js";
 import { emailAPIBase, emailProvider } from "./doors/email.js";
 import type { DoorSecrets, DoorStore } from "./doors/model.js";
 import { whatsappClient } from "./doors/whatsapp.js";
+import { type JsonWebKey, type VoiceConfig, type VoiceDeps } from "./voice.js";
 import { eventLog } from "./events.js";
 import type { ReportsDeps } from "./reports.js";
 import { errorKind } from "./logsafe.js";
@@ -549,6 +554,13 @@ const coach: CoachStore = {
       },
     }));
   },
+  async appendKept(key, item, expiresAt) {
+    // A list past its ttl, not yet deleted, starts again with this item, unless another writer started it first.
+    await appendKeptWrites({
+      update: () => dynamo.send(new UpdateItemCommand(appendKeptUpdate(TABLE, key, item, expiresAt, new Date()))),
+      put: () => dynamo.send(new PutItemCommand(appendKeptPut(TABLE, key, item, expiresAt, new Date()))),
+    }, (err) => err instanceof ConditionalCheckFailedException);
+  },
   async take(key) {
     const out = await dynamo.send(new DeleteItemCommand({ TableName: TABLE, Key: { id: { S: key } }, ReturnValues: "ALL_OLD" }));
     if (!out.Attributes || Number(out.Attributes.ttl?.N ?? 0) * 1000 <= Date.now()) return [];
@@ -667,11 +679,14 @@ function readDoorsConfig(): Promise<DoorsConfig> {
     // The provider's API: Resend's unless the secret names another (email_api_base, https only). One it names that isn't
     // a usable https URL turns the email door off, never back to Resend with the other provider's key.
     const emailBase = emailAPIBase(k.email_api_base);
+    // Whether doors keep cases at all: off until the pages that name what a case keeps go live (cases.ts).
+    cfg.keepCases = process.env.DOORS_KEEP_CASES === "on";
     if (process.env.DOORS_EMAIL_DOMAIN && str("email_api_key") && str("email_webhook_secret")) {
       if (emailBase === undefined) {
         console.error("doors: email_api_base isn't an https URL, so the email door is off");
       } else {
         cfg.emailDomain = process.env.DOORS_EMAIL_DOMAIN;
+        cfg.ownMailDomains = (process.env.DOORS_OWN_MAIL_DOMAINS ?? "").split(/[;,]/).map((d) => d.trim()).filter(Boolean);
         cfg.email = emailProvider(str("email_api_key"), fetch, emailBase);
         cfg.emailWebhookSecret = str("email_webhook_secret");
       }
@@ -707,6 +722,38 @@ const reports: ReportsDeps = {
 
 /** Doors run only where the deployment says where it is: its runs must be able to announce they ended. */
 const doors: DoorsDeps | undefined = process.env.DOORS_PUBLIC_URL ? { store: doorStore, secrets: doorSecrets, config: readDoorsConfig } : undefined;
+
+/** The relay's signing keys, read from its tenant's published set at most hourly. */
+let relayKeys: { at: number; keys: JsonWebKey[] } | undefined;
+async function readRelayKeys(url: string): Promise<JsonWebKey[]> {
+  if (relayKeys && Date.now() - relayKeys.at < 3600_000) return relayKeys.keys;
+  const res = await fetch(url, { headers: { accept: "application/json" } });
+  if (!res.ok) throw new Error(`relay keys: ${res.status}`);
+  const keys = ((await res.json()) as { keys?: unknown }).keys;
+  if (!Array.isArray(keys)) throw new Error("relay keys: no keys");
+  relayKeys = { at: Date.now(), keys: keys as JsonWebKey[] };
+  return relayKeys.keys;
+}
+
+/**
+ * Voice calls (voice.ts), off unless TAFS_VOICE is "on", and then only for the accounts in TAFS_VOICE_TENANTS when it's
+ * set (";" between them). The relay's address and its Entra identity (issuers, tafs cloud's audience, the managed identity's object id and
+ * the tenant's keys) are settings, never secrets: a ticket is redeemed only by a token Entra signed for that identity.
+ */
+function readVoiceConfig(): VoiceConfig {
+  const list = (v: string | undefined) => (v ?? "").split(";").map((x) => x.trim()).filter(Boolean);
+  const relayURL = process.env.TAFS_VOICE_RELAY_URL ?? "";
+  const issuers = list(process.env.TAFS_VOICE_RELAY_ISSUERS), audience = process.env.TAFS_VOICE_RELAY_AUDIENCE ?? "";
+  const objectID = process.env.TAFS_VOICE_RELAY_OBJECT_ID ?? "", keysURL = process.env.TAFS_VOICE_RELAY_KEYS_URL ?? "";
+  const tenants = list(process.env.TAFS_VOICE_TENANTS);
+  return {
+    on: process.env.TAFS_VOICE === "on",
+    ...(tenants.length ? { tenants } : {}),
+    ...(relayURL.startsWith("wss://") ? { relayURL } : {}),
+    ...(issuers.length && audience && objectID && keysURL.startsWith("https://") ? { relay: { issuers, audience, objectID, keys: () => readRelayKeys(keysURL) } } : {}),
+  };
+}
+const voice: VoiceDeps = { store: doorStore, config: async () => readVoiceConfig() };
 
 /** tafs cloud's own address behind CloudFront (TAFS_PUBLIC_URL); unset, each request's host. */
 const publicURL = (process.env.TAFS_PUBLIC_URL ?? "").replace(/\/+$/, "");
@@ -748,6 +795,33 @@ const deletions: Deletions = {
   },
 };
 
+/**
+ * Accounts halted because they were deleted from KIFF's dashboard (kiffdeletion.ts): one item per account, outside the
+ * account's own items, so erasing the account doesn't drop it before the erase is done, and no shared item grows with
+ * the number of accounts in their window. The first halt's record is never overwritten by a repeated one.
+ */
+const deletionHaltKey = (tenant: string) => ({ id: { S: `kiff-deletion-halt#${tenant}` } });
+const deletionHalts: DeletionHalts = {
+  async get(tenant) {
+    const out = await dynamo.send(new GetItemCommand({ TableName: TABLE, Key: deletionHaltKey(tenant), ConsistentRead: true }));
+    const v = out.Item?.halt?.S;
+    if (!v) return undefined;
+    try { return JSON.parse(v) as DeletionHalt; } catch { return undefined; }
+  },
+  async put(h) {
+    try {
+      await dynamo.send(new PutItemCommand({
+        TableName: TABLE, Item: { ...deletionHaltKey(h.tenant), halt: { S: JSON.stringify(h) } }, ConditionExpression: "attribute_not_exists(id)",
+      }));
+    } catch (err) {
+      if (!(err instanceof ConditionalCheckFailedException)) throw err;
+    }
+  },
+  async remove(tenant) {
+    await dynamo.send(new DeleteItemCommand({ TableName: TABLE, Key: deletionHaltKey(tenant) }));
+  },
+};
+
 /** planque and KIFF, for a deletion: each checks the phone's signed intent itself. */
 const deletionPeers = {
   planque: httpPeer(process.env.PLANQUE_URL ?? PLANQUE, "/v1/account-deletions"),
@@ -758,7 +832,10 @@ function deps(): Deps {
   // aiConsent: always on here; nothing a person writes reaches the model before they allow it (consent.ts).
   // Requests from the watch stay off until kiff/agents holds a session to its `only` (docs/watch-ask.md).
   // offerUnused: on, now that the "used" rule counts a re-point's waiting Card (Deps.offerUnused).
-  return { agents: agents(), aiConsent: true, offerUnused: true, watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), keys, accounts, tafs, forward, names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, coach, events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, ...(doors ? { doors } : {}), ...(publicURL ? { publicURL } : {}) };
+  // The control transport KIFF's gateway sends (ownKeys part `control_transport`): required on POST /v1/mcp and
+  // /v1/doors/mcp once the part holds one; read once, again after a failed read.
+  const controlTransport = ownKeys.configured("control_transport") ? async () => (await ownKeys.text("control_transport"))?.trim() || undefined : undefined;
+  return { ...(controlTransport ? { controlTransport } : {}), agents: agents(), aiConsent: true, offerUnused: true, watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), mascotMotion: mascotMotionOf(process.env.TAFS_MASCOT_MOTION), keys, accounts, tafs, forward, names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, planquePicturesKeys, ...(doors ? { doors } : {}), voice, items: { on: process.env.TAFS_ITEMS === "on" }, ...(process.env.TAFS_DATA_EXPORT === "on" ? { dataExport: { invoke: invokeDataExport } } : {}), ...(publicURL ? { publicURL } : {}) };
 }
 
 /**
@@ -794,7 +871,21 @@ function isUpgrade(event: unknown): event is UpgradeEvent {
   return typeof event === "object" && event !== null && !("requestContext" in event) && "upgrade" in event;
 }
 
-export async function handler(event: HTTPEvent | UpgradeEvent | SweepEvent): Promise<HTTPResult | { upgraded: UpgradeOutcome[] } | { swept: unknown[]; handovers?: unknown[]; replies?: unknown[]; deliveries?: unknown[]; failing?: unknown[]; health?: unknown[]; held?: unknown[]; late?: unknown[]; your_steps?: unknown[]; consent?: unknown[]; first_runs?: unknown[]; stale_coach?: unknown[]; mission_log?: number; briefs?: unknown[] }> {
+/**
+ * "Download my data"'s job starting: this same function, once more, by Lambda's own invoke (infra/aws.sh lets its role
+ * invoke itself and nothing else).
+ */
+const invokeDataExport = (payload: DataExportPayload) => invokeSelf({
+  fn: need("AWS_LAMBDA_FUNCTION_NAME"), region: process.env.AWS_REGION ?? AGENTS_REGION, credentials: envCredentials,
+}, payload);
+
+export async function handler(event: HTTPEvent | UpgradeEvent | SweepEvent | DataExportPayload): Promise<{ done: true } | { refused: string } | { failed: string } | HTTPResult | { upgraded: UpgradeOutcome[] } | { swept: unknown[]; handovers?: unknown[]; replies?: unknown[]; deliveries?: unknown[]; failing?: unknown[]; health?: unknown[]; held?: unknown[]; late?: unknown[]; your_steps?: unknown[]; consent?: unknown[]; first_runs?: unknown[]; stale_coach?: unknown[]; mission_log?: number; briefs?: unknown[] }> {
+  // Checked first, and only ever from Lambda's own invoke: an event from the function URL has requestContext and is refused.
+  if (isDataExportJob(event)) {
+    const job = dataExportDeps(deps());
+    if (!job) return { refused: "off" };
+    return runDataExport(event, job);
+  }
   // Once at deploy, before any schedule fires: every taf whose runs have no consent is paused at once (consent.ts).
   if (isSweep(event) && event.sweep === "consent") return { swept: [], consent: await sweepConsent(deps()) };
   if (isSweep(event)) {

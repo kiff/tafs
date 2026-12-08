@@ -91,6 +91,7 @@
   "settings.find_time_zone": "חיפוש אזור זמן",
   "settings.kiff_account": "חשבון KIFF",
   "settings.language_device": "השפה של ההתקן הזה ({device})",
+  "settings.language_direction_next_open": "המילים מתחלפות עכשיו. הפריסה תתהפך בפעם הבאה שתפתח את tafs.",
   "settings.language_title": "שפה",
   "settings.legal": "משפטי",
   "settings.legal_in_english": "{label} (באנגלית)",

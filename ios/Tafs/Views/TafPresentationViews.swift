@@ -325,14 +325,15 @@ struct TafActivityList: View {
     /// What a taf's Activity draws above its record, in order, as on Android: what needs the owner
     /// first, then how it's doing, then its runs. This is the Activity a taf on tafs cloud uses
     /// (`TafDetailView.pane`), so its work (health and its fixes, its oldest waiting case, Answer
-    /// within, skipped firings, requests) and its runs (when it runs next, Run now) are drawn here;
+    /// within, skipped firings, requests) and its runs (when it runs next, Run now) are drawn here, with what it made
+    /// (its items, one generic card each, `TafItemsPanel`) between its Card unit requests and its work, as on the Mac;
     /// the runs it kept stand for its latest run's report. The older `activity(_:)` view is the
     /// sample's alone. For whoever manages the taf, its doors' knocks come first (Do it, Pair them,
     /// Ignore), as Needs you counts them; they're in its chat too, at their times.
-    enum Part: Hashable { case knocks, held, cardUnits, work, runs, retainedRuns }
+    enum Part: Hashable { case knocks, held, cardUnits, items, work, runs, retainedRuns }
     static func parts(cloud: Bool, manages: Bool = false) -> [Part] {
         guard cloud else { return [.held, .cardUnits, .retainedRuns] }
-        let all: [Part] = [.held, .cardUnits, .work, .runs, .retainedRuns]
+        let all: [Part] = [.held, .cardUnits, .items, .work, .runs, .retainedRuns]
         return manages ? [Part.knocks] + all : all
     }
 
@@ -349,6 +350,8 @@ struct TafActivityList: View {
                     case .cardUnits:
                         ForEach(cache.pages.last?.card_unit_exceptions ?? model.cardUnitExceptions.filter { $0.taf == model.cloudTaf(for: tafID)?.id }) { exception in CardUnitExceptionPanel(ask: exception) }
                         if let notice = cache.pages.last?.card_unit_exceptions_notice { Text(notice).scaledFont(13).foregroundColor(Theme.dim) }
+                    case .items:
+                        TafItemsPanel(tafID: tafID)
                     case .work:
                         WorkPanel(tafID: tafID)
                     case .runs:
@@ -479,8 +482,30 @@ struct TafKnocksPanel: View {
         let open = doors.openKnocks.filter { !$0.isLine }
         let waiting = open.filter { !$0.paired }, paired = open.filter(\.paired)
         let manages = model.manages(tafID)
-        let replies = manages ? doors.replies : [], unanswered = manages ? doors.unanswered : []
+        let replies = manages ? doors.shownReplies : [], unanswered = manages ? doors.shownUnanswered : []
+        if manages, let thread = doors.openCase {
+            // A thread open, drawn whole, as on Android: only it, with Back to the list.
+            VStack(alignment: .leading, spacing: 14) {
+                Button(Words.Common.back) { doors.closeCase() }.buttonStyle(OutlineButtonStyle())
+                    .accessibilityIdentifier("case-back")
+                CaseThreadView(view: thread, doors: doors).id(thread.id)
+            }
+        } else {
+            list(waiting: waiting, paired: paired, replies: replies, unanswered: unanswered, manages: manages)
+        }
+    }
+
+    @ViewBuilder private func list(waiting: [TafsCloud.Knock], paired: [TafsCloud.Knock], replies: [TafsCloud.HeldReply],
+                                   unanswered: [TafsCloud.Unanswered], manages: Bool) -> some View {
         VStack(alignment: .leading, spacing: 14) {
+            // The door's mail threads first, as tafs cloud lists them (waiting on the owner first). tafs cloud leaves out of
+            // the lists below whatever a case covers, so nothing shows twice. A failed read keeps the last list and says so.
+            if manages {
+                if let why = doors.casesError {
+                    Text(why).scaledFont(13).foregroundColor(Theme.no).accessibilityIdentifier("cases-error")
+                }
+                ForEach(doors.cases) { row in CaseRowCard(row: row) { Task { await doors.open(case: row.id) } } }
+            }
             // Before the knocks, as on Android: replies the taf wrote that wait for the owner to send them, then writers
             // it couldn't do anything for. Only someone who manages the taf answers either.
             if !replies.isEmpty {
@@ -505,11 +530,15 @@ struct TafKnocksPanel: View {
                     ForEach(paired) { KnockCard(knock: $0, taf: model.taf(tafID), doors: doors, compact: true) }
                 }
             }
-            if !(open.isEmpty && replies.isEmpty && unanswered.isEmpty), let error = doors.error {
+            // A failed read or action says so wherever there's something it was about: threads included.
+            if !(waiting.isEmpty && paired.isEmpty && replies.isEmpty && unanswered.isEmpty && (!manages || doors.cases.isEmpty)),
+               let error = doors.error {
                 Text(error).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
             }
         }
-        .task(id: tafID) { if model.mode == .kiff, !model.doorsOffered.isEmpty { await doors.load() } }
+        .task(id: tafID) {
+            if model.mode == .kiff, !model.doorsOffered.isEmpty { await doors.load() }
+        }
     }
 }
 

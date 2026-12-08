@@ -1,0 +1,1 @@
+- **A Gmail, Outlook or Google Calendar tool is named in your language.** Where a taf's steps and its thread name one of these apps' tools, they now use a person's name for it in your language ("Envoyer un e-mail"), else in English, instead of the provider's catalog title. A tool without a written name keeps KIFF's title, never its code.

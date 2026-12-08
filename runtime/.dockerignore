@@ -1,0 +1,6 @@
+node_modules
+dist
+dist-lambda
+dist-relay
+lambda.zip
+test

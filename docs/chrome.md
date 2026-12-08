@@ -16,7 +16,7 @@ it changes all three.
 
 | File | What it does |
 |---|---|
-| `chrome/manifest.json` | MV3. Permissions at install: `storage`, `alarms`, `scripting`, `sidePanel`, `tabs`, `tabGroups`, `webNavigation`, `declarativeNetRequest` (to fence a run's tabs; it widens no access), `webRequest` (0.2.28, the first store release with it; observing only: it tells the extension that its own fence stopped a page's send during a view act, so the act answers `sent_data`; it blocks and changes nothing, reads no body or header, and Chrome shows no warning for it). **Every https site at install** (`host_permissions: ["https://*/*", "wss://*/*"]`; `wss` is the same sites' socket scheme, from 0.2.28, so the view fence can see a socket it blocked): one Chrome prompt when the extension is installed, never one per site (the owner's choice, 23 Nov; `chrome/store/test_manifest.py` pins it). No `debugger`, `downloads`, `cookies`, `history`, `webRequestBlocking`, `nativeMessaging` or `notifications`. |
+| `chrome/manifest.json` | MV3. Permissions at install: `storage`, `alarms`, `scripting`, `sidePanel`, `tabs`, `tabGroups`, `webNavigation`, `declarativeNetRequest` (to fence a run's tabs; it widens no access), `webRequest` (0.2.28, the first store release with it; observing only: it tells the extension that its own fence stopped a page's send during a view act, so the act answers `sent_data`; it blocks and changes nothing, reads no body or header, and Chrome shows no warning for it). **`<all_urls>` at install** (`host_permissions: ["<all_urls>"]`, from 0.2.37; before, `["https://*/*", "wss://*/*"]`): one Chrome prompt when the extension is installed, never one per site (the owner's choice, 23 Nov; `chrome/store/test_manifest.py` pins it). It is `<all_urls>` for the picture alone: `chrome.tabs.captureVisibleTab` needs it or `activeTab` (a click on the extension each time), and with `https://*/*` Chrome refuses every capture, so no act was pictured and no look could be taken (`chrome/e2e/pictures.e2e.test.js` takes one in real Chromium and fails on the old list). It widens no reach: runs open, read and act on https sites only (`sites.js`), a run's tab blocks plain http (the fence), and the webRequest listener still watches `https://*/*` and `wss://*/*` alone. No `debugger`, `downloads`, `cookies`, `history`, `webRequestBlocking`, `nativeMessaging` or `notifications`. |
 | `chrome/src/sw.js` | The service worker: keeps the pairing, connects to planque when paired, runs what planque sends, answers the side panel. |
 | `chrome/src/relay.js` | The one connection to planque, always opened by the extension. Nothing connects in. |
 | `chrome/src/protocol.js` | Checks each step as planque's and signs each answer. |
@@ -29,8 +29,8 @@ it changes all three.
 | `chrome/src/page.js`, `mask.js` | The content script: reads a page as the taf sees it, masks, does one act. |
 | `chrome/src/dialogs.js` | In a run's tabs only: the page's dialogs stop blocking, and a confirm is never accepted. |
 | `chrome/src/store.js` | What's kept in IndexedDB: the key pair, the pairing, the KIFF session and the begun Coach chats; and this profile's random id in `chrome.storage.local` ("What's kept"). |
-| `chrome/sidepanel/` | Pairing, and while a taf works: what it's doing, Pause, Resume and Stop. |
-| `chrome/_locales/` | The words: English, and de, es, fr, it, nl, pl, pt_PT, pt_BR, ko and ja, in the app's own terms. `core.test.js` checks every locale has English's keys and placeholders, and a description of at most 132 characters, Chrome's limit. |
+| `chrome/sidepanel/` | Pairing, and while a taf works: what it's doing, Pause, Resume and Stop. It reads in its words' language and direction: the page takes `lang` from the catalog Chrome serves (`catalog_lang`, English for a language the extension doesn't ship) and `dir` from that language's CLDR data (`src/direction.js`), and its layout names sides by start and end. The page's floating bar (`src/bar.js`) does the same. In a right-to-left language, each paragraph of words from outside the catalog (a taf's or Coach's answer, the person's own message, a taf's name, a site, a step, a file) reads by the one right-to-left rule (`src/paragraphs.js`, contracts/flows/rtl-lines.json): right to left when it holds a character of bidi class R or AL, else as written, and on the screen's side either way. The classes come from `src/bidi-r-al.js`, the table `scripts/bidi_rtl_table.py` writes. |
+| `chrome/_locales/` | The words, in the 43 languages the apps ship, generated from the apps' shared words by `app/strings/chrome.py` (`app/strings/README.md`): the extension's own lines are `extension.*` there, and the lines it shares with the phones are theirs. Nobody edits these files by hand; `generate.py --check` fails when one differs. `core.test.js` checks every locale has English's keys and placeholders, and a description of at most 132 characters, Chrome's limit. |
 
 ## Crypto
 
@@ -140,6 +140,13 @@ to Coach (§ "Coach in the side panel") through tafs cloud's own routes. tafs ne
   `approval_mode: "view"` is ended at once with `POST /v1/auth/device/logout` and never kept.
 - **The session reads and chats only.** KIFF refuses it every approval route (`403 view_only`). It's kept in IndexedDB
   with the pairing, and unpairing ends it with its own bearer (`/v1/auth/device/logout`).
+- **Unpair waits for KIFF's answer**, as the shared flow says (`contracts/flows/sign-out.json`, `kiff.js`'s `signOut`): a 2xx, or
+  a 401 (KIFF had ended the session already), and the extension unpairs from planque and wipes itself. Any other answer (KIFF
+  refused or failed), or none (not reached), keeps this Chrome paired, with its session, and the panel says "Unpair didn't go
+  through." with KIFF's answer in the app's own words, so a session KIFF still holds is never forgotten here while it goes on
+  working (`e2e/unpair.e2e.test.js` presses Unpair against a KIFF that answers 503, 403, 204 or 401, or drops the connection).
+  An unpair from the phone (planque closes with `4410`) wipes the extension whatever KIFF answers. Approval and the
+  first-run welcome have no step here (`docs/vector-coverage.md`): approvals stay on the phone, and pairing is the first run.
 
 ## Pairing by QR: Chrome shows, the phone scans (being built)
 
@@ -463,7 +470,7 @@ error = {code, detail?}      // detail never carries page text
 | `bad_url` | not `https`, user info in the URL, or not a URL |
 | `address_private` | an IP address (in any form a browser reads), or a local name (`.local`, `.internal`, …) |
 | `site_not_listed` | a host that isn't one of the run's sites or their subdomains, including a navigation the page starts |
-| `site_blocked` | Chrome's own pages, the Web Store, Google's account pages and KIFF's own (kiff.dev and its subdomains: a taf never drives the controls it's held by), always. Also a sensitive site (a bank, wallet, password manager, payment, merchant console, health or government account, by list and by name), unless the paired phone allowed it for this grant (`sensitive_allowed`, signed) |
+| `site_blocked` | Chrome's own pages, the Web Store, Google's account pages and KIFF's own (kiff.dev and its subdomains: a taf never drives the controls it's held by), always. Also a sensitive site (a bank or financial service, a payment account or merchant console, an investment or crypto account or wallet, an adult or a pirated site, or a password manager, by list and by name; the owner's list of 7 Dec, as Claude in Chrome blocks: mail, health and government sites aren't on it and open only when the grant lists them), unless the paired phone allowed it for this grant (`sensitive_allowed`, signed) |
 | `page_changed` | the act's read isn't the tab's current read: a navigation, a new document, or an act since. Also a page in a joined tab its run's work never reached (0.2.15) |
 | `given_back` | the person moved the tab the run was on, one of theirs it joined (0.2.15) or one of the run's own (0.2.16): their Back or Forward, an address, a reload, their own click, a navigation the fence stopped. The tab was given to them as it is: the run's next read, act or hand-over, until it opens a page, in a tab of its own; also an act whose wait the person's move ended |
 | `hand_open` | a step is handed to the person and still open: the run reads, finds, looks at, opens and acts on nothing until their Done, Not now or the hand-over's 30 minutes (0.2.31). Read their answer with the hand-over's result first |
@@ -586,6 +593,17 @@ was done.
   waiting for it** (planque waits 20 s of the 30 s a step's signature lives) **is never run**: it's answered `step_expired`.
   So pages a taf sent at once, and that timed out while they waited in line, don't keep opening in the person's Chrome one
   by one after the taf has moved on. A taf's browser calls should go one at a time anyway (one in flight per grant).
+- **A step answers while planque still waits for it.** The relay gives the runner the time planque stops waiting (`startBy`). A page
+  that is still loading when only `ANSWER_RESERVE_MS` (5 s) of that is left is read as far as it got, so a heavy page (a shop
+  behind its cookie banner) is never told to the taf as "Chrome didn't answer", which would end the run and open a new tab
+  on the next try. **A Pause or Stop while a step loads its page** ends the wait at once. A step that changes nothing (an open, a
+  read, a structured read, a find) is then answered `paused_by_owner` or `stopped`, and nothing of the page the person took over
+  is read for the taf; tried again on Resume, it does the same. **A step that acted** (a click or other act, a back, a view act)
+  answers its page as it is: its effect happened, and a pause answer would tell planque it didn't, so the taf could click, go
+  back or sort again.
+- **A tab of the run's own still on its blank page closes when the run ends.** It shows nothing the taf did, so it doesn't stay
+  in the "· done" group loading nothing. A tab whose first page is still loading (Chrome's `pendingUrl` is the page the taf
+  opened) stays, so a Stop during that load leaves the person the page the taf went to.
 - **A page Chrome restores from its back-forward cache commits with no request,** so the network fence never sees it. A
   committed main-frame page off the run's sites that the run's own work brought is sent to a blank page and recorded, as a
   navigation is. One the person brought (their Back, in a tab of the run's own or one of theirs it joined) moves nothing: the tab
@@ -635,7 +653,7 @@ was done.
   disabled until accepted, so `host_permissions` is only changed on purpose). **Chrome's permission is therefore no second gate.** What stops a taf
   reaching a site its connection doesn't list is, in this order: the phone's signed list (`sites_signed`, checked on a run's first step
   and held for the run), the network fence of each run tab (rules set before the tab loads anything, blocking every other host), `refuseURL` on every
-  open, read, commit and navigation, the sensitive-site rule (a bank, wallet, payment, health or government site never opens without the
+  open, read, commit and navigation, the sensitive-site rule (a bank, wallet, payment, investment, adult or pirated site, or a password manager, never opens without the
   phone's own allowance for that grant), and `window.open` off in a run's tabs. A run on a site its connection lists just runs.
 - **The toolbar says a taf is at work** (`coachchat.js` `actionBadge`, `actionTitle`): a mark (●) on the badge while a run is on, "!" while one waits on the person, nothing otherwise, the same in every language; its tooltip names who works, in the extension's words ("Rae is working"), and is the extension's name when none does. The side panel shows the taf, the site, the last steps, and Pause,
   Resume and Stop.
@@ -682,7 +700,7 @@ gone, still open), and goes on in a tab of the run's own; the run can't join one
   of the panel's window (never another window's, so a tab dragged elsewhere since the send doesn't join), not pinned, not in a
   group of the person's own, held by no other run, and its page and the address the open asks for must pass both gates: the run's
   (`refuseURL`: the phone's signed sites, https only) and Coach's (`asideRefusal`: never a private tab, Chrome's pages or the Web
-  Store, a bank, payment, mail or health site, even one the phone allowed for the run, nor a site the person switched off). Any
+  Store, a sensitive site (`SENSITIVE`), even one the phone allowed for the run, nor a site the person switched off). Any
   of these failing, the run opens its own tab, as above.
 - **Checked again on every step** (`Runner.joinedNow`): the person may have moved the tab or switched its site off since. A read,
   an act or a hand-over in a joined tab whose page no longer passes is refused with the gate's code (`site_not_listed`,
@@ -777,7 +795,8 @@ gone, still open), and goes on in a tab of the run's own; the run can't join one
   (`bar_go`), Pause and Stop, for the first live run. It's one control, not two: the "working here" pill and the bar are the
   same element. It follows the
   tab in front (a tab or window change, a page that loads again) and goes from every tab when the last run ends. Only https
-  tabs, which the extension may reach; Chrome's own pages are left alone. Nothing is read from those tabs: the bar is drawn
+  tabs, which the extension may reach; Chrome's own pages are left alone. **A tab a finished run left** (in its "· done" group)
+  shows no bar, so another run's Pause and Stop never read as that old run's. Nothing is read from those tabs: the bar is drawn
   in them, and that's all. No new permission: `scripting` on `https://*/*` was already granted.
 - **Its buttons are the panel's.** Go to its tab brings the run's tab to the front in its window (`Runner.goTo`). Pause holds
   the run (the next step is answered `paused_by_owner`), and Resume lets it go on. **Stop ends the run's browser work at
@@ -878,11 +897,34 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
 **A view act runs only when every line holds**, else it's refused with nothing done and the reason given:
 - **Allowed targets, and only these:**
   1. `act: "link"`: an `<a>` with a real `https:` `href` on one of the grant's sites, done as a plain navigation to that
-     address (never `javascript:`, `#`, `data:` or no `href`, never a click whose script could do something else);
+     address (never `javascript:`, `#`, `data:` or no `href`, never a click whose script could do something else), and
+     **not marked as a write**: no `download` or `ping` (a POST on the click, to any address), no write verb in
+     `data-method`, `data-turbo-method` or htmx's `hx-post`/`hx-put`/`hx-patch`/`hx-delete`, no query key holding
+     `nonce`, `csrf` or `token`, nor `sig`, `_method`, `add-to-cart` or `action`, and not `rel=nofollow` with `data-*`;
   2. `act: "select"` or `"check"`: a sort or filter control, a `<select>`, a checkbox or radio, or an ARIA `listbox`/`menu`
      (a `button` with `aria-haspopup`, its items `option`, `menuitemradio` or `menuitem`), **whose form has no typed field**
-     (text, email, tel, password, textarea, `contenteditable`) and isn't a sign-in, sign-up, address, cart or checkout form;
-  3. `act: "page"`: a pagination or "show more" control that is a link (as in 1) or a button **outside any form**.
+     (text, email, tel, password, textarea, `contenteditable`) and isn't a sign-in, sign-up, address, cart or checkout form.
+     A checkbox or radio only in a form that GETs (a filter), or controlling (`aria-controls`) a part of the page with no
+     form, submit or dialog in it; one in a form that posts (the terms), or alone, isn't one. A switch never is. A button
+     with `aria-haspopup` only with no price and no write's markup, and controlling no form, submit or dialog;
+  3. `act: "page"`: a pagination control that is a link (as in 1), or a button **outside any form** whose markup says it
+     only shows what's already on the page: a tab of a `tablist` with its `tabpanel`, or a disclosure
+     (`aria-expanded="false"`) whose controlled part is on the page, hidden, and holds no form, submit or dialog. A plain
+     "show more" button with none of this isn't one. `aria-pressed` (Like, Follow) is no evidence.
+- **Markup, not words, allows (planque's hosted reader holds the same rules and the same vector).** A word list can only
+  refuse. A price in a button's name or the item around it refuses it in any language: a currency sign or ISO 4217 code
+  next to a number; a symbol CLDR writes with letters in any language (`currency_symbols` in the shared vector: "1 299
+  лв." on an English page, "1,200 ر.س", with or without its abbreviation dot); or a currency as ICU writes it in the
+  element's, the page's or the browser's language, its long name included (the `currency` parts of `formatToParts`:
+  "1299,00 zł", "499 kr", "1,200円"). `currency_symbols` is generated from Node's ICU by `scripts/currency_symbols.mjs`,
+  never typed, and a test holds the reader's copy to it. A lone cased letter ("R", "Q") isn't in it, since the page's
+  language brings those, and neither is a symbol that is a whole word in the app's shipped words (`app/strings`, every
+  language): "Le" (the leone; French's "Le 5 décembre"), "den" (the denar; German's "Montag, den 5. Mai"), "lei", "din",
+  "ден"; nor a unit's symbol in CLDR, in any case ("Ft", "KM", "Kg"). Each still counts on a page in its own currency's
+  language. Run the script again when CLDR or the shipped words change; a test pins the symbols that must stay. CLDR doesn't write the won as 원 (its symbol is ₩, and 원 is only inside "대한민국 원") or the lira
+  as TL (₺), so those two are left to the markup rule and the send fence; the vector says so. A next-page link whose
+  query key holds `token`, or a wiki's `?action=history`, is refused like any token or `action`: a key's name never
+  allows, and the vector records that cost.
 - **A form's kind** is read from the form's or its landmark's accessible name and from its fields: a password field or an
   `autocomplete` of `username`, `email`, `street-address`, `postal-code` or `cc-*` anywhere in it makes it a sign-in,
   address or checkout form, whatever its words.
@@ -1433,13 +1475,14 @@ The side panel talks to Coach: the same chat the apps use, through tafs cloud's 
     and everyone is asked again once. The screen's words are reworded for Coach and a taf in their own change.
   - **Only the tab in front, only on Send:** never on a timer, never another tab or window. **Only https;** never Chrome's own
     pages, the Web Store or an incognito tab. **Never a sensitive site** (`sensitive()`, the list a run needs the phone's
-    signed allowance for) **or a mail site** (`mailHost()`: Gmail, Outlook (its `outlook.cloud.microsoft` address too), iCloud,
-    Yahoo, Tuta, HEY, GMX and the like by name, and any host labelled `mail.`, `webmail.`, `owa.`, `email.`, `correo.`,
-    `correio.`, `posta.`, `poczta.`, `messagerie.` or `levelezes.`, which takes in Proton's `mail.proton.me`). Every host is
-    taken as `hostOf` normalises it, so a trailing dot (`paypal.com.`) gets past no list: the panel says why, and Coach gets
-    the words alone. Runs aren't changed by the mail list. tafs cloud refuses such a page too (`page_refused`, from the same
-    lists in `runtime/src/cloud/page-sites.ts`, held equal to these by a test), so a change to `SENSITIVE` or `MAIL` here
-    is a change there. **Never a site the person switched off** with
+    signed allowance for). Every host is taken as `hostOf` normalises it, so a trailing dot (`paypal.com.`) gets past no
+    list: the panel says why, and Coach gets the words alone. tafs cloud refuses such a page too (`page_refused`, from the
+    same list in `runtime/src/cloud/page-sites.ts`, held equal to this one by a test), so a change to `SENSITIVE` here is a
+    change there. **A mail site is read as any other**: the person decides what they send, and what they don't
+    want read they switch off. Its page is masked as every page is, and the consent's words no longer name mail, so their
+    version is `"3"`, and everyone is asked again once. tafs cloud counts a yes to `"2"` too until the stores carry the
+    build that asks for `"3"`: its view says the version the yes was given to, so a build counts only its own and asks
+    again for any other, and a mail page is refused under a `"2"` yes, as those words promised. **Never a site the person switched off** with
     **Not on this site**, kept in this Chrome (`chrome.storage.local`, `aside_off`) and checked before any read; **Read this
     site** turns it back on.
   - **Masked as a run's read is:** the page's text with every editable region (a textarea, `contenteditable`, a
@@ -1502,9 +1545,54 @@ A taf's Chrome steps are kept as pictures for the record: one WebP (quality 0.6,
 - **No picture when it can't be sure.** The tab, its window and its address are read again once the picture is back: a tab switched to, moved to another window, or sent to another page during the covers or the capture means the picture may show what was never covered or never allowed, and it is dropped. The search for secrets is capped (200 shadow roots, 6000 text nodes); a page past a cap gets no picture, never a partial cover. A page with a one-time-code field to fill gets none either: it may be an authenticator's setup, whose QR code and seed are the second factor and look like nothing the covers know.
 - **Never taken** on a sensitive site, on a checkout or a payment frame, over plain http, or when the run's tab isn't in front of its window (a run in the owner's window is a background tab, so it has no pictures there while it stays in the background; one in a window of its own is in front, so it does): the browser takes the picture of a window, not of a tab, so a tab the person dragged into another window is not pictured (it would be the old window's front tab, which was never covered). A picture that can't be taken never holds the act.
 - **Sent over HTTPS, not the relay** (the relay's message limits are too small for a picture): `POST /v1/extension/steps/<step>/screenshot` with the JSON `{chrome_id, image, sig}`, `image` being the WebP bytes in unpadded base64url. `sig` is the extension's key over `tafs-chrome/screenshot/v1` and `{chrome_id, step, sha256}` (`sha256` the lower-case hex of the image bytes), so planque can tell the picture is this extension's, for this step, unaltered.
-- **Off until planque keeps them.** The build ships with `screenshots: false` (`src/config.js`); it is switched on in a release only once planque stores the pictures behind its own flag and the privacy wording is live.
+- **On from 0.2.37.** The build ships with `screenshots: true` and `look: true` (`src/config.js`): planque stores the pictures behind its own flag and the privacy wording is live. `store/package.py` prints the build's line for planque's builds list with both marks (`<build name> <version> screenshots look`, read from production's settings in `config.js`), so planque words a grant as keeping pictures only for a build that takes them.
+- **Taken in real Chromium.** `e2e/pictures.e2e.test.js` acts on a fixture site with the run's tab in front and checks the upload planque would be handed: one WebP per act, within the limits above, signed under `tafs-chrome/screenshot/v1`; an act in a background tab and a read post none. It is the test a unit test can't be: with the manifest's old `https://*/*`, Chrome refuses the capture and it fails.
 
 Limits: a step held for the owner and then refused is not pictured; a secret written in a way these rules don't recognise (a card number split across elements, a code in an image, a key in a short form, anything in a closed shadow root) may still show.
+
+
+## The look
+
+A picture of the run's page for the taf to see, once, when planque asks for it after a read (`look.js`; planque checks and keeps
+its half). It is not one of the kept screenshots above: nothing of it is kept but its hash.
+
+- **Asked as a step.** planque signs `{op: "look"}` like any step, after a read of the same run. The runner refuses it while a
+  step is handed to the person (`hand_open`), after a Done on a paying page (`payment_page`), after the run was given back
+  (`given_back`), and in a build without looks (`bad_step`, detail `look`).
+- **One element, when asked.** A look may name `ref`, a field, control or link of the latest read (`f12`, `c3`, `l7`): the
+  page scrolls it into view first, as an act would (`TafsPage.lookAt`). A ref the read never gave, or one gone from the page,
+  is refused with the act's own code (`ref_unknown`, `page_changed`); a ref of another shape is `bad_step`.
+- **The stops first**, in `vectors/page-look.json`'s order, planque's too: `look_hidden` (the run's tab isn't in front of its
+  window: it's never brought forward for a look), `look_sensitive` (a site on the sensitive list, `sites.js`),
+  `look_uncovered` (not https, the page still loading, its facts can't be read or measured, or no usable `look_key`), `look_payment` (a checkout, a page that places an order, a
+  card field or a payment frame), `look_code` (a one-time-code field), and `look_secret_text` (a card number or a secret in the
+  page's text, read through invisible characters, full-width digits and spaced IBANs: `TafsMask.secretInText`). A stop sends no
+  picture.
+- **Covered on the image, never in the page.** `TafsPage.lookFacts()` measures every password field and every frame from
+  another origin, through same-origin frames and shadow roots (closed ones too, through `chrome.dom`); the picture is taken,
+  then each box is painted black onto the image, 2 CSS pixels past its edge (`shot.js` `encode`). The page itself never
+  changes, so the person's tab never flickers.
+- **No picture when it can't be sure.** After the capture the tab, its window and its address are read again, and the boxes
+  measured again: a tab switched, a page changed or a box moved by more than a pixel gives `look_uncovered`, as does a capture
+  past 3 seconds, an encoding that fails or an upload planque refuses.
+- **Sealed to the look's own key.** The signed step carries `look_key`: a P-256 ECDH public key, raw uncompressed (65 bytes,
+  0x04 first) in base64url, that planque makes for this one look. A step without one, or with one that isn't such a key, is
+  `look_uncovered` before any capture, and nothing is sent. The picture goes sealed (`look.js` `sealLook`): ECDH from a fresh
+  ephemeral key, HKDF-SHA256 with an empty salt and `info` = `tafs-chrome/look/v1` ‖ 0x00 ‖ `chrome_id` ‖ 0x00 ‖ step (UTF-8),
+  AES-256-GCM with a random 12-byte IV and `info` as the AAD. So only the holder of that look's private key opens it, and a
+  sealed picture moved to another step or Chrome doesn't open (`vectors/chrome-look-seal.json`).
+- **Sent over HTTPS:** `POST /v1/extension/steps/<step>/look` with `{chrome_id, image: {epk, iv, ct}, sha256, sig}`
+  (base64url; `epk` the ephemeral key raw, `ct` with its 16-byte tag), the opened WebP within the screenshot limits.
+  `sha256` is the lower-case hex of the plain WebP, and `sig` is under `tafs-chrome/look/v1` over `{chrome_id, step, sha256}`
+  (`vectors/chrome-relay.json` `look_uploads`): planque checks the signature over that hash, opens the image, and checks the
+  opened bytes against it.
+- **The answer is in the signed page:** `{look: "", sha256, url}` for a picture, planque checking the hash against the bytes it
+  was sent and the address against the read's; `{look: "<why>"}` for a stop. planque drops anything outside `page` before it
+  checks the signature.
+- **Taken in real Chromium.** `e2e/look.e2e.test.js`: a look at a form uploads one WebP whose password field's middle is
+  black in the picture, and answers its hash and address; a page with a card number in its text stops with
+  `look_secret_text` and uploads nothing; a run's tab behind the person's stops and uploads nothing; a look at one field takes it in view, and an unknown ref is
+  refused with nothing sent.
 
 ## Tests
 

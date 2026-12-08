@@ -1,5 +1,6 @@
 package bot.tafs.app.views
 
+import bot.tafs.app.design.forward
 import bot.tafs.app.design.tapping
 import bot.tafs.app.model.Words
 import bot.tafs.app.drive.confirms
@@ -16,6 +17,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import bot.tafs.app.design.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -51,6 +53,8 @@ internal fun ConnectedToolsRing(taf: Taf, state: AppState, actions: TafActions, 
   val source = state.tafSetups[taf.id]
   val error = state.tafSetupErrors[taf.id]
   var chosen by rememberSaveable(taf.id) { mutableStateOf<String?>(null) }
+  // The hosted connection whose run is being watched (Coach step 4b), over the connection's sheet.
+  var watching by rememberSaveable(taf.id) { mutableStateOf<String?>(null) }
   // A connection's sheet opens on tafs cloud's words as they are now: its setup is read again each time one opens.
   LaunchedEffect(chosen) { if (chosen != null) actions.loadSetup(taf.id) }
   var showJob by remember { mutableStateOf(false) }
@@ -126,6 +130,7 @@ internal fun ConnectedToolsRing(taf: Taf, state: AppState, actions: TafActions, 
       BrowsingSection(browsing, onSwitch = if (state.mayAskCoachAbout(taf.id)) ({ ask -> actions.askCoachAbout(taf.id, ask) }) else null)
     }
   }
+  watching?.let { grant -> actions.runWatch?.let { RunWatchSheet(grant, it) { watching = null } } }
   source?.connections?.firstOrNull { it.id == chosen }?.let { app ->
     // Full height, as every sheet here: the back key closes it, rather than lowering it to half.
     DriveSheet(onDismissRequest = { chosen = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Theme.background) {
@@ -145,6 +150,11 @@ internal fun ConnectedToolsRing(taf: Taf, state: AppState, actions: TafActions, 
           }
         }
         app.sites.forEach { site -> ConnectedSiteRow(app.id, site) }
+        // Coach step 4b: the run in planque's hosted browser, as it goes, for the connection's owner (planque refuses anyone
+        // else). The owner's own Chrome isn't watched here: its tab is in their own window.
+        if (actions.runWatch != null && RunWatch.offered(app.way, state.mode, state.manages(taf.id))) {
+          TextButton({ chosen = null; watching = app.id }, Modifier.testTag("taf.site.watch")) { Text(Words.WatchRun.open, color = Theme.amberText) }
+        }
         // A browser connection: the owner signs in to a site themselves, in planque's live view (tafs cloud's words).
         app.siteSignIn?.takeIf { state.manages(taf.id) }?.let { action ->
           TextButton({ scope.launch { actions.connections.siteSignIn(app.id) } }, enabled = state.openingSiteSignIn == null) {
@@ -178,7 +188,7 @@ internal fun ConnectedToolsRing(taf: Taf, state: AppState, actions: TafActions, 
           Eyebrow(Words.Taf.Workflow.title)
           Text(words, style = scaled(14, color = Theme.soft))
         }
-        TextButton({ chosen = null; onActivity(app.stats.activityQuery) }, enabled = app.actions.isNotEmpty()) { Text(app.stats.words + " ›", color = if (app.stats.complete) Theme.amberText else Theme.no) }
+        TextButton({ chosen = null; onActivity(app.stats.activityQuery) }, enabled = app.actions.isNotEmpty()) { Text(app.stats.words + " " + forward(), color = if (app.stats.complete) Theme.amberText else Theme.no) }
         if (state.manages(taf.id)) {
           improve?.let { TextButton({ chosen = null; it(taf.id) }) { Text(Words.Taf.App.addActions, color = Theme.amberText) } }
           var confirming by remember { mutableStateOf(false) }
@@ -221,6 +231,9 @@ internal fun TafActivityList(taf: Taf, state: AppState, actions: TafActions, sel
   val key = "${taf.id}:$filter:$selection"; val cache = state.activityPages[key]
   val list = rememberLazyListState(); val scope = rememberCoroutineScope()
   LaunchedEffect(taf.id, filter, selection) { actions.loadActivity(taf.id, filter, false, selection) }
+  // Its items' first page, once as the Activity opens (or once its tafs cloud id arrives): never from the lazy item, which leaves
+  // and returns as the list scrolls.
+  LaunchedEffect(taf.id, taf.cloudId) { if (state.mode == Mode.kiff && taf.cloudId != null) actions.loadItems(taf.id, false) }
   val next = cache?.pages?.lastOrNull()?.nextCursor
   val atEnd by remember { derivedStateOf { (list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= list.layoutInfo.totalItemsCount - 3 } }
   // Asked again once a load ends: reaching the end while the first page refreshes would otherwise never ask for the next one.
@@ -242,6 +255,9 @@ internal fun TafActivityList(taf: Taf, state: AppState, actions: TafActions, sel
     val latest = cache?.pages?.lastOrNull()
     items(latest?.cardUnitExceptions.orEmpty(), key = { "cu|" + it.id }) { ask -> CardUnitExceptionPanel(ask, state) }
     latest?.cardUnitExceptionsNotice?.let { notice -> item { Text(notice, style = scaled(13, color = Theme.dim)) } }
+    // What it made and keeps up to date (contracts/taf-item.json), one generic card each, as on the other apps: nothing where tafs
+    // cloud keeps none.
+    if (state.mode == Mode.kiff && taf.cloudId != null) item(key = "items") { TafItemsPanel(taf.id, actions.loadItems) }
     // Where its work stands, as tafs cloud says it: its health with its fixes, its oldest waiting case, Answer within, its requests.
     item(key = "work") { WorkPanel(taf, state, actions) }
     // When it runs, with Run now and Pause, ahead of what it did.

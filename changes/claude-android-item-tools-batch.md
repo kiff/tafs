@@ -1,0 +1,2 @@
+- Android: Coach's tools step can give the account's four item tools. The app says it can check them, and signs them only at tafs cloud's own items server, under the names tafs cloud gives them; any other shape is refused.
+- Android: the right-to-left side test reads the shared align cases from the flow file, and checks every paragraph of a line.

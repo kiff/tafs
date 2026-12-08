@@ -170,6 +170,21 @@ final class ChatLinksTests: XCTestCase {
         XCTAssertTrue(links(lying).allSatisfy { $0.1?.host == "evil.example" }, "both parts open the real address, after asking")
     }
 
+    /// A character the reader can't see never stops a link's words naming their host, and with it the real site's note: one
+    /// from each run of default-ignorable code points, and other format or control characters. A space still ends the host.
+    func testAHiddenCharacterNeverHidesTheRealSite() throws {
+        let hidden: [UInt32] = [0x00AD, 0x034F, 0x061C, 0x115F, 0x17B4, 0x180B, 0x200B, 0x200E, 0x202E, 0x2060, 0x2066, 0x3164,
+                                0xFE0F, 0xFEFF, 0xFFA0, 0xFFF0, 0x1BCA0, 0x1D173, 0xE0001, 0x0007, 0x0600]
+        for v in hidden {
+            let c = String(Character(Unicode.Scalar(v)!))
+            XCTAssertEqual(ChatLinks.namedHost("paypal\(c).com"), "paypal.com", String(v, radix: 16))
+            let lying = drawn("[paypal\(c).com](https://evil.example)")
+            XCTAssertEqual(String(lying.characters), "paypal\(c).com (evil.example)", String(v, radix: 16))
+        }
+        XCTAssertNil(ChatLinks.namedHost("paypal .com"))
+        XCTAssertNil(ChatLinks.namedHost("paypal\u{00A0}.com"))
+    }
+
     /// Every link in an answer carries its address sealed, so the system has nothing to preview or open by itself; one that
     /// won't open stays a link so its question can say why, but opens nothing.
     func testEveryLinkIsSealed() throws {

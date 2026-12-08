@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import os
 
 /// The KIFF API as the iPhone uses it: device sign-in (RFC 034-B), held calls
 /// (`/v1/me/card-exceptions`), revoking a Card, and what starting a taf needs: the
@@ -107,6 +108,9 @@ final class KIFFClient {
     /// KIFF's refusal of a window-signed act for another taf than the one whose step opened the window:
     /// the approval key signs it, behind Face ID, as for `critical_key_required`. The window stays.
     nonisolated static let windowScope = "window_scope"
+    /// KIFF's refusals of a call signed inside a window that the approval key signs again, once, behind a new Face ID
+    /// (contracts/flows/approval.json: after `critical_key_required` a phone signs again with its fingerprint).
+    nonisolated static let signedAgainWithApprovalKey: Set<String> = [criticalKeyRequired, windowRequired, windowScope]
 
     /// What the device key signs inside an approval window: `kiff.request.v1`'s lines under
     /// `kiff.request.v2`, with the window's id last, so the signature can't be moved to another
@@ -777,6 +781,35 @@ final class KIFFClient {
         /// which iPhone and iPad can't make yet. Read apart from the step card, so a fill is known even when its card
         /// can't be drawn.
         var needsRelease: Bool { browserBlock?.needsRelease ?? false }
+        /// KIFF's own words for what the owner must see before saying yes (`withHeldWords`): its line for the call, the
+        /// amount and its text, and every argument written out. The app draws its own from the call, but one KIFF sent that
+        /// doesn't read means the call isn't read whole (`partlyRead`).
+        var summaryField: LenientItem<String>? = nil
+        var amountField: LenientItem<HeldAmount>? = nil
+        var amountTextField: LenientItem<String>? = nil
+        var detailsField: LenientItem<[String]>? = nil
+        /// KIFF couldn't read the held gateway call's arguments: nobody can see what it would send.
+        var argumentsUnavailableField: LenientItem<Bool>? = nil
+        /// KIFF sent `arguments` that aren't an object, so the app has none to write out (`HeldArgumentsReader.apart`).
+        var argumentsUnread = false
+
+        /// KIFF's amount as it sends it: the minor units, their unit (none for a bare number) and decimal places.
+        struct HeldAmount: Decodable, Equatable {
+            let minor: Int64
+            let unit: String?
+            let scale: Int
+        }
+
+        /// Whether something the owner must see before saying yes was sent but can't be read or drawn here: then the call is
+        /// shown with Refuse only (`needs_you.held_unreadable`), never Approve, Extra room, a next step or Allow. The same
+        /// field list on every app: KIFF's line, amount, every argument (where a send's recipient is), the mail, and the
+        /// reason; `taf_about` and `taf_reason` are the taf's words and count neither way.
+        var partlyRead: Bool {
+            func unread<T>(_ field: LenientItem<T>?) -> Bool { field != nil && field?.value == nil }
+            return unread(summaryField) || unread(amountField) || unread(amountTextField) || unread(detailsField)
+                || unread(mailBlock) || unread(argumentsUnavailableField) || argumentsUnavailableField?.value == true
+                || argumentsUnread || (detailsField?.value?.isEmpty == false && arguments == nil)
+        }
 
         /// The hold's `browser` block, read without ever failing the hold: the step card when it can be drawn, and
         /// whether the step is a fill that needs a release.
@@ -852,6 +885,8 @@ final class KIFFClient {
             case parameterUnits = "parameter_units", unitsUnavailable = "units_unavailable"
             case createdAt = "created_at", expiresAt = "expires_at"
             case lastAt = "last_at"
+            case summaryField = "summary", amountField = "amount", amountTextField = "amount_text", detailsField = "details"
+            case argumentsUnavailableField = "arguments_unavailable"
         }
     }
 
@@ -1349,26 +1384,46 @@ final class KIFFClient {
         return r.calls ?? []
     }
 
-    func heldCalls() async throws -> [CardException] {
+    func heldCalls() async throws -> [CardException] { try await heldCallsRead().calls }
+
+    /// KIFF's held calls and how many of them didn't read, which Needs you says (`needs_you.held_unread`).
+    func heldCallsRead() async throws -> (calls: [CardException], unread: Int) {
         let raw: RawBody = try await send("GET", "/v1/me/card-exceptions?status=held")
-        return try Self.heldList(raw.data)
+        let read = try Self.heldRead(raw.data)
+        // A held call this app can't read is never silent: its count goes to the device's log, with no call content.
+        if read.unread > 0 { Self.heldLog.notice("held calls left out, unread: \(read.unread, privacy: .public)") }
+        return read
     }
+
+    private static let heldLog = Logger(subsystem: "bot.tafs.app", category: "held")
 
     /// The held list as KIFF sends it, each call's arguments read from KIFF's own bytes (`HeldArgumentsReader`), so a
     /// number keeps every digit sent; a call whose bytes don't read keeps what `JSONDecoder` read.
+    /// Each held call is read on its own: one of a shape this app doesn't read is left out, never the others, so Needs
+    /// you never loses every call KIFF holds (nor the whole refresh) to one. Only a body that isn't KIFF's list throws.
     static func heldList(_ data: Data) throws -> [CardException] {
-        struct Response: Decodable { let exceptions: [CardException] }
-        let (rest, byID) = HeldArgumentsReader.apart(data)
-        var list = try decoder.decode(Response.self, from: rest).exceptions
-        for i in list.indices { if let arguments = byID[list[i].id] { list[i].arguments = arguments } }
-        return list
+        try heldRead(data).calls
+    }
+
+    /// The held list, and how many of its calls didn't read (`unread`), so a call left out can be counted.
+    static func heldRead(_ data: Data) throws -> (calls: [CardException], unread: Int) {
+        struct Response: Decodable { let exceptions: [LenientItem<CardException>] }
+        let (rest, byID, unreadArguments) = HeldArgumentsReader.apart(data)
+        let items = try decoder.decode(Response.self, from: rest).exceptions
+        var list = items.compactMap(\.value)
+        for i in list.indices {
+            if let arguments = byID[list[i].id] { list[i].arguments = arguments }
+            list[i].argumentsUnread = unreadArguments.contains(list[i].id)
+        }
+        return (list, items.count - list.count)
     }
 
     func cardException(_ id: String) async throws -> CardException {
         let raw: RawBody = try await send("GET", "/v1/me/card-exceptions/\(escaped(id))")
-        let (rest, byID) = HeldArgumentsReader.apart(raw.data)
+        let (rest, byID, unreadArguments) = HeldArgumentsReader.apart(raw.data)
         var held = try Self.decoder.decode(CardException.self, from: rest)
         if let arguments = byID[held.id] { held.arguments = arguments }
+        held.argumentsUnread = unreadArguments.contains(held.id)
         return held
     }
 
@@ -2225,7 +2280,7 @@ final class KIFFClient {
             let fields = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?.compactMapValues { $0 as? String }
             // Refused in the window: the act takes the approval key every time, or the window ended. The
             // approval key signs it again, once, behind a new Face ID; an ended window is forgotten.
-            if status == 403, let held, let refused = fields?["error"], refused == Self.criticalKeyRequired || refused == Self.windowRequired || refused == Self.windowScope {
+            if status == 403, let held, let refused = fields?["error"], Self.signedAgainWithApprovalKey.contains(refused) {
                 if refused == Self.windowRequired, window?.id == held { window = nil }
                 guard approvalSigner != nil, let reconfirm = windowReconfirm else { throw KIFFError.windowRefused(code: refused) }
                 try await reconfirm()

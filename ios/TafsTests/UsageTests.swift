@@ -41,11 +41,25 @@ final class UsageTests: XCTestCase {
         XCTAssertEqual(euros.limitNowLine, Words.Usage.RaiseLimit.from(amount: Money(minor: 120000, currency: "EUR", scale: 2).figure))
         let yen = try KIFFClient.decoder.decode(Offer.self, from: Data(#"{"words":"Raise","from_cents":5000,"currency":"JPY"}"#.utf8))
         XCTAssertEqual(yen.limitNow?.scale, 0, "a currency with no minor unit")
+        // ISO 4217's exponent, which `from_cents` counts in, never the formatter's display digits.
+        for (code, digits) in [("HUF", 2), ("IDR", 2), ("COP", 2), ("IQD", 3), ("KWD", 3), ("JPY", 0), ("EUR", 2), ("CLF", 4)] {
+            XCTAssertEqual(Offer.minorDigits(code), digits, code)
+        }
+        // A well-formed code ISO 4217 doesn't list is refused, never drawn at 2 digits.
+        XCTAssertNil(Offer.minorDigits("XYZ"))
+        let unknown = try KIFFClient.decoder.decode(Offer.self, from: Data(#"{"words":"Raise","from_cents":5000,"currency":"XYZ"}"#.utf8))
+        XCTAssertNil(unknown.limitNowLine, "no limit drawn in a currency ISO 4217 doesn't list")
         for json in [#"{"words":"Raise","from_cents":120000}"#, #"{"words":"Raise","from_cents":120000,"currency":"euro"}"#,
                      #"{"words":"Raise","currency":"EUR"}"#] {
             let offer = try KIFFClient.decoder.decode(Offer.self, from: Data(json.utf8))
             XCTAssertNil(offer.limitNowLine, json)
+            XCTAssertFalse(offer.drawn, "no Raise without the limit now drawn: \(json)")
         }
+        XCTAssertTrue(euros.drawn)
+        XCTAssertTrue(yen.drawn, "drawn at 0 digits")
+        XCTAssertFalse(unknown.drawn, "an unlisted code is no Raise")
+        let gold = try KIFFClient.decoder.decode(Offer.self, from: Data(#"{"words":"Raise","from_cents":5000,"currency":"XAU"}"#.utf8))
+        XCTAssertFalse(gold.drawn, "a code ISO gives no digits is no Raise")
     }
 
     /// Waiting, with no plan bounding it, and what the store may sell: a part the app can't read

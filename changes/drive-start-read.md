@@ -1,0 +1,1 @@
+- **A drive start waits for Coach's conversation to be read (Coach).** When the run behind a drive card couldn't be read, the start went through as if the card still waited. It now answers "start the drive again in a moment" and starts nothing; a run that's gone counts as ended.

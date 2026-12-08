@@ -1,0 +1,7 @@
+Co robi tafs:
+• Coach tworzy tafa, agenta AI, do zadania, które opisujesz.
+• Każdy taf działa według Card, którą podpisujesz. Wszystko, co ważne, czeka na Twoje tak, odciskiem palca lub twarzą.
+• Blokada zatrzymuje jednego tafa albo wszystkie.
+Nowości:
+• Połącz aplikacje pokazuje każde połączenie pod tafem, dla którego jest.
+• Naprawiono: tafs mógł się zamknąć, ukrywając kwotę przed zegarkiem.
