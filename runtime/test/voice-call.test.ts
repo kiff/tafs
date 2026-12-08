@@ -4,7 +4,7 @@ import { contract } from "./contract.js";
 import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { AI_CONSENT_VERSION } from "../src/cloud/consent.js";
 import type { DoorStore } from "../src/cloud/doors/model.js";
-import { type JsonWebKey, VOICE, VOICE_CALL_HEADER, type VoiceConfig, voiceConsentWords, voiceLanguageLine, voiceRefusalLine } from "../src/cloud/voice.js";
+import { type JsonWebKey, VOICE, VOICE_CALL_HEADER, type VoiceConfig, voiceConsentWords, voiceLanguageLine, voiceRefusalLine, wakeRelay } from "../src/cloud/voice.js";
 import { VOICE_CONSENT, VOICE_CONSENT_SIGNED_SHA256, VOICE_CONSENT_VERSION } from "../src/cloud/voice-consent.js";
 import { VOICE_LANGUAGE_LOW_LINES, VOICE_REFUSAL_LINES } from "../src/cloud/voice-lines.js";
 import { LANGUAGES } from "../src/cloud/words/index.js";
@@ -504,6 +504,41 @@ describe("the call's hold", () => {
     w.mintAnswer(() => new Response(JSON.stringify({ error: "company_limit" }), { status: 402 }));
     expect(await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).toMatchObject({ status: 402, body: { code: "company_limit" } });
     expect(await w.store.get("t_acme#voice-open")).toBeUndefined();
+  });
+
+  it("wakes the relay at its own host's /healthz as a start asks KIFF, and a wake that fails stops nothing", async () => {
+    const w = world();
+    await w.allow();
+    w.kiffCalls.length = 0;
+    const started = await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} });
+    expect(started.status).toBe(200);
+    const urls = w.kiffCalls.map((c) => c.url);
+    const wake = urls.indexOf("https://voice.example.test/healthz");
+    expect(wake).toBeGreaterThanOrEqual(0);
+    // Before KIFF's session is asked, so the relay starts while KIFF answers; with no session or token sent.
+    expect(wake).toBeLessThan(urls.findIndex((u) => u.endsWith("/v1/me/sessions/voice")));
+    expect(w.kiffCalls[wake]!.token).toBe("");
+    // A start KIFF refuses has still woken it: the wake costs nothing a call needs.
+    w.mintAnswer(() => new Response(JSON.stringify({ error: "no_plan" }), { status: 402 }));
+    expect((await w.call("POST", `/v1/tafs/${SAM}/voice/session`, { token: "ana", body: {} })).status).toBe(402);
+    // Coach, or voice off, wakes nothing.
+    w.kiffCalls.length = 0;
+    await w.call("POST", `/v1/tafs/${COACH}/voice/session`, { token: "ana", body: {} });
+    expect(w.kiffCalls.some((c) => c.url.endsWith("/healthz"))).toBe(false);
+  });
+
+  it("a wake that throws or never answers leaves the start as it is", async () => {
+    const quiet = vi.fn(() => new Promise<Response>(() => undefined));
+    const thrower = vi.fn(() => { throw new Error("no network"); });
+    for (const f of [quiet, thrower]) {
+      expect(() => wakeRelay({ kiff: { fetch: f as unknown as typeof fetch, base: "https://kiff.test" } } as never, "wss://voice.example.test/v1/call")).not.toThrow();
+      expect(f).toHaveBeenCalledWith("https://voice.example.test/healthz", expect.objectContaining({ method: "GET" }));
+    }
+    // Only a wss:// relay is woken, at its own host.
+    const f = vi.fn(async () => new Response("ok"));
+    wakeRelay({ kiff: { fetch: f as unknown as typeof fetch, base: "x" } } as never, "https://elsewhere.test");
+    wakeRelay({ kiff: { fetch: f as unknown as typeof fetch, base: "x" } } as never, "not a url");
+    expect(f).not.toHaveBeenCalled();
   });
 
   it("says each refusal that has its words in the app's language, and voice_credits by the account's kind", async () => {

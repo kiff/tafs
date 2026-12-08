@@ -75,7 +75,7 @@ with a ticket and a session (`VoiceStart.openable`); the ticket and the session 
    long the call may last, the included seconds left and the credits a minute. Where a call in the app's language may
    go badly, it also answers `language_line` (below). It keeps only hashes of the ticket
    and the session, and the hold's key in the call's record, never in an answer or a log.
-2. **The socket:** the app opens the relay's socket and sends the ticket and the session first, within 5 s. The relay
+2. **The socket:** the relay scales to zero between calls and takes longer to start than an app waits, so a start wakes it while KIFF answers: a GET of the relay's own `/healthz` (its `wss://` address's host), never awaited, its answer ignored, made only once the start's own checks have passed. The app opens the relay's socket and sends the ticket and the session first, within 5 s. The relay
    redeems the ticket with its own identity; tafs cloud opens the call's hold, and only then does the relay get the
    call's credential, which never reaches the app. A hold that won't open ends the call there. The relay's identity token and the redeem each have 5 s: one that doesn't answer in time closes the socket with 1008 (`identity_timeout`, `redeem_timeout` in the relay's log), never a socket left waiting. The relay logs each step before the call opens (`hello`, `redeemed`, `open`), so a call that stops says where. A ticket that isn't redeemed never reaches Azure, and once it has run out its call no longer holds the
    account: the next start ends it as not redeemed. A start on the same sign-in (the same device) ends its unredeemed

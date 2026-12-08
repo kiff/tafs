@@ -40,6 +40,8 @@ export const VOICE = {
   checkSeconds: 15,
   /** How far a relay token's times may be off. */
   skewMs: 60_000,
+  /** How long a start's wake of the relay may stay open: past a cold start, so the request itself holds the wake. */
+  wakeMs: 30_000,
 } as const;
 
 /** The header the relay sends the call's credential in, beside the call's session as its bearer. */
@@ -314,6 +316,29 @@ export async function mintCall(deps: VoiceDeps, input: MintInput) {
   }
 }
 
+/**
+ * Wakes the relay for a call about to start: a GET of its `/healthz`, at the relay's own host, never awaited, its answer
+ * and any failure ignored. A relay already running answers it at once; one at zero replicas starts on it. Only a `wss://`
+ * relay address is woken, and only at that address.
+ */
+export function wakeRelay(deps: VoiceDeps, relayURL: string): void {
+  const f = deps.kiff?.fetch;
+  if (!f) return;
+  let url: string;
+  try {
+    const u = new URL(relayURL);
+    if (u.protocol !== "wss:") return;
+    url = `https://${u.host}/healthz`;
+  } catch {
+    return;
+  }
+  try {
+    void f(url, { method: "GET", signal: AbortSignal.timeout(VOICE.wakeMs) })
+      .then((r) => r.body?.cancel().catch(() => undefined), () => undefined)
+      .catch(() => undefined);
+  } catch { /* a wake never stops a start */ }
+}
+
 async function mintChecked(deps: VoiceDeps, input: MintInput) {
   const { me, taf, now } = input;
   const config = await deps.config();
@@ -331,6 +356,8 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
     && !(await endUnredeemed(deps, me.tenantID, now, me.subject, by) && await deps.store.create(keys.open(me.tenantID), slot, expires))) {
     throw new VoiceRefusal(409, "voice_open", "a voice call is already open on this account; end it first");
   }
+  // The relay scales to zero between calls and takes longer to start than the app waits: it starts while KIFF answers.
+  wakeRelay(deps, config.relayURL);
   let session: KIFFVoiceSession;
   try {
     if (!deps.kiff) throw new VoiceRefusal(403, "voice_off", "voice calls aren't on for this account");
