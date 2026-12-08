@@ -1,6 +1,6 @@
 {
   "export.download_about": "Tavas sarunas un piezīmes, tavi apstiprinājumi un ierīces, un tas, ko tava loma ļauj tev redzēt no konta taf, Card un savienojumiem, vienā lejupielādē.",
-  "export.download_failed": "Tavus datus neizdevās sagatavot. Mēģini vēlreiz.",
+  "export.download_failed": "Tavus datus neizdevās sagatavot.",
   "export.download_kept": "Lejupielāde tiek glabāta 24 stundas. Jauna lejupielāde to aizstāj.",
   "export.download_leave": "Vari pamest šo ekrānu. Kad tas būs gatavs, tu to atradīsi šeit.",
   "export.download_preparing": "Sagatavo tavus datus…",

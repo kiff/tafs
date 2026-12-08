@@ -1492,7 +1492,7 @@
     <string name="error_slow_down">KIFF ditanya terlalu sering; melambat.</string>
     <string name="error_youre_signed_out">Anda sudah keluar. Masuk lagi.</string>
     <string name="export_download_about">Obrolan dan catatan Anda, persetujuan dan perangkat Anda, serta apa yang boleh Anda lihat sesuai peran Anda dari tafs, Card, dan koneksi akun, dalam satu unduhan.</string>
-    <string name="export_download_failed">Data Anda tidak dapat disiapkan. Coba lagi.</string>
+    <string name="export_download_failed">Data Anda tidak dapat disiapkan.</string>
     <string name="export_download_kept">Unduhan disimpan selama 24 jam. Unduhan baru menggantikannya.</string>
     <string name="export_download_leave">Anda boleh meninggalkan layar ini. Saat sudah siap, Anda akan menemukannya di sini.</string>
     <string name="export_download_preparing">Menyiapkan data Anda…</string>

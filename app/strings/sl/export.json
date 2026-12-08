@@ -1,6 +1,6 @@
 {
   "export.download_about": "Vaši klepeti in zapiski, vaše odobritve in naprave ter tisto, kar vam vaša vloga dovoli videti od tafov, Card in povezav računa, v enem prenosu.",
-  "export.download_failed": "Vaših podatkov ni bilo mogoče pripraviti. Poskusite znova.",
+  "export.download_failed": "Vaših podatkov ni bilo mogoče pripraviti.",
   "export.download_kept": "Prenos se hrani 24 ur. Nov prenos ga nadomesti.",
   "export.download_leave": "Ta zaslon lahko zapustite. Ko bo pripravljeno, ga boste našli tukaj.",
   "export.download_preparing": "Pripravljam vaše podatke…",
