@@ -93,11 +93,18 @@ describe("the products item", () => {
 
   // The producer's security conditions: the only price on a card is the shop's, from a structured offer, and when it was read.
   it("refuses a money amount in the taf's own words, a was not above its price, and a product with no read time", () => {
-    for (const yes of ["€20 less than model B", "20 € less", "only $379", "EUR 379", "379 EUR", "1 299,00 € delivered", "¥50000", "₹ 2,000"]) expect(amountInText(yes), yes).toBe(true);
-    for (const no of ["The cheapest of the 3 shops that answered.", "A 55-inch QLED panel", "LED 55 is brighter", "4K at 120 Hz", "Returns within 30 days", "It costs more than model B."]) expect(amountInText(no), no).toBe(false);
+    // Both lists stay: a later change can't narrow the check, or widen it into the product's own specs, without failing.
+    const cur = ["EUR", "USD", "INR", "PLN", "SEK", "CZK", "JPY", "RUB"];
+    for (const yes of ["€20 less than model B", "20 € less", "only $379", "EUR 379", "379 EUR", "1 299,00 € delivered", "¥50000", "₹ 2,000",
+      "429 eur", "429 euros", "only 429 dollars", "429 rupees", "429 zł", "429 kr", "1 299,- Kč", "٤٢٩ €", "४२९ ₹", "４２９円"]) expect(amountInText(yes, cur), yes).toBe(true);
+    for (const no of ["The cheapest of the 3 shops that answered.", "A 55-inch QLED panel", "55-inch QLED", "LED 55 is brighter", "4K at 120 Hz", "KD-55X85L",
+      "2 HDMI 2.1 ports", "3 Dolby Vision modes", "30% brighter", "rated 4.5 by 1 200 buyers", "1 an de garantie", "Returns within 30 days",
+      "It costs more than model B.", "2 Europe plugs"]) expect(amountInText(no, cur), no).toBe(false);
+    // Only the preview's own currencies count: "K" is the kina's sign and "KD" the dinar's, never refused unless a price is in them.
+    expect(amountInText("4K at 120 Hz", ["EUR"])).toBe(false);
     const p = JSON.parse(JSON.stringify(F.served.preview));
     p.items[0].reason.text = "€20 less than model B";
-    p.items[1].trade_off.text = "It costs USD 30 more.";
+    p.items[1].trade_off.text = "It costs 30 euros more.";
     p.left_out.text = "Two TVs over €600.";
     expect(productsPreviewProblems(p)).toEqual(["left_out", "items[0].reason", "items[1].trade_off"]);
     // A was is a strikethrough above the price, never equal to it or below.
