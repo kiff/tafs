@@ -4579,7 +4579,7 @@ class AppModel(
       return false
     } catch (e: Exception) {
       // The person reads the app's words; the log keeps which request failed and KIFF's status and codes (CoachGiveLog).
-      runCatching { android.util.Log.w(CoachGiveLog.TAG, CoachGiveLog.line(request, e)) }
+      CoachGiveLog.write(CoachGiveLog.line(request, e))
       if (generation == accountGeneration) _state.update { it.copy(coachToolsError = Words.Coach.toolsNotGiven(why = ErrorWords.of(e))) }
       return false
     } finally {

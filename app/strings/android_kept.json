@@ -204,7 +204,7 @@
     "TafsCoach": "logcat's tag",
     "POST /v1/connections/batch": "a route, named in a logcat line",
     "POST /v1/me/agent-drafts": "a route, named in a logcat line",
-    "status ${e.status}, error ${code(e.code)}, reason ${code(e.reason)}": "diagnostics, for logcat only: never shown to a person",
+    "status ${e.status}, error ${code(e.message)}, code ${code(e.code)}, reason ${code(e.reason)}": "diagnostics, for logcat only: never shown to a person",
     "threw ${code(e.javaClass.simpleName.ifEmpty { e.javaClass.name.substringAfterLast('.') })}": "diagnostics, for logcat only: never shown to a person",
     "coach tools not given: $request, $how": "diagnostics, for logcat only: never shown to a person"
   }

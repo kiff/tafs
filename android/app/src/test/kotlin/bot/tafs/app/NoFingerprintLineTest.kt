@@ -10,6 +10,7 @@ import bot.tafs.app.design.TafsTheme
 import bot.tafs.app.model.ApprovalWords
 import bot.tafs.app.model.Res
 import bot.tafs.app.model.Words
+import bot.tafs.app.views.AccountApprovalLine
 import bot.tafs.app.views.ApprovalKeyLine
 import bot.tafs.app.views.LocalApproveAgain
 import bot.tafs.app.views.LocalNoApprovalKeyHere
@@ -57,6 +58,32 @@ class NoFingerprintLineTest {
     compose.onNodeWithText(Words.Connect.signInAgain).assertDoesNotExist()
     compose.onNodeWithText(ApprovalWords.CHECK_AGAIN).performClick()
     assertEquals(listOf("check again"), taps)
+  }
+
+  /** Account's line, in Settings: the same two cases. */
+  private fun showAccount(noKey: Boolean) = compose.setContent {
+    TafsTheme {
+      CompositionLocalProvider(LocalRecheckApprovals provides { taps += "check again" }) {
+        androidx.compose.foundation.layout.Column { AccountApprovalLine(noKey) { taps += "sign in again" } }
+      }
+    }
+  }
+
+  @Test fun settingsWithNoFingerprintOffersTheWayToAddOneAndCheckAgain() {
+    showAccount(noKey = true)
+    compose.onNodeWithText(Words.Approval.noFingerprint).assertIsDisplayed()
+    compose.onNodeWithText(ApprovalWords.OPEN_SETTINGS).assertIsDisplayed()
+    compose.onNodeWithText(Words.Connect.signInAgain).assertDoesNotExist()
+    compose.onNodeWithText(ApprovalWords.CHECK_AGAIN).performClick()
+    assertEquals(listOf("check again"), taps)
+  }
+
+  @Test fun settingsWithAKeyKiffLostStillOffersSignInAgain() {
+    showAccount(noKey = false)
+    compose.onNodeWithText(Words.Settings.signInAgainWhy).assertIsDisplayed()
+    compose.onNodeWithText(ApprovalWords.CHECK_AGAIN).assertDoesNotExist()
+    compose.onNodeWithText(Words.Connect.signInAgain).performClick()
+    assertEquals(listOf("sign in again"), taps)
   }
 
   @Test fun aKeyKiffLostStillOffersSignInAgain() {

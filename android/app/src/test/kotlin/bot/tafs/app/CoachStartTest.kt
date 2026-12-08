@@ -221,6 +221,43 @@ class CoachStartTest {
     )
   }
 
+  /** The log line names the request that failed: the batch, or Coach's Cards once the batch went. */
+  private suspend fun logged(give: suspend () -> Unit): List<String> {
+    val lines = mutableListOf<String>()
+    val before = bot.tafs.app.app.CoachGiveLog.write
+    bot.tafs.app.app.CoachGiveLog.write = { lines += it }
+    try { give() } finally { bot.tafs.app.app.CoachGiveLog.write = before }
+    return lines
+  }
+
+  @Test fun aRefusedBatchIsLoggedAsTheBatch() = runTest {
+    reads()
+    val both = """{"state":"to_give","connect":{"body":$connectBody,"lines":["Read your tafs"]},"card":{"body":$cardBody,"card_title":"Coach","cards":[{"title":"Install a version","lines":["Always asks you"]}]}}"""
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$both}""")
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$both}""")
+    transport.answer("POST /v1/connections/batch", 400, """{"error":"invalid_batch","detail":"a batch connects between 1 and 20 tools"}""")
+    transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[]}""")
+    val m = model()
+    m.loadCoach()
+    val lines = logged { assertFalse(m.giveCoachTools()) }
+    assertEquals(listOf("coach tools not given: POST /v1/connections/batch, status 400, error invalid_batch, code none, reason none"), lines)
+  }
+
+  @Test fun aRefusedCardAfterTheBatchWentIsLoggedAsTheCards() = runTest {
+    reads()
+    val both = """{"state":"to_give","connect":{"body":$connectBody,"lines":["Read your tafs"]},"card":{"body":$cardBody,"card_title":"Coach","cards":[{"title":"Install a version","lines":["Always asks you"]}]}}"""
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$both}""")
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$both}""")
+    transport.answer("POST /v1/connections/batch", 200, """{"connected":["tafs_list_tafs"],"already":[],"replaced":[]}""")
+    transport.answer("POST /v1/me/agent-drafts", 422, """{"error":"draft_invalid"}""")
+    transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[]}""")
+    val m = model()
+    m.loadCoach()
+    val lines = logged { assertFalse(m.giveCoachTools()) }
+    assertEquals(1, transport.requestsTo("POST /v1/connections/batch").size)
+    assertEquals(listOf("coach tools not given: POST /v1/me/agent-drafts, status 422, error draft_invalid, code none, reason none"), lines)
+  }
+
   @Test fun aCardDraftedOnlyAfterTheBatchIsShownFirstThenGivenOnTheNextGive() = runTest {
     reads()
     val connectOnly = """{"state":"to_give","connect":{"body":$connectBody,"lines":["Read your tafs"]}}"""

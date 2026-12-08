@@ -95,6 +95,25 @@ class ApprovalKeyLaterTest {
     assertEquals(1, transport.requestsTo(register).size)
   }
 
+  /** A refusal for good is the session's: signed in again, the phone registers its key. */
+  @Test fun aRefusalForGoodEndsWithItsSession() = runTest {
+    val m = signedInWithoutAKey()
+    transport.answer(register, 409, """{"error":"approval_key_set","fingerprint":"0000 1111 2222 3333"}""")
+    enrolled = true
+    m.approvalsRechecked()
+    runCurrent()
+    assertEquals(1, transport.requestsTo(register).size)
+    // A new sign-in: KIFF's new session holds no approval key, and takes this phone's.
+    transport.answer("POST /v1/auth/device/token", 200, """{"access_token":"at_2","expires_in":3600,"tenant":"t_01","subject":"user_1"}""")
+    transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","capabilities":["holds.answer","cards.manage"]}""")
+    transport.answer(register, 200, """{"fingerprint":"${KiffClient.fingerprint(inner.approvalPublicKeyDER)}"}""")
+    m.finishSignIn(bot.tafs.app.kiff.DeviceStart("dc_1", "ABCD-1234", "https://app.kiff.dev/device", "https://app.kiff.dev/device?c=ABCD-1234", expiresIn = 600, interval = 5))
+    runCurrent()
+    assertEquals(2, transport.requestsTo(register).size)
+    assertEquals(KiffClient.fingerprint(inner.approvalPublicKeyDER), secrets.load(AppModel.APPROVAL_KEYED))
+    assertFalse(m.state.value.approvalKeyLost)
+  }
+
   @Test fun aViewOnlySessionKiffRefusesStopsTheAsking() = runTest {
     val m = signedInWithoutAKey()
     transport.answer(register, 403, """{"error":"view_only"}""")

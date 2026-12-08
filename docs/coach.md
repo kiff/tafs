@@ -111,7 +111,7 @@ Before the first message, one Face ID (`AppModel.startSetup`):
    On Android the batch is signed by the device key with no prompt, and the only fingerprint is
    the Cards'. So a refused batch fails with no prompt shown. A Give that fails logs one line to
    logcat (tag `TafsCoach`): the request (the batch or the Cards' draft), and either KIFF's status
-   with its `error` and `reason` codes or the exception's class. It never logs a body, KIFF's
+   with its `error`, `code` and `reason` fields where each is a code, or the exception's class. It never logs a body, KIFF's
    detail, a token or anything that names the account (`CoachGiveLog`).
    (Android: `AppModel.giveCoachTools`, `CoachToolsSheet`. iPhone and iPad: the same names, with the
    batch and the Cards behind one Face ID, [ios-app.md](ios-app.md#coachs-tools).)
