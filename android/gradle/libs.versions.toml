@@ -29,7 +29,7 @@ robolectric = "4.17"
 # changes it; offline, a jar that doesn't match fails every Robolectric test at once, never quietly.
 robolectric-android-all = "15-robolectric-13954326-i7"
 roborazzi = "1.79.0"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 nav3Core = "1.0.1"
 # The Wear OS watch (wear/, docs/watch-wear.md): its Compose, its tile, and the Data Layer to the phone.
 wearCompose = "1.7.1"
