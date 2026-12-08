@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.runtime.Composable
 import bot.tafs.app.drive.confirms
 import androidx.compose.runtime.LaunchedEffect
