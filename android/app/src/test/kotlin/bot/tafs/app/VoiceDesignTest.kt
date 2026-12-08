@@ -156,6 +156,7 @@ class VoiceDesignTest {
     assertFalse("stopped isn't a result", resultArrived(working, listOf(run(RunResult.State.stopped))))
     assertFalse("done with nothing to show", resultArrived(working, listOf(run(RunResult.State.done, answer = null))))
     assertFalse("done with a blank answer", resultArrived(working, listOf(run(RunResult.State.done, answer = ""))))
+    assertFalse("done with only spaces and a line break", resultArrived(working, listOf(run(RunResult.State.done, answer = "  \n"))))
     val card = bot.tafs.app.kiff.TafResult(bot.tafs.app.kiff.TafResult.Kind.summary, "Inbox", "Three new mails.")
     assertTrue("done with a result card and no answer", resultArrived(working, listOf(run(RunResult.State.done, answer = null).copy(result = card))))
     assertFalse("still working", resultArrived(working, listOf(run(RunResult.State.working))))
@@ -199,7 +200,8 @@ class VoiceDesignTest {
   @Test fun theChatReadsVoiceAvailableAsTafsCloudSendsIt() {
     val thread = KiffClient.json.parseToJsonElement(File("../../contracts/coach-conversation.json").readText()).jsonObject["answer"]!!.jsonObject
     fun read(voice: String?): Boolean? {
-      val body = if (voice == null) thread else JsonObject(thread + ("voice" to KiffClient.json.parseToJsonElement(voice)))
+      // tafs cloud's own answer carries a voice field (here not available, "off"); a read without one is built by taking it out.
+      val body = if (voice == null) JsonObject(thread - "voice") else JsonObject(thread + ("voice" to KiffClient.json.parseToJsonElement(voice)))
       val t = FakeTransport()
       t.answer("GET /v1/tafs/taf_1/conversation", 200, body.toString())
       return kotlinx.coroutines.runBlocking { TafsCloud(t, token = "at_1").conversation("taf_1") }.voice
@@ -207,6 +209,7 @@ class VoiceDesignTest {
     assertEquals(true, read("""{"available":true}"""))
     assertEquals(false, read("""{"available":false,"why":"no_agent"}"""))
     assertNull(read(null))
+    assertEquals("tafs cloud's own Coach answer", false, kotlinx.coroutines.runBlocking { TafsCloud(FakeTransport().apply { answer("GET /v1/tafs/taf_1/conversation", 200, thread.toString()) }, token = "at_1").conversation("taf_1") }.voice)
     // One the app can't read is no Talk, never a guess.
     for (odd in listOf("""{"available":"true"}""", """{}""", "5", """{"available":null}""")) assertEquals(odd, false, read(odd))
   }

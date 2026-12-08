@@ -1,1 +1,0 @@
-- **Android: Home's rows lead with the mascot.** Each taf on Home now shows the mascot with the face for what it's doing: working, waiting for you, or at rest, still in the list, as the voice design draws Home. Other screens keep the taf's coloured initial ([docs/android-app.md](../docs/android-app.md#a-tafs-row)).
