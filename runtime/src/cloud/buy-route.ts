@@ -58,14 +58,23 @@ export interface RouteAnswer {
   refused: Partial<Record<Exclude<Route, "R4">, string>>;
 }
 
-/** The host's verdict for the country, from fresh rows only: unknown with none, the weakest row when the country is uncertain. */
+/**
+ * The host's verdict for the country: unknown with no row, the weakest row when the country is uncertain. A row older than
+ * 90 days, dated in the future (more than a day ahead, for time zones) or with no date it can read counts as unknown, so
+ * it weakens the answer like a missing row, never drops out of it.
+ */
 export function verdictFor(f: Pick<RouteFacts, "host" | "country" | "terms" | "now">): Verdict {
   const host = f.host.trim().toLowerCase();
   const freshFrom = f.now.getTime() - TERMS_FRESH_DAYS * 24 * 3600_000;
-  const rows = f.terms.filter((r) => r.host.trim().toLowerCase() === host && Date.parse(r.read_on) >= freshFrom);
+  const latest = f.now.getTime() + 24 * 3600_000;
+  const rows = f.terms.filter((r) => r.host.trim().toLowerCase() === host);
   const mine = f.country ? rows.filter((r) => r.country.toUpperCase() === f.country!.toUpperCase()) : rows;
   if (!mine.length) return "unknown";
-  return mine.map((r) => r.verdict).reduce((a, b) => (STRENGTH[b] < STRENGTH[a] ? b : a));
+  const read = (r: TermsRow): Verdict => {
+    const at = Date.parse(r.read_on);
+    return Number.isNaN(at) || at < freshFrom || at > latest ? "unknown" : r.verdict;
+  };
+  return mine.map(read).reduce((a, b) => (STRENGTH[b] < STRENGTH[a] ? b : a));
 }
 
 /** The route, and why each stronger one isn't allowed. */
@@ -74,7 +83,9 @@ export function buyRoute(f: RouteFacts): RouteAnswer {
   const drivable = DRIVABLE.has(verdict);
   const terms = verdict === "unknown" ? "shop_terms_unread" : "shop_forbids_agents";
   const why: Record<Exclude<Route, "R4">, string | undefined> = {
-    R1: f.shopApi === true ? undefined : "no_shop_api",
+    // The shop's own MCP or API is its permission under every verdict; the Card still has to cover the purchase, or KIFF
+    // refuses it, so the route given is one the person can finish.
+    R1: f.shopApi !== true ? "no_shop_api" : f.cardCovers !== true ? "card_doesnt_cover" : undefined,
     R2: !drivable ? terms
       : f.robotsAllows !== true ? "robots_disallow"
       : f.botCheckSeen !== false ? "shop_checks_robots"
@@ -89,7 +100,9 @@ export function buyRoute(f: RouteFacts): RouteAnswer {
       : f.chromeOnline !== true ? "no_chrome"
       : undefined,
   };
-  const floor = ORDER.indexOf(f.floor ?? "R1");
+  // A floor that isn't a route (misspelled, or from an older shape) counts as the link: never a step back up.
+  const at = ORDER.indexOf(f.floor ?? "R1");
+  const floor = at < 0 ? ORDER.length - 1 : at;
   const route = ORDER.find((r, i) => i >= floor && (r === "R4" || why[r] === undefined))!;
   const refused: RouteAnswer["refused"] = {};
   for (const r of ORDER.slice(0, ORDER.indexOf(route)) as Array<Exclude<Route, "R4">>) refused[r] = why[r] ?? "stepped_down";

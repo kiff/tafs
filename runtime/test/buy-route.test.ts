@@ -27,6 +27,13 @@ describe("buy_route: the route to buy, from facts", () => {
     expect(verdictFor({ host: "shop-silent.example", country: "IT", terms: TERMS, now: NOW })).toBe("unknown");
     expect(verdictFor({ host: "shop-new.example", country: "DE", terms: TERMS, now: NOW })).toBe("unknown");
     expect(verdictFor({ host: "shop-stale.example", country: "DE", terms: TERMS, now: NOW })).toBe("unknown");
+    // Country uncertain, one fresh silent row and one stale forbids row: the stale row counts as unknown, the weakest.
+    const mixed: TermsRow[] = [{ host: "shop-mixed.example", country: "GB", verdict: "silent", read_on: "2026-11-29" }, { host: "shop-mixed.example", country: "US", verdict: "forbids", read_on: "2026-08-01" }];
+    expect(verdictFor({ host: "shop-mixed.example", terms: mixed, now: NOW })).toBe("unknown");
+    expect(buyRoute({ ...ALL_IN, host: "shop-mixed.example", country: undefined, terms: mixed }).route).toBe("R4");
+    // A row dated in the future, or with no date to read, counts as unknown.
+    expect(verdictFor({ host: "shop-future.example", country: "DE", terms: [{ host: "shop-future.example", country: "DE", verdict: "allows", read_on: "2027-06-01" }], now: NOW })).toBe("unknown");
+    expect(verdictFor({ host: "shop-undated.example", country: "DE", terms: [{ host: "shop-undated.example", country: "DE", verdict: "allows", read_on: "soon" }], now: NOW })).toBe("unknown");
     // A look-alike host is another host.
     expect(verdictFor({ host: "shop-silent.example.evil.example", country: "DE", terms: TERMS, now: NOW })).toBe("unknown");
   });
@@ -35,6 +42,8 @@ describe("buy_route: the route to buy, from facts", () => {
     for (const host of ["shop-silent.example", "shop-forbids.example", "shop-new.example"]) {
       expect(buyRoute({ ...ALL_IN, host, shopApi: true }).route, host).toBe("R1");
     }
+    // Only when the Card covers the purchase, so the route given is one the person can finish.
+    expect(buyRoute({ ...ALL_IN, shopApi: true, cardCovers: false }).refused.R1).toBe("card_doesnt_cover");
   });
 
   it("drives our browser only when every fact allows it, and names the first that doesn't", () => {
@@ -78,5 +87,7 @@ describe("buy_route: the route to buy, from facts", () => {
     expect(buyRoute({ ...ALL_IN, floor: "R3" })).toEqual({ route: "R3", verdict: "silent", refused: { R1: "no_shop_api", R2: "stepped_down" } });
     expect(buyRoute({ ...ALL_IN, shopApi: true, floor: "R2" }).route).toBe("R2");
     expect(buyRoute({ ...ALL_IN, chromeOnline: false, botCheckSeen: true, floor: "R2" }).route).toBe("R4");
+    // A floor that isn't a route counts as the link, never a step back up.
+    expect(buyRoute({ ...ALL_IN, shopApi: true, floor: "R9" as never }).route).toBe("R4");
   });
 });
