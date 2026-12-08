@@ -8,8 +8,8 @@ name: Infra
 # role only under its own boundary, and may never change its own role, a role's
 # trust or a boundary.
 #
-# It never changes the functions' code: infra/aws.sh is given the code tafs-cloud
-# runs now, so code reaches the functions only through the Runtime workflow, with its
+# It never changes the functions' code: infra/aws.sh is given the code the main
+# function runs now, so code reaches the functions only through the Runtime workflow, with its
 # check and its rollback. The settings infra/aws.sh needs are kept from what's live.
 on:
   workflow_dispatch:
@@ -35,10 +35,11 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_INFRA_ROLE }}
           aws-region: eu-west-1
-      - name: The code tafs-cloud runs now
+      - name: The code the main function runs now
         run: |
           set -euo pipefail
-          curl -sfL "$(aws lambda get-function --function-name tafs-cloud --query Code.Location --output text)" -o live.zip
-          unzip -p live.zip commit > live.commit 2>/dev/null && echo "tafs-cloud runs $(cat live.commit)" || echo "tafs-cloud's code names no commit"
+          fn=$(sed -n 's/^FN=//p' infra/aws.sh)
+          curl -sfL "$(aws lambda get-function --function-name "$fn" --query Code.Location --output text)" -o live.zip
+          unzip -p live.zip commit > live.commit 2>/dev/null && echo "it runs $(cat live.commit)" || echo "its code names no commit"
       - name: infra/aws.sh
         run: infra/aws.sh live.zip
