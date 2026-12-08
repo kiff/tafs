@@ -20,7 +20,22 @@ function setup(at = TAP) {
   const seenAccess: unknown[] = [];
   const exportData = vi.fn(async (me: KIFFIdentity, accessOf: () => Promise<Map<string, unknown>>): Promise<ExportData> => {
     seenAccess.push([...await accessOf()]);
-    return { exported_at: "later", account: me.tenantID, person: me.subject, tafs: [{ id: "taf-a", name: "Refunds", notes: [], chats: [{
+    const v = (version: number, at: string, updated_at: string, title: string) =>
+      ({ id: `it_${title.split(" ")[0]}`, kind: "result", key: title, taf: "taf-a", version, fields: { title }, at, updated_at });
+    return { exported_at: "later", account: me.tenantID, person: me.subject, tafs: [{ id: "taf-a", name: "Refunds",
+      notes: [{ name: "style", text: "note before the tap", updated: "2026-12-07T21:30:00Z" }, { name: "tone", text: "note after the tap", updated: "2026-12-07T22:01:00Z" }],
+      items: [
+        { ...v(2, "2026-12-07T20:00:00Z", "2026-12-07T22:02:00Z", "kept version after the tap"), earlier: [v(1, "2026-12-07T20:00:00Z", "2026-12-07T20:00:00Z", "kept version at the tap")] },
+        { ...v(1, "2026-12-07T22:03:00Z", "2026-12-07T22:03:00Z", "new item after the tap"), earlier: [] },
+      ] as never,
+      door_cases: [
+        { id: "c1", door: "d1", app: "email", from: "x@example.com", at: "2026-12-07T21:00:00Z",
+          messages: [{ dir: "in", from: "x@example.com", to: "taf", text: "case before the tap", attachments: 0, at: "2026-12-07T21:00:00Z" },
+            { dir: "out", from: "taf", to: "x@example.com", text: "case reply after the tap", attachments: 0, at: "2026-12-07T22:05:00Z" }],
+          closed: { at: "2026-12-07T22:06:00Z", how: "close" } },
+        { id: "c2", door: "d1", app: "email", from: "y@example.com", at: "2026-12-07T22:07:00Z", messages: [] },
+      ],
+      chats: [{
       session: "s1", kind: "chat", started: "2026-12-07T21:00:00Z", updated: "2026-12-07T22:05:00Z", archived: false,
       messages: [
         { id: "m1", at: "2026-12-07T21:00:00Z", from: "owner", text: "before the tap" },
@@ -75,6 +90,17 @@ describe("Download my data: the job", () => {
     expect(zipped.get("tafs/chats/Refunds.txt")).toContain("before the tap");
     expect(zipped.get("tafs/chats/Refunds.txt")).not.toContain("after the tap");
     expect(zipped.get("README.txt")).toContain(`Exported ${TAP}.`);
+    // Notes, items and cases as they were at the tap too: an item at its version then, nothing first written after it, and
+    // a case's messages and closing after the tap left out.
+    expect(zipped.get("tafs/notes.json")).toContain("note before the tap");
+    expect(zipped.get("tafs/notes.json")).not.toContain("note after the tap");
+    const items = JSON.parse(zipped.get("tafs/items.json")!)["taf-a"].items as Array<{ fields: { title: string }; earlier: unknown[] }>;
+    expect(items.map((i) => i.fields.title)).toEqual(["kept version at the tap"]);
+    expect(items[0]!.earlier).toEqual([]);
+    const cases = JSON.parse(zipped.get("tafs/doors/Refunds.json")!).cases as Array<{ id: string; messages: Array<{ text: string }>; closed?: unknown }>;
+    expect(cases.map((c) => c.id)).toEqual(["c1"]);
+    expect(cases[0]!.messages.map((m) => m.text)).toEqual(["case before the tap"]);
+    expect(cases[0]).not.toHaveProperty("closed");
 
     expect(await dataExportStatus(ana, t.deps)).toEqual({ status: "ready", at: TAP, size: t.puts[0]!.body.length, url: "https://s3.example/get", expires: "2026-12-07T22:11:00Z" });
     expect(t.exportDownload).toHaveBeenCalledWith("t_acme", "u_ana", "exp_1");
@@ -156,6 +182,13 @@ describe("Download my data: the job", () => {
     expect(JSON.stringify(t.logs)).not.toContain("secret words");
     expect(await dataExportStatus(ana, t.deps)).toEqual({ status: "failed", at: TAP });
     expect((await t.store.get(jobKey("t_acme", "u_ana")) as { failed?: string }).failed).toBe("read");
+
+    // Past the cap (kiff/agents' 1 GiB, smaller here): failed as too big, and nothing is handed to kiff/agents.
+    const big = setup();
+    big.deps.maxBytes = 10;
+    await startDataExport(ana, new Map(), big.deps);
+    expect(await runDataExport(big.invoked[0] as never, big.deps)).toEqual({ failed: "too_big" });
+    expect(big.createExport).not.toHaveBeenCalled();
 
     const s = setup();
     s.deps.fetch = (async () => new Response(null, { status: 403 })) as unknown as typeof fetch;

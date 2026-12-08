@@ -98,18 +98,37 @@ export const jobIdKey = (tenant: string, id: string) => `${tenant}#data-export-j
 /** Claimed by the one run a job gets. */
 export const jobRunKey = (tenant: string, id: string) => `${tenant}#data-export-run#${id}`;
 
-/** Only what existed at the tap: chats and messages, notes and items no newer than it. */
+/**
+ * Only what existed at the tap, each as it was then: chats and their messages, notes, door cases and their messages, and
+ * items. An item is its newest version written no later than the tap, with the earlier versions before it; one first
+ * written after the tap isn't there. A case's proposal or closing after the tap is left out with the messages after it.
+ * A time that can't be read is kept, never taken as after the tap.
+ */
 export function asAtTap(data: ExportData, at: string): ExportData {
   const t = Date.parse(at);
   const before = (s: string | undefined) => !s || Number.isNaN(Date.parse(s)) || Date.parse(s) <= t;
+  type Item = NonNullable<ExportData["tafs"][number]["items"]>[number];
+  type Case = NonNullable<ExportData["tafs"][number]["door_cases"]>[number];
+  const itemAt = (i: Omit<Item, "earlier">) => i.updated_at || i.at;
+  const item = (i: Item): Item | undefined => {
+    const { earlier, ...latest } = i;
+    const versions = [...earlier, latest].filter((v) => before(itemAt(v)));
+    const last = versions.pop();
+    return last ? { ...last, earlier: versions } : undefined;
+  };
+  const doorCase = (c: Case): Case => {
+    const { proposal, closed, ...rest } = c;
+    return { ...rest, messages: c.messages.filter((m) => before(m.at)),
+      ...(proposal && before(proposal.at) ? { proposal } : {}), ...(closed && before(closed.at) ? { closed } : {}) };
+  };
   return {
     ...data,
     tafs: data.tafs.map((taf) => ({
       ...taf,
       chats: taf.chats.filter((c) => before(c.started)).map((c) => ({ ...c, messages: c.messages.filter((m) => before(m.at)) })),
       notes: taf.notes.filter((n) => before(n.updated)),
-      ...(taf.items ? { items: taf.items.filter((i) => before((i as { created?: string }).created)) } : {}),
-      ...(taf.door_cases ? { door_cases: taf.door_cases.filter((c) => before((c as { at?: string; created?: string }).created ?? (c as { at?: string }).at)) } : {}),
+      ...(taf.items ? { items: taf.items.map(item).filter((i): i is Item => i !== undefined) } : {}),
+      ...(taf.door_cases ? { door_cases: taf.door_cases.filter((c) => before(c.at)).map(doorCase) } : {}),
     })),
   };
 }

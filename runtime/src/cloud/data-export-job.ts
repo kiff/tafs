@@ -47,6 +47,8 @@ export interface DataExportDeps {
   fetch?: typeof fetch;
   now?: () => Date;
   log?: (line: Record<string, unknown>) => void;
+  /** The cap on one zip: kiff/agents' (DATA_EXPORT_MAX_BYTES) unless a test sets a smaller one. */
+  maxBytes?: number;
 }
 
 /** What the app shows: never the record's access or ids beyond what the person needs. */
@@ -136,7 +138,7 @@ export async function runDataExport(payload: DataExportPayload, deps: DataExport
   } catch {
     return fail("read");
   }
-  if (bytes.length > DATA_EXPORT_MAX_BYTES) return fail("too_big");
+  if (bytes.length > (deps.maxBytes ?? DATA_EXPORT_MAX_BYTES)) return fail("too_big");
   try {
     const sha256 = createHash("sha256").update(bytes).digest("hex");
     const made = await deps.agents.createExport(tenant, subject, { size: bytes.length, sha256 });

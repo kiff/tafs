@@ -7,6 +7,7 @@ const NOW = new Date("2026-10-16T12:00:00Z");
 const PEOPLE = {
   ana: { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"] },
   bo: { tenant_id: "t_acme", subject: "u_bo", api_key: false, capabilities: ["read", "cards.manage"] },
+  key: { tenant_id: "t_acme", subject: "u_ana", api_key: true, agent_id: "rae", capabilities: ["read"] },
 };
 const ANA = { requester: { kind: "member" as const, id: "u_ana" } };
 const BO = { requester: { kind: "member" as const, id: "u_bo" } };
@@ -155,5 +156,16 @@ describe("Download my data: the routes", () => {
     expect(await store.get("t_acme#data-export#u_bo")).toBeUndefined();
     expect((await call(w, "bo", "GET")).body).toEqual({ status: "none" });
     expect((await call(w, "ana", "GET")).body).toMatchObject({ status: "preparing" });
+  });
+
+  it("never answers an agent key, even one naming the person: only a person's own session", async () => {
+    store = memoryCoach(() => NOW);
+    const w = world();
+    for (const method of ["POST", "GET"] as const) {
+      const r = await call(w, "key", method);
+      expect(r.status, method).toBe(403);
+      expect(r.invoked).toEqual([]);
+    }
+    expect(await store.get("t_acme#data-export#u_ana")).toBeUndefined();
   });
 });
