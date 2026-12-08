@@ -3,7 +3,7 @@ import { VoiceCall, type EndReason, type Timing, type ToApp } from "./engine.js"
 import { audioIn, heard, liveSession, liveURL, type LiveConfig } from "./live.js";
 import { fromFar, responses, toFar, type LiveEvent } from "./responses.js";
 import { acceptUpgrade, openSocket, type Frame, type Socket } from "./ws.js";
-import { CallLink, endReasonOf, redeem, Refused, type Endpoints, type Redeemed } from "./tafs.js";
+import { CallLink, endReasonOf, redeem, Refused, UPSTREAM_MS, type Endpoints, type Redeemed } from "./tafs.js";
 
 /**
  * The voice relay: one socket from the app per call, one to Azure Voice Live, and tafs cloud between them.
@@ -22,6 +22,15 @@ export const HELLO_MS = 5000;
 export const VOICE_OPEN_MS = 10000;
 /** The codes a failed opening of Voice Live logs: the session never set up, the relay's token refused, or the socket. */
 const OPEN_CODES = new Set(["voice_session", "voice_auth", "voice_connect"]);
+
+/** The identity's own failure codes (managedIdentityToken): fixed, never a response's text. */
+const IDENTITY_CODE = /^identity_[a-z0-9]{1,20}$/;
+
+/** A promise that gives up after ms with `code`: for a step with no request of its own to cancel. */
+function within<T>(p: Promise<T>, ms: number, code: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([p, new Promise<never>((_, no) => (timer = setTimeout(() => no(new Error(code)), ms)))]).finally(() => clearTimeout(timer));
+}
 /** The longest audio frame either way: 100 ms at 24 kHz, 16-bit, with room to spare. */
 export const MAX_AUDIO = 16 << 10;
 
@@ -69,7 +78,7 @@ export interface RelayDeps {
   /** Codes and counts only. */
   log?(fields: Record<string, string | number>): void;
   /** Tests only: shorter waits. */
-  timing?: Partial<Timing> & { helloMs?: number; checkMs?: number; noAckMs?: number };
+  timing?: Partial<Timing> & { helloMs?: number; checkMs?: number; noAckMs?: number; upstreamMs?: number };
 }
 
 /** Voice Live over Node's own WebSocket client; the token goes in a header, never in the URL. */
@@ -181,11 +190,22 @@ export class RelayCall {
 
   private async begin(ticket: string, voiceSession: string) {
     const f = this.d.fetch ?? fetch;
+    const ms = this.d.timing?.upstreamMs ?? UPSTREAM_MS;
+    // Each step before the call opens says itself in the log, so a call that stops names where.
+    this.log({ event: "hello" });
+    let token: string;
     try {
-      this.call = await redeem(this.d.endpoints, await this.d.relayToken(), ticket, voiceSession, f);
+      token = await within(this.d.relayToken(), ms, "identity_timeout");
     } catch (err) {
-      return this.refuse(err instanceof Refused ? `redeem_${err.status}` : "redeem");
+      return this.refuse(err instanceof Error && IDENTITY_CODE.test(err.message) ? err.message : "identity");
     }
+    if (this.ended) return;
+    try {
+      this.call = await redeem(this.d.endpoints, token, ticket, voiceSession, f, ms);
+    } catch (err) {
+      return this.refuse(err instanceof Refused ? (err.code === "redeem_timeout" ? err.code : `redeem_${err.status}`) : "redeem");
+    }
+    this.log({ event: "redeemed" });
     if (this.ended) return void new CallLink(this.d.endpoints, voiceSession, this.call, this.d.relayToken, f).end("hangup", 0);
     const call = this.call;
     this.link = new CallLink(this.d.endpoints, voiceSession, call, this.d.relayToken, f);
@@ -307,14 +327,20 @@ export function relayServer(d: RelayDeps): http.Server {
 }
 
 /** A managed identity's token on Azure Container Apps, for a resource. */
-export async function managedIdentityToken(resource: string, env = process.env, f: typeof fetch = fetch): Promise<string> {
+export async function managedIdentityToken(resource: string, env = process.env, f: typeof fetch = fetch, ms = UPSTREAM_MS): Promise<string> {
   const endpoint = env.IDENTITY_ENDPOINT, header = env.IDENTITY_HEADER;
   if (!endpoint || !header) throw new Error("no managed identity");
   const url = new URL(endpoint);
   url.searchParams.set("resource", resource);
   url.searchParams.set("api-version", "2019-08-01");
   if (env.AZURE_CLIENT_ID) url.searchParams.set("client_id", env.AZURE_CLIENT_ID);
-  const r = await f(url, { headers: { "x-identity-header": header } });
+  let r: Response;
+  try {
+    r = await f(url, { headers: { "x-identity-header": header }, signal: AbortSignal.timeout(ms) });
+  } catch (err) {
+    if (err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")) throw new Error("identity_timeout");
+    throw new Error("identity_unreachable");
+  }
   if (!r.ok) throw new Error(`identity_${r.status}`);
   const j = (await r.json()) as { access_token?: unknown };
   if (typeof j.access_token !== "string") throw new Error("identity_shape");

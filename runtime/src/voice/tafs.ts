@@ -43,18 +43,29 @@ export class Refused extends Error {
 
 type Fetch = typeof fetch;
 
+/** How long a request the relay makes before a call opens may take: its identity's token, and the ticket's redeem. */
+export const UPSTREAM_MS = 5000;
+
 async function codeOf(r: Response): Promise<{ code: string; words: string }> {
   const j = (await r.json().catch(() => ({}))) as { code?: unknown; error?: unknown };
   return { code: typeof j.code === "string" ? j.code : "", words: forModel(typeof j.error === "string" ? j.error : "", false, 300) };
 }
 
 /** Redeems the app's ticket with the relay's Entra token: the call, and its credential, which never reaches the app. */
-export async function redeem(ep: Endpoints, relayToken: string, ticket: string, voiceSession: string, f: Fetch = fetch): Promise<Redeemed> {
-  const r = await f(`${ep.tafs}/v1/voice/redeem`, {
-    method: "POST",
-    headers: { authorization: `Bearer ${relayToken}`, "content-type": "application/json" },
-    body: JSON.stringify({ ticket, voice_session: voiceSession }),
-  });
+export async function redeem(ep: Endpoints, relayToken: string, ticket: string, voiceSession: string, f: Fetch = fetch, ms = UPSTREAM_MS): Promise<Redeemed> {
+  let r: Response;
+  try {
+    r = await f(`${ep.tafs}/v1/voice/redeem`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${relayToken}`, "content-type": "application/json" },
+      body: JSON.stringify({ ticket, voice_session: voiceSession }),
+      signal: AbortSignal.timeout(ms),
+    });
+  } catch (err) {
+    // A redeem that doesn't answer in time ends the call with its own code, never a socket left waiting.
+    if (err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")) throw new Refused(504, "redeem_timeout");
+    throw err;
+  }
   if (!r.ok) throw new Refused(r.status, (await codeOf(r)).code || "redeem");
   const j = (await r.json()) as Partial<Redeemed>;
   if (typeof j.call !== "string" || typeof j.taf !== "string" || typeof j.credential !== "string" || typeof j.max_seconds !== "number") throw new Refused(502, "redeem_shape");
