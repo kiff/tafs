@@ -3,3 +3,4 @@
 - **Android: Coach's empty chat box says "Ask anything about your tafs",** as on iPhone and iPad, not "Message your taf".
 - **Android: a fingerprint added after sign-in lets the phone approve with no new sign-in.** Check again, or coming back from the phone's settings, registers its approval key with KIFF (docs/approvals.md).
 - **Android: with no fingerprint on the phone, Home and Settings offer Open settings and Check again**, not a Sign in again that would change nothing (docs/android-app.md).
+- **Android: the walkthrough's credits picture shows the sample's line**, "Solo · 260 of 500 credits left this period", as iPhone and iPad do, not "Solo is on", which read as the person's own plan (docs/onboarding.md).
