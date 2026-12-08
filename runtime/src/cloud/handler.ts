@@ -5,7 +5,7 @@ import { checkMisfitSeen } from "./checkseen.js";
 import { anotherConnectionsTool, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, mintCall, redeemTicket, relayCall, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
+import { checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, mintCall, redeemTicket, relayCall, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceFlag, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
 import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
@@ -1477,7 +1477,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     lineForOldIPhones(event, components, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
-    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}) };
+    const voice = await chatVoice(me, taf, access, deps);
+    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}) };
   }
   if (parts.length === 5 && method === "GET" && action === "conversation") {
     // What waits in this chat goes now, if the taf is done in it: only this chat's.
@@ -1489,7 +1490,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     lineForOldIPhones(event, components, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
-    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), ...(await coachLines(me, taf, deps)) };
+    const voice = await chatVoice(me, taf, access, deps);
+    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)) };
   }
   if (parts.length === 4 && method === "GET" && action === "chats") {
     return { chats: await chats(me, taf, deps), delete: deleteWords(langOf(event)) };
@@ -5232,6 +5234,15 @@ interface ExportedChat {
   updated: string;
   archived: boolean;
   messages: Array<{ id: string; at: string; from: "owner" | "taf"; text: string; attachments?: Array<{ name: string; type: string; size: number }> }>;
+}
+
+/**
+ * A taf's chat read says whether Talk can be drawn on it (voice.ts voiceFlag): the same checks the call's start makes
+ * before KIFF, read now. A config that can't be read says off, never a reason the chat fails.
+ */
+async function chatVoice(me: KIFFIdentity, taf: Taf, access: Map<string, Access> | undefined, deps: Deps) {
+  const usable = !access || access.get(taf.kiffAgent)?.use === true;
+  return voiceFlag(voiceDeps(deps), me, taf, taf.job === SETUP_JOB, usable).catch(() => ({ available: false as const, why: "off" as const }));
 }
 
 /**

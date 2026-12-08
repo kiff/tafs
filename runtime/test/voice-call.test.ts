@@ -8,6 +8,7 @@ import { type JsonWebKey, VOICE, VOICE_CALL_HEADER, type VoiceConfig, voiceConse
 import { VOICE_CONSENT, VOICE_CONSENT_SIGNED_SHA256, VOICE_CONSENT_VERSION } from "../src/cloud/voice-consent.js";
 import { VOICE_LANGUAGE_LOW_LINES, VOICE_REFUSAL_LINES } from "../src/cloud/voice-lines.js";
 import { LANGUAGES } from "../src/cloud/words/index.js";
+import KIFF_VOICE from "./fixtures/kiff-voice-session.json" with { type: "json" };
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 // A voice call with a taf: consent A, the call's start, the relay's redemption with its own identity, and the call's
@@ -164,7 +165,7 @@ function world(config: Partial<VoiceConfig> = {}) {
   const end = (c: { call: string; credential: string }, body: unknown) =>
     call("POST", `/v1/voice/calls/${c.call}/end`, { token: relayToken({}, {}, now()), credential: c.credential, body });
   return {
-    agents, store, kiffCalls, call, allow, open, end, voiceConfig, now, holds, sessions, access, failing,
+    agents, store, kiffCalls, call, allow, open, end, voiceConfig, now, holds, sessions, access, failing, tafs,
     holdAnswers: (f: typeof holdAnswer) => { holdAnswer = f; },
     at: (d: Date) => { clock = d; },
     later: (ms: number) => { clock = new Date(clock.getTime() + ms); },
@@ -680,5 +681,55 @@ describe("a call in a language the speech model may not handle well", () => {
     expect(LANGUAGES.filter((l) => voiceLanguageLine(l))).toEqual(["sq", "ka", "bn", "mn", "km", "lo", "tk"]);
     for (const l of LANGUAGES) expect(VOICE_LANGUAGE_LOW_LINES[l]).toBeTruthy();
     expect(Object.keys(VOICE_LANGUAGE_LOW_LINES).sort()).toEqual([...LANGUAGES].sort());
+  });
+});
+
+// The mockup's §7: an app draws Talk on a taf's chat only where a call would start. The chat read says so, from the same
+// checks the call's start makes before KIFF; plan and credits stay KIFF's answer at the tap.
+describe("whether a taf's chat can draw Talk", () => {
+  const voiceOf = async (w: ReturnType<typeof world>, taf: string, voice = true) =>
+    (await w.call("GET", `/v1/tafs/${taf}/conversation`, { token: "ana", voice })).body.voice;
+
+  it("says available on a taf a call would start with, and why not on every other", async () => {
+    const w = world();
+    expect(await voiceOf(w, RAE)).toEqual({ available: true });
+    expect(await voiceOf(w, COACH)).toEqual({ available: false, why: "coach" });
+    w.access.sam = { use: false, oversee: true, manage: false };
+    expect(await voiceOf(w, SAM)).toEqual({ available: false, why: "not_shared" });
+    // An agent KIFF's call session would refuse as invalid_taf: no Talk, rather than a tap that fails.
+    w.access.sam = { use: true, oversee: false, manage: true };
+    w.tafs.held.set(`t_acme#${SAM}`, { ...w.tafs.held.get(`t_acme#${SAM}`)!, kiffAgent: "sam.agent" });
+    w.access["sam.agent"] = { use: true, oversee: false, manage: true };
+    expect(await voiceOf(w, SAM)).toEqual({ available: false, why: "no_agent" });
+    expect(await voiceOf(w, RAE, false)).toEqual({ available: false, why: "off" });
+    expect(await voiceOf(world({ on: false }), RAE)).toEqual({ available: false, why: "off" });
+  });
+});
+
+// A start KIFF can't give a call to says voice_unavailable; the log says which of its answers it was (fixed codes and
+// KIFF's status, never its words), so a refused tap on a phone reads back to one cause.
+describe("why a call's start said voice_unavailable", () => {
+  it("logs one fixed cause for each KIFF answer that gives no call, fed with KIFF's own bodies", async () => {
+    const w = world();
+    await w.allow();
+    const logged: unknown[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((line: unknown) => {
+      if (typeof line === "string" && line.startsWith('{"event":"voice_unavailable"')) logged.push(JSON.parse(line));
+    });
+    try {
+      for (const [status, body] of [[201, KIFF_VOICE.created_without_hold], [400, KIFF_VOICE.invalid_taf], [500, KIFF_VOICE.could_not_hold], [500, KIFF_VOICE.could_not_persist]] as const) {
+        w.mintAnswer(() => new Response(JSON.stringify(body), { status }));
+        expect((await w.call("POST", `/v1/tafs/${RAE}/voice/session`, { token: "ana", body: {} })).body.code).toBe("voice_unavailable");
+      }
+    } finally {
+      spy.mockRestore();
+    }
+    expect(logged).toEqual([
+      { event: "voice_unavailable", why: "no_hold" },
+      { event: "voice_unavailable", why: "kiff_status", status: 400, kiff_code: "invalid_taf" },
+      { event: "voice_unavailable", why: "kiff_status", status: 500 },
+      { event: "voice_unavailable", why: "kiff_status", status: 500 },
+    ]);
+    expect(JSON.stringify(logged)).not.toContain("could not");
   });
 });

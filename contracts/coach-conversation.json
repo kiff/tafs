@@ -313,6 +313,10 @@
       "cache_read_tokens": 0,
       "cost_micro_usd": 1
     },
+    "voice": {
+      "available": false,
+      "why": "off"
+    },
     "coach_lines": [
       {
         "at": "2026-10-16T12:01:10.000Z",

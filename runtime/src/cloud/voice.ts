@@ -168,6 +168,28 @@ async function consentOf(deps: VoiceDeps, me: KIFFIdentity): Promise<ConsentReco
   return (await deps.store.get(keys.consent(me.tenantID, me.subject))) as ConsentRecord | undefined;
 }
 
+/** Why a taf's chat draws no Talk: a fixed code the apps read, never words. */
+export type VoiceWhyNot = "off" | "coach" | "no_agent" | "not_shared";
+
+/** The id shape KIFF's call session takes for a taf and its agent (KIFF refuses any other as invalid_taf). */
+const KIFF_CALL_ID = /^[A-Za-z0-9_-]{1,128}$/;
+
+/**
+ * Whether a call to this taf would start, as far as tafs cloud can tell before the tap, for its chat read: the app draws
+ * Talk only when `available`. Each check is mintChecked's own, in its order, with what the route checks before it: calls on
+ * for the account, never Coach, a KIFF agent of a shape KIFF takes, and the taf shared with the person to use. Consent is
+ * the app's first-use sheet; plan, credits and an open call are KIFF's answer at the tap, in its own words.
+ */
+export async function voiceFlag(deps: VoiceDeps | undefined, me: KIFFIdentity, taf: { id: string; kiffAgent?: string }, coach: boolean, usable: boolean): Promise<{ available: true } | { available: false; why: VoiceWhyNot }> {
+  if (!deps || me.voice) return { available: false, why: "off" };
+  const config = await deps.config();
+  if (!voiceOn(config, me.tenantID) || !config.relayURL || !config.relay) return { available: false, why: "off" };
+  if (coach) return { available: false, why: "coach" };
+  if (!taf.kiffAgent || !KIFF_CALL_ID.test(taf.kiffAgent) || !KIFF_CALL_ID.test(taf.id)) return { available: false, why: "no_agent" };
+  if (!usable) return { available: false, why: "not_shared" };
+  return { available: true };
+}
+
 /** GET /v1/me/voice: whether calls are on for the account, the person's consent, and the words in force. */
 export async function voiceStatus(deps: VoiceDeps, me: KIFFIdentity, lang: string) {
   const [config, consent] = await Promise.all([deps.config(), consentOf(deps, me)]);
@@ -313,6 +335,8 @@ async function mintChecked(deps: VoiceDeps, input: MintInput) {
   const ends = typeof session.expires_at === "string" ? Date.parse(session.expires_at) : Number.NaN;
   const hold = holdOf(session.hold);
   if (!token || Number.isNaN(ends) || !hold) {
+    // Which part KIFF's answer lacked, in the log: fixed codes, never KIFF's words or the token.
+    unavailable(!token ? "no_token" : Number.isNaN(ends) ? "no_expiry" : "no_hold");
     // No hold, no call: it never runs unmetered. A hold made with a session that can't be used is settled at 0.
     if (hold) await settleHold(deps, hold.id, hold.key, 0);
     await deps.store.remove(keys.open(me.tenantID));
@@ -431,7 +455,14 @@ async function kiffVoiceSession(input: MintInput, agent: string, maxSeconds: num
   if (res.status === 409) throw new VoiceRefusal(409, "voice_open", "a voice call is already open on another device; end it first");
   if (res.status === 401) throw new VoiceRefusal(401, "session_ended", "sign in again to start a call");
   if (res.status === 403 && code === "device_session_required") throw new VoiceRefusal(403, "device_session_required", "a voice call starts from the app on a signed-in phone or computer");
+  unavailable("kiff_status", res.status, code);
   throw new VoiceRefusal(502, "voice_unavailable", `KIFF answered ${res.status}`);
+}
+
+/** Why a call's start said voice_unavailable, as one log line: a fixed cause, KIFF's status and its error code (an id-like word), never its message. */
+function unavailable(why: "kiff_status" | "no_token" | "no_expiry" | "no_hold", status?: number, code?: string): void {
+  const kiffCode = code && /^[a-z0-9_]{1,64}$/.test(code) ? code : undefined;
+  console.log(JSON.stringify({ event: "voice_unavailable", why, ...(status ? { status } : {}), ...(kiffCode ? { kiff_code: kiffCode } : {}) }));
 }
 
 const b64urlJSON = (part: string): Record<string, unknown> => {
