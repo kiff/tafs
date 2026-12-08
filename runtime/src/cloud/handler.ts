@@ -20,6 +20,7 @@ import { setupDefinition } from "./setupdef.js";
 import { alertChoices } from "./alert-preferences.js";
 import { apsFor, levelOf, presenceKey, presentUntil } from "./levels.js";
 import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.js";
+import { answered, CHROME_CHOICES_VERSION, chromeChoicesOf, chromeChoicesView, chromeIdOk, keepChromeChoices, parseChoices, widens } from "./chrome-choices.js";
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
 import { type Access, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, type MascotMotion, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readUnsure, relevantNow, stateOf, summary } from "./home.js";
 import { AGENTS_MAX_INPUT, heldCards, improveContext, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
@@ -1059,6 +1060,39 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       }
     }
     return { consent: pageConsentView(await pageConsentOf(deps.coach, me.tenantID, me.subject)) };
+  }
+  if (parts[1] === "me" && parts[2] === "chromes" && ((parts.length === 4 && parts[3] === "choices" && method === "GET") || (parts.length === 5 && parts[4] === "choices" && method === "PUT"))) {
+    // A paired Chrome's choices, kept with the account (chrome-choices.ts, work#604 frame 6).
+    const me = await person(event, deps);
+    if (!deps.coach || !deps.planqueBase) throw new HTTPError(503, "the choices can't be kept here");
+    const read = await accountConnectionsAndChromes(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => undefined);
+    if (!read) throw new HTTPError(502, "planque couldn't list this account's Chromes just now", { code: "chromes_unread" });
+    // Only the account's own Chromes, by planque's ids: a Chrome planque names without one can't be told apart.
+    if (read.chromes && read.chromes.names.length && !read.chromes.ids) throw new HTTPError(503, "planque doesn't name this account's Chromes by id yet", { code: "chromes_unread" });
+    const chromes = read.chromes?.ids ?? [];
+    if (method === "GET") {
+      return { chromes: await Promise.all(chromes.map(async (c) => chromeChoicesView(c, await chromeChoicesOf(deps.coach!, me.tenantID, c.chrome_id)))) };
+    }
+    const id = decodeURIComponent(parts[3] ?? "");
+    const chrome = chromeIdOk(id) ? chromes.find((c) => c.chrome_id === id) : undefined;
+    if (!chrome) throw new HTTPError(404, "no Chrome with that id is paired with this account", { code: "chrome_not_paired" });
+    const asked = parseChoices(parseBody(event));
+    if (asked === "bad") throw new HTTPError(400, "choices: each of refuse_cookies and go_on_after_you, true or false, and after: the record's changed_at, or null");
+    if (asked === "stale") throw new HTTPError(409, "the choices' words changed: read them again", { version: CHROME_CHOICES_VERSION });
+    const before = await chromeChoicesOf(deps.coach, me.tenantID, id);
+    // Only over the record the caller read: a change since (a narrowing, say) refuses an older request, signed or not.
+    if (asked.after !== (before?.changed_at ?? null)) throw new HTTPError(409, "this Chrome's choices changed since they were read: read them again", { code: "choices_changed", chrome: chromeChoicesView(chrome, before) });
+    const { signature, passkey } = signedBy(event);
+    // No signed yes to the current words counts as all off: from there, anything turned on widens.
+    const wider = widens(answered(before) ? before!.choices : undefined, asked.choices);
+    // Turning a choice on widens what runs may do in that Chrome: the approval key, behind the fingerprint, each time.
+    if (wider && !signature && !passkey) throw new HTTPError(403, "turning a choice on needs your fingerprint on the phone", { code: "fingerprint_needed" });
+    if (signature || passkey) {
+      const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
+      await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
+        signed: { method: "PUT", uri, body: rawBody(event), signature, passkey } }, "approval").catch(approvalFailure);
+    }
+    return { chrome: chromeChoicesView(chrome, await keepChromeChoices(deps.coach, me.tenantID, id, before, asked.choices, !!(signature || passkey), nowOf(deps))) };
   }
   if (parts.length === 3 && parts[1] === "me" && parts[2] === "welcome" && (method === "GET" || method === "POST")) {
     // The first-run welcome, once per person (welcome.ts): on their record, so a later sign-in or a new device doesn't

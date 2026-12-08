@@ -66,7 +66,11 @@ function line(s: unknown, max: number): string {
  * The owner's own Chromes, as planque lists them while it offers a taf in one: their names, the only thing said of
  * them. Undefined while planque doesn't offer it, so Coach never offers a taf there.
  */
-export interface AccountChromes { names: string[] }
+export interface AccountChromes {
+  names: string[];
+  /** Each Chrome's planque id beside its name, once planque sends them; absent while it sends names only. */
+  ids?: Array<{ chrome_id: string; name: string }>;
+}
 
 /** At most this many Chromes are named. */
 export const MAX_CHROMES = 10;
@@ -160,6 +164,13 @@ export async function documentConnections(fetchFn: Fetch, base: string, tenant: 
  */
 export interface AccountBrowser { pay: boolean }
 
+/** The Chromes planque lists: their names, and their ids only when every one of them carries a planque id. */
+function chromesOf(rows: Record<string, unknown>[]): AccountChromes {
+  const names = rows.map((c) => line(c && c.name, 40)).filter((n) => n).slice(0, MAX_CHROMES);
+  const ids = rows.map((c) => ({ chrome_id: typeof c?.chrome_id === "string" ? c.chrome_id : "", name: line(c && c.name, 40) }));
+  return { names, ...(rows.length && ids.every((c) => /^chr_[A-Za-z0-9_-]{1,64}$/.test(c.chrome_id)) ? { ids } : {}) };
+}
+
 /**
  * The account's connections and, while planque offers a taf in the owner's Chrome, its paired Chromes; while it offers
  * its hosted browser, whether that pays.
@@ -171,7 +182,7 @@ export async function accountConnectionsAndChromes(fetchFn: Fetch, base: string,
   if (!res.ok) throw new Error(`planque answered ${res.status}`);
   const got = await res.json() as { connections?: unknown; chromes?: unknown; browser?: unknown };
   const chromes = Array.isArray(got.chromes)
-    ? { names: (got.chromes as Record<string, unknown>[]).map((c) => line(c && c.name, 40)).filter((n) => n).slice(0, MAX_CHROMES) }
+    ? chromesOf(got.chromes as Record<string, unknown>[])
     : undefined;
   // Only a pay planque states: anything else reads as a browser that doesn't pay, so no payment rule is ever drafted on a guess.
   const browser = got.browser && typeof got.browser === "object" && !Array.isArray(got.browser)
