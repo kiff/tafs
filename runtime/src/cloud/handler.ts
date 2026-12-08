@@ -26,7 +26,7 @@ import { AGENTS_MAX_INPUT, heldCards, improveContext, type ImprovedTaf as Improv
 import { failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
 import { isoIn, offsetIn } from "./zonetime.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
-import { accountHands, handsOf } from "./hands.js";
+import { accountHands, handsOf, heldSendsOf } from "./hands.js";
 import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards, waitingRuns } from "./coachwaiting.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
 import { ownerMail, replyMail } from "./mail.js";
@@ -2747,8 +2747,28 @@ async function planNeeded(token: string, deps: Deps, lang: Lang): Promise<{ plan
   }
 }
 
+/**
+ * Coach talks before its own Cards (design/coach-talks-first-mockup, the owner's yes on 8 Dec), behind
+ * `TAFS_COACH_TALKS_FIRST`: Coach's first start is its agent alone, a draft with no Cards (KIFF's `no_tools`),
+ * signed by the device's key and never the fingerprint, whose key `POST /v1/setup` claims as ever. Coach then talks at
+ * once: KIFF's gateway shows an agent only the tools a Card of its own covers, so with none it's offered no tafs cloud
+ * tool, and every call to one is refused on the Card. Its tools and Cards come later, as `tools: {state: to_give}`,
+ * under one fingerprint, when its plan first needs one: that submit is a confirmation and is never claimed, so Coach
+ * keeps the one key. On only once KIFF takes a `no_tools` submit without the approval key.
+ */
+function coachTalksFirst(): { start: Record<string, unknown> } {
+  return {
+    start: {
+      state: "to_give", scheme: "kiff.request.v1", agent_id: COACH_AGENT_ID, talks_first: true,
+      requests: [{ id: "draft", method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: COACH_AGENT_ID, label: "Coach", no_tools: true } }],
+    },
+  };
+}
+
 async function coachFirstStart(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<{ start?: Record<string, unknown> }> {
-  if (process.env.TAFS_COACH_START_ONE !== "on" || !me.capabilities.includes("cards.manage")) return {};
+  if (!me.capabilities.includes("cards.manage")) return {};
+  if (process.env.TAFS_COACH_TALKS_FIRST === "on") return coachTalksFirst();
+  if (process.env.TAFS_COACH_START_ONE !== "on") return {};
   const host = event.headers?.host ?? event.headers?.Host;
   const mcp = `${deps.publicURL ?? (host ? `https://${host}` : "")}/v1/mcp`;
   const lang = langOf(event);
@@ -11128,9 +11148,12 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     .sort((a, b) => a.since.localeCompare(b.since));
   // "Your turn" in planque's hosted browser (hands.ts): the hand-overs still waiting, each under its taf, read from
   // planque while it offers them (TAFS_HOSTED_HANDS); a list that can't be read shows none.
-  const yourTurns = process.env.TAFS_HOSTED_HANDS === "on" && deps.planqueBase
-    ? handsOf(await accountHands(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => []), tafs, langOf(event), me.timeZone ?? "UTC", now)
+  const hands = process.env.TAFS_HOSTED_HANDS === "on" && deps.planqueBase
+    ? await accountHands(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [])
     : [];
+  const yourTurns = handsOf(hands, tafs, langOf(event), me.timeZone ?? "UTC", now);
+  // A send the hosted browser held, in the same list from planque, in its own field (hands.ts).
+  const heldSends = heldSendsOf(hands, tafs, langOf(event), me.timeZone ?? "UTC", now);
   // A hosted-browser connection's saved sign-in that needs the owner soon, or stopped and held a run (browser batch 2).
   // Only for the tafs this person manages: Later and Skip need that (needTaf), so a viewer gets no item they can't act on,
   // and none counts in their Needs you.
@@ -11142,8 +11165,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // count what they have, rather than show a number that's short.
   const needsYou = unsure === undefined ? undefined : (() => {
     const parts = { held: kiff.held.filter((h) => (h.kind ?? "hold") !== "card_unit").length, unsure, unit: unitExceptions.length,
-      knocks: lights.filter((l) => l.some((d) => d.knocks > 0)).length, replies: heldReplies.length, steps: yourSteps.length, turns: yourTurns.length, coach: coachWaiting.length, sign_ins: signIns.length };
-    const count = parts.held + parts.unsure + parts.unit + parts.knocks + parts.replies + parts.steps + parts.turns + parts.coach + parts.sign_ins;
+      knocks: lights.filter((l) => l.some((d) => d.knocks > 0)).length, replies: heldReplies.length, steps: yourSteps.length, turns: yourTurns.length, sends: heldSends.length, coach: coachWaiting.length, sign_ins: signIns.length };
+    const count = parts.held + parts.unsure + parts.unit + parts.knocks + parts.replies + parts.steps + parts.turns + parts.sends + parts.coach + parts.sign_ins;
     // Its parts, counts only, so a count the list doesn't show names where it comes from.
     if (count > 0) console.log(JSON.stringify({ event: "needs_you", tenant: me.tenantID, count, ...parts }));
     // In the person's language, as every line of tafs cloud's (docs/api.md, The person's language).
@@ -11153,7 +11176,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   })();
   // Which tafs matter now (docs/api.md, Home): something of theirs in Needs you, or a run or change in the last 24 hours. Worked
   // out here from what Home already read, so the iPad's sidebar and every other app show the same tafs.
-  const stepTafs = new Set([...yourSteps, ...yourTurns, ...signIns].map((s) => s.taf.id));
+  const stepTafs = new Set([...yourSteps, ...yourTurns, ...heldSends, ...signIns].map((s) => s.taf.id));
   const withRelevance = listed.map((v, i) => {
     const t = tafs[i]!;
     const why = relevantNow({ held: (waiting.get(t.kiffAgent) ?? 0) > 0, step: stepTafs.has(t.id), knock: lights[i]!.some((d) => d.knocks > 0),
@@ -11168,7 +11191,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     // How every app moves the mascot, so it changes without an app release.
     look: { mascot_motion: deps.mascotMotion ?? "simple" },
     ...(labels.length ? { labels, labels_words: { all: wordsIn(langOf(event)).labels_all } } : {}), ...(doors.length ? { doors_offered: doors } : {}),
-    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
+    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
 }
 
 /**

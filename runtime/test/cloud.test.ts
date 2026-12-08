@@ -3451,6 +3451,37 @@ describe("Setup (kiff/agents#91)", () => {
     }
   });
 
+  // Coach talks before its own Cards (design/coach-talks-first-mockup, 8 Dec): the first start is Coach's agent alone,
+  // with no Cards and no tools batch, so no fingerprint; its tools and Cards come later, as the first card, and are
+  // never claimed, so Coach keeps one key.
+  it("starts Coach with its agent alone when it talks first, and gives its tools and Cards later as one card, never a second key", async () => {
+    const w = world();
+    const read = async (token = "ana") => (await call(w, "GET", "/v1/setup", { token, headers: { host: "tafs.test" } })).body;
+    process.env.TAFS_COACH_TALKS_FIRST = "on";
+    // Over the one-fingerprint pair, too: talking first wins.
+    process.env.TAFS_COACH_START_ONE = "on";
+    try {
+      const { start } = await read();
+      expect(start).toEqual({
+        state: "to_give", scheme: "kiff.request.v1", agent_id: "setup", talks_first: true,
+        requests: [{ id: "draft", method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: "setup", label: "Coach", no_tools: true } }],
+      });
+      // Nothing for the tools before Coach exists: no batch, no Cards, no fingerprint words.
+      expect(JSON.stringify(start)).not.toMatch(/connections|cards|fingerprint/);
+      expect((await read("viewer")).start).toBeUndefined();
+      // Coach claimed from that draft, as ever: then its tools and Cards are the one card to give, worded by KIFF.
+      expect((await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP })).status).toBe(200);
+      const after = await read();
+      expect(after.start).toBeUndefined();
+      expect(after.tools.state).toBe("to_give");
+      // One key: a second claim, whoever sends a secret, is refused.
+      expect((await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP })).status).toBe(409);
+    } finally {
+      delete process.env.TAFS_COACH_TALKS_FIRST;
+      delete process.env.TAFS_COACH_START_ONE;
+    }
+  });
+
   // Android 76 check, finding 1: an account that has Coach and misses its tools gave them in two fingerprints, the batch
   // then the Cards. With TAFS_COACH_START_ONE, the pair comes together, as a first start's; and a row that asks again
   // only for new tools' Cards says why.
@@ -11383,6 +11414,25 @@ describe("Your turn in the hosted browser", () => {
     expect(body.your_turns).toEqual([expect.objectContaining({
       grant: "g_web", hand: "hd_1", site: "shop.example.com", ask: "Accept the cookie wall", taf: { id: RAE, name: "Rae" },
       words: { title: "Your turn on shop.example.com", ask: "“Accept the cookie wall”", until: expect.stringMatching(/^Open until \d\d:\d\d$/), open: "Open", not_now: "Not now" } })]);
+    expect(body.needs_you.count).toBeGreaterThanOrEqual(1);
+    expect(body.tafs.find((t: { id: string }) => t.id === RAE)).toMatchObject({ relevant_now: true });
+  });
+
+  it("lists a held send apart from the Your turn hand-overs, counted in Needs you", async () => {
+    process.env.TAFS_HOSTED_HANDS = "on";
+    const w = world();
+    w.now = AT;
+    const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
+    const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
+      if (!url.endsWith("/hands")) return new Response(JSON.stringify({ connections: [] }), { status: 200 });
+      return new Response(JSON.stringify({ hands: [{ grant: "g_web", agent: rae.kiffAgent, hand: "hd_send", kind: "send", site: "shop.example.com",
+        origin: "https://api.shop.example.com", to: "api.shop.example.com", since: "2026-11-28T05:28:00Z", expires: "2026-11-28T05:38:00Z" }] }), { status: 200 });
+    }) as Deps["fetch"] };
+    const body = await home(deps);
+    expect(body.your_turns).toBeUndefined();
+    expect(body.held_sends).toEqual([expect.objectContaining({ hand: "hd_send", kind: "send", to: "api.shop.example.com", taf: { id: RAE, name: "Rae" },
+      words: expect.objectContaining({ title: "Send this to api.shop.example.com?", open: "Open", not_now: "Not now" }) })]);
     expect(body.needs_you.count).toBeGreaterThanOrEqual(1);
     expect(body.tafs.find((t: { id: string }) => t.id === RAE)).toMatchObject({ relevant_now: true });
   });

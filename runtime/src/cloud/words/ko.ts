@@ -32,6 +32,12 @@ export const ko: Words = {
   your_turn_until: (hm: string) => `${hm}까지 열려 있어요`,
   your_turn_open: "열기",
   your_turn_not_now: "나중에",
+  held_send_title: (site: string) => `${site}에 이것을 보낼까요?`,
+  held_send_line: "페이지가 그곳에 무언가를 보내려고 했어요. KIFF가 보류해 두었어요. 아직 아무것도 나가지 않았어요.",
+  held_send_until: (hm: string) => `${hm}까지 기다리는 중`,
+  held_send_not_shown_title: (site: string) => `${site}에 보내지 않았어요`,
+  held_send_not_shown_line: "페이지가 KIFF가 보여 드릴 수 없는 것을 보내려고 해서 보내지 않았어요. taf에게 알려요.",
+  held_send_ok: "확인",
   // KIFF's spending windows: `each` ends a limit ("€300 a day"), `now` names its use so far ("€40 used today").
   window_words: {
     calendar_day: { each: "하루", now: "오늘" },

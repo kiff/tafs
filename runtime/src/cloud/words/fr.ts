@@ -32,6 +32,12 @@ export const fr: Words = {
   your_turn_until: (hm: string) => `Ouvert jusqu’à ${hm}`,
   your_turn_open: "Ouvrir",
   your_turn_not_now: "Pas maintenant",
+  held_send_title: (site: string) => `Envoyer ceci à ${site} ?`,
+  held_send_line: "La page voulait envoyer quelque chose là-bas. KIFF l'a retenu : rien n'est encore parti.",
+  held_send_until: (hm: string) => `En attente jusqu'à ${hm}`,
+  held_send_not_shown_title: (site: string) => `Non envoyé à ${site}`,
+  held_send_not_shown_line: "La page voulait envoyer quelque chose que KIFF ne peut pas vous montrer, donc rien n'a été envoyé. Le taf en est informé.",
+  held_send_ok: "OK",
   // KIFF's spending windows: `each` ends a limit ("€300 a day"), `now` names its use so far ("€40 used today").
   window_words: {
     calendar_day: { each: "par jour", now: "aujourd'hui" },
