@@ -7,6 +7,12 @@ extension AppModel {
     /// How often a preparing download is read again while its row is on screen.
     nonisolated static let dataExportPoll: UInt64 = 5_000_000_000
 
+    /// Where the downloaded zip goes: inside `exportedFiles`, which sign-out removes.
+    static var dataExportFiles: URL { exportedFiles.appendingPathComponent("data", isDirectory: true) }
+
+    /// The session for the zip: it follows no redirect.
+    nonisolated static let exportSession = URLSession(configuration: .ephemeral, delegate: NoRedirects(), delegateQueue: nil)
+
     /// Whether this person also gets the account's part (KIFF's `account.export`, as KIFF's own export).
     var exportsAccount: Bool { Self.allows(kiffAccount?.capabilities, "account.export") }
 
@@ -57,15 +63,27 @@ extension AppModel {
         await loadDataExport()
         guard gen == accountGeneration, let link = dataExport?.url else { return (nil, Words.Export.downloadFailed) }
         do {
-            let (temp, response) = try await URLSession.shared.download(from: link)
+            // Only the link tafs cloud gave: a redirect isn't followed (as Android's fetch), so it never leaves https.
+            let (temp, response) = try await Self.exportSession.download(from: link)
             guard (response as? HTTPURLResponse)?.statusCode == 200 else { return (nil, Words.Export.downloadFailed) }
             let day = ISO8601DateFormatter.string(from: Date(), timeZone: .current, formatOptions: [.withFullDate])
-            let named = FileManager.default.temporaryDirectory.appendingPathComponent("tafs-data-\(day).zip")
+            // Under the export folder, which both sign-outs remove (`removeOpenedFiles`): the person's data never stays
+            // on the phone after them.
+            try FileManager.default.createDirectory(at: Self.dataExportFiles, withIntermediateDirectories: true)
+            let named = Self.dataExportFiles.appendingPathComponent("tafs-data-\(day).zip")
             try? FileManager.default.removeItem(at: named)
             try FileManager.default.moveItem(at: temp, to: named)
             return (named, nil)
         } catch {
             return (nil, Words.Export.downloadFailed)
         }
+    }
+}
+
+/// Refuses every redirect: the download comes from the one link tafs cloud gave, or not at all.
+final class NoRedirects: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
     }
 }

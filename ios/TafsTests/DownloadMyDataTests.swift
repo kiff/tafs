@@ -91,8 +91,21 @@ final class DownloadMyDataTests: XCTestCase {
         let goes = try XCTUnwrap(delete.range(of: "Section(Words.Settings.DeleteAccount.whatGoes)"))
         XCTAssertLessThan(first.lowerBound, goes.lowerBound, "first in Delete account, above what goes")
         let model = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel+DataExport.swift"), encoding: .utf8)
-        XCTAssertTrue(model.contains("URLSession.shared.download(from: link)"), "streamed to a file")
+        XCTAssertTrue(model.contains("try await Self.exportSession.download(from: link)"), "streamed to a file")
+        XCTAssertTrue(model.contains("completionHandler(nil)"), "no redirect is followed")
         let app = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/App/AppModel.swift"), encoding: .utf8)
         XCTAssertEqual(app.components(separatedBy: "dataExport = nil; dataExportOn = false;").count - 1, 2, "both sign-outs forget it")
+    }
+
+    /// The zip lives under the export folder, so a sign-out (`removeOpenedFiles`) leaves no `tafs-data-*.zip` behind.
+    func testSignOutLeavesNoDownloadedZip() throws {
+        XCTAssertTrue(AppModel.dataExportFiles.path.hasPrefix(AppModel.exportedFiles.path))
+        try FileManager.default.createDirectory(at: AppModel.dataExportFiles, withIntermediateDirectories: true)
+        let zip = AppModel.dataExportFiles.appendingPathComponent("tafs-data-2026-12-08.zip")
+        try Data("PK".utf8).write(to: zip)
+        AppModel.removeOpenedFiles()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: zip.path))
+        let left = (try? FileManager.default.contentsOfDirectory(atPath: FileManager.default.temporaryDirectory.path)) ?? []
+        XCTAssertFalse(left.contains { $0.hasPrefix("tafs-data-") })
     }
 }
