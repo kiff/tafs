@@ -79,7 +79,7 @@ final class ProductPicksTests: XCTestCase {
         XCTAssertEqual(try item(s).preview, .unknown)
     }
 
-    /// The card draws the picks with the shop's earlier price in legal-i18n's words, and no buy button.
+    /// The card draws the picks with the shop's earlier price in the shared words, and no buy button.
     func testTheCardDrawsThePicksWithNoBuyButton() throws {
         let views = try String(contentsOf: Self.repo.appendingPathComponent("ios/Tafs/Views/TafItemViews.swift"), encoding: .utf8)
         let start = try XCTUnwrap(views.range(of: "case .products(let picks, let how):"))
@@ -88,5 +88,6 @@ final class ProductPicksTests: XCTestCase {
         XCTAssertTrue(branch.contains("Words.Commerce.priceWas(price: was)"))
         XCTAssertTrue(branch.contains("Words.Commerce.priceFrom(price: pick.price)"))
         XCTAssertFalse(branch.contains("Button"), "no pick buys")
+        XCTAssertTrue(branch.contains(##"Text(verbatim: "#\(rank)")"##), "the rank, as frame 2 numbers the picks")
     }
 }
