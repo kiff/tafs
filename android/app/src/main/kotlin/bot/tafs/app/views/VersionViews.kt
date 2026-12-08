@@ -1,6 +1,5 @@
 package bot.tafs.app.views
 
-import bot.tafs.app.design.inScreenDirection
 import bot.tafs.app.design.forward
 import bot.tafs.app.design.tapping
 import bot.tafs.app.model.Words
@@ -24,7 +23,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Text
+import bot.tafs.app.design.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -513,7 +512,7 @@ internal fun draftCardsShown(draft: AgentDraft): List<DraftCardShown> {
 private fun NewCards(lines: List<String>) {
   Panel {
     Eyebrow(Words.Version.newCard)
-    lines.forEach { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink).inScreenDirection()) }
+    lines.forEach { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink)) }
   }
 }
 
@@ -523,7 +522,7 @@ private fun Retired(card: DraftRetired) {
   Panel {
     Eyebrow(Words.Version.removesCard)
     card.current?.lines.orEmpty().forEach { Text(it, style = scaled(14, color = Theme.soft).copy(textDecoration = TextDecoration.LineThrough)) }
-    Text(Words.Version.cantAnyMore, style = scaled(12, color = Theme.dim).inScreenDirection())
+    Text(Words.Version.cantAnyMore, style = scaled(12, color = Theme.dim))
   }
 }
 
@@ -535,17 +534,17 @@ private fun CardView(card: DraftCard, lines: List<String>) {
       // Re-issued as it is: its terms once, not a now and after.
       card.isUnchanged -> {
         Eyebrow(Words.Version.unchanged)
-        lines.forEach { Text(it, style = scaled(14, color = Theme.soft).inScreenDirection()) }
+        lines.forEach { Text(it, style = scaled(14, color = Theme.soft)) }
       }
       card.current != null -> {
         Eyebrow(Words.Version.changesCard)
-        Text(Words.Version.now, style = scaled(12, FontWeight.SemiBold, Theme.dim).inScreenDirection())
-        card.current.lines.forEach { Text(it, style = scaled(14, color = Theme.soft).inScreenDirection()) }
-        Text(Words.Version.after, style = scaled(12, FontWeight.SemiBold, Theme.dim).inScreenDirection())
+        Text(Words.Version.now, style = scaled(12, FontWeight.SemiBold, Theme.dim))
+        card.current.lines.forEach { Text(it, style = scaled(14, color = Theme.soft)) }
+        Text(Words.Version.after, style = scaled(12, FontWeight.SemiBold, Theme.dim))
       }
       else -> Eyebrow(Words.Version.newCard)
     }
-    if (!card.isUnchanged) lines.forEach { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink).inScreenDirection()) }
+    if (!card.isUnchanged) lines.forEach { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink)) }
   }
 }
 
