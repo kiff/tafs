@@ -45,7 +45,7 @@ export function readmeLang(job: Pick<DataExportJob, "lang">): Lang {
 
 /** tafs cloud's part of the download, as the zip's files, from a person's exportData; README.txt in `lang`. */
 export function exportEntries(data: ExportData, readable: (data: ExportData) => string, lang: Lang = "en", planque?: PlanqueParts): ZipEntry[] {
-  const theirs = planque ? planqueEntries(planque) : undefined;
+  const theirs = planque ? planqueEntries(planque, lang) : undefined;
   const readme = readmeText(lang, data.exported_at) + (theirs?.readme.length ? `\n${theirs.readme.join("\n")}\n` : "");
   const out: ZipEntry[] = [{ name: "README.txt", data: readme }];
   const used = new Map<string, number>();
@@ -92,31 +92,21 @@ export interface PlanqueParts {
 }
 
 /**
- * README.txt's lines for planque's part, in English until their words are written in every language (as tafs cloud's own
- * part was at first). What each file holds, and what isn't there and why.
+ * planque's files and README.txt's lines for them, in the language of the tap (`export_readme`, as readmeText): each
+ * file's path in code and what it holds in words, then what isn't there and why. A picture's file is its step, made safe
+ * for a path.
  */
-export const PLANQUE_README_EN = {
-  mine: "planque/approvals.json   the connections and triggers you approved, as planque keeps your signed approvals",
-  account: "planque/account.json   the account's connections and triggers, with what planque did for each (no call's arguments or answer)",
-  pictures: "planque/pictures/   the pictures the agent took in your Chrome, kept 30 days",
-  mine_unsigned: "Your approvals at planque aren't in this download: your phone didn't sign for them. Ask for the download again from the app.",
-  mine_unread: "Your approvals at planque aren't in this download: planque couldn't be read in time. Ask for the download again.",
-  account_unread: "The account's record at planque isn't in this download: planque couldn't be read in time. Ask for the download again.",
-  pictures_unread: "Some of the pictures couldn't be read, and aren't in this download.",
-  pictures_truncated: "Only the newest pictures are in this download; the account's record lists every one.",
-} as const;
-
-/** planque's files and README.txt's lines for them. A picture's file is its step, made safe for a path. */
-export function planqueEntries(parts: PlanqueParts): { files: ZipEntry[]; readme: string[] } {
+export function planqueEntries(parts: PlanqueParts, lang: Lang = "en"): { files: ZipEntry[]; readme: string[] } {
+  const w = wordsIn(lang).export_readme;
   const files: ZipEntry[] = [];
   const readme: string[] = [];
-  if (parts.mine !== undefined) { files.push({ name: "planque/approvals.json", data: JSON.stringify(parts.mine, null, 2) }); readme.push(PLANQUE_README_EN.mine); }
-  if (parts.account !== undefined) { files.push({ name: "planque/account.json", data: JSON.stringify(parts.account, null, 2) }); readme.push(PLANQUE_README_EN.account); }
+  if (parts.mine !== undefined) { files.push({ name: "planque/approvals.json", data: JSON.stringify(parts.mine, null, 2) }); readme.push(`planque/approvals.json   ${w.planque_mine}`); }
+  if (parts.account !== undefined) { files.push({ name: "planque/account.json", data: JSON.stringify(parts.account, null, 2) }); readme.push(`planque/account.json   ${w.planque_account}`); }
   if (parts.pictures.length) {
-    readme.push(PLANQUE_README_EN.pictures);
+    readme.push(`planque/pictures/   ${w.planque_pictures}`);
     for (const p of parts.pictures) files.push({ name: `planque/pictures/${fileNameOf(p.step)}.webp`, data: p.data });
   }
-  if (parts.leftOut.length) readme.push("", ...parts.leftOut.map((why) => PLANQUE_README_EN[why]));
+  if (parts.leftOut.length) readme.push("", ...parts.leftOut.map((why) => w[why]));
   return { files, readme };
 }
 

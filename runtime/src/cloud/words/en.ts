@@ -1404,6 +1404,15 @@ export const en = {
     not_in: "Not in this download: keys, tokens and secrets; the files attached in chats (each chat lists their names); what a chat only read, kept encrypted and used for at most four hours, then deleted within a few days; service logs, kept 30 days; and the AI provider's own copy, deleted within 30 days unless it's flagged under its usage rules or the law requires keeping it (see kiff.dev/subprocessors).",
     contact: "For anything not in this download, write to the privacy contact on kiff.dev/privacy.",
     exported: "Exported {at}.",
+    // planque's part (data-export.ts planqueEntries): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "the connections and triggers you approved, as planque keeps your signed approvals",
+    planque_account: "the account's connections and triggers, with what planque did for each (no call's arguments or answer)",
+    planque_pictures: "the pictures the agent took in your Chrome, kept 30 days",
+    mine_unsigned: "Your approvals at planque aren't in this download: your phone didn't sign for them. Ask for the download again from the app.",
+    mine_unread: "Your approvals at planque aren't in this download: planque couldn't be read in time. Ask for the download again.",
+    account_unread: "The account's record at planque isn't in this download: planque couldn't be read in time. Ask for the download again.",
+    pictures_unread: "Some of the pictures couldn't be read, and aren't in this download.",
+    pictures_truncated: "Only the newest pictures are in this download; the account's record lists every one.",
   },
 };
 
