@@ -3,6 +3,6 @@ Wat tafs doet:
 • Elk taf werkt met een Card die jij ondertekent. Alles wat groot is, wacht op jouw ja, met je vingerafdruk of gezicht.
 • Stilzetten stopt één taf, of allemaal.
 Nieuw:
-• Een nieuw taf dat op zijn Card wacht, staat niet meer als ingetrokken.
-• Arabisch, Hebreeuws en Urdu lezen overal van rechts naar links.
-• Duidelijkere woorden over je Chrome.
+• Mijn gegevens downloaden, in Account: je chats, notities en meer in één bestand.
+• Een trage vingerafdruk laat een goedkeuring niet meer mislukken.
+• Praten verschijnt alleen waar een gesprek kan starten.
