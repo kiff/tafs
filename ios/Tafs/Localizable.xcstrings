@@ -242402,6 +242402,2636 @@
         }
       }
     },
+    "commerce.compare.delivery": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التوصيل"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çatdırılma"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доставка"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ডেলিভারি"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lliurament"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doručení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lieferung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delivery"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envío"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarne"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Livraison"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "משלוח"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डिलीवरी"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dostava"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szállítás"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Առաքում"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengiriman"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consegna"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配送"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მიწოდება"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការដឹកជញ្ជូន"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "배송"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການຈັດສົ່ງ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pristatymas"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piegāde"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Испорака"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хүргэлт"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डेलिभरी"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Levering"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dostawa"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrega"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrega"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Livrare"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doručenie"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dostava"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dërgesa"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dostava"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การจัดส่ง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eltip bermek"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teslimat"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ڈیلیوری"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giao hàng"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "配送"
+          }
+        }
+      }
+    },
+    "commerce.compare.price": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السعر"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qiymət"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цена"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "দাম"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preu"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cena"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preis"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Price"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precio"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hind"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prix"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מחיר"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कीमत"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cijena"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ár"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Գին"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harga"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prezzo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "価格"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ფასი"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "តម្លៃ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가격"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ລາຄາ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaina"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cena"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цена"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үнэ"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मूल्य"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prijs"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cena"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preço"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preço"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preț"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cena"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cena"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çmimi"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cena"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ราคา"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bahasy"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiyat"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قیمت"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giá"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "價格"
+          }
+        }
+      }
+    },
+    "commerce.compare.returns": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإرجاع"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qaytarma"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Връщане"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ফেরত"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devolucions"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vrácení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rückgabe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Returns"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devoluciones"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tagastamine"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retours"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החזרות"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वापसी"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Povrati"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visszaküldés"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Վերադարձ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengembalian"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返品"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაბრუნება"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការប្រគល់ត្រឡប់"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "반품"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການສົ່ງຄືນ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grąžinimas"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atgriešana"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Враќање"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Буцаалт"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फिर्ता"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retourneren"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwroty"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devoluções"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devoluções"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Returnări"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vrátenie"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vračila"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kthimet"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Povraćaj"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การคืนสินค้า"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yzyna gaýtarmak"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İade"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "واپسی"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đổi trả"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退貨"
+          }
+        }
+      }
+    },
+    "commerce.compare.shop": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المتجر"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mağaza"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Магазин"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "দোকান"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Botiga"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obchod"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shop"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shop"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tienda"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pood"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boutique"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "חנות"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दुकान"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trgovina"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bolt"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Խանութ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toko"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Negozio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ショップ"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაღაზია"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ហាង"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "쇼핑몰"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຮ້ານ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parduotuvė"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veikals"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продавница"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дэлгүүр"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पसल"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Winkel"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sklep"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loja"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loja"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magazin"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obchod"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trgovina"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dyqani"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prodavnica"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ร้าน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dükan"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mağaza"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دکان"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cửa hàng"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "商店"
+          }
+        }
+      }
+    },
+    "commerce.found": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النتائج: %1$@"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nəticə"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Резултати: %1$@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ফলাফল: %1$@"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultats: %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výsledky: %1$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ gefunden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ found"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultados: %1$@"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tulemusi: %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résultats : %1$@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "תוצאות: %1$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नतीजे: %1$@"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rezultati: %1$@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Találatok: %1$@"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Արդյունքներ՝ %1$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ hasil"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Risultati: %1$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 件"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შედეგები: %1$@"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "លទ្ធផល៖ %1$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@개"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຜົນ %1$@ ລາຍການ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rezultatai: %1$@"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rezultāti: %1$@"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Резултати: %1$@"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Илэрц: %1$@"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नतिजा: %1$@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ gevonden"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyniki: %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultados: %1$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultados: %1$@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rezultate: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výsledky: %1$@"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rezultati: %1$@"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rezultate: %1$@"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rezultati: %1$@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ผลลัพธ์ %1$@ รายการ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ netije"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sonuç"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نتائج: %1$@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ kết quả"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 項"
+          }
+        }
+      }
+    },
+    "commerce.no_answer": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يرد في الوقت المناسب"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaxtında cavab vermədi"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не отговори навреме"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সময়মতো উত্তর দেয়নি"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No ha respost a temps"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neodpověděl včas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine rechtzeitige Antwort"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Didn't answer in time"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No respondió a tiempo"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ei vastanud õigel ajal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de réponse à temps"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ענתה בזמן"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "समय पर जवाब नहीं दिया"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nije odgovorio na vrijeme"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nem válaszolt időben"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ժամանակին չպատասխանեց"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak menjawab tepat waktu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna risposta in tempo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "時間内に回答なし"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დროულად არ უპასუხა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មិនបានឆ្លើយតបទាន់ពេល"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제때 응답하지 않음"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຕອບກັບບໍ່ທັນເວລາ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neatsakė laiku"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neatbildēja laikus"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не одговори навреме"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цагтаа хариу өгөөгүй"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "समयमै जवाफ दिएन"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niet op tijd geantwoord"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brak odpowiedzi na czas"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não respondeu a tempo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não respondeu a tempo"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu a răspuns la timp"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neodpovedal včas"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ni odgovoril pravočasno"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuk u përgjigj në kohë"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nije odgovorio na vreme"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตอบกลับไม่ทันเวลา"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wagtynda jogap bermedi"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamanında yanıt vermedi"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقت پر جواب نہیں دیا"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không trả lời kịp"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未及時回覆"
+          }
+        }
+      }
+    },
+    "commerce.not_stated": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يذكره المتجر"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mağaza bunu göstərməyib"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Магазинът не го посочва"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "দোকান জানায়নি"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La botiga no ho indica"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obchod neuvádí"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vom Shop nicht angegeben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not stated by the shop"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tienda no lo indica"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pood ei ole seda märkinud"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non indiqué par la boutique"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החנות לא ציינה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दुकान ने नहीं बताया"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trgovina to ne navodi"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bolt nem adja meg"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Խանութը չի նշել"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak disebutkan oleh toko"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non indicato dal negozio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ショップの記載なし"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაღაზიას არ აქვს მითითებული"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ហាងមិនបានបញ្ជាក់"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "쇼핑몰에 표시되지 않음"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຮ້ານບໍ່ໄດ້ລະບຸ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parduotuvė to nenurodo"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veikals to nenorāda"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продавницата не го наведува"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дэлгүүр заагаагүй"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पसलले उल्लेख गरेको छैन"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niet vermeld door de winkel"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sklep tego nie podaje"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não indicado pela loja"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não informado pela loja"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nespecificat de magazin"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obchod neuvádza"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trgovina tega ne navaja"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dyqani nuk e tregon"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prodavnica to ne navodi"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ร้านไม่ได้ระบุ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dükan muny görkezmändir"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mağaza belirtmemiş"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دکان نے نہیں بتایا"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cửa hàng không nêu"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "商店未說明"
+          }
+        }
+      }
+    },
+    "commerce.pay_in_chrome.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صفحة الدفع مفتوحة ومعبّأة في Chrome لديك. سترى هناك شروط المتجر وتدفع ببطاقتك. يتابع taf فور إتمامك الدفع."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödəniş səhifəsi Chrome-unuzda açıqdır və doldurulub. Mağazanın şərtlərini orada görəcək və öz kartınızla ödəyəcəksiniz. Ödədikdən sonra taf davam edir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плащането е отворено и попълнено във вашия Chrome. Там ще видите условията на магазина и ще платите със собствената си карта. taf продължава, щом платите."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "চেকআউট আপনার Chrome-এ খোলা ও পূরণ করা আছে। সেখানে আপনি দোকানের শর্তাবলি দেখবেন এবং নিজের কার্ড দিয়ে পেমেন্ট করবেন। আপনি পেমেন্ট করলেই taf এগিয়ে যায়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El pagament és obert i emplenat al teu Chrome. Hi veuràs les condicions de la botiga i pagaràs amb la teva targeta. El taf continua quan hagis pagat."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokladna je otevřená a vyplněná ve vašem Chromu. Uvidíte tam podmínky obchodu a zaplatíte vlastní kartou. taf pokračuje, jakmile zaplatíte."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Kasse ist in deinem Chrome geöffnet und ausgefüllt. Dort siehst du die Bedingungen des Shops und bezahlst mit deiner eigenen Karte. Der taf macht weiter, sobald du bezahlt hast."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The checkout is open and filled in your Chrome. You'll see the shop's terms there and pay with your own card. The taf carries on once you've paid."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El pago está abierto y rellenado en tu Chrome. Allí verás las condiciones de la tienda y pagarás con tu propia tarjeta. El taf sigue en cuanto hayas pagado."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kassa on sinu Chrome'is avatud ja täidetud. Seal näed poe tingimusi ja maksad oma kaardiga. taf jätkab, kui oled maksnud."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page de paiement est ouverte et remplie dans votre Chrome. Vous y verrez les conditions de la boutique et paierez avec votre propre carte. Le taf reprend une fois que vous avez payé."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "דף התשלום פתוח וממולא ב-Chrome שלך. שם יוצגו תנאי החנות, והתשלום יהיה בכרטיס שלך. ה-taf ממשיך ברגע שהתשלום בוצע."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चेकआउट आपके Chrome में खुला है और भरा हुआ है। वहाँ आप दुकान की शर्तें देखेंगे और अपने कार्ड से भुगतान करेंगे। आपके भुगतान करते ही taf आगे बढ़ता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blagajna je otvorena i ispunjena u vašem Chromeu. Tamo ćete vidjeti uvjete trgovine i platiti vlastitom karticom. taf nastavlja čim platite."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A pénztár meg van nyitva és ki van töltve a Chrome-odban. Ott látod a bolt feltételeit, és a saját kártyáddal fizetsz. A taf folytatja, amint fizettél."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Վճարման էջը բաց է և լրացված ձեր Chrome-ում։ Այնտեղ կտեսնեք խանութի պայմանները և կվճարեք ձեր սեփական քարտով։ taf-ը շարունակում է, երբ վճարեք։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halaman pembayaran sudah terbuka dan terisi di Chrome Anda. Di sana Anda akan melihat ketentuan toko dan membayar dengan kartu Anda sendiri. taf melanjutkan begitu Anda sudah membayar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cassa è aperta e compilata nel tuo Chrome. Lì vedrai le condizioni del negozio e pagherai con la tua carta. Il taf prosegue appena hai pagato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お使いの Chrome で購入手続きのページが開き、入力済みです。そこでショップの規約を確認し、ご自身のカードでお支払いください。お支払いが済むと taf が続きを進めます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გადახდის გვერდი გახსნილი და შევსებულია თქვენს Chrome-ში. იქ ნახავთ მაღაზიის პირობებს და გადაიხდით საკუთარი ბარათით. taf გააგრძელებს, როგორც კი გადაიხდით."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ទំព័របង់ប្រាក់បានបើក និងបំពេញរួចក្នុង Chrome របស់អ្នក។ អ្នកនឹងឃើញលក្ខខណ្ឌរបស់ហាងនៅទីនោះ ហើយបង់ដោយកាតផ្ទាល់ខ្លួន។ taf បន្តភ្លាមៗពេលអ្នកបង់រួច។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome에서 결제 페이지가 열려 있고 입력이 끝났습니다. 그곳에서 쇼핑몰 약관을 확인하고 본인 카드로 결제하세요. 결제가 끝나면 taf가 이어서 진행합니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ໜ້າຈ່າຍເງິນເປີດ ແລະ ຕື່ມໄວ້ແລ້ວໃນ Chrome ຂອງທ່ານ. ທ່ານຈະເຫັນເງື່ອນໄຂຂອງຮ້ານຢູ່ທີ່ນັ້ນ ແລະ ຈ່າຍດ້ວຍບັດຂອງທ່ານເອງ. taf ຈະເຮັດຕໍ່ເມື່ອທ່ານຈ່າຍແລ້ວ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apmokėjimas atidarytas ir užpildytas jūsų Chrome. Ten matysite parduotuvės sąlygas ir sumokėsite savo kortele. taf tęsia, kai tik sumokėsite."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kase ir atvērta un aizpildīta tavā Chrome. Tur redzēsi veikala noteikumus un maksāsi ar savu karti. taf turpina, tiklīdz maksājums ir veikts."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наплатата е отворена и пополнета во твојот Chrome. Таму ќе ги видиш условите на продавницата и ќе платиш со својата картичка. taf продолжува штом ќе платиш."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Төлбөрийн хуудас таны Chrome дээр нээгдэж, бөглөгдсөн. Тэнд дэлгүүрийн нөхцөлийг харж, өөрийн картаар төлнө. Таныг төлсний дараа taf үргэлжилнэ."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चेकआउट तपाईंको Chrome मा खुला र भरिएको छ। त्यहाँ तपाईंले पसलका सर्तहरू देख्नुहुनेछ र आफ्नै कार्डबाट भुक्तानी गर्नुहुनेछ। तपाईंले भुक्तानी गरेपछि taf अघि बढ्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De kassa is geopend en ingevuld in je Chrome. Daar zie je de voorwaarden van de winkel en betaal je met je eigen kaart. Het taf gaat verder zodra je hebt betaald."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kasa jest otwarta i wypełniona w Twoim Chrome. Zobaczysz tam warunki sklepu i zapłacisz własną kartą. taf działa dalej, gdy zapłacisz."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O checkout está aberto e preenchido no seu Chrome. Aí verá os termos da loja e pagará com o seu próprio cartão. O taf continua assim que tiver pago."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O checkout está aberto e preenchido no seu Chrome. Lá você verá os termos da loja e pagará com seu próprio cartão. O taf continua assim que você pagar."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plata e deschisă și completată în Chrome-ul dvs. Acolo vedeți condițiile magazinului și plătiți cu propriul card. taf-ul continuă după ce ați plătit."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokladňa je otvorená a vyplnená vo vašom Chrome. Uvidíte tam podmienky obchodu a zaplatíte vlastnou kartou. taf pokračuje, keď zaplatíte."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blagajna je odprta in izpolnjena v vašem Chromu. Tam boste videli pogoje trgovine in plačali s svojo kartico. taf nadaljuje, ko plačate."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arka është e hapur dhe e plotësuar në Chrome-in tuaj. Atje do të shihni kushtet e dyqanit dhe do të paguani me kartën tuaj. taf vazhdon sapo të keni paguar."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kasa je otvorena i popunjena u vašem Chrome-u. Tamo ćete videti uslove prodavnice i platiti svojom karticom. taf nastavlja čim platite."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หน้าชำระเงินเปิดและกรอกไว้แล้วใน Chrome ของคุณ คุณจะเห็นเงื่อนไขของร้านที่นั่นและชำระด้วยบัตรของคุณเอง taf จะทำงานต่อเมื่อคุณชำระเงินแล้ว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Töleg sahypasy Chrome-yňyzda açyk we dolduryldy. Dükanyň şertlerini şol ýerde görersiňiz we öz kartyňyz bilen tölärsiňiz. Töländen soň taf dowam edýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödeme sayfası Chrome'unuzda açık ve dolduruldu. Mağazanın koşullarını orada görecek ve kendi kartınızla ödeyeceksiniz. Ödeme yaptığınızda taf devam eder."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ادائیگی کا صفحہ آپ کے Chrome میں کھلا اور بھرا ہوا ہے۔ وہاں آپ دکان کی شرائط دیکھیں گے اور اپنے کارڈ سے ادائیگی کریں گے۔ آپ کے ادائیگی کرتے ہی taf آگے بڑھتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trang thanh toán đã mở và điền sẵn trong Chrome của bạn. Ở đó bạn sẽ thấy điều khoản của cửa hàng và thanh toán bằng thẻ của chính mình. taf tiếp tục ngay khi bạn đã thanh toán."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結帳頁面已在您的 Chrome 中開啟並填好。您會在那裡看到商店的條款，並用自己的卡付款。您付款後，taf 會接著進行。"
+          }
+        }
+      }
+    },
+    "commerce.pay_in_chrome.go": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الانتقال إلى Chrome"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-a keç"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Към Chrome"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-এ যান"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ves a Chrome"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přejít do Chromu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu Chrome"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go to Chrome"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ir a Chrome"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ava Chrome"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aller dans Chrome"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מעבר ל-Chrome"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome पर जाएँ"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idi u Chrome"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ugrás a Chrome-ba"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Անցնել Chrome"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka Chrome"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vai a Chrome"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome へ"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-ზე გადასვლა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ទៅកាន់ Chrome"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome으로 이동"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ໄປທີ່ Chrome"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atidaryti Chrome"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atvērt Chrome"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оди во Chrome"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome руу очих"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome मा जानुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naar Chrome"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przejdź do Chrome"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ir para o Chrome"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ir para o Chrome"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mergeți la Chrome"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prejsť do Chrome"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pojdi v Chrome"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shko te Chrome"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idi u Chrome"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไปที่ Chrome"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-a geç"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome'a git"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome پر جائیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển đến Chrome"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前往 Chrome"
+          }
+        }
+      }
+    },
+    "commerce.pay_in_chrome.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ادفع على %1$@ في Chrome"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ saytında Chrome-da ödəyin"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Платете в %1$@ в Chrome"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-এ %1$@-এ পেমেন্ট করুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paga a %1$@ a Chrome"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaplaťte na %1$@ v Chromu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf %1$@ in Chrome bezahlen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pay on %1$@ in Chrome"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paga en %1$@ en Chrome"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maksa poes %1$@ Chrome'is"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payer sur %1$@ dans Chrome"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לשלם ב-%1$@ ב-Chrome"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome में %1$@ पर भुगतान करें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platite na %1$@ u Chromeu"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fizetés itt: %1$@, a Chrome-ban"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Վճարեք %1$@ կայքում Chrome-ում"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bayar di %1$@ di Chrome"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paga su %1$@ in Chrome"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome で %1$@ にお支払い"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გადაიხადეთ საიტზე %1$@, Chrome-ში"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បង់ប្រាក់នៅ %1$@ ក្នុង Chrome"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome에서 %1$@에 결제하기"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຈ່າຍເງິນທີ່ %1$@ ໃນ Chrome"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sumokėkite %1$@ naršyklėje Chrome"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samaksā %1$@ pārlūkā Chrome"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плати на %1$@ во Chrome"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome дээр %1$@-д төлөх"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome मा %1$@ मा भुक्तानी गर्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Betaal op %1$@ in Chrome"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapłać w %1$@ w Chrome"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pague em %1$@ no Chrome"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pague em %1$@ no Chrome"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plătiți pe %1$@ în Chrome"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaplaťte na %1$@ v Chrome"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plačajte na %1$@ v Chromu"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paguaj në %1$@ në Chrome"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Platite na %1$@ u Chrome-u"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ชำระเงินที่ %1$@ ใน Chrome"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ saýtynda Chrome-da töläň"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ üzerinde Chrome'da ödeyin"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome میں %1$@ پر ادائیگی کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thanh toán trên %1$@ trong Chrome"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Chrome 中於 %1$@ 付款"
+          }
+        }
+      }
+    },
     "commerce.photo_choose": {
       "extractionState": "manual",
       "localizations": {
@@ -243191,6 +245821,269 @@
         }
       }
     },
+    "commerce.picked_how": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختيرت من المتاجر التي ردّت، وفق طلبك: السعر مع التوصيل، ومدة التوصيل، والإرجاع، وما طلبته. لا يدفع أي متجر ليُختار."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cavab verən mağazalardan istəyinizə görə seçildi: çatdırılma daxil qiymət, çatdırılma müddəti, qaytarma və istədikləriniz. Heç bir mağaza seçilmək üçün ödəniş etmir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Избрани сред магазините, които отговориха, според заявката ви: цена с доставка, срок на доставка, връщане и това, което поискахте. Никой магазин не плаща, за да бъде избран."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "যে দোকানগুলো উত্তর দিয়েছে, সেগুলো থেকে আপনার অনুরোধ অনুযায়ী বাছাই করা: ডেলিভারিসহ দাম, ডেলিভারির সময়, ফেরত এবং আপনি যা চেয়েছেন। কোনো দোকান বাছাই হওয়ার জন্য টাকা দেয় না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Triats entre les botigues que han respost, segons la teva petició: preu amb enviament, termini de lliurament, devolucions i el que has demanat. Cap botiga paga per ser triada."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vybráno z obchodů, které odpověděly, podle vašeho zadání: cena s dopravou, doba doručení, vrácení a to, co jste chtěli. Žádný obchod neplatí za to, aby byl vybrán."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgewählt aus den Shops, die geantwortet haben, nach deiner Anfrage: Preis mit Versand, Lieferzeit, Rückgabe und was du wolltest. Kein Shop zahlt dafür, ausgewählt zu werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picked from the shops that answered, for your ask: price with delivery, delivery time, returns, and what you asked for. No shop pays to be picked."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegidos entre las tiendas que respondieron, según tu petición: precio con envío, plazo de entrega, devoluciones y lo que pediste. Ninguna tienda paga por ser elegida."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valitud vastanud poodide seast sinu soovi järgi: hind koos tarnega, tarneaeg, tagastamine ja see, mida küsisid. Ükski pood ei maksa valituks saamise eest."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisis parmi les boutiques qui ont répondu, selon votre demande : prix livraison comprise, délai de livraison, retours et ce que vous avez demandé. Aucune boutique ne paie pour être choisie."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נבחרו מבין החנויות שענו, לפי הבקשה שלך: מחיר כולל משלוח, זמן משלוח, החזרות ומה שביקשת. אף חנות לא משלמת כדי להיבחר."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जवाब देने वाली दुकानों में से आपके अनुरोध के अनुसार चुना गया: डिलीवरी सहित कीमत, डिलीवरी का समय, वापसी और आपने जो माँगा। कोई भी दुकान चुने जाने के लिए पैसे नहीं देती।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odabrano među trgovinama koje su odgovorile, prema vašem zahtjevu: cijena s dostavom, rok dostave, povrati i ono što ste tražili. Nijedna trgovina ne plaća da bude odabrana."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A válaszoló boltok közül választva, a kérésed szerint: ár szállítással, szállítási idő, visszaküldés és amit kértél. Egyetlen bolt sem fizet azért, hogy kiválasszák."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ընտրված է պատասխանած խանութներից՝ ըստ ձեր հարցման, հաշվի առնելով գինը՝ առաքմամբ, առաքման ժամկետը, վերադարձը և այն, ինչ խնդրել եք։ Ոչ մի խանութ չի վճարում ընտրվելու համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dipilih dari toko yang menjawab, sesuai permintaan Anda: harga termasuk pengiriman, waktu pengiriman, pengembalian, dan yang Anda minta. Tidak ada toko yang membayar untuk dipilih."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scelti tra i negozi che hanno risposto, in base alla tua richiesta: prezzo con consegna, tempi di consegna, resi e ciò che hai chiesto. Nessun negozio paga per essere scelto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回答したショップから、ご依頼に合わせて選びました：送料込みの価格、配送日数、返品、ご希望の条件。選ばれるために料金を払っているショップはありません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "არჩეულია პასუხის გამცემი მაღაზიებიდან, თქვენი მოთხოვნის მიხედვით: ფასი მიწოდებით, მიწოდების ვადა, დაბრუნება და ის, რაც ითხოვეთ. არცერთი მაღაზია არ იხდის არჩევისთვის."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ជ្រើសពីហាងដែលបានឆ្លើយតប តាមសំណើរបស់អ្នក៖ តម្លៃរួមការដឹកជញ្ជូន រយៈពេលដឹកជញ្ជូន ការប្រគល់ត្រឡប់ និងអ្វីដែលអ្នកបានស្នើ។ គ្មានហាងណាបង់ប្រាក់ដើម្បីឱ្យត្រូវបានជ្រើសទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "응답한 쇼핑몰 중에서 요청에 맞춰 골랐습니다: 배송비를 포함한 가격, 배송 기간, 반품, 요청하신 조건. 선택되려고 돈을 내는 쇼핑몰은 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເລືອກຈາກຮ້ານທີ່ຕອບກັບ ຕາມຄຳຂໍຂອງທ່ານ: ລາຄາລວມຄ່າຈັດສົ່ງ, ເວລາຈັດສົ່ງ, ການສົ່ງຄືນ ແລະ ສິ່ງທີ່ທ່ານຂໍ. ບໍ່ມີຮ້ານໃດຈ່າຍເງິນເພື່ອໃຫ້ຖືກເລືອກ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atrinkta iš atsakiusių parduotuvių pagal jūsų užklausą: kaina su pristatymu, pristatymo laikas, grąžinimas ir tai, ko prašėte. Jokia parduotuvė nemoka, kad būtų atrinkta."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izvēlēts no veikaliem, kas atbildēja, pēc tava pieprasījuma: cena ar piegādi, piegādes laiks, atgriešana un tas, ko lūdzi. Neviens veikals nemaksā, lai tiktu izvēlēts."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Избрано меѓу продавниците што одговорија, според твоето барање: цена со испорака, рок на испорака, враќање и она што го побара. Ниедна продавница не плаќа за да биде избрана."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хариу өгсөн дэлгүүрүүдээс таны хүсэлтийн дагуу сонгосон: хүргэлттэй үнэ, хүргэлтийн хугацаа, буцаалт болон таны хүссэн зүйл. Сонгогдохын тулд мөнгө төлдөг дэлгүүр байхгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जवाफ दिने पसलहरूबाट तपाईंको अनुरोध अनुसार छानिएको: डेलिभरीसहितको मूल्य, डेलिभरी समय, फिर्ता र तपाईंले मागेको कुरा। कुनै पनि पसलले छानिन पैसा तिर्दैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gekozen uit de winkels die antwoordden, voor je vraag: prijs met verzending, levertijd, retourneren en wat je vroeg. Geen winkel betaalt om gekozen te worden."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wybrane spośród sklepów, które odpowiedziały, według Twojej prośby: cena z dostawą, czas dostawy, zwroty i to, o co prosisz. Żaden sklep nie płaci za to, by zostać wybranym."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolhidos entre as lojas que responderam, conforme o seu pedido: preço com entrega, prazo de entrega, devoluções e o que pediu. Nenhuma loja paga para ser escolhida."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolhidos entre as lojas que responderam, conforme o seu pedido: preço com entrega, prazo de entrega, devoluções e o que você pediu. Nenhuma loja paga para ser escolhida."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alese dintre magazinele care au răspuns, după cererea dvs.: prețul cu livrare, termenul de livrare, returul și ce ați cerut. Niciun magazin nu plătește ca să fie ales."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vybrané z obchodov, ktoré odpovedali, podľa vašej požiadavky: cena s dopravou, čas doručenia, vrátenie a to, čo ste chceli. Žiadny obchod neplatí za to, aby bol vybraný."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izbrano med trgovinami, ki so odgovorile, glede na vašo zahtevo: cena z dostavo, čas dostave, vračila in to, kar ste želeli. Nobena trgovina ne plača, da bi bila izbrana."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zgjedhur nga dyqanet që u përgjigjën, sipas kërkesës suaj: çmimi me dërgesë, koha e dërgesës, kthimet dhe ajo që kërkuat. Asnjë dyqan nuk paguan për t'u zgjedhur."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izabrano među prodavnicama koje su odgovorile, prema vašem zahtevu: cena sa dostavom, rok isporuke, povraćaj i ono što ste tražili. Nijedna prodavnica ne plaća da bude izabrana."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เลือกจากร้านที่ตอบกลับ ตามคำขอของคุณ: ราคารวมค่าจัดส่ง ระยะเวลาจัดส่ง การคืนสินค้า และสิ่งที่คุณขอ ไม่มีร้านใดจ่ายเงินเพื่อให้ถูกเลือก"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jogap beren dükanlardan islegiňize görä saýlandy: eltip bermek bilen baha, eltip bermegiň möhleti, yzyna gaýtarmak we soran zatlaryňyz. Hiç bir dükan saýlanmak üçin töleg tölemeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İsteğinize göre, yanıt veren mağazalardan seçildi: kargo dahil fiyat, teslimat süresi, iade ve istedikleriniz. Hiçbir mağaza seçilmek için ödeme yapmaz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جواب دینے والی دکانوں میں سے آپ کی درخواست کے مطابق چنا گیا: ڈیلیوری سمیت قیمت، ڈیلیوری کا وقت، واپسی اور جو آپ نے مانگا۔ کوئی دکان چنے جانے کے لیے پیسے نہیں دیتی۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Được chọn từ các cửa hàng đã trả lời, theo yêu cầu của bạn: giá kèm phí giao hàng, thời gian giao, đổi trả và những gì bạn hỏi. Không cửa hàng nào trả tiền để được chọn."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從有回覆的商店中，依您的需求挑選：含運費價格、配送時間、退貨條件，以及您的要求。沒有商店付費換取被選中。"
+          }
+        }
+      }
+    },
     "commerce.price_from": {
       "extractionState": "manual",
       "localizations": {
@@ -243460,259 +246353,522 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "كان %1$@"
+            "value": "كان %1$@، بحسب المتجر"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "əvvəl %1$@"
+            "value": "Əvvəl %1$@, mağazanın dediyinə görə"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "преди %1$@"
+            "value": "Преди %1$@, според магазина"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আগে %1$@"
+            "value": "আগে %1$@, দোকানের কথা অনুযায়ী"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "abans %1$@"
+            "value": "%1$@ abans, segons la botiga"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "dříve %1$@"
+            "value": "Dříve %1$@, podle obchodu"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "vorher %1$@"
+            "value": "Vorher %1$@, laut Shop"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "was %1$@"
+            "value": "%1$@ before, says the shop"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "antes %1$@"
+            "value": "%1$@ antes, según la tienda"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "varem %1$@"
+            "value": "Varem %1$@, väidab pood"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "avant %1$@"
+            "value": "%1$@ avant, selon la boutique"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "לפני כן %1$@"
+            "value": "%1$@ קודם, לפי החנות"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "पहले %1$@"
+            "value": "पहले %1$@, दुकान के अनुसार"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "prije %1$@"
+            "value": "Prije %1$@, prema trgovini"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "korábban %1$@"
+            "value": "Korábban %1$@, a bolt szerint"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "նախկինում %1$@"
+            "value": "Նախկինում %1$@, ըստ խանութի"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "sebelumnya %1$@"
+            "value": "Sebelumnya %1$@, kata toko"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "prima %1$@"
+            "value": "%1$@ prima, secondo il negozio"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "以前の価格 %1$@"
+            "value": "以前は %1$@（ショップの表示）"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ადრე %1$@"
+            "value": "ადრე %1$@, მაღაზიის თქმით"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "មុន %1$@"
+            "value": "ពីមុន %1$@ តាមការប្រាប់របស់ហាង"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이전 %1$@"
+            "value": "이전 %1$@(쇼핑몰 표시)"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ເດີມ %1$@"
+            "value": "ກ່ອນໜ້ານີ້ %1$@ ຕາມທີ່ຮ້ານບອກ"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "anksčiau %1$@"
+            "value": "Anksčiau %1$@, teigia parduotuvė"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "iepriekš %1$@"
+            "value": "Iepriekš %1$@, saka veikals"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "претходно %1$@"
+            "value": "Претходно %1$@, според продавницата"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "өмнө %1$@"
+            "value": "Өмнө нь %1$@, дэлгүүрийн хэлснээр"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "पहिले %1$@"
+            "value": "पहिले %1$@, पसलका अनुसार"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "was %1$@"
+            "value": "Eerst %1$@, volgens de winkel"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "wcześniej %1$@"
+            "value": "Wcześniej %1$@, według sklepu"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "antes %1$@"
+            "value": "%1$@ antes, segundo a loja"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "antes %1$@"
+            "value": "%1$@ antes, segundo a loja"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "înainte %1$@"
+            "value": "%1$@ înainte, potrivit magazinului"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "predtým %1$@"
+            "value": "Predtým %1$@, podľa obchodu"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "prej %1$@"
+            "value": "Prej %1$@, pravi trgovina"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "më parë %1$@"
+            "value": "Më parë %1$@, sipas dyqanit"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "pre %1$@"
+            "value": "Ranije %1$@, prema prodavnici"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เดิม %1$@"
+            "value": "ก่อนหน้านี้ %1$@ ตามที่ร้านแจ้ง"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "öň %1$@"
+            "value": "Öň %1$@, dükanyň aýtmagyna görä"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "önceki %1$@"
+            "value": "Önceden %1$@, mağazaya göre"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "پہلے %1$@"
+            "value": "پہلے %1$@، دکان کے مطابق"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "trước đây %1$@"
+            "value": "Trước đây %1$@, theo cửa hàng"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "原價 %1$@"
+            "value": "先前 %1$@（商店標示）"
+          }
+        }
+      }
+    },
+    "commerce.rank": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رقم %1$@"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "№%1$@"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "№ %1$@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ নম্বর"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "núm. %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "č. %1$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nr. %1$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "#%1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "n.º %1$@"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nr %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "n° %1$@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מס׳ %1$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नंबर %1$@"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "br. %1$@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "№%1$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No. %1$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "n. %1$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@位"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "№%1$@"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "លេខ %1$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@위"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ອັນດັບ %1$@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nr. %1$@"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nr. %1$@"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "бр. %1$@"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "№%1$@"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नं. %1$@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nr. %1$@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nr %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "n.º %1$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nº %1$@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nr. %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "č. %1$@"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "št. %1$@"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nr. %1$@"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "br. %1$@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อันดับ %1$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "№%1$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نمبر %1$@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hạng %1$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %1$@ 名"
           }
         }
       }
@@ -243976,6 +247132,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "商店未說明賣家是誰"
+          }
+        }
+      }
+    },
+    "commerce.shop_late": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يرد %1$@ في الوقت المناسب، لذا ليس في هذه القائمة."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vaxtında cavab vermədiyi üçün bu siyahıda yoxdur."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ не отговори навреме, затова не е в този списък."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ সময়মতো উত্তর দেয়নি, তাই এটি এই তালিকায় নেই।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ no ha respost a temps, així que no és en aquesta llista."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ neodpověděl včas, proto v tomto seznamu není."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ hat nicht rechtzeitig geantwortet und ist deshalb nicht in dieser Liste."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ didn't answer in time, so it isn't in this list."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ no respondió a tiempo, así que no está en esta lista."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ei vastanud õigel ajal, seega pole see selles loendis."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ n'a pas répondu à temps, et n'est donc pas dans cette liste."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ לא ענתה בזמן, ולכן היא לא ברשימה הזו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ने समय पर जवाब नहीं दिया, इसलिए वह इस सूची में नहीं है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nije odgovorio na vrijeme, pa nije na ovom popisu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: nem válaszolt időben, ezért nincs ezen a listán."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ կայքը ժամանակին չպատասխանեց, ուստի այս ցանկում չէ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tidak menjawab tepat waktu, jadi tidak ada di daftar ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ non ha risposto in tempo, quindi non è in questo elenco."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ は時間内に回答がなかったため、この一覧には含まれていません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ დროულად არ გამოეხმაურა, ამიტომ ამ სიაში არ არის."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ មិនបានឆ្លើយតបទាន់ពេល ដូច្នេះមិនមាននៅក្នុងបញ្ជីនេះទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@은(는) 제때 응답하지 않아 이 목록에 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ຕອບກັບບໍ່ທັນເວລາ ຈຶ່ງບໍ່ຢູ່ໃນລາຍການນີ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ neatsakė laiku, todėl jos nėra šiame sąraše."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ neatbildēja laikus, tāpēc šajā sarakstā tā nav."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ не одговори навреме, па не е на оваа листа."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ цагтаа хариу өгөөгүй тул энэ жагсаалтад алга."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ले समयमै जवाफ दिएन, त्यसैले यो यस सूचीमा छैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ antwoordde niet op tijd en staat dus niet in deze lijst."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nie odpowiedział na czas, więc nie ma go na tej liście."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ não respondeu a tempo, por isso não está nesta lista."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ não respondeu a tempo, por isso não está nesta lista."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nu a răspuns la timp, așa că nu e în această listă."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ neodpovedal včas, preto v tomto zozname nie je."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ni odgovoril pravočasno, zato ga ni na tem seznamu."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nuk u përgjigj në kohë, ndaj nuk është në këtë listë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nije odgovorio na vreme, pa nije na ovoj listi."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ตอบกลับไม่ทันเวลา จึงไม่อยู่ในรายการนี้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ wagtynda jogap bermänsoň, bu sanawda ýok."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ zamanında yanıt vermediği için bu listede yok."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ نے وقت پر جواب نہیں دیا، اس لیے یہ اس فہرست میں نہیں ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ không trả lời kịp nên không có trong danh sách này."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 未及時回覆，所以不在這份清單中。"
           }
         }
       }
