@@ -2209,6 +2209,10 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
       throw err;
     });
     await deps.tafs.put(me.tenantID, taf);
+    // The kept approved tools are taken once the taf is stored: read again, so one reported while it was being made
+    // joins it, and cleared, so a later taf on the same agent never inherits them.
+    const late = (await takeApprovedForLater(me.tenantID, agentID, deps)).filter((t) => !approvedTools.includes(t));
+    if (late.length) await deps.tafs.put(me.tenantID, { ...taf, approvedTools: [...approvedTools, ...late] });
     // Its runs with no person in the moment take its maker's consent (consent.ts).
     await recordMaker(deps.coach, me.tenantID, taf.id, me.subject, deps.now?.() ?? new Date());
     await tellChange(me.tenantID, "taf", tafID, deps);
@@ -6054,6 +6058,16 @@ async function keepApprovedForLater(tenant: string, c: { agent: string; tools: s
   await deps.coach.put(key, { tools: [...new Set([...before, ...c.tools])] }, new Date(nowOf(deps).getTime() + APPROVED_WAIT_MS));
 }
 
+/**
+ * Takes the approved tools kept for an agent: answers them and clears the list, so a later taf on the same agent never
+ * inherits them. The store has no delete: the list is written empty, expiring at once.
+ */
+async function takeApprovedForLater(tenant: string, agent: string, deps: Deps): Promise<string[]> {
+  const tools = await approvedForLater(tenant, agent, deps);
+  if (tools.length && deps.coach) await deps.coach.put(approvedLaterKey(tenant, agent), { tools: [] }, new Date(nowOf(deps).getTime() + 1000));
+  return tools;
+}
+
 /** The approved tools kept for a taf's agent before the taf was made; none when nothing was approved for it. */
 async function approvedForLater(tenant: string, agent: string, deps: Deps): Promise<string[]> {
   if (!deps.coach) return [];
@@ -6073,8 +6087,10 @@ async function keepConnectionTools(tenant: string, c: { agent: string; tools: st
       const cur = (await deps.tafs.list(tenant)).find((t) => t.kiffAgent === c.agent && !t.removing && t.job !== SETUP_JOB);
       // A taf not made yet (its setup's connection): its approved tools wait for it, by its agent, until it's made.
       if (!cur) { await keepApprovedForLater(tenant, c, deps); return; }
+      // Any tools kept for its agent before it was made (an approval reported while it was being made) join it now.
+      const kept = await takeApprovedForLater(tenant, c.agent, deps);
       const all = [...new Set([...(cur.tools ?? []), ...c.tools])];
-      const approved = [...new Set([...(cur.approvedTools ?? []), ...c.tools])];
+      const approved = [...new Set([...(cur.approvedTools ?? []), ...kept, ...c.tools])];
       if (all.length === (cur.tools ?? []).length && approved.length === (cur.approvedTools ?? []).length) return;
       if (await deps.tafs.putIf(tenant, { ...cur, tools: all, approvedTools: approved }, cur)) return;
     }

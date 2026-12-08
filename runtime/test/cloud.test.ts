@@ -4385,6 +4385,8 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     // A new version of it names the skill too, stored before the version is made.
     w.agents.calls.length = 0;
     expect((await w.tafs.get("t_acme", id))?.approvedTools).toEqual(["browse_open_4vxj", "browse_checkout_4vxj"]);
+    // Taken once the taf is stored: the kept list is cleared, so a later taf on the same agent inherits nothing.
+    expect(await deps.coach.get("t_acme#approved-tools#buyer-x")).toMatchObject({ tools: [] });
     const v = await call(w, "POST", `/v1/tafs/${id}/versions`, { token: "ana", body: { note: "Also compares delivery" } });
     expect(v.status).toBe(200);
     const storedForVersion = w.agents.calls.indexOf(`putSkill purchase-companion@${TAF_SKILLS[0]!.version}`);

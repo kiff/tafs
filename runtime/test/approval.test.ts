@@ -1493,6 +1493,28 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
     expect(await w.coach.get("t_acme#approved-tools#buyer-x")).toEqual({ tools: ["browse_open_g1", "browse_checkout_g1"] });
     expect(w.tafs.held.get("t_acme#taf-rrrr0000000000000000")!.approvedTools).toBeUndefined();
+    // A second approval for the same agent before the taf exists adds to the first, never replaces it.
+    const s2 = services();
+    const w2 = await asked(s2);
+    await w2.coach.put("t_acme#approved-tools#buyer-x", { tools: ["browse_read_g0"] }, new Date("2026-10-20T00:00:00Z"));
+    s2.grants = [grant({ status: "connected" }, { agent: "buyer-x", tools: [{ tool: "browse_open", name: "browse_open_g1" }, { tool: "browse_checkout", name: "browse_checkout_g1" }] })];
+    expect((await w2.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+    expect(await w2.coach.get("t_acme#approved-tools#buyer-x")).toEqual({ tools: ["browse_read_g0", "browse_open_g1", "browse_checkout_g1"] });
+  });
+
+  it("approved: tools Coach already named are kept as approved too, and tools kept for the agent before join the taf, then are cleared", async () => {
+    const s = services();
+    const RAE = "t_acme#taf-rrrr0000000000000000";
+    const w = await asked(s);
+    // Coach's result named the same tools first, the common case: they're approved now, though tools doesn't grow.
+    w.tafs.held.set(RAE, { ...w.tafs.held.get(RAE)!, tools: ["browse_open_g1", "browse_checkout_g1"] });
+    // Tools approved for its agent while the taf was being made, kept for later.
+    await w.coach.put("t_acme#approved-tools#refunds-x", { tools: ["browse_read_g0"] }, new Date("2026-10-20T00:00:00Z"));
+    s.grants = [grant({ status: "connected" }, { tools: [{ tool: "browse_open", name: "browse_open_g1" }, { tool: "browse_checkout", name: "browse_checkout_g1" }] })];
+    expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+    expect(w.tafs.held.get(RAE)!.tools).toEqual(["browse_open_g1", "browse_checkout_g1"]);
+    expect(w.tafs.held.get(RAE)!.approvedTools).toEqual(["browse_read_g0", "browse_open_g1", "browse_checkout_g1"]);
+    expect((await w.coach.get("t_acme#approved-tools#refunds-x")) as { tools: string[] } | undefined).toMatchObject({ tools: [] });
   });
 
   it("KIFF is asked about the public path exactly as the phone signed it: no prefix, the query kept, the device grant dropped", async () => {
