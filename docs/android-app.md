@@ -938,7 +938,9 @@ The fallbacks:
 - An icon the contract doesn't name is drawn as `item`, a tone it doesn't name as `neutral`.
 - A preview of a type the app doesn't know is left out; a picture is its `alt` until its bytes are read.
 - A product search's preview (`type: "products"`, the purchase companion's picks) is drawn as its picks, the ranked ones by
-  rank and then the late finds, with its `how` under them. Each pick shows its title, the price as the shop's `display`
+  rank and then the late finds, with its `how` under them. Each pick is its own rounded card, as design/product-cards-mockup
+  frame 2 draws it: the rank in the viewer's language (`commerce.rank`; a late find has none), the title in plain bold
+  (the shop is named under it, so no quotation bar), the price as the shop's `display`
   ("from …" when `from` is set), the shop, and the earlier price only where the shop states one in the price's own currency
   (`commerce.price_was`). The thumbnail isn't drawn yet. A pick the contract doesn't allow (no product, title, price,
   currency or shop; a `rank` outside 1 to 8; both a rank and `late`, or neither; a rank already drawn) is left out, as the

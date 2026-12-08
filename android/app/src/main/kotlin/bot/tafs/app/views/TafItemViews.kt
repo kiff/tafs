@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import bot.tafs.app.design.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -209,18 +210,24 @@ private fun ItemPreview(preview: TafItem.Preview) {
 }
 
 /**
- * One pick of a product search, as served: its title in the shop's words, the price as the shop's `display` ("from …" when it's a
- * lowest-of-several), the earlier price only as the shop states it, and the shop. No buy button: what happens next is the taf's offer.
+ * One pick of a product search, as design/product-cards-mockup frame 2 draws it: its own rounded card, the rank in the viewer's
+ * language (`commerce.rank`, none for a late find), the title in plain bold (the shop is named under it), the price as the shop's
+ * `display` ("from …" when it's a lowest-of-several), the earlier price only as the shop states it, and the shop. No buy button:
+ * what happens next is the taf's offer.
  */
 @Composable
 private fun ItemPick(pick: TafItem.Preview.Pick) {
-  Column(Modifier.testTag(ITEM_PICK), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-    ItemSaid(pick.title, size = 14, weight = FontWeight.SemiBold)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      Text(KiffMapping.visible(if (pick.from) Words.Commerce.priceFrom(pick.price) else pick.price), style = scaled(14, FontWeight.SemiBold, Theme.ink))
-      Text(KiffMapping.visible(pick.shop), style = scaled(12, color = Theme.soft))
+  Column(
+    Modifier.fillMaxWidth().testTag(ITEM_PICK).background(Theme.raised, RoundedCornerShape(12.dp)).padding(12.dp),
+    verticalArrangement = Arrangement.spacedBy(2.dp),
+  ) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+      pick.rank?.let { Text(Words.Commerce.rank(it.toString()), style = scaled(14, FontWeight.Bold, Theme.blue)) }
+      Text(KiffMapping.visible(pick.title.text), style = scaled(14, FontWeight.SemiBold, Theme.ink), modifier = Modifier.weight(1f))
     }
+    Text(KiffMapping.visible(if (pick.from) Words.Commerce.priceFrom(pick.price) else pick.price), style = scaled(15, FontWeight.Bold, Theme.ink))
     pick.was?.let { Text(KiffMapping.visible(Words.Commerce.priceWas(it)), style = scaled(12, color = Theme.dim)) }
+    Text(KiffMapping.visible(pick.shop), style = scaled(12, color = Theme.soft))
   }
 }
 
