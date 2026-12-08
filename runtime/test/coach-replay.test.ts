@@ -74,6 +74,19 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     expect(new RegExp(SHAPES.address_allowed).test("example.com") && !new RegExp(SHAPES.address_allowed).test("gmail.com")).toBe(true);
   });
 
+  // The about line's warning, held to: compiled without u, as a reader that drops the flag would, the digit patterns
+  // read \p{Nd} as the letters p{Nd}, and the numbers they're for pass unseen.
+  it("says in its about line that JavaScript needs the u flag, which the digit patterns depend on", () => {
+    expect(SHAPES.about).toContain("compile each pattern with the u flag");
+    const digits = SHAPES.refused.filter((r) => r.pattern.includes("\\p{Nd}"));
+    expect(digits.length).toBeGreaterThan(0);
+    const withoutU = digits.map((r) => new RegExp(r.pattern));
+    const withU = digits.map((r) => new RegExp(r.pattern, "u"));
+    const numbers = SHAPES.caught.filter((s) => withU.some((re) => re.test(s)));
+    expect(numbers.length).toBeGreaterThan(0);
+    for (const s of numbers) expect(withoutU.some((re) => re.test(s)), s).toBe(false);
+  });
+
   // The list is public: a secret-shaped example a scanner could take for a live key raises an alert no one can
   // tell from a real one. Each such example is visibly fake: one repeated character, or the vendor's own EXAMPLE.
   it("keeps every secret-shaped example visibly fake", () => {
