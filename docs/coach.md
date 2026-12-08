@@ -199,7 +199,10 @@ Coach talks before its own Cards, on a session KIFF lets start it.
   design's frame 2 (no fingerprint) stays the target.
 - **Coach's screen shows its box at once:** no wall asking for a fingerprint first.
 - **The first Send starts Coach with nothing asked.** The phone signs its own `no_tools` draft with the device key alone, since
-  it grants no Card, and tafs cloud claims its key as ever. A session KIFF no longer holds the approval key for isn't offered
+  it grants no Card, and tafs cloud claims its key as ever. Talking first also skips the setup yes (`tafs.setup.v1`). So that
+  first Send also enrols this phone with planque, and on an account's first phone it mints planque's connector key in KIFF
+  (`POST /v1/keys`, on planque's `409 needs_key`), with nothing asked. The key holds no Card: what Coach may do is still asked
+  when its plan first needs a tool (Android: `startCoach`'s `asksNothing`, `enrolForCoach`). A session KIFF no longer holds the approval key for isn't offered
   it, and its Start stops as any start does.
 - **The tools aren't asked at the end of the start.** While they're still to give, tafs cloud's `tools.talks_first: true` keeps
   Coach's box open (without it, the box stays locked as before). They're asked when Coach's plan first needs one, as the

@@ -13229,16 +13229,23 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       // zone; one written with Z (KIFF's) is UTC.
       now: { zone, offset: offsetIn(now, zone), at: isoIn(now, zone) },
       tafs: await Promise.all(tafs.map(async (t) => {
-        const [state, schedule, runs, trial] = await Promise.all([
+        const [state, schedule, runs, trial, latest, doors] = await Promise.all([
           agentsCall(() => deps.agents.versions(call.tenant, t.id)),
           t.unscheduled ? Promise.resolve(undefined) : deps.agents.getSchedule(call.tenant, t.id).catch(() => undefined),
           agentsCall(() => deps.agents.runs(call.tenant, t.id, true)),
           // The version the owner is trying now: a fresh sign-in during it is for that version (repoints), never a new one.
           deps.agents.openedTrial(call.tenant, t.id).catch(() => undefined),
+          // Its latest run, ended or not: open_runs is only what runs this minute, so without it a run that ended
+          // yesterday had no id Coach could read with taf_run (the Coach testing's run 3, 8 Dec).
+          deps.agents.runs(call.tenant, t.id, false, 1).then((r) => r[0], () => undefined),
+          // Its doors: results are where what came in through a door is answered, so a taf with none has none.
+          deps.doors ? doorsOf(deps.doors.store, call.tenant, t.id).catch(() => undefined) : Promise.resolve(undefined),
         ]);
         const live = state.versions.find((v) => v.live);
         return {
-          id: t.id, name: t.name, job: t.job, kiff_agent: t.kiffAgent, results: placesOf(t),
+          // A taf with no door answers nothing through one: "results" would say it replies to whoever wrote, which it
+          // can't (the Coach testing's run 3: a chat-only taf "sends its results only as a reply through its door").
+          id: t.id, name: t.name, job: t.job, kiff_agent: t.kiffAgent, ...(doors && doors.length === 0 ? { no_door: true } : { results: placesOf(t) }),
           ...(t.labels?.length ? { labels: labels.filter((l) => t.labels!.includes(l.id)).map((l) => ({ id: l.id, name: l.name })) } : {}),
           ...(t.mission && missions.some((m) => m.id === t.mission) ? { mission: missions.find((m) => m.id === t.mission)!.name } : {}),
           ...(t.unscheduled ? { works_from_chat: true } : schedule
@@ -13256,12 +13263,15 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
           ...(state.switching ? { switching: { to: state.switching.n, waiting_for: state.switching.draft ? "the owner to confirm its Card in tafs" : "its runs to stop" } } : {}),
           // Another person's runs show only how they stand, never what they said or used.
           open_runs: runs.map((r) => readable(r, all ? all[t.kiffAgent]?.use === true : true) ? runSummary(r, zone) : runMeta(r, zone)),
+          // How it stands only, for anyone: taf_run reads it, with what the reader may see.
+          ...(latest ? { last_run: runMeta(latest, zone) } : {}),
         };
       })),
       cards: "Each taf's Cards aren't here: read them with kiff_card {agent: its kiff_agent}.",
       // As the home says it: a taf whose schedule is on is working, with its next run, though
       // nothing runs this minute; open_runs is only what runs now.
-      reading: "A taf with schedule.on true is working on its schedule: say its next run. open_runs lists only what runs this minute.",
+      reading: "A taf with schedule.on true is working on its schedule: say its next run. open_runs lists only what runs this minute; " +
+        "last_run is its latest run, ended or not, which taf_run reads. A taf with no_door has no door, so nothing it does is a reply through one.",
       // Whether the account keeps a buying profile (docs/buying.md), never a field of it: Coach asks for it before the
       // first taf that buys, and only whoever manages billing sets it, in Settings → Buying.
       buying: await buyingKept(deps, call.tenant),
