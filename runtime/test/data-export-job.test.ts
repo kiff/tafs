@@ -291,7 +291,7 @@ describe("Download my data: planque's part", () => {
     expect(await runDataExport(refused.invoked[0] as never, refused.deps)).toEqual({ done: true });
     const z = files(refused.puts[0]!.body);
     expect(z.has("planque/approvals.json")).toBe(false);
-    expect(z.get("README.txt")).toContain("Your approvals at planque aren't in this download: planque couldn't be read in time");
+    expect(z.get("README.txt")).toContain("Your approvals at planque aren't in this download: planque couldn't be read for it");
     expect(z.get("README.txt")).toContain("The account's record at planque isn't in this download");
   });
 
