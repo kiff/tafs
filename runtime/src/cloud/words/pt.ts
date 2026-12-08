@@ -261,7 +261,7 @@ export const pt: Words = {
   approval_sign_view_only: "Este dispositivo só pode ver, por isso nada foi feito. Faça-o num dispositivo que aprove, ou adicione este a partir desse dispositivo.",
   approval_sign_session: "Esta sessão não pode assinar por este dispositivo, por isso nada foi feito. É preciso iniciar sessão novamente neste dispositivo.",
   approval_sign_passkey: "A sessão deste dispositivo não aprova com uma chave de acesso, por isso nada foi feito. É preciso iniciar sessão novamente neste dispositivo.",
-  approval_sign_clock: "Esta aprovação demorou demasiado, ou o relógio deste dispositivo está desacertado, por isso nada foi feito. Volte a aprovar.",
+  approval_sign_clock: "Esta aprovação demorou mais de 5 minutos, ou o relógio deste dispositivo está desacertado, por isso nada foi feito. Aprove novamente. Se voltar a acontecer, defina a data e a hora deste dispositivo como automáticas.",
   approval_sign_taken: "Isto já foi assinado e aceite uma vez, por isso nada mais foi feito.",
   approval_sign_unchecked: "O KIFF não conseguiu verificar a assinatura deste dispositivo agora, por isso nada foi feito. Tente novamente daqui a pouco.",
   approval_sign_in_closed: "O início de sessão foi fechado. Nada foi ligado.",

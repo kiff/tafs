@@ -255,7 +255,7 @@ export const tr: Words = {
   approval_sign_view_only: "Bu cihaz yalnızca görüntüleyebilir, bu yüzden hiçbir şey yapılmadı. Bunu onay verebilen bir cihazda yapın ya da bu cihazı oradan ekleyin.",
   approval_sign_session: "Bu oturum bu cihaz adına imzalayamaz, bu yüzden hiçbir şey yapılmadı. Bu cihazda yeniden oturum açın.",
   approval_sign_passkey: "Bu cihazın oturumu geçiş anahtarıyla onay vermiyor, bu yüzden hiçbir şey yapılmadı. Bu cihazda yeniden oturum açın.",
-  approval_sign_clock: "Bu cihazın saati 5 dakikadan fazla sapmış, bu yüzden hiçbir şey yapılmadı. Tarih ve saati otomatik güncellenecek şekilde ayarlayın, sonra tekrar deneyin.",
+  approval_sign_clock: "Bu onay 5 dakikadan uzun sürdü ya da bu cihazın saati yanlış, bu yüzden hiçbir şey yapılmadı. Yeniden onaylayın. Tekrar olursa bu cihazın tarih ve saatini otomatik güncellenecek şekilde ayarlayın.",
   approval_sign_taken: "Bu zaten bir kez imzalanıp alındı, bu yüzden başka hiçbir şey yapılmadı.",
   approval_sign_unchecked: "KIFF bu cihazın imzasını şu anda kontrol edemedi, bu yüzden hiçbir şey yapılmadı. Birazdan tekrar deneyin.",
   approval_sign_in_closed: "Oturum açma kapatıldı. Hiçbir şey bağlanmadı.",
