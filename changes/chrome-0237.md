@@ -1,1 +1,0 @@
-- **tafs in Chrome 0.2.37.** The version that carries pictures of what a taf did, the look, and the sensitive sites as the owner's list, with page consent asked again.
