@@ -2525,12 +2525,17 @@ on the left.
   (docs/watch-wear.md). A count (`%d`) is written in the line's language's digits, as `String.format` does: Arabic-Indic
   in Arabic (٣ for 3). An amount or a code, sent as text, stays as sent. **What the app copies** (`Res.clip`: a key, an address, a receipt, a sign-in link, a
   message, an answer) carries no direction character.
-- **Each line reads in its own words' direction** (`TextDirection.Content` in `scaled` and the type scale), as Android's own
-  text does: an English name, a ticket number or a chat in English stays in order on a right-to-left screen, and lines in
-  the screen's language follow it. Such an English line sits at its own start (the left), as on the web with `dir="auto"`.
-  Home's headline, its Needs you line and its "+ New taf" are the exception (`inScreenDirection`: the layout's direction, `TextDirection.Rtl` or `Ltr`): they're
-  lines in the app's language, and one may start with a figure, "+" or "taf" ("1 taf يعمل."), which would otherwise lay
-  an Arabic line out left to right.
+- **Every line follows the one right-to-left rule** (`design/Text`, in `design/DirectedText.kt`; every screen imports it, not
+  Material's `Text`): on a screen whose language reads right to left, each paragraph of a line (split at bidi class B) reads
+  right to left when it holds a right-to-left letter (bidi class R or AL, the same yes or no as a notification's mark), and is
+  read as written when it holds none. So "1 taf يعمل." and "Open a page: يفتح صفحات على aemet.es." read right to left with
+  their parts in order, and "Refunds!" alone stays left to right. A line laid out at its start sits on the screen's side, every
+  paragraph of it, whichever way each reads (the flow's `align`): a site typed as an answer sits at the right in Arabic, as an
+  Arabic answer does. A centred or justified line is its view's own. On a left-to-right screen each paragraph reads in its own
+  letters' direction (`TextDirection.Content`, as Android's own text does) and sits at the left. Nothing in the line changes:
+  the direction is a `ParagraphStyle` over each paragraph, not a mark, so what's selected or copied is what was sent.
+  `DirectedTextTest` runs the shared cases (contracts/flows/rtl-lines.json) through it, `RtlCardLinesTest` measures where a
+  Coach card's lines and a two-paragraph line sit on screen, and `RtlHomeLinesTest` lays out Home's two lines.
 - **A closed disclosure points along the line** (`disclosure`, `Directions.disclosure`): bidi doesn't mirror a text arrow, so
   the "worked" line, Coach's details, a key's details and how a Card counts draw "▸" left to right and "◂" right to left, as
   the right-to-left languages' own words do; open, it's "▾". `RtlTest` refuses a "▸" written in a view.
@@ -2545,12 +2550,6 @@ on the left.
   "→" left to right and "←" right to left. `RtlTest` refuses a caret or an arrow written in a view's string and a lone caret
   outside `Caret`. The shared words keep their carets as written ("3 tafs ›", "Account › Devices", "‹ Back"); in a
   right-to-left language `Res.s`/`Res.p` make every one "‹", pointing left (`Res.chevrons`), never in a value set into them.
-- **A Coach card's lines sit on the screen's side** (`inScreenDirection`): an access approval card's lines (KIFF's words,
-  `ProfileWordsLines`, the connection's text, what the fingerprint signs), a draft's Card lines (`DraftCardsView`), and a
-  question card's lines and its answer (`QuestionsCard`) take the screen's direction, never their own first letter. So
-  "Open a page: يفتح صفحات على aemet.es." reads right to left with its parts in order, and a site typed as an answer sits at the
-  right in Arabic, as an Arabic answer does (177 on an Arabic phone). `RtlCardLinesTest` runs the shared rtl-lines flow's
-  `align` cases on them.
 - **Account's rows read in the screen's direction** (`Action`, `Value`): a row that is a Latin name alone ("Chrome") starts at
   the start of a right-to-left list, and a short value ("متوقف") never breaks mid-word beside a long label: the label wraps.
 - **What's drawn, slid or dragged by hand mirrors too** (`design/Directions`): Compose mirrors a layout, but not a
