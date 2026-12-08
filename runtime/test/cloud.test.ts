@@ -4399,6 +4399,23 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     expect((await w.agents.api.getAgent("t_acme", made.body.taf.id as string))?.skills).toEqual([{ name: "purchase-companion", version: TAF_SKILLS[0]!.version }]);
   });
 
+  it("tools approved while a taf is being made go back to the kept list when every join write loses", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "buyer-x" });
+    const own = { name: "Buyer", draft_id: "drf_s1", from_setup: true, summary: "Finds and buys what the owner asks for.",
+      kickoff: "Find what the owner asks for.", instructions: "Ask before buying.", unscheduled: true };
+    const coach = memoryCoach(() => w.now);
+    const KEY = "t_acme#approved-tools#buyer-x";
+    await coach.put(KEY, { tools: ["browse_open_4vxj"] }, new Date(w.now.getTime() + 3600_000));
+    let reads = 0;
+    const get = coach.get.bind(coach);
+    coach.get = async (k: string) => (k === KEY && reads++ === 1 ? { tools: ["browse_open_4vxj", "browse_read_late"] } : get(k));
+    w.tafs.putIf = async () => false;
+    const made = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, tools: ["browse_open_4vxj"] }, deps: { ...depsOf(w), coach } });
+    expect(made.status).toBe(200);
+    expect(await get(KEY)).toEqual({ tools: ["browse_open_4vxj", "browse_read_late"] });
+  });
+
   it("names the purchase companion when a taf is made with an approved checkout tool, and in each new version of it, the skill stored first", async () => {
     const w = world();
     w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "buyer-x" });
