@@ -1,0 +1,7 @@
+Wat tafs doet:
+• Coach bouwt een taf, een AI-agent, voor een taak die jij beschrijft.
+• Elke taf werkt met een Card die jij ondertekent. Alles wat groot is, wacht op jouw ja, met je vingerafdruk of gezicht.
+• Stilzetten stopt één taf, of allemaal.
+Nieuw:
+• Als Coach tools van je nodig heeft, opent een Wacht op jou-kaart de stap.
+• Het verzoek van een taf aan Coach staat onder zijn antwoord.

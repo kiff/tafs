@@ -45,6 +45,11 @@ class VoiceCalls(
   private val dialer: VoiceDialer,
   /** The language the person speaks: the one the app's screens are drawn in (BCP 47), never the phone's when they differ. */
   private val language: () -> String,
+  /**
+   * tafs cloud's id for the taf the app names ([bot.tafs.app.model.Taf.cloudId]); null for one tafs cloud doesn't run. The app keys
+   * a taf by its KIFF agent, and tafs cloud's routes take its own id, as the chat's reads do: the call is started with that.
+   */
+  private val cloudId: (String) -> String?,
 ) {
   private val _ui = MutableStateFlow(VoiceUi())
   val ui: StateFlow<VoiceUi> = _ui.asStateFlow()
@@ -158,9 +163,11 @@ class VoiceCalls(
 
   private suspend fun start(tafId: String) {
     if (tafId == COACH_CHAT) return
+    // A taf tafs cloud doesn't run has no call to start (the chat shows no Talk for it).
+    val id = cloudId(tafId) ?: return
     _ui.update { it.copy(busy = true, error = null) }
     val started = try {
-      cloud.startVoice(tafId, language())
+      cloud.startVoice(id, language())
     } catch (e: CancellationException) {
       throw e
     } catch (e: CloudError) {
