@@ -3267,6 +3267,7 @@ object Words {
       val micRefused: String get() = Res.s(R.string.voice_call_mic_refused)
       fun minutesLeft(minutes: String): String = Res.s(R.string.voice_call_minutes_left, minutes)
       val noPlan: String get() = Res.s(R.string.voice_call_no_plan)
+      val noteLabel: String get() = Res.s(R.string.voice_call_note_label)
       val speaking: String get() = Res.s(R.string.voice_call_speaking)
       val thinking: String get() = Res.s(R.string.voice_call_thinking)
       val unavailable: String get() = Res.s(R.string.voice_call_unavailable)

@@ -3120,6 +3120,7 @@
     <string name="voice_call_mic_refused">ל-tafs אין גישה למיקרופון. כדי לדבר עם ה-taf, יש לאפשר את הגישה בהגדרות המכשיר.</string>
     <string name="voice_call_minutes_left">דקות כלולות שנותרו החודש: %1$s</string>
     <string name="voice_call_no_plan">שיחות קול כלולות בתוכנית. בחירת תוכנית מאפשרת לדבר עם ה-taf שלך.</string>
+    <string name="voice_call_note_label">הערת הקול · לא נשלחת ל-taf</string>
     <string name="voice_call_speaking">דיבור…</string>
     <string name="voice_call_thinking">חשיבה…</string>
     <string name="voice_call_unavailable">שיחות קול לא זמינות כרגע. יש לנסות שוב בעוד רגע.</string>

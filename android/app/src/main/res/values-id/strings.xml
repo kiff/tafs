@@ -2960,6 +2960,7 @@
     <string name="voice_call_mic_refused">tafs tidak bisa menggunakan mikrofon. Untuk berbicara dengan taf Anda, izinkan di pengaturan perangkat Anda.</string>
     <string name="voice_call_minutes_left">Sisa menit termasuk bulan ini: %1$s</string>
     <string name="voice_call_no_plan">Panggilan suara tersedia dengan paket langganan. Pilih salah satu untuk berbicara dengan tafs Anda.</string>
+    <string name="voice_call_note_label">Catatan dari suara · tidak dikirim ke taf Anda</string>
     <string name="voice_call_speaking">Berbicara…</string>
     <string name="voice_call_thinking">Berpikir…</string>
     <string name="voice_call_unavailable">Suara tidak tersedia saat ini. Coba lagi sebentar lagi.</string>

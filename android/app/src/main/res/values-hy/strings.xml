@@ -3040,6 +3040,7 @@
     <string name="voice_call_mic_refused">tafs-ը չի կարող օգտագործել խոսափողը։ Ձեր taf-ի հետ խոսելու համար թույլ տվեք այն ձեր սարքի կարգավորումներում։</string>
     <string name="voice_call_minutes_left">Այս ամիս մնացած ներառված րոպեներ՝ %1$s</string>
     <string name="voice_call_no_plan">Ձայնային զանգերը տրվում են պլանի հետ։ Ընտրեք պլան՝ ձեր taf-երի հետ խոսելու համար։</string>
+    <string name="voice_call_note_label">Ձայնի նշումը · չի ուղարկվում ձեր taf-ին</string>
     <string name="voice_call_speaking">Խոսում է…</string>
     <string name="voice_call_thinking">Մտածում է…</string>
     <string name="voice_call_unavailable">Ձայնը հիմա հասանելի չէ։ Փորձեք մի պահ անց։</string>

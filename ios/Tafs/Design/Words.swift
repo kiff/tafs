@@ -6062,6 +6062,8 @@ enum Words {
             static func minutesLeft(minutes: String) -> String { Words.line("voice.call.minutes_left", minutes) }
             /// Voice calls come with a plan. Choose one to talk to your tafs.
             static var noPlan: String { Words.line("voice.call.no_plan") }
+            /// The voice's note · not sent to your taf
+            static var noteLabel: String { Words.line("voice.call.note_label") }
             /// Speaking…
             static var speaking: String { Words.line("voice.call.speaking") }
             /// Thinking…

@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "لا يستطيع tafs استخدام الميكروفون. للتحدث إلى taf، اسمح به في إعدادات جهازك.",
   "voice.call.minutes_left": "الدقائق المضمّنة المتبقية هذا الشهر: {minutes}",
   "voice.call.no_plan": "المكالمات الصوتية تأتي مع خطة. اختر خطة لتتحدث إلى tafs لديك.",
+  "voice.call.note_label": "ملاحظة الصوت · لا تُرسَل إلى taf الخاص بك",
   "voice.call.speaking": "يتحدّث…",
   "voice.call.thinking": "يفكّر…",
   "voice.call.unavailable": "الصوت غير متاح الآن. حاول مرة أخرى بعد قليل.",

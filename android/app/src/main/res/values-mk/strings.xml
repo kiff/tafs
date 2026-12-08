@@ -3040,6 +3040,7 @@
     <string name="voice_call_mic_refused">tafs не може да го користи микрофонот. За да зборуваш со твојот taf, дозволи го во поставките на уредот.</string>
     <string name="voice_call_minutes_left">Преостанати вклучени минути овој месец: %1$s</string>
     <string name="voice_call_no_plan">Гласовните повици доаѓаат со план. Избери план за да разговараш со твоите tafови.</string>
+    <string name="voice_call_note_label">Белешка на гласот · не се испраќа до твојот taf</string>
     <string name="voice_call_speaking">Зборува…</string>
     <string name="voice_call_thinking">Размислува…</string>
     <string name="voice_call_unavailable">Гласот не е достапен во моментов. Обиди се повторно за малку.</string>

@@ -3040,6 +3040,7 @@
     <string name="voice_call_mic_refused">tafs মাইক্রোফোন ব্যবহার করতে পারছে না। আপনার taf-এর সঙ্গে কথা বলতে, ডিভাইসের সেটিংসে এর অনুমতি দিন।</string>
     <string name="voice_call_minutes_left">এই মাসে বাকি অন্তর্ভুক্ত মিনিট: %1$s</string>
     <string name="voice_call_no_plan">ভয়েস কল একটি পরিকল্পনার সঙ্গে আসে। আপনার taf-এর সঙ্গে কথা বলতে একটি পরিকল্পনা বেছে নিন।</string>
+    <string name="voice_call_note_label">কণ্ঠের নোট · আপনার taf-এ পাঠানো হয় না</string>
     <string name="voice_call_speaking">বলছে…</string>
     <string name="voice_call_thinking">ভাবছে…</string>
     <string name="voice_call_unavailable">ভয়েস এখন পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।</string>

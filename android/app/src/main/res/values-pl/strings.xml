@@ -3200,6 +3200,7 @@
     <string name="voice_call_mic_refused">tafs nie może używać mikrofonu. Aby rozmawiać ze swoim tafem, zezwól na to w ustawieniach urządzenia.</string>
     <string name="voice_call_minutes_left">Pozostałe minuty w planie w tym miesiącu: %1$s</string>
     <string name="voice_call_no_plan">Rozmowy głosowe są częścią planu. Wybierz plan, aby rozmawiać ze swoimi tafs.</string>
+    <string name="voice_call_note_label">Notatka głosu · nie trafia do Twojego tafa</string>
     <string name="voice_call_speaking">Mówi…</string>
     <string name="voice_call_thinking">Myśli…</string>
     <string name="voice_call_unavailable">Głos jest teraz niedostępny. Spróbuj ponownie za chwilę.</string>

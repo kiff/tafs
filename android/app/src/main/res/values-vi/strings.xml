@@ -2960,6 +2960,7 @@
     <string name="voice_call_mic_refused">tafs không thể dùng micrô. Để nói chuyện với taf, hãy cho phép trong phần cài đặt của thiết bị.</string>
     <string name="voice_call_minutes_left">Số phút đi kèm còn lại tháng này: %1$s</string>
     <string name="voice_call_no_plan">Cuộc gọi thoại đi kèm với một gói đăng ký. Hãy chọn một gói để nói chuyện với các tafs của bạn.</string>
+    <string name="voice_call_note_label">Ghi chú của giọng nói · không gửi đến taf của bạn</string>
     <string name="voice_call_speaking">Đang nói…</string>
     <string name="voice_call_thinking">Đang suy nghĩ…</string>
     <string name="voice_call_unavailable">Hiện chưa dùng được giọng nói. Hãy thử lại sau giây lát.</string>

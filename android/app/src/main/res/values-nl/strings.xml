@@ -3040,6 +3040,7 @@
     <string name="voice_call_mic_refused">tafs kan de microfoon niet gebruiken. Sta het toe in de instellingen van je apparaat om met je taf te praten.</string>
     <string name="voice_call_minutes_left">Inbegrepen minuten over deze maand: %1$s</string>
     <string name="voice_call_no_plan">Spraakgesprekken horen bij een abonnement. Kies er een om met je tafs te praten.</string>
+    <string name="voice_call_note_label">Notitie van de stem · niet naar je taf gestuurd</string>
     <string name="voice_call_speaking">Spreekt…</string>
     <string name="voice_call_thinking">Denkt na…</string>
     <string name="voice_call_unavailable">Spraak is nu niet beschikbaar. Probeer het zo opnieuw.</string>

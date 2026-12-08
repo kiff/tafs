@@ -3200,6 +3200,7 @@
     <string name="voice_call_mic_refused">tafs nemůže použít mikrofon. Abyste mohli mluvit se svým tafem, povolte ho v nastavení zařízení.</string>
     <string name="voice_call_minutes_left">Zbývající zahrnuté minuty tento měsíc: %1$s</string>
     <string name="voice_call_no_plan">Hlasové hovory jsou součástí tarifu. Vyberte si ho a mluvte se svými tafy.</string>
+    <string name="voice_call_note_label">Poznámka hlasu · neodesílá se vašemu tafu</string>
     <string name="voice_call_speaking">Mluví…</string>
     <string name="voice_call_thinking">Přemýšlí…</string>
     <string name="voice_call_unavailable">Hlas teď není k dispozici. Zkuste to za chvíli.</string>

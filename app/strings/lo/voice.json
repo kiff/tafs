@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "tafs ບໍ່ສາມາດໃຊ້ໄມໂຄຣໂຟນໄດ້. ເພື່ອລົມກັບ taf ຂອງທ່ານ, ໃຫ້ອະນຸຍາດໃນການຕັ້ງຄ່າອຸປະກອນຂອງທ່ານ.",
   "voice.call.minutes_left": "ນາທີທີ່ລວມມາທີ່ເຫຼືອເດືອນນີ້: {minutes}",
   "voice.call.no_plan": "ການໂທດ້ວຍສຽງມາພ້ອມກັບແຜນ. ເລືອກແຜນໜຶ່ງເພື່ອລົມກັບ taf ຂອງທ່ານ.",
+  "voice.call.note_label": "ບັນທຶກຂອງສຽງ · ບໍ່ໄດ້ສົ່ງຫາ taf ຂອງທ່ານ",
   "voice.call.speaking": "ກຳລັງເວົ້າ…",
   "voice.call.thinking": "ກຳລັງຄິດ…",
   "voice.call.unavailable": "ສຽງບໍ່ມີດຽວນີ້. ລອງໃໝ່ໃນອີກຈັກໜ້ອຍ.",

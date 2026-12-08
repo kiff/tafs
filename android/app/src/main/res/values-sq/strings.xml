@@ -3040,6 +3040,7 @@
     <string name="voice_call_mic_refused">tafs nuk mund ta përdorë mikrofonin. Për të folur me taf-in tuaj, lejojeni te cilësimet e pajisjes.</string>
     <string name="voice_call_minutes_left">Minutat e përfshira të mbetura këtë muaj: %1$s</string>
     <string name="voice_call_no_plan">Thirrjet zanore vijnë me një plan. Zgjidhni një për të folur me tafs-et tuaj.</string>
+    <string name="voice_call_note_label">Shënimi i zërit · nuk i dërgohet taf-it tuaj</string>
     <string name="voice_call_speaking">Po flet…</string>
     <string name="voice_call_thinking">Po mendon…</string>
     <string name="voice_call_unavailable">Zëri nuk ofrohet tani. Provoni sërish pas pak.</string>
