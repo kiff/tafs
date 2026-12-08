@@ -203,12 +203,24 @@ struct SetupComponent: Decodable, Equatable {
     }
 
     /// The words a no-app card may be approved under: tafs cloud's checked words, and the phone's own read of KIFF's draft
-    /// agreeing with them, unsigned, holding no Card, at the very version the words were read at (`draft_version`). Two
-    /// sources, so a "no Card" the fingerprint approves is never vouched for by tafs cloud alone. None, and no Approve.
+    /// agreeing with them, unsigned, at the very version the words were read at (`draft_version`), holding no Card or only
+    /// tafs cloud's item Cards, each exactly as tafs cloud gives it, for the draft's own agent (`ItemCards.only`, judged on
+    /// the phone's own read of every key). Two sources, so what the fingerprint approves with no app is never vouched for
+    /// by tafs cloud alone. None, and no Approve.
     func noAppApprovable(draft: KIFFClient.AgentDraft?) -> NoAppWords? {
         guard let words = noAppWords, let draft, draft.id == self.draft, !draft.signed,
-              draft.version == words.draftVersion, draft.cards?.isEmpty == true else { return nil }
-        return words
+              draft.version == words.draftVersion else { return nil }
+        return Self.cardsRefusal(draft) == nil ? words : nil
+    }
+
+    /// Which check refuses a no-app draft's Cards, by name (`ItemCards.refusal`), or nil when it holds no Card or only
+    /// the item Cards. For the diagnostics line (`notDrawnWhy`), never a word of the Cards.
+    static func cardsRefusal(_ draft: KIFFClient.AgentDraft) -> String? {
+        let raw = draft.rawCards ?? []
+        if draft.cards?.isEmpty == true && raw.isEmpty { return nil }
+        // Item Cards only, judged whole on the phone's own read of every key.
+        if let why = ItemCards.refusal(raw, agent: draft.agentID) { return why }
+        return (draft.cards ?? []).count == raw.count ? nil : "cards_read_differently"
     }
 
     /// A no-app card tafs cloud read and marked as nothing this fingerprint can sign: `signs` sent, `card` false, and no
@@ -225,8 +237,9 @@ struct SetupComponent: Decodable, Equatable {
 
     /// Why an open approval card can't be drawn yet, for the diagnostics line: the case only, never an id or a word of the
     /// card. As Android's `notDrawnWhy`.
-    func notDrawnWhy(listed grants: [String]) -> String {
+    func notDrawnWhy(listed grants: [String], draft: KIFFClient.AgentDraft? = nil) -> String {
         if unsignableNoApp { return "no-app card marked unsignable (draft, no grant, signs.card false)" }
+        if isNoApp, let draft, let why = Self.cardsRefusal(draft) { return "no-app draft's Cards refused: \(why)" }
         if isNoApp { return "no-app card without its words yet" }
         guard let g = grant, !g.trimmingCharacters(in: .whitespaces).isEmpty else { return "card names no grant and no draft" }
         if !grants.contains(g) { return "card's grant not in planque's list (\(grants.count) listed)" }

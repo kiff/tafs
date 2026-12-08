@@ -2,15 +2,12 @@ import { TAF_SKILLS } from "../taf-skills.js";
 
 /**
  * The skills a taf carries (skills/taf, packed by scripts/coach-skills.mjs), named in its definition by tafs cloud from the
- * taf's own record, never by the taf's model: the purchase companion only for a taf whose kept tools include a checkout
- * (`buys`). Those tools are the ones Coach's results named for the taf and each connection approved since, not a read of
- * its Card: loading a skill grants nothing, and what a call may do is still its Card's.
+ * taf's own record, never by the taf's model or Coach's words: the purchase companion only for a taf whose approved tools
+ * include a checkout (`buys`). Those are its connections' tools as the owner approved them (Taf.approvedTools, from
+ * planque's grant): loading a skill grants nothing, and what a call may do is still its Card's.
  */
 export interface TafSkillFacts {
-  /**
-   * Its kept tools (Taf.tools: the tools Coach's results named for it, and each connection approved since) hold a checkout
-   * tool (browse_checkout…). That's not proof of the grant: KIFF refuses a checkout no Card covers, and the skill grants nothing.
-   */
+  /** Its approved tools (Taf.approvedTools, from planque's grant as the owner approved it) hold a checkout tool (browse_checkout…). */
   buys?: boolean;
 }
 
@@ -22,7 +19,7 @@ export function grantBuys(tools: ReadonlyArray<{ tool?: string; name?: string }>
   return tools.some((t) => CHECKOUT_TOOL.test(String(t.tool ?? t.name ?? "").trim().toLowerCase()));
 }
 
-/** The facts from a taf's record: its tools in KIFF, as tafs cloud keeps them (Taf.tools). */
+/** The facts from a taf's record: its approved tools (Taf.approvedTools). */
 export function factsOf(tools: readonly string[] | undefined): TafSkillFacts {
   return { buys: grantBuys((tools ?? []).map((tool) => ({ tool }))) };
 }

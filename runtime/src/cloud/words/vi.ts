@@ -255,7 +255,7 @@ export const vi: Words = {
   approval_sign_view_only: "Thiết bị này chỉ xem được, nên chưa có gì được thực hiện. Hãy làm trên thiết bị có thể phê duyệt, hoặc thêm thiết bị này từ đó.",
   approval_sign_session: "Phiên đăng nhập này không thể ký cho thiết bị này, nên chưa có gì được thực hiện. Hãy đăng nhập lại trên thiết bị này.",
   approval_sign_passkey: "Phiên đăng nhập của thiết bị này không phê duyệt bằng khóa truy cập, nên chưa có gì được thực hiện. Hãy đăng nhập lại trên thiết bị này.",
-  approval_sign_clock: "Đồng hồ của thiết bị này lệch hơn 5 phút, nên chưa có gì được thực hiện. Hãy đặt ngày giờ tự động cập nhật, rồi thử lại.",
+  approval_sign_clock: "Lần phê duyệt này mất hơn 5 phút, hoặc đồng hồ của thiết bị này bị lệch, nên chưa có gì được thực hiện. Hãy phê duyệt lại. Nếu lại xảy ra, hãy đặt ngày giờ của thiết bị này tự động cập nhật.",
   approval_sign_taken: "Mục này đã được ký và tiếp nhận một lần, nên không có gì khác được thực hiện.",
   approval_sign_unchecked: "KIFF vừa không kiểm tra được chữ ký của thiết bị này, nên chưa có gì được thực hiện. Hãy thử lại sau giây lát.",
   approval_sign_in_closed: "Trang đăng nhập đã bị đóng. Chưa có gì được kết nối.",
