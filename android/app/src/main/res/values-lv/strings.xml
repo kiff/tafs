@@ -1596,7 +1596,7 @@
     <string name="error_slow_down">KIFF tika vaicāts pārāk bieži; palēninām.</string>
     <string name="error_youre_signed_out">Tu esi izrakstījies. Pieraksties vēlreiz.</string>
     <string name="export_download_about">Tavas sarunas un piezīmes, tavi apstiprinājumi un ierīces, un tas, ko tava loma ļauj tev redzēt no konta taf, Card un savienojumiem, vienā lejupielādē.</string>
-    <string name="export_download_failed">Tavus datus neizdevās sagatavot. Mēģini vēlreiz.</string>
+    <string name="export_download_failed">Tavus datus neizdevās sagatavot.</string>
     <string name="export_download_kept">Lejupielāde tiek glabāta 24 stundas. Jauna lejupielāde to aizstāj.</string>
     <string name="export_download_leave">Vari pamest šo ekrānu. Kad tas būs gatavs, tu to atradīsi šeit.</string>
     <string name="export_download_preparing">Sagatavo tavus datus…</string>

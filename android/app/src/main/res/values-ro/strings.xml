@@ -1596,7 +1596,7 @@
     <string name="error_slow_down">KIFF a fost întrebat prea des; se încetinește.</string>
     <string name="error_youre_signed_out">Sunteți deconectat. Conectați-vă din nou.</string>
     <string name="export_download_about">Conversațiile și notițele dvs., aprobările și dispozitivele dvs., și ce vă lasă rolul să vedeți din tafurile, Cardurile și conexiunile contului, într-o singură descărcare.</string>
-    <string name="export_download_failed">Datele nu au putut fi pregătite. Încercați din nou.</string>
+    <string name="export_download_failed">Datele nu au putut fi pregătite.</string>
     <string name="export_download_kept">Descărcarea este păstrată 24 de ore. O descărcare nouă o înlocuiește.</string>
     <string name="export_download_leave">Puteți părăsi acest ecran. Când e gata, îl găsiți aici.</string>
     <string name="export_download_preparing">Se pregătesc datele…</string>

@@ -1648,7 +1648,7 @@
     <string name="error_slow_down">KIFF dostal příliš mnoho dotazů; zpomalujeme.</string>
     <string name="error_youre_signed_out">Jste odhlášeni. Přihlaste se znovu.</string>
     <string name="export_download_about">Vaše chaty a poznámky, vaše schválení a zařízení a to, co vám vaše role dovoluje vidět z tafů, Card a připojení účtu, v jednom stažení.</string>
-    <string name="export_download_failed">Vaše data se nepodařilo připravit. Zkuste to znovu.</string>
+    <string name="export_download_failed">Vaše data se nepodařilo připravit.</string>
     <string name="export_download_kept">Stažený soubor je k dispozici 24 hodin. Nové stažení ho nahradí.</string>
     <string name="export_download_leave">Tuto obrazovku můžete opustit. Až bude vše připravené, najdete to tady.</string>
     <string name="export_download_preparing">Připravuji vaše data…</string>
