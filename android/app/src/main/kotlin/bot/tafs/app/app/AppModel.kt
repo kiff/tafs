@@ -1336,6 +1336,13 @@ class AppModel(
   /** KIFF holds this phone's approval key for the session (kiff/tafs#233): approving counts only then. */
   private var sessionHasApprovalKey = false
 
+  /**
+   * KIFF refused this phone's approval key for good: the session holds another key (a 409 with its fingerprint), or it's
+   * view-only and may not add one (`view_only`). Registering again can't change that, only a new sign-in, pairing or Approve
+   * again does, so the phone stops asking. Forgotten with the session.
+   */
+  private var approvalKeyRefusedForGood = false
+
   /** Bumped when an account is left, so an answer for the account that was is dropped. */
   private var accountGeneration = 0
   /**
@@ -2010,7 +2017,9 @@ class AppModel(
   suspend fun registerApprovalKey() {
     val tenant = kiffTenant ?: return
     // Only for a session KIFF knows this phone's signing key for: the request is signed by that key.
-    if (_state.value.mode != Mode.kiff || !_state.value.sessionHasKey || sessionHasApprovalKey || _state.value.approvalKeyLost) return
+    // A session that couldn't approve yet still registers once the phone holds a key: one that signed in before a fingerprint
+    // was added, say, or a view-only one KIFF lets add its first key. It stops only where KIFF said no for good.
+    if (_state.value.mode != Mode.kiff || !_state.value.sessionHasKey || sessionHasApprovalKey || approvalKeyRefusedForGood) return
     val key = signer.approvalPublicKeyDER
     if (key.isEmpty()) return
     val generation = accountGeneration
@@ -2023,6 +2032,7 @@ class AppModel(
       if (e is CancellationException) throw e
       // KIFF keeps this session view-only: say so, once, and ask nothing more of it until a new sign-in.
       if (e is KiffError.Server && e.refused("view_only") && generation == accountGeneration) {
+        approvalKeyRefusedForGood = true
         _state.update { it.copy(approvalKeyLost = true, approvalViewOnly = true) }
       }
       return
@@ -2030,6 +2040,7 @@ class AppModel(
     if (generation != accountGeneration) return
     // KIFF's fingerprint says which key it holds: only ours lets this phone approve.
     if (!KiffClient.sameKey(held, key)) {
+      approvalKeyRefusedForGood = true
       secrets.delete(APPROVAL_KEYED)
       _state.update { it.copy(approvalKeyLost = true) }
       return
@@ -2094,11 +2105,24 @@ class AppModel(
 
   private fun forgetApprovalKey() {
     approvalKeyRefusals = 0
+    approvalKeyRefusedForGood = false
     sessionHasApprovalKey = false
     // A phone with no approval key (no fingerprint enrolled) grants nothing with its screen lock: what grants authority
     // stops at the signer, which says to add a fingerprint. One with a key KIFF doesn't hold yet signs as before.
     val signer = signer
     kiff.approvalSigner = if (signer.approvalPublicKeyDER.isEmpty()) { built -> signer.signApproval(approvalReason, built) } else null
+  }
+
+  /**
+   * This phone's approvals were checked again: Check again, or the app back from the phone's settings. A fingerprint added since
+   * sign-in gives the phone its approval key now, and a session KIFF holds none for registers it, with no new sign-in (KIFF takes
+   * a session's first approval key signed by its device key). Nothing is asked: that request is the device key's.
+   */
+  fun approvalsRechecked() {
+    if (_state.value.mode != Mode.kiff || sessionHasApprovalKey) return
+    val noKey = runCatching { signer.approvalPublicKeyDER.isEmpty() }.getOrDefault(true)
+    _state.update { it.copy(noApprovalKeyHere = noKey) }
+    if (!noKey) scope.launch { registerApprovalKey() }
   }
 
   /** KIFF answered that an act needs the approval key this phone doesn't hold: approving waits for a new sign-in, and says so. */

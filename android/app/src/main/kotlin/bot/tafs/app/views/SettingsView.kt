@@ -170,7 +170,9 @@ fun SettingsSheet(
             if (state.mode == Mode.sample) Action(Words.SignIn.withKiff, Theme.ink, onSignIn)
             if (state.approvalKeyLost) {
               Text(if (state.noApprovalKeyHere) Words.Approval.noFingerprint else Words.Settings.signInAgainWhy, style = scaled(13, color = Theme.amberText), modifier = Modifier.padding(12.dp))
-              Action(Words.Connect.signInAgain, Theme.amberText) { confirming = SignOut.SignInAgain }
+              // With no fingerprint here, the way to add one (a new sign-in would make no key either); else Sign in again.
+              if (state.noApprovalKeyHere) AddFingerprintActions(Modifier.padding(horizontal = 12.dp))
+              else Action(Words.Connect.signInAgain, Theme.amberText) { confirming = SignOut.SignInAgain }
             }
           }
           if (state.mode == Mode.kiff) Section(Words.Settings.peopleApps) {

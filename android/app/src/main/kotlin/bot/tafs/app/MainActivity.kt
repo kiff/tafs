@@ -383,7 +383,11 @@ fun RootView(model: AppModel) {
   // Whether this phone can approve, read again each time the app comes back (a fingerprint added in settings, say).
   val context = androidx.compose.ui.platform.LocalContext.current
   var readiness by remember { mutableStateOf(bot.tafs.app.views.approvalReadiness(context)) }
-  val recheck = { readiness = bot.tafs.app.views.approvalReadiness(context) }
+  // And a fingerprint added since sign-in registers this phone's approval key now (model.approvalsRechecked).
+  val recheck = {
+    readiness = bot.tafs.app.views.approvalReadiness(context)
+    model.approvalsRechecked()
+  }
   androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { recheck() }
   // Approvals are set up at Coach's Start, not before sign-in (docs/android-app.md): signing in never waits on a fingerprint.
 

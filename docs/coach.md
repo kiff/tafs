@@ -137,7 +137,7 @@ first Send starts it (`AppModel.sendChat`, `startCoach`):
   Coach works, "Write the next message" (Android: `boxHint`).
 - **Then the message goes, once.** A Start that's closed or fails sends nothing: the words go
   back to the box, and why shows above it. The words come back only to an empty box: anything
-  typed in the meantime stays (Android 182: before, the first message to a Coach that couldn't
+  typed in the meantime stays (before, the first message to a Coach that couldn't
   start was lost).
 - **A Coach already on the account,** started from another phone, asks this phone for the owner's
   yes once, then enrols it with planque. It makes no draft.
