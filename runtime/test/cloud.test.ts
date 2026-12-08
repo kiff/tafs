@@ -4391,6 +4391,12 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     expect(storedForVersion).toBeGreaterThanOrEqual(0);
     expect(storedForVersion).toBeLessThan(w.agents.calls.indexOf(`createVersion ${id}`));
     expect((await w.agents.api.getVersion("t_acme", id, v.body.version)).definition.skills).toEqual([{ name: "purchase-companion", version: TAF_SKILLS[0]!.version }]);
+    // A version of a taf whose Coach-named tools hold a checkout but whose approved tools don't: no skill.
+    const held = (await w.tafs.get("t_acme", id))!;
+    await w.tafs.put("t_acme", { ...held, approvedTools: ["browse_open_4vxj"], tools: ["browse_open_4vxj", "browse_checkout_4vxj"] });
+    const v2 = await call(w, "POST", `/v1/tafs/${id}/versions`, { token: "ana", body: { note: "Coach's words only" } });
+    expect(v2.status).toBe(200);
+    expect((await w.agents.api.getVersion("t_acme", id, v2.body.version)).definition).not.toHaveProperty("skills");
     // A taf made without one names none.
     // Coach's result naming a checkout with no approved one for the agent: no skill.
     const plain = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, name: "Reader", draft_id: "drf_s2", tools: ["browse_open_4vxj", "browse_checkout_4vxj"] }, deps });

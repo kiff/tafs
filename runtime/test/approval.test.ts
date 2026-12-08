@@ -1468,6 +1468,33 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect(f.tafs.held.get(RAE)!.tools).toEqual(["list_invoices_3ojw"]);
   });
 
+  // The purchase companion is chosen from the tools the owner approved (Taf.approvedTools), kept here from planque's grant,
+  // never from Coach's words (Taf.tools), and kept for a taf not made yet until it's made.
+  it("approved: the grant's tools are the taf's approved tools, and only the grant's, never Coach's", async () => {
+    const s = services();
+    const RAE = "t_acme#taf-rrrr0000000000000000";
+    const w = await asked(s);
+    // Coach's words already name a checkout the grant doesn't hold.
+    w.tafs.held.set(RAE, { ...w.tafs.held.get(RAE)!, tools: ["browse_open_g1", "browse_checkout_g1"] });
+    s.grants = [grant({ status: "connected" }, { tools: [{ tool: "browse_open", name: "browse_open_g1" }, { tool: "browse_read", name: "browse_read_g1" }] })];
+    expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+    expect(w.tafs.held.get(RAE)!.approvedTools).toEqual(["browse_open_g1", "browse_read_g1"]);
+    expect(w.tafs.held.get(RAE)!.approvedTools).not.toContain("browse_checkout_g1");
+    // A failed approval keeps none.
+    const f = await asked(services());
+    expect((await f.report({ result: "sign_in_closed" })).body.answer).toMatch(/^failed/);
+    expect(f.tafs.held.get(RAE)!.approvedTools).toBeUndefined();
+  });
+
+  it("approved for a taf not made yet: its tools wait by its agent, and nothing is written to another taf", async () => {
+    const s = services();
+    const w = await asked(s);
+    s.grants = [grant({ status: "connected" }, { agent: "buyer-x", tools: [{ tool: "browse_open", name: "browse_open_g1" }, { tool: "browse_checkout", name: "browse_checkout_g1" }] })];
+    expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+    expect(await w.coach.get("t_acme#approved-tools#buyer-x")).toEqual({ tools: ["browse_open_g1", "browse_checkout_g1"] });
+    expect(w.tafs.held.get("t_acme#taf-rrrr0000000000000000")!.approvedTools).toBeUndefined();
+  });
+
   it("KIFF is asked about the public path exactly as the phone signed it: no prefix, the query kept, the device grant dropped", async () => {
     // tafs cloud is a function URL: `rawPath` is the public URL's path, with no stage or base
     // prefix, so the phone signs what tafs cloud sees. A query goes into the signed uri too.
