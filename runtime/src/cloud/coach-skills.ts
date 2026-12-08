@@ -91,6 +91,8 @@ export interface CoachState {
   halted?: boolean;
   /** A call waits for the owner (held) on one of its tafs. */
   heldCall?: boolean;
+  /** The conversation improves a taf that works on websites (its `browse` is set): its setup's rules come with it. */
+  browserTaf?: boolean;
 }
 
 /** The entry point of a conversation, from the first message as the app or tafs cloud wrote it. */
@@ -129,6 +131,8 @@ export function startSkills(entry: CoachEntry, state: CoachState = {}): SkillRef
   // An account with a taf of its own may open on one it has: its procedure (read a taf's last run before asking the
   // owner to look) is there from the first turn, not only once a tafs tool is used (the Coach testing's run 3, 8 Dec).
   if (state.hasTaf) names.add("the-tafs");
+  // Changing a browser taf's sites, start pages or driver keeps the rules it was set up with (Limited, the blocked kinds).
+  if (entry === "improve" && state.browserTaf) names.add("a-browser-taf");
   return ordered(names);
 }
 
