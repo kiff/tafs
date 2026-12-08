@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "tafs nemôže použiť mikrofón. Ak chcete hovoriť so svojím tafom, povoľte ho v nastaveniach zariadenia.",
   "voice.call.minutes_left": "Zostávajúce zahrnuté minúty tento mesiac: {minutes}",
   "voice.call.no_plan": "Hlasové hovory sú súčasťou tarifu. Vyberte si ho a hovorte so svojimi tafmi.",
+  "voice.call.note_label": "Poznámka hlasu · neodosiela sa vášmu tafu",
   "voice.call.speaking": "Hovorí…",
   "voice.call.thinking": "Premýšľa…",
   "voice.call.unavailable": "Hlas teraz nie je dostupný. Skúste to o chvíľu.",

@@ -3040,6 +3040,7 @@
     <string name="voice_call_mic_refused">tafs mikrofony ulanyp bilmeýär. Taf-yňyz bilen gürleşmek üçin enjamyňyzyň sazlamalarynda oňa rugsat beriň.</string>
     <string name="voice_call_minutes_left">Şu aý galan goşulan minutlar: %1$s</string>
     <string name="voice_call_no_plan">Sesli jaňlar meýilnama bilen gelýär. tafs-laryňyz bilen gürleşmek üçin birini saýlaň.</string>
+    <string name="voice_call_note_label">Sesiň belligi · taf-yňyza iberilmeýär</string>
     <string name="voice_call_speaking">Gürleýär…</string>
     <string name="voice_call_thinking">Pikirlenýär…</string>
     <string name="voice_call_unavailable">Ses häzir elýeterli däl. Birazdan täzeden synanyşyň.</string>

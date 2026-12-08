@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "tafs mikrofonu kullanamıyor. Tafınızla konuşmak için cihazınızın ayarlarından izin verin.",
   "voice.call.minutes_left": "Bu ay kalan dahil dakikalar: {minutes}",
   "voice.call.no_plan": "Sesli aramalar bir planla gelir. tafs'larınızla konuşmak için bir plan seçin.",
+  "voice.call.note_label": "Sesin notu · tafınıza gönderilmez",
   "voice.call.speaking": "Konuşuyor…",
   "voice.call.thinking": "Düşünüyor…",
   "voice.call.unavailable": "Ses şu anda kullanılamıyor. Biraz sonra tekrar deneyin.",

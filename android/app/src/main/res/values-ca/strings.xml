@@ -3040,6 +3040,7 @@
     <string name="voice_call_mic_refused">tafs no pot fer servir el micròfon. Per parlar amb el teu taf, permet-ho a la configuració del dispositiu.</string>
     <string name="voice_call_minutes_left">Minuts inclosos que queden aquest mes: %1$s</string>
     <string name="voice_call_no_plan">Les trucades de veu formen part d\'un pla. Tria\'n un per parlar amb els teus taf.</string>
+    <string name="voice_call_note_label">Nota de la veu · no s\'envia al teu taf</string>
     <string name="voice_call_speaking">Parlant…</string>
     <string name="voice_call_thinking">Pensant…</string>
     <string name="voice_call_unavailable">La veu no està disponible ara mateix. Torna-ho a provar d\'aquí a una estona.</string>

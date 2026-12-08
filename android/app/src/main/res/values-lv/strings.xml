@@ -3120,6 +3120,7 @@
     <string name="voice_call_mic_refused">tafs nevar izmantot mikrofonu. Lai runātu ar savu taf, atļauj to ierīces iestatījumos.</string>
     <string name="voice_call_minutes_left">Šomēnes atlikušās iekļautās minūtes: %1$s</string>
     <string name="voice_call_no_plan">Balss zvani ir iekļauti plānā. Izvēlies plānu, lai runātu ar saviem taf.</string>
+    <string name="voice_call_note_label">Balss piezīme · netiek sūtīta tavam taf</string>
     <string name="voice_call_speaking">Runā…</string>
     <string name="voice_call_thinking">Domā…</string>
     <string name="voice_call_unavailable">Balss pašlaik nav pieejama. Pēc brīža mēģini vēlreiz.</string>

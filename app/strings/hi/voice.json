@@ -15,6 +15,7 @@
   "voice.call.mic_refused": "tafs माइक्रोफ़ोन का इस्तेमाल नहीं कर सकता। अपने taf से बात करने के लिए, अपने डिवाइस की सेटिंग में इसकी अनुमति दें।",
   "voice.call.minutes_left": "इस महीने बचे शामिल मिनट: {minutes}",
   "voice.call.no_plan": "वॉइस कॉल प्लान के साथ आती हैं। अपने taf से बात करने के लिए एक प्लान चुनें।",
+  "voice.call.note_label": "आवाज़ की टिप्पणी · आपके taf को नहीं भेजी जाती",
   "voice.call.speaking": "बोल रहा है…",
   "voice.call.thinking": "सोच रहा है…",
   "voice.call.unavailable": "वॉइस अभी उपलब्ध नहीं है। थोड़ी देर में फिर कोशिश करें।",

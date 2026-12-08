@@ -3040,6 +3040,7 @@
     <string name="voice_call_mic_refused">tafs mikrofondan istifadə edə bilmir. Taf-ınızla danışmaq üçün cihazınızın ayarlarında ona icazə verin.</string>
     <string name="voice_call_minutes_left">Bu ay qalan daxil olan dəqiqələr: %1$s</string>
     <string name="voice_call_no_plan">Səsli zənglər planla gəlir. taf-larınızla danışmaq üçün plan seçin.</string>
+    <string name="voice_call_note_label">Səsin qeydi · taf-ınıza göndərilmir</string>
     <string name="voice_call_speaking">Danışır…</string>
     <string name="voice_call_thinking">Düşünür…</string>
     <string name="voice_call_unavailable">Səs hazırda mövcud deyil. Bir azdan yenidən cəhd edin.</string>

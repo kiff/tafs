@@ -3040,6 +3040,7 @@
     <string name="voice_call_mic_refused">اس ڈیوائس پر tafs مائیکروفون استعمال نہیں کر سکتا۔ اپنے taf سے بات کرنے کے لیے اپنی ڈیوائس کی سیٹنگز میں اس کی اجازت دیں۔</string>
     <string name="voice_call_minutes_left">اس ماہ باقی شامل منٹ: %1$s</string>
     <string name="voice_call_no_plan">وائس کالیں پلان کے ساتھ آتی ہیں۔ اپنے taf سے بات کرنے کے لیے پلان چنیں۔</string>
+    <string name="voice_call_note_label">آواز کا نوٹ · آپ کے taf کو نہیں بھیجا جاتا</string>
     <string name="voice_call_speaking">بول رہا ہے…</string>
     <string name="voice_call_thinking">سوچ رہا ہے…</string>
     <string name="voice_call_unavailable">وائس ابھی دستیاب نہیں۔ تھوڑی دیر میں دوبارہ کوشش کریں۔</string>

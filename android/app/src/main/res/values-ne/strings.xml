@@ -3040,6 +3040,7 @@
     <string name="voice_call_mic_refused">tafs ले माइक्रोफोन प्रयोग गर्न सक्दैन। आफ्नो taf सँग कुरा गर्न, आफ्नो यन्त्रको सेटिङमा यसलाई अनुमति दिनुहोस्।</string>
     <string name="voice_call_minutes_left">यो महिना बाँकी समावेश मिनेट: %1$s</string>
     <string name="voice_call_no_plan">भ्वाइस कल योजनासँगै आउँछन्। आफ्ना taf सँग कुरा गर्न एउटा योजना छान्नुहोस्।</string>
+    <string name="voice_call_note_label">आवाजको टिप्पणी · तपाईंको taf लाई पठाइँदैन</string>
     <string name="voice_call_speaking">बोल्दैछ…</string>
     <string name="voice_call_thinking">सोच्दैछ…</string>
     <string name="voice_call_unavailable">भ्वाइस अहिले उपलब्ध छैन। केही बेरमा फेरि प्रयास गर्नुहोस्।</string>

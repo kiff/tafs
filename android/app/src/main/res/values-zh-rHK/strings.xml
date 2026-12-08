@@ -2960,6 +2960,7 @@
     <string name="voice_call_mic_refused">tafs 無法使用麥克風。若要和 taf 說話，請在裝置設定中允許使用麥克風。</string>
     <string name="voice_call_minutes_left">本月剩餘的內含分鐘數：%1$s</string>
     <string name="voice_call_no_plan">語音通話包含在方案中。選擇方案即可和您的 taf 說話。</string>
+    <string name="voice_call_note_label">語音寫下的備註 · 不會傳送給您的 taf</string>
     <string name="voice_call_speaking">正在說話…</string>
     <string name="voice_call_thinking">正在思考…</string>
     <string name="voice_call_unavailable">目前無法使用語音。請稍後再試。</string>

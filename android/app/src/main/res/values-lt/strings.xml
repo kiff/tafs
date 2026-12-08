@@ -3200,6 +3200,7 @@
     <string name="voice_call_mic_refused">tafs negali naudoti mikrofono. Kad galėtumėte kalbėti su savo taf, leiskite tai įrenginio nustatymuose.</string>
     <string name="voice_call_minutes_left">Šį mėnesį liko įskaičiuotų minučių: %1$s</string>
     <string name="voice_call_no_plan">Balso skambučiai suteikiami su planu. Pasirinkite planą, kad galėtumėte kalbėti su savo taf.</string>
+    <string name="voice_call_note_label">Balso pastaba · nesiunčiama jūsų taf</string>
     <string name="voice_call_speaking">Kalba…</string>
     <string name="voice_call_thinking">Galvoja…</string>
     <string name="voice_call_unavailable">Balsas šiuo metu nepasiekiamas. Netrukus bandykite dar kartą.</string>
