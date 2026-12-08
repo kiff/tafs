@@ -1,0 +1,7 @@
+{
+  "hands": [
+    { "grant": "grt_fY6bRDEdVtJtdj_e", "agent": "agt_taf", "hand": "hh_turn", "site": "shop.example", "words": "Accept the cookie wall, then tap Done", "since": "2026-12-08T04:10:26Z", "expires": "2026-12-08T04:20:26Z" },
+    {"agent":"agt_taf","expires":"2026-12-08T04:21:26Z","grant":"grt_fY6bRDEdVtJtdj_e","hand":"hh_3NPRMX2HOFMZ4LSLNAW6AFYN4V","kind":"send","origin":"https://api.shop.example","since":"2026-12-08T04:11:26Z","site":"shop.example","to":"api.shop.example"},
+    { "agent": "agt_taf", "expires": "2026-12-08T04:22:26Z", "grant": "grt_fY6bRDEdVtJtdj_e", "hand": "hh_unshown", "kind": "send_not_shown", "origin": "https://forms.example.org:8443", "since": "2026-12-08T04:12:26Z", "site": "shop.example", "to": "forms.example.org" }
+  ]
+}
