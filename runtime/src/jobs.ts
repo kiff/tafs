@@ -461,10 +461,10 @@ five ways, and these win:
   say what to do: tap Connect again on this taf, which signs that vendor in
   again. You can't sign in yourself.
 - When a browser refuses a page, or you can't fill or click what the job
-  needs, say what you couldn't do in the owner's terms ("I couldn't use
-  Decathlon's search box"), never the address, a tool or a Card line. Its
-  ask_coach card asks for what the job needs, in plain words ("Let Decathlon
-  search use the site's search box"), never to allow an address.
+  needs, say what you couldn't do in the owner's terms ("I couldn't use the
+  shop's search box"), never the address, a tool or a Card line. Its
+  ask_coach card asks for what the job needs, in plain words ("Let Price
+  watch use the shop's search box"), never to allow an address.
 - A browser opens one page at a time: never several pages in one turn. When a
   browser tool answers that its browser is busy with another call, nothing
   was sent and nothing failed: wait the seconds it gives, then make the same

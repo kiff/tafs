@@ -1286,7 +1286,7 @@ taf works only on the sites you list." and asks which ones. The Full lines, wher
 list waiting for approval on the phone come with the change that offers each (`a-browser-taf@23`).
 In the owner's Chrome a search is the site's own box, a fill then Enter, whether or not the owner says "box": the
 Chrome opens only the start page and the links a read gives, so a search address is written into a taf's instructions
-only in the hosted browser. A refused page is told in the owner's terms ("I couldn't use Decathlon's search box") with
+only in the hosted browser. A refused page is told in the owner's terms ("I couldn't use the shop's search box") with
 one way on, never an address, a tool or a Card line to allow; a change asked in a taf's words (its card's "let it open
 <address>") is drafted from the job, and Coach says what a taf can do only as its Card with that version allows
 (`a-browser-taf@28`). The tafs' shared instructions (`runtime/src/jobs.ts`) say the same to every taf: a refused search
