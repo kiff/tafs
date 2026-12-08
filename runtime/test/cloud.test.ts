@@ -4441,7 +4441,8 @@ describe("improving a taf (kiff/tafs#107)", () => {
     const w = world();
     await w.agents.api.startRun("t_acme", RAE, "go");
     const run = w.agents.runs[0]!;
-    run.status = "COMPLETED";
+    // Ended with an answer and an error: last_run is shown for every taf, other people's too, so neither is in it.
+    Object.assign(run, { status: "COMPLETED", output: "Watered the plants: Monday's reminder sent", error: "one reminder not sent" });
     const callOf = { tenant: "t_acme", coach: "setup-acme", notify: () => ({ url: "https://tafs.test/v1/runs/ended", ref: "r" }) };
     type Row = { id: string; open_runs: unknown[]; last_run?: { run: string; status: string }; results?: string[]; no_door?: true };
     const rae = async (deps: Deps) => ((await coachTool("tafs_state", {}, callOf, deps)) as { tafs: Row[] }).tafs.find((t) => t.id === RAE)!;
@@ -4457,6 +4458,11 @@ describe("improving a taf (kiff/tafs#107)", () => {
     expect(none).not.toHaveProperty("results");
     expect((await rae({ ...depsOf(w), doors: doorsHolding([{ id: "d1", kind: "email", open: true, keys: [] }]) })).results).toEqual(["door_reply"]);
     expect(ended.results).toEqual(["door_reply"]);
+    // Doors that can't be read aren't "no door": results as before.
+    const broken = { store: { get: async () => { throw new Error("store unavailable"); }, put: async () => undefined }, secrets: {}, config: async () => ({}) } as unknown as Deps["doors"];
+    const unread = await rae({ ...depsOf(w), doors: broken });
+    expect(unread.results).toEqual(["door_reply"]);
+    expect(unread).not.toHaveProperty("no_door");
   });
 
   // 29 Nov: asked to keep version 5's instructions and change only its summary, Coach saw only the live version 3's,
