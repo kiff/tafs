@@ -1,7 +1,7 @@
 package bot.tafs.app
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -45,7 +45,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], application = android.app.Application::class)
 class RunWatchTest {
-  @get:Rule val compose = createComposeRule()
+  @get:Rule val compose = createAndroidComposeRule<androidx.activity.ComponentActivity>()
 
   @Before fun phone() {
     RuntimeEnvironment.setQualifiers("en-w393dp-h852dp-xxhdpi")
@@ -93,12 +93,13 @@ class RunWatchTest {
   }
 
   @Test fun offeredOnlyForAHostedConnectionOnKiffToWhoeverManagesTheTaf() {
-    assertFalse("off in every build, as on the iPhone, until the page masking is live", RunWatch.ON)
+    assertTrue("on from Android 182, on the owner's yes", RunWatch.ON)
     assertTrue(RunWatch.offered("cloud", Mode.kiff, manages = true, on = true))
     assertFalse("the owner's own Chrome", RunWatch.offered("chrome", Mode.kiff, manages = true, on = true))
     assertFalse("not managing the taf", RunWatch.offered("cloud", Mode.kiff, manages = false, on = true))
     assertFalse("the sample", RunWatch.offered("cloud", Mode.sample, manages = true, on = true))
-    assertFalse("switched off", RunWatch.offered("cloud", Mode.kiff, manages = true))
+    assertFalse("switched off", RunWatch.offered("cloud", Mode.kiff, manages = true, on = false))
+    assertTrue("on by default", RunWatch.offered("cloud", Mode.kiff, manages = true))
   }
 
   private fun sheet(frames: MutableList<RunWatchFrame>, starts: MutableList<String> = mutableListOf()) {
@@ -111,6 +112,28 @@ class RunWatchTest {
       }
     }
     compose.waitForIdle()
+  }
+
+  /** The watched page is never in the recents snapshot, a screenshot or a shared screen: secure while open, and after, not. */
+  @Test fun theWatchedPageIsSecureWhileTheSheetIsOpen() {
+    val open = androidx.compose.runtime.mutableStateOf(true)
+    compose.setContent {
+      TafsTheme {
+        if (open.value) RunWatchSheet("g_1", RunWatchActions(
+          start = { "https://planque.kiff.dev/browser/watch/t" },
+          frame = { RunWatchFrame.Idle },
+        )) {}
+      }
+    }
+    compose.waitForIdle()
+    val secure = android.view.WindowManager.LayoutParams.FLAG_SECURE
+    assertTrue("secure while watching", compose.activity.window.attributes.flags and secure != 0)
+    open.value = false
+    compose.waitForIdle()
+    assertEquals("and not once closed", 0, compose.activity.window.attributes.flags and secure)
+    // The sheet's own window asks for it too, as the Chrome sheet's does.
+    val source = java.io.File("src/main/kotlin/bot/tafs/app/views/RunWatchViews.kt").readText()
+    assertTrue(source.contains("containerColor = Theme.background, secure = true)"))
   }
 
   @Test fun aHeldPageSaysWhyAndShowsItsStep() {
