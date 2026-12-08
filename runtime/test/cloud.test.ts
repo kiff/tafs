@@ -9513,6 +9513,11 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@81,halting@1,improve-a-taf@11,name-the-tools@24`);
     // An improvement of a taf that works on websites brings the browser setup's rules, read from tafs cloud's record.
     const raeHeld = w.tafs.held.get(`t_acme#${RAE}`)!;
+    // Only the taf it opens on counts: another taf of the account on websites brings nothing to Rae's improvement.
+    w.tafs.held.set("t_acme#taf-shop", { ...raeHeld, id: "taf-shop", name: "Shop", browse: { way: "chrome", reason: "occasional" } });
+    await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add refunds" } });
+    expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");
+    w.tafs.held.delete("t_acme#taf-shop");
     w.tafs.held.set(`t_acme#${RAE}`, { ...raeHeld, browse: { way: "chrome", reason: "occasional" } });
     await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add a second shop" } });
     expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@26,cards-and-holds@3,connect-an-app@43,draft-the-card@81,halting@1,improve-a-taf@11,name-the-tools@24`);
