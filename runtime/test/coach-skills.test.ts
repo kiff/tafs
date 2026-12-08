@@ -876,10 +876,12 @@ describe("Coach's core", () => {
   // 5 Dec, the owner approved the Connect apps screens (work#297): Coach says a fact the screens show in the screens' own
   // string, or not at all (connect-an-app@42, a-browser-taf@27).
   // Customer zero T1 (8 Dec, the test buyer's account): "search decathlon.fr with its own box" got rules with only open and
-  // read, so the instructions could only build a search address, which planque refuses.
+  // read, so the instructions built a search address in place of the box the owner asked for.
   it("asks for fill and click when the job searches with the site's own box, never a search address", () => {
     const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body;
-    expect(body).toContain("A search with the site's own box is one (a fill, then Enter): ask for browse_act and write it so, never a search address the site didn't give (planque refuses one).");
+    expect(body).toContain("A job that searches with the site's own box (the owner says so) is one: a fill, then Enter. Ask for browse_act and write it so, never an address in its place; any other search uses the site's search address (step 7).");
+    // Step 7 keeps the site's search address for a job that only reads (Demo 1), so the two steps agree.
+    expect(body).toContain("or the site's own search address with its words in it (https://shop.example/search/<words>)");
   });
 
   it("connects for the taf the owner picks, says who keeps a sign-in in Connect apps' words, and keeps Site access Limited, with Full not offered", () => {
