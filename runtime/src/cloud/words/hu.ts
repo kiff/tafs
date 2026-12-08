@@ -255,7 +255,7 @@ export const hu: Words = {
   approval_sign_view_only: "Ez az eszköz csak megtekinteni tud, így semmi sem történt. Tedd meg egy jóváhagyásra képes eszközön, vagy add hozzá ezt az eszközt onnan.",
   approval_sign_session: "Ez a bejelentkezés nem tud aláírni ennek az eszköznek a nevében, így semmi sem történt. Jelentkezz be újra ezen az eszközön.",
   approval_sign_passkey: "Ennek az eszköznek a bejelentkezése nem hagy jóvá jelkulccsal, így semmi sem történt. Jelentkezz be újra ezen az eszközön.",
-  approval_sign_clock: "Ennek az eszköznek az órája több mint 5 percet téved, így semmi sem történt. Állítsd be a dátumot és az időt automatikus frissítésre, majd próbáld újra.",
+  approval_sign_clock: "Ez a jóváhagyás több mint 5 percig tartott, vagy ennek az eszköznek az órája téved, így semmi sem történt. Hagyd jóvá újra. Ha újra előfordul, állítsd be az eszköz dátumát és idejét automatikus frissítésre.",
   approval_sign_taken: "Ezt már egyszer aláírták és átvették, így több semmi sem történt.",
   approval_sign_unchecked: "A KIFF most nem tudta ellenőrizni ennek az eszköznek az aláírását, így semmi sem történt. Próbáld újra egy pillanat múlva.",
   approval_sign_in_closed: "A bejelentkezést bezárták. Semmi sem lett csatlakoztatva.",

@@ -1,0 +1,1 @@
+- **Download my data's answers are a contract the apps test against (tafs cloud).** `contracts/data-export.json` holds each answer an app's row draws from, written by tafs cloud's own route test: off, none, preparing, ready with its size and one-minute link, and failed.
