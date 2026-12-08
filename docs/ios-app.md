@@ -66,6 +66,13 @@ which reads that again with the phone's own session and takes nothing from the p
 - `halted` and `resumed`: the home list;
 - `knock`: that taf's doors, and its thread where it's been read.
 
+**Coach talks before its own Cards** (`TafsCloud.CoachStart.talksFirstStartable`): when tafs cloud's start says `talks_first`, Coach's first
+start is its agent alone, a KIFF draft with no Card (`no_tools`), signed by the device key with no prompt (`AppModel.startCoachTalksFirst`),
+so the box is there from the start on any phone, Face ID or not. Only that exact draft is sent this way: one request, `POST
+/v1/me/agent-drafts`, for Coach's own agent, `no_tools: true` and nothing else. Coach's tools and Cards come later, as one approval, and its
+box stays open while they're to give (`tools.talks_first`). A phone that signed in with no Face ID or Touch ID gets its approval key on
+Home's Check again once one is added (`registerLaterApprovalKey`), with no new sign-in.
+
 **Coach's thread keeps the order it has drawn** (`SteadyOrder`, as Android's tafs#1233): what's on screen never moves
 while Coach answers. Items drawn keep their places, new ones go after them in the thread's order, and an earlier page
 goes before. The owner's message keeps its place when tafs cloud's copy replaces the one sent from this device

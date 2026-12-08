@@ -557,6 +557,24 @@ struct ApprovalKeyLostLine: View {
                     Button(Words.Common.cancel) { model.cancelRelink() }
                         .buttonStyle(OutlineButtonStyle(color: Theme.no))
                 }
+            } else if model.approvalViewOnly && model.noApprovalKeyHere {
+                // No Face ID or Touch ID on this device (findings 1 and 5): a new sign-in can't make a key without one, so
+                // Sign in again isn't offered. The line says where to add one; Check again makes the key and registers it.
+                Text(model.approvalKeyLostWords)
+                    .scaledFont(13).foregroundColor(Theme.soft)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(ApprovalReadiness.path(Biometry.kind))
+                    .scaledFont(13, weight: .semibold).foregroundColor(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    starting = true
+                    Task { _ = await model.registerLaterApprovalKey(); starting = false }
+                } label: {
+                    Text(starting ? Words.Common.starting : Words.Approval.checkAgain)
+                }
+                .buttonStyle(OutlineButtonStyle())
+                .disabled(starting)
+                .accessibilityIdentifier("approval-check-again")
             } else {
                 Text(model.approvalKeyLostWords)
                     .scaledFont(13).foregroundColor(Theme.soft)

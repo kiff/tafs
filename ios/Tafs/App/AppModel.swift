@@ -1086,7 +1086,7 @@ final class AppModel: ObservableObject {
         grantsReadFor = []
         refusedRequests = []
         setupStream?.cancel(); setupStream = nil; setupLive = nil
-        setupTaf = nil; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
+        setupTaf = nil; coachTalkedFirst = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
         setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
         usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
@@ -1151,6 +1151,23 @@ final class AppModel: ObservableObject {
         }
         Keychain.save(KIFFClient.fingerprint(key), for: Self.approvalKeyedAccount)
         useApprovalKey()
+    }
+
+    /// Check again, on a phone that signed in with no Face ID or Touch ID (findings 1 and 5, 8 Dec): once one is added, the
+    /// approval key is made now, and registered once for this session, signed by the device key, with no new sign-in (KIFF
+    /// takes a later key for a session that had none: tafs-cloud 7513939488). True once KIFF holds it. Still none enrolled,
+    /// and nothing changes: the line says where to add one. A key KIFF lost isn't this: that's a new sign-in.
+    func registerLaterApprovalKey() async -> Bool {
+        guard mode == .kiff, sessionHasKey, !sessionHasApprovalKey else { return sessionHasApprovalKey }
+        if noApprovalKeyHere { _ = signer.makeApprovalKeyIfMissing() }
+        guard !noApprovalKeyHere else { return false }
+        // The view-only gate stood only because this phone had no key to give: it's asked again, once.
+        if approvalViewOnly {
+            approvalViewOnly = false
+            approvalKeyLost = false
+        }
+        await registerApprovalKey()
+        return sessionHasApprovalKey
     }
 
     /// This phone has an approval key that KIFF doesn't hold for the session: what that key signs,
@@ -2186,7 +2203,7 @@ final class AppModel: ObservableObject {
         grantsReadFor = []
         refusedRequests = []
         setupStream?.cancel(); setupStream = nil; setupLive = nil
-        setupTaf = nil; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
+        setupTaf = nil; coachTalkedFirst = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
         setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
         usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
@@ -9721,8 +9738,11 @@ final class AppModel: ObservableObject {
         coachOpen = true
     }
 
-    /// Coach is started on this phone: it has its taf, and planque has this phone's key.
-    var setupStarted: Bool { setupTaf != nil && planqueReady }
+    /// Coach is started on this phone: it has its taf, and planque has this phone's key; or Coach talked first
+    /// (`startCoachTalksFirst`), its agent alone with no Face ID, and planque comes with its tools when they're given.
+    var setupStarted: Bool { setupTaf != nil && (planqueReady || coachTalkedFirst) }
+    /// Coach's first start on this phone was its agent alone (work#594): Coach is started, with no planque key yet.
+    @Published private(set) var coachTalkedFirst = false
 
     func loadSetupThread() async {
         guard mode == .kiff, let s = setupTaf else { return }
@@ -9825,6 +9845,42 @@ final class AppModel: ObservableObject {
     /// phone's key and a connector key, and Setup is started from a draft with no tools,
     /// whose key tafs cloud claims. Done before the first message, so every grant Setup
     /// asks for can be read and shown.
+    /// Coach talks before its own Cards (work#594, tafs cloud's `TAFS_COACH_TALKS_FIRST`): its first start is its agent
+    /// alone, a KIFF draft with no Card (`no_tools`), signed by the device key with no prompt, never the fingerprint or the
+    /// approval key, and claimed by tafs cloud as ever. It grants nothing: KIFF's gateway offers an agent only the tools a
+    /// Card of its own covers. So it needs no Face ID, and works on a phone that can't approve yet. Coach's tools and Cards
+    /// come later as one approval (`tools.talks_first`), when its plan first needs a tool. Only the exact draft tafs cloud
+    /// served is sent (`talksFirstStartable`): anything more needs the fingerprint and goes the usual way.
+    func startCoachTalksFirst(tenant: String) async -> Bool {
+        guard let start = coachStart, start.talksFirstStartable(coachAgent: Self.setupAgent) else { return false }
+        startingSetup = true
+        defer { startingSetup = false }
+        let gen = accountGeneration
+        let signer = self.signer
+        kiff.tenant = tenant
+        kiff.setupSigner = { try signer.signConfirmed($0) }
+        defer { kiff.setupSigner = nil }
+        let label = ((try? JSONSerialization.jsonObject(with: start.draft?.body ?? Data())) as? [String: Any])?["label"] as? String ?? "Coach"
+        do {
+            let draft = try await kiff.submitNoToolsDraft(agentID: Self.setupAgent, label: label)
+            guard gen == accountGeneration, let secret = draft.claimSecret else {
+                if gen == accountGeneration { setupError = Words.Kiff.kiffDidNotAnswerExpected }
+                return false
+            }
+            let taf = try await cloud.startSetup(draftID: draft.id, claimSecret: secret)
+            guard gen == accountGeneration else { return false }
+            setupTaf = taf
+            coachTalkedFirst = true
+            coachStart = nil
+            await loadSetupThread()
+            return true
+        } catch {
+            guard gen == accountGeneration else { return false }
+            setupError = Words.Coach.couldntStart(why: error.localizedDescription)
+            return false
+        }
+    }
+
     func startSetup() async -> Bool {
         guard mode == .kiff, sessionHasKey, let tenant = kiffTenant else {
             setupError = Words.SignIn.againToSign
@@ -9832,6 +9888,10 @@ final class AppModel: ObservableObject {
         }
         if planqueReady, setupTaf != nil { return true }
         guard !startingSetup else { return false }
+        // Coach talks first (work#594): its first start is its agent alone, with no Face ID, so a person writes at once.
+        if setupTaf == nil, let start = coachStart, start.talksFirstStartable(coachAgent: Self.setupAgent) {
+            return await startCoachTalksFirst(tenant: tenant)
+        }
         startingSetup = true
         defer { startingSetup = false }
         let gen = accountGeneration
@@ -10103,6 +10163,11 @@ final class AppModel: ObservableObject {
         // nothing: the words stay with the composer.
         if !setupStarted {
             guard !text.isEmpty || !files.isEmpty else { return false }
+            // Coach talks first: its agent alone starts with no Face ID, on any phone, then the words go.
+            if let start = coachStart, start.talksFirstStartable(coachAgent: Self.setupAgent) {
+                guard await startSetup(), setupTaf != nil else { return false }
+                return await deliverSetup(text, files: files, messageID: messageID) == .sent
+            }
             // A phone that can't approve yet starts nothing and is asked nothing: the words stay.
             guard !approvalBlocked else { return false }
             if coachStart?.oneScreen == true {
