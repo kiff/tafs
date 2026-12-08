@@ -174,6 +174,8 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
   }
   // What the owner wrote and hasn't sent, kept by the app, not the screen: leaving the chat and coming back keeps it, as iOS does.
   val draft = state.drafts[tafId].orEmpty()
+  // The state as it is now, for what runs later (a send's "not sent"): the one this composition read is gone by then.
+  val now by rememberUpdatedState(state)
   val setDraft = { text: String -> actions.setDraft(tafId, text) }
   // Dictation into the box, recognised on the phone; it stops when the chat closes.
   val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
@@ -614,7 +616,8 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
       actions.sendChat(text, tafId, true) { notSent ->
         unpin()
         following = true
-        if (state.drafts[tafId].isNullOrEmpty()) setDraft(notSent)
+        // The box as it is now, never as it was at the tap (it still held these words then): empty, they come back; newer words stay.
+        if (now.drafts[tafId].isNullOrEmpty()) setDraft(notSent)
       }
     }
   }
