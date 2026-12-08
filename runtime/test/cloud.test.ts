@@ -11782,3 +11782,53 @@ describe("an account deleted from KIFF's dashboard", () => {
     expect(r.statusCode).toBe(404);
   });
 });
+
+describe("Home's refusal items: KIFF's refusals that need the person, answerable", () => {
+  const fixture = JSON.parse(readFileSync(new URL("./fixtures/agents-called-category-closed.json", import.meta.url), "utf8")) as { body: { tool: string; outcome: string; reason: string } };
+  async function withRun(w: World, lines: Array<{ at: string; body: unknown }>, created = "2026-10-29T09:00:00.000Z") {
+    const run = await w.agents.api.startRun("t_acme", RAE, "Find the tent", {});
+    Object.assign(w.agents.runs.find((r) => r.id === run.id)!, { status: "COMPLETED", created });
+    const list = w.agents.events.get(run.session)!;
+    for (const l of lines) list.push({ session: run.session, run: run.id, seq: list.length + 1, time: l.at, kind: "called", body: l.body });
+    return run;
+  }
+  const home = (w: World, token = "ana") => call(w, "GET", "/v1/home", { token });
+
+  it("lists one item per code from the taf's newest run, from KIFF's own refusal lines only, and counts them in Needs you", async () => {
+    const w = world();
+    const run = await withRun(w, [
+      { at: "2026-10-29T09:01:00.000Z", body: fixture.body },
+      { at: "2026-10-29T09:02:00.000Z", body: { tool: "send_reminder_k3f9", outcome: "refused by KIFF, not sent", reason: "Refused by KIFF (blocked: mandate_limit_reached). Nothing was sent to the tool." } },
+      // The same code again: one item.
+      { at: "2026-10-29T09:03:00.000Z", body: { ...fixture.body } },
+      // A tool's own failure naming a code isn't KIFF's refusal.
+      { at: "2026-10-29T09:04:00.000Z", body: { tool: "list_inboxes_k3f9", outcome: "failed", reason: "Refused by KIFF (blocked: mandate_expired). Nothing was sent to the tool." } },
+      // A retry gets no item.
+      { at: "2026-10-29T09:05:00.000Z", body: { tool: "send_reminder_k3f9", outcome: "refused by KIFF, not sent", reason: "Refused by KIFF (blocked: idempotency_key_reuse). Nothing was sent to the tool." } },
+    ]);
+    const before = await home(world());
+    const r = await home(w);
+    expect(r.status).toBe(200);
+    expect(r.body.refusals).toEqual([
+      { kind: "refusal", taf: { id: RAE, name: "Rae" }, code: "mandate_category_closed", action: "open_card", tool: "browse_act", run: run.id, since: "2026-10-29T09:01:00.000Z" },
+      { kind: "refusal", taf: { id: RAE, name: "Rae" }, code: "mandate_limit_reached", action: "raise_limit", tool: "send_reminder_k3f9", run: run.id, since: "2026-10-29T09:02:00.000Z" },
+    ]);
+    expect((r.body.needs_you as { count: number }).count).toBe((before.body.needs_you as { count: number }).count + 2);
+  });
+
+  it("drops a refusal a later call of the same tool got past, a run older than a day, and a viewer's", async () => {
+    const w = world();
+    await withRun(w, [
+      { at: "2026-10-29T09:01:00.000Z", body: fixture.body },
+      // The Card was opened since: the same tool's next call was done.
+      { at: "2026-10-29T09:10:00.000Z", body: { tool: "browse_act", outcome: "done" } },
+    ]);
+    expect((await home(w)).body).not.toHaveProperty("refusals");
+    const old = world();
+    await withRun(old, [{ at: "2026-10-27T09:01:00.000Z", body: fixture.body }], "2026-10-27T09:00:00.000Z");
+    expect((await home(old)).body).not.toHaveProperty("refusals");
+    const v = world();
+    await withRun(v, [{ at: "2026-10-29T09:01:00.000Z", body: fixture.body }]);
+    expect((await home(v, "viewer")).body).not.toHaveProperty("refusals");
+  });
+});

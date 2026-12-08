@@ -1,0 +1,1 @@
+- **A refusal that needs you is a Needs you item you can answer (tafs cloud).** When KIFF refuses a taf's call because its Card doesn't cover it, a limit is reached, the Card ended or a held call went unanswered, Home lists it with its one action, from KIFF's own refusal and never the taf's words.

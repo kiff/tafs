@@ -20,6 +20,7 @@ import { setupDefinition } from "./setupdef.js";
 import { alertChoices } from "./alert-preferences.js";
 import { apsFor, levelOf, presenceKey, presentUntil } from "./levels.js";
 import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.js";
+import { refusalAction, refusalCode } from "./refusal-items.js";
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
 import { type Access, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, type MascotMotion, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readUnsure, relevantNow, stateOf, summary } from "./home.js";
 import { AGENTS_MAX_INPUT, heldCards, improveContext, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
@@ -11244,14 +11245,16 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // and none counts in their Needs you.
   const managed = (t: Taf) => me.capabilities.includes("cards.manage") && (t.kiffAgent ? access.get(t.kiffAgent)?.manage === true : true);
   const signIns = await homeSignIns(event, me, tafs.filter(managed), fired.filter((_, i) => managed(tafs[i]!)), deps, now);
+  // KIFF's refusals that need the person (refusal-items.ts), from each managed taf's newest run in the last day.
+  const refusals = await homeRefusals(me.tenantID, tafs.map((t, i) => [t, recent[i]] as const).filter(([t]) => managed(t)), deps, now);
   // What Needs you lists, counted once here so Home, the tab badge and the lock screen agree with it
   // (kiff/tafs#469 item 1): held calls, "Did this happen?" calls, currency asks, and the tafs with a
   // knock at a door. A "Did this happen?" list KIFF can't give leaves the count out: the apps then
   // count what they have, rather than show a number that's short.
   const needsYou = unsure === undefined ? undefined : (() => {
     const parts = { held: kiff.held.filter((h) => (h.kind ?? "hold") !== "card_unit").length, unsure, unit: unitExceptions.length,
-      knocks: lights.filter((l) => l.some((d) => d.knocks > 0)).length, replies: heldReplies.length, steps: yourSteps.length, turns: yourTurns.length, sends: heldSends.length, coach: coachWaiting.length, sign_ins: signIns.length };
-    const count = parts.held + parts.unsure + parts.unit + parts.knocks + parts.replies + parts.steps + parts.turns + parts.sends + parts.coach + parts.sign_ins;
+      knocks: lights.filter((l) => l.some((d) => d.knocks > 0)).length, replies: heldReplies.length, steps: yourSteps.length, turns: yourTurns.length, sends: heldSends.length, coach: coachWaiting.length, sign_ins: signIns.length, refusals: refusals.length };
+    const count = parts.held + parts.unsure + parts.unit + parts.knocks + parts.replies + parts.steps + parts.turns + parts.sends + parts.coach + parts.sign_ins + parts.refusals;
     // Its parts, counts only, so a count the list doesn't show names where it comes from.
     if (count > 0) console.log(JSON.stringify({ event: "needs_you", tenant: me.tenantID, count, ...parts }));
     // In the person's language, as every line of tafs cloud's (docs/api.md, The person's language).
@@ -11276,7 +11279,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     // How every app moves the mascot, so it changes without an app release.
     look: { mascot_motion: deps.mascotMotion ?? "simple" },
     ...(labels.length ? { labels, labels_words: { all: wordsIn(langOf(event)).labels_all } } : {}), ...(doors.length ? { doors_offered: doors } : {}),
-    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
+    ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(refusals.length ? { refusals } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
 }
 
 /**
@@ -12773,6 +12776,31 @@ function waitsOn(r: Run, zone = "UTC") {
 /** What anyone who may see a taf learns of a run that isn't theirs: when and how it stands, nothing it said or used. */
 function runMeta(r: Run, zone = "UTC") {
   return { run: r.id, status: r.status, trigger: r.trigger, started: zoned(r.created, zone), updated: zoned(r.updated, zone) };
+}
+
+/**
+ * KIFF's refusals that need the person, one item per taf and code, from each taf's newest run of the last day: read from
+ * its kept record lines, never its results or the model's words (refusal-items.ts). A refusal a later call of the same
+ * tool got past (the Card was opened, the limit raised) is gone. One session read per taf with such a run.
+ */
+async function homeRefusals(tenant: string, tafs: ReadonlyArray<readonly [Taf, Run[] | undefined]>, deps: Deps, now: Date) {
+  const since = now.getTime() - 24 * 3600_000;
+  const out = await Promise.all(tafs.map(async ([taf, runs]) => {
+    const run = (runs ?? []).filter((r) => r.session && Date.parse(r.created) >= since).sort((a, b) => b.created.localeCompare(a.created))[0];
+    if (!run) return [];
+    const past = new Map<string, string>();
+    const calls = (await callsNotDone(tenant, [run], taf, deps, past).catch(() => new Map<string, CallNotDone[]>())).get(run.id) ?? [];
+    const seen = new Set<string>();
+    // Oldest first (the reader gives newest first), so an item is from the code's first refusal.
+    return [...calls].reverse().flatMap((c) => {
+      // Only KIFF's own refusal line: a code in a tool's own failure isn't one.
+      const code = c.outcome === "refused by KIFF, not sent" && c.said ? refusalCode(c.said) : undefined;
+      if (!code || seen.has(code) || (past.get(c.tool) ?? "") > c.at) return [];
+      seen.add(code);
+      return [{ kind: "refusal" as const, taf: { id: taf.id, name: taf.name }, code, action: refusalAction(code)!, tool: c.tool, run: run.id, since: c.at }];
+    });
+  }));
+  return out.flat().sort((a, b) => a.since.localeCompare(b.since));
 }
 
 /** A call a run made that wasn't done, as Coach reads it: from the run's kept record line, never its results. */
