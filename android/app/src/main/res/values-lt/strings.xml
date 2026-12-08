@@ -1648,6 +1648,8 @@
     <string name="error_slow_down">Per dažnai kreiptasi į KIFF; lėtinama.</string>
     <string name="error_youre_signed_out">Esate atsijungę. Prisijunkite dar kartą.</string>
     <string name="export_download_about">Jūsų pokalbiai ir pastabos, jūsų patvirtinimai ir įrenginiai bei tai, ką jūsų vaidmuo leidžia matyti iš paskyros taf, Card ir ryšių, viename atsisiuntime.</string>
+    <string name="export_download_failed">Nepavyko paruošti jūsų duomenų. Bandykite dar kartą.</string>
+    <string name="export_download_kept">Atsisiuntimas saugomas 24 valandas. Naujas atsisiuntimas jį pakeičia.</string>
     <string name="export_download_leave">Galite išeiti iš šio ekrano. Kai bus paruošta, jums bus pranešta.</string>
     <string name="export_download_preparing">Ruošiami jūsų duomenys…</string>
     <string name="export_download_ready">Paruošta · %1$s</string>

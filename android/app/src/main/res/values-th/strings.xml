@@ -1492,6 +1492,8 @@
     <string name="error_slow_down">ถาม KIFF บ่อยเกินไป กำลังชะลอ</string>
     <string name="error_youre_signed_out">คุณออกจากระบบแล้ว เข้าสู่ระบบอีกครั้ง</string>
     <string name="export_download_about">แชตและบันทึกของคุณ การอนุมัติและอุปกรณ์ของคุณ และสิ่งที่บทบาทของคุณให้ดูได้จาก taf, Card และการเชื่อมต่อของบัญชี ในการดาวน์โหลดครั้งเดียว</string>
+    <string name="export_download_failed">เตรียมข้อมูลของคุณไม่สำเร็จ ลองอีกครั้ง</string>
+    <string name="export_download_kept">ไฟล์ดาวน์โหลดจะเก็บไว้ 24 ชั่วโมง การดาวน์โหลดใหม่จะแทนที่ไฟล์นี้</string>
     <string name="export_download_leave">คุณออกจากหน้าจอนี้ได้ เราจะแจ้งให้ทราบเมื่อพร้อม</string>
     <string name="export_download_preparing">กำลังเตรียมข้อมูลของคุณ…</string>
     <string name="export_download_ready">พร้อมแล้ว · %1$s</string>

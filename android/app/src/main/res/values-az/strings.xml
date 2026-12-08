@@ -1544,6 +1544,8 @@
     <string name="error_slow_down">KIFF-dən çox tez-tez soruşduq; yavaşlayırıq.</string>
     <string name="error_youre_signed_out">Çıxış etmisiniz. Yenidən daxil olun.</string>
     <string name="export_download_about">Söhbətləriniz və qeydləriniz, təsdiqləriniz və cihazlarınız, həmçinin rolunuzun hesabın taf-larından, Card-larından və qoşulmalarından görməyə imkan verdikləri, bir endirmədə.</string>
+    <string name="export_download_failed">Məlumatlarınızı hazırlamaq mümkün olmadı. Yenidən cəhd edin.</string>
+    <string name="export_download_kept">Endirmə 24 saat saxlanılır. Yeni endirmə onu əvəz edir.</string>
     <string name="export_download_leave">Bu ekranı tərk edə bilərsiniz. Hazır olanda sizə bildiriləcək.</string>
     <string name="export_download_preparing">Məlumatlarınız hazırlanır…</string>
     <string name="export_download_ready">Hazırdır · %1$s</string>

@@ -1492,6 +1492,8 @@
     <string name="error_slow_down">ຖາມ KIFF ຖີ່ເກີນໄປ; ກຳລັງຊ້າລົງ.</string>
     <string name="error_youre_signed_out">ທ່ານອອກຈາກລະບົບແລ້ວ. ເຂົ້າສູ່ລະບົບອີກ.</string>
     <string name="export_download_about">ການສົນທະນາ ແລະ ບັນທຶກຂອງທ່ານ, ການອະນຸມັດ ແລະ ອຸປະກອນຂອງທ່ານ, ແລະ ສິ່ງທີ່ບົດບາດຂອງທ່ານອະນຸຍາດໃຫ້ເຫັນຈາກ taf, Card ແລະ ການເຊື່ອມຕໍ່ຂອງບັນຊີ, ໃນການດາວໂຫຼດດຽວ.</string>
+    <string name="export_download_failed">ບໍ່ສາມາດກະກຽມຂໍ້ມູນຂອງທ່ານໄດ້. ລອງໃໝ່ອີກຄັ້ງ.</string>
+    <string name="export_download_kept">ການດາວໂຫຼດຖືກເກັບໄວ້ 24 ຊົ່ວໂມງ. ການດາວໂຫຼດໃໝ່ຈະແທນທີ່ມັນ.</string>
     <string name="export_download_leave">ທ່ານອອກຈາກໜ້າຈໍນີ້ໄດ້. ທ່ານຈະໄດ້ຮັບແຈ້ງເມື່ອພ້ອມແລ້ວ.</string>
     <string name="export_download_preparing">ກຳລັງກະກຽມຂໍ້ມູນຂອງທ່ານ…</string>
     <string name="export_download_ready">ພ້ອມແລ້ວ · %1$s</string>

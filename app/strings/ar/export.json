@@ -1,5 +1,7 @@
 {
   "export.download_about": "محادثاتك وملاحظاتك، وموافقاتك وأجهزتك، وما يتيح لك دورك رؤيته من tafs الحساب والـ Cards والاتصالات، في تنزيل واحد.",
+  "export.download_failed": "تعذّر تجهيز بياناتك. حاول مرة أخرى.",
+  "export.download_kept": "يُحفظ التنزيل لمدة 24 ساعة، ويحلّ محلّه أي تنزيل جديد.",
   "export.download_leave": "يمكنك مغادرة هذه الشاشة. سيتم إعلامك عندما تصبح جاهزة.",
   "export.download_preparing": "جارٍ تجهيز بياناتك…",
   "export.download_ready": "جاهز · {size}",

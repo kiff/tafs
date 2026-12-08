@@ -1752,6 +1752,8 @@
     <string name="error_slow_down">تم سؤال KIFF كثيرًا؛ جارٍ التباطؤ.</string>
     <string name="error_youre_signed_out">لقد سجّلت الخروج. سجّل الدخول مرة أخرى.</string>
     <string name="export_download_about">محادثاتك وملاحظاتك، وموافقاتك وأجهزتك، وما يتيح لك دورك رؤيته من tafs الحساب والـ Cards والاتصالات، في تنزيل واحد.</string>
+    <string name="export_download_failed">تعذّر تجهيز بياناتك. حاول مرة أخرى.</string>
+    <string name="export_download_kept">يُحفظ التنزيل لمدة 24 ساعة، ويحلّ محلّه أي تنزيل جديد.</string>
     <string name="export_download_leave">يمكنك مغادرة هذه الشاشة. سيتم إعلامك عندما تصبح جاهزة.</string>
     <string name="export_download_preparing">جارٍ تجهيز بياناتك…</string>
     <string name="export_download_ready">جاهز · %1$s</string>

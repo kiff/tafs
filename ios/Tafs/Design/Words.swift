@@ -2983,6 +2983,10 @@ enum Words {
     enum Export {
         /// Your chats and notes, your approvals and devices, and what your role lets you see of the account's tafs, Cards and connections, in one download.
         static var downloadAbout: String { Words.line("export.download_about") }
+        /// Your data couldn't be prepared. Try again.
+        static var downloadFailed: String { Words.line("export.download_failed") }
+        /// The download is kept for 24 hours. A new one replaces it.
+        static var downloadKept: String { Words.line("export.download_kept") }
         /// You can leave this screen. You'll be told when it's ready.
         static var downloadLeave: String { Words.line("export.download_leave") }
         /// Preparing your data…

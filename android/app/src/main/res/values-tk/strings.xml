@@ -1544,6 +1544,8 @@
     <string name="error_slow_down">KIFF-den gaty köp soraldy; haýallaşýar.</string>
     <string name="error_youre_signed_out">Siz çykdyňyz. Täzeden giriň.</string>
     <string name="export_download_about">Söhbetdeşlikleriňiz we bellikleriňiz, tassyklamalaryňyz we enjamlaryňyz, şeýle hem rolüňiziň hasabyň tafs-laryndan, Card-laryndan we birikmelerinden görmäge rugsat berýän zatlary, bir ýüklemede.</string>
+    <string name="export_download_failed">Maglumatlaryňyzy taýýarlap bolmady. Täzeden synanyşyň.</string>
+    <string name="export_download_kept">Ýüklenen faýl 24 sagat saklanýar. Täze ýükleme ony çalyşýar.</string>
     <string name="export_download_leave">Bu ekrandan çykyp bilersiňiz. Taýýar bolanda size habar beriler.</string>
     <string name="export_download_preparing">Maglumatlaryňyz taýýarlanýar…</string>
     <string name="export_download_ready">Taýýar · %1$s</string>

@@ -1544,6 +1544,8 @@
     <string name="error_slow_down">I kërkuat KIFF shumë shpesh; po ngadalësohet.</string>
     <string name="error_youre_signed_out">Keni dalë nga llogaria. Hyni sërish.</string>
     <string name="export_download_about">Bisedat dhe shënimet tuaja, miratimet dhe pajisjet tuaja, dhe çfarë ju lejon roli juaj të shihni nga tafs-et, Card-et dhe lidhjet e llogarisë, në një shkarkim të vetëm.</string>
+    <string name="export_download_failed">Të dhënat tuaja nuk mund të përgatiteshin. Provoni përsëri.</string>
+    <string name="export_download_kept">Shkarkimi ruhet për 24 orë. Një shkarkim i ri e zëvendëson.</string>
     <string name="export_download_leave">Mund ta lini këtë ekran. Do të njoftoheni kur të jetë gati.</string>
     <string name="export_download_preparing">Po përgatiten të dhënat tuaja…</string>
     <string name="export_download_ready">Gati · %1$s</string>

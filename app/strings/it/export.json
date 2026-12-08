@@ -1,5 +1,7 @@
 {
   "export.download_about": "Le tue chat e note, le tue approvazioni e i tuoi dispositivi, e ciò che il tuo ruolo ti permette di vedere dei tafs, delle Card e dei collegamenti dell'account, in un unico download.",
+  "export.download_failed": "Non è stato possibile preparare i tuoi dati. Riprova.",
+  "export.download_kept": "Il download viene conservato per 24 ore. Uno nuovo lo sostituisce.",
   "export.download_leave": "Puoi lasciare questa schermata. Riceverai un avviso quando sarà pronto.",
   "export.download_preparing": "Preparazione dei tuoi dati…",
   "export.download_ready": "Pronto · {size}",

@@ -1544,6 +1544,8 @@
     <string name="error_slow_down">KIFF беше питан твърде често; забавяне.</string>
     <string name="error_youre_signed_out">Излезли сте. Влезте отново.</string>
     <string name="export_download_about">Вашите чатове и бележки, вашите одобрения и устройства и това, което ролята ви позволява да виждате от tafs, Cards и връзките на акаунта, в едно изтегляне.</string>
+    <string name="export_download_failed">Данните ви не можаха да бъдат подготвени. Опитайте отново.</string>
+    <string name="export_download_kept">Изтеглянето се пази 24 часа. Ново изтегляне го заменя.</string>
     <string name="export_download_leave">Можете да напуснете този екран. Ще бъдете уведомени, когато е готово.</string>
     <string name="export_download_preparing">Подготвяне на данните ви…</string>
     <string name="export_download_ready">Готово · %1$s</string>

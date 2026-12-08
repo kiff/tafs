@@ -1,5 +1,7 @@
 {
   "export.download_about": "Vaši razgovori i beleške, vaša odobrenja i uređaji i ono što vam vaša uloga dozvoljava da vidite od tafova, Cardova i veza naloga, u jednom preuzimanju.",
+  "export.download_failed": "Vaši podaci nisu mogli da se pripreme. Pokušajte ponovo.",
+  "export.download_kept": "Preuzimanje se čuva 24 sata. Novo preuzimanje ga zamenjuje.",
   "export.download_leave": "Možete da napustite ovaj ekran. Dobićete obaveštenje kada bude spremno.",
   "export.download_preparing": "Priprema vaših podataka…",
   "export.download_ready": "Spremno · {size}",

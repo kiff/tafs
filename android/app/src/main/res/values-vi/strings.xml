@@ -1492,6 +1492,8 @@
     <string name="error_slow_down">Đã hỏi KIFF quá thường xuyên; đang chậm lại.</string>
     <string name="error_youre_signed_out">Bạn đã đăng xuất. Hãy đăng nhập lại.</string>
     <string name="export_download_about">Các cuộc trò chuyện và ghi chú của bạn, các phê duyệt và thiết bị của bạn, cùng những gì vai trò của bạn cho phép bạn xem về các taf, Card và kết nối của tài khoản, trong một lần tải xuống.</string>
+    <string name="export_download_failed">Không thể chuẩn bị dữ liệu của bạn. Hãy thử lại.</string>
+    <string name="export_download_kept">Bản tải xuống được giữ trong 24 giờ. Bản tải xuống mới sẽ thay thế nó.</string>
     <string name="export_download_leave">Bạn có thể rời màn hình này. Bạn sẽ được báo khi đã sẵn sàng.</string>
     <string name="export_download_preparing">Đang chuẩn bị dữ liệu của bạn…</string>
     <string name="export_download_ready">Sẵn sàng · %1$s</string>

@@ -1,5 +1,7 @@
 {
   "export.download_about": "Os seus chats e notas, as suas aprovações e dispositivos, e o que a sua função lhe permite ver dos tafs, Cards e ligações da conta, numa só transferência.",
+  "export.download_failed": "Não foi possível preparar os seus dados. Tente novamente.",
+  "export.download_kept": "A transferência é guardada durante 24 horas. Uma nova substitui-a.",
   "export.download_leave": "Pode sair deste ecrã. Receberá um aviso quando estiver pronto.",
   "export.download_preparing": "A preparar os seus dados…",
   "export.download_ready": "Pronto · {size}",
