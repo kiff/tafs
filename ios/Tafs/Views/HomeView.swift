@@ -8,6 +8,7 @@ struct HomeView: View {
     @State private var pushedTaf: UUID?
     @State private var showingSolo = false
     @State private var showingExport = false
+    @State private var showingDownload = false
     @State private var openingFirst = false
     /// The calendar of the tafs' scheduled work (kiff/tafs#534): the phone has no Overview, so it opens from the bar.
     @State private var showingCalendar = false
@@ -265,6 +266,10 @@ struct HomeView: View {
         .sheet(isPresented: $showingExport) {
             NavStack { List { ExportChatsSection() }.navigationTitle(Words.Settings.title) }.environmentObject(model)
         }
+        // Download my data's row in one state, for its screenshots: the sample has no tafs cloud to read.
+        .sheet(isPresented: $showingDownload) {
+            NavStack { List { DownloadMyDataSection() }.navigationTitle(Words.Settings.title) }.environmentObject(model)
+        }
         .navigationDestination(isPresented: $openingFirst) {
             if let id = model.tafs.first(where: { $0.name == TafTemplates.support.name })?.id ?? model.tafs.first?.id {
                 TafDetailView(tafID: id)
@@ -278,6 +283,10 @@ struct HomeView: View {
             case "buy-credits": showingBuyCredits = true
             case "solo": showingSolo = true
             case "export": showingExport = true
+            case "download":
+                model.dataExport = Screenshots.download
+                model.dataExportOn = true
+                showingDownload = true
             // As Home's calendar button opens it.
             case "calendar", "calendar-week": showingCalendar = true
             default: break

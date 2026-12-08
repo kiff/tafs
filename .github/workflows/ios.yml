@@ -967,6 +967,10 @@ jobs:
             shoot 5-taf -screenshots YES -tab tafs -screen taf
             shoot 8-setup -screenshots YES -tab tafs -screen setup
             shoot 9-account -screenshots YES -tab account
+            # Download my data's row, in each state beside design/download-my-data-mockup.
+            for state in none preparing ready failed; do
+              shoot "download-$state" -screenshots YES -screen download -download "$state"
+            done
             xcrun simctl ui "$DEVICE_ID" appearance dark
             shoot dark-tab-tafs -screenshots YES -tab tafs
             shoot dark-taf -screenshots YES -tab tafs -screen taf

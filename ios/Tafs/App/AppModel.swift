@@ -11785,6 +11785,15 @@ enum Screenshots {
     /// `-screen taf` opens a taf's page, `-screen card` its Cards; `-screen new` the new-taf flow; `-screen solo` and
     /// `-screen add-tasks` the purchase screens, for the products in App Store Connect.
     static var screen: String? { UserDefaults.standard.string(forKey: "screen") }
+    /// `-screen download -download preparing|ready|failed|none`: Download my data's row in that state, over the sample
+    /// (no server), for its screenshots beside design/download-my-data-mockup.
+    static var download: TafsCloud.DataExport? {
+        guard enabled, let state = UserDefaults.standard.string(forKey: "download"),
+              let status = TafsCloud.DataExport.Status(rawValue: state) else { return nil }
+        return status == .ready
+            ? TafsCloud.DataExport(status: .ready, at: "2026-12-08T17:00:00Z", size: 12_400_000, url: URL(string: "https://exports.example/tafs-data.zip"))
+            : TafsCloud.DataExport(status: status, at: "2026-12-08T17:00:00Z")
+    }
     /// `-screen calendar` opens Calendar on today in Day mode, `-screen calendar-week` in Week mode on
     /// today's week: today is in what's shown, so the Today pill is in its "already today" state. An
     /// iPad's whole-app sidebar selects its Calendar item; the phone opens it as Home's button does.
