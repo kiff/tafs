@@ -11,7 +11,7 @@
     "`by` says whose words a line is. `taf`: the taf's own words, never drawn as tafs cloud's or KIFF's. `them`: someone else's words the taf quoted, drawn as a quotation and never in a state's place. `tafs`: tafs cloud's own word.",
     "An unknown state code, icon, look or tone in a served item draws as the generic card's fallback: `item` for the icon, `neutral` for the tone.",
     "`actions` come only from the producers tafs cloud runs (a case's, a purchase's), with ids from tafs cloud's own list and served labels; a taf's item never has one. An app draws no button for an id it doesn't know.",
-    "A `products` item is the producer's alone (a search tafs cloud ran for a taf): its preview is the ranked products, at most 8 with a `rank` fixed once shown and late finds after them with `late` and no rank, each product's words the shop's (`by: them`), its price typed money with the shop's `display`, its picture only through tafs cloud's `/v1/thumbs/` and never a shop's address, and `how` the one line on how the picks were made. It has no buy action: buying is the taf's offer in the chat, approved on the phone."
+    "A `products` item is the producer's alone (a search tafs cloud ran for a taf): its preview is the ranked products, at most 8 with a `rank` fixed once shown and late finds after them with `late` and no rank, each product's words the shop's (`by: them`), its price typed money with the shop's `display`, a `was` only as the shop's own claim in the price's currency (an app draws it as the shop's words, \"€399.00 before, says the shop\", never a bare strike-through, a percentage, \"sale\" or \"deal\" made from it), its picture only through tafs cloud's `/v1/thumbs/` and never a shop's address, and `how`, always there, the one line on how the picks were made (it would say if a shop paid to be placed). It has no buy action: buying is the taf's offer in the chat, approved on the phone."
   ],
   "schema": 1,
   "reasons": [
@@ -1187,7 +1187,8 @@
             "required": [
               "type",
               "items",
-              "by"
+              "by",
+              "how"
             ],
             "properties": {
               "type": {
@@ -1266,7 +1267,7 @@
                       "properties": {
                         "src": {
                           "type": "string",
-                          "pattern": "^/v1/thumbs/"
+                          "pattern": "^/v1/thumbs/[A-Za-z0-9_-]{1,128}$"
                         },
                         "alt": {
                           "type": "string",
@@ -1295,7 +1296,8 @@
                               "const": "money"
                             },
                             "amount_minor": {
-                              "type": "integer"
+                              "type": "integer",
+                              "minimum": 0
                             },
                             "currency": {
                               "type": "string",
@@ -1334,7 +1336,8 @@
                               "const": "money"
                             },
                             "amount_minor": {
-                              "type": "integer"
+                              "type": "integer",
+                              "minimum": 0
                             },
                             "currency": {
                               "type": "string",
@@ -1372,7 +1375,29 @@
                         }
                       }
                     }
-                  }
+                  },
+                  "oneOf": [
+                    {
+                      "required": [
+                        "rank"
+                      ],
+                      "not": {
+                        "required": [
+                          "late"
+                        ]
+                      }
+                    },
+                    {
+                      "required": [
+                        "late"
+                      ],
+                      "not": {
+                        "required": [
+                          "rank"
+                        ]
+                      }
+                    }
+                  ]
                 }
               }
             }

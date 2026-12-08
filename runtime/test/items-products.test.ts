@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { PRODUCER_KINDS } from "../src/cloud/items.js";
+import { PRODUCER_KINDS, productsPreviewProblems } from "../src/cloud/items.js";
 import { schemaErrors } from "./json-schema.js";
 
 const CONTRACT = JSON.parse(readFileSync(new URL("../../contracts/taf-item.json", import.meta.url), "utf8"));
@@ -43,5 +43,30 @@ describe("the products item", () => {
     expect(bad((s) => { s.preview.items[0].thumb.src = "https://www.tv-shop-a.example/img.jpg"; })).toBeGreaterThan(0);
     expect(bad((s) => { s.preview.items[0].rank = 9; })).toBeGreaterThan(0);
     expect(bad((s) => { s.preview.items[0].title.by = "tafs"; })).toBeGreaterThan(0);
+    // A negative price, a picture path that climbs out or carries a query, and a product both ranked and late, or neither.
+    expect(bad((s) => { s.preview.items[0].price.value.amount_minor = -1; })).toBeGreaterThan(0);
+    expect(bad((s) => { s.preview.items[0].thumb.src = "/v1/thumbs/../x"; })).toBeGreaterThan(0);
+    expect(bad((s) => { s.preview.items[0].thumb.src = "/v1/thumbs/th_1?size=big"; })).toBeGreaterThan(0);
+    expect(bad((s) => { s.preview.items[0].late = true; })).toBeGreaterThan(0);
+    expect(bad((s) => { delete s.preview.items[0].rank; })).toBeGreaterThan(0);
+  });
+
+  it("needs its how line, and keeps a was price to the price's currency and the ranks in order, late finds after", () => {
+    const missingHow = JSON.parse(JSON.stringify(F.served));
+    delete missingHow.preview.how;
+    expect(schemaErrors(missingHow, CONTRACT.served).length).toBeGreaterThan(0);
+    expect(productsPreviewProblems(F.served.preview)).toEqual([]);
+    const p = JSON.parse(JSON.stringify(F.served.preview));
+    p.items[0].was = { value: { type: "money", amount_minor: 39900, currency: "USD" }, display: "$399", by: "them" };
+    expect(productsPreviewProblems(p)).toEqual(["items[0].was"]);
+    const order = JSON.parse(JSON.stringify(F.served.preview));
+    order.items[1].rank = 3;
+    expect(productsPreviewProblems(order)).toEqual(["items[1].rank"]);
+    const late = JSON.parse(JSON.stringify(F.served.preview));
+    late.items.push({ ...late.items[0], product: "prd_late", rank: undefined, late: true });
+    delete late.items[3].rank;
+    expect(productsPreviewProblems(late)).toEqual([]);
+    late.items.push({ ...late.items[1], product: "prd_after", rank: 4 });
+    expect(productsPreviewProblems(late)).toEqual(["items[4].rank"]);
   });
 });
