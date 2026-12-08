@@ -979,6 +979,33 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
   acts count toward it; a view act that loads a new address is a page, and a read with `from` is a read of the same page,
   not a new one.
 
+## The send fence
+
+Every act that doesn't submit runs under the send fence a view act runs under ([View acts](#view-acts): the tab's requests
+but GET and HEAD, its site's service worker's, and any new WebSocket are blocked while it runs, and a send it stopped to the
+run's sites or a payment host answers `sent_data`). So filling a search box, picking an option, ticking a box, scrolling,
+going back, or pressing an arrow key or Escape can't send anything a page's own script would send on `input` or `change`.
+A step the fence fails is never run again as one that submits. The fence is lifted when the act's page has loaded.
+
+- **What submits is the page's to say, never the step's** (vectors/browser-acts.json, which planque's hosted browser reads
+  too):
+  - a click on a control the read marks `submits: true`: a form's submit button, or a control whose own words are a
+    refused word or one that sends or books (the vector's `submit_words`: delete, buy, sign in, send, book…), whatever
+    its type;
+  - any `press` of Enter, and a line break typed key by key;
+  - a fill into a personal field, which the read marks `personal: true`: an email, a phone, a name, a street address or a
+    birthday, by its input type or its `autocomplete` token (the vector's `personal`). A page's suggest-as-you-type request
+    would carry it. A search or filter box isn't one.
+
+  An act that submits runs without the fence: it's the owner's to open, and asks them each time.
+- **A step's own words.** A signed step names the `label` the read gave its ref, says `submits: true` when it submits, and
+  names the host (`to`) when it follows a link. The extension checks each against the page before anything runs, as
+  planque does, and refuses a step whose words aren't the page's with `label_mismatch`: a submitting control, Enter or a
+  personal field's fill without `submits`; `submits` on an act that sends nothing; another element's words; a link to
+  another host. Spaces are folded, and case is kept. A step that names none of the three is checked by planque alone.
+- **What it costs:** a page that loads more of itself with a send (a list that posts to its own site as you scroll, a
+  search that suggests by POST) fails the act with `sent_data`. The taf then reads the page as it is, or hands it over.
+
 ## Masking
 
 What a read sends never carries:

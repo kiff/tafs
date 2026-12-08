@@ -200,9 +200,21 @@
         field.value = M.maskText(clean(el.value, 500), field.label);
       }
       if (unusable(el)) field.disabled = true;
+      if (personalField(el)) field.personal = true;
       out.push(field);
     }
     return out;
+  }
+
+  // The person's own details, by the field's autocomplete token or its input type: an email, a phone, a name, a street address
+  // or a birthday (vectors/browser-acts.json `personal`). A fill into one counts as submitting (guard.js `submitting`): a page's
+  // suggest-as-you-type request would carry it. A search or filter box isn't one.
+  const PERSONAL_TYPES = ["email", "tel"];
+  const PERSONAL_AUTOCOMPLETE = ["email", "tel", "tel-country-code", "tel-national", "tel-area-code", "tel-local", "tel-extension", "name", "given-name", "additional-name", "family-name", "honorific-prefix", "honorific-suffix", "nickname", "street-address", "address-line1", "address-line2", "address-line3", "address-level1", "address-level2", "address-level3", "address-level4", "postal-code", "bday", "bday-day", "bday-month", "bday-year"];
+  function personalField(el) {
+    if (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA") return false;
+    if (PERSONAL_TYPES.includes((el.getAttribute("type") || "").toLowerCase())) return true;
+    return (el.getAttribute("autocomplete") || "").toLowerCase().split(/\s+/).some((w) => PERSONAL_AUTOCOMPLETE.includes(w));
   }
 
   const CONTROLS = "button, input[type=submit], input[type=button], input[type=image], [role=button]";
@@ -230,9 +242,12 @@
       if (!visible(el)) continue;
       const ref = bind("c", el);
       const label = clean(el.getAttribute("aria-label") || el.innerText || el.value || el.title || "");
-      const submits = (el.tagName === "BUTTON" && (el.type || "submit") === "submit" && !!el.form) || (el.tagName === "INPUT" && el.type === "submit");
+      const formSubmit = (el.tagName === "BUTTON" && (el.type || "submit") === "submit" && !!el.form) || (el.tagName === "INPUT" && el.type === "submit");
+      // A control whose own words are a refused word or one that sends or books (delete, buy, sign in, send, book…) submits
+      // too, whatever its type: the page decides what submits, never the step.
+      const submits = formSubmit || submitsByName(label);
       const control = { ref, label: M.maskText(label), submits };
-      if (placesOrder(el, submits)) control.places_order = true;
+      if (placesOrder(el, formSubmit)) control.places_order = true;
       out.push(control);
     }
     return out;
@@ -262,7 +277,8 @@
       if (actsAsControl(el)) {
         if (controls.length >= MAX_CONTROLS) continue;
         const ref = bind("c", el);
-        const control = { ref, label: M.maskText(clean(el.innerText || el.getAttribute("aria-label") || el.title || "")), submits: false };
+        const named = clean(el.innerText || el.getAttribute("aria-label") || el.title || "");
+        const control = { ref, label: M.maskText(named), submits: submitsByName(named) };
         if (placesOrder(el, false)) control.places_order = true;
         controls.push(control);
         continue;
@@ -1486,6 +1502,20 @@
   function refusedIn(text) {
     return hasRefusedRaw(String(text || "").toLowerCase().replace(SORT_PHRASES, " "));
   }
+  // Words that send or book, beside the refused ones: a control named by one submits (vectors/browser-acts.json
+  // `submit_words`). Only a control's `submits` mark reads them; a view act's refusals keep `REFUSED_WORDS`.
+  const SUBMIT_WORDS = {
+    en: ["send", "submit", "book", "book now", "reserve", "apply", "post", "publish", "share", "save"],
+    de: ["senden", "absenden", "abschicken", "buchen", "reservieren", "bewerben", "veröffentlichen", "teilen", "speichern"],
+    fr: ["envoyer", "soumettre", "réserver", "postuler", "publier", "partager", "enregistrer"],
+    es: ["enviar", "reservar", "solicitar", "publicar", "compartir", "guardar"],
+    ja: ["送信", "予約", "応募", "投稿", "公開", "共有", "保存"],
+  };
+  const hasSubmitWord = wordTest(SUBMIT_WORDS);
+  /** Whether a control named `text` submits by its own words: a refused word, or one that sends or books. */
+  function submitsByName(text) {
+    return refusedIn(text) || hasSubmitWord(text);
+  }
 
   /** The text a target sits in: its own list item, tile or article. */
   function nearbyText(el) {
@@ -2050,5 +2080,6 @@
   }
 
   root.TafsPage = { read, act, kindOf, listen, maskForShot, unmaskShot, lookFacts, lookMeasure, lookAt, outline, aim, unoutline, offFence, readPage, find, viewAct,
-    viewWords: { refused: REFUSED_WORDS, sortFilter: SORT_FILTER_WORDS } };
+    viewWords: { refused: REFUSED_WORDS, sortFilter: SORT_FILTER_WORDS },
+    actWords: { submit: SUBMIT_WORDS, personalTypes: PERSONAL_TYPES, personalAutocomplete: PERSONAL_AUTOCOMPLETE } };
 })(globalThis);

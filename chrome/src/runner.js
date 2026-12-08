@@ -26,7 +26,7 @@ function sameAddress(a, b) {
     return false;
   }
 }
-import { refuse } from "./guard.js";
+import { refuse, mismatch, submitting } from "./guard.js";
 import { installDialogGuard } from "./dialogs.js";
 import { randomId } from "./crypto.js";
 import { checkAllowances, checkSites } from "./protocol.js";
@@ -1798,11 +1798,24 @@ export class Runner {
     if (refused) return { error: { code: refused.code } };
     // The extension keeps no saved sign-in and never types one: a step naming one is refused, as a secret field is.
     if (step.act.sealed) return { error: { code: "secret_field" } };
+    // A step's own words (its label, whether it submits, where its link goes) are the page's, or nothing runs: what the owner
+    // was shown is what acts.
+    const off = mismatch(page, step.act);
+    if (off) return { error: { code: off.code } };
     // The person's own tab is checked again as it is now: they may have moved it since the read, or switched its site off.
     const theirs = await this.joinedNow(run, run.tab);
     if (theirs) return { error: { code: theirs } };
-    // Back (gap 7): where the tab was before, read and fenced as any page is; nothing is clicked or typed.
-    if (step.act.kind === "back") return this.back(run);
+    // Back (gap 7): where the tab was before, read and fenced as any page is; nothing is clicked or typed. It submits nothing, so
+    // it goes under the send fence too: a page that would send on the way back fails it (`sent_data`).
+    if (step.act.kind === "back") {
+      const fence = await this.sendFence(run, run.tab);
+      try {
+        const out = await this.back(run);
+        return fence.sent ? { error: { code: "sent_data" } } : out;
+      } finally {
+        await fence.lift();
+      }
+    }
     await this.pictureOf(run, step, page);
     // Where the taf is about to act, shown for a moment first: the pointer goes to it with what it'll do ("Clicking"), and it's
     // outlined; after the picture, so neither is in it. Only for an act on a ref: back and a scroll of the page name none. The
@@ -1830,7 +1843,12 @@ export class Runner {
     const tabId = run.tab;
     run.stepping = tabId;
     run.stepError = null;
+    // An act that doesn't submit (no submitting control, no Enter, no fill of a personal field: guard.js `submitting`, as the
+    // page says) runs under the send fence, so a page's own script can't send on its input or change: a send it stops fails
+    // the step (`sent_data`), and the step is never run again as one that submits.
+    let fence = null;
     try {
+      if (!submitting(page, step.act)) fence = await this.sendFence(run, tabId);
       // In the person's tab, the run's sites go with the act: a link or a form's submit that would leave them is refused in the page
       // before it fires, so Chrome never puts its "blocked" page in place of theirs. A tab of the run's own is left to the fence,
       // which sends it to its blank page.
@@ -1840,12 +1858,14 @@ export class Runner {
       if (!done || !done.ok) return { error: refusalOf(done && done.code, done) };
       // A click is never proof of its effect: the page is read back, after the navigation it started has begun and ended.
       await this.loaded(tabId, before ? before.url || "" : undefined);
+      if (fence && fence.sent) return { error: { code: "sent_data" } };
       if (run.stepError) return { error: { code: run.stepError } };
       // The person moved their tab in the act's wait (their Back, say): it's theirs again, and nothing of it is read.
       if (run.taken.size) return { error: { code: "given_back" } };
     } finally {
       run.stepping = null;
       run.stepError = null;
+      if (fence) await fence.lift();
     }
     return this.read(run, 0, { ran: true });
   }
@@ -1906,6 +1926,40 @@ export class Runner {
     const tabId = run.tab;
     const before = await this.chrome.tabs.get(tabId).catch(() => null);
     if (!before || refuseURL(before.url || "", run.sites, run.allowed)) return { error: { code: "off_site" } };
+    run.stepping = tabId;
+    run.stepError = null;
+    let fence = null;
+    try {
+      fence = await this.sendFence(run, tabId);
+      const done = await this.inTab(tabId, (r, id, o) => globalThis.TafsPage.viewAct(r, id, o), [v.ref, step.read_id, { sites: run.sites, kind: v.kind, choose: v.choose }]);
+      if (!done || done.error) return { error: refusalOf(done && done.error, done) };
+      run.treeRead = null; // one act per read
+      await this.loaded(tabId, before.url || "");
+      if (fence.sent) return { error: { code: "sent_data" } };
+      if (run.stepError) return { error: { code: "off_site" } };
+      if (run.taken.size) return { error: { code: "given_back" } };
+      const after = await this.chrome.tabs.get(tabId).catch(() => null);
+      const moved = !!after && !sameAddress(after.url || "", before.url || "");
+      if (moved && v.kind !== "link" && cartPath(after.url || "")) return { error: { code: "refused_word" } };
+      const read = await this.readTree(run, { ran: true });
+      if (fence.sent) return { error: { code: "sent_data" } };
+      if (read.error) return read;
+      return { page: { ...read.page, in_address: moved } };
+    } finally {
+      run.stepping = null;
+      run.stepError = null;
+      if (fence) await fence.lift();
+    }
+  }
+
+  /**
+   * The send fence on a run's tab (docs/chrome.md, "The send fence"): while it's up, a session rule blocks every request but
+   * GET and HEAD from the tab and from its site's service worker, and any new WebSocket in the tab. `sent` says a send it
+   * stopped went to the run's sites or a payment host (a new WebSocket, wherever it went). A view act runs under it, and so
+   * does every act that doesn't submit (guard.js `submitting`). `lift` takes it down; it's taken down when putting it up fails.
+   */
+  async sendFence(run, tabId) {
+    const watch = this.chrome.webRequest.onErrorOccurred;
     const dnr = this.chrome.declarativeNetRequest;
     const ids = await this.ruleIds(tabId);
     const sendIds = VIEW_RULES.map((i) => ids[i]);
@@ -1920,13 +1974,13 @@ export class Runner {
     ];
     // Observing only, and only while this act runs: no extraInfoSpec (no body, no headers), and nothing kept but whether a
     // send the fence stopped went to the run's sites or a payment host.
-    let sent = false;
+    const state = { sent: false };
     const onBlocked = (d) => {
       if (!/ERR_BLOCKED_BY_CLIENT/.test(String(d.error || ""))) return;
       // A new WebSocket the fence stopped is a send, wherever it went: what it would carry isn't seen (as the hosted
       // browser answers, 0.2.28).
       if (d.type === "websocket") {
-        sent = true;
+        state.sent = true;
         return;
       }
       if (/^(GET|HEAD)$/i.test(d.method || "")) return;
@@ -1937,38 +1991,30 @@ export class Runner {
         return;
       }
       const on = (list) => list.some((s) => host === s || host.endsWith("." + s));
-      if (on(run.sites) || on(PAYMENT_HOSTS)) sent = true;
+      if (on(run.sites) || on(PAYMENT_HOSTS)) state.sent = true;
     };
     // Two listeners, one per filter, so each is removed for sure.
     const inTab = (d) => onBlocked(d);
     const inWorker = (d) => onBlocked(d);
     watch.addListener(inTab, { urls: ["<all_urls>"], tabId });
     watch.addListener(inWorker, { urls: ["<all_urls>"], tabId: -1 });
-    run.stepping = tabId;
-    run.stepError = null;
-    try {
-      await dnr.updateSessionRules({ removeRuleIds: sendIds, addRules: rules });
-      const done = await this.inTab(tabId, (r, id, o) => globalThis.TafsPage.viewAct(r, id, o), [v.ref, step.read_id, { sites: run.sites, kind: v.kind, choose: v.choose }]);
-      if (!done || done.error) return { error: refusalOf(done && done.error, done) };
-      run.treeRead = null; // one act per read
-      await this.loaded(tabId, before.url || "");
-      if (sent) return { error: { code: "sent_data" } };
-      if (run.stepError) return { error: { code: "off_site" } };
-      if (run.taken.size) return { error: { code: "given_back" } };
-      const after = await this.chrome.tabs.get(tabId).catch(() => null);
-      const moved = !!after && !sameAddress(after.url || "", before.url || "");
-      if (moved && v.kind !== "link" && cartPath(after.url || "")) return { error: { code: "refused_word" } };
-      const read = await this.readTree(run, { ran: true });
-      if (sent) return { error: { code: "sent_data" } };
-      if (read.error) return read;
-      return { page: { ...read.page, in_address: moved } };
-    } finally {
-      run.stepping = null;
-      run.stepError = null;
+    const lift = async () => {
       watch.removeListener(inTab);
       watch.removeListener(inWorker);
       await dnr.updateSessionRules({ removeRuleIds: sendIds }).catch(() => {});
+    };
+    try {
+      await dnr.updateSessionRules({ removeRuleIds: sendIds, addRules: rules });
+    } catch (e) {
+      await lift();
+      throw e;
     }
+    return {
+      get sent() {
+        return state.sent;
+      },
+      lift,
+    };
   }
 }
 

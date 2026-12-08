@@ -166,6 +166,8 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
         if (src.includes("TafsPage.aim")) return [{ result: { ok: true } }];
         if (src.includes("TafsPage.act")) {
           calls.push(["page", "act start"]);
+          // While the act runs, the page may try to send: under the fence, Chrome tells the listeners it blocked it.
+          for (const d of c.blocked || []) for (const x of c.webRequest.onErrorOccurred.added) x.f(d);
           if (c.gate) await c.gate;
           calls.push(["page", "act end"]);
           return [{ result: actAnswer }];
@@ -3383,6 +3385,126 @@ test("after a sort or show-more, an address in a cart answers refused_word; a li
   const out = await v.r.handle(view(v.read, { ref: "e1", kind: "link" }));
   assert.equal(out.error, undefined, JSON.stringify(out.error));
   assert.equal(out.page.in_address, true);
+});
+
+// ---- The send fence on acts, and a step's own words checked against the page (docs/chrome.md, "The send fence").
+
+/** A page with a field of each kind an act may touch: a search box, a personal one, a plain button, a submit and a link. */
+const ACT_PAGE = (id) => ({
+  read_id: id, url: "https://shop.example/", title: "t", text: "",
+  fields: [{ ref: "f1", label: "Search", kind: "search" }, { ref: "f2", label: "Phone", kind: "tel", personal: true }],
+  controls: [{ ref: "c1", label: "Show more", submits: false }, { ref: "c2", label: "Send", submits: true }],
+  links: [{ ref: "l1", label: "Next", url: "https://shop.example/2" }],
+});
+async function actRun(c) {
+  c.setPage(ACT_PAGE("rd_acts"));
+  const r = runner(c);
+  const opened = await r.handle(step());
+  assert.equal(opened.error, undefined, JSON.stringify(opened.error));
+  return { r, read: opened.page };
+}
+const fencedAct = (read, act) => step({ id: "a" + Math.random(), op: "act", read_id: read.read_id, act });
+const fenceUps = (c) => c.calls.filter((x) => x[0] === "dnr" && x[1].addRules && x[1].addRules.some((r) => r.priority === 10));
+
+test("an act that doesn't submit runs under the send fence, and the fence is lifted after it", async () => {
+  for (const act of [
+    { kind: "fill", ref: "f1", value: "boots" },
+    { kind: "click", ref: "c1" },
+    { kind: "press", ref: "f1", value: "ArrowDown" },
+    { kind: "scroll", ref: "c1" },
+  ]) {
+    const c = fakeChrome();
+    const { r, read } = await actRun(c);
+    const out = await r.handle(fencedAct(read, act));
+    assert.equal(out.error, undefined, act.kind + " " + JSON.stringify(out.error));
+    const ups = fenceUps(c);
+    assert.equal(ups.length, 1, act.kind + " goes under the fence once");
+    const rules = ups[0][1].addRules;
+    assert.deepEqual(rules[0].condition.excludedRequestMethods, ["get", "head"]);
+    assert.deepEqual(rules[0].condition.resourceTypes, REQUEST_TYPES);
+    const ids = rules.map((x) => x.id);
+    assert.deepEqual(c.calls.filter((x) => x[0] === "dnr" && x[1].removeRuleIds && !x[1].addRules).at(-1)[1].removeRuleIds, ids, act.kind + ": lifted");
+    assert.equal(c.webRequest.onErrorOccurred.added.length, 0, act.kind + ": no listener left");
+  }
+});
+
+test("an act that submits, as the page says, runs without the fence: a submit control, Enter, a personal field's fill", async () => {
+  for (const act of [
+    { kind: "click", ref: "c2", submits: true, label: "Send" },
+    { kind: "press", ref: "f1", value: "Enter", submits: true, label: "Search" },
+    { kind: "fill", ref: "f2", value: "0600000000", submits: true, label: "Phone" },
+  ]) {
+    const c = fakeChrome();
+    const { r, read } = await actRun(c);
+    const out = await r.handle(fencedAct(read, act));
+    assert.equal(out.error, undefined, act.kind + " " + JSON.stringify(out.error));
+    assert.equal(fenceUps(c).length, 0, act.kind + " " + act.ref + " submits, so it isn't fenced");
+  }
+});
+
+test("a send the fence stopped during an act fails it with sent_data; a tracker's beacon or a GET doesn't", async () => {
+  const blocked = (url, method = "POST") => ({ url, method, error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 });
+  for (const [d, code] of [
+    [blocked("https://shop.example/suggest"), "sent_data"],
+    [blocked("https://api.stripe.com/v1/x"), "sent_data"],
+    [{ url: "wss://tracker.example/s", type: "websocket", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }, "sent_data"],
+    [blocked("https://tracker.example/collect"), undefined],
+    [blocked("https://shop.example/x", "GET"), undefined],
+  ]) {
+    const c = fakeChrome();
+    const { r, read } = await actRun(c);
+    c.blocked = [d];
+    const out = await r.handle(fencedAct(read, { kind: "fill", ref: "f1", value: "boots" }));
+    assert.equal(out.error && out.error.code, code, d.url + " " + (d.method || d.type));
+    assert.equal(c.webRequest.onErrorOccurred.added.length, 0, "lifted after a failed act too");
+  }
+});
+
+test("a step whose own words aren't the page's answers label_mismatch, and nothing reaches the page", async () => {
+  for (const [act, why] of [
+    [{ kind: "click", ref: "c2", label: "Send" }, "a submit control without submits"],
+    [{ kind: "click", ref: "c1", label: "Show more", submits: true }, "submits on a control that sends nothing"],
+    [{ kind: "click", ref: "c1", label: "Show less" }, "another control's words"],
+    [{ kind: "press", ref: "f1", value: "Enter", label: "Search" }, "Enter without submits"],
+    [{ kind: "fill", ref: "f2", value: "06", label: "Phone" }, "a personal field's fill without submits"],
+    [{ kind: "fill", ref: "f1", value: "x", label: "Search", submits: true }, "submits on a search box's fill"],
+    [{ kind: "fill", ref: "f1", value: "x", label: "Search", to: "shop.example" }, "to on a field"],
+    [{ kind: "click", ref: "l1", label: "Next", to: "evil.example" }, "a link to another host"],
+    [{ kind: "click", ref: "l1", label: "Next" }, "a link with no to"],
+  ]) {
+    const c = fakeChrome();
+    const { r, read } = await actRun(c);
+    const out = await r.handle(fencedAct(read, act));
+    assert.equal(out.error && out.error.code, "label_mismatch", why);
+    assert.ok(!c.calls.some((x) => x[0] === "page" && x[1] === "act start"), why + ": nothing ran");
+  }
+  // The page's own words, with or without the declared fields: each runs.
+  for (const act of [
+    { kind: "click", ref: "c1", label: "Show  more" },
+    { kind: "click", ref: "l1", label: "Next", to: "SHOP.example" },
+    { kind: "fill", ref: "f1", value: "x" },
+  ]) {
+    const c = fakeChrome();
+    const { r, read } = await actRun(c);
+    assert.equal((await r.handle(fencedAct(read, act))).error, undefined, JSON.stringify(act));
+  }
+});
+
+test("back goes under the send fence, and a send it stopped answers sent_data", async () => {
+  const c = fakeChrome();
+  c.net = () => ({ status: 200, loads: [] });
+  const r = runner(c);
+  const a = await r.handle(step({ url: "https://shop.example/a" }));
+  await r.handle(step({ id: "op2", url: "https://shop.example/b" }));
+  c.tabs.goBack = async (id) => {
+    c.tabsMap.set(id, "https://shop.example/a");
+    c.listeners.committed({ tabId: id, frameId: 0, url: "https://shop.example/a" });
+    for (const x of c.webRequest.onErrorOccurred.added) x.f({ url: "https://shop.example/form", method: "POST", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: id });
+  };
+  const back = await r.handle(step({ id: "op3", op: "act", read_id: a.page.read_id, act: { kind: "back" } }));
+  assert.equal(back.error && back.error.code, "sent_data");
+  assert.equal(fenceUps(c).length, 1);
+  assert.equal(c.webRequest.onErrorOccurred.added.length, 0, "lifted");
 });
 
 test("the runner's payment hosts and cart words are the vector's", () => {

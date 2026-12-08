@@ -117,7 +117,8 @@ test("a read names fields, controls and links by ref, and masks every secret", {
   assert.match(read.text, /Order 1234567890123/);
   assert.match(read.text, /api_key=\[masked\]/);
   const byLabel = Object.fromEntries(read.fields.map((f) => [f.label, f]));
-  assert.deepEqual(byLabel.Email, { ref: "f1", label: "Email", kind: "email", value: "ana@shop.example" });
+  // An email field holds the person's own details: a fill into it counts as submitting (guard.js `submitting`).
+  assert.deepEqual(byLabel.Email, { ref: "f1", label: "Email", kind: "email", value: "ana@shop.example", personal: true });
   assert.deepEqual(byLabel.Password, { ref: "f2", label: "Password", kind: "password", masked: true });
   assert.equal(byLabel.Code.kind, "code");
   assert.equal(byLabel.Code.value, undefined, "a one-time code is never read");
