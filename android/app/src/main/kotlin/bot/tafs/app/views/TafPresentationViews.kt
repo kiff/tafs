@@ -322,19 +322,26 @@ private fun RunRow(row: bot.tafs.app.model.Chat.WorkRow, taf: Taf, actions: TafA
 @Composable
 private fun RetainedRuns(taf: Taf, state: AppState, actions: TafActions) {
   var all by rememberSaveable(taf.id) { mutableStateOf(false) }
-  LaunchedEffect(taf.id) { actions.loadRuns(taf.id, false, false) }
   val source = state.runPages["${taf.id}:false"]
+  // Read again whenever there's nothing kept: a change of the account's time zone drops what was read, and the list is read in it.
+  LaunchedEffect(taf.id, source == null) { if (source == null) actions.loadRuns(taf.id, false, false) }
   val scope = rememberCoroutineScope()
   Panel {
     Eyebrow(source?.pages?.firstOrNull()?.title ?: Words.Taf.itsWork)
     // Its runs, with the firings that started no run in their place (a failed Run now's check), as tafs cloud words them.
-    source?.pages?.forEach { page -> bot.tafs.app.model.Chat.runRows(page).forEach { row -> RunRow(row, taf, actions) } }
+    val rows = source?.pages.orEmpty().flatMap { bot.tafs.app.model.Chat.runRows(it) }
+    rows.forEach { row -> RunRow(row, taf, actions) }
+    // While its first page is read, it says so; read and empty, it says there's nothing yet (tafs cloud sends no line for that).
+    if (rows.isEmpty() && source?.error == null) {
+      if (source == null || source.loading || source.pages.isEmpty()) CircularProgressIndicator(color = Theme.amber, modifier = Modifier.size(20.dp).testTag(RUNS_READING), strokeWidth = 2.dp)
+      else Text(Words.Common.nothingYet, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(RUNS_NONE))
+    }
     source?.error?.let { Text(it, color = Theme.no) }
     TextButton({ all = true }) { Text(source?.pages?.firstOrNull()?.moreTitle ?: Words.Taf.showAllRuns, color = Theme.amberText) }
   }
   if (all) DriveSheet(onDismissRequest = { all = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Theme.background) {
     val cache = state.runPages["${taf.id}:true"]; val list = rememberLazyListState()
-    LaunchedEffect(taf.id) { actions.loadRuns(taf.id, false, true) }
+    LaunchedEffect(taf.id, cache == null) { if (cache == null) actions.loadRuns(taf.id, false, true) }
     val next = cache?.pages?.lastOrNull()?.nextCursor
     val end by remember { derivedStateOf { (list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= list.layoutInfo.totalItemsCount - 3 } }
     val loading = cache?.loading == true; val failed = cache?.error != null
@@ -478,3 +485,7 @@ internal fun BrowsingSection(browsing: bot.tafs.app.kiff.Browsing, onSwitch: ((S
     }
   }
 }
+
+/** Test tags: ITS RUNS while its first page is read, and read with none. */
+internal const val RUNS_READING = "runs-reading"
+internal const val RUNS_NONE = "runs-none"
