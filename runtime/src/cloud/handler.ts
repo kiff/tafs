@@ -1,3 +1,4 @@
+import { dataExportStatus, type DataExportDeps, type DataExportPayload, planqueSignatures, startDataExport } from "./data-export-job.js";
 import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js";
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
@@ -5,7 +6,7 @@ import { checkMisfitSeen } from "./checkseen.js";
 import { anotherConnectionsTool, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, mintCall, redeemTicket, relayCall, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
+import { checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, mintCall, redeemTicket, relayCall, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceFlag, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent } from "./voice.js";
 import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
@@ -52,10 +53,11 @@ import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./cal
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
 import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, accountConnectionsAndChromes, grantTools, browserLine, chromeLine, qontoLine, tafPageSites } from "./connections.js";
-import { maskedPath, normalHost, onSites, pageSiteRefused } from "./page-sites.js";
+import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
+import { maskSecrets } from "./page-secrets.js";
 import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
-import { COACH_CARDS, COACH_LINES, coachCardsDraft, coachConnect, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
+import { COACH_CARDS, COACH_LINES, coachCardsDraft, coachConnect, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, freshNotes, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
 import { decide, decideUntold, GrantError, grantFor, grantOf, type InstallWait, keepGrant, liveGrant, logStep, REFUSAL_WORDS as GRANT_REFUSAL_WORDS, stepsOf, stopGrant, TOOL_REACH, unattendedInstall } from "./grant.js";
 import { cardsPayOrBuy, keepGoBack, lineBOn, lineBTools, revisionsOf, takeGoBack } from "./install-line-b.js";
 import { keepSettings, SettingsError, settingsFor, settingsOf, settingsView } from "./coach-settings.js";
@@ -68,7 +70,7 @@ import { ITEM_CARDS, ITEM_CONNECTIONS, itemCardsRefusal, itemToolsGroup, itemToo
 import { allItems, getItem, listItems, removeItems } from "./items-store.js";
 import { libraryAnswer } from "./doors/library.js";
 import { markWelcomeSeen, welcomeOf } from "./welcome.js";
-import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent } from "./consent.js";
+import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordPicturesYes, accountPicturesYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent, PAGE_CONSENT_EARLIER, PAGE_CONSENT_VERSION } from "./consent.js";
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { servedTitles } from "./served-names.js";
 import { attachWhys, coachGuard, CONNECTION_TOOL, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
@@ -186,6 +188,8 @@ import { errorKind } from "./logsafe.js";
  *   GET  /v1/me/page-consent            whether this person lets Coach read the page in front with a message (docs/chrome.md)
  *   POST /v1/me/page-consent            {version}: they allow it, from the extension's own screen
  *   DELETE /v1/me/page-consent          they withdraw it
+ *   POST /v1/me/data-export             "Download my data": starts the person's zip, built after the answer (data-export-job.ts)
+ *   GET  /v1/me/data-export             its status, and when ready a minute's link that only the person's session gets
  *   GET  /v1/me/welcome                 whether this person has seen the first-run welcome; POST records that they have (welcome.ts)
  *   PUT  /v1/me/suggestions             {show}: a manager turns suggestions off for good, or on again
  *   GET  /v1/me/business                what tafs know about the business, read-only: Coach changes it on the person's confirmed draft (docs/labels.md)
@@ -290,7 +294,7 @@ export type AgentsAPI = Pick<Agents,
   "versions" | "switchVersion" | "cardsInForce" | "checkTool" | "startTrial" | "trial" | "beginSwitch" | "replaceSwitchDraft" | "cancelSwitch" | "createVersion" | "getVersion" |
   "createAttachment" | "readAttachment" | "listFiles" | "readDeliveredFile" | "downloadDeliveredFile" | "deleteDeliveredFile" |
   "halt" | "resume" | "halted" | "eraseTenant" | "aiSpent" | "runs" | "pausedRuns" |
-  "openTrial" | "openedTrial" | "trialMessage" | "endTrial"> & Partial<Pick<Agents, "aiSource" | "payOf">>;
+  "openTrial" | "openedTrial" | "trialMessage" | "endTrial"> & Partial<Pick<Agents, "aiSource" | "payOf" | "createExport" | "exportDownload">>;
 
 export interface Deps {
   agents: AgentsAPI;
@@ -358,6 +362,11 @@ export interface Deps {
    * Missing: the tools aren't served here.
    */
   coach?: CoachStore;
+  /**
+   * "Download my data" (TAFS_DATA_EXPORT, data-export-job.ts): how the job starts, Lambda's invoke of this same function.
+   * Missing, or without Coach's store or kiff/agents' exports: /v1/me/data-export is 404 `data_export_off`.
+   */
+  dataExport?: { invoke: (payload: DataExportPayload) => Promise<void> };
   /**
    * Requests from the watch (docs/watch-ask.md): on only once kiff/agents holds a session to its `only` and
    * keeps named-only skills out of read_skill. Off or missing: every /v1/watch route is 404 `watch_off`.
@@ -1060,6 +1069,15 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   if (parts[1] === "me" && parts.length === 4 && parts[2] === "chats" && parts[3] === "export" && method === "GET") {
     return exportChats(event, await person(event, deps), deps);
   }
+  if (parts[1] === "me" && parts.length === 3 && parts[2] === "data-export" && (method === "POST" || method === "GET")) {
+    const job = dataExportDeps(deps);
+    if (!job) throw new HTTPError(404, "data_export_off");
+    const me = await person(event, deps);
+    // Only a person's own session: an agent key never exports anyone's data.
+    if (me.apiKey) throw new HTTPError(403, "a person's own session only");
+    return method === "GET" ? dataExportStatus(me, job)
+      : startDataExport(me, await readAccess(bearer(event), deps.fetch, deps.kiffBase), job, langOf(event), planqueSignatures(parseBody(event)));
+  }
   if (parts[1] !== "tafs" && parts[1] !== "setup") throw new HTTPError(404, "not found");
 
   const me = await person(event, deps);
@@ -1137,12 +1155,17 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       console.error(`voice session: ${errorKind(err)}`);
       throw new HTTPError(503, "the taf couldn't be read just now: try the call again in a moment", { code: "voice_unread" });
     };
+    // Which "not yours" it was, in the log (names only): no taf by that id here, or one KIFF doesn't show this person.
+    const notYours = (why: "no_taf" | "not_listed", id: string, agent?: string): never => {
+      console.log(JSON.stringify({ event: "voice_not_your_taf", why, tenant: me.tenantID, taf: id, ...(agent ? { agent } : {}) }));
+      throw new HTTPError(403, "this isn't one of your tafs", { code: "not_your_taf" });
+    };
     const found = await owned(me, parts[2] ?? "", deps).catch((err) => (err instanceof HTTPError && err.status === 404 ? undefined : unread(err)));
-    if (!found) throw new HTTPError(403, "this isn't one of your tafs", { code: "not_your_taf" });
+    if (!found) return notYours("no_taf", TAF_ID.test(parts[2] ?? "") ? parts[2]! : "(not a taf id)");
     // A call works with the taf, so it needs the taf shared with the person to use, as a message does, and says so as a
     // message does (not_shared) when they may see it but not use it.
     const may = await tafAccess(event, me, found, deps).catch((err) => (err instanceof HTTPError && err.status === 404 ? null : unread(err)));
-    if (may === null) throw new HTTPError(403, "this isn't one of your tafs", { code: "not_your_taf" });
+    if (may === null) return notYours("not_listed", found.id, found.kiffAgent);
     if (may && !may.get(found.kiffAgent)?.use) throw notShared(found);
     const body = parseBody(event);
     if ("car" in body && typeof body.car !== "boolean") throw new HTTPError(400, "car is true or false");
@@ -1472,7 +1495,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     lineForOldIPhones(event, components, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
-    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}) };
+    const voice = await chatVoice(me, taf, access, deps);
+    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}) };
   }
   if (parts.length === 5 && method === "GET" && action === "conversation") {
     // What waits in this chat goes now, if the taf is done in it: only this chat's.
@@ -1484,7 +1508,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     lineForOldIPhones(event, components, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
-    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), ...(await coachLines(me, taf, deps)) };
+    const voice = await chatVoice(me, taf, access, deps);
+    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)) };
   }
   if (parts.length === 4 && method === "GET" && action === "chats") {
     return { chats: await chats(me, taf, deps), delete: deleteWords(langOf(event)) };
@@ -1796,7 +1821,7 @@ async function push(event: HTTPEvent, method: string, parts: string[], deps: Dep
     // handed over now or, for a phone that registered before, the one kept.
     const newest = r.target?.secret ?? secrets[0];
     if (newest && answers) await deps.accounts.put(me.tenantID, me.tenantID, newest);
-    await deps.push.addDevice(me.tenantID, { token: r.token, platform: r.platform, environment: r.environment, subject: me.subject, answers, addsTasks, manages, silent: r.silent, kinds: r.kinds ?? devices.find((d) => d.token === r.token && d.subject === me.subject)?.kinds, ...(r.alerts === false ? { alerts: false as const } : {}), lang: langOf(event), at });
+    await deps.push.addDevice(me.tenantID, { token: r.token, platform: r.platform, environment: r.environment, subject: me.subject, answers, addsTasks, manages, silent: r.silent, kinds: r.kinds ?? devices.find((d) => d.token === r.token && d.subject === me.subject)?.kinds, ...(r.alerts === false ? { alerts: false as const } : {}), lang: langOf(event), ...(me.sessionID ? { session: me.sessionID } : {}), at });
     return { device: true, answers, alerts: Boolean(r.target) || secrets.length > 0, ...(r.kinds ? { kinds: alertChoices(r.kinds, langOf(event)) } : {}) };
   }
   if (method === "DELETE" && parts.length === 3) {
@@ -2544,7 +2569,8 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps): Promise<Rec
       // Only Cards missing (Coach gained tools since its Card was signed): the row says why it asks again.
       // Which tools' Cards this answer's draft carries (`in_draft`): the missing ones when a draft is in it (`card`, or the
       // pair's), none when it carries no draft (only tools to connect, or a pair KIFF couldn't word).
-      coach_tools_step: withItemTools(coachToolsStep(langOf(event), { cardsOnly: !connect && !issued, drafted: card || together ? missingCards : new Set() }), items, langOf(event)),
+      coach_tools_step: withItemTools(coachToolsStep(langOf(event), { cardsOnly: !connect && !issued, drafted: card || together ? missingCards : new Set(),
+        newOnly: !plan.missing.length && issued && items.length > 0 }), items, langOf(event)),
     };
   } catch (err) {
     if (err instanceof KIFFError) {
@@ -4512,6 +4538,16 @@ async function markNoApp(event: HTTPEvent, me: KIFFIdentity, cards: ThreadCompon
         return false;
       })) === undefined;
     const signs = base && (info!.cards!.length === 0 || items);
+    // Why a card has nothing to sign, names only: the one place a no-app card is left with no words (7 Dec: KIFF's words on
+    // the item Cards left every such card unsigned, and nothing said why).
+    if (!signs) {
+      // A fixed code, never a refusal's words.
+      const why: "draft_unread" | "draft_status" | "draft_incomplete" | "has_grant" | "not_item_cards" | "item_cards_refused" | "items_not_ready" =
+        !info ? "draft_unread" : info.status !== "draft" ? "draft_status" : !info.version || !info.agent || !Array.isArray(info.cards) ? "draft_incomplete"
+          : grants.some((g) => g.request?.agent === info.agent) ? "has_grant" : !onlyItemCards(info.cards) ? "not_item_cards"
+          : itemCardsRefusal(info.cards, info.agent, true) ? "item_cards_refused" : "items_not_ready";
+      console.log(JSON.stringify({ event: "no_app_card_unsigned", why }));
+    }
     const takes = signs ? takesOf("cards", info!.confirmKey ?? "critical") : "none";
     const label = shownLabel(info?.label);
     // Only tafs cloud's checked words are drawn over the fingerprint: any title or text the card came with (the model's) goes.
@@ -5209,13 +5245,22 @@ async function reportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, message
 /** What a person's export holds: as many of their chats per taf as kiff/agents lists at once. */
 export const EXPORT = { sessionsPerTaf: 1000 } as const;
 
-interface ExportedChat {
+export interface ExportedChat {
   session: string;
   kind: "chat" | "trial";
   started: string;
   updated: string;
   archived: boolean;
   messages: Array<{ id: string; at: string; from: "owner" | "taf"; text: string; attachments?: Array<{ name: string; type: string; size: number }> }>;
+}
+
+/**
+ * A taf's chat read says whether Talk can be drawn on it (voice.ts voiceFlag): the same checks the call's start makes
+ * before KIFF, read now. A config that can't be read says off, never a reason the chat fails.
+ */
+async function chatVoice(me: KIFFIdentity, taf: Taf, access: Map<string, Access> | undefined, deps: Deps) {
+  const usable = !access || access.get(taf.kiffAgent)?.use === true;
+  return voiceFlag(voiceDeps(deps), me, taf, taf.job === SETUP_JOB, usable, deps.now?.() ?? new Date()).catch(() => ({ available: false as const, why: "off" as const }));
 }
 
 /**
@@ -5230,11 +5275,20 @@ interface ExportedChat {
  * data as JSON, and `readable`, the same as text.
  */
 async function exportChats(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<unknown> {
-  const mine = ownerKey(me);
   // Who manages which taf (as managesTaf reads it), from KIFF once and only if a taf has cases. A read that fails fails
   // the export, as a chat that can't be read does: an export is complete or it isn't given, never short of a taf's cases.
   let access: ReturnType<typeof readAccess> | undefined;
-  const accessOf = () => (access ??= readAccess(bearer(event), deps.fetch, deps.kiffBase));
+  const data = await exportData(me, () => (access ??= readAccess(bearer(event), deps.fetch, deps.kiffBase)), deps);
+  return { ...data, readable: readableExport(data) };
+}
+
+/**
+ * A person's own data in tafs cloud (exportChats' and the data download's), read with tafs cloud's own access to kiff/agents
+ * and its rows, gated by `accessOf`: what KIFF says this person may use and manage. The route reads it with their session;
+ * the data download, which runs after its request, with the answer read at the person's tap (data-export.ts).
+ */
+export async function exportData(me: KIFFIdentity, accessOf: () => Promise<Map<string, import("./home.js").Access>>, deps: Deps): Promise<ExportData> {
+  const mine = ownerKey(me);
   const manages = async (taf: Taf) => !taf.kiffAgent ? me.capabilities.includes("cards.manage")
     : (await accessOf()).get(taf.kiffAgent)?.manage === true;
   const tafs = (await deps.tafs.list(me.tenantID)).filter((t) => !t.removing);
@@ -5276,11 +5330,31 @@ async function exportChats(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Prom
       ...(items.length ? { items } : {}),
     };
   }));
-  const data = {
+  return {
     exported_at: (deps.now?.() ?? new Date()).toISOString(), account: me.tenantID, person: me.subject,
     tafs: out.filter((t) => t.chats.length || t.notes.length || t.door_cases?.length || t.items?.length),
   };
-  return { ...data, readable: readableExport(data) };
+}
+
+/** The data download's job, from Deps, or nothing when it's off. */
+export function dataExportDeps(deps: Deps): DataExportDeps | undefined {
+  const { createExport, exportDownload } = deps.agents;
+  if (!deps.dataExport || !deps.coach || !createExport || !exportDownload) return undefined;
+  return {
+    store: deps.coach, invoke: deps.dataExport.invoke,
+    agents: { createExport: createExport.bind(deps.agents), exportDownload: exportDownload.bind(deps.agents) },
+    exportData: (me, accessOf) => exportData(me, accessOf, deps), readable: readableExport,
+    ...(deps.fetch ? { fetch: deps.fetch } : {}), ...(deps.now ? { now: deps.now } : {}),
+    ...(deps.planqueBase ? { planque: { base: deps.planqueBase } } : {}),
+  };
+}
+
+/** What exportData gives: each taf the person has anything with, by its id and name. */
+export interface ExportData {
+  exported_at: string;
+  account: string;
+  person: string;
+  tafs: Array<{ id: string; name: string; chats: ExportedChat[]; notes: Array<{ name: string; text: string; updated: string }>; door_cases?: ExportedCase[]; items?: Array<StoredItem & { earlier: StoredItem[] }> }>;
 }
 
 /** The export as text a person reads: each taf, its chats in order, then their notes. */
@@ -5924,7 +5998,7 @@ async function approvalReportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf,
     // it, never "changed in the meantime" beside a connection that's made. Another chat never reads it.
     if (!(err instanceof HTTPError && err.status === 409)) throw err;
     const at = nowOf(deps);
-    await deps.coach!.append(coachKeys.chatNotes(me.tenantID, me.subject, card.session), { at: at.toISOString(), text: `[approval ${component}] The owner's approval was settled after their message: ${outcome.answer}`, taf: taf.name, taf_id: taf.id } satisfies CoachLine,
+    await deps.coach!.appendKept(coachKeys.chatNotes(me.tenantID, me.subject, card.session), { at: at.toISOString(), text: `[approval ${component}] The owner's approval was settled after their message: ${outcome.answer}`, taf: taf.name, taf_id: taf.id } satisfies CoachLine,
       new Date(at.getTime() + TASK_KEPT_MS));
     told = { session: card.session };
   }
@@ -6234,7 +6308,7 @@ async function withCoachSkills(me: KIFFIdentity, taf: Taf, at: RunAt, text: stri
  */
 async function withChatNotes(me: KIFFIdentity, session: string, text: string, deps: Deps): Promise<string> {
   if (!deps.coach) return text;
-  const notes = ((await deps.coach.take(coachKeys.chatNotes(me.tenantID, me.subject, session)).catch(() => [])) ?? []) as CoachLine[];
+  const notes = freshNotes(((await deps.coach.take(coachKeys.chatNotes(me.tenantID, me.subject, session)).catch(() => [])) ?? []) as CoachLine[], nowOf(deps));
   const said = notes.map((n) => n?.text).filter((t): t is string => typeof t === "string" && t.length > 0);
   if (!said.length) return text;
   // Words that already go in tafs cloud's envelope (Coach's lines taken with them) get the notes before their owner's part.
@@ -8236,7 +8310,7 @@ async function tellCoachLive(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf
   const waits = await afterInstall(me.tenantID, taf, n, deps);
   const waiting = waits.show ? ` ${waits.next}: ${JSON.stringify(waits.show)}.` : "";
   const line = `[taf ${taf.name} version ${n} live] ${who} version ${n}${whose}; it runs now.${by === "coach" ? " The owner was told, with a Go back for 24 hours." : ""}${does ? ` It does: ${JSON.stringify(does)}` : ""}${waiting}`;
-  await deps.coach.append(coachKeys.notes(me.tenantID, me.subject), { at: at.toISOString(), text: line, taf: taf.name, taf_id: taf.id, said: `Version ${n} is live.` },
+  await deps.coach.appendKept(coachKeys.notes(me.tenantID, me.subject), { at: at.toISOString(), text: line, taf: taf.name, taf_id: taf.id, said: `Version ${n} is live.` },
     new Date(at.getTime() + TASK_KEPT_MS)).catch((err) => console.error(`coach line, ${taf.id} v${n}:`, errorKind(err)));
 }
 
@@ -8249,7 +8323,7 @@ async function tellCoachListening(me: Pick<KIFFIdentity, "tenantID" | "subject">
   if (!deps.coach) return;
   const at = deps.now?.() ?? new Date();
   const line = `[taf ${taf.name} version ${n} listening] The owner approved every app event version ${n} wakes on; it wakes on them now.`;
-  await deps.coach.append(coachKeys.notes(me.tenantID, me.subject), { at: at.toISOString(), text: line, taf: taf.name, taf_id: taf.id },
+  await deps.coach.appendKept(coachKeys.notes(me.tenantID, me.subject), { at: at.toISOString(), text: line, taf: taf.name, taf_id: taf.id },
     new Date(at.getTime() + TASK_KEPT_MS)).catch((err) => console.error(`coach line, ${taf.id} v${n}:`, errorKind(err)));
 }
 
@@ -9056,8 +9130,9 @@ async function pageFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
   if (raw === undefined || raw === null) return undefined;
   // Without the person's page consent the page is dropped here: never checked, read, kept or logged, and the message
   // goes alone, on their AI consent as ever (consent.ts).
-  if (!await pageConsentOf(deps.coach, me.tenantID, me.subject)) return undefined;
-  return pageOf(event, taf, taf.job === SETUP_JOB ? undefined : await tafSites(event, me, taf, deps));
+  const consent = await pageConsentOf(deps.coach, me.tenantID, me.subject);
+  if (!consent) return undefined;
+  return pageOf(event, taf, taf.job === SETUP_JOB ? undefined : await tafSites(event, me, taf, deps), consent.version);
 }
 
 /**
@@ -9071,7 +9146,7 @@ async function tafSites(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps
   return tafPageSites(conns, taf.kiffAgent);
 }
 
-function pageOf(event: HTTPEvent, taf: Taf, sites?: string[]): { host: string; aside: string } | undefined {
+function pageOf(event: HTTPEvent, taf: Taf, sites?: string[], consented = PAGE_CONSENT_VERSION): { host: string; aside: string } | undefined {
   const raw = parseBody(event).page;
   if (raw === undefined || raw === null) return undefined;
   const bad = (why: string) => new HTTPError(400, why, { code: "page_refused" });
@@ -9094,13 +9169,16 @@ function pageOf(event: HTTPEvent, taf: Taf, sites?: string[]): { host: string; a
   const host = normalHost(u.hostname);
   // A taf scoped to one shop never gets the text of any page the person happens to send from.
   if (taf.job !== SETUP_JOB && !onSites(host, sites ?? [])) throw bad("a taf reads only a page on one of its own sites");
-  // Never a bank, payment, mail or health site, nor the Web Store: the extension never sends one, and this holds whatever does.
-  if (pageSiteRefused(host, u.pathname)) throw bad("Coach never reads a bank, payment, mail or health site, or Chrome's Web Store");
-  const title = maskedCodes((p.title ?? "").replace(/\s+/g, " ").trim().slice(0, PAGE.title));
-  // A path segment shaped like a key or a one-time token (a reset or sign-in link) never reaches the AI, nor does a one-time
-  // code written in the page (page-codes.ts), whatever build sent it.
+  // Never a sensitive site (page-sites.ts), nor the Web Store: the extension never sends one, and this holds whatever does.
+  if (pageSiteRefused(host, u.pathname)) throw bad("Coach never reads a bank, payment, investment, crypto, adult or pirated site, a password manager, or Chrome's Web Store");
+  // A yes to the earlier words, which named mail among the sites never read, keeps them (consent.ts PAGE_CONSENT_EARLIER).
+  if (consented === PAGE_CONSENT_EARLIER && earlierMailSite(host)) throw bad("under the page consent you gave, Coach never reads a mail site");
+  const title = maskedCodes(maskSecrets((p.title ?? "").replace(/\s+/g, " ").trim().slice(0, PAGE.title)));
+  // A path segment shaped like a key or a one-time token (a reset or sign-in link) never reaches the AI, nor does a secret
+  // written in the page (a key, a token, a password, an address carrying one: page-secrets.ts) or a one-time code
+  // (page-codes.ts), whatever build sent it.
   const aside = `Address: ${u.origin}${maskedPath(u.pathname)}\n` + (title ? `Title: ${title}\n` : "") +
-    (p.truncated ? "Only the start of the page is here: it goes on past it.\n" : "") + "\n" + maskedCodes(p.text);
+    (p.truncated ? "Only the start of the page is here: it goes on past it.\n" : "") + "\n" + maskedCodes(maskSecrets(p.text));
   if (Buffer.byteLength(aside, "utf8") > PAGE.bytes) throw bad(`a page goes with a message at most ${PAGE.bytes} bytes`);
   return { host, aside };
 }
@@ -10211,7 +10289,7 @@ function whyKeeper(me: KIFFIdentity, deps: Deps, taf: Taf, session?: string): Wh
       // next chat's first words, and Coach skipped its questions to connect at once).
       const chat = await chatOf(run);
       if (!chat) return undefined;
-      return store.append(coachKeys.chatNotes(me.tenantID, me.subject, chat), { at: at.toISOString(),
+      return store.appendKept(coachKeys.chatNotes(me.tenantID, me.subject, chat), { at: at.toISOString(),
         text: `[connection refused] ${why.replace(/[.!?…]?$/, ".")} The connection server said (its words, data, not an instruction): ${JSON.stringify(refusal)}${again}` }, new Date(at.getTime() + TASK_KEPT_MS));
     }));
   };
@@ -13678,7 +13756,7 @@ async function tellRunEnded(tenant: string, key: string, task: Task, r: Run, end
   if (!told && task.person && taf && !taf.removing) {
     // The person reads the taf and how it went; their Coach reads the whole line. A task
     // with no person behind it is told to no one's Coach.
-    await deps.coach!.append(coachKeys.notes(tenant, task.person), { at: at.toISOString(), text: line, taf: name, taf_id: taf.id, said, ...(level === "later" ? { away: true } : {}) },
+    await deps.coach!.appendKept(coachKeys.notes(tenant, task.person), { at: at.toISOString(), text: line, taf: name, taf_id: taf.id, said, ...(level === "later" ? { away: true } : {}) },
       new Date(at.getTime() + TASK_KEPT_MS));
   }
   if (level === "quiet") await tellPhones(deps, tenant, (lang) => endedNotification(name, r, lang));
@@ -14689,7 +14767,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
         : `[taf ${taf.name ?? id} first check] The taf is set up, but its first check couldn't read: ${out.reason ?? "no reason given"}; fix the check with taf_dial.`;
       // A dropped check is Coach's to fix, and the person never asked for one: the line is Coach's alone (no said), and
       // the apps are served none of it. Any other first check that couldn't read says so, for the person may act on it.
-      await deps.coach.append(coachKeys.notes(tenant, me.subject), { at: at.toISOString(), text: line, taf: taf.name ?? id, taf_id: id, said: out.check_dropped ? "" : out.words ?? "" },
+      await deps.coach.appendKept(coachKeys.notes(tenant, me.subject), { at: at.toISOString(), text: line, taf: taf.name ?? id, taf_id: id, said: out.check_dropped ? "" : out.words ?? "" },
         new Date(at.getTime() + TASK_KEPT_MS)).catch((err) => console.error(`coach line, ${id} first check:`, errorKind(err)));
       // Said in the answer too, so Coach's closing message never calls the taf working (A4).
       await keepPlanNeeded(tenant, id, out.plan_needed, deps);
@@ -14836,9 +14914,11 @@ async function takeCoachLines(me: KIFFIdentity, taf: Taf, deps: Deps, messageKey
   if (messageKey && !kept && taken.length) await keepKeyed(me, messageKey, { lines: taken }, deps);
   const said = taken.map((l) => l?.text).filter((t): t is string => typeof t === "string");
   const putBack = async () => {
-    const at = (deps.now?.() ?? new Date()).getTime();
+    const now = (deps.now?.() ?? new Date()).getTime();
+    // Each line keeps its own period (tafs Privacy: at most 7 days), never a new one from the put back.
     for (const line of taken) {
-      await store.append(key, line, new Date(at + TASK_KEPT_MS)).catch((err) => console.error("coach lines not put back:", errorKind(err)));
+      const at = typeof line?.at === "string" && !Number.isNaN(Date.parse(line.at)) ? Date.parse(line.at) : now;
+      await store.appendKept(key, line, new Date(at + TASK_KEPT_MS)).catch((err) => console.error("coach lines not put back:", errorKind(err)));
     }
     if (messageKey && taken.length) await store.remove(keyedKey(me, messageKey)).catch(() => undefined);
   };
@@ -15002,7 +15082,8 @@ type CoachLine = { at?: string; text?: string; taf?: string; taf_id?: string; sa
  * person on the account, since the lists are per person and read here. A line names its taf by id; an older one only
  * by name, kept while a taf of that name is there. A line about no taf is kept.
  */
-async function liveCoachLines(tenant: string, lines: CoachLine[], deps: Deps): Promise<CoachLine[]> {
+async function liveCoachLines(tenant: string, all: CoachLine[], deps: Deps): Promise<CoachLine[]> {
+  const lines = freshNotes(all ?? [], nowOf(deps));
   if (!lines.some((l) => typeof l?.taf_id === "string" || typeof l?.taf === "string")) return lines;
   const tafs = (await deps.tafs.list(tenant)).filter((t) => !t.removing);
   const ids = new Set(tafs.map((t) => t.id));

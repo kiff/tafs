@@ -3532,6 +3532,9 @@ describe("Setup (kiff/agents#91)", () => {
     expect(old.coach_tools_step.groups.flatMap((g: { tools: Array<{ tool: string }> }) => g.tools.map((x) => x.tool))).not.toContain("tafs_create_item");
     const first = await tools();
     expect(names(first)).toEqual([...TOOLS.map((t) => t.name), ...ITEM_CONNECTIONS.map((t) => t.name)]);
+    // Coach's own tools missing too: the first ask's words, never "new tools only".
+    expect(first.coach_tools_step.title).toBe("Give Coach its tools");
+    expect(first.coach_tools_step.row).toBe("Coach's tools are waiting for you · Give them");
     expect(first.connect.body.connections.slice(TOOLS.length)).toEqual(itemConnections(ITEM_CONNECTIONS, at, "tafs_op"));
     expect(first.connect.lines).toEqual([...TOOLS.map((t) => t.line), ...ITEM_CONNECTIONS.map((t) => ITEM_LINES[t.name])]);
     // The sheet the apps draw lists them too, as their own group after Coach's, each with its taf's daily limit and in no
@@ -3554,12 +3557,26 @@ describe("Setup (kiff/agents#91)", () => {
     expect(only.state).toBe("to_give");
     expect(names(only)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
     expect(groupsOf(only).at(-1)!.tools.map((x) => x.tool)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
+    // 7 Dec, account A: the step came back as a first ask, every group listed. Now it says what's new, and lists the items
+    // group alone: nothing already given is asked again.
+    expect(groupsOf(only).map((g) => g.name)).toEqual(["Keep your tafs' items"]);
+    expect(only.coach_tools_step).toMatchObject({ title: "Give Coach its new tools", row: "Coach has new tools for your tafs' items · Give them",
+      intro: "New: tools so your tafs keep their items in your Activity. What you gave Coach before is still given." });
     expect(only.card).toBeUndefined();
+    // One of Coach's own tools missing, its Cards in force, the item tools missing: not "new tools only" either.
+    w.account.connections = coach.slice(1);
+    const oneOff = await tools();
+    expect(oneOff.coach_tools_step.title).toBe("Give Coach its tools");
+    expect(groupsOf(oneOff).length).toBe(groupsOf(first).length);
+    w.account.connections = coach;
     // Coach's tools connected, its Cards and the item tools missing: the batch, and the Cards on the read after it is
     // sent (never a standalone draft beside a batch), or with the pair under one fingerprint when that's on.
     w.account.mandates = [];
     const both = await tools();
     expect(names(both)).toEqual(ITEM_CONNECTIONS.map((t) => t.name));
+    // Coach's Cards still to sign: not "new tools only". The first ask's words, and every group.
+    expect(both.coach_tools_step.title).toBe("Give Coach its tools");
+    expect(groupsOf(both).length).toBe(groupsOf(first).length);
     expect(both.card).toBeUndefined();
     expect(both.requests).toBeUndefined();
     process.env.TAFS_COACH_START_ONE = "on";
@@ -8886,8 +8903,12 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.agents.show(stored, RESULT, at(50));
     push(60, "answered", { id: "done", type: "result", answer: { taf_id: RAE }, answered_by: "tafs cloud" });
     w.agents.say(stored, "Refunds is set up.", at(61));
-    // A line about a taf queued for Coach, read on this chat.
-    await deps.coach.put(coachKeys.notes("t_acme", "u_ana"), [{ at: at(70), taf: "Rae", taf_id: RAE, said: "Refunded $20 to order 42.", text: "Rae: Refunded $20 to order 42." }], new Date(w.now.getTime() + 3600_000));
+    // A line about a taf queued for Coach, read on this chat, an hour after the chat began; and one from 8 days before,
+    // which a newer line kept in the store: past the 7 days tafs Privacy states for Coach's notes, so never shown.
+    w.now = new Date(start + 3600_000);
+    await deps.coach.put(coachKeys.notes("t_acme", "u_ana"), [
+      { at: new Date(start - 8 * 24 * 3600_000).toISOString(), taf: "Rae", taf_id: RAE, said: "Refunded $5 to order 7.", text: "Rae: Refunded $5 to order 7." },
+      { at: at(70), taf: "Rae", taf_id: RAE, said: "Refunded $20 to order 42.", text: "Rae: Refunded $20 to order 42." }], new Date(w.now.getTime() + 3600_000));
 
     const chats = await read(`/v1/tafs/${COACH}/chats`);
     expect(chats.chats.map((c: { session: string }) => c.session)).toContain(stored.session);
@@ -9429,7 +9450,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete(`t_acme#${RAE}`);
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@79,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@80,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
     // The same chat goes on with what the session holds: nothing is sent again.
     const again = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "and remind them twice", session: free.body.session } });
     expect(again.status).toBe(200);
@@ -9437,23 +9458,23 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account's state joins the start: a call held for the owner brings the holds, a halt brings halting.
     w.account.held = [{ id: "x1", subject: "rae", status: "held", action_name: "refund", created_at: w.now.toISOString() } as unknown as Held];
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "why is it stuck?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@79,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@80,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
     w.account.held = [];
     await w.agents.api.halt("t_acme", undefined, "ana");
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "is everything stopped?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@42,draft-the-card@79,halting@1,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@43,draft-the-card@80,halting@1,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
     await w.agents.api.resume("t_acme");
     // An account with a taf of its own: every Coach start has the holds and the halting, whatever its state.
     // "Refunds hasn't done anything" and "stop everything" never name a skill, and the model left to read
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@79,halting@1,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@80,halting@1,name-the-tools@24,set-up-a-taf@22,usage-and-plans@9`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@79,halting@1,improve-a-taf@11,name-the-tools@24`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@80,halting@1,improve-a-taf@11,name-the-tools@24`);
     // A taf's own chat loads nothing: the skills are Coach's.
     await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "refund ch_1", new_chat: true } });
     expect(w.agents.calls.at(-1)).toBe(`startRun ${RAE} new`);
@@ -9471,7 +9492,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await w.agents.api.putAgent("t_acme", COACH, { ...live, skills: live.skills!.flatMap(before) });
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@42,draft-the-card@79,halting@1,name-the-tools@24,set-up-a-taf@2,usage-and-plans@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@43,draft-the-card@80,halting@1,name-the-tools@24,set-up-a-taf@2,usage-and-plans@9`);
     // A tool's add: the live version of its skill, and none for a skill the definition doesn't name yet.
     w.agents.access.set("u_ana", { cards_manage: true });
     const run = await w.agents.api.startRun("t_acme", COACH, "Set up refunds", { requester: { kind: "member", id: "u_ana" } });
@@ -10064,7 +10085,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(text).not.toContain("Docs");
     expect(ownerWords(text)).toBe("I want a taf that chases overdue invoices");
     // The skills are chosen from how the owner opened, as before.
-    expect(w.agents.calls.at(-1)).toContain("skills=cards-and-holds@3,connect-an-app@42,");
+    expect(w.agents.calls.at(-1)).toContain("skills=cards-and-holds@3,connect-an-app@43,");
     // The same chat goes on with what the session holds: nothing is read or sent again.
     await send(deps, `/v1/tafs/${COACH}/messages`, { text: "and remind them twice", session: started.session });
     expect(asked).toHaveLength(1);

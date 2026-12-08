@@ -105,8 +105,8 @@ export const ITEM_CARDS = [
 ] as const;
 
 /**
- * Each item Card as draft-the-card writes it into a taf's draft, the one shape both it and itemCardsRefusal read: no
- * `subject` or `domain`, since a KIFF draft is one agent's and KIFF shows its Cards with the draft's agent.
+ * Each item Card's own terms, the shape itemCardsRefusal checks. draft-the-card writes each with `subject`, the taf's own
+ * agent, which KIFF requires on a draft's Card (it refuses one without); no `domain`, which KIFF fills.
  */
 export const ITEM_CARD_BODIES = ITEM_CARDS.map((c) => ({
   id: c.id, on_exceed: "refuse", grants: c.actions.map((action) => ({ action })),
@@ -146,7 +146,7 @@ export function itemCardsRefusal(cards: readonly unknown[], agent: string, ready
   if (!ready) return "the account's item tools aren't connected here, or items are off";
   const seen = new Set<string>();
   for (const raw of touching) {
-    const c = raw as { id?: unknown; subject?: unknown; domain?: unknown; on_exceed?: unknown; hold_expiry?: unknown; grants?: unknown; aggregates?: unknown };
+    const c = raw as { id?: unknown; subject?: unknown; domain?: unknown; on_exceed?: unknown; hold_expiry?: unknown; grants?: unknown; aggregates?: unknown; revises?: unknown; unchanged?: unknown };
     // Its own id, or that id under the draft's own agent (`<agent>-items-write`): a Card id is the account's in KIFF, so a
     // second item taf's Card is drafted again under its agent's name (kiff/agents' underAgent). Never another agent's.
     const want = ITEM_CARDS.find((w) => w.id === c.id || (agent !== "" && c.id === `${agent}-${w.id}`));
@@ -155,13 +155,21 @@ export function itemCardsRefusal(cards: readonly unknown[], agent: string, ready
     seen.add(want.id);
     const grants = Array.isArray(c.grants) ? c.grants : [];
     const actions = grants.map((g) => (g as { action?: unknown })?.action);
-    const plain = grants.every((g) => g && typeof g === "object" && Object.keys(g as object).every((k) => k === "action"));
+    // KIFF shows a draft's Cards with its own words added (agent_drafts.go draftViewFor): a grant's tool `title`, a
+    // count's `quantity_of`, `unit`, `scale` and `pending_text`, the Card's `lines`. Those are words, never authority, so
+    // they're taken; every key that grants anything still has to be exactly tafs cloud's.
+    const plain = grants.every((g) => g && typeof g === "object" && Object.keys(g as object).every((k) => k === "action" || k === "title"));
     const aggs = Array.isArray(c.aggregates) ? c.aggregates : [];
     const agg = aggs[0] as { quantity?: unknown; limit?: unknown; window?: unknown } | undefined;
     // Exactly its own keys: nothing beside them (no opening, condition or anything KIFF would read), the draft's own agent
     // and domain aside, and only the three of its count.
     const only = (o: unknown, keys: readonly string[]) => !!o && typeof o === "object" && Object.keys(o).every((k) => keys.includes(k));
-    const exact = only(c, ["id", "on_exceed", "grants", "aggregates", "subject", "domain"]) && only(agg, ["quantity", "limit", "window"]);
+    // A revision (the agent already holds Cards) shows each Card it revises with `revises` (its own id), `current` (the
+    // Card in force, shown) and `unchanged`: KIFF's words about the Card in force, which grant the draft nothing.
+    const revisesOwn = c.revises === undefined || c.revises === c.id;
+    const exact = revisesOwn && (c.unchanged === undefined || typeof c.unchanged === "boolean") &&
+      only(c, ["id", "on_exceed", "grants", "aggregates", "subject", "domain", "lines", "revises", "current", "unchanged"]) &&
+      only(agg, ["quantity", "limit", "window", "quantity_of", "unit", "scale", "pending_text"]);
     // KIFF shows a draft's Cards with the draft's agent and the gateway domain; one naming any other is refused.
     const right = exact && (c.subject === undefined || c.subject === agent) && (c.domain === undefined || c.domain === "gateway") && c.on_exceed === "refuse" && c.hold_expiry === undefined && plain
       && actions.length === want.actions.length && want.actions.every((a) => actions.includes(a))

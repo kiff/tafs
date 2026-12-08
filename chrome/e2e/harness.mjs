@@ -42,7 +42,7 @@ export async function until(check, what, timeout = 10_000) {
  * `cloud`: the fake tafs cloud and KIFF answer the extension too (planque.mjs `FakeCloud`), so the side panel can send to the
  * taf and a run can join the person's tab. Without it, both names fail to resolve, and the extension has no Coach.
  */
-export async function start({ pair = true, cloud = false, args = [], bfcache = false, lang = "en-US" } = {}) {
+export async function start({ pair = true, cloud = false, args = [], bfcache = false, lang = "en-US", pictures = false } = {}) {
   const h = { dialogs: [], cleanup: [] };
   h.sites = await new FixtureSites().start();
   h.cleanup.push(() => h.sites.stop());
@@ -54,7 +54,7 @@ export async function start({ pair = true, cloud = false, args = [], bfcache = f
   }
   h.planque = await new FakePlanque({ sites: SITES }).start();
   h.cleanup.push(() => h.planque.stop());
-  h.dir = buildTestExtension({ api: h.planque.api, relay: h.planque.relayURL, planqueKey: h.planque.planqueKeys.spki });
+  h.dir = buildTestExtension({ api: h.planque.api, relay: h.planque.relayURL, planqueKey: h.planque.planqueKeys.spki, screenshots: pictures, look: pictures });
   h.cleanup.push(() => rmSync(h.dir, { recursive: true, force: true }));
   h.profile = mkdtempSync(join(tmpdir(), "tafs-e2e-profile-"));
   h.cleanup.push(() => rmSync(h.profile, { recursive: true, force: true }));

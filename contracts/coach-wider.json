@@ -78,6 +78,10 @@
       "tokens_in": 0,
       "cache_read_tokens": 0,
       "cost_micro_usd": 0
+    },
+    "voice": {
+      "available": false,
+      "why": "off"
     }
   }
 }
