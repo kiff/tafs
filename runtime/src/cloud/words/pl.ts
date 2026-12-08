@@ -261,7 +261,11 @@ export const pl: Words = {
   approval_sign_view_only: "To urządzenie może tylko przeglądać, więc nic nie zrobiono. Zrób to na urządzeniu, które zatwierdza, albo dodaj to urządzenie z tamtego.",
   approval_sign_session: "To logowanie nie może podpisywać w imieniu tego urządzenia, więc nic nie zrobiono. Zaloguj się ponownie na tym urządzeniu.",
   approval_sign_passkey: "Logowanie na tym urządzeniu nie zatwierdza kluczem dostępu, więc nic nie zrobiono. Zaloguj się ponownie na tym urządzeniu.",
-  approval_sign_clock: "Zegar tego urządzenia różni się o ponad 5 minut, więc nic nie zrobiono. Ustaw automatyczną datę i godzinę, a potem spróbuj ponownie.",
+  approval_sign_clock: "To zatwierdzenie trwało ponad 5 minut albo zegar tego urządzenia jest źle ustawiony, więc nic nie zrobiono. Zatwierdź ponownie. Jeśli to się powtórzy, ustaw na tym urządzeniu automatyczną datę i godzinę.",
+  // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
+  refusal_closed_title: (site) => `Musi wypełnić i kliknąć na ${site}`,
+  refusal_closed_body: "Jego Card jeszcze na to nie pozwala. Coach przygotowuje projekt zmiany, a Ty go podpisujesz.",
+  refusal_closed_add: "Dodaj do jego Card",
   approval_sign_taken: "To zostało już podpisane i raz przyjęte, więc nic więcej nie zrobiono.",
   approval_sign_unchecked: "KIFF nie mógł teraz sprawdzić podpisu tego urządzenia, więc nic nie zrobiono. Spróbuj ponownie za chwilę.",
   approval_sign_in_closed: "Logowanie zostało zamknięte. Nic nie zostało połączone.",

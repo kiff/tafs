@@ -255,7 +255,11 @@ export const hr: Words = {
   approval_sign_view_only: "Ovaj uređaj može samo pregledavati, pa ništa nije učinjeno. Učinite to na uređaju koji odobrava ili dodajte ovaj uređaj s njega.",
   approval_sign_session: "Ova prijava ne može potpisivati za ovaj uređaj, pa ništa nije učinjeno. Ponovno se prijavite na ovom uređaju.",
   approval_sign_passkey: "Prijava ovog uređaja ne odobrava pristupnim ključem, pa ništa nije učinjeno. Ponovno se prijavite na ovom uređaju.",
-  approval_sign_clock: "Sat ovog uređaja odstupa više od 5 minuta, pa ništa nije učinjeno. Postavite datum i vrijeme na automatsko ažuriranje, pa pokušajte ponovno.",
+  approval_sign_clock: "Ovo odobrenje trajalo je dulje od 5 minuta ili sat ovog uređaja odstupa, pa ništa nije učinjeno. Odobrite ponovno. Ako se ponovi, postavite datum i vrijeme ovog uređaja na automatsko ažuriranje.",
+  // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
+  refusal_closed_title: (site) => `Mora ispunjavati i klikati na ${site}`,
+  refusal_closed_body: "Njegov Card to još ne dopušta. Coach sastavlja promjenu, a vi je potpisujete.",
+  refusal_closed_add: "Dodaj u njegov Card",
   approval_sign_taken: "Ovo je već jednom potpisano i preuzeto, pa ništa više nije učinjeno.",
   approval_sign_unchecked: "KIFF trenutno nije mogao provjeriti potpis ovog uređaja, pa ništa nije učinjeno. Pokušajte ponovno za trenutak.",
   approval_sign_in_closed: "Prijava je zatvorena. Ništa nije povezano.",
