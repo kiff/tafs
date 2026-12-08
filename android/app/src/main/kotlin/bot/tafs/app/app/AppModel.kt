@@ -1274,17 +1274,17 @@ class AppModel(
   val mascotMotion: StateFlow<bot.tafs.app.design.MascotMotion> = _mascotMotion
 
   /**
-   * tafs cloud served Coach's talks-first start ([bot.tafs.app.kiff.CoachStart.talksFirstAlone]) and Coach isn't there yet: Coach's
-   * chat shows its box with no fingerprint asked, and the first Send starts Coach with the device key alone (docs/coach.md,
-   * "Coach talks first"). Its own flow, not an [AppState] field: AppState's constructor is at the JVM's limit.
-   */
-  /**
    * Needs you's refusal cards, as tafs cloud's Home lists them (docs/android-app.md › Needs you). Kept apart from [AppState], which
    * is at the JVM's class-size limit; set with each Home read, and emptied when the account changes.
    */
   private val _refusals = MutableStateFlow<List<bot.tafs.app.kiff.RefusalItem>>(emptyList())
   val refusals: StateFlow<List<bot.tafs.app.kiff.RefusalItem>> = _refusals
 
+  /**
+   * tafs cloud served Coach's talks-first start ([bot.tafs.app.kiff.CoachStart.talksFirstAlone]) and Coach isn't there yet: Coach's
+   * chat shows its box with no fingerprint asked, and the first Send starts Coach with the device key alone (docs/coach.md,
+   * "Coach talks first"). Its own flow, not an [AppState] field: AppState's constructor is at the JVM's limit.
+   */
   private val _coachTalksFirst = MutableStateFlow(false)
   val coachTalksFirst: StateFlow<Boolean> = _coachTalksFirst
 
