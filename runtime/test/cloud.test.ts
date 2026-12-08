@@ -4341,6 +4341,34 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     expect(definition(RAE, jobById("refunds"))).not.toHaveProperty("skills");
   });
 
+  it("names the purchase companion when a taf is made with a checkout tool, and in each new version of it, the skill stored first", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "buyer-x" });
+    w.agents.setupDrafts.set("drf_s2", { tenant: "t_acme", agent: "reader-x" });
+    const own = { name: "Buyer", draft_id: "drf_s1", from_setup: true, summary: "Finds and buys what the owner asks for.",
+      kickoff: "Find what the owner asks for.", instructions: "Ask before buying.", unscheduled: true };
+    w.agents.calls.length = 0;
+    const made = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, tools: ["browse_open_4vxj", "browse_checkout_4vxj"] } });
+    expect(made.status).toBe(200);
+    const id = made.body.taf.id as string;
+    const putSkill = w.agents.calls.indexOf(`putSkill purchase-companion@${TAF_SKILLS[0]!.version}`);
+    expect(putSkill).toBeGreaterThanOrEqual(0);
+    expect(putSkill).toBeLessThan(w.agents.calls.findIndex((c) => c.startsWith(`putAgent ${id}`)));
+    expect((await w.agents.api.getAgent("t_acme", id))?.skills).toEqual([{ name: "purchase-companion", version: TAF_SKILLS[0]!.version }]);
+    // A new version of it names the skill too, stored before the version is made.
+    w.agents.calls.length = 0;
+    const v = await call(w, "POST", `/v1/tafs/${id}/versions`, { token: "ana", body: { note: "Also compares delivery" } });
+    expect(v.status).toBe(200);
+    const storedForVersion = w.agents.calls.indexOf(`putSkill purchase-companion@${TAF_SKILLS[0]!.version}`);
+    expect(storedForVersion).toBeGreaterThanOrEqual(0);
+    expect(storedForVersion).toBeLessThan(w.agents.calls.indexOf(`createVersion ${id}`));
+    expect((await w.agents.api.getVersion("t_acme", id, v.body.version)).definition.skills).toEqual([{ name: "purchase-companion", version: TAF_SKILLS[0]!.version }]);
+    // A taf made without one names none.
+    const plain = await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...own, name: "Reader", draft_id: "drf_s2", tools: ["browse_open_4vxj"] } });
+    expect(plain.status).toBe(200);
+    expect((await w.agents.api.getAgent("t_acme", plain.body.taf.id))?.skills).toBeUndefined();
+  });
+
   it("rewrites an older taf whose definition is out of date, once, its budget and notes kept; a dry run writes nothing", async () => {
     const w = world();
     const notes = "Only EU customers.\n\nNever after 6pm.";
