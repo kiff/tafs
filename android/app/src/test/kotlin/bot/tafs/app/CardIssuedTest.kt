@@ -1,6 +1,7 @@
 package bot.tafs.app
 
 import androidx.test.core.app.ApplicationProvider
+import bot.tafs.app.app.tafsUsing
 import bot.tafs.app.kiff.Home
 import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.kiff.KiffMapping
@@ -49,6 +50,14 @@ class CardIssuedTest {
     val t = taf("""{"ids":[],"active":false}""")
     assertTrue(t.card.revoked)
     assertEquals(1, t.shownCards.size)
+  }
+
+  /** A taf that never had a Card isn't named as using a connection when the owner disconnects it, as it wasn't before `issued`. */
+  @Test fun aTafThatNeverHadACardUsesNoConnection() {
+    val grant = bot.tafs.app.kiff.Grant(id = "g1", tools = listOf("gmail_send"))
+    fun using(card: String) = bot.tafs.app.app.AppState(tafs = listOf(taf(card).copy(tools = listOf("gmail_send")))).tafsUsing(grant).map { it.id }
+    assertTrue(using("""{"ids":[],"active":false,"issued":false}""").isEmpty())
+    assertEquals(listOf("agt-1"), using("""{"ids":["c1"],"active":true,"issued":true}"""))
   }
 
   @Test fun aCardInForceIsNeitherRevokedNorHidden() {

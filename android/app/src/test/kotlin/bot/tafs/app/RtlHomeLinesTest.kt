@@ -26,7 +26,7 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * Home's two lines on a right-to-left screen, as Compose lays them out (docs/android-app.md, "Right to left"): tafs cloud's
  * lines are in the app's language, but one may start with a figure or "taf" ("1 taf يعمل."), and a paragraph takes its
- * direction from its first strong letter, so without `inScreenDirection` the line ran left to right (175, the owner's OPPO,
+ * direction from its first strong letter, so without the app's Text (design/DirectedText.kt) the line ran left to right (175, the owner's OPPO,
  * fixed in 176). Each test reads the paragraph direction from the line's own text layout, so it fails on that code.
  */
 @RunWith(RobolectricTestRunner::class)
