@@ -40,7 +40,7 @@ POLICY
 
 # tafs_deploy_boundary REGION ACCOUNT: the deploy role (tafs-github-deploy, main
 # only). Its own policy, deploy-tafs-cloud: both functions' code, and invoking
-# tafs-cloud directly for the definitions upgrade.
+# the main function directly for the definitions upgrade.
 tafs_deploy_boundary() {
   local region=$1 account=$2
   local fn="arn:aws:lambda:$region:$account:function"
