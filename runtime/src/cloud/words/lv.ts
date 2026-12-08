@@ -1254,5 +1254,14 @@ export const lv: Words = {
     not_in: "Šajā lejupielādē nav: atslēgu, marķieru un noslēpumu; tērzēšanās pievienoto failu (katrā tērzēšanā ir to nosaukumi); tā, ko tērzēšana tikai nolasīja, kas glabāts šifrēts un izmantots ne ilgāk kā četras stundas, pēc tam dzēsts dažu dienu laikā; pakalpojuma žurnālu, kas glabāti 30 dienas; un MI nodrošinātāja paša kopijas, kas tiek dzēsta 30 dienu laikā, ja vien tā netiek atzīmēta saskaņā ar tā lietošanas noteikumiem vai likums neprasa to glabāt (skat. kiff.dev/subprocessors).",
     contact: "Par visu, kas nav šajā lejupielādē, raksti privātuma kontaktam, kas norādīts kiff.dev/privacy.",
     exported: "Eksportēts: {at}.",
+    // planque's part (en.ts export_readme): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "savienojumi un aktivizētāji, kurus tu apstiprināji, tā, kā planque glabā tavus parakstītos apstiprinājumus",
+    planque_account: "konta savienojumi un aktivizētāji ar to, ko planque izdarīja katram no tiem (nevis to, ko nosūtīja izsaukums vai ko atbildēja lietotne)",
+    planque_pictures: "attēli, ko tavi taf uzņēma tavā Chrome, katrs glabāts 30 dienas",
+    mine_unsigned: "Tavu apstiprinājumu planque šajā lejupielādē nav: tiem vajag tavas ierīces parakstu, un lietotne, no kuras to pieprasīji, to nedeva.",
+    mine_unread: "Tavu apstiprinājumu planque šajā lejupielādē nav: planque neizdevās nolasīt šai lejupielādei. Pieprasi lejupielādi vēlreiz.",
+    account_unread: "Konta ieraksta planque šajā lejupielādē nav: planque neizdevās nolasīt šai lejupielādei. Pieprasi lejupielādi vēlreiz.",
+    pictures_unread: "Dažus attēlus neizdevās nolasīt, un šajā lejupielādē to nav.",
+    pictures_truncated: "Šajā lejupielādē ir tikai jaunākie attēli; konta ierakstā ir uzskaitīti visi.",
   },
 };

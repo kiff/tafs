@@ -1254,5 +1254,14 @@ export const hu: Words = {
     not_in: "Nincs ebben a letöltésben: kulcsok, tokenek és titkok; a csevegésekhez csatolt fájlok (minden csevegés felsorolja a nevüket); amit egy csevegés csak elolvasott, titkosítva tárolva és legfeljebb négy órán át használva, majd néhány napon belül törölve; a szolgáltatás naplói, 30 napig tárolva; és az MI-szolgáltató saját másolata, amelyet 30 napon belül töröl, kivéve, ha a használati szabályai alapján megjelölik, vagy a törvény előírja a megőrzését (lásd kiff.dev/subprocessors).",
     contact: "Mindenről, ami nincs ebben a letöltésben, írj a kiff.dev/privacy oldalon megadott adatvédelmi kapcsolattartónak.",
     exported: "Exportálva: {at}.",
+    // planque's part (en.ts export_readme): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "a kapcsolatok és indítók, amelyeket jóváhagytál, ahogyan a planque az aláírt jóváhagyásaidat őrzi",
+    planque_account: "a fiók kapcsolatai és indítói, azzal együtt, amit a planque mindegyikért tett (nem az, amit egy hívás elküldött, vagy amit az alkalmazás válaszolt)",
+    planque_pictures: "a képek, amelyeket a tafjaid a Chrome-odban készítettek, mindegyiket 30 napig őrizzük",
+    mine_unsigned: "A planque-nál lévő jóváhagyásaid nincsenek ebben a letöltésben: az eszközöd aláírása kell hozzájuk, és az alkalmazás, amelyből kérted, nem adott ilyet.",
+    mine_unread: "A planque-nál lévő jóváhagyásaid nincsenek ebben a letöltésben: a planque-ot nem sikerült beolvasni hozzá. Kérd újra a letöltést.",
+    account_unread: "A fiók planque-nál lévő nyilvántartása nincs ebben a letöltésben: a planque-ot nem sikerült beolvasni hozzá. Kérd újra a letöltést.",
+    pictures_unread: "Néhány képet nem sikerült beolvasni, ezért nincsenek ebben a letöltésben.",
+    pictures_truncated: "Ebben a letöltésben csak a legújabb képek vannak; a fiók nyilvántartása mindegyiket felsorolja.",
   },
 };

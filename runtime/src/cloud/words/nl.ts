@@ -1263,5 +1263,14 @@ export const nl: Words = {
     not_in: "Niet in deze download: sleutels, tokens en geheimen; de bestanden die in chats zijn bijgevoegd (elke chat noemt hun namen); wat een chat alleen heeft gelezen, versleuteld bewaard en hoogstens vier uur gebruikt, daarna binnen een paar dagen verwijderd; de logs van de dienst, 30 dagen bewaard; en de eigen kopie van de AI-aanbieder, binnen 30 dagen verwijderd, tenzij die volgens zijn gebruiksregels wordt gemarkeerd of de wet vereist dat die wordt bewaard (zie kiff.dev/subprocessors).",
     contact: "Voor alles wat niet in deze download zit, schrijf je naar het privacycontact op kiff.dev/privacy.",
     exported: "Geëxporteerd: {at}.",
+    // planque's part (en.ts export_readme): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "de koppelingen en triggers die je hebt goedgekeurd, zoals planque je ondertekende goedkeuringen bewaart",
+    planque_account: "de koppelingen en triggers van het account, met wat planque voor elk ervan deed (niet wat een aanroep verstuurde of wat de app antwoordde)",
+    planque_pictures: "de afbeeldingen die je tafs in je Chrome maakten, elk 30 dagen bewaard",
+    mine_unsigned: "Je goedkeuringen bij planque zitten niet in deze download: ze hebben de handtekening van je apparaat nodig, en de app waarin je de download vroeg gaf er geen.",
+    mine_unread: "Je goedkeuringen bij planque zitten niet in deze download: planque kon er niet voor worden gelezen. Vraag de download opnieuw aan.",
+    account_unread: "Het overzicht van het account bij planque zit niet in deze download: planque kon er niet voor worden gelezen. Vraag de download opnieuw aan.",
+    pictures_unread: "Sommige afbeeldingen konden niet worden gelezen en zitten niet in deze download.",
+    pictures_truncated: "Alleen de nieuwste afbeeldingen zitten in deze download; het overzicht van het account noemt ze allemaal.",
   },
 };

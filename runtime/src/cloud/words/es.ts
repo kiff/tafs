@@ -1263,5 +1263,14 @@ export const es: Words = {
     not_in: "No está en esta descarga: claves, tokens y secretos; los archivos adjuntos en los chats (cada chat indica sus nombres); lo que un chat solo leyó, guardado cifrado y usado como máximo cuatro horas, y luego eliminado en pocos días; los registros del servicio, guardados 30 días; y la copia propia del proveedor de IA, eliminada en 30 días salvo que se marque según sus normas de uso o la ley exija conservarla (consulta kiff.dev/subprocessors).",
     contact: "Para todo lo que no está en esta descarga, escribe al contacto de privacidad que aparece en kiff.dev/privacy.",
     exported: "Exportado: {at}.",
+    // planque's part (en.ts export_readme): what each file holds, after its path, and what isn't there and why.
+    planque_mine: "las conexiones y los disparadores que aprobaste, tal como planque guarda tus aprobaciones firmadas",
+    planque_account: "las conexiones y los disparadores de la cuenta, con lo que planque hizo con cada uno (no lo que envió una llamada ni lo que respondió la app)",
+    planque_pictures: "las imágenes que tus tafs tomaron en tu Chrome, cada una guardada 30 días",
+    mine_unsigned: "Tus aprobaciones en planque no están en esta descarga: necesitan la firma de tu dispositivo, y la app desde la que la pediste no dio ninguna.",
+    mine_unread: "Tus aprobaciones en planque no están en esta descarga: no se pudo leer planque para ella. Vuelve a pedir la descarga.",
+    account_unread: "El registro de la cuenta en planque no está en esta descarga: no se pudo leer planque para ella. Vuelve a pedir la descarga.",
+    pictures_unread: "Algunas imágenes no se pudieron leer y no están en esta descarga.",
+    pictures_truncated: "Solo las imágenes más recientes están en esta descarga; el registro de la cuenta las lista todas.",
   },
 };

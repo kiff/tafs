@@ -44,8 +44,10 @@ export function readmeLang(job: Pick<DataExportJob, "lang">): Lang {
 }
 
 /** tafs cloud's part of the download, as the zip's files, from a person's exportData; README.txt in `lang`. */
-export function exportEntries(data: ExportData, readable: (data: ExportData) => string, lang: Lang = "en"): ZipEntry[] {
-  const out: ZipEntry[] = [{ name: "README.txt", data: readmeText(lang, data.exported_at) }];
+export function exportEntries(data: ExportData, readable: (data: ExportData) => string, lang: Lang = "en", planque?: PlanqueParts): ZipEntry[] {
+  const theirs = planque ? planqueEntries(planque, lang) : undefined;
+  const readme = readmeText(lang, data.exported_at) + (theirs?.readme.length ? `\n${theirs.readme.join("\n")}\n` : "");
+  const out: ZipEntry[] = [{ name: "README.txt", data: readme }];
   const used = new Map<string, number>();
   const folderOf = (taf: { id: string; name: string }): string => {
     const base = fileNameOf(taf.name);
@@ -68,8 +70,44 @@ export function exportEntries(data: ExportData, readable: (data: ExportData) => 
   }
   out.push({ name: "tafs/notes.json", data: JSON.stringify(notes, null, 2) });
   out.push({ name: "tafs/items.json", data: JSON.stringify(items, null, 2) });
+  if (theirs) out.push(...theirs.files);
   for (const e of out) if (!safeName(e.name)) throw new Error(`data export: not a safe name: ${e.name}`);
   return out;
+}
+
+/** Why a part of planque's isn't in the download, as README.txt says it: fixed codes, never planque's words. */
+export type PlanqueLeftOut = "mine_unsigned" | "mine_unread" | "account_unread" | "pictures_unread" | "pictures_truncated";
+
+/**
+ * planque's part of the download, as the job read it with the phone's signatures: the person's own approvals
+ * (`export/mine`, planque.oversight.mine.v1), and for someone who may export the account its record (`export`,
+ * planque.oversight.v1) with the Chrome pictures it lists, each checked against the SHA-256 the record gives. Kept as
+ * planque wrote them, so they read as planque documents them.
+ */
+export interface PlanqueParts {
+  mine?: unknown;
+  account?: unknown;
+  pictures: Array<{ step: string; data: Uint8Array }>;
+  leftOut: PlanqueLeftOut[];
+}
+
+/**
+ * planque's files and README.txt's lines for them, in the language of the tap (`export_readme`, as readmeText): each
+ * file's path in code and what it holds in words, then what isn't there and why. A picture's file is its step, made safe
+ * for a path.
+ */
+export function planqueEntries(parts: PlanqueParts, lang: Lang = "en"): { files: ZipEntry[]; readme: string[] } {
+  const w = wordsIn(lang).export_readme;
+  const files: ZipEntry[] = [];
+  const readme: string[] = [];
+  if (parts.mine !== undefined) { files.push({ name: "planque/approvals.json", data: JSON.stringify(parts.mine, null, 2) }); readme.push(`planque/approvals.json   ${w.planque_mine}`); }
+  if (parts.account !== undefined) { files.push({ name: "planque/account.json", data: JSON.stringify(parts.account, null, 2) }); readme.push(`planque/account.json   ${w.planque_account}`); }
+  if (parts.pictures.length) {
+    readme.push(`planque/pictures/   ${w.planque_pictures}`);
+    for (const p of parts.pictures) files.push({ name: `planque/pictures/${fileNameOf(p.step)}.webp`, data: p.data });
+  }
+  if (parts.leftOut.length) readme.push("", ...parts.leftOut.map((why) => w[why]));
+  return { files, readme };
 }
 
 /** What may be exported, read at the person's tap with their own session: KIFF's answer for each agent. */
@@ -90,6 +128,11 @@ export interface DataExportJob {
   at: string;
   /** The language of the tap (the app's Accept-Language), for README.txt; read back through `readmeLang`. */
   lang?: string;
+  /**
+   * The phone's signatures for planque's exports, given at the tap: each a one-use, 5-minute `Planque-Device-Signature`
+   * planque checks itself. Kept only until the run claims the job, which removes them before it reads planque.
+   */
+  planque?: { mine?: string; account?: string };
   status: "preparing" | "ready" | "failed";
   /** Every write is conditional on it (CoachStore.putAt), so two taps at once make one job. */
   version: number;

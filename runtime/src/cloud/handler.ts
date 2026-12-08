@@ -1,4 +1,4 @@
-import { dataExportStatus, type DataExportDeps, type DataExportPayload, startDataExport } from "./data-export-job.js";
+import { dataExportStatus, type DataExportDeps, type DataExportPayload, planqueSignatures, startDataExport } from "./data-export-job.js";
 import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js";
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
@@ -1075,7 +1075,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     // Only a person's own session: an agent key never exports anyone's data.
     if (me.apiKey) throw new HTTPError(403, "a person's own session only");
     return method === "GET" ? dataExportStatus(me, job)
-      : startDataExport(me, await readAccess(bearer(event), deps.fetch, deps.kiffBase), job, langOf(event));
+      : startDataExport(me, await readAccess(bearer(event), deps.fetch, deps.kiffBase), job, langOf(event), planqueSignatures(parseBody(event)));
   }
   if (parts[1] !== "tafs" && parts[1] !== "setup") throw new HTTPError(404, "not found");
 
@@ -5328,6 +5328,7 @@ export function dataExportDeps(deps: Deps): DataExportDeps | undefined {
     agents: { createExport: createExport.bind(deps.agents), exportDownload: exportDownload.bind(deps.agents) },
     exportData: (me, accessOf) => exportData(me, accessOf, deps), readable: readableExport,
     ...(deps.fetch ? { fetch: deps.fetch } : {}), ...(deps.now ? { now: deps.now } : {}),
+    ...(deps.planqueBase ? { planque: { base: deps.planqueBase } } : {}),
   };
 }
 

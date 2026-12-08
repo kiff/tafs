@@ -1,12 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { inflateRawSync } from "node:zlib";
 import { createHash } from "node:crypto";
-import { dataExportStatus, type DataExportDeps, isDataExportJob, runDataExport, startDataExport } from "../src/cloud/data-export-job.js";
+import { dataExportStatus, type DataExportDeps, isDataExportJob, planqueSignatures, runDataExport, startDataExport } from "../src/cloud/data-export-job.js";
 import { jobIdKey, jobKey } from "../src/cloud/data-export.js";
 import { readableExport, type ExportData } from "../src/cloud/handler.js";
 import type { KIFFIdentity } from "../src/cloud/kiff.js";
 import { memoryCoach } from "./fakes.js";
 import AGENTS_EXPORT_CREATE from "./fixtures/agents-export-create.json" with { type: "json" };
+import PLANQUE from "./fixtures/planque-export.json" with { type: "json" };
 
 const TAP = "2026-12-07T22:00:00.000Z";
 const ana: KIFFIdentity = { tenantID: "t_acme", subject: "u_ana", apiKey: false, agentID: "", capabilities: ["cards.use"] };
@@ -220,5 +221,101 @@ describe("Download my data: the job", () => {
     s.deps.fetch = (async () => new Response(null, { status: 403 })) as unknown as typeof fetch;
     await startDataExport(ana, new Map(), s.deps);
     expect(await runDataExport(s.invoked[0] as never, s.deps)).toEqual({ failed: "store" });
+  });
+});
+
+// Download my data's planque part: the phone signs planque's exports at the tap, the record keeps the signatures only
+// until the run claims the job, and the run reads planque once with each, as planque's own answers come back.
+describe("Download my data: planque's part", () => {
+  // The phones' own form (Android Planque.kt `t=$at,v1=…,d=$device`, `at` from SigningTime: yyyy-MM-dd'T'HH:mm:ss.SSS'Z'),
+  // signed two seconds before the tap.
+  const SIG_MINE = "t=2026-12-07T21:59:58.123Z,v1=MEUCIQ" + "A".repeat(88) + "==,d=dev_1";
+  const SIG_ACCOUNT = "t=2026-12-07T21:59:58.456Z,v1=MEUCIQ" + "B".repeat(88) + "==,d=dev_1";
+  // Inside an approval window (planque docs/api.md: `t=<signed_at>,v2=<sig>,w=<window id>`).
+  const SIG_WINDOW = "t=2026-12-07T21:59:58.789Z,v2=MEUCIQ" + "C".repeat(88) + "==,w=win_7f3a";
+  function withPlanque(answers: { mine?: number; account?: number } = {}) {
+    const t = setup();
+    const asked: Array<{ url: string; headers: Record<string, string> }> = [];
+    const kiffFetch = t.deps.fetch!;
+    t.deps.planque = { base: "https://planque.example/" };
+    t.deps.fetch = (async (url: string, init?: RequestInit) => {
+      if (!String(url).startsWith("https://planque.example/")) return kiffFetch(url as never, init as never);
+      asked.push({ url: String(url), headers: (init?.headers ?? {}) as Record<string, string> });
+      const path = String(url).replace("https://planque.example/v1/accounts/t_acme/export", "");
+      const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
+      if (path === "/mine") return json(answers.mine ?? 200, PLANQUE.mine);
+      if (path === "") return json(answers.account ?? 200, PLANQUE.account);
+      if (path === "/pictures/st_1") return json(200, PLANQUE.picture);
+      if (path === "/pictures/st_bad") return json(200, PLANQUE.picture_bad);
+      return json(404, { error: "no such picture" });
+    }) as unknown as typeof fetch;
+    return { ...t, asked };
+  }
+
+  it("reads planque once with each signature, after taking them out of the record, and zips planque's own answers", async () => {
+    const t = withPlanque();
+    await startDataExport(ana, new Map(), t.deps, "en", { mine: SIG_MINE, account: SIG_ACCOUNT });
+    expect((await t.store.get(jobKey("t_acme", "u_ana")) as { planque?: unknown }).planque).toEqual({ mine: SIG_MINE, account: SIG_ACCOUNT });
+    expect(await runDataExport(t.invoked[0] as never, t.deps)).toEqual({ done: true });
+    // The signatures left the record before planque was read, and never came back.
+    expect(await t.store.get(jobKey("t_acme", "u_ana"))).not.toHaveProperty("planque");
+    expect(t.asked.map((a) => [a.url, a.headers["Planque-Device-Signature"] ?? a.headers["Planque-Export-Token"]])).toEqual([
+      ["https://planque.example/v1/accounts/t_acme/export/mine", SIG_MINE],
+      ["https://planque.example/v1/accounts/t_acme/export", SIG_ACCOUNT],
+      ["https://planque.example/v1/accounts/t_acme/export/pictures/st_bad", "pt_fixture_token_value"],
+      ["https://planque.example/v1/accounts/t_acme/export/pictures/st_1", "pt_fixture_token_value"],
+    ]);
+    // The picture token goes in its header, never in an address.
+    expect(t.asked.some((a) => a.url.includes("pt_fixture"))).toBe(false);
+    const zipped = files(t.puts[0]!.body);
+    expect(JSON.parse(zipped.get("planque/approvals.json")!)).toEqual(PLANQUE.mine);
+    expect(JSON.parse(zipped.get("planque/account.json")!)).toEqual(PLANQUE.account);
+    // The picture whose bytes match its SHA-256 is in; the one that doesn't isn't, and README.txt says so.
+    expect(Buffer.from(zipped.get("planque/pictures/st_1.webp")!, "binary").length).toBeGreaterThan(0);
+    expect(zipped.has("planque/pictures/st_bad.webp")).toBe(false);
+    const readme = zipped.get("README.txt")!;
+    expect(readme).toContain("planque/approvals.json");
+    expect(readme).toContain("planque/account.json");
+    expect(readme).toContain("Some of the pictures couldn't be read");
+  });
+
+  it("says in README.txt what planque didn't give, and never asks planque without a signature", async () => {
+    const unsigned = withPlanque();
+    await startDataExport(ana, new Map(), unsigned.deps);
+    await runDataExport(unsigned.invoked[0] as never, unsigned.deps);
+    expect(unsigned.asked).toEqual([]);
+    expect(files(unsigned.puts[0]!.body).get("README.txt")).toContain("they need your device's signature");
+    // planque refused (a signature past its 5 minutes, or used already): left out, said, and the download still made.
+    const refused = withPlanque({ mine: 401, account: 403 });
+    await startDataExport(ana, new Map(), refused.deps, "en", { mine: SIG_MINE, account: SIG_ACCOUNT });
+    expect(await runDataExport(refused.invoked[0] as never, refused.deps)).toEqual({ done: true });
+    const z = files(refused.puts[0]!.body);
+    expect(z.has("planque/approvals.json")).toBe(false);
+    expect(z.get("README.txt")).toContain("Your approvals at planque aren't in this download: planque couldn't be read for it");
+    expect(z.get("README.txt")).toContain("The account's record at planque isn't in this download");
+  });
+
+  it("keeps a signature as the phones send it, and nothing that couldn't cross a header", () => {
+    expect(planqueSignatures({ planque_signatures: { mine: SIG_MINE, account: SIG_ACCOUNT } })).toEqual({ mine: SIG_MINE, account: SIG_ACCOUNT });
+    expect(planqueSignatures({ planque_signatures: { mine: SIG_WINDOW } })).toEqual({ mine: SIG_WINDOW });
+    // A line break (a second header), a space, a non-ASCII character, too long, or not starting with t=: none kept.
+    for (const bad of [`${SIG_ACCOUNT}\nX-Other: 1`, `${SIG_ACCOUNT}\r\n`, "t=2026-12-07T21:59:58Z, v1=x,d=d", "t=2026-12-07T21:59:58Z,v1=é,d=d", `t=${"A".repeat(600)}`, `v1=x,${SIG_MINE}`]) {
+      expect(planqueSignatures({ planque_signatures: { mine: bad } }), JSON.stringify(bad)).toBeUndefined();
+    }
+    expect(planqueSignatures({ planque_signatures: { mine: SIG_MINE, extra: "x" } })).toEqual({ mine: SIG_MINE });
+    expect(planqueSignatures({})).toBeUndefined();
+  });
+
+  it("doesn't spend a signature planque would refuse as too old, and says the part couldn't be read", async () => {
+    const t = withPlanque();
+    await startDataExport(ana, new Map(), t.deps, "en", { mine: SIG_MINE, account: SIG_ACCOUNT });
+    // The run starts 5 minutes after the tap: within the job's own 10, past planque's 5 for a signature.
+    t.later(5 * 60_000);
+    expect(await runDataExport(t.invoked[0] as never, t.deps)).toEqual({ done: true });
+    expect(t.asked).toEqual([]);
+    const readme = files(t.puts[0]!.body).get("README.txt")!;
+    expect(readme).toContain("Your approvals at planque aren't in this download: planque couldn't be read for it");
+    expect(readme).toContain("The account's record at planque isn't in this download");
+    expect(t.logs).toContainEqual(expect.objectContaining({ event: "data_export_planque", expired: ["mine", "account"] }));
   });
 });
